@@ -2,15 +2,24 @@ import Foundation
 import SwiftData
 
 @MainActor
-protocol TwoBallPracticeRepository {
+protocol TwoBallPracticeRepository: TrainingPracticeWriteAccess {
     var ownerKey: String { get }
     func save(_ record: TwoBallPracticeRecord) throws
     func saveAtomically(_ records: [TwoBallPracticeRecord]) throws
     func resumable(is3D: Bool) throws -> TwoBallPracticeRecord?
     func resumable(is3D: Bool, compatible: (TwoBallPracticeRecord) -> Bool) throws -> TwoBallPracticeRecord?
+    func recovery(is3D: Bool, compatible: (TwoBallPracticeRecord) -> Bool) throws -> PracticeRecoveryResult<TwoBallPracticeRecord>
 }
 
 extension TwoBallPracticeRepository {
+    func recovery(is3D: Bool, compatible: (TwoBallPracticeRecord) -> Bool) throws -> PracticeRecoveryResult<TwoBallPracticeRecord> {
+        var result = PracticeRecoveryResult<TwoBallPracticeRecord>()
+        if let record = try resumable(is3D: is3D) {
+            result.consider(record, updatedAt: record.updatedAt, compatible: record.isCompatible && compatible(record))
+        }
+        return result
+    }
+
     func resumable(is3D: Bool, compatible: (TwoBallPracticeRecord) -> Bool) throws -> TwoBallPracticeRecord? {
         try resumable(is3D: is3D).flatMap { compatible($0) ? $0 : nil }
     }
@@ -42,11 +51,14 @@ final class LocalTwoBallPracticeRepository: TwoBallPracticeRepository {
         self.enqueue = enqueue
     }
     var ownerKey: String { owner.ownerKey }
+    var trainingWriteContext: ModelContext? { context }
 
     func save(_ record: TwoBallPracticeRecord) throws { try saveAtomically([record]) }
 
     func saveAtomically(_ records: [TwoBallPracticeRecord]) throws {
+        PracticeReplayUse.protect(container: context.container, owner: owner.ownerKey, kind: Self.kind)
         var undo: [() -> Void] = []
+        var summaries: [TrainingRecordKey: TrainingSimulationReadInput] = [:]
         do {
             for record in records {
                 guard record.ownerKey == owner.ownerKey else { throw Failure.ownerChanged }
@@ -79,11 +91,13 @@ final class LocalTwoBallPracticeRepository: TwoBallPracticeRepository {
                 session.sourcePayloadSnapshot = data
                 session.totalDurationMinutes = max(0, Int(record.activeSeconds / 60))
                 undo.append {
-                    if existing == nil { self.context.delete(session) }
+                    if existing == nil { self.context.deleteTrainingModel(session) }
                     else { session.sourcePayloadSnapshot = previousPayload; session.totalDurationMinutes = previousDuration }
                 }
+                let summary = TrainingSimulationReadInput(record)
+                summaries[summary.key] = summary
             }
-            try context.save()
+            try context.saveTrainingChanges(simulations: summaries)
         } catch {
             // Roll back only our fields, including a partially prepared continuation.
             for restore in undo.reversed() { restore() }
@@ -96,18 +110,26 @@ final class LocalTwoBallPracticeRepository: TwoBallPracticeRepository {
         try resumable(is3D: is3D, compatible: { _ in true })
     }
     func resumable(is3D: Bool, compatible: (TwoBallPracticeRecord) -> Bool) throws -> TwoBallPracticeRecord? {
+        try recovery(is3D: is3D, compatible: compatible).candidate
+    }
+    func recovery(is3D: Bool, compatible: (TwoBallPracticeRecord) -> Bool) throws -> PracticeRecoveryResult<TwoBallPracticeRecord> {
+        PracticeReplayUse.protect(container: context.container, owner: owner.ownerKey, kind: Self.kind)
         let key = owner.ownerKey, kind = Self.kind
         let sessions = try context.fetch(FetchDescriptor<TrainingSession>(
             predicate: #Predicate { $0.ownerKey == key && $0.kind == kind },
             sortBy: [SortDescriptor(\.date, order: .reverse)]))
-        var candidates: [TwoBallPracticeRecord] = []
+        var result = PracticeRecoveryResult<TwoBallPracticeRecord>()
         for session in sessions where ["twoBallPractice2D", "twoBallPractice3D"].contains(session.sourceId ?? "") {
-            guard let data = session.sourcePayloadSnapshot else { throw Failure.invalidRecord }
-            let record = try TwoBallPracticeRecord.decodePayload(data)
-            guard record.isCompatible, record.ownerKey == key,
-                  record.id == session.id else { throw Failure.invalidRecord }
-            if record.status == .active, compatible(record) { candidates.append(record) }
+            do {
+                guard let data = session.sourcePayloadSnapshot else { throw Failure.invalidRecord }
+                let record = try TwoBallPracticeRecord.decodePayload(data)
+                guard record.ownerKey == key, record.id == session.id else { throw Failure.invalidRecord }
+                if record.status == .active {
+                    result.consider(record, updatedAt: record.updatedAt,
+                        compatible: record.isCompatible && compatible(record))
+                }
+            } catch { result.rejectUnreadable(id: session.id, error: error) }
         }
-        return candidates.max { $0.updatedAt < $1.updatedAt }
+        return result
     }
 }

@@ -197,7 +197,7 @@ final class SubscriptionManager: ObservableObject {
             errorMessage = "加载超时，请检查网络后重试"
         } catch {
             print("[StoreKit] ❌ loadProducts error: \(error)")
-            errorMessage = "加载失败：\(error.localizedDescription)"
+            errorMessage = "暂时无法加载购买方案，请稍后重试"
         }
     }
 

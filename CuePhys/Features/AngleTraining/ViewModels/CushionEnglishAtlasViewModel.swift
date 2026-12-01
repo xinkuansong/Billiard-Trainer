@@ -27,6 +27,7 @@ final class CushionEnglishAtlasViewModel: TeachingTableHost {
     @Published var topDownContentRevision = 0
     var topDownSelectionChanged = false
     var currentPlayerAim: SCNVector3? { currentIntent()?.aim }
+    var allowsCueOnlyObservation: Bool { true }
 
     @Published var velocity: Double = ShotTuning.defaultVelocity
     /// 选定高低杆（接触点/R）；默认中杆。左右塞由该高度下的打滑弦重算。

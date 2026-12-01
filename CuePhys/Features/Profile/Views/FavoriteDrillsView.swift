@@ -7,9 +7,11 @@ struct FavoriteDrillsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
-    @EnvironmentObject private var router: AppRouter
+    @Environment(AppRouter.self) private var router
+    @State private var pendingFavoriteIDs: Set<String> = []
     @State private var drills: [DrillContent] = []
     @State private var isLoading = true
+    @State private var favoriteSaveFailed = false
 
     init(ownerKey: String = DeviceGuestIdentity.ownerKey()) {
         self.ownerKey = ownerKey
@@ -66,6 +68,9 @@ struct FavoriteDrillsView: View {
         .animation(BTMotion.easeFast, value: isLoading)
         .background(.btBG)
         .navigationTitle("收藏")
+        .alert("收藏保存失败，请稍后重试", isPresented: $favoriteSaveFailed) {
+            Button("知道了", role: .cancel) {}
+        }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .task(id: favorites.count) {
@@ -85,8 +90,21 @@ struct FavoriteDrillsView: View {
     }
 
     private func removeFavorite(_ drillId: String) {
-        if let fav = favorites.first(where: { $0.drillId == drillId }) {
-            modelContext.delete(fav)
+        guard !pendingFavoriteIDs.contains(drillId) else { return }
+        let enabled = false, requestedOwner = ownerKey
+        pendingFavoriteIDs.insert(drillId)
+        Task { @MainActor in
+            defer { pendingFavoriteIDs.remove(drillId) }
+            do {
+                try await TrainingWriteAdmission.perform(in: modelContext.container) {
+                    guard CurrentOwnerContext.shared.ownerKey == requestedOwner else { throw CancellationError() }
+                    try withAnimation(BTMotion.easeFast) {
+                        try LocalDrillFavoriteRepository.setFavorite(enabled, drillID: drillId,
+                            ownerKey: requestedOwner, context: modelContext)
+                    }
+                }
+            } catch is CancellationError { }
+            catch { favoriteSaveFailed = true }
         }
     }
 }
@@ -95,7 +113,7 @@ struct FavoriteDrillsView: View {
     NavigationStack {
         FavoriteDrillsView()
     }
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
     .modelContainer(for: DrillFavorite.self, inMemory: true)
 }
 
@@ -103,7 +121,7 @@ struct FavoriteDrillsView: View {
     NavigationStack {
         FavoriteDrillsView()
     }
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
     .modelContainer(for: DrillFavorite.self, inMemory: true)
     .preferredColorScheme(.dark)
 }

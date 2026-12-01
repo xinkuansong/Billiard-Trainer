@@ -21,6 +21,13 @@ final class LocalAngleTestRepository: AngleTestRepositoryProtocol {
     /// 已带 `sessionId` 的成绩（保存失败后重试）保持原归属不变。
     func save(_ result: AngleTestResult) async throws {
         let ownerKey = ownerContext.ownerKey
+        try await TrainingWriteAdmission.perform(in: context.container) {
+            guard self.ownerContext.ownerKey == ownerKey else { throw CancellationError() }
+            try saveAdmitted(result, ownerKey: ownerKey)
+        }
+    }
+
+    private func saveAdmitted(_ result: AngleTestResult, ownerKey: String) throws {
         if result.trainingMetadata?.project != nil {
             guard result.ownerKey == ownerKey else { throw TrainingQuotaLedger.Failure.unreadable }
             let id = result.id
@@ -28,7 +35,7 @@ final class LocalAngleTestRepository: AngleTestRepositoryProtocol {
                 guard existing.ownerKey == ownerKey else { throw TrainingQuotaLedger.Failure.unreadable }
                 // A failed save can leave an inserted model in this context. Flush it
                 // before acknowledging the durable pending-answer receipt.
-                try context.save()
+                try context.saveTrainingChanges()
                 if let sessionID = existing.sessionId {
                     SyncQueueManager.shared.enqueue(entityType: "TrainingSession", entityId: sessionID,
                                                     operation: "create", ownerKey: ownerKey)
@@ -49,7 +56,7 @@ final class LocalAngleTestRepository: AngleTestRepositoryProtocol {
         }
 
         context.insert(result)
-        try context.save()
+        try context.saveTrainingChanges()
 
         if let sessionIdToUpload {
             SyncQueueManager.shared.enqueue(entityType: "TrainingSession",
@@ -82,8 +89,15 @@ final class LocalAngleTestRepository: AngleTestRepositoryProtocol {
     }
 
     func deleteAll() async throws {
-        let all = try await fetchAll()
-        all.forEach { context.delete($0) }
-        try context.save()
+        let ownerKey = ownerContext.ownerKey
+        try await TrainingWriteAdmission.perform(in: context.container) {
+            guard self.ownerContext.ownerKey == ownerKey else { throw CancellationError() }
+            let writer = ModelContext(context.container); writer.autosaveEnabled = false
+            do {
+                let all = try writer.fetch(FetchDescriptor<AngleTestResult>(predicate: #Predicate { $0.ownerKey == ownerKey }))
+                all.forEach { writer.deleteTrainingModel($0) }
+                try writer.saveTrainingChanges()
+            } catch { writer.rollback(); throw error }
+        }
     }
 }

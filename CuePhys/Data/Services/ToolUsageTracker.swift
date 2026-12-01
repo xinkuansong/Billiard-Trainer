@@ -65,17 +65,19 @@ enum ToolUsageTracker {
         // ⛔ 到此为止：不建 DrillEntry、不写 made/target、不写 planId。
 
         context.insert(session)
+        let pending = SyncPendingItem(entityType: SyncEntityType.trainingSession, entityId: session.id,
+            operation: SyncOperation.create, ownerKey: ownerKey)
+        context.insert(pending)
         do {
-            try context.save()
+            try context.saveTrainingChanges()
         } catch {
+            context.deleteTrainingModel(pending)
+            context.deleteTrainingModel(session)
             print("[ToolUsageTracker] save failed: \(error.localizedDescription)")
             return nil
         }
 
-        // D-v29-4（2026-08-06 裁定）：tool 时长上传。
-        SyncQueueManager.shared.enqueue(entityType: "TrainingSession",
-                                        entityId: session.id, operation: "create",
-                                        ownerKey: ownerKey)
+        // Source, read summary and upload intent become durable together.
         return session
     }
 }
@@ -121,8 +123,17 @@ private struct ToolUsageSessionModifier: ViewModifier {
 
     private func flush() {
         guard let segment = clock.finish(at: Date()) else { return }
-        ToolUsageTracker.record(entry: entry, start: segment.start,
-            end: segment.start.addingTimeInterval(segment.seconds), context: modelContext)
+        let requestedOwner = CurrentOwnerContext.shared.ownerKey
+        Task { @MainActor in
+            do {
+                try await TrainingWriteAdmission.perform(in: modelContext.container) {
+                    guard CurrentOwnerContext.shared.ownerKey == requestedOwner else { throw CancellationError() }
+                    ToolUsageTracker.record(entry: entry, start: segment.start,
+                        end: segment.start.addingTimeInterval(segment.seconds), context: modelContext)
+                }
+            } catch is CancellationError { }
+            catch { PracticeRecoveryDiagnostics.record(error, stage: "tool.writeAdmission") }
+        }
     }
 
     private func resumeIfActive() {

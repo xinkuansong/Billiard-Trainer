@@ -3,10 +3,11 @@ import SwiftData
 
 struct TrainingHomeView: View {
     let ownerKey: String
+    @State private var trainingWriteAction = TrainingForegroundAction()
     @StateObject private var viewModel = TrainingHomeViewModel()
     @StateObject private var profile: OwnerProfileStore
     @EnvironmentObject private var authState: AuthState
-    @EnvironmentObject private var router: AppRouter
+    @Environment(AppRouter.self) private var router
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
     @Environment(\.modelContext) private var modelContext
     @Environment(\.colorScheme) private var colorScheme
@@ -14,7 +15,31 @@ struct TrainingHomeView: View {
     @Query(sort: \CustomPlan.createdAt, order: .reverse) private var customPlans: [CustomPlan]
     @Query private var activePlans: [UserActivePlan]
     @Query private var schedules: [TodayTrainingSchedule]
-    @Query(sort: \TrainingSession.date, order: .reverse) private var trainingSessions: [TrainingSession]
+    @Environment(TrainingReadService.self) private var readService
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.startupReport) private var startupReport
+    @State private var readDay = Date()
+    @State private var storedOverview: TrainingOverviewRead?
+    @State private var overviewScope: TrainingReadScope?
+    @State private var overviewLocal: UInt64 = 0
+    @State private var overviewMemory: UInt64 = 0
+    private var overview: TrainingOverviewRead? {
+        guard overviewScope == readScope,
+              readService.canRetain(scope: readScope, local: overviewLocal, memory: overviewMemory) else { return nil }
+        return storedOverview
+    }
+    @State private var overviewFailed = false
+    @State private var todayProjection = TrainingTodaySnapshot.empty
+    @State private var freeTrainingOrdinals: [UUID: Int] = [:]
+    @State private var scheduleTitles: [UUID: String] = [:]
+    @State private var scheduleSessions: [UUID: [TrainingTodaySnapshot.Selection]] = [:]
+    @State private var savedSources: [UUID: TrainingHomeSource] = [:]
+
+    private struct TrainingHomeSource {
+        let title: String
+        let icon: String
+        let kind: String
+    }
     @State private var toast: BTToastMessage?
     @State private var planToDelete: CustomPlan?
     @State private var showDeleteConfirm = false
@@ -26,7 +51,7 @@ struct TrainingHomeView: View {
     @State private var suggestionExpanded = false
     @StateObject private var scrollReference = TrainingHomeScrollReference()
     @State private var retainedContentHeight: CGFloat = 0
-    @State private var historySelection: TrainingSession?
+    @State private var historySelection: TrainingTodaySnapshot.Selection?
     @State private var showCourseSelection = false
     @State private var showManualTraining = false
     @State private var selectedCourseIDs: [UUID] = []
@@ -41,11 +66,6 @@ struct TrainingHomeView: View {
         )
         _activePlans = Query(filter: #Predicate { $0.ownerKey == ownerKey })
         _schedules = Query(filter: #Predicate { $0.ownerKey == ownerKey })
-        _trainingSessions = Query(
-            filter: #Predicate { $0.ownerKey == ownerKey },
-            sort: \TrainingSession.date,
-            order: .reverse
-        )
     }
 
     private enum DailyClearanceHomeState {
@@ -93,6 +113,12 @@ struct TrainingHomeView: View {
 
             VStack(spacing: 0) {
                 pageHeader
+                TrainingReadStatus(isPending: overview == nil,
+                                   failed: overviewFailed || readService.preparationFailed,
+                                   hasUsableContent: overview != nil) {
+                    overviewFailed = false
+                    readService.retry()
+                }
 
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -141,14 +167,59 @@ struct TrainingHomeView: View {
             }
         }
         .task {
+            #if DEBUG && targetEnvironment(simulator)
+            // Exercise a genuinely unfinished local load in UI tests. No progress
+            // value is injected; the production receipts still decide the value.
+            if ProcessInfo.processInfo.arguments.contains("-startup.slowContent") {
+                do { try await Task.sleep(for: .seconds(8)) }
+                catch { return }
+            }
+            #endif
             profile.load(from: authState.currentUser)
             installV54ScheduleFixtureIfNeeded()
-            _ = try? TodayTrainingScheduleService(context: modelContext)
-                .today(ownerKey: ownerKey, createIfNeeded: false)
+            _ = try? await TrainingWriteAdmission.perform(in: modelContext.container) {
+                guard CurrentOwnerContext.shared.ownerKey == ownerKey else { throw CancellationError() }
+                return try TodayTrainingScheduleService(context: modelContext)
+                    .today(ownerKey: ownerKey, createIfNeeded: false)
+            }
             await viewModel.load(context: modelContext, ownerKey: ownerKey)
             await installDailyClearanceHomeFixtureIfNeeded()
             refreshDailyClearanceState()
+            guard !Task.isCancelled, CurrentOwnerContext.shared.ownerKey == ownerKey else { return }
+            let todayReadSucceeded = refreshTodayRead()
+            startupReport(viewModel.progressError == nil && todayReadSucceeded ? .contentLoaded : .failed)
         }
+        .task(id: localReadKey) { refreshTodayRead() }
+        .task(id: overviewTaskKey) {
+            guard overviewVisible else { return }
+            let requestedScope = readScope
+            let requestedGeneration = readService.generation
+            let requestedMemory = readService.memoryRevision
+            let requestedLocal = readService.currentLocalRevision
+            do {
+                let value = try await readService.overview(scope: requestedScope)
+                try Task.checkCancellation()
+                guard overviewVisible, readScope == requestedScope else { return }
+                try readService.validateOverviewPublication(ownerKey: ownerKey, generation: requestedGeneration,
+                                                            memoryRevision: requestedMemory)
+                overviewScope = requestedScope; overviewLocal = requestedLocal
+                overviewMemory = requestedMemory; storedOverview = value; overviewFailed = false
+                startupReport(.overviewLoaded)
+            } catch is CancellationError { }
+            catch TrainingReadCacheFailure.staleRevision { }
+            catch { overviewFailed = true; startupReport(.failed) }
+        }
+        .onChange(of: readService.preparationFailed, initial: true) { _, failed in
+            if failed { startupReport(.failed) }
+        }
+        .onReceive(viewModel.$todaySession) { _ in
+            // Published emits before assignment; refresh after the new suggestion
+            // is visible. Only the bounded local-day/linked query is read.
+            Task { @MainActor in refreshTodayRead() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in readDay = Date() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in readDay = Date() }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { readDay = Date() } }
         .onChange(of: authState.currentUser) { _, user in
             profile.load(from: user)
         }
@@ -213,13 +284,67 @@ struct TrainingHomeView: View {
 
     private var hasActivePlan: Bool { PlanProgressService.currentOfficialPlan(in: activePlans) != nil }
 
-    private var todayProjection: TodayTrainingProjection {
-        TodayTrainingProjection.make(ownerKey: ownerKey, schedules: schedules,
-            sessions: trainingSessions, suggestion: viewModel.todaySession)
+    private var readScope: TrainingReadScope {
+        .init(ownerKey: ownerKey, now: calendar.startOfDay(for: readDay), calendar: calendar,
+              contentVersion: "training-overview-v1")
+    }
+
+    private var overviewVisible: Bool { router.selectedTab == .training && router.trainingPath.isEmpty && scenePhase == .active }
+    private var overviewTaskKey: String {
+        "\(readScope)|\(readService.refreshKey)|\(overviewVisible)"
+    }
+
+    private var localReadKey: String {
+        "\(readScope)|\(readService.sourceRevision)|\(scheduleSignature)|\(customPlans.map { "\($0.id):\($0.name)" })"
+    }
+
+    private var scheduleSignature: String {
+        orderedScheduleItems.map {
+            "\($0.id)|\($0.state)|\($0.orderIndex)|\($0.trainingSessionId?.uuidString ?? "")|\($0.payloadVersion)|\($0.payloadSnapshot.hashValue)"
+        }.joined(separator: ";")
+    }
+
+    /// Only today's drill sessions and explicitly linked records enter the UI
+    /// context. Week/all-time metrics are read on the background model actor.
+    @discardableResult
+    private func refreshTodayRead() -> Bool {
+        do {
+            let trainingSessions = try TrainingTodayRead.sessions(in: modelContext, ownerKey: ownerKey,
+                day: readDay, calendar: calendar, scheduleItemIDs: orderedScheduleItems.map(\.id),
+                sessionIDs: orderedScheduleItems.compactMap(\.trainingSessionId))
+            rebuildTodayProjection(sessions: trainingSessions)
+            return true
+        } catch {
+            BTToast.flash("训练记录暂时无法读取，请稍后重试", tone: .error, to: $toast)
+            return false
+        }
+    }
+
+    private func rebuildTodayProjection(sessions trainingSessions: [TrainingSession]) {
+        freeTrainingOrdinals = TodayTrainingProjection.freeTrainingOrdinals(
+            sessions: trainingSessions, ownerKey: ownerKey, day: readDay, timeZone: calendar.timeZone)
+        let projection = TodayTrainingProjection.make(ownerKey: ownerKey, schedules: schedules,
+            sessions: trainingSessions, suggestion: viewModel.todaySession, now: readDay, timeZone: calendar.timeZone)
+        var titles: [UUID: String] = [:]
+        var links: [UUID: [TrainingTodaySnapshot.Selection]] = [:]
+        for item in orderedScheduleItems {
+            let saved = trainingSessions.filter { $0.scheduleItemId == item.id || $0.id == item.trainingSessionId }
+            links[item.id] = saved.map { .init(id: $0.id) }
+            titles[item.id] = saved.last.flatMap { freeTrainingOrdinals[$0.id] }.map { "自由训练 · 第\($0)次" }
+                ?? trainingSourceTitle(kind: item.sourceKind, title: item.sourceTitleSnapshot,
+                                       payload: item.payloadSnapshot, planID: item.planId, lessonID: item.lessonId)
+        }
+        scheduleTitles = titles
+        scheduleSessions = links
+        savedSources = Dictionary(uniqueKeysWithValues: projection.history.map { history in
+            let source = savedTrainingSource(history.session)
+            return (history.id, TrainingHomeSource(title: source.title, icon: source.icon, kind: source.kind))
+        })
+        todayProjection = TrainingTodaySnapshot(projection)
     }
 
     private var currentSchedule: TodayTrainingSchedule? {
-        let key = TodayTrainingScheduleService.localDayKey(for: .now, timeZone: .current)
+        let key = TodayTrainingScheduleService.localDayKey(for: readDay, timeZone: calendar.timeZone)
         return TodayTrainingScheduleService.currentSchedule(in: schedules, ownerKey: ownerKey, dayKey: key)
     }
 
@@ -264,9 +389,14 @@ struct TrainingHomeView: View {
             .replacingOccurrences(of: "-v54.todayState=", with: "") else { return }
         guard state != "empty" else { return }
         do {
-            if state == "freeCompleted" || state == "multipleFree" {
+            if state == "freeCompleted" || state == "multipleFree" || state == "libraryCompleted" {
                 let saved = TrainingSession(ownerKey: ownerKey)
                 saved.totalDurationMinutes = 8
+                if state == "libraryCompleted" {
+                    saved.sourceKind = TodayScheduleSourceKind.libraryDrill
+                    saved.sourceId = "drill_c001"
+                    saved.sourceTitleSnapshot = "半台直线球"
+                }
                 modelContext.insert(saved)
                 let entry = DrillEntry(drillId: "drill_c001", drillNameZh: "直线球")
                 modelContext.insert(entry)
@@ -289,7 +419,7 @@ struct TrainingHomeView: View {
                         another.drillEntries = [anotherEntry]
                     }
                 }
-                try modelContext.save()
+                try modelContext.saveTrainingChanges()
                 return
             }
             if state == "templateCard" {
@@ -318,7 +448,7 @@ struct TrainingHomeView: View {
                         session.drillEntries.append(entry)
                     }
                 }
-                try modelContext.save()
+                try modelContext.saveTrainingChanges()
                 return
             }
             guard let plan = PlanContentService.decodePlanFromBundle(id: "plan_beginner"),
@@ -336,11 +466,11 @@ struct TrainingHomeView: View {
                     saved.currentLessonId = content.lessons.dropFirst().first?.id ?? content.lessons.first?.id
                     modelContext.insert(saved)
                 }
-                try modelContext.save()
+                try modelContext.saveTrainingChanges()
                 return
             }
             if state == "suggestion" {
-                try modelContext.save()
+                try modelContext.saveTrainingChanges()
                 return
             }
             let fixtureDate = state == "yesterday"
@@ -431,7 +561,7 @@ struct TrainingHomeView: View {
                     saved.drillEntries = [entry]
                 }
             }
-            try modelContext.save()
+            try modelContext.saveTrainingChanges()
         } catch {
             assertionFailure("v54/v57 schedule fixture failed: \(error)")
             BTToast.present("测试数据创建失败", tone: .error) { toast = $0 }
@@ -694,9 +824,9 @@ struct TrainingHomeView: View {
         .padding(Spacing.md)
     }
 
-    private func savedTrainingRows(_ history: TodayTrainingProjection.SavedTraining) -> some View {
+    private func savedTrainingRows(_ history: TrainingTodaySnapshot.Saved) -> some View {
         let expanded = expandedScheduleItemIDs.contains(history.id)
-        let source = savedTrainingSource(history.session)
+        let source = savedSources[history.id] ?? TrainingHomeSource(title: "训练记录", icon: "list.bullet", kind: "")
         return VStack(spacing: 0) {
             Button {
                 withAnimation(BTMotion.easeInOutFast) {
@@ -717,13 +847,13 @@ struct TrainingHomeView: View {
                     ForEach(history.entries) { entry in
                         trainingDrillRow(
                             type: trainingDetailType(kind: source.kind), name: entry.drillNameZh,
-                            dose: savedTrainingDose(entry),
+                            dose: entry.dose,
                             completed: true, drillID: entry.drillId
                         )
                     }
                     HStack {
                         Spacer()
-                        Button("查看训练记录") { historySelection = history.session }
+                        Button("查看训练记录") { historySelection = .init(id: history.id) }
                             .buttonStyle(BTButtonStyle.text)
                             .accessibilityIdentifier("trainingHome.savedTraining.\(history.id).detail")
                     }
@@ -769,14 +899,6 @@ struct TrainingHomeView: View {
         if !expandedScheduleItemIDs.insert(id).inserted {
             expandedScheduleItemIDs.remove(id)
         }
-    }
-
-    private func savedTrainingDose(_ entry: DrillEntry) -> String {
-        let groups = Dictionary(grouping: entry.sets, by: \.unitLabel)
-        let totals = groups.keys.sorted().map { unit in
-            "\(groups[unit, default: []].reduce(0) { $0 + max(0, $1.targetBalls) })\(unit)"
-        }
-        return (["\(entry.sets.count)组"] + totals).joined(separator: " · ")
     }
 
     private func trainingDetailType(kind: String, phase: String = "专项训练") -> String {
@@ -885,20 +1007,8 @@ struct TrainingHomeView: View {
         }
     }
 
-    private var freeTrainingOrdinals: [UUID: Int] {
-        TodayTrainingProjection.freeTrainingOrdinals(
-            sessions: trainingSessions, ownerKey: ownerKey, day: .now
-        )
-    }
-
     private func scheduleTitle(_ item: TodayScheduleItem) -> String {
-        if let session = trainingSessions.last(where: {
-            $0.scheduleItemId == item.id || $0.id == item.trainingSessionId
-        }), let ordinal = freeTrainingOrdinals[session.id] {
-            return "自由训练 · 第\(ordinal)次"
-        }
-        return trainingSourceTitle(kind: item.sourceKind, title: item.sourceTitleSnapshot,
-                            payload: item.payloadSnapshot, planID: item.planId, lessonID: item.lessonId)
+        scheduleTitles[item.id] ?? item.sourceTitleSnapshot
     }
 
     private func savedTrainingSource(_ session: TrainingSession) -> (title: String, icon: String, kind: String) {
@@ -972,20 +1082,18 @@ struct TrainingHomeView: View {
                         )
                     }
                 }
-            } else {
+            } else if item.state != TodayScheduleItemState.completed {
                 Text("训练内容暂时无法读取")
                     .font(.btFootnote)
                     .foregroundStyle(.btTextSecondary)
             }
 
-            if let reason = todayProjection.queued.first(where: { $0.id == item.id })?.unavailableReason {
+            if item.state != TodayScheduleItemState.completed,
+               let reason = todayProjection.queued.first(where: { $0.id == item.id })?.unavailableReason {
                 Text(reason).font(.btFootnote).foregroundStyle(.btWarning)
             }
 
-            ForEach(trainingSessions.filter {
-                $0.ownerKey == ownerKey && $0.kind == TrainingSessionKind.drill
-                    && ($0.scheduleItemId == item.id || $0.id == item.trainingSessionId)
-            }) { session in
+            ForEach(scheduleSessions[item.id, default: []]) { session in
                 HStack {
                     Spacer()
                     Button("查看训练记录") { historySelection = session }
@@ -1016,11 +1124,7 @@ struct TrainingHomeView: View {
     }
 
     private func scheduledDrills(for item: TodayScheduleItem) -> [ScheduledDrillSnapshot]? {
-        do {
-            return try ScheduledTrainingBlock(item: item).drills
-        } catch {
-            return nil
-        }
+        todayProjection.queued.first { $0.id == item.id }?.drills
     }
 
     private func scheduleDose(for drill: ScheduledDrillSnapshot) -> String {
@@ -1072,6 +1176,11 @@ struct TrainingHomeView: View {
     }
 
     private func startScheduledItems(_ ids: [UUID]) {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { startScheduledItems(ids) }
+            return
+        }
+        var undo: [() -> Void] = []
         do {
             let items = ids.compactMap { id in unfinishedScheduleItems.first { $0.id == id } }
             guard !items.isEmpty, items.count == ids.count, Set(ids).count == ids.count else {
@@ -1084,21 +1193,27 @@ struct TrainingHomeView: View {
             for block in blocks { try ProContentAccess.live.require(block) }
             // Validate every payload before changing any item; launching is atomic as well.
             for item in items.prefix(1) where item.state == TodayScheduleItemState.pending {
+                let state = item.state, startedAt = item.startedAt, updatedAt = item.schedule?.updatedAt
+                undo.append { item.state = state; item.startedAt = startedAt; if let updatedAt { item.schedule?.updatedAt = updatedAt } }
                 item.state = TodayScheduleItemState.inProgress
                 item.startedAt = .now
                 item.schedule?.updatedAt = .now
             }
-            try modelContext.save()
+            try modelContext.saveTrainingChanges()
             router.startTraining(mode: blocks.count == 1 ? .scheduled(blocks[0]) : .scheduledSequence(blocks))
         } catch let error as ProContentAccess.Failure {
             BTToast.present(error.localizedDescription, tone: .warning) { toast = $0 }
         } catch {
-            modelContext.rollback()
+            undo.forEach { $0() }
             BTToast.present("无法开始这项训练，请重新编排", tone: .error) { toast = $0 }
         }
     }
 
     private func moveScheduleItem(_ item: TodayScheduleItem, offset: Int) {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { moveScheduleItem(item, offset: offset) }
+            return
+        }
         guard let schedule = currentSchedule else { return }
         var unfinished = orderedScheduleItems.filter {
             $0.state == TodayScheduleItemState.pending || $0.state == TodayScheduleItemState.inProgress
@@ -1116,11 +1231,19 @@ struct TrainingHomeView: View {
     }
 
     private func removeScheduleItem(_ item: TodayScheduleItem) {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { removeScheduleItem(item) }
+            return
+        }
         do { try TodayTrainingScheduleService(context: modelContext).removePending(item) }
         catch { BTToast.present("进行中的训练不能删除", tone: .warning) { toast = $0 } }
     }
 
     private func carryForward(_ archived: TodayTrainingSchedule) {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { carryForward(archived) }
+            return
+        }
         let active = PlanProgressService.currentOfficialPlan(in: activePlans)
         let official = active.flatMap { PlanContentService.decodePlanFromBundle(id: $0.planId) }
         do {
@@ -1231,6 +1354,10 @@ struct TrainingHomeView: View {
     }
 
     private func arrangeCurrentLesson() {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { arrangeCurrentLesson() }
+            return
+        }
         guard todayProjection.suggestion != nil else { return }
         guard let active = activeOfficialPlan,
               let lessonID = active.currentLessonId,
@@ -1267,10 +1394,7 @@ struct TrainingHomeView: View {
                 Button {
                     router.trainingPath.append(TrainingRoute.dailyClearance)
                 } label: {
-                    DailyClearanceAnimatedLabel(
-                        title: dailyClearanceState.title,
-                        isActive: router.selectedTab == .training && router.trainingPath.isEmpty
-                    )
+                    TrainingDailyClearanceLabel(title: dailyClearanceState.title)
                     .foregroundStyle(TrainingPhotoStyle.ink)
                     .background(
                         TrainingPhotoStyle.foreground,
@@ -1298,7 +1422,7 @@ struct TrainingHomeView: View {
                             .font(.btCaption)
                             .foregroundStyle(TrainingPhotoStyle.foreground.opacity(0.8))
 
-                        Text("\(daysTrainedThisWeek) / \(displayedWeeklyGoalDays) 天")
+                        Text(overview == nil ? "— / \(profile.weeklyGoalDays) 天" : "\(daysTrainedThisWeek) / \(displayedWeeklyGoalDays) 天")
                             .font(.btSubheadlineSemibold)
                             .foregroundStyle(TrainingPhotoStyle.foreground)
                             .monospacedDigit()
@@ -1318,7 +1442,7 @@ struct TrainingHomeView: View {
                             .font(.btCaption)
                             .foregroundStyle(TrainingPhotoStyle.foreground.opacity(0.8))
 
-                        Text("\(currentTrainingStreak) 天")
+                        Text(overview == nil ? "— 天" : "\(currentTrainingStreak) 天")
                             .font(.btSubheadlineSemibold)
                             .foregroundStyle(TrainingPhotoStyle.foreground)
                             .monospacedDigit()
@@ -1344,8 +1468,7 @@ struct TrainingHomeView: View {
             .padding(Spacing.md)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(
-                "本周训练 \(daysTrainedThisWeek) / \(displayedWeeklyGoalDays) 天，"
-                + "连续训练 \(currentTrainingStreak) 天"
+                overview == nil ? "正在加载训练记录" : "本周训练 \(daysTrainedThisWeek) / \(displayedWeeklyGoalDays) 天，连续训练 \(currentTrainingStreak) 天"
             )
         }
         .background { BTTrainingAtmosphere(keepsWeeklySubjectScale: true) }
@@ -1365,7 +1488,7 @@ struct TrainingHomeView: View {
     private static let weekdayLabels = ["一", "二", "三", "四", "五", "六", "日"]
 
     private var currentWeekDays: [Date] {
-        let today = calendar.startOfDay(for: .now)
+        let today = readScope.now
         let weekday = calendar.component(.weekday, from: today)
         let daysSinceMonday = (weekday + 5) % 7
         guard let monday = calendar.date(byAdding: .day, value: -daysSinceMonday, to: today) else {
@@ -1472,12 +1595,7 @@ struct TrainingHomeView: View {
         .accessibilityLabel("\(title)，\(value)\(unit ?? "")")
     }
 
-    private var goalTrainingDays: Set<Date> {
-        Set(
-            TrainingGoalMetrics.goalCounting(trainingSessions)
-                .map { calendar.startOfDay(for: $0.reportingDate) }
-        )
-    }
+    private var goalTrainingDays: Set<Date> { overview?.home.goalDays ?? [] }
 
     private func refreshDailyClearanceState() {
         let store = DailyClearanceStore()
@@ -1517,7 +1635,7 @@ struct TrainingHomeView: View {
             modelContext.insert(plan)
             modelContext.insert(UserActivePlan(planId: plan.id.uuidString, isCustom: true,
                                                ownerKey: ownerKey))
-            try? modelContext.save()
+            try? modelContext.saveTrainingChanges()
             await viewModel.load(context: modelContext, ownerKey: ownerKey)
         }
 
@@ -1551,41 +1669,14 @@ struct TrainingHomeView: View {
         max(daysTrainedThisWeek, profile.weeklyGoalDays)
     }
 
-    private var daysTrainedThisWeek: Int {
-        guard let weekStart = currentWeekDays.first else {
-            return 0
-        }
-        return TrainingGoalMetrics.daysTrained(
-            trainingSessions,
-            since: weekStart,
-            calendar: calendar
-        )
-    }
+    private var daysTrainedThisWeek: Int { overview?.home.daysSinceWeekStart ?? 0 }
 
     private func expectedMinutesValue(for session: TodaySessionInfo?) -> String {
         guard let minutes = session?.totalMinutes, minutes > 0 else { return "—" }
         return "\(minutes)"
     }
 
-    private var currentTrainingStreak: Int {
-        guard !goalTrainingDays.isEmpty else { return 0 }
-
-        var cursor = calendar.startOfDay(for: .now)
-        if !goalTrainingDays.contains(cursor),
-           let yesterday = calendar.date(byAdding: .day, value: -1, to: cursor) {
-            cursor = yesterday
-        }
-
-        var streak = 0
-        while goalTrainingDays.contains(cursor) {
-            streak += 1
-            guard let previousDay = calendar.date(byAdding: .day, value: -1, to: cursor) else {
-                break
-            }
-            cursor = previousDay
-        }
-        return streak
-    }
+    private var currentTrainingStreak: Int { overview?.home.currentStreak ?? 0 }
 
     private func phaseColor(for type: String) -> Color {
         switch type {
@@ -1823,7 +1914,7 @@ struct TrainingHomeView: View {
     }
 
     private var templatePracticeCounts: [UUID: Int] {
-        TemplatePracticeCounts.make(sessions: trainingSessions, ownerKey: ownerKey)
+        overview?.home.templateCounts ?? [:]
     }
 
     private func customPlanCard(_ plan: CustomPlan, issueNumber: Int) -> some View {
@@ -1919,6 +2010,10 @@ struct TrainingHomeView: View {
     }
 
     private func addTemplateToToday(_ plan: CustomPlan) {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { addTemplateToToday(plan) }
+            return
+        }
         do {
             _ = try TodayTrainingScheduleService(context: modelContext).addTemplate(plan)
             BTToast.present("已加入今日安排") { toast = $0 }
@@ -1929,20 +2024,28 @@ struct TrainingHomeView: View {
     }
 
     private func deleteCustomPlan() {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { deleteCustomPlan() }
+            return
+        }
         guard let plan = planToDelete else { return }
-        let planIdStr = plan.id.uuidString
+        let planID = plan.id, planIdStr = plan.id.uuidString
+        let writer = ModelContext(modelContext.container); writer.autosaveEnabled = false
         do {
+            guard let stored = try writer.fetch(FetchDescriptor<CustomPlan>(predicate:
+                #Predicate { $0.id == planID && $0.ownerKey == ownerKey })).first else { planToDelete = nil; return }
             let descriptor = FetchDescriptor<UserActivePlan>(
                 predicate: #Predicate { $0.ownerKey == ownerKey && $0.planId == planIdStr }
             )
-            let actives = try modelContext.fetch(descriptor)
-            modelContext.delete(plan)
+            let actives = try writer.fetch(descriptor)
+            writer.deleteTrainingModel(stored)
             for active in actives {
-                modelContext.delete(active)
+                writer.deleteTrainingModel(active)
             }
-            try modelContext.save()
+            try writer.saveTrainingChanges()
             planToDelete = nil
         } catch {
+            writer.rollback()
             print("[TrainingHomeView] delete failed: \(error)")
             BTToast.present("删除失败，请稍后重试", tone: .error) { toast = $0 }
         }
@@ -2025,6 +2128,19 @@ struct TrainingHomeView: View {
         )
     }
 
+}
+
+/// Only this animated label observes tab selection; the home projection does not.
+private struct TrainingDailyClearanceLabel: View {
+    let title: String
+    @Environment(AppRouter.self) private var router
+
+    var body: some View {
+        DailyClearanceAnimatedLabel(
+            title: title,
+            isActive: router.selectedTab == .training && router.trainingPath.isEmpty
+        )
+    }
 }
 
 /// Selection is local to this sheet: cancelling never changes today's arrangement.
@@ -2165,7 +2281,7 @@ private struct TrainingHomeScrollResolver: UIViewRepresentable {
         TrainingHomeView()
     }
     .modelContainer(ModelContainerFactory.makeInMemoryContainer())
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
     .environmentObject(SubscriptionManager.shared)
 }
 
@@ -2174,7 +2290,7 @@ private struct TrainingHomeScrollResolver: UIViewRepresentable {
         TrainingHomeView()
     }
     .modelContainer(ModelContainerFactory.makeInMemoryContainer())
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
     .environmentObject(SubscriptionManager.shared)
     .preferredColorScheme(.dark)
 }

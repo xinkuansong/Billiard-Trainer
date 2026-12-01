@@ -9,6 +9,60 @@ struct TeachingTableCameraReference: Equatable {
     let targetPosition: SIMD3<Float>?
     let pocket: Int
     let aim: SIMD3<Float>?
+    let visibleObjectCount: Int
+}
+
+/// User-editable facts only; solver output and shot parameter previews are not decisions.
+struct TeachingCameraDecisionInput: Equatable {
+    struct Ball: Equatable {
+        let key: String
+        let position: SIMD3<Float>
+    }
+    let balls: [Ball]
+    let choices: [String]
+    let constraint: Data?
+
+    init(scene: AngleTrainingScene, choices: [String], constraint: Data? = nil) {
+        balls = scene.allBallNodes.keys.sorted().compactMap { key in
+            guard let node = scene.allBallNodes[key], !node.isHidden else { return nil }
+            return Ball(key: key, position: node.simdPosition)
+        }
+        self.choices = choices
+        self.constraint = constraint
+    }
+}
+
+/// A submission owns at most one public framing and one resolved-shaft refinement.
+/// Manual observation, lifecycle changes and subsequent input revoke that ownership.
+@MainActor
+final class TeachingCameraDecisionState {
+    enum Reason: Equatable { case selection, temporaryEdit, solution }
+    var baseline: TeachingCameraDecisionInput?
+    var temporaryEntry: TeachingCameraDecisionInput?
+    var pending: TeachingCameraDecisionInput?
+    var applying = false
+    var selectionSubscription: AnyCancellable?
+    private(set) var submissionCount = 0
+    private(set) var refinementCount = 0
+    private(set) var lastReason: Reason?
+
+    func cancel() { pending = nil }
+    func submit(_ input: TeachingCameraDecisionInput, reason: Reason) {
+        pending = input
+        submissionCount += 1
+        lastReason = reason
+    }
+    func refined() { pending = nil; refinementCount += 1 }
+}
+
+/// One question entry can wait for write admission and SceneKit projection setup.
+/// It is revoked by leaving, changing projection, or explicit camera observation.
+@MainActor
+final class TeachingQuestionCameraEntry {
+    var questionID: UUID?
+    var applying = false
+    var selectionSubscription: AnyCancellable?
+    func cancel() { questionID = nil }
 }
 
 /// Shared host contract for editable teaching diagrams. Geometry and simulation
@@ -22,12 +76,24 @@ protocol TeachingCameraHost: ObservableObject {
     var topDownContentRevision: Int { get set }
     var topDownSelectionChanged: Bool { get set }
     var currentPlayerAim: SCNVector3? { get }
+    /// Editable teaching boards can observe the cue before a shot has been selected.
+    var allowsCueOnlyObservation: Bool { get }
     var permitsFirstPersonAddress: Bool { get }
     var usesTeachingObjectObservation: Bool { get }
     var permitsTemporaryTopDown: Bool { get }
     var targetNode: SCNNode? { get }
     var selectedPocketIndex: Int { get }
+    var teachingCameraDecision: TeachingCameraDecisionState? { get }
+    var teachingCameraDecisionInput: TeachingCameraDecisionInput? { get }
+    var teachingCameraDecisionReady: Bool { get }
+    var teachingCameraDecisionEnabled: Bool { get }
+    var teachingCameraDecisionResolvedAim: SCNVector3? { get }
     func teachingTopDownDidEnd(contentChanged: Bool)
+    func teachingCameraProjectionDidChange()
+    var teachingQuestionCameraEntry: TeachingQuestionCameraEntry? { get }
+    var teachingQuestionCameraID: UUID? { get }
+    var teachingQuestionCameraReady: Bool { get }
+    func refreshTeachingQuestionCameraAim()
     func trainingObservedTopDown()
 }
 
@@ -41,6 +107,7 @@ protocol TeachingTableHost: TeachingCameraHost {
     var isDragging: Bool { get }
     func suspendTeachingActivity()
     func resumeTeachingActivity()
+    func applyGhostBallStyle(_ style: GhostBallStyle)
     func setupScene()
     func selectPocket(at index: Int)
     func selectTarget(key: String)
@@ -53,6 +120,7 @@ protocol TeachingTableHost: TeachingCameraHost {
 }
 
 extension TeachingTableHost {
+    func applyGhostBallStyle(_ style: GhostBallStyle) { scene.ghostBallStyle = style }
     func beginTableBallDrag(_ node: SCNNode) {
         if node === scene.cueBallNode, cameraMode == .perspective3D {
             scene.cameraRig?.beginP01CueDrag(at: node.simdPosition)
@@ -66,6 +134,7 @@ extension TeachingTableHost {
         if node === scene.cueBallNode {
             scene.cameraRig?.endP01CueDrag(at: node.simdPosition, animated: !UIAccessibility.isReduceMotionEnabled)
         }
+        commitTeachingCameraDecision()
     }
 
     func suspendTeachingActivity() {}
@@ -73,30 +142,123 @@ extension TeachingTableHost {
     /// Reads the exact contact currently rendered by the page's own predictor.
     func solvedContactCloseup(for prediction: ShotPrediction) -> AimCloseupSnapshot? {
         guard let cue = scene.cueBallNode, !cue.isHidden,
-              let target = targetNode, !target.isHidden,
-              let ghost = scene.ghostBallNode, !ghost.isHidden else { return nil }
-        let contact = prediction.firstContact ?? ghost.position
-        let points = prediction.cuePath
-        // Use the incoming recorded segment, including after a cushion. The
-        // original cue-to-contact chord can point in the opposite direction.
-        let nearest = points.indices.min { a, b in
-            hypotf(points[a].x - contact.x, points[a].z - contact.z)
-                < hypotf(points[b].x - contact.x, points[b].z - contact.z)
+              let hit = prediction.firstCueImpact else { return nil }
+        let key = hit.ball == ShotInput.targetBallName ? selectedTargetKey : hit.ball
+        guard let target = hit.targetCenter ?? key.flatMap({ scene.allBallNodes[$0]?.position }) else { return nil }
+        func point(_ p: SCNVector3) -> CGPoint { CGPoint(x: CGFloat(p.x), y: CGFloat(p.z)) }
+        let end = TrajectoryRenderer.directionLineEnd(cue: cue.position, direction: prediction.cueStrikeDirection, scene: scene)
+        guard var result = AimCloseupBuilder.solvedContact(
+            cue: point(cue.position), target: point(target), ghost: point(hit.center),
+            number: key.flatMap { PositionPlayBall.number(for: $0) }, ballRadius: CGFloat(AngleSceneCalculator.ballRadius),
+            incoming: .init(start: point(cue.position), end: point(end))) else { return nil }
+        if scene.effectiveTrajectoryDetail != .minimal {
+            let route = prediction.cueRouteSections
+            result.aimLine = nil
+            result.cueSolidPath = route.solid.map(point)
+            result.cueDashedPath = route.dashed.map(point)
         }
-        let start = nearest.flatMap { $0 > 0 ? points[$0 - 1] : nil } ?? cue.position
-        let incoming = AimCloseupSegment(
-            start: CGPoint(x: CGFloat(start.x), y: CGFloat(start.z)),
-            end: CGPoint(x: CGFloat(contact.x), y: CGFloat(contact.z)))
-        return AimCloseupBuilder.solvedContact(
-            cue: CGPoint(x: CGFloat(cue.position.x), y: CGFloat(cue.position.z)),
-            target: CGPoint(x: CGFloat(target.position.x), y: CGFloat(target.position.z)),
-            ghost: CGPoint(x: CGFloat(ghost.position.x), y: CGFloat(ghost.position.z)),
-            number: selectedTargetKey.flatMap { PositionPlayBall.number(for: $0) },
-            ballRadius: CGFloat(AngleSceneCalculator.ballRadius), incoming: incoming)
+        return result
     }
+
 }
 
 extension TeachingCameraHost {
+    func teachingCameraProjectionDidChange() {}
+    var teachingQuestionCameraEntry: TeachingQuestionCameraEntry? { nil }
+    var teachingQuestionCameraID: UUID? { nil }
+    var teachingQuestionCameraReady: Bool { false }
+    func refreshTeachingQuestionCameraAim() {}
+
+    func scheduleTeachingQuestionCameraEntry() {
+        teachingQuestionCameraEntry?.questionID = cameraMode == .perspective3D ? teachingQuestionCameraID : nil
+        presentTeachingQuestionCameraEntry()
+    }
+    func presentTeachingQuestionCameraEntry() {
+        guard let entry = teachingQuestionCameraEntry, !entry.applying,
+              let id = entry.questionID, id == teachingQuestionCameraID,
+              teachingQuestionCameraReady, cameraMode == .perspective3D,
+              scene.currentCameraMode == .perspective3D, !temporaryTopDownActive,
+              scene.cameraRig?.p01ShotFrozen == false else { return }
+        entry.applying = true
+        defer { entry.applying = false }
+        refreshTeachingQuestionCameraAim()
+        if requestPlayerView(.thirdPerson, animated: false, resetThirdPerson: true)
+            || scene.cameraRig?.thirdPersonEntryAwaitsLayout == true { entry.cancel() }
+    }
+    private var teachingCueOnlyBoard: Bool {
+        allowsCueOnlyObservation && scene.allBallNodes.values.allSatisfy {
+            $0.isHidden || $0 === scene.cueBallNode
+        }
+    }
+    var teachingCameraDecision: TeachingCameraDecisionState? { nil }
+    var teachingCameraDecisionInput: TeachingCameraDecisionInput? { nil }
+    var teachingCameraDecisionReady: Bool { false }
+    var teachingCameraDecisionEnabled: Bool { true }
+    var teachingCameraDecisionResolvedAim: SCNVector3? { nil }
+
+    func resetTeachingCameraDecision() {
+        teachingCameraDecision?.cancel()
+        teachingCameraDecision?.baseline = teachingCameraDecisionInput
+    }
+
+    /// Called by completed user actions, never by a solver delivery or preview update.
+    func commitTeachingCameraDecision(force: Bool = false, resolvedByUpdate: Bool = false,
+                                     reason: TeachingCameraDecisionState.Reason = .selection,
+                                     useResolvedAim: Bool = true) {
+        guard let decision = teachingCameraDecision, let input = teachingCameraDecisionInput else { return }
+        guard !temporaryTopDownActive, scene.cameraRig?.isHoldingP01CueDrag != true else { return }
+        let changed = decision.baseline != input
+        decision.baseline = input
+        guard teachingCameraDecisionEnabled, teachingCameraDecisionReady else { decision.cancel(); return }
+        guard changed || force else { return }
+        decision.cancel()
+        guard cameraMode == .perspective3D, let rig = scene.cameraRig, !rig.p01ShotFrozen,
+              let cue = scene.cueBallNode, !cue.isHidden,
+              let target = targetNode, !target.isHidden else { return }
+        let direction = SCNVector3(target.position.x - cue.position.x, 0, target.position.z - cue.position.z)
+        guard direction.length() > 0.0001 else { return }
+        if resolvedByUpdate { decision.submit(input, reason: .solution); return }
+        // Public geometry works before a solution exists, without inventing an address pose.
+        decision.applying = true
+        defer { decision.applying = false }
+        scene.discardSavedPerspectiveView()
+        refreshObservationCameraContext()
+        let resolvedAim = useResolvedAim ? teachingCameraDecisionResolvedAim : nil
+        if rig.enterPlayerView(.thirdPerson, cue: cue.position, aim: resolvedAim ?? direction.normalized(),
+            duration: UIAccessibility.isReduceMotionEnabled ? 0.1 : 0.95, surfaceTravel: 0.5,
+            resetThirdPerson: true, strikeOverride: resolvedAim == nil ? cue.position : nil, turnPace: .selection120) {
+            decision.submit(input, reason: reason)
+            if resolvedAim != nil { decision.refined() }
+        }
+    }
+
+    /// A late result may refine only the still-owned submission with identical input.
+    func presentTeachingCameraDecision(update: () -> Void) {
+        guard let decision = teachingCameraDecision, cameraMode == .perspective3D,
+              !temporaryTopDownActive, let rig = scene.cameraRig, rig.p01AnchoredTransitions else {
+            update(); return
+        }
+        let owns = teachingCameraDecisionEnabled && teachingCameraDecisionReady
+            && decision.pending != nil && decision.pending == teachingCameraDecisionInput
+        decision.applying = true
+        defer { decision.applying = false }
+        let result = rig.updateP01TargetCue(resolved: true, align: true, preservePose: !owns,
+            animated: !UIAccessibility.isReduceMotionEnabled, returnToThirdPerson: owns, update: update)
+        if owns, result != nil { decision.refined() }
+    }
+
+    var allowsCueOnlyObservation: Bool { false }
+    /// Camera input only: never grants a shot, exposes an answer, or enables first person.
+    var teachingObservationAim: SCNVector3? {
+        if let aim = currentPlayerAim { return aim }
+        guard allowsCueOnlyObservation, let cue = scene.cueBallNode, !cue.isHidden else { return nil }
+        if let target = targetNode, !target.isHidden {
+            let direction = SCNVector3(target.position.x - cue.position.x, 0, target.position.z - cue.position.z)
+            if direction.length() > 0.0001 { return direction.normalized() }
+        }
+        if let aim = scene.cameraRig?.p01Snapshot?.shot.aim { return SCNVector3(aim) }
+        return scene.cameraRig?.twoViewCurrentAim ?? SCNVector3(0, 0, -1)
+    }
     var permitsFirstPersonAddress: Bool { currentPlayerAim != nil }
     var usesTeachingObjectObservation: Bool { false }
     var permitsTemporaryTopDown: Bool { true }
@@ -106,6 +268,7 @@ extension TeachingCameraHost {
     }
     func trainingObservedTopDown() {}
     func teachingTopDownDidEnd(contentChanged: Bool) {
+        if teachingCameraDecision != nil { return }
         guard contentChanged, scene.cameraRig?.p01AnchoredTransitions == true else { return }
         selectionCameraChanged()
     }
@@ -114,23 +277,43 @@ extension TeachingCameraHost {
                                                       anchoredP01Transitions: policy == .p01Replayable)
         scene.cameraRig?.setTwoViewViewingContext(UUID())
         scene.cameraRig?.onPlayerTransitionEnded = { [weak self] in self?.cameraTransitionBusy = false }
-        scene.cameraRig?.onManualCameraControl = { [weak self] in self?.cameraTransitionBusy = false }
+        scene.cameraRig?.onManualCameraControl = { [weak self] in
+            self?.cameraTransitionBusy = false
+            self?.teachingCameraDecision?.cancel()
+            self?.teachingQuestionCameraEntry?.cancel()
+        }
+        if let entry = teachingQuestionCameraEntry {
+            entry.selectionSubscription = scene.cameraRig?.p01ViewSelections.sink { [weak entry] in
+                guard let entry, !entry.applying else { return }
+                entry.cancel()
+            }
+        }
+        if let decision = teachingCameraDecision {
+            decision.selectionSubscription = scene.cameraRig?.p01ViewSelections.sink { [weak decision] in
+                guard let decision, !decision.applying else { return }
+                decision.cancel()
+            }
+        }
     }
 
     var isTeachingShotRolling: Bool { scene.cameraRig?.p01RollingShot != nil }
 
     func updateTeachingStrokeCamera(locked: Bool) {
+        if locked { teachingCameraDecision?.cancel() }
         guard let rig = scene.cameraRig, rig.p01AnchoredTransitions else { return }
         rig.p01ShotFrozen = locked
+        if !locked { presentTeachingQuestionCameraEntry() }
         guard !locked, rig.p01RollingShot != nil else { return }
         rig.endP01RollingShot()
         settleTeachingCamera(frameRecommendedTarget: false)
     }
 
-    func beginTeachingRollingCamera(aim: SCNVector3, replaying: Bool, allowsReplayObservation: Bool = false) {
+    func beginTeachingRollingCamera(aim: SCNVector3, replaying: Bool, allowsReplayObservation: Bool = false,
+                                     automaticPlan: ShotCameraTransitionPlan? = nil, waitsForSettlement: Bool = false) {
         guard (!replaying || allowsReplayObservation), let rig = scene.cameraRig, rig.p01ShotFrozen,
               let cue = scene.cueBallNode, !cue.isHidden else { return }
-        rig.beginP01RollingShot(cue: cue.position, aim: aim)
+        rig.beginP01RollingShot(cue: cue.position, aim: aim, automaticPlan: replaying ? nil : automaticPlan,
+                                waitsForSettlement: waitsForSettlement)
         // Contact does not change the page's playing phase. Notify the layout
         // so the camera buttons and scene can open only their observation path.
         if rig.p01RollingShot != nil { (objectWillChange as? ObservableObjectPublisher)?.send() }
@@ -149,15 +332,22 @@ extension TeachingCameraHost {
 
     func setCameraMode(_ mode: AngleTrainingScene.CameraMode) {
         guard !temporaryTopDownActive else { return }
+        teachingCameraDecision?.cancel()
         let initializesSurface = mode == .perspective3D && !scene.hasPerspectiveView
         cameraMode = mode
         scene.setCameraMode(mode, animated: false, initializePerspective: {
             guard initializesSurface else { return false }
+            // A question owns this entry. Deliver once after projection and write
+            // admission, without an intervening overview cancelling that request.
+            if self.teachingQuestionCameraEntry?.questionID != nil { return true }
             if self.usesTeachingObjectObservation, self.requestTeachingObjectObservation(animated: false) { return true }
             if self.requestPlayerView(.thirdPerson, animated: false, resetThirdPerson: true) || self.scene.cameraRig?.thirdPersonEntryAwaitsLayout == true { return true }
             self.requestSurfaceOverview()
             return true
         })
+        teachingCameraProjectionDidChange()
+        if mode != .perspective3D { teachingQuestionCameraEntry?.cancel() }
+        else { presentTeachingQuestionCameraEntry() }
     }
 
     func refreshObservationCameraContext() {
@@ -179,7 +369,7 @@ extension TeachingCameraHost {
                 animated: animated && !UIAccessibility.isReduceMotionEnabled, resetThirdPerson: resetThirdPerson)
         }
         guard permitsTeachingPlayerView, view != .firstPerson || permitsFirstPersonAddress,
-              let cue = scene.cueBallNode, !cue.isHidden, let aim = currentPlayerAim else { return false }
+              let cue = scene.cueBallNode, !cue.isHidden, let aim = teachingObservationAim else { return false }
         scene.discardSavedPerspectiveView()
         refreshObservationCameraContext()
         let duration: Float = animated ? (UIAccessibility.isReduceMotionEnabled ? 0.1 : 0.95) : 0
@@ -221,7 +411,7 @@ extension TeachingCameraHost {
             rig.prepareTemporaryObservation(cue: SCNVector3(shot.cue), aim: SCNVector3(shot.aim))
         } else if usesTeachingObjectObservation, let object = rig.p01Snapshot?.shot {
             rig.prepareTemporaryObservation(cue: SCNVector3(object.cue), aim: SCNVector3(object.aim))
-        } else if let cue = scene.cueBallNode, let aim = currentPlayerAim, !cue.isHidden {
+        } else if let cue = scene.cueBallNode, let aim = teachingObservationAim, !cue.isHidden {
             refreshObservationCameraContext()
             rig.prepareTemporaryObservation(cue: cue.position, aim: aim)
         }
@@ -258,7 +448,8 @@ extension TeachingCameraHost {
         return TeachingTableCameraReference(
             cue: scene.cueBallNode.flatMap { $0.isHidden ? nil : $0.simdPosition },
             target: target.map(ObjectIdentifier.init), targetPosition: target?.simdPosition,
-            pocket: selectedPocketIndex, aim: currentPlayerAim.map { SIMD3($0.x, $0.y, $0.z) })
+            pocket: selectedPocketIndex, aim: currentPlayerAim.map { SIMD3($0.x, $0.y, $0.z) },
+            visibleObjectCount: scene.allBallNodes.values.filter { !$0.isHidden && $0 !== scene.cueBallNode }.count)
     }
 
     func beginTemporaryTopDown() {
@@ -269,9 +460,23 @@ extension TeachingCameraHost {
               scene.cameraRig?.p01ShotFrozen != true,
               scene.cameraRig?.beginTemporaryTopDown(aim: aim) == true else { return }
         scene.teachingTopDownEntry = teachingCameraReference
+        teachingCameraDecision?.temporaryEntry = teachingCameraDecisionInput
+        teachingCameraDecision?.cancel()
         topDownSelectionChanged = false
         temporaryTopDownActive = true
         trainingObservedTopDown()
+    }
+
+    /// Lifecycle cancellation closes the overlay without treating edits as a new submission.
+    func cancelTemporaryTopDown() {
+        teachingCameraDecision?.cancel()
+        teachingCameraDecision?.temporaryEntry = nil
+        guard temporaryTopDownActive else { return }
+        scene.cameraRig?.endTemporaryTopDown()
+        temporaryTopDownActive = false
+        scene.teachingTopDownEntry = nil
+        topDownSelectionChanged = false
+        refreshObservationCameraContext()
     }
 
     func endTemporaryTopDown() {
@@ -280,20 +485,38 @@ extension TeachingCameraHost {
         temporaryTopDownActive = false
         // Viewing alone restores the original pose. A board edit can establish a new legal reference.
         refreshObservationCameraContext()
-        let changed = topDownSelectionChanged && scene.teachingTopDownEntry != teachingCameraReference
+        let changed: Bool
+        if let decision = teachingCameraDecision {
+            changed = decision.temporaryEntry != teachingCameraDecisionInput
+            decision.temporaryEntry = nil
+            if changed {
+                commitTeachingCameraDecision(force: true, reason: .temporaryEdit)
+                // DR-482: removing the final target still exposes the public cue-only view.
+                if teachingCameraDecisionEnabled, teachingCueOnlyBoard {
+                    selectionCameraChanged()
+                }
+            }
+        } else {
+            changed = topDownSelectionChanged && scene.teachingTopDownEntry != teachingCameraReference
+        }
         scene.teachingTopDownEntry = nil
         teachingTopDownDidEnd(contentChanged: changed)
         topDownSelectionChanged = false
     }
 
     func selectionCameraChanged() {
+        if teachingCameraDecision != nil, !teachingCueOnlyBoard {
+            commitTeachingCameraDecision(); return
+        }
         refreshObservationCameraContext()
         guard scene.cameraRig?.isHoldingP01CueDrag != true else { return }
         if temporaryTopDownActive { topDownSelectionChanged = true }
         else if cameraMode == .perspective3D {
             if usesTeachingObjectObservation {
                 if !requestTeachingObjectObservation() { requestSurfaceOverview() }
-            } else if currentPlayerAim != nil { requestPlayerView(.thirdPerson) }
+            } else if teachingObservationAim != nil {
+                requestPlayerView(.thirdPerson, resetThirdPerson: allowsCueOnlyObservation && currentPlayerAim == nil)
+            }
             else { requestSurfaceOverview() }
         }
     }

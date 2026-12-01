@@ -916,7 +916,9 @@ final class KickPracticeTests: XCTestCase {
         let sessions = try context.fetch(FetchDescriptor<TrainingSession>())
         XCTAssertEqual(HistoryViewModel.assembleKickSessions(sessions: sessions).records.count, 1)
         sessions[0].sourcePayloadSnapshot = Data("broken".utf8)
-        XCTAssertThrowsError(try repository.resumable(is3D: false))
+        XCTAssertNil(try repository.resumable(is3D: false))
+        XCTAssertEqual(try repository.recovery(is3D: false, compatible: { _ in true }).unreadableCount, 1)
+        XCTAssertEqual(sessions[0].sourcePayloadSnapshot, Data("broken".utf8))
         XCTAssertEqual(HistoryViewModel.assembleKickSessions(sessions: sessions).unreadableCount, 1)
     }
     @MainActor func testOwnerTransferRollsBackCompressedPayloadAndRemapsOnSuccess() throws {
@@ -1073,4 +1075,83 @@ final class KickPracticeTests: XCTestCase {
     }
     func saveAtomically(_ records: [KickPracticeRecord]) throws { for record in records { try save(record) } }
     func resumable(is3D: Bool) throws -> KickPracticeRecord? { records.values.first { $0.status == .active } }
+}
+
+@MainActor
+extension KickPracticeTests {
+    func testV79OrdinaryCameraUsesAppliedBallClockAndRetry() async throws {
+        let suite = "v79-Kick-clock-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let vm = KickPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: MemoryKickRepository())
+        vm.start(.init(), prepared: try KickQuestionPreparer.prepare(.init(), seed: 31)); vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        vm.setPlaysStroke(true)
+        let id = vm.record?.current?.id
+        for velocity in [2.0, 0.5] {
+            vm.velocity = velocity
+            _ = try await verifyV79OrdinaryPlayback(vm, strike: { vm.strike() }, settled: { vm.phase == .result })
+            XCTAssertEqual(vm.record?.current?.id, id)
+            XCTAssertEqual(vm.record?.attempts.count, 1)
+            vm.retry(); XCTAssertEqual(vm.phase, .aiming)
+        }
+        // Immediate submission and formal 2D retain the same scoring identity.
+        vm.setPlaysStroke(false)
+        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+        vm.cameraTransitionBusy = false; vm.strike()
+        for _ in 0..<6000 where vm.phase == .preparing { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(vm.phase, .result)
+        XCTAssertEqual(vm.scene.cameraRig?.playerView, .thirdPerson)
+        XCTAssertEqual(vm.scene.cameraRig?.ordinaryShotCameraRequestCount, 1)
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+        vm.retry(); XCTAssertTrue(vm.switchTrainingView(to: false))
+        vm.strike()
+        for _ in 0..<6000 where vm.phase == .preparing { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(vm.phase, .result); XCTAssertEqual(vm.cameraMode, .topDown2D)
+        XCTAssertNil(vm.scene.cameraRig?.ordinaryShotCameraPlayback)
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+    }
+}
+
+@MainActor
+extension KickPracticeTests {
+    func testV79CueFirstRailDoesNotTriggerTargetCamera() async throws {
+        let suite = "v79-Kick-route-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let bank = try KickBankStore.load()
+        let prepared = try KickQuestionPreparer.prepare(.init(),
+            excluding: Set(bank.questions.map(\.id)).subtracting(["C53-A035-V4.5-S-0.5-N1-P0"]), seed: 31)
+        let vm = KickPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: MemoryKickRepository()); vm.start(.init(), prepared: prepared); vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        vm.setPlaysStroke(true)
+        let source = prepared.question.source
+        let current = try XCTUnwrap(vm.record?.draftDirection)
+        // World XZ, Y up, metre-based source vectors. Positive rotation follows rotatedY.
+        vm.nudgeAim((atan2(source.direction.z, source.direction.x) - atan2(current.z, current.x)) * 180 / .pi)
+        vm.velocity = Double(source.input.velocity); vm.setSpin(Double(source.input.spinX), Double(source.input.spinY))
+        XCTAssertEqual(try XCTUnwrap(vm.currentPlayerAim).x, source.direction.x, accuracy: 0.00001)
+        XCTAssertEqual(try XCTUnwrap(vm.currentPlayerAim).z, source.direction.z, accuracy: 0.00001)
+        let prediction = try KickQuestionPreparer.solve(question: prepared.question, input: vm.input,
+            direction: try XCTUnwrap(vm.currentPlayerAim), surfaceY: vm.scene.surfaceY,
+            profile: AccuracyTipSelector.renderedProfile())
+        let expected = try XCTUnwrap(ShotCameraTransitionPlan.make(prediction: prediction, target: .nominated(ShotInput.targetBallName)))
+        let contact = try XCTUnwrap(prediction.events.first {
+            if case .ballBall = $0.kind { return true }; return false
+        })
+        let cueRail = try XCTUnwrap(prediction.events.first {
+            if case .ballCushion(let ball) = $0.kind { return ball == ShotInput.cueBallName }; return false
+        })
+        XCTAssertLessThan(cueRail.time, contact.time)
+        XCTAssertGreaterThan(expected.time, cueRail.time)
+        XCTAssertGreaterThanOrEqual(expected.time, contact.time)
+        let actual = try await verifyV79OrdinaryPlayback(vm, strike: { vm.strike() }, settled: { vm.phase == .result })
+        XCTAssertEqual(actual, expected)
+        XCTAssertEqual(actual.targets, [ShotInput.targetBallName])
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+    }
 }

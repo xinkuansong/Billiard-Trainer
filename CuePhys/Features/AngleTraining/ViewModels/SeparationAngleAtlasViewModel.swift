@@ -21,6 +21,7 @@ final class SeparationAngleAtlasViewModel: TeachingTableHost {
     var topDownSelectionChanged = false
 
     var currentPlayerAim: SCNVector3? { currentIntent()?.aim }
+    var allowsCueOnlyObservation: Bool { true }
 
     @Published var velocity: Double = ShotTuning.defaultVelocity
     @Published private(set) var cutAngleDegrees: Double = 0

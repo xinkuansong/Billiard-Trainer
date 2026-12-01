@@ -37,10 +37,10 @@ struct SeparationShot: Codable, Identifiable {
     let submittedAt: Date
     let input: SeparationInput
     let direction: TrainingBankPoint
-    let trajectory: [SeparationTrajectory.Point]
-    let frames: [String: [Frame]]
-    let captures: [Capture]
-    let sounds: [Sound]
+    var trajectory: [SeparationTrajectory.Point]
+    var frames: [String: [Frame]]
+    var captures: [Capture]
+    var sounds: [Sound]
     let events: [TrainingProofEvent]
     let finalPositions: [String: Vector]
     let pocketedBalls: [String]
@@ -50,6 +50,8 @@ struct SeparationShot: Codable, Identifiable {
     var score: SeparationTrajectoryScore?
     /// Nil preserves animated results from older records.
     var presentation: TrainingShotPresentation?
+    /// True only for an archived result whose playback buffers have been released.
+    var replayDiscarded: Bool?
     var playsStroke: Bool?
     var isTrajectoryOnly: Bool { playsStroke == false }
 
@@ -259,13 +261,16 @@ struct SeparationPracticeRecord: Codable, Identifiable {
         next.completedScoreSum = totalScoreSum; next.completedScoreCount = totalScoredCount
         return next
     }
-    var isCompatible: Bool { version == Self.payloadVersion && physicsVersion == SeparationQuestionGenerator.version }
+    var isCompatible: Bool {
+        version == Self.payloadVersion && physicsVersion == SeparationQuestionGenerator.version
+            && (status != .active || (latestShot?.replayDiscarded != true && currentAttempt?.replayDiscarded != true))
+    }
 
-    // Lossless payload compression preserves the full physical recording while staying
-    // within the existing session API body budget for ordinary rounds.
+    // Preserve active replay; archive only frozen result facts after its lifetime.
+    // Compression retains the existing session transport envelope.
     private static let payloadMagic = Data([0x53, 0x50, 0x30, 0x31]) // SP01 / LZFSE
     func encodedPayload() throws -> Data {
-        let raw = try JSONEncoder().encode(self)
+        let raw = try JSONEncoder().encode(retainingRequiredReplays)
         return Self.payloadMagic + (try (raw as NSData).compressed(using: .lzfse) as Data)
     }
     static func decodePayload(_ payload: Data) throws -> Self {

@@ -129,6 +129,7 @@ private struct TrainingNoteCollectionDetail: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @EnvironmentObject private var subscription: SubscriptionManager
+    @State private var saving = false
     @State private var editing = false
     @State private var drafts: [UUID: TrainingJournalDraft] = [:]
     @State private var retainedIDs: Set<UUID> = []
@@ -199,17 +200,18 @@ private struct TrainingNoteCollectionDetail: View {
                 if let focusedField { withAnimation { proxy.scrollTo(focusedField, anchor: .center) } }
             }
         }
+        .disabled(saving)
         .navigationTitle(editing ? "编辑心得" : "心得详情").navigationBarTitleDisplayMode(.inline).tint(.btPrimary)
         .toolbar(.hidden, for: .tabBar).navigationBarBackButtonHidden(editing)
         .toolbar {
             if editing {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { focusedField = nil; editing = false; drafts = [:] }
+                    Button("取消") { focusedField = nil; editing = false; drafts = [:] }.disabled(saving)
                 }
             }
             if editing {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存", action: save).accessibilityIdentifier("trainingNotes.save")
+                    Button("保存", action: save).disabled(saving).accessibilityIdentifier("trainingNotes.save")
                 }
             } else if !records.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -252,13 +254,19 @@ private struct TrainingNoteCollectionDetail: View {
         editing = true
     }
     private func save() {
-        focusedField = nil
-        do {
-            try TrainingUtilityStore.saveJournal(context: context, ownerKey: ownerKey, drafts: Array(drafts.values), isPremium: subscription.isPremium)
-            editing = false
-            drafts = [:]
-        } catch {
-            self.error = (error as? TrainingUtilityStore.Failure)?.errorDescription ?? "保存失败，请稍后再试。已保留你的填写内容。"
+        guard !saving else { return }
+        focusedField = nil; saving = true
+        let snapshot = Array(drafts.values)
+        Task { @MainActor in
+            defer { saving = false }
+            do {
+                try await TrainingUtilityStore.saveJournal(context: context, ownerKey: ownerKey,
+                    drafts: snapshot, isPremium: subscription.isPremium)
+                editing = false; drafts = [:]
+            } catch is CancellationError { }
+            catch {
+                self.error = (error as? TrainingUtilityStore.Failure)?.errorDescription ?? "保存失败，请稍后再试。已保留你的填写内容。"
+            }
         }
     }
 }
@@ -358,7 +366,7 @@ private enum TrainingJournalFixture {
             }
             context.insert(record)
         }
-        try context.save()
+        try context.saveTrainingChanges()
     }
 }
 #endif

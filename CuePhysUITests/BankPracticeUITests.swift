@@ -38,8 +38,8 @@ final class BankPracticeUITests: XCTestCase {
             (try? self.probe()["referenceVisible"] as? Bool) == visible
         }, object: app)], timeout: 30), .completed)
     }
-    private func open(animated: Bool, lastFree: Bool = false, rails: Int = 3, seed: UInt64 = 31) {
-        app = XCUIApplication.launchClean(extraArgs: ["-v50.inMemoryStore", "-freeLayout.ephemeral", lastFree ? "-w7.forceDailyLimitNear" : "-forcePremium", "-bank.probe", "-bank.fixedSeed=\(seed)", "-showsTableSights.v1", "YES", "-tableStyle.v1", "charcoal", "-clothColor.v1", "green"])
+    private func open(animated: Bool, lastFree: Bool = false, rails: Int = 3, seed: UInt64 = 31, cameraAudit: Bool = false) {
+        app = XCUIApplication.launchClean(extraArgs: ["-v50.inMemoryStore", "-freeLayout.ephemeral", lastFree ? "-w7.forceDailyLimitNear" : "-forcePremium", "-bank.probe", "-bank.fixedSeed=\(seed)", "-showsTableSights.v1", "YES", "-tableStyle.v1", "charcoal", "-clothColor.v1", "green"] + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline"] : []))
         app.switchTab(.angle); app.buttons["angleHomeTab_进阶"].tap()
         let entry = app.buttons["翻袋练习"]
         for _ in 0..<5 where !entry.isHittable { app.swipeUp() }
@@ -73,6 +73,18 @@ final class BankPracticeUITests: XCTestCase {
         XCTAssertEqual(try? probe()["view"] as? String, "2D")
 
     }
+    func testV79FirstPersonOrdinaryShotReturnsThirdPerson() throws {
+        open(animated: true, cameraAudit: true)
+        app.buttons["bank.more"].tap()
+        let cameraMode = node("bank.cameraMode"); ready(cameraMode)
+        if cameraMode.value as? String != "3D" { cameraMode.tap() }
+        XCTAssertEqual(cameraMode.value as? String, "3D")
+        node("bank.dismissMenu").tap()
+        try v79VerifyOrdinaryShot(in: app, page: "bank", strike: {
+            self.ready(self.app.buttons["bank.strike"]); self.app.buttons["bank.strike"].tap()
+        }, settled: { self.phase("result") })
+    }
+
     func testReferenceDemonstrationInMeasurementSlot() throws {
         open(animated: false, rails: 2)
         try verifyPracticeDemonstration(in: app, page: "bank", phase: { phase($0) }, probe: probe)

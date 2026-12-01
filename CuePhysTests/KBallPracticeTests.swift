@@ -316,7 +316,9 @@ final class KBallPracticeTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(TrainingSessionDTO.self, from: JSONEncoder().encode(dto)).sourcePayloadSnapshot,
                        sessions[0].sourcePayloadSnapshot)
         sessions[0].sourcePayloadSnapshot = Data("broken".utf8)
-        XCTAssertThrowsError(try repository.resumable(is3D: false))
+        XCTAssertNil(try repository.resumable(is3D: false))
+        XCTAssertEqual(try repository.recovery(is3D: false, compatible: { _ in true }).unreadableCount, 1)
+        XCTAssertEqual(sessions[0].sourcePayloadSnapshot, Data("broken".utf8))
         XCTAssertEqual(HistoryViewModel.assembleKBallSessions(sessions: sessions).unreadableCount, 1)
     }
     @MainActor func testHistoricalRouteRetryReplayAndRestoration() throws {
@@ -369,4 +371,42 @@ final class KBallPracticeTests: XCTestCase {
     func save(_ record: KBallPracticeRecord) throws { records[record.id] = record }
     func saveAtomically(_ records: [KBallPracticeRecord]) throws { for record in records { try save(record) } }
     func resumable(is3D: Bool) throws -> KBallPracticeRecord? { records.values.first { $0.status == .active } }
+}
+
+@MainActor
+extension KBallPracticeTests {
+    func testV79OrdinaryCameraUsesAppliedBallClockAndRetry() async throws {
+        let suite = "v79-KBall-clock-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let vm = KBallPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: MemoryKBallRepository())
+        vm.start(.init(), prepared: try KBallQuestionPreparer.prepare(.init(), seed: 31)); vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        vm.setPlaysStroke(true)
+        let id = vm.record?.current?.id
+        for velocity in [2.0, 0.5] {
+            vm.velocity = velocity
+            _ = try await verifyV79OrdinaryPlayback(vm, strike: { vm.strike() }, settled: { vm.phase == .result })
+            XCTAssertEqual(vm.record?.current?.id, id)
+            XCTAssertEqual(vm.record?.attempts.count, 1)
+            vm.retry(); XCTAssertEqual(vm.phase, .aiming)
+        }
+        // Immediate submission and formal 2D retain the same scoring identity.
+        vm.setPlaysStroke(false)
+        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+        vm.cameraTransitionBusy = false; vm.strike()
+        for _ in 0..<6000 where vm.phase == .preparing { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(vm.phase, .result)
+        XCTAssertEqual(vm.scene.cameraRig?.playerView, .thirdPerson)
+        XCTAssertEqual(vm.scene.cameraRig?.ordinaryShotCameraRequestCount, 1)
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+        vm.retry(); XCTAssertTrue(vm.switchTrainingView(to: false))
+        vm.strike()
+        for _ in 0..<6000 where vm.phase == .preparing { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(vm.phase, .result); XCTAssertEqual(vm.cameraMode, .topDown2D)
+        XCTAssertNil(vm.scene.cameraRig?.ordinaryShotCameraPlayback)
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+    }
 }

@@ -6,6 +6,8 @@ struct DrillDetailView: View {
     let drillId: String
     let ownerKey: String
 
+    @State private var trainingWriteAction = TrainingForegroundAction()
+    @State private var pendingFavoriteIDs: Set<String> = []
     @State private var drill: DrillContent?
     @State private var didFinishLoading = false
     @State private var showSubscription = false
@@ -626,6 +628,10 @@ struct DrillDetailView: View {
     // MARK: - Add to training (E15)
 
     private func addDrill(_ drill: DrillContent, to plan: CustomPlan) {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { addDrill(drill, to: plan) }
+            return
+        }
         do {
             let result = try DrillTrainingPlanService.addDrill(drill, to: plan, context: modelContext)
             showAddToTraining = false
@@ -638,6 +644,10 @@ struct DrillDetailView: View {
     }
 
     private func addDrillToToday(_ drill: DrillContent) {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { addDrillToToday(drill) }
+            return
+        }
         do {
             let result = try TodayTrainingScheduleService(context: modelContext).addLibraryDrill(
                 id: drill.id, title: drill.nameZh, ownerKey: ownerKey
@@ -655,6 +665,10 @@ struct DrillDetailView: View {
     }
 
     private func createPlan(name: String, drill: DrillContent, activateAsToday: Bool) {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { createPlan(name: name, drill: drill, activateAsToday: activateAsToday) }
+            return
+        }
         do {
             let (_, result) = try DrillTrainingPlanService.createPlan(
                 name: name,
@@ -697,13 +711,21 @@ struct DrillDetailView: View {
     }
 
     private func toggleFavorite() {
-        // F-DD-07：收藏切换短过渡。
-        withAnimation(BTMotion.easeFast) {
-            if let existing = favorites.first(where: { $0.drillId == drillId }) {
-                modelContext.delete(existing)
-            } else {
-                modelContext.insert(DrillFavorite(drillId: drillId, ownerKey: ownerKey))
-            }
+        guard !pendingFavoriteIDs.contains(drillId) else { return }
+        let enabled = !isFavorited, requestedOwner = ownerKey
+        pendingFavoriteIDs.insert(drillId)
+        Task { @MainActor in
+            defer { pendingFavoriteIDs.remove(drillId) }
+            do {
+                try await TrainingWriteAdmission.perform(in: modelContext.container) {
+                    guard CurrentOwnerContext.shared.ownerKey == requestedOwner else { throw CancellationError() }
+                    try withAnimation(BTMotion.easeFast) {
+                        try LocalDrillFavoriteRepository.setFavorite(enabled, drillID: drillId,
+                            ownerKey: requestedOwner, context: modelContext)
+                    }
+                }
+            } catch is CancellationError { }
+            catch { BTToast.present("收藏保存失败，请稍后重试", tone: .error) { toast = $0 } }
         }
     }
 }

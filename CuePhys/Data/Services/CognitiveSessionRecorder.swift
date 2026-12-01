@@ -74,7 +74,7 @@ final class CognitiveSessionRecorder {
 
     /// 构造一条 cognitive 会话。⛔ 不带 `DrillEntry`、不带任何成绩字段——
     /// 成绩本体在 `AngleTestResult`，会话只承载归属与时长。
-    static func makeSession(quizType: String, start: Date, end: Date,
+    nonisolated static func makeSession(quizType: String, start: Date, end: Date,
                             ownerKey: String = DeviceGuestIdentity.ownerKey()) -> TrainingSession {
         let session = TrainingSession(kind: TrainingSessionKind.cognitive, ownerKey: ownerKey)
         session.date = start
@@ -84,7 +84,7 @@ final class CognitiveSessionRecorder {
     }
 
     /// 首题到末题的分钟数，下限 1（一次只答一题也算 1 分钟）。
-    static func durationMinutes(from start: Date, to end: Date) -> Int {
+    nonisolated static func durationMinutes(from start: Date, to end: Date) -> Int {
         max(1, Int((end.timeIntervalSince(start) / 60).rounded()))
     }
 

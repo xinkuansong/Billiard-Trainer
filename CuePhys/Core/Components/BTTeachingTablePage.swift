@@ -364,6 +364,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         }
         vm.scene.tablePreferencePage = preferencePage
         vm.scene.tablePreferences = next
+        if let style = next.ghostBallStyle { vm.applyGhostBallStyle(style) }
         if onTrainingViewChange == nil, previous?.enabled(.view3D) != next.enabled(.view3D) {
             vm.setCameraMode((fixedView3D ?? next.enabled(.view3D)) ? .perspective3D : (portrait ? .topDown2DRotated : .topDown2D))
         }
@@ -381,7 +382,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
     @State private var systemStatusVisible = false
     @State private var menu: MenuPage?
     @State private var titleSize = CGSize(width: 60, height: 34)
-    private enum MenuPage { case settings, transparency, trajectory, breakGame, secondary }
+    private enum MenuPage { case settings, transparency, trajectory, ghostBall, breakGame, secondary }
     private var usesPhone2DEntry: Bool { ScreenAnchoredCarpet.applies && !is3D }
     @State private var entryRendered = false
     @State private var cameraReadableFrame: CGRect?
@@ -450,7 +451,10 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             applyPagePreferences()
             updateProjection()
         }
-        .modifier(OptionalBoardMemoryNotice(memory: memoryHost?.boardMemory))
+        .modifier(OptionalBoardMemoryNotice(memory: memoryHost?.boardMemory,onReset: {
+            guard let memoryHost else { return }
+            memoryHost.boardMemory.reset { memoryHost.resetRememberedBoard() }
+        }))
         .onChange(of: memoryOwner.ownerKey) { _, _ in
             guard hasAppeared, let memoryHost else { return }
             memoryHost.boardMemory.end()
@@ -468,6 +472,9 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             }
         }
         .onChange(of: tablePreferences.revision) { _, _ in applyPagePreferences() }
+        // Training callbacks restore the semantic 2D mode without a window orientation.
+        // Resolve that mode again after publication, including a 3D -> 2D return.
+        .onChange(of: vm.cameraMode) { _, _ in updateProjection() }
         .onChange(of: controlLayoutBusy) { _, busy in if !busy { applyPagePreferences() } }
         .onChange(of: planning?.isAnimating) { _, busy in if busy != true { applyPagePreferences() } }
         .onChange(of: vm.temporaryTopDownActive) { _, active in if !active { applyPagePreferences() } }
@@ -485,7 +492,8 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         powerTouchActive = false
         layoutAimDragging = false
         draggingKey = nil
-        vm.endTemporaryTopDown()
+        if vm.teachingCameraDecision != nil { vm.cancelTemporaryTopDown() }
+        else { vm.endTemporaryTopDown() }
         vm.cameraTransitionBusy = false
         planning?.onDisappear()
         vm.suspendTeachingActivity()
@@ -667,10 +675,11 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
                         DailySpinTransparencyPanel(transparency: planning.transparency,
                             availableSize: available, onClose: { menu = nil })
                     } else if let page = menu, page != .settings {
-                        let title = page == .trajectory ? "轨迹显示" : (page == .breakGame ? "开球玩法" : planning?.secondaryMenu?.title)
+                        let title = page == .ghostBall ? "假想球" : (page == .trajectory ? "轨迹显示" : (page == .breakGame ? "开球玩法" : planning?.secondaryMenu?.title))
                         DailyHUDMenuPanel(title: title, items: settingsItems(for: page),
                             availableSize: available, onBack: { menu = .settings }, onClose: { menu = nil },
-                            fitsShortOptions: page == .trajectory)
+                            fitsShortOptions: page == .trajectory || page == .ghostBall,
+                            explanation: page == .ghostBall ? preferencePage.ghostBallReference : nil)
                     }
                 }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -686,7 +695,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         .background {
             GeometryReader { viewport in
                 let fullFrame = viewport.frame(in: .global)
-                let renderFrame = is3D || vm.scene.usesFullWindowTableViewport ? fullFrame : (cameraReadableFrame ?? fullFrame)
+                let renderFrame = is3D ? fullFrame : (cameraReadableFrame ?? fullFrame)
                 sceneFullscreen.frame(width: renderFrame.width, height: renderFrame.height)
                     .position(x: renderFrame.midX - fullFrame.minX, y: renderFrame.midY - fullFrame.minY)
                     .opacity((preferencePage.usesFreeControlLayout || !editingControlLayout) && (is3D || cameraReadableFrame != nil) ? 1 : 0)
@@ -697,7 +706,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         }
         .background {
             if usesPhone2DEntry { ScreenAnchoredCarpet(style: preferences.roomStyle, pointsPerMetre: pointsPerMetre, scene: vm.scene).ignoresSafeArea() }
-            else if !vm.scene.usesSceneFloorInTopDown { DailyCarpetBackground(style: preferences.roomStyle, pointsPerMetre: pointsPerMetre).ignoresSafeArea() }
+            else if !is3D || !vm.scene.usesSceneFloorInTopDown { DailyCarpetBackground(style: preferences.roomStyle, pointsPerMetre: pointsPerMetre).ignoresSafeArea() }
         }
         .environment(\.colorScheme, .dark)
         .environment(\.dailyHUDControls, true)
@@ -756,8 +765,9 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
     private func updateProjection() {
         vm.scene.pocketDisplayOrientation = .init(portrait: portrait)
         guard !is3D else { return }
-        vm.cameraMode = portrait ? .topDown2DRotated : .topDown2D
-        vm.scene.setCameraMode(vm.cameraMode, animated: false)
+        let mode: AngleTrainingScene.CameraMode = portrait ? .topDown2DRotated : .topDown2D
+        if vm.cameraMode != mode { vm.cameraMode = mode }
+        vm.scene.setCameraMode(mode, animated: false)
     }
 
     private func toggleCamera() {
@@ -770,6 +780,13 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
     }
 
     private func settingsItems(for page: MenuPage) -> [DailyHUDMenuItem] {
+        if page == .ghostBall, let style = pagePreferences.ghostBallStyle {
+            return DailyHUDMenuItem.ghostBallChoices(style: style, disabled: controlLayoutBusy) { next in
+                tablePreferences.setGhostBallStyle(next, for: preferencePage)
+                vm.scene.tablePreferences?.ghostBallStyle = next
+                vm.applyGhostBallStyle(next)
+            }
+        }
         if page == .secondary, let section = planning?.secondaryMenu {
             return section.items.map { item in
                 var result = item
@@ -786,7 +803,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         if page == .trajectory, let planning {
             var items: [DailyHUDMenuItem] = []
             if is3D, let hidden = planning.hides3DAssists {
-                items.append(.init(id: identifier + ".trajectory.off", title: "关闭", selected: hidden.wrappedValue,
+                items.append(.init(id: identifier + ".trajectory.off", title: "关闭轨迹线", selected: hidden.wrappedValue,
                     action: { setPagePreference(.shows3DTrajectory, 0) }))
             }
             items += TrajectoryDetail.allCases.map { detail in
@@ -812,7 +829,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             }
             if !planning.assessmentMode {
             if planning.showsTrajectorySetting {
-            items.append(.init(id: identifier + ".trajectory", group: .shot, title: "轨迹显示 · " + (is3D && planning.hides3DAssists?.wrappedValue == true ? "关闭" : pagePreferences.trajectoryDetail.label),
+            items.append(.init(id: identifier + ".trajectory", group: .shot, title: "轨迹显示 · " + (is3D && planning.hides3DAssists?.wrappedValue == true ? "关闭轨迹线" : pagePreferences.trajectoryDetail.label),
                 disclosure: true, action: { menu = .trajectory }))
             }
             if planning.showsSeparationSetting {
@@ -854,6 +871,13 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
                 closingItem.action = { menu = nil; action() }
             }
             return closingItem
+        }
+        if let style = pagePreferences.ghostBallStyle {
+            let item = DailyHUDMenuItem(id: "menu.ghostBall", group: preferencePage.ghostBallReference == "预测碰撞位置" ? .shot : .diagram, title: "假想球",
+                detail: style.summary,
+                disclosure: true, disabled: controlLayoutBusy, action: { menu = .ghostBall })
+            let index = items.firstIndex { $0.id == "angleDynamic.aimPipe" } ?? items.endIndex
+            items.insert(item, at: index)
         }
         if let memoryHost {
             items.append(.init(id: identifier + ".reset", group: .formation, title: "恢复默认球形",
@@ -937,13 +961,13 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
                 observationOnly: objectObservationOnly,
                 observationTargetAvailable: vm.targetNode != nil,
                 firstPersonAvailable: !rig.usesP01Camera || rig.p01RollingShot != nil || (vm.permitsTeachingPlayerView && vm.permitsFirstPersonAddress),
-                thirdPersonAvailable: vm.permitsTeachingPlayerView && (objectObservationOnly || vm.isTeachingShotRolling || vm.currentPlayerAim != nil || vm.targetNode?.isHidden == false),
+                thirdPersonAvailable: vm.permitsTeachingPlayerView && (objectObservationOnly || vm.isTeachingShotRolling || vm.teachingObservationAim != nil || vm.targetNode?.isHidden == false),
                 temporaryTopDownAvailable: !rig.usesP01Camera || (vm.permitsTemporaryTopDown && !rig.p01ShotFrozen),
                 onSelect: { view in
                     if objectObservationOnly, let target = vm.targetNode {
                         if rig.usesP01Camera { vm.requestTeachingObjectObservation() }
                         else { vm.refreshObservationCameraContext(); rig.observe(at: target.position) }
-                    } else if view == .thirdPerson && !vm.isTeachingShotRolling && vm.currentPlayerAim == nil,
+                    } else if view == .thirdPerson && !vm.isTeachingShotRolling && vm.teachingObservationAim == nil,
                               let target = vm.targetNode, !target.isHidden {
                         vm.refreshObservationCameraContext()
                         _ = rig.observeP01Object(at: target.position, toward: rig.observationPocket?.1,

@@ -231,7 +231,9 @@ struct TwoBallPracticeRecord: Codable, Identifiable {
         return next
     }
     var isCompatible: Bool {
-        version == Self.payloadVersion && physicsVersion == TwoBallQuestionPreparer.version
+        version == Self.payloadVersion
+            && (status != .active || latestShot?.physical.replayDiscarded != true)
+            && physicsVersion == TwoBallQuestionPreparer.version
             && questions.indices.contains(cursor) && Set(questions.map(\.id)).count == questions.count
             && questions.allSatisfy { question in
                 !question.routes.isEmpty && question.routes.count <= 5 && question.routes.indices.contains(question.routeIndex)
@@ -249,7 +251,7 @@ struct TwoBallPracticeRecord: Codable, Identifiable {
     }
     private static let magic = Data([0x54,0x42,0x30,0x31])
     func encodedPayload() throws -> Data {
-        Self.magic + (try (JSONEncoder().encode(self) as NSData).compressed(using: .lzfse) as Data)
+        Self.magic + (try (JSONEncoder().encode(retainingRequiredReplays) as NSData).compressed(using: .lzfse) as Data)
     }
     static func decodePayload(_ data: Data) throws -> Self {
         guard data.starts(with: magic) else { throw TwoBallBankStore.Failure.invalid("记录版本") }

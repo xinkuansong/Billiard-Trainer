@@ -8,6 +8,17 @@ import SceneKit
 /// 解 = 引擎全保真 `ShotPrediction`，按「好打优先」（难度 + 扰动容错）排序，配 LRU 解缓存。
 @MainActor
 final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
+    let teachingCameraDecision: TeachingCameraDecisionState? = TeachingCameraDecisionState()
+    var teachingCameraDecisionInput: TeachingCameraDecisionInput? {
+        .init(scene: scene, choices: [selectedCushions.map(String.init) ?? "all", mode == .free ? "free" : "solve"])
+    }
+    var teachingCameraDecisionEnabled: Bool { !activitySuspended && !isPlaying }
+    var teachingCameraDecisionReady: Bool {
+        scene.cueBallNode?.isHidden == false && targetNode?.isHidden == false
+    }
+    var teachingCameraDecisionResolvedAim: SCNVector3? {
+        scene.cueStick?.rootNode.isHidden == false ? observationAim : nil
+    }
     let boardMemory = BoardMemory(page: "diamond")
     private var pendingMemoryInput: SavedCushionBoard?
 
@@ -24,13 +35,12 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
     func refreshShotAssistVisibility() {
         guard !isPlaying else { return }
         if mode == .free { refreshFreeAim() }
-        else if let solution = currentSolution { drawSolution(solution) }
+        else if !isSolving, let solution = currentSolution { drawSolution(solution) }
+        else { clearPath() }
     }
     private func finishGuideRefresh() {
         if cameraMode == .perspective3D && hides3DShotAssists {
             (pathNodes + freeAimNodes + freePreviewNodes).forEach { $0.isHidden = true }
-            scene.ghostBallNode?.isHidden = true
-            scene.hideContactDot()
         }
         topDownContentRevision &+= 1
         refreshObservationCameraContext()
@@ -39,12 +49,13 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
         guard !activitySuspended else { return }
         retirePlaybackFrames()
         activitySuspended = true
+        teachingCameraDecision?.cancel()
         resumeAdjustment = isAdjustingSolution
         resumeSolve = isSolving && !isAdjustingSolution
         cancelSolve()
         playbackFinishTask?.cancel()
         adjustGeneration += 1
-        endTemporaryTopDown()
+        cancelTemporaryTopDown()
         scene.rootNode.removeAllActions()
         scene.allBallNodes.values.forEach { $0.removeAllActions() }
         if isPlaying { ShotAudioScheduler.shared.cancel() }
@@ -66,7 +77,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
     var observationPocket: Int? { nil }
     var observationAim: SCNVector3? {
         if mode == .free { return freeAimDir }
-        return canStrike ? currentSolution?.prediction.aimDirection : nil
+        return canStrike ? currentSolution?.prediction.cueStrikeDirection : nil
     }
 
     // MARK: - Published state
@@ -281,6 +292,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
         scene.setCameraMode(cameraMode, animated: false)
         placeBalls()
         invalidateSolve()
+        resetTeachingCameraDecision()
     }
 
     /// 钻石刻度点（无数字）。库边 1…7 数字已去掉——反射页靠路线与假想球读解，不靠计数。
@@ -295,6 +307,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
 
     /// 拖动中只清线不重算（引擎反解重于旧追迹，拖动中连续重算无意义）；松手后自动求解。
     func dragBegan(node: SCNNode) {
+        teachingCameraDecision?.cancel()
         boardMemory.save()
         TableBallPulse.beginDrag(node)
         invalidateSolve(automatically: false)
@@ -310,6 +323,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
         } else {
             invalidateSolve()
         }
+        commitTeachingCameraDecision()
     }
 
     func handleDrag(node: SCNNode, to worldPos: SCNVector3) {
@@ -365,6 +379,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
         node.position = clampMultiBall(node.position, movingNode: node)
         onTableObstacleKeys = (onTableObstacleKeys + [key]).sorted()
         if mode == .free { refreshFreeAim() } else { invalidateSolve() }
+        commitTeachingCameraDecision()
     }
 
     /// 把一颗在桌障碍球撤下回库。
@@ -373,6 +388,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
         scene.hideBall(key: key)
         onTableObstacleKeys.removeAll { $0 == key }
         if mode == .free { refreshFreeAim() } else { invalidateSolve() }
+        commitTeachingCameraDecision()
     }
 
     /// 点在桌球的球库槽位 → 桌上对应球放大脉冲提示位置（编排台同款）。
@@ -492,7 +508,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
     func strike() {
         boardMemory.save()
         guard canStrike, mode == .solve, let sol = currentSolution else { return }
-        guard scene.permitsCueStrike(aim:sol.prediction.aimDirection,spinX:Double(sol.spinX),spinY:0) else {
+        guard scene.permitsCueStrike(aim:sol.prediction.cueStrikeDirection,spinX:Double(sol.spinX),spinY:0) else {
             simulationNotice = CueStrikeAccess.unavailableMessage
             return
         }
@@ -518,7 +534,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
 
         // 出杆动画（运杆/出杆单一权威 `CueStroke`）：触球瞬间起播球体回放。
         // C7：击球点与瞄准态同用 `strikePosition(spinX:)`，禁止球心冒充。
-        let aim = sol.prediction.aimDirection
+        let aim = sol.prediction.cueStrikeDirection
         let strikePos = CueStroke.strikePosition(
             cue: cueNode.position, aim: aim, spinX: Double(sol.spinX)
         )
@@ -526,10 +542,10 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
             strikePosition: strikePos,
             aim: aim,
             velocity: Float(reflectionPower),
-            switchesPlayerCameraOnContact: !replaying
+            switchesPlayerCameraOnContact: false
         ) { [weak self, generation = adjustGeneration] in
             guard let self, self.adjustGeneration == generation, self.isPlaying else { return }
-            self.beginTeachingRollingCamera(aim: aim, replaying: replaying)
+            self.beginTeachingRollingCamera(aim: aim, replaying: replaying, automaticPlan: sol.prediction.ordinaryShotCameraPlan)
             self.launchPlayback(sol)
         }
     }
@@ -560,6 +576,8 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
 
     /// 把击打前完整状态原样恢复（G17，免重解）。catalog 原样回填；原样恢复击打时草稿及其评分。
     func restoreSolve(from ctx: SolveUndoContext) {
+        teachingCameraDecision?.cancel()
+        defer { resetTeachingCameraDecision() }
         guard mode == .solve, !isPlaying else { return }
         cancelSolve()
         isSolving = false
@@ -617,7 +635,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
             finishReplay()
             return
         }
-        replayCamera.showShot(ctx.perspectiveView, in: scene, aim: sol.prediction.aimDirection)
+        replayCamera.showShot(ctx.perspectiveView, in: scene, aim: sol.prediction.cueStrikeDirection)
         runSolveDemo(sol, replaying: true)
         if !isPlaying { finishReplay() }
     }
@@ -625,6 +643,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
     /// 回放中「停止」：立即复位（快照即真源）。
     func stopStrike() {
         guard isPlaying else { return }
+        scene.cameraRig?.endP01RollingShot()
         adjustGeneration += 1
         playbackFinishTask?.cancel()
         ShotAudioScheduler.shared.cancel()
@@ -653,29 +672,42 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
         for key in onTableObstacleKeys {
             if let node = scene.allBallNodes[key] { pairs.append((node, key)) }
         }
-        var anyPocketed = false
+        var actions: [(SCNNode, SCNAction)] = []
         for (node, name) in pairs {
-            if playback.willBePocketed(name) { anyPocketed = true }
-            // removeOnPocket 必须 false：可复用回放场景，进袋只淡出保留节点（复位重显）。
             if let action = playback.action(for: node, ballName: name, speed: 1.0,
-                                            removeOnPocket: false, maxSimTime: settle) {
-                node.runAction(action, forKey: "strikeDemo")
+                removeOnPocket: false, maxSimTime: settle,
+                onSimulationTimeApplied: scene.cameraRig?.ordinaryShotCameraTimeObserver(ballName: name)) {
+                actions.append((node, action))
             }
         }
-
-        // 结束 = 感知静止（+ 进袋沉入/停顿/淡出收尾）后停一拍再复位。
-        let total = TimeInterval(settle)
-            + (anyPocketed ? TrajectoryPlayback.pocketSettleDuration : 0) + 0.45
-        playbackFinishTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(total * 1_000_000_000))
-            if Task.isCancelled { return }
-            self?.finishStrike()
+        let generation = adjustGeneration
+        let completed: () -> Void = { [weak self] in
+            guard let self, self.adjustGeneration == generation, self.isPlaying else { return }
+            self.scene.cameraRig?.finishOrdinaryShotCamera()
+            // Preserve the page's result display pause after every ball has really finished.
+            self.playbackFinishTask = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(0.45))
+                guard !Task.isCancelled, let self, self.adjustGeneration == generation, self.isPlaying else { return }
+                self.finishStrike()
+            }
+        }
+        guard !actions.isEmpty else { completed(); return }
+        var remaining = actions.count
+        for (node, action) in actions {
+            node.runAction(action, forKey: "strikeDemo") { [weak self] in
+                Task { @MainActor in
+                    guard let self, self.adjustGeneration == generation, self.isPlaying else { return }
+                    remaining -= 1
+                    if remaining == 0 { completed() }
+                }
+            }
         }
     }
 
     /// 复位：快照即真源（演示不改变球形）；解列表/序号不变，重绘当前解线。
     private func finishStrike() {
         if finishReplay() { return }
+        scene.cameraRig?.finishOrdinaryShotCamera()
         retirePlaybackFrames()
         playbackFinishTask = nil
         scene.hideCueStick()
@@ -737,12 +769,14 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
     /// 求解 ⇄ 自由切换。进自由默认沿用选中解瞄准方向（照着练，方案 §1.1）；
     /// 回求解自动更新目录，未变化的输入可命中缓存。
     func toggleMode() {
+        teachingCameraDecision?.cancel()
+        defer { resetTeachingCameraDecision() }
         guard !isPlaying else { return }
         adjustGeneration += 1
         if mode == .solve {
             cancelSolve()
             isSolving = false
-            if let aim = currentSolution?.prediction.aimDirection {
+            if let aim = currentSolution?.prediction.cueStrikeDirection {
                 freeAimDir = aim
             } else if freeAimDir == nil {
                 freeAimDir = defaultFreeAim()
@@ -794,9 +828,38 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
     /// v23 W3：特写显隐门（近区 ∧ 正在改瞄准）。
     private lazy var closeupGate: AimCloseupGate = {
         let gate = AimCloseupGate()
-        gate.onSnapshotChange = { [weak self] snap in self?.closeupSnapshot = snap }
+        gate.onSnapshotChange = { [weak self] snap in
+            self?.gatedFreeCloseup = snap
+            self?.refreshPredictedCloseup()
+        }
         return gate
     }()
+
+    private var gatedFreeCloseup: AimCloseupSnapshot?
+    private func refreshPredictedCloseup() {
+            guard var snap = gatedFreeCloseup, let prediction = freePreviewPrediction else {
+                closeupSnapshot = nil
+                return
+            }
+            if let actual = solvedContactCloseup(for: prediction) {
+                closeupSnapshot = actual
+            } else {
+                snap.ghost = nil; snap.contactMarker = nil; snap.idealLine = nil
+                if let cue = scene.cueBallNode {
+                    let end = TrajectoryRenderer.directionLineEnd(cue: cue.position,
+                        direction: prediction.cueStrikeDirection, scene: scene)
+                    snap.aimLine = .init(start: CGPoint(x: CGFloat(cue.position.x), y: CGFloat(cue.position.z)),
+                                         end: CGPoint(x: CGFloat(end.x), y: CGFloat(end.z)))
+                }
+                if scene.effectiveTrajectoryDetail != .minimal {
+                    snap.aimLine = nil
+                    let route = prediction.cueRouteSections
+                    snap.cueSolidPath = route.solid.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.z)) }
+                    snap.cueDashedPath = route.dashed.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.z)) }
+                }
+                closeupSnapshot = snap
+            }
+    }
 
     /// 瞄准轮拖动生命周期（松手后按 sticky 窗口收起特写）。
     func setAimWheelDragging(_ active: Bool) {
@@ -869,13 +932,18 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
         freePreviewBoard = board
         freePreviewNames = names
         freePreviewPrediction = nil
-        freePreviewNodes.forEach { $0.opacity = 0.45 }
+        scene.clearResultNodes(nodes: &freePreviewNodes)
+        scene.ghostBallNode?.isHidden = true
+        scene.hideContactDot()
+        closeupSnapshot = nil
         adjustmentScheduler.submit(compute: {
-            ShotPredictor.simulateFree(cueBall: cue, aimDir: direction, velocity: v,
-                                      spinX: x, spinY: y, surfaceY: surface, balls: balls)
+            var prediction = ShotPredictor.simulateFree(cueBall: cue, aimDir: direction, velocity: v,
+                                                        spinX: x, spinY: y, surfaceY: surface, balls: balls)
+            prediction.ordinaryShotCameraPlan = ShotCameraTransitionPlan.make(prediction: prediction, target: .firstContact)
+            return prediction
         }, receive: { [weak self] prediction, latest in
-            guard let self, !self.activitySuspended, self.mode == .free, !self.isPlaying,
-                  self.freePreviewBoard == board, self.freePreviewNames == names else { return }
+            guard let self, latest, !self.activitySuspended, self.mode == .free, !self.isPlaying,
+                  self.freePreviewKey == key, self.freePreviewBoard == board, self.freePreviewNames == names else { return }
             if latest {
                 guard prediction.hasFinalTableState, prediction.recorder != nil else {
                     self.scene.clearResultNodes(nodes: &self.freePreviewNodes)
@@ -891,26 +959,17 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
 
     private func drawFreePreview(_ prediction: ShotPrediction, current: Bool) {
         scene.clearResultNodes(nodes: &freePreviewNodes)
-        guard !(cameraMode == .perspective3D && hides3DShotAssists) else { return }
-        let detail = scene.effectiveTrajectoryDetail
-        if detail == .core {
-            TrajectoryRenderer.drawPostContactPair(
-                prediction,
-                options: .positionPlay,
-                context: .init(prediction: prediction, targetKey: Self.freeTargetName,
-                               pocket: nil, surfaceY: scene.surfaceY),
-                scene: scene,
-                into: &freePreviewNodes
-            )
-        } else {
-            scene.addCueTrajectory(prediction.cuePath, contact: prediction.firstContact, detail: detail, into: &freePreviewNodes)
-            if detail == .full {
-                for (key, path) in prediction.extraBallPaths {
-                    scene.addObjectTrajectory(path, ballKey: key, into: &freePreviewNodes)
-                }
-            }
+        scene.clearResultNodes(nodes: &freeAimNodes)
+        TrajectoryRenderer.draw(prediction: prediction, options: .positionPlay,
+            context: .init(prediction: prediction, targetKey: Self.freeTargetName, pocket: nil,
+                           surfaceY: scene.surfaceY, showGhost: true,
+                           showLines: !(cameraMode == .perspective3D && hides3DShotAssists)),
+            scene: scene, into: &freePreviewNodes)
+        if let cue = scene.cueBallNode, let dir = freeAimDir {
+            updateCloseup(cue: cue.position, dir: dir, balls: freeContactBalls())
         }
-        freePreviewNodes.forEach { $0.opacity = current ? 1 : 0.45 }
+        refreshPredictedCloseup()
+        finishGuideRefresh()
     }
 
     private var correctingCueSpin = false
@@ -949,30 +1008,12 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
         freeAimContact = contact
         updateCloseup(cue: cue.position, dir: dir, balls: freeBalls)
 
-        let end: SCNVector3
-        if let contact {
-            end = SCNVector3(contact.ghost.x, cue.position.y, contact.ghost.z)
-        } else {
-            end = rayToRail(from: cue.position, dir: dir)
-        }
-        freeAimNodes.append(scene.addLine(from: cue.position, to: end,
-                                          color: TrajectoryStyle.aimColor,
-                                          radius: scene.trajectoryWidths.mainRadius, placement: .table))
-        if let contact {
-            if let ghost = scene.ghostBallNode {
-                ghost.position = end
-                ghost.isHidden = false
-            }
-            if let targetNode = freeBallNode(for: contact.targetKey) {
-                scene.updateContactDot(ghostCenter: end, targetCenter: targetNode.position)
-                let line = IdealObjectDirection.preview(
-                    target: CGPoint(x: CGFloat(targetNode.position.x), y: CGFloat(targetNode.position.z)),
-                    ghost: CGPoint(x: CGFloat(end.x), y: CGFloat(end.z)))?.line
-                if let node = scene.setIdealObjectLine(line, detail: scene.effectiveTrajectoryDetail) { freeAimNodes.append(node) }
-            }
-        } else {
-            scene.ghostBallNode?.isHidden = true
-            scene.hideContactDot()
+        scene.ghostBallNode?.isHidden = true
+        scene.hideContactDot()
+        if scene.effectiveTrajectoryDetail == .minimal {
+            let end = TrajectoryRenderer.directionLineEnd(cue: cue.position, direction: dir, scene: scene)
+            freeAimNodes.append(scene.addLine(from: cue.position, to: end,
+                color: TrajectoryStyle.aimColor, radius: scene.trajectoryWidths.mainRadius, placement: .table))
         }
         scene.updateCueStick(
             cueBallPosition: CueStroke.strikePosition(cue: cue.position, aim: dir, spinX: spinX, spinY: spinY),
@@ -1052,9 +1093,9 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
             freeShotPerspectiveView = ShotReplayCamera.capture(in: scene)
             let strikePos = CueStroke.strikePosition(cue: cuePos, aim: dir, spinX: Double(sx), spinY: Double(sy))
             scene.runCueStroke(strikePosition: strikePos, aim: dir,
-                                    velocity: velocity, switchesPlayerCameraOnContact: true) { [weak self, generation = adjustGeneration] in
+                                    velocity: velocity, switchesPlayerCameraOnContact: false) { [weak self, generation = adjustGeneration] in
                 guard let self, self.adjustGeneration == generation, self.isPlaying else { return }
-                self.beginTeachingRollingCamera(aim: dir, replaying: false)
+                self.beginTeachingRollingCamera(aim: dir, replaying: false, automaticPlan: pred.ordinaryShotCameraPlan)
                 self.launchFreePlayback(pred, before: before)
             }
     }
@@ -1083,7 +1124,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
         applyBoard(shot.before)
         scene.railInventory.restore(lastShotRails)
         freeBeforeRails = lastShotRails
-        replayCamera.showShot(shot.perspectiveView, in: scene, aim: shot.prediction.aimDirection)
+        replayCamera.showShot(shot.perspectiveView, in: scene, aim: shot.prediction.cueStrikeDirection)
         launchFreePlayback(shot.prediction, before: shot.before)
     }
 
@@ -1131,20 +1172,35 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
         for key in onTableObstacleKeys {
             if let node = scene.allBallNodes[key] { pairs.append((node, key)) }
         }
-        var anyPocketed = false
+        var actions: [(SCNNode, SCNAction)] = []
         for (node, name) in pairs {
-            if playback.willBePocketed(name) { anyPocketed = true }
             if let action = playback.action(for: node, ballName: name, speed: 1.0,
-                                            removeOnPocket: false, maxSimTime: settle) {
-                node.runAction(action, forKey: "freeShot")
+                removeOnPocket: false, maxSimTime: settle,
+                onSimulationTimeApplied: scene.cameraRig?.ordinaryShotCameraTimeObserver(ballName: name)) {
+                actions.append((node, action))
             }
         }
-        let total = TimeInterval(settle)
-            + (anyPocketed ? TrajectoryPlayback.pocketSettleDuration : 0) + 0.2
-        playbackFinishTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(total * 1_000_000_000))
-            if Task.isCancelled { return }
-            self?.settleFreeShot(pred, before: before)
+        let generation = adjustGeneration
+        let completed: () -> Void = { [weak self] in
+            guard let self, self.adjustGeneration == generation, self.isPlaying else { return }
+            self.scene.cameraRig?.finishOrdinaryShotCamera()
+            // Preserve the page's result display pause after every ball has really finished.
+            self.playbackFinishTask = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(0.2))
+                guard !Task.isCancelled, let self, self.adjustGeneration == generation, self.isPlaying else { return }
+                self.settleFreeShot(pred, before: before)
+            }
+        }
+        guard !actions.isEmpty else { completed(); return }
+        var remaining = actions.count
+        for (node, action) in actions {
+            node.runAction(action, forKey: "freeShot") { [weak self] in
+                Task { @MainActor in
+                    guard let self, self.adjustGeneration == generation, self.isPlaying else { return }
+                    remaining -= 1
+                    if remaining == 0 { completed() }
+                }
+            }
         }
     }
 
@@ -1152,6 +1208,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
     ///（母球自动回台；目标球进袋保留试手事实，靠上一杆 / 恢复球形找回）。
     private func settleFreeShot(_ pred: ShotPrediction, before: [String: BallRestState]) {
         if finishReplay() { return }
+        scene.cameraRig?.finishOrdinaryShotCamera()
         retirePlaybackFrames()
         scene.railInventory.finishPlayback()
         playbackFinishTask = nil
@@ -1189,6 +1246,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
         guard !isPlaying, mode == .solve else { return }
         selectedCushions = n
         currentIndex = 0
+        commitTeachingCameraDecision(useResolvedAim: false)
         if hasAttemptedSolve && (!isSolving || isAdjustingSolution) {
             isSolving = false
             applySolutions(solutions, prevCushions: 0, isNewCatalog: false)
@@ -1299,6 +1357,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
         adjustmentDraft = nil
         adjustmentIsValid = true
         currentIndex = index
+        commitTeachingCameraDecision(force: true, resolvedByUpdate: true)
         presentP01SolverSelection { showSolution(at: index) }
     }
 
@@ -1328,6 +1387,9 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
         spinX = Double(newSX)
         spinY = Double(newSY)
         isPresentingSolution = false
+        clearPath()
+        scene.hideCueStick()
+        closeupSnapshot = nil
 
         solutionAdjustmentScheduler.submit(compute: {
             var input = ShotInput(
@@ -1353,6 +1415,8 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
 
     func reset() {
         guard !isPlaying else { return }
+        teachingCameraDecision?.cancel()
+        defer { resetTeachingCameraDecision() }
         scene.railInventory.clear()
         // applyBallLayout 会隐藏全部非 cue/target 球 ⇒ 障碍球一并清场回库。
         placeBalls()
@@ -1496,14 +1560,15 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
                 targetKey: Self.freeTargetName,
                 pocket: nil,
                 surfaceY: scene.surfaceY,
-                showGhost: true
+                showGhost: true,
+                showLines: !(cameraMode == .perspective3D && hides3DShotAssists)
             ),
             scene: scene,
             into: &pathNodes
         )
 
         // C2：求解画线同刻摆杆（与 `refreshFreeAim` 对齐）；aim + spinX 与出杆一致。
-        let aim = pred.aimDirection
+        let aim = pred.cueStrikeDirection
         scene.updateCueStick(
             cueBallPosition: CueStroke.strikePosition(
                 cue: cue.position, aim: aim, spinX: Double(sol.spinX)
@@ -1525,7 +1590,7 @@ extension DiamondSystemViewModel {
     var savedBoard: SavedBoard? {
         guard !isPlaying, !isDragging else { return nil }
         if let pendingMemoryInput { return pendingMemoryInput }
-        let aim = catalogSolution?.prediction.aimDirection
+        let aim = catalogSolution?.prediction.cueStrikeDirection
         return .init(target: "_8", poses: captureBoard().mapValues(SavedBallRest.init),
             free: mode == .free, pocket: nil, cushions: selectedCushions,
             direction: freeAimDir.map { [$0.x, $0.y, $0.z] }, power: reflectionPower,
@@ -1533,6 +1598,8 @@ extension DiamondSystemViewModel {
             catalogDirection: aim.map { [$0.x, $0.y, $0.z] })
     }
     func restoreSavedBoard(_ value: SavedBoard) throws {
+        teachingCameraDecision?.cancel()
+        defer { resetTeachingCameraDecision() }
         try value.validate()
         guard value.target == "_8" else { throw CocoaError(.coderReadCorrupt) }
         let poses = try value.poses.mapValues { try $0.restored() }
@@ -1559,7 +1626,7 @@ extension DiamondSystemViewModel {
         guard let input = pendingMemoryInput else { return }
         pendingMemoryInput = nil
         guard input.catalogDirection != nil else { return }
-        guard let index = displayed.firstIndex(where: { input.matches($0.prediction.aimDirection) }) else {
+        guard let index = displayed.firstIndex(where: { input.matches($0.prediction.cueStrikeDirection) }) else {
             simulationNotice = "球形已恢复，原微调路线已失效，请选择当前解"
             return
         }
@@ -1569,6 +1636,8 @@ extension DiamondSystemViewModel {
         }
     }
     func resetRememberedBoard() {
+        teachingCameraDecision?.cancel()
+        defer { resetTeachingCameraDecision() }
         stopForDismissal()
         lastShot = nil; lastSolveUndo = nil; lastSolveSnapshot = nil
         canUndoShot = false; canPlaybackShot = false; canUndoSolve = false; canReplaySolve = false

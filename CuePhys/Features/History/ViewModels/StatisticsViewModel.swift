@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 import SwiftData
 
 enum StatisticsTimeRange: String, CaseIterable {
@@ -63,12 +64,39 @@ final class StatisticsViewModel: ObservableObject {
     @Published var errorMessage: String?
 
     var categoryMapping: [String: String] = [:]
+    @Published var readSummary: TrainingStatisticsReadSummary?
+    @Published private(set) var readContentVersion = ""
+
+    func loadReadCategories() async {
+        let drills = await DrillContentService.shared.loadFallbackDrills()
+        guard !Task.isCancelled else { return }
+        var mapping: [String: String] = [:]
+        for drill in drills { mapping[drill.id] = drill.category }
+        let data = Data(mapping.keys.sorted().map { "\($0):\(mapping[$0]!)" }.joined(separator:"\n").utf8)
+        categoryMapping = mapping
+        readContentVersion = SHA256.hash(data:data).map { String(format:"%02x",$0) }.joined()
+    }
+
+    func readRequest(scope: TrainingReadScope) -> TrainingReadRequest {
+        let cal = scope.calendar, today = cal.startOfDay(for:scope.now)
+        let range: TrainingStatisticsRange
+        let component: Calendar.Component
+        let current: Int, previous: Int
+        switch timeRange {
+        case .week: range = .week; component = .day; current = -6; previous = -13
+        case .month: range = .month; component = .month; current = -1; previous = -2
+        case .year: range = .year; component = .year; current = -1; previous = -2
+        }
+        return .init(scope:scope, purpose:.statistics(
+            start:cal.date(byAdding:component,value:current,to:today) ?? today,
+            previousStart:cal.date(byAdding:component,value:previous,to:today) ?? today,range:range))
+    }
 
     // MARK: - Range Bounds
 
     private var currentRangeStart: Date {
         let cal = Calendar.current
-        let now = Date()
+        let now = readSummary?.now ?? Date()
         switch timeRange {
         case .week:  return cal.date(byAdding: .day, value: -6, to: cal.startOfDay(for: now)) ?? now
         case .month: return cal.date(byAdding: .month, value: -1, to: cal.startOfDay(for: now)) ?? now
@@ -78,7 +106,7 @@ final class StatisticsViewModel: ObservableObject {
 
     private var previousRangeStart: Date {
         let cal = Calendar.current
-        let now = Date()
+        let now = readSummary?.now ?? Date()
         switch timeRange {
         case .week:  return cal.date(byAdding: .day, value: -13, to: cal.startOfDay(for: now)) ?? now
         case .month: return cal.date(byAdding: .month, value: -2, to: cal.startOfDay(for: now)) ?? now
@@ -141,12 +169,14 @@ final class StatisticsViewModel: ObservableObject {
 
     /// 是否有可展示的训练量（drill 或 cognitive）。tool-only 的用户按「无训练数据」处理。
     var hasTrainingSessions: Bool {
-        sessions.contains { TrainingSessionKind.countsTowardGoal($0.kind) }
+        if let readSummary { return readSummary.hasTrainingSessions }
+        return sessions.contains { TrainingSessionKind.countsTowardGoal($0.kind) }
     }
 
     /// 是否有球台成绩可聚合。无则分类成功率区显示空态而不是一排 0。
     var hasDrillScores: Bool {
-        filteredDrillSessions.contains { session in
+        if let readSummary { return readSummary.hasDrillScores }
+        return filteredDrillSessions.contains { session in
             session.drillEntries.contains { entry in
                 entry.sets.contains { $0.targetBalls > 0 }
             }
@@ -156,11 +186,13 @@ final class StatisticsViewModel: ObservableObject {
     // MARK: - Overview: Training Days
 
     var trainingDays: Int {
-        Set(filteredSessions.map { Calendar.current.startOfDay(for: $0.reportingDate) }).count
+        if let readSummary { return readSummary.trainingDays }
+        return Set(filteredSessions.map { Calendar.current.startOfDay(for: $0.reportingDate) }).count
     }
 
     /// 按 kind 分开的天数（契约 §5.3：drill 与 cognitive 分开展示，tool 单列且不计训练量）。
     var daysByKind: (drill: Int, cognitive: Int, tool: Int) {
+        if let readSummary { let v = readSummary.daysByKind; return (v.drill, v.cognitive, v.tool) }
         let cal = Calendar.current
         func days(_ list: [TrainingSession]) -> Int {
             Set(list.map { cal.startOfDay(for: $0.reportingDate) }).count
@@ -170,7 +202,8 @@ final class StatisticsViewModel: ObservableObject {
 
     /// 按 kind 分开的时长分钟数。`tool` 单列，⛔ 不计入 `totalDurationMinutes`。
     var minutesByKind: (drill: Int, cognitive: Int, tool: Int) {
-        (filteredDrillSessions.reduce(0) { $0 + $1.totalDurationMinutes },
+        if let readSummary { let v = readSummary.minutesByKind; return (v.drill, v.cognitive, v.tool) }
+        return (filteredDrillSessions.reduce(0) { $0 + $1.totalDurationMinutes },
          filteredCognitiveSessions.reduce(0) { $0 + $1.totalDurationMinutes },
          filteredToolSessions.reduce(0) { $0 + $1.totalDurationMinutes })
     }
@@ -178,23 +211,26 @@ final class StatisticsViewModel: ObservableObject {
     /// drill 分类的训练天数 Top3。⛔ 只看 `kind="drill"`：cognitive/tool 没有
     /// `DrillEntry`，混进来会被 `primaryCategory` 的兜底全算成「综合」。
     var trainingDaysBreakdown: [(category: String, days: Int)] {
+        if let readSummary { return readSummary.trainingDaysBreakdown.map { (DrillCategory(rawValue:$0.category)?.shortNameZh ?? $0.category, $0.days) } }
         var catDays: [String: Set<Date>] = [:]
         for session in filteredDrillSessions where !session.isManualTraining {
             let day = Calendar.current.startOfDay(for: session.reportingDate)
             let cat = primaryCategory(for: session)
             catDays[cat, default: []].insert(day)
         }
-        let mapped: [(category: String, days: Int)] = catDays.map { key, value in
-            let name = DrillCategory(rawValue: key)?.shortNameZh ?? key
-            return (category: name, days: value.count)
+        let ranked = catDays.map { (category: $0.key, days: $0.value.count) }.sorted {
+            $0.days == $1.days ? DrillCategory.precedesInReportingOrder($0.category, $1.category) : $0.days > $1.days
         }
-        return Array(mapped.sorted { $0.days > $1.days }.prefix(3))
+        return ranked.prefix(3).map {
+            (category: DrillCategory(rawValue: $0.category)?.shortNameZh ?? $0.category, days: $0.days)
+        }
     }
 
     // MARK: - Duration
 
     var totalDurationMinutes: Int {
-        filteredSessions.reduce(0) { $0 + $1.totalDurationMinutes }
+        if let readSummary { return readSummary.totalDurationMinutes }
+        return filteredSessions.reduce(0) { $0 + $1.totalDurationMinutes }
     }
 
     var averageDurationHoursPerPeriod: Double {
@@ -215,7 +251,7 @@ final class StatisticsViewModel: ObservableObject {
 
     var durationChange: (value: Double, percent: Double) {
         let current = Double(totalDurationMinutes)
-        let prev = Double(previousPeriodSessions.reduce(0) { $0 + $1.totalDurationMinutes })
+        let prev = Double(readSummary?.previousDurationMinutes ?? previousPeriodSessions.reduce(0) { $0 + $1.totalDurationMinutes })
         guard prev > 0 else { return (current / 60.0, 0) }
         let change = (current - prev) / 60.0
         let pct = ((current - prev) / prev) * 100
@@ -223,7 +259,8 @@ final class StatisticsViewModel: ObservableObject {
     }
 
     var totalSets: Int {
-        filteredDrillSessions.reduce(0) { sum, session in
+        if let readSummary { return readSummary.totalSets }
+        return filteredDrillSessions.reduce(0) { sum, session in
             sum + session.drillEntries.reduce(0) { $0 + $1.sets.count }
         }
     }
@@ -239,8 +276,13 @@ final class StatisticsViewModel: ObservableObject {
     // MARK: - Duration Bar Chart Data
 
     var durationBarData: [DurationBarData] {
+        if let readSummary {
+            let formatter = DateFormatter(); formatter.locale = Locale(identifier:"zh_CN")
+            formatter.dateFormat = timeRange == .week ? "E" : (timeRange == .month ? "M/d" : "M月")
+            return readSummary.durationBars.map { .init(label:formatter.string(from:$0.start),date:$0.start,hours:Double($0.minutes)/60) }
+        }
         let cal = Calendar.current
-        let now = Date()
+        let now = readSummary?.now ?? Date()
 
         switch timeRange {
         case .week:
@@ -285,6 +327,11 @@ final class StatisticsViewModel: ObservableObject {
     // MARK: - Category Comparison Grid
 
     var categoryComparison: [CategoryComparisonData] {
+        if let readSummary { return readSummary.categoryComparisons.map {
+            .init(id:$0.category,nameZh:DrillCategory(rawValue:$0.category)?.shortNameZh ?? $0.category,
+                  currentValue:$0.currentPercent,previousValue:$0.previousPercent,
+                  changePercent:$0.isNew ? 0 : $0.currentPercent - $0.previousPercent,isNew:$0.isNew)
+        } }
         func buildRates(_ sessions: [TrainingSession]) -> [String: Double] {
             var stats: [String: (made: Int, total: Int)] = [:]
             for session in sessions {
@@ -329,6 +376,10 @@ final class StatisticsViewModel: ObservableObject {
     /// 数据源 ⛔ 只有 `kind="drill"`（`filteredDrillSessions`），`tool` 与 `cognitive` 都不在内。
     /// 单位取 `DrillSet.unitLabel` 快照（契约 §5.2/§6.5），不回查当前内容。
     var categorySuccessRates: [CategorySuccessRate] {
+        if let readSummary { return readSummary.categoryScores.map {
+            .init(id:$0.category,nameZh:DrillCategory(rawValue:$0.category)?.nameZh ?? $0.category,
+                  rate:$0.rate,totalSets:$0.sets,made:$0.made,target:$0.target,units:$0.units)
+        } }
         var categoryStats: [String: (made: Int, total: Int, sets: Int, units: Set<String>)] = [:]
 
         for session in filteredDrillSessions {
@@ -363,7 +414,7 @@ final class StatisticsViewModel: ObservableObject {
 
     var dateRangeLabel: String {
         let cal = Calendar.current
-        let now = Date()
+        let now = readSummary?.now ?? Date()
         let fmt = DateFormatter()
         fmt.locale = Locale(identifier: "zh_CN")
         fmt.dateFormat = "yyyy-MM-dd"
@@ -401,7 +452,7 @@ final class StatisticsViewModel: ObservableObject {
             let cat = categoryForDrill(entry.drillId)
             counts[cat, default: 0] += 1
         }
-        return counts.max(by: { $0.value < $1.value })?.key ?? "combined"
+        return DrillCategory.dominantCategory(in: counts)
     }
 
     /// drill 归属的分类。⚠️ 这是全仓唯一没有快照字段可用的维度——`DrillEntry`

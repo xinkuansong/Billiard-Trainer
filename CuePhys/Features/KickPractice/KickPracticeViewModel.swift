@@ -6,6 +6,11 @@ import SwiftData
 final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
     enum Phase { case loading, settings, aiming, preparing, playing, result, saveFailed, summary }
     var is3D: Bool { cameraMode == .perspective3D }
+    private let questionCameraEntry = TeachingQuestionCameraEntry()
+    var teachingQuestionCameraEntry: TeachingQuestionCameraEntry? { questionCameraEntry }
+    var teachingQuestionCameraID: UUID? { record?.current?.id }
+    var teachingQuestionCameraReady: Bool { teachingActive && builtScene && !isBusy && (phase == .aiming || phase == .result) }
+    func refreshTeachingQuestionCameraAim() { if phase == .aiming { redrawCue() } }
     private let initialView3D: Bool
     let scene = AngleTrainingScene(trajectoryWidths: .interactiveTable)
     let limiter: AngleUsageLimiter
@@ -21,6 +26,7 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
         self?.objectWillChange.send(); self?.scheduleSave()
     }
     @Published var message: String?
+    @Published private(set) var recoveryIssue: PracticeRecoveryIssue?
     @Published private(set) var notice: TrainingPracticeNotice?
     @Published var cameraMode: AngleTrainingScene.CameraMode
     @Published var cameraTransitionBusy = false
@@ -59,6 +65,11 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
     @Published private(set) var nextQuestionReady = false
     private var teachingActive = false
     private var repository: (any KickPracticeRepository)?
+    private lazy var writes = TrainingPracticeWriteQueue { [weak self] in
+        guard let self else { return }
+        self.objectWillChange.send()
+        self.updateTeachingStrokeCamera(locked: self.isBusy)
+    }
     private var generation = UUID()
     private var work: Task<Void, Never>?
     private var draftSave: Task<Void, Never>?
@@ -75,6 +86,7 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
     private var shotCamera: CameraRig.PerspectiveState?
     private var pendingPremium = false
     private var pendingShot: KickShot?
+    private var pendingShotCameraPlan: ShotCameraTransitionPlan?
     private var settingsReturnPhase: Phase?
     private var activeSince: Date?
     private enum UpgradeIntent { case strike, next, restart }
@@ -85,7 +97,7 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
             "referenceInput": record?.current?.demonstrationInput.diagnosticValues ?? [],
             "playerInput": input.diagnosticValues,
             "demoShowing": demonstrationInput != nil,
-            "phase": String(describing: phase), "question": record?.current?.id.uuidString ?? "",
+            "session": record?.id.uuidString ?? "", "phase": String(describing: phase), "question": record?.current?.id.uuidString ?? "",
             "attempts": record?.attempts.count ?? 0, "successes": record?.successCount ?? 0,
             "railColors": record?.configuration.showsRailColors ?? false, "geometry": geometryReference.diagnostic, "segments": record?.current?.railSegments ?? [],
             "referenceVisible": !referenceNodes.isEmpty, "actualVisible": !actualNodes.isEmpty,
@@ -165,11 +177,11 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
         guard next.isValid else { return }
         record?.draftInput = next; redrawCue(); scheduleSave()
     }
-    var isBusy: Bool { [.preparing, .playing, .saveFailed].contains(phase) }
+    var isBusy: Bool { writes.isWaiting || [.preparing, .playing, .saveFailed].contains(phase) }
     var permitsTemporaryTopDown: Bool { !isBusy }
-    var canAdjust: Bool { phase == .aiming && !temporaryTopDownActive && !cameraTransitionBusy }
-    var canRetry: Bool { phase == .result && record?.latestShot != nil && !temporaryTopDownActive && !cameraTransitionBusy }
-    var canPlayback: Bool { (phase == .result || phase == .aiming) && record?.latestShot != nil && !temporaryTopDownActive && !cameraTransitionBusy }
+    var canAdjust: Bool { !writes.isWaiting && phase == .aiming && !temporaryTopDownActive && !cameraTransitionBusy }
+    var canRetry: Bool { !writes.isWaiting && phase == .result && record?.latestShot != nil && !temporaryTopDownActive && !cameraTransitionBusy }
+    var canPlayback: Bool { !writes.isWaiting && (phase == .result || phase == .aiming) && record?.latestShot != nil && !temporaryTopDownActive && !cameraTransitionBusy }
     var shouldFinish: Bool {
         record.map { $0.status != .active || (!$0.configuration.freePractice && $0.totalProcessed >= 15) } == true
             || limiter.isLimitReached
@@ -203,8 +215,22 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
     func attach(repository: any KickPracticeRepository) {
         guard self.repository == nil else { return }
         self.repository = repository
+        restorePractice()
+    }
+    func retryRecovery() {
+        guard recoveryIssue == .readFailed else { return }
+        restorePractice()
+    }
+    private func restorePractice() {
+        guard let repository else { return }
         do {
-            record = try repository.resumable(is3D: initialView3D, compatible: { $0.canResumeCurrentTraining })
+            let result = try repository.recovery(is3D: initialView3D, compatible: { $0.canResumeCurrentTraining })
+            recoveryIssue = nil; message = nil; record = result.candidate
+            if record == nil, let rejected = result.rejectedCandidate {
+                record = rejected; recoveryIssue = .cannotContinue; phase = .settings
+                cameraMode = (rejected.presentation?.current.is3D ?? rejected.is3D) ? .perspective3D : .topDown2D
+                return
+            }
             let preferred = (defaults === UserDefaults.standard ? TablePreferencesStore.shared : TablePreferencesStore(defaults: defaults)).beginTraining(.kick, source3D: record?.is3D ?? initialView3D)
             if record?.presentation == nil, record != nil {
                 record?.presentation = .init(is3D: record?.is3D ?? preferred, legacyConsumed: Set(record?.consumed.keys.map { $0 } ?? []))
@@ -217,19 +243,19 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
             if let record, !record.isCompatible {
                 throw SeparationQuestionGenerator.Failure.incompatible
             }
-            if var old = record, !old.canResumeCurrentTraining {
-                accountForSavedAttempts()
-                old.status = .ended
-                try repository.save(old)
-                record = nil; shotPoses = nil
-                message = "训练题库已更新，旧练习已保留在历史中，请重新开始。"
-            }
+
             phase = record == nil ? .settings : (record?.showingResult == true ? .result : .aiming)
             accountForSavedAttempts(); activeSince = Date()
-        } catch { message = error.localizedDescription; phase = .settings }
+        } catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "kick.restore")
+            recoveryIssue = .readFailed; phase = .settings
+        }
     }
     func start(_ configuration: KickConfiguration, prepared: KickQuestionPreparer.Prepared) {
-        guard let repository else { return }
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.start(configuration, prepared: prepared) }; return
+        }
+        guard recoveryIssue != .readFailed, let repository else { return }
         guard limiter.isPremium || (!configuration.freePractice && !limiter.isLimitReached) else {
             needsSubscription = true; return
         }
@@ -243,7 +269,7 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
                 message = limiter.quotaError; needsSubscription = limiter.isLimitReached; return
             }
             var records = [next]
-            if var old = record, old.status == .active { old.status = .ended; records.insert(old, at: 0) }
+            if var old = record, old.status == .active, old.isCompatible { old.status = .ended; records.insert(old, at: 0) }
             do { try repository.saveAtomically(records) }
             catch {
                 limiter.release(questionID: id)
@@ -252,9 +278,13 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
             }
             if let oldID = record?.current?.id { limiter.release(questionID: oldID) }
             invalidate(); record = next; playsStroke = configuration.playsStroke; phase = .aiming
+            recoveryIssue = nil; message = nil
             shotPoses = nil; shotCamera = nil; activeSince = Date(); settingsReturnPhase = nil
             if builtScene { installQuestion() }
-        } catch { message = error.localizedDescription }
+        } catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "kick.start")
+            message = "未能开始练习，请重试。"
+        }
     }
     func setupScene() {
         guard !builtScene else { resumeTeachingActivity(); return }
@@ -290,7 +320,7 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
         else { phase = .aiming; drawActual(showsObjectRoute: false, presentation: .historical); redrawCue() }
         refreshObservationCameraContext()
         scene.discardSavedPerspectiveView()
-        if is3D { requestPlayerView(.thirdPerson, animated: false, resetThirdPerson: true) }
+        scheduleTeachingQuestionCameraEntry()
         activeSince = Date(); refreshNextQuestion()
     }
     private var aimLine: SCNNode?
@@ -353,7 +383,7 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
                 self.referenceWork = nil
                 if let feedback = TrainingPracticeNotice.recoverable(error, reference: true) {
                     self.notice = feedback
-                } else { self.message = "中杆参考轨迹未能生成：" + error.localizedDescription }
+                } else { PracticeRecoveryDiagnostics.record(error, stage: "kick.reference"); self.message = "参考轨迹暂时无法生成，可重试或继续练习。" }
             }
         }
     }
@@ -412,30 +442,35 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
         checkpointTime(); activeSince = nil
         phase = .preparing; message = nil
         work = Task {
-            let worker = Task.detached(priority: .userInitiated) { () throws -> KickShot in
+            let worker = Task.detached(priority: .userInitiated) { () throws -> (KickShot, ShotCameraTransitionPlan?) in
                 let prediction = try KickQuestionPreparer.solve(question: question, input: frozen, direction: direction,
                     surfaceY: surface, profile: AccuracyTipSelector.renderedProfile())
-                return try KickShot(question: question, input: frozen, prediction: prediction, surfaceY: surface)
+                return (try KickShot(question: question, input: frozen, prediction: prediction, surfaceY: surface),
+                        ShotCameraTransitionPlan.make(prediction: prediction, target: .nominated(ShotInput.targetBallName)))
             }
             do {
-                let shot = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+                let (shot, cameraPlan) = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
                 guard !Task.isCancelled, token == generation, question.id == record?.current?.id else { return }
                 var submission = shot
                 submission.playsStroke = animate
                 submission.physical.presentation = .init(view: .init(is3D: is3D),
                     observed: record?.presentation?.observed[question.id] ?? [], premium: pendingPremium)
                 pendingShot = submission
+                pendingShotCameraPlan = cameraPlan
                 commitAndPlay()
             } catch {
                 guard token == generation, !Task.isCancelled else { return }
                 phase = .aiming; activeSince = Date()
                 if let feedback = TrainingPracticeNotice.recoverable(error) { notice = feedback }
-                else { message = error.localizedDescription }
+                else { PracticeRecoveryDiagnostics.record(error, stage: "kick.strike"); message = "本杆未能完成，请重试。" }
                 redrawCue()
             }
         }
     }
     private func commitAndPlay() {
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.commitAndPlay() }; return
+        }
         guard let pendingShot, var next = record, let repository else { return }
         checkpointTime(); next.activeSeconds = record?.activeSeconds ?? next.activeSeconds
         next.presentation?.accept(questionID: pendingShot.questionID, at: pendingShot.submittedAt, premium: pendingPremium)
@@ -450,14 +485,17 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
         if is3D { next.shotBookmark = scene.cameraRig?.trainingBookmark() }
         do { try repository.save(next) }
         catch LocalKickPracticeRepository.Failure.oversizedRecord {
-            self.pendingShot = nil; phase = .aiming; activeSince = Date()
+            self.pendingShot = nil; pendingShotCameraPlan = nil; phase = .aiming; activeSince = Date()
             redrawCue()
             message = "本题的轨迹记录过大，请调整打点或力度后重试；尚未扣除题数。"; return
         }
         catch { phase = .saveFailed; message = "未能保存本杆，请重试保存；尚未扣除题数。"; return }
-        record = next; self.pendingShot = nil; accountForSavedAttempts()
+        let cameraPlan = pendingShotCameraPlan
+        record = next; self.pendingShot = nil; pendingShotCameraPlan = nil; accountForSavedAttempts()
         refreshNextQuestion()
         if pendingShot.isTrajectoryOnly {
+            beginTeachingRollingCamera(aim: pendingShot.direction.vector, replaying: false, automaticPlan: cameraPlan)
+            scene.cameraRig?.finishOrdinaryShotCamera()
             scene.hideCueStick(); drawActual(); phase = .result; activeSince = Date()
             refreshObservationCameraContext()
             return
@@ -470,10 +508,10 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
         }
         aimLine?.removeFromParentNode(); aimLine = nil
         drawActual(); scene.isPaused = false
-        play(pendingShot)
+        play(pendingShot, automaticPlan: cameraPlan)
     }
     func retrySave() { guard phase == .saveFailed else { return }; commitAndPlay() }
-    private func play(_ shot: KickShot) {
+    private func play(_ shot: KickShot, automaticPlan: ShotCameraTransitionPlan? = nil) {
         checkpointTime(); activeSince = nil
         phase = .playing
         if !isReplaying { record?.showingResult = true; _ = save() }
@@ -514,11 +552,13 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
             rehearsalEnabled: false,
             clearanceProbe: { playback.allBallCentersByName(at: Float($0)) }) { [weak self] in
             guard let self, self.generation == token, self.phase == .playing else { return }
-            self.beginTeachingRollingCamera(aim: shot.direction.vector, replaying: self.isReplaying)
+            self.beginTeachingRollingCamera(aim: shot.direction.vector, replaying: self.isReplaying,
+                                             automaticPlan: automaticPlan)
             var actions: [(SCNNode, SCNAction)] = []
             for (node, name) in [(self.scene.cueBallNode, ShotInput.cueBallName), (self.targetNode, ShotInput.targetBallName)] {
                 if let node, let action = playback.action(for: node, ballName: name, removeOnPocket: false,
-                                                          maxSimTime: playback.duration) { actions.append((node, action)) }
+                                                          maxSimTime: playback.duration,
+                                                          onSimulationTimeApplied: self.scene.cameraRig?.ordinaryShotCameraTimeObserver(ballName: name)) { actions.append((node, action)) }
             }
             guard !actions.isEmpty else { self.completedPlayback(token); return }
             var remaining = actions.count
@@ -537,6 +577,7 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
     private func completedPlayback(_ token: UUID) {
         guard token == generation else { return }
         if isReplaying { stopPlayback(); return }
+        scene.cameraRig?.finishOrdinaryShotCamera()
         scene.railInventory.finishPlayback()
         scene.hideCueStick(); phase = .result; activeSince = Date(); refreshObservationCameraContext()
         record?.finalPoses = encodePoses(scene.captureBallPoses())
@@ -583,7 +624,7 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
             case .failure(let error):
                 demonstrationInput = nil
                 stopPlayback()
-                message = error.localizedDescription
+                PracticeRecoveryDiagnostics.record(error, stage: "kick.demonstration"); message = "示范暂时无法播放，请重试。"
             }
         }
     }
@@ -654,6 +695,7 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
         }
     }
     func next() {
+        guard !writes.isWaiting else { return }
         guard phase == .result else { return }
         limiter.refreshDay()
         if shouldFinish { finish(); return }
@@ -663,23 +705,37 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
         checkpointTime(); activeSince = nil
         invalidate(); let token = generation; phase = .preparing; message = nil
         if let prepared = request.prepared {
-            // Ready questions advance synchronously: no second solver and no loading-frame round trip.
-            do { try installNextQuestion(prepared, request: request, token: token) }
-            catch { phase = .result; activeSince = Date(); message = error.localizedDescription }
+            // Reuse the prepared question; only write admission may suspend.
+            submitWrite { [weak self] in guard let self else { return };
+                do { try self.installNextQuestion(prepared, request: request, token: token) }
+                catch { self.activeSince = Date(); self.handleNextFailure(error) }
+            }
         } else {
             work = Task { [weak self] in
                 do {
                     let prepared = try await request.task.value
                     guard !Task.isCancelled, let self, self.generation == token else { return }
-                    try self.installNextQuestion(prepared, request: request, token: token)
+                    guard let repository = self.repository else { return }
+                    try await repository.withTrainingWriteAccess {
+                        try self.installNextQuestion(prepared, request: request, token: token)
+                    }
                 } catch {
                     guard !Task.isCancelled, let self, self.generation == token else { return }
                     self.phase = .result; self.activeSince = Date()
                     if self.shouldFinish { self.finish(); return }
                     guard self.permitted(newQuestion: true) else { self.discardNextQuestion(); return }
-                    if !(error is CancellationError) { self.message = error.localizedDescription }
+                    if !(error is CancellationError) { self.handleNextFailure(error) }
                 }
             }
+        }
+    }
+    private func handleNextFailure(_ error: Error) {
+        PracticeRecoveryDiagnostics.record(error, stage: "kick.next")
+        if let failure = error as? SeparationQuestionGenerator.Failure, case .incompatible = failure {
+            recoveryIssue = .cannotContinue
+            settingsReturnPhase = .result; phase = .settings; message = nil
+        } else {
+            phase = .result; message = "暂时无法进入下一题，请重试。"
         }
     }
     private func installNextQuestion(_ prepared: KickQuestionPreparer.Prepared,
@@ -725,6 +781,9 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
         record = next; shotPoses = nil; shotCamera = nil; installQuestion()
     }
     func finish() {
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.finish() }; return
+        }
         guard !isBusy else { return }
         discardNextQuestion()
         checkpointTime()
@@ -732,7 +791,7 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
         next.status = !next.configuration.freePractice && next.totalProcessed >= 15 ? .completed : .ended
         next.updatedAt = Date()
         do { try repository?.save(next); record = next; if let id = next.current?.id { limiter.release(questionID: id) }; invalidate(); phase = .summary; activeSince = nil }
-        catch { message = error.localizedDescription }
+        catch { PracticeRecoveryDiagnostics.record(error, stage: "kick.saveAction"); message = "操作尚未保存，请重试。" }
     }
     func reviewLastQuestion() {
         if phase == .summary, record?.latestShot != nil { phase = .result; activeSince = Date() }
@@ -802,11 +861,26 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
         if let activeSince { record?.activeSeconds += max(0, Date().timeIntervalSince(activeSince)); self.activeSince = Date() }
     }
     @discardableResult private func save() -> Bool {
+        guard !(phase == .settings && recoveryIssue != nil && settingsReturnPhase == nil) else { return false }
         record?.geometricReference = geometryReference.snapshot
         draftSave?.cancel(); checkpointTime()
         guard let record, let repository else { return false }
+        if !repository.hasTrainingWriteAccess {
+            let token = generation
+            // Keep only the immutable checkpoint and repository alive after a
+            // page closes. Queued navigation/actions must not retain its scene.
+            writes.submit(using: repository,
+                isCurrent: { [weak self] in self == nil || self?.generation == token }) { [weak self] in
+                if let self { _ = self.save() }
+                else {
+                    do { try repository.save(record) }
+                    catch { PracticeRecoveryDiagnostics.record(error, stage: "practice.finalCheckpoint") }
+                }
+            }
+            return false
+        }
         do { try repository.save(record); return true }
-        catch { message = "未能保存练习，请稍后重试。"; return false }
+        catch { PracticeRecoveryDiagnostics.record(error, stage: "kick.save"); message = "练习尚未保存，请重试。"; return false }
     }
     private func scheduleSave() {
         draftSave?.cancel()
@@ -815,6 +889,11 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
             self?.save()
         }
     }
+    private func submitWrite(_ body: @escaping () -> Void) {
+        guard let repository else { return }
+        let token = generation
+        writes.submit(using: repository, isCurrent: { [weak self] in self?.generation == token }, body)
+    }
     private func accountForSavedAttempts() {
         for receipt in record?.presentation?.receipts.values ?? Dictionary<UUID, TrainingConsumptionReceipt>().values {
             if !limiter.reconcile(receipt) { message = limiter.quotaError }
@@ -822,6 +901,15 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
     }
     @discardableResult func switchTrainingView(to is3D: Bool) -> Bool {
         guard !isBusy, !isReplaying, !temporaryTopDownActive, !cameraTransitionBusy else { return false }
+        if let repository, !repository.hasTrainingWriteAccess {
+            let page = preferencePage
+            submitWrite { [weak self] in guard let self else { return };
+                if self.switchTrainingView(to: is3D) {
+                    TablePreferencesStore.shared.apply(.view3D, value: is3D ? 1 : 0, to: page)
+                }
+            }
+            return false
+        }
         guard var next = record else { setCameraMode(is3D ? .perspective3D : .topDown2D); return true }
         if self.is3D { next.viewBookmark = scene.cameraRig?.trainingBookmark() }
         let questionID = next.current?.id
@@ -830,7 +918,7 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
         next.presentation?.current = .init(is3D: is3D)
         next.presentation?.observe(.init(is3D: is3D), questionID: questionID)
         next.updatedAt = Date()
-        do { try repository?.save(next) } catch { message = error.localizedDescription; return false }
+        do { try repository?.save(next) } catch { PracticeRecoveryDiagnostics.record(error, stage: "kick.switchView"); message = "视图选择尚未保存，请重试。"; return false }
         geometryReference.endDrag()
         record = next
         setCameraMode(is3D ? .perspective3D : .topDown2D)
@@ -843,6 +931,10 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
         _ = save()
     }
     private func invalidate(preservingCue: Bool = false) {
+        questionCameraEntry.cancel()
+        pendingShotCameraPlan = nil
+        scene.cameraRig?.endP01RollingShot()
+        if writes.isWaiting { writes.cancel() }
         demonstrationInput = nil
         clearReference()
         notice = nil
@@ -889,6 +981,9 @@ final class KickPracticeViewModel: ObservableObject, TeachingTableHost {
         else if phase == .aiming || phase == .result { activeSince = Date() }
     }
     func ownerChanged() {
+        questionCameraEntry.cancel()
+        writes.cancel()
+        recoveryIssue = nil; settingsReturnPhase = nil
         if let id = record?.current?.id { limiter.release(questionID: id) }
         discardNextQuestion()
         invalidate(); draftSave?.cancel(); record = nil; pendingShot = nil; phase = .settings

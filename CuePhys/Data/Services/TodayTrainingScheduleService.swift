@@ -208,11 +208,11 @@ final class TodayTrainingScheduleService {
             schedule.updatedAt = date
         }
         if let current = Self.currentSchedule(in: all, ownerKey: ownerKey, dayKey: key) {
-            if context.hasChanges { try context.save() }
+            if context.hasChanges { try context.saveTrainingChanges() }
             return current
         }
         guard createIfNeeded else {
-            if context.hasChanges { try context.save() }
+            if context.hasChanges { try context.saveTrainingChanges() }
             return nil
         }
         let schedule = TodayTrainingSchedule(
@@ -223,7 +223,7 @@ final class TodayTrainingScheduleService {
             createdAt: date
         )
         context.insert(schedule)
-        try context.save()
+        try context.saveTrainingChanges()
         return schedule
     }
 
@@ -295,7 +295,7 @@ final class TodayTrainingScheduleService {
             attach(item, to: schedule)
             results.append(.added(item))
         }
-        try context.save()
+        try context.saveTrainingChanges()
         return results
     }
 
@@ -331,7 +331,7 @@ final class TodayTrainingScheduleService {
             progressRole: TodayScheduleProgressRole.neutral, createdAt: now()
         )
         attach(item, to: schedule)
-        try context.save()
+        try context.saveTrainingChanges()
         return .added(item)
     }
 
@@ -362,7 +362,7 @@ final class TodayTrainingScheduleService {
             progressRole: TodayScheduleProgressRole.neutral, createdAt: now()
         )
         attach(item, to: schedule)
-        try context.save()
+        try context.saveTrainingChanges()
         return .added(item)
     }
 
@@ -381,14 +381,14 @@ final class TodayTrainingScheduleService {
         }
         for (index, item) in reordered.enumerated() { item.orderIndex = index }
         schedule.updatedAt = now()
-        try context.save()
+        try context.saveTrainingChanges()
     }
 
     func removePending(_ item: TodayScheduleItem) throws {
         guard item.state == TodayScheduleItemState.pending else { throw Error.itemNotEditable }
         item.schedule?.updatedAt = now()
-        context.delete(item)
-        try context.save()
+        context.deleteTrainingModel(item)
+        try context.saveTrainingChanges()
     }
 
     func markStarted(_ item: TodayScheduleItem) throws {
@@ -397,7 +397,7 @@ final class TodayTrainingScheduleService {
         item.state = TodayScheduleItemState.inProgress
         item.startedAt = now()
         item.schedule?.updatedAt = now()
-        try context.save()
+        try context.saveTrainingChanges()
     }
 
     func abandon(_ item: TodayScheduleItem) throws {
@@ -405,7 +405,7 @@ final class TodayTrainingScheduleService {
         else { throw Error.itemNotEditable }
         item.state = TodayScheduleItemState.abandoned
         item.schedule?.updatedAt = now()
-        try context.save()
+        try context.saveTrainingChanges()
     }
 
     func latestArchivedWithUnfinished(ownerKey: String) throws -> TodayTrainingSchedule? {
@@ -472,7 +472,7 @@ final class TodayTrainingScheduleService {
             attach(copy, to: schedule)
             results.append(.added(copy))
         }
-        try context.save()
+        try context.saveTrainingChanges()
         return results
     }
 

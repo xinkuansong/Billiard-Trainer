@@ -120,6 +120,7 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
     var is3D: Bool { presentation.current.is3D }
     @Published private(set) var presentation: TrainingPresentation
     @Published private(set) var checkpointError: String?
+    private var checkpointReadFailed = false
     private var runID = UUID()
     private var rackID = UUID()
     private var ownerKey = CurrentOwnerContext.shared.ownerKey
@@ -345,6 +346,8 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
         return BallRoleStyle(rawValue: role)!.label
     }
     @discardableResult func selectPlanningBall(_ key: String) -> Bool {
+        let before = host?.cameraDecisionInput
+        defer { if let before { host?.commitCameraDecision(from: before) } }
         guard isPlanning, canStrike, host?.isPlaying != true, !awaiting else { return false }
         if configuration.game == .rotation {
             guard remaining.contains(key) else { return false }
@@ -371,6 +374,8 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
         return true
     }
     @discardableResult func selectContinuationBall(_ key: String) -> Bool {
+        let before = host?.cameraDecisionInput
+        defer { if let before { host?.commitCameraDecision(from: before) } }
         guard isPlanning, hasCurrentSelection, configuration.game == .chineseEight, continuationKeys.contains(key),
               host?.isPlaying != true, !awaiting else { return false }
         if draftNextKey != key { plan = nil; draftNextKey = key; thirdKey = nil }
@@ -381,6 +386,8 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
         return true
     }
     @discardableResult func selectContinuationPocket(_ pocket: Int) -> Bool {
+        let before = host?.cameraDecisionInput
+        defer { if let before { host?.commitCameraDecision(from: before) } }
         guard isPlanning, hasCurrentSelection, needsContinuation, (0..<6).contains(pocket), let currentTarget,
               let next = draftNextKey, continuationKeys.contains(next), host?.isPlaying != true, !awaiting else { return false }
         plan = Plan(current: currentTarget, next: next, pocket: pocket, third: thirdKey)
@@ -390,6 +397,8 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
         return true
     }
     func selectPlanningPocket(_ pocket: Int) {
+        let before = host?.cameraDecisionInput
+        defer { if let before { host?.commitCameraDecision(from: before) } }
         guard isPlanning, canStrike, !awaiting, host?.isPlaying != true, (0..<6).contains(pocket) else { return }
         if editingRole == 0 {
             guard currentTarget != nil else { showResult("请先选择第一颗球"); return }
@@ -483,7 +492,7 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
         return true
     }
     var notice: String {
-        if let checkpointError { return "未能保存练习：" + checkpointError }
+        if let checkpointError { return checkpointError }
         if let failure { return isPlanning && previous?.plan != nil ? "本杆走位 0 分 · " + failure : failure }
         return completionVisible ? completionSummary : ""
     }
@@ -493,6 +502,15 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
     }
     func attach(to vm: PositionPlayViewModel) {
         host = vm
+        vm.practiceCameraDecisionChoices = { [weak self] in
+            guard let self, self.isPlanning else { return [] }
+            return [self.currentSelection.target ?? "", String(self.currentSelection.pocket ?? -1),
+                    self.draftNextKey ?? "", String(self.plan?.pocket ?? -1), self.thirdKey ?? ""]
+        }
+        vm.practiceCameraDecisionReady = { [weak self] in
+            guard let self else { return false }
+            return !self.isPlanning || (self.hasCurrentSelection && (!self.needsContinuation || self.hasValidPlan))
+        }
         vm.legalAimTargets = { [weak self] keys in self?.legalKeys.intersection(keys) ?? [] }
         vm.onShotSettled = nil; vm.onAimModeNotice = nil; vm.onAimSelectionNotice = nil
         vm.practiceCanStartShot = { [weak self] in self?.requestStrike() == true }
@@ -504,12 +522,28 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
         do {
             if let saved = try checkpointStore.latest(where: { $0.configuration.isValid }) { restore(saved) }
             else { start(configuration) }
-        } catch { checkpointError = error.localizedDescription; showSettings = false }
+        } catch {
+            checkpointReadFailed=true;checkpointError="暂时无法读取练习，请重试。";showSettings=false
+            PracticeRecoveryDiagnostics.record(error,stage:"multiBall.restore")
+        }
         checkpointObserver = vm.objectWillChange.debounce(for: .milliseconds(250), scheduler: RunLoop.main).sink { [weak self] in
             MainActor.assumeIsolated { self?.saveCheckpoint() }
         }
     }
-    func start(_ value: MultiBallConfiguration) { loadRack(value, resettingSession: true) }
+    func start(_ value: MultiBallConfiguration) {
+        guard !checkpointReadFailed else { return }
+        loadRack(value,resettingSession:true)
+    }
+    func retryCheckpoint() {
+        guard ownerKey == CurrentOwnerContext.shared.ownerKey else { return }
+        if checkpointReadFailed {
+            do {
+                let saved=try checkpointStore.latest(where: { $0.configuration.isValid })
+                checkpointReadFailed=false;checkpointError=nil
+                if let saved { restore(saved) } else { start(configuration) }
+            } catch { PracticeRecoveryDiagnostics.record(error,stage:"multiBall.retryRestore") }
+        } else { saveCheckpoint() }
+    }
     private func loadRack(_ value: MultiBallConfiguration, resettingSession: Bool) {
         guard host?.isPlaying != true else { return }
         let premium = premiumProvider()
@@ -532,6 +566,12 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
                 questionNumber: resettingSession ? 1 : questionNumber + 1, remaining: next.ownKeys)
             do { try checkpointStore.save(candidate, id: nextRun) }
             catch { limiter.release(questionID: id); throw error }
+            if nextRun != runID {
+                // The new rack is durable before retiring this controller's old
+                // resume slot. Other open controllers' runs remain independent.
+                do { try checkpointStore.remove(id: runID) }
+                catch { PracticeRecoveryDiagnostics.record(error, stage: "multiBall.retireReplacedRun") }
+            }
             runID = nextRun; rackID = id; presentation = views
             if let receipt = views.receipts[id], !limiter.reconcile(receipt) { checkpointError = limiter.quotaError }
             questionNumber = resettingSession ? 1 : questionNumber + 1
@@ -714,7 +754,10 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
             checkpointError = nil
             for receipt in presentation.receipts.values where !limiter.reconcile(receipt) { checkpointError = limiter.quotaError }
         }
-        catch { checkpointError = error.localizedDescription }
+        catch {
+            checkpointError="练习进度未能保存，请重试。"
+            PracticeRecoveryDiagnostics.record(error,stage:"multiBall.save")
+        }
     }
     private func restore(_ value: Checkpoint) {
         restoring = true; defer { restoring = false }
@@ -772,6 +815,7 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
         rack = nil; initialBoard = nil; previous = nil; remaining = []; plan = nil; scores = []
         ownerKey = CurrentOwnerContext.shared.ownerKey; host?.clearTable(); showSettings = true
         sessionEnded = false; showSessionEnd = false
+        checkpointReadFailed=false;checkpointError=nil
         runID = UUID(); rackID = UUID(); presentation = .init(is3D: is3D)
     }
 

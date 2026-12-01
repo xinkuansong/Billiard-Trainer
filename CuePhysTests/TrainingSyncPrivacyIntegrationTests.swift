@@ -83,7 +83,7 @@ final class TrainingSyncPrivacyIntegrationTests: XCTestCase {
             XCTAssertFalse(vm.drillSetsData.first?.isEmpty ?? true)
             vm.completeSet(drillIndex: 0, setIndex: 0)
             vm.saveTrainingNote(note)
-            vm.saveTraining(context: context)
+            await vm.saveTraining(context: context)
             XCTAssertTrue(vm.didSaveSuccessfully, vm.saveError ?? note)
         }
         func visible(_ notes: [String]) async throws {

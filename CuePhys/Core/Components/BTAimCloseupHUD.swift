@@ -164,6 +164,12 @@ struct BTAimCloseupHUD: View {
     }
 
     private func drawLines(ctx: inout GraphicsContext, size: CGSize, scale: CGFloat) {
+        for (points, dashed) in [(snapshot.cueSolidPath, false), (snapshot.cueDashedPath, true)] where points.count > 1 {
+            var path = Path()
+            path.move(to: map(points[0], in: size, scale: scale))
+            for point in points.dropFirst() { path.addLine(to: map(point, in: size, scale: scale)) }
+            ctx.stroke(path, with: .color(FigureLine.aim), style: StrokeStyle(lineWidth: 2.2, dash: dashed ? [5, 3.5] : []))
+        }
         func stroke(_ a: CGPoint, _ b: CGPoint, color: Color, width: CGFloat, dashed: Bool) {
             var path = Path()
             path.move(to: map(a, in: size, scale: scale))
@@ -419,9 +425,16 @@ struct AimCloseupSnapshot: Equatable {
     var idealLine: AimCloseupSegment? = nil
     var cueRadiusScale: CGFloat = 1
     var ghostRadiusScale: CGFloat = 1
+    /// Optional real prediction, supplied only by pages that already allow it.
+    var cueSolidPath: [CGPoint] = []
+    var cueDashedPath: [CGPoint] = []
 
     func applyingSceneGuides(from scene: AngleTrainingScene, includesIdealLine: Bool) -> Self {
         var displayed = self
+        if scene.tablePreferences?.ghostBallStyle?.ring == false {
+            displayed.ghost = nil
+            displayed.ghostShowsAimPoint = false
+        }
         if scene.tablePreferences?.showsTargetContactPoint == false { displayed.contactMarker = nil }
         displayed.idealLine = includesIdealLine ? scene.idealObjectLine : nil
         return displayed

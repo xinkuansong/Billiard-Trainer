@@ -164,12 +164,12 @@ final class AngleUsageLimiter: ObservableObject {
             let accepted = try quota.reserve(questionID, limit: limit, premium: isPremium, admitted: admitted, replacing: replacing)
             quotaError = nil; quotaRevision += 1
             return accepted
-        } catch { quotaError = error.localizedDescription; return false }
+        } catch { PracticeRecoveryDiagnostics.record(error, stage: "training.quota"); quotaError = "暂时无法更新练习次数，请重试。"; return false }
     }
     func release(questionID: UUID) {
         guard let quota else { return }
         do { try quota.release(questionID); quotaRevision += 1 }
-        catch { quotaError = error.localizedDescription }
+        catch { PracticeRecoveryDiagnostics.record(error, stage: "training.quotaRelease"); quotaError = "暂时无法更新练习次数，请重试。" }
     }
     @discardableResult func reconcile(_ receipt: TrainingConsumptionReceipt) -> Bool {
         guard let quota else {
@@ -177,7 +177,7 @@ final class AngleUsageLimiter: ObservableObject {
             return true
         }
         do { try quota.accept(receipt); quotaError = nil; quotaRevision += 1; return true }
-        catch { quotaError = error.localizedDescription; return false }
+        catch { PracticeRecoveryDiagnostics.record(error, stage: "training.quota"); quotaError = "暂时无法更新练习次数，请重试。"; return false }
     }
 
     private func dayKey() -> String { Self.todayString(now: now(), calendar: calendar()) }

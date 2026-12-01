@@ -71,7 +71,7 @@ struct PositionPlayComposerView: View {
             modeItem: tryoutModeItem, aimItems: tryoutAimItems, menuItems: editorMenuItems, overlay: AnyView(briefOverlay),
             layoutEditingBlocked: showClearTableConfirm, onBack: { if let onBack { onBack() } else { dismiss() } },
             usesAttackRecommendations: usesAttackRecommendations, savesBoardMemory: !isTryout, cameraPolicy: activeCameraPolicy))
-        .modifier(BoardMemoryNotice(memory: vm.boardMemory))
+        .modifier(BoardMemoryNotice(memory: vm.boardMemory,onReset: { vm.boardMemory.reset { restoreDefaultBoard() } }))
         .onChange(of: memoryOwner.ownerKey) { _, _ in
             guard !isTryout else { return }
             vm.boardMemory.end()

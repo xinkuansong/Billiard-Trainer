@@ -14,6 +14,7 @@ struct SpatialQuizSettings: View {
     }
     var body: some View {
         Form {
+            PracticeRecoverySection(issue:vm.recoveryIssue,onRetry:vm.retryRecovery)
             Section("训练模式") {
                 BTTrainingModePicker(count:15,isPremium:subscription.isPremium,
                     freePractice:Binding(get:{draft.freePractice},set:{value in
@@ -55,7 +56,7 @@ struct SpatialQuizSettings: View {
             ToolbarItem(placement:.topBarLeading) { Button(vm.record == nil ? "返回" : "取消",action:onCancel).accessibilityIdentifier("training.settingsCancel") }
             ToolbarItem(placement:.topBarTrailing) {
                 Button(vm.record == nil ? "开始训练" : "重新开始") { vm.start(draft) }
-                    .disabled(vm.bank == nil).accessibilityIdentifier(vm.identifier+".start")
+                    .disabled(vm.bank == nil || vm.recoveryIssue?.permitsNewPractice == false).accessibilityIdentifier(vm.identifier+".start")
             }
         }
         .overlay { if let notice=notices.message { BTToastBanner(message:notice) } }

@@ -290,8 +290,8 @@ enum TrajectoryDetail: Int, CaseIterable {
 
     var label: String {
         switch self {
-        case .full: return "轨迹·全"
-        case .core: return "轨迹·双"
+        case .full: return "全部轨迹"
+        case .core: return "两球轨迹"
         case .minimal: return "瞄准线"
         }
     }

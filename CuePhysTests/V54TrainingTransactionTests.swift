@@ -3,8 +3,13 @@ import SwiftData
 @testable import CuePhys
 
 @MainActor
-final class V54TrainingTransactionTests: XCTestCase {
+class V54TrainingTransactionTests: XCTestCase {
     private enum Expected: Error { case firstSaveFails }
+    private final class SaveCounter: @unchecked Sendable {
+        private let lock = NSLock()
+        private var count = 0
+        func next() -> Int { lock.lock(); defer { lock.unlock() }; count += 1; return count }
+    }
 
     private actor RetryBackend: SyncBackend {
         private var shouldFail = true
@@ -23,11 +28,13 @@ final class V54TrainingTransactionTests: XCTestCase {
     private let owner = "guest:v54-transaction"
     private var previousOwner = ""
 
-    override func setUp() {
-        super.setUp()
+    func makeTestContainer() throws -> ModelContainer { ModelContainerFactory.makeInMemoryContainer() }
+
+    override func setUpWithError() throws {
+        try super.setUpWithError()
         previousOwner = CurrentOwnerContext.shared.ownerKey
         CurrentOwnerContext.shared.setOwnerKey(owner)
-        container = ModelContainerFactory.makeInMemoryContainer()
+        container = try makeTestContainer()
         context = container.mainContext
         SyncQueueManager.shared.configure(context: context)
     }
@@ -42,10 +49,13 @@ final class V54TrainingTransactionTests: XCTestCase {
 
     func test_scheduledCompletion_commitsSessionItemCursorAndQueueTogether() async throws {
         let fixture = try arrangeCurrentOfficialLesson()
-        let vm = ActiveTrainingViewModel(mode: .scheduled(try ScheduledTrainingBlock(item: fixture.item)))
+        let vm = ActiveTrainingViewModel(mode: .scheduled(try ScheduledTrainingBlock(item: fixture.item)), saveAction: { context in
+            XCTAssertFalse(Thread.isMainThread)
+            try context.save()
+        })
         await vm.loadDrills()
 
-        vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
 
         XCTAssertTrue(vm.didSaveSuccessfully)
         XCTAssertNil(vm.saveError)
@@ -65,15 +75,15 @@ final class V54TrainingTransactionTests: XCTestCase {
     func test_injectedSaveFailure_rollsBackEverything_andSameBlockCanRetry() async throws {
         let fixture = try arrangeCurrentOfficialLesson()
         let block = try ScheduledTrainingBlock(item: fixture.item)
-        var attempts = 0
+        let attempts = SaveCounter()
         let vm = ActiveTrainingViewModel(mode: .scheduled(block), saveAction: { context in
-            attempts += 1
-            if attempts == 1 { throw Expected.firstSaveFails }
+            XCTAssertFalse(Thread.isMainThread)
+            if attempts.next() == 1 { throw Expected.firstSaveFails }
             try context.save()
         })
         await vm.loadDrills()
 
-        vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
 
         XCTAssertFalse(vm.didSaveSuccessfully)
         XCTAssertNotNil(vm.saveError)
@@ -92,7 +102,7 @@ final class V54TrainingTransactionTests: XCTestCase {
         XCTAssertEqual(try fresh.fetch(FetchDescriptor<UserActivePlan>()).first?.currentLessonId, fixture.plan.lessons[0].id)
         XCTAssertTrue(context.autosaveEnabled)
 
-        vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
 
         XCTAssertTrue(vm.didSaveSuccessfully)
         XCTAssertTrue(context.autosaveEnabled)
@@ -217,8 +227,8 @@ final class V54TrainingTransactionTests: XCTestCase {
             for s in vm.drillSetsData[d].indices { vm.drillSetsData[d][s].isCompleted = true }
         }
         vm.elapsedSeconds = 17 * 60
-        vm.saveTraining(context: context)
-        vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
         XCTAssertTrue(vm.didSaveSuccessfully, vm.saveError ?? "")
         let sessions = try context.fetch(FetchDescriptor<TrainingSession>())
         XCTAssertEqual(sessions.count, 2)
@@ -240,7 +250,7 @@ final class V54TrainingTransactionTests: XCTestCase {
         await vm.loadDrills()
         XCTAssertGreaterThan(vm.drillSetsData[0].count, 1)
         vm.drillSetsData[0][0].isCompleted = true
-        vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
         XCTAssertTrue(vm.didSaveSuccessfully)
         let sessions = try context.fetch(FetchDescriptor<TrainingSession>())
         XCTAssertEqual(sessions.count, 1)
@@ -252,10 +262,9 @@ final class V54TrainingTransactionTests: XCTestCase {
     func test_sequence_saveFailureRollsBackAllCoursesAndRetryIsAtomic() async throws {
         let fixture = try arrangeTwoLessons()
         let blocks = try fixture.items.map { try ScheduledTrainingBlock(item: $0) }
-        var attempts = 0
+        let attempts = SaveCounter()
         let vm = ActiveTrainingViewModel(mode: .scheduledSequence(blocks), saveAction: { context in
-            attempts += 1
-            if attempts == 1 { throw Expected.firstSaveFails }
+            if attempts.next() == 1 { throw Expected.firstSaveFails }
             try context.save()
         })
         await vm.loadDrills()
@@ -263,12 +272,12 @@ final class V54TrainingTransactionTests: XCTestCase {
             XCTAssertTrue(vm.authorizeDrill(at: d))
             for s in vm.drillSetsData[d].indices { vm.drillSetsData[d][s].isCompleted = true }
         }
-        vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
         XCTAssertFalse(vm.didSaveSuccessfully)
         XCTAssertTrue(try context.fetch(FetchDescriptor<TrainingSession>()).isEmpty)
         XCTAssertTrue(try context.fetch(FetchDescriptor<SyncPendingItem>()).isEmpty)
         for block in blocks { XCTAssertEqual(try fetchItem(id: block.scheduleItemID)?.state, TodayScheduleItemState.pending) }
-        vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
         XCTAssertTrue(vm.didSaveSuccessfully, vm.saveError ?? "")
         XCTAssertEqual(try context.fetch(FetchDescriptor<TrainingSession>()).count, 2)
     }
@@ -279,10 +288,10 @@ final class V54TrainingTransactionTests: XCTestCase {
         let partial = ActiveTrainingViewModel(mode: .scheduledSequence(blocks))
         await partial.loadDrills()
         partial.drillSetsData[0][0].isCompleted = true
-        partial.saveTraining(context: context)
+        await partial.saveTraining(context: context)
         let finished = ActiveTrainingViewModel(mode: .scheduled(blocks[0]))
         await finished.loadDrills()
-        finished.saveTraining(context: context)
+        await finished.saveTraining(context: context)
         XCTAssertTrue(finished.didSaveSuccessfully)
         let sessions = try context.fetch(FetchDescriptor<TrainingSession>())
         XCTAssertEqual(sessions.count, 2)
@@ -305,7 +314,7 @@ final class V54TrainingTransactionTests: XCTestCase {
             XCTAssertTrue(vm.authorizeDrill(at: d))
             for s in vm.drillSetsData[d].indices { vm.drillSetsData[d][s].isCompleted = true }
         }
-        vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
         XCTAssertTrue(vm.didSaveSuccessfully, vm.saveError ?? "")
         let sessions = try context.fetch(FetchDescriptor<TrainingSession>())
         XCTAssertEqual(sessions.flatMap(\.drillEntries).count, vm.drills.count)
@@ -326,13 +335,56 @@ final class V54TrainingTransactionTests: XCTestCase {
         }
         vm.currentDrillIndex = blocks[0].drills.count
         vm.elapsedSeconds = 120
-        vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
         XCTAssertTrue(vm.didSaveSuccessfully)
         let sessions = try context.fetch(FetchDescriptor<TrainingSession>())
         XCTAssertEqual(sessions.count, 1)
         XCTAssertEqual(sessions.first?.scheduleItemId, fixture.items[0].id)
         XCTAssertEqual(sessions.first?.totalDurationMinutes, 2)
         XCTAssertEqual(fixture.items[1].state, TodayScheduleItemState.pending)
+    }
+
+    func test_completionRejectsOwnerChangeWhileQueued() async throws {
+        try await queuedCompletion(cancel: false)
+    }
+
+    func test_completionRejectsCancellationWhileQueued() async throws {
+        try await queuedCompletion(cancel: true)
+    }
+
+    private func queuedCompletion(cancel: Bool) async throws {
+        let fixture = try arrangeCurrentOfficialLesson()
+        let vm = ActiveTrainingViewModel(mode: .scheduled(try ScheduledTrainingBlock(item: fixture.item)))
+        await vm.loadDrills()
+        let generation = TrainingReadCommit.generation(in: container)
+        let held = expectation(description: "write admission held")
+        let release = DispatchSemaphore(value: 0)
+        defer { release.signal() }
+        let targetContainer = container!
+        let blocker = Task.detached {
+            try await TrainingWriteAdmission.perform(in: targetContainer) {
+                held.fulfill()
+                XCTAssertEqual(release.wait(timeout: .now() + 5), .success)
+            }
+        }
+        await fulfillment(of: [held], timeout: 5)
+        let targetContext = context!
+        let saving = Task { await vm.saveTraining(context: targetContext) }
+        let deadline = ContinuousClock.now.advanced(by: .seconds(3))
+        while TrainingWriteAdmission.queuedCount(in: targetContainer) == 0 && ContinuousClock.now < deadline {
+            await Task.yield()
+        }
+        XCTAssertEqual(TrainingWriteAdmission.queuedCount(in: targetContainer), 1)
+        if cancel { saving.cancel() } else { CurrentOwnerContext.shared.setOwnerKey("guest:changed") }
+        release.signal(); try await blocker.value; await saving.value
+        XCTAssertFalse(vm.didSaveSuccessfully)
+        XCTAssertNotNil(vm.saveError)
+        let fresh = ModelContext(targetContainer)
+        XCTAssertEqual(try fresh.fetchCount(FetchDescriptor<TrainingSession>()), 0)
+        XCTAssertEqual(try fresh.fetchCount(FetchDescriptor<SyncPendingItem>()), 0)
+        XCTAssertEqual(try fresh.fetch(FetchDescriptor<TodayScheduleItem>()).first?.state, TodayScheduleItemState.pending)
+        XCTAssertEqual(try fresh.fetch(FetchDescriptor<UserActivePlan>()).first?.currentLessonId, fixture.plan.lessons[0].id)
+        XCTAssertEqual(TrainingReadCommit.generation(in: targetContainer), generation)
     }
 
     private func arrangeTwoLessons() throws -> (plan: OfficialPlan, active: UserActivePlan, items: [TodayScheduleItem]) {

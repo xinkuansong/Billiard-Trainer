@@ -39,7 +39,7 @@ struct TrainingDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
-    @EnvironmentObject private var router: AppRouter
+    @Environment(AppRouter.self) private var router
     @State private var session: TrainingSession?
     @State private var showOverflowMenu = false
     @State private var categoryMapping: [String: String] = [:]
@@ -49,6 +49,7 @@ struct TrainingDetailView: View {
     @State private var showDataEditor = false
     @State private var editingNote = ""
     @State private var actionError: String?
+    @State private var savingAction = false
     /// 编辑保存后自增，强制重建正文让派生数字（成功率 / 进球 / 组）跟着刷新。
     @State private var revision = 0
 
@@ -298,6 +299,9 @@ struct TrainingDetailView: View {
 
     private func navigateToSource(_ session: TrainingSession) {
         guard sourceStillExists(session) else { return }
+        // History presents this detail in a sheet. Changing the underlying tab
+        // does not dismiss it; release the detail before exposing the source.
+        dismiss()
         switch session.sourceKind {
         case TodayScheduleSourceKind.officialLesson:
             guard let planID = session.sourceParentId else { return }
@@ -501,68 +505,51 @@ struct TrainingDetailView: View {
     }
 
     private func saveNote() {
-        guard let session else { return }
-        guard HistoryAccessController.isAccessible(session, isPremium: subscriptionManager.isPremium) else {
-            actionError = "此记录已超出免费历史范围，请先恢复 Pro 权益"; return
-        }
-        session.note = editingNote
-        do {
-            try modelContext.save()
-            let sessionId = session.id
-            Task { @MainActor in
-                SyncQueueManager.shared.enqueue(
-                    entityType: "TrainingSession", entityId: sessionId, operation: "update"
-                )
+        guard !savingAction, let session else { return }
+        savingAction = true
+        let text = editingNote
+        Task { @MainActor in
+            defer { savingAction = false }
+            do {
+                try await TrainingUtilityStore.saveNote(context: modelContext, session: session,
+                    entryID: nil, text: text, isPremium: subscriptionManager.isPremium)
+                showNoteEditor = false
+            } catch is CancellationError { }
+            catch {
+                PracticeRecoveryDiagnostics.record(error, stage: "history.noteSave")
+                actionError = "心得未能保存，请重试。"
             }
-            showNoteEditor = false
-        } catch {
-            actionError = "心得保存失败：\(error.localizedDescription)"
         }
     }
 
     /// 「编辑数据」保存：只写这条记录自身的成绩面，快照字段不动（契约 §6.5）。
     /// 返回 nil 表示成功；失败时回滚并把原因交回编辑器展示，不吞错。
-    private func saveTrainingData(_ draft: TrainingDataDraft) -> String? {
+    private func saveTrainingData(_ draft: TrainingDataDraft) async -> String? {
         guard let session else { return "训练记录已不存在。" }
-        guard HistoryAccessController.isAccessible(session, isPremium: subscriptionManager.isPremium) else { return "此记录已超出免费历史范围，请先恢复 Pro 权益" }
         do {
-            try draft.apply(to: session)
-            try modelContext.save()
-            let id = session.id
-            Task { @MainActor in
-                SyncQueueManager.shared.enqueue(
-                    entityType: "TrainingSession", entityId: id, operation: "update"
-                )
-            }
+            try await TrainingUtilityStore.saveScores(context: modelContext, session: session,
+                draft: draft, isPremium: subscriptionManager.isPremium)
             revision += 1
             return nil
         } catch {
-            modelContext.rollback()
-            loadSession()
-            return "成绩保存失败：\(error.localizedDescription)"
+            PracticeRecoveryDiagnostics.record(error, stage: "history.editScore")
+            return "成绩未能保存，请重试。"
         }
     }
 
     private func deleteSession() {
-        guard let target = session else { return }
-        // id 必须在 delete 之前取：删除后再读已删除的模型对象会崩。
-        let sessionId = target.id
-        // Drop the local reference first: the body must not read a deleted model object.
-        session = nil
-        modelContext.delete(target)
-        do {
-            try modelContext.save()
-            Task { @MainActor in
-                SyncQueueManager.shared.enqueue(
-                    entityType: SyncEntityType.trainingSession,
-                    entityId: sessionId, operation: SyncOperation.delete
-                )
+        guard !savingAction, let target = session else { return }
+        savingAction = true
+        Task { @MainActor in
+            defer { savingAction = false }
+            do {
+                try await LocalTrainingSessionRepository(context: modelContext).delete(target)
+                session = nil; dismiss()
+            } catch is CancellationError { }
+            catch {
+                PracticeRecoveryDiagnostics.record(error, stage: "history.delete")
+                actionError = "记录未能删除，请重试。"
             }
-            dismiss()
-        } catch {
-            modelContext.rollback()
-            session = target
-            actionError = "删除失败：\(error.localizedDescription)"
         }
     }
 
@@ -572,7 +559,7 @@ struct TrainingDetailView: View {
             let cat = categoryMapping[entry.drillId] ?? "combined"
             counts[cat, default: 0] += 1
         }
-        let topCat = counts.max(by: { $0.value < $1.value })?.key ?? "combined"
+        let topCat = DrillCategory.dominantCategory(in: counts)
         return DrillCategory(rawValue: topCat) ?? .combined
     }
 
@@ -620,5 +607,5 @@ struct TrainingDetailView: View {
         TrainingDetailView(sessionId: UUID())
     }
     .modelContainer(for: TrainingSession.self, inMemory: true)
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
 }

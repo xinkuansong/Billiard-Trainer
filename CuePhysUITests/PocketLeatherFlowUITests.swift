@@ -363,7 +363,26 @@ final class PocketLeatherFlowUITests: XCTestCase {
         XCTAssertTrue(row.label.contains("1颗目标球"))
         app.buttons[name + "，模板操作"].tap()
         app.buttons["删除"].tap()
-        app.alerts.buttons["删除模板"].tap()
+        let confirmation = app.alerts["删除这个模板？"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+        let confirmDelete = confirmation.buttons["删除模板"]
+        var previousFrame = CGRect.null
+        let readyToDelete = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard confirmDelete.exists, confirmDelete.isEnabled, confirmDelete.isHittable else { return false }
+            let frame = confirmDelete.frame
+            defer { previousFrame = frame }
+            return !frame.isEmpty && frame == previousFrame
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [readyToDelete], timeout: 5), .completed)
+        retryCapture("v79-photo-delete-confirm-ready")
+        confirmDelete.tap()
+        let dismissed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: confirmation)
+        XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 5), .completed)
+        let removed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: row)
+        XCTAssertEqual(XCTWaiter.wait(for: [removed], timeout: 5), .completed)
+        retryCapture("v79-photo-delete-removed")
+        // Verify the saved template was removed persistently, after the alert/list transition.
+        open("自定义球形", in: launch())
         XCTAssertFalse(row.exists)
     }
 

@@ -31,16 +31,48 @@ final class TrainingCheckpointStore<Value: Codable> {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try data.write(to: directory.appendingPathComponent(id.uuidString + ".json"), options: .atomic)
     }
-    func latest(where compatible: (Value) -> Bool) throws -> Value? {
+    /// Only a recognized envelope owned by this store may be retired. Callers
+    /// must establish that answers are durable or a replacement was saved first.
+    func remove(id: UUID) throws {
+        let file = directory.appendingPathComponent(id.uuidString + ".json")
+        guard FileManager.default.fileExists(atPath: file.path) else { return }
+        let envelope = try JSONDecoder().decode(Envelope.self, from: Data(contentsOf: file))
+        guard envelope.version == 1, envelope.owner == owner, envelope.project == project,
+              envelope.id == id else { throw TrainingQuotaLedger.Failure.unreadable }
+        try FileManager.default.removeItem(at: file)
+    }
+    func latest(where compatible: (Value) -> Bool, retiringWhere retired: (Value) -> Bool = { _ in false }) throws -> Value? {
         guard FileManager.default.fileExists(atPath: directory.path) else { return nil }
         let files = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)
-        let candidates = try files.filter { $0.pathExtension == "json" }.map { file in
-            let value = try JSONDecoder().decode(Envelope.self, from: Data(contentsOf: file))
-            guard value.version == 1, value.owner == owner, value.project == project,
-                  file.deletingPathExtension().lastPathComponent == value.id.uuidString else { throw TrainingQuotaLedger.Failure.unreadable }
-            return value
+        var candidate: Envelope?
+        var unreadable = 0
+        for file in files where file.pathExtension == "json" {
+            do {
+                let value = try JSONDecoder().decode(Envelope.self, from: Data(contentsOf: file))
+                guard value.version == 1, value.owner == owner, value.project == project,
+                      file.deletingPathExtension().lastPathComponent == value.id.uuidString else {
+                    throw TrainingQuotaLedger.Failure.unreadable
+                }
+                if retired(value.value) {
+                    do { try FileManager.default.removeItem(at: file) }
+                    catch { PracticeRecoveryDiagnostics.record(error, stage: "checkpoint.retire") }
+                    continue
+                }
+                if compatible(value.value), candidate.map({ value.updatedAt > $0.updatedAt }) ?? true {
+                    candidate = value
+                }
+            } catch {
+                unreadable += 1
+                if unreadable <= 5 { PracticeRecoveryDiagnostics.record(error,stage:"checkpoint.restoreRow") }
+            }
         }
-        return candidates.sorted { $0.updatedAt > $1.updatedAt }.first { compatible($0.value) }?.value
+        if let candidate {
+            return candidate.value
+        }
+        // A whole unreadable checkpoint set is still a real recovery failure.
+        // Never replace it with a fresh session merely because parsing failed.
+        if unreadable > 0 { throw TrainingQuotaLedger.Failure.unreadable }
+        return nil
     }
 }
 
@@ -101,9 +133,10 @@ final class SceneTrainingPersistence {
     let owner: String
     private let store: TrainingCheckpointStore<SceneTrainingCheckpoint>
     private(set) var current: SceneTrainingCheckpoint?
-    init(project: TrainingProject, owner: String, root: URL? = nil) throws {
+    init(project: TrainingProject, owner: String, root: URL? = nil, resume: Bool = true) throws {
         self.owner = owner; store = .init(project: project, owner: owner, root: root)
-        current = try store.latest { !$0.finished || !$0.pending.isEmpty }
+        current = resume ? try store.latest(where: { !$0.finished || !$0.pending.isEmpty },
+                                            retiringWhere: { $0.finished && $0.pending.isEmpty }) : nil
     }
     func save(run: SceneTrainingRun, presentation: TrainingPresentation, targetNumber: Int,
               input: String = "", direction: TrainingBankPoint? = nil, finished: Bool = false,
@@ -120,11 +153,23 @@ final class SceneTrainingPersistence {
         if let answer, !next.answers.contains(where: { $0.id == answer.id }) {
             next.lastAnswer = answer; next.answers.append(answer); next.pending.append(answer)
         }
-        try store.save(next, id: run.id); current = next
+        try persist(next)
+        // An explicit replacement in this controller no longer restores the old
+        // run. Retire it only after the replacement is durable and every answer
+        // from the old run was acknowledged. Other controllers' files stay intact.
+        if let replaced = current, replaced.run.id != next.run.id, replaced.pending.isEmpty {
+            do { try store.remove(id: replaced.run.id) }
+            catch { PracticeRecoveryDiagnostics.record(error, stage: "checkpoint.replace") }
+        }
+        current = next
     }
     func acknowledge(_ id: UUID) throws {
         guard var next = current else { return }
         next.pending.removeAll { $0.id == id }
-        try store.save(next, id: next.run.id); current = next
+        try persist(next); current = next
+    }
+    private func persist(_ next: SceneTrainingCheckpoint) throws {
+        if next.finished && next.pending.isEmpty { try store.remove(id: next.run.id) }
+        else { try store.save(next, id: next.run.id) }
     }
 }

@@ -3,10 +3,10 @@ import SwiftData
 
 enum ModelContainerFactory {
 
-    /// 当前（V6）模型集。历史形态见 `QiuJiSchemaV1`–`QiuJiSchemaV5`。
-    static let allModels: [any PersistentModel.Type] = QiuJiSchemaV6.models
+    /// 当前（V7）模型集。历史形态见 `QiuJiSchemaV1`–`QiuJiSchemaV5`。
+    static let allModels: [any PersistentModel.Type] = QiuJiSchemaV7.models
 
-    static let currentSchema = Schema(versionedSchema: QiuJiSchemaV6.self)
+    static let currentSchema = Schema(versionedSchema: QiuJiSchemaV7.self)
 
     static func makeContainer() -> ModelContainer {
         let config = ModelConfiguration(schema: currentSchema, isStoredInMemoryOnly: false)
@@ -25,6 +25,7 @@ enum ModelContainerFactory {
                 guestOwnerKey: DeviceGuestIdentity.ownerKey()
             )
             try V54DataMigration.normalize(in: container)
+            configureReadModel(container)
             return container
         } catch {
             fatalError("SwiftData ModelContainer init failed: \(error)")
@@ -45,6 +46,7 @@ enum ModelContainerFactory {
                 guestOwnerKey: DeviceGuestIdentity.ownerKey()
             )
             try V54DataMigration.normalize(in: container)
+            configureReadModel(container)
             return container
         } catch {
             fatalError("SwiftData in-memory ModelContainer init failed: \(error)")
@@ -68,6 +70,11 @@ enum ModelContainerFactory {
             guestOwnerKey: DeviceGuestIdentity.ownerKey()
         )
         try V54DataMigration.normalize(in: container)
+        configureReadModel(container)
         return container
+    }
+
+    private static func configureReadModel(_ container: ModelContainer) {
+        precondition(container.schema.entities.contains { $0.name == "TrainingReadRecord" })
     }
 }

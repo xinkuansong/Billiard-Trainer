@@ -37,10 +37,10 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
             rootNode.childNode(withName: "reference_room", recursively: false)?.isHidden = !usesSceneFloorInTopDown
         }
     }
-    var usesFullWindowTableViewport: Bool { tablePreferencePage?.trainingProject != nil }
-    var usesSceneFloorInTopDown: Bool { usesFullWindowTableViewport && !usesScreenCarpet }
+    var usesSceneFloorInTopDown: Bool { tablePreferencePage?.trainingProject != nil && !usesScreenCarpet }
     var tablePreferences: TablePreferenceSnapshot? {
         didSet {
+            if let style = tablePreferences?.ghostBallStyle { ghostBallStyle = style }
             if oldValue?.showsTargetContactPoint != tablePreferences?.showsTargetContactPoint {
                 refreshContactDotVisibility()
                 closeupRenderUpdates.requestUpdate()
@@ -335,7 +335,41 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         currentTargetNumber = number
         return true
     }
+    /// Logical position/eligibility shared by both appearances. Callers own its
+    /// phase visibility; style changes only hide children and cannot revive it.
     private(set) var ghostBallNode: SCNNode?
+    private(set) var ghostRingNodes: [SCNNode] = []
+    private(set) var ghostSphereNode: SCNNode?
+    private var ghostRingBaseY: [Float] = []
+    private var ghostFootprintOffset: Float = 0
+    var ghostBallStyle = GhostBallStyle.default {
+        didSet {
+            guard oldValue != ghostBallStyle else { return }
+            refreshGhostAppearance()
+            closeupRenderUpdates.requestUpdate()
+        }
+    }
+
+    private func refreshGhostAppearance() {
+        ghostRingNodes.forEach { $0.isHidden = !ghostBallStyle.ring }
+        if ghostBallStyle.sphere, ghostSphereNode == nil, let ghost = ghostBallNode {
+            let sphere = SCNNode()
+            sphere.name = "ghostBall.sphere"
+            GhostBallAppearance.populate(sphere)
+            ghost.addChildNode(sphere)
+            ghostSphereNode = sphere
+        }
+        ghostSphereNode?.childNode(withName: "ghostBall.shadow", recursively: true)?.position.y = -BallPhysics.radius + 0.0002 + ghostFootprintOffset
+        ghostSphereNode?.isHidden = !ghostBallStyle.sphere
+    }
+    /// Spatial sphere keeps recorded XYZ; the 2D ring and shadow stay on the cloth.
+    func placeSpatialGhost(at center: SCNVector3) {
+        ghostBallNode?.position = center
+        ghostFootprintOffset = surfaceY + BallPhysics.radius - center.y
+        for (node, y) in zip(ghostRingNodes, ghostRingBaseY) { node.position.y = y + ghostFootprintOffset }
+        refreshGhostAppearance()
+        ghostBallNode?.isHidden = false
+    }
     private(set) var pocketLineNode: SCNNode?
     private(set) var strikeLineNode: SCNNode?
     private var strikeContinuationNode: SCNNode?
@@ -2692,6 +2726,11 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         ghost.name = "ghostBall"
         rootNode.addChildNode(ghost)
         ghostBallNode = ghost
+        ghostRingNodes = ghost.childNodes
+        ghostRingBaseY = ghostRingNodes.map { $0.position.y }
+        ghostFootprintOffset = 0
+        ghostSphereNode = nil
+        refreshGhostAppearance()
 
         // 进球线：颜色运行时随目标球本色；线语言 v2（条 12.2）改为**虚线**——
         // 条纹纹理（白段 + 透明 gap）沿投影线的弧长重复；更新时裁剪到真实台呢。
@@ -2879,6 +2918,11 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         perpLineNode?.isHidden = true
     }
 
+    enum PocketLineExtent {
+        case targetBall
+        case angleDiagram
+    }
+
     /// Update the on-table aiming visualization (ghost ball, strike / pocket
     /// lines, optional angle arc + numeric label, optional line text labels).
     /// - Parameter showAngleAnnotations: when `false`, suppresses the numeric
@@ -2899,6 +2943,8 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     ///   The quiz's `showAngleAnnotations` contract remains unchanged.
     /// - Parameter showGhostBall: visibility of the flat ghost ring, independent
     ///   of any page-owned solid 3D ghost overlay.
+    /// - Parameter pocketLineExtent: ordinary practice stops at the target ball;
+    ///   instructional angle diagrams retain the backward extension by default.
     func updateVisualization(
         cueBall: SCNVector3,
         targetBall: SCNVector3,
@@ -2910,7 +2956,8 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         showStrikeLine: Bool = true,
         showPocketLine: Bool = true,
         showDiagramAngle: Bool = true,
-        showGhostBall: Bool = true
+        showGhostBall: Bool = true,
+        pocketLineExtent: PocketLineExtent = .angleDiagram
     ) {
         let r = AngleSceneCalculator.ballRadius
 
@@ -2920,11 +2967,12 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         ghostBallNode?.position = ghostPos
         ghostBallNode?.isHidden = !showGhostBall
 
-        // Pocket line: from aim point (`pocket`) through target ball, extending
-        // beyond the ghost ball so the red line and white strike line visibly form
-        // the cut-angle wedge. Keep at least 6R of reverse extension for thin cuts.
+        // Only angle diagrams extend behind the target to form the cut-angle wedge.
+        // Ordinary practice potting guides stop at the object ball, independently
+        // of whether the page displays angle annotations or a ghost ring.
         let pocketDir = unitXZ(from: targetBall, to: pocket)
-        let reverseLen = max(AngleSceneCalculator.ballRadius * 6, 0.22)
+        let reverseLen: Float = pocketLineExtent == .angleDiagram
+            ? max(AngleSceneCalculator.ballRadius * 6, 0.22) : 0
         let pocketLineEnd = SCNVector3(
             targetBall.x - pocketDir.x * reverseLen,
             targetBall.y,

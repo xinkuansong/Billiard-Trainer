@@ -447,7 +447,7 @@ final class TrainingAssistSceneTests: XCTestCase {
         XCTAssertEqual(haptics, 4)
     }
 
-    func testEveryQuestionAcknowledgesEvenAnAlreadySelectedPocket() throws {
+    func testEveryQuestionAcknowledgesEvenAnAlreadySelectedPocket() async throws {
         let suite = "TrainingAssistSceneTests.feedback.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -470,6 +470,8 @@ final class TrainingAssistSceneTests: XCTestCase {
             for marker in vm.scene.addPocketMarkers() {
                 vm.scene.setPocketHighlight(marker, style: .selected, confirmsSelection: false)
             }
+            for _ in 0..<100 where !vm.canAdvance { try await Task.sleep(nanoseconds: 5_000_000) }
+            XCTAssertTrue(vm.canAdvance)
             vm.advanceToNext()
             XCTAssertEqual(haptics, question)
             let marker = vm.scene.addPocketMarkers()[vm.selectedPocketIndex]
@@ -482,7 +484,7 @@ final class TrainingAssistSceneTests: XCTestCase {
         }
     }
 
-    func test2DQuizResultReusesTeachingDiagramAndKeepsCue() throws {
+    func test2DQuizResultReusesTeachingDiagramAndKeepsCue() async throws {
         let suite = "TrainingAssistSceneTests.result.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -521,6 +523,8 @@ final class TrainingAssistSceneTests: XCTestCase {
                 XCTAssertEqual(label.transform, .identity, "文字保持屏幕正向")
                 XCTAssertEqual(label.font.pointSize, label.text!.hasSuffix("°") ? 11 : 10)
             }
+            for _ in 0..<100 where !vm.canAdvance { try await Task.sleep(nanoseconds: 5_000_000) }
+            XCTAssertTrue(vm.canAdvance)
             vm.advanceToNext()
             XCTAssertTrue(stick.rootNode.isHidden)
             XCTAssertNil(scene.diagramLabelGeometry)

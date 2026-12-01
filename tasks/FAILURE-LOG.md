@@ -1,5 +1,70 @@
 # FAILURE LOG
 
+## FL-305 · 同一后台事务内耗尽读取重试（2026-11-30）
+
+W4扩展回归107项中，磁盘首次统计1项返回nil（106通过）。隔离原reader重复40次观察到10次`TrainingReadStoreSession.Failure.staleContext`；方法结束后测试收尾被simctl diagnose拖住，随后曾误并行构建，源冻结门禁拒绝该诊断轮，故只用其原始错误定位、不计正式验收。原107项结果独立保留。
+
+reader原四次冲突仅Task.yield，在同一尚未结束的SQLite事务内可全部耗尽；回放维护不改变业务generation，页面未必获得新的刷新触发。候选四次上限保持，之间异步退让5/10/20ms；冻结复验`w4-read-contention-backoff02`1/1、内部40次原流程全过、零跳过/运行时警告。原生源/数据未重写。进一步在Service统一把持续staleContext转为预期失效，100ms后仅唤醒可见读取，绑定lease且停用时取消，不冒充存储损坏，不更改业务修订；该层与确定性占用测试正在验证。
+
+- 测试流程修正：必须等待整个测试进程和诊断子进程退出，再改同一源码/产物；保留源冻结拒绝与零执行结果。不得以方法已结束替代工具收尾。
+- 修订复验：当前/iOS17各112/112，包含强制占用后自动恢复和内部40次原流程；当前2条旧bulk restore QoS警告、iOS17零运行时警告。已回写数据角色FL-305规则及ADR第15条；性能仍按W4/W5单独验收。
+
+## FL-304 · 后台删除必须处理已发布但仍dirty的观察关系（2026-11-30）
+
+W4正式完成/成绩编辑后台化后，`w4-foreground-live01`两条长测均在第一次返回训练Tab时失败。测试实际进程以signal5退出；诊断stdout明确`SwiftData/BackingData.swift:1045`，已删除DrillEntry仍被访问。不是点击选择器或测试超时。dirty发布图为当前待验证原因，尚无完整符号化崩溃栈。独立保存数据用例已过，但缺少“后台编辑发布→后台删除→共享context后续保存/页面读取”链式覆盖，不能仅凭事务数据正确宣布UI安全。
+
+候选修复：删除前在观察执行器捕获目标已加载关系图，后台源/摘要/队列删除成功后，在同一异步准入内将该图标为删除，不访问失效字段，不save/rollback无关dirty草稿；失败不触碰观察图。追加SQLite链式回归；原删除实现的单项链式用例1/1通过，未复现原生崩溃，不能称该单测已证明根因。双Runtime定向各48/48；原生live02两轮十分钟2/2、零跳过/运行时警告，两轮旧183,776行精确一致，原崩溃未复现。原2次失败、录屏与诊断保留；无完整崩溃栈，仍不把dirty图机制说成已符号化证明。后加不存在/跨container防护独立复验。
+
+- 规则改进：跨context提交必须验下一个用户动作，特别是已发布dirty字段随后被后台删除；包含在用观察对象、主context继续保存、回到页面及失败重试，不只查fresh-context行数。
+- 已应用至：`TrainingUtilitiesTests`链式用例；W4删除发布；数据/测试角色规则。
+
+## FL-303 · 失败撤销后的摘要仍可能位于挂起集合（2026-11-30）
+
+W4新增认知导入pending回归130项中2项失败（同用例内存/磁盘）：失败撤销恢复了摘要字段，但SwiftData仍将该摘要列为changed，持久化ID查询会排除它。延迟重建分支只查持久化结果，重试退回同步重算。现同时以overlay摘要判断分支；保留原失败与数据断言，修复后w4-prepared-current02/floor02各136/136通过，QoS警告独立保留，不据此关闭性能验收。
+
+- 已应用至：`.cursor/rules/30-data-engineer.mdc` § FL-303；`TrainingReadCommit`与原失败重试测试。
+
+## FL-302 准备阶段复发（2026-11-30）
+
+W4恢复准备新增线程断言捕获主线程续行；当前轮82通过/5 SIGTRAP/1取消已保留。显式后台任务进入同步actor准备方法，取消继续传播；DTO只加Sendable声明，线程断言保留。原失败及双Runtime复验各136/136通过，当前系统QoS警告另行处理；不把async/ModelActor声明当线程证据。
+
+- 已应用至：`.cursor/rules/30-data-engineer.mdc` §FL-302准备阶段补充；W4工作卡与IPS。
+
+## FL-302 · 主actor许可检查后必须显式返回后台事务执行器（2026-11-29）
+
+W2扩大回归90项中18项被非主线程断言拦截：可抛错的MainActor许可回调后，普通同步closure未可靠返回ModelActor执行器。新增`performOnActor`接受`isolated A`同步事务体，异步授权后明确进入所属actor。TaskLocal同时绑定actor身份，避免通知产生的MainActor子任务继承后台票位而越权入场。保留非主线程断言和IPS；最新当前92/92、iOS17 66/66与练习21/21通过，0跳过/0运行时警告。
+
+- 已应用至：TrainingWriteAdmission、SyncRestoreWorker及W2双Runtime合同；不以actor声明替代实测执行线程。
+
+## FL-301 · iOS17后台批量提交须复验上下文隔离（2026-11-29）
+
+W2当前Runtime57项通过，但iOS17连续磁盘恢复3项发生CoreData注册/释放双重释放崩溃。保留IPS与47/50原结果。批量解析改用writer.fetchIdentifiers取得持久化ID，过滤pending/deleted后在同context解析；移除事务执行器内创建的辅助reader。iOS17原崩溃及草稿/关系/原子提交33项复验通过，0跳过/0警告；不将一次复验外推整机稳定性。辅助reader在MainActor用例通过不能证明后台ModelActor路径可用。
+
+- 已应用至：TrainingReadCommit.resolve；W2磁盘分页/提交/读取回归；数据规则FL-298/301。
+
+## FL-300 · 连续内部状态转换须共享一次异步准入（2026-11-29）
+
+v78 W1真实三球恢复回归发现installQuestion先把草稿保存排队，随后自动进入下一阶段的动作被单在途队列拒绝，停在首杆结果。改为整个安装/摆位保存/自动阶段推进在同一许可内完成，不扩大队列、不丢弃首答。原失败w1-final-practice02保留；等待复验。准确度另一个失败为测试假定2D默认，实际共享偏好可为3D，现测试当前模式到相反模式的持久化。
+
+- 已应用至：ThreeBallPracticeViewModel安装边界；ThreeBallPracticeTests真实恢复/重打/回放；数据规则FL-300。
+
+## FL-299 · 隔离事务仍须在提交后发布观察状态（2026-11-29）
+
+v78 W1把正式训练写入迁到独立context以保护其他挂起编辑，扩大回归155项中四项发现课程完成/主线游标的已注册UI模型仍显示旧值；数据库提交并不能替代跨context观察状态发布。修订为收集涉及的观察模型，只有成功提交后复制本事务实际改变的字段，失败不发布也不回滚共享context。原失败保留在w1-foreground-contract01，复验进行中，不能以150个其他通过项掩盖。
+
+同轮空间练习混合测试在SyncQueueManager.enqueue读取context.container处崩溃；先前测试的container已释放而共享服务仍留context。服务明确持有container，排队工作也捕获所属container，不能假定ModelContext代为保活。原IPS已归档，需混合顺序复验。
+
+W2扩大回归w2-paged01发现同一遗漏也在游客归属迁移：数据库owner已正确但注册对象仍旧。OwnerTransferService新增成功后发布所属字段，正在编辑的练习payload冲突拒绝迁移；原失败45/47保留。
+
+- 已应用至：OwnerTransferService与账号协调器；ActiveTrainingViewModel提交后发布；SyncQueueManager/SyncRestoreService/AccountDataCoordinator容器生命周期；数据规则FL-299。
+
+
+## FL-298 · 投影查询不能刷新共享 context 的挂起修改（2026-11-29）
+
+v78 W1 首轮批量摘要查询将1280条导入从3.138s降至0.851s，但同context的propertiesToFetch查询把未保存时长999刷新成持久化旧值0，源与摘要两处断言失败。includePendingChanges=false并在返回后过滤dirty PID不足以保护草稿。改为同执行器独立reader查持久化身份，排除pending/deleted PID后才在writer解析未修改对象，挂起源直接使用overlay。修后定向37/37通过，原失败保留；iOS17/并发与整批验收另计。[证据](startup-performance-v78/W1.md)
+
+- 已应用至：TrainingReadCommit 批量解析；TrainingReadCommitTests 跨窗口/认知换父用例及隔离磁盘基线；`.cursor/rules/30-data-engineer.mdc` FL-298。提速必须同时逐字段核对源与摘要，不能只测汇总或数量。
+
 ## FL-270 补充 — 掩码颜色与附件命名假设导致离线ROI无效（2026-11-26）
 
 S1b/S2辅助工具首轮误用序列名及XCTest附件扩展名格式，修为消费实际manifest。ROI首轮固定RGB识别为空却输出success，二轮取标签众数仅覆盖床面子集；这四份结果已明确作废，不用于画质结论。最终按同surface编码、宽分离标签分类、原图零标签碰撞、一像素内缩及区域非空守卫核244对：236有区域，8个.3999域外场景按设计原路。渲染后标签不保持单个RGB的具体管线原因未独立证明，不把当时fog猜测当根因。原错误结果保留，见[S2](render-static-cloth-20261126/S2.md)。
@@ -2260,6 +2325,8 @@ P05修改前SE截图已产生XCTest附件，但S2 helper以#filePath反推源码
 
 FL-240 r2（证据读取）：xcresulttool export attachments修改本地bundle内database.sqlite3，complete发现清单哈希不符并拒绝。将已检查副本标为se-r4-inspected，重新fetch未经工具读取的原件并校验；之后仅在clone副本导出，禁止更新原清单掩盖改变。状态及恢复路径见本轮P05报告。
 
+2026-12-01复发（v79 W6 r6）：新增照片删除截图误调用旧snap helper，仍按#filePath写远端只读source/output，Code513在确认点击前中止。已改用现有纯XCTAttachment的retryCapture，保留确认/删除/重进断言，待r7。该错误属于测试证据落盘，不是删除或相机生产故障；规则55已有明确要求，不能以没看到helper内部为由绕过。
+
 ## FL-241 — 翻袋特写只接菜单未注册偏好字段（2026-11-01）
 
 - r1真实SE/iOS17 UI测试`testAimCloseupMenuHeldGestureAndViewSwitch`失败：点击瞄准特写后仍为“未选”。原因是Bank View已开放菜单，但`TablePreferencePage.fields`尚未为翻袋允许`.closeup`，store拒绝写入。
@@ -2709,3 +2776,139 @@ v73.7两答题页全部dashed:false且到滚动才画线，未沿既有自由页
 v75平面回归发现主动作列尺寸占位及相机列顶部空白暴露未标记Other；子视图accessibilityHidden未阻止容器独立暴露。两个共用列补accessibilityElement(children:.contain)，保留真实按钮子项。未放宽audit、不改布局/动作；初次27方法中1失败，复验2D与角度通过、3D发现第二占位，最终3D完整合同通过。证据tasks/table-line-width-v75/W2/RESULTS.md。规范回填测试角色规则：装饰占位隐藏需同时核容器树与真实按钮可达性。
 
 FL-295验证补充（v75 W3）：两项旧空间UI方法仍假定进阶卡片全部在首屏，卡片重排后跳球入口中心在屏幕外。保留原两次失败，进场helper按真实滚动列表最多滚动4次后再核hittable；未改产品卡片布局、未放宽行为断言。回归结果见W3/RESULTS.md。
+
+
+### FL-296 · 首开回填的有限行数不等于有限读取字节（2026-11-28）
+
+v76 W8首轮原始10950会话旧库在统计页等待600秒仍未完成摘要准备，实际画面保留“正在整理训练记录”，并非App退出或AX丢失。3秒栈采样394个step路径样本中278在discover，274落在TrainingSession排序分页读取；源码只消费ID/类型/日期却未限制投影字段。先收窄发现查询，保持分批量、源记录、续跑和原600秒断言；收益须由新鲜旧库与原候选对照验证，当前尚未预记通过。原失败、进度与采样：`output/local-test-runs/75606176cbcf43deb2faa2e9c18c814a/evidence/w8-preparation01`。
+
+- 规则改进建议：分页回填检查实际选取字段及载荷字节，不能由fetchLimit推断内存或IO有界；初始回填与热切换分别测量，失败保留后再改查询。
+- 已应用至：`.cursor/rules/30-data-engineer.mdc` § FL-296；`tasks/UI-IMPLEMENTATION-SPEC.md` 本轮Changelog（无页面API变化）。
+
+
+FL-296验证闭环（2026-11-28）：最终3c9212…0246同一App在iOS26.3.1与17.0各269/269通过；w8-preparation03保持原600秒断言，四档首开1/1及独立40项检查通过，最大档337.88秒到统计/月概览就绪并截图，原用户字段逐值不变、会话/答题摘要无遗漏和pending。原失败保留；初始回填修复完成，不据此关闭W8热切换/帧/真机验收。
+
+### FL-297 · 重试按钮必须保持真实失败态（2026-11-29）
+
+v77 W6原生UI发现布局/多球的alert点击“重试”后自动消失，而读取仍失败；另认知页失败横幅覆盖设置说明，AX通过不能证明视觉通过。读取失败改为持久动作面板，认知入口复用原生Form恢复Section；正常恢复保持静默。原ui03三失败保留，自定义球形项为同名返回选择器歧义，补稳定标识而不放宽后置断言。最终ui04五项通过，两系统各37项通过，相关原图目视通过；当前证据见`tasks/user-notices-v77/W6.md`。整体W8与真机另验。
+
+已应用至：`.cursor/rules/55-test-engineer.mdc` §FL-297；`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog。失败恢复验收必须包含“重试后仍失败”及实际可见/可操作状态，不能仅验证初次提示和点击发生。
+
+
+## FL-306 · 回放维护前后不能混用原生只读基线（2026-11-30）
+
+v78.2原生复验1过/2失败：旧D1/L3 profile尚含失效回放，首轮页面运行触发已授权R2维护，第二次打开时原始payload哈希与维护前不同，触发allRelationalDomainsReopen。独立复用R2 SQL审计核实：D1仅130条白名单载荷/同步更新、L3仅311条，11表其他字段完全一致；D1维护完成、L3只到1,947/32,850。统计错误并非此次失败原因。原失败库、xcresult与审计保留。
+
+修订：从独立验过的完整精简库创建新隔离profile，保留最初生成器expected.json等事实预期；为该明确的维护后输入建立新的字节基线，原只读跨重启逐值断言保持。维护本身的前后差异继续由R2白名单＋严格统计双系统验证；不覆盖失败库、不删除断言、不将精简输入伪装原输入。新轮待验。
+
+- 回写目标/已应用至：`.cursor/rules/55-test-engineer.mdc` §FL-306；`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog。
+
+
+## FL-307 · 启动遮罩与底页外观及AX标识须隔离（2026-11-30）
+
+- 小屏r5实际为4逻辑通过、2/4UI通过。暂停内容用例的AX树显示真实75%，但欢迎根identifier传播覆盖进度identifier；首装用例错用intro.skip，实际onboarding.skip。失败录屏另暴露隐藏首页的Light偏好污染欢迎文字/状态栏，不能凭源码preferredColorScheme或功能通过认定视觉通过。
+- 修复：Root容器在欢迎/首装期间明确Dark，内容预加载期opacity0并禁触摸/AX；欢迎显式contain容器保留子标识；修正首装选择器。修复与r6验证见startup-progress-20261130/RESULTS.md。
+- 回写目标/已应用至：.cursor/rules/20-swiftui-developer.mdc §FL-307、tasks/UI-IMPLEMENTATION-SPEC.md Changelog。原失败证据保留，r6未完成前不标通过。
+
+FL-307复验（2026-11-30 15:08北京时间）：最终r6大屏/小屏各4/4通过且原图已审；欢迎深色、退出恢复浅色、startup.progress可定位及真实75%通过。系统更新Busy及补装脚本前置失败单列RESULTS，原失败保留；未代表真机验收。
+
+## FL-308 · 提交取景迁移须保留旧流程与完整诊断参数（2026-11-30）
+
+v79 W2 r2新鲜构建后42项26通过/16失败。七UI遗漏v67诊断启动参数，在读取而非击球行为处失败；宿主回归同时查出自由推荐重复转场/首段节奏遗漏、开球后缺袋手选未退出观察。显式选择在提交前先刷新杆向也可能跳过旧可见机位。旧target记录改view和旧侧看选球保留镜头属于R10合同迁移，不能混同实际回归。
+
+处理：保留r2原件与所有原测试身份；选择期间仅采集预览杆姿、提交后按selection120转场；自由推荐已知同方向不二次回切；开球后的公开目标观察保留；诊断参数按producer核齐。r3固定源43项复验中，未宣称完成。参数更新用“无新view/target复位＋原手动侧看pose”验证，允许物理杆向自然跟随。
+
+- 已应用至：`.cursor/rules/20-swiftui-developer.mdc`与`55-test-engineer.mdc`经验教训FL-308；`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog。证据：`tasks/shot-camera-v79/W2/r2`及RESULTS。
+
+FL-308补充：r5已排除松手回正与同目标重选的测试前提，侧看仍在力度赋值当场偏移。原因是只保护异步结果，遗漏同步临时几何预览重算headBase；r7显式区分参数预览与主动调向，两阶段均保护观察，保留原精确pose断言并补自由连续力度。r7复验中，未关闭；已回写20/55规则及UI规范索引。
+
+FL-307转场测试补充（2026-11-30）：DR-485 r5同包原生9项中7通过，新增Light/Dark两项在waitForExistence后立即断言isHittable失败。原失败录屏仍为100%欢迎页，说明预加载底页存在不等于转场完成。新增5秒有界hittable predicate等待，原点击/切页断言保留，不改生产逻辑。r6重新验证；证据output/startup-transition-20261130/r5-failed。已应用至55-test-engineer §FL-307及UI测试，原失败不改写。
+
+FL-307转场复验：r6原生9/9、零跳过；Light/Dark原失败用例均保留断言后通过，最终录屏与原图已审。另发生外置录屏尾帧晚于生命周期释放，9项通过后队列收尾报错；核录屏退出0、无活动进程后受管恢复并回收本轮设备，队列interrupted/blocked=false，不改原测试结论。详MINIMUM-DURATION最终结果。
+
+2026-11-30 · FL-308验收闭合：W2 r7 FIFO695固定源51/51原生通过、0跳过、14张最终原图逐张已审；同步预览/异步预测的原精确pose、自由连续力度及主动调向均通过。原失败保留，证据tasks/shot-camera-v79/W2/RESULTS.md。
+
+
+## FL-309 · 直接宿主测试必须等待前一动作的写入准入完成（2026-11-30）
+
+v79 W3 r4宿主27项中26通过，三球testV79PlanCommitCurrentShaftAndRealStagePlayback在选袋等待超时（同一方法含断言与CancellationError两条issue）。测试在beginTemporaryTopDown触发观察记录save后，同一MainActor回合立即selectPocket；TrainingPracticeWriteQueue只接受一个pending动作，第二次提交按现有门禁返回，故计划袋仍nil，尚未运行击球部分。
+
+保留原方法、选袋与相机断言；在开始临时2D后按真实!vm.isBusy有界等待写入完成，再执行下一用户动作，纯查看退出路径同样处理。未修改生产写入门禁或添加固定延时。r4原失败与r5待复验分别记录，不据此宣称相机实现通过。已应用至55-test-engineer及三球宿主测试；UI规范索引仅登记验证流程。
+
+FL-309补充（W3 r5）：三球原等待失败已复验通过；准度正式2D新增方法218条投影断言失败归同一方法。attach会通过TablePreferencesStore.beginTraining恢复项目共用视图偏好，构造器is3D:false不是最终入口状态；测试先setupScene按恢复的3D建立P01，再将VM模式改2D，而scene原先已标2D的同模式短路没有重置投影。修正测试走switchTrainingView的持久化动作、等待写入后再setupScene，并在击球前同时断言VM/scene模式与正交投影；保留播放中每帧断言，r6待验。未修改生产相机或偏好合同。
+
+2026-11-30 · FL-309闭合：W3 r9同源38/38通过，三球临时观察写入后选袋、准度正式2D入口及逐帧正交断言均通过；20原图逐张已审。未放宽后置断言，未改生产保存/偏好合同；原r4/r5失败保留，见tasks/shot-camera-v79/W3/RESULTS.md。
+
+## FL-310 · 回放恢复测试必须记录最新用户决定后的机位（2026-11-30）
+
+- 状态：已修正并实证，v79 W4 r3 FIFO717回放回归通过，见`tasks/shot-camera-v79/W4/RESULTS.md`。
+- 原断言：SharedShotReplayCameraTests helper `XCTAssertEqual(rig.overviewControlSelected, returnOverview, stage)`，BankSolveReplayLifecycle在立即停止等5阶段期望true、实际false。
+- 原因：测试先保存全桌观察，随后在prepareStoppedReplay执行selectCushions(99)。v79有效筛选决定即使无解也回默认第三人称，测试仍拿选择前机位作恢复基准。前两轮没有新筛选的自然回放已通过。
+- 修正：筛选决定转场完成后重新记录当前姿态和overview状态；补Bank/Diamond筛选后第三人称断言；保留回放结束、立即停、2D、离页及下一帧的完整球形/姿态/模式断言，不改生产恢复语义、不放宽误差、不跳过失败。
+- 复验：r3六种回放生命周期方法全部通过；r2原件保留，不把重印失败日志算作二次执行。
+
+## FL-311 · 真实UI定位不能把布局ID当成AX标识（2026-11-30）
+
+- 状态：已修正并实证，r3五种普通击球UI、r6 Silu UI均实际点击通过；分别保留固定源与原件。
+- 新toolShot把BTTablePlanningControls.primaryControlID的`shot.strike`当作按钮AX。真实BTTeachingTablePage使用`identifier + ".strike"`，前者只是freeControlItem布局编辑元数据。首项BankFreeFormalShot等待90秒未找到按钮；未点击不能视作产品击球失败或通过。
+- 修正：读取实际控件构造后使用page + .strike，保留正式首页导航、原生真实按钮点击和切镜/结果断言。不得用调试命令代替点击，不缩减失败测试。r2原件保留，r3全量复验后回填。
+
+## FL-312 · 多库相机测试须先建立真实可击打的工具解（2026-11-30）
+
+- 状态：已修正并实证；r8 FIFO721真实工具双库1/1通过。典型布局/袋4/力度4.8可达右库→顶库进袋，完整事件断言和实际时钟通过；r3/r4/r7失败保留。
+- r3新增testBankTwoCushionSolveWaitsUntilPocket在canStrike及currentSolution前提失败，未进入实际播放；默认翻袋盘面筛双库后无可用解，不能把题型名称当成物理可达性证据。
+- r4以W0/W3已实证的BankQuestionPreparer双库seed31球形准备工具，走真实拖球、选袋、筛选和求解；断言摆位未被钳制改变、已求解、可击打、目标进袋前至少两库，再以真实SceneKit时钟验证起身。保留原失败与全部事件断言；生产代码不变。
+- 已应用至：.cursor/rules/55-test-engineer.mdc FL-312；UI规范Changelog仅记录验证纪律，无产品API变更。
+
+- FL-312补充：r4 seed31确为有效练习题，但其相对平行库路线被工具推荐质量规则排除；r4仍未进入播放。r7使用既有BankPocketQualityTests典型盘面（cue -0.5/-0.2，object 0.1/0.1，袋1，杆速3.6），历史r12实际catalog含右库→顶库，重新以当前工具VM验证，不放松工具质量规则。
+
+## FL-313 · 临时2D约束绘制须从真实台呢范围起拖（2026-11-30）
+
+- 状态：已修正并实证，W4 r6 FIFO719 UI 1/1、0跳过；5张原图逐张审查。
+- 原因：r2/r3测试按含木边的displayedTable外框8%起拖，clothPoint拒绝台呢外起点；失败隔离存档没有draft，截图没有完整矩形。不是已证实的产品绘制缺陷。
+- 修正：DEBUG探针按clothPoint同一球心平面返回真实displayedCloth，测试从台呢内起拖，并检查constraint=true/drawing=false；仍走真实触摸、关闭临时2D、第一人称按钮与击球。
+- 证据：tasks/shot-camera-v79/W4/r6原件、selector-audit.json及visual-review.md；旧失败原件保留。不把纯镜头mode断言当作业务操作成功。
+
+
+## FL-314 · 测试选择器须核实际声明类（2026-11-30）
+
+- 状态：已闭合。v79 W5 r2三项类名错配保留原记录；r3三个正确Archive方法全部实际通过，xcresult精确身份无缺项/重复，回传哈希已核。
+- 原因：SpatialPracticeRecoveryTests.swift包含多个XCTestCase类；按文件名给testSettled…拼类名，Xcode不会运行错配方法。须按源码声明作用域与xcresult精确身份比对；0退出码不抵销缺项。
+- 修正：保留r2原请求清单和实际结果，r3显式提交SpatialPracticeArchiveTests的三个真实方法。不把未执行算通过、不减少所需回归。
+- 已应用至：.cursor/rules/55-test-engineer.mdc FL-314与UI规范Changelog；对应W5 RESULTS。
+
+## FL-315 · 入场取景须跨写入等待，断言当前视角（2026-11-30）
+
+- 状态：W5 r7同源34/34通过，原三页侧看、两种写入/投影次序、正式2D与显式2D取消全部通过；本次缺陷闭合。r2/r4/r6失败保留。
+- 定位：SpatialQuiz.installQuestion排队saveDraft后，相机因busy被冻结，入场请求可能拒绝。旧宿主在投影后再显式选第三人称，绕过真实入场；UI的twoViewMode读lastAimView，不能区分overview。r4连续调向宿主通过，UI仍失败，不能改方向条/overview合同求绿。
+- 修正候选：按当前题目ID保留入场请求，解锁后刷新实际杆姿并兑现一次，离页取消；新增真实page setup顺序和P01 state.view断言。
+- 已应用至：.cursor/rules/55-test-engineer.mdc FL-315、UI规范Changelog；实证与未验项见W5 RESULTS。
+- W6推广复验：r1真实Local repository复现六平面页遗漏；共享当前题入场门禁接入七页，r2八类入口通过，最终r8全部通过。空间答题先前通过未替代这次各页验证。
+
+## FL-316 · 远端失败设备占用须在后续构建前核容量（2026-11-30）
+
+- 状态：已处理资源阻塞；r5测试未执行，产品复验由r6承担。
+- 事实：r2/r4两台失败临时iPhone16Pro占满相同Runtime型号容量，r5花费新鲜构建后才由生命周期拒绝创建。不能增加容量或改型号掩盖。
+- 修正：实时inventory核归属、Shutdown、无租约/其他保护；原日志/xcresult/录像回传哈希、完整源码归档均确认后，精确退役两台旧任务设备。其证据原件继续保留；未知/评审设备未操作。
+- 已应用至：.cursor/rules/60-devops-release.mdc FL-316、UI规范Changelog；命令与回执见W5/failed-devices-*。
+
+## FL-317 · 物理球心轨迹不能直接作为贴台显示线（2026-11-30）
+
+- 现象：用户原图指出自由击球白/黄线悬空，W6 r1新网格断言实测约0.0295m偏离台呢线层。
+- 根因：preservesXYZ=true绕过贴台/离台分段，把球心基线当成画线基线；旧断言也锁定错误显示高度。保留物理XYZ与采用显示高度不是同一合同。
+- 修复候选：首碰虚实边界改独立参数usesFirstCollision，滚动段复用tableRouteHeight，空中段保留球心相对静止基线的离台幅度；物理样本不变。旧断言原文与修改机理存W6/CLOTH-LINES，未删断言求绿。
+- 状态：r2贴台/腾空网格及同球形原图已通过，r3旧网格夹具同源修正通过；最终同源r8标准手机243/243、r9小屏9/9及原生侧看已通过（2026-12-01），修复验证闭合；真机体验另列W6待验。六页入场重现是FL-315范围推广，不能沿用空间答题通过替代各页验证。
+
+## FL-318 · 来源跳转必须解除原详情遮挡（2026-11-30）
+
+- 现象：W6 r2真实历史列表→训练详情→动作库来源，目标播放按钮存在但不可点击；原生失败录像末帧仍为训练详情sheet。
+- 根因：navigateToSource只设置底层Tab/NavigationPath，没有dismiss当前详情；独立fixture只检查router字段无法证明用户到达目标。
+- 修复候选：确认来源存在后关闭详情，再切来源Tab/路径；真实MainTab测试要求sheet消失、目标按钮可点击并实际播放结束。历史成绩及写入保持。
+- 状态：r2原失败保留，r3真实目标播放通过，最终同源r8再次通过；测试规则新增真实承载层检查，范围见W6 RESULTS。
+
+## FL-319 · 内嵌演示的显式换维不能被被动偏好保护吞掉（2026-12-01）
+
+- W6 r3原生详情两项先暴露旧测试假定初始/重进必为2D，与TP27已持久view3D不符；原失败保留于W6/r3。当前真实3D控制面为drillScene.renderViewport，旧overview按钮已移除。
+- 源码复核：卡片按钮写偏好后调用applyPagePreferences，而此函数在controller.isPlaying时直接return，显式用户操作也被吞掉。控制器setCameraMode本身支持播放期换维且不改播放状态。
+- 最小修正：按钮持久明确next后直接setCameraMode(next)；被动偏好刷新继续等待。测试首轮通过真实按钮建立2D→3D，重进断言记忆3D/旧播放已取消，播放及暂停时分别断言实际维度值和杆边界状态。r5 iPad三项详情原生复验通过，最终标准手机r8三项同源再次通过。
+- 规则补充：显式操作与被动同步不能共用无差别busy退出；页面状态迁移后测试应先建立已知前提，持久重进按现行规范断言，不靠测试执行顺序。

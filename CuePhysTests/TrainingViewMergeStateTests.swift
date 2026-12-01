@@ -259,4 +259,20 @@ final class TrainingViewMergeStateTests: XCTestCase {
         XCTAssertEqual(try container.mainContext.fetchCount(FetchDescriptor<TrainingSession>()), 2)
     }
 
+    func testMixedCheckpointsKeepValidResumeAndPreserveBadBytes() throws {
+        let root=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:root) }
+        let store=TrainingCheckpointStore<String>(project:.angle,owner:"test-owner",root:root)
+        let id=UUID();try store.save("frozen-answer",id:id)
+        let owner=try XCTUnwrap(FileManager.default.contentsOfDirectory(at:root,includingPropertiesForKeys:nil).first)
+        let directory=owner.appendingPathComponent(TrainingProject.angle.rawValue)
+        let bad=directory.appendingPathComponent(UUID().uuidString+".json"),bytes=Data("bad old checkpoint".utf8)
+        try bytes.write(to:bad)
+        XCTAssertEqual(try store.latest(where:{ _ in true }),"frozen-answer")
+        XCTAssertEqual(try Data(contentsOf:bad),bytes)
+        try FileManager.default.removeItem(at:directory.appendingPathComponent(id.uuidString+".json"))
+        XCTAssertThrowsError(try store.latest(where:{ _ in true }))
+        XCTAssertEqual(try Data(contentsOf:bad),bytes)
+    }
+
 }

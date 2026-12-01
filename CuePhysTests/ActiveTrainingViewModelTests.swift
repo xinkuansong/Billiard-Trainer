@@ -580,7 +580,7 @@ final class ActiveTrainingViewModelTests: XCTestCase {
 
     // MARK: - Save training (SwiftData)
 
-    func test_saveTraining_success() {
+    func test_saveTraining_success() async {
         let container = ModelContainerFactory.makeInMemoryContainer()
         let context = container.mainContext
         SyncQueueManager.shared.configure(context: context)
@@ -591,7 +591,7 @@ final class ActiveTrainingViewModelTests: XCTestCase {
         vm.trainingNote = "test note"
         vm.elapsedSeconds = 120
 
-        vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
 
         XCTAssertTrue(vm.didSaveSuccessfully)
         XCTAssertNil(vm.saveError)
@@ -610,26 +610,26 @@ final class ActiveTrainingViewModelTests: XCTestCase {
         XCTAssertEqual(sortedSets?.first?.madeBalls, 7)
     }
 
-    func test_saveTraining_secondCall_doesNotInsertAnotherSession() {
+    func test_saveTraining_secondCall_doesNotInsertAnotherSession() async {
         let container = ModelContainerFactory.makeInMemoryContainer()
         let context = container.mainContext
         SyncQueueManager.shared.configure(context: context)
 
         let vm = makeVMWithDrills(count: 1, sets: 1, ballsPerSet: 10)
-        vm.saveTraining(context: context)
-        vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
 
         XCTAssertTrue(vm.didSaveSuccessfully)
         let sessions = try? context.fetch(FetchDescriptor<TrainingSession>())
         XCTAssertEqual(sessions?.count, 1, "share-then-save must not write a second session")
     }
 
-    func test_saveTraining_empty_drills() {
+    func test_saveTraining_empty_drills() async {
         let container = ModelContainerFactory.makeInMemoryContainer()
         let context = container.mainContext
 
         let vm = ActiveTrainingViewModel(mode: .free)
-        vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
 
         XCTAssertTrue(vm.didSaveSuccessfully)
         let sessions = try? context.fetch(FetchDescriptor<TrainingSession>())
@@ -641,7 +641,7 @@ final class ActiveTrainingViewModelTests: XCTestCase {
 
     /// W4 唯一硬证据：一次真实 `saveTraining` 后，读回的 session/entry/set
     /// 必须在每个新字段上都拿到**非默认值**（不是「编译过了」也不是「UI 上看着对」）。
-    func test_saveTraining_persistsW4Fields_withNonDefaultValues() throws {
+    func test_saveTraining_persistsW4Fields_withNonDefaultValues() async throws {
         let container = ModelContainerFactory.makeInMemoryContainer()
         let context = container.mainContext
         SyncQueueManager.shared.configure(context: context)
@@ -671,7 +671,7 @@ final class ActiveTrainingViewModelTests: XCTestCase {
         vm.trainingNote = "整体状态不错"
         vm.elapsedSeconds = 1800
 
-        vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
         XCTAssertTrue(vm.didSaveSuccessfully)
         XCTAssertNil(vm.saveError)
 
@@ -722,13 +722,13 @@ final class ActiveTrainingViewModelTests: XCTestCase {
     }
 
     /// 自由训练不得被误算成计划训练（W7 推进判定的前提）。
-    func test_saveTraining_freeMode_leavesPlanIdNil() throws {
+    func test_saveTraining_freeMode_leavesPlanIdNil() async throws {
         let container = ModelContainerFactory.makeInMemoryContainer()
         let context = container.mainContext
         SyncQueueManager.shared.configure(context: context)
 
         let vm = makeVMWithDrills(count: 1, sets: 1, ballsPerSet: 10)
-        vm.saveTraining(context: context)
+        await vm.saveTraining(context: context)
 
         let session = try XCTUnwrap(try context.fetch(FetchDescriptor<TrainingSession>()).first)
         XCTAssertNil(session.planId)

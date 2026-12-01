@@ -29,6 +29,7 @@ struct KickPracticeView: View {
                 ProgressView("正在读取练习…")
             case .settings:
                 KickPracticeSettings(configuration: vm.record?.configuration ?? .init(), restarting: vm.record != nil,
+                    recoveryIssue: vm.recoveryIssue, onRetryRecovery: vm.retryRecovery,
                     onStart: { vm.start($0, prepared: $1) },
                     onCancel: { if !vm.cancelSettings() { dismiss() } })
                     .id(owner.ownerKey)

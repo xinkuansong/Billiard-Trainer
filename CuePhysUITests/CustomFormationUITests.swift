@@ -7,11 +7,12 @@ final class CustomFormationUITests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
     }
     override func tearDownWithError() throws { app?.terminate() }
-    private func launch(direct: Bool = true) {
+    private func launch(direct: Bool = true, isolatedOwner: Bool = false) {
         let env = ProcessInfo.processInfo.environment
         let dark = env["FORMATION_DARK"] == "1" || env["TEST_RUNNER_FORMATION_DARK"] == "1"
         var args = ["-forcePremium", dark ? "-v54.forceDark" : "-v54.forceLight", "-3dDrag.probe", "-freeLayout.ephemeral"]
         if direct { args += ["-deeplink.customFormation", "-customFormation.owner=ui-\(UUID())"] }
+        else if isolatedOwner { args += ["-customFormation.owner=ui-\(UUID())", "-v50.inMemoryStore"] }
         app = .launchClean(extraArgs: args)
         if !direct {
             app.switchTab(.angle); app.buttons["angleHomeTab_走位"].tap()
@@ -598,8 +599,10 @@ final class CustomFormationUITests: XCTestCase {
         }
     }
 
-    func testCopyBuiltInFormationOpensEditablePersonalTemplate() throws {
-        launch()
+    func testCopyBuiltInFormationOpensEditablePersonalTemplate() throws { try copyBuiltInFormation(formal: false) }
+    func testV79FormalHomeTemplateEditorKeepsEditingIdentity() throws { try copyBuiltInFormation(formal: true) }
+    private func copyBuiltInFormation(formal: Bool) throws {
+        launch(direct: !formal, isolatedOwner: formal)
         let id = "B1115000-0000-4000-8000-000000000002"
         app.buttons["formation.templateMenu.\(id)"].tap()
         XCTAssertFalse(app.buttons["删除"].exists)
@@ -613,6 +616,7 @@ final class CustomFormationUITests: XCTestCase {
         app.buttons["formation.templateMenu.\(personalID)"].tap()
         app.buttons["编辑"].tap(); ready(app.buttons["paletteBall__1"]); count(15)
         XCTAssertTrue(app.buttons["formation.edit.save"].exists)
+        XCTAssertFalse(app.buttons["dailyClearance.strike"].exists)
         try snap("builtin-copy-editor")
         app.buttons["dailyClearance.back"].tap()
         ready(app.buttons["formation.start"])

@@ -145,7 +145,7 @@ enum DrillStaticPreview {
         if let pred = prediction, pred.feasible {
             TrajectoryRenderer.draw(
                 prediction: pred,
-                options: .positionPlay,
+                options: .illustration,
                 context: TrajectoryRenderer.Context(
                     prediction: pred,
                     targetKey: source.shot.targetKey,

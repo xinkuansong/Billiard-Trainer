@@ -179,6 +179,7 @@ final class CustomPlanBuilderViewModel: ObservableObject {
 
     /// Saves plan and returns the saved plan's UUID for activation, or nil on failure.
     func save(context: ModelContext) -> UUID? {
+        let context = ModelContext(context.container); context.autosaveEnabled = false
         guard ownerKey == CurrentOwnerContext.shared.ownerKey else { saveError = "账号已切换，请重新打开模版"; return nil }
         saveError = nil
         let trimmedName = name.trimmingCharacters(in: .whitespaces)
@@ -199,10 +200,10 @@ final class CustomPlanBuilderViewModel: ObservableObject {
                     existing.name = trimmedName
                     existing.sessionsPerWeek = Self.frozenSessionsPerWeek
                     for drill in existing.drills {
-                        context.delete(drill)
+                        context.deleteTrainingModel(drill)
                     }
                     existing.drills = buildDrillModels()
-                    try context.save()
+                    try context.saveTrainingChanges()
                     return existing.id
                 }
             }
@@ -213,7 +214,7 @@ final class CustomPlanBuilderViewModel: ObservableObject {
                                   ownerKey: ownerKey)
             plan.drills = buildDrillModels()
             context.insert(plan)
-            try context.save()
+            try context.saveTrainingChanges()
             return plan.id
         } catch let error as ProContentAccess.Failure {
             saveError = error.localizedDescription
@@ -225,6 +226,8 @@ final class CustomPlanBuilderViewModel: ObservableObject {
     }
 
     func activate(planId: UUID, context: ModelContext) throws {
+        guard ownerKey == CurrentOwnerContext.shared.ownerKey else { throw CancellationError() }
+        let context = ModelContext(context.container); context.autosaveEnabled = false
         saveError = nil
         do {
             let ownerKey = CurrentOwnerContext.shared.ownerKey
@@ -235,7 +238,7 @@ final class CustomPlanBuilderViewModel: ObservableObject {
                 throw DrillTrainingPlanService.ServiceError.planNotFound
             }
             try DrillTrainingPlanService.activate(plan: plan, context: context, access: access)
-            try context.save()
+            try context.saveTrainingChanges()
         } catch {
             if saveError == nil {
                 saveError = "保存失败，请确认设备存储空间充足后重试"

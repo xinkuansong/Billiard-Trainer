@@ -26,8 +26,8 @@ final class KickPracticeUITests: XCTestCase {
             (try? self.probe()["referenceVisible"] as? Bool) == visible
         }, object: app)], timeout: 30), .completed)
     }
-    private func open(animated: Bool, lastFree: Bool = false) {
-        app = XCUIApplication.launchClean(extraArgs: ["-v50.inMemoryStore", "-freeLayout.ephemeral", lastFree ? "-w7.forceDailyLimitNear" : "-forcePremium", "-kick.probe", "-kick.fixedSeed", "-showsTableSights.v1", "YES", "-tableStyle.v1", "charcoal", "-clothColor.v1", "green"])
+    private func open(animated: Bool, lastFree: Bool = false, cameraAudit: Bool = false) {
+        app = XCUIApplication.launchClean(extraArgs: ["-v50.inMemoryStore", "-freeLayout.ephemeral", lastFree ? "-w7.forceDailyLimitNear" : "-forcePremium", "-kick.probe", "-kick.fixedSeed", "-showsTableSights.v1", "YES", "-tableStyle.v1", "charcoal", "-clothColor.v1", "green"] + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline"] : []))
         app.switchTab(.angle); app.buttons["angleHomeTab_进阶"].tap()
         let entry = app.buttons["解球练习"]
         for _ in 0..<5 where !entry.isHittable { app.swipeUp() }
@@ -55,6 +55,18 @@ final class KickPracticeUITests: XCTestCase {
         XCTAssertEqual(try? probe()["view"] as? String, "2D")
 
     }
+    func testV79FirstPersonOrdinaryShotReturnsThirdPerson() throws {
+        open(animated: true, cameraAudit: true)
+        app.buttons["kick.more"].tap()
+        let cameraMode = node("kick.cameraMode"); ready(cameraMode)
+        if cameraMode.value as? String != "3D" { cameraMode.tap() }
+        XCTAssertEqual(cameraMode.value as? String, "3D")
+        node("kick.dismissMenu").tap()
+        try v79VerifyOrdinaryShot(in: app, page: "kick", strike: {
+            self.ready(self.app.buttons["kick.strike"]); self.app.buttons["kick.strike"].tap()
+        }, settled: { self.phase("result") })
+    }
+
     func testReferenceDemonstrationInMeasurementSlot() throws {
         open(animated: false)
         try verifyPracticeDemonstration(in: app, page: "kick", phase: { phase($0) }, probe: probe)

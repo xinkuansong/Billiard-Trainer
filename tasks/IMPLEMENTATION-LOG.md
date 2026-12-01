@@ -1,3 +1,28 @@
+## FL-306 · 回放维护前后不能混用原生只读基线（2026-11-30）
+
+v78.2原生复验1过/2失败：旧D1/L3 profile尚含失效回放，首轮页面运行触发已授权R2维护，第二次打开时原始payload哈希与维护前不同，触发allRelationalDomainsReopen。独立复用R2 SQL审计核实：D1仅130条白名单载荷/同步更新、L3仅311条，11表其他字段完全一致；D1维护完成、L3只到1,947/32,850。统计错误并非此次失败原因。原失败库、xcresult与审计保留。
+
+修订：从独立验过的完整精简库创建新隔离profile，保留最初生成器expected.json等事实预期；为该明确的维护后输入建立新的字节基线，原只读跨重启逐值断言保持。维护本身的前后差异继续由R2白名单＋严格统计双系统验证；不覆盖失败库、不删除断言、不将精简输入伪装原输入。新轮待验。
+
+- 回写目标/已应用至：`.cursor/rules/55-test-engineer.mdc` §FL-306；`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog。
+## FL-301补充 · 测试临时库收尾（2026-11-30）
+
+w4-prepared-floor02数据136/136通过但原日志提示两个测试defer提前删除开放SQLite；r2-floor02已有同类告警。移除进程内删除、输出所属库路径，保留至进程结束后统一回收，断言与生产代码不变。w4-test-lifecycle-floor01定向2/2通过，零运行时警告且原日志无unlink告警。
+
+- **已应用至**：`.cursor/rules/55-test-engineer.mdc` § FL-301补充；`PracticeReplayRetentionTests`与`PracticeReplayMigrationTests`。
+
+## FL-302 · 恢复准备阶段的后台执行复验（2026-11-30）
+
+授权回调返回后，恢复准备查询被线程断言捕获在主线程执行；原失败为82通过、5次SIGTRAP、1取消，证据保留。准备拆为所属actor同步方法，经显式后台任务进入并传播取消；原断言保留。当前构建与26项原失败/分页定向复验通过，双系统扩大回归各136/136通过；当前系统QoS警告及测试临时库提前unlink问题单列W4。
+
+- **已应用至**：`.cursor/rules/30-data-engineer.mdc` § FL-302准备阶段补充；`tasks/startup-performance-v78/W4.md`，无页面API变化。
+
+## FL-303 · 失败撤销后的摘要仍可能位于挂起集合（2026-11-30）
+
+W4新增认知导入pending回归130项中2项失败（同用例内存/磁盘）：失败撤销恢复了摘要字段，但SwiftData仍将该摘要列为changed，持久化ID查询会排除它。延迟重建分支只查持久化结果，重试退回同步重算。现同时以overlay摘要判断分支；保留原失败与数据断言，修复后双系统各136/136通过，QoS警告与性能验收独立保留。
+
+- 已应用至：`.cursor/rules/30-data-engineer.mdc` § FL-303；`TrainingReadCommit`与原失败重试测试。
+
 ## DR-469 · 本月概览纳入所有已记录活动（2026-11-25）
 
 按用户新决定，本月概览从 drill/cognitive 扩大到当前账号、本自然月全部已记录活动，复用历史页的模拟载荷校验和已提交尝试条件；天数去重、时长累计、最长连续天数不跨月。未答草稿及不可读模拟记录排除，周目标／准确率不变。无数据迁移。已应用至内容数据合同 §5.3、docs/05、讨论记录与 UI 实施规范；实现及真机证据见 [记录](launch-20261110/cuephys-rename/MONTHLY-OVERVIEW-20261125.md)。
@@ -7053,3 +7078,141 @@ v73.7两答题页全部dashed:false且到滚动才画线，未沿既有自由页
 ### DR-479 / FL-295 · v75交互球桌线宽（2026-11-27）
 
 显式场景Widths隔离交互4.5/4mm和旧图解；空间贴台/离台同源，旧通用原语/标记/特写不改。四批通过，图解/缩略图/导出固定输入对照和三尺寸原生证据见table-line-width-v75/RESULTS.md。UI audit揭出空白父容器，补contain并完整复测；卡片重排导致旧测试缺滚动，修正测试进场。真实失败不隐藏，未改变物理/相机或放宽断言。
+
+
+### FL-296 · 首开回填的有限行数不等于有限读取字节（2026-11-28）
+
+v76 W8首轮原始10950会话旧库在统计页等待600秒仍未完成摘要准备，实际画面保留“正在整理训练记录”，并非App退出或AX丢失。3秒栈采样394个step路径样本中278在discover，274落在TrainingSession排序分页读取；源码只消费ID/类型/日期却未限制投影字段。先收窄发现查询，保持分批量、源记录、续跑和原600秒断言；收益须由新鲜旧库与原候选对照验证，当前尚未预记通过。原失败、进度与采样：`output/local-test-runs/75606176cbcf43deb2faa2e9c18c814a/evidence/w8-preparation01`。
+
+- 规则改进建议：分页回填检查实际选取字段及载荷字节，不能由fetchLimit推断内存或IO有界；初始回填与热切换分别测量，失败保留后再改查询。
+- 已应用至：`.cursor/rules/30-data-engineer.mdc` § FL-296；`tasks/UI-IMPLEMENTATION-SPEC.md` 本轮Changelog（无页面API变化）。
+
+
+FL-296验证闭环（2026-11-28）：最终3c9212…0246同一App在iOS26.3.1与17.0各269/269通过；w8-preparation03保持原600秒断言，四档首开1/1及独立40项检查通过，最大档337.88秒到统计/月概览就绪并截图，原用户字段逐值不变、会话/答题摘要无遗漏和pending。原失败保留；初始回填修复完成，不据此关闭W8热切换/帧/真机验收。
+
+### DR-480 · v77历史静默与当前恢复动作（2026-11-29）
+- 用户确认取消无操作价值的历史说明入口/详情页，可靠历史继续使用，不可靠部分静默隔离，保留原字节与计分合同。
+- SceneTrainingSettings增加可选typed恢复状态/重试回调，默认nil；当前不可续可返回/新开，真正读取失败先重试、不自动新开。两消费者准度/分离角，保存和新开仍在各领域事务中。
+- W1 build03、50单测、8原生UI通过；W2 build03、两页2D/3D共4条返回/重入/新开UI通过，根目录后续失败分支由build04继续验收，W2整体未完成。
+- 已应用至：`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog与DR-480组件API节；TP24与`docs/design/table-pages/变更与来源.md`；续办`tasks/user-notices-v77/CURRENT.md`。
+
+### DR-480 r2 / FL-297 · v77其余恢复入口（2026-11-29）
+
+W2–W6定向功能/原生验证见各批卡，W8整体回归中。球形记忆区分read/save/backup失败；恢复默认须保留原文件后执行。认知checkpoint失败拒绝nil persistence继续，重试真实操作；无法恢复时显式新设置生成新ID，旧文件保持。读取入口复用原生Form恢复Section，未保存失败保留持久动作；布局/多球不使用会在重试仍失败时消失的alert。SceneTrainingSettings/PracticeRecoverySection新增默认nil的新设置回调，未接入调用方保持既有行为。代码不改变计分/额度/几何公式。
+
+- 已应用至：`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog与v77恢复API；`docs/design/table-pages/球桌页面统一规范.md` TP24；`.cursor/rules/55-test-engineer.mdc` FL-297。
+- 验收、原失败及未验项：`tasks/user-notices-v77/W6.md`。不可由本条把W6/W8或真机标通过。
+
+
+### DR-481 · v79普通击球自动起身合同（2026-11-30）
+
+- 用户确认目标最终进袋／未进袋第一库／无库最终停稳／未碰目标整杆停稳四种时机；翻袋最终进球不在首库提前切。出杆前相机调整与滚动中主动接管分开，本杆起身与下一杆推荐分开。
+- 本轮仅源码分析、方案和规范同步；22项入口场景、共享事件与W0–W6完成标准见[问题集合v79](../问题集合_v79.md)。没有新增生产API或修改App，构建／原生／真机均未验。
+- 回写目标：TP17现行行为及来源表、UI实施规范规则索引；实际API待W1落码后补，不能将拟新增类型写成已有组件。
+- 已应用至：`docs/design/table-pages/球桌页面统一规范.md` v1.4 TP17；`docs/design/table-pages/变更与来源.md` DR-481；`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog及DR-481索引（2026-11-30）。
+
+
+- 79.2/W1增量：`ShotCameraTransitionPlan`与`ShotCameraTransitionPlayback`已落码，worker提取事实、实际逐球播放回报、CameraRig一次性消费；分离角与两球已接候选，保留回放/正式2D/手动接管及保存门禁。App与测试新鲜编译通过；不可变快照原生复验进行中，未达W1验收。API已补UI-IMPLEMENTATION-SPEC，结果见`tasks/shot-camera-v79/W1/RESULTS.md`。
+
+### DR-482 · 五页无杆向母球观察（2026-11-30）
+
+- 用户授权五页共同修复：母球在桌上而无目标/可用解时仍以标准第三人称取景，撤最后目标、导航重进及冷启动需模拟器验证。
+- TeachingCameraHost的allowsCueOnlyObservation默认false，五页显式开启；teachingObservationAim只服务相机，不改业务currentPlayerAim与击球/第一人称门控。临时俯视引用加入目标球数量，撤最后球通知与走位求解返回回调接线。
+- 已应用至：`docs/design/table-pages/球桌页面统一规范.md` TP17、`变更与来源.md`；`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog。
+- BTTeachingTablePage的第三人称可用条件及点击路由与观察参考一致；原生复验15/15通过、21张原图已审。两处既有数据成本表达式等价拆分解除编译阻塞，相关回归通过。真实失败、快照边界及未验范围：[记录](cue-observation-20261130/RESULTS.md)。
+
+### DR-483 · 用户决定后的全页面取景合同（2026-11-30）
+
+- 用户要求：全部相关页面纳入完整方案、统一规范、分批修改和验证。
+- 方案：v79.2 R01–R17、34条入口覆盖、W0/W1/W1C/W2–W6共8批；编辑、起身与推荐分开仲裁。
+- 已应用至：docs/design/table-pages/球桌页面统一规范.md TP16/17 DR-483；来源表、讨论记录、UI-IMPLEMENTATION-SPEC Changelog及v79工作包。
+- 保留DR-482五页无杆向母球观察。本条是合同回填，实际代码／测试状态见tasks/shot-camera-v79/CURRENT.md。
+
+
+### DR-485 · CuePhys欢迎页真实进度与Q淡入（2026-11-30）
+
+- 用户明确授权细进度条和百分比对应真实加载，Q只淡入、不旋转；保留已目视真机基线的品牌文案和布局。
+- 新增StartupProgress按入口/owner计数真实完成回执；欢迎层下先加载后进入，移除1.2秒固定等待。首装/直达按实际必需步骤分支，失败不报100%。
+- 已应用至：docs/05启动交互、UI-IMPLEMENTATION-SPEC Changelog及API；实现/验证状态见tasks/startup-progress-20261130/RESULTS.md。
+
+### 2026-11-30 · v79.2 W1双试点验收增量
+
+DR-481共享普通杆事件与一次消费已接分离角与走位、两球；新鲜快照r5原生29/29通过、0跳过，正式UI与宿主原图已审；源/构建/原失败/旧断言归因及资源回执见`tasks/shot-camera-v79/W1/RESULTS.md`。不修改物理/题库/历史Schema；共享API默认nil保留未接入页，其他批次与真机仍待执行。
+
+DR-485验收补充（2026-11-30）：FL-307外观/AX修复后，r6同包iPhone16ProMax/SE3各4/4通过并审图；进度逻辑4项通过且最终源未改。详startup-progress-20261130/RESULTS.md，真机/发布全回归未验。
+
+
+### DR-485 r2 · 进度行下移至底部（2026-11-30）
+用户在原生小屏图底部画红线，要求下移进度行并检查不同设备。进度条与百分比整体锚定底部安全区上32pt，中央Q/品牌/标语组合保持；不按设备名加偏移。已应用至UI-IMPLEMENTATION-SPEC组件定义及Changelog；验证见startup-progress-20261130/BOTTOM-PLACEMENT.md。
+
+
+### DR-485 r3 · 轨道加长并独立居中（2026-11-30）
+
+用户指出底部条短、条本体偏左。r2只验证整组中心，不等于轨道中心。改为轨道宽为窗口56%、最大360pt；百分比右侧、左侧对称预留等宽空槽。AX标识移到轨道本体，同一标签仍读真实百分比；UI断言核轨道中心、宽度和边距。底部与Q/文案不变。已应用至：tasks/UI-IMPLEMENTATION-SPEC.md §DR-485与Changelog。复验见startup-progress-20261130/BOTTOM-PLACEMENT.md r3。
+
+### 2026-11-30 · v79.2 W1C双试点验收
+
+DR-483共享用户提交取景接Bank/P05；完整输入、①杆身份、慢求解/无解公开观察、后续接管和后台取消。固定源r3 FIFO686新鲜构建与25/25原生通过，8原图已审；详见`tasks/shot-camera-v79/W1C/RESULTS.md`。其余页在W2–W5推进，完整跨设备与录像/真机留W6。
+
+### 2026-11-30 · FL-308 / v79 W2取景迁移复验
+
+r2 42项26通过/16失败，原件已回传校验。区分诊断参数遗漏、旧合同断言迁移与推荐重复/开球手选实际回归；修正后r3固定源43项运行中。已应用至20-swiftui-developer v3.1及55-test-engineer v1.34经验教训FL-308、UI-IMPLEMENTATION-SPEC Changelog；未完成前保持返工状态。详W2/RESULTS。
+
+### DR-485 r4 · 恢复欢迎页最短展示（2026-11-30）
+
+用户反馈真机不到一秒进入过快，要求保留此前1.2秒。RootView欢迎层挂载时启动可取消异步计时，与真实准备并行；两项同时满足才退出。提前完成等待剩余时间，慢加载不额外增加1.2秒；真实进度、加载与数据流程保持。已应用至：docs/05启动交互、UI-IMPLEMENTATION-SPEC §DR-485及Changelog。验证边界见startup-progress-20261130/MINIMUM-DURATION.md。
+
+### DR-485 r5 · 两秒欢迎与柔和切换（2026-11-30）
+
+用户要求最短展示改为2秒，并改善启动页到首页的生硬切换。计时与真实加载并行；满足后0.35秒easeInOut交叉淡入淡出，欢迎层保持前景和深色，过渡结束才开放底页交互与辅助功能；减少动态效果直接切换。仅RootView展示层改变，未改历史/统计。已应用至：docs/05启动交互、UI-IMPLEMENTATION-SPEC组件定义及Changelog。语法及原normalContent片段iOS17 SDK类型检查通过；本机剩余约3.9GiB，完整构建、原生时序/视觉及真机安装未验。详startup-progress-20261130/MINIMUM-DURATION.md。
+
+
+### DR-485 r6 · Q淡入放缓（2026-11-30）
+
+用户确认1.2秒慢起慢收淡入，与已授权最短2秒展示衔接，完成后静止等待，沿用首页0.35秒转场。生产仅IntroWelcomeView动画曲线/时长一行变化。已应用至：UI-IMPLEMENTATION-SPEC §DR-485及Changelog、docs/05；证据见startup-progress-20261130/LOGO-FADE.md。
+
+FL-307 / DR-485 r5验证补充：原生r5 7/9，两个新用例在欢迎层退出前用exists代表hittable而失败；录屏确认欢迎仍显示。仅测试增加有界可交互等待、保留原断言和切页，生产代码不改。已应用至55-test-engineer v1.35及StartupProgressUITests。r6快照另包含同期已授权的Logo 1.2秒淡入，验证前后分别归档，不混用视觉证据。
+
+DR-485 r5最终验证（2026-11-30）：Mac mini iPhone16Pro/iOS26.2完整构建、9项全过，最终浅/深色转场序列与首页原图已审；兼容当前DR-485 r6的Q淡入1.2秒。首轮7/9与最终录屏尾帧导致的收尾中断分别保留，资源已受管恢复回收。真机未装、减少动态效果系统分支未实测；详MINIMUM-DURATION最终结果。
+
+
+### DR-485 r7 · 淡入节奏再次放缓（2026-11-30）
+
+用户反馈1.2秒easeInOut仍快且不明显。本轮改1.7秒linear透明度，保持其他视觉与真实进度。已应用至：UI-IMPLEMENTATION-SPEC §DR-485/Changelog、docs/05。原生证据与范围见startup-progress-20261130/LOGO-FADE.md r7。
+
+
+### 2026-11-30 · FL-308补充 / 同步预览与异步交付
+
+r5侧看精确pose在参数赋值当场失败，已区分同步几何预览与异步结果两个更新阶段；r7显式保护参数预览，不改变主动调向。旧失败/测试前提纠正见W2/RESULTS。已应用至20-swiftui-developer v3.2、55-test-engineer v1.36及UI规范Changelog；原生复验前保持未完成。
+
+2026-11-30 · FL-308验收闭合：W2 r7 FIFO695固定源51/51原生通过、0跳过、14张最终原图逐张已审；同步预览/异步预测的原精确pose、自由连续力度及主动调向均通过。原失败保留，证据tasks/shot-camera-v79/W2/RESULTS.md。
+
+## FL-312 · v79 W4双库测试夹具修正（2026-11-30）
+
+r3默认盘面没有双库可击打解，前提失败；r4改用既有真实双库球形并经本工具重新求解，完整保留库数、进袋与实际时钟断言。生产代码不变，原生复验待完成。已应用至`.cursor/rules/55-test-engineer.mdc` FL-312及UI规范Changelog；详见FAILURE-LOG与shot-camera-v79/W4/RESULTS.md。
+
+## FL-313 · v79 W4约束手势前提闭合（2026-11-30）
+
+r2/r3从木边外框推算起点未生成draft；r6按实际台呢投影执行真实拖动，检查constraint=true/drawing=false后关闭临时2D并击球，原生1/1及5张原图通过。仅增加DEBUG投影/状态诊断和测试前提，产品绘制逻辑未改；已应用至55-test-engineer与UI规范。FL-310回放基准及FL-311按钮AX在r3/r6实际复验通过，FL-312仍待r7双库复验。
+
+
+## v79.2 W4验收与FL-312闭合（2026-11-30）
+四工具普通杆/完整决定、六模式2D/回放、保存解恢复均有原生证据；r3 43项、r6/r8各1项最终通过，29张原图已审。FL-312经真实工具解集验证袋4/力度4.8的右库→顶库后进袋时序；无生产求解规则变动。已应用至55-test-engineer.mdc既有FL-312检查点与UI规范Changelog。源身份/原失败/范围见shot-camera-v79/W4/RESULTS.md；继续W5空间三页。
+
+
+## FL-314 · v79 W5选择器实际类纠正（2026-11-30）
+r2误把SpatialPracticeArchiveTests三方法归到同文件另一RecoveryTests类，运行中核出；原请求保留，r3补正确三项并独立身份审计。已应用至55-test-engineer.mdc FL-314与UI规范Changelog，验证结果待回填。
+
+### FL-315 / FL-316 · v79 W5入口回归与复验资源（2026-11-30）
+入场请求遇草稿写入等待、lastAimView诊断前提不完整，r6修复待验；r5构建后设备容量拒绝，0项测试，旧本任务失败设备证据核验后精确退役。原失败与因果见FAILURE-LOG相应条及shot-camera-v79/W5/RESULTS.md。已应用至55-test-engineer.mdc FL-315和60-devops-release.mdc FL-316、UI规范Changelog。
+
+### DR-481 / DR-483 实施补充 · 空间入场投影交接（2026-11-30）
+
+TeachingTableHost新增默认无操作的teachingCameraProjectionDidChange，由setCameraMode在Scene投影完成后调用。SpatialQuiz按当前题目ID暂存入场意图，仅在VM与Scene均为3D、场景可见且写入解锁后兑现，正式2D/离页取消；不改变相机几何和用户规则。已应用至：UI-IMPLEMENTATION-SPEC Changelog与组件API；FL-315复验W5 r7 34/34，原失败保留。
+
+### DR-486补充 · 空间轨迹物理高度与显示基线分开（2026-11-30）
+
+用户指出自由页白/黄轨迹悬空，要求贴台呢。SpatialShotRendering复用原贴台/离台分段，去掉preservesXYZ的球心管线旁路；appendBallRoute改用usesFirstCollision只控制真实碰撞分界，保留物理XYZ及空中高度差。已应用至：TP22、UI-IMPLEMENTATION-SPEC与W6/CLOTH-LINES.md。原始反馈、旧源码/断言保留，原生结果待验。
+
+## v79.2 W6基线与用户悬空线反馈（2026-11-30）
+W5 r7最终34/34闭合，12原图已审；此前FL-315/r6状态由W5 RESULTS最终段覆盖。W6 r1新鲜构建成功，9个方法2过7失败，0跳过：六页真实写入入口停overview，另有自由桌滚动线悬空约0.0295m。共享当前题入场等待/取消及空间绘制高度修正候选已落码，r2固定27方法待原生复验。规范TP17/22、来源和FL-317已回填；适配规则20-swiftui-developer v3.3。实现不等于通过，未验矩阵/录像/真机继续记录于shot-camera-v79/W6/RESULTS.md。

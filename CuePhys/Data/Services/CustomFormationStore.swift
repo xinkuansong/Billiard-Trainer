@@ -46,11 +46,18 @@ struct CustomFormationProgressStore {
         try value.validate()
         guard value.templateID == template.id else { throw CustomFormationError.invalid("练习进度与球形不符") }
         // Renames keep progress; a different initial layout starts a fresh practice.
-        guard value.matches(template), value.board.onTable.keys.contains(where: { !PositionPlayBall.isCue($0) }) else { return nil }
+        guard value.matches(template), value.board.onTable.keys.contains(where: { !PositionPlayBall.isCue($0) }) else {
+            try remove(template.id)
+            return nil
+        }
         return value
     }
     func save(_ value: CustomFormationProgress) throws {
         try value.validate()
+        guard value.board.onTable.keys.contains(where: { !PositionPlayBall.isCue($0) }) else {
+            try remove(value.templateID)
+            return
+        }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try JSONEncoder().encode(value).write(to: url(for: value.templateID), options: .atomic)
     }

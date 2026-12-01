@@ -724,6 +724,28 @@ final class V54ScheduleUITests: XCTestCase {
         try capture("v57-minimized-restored-selection")
     }
 
+    func testV79HistorySourceOpensActualLibraryPlayback() throws {
+        launch(["-v54.todayState=libraryCompleted"])
+        app.switchTab(.training)
+        XCTAssertTrue(app.buttons["trainingHome.freeTraining"].waitForExistence(timeout: 20))
+        app.switchTab(.history)
+        let row = app.buttons["history.drill"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 15)); row.tap()
+        let source = app.buttons["trainingDetail.sourceBreadcrumb"].firstMatch
+        XCTAssertTrue(source.waitForExistence(timeout: 10)); XCTAssertTrue(source.isEnabled)
+        XCTAssertTrue(source.label.contains("半台直线球")); try capture("v79-history-source")
+        source.tap()
+        let play = app.buttons["drillPlayButton"]
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate:
+            NSPredicate(format: "exists == true AND hittable == true"), object: play)], timeout: 20), .completed)
+        XCTAssertFalse(source.exists, "The history detail sheet must release the destination")
+        play.tap()
+        let step = app.staticTexts["drillScene.step"]
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate:
+            NSPredicate(format: "value == '播放结束'"), object: step)], timeout: 90), .completed)
+        XCTAssertEqual(play.label, "回放"); try capture("v79-history-library-playback")
+    }
+
     func testHistoryKeepsFrozenSourceWhenLiveSourceDisappears() throws {
         launch(["-v54.historySource=official"])
         let breadcrumb = app.buttons["trainingDetail.sourceBreadcrumb"].firstMatch

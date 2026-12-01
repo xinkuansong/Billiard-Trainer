@@ -157,6 +157,7 @@ private struct CustomFormationTableView: View {
     // repeatedly invalidates this observed destination during iOS 17 pushes.
     let onDismiss: () -> Void
     @State private var saveError: String?
+    @State private var confirmsProgressExit = false
 
     var body: some View {
         FreePlayView(editorModel: session.vm, editor: .init(
@@ -167,6 +168,21 @@ private struct CustomFormationTableView: View {
             cameraPolicy: session.isTemplateEditor ? .legacy : .p01Replayable))
         .onChange(of: scenePhase) { _, phase in if phase != .active { session.saveProgress() } }
         .onDisappear { session.finishPractice() }
+        .overlay {
+            if let error=session.progressSaveError {
+                BTDecisionPanel {
+                    Text(error).accessibilityIdentifier("formation.progressSaveIssue")
+                    Button("重试保存") { session.saveProgress() }
+                        .buttonStyle(BTDecisionActionStyle(isPrimary:true))
+                    Button("返回") { confirmsProgressExit=true }.buttonStyle(BTDecisionActionStyle())
+                        .accessibilityIdentifier("formation.progressExit")
+                }
+            }
+        }
+        .confirmationDialog("练习进度尚未保存，仍要返回？",isPresented:$confirmsProgressExit,titleVisibility:.visible) {
+            Button("返回",role:.destructive) { onDismiss() }
+            Button("继续处理",role:.cancel) {}
+        }
         .alert("保存模板", isPresented: $session.showSave) {
             TextField("模板名称", text: $session.name).accessibilityIdentifier("formation.name")
             Button("保存") { save() }.disabled(session.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -202,7 +218,7 @@ private struct CustomFormationTableView: View {
 
     private func requestBack() {
         if session.isTemplateEditor && (session.hasEdits || session.original == nil) { session.showExit = true }
-        else { session.finishPractice(); onDismiss() }
+        else if session.finishPractice() { onDismiss() }
     }
 
     private func save() {
@@ -212,7 +228,10 @@ private struct CustomFormationTableView: View {
                 if session.isTemplateEditor { onDismiss() }
                 else { session.notice = "已另存为模板" }
             } else { saveError = library.error; library.error = nil }
-        } catch { saveError = error.localizedDescription }
+        } catch {
+            PracticeRecoveryDiagnostics.record(error,stage:"formation.templateSave")
+            saveError="未能保存模板，请检查球形后重试。"
+        }
     }
 
     private var menuItems: [DailyHUDMenuItem] {

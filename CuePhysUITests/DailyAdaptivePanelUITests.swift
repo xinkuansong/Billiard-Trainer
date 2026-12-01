@@ -2917,6 +2917,34 @@ final class CameraV67PilotUITests: XCTestCase {
         XCTAssertEqual(initialEye, try XCTUnwrap(roundTrip["eye"] as? [Double]))
     }
 
+    func testV79FormalOrdinaryShotReturnsThirdPerson() throws {
+        let app = try launchFormal(); defer { app.terminate() }
+        let first = app.buttons["shotCamera.firstPerson"]
+        XCTAssertTrue(first.isHittable); first.tap()
+        settle(app)
+        let before = try v79CameraState(in: app)
+        XCTAssertEqual(before["playerView"] as? String, "firstPerson")
+        try attachV79CameraState(before, name: "v79-shared-before")
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "v79-shared-before"; shot.lifetime = .keepAlways; add(shot)
+        let strike = app.buttons["dailyClearance.strike"]
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "enabled == true AND hittable == true"), object: strike)], timeout: 30), .completed)
+        strike.tap()
+        let undo = app.buttons["dailyClearance.undo"]
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "enabled == true"), object: undo)], timeout: 45), .completed)
+        settle(app)
+        let after = try v79CameraState(in: app)
+        try attachV79CameraState(after, name: "v79-shared-after")
+        let result = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        result.name = "v79-shared-after"; result.lifetime = .keepAlways; add(result)
+        XCTAssertEqual(after["policy"] as? String, "p01Replayable")
+        XCTAssertEqual(after["playerView"] as? String, "thirdPerson")
+        XCTAssertNotEqual(before["eye"] as? [Double], after["eye"] as? [Double])
+        try verifyV79PadRotationAndWindow(in: app, page: "shared")
+    }
+
     func testFormalShotRetryPlaybackAndBackground() throws {
         let app=try launchFormal();defer { app.terminate() }
         app.buttons["shotCamera.firstPerson"].tap()

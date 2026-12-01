@@ -267,6 +267,8 @@ extension AimCloseupSnapshot {
         result.contactMarker = contactMarker.map(local)
         result.standardAimLine = segment(standardAimLine)
         result.aimLine = segment(aimLine)
+        result.cueSolidPath = cueSolidPath.map(local)
+        result.cueDashedPath = cueDashedPath.map(local)
         result.centerReferenceLine = segment(centerReferenceLine)
         result.potLine = segment(potLine)
         result.auxLine = segment(auxLine)

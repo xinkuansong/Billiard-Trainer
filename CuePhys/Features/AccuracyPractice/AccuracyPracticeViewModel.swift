@@ -53,6 +53,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         didSet { updateTeachingStrokeCamera(locked: isBusy) }
     }
     @Published var message: String?
+    @Published private(set) var recoveryIssue: PracticeRecoveryIssue?
     @Published private(set) var notice: TrainingPracticeNotice?
     @Published var cameraMode: AngleTrainingScene.CameraMode
     @Published var cameraTransitionBusy = false
@@ -63,11 +64,17 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
     private var builtScene = false
     private var pocketMarkers: [SCNNode] = []
     private var highlightedQuestionID: UUID?
+    private lazy var writes = TrainingPracticeWriteQueue { [weak self] in
+        guard let self else { return }
+        self.objectWillChange.send()
+        self.updateTeachingStrokeCamera(locked: self.isBusy)
+    }
     private var generation = UUID()
     private var calculation: Task<Void, Never>?
     private var cancellation: PredictionCancellation?
     private var draftSave: Task<Void, Never>?
     private(set) var lastPrediction: ShotPrediction?
+    private var pendingShotCameraPlan: ShotCameraTransitionPlan?
     @Published private(set) var closeupSnapshot: AimCloseupSnapshot?
     private var closeupWasNear = false
     private struct RecordedShot {
@@ -114,6 +121,17 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
     var title: String { TrainingProject.accuracy.title }
     @discardableResult func switchTrainingView(to is3D: Bool) -> Bool {
         guard !isBusy, !temporaryTopDownActive, !cameraTransitionBusy, var next = record else { return false }
+        if let repository, !repository.hasTrainingWriteAccess {
+            let page = preferencePage
+            submitWrite { [weak self] in guard let self else { return };
+                if self.switchTrainingView(to: is3D) {
+                    // The synchronous UI callback returns false while queued.
+                    // Publish its preference only after the durable transition.
+                    TablePreferencesStore.shared.apply(.view3D, value: is3D ? 1 : 0, to: page)
+                }
+            }
+            return false
+        }
         if self.is3D { next.viewBookmark = scene.cameraRig?.trainingBookmark() }
         let questionID = next.current?.id
         if phase == .aiming { next.presentation?.observe(.init(is3D: self.is3D), questionID: questionID) }
@@ -121,7 +139,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         if phase == .aiming { next.presentation?.observe(.init(is3D: is3D), questionID: questionID) }
         next.updatedAt = Date()
         do { try repository?.save(next) }
-        catch { message = error.localizedDescription; return false }
+        catch { PracticeRecoveryDiagnostics.record(error,stage:"accuracy.switchView"); message = "视角未能保存，请重试。"; return false }
         record = next
         setCameraMode(is3D ? .perspective3D : .topDown2D)
         return true
@@ -171,20 +189,20 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
     var velocity: Double {
         get { record?.draftVelocity ?? ShotTuning.defaultVelocity }
         set {
-            guard phase == .aiming, newValue.isFinite else { return }
+            guard canAim, newValue.isFinite else { return }
             record?.draftVelocity = min(ShotTuning.velocityRange.upperBound, max(ShotTuning.velocityRange.lowerBound, newValue))
             scheduleDraftSave()
         }
     }
-    var isBusy: Bool { phase == .computing || phase == .playing || phase == .saveFailed }
+    var isBusy: Bool { writes.isWaiting || phase == .computing || phase == .playing || phase == .saveFailed }
     var permitsTemporaryTopDown: Bool { !isBusy }
-    var canAim: Bool { phase == .aiming && !temporaryTopDownActive && !cameraTransitionBusy }
+    var canAim: Bool { !writes.isWaiting && phase == .aiming && !temporaryTopDownActive && !cameraTransitionBusy }
     var canRetry: Bool {
-        phase == .result && record?.currentAttempt?.result?.countsAsAttempt == true
+        !writes.isWaiting && phase == .result && record?.currentAttempt?.result?.countsAsAttempt == true
             && !temporaryTopDownActive && !cameraTransitionBusy
     }
     var canPlayback: Bool {
-        (phase == .aiming || phase == .result) && recordedShot?.questionID == record?.current?.id
+        !writes.isWaiting && (phase == .aiming || phase == .result) && recordedShot?.questionID == record?.current?.id
             && recordedShot != nil && !temporaryTopDownActive && !cameraTransitionBusy
     }
     var shouldFinish: Bool {
@@ -211,10 +229,32 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         }
     }
     func attach(context: ModelContext) {
-        guard repository == nil else { return }
-        repository = LocalAccuracyPracticeRepository(context: context)
+        attach(repository: LocalAccuracyPracticeRepository(context: context))
+    }
+    func attach(repository: LocalAccuracyPracticeRepository) {
+        guard self.repository == nil else { return }
+        self.repository = repository
+        restorePractice()
+    }
+    func retryRecovery() {
+        guard recoveryIssue == .readFailed else { return }
+        restorePractice()
+    }
+    private func restorePractice() {
+        guard let repository else { return }
         do {
-            record = try repository?.resumable(is3D: is3D)
+            let fingerprint = try TrainingBankStore.load().sourceFingerprint
+            let result = try repository.recovery(is3D: is3D, compatible: {
+                ($0.bankFingerprint == fingerprint || $0.currentAttempt?.result?.countsAsAttempt == true)
+                    && ($0.current?.exactTip != nil || $0.currentAttempt != nil)
+            })
+            recoveryIssue = nil; message = nil
+            record = result.candidate
+            if record == nil, let rejected = result.rejectedCandidate {
+                record = rejected; recoveryIssue = .cannotContinue; phase = .settings
+                cameraMode = (rejected.presentation?.current.is3D ?? rejected.is3D) ? .perspective3D : .topDown2D
+                return
+            }
             let preferred = TablePreferencesStore.shared.beginTraining(.accuracy, source3D: record?.is3D ?? initialView3D)
             cameraMode = preferred ? .perspective3D : .topDown2D
             if var restored = record {
@@ -228,19 +268,17 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
                 }
             }
             phase = record == nil ? .settings : (record?.currentAttempt == nil ? .aiming : .result)
-            if let record, record.bankFingerprint != (try TrainingBankStore.load()).sourceFingerprint,
-               record.currentAttempt?.result?.countsAsAttempt != true {
-                phase = .settings
-                message = "练习题库已更新，旧记录已保留，请重新开始。"
-            }
-            if record?.current?.exactTip == nil, phase == .aiming {
-                phase = .settings
-                message = "出题打点规则已更新，旧成绩已保留，请重新开始练习。"
-            }
             accountForSavedAttempts()
-        } catch { message = error.localizedDescription; phase = .settings }
+        } catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "accuracy.restore")
+            recoveryIssue = .readFailed; phase = .settings
+        }
     }
     func start(_ configuration: SceneTrainingConfiguration, prepared: AccuracyPreparedRound) {
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.start(configuration, prepared: prepared) }; return
+        }
+        guard recoveryIssue != .readFailed else { return }
         guard let repository, let first = prepared.questions.first,
               limiter.isPremium || !configuration.freePractice,
               limiter.reserve(questionID: first.id, replacing: record?.current?.id) else { message = limiter.quotaError ?? "今日题量已用完，可查看已完成的练习。"; return }
@@ -248,7 +286,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
             let next = try AccuracyPracticeRecord(ownerKey: repository.ownerKey, is3D: is3D,
                 configuration: configuration, bankFingerprint: prepared.fingerprint, questions: prepared.questions)
             var records = [next]
-            if var previous = record, previous.status == .active {
+            if var previous = record, previous.status == .active, previous.version == AccuracyPracticeRecord.payloadVersion {
                 previous.status = .ended; previous.endedAt = Date(); previous.updatedAt = Date()
                 records.insert(previous, at: 0)
             }
@@ -260,9 +298,12 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
             }
             if let id = record?.current?.id { limiter.release(questionID: id) }
             invalidate()
-            record = next; lastPrediction = nil; recordedShot = nil; isRetrying = false; practiceAttempt = nil; phase = .aiming; message = nil
+            record = next; lastPrediction = nil; recordedShot = nil; isRetrying = false; practiceAttempt = nil; phase = .aiming; message = nil; recoveryIssue = nil; settingsReturnPhase = nil
             if builtScene { installQuestion() }
-        } catch { message = error.localizedDescription }
+        } catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "accuracy.start")
+            message = "未能开始练习，请重试。"
+        }
     }
     func setupScene() {
         // A new SwiftUI host (for example after cancelling settings) must not
@@ -281,7 +322,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         guard let question = record?.current else { return }
         if question.exactTip == nil, record?.currentAttempt == nil {
             phase = .settings
-            message = "出题打点规则已更新，旧成绩已保留，请重新开始练习。"
+            recoveryIssue = .cannotContinue; message = nil
             return
         }
         scene.hideAllVisualization(); scene.setIdealObjectLine(nil)
@@ -359,6 +400,9 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         scheduleDraftSave()
     }
     func strike() {
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.strike() }; return
+        }
         guard !temporaryTopDownActive, !cameraTransitionBusy,
               phase == .aiming || (phase == .result && record?.currentAttempt?.result?.countsAsAttempt != true),
               let question = record?.current, let repository else { return }
@@ -388,7 +432,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
             try repository.save(next) // Input is durable before calculation starts.
             record = next
             calculate(question: question, attempt: attempt, isPractice: false)
-        } catch { message = error.localizedDescription }
+        } catch { PracticeRecoveryDiagnostics.record(error,stage:"accuracy.freeze"); message = "本次击球未能保存，请重试。" }
     }
     private func calculate(question: AccuracyPracticeQuestion, attempt: AccuracyPracticeAttempt, isPractice: Bool) {
         invalidate()
@@ -398,33 +442,43 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         let token = generation, cancel = PredictionCancellation()
         cancellation = cancel; phase = .computing; message = nil
         calculation = Task {
-            let result = await Task.detached(priority: .userInitiated) {
-                ShotPredictor.simulateFree(cueBall: question.board.cue.vector, aimDir: attempt.direction.vector,
+            let (result, cameraPlan) = await Task.detached(priority: .userInitiated) {
+                let prediction = ShotPredictor.simulateFree(cueBall: question.board.cue.vector, aimDir: attempt.direction.vector,
                     velocity: attempt.velocity, spinX: attempt.fixedTip.x, spinY: attempt.fixedTip.y, surfaceY: surfaceY,
                     balls: [.init(name: ShotInput.targetBallName, position: question.board.target.vector)],
                     cancellation: cancel, recordedStrikeDirection: attempt.direction.vector)
+                return (prediction, ShotCameraTransitionPlan.make(prediction: prediction, target: .nominated(ShotInput.targetBallName)))
             }.value
-            guard !Task.isCancelled, generation == token, record?.current?.id == question.id else { return }
-            calculation = nil; cancellation = nil
-            lastPrediction = result
-            let judged = AccuracyPracticeAttempt.Result(prediction: result, pocketIndex: question.board.pocketIndex)
-            if result.hasFinalTableState, result.recorder != nil {
-                recordedShot = .init(questionID: question.id, attempt: attempt, prediction: result, poses: poses, camera: camera)
-            }
-            if isPractice { practiceAttempt?.result = judged }
-            else {
-                _ = record?.accept(judged, attemptID: attempt.id)
-                if judged.countsAsAttempt {
-                    record?.presentation?.accept(questionID: question.id, at: Date(), premium: attempt.wasPremium ?? true)
+            guard let repository else { return }
+            do {
+                try await repository.withTrainingWriteAccess {
+                    guard !Task.isCancelled, generation == token, record?.current?.id == question.id else { return }
+                    calculation = nil; cancellation = nil
+                    lastPrediction = result
+                    pendingShotCameraPlan = cameraPlan
+                    let judged = AccuracyPracticeAttempt.Result(prediction: result, pocketIndex: question.board.pocketIndex)
+                    if result.hasFinalTableState, result.recorder != nil {
+                        recordedShot = .init(questionID: question.id, attempt: attempt, prediction: result, poses: poses, camera: camera)
+                    }
+                    if isPractice { practiceAttempt?.result = judged }
+                    else {
+                        _ = record?.accept(judged, attemptID: attempt.id)
+                        if judged.countsAsAttempt {
+                            record?.presentation?.accept(questionID: question.id, at: Date(), premium: attempt.wasPremium ?? true)
+                        }
+                        guard save() else { phase = .saveFailed; return }
+                        accountForSavedAttempts()
+                    }
+                    guard result.hasFinalTableState else { phase = .result; message = "本杆计算未完成，可重试同一杆。"; return }
+                    pendingShotCameraPlan = nil
+                    play(result, automaticPlan: cameraPlan)
                 }
-                guard save() else { phase = .saveFailed; return }
-                accountForSavedAttempts()
-            }
-            guard result.hasFinalTableState else { phase = .result; message = "本杆计算未完成，可重试同一杆。"; return }
-            play(result)
+            } catch is CancellationError { }
+            catch { PracticeRecoveryDiagnostics.record(error, stage: "accuracy.resultAdmission") }
         }
     }
-    private func play(_ prediction: ShotPrediction, replaying shot: RecordedShot? = nil) {
+    private func play(_ prediction: ShotPrediction, replaying shot: RecordedShot? = nil,
+                      automaticPlan: ShotCameraTransitionPlan? = nil) {
         guard let question = record?.current, let attempt = shot?.attempt ?? practiceAttempt ?? record?.currentAttempt,
               let recorder = prediction.recorder else { phase = .result; return }
         if shot == nil { installQuestion() }
@@ -448,24 +502,35 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         scene.runCueStroke(strikePosition: strike, aim: attempt.direction.vector, velocity: attempt.velocity,
             rehearsalEnabled: false, clearanceProbe: { playback.allBallCentersByName(at: Float($0)) }) { [weak self] in
             guard let self, self.generation == token, self.phase == .playing else { return }
-            self.beginTeachingRollingCamera(aim: attempt.direction.vector, replaying: self.isReplaying)
-            var duration: TimeInterval = 0
+            self.beginTeachingRollingCamera(aim: attempt.direction.vector, replaying: self.isReplaying,
+                                             automaticPlan: automaticPlan)
+            var actions: [(SCNNode, SCNAction)] = []
             for (node, name) in [(self.scene.cueBallNode, ShotInput.cueBallName), (self.targetNode, ShotInput.targetBallName)] {
                 guard let node, let action = playback.action(for: node, ballName: name, removeOnPocket: false,
-                    maxSimTime: playback.duration) else { continue }
-                duration = max(duration, action.duration); node.runAction(action, forKey: "accuracy.play")
+                    maxSimTime: playback.duration,
+                    onSimulationTimeApplied: self.scene.cameraRig?.ordinaryShotCameraTimeObserver(ballName: name)) else { continue }
+                actions.append((node, action))
+            }
+            guard !actions.isEmpty else { self.completedPlayback(token); return }
+            var remaining = actions.count
+            for (node, action) in actions {
+                node.runAction(action, forKey: "accuracy.play") { [weak self] in
+                    Task { @MainActor in
+                        guard let self, self.generation == token else { return }
+                        remaining -= 1
+                        if remaining == 0 { self.completedPlayback(token) }
+                    }
+                }
             }
             ShotAudioScheduler.shared.play(prediction: prediction)
-            self.scene.rootNode.runAction(.sequence([.wait(duration: duration + 0.2), .run { [weak self] _ in
-                Task { @MainActor in
-                    guard let self, self.generation == token else { return }
-                    if self.isReplaying { self.stopPlayback(); return }
-                    // Keep the final answer available for review/retry. The
-                    // explicit primary action opens the summary via next().
-                    self.phase = .result; self.scene.hideCueStick()
-                }
-            }]), forKey: "accuracy.clock")
         }
+    }
+    private func completedPlayback(_ token: UUID) {
+        guard generation == token else { return }
+        if isReplaying { stopPlayback(); return }
+        scene.cameraRig?.finishOrdinaryShotCamera()
+        scene.railInventory.finishPlayback()
+        phase = .result; scene.hideCueStick()
     }
     /// Restore the original layout with the most recent strike's aim, power and tip.
     /// The persisted first attempt remains the scoring source.
@@ -505,22 +570,29 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         replayReturn = nil; isReplaying = false; phase = state.phase
     }
     func retrySave() {
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.retrySave() }; return
+        }
         guard phase == .saveFailed, save() else { return }
         accountForSavedAttempts()
-        if let lastPrediction, lastPrediction.hasFinalTableState { play(lastPrediction) }
+        if let lastPrediction, lastPrediction.hasFinalTableState {
+            let cameraPlan = pendingShotCameraPlan; pendingShotCameraPlan = nil
+            play(lastPrediction, automaticPlan: cameraPlan)
+        }
         else { phase = .result }
     }
     func next() {
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.next() }; return
+        }
         guard phase == .result, record?.currentAttempt?.result?.countsAsAttempt == true else { return }
-        guard usesCurrentBank() else { finish(); return }
+        guard usesCurrentBank() else { return }
         if shouldFinish { finish(); return }
         do {
             guard var next = record else { return }
-            var reusedPool = false
             if next.cursor + 1 == next.questions.count {
                 let prepared = try AccuracyPreparedRound.prepare(next.configuration, excluding: Set(next.questions.map { $0.board.id }))
                 next.questions += prepared.questions
-                reusedPool = prepared.reusedPool
             }
             try next.advance()
             guard let questionID = next.current?.id, limiter.isPremium || !next.configuration.freePractice,
@@ -528,11 +600,17 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
             do { try repository?.save(next) }
             catch { limiter.release(questionID: questionID); throw error }
             invalidate(); record = next; lastPrediction = nil; recordedShot = nil; isRetrying = false; practiceAttempt = nil
-            notice = reusedPool ? .init(text: "已从当前题库重新抽取下一组") : nil
+            notice = nil
             installQuestion()
-        } catch { message = error.localizedDescription }
+        } catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "accuracy.next")
+            message = "暂时无法进入下一题，请重试。"
+        }
     }
     func finish() {
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.finish() }; return
+        }
         guard !isBusy, var next = record else { return }
         next.status = !next.configuration.freePractice && next.validAttempts.count >= TrainingProject.ordinaryRoundCount ? .completed : .ended
         next.endedAt = Date(); next.updatedAt = Date()
@@ -540,7 +618,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
             try repository?.save(next)
             if next.currentAttempt?.result?.countsAsAttempt != true, let id = next.current?.id { limiter.release(questionID: id) }
             invalidate(); record = next; phase = .summary
-        } catch { message = error.localizedDescription }
+        } catch { PracticeRecoveryDiagnostics.record(error,stage:"accuracy.finish"); message = "练习未能保存，请重试结束。" }
     }
     func reviewLastQuestion() {
         guard phase == .summary, record?.currentAttempt?.result?.countsAsAttempt == true else { return }
@@ -565,11 +643,30 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         }
     }
     @discardableResult private func save() -> Bool {
+        // Rejected restoration is read-only until the user explicitly starts anew.
+        guard !(phase == .settings && recoveryIssue != nil && settingsReturnPhase == nil) else { return false }
         draftSave?.cancel()
         if is3D, !temporaryTopDownActive { record?.viewBookmark = scene.cameraRig?.trainingBookmark() }
         guard let record, let repository else { return false }
+        if !repository.hasTrainingWriteAccess {
+            let token = generation
+            // Keep only the immutable checkpoint and repository alive after a
+            // page closes. Queued navigation/actions must not retain its scene.
+            writes.submit(using: repository,
+                isCurrent: { [weak self] in self == nil || self?.generation == token }) { [weak self] in
+                if let self { _ = self.save() }
+                else {
+                    do { try repository.save(record) }
+                    catch { PracticeRecoveryDiagnostics.record(error, stage: "practice.finalCheckpoint") }
+                }
+            }
+            return false
+        }
         do { try repository.save(record); return true }
-        catch { message = error.localizedDescription; return false }
+        catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "accuracy.save")
+            message = "练习尚未保存，请重试。"; return false
+        }
     }
     private func scheduleDraftSave() {
         draftSave?.cancel()
@@ -578,6 +675,12 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
             self?.save()
         }
     }
+    private func submitWrite(_ body: @escaping () -> Void) {
+        guard let repository else { return }
+        let token = generation
+        writes.submit(using: repository, isCurrent: { [weak self] in self?.generation == token }, body)
+    }
+
     private func accountForSavedAttempts() {
         for receipt in record?.presentation?.receipts.values ?? Dictionary<UUID, TrainingConsumptionReceipt>().values {
             if !limiter.reconcile(receipt) { message = limiter.quotaError }
@@ -586,13 +689,20 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
     private func usesCurrentBank() -> Bool {
         do {
             guard record?.bankFingerprint == (try TrainingBankStore.load()).sourceFingerprint else {
-                message = "练习题库已更新，已保存的成绩不会改算。请重新开始练习。"
+                recoveryIssue = .cannotContinue
+                settingsReturnPhase = phase; phase = .settings
                 return false
             }
             return true
-        } catch { message = error.localizedDescription; return false }
+        } catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "accuracy.bank")
+            message = "练习暂时无法读取，请重试。"; return false
+        }
     }
     private func invalidate() {
+        pendingShotCameraPlan = nil
+        scene.cameraRig?.endP01RollingShot()
+        if writes.isWaiting { writes.cancel() }
         notice = nil
         generation = UUID(); cancellation?.cancel(); calculation?.cancel(); calculation = nil
         closeupSnapshot = nil; closeupWasNear = false
@@ -617,6 +727,8 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         if phase == .aiming { redrawAim() }
     }
     func ownerChanged() {
+        writes.cancel()
+        recoveryIssue = nil; settingsReturnPhase = nil
         if let id = record?.current?.id { limiter.release(questionID: id) }
         invalidate(); draftSave?.cancel(); record = nil; lastPrediction = nil; recordedShot = nil; isRetrying = false; practiceAttempt = nil; phase = .settings
         message = "账号已切换，请重新开始练习。"

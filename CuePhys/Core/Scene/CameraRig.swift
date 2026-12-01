@@ -51,6 +51,9 @@ final class CameraRig: ObservableObject {
     }
     private func p01Input(_ input: P01CameraMotion.Input) {
         guard usesP01Camera, p01Camera != nil else { return }
+        // A routine settled-board refresh must not replace the frozen shot while
+        // its stand-up is still visible. Explicit aim/selection remains an owner.
+        if input.kind == .shot, ordinaryShotCameraTransitionActive { return }
         prepareP01Recording()
         traceV74("before-" + input.kind.rawValue)
         switch input.kind {
@@ -245,18 +248,125 @@ final class CameraRig: ObservableObject {
     var teachingRollingObservation = TeachingRollingObservation.idle
     // Only a committed ordinary shot supplies this reference. Replay and break use their own cameras.
     private(set) var p01RollingShot: P01CameraMotion.Shot?
-    func beginP01RollingShot(cue: SCNVector3, aim: SCNVector3) {
+    private(set) var ordinaryShotCameraPlayback: ShotCameraTransitionPlayback?
+    private(set) var ordinaryShotCameraRequestCount = 0
+    private(set) var ordinaryShotCameraMergedCount = 0
+    private var ordinaryCameraWaitsForSettlement = false
+    struct OrdinaryShotCameraSettlement {
+        fileprivate let playback: ShotCameraTransitionPlayback
+        fileprivate let shot: P01CameraMotion.Shot
+        fileprivate let manualEpoch: UInt64
+        fileprivate let revision: UInt64
+    }
+
+    /// Transfer an unconsumed last-frame decision across synchronous business settlement.
+    /// The old playback is detached so endP01RollingShot cannot cancel this scoped handoff.
+    func takeOrdinaryShotCameraSettlement() -> OrdinaryShotCameraSettlement? {
+        guard let playback = ordinaryShotCameraPlayback, playback.isPending, let shot = p01RollingShot else { return nil }
+        ordinaryShotCameraPlayback = nil
+        ordinaryCameraWaitsForSettlement = false
+        return .init(playback: playback, shot: shot, manualEpoch: manualCameraControlEpoch, revision: p01Revision)
+    }
+
+    func completeOrdinaryShotCameraSettlement(_ settlement: OrdinaryShotCameraSettlement?) {
+        guard let settlement else { return }
+        guard manualCameraControlEpoch == settlement.manualEpoch, !presentsTopDown, !temporaryTopDownActive else {
+            settlement.playback.cancel(); return
+        }
+        // A legal next-shot request already chose the one final destination this frame.
+        if playerView == .thirdPerson, p01Revision != settlement.revision {
+            if settlement.playback.consume() {
+                ordinaryShotCameraMergedCount += 1
+                lastOrdinaryShotCameraReason = settlement.playback.plan.reason
+                recordV79CameraEvent("settlementMerged", playback: settlement.playback)
+            }
+            return
+        }
+        guard playerView == .firstPerson, settlement.playback.consume() else { return }
+        prepareP01(cue: SCNVector3(settlement.shot.cue), aim: SCNVector3(settlement.shot.aim))
+        if selectP01(.thirdPerson, animated: !UIAccessibility.isReduceMotionEnabled,
+                     shot: settlement.shot, resetThirdPerson: true) {
+            ordinaryShotCameraRequestCount += 1
+            lastOrdinaryShotCameraReason = settlement.playback.plan.reason
+            ordinaryShotCameraRevision = p01Revision
+            recordV79CameraEvent("settlementTransition", playback: settlement.playback)
+        }
+    }
+    private(set) var lastOrdinaryShotCameraReason: ShotCameraTransitionPlan.Reason?
+    private(set) var manualCameraControlEpoch: UInt64 = 0
+    private var ordinaryShotCameraRevision: UInt64?
+    private var ordinaryShotCameraTransitionActive: Bool {
+        ordinaryShotCameraRevision == p01Revision && p01Camera?.hasPendingMotion == true
+    }
+    func beginP01RollingShot(cue: SCNVector3, aim: SCNVector3,
+                             automaticPlan: ShotCameraTransitionPlan? = nil, waitsForSettlement: Bool = false) {
+        ordinaryShotCameraPlayback?.cancel()
+        ordinaryShotCameraPlayback = nil
+        ordinaryShotCameraRequestCount = 0
+        ordinaryShotCameraMergedCount = 0
+        ordinaryCameraWaitsForSettlement = waitsForSettlement
+        lastOrdinaryShotCameraReason = nil
+        ordinaryShotCameraRevision = nil
         guard p01AnchoredTransitions, !presentsTopDown, !temporaryTopDownActive else { return }
         teachingRollingObservation = .idle
         p01RollingShot = p01Shot(cue: cue, strike: cuePose?.strike ?? cue, aim: aim)
+        if playerView == .firstPerson, let automaticPlan {
+            // A fresh shot owns a fresh cancellation boundary. Pre-shot manual input stays visible.
+            ordinaryShotCameraPlayback = .init(plan: automaticPlan)
+            if let playback = ordinaryShotCameraPlayback { recordV79CameraEvent("begin", playback: playback) }
+        }
     }
 
-    func endP01RollingShot() { p01RollingShot = nil }
+    func endP01RollingShot() {
+        ordinaryShotCameraPlayback?.cancel()
+        ordinaryShotCameraPlayback = nil
+        p01RollingShot = nil
+    }
+
+    /// Called after this ball's position/capture has been applied by its playback action.
+    func ordinaryShotCameraTimeObserver(ballName: String) -> ((Float) -> Void)? {
+        guard let playback = ordinaryShotCameraPlayback else { return nil }
+        return { [weak self, playback] time in
+            guard playback.didApply(ballName: ballName, time: time) else { return }
+            Task { @MainActor [weak self] in
+                guard self?.ordinaryCameraWaitsForSettlement != true else { return }
+                self?.consumeOrdinaryShotCamera(playback)
+            }
+        }
+    }
+
+    func finishOrdinaryShotCamera() {
+        if let playback = ordinaryShotCameraPlayback { consumeOrdinaryShotCamera(playback) }
+    }
+
+    private func consumeOrdinaryShotCamera(_ playback: ShotCameraTransitionPlayback) {
+        guard ordinaryShotCameraPlayback === playback else { return }
+        guard !presentsTopDown, !temporaryTopDownActive, playerView == .firstPerson,
+              let shot = p01RollingShot else { playback.cancel(); return }
+        guard playback.consume() else { return }
+        prepareP01(cue: SCNVector3(shot.cue), aim: SCNVector3(shot.aim))
+        if selectP01(.thirdPerson, animated: !UIAccessibility.isReduceMotionEnabled,
+                     shot: shot, resetThirdPerson: true) {
+            ordinaryShotCameraRequestCount += 1
+            lastOrdinaryShotCameraReason = playback.plan.reason
+            ordinaryShotCameraRevision = p01Revision
+            recordV79CameraEvent("eventTransition", playback: playback)
+        }
+    }
+
+    private func noteManualCameraControl() {
+        manualCameraControlEpoch &+= 1
+        ordinaryShotCameraRevision = nil
+        ordinaryShotCameraPlayback?.cancel()
+        onManualCameraControl?()
+    }
 
     func selectP01RollingView(_ view: P01CameraMotion.View, animated: Bool, resetThirdPerson: Bool = false) -> Bool {
         guard let shot = p01RollingShot else { return false }
         prepareP01(cue: SCNVector3(shot.cue), aim: SCNVector3(shot.aim))
-        return selectP01(view, animated: animated, shot: shot, resetThirdPerson: resetThirdPerson)
+        let accepted = selectP01(view, animated: animated, shot: shot, resetThirdPerson: resetThirdPerson)
+        if accepted { noteManualCameraControl() }
+        return accepted
     }
 
     var p01ShotFrozen = false
@@ -283,7 +393,9 @@ final class CameraRig: ObservableObject {
     func enterMergedGlobal(aim: SCNVector3?, cue: SCNVector3? = nil) -> Bool {
         if usesP01Camera {
             if let cue, let aim { prepareP01(cue: cue, aim: aim) }
-            return selectP01(.overview, animated: !UIAccessibility.isReduceMotionEnabled)
+            let accepted = selectP01(.overview, animated: !UIAccessibility.isReduceMotionEnabled)
+            if accepted, p01RollingShot != nil { noteManualCameraControl() }
+            return accepted
         }
         guard usesMergedCamera, !temporaryTopDownActive else { return false }
         if usesSurfaceCamera {
@@ -619,7 +731,7 @@ final class CameraRig: ObservableObject {
             guard !temporaryTopDownActive else { return false }
             prepareP01(cue: cue, aim: aim)
             p01Input(.init(time: p01Time, kind: .beginObservation))
-            p01Manual = true; onManualCameraControl?(); return p01Camera != nil
+            p01Manual = true; noteManualCameraControl(); return p01Camera != nil
         }
         guard usesTwoViewCameraControls, !temporaryTopDownActive else { return false }
         twoViewShotReference = (cue, aim)
@@ -769,6 +881,7 @@ final class CameraRig: ObservableObject {
         temporaryTopDownReferenceYaw = atan2(-reference.forward.z, -reference.forward.x)
         temporaryTopDownReferenceSource = source
         if usesP01Camera { suspendP01Motion() }
+        ordinaryShotCameraPlayback?.cancel()
         temporaryTopDownActive = true
         if usesMergedCamera {
             frozenMergedFrame = temporaryTopDownOverlayFrame
@@ -875,7 +988,23 @@ final class CameraRig: ObservableObject {
         if v74TimingTrace.count > 512 { v74TimingTrace.removeFirst(v74TimingTrace.count - 512) }
         #endif
     }
+    /// Read-only native timing evidence. No production camera input is changed.
+    private func recordV79CameraEvent(_ event: String, playback: ShotCameraTransitionPlayback) {
+        #if DEBUG
+        guard ProcessInfo.processInfo.arguments.contains("-v79.cameraEvents") else { return }
+        if event == "begin" { v79CameraEvents.removeAll(keepingCapacity: true) }
+        let row: [String: Any] = ["event": event, "wallTime": Date().timeIntervalSince1970,
+            "monotonicTime": CACurrentMediaTime(), "reason": playback.plan.reason.rawValue,
+            "plannedSimulationTime": playback.plan.time, "appliedSimulationTimes": playback.appliedSimulationTimes,
+            "targets": Array(playback.plan.targets).sorted(), "playerView": playerView?.rawValue ?? "none",
+            "requestCount": ordinaryShotCameraRequestCount, "mergedCount": ordinaryShotCameraMergedCount]
+        v79CameraEvents.append(row)
+        if let data = try? JSONSerialization.data(withJSONObject: row, options: .sortedKeys),
+           let text = String(data: data, encoding: .utf8) { NSLog("V79_CAMERA_EVENT %@", text) }
+        #endif
+    }
     #if DEBUG
+    private var v79CameraEvents: [[String: Any]] = []
     private static let capturesV74Timing = ProcessInfo.processInfo.arguments.contains("-v74.cameraTiming")
     private var v74TimingTrace: [[String: Any]] = []
     /// Read-only measurements for the v67 baseline; never selects a camera policy.
@@ -891,6 +1020,7 @@ final class CameraRig: ObservableObject {
         if let snapshot = p01Camera?.snapshot(), let data = try? JSONEncoder().encode(snapshot),
            let object = try? JSONSerialization.jsonObject(with: data) { result["p01"] = object }
         if !v74TimingTrace.isEmpty { result["v74Timing"] = v74TimingTrace }
+        if !v79CameraEvents.isEmpty { result["v79CameraEvents"] = v79CameraEvents }
         if let cuePose {
             result["strike"] = [cuePose.strike.x, cuePose.strike.y, cuePose.strike.z]
             result["aim"] = [cuePose.aim.x, cuePose.aim.y, cuePose.aim.z]
@@ -1243,6 +1373,7 @@ final class CameraRig: ObservableObject {
     /// Hand off the camera's reference independently of next-shot selection or prediction.
     func settleP01Cue(at cue: SCNVector3, preservingVisiblePose: Bool = false) {
         guard p01AnchoredTransitions, !p01ShotFrozen, var shot = p01Camera?.shot else { return }
+        guard !ordinaryShotCameraTransitionActive else { return }
         let position = SIMD3<Float>(cue.x, cue.y, cue.z)
         guard simd_distance(shot.cue, position) > 0.00001 else { return }
         shot.strike += position - shot.cue
@@ -2025,16 +2156,25 @@ final class CameraRig: ObservableObject {
     // MARK: - Input handlers (3D mode)
 
     func handleSurfacePan(delta: SIMD2<Float>) {
-        if usesP01Camera { p01Input(.init(time: p01Time, kind: .pan, delta: delta)); p01Manual = true; onManualCameraControl?(); return }
+        if usesP01Camera {
+            guard delta.x.isFinite, delta.y.isFinite, delta != .zero, p01Camera != nil else { return }
+            guard p01Camera?.state.view != .firstPerson || delta.x != 0 else { return }
+            p01Input(.init(time: p01Time, kind: .pan, delta: delta))
+            p01Manual = true; noteManualCameraControl(); return
+        }
         guard usesSurfaceCamera, usesTwoViewPoseControl, prepareTwoViewRailForInput(),
               activeTwoViewCamera().surfacePan(delta: delta) else { return }
         finishPendingTwoViewEntry(notify: true)
         keepsWholeTableFramed = false
-        onManualCameraControl?()
+        noteManualCameraControl()
     }
 
     func handleHorizontalSwipe(delta: Float) {
-        if usesP01Camera { p01Input(.init(time: p01Time, kind: .pan, delta: .init(delta, 0))); p01Manual = true; onManualCameraControl?(); return }
+        if usesP01Camera {
+            guard delta.isFinite, delta != 0, p01Camera != nil else { return }
+            p01Input(.init(time: p01Time, kind: .pan, delta: .init(delta, 0)))
+            p01Manual = true; noteManualCameraControl(); return
+        }
         if usesSurfaceCamera { handleSurfacePan(delta: SIMD2(delta, 0)); return }
         if usesTwoViewPoseControl {
             if delta.isFinite, delta != 0, !prepareTwoViewRailForInput() { return }
@@ -2042,7 +2182,7 @@ final class CameraRig: ObservableObject {
                 if usesSurfaceCamera { applyTwoViewPose() }
                 finishPendingTwoViewEntry(notify: true)
                 keepsWholeTableFramed = false
-                onManualCameraControl?()
+                noteManualCameraControl()
             }
             return
         }
@@ -2060,7 +2200,12 @@ final class CameraRig: ObservableObject {
     }
 
     func handleVerticalSwipe(delta: Float) {
-        if usesP01Camera { p01Input(.init(time: p01Time, kind: .pan, delta: .init(0, delta))); p01Manual = true; onManualCameraControl?(); return }
+        if usesP01Camera {
+            guard delta.isFinite, delta != 0, p01Camera != nil else { return }
+            guard p01Camera?.state.view != .firstPerson else { return }
+            p01Input(.init(time: p01Time, kind: .pan, delta: .init(0, delta)))
+            p01Manual = true; noteManualCameraControl(); return
+        }
         if usesSurfaceCamera { handleSurfacePan(delta: SIMD2(0, delta)); return }
         if usesTwoViewPoseControl {
             if delta.isFinite, delta != 0, !prepareTwoViewRailForInput() { return }
@@ -2068,7 +2213,7 @@ final class CameraRig: ObservableObject {
                 if usesSimpleCueCamera { applyTwoViewPose() }
                 finishPendingTwoViewEntry(notify: true)
                 keepsWholeTableFramed = false
-                onManualCameraControl?()
+                noteManualCameraControl()
             }
             return
         }
@@ -2119,7 +2264,11 @@ final class CameraRig: ObservableObject {
     }
 
     func handlePinch(scale: Float) {
-        if usesP01Camera { p01Input(.init(time: p01Time, kind: .pinch, scale: scale, preservePinchPitch: p01AnchoredTransitions)); p01Manual = true; onManualCameraControl?(); return }
+        if usesP01Camera {
+            guard scale.isFinite, scale > 0, scale != 1, p01Camera != nil else { return }
+            p01Input(.init(time: p01Time, kind: .pinch, scale: scale, preservePinchPitch: p01AnchoredTransitions))
+            p01Manual = true; noteManualCameraControl(); return
+        }
         if usesTwoViewPoseControl {
             if scale.isFinite, scale > 0, scale != 1, !prepareTwoViewRailForInput() { return }
             let changed = twoViewMode == .firstPerson
@@ -2128,7 +2277,7 @@ final class CameraRig: ObservableObject {
             if changed {
                 finishPendingTwoViewEntry(notify: true)
                 keepsWholeTableFramed = false
-                onManualCameraControl?()
+                noteManualCameraControl()
             }
             return
         }
@@ -2203,7 +2352,7 @@ final class CameraRig: ObservableObject {
         }
         overviewYawSpeed = nil
         framesTableDuringOverviewTurn = false
-        onManualCameraControl?()
+        noteManualCameraControl()
         playerView = nil
         playerReference = nil
         keepsWholeTableFramed = false
@@ -2809,6 +2958,7 @@ final class CameraRig: ObservableObject {
 
     func applyTopDown2D() {
         if usesP01Camera && !presentsTopDown { suspendP01Motion() }
+        ordinaryShotCameraPlayback?.cancel()
         presentsTopDown = true
         cameraNode.camera?.usesOrthographicProjection = true
         cameraNode.camera?.orthographicScale = topDownOrthographicScale
@@ -2824,6 +2974,7 @@ final class CameraRig: ObservableObject {
     /// so the table fits the phone's portrait orientation (long edge along long edge).
     func applyTopDown2DRotated() {
         if usesP01Camera && !presentsTopDown { suspendP01Motion() }
+        ordinaryShotCameraPlayback?.cancel()
         presentsTopDown = true
         cameraNode.camera?.usesOrthographicProjection = true
         cameraNode.camera?.orthographicScale = topDownOrthographicScale

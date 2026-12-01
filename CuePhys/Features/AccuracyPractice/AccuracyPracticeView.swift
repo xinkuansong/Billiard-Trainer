@@ -25,6 +25,7 @@ struct AccuracyPracticeView: View {
             case .settings:
                 SceneTrainingSettings(route: vm.route, configuration: vm.record?.configuration ?? .init(),
                     restarting: vm.record != nil, showsSpinOptions: true,
+                    recoveryIssue: vm.recoveryIssue, onRetryRecovery: vm.retryRecovery,
                     prepareBatch: AccuracyPreparedRound.prepare,
                     onStart: { vm.start($0, prepared: $1) },
                     onCancel: { if !vm.cancelSettings() { dismiss() } })

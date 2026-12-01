@@ -18,10 +18,11 @@ private struct DrillSettingsTarget: Identifiable {
 
 struct CustomPlanBuilderView: View {
     @StateObject private var viewModel: CustomPlanBuilderViewModel
-    @EnvironmentObject private var router: AppRouter
+    @Environment(AppRouter.self) private var router
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @State private var trainingWriteAction = TrainingForegroundAction()
     @State private var drillSettingsTarget: DrillSettingsTarget?
 
     init(editingPlanId: UUID? = nil) {
@@ -240,9 +241,7 @@ struct CustomPlanBuilderView: View {
     private var saveMenu: some View {
         Menu {
             Button {
-                if viewModel.save(context: modelContext) != nil {
-                    dismiss()
-                }
+                saveOnly()
             } label: {
                 Label("仅保存", systemImage: "square.and.arrow.down")
             }
@@ -256,12 +255,22 @@ struct CustomPlanBuilderView: View {
             Text("保存")
                 .fontWeight(.semibold)
         }
-        .disabled(!viewModel.canSave)
+        .disabled(!viewModel.canSave || trainingWriteAction.isPending)
     }
 
     // MARK: - Actions
 
+    private func saveOnly() {
+        trainingWriteAction.submit(context: modelContext, ownerKey: CurrentOwnerContext.shared.ownerKey) {
+            if viewModel.save(context: modelContext) != nil { dismiss() }
+        }
+    }
+
     private func saveAndAddToToday() {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: CurrentOwnerContext.shared.ownerKey) { saveAndAddToToday() }
+            return
+        }
         guard let planId = viewModel.save(context: modelContext) else { return }
         do {
             let descriptor = FetchDescriptor<CustomPlan>(predicate: #Predicate { $0.id == planId })
@@ -387,7 +396,7 @@ private struct DrillSettingsSheet: View {
         CustomPlanBuilderView()
     }
     .modelContainer(ModelContainerFactory.makeInMemoryContainer())
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
 }
 
 #Preview("Dark") {
@@ -395,6 +404,6 @@ private struct DrillSettingsSheet: View {
         CustomPlanBuilderView()
     }
     .modelContainer(ModelContainerFactory.makeInMemoryContainer())
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
     .preferredColorScheme(.dark)
 }

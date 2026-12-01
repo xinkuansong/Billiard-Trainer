@@ -104,7 +104,7 @@ final class DailyClearanceStoreTests: XCTestCase {
         XCTAssertFalse(store.hasCompletedToday())
     }
 
-    func test_corruptedDraftIsReportedAndOnlyCorruptedKeyIsCleared() {
+    func test_corruptedDraftIsPreservedAndOnlyWorkingKeyIsExcluded() {
         let store = makeStore()
         let validCompletion = DailyClearanceCompletion(
             challengeDay: store.day(containing: now),
@@ -120,6 +120,11 @@ final class DailyClearanceStoreTests: XCTestCase {
         XCTAssertNil(store.loadTodayDraft())
         XCTAssertTrue(messages.contains { $0.contains("草稿损坏") })
         XCTAssertNil(defaults.data(forKey: DailyClearanceStoreKey.activeDraft))
+        let preserved=defaults.dictionaryRepresentation().filter { $0.key.hasPrefix(DailyClearanceStoreKey.activeDraft+".preserved.") }
+        XCTAssertEqual(preserved.count,1)
+        XCTAssertEqual(preserved.values.first as? Data,Data("not-json".utf8))
+        XCTAssertNil(store.loadTodayDraft())
+        XCTAssertEqual(defaults.dictionaryRepresentation().filter { $0.key.contains(".preserved.") }.count,1)
         XCTAssertTrue(store.hasCompletedToday())
     }
 }

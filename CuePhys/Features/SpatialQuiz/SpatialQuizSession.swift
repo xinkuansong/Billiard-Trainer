@@ -5,10 +5,13 @@ import Combine
 /// never an alternate path for scoring, demo unlocking or quota consumption.
 @MainActor
 final class SpatialQuizSession: ObservableObject {
+    enum Failure: Error { case cannotContinue }
     enum Activity: Equatable { case idle, calculating, unconfirmed, saveFailed, playing, replaying, demonstrating }
     @Published private(set) var record: SpatialQuizRecord?
     @Published private(set) var activity: Activity = .idle
     @Published private(set) var message: String?
+    @Published private(set) var recoveryIssue: PracticeRecoveryIssue?
+    private(set) var canReturnToRecord = false
     let mode: SpatialQuizMode
     let limiter: AngleUsageLimiter
     let repository: any SpatialQuizRepository
@@ -18,7 +21,7 @@ final class SpatialQuizSession: ObservableObject {
     var canAdjust: Bool { activity == .idle && record?.phase == .aiming && ownsRecord &&
         (record?.configuration.freePractice != true || limiter.isPremium || record?.currentFirst != nil) }
     var canDemonstrate: Bool { activity == .idle && record?.phase == .result && record?.demonstrationProgress.unlocked == true && ownsRecord }
-    var ownsRecord: Bool { record?.ownerKey == repository.ownerKey }
+    var ownsRecord: Bool { record?.ownerKey == repository.ownerKey && canReturnToRecord }
     init(mode: SpatialQuizMode, repository: any SpatialQuizRepository, limiter: AngleUsageLimiter) {
         self.mode = mode; self.repository = repository; self.limiter = limiter
     }
@@ -26,22 +29,26 @@ final class SpatialQuizSession: ObservableObject {
         try repository.save(next); record = next; onMutation?()
     }
     func restore(bank: SpatialQuizBank.Bank) throws {
-        let value = try repository.resumable(mode: mode) {
-            $0.isCurrentCompatible && $0.bankFingerprint == bank.fingerprint
+        do {
+            let result = try repository.recovery(mode: mode) {
+                $0.isCurrentCompatible && $0.bankFingerprint == bank.fingerprint
+            }
+            record = result.candidate ?? result.rejectedCandidate
+            canReturnToRecord = result.candidate != nil
+            recoveryIssue = result.candidate == nil && result.rejectedCandidate != nil ? .cannotContinue : nil
+            message = nil; pendingResult = nil; activity = .idle
+            guard let value = result.candidate, reconcile() else { return }
+            // Resume the frozen ID/input; saved results never need re-solving.
+            activity = value.pending == nil ? .idle : .unconfirmed
+        } catch {
+            recoveryIssue = .readFailed; canReturnToRecord = false
+            PracticeRecoveryDiagnostics.record(error, stage: "spatial.restore")
+            throw error
         }
-        if repository.unreadableCount > 0 {
-            message = "有\(repository.unreadableCount)条记录暂时无法读取，原记录已保留；可继续其他练习"
-        } else if value == nil && repository.incompatibleCount > 0 {
-            message = "题库或规则已更新，原成绩已保留，请开始新的练习"
-        }
-        guard let value else { return }
-        record = value
-        guard reconcile() else { return }
-        // A frozen attempt resumes under its original ID/input; saved results need no re-solve.
-        activity = value.pending == nil ? .idle : .unconfirmed
     }
     func start(configuration: SpatialQuizConfiguration, bank: SpatialQuizBank.Bank) throws {
-        guard activity == .idle || activity == .unconfirmed else { return }
+        guard recoveryIssue?.permitsNewPractice != false,
+              activity == .idle || activity == .unconfirmed else { return }
         guard bank.manifest.mode == mode, limiter.isPremium || (!configuration.freePractice && !limiter.isLimitReached) else {
             throw SpatialQuizBank.Failure.invalid("今日题数已用完，或当前训练需要Pro")
         }
@@ -53,13 +60,14 @@ final class SpatialQuizSession: ObservableObject {
             throw SpatialQuizBank.Failure.invalid(limiter.quotaError ?? "今日题数已用完")
         }
         do {
-            if var previous = record, previous.status == .active {
+            if var previous = record, previous.status == .active, previous.isCurrentCompatible {
                 previous.status = .ended; previous.pending = nil
                 previous.phase = previous.latestShot == nil ? .aiming : .result
                 try repository.saveAtomically([previous,next]); record = next; onMutation?()
             } else { try commit(next) }
         } catch { limiter.release(questionID: next.current.id); throw error }
         pendingResult = nil; activity = .idle; message = nil
+        recoveryIssue = nil; canReturnToRecord = true
     }
     func savePresentation(bookmark:CameraRig.TrainingBookmark?,elapsed:Double) throws {
         guard ownsRecord,elapsed.isFinite,elapsed>=0,var next=record else { return }
@@ -113,7 +121,10 @@ final class SpatialQuizSession: ObservableObject {
             // Always play the accepted stroke; legacy playsStroke=false is archive-only.
             activity = .playing; message = nil
             return true
-        } catch { message = error.localizedDescription; activity = .saveFailed; return false }
+        } catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "spatial.saveResult")
+            message = "本次成绩未能保存，请重试保存。"; activity = .saveFailed; return false
+        }
     }
     @discardableResult func reconcile() -> Bool {
         guard ownsRecord, let record else { return false }
@@ -141,7 +152,10 @@ final class SpatialQuizSession: ObservableObject {
         if activity == .calculating { activity = .unconfirmed }
         else if [.playing,.replaying,.demonstrating].contains(activity) { playbackFinished() }
     }
-    func invalidateOwner() { record = nil; pendingResult = nil; activity = .idle; message = nil }
+    func invalidateOwner() {
+        record = nil; pendingResult = nil; activity = .idle; message = nil
+        recoveryIssue = nil; canReturnToRecord = false
+    }
     func next(bank: SpatialQuizBank.Bank) throws {
         guard ownsRecord, activity == .idle, var next = record, next.phase == .result, next.currentFirst != nil else { return }
         if next.status != .active { next.phase = .summary;try commit(next);return }
@@ -149,7 +163,8 @@ final class SpatialQuizSession: ObservableObject {
             throw SpatialQuizBank.Failure.invalid("继续不限题练习需要Pro，已完成题目仍可复练")
         }
         guard bank.manifest.mode == mode, next.bankFingerprint == bank.fingerprint else {
-            throw SpatialQuizBank.Failure.invalid("题库已更新，请结束本轮并重新开始")
+            recoveryIssue = .cannotContinue
+            throw Failure.cannotContinue
         }
         if (!next.configuration.freePractice && next.cursor == next.questions.count-1) || limiter.isLimitReached {
             next.status = .completed; next.phase = .summary; try commit(next); return

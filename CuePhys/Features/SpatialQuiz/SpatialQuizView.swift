@@ -29,6 +29,15 @@ struct SpatialQuizView: View {
                 }
             }
         }
+        .overlay {
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-spatialQuiz.probe") {
+                Color.clear.frame(width:1,height:1).accessibilityElement()
+                    .accessibilityLabel("空间练习测试状态").accessibilityValue(vm.diagnostic)
+                    .accessibilityIdentifier(vm.identifier+".probe").allowsHitTesting(false)
+            }
+            #endif
+        }
         .onAppear { vm.limiter.isPremium=subscription.isPremium;vm.attach(context:context) }
         .onChange(of:subscription.isPremium) { _,value in vm.limiter.isPremium=value }
         .onChange(of:owner.ownerKey) { _,_ in vm.ownerChanged() }
@@ -145,9 +154,6 @@ struct SpatialQuizView: View {
                         .accessibilityIdentifier(vm.identifier+".viewport")
                         .accessibilityValue(Text(verbatim:"\(proxy.size.width),\(proxy.size.height)"))
                 }.allowsHitTesting(false)
-                Color.clear.frame(width:1,height:1).accessibilityElement()
-                    .accessibilityLabel("空间练习测试状态").accessibilityValue(vm.diagnostic)
-                    .accessibilityIdentifier(vm.identifier+".probe").allowsHitTesting(false)
             }
             #endif
         }

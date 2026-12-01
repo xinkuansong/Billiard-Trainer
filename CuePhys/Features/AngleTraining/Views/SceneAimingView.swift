@@ -25,6 +25,7 @@ struct SceneAimingView: View {
     @State private var configured = false
     @State private var portrait = false
     @State private var showMenu = false
+    @State private var showGhostMenu = false
     @State private var editingControlLayout = false
     @State private var scenePausedBeforeLayout = false
     @State private var observingCamera = false
@@ -84,7 +85,10 @@ struct SceneAimingView: View {
             Button("调整范围") { vm.showSettings = true }
             Button("结束练习") { vm.finish() }
         } message: { Text(vm.generationError ?? "") }
-        .angleSaveErrorBanner(message: vm.saveErrorMessage) { vm.retryFailedSaves() }
+        .angleSaveErrorBanner(message: vm.canStartFreshCheckpoint ? nil : vm.saveErrorMessage) {
+            vm.retryFailedSaves()
+            if !hasStarted, vm.hasSavedSession { prepareScene(); vm.restoreSession(); hasStarted = true }
+        }
         #if DEBUG
         .overlay(alignment: .topLeading) {
             if ProcessInfo.processInfo.arguments.contains("-trainingMerge.probe") {
@@ -216,7 +220,7 @@ struct SceneAimingView: View {
                     }.fixedSize(horizontal: true, vertical: false)
                         .onPreferenceChange(AngleQuizTitleSize.self) { titleSize = $0 }
                 }, actions: {
-                    Button { showMenu = true } label: {
+                    Button { showGhostMenu = false; showMenu = true } label: {
                         Image(systemName: BTIcon.menuCircle).font(.btTitle2)
                             .frame(width: 44, height: 44)
                             .background { BTHUDControlBackground(shape: Circle()) }
@@ -269,20 +273,32 @@ struct SceneAimingView: View {
             if showMenu {
                 Button { showMenu = false } label: { Color.clear.contentShape(Rectangle()) }
                     .buttonStyle(.plain).accessibilityLabel("关闭菜单").accessibilityIdentifier("angleTraining.dismissMenu")
-                DailyHUDMenuPanel(title: nil, items: quizSettingsItems,
-                    availableSize: CGSize(width: size.width - 2 * side, height: size.height - DailyLayoutMetrics.Panels.top - 8),
-                    onBack: { showMenu = false }, onClose: { showMenu = false }, grouping: .tableRoot)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .padding(.top, DailyLayoutMetrics.Panels.top).padding(.trailing, side + windowControls.right)
+                ZStack(alignment: .topTrailing) {
+                    DailyHUDMenuPanel(title: nil, items: quizSettingsItems,
+                        availableSize: CGSize(width: size.width - 2 * side, height: size.height - DailyLayoutMetrics.Panels.top - 8),
+                        onBack: { showMenu = false }, onClose: { showMenu = false }, grouping: .tableRoot)
+                        .opacity(showGhostMenu ? 0 : 1).allowsHitTesting(!showGhostMenu).accessibilityHidden(showGhostMenu)
+                    if showGhostMenu, let style = pagePreferences.ghostBallStyle {
+                        DailyHUDMenuPanel(title: "假想球",
+                            items: DailyHUDMenuItem.ghostBallChoices(style: style, disabled: controlLayoutBusy) { next in
+                                tablePreferences.setGhostBallStyle(next, for: preferencePage)
+                                vm.scene.tablePreferences?.ghostBallStyle = next
+                            }, availableSize: CGSize(width: size.width - 2 * side, height: size.height - DailyLayoutMetrics.Panels.top - 8),
+                            onBack: { showGhostMenu = false }, onClose: { showMenu = false },
+                            fitsShortOptions: true, explanation: preferencePage.ghostBallReference)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                .padding(.top, DailyLayoutMetrics.Panels.top).padding(.trailing, side + windowControls.right)
             }
         }
         .frame(width: size.width, height: size.height)
         .background {
-            // Daily Clearance's renderer ownership: measure the full window behind
-            // the safe HUD, and keep one SCNView alive as projection/layout changes.
+            // Keep one renderer alive: 2D clips to the measured central stage;
+            // 3D continues to use the whole window behind the HUD.
             GeometryReader { viewport in
                 let fullFrame = viewport.frame(in: .global)
-                let renderFrame = fullFrame
+                let renderFrame = is3D ? fullFrame : (cameraReadableFrame ?? fullFrame)
                 sceneFullscreen
                     .frame(width: renderFrame.width, height: renderFrame.height)
                     .position(x: renderFrame.midX - fullFrame.minX,
@@ -294,6 +310,7 @@ struct SceneAimingView: View {
         }
         .background {
             if usesPhone2DEntry { ScreenAnchoredCarpet(style: preferences.roomStyle, pointsPerMetre: ppm, scene: vm.scene).ignoresSafeArea() }
+            else if !is3D { DailyCarpetBackground(style: preferences.roomStyle, pointsPerMetre: ppm).ignoresSafeArea() }
         }
         .environment(\.colorScheme, .dark).environment(\.dailyHUDControls, true)
         .controlLayoutHost(page: preferencePage, mode: is3D ? .threeD : .twoD, size: size,
@@ -324,7 +341,7 @@ struct SceneAimingView: View {
     }
 
     private var quizSettingsItems: [DailyHUDMenuItem] {
-        let items: [DailyHUDMenuItem] = [.init(id: "angleTraining.display", title: "显示"),
+        var items: [DailyHUDMenuItem] = [.init(id: "angleTraining.display", title: "显示"),
          .init(id: "angleTraining.cameraMode", group: .table, title: "视图", detail: is3D ? "3D" : "2D", segments: ["2D", "3D"],
             disabled: vm.isSaving || vm.cameraTransitionBusy || vm.temporaryTopDownActive || editingControlLayout,
             action: {
@@ -347,6 +364,10 @@ struct SceneAimingView: View {
          }),
          .init(id: "angleTraining.finish", group: .practice, title: "结束练习", action: { showMenu = false; vm.finish() }),
          .init(id: "angleTraining.coverage", group: .practice, title: vm.run.coverage)]
+        if let style = pagePreferences.ghostBallStyle {
+            items.append(.init(id: "menu.ghostBall", group: .diagram, title: "假想球", detail: style.summary,
+                disclosure: true, disabled: controlLayoutBusy, action: { showGhostMenu = true }))
+        }
         return items.filter { $0.id != "controlLayout.open" || preferencePage.usesFreeControlLayout }
     }
 
@@ -533,9 +554,14 @@ struct SceneAimingView: View {
 
     private var settingsContent: some View {
         SceneTrainingSettings(route: is3D ? "scene3D" : "scene2D", configuration: vm.run.configuration,
-            restarting: hasStarted, onStart: { configuration, questions in
+            restarting: hasStarted, recoveryIssue: vm.canStartFreshCheckpoint ? .readFailed : nil,
+            onRetryRecovery: {
+                vm.retryFailedSaves()
+                if !hasStarted, vm.hasSavedSession { prepareScene(); vm.restoreSession(); hasStarted = true }
+            }, onNewRecovery: vm.canStartFreshCheckpoint ? { vm.beginNewCheckpoint() } : nil,
+            onStart: { configuration, questions in
                 prepareScene()
-                vm.startTest(configuration: configuration, questions: questions)
+                guard vm.startTest(configuration: configuration, questions: questions) else { return }
                 hasStarted = true; vm.showSettings = false
                 applyAimingPoseForCurrentQuestion(reason: "settingsConfirm")
             }, onCancel: {

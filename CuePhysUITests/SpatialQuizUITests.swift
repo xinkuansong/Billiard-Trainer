@@ -3,6 +3,7 @@ import UIKit
 
 final class SpatialQuizUITests: XCTestCase {
     private var app:XCUIApplication!
+    private var recordsV79SideCamera = false
     override func setUp() { continueAfterFailure=false }
     override func tearDown() { app?.terminate();XCUIDevice.shared.orientation = .portrait }
     private func element(_ id:String)->XCUIElement { app.descendants(matching:.any).matching(identifier:id).firstMatch }
@@ -101,6 +102,10 @@ final class SpatialQuizUITests: XCTestCase {
     }
     private func cameraEye()->[Double] {
         let text=element("v63.cameraDiagnostics").value as? String ?? ""
+        if recordsV79SideCamera {
+            let attachment=XCTAttachment(string:text)
+            attachment.name="v79-side-eye-read";attachment.lifetime = .keepAlways;add(attachment)
+        }
         return ["twoViewEyeX","twoViewEyeY","twoViewEyeZ"].map { key in
             text.split(separator:" ").first(where:{$0.hasPrefix(key+"=")}).flatMap { Double($0.dropFirst(key.count+1)) } ?? .nan
         }
@@ -111,11 +116,22 @@ final class SpatialQuizUITests: XCTestCase {
             thenDragTo:scene.coordinate(withNormalizedOffset:.init(dx:0.57,dy:0.30)))
     }
     func testThreeSpatialPagesDragOnlyObservesAndRulerKeepsSideCamera() throws {
+        recordsV79SideCamera=true
+        defer { recordsV79SideCamera=false }
         for (title,id) in [("扎杆与跳球","masseJump"),("扎杆练习","massePractice"),("跳球练习","jumpPractice")] {
-            open(title,id:id,reference:false,search:false,extra:["-masseJump.probe"])
+            open(title,id:id,reference:false,search:false,extra:["-masseJump.probe","-v67.cameraBaseline","-v74.cameraTiming"])
+            let input=XCTAttachment(string:probe(id).description+"\n"+renderer().description)
+            input.name="v79-side-input-"+id;input.lifetime = .keepAlways;add(input)
             if id == "massePractice" { XCTAssertEqual(probe(id)["elevation"] as? Double,25) }
             if id == "jumpPractice" { XCTAssertEqual(probe(id)["elevation"] as? Double,45) }
             camera("thirdPerson")
+            let cameraText=try XCTUnwrap(element("v63.cameraDiagnostics").value as? String)
+            let encoded=try XCTUnwrap(cameraText.split(separator:" ").first { $0.hasPrefix("v67Baseline=") })
+            let data=try XCTUnwrap(Data(base64Encoded:String(encoded.dropFirst("v67Baseline=".count))))
+            let baseline=try XCTUnwrap(JSONSerialization.jsonObject(with:data) as? [String:Any])
+            let p01=try XCTUnwrap(baseline["p01"] as? [String:Any])
+            let actual=try XCTUnwrap(p01["state"] as? [String:Any])
+            XCTAssertEqual(actual["view"] as? String,"thirdPerson","A remembered lastAimView is not the active view")
             let yaw=try XCTUnwrap(probe(id)["yaw"] as? Double), before=cameraEye()
             sideSwipe()
             condition("Scene drag must change the third-person eye") { zip(self.cameraEye(),before).contains { abs($0-$1)>0.0001 } }
@@ -197,7 +213,8 @@ final class SpatialQuizUITests: XCTestCase {
     }
     func testBothPagesSuccessfulStrokeReplayDemoAndRetry() throws {
         for (title,id) in [("扎杆练习","massePractice"),("跳球练习","jumpPractice")] {
-            open(title,id:id,reference:true)
+            // Keep the camera/UI fixture stable as the production bank expands.
+            open(title,id:id,reference:true,benchmark:id)
             capture(id+"-reference-input-before-stroke")
             element(id+".strike").tap()
             wait(id) { $0["phase"] as? String == "result" && $0["activity"] as? String == "idle" }
@@ -610,4 +627,69 @@ final class SpatialQuizUITests: XCTestCase {
         try json(reports,"b5-matched-runtime-final")
     }
 
+}
+
+extension SpatialQuizUITests {
+    private func v79SpatialStroke(_ title:String,id:String,mode:String) throws {
+        open(title,id:id,reference:true,search:false,benchmark:mode,extra:["-masseJump.probe","-v67.cameraBaseline","-v79.cameraEvents"])
+        ready(element("shotCamera.firstPerson"));element("shotCamera.firstPerson").tap();camera("firstPerson")
+        capture("v79-"+id+"-ordinary-before")
+        let before=XCTAttachment(string:probe(id).description);before.name="v79-"+id+"-input";before.lifetime = .keepAlways;add(before)
+        ready(element(id+".strike"));element(id+".strike").tap()
+        if id == "masseJump" {
+            wait(id) { $0["phase"] as? String == "ready" && ($0["historyID"] as? String ?? "").isEmpty == false }
+        } else {
+            wait(id) { $0["phase"] as? String == "result" && $0["activity"] as? String == "idle" }
+            XCTAssertEqual(probe(id)["attempts"] as? Int,1)
+        }
+        camera("thirdPerson")
+        let actual = try v79CameraState(in: app)
+        try attachV79CameraState(actual, name: "v79-" + id + "-actual-after")
+        let p01 = try XCTUnwrap(actual["p01"] as? [String: Any])
+        let state = try XCTUnwrap(p01["state"] as? [String: Any])
+        capture("v79-"+id+"-ordinary-after")
+        XCTAssertEqual(state["view"] as? String, "thirdPerson")
+        XCTAssertEqual(actual["playerView"] as? String, "thirdPerson")
+        let events = try XCTUnwrap(actual["v79CameraEvents"] as? [[String:Any]])
+        XCTAssertEqual(events.count, 2)
+        XCTAssertEqual(events.first?["event"] as? String, "begin")
+        let expectedReason = mode == "v79-firstCushion" ? "targetCushion" : mode == "v79-targetRest" ? "targetRest" : "targetPocket"
+        XCTAssertEqual(events.last?["reason"] as? String, expectedReason)
+        let applied = try XCTUnwrap(events.last?["appliedSimulationTimes"] as? [String:Double])
+        let planned = try XCTUnwrap(events.last?["plannedSimulationTime"] as? Double)
+        for target in try XCTUnwrap(events.last?["targets"] as? [String]) {
+            XCTAssertGreaterThanOrEqual(try XCTUnwrap(applied[target]), planned)
+        }
+        XCTAssertEqual(element("shotCamera.thirdPerson").value as? String, "已选中")
+        XCTAssertEqual(element("shotCamera.firstPerson").value as? String, "未选中")
+        try verifyV79PadRotationAndWindow(in: app, page: id)
+        XCTAssertTrue(element(id+".retry").isEnabled)
+    }
+    func testV79FreeFirstCushionNativeEvent() throws { try v79SpatialStroke("扎杆与跳球",id:"masseJump",mode:"v79-firstCushion") }
+    func testV79FreeTargetRestNativeEvent() throws { try v79SpatialStroke("扎杆与跳球",id:"masseJump",mode:"v79-targetRest") }
+    func testV79FreeOrdinaryFirstPersonShot() throws { try v79SpatialStroke("扎杆与跳球",id:"masseJump",mode:"masse") }
+    func testV79MasseOrdinaryFirstPersonShot() throws { try v79SpatialStroke("扎杆练习",id:"massePractice",mode:"masse") }
+    func testV79JumpOrdinaryFirstPersonShot() throws { try v79SpatialStroke("跳球练习",id:"jumpPractice",mode:"jump") }
+    func testV79FreeTemporaryEditCommitsThirdPerson() throws {
+        let id="masseJump"
+        open("扎杆与跳球",id:id,reference:false,search:false,extra:["-masseJump.probe"])
+        ready(element("shotCamera.firstPerson"));element("shotCamera.firstPerson").tap();camera("firstPerson")
+        element("shotCamera.temporaryTopDown").tap();wait(id) { $0["temporaryTopDown"] as? Bool == true }
+        element("shotCamera.temporaryTopDown").tap();wait(id) { $0["temporaryTopDown"] as? Bool == false };camera("firstPerson")
+        element("shotCamera.temporaryTopDown").tap();wait(id) { $0["temporaryTopDown"] as? Bool == true }
+        let ball=try XCTUnwrap((renderer()["balls"] as? [[String:Any]])?.first { $0["key"] as? String == "_1" })
+        XCTAssertEqual(ball["draggable"] as? Bool,true)
+        let point=try XCTUnwrap(ball["screen"] as? [Double]),world=try XCTUnwrap(ball["world"] as? [Double])
+        capture("v79-free-temporary-before")
+        let origin=element("table.scene").coordinate(withNormalizedOffset:.zero)
+        let start=origin.withOffset(.init(dx:point[0],dy:point[1]))
+        start.press(forDuration:0.2,thenDragTo:start.withOffset(.init(dx:80,dy:0)))
+        condition("Actual object ball position must change") {
+            let changed=(self.renderer()["balls"] as? [[String:Any]])?.first { $0["key"] as? String == "_1" }
+            return changed?["world"] as? [Double] != world
+        }
+        capture("v79-free-temporary-edited")
+        element("shotCamera.temporaryTopDown").tap();wait(id) { $0["temporaryTopDown"] as? Bool == false }
+        camera("thirdPerson");capture("v79-free-temporary-committed")
+    }
 }

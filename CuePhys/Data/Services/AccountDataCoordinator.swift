@@ -15,11 +15,15 @@ final class AccountDataCoordinator: ObservableObject {
     private let formationService: CustomFormationSyncService
     private let formationDirectory: URL?
     private var context: ModelContext?
+    // SwiftData contexts do not retain their container on every supported runtime.
+    private var retainedContainer: ModelContainer?
     private var generation: UInt = 0
     private var offeredMigrationUserId: String?
     private var retryTask: Task<Void, Never>?
     private var retryDelay: UInt64 = 5
     private var needsAnotherSync = false
+    private var syncingSessionGeneration: UInt?
+    private var syncingChoiceRevision: UInt?
     private let networkMonitor = NWPathMonitor()
     @Published private(set) var syncingOwnerKey: String?
     @Published private(set) var statusOwnerKey: String?
@@ -59,8 +63,9 @@ final class AccountDataCoordinator: ObservableObject {
     }
 
     func configure(context: ModelContext) {
+        self.retainedContainer = context.container
         self.context = context
-        retryPendingDeletionCleanups()
+        Task { [weak self] in await self?.retryPendingDeletionCleanups() }
     }
 
     /// 云端删号成功后先持久化补偿标记，再进行本地 owner 迁移。
@@ -72,9 +77,16 @@ final class AccountDataCoordinator: ObservableObject {
         persistPendingDeletionCleanupUserIds(ids)
     }
 
+    func preserveDeletedAccountDataAwaitingAdmission(userId: String) async throws {
+        guard let context else { throw AccountDeletionCleanupError.notConfigured }
+        try await TrainingWriteAdmission.perform(in: context.container) {
+            try preserveDeletedAccountDataAsGuest(userId: userId)
+        }
+    }
+
     func preserveDeletedAccountDataAsGuest(userId: String) throws {
         guard let context else { throw AccountDeletionCleanupError.notConfigured }
-        _ = try OwnerTransferService(context: context)
+        _ = try OwnerTransferService(context: ModelContext(context.container), publishingTo: context)
             .transfer(from: OwnerKey.account(userId),
                       to: ownerContext.guestOwnerKey,
                       queuePolicy: .discardSource)
@@ -90,9 +102,9 @@ final class AccountDataCoordinator: ObservableObject {
         Set(defaults.stringArray(forKey: Self.pendingDeletionCleanupKey) ?? [])
     }
 
-    private func retryPendingDeletionCleanups() {
+    private func retryPendingDeletionCleanups() async {
         for userId in pendingDeletionCleanupUserIds.sorted() {
-            try? preserveDeletedAccountDataAsGuest(userId: userId)
+            try? await preserveDeletedAccountDataAwaitingAdmission(userId: userId)
         }
     }
 
@@ -105,6 +117,8 @@ final class AccountDataCoordinator: ObservableObject {
     }
 
     func handleCompletedLogin(userId: String, authState: AuthState, offerGuestMigration: Bool = true) async {
+        // Duplicate identity/foreground events must not restart an in-flight full traversal.
+        if authState.cloudSyncEnabled, isSameSync(userId: userId, authState: authState) { return }
         let operation = beginOperation()
         guard isCurrent(userId: userId, operation: operation, authState: authState),
               let context else { return }
@@ -140,9 +154,13 @@ final class AccountDataCoordinator: ObservableObject {
         let guestOwner = ownerContext.guestOwnerKey
         let accountOwner = OwnerKey.account(userId)
         do {
-            _ = try OwnerTransferService(context: context)
-                .transfer(from: guestOwner, to: accountOwner)
-            try CustomFormationRepository.transfer(from: formationRepository(guestOwner), to: formationRepository(accountOwner))
+            try await TrainingWriteAdmission.perform(in: context.container) {
+                guard authState.canImportGuestData, authState.cloudSyncEnabled,
+                      isCurrent(userId: userId, operation: operation, authState: authState) else { throw CancellationError() }
+                _ = try OwnerTransferService(context: ModelContext(context.container), publishingTo: context)
+                    .transfer(from: guestOwner, to: accountOwner)
+                try CustomFormationRepository.transfer(from: formationRepository(guestOwner), to: formationRepository(accountOwner))
+            }
         } catch {
             authState.errorMessage = "本机数据迁移失败，尚未上传，请稍后重试"
             return
@@ -172,7 +190,7 @@ final class AccountDataCoordinator: ObservableObject {
         // 有迁移选择尚未完成时，前台激活同样不得绕过同意门禁。
         guard !authState.pendingMigration && !authState.showMigrationPrompt else { return }
         // 前台事件不能作废尚在下载的全量恢复。
-        guard syncingOwnerKey != OwnerKey.account(userId) else { return }
+        guard !isSameSync(userId: userId, authState: authState) else { return }
         let operation = beginOperation()
         await pushThenPull(userId: userId, mode: mode,
                            operation: operation, authState: authState)
@@ -185,6 +203,8 @@ final class AccountDataCoordinator: ObservableObject {
         guard isCurrent(userId: userId, operation: operation, authState: authState) else { return }
         let ownerKey = OwnerKey.account(userId)
         syncingOwnerKey = ownerKey
+        syncingSessionGeneration = authState.sessionGeneration
+        syncingChoiceRevision = authState.syncChoiceRevision
         statusOwnerKey = ownerKey
         statusMessage = "正在同步训练数据和自定义球形…"
         authState.errorMessage = nil
@@ -240,12 +260,13 @@ final class AccountDataCoordinator: ObservableObject {
         if ProcessInfo.processInfo.arguments.contains("-v53.authenticatedProfileFixture") { return nil }
         #endif
         let choiceRevision = authState.syncChoiceRevision
+        let session = authState.sessionGeneration
         return await SyncRestoreService.shared.restore(
             userId: userId,
             mode: mode,
             expectedOwnerContext: ownerContext,
             shouldContinue: {
-                authState.syncChoiceRevision == choiceRevision && authState.cloudSyncEnabled && self.isCurrent(userId: userId, operation: operation, authState: authState)
+                authState.sessionGeneration == session && authState.syncChoiceRevision == choiceRevision && authState.cloudSyncEnabled && self.isCurrent(userId: userId, operation: operation, authState: authState)
             }
         )
     }
@@ -255,9 +276,16 @@ final class AccountDataCoordinator: ObservableObject {
     }
 
     private func beginOperation() -> UInt {
+        SyncRestoreService.shared.cancelActiveRestores()
         generation &+= 1
         syncingOwnerKey = nil
         return generation
+    }
+
+    private func isSameSync(userId: String, authState: AuthState) -> Bool {
+        syncingOwnerKey == OwnerKey.account(userId) &&
+            syncingSessionGeneration == authState.sessionGeneration &&
+            syncingChoiceRevision == authState.syncChoiceRevision
     }
 
     private func isCurrent(userId: String, operation: UInt, authState: AuthState) -> Bool {

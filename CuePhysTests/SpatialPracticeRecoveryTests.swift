@@ -266,6 +266,154 @@ final class SpatialPracticeArchiveTests:XCTestCase {
         for _ in 0..<1000 where archive.pendingHistory {try await Task.sleep(for:.milliseconds(10))}
         XCTAssertFalse(archive.pendingHistory)
     }
+    private func cleanupSettled(_ archive:SpatialPracticeArchive) async throws {
+        for _ in 0..<1000 where archive.pendingCleanup { try await Task.sleep(for:.milliseconds(10)) }
+        XCTAssertFalse(archive.pendingCleanup)
+    }
+    func testSettledShotSurvivesImmediateExitAndReopenWithoutBlocking() async throws {
+        let suite = "settled-exit-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        let archive = SpatialPracticeArchive(defaults: defaults, root: root)
+        _ = archive.begin(owner: "A")
+        let accepted = shot(samples: 12000)
+        let record = R(board: accepted.after, input: .init(elevation: 37), lastShot: accepted)
+        archive.save(record)
+        archive.end(preservingSettledShot: true)
+        let reopened = SpatialPracticeArchive(defaults: defaults, root: root)
+        let restored = try XCTUnwrap(reopened.begin(owner: "A"))
+        XCTAssertEqual(restored.lastShot?.id, accepted.id)
+        XCTAssertEqual(restored.input, record.input); XCTAssertEqual(restored.board, record.board)
+        try await settled(reopened)
+        XCTAssertEqual(reopened.committedHistoryID, accepted.id)
+        reopened.end()
+        let disk = SpatialPracticeArchive(defaults: defaults, root: root)
+        XCTAssertEqual(disk.begin(owner: "A")?.lastShot?.id, accepted.id)
+        disk.end()
+    }
+
+    func testSettledExitCannotOverwriteAReopenedClearedBoard() async throws {
+        let suite = "settled-exit-clear-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        let archive = SpatialPracticeArchive(defaults: defaults, root: root)
+        _ = archive.begin(owner: "A")
+        let accepted = shot(samples: 12000)
+        archive.save(R(board: accepted.after, input: .init(), lastShot: accepted))
+        archive.end(preservingSettledShot: true)
+        // Reuse the same object as resumeTeachingActivity does: its token is the
+        // same, so request identity must reject the old completion as well.
+        XCTAssertEqual(archive.begin(owner: "A")?.lastShot?.id, accepted.id)
+        archive.save(R(board: [:], input: .init(elevation: 41), lastShot: nil))
+        try await Task.sleep(for: .milliseconds(150))
+        let restored = try XCTUnwrap(archive.begin(owner: "A"))
+        XCTAssertNil(restored.lastShot); XCTAssertTrue(restored.board.isEmpty)
+        XCTAssertEqual(restored.input.elevation, 41)
+        try await cleanupSettled(archive); archive.end()
+    }
+    func testSettledExitFinishesAfterWriterReleaseAndKeepsOwnersIsolated() async throws {
+        let suite = "settled-exit-owner-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        let accepted = shot(samples: 12000)
+        var archive: SpatialPracticeArchive? = SpatialPracticeArchive(defaults: defaults, root: root)
+        _ = archive?.begin(owner: "A")
+        archive?.save(R(board: accepted.after, input: .init(elevation: 37), lastShot: accepted))
+        archive?.end(preservingSettledShot: true); archive = nil
+        let other = SpatialPracticeArchive(defaults: defaults, root: root)
+        _ = other.begin(owner: "B"); other.save(R(board: [:], input: .init(elevation: 62)))
+        func durableID() -> String? {
+            guard let bytes = defaults.data(forKey: "spatialPractice.v2.A"),
+                  let object = try? PropertyListSerialization.propertyList(from: bytes, format: nil) as? [String: Any] else { return nil }
+            return object["historyID"] as? String
+        }
+        for _ in 0..<1000 where durableID() != accepted.id.uuidString { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(durableID(), accepted.id.uuidString)
+        XCTAssertEqual(other.begin(owner: "B")?.input.elevation, 62)
+        XCTAssertEqual(other.begin(owner: "A")?.lastShot?.id, accepted.id)
+        other.end()
+    }
+    func testMigratedLegacyReplayCopiesRetireOnlyAfterCurrentShotIsDurable() async throws {
+        let suite = "replay-legacy-retire-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        let legacy = R(board: shot().before, input: .init(), lastShot: shot(samples: 12000))
+        let bytes = try PropertyListEncoder().encode(legacy)
+        defaults.set(bytes, forKey: "spatialPractice.v1.A")
+        let archive = SpatialPracticeArchive(defaults: defaults, root: root)
+        XCTAssertEqual(archive.begin(owner: "A")?.lastShot?.id, legacy.lastShot?.id)
+        XCTAssertEqual(defaults.data(forKey: "spatialPractice.v1.A"), bytes)
+        try await settled(archive)
+        XCTAssertEqual(archive.committedHistoryID, legacy.lastShot?.id)
+        XCTAssertNil(defaults.data(forKey: "spatialPractice.v1.A"))
+        XCTAssertNil(defaults.data(forKey: "spatialPractice.v1.A.preserved"))
+        let restored = try XCTUnwrap(archive.begin(owner: "A")?.lastShot)
+        XCTAssertEqual(restored.id, legacy.lastShot?.id)
+        XCTAssertEqual(restored.paths.values.first?.count, 12000)
+        archive.end()
+    }
+
+    func testPreparedButUncommittedReplayIsRemovedWhenBoardIsReset() async throws {
+        let suite = "replay-prepared-reset-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        let archive = SpatialPracticeArchive(defaults: defaults, root: root)
+        _ = archive.begin(owner: "A"); defer { archive.end() }
+        let accepted = shot(samples: 12000)
+        let cleared = R(board: accepted.before, input: .init(), lastShot: nil)
+        archive.save(cleared)
+        archive.prepare(accepted); try await settled(archive)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: archive.historyURL(accepted.id).path))
+        XCTAssertNil(archive.committedHistoryID)
+        archive.save(cleared); try await cleanupSettled(archive)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: archive.historyURL(accepted.id).path))
+        XCTAssertNil(archive.begin(owner: "A")?.lastShot)
+    }
+
+    func testClearingLastShotRemovesExpiredFileAfterSavingDraft() async throws {
+        let suite="v78-archive-clear-"+UUID().uuidString
+        let defaults=try XCTUnwrap(UserDefaults(suiteName:suite));defer {defaults.removePersistentDomain(forName:suite)}
+        let root=FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        defer {if FileManager.default.fileExists(atPath:root.path) {do {try FileManager.default.removeItem(at:root)} catch {XCTFail("Cleanup: \(error)")}}}
+        let archive=SpatialPracticeArchive(defaults:defaults,root:root)
+        _=archive.begin(owner:"A");defer {archive.end()}
+        let accepted=shot();var record=R(board:accepted.after,input:.init(elevation:32),lastShot:accepted)
+        archive.save(record);try await settled(archive);try await cleanupSettled(archive)
+        let file=archive.historyURL(accepted.id)
+        XCTAssertTrue(FileManager.default.fileExists(atPath:file.path))
+        record.lastShot=nil;archive.save(record);try await cleanupSettled(archive)
+        XCTAssertFalse(FileManager.default.fileExists(atPath:file.path))
+        let restored=try XCTUnwrap(archive.begin(owner:"A"))
+        XCTAssertNil(restored.lastShot);XCTAssertEqual(restored.board,record.board);XCTAssertEqual(restored.input,record.input)
+    }
+    func testValidDraftReclaimsOnlyRecognizableUnreferencedOwnerFiles() async throws {
+        let suite="v78-archive-orphan-"+UUID().uuidString
+        let defaults=try XCTUnwrap(UserDefaults(suiteName:suite));defer {defaults.removePersistentDomain(forName:suite)}
+        let root=FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        defer {if FileManager.default.fileExists(atPath:root.path) {do {try FileManager.default.removeItem(at:root)} catch {XCTFail("Cleanup: \(error)")}}}
+        let archive=SpatialPracticeArchive(defaults:defaults,root:root),other=SpatialPracticeArchive(defaults:defaults,root:root)
+        _=archive.begin(owner:"A");_=other.begin(owner:"B");defer {archive.end();other.end()}
+        let accepted=shot(),otherShot=shot(),orphan=shot()
+        archive.save(R(board:accepted.after,input:.init(),lastShot:accepted))
+        other.save(R(board:otherShot.after,input:.init(),lastShot:otherShot))
+        try await settled(archive);try await settled(other);try await cleanupSettled(archive);try await cleanupSettled(other)
+        let currentURL=archive.historyURL(accepted.id),otherURL=other.historyURL(otherShot.id),orphanURL=archive.historyURL(orphan.id)
+        let currentData=try Data(contentsOf:currentURL),otherData=try Data(contentsOf:otherURL)
+        try PropertyListEncoder().encode(orphan).write(to:orphanURL,options:.atomic)
+        let unknownURL=archive.historyURL(UUID()),unknown=Data("unknown legacy format".utf8)
+        try unknown.write(to:unknownURL,options:.atomic)
+        XCTAssertEqual(archive.begin(owner:"A")?.lastShot?.id,accepted.id)
+        try await cleanupSettled(archive)
+        XCTAssertFalse(FileManager.default.fileExists(atPath:orphanURL.path))
+        XCTAssertEqual(try Data(contentsOf:currentURL),currentData)
+        XCTAssertEqual(try Data(contentsOf:otherURL),otherData)
+        XCTAssertEqual(try Data(contentsOf:unknownURL),unknown)
+    }
     func testImmutableHistorySmallDraftAndRealWriteFailureRetry() async throws {
         let suite="v66-archive-"+UUID().uuidString
         let defaults=try XCTUnwrap(UserDefaults(suiteName:suite));defer {defaults.removePersistentDomain(forName:suite)}
@@ -373,5 +521,221 @@ final class SpatialPracticeArchiveTests:XCTestCase {
         XCTAssertNil(restored.lastShot);XCTAssertNotNil(message)
         XCTAssertEqual(defaults.data(forKey:key+".unreadable"),originalDraft)
         XCTAssertEqual(try Data(contentsOf:file),malformed)
+    }
+}
+
+@MainActor
+final class V79SpatialFreeCameraTests: XCTestCase {
+    private func withTable(_ body: (SpatialPracticeViewModel) async throws -> Void) async throws {
+        let suite = "v79-space-camera-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        let vm = SpatialPracticeViewModel(defaults: defaults, ownerContext: CurrentOwnerContext(defaults: defaults), archiveRoot: root)
+        vm.setupScene()
+        defer { vm.suspendTeachingActivity(); defaults.removePersistentDomain(forName: suite) }
+        vm.scene.cameraRig?.viewportSize = .init(width: 874, height: 402)
+        vm.setCameraMode(.perspective3D); vm.cameraTransitionBusy = false
+        vm.clear()
+        let y = BTTablePhysics.surfaceY + BallPhysics.radius
+        vm.place(PositionPlayBall.cueKey, at: .init(-0.5, y, 0))
+        vm.place("_1", at: .init(0.2, y, 0))
+        vm.updateInput { $0.yaw = 0; $0.speed = 0.8; $0.elevation = 0; $0.spinX = 0; $0.spinY = 0 }
+        let deadline = Date().addingTimeInterval(90)
+        while vm.previewShot == nil && Date() < deadline { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertNotNil(vm.previewShot); XCTAssertTrue(vm.canStrike)
+        try await body(vm)
+    }
+    func testFormalFreeMasseBenchmarkPotKeepsActualThirdPersonSelection() async throws {
+        try await withTable { vm in
+            let question = try XCTUnwrap(SpatialQuizBank.load(.masse).questions.first)
+            let board = SpatialQuizInstance(question).board
+            vm.clear()
+            for key in board.keys.sorted() { vm.place(key, at: try XCTUnwrap(board[key]).position.scene) }
+            vm.selectTarget(key: question.board.targetName)
+            vm.updateInput { $0 = question.reference.spatialInput }
+            let deadline = Date().addingTimeInterval(90)
+            while vm.previewShot == nil && Date() < deadline { try await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertNotNil(vm.previewShot); XCTAssertTrue(vm.canStrike)
+            let plan = try await verifyV79OrdinaryPlayback(vm, strike: vm.strike, settled: { !vm.busy })
+            XCTAssertEqual(plan.reason, .targetPocket)
+            XCTAssertEqual(vm.scene.cameraRig?.playerView, .thirdPerson)
+        }
+    }
+    func testOrdinaryStrokeUsesActualAppliedClock() async throws {
+        try await withTable { vm in
+            let plan = try await verifyV79OrdinaryPlayback(vm, strike: vm.strike, settled: { !vm.busy })
+            XCTAssertTrue(plan.targets.contains("_1"))
+            XCTAssertNotNil(vm.record.lastShot)
+        }
+    }
+    func testTemporaryEditDefaultsThirdPersonAndNoOpRestoresFirst() async throws {
+        try await withTable { vm in
+            let rig = try XCTUnwrap(vm.scene.cameraRig)
+            XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+            vm.beginTemporaryTopDown(); vm.endTemporaryTopDown()
+            for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+            XCTAssertEqual(rig.playerView, .firstPerson)
+            vm.beginTemporaryTopDown()
+            let node = try XCTUnwrap(vm.scene.allBallNodes["_1"])
+            vm.dragBegan(node: node)
+            vm.dragMoved(node: node, worldPosition: node.position + SCNVector3(0, 0, 0.1))
+            vm.dragEnded(node: node)
+            vm.endTemporaryTopDown()
+            for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+            XCTAssertEqual(rig.playerView, .thirdPerson)
+            XCTAssertEqual(vm.record.board["_1"]?.position.z ?? 0, 0.1, accuracy: 0.0001)
+        }
+    }
+}
+
+
+extension V79SpatialFreeCameraTests {
+    func testCueOnlyEditAndRestoredInputAndCancel() async throws {
+        try await withTable { vm in
+            let rig=try XCTUnwrap(vm.scene.cameraRig)
+            XCTAssertTrue(vm.requestPlayerView(.firstPerson,animated:false))
+            let before=try XCTUnwrap(vm.scene.allBallNodes["_1"]).position
+            vm.beginTemporaryTopDown()
+            vm.place("_1",at:before+SCNVector3(0,0,0.1));vm.place("_1",at:before)
+            vm.endTemporaryTopDown()
+            for _ in 0..<600 { rig.update(deltaTime:1/120) }
+            XCTAssertEqual(rig.playerView,.firstPerson)
+            vm.beginTemporaryTopDown();vm.removeFromTable("_1");vm.endTemporaryTopDown()
+            for _ in 0..<600 { rig.update(deltaTime:1/120) }
+            XCTAssertEqual(rig.playerView,.thirdPerson)
+            XCTAssertNil(vm.selectedTargetKey);XCTAssertNotNil(vm.currentPlayerAim)
+            XCTAssertTrue(vm.requestPlayerView(.firstPerson,animated:false))
+            vm.beginTemporaryTopDown()
+            let cue=try XCTUnwrap(vm.scene.cueBallNode)
+            vm.place(PositionPlayBall.cueKey,at:cue.position+SCNVector3(0,0,0.1))
+            vm.cancelTemporaryTopDown()
+            for _ in 0..<600 { rig.update(deltaTime:1/120) }
+            XCTAssertEqual(rig.playerView,.firstPerson)
+            XCTAssertNil(vm.teachingCameraDecision?.pending)
+        }
+    }
+    func testEmptyShotUsesCompletionBarrierWithoutAnimatingStaticObject() async throws {
+        try await withTable { vm in
+            vm.updateInput { $0.yaw = .pi; $0.speed = 0.3 }
+            let deadline=Date().addingTimeInterval(90)
+            while vm.previewShot == nil && Date()<deadline { try await Task.sleep(for:.milliseconds(10)) }
+            let shot=try XCTUnwrap(vm.previewShot),samples=try XCTUnwrap(vm.previewShot?.paths["_1"])
+            let first=try XCTUnwrap(samples.first)
+            XCTAssertTrue(samples.allSatisfy { SpatialPracticeRecord.samePresentation(first,$0) })
+            let plan=try await verifyV79OrdinaryPlayback(vm,strike:vm.strike,settled:{ !vm.busy },staticBallNames:["_1"])
+            XCTAssertEqual(plan.reason,.shotEnd);XCTAssertEqual(plan.time,shot.duration)
+            XCTAssertFalse(vm.scene.allBallNodes["_1"]?.hasActions ?? true)
+        }
+    }
+    func testFormal2DAndBreakExcludeAutomaticPlan() async throws {
+        try await withTable { vm in
+            try await verifyV79Formal2DPlayback(vm,strike:vm.strike,playing:{ vm.phase == .playing },settled:{ !vm.busy })
+            vm.retry();vm.setCameraMode(.perspective3D);vm.cameraTransitionBusy=false
+            vm.prepareBreak(ballCount:4,seed:17)
+            XCTAssertTrue(vm.isBreakMode)
+            let deadline=Date().addingTimeInterval(90)
+            while vm.previewShot == nil && Date()<deadline { try await Task.sleep(for:.milliseconds(10)) }
+            XCTAssertNotNil(vm.previewShot)
+            let rig=try XCTUnwrap(vm.scene.cameraRig)
+            XCTAssertTrue(vm.requestPlayerView(.firstPerson,animated:false))
+            let renderer=SCNRenderer(device:MTLCreateSystemDefaultDevice(),options:nil)
+            renderer.scene=vm.scene;renderer.pointOfView=vm.scene.cameraNode
+            vm.strike()
+            let end=Date().addingTimeInterval(90)
+            var sawRolling=false
+            while vm.busy && Date()<end {
+                _=renderer.snapshot(atTime:CACurrentMediaTime(),with:.init(width:64,height:64),antialiasingMode:.none)
+                sawRolling = sawRolling || rig.p01RollingShot != nil
+                XCTAssertNil(rig.ordinaryShotCameraPlayback)
+                try await Task.sleep(for:.milliseconds(16))
+            }
+            XCTAssertTrue(sawRolling);XCTAssertFalse(vm.busy)
+            XCTAssertEqual(rig.ordinaryShotCameraRequestCount,0)
+        }
+    }
+    func testRollingManualChoicePauseAndCancellationRetireOldFrames() async throws {
+        try await withTable { vm in
+            let rig=try XCTUnwrap(vm.scene.cameraRig)
+            let renderer=SCNRenderer(device:MTLCreateSystemDefaultDevice(),options:nil)
+            renderer.scene=vm.scene;renderer.pointOfView=vm.scene.cameraNode
+            for cancel in [false,true] {
+                if vm.record.lastShot != nil { vm.retry() }
+                vm.cameraTransitionBusy=false
+                let ready=Date().addingTimeInterval(90)
+                while vm.previewShot == nil && Date()<ready { try await Task.sleep(for:.milliseconds(10)) }
+                XCTAssertNotNil(vm.previewShot)
+                XCTAssertTrue(vm.requestPlayerView(.firstPerson,animated:false));vm.strike()
+                var playback:ShotCameraTransitionPlayback?
+                let end=Date().addingTimeInterval(90)
+                while playback == nil && vm.busy && Date()<end {
+                    _=renderer.snapshot(atTime:CACurrentMediaTime(),with:.init(width:64,height:64),antialiasingMode:.none)
+                    playback=rig.ordinaryShotCameraPlayback
+                    try await Task.sleep(for:.milliseconds(10))
+                }
+                let captured=try XCTUnwrap(playback)
+                vm.scene.isPaused=true
+                let clock=captured.appliedSimulationTimes
+                for _ in 0..<6 {
+                    _=renderer.snapshot(atTime:CACurrentMediaTime(),with:.init(width:64,height:64),antialiasingMode:.none)
+                    try await Task.sleep(for:.milliseconds(10))
+                }
+                XCTAssertEqual(captured.appliedSimulationTimes,clock)
+                if cancel {
+                    vm.suspendTeachingActivity()
+                    let board=vm.scene.allBallNodes.mapValues { $0.simdPosition }
+                    for _ in 0..<6 {
+                        _=renderer.snapshot(atTime:CACurrentMediaTime(),with:.init(width:64,height:64),antialiasingMode:.none)
+                        try await Task.sleep(for:.milliseconds(10))
+                    }
+                    for (key,point) in board { XCTAssertEqual(vm.scene.allBallNodes[key]?.simdPosition,point) }
+                } else {
+                    XCTAssertTrue(vm.requestPlayerView(.firstPerson,animated:false))
+                    vm.scene.isPaused=false
+                    while vm.busy && Date()<end {
+                        _=renderer.snapshot(atTime:CACurrentMediaTime(),with:.init(width:64,height:64),antialiasingMode:.none)
+                        rig.update(deltaTime:1/60)
+                        try await Task.sleep(for:.milliseconds(16))
+                    }
+                    XCTAssertFalse(vm.busy)
+                }
+                XCTAssertFalse(captured.isPending)
+                XCTAssertEqual(rig.ordinaryShotCameraRequestCount+rig.ordinaryShotCameraMergedCount,0)
+            }
+        }
+    }
+}
+
+extension V79SpatialFreeCameraTests {
+    func testTargetSettlesBeforeCueUsesTargetClock() async throws {
+        try await withTable { vm in
+            vm.clear()
+            let y=BTTablePhysics.surfaceY+BallPhysics.radius
+            vm.place(PositionPlayBall.cueKey,at:.init(0,y,0.35));vm.place("_1",at:.init(0,y,-0.1))
+            vm.updateInput { $0.yaw=atan2(-1,0.1);$0.speed=0.6;$0.elevation=0;$0.spinX=0;$0.spinY=0 }
+            let deadline=Date().addingTimeInterval(90)
+            while vm.previewShot == nil && Date()<deadline { try await Task.sleep(for:.milliseconds(10)) }
+            let shot=try XCTUnwrap(vm.previewShot)
+            let plan=try await verifyV79OrdinaryPlayback(vm,strike:vm.strike,settled:{ !vm.busy })
+            XCTAssertEqual(plan.targets,["_1"]);XCTAssertEqual(plan.reason,.targetRest)
+            XCTAssertLessThan(plan.time,shot.duration)
+        }
+    }
+    func testFlyoutIsNotPocketAndFallsBackAtActualShotEnd() async throws {
+        try await withTable { vm in
+            vm.clear()
+            let y=BTTablePhysics.surfaceY+BallPhysics.radius
+            vm.place(PositionPlayBall.cueKey,at:.init(1,y,0));vm.place("_1",at:.init(-1,y,0.3))
+            vm.updateInput { $0.yaw=0;$0.speed=8;$0.elevation=50;$0.spinX=0;$0.spinY=0 }
+            let deadline=Date().addingTimeInterval(90)
+            while vm.previewShot == nil && Date()<deadline { try await Task.sleep(for:.milliseconds(10)) }
+            let shot=try XCTUnwrap(vm.previewShot)
+            XCTAssertTrue(["outside","escaped"].contains(shot.after[PositionPlayBall.cueKey]?.disposition ?? ""))
+            let samples=try XCTUnwrap(shot.paths["_1"]),first=try XCTUnwrap(shot.paths["_1"]?.first)
+            XCTAssertTrue(samples.allSatisfy { SpatialPracticeRecord.samePresentation(first,$0) })
+            let plan=try await verifyV79OrdinaryPlayback(vm,strike:vm.strike,settled:{ !vm.busy },staticBallNames:["_1"])
+            XCTAssertEqual(plan.reason,.shotEnd);XCTAssertEqual(plan.time,shot.duration)
+            XCTAssertEqual(vm.record.lastShot?.id,shot.id)
+            XCTAssertEqual(vm.record.board[PositionPlayBall.cueKey]?.disposition,"bed")
+        }
     }
 }

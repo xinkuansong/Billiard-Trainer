@@ -52,6 +52,7 @@ private struct LessonCardAnchorKey: PreferenceKey {
 struct PlanDetailView: View {
     let planId: String
     let ownerKey: String
+    @State private var trainingWriteAction = TrainingForegroundAction()
     @StateObject private var profile: OwnerProfileStore
 
     init(planId: String, ownerKey: String = DeviceGuestIdentity.ownerKey()) {
@@ -816,6 +817,10 @@ struct PlanDetailView: View {
     }
 
     private func addSelectionToToday(_ plan: OfficialPlan) {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { addSelectionToToday(plan) }
+            return
+        }
         let descriptor = FetchDescriptor<UserActivePlan>(
             predicate: #Predicate { $0.ownerKey == ownerKey }
         )
@@ -1033,12 +1038,16 @@ struct PlanDetailView: View {
                 modelContext.insert(session)
             }
         }
-        try? modelContext.save()
+        try? modelContext.saveTrainingChanges()
     }
 
     // MARK: - Activate Plan
 
     private func activatePlan() {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { activatePlan() }
+            return
+        }
         guard let plan else { return }
         let target: UserActivePlan
         do {

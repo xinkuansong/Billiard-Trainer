@@ -190,7 +190,9 @@ struct KickPracticeRecord: Codable, Identifiable {
         isCompatible && judgementVersion == 4 && bankFingerprint == KickBankStore.fingerprint
     }
     var isCompatible: Bool {
-        version == Self.payloadVersion && questions.indices.contains(cursor) && draftInput.isValid
+        version == Self.payloadVersion
+            && (status != .active || latestShot?.physical.replayDiscarded != true)
+            && questions.indices.contains(cursor) && draftInput.isValid
             && Set(questions.map(\.id)).count == questions.count
             && Set(attempts.map(\.questionID)).count == attempts.count
             && attempts.allSatisfy { a in questions.contains { $0.id == a.questionID } }
@@ -200,7 +202,7 @@ struct KickPracticeRecord: Codable, Identifiable {
     }
     private static let magic = Data([0x4b, 0x50, 0x30, 0x31])
     func encodedPayload() throws -> Data {
-        Self.magic + (try (JSONEncoder().encode(self) as NSData).compressed(using: .lzfse) as Data)
+        Self.magic + (try (JSONEncoder().encode(retainingRequiredReplays) as NSData).compressed(using: .lzfse) as Data)
     }
     static func decodePayload(_ data: Data) throws -> Self {
         guard data.starts(with: magic) else { throw KickBankStore.Failure.invalid("记录版本") }

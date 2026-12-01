@@ -35,13 +35,13 @@ final class ThreeBallPracticeUITests: XCTestCase {
             start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: bounded)))
         }
     }
-    private func open(_ is3D: Bool, animated: Bool = false, largeText: Bool = false) throws {
+    private func open(_ is3D: Bool, animated: Bool = false, largeText: Bool = false, cameraAudit: Bool = false) throws {
         requestedView = (is3D ? "3D" : "2D") + "三球走位"
         XCUIDevice.shared.orientation = .portrait
         app = XCUIApplication.launchClean(extraArgs: ["-v50.inMemoryStore", "-freeLayout.ephemeral", "-forcePremium",
             "-threeBall.probe", "-threeBall.fixedSeed", "-3dDrag.probe", "-AppleInterfaceStyle", is3D ? "Dark" : "Light"]
-            + (largeText ? ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] : []) + (is3D ? ["-pro.route=mergeThree3D"] : []))
-        if !is3D {
+            + (largeText ? ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] : []) + (is3D && !cameraAudit ? ["-pro.route=mergeThree3D"] : []) + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline"] : []))
+        if !is3D || cameraAudit {
         app.switchTab(.angle); app.buttons["angleHomeTab_走位"].tap()
         let entry = app.buttons["三球走位"]
         revealEntry(entry)
@@ -80,7 +80,7 @@ final class ThreeBallPracticeUITests: XCTestCase {
             node("threeBall.dismissMenu").tap()
         }
         XCTAssertEqual(try probe()["view"] as? String, expectedView)
-        if is3D { ready(app.buttons["dailyClearance.observeTable"]); app.buttons["dailyClearance.observeTable"].tap() }
+        if is3D && !cameraAudit { ready(app.buttons["dailyClearance.observeTable"]); app.buttons["dailyClearance.observeTable"].tap() }
         capture("threeBall-await-pocket-\(is3D)")
     }
     private func selectPocket(_ index: Int) throws {
@@ -103,6 +103,61 @@ final class ThreeBallPracticeUITests: XCTestCase {
             overview.tap()
         }
     }
+    func testV79FirstPersonOrdinaryShotReturnsThirdPerson() throws {
+        try open(true, animated: true, cameraAudit: true); try selectPocket(1)
+        try v79VerifyOrdinaryShot(in: app, page: "threeBall", strike: {
+            self.ready(self.app.buttons["threeBall.strike"]); self.app.buttons["threeBall.strike"].tap()
+        }, settled: {
+            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let p = try? self.probe() else { return false }
+                return p["phase"] as? String == "result" || (p["stage"] as? Int == 1 && p["phase"] as? String == "aiming")
+            }, object: nil)], timeout: 120), .completed)
+        })
+    }
+    func testV79BothStagesReturnThirdPersonWithoutChangingFirstAnswer() throws {
+        try open(true, cameraAudit: true); try selectPocket(5)
+        try v79VerifyOrdinaryShot(in: app, page: "threeBall-firstStage", strike: {
+            self.ready(self.app.buttons["threeBall.strike"]); self.app.buttons["threeBall.strike"].tap()
+        }, settled: {
+            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let state = try? self.probe() else { return false }
+                return state["stage"] as? Int == 1 && state["phase"] as? String == "aiming"
+            }, object: nil)], timeout: 120), .completed)
+        })
+        let first = try probe()
+        XCTAssertEqual(first["attempts"] as? Int, 1)
+        try selectPocket(1)
+        try v79VerifyOrdinaryShot(in: app, page: "threeBall-secondStage", strike: {
+            self.ready(self.app.buttons["threeBall.strike"]); self.app.buttons["threeBall.strike"].tap()
+        }, settled: { self.phase("result") })
+        let last = try probe()
+        XCTAssertEqual(last["stage"] as? Int, 1)
+        XCTAssertEqual(last["attempts"] as? Int, 2)
+        XCTAssertEqual(last["firstScore"] as? Double, first["firstScore"] as? Double)
+        XCTAssertEqual(last["quota"] as? Int, first["quota"] as? Int)
+        XCTAssertEqual(last["ballNumber"] as? Int, first["ballNumber"] as? Int)
+    }
+
+    func testV79TemporaryPlanPocketFramesCurrentShot() throws {
+        try open(true, cameraAudit: true)
+        ready(app.buttons["shotCamera.firstPerson"]); app.buttons["shotCamera.firstPerson"].tap()
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (try? self.v79CameraState(in: self.app)["playerView"] as? String) == "firstPerson"
+        }, object: nil)], timeout: 10), .completed)
+        capture("v79-threeBall-plan-before")
+        let before = try probe()
+        try selectPocket(1)
+        _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (try? self.v79CameraState(in: self.app)["playerView"] as? String) == "thirdPerson"
+        }, object: nil)], timeout: 5)
+        capture("v79-threeBall-plan-pocket-submitted")
+        let camera = try v79CameraState(in: app)
+        try attachV79CameraState(camera, name: "threeBall-v79-plan-camera")
+        XCTAssertEqual(camera["playerView"] as? String, "thirdPerson")
+        XCTAssertEqual(try probe()["ballNumber"] as? Int, before["ballNumber"] as? Int)
+        XCTAssertEqual(try probe()["stage"] as? Int, before["stage"] as? Int)
+    }
+
     func testGeometryReference2D() throws { try geometryReference(false) }
     func testGeometryReference3D() throws { try geometryReference(true) }
     private func geometryReference(_ is3D: Bool) throws {

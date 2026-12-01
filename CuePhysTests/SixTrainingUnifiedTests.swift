@@ -6,6 +6,18 @@ import SwiftData
 @MainActor
 final class SixTrainingUnifiedTests: XCTestCase {
 
+    private func waitForAccuracy(_ vm: AccuracyPracticeViewModel, playing: Bool = false,
+                                 file: StaticString = #filePath, line: UInt = #line) async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(20))
+        while playing ? vm.phase != .playing : vm.isBusy {
+            if ContinuousClock.now >= deadline {
+                XCTFail("Accuracy action did not settle: \(vm.phase)", file: file, line: line)
+                throw CancellationError()
+            }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+
     func testAccuracySpinSettingsMutualExclusionPersistenceAndLegacyMigration() throws {
         var settings = SceneTrainingConfiguration()
         XCTAssertTrue(settings.allowsManualVerticalSpin); XCTAssertTrue(settings.allowsManualSideSpin)
@@ -105,6 +117,7 @@ final class SixTrainingUnifiedTests: XCTestCase {
                     settings.allowsManualVerticalSpin = vertical; settings.allowsManualSideSpin = side
                     questions[0].exactTip = .init(x: 0.1, y: 0.2)
                     vm.start(settings, prepared: .init(fingerprint: prepared.fingerprint, questions: questions))
+            try await waitForAccuracy(vm)
                     vm.cameraTransitionBusy = false
                     vm.updateSpin(-0.15, -0.1)
                     XCTAssertEqual(vm.tip.x, side ? -0.15 : 0.1, accuracy: 1e-6)
@@ -113,11 +126,13 @@ final class SixTrainingUnifiedTests: XCTestCase {
             }
             questions[0].exactTip = .center
             vm.start(.init(), prepared: .init(fingerprint: prepared.fingerprint, questions: questions))
+            try await waitForAccuracy(vm)
             vm.cameraTransitionBusy = false
             vm.updateSpin(0.15, -0.2); vm.velocity = 1.8
             let tip = vm.tip
             XCTAssertEqual(tip.x, 0.15, accuracy: 1e-6); XCTAssertEqual(tip.y, -0.2, accuracy: 1e-6)
             vm.suspendTeachingActivity(); vm.resumeTeachingActivity(); vm.cameraTransitionBusy = false
+            try await waitForAccuracy(vm)
             XCTAssertEqual(vm.tip, tip)
             let direction = try XCTUnwrap(vm.currentPlayerAim)
             let expected = ShotPredictor.simulateFree(cueBall: board.cue.vector, aimDir: direction,
@@ -130,6 +145,7 @@ final class SixTrainingUnifiedTests: XCTestCase {
                 recordedStrikeDirection: direction)
             XCTAssertTrue(vm.scene.permitsCueStrike(aim: direction, spinX: Double(tip.x), spinY: Double(tip.y)), "Spin must remain reachable after suspension")
             vm.strike()
+            try await waitForAccuracy(vm, playing: true)
             XCTAssertNotEqual(vm.phase, .aiming, vm.message ?? "No strike message")
             let deadline = Date().addingTimeInterval(20)
             while vm.phase == .computing && Date() < deadline { try await Task.sleep(for: .milliseconds(20)) }
@@ -141,19 +157,22 @@ final class SixTrainingUnifiedTests: XCTestCase {
             XCTAssertGreaterThan((try XCTUnwrap(actual.cuePath.last) - XCTUnwrap(center.cuePath.last)).length(), 0.01,
                                  "Manual spin must change actual physical motion")
             vm.suspendTeachingActivity(); vm.resumeTeachingActivity(); vm.cameraTransitionBusy = false
+            try await waitForAccuracy(vm)
             let first = try XCTUnwrap(vm.record?.currentAttempt)
-            vm.retry(); XCTAssertEqual(vm.tip, tip)
+            vm.retry(); try await waitForAccuracy(vm); XCTAssertEqual(vm.tip, tip)
             vm.updateSpin(-0.1, 0.25)
             let retryTip = vm.tip
             XCTAssertNotEqual(retryTip, tip)
             vm.replayLastShot(); XCTAssertEqual(vm.tip, tip)
             vm.stopPlayback(); XCTAssertEqual(vm.tip, retryTip)
             vm.strike()
+            try await waitForAccuracy(vm, playing: true)
             let retryDeadline = Date().addingTimeInterval(20)
             while vm.phase == .computing && Date() < retryDeadline { try await Task.sleep(for: .milliseconds(20)) }
             XCTAssertEqual(vm.phase, .playing); XCTAssertEqual(vm.tip, retryTip)
             vm.suspendTeachingActivity(); vm.resumeTeachingActivity(); vm.cameraTransitionBusy = false
-            vm.retry(); XCTAssertEqual(vm.tip, retryTip)
+            try await waitForAccuracy(vm)
+            vm.retry(); try await waitForAccuracy(vm); XCTAssertEqual(vm.tip, retryTip)
             XCTAssertEqual(vm.record?.currentAttempt?.id, first.id)
             XCTAssertEqual(vm.record?.currentAttempt?.fixedTip, tip)
             XCTAssertEqual(vm.record?.validAttempts.count, 1)
@@ -297,16 +316,21 @@ final class SixTrainingUnifiedTests: XCTestCase {
             defer { vm.suspendTeachingActivity(); vm.limiter.isPremium = wasPremium }
             vm.attach(context: ModelContext(container))
             vm.start(.init(), prepared: try AccuracyPreparedRound.prepare(.init(), excluding: [], seed: 20261021))
+            try await waitForAccuracy(vm)
             vm.setupScene(); vm.setCameraMode(vm.cameraMode); vm.cameraTransitionBusy = false
-            XCTAssertTrue(vm.switchTrainingView(to: is3D))
+            _ = vm.switchTrainingView(to: is3D)
+            try await waitForAccuracy(vm)
+            XCTAssertEqual(vm.is3D, is3D)
             vm.cameraTransitionBusy = false
             XCTAssertFalse(vm.canPlayback); XCTAssertFalse(vm.canRetry)
             vm.strike()
+            try await waitForAccuracy(vm, playing: true)
             let deadline = Date().addingTimeInterval(20)
             while vm.phase == .computing && Date() < deadline { try await Task.sleep(for: .milliseconds(20)) }
             XCTAssertEqual(vm.phase, .playing)
             XCTAssertNil(vm.scene.rootNode.childNode(withName: "accuracy.centerReferenceLine", recursively: true))
             vm.suspendTeachingActivity(); vm.resumeTeachingActivity()
+            try await waitForAccuracy(vm)
             XCTAssertTrue(vm.canPlayback); XCTAssertTrue(vm.canRetry)
             let first = try XCTUnwrap(vm.record)
             let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
@@ -322,7 +346,7 @@ final class SixTrainingUnifiedTests: XCTestCase {
             let camera = vm.scene.cameraNode.simdTransform
             vm.replayLastShot()
             XCTAssertTrue(vm.isReplaying); XCTAssertFalse(vm.canRetry); XCTAssertFalse(vm.canPlayback)
-            XCTAssertEqual(vm.primaryTitle, "停止回放")
+            XCTAssertEqual(vm.primaryTitle, "停止") // Matches the frozen pre-v78 UI label.
             XCTAssertEqual(vm.scene.currentCameraMode, is3D ? .perspective3D : .topDown2D)
             vm.stopPlayback()
             XCTAssertFalse(vm.isReplaying); XCTAssertEqual(vm.phase, .result)
@@ -333,9 +357,10 @@ final class SixTrainingUnifiedTests: XCTestCase {
             XCTAssertEqual(try encoder.encode(vm.record), encoded)
             XCTAssertEqual(vm.limiter.remainingToday, quota)
 
-            vm.retry(); vm.nudgeAim(2); vm.velocity = 2.25
+            vm.retry(); try await waitForAccuracy(vm); vm.nudgeAim(2); vm.velocity = 2.25
             let draft = vm.record?.draftDirection, retryPosition = cue.simdPosition
             vm.replayLastShot(); vm.suspendTeachingActivity(); vm.resumeTeachingActivity()
+            try await waitForAccuracy(vm)
             XCTAssertFalse(vm.isReplaying); XCTAssertEqual(vm.phase, .aiming)
             XCTAssertTrue(vm.isRetrying); XCTAssertEqual(vm.record?.draftDirection, draft)
             XCTAssertEqual(vm.velocity, 2.25); XCTAssertEqual(cue.simdPosition, retryPosition)
@@ -353,15 +378,18 @@ final class SixTrainingUnifiedTests: XCTestCase {
                 let previousVelocity = Float(vm.velocity)
                 XCTAssertNotEqual(previousDirection, first.currentAttempt?.direction)
                 vm.strike()
+            try await waitForAccuracy(vm, playing: true)
                 let retryDeadline = Date().addingTimeInterval(20)
                 while vm.phase == .computing && Date() < retryDeadline {
                     try await Task.sleep(for: .milliseconds(20))
                 }
                 XCTAssertEqual(vm.phase, .playing)
                 vm.suspendTeachingActivity(); vm.resumeTeachingActivity()
+            try await waitForAccuracy(vm)
                 vm.cameraTransitionBusy = false
                 XCTAssertTrue(vm.canRetry)
                 vm.retry()
+                try await waitForAccuracy(vm)
                 XCTAssertEqual(vm.phase, .aiming)
                 XCTAssertEqual(vm.record?.draftDirection, previousDirection)
                 XCTAssertEqual(vm.velocity, Double(previousVelocity), accuracy: 1e-6)
@@ -641,5 +669,315 @@ final class SixTrainingUnifiedTests: XCTestCase {
         XCTAssertNoThrow(try record.practiceAttempt(), "The fifteenth question can still be retried")
         let restored = try JSONDecoder().decode(AccuracyPracticeRecord.self, from: JSONEncoder().encode(record))
         XCTAssertEqual(restored.validAttempts.count, 15); XCTAssertEqual(restored.successCount, 0)
+    }
+}
+
+extension SixTrainingUnifiedTests {
+    func testV79AccuracyFormal2DOrdinaryShotHasNoCameraRequest() async throws {
+        let suite = "v79-accuracy-2d-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let repo = LocalAccuracyPracticeRepository(context: container.mainContext, owner: owner, enqueue: { _, _ in })
+        let vm = AccuracyPracticeViewModel(is3D: false, limiter: limiter)
+        vm.attach(repository: repo)
+        vm.start(.init(), prepared: try AccuracyPreparedRound.prepare(.init(), excluding: [], seed: 31))
+        try await waitForAccuracy(vm)
+        // attach restores the project's shared view preference, which can override
+        // the constructor. Enter formal 2D through the durable page action before
+        // installing its scene, as the real host does on entry.
+        _ = vm.switchTrainingView(to: false)
+        try await waitForAccuracy(vm)
+        XCTAssertFalse(vm.is3D)
+        vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        try await verifyV79Formal2DPlayback(vm, strike: { vm.strike() }, playing: { vm.phase == .playing },
+                                           settled: { vm.phase == .result })
+        XCTAssertFalse(vm.is3D)
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+        XCTAssertEqual(try repo.resumable(is3D: false)?.validAttempts.count, 1)
+    }
+
+    func testV79AccuracyOrdinaryCameraUsesAppliedClockAndPracticeKeepsFirstAnswer() async throws {
+        let suite = "v79-accuracy-clock-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let vm = AccuracyPracticeViewModel(is3D: true, limiter: limiter)
+        vm.attach(repository: LocalAccuracyPracticeRepository(context: container.mainContext, enqueue: { _, _ in }))
+        vm.start(.init(), prepared: try AccuracyPreparedRound.prepare(.init(), excluding: [], seed: 31))
+        try await waitForAccuracy(vm); vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        var firstID: UUID?
+        for velocity in [2.0, 0.5] {
+            vm.velocity = velocity
+            _ = try await verifyV79OrdinaryPlayback(vm, strike: { vm.strike() }, settled: { vm.phase == .result })
+            XCTAssertEqual(vm.record?.attempts.count, 1)
+            if firstID == nil { firstID = vm.record?.currentAttempt?.id }
+            XCTAssertEqual(vm.record?.currentAttempt?.id, firstID)
+            vm.retry(); XCTAssertEqual(vm.phase, .aiming)
+        }
+    }
+}
+
+extension SixTrainingUnifiedTests {
+    func testV79AccuracySaveRetryRetainsOrdinaryCameraPlan() async throws {
+        let suite = "v79-accuracy-save-camera-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let container = ModelContainerFactory.makeInMemoryContainer(), context = ModelContext(container)
+        context.autosaveEnabled = false
+        var rejectResult = false
+        // Corrupt only this in-memory destination after the durable input write.
+        // The production repository rejects the result save; no production failure hook is needed.
+        let repo = LocalAccuracyPracticeRepository(context: context, owner: owner, enqueue: { id, _ in
+            guard rejectResult else { return }
+            rejectResult = false
+            do {
+                let session = try XCTUnwrap(context.fetch(FetchDescriptor<TrainingSession>()).first { $0.id == id })
+                session.kind = "v79-test-rejected-result"
+                try context.save()
+            } catch { XCTFail("Could not establish isolated save failure: \(error)") }
+        })
+        let vm = AccuracyPracticeViewModel(is3D: true, limiter: limiter)
+        vm.attach(repository: repo)
+        vm.start(.init(), prepared: try AccuracyPreparedRound.prepare(.init(), excluding: [], seed: 31))
+        try await waitForAccuracy(vm); vm.setupScene(); vm.setCameraMode(.perspective3D)
+        defer { vm.suspendTeachingActivity() }
+        let rig = try XCTUnwrap(vm.scene.cameraRig); rig.viewportSize = .init(width: 874, height: 402)
+        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false)); vm.cameraTransitionBusy = false
+        rejectResult = true; vm.strike()
+        let deadline = Date().addingTimeInterval(60)
+        while vm.phase != .saveFailed && Date() < deadline { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(vm.phase, .saveFailed)
+        XCTAssertEqual(rig.playerView, .firstPerson)
+        XCTAssertNil(rig.ordinaryShotCameraPlayback)
+        XCTAssertEqual(rig.ordinaryShotCameraRequestCount, 0)
+        XCTAssertTrue(vm.lastPrediction?.hasFinalTableState == true)
+        let firstID = vm.record?.currentAttempt?.id
+        let session = try XCTUnwrap(context.fetch(FetchDescriptor<TrainingSession>()).first)
+        session.kind = LocalAccuracyPracticeRepository.kind; try context.save()
+        _ = try await verifyV79OrdinaryPlayback(vm, prepareAddress: false,
+            strike: { vm.retrySave() }, settled: { vm.phase == .result })
+        XCTAssertEqual(vm.record?.currentAttempt?.id, firstID)
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+        XCTAssertEqual(try repo.resumable(is3D: true)?.validAttempts.count, 1)
+    }
+}
+
+// Real local writes and the production page projection order; no manual view repair.
+@MainActor
+final class V79PracticeEntryTests: XCTestCase {
+    private func waitUntil(_ ready: () -> Bool) async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(20))
+        while !ready() {
+            if ContinuousClock.now >= deadline { XCTFail("Entry did not finish its local write"); throw CancellationError() }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+    private func verifyEntry<H: TeachingTableHost>(_ vm: H, ready: () -> Bool) async throws {
+        vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        vm.setCameraMode(.perspective3D)
+        let rig = try XCTUnwrap(vm.scene.cameraRig)
+        rig.viewportSize = CGSize(width: 874, height: 402)
+        try await waitUntil(ready)
+        rig.update(deltaTime: 1)
+        XCTAssertEqual(vm.scene.currentCameraMode, .perspective3D)
+        XCTAssertFalse(try XCTUnwrap(vm.scene.cameraNode.camera).usesOrthographicProjection)
+        XCTAssertEqual(try XCTUnwrap(rig.p01Snapshot).state.view, .thirdPerson)
+        XCTAssertFalse(rig.overviewControlSelected)
+    }
+    private func withPendingTwoBallEntry(_ body: (TwoBallPracticeViewModel) async throws -> Void) async throws {
+        let suite = "v79-entry-lifecycle-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let vm = TwoBallPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: LocalTwoBallPracticeRepository(context: container.mainContext, owner: owner, enqueue: { _,_ in }))
+        vm.start(.init(), prepared: try TwoBallQuestionPreparer.prepare(.init(), seed: 31))
+        try await waitUntil { vm.record != nil && !vm.isBusy }
+        _ = vm.switchTrainingView(to: true)
+        try await waitUntil { !vm.isBusy }
+        vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        vm.scene.cameraRig?.viewportSize = .init(width: 874,height: 402)
+        XCTAssertEqual(vm.teachingQuestionCameraEntry?.questionID, vm.record?.current?.id)
+        try await body(vm)
+    }
+    func testLocalEntryWaitsForProjectionAfterWriteThenRespectsManualChoice() async throws {
+        try await withPendingTwoBallEntry { vm in
+            try await waitUntil { !vm.isBusy }
+            XCTAssertNotNil(vm.teachingQuestionCameraEntry?.questionID)
+            vm.setCameraMode(.perspective3D)
+            let rig = try XCTUnwrap(vm.scene.cameraRig)
+            rig.update(deltaTime: 1)
+            XCTAssertEqual(try XCTUnwrap(rig.p01Snapshot).state.view, .thirdPerson)
+            XCTAssertNil(vm.teachingQuestionCameraEntry?.questionID)
+            XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+            vm.updateTeachingStrokeCamera(locked: false)
+            vm.presentTeachingQuestionCameraEntry()
+            XCTAssertEqual(try XCTUnwrap(rig.p01Snapshot).state.view, .firstPerson)
+        }
+    }
+    func testLocalEntryExplicit2DCancelsBeforeWriteUnlock() async throws {
+        try await withPendingTwoBallEntry { vm in
+            vm.setCameraMode(.topDown2D)
+            try await waitUntil { !vm.isBusy }
+            XCTAssertNil(vm.teachingQuestionCameraEntry?.questionID)
+            XCTAssertEqual(vm.scene.currentCameraMode, .topDown2D)
+            XCTAssertEqual(vm.scene.cameraNode.camera?.usesOrthographicProjection, true)
+        }
+    }
+    func testLocalEntryOwnerChangeCancelsBeforeWriteUnlock() async throws {
+        try await withPendingTwoBallEntry { vm in
+            vm.setCameraMode(.perspective3D)
+            let rig = try XCTUnwrap(vm.scene.cameraRig)
+            // Entry is still write-locked: no P01 snapshot should exist yet.
+            // ownerChanged must revoke the entry before cancel() unlocks writes.
+            XCTAssertTrue(rig.p01ShotFrozen)
+            XCTAssertNotNil(vm.teachingQuestionCameraEntry?.questionID)
+            XCTAssertNil(rig.p01Snapshot)
+            vm.ownerChanged()
+            try await waitUntil { !vm.isBusy }
+            XCTAssertNil(vm.record)
+            XCTAssertNil(vm.teachingQuestionCameraEntry?.questionID)
+            XCTAssertNil(rig.p01Snapshot, "Write cancellation must not install the old question camera")
+        }
+    }
+    func testLocalEntryLeavingCancelsBeforeWriteUnlock() async throws {
+        try await withPendingTwoBallEntry { vm in
+            vm.suspendTeachingActivity()
+            try await waitUntil { !vm.isBusy }
+            XCTAssertNil(vm.teachingQuestionCameraEntry?.questionID)
+            XCTAssertEqual(vm.scene.currentCameraMode, .topDown2D)
+        }
+    }
+    func testAccuracyLocalWriteEntryUsesThirdPerson() async throws {
+        let suite = "v79-entry-accuracy-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let vm = AccuracyPracticeViewModel(is3D: true, limiter: limiter)
+        vm.attach(repository: LocalAccuracyPracticeRepository(context: container.mainContext, owner: owner, enqueue: { _, _ in }))
+        vm.start(.init(), prepared: try AccuracyPreparedRound.prepare(.init(), excluding: [], seed: 31))
+        try await waitUntil { vm.record != nil && !vm.isBusy }
+        _ = vm.switchTrainingView(to: true)
+        try await waitUntil { !vm.isBusy }
+        try await verifyEntry(vm, ready: { !vm.isBusy })
+    }
+    func testSeparationLocalWriteEntryUsesThirdPerson() async throws {
+        let suite = "v79-entry-separation-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let vm = SeparationPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: LocalSeparationPracticeRepository(context: container.mainContext, owner: owner, enqueue: { _, _ in }))
+        vm.start(.init(), prepared: try SeparationQuestionGenerator.prepare(.init(), seed: 31))
+        try await waitUntil { vm.record != nil && !vm.isBusy }
+        _ = vm.switchTrainingView(to: true)
+        try await waitUntil { !vm.isBusy }
+        try await verifyEntry(vm, ready: { !vm.isBusy })
+    }
+    func testTwoBallLocalWriteEntryUsesThirdPerson() async throws {
+        let suite = "v79-entry-twoball-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let vm = TwoBallPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: LocalTwoBallPracticeRepository(context: container.mainContext, owner: owner, enqueue: { _, _ in }))
+        vm.start(.init(), prepared: try TwoBallQuestionPreparer.prepare(.init(), seed: 31))
+        try await waitUntil { vm.record != nil && !vm.isBusy }
+        _ = vm.switchTrainingView(to: true)
+        try await waitUntil { !vm.isBusy }
+        try await verifyEntry(vm, ready: { !vm.isBusy })
+    }
+    func testThreeBallLocalWriteEntryUsesThirdPerson() async throws {
+        let suite = "v79-entry-threeball-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let vm = ThreeBallPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: LocalThreeBallPracticeRepository(context: container.mainContext, owner: owner, enqueue: { _, _ in }))
+        vm.start(.init(), prepared: try ThreeBallQuestionPreparer.prepare(.init()))
+        try await waitUntil { vm.record != nil && !vm.isBusy }
+        _ = vm.switchTrainingView(to: true)
+        try await waitUntil { !vm.isBusy }
+        try await verifyEntry(vm, ready: { !vm.isBusy })
+    }
+    func testKBallLocalWriteEntryUsesThirdPerson() async throws {
+        let suite = "v79-entry-kball-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let vm = KBallPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: LocalKBallPracticeRepository(context: container.mainContext, owner: owner, enqueue: { _, _ in }))
+        vm.start(.init(), prepared: try KBallQuestionPreparer.prepare(.init(), seed: 31))
+        try await waitUntil { vm.record != nil && !vm.isBusy }
+        _ = vm.switchTrainingView(to: true)
+        try await waitUntil { !vm.isBusy }
+        try await verifyEntry(vm, ready: { !vm.isBusy })
+    }
+    func testBankLocalWriteEntryUsesThirdPerson() async throws {
+        let suite = "v79-entry-bank-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let vm = BankPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: LocalBankPracticeRepository(context: container.mainContext, owner: owner, enqueue: { _, _ in }))
+        vm.start(.init(), prepared: try BankQuestionPreparer.prepare(.init(), seed: 31))
+        try await waitUntil { vm.record != nil && !vm.isBusy }
+        _ = vm.switchTrainingView(to: true)
+        try await waitUntil { !vm.isBusy }
+        try await verifyEntry(vm, ready: { !vm.isBusy })
+    }
+    func testKickLocalWriteEntryUsesThirdPerson() async throws {
+        let suite = "v79-entry-kick-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let vm = KickPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: LocalKickPracticeRepository(context: container.mainContext, owner: owner, enqueue: { _, _ in }))
+        vm.start(.init(), prepared: try KickQuestionPreparer.prepare(.init(), seed: 31))
+        try await waitUntil { vm.record != nil && !vm.isBusy }
+        _ = vm.switchTrainingView(to: true)
+        try await waitUntil { !vm.isBusy }
+        try await verifyEntry(vm, ready: { !vm.isBusy })
+    }
+    func testDefenseLocalWriteEntryUsesThirdPerson() async throws {
+        let suite = "v79-entry-defense-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let vm = DefensePracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: LocalDefensePracticeRepository(context: container.mainContext, owner: owner, enqueue: { _, _ in }))
+        vm.start(.init(), prepared: try DefenseQuestionPreparer.prepare(.init(), seed: 31))
+        try await waitUntil { vm.record != nil && !vm.isBusy }
+        _ = vm.switchTrainingView(to: true)
+        try await waitUntil { !vm.isBusy }
+        try await verifyEntry(vm, ready: { !vm.isBusy })
     }
 }

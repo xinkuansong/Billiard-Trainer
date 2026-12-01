@@ -8,6 +8,9 @@ final class SpatialQuizSessionTests: XCTestCase {
     final class DiskRepository: SpatialQuizRepository {
         var ownerKey = "guest:spatial-test"
         var failNextSave = false
+        var failRead = false
+        var unreadableCount = 0
+        var incompatibleCount = 0
         let root: URL
         init() throws {
             root = FileManager.default.temporaryDirectory.appendingPathComponent("spatial-quiz-"+UUID().uuidString)
@@ -27,7 +30,8 @@ final class SpatialQuizSessionTests: XCTestCase {
             return FileManager.default.fileExists(atPath: url.path) ? try JSONDecoder().decode([String:Data].self, from: Data(contentsOf: url)) : [:]
         }
         func resumable(mode: SpatialQuizMode) throws -> SpatialQuizRecord? {
-            try archive().values.map(SpatialQuizRecord.decodePayload).filter { $0.mode == mode && $0.ownerKey == ownerKey && $0.status == .active }.max { $0.updatedAt < $1.updatedAt }
+            if failRead { throw CocoaError(.fileReadCorruptFile) }
+            return try archive().values.map(SpatialQuizRecord.decodePayload).filter { $0.mode == mode && $0.ownerKey == ownerKey && $0.status == .active }.max { $0.updatedAt < $1.updatedAt }
         }
     }
     @MainActor struct Harness {
@@ -48,6 +52,19 @@ final class SpatialQuizSessionTests: XCTestCase {
         let session = SpatialQuizSession(mode: mode, repository: repo, limiter: limiter)
         try session.start(configuration: .init(freePractice: free, playsStroke: false), bank: bank)
         return .init(repo: repo, defaults: defaults, suite: suite, limiter: limiter, bank: bank, session: session)
+    }
+    func testUnrelatedUnreadableHistoryDoesNotInterruptValidResume() throws {
+        for mode in SpatialQuizMode.allCases {
+            let h = try harness(mode); defer { h.cleanup() }
+            let original = try h.repo.archive()
+            h.repo.unreadableCount = 95
+            let restored = SpatialQuizSession(mode: mode, repository: h.repo, limiter: h.limiter)
+            try restored.restore(bank: h.bank)
+            XCTAssertEqual(restored.record?.id, h.session.record?.id)
+            XCTAssertNil(restored.message)
+            XCTAssertEqual(try h.repo.archive(), original)
+            XCTAssertEqual(h.limiter.questionsUsedToday, 0)
+        }
     }
     // State-machine fixtures deliberately isolate scoring from physics (B0/B1 cover real solves).
     // The archived space path is sampled from a real completed stroke; only its ruling facts vary.
@@ -328,8 +345,119 @@ extension SpatialQuizSessionTests {
             try h.repo.save(old)
             let session = SpatialQuizSession(mode:mode,repository:h.repo,limiter:h.limiter)
             try session.restore(bank:h.bank)
-            XCTAssertNil(session.record)
+            XCTAssertEqual(session.record?.id,old.id)
+            XCTAssertEqual(session.recoveryIssue,.cannotContinue)
+            XCTAssertFalse(session.canReturnToRecord)
             XCTAssertNotNil(try h.repo.archive()[old.id.uuidString])
         }
     }
+    func testRejectedRuleAndGeometryStayReadOnlyUntilExplicitRestart() throws {
+        for mode in SpatialQuizMode.allCases { for ruleChange in [true,false] {
+            let h=try harness(mode);defer { h.cleanup() }
+            let frozen=try XCTUnwrap(h.session.freeze())
+            var old=try XCTUnwrap(h.session.record)
+            if ruleChange { old.judgementVersion="previous-rule" }
+            else { old.geometryVersion="previous-geometry" }
+            try h.repo.save(old)
+            let bytes=try h.repo.archive()
+            let restored=SpatialQuizSession(mode:mode,repository:h.repo,limiter:h.limiter)
+            try restored.restore(bank:h.bank)
+            XCTAssertEqual(restored.recoveryIssue,.cannotContinue)
+            XCTAssertEqual(restored.record?.pending,frozen)
+            XCTAssertFalse(restored.canAdjust);XCTAssertFalse(restored.canReturnToRecord)
+            XCTAssertNil(try restored.freeze());XCTAssertNil(restored.beginReplay())
+            try restored.savePresentation(bookmark:nil,elapsed:30)
+            try restored.finish();restored.suspend()
+            XCTAssertEqual(try h.repo.archive(),bytes)
+            try restored.start(configuration:.init(),bank:h.bank)
+            XCTAssertNotEqual(restored.record?.id,old.id)
+            XCTAssertNil(restored.recoveryIssue);XCTAssertTrue(restored.canReturnToRecord)
+            XCTAssertEqual(try h.repo.archive()[old.id.uuidString],bytes[old.id.uuidString])
+            XCTAssertEqual(h.limiter.questionsUsedToday,0)
+        }}
+    }
+    func testReadFailureBlocksRestartUntilRecoverySucceeds() throws {
+        for mode in SpatialQuizMode.allCases {
+            let h=try harness(mode);defer { h.cleanup() }
+            let original=try h.repo.archive();h.repo.failRead=true
+            let restored=SpatialQuizSession(mode:mode,repository:h.repo,limiter:h.limiter)
+            XCTAssertThrowsError(try restored.restore(bank:h.bank))
+            XCTAssertEqual(restored.recoveryIssue,.readFailed)
+            try restored.start(configuration:.init(),bank:h.bank)
+            XCTAssertEqual(try h.repo.archive(),original);XCTAssertNil(restored.record)
+            h.repo.failRead=false;try restored.restore(bank:h.bank)
+            XCTAssertNil(restored.recoveryIssue)
+            XCTAssertEqual(restored.record?.id,h.session.record?.id)
+            XCTAssertTrue(restored.canReturnToRecord)
+            XCTAssertEqual(h.limiter.questionsUsedToday,0)
+        }
+    }
+    func testChangedBankNextPreservesAcceptedResultAndFailedRestartIsAtomic() throws {
+        for mode in SpatialQuizMode.allCases {
+            let h=try harness(mode);defer { h.cleanup() }
+            let shot=try submit(h,success:true)
+            let original=try h.repo.archive()
+            var manifest=try XCTUnwrap(JSONSerialization.jsonObject(with:JSONEncoder().encode(h.bank.manifest)) as? [String:Any])
+            manifest["sha256"]="changed-bank"
+            let changed=SpatialQuizBank.Bank(manifest:try JSONDecoder().decode(SpatialQuizBank.Manifest.self,from:JSONSerialization.data(withJSONObject:manifest)),questions:h.bank.questions)
+            XCTAssertThrowsError(try h.session.next(bank:changed))
+            XCTAssertEqual(h.session.recoveryIssue,.cannotContinue)
+            XCTAssertEqual(try h.repo.archive(),original)
+            XCTAssertEqual(h.session.record?.latestShot?.id,shot.id)
+            XCTAssertTrue(h.session.canReturnToRecord)
+            var payload=try XCTUnwrap(JSONSerialization.jsonObject(with:JSONEncoder().encode(XCTUnwrap(h.session.record))) as? [String:Any])
+            payload["bankFingerprint"]="previous-bank"
+            let old=try JSONDecoder().decode(SpatialQuizRecord.self,from:JSONSerialization.data(withJSONObject:payload))
+            try h.repo.save(old)
+            let bytes=try h.repo.archive()
+            let restored=SpatialQuizSession(mode:mode,repository:h.repo,limiter:h.limiter)
+            try restored.restore(bank:h.bank)
+            XCTAssertEqual(restored.recoveryIssue,.cannotContinue)
+            XCTAssertEqual(restored.record?.latestShot?.outcome,shot.outcome)
+            h.repo.failNextSave=true
+            XCTAssertThrowsError(try restored.start(configuration:.init(),bank:h.bank))
+            XCTAssertEqual(try h.repo.archive(),bytes)
+            XCTAssertEqual(restored.record?.id,old.id)
+            try restored.start(configuration:.init(),bank:h.bank)
+            let ended=try SpatialQuizRecord.decodePayload(XCTUnwrap(h.repo.archive()[old.id.uuidString]))
+            XCTAssertEqual(ended.status,.ended);XCTAssertEqual(ended.latestShot?.outcome,shot.outcome)
+            let encoder=JSONEncoder();encoder.outputFormatting = .sortedKeys
+            XCTAssertEqual(try encoder.encode(ended.firstAnswers),try encoder.encode(old.firstAnswers))
+            XCTAssertEqual(h.limiter.questionsUsedToday,1)
+        }
+    }
+    func testProductionRecoveryIsolatesCorruptUnsupportedAndOtherModeRows() throws {
+        let suite="SpatialRecovery."+UUID().uuidString
+        let defaults=try XCTUnwrap(UserDefaults(suiteName:suite));defer { defaults.removePersistentDomain(forName:suite) }
+        let owner=CurrentOwnerContext(defaults:defaults)
+        let context=ModelContext(ModelContainerFactory.makeInMemoryContainer())
+        let repo=LocalSpatialQuizRepository(context:context,owner:owner,enqueue:{_,_ in})
+        for mode in SpatialQuizMode.allCases {
+            let bank=try SpatialQuizBank.load(mode)
+            let record=SpatialQuizRecord(owner:owner.ownerKey,mode:mode,configuration:.init(),bank:bank,questions:Array(bank.questions.prefix(15)))
+            try repo.save(record)
+            for variant in 0..<3 {
+                let row=TrainingSession(kind:mode.kind,ownerKey:owner.ownerKey);row.sourceId=mode.kind
+                if variant == 0 { row.sourcePayloadSnapshot=Data("broken".utf8) }
+                else {
+                    var value=SpatialQuizRecord(owner:owner.ownerKey,mode:mode,configuration:.init(),bank:bank,questions:Array(bank.questions.prefix(15)))
+                    row.id=value.id
+                    if variant == 1 { value.version += 1 } else { value.judgementVersion="old-rule" }
+                    row.sourcePayloadSnapshot=Data([0x53,0x51,0x30,0x31]) + (try (JSONEncoder().encode(value) as NSData).compressed(using:.lzfse) as Data)
+                }
+                context.insert(row)
+            }
+            try context.saveTrainingChanges()
+            let before=try context.fetch(FetchDescriptor<TrainingSession>()).map { ($0.id,$0.sourcePayloadSnapshot) }
+            let result=try repo.recovery(mode:mode) { $0.bankFingerprint == bank.fingerprint }
+            XCTAssertEqual(result.candidate?.id,record.id)
+            XCTAssertEqual(result.unreadableCount,2);XCTAssertEqual(result.incompatibleCount,1)
+            XCTAssertNotNil(result.rejectedCandidate)
+            for (id,data) in before {
+                let row=try context.fetch(FetchDescriptor<TrainingSession>(predicate:#Predicate { $0.id == id })).first
+                XCTAssertEqual(row?.sourcePayloadSnapshot,data)
+            }
+        }
+    }
+
 }

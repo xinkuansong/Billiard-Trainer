@@ -679,7 +679,7 @@ final class DrillSceneController: ObservableObject {
         clearTrajectory()
         TrajectoryRenderer.draw(
             prediction: pred,
-            options: .positionPlay,
+            options: .illustration,
             context: TrajectoryRenderer.Context(
                 prediction: pred,
                 targetKey: shot.targetKey,
@@ -893,8 +893,11 @@ struct DrillSceneView: View {
         VStack(spacing: 0) {
             HStack(spacing: Spacing.sm) {
                 Button {
-                    tablePreferences.apply(.view3D, value: controller.cameraMode == .perspective3D ? 0 : 1, to: preferencePage)
-                    applyPagePreferences()
+                    let next: AngleTrainingScene.CameraMode = controller.cameraMode == .perspective3D ? .topDown2D : .perspective3D
+                    tablePreferences.apply(.view3D, value: next == .perspective3D ? 1 : 0, to: preferencePage)
+                    // An explicit switch applies during playback; passive preference
+                    // refresh still waits so it cannot interrupt the current shot.
+                    controller.setCameraMode(next)
                     revealPlaybackControls()
                 } label: {
                     HStack(spacing: 0) {

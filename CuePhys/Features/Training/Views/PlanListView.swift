@@ -17,11 +17,12 @@ enum TrainingRoute: Hashable {
 
 struct PlanListView: View {
     let ownerKey: String
+    @State private var trainingWriteAction = TrainingForegroundAction()
     @State private var plans: [OfficialPlan] = []
     @State private var isLoading = true
     @Query(sort: \CustomPlan.createdAt, order: .reverse) private var customPlans: [CustomPlan]
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
-    @EnvironmentObject private var router: AppRouter
+    @Environment(AppRouter.self) private var router
     @Environment(\.modelContext) private var modelContext
     @State private var planToDelete: CustomPlan?
     @State private var showDeleteConfirm = false
@@ -303,6 +304,10 @@ struct PlanListView: View {
     }
 
     private func addTemplateToToday(_ plan: CustomPlan) {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { addTemplateToToday(plan) }
+            return
+        }
         do {
             _ = try TodayTrainingScheduleService(context: modelContext).addTemplate(plan)
             BTToast.present("已加入今日安排") { toast = $0 }
@@ -313,20 +318,28 @@ struct PlanListView: View {
     }
 
     private func deleteCustomPlan() {
+        guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
+            trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { deleteCustomPlan() }
+            return
+        }
         guard let plan = planToDelete else { return }
-        let planIdStr = plan.id.uuidString
+        let planID = plan.id, planIdStr = plan.id.uuidString
+        let writer = ModelContext(modelContext.container); writer.autosaveEnabled = false
         do {
+            guard let stored = try writer.fetch(FetchDescriptor<CustomPlan>(predicate:
+                #Predicate { $0.id == planID && $0.ownerKey == ownerKey })).first else { planToDelete = nil; return }
             let descriptor = FetchDescriptor<UserActivePlan>(
                 predicate: #Predicate { $0.ownerKey == ownerKey && $0.planId == planIdStr }
             )
-            let actives = try modelContext.fetch(descriptor)
-            modelContext.delete(plan)
+            let actives = try writer.fetch(descriptor)
+            writer.deleteTrainingModel(stored)
             for active in actives {
-                modelContext.delete(active)
+                writer.deleteTrainingModel(active)
             }
-            try modelContext.save()
+            try writer.saveTrainingChanges()
             planToDelete = nil
         } catch {
+            writer.rollback()
             print("[PlanListView] delete failed: \(error)")
             BTToast.present("删除失败，请稍后重试", tone: .error) { toast = $0 }
         }
@@ -452,13 +465,13 @@ private struct PlanCard: View {
     NavigationStack {
         PlanListView()
     }
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
 }
 
 #Preview("Dark") {
     NavigationStack {
         PlanListView()
     }
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
     .preferredColorScheme(.dark)
 }

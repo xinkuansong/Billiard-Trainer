@@ -61,7 +61,7 @@ enum CognitiveSessionBackfill {
                 assignedResults += 1
             }
         }
-        try context.save()
+        try context.saveTrainingChanges()
 
         // 回填出的历史会话不入同步队列：这些成绩本体（`AngleTestResult`）在当年落库时
         // 已各自入过队，补建的会话只是本地归属重建。首启一次性推送数百条历史会话

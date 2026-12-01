@@ -87,7 +87,8 @@ final class AngleResultSaveFailureTests: XCTestCase {
         vm.submitAnswer()
 
         let message = try await waitForErrorState { vm.saveErrorMessage }
-        XCTAssertTrue(message.contains("注入的落库失败"), "错误文案应带上失败原因：\(message)")
+        XCTAssertEqual(message, "成绩未能保存。本题答案已保留，请重试。")
+        XCTAssertFalse(message.contains("注入的落库失败"), "底层诊断不作为用户提示")
         XCTAssertEqual(vm.unsavedResults.count, 1, "失败成绩必须保留待重试，不得丢弃")
         XCTAssertEqual(vm.sessionResults.count, 1, "用户答案必须保留在本次会话统计里")
         XCTAssertEqual(vm.sessionResults.last?.userAngle, 35)
@@ -109,7 +110,8 @@ final class AngleResultSaveFailureTests: XCTestCase {
         vm.submitAnswer()
 
         let message = try await waitForErrorState { vm.saveErrorMessage }
-        XCTAssertTrue(message.contains("注入的落库失败"), "错误文案应带上失败原因：\(message)")
+        XCTAssertEqual(message, "成绩未能保存。本题答案已保留，请重试。")
+        XCTAssertFalse(message.contains("注入的落库失败"), "底层诊断不作为用户提示")
         XCTAssertEqual(vm.unsavedResults.count, 1, "失败成绩必须保留待重试，不得丢弃")
         XCTAssertEqual(vm.sessionResults.count, 1, "用户答案必须保留在本次会话统计里")
         XCTAssertEqual(vm.sessionResults.last?.userAngle, 20)
@@ -130,7 +132,8 @@ final class AngleResultSaveFailureTests: XCTestCase {
         vm.submit()
 
         let message = try await waitForErrorState { vm.saveErrorMessage }
-        XCTAssertTrue(message.contains("注入的落库失败"), "错误文案应带上失败原因：\(message)")
+        XCTAssertEqual(message, "成绩未能保存。本题答案已保留，请重试。")
+        XCTAssertFalse(message.contains("注入的落库失败"), "底层诊断不作为用户提示")
         XCTAssertEqual(vm.unsavedResults.count, 1, "失败成绩必须保留待重试，不得丢弃")
         XCTAssertEqual(vm.sessionResults.count, 1, "用户答案必须保留在本次会话统计里")
         XCTAssertEqual(vm.userPhi, -0.3, accuracy: 1e-9, "用户瞄准输入不得被重置")
@@ -148,7 +151,8 @@ final class AngleResultSaveFailureTests: XCTestCase {
         vm.submit()
 
         let message = try await waitForErrorState { vm.saveErrorMessage }
-        XCTAssertTrue(message.contains("注入的落库失败"), "错误文案应带上失败原因：\(message)")
+        XCTAssertEqual(message, "成绩未能保存。本题答案已保留，请重试。")
+        XCTAssertFalse(message.contains("注入的落库失败"), "底层诊断不作为用户提示")
         XCTAssertEqual(vm.unsavedResults.count, 1, "失败成绩必须保留待重试，不得丢弃")
         XCTAssertEqual(vm.sessionResults.count, 1, "用户答案必须保留在本次会话统计里")
         XCTAssertNotNil(vm.lastErrorMM, "本题误差读数必须仍在")
@@ -175,5 +179,183 @@ final class AngleResultSaveFailureTests: XCTestCase {
         XCTAssertTrue(vm.unsavedResults.isEmpty, "重试成功后不应再有待保存成绩")
         XCTAssertEqual(vm.sessionResults.count, 1)
         XCTAssertEqual(repository.saved.count, 1, "Wait for the asynchronous write, not the synchronous queue reset")
+    }
+}
+
+
+@MainActor
+final class SceneCheckpointRecoveryTests: XCTestCase {
+    private func limiter() -> AngleUsageLimiter {
+        let value = AngleUsageLimiter(defaults: UserDefaults(suiteName: "SceneCheckpointRecovery-" + UUID().uuidString)!)
+        value.isPremium = true
+        return value
+    }
+    private func root() throws -> URL {
+        let value = FileManager.default.temporaryDirectory.appendingPathComponent("checkpoint-recovery-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: value, withIntermediateDirectories: true)
+        addTeardownBlock { if FileManager.default.fileExists(atPath: value.path) { try FileManager.default.removeItem(at: value) } }
+        return value
+    }
+    private func fixture(_ project: TrainingProject, root: URL) throws -> (URL, Data, UUID) {
+        let store = try SceneTrainingPersistence(project: project, owner: CurrentOwnerContext.shared.ownerKey, root: root)
+        var run = SceneTrainingRun()
+        _ = try run.next()
+        try store.save(run: run, presentation: .init(is3D: false), targetNumber: 8, input: "23")
+        let files = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)!
+        let file = try XCTUnwrap(files.compactMap { $0 as? URL }.first { $0.pathExtension == "json" })
+        return (file, try Data(contentsOf: file), run.id)
+    }
+    func testAngleReadFailureBlocksStartAndRetriesOriginalCheckpoint() throws {
+        let root = try root(), (file, bytes, id) = try fixture(.angle, root: root)
+        let broken = Data("broken checkpoint".utf8); try broken.write(to: file)
+        let vm = AimingQuizViewModel(limiter: limiter(), checkpointRoot: root)
+        vm.configure(repository: AngleSaveRecoveryStub())
+        vm.setupScene(initialCameraMode: .topDown2D, autoStart: false)
+        vm.loadCheckpoint()
+        XCTAssertFalse(vm.canAdvance); XCTAssertFalse(vm.startTest()); XCTAssertNil(vm.run.current)
+        vm.retryFailedSaves(); XCTAssertFalse(vm.canAdvance)
+        XCTAssertEqual(try Data(contentsOf: file), broken)
+        try bytes.write(to: file)
+        vm.retryFailedSaves(); XCTAssertTrue(vm.hasSavedSession)
+        vm.restoreSession()
+        XCTAssertEqual(vm.run.id, id); XCTAssertEqual(vm.userInput, "23")
+        XCTAssertTrue(vm.canAdvance); XCTAssertNil(vm.saveErrorMessage)
+        XCTAssertEqual(try Data(contentsOf: file), bytes)
+    }
+    func testAimPointReadFailureBlocksStartAndRetriesOriginalCheckpoint() throws {
+        let root = try root(), (file, bytes, id) = try fixture(.aimPoint, root: root)
+        let broken = Data("broken checkpoint".utf8); try broken.write(to: file)
+        let vm = AimPointSceneQuizViewModel(limiter: limiter(), checkpointRoot: root)
+        vm.configure(repository: AngleSaveRecoveryStub())
+        vm.setupScene(cameraMode: .topDown2D, autoStart: false); vm.loadCheckpoint()
+        XCTAssertFalse(vm.canAdvance); XCTAssertFalse(vm.startTest()); XCTAssertNil(vm.run.current)
+        vm.retryFailedSaves(); XCTAssertFalse(vm.canAdvance)
+        XCTAssertEqual(try Data(contentsOf: file), broken)
+        try bytes.write(to: file)
+        vm.retryFailedSaves(); vm.restoreSession()
+        XCTAssertEqual(vm.run.id, id); XCTAssertTrue(vm.canAdvance); XCTAssertNil(vm.saveErrorMessage)
+        XCTAssertEqual(try Data(contentsOf: file), bytes)
+    }
+    private func block(_ root: URL) throws -> URL {
+        // Move the scoped files aside, then use a file at the expected directory.
+        let held = root.appendingPathExtension("held")
+        try FileManager.default.moveItem(at: root, to: held)
+        try Data("write blocker".utf8).write(to: root)
+        addTeardownBlock { if FileManager.default.fileExists(atPath: held.path) { try FileManager.default.removeItem(at: held) } }
+        return held
+    }
+    private func unblock(_ root: URL, _ held: URL) throws {
+        try FileManager.default.removeItem(at: root)
+        try FileManager.default.moveItem(at: held, to: root)
+    }
+    private func waitForSave(_ repository: AngleSaveRecoveryStub, ready: () -> Bool) async throws {
+        for _ in 0..<250 {
+            if repository.saved.count == 1 && ready() { return }
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        XCTFail("A successful retry must actually persist exactly one answer")
+    }
+    func testAngleCheckpointSubmitRetryPreservesAnswerAndCountsOnce() async throws {
+        let root = try root(), repository = AngleSaveRecoveryStub()
+        let vm = AimingQuizViewModel(limiter: limiter(), checkpointRoot: root)
+        vm.configure(repository: repository); vm.loadCheckpoint()
+        vm.setupScene(initialCameraMode: .topDown2D)
+        let id = vm.run.current?.id
+        vm.openAnswerInput(); vm.userInput = "23"
+        let held = try block(root)
+        vm.submitAnswer()
+        XCTAssertFalse(vm.canAdvance); XCTAssertFalse(vm.run.submitted)
+        XCTAssertEqual(vm.userInput, "23"); XCTAssertTrue(repository.saved.isEmpty)
+        vm.retryFailedSaves(); XCTAssertFalse(vm.canAdvance)
+        try unblock(root, held)
+        vm.retryFailedSaves()
+        try await waitForSave(repository) { vm.canAdvance }
+        XCTAssertEqual(vm.run.current?.id, id); XCTAssertEqual(vm.run.firstAnswers.count, 1)
+        XCTAssertEqual(vm.sessionResults.last?.userAngle, 23); XCTAssertNil(vm.saveErrorMessage)
+        vm.retryFailedSaves(); XCTAssertEqual(repository.saved.count, 1)
+        let saved = try SceneTrainingPersistence(project: .angle, owner: CurrentOwnerContext.shared.ownerKey, root: root)
+        XCTAssertEqual(saved.current?.answers.map(\.id), repository.saved.map(\.id))
+        XCTAssertEqual(saved.current?.pending.count, 0)
+    }
+    func testAimPointCheckpointSubmitRetryPreservesAnswerAndCountsOnce() async throws {
+        let root = try root(), repository = AngleSaveRecoveryStub()
+        let vm = AimPointSceneQuizViewModel(limiter: limiter(), checkpointRoot: root)
+        vm.configure(repository: repository); vm.loadCheckpoint()
+        vm.setupScene(cameraMode: .topDown2D)
+        let id = vm.run.current?.id, aim = vm.currentPlayerAim
+        let held = try block(root)
+        vm.submit()
+        XCTAssertFalse(vm.canAdvance); XCTAssertFalse(vm.run.submitted); XCTAssertTrue(repository.saved.isEmpty)
+        vm.retryFailedSaves(); XCTAssertFalse(vm.canAdvance)
+        try unblock(root, held)
+        vm.retryFailedSaves()
+        try await waitForSave(repository) { vm.canAdvance }
+        XCTAssertEqual(vm.run.current?.id, id); XCTAssertEqual(vm.run.firstAnswers.count, 1)
+        XCTAssertEqual(vm.currentPlayerAim?.x, aim?.x); XCTAssertEqual(vm.currentPlayerAim?.z, aim?.z)
+        XCTAssertNil(vm.saveErrorMessage); vm.retryFailedSaves(); XCTAssertEqual(repository.saved.count, 1)
+        let saved = try SceneTrainingPersistence(project: .aimPoint, owner: CurrentOwnerContext.shared.ownerKey, root: root)
+        XCTAssertEqual(saved.current?.answers.map(\.id), repository.saved.map(\.id))
+        XCTAssertEqual(saved.current?.pending.count, 0)
+    }
+}
+
+
+extension SceneCheckpointRecoveryTests {
+    func testExplicitNewAngleSessionPreservesRejectedFile() throws {
+        let root = try root(), (file, _, oldID) = try fixture(.angle, root: root)
+        let broken = Data("unreadable old angle".utf8); try broken.write(to: file)
+        let vm = AimingQuizViewModel(limiter: limiter(), checkpointRoot: root)
+        vm.configure(repository: AngleSaveRecoveryStub()); vm.loadCheckpoint()
+        vm.setupScene(initialCameraMode: .topDown2D, autoStart: false)
+        XCTAssertFalse(vm.startTest()); XCTAssertTrue(vm.canStartFreshCheckpoint)
+        vm.beginNewCheckpoint(); XCTAssertTrue(vm.startTest())
+        XCTAssertNotEqual(vm.run.id, oldID); XCTAssertEqual(vm.run.firstAnswers.count, 0)
+        XCTAssertEqual(try Data(contentsOf: file), broken)
+        let saved = try SceneTrainingPersistence(project: .angle, owner: CurrentOwnerContext.shared.ownerKey, root: root)
+        XCTAssertEqual(saved.current?.run.id, vm.run.id)
+    }
+    func testExplicitNewAimPointSessionPreservesRejectedFile() throws {
+        let root = try root(), (file, _, oldID) = try fixture(.aimPoint, root: root)
+        let broken = Data("unreadable old aim point".utf8); try broken.write(to: file)
+        let vm = AimPointSceneQuizViewModel(limiter: limiter(), checkpointRoot: root)
+        vm.configure(repository: AngleSaveRecoveryStub()); vm.loadCheckpoint()
+        vm.setupScene(cameraMode: .topDown2D, autoStart: false)
+        XCTAssertFalse(vm.startTest()); XCTAssertTrue(vm.canStartFreshCheckpoint)
+        vm.beginNewCheckpoint(); XCTAssertTrue(vm.startTest())
+        XCTAssertNotEqual(vm.run.id, oldID); XCTAssertEqual(vm.run.firstAnswers.count, 0)
+        XCTAssertEqual(try Data(contentsOf: file), broken)
+        let saved = try SceneTrainingPersistence(project: .aimPoint, owner: CurrentOwnerContext.shared.ownerKey, root: root)
+        XCTAssertEqual(saved.current?.run.id, vm.run.id)
+    }
+}
+
+
+extension SceneCheckpointRecoveryTests {
+    func testAngleDraftRetryAlsoDrainsPendingResult() async throws {
+        let root = try root(), repository = AngleSaveRecoveryStub()
+        let vm = AimingQuizViewModel(limiter: limiter(), checkpointRoot: root)
+        vm.configure(repository: AngleSaveFailureStub()); vm.loadCheckpoint()
+        vm.setupScene(initialCameraMode: .topDown2D); vm.openAnswerInput(); vm.userInput = "23"; vm.submitAnswer()
+        for _ in 0..<250 where vm.unsavedResults.isEmpty { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertEqual(vm.unsavedResults.count, 1)
+        let held = try block(root); vm.saveDraft(); XCTAssertFalse(vm.canAdvance)
+        vm.configure(repository: repository); try unblock(root, held); vm.retryFailedSaves()
+        try await waitForSave(repository) { vm.canAdvance }
+        XCTAssertNil(vm.saveErrorMessage); XCTAssertEqual(vm.run.firstAnswers.count, 1)
+        XCTAssertEqual(repository.saved.first?.userAngle, 23)
+    }
+    func testAimPointDraftRetryAlsoDrainsPendingResult() async throws {
+        let root = try root(), repository = AngleSaveRecoveryStub()
+        let vm = AimPointSceneQuizViewModel(limiter: limiter(), checkpointRoot: root)
+        vm.configure(repository: AngleSaveFailureStub()); vm.loadCheckpoint()
+        vm.setupScene(cameraMode: .topDown2D); vm.submit()
+        for _ in 0..<250 where vm.unsavedResults.isEmpty { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertEqual(vm.unsavedResults.count, 1)
+        let resultID = vm.unsavedResults.first?.id
+        let held = try block(root); vm.saveDraft(); XCTAssertFalse(vm.canAdvance)
+        vm.configure(repository: repository); try unblock(root, held); vm.retryFailedSaves()
+        try await waitForSave(repository) { vm.canAdvance }
+        XCTAssertNil(vm.saveErrorMessage); XCTAssertEqual(vm.run.firstAnswers.count, 1)
+        XCTAssertEqual(repository.saved.first?.id, resultID)
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 enum DailyClearancePhase: String, Codable, Equatable {
     case autoBreaking // Legacy persisted state; restored as a manual rack.
@@ -191,8 +192,13 @@ final class DailyClearanceStore {
         do {
             return try decoder.decode(type, from: data)
         } catch {
-            defaults.removeObject(forKey: key)
-            log("\(label)损坏，已清除：\(error.localizedDescription)")
+            // Keep the exact bytes before excluding an unreadable working key.
+            // Hash identity makes repeated reads idempotent; no guessed record is written.
+            let hash = SHA256.hash(data:data).map { String(format:"%02x",$0) }.joined()
+            let preservedKey = key + ".preserved." + hash
+            if defaults.data(forKey:preservedKey) == nil { defaults.set(data,forKey:preservedKey) }
+            if defaults.data(forKey:preservedKey) == data { defaults.removeObject(forKey:key) }
+            log("\(label)损坏，原字节已保留；错误类型：\(Swift.type(of:error))")
             return nil
         }
     }

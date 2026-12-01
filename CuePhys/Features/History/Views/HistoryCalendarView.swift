@@ -7,15 +7,36 @@ enum HistoryRoute: Hashable {
 
 struct HistoryCalendarView: View {
     let ownerKey: String
-    @EnvironmentObject private var router: AppRouter
+    @Environment(AppRouter.self) private var router
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
-    @Environment(\.modelContext) private var modelContext
+    @Environment(TrainingReadService.self) private var readService
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
     @StateObject private var vm = HistoryViewModel()
     @State private var activeTab: HistoryTab = .history
     @State private var showSubscription = false
     @State private var selectedSessionId: UUID?
-    @State private var selectedCognitiveSession: CognitiveSessionItem?
+    private struct CognitiveSelection: Identifiable { let id: UUID }
+    @State private var selectedCognitiveSession: CognitiveSelection?
+    @State private var hasVisitedStatistics = false
+    @State private var readClock = Date()
+    @State private var readRefresh = 0
+
+    private var historyIsActive: Bool { router.selectedTab == .history && activeTab == .history && scenePhase == .active }
+    private var readScope: TrainingReadScope {
+        .init(ownerKey: ownerKey, now: Calendar.current.startOfDay(for: readClock),
+              calendar: .current, contentVersion: vm.readContentVersion)
+    }
+    private var readKey: String {
+        "\(readScope)|\(readService.refreshKey)|\(historyIsActive)|\(readRefresh)"
+    }
+    private var usableMonth: TrainingHistoryMonth? {
+        vm.canRetainMonth(service: readService, scope: readScope) ? vm.readMonth : nil
+    }
+    private var monthIsUsable: Bool { usableMonth != nil && vm.readMonthIsCurrent }
+    private var dayIsUsable: Bool { vm.readDayLoaded && vm.canRetainDay(service: readService, scope: readScope) }
+    private func retryReads() { readService.retry(); readRefresh += 1 }
+
 
     private let weekdayLabels = ["一", "二", "三", "四", "五", "六", "日"]
 
@@ -43,27 +64,40 @@ struct HistoryCalendarView: View {
                 historyPane
                     .opacity(activeTab == .history ? 1 : 0)
                     .allowsHitTesting(activeTab == .history)
-                StatisticsView()
-                    .opacity(activeTab == .statistics ? 1 : 0)
-                    .allowsHitTesting(activeTab == .statistics)
+                // First entering history must not also decode the statistics store.
+                // Once visited, keep its state across segment changes.
+                if hasVisitedStatistics {
+                    StatisticsView(ownerKey:ownerKey, isActive:router.selectedTab == .history && activeTab == .statistics)
+                        .opacity(activeTab == .statistics ? 1 : 0)
+                        .allowsHitTesting(activeTab == .statistics)
+                }
             }
         }
         .background { BTBlueprintBackground(style: .history).ignoresSafeArea() }
+        .task(id: historyIsActive) { if historyIsActive { await vm.loadReadCategories() } }
+        .task(id: "\(readKey)|\(vm.currentMonth)") {
+            if historyIsActive { await vm.loadReadMonth(service: readService, scope: readScope) }
+        }
+        .task(id: "\(readKey)|\(vm.selectedDate)|\(vm.readPageIndex)") {
+            if historyIsActive { await vm.loadReadDay(service: readService, scope: readScope) }
+        }
+        .onChange(of: activeTab) { _, value in if value == .statistics { hasVisitedStatistics = true } }
+        .onChange(of: scenePhase) { _, value in if value == .active { readClock = Date() } }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in readClock = Date() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+            readClock = Date(); vm.resetReadPage()
+        }
         .onReceive(NotificationCenter.default.publisher(for: .didRestoreAccountData)) { note in
             guard note.object as? String == ownerKey else { return }
-            Task { await vm.loadSessions(context: modelContext) }
-        }
-        .task {
-            // Refresh on every appearance so records saved in other tabs become visible.
-            await vm.loadSessions(context: modelContext)
+            vm.resetReadPage(); readRefresh += 1
         }
         .sheet(isPresented: Binding(
             get: { selectedSessionId != nil },
             set: { if !$0 { selectedSessionId = nil } }
         ), onDismiss: {
-            // Detail sheet can delete the record or edit its note — reload so the
-            // calendar and day list stop showing stale data.
-            Task { await vm.loadSessions(context: modelContext) }
+            // The commit revision handles edits/deletion. An unchanged detail return
+            // reuses the same page and preserves the selected date and scroll state.
+            readRefresh += 1
         }) {
             if let id = selectedSessionId {
                 NavigationStack {
@@ -76,7 +110,7 @@ struct HistoryCalendarView: View {
         }
         .sheet(item: $selectedCognitiveSession) { session in
             NavigationStack {
-                AngleSessionDetailView(session: session)
+                HistoryCognitiveDetailView(id: session.id, ownerKey: ownerKey)
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
                             Button("完成") { selectedCognitiveSession = nil }
@@ -89,61 +123,29 @@ struct HistoryCalendarView: View {
 
     // MARK: - History Content
 
-    @ViewBuilder
     private var historyPane: some View {
-        if vm.isLoading && !vm.hasLoadedSessions {
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if let error = vm.errorMessage {
-            // F-HI-03：失败与空态分流，可读展示 + 重试。
-            VStack(spacing: Spacing.lg) {
-                if vm.unreadableTwoBallCount > 0 {
-                    Text("有 \(vm.unreadableTwoBallCount) 条两球走位记录暂时无法读取，原记录已保留。")
-                        .font(.btFootnote).foregroundStyle(.btTextSecondary)
+        ScrollViewReader { scroll in
+            ScrollView {
+                VStack(spacing: Spacing.lg) {
+                    TrainingReadStatus(isPending: !monthIsUsable || !dayIsUsable,
+                        failed: readService.preparationFailed || vm.readMonthError != nil || vm.readDayError != nil,
+                        hasUsableContent: usableMonth != nil && dayIsUsable, retry: retryReads)
+                    monthNavigator
+                    calendarCard
+                    dailySessionList.id("historyDayList")
                 }
-                if vm.unreadableSeparationCount > 0 {
-                    Text("有 \(vm.unreadableSeparationCount) 条分离角记录暂时无法读取，原记录已保留。")
-                }
-                if vm.unreadableAccuracyCount > 0 {
-                    Text("有 \(vm.unreadableAccuracyCount) 条准度记录暂时无法读取，原记录已保留。")
-                        .font(.btFootnote).foregroundStyle(.btTextSecondary)
-                }
-                BTEmptyState(
-                    icon: "exclamationmark.triangle",
-                    title: "加载失败",
-                    subtitle: error,
-                    actionTitle: "重试"
-                ) {
-                    Task { await vm.loadSessions(context: modelContext) }
-                }
+                .padding(.horizontal, Spacing.lg)
+                .padding(.bottom, 96)
+                .animation(BTMotion.springPanel, value: vm.selectedDate)
+                .animation(BTMotion.springPanel, value: vm.currentMonth)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.horizontal, Spacing.lg)
-        } else {
-            historyContent
+            .onChange(of: vm.readPageIndex) { _, _ in scroll.scrollTo("historyDayList", anchor: .top) }
         }
     }
 
-    private var historyContent: some View {
-        ScrollView {
-            VStack(spacing: Spacing.lg) {
-                if vm.unreadableSpatialCount > 0 {
-                    Text("有 \(vm.unreadableSpatialCount) 条扎杆／跳球记录暂时无法读取，原记录已保留。")
-                        .font(.btFootnote).foregroundStyle(.btTextSecondary)
-                }
-                if vm.unreadableThreeBallCount > 0 {
-                    Text("有 \(vm.unreadableThreeBallCount) 条三球走位记录暂时无法读取，原记录已保留。")
-                        .font(.btFootnote).foregroundStyle(.btTextSecondary)
-                }
-                monthNavigator
-                calendarCard
-                dailySessionList
-            }
-            .padding(.horizontal, Spacing.lg)
-            .padding(.bottom, 96) // 预留底部 Tab 栏高度，避免空状态/列表压到 Tab 栏后方
-            .animation(BTMotion.springPanel, value: vm.selectedDate)
-            .animation(BTMotion.springPanel, value: vm.currentMonth)
-        }
+    private var unavailableOnSelectedDay: Int {
+        guard monthIsUsable else { return 0 }
+        return usableMonth?.availability.unreadableByDay[Calendar.current.startOfDay(for: vm.selectedDate)] ?? 0
     }
 
     // MARK: - Month Navigator
@@ -159,10 +161,12 @@ struct HistoryCalendarView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("history.previousMonth")
             Spacer()
             Text(vm.monthTitle)
                 .font(.btHeadline)
                 .foregroundStyle(.btText)
+                .accessibilityIdentifier(monthIsUsable ? "history.monthReady" : "history.monthTitle")
             Spacer()
             Button {
                 withAnimation(BTMotion.springPanel) { vm.nextMonth() }
@@ -173,6 +177,7 @@ struct HistoryCalendarView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("history.nextMonth")
         }
         .padding(.horizontal, Spacing.xl)
         .padding(.top, Spacing.sm)
@@ -216,14 +221,15 @@ struct HistoryCalendarView: View {
 
     private func dayCell(_ day: CalendarDay) -> some View {
         let dayNum = Calendar.current.component(.day, from: day.date)
-        let hasSession = day.isCurrentMonth && vm.hasSession(on: day.date)
+        let hasSession = day.isCurrentMonth && (usableMonth?.days[Calendar.current.startOfDay(for: day.date)] != nil)
         let selected = day.isCurrentMonth && vm.isSelected(day.date)
         let today = day.isCurrentMonth && vm.isToday(day.date)
         let marker = hasSession ? vm.marker(for: day.date) : nil
 
         return Button {
-            if day.isCurrentMonth {
+            if day.isCurrentMonth && !vm.isSelected(day.date) {
                 withAnimation(BTMotion.springPanel) {
+                    vm.resetReadPage()
                     vm.selectedDate = day.date
                 }
             }
@@ -278,163 +284,44 @@ struct HistoryCalendarView: View {
 
     // MARK: - Session List
 
-    @ViewBuilder
     private var dailySessionList: some View {
-        let dayItems = vm.selectedDateItems
-
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text(selectedDateTitle)
-                .font(.btSubheadlineMedium)
-                .foregroundStyle(.btText)
-
-            if !vm.hasAnySessions {
-                emptyState
-            } else if dayItems.isEmpty {
-                noSessionHint
+            Text(selectedDateTitle).font(.btSubheadlineMedium).foregroundStyle(.btText)
+                .accessibilityIdentifier(dayIsUsable ? "history.dayReady" : "history.dayTitle")
+            if !dayIsUsable {
+                if vm.readDayError == nil && !readService.preparationFailed {
+                    ProgressView().frame(maxWidth: .infinity).accessibilityIdentifier("history.dayLoading")
+                }
+            } else if vm.readRows.isEmpty {
+                if usableMonth?.availability.hasRecords == false && (usableMonth?.availability.allUnreadable.isEmpty ?? true) {
+                    emptyState
+                } else { noSessionHint }
             } else {
-                ForEach(dayItems) { item in
-                    dayItemRow(item)
+                ForEach(vm.readRows, id: \.key) { row in
+                    HistorySummaryRow(row: row, categoryLabel: vm.readCategoryLabel(for: row),
+                        isPremium: subscriptionManager.isPremium,
+                        openTraining: { selectedSessionId = row.key.id },
+                        openCognitive: { selectedCognitiveSession = .init(id: row.key.id) },
+                        showSubscription: { showSubscription = true })
                 }
             }
-        }
-    }
-
-    @ViewBuilder
-    private func dayItemRow(_ item: HistoryDayItem) -> some View {
-        switch item {
-        case .session(let session):
-            let requiresPro = !HistoryAccessController.isAccessible(session, isPremium: false)
-            let locked = requiresPro && !subscriptionManager.isPremium
-            Button {
-                if !locked {
-                    selectedSessionId = session.id
-                } else {
-                    showSubscription = true
-                }
-            } label: {
-                sessionRow(session, requiresPro: requiresPro, locked: locked)
+            if vm.readPageIndex > 0 || vm.readNextCursor != nil {
+                HStack {
+                    Button { vm.previousReadPage() } label: {
+                        Text("上一页").frame(minWidth: 80, minHeight: 44).contentShape(Rectangle())
+                    }
+                    .disabled(vm.readPageIndex == 0 || !dayIsUsable || vm.readDayLoading)
+                    .accessibilityIdentifier("history.previousPage")
+                    Spacer()
+                    Text("第 \(vm.readPageIndex + 1) 页").font(.btFootnote).foregroundStyle(.btTextSecondary)
+                    Spacer()
+                    Button { vm.nextReadPage() } label: {
+                        Text("下一页").frame(minWidth: 80, minHeight: 44).contentShape(Rectangle())
+                    }
+                    .disabled(vm.readNextCursor == nil || !dayIsUsable || vm.readDayLoading)
+                    .accessibilityIdentifier("history.nextPage")
+                }.font(.btSubheadlineMedium).buttonStyle(.plain).foregroundStyle(.btPrimary)
             }
-            .buttonStyle(BTPressableStyle.row)
-
-        case .cognitive(let cognitiveSession):
-            if isSceneTraining(cognitiveSession.quizType) {
-                cognitiveRow(cognitiveSession)
-                    .accessibilityIdentifier("history.cognitive." + cognitiveSession.quizType)
-            } else {
-                let requiresPro = !HistoryAccessController.isAccessible(date: cognitiveSession.startDate, isPremium: false)
-                Button {
-                    if !requiresPro || subscriptionManager.isPremium {
-                        selectedCognitiveSession = cognitiveSession
-                    } else { showSubscription = true }
-                } label: { cognitiveRow(cognitiveSession, requiresPro: requiresPro) }
-                .buttonStyle(BTPressableStyle.row)
-                .accessibilityIdentifier("history.cognitive." + cognitiveSession.quizType)
-            }
-
-        case .tool(let toolSession):
-            // ⛔ 无成绩、无详情可看（契约 §5.3 只记日期与时长），故不可点。
-            toolRow(toolSession)
-        case .accuracy(let record):
-            HStack(spacing: Spacing.md) {
-                Image(systemName: "scope").foregroundStyle(.btPrimary)
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(record.displayName + " · 模拟练习").font(.btHeadline)
-                    Text("\(record.validAttempts.count)题 · 进球 \(record.successCount)")
-                        .font(.btFootnote).foregroundStyle(.btTextSecondary)
-                }
-                Spacer()
-            }.padding(Spacing.lg).background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.lg))
-                .accessibilityIdentifier("history.accuracy")
-        case .threeBall(let record):
-            HStack(spacing: Spacing.md) {
-                Image(systemName: "scope").foregroundStyle(.btPrimary)
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(record.displayName + " · 模拟练习").font(.btHeadline)
-                    Text(record.historyDetail)
-                        .font(.btFootnote).foregroundStyle(.btTextSecondary)
-                }
-                Spacer()
-            }.padding(Spacing.lg).background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.lg))
-                .accessibilityIdentifier("history.threeBall")
-        case .kBall(let record):
-            HStack(spacing: Spacing.md) {
-                Image(systemName: "scope").foregroundStyle(.btPrimary)
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(record.displayName + " · 模拟练习").font(.btHeadline)
-                    Text(record.historyDetail)
-                        .font(.btFootnote).foregroundStyle(.btTextSecondary)
-                }
-                Spacer()
-            }.padding(Spacing.lg).background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.lg))
-                .accessibilityIdentifier("history.kBall")
-        case .kick(let record):
-            HStack(spacing: Spacing.md) {
-                Image(systemName: "scope").foregroundStyle(.btPrimary)
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(record.displayName + " · 模拟练习").font(.btHeadline)
-                    Text(record.historyDetail)
-                        .font(.btFootnote).foregroundStyle(.btTextSecondary)
-                }
-                Spacer()
-            }.padding(Spacing.lg).background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.lg))
-                .accessibilityIdentifier("history.kick")
-        case .defense(let record):
-            HStack(spacing: Spacing.md) {
-                Image(systemName: "scope").foregroundStyle(.btPrimary)
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(record.displayName + " · 模拟练习").font(.btHeadline)
-                    Text(record.historyDetail)
-                        .font(.btFootnote).foregroundStyle(.btTextSecondary)
-                }
-                Spacer()
-            }.padding(Spacing.lg).background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.lg))
-                .accessibilityIdentifier("history.defense")
-        case .spatial(let record):
-            HStack(spacing: Spacing.md) {
-                Image(systemName: "scope").foregroundStyle(.btPrimary)
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(record.displayName + " · 模拟练习").font(.btHeadline)
-                    Text(record.historyDetail).font(.btFootnote).foregroundStyle(.btTextSecondary)
-                    Text("时长 \(Int(record.activeSeconds / 60)) 分钟")
-                        .font(.btFootnote).foregroundStyle(.btTextSecondary)
-                }
-                Spacer()
-            }.padding(Spacing.lg).background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.lg))
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("history." + record.mode.kind)
-        case .bank(let record):
-            HStack(spacing: Spacing.md) {
-                Image(systemName: "scope").foregroundStyle(.btPrimary)
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(record.displayName + " · 模拟练习").font(.btHeadline)
-                    Text(record.historyDetail)
-                        .font(.btFootnote).foregroundStyle(.btTextSecondary)
-                }
-                Spacer()
-            }.padding(Spacing.lg).background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.lg))
-                .accessibilityIdentifier("history.bank")
-        case .twoBall(let record):
-            HStack(spacing: Spacing.md) {
-                Image(systemName: "scope").foregroundStyle(.btPrimary)
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(record.displayName + " · 模拟练习").font(.btHeadline)
-                    Text(record.historyDetail)
-                        .font(.btFootnote).foregroundStyle(.btTextSecondary)
-                }
-                Spacer()
-            }.padding(Spacing.lg).background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.lg))
-                .accessibilityIdentifier("history.twoBall")
-        case .separation(let record):
-            HStack(spacing: Spacing.md) {
-                Image(systemName: "scope").foregroundStyle(.btPrimary)
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text(record.displayName + " · 模拟练习").font(.btHeadline)
-                    Text(record.historyDetail)
-                        .font(.btFootnote).foregroundStyle(.btTextSecondary)
-                }
-                Spacer()
-            }.padding(Spacing.lg).background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.lg))
-                .accessibilityIdentifier("history.separation")
         }
     }
 
@@ -474,7 +361,7 @@ struct HistoryCalendarView: View {
                 Image(systemName: BTIcon.moonZzz)
                     .font(.btTitle)
                     .foregroundStyle(.btTextTertiary)
-                Text("当天无训练记录")
+                Text(unavailableOnSelectedDay > 0 ? "暂无可显示的记录" : "当天无训练记录")
                     .font(.btCallout)
                     .foregroundStyle(.btTextSecondary)
             }
@@ -483,152 +370,32 @@ struct HistoryCalendarView: View {
         }
     }
 
-    private func sessionRow(_ session: TrainingSession, requiresPro: Bool, locked: Bool) -> some View {
-        HStack(spacing: Spacing.md) {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                HStack(spacing: Spacing.sm) {
-                    // F-HI-05 / v56：锁定行弱化、常规行品牌绿、角度行使用数据域蓝区分。
-                    Circle()
-                        .fill(locked ? Color.btTextTertiary : Color.btPrimary)
-                        .frame(width: 10, height: 10)
-                    Text(vm.displayName(for: session))
-                        .font(.btHeadline)
-                        .foregroundStyle(locked ? .btTextTertiary : .btText)
-                        .lineLimit(1)
-                }
 
-                HStack(spacing: Spacing.lg) {
-                    if let category = vm.categoryLabel(for: session) {
-                        Text(category)
-                    }
-                    if session.isManualTraining {
-                        Text("补记")
-                    } else {
-                        Text("\(session.drillEntries.count) 项目")
-                        Text("\(vm.totalSets(for: session)) 组")
-                    }
-                    Text("\(session.totalDurationMinutes) 分钟")
-                    if !session.isManualTraining { Text(vm.timeRange(for: session)) }
-                }
-                .font(.btFootnote14)
-                .foregroundStyle(.btTextSecondary)
-            }
+}
 
-            Spacer()
+@MainActor private struct HistoryCalendarPreview: View {
+    private let container: ModelContainer
+    private let service: TrainingReadService
+    private let router: AppRouter
 
-            if requiresPro {
-                BTProBadge(isUnlocked: subscriptionManager.isPremium)
-            }
-
-            Image(systemName: BTIcon.chevronRight)
-                .font(.btCaption)
-                .foregroundStyle(.btTextTertiary)
-        }
-        .padding(Spacing.lg)
-        .background(Color.btBGSecondary)
-        .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
-        .shadow(color: colorScheme == .dark ? .clear : .black.opacity(0.04), radius: 8, x: 0, y: 2)
-        .opacity(locked ? 0.7 : 1)
+    init() {
+        let container = try! ModelContainer(for: Schema(versionedSchema: QiuJiSchemaV7.self),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        self.container = container
+        service = TrainingReadService(container: container, owner: .shared,
+            defaults: UserDefaults(suiteName: "CuePhys.historyPreview")!)
+        router = AppRouter(); router.selectedTab = .history
     }
 
-    /// 认知练习行。名称取会话 `note` 快照（契约 §6.5），不回查当前文案表。
-    private func isSceneTraining(_ type: String) -> Bool {
-        ["scene2D", "scene3D", "aimPoint2D", "aimPoint3D"].contains(type)
-    }
-
-    private func cognitiveRow(_ session: CognitiveSessionItem, requiresPro: Bool = false) -> some View {
-        HStack(spacing: Spacing.md) {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                HStack(spacing: Spacing.sm) {
-                    Circle()
-                        .fill(Color.btDataSecondary)
-                        .frame(width: 10, height: 10)
-                    Text(session.displayNameZh)
-                        .font(.btHeadline)
-                        .foregroundStyle(.btText)
-                }
-
-                HStack(spacing: Spacing.lg) {
-                    Text("\(session.questionCount) 题")
-                    Text(session.hasValidMeasurement ? String(format: "平均 %.1f%@", session.averageError, session.measurementUnit) : "平均 —")
-                    Text(String(format: "正确率 %.0f%%", session.accurateRate * 100))
-                    Text(timeRange(from: session.startDate, to: session.endDate))
-                }
-                .font(.btFootnote14)
-                .foregroundStyle(.btTextSecondary)
-            }
-
-            Spacer()
-
-            if requiresPro {
-                BTProBadge(isUnlocked: subscriptionManager.isPremium)
-            }
-            if !isSceneTraining(session.quizType) {
-                Image(systemName: BTIcon.chevronRight).font(.btCaption).foregroundStyle(.btTextTertiary)
-            }
-        }
-        .padding(Spacing.lg)
-        .background(Color.btBGSecondary)
-        .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
-        .shadow(color: colorScheme == .dark ? .clear : .black.opacity(0.04), radius: 8, x: 0, y: 2)
-    }
-
-    /// 工具使用行：淡色、无成绩、无箭头，与训练记录明确区分。
-    private func toolRow(_ session: ToolSessionItem) -> some View {
-        HStack(spacing: Spacing.md) {
-            VStack(alignment: .leading, spacing: Spacing.sm) {
-                HStack(spacing: Spacing.sm) {
-                    Circle()
-                        .fill(Color.btTextTertiary.opacity(0.5))
-                        .frame(width: 10, height: 10)
-                    Text(session.displayNameZh)
-                        .font(.btSubheadlineMedium)
-                        .foregroundStyle(.btTextSecondary)
-                }
-
-                HStack(spacing: Spacing.lg) {
-                    Text("工具使用")
-                    Text("\(session.durationMinutes) 分钟")
-                    Text(timeRange(from: session.date, to: session.date))
-                }
-                .font(.btFootnote14)
-                .foregroundStyle(.btTextTertiary)
-            }
-
-            Spacer()
-        }
-        .padding(Spacing.lg)
-        .background(Color.btBGSecondary.opacity(0.6))
-        .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
-    }
-
-    private func timeRange(from start: Date, to end: Date) -> String {
-        let fmt = DateFormatter()
-        fmt.locale = Locale(identifier: "zh_CN")
-        fmt.dateFormat = "HH:mm"
-        let s = fmt.string(from: start)
-        let e = fmt.string(from: end)
-        return s == e ? s : "\(s)-\(e)"
+    var body: some View {
+        NavigationStack { HistoryCalendarView(ownerKey: CurrentOwnerContext.shared.ownerKey).navigationTitle("记录") }
+            .environment(router).environment(service)
+            .environmentObject(SubscriptionManager.shared)
+            .modelContainer(container)
+            .task { service.setActive(true) }
+            .onDisappear { service.setActive(false) }
     }
 }
 
-#Preview("Light") {
-    NavigationStack {
-        HistoryCalendarView()
-            .navigationTitle("记录")
-    }
-    .environmentObject(AppRouter())
-    .environmentObject(SubscriptionManager.shared)
-    .modelContainer(for: TrainingSession.self, inMemory: true)
-}
-
-#Preview("Dark") {
-    NavigationStack {
-        HistoryCalendarView()
-            .navigationTitle("记录")
-    }
-    .environmentObject(AppRouter())
-    .environmentObject(SubscriptionManager.shared)
-    .modelContainer(for: TrainingSession.self, inMemory: true)
-    .preferredColorScheme(.dark)
-}
+#Preview("Light") { HistoryCalendarPreview().preferredColorScheme(.light) }
+#Preview("Dark") { HistoryCalendarPreview().preferredColorScheme(.dark) }

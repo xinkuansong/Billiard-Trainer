@@ -1,8 +1,268 @@
 import XCTest
+
+/// Reproducible physical inputs for v80. These are constructed cases, not inferred
+/// coordinates from the user's screenshots. The attachment retains raw evidence.
+final class V80AimBaselineTests: XCTestCase {
+    func testStrikeAndFirstContactEvidence() throws {
+        let y = BTTablePhysics.surfaceY + AngleSceneCalculator.ballRadius
+        func point(_ x: Float, _ z: Float) -> SCNVector3 { SCNVector3(x, y, z) }
+        var evidence: [[String: Any]] = []
+        func record(_ name: String, cue: SCNVector3, aim: SCNVector3,
+                    speed: Float, spin: Float, balls: [ObstacleBall]) throws -> ShotPrediction {
+            let p = ShotPredictor.simulateFree(cueBall: cue, aimDir: aim, velocity: speed,
+                spinX: spin, spinY: 0, surfaceY: BTTablePhysics.surfaceY, balls: balls)
+            func xyz(_ p: SCNVector3) -> [Float] { [p.x, p.y, p.z] }
+            let strike = try XCTUnwrap(p.strikeDirection)
+            XCTAssertEqual(strike.x, aim.x, accuracy: 0.00001)
+            XCTAssertEqual(strike.z, aim.z, accuracy: 0.00001)
+            let contact = p.events.first { event in
+                if case let .ballBall(a, b) = event.kind {
+                    return a == ShotInput.cueBallName || b == ShotInput.cueBallName
+                }
+                return false
+            }
+            if let contact {
+                let actual = try XCTUnwrap(p.recorder?.stateAt(ballName: ShotInput.cueBallName, time: contact.time)?.position)
+                let reported = try XCTUnwrap(p.firstContact)
+                XCTAssertLessThan(simd_distance(SIMD3(actual.x, actual.y, actual.z), SIMD3(reported.x, reported.y, reported.z)), 0.00001)
+            } else { XCTAssertNil(p.firstContact) }
+            evidence.append(["name": name, "cue": xyz(cue), "aim": xyz(aim), "speed": speed,
+                "spinX": spin, "balls": balls.map { ["name": $0.name, "position": xyz($0.position)] },
+                "strike": xyz(strike), "initialPath": p.cuePath.prefix(4).map(xyz),
+                "geometricGhost": xyz(p.ghost), "firstContact": p.firstContact.map(xyz) as Any? ?? NSNull(),
+                "events": p.events.map { ["time": $0.time, "kind": String(describing: $0.kind)] }])
+            return p
+        }
+        for spin: Float in [-0.85, 0, 0.85] {
+            let p = try record("direct-spin-\(spin)", cue: point(-0.4, 0), aim: SCNVector3(1, 0, 0),
+                speed: 2, spin: spin, balls: [.init(name: "_9", position: point(0.15, 0))])
+            XCTAssertNotNil(p.firstContact)
+        }
+        let weak = try record("insufficient-force", cue: point(-0.4, 0), aim: SCNVector3(1, 0, 0),
+            speed: 0.05, spin: 0, balls: [.init(name: "_9", position: point(0.15, 0))])
+        XCTAssertNil(weak.firstContact)
+        let empty = try record("no-ball", cue: point(-0.4, 0), aim: SCNVector3(1, 0, 0), speed: 2, spin: -0.85, balls: [])
+        XCTAssertNil(empty.firstContact)
+        let rail = try record("cushion-before-ball", cue: point(0.35, 0), aim: SCNVector3(0, 0, 1),
+            speed: 3, spin: 0, balls: [.init(name: "_9", position: point(0.35, -0.2))])
+        XCTAssertNotNil(rail.firstContact)
+        if let first = rail.events.first { if case .ballCushion = first.kind {} else { XCTFail("Fixture must hit a cushion first") } }
+        let wrong = try record("intervening-ball", cue: point(-0.4, 0), aim: SCNVector3(1, 0, 0),
+            speed: 2, spin: 0, balls: [.init(name: "_5", position: point(-0.1, 0)), .init(name: "_9", position: point(0.3, 0))])
+        if let event = wrong.events.first {
+            if case let .ballBall(a, b) = event.kind { XCTAssertTrue(a == "_5" || b == "_5") }
+            else { XCTFail("Fixture must hit the intervening ball") }
+        }
+        let attachment = XCTAttachment(data: try JSONSerialization.data(withJSONObject: evidence, options: [.prettyPrinted, .sortedKeys]), uniformTypeIdentifier: "public.json")
+        attachment.name = "v80-constructed-physical-baseline"; attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}
 import SceneKit
 import AVFoundation
 import SwiftUI
 @testable import CuePhys
+
+@MainActor
+final class V80PredictionDisplayTests: XCTestCase {
+    func testPositionPlayUsesRecordedDirectionAndStyleNeverResolvesAgain() async throws {
+        let vm = PositionPlayViewModel()
+        vm.setupScene(); vm.clearTable()
+        defer { vm.suspendAuthoringActivity() }
+        vm.scene.tablePreferences = .init(ghostBallStyle: .default, values: [.separation: 0])
+        let y = vm.scene.surfaceY + BallPhysics.radius
+        vm.placeFromPalette(PositionPlayBall.cueKey, atWorld: SCNVector3(0, y, 0.35))
+        vm.placeFromPalette("_1", atWorld: SCNVector3(0, y, -0.1))
+        XCTAssertTrue(vm.selectTarget(key: "_1")); vm.selectPocket(at: 4)
+        vm.velocity = 2
+        for mode in [PositionPlayViewModel.AimMode.pocket, .free] {
+            vm.setPreferredAimMode(mode)
+            if mode == .free { vm.handleTableTap(world: SCNVector3(0, y, -0.1)) }
+            for spin in [-0.85, 0.0, 0.85] {
+                vm.updateSpin(x: spin, y: 0)
+                let deadline = Date().addingTimeInterval(20)
+                while vm.isComputing, Date() < deadline { try await Task.sleep(for: .milliseconds(30)) }
+                XCTAssertFalse(vm.isComputing)
+                let solved = try XCTUnwrap(vm.solvedShot)
+                let recorded = try XCTUnwrap(solved.prediction.strikeDirection)
+                let shaft = try XCTUnwrap(vm.scene.lastCueAim)
+                XCTAssertEqual(shaft.x, recorded.x, accuracy: 1e-6)
+                XCTAssertEqual(shaft.z, recorded.z, accuracy: 1e-6)
+                let requestCount = vm.entryTiming["solveRequests", default: 0]
+                let before = vm.currentSnapshot()
+                for style in [GhostBallStyle.none, .default, .init(ring: false, sphere: true), .init(ring: true, sphere: true)] {
+                    vm.scene.tablePreferences?.ghostBallStyle = style
+                    XCTAssertEqual(vm.entryTiming["solveRequests", default: 0], requestCount)
+                    XCTAssertTrue(vm.solvedShot?.prediction.recorder === solved.prediction.recorder)
+                    XCTAssertEqual(vm.spinX, solved.shot.spinX); XCTAssertEqual(vm.spinY, solved.shot.spinY)
+                    XCTAssertEqual(vm.currentSnapshot().onTable.mapValues { [$0.x, $0.y] }, before.onTable.mapValues { [$0.x, $0.y] })
+                    XCTAssertEqual(vm.scene.lastCueAim?.x, shaft.x)
+                }
+                let ghost = try XCTUnwrap(vm.scene.ghostBallNode)
+                if let impact = solved.prediction.firstCueImpact {
+                    XCTAssertFalse(ghost.isHidden)
+                    XCTAssertEqual(ghost.position.x, impact.center.x, accuracy: 1e-6)
+                    XCTAssertEqual(ghost.position.z, impact.center.z, accuracy: 1e-6)
+                    vm.cameraMode = .perspective3D
+                    vm.hides3DShotAssists = true
+                    XCTAssertFalse(ghost.isHidden, "Turning off lines preserves the independent ghost")
+                    vm.hides3DShotAssists = false
+                    vm.cameraMode = .topDown2D
+                }
+            }
+        }
+        let predictedAim = try XCTUnwrap(vm.solvedShot).prediction.cueStrikeDirection
+        vm.play()
+        XCTAssertTrue(vm.isPlaying)
+        XCTAssertEqual(vm.scene.lastCueAim?.x, predictedAim.x)
+        XCTAssertEqual(vm.scene.lastCueAim?.z, predictedAim.z)
+    }
+
+    func testPhysicalContactAndDirectionRemainDistinctAcrossSpinAndDetails() throws {
+        let scene = AngleTrainingScene(trajectoryWidths: .interactiveTable)
+        scene.setupScene(enhancedRendering: false)
+        scene.setupVisualizationNodes()
+        scene.tablePreferences = .init(ghostBallStyle: .default, values: [.separation: 0])
+        for (_, ball) in scene.allBallNodes { ball.isHidden = true }
+        let y = scene.surfaceY + BallPhysics.radius
+        let cue = SCNVector3(-0.4, y, 0), target = SCNVector3(0.15, y, 0)
+        scene.cueBallNode?.position = cue; scene.cueBallNode?.isHidden = false
+        scene.allBallNodes["_9"]?.position = target; scene.allBallNodes["_9"]?.isHidden = false
+        for spin: Float in [-0.85, 0, 0.85] {
+            let p = ShotPredictor.simulateFree(cueBall: cue, aimDir: SCNVector3(1, 0, 0), velocity: 2,
+                spinX: spin, spinY: 0, surfaceY: scene.surfaceY, balls: [.init(name: "_9", position: target)])
+            let hit = try XCTUnwrap(p.firstCueImpact)
+            XCTAssertEqual(hit.ball, "_9")
+            XCTAssertEqual(p.cueStrikeDirection.x, 1)
+            XCTAssertEqual(p.cueStrikeDirection.z, 0)
+            if spin != 0 { XCTAssertGreaterThan(abs(hit.center.z), 0.001) }
+            let end = TrajectoryRenderer.directionLineEnd(cue: cue, direction: p.cueStrikeDirection, scene: scene)
+            XCTAssertEqual(end.z, 0, accuracy: 1e-6)
+            XCTAssertEqual(end.x, target.x - BallPhysics.radius, accuracy: 1e-5)
+            for detail in TrajectoryDetail.allCases {
+                var nodes: [SCNNode] = []
+                TrajectoryRenderer.draw(prediction: p, options: .positionPlay,
+                    context: .init(prediction: p, targetKey: "_9", pocket: nil, surfaceY: scene.surfaceY),
+                    scene: scene, into: &nodes, detailOverride: detail)
+                XCTAssertFalse(nodes.isEmpty)
+                let ghost = try XCTUnwrap(scene.ghostBallNode)
+                XCTAssertFalse(ghost.isHidden)
+                XCTAssertEqual(ghost.position.x, hit.center.x, accuracy: 1e-6)
+                XCTAssertEqual(ghost.position.z, hit.center.z, accuracy: 1e-6)
+                let original = p.recorder
+                for style in [GhostBallStyle.none, .default, .init(ring: false, sphere: true), .init(ring: true, sphere: true)] {
+                    scene.ghostBallStyle = style
+                    XCTAssertTrue(p.recorder === original)
+                    XCTAssertEqual(ghost.position.z, hit.center.z, accuracy: 1e-6)
+                }
+                scene.clearResultNodes(nodes: &nodes)
+            }
+        }
+    }
+
+    func testNoHitStillDrawsCueAndNeverPlacesGeometricGhost() throws {
+        let scene = AngleTrainingScene()
+        scene.setupScene(enhancedRendering: false); scene.setupVisualizationNodes()
+        var p = ShotPrediction()
+        let y = scene.surfaceY + BallPhysics.radius
+        p.cuePath = [SCNVector3(-0.4, y, 0), SCNVector3(-0.2, y, 0.01), SCNVector3(-0.1, y, 0.04)]
+        p.ghost = SCNVector3(0.3, y, 0)
+        XCTAssertEqual(p.cueRouteBoundary?.x, p.cuePath.last?.x, "A curve alone must not become a cushion event")
+        var nodes: [SCNNode] = []
+        TrajectoryRenderer.draw(prediction: p, options: .positionPlay,
+            context: .init(prediction: p, targetKey: "_9", pocket: nil, surfaceY: scene.surfaceY),
+            scene: scene, into: &nodes, detailOverride: .core)
+        XCTAssertFalse(nodes.isEmpty)
+        XCTAssertTrue(try XCTUnwrap(scene.ghostBallNode).isHidden)
+        p.cuePath.append(p.cuePath[0])
+        XCTAssertEqual(p.cueRouteSections.solid.count, p.cuePath.count)
+        XCTAssertTrue(p.cueRouteSections.dashed.isEmpty, "Returning to an earlier point is not itself a collision")
+    }
+
+    func testLoupeRingChoiceDoesNotRemoveTargetReferenceOrContactMarker() {
+        let scene = AngleTrainingScene()
+        let original = AimCloseupSnapshot(band: .contact, focus: .zero, ballRadius: 1, halfWorld: 3,
+            targetReferenceRadius: 2, ghost: .init(x: -2, y: 0), contactMarker: .init(x: -1, y: 0),
+            cueSolidPath: [.init(x: -4, y: 0), .init(x: -3, y: 0.2), .init(x: -2, y: 0)])
+        for style in [GhostBallStyle.none, .default, .init(ring: false, sphere: true), .init(ring: true, sphere: true)] {
+            scene.tablePreferences = .init(ghostBallStyle: style)
+            let displayed = original.applyingSceneGuides(from: scene, includesIdealLine: false)
+            XCTAssertEqual(displayed.ghost, style.ring ? original.ghost : nil)
+            XCTAssertEqual(displayed.contactMarker, original.contactMarker)
+            XCTAssertEqual(displayed.targetReferenceRadius, 2)
+            XCTAssertEqual(displayed.cueSolidPath, original.cueSolidPath)
+        }
+    }
+
+    func testActualFirstBallAndCushionBoundaryAreIndependent() throws {
+        let y = BTTablePhysics.surfaceY + BallPhysics.radius
+        let p = ShotPredictor.simulateFree(cueBall: SCNVector3(0.35, y, 0), aimDir: SCNVector3(0, 0, 1),
+            velocity: 3, spinX: 0, spinY: 0, surfaceY: BTTablePhysics.surfaceY,
+            balls: [.init(name: "_5", position: SCNVector3(0.35, y, -0.2))])
+        let hit = try XCTUnwrap(p.firstCueImpact), boundary = try XCTUnwrap(p.cueRouteBoundary)
+        XCTAssertEqual(hit.ball, "_5")
+        XCTAssertGreaterThan(boundary.z, 0.5)
+        XCTAssertLessThan(hit.center.z, 0)
+        var legacy = ShotPrediction()
+        legacy.aimDirection = SCNVector3(0, 0, -1)
+        legacy.cuePath = [SCNVector3Zero, SCNVector3(1, 0, 0)]
+        XCTAssertEqual(legacy.cueStrikeDirection.z, -1, "Historical geometric direction must not be inferred from squirted motion")
+    }
+}
+
+@MainActor
+final class PracticePottingLineTests: XCTestCase {
+    func testPracticeLineEndsAtObjectBallInBothViewsAndDirections() throws {
+        let scene = AngleTrainingScene(trajectoryWidths: .interactiveTable)
+        scene.setupScene(recipe: .plainLegacy)
+        scene.setupVisualizationNodes()
+        for mode in [AngleTrainingScene.CameraMode.topDown2D, .perspective3D] {
+            scene.setCameraMode(mode, animated: false)
+            for direction in [SIMD2<Float>(1, 0), .init(-1, 0), .init(0.6, 0.8), .init(-0.6, -0.8)] {
+                for annotations in [true, false] {
+                    let target = SCNVector3(0, scene.surfaceY + BallPhysics.radius, 0)
+                    scene.updateVisualization(cueBall: .init(-0.5, target.y, 0.2), targetBall: target,
+                        pocket: .init(direction.x * 0.45, target.y, direction.y * 0.45),
+                        showAngleAnnotations: annotations, pocketLineExtent: .targetBall)
+                    let extent = try projectedExtent(scene, direction: direction)
+                    XCTAssertEqual(extent.lowerBound, 0, accuracy: 0.00001)
+                    XCTAssertEqual(extent.upperBound, 0.45, accuracy: 0.00001)
+                    XCTAssertFalse(try XCTUnwrap(scene.pocketLineNode).isHidden)
+                }
+            }
+        }
+    }
+
+    func testTeachingDefaultKeepsExtensionBeyondGhostBall() throws {
+        let scene = AngleTrainingScene()
+        scene.setupScene(recipe: .plainLegacy)
+        scene.setupVisualizationNodes()
+        let y = scene.surfaceY + BallPhysics.radius
+        scene.updateVisualization(cueBall: .init(-0.5, y, 0.2), targetBall: .init(0, y, 0),
+                                  pocket: .init(0.45, y, 0))
+        let extent = try projectedExtent(scene, direction: .init(1, 0))
+        XCTAssertEqual(extent.lowerBound, -0.22, accuracy: 0.00001)
+        XCTAssertEqual(extent.upperBound, 0.45, accuracy: 0.00001)
+        XCTAssertLessThan(extent.lowerBound, -2 * BallPhysics.radius)
+    }
+
+    private func projectedExtent(_ scene: AngleTrainingScene, direction: SIMD2<Float>) throws -> ClosedRange<Float> {
+        let node = try XCTUnwrap(scene.pocketLineNode)
+        let source = try XCTUnwrap(node.geometry?.sources(for: .vertex).first)
+        XCTAssertEqual(source.bytesPerComponent, MemoryLayout<Float>.size)
+        let values: [Float] = source.data.withUnsafeBytes { bytes in
+            (0..<source.vectorCount).map { index in
+                let offset = source.dataOffset + index * source.dataStride
+                let point = SCNVector3(bytes.loadUnaligned(fromByteOffset: offset, as: Float.self),
+                    bytes.loadUnaligned(fromByteOffset: offset + 4, as: Float.self),
+                    bytes.loadUnaligned(fromByteOffset: offset + 8, as: Float.self))
+                let world = node.convertPosition(point, to: nil)
+                return world.x * direction.x + world.z * direction.y
+            }
+        }
+        return try XCTUnwrap(values.min())...XCTUnwrap(values.max())
+    }
+}
 
 @MainActor
 final class V75WidthTests: XCTestCase {
@@ -247,7 +507,7 @@ final class TrajectoryRendererTests: XCTestCase {
         let o = TrajectoryRenderer.Options.positionPlay
         XCTAssertTrue(o.includeObjectPath)
         XCTAssertTrue(o.extendToPocketRim)
-        XCTAssertEqual(o.ghostSource, .ghost)
+        XCTAssertEqual(o.ghostSource, .firstContact)
         XCTAssertEqual(o.extraBallMode, .fullOnly)
         XCTAssertFalse(o.requireVisibleTargetForGhost)
     }
@@ -5074,11 +5334,10 @@ final class V75ExportCompatibilityTests: XCTestCase {
         let drill = try XCTUnwrap(loaded)
         let thumbnail = try XCTUnwrap(DrillThumbnailRenderer.render(drill:drill))
         let thumb = XCTAttachment(image:thumbnail);thumb.name="v75-thumbnail";thumb.lifetime = .keepAlways;add(thumb)
-        let root=URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent()
-        let dir=root.appendingPathComponent("content/position_play/sequences")
-        let url=try XCTUnwrap(FileManager.default.contentsOfDirectory(at:dir,includingPropertiesForKeys:nil)
-            .sorted { $0.lastPathComponent < $1.lastPathComponent }
-            .first { $0.lastPathComponent.hasPrefix("drill_c001__") && $0.pathExtension == "json" })
+        // Exercise the production bundle; private simulator builds need no authoring checkout.
+        let urls=Bundle.main.urls(forResourcesWithExtension:"json",subdirectory:DrillTryoutBoardStore.bundleSubdirectory) ?? []
+        let url=try XCTUnwrap(urls.sorted { $0.lastPathComponent < $1.lastPathComponent }
+            .first { $0.lastPathComponent.hasPrefix("drill_c001__") })
         let decoder=JSONDecoder();decoder.dateDecodingStrategy = .iso8601
         let sequence=try decoder.decode(PositionPlaySequence.self,from:Data(contentsOf:url))
         var options=SequenceVideoExporter.Options.teaching();options.size=CGSize(width:360,height:640)
@@ -5090,5 +5349,51 @@ final class V75ExportCompatibilityTests: XCTestCase {
         XCTAssertFalse(frames.isEmpty)
         let input=XCTAttachment(data:try Data(contentsOf:url),uniformTypeIdentifier:"public.json")
         input.name="v75-export-input";input.lifetime = .keepAlways;add(input)
+    }
+}
+
+@MainActor
+final class V79SpatialClothRouteTests: XCTestCase {
+    func testFreeAndQuizGroundRoutesStayOnClothWhileAirborneHeightRemains() throws {
+        let scene = AngleTrainingScene(trajectoryWidths: .interactiveTable)
+        scene.setupScene(recipe: .plainLegacy)
+        let centerY = scene.surfaceY + BallPhysics.radius
+        for freeRoute in [false, true] {
+            for dashed in [false, true] {
+                let ground = SCNNode()
+                func render(_ positions: [SCNVector3], to parent: SCNNode) {
+                    typealias R = SpatialPracticeRecord
+                    let key = dashed ? "_1" : PositionPlayBall.cueKey
+                    let samples = positions.enumerated().map { R.Sample(time: Float($0.offset),
+                        position: .init($0.element), rotation: [0,0,0,1], hidden: false) }
+                    let shot = R.Shot(id: UUID(), geometryVersion: SpatialPracticeGeometry.version,
+                        input: .init(), before: [:], after: [:], paths: [key: samples],
+                        duration: Float(positions.count - 1), maximumHeight: 0.12, landing: nil)
+                    XCTAssertTrue(SpatialShotRendering.appendBallRoute(shot, key: key, detail: .full,
+                        to: parent, scene: scene, usesFirstCollision: freeRoute))
+                }
+                render([.init(-0.5, centerY, 0), .init(0.5, centerY, 0)], to: ground)
+                var ys: [Float] = []
+                ground.enumerateChildNodes { node, _ in
+                    for source in node.geometry?.sources(for: .vertex) ?? [] {
+                        source.data.withUnsafeBytes { bytes in
+                            for index in 0..<source.vectorCount {
+                                let p = SCNVector3(bytes.loadUnaligned(fromByteOffset: source.dataOffset + index * source.dataStride, as: Float.self),
+                                    bytes.loadUnaligned(fromByteOffset: source.dataOffset + index * source.dataStride + 4, as: Float.self),
+                                    bytes.loadUnaligned(fromByteOffset: source.dataOffset + index * source.dataStride + 8, as: Float.self))
+                                ys.append(node.convertPosition(p, to: scene.rootNode).y)
+                            }
+                        }
+                    }
+                }
+                XCTAssertFalse(ys.isEmpty)
+                XCTAssertLessThanOrEqual(try XCTUnwrap(ys.map { abs($0 - scene.tableRouteHeight) }.max()), 0.00001, "Ground route must not be drawn at ball-center height")
+                let air = SCNNode()
+                let samples: [SCNVector3] = [.init(-0.2, centerY, 0), .init(0, centerY + 0.12, 0), .init(0.2, centerY, 0)]
+                render(samples, to: air)
+                XCTAssertGreaterThan(air.boundingBox.max.y, scene.tableRouteHeight + 0.11)
+                XCTAssertEqual(samples[1].y, centerY + 0.12, accuracy: 0.000001)
+            }
+        }
     }
 }

@@ -60,7 +60,7 @@ enum V54DataMigration {
                     context.insert(item)
                     migrationKeys.insert(migrationKey)
                 }
-                context.delete(row)
+                context.deleteTrainingModel(row)
             }
 
             let legacyOfficial = rows.filter { $0.migrationVersion < 1 && !$0.isCustom }
@@ -93,7 +93,7 @@ enum V54DataMigration {
                 }
             }
 
-            try saveAction(context)
+            try TrainingReadCommit.save(context, persist: saveAction)
         } catch {
             context.rollback()
             throw error

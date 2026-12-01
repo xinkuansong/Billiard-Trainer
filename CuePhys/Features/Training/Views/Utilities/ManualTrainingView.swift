@@ -98,14 +98,20 @@ struct ManualTrainingView: View {
     }
 
     private func save() {
+        guard !saving else { return }
         saving = true
-        defer { saving = false }
-        do {
-            try TrainingUtilityStore.saveManual(context: context, ownerKey: ownerKey, existing: existing,
-                                                 date: date, minutes: Int(minutes) ?? 0, ballType: ballType, content: content, note: note, isPremium: subscription.isPremium, recordID: recordID)
-            onSaved?()
-            dismiss()
-        } catch { self.error = (error as? TrainingUtilityStore.Failure)?.errorDescription ?? "保存失败，请稍后再试。已保留你的填写内容。" }
+        let savedDate = date, savedMinutes = Int(minutes) ?? 0, savedBallType = ballType
+        let savedContent = content, savedNote = note
+        Task { @MainActor in
+            defer { saving = false }
+            do {
+                try await TrainingUtilityStore.saveManual(context: context, ownerKey: ownerKey, existing: existing,
+                    date: savedDate, minutes: savedMinutes, ballType: savedBallType, content: savedContent,
+                    note: savedNote, isPremium: subscription.isPremium, recordID: recordID)
+                onSaved?(); dismiss()
+            } catch is CancellationError { }
+            catch { self.error = (error as? TrainingUtilityStore.Failure)?.errorDescription ?? "保存失败，请稍后再试。已保留你的填写内容。" }
+        }
     }
 }
 

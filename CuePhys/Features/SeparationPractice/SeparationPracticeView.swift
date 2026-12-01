@@ -30,6 +30,7 @@ struct SeparationPracticeView: View {
                 SceneTrainingSettings(route: vm.route, configuration: vm.record?.configuration ?? .init(),
                     restarting: vm.record != nil, showsSpinOptions: true,
                     strokePlayback: Binding(get: { vm.playsStroke }, set: { vm.setPlaysStroke($0) }),
+                    recoveryIssue: vm.recoveryIssue, onRetryRecovery: vm.retryRecovery,
                     prepareBatch: SeparationQuestionGenerator.Prepared.prepare,
                     onStart: { vm.start($0, prepared: $1) },
                     onCancel: { if !vm.cancelSettings() { dismiss() } })

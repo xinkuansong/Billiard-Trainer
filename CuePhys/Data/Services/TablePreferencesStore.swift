@@ -1,7 +1,76 @@
 import Foundation
 import Combine
 
+/// Two independent appearances; "none" is derived, never a third stored flag.
+/// This is page-only and intentionally absent from TablePreferenceField.allCases.
+struct GhostBallStyle: Equatable {
+    var ring = true
+    var sphere = false
+    static let `default` = Self()
+    static let none = Self(ring: false, sphere: false)
+
+    enum Choice: String, CaseIterable {
+        case none, ring, sphere
+        var title: String {
+            switch self {
+            case .none: return "无假想球"
+            case .ring: return "2D 虚线圈"
+            case .sphere: return "3D 半透明球"
+            }
+        }
+    }
+    func isSelected(_ choice: Choice) -> Bool {
+        switch choice {
+        case .none: return !ring && !sphere
+        case .ring: return ring
+        case .sphere: return sphere
+        }
+    }
+    func selecting(_ choice: Choice) -> Self {
+        switch choice {
+        case .none: return .none
+        case .ring: return Self(ring: !ring, sphere: sphere)
+        case .sphere: return Self(ring: ring, sphere: !sphere)
+        }
+    }
+    var summary: String {
+        switch (ring, sphere) {
+        case (false, false): return "无"
+        case (true, false): return "2D"
+        case (false, true): return "3D"
+        case (true, true): return "2D＋3D"
+        }
+    }
+}
+
 extension TablePreferencePage {
+    /// Explicit opt-in prevents assessment, template and export routes gaining answers.
+    var ghostBallPage: Self? {
+        switch self {
+        case .multiBallPractice3D: return .multiBallPractice
+        case .sceneAiming3D: return .sceneAiming2D
+        case .sceneAiming2D: return self
+        case .separationPractice3D: return .separationPractice2D
+        case .twoBallPractice3D: return .twoBallPractice2D
+        case .threeBallPractice3D: return .threeBallPractice2D
+        case .kBallPractice3D: return .kBallPractice2D
+        case .separationAngleAtlas, .cushionEnglishAtlas, .separationPractice2D,
+             .twoBallPractice2D, .threeBallPractice2D, .kBallPractice2D: return self
+        case .angleDynamic, .dailyClearance, .composer, .snakePractice,
+             .multiBallPractice, .customFormationPractice, .drillTryout,
+             .silu, .planThree, .bankShot, .diamondSystem, .masseJump: return self
+        default: return nil
+        }
+    }
+    var ghostBallReference: String {
+        switch self {
+        case .dailyClearance, .composer, .snakePractice, .multiBallPractice,
+             .multiBallPractice3D, .customFormationPractice, .drillTryout,
+             .silu, .planThree, .bankShot, .diamondSystem, .masseJump: return "预测碰撞位置"
+        default: return "几何接触参考"
+        }
+    }
+
     /// The two multi-ball routes share the same display choice, even before the
     /// training-view migration. Other routes without this aid keep their own visuals.
     var targetContactPointPage: Self? {
@@ -72,6 +141,7 @@ enum TablePreferenceField: String, CaseIterable, Codable {
 struct TablePreferenceSnapshot: Equatable {
     /// Nil keeps the page's existing teaching, assessment or preview contract.
     var showsTargetContactPoint: Bool?
+    var ghostBallStyle: GhostBallStyle?
     var values: [TablePreferenceField: Double] = [:]
     subscript(_ field: TablePreferenceField) -> Double { values[field] ?? field.initialValue }
     func enabled(_ field: TablePreferenceField) -> Bool { self[field] == 1 }
@@ -80,7 +150,15 @@ struct TablePreferenceSnapshot: Equatable {
 
 @MainActor
 final class TablePreferencesStore: ObservableObject {
-    static let shared = TablePreferencesStore()
+    static let shared: TablePreferencesStore = {
+        #if DEBUG
+        if let domain = ProcessInfo.processInfo.environment["TABLE_PREFERENCES_TEST_DOMAIN"],
+           let defaults = UserDefaults(suiteName: "TablePreferencesTests." + domain) {
+            return TablePreferencesStore(defaults: defaults)
+        }
+        #endif
+        return TablePreferencesStore()
+    }()
     static let storageKey = "tablePreferences.v1"
     private struct Archive: Codable {
         var version = 1
@@ -102,6 +180,7 @@ final class TablePreferencesStore: ObservableObject {
             archive = Self.migrate(defaults)
             persist()
         }
+        migrateGhostBallStyle()
     }
 
     /// Choose a source once; keep both legacy dictionaries as a reversible backup.
@@ -138,12 +217,47 @@ final class TablePreferencesStore: ObservableObject {
         revision &+= 1
     }
 
+    func setGhostBallStyle(_ style: GhostBallStyle, for page: TablePreferencePage) {
+        guard let key = page.ghostBallPage,
+              snapshot(for: page).ghostBallStyle != style else { return }
+        archive.pages[key.rawValue, default: [:]]["ghostRing"] = style.ring ? 1 : 0
+        archive.pages[key.rawValue, default: [:]]["ghostSphere"] = style.sphere ? 1 : 0
+        persist()
+        revision &+= 1
+    }
+
+    func resetGhostBallStyle(for page: TablePreferencePage) {
+        setGhostBallStyle(.default, for: page)
+    }
+
+    /// Migrate even when the main archive already exists. Missing legacy keys use
+    /// independent defaults; explicit false/false must remain none. Keep old keys.
+    private func migrateGhostBallStyle() {
+        let key = TablePreferencePage.angleDynamic.rawValue
+        guard archive.pages[key]?["ghostStyleMigrated"] != 1 else { return }
+        if archive.pages[key]?["ghostRing"] == nil {
+            let enabled = defaults.object(forKey: "angleDynamic.showsGhost") as? Bool ?? true
+            archive.pages[key, default: [:]]["ghostRing"] = enabled ? 1 : 0
+        }
+        if archive.pages[key]?["ghostSphere"] == nil {
+            let enabled = defaults.object(forKey: "angleDynamic.showsGhost3D") as? Bool ?? false
+            archive.pages[key, default: [:]]["ghostSphere"] = enabled ? 1 : 0
+        }
+        archive.pages[key, default: [:]]["ghostStyleMigrated"] = 1
+        persist()
+    }
+
     var general: TablePreferenceSnapshot { snapshot(page: nil) }
     func snapshot(for page: TablePreferencePage) -> TablePreferenceSnapshot { snapshot(page: page) }
     private func snapshot(page: TablePreferencePage?) -> TablePreferenceSnapshot {
         var result = TablePreferenceSnapshot()
         if let key = page?.targetContactPointPage {
             result.showsTargetContactPoint = archive.pages[key.rawValue]?["targetContactPoint"] == 1
+        }
+        if let key = page?.ghostBallPage {
+            result.ghostBallStyle = GhostBallStyle(
+                ring: archive.pages[key.rawValue]?["ghostRing"].map { $0 == 1 } ?? true,
+                sphere: archive.pages[key.rawValue]?["ghostSphere"].map { $0 == 1 } ?? false)
         }
         for field in TablePreferenceField.allCases {
             guard page == nil || page!.fields.contains(field) else { continue }

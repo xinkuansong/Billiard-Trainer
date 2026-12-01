@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
+import errno
 from contextlib import contextmanager
 import fcntl
 import hashlib
@@ -30,6 +32,60 @@ DEFAULT_TESTS = ['CuePhysTests/DrillContentServiceTests',
                  'CuePhysUITests/P2_DataLayerUITests/testS02_AllFiveTabsSwitchable',
                  'CuePhysUITests/P2_DataLayerUITests/testS04_DrillLibraryShowsDrills']
 TERMINAL = {'succeeded', 'failed', 'cancelled', 'interrupted'}
+
+
+def copy_file(source, destination):
+    """Independent CoW copy on macOS; never hardlink or replace an existing file.
+
+    Only unsupported filesystems/cross-volume copies fall back to copy2. In
+    particular ENOSPC and permission failures must not trigger a full copy.
+    Kept in this file because the queue uploads a standalone frozen engine.
+    """
+    source, destination = Path(source), Path(destination)
+    if source.is_symlink() or not source.is_file():
+        raise ValueError('Expected a regular source file: ' + str(source))
+    if os.path.lexists(destination):
+        raise FileExistsError(str(destination))
+    if sys.platform == 'darwin':
+        lib = ctypes.CDLL('/usr/lib/libSystem.B.dylib', use_errno=True)
+        lib.clonefile.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_int]
+        lib.clonefile.restype = ctypes.c_int
+        if lib.clonefile(os.fsencode(source), os.fsencode(destination), 0) == 0:
+            return str(destination)
+        code = ctypes.get_errno()
+        if code not in {errno.EXDEV, errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS}:
+            raise OSError(code, os.strerror(code), str(destination))
+    return shutil.copy2(source, destination)
+
+
+def share_unchanged_inputs(repo, source):
+    """Git archive/LFS hydration may materialize bytes: share only verified equals.
+
+    A different live checkout must never replace frozen commit contents.
+    The subsequent manifest records the final bytes as before.
+    """
+    if sys.platform != 'darwin':
+        return
+    for base, _, files in os.walk(source):
+        for name in files:
+            target = Path(base) / name
+            original = repo / target.relative_to(source)
+            if (target.stat().st_size < 65536 or not original.is_file()
+                    or original.is_symlink() or original.resolve() != original):
+                continue
+            if (original.stat().st_size != target.stat().st_size
+                    or digest(original) != digest(target)):
+                continue
+            temporary = target.with_name('.share-' + uuid.uuid4().hex)
+            try:
+                copy_file(original, temporary)
+                shutil.copystat(target, temporary)
+                if digest(temporary) != digest(target):
+                    raise ValueError('Source changed while sharing frozen input')
+                temporary.replace(target)
+            finally:
+                if temporary.exists():
+                    temporary.unlink()
 
 
 def digest(path):
@@ -215,7 +271,7 @@ def snapshot(repo, out, ref='HEAD', dirty=False, quiescent=False, roots=ROOTS, a
             for rel in before:
                 dest = src / rel
                 dest.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(repo / rel, dest)
+                copy_file(repo / rel, dest)
             if after_copy:
                 after_copy()
             if before != working_files(repo, roots) or before != tree_files(src):
@@ -236,6 +292,8 @@ def snapshot(repo, out, ref='HEAD', dirty=False, quiescent=False, roots=ROOTS, a
             archive.unlink()
     validate_build_roots(src, roots)
     hydrate_lfs(repo, src, dirty)
+    if not dirty:
+        share_unchanged_inputs(repo, src)
     body = {'schema': 1, 'origin': {'commit': commit, 'mode': 'quiescent-working-tree' if dirty else 'git-commit'}, 'files': tree_files(src)}
     if not body['files']:
         raise ValueError('Empty snapshot')
@@ -310,7 +368,7 @@ def enqueue(root, bundle, task, tests, runtime, device, job_id=None, udid=None):
         if not dest.exists():
             dest.parent.mkdir(exist_ok=True)
             tmp = dest.with_name('.' + uuid.uuid4().hex)
-            shutil.copytree(bundle, tmp)
+            shutil.copytree(bundle, tmp, copy_function=copy_file)
             verify(tmp)
             seal(tmp)
             tmp.chmod(0o755)
@@ -521,7 +579,7 @@ def execute(root, job_id):
     result = {'job_id': job_id, 'snapshot_id': job['spec']['snapshot_id'], 'state': 'running'}
     try:
         m = verify(bundle)
-        shutil.copytree(bundle / 'source', p / 'source')  # no shared writable hardlinks
+        shutil.copytree(bundle / 'source', p / 'source', copy_function=copy_file)
         write_json(ev / 'snapshot-manifest.json', m)
         run_logged(ev, 'environment', ['xcodebuild', '-version'], p / 'source')
         run_logged(ev, 'build', make_args(p, 'build-for-testing', 'generic/platform=iOS Simulator', ev / 'build.xcresult', job['spec']['tests']), p / 'source')

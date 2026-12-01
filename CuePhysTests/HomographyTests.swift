@@ -7,6 +7,7 @@
 
 import XCTest
 import CoreGraphics
+import UIKit
 @testable import CuePhys
 
 final class HomographyTests: XCTestCase {
@@ -81,5 +82,26 @@ final class HomographyTests: XCTestCase {
             CGPoint(x: 0.0, y: 0.5)
         ]
         XCTAssertNil(Homography.solve(source: collinear, dest: table))
+    }
+}
+
+@MainActor
+final class V79PhotoCalibrationCameraTests: XCTestCase {
+    func testPhotoCalibrationAndMarkingDoNotCreateAPlayerCamera() throws {
+        let vm = BallExtractionViewModel()
+        XCTAssertEqual(vm.step, .pickPhoto); XCTAssertNil(vm.scene.cameraRig)
+        vm.image = UIGraphicsImageRenderer(size: CGSize(width: 320, height: 180)).image { context in
+            UIColor.green.setFill(); context.fill(CGRect(x: 0, y: 0, width: 320, height: 180))
+        }
+        vm.step = .calibrate
+        XCTAssertTrue(vm.calibrationValid); XCTAssertNil(vm.scene.cameraRig)
+        vm.enterMarkBalls()
+        vm.activePaletteKey = PositionPlayBall.cueKey; vm.placeMark(at: CGPoint(x: 0.4, y: 0.5))
+        vm.activePaletteKey = "_1"; vm.placeMark(at: CGPoint(x: 0.6, y: 0.5))
+        XCTAssertEqual(vm.marks.count, 2); XCTAssertNil(vm.scene.cameraRig)
+        vm.enterConfirm()
+        XCTAssertEqual(vm.step, .confirm); XCTAssertEqual(Set(vm.onTableKeys), [PositionPlayBall.cueKey, "_1"])
+        XCTAssertEqual(vm.scene.currentCameraMode, .topDown2D)
+        XCTAssertTrue(try XCTUnwrap(vm.scene.cameraNode.camera).usesOrthographicProjection)
     }
 }

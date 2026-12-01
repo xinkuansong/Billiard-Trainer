@@ -291,7 +291,10 @@ extension SpatialQuizTests {
         XCTAssertEqual(rows.count,9323)
         for mode in SpatialQuizMode.allCases {
             let bank=try SpatialQuizBank.load(mode)
-            XCTAssertEqual(Set(rows.filter { $0.mode == mode }.map(\.id)),Set(bank.questions.map(\.id)))
+            let historicalIDs = Set(rows.filter { $0.mode == mode }.map(\.id))
+            XCTAssertEqual(historicalIDs.count, mode == .masse ? 1196 : 8127)
+            // This fixture documents the retained v3 bank, not future admissions.
+            XCTAssertTrue(historicalIDs.isSubset(of: Set(bank.questions.map(\.id))))
         }
         // Full v3 audit proved the unchanged common event rules. Re-evaluate its
         // frozen physical technique evidence through today's production judge.
@@ -358,5 +361,38 @@ extension SpatialQuizTests {
                 input:.init(yaw:Double.pi,speed:3,spinX:0,spinY:0,elevation:3))
             XCTAssertEqual(result.outcome,.failure(.cushionBeforeTarget),"\(result.outcome)")
         }
+    }
+}
+
+extension SpatialQuizTests {
+    func testV79CameraUsesRealSpatialCushionAndRejectsNonRailMaterials() throws {
+        let y=BTTablePhysics.surfaceY+BallPhysics.radius
+        let board=SpatialQuizPhysics.Board(cue:.init(-0.7,y,0.2),target:.init(-0.2,y,0.2),
+            obstacle:.init(0.4,y,-0.3),targetNumber:9)
+        let input=SpatialQuizPhysics.Input(yaw:0,speed:2,spinX:0,spinY:0,elevation:3)
+        let result=SpatialQuizPhysics.solve(board:board,input:input)
+        XCTAssertEqual(result.prediction.termination,.settled)
+        let actual=try XCTUnwrap(ShotCameraTransitionPlan.make(prediction:result.prediction,target:.nominated(board.targetName)))
+        XCTAssertEqual(actual.reason,.targetCushion)
+        let recorder=try XCTUnwrap(result.prediction.recorder)
+        let roles=try PocketGeometryAsset.load().surfaceRoles()
+        let contact=try XCTUnwrap(result.prediction.events.first {
+            if case .ballBall(let a,let b) = $0.kind { return Set([a,b]) == [ShotInput.cueBallName,board.targetName] }
+            return false
+        })
+        XCTAssertLessThan(contact.time,actual.time)
+        // Adapter-only perturbations: these are not real consumer playback evidence.
+        // Earlier bed, liner and exterior contacts must not replace the measured rail.
+        let surfaces=[try XCTUnwrap(roles.firstIndex(of:.clothBed)),try XCTUnwrap(roles.firstIndex(of:.leather)),roles.count]
+        XCTAssertFalse(try SpatialPracticeGeometry.exteriorSurfaces().isEmpty)
+        for surface in surfaces {
+            recorder.recordLocalStaticContact(.init(ballName:board.targetName,geometryID:"table-contact-geometry",
+                contact:.init(time:Double((contact.time+actual.time)/2),surface:surface,normal:.init(0,1,0))))
+            XCTAssertEqual(ShotCameraTransitionPlan.make(prediction:result.prediction,target:.nominated(board.targetName)),actual)
+        }
+        recorder.recordLocalStaticContact(.init(ballName:board.targetName,geometryID:"unknown-test-material",
+            contact:.init(time:Double((contact.time+actual.time)/2),surface:-1,normal:.init(0,1,0))))
+        XCTAssertEqual(ShotCameraTransitionPlan.make(prediction:result.prediction,target:.nominated(board.targetName))?.reason,.shotEnd)
+        print("V79_SPATIAL_REAL_RAIL",actual)
     }
 }

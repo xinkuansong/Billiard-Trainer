@@ -90,6 +90,7 @@ struct FreePlayView: View {
     }
     @Environment(\.colorScheme) private var pageColorScheme
     @Environment(\.scenePhase) private var scenePhase
+    @State private var confirmsCheckpointExit = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.displayScale) private var displayScale
@@ -526,6 +527,15 @@ struct FreePlayView: View {
             } else {
                 tablePageBody
             }
+            if isMultiBall,let error=multiBallController.checkpointError {
+                BTDecisionPanel {
+                    Text(error).accessibilityIdentifier("multiBall.saveIssue")
+                    Button("重试",action:multiBallController.retryCheckpoint)
+                        .buttonStyle(BTDecisionActionStyle(isPrimary:true))
+                    Button("返回") { confirmsCheckpointExit=true }
+                        .buttonStyle(BTDecisionActionStyle())
+                }
+            }
         }
         .toolbar(.hidden, for: .tabBar)
         .background {
@@ -673,6 +683,10 @@ struct FreePlayView: View {
             updateDaily3DPlaybackDiagnostics()
         }
         .onReceive(ruleNotices.$message) { toast = $0 }
+        .confirmationDialog("练习进度尚未确认保存，仍要返回？",isPresented:$confirmsCheckpointExit,titleVisibility:.visible) {
+            Button("返回",role:.destructive) { dismiss() }
+            Button("继续处理",role:.cancel) {}
+        }
         .onChange(of: trainingOwner.ownerKey) { _, _ in if isMultiBall { multiBallController.ownerChanged() } }
         .onDisappear {
             if editor?.savesBoardMemory == true {
@@ -689,7 +703,7 @@ struct FreePlayView: View {
             }
             if sequenceReadOnly { vm.exitSequenceMode() }
             daily3DDiagnostics?.setPage(visible: false)
-            vm.endTemporaryTopDown()
+            vm.cancelTemporaryTopDown()
             vm.cancelPowerRelease()
             dailyAimWheelIsDragging = false
             cancelPaletteDrag()
@@ -726,7 +740,7 @@ struct FreePlayView: View {
                 layoutBallDragging = false
                 layoutAimDragging = false
                 vm.suspendGuidedSequence()
-                vm.endTemporaryTopDown()
+                vm.cancelTemporaryTopDown()
                 vm.cancelPowerRelease()
                 dailyAimWheelIsDragging = false
                 vm.cancelInteractiveTrajectoryPreview()
@@ -1438,8 +1452,8 @@ struct FreePlayView: View {
 
     private func trajectoryMenuLabel(_ detail: TrajectoryDetail) -> String {
         switch detail {
-        case .full: return "全部"
-        case .core: return "双线"
+        case .full: return "全部轨迹"
+        case .core: return "两球轨迹"
         case .minimal: return "瞄准线"
         }
     }
@@ -1449,7 +1463,7 @@ struct FreePlayView: View {
     }
 
     private var dailyTrajectoryLabel: String {
-        dailyTrajectorySelection == 3 ? "关闭" : trajectoryMenuLabel(pagePreferences.trajectoryDetail)
+        dailyTrajectorySelection == 3 ? "关闭轨迹线" : trajectoryMenuLabel(pagePreferences.trajectoryDetail)
     }
 
     @ViewBuilder private var moreMenu: some View {
@@ -1495,7 +1509,8 @@ struct FreePlayView: View {
     private func dailyMenuPanel(_ presentation: DailyHUDPresentation, availableSize: CGSize) -> some View {
         DailyHUDMenuPanel(title: presentation.menuTitle, items: dailyMenuItems(for: presentation),
             availableSize: availableSize, onBack: { dailyPresentation = .more }, onClose: closeDailyPresentation,
-            fitsShortOptions: presentation == .aim || presentation == .trajectory,
+            fitsShortOptions: presentation == .aim || presentation == .trajectory || presentation == .ghostBall,
+            explanation: presentation == .ghostBall ? preferencePage.ghostBallReference : nil,
             grouping: presentation == .more ? rootMenuGrouping : .flat)
     }
 
@@ -1528,6 +1543,12 @@ struct FreePlayView: View {
     private func standardDailyMenuItems(for presentation: DailyHUDPresentation) -> [DailyHUDMenuItem] {
         let disabled = vm.isPlaying || vm.isBreakMode || isDailyResult
         switch presentation {
+        case .ghostBall:
+            guard let style = pagePreferences.ghostBallStyle else { return [] }
+            return DailyHUDMenuItem.ghostBallChoices(style: style, disabled: disabled || vm.shotControlsBusy) {
+                tablePreferences.setGhostBallStyle($0, for: preferencePage)
+                vm.scene.tablePreferences?.ghostBallStyle = $0
+            }
         case .aim:
             if let items = editor?.aimItems { return closingEditorMenuItems(items) }
             return [("进袋", PositionPlayViewModel.AimMode.pocket), ("自由", .free)].map { title, mode in
@@ -1541,7 +1562,7 @@ struct FreePlayView: View {
             let values = (is3D ? [3] : []) + [TrajectoryDetail.minimal.rawValue, TrajectoryDetail.core.rawValue, TrajectoryDetail.full.rawValue]
             return values.map { value in
                 DailyHUDMenuItem(id: "dailyClearance.trajectory.\(value)",
-                    title: value == 3 ? "关闭" : trajectoryMenuLabel(TrajectoryDetail(rawValue: value)!),
+                    title: value == 3 ? "关闭轨迹线" : trajectoryMenuLabel(TrajectoryDetail(rawValue: value)!),
                     selected: dailyTrajectorySelection == value, disabled: disabled, action: {
                         if value == 3 { page3DHidden = true }
                         else if let detail = TrajectoryDetail(rawValue: value) {
@@ -1625,6 +1646,12 @@ struct FreePlayView: View {
                     items.append(.init(id: "dailyClearance.scoreDetails", group: .gameplay, title: "上杆走位评分",
                         disclosure: true, action: { closeDailyPresentation(); positionScoreDetail = last.details }))
                 }
+                if let style = pagePreferences.ghostBallStyle {
+                    let index = items.firstIndex { $0.id == "dailyClearance.trajectoryMenu" } ?? items.endIndex
+                    items.insert(.init(id: "menu.ghostBall", group: .shot, title: "假想球", detail: style.summary,
+                        disclosure: true, disabled: disabled || vm.shotControlsBusy,
+                        action: { dailyPresentation = .ghostBall }), at: index)
+                }
                 items.insertTargetContactPoint(for: preferencePage, scene: vm.scene, preferences: tablePreferences)
                 return items
             }
@@ -1633,6 +1660,11 @@ struct FreePlayView: View {
             let shotHeading = DailyHUDMenuItem(id: "dailyClearance.shotSettings", title: "击球设置")
             let layoutItems = preferencePage.usesFreeControlLayout ? [layout] : []
             var shotDisplay = [trajectory]
+            if let style = pagePreferences.ghostBallStyle {
+                shotDisplay.append(.init(id: "menu.ghostBall", group: .shot, title: "假想球", detail: style.summary,
+                    disclosure: true, disabled: disabled || vm.shotControlsBusy,
+                    action: { dailyPresentation = .ghostBall }))
+            }
             if editor?.allowsSeparationAssist != false { shotDisplay.append(separation) }
 
             var items = [displayHeading, camera]
@@ -1711,7 +1743,7 @@ struct FreePlayView: View {
 
     private var navigationStatusText: String? {
         if usesUnifiedBreakControls, let runner = vm.breakRunner { return runner.actionRequiredMessage }
-        if isDailyClearance { return dailyController.statusText }
+        if isDailyClearance { return dailyController.statusText.isEmpty ? nil : dailyController.statusText }
         if is3D, vm.breakRunner?.phase == .racked, vm.breakRunner?.simulationFailure == nil {
             return "刻度轮调方向 · 拖动母球摆位"
         }
@@ -2079,7 +2111,7 @@ private extension FreePlayView {
             // This keeps the same renderer alive as its local frame and projection change.
             GeometryReader { viewport in
                 let fullFrame = CGRect(origin: .zero, size: viewport.size)
-                let renderFrame = is3D || vm.scene.usesFullWindowTableViewport ? fullFrame : (readableBounds.map { viewport[$0] } ?? fullFrame)
+                let renderFrame = is3D ? fullFrame : (readableBounds.map { viewport[$0] } ?? fullFrame)
                 sceneContainer(fpsTrailingInset: is3D ? dailyControlColumnWidth + Spacing.xs + sideInset : nil)
                     .frame(width: renderFrame.width, height: renderFrame.height)
                     .position(x: renderFrame.midX, y: renderFrame.midY)
@@ -2092,7 +2124,7 @@ private extension FreePlayView {
         .background {
             // Keep the underlay alive while SceneKit resizes its surface between modes.
             // Removing it first exposes the hosting view for one frame on device.
-            if usesPhone2DEntry || !vm.scene.usesSceneFloorInTopDown { dailyCarpetUnderlay(sceneSize: sceneSize) }
+            if usesPhone2DEntry || !is3D || !vm.scene.usesSceneFloorInTopDown { dailyCarpetUnderlay(sceneSize: sceneSize) }
         }
         .environment(\.colorScheme, .dark)
         return sceneContent
@@ -3533,7 +3565,7 @@ final class FreePlayRulesSession: ObservableObject {
         vm.onShotSettled = { [weak vm, weak rules, weak daily, weak notices] facts in
             guard let vm, !(isEditor && vm.isSequenceMode), !isTryout else { return }
             if mode == .shotSimulation {
-                if facts.cuePocketed { vm.placeFromPalette(PositionPlayBall.cueKey) }
+                if facts.cuePocketed { vm.placeFromPalette(PositionPlayBall.cueKey, submitsCameraDecision: false) }
                 return
             }
             if mode == .dailyClearance {
@@ -3544,7 +3576,7 @@ final class FreePlayRulesSession: ObservableObject {
                 }
                 return
             }
-            defer { if facts.cuePocketed { vm.placeFromPalette(PositionPlayBall.cueKey) } }
+            defer { if facts.cuePocketed { vm.placeFromPalette(PositionPlayBall.cueKey, submitsCameraDecision: false) } }
             guard let session = rules, let engine = session.rules else { return }
             let ruling = engine.judge(facts)
             session.rulingText = ruling.message

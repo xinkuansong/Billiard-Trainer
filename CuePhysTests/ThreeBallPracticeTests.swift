@@ -186,7 +186,7 @@ final class ThreeBallPracticeTests: XCTestCase {
         XCTAssertNotEqual(TrainingPracticeNotice(text: "same"), TrainingPracticeNotice(text: "same"))
     }
 
-    func testHistoricalRouteRetryReplayAndRestoration() throws {
+    func testHistoricalRouteRetryReplayAndRestoration() async throws {
         let suite="ThreeBallHistory."+UUID().uuidString,defaults=try XCTUnwrap(UserDefaults(suiteName:suite))
         defer { defaults.removePersistentDomain(forName:suite) }
         let limiter=AngleUsageLimiter(defaults:defaults,namespace:suite);limiter.isPremium=true
@@ -199,22 +199,40 @@ final class ThreeBallPracticeTests: XCTestCase {
         record.accept(shot);try repo.save(record)
         let vm=ThreeBallPracticeViewModel(is3D:false,limiter:limiter,defaults:defaults)
         vm.attach(repository:repo);vm.setupScene();defer { vm.suspendTeachingActivity() }
+        try await waitForWrite { !vm.isBusy && vm.record?.current?.stage == 1 }
         // Successful first stroke automatically advances to the next stage.
         XCTAssertEqual(vm.record?.current?.stage, 1)
         XCTAssertEqual(vm.phase, .aiming)
         XCTAssertTrue(vm.canRetry)
         XCTAssertNil(vm.scene.rootNode.childNode(withName: "threeBall.actual", recursively: true))
         vm.retry()
+        try await waitForWrite { !vm.isBusy && vm.record?.current?.stage == 0 }
         assertRecordedRouteColor(vm.scene,names:["threeBall.actual"],historical:true)
         vm.replayLastShot()
+        try await waitForWrite { vm.isReplaying && vm.phase == .playing }
         assertRecordedRouteColor(vm.scene,names:["threeBall.actual"],historical:false)
         vm.stopPlayback()
+        try await waitForWrite { !vm.isBusy }
         assertRecordedRouteColor(vm.scene,names:["threeBall.actual"],historical:true)
         vm.suspendTeachingActivity()
+        try await waitForWrite { !vm.isBusy }
         let restored=ThreeBallPracticeViewModel(is3D:false,limiter:limiter,defaults:defaults)
         restored.attach(repository:repo);restored.setupScene();defer { restored.suspendTeachingActivity() }
+        try await waitForWrite { !restored.isBusy }
         assertRecordedRouteColor(restored.scene,names:["threeBall.actual"],historical:true)
         XCTAssertEqual(restored.record?.consumed.count,1)
+    }
+
+    private func waitForWrite(_ condition: () -> Bool, file: StaticString = #filePath,
+                              line: UInt = #line) async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(10))
+        while !condition() {
+            if ContinuousClock.now >= deadline {
+                XCTFail("Three-ball write did not settle", file: file, line: line)
+                throw CancellationError()
+            }
+            try await Task.sleep(for: .milliseconds(10))
+        }
     }
 
     private func fixture() throws -> (ThreeBallQuestion, ShotPrediction) {
@@ -461,4 +479,96 @@ final class ThreeBallPracticeTests: XCTestCase {
         XCTAssertEqual(markers[0].style, .original)
     }
 
+}
+
+extension ThreeBallPracticeTests {
+    func testV79Formal2DOrdinaryShotAdvancesStageWithoutCameraRequest() async throws {
+        let suite = "v79-three-2d-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let repo = LocalThreeBallPracticeRepository(context: container.mainContext, owner: owner, enqueue: { _, _ in })
+        let (question, _) = try fixture()
+        let vm = ThreeBallPracticeViewModel(is3D: false, limiter: limiter, defaults: defaults)
+        vm.attach(repository: repo)
+        vm.start(.init(), prepared: .init(fingerprint: try ThreeBallBank.currentFingerprint(), question: question))
+        try await waitForWrite { vm.record != nil && !vm.isBusy }
+        vm.setupScene(); try await waitForWrite { !vm.isBusy }
+        defer { vm.suspendTeachingActivity() }
+        vm.setPlaysStroke(true)
+        try await verifyV79Formal2DPlayback(vm, strike: { vm.strike() }, playing: { vm.phase == .playing }, settled: {
+            vm.record?.current?.stage == 1 && vm.phase == .aiming && !vm.isBusy
+        })
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+        XCTAssertEqual(vm.record?.current?.ballNumber, question.secondBallNumber)
+        XCTAssertEqual(vm.record?.current?.board.pocketIndex, question.plannedPocket)
+        XCTAssertFalse(vm.is3D)
+    }
+
+    func testV79PlanCommitCurrentShaftAndRealStagePlayback() async throws {
+        let suite = "v79-three-camera-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let repo = LocalThreeBallPracticeRepository(context: container.mainContext, enqueue: { _, _ in })
+        var (question, _) = try fixture(); question.plannedPocket = nil
+        let vm = ThreeBallPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: repo)
+        vm.start(.init(), prepared: .init(fingerprint: try ThreeBallBank.currentFingerprint(), question: question))
+        try await waitForWrite { vm.record != nil && !vm.isBusy }
+        vm.setupScene(); try await waitForWrite { !vm.isBusy }
+        defer { vm.suspendTeachingActivity() }
+        vm.setCameraMode(.perspective3D)
+        let rig = try XCTUnwrap(vm.scene.cameraRig); rig.viewportSize = .init(width: 874, height: 402)
+        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+        let aim = try XCTUnwrap(vm.currentPlayerAim)
+        vm.beginTemporaryTopDown(); XCTAssertTrue(vm.temporaryTopDownActive)
+        // Entering the view persists its observation receipt. Respect that admission
+        // before the next user action, as the native UI does across separate events.
+        try await waitForWrite { !vm.isBusy }
+        vm.selectPocket(at: 5)
+        try await waitForWrite { vm.record?.current?.plannedPocket == 5 && !vm.isBusy }
+        vm.endTemporaryTopDown()
+        XCTAssertEqual(rig.playerView, .thirdPerson)
+        XCTAssertEqual(vm.teachingCameraDecision?.submissionCount, 1)
+        XCTAssertEqual(vm.record?.current?.stage, 0)
+        XCTAssertEqual(rig.p01Snapshot?.shot.aim.x, aim.x)
+        XCTAssertEqual(rig.p01Snapshot?.shot.aim.z, aim.z)
+        for _ in 0..<240 { rig.update(deltaTime: 1 / 120) }
+        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+        let before = try XCTUnwrap(rig.p01Snapshot)
+        vm.beginTemporaryTopDown(); try await waitForWrite { !vm.isBusy }; vm.endTemporaryTopDown()
+        XCTAssertEqual(rig.playerView, .firstPerson)
+        XCTAssertEqual(rig.p01Snapshot?.pose, before.pose)
+        XCTAssertEqual(vm.teachingCameraDecision?.submissionCount, 1)
+        vm.setPlaysStroke(true)
+        let plan = try await verifyV79OrdinaryPlayback(vm, strike: { vm.strike() }, settled: {
+            vm.record?.current?.stage == 1 && vm.phase == .aiming && !vm.isBusy
+        })
+        XCTAssertEqual(plan.reason, .targetPocket)
+        XCTAssertEqual(plan.targets, [ShotInput.targetBallName])
+        XCTAssertFalse(plan.targets.contains(ThreeBallQuestionPreparer.secondBallName))
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+        XCTAssertEqual(vm.record?.current?.stage, 1)
+        vm.retry(); try await waitForWrite { vm.record?.current?.stage == 0 && !vm.isBusy }
+        vm.setPlaysStroke(false)
+        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false)); vm.cameraTransitionBusy = false
+        vm.strike(); try await waitForWrite { vm.record?.current?.stage == 1 && !vm.isBusy }
+        XCTAssertEqual(rig.playerView, .thirdPerson)
+        XCTAssertEqual(rig.ordinaryShotCameraRequestCount + rig.ordinaryShotCameraMergedCount, 1)
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+        vm.selectPocket(at: 1)
+        try await waitForWrite { vm.record?.current?.plannedPocket == 1 && !vm.isBusy }
+        vm.setPlaysStroke(true)
+        let secondPlan = try await verifyV79OrdinaryPlayback(vm, strike: { vm.strike() }, settled: {
+            vm.phase == .result && !vm.isBusy
+        })
+        XCTAssertEqual(vm.record?.current?.stage, 1)
+        XCTAssertEqual(vm.record?.attempts.count, 2)
+        XCTAssertEqual(secondPlan.targets, [ShotInput.targetBallName])
+        XCTAssertFalse(secondPlan.targets.contains(ThreeBallQuestionPreparer.secondBallName))
+    }
 }

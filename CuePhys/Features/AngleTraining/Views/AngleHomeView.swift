@@ -235,7 +235,7 @@ struct AngleHomeView: View {
     @State private var selectedTopic: PracticeTopic? = nil
     @State private var showSubscription = false
     @State private var pendingSeparationRoute: AngleRoute?
-    @EnvironmentObject private var router: AppRouter
+    @Environment(AppRouter.self) private var router
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
 
     private let gridColumns = [

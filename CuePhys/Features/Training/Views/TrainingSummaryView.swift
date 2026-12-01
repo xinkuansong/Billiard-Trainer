@@ -9,7 +9,7 @@ struct TrainingSummaryView: View {
     let drillSummaries: [DrillSummary]
     let trainingNote: String
     /// Returns `true` when the session was persisted successfully.
-    let onSave: () -> Bool
+    let onSave: () async -> Bool
     let onGenerateShareImage: () -> Void
     let onViewHistory: () -> Void
 
@@ -376,10 +376,10 @@ struct TrainingSummaryView: View {
     /// Persist once. Share and save share this path so generating a card
     /// also writes the session; a later tap does not insert a duplicate.
     @discardableResult
-    private func persistIfNeeded() -> Bool {
-        if hasSaved { return true }
+    private func persistIfNeeded() async -> Bool {
+        if hasSaved { isSaving = false; return true }
         isSaving = true
-        let succeeded = onSave()
+        let succeeded = await onSave()
         isSaving = false
         if succeeded { hasSaved = true }
         return succeeded
@@ -387,11 +387,10 @@ struct TrainingSummaryView: View {
 
     private func handleSave() {
         guard !isSaving, !showSavedToast else { return }
-        guard persistIfNeeded() else { return }
-        withAnimation(BTMotion.springPanel) {
-            showSavedToast = true
-        }
+        isSaving = true
         Task { @MainActor in
+            guard await persistIfNeeded() else { return }
+            withAnimation(BTMotion.springPanel) { showSavedToast = true }
             try? await Task.sleep(nanoseconds: 700_000_000)
             dismiss()
         }
@@ -400,8 +399,11 @@ struct TrainingSummaryView: View {
     /// Generate share image and persist the session in the same gesture.
     private func handleShare() {
         guard !isSaving else { return }
-        guard persistIfNeeded() else { return }
-        onGenerateShareImage()
+        isSaving = true
+        Task { @MainActor in
+            guard await persistIfNeeded() else { return }
+            onGenerateShareImage()
+        }
     }
 }
 

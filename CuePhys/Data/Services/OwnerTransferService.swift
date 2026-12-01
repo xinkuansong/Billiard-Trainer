@@ -27,21 +27,28 @@ final class OwnerTransferService {
 
     private let context: ModelContext
     private let saveAction: SaveAction
+    private let observingContext: ModelContext?
 
-    init(context: ModelContext,
+    init(context: ModelContext, publishingTo observingContext: ModelContext? = nil,
          saveAction: @escaping SaveAction = { try $0.save() }) {
         self.context = context
+        self.observingContext = observingContext
         self.saveAction = saveAction
     }
 
     func hasOwnedData(ownerKey: String) throws -> Bool {
-        try !sessions(ownerKey).isEmpty
-            || !angleTests(ownerKey).isEmpty
-            || !favorites(ownerKey).isEmpty
-            || !activePlans(ownerKey).isEmpty
-            || !customPlans(ownerKey).isEmpty
-            || !queueItems(ownerKey).isEmpty
-            || !schedules(ownerKey).isEmpty
+        func exists<T: PersistentModel>(_ predicate: Predicate<T>) throws -> Bool {
+            var request = FetchDescriptor<T>(predicate: predicate)
+            request.fetchLimit = 1
+            return try !context.fetchIdentifiers(request).isEmpty
+        }
+        return try exists(#Predicate<TrainingSession> { $0.ownerKey == ownerKey })
+            || exists(#Predicate<AngleTestResult> { $0.ownerKey == ownerKey })
+            || exists(#Predicate<DrillFavorite> { $0.ownerKey == ownerKey })
+            || exists(#Predicate<UserActivePlan> { $0.ownerKey == ownerKey })
+            || exists(#Predicate<CustomPlan> { $0.ownerKey == ownerKey })
+            || exists(#Predicate<SyncPendingItem> { $0.ownerKey == ownerKey })
+            || exists(#Predicate<TodayTrainingSchedule> { $0.ownerKey == ownerKey })
     }
 
     /// 同一 from→to 可重复调用；第二次没有 source 数据，结果为 0，不制造重复。
@@ -81,7 +88,7 @@ final class OwnerTransferService {
             var destinationSessionIDs = Set(try sessions(destinationOwner).map(\.id))
             for session in sourceSessions {
                 if destinationSessionIDs.contains(session.id) {
-                    context.delete(session)
+                    context.deleteTrainingModel(session)
                 } else {
                     if session.kind == TrainingSessionKind.massePractice || session.kind == TrainingSessionKind.jumpPractice {
                         guard let payload = session.sourcePayloadSnapshot else { throw LocalSpatialQuizRepository.Failure.invalidRecord }
@@ -150,6 +157,7 @@ final class OwnerTransferService {
                         record.ownerKey = destinationOwner
                         session.sourcePayloadSnapshot = try record.encodedPayload()
                     }
+                    TrainingReadCommit.willChangeIdentity(session, in: context)
                     session.ownerKey = destinationOwner
                     destinationSessionIDs.insert(session.id)
                     result.sessions += 1
@@ -159,8 +167,9 @@ final class OwnerTransferService {
             var destinationAngleIDs = Set(try angleTests(destinationOwner).map(\.id))
             for angle in sourceAngles {
                 if destinationAngleIDs.contains(angle.id) {
-                    context.delete(angle)
+                    context.deleteTrainingModel(angle)
                 } else {
+                    TrainingReadCommit.willChangeIdentity(angle, in: context)
                     angle.ownerKey = destinationOwner
                     destinationAngleIDs.insert(angle.id)
                     result.angleTests += 1
@@ -170,7 +179,7 @@ final class OwnerTransferService {
             let destinationFavoriteIDs = Set(try favorites(destinationOwner).map(\.drillId))
             for favorite in sourceFavorites {
                 if destinationFavoriteIDs.contains(favorite.drillId) {
-                    context.delete(favorite)
+                    context.deleteTrainingModel(favorite)
                 } else {
                     favorite.ownerKey = destinationOwner
                     result.favorites += 1
@@ -181,7 +190,7 @@ final class OwnerTransferService {
             for plan in sourceActivePlans {
                 let key = Self.activePlanIdentity(plan)
                 if destinationActivePlanKeys.contains(key) {
-                    context.delete(plan)
+                    context.deleteTrainingModel(plan)
                 } else {
                     plan.ownerKey = destinationOwner
                     destinationActivePlanKeys.insert(key)
@@ -192,7 +201,7 @@ final class OwnerTransferService {
             var destinationCustomPlanIDs = Set(try customPlans(destinationOwner).map(\.id))
             for plan in sourceCustomPlans {
                 if destinationCustomPlanIDs.contains(plan.id) {
-                    context.delete(plan)
+                    context.deleteTrainingModel(plan)
                 } else {
                     plan.ownerKey = destinationOwner
                     destinationCustomPlanIDs.insert(plan.id)
@@ -212,7 +221,7 @@ final class OwnerTransferService {
                     for item in schedule.items.sorted(by: { $0.orderIndex < $1.orderIndex }) {
                         let itemKey = Self.scheduleItemIdentity(item)
                         if destinationItemKeys.contains(itemKey) {
-                            context.delete(item)
+                            context.deleteTrainingModel(item)
                         } else {
                             item.schedule = destination
                             item.orderIndex = (destination.items.map(\.orderIndex).max() ?? -1) + 1
@@ -221,7 +230,7 @@ final class OwnerTransferService {
                         }
                     }
                     destination.updatedAt = max(destination.updatedAt, schedule.updatedAt)
-                    context.delete(schedule)
+                    context.deleteTrainingModel(schedule)
                 } else {
                     schedule.ownerKey = destinationOwner
                     destinationSchedules[key] = schedule
@@ -230,14 +239,14 @@ final class OwnerTransferService {
             }
 
             if case .discardSource = queuePolicy {
-                sourceQueueItems.forEach(context.delete)
+                sourceQueueItems.forEach(context.deleteTrainingModel)
             } else {
                 let destinationQueueKeys = Set(try queueItems(destinationOwner).map(Self.queueIdentity))
                 var seenQueueKeys = destinationQueueKeys
                 for item in sourceQueueItems.sorted(by: { $0.createdAt < $1.createdAt }) {
                     let key = Self.queueIdentity(item)
                     if seenQueueKeys.contains(key) {
-                        context.delete(item)
+                        context.deleteTrainingModel(item)
                     } else {
                         item.ownerKey = destinationOwner
                         seenQueueKeys.insert(key)
@@ -246,7 +255,41 @@ final class OwnerTransferService {
                 }
             }
 
-            try saveAction(context)
+            if TrainingReadCommit.supports(context) {
+                // Source data has all moved or deduplicated. Remove old-owner
+                // discovery/repair checkpoints as well as derived data rows.
+                let oldRows = try context.fetch(FetchDescriptor<TrainingReadRecord>(predicate:
+                    #Predicate { $0.ownerKey == sourceOwner }))
+                oldRows.forEach(context.delete)
+            }
+            // Independent writers must explicitly publish the fields they changed
+            // to already registered UI objects, without replacing unrelated drafts.
+            let deleted = Set(context.deletedModelsArray.map(\.persistentModelID))
+            var publish: [() -> Void] = []
+            func owners<T: PersistentModel>(_ models: [T], _ key: ReferenceWritableKeyPath<T, String>) {
+                guard let observingContext else { return }
+                for model in models where !deleted.contains(model.persistentModelID) {
+                    guard let observed: T = observingContext.registeredModel(for: model.persistentModelID) else { continue }
+                    let value = model[keyPath: key]
+                    publish.append { observed[keyPath: key] = value }
+                }
+            }
+            owners(sourceSessions, \.ownerKey); owners(sourceAngles, \.ownerKey)
+            owners(sourceFavorites, \.ownerKey); owners(sourceActivePlans, \.ownerKey)
+            owners(sourceCustomPlans, \.ownerKey); owners(sourceQueueItems, \.ownerKey)
+            owners(sourceSchedules, \.ownerKey)
+            if let observingContext {
+                for (row, originalPayload) in separationPayloads where !deleted.contains(row.persistentModelID) {
+                    guard let observed: TrainingSession = observingContext.registeredModel(for: row.persistentModelID) else { continue }
+                    // A live unsaved payload needs its own save decision first.
+                    // Never replace it with a migrated durable snapshot.
+                    guard observed.sourcePayloadSnapshot == originalPayload else { throw TransferFailure.pendingPayload }
+                    let payload = row.sourcePayloadSnapshot
+                    publish.append { observed.sourcePayloadSnapshot = payload }
+                }
+            }
+            try TrainingReadCommit.save(context, persist: saveAction)
+            publish.forEach { $0() }
             return result
         } catch {
             context.rollback()
@@ -278,6 +321,8 @@ final class OwnerTransferService {
             throw error
         }
     }
+
+    private enum TransferFailure: Error { case pendingPayload }
 
     private static func queueIdentity(_ item: SyncPendingItem) -> String {
         "\(item.entityType)|\(item.entityId.uuidString)|\(item.operation)"

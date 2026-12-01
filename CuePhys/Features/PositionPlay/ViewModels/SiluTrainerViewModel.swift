@@ -11,7 +11,28 @@ import Combine
 /// 塞与力度。结果默认显示最优解、可「下一解」翻档；塞/力度控件转为**只读指示器**展示当前解。
 @MainActor
 final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
+    let teachingCameraDecision: TeachingCameraDecisionState? = TeachingCameraDecisionState()
+    private var restoringCameraDecision = false
+    var teachingCameraDecisionInput: TeachingCameraDecisionInput? {
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        return .init(scene: scene,
+            choices: [selectedTargetKey ?? "", String(selectedPocketIndex), String(isBreakMode),
+                      String(passVMin), String(pointTolerance), String(allowSideSpin), String(basicPositionOnly)],
+            constraint: draft.flatMap { try? encoder.encode($0) })
+    }
+    var teachingCameraDecisionEnabled: Bool {
+        !activitySuspended && !isPlaying && !isBreakMode && !restoringCameraDecision
+    }
+    var teachingCameraDecisionReady: Bool {
+        !isDrawingConstraint && scene.cueBallNode?.isHidden == false && targetNode?.isHidden == false
+            && (0..<6).contains(selectedPocketIndex) && currentConstraint() != nil
+    }
+    var teachingCameraDecisionResolvedAim: SCNVector3? {
+        !isComputing && currentSolution?.prediction.hasFinalTableState == true
+            && scene.cueStick?.rootNode.isHidden == false ? lastAimDirection : nil
+    }
     let boardMemory = BoardMemory(page: "silu")
+    var allowsCueOnlyObservation: Bool { true }
     private var pendingMemoryInput: SavedSolveInput?
     @Published var cameraTransitionBusy = false
     @Published var temporaryTopDownActive = false
@@ -53,7 +74,14 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         return solvedContactCloseup(for: solution.prediction)
     }
 
-    private var playbackGeneration = 0
+    private var activeOrdinaryPlayback: TrajectoryPlayback?
+    private var playbackGeneration = 0 {
+        didSet {
+            activeOrdinaryPlayback?.cancelFrameWrites()
+            activeOrdinaryPlayback = nil
+            scene.cameraRig?.endP01RollingShot()
+        }
+    }
     private var activitySuspended = false
     private var resumeAdjustment = false
     private var resumeSolve = false
@@ -69,6 +97,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     func stopForDismissal() {
         guard !activitySuspended else { return }
         activitySuspended = true
+        teachingCameraDecision?.cancel()
         let interruptedDrawing = isDrawingConstraint
         cancelConstraintDrag()
         playbackGeneration += 1
@@ -76,7 +105,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         resumeSolve = (isComputing && !isAdjustingSolution) || (interruptedDrawing && hasConstraint)
         let interruptedPlayback = isPlaying
         solveGeneration += 1
-        endTemporaryTopDown()
+        cancelTemporaryTopDown()
         breakRunner?.suspendActivity()
         scene.rootNode.removeAllActions()
         scene.allBallNodes.values.forEach { $0.removeAllActions() }
@@ -135,7 +164,10 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
             if selectionSource == .automatic { selectedTargetKey = nil }
             if selectionSource != .manualPair { selectedPocketIndex = -1 }
         }
-        if previous != (selectedTargetKey, selectedPocketIndex) { invalidateSolutions() }
+        if previous != (selectedTargetKey, selectedPocketIndex) {
+            invalidateSolutions()
+            commitTeachingCameraDecision()
+        }
     }
 
     @Published private(set) var selectedTargetKey: String? { didSet { updatePocketHighlights() } }
@@ -163,11 +195,11 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     /// 是否允许左右塞（英式塞）。默认允许（完整能力）；关 → 仅中杆/高低杆（spinX=0，精修锁横塞）。
     /// 竖塞（高低杆）始终全开——它是走位入门核心技术，不做区分。
     @Published var allowSideSpin: Bool = true {
-        didSet { if oldValue != allowSideSpin { invalidateSolutions() } }
+        didSet { if oldValue != allowSideSpin { invalidateSolutions(); commitTeachingCameraDecision() } }
     }
     /// 是否仅基础走位（吃库 ≤1）。默认否（不限）；开 → 优先 ≤1 库解，无解兜底多库并标「进阶」。
     @Published var basicPositionOnly: Bool = false {
-        didSet { if oldValue != basicPositionOnly { invalidateSolutions() } }
+        didSet { if oldValue != basicPositionOnly { invalidateSolutions(); commitTeachingCameraDecision() } }
     }
 
     // MARK: - Published shot params (当前解的只读指示)
@@ -188,7 +220,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     func refreshShotAssistVisibility() {
         breakRunner?.showsAimAssist = showsShotAssists
         guard !isPlaying, !isBreakMode else { return }
-        if let solution = currentSolution { drawTrajectory(solution.prediction, shot: solution.shot) }
+        if !isComputing, let solution = currentSolution { drawTrajectory(solution.prediction, shot: solution.shot) }
         else { clearTrajectory() }
         refreshOverlays()
     }
@@ -240,7 +272,6 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     // MARK: - Internals
 
     private var lastAimDirection: SCNVector3?
-    private var pendingCameraSolutionInTopDown = false
 
     var playerCameraAim: SCNVector3? { lastAimDirection }
 
@@ -310,6 +341,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         scene.hideCueStick()
         scene.cameraRig?.topDownPanOffset = .zero
         applyDefaultLayout()
+        resetTeachingCameraDecision()
     }
 
     private func applyDefaultLayout() {
@@ -326,6 +358,9 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
 
     /// 载入外部球形（如「拍照建球形」快照）：清场 → 摆入快照球 → 自动选目标/最优袋 → 失效旧解。
     func loadBoard(_ snapshot: BoardSnapshot) {
+        teachingCameraDecision?.cancel()
+        restoringCameraDecision = true
+        defer { restoringCameraDecision = false; resetTeachingCameraDecision() }
         guard !isPlaying, !snapshot.onTable.isEmpty else { return }
         scene.hideAllBalls()
         for (key, pt) in snapshot.onTable {
@@ -382,6 +417,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
             selectBestPocket()
         }
         invalidateSolutions()
+        commitTeachingCameraDecision()
     }
 
     func placeFromPalette(_ key: String, atWorld world: SCNVector3) {
@@ -398,6 +434,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
             selectBestPocket()
         }
         invalidateSolutions()
+        commitTeachingCameraDecision()
     }
 
     func removeFromTable(_ key: String) {
@@ -407,6 +444,8 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         refreshOnTableKeys()
         if selectedTargetKey == nil { autoSelectTarget() }
         invalidateSolutions()
+        if onTableKeys.allSatisfy(PositionPlayBall.isCue) { selectionCameraChanged() }
+        commitTeachingCameraDecision()
     }
 
     private func place(key: String, normalized: CanvasPoint,
@@ -439,6 +478,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     }
 
     func dragBegan(node: SCNNode) {
+        teachingCameraDecision?.cancel()
         boardMemory.save()
         guard !isPlaying else { return }
         isDragging = true
@@ -460,6 +500,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         guard !isPlaying else { return }
         TableBallPulse.endDrag(node)
         invalidateSolutions()
+        commitTeachingCameraDecision()
     }
 
     /// Pure preview: same constraints as the committed palette placement.
@@ -511,6 +552,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         invalidateSolutions()
         // Pocket recommendation already acknowledges this accepted selection.
         pulseTableBall(key)
+        commitTeachingCameraDecision()
     }
 
     func selectPocket(at index: Int) {
@@ -521,6 +563,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         updatePocketHighlights(confirmsSelection: false)
         scene.confirmRolePocketSelection(at: index)
         invalidateSolutions()
+        commitTeachingCameraDecision()
     }
 
     private func autoSelectTarget() {
@@ -576,7 +619,10 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     /// 工具拖拽：起点 → 当前点（归一化系）。落区按 `regionShape` 解释；过点工具取当前点。
     func toolDrag(startNormalized start: CanvasPoint, currentNormalized cur: CanvasPoint, ended: Bool) {
         guard !activitySuspended, !isPlaying, !isComputing, !isBreakMode else { return }
-        if !isDrawingConstraint { draftBeforeDrag = draft }
+        if !isDrawingConstraint {
+            teachingCameraDecision?.cancel()
+            draftBeforeDrag = draft
+        }
         isDrawingConstraint = !ended
         invalidateSolutions(automatically: false)
         switch activeTool {
@@ -601,11 +647,13 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         renderConstraint()
         if ended {
             draftBeforeDrag = nil
+            commitTeachingCameraDecision()
             scheduleAutomaticSolve()
         }
     }
 
     func cancelConstraintDrag() {
+        teachingCameraDecision?.cancel()
         guard isDrawingConstraint else { return }
         isDrawingConstraint = false
         draft = draftBeforeDrag
@@ -616,6 +664,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     }
 
     func clearConstraint() {
+        teachingCameraDecision?.cancel()
         draft = nil
         hasConstraint = false
         clearConstraintNodes()
@@ -761,7 +810,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     /// 三档轨迹标注切换后重绘当前解（`BTTrajectoryDetailChip` 触发，条 12.5）。
     func redrawTrajectory() {
         defer { topDownContentRevision &+= 1 }
-        guard !isPlaying, let sol = currentSolution else { return }
+        guard !isPlaying, !isComputing, let sol = currentSolution else { return }
         drawTrajectory(sol.prediction, shot: sol.shot)
     }
 
@@ -775,6 +824,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         guard !isPlaying, !isComputing, solutions.indices.contains(index) else { return }
         adjustmentDraft = nil
         currentIndex = index
+        commitTeachingCameraDecision(force: true, resolvedByUpdate: true)
         showSolution(at: index)
     }
 
@@ -803,17 +853,14 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         isComputing = true
         isAdjustingSolution = true
         adjustmentIsValid = false
+        clearTrajectory()
+        scene.hideCueStick()
 
         adjustmentScheduler.submit(compute: {
             PositionPlayShotSolver.solve(before: before, shot: shot, surfaceY: y)
         }, receive: { [weak self] pred, isLatest in
                 guard let self, self.solveGeneration == gen, !self.isPlaying else { return }
-                guard isLatest else {
-                    if let pred, pred.hasFinalTableState {
-                        self.drawTrajectory(pred, shot: shot)
-                    }
-                    return
-                }
+                guard isLatest else { return }
                 self.isComputing = false
                 self.isAdjustingSolution = false
                 guard self.solutions.indices.contains(idx), self.currentIndex == idx else { return }
@@ -890,7 +937,6 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     private func drawTrajectory(_ p: ShotPrediction, shot: PlannedShot) {
         clearTrajectory()
         guard p.feasible else { scene.hideCueStick(); return }
-        guard showsShotAssists else { return }
         // 全量口径（C3 / D2）：与 Composer/PlanThree 同 options。
         TrajectoryRenderer.draw(
             prediction: p,
@@ -900,7 +946,8 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
                 targetKey: shot.targetKey,
                 pocket: shot.pocket,
                 surfaceY: surfaceY,
-                showGhost: true
+                showGhost: true,
+                showLines: showsShotAssists
             ),
             scene: scene,
             into: &trajectoryNodes
@@ -1017,22 +1064,19 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         scene.addDashedPolyline([tn.position, pockets[selectedPocketIndex]],
                                 color: TrajectoryStyle.potColor(for: tkey, alpha: 0.55),
                                 radius: scene.trajectoryWidths.mainRadius, placement: .table, into: &selectionNodes)
-        if let g = scene.ghostBallNode {
-            g.position = SCNVector3(ghost.x, surfaceY + AngleSceneCalculator.ballRadius, ghost.z)
-            g.isHidden = false
-            // 重叠标注 L0（T-P18-42）：几何预览同样补齐接触点绿点。
-            scene.updateContactDot(ghostCenter: g.position, targetCenter: tn.position)
-        }
+        // Selection geometry is not a predicted collision. Only a current solve owns the ghost.
+        scene.ghostBallNode?.isHidden = true
+        scene.hideContactDot()
     }
 
     // MARK: - Cue stick aiming aid
 
     private func updateCueStickAiming(_ p: ShotPrediction) {
         guard !isPlaying, p.feasible,
-              let cue = scene.allBallNodes[PositionPlayBall.cueKey], !cue.isHidden,
-              let aim = aimDirection(path: p.cuePath, from: cue.position) else {
+              let cue = scene.allBallNodes[PositionPlayBall.cueKey], !cue.isHidden else {
             scene.hideCueStick(); lastAimDirection = nil; return
         }
+        let aim = p.cueStrikeDirection
         lastAimDirection = aim
         if let point = scene.correctedCueSpin(aim: aim, spinX: spinX, spinY: spinY) {
             adjustCurrentSolution(spinX: point.x, spinY: point.y)
@@ -1040,35 +1084,24 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         }
         let strike = strikePosition(cue: cue.position)
         let updateCue = { self.scene.updateCueStick(cueBallPosition: strike, aimDirection: aim) }
-        guard let rig = scene.cameraRig, rig.p01AnchoredTransitions else {
-            updateCue()
-            return
-        }
-        pendingCameraSolutionInTopDown = temporaryTopDownActive
-        rig.updateP01TargetCue(resolved: true, align: true, preservePose: rig.twoViewOwnerIsManual,
-                              animated: !UIAccessibility.isReduceMotionEnabled, update: updateCue)
+        presentTeachingCameraDecision(update: updateCue)
     }
 
     func teachingTopDownDidEnd(contentChanged: Bool) {
-        guard pendingCameraSolutionInTopDown else { return }
-        pendingCameraSolutionInTopDown = false
-        guard let solution = currentSolution, !isComputing, !isPlaying else { return }
-        updateCueStickAiming(solution.prediction)
+        if let solution = currentSolution, !isComputing, !isPlaying {
+            updateCueStickAiming(solution.prediction)
+        } else if teachingCameraDecisionEnabled && solutions.isEmpty && !isComputing {
+            scheduleAutomaticSolve()
+        }
     }
+
 
     private func strikePosition(cue: SCNVector3) -> SCNVector3 {
         guard let aim = lastAimDirection else { return cue }
         return CueStroke.strikePosition(cue: cue, aim: aim, spinX: spinX, spinY: spinY)
     }
 
-    private func aimDirection(path: [SCNVector3], from cue: SCNVector3) -> SCNVector3? {
-        for pt in path {
-            let dx = pt.x - cue.x, dz = pt.z - cue.z
-            let d = sqrtf(dx * dx + dz * dz)
-            if d > 0.02 { return SCNVector3(dx / d, 0, dz / d) }
-        }
-        return nil
-    }
+
 
     // MARK: - Strike (运杆 + 回放，复用编排台模型)
 
@@ -1076,9 +1109,9 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         boardMemory.save()
         guard canStrike, let sol = currentSolution,
               let recorder = sol.prediction.recorder,
-              let cueNode = scene.allBallNodes[PositionPlayBall.cueKey], !cueNode.isHidden,
-              let aim = lastAimDirection ?? aimDirection(path: sol.prediction.cuePath, from: cueNode.position)
+              let cueNode = scene.allBallNodes[PositionPlayBall.cueKey], !cueNode.isHidden
         else { return }
+        let aim = sol.prediction.cueStrikeDirection
         guard scene.permitsCueStrike(aim:aim,spinX:spinX,spinY:spinY) else {
             setStatus(CueStrikeAccess.unavailableMessage, kind: .failure)
             return
@@ -1100,11 +1133,13 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         )
         scene.runCueStroke(
             strikePosition: strikePos, aim: aim, velocity: Float(sol.shot.velocity),
-            switchesPlayerCameraOnContact: scene.cameraRig?.usesP01Camera != true,
+            switchesPlayerCameraOnContact: false,
             clearanceProbe: { clearancePlayback.allBallCentersByName(at: Float($0)) }
         ) { [weak self, generation = playbackGeneration] in
             guard let self, self.playbackGeneration == generation else { return }
-            self.beginTeachingRollingCamera(aim: aim, replaying: false)
+            self.beginTeachingRollingCamera(aim: aim, replaying: false,
+                automaticPlan: sol.prediction.ordinaryShotCameraPlan,
+                waitsForSettlement: (sol.prediction.ordinaryShotCameraPlan?.time ?? -.infinity) >= sol.prediction.duration)
             self.launchBalls(sol: sol, recorder: recorder)
         }
     }
@@ -1136,6 +1171,10 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
 
     /// 把击打前完整快照原样恢复到场景与状态（不重解）。
     func restore(from ctx: UndoContext) {
+        playbackGeneration += 1
+        teachingCameraDecision?.cancel()
+        restoringCameraDecision = true
+        defer { restoringCameraDecision = false; resetTeachingCameraDecision() }
         defer {
             if let view = ctx.perspectiveView { scene.restorePerspectiveView(view) }
         }
@@ -1240,11 +1279,11 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         scene.restoreBallPoses(ctx.ballPoses)   // 姿态回击打前，积分终态才与实打一致
         refreshOnTableKeys()
 
-        guard let cueNode = scene.allBallNodes[PositionPlayBall.cueKey], !cueNode.isHidden,
-              let aim = aimDirection(path: snap.prediction.cuePath, from: cueNode.position) else {
+        guard let cueNode = scene.allBallNodes[PositionPlayBall.cueKey], !cueNode.isHidden else {
             finishPlayback(after: after)
             return
         }
+        let aim = snap.prediction.cueStrikeDirection
         replayCamera.showShot(ctx.perspectiveView, in: scene, aim: aim)
         let strikePos = CueStroke.strikePosition(cue: cueNode.position, aim: aim, spinX: snap.shot.spinX, spinY: snap.shot.spinY)
         let clearancePlayback = TrajectoryPlayback(
@@ -1320,41 +1359,42 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     private func launchBalls(sol: PositionPlaySolution, recorder: TrajectoryRecorder) {
         setStatus("击球中…", kind: .busy)
         clearTrajectory()
-        // 收杆不在此处：触球后球杆继续减速跟杆 + 停留一拍再消失（由 `runCueStroke` 接管）。
-        let yLevel = surfaceY + AngleSceneCalculator.ballRadius
-        let playback = TrajectoryPlayback(recorder: recorder, surfaceY: yLevel, railInventory: scene.railInventory)
-        let speed: Float = 1.0
-        // G15：播到引擎自然静止（不做 0.07 感知截断），球停止前无最后一跳/瞬移。
-        let settle = playback.duration
-        var cueAction: SCNAction?
+        let playback = TrajectoryPlayback(recorder: recorder,
+            surfaceY: surfaceY + AngleSceneCalculator.ballRadius,
+            railInventory: scene.railInventory, cancellableFrameWrites: true)
+        activeOrdinaryPlayback = playback
+        var actions: [(SCNNode, SCNAction)] = []
         for key in onTableKeys {
             guard let node = scene.allBallNodes[key], !node.isHidden else { continue }
             let name = PositionPlayShotSolver.predName(boardKey: key, shot: sol.shot)
-            let action = playback.action(for: node, ballName: name, speed: speed,
-                                         removeOnPocket: false, maxSimTime: settle)
-            if key == PositionPlayBall.cueKey { cueAction = action }
-            else if let action { node.runAction(action) }
+            if let action = playback.action(for: node, ballName: name, speed: 1.0,
+                removeOnPocket: false, maxSimTime: playback.duration,
+                onSimulationTimeApplied: scene.cameraRig?.ordinaryShotCameraTimeObserver(ballName: name)) {
+                actions.append((node, action))
+            }
         }
-        let tail: TimeInterval = sol.prediction.pocketedBalls.isEmpty
-            ? 0 : TrajectoryPlayback.pocketSettleDuration + 0.1
-        if let cueAction, let cueNode = scene.allBallNodes[PositionPlayBall.cueKey] {
-            cueNode.runAction(cueAction) { [weak self, generation = playbackGeneration] in
+        guard !actions.isEmpty else { finishStrike(sol: sol); return }
+        var remaining = actions.count
+        for (node, action) in actions {
+            node.runAction(action) { [weak self, generation = playbackGeneration] in
                 Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: UInt64(tail * 1_000_000_000))
-                    guard self?.playbackGeneration == generation else { return }
-                    self?.finishStrike(sol: sol)
+                    guard let self, self.playbackGeneration == generation, self.isPlaying else { return }
+                    remaining -= 1
+                    if remaining == 0 { self.finishStrike(sol: sol) }
                 }
             }
-            // 音效在全部球体动画挂载后起播：避免音频引擎冷启动阻塞主线程时，跟杆先于球推进。
-            ShotAudioScheduler.shared.play(prediction: sol.prediction)
-        } else {
-            finishStrike(sol: sol)
         }
+        // Start audio after every actual ball action is attached.
+        ShotAudioScheduler.shared.play(prediction: sol.prediction)
     }
 
     /// 回放结束：**不复原**——球停在回放终点（用户拍板，真实击球语义）。进袋球移除、母球 scratch
     /// 则隐藏；本杆的解与约束叠加随布局失效，回到「可继续摆球/画约束再求解」态。
     private func finishStrike(sol: PositionPlaySolution) {
+        let cameraSettlement = scene.cameraRig?.takeOrdinaryShotCameraSettlement()
+        defer { scene.cameraRig?.completeOrdinaryShotCameraSettlement(cameraSettlement) }
+        activeOrdinaryPlayback?.cancelFrameWrites()
+        activeOrdinaryPlayback = nil
         scene.railInventory.finishPlayback()
         ShotAudioScheduler.shared.cancel()
         for key in onTableKeys {
@@ -1545,6 +1585,9 @@ extension SiluTrainerViewModel {
             selectionSource: selectionSource)
     }
     func restoreSavedBoard(_ value: SavedBoard) throws {
+        teachingCameraDecision?.cancel()
+        restoringCameraDecision = true
+        defer { restoringCameraDecision = false; resetTeachingCameraDecision() }
         try BoardMemoryValidation.check(value.board)
         try BoardMemoryValidation.check(value.draft)
         try BoardMemoryValidation.check(value.input)
@@ -1581,12 +1624,17 @@ extension SiluTrainerViewModel {
             setStatus("球形已恢复，原微调路线已失效，请选择当前解", kind: .feedback)
             return
         }
-        selectSolution(at: index)
+        // Restoring persisted input is not a new user selection.
+        currentIndex = index
+        showSolution(at: index)
         if !input.matches(input.adjusted) {
             adjustCurrentSolution(velocity: input.adjusted.velocity, spinX: input.adjusted.spinX, spinY: input.adjusted.spinY)
         }
     }
     func resetRememberedBoard() {
+        teachingCameraDecision?.cancel()
+        restoringCameraDecision = true
+        defer { restoringCameraDecision = false; resetTeachingCameraDecision() }
         stopForDismissal(); cancelBreakFlow()
         resumeSolve = false; resumeAdjustment = false; pendingMemoryInput = nil
         lastShotContext = nil; canUndoShot = false; canPlayback = false

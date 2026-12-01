@@ -68,10 +68,14 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
     #endif
     private var persistence: SceneTrainingPersistence?
     private var restoringCheckpoint = false
+    private enum CheckpointRetry { case read, draft, submit, view(Bool), practice }
+    private var checkpointRetry: CheckpointRetry?
+    private var checkpointOwner: String?
+    private let checkpointRoot: URL?
     @Published private(set) var presentation = TrainingPresentation(is3D: false)
     @Published private(set) var isSaving = false
     var hasSavedSession: Bool { persistence?.current?.run.current != nil }
-    var canAdvance: Bool { !isSaving && unsavedResults.isEmpty }
+    var canAdvance: Bool { !isSaving && unsavedResults.isEmpty && checkpointRetry == nil }
 
     /// 用户瞄准方向（XZ 单位向量）。
     private var aimDir = SCNVector3(1, 0, 0)
@@ -82,8 +86,9 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
         return gate
     }()
 
-    init(limiter: AngleUsageLimiter, initial3D: Bool? = nil) {
+    init(limiter: AngleUsageLimiter, initial3D: Bool? = nil, checkpointRoot: URL? = nil) {
         self.limiter = limiter
+        self.checkpointRoot = checkpointRoot
         if let initial3D {
             cameraMode = TablePreferencesStore.shared.beginTraining(.aimPoint, source3D: initial3D) ? .perspective3D : .topDown2D
         }
@@ -91,13 +96,48 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
 
     func configure(context: ModelContext) {
         repository = LocalAngleTestRepository(context: context)
-        do { persistence = try SceneTrainingPersistence(project: .aimPoint, owner: CurrentOwnerContext.shared.ownerKey) }
-        catch { saveErrorMessage = error.localizedDescription }
+        loadCheckpoint()
     }
 
     /// 直接注入仓储（测试用失败仓储覆盖保存失败路径）。
     func configure(repository: AngleTestRepositoryProtocol) {
         self.repository = repository
+    }
+
+    /// Reads only this owner's checkpoint. A failed read cannot turn into a new run.
+    func loadCheckpoint() {
+        let owner = CurrentOwnerContext.shared.ownerKey
+        checkpointOwner = owner
+        do {
+            persistence = try SceneTrainingPersistence(project: .aimPoint, owner: owner, root: checkpointRoot)
+            checkpointRetry = nil
+            if unsavedResults.isEmpty { saveErrorMessage = nil }
+        } catch {
+            persistence = nil
+            checkpointFailed(error, retry: .read)
+        }
+    }
+
+    var canStartFreshCheckpoint: Bool {
+        if case .read? = checkpointRetry { return true }
+        return false
+    }
+    /// Explicit new setup preserves every previous session file. Only a successful
+    /// subsequent start writes a new session ID.
+    func beginNewCheckpoint() {
+        guard canStartFreshCheckpoint, let owner = checkpointOwner, owner == CurrentOwnerContext.shared.ownerKey else { return }
+        do {
+            persistence = try SceneTrainingPersistence(project: .aimPoint, owner: owner, root: checkpointRoot, resume: false)
+            checkpointRetry = nil; saveErrorMessage = nil
+        } catch { checkpointFailed(error, retry: .read) }
+    }
+
+    private func checkpointFailed(_ error: Error, retry: CheckpointRetry) {
+        PracticeRecoveryDiagnostics.record(error, stage: "aimPoint.checkpoint")
+        checkpointRetry = retry
+        checkpointOwner = CurrentOwnerContext.shared.ownerKey
+        if case .read = retry { saveErrorMessage = "暂时无法继续上次练习，请重试或重新设置。" }
+        else { saveErrorMessage = "本次操作未能保存，请重试。" }
     }
 
     // MARK: - Setup
@@ -116,9 +156,11 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
 
     // MARK: - Question lifecycle
 
-    func startTest(configuration: SceneTrainingConfiguration = .init(), questions: [SceneTrainingQuestion] = []) {
-        guard canAdvance, limiter.isPremium || !configuration.freePractice else { return }
-        nextQuestion(starting: SceneTrainingRun(configuration: configuration, queue: questions))
+    @discardableResult func startTest(configuration: SceneTrainingConfiguration = .init(), questions: [SceneTrainingQuestion] = []) -> Bool {
+        guard canAdvance, limiter.isPremium || !configuration.freePractice else { return false }
+        let next = SceneTrainingRun(configuration: configuration, queue: questions)
+        nextQuestion(starting: next)
+        return run.id == next.id && run.current != nil
     }
 
     func nextQuestion(starting newRun: SceneTrainingRun? = nil) {
@@ -146,7 +188,7 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
             installed = true
             run = next; presentation = views; finished = false; generationError = nil
             endTemporaryTopDown(); applyQuestion(q, number: number)
-        } catch { generationError = error.localizedDescription }
+        } catch { PracticeRecoveryDiagnostics.record(error, stage: "aimPoint.next"); generationError = "暂时无法准备题目，请重试。" }
     }
 
     private func applyQuestion(_ q: AngleQuestion, number: Int) {
@@ -257,7 +299,7 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
             do { try persistence?.save(run: run, presentation: presentation, targetNumber: targetBallNumber,
                 direction: .init(aimDir), hintVisible: showAngleHint,
                 aimPractice: .init(isRetrying: true, showingResult: true, score: score)) }
-            catch { saveErrorMessage = error.localizedDescription; return }
+            catch { checkpointFailed(error, retry: .submit); return }
             lastScore = score; lastErrorMM = score.millimetres
             phase = .showingResult; endTemporaryTopDown(); redrawLines()
             answerCloseupSnapshot = makeCloseupSnapshot(cue: cue.position, target: target.position, band: .contact, standardDirection: correctDir)
@@ -277,7 +319,7 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
         result.trainingMetadataJSON = metadata?.json
         do { try persistence?.save(run: nextRun, presentation: nextPresentation, targetNumber: targetBallNumber,
             direction: .init(aimDir), aimPractice: .init(isRetrying: false, showingResult: true, score: score), accepting: SavedTrainingAnswer(result)) }
-        catch { saveErrorMessage = error.localizedDescription; return }
+        catch { checkpointFailed(error, retry: .submit); return }
         run = nextRun; presentation = nextPresentation; lastScore = score; lastErrorMM = score.millimetres
         sessionResults.append(.init(errorMM: score.millimetres))
         if persistence != nil, let receipt = metadata?.receipt { _ = limiter.reconcile(receipt) }
@@ -297,7 +339,7 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
         do { try persistence?.save(run: run, presentation: presentation, targetNumber: targetBallNumber,
             direction: .init(aimDir), hintVisible: false,
             aimPractice: .init(isRetrying: true, showingResult: false, score: nil)) }
-        catch { saveErrorMessage = error.localizedDescription; return }
+        catch { checkpointFailed(error, retry: .practice); return }
         isRetrying = true; phase = .aiming; showAngleHint = false
         lastScore = nil; lastErrorMM = nil; answerCloseupSnapshot = nil
         closeupGate.reset(); redrawLines()
@@ -324,6 +366,19 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
 
     /// 重试此前失败的落库；失败仍会重新置错误态。
     func retryFailedSaves() {
+        if let retry = checkpointRetry {
+            guard checkpointOwner == CurrentOwnerContext.shared.ownerKey else { return }
+            checkpointRetry = nil; saveErrorMessage = nil
+            switch retry {
+            case .read: loadCheckpoint()
+            case .draft: saveDraft()
+            case .submit: submit()
+            case .view(let is3D): _ = switchTrainingView(to: is3D)
+            case .practice: self.retry()
+            }
+            if checkpointRetry == nil, !unsavedResults.isEmpty { retryFailedSaves() }
+            return
+        }
         let pending = unsavedResults
         guard !pending.isEmpty else { return }
         unsavedResults = []
@@ -342,7 +397,8 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
             guard owner == CurrentOwnerContext.shared.ownerKey else { return }
             if let receipt = result.trainingMetadata?.receipt { _ = limiter.reconcile(receipt) }
             try persistence?.acknowledge(result.id)
-            unsavedResults.removeAll { $0.id == result.id }; saveErrorMessage = nil
+            unsavedResults.removeAll { $0.id == result.id }
+            if checkpointRetry == nil, unsavedResults.isEmpty { saveErrorMessage = nil }
         } catch {
             guard owner == CurrentOwnerContext.shared.ownerKey else { return }
             if !unsavedResults.contains(where: { $0.id == result.id }) { unsavedResults.append(result) }
@@ -350,19 +406,19 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
         }
     }
     func saveDraft() {
-        guard !restoringCheckpoint, run.current != nil, let persistence else { return }
+        guard !restoringCheckpoint, checkpointRetry == nil, run.current != nil, let persistence else { return }
         do { try persistence.save(run: run, presentation: presentation, targetNumber: targetBallNumber,
             direction: .init(aimDir), finished: finished, hintVisible: showAngleHint, aimPractice: practiceCheckpoint) }
-        catch { saveErrorMessage = error.localizedDescription }
+        catch { checkpointFailed(error, retry: .draft) }
     }
     @discardableResult func switchTrainingView(to is3D: Bool) -> Bool {
-        guard !isSaving, !cameraTransitionBusy, !temporaryTopDownActive else { return false }
+        guard canAdvance, !cameraTransitionBusy, !temporaryTopDownActive else { return false }
         closeupGate.setDragging(false); closeupGate.setDragging(false, source: .table)
         var next = presentation
         next.observe(.init(is3D: cameraMode == .perspective3D), questionID: run.current?.id)
         next.current = .init(is3D: is3D); let mode = next.current; next.observe(mode, questionID: run.current?.id)
         do { try persistence?.save(run: run, presentation: next, targetNumber: targetBallNumber, direction: .init(aimDir), finished: finished, hintVisible: showAngleHint, aimPractice: practiceCheckpoint) }
-        catch { saveErrorMessage = error.localizedDescription; return false }
+        catch { checkpointFailed(error, retry: .view(is3D)); return false }
         presentation = next; quizTypeLabel = is3D ? "aimPoint3D" : "aimPoint2D"
         setCameraMode(is3D ? .perspective3D : .topDown2D); redrawLines()
         return true
@@ -395,6 +451,7 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
     }
     func ownerChanged() {
         if let id = run.current?.id { limiter.release(questionID: id) }
+        checkpointRetry = nil; checkpointOwner = nil; saveErrorMessage = nil
         persistence = nil; run = .init(); question = nil; sessionResults = []; lastScore = nil
         unsavedResults = []; showSettings = true; finished = false; clearLines(); scene.hideAllVisualization()
     }
@@ -686,7 +743,13 @@ struct AimPointSceneTrainingView: View {
             }
             else { settingsContent }
         }
-        .angleSaveErrorBanner(message: vm.saveErrorMessage) { vm.retryFailedSaves() }
+        .angleSaveErrorBanner(message: vm.canStartFreshCheckpoint ? nil : vm.saveErrorMessage) {
+            vm.retryFailedSaves()
+            if !hasStarted, vm.hasSavedSession {
+                if !scenePrepared { vm.setupScene(cameraMode: cameraMode, autoStart: false); scenePrepared = true }
+                vm.restoreSession(); hasStarted = true
+            }
+        }
         #if DEBUG
         .overlay(alignment: .topLeading) {
             if ProcessInfo.processInfo.arguments.contains("-trainingMerge.probe") {
@@ -750,9 +813,17 @@ struct AimPointSceneTrainingView: View {
 
     private var settingsContent: some View {
         SceneTrainingSettings(route: is3D ? "aimPoint3D" : "aimPoint2D", configuration: vm.run.configuration,
-            restarting: hasStarted, onStart: { configuration, questions in
+            restarting: hasStarted, recoveryIssue: vm.canStartFreshCheckpoint ? .readFailed : nil,
+            onRetryRecovery: {
+                vm.retryFailedSaves()
+                if !hasStarted, vm.hasSavedSession {
+                    if !scenePrepared { vm.setupScene(cameraMode: cameraMode, autoStart: false); scenePrepared = true }
+                    vm.restoreSession(); hasStarted = true
+                }
+            }, onNewRecovery: vm.canStartFreshCheckpoint ? { vm.beginNewCheckpoint() } : nil,
+            onStart: { configuration, questions in
                 if !scenePrepared { vm.setupScene(cameraMode: cameraMode, autoStart: false); scenePrepared = true }
-                vm.startTest(configuration: configuration, questions: questions)
+                guard vm.startTest(configuration: configuration, questions: questions) else { return }
                 hasStarted = true; vm.showSettings = false
             }, onCancel: {
                 if hasStarted { vm.showSettings = false } else { dismiss() }
@@ -940,7 +1011,7 @@ struct AimPointSceneTrainingView: View {
         .background {
             GeometryReader { viewport in
                 let fullFrame = viewport.frame(in: .global)
-                let renderFrame = fullFrame
+                let renderFrame = is3D ? fullFrame : (cameraReadableFrame ?? fullFrame)
                 sceneFullscreen.frame(width: renderFrame.width, height: renderFrame.height)
                     .position(x: renderFrame.midX - fullFrame.minX, y: renderFrame.midY - fullFrame.minY)
                     .opacity(is3D || cameraReadableFrame != nil ? 1 : 0).allowsHitTesting(!showMenu)
@@ -949,6 +1020,7 @@ struct AimPointSceneTrainingView: View {
         }
         .background {
             if usesPhone2DEntry { ScreenAnchoredCarpet(style: preferences.roomStyle, pointsPerMetre: ppm, scene: vm.scene).ignoresSafeArea() }
+            else if !is3D { DailyCarpetBackground(style: preferences.roomStyle, pointsPerMetre: ppm).ignoresSafeArea() }
         }
         .environment(\.colorScheme, .dark).environment(\.dailyHUDControls, true)
         .controlLayoutHost(page: preferencePage, mode: is3D ? .threeD : .twoD, size: size,

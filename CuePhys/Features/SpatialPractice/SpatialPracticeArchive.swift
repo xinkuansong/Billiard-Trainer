@@ -13,6 +13,13 @@ final class SpatialPracticeArchive {
         let historyID:UUID?
     }
     private static var writers:[String:UUID]=[:]
+    private struct SettledHandoff {
+        let id: UUID
+        let record: Record
+    }
+    // One accepted, settled shot per owner/namespace while its async file write
+    // drains after leaving the page. Removed on durable commit or next entry.
+    private static var settledHandoffs: [String: SettledHandoff] = [:]
     private let token=UUID()
     private let defaults:UserDefaults
     private let root:URL
@@ -27,12 +34,16 @@ final class SpatialPracticeArchive {
     private var migratingHistory=false
     private var operation:Task<Result<Void,Error>,Never>?
     private var completion:Task<Void,Never>?
+    private var cleanup:Task<Void,Never>?
+    private var cleanupGeneration=UUID()
+    private var validDraft = false
     var onError:((String?)->Void)?
     var isActiveWriter:Bool { ownsWriter }
     #if DEBUG
     private(set) var historyEncodeCount=0
     var pendingHistory:Bool { pendingID != nil }
     var committedHistoryID:UUID? { committedID }
+    var pendingCleanup:Bool { cleanup != nil }
     private static var diagnosticEvents:[String]=[]
     var diagnosticTrace:[String] { Self.diagnosticEvents }
     #endif
@@ -68,7 +79,13 @@ final class SpatialPracticeArchive {
     func begin(owner:String)->Record? {
         end();self.owner=owner;active=true;Self.writers[writerKey]=token
         trace("begin")
-        committedID=nil;readyID=nil;latest=nil;migratingHistory=false;onError?(nil)
+        committedID=nil;readyID=nil;latest=nil;migratingHistory=false;validDraft=false;onError?(nil)
+        if let handoff = Self.settledHandoffs.removeValue(forKey: writerKey),
+           handoff.record.valid, let shot = handoff.record.lastShot {
+            latest = handoff.record; migratingHistory = true
+            prepare(shot)
+            return handoff.record
+        }
         if let data=defaults.data(forKey:draftKey) {
             do {
                 let draft=try PropertyListDecoder().decode(Draft.self,from:data)
@@ -80,13 +97,16 @@ final class SpatialPracticeArchive {
                     do {
                         let shot=try PropertyListDecoder().decode(Record.Shot.self,from:Data(contentsOf:historyURL(id)))
                         guard shot.id==id,Record.validShot(shot) else { throw CocoaError(.coderReadCorrupt) }
-                        record.lastShot=shot;committedID=id;readyID=id
+                        record.lastShot=shot;committedID=id;readyID=id;validDraft=true
                     } catch {
                         preserve(data,key:draftKey)
                         onError?("上一杆轨迹无法读取，已保留原记录；当前球形仍可练习")
                     }
                 }
-                latest=record;return record
+                if draft.historyID == nil { validDraft=true }
+                latest=record
+                if validDraft { retireMigratedLegacy(); scheduleCleanup() }
+                return record
             } catch {
                 preserve(data,key:draftKey)
                 onError?("练习记录无法读取，已保留备份并载入示例")
@@ -97,7 +117,7 @@ final class SpatialPracticeArchive {
             do {
                 var record=try PropertyListDecoder().decode(Record.self,from:data)
                 guard record.valid else { throw CocoaError(.coderReadCorrupt) }
-                // Keep the original v1 bytes, including original 85-degree shots.
+                // Preserve v1 until the v2 draft and its original shot are durable.
                 if defaults.data(forKey:legacyKey+".preserved") == nil { defaults.set(data,forKey:legacyKey+".preserved") }
                 record.migrateRecoveredBoard();latest=record
                 // Publish the v2 pointer only after its shot file is durable.
@@ -127,8 +147,21 @@ final class SpatialPracticeArchive {
             let encoder=PropertyListEncoder();encoder.outputFormat = .binary
             let data=try encoder.encode(Draft(owner:owner,record:small,historyID:reference))
             defaults.set(data,forKey:draftKey)
-            let previous=committedID;committedID=reference
+            let previous=committedID,wasValid=validDraft;committedID=reference
+            validDraft=true
+            retireMigratedLegacy()
+            if desired == nil {
+                // A reset/replaced board has no consumer for a prepared replay.
+                // A late detached write is reclaimed by its completion below.
+                cancelPending()
+                if let readyID, readyID != reference { removeHistory(readyID) }
+                readyID=nil
+            }
+            // A cleared durable pointer no longer needs its old prepared copy.
+            // A different ready shot may still be playing and remains protected.
+            if let previous, previous != reference, readyID == previous { readyID=nil }
             if let previous,previous != reference,previous != readyID { removeHistory(previous) }
+            if !wasValid || previous != reference { scheduleCleanup() }
         } catch { onError?("球形记忆保存失败，将在下次操作时重试") }
         if let shot=record.lastShot,desired != reference { prepare(shot) }
     }
@@ -159,7 +192,11 @@ final class SpatialPracticeArchive {
         completion=Task { [weak self] in
             let result=await work.value
             self?.trace("completion owns=\(self?.ownsWriter ?? false) current=\(self?.generation==request) result=\(result)")
-            guard let self,self.ownsWriter,self.generation==request else { return }
+            guard let self,self.ownsWriter else { return }
+            guard self.generation==request else {
+                self.scheduleCleanup()
+                return
+            }
             self.pendingID=nil;self.operation=nil;self.completion=nil
             switch result {
             case .success:
@@ -178,14 +215,91 @@ final class SpatialPracticeArchive {
         do { try FileManager.default.removeItem(at:file) }
         catch { NSLog("SpatialPractice archive cleanup failed: %@",String(describing:error)) }
     }
+    private func retireMigratedLegacy() {
+        guard ownsWriter, validDraft else { return }
+        // These are obsolete copies of a playground working state, not training
+        // results. Unknown/corrupt diagnostic backups remain untouched.
+        for key in [legacyKey, legacyKey + ".preserved"] {
+            guard let data = defaults.data(forKey: key) else { continue }
+            do {
+                let record = try PropertyListDecoder().decode(Record.self, from: data)
+                guard record.valid else { continue }
+                defaults.removeObject(forKey: key)
+            } catch { PracticeRecoveryDiagnostics.record(error, stage: "spatial.legacyRetention") }
+        }
+    }
     private func cancelPending() {
         generation=UUID();operation?.cancel();completion?.cancel();operation=nil;completion=nil;pendingID=nil
     }
-    func end() {
+    func end(preservingSettledShot: Bool = false) {
+        guard active else { return }
         trace("end pending=\(pendingID?.uuidString ?? "nil") committed=\(committedID?.uuidString ?? "nil")")
+        cleanupGeneration=UUID();cleanup?.cancel();cleanup=nil
+        if preservingSettledShot, ownsWriter, let record = latest,
+           let id = record.lastShot?.id, id == pendingID, let work = operation {
+            let key = writerKey, draft = draftKey, owner = self.owner, token = self.token, defaults = self.defaults
+            let oldFile = committedID.flatMap { $0 == id ? nil : historyURL($0) }
+            if let readyID, readyID != id, readyID != committedID { removeHistory(readyID) }
+            let request = UUID()
+            Self.settledHandoffs[key] = .init(id: request, record: record)
+            generation = UUID(); completion?.cancel(); completion = nil
+            operation = nil; pendingID = nil; active = false
+            Task {
+                let result = await work.value
+                // A reopened page adopts the handoff and removes this request;
+                // it alone may publish any subsequent board or replay pointer.
+                guard Self.writers[key] == token, Self.settledHandoffs[key]?.id == request else { return }
+                defer { if Self.writers[key] == token { Self.writers.removeValue(forKey: key) } }
+                do {
+                    try result.get()
+                    var small = record; small.lastShot = nil; small.version = 2
+                    guard small.valid else { throw CocoaError(.coderInvalidValue) }
+                    let encoder = PropertyListEncoder(); encoder.outputFormat = .binary
+                    defaults.set(try encoder.encode(Draft(owner: owner, record: small, historyID: id)), forKey: draft)
+                    Self.settledHandoffs.removeValue(forKey: key)
+                    if let oldFile, FileManager.default.fileExists(atPath: oldFile.path) {
+                        try FileManager.default.removeItem(at: oldFile)
+                    }
+                } catch { PracticeRecoveryDiagnostics.record(error, stage: "spatial.settledExit") }
+            }
+            return
+        }
+        if ownsWriter,let readyID,readyID != committedID { removeHistory(readyID) }
         cancelPending()
         if Self.writers[writerKey]==token { Self.writers.removeValue(forKey:writerKey) }
         active=false
     }
-    deinit { operation?.cancel();completion?.cancel() }
+    /// Reclaims recognizable orphan recordings after a crash/interrupted write.
+    /// Directory enumeration and payload validation stay off the main actor;
+    /// final reference checks and one unlink are serialized with pointer changes.
+    private func scheduleCleanup() {
+        guard cleanup == nil, ownsWriter, validDraft else { return }
+        let folder=directory,request=UUID();cleanupGeneration=request
+        cleanup=Task { [weak self] in
+            let files=await Task.detached(priority:.utility) { ()->[URL] in
+                guard FileManager.default.fileExists(atPath:folder.path) else { return [] }
+                do { return try FileManager.default.contentsOfDirectory(at:folder,includingPropertiesForKeys:[.isRegularFileKey],options:[.skipsHiddenFiles]) }
+                catch { NSLog("SpatialPractice cleanup enumeration failed: %@",String(describing:error));return [] }
+            }.value
+            defer { if self?.cleanupGeneration == request { self?.cleanup=nil } }
+            for file in files {
+                guard !Task.isCancelled,let self,self.ownsWriter,self.validDraft else { return }
+                guard file.pathExtension == "plist",let id=UUID(uuidString:file.deletingPathExtension().lastPathComponent),
+                      ![self.committedID,self.readyID,self.pendingID,self.latest?.lastShot?.id].contains(id) else { continue }
+                let recognized=await Task.detached(priority:.utility) { ()->Bool in
+                    do {
+                        guard try file.resourceValues(forKeys:[.isRegularFileKey]).isRegularFile == true else { return false }
+                        let shot=try PropertyListDecoder().decode(Record.Shot.self,from:Data(contentsOf:file))
+                        return shot.id == id && Record.validShot(shot)
+                    } catch { return false } // Unknown/corrupt files are preserved.
+                }.value
+                guard !Task.isCancelled,self.ownsWriter,self.validDraft else { return }
+                if recognized && ![self.committedID,self.readyID,self.pendingID,self.latest?.lastShot?.id].contains(id) {
+                    self.removeHistory(id)
+                }
+                await Task.yield()
+            }
+        }
+    }
+    deinit { operation?.cancel();completion?.cancel();cleanup?.cancel() }
 }

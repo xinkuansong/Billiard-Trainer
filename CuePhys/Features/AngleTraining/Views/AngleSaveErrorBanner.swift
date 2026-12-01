@@ -7,7 +7,8 @@ import SwiftUI
 enum AngleResultSaveFailure {
 
     static func message(_ error: Error) -> String {
-        "成绩未能保存到历史（\(error.localizedDescription)）。本题答案已保留，可点「重试」。"
+        PracticeRecoveryDiagnostics.record(error, stage: "angle.resultSave")
+        return "成绩未能保存。本题答案已保留，请重试。"
     }
 }
 
@@ -21,6 +22,7 @@ struct AngleSaveErrorBanner: View {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 13, weight: .semibold))
                 Text(message)
+                    .accessibilityIdentifier("angleRecovery.message")
                     .font(.btFootnote)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -29,6 +31,7 @@ struct AngleSaveErrorBanner: View {
             HStack {
                 Spacer()
                 Button("重试", action: retry)
+                    .accessibilityIdentifier("angleRecovery.retry")
                     .buttonStyle(.plain)
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
@@ -42,7 +45,7 @@ struct AngleSaveErrorBanner: View {
         .background(Color.btDestructive.opacity(0.92),
                     in: RoundedRectangle(cornerRadius: BTRadius.md))
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("成绩保存失败")
+        .accessibilityLabel("练习记录提示")
     }
 }
 

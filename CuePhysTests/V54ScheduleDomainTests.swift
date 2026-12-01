@@ -747,7 +747,7 @@ final class ProContentBoundaryTests: XCTestCase {
         let nextIndex = paid.drills.count
         XCTAssertFalse(vm.authorizeDrill(at: nextIndex))
         vm.completeSet(drillIndex: 0, setIndex: 0)
-        vm.saveTraining(context: db)
+        await vm.saveTraining(context: db)
         XCTAssertTrue(vm.didSaveSuccessfully, vm.saveError ?? "")
         XCTAssertEqual(try db.fetchCount(FetchDescriptor<TrainingSession>()), 1)
         XCTAssertEqual(another.state, TodayScheduleItemState.pending)
@@ -763,7 +763,7 @@ final class ProContentBoundaryTests: XCTestCase {
         let owner = CurrentOwnerContext.shared.ownerKey
         defer { CurrentOwnerContext.shared.setOwnerKey(owner) }
         CurrentOwnerContext.shared.useAccount(userID: "different-owner")
-        vm.saveTraining(context: db)
+        await vm.saveTraining(context: db)
         XCTAssertFalse(vm.didSaveSuccessfully)
         XCTAssertEqual(try db.fetchCount(FetchDescriptor<TrainingSession>()), 0)
     }

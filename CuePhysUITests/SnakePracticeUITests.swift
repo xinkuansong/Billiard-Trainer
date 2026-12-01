@@ -463,7 +463,7 @@ final class LegalBallMovementUITests: XCTestCase {
         let p = XCTAttachment(string: try XCTUnwrap(table.value as? String))
         p.name = route + "-" + label + "-world"; p.lifetime = .keepAlways; add(p)
     }
-    private func launch(_ page: String, extra: [String] = []) throws {
+    private func launch(_ page: String, extra: [String] = [], cameraAudit: Bool = false) throws {
         route = page + evidenceRun
         XCUIDevice.shared.orientation = .landscapeLeft
         prefix = ["bank": "bankshot", "diamond": "reflection", "separation": "separationAngleAtlas", "cushion": "cushionEnglishAtlas"][page] ?? page
@@ -473,7 +473,8 @@ final class LegalBallMovementUITests: XCTestCase {
         case "freeplay": args += ["-deeplink.freePlay"]
         case "daily": prefix = "freeplay"; args += ["-deeplink.dailyClearance", "-dailyClearance.resetState", "-dailyClearance.resetHomeState"]
         case "snake": prefix = "freeplay"; args += ["-deeplink.snakePractice", "-snakePractice.count", "3"]
-        case "multiball": prefix = "freeplay"; args += ["-pro.route=multiBall", "-multiBall.fixedSeed"]
+        case "multiball": prefix = "freeplay"; args += cameraAudit ? ["-multiBall.fixedSeed"] : ["-pro.route=multiBall", "-multiBall.fixedSeed"]
+        case "photo": prefix = "freeplay"; args += ["-extract.confirmDemo"]
         case "silu": args += ["-deeplink.silu"]
         case "planthree": args += ["-deeplink.planThree", "-planThree.twoBall"]
         case "tryout": prefix = "freeplay"; args += ["-deeplink.tryout=drill_c042"]
@@ -483,6 +484,16 @@ final class LegalBallMovementUITests: XCTestCase {
             args += ["-dailyInteraction.sharedPage=" + page]
         }
         app = .launchClean(extraArgs: args + extra)
+        if page == "photo" || (page == "multiball" && cameraAudit) {
+            app.switchTab(.angle); ready(app.buttons["angleHomeTab_走位"]); app.buttons["angleHomeTab_走位"].tap()
+            let card = app.buttons[page == "photo" ? "拍照建球形" : "多球走位"]
+            for _ in 0..<6 { if card.exists && card.isHittable { break }; app.swipeUp() }
+            ready(card); card.tap()
+            if page == "photo" {
+                ready(app.buttons["使用球形"]); app.buttons["使用球形"].tap()
+                ready(app.buttons["分离角与走位"]); app.buttons["分离角与走位"].tap()
+            }
+        }
         if page == "formalComposer" {
             app.switchTab(.angle)
             let tab = app.buttons["angleHomeTab_走位"]
@@ -502,6 +513,11 @@ final class LegalBallMovementUITests: XCTestCase {
         }
         if page == "snake" { ready(app.buttons["snake.start"]); app.buttons["snake.start"].tap() }
         if page == "multiball" {
+            if cameraAudit {
+                let mode = app.segmentedControls["multiBall.positionMode"].buttons["自主走位"]
+                for _ in 0..<4 { if mode.exists && mode.isHittable { break }; app.swipeUp() }
+                ready(mode); mode.tap()
+            }
             let game = app.segmentedControls["multiBall.game"]
             ready(game.buttons["追分"]); game.buttons["追分"].tap()
             let start = app.buttons["multiBall.start"]
@@ -542,8 +558,67 @@ final class LegalBallMovementUITests: XCTestCase {
             }
         }
     }
+    private func verifyV79OrdinaryShot(_ page: String, extra: [String] = []) throws {
+        try launch(page, extra: extra + ["-v63.cameraDiagnostics", "-v67.cameraBaseline"], cameraAudit: true)
+        mode("3D")
+        let first = app.buttons["shotCamera.firstPerson"]
+        ready(first); first.tap()
+        func waitForView(_ name: String) {
+            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _,_ in
+                (try? self.v79CameraState(in: self.app)["playerView"] as? String) == name
+            }, object: nil)], timeout: 60), .completed)
+        }
+        waitForView("firstPerson")
+        let before = try probe()
+        try capture("v79-before-shot")
+        try attachV79CameraState(v79CameraState(in: app), name: page + "-v79-before-camera")
+        let strike = app.buttons["dailyClearance.strike"]
+        ready(strike); strike.tap()
+        waitForView("thirdPerson")
+        let result = try v79CameraState(in: app)
+        XCTAssertEqual(result["policy"] as? String, "p01Replayable")
+        try attachV79CameraState(result, name: page + "-v79-after-camera")
+        try capture("v79-after-shot")
+        let after = try probe()
+        XCTAssertTrue(before.balls.count != after.balls.count || zip(before.balls, after.balls).contains { $0.world != $1.world },
+                      "The actual page must play the ball transaction")
+    }
+    func testV79SharedEditedTargetAndBackgroundCancellation() throws {
+        try launch("formalComposer", extra: ["-v63.cameraDiagnostics", "-v67.cameraBaseline"], cameraAudit: true)
+        mode("3D")
+        let first = app.buttons["shotCamera.firstPerson"], top = app.buttons["shotCamera.temporaryTopDown"]
+        func moveTarget() throws {
+            ready(top); top.tap()
+            let before = try probe()
+            let ball = try XCTUnwrap(before.balls.first { $0.key != "cueBall" && $0.draggable })
+            let start = table.coordinate(withNormalizedOffset: .zero).withOffset(.init(dx: ball.screen[0], dy: ball.screen[1]))
+            start.press(forDuration: 0.15, thenDragTo: start.withOffset(.init(dx: 100, dy: 0)), withVelocity: .slow, thenHoldForDuration: 0.1)
+            let moved = try XCTUnwrap(try probe().balls.first { $0.key == ball.key })
+            XCTAssertNotEqual(moved.world, ball.world)
+        }
+        ready(first); first.tap(); try moveTarget(); top.tap()
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _,_ in
+            (try? self.v79CameraState(in: self.app)["playerView"] as? String) == "thirdPerson"
+        }, object: nil)], timeout: 20), .completed)
+        try capture("v79-edited-target-third-person")
+        ready(first); first.tap(); try moveTarget()
+        XCUIDevice.shared.press(.home); sleep(2); app.activate()
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _,_ in
+            (try? self.v79CameraState(in: self.app)["playerView"] as? String) == "firstPerson"
+                && top.value as? String != "已选中"
+        }, object: nil)], timeout: 20), .completed)
+        try capture("v79-background-cancelled-edit")
+    }
+
+    func testV79DailyOrdinaryShot() throws { try verifyV79OrdinaryShot("daily", extra: ["-dailyClearance.fixture=selection"]) }
+    func testV79FormationOrdinaryShot() throws { try verifyV79OrdinaryShot("formation") }
+    func testV79MultiBallOrdinaryShot() throws { try verifyV79OrdinaryShot("multiball") }
+    func testV79SnakeOrdinaryShot() throws { try verifyV79OrdinaryShot("snake") }
+    func testV79TryoutOrdinaryShot() throws { try verifyV79OrdinaryShot("tryout") }
+    func testV79PhotoComposerOrdinaryShot() throws { try verifyV79OrdinaryShot("photo") }
+
     private func verifyFormalCamera(_ page: String, extra: [String] = []) throws {
-        try launch(page, extra: extra + ["-v63.cameraDiagnostics"])
+        try launch(page, extra: extra + ["-v63.cameraDiagnostics", "-v67.cameraBaseline"])
         let first = app.buttons["shotCamera.firstPerson"]
         let third = app.buttons["shotCamera.thirdPerson"]
         let top = app.buttons["shotCamera.temporaryTopDown"]

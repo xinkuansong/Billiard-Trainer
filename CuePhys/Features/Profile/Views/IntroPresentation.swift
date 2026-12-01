@@ -50,9 +50,14 @@ struct IntroPrimaryButtonStyle: ButtonStyle {
 }
 
 struct IntroWelcomeView: View {
+    var percentage: Int = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var logoVisible = false
+
     var body: some View {
         VStack(spacing: 24) {
             Image("BrandLogoMark").resizable().scaledToFit().frame(width: 128, height: 128)
+                .opacity(reduceMotion || logoVisible ? 1 : 0)
                 .accessibilityHidden(true)
             VStack(spacing: Spacing.md) {
                 Text("\(AppMetadata.displayName)：台球训练").font(.btChapterNumber).foregroundStyle(.btPrimary)
@@ -61,8 +66,48 @@ struct IntroWelcomeView: View {
             }
         }
         .padding(28).frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Anchor loading feedback to the bottom safe area independently of the
+        // centered brand composition, across phone and tablet window sizes.
+        .overlay(alignment: .bottom) {
+            GeometryReader { available in
+                HStack(spacing: Spacing.md) {
+                    // Equal label slots keep the track itself on the screen axis.
+                    Text("100%")
+                        .hidden()
+                        .accessibilityHidden(true)
+                    GeometryReader { track in
+                        Capsule().fill(Color.btPrimary.opacity(0.18))
+                        Capsule().fill(Color.btPrimary)
+                            .frame(width: track.size.width * Double(percentage) / 100)
+                    }
+                    .frame(width: min(360, available.size.width * 0.56), height: 3)
+                    .frame(height: 20)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("加载进度")
+                    .accessibilityValue("\(percentage)%")
+                    .accessibilityIdentifier("startup.progress")
+                    Text("100%")
+                        .hidden()
+                        .overlay(alignment: .trailing) { Text("\(percentage)%") }
+                        .accessibilityHidden(true)
+                }
+                .font(.btFootnote)
+                .monospacedDigit()
+                .foregroundStyle(Color.btTextSecondary)
+                .frame(maxWidth: .infinity)
+            }
+            .frame(height: 20)
+            .padding(.bottom, Spacing.xxxl)
+        }
         .background(IntroBackground()).preferredColorScheme(.dark)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("intro.welcome")
+        .onAppear {
+            guard !logoVisible else { return }
+            withAnimation(reduceMotion ? nil : .linear(duration: 1.7)) {
+                logoVisible = true
+            }
+        }
     }
 }
 

@@ -33,7 +33,10 @@ final class FreeControlLayoutStore: ObservableObject {
             legacyBytes = try legacyStorage?.read()
             legacyArchive = try legacyBytes.map(ControlLayoutStore.decode)
             legacyError = nil
-        } catch { legacyError = error.localizedDescription; legacyArchive = nil }
+        } catch {
+            PracticeRecoveryDiagnostics.record(error,stage:"layout.legacyRead")
+            legacyError = "暂时无法读取旧布局，请重试。"; legacyArchive = nil
+        }
     }
 
     func backUpLegacy() throws {
@@ -72,7 +75,10 @@ final class FreeControlLayoutStore: ObservableObject {
             loadedBytes = bytes
             archive = candidate
             loadError = nil
-        } catch { loadError = error.localizedDescription }
+        } catch {
+            PracticeRecoveryDiagnostics.record(error,stage:"layout.read")
+            loadError = "暂时无法读取布局，请重试。"
+        }
     }
 
     func values(page: TablePreferencePage, mode: FreeControlLayoutMode) -> FreeControlValues {
@@ -431,8 +437,8 @@ final class ControlLayoutStore: ObservableObject {
             archive = candidate
             loadError = nil
         } catch {
-            loadError = error.localizedDescription
-            NSLog("ControlLayoutStore: cannot load layout archive: %@", error.localizedDescription)
+            loadError = "暂时无法读取布局，请重试。"
+            PracticeRecoveryDiagnostics.record(error,stage:"layout.legacyRead")
         }
     }
 

@@ -16,6 +16,9 @@ struct SceneTrainingSettings<Batch>: View {
     @State private var loadedDraft = false
     let onStart: (SceneTrainingConfiguration, Batch) -> Void
     let onCancel: () -> Void
+    let recoveryIssue: PracticeRecoveryIssue?
+    let onRetryRecovery: (() -> Void)?
+    let onNewRecovery: (() -> Void)?
     @EnvironmentObject private var subscription: SubscriptionManager
     @Environment(\.scenePhase) private var scenePhase
     @State private var showSubscription = false
@@ -36,11 +39,13 @@ struct SceneTrainingSettings<Batch>: View {
     init(route: String, configuration: SceneTrainingConfiguration, restarting: Bool,
          showsSpinOptions: Bool = false, strokePlayback: Binding<Bool>? = nil,
          centerReference: Binding<Bool>? = nil, twoBallMode: Binding<TwoBallMode>? = nil,
+         recoveryIssue: PracticeRecoveryIssue? = nil, onRetryRecovery: (() -> Void)? = nil, onNewRecovery: (() -> Void)? = nil,
          prepareBatch: @escaping (SceneTrainingConfiguration) throws -> Batch,
          onStart: @escaping (SceneTrainingConfiguration, Batch) -> Void,
          onCancel: @escaping () -> Void) {
         _limiter = ObservedObject(wrappedValue: AngleUsageLimiter.training(route: route))
         self.route = route; self.restarting = restarting; self.onStart = onStart; self.onCancel = onCancel
+        self.recoveryIssue = recoveryIssue; self.onRetryRecovery = onRetryRecovery; self.onNewRecovery = onNewRecovery
         self.prepareBatch = prepareBatch; self.showsSpinOptions = showsSpinOptions
         _draft = State(initialValue: configuration)
         self.centerReference = centerReference
@@ -51,6 +56,7 @@ struct SceneTrainingSettings<Batch>: View {
     }
     var body: some View {
         Form {
+            PracticeRecoverySection(issue: recoveryIssue, onRetry: onRetryRecovery, onNewPractice: onNewRecovery)
             if twoBallMode != nil {
                 Section("训练模式") {
                     Picker("训练模式", selection: modeSelection) {
@@ -170,7 +176,7 @@ struct SceneTrainingSettings<Batch>: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(restarting ? "重新开始" : "开始训练", action: prepare)
-                    .disabled(preparing).accessibilityIdentifier(route.hasPrefix("threeBallPractice") ? "threeBall.start" : route.hasPrefix("twoBallPractice") ? "twoBall.start" : (route.hasPrefix("separationPractice") || route.hasPrefix("twoBallPractice") || route.hasPrefix("threeBallPractice")) ? "separation.start" : route.hasPrefix("accuracy") ? "accuracy.start" : (route.hasPrefix("aimPoint") ? "aimPointTraining.start" : "angleTraining.start"))
+                    .disabled(preparing || recoveryIssue?.permitsNewPractice == false).accessibilityIdentifier(route.hasPrefix("threeBallPractice") ? "threeBall.start" : route.hasPrefix("twoBallPractice") ? "twoBall.start" : (route.hasPrefix("separationPractice") || route.hasPrefix("twoBallPractice") || route.hasPrefix("threeBallPractice")) ? "separation.start" : route.hasPrefix("accuracy") ? "accuracy.start" : (route.hasPrefix("aimPoint") ? "aimPointTraining.start" : "angleTraining.start"))
             }
             ToolbarItem(placement: .topBarLeading) {
                 Button(restarting ? "取消" : "返回") { generation?.cancel(); onCancel() }
@@ -317,6 +323,7 @@ struct SceneTrainingSettings<Batch>: View {
         BTTrainingSettingsNote(text)
     }
     private func prepare() {
+        guard recoveryIssue?.permitsNewPractice != false else { return }
         let limiter = AngleUsageLimiter.training(route: route)
         limiter.refreshDay(); limiter.isPremium = subscription.isPremium
         guard subscription.isPremium || (!draft.freePractice && !limiter.isLimitReached) else {
@@ -347,7 +354,9 @@ struct SceneTrainingSettings<Batch>: View {
                 centerReference?.wrappedValue = draftShowsReference
                 strokePlayback?.wrappedValue = draftPlaysStroke
                 onStart(configuration, questions)
-            case .failure(let failure): error = failure.localizedDescription
+            case .failure(let failure):
+                PracticeRecoveryDiagnostics.record(failure, stage: "sceneTraining.prepare")
+                error = "暂时无法准备题目，请重试或调整条件。"
             }
         }
     }
@@ -355,9 +364,11 @@ struct SceneTrainingSettings<Batch>: View {
 
 extension SceneTrainingSettings where Batch == [SceneTrainingQuestion] {
     init(route: String, configuration: SceneTrainingConfiguration, restarting: Bool,
+         recoveryIssue: PracticeRecoveryIssue? = nil, onRetryRecovery: (() -> Void)? = nil, onNewRecovery: (() -> Void)? = nil,
          onStart: @escaping (SceneTrainingConfiguration, [SceneTrainingQuestion]) -> Void,
          onCancel: @escaping () -> Void) {
         self.init(route: route, configuration: configuration, restarting: restarting,
+            recoveryIssue: recoveryIssue, onRetryRecovery: onRetryRecovery, onNewRecovery: onNewRecovery,
             prepareBatch: { configuration in
                 let bank = try TrainingBankStore.load()
                 return try bank.baseBatch(configuration, seed: UInt64.random(in: 0...UInt64.max), count: TrainingProject.ordinaryRoundCount).map(\.question)

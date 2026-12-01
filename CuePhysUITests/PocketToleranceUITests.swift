@@ -36,12 +36,20 @@ final class PocketToleranceUITests: XCTestCase {
     private func capture(_ name: String) {
         let a = XCTAttachment(screenshot:XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
     }
-    private func open() {
+    private func open(formal: Bool = false) {
         XCUIDevice.shared.orientation = .landscapeLeft
         // The page already has a production deep-link used by menu tests. Use it
         // here so a transient tab-bar AX snapshot cannot hide the SceneKit page
         // that this test is meant to inspect.
-        app = XCUIApplication.launchClean(extraArgs:["-v50.inMemoryStore","-3dDrag.probe","-pocketTolerance.probe","-v63.cameraDiagnostics","-freeLayout.ephemeral","-dailyInteraction.sharedPage=pocketTolerance"])
+        var args = ["-v50.inMemoryStore","-3dDrag.probe","-pocketTolerance.probe","-v63.cameraDiagnostics","-freeLayout.ephemeral"]
+        if !formal { args.append("-dailyInteraction.sharedPage=pocketTolerance") }
+        app = XCUIApplication.launchClean(extraArgs: args)
+        if formal {
+            app.switchTab(.angle)
+            let search = app.textFields["librarySearchField"]; ready(search)
+            search.tap(); search.typeText("进球容错角")
+            let card = app.buttons["进球容错角"]; ready(card); card.tap()
+        }
         ready(app.buttons["pocketTolerance.more"])
         app.buttons["pocketTolerance.more"].tap()
         let reset = app.buttons["pocketTolerance.reset"]
@@ -70,8 +78,10 @@ final class PocketToleranceUITests: XCTestCase {
         XCTAssertFalse(app.buttons["controlLayout.open"].exists)
         app.buttons["pocketTolerance.dismissMenu"].tap()
     }
-    func testProductionEntrySelectionDragAndBothViews() throws {
-        open(); view("2D")
+    func testProductionEntrySelectionDragAndBothViews() throws { try verifySelectionAndViews(formal: false) }
+    func testV79FormalHomeSelectionDragAndBothViews() throws { try verifySelectionAndViews(formal: true) }
+    private func verifySelectionAndViews(formal: Bool) throws {
+        open(formal: formal); view("2D")
         waitProbe("target=_3 pocket=-1 count=1 edges=0")
         capture("pocket-empty-selection")
         try tapPocket(4); waitProbe("edges=2")

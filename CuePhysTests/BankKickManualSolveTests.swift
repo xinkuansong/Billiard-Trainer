@@ -2,6 +2,103 @@ import XCTest
 import SceneKit
 @testable import CuePhys
 
+/// v79: production tool inputs and real SceneKit playback, including both solver modes.
+@MainActor
+final class V79ToolCameraTests: XCTestCase {
+    private func waitUntil(_ condition: () -> Bool) async throws {
+        let deadline = Date().addingTimeInterval(90)
+        while !condition() && Date() < deadline { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertTrue(condition(), "Tool did not reach its required state")
+    }
+
+    private func bankKick(_ vm: any SolverStageHosting, free: Bool) async throws {
+        let power = CushionReflectionSettings.power
+        defer { vm.stopForDismissal(); CushionReflectionSettings.power = power }
+        vm.setupScene(); vm.reflectionPower = 3.6
+        if free { vm.toggleMode() }
+        try await waitUntil { free ? vm.canFreeStrike : vm.canStrike }
+        let before = vm.scene.allBallNodes.filter { !$0.value.isHidden }.mapValues(\.simdPosition)
+        _ = try await verifyV79OrdinaryPlayback(vm, strike: {
+            if free { vm.freeStrike() } else { vm.strike() }
+            XCTAssertTrue(vm.isPlaying)
+        }, settled: { !vm.isPlaying })
+        if free { XCTAssertTrue(vm.canUndoShot); vm.undoLastShot() }
+        else { XCTAssertTrue(vm.canUndoSolve); vm.undoSolveShot() }
+        for (key, position) in before {
+            XCTAssertEqual(vm.scene.allBallNodes[key]?.simdPosition, position, "Undo must keep the original board")
+        }
+    }
+
+    func testBankSolveOrdinaryCamera() async throws { try await bankKick(BankShotViewModel(), free: false) }
+    func testBankFreeOrdinaryCamera() async throws { try await bankKick(BankShotViewModel(), free: true) }
+    func testDiamondSolveOrdinaryCamera() async throws { try await bankKick(DiamondSystemViewModel(), free: false) }
+    func testDiamondFreeOrdinaryCamera() async throws { try await bankKick(DiamondSystemViewModel(), free: true) }
+
+    private func prepareSilu() -> SiluTrainerViewModel {
+        let vm = SiluTrainerViewModel(); vm.setupScene()
+        vm.loadBoard(.init(onTable: [PositionPlayBall.cueKey: .init(x: 0.5, y: 0.36),
+                                    "_1": .init(x: 0.5, y: 0.16)]))
+        vm.selectPocket(at: 4)
+        return vm
+    }
+    private func drawRegion(_ vm: SiluTrainerViewModel) {
+        vm.toolDrag(startNormalized: .init(x: 0.02, y: 0.02),
+                    currentNormalized: .init(x: 0.98, y: 0.48), ended: true)
+    }
+
+    func testSiluOrdinaryCamera() async throws {
+        let vm = prepareSilu(); defer { vm.stopForDismissal() }
+        drawRegion(vm); try await waitUntil { vm.canStrike }
+        _ = try await verifyV79OrdinaryPlayback(vm, strike: {
+            vm.play(); XCTAssertTrue(vm.isPlaying)
+        }, settled: { !vm.isPlaying })
+        XCTAssertTrue(vm.canUndoShot); vm.undoLastShot()
+        XCTAssertEqual(vm.selectedTargetKey, "_1"); XCTAssertEqual(vm.selectedPocketIndex, 4)
+        XCTAssertTrue(vm.hasConstraint)
+    }
+
+    func testPlanThreeOrdinaryCameraAndRoleAdvance() async throws {
+        let vm = PlanThreeViewModel(); vm.setupScene(); defer { vm.stopForDismissal() }
+        vm.uiTestConfigure("threeBall"); try await waitUntil { vm.canStrike }
+        let prediction = try XCTUnwrap(vm.currentSolution?.prediction)
+        _ = try await verifyV79OrdinaryPlayback(vm, strike: {
+            vm.play(); XCTAssertTrue(vm.isPlaying)
+        }, settled: { !vm.isPlaying })
+        if prediction.objectPocketed { XCTAssertEqual(vm.selectedTargetKey, "_2") }
+        XCTAssertTrue(vm.canUndoShot); vm.undoLastShot()
+        XCTAssertEqual(vm.selectedTargetKey, "_1")
+    }
+
+    func testDiamondTemporaryTargetEditReturnsThirdPerson() async throws {
+        let vm = DiamondSystemViewModel(); vm.setupScene(); vm.toggleMode()
+        defer { vm.stopForDismissal() }
+        try await waitUntil { vm.canFreeStrike }
+        let rig = try XCTUnwrap(vm.scene.cameraRig); rig.viewportSize = .init(width: 874, height: 402)
+        vm.setCameraMode(.perspective3D)
+        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+        vm.beginTemporaryTopDown()
+        let node = try XCTUnwrap(vm.targetNode), old = node.position
+        vm.dragBegan(node: node)
+        vm.handleDrag(node: node, to: .init(old.x + 0.12, old.y, old.z))
+        vm.dragEnded(node: node); vm.endTemporaryTopDown()
+        for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+        XCTAssertEqual(rig.playerView, .thirdPerson)
+        XCTAssertNotEqual(node.position.x, old.x)
+    }
+
+    func testSiluConstraintCommitFramesBeforeSolverReturns() throws {
+        let vm = prepareSilu(); defer { vm.stopForDismissal() }
+        let rig = try XCTUnwrap(vm.scene.cameraRig); rig.viewportSize = .init(width: 874, height: 402)
+        vm.setCameraMode(.perspective3D)
+        for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+        XCTAssertTrue(rig.observeWholeTable())
+        drawRegion(vm)
+        XCTAssertTrue(vm.isComputing)
+        for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+        XCTAssertEqual(rig.playerView, .thirdPerson, "A completed decision must not wait for a successful solve")
+    }
+}
+
 @MainActor
 final class BankKickAutomaticSolveTests: XCTestCase {
     private func idle(_ vm: any SolverStageHosting) async throws {
@@ -493,5 +590,175 @@ final class PlanningAutomaticSolveTests: XCTestCase {
         vm.requestPrimaryAction()
         XCTAssertFalse(vm.isPlaying)
         XCTAssertEqual(vm.statusText, vm.missingSelection)
+    }
+}
+
+extension V79ToolCameraTests {
+    private func bankKick2D(_ vm: any SolverStageHosting, free: Bool) async throws {
+        let power = CushionReflectionSettings.power
+        defer { vm.stopForDismissal(); CushionReflectionSettings.power = power }
+        vm.setupScene(); vm.reflectionPower = 3.6
+        if free { vm.toggleMode() }
+        try await waitUntil { free ? vm.canFreeStrike : vm.canStrike }
+        try await verifyV79Formal2DPlayback(vm, strike: {
+            if free { vm.freeStrike() } else { vm.strike() }
+        }, playing: { vm.isPlaying }, settled: { !vm.isPlaying })
+    }
+    func testBankSolveFormal2D() async throws { try await bankKick2D(BankShotViewModel(), free: false) }
+    func testBankFreeFormal2D() async throws { try await bankKick2D(BankShotViewModel(), free: true) }
+    func testDiamondSolveFormal2D() async throws { try await bankKick2D(DiamondSystemViewModel(), free: false) }
+    func testDiamondFreeFormal2D() async throws { try await bankKick2D(DiamondSystemViewModel(), free: true) }
+    func testSiluFormal2D() async throws {
+        let vm = prepareSilu(); defer { vm.stopForDismissal() }
+        drawRegion(vm); try await waitUntil { vm.canStrike }
+        try await verifyV79Formal2DPlayback(vm, strike: vm.play,
+            playing: { vm.isPlaying }, settled: { !vm.isPlaying })
+    }
+    func testPlanThreeFormal2D() async throws {
+        let vm = PlanThreeViewModel(); vm.setupScene(); defer { vm.stopForDismissal() }
+        vm.uiTestConfigure("threeBall"); try await waitUntil { vm.canStrike }
+        try await verifyV79Formal2DPlayback(vm, strike: vm.play,
+            playing: { vm.isPlaying }, settled: { !vm.isPlaying })
+    }
+
+    func testSiluPureViewCancelledConstraintAndLateSolveRespectManualChoice() async throws {
+        let vm = prepareSilu(); defer { vm.stopForDismissal() }
+        drawRegion(vm); try await waitUntil { vm.canStrike }
+        let rig = try XCTUnwrap(vm.scene.cameraRig); rig.viewportSize = .init(width: 874, height: 402)
+        vm.setCameraMode(.perspective3D)
+        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+        vm.beginTemporaryTopDown(); XCTAssertTrue(vm.temporaryTopDownActive)
+        vm.endTemporaryTopDown()
+        for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+        XCTAssertEqual(rig.playerView, .firstPerson, "Pure viewing must preserve the original person")
+        let original = vm.teachingCameraDecisionInput
+        vm.beginTemporaryTopDown()
+        vm.toolDrag(startNormalized: .init(x: 0.1, y: 0.1), currentNormalized: .init(x: 0.3, y: 0.3), ended: false)
+        vm.cancelConstraintDrag(); vm.endTemporaryTopDown()
+        XCTAssertEqual(vm.teachingCameraDecisionInput, original)
+        for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+        XCTAssertEqual(rig.playerView, .firstPerson)
+        try await waitUntil { !vm.isComputing }
+        vm.toolDrag(startNormalized: .init(x: 0.04, y: 0.04), currentNormalized: .init(x: 0.94, y: 0.46), ended: true)
+        XCTAssertNotNil(vm.teachingCameraDecision?.pending)
+        XCTAssertTrue(rig.observeWholeTable())
+        XCTAssertNil(vm.teachingCameraDecision?.pending)
+        try await waitUntil { !vm.isComputing }
+        for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+        XCTAssertEqual(rig.p01Snapshot?.state.view, .overview, "A late solution cannot override subsequent manual observation")
+        vm.selectSolution(at: 0)
+        for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+        XCTAssertEqual(rig.playerView, .thirdPerson, "An explicit solution choice is a new valid decision")
+    }
+
+    func testDiamondPureViewAndSuspensionCancelPendingDecision() async throws {
+        let vm = DiamondSystemViewModel(); vm.setupScene(); vm.toggleMode()
+        defer { vm.stopForDismissal() }
+        try await waitUntil { vm.canFreeStrike }
+        let rig = try XCTUnwrap(vm.scene.cameraRig); rig.viewportSize = .init(width: 874, height: 402)
+        vm.setCameraMode(.perspective3D)
+        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+        vm.beginTemporaryTopDown(); vm.endTemporaryTopDown()
+        for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+        XCTAssertEqual(rig.playerView, .firstPerson)
+        vm.beginTemporaryTopDown()
+        let node = try XCTUnwrap(vm.targetNode), old = node.position
+        vm.dragBegan(node: node); vm.handleDrag(node: node, to: .init(old.x + 0.12, old.y, old.z)); vm.dragEnded(node: node)
+        vm.stopForDismissal(); vm.resumeTeachingActivity()
+        try await waitUntil { vm.canFreeStrike }
+        for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+        XCTAssertFalse(vm.temporaryTopDownActive)
+        XCTAssertNil(vm.teachingCameraDecision?.pending)
+        XCTAssertEqual(rig.playerView, .firstPerson, "Dismissal cancels an unsubmitted temporary edit")
+    }
+}
+
+extension V79ToolCameraTests {
+    func testRememberedSiluSolutionDoesNotCreateCameraDecision() async throws {
+        let vm = prepareSilu(); defer { vm.stopForDismissal() }
+        drawRegion(vm); try await waitUntil { vm.canStrike }
+        let saved = try XCTUnwrap(vm.savedBoard)
+        XCTAssertNotNil(saved.input)
+        let rig = try XCTUnwrap(vm.scene.cameraRig); rig.viewportSize = .init(width: 874, height: 402)
+        vm.setCameraMode(.perspective3D); XCTAssertTrue(rig.observeWholeTable())
+        let submissions = vm.teachingCameraDecision?.submissionCount
+        try vm.restoreSavedBoard(saved)
+        try await waitUntil { vm.canStrike }
+        for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+        XCTAssertEqual(vm.teachingCameraDecision?.submissionCount, submissions)
+        XCTAssertEqual(rig.p01Snapshot?.state.view, .overview)
+        XCTAssertEqual(vm.selectedTargetKey, "_1"); XCTAssertEqual(vm.selectedPocketIndex, 4)
+    }
+    func testRememberedPlanSolutionDoesNotCreateCameraDecision() async throws {
+        let vm = PlanThreeViewModel(); vm.setupScene(); defer { vm.stopForDismissal() }
+        vm.uiTestConfigure("threeBall"); try await waitUntil { vm.canStrike }
+        let saved = try XCTUnwrap(vm.savedBoard)
+        XCTAssertNotNil(saved.input)
+        let rig = try XCTUnwrap(vm.scene.cameraRig); rig.viewportSize = .init(width: 874, height: 402)
+        vm.setCameraMode(.perspective3D); XCTAssertTrue(rig.observeWholeTable())
+        let submissions = vm.teachingCameraDecision?.submissionCount
+        try vm.restoreSavedBoard(saved)
+        try await waitUntil { vm.canStrike }
+        for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+        XCTAssertEqual(vm.teachingCameraDecision?.submissionCount, submissions)
+        XCTAssertEqual(rig.p01Snapshot?.state.view, .overview)
+        XCTAssertEqual(vm.selectedTargetKey, "_1")
+    }
+}
+
+extension V79ToolCameraTests {
+    func testBankTwoCushionSolveWaitsUntilPocket() async throws {
+        let vm = BankShotViewModel()
+        let power = CushionReflectionSettings.power
+        defer { vm.stopForDismissal(); CushionReflectionSettings.power = power }
+        vm.setupScene()
+        let y = vm.scene.surfaceY + BallPhysics.radius
+        // Establish a reachable tool catalog using a bounded set of real board inputs.
+        // Camera assertions remain independent of which physically valid route is found.
+        let layouts: [(String, Float, Float, Float, Float)] = [
+            ("typical", -0.5, -0.2, 0.1, 0.1),
+            ("middle", -0.5, -0.2, 0.4, 0.25),
+            ("long", -0.9, -0.4, 0.6, 0.3)]
+        var catalogRows: [String] = []
+        search: for (name, cx, cz, tx, tz) in layouts {
+            for speed in [3.6, 4.8] {
+                for pocket in [1, 4, 0, 2, 3, 5] {
+                    vm.selectCushions(nil)
+                    for (node, position) in [(try XCTUnwrap(vm.scene.cueBallNode), SCNVector3(cx, y, cz)),
+                                             (try XCTUnwrap(vm.targetNode), SCNVector3(tx, y, tz))] {
+                        vm.dragBegan(node: node); vm.handleDrag(node: node, to: position); vm.dragEnded(node: node)
+                        XCTAssertEqual(node.position.x, position.x, accuracy: 0.00001)
+                        XCTAssertEqual(node.position.z, position.z, accuracy: 0.00001)
+                    }
+                    vm.reflectionPower = speed; vm.selectPocket(pocket)
+                    try await waitUntil { vm.hasAttemptedSolve && !vm.isSolving }
+                    var routes: [String] = []
+                    for index in 0..<vm.solutionCount {
+                        vm.selectSolution(at: index)
+                        if let solution = vm.currentSolution {
+                            routes.append("\(solution.cushions):\(solution.railSequenceText):\(solution.prediction.hasFinalTableState)")
+                        }
+                    }
+                    vm.selectCushions(2)
+                    let row = "\(name) cue=\(cx),\(cz) target=\(tx),\(tz) pocket=\(vm.selectedPocket) power=\(vm.reflectionPower) routes=\(routes) twoCount=\(vm.solutionCount) canStrike=\(vm.canStrike)"
+                    catalogRows.append(row); print("V79_BANK_TOOL_CATALOG", row)
+                    if vm.canStrike { break search }
+                }
+            }
+        }
+        let attachment = XCTAttachment(string: catalogRows.joined(separator: "\n"))
+        attachment.name = "v79-real-bank-two-rail-catalog"; attachment.lifetime = .keepAlways; add(attachment)
+        XCTAssertTrue(vm.canStrike, "Bounded real tool inputs must expose a two-cushion solution: \(catalogRows)")
+        let prediction = try XCTUnwrap(vm.currentSolution?.prediction)
+        let expected = try XCTUnwrap(prediction.ordinaryShotCameraPlan)
+        XCTAssertEqual(expected.reason, .targetPocket)
+        let rails = prediction.events.filter {
+            if case .ballCushion(let ball) = $0.kind { return ball == ShotInput.targetBallName && $0.time < expected.time }
+            return false
+        }
+        XCTAssertGreaterThanOrEqual(rails.count, 2)
+        let actual = try await verifyV79OrdinaryPlayback(vm, strike: vm.strike, settled: { !vm.isPlaying })
+        XCTAssertEqual(actual, expected)
+        XCTAssertTrue(vm.canUndoSolve)
     }
 }

@@ -647,7 +647,7 @@ struct SettingsView: View {
                 dataCoordinator.markAccountDeletionForLocalCleanup(userId: userId)
                 var localDataPreserved = true
                 do {
-                    try dataCoordinator.preserveDeletedAccountDataAsGuest(userId: userId)
+                    try await dataCoordinator.preserveDeletedAccountDataAwaitingAdmission(userId: userId)
                 } catch {
                     localDataPreserved = false
                 }

@@ -802,6 +802,37 @@ final class BoardMemoryTests: XCTestCase {
         restored.end()
     }
 
+    func testRecoveryRetryAndFailedBackupNeverReplaceOriginal() throws {
+        let root=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at:root) }
+        let model=Model()
+        var failsBackup=true
+        let memory=BoardMemory(page:"test",root:root,preserve:{ source,destination in
+            if failsBackup { throw CocoaError(.fileWriteOutOfSpace) }
+            try FileManager.default.copyItem(at:source,to:destination)
+        })
+        func begin() { memory.begin(owner:"a",changes:model.objectWillChange,
+            capture:{ Value(number:model.number) },restore:{ model.number=$0.number }) }
+        begin();model.number=17;memory.save();memory.end()
+        let owner=try XCTUnwrap(FileManager.default.contentsOfDirectory(at:root,includingPropertiesForKeys:nil).first)
+        let file=owner.appendingPathComponent("test.json"),valid=try Data(contentsOf:owner.appendingPathComponent("test.json"))
+        let broken=Data("broken".utf8);try broken.write(to:file)
+        begin();XCTAssertEqual(memory.issue,.readFailed)
+        memory.retry();XCTAssertEqual(memory.issue,.readFailed)
+        var reset=false
+        memory.reset { reset=true;model.number=1 }
+        XCTAssertFalse(reset);XCTAssertEqual(memory.issue,.backupFailed)
+        XCTAssertEqual(try Data(contentsOf:file),broken)
+        try valid.write(to:file);memory.retry()
+        XCTAssertNil(memory.issue);XCTAssertEqual(model.number,17)
+        memory.end();try broken.write(to:file);begin();failsBackup=false
+        memory.reset { model.number=1 }
+        XCTAssertNil(memory.issue)
+        let backup=try XCTUnwrap(FileManager.default.contentsOfDirectory(at:owner,includingPropertiesForKeys:nil).first { $0.path.contains("preserved-") })
+        XCTAssertEqual(try Data(contentsOf:backup),broken)
+        memory.end()
+    }
+
     func testUnreadableRecordRemainsUntilExplicitReset() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -876,7 +907,7 @@ extension BoardMemoryTests {
         failed.begin(owner: "a", changes: model.objectWillChange, capture: { Value(number: 23) }, restore: { _ in })
         XCTAssertNotNil(failed.message)
         try FileManager.default.removeItem(at: blocked)
-        failed.save(); XCTAssertNil(failed.message); failed.end()
+        failed.retry(); XCTAssertNil(failed.message); XCTAssertNil(failed.issue); failed.end()
     }
 
     func testComposerAutomaticSelectionAndPreparedBreakRoundTrip() throws {

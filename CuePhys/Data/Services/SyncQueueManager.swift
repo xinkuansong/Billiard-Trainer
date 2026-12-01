@@ -33,11 +33,15 @@ final class SyncQueueManager: ObservableObject {
     private init() {}
 
     private var context: ModelContext?
+    // SwiftData contexts do not retain their container on every supported runtime.
+    private var retainedContainer: ModelContainer?
+    private var enqueueTasks: [UUID: Task<Void, Never>] = [:]
 
     /// 队列使用的后端。生产为 `LiveSyncBackend`；单测注入 mock（完成标准禁止真打服务器）。
     var backend: SyncBackend = LiveSyncBackend()
 
     func configure(context: ModelContext) {
+        self.retainedContainer = context.container
         self.context = context
     }
 
@@ -47,11 +51,35 @@ final class SyncQueueManager: ObservableObject {
                  ownerKey: String? = nil) {
         guard let context else { return }
         let resolvedOwner = ownerKey ?? CurrentOwnerContext.shared.ownerKey
+        let container = context.container
+        if !TrainingWriteAdmission.ownsAdmission(in: container) {
+            // Freeze both ownership and the context. A later account switch must
+            // not relabel backup work belonging to an already saved local record.
+            let ticket = UUID()
+            enqueueTasks[ticket] = Task { [self] in
+                defer { enqueueTasks[ticket] = nil }
+                do {
+                    try await TrainingWriteAdmission.perform(in: container) {
+                        enqueueAdmitted(entityType: entityType, entityId: entityId,
+                            operation: operation, ownerKey: resolvedOwner, context: context)
+                    }
+                } catch {
+                    PracticeRecoveryDiagnostics.record(error, stage: "sync.enqueueAdmission")
+                }
+            }
+            return
+        }
+        enqueueAdmitted(entityType: entityType, entityId: entityId,
+                        operation: operation, ownerKey: resolvedOwner, context: context)
+    }
+
+    private func enqueueAdmitted(entityType: String, entityId: UUID, operation: String,
+                                 ownerKey: String, context: ModelContext) {
         let item = SyncPendingItem(entityType: entityType, entityId: entityId,
-                                   operation: operation, ownerKey: resolvedOwner)
+                                   operation: operation, ownerKey: ownerKey)
         context.insert(item)
         do {
-            try context.save()
+            try context.saveTrainingChanges()
         } catch {
             // 静默吞这里等于「同步项凭空消失」（FL-029）。没有可自动恢复的路径，
             // 至少让失败可定位：下次入队/保存成功时未落盘的项会一并写入。
@@ -75,8 +103,12 @@ final class SyncQueueManager: ObservableObject {
     }
 
     @discardableResult
-    func processQueue(authState: AuthState, shouldContinue: () -> Bool = { true }) async -> UploadSummary {
+    func processQueue(authState: AuthState, shouldContinue: () -> Bool = { true },
+                      persist: (ModelContext) throws -> Void = { try $0.save() }) async -> UploadSummary {
         var summary = UploadSummary()
+        // Enqueues requested before this pass must be visible to its query.
+        // This wait yields MainActor and does not hold a database permit.
+        for task in Array(enqueueTasks.values) { await task.value }
         guard shouldContinue(), authState.cloudSyncEnabled else { return summary }
         guard authState.isLoggedIn, let userID = authState.currentUser?.id else { return summary }
         guard let context else { summary.failedItems += 1; return summary }
@@ -98,6 +130,7 @@ final class SyncQueueManager: ObservableObject {
         }
         guard !pending.isEmpty else { return summary }
 
+        var completedIDs = Set<UUID>()
         for item in pending {
             guard shouldContinue(), authState.cloudSyncEnabled, authState.syncChoiceRevision == choice,
                   authState.isLoggedIn, authState.currentUser?.id == userID else { break }
@@ -106,7 +139,7 @@ final class SyncQueueManager: ObservableObject {
                   authState.isLoggedIn, authState.currentUser?.id == userID else { break }
             switch outcome {
             case .succeeded:
-                context.delete(item)
+                completedIDs.insert(item.id)
             case .permanentFailure(let reason):
                 summary.failedItems += 1
                 print("[SyncQueue] 请求被拒绝，保留队列项 entityType=\(item.entityType) " +
@@ -118,8 +151,33 @@ final class SyncQueueManager: ObservableObject {
             }
         }
 
+        guard !completedIDs.isEmpty else { return summary }
         do {
-            try context.save()
+          let completed = Array(completedIDs)
+          for offset in stride(from: 0, to: completed.count, by: 64) {
+            let ids = Array(completed[offset..<min(offset + 64, completed.count)])
+            try await TrainingWriteAdmission.perform(in: context.container, priority: .background) {
+                guard shouldContinue(), authState.cloudSyncEnabled, authState.syncChoiceRevision == choice,
+                      authState.isLoggedIn, authState.currentUser?.id == userID else { throw CancellationError() }
+                // Refetch after admission: another pass or an owner transfer may
+                // have removed/reassigned an item while the request was in flight.
+                // Dequeue owns its context. Failed deletes can be rolled back
+                // without touching drafts registered by any foreground editor.
+                let queueContext = ModelContext(context.container)
+                queueContext.autosaveEnabled = false
+                let rows = try queueContext.fetch(FetchDescriptor<SyncPendingItem>(
+                    predicate: #Predicate { $0.ownerKey == ownerKey && ids.contains($0.id) }))
+                guard !rows.isEmpty else { return }
+                for row in rows { queueContext.deleteTrainingModel(row) }
+                do { try TrainingReadCommit.save(queueContext, persist: persist) }
+                catch {
+                    queueContext.rollback()
+                    throw error
+                }
+            }
+          }
+        } catch is CancellationError {
+            // Leave the persisted work available for the next authorized pass.
         } catch {
             // 出队没落盘 ⇒ 下次激活会重复上传。上传端点按 clientId upsert、删除端点幂等，
             // 重复不产生脏数据，但必须能看见，否则队列「删不掉」会变成无声的死循环。
@@ -159,9 +217,15 @@ final class SyncQueueManager: ObservableObject {
         // 实体已不在本地 ⇒ 它在入队之后被删除了。此时 create/update 项无内容可传，
         // 直接出队；服务端副本由随后那条（createdAt 更晚的）delete 项负责清理，
         // 而删除端点对「服务端本就没有」也返回 2xx，故两种顺序都收敛到正确结果。
-        guard let session = (try? context.fetch(descriptor))?.first else { return .succeeded }
-        let dto = TrainingSessionDTO(from: session)
+        let stamp = TrainingReadCommit.readStamp(in: context.container)
+        guard !stamp.writing else { return .retryLater("Local transaction in progress") }
         do {
+            let reader = ModelContext(context.container); reader.autosaveEnabled = false
+            let value = try reader.fetch(descriptor).first.map { TrainingSessionDTO(from: $0) }
+            guard TrainingReadCommit.readStamp(in: context.container) == stamp else {
+                return .retryLater("Local revision changed while preparing upload")
+            }
+            guard let dto = value else { return .succeeded }
             try await backend.uploadSession(dto, accountID: accountID)
             return .succeeded
         } catch {
@@ -177,9 +241,15 @@ final class SyncQueueManager: ObservableObject {
         )
         descriptor.fetchLimit = 1
         // 同 `uploadTrainingSession`：本地已删除 ⇒ 无内容可传，出队。
-        guard let result = (try? context.fetch(descriptor))?.first else { return .succeeded }
-        let dto = AngleTestDTO(from: result)
+        let stamp = TrainingReadCommit.readStamp(in: context.container)
+        guard !stamp.writing else { return .retryLater("Local transaction in progress") }
         do {
+            let reader = ModelContext(context.container); reader.autosaveEnabled = false
+            let value = try reader.fetch(descriptor).first.map { AngleTestDTO(from: $0) }
+            guard TrainingReadCommit.readStamp(in: context.container) == stamp else {
+                return .retryLater("Local revision changed while preparing upload")
+            }
+            guard let dto = value else { return .succeeded }
             try await backend.uploadAngleTest(dto, accountID: accountID)
             return .succeeded
         } catch {

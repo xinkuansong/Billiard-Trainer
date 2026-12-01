@@ -308,3 +308,142 @@ final class TrainingViewMergeUITests: XCTestCase {
     }
 
 }
+
+/// Regression for the central 2D table viewport, exercised through real pinch gestures.
+final class TableViewportUITests: XCTestCase {
+    func testSeparation() throws { try check(route: "mergeSeparation", prefix: "separation") }
+    func testAccuracy() throws { try check(route: "mergeAccuracy", prefix: "accuracy") }
+    func testTwoBall() throws { try check(route: "mergeTwo", prefix: "twoBall") }
+    func testThreeBall() throws { try check(route: "mergeThree", prefix: "threeBall") }
+    func testKBall() throws { try check(route: "kBall", prefix: "kBall") }
+    func testKick() throws { try check(route: "kick", prefix: "kick") }
+    func testBank() throws { try check(route: "bankPractice", prefix: "bank") }
+    func testDefense() throws { try check(route: "defensePractice", prefix: "defense") }
+    func testAngle() throws { try check(route: "mergeAngle", prefix: "angleTraining") }
+    func testAimPoint() throws { try check(route: "mergeAim", prefix: "aimPointTraining") }
+    func testMultiBall() throws { try check(route: "multiBall", prefix: "multiBall") }
+    func testSeparationPortrait() throws { try check(route: "mergeSeparation", prefix: "separation", portrait: true) }
+    func testAnglePortrait() throws { try check(route: "mergeAngle", prefix: "angleTraining", portrait: true) }
+    func testMultiBallPortrait() throws { try check(route: "multiBall", prefix: "multiBall", portrait: true) }
+
+    private func check(route: String, prefix: String, portrait: Bool = false) throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication.launchClean(extraArgs: ["-forcePremium", "-v50.inMemoryStore",
+            "-freeLayout.ephemeral", "-trainingMerge.probe", "-3dDrag.probe", "-dailyLayout.probe",
+            "-separation.fixedSeed", "-twoBall.fixedSeed", "-threeBall.fixedSeed", "-multiBall.fixedSeed",
+            "-pro.route=" + route])
+        defer { app.terminate(); XCUIDevice.shared.orientation = .portrait }
+        app.maximizeTrainingTestWindow()
+        func node(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
+        func ready(_ element: XCUIElement) {
+            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate:
+                NSPredicate(format: "exists == true AND enabled == true AND hittable == true"), object: element)], timeout: 90), .completed)
+        }
+        let sceneID = ["angleTraining", "aimPointTraining"].contains(prefix) ? prefix + ".scene" : "table.scene"
+        func scene() throws -> [String: Any] {
+            let text = try XCTUnwrap(node(sceneID).value as? String)
+            return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
+        }
+        func waitFor(_ description: String, _ condition: @escaping () -> Bool) {
+            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() }, object: app)], timeout: 20), .completed, description)
+        }
+        func capture(_ name: String) throws {
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.name = prefix + "-" + name; shot.lifetime = .keepAlways; add(shot)
+            let probe = XCTAttachment(data: try JSONSerialization.data(withJSONObject: scene(), options: .prettyPrinted), uniformTypeIdentifier: "public.json")
+            probe.name = prefix + "-" + name + "-geometry"; probe.lifetime = .keepAlways; add(probe)
+        }
+        func tableAxisMatchesWindow() -> Bool {
+            guard let data = try? scene(), let pockets = data["pockets"] as? [[String: Any]],
+                  let a = pockets.first(where: { ($0["index"] as? Int) == 0 })?["screen"] as? [Double],
+                  let b = pockets.first(where: { ($0["index"] as? Int) == 1 })?["screen"] as? [Double] else { return false }
+            let dx = abs(b[0] - a[0]), dy = abs(b[1] - a[1])
+            return portrait ? dy > max(100, dx * 10) : dx > max(100, dy * 10)
+        }
+        func select(_ expected: String) {
+            let moreID = prefix == "multiBall" ? "freeplay.moreMenu" : prefix + (["angleTraining", "aimPointTraining"].contains(prefix) ? ".settings" : ".more")
+            ready(app.buttons[moreID]); app.buttons[moreID].tap()
+            let mode = node((prefix == "multiBall" ? "freeplay" : prefix) + ".cameraMode")
+            ready(mode)
+            if mode.value as? String != expected { mode.tap() }
+            waitFor("Switch camera mode") { mode.value as? String == expected }
+            let close = node(prefix == "multiBall" ? "dailyClearance.menuClose" : prefix + ".dismissMenu")
+            if prefix == "multiBall", !close.exists {
+                let backdrop = app.buttons["关闭菜单"].firstMatch
+                ready(backdrop); backdrop.coordinate(withNormalizedOffset: .init(dx: 0.03, dy: 0.7)).tap()
+            } else { ready(close); close.tap() }
+            XCTAssertTrue(mode.waitForNonExistence(timeout: 5))
+        }
+        ready(app.buttons[prefix + ".start"])
+        if prefix == "multiBall" {
+            let choice = app.segmentedControls["multiBall.positionMode"].buttons["自主走位"]
+            for _ in 0..<8 where !choice.isHittable { app.swipeUp() }
+            ready(choice); choice.tap()
+        }
+        app.buttons[prefix + ".start"].tap()
+        XCTAssertTrue(app.buttons[prefix + ".start"].waitForNonExistence(timeout: 180))
+        // Phone pages own a landscape-right request after their first rendered frame.
+        // Do not inject a competing device rotation while that entry is in flight.
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            XCUIDevice.shared.orientation = portrait ? .portrait : .landscapeRight
+        }
+        waitFor("Table entry orientation has settled before menu input") {
+            guard let text = node("dailyLayout.entryProbe").value as? String,
+                  let snapshot = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any],
+                  let layout = snapshot["orientation.layout"] as? [String: Any],
+                  let orientation = layout["orientation"] as? Int,
+                  let data = try? scene(), let view = data["readableViewport"] as? [Double], view.count == 4 else { return false }
+            if UIDevice.current.userInterfaceIdiom == .phone,
+               orientation != UIInterfaceOrientation.landscapeRight.rawValue { return false }
+            return portrait ? (app.frame.height > app.frame.width && view[3] > view[2]) : (app.frame.width > app.frame.height && view[2] > view[3])
+        }
+        select("2D")
+        waitFor("Measured central table") { (try? scene()["hasMeasuredStage"] as? Bool) == true }
+        waitFor("2D table long axis follows window orientation", tableAxisMatchesWindow)
+        let initial = try scene()
+        let renderer = try XCTUnwrap(initial["rendererID"] as? String)
+        let viewport = try XCTUnwrap(initial["displayedViewport"] as? [Double])
+        let readable = try XCTUnwrap(initial["readableViewport"] as? [Double])
+        try capture("fit")
+        XCTAssertEqual(viewport.count, 4); XCTAssertEqual(readable.count, 4)
+        for i in 0..<4 { XCTAssertEqual(viewport[i], readable[i], accuracy: 1, "2D must use the reserved table stage") }
+        XCTAssertLessThan(viewport[2] * viewport[3], app.frame.width * app.frame.height * 0.95)
+        let initialBalls = try XCTUnwrap(initial["balls"] as? [[String: Any]])
+        let worlds = initialBalls.compactMap { $0["world"] as? [Double] }
+        node(sceneID).pinch(withScale: 2, velocity: 1)
+        waitFor("Real pinch must zoom the camera") { ((try? scene()["topDownZoom"] as? Double) ?? 0) > 1.3 }
+        try capture("zoom")
+        let zoomed = try scene()
+        XCTAssertEqual(zoomed["rendererID"] as? String, renderer)
+        let zoomedViewport = try XCTUnwrap(zoomed["displayedViewport"] as? [Double])
+        for i in 0..<4 { XCTAssertEqual(zoomedViewport[i], viewport[i], accuracy: 1, "Zoom must not expand the rendering view") }
+        XCTAssertEqual((zoomed["balls"] as? [[String: Any]])?.compactMap { $0["world"] as? [Double] }, worlds)
+        if prefix == "separation" {
+            // Pick an empty cloth point, away from the ball/pocket double-tap exclusions.
+            let balls = (zoomed["balls"] as? [[String: Any]])?.compactMap { $0["screen"] as? [Double] } ?? []
+            let pockets = (zoomed["pockets"] as? [[String: Any]])?.compactMap { $0["screen"] as? [Double] } ?? []
+            let obstacles = balls + pockets
+            let candidates = [0.25, 0.5, 0.75].flatMap { x in [0.25, 0.5, 0.75].map { y in CGPoint(x: x, y: y) } }
+            func clearance(_ point: CGPoint) -> Double {
+                obstacles.map { hypot(Double(point.x) * viewport[2] - $0[0], Double(point.y) * viewport[3] - $0[1]) }.min() ?? 1000
+            }
+            let resetPoint = try XCTUnwrap(candidates.max { clearance($0) < clearance($1) })
+            XCTAssertGreaterThan(clearance(resetPoint), 50)
+            node(sceneID).coordinate(withNormalizedOffset: .init(dx: resetPoint.x, dy: resetPoint.y)).doubleTap()
+            waitFor("Double tap empty cloth restores fit") { abs(((try? scene()["topDownZoom"] as? Double) ?? 0) - 1) < 0.001 }
+            try capture("reset")
+        }
+        select("3D")
+        try capture("3d")
+        XCTAssertEqual(try scene()["rendererID"] as? String, renderer)
+        select("2D")
+        waitFor("Returning to 2D preserves table long-axis orientation", tableAxisMatchesWindow)
+        try capture("returned")
+        let returned = try scene()
+        XCTAssertEqual(returned["rendererID"] as? String, renderer)
+        let returnedViewport = try XCTUnwrap(returned["displayedViewport"] as? [Double])
+        for i in 0..<4 { XCTAssertEqual(returnedViewport[i], viewport[i], accuracy: 1) }
+        XCTAssertEqual((returned["balls"] as? [[String: Any]])?.compactMap { $0["world"] as? [Double] }, worlds)
+    }
+}

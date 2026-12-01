@@ -551,6 +551,13 @@ test-work-status:
 	@$(LOCAL_TEST_LIFECYCLE) status
 test-work-clean:
 	@$(LOCAL_TEST_LIFECYCLE) cleanup
+.PHONY: storage-status test-evidence-preview test-evidence-clean
+storage-status:
+	@$(LOCAL_TEST_LIFECYCLE) storage-status
+test-evidence-preview:
+	@$(LOCAL_TEST_LIFECYCLE) evidence-cleanup
+test-evidence-clean:
+	@$(LOCAL_TEST_LIFECYCLE) evidence-cleanup --apply
 test-work-complete:
 	@$(LOCAL_TEST_LIFECYCLE) complete --id "$(TEST_RUN_ID)" --reason "$(TEST_COMPLETE_REASON)"
 test-work-check:

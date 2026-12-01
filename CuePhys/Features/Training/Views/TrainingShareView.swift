@@ -304,9 +304,8 @@ struct TrainingShareView: View {
             }
             dismiss()
         } catch {
-            saveErrorMessage = error.localizedDescription.isEmpty
-                ? "保存到相册失败，请稍后重试"
-                : error.localizedDescription
+            PracticeRecoveryDiagnostics.record(error, stage: "training.sharePhoto")
+            saveErrorMessage = "保存到相册失败，请稍后重试"
             showSaveErrorAlert = true
         }
     }

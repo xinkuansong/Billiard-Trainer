@@ -1,5 +1,30 @@
 # 本地测试工作目录生命周期
 
+## 历史证据保留（2026-11-30）
+
+`reclaimed`只代表work已回收，不代表evidence已清空。每个完成任务需明确区分：
+
+- 长期保留：最终报告/源码版本/媒体、关键失败证据、最终验收结果；不以年龄自动删除。
+- 普通成功过程图、重复录屏等：任务负责人逐文件确认已被替代后登记，默认再保留30天。
+- 仍在诊断的失败、待用户复验、hold或未知归属：不登记自动退役。
+
+登记必须是成功、reclaimed、无hold且完整证据哈希未变化的run。`paths.json`为**相对evidence目录的精确文件名数组**，不得使用通配符；未列入的文件全部保留。原始xcresult、command.log和整个目录不能在此入口删除。原测试包先在单独审计流程导出/校验，不能仅以30天到期代替证据审查。
+
+```bash
+python3 scripts/local_test_lifecycle.py evidence-plan --id RUN_ID \
+  --paths /absolute/path/reviewed-intermediates.json \
+  --reason '已由最终验收替代；最终报告与关键失败证据保留'
+make -f scripts/Makefile test-evidence-preview
+make -f scripts/Makefile test-evidence-clean
+make -f scripts/Makefile storage-status
+```
+
+到期的已登记清单会在下一次本地受管测试启动前自动处理，也可用上述命令预览/执行。没有后台定时任务。`--days 0`仅用于已核实无需等待的冗余副本；默认30天从登记时算。每次删除前重新校验目录身份、全部证据哈希、打开文件/进程与hold；删除后校验全部保留件并更新登记。保留逐件原SHA与退役回执；中断可恢复。原本未登记的历史目录不会被扫描后直接删除。
+
+已回收work的run也可`protect`其evidence，之后`complete`解除保护。证据新增/修改、重启后目录设备身份不一致等都暂停退役；不得为绕过拦截改写历史登记。旧记录若因xcresulttool新增database.sqlite3而不匹配，先单独审计原文件与新增索引，当前入口保持拒绝。
+
+容量护栏：本地受管测试启动时可用空间低于50 GiB提示，低于5 GiB拒绝启动新任务，避免继续制造磁盘耗尽失败；不会终止已在运行的任务。`storage-status`显示真实可用空间、登记状态和hold原因，不把APFS共享副本的目录大小相加当成物理占用。
+
 `local_test_lifecycle.py` 为每轮测试创建独立目录，并在整轮命令成功结束后自动清理。不是定时按日期扫盘，也不依赖交付时手工运行删除命令。
 
 ## 已默认接入的入口

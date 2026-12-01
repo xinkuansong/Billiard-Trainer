@@ -12,11 +12,11 @@ struct ThreeBallPracticeRecord: Codable, Identifiable {
     }
     struct StageCheckpoint: Codable {
         let question: ThreeBallQuestion
-        let shot: ThreeBallShot
-        let initialPoses: [String: [Float]]
-        let finalPoses: [String: [Float]]
-        let viewBookmark: CameraRig.TrainingBookmark?
-        let shotBookmark: CameraRig.TrainingBookmark?
+        var shot: ThreeBallShot
+        var initialPoses: [String: [Float]]
+        var finalPoses: [String: [Float]]
+        var viewBookmark: CameraRig.TrainingBookmark?
+        var shotBookmark: CameraRig.TrainingBookmark?
     }
     static let payloadVersion = 1
     var version = Self.payloadVersion
@@ -145,7 +145,9 @@ struct ThreeBallPracticeRecord: Codable, Identifiable {
         return next
     }
     var isCompatible: Bool {
-        version == Self.payloadVersion && questions.indices.contains(cursor)
+        version == Self.payloadVersion
+            && (status != .active || (latestShot?.physical.replayDiscarded != true && firstStageCheckpoint?.shot.physical.replayDiscarded != true))
+            && questions.indices.contains(cursor)
             && Set(questions.map(\.id)).count == questions.count
             && Set(attempts.map { "\($0.questionID):\($0.stage)" }).count == attempts.count
             && attempts.allSatisfy { $0.score.isFinite && (0...100).contains($0.score) && (0..<6).contains($0.pocket) }
@@ -158,7 +160,7 @@ struct ThreeBallPracticeRecord: Codable, Identifiable {
     }
     private static let magic = Data([0x33,0x42,0x30,0x31])
     func encodedPayload() throws -> Data {
-        Self.magic + (try (JSONEncoder().encode(self) as NSData).compressed(using: .lzfse) as Data)
+        Self.magic + (try (JSONEncoder().encode(retainingRequiredReplays) as NSData).compressed(using: .lzfse) as Data)
     }
     static func decodePayload(_ data: Data) throws -> Self {
         guard data.starts(with: magic) else { throw ThreeBallBank.Failure.invalid }

@@ -1,4 +1,5 @@
 import SwiftUI
+import Observation
 
 enum AppTab: Int, CaseIterable {
     case training = 0
@@ -39,16 +40,17 @@ enum AppTab: Int, CaseIterable {
 
 
 @MainActor
-final class AppRouter: ObservableObject {
-    @Published var selectedTab: AppTab = .training
-    @Published var trainingPath = NavigationPath()
-    @Published var drillLibraryPath = NavigationPath()
-    @Published var anglePath = NavigationPath()
-    @Published var historyPath = NavigationPath()
-    @Published var profilePath = NavigationPath()
+@Observable
+final class AppRouter {
+    var selectedTab: AppTab = .training
+    var trainingPath = NavigationPath()
+    var drillLibraryPath = NavigationPath()
+    var anglePath = NavigationPath()
+    var historyPath = NavigationPath()
+    var profilePath = NavigationPath()
 
     #if DEBUG && targetEnvironment(simulator)
-    private var didConsumeLiveReviewLaunch = false
+    @ObservationIgnored private var didConsumeLiveReviewLaunch = false
 
     /// Consume once per router, including after popping or recreating MainTabView.
     @discardableResult
@@ -71,15 +73,15 @@ final class AppRouter: ObservableObject {
     #endif
 
     /// 「训练计划」列表上次点开的计划 id（官方 planId 或自定义 UUID 串）。
-    /// 不发 published：只在 pop 时读，避免无关刷新。
-    var planListRestoreID: String?
+    /// 只在 pop 时读，不作为界面的观察依赖。
+    @ObservationIgnored var planListRestoreID: String?
 
-    @Published var activeTrainingMode: TrainingMode?
-    @Published var minimizedTrainingVM: ActiveTrainingViewModel?
+    var activeTrainingMode: TrainingMode?
+    var minimizedTrainingVM: ActiveTrainingViewModel?
     var activeTrainingVM: ActiveTrainingViewModel?
 
     var isTrainingMinimized: Bool { minimizedTrainingVM != nil }
-    @Published var trainingAccessError: String?
+    var trainingAccessError: String?
 
     func startTraining(mode: TrainingMode) {
         do { try ProContentAccess.live.require(mode) }

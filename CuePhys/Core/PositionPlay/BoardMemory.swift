@@ -16,6 +16,7 @@ final class BoardMemory: ObservableObject {
     private let token = UUID()
     private let page: String
     private let root: URL
+    private let preserve: (URL, URL) throws -> Void
     private var owner = ""
     private var active = false
     private var unreadable = false
@@ -24,10 +25,20 @@ final class BoardMemory: ObservableObject {
     private var pending: Task<Void, Never>?
     private var capture: (() throws -> Data?)?
     private var restore: ((Data) throws -> Void)?
-    @Published var message: String?
+    enum Issue: Equatable { case readFailed, saveFailed, backupFailed }
+    @Published private(set) var issue: Issue?
+    var message: String? {
+        switch issue {
+        case .readFailed: "未能恢复上次球形，请重试或恢复默认球形。"
+        case .saveFailed: "当前球形未能保存，请重试。"
+        case .backupFailed: "未能保留原球形，尚未恢复默认，请重试。"
+        case nil: nil
+        }
+    }
 
-    init(page: String, root: URL? = nil) {
-        self.page = page
+    init(page: String, root: URL? = nil,
+         preserve: @escaping (URL, URL) throws -> Void = { try FileManager.default.copyItem(at:$0,to:$1) }) {
+        self.page = page;self.preserve=preserve
         var directory = root ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("CuePhys/BoardMemory")
         #if DEBUG
@@ -57,19 +68,9 @@ final class BoardMemory: ObservableObject {
         self.restore = { try restore(JSONDecoder().decode(Value.self, from: $0)) }
         unreadable = false
         previous = nil
-        message = nil
+        issue = nil
         if !imported, FileManager.default.fileExists(atPath: file.path) {
-            do {
-                let envelope = try JSONDecoder().decode(Envelope.self, from: Data(contentsOf: file))
-                guard envelope.version == 1, envelope.page == page, envelope.owner == owner else {
-                    throw CocoaError(.coderReadCorrupt)
-                }
-                try self.restore?(envelope.payload)
-                previous = envelope.payload
-            } catch {
-                unreadable = true
-                message = "球形记忆无法恢复，原记录已保留。可选择恢复默认球形。"
-            }
+            readSavedBoard()
         }
         active = true
         observation = changes.sink { [weak self] in
@@ -84,6 +85,25 @@ final class BoardMemory: ObservableObject {
         save()
     }
 
+    private func readSavedBoard() {
+        do {
+            let envelope = try JSONDecoder().decode(Envelope.self, from: Data(contentsOf: file))
+            guard envelope.version == 1, envelope.page == page, envelope.owner == owner else {
+                throw CocoaError(.coderReadCorrupt)
+            }
+            try restore?(envelope.payload)
+            previous = envelope.payload; unreadable = false; issue = nil
+        } catch {
+            unreadable = true; issue = .readFailed
+            PracticeRecoveryDiagnostics.record(error, stage: "boardMemory.restore")
+        }
+    }
+    func retry() {
+        guard active, Self.writers[key] == token else { return }
+        if unreadable { readSavedBoard() }
+        else { save() }
+    }
+
     func save() {
         guard active, !unreadable, Self.writers[key] == token else { return }
         do {
@@ -93,24 +113,29 @@ final class BoardMemory: ObservableObject {
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try data.write(to: file, options: .atomic)
             previous = payload
-            if message != nil { message = nil }
+            issue = nil
         } catch {
-            if message == nil { message = "球形记忆保存失败，将在下次操作时重试。" }
+            issue = .saveFailed
+            PracticeRecoveryDiagnostics.record(error, stage: "boardMemory.save")
         }
     }
 
     func reset(_ action: () -> Void) {
+        guard Self.writers[key] == token else { return }
         pending?.cancel()
         active = false
         do {
             if unreadable, FileManager.default.fileExists(atPath: file.path) {
-                try FileManager.default.copyItem(at: file, to: file.appendingPathExtension("preserved-" + UUID().uuidString))
+                try preserve(file,file.appendingPathExtension("preserved-" + UUID().uuidString))
             }
             action()
             unreadable = false
             previous = nil
-            message = nil
-        } catch { message = "原记录未能备份，请稍后重试恢复默认球形。" }
+            issue = nil
+        } catch {
+            issue = .backupFailed
+            PracticeRecoveryDiagnostics.record(error, stage: "boardMemory.backup")
+        }
         active = true
         save()
     }
@@ -136,9 +161,38 @@ enum BoardMemoryValidation {
 
 struct BoardMemoryNotice: ViewModifier {
     @ObservedObject var memory: BoardMemory
+    var onReset: (() -> Void)? = nil
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirmsReset = false
+    @State private var confirmsExit = false
     func body(content: Content) -> some View {
-        content.btToast(Binding(get: { memory.message.map { BTToastMessage($0, tone: .error) } },
-                                set: { memory.message = $0?.text }))
+        content.overlay {
+            if let message = memory.message {
+                BTDecisionPanel {
+                    Text(message).accessibilityIdentifier("boardMemory.issue")
+                    Button("重试") { memory.retry() }
+                        .buttonStyle(BTDecisionActionStyle(isPrimary:true))
+                        .accessibilityIdentifier("boardMemory.retry")
+                    if memory.issue != .saveFailed, onReset != nil {
+                        Button("恢复默认球形") { confirmsReset=true }
+                            .buttonStyle(BTDecisionActionStyle())
+                            .accessibilityIdentifier("boardMemory.reset")
+                    }
+                    Button("返回") {
+                        if memory.issue == .saveFailed { confirmsExit=true }
+                        else { dismiss() }
+                    }.buttonStyle(BTDecisionActionStyle())
+                }
+            }
+        }
+        .confirmationDialog("恢复默认球形？",isPresented:$confirmsReset,titleVisibility:.visible) {
+            Button("保留原记录并恢复默认",role:.destructive) { onReset?() }
+            Button("取消",role:.cancel) {}
+        }
+        .confirmationDialog("当前球形尚未保存，仍要返回？",isPresented:$confirmsExit,titleVisibility:.visible) {
+            Button("返回",role:.destructive) { dismiss() }
+            Button("继续处理",role:.cancel) {}
+        }
     }
 }
 
@@ -162,8 +216,9 @@ extension BoardMemoryHosting {
 
 struct OptionalBoardMemoryNotice: ViewModifier {
     let memory: BoardMemory?
+    var onReset: (() -> Void)? = nil
     @ViewBuilder func body(content: Content) -> some View {
-        if let memory { content.modifier(BoardMemoryNotice(memory: memory)) }
+        if let memory { content.modifier(BoardMemoryNotice(memory: memory,onReset:onReset)) }
         else { content }
     }
 }

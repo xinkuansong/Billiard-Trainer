@@ -437,6 +437,59 @@ final class SpatialPracticeUITests:XCTestCase {
         capture("v66-r6-native-latency-rack")
         element("masseJump.back").tap()
     }
+    func testV80W8RaisedCuePreview() {
+        let domain=UUID().uuidString
+        app=XCUIApplication.launchClean(extraArgs:["-v50.inMemoryStore","-freeLayout.ephemeral","-forcePremium","-masseJump.probe"],
+            environment:["SPATIAL_TEST_SESSION":domain,"TABLE_PREFERENCES_TEST_DOMAIN":domain])
+        openPractice("扎杆与跳球");settledTable()
+        let wheel=element("masseJump.elevation");ready(wheel)
+        for _ in 0..<3 {
+            wheel.coordinate(withNormalizedOffset:.init(dx:0.15,dy:0.5)).press(forDuration:0.1,
+                thenDragTo:wheel.coordinate(withNormalizedOffset:.init(dx:0.85,dy:0.5)))
+            ready(wheel)
+        }
+        XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate { _,_ in
+            self.previewProbe()["ready"] as? Bool == true && (self.previewProbe()["height"] as? Double ?? 0)>0.005
+        },object:app)],timeout:60),.completed)
+        let id=previewProbe()["id"] as? String
+        element("masseJump.more").tap();revealMenu("menu.ghostBall").tap();element("menu.ghostBall.sphere").tap()
+        capture("v80-w8-space-raised-menu");element("dailyClearance.menuClose").tap();capture("v80-w8-space-raised-both")
+        XCTAssertEqual(previewProbe()["id"] as? String,id)
+        let first=element("shotCamera.firstPerson");ready(first);first.tap();capture("v80-w8-space-raised-first-person")
+        let data=try! JSONSerialization.data(withJSONObject:previewProbe(),options:[.prettyPrinted,.sortedKeys])
+        let a=XCTAttachment(data:data,uniformTypeIdentifier:"public.json");a.name="v80-w8-space-raised-state";a.lifetime = .keepAlways;add(a)
+    }
+
+    func testV80SpatialGhostSettingsAndTrajectoryIdentity() {
+        let domain=UUID().uuidString
+        app=XCUIApplication.launchClean(extraArgs:["-v50.inMemoryStore","-freeLayout.ephemeral","-forcePremium","-masseJump.probe"],
+            environment:["SPATIAL_TEST_SESSION":domain,"TABLE_PREFERENCES_TEST_DOMAIN":domain])
+        openPractice("扎杆与跳球");settledTable()
+        XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate { _,_ in
+            self.previewProbe()["ready"] as? Bool == true
+        },object:app)],timeout:60),.completed)
+        let original=previewProbe(),id=original["id"] as? String
+        capture("v80-w7-space-default")
+        element("masseJump.more").tap();revealMenu("menu.ghostBall").tap()
+        let sphere=element("menu.ghostBall.sphere");ready(sphere);sphere.tap()
+        XCTAssertEqual(sphere.value as? String,"已选");capture("v80-w7-space-menu-both")
+        element("dailyClearance.menuClose").tap();capture("v80-w7-space-both")
+        XCTAssertEqual(previewProbe()["id"] as? String,id)
+        XCTAssertEqual(previewProbe()["solves"] as? Int,original["solves"] as? Int)
+        for option in ["off","2","1","0"] {
+            element("masseJump.more").tap();revealMenu("masseJump.trajectory").tap()
+            let item=element("masseJump.trajectory."+option);ready(item);item.tap()
+            XCTAssertEqual(previewProbe()["id"] as? String,id)
+            XCTAssertEqual(previewProbe()["ghostVisible"] as? Bool,original["ghostVisible"] as? Bool)
+            element("masseJump.dismissMenu").coordinate(withNormalizedOffset:.init(dx:0.1,dy:0.5)).tap()
+            capture("v80-w7-space-"+option)
+        }
+        element("masseJump.more").tap();revealMenu("menu.ghostBall").tap()
+        element("menu.ghostBall.ring").tap();capture("v80-w7-space-sphere-only-menu")
+        element("dailyClearance.menuClose").tap();capture("v80-w7-space-sphere-only")
+        XCTAssertEqual(previewProbe()["id"] as? String,id)
+    }
+
     func testSpatialTrajectorySettingsUseSamePrediction() {
         app=launchSpatial(extraArgs:["-v50.inMemoryStore","-freeLayout.ephemeral","-forcePremium","-masseJump.probe"])
         app.switchTab(.angle)

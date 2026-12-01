@@ -4,7 +4,7 @@ import SwiftData
 /// Versioned simulation records share the existing session transport, while
 /// retaining their own scoring semantics and frozen account ownership.
 @MainActor
-final class LocalAccuracyPracticeRepository {
+final class LocalAccuracyPracticeRepository: TrainingPracticeWriteAccess {
     enum Failure: LocalizedError {
         case ownerChanged, invalidRecord
         var errorDescription: String? {
@@ -27,10 +27,12 @@ final class LocalAccuracyPracticeRepository {
         self.enqueue = enqueue
     }
     var ownerKey: String { owner.ownerKey }
+    var trainingWriteContext: ModelContext? { context }
 
     func save(_ record: AccuracyPracticeRecord) throws { try saveAtomically([record]) }
     func saveAtomically(_ records: [AccuracyPracticeRecord]) throws {
         var undo: [() -> Void] = []
+        var summaries: [TrainingRecordKey: TrainingSimulationReadInput] = [:]
         do {
             for record in records {
                 guard record.ownerKey == owner.ownerKey else { throw Failure.ownerChanged }
@@ -54,7 +56,7 @@ final class LocalAccuracyPracticeRepository {
                 let previousPayload = session.sourcePayloadSnapshot
                 let previousDuration = session.totalDurationMinutes
                 undo.append {
-                    if existing == nil { self.context.delete(session) }
+                    if existing == nil { self.context.deleteTrainingModel(session) }
                     else { session.sourcePayloadSnapshot = previousPayload; session.totalDurationMinutes = previousDuration }
                 }
                 if existing == nil {
@@ -66,8 +68,10 @@ final class LocalAccuracyPracticeRepository {
                 }
                 session.sourcePayloadSnapshot = data
                 session.totalDurationMinutes = max(0, Int(record.updatedAt.timeIntervalSince(record.startedAt) / 60))
+                let summary = TrainingSimulationReadInput(record)
+                summaries[summary.key] = summary
             }
-            try context.save()
+            try context.saveTrainingChanges(simulations: summaries)
         } catch {
             for restore in undo.reversed() { restore() }
             throw error
@@ -76,18 +80,28 @@ final class LocalAccuracyPracticeRepository {
     }
 
     func resumable(is3D: Bool) throws -> AccuracyPracticeRecord? {
+        try recovery(is3D: is3D).candidate
+    }
+
+    func recovery(is3D: Bool, compatible: (AccuracyPracticeRecord) -> Bool = { _ in true }) throws -> PracticeRecoveryResult<AccuracyPracticeRecord> {
         let key = owner.ownerKey, kind = Self.kind
+        // A failed fetch remains a store failure. Only individual payloads below
+        // are isolated, so an unavailable store cannot become a false empty state.
         let sessions = try context.fetch(FetchDescriptor<TrainingSession>(
             predicate: #Predicate { $0.ownerKey == key && $0.kind == kind },
             sortBy: [SortDescriptor(\.date, order: .reverse)]))
-        var candidates: [AccuracyPracticeRecord] = []
+        var result = PracticeRecoveryResult<AccuracyPracticeRecord>()
         for session in sessions where ["accuracy2D", "accuracy3D"].contains(session.sourceId ?? "") {
-            guard let data = session.sourcePayloadSnapshot else { throw Failure.invalidRecord }
-            let record = try JSONDecoder().decode(AccuracyPracticeRecord.self, from: data)
-            guard record.version == AccuracyPracticeRecord.payloadVersion, record.ownerKey == key,
-                  record.id == session.id else { throw Failure.invalidRecord }
-            if record.status == .active { candidates.append(record) }
+            do {
+                guard let data = session.sourcePayloadSnapshot else { throw Failure.invalidRecord }
+                let record = try JSONDecoder().decode(AccuracyPracticeRecord.self, from: data)
+                guard record.ownerKey == key, record.id == session.id else { throw Failure.invalidRecord }
+                if record.status == .active {
+                    result.consider(record, updatedAt: record.updatedAt,
+                        compatible: record.version == AccuracyPracticeRecord.payloadVersion && compatible(record))
+                }
+            } catch { result.rejectUnreadable(id: session.id, error: error) }
         }
-        return candidates.max { $0.updatedAt < $1.updatedAt }
+        return result
     }
 }

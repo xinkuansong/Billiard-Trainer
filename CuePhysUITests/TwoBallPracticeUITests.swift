@@ -33,13 +33,16 @@ final class TwoBallPracticeUITests: XCTestCase {
             (try? self.probe()["phase"] as? String) == p
         },object:app)],timeout:timeout),.completed)
     }
-    private func open(is3D: Bool, free: Bool, animated: Bool, largeText: Bool = false, pocketFeedback: Bool = false) {
+    private func open(is3D: Bool, free: Bool, animated: Bool, largeText: Bool = false, pocketFeedback: Bool = false, cameraAudit: Bool = false) {
         requestedView = (is3D ? "3D" : "2D") + "两球走位"
         XCUIDevice.shared.orientation = .portrait
+        // Camera acceptance follows the real home -> practice entry. The debug
+        // pro.route shortcut can race the independent startup destination gate.
+        let usesDirectRoute = is3D && !cameraAudit
         // The two diagnostics share table.scene's value; choose the schema the
         // test consumes instead of letting drag diagnostics replace pocket styles.
-        app = XCUIApplication.launchClean(extraArgs:["-v50.inMemoryStore","-freeLayout.ephemeral","-forcePremium","-twoBall.probe","-twoBall.fixedSeed","-AppleInterfaceStyle",largeText ? "Light":"Dark"] + (pocketFeedback ? ["-pocketSelection.probe"] : ["-3dDrag.probe"]) + (largeText ? ["-UIPreferredContentSizeCategoryName","UICTContentSizeCategoryAccessibilityXXXL"]:[]) + (is3D ? ["-pro.route=mergeTwo3D"] : []))
-        if !is3D {
+        app = XCUIApplication.launchClean(extraArgs:["-v50.inMemoryStore","-freeLayout.ephemeral","-forcePremium","-twoBall.probe","-twoBall.fixedSeed","-AppleInterfaceStyle",largeText ? "Light":"Dark"] + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline"] : []) + (pocketFeedback ? ["-pocketSelection.probe"] : ["-3dDrag.probe"]) + (largeText ? ["-UIPreferredContentSizeCategoryName","UICTContentSizeCategoryAccessibilityXXXL"]:[]) + (usesDirectRoute ? ["-pro.route=mergeTwo3D"] : []))
+        if !usesDirectRoute {
         app.switchTab(.angle);app.buttons["angleHomeTab_走位"].tap()
         let entry = app.buttons["两球走位"]
         for _ in 0..<4 where !entry.isHittable { app.swipeUp() }
@@ -51,6 +54,39 @@ final class TwoBallPracticeUITests: XCTestCase {
         if (toggle.value as? String == "1") != animated { toggle.coordinate(withNormalizedOffset: .init(dx: 1, dy: 0.5)).withOffset(.init(dx: -30, dy: 0)).tap() }
         capture("twoBall-settings-\(is3D)-\(free)")
         app.buttons["twoBall.start"].tap();ready(app.buttons["twoBall.strike"],timeout:180);waitPhase("aiming"); app.selectTrainingView(requestedView)
+    }
+
+    func testV79FirstPersonOrdinaryShotReturnsThirdPerson() throws {
+        try v79OrdinaryShot(free: true, animated: true)
+    }
+    func testV79TrajectoryModeAnimatedShotReturnsThirdPerson() throws {
+        try v79OrdinaryShot(free: false, animated: true)
+    }
+    func testV79FreeModeImmediateResultReturnsThirdPerson() throws {
+        try v79OrdinaryShot(free: true, animated: false)
+    }
+    func testV79TrajectoryModeImmediateResultReturnsThirdPerson() throws {
+        try v79OrdinaryShot(free: false, animated: false)
+    }
+    private func v79OrdinaryShot(free: Bool, animated: Bool) throws {
+        open(is3D: true, free: free, animated: animated, cameraAudit: true)
+        let first = app.buttons["shotCamera.firstPerson"]; ready(first); first.tap()
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (try? self.v79CameraState(in: self.app)["playerView"] as? String) == "firstPerson"
+        }, object: nil)], timeout: 10), .completed)
+        try attachV79CameraState(v79CameraState(in: app), name: "twoBall-before-shot-camera")
+        capture("v79-twoBall-before-shot")
+        ready(app.buttons["twoBall.strike"]); app.buttons["twoBall.strike"].tap()
+        waitPhase("result")
+        _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            (try? self.v79CameraState(in: self.app)["playerView"] as? String) == "thirdPerson"
+        }, object: nil)], timeout: 5)
+        capture("v79-twoBall-after-shot")
+        let state = try v79CameraState(in: app)
+        try attachV79CameraState(state, name: "twoBall-after-shot-camera")
+        XCTAssertEqual(state["policy"] as? String, "p01Replayable")
+        XCTAssertEqual(state["playerView"] as? String, "thirdPerson")
+        try verifyV79PadRotationAndWindow(in: app, page: "twoBall")
     }
 
     func testReferenceDemonstrationInMeasurementSlot() throws {

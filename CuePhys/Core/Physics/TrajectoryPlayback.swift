@@ -535,7 +535,8 @@ final class TrajectoryPlayback {
     ///   各调用方均传 `duration`（等价 `nil`）；此参数保留作通用截断能力。
     func action(for node: SCNNode, ballName: String, speed: Float = 1.0,
                 removeOnPocket: Bool = true, maxSimTime: Float? = nil,
-                breakSpinTail: BreakSpinTail? = nil) -> SCNAction? {
+                breakSpinTail: BreakSpinTail? = nil,
+                onSimulationTimeApplied: ((Float) -> Void)? = nil) -> SCNAction? {
         guard let frames = sortedFrames[ballName], frames.count > 1, duration > 1e-4 else { return nil }
 
         let cap = min(duration, maxSimTime ?? duration)
@@ -550,7 +551,8 @@ final class TrajectoryPlayback {
         if let tail=recorder.collectionTailsByBallName[ballName] {
             let fadeEnd=(Self.fadeStart(of:tail) ?? tail.end.time)+Self.pocketFadeDuration
             let end=Double(cap)>=tail.start.time ? max(Double(cap),tail.end.time,fadeEnd):Double(cap)
-            if let railAction=railResidencyAction(for:node,ballName:ballName,tail:tail,speed:spd,end:end,cursor:cursor) {
+            if let railAction=railResidencyAction(for:node,ballName:ballName,tail:tail,speed:spd,end:end,cursor:cursor,
+                                                 onSimulationTimeApplied:onSimulationTimeApplied) {
                 return railAction
             }
             let spatialAction=frameAction(duration:end/Double(spd)) { node,elapsed in
@@ -560,6 +562,7 @@ final class TrajectoryPlayback {
                 node.opacity=self.collectionOpacity(ballName:ballName,time:t) ?? 1
                 BallSpinIntegrator.advance(node:node,from:cursor.lastAngularVelocity,to:state.angularVelocity,dt:t-cursor.lastSimTime)
                 cursor.lastSimTime=t;cursor.lastAngularVelocity=state.angularVelocity
+                onSimulationTimeApplied?(min(t, cap))
             }
             // A ball resting in the net (no fade) keeps its node; only faded balls are removed.
             if removeOnPocket,Double(cap)>=tail.start.time,Self.fadeStart(of:tail) != nil {
@@ -572,10 +575,9 @@ final class TrajectoryPlayback {
         // playback 不持有节点，节点 `removeAllActions` 后即解除引用，无循环。
         let evaluate = frameAction(duration: realDuration) { node, elapsed in
             // 进袋后位置/透明度由「沉入 → 停顿 → 淡出」子动作接管，逐帧求值不再覆盖。
-            if cursor.didFade { return }
-
             let played = Float(elapsed) * spd
             let tSim = min(breakSpinTail?.simulationTime(at: played) ?? played, cap)
+            if cursor.didFade { onSimulationTimeApplied?(tSim); return }
             guard let s = self.stateAt(ballName: ballName, time: tSim) else { return }
 
             if s.motionState == .pocketed {
@@ -595,6 +597,7 @@ final class TrajectoryPlayback {
                 seq.append(.wait(duration: Self.pocketPauseDuration))
                 seq.append(.fadeOut(duration: Self.pocketFadeDuration))
                 node.runAction(.sequence(seq))
+                onSimulationTimeApplied?(tSim)
                 return
             }
 
@@ -607,6 +610,7 @@ final class TrajectoryPlayback {
                                        to: s.angularVelocity, dt: tSim - cursor.lastSimTime)
             cursor.lastSimTime = tSim
             cursor.lastAngularVelocity = s.angularVelocity
+            onSimulationTimeApplied?(tSim)
         }
 
         if willPocket && removeOnPocket {
@@ -625,7 +629,8 @@ final class TrajectoryPlayback {
     /// A completed page boundary commits the rail state before removing ball actions. Returns `nil` when no inventory
     /// is attached or the tail is not a scripted planar descent (legacy fade path applies).
     private func railResidencyAction(for node:SCNNode,ballName:String,tail:PocketCollectionTail,
-                                     speed spd:Float,end:Double,cursor:PlaybackCursor)->SCNAction? {
+                                     speed spd:Float,end:Double,cursor:PlaybackCursor,
+                                     onSimulationTimeApplied:((Float)->Void)?)->SCNAction? {
         guard let inventory = railInventory, let shot = railShot,
               tail.samples != nil, end >= tail.start.time,
               shot.timeline.incoming[ballName] != nil else { return nil }
@@ -648,6 +653,7 @@ final class TrajectoryPlayback {
                     node.isHidden = true
                 }
                 inventory.render(shot, at: t)
+                onSimulationTimeApplied?(Float(min(t, Double(self.duration))))
             }
         }
         return .sequence([motion, .run { _ in inventory.render(shot, at: end, complete: true) }])
@@ -665,7 +671,8 @@ final class TrajectoryPlayback {
         }
     }
 
-    private final class FrameWrites {
+    /// Shared cancellation barrier for planar and spatial SceneKit node writes.
+    final class FrameWrites: @unchecked Sendable {
         private let lock = NSLock()
         private var cancelled = false
 

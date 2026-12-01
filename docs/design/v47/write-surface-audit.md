@@ -288,3 +288,19 @@ ProfileView 路由签名仅因同步/游客合并说明加入自定义球形而�
 ## 2026-11-26 v73.4 空间答题特写取证
 
 SpatialQuizUITests仅以FileHandle.standardOutput.write输出真实方向手势保持阶段标记，文件扫描因此登记；PNG与诊断仍由XCTAttachment保存在本轮xcresult。外部feedback-r1/run.py在持有目标设备租约时按标记截取simctl原图到output/local-test-runs/f5bfed55156343e0b43b776e8c04f50a/evidence/<批次>-holds，批次目录禁止覆盖，逐图记录返回码。无生产内容/设计基线写入；App训练库与额度使用测试隔离会话，页内显示偏好属于租用模拟器。只清理本轮受管work，原始失败和截图保留。
+
+
+## 2026-11-30 v77/v78测试临时写盘补登记
+
+本次verify-gate明确列出以下6个extra；逐文件核对后增量登记，扫描器/失败条件及路由签名不改。
+
+|测试文件|输出与清理|污染边界|
+|---|---|---|
+|AngleResultSaveFailureTests.swift|temporaryDirectory/checkpoint-recovery-UUID；写检查点、损坏字节和目录位置障碍文件，临时移到同根.held；teardown删除各自路径，异常退出可能残留|注入checkpointRoot和stub仓储，不接触用户检查点/真实账号|
+|TrainingViewMergeStateTests.swift|temporaryDirectory/UUID下按owner/project写检查点和损坏JSON；defer尝试清理本根，失败/异常退出可能残留|内存模型和注入root；不写Bundle或用户恢复文件|
+|PracticeReplayRetentionTests.swift|temporaryDirectory/v78-replay-repository-UUID/store及WAL/SHM；独立defaults suite结束清除；打印V78_DISK_STORE|合成十kind记录；SQLite不在句柄可能仍存活时unlink，保留至测试进程结束后由受管生命周期收尾|
+|PracticeReplayMigrationTests.swift|temporaryDirectory/v78-maintenance-UUID/store及WAL/SHM，包含重开和故障验证；打印路径并保留|仅合成迁移库，不改真实历史；与上项同样避免提前unlink|
+|TrainingDeletionWorkerTests.swift|磁盘子类temporaryDirectory/v78-delete-UUID/training.store及WAL/SHM；打印路径并保留|内存/磁盘专用容器，模拟身份与取消，不删用户记录|
+|V78DiskTransactionTests.swift|temporaryDirectory/v78-disk-UUID/training.store及WAL/SHM；各用例独占，打印路径并保留|相同事务/读取/恢复断言的真实SQLite夹具，非生产库|
+
+本轮实际执行均通过受管隔离诊断App；构建、日志、xcresult和冻结数据库保留在startup-v78的run/evidence目录。不会因为文件在tmp下就按日期或名称批量删除，后续只在进程退出、归属明确且证据已导出后回收。本登记不声称本轮重跑了AngleResultSaveFailureTests或TrainingViewMergeStateTests的全部方法。

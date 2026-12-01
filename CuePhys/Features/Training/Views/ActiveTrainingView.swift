@@ -3,7 +3,7 @@ import SwiftData
 
 struct ActiveTrainingView: View {
     @StateObject var viewModel: ActiveTrainingViewModel
-    @EnvironmentObject private var router: AppRouter
+    @Environment(AppRouter.self) private var router
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
@@ -39,7 +39,7 @@ struct ActiveTrainingView: View {
                         trainingNote: viewModel.trainingNote,
                         onSave: {
                             // F-TS-02: Summary owns success toast + dismiss; return persistence result.
-                            viewModel.saveTraining(context: modelContext)
+                            await viewModel.saveTrainingAwaitingAdmission(context: modelContext)
                             return viewModel.didSaveSuccessfully
                         },
                         onGenerateShareImage: {
@@ -1063,14 +1063,14 @@ private let previewPlanDrills = [
     ActiveTrainingView(
         viewModel: ActiveTrainingViewModel(mode: .plan(drills: previewPlanDrills, planId: "plan_beginner_12w"))
     )
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
 }
 
 #Preview("Plan Mode - Dark") {
     ActiveTrainingView(
         viewModel: ActiveTrainingViewModel(mode: .plan(drills: previewPlanDrills, planId: "plan_beginner_12w"))
     )
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
     .preferredColorScheme(.dark)
 }
 
@@ -1078,13 +1078,13 @@ private let previewPlanDrills = [
     ActiveTrainingView(
         viewModel: ActiveTrainingViewModel(mode: .free)
     )
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
 }
 
 #Preview("Free Mode - Dark") {
     ActiveTrainingView(
         viewModel: ActiveTrainingViewModel(mode: .free)
     )
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
     .preferredColorScheme(.dark)
 }

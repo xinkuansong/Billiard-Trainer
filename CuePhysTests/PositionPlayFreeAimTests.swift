@@ -339,24 +339,28 @@ final class IdealDirectionIntegrationTests: XCTestCase {
     func testPositionPlayPreviewUpdatesAndIsReplacedByPrediction() async throws {
         let vm = PositionPlayViewModel()
         vm.setupScene()
+        defer { vm.suspendAuthoringActivity() }
         vm.aimMode = .free
         let target = try XCTUnwrap(vm.scene.allBallNodes["_1"])
         vm.handleTableTap(world: target.position)
         vm.setAimWheelDragging(true)
         vm.nudgeFreeAim(byDegrees: 0.2)
-        let first = try XCTUnwrap(vm.scene.idealObjectLine)
-        XCTAssertNotNil(vm.closeupSnapshot?.idealLine)
-        vm.nudgeFreeAim(byDegrees: 0.2)
-        XCTAssertNotEqual(vm.scene.idealObjectLine, first)
-        // No UI gesture or loupe is needed to keep the main-scene feedback alive.
+        XCTAssertNil(vm.scene.idealObjectLine)
+        XCTAssertNil(vm.closeupSnapshot?.ghost)
+        XCTAssertTrue(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
         vm.setAimWheelDragging(false)
         let deadline = Date().addingTimeInterval(15)
-        while vm.scene.idealObjectLine != nil, Date() < deadline {
-            try await Task.sleep(for: .milliseconds(100))
+        while (vm.isComputing || vm.solvedShot?.shot.isFree != true), Date() < deadline { try await Task.sleep(for: .milliseconds(50)) }
+        let p = try XCTUnwrap(vm.solvedShot?.prediction)
+        XCTAssertNil(vm.scene.idealObjectLine)
+        let ghost = try XCTUnwrap(vm.scene.ghostBallNode)
+        XCTAssertEqual(ghost.isHidden, p.firstCueImpact == nil)
+        if let center = p.firstCueImpact?.center {
+            XCTAssertEqual(ghost.position.x, center.x, accuracy: 1e-6)
+            XCTAssertEqual(ghost.position.z, center.z, accuracy: 1e-6)
         }
-        XCTAssertNil(vm.scene.idealObjectLine, "Latest physical prediction replaces the geometric line")
         vm.nudgeFreeAim(byDegrees: -0.2)
-        XCTAssertNotNil(vm.scene.idealObjectLine)
+        XCTAssertTrue(ghost.isHidden, "A new direction invalidates the old predicted contact immediately")
         vm.aimMode = .pocket
         XCTAssertNil(vm.scene.idealObjectLine)
     }
@@ -364,47 +368,51 @@ final class IdealDirectionIntegrationTests: XCTestCase {
     func testPreviewParameterBoardAndBreakTransitions() throws {
         let vm = PositionPlayViewModel()
         vm.setupScene()
+        defer { vm.suspendAuthoringActivity() }
         vm.aimMode = .free
         let target = try XCTUnwrap(vm.scene.allBallNodes["_1"])
         vm.handleTableTap(world: target.position)
-        let original = try XCTUnwrap(vm.scene.idealObjectLine)
-        vm.velocity = 2.4
-        vm.spinX = 0.3
-        vm.spinY = -0.4
-        XCTAssertEqual(vm.scene.idealObjectLine, original, "Power and spin must not change collision-normal geometry")
+        vm.velocity = 2.4; vm.spinX = 0.3; vm.spinY = -0.4
+        XCTAssertNil(vm.scene.idealObjectLine)
+        XCTAssertTrue(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
         let position = target.position
         vm.dragMoved(node: target, worldPosition: SCNVector3(position.x + 0.01, position.y, position.z))
-        XCTAssertNotEqual(vm.scene.idealObjectLine, original)
+        XCTAssertTrue(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
         vm.removeFromTable("_1")
         XCTAssertNil(vm.scene.idealObjectLine)
         vm.placeFromPalette("_1", atWorld: position)
         vm.handleTableTap(world: target.position)
-        XCTAssertNotNil(vm.scene.idealObjectLine)
+        XCTAssertTrue(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
         vm.startBreakFlow(game: .nineBall, seed: 61)
         XCTAssertNil(vm.scene.idealObjectLine)
         vm.cancelBreakFlow()
-        vm.handleTableTap(world: target.position)
-        XCTAssertNotNil(vm.scene.idealObjectLine)
         vm.clearTable()
-        XCTAssertNil(vm.scene.idealObjectLine)
+        XCTAssertTrue(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
     }
 
-    func testSolversClearIdealLayerOnModeChange() {
-        let bank = BankShotViewModel()
-        bank.setupScene()
-        bank.toggleMode()
-        for _ in 0..<360 where bank.scene.idealObjectLine == nil { bank.nudgeFreeAim(byDegrees: 1) }
-        XCTAssertNotNil(bank.scene.idealObjectLine)
-        bank.toggleMode()
-        XCTAssertNil(bank.scene.idealObjectLine)
-
-        let diamond = DiamondSystemViewModel()
-        diamond.setupScene()
-        diamond.toggleMode()
-        for _ in 0..<360 where diamond.scene.idealObjectLine == nil { diamond.nudgeFreeAim(byDegrees: 1) }
-        XCTAssertNotNil(diamond.scene.idealObjectLine)
-        diamond.toggleMode()
-        XCTAssertNil(diamond.scene.idealObjectLine)
+    func testSolversClearIdealLayerOnModeChange() async throws {
+        let bank = BankShotViewModel(); bank.setupScene(); bank.toggleMode()
+        let diamond = DiamondSystemViewModel(); diamond.setupScene(); diamond.toggleMode()
+        defer { bank.stopForDismissal(); diamond.stopForDismissal() }
+        bank.spinX = 0.5; diamond.spinX = -0.5
+        XCTAssertNil(bank.scene.idealObjectLine); XCTAssertNil(diamond.scene.idealObjectLine)
+        XCTAssertTrue(try XCTUnwrap(bank.scene.ghostBallNode).isHidden)
+        XCTAssertTrue(try XCTUnwrap(diamond.scene.ghostBallNode).isHidden)
+        let deadline = Date().addingTimeInterval(20)
+        while (bank.freePreviewPrediction == nil || diamond.freePreviewPrediction == nil), Date() < deadline {
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        for (scene, prediction) in [(bank.scene, bank.freePreviewPrediction), (diamond.scene, diamond.freePreviewPrediction)] {
+            let p = try XCTUnwrap(prediction), ghost = try XCTUnwrap(scene.ghostBallNode)
+            XCTAssertNil(scene.idealObjectLine)
+            XCTAssertEqual(ghost.isHidden, p.firstCueImpact == nil)
+            if let hit = p.firstCueImpact {
+                XCTAssertEqual(ghost.position.x, hit.center.x, accuracy: 1e-6)
+                XCTAssertEqual(ghost.position.z, hit.center.z, accuracy: 1e-6)
+            }
+        }
+        bank.toggleMode(); diamond.toggleMode()
+        XCTAssertNil(bank.scene.idealObjectLine); XCTAssertNil(diamond.scene.idealObjectLine)
     }
 
     func testSharedLayerClearsWithVisualization() {
@@ -1381,10 +1389,10 @@ final class DailyPocketCameraTimingTests: XCTestCase {
         XCTAssertTrue(predicate(), "Timed out: \(vm.statusText)")
     }
 
-    private func fixture() async throws -> (PositionPlayViewModel, SCNView, UIWindow) {
+    private func fixture(policy: ShotCameraPolicy = .legacy) async throws -> (PositionPlayViewModel, SCNView, UIWindow) {
         let vm = PositionPlayViewModel()
         vm.scene.configureDailyClearanceRendering()
-        vm.setupScene(); vm.enablePlayerCameraControls(); vm.clearTable()
+        vm.setupScene(); vm.enablePlayerCameraControls(policy: policy); vm.clearTable()
         vm.placeFromPalette(PositionPlayBall.cueKey,
             atWorld: SCNVector3(0, vm.scene.surfaceY + BallPhysics.radius, 0.35))
         vm.placeFromPalette("_1",
@@ -1396,17 +1404,24 @@ final class DailyPocketCameraTimingTests: XCTestCase {
         view.scene = vm.scene; view.pointOfView = vm.scene.cameraNode
         vm.scene.cameraRig?.viewportSize = view.bounds.size
         let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
-        let controller = UIViewController(); controller.view = view
+        // Keep the host render surface at the declared landscape viewport even when
+        // the XCTest application's window is portrait; a root SCNView is auto-resized.
+        let controller = UIViewController(); controller.view = UIView(frame: window.bounds)
+        controller.view.addSubview(view)
         window.rootViewController = controller; window.makeKeyAndVisible(); view.isPlaying = true
         ShotPlayCamera.setMode(.perspective3D, on: vm)
         try await Task.sleep(for: .milliseconds(600))
         vm.requestPlayerView(.firstPerson)
         try await ready(vm) { !vm.cameraTransitionBusy }
+        if policy == .p01Replayable { try await ready(vm) { vm.scene.cameraRig?.isTransitioning == false } }
         return (vm, view, window)
     }
 
-    func testTargetCaptureKeepsFirstPersonAfterContactThenStandsAndUndoRestoresIt() async throws {
-        let (vm, view, window) = try await fixture()
+    func testTargetCaptureKeepsFirstPersonAfterContactThenStandsAndUndoRestoresIt() async throws { try await verifyTargetCaptureAndUndo(policy: .legacy) }
+    func testV79P01TargetCaptureAndUndo() async throws { try await verifyTargetCaptureAndUndo(policy: .p01Replayable) }
+
+    private func verifyTargetCaptureAndUndo(policy: ShotCameraPolicy) async throws {
+        let (vm, view, window) = try await fixture(policy: policy)
         defer { vm.cancelDailyAttempt(); view.isPlaying = false; window.isHidden = true }
         vm.resetsVelocityAfterShot = true
         vm.updateSpin(x: 0, y: 0.12)
@@ -1424,9 +1439,12 @@ final class DailyPocketCameraTimingTests: XCTestCase {
         XCTAssertEqual(vm.scene.cameraRig?.playerView, .firstPerson, "Contact must not stand the player up")
         try await Task.sleep(for: .milliseconds(100))
         XCTAssertEqual(vm.scene.cameraRig?.playerView, .firstPerson)
-        let output = URL(fileURLWithPath: "/Users/song/projects/13.billiard_trainer/build/daily-pocket-camera-20261001/timing")
-        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
-        try XCTUnwrap(view.snapshot().pngData()).write(to: output.appendingPathComponent("before-target-capture.png"))
+        func attachView(_ name: String) {
+            let attachment = XCTAttachment(image: view.snapshot())
+            attachment.name = name + "-" + String(describing: policy)
+            attachment.lifetime = .keepAlways; add(attachment)
+        }
+        attachView("before-target-capture")
         let target = try XCTUnwrap(vm.scene.allBallNodes["_1"])
         let deadline = Date().addingTimeInterval(10)
         var samples = 0
@@ -1442,7 +1460,7 @@ final class DailyPocketCameraTimingTests: XCTestCase {
         XCTAssertTrue(vm.isPlaying, "Stand at target capture, while the remaining playback continues")
         try await ready(vm) { !vm.isPlaying && !vm.isComputing }
         try await ready(vm) { !vm.cameraTransitionBusy }
-        try XCTUnwrap(view.snapshot().pngData()).write(to: output.appendingPathComponent("after-target-capture.png"))
+        attachView("after-target-capture")
         XCTAssertEqual(settlements, 1)
         XCTAssertFalse(vm.onTableKeys.contains("_1"))
         vm.replayCurrent()
@@ -1530,13 +1548,91 @@ final class DailyPocketCameraTimingTests: XCTestCase {
         assertReturned()
     }
 
-    func testMissWaitsUntilSettlementBeforeStanding() async throws {
-        let (vm, view, window) = try await fixture()
+    func testV79RealNoContactSettlementMergesRecommendationOnlyWhenEnabled() async throws {
+        for recommendation in [false, true] {
+            let (vm, view, window) = try await fixture(policy: .p01Replayable)
+            defer { vm.cancelDailyAttempt(); view.isPlaying = false; window.isHidden = true }
+            vm.automaticRecommendationEnabled = recommendation
+            vm.aimMode = .free
+            vm.handleTableTap(world: SCNVector3(0.5, vm.scene.surfaceY, 0.35)); vm.velocity = 0.5
+            try await ready(vm) { !vm.isComputing && vm.solvedShot?.shot.isFree == true }
+            XCTAssertEqual(vm.solvedShot?.prediction.ordinaryShotCameraPlan?.reason, .shotEnd)
+            XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+            vm.play()
+            try await ready(vm) { !vm.isPlaying }
+            let rig = try XCTUnwrap(vm.scene.cameraRig)
+            XCTAssertEqual(rig.playerView, .thirdPerson)
+            XCTAssertEqual(rig.ordinaryShotCameraRequestCount, recommendation ? 0 : 1)
+            XCTAssertEqual(rig.ordinaryShotCameraMergedCount, recommendation ? 1 : 0)
+            XCTAssertEqual(rig.lastOrdinaryShotCameraReason, .shotEnd)
+            try await ready(vm) { !vm.isComputing }
+            XCTAssertEqual(rig.ordinaryShotCameraRequestCount + rig.ordinaryShotCameraMergedCount, 1)
+        }
+    }
+
+    func testV79ScratchWithoutRemainingTargetsStandsOnceAndAutomaticRespotIsNotADecision() async throws {
+        for restoresCue in [false, true] {
+            let (vm, view, window) = try await fixture(policy: .p01Replayable)
+            defer { vm.cancelDailyAttempt(); view.isPlaying = false; window.isHidden = true }
+            vm.clearTable()
+            vm.automaticRecommendationEnabled = false
+            vm.setPreferredAimMode(.free)
+            vm.placeFromPalette(PositionPlayBall.cueKey,
+                atWorld: SCNVector3(0, vm.scene.surfaceY + BallPhysics.radius, -0.45))
+            vm.velocity = 1.5
+            vm.handleTableTap(world: AngleSceneCalculator.pocketPositions(surfaceY: vm.scene.surfaceY)[4])
+            try await ready(vm) { !vm.isComputing && vm.solvedShot != nil }
+            let prediction = try XCTUnwrap(vm.solvedShot).prediction
+            XCTAssertTrue(prediction.hasFinalTableState)
+            XCTAssertTrue(prediction.cuePocketed)
+            XCTAssertEqual(prediction.ordinaryShotCameraPlan?.reason, .shotEnd)
+            XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+            let rig = try XCTUnwrap(vm.scene.cameraRig)
+            let decisions = vm.cameraDecisionSubmissionCount
+            let requests = rig.ordinaryShotCameraRequestCount
+            var settlements = 0
+            vm.onShotSettled = { facts in
+                settlements += 1
+                XCTAssertTrue(facts.cuePocketed)
+                if restoresCue { vm.restoreDailyClearanceCueBall() }
+            }
+            vm.play()
+            XCTAssertTrue(vm.isPlaying)
+            XCTAssertEqual(rig.playerView, .firstPerson)
+            try await ready(vm) { !vm.isPlaying && !vm.isComputing }
+            XCTAssertEqual(settlements, 1)
+            XCTAssertEqual(rig.playerView, .thirdPerson)
+            XCTAssertEqual(rig.ordinaryShotCameraRequestCount, requests + 1)
+            XCTAssertEqual(rig.lastOrdinaryShotCameraReason, .shotEnd)
+            XCTAssertEqual(vm.cameraDecisionSubmissionCount, decisions)
+            XCTAssertEqual(vm.onTableKeys, restoresCue ? [PositionPlayBall.cueKey] : [])
+            XCTAssertNil(vm.selectedTargetKey)
+            try await ready(vm) { !rig.isTransitioning }
+            XCTAssertEqual(rig.playerView, .thirdPerson)
+            XCTAssertEqual(rig.ordinaryShotCameraRequestCount, requests + 1)
+        }
+    }
+
+    func testMissWaitsUntilSettlementBeforeStanding() async throws { try await verifyNoContactShotEnd(policy: .legacy) }
+    func testV79P01NoContactShotEnd() async throws { try await verifyNoContactShotEnd(policy: .p01Replayable) }
+
+    private func verifyNoContactShotEnd(policy: ShotCameraPolicy) async throws {
+        let (vm, view, window) = try await fixture(policy: policy)
         defer { vm.cancelDailyAttempt(); view.isPlaying = false; window.isHidden = true }
         vm.aimMode = .free
         vm.handleTableTap(world: SCNVector3(0.5, vm.scene.surfaceY, 0.35)); vm.velocity = 0.5
         try await ready(vm) { !vm.isComputing && vm.solvedShot?.shot.isFree == true }
-        XCTAssertTrue(try XCTUnwrap(vm.solvedShot).prediction.pocketedBalls.isEmpty)
+        let prediction = try XCTUnwrap(vm.solvedShot).prediction
+        XCTAssertTrue(prediction.hasFinalTableState)
+        XCTAssertTrue(prediction.pocketedBalls.isEmpty)
+        print("V79_NO_CONTACT", "policy", String(describing: policy), "duration", prediction.duration,
+              "events", prediction.events.map { "\($0.time):\($0.kind)" })
+        XCTAssertFalse(prediction.events.contains {
+            if case .ballBall(let a, let b) = $0.kind {
+                return a == ShotInput.cueBallName || b == ShotInput.cueBallName
+            }
+            return false
+        }, "This existing fixture must remain the no-target-contact, shot-end fallback")
         vm.requestPlayerView(.firstPerson)
         try await ready(vm) { !vm.cameraTransitionBusy }
         vm.play()
@@ -1549,8 +1645,77 @@ final class DailyPocketCameraTimingTests: XCTestCase {
         XCTAssertEqual(vm.scene.cameraRig?.playerView, .thirdPerson)
     }
 
-    func testCancelledShotCannotStandUpReplacementAttempt() async throws {
-        let (vm, view, window) = try await fixture()
+    func testV79P01TargetRestBeforeCueEnds() async throws {
+        let (vm, view, window) = try await fixture(policy: .p01Replayable)
+        defer { vm.cancelDailyAttempt(); view.isPlaying = false; window.isHidden = true }
+        vm.automaticRecommendationEnabled = false
+        vm.setPreferredAimMode(.free)
+        vm.handleTableTap(world: .init(0.1, vm.scene.surfaceY, -0.65)); vm.velocity = 0.6
+        try await ready(vm) { !vm.isComputing && vm.solvedShot?.shot.isFree == true }
+        let prediction = try XCTUnwrap(vm.solvedShot).prediction
+        XCTAssertTrue(prediction.hasFinalTableState)
+        XCTAssertTrue(prediction.pocketedBalls.isEmpty)
+        XCTAssertTrue(prediction.events.contains {
+            if case .ballBall(let a, let b) = $0.kind { return Set([a,b]) == Set(["cueBall", "_1"]) }; return false
+        })
+        XCTAssertFalse(prediction.events.contains {
+            if case .ballCushion(let ball) = $0.kind { return ball == "_1" }; return false
+        })
+        let final = try XCTUnwrap(prediction.finalPositions["_1"])
+        let target = try XCTUnwrap(vm.scene.allBallNodes["_1"])
+        let initial = target.position
+        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+        vm.play()
+        try await ready(vm) { (target.position - initial).length() > 0.03 }
+        XCTAssertGreaterThan((target.position - final).length(), 0.03)
+        XCTAssertEqual(vm.scene.cameraRig?.playerView, .firstPerson)
+        let before = XCTAttachment(image: view.snapshot()); before.name = "v79-target-rest-before"
+        before.lifetime = .keepAlways; add(before)
+        try await ready(vm) { vm.scene.cameraRig?.playerView == .thirdPerson }
+        XCTAssertTrue(vm.isPlaying, "The target rests before the cue finishes this real shot")
+        XCTAssertLessThan((target.position - final).length(), 0.001)
+        print("V79_P01_TARGET_REST", "duration", prediction.duration, "target", target.position)
+        try await ready(vm) { !vm.isPlaying && vm.scene.cameraRig?.isTransitioning == false }
+        let after = XCTAttachment(image: view.snapshot()); after.name = "v79-target-rest-after"
+        after.lifetime = .keepAlways; add(after)
+    }
+
+    func testV79P01RollingManualTakeoverAndFormal2D() async throws {
+        let (vm, view, window) = try await fixture(policy: .p01Replayable)
+        defer { vm.cancelDailyAttempt(); view.isPlaying = false; window.isHidden = true }
+        vm.automaticRecommendationEnabled = false
+        let rig = try XCTUnwrap(vm.scene.cameraRig)
+        let target = try XCTUnwrap(vm.scene.allBallNodes["_1"])
+        let initial = target.position
+        vm.play()
+        try await ready(vm) { (target.position - initial).length() > 0.01 }
+        XCTAssertTrue(vm.isPlaying)
+        XCTAssertEqual(rig.playerView, .firstPerson)
+        XCTAssertNotNil(rig.ordinaryShotCameraPlayback)
+        let epoch = rig.manualCameraControlEpoch
+        rig.handlePinch(scale: 1.1)
+        XCTAssertGreaterThan(rig.manualCameraControlEpoch, epoch)
+        try await ready(vm) { !vm.isPlaying && !vm.isComputing }
+        XCTAssertEqual(rig.playerView, .firstPerson, "Rolling manual input cancels this real shot's automatic request")
+        XCTAssertEqual(rig.ordinaryShotCameraRequestCount, 0)
+        vm.replayCurrent()
+        try await ready(vm) { !vm.isComputing && vm.solvedShot != nil }
+        ShotPlayCamera.setMode(.topDown2D, on: vm)
+        try await ready(vm) { !vm.cameraTransitionBusy }
+        XCTAssertTrue(rig.presentsTopDown)
+        vm.play()
+        try await ready(vm) { vm.statusText == "击球中…" }
+        XCTAssertNil(rig.ordinaryShotCameraPlayback)
+        try await ready(vm) { !vm.isPlaying && !vm.isComputing }
+        XCTAssertTrue(rig.presentsTopDown, "An ordinary shot cannot change formal 2D into 3D")
+        XCTAssertEqual(rig.ordinaryShotCameraRequestCount, 0)
+    }
+
+    func testCancelledShotCannotStandUpReplacementAttempt() async throws { try await verifyCancelledShot(policy: .legacy) }
+    func testV79P01CancelledShot() async throws { try await verifyCancelledShot(policy: .p01Replayable) }
+
+    private func verifyCancelledShot(policy: ShotCameraPolicy) async throws {
+        let (vm, view, window) = try await fixture(policy: policy)
         defer { vm.cancelDailyAttempt(); view.isPlaying = false; window.isHidden = true }
         let before = vm.currentSnapshot(), prediction = try XCTUnwrap(vm.solvedShot).prediction
         vm.play()
@@ -1564,16 +1729,36 @@ final class DailyPocketCameraTimingTests: XCTestCase {
         XCTAssertEqual(vm.scene.cameraRig?.playerView, .firstPerson)
     }
 
-    func testGlobalAndThirdPersonShotsKeepSelectedView() async throws {
-        let (vm, view, window) = try await fixture()
+    func testGlobalAndThirdPersonShotsKeepSelectedView() async throws { try await verifyUnchangedNonFirstPerson(policy: .legacy) }
+    func testV79P01UnchangedNonFirstPerson() async throws { try await verifyUnchangedNonFirstPerson(policy: .p01Replayable) }
+
+    private func verifyUnchangedNonFirstPerson(policy: ShotCameraPolicy) async throws {
+        let (vm, view, window) = try await fixture(policy: policy)
         defer { vm.cancelDailyAttempt(); view.isPlaying = false; window.isHidden = true }
+        let rig = try XCTUnwrap(vm.scene.cameraRig)
         for global in [true, false] {
-            if global { vm.scene.cameraRig?.observeWholeTable() }
-            else { vm.requestPlayerView(.thirdPerson) }
-            try await ready(vm) { !vm.cameraTransitionBusy }
+            if global { XCTAssertTrue(rig.observeWholeTable()) }
+            else { XCTAssertTrue(vm.requestPlayerView(.thirdPerson)) }
+            try await ready(vm) { !vm.cameraTransitionBusy && !rig.isTransitioning }
+            // The pre-v79 native baseline reproduces the old nil assertion failure:
+            // TwoView represents whole-table as TP + keepsWholeTableFramed, while
+            // P01 has a distinct overview state. Assert each actual contract.
+            let expectedView: CameraRig.PlayerView? = global && policy == .p01Replayable ? nil : .thirdPerson
+            XCTAssertEqual(rig.playerView, expectedView)
+            if policy == .p01Replayable { XCTAssertEqual(rig.overviewControlSelected, global) }
+            else { XCTAssertEqual(rig.keepsWholeTableFramed, global) }
+            let selectedPose = vm.scene.cameraNode.transform
             vm.play()
-            try await ready(vm) { !vm.isPlaying && !vm.isComputing }
-            XCTAssertEqual(vm.scene.cameraRig?.playerView, global ? nil : .thirdPerson)
+            try await ready(vm) { !vm.isPlaying && !vm.isComputing && !rig.isTransitioning }
+            XCTAssertEqual(rig.playerView, expectedView)
+            if policy == .p01Replayable {
+                XCTAssertEqual(rig.overviewControlSelected, global)
+                XCTAssertEqual(rig.ordinaryShotCameraRequestCount, 0)
+            } else { XCTAssertEqual(rig.keepsWholeTableFramed, global) }
+            if global {
+                XCTAssertTrue(SCNMatrix4EqualToMatrix4(vm.scene.cameraNode.transform, selectedPose),
+                              "Whole-table observation must retain its actual pose through the shot")
+            }
             vm.replayCurrent()
             try await ready(vm) { !vm.isComputing }
         }
@@ -2787,6 +2972,12 @@ final class Daily3DTrajectoryVisibilityTests: XCTestCase {
         XCTAssertFalse(vm.scene.rootNode.childNodes.contains { ["tableProjectedAssist", "freeAimPreview", "aimPointMarker"].contains($0.name ?? "") }, file: file, line: line)
     }
 
+    private func assertNoLines(_ vm: PositionPlayViewModel, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertNil(vm.scene.idealObjectLine, file: file, line: line)
+        XCTAssertNil(vm.closeupSnapshot, file: file, line: line)
+        XCTAssertFalse(vm.scene.rootNode.childNodes.contains { ["tableProjectedAssist", "freeAimPreview", "aimPointMarker"].contains($0.name ?? "") }, file: file, line: line)
+    }
+
     func testPreferencePersistsWithoutChangingSharedDetail() throws {
         let name = "daily.3d.trajectory." + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
@@ -2803,6 +2994,7 @@ final class Daily3DTrajectoryVisibilityTests: XCTestCase {
     func testSolvedPotVisibilityDoesNotChangeShotAndRestoresIn2D() async throws {
         let vm = PositionPlayViewModel()
         vm.setupScene()
+        vm.scene.tablePreferences = .init(ghostBallStyle: .default)
         try await waitForPrediction(vm)
         let solved = try XCTUnwrap(vm.solvedShot)
         let target = vm.selectedTargetKey, pocket = vm.selectedPocketIndex
@@ -2810,7 +3002,7 @@ final class Daily3DTrajectoryVisibilityTests: XCTestCase {
         vm.cameraMode = .perspective3D
         let cueHidden = vm.scene.cueStick?.rootNode.isHidden
         vm.hides3DShotAssists = true
-        assertNoAssists(vm)
+        assertNoLines(vm)
         XCTAssertEqual(vm.scene.cueStick?.rootNode.isHidden, cueHidden)
         XCTAssertEqual(vm.selectedTargetKey, target)
         XCTAssertEqual(vm.selectedPocketIndex, pocket)
@@ -2823,7 +3015,7 @@ final class Daily3DTrajectoryVisibilityTests: XCTestCase {
         XCTAssertTrue(vm.showsShotAssists)
         XCTAssertFalse(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
         vm.cameraMode = .perspective3D
-        assertNoAssists(vm)
+        assertNoLines(vm)
         vm.hides3DShotAssists = false
         XCTAssertFalse(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
     }
@@ -2831,6 +3023,7 @@ final class Daily3DTrajectoryVisibilityTests: XCTestCase {
     func testFreeAimPreviewAndLatePredictionStayHiddenButCueStillWorks() async throws {
         let vm = PositionPlayViewModel()
         vm.setupScene()
+        vm.scene.tablePreferences = .init(ghostBallStyle: .default)
         vm.aimMode = .free
         vm.cameraMode = .perspective3D
         vm.hides3DShotAssists = true
@@ -2838,7 +3031,7 @@ final class Daily3DTrajectoryVisibilityTests: XCTestCase {
         vm.handleTableTap(world: target.position)
         vm.setAimWheelDragging(true)
         vm.nudgeFreeAim(byDegrees: 0.1)
-        assertNoAssists(vm)
+        assertNoLines(vm)
         XCTAssertFalse(try XCTUnwrap(vm.scene.cueStick).rootNode.isHidden)
         vm.setAimWheelDragging(false)
         // Wait for the new intent rather than accepting setupScene's old result.
@@ -2847,16 +3040,17 @@ final class Daily3DTrajectoryVisibilityTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(50))
         }
         XCTAssertEqual(vm.solvedShot?.shot.isFree, true)
-        assertNoAssists(vm)
+        assertNoLines(vm)
         vm.cameraMode = .topDown2D
         vm.nudgeFreeAim(byDegrees: 0.1)
-        XCTAssertNotNil(vm.scene.idealObjectLine)
-        XCTAssertFalse(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
+        XCTAssertNil(vm.scene.idealObjectLine)
+        XCTAssertTrue(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
     }
 
     func testReenablingWhileNewAimIsPendingDoesNotDrawPreviousPrediction() async throws {
         let vm = PositionPlayViewModel()
         vm.setupScene()
+        vm.scene.tablePreferences = .init(ghostBallStyle: .default)
         try await waitForPrediction(vm)
         vm.cameraMode = .perspective3D
         vm.hides3DShotAssists = true
@@ -2868,7 +3062,7 @@ final class Daily3DTrajectoryVisibilityTests: XCTestCase {
         vm.hides3DShotAssists = false
         XCTAssertFalse(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" },
                        "Only the current geometric preview is valid while the new shot is pending")
-        XCTAssertNotNil(vm.scene.idealObjectLine)
+        XCTAssertNil(vm.scene.idealObjectLine)
         XCTAssertEqual(vm.freeAimDir?.x, direction.x)
         XCTAssertEqual(vm.freeAimDir?.z, direction.z)
     }
@@ -2876,6 +3070,7 @@ final class Daily3DTrajectoryVisibilityTests: XCTestCase {
     func testOpeningRackGuidesFollowDimensionWithoutChangingBreakIntent() throws {
         let vm = PositionPlayViewModel()
         vm.setupScene()
+        vm.scene.tablePreferences = .init(ghostBallStyle: .default)
         vm.hides3DShotAssists = true
         vm.cameraMode = .perspective3D
         vm.startBreakFlow(game: .nineBall, seed: 42)
@@ -2994,7 +3189,7 @@ final class ContinuousTrajectoryPreviewTests: XCTestCase {
         }
     }
 
-    func testSpinSamplePreservesTrajectoryAndCommitsBothAxesOnce() async throws {
+    func testSpinSampleInvalidatesTrajectoryAndCommitsBothAxesOnce() async throws {
         let vm = try await makeVM()
         defer { vm.clearTable() }
         let routes = vm.scene.rootNode.childNodes.filter { $0.name == "tableProjectedAssist" }
@@ -3004,7 +3199,7 @@ final class ContinuousTrajectoryPreviewTests: XCTestCase {
         XCTAssertEqual(vm.entryTiming["solveRequests", default: 0], requests + 1)
         XCTAssertEqual(vm.spinX, 0.12)
         XCTAssertEqual(vm.spinY, 0.18)
-        XCTAssertTrue(routes.allSatisfy { $0.parent != nil }, "Input must not remove the displayed physical routes")
+        XCTAssertTrue(routes.allSatisfy { $0.parent == nil }, "New input invalidates the previous physical routes")
         vm.play()
         XCTAssertFalse(vm.isPlaying, "The retained preview must not authorize the old spin")
         try await ready { !vm.isComputing }
@@ -3019,13 +3214,14 @@ final class ContinuousTrajectoryPreviewTests: XCTestCase {
         let before = vm.currentSnapshot()
         for i in 1...70 {
             vm.updateSpin(x: Double(i) / 500, y: Double(i) / 400)
-            XCTAssertTrue(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" })
+            XCTAssertFalse(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" })
+            XCTAssertTrue(vm.scene.ghostBallNode?.isHidden == true)
             vm.play()
             XCTAssertFalse(vm.isPlaying)
             try await Task.sleep(for: .milliseconds(10))
         }
-        XCTAssertGreaterThan(vm.entryTiming["livePreviewDeliveries", default: 0], 1)
         try await ready { !vm.isComputing }
+        XCTAssertGreaterThan(vm.entryTiming["livePreviewDeliveries", default: 0], 0)
         XCTAssertEqual(vm.solvedShot?.shot.spinX, vm.spinX)
         XCTAssertEqual(vm.solvedShot?.shot.spinY, vm.spinY)
         vm.updateSpin(x: 0, y: 0)
@@ -4134,8 +4330,8 @@ final class SharedShotReplayCameraTests: XCTestCase {
         host.requestSurfaceOverview()
         for _ in 0..<100 { rig.update(deltaTime: 0.02) }
         try await waitUntil({ !rig.isTransitioning }, scene: scene)
-        let returnView = scene.cameraNode.transform
-        let returnOverview = rig.overviewControlSelected
+        var returnView = scene.cameraNode.transform
+        var returnOverview = rig.overviewControlSelected
         XCTAssertTrue(returnOverview)
         XCTAssertFalse(SCNMatrix4EqualToMatrix4(shotView, returnView), "Fixture needs distinct viewpoints")
         let poses = scene.captureBallPoses(), rails = scene.railInventory.snapshot()
@@ -4164,6 +4360,11 @@ final class SharedShotReplayCameraTests: XCTestCase {
         }
         if let stop {
             prepareStoppedReplay()
+            // v79: a changed solver filter is a fresh camera decision. Capture the
+            // settled current view, which this replay must restore exactly.
+            for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+            returnView = scene.cameraNode.transform
+            returnOverview = rig.overviewControlSelected
             replay()
             XCTAssertTrue(isPlaying())
             stop()
@@ -4242,6 +4443,7 @@ final class SharedShotReplayCameraTests: XCTestCase {
             prepareObservation: { vm.nextSolution(); returnIndex = vm.currentIndex },
             prepareStoppedReplay: {
                 vm.selectCushions(99)
+                XCTAssertEqual(vm.scene.cameraRig?.playerView, .thirdPerson, "Filter choice is a new v79 camera decision")
                 XCTAssertFalse(vm.hasSolution, "Fixture must preserve an empty filtered catalog")
                 returnIndex = vm.currentIndex; returnCushions = vm.selectedCushions; returnHasSolution = false
             },
@@ -4299,6 +4501,7 @@ final class SharedShotReplayCameraTests: XCTestCase {
             prepareObservation: { vm.nextSolution(); returnIndex = vm.currentIndex },
             prepareStoppedReplay: {
                 vm.selectCushions(99)
+                XCTAssertEqual(vm.scene.cameraRig?.playerView, .thirdPerson, "Filter choice is a new v79 camera decision")
                 XCTAssertFalse(vm.hasSolution, "Fixture must preserve an empty filtered catalog")
                 returnIndex = vm.currentIndex; returnCushions = vm.selectedCushions; returnHasSolution = false
             },

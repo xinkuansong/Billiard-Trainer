@@ -478,12 +478,13 @@ final class SeparationPracticeTests: XCTestCase {
     private final class MemoryRepository: SeparationPracticeRepository {
         let ownerKey = "separation-test-owner"
         var saved: SeparationPracticeRecord?
+        var saveCount = 0
         var failSubmissions = false
         var failAtomic = false
         var lastBatch: [SeparationPracticeRecord] = []
         func save(_ record: SeparationPracticeRecord) throws {
             if failSubmissions && !record.attempts.isEmpty { throw CocoaError(.fileWriteOutOfSpace) }
-            saved = record
+            saved = record; saveCount += 1
         }
         func saveAtomically(_ records: [SeparationPracticeRecord]) throws {
             if failAtomic { throw CocoaError(.fileWriteOutOfSpace) }
@@ -498,13 +499,16 @@ final class SeparationPracticeTests: XCTestCase {
         @MainActor func close() { probe.releaseAll(); vm.suspendTeachingActivity(); defaults.removePersistentDomain(forName: suite) }
     }
     private func prefetchFixture(count: Int = 1, answered: Bool = true, free: Bool = false,
-                                 premium: Bool = true, is3D: Bool = false, used: Int? = nil) throws -> PrefetchFixture {
+                                 premium: Bool = true, is3D: Bool = false, used: Int? = nil,
+                                 changedBank: Bool = false) throws -> PrefetchFixture {
         let suite = "prefetch-" + UUID().uuidString
         let defaults = UserDefaults(suiteName: suite)!
         let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite, limit: 15); limiter.isPremium = premium
         var configuration = SceneTrainingConfiguration(); configuration.freePractice = free
         let first = try SeparationQuestionGenerator.prepare(configuration, seed: 20261022)
-        let next = try SeparationQuestionGenerator.prepare(configuration, excluding: [first.question.board.id], seed: 20261023)
+        let generated = try SeparationQuestionGenerator.prepare(configuration, excluding: [first.question.board.id], seed: 20261023)
+        let next = SeparationQuestionGenerator.Prepared(fingerprint: changedBank ? "changed-bank" : generated.fingerprint,
+                                                       question: generated.question)
         let prediction = try SeparationQuestionGenerator.solve(board: first.question.board, input: first.question.answer,
             surfaceY: BTTablePhysics.surfaceY, profile: AccuracyTipSelector.renderedProfile())
         let repo = MemoryRepository(), probe = SeparationPrefetchProbe(prepared: next)
@@ -572,6 +576,29 @@ final class SeparationPracticeTests: XCTestCase {
         XCTAssertEqual(f.vm.record?.current?.id, f.next.question.id)
         XCTAssertEqual(f.vm.limiter.questionsUsedToday, 0)
     }
+    func testChangedBankDuringNextPreservesSavedResultAndRequiresExplicitRestart() async throws {
+        let f = try prefetchFixture(changedBank: true); defer { f.close() }
+        // This repository stores a value, not persisted payload bytes. Canonical
+        // encoding compares every field without dictionary iteration/LZFSE noise.
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        let before = try encoder.encode(XCTUnwrap(f.repo.saved)), writes = f.repo.saveCount
+        let oldID = f.vm.record?.id, oldQuestion = f.vm.record?.current?.id
+        let oldScore = f.vm.record?.averageScore
+        try await waitForPrefetch { f.probe.count == 1 }
+        f.vm.next(); XCTAssertEqual(f.vm.phase, .preparing)
+        f.probe.release(0)
+        try await waitForPrefetch { f.vm.phase == .settings }
+        XCTAssertEqual(f.vm.recoveryIssue, .cannotContinue); XCTAssertNil(f.vm.message)
+        XCTAssertEqual(f.vm.record?.id, oldID); XCTAssertEqual(f.vm.record?.status, .active)
+        XCTAssertEqual(f.vm.record?.current?.id, oldQuestion)
+        XCTAssertEqual(f.vm.record?.averageScore, oldScore)
+        XCTAssertEqual(try encoder.encode(XCTUnwrap(f.repo.saved)), before)
+        XCTAssertEqual(f.repo.saveCount, writes)
+        XCTAssertEqual(f.vm.limiter.questionsUsedToday, 0)
+        XCTAssertTrue(f.vm.cancelSettings()); XCTAssertEqual(f.vm.phase, .result)
+        XCTAssertEqual(f.vm.record?.current?.id, oldQuestion)
+    }
+
     func testPrefetchDiscardedBySettingsRestartExitAndOwnerChange() async throws {
         let f = try prefetchFixture(); defer { f.close() }
         f.probe.ignoreCancellation = true
@@ -686,7 +713,7 @@ final class SeparationPracticeTests: XCTestCase {
         }
         let node = try XCTUnwrap(vm.scene.rootNode.childNode(withName: "separation.reference", recursively: false))
         let color = try XCTUnwrap(node.geometry?.firstMaterial?.diffuse.contents as? UIColor)
-        XCTAssertEqual(color, TrajectoryStyle.TrainingAssist.centerReference)
+        XCTAssertEqual(color, TrajectoryStyle.TrainingAssist.routeReference)
         let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
         let frozen = try encoder.encode(line)
         vm.setSpin(0.15, -0.2); vm.velocity = 0.5
@@ -1212,7 +1239,9 @@ final class SeparationPracticeTests: XCTestCase {
         XCTAssertEqual(HistoryViewModel.assembleSeparationSessions(sessions: sessions).records.count, 1)
         XCTAssertTrue(HistoryViewModel.assembleAccuracySessions(sessions: sessions).records.isEmpty)
         sessions[0].sourcePayloadSnapshot = Data("broken".utf8)
-        XCTAssertThrowsError(try repo.resumable(is3D: false))
+        XCTAssertNil(try repo.resumable(is3D: false))
+        XCTAssertEqual(try repo.recovery(is3D: false, compatible: { _ in true }).unreadableCount, 1)
+        XCTAssertEqual(sessions[0].sourcePayloadSnapshot, Data("broken".utf8))
         XCTAssertEqual(HistoryViewModel.assembleSeparationSessions(sessions: sessions).unreadableCount, 1)
         owner.useAccount(userID: "second"); XCTAssertThrowsError(try repo.save(record))
         XCTAssertNil(try repo.resumable(is3D: false))
@@ -1337,5 +1366,129 @@ private final class SeparationPrefetchProbe: @unchecked Sendable {
         }
         if failures.contains(i) { throw SeparationQuestionGenerator.Failure.unavailable }
         return prepared
+    }
+}
+
+/// Observe actual SceneKit-applied state; never synthesize a playback timestamp.
+@MainActor
+@discardableResult
+func verifyV79OrdinaryPlayback(_ host: any TeachingCameraHost, prepareAddress: Bool = true, strike: () -> Void,
+                              settled: () -> Bool, staticBallNames: Set<String> = [], file: StaticString = #filePath,
+                              line: UInt = #line) async throws -> ShotCameraTransitionPlan {
+    let rig = try XCTUnwrap(host.scene.cameraRig, file: file, line: line)
+    if prepareAddress { host.setCameraMode(.perspective3D) }
+    rig.viewportSize = .init(width: 874, height: 402)
+    let view = SCNView(frame: CGRect(x: 0, y: 0, width: 874, height: 402))
+    view.scene = host.scene; view.pointOfView = host.scene.cameraNode; view.isPlaying = true
+    let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+    let controller = UIViewController(); controller.view = view
+    window.rootViewController = controller; window.makeKeyAndVisible()
+    defer { view.isPlaying = false; window.isHidden = true }
+    if prepareAddress { XCTAssertTrue(host.requestPlayerView(.firstPerson, animated: false), file: file, line: line) }
+    XCTAssertEqual(rig.playerView, .firstPerson, file: file, line: line)
+    host.cameraTransitionBusy = false
+    strike()
+    let deadline = Date().addingTimeInterval(90)
+    var playback: ShotCameraTransitionPlayback?
+    var observedBeforeEvent = false
+    while Date() < deadline {
+        if playback == nil { playback = rig.ordinaryShotCameraPlayback }
+        if let playback {
+            let times = playback.appliedSimulationTimes
+            let eventApplied = playback.plan.requiredBallNames.allSatisfy {
+                (times[$0] ?? -.infinity) >= playback.plan.time ||
+                    (playback.plan.reason == .shotEnd && staticBallNames.contains($0) && settled())
+            }
+            if rig.ordinaryShotCameraRequestCount > 0 {
+                XCTAssertTrue(eventApplied, "Camera preceded applied ball state: \(times), plan=\(playback.plan)", file: file, line: line)
+            } else if !eventApplied && !settled() {
+                observedBeforeEvent = true
+                XCTAssertEqual(rig.playerView, .firstPerson, file: file, line: line)
+            }
+        }
+        rig.update(deltaTime: 0.01)
+        if settled() { break }
+        try await Task.sleep(for: .milliseconds(10))
+    }
+    XCTAssertTrue(settled(), "Ordinary shot did not settle", file: file, line: line)
+    let captured = try XCTUnwrap(playback, "Ordinary shot never installed its event plan", file: file, line: line)
+    XCTAssertTrue(observedBeforeEvent, file: file, line: line)
+    XCTAssertEqual(rig.playerView, .thirdPerson, file: file, line: line)
+    XCTAssertEqual(rig.ordinaryShotCameraRequestCount + rig.ordinaryShotCameraMergedCount, 1, file: file, line: line)
+    XCTAssertFalse(captured.isPending, file: file, line: line)
+    print("V79_REAL_CLOCK", String(describing: type(of: host)), captured.plan, captured.appliedSimulationTimes)
+    return captured.plan
+}
+
+/// Exercise the real renderer in formal 2D without introducing a first-person address.
+@MainActor
+func verifyV79Formal2DPlayback(_ host: any TeachingCameraHost, strike: () -> Void,
+                              playing: () -> Bool, settled: () -> Bool,
+                              file: StaticString = #filePath, line: UInt = #line) async throws {
+    let rig = try XCTUnwrap(host.scene.cameraRig, file: file, line: line)
+    host.setCameraMode(.topDown2D)
+    rig.viewportSize = .init(width: 874, height: 402)
+    XCTAssertEqual(host.scene.currentCameraMode, .topDown2D, file: file, line: line)
+    XCTAssertTrue(rig.presentsTopDown, "Formal 2D must already be displayed before submitting", file: file, line: line)
+    XCTAssertEqual(host.scene.cameraNode.camera?.usesOrthographicProjection, true, file: file, line: line)
+    let view = SCNView(frame: CGRect(x: 0, y: 0, width: 874, height: 402))
+    view.scene = host.scene; view.pointOfView = host.scene.cameraNode; view.isPlaying = true
+    let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene))
+    let controller = UIViewController(); controller.view = view
+    window.rootViewController = controller; window.makeKeyAndVisible()
+    defer { view.isPlaying = false; window.isHidden = true }
+    host.cameraTransitionBusy = false
+    strike()
+    let deadline = Date().addingTimeInterval(90)
+    var observedPlaying = false
+    while Date() < deadline {
+        observedPlaying = observedPlaying || playing()
+        XCTAssertEqual(host.cameraMode, .topDown2D, file: file, line: line)
+        XCTAssertTrue(rig.presentsTopDown, "Formal 2D changed during the ordinary shot", file: file, line: line)
+        XCTAssertEqual(host.scene.cameraNode.camera?.usesOrthographicProjection, true, file: file, line: line)
+        XCTAssertNil(rig.ordinaryShotCameraPlayback, file: file, line: line)
+        if settled() { break }
+        try await Task.sleep(for: .milliseconds(10))
+    }
+    XCTAssertTrue(observedPlaying, "The ordinary shot never entered playback", file: file, line: line)
+    XCTAssertTrue(settled(), "Formal 2D shot did not settle", file: file, line: line)
+    XCTAssertEqual(rig.ordinaryShotCameraRequestCount + rig.ordinaryShotCameraMergedCount, 0, file: file, line: line)
+}
+
+@MainActor
+extension SeparationPracticeTests {
+    func testV79OrdinaryCameraUsesAppliedBallClockAndRetry() async throws {
+        let suite = "v79-Separation-clock-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let vm = SeparationPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: MemoryRepository())
+        vm.start(.init(), prepared: try SeparationQuestionGenerator.prepare(.init(), seed: 20261022)); vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        vm.setPlaysStroke(true)
+        let id = vm.record?.current?.id
+        for velocity in [2.0, 0.5] {
+            vm.velocity = velocity
+            _ = try await verifyV79OrdinaryPlayback(vm, strike: { vm.strike() }, settled: { vm.phase == .result })
+            XCTAssertEqual(vm.record?.current?.id, id)
+            XCTAssertEqual(vm.record?.attempts.count, 1)
+            vm.retry(); XCTAssertEqual(vm.phase, .aiming)
+        }
+        // Immediate submission and formal 2D retain the same scoring identity.
+        vm.setPlaysStroke(false)
+        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+        vm.cameraTransitionBusy = false; vm.strike()
+        for _ in 0..<6000 where vm.phase == .preparing { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(vm.phase, .result)
+        XCTAssertEqual(vm.scene.cameraRig?.playerView, .thirdPerson)
+        XCTAssertEqual(vm.scene.cameraRig?.ordinaryShotCameraRequestCount, 1)
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+        vm.retry(); XCTAssertTrue(vm.switchTrainingView(to: false))
+        vm.strike()
+        for _ in 0..<6000 where vm.phase == .preparing { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(vm.phase, .result); XCTAssertEqual(vm.cameraMode, .topDown2D)
+        XCTAssertNil(vm.scene.cameraRig?.ordinaryShotCameraPlayback)
+        XCTAssertEqual(vm.record?.attempts.count, 1)
     }
 }

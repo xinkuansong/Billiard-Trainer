@@ -76,14 +76,16 @@ enum PositionPlayShotSolver {
                 guard key != PositionPlayBall.cueKey else { return nil }
                 return ObstacleBall(name: key, position: scenePoint(pt, surfaceY: surfaceY))
             }
-            let prediction = ShotPredictor.simulateFree(
+            var prediction = ShotPredictor.simulateFree(
                 cueBall: cue,
                 aimDir: sceneDirection(fromCanvas: aim),
                 velocity: Float(shot.velocity),
                 spinX: Float(shot.spinX), spinY: Float(shot.spinY),
                 surfaceY: surfaceY, balls: balls, cancellation: cancellation
             )
-            return cancellation?.isCancelled == true ? nil : prediction
+            guard cancellation?.isCancelled != true else { return nil }
+            prediction.ordinaryShotCameraPlan = ShotCameraTransitionPlan.make(prediction: prediction, target: .firstContact)
+            return prediction
         }
 
         guard let targetPt = before.onTable[shot.targetKey],
@@ -106,8 +108,11 @@ enum PositionPlayShotSolver {
         // 替代 `predict` 的三级网格 75 次模拟。对拍保证：`AnalyticAimParityTests`（Δoffset 全量 0°、零丢解）
         // + `PositionPlaySolverTests.test_fastPath_matchesPredict_potOutcome`（进袋判定一致）
         // + `BatchSequenceReplayRegressionTests`（171 杆重放 dump 对拍）。
-        let prediction = ShotPredictor.predictForPositionSolve(input, includePresentation: true, cancellation: cancellation)
-        return cancellation?.isCancelled == true ? nil : prediction
+        var prediction = ShotPredictor.predictForPositionSolve(input, includePresentation: true, cancellation: cancellation)
+        guard cancellation?.isCancelled != true else { return nil }
+        prediction.ordinaryShotCameraPlan = ShotCameraTransitionPlan.make(prediction: prediction,
+                                                                        target: .nominated(ShotInput.targetBallName))
+        return prediction
     }
 
     /// 桌面球键 → 引擎球名（自由模式 `targetKey` 为空串，所有非母球保留原键名）。

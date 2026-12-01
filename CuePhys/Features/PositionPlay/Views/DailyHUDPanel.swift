@@ -77,13 +77,14 @@ struct DailyWindowControlInsets: UIViewRepresentable {
 
 /// One presentation owner prevents menus, settings and decisions from stacking.
 enum DailyHUDPresentation: Equatable {
-    case more, aim, trajectory, games, transparency, rerack, breakRerack
+    case more, aim, trajectory, ghostBall, games, transparency, rerack, breakRerack
     case gameChange(DailyClearanceGame)
 
     var menuTitle: String? {
         switch self {
         case .aim: "瞄准模式"
         case .trajectory: "轨迹显示"
+        case .ghostBall: "假想球"
         case .games: "开球玩法"
         default: nil
         }
@@ -117,6 +118,15 @@ enum TableMenuGroup: String, CaseIterable {
 }
 
 struct DailyHUDMenuItem: Identifiable {
+    static func ghostBallChoices(style: GhostBallStyle, disabled: Bool = false,
+                                 action: @escaping (GhostBallStyle) -> Void) -> [Self] {
+        GhostBallStyle.Choice.allCases.map { choice in
+            .init(id: "menu.ghostBall." + choice.rawValue, title: choice.title,
+                  selected: style.isSelected(choice), disabled: disabled,
+                  action: { action(style.selecting(choice)) })
+        }
+    }
+
     static func automaticRecommendation(enabled: Bool, disabled: Bool, action: @escaping () -> Void) -> Self {
         .init(id: "table.automaticRecommendation", group: .aim, title: "自动推荐", detail: enabled ? "是" : "否",
               segments: ["是", "否"], disabled: disabled, action: action)
@@ -158,6 +168,7 @@ struct DailyHUDMenuPanel: View {
     let onClose: () -> Void
     var followsAppearance = false
     var fitsShortOptions = false
+    var explanation: String? = nil
     enum Grouping { case flat, dailyRoot, tableRoot }
     var grouping: Grouping = .flat
     private var showsCards: Bool { grouping != .flat }
@@ -178,6 +189,7 @@ struct DailyHUDMenuPanel: View {
     var body: some View {
         VStack(spacing: 0) {
             if let title {
+                VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 0) {
                     Button(action: onBack) { Image(systemName: "chevron.left").frame(width: 44, height: 44) }
                         .accessibilityLabel("返回更多菜单").accessibilityIdentifier("dailyClearance.menuBack")
@@ -187,6 +199,11 @@ struct DailyHUDMenuPanel: View {
                     Spacer(minLength: 0)
                     Button(action: onClose) { Image(systemName: "xmark").frame(width: 44, height: 44) }
                         .accessibilityLabel("关闭菜单").accessibilityIdentifier("dailyClearance.menuClose")
+                }
+                if let explanation {
+                    Text(explanation).font(.footnote).foregroundStyle(.secondary)
+                        .padding(.horizontal, 16).padding(.bottom, 8)
+                }
                 }
                 .background(GeometryReader { geometry in
                     Color.clear.preference(key: DailyMenuHeaderHeightKey.self, value: geometry.size.height)

@@ -1188,9 +1188,7 @@ struct AngleSceneView: UIViewRepresentable {
             // Read the actual window conversion each time: an ancestor can move without
             // changing this view's bounds. Both camera modes consume the same result.
             let readable: CGRect? = {
-                guard let rig = scene.cameraRig,
-                      scene.usesFullWindowTableViewport || rig.usesTwoViewCameraControls,
-                      let view = scnView, view.window != nil,
+                guard let view = scnView, view.window != nil,
                       let frame = twoViewReadableFrameInWindow else { return nil }
                 let rect = view.convert(frame, from: nil).intersection(view.bounds)
                 return rect.isNull || rect.isEmpty ? nil : rect
@@ -1199,8 +1197,9 @@ struct AngleSceneView: UIViewRepresentable {
             // not just lastViewportSize, so a replacement rig still receives the layout.
             if let rig = scene.cameraRig {
                 if rig.viewportSize != size { rig.viewportSize = size }
-                let presentation = scene.usesFullWindowTableViewport ? readable : nil
-                if rig.topDownPresentationRect != presentation { rig.topDownPresentationRect = presentation }
+                // In ordinary 2D the SCNView itself is the central viewport, so
+                // fit, pinch focus and hit testing all consume the same bounds.
+                rig.topDownPresentationRect = nil
             }
             if let rig = scene.cameraRig, rig.usesTwoViewCameraControls,
                let scnView, let readable {
@@ -2367,6 +2366,17 @@ struct AngleSceneView: UIViewRepresentable {
                 let points = corners.map { displayed.convert(CGPoint(x: CGFloat($0.x), y: CGFloat($0.y)), to: nil) }
                 data["displayedTable"] = [points.map(\.x).min()!, points.map(\.y).min()!,
                     points.map(\.x).max()!, points.map(\.y).max()!]
+                // Constraint gestures start on playable cloth at the same plane used
+                // by clothPoint, not inside the projected outer wooden frame.
+                let cloth = [-1.0, 1.0].flatMap { x in [-1.0, 1.0].map { z in
+                    let projected = displayed.projectPoint(SCNVector3(
+                        Float(x) * AngleSceneCalculator.innerLength / 2,
+                        scene.surfaceY + AngleSceneCalculator.ballRadius,
+                        Float(z) * AngleSceneCalculator.innerWidth / 2))
+                    return displayed.convert(CGPoint(x: CGFloat(projected.x), y: CGFloat(projected.y)), to: nil)
+                }}
+                data["displayedCloth"] = [cloth.map(\.x).min()!, cloth.map(\.y).min()!,
+                    cloth.map(\.x).max()!, cloth.map(\.y).max()!]
             }
             data["pockets"] = AngleSceneCalculator.pocketMarkerPositions(surfaceY: scene.surfaceY).enumerated().compactMap { index, world -> [String: Any]? in
                 guard let p = editingPoint(world) else { return nil }
@@ -2378,6 +2388,10 @@ struct AngleSceneView: UIViewRepresentable {
             let renderedFrame = displayed.convert(displayed.bounds, to: nil)
             data["displayedViewport"] = [renderedFrame.minX, renderedFrame.minY, renderedFrame.width, renderedFrame.height]
             data["hasMeasuredStage"] = twoViewReadableFrameInWindow != nil
+            if let readable = twoViewReadableFrameInWindow {
+                data["readableViewport"] = [readable.minX, readable.minY, readable.width, readable.height]
+            }
+            data["topDownZoom"] = scene.cameraRig?.topDownZoom
             if let cue = scene.allBallNodes["cueBall"], let window = view.window {
                 let projected = view.projectPoint(scene.visualCenter(of: cue))
                 let local = scene.cameraRig?.temporaryTopDownActive == true ? overlayPoint(cue) : CGPoint(x: CGFloat(projected.x), y: CGFloat(projected.y))

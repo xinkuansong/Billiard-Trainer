@@ -6,6 +6,11 @@ import SwiftData
 final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
     enum Phase { case loading, settings, aiming, preparing, playing, result, saveFailed, summary }
     var is3D: Bool { cameraMode == .perspective3D }
+    private let questionCameraEntry = TeachingQuestionCameraEntry()
+    var teachingQuestionCameraEntry: TeachingQuestionCameraEntry? { questionCameraEntry }
+    var teachingQuestionCameraID: UUID? { record?.current?.id }
+    var teachingQuestionCameraReady: Bool { teachingActive && builtScene && !isBusy && (phase == .aiming || phase == .result) }
+    func refreshTeachingQuestionCameraAim() { if phase == .aiming { redrawCue() } }
     private let initialView3D: Bool
     let scene = AngleTrainingScene(trajectoryWidths: .interactiveTable)
     let limiter: AngleUsageLimiter
@@ -20,6 +25,7 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
     lazy var geometryReference = GeometricReferenceTool(scene: scene) { [weak self] in self?.objectWillChange.send(); self?.scheduleSave() }
     @Published private(set) var actualRoutePresentation: TrajectoryStyle.Presentation = .current
     @Published var message: String?
+    @Published private(set) var recoveryIssue: PracticeRecoveryIssue?
     @Published private(set) var notice: TrainingPracticeNotice?
     @Published private(set) var pocketRequestID: UUID?
     @Published var cameraMode: AngleTrainingScene.CameraMode
@@ -66,6 +72,11 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
     @Published private(set) var nextQuestionReady = false
     private var teachingActive = false
     private var repository: (any ThreeBallPracticeRepository)?
+    private lazy var writes = TrainingPracticeWriteQueue { [weak self] in
+        guard let self else { return }
+        self.objectWillChange.send()
+        self.updateTeachingStrokeCamera(locked: self.isBusy)
+    }
     private var generation = UUID()
     private var work: Task<Void, Never>?
     private var draftSave: Task<Void, Never>?
@@ -85,6 +96,7 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
     private var shotCamera: CameraRig.PerspectiveState?
     private var pendingPremium = false
     private var pendingShot: ThreeBallShot?
+    private var pendingShotCameraPlan: ShotCameraTransitionPlan?
     private var settingsReturnPhase: Phase?
     private var activeSince: Date?
     private enum UpgradeIntent { case strike, next, restart }
@@ -175,6 +187,16 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
     var selectableBalls: [SCNNode] { [] }
     var isDragging: Bool { geometryReference.dragging }
     var currentPlayerAim: SCNVector3? { solvedAim ?? record?.current.map { AccuracyTipSelector.referenceDirection($0.board) } }
+    private let cameraDecision = TeachingCameraDecisionState()
+    var teachingCameraDecision: TeachingCameraDecisionState? { cameraDecision }
+    var teachingCameraDecisionInput: TeachingCameraDecisionInput? {
+        guard let question = record?.current else { return nil }
+        return .init(scene: scene, choices: [question.id.uuidString, String(question.stage),
+                                            String(question.plannedPocket ?? -1)])
+    }
+    var teachingCameraDecisionReady: Bool { record?.current?.plannedPocket != nil && currentPlayerAim != nil }
+    var teachingCameraDecisionEnabled: Bool { phase == .aiming && !isReplaying }
+    var teachingCameraDecisionResolvedAim: SCNVector3? { currentPlayerAim }
     var input: SeparationInput { record?.draftInput ?? .init() }
     var velocity: Double {
         get { Double(input.velocity) }
@@ -191,11 +213,11 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         guard next.isValid else { return }
         record?.draftInput = next; redrawCue(); scheduleSave()
     }
-    var isBusy: Bool { [.preparing, .playing, .saveFailed].contains(phase) }
+    var isBusy: Bool { writes.isWaiting || [.preparing, .playing, .saveFailed].contains(phase) }
     var permitsTemporaryTopDown: Bool { !isBusy }
-    var canAdjust: Bool { phase == .aiming && !temporaryTopDownActive && !cameraTransitionBusy }
-    var canRetry: Bool { ((phase == .result && record?.latestShot != nil) || (phase == .aiming && record?.canRetryPreviousStage == true)) && !temporaryTopDownActive && !cameraTransitionBusy }
-    var canPlayback: Bool { (phase == .result || phase == .aiming) && (record?.latestShot != nil || record?.canRetryPreviousStage == true) && !temporaryTopDownActive && !cameraTransitionBusy }
+    var canAdjust: Bool { !writes.isWaiting && phase == .aiming && !temporaryTopDownActive && !cameraTransitionBusy }
+    var canRetry: Bool { !writes.isWaiting && ((phase == .result && record?.latestShot != nil) || (phase == .aiming && record?.canRetryPreviousStage == true)) && !temporaryTopDownActive && !cameraTransitionBusy }
+    var canPlayback: Bool { !writes.isWaiting && (phase == .result || phase == .aiming) && (record?.latestShot != nil || record?.canRetryPreviousStage == true) && !temporaryTopDownActive && !cameraTransitionBusy }
     var shouldFinish: Bool {
         record.map { $0.status != .active || (!$0.configuration.freePractice && $0.totalProcessed >= 15) } == true
             || limiter.isLimitReached
@@ -229,9 +251,23 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
     func attach(repository: any ThreeBallPracticeRepository) {
         guard self.repository == nil else { return }
         self.repository = repository
+        restorePractice()
+    }
+    func retryRecovery() {
+        guard recoveryIssue == .readFailed else { return }
+        restorePractice()
+    }
+    private func restorePractice() {
+        guard let repository else { return }
         do {
             let fingerprint = try ThreeBallBank.currentFingerprint()
-            record = try repository.resumable(is3D: initialView3D, compatible: { $0.bankFingerprint == fingerprint })
+            let result = try repository.recovery(is3D: initialView3D, compatible: { $0.bankFingerprint == fingerprint })
+            recoveryIssue = nil; message = nil; record = result.candidate
+            if record == nil, let rejected = result.rejectedCandidate {
+                record = rejected; recoveryIssue = .cannotContinue; phase = .settings
+                cameraMode = (rejected.presentation?.current.is3D ?? rejected.is3D) ? .perspective3D : .topDown2D
+                return
+            }
             let preferred = (defaults === UserDefaults.standard ? TablePreferencesStore.shared : TablePreferencesStore(defaults: defaults)).beginTraining(.threeBall, source3D: record?.is3D ?? initialView3D)
             if record?.presentation == nil, record != nil {
                 record?.presentation = .init(is3D: record?.is3D ?? preferred, legacyConsumed: Set(record?.consumed.keys.map { $0 } ?? []))
@@ -239,22 +275,23 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
             cameraMode = (record?.presentation?.current.is3D ?? preferred) ? .perspective3D : .topDown2D
             if let id = record?.current?.id, record?.presentation?.receipts[id] == nil,
                record?.presentation?.legacyConsumed.contains(id) != true { _ = limiter.reserve(questionID: id, admitted: true) }
-            if var saved = record, saved.bankFingerprint != (try ThreeBallBank.currentFingerprint()) {
-                saved.status = .ended
-                try repository.save(saved)
-                record = nil
-                message = "三球题库已更新，请重新开始；已有训练记录已保留。"
-            }
+
             shotPoses = record.map { decodePoses($0.initialPoses) }
             if let record, !record.isCompatible {
                 throw SeparationQuestionGenerator.Failure.incompatible
             }
             phase = record == nil ? .settings : (record?.showingResult == true ? .result : .aiming)
             accountForSavedAttempts(); activeSince = Date()
-        } catch { message = error.localizedDescription; phase = .settings }
+        } catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "threeBall.restore")
+            recoveryIssue = .readFailed; phase = .settings
+        }
     }
     func start(_ configuration: SceneTrainingConfiguration, prepared: ThreeBallQuestionPreparer.Prepared) {
-        guard let repository else { return }
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.start(configuration, prepared: prepared) }; return
+        }
+        guard recoveryIssue != .readFailed, let repository else { return }
         guard limiter.isPremium || (!configuration.freePractice && !limiter.isLimitReached) else {
             needsSubscription = true; return
         }
@@ -268,7 +305,7 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
                 message = limiter.quotaError; needsSubscription = limiter.isLimitReached; return
             }
             var records = [next]
-            if var old = record, old.status == .active { old.status = .ended; records.insert(old, at: 0) }
+            if var old = record, old.status == .active, old.isCompatible { old.status = .ended; records.insert(old, at: 0) }
             do { try repository.saveAtomically(records) }
             catch {
                 limiter.release(questionID: id)
@@ -276,10 +313,13 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
                 throw error
             }
             if let oldID = record?.current?.id { limiter.release(questionID: oldID) }
-            invalidate(); record = next; phase = .aiming; solvedAim = nil
+            invalidate(); record = next; phase = .aiming; solvedAim = nil; recoveryIssue = nil; message = nil
             shotPoses = nil; shotCamera = nil; activeSince = Date(); settingsReturnPhase = nil
             if builtScene { installQuestion() }
-        } catch { message = error.localizedDescription }
+        } catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "threeBall.start")
+            message = "未能开始练习，请重试。"
+        }
     }
     func setupScene() {
         guard !builtScene else { resumeTeachingActivity(); return }
@@ -301,6 +341,11 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         if let shotPoses { scene.restoreBallPoses(shotPoses) }
     }
     private func installQuestion() {
+        // Initial pose checkpoint and automatic stage advance are one action.
+        // Queuing the checkpoint alone would drop the subsequent stage action.
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.installQuestion() }; return
+        }
         guard let question = record?.current else { return }
         let referenceDraft = record?.geometricReference
         defer { if let referenceDraft { geometryReference.restore(referenceDraft); if phase == .result { geometryReference.complete() } } }
@@ -317,7 +362,8 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         else { phase = .aiming; drawActual(showsObjectRoute: false, presentation: .historical); redrawCue() }
         refreshObservationCameraContext()
         scene.discardSavedPerspectiveView()
-        if is3D { requestPlayerView(.thirdPerson, animated: false, resetThirdPerson: true) }
+        scheduleTeachingQuestionCameraEntry()
+        resetTeachingCameraDecision()
         activeSince = Date(); refreshNextQuestion()
         if record?.canAdvanceStage == true { advanceStage() }
     }
@@ -344,7 +390,8 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
             targetBall: target, pocketIndex: question.board.pocketIndex, surfaceY: scene.surfaceY)
         scene.updateVisualization(cueBall: cue, targetBall: target, pocket: pocket,
             showAngleAnnotations: false, showOverlapMarkers: false, showLineLabels: false,
-            showStrikeLine: true, showPocketLine: true, showDiagramAngle: false, showGhostBall: true)
+            showStrikeLine: true, showPocketLine: true, showDiagramAngle: false, showGhostBall: true,
+            pocketLineExtent: .targetBall)
     }
     private func points(_ line: [SeparationTrajectory.Point]) -> [SCNVector3] {
         line.map { .init($0.position.x, scene.surfaceY + BallPhysics.radius, $0.position.z) }
@@ -396,7 +443,8 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
                         self.notice = .init(text: TrainingPracticeNotice.cannotPot)
                     } else { self.notice = feedback }
                 } else {
-                    self.message = "中杆参考轨迹未能生成：" + error.localizedDescription
+                    PracticeRecoveryDiagnostics.record(error, stage: "threeBall.reference")
+                    self.message = "参考轨迹暂时无法生成，可重试或继续练习。"
                 }
             }
         }
@@ -455,30 +503,38 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         checkpointTime(); activeSince = nil
         phase = .preparing; message = nil
         work = Task {
-            let worker = Task.detached(priority: .userInitiated) { () throws -> ThreeBallShot in
+            let worker = Task.detached(priority: .userInitiated) { () throws -> (ThreeBallShot, ShotCameraTransitionPlan?) in
                 let prediction = try ThreeBallQuestionPreparer.solve(question: question, input: frozen,
                     surfaceY: surface, profile: AccuracyTipSelector.renderedProfile())
-                return try ThreeBallShot(question: question, input: frozen, prediction: prediction, surfaceY: surface)
+                return (try ThreeBallShot(question: question, input: frozen, prediction: prediction, surfaceY: surface),
+                        ShotCameraTransitionPlan.make(prediction: prediction, target: .nominated(ShotInput.targetBallName)))
             }
             do {
-                let shot = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+                let (shot, cameraPlan) = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
                 guard !Task.isCancelled, token == generation, question.id == record?.current?.id else { return }
                 var submission = shot
                 submission.playsStroke = animate
                 submission.physical.presentation = .init(view: .init(is3D: is3D),
                     observed: record?.presentation?.observed[question.id] ?? [], premium: pendingPremium)
                 pendingShot = submission
+                pendingShotCameraPlan = cameraPlan
                 commitAndPlay()
             } catch {
                 guard token == generation, !Task.isCancelled else { return }
                 phase = .aiming; activeSince = Date()
                 if let feedback = TrainingPracticeNotice.recoverable(error) { notice = feedback }
-                else { message = error.localizedDescription }
+                else {
+                    PracticeRecoveryDiagnostics.record(error, stage: "threeBall.strike")
+                    message = "本杆未能完成，请重试。"
+                }
                 redrawCue()
             }
         }
     }
     private func commitAndPlay() {
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.commitAndPlay() }; return
+        }
         guard let pendingShot, var next = record, let repository else { return }
         checkpointTime(); next.activeSeconds = record?.activeSeconds ?? next.activeSeconds
         next.geometricReference = geometryReference.snapshot
@@ -494,13 +550,17 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         if is3D { next.shotBookmark = scene.cameraRig?.trainingBookmark() }
         do { try repository.save(next) }
         catch LocalThreeBallPracticeRepository.Failure.oversizedRecord {
-            self.pendingShot = nil; phase = .aiming; activeSince = Date()
+            self.pendingShot = nil; pendingShotCameraPlan = nil; phase = .aiming; activeSince = Date()
             message = "本题的轨迹记录过大，请调整打点或力度后重试；尚未扣除题数。"; return
         }
         catch { phase = .saveFailed; message = "未能保存本杆，请重试保存；尚未扣除题数。"; return }
-        record = next; self.pendingShot = nil; accountForSavedAttempts()
+        let cameraPlan = pendingShotCameraPlan
+        record = next; self.pendingShot = nil; pendingShotCameraPlan = nil; accountForSavedAttempts()
         refreshNextQuestion()
         if pendingShot.isTrajectoryOnly {
+            beginTeachingRollingCamera(aim: pendingShot.direction.vector, replaying: false, automaticPlan: cameraPlan, waitsForSettlement: true)
+            let settlement = scene.cameraRig?.takeOrdinaryShotCameraSettlement()
+            defer { scene.cameraRig?.completeOrdinaryShotCameraSettlement(settlement) }
             scene.hideCueStick(); drawActual(); phase = .result; activeSince = Date()
             refreshObservationCameraContext()
             if record?.canAdvanceStage == true { advanceStage() }
@@ -513,10 +573,10 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
                 aimDirection: pendingShot.direction.vector)
         }
         drawActual(); scene.isPaused = false
-        play(pendingShot)
+        play(pendingShot, automaticPlan: cameraPlan)
     }
     func retrySave() { guard phase == .saveFailed else { return }; commitAndPlay() }
-    private func play(_ shot: ThreeBallShot) {
+    private func play(_ shot: ThreeBallShot, automaticPlan: ShotCameraTransitionPlan? = nil) {
         checkpointTime(); activeSince = nil
         phase = .playing
         if !isReplaying { record?.showingResult = true; _ = save() }
@@ -558,11 +618,14 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
             rehearsalEnabled: false,
             clearanceProbe: { playback.allBallCentersByName(at: Float($0)) }) { [weak self] in
             guard let self, self.generation == token, self.phase == .playing else { return }
-            self.beginTeachingRollingCamera(aim: shot.direction.vector, replaying: self.isReplaying)
+            self.beginTeachingRollingCamera(aim: shot.direction.vector, replaying: self.isReplaying,
+                                             automaticPlan: automaticPlan,
+                                             waitsForSettlement: automaticPlan.map { $0.time >= shot.duration } == true)
             var actions: [(SCNNode, SCNAction)] = []
             for (node, name) in self.playbackNodes {
                 if let node, let action = playback.action(for: node, ballName: name, removeOnPocket: false,
-                                                          maxSimTime: playback.duration) { actions.append((node, action)) }
+                                                          maxSimTime: playback.duration,
+                                                          onSimulationTimeApplied: self.scene.cameraRig?.ordinaryShotCameraTimeObserver(ballName: name)) { actions.append((node, action)) }
             }
             guard !actions.isEmpty else { self.completedPlayback(token); return }
             var remaining = actions.count
@@ -579,14 +642,22 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         }
     }
     private func completedPlayback(_ token: UUID) {
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.completedPlayback(token) }; return
+        }
         guard token == generation else { return }
         if isReplaying { stopPlayback(); return }
+        let settlement = scene.cameraRig?.takeOrdinaryShotCameraSettlement()
+        defer { scene.cameraRig?.completeOrdinaryShotCameraSettlement(settlement) }
         scene.railInventory.finishPlayback()
         scene.hideCueStick(); phase = .result; activeSince = Date(); refreshObservationCameraContext()
         record?.finalPoses = encodePoses(scene.captureBallPoses())
         if save(), record?.canAdvanceStage == true { advanceStage() }
     }
     func retry() {
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.retry() }; return
+        }
         guard canRetry, permitted(), var next = record, let repository else { return }
         checkpointTime(); next.activeSeconds = record?.activeSeconds ?? next.activeSeconds
         next.retryLastStroke()
@@ -603,6 +674,9 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         redrawCue(); geometryReference.restore(); _ = save()
     }
     func replayLastShot() {
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.replayLastShot() }; return
+        }
         guard canPlayback, save(), var replayRecord = record else { return }
         let state = (phase, scene.allBallNodes.mapValues(BallDisplay.init), scene.railInventory.snapshot())
         invalidate(); replayReturn = state; replayCamera.begin(in: scene)
@@ -690,6 +764,9 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         }
     }
     private func advanceStage() {
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.advanceStage() }; return
+        }
         checkpointTime()
         guard var next = record, let repository else { return }
         do {
@@ -698,9 +775,13 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
             invalidate(); clearReference(); record = next
             shotPoses = decodePoses(next.initialPoses); shotCamera = nil; solvedAim = nil; highlightedQuestionID = nil
             installQuestion()
-        } catch { message = error.localizedDescription }
+        } catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "threeBall.saveAction")
+            message = "操作尚未保存，请重试。"
+        }
     }
     func next() {
+        guard !writes.isWaiting else { return }
         guard phase == .result else { return }
         if record?.canAdvanceStage == true { advanceStage(); return }
         limiter.refreshDay()
@@ -711,23 +792,37 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         checkpointTime(); activeSince = nil
         invalidate(); let token = generation; phase = .preparing; message = nil
         if let prepared = request.prepared {
-            // Ready questions advance synchronously: no second solver and no loading-frame round trip.
-            do { try installNextQuestion(prepared, request: request, token: token) }
-            catch { phase = .result; activeSince = Date(); message = error.localizedDescription }
+            // Reuse the prepared question; only write admission may suspend.
+            submitWrite { [weak self] in guard let self else { return };
+                do { try self.installNextQuestion(prepared, request: request, token: token) }
+                catch { self.activeSince = Date(); self.handleNextFailure(error) }
+            }
         } else {
             work = Task { [weak self] in
                 do {
                     let prepared = try await request.task.value
                     guard !Task.isCancelled, let self, self.generation == token else { return }
-                    try self.installNextQuestion(prepared, request: request, token: token)
+                    guard let repository = self.repository else { return }
+                    try await repository.withTrainingWriteAccess {
+                        try self.installNextQuestion(prepared, request: request, token: token)
+                    }
                 } catch {
                     guard !Task.isCancelled, let self, self.generation == token else { return }
                     self.phase = .result; self.activeSince = Date()
                     if self.shouldFinish { self.finish(); return }
                     guard self.permitted(newQuestion: true) else { self.discardNextQuestion(); return }
-                    if !(error is CancellationError) { self.message = error.localizedDescription }
+                    if !(error is CancellationError) { self.handleNextFailure(error) }
                 }
             }
+        }
+    }
+    private func handleNextFailure(_ error: Error) {
+        PracticeRecoveryDiagnostics.record(error, stage: "threeBall.next")
+        if let failure = error as? SeparationQuestionGenerator.Failure, case .incompatible = failure {
+            recoveryIssue = .cannotContinue
+            settingsReturnPhase = .result; phase = .settings; message = nil
+        } else {
+            phase = .result; message = "暂时无法进入下一题，请重试。"
         }
     }
     private func installNextQuestion(_ prepared: ThreeBallQuestionPreparer.Prepared,
@@ -773,6 +868,9 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         record = next; shotPoses = nil; shotCamera = nil; solvedAim = nil; installQuestion()
     }
     func finish() {
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.finish() }; return
+        }
         guard !isBusy else { return }
         discardNextQuestion()
         checkpointTime()
@@ -780,7 +878,10 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         next.status = !next.configuration.freePractice && next.totalProcessed >= 15 ? .completed : .ended
         next.updatedAt = Date()
         do { try repository?.save(next); record = next; if let id = next.current?.id { limiter.release(questionID: id) }; invalidate(); phase = .summary; activeSince = nil }
-        catch { message = error.localizedDescription }
+        catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "threeBall.finish")
+            message = "练习尚未保存，请重试。"
+        }
     }
     func reviewLastQuestion() {
         if phase == .summary, record?.latestShot != nil { phase = .result; activeSince = Date() }
@@ -850,11 +951,30 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         if let activeSince { record?.activeSeconds += max(0, Date().timeIntervalSince(activeSince)); self.activeSince = Date() }
     }
     @discardableResult private func save() -> Bool {
+        // Rejected restoration is read-only until the user explicitly starts anew.
+        guard !(phase == .settings && recoveryIssue != nil && settingsReturnPhase == nil) else { return false }
         draftSave?.cancel(); checkpointTime()
         record?.geometricReference = geometryReference.snapshot
         guard let record, let repository else { return false }
+        if !repository.hasTrainingWriteAccess {
+            let token = generation
+            // Keep only the immutable checkpoint and repository alive after a
+            // page closes. Queued navigation/actions must not retain its scene.
+            writes.submit(using: repository,
+                isCurrent: { [weak self] in self == nil || self?.generation == token }) { [weak self] in
+                if let self { _ = self.save() }
+                else {
+                    do { try repository.save(record) }
+                    catch { PracticeRecoveryDiagnostics.record(error, stage: "practice.finalCheckpoint") }
+                }
+            }
+            return false
+        }
         do { try repository.save(record); return true }
-        catch { message = "未能保存练习，请稍后重试。"; return false }
+        catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "threeBall.save")
+            message = "练习尚未保存，请重试。"; return false
+        }
     }
     private func scheduleSave() {
         draftSave?.cancel()
@@ -863,6 +983,12 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
             self?.save()
         }
     }
+    private func submitWrite(_ body: @escaping () -> Void) {
+        guard let repository else { return }
+        let token = generation
+        writes.submit(using: repository, isCurrent: { [weak self] in self?.generation == token }, body)
+    }
+
     private func accountForSavedAttempts() {
         for receipt in record?.presentation?.receipts.values ?? Dictionary<UUID, TrainingConsumptionReceipt>().values {
             if !limiter.reconcile(receipt) { message = limiter.quotaError }
@@ -870,6 +996,17 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
     }
     @discardableResult func switchTrainingView(to is3D: Bool) -> Bool {
         guard !isBusy, !isReplaying, !temporaryTopDownActive, !cameraTransitionBusy else { return false }
+        if let repository, !repository.hasTrainingWriteAccess {
+            let page = preferencePage
+            submitWrite { [weak self] in guard let self else { return };
+                if self.switchTrainingView(to: is3D) {
+                    // The synchronous UI callback returns false while queued.
+                    // Publish its preference only after the durable transition.
+                    TablePreferencesStore.shared.apply(.view3D, value: is3D ? 1 : 0, to: page)
+                }
+            }
+            return false
+        }
         geometryReference.endDrag()
         guard var next = record else { setCameraMode(is3D ? .perspective3D : .topDown2D); return true }
         if self.is3D { next.viewBookmark = scene.cameraRig?.trainingBookmark() }
@@ -879,7 +1016,10 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         next.presentation?.current = .init(is3D: is3D)
         next.presentation?.observe(.init(is3D: is3D), questionID: questionID)
         next.updatedAt = Date()
-        do { try repository?.save(next) } catch { message = error.localizedDescription; return false }
+        do { try repository?.save(next) } catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "threeBall.switchView")
+            message = "视图选择尚未保存，请重试。"; return false
+        }
         record = next
         setCameraMode(is3D ? .perspective3D : .topDown2D)
 
@@ -891,6 +1031,11 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         _ = save()
     }
     private func invalidate(preservingCue: Bool = false) {
+        questionCameraEntry.cancel()
+        cameraDecision.cancel()
+        pendingShotCameraPlan = nil
+        scene.cameraRig?.endP01RollingShot()
+        if writes.isWaiting { writes.cancel() }
         notice = nil
         generation = UUID(); work?.cancel(); work = nil; scene.frameReceipt.cancel()
         // Finish rail cancellation before taking SceneKit's lock: rail callbacks
@@ -938,6 +1083,9 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         else if phase == .aiming || phase == .result { activeSince = Date() }
     }
     func ownerChanged() {
+        questionCameraEntry.cancel()
+        writes.cancel()
+        recoveryIssue = nil; settingsReturnPhase = nil
         if let id = record?.current?.id { limiter.release(questionID: id) }
         discardNextQuestion()
         clearReference()
@@ -948,6 +1096,9 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         message = "账号已切换，请重新开始练习。"
     }
     func selectPocket(at index: Int) {
+        if let repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.selectPocket(at: index) }; return
+        }
         guard canSelectPocket, (0..<6).contains(index), var next = record else { return }
         next.selectPocket(index)
         do {
@@ -956,7 +1107,11 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
             scene.setPracticePocketRoles(current: selectedPocketIndex, next: index)
             scene.confirmRolePocketSelection(at: index)
             topDownContentRevision += 1
-        } catch { message = error.localizedDescription }
+            commitTeachingCameraDecision()
+        } catch {
+            PracticeRecoveryDiagnostics.record(error, stage: "threeBall.saveAction")
+            message = "操作尚未保存，请重试。"
+        }
     }
     func selectTarget(key: String) {}
     func placeFromPalette(_ key: String) {}

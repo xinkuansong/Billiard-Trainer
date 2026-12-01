@@ -2,12 +2,13 @@ import SwiftUI
 
 struct MainTabView: View {
     let ownerKey: String
-    @EnvironmentObject private var router: AppRouter
+    @Environment(AppRouter.self) private var router
     #if DEBUG
     var liveReviewLaunchRequest: LiveReviewLaunchRequest? = nil
     #endif
 
     var body: some View {
+        @Bindable var router = router
         TabView(selection: $router.selectedTab) {
             NavigationStack(path: $router.trainingPath) {
                 TrainingHomeView(ownerKey: ownerKey)
@@ -67,7 +68,8 @@ struct MainTabView: View {
                 }
                 .tag(AppTab.history)
 
-            ProfileView(ownerKey: ownerKey)
+            ProfileTabRoot(ownerKey: ownerKey)
+                .equatable()
                 .tabItem {
                     systemTabLabel(for: .profile)
                 }
@@ -419,15 +421,26 @@ private struct MinimizedTrainingChrome: View {
 
 #Preview("Light") {
     MainTabView(ownerKey: "preview-owner")
-        .environmentObject(AppRouter())
+        .environment(AppRouter())
         .environmentObject(AuthState())
         .environmentObject(SubscriptionManager.shared)
 }
 
 #Preview("Dark") {
     MainTabView(ownerKey: "preview-owner")
-        .environmentObject(AppRouter())
+        .environment(AppRouter())
         .environmentObject(AuthState())
         .environmentObject(SubscriptionManager.shared)
         .preferredColorScheme(.dark)
+}
+
+/// Keep parent selection/icon updates outside the profile's Query-owning view.
+/// Account changes rebuild this boundary; ProfileView continues observing its
+/// own account, query, subscription and navigation dependencies.
+private struct ProfileTabRoot: View, Equatable {
+    let ownerKey: String
+
+    var body: some View {
+        ProfileView(ownerKey: ownerKey)
+    }
 }

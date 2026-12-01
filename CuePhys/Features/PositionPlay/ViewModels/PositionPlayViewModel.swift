@@ -89,6 +89,47 @@ final class PositionPlayViewModel: ObservableObject {
     @Published private(set) var temporaryTopDownActive = false
     @Published private(set) var topDownContentRevision = 0
     private var topDownEntrySelection: (target: String?, pocket: Int, cue: SCNVector3)?
+    private var topDownDecisionInput: TeachingCameraDecisionInput?
+    private var dragDecisionInput: TeachingCameraDecisionInput?
+    private(set) var cameraDecisionSubmissionCount = 0
+    private(set) var lastCameraDecisionReason: TeachingCameraDecisionState.Reason?
+    private var cameraDecisionActionDepth = 0
+    private var lastCameraDecisionInput: TeachingCameraDecisionInput?
+    var practiceCameraDecisionChoices: (() -> [String])?
+    var practiceCameraDecisionReady: (() -> Bool)?
+    var cameraDecisionInput: TeachingCameraDecisionInput {
+        TeachingCameraDecisionInput(scene: scene, choices: [selectedTargetKey ?? "", String(selectedPocketIndex),
+            preferredAimMode.rawValue, aimMode.rawValue, practiceLockedTarget ?? "",
+            String(practiceLockedPocket ?? -1), String(continuationPocketIndex ?? -1)]
+            + (practiceCameraDecisionChoices?() ?? []))
+    }
+
+    /// Called only at an explicit completed choice/edit, never from prediction delivery.
+    func commitCameraDecision(from before: TeachingCameraDecisionInput, force: Bool = false,
+                              reason: TeachingCameraDecisionState.Reason = .selection) {
+        let input = cameraDecisionInput
+        guard force || (input != before && input != lastCameraDecisionInput) else { return }
+        guard !authoringSuspended, !isPlaying, let rig = p01SelectionCamera else { return }
+        lastCameraDecisionInput = input
+        p01TargetCameraSelection = nil
+        guard practiceCameraDecisionReady?() != false,
+              aimMode == .free || selectedTargetKey != nil,
+              let cue = scene.cueBallNode, !cue.isHidden else { return }
+        let target = selectedTargetKey.flatMap { scene.allBallNodes[$0] }.flatMap { $0.isHidden ? nil : $0 }
+        let resolved = !isComputing ? currentSolvedShotForDisplay.flatMap {
+            $0.prediction.feasible ? $0.prediction.cueStrikeDirection : nil
+        } : nil
+        let aim = resolved ?? (aimMode == .free ? freeAimDir : target.flatMap { p01Bearing(from: cue.position, toward: $0.position) })
+        guard let aim, requestPlayerView(.thirdPerson, aimOverride: aim, resetThirdPerson: true,
+                                        turnPace: .selection120) else { return }
+        cameraDecisionSubmissionCount += 1
+        lastCameraDecisionReason = reason
+        if aimMode == .pocket, let key = selectedTargetKey, resolved == nil {
+            p01TargetCameraSelection = .init(target: key, cameraRevision: rig.twoViewRequestRevision,
+                returnToThirdPerson: true, decisionInput: input)
+        }
+    }
+
     private var mergedEditNeedsCamera = false
     private var surfaceSelectionNeedsCamera = false
     private var pendingCameraTarget: String?
@@ -99,6 +140,7 @@ final class PositionPlayViewModel: ObservableObject {
         var preservesVisiblePose = false
         var needsAlignment = true
         var returnToThirdPerson = false
+        var decisionInput: TeachingCameraDecisionInput?
     }
     private var p01TargetCameraSelection: P01TargetCameraSelection?
     #if DEBUG
@@ -193,9 +235,9 @@ final class PositionPlayViewModel: ObservableObject {
         if aimMode == .free { return freeAimDir }
         if scene.cameraRig?.p01AnchoredTransitions == true {
             guard !isComputing, let solved = currentSolvedShotForDisplay, solved.prediction.feasible else { return nil }
-            return solved.prediction.aimDirection
+            return solved.prediction.cueStrikeDirection
         }
-        return solvedShot?.prediction.aimDirection
+        return solvedShot?.prediction.cueStrikeDirection
     }
 
     /// Keep camera controls usable while the player is still choosing a ball and pocket.
@@ -276,15 +318,36 @@ final class PositionPlayViewModel: ObservableObject {
               rig.beginTemporaryTopDown(aim: aim) else { return }
         if rig.usesMergedCamera {
             cancelPendingSelectionCamera()
+            p01TargetCameraSelection = nil
+            topDownDecisionInput = cameraDecisionInput
             topDownEntrySelection = (selectedTargetKey, selectedPocketIndex, scene.cueBallNode?.position ?? SCNVector3Zero)
         }
         temporaryTopDownActive = true
+    }
+
+    func cancelTemporaryTopDown() {
+        guard scene.cameraRig?.usesP01Camera == true else { endTemporaryTopDown(); return }
+        topDownDecisionInput = nil; topDownEntrySelection = nil; dragDecisionInput = nil
+        cancelPendingSelectionCamera(); p01TargetCameraSelection = nil
+        guard temporaryTopDownActive else { return }
+        scene.cameraRig?.endTemporaryTopDown()
+        temporaryTopDownActive = false
     }
 
     func endTemporaryTopDown() {
         guard temporaryTopDownActive else { return }
         scene.cameraRig?.endTemporaryTopDown()
         temporaryTopDownActive = false
+        if scene.cameraRig?.usesP01Camera == true, !isBreakMode, !isSequenceMode, !isFormationEditing,
+           let entry = topDownDecisionInput {
+            topDownDecisionInput = nil
+            topDownEntrySelection = nil
+            cancelPendingSelectionCamera()
+            commitCameraDecision(from: entry, reason: .temporaryEdit)
+            if cameraDecisionInput != entry, !authoringSuspended { recompute() }
+            return
+        }
+        topDownDecisionInput = nil
         if scene.cameraRig?.usesMergedCamera == true, let entry = topDownEntrySelection {
             topDownEntrySelection = nil
             let cue = scene.cueBallNode?.position ?? SCNVector3Zero
@@ -313,6 +376,7 @@ final class PositionPlayViewModel: ObservableObject {
         }
         guard cameraMode == .perspective3D, !isPlaying, !temporaryTopDownActive,
               let rig = scene.cameraRig, rig.usesSurfaceCamera || rig.usesP01Camera else { return }
+        p01TargetCameraSelection?.preservesVisiblePose = true
         cancelPendingSelectionCamera()
         scene.discardSavedPerspectiveView()
         refreshObservationCameraContext()
@@ -322,7 +386,8 @@ final class PositionPlayViewModel: ObservableObject {
 
     @discardableResult
     func requestPlayerView(_ view: CameraRig.PlayerView, focusTarget: Bool = false,
-                           aimOverride: SCNVector3? = nil, animated: Bool = true, resetThirdPerson: Bool = false) -> Bool {
+                           aimOverride: SCNVector3? = nil, animated: Bool = true, resetThirdPerson: Bool = false,
+                           turnPace: P01CameraMotion.TurnPace? = nil) -> Bool {
         if canObserveRollingShot, let rig = scene.cameraRig {
             let accepted = rig.selectP01RollingView(view == .firstPerson ? .firstPerson : .thirdPerson,
                 animated: animated && !UIAccessibility.isReduceMotionEnabled, resetThirdPerson: resetThirdPerson)
@@ -356,7 +421,8 @@ final class PositionPlayViewModel: ObservableObject {
         let accepted = scene.cameraRig?.enterPlayerView(view, cue: cue.position, aim: aim,
             duration: duration, focus: target, surfaceTravel: isBreakMode ? 1 : 0.5, resetThirdPerson: resetThirdPerson,
             strikeOverride: geometricStrike,
-            addressOverride: addressOverride) == true
+            addressOverride: addressOverride, turnPace: turnPace) == true
+        if accepted { p01TargetCameraSelection?.preservesVisiblePose = true }
         if accepted, p01TargetCameraSelection?.needsAlignment == false { p01TargetCameraSelection = nil }
         cameraTransitionBusy = accepted && scene.cameraRig?.isTransitioning == true && scene.cameraRig?.usesP01Camera != true
         return accepted
@@ -465,7 +531,7 @@ final class PositionPlayViewModel: ObservableObject {
             // The visible geometric address may already belong to a newer target
             // while the previous physical prediction is still in flight.
             if let lastAimDirection { freeAimDir = lastAimDirection }
-            else if let solved = solvedShot, !solved.shot.isFree { freeAimDir = solved.prediction.aimDirection }
+            else if let solved = solvedShot, !solved.shot.isFree { freeAimDir = solved.prediction.cueStrikeDirection }
         }
         let changed = aimMode != .free || temporaryFreeReason != reason
         temporaryFreeReason = reason
@@ -507,7 +573,7 @@ final class PositionPlayViewModel: ObservableObject {
         defer { selectionChangeDepth -= 1; recompute() }
         if mode == .free {
             if let lastAimDirection { freeAimDir = lastAimDirection }
-            else if let solved = solvedShot, !solved.shot.isFree { freeAimDir = solved.prediction.aimDirection }
+            else if let solved = solvedShot, !solved.shot.isFree { freeAimDir = solved.prediction.cueStrikeDirection }
             preferredAimMode = .free
             temporaryFreeReason = nil
             aimMode = .free
@@ -620,11 +686,21 @@ final class PositionPlayViewModel: ObservableObject {
     /// Redraw presentation from the current result without changing or re-solving the shot.
     func refreshShotAssistVisibility() {
         breakRunner?.showsAimAssist = showsShotAssists
-        guard !isPlaying, !isSequenceMode else { return }
+        guard !isPlaying else { return }
+        if isSequenceMode {
+            guard !isSequencePlaying else { return }
+            clearTrajectory()
+            // Repaint only the frozen step whose opening board is still on screen.
+            // A completed shot must never return as a new prediction after a menu change.
+            if let solved = solvedShot, matchesCurrentBoard(solved.before) {
+                drawTrajectory(solved.prediction, previewShot: solved.shot)
+            }
+            return
+        }
         clearTrajectory()
         guard !isBreakMode else { return }
         freeAimGeometryInput = nil
-        if showsShotAssists {
+        if showsShotAssists || scene.tablePreferences?.ghostBallStyle != nil {
             let solved = currentSolvedShotForDisplay
             if let solved { drawTrajectory(solved.prediction) }
             if aimMode == .free {
@@ -1069,6 +1145,7 @@ final class PositionPlayViewModel: ObservableObject {
     }
 
     private func loadBoard(_ snapshot: BoardSnapshot, alreadyOnTable: Bool) {
+        lastCameraDecisionInput = nil
         guard !isPlaying, !snapshot.onTable.isEmpty else { return }
         authoringInitialReturn = nil
         isViewingAuthoringInitial = false
@@ -1316,7 +1393,9 @@ final class PositionPlayViewModel: ObservableObject {
     }
 
     /// 从球库把一颗球放上桌（自动找一个空位）。
-    func placeFromPalette(_ key: String) {
+    func placeFromPalette(_ key: String, submitsCameraDecision: Bool = true) {
+        let before = cameraDecisionInput
+        defer { if submitsCameraDecision { commitCameraDecision(from: before) } }
         guard !isPlaying, !isSequenceMode, withinTargetBallCap(adding: key) else { return }
         let pos = freeNormalizedSlot()
         place(key: key, normalized: pos, cuePose: .reseat)
@@ -1325,6 +1404,8 @@ final class PositionPlayViewModel: ObservableObject {
 
     /// 从球库把一颗球放到指定世界坐标（拖拽落点）。落点会被钳制在台面且不与其它球重叠。
     func placeFromPalette(_ key: String, atWorld world: SCNVector3) {
+        let before = cameraDecisionInput
+        defer { commitCameraDecision(from: before) }
         guard !isPlaying, !isSequenceMode, withinTargetBallCap(adding: key) else { return }
         guard let node = scene.allBallNodes[key] else { return }
         let clamped = clampMultiBall(world, movingNode: node)
@@ -1347,6 +1428,8 @@ final class PositionPlayViewModel: ObservableObject {
 
     /// 把一颗在桌球撤下回库。
     func removeFromTable(_ key: String) {
+        let before = cameraDecisionInput
+        defer { commitCameraDecision(from: before) }
         guard !isPlaying else { return }
         scene.hideBall(key: key)
         if selectedTargetKey == key { selectedTargetKey = nil }
@@ -1425,6 +1508,7 @@ final class PositionPlayViewModel: ObservableObject {
         scene.cancelPocketSelectionFeedback()
         guard !isPlaying, !isSequenceMode else { return }
         boardMemory.save()
+        dragDecisionInput = cameraDecisionInput
         memoryDragging = true
         if cameraMode == .perspective3D, !temporaryTopDownActive, !isBreakMode,
            node === scene.cueBallNode, let rig = scene.cameraRig, rig.p01AnchoredTransitions {
@@ -1462,6 +1546,7 @@ final class PositionPlayViewModel: ObservableObject {
         if heldCue { cancelPendingSelectionCamera() }
         recompute(interactive: true)   // G14：拖球结束后按 idle 0.5s（无新输入）触发求解
         if heldCue { rig?.endP01CueDrag(at: node.simdPosition, animated: !UIAccessibility.isReduceMotionEnabled) }
+        if let before = dragDecisionInput { dragDecisionInput = nil; commitCameraDecision(from: before) }
     }
 
     /// 摆球精调：按屏幕方向移动一颗在桌球一步（默认 0.5mm），经 `clampMultiBall` 钳制。
@@ -1538,6 +1623,14 @@ final class PositionPlayViewModel: ObservableObject {
               !(usesAutomaticPocketFallback && (isBreakMode || isSequenceMode)) else { return false }
         let candidates = Set(onTableKeys.filter { !PositionPlayBall.isCue($0) })
         if let legalAimTargets, !legalAimTargets(candidates).contains(key) { return false }
+        let decisionBefore = cameraDecisionInput
+        let aimBefore = freeAimDir.map { SIMD3<Float>($0) }
+        cameraDecisionActionDepth += 1
+        defer {
+            cameraDecisionActionDepth -= 1
+            commitCameraDecision(from: decisionBefore,
+                force: aimMode == .free && aimBefore != freeAimDir.map { SIMD3<Float>($0) })
+        }
         let previousSelection = selectionSnapshot
         if let rig = p01SelectionCamera, aimMode == .free,
            let target = scene.allBallNodes[key], !target.isHidden {
@@ -1564,13 +1657,6 @@ final class PositionPlayViewModel: ObservableObject {
             scene.cancelPocketSelectionFeedback()
             scene.confirmBallSelection(key: key)
             if aimMode == .pocket { scene.confirmPocketSelection(at: selectedPocketIndex, emitsHaptic: false) }
-            if let camera = p01SelectionCamera, let target = scene.allBallNodes[key], !target.isHidden {
-                let solvedAim = !isComputing && aimMode == .pocket
-                    ? currentSolvedShotForDisplay.flatMap { $0.prediction.feasible ? $0.prediction.aimDirection : nil }
-                    : nil
-                alignP01Camera(toward: target.position, rig: camera, aimOverride: solvedAim)
-                if solvedAim == nil { armP01PocketCamera(target: key, rig: camera) }
-            }
             if !automaticRecommendationEnabled, aimMode == .pocket, selectedPocketIndex < 0 {
                 recompute()
             }
@@ -1586,15 +1672,6 @@ final class PositionPlayViewModel: ObservableObject {
         selectionChangeDepth += 1
         defer {
             selectionChangeDepth -= 1
-            if let camera, let target = scene.allBallNodes[key], !target.isHidden {
-                if !camera.preservesP01SideView {
-                    invalidateTwoViewContextForSelection(from: previousSelection)
-                    alignP01Camera(toward: target.position, rig: camera)
-                } else if aimMode != .pocket || selectedPocketIndex < 0 {
-                    alignP01Camera(toward: target.position, rig: camera)
-                }
-                armP01PocketCamera(target: key, rig: camera)
-            }
             recompute()
             if aimMode == .pocket { scene.confirmPocketSelection(at: selectedPocketIndex, emitsHaptic: false) }
             if camera == nil {
@@ -1625,6 +1702,9 @@ final class PositionPlayViewModel: ObservableObject {
         defer { if temporaryTopDownActive { topDownContentRevision &+= 1 } }
         guard !isPlaying, !isBreakMode, !isSequenceMode, (0..<6).contains(index),
               let cue = scene.cueBallNode, !cue.isHidden else { return }
+        let decisionBefore = cameraDecisionInput
+        cameraDecisionActionDepth += 1
+        defer { cameraDecisionActionDepth -= 1; commitCameraDecision(from: decisionBefore) }
         if let rig = p01SelectionCamera, aimMode == .free, selectionSource != .automatic,
            let key = selectedTargetKey, let target = scene.allBallNodes[key], !target.isHidden {
             selectedPocketIndex = index
@@ -1666,13 +1746,6 @@ final class PositionPlayViewModel: ObservableObject {
         let available = assessment != .unavailable
         if selectedPocketIndex == index, dailyManualSelection,
            (available && aimMode == .pocket || !available && temporaryFreeReason != nil) {
-            if let camera = p01SelectionCamera, aimMode == .pocket {
-                if !isComputing, let solved = currentSolvedShotForDisplay, solved.prediction.feasible {
-                    alignP01Camera(toward: target.position, rig: camera, aimOverride: solved.prediction.aimDirection)
-                } else {
-                    armP01PocketCamera(target: key, rig: camera)
-                }
-            }
             confirmPocketClick(at: index)
             return
         }
@@ -1681,14 +1754,6 @@ final class PositionPlayViewModel: ObservableObject {
         defer {
             selectionChangeDepth -= 1
             let camera = p01SelectionCamera
-            if let camera {
-                if !camera.preservesP01SideView { invalidateTwoViewContextForSelection(from: previousSelection) }
-                if aimMode == .pocket { armP01PocketCamera(target: key, rig: camera) }
-                else if temporaryFreeReason != nil {
-                    p01TargetCameraSelection = .init(target: key, cameraRevision: camera.twoViewRequestRevision,
-                                                     preservesVisiblePose: true)
-                }
-            }
             recompute()
             confirmPocketClick(at: index)
             if camera == nil {
@@ -1716,31 +1781,14 @@ final class PositionPlayViewModel: ObservableObject {
     }
 
     private func alignFreeSelection(toward point: SCNVector3, rig: CameraRig) {
-        alignP01Camera(toward: point, rig: rig)
+        if let cue = scene.cueBallNode, let aim = p01Bearing(from: cue.position, toward: point) { freeAimDir = aim }
         closeupGate.noteAimChanged()
         recompute()
-    }
-
-    private func alignP01Camera(toward point: SCNVector3, rig: CameraRig, aimOverride: SCNVector3? = nil) {
-        guard let cue = scene.cueBallNode, !cue.isHidden,
-              let aim = aimOverride ?? p01Bearing(from: cue.position, toward: point) else { return }
-        cancelPendingSelectionCamera()
-        p01TargetCameraSelection = nil
-        if aimMode == .free { freeAimDir = aim }
-        let strike = CueStroke.strikePosition(cue: cue.position, aim: aim, spinX: spinX, spinY: spinY)
-        rig.alignP01Selection(cue: cue.position, strike: strike, aim: aim, reuseAddress: aimOverride != nil)
     }
 
     private func p01Bearing(from cue: SCNVector3, toward point: SCNVector3) -> SCNVector3? {
         let delta = SCNVector3(point.x - cue.x, 0, point.z - cue.z)
         return delta.length() > 0.00001 ? delta.normalized() : nil
-    }
-
-    private func armP01PocketCamera(target: String, rig: CameraRig) {
-        guard aimMode == .pocket, selectedTargetKey == target, selectedPocketIndex >= 0 else { return }
-        cancelPendingSelectionCamera()
-        p01TargetCameraSelection = .init(target: target, cameraRevision: rig.twoViewRequestRevision,
-                                         preservesVisiblePose: rig.preservesP01SideView)
     }
 
     private func confirmPocketClick(at index: Int) {
@@ -1791,7 +1839,11 @@ final class PositionPlayViewModel: ObservableObject {
         let gate = AimCloseupGate()
         gate.onSnapshotChange = { [weak self] snap in
             guard let self else { return }
-            self.closeupSnapshot = self.showsShotAssists ? snap : nil
+            var current = snap
+            current?.ghost = nil
+            current?.contactMarker = nil
+            current?.idealLine = nil
+            self.closeupSnapshot = self.showsShotAssists ? current : nil
         }
         return gate
     }()
@@ -1958,33 +2010,54 @@ final class PositionPlayViewModel: ObservableObject {
             freeAimGeometryInput = input
         }
 
-        guard showsShotAssists else {
-            scene.setIdealObjectLine(nil)
+        scene.setIdealObjectLine(nil)
+        // A geometric ray remains useful for input proximity, but never supplies a predicted ghost.
+        guard !isComputing, let solved = currentSolvedShotForDisplay else {
             scene.ghostBallNode?.isHidden = true
             scene.hideContactDot()
-            closeupSnapshot = nil
+            closeupSnapshot?.ghost = nil
+            closeupSnapshot?.contactMarker = nil
+            closeupSnapshot?.cueSolidPath = []
+            closeupSnapshot?.cueDashedPath = []
             return
         }
-        if let contact = freeAimContact, let ghost = scene.ghostBallNode,
-           let targetNode = scene.allBallNodes[contact.targetKey] {
-            ghost.position = SCNVector3(contact.ghost.x, surfaceY + r, contact.ghost.z)
-            ghost.isHidden = false
-            // 重叠标注 L0（T-P18-42）：假想球圈 + 接触点绿点成对出现。
-            scene.updateContactDot(ghostCenter: ghost.position, targetCenter: targetNode.position)
-            if showsIdealDirection {
-                scene.setIdealObjectLine(IdealObjectDirection.preview(
-                    target: CGPoint(x: CGFloat(targetNode.position.x), y: CGFloat(targetNode.position.z)),
-                    ghost: CGPoint(x: CGFloat(ghost.position.x), y: CGFloat(ghost.position.z)))?.line,
-                                         detail: scene.effectiveTrajectoryDetail)
+        if var snapshot = closeupSnapshot {
+            // Keep the existing near/input visibility gate; only replace its allowed material.
+            if scene.effectiveTrajectoryDetail == .minimal {
+                let end = TrajectoryRenderer.directionLineEnd(cue: cue.position, direction: solved.prediction.cueStrikeDirection, scene: scene)
+                snapshot.aimLine = .init(start: CGPoint(x: CGFloat(cue.position.x), y: CGFloat(cue.position.z)),
+                    end: CGPoint(x: CGFloat(end.x), y: CGFloat(end.z)))
+                snapshot.cueSolidPath = []; snapshot.cueDashedPath = []
             } else {
-                scene.setIdealObjectLine(nil)
+                let route = solved.prediction.cueRouteSections
+                snapshot.aimLine = nil
+                snapshot.cueSolidPath = route.solid.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.z)) }
+                snapshot.cueDashedPath = route.dashed.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.z)) }
             }
-        } else {
-            scene.setIdealObjectLine(nil)
+            closeupSnapshot = showsShotAssists ? snapshot : nil
+        }
+        guard let impact = solved.prediction.firstCueImpact, let ghost = scene.ghostBallNode else {
             scene.ghostBallNode?.isHidden = true
             scene.hideContactDot()
+            closeupSnapshot?.ghost = nil; closeupSnapshot?.contactMarker = nil
+            return
         }
-
+        ghost.position = impact.center
+        ghost.isHidden = false
+        let key = impact.ball == ShotInput.targetBallName ? solved.shot.targetKey : impact.ball
+        if let target = impact.targetCenter ?? scene.allBallNodes[key]?.position {
+            scene.updateContactDot(ghostCenter: impact.center, targetCenter: target)
+        }
+        if var snapshot = closeupSnapshot {
+            snapshot.ghost = CGPoint(x: CGFloat(impact.center.x), y: CGFloat(impact.center.z))
+            if let target = impact.targetCenter ?? scene.allBallNodes[key]?.position {
+                snapshot.focus = CGPoint(x: CGFloat(target.x), y: CGFloat(target.z))
+                snapshot.targetBallNumber = PositionPlayBall.number(for: key)
+                snapshot.contactMarker = CGPoint(x: CGFloat((target.x + impact.center.x) / 2),
+                    y: CGFloat((target.z + impact.center.z) / 2))
+            }
+            closeupSnapshot = showsShotAssists ? snapshot : nil
+        }
     }
 
     /// v23 W3：与假想球/接触点**同源**的近区特写（自由模式），层集按本页实况：
@@ -1994,7 +2067,7 @@ final class PositionPlayViewModel: ObservableObject {
         balls: [(key: String, pos: SCNVector3)], ballRadius r: Float
     ) {
         let extents = tableOuterHalfExtents
-        let result = AimCloseupBuilder.freeAim(
+        var result = AimCloseupBuilder.freeAim(
             cue: CGPoint(x: CGFloat(cue.x), y: CGFloat(cue.z)),
             direction: CGPoint(x: CGFloat(dir.x), y: CGFloat(dir.z)),
             balls: balls.map {
@@ -2010,6 +2083,9 @@ final class PositionPlayViewModel: ObservableObject {
             halfLength: CGFloat(extents.length),
             halfWidth: CGFloat(extents.width),
             previouslyNear: closeupGate.isNear)
+        let end = TrajectoryRenderer.directionLineEnd(cue: cue, direction: dir, scene: scene)
+        result.snapshot?.aimLine = .init(start: CGPoint(x: CGFloat(cue.x), y: CGFloat(cue.z)),
+            end: CGPoint(x: CGFloat(end.x), y: CGFloat(end.z)))
         closeupGate.update(result)
     }
 
@@ -2205,6 +2281,7 @@ final class PositionPlayViewModel: ObservableObject {
     func refreshPracticePresentation() { updatePocketHighlights(); topDownContentRevision &+= 1 }
 
     func clearPracticeAimSelection(preservingTarget: Bool = false) {
+        lastCameraDecisionInput = nil
         guard practiceRequiresExplicitAim, !isPlaying else { return }
         invalidatePendingPredict()
         scene.cancelPocketSelectionFeedback()
@@ -2297,7 +2374,7 @@ final class PositionPlayViewModel: ObservableObject {
         let immediateAimGeometry = adjustingAim && aimMode == .free && cameraMode == .perspective3D
             && !isBreakMode && scene.cameraRig?.p01AnchoredTransitions == true
         if continuousPreview, usesContinuousTrajectoryPreview, !isBreakMode {
-            requestLiveTrajectoryPreview()
+            requestLiveTrajectoryPreview(preservingObservation: !adjustingAim)
             return
         }
         endLiveTrajectoryPreview()
@@ -2314,10 +2391,10 @@ final class PositionPlayViewModel: ObservableObject {
                 if !scene.closeupCuePath.isEmpty { scene.closeupCuePath = [] }
                 if !scene.closeupObjectPaths.isEmpty { scene.closeupObjectPaths = [:] }
             }
-            showGeometryPreviewOnly()
+            showGeometryPreviewOnly(preservingObservation: !adjustingAim)
         } else {
             isComputing = true
-            showGeometryPreviewOnly()
+            showGeometryPreviewOnly(preservingObservation: !adjustingAim)
         }
         solveScheduler.schedule(interactive: interactive, delayOverride: debounceInterval) { [weak self] in
             self?.p01AimSolvePending = false
@@ -2327,7 +2404,7 @@ final class PositionPlayViewModel: ObservableObject {
 
     /// Keep one complete preview on screen while coalescing input into one pending intent.
     /// Unlike discrete selection/board edits, new power/aim samples do not cancel in-flight work.
-    private func requestLiveTrajectoryPreview() {
+    private func requestLiveTrajectoryPreview(preservingObservation: Bool) {
         if !livePreviewActive {
             livePreviewActive = true
             livePreviewEpoch += 1
@@ -2339,8 +2416,12 @@ final class PositionPlayViewModel: ObservableObject {
         isComputing = true
         // Never let a preview (possibly one sample behind) become a playable shot.
         isFeasible = false
-        if aimMode == .free { drawFreeAimPreviewLine() }
-        for node in trajectoryNodes { node.opacity = 0.55 }
+        if aimMode == .free { drawFreeAimPreviewLine(preservingObservation: preservingObservation) }
+        scene.clearResultNodes(nodes: &trajectoryNodes)
+        scene.ghostBallNode?.isHidden = true
+        scene.hideContactDot()
+        scene.setIdealObjectLine(nil)
+        closeupSnapshot = nil
         scheduleLiveTrajectoryPreview()
     }
 
@@ -2380,7 +2461,7 @@ final class PositionPlayViewModel: ObservableObject {
         strokeGeneration = UUID()
         cancelPendingSelectionCamera()
         cancelPowerRelease()
-        endTemporaryTopDown()
+        cancelTemporaryTopDown()
         scene.hideCueStick()
         if isSequenceMode {
             hardStopSequence()
@@ -2426,10 +2507,13 @@ final class PositionPlayViewModel: ObservableObject {
 
     /// G14 拖动中的纯几何预览：保留 `refreshFreeAimOverlay` 刚刷新的假想球/接触点，
     /// 自由模式补一条闭式瞄准线（cue→假想球，空杆延伸到库边）并同步摆杆（C4）；清掉待物理求解的旧轨迹。
-    private func showGeometryPreviewOnly() {
+    private func showGeometryPreviewOnly(preservingObservation: Bool) {
+        scene.ghostBallNode?.isHidden = true
+        scene.hideContactDot()
+        closeupSnapshot = nil
         scene.clearResultNodes(nodes: &trajectoryNodes)
         if aimMode == .free {
-            drawFreeAimPreviewLine()
+            drawFreeAimPreviewLine(preservingObservation: preservingObservation)
         } else {
             scene.setFreeAimPreviewLine(nil)
             if !isPowerDragging, let cue = scene.cueBallNode, !cue.isHidden,
@@ -2442,10 +2526,10 @@ final class PositionPlayViewModel: ObservableObject {
                 if length > 0.000001 {
                     let aim = SCNVector3(dx / length, 0, dz / length)
                     lastAimDirection = aim
-                    scene.ghostBallNode?.position = ghost
-                    scene.ghostBallNode?.isHidden = !showsShotAssists
+                    // The geometric address is provisional; no predicted collision exists yet.
                     presentTargetCue(strike: CueStroke.strikePosition(cue: cue.position,
-                        aim: aim, spinX: spinX, spinY: spinY), aim: aim)
+                        aim: aim, spinX: spinX, spinY: spinY), aim: aim,
+                        preservingObservation: preservingObservation)
                     return
                 }
             }
@@ -2459,7 +2543,7 @@ final class PositionPlayViewModel: ObservableObject {
                 // Power invalidates the trajectory, not the current address.
                 // Reapply through the normal aiming path so strike access and
                 // spin correction still govern whether the cue can be shown.
-                updateCueStickAiming(solved.prediction)
+                updateCueStickAiming(solved.prediction, preservingObservation: preservingObservation)
             } else {
                 scene.hideCueStick()
             }
@@ -2475,19 +2559,14 @@ final class PositionPlayViewModel: ObservableObject {
     }
 
     /// 自由模式闭式瞄准线预览（纯几何，逐帧）：母球 → 首碰假想球（无碰则延伸到库内边界）+ 球杆跟手。
-    private func drawFreeAimPreviewLine() {
+    private func drawFreeAimPreviewLine(preservingObservation: Bool = true) {
         guard aimMode == .free,
               let cue = scene.allBallNodes[PositionPlayBall.cueKey], !cue.isHidden,
               let dir = freeAimDir else {
             scene.hideCueStick()
             return
         }
-        let end: SCNVector3
-        if let contact = freeAimContact {
-            end = SCNVector3(contact.ghost.x, cue.position.y, contact.ghost.z)
-        } else {
-            end = AngleSceneCalculator.rayToInnerRail(from: cue.position, dir: dir)
-        }
+        let end = TrajectoryRenderer.directionLineEnd(cue: cue.position, direction: dir, scene: scene)
         scene.setFreeAimPreviewLine(showsShotAssists ? .init(
             start: CGPoint(x: CGFloat(cue.position.x), y: CGFloat(cue.position.z)),
             end: CGPoint(x: CGFloat(end.x), y: CGFloat(end.z))) : nil)
@@ -2495,7 +2574,7 @@ final class PositionPlayViewModel: ObservableObject {
         lastAimDirection = dir
         if correctCueSpinIfNeeded(aim: dir) { return }
         presentTargetCue(strike: CueStroke.strikePosition(cue: cue.position, aim: dir, spinX: spinX, spinY: spinY),
-                         aim: dir)
+                         aim: dir, preservingObservation: preservingObservation)
     }
 
     /// 去抖到期后的发射口（主线程）：空闲即按**当前**UI 状态起后台求解；在途则只记「末班车」标记。
@@ -2547,7 +2626,7 @@ final class PositionPlayViewModel: ObservableObject {
                     else { self.launchSolveIfIdle() }
                 }
                 if let previewEpoch, self.livePreviewActive,
-                   self.livePreviewEpoch == previewEpoch, !cancellation.isCancelled,
+                   self.livePreviewEpoch == previewEpoch, self.predictGeneration == gen, !cancellation.isCancelled,
                    !self.isPlaying, self.matchesCurrentBoard(before),
                    let resolvedPred, resolvedPred.feasible, resolvedPred.hasFinalTableState {
                     let preview = SolvedShot(before: before, shot: shot, prediction: resolvedPred)
@@ -2558,15 +2637,7 @@ final class PositionPlayViewModel: ObservableObject {
                         self.entryTiming["livePreviewDuringDrag", default: 0] += 1
                     }
                     #endif
-                    if self.predictGeneration != gen {
-                        // Presentation only: never move the cue/camera or publish stale rule facts.
-                        self.drawTrajectory(resolvedPred, previewShot: shot)
-                        for node in self.trajectoryNodes { node.opacity = 0.55 }
-                        self.freeAimGeometryInput = nil
-                        self.refreshFreeAimOverlay()
-                        if self.aimMode == .free { self.drawFreeAimPreviewLine() }
-                        if self.temporaryTopDownActive { self.topDownContentRevision &+= 1 }
-                    }
+
                 }
                 guard self.predictGeneration == gen, !self.isPlaying else { return }
                 self.isComputing = false
@@ -2789,10 +2860,8 @@ final class PositionPlayViewModel: ObservableObject {
 
     private func drawTrajectory(_ p: ShotPrediction, previewShot: PlannedShot? = nil) {
         clearTrajectory()
-        guard showsShotAssists else { return }
         let shot = previewShot ?? solvedShot?.shot
-        // 全量口径（C3 / D2）：objectPath + rim extend + ghost←`.ghost`。
-        // 自由球不显示假想球（与改前一致）。
+        // Both input modes consume the same current prediction and actual cue impact.
         TrajectoryRenderer.draw(
             prediction: p,
             options: .positionPlay,
@@ -2801,12 +2870,17 @@ final class PositionPlayViewModel: ObservableObject {
                 targetKey: shot?.targetKey ?? "",
                 pocket: (shot?.isFree == false) ? shot?.pocket : nil,
                 surfaceY: surfaceY,
-                showGhost: shot.map { !$0.isFree } ?? false
+                showGhost: true,
+                showLines: showsShotAssists
             ),
             scene: scene,
             into: &trajectoryNodes
         )
-        scene.closeupCuePath = DailyCloseupTrajectory.protectedCuePath(p, detail: scene.effectiveTrajectoryDetail)
+        if showsShotAssists, scene.effectiveTrajectoryDetail == .minimal, let cue = p.cuePath.first {
+            scene.closeupCuePath = [cue, TrajectoryRenderer.directionLineEnd(cue: cue, direction: p.cueStrikeDirection, scene: scene)]
+        } else {
+            scene.closeupCuePath = showsShotAssists ? DailyCloseupTrajectory.protectedCuePath(p, detail: scene.effectiveTrajectoryDetail) : []
+        }
     }
 
     private func clearTrajectory() {
@@ -2840,18 +2914,17 @@ final class PositionPlayViewModel: ObservableObject {
 
     // MARK: - Cue stick aiming aid
 
-    private func updateCueStickAiming(_ p: ShotPrediction, resolvingSelection: Bool = false) {
+    private func updateCueStickAiming(_ p: ShotPrediction, resolvingSelection: Bool = false,
+                                    preservingObservation: Bool = false) {
         // The predicted ball path can turn immediately after contact. Keep the
         // manually set shaft direction when its matching prediction arrives.
-        let manualAim = cameraMode == .perspective3D && scene.cameraRig?.p01AnchoredTransitions == true
-            && aimMode == .free && !isSequenceMode ? freeAimDir : nil
         guard !isPlaying, p.feasible,
-              let cue = scene.allBallNodes[PositionPlayBall.cueKey], !cue.isHidden,
-              let aim = manualAim ?? aimDirection(path: p.cuePath, from: cue.position) else {
+              let cue = scene.allBallNodes[PositionPlayBall.cueKey], !cue.isHidden else {
             scene.hideCueStick()
             lastAimDirection = nil
             return
         }
+        let aim = p.cueStrikeDirection
         lastAimDirection = aim
         if correctCueSpinIfNeeded(aim: aim) { return }
         // Establish the P01 connector before the cue-pose refresh publishes its new shaft.
@@ -2860,7 +2933,8 @@ final class PositionPlayViewModel: ObservableObject {
         let from = node?.presentation.transform
         let wasVisible = node?.isHidden == false
         node?.removeAction(forKey: "aimTransition")
-        presentTargetCue(strike: strikePosition(cue: cue.position), aim: aim, resolvingSelection: resolvingSelection)
+        presentTargetCue(strike: strikePosition(cue: cue.position), aim: aim, resolvingSelection: resolvingSelection,
+                         preservingObservation: preservingObservation)
         if pendingCameraTarget != nil, wasVisible, let node, let from, !UIAccessibility.isReduceMotionEnabled {
             let position = node.position, angles = node.eulerAngles
             node.transform = from
@@ -2872,9 +2946,28 @@ final class PositionPlayViewModel: ObservableObject {
         }
     }
 
-    private func presentTargetCue(strike: SCNVector3, aim: SCNVector3, resolvingSelection: Bool = false) {
+    private func presentTargetCue(strike: SCNVector3, aim: SCNVector3, resolvingSelection: Bool = false,
+                                  preservingObservation: Bool = false) {
+        if cameraDecisionActionDepth > 0, let rig = p01SelectionCamera {
+            // Refresh the preview without moving the visible camera before the
+            // completed action submits its single transition from the old pose.
+            _ = rig.updateP01TargetCue(resolved: false, align: false, preservePose: true, animated: false) {
+                scene.updateCueStick(cueBallPosition: strike, aimDirection: aim)
+            }
+            return
+        }
         guard let request = p01TargetCameraSelection, let rig = scene.cameraRig,
               selectedTargetKey == request.target else {
+            if resolvingSelection || preservingObservation,
+               let rig = p01SelectionCamera, rig.preservesP01SideView {
+                // Parameter edits draw a provisional shaft before their prediction
+                // arrives. Both updates retain the player's visible observation;
+                // explicit table/wheel aiming still follows its own input path.
+                _ = rig.updateP01TargetCue(resolved: true, align: true, preservePose: true, animated: false) {
+                    scene.updateCueStick(cueBallPosition: strike, aimDirection: aim)
+                }
+                return
+            }
             scene.updateCueStick(cueBallPosition: strike, aimDirection: aim)
             return
         }
@@ -2882,7 +2975,8 @@ final class PositionPlayViewModel: ObservableObject {
             && currentSolvedShotForDisplay?.shot.selectionContext?.requestedTargetKey == request.target
         let align = resolved && request.needsAlignment && cameraMode == .perspective3D && !temporaryTopDownActive
         let result = rig.updateP01TargetCue(resolved: resolved, align: align,
-            preservePose: request.preservesVisiblePose || rig.twoViewRequestRevision != request.cameraRevision,
+            preservePose: request.preservesVisiblePose || rig.twoViewRequestRevision != request.cameraRevision
+                || request.decisionInput.map { $0 != cameraDecisionInput } == true,
             animated: !UIAccessibility.isReduceMotionEnabled, returnToThirdPerson: request.returnToThirdPerson) {
             scene.updateCueStick(cueBallPosition: strike, aimDirection: aim)
         }
@@ -2899,15 +2993,6 @@ final class PositionPlayViewModel: ObservableObject {
         return CueStroke.strikePosition(cue: cue, aim: aim, spinX: spinX, spinY: spinY)
     }
 
-    private func aimDirection(path: [SCNVector3], from cue: SCNVector3) -> SCNVector3? {
-        for pt in path {
-            let dx = pt.x - cue.x, dz = pt.z - cue.z
-            let d = sqrtf(dx * dx + dz * dz)
-            if d > 0.02 { return SCNVector3(dx / d, 0, dz / d) }
-        }
-        return nil
-    }
-
     // MARK: - Strike (#10 运杆 + 击球)
 
     func play() {
@@ -2919,9 +3004,9 @@ final class PositionPlayViewModel: ObservableObject {
               !isPowerDragging, !isAimWheelDragging,
               let solved = currentSolvedShotForDisplay, solved.prediction.feasible, solved.prediction.hasFinalTableState,
               let recorder = solved.prediction.recorder, solved.prediction.duration > 0.05,
-              let cueNode = scene.allBallNodes[PositionPlayBall.cueKey], !cueNode.isHidden,
-              let aim = lastAimDirection ?? aimDirection(path: solved.prediction.cuePath, from: cueNode.position)
+              let cueNode = scene.allBallNodes[PositionPlayBall.cueKey], !cueNode.isHidden
         else { return }
+        let aim = solved.prediction.cueStrikeDirection
         guard scene.permitsCueStrike(aim:aim,spinX:spinX,spinY:spinY) else {
             statusText = CueStrikeAccess.unavailableMessage
             return
@@ -2947,7 +3032,9 @@ final class PositionPlayViewModel: ObservableObject {
         refreshFreeAimOverlay()                          // 播放时隐藏瞄准手柄/首碰预览
         statusText = "运杆…"
 
-        let strikePos = strikePosition(cue: cueNode.position)
+        lastAimDirection = aim
+        let strikePos = CueStroke.strikePosition(cue: cueNode.position, aim: aim,
+            spinX: solved.shot.spinX, spinY: solved.shot.spinY)
         let clearancePlayback = TrajectoryPlayback(
             recorder: recorder, surfaceY: surfaceY + AngleSceneCalculator.ballRadius
         )
@@ -2965,11 +3052,13 @@ final class PositionPlayViewModel: ObservableObject {
         let generation = strokeGeneration
         shotCameraRequestRevision = scene.cameraRig?.twoViewRequestRevision
         let cameraRevision = shotCameraRequestRevision
-        if !scene.usesDailyPerspective {
-            cameraTransitionBusy = scene.transitionPlayerCameraForShot(aim: solved.prediction.aimDirection)
+        if !scene.usesDailyPerspective, scene.cameraRig?.usesP01Camera != true {
+            cameraTransitionBusy = scene.transitionPlayerCameraForShot(aim: solved.prediction.cueStrikeDirection)
         }
         if cameraMode == .perspective3D, let cue = scene.cueBallNode {
-            scene.cameraRig?.beginP01RollingShot(cue: cue.position, aim: solved.prediction.aimDirection)
+            scene.cameraRig?.beginP01RollingShot(cue: cue.position, aim: solved.prediction.cueStrikeDirection,
+                                                 automaticPlan: solved.prediction.ordinaryShotCameraPlan,
+                waitsForSettlement: solved.prediction.ordinaryShotCameraPlan.map { $0.time >= solved.prediction.duration } == true)
         }
         statusText = "击球中…"
         clearTrajectory()
@@ -2987,7 +3076,8 @@ final class PositionPlayViewModel: ObservableObject {
             guard let node = scene.allBallNodes[key], !node.isHidden else { continue }
             let name = PositionPlayShotSolver.predName(boardKey: key, shot: solved.shot)
             let action = playback.action(for: node, ballName: name, speed: speed,
-                                         removeOnPocket: false, maxSimTime: settle)
+                                         removeOnPocket: false, maxSimTime: settle,
+                                         onSimulationTimeApplied: scene.cameraRig?.ordinaryShotCameraTimeObserver(ballName: name))
             completionDuration = max(completionDuration, action?.duration ?? 0)
             if key == PositionPlayBall.cueKey {
                 cueAction = action
@@ -3003,7 +3093,8 @@ final class PositionPlayViewModel: ObservableObject {
         if hasLegacyCapture { completionDuration += TrajectoryPlayback.pocketSettleDuration + 0.1 }
         if let cueAction, let cueNode = scene.allBallNodes[PositionPlayBall.cueKey] {
             var actions = [cueAction, SCNAction.wait(duration: completionDuration)]
-            if scene.usesDailyPerspective, scene.cameraRig?.playerView == .firstPerson {
+            if scene.usesDailyPerspective, scene.cameraRig?.usesP01Camera != true,
+               scene.cameraRig?.playerView == .firstPerson {
                 // Follow the accepted shot's playback clock, never the prediction's pot flag.
                 // Free aim has no nominated target, so use its first object-ball capture.
                 let capture = solved.prediction.events.filter { event in
@@ -3021,7 +3112,7 @@ final class PositionPlayViewModel: ObservableObject {
                                 if let rig = self.scene.cameraRig, rig.usesTwoViewCameraControls,
                                    rig.twoViewRequestRevision != cameraRevision { return }
                                 self.cameraTransitionBusy = self.scene.transitionPlayerCameraForShot(
-                                    aim: solved.prediction.aimDirection, from: origin)
+                                    aim: solved.prediction.cueStrikeDirection, from: origin)
                             }
                         }
                     ]))
@@ -3044,6 +3135,8 @@ final class PositionPlayViewModel: ObservableObject {
     /// 击球动画结束（ADR-P11-04）：桌面**前进为新真相**——进袋球离场回库、母球停在走位终点；
     /// 录制中则自动把这一杆记入序列；随后自动选中下一杆（距母球最近目标球 + 最近可进袋袋口）。
     private func finishStrike() {
+        let settlement = scene.cameraRig?.takeOrdinaryShotCameraSettlement()
+        defer { scene.cameraRig?.completeOrdinaryShotCameraSettlement(settlement) }
         scene.railInventory.finishPlayback()
         scene.invalidatePerspectiveView()
         ShotAudioScheduler.shared.cancel()
@@ -3053,14 +3146,14 @@ final class PositionPlayViewModel: ObservableObject {
         }
         // A miss still stands up at settlement. The cue's live position may have moved
         // (or scratched), so match the first-person reference against this shot's origin.
-        if scene.usesDailyPerspective, !observedRollingShot,
+        if scene.usesDailyPerspective, scene.cameraRig?.usesP01Camera != true, !observedRollingShot,
            scene.cameraRig?.usesTwoViewCameraControls != true
              || scene.cameraRig?.twoViewRequestRevision == shotCameraRequestRevision,
            let origin = solved.before.onTable[PositionPlayBall.cueKey] {
             let cue = AngleSceneCalculator.normalizedToScene(
                 point: CGPoint(x: origin.x, y: origin.y), surfaceY: surfaceY)
             cameraTransitionBusy = scene.transitionPlayerCameraForShot(
-                aim: solved.prediction.aimDirection, from: cue) || cameraTransitionBusy
+                aim: solved.prediction.cueStrikeDirection, from: cue) || cameraTransitionBusy
         }
         let yLevel = surfaceY + AngleSceneCalculator.ballRadius
         let potted = Set(solved.prediction.pocketedBalls.map { boardKey(forPredName: $0, shot: solved.shot) })
@@ -3101,7 +3194,7 @@ final class PositionPlayViewModel: ObservableObject {
         canPlayback = true
         scene.hideCueStick()
         clearTrajectory()
-        if !holdingRollingCamera { settleP01CameraOnCurrentCue(preservingVisiblePose: observedRollingShot) }
+        if !holdingRollingCamera, settlement == nil { settleP01CameraOnCurrentCue(preservingVisiblePose: observedRollingShot) }
 
         // 规则裁决（条 15.10）：把本杆物理事实交给宿主（自由击球页喂规则引擎）。
         onShotSettled?(makeShotFacts(solved: solved, potted: potted))
@@ -3143,6 +3236,16 @@ final class PositionPlayViewModel: ObservableObject {
             // Leave the break camera for an explicit player selection in that case.
             guard automaticRecommendationEnabled || (!returnToThirdPerson && rig.p01Snapshot?.state.watchingBreak != true) else { return }
             cancelPendingSelectionCamera()
+            if returnToThirdPerson, !holdingRollingCamera,
+               let cue = scene.cueBallNode, !cue.isHidden,
+               let node = scene.allBallNodes[target], !node.isHidden,
+               let aim = aimMode == .free ? freeAimDir : p01Bearing(from: cue.position, toward: node.position) {
+                let accepted = requestPlayerView(.thirdPerson, aimOverride: aim, resetThirdPerson: true,
+                                                 turnPace: .selection120)
+                // Free aim already is the final shaft direction. Delivery must not
+                // reset the same view a second time; a held observation still defers.
+                if accepted, aimMode == .free { p01TargetCameraSelection = nil; return }
+            }
             p01TargetCameraSelection = .init(target: target, cameraRevision: rig.twoViewRequestRevision,
                                              preservesVisiblePose: !returnToThirdPerson && rig.preservesP01SideView,
                                              returnToThirdPerson: returnToThirdPerson)
@@ -3301,7 +3404,7 @@ final class PositionPlayViewModel: ObservableObject {
             SolvedShot(before: $0.before, shot: $0.shot, prediction: $0.prediction)
         } : nil
         let perspectiveView = lastPlaybackContext?.perspectiveView
-        let aim = lastPlaybackContext?.prediction.aimDirection
+        let aim = lastPlaybackContext?.prediction.cueStrikeDirection
         let beforePoses = lastShotBeforePoses
         lastShotWasRecorded = false
         lastShot = nil
@@ -3416,11 +3519,11 @@ final class PositionPlayViewModel: ObservableObject {
         scene.railInventory.restore(lastShotBeforeRails)
         refreshOnTableKeys()
 
-        guard let cueNode = scene.allBallNodes[PositionPlayBall.cueKey], !cueNode.isHidden,
-              let aim = aimDirection(path: ctx.prediction.cuePath, from: cueNode.position) else {
+        guard let cueNode = scene.allBallNodes[PositionPlayBall.cueKey], !cueNode.isHidden else {
             finishPlayback()
             return
         }
+        let aim = ctx.prediction.cueStrikeDirection
         replayCamera.showShot(ctx.perspectiveView, in: scene, aim: aim)
         let strikePos = CueStroke.strikePosition(cue: cueNode.position, aim: aim, spinX: ctx.shot.spinX, spinY: ctx.shot.spinY)
         let clearancePlayback = TrajectoryPlayback(
@@ -3774,7 +3877,7 @@ final class PositionPlayViewModel: ObservableObject {
             return
         }
         solvedShot = SolvedShot(before: step.before, shot: step.shot, prediction: pred)
-        guidedShotView = .init(cue: cue.position, aim: pred.aimDirection, shot: step.shot)
+        guidedShotView = .init(cue: cue.position, aim: pred.cueStrikeDirection, shot: step.shot)
         guidedSequencePhase = .transitioning
         enterGuidedSequenceCamera(animated: true)
         waitForGuidedCamera { [weak self] in
@@ -3782,7 +3885,7 @@ final class PositionPlayViewModel: ObservableObject {
             self.guidedSequencePhase = .aiming
             self.applySolvedShot(SolvedShot(before: step.before, shot: step.shot, prediction: pred))
             self.statusText = self.sequenceStatusText(i)
-            let aim = pred.aimDirection
+            let aim = pred.cueStrikeDirection
             let strike = CueStroke.strikePosition(cue: cue.position, aim: aim,
                                                  spinX: step.shot.spinX, spinY: step.shot.spinY)
             self.lastAimDirection = aim
@@ -3925,7 +4028,7 @@ final class PositionPlayViewModel: ObservableObject {
 
     private func resetTryoutCameraContext() {
         guard isGuidedTryout else { return }
-        if temporaryTopDownActive { endTemporaryTopDown() }
+        if temporaryTopDownActive { cancelTemporaryTopDown() }
         cancelPendingSelectionCamera()
         p01TargetCameraSelection = nil
         cameraTransitionBusy = false
@@ -4056,7 +4159,7 @@ final class PositionPlayViewModel: ObservableObject {
         if let pred = prediction(forStep: i) {
             applySolvedShot(SolvedShot(before: step.before, shot: step.shot, prediction: pred))
             if isGuidedTryout, let cue = scene.cueBallNode {
-                guidedShotView = .init(cue: cue.position, aim: pred.aimDirection, shot: step.shot)
+                guidedShotView = .init(cue: cue.position, aim: pred.cueStrikeDirection, shot: step.shot)
                 enterGuidedSequenceCamera(animated: false)
             }
         } else {
@@ -4194,7 +4297,7 @@ final class PositionPlayViewModel: ObservableObject {
         #if DEBUG
         sequenceShotEventsObserver?(step.id, pred.events)
         #endif
-        let aim = pred.aimDirection
+        let aim = pred.cueStrikeDirection
         // C7：预告线 + 杆同现 → 静止瞄准定格 0.3～0.5s → 直接运杆（出杆前不 hide）。
         // 须先写入本杆 solvedShot：`drawTrajectory` 用 `solvedShot.shot.targetKey` 取进球线球色；
         // 不更新会沿用上一杆/编辑态目标键，颜色与当前目标球不一致。
@@ -4695,7 +4798,7 @@ enum ShotPlayCamera {
     static func focus(on vm: PositionPlayViewModel, entryZoom: Float = 0.5) {
         guard canFocus(on: vm), let cue = vm.scene.cueBallNode else { return }
         let direction = vm.breakRunner?.aimDir
-            ?? (vm.aimMode == .free ? vm.freeAimDir : vm.solvedShot?.prediction.aimDirection)
+            ?? (vm.aimMode == .free ? vm.freeAimDir : vm.solvedShot?.prediction.cueStrikeDirection)
         guard let direction else { return }
         vm.scene.discardSavedPerspectiveView()
         vm.scene.cameraRig?.enterAiming(cueBallPosition: cue.position, targetDirection: direction, entryZoom: entryZoom)

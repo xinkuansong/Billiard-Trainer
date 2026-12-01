@@ -14,6 +14,8 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
     @Published private(set) var session: SpatialQuizSession?
     @Published var showsSettings = true
     @Published var loading = true
+    @Published private var loadIssue: PracticeRecoveryIssue?
+    var recoveryIssue: PracticeRecoveryIssue? { session?.recoveryIssue ?? loadIssue }
     @Published var message: String?
     @Published var needsSubscription = false
     @Published private(set) var input = SpatialQuizPhysics.Input(yaw:0,speed:2,spinX:0,spinY:0,elevation:45)
@@ -40,6 +42,17 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
     private var work: Task<Void,Never>?
     private var draftSave: Task<Void,Never>?
     private var cancellation: PredictionCancellation?
+    private var playbackFrameWrites: TrajectoryPlayback.FrameWrites?
+    private var pendingQuestionCameraID: UUID?
+    // Ephemeral accepted-shot metadata; retained across save retry, never encoded in history.
+    private var ordinaryCameraPlan: (shotID: UUID, plan: ShotCameraTransitionPlan?)?
+    private lazy var writes = TrainingPracticeWriteQueue { [weak self] in
+        guard let self else { return }
+        self.objectWillChange.send()
+        self.updateTeachingStrokeCamera(locked: self.busy)
+        self.presentPendingQuestionCamera()
+    }
+    private var pendingCheckpointSeconds: Double = 0
     private var generation = UUID()
     private var routeNodes: [SCNNode] = []
     private var audioItems: [DispatchWorkItem] = []
@@ -51,8 +64,8 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
     var preferencePage: TablePreferencePage { mode == .masse ? .massePractice : .jumpPractice }
     var identifier: String { mode.kind }
     var displayedInput: Space.Input { activeShot?.input ?? input.spatialInput }
-    var busy: Bool { session?.activity != .idle && session?.activity != .unconfirmed }
-    var canAdjust: Bool { active && !showsSettings && !layoutEditing && !cameraTransitionBusy && !temporaryTopDownActive && session?.canAdjust == true }
+    var busy: Bool { writes.isWaiting || (session?.activity != .idle && session?.activity != .unconfirmed) }
+    var canAdjust: Bool { !writes.isWaiting && active && !showsSettings && !layoutEditing && !cameraTransitionBusy && !temporaryTopDownActive && session?.canAdjust == true }
     var cueAccessible: Bool { scene.cueStrikeAccess(aim:input.aim)?.isAvailable(spinX:input.spinX,spinY:input.spinY) == true }
     var currentPlayerAim: SCNVector3? {
         guard let cue = scene.cueBallNode, !cue.isHidden else { return nil }
@@ -67,7 +80,7 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
     var isDragging: Bool { false }
     var canRetry: Bool { !busy && (record?.latestShot != nil || session?.activity == .unconfirmed) && !layoutEditing && !temporaryTopDownActive }
     var canReplay: Bool { canRetry && record?.latestShot != nil }
-    var canDemonstrate: Bool { session?.canDemonstrate == true && !layoutEditing && !temporaryTopDownActive }
+    var canDemonstrate: Bool { !writes.isWaiting && session?.canDemonstrate == true && !layoutEditing && !temporaryTopDownActive }
     var showsDemonstration: Bool { record?.phase == .result && record?.demonstrationProgress.unlocked == true }
     var canStop: Bool { [.calculating,.playing,.replaying,.demonstrating].contains(session?.activity ?? .idle) }
     var primaryTitle: String {
@@ -94,14 +107,16 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
         #endif
     }
     var savedConfiguration: SpatialQuizConfiguration? {
-        settingsDefaults.data(forKey:settingsKey).flatMap { try? JSONDecoder().decode(SpatialQuizConfiguration.self,from:$0) }
+        guard let data=settingsDefaults.data(forKey:settingsKey) else { return nil }
+        do { return try JSONDecoder().decode(SpatialQuizConfiguration.self,from:data) }
+        catch { PracticeRecoveryDiagnostics.record(error,stage:"spatial.settingsRestore");return nil }
     }
     func attach(context: ModelContext) {
         guard self.context == nil else { return }; self.context=context; load()
     }
     private func load() {
         guard let context else { return }
-        loading=true; let key=UUID();generation=key
+        loading=true; loadIssue=nil; let key=UUID();generation=key
         let owner=CurrentOwnerContext.shared.ownerKey, mode=mode
         work=Task { [weak self] in
             let outcome=await Task.detached(priority:.userInitiated) { Result { try SpatialQuizBank.load(mode) } }.value
@@ -112,13 +127,29 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
                 self.session=session
                 self.subscription=session.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
                 try session.restore(bank:bank)
-                self.message=session.message;self.showsSettings=session.record==nil
-                if let record=session.record { self.input=record.draft;self.installQuestion() }
-            } catch { self.message=error.localizedDescription;self.showsSettings=true }
+                self.applyRecovery()
+            } catch {
+                PracticeRecoveryDiagnostics.record(error,stage:"spatial.load")
+                self.loadIssue = .readFailed; self.message=nil; self.showsSettings=true
+            }
             self.loading=false
         }
     }
+    private func applyRecovery() {
+        loadIssue=nil; message=session?.message
+        showsSettings=session?.canReturnToRecord != true
+        if !showsSettings,let record { input=record.draft;installQuestion() }
+    }
+    func retryRecovery() {
+        guard let session,let bank else { load();return }
+        do { try session.restore(bank:bank);applyRecovery() }
+        catch { message=nil;showsSettings=true }
+    }
     func start(_ configuration: SpatialQuizConfiguration) {
+        if let repository = session?.repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.start(configuration) }; return
+        }
+        guard recoveryIssue?.permitsNewPractice != false else { return }
         guard let bank,let session else { load();return }
         guard limiter.isPremium || (!configuration.freePractice && !limiter.isLimitReached) else { needsSubscription=true;return }
         do {
@@ -130,7 +161,10 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
             if ProcessInfo.processInfo.arguments.contains("-spatialQuiz.referenceInput") { input=record.current.source.reference }
             #endif
             installQuestion()
-        } catch { message=error.localizedDescription }
+        } catch { report(error,stage:"start",text:"暂时无法开始练习，请重试。") }
+    }
+    private func report(_ error: Error,stage: String,text: String) {
+        PracticeRecoveryDiagnostics.record(error,stage:"spatial."+stage);message=text
     }
     var settingsKey: String { mode.kind+".configuration."+CurrentOwnerContext.shared.ownerKey }
     func setupScene() {
@@ -144,7 +178,9 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
         installQuestion()
     }
     private func installQuestion() {
-        guard built,let record else { return }
+        guard built,session?.canReturnToRecord == true,let record else { return }
+        ordinaryCameraPlan=nil
+        pendingQuestionCameraID=record.current.id
         scene.isPaused=false;active=true
         scene.hideAllVisualization();clearRoutes();showsLastRoute=record.latestShot != nil
         closeupWasNear=false;closeupSnapshot=nil;aimingLine=nil
@@ -166,8 +202,28 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
         refreshObservationCameraContext();scene.discardSavedPerspectiveView()
         // TP17: entry/re-entry starts at this shot's shared third-person pose.
         // Saved player viewpoints belong to replay/retry, not page entry.
-        requestPlayerView(.thirdPerson,animated:false,resetThirdPerson:true)
+        presentPendingQuestionCamera()
         drawRoutes();activeSince=Date()
+    }
+    func teachingCameraProjectionDidChange() {
+        guard cameraMode == .perspective3D else {
+            pendingQuestionCameraID=nil
+            return
+        }
+        presentPendingQuestionCamera()
+    }
+    private func presentPendingQuestionCamera() {
+        guard let questionID=pendingQuestionCameraID, questionID == record?.current.id,
+              built, active, !showsSettings, !busy,
+              cameraMode == .perspective3D, scene.currentCameraMode == .perspective3D else { return }
+        // Installing a question may queue its draft save. That write temporarily
+        // freezes the camera, so deliver entry only after admission releases it.
+        // Refresh the actual shaft before selection; the busy refresh was skipped.
+        refreshAim()
+        if requestPlayerView(.thirdPerson,animated:false,resetThirdPerson:true)
+            || scene.cameraRig?.thirdPersonEntryAwaitsLayout == true {
+            pendingQuestionCameraID=nil
+        }
     }
     private func apply(_ board:[String:Space.Pose]) {
         SCNTransaction.begin();SCNTransaction.disableActions=true
@@ -259,18 +315,24 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
         } else { scene.hideCueStick(preservingStrikeAccess:true) }
     }
     private func saveDraft() {
+        if let repository = session?.repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.saveDraft() }; return
+        }
         guard session?.canAdjust == true else { return }
-        do { try session?.updateDraft(input) } catch { message=error.localizedDescription }
+        do { try session?.updateDraft(input) } catch { report(error,stage:"draft",text:"调整未能保存，请重试。") }
     }
     func primary() {
         if canStop { stopPlayback();return }
         if session?.activity == .saveFailed {
-            if session?.retrySave() == true { deliverSavedResult() };return
+            retrySave(); return
         }
         if record?.phase == .result, session?.activity == .idle { next();return }
         strike()
     }
     func strike() {
+        if let repository = session?.repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.strike() }; return
+        }
         guard let session,let question=record?.current,
               (canAdjust && cueAccessible) || session.activity == .unconfirmed else { return }
         draftSave?.cancel();clearRoutes()
@@ -289,32 +351,57 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
                     defer { observation.finish() }
                     #endif
                     let solved=SpatialQuizPhysics.solve(board:question.source.board,input:pending.input,cancellation:token)
-                    return Result { (try SpatialQuizShot.make(solved,pending:pending,question:question,cancellation:token),solved.prediction) }
+                    return Result { (try SpatialQuizShot.make(solved,pending:pending,question:question,cancellation:token),solved.prediction,
+                        ShotCameraTransitionPlan.make(prediction:solved.prediction,target:.nominated(question.source.board.targetName))) }
                 }.value
-                guard let self,!token.isCancelled,!Task.isCancelled,self.generation==key,self.record?.ownerKey==owner,
-                      owner==CurrentOwnerContext.shared.ownerKey else { return }
-                self.cancellation=nil
-                switch result {
-                case .success(var value):
-                    value.0.physical.camera=bookmark
-                    self.addSounds(to:&value.0.physical,prediction:value.1)
-                    if session.accept(value.0,pending:pending) { self.deliverSavedResult() }
-                    else if session.activity == .calculating {
-                        session.calculationUnconfirmed(pending,message:"本次击球数据未能确认，请重试计算")
+                guard let self else { return }
+                do {
+                    try await session.repository.withTrainingWriteAccess {
+                        guard !token.isCancelled,!Task.isCancelled,self.generation==key,self.record?.ownerKey==owner,
+                              owner==CurrentOwnerContext.shared.ownerKey else { return }
+                        self.cancellation=nil
+                        switch result {
+                        case .success(var value):
+                            value.0.physical.camera=bookmark
+                            self.ordinaryCameraPlan=(value.0.physical.id,value.2)
+                            self.addSounds(to:&value.0.physical,prediction:value.1)
+                            if session.accept(value.0,pending:pending) { self.deliverSavedResult() }
+                            else if session.activity == .calculating {
+                                session.calculationUnconfirmed(pending,message:"本次击球数据未能确认，请重试计算")
+                            }
+                        case .failure(let error):
+                            PracticeRecoveryDiagnostics.record(error,stage:"spatial.calculate")
+                            session.calculationUnconfirmed(pending,message:"本次击球未能完成计算，请重试计算。")
+                        }
+                        self.message=session.message;self.updateTeachingStrokeCamera(locked:self.busy)
                     }
-                case .failure(let error): session.calculationUnconfirmed(pending,message:error.localizedDescription)
-                }
-                self.message=session.message;self.updateTeachingStrokeCamera(locked:self.busy)
+                } catch is CancellationError { }
+                catch { self.report(error, stage: "resultAdmission", text: "本次成绩未能保存，请重试。") }
             }
-        } catch { message=error.localizedDescription }
+        } catch { report(error,stage:"strike",text:"本次击球未能保存，请重试。") }
+    }
+    private func submitWrite(_ body: @escaping () -> Void) {
+        guard let session else { return }
+        let token = generation
+        writes.submit(using: session.repository,
+            isCurrent: { [weak self] in self?.generation == token && self?.session === session }, body)
+    }
+    private func retrySave() {
+        if let repository = session?.repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.retrySave() }; return
+        }
+        if session?.retrySave() == true { deliverSavedResult() }
     }
     private func deliverSavedResult() {
         guard let shot=record?.latestShot else { return }
         showsLastRoute=true
         if session?.activity == .playing { play(shot.physical,replay:false) }
-        else { apply(shot.physical.after);scene.hideCueStick();updateTeachingStrokeCamera(locked:false);drawRoutes() }
+        else { ordinaryCameraPlan=nil;apply(shot.physical.after);scene.hideCueStick();updateTeachingStrokeCamera(locked:false);drawRoutes() }
     }
     func retry() {
+        if let repository = session?.repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.retry() }; return
+        }
         guard canRetry else { return }
         do { try session?.retry();guard let record else { return };input=record.draft;apply(record.current.board)
             resolveElevation();refreshAim();drawRoutes()
@@ -322,17 +409,31 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
             else if let bookmark=record.latestShot?.physical.camera,let cue=scene.cueBallNode {
                 scene.cameraRig?.restoreTrainingBookmark(bookmark,cue:cue.position,aim:input.aim)
             } else { requestPlayerView(.thirdPerson,animated:false,resetThirdPerson:true) }
-        } catch { message=error.localizedDescription }
+        } catch { report(error,stage:"retry",text:"暂时无法重打，请重试。") }
     }
     func next() {
+        if let repository = session?.repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.next() }; return
+        }
         if record?.status == .active && record?.configuration.freePractice == true && !limiter.isPremium { needsSubscription=true;return }
         guard let bank else { return };checkpoint()
         do { try session?.next(bank:bank);if record?.phase != .summary { installQuestion() } }
-        catch { message=error.localizedDescription }
+        catch SpatialQuizSession.Failure.cannotContinue { message=nil;showsSettings=true }
+        catch { report(error,stage:"next",text:"暂时无法进入下一题，请重试。") }
     }
-    func finish() { checkpoint();do { try session?.finish() } catch { message=error.localizedDescription } }
-    func openSettings() { guard !busy else { return };saveDraft();showsSettings=true }
-    func cancelSettings()->Bool { guard record != nil else { return false };showsSettings=false;return true }
+    func finish() {
+        if let repository = session?.repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.finish() }; return
+        }
+        checkpoint();do { try session?.finish() } catch { report(error,stage:"finish",text:"练习未能保存，请重试结束。") } }
+    func openSettings() {
+        guard !busy else { return }
+        if let repository = session?.repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.openSettings() }; return
+        }
+        saveDraft();showsSettings=true
+    }
+    func cancelSettings()->Bool { guard session?.canReturnToRecord == true else { return false };showsSettings=false;return true }
     func replay() {
         guard canReplay,let shot=session?.beginReplay() else { return }
         returnBoard=captureBoard();replayCamera.begin(in:scene);play(shot.physical,replay:true)
@@ -398,7 +499,11 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
         } else { animate(shot,replay:replay,key:key) }
     }
     private func animate(_ shot:Space.Shot,replay:Bool,key:UUID) {
-        scene.hideCueStick();scene.setFreeAimPreviewLine(nil);beginTeachingRollingCamera(aim:shot.input.aim,replaying:replay,allowsReplayObservation:true)
+        scene.hideCueStick();scene.setFreeAimPreviewLine(nil)
+        let plan = !replay && ordinaryCameraPlan?.shotID == shot.id ? ordinaryCameraPlan?.plan : nil
+        beginTeachingRollingCamera(aim:shot.input.aim,replaying:replay,allowsReplayObservation:true,automaticPlan:plan)
+        playbackFrameWrites?.cancel()
+        let frameWrites=TrajectoryPlayback.FrameWrites();playbackFrameWrites=frameWrites
         let speed=replay ? playbackSpeed : 1
         audioItems.forEach { $0.cancel() };audioItems=[]
         if UserPreferences.shared.soundEffectsEnabled {
@@ -414,7 +519,9 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
         var pending=Set(shot.paths.keys)
         for (name,samples) in shot.paths {
             guard let node=scene.allBallNodes[name],!samples.isEmpty else { pending.remove(name);continue }
+            let cameraTime=scene.cameraRig?.ordinaryShotCameraTimeObserver(ballName:name)
             node.runAction(.customAction(duration:Double(shot.duration/speed)) { node,elapsed in
+                frameWrites.perform {
                 let time=min(shot.duration,Float(elapsed)*speed)
                 var low=0,high=samples.count-1
                 while low<high { let mid=(low+high+1)/2;if samples[mid].time<=time { low=mid } else { high=mid-1 } }
@@ -424,14 +531,24 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
                 node.simdOrientation=simd_slerp(simd_quatf(vector:SIMD4(a.rotation[0],a.rotation[1],a.rotation[2],a.rotation[3])),
                     simd_quatf(vector:SIMD4(b.rotation[0],b.rotation[1],b.rotation[2],b.rotation[3])),t)
                 node.isHidden=a.hidden
+                cameraTime?(time)
+                }
             }) { [weak self] in Task { @MainActor in
                 guard let self,self.generation==key else { return };pending.remove(name)
-                if pending.isEmpty { self.stopPlayback() }
+                if pending.isEmpty { self.finishPlayback(replay:replay) }
             } }
         }
-        if pending.isEmpty { stopPlayback() }
+        if pending.isEmpty { finishPlayback(replay:replay) }
+    }
+    private func finishPlayback(replay:Bool) {
+        if !replay { scene.cameraRig?.finishOrdinaryShotCamera() }
+        stopPlayback()
     }
     func stopPlayback() {
+        playbackFrameWrites?.cancel();playbackFrameWrites=nil
+        ordinaryCameraPlan=nil
+        scene.cameraRig?.ordinaryShotCameraPlayback?.cancel()
+        if writes.isWaiting { writes.cancel() }
         let wasCalculating=session?.activity == .calculating
         generation=UUID();cancellation?.cancel();cancellation=nil;work?.cancel();work=nil
         audioItems.forEach { $0.cancel() };audioItems=[]
@@ -458,7 +575,10 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
         }
     }
     func layoutEditingChanged(_ value:Bool) {
-        if value { saveDraft();checkpoint();activeSince=nil } else { activeSince=Date() }
+        if value {
+            captureElapsed(); activeSince=nil
+            submitWrite { [weak self] in guard let self else { return }; self.saveDraft(); self.checkpoint() }
+        } else { activeSince=Date() }
         layoutEditing=value
     }
     private func addSounds(to shot:inout Space.Shot,prediction:ShotPrediction) {
@@ -467,19 +587,53 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
             Space.Sound(time:$0.time,kind:$0.kind.rawValue,speed:$0.speed)
         } + Space.spatialSounds(recorder)).sorted { $0.time<$1.time }
     }
-    private func checkpoint() {
-        let now=Date(),elapsed=activeSince.map { max(0,now.timeIntervalSince($0)) } ?? 0
-        do { try session?.savePresentation(bookmark:scene.cameraRig?.trainingBookmark(),elapsed:elapsed);activeSince=now }
-        catch { message=error.localizedDescription }
+    private func captureElapsed() {
+        let now = Date()
+        if let activeSince { pendingCheckpointSeconds += max(0, now.timeIntervalSince(activeSince)); self.activeSince = now }
     }
-    func reviewLast() { do { try session?.reviewLastQuestion() } catch { message=error.localizedDescription } }
-    func ownerChanged() { suspendTeachingActivity();session?.invalidateOwner();session=nil;subscription=nil;bank=nil;showsSettings=true;load() }
+    private func checkpoint() {
+        captureElapsed()
+        if let repository = session?.repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.checkpoint() }; return
+        }
+        do {
+            try session?.savePresentation(bookmark:scene.cameraRig?.trainingBookmark(),elapsed:pendingCheckpointSeconds)
+            pendingCheckpointSeconds = 0
+        } catch { report(error,stage:"presentation",text:"练习进度未能保存，请重试。") }
+    }
+    func reviewLast() {
+        if let repository = session?.repository, !repository.hasTrainingWriteAccess {
+            submitWrite { [weak self] in guard let self else { return }; self.reviewLast() }; return
+        }
+        do { try session?.reviewLastQuestion() } catch { report(error,stage:"review",text:"暂时无法返回最后一题，请重试。") } }
+    func ownerChanged() {
+        suspendTeachingActivity(); writes.cancel(); pendingCheckpointSeconds = 0
+        session?.invalidateOwner();session=nil;subscription=nil;bank=nil;showsSettings=true;load()
+    }
     func suspendTeachingActivity() {
-        draftSave?.cancel();saveDraft();checkpoint();active=false
+        pendingQuestionCameraID=nil
+        ordinaryCameraPlan=nil
+        playbackFrameWrites?.cancel();playbackFrameWrites=nil
+        writes.cancel(); draftSave?.cancel(); captureElapsed(); active=false
         if canStop { stopPlayback() }
         cancellation?.cancel();generation=UUID();work?.cancel();work=nil;session?.suspend()
         audioItems.forEach { $0.cancel() };audioItems=[]
         scene.cameraRig?.suspendP01Motion();scene.isPaused=true;activeSince=nil
+        guard let session else { return }
+        let token = generation, recordID = session.record?.id
+        let input = input, bookmark = scene.cameraRig?.trainingBookmark(), elapsed = pendingCheckpointSeconds
+        writes.submit(using: session.repository,
+            isCurrent: { [weak self] in
+                (self == nil || self?.generation == token) && session.record?.id == recordID
+            }) { [weak self] in
+                if let self { self.saveDraft(); self.checkpoint() }
+                else {
+                    do {
+                        try session.updateDraft(input)
+                        try session.savePresentation(bookmark: bookmark, elapsed: elapsed)
+                    } catch { PracticeRecoveryDiagnostics.record(error, stage: "spatial.finalCheckpoint") }
+                }
+            }
     }
     func resumeTeachingActivity() {
         guard built else { return };active=true;scene.isPaused=false;limiter.refreshDay();refreshAim();activeSince=Date()
@@ -497,7 +651,7 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
 #if DEBUG
 extension SpatialQuizViewModel {
     var diagnostic:String {
-        let value:[String:Any] = ["mode":mode.rawValue,"phase":record?.phase.rawValue ?? "none",
+        let value:[String:Any] = ["view":"3D","session":record?.id.uuidString ?? "","mode":mode.rawValue,"phase":record?.phase.rawValue ?? "none",
             "activity":String(describing:session?.activity ?? .idle),"question":record?.current.id.uuidString ?? "",
             "content":record?.current.source.id ?? "","number":record?.current.source.targetNumber ?? 0,
             "attempts":record?.firstAnswers.count ?? 0,"successes":record?.successCount ?? 0,

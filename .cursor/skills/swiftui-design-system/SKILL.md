@@ -1893,3 +1893,7 @@ Changelog：2026-11-12。FreePlay共享宿主以整段力度／方向手势＋�
 ### DR-471 · iPad真实缩窗回程的背景安全区（2026-11-26）
 
 BTTeachingTablePage对UIWindow与SwiftUI GeometryReader之间的额外安全区差值使用safeAreaPadding，保留HUD避让，同时让ignoresSafeArea的球房/SceneKit背景填满窗口。普通padding会在最大化后留下32点顶部黑边。验收同时核系统窗口、内容尺寸和真实SCNView，允许系统合法改变外层content安全区，禁止以其变化替代渲染区验证。v73 b5-close-r3双答题页及旧自由页实际缩窗→最大化3项UI通过；共用相机77项单元通过。原失败FL-288及原图保留于tasks/spatial-v73/evidence/B5-close-r1；最终证据B5-close-r3。
+
+### DR-484 · 普通进球线与正式2D缩放边界（2026-11-30）
+
+`AngleTrainingScene.updateVisualization(..., pocketLineExtent:)`默认`.angleDiagram`保留教学延长，普通分离角/两球/三球/K球练习显式`.targetBall`。不以角弧／标签显隐代替用途。正式2D的SCNView使用实测中央舞台、放大仍裁在该区域；3D全窗口，临时俯视独立。外围复用现有地毯资源，场景身份与球位不变。TP16/22与API说明已同步；证据与未验边界见`tasks/table-viewport-lines-20261130/RESULTS.md`。

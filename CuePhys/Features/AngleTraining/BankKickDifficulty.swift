@@ -606,6 +606,10 @@ enum BankKickSolvePipeline {
         let robustness = measureRobustness ? pred.aimOffsetUsed.flatMap {
             BankKickDifficulty.measureBankRobustness(input: input, rails: seedRails, aimOffset: $0, cancellation: cancellation)
         } : nil
+        var pred = pred
+        if measureRobustness {
+            pred.ordinaryShotCameraPlan = ShotCameraTransitionPlan.make(prediction: pred, target: .nominated(ShotInput.targetBallName))
+        }
         return BankEngineSolution(rails: route.rails, seedRails: seedRails, prediction: pred,
             cushions: route.rails.count, difficultyScore: score, difficultyTier: BankKickDifficulty.tier(score),
             robustness: robustness, pathLength: length, spinX: input.spinX, spinY: input.spinY,
@@ -683,6 +687,10 @@ enum BankKickSolvePipeline {
         let robustness = measureRobustness ? pred.aimOffsetUsed.flatMap {
             BankKickDifficulty.measureKickRobustness(input: input, rails: seedRails, aimOffset: $0, cancellation: cancellation)
         } : nil
+        var pred = pred
+        if measureRobustness {
+            pred.ordinaryShotCameraPlan = ShotCameraTransitionPlan.make(prediction: pred, target: .nominated(ShotInput.targetBallName))
+        }
         return KickEngineSolution(rails: route.kickRails, seedRails: seedRails, prediction: pred,
             cushions: route.rails.count, difficultyScore: score, difficultyTier: BankKickDifficulty.tier(score),
             robustness: robustness, pathLength: length, spinX: input.spinX, spinY: input.spinY, measuredRoute: route)
@@ -698,6 +706,8 @@ enum BankKickSolvePipeline {
         let score = BankKickDifficulty.bankScore(cutAngleDeg: prediction.cutAngleDeg,
             cueTargetDistance: Double(hypotf(input.cueBall.x - input.targetBall.x, input.cueBall.z - input.targetBall.z)),
             cushions: rails.count, pathLength: length)
+        var prediction = prediction
+        prediction.ordinaryShotCameraPlan = ShotCameraTransitionPlan.make(prediction: prediction, target: .nominated(ShotInput.targetBallName))
         return BankEngineSolution(rails: rails, seedRails: seedRails, prediction: prediction,
             cushions: rails.count, difficultyScore: score, difficultyTier: BankKickDifficulty.tier(score),
             robustness: nil, pathLength: length, spinX: input.spinX, spinY: input.spinY,
@@ -712,6 +722,8 @@ enum BankKickSolvePipeline {
         let length = Double(polylineLengthXZ(route?.path ?? pathToFirstContact(prediction)))
         let score = BankKickDifficulty.kickScore(firstRailIncidenceDeg: route?.firstRailIncidence,
             cushions: route?.rails.count ?? 0, pathLength: length)
+        var prediction = prediction
+        prediction.ordinaryShotCameraPlan = ShotCameraTransitionPlan.make(prediction: prediction, target: .nominated(ShotInput.targetBallName))
         return KickEngineSolution(rails: route?.kickRails ?? [], seedRails: seedRails, prediction: prediction,
             cushions: route?.rails.count ?? 0, difficultyScore: score, difficultyTier: BankKickDifficulty.tier(score),
             robustness: nil, pathLength: length, spinX: input.spinX, spinY: input.spinY, measuredRoute: route)

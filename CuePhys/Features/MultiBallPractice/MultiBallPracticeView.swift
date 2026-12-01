@@ -20,13 +20,25 @@ struct MultiBallPracticeView: View {
                 }
             }
         }
-        .onAppear {
-            do { if try MultiBallPracticeController.hasCheckpoint() { started = true } }
-            catch { restoreError = error.localizedDescription }
+        .onAppear(perform:restore)
+        .overlay {
+            if let restoreError {
+                BTDecisionPanel {
+                    Text(restoreError).accessibilityIdentifier("multiBall.restoreIssue")
+                    Button("重试", action: restore).buttonStyle(BTDecisionActionStyle(isPrimary: true))
+                        .accessibilityIdentifier("multiBall.retryRestore")
+                    Button("返回") { dismiss() }.buttonStyle(BTDecisionActionStyle())
+                        .accessibilityIdentifier("multiBall.exitRestore")
+                }
+            }
         }
-        .alert("未能恢复练习", isPresented: Binding(get: { restoreError != nil }, set: { if !$0 { restoreError = nil } })) {
-            Button("返回") { dismiss() }
-        } message: { Text(restoreError ?? "") }
+    }
+    private func restore() {
+        do { if try MultiBallPracticeController.hasCheckpoint() { started=true };restoreError=nil }
+        catch {
+            PracticeRecoveryDiagnostics.record(error,stage:"multiBall.restore")
+            restoreError="暂时无法读取练习，请重试。"
+        }
     }
 }
 

@@ -11,18 +11,41 @@ private enum PocketTrendFilter: String, CaseIterable {
 /// aggregate angle-training statistics: quiz-type filter + 2×2 stat grid
 /// + time-range segmented tab + trend chart + range analysis.
 struct AngleHistorySection: View {
-    @Environment(\.modelContext) private var modelContext
+    var ownerKey: String = DeviceGuestIdentity.ownerKey()
+    var isActive = true
+    @Environment(TrainingReadService.self) private var readService
+    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var reads = TrainingAnalyticsPageState()
+    @State private var readClock = Date()
+    @State private var readRefresh = 0
+    private var visible: Bool { isActive && scenePhase == .active }
+    private var scope: TrainingReadScope {
+        .init(ownerKey:ownerKey,now:readClock,calendar:.current,contentVersion:"cognitive-statistics-v1")
+    }
+    private var readKey: String {
+        "\(vm.readRequest(scope:scope))|\(readService.refreshKey)|\(visible)|\(readRefresh)"
+    }
+    private var usableRead: TrainingAnalyticsRead.Cached? {
+        reads.visibleValue(service: readService, request: vm.readRequest(scope: scope))
+    }
+    private func retryReads() { readService.retry(); readRefresh += 1 }
+
     @Environment(\.colorScheme) private var colorScheme
     @StateObject private var vm = AngleHistoryViewModel()
     @State private var selectedPocket: PocketTrendFilter = .corner
 
     var body: some View {
         ProAccessGate { authorizedContent }
+            .accessibilityHidden(!visible)
     }
 
     private var authorizedContent: some View {
         VStack(spacing: Spacing.xxl) {
-            if vm.allResults.isEmpty {
+            if let error = reads.errorMessage, usableRead == nil {
+                BTEmptyState(icon:"exclamationmark.triangle",title:"加载失败",subtitle:error,actionTitle:"重试",action:retryReads)
+            } else if usableRead == nil {
+                TrainingReadStatus(isPending:true,failed:readService.preparationFailed,retry:retryReads)
+            } else if !vm.hasReadResults {
                 BTEmptyState(icon: "chart.line.uptrend.xyaxis",
                              title: "还没有训练记录",
                              subtitle: "完成训练后，分角度的均差将在这里显示")
@@ -33,12 +56,10 @@ struct AngleHistorySection: View {
                     ForEach(vm.availableCohorts, id: \.self) { Text(cohortLabel($0)).tag(Optional($0)) }
                 }
                 .accessibilityIdentifier("history.trainingCohort")
-                Text("同一来源、评分版本及辅助状态分开统计。有效数值 \(vm.validSampleCount)，异常 \(vm.invalidCount)。")
-                    .font(.btCaption).foregroundStyle(.btTextSecondary)
                 BTSegmentedTab(tabs: AngleTimeRange.allCases,
                                selected: $vm.timeRange) { $0.rawValue }
 
-                if vm.filteredResults.isEmpty {
+                if vm.totalQuestions == 0 {
                     BTEmptyState(icon: "chart.line.uptrend.xyaxis",
                                  title: "该类型暂无数据",
                                  subtitle: "尝试切换类型筛选或时间范围")
@@ -47,8 +68,32 @@ struct AngleHistorySection: View {
                 }
             }
         }
-        .onAppear { vm.configure(context: modelContext) }
-        .task { await vm.loadData() }
+        .accessibilityIdentifier(reads.isCurrent(vm.readRequest(scope:scope),revision:readService.generation,memory:readService.memoryRevision) ? "statistics.cognitive.ready" : "statistics.cognitive.updating")
+        .overlay(alignment:.top) {
+            if usableRead != nil {
+                TrainingReadStatus(isPending:readService.isPreparing || reads.isLoading,
+                                   failed:readService.preparationFailed || reads.errorMessage != nil,hasUsableContent:true,retry:retryReads)
+            }
+        }
+        .task(id:readKey) {
+            vm.enableSummaryReads()
+            guard visible else { return }
+            let request = vm.readRequest(scope:scope), revision = readService.generation, memory = readService.memoryRevision
+            if case .cognitive(let value) = await reads.load(service:readService,request:request) {
+                guard !Task.isCancelled, visible, vm.readRequest(scope:scope) == request else { return }
+                do {
+                    try readService.validateOverviewPublication(ownerKey:ownerKey,generation:revision,memoryRevision:memory)
+                    vm.acceptReadSummary(value)
+                } catch is CancellationError { return }
+                catch { print("[AngleHistorySection] Publication rejected: \(error)") }
+            }
+        }
+        .onChange(of:vm.timeRange) { _, _ in readClock = Date() }
+        .onChange(of:vm.quizTypeFilter) { _, _ in readClock = Date() }
+        .onChange(of:vm.cohortSelection) { _, _ in readClock = Date() }
+        .onChange(of:scenePhase) { _, value in if value == .active { readClock = Date() } }
+        .onReceive(NotificationCenter.default.publisher(for:.NSCalendarDayChanged)) { _ in readClock = Date() }
+        .onReceive(NotificationCenter.default.publisher(for:.NSSystemTimeZoneDidChange)) { _ in readClock = Date(); readRefresh += 1 }
     }
 
     private func cohortLabel(_ value: String) -> String {
@@ -82,6 +127,8 @@ struct AngleHistorySection: View {
                     }
                     // F-AK-06：筛选 chip 共享 press，对齐 segmentedPill 手感。
                     .buttonStyle(BTPressableStyle.capsule)
+                    .accessibilityIdentifier("statistics.quizFilter." + filter.rawValue)
+                    .accessibilityAddTraits(vm.quizTypeFilter == filter ? .isSelected : [])
                 }
             }
         }
@@ -327,7 +374,7 @@ private struct TrendLineChart: View {
         ScrollView { AngleHistorySection().padding(Spacing.lg) }
             .background(.btBG)
     }
-    .modelContainer(ModelContainerFactory.makeInMemoryContainer())
+    .trainingReadPreview()
 }
 
 #Preview("Dark") {
@@ -335,6 +382,6 @@ private struct TrendLineChart: View {
         ScrollView { AngleHistorySection().padding(Spacing.lg) }
             .background(.btBG)
     }
-    .modelContainer(ModelContainerFactory.makeInMemoryContainer())
+    .trainingReadPreview()
     .preferredColorScheme(.dark)
 }

@@ -93,6 +93,8 @@ struct ShotPrediction {
     var termination: EventDrivenEngine.Termination?
     var hasFinalTableState: Bool { termination == .settled }
     var hasResolvedSearchState: Bool { termination == .settled || termination == .interestResolved }
+    /// Transient presentation metadata prepared on the ordinary shot's worker, never persisted.
+    var ordinaryShotCameraPlan: ShotCameraTransitionPlan?
 
     /// 选定袋口在几何上是否可进（切球角 < 极限 且 母球不挡路）。
     var feasible: Bool = true

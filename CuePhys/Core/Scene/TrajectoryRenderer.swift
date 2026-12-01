@@ -1,5 +1,83 @@
 import SceneKit
 
+extension ShotPrediction {
+    /// Presentation and strike access consume the recorded shaft input, never squirted motion.
+    /// Old predictions without that field retain their saved geometric aim.
+    var cueStrikeDirection: SCNVector3 {
+        let input = strikeDirection ?? aimDirection
+        let length = hypotf(input.x, input.z)
+        return length.isFinite && length > 1e-7 ? SCNVector3(input.x / length, 0, input.z / length) : aimDirection
+    }
+
+    struct CueImpact {
+        let time: Float
+        let ball: String
+        let center: SCNVector3
+        let targetCenter: SCNVector3?
+    }
+    var firstCueImpact: CueImpact? {
+        for event in events.sorted(by: { $0.time < $1.time }) {
+            guard case let .ballBall(a, b) = event.kind else { continue }
+            let other: String
+            if a == ShotInput.cueBallName { other = b }
+            else if b == ShotInput.cueBallName { other = a }
+            else { continue }
+            guard let center = recorder?.stateAt(ballName: ShotInput.cueBallName, time: event.time)?.position ?? firstContact else { return nil }
+            return CueImpact(time: event.time, ball: other, center: center,
+                targetCenter: recorder?.stateAt(ballName: other, time: event.time)?.position)
+        }
+        return nil
+    }
+
+    /// First physical ball or cushion event; an ordinary curved path is not a collision.
+    var cueRouteBoundary: SCNVector3? {
+        for event in events.sorted(by: { $0.time < $1.time }) {
+            let isCueContact: Bool
+            switch event.kind {
+            case let .ballBall(a, b): isCueContact = a == ShotInput.cueBallName || b == ShotInput.cueBallName
+            case let .ballCushion(ball): isCueContact = ball == ShotInput.cueBallName
+            case .pocket: isCueContact = false
+            }
+            if isCueContact {
+                return recorder?.stateAt(ballName: ShotInput.cueBallName, time: event.time)?.position
+                    ?? firstCueImpact?.center ?? cuePath.last
+            }
+        }
+        return cuePath.last
+    }
+
+    var cueRouteSections: (solid: [SCNVector3], dashed: [SCNVector3]) {
+        let hasCollision = events.contains { event in
+            switch event.kind {
+            case let .ballBall(a, b): return a == ShotInput.cueBallName || b == ShotInput.cueBallName
+            case let .ballCushion(ball): return ball == ShotInput.cueBallName
+            case .pocket: return false
+            }
+        }
+        guard hasCollision else { return (cuePath, []) }
+        guard cuePath.count > 1, let boundary = cueRouteBoundary else { return (cuePath, []) }
+        // Insert the recorded event position instead of assigning the next display
+        // sample to the incoming stroke. Simplified paths need not retain event times.
+        var best = 0, bestDistance = Float.greatestFiniteMagnitude
+        for i in 0..<(cuePath.count - 1) {
+            let a = SIMD3<Float>(cuePath[i].x, cuePath[i].y, cuePath[i].z)
+            let b = SIMD3<Float>(cuePath[i+1].x, cuePath[i+1].y, cuePath[i+1].z)
+            let c = SIMD3<Float>(boundary.x, boundary.y, boundary.z)
+            let v = b - a, length = simd_length_squared(v)
+            let t = length > 1e-12 ? max(0, min(1, simd_dot(c - a, v) / length)) : 0
+            let distance = simd_length_squared(c - (a + t * v))
+            if distance < bestDistance { best = i; bestDistance = distance }
+        }
+        var solid = Array(cuePath.prefix(best + 1))
+        solid.append(boundary)
+        var dashed = [boundary] + Array(cuePath.dropFirst(best + 1))
+        if let last = cuePath.last, simd_distance(SIMD3(last.x,last.y,last.z), SIMD3(boundary.x,boundary.y,boundary.z)) < 1e-7 {
+            dashed = []
+        }
+        return (solid, dashed)
+    }
+}
+
 /// Shared prediction trajectory drawing (C3 / D2).
 /// Composer / Silu / PlanThree share the `.positionPlay` preset.
 enum TrajectoryRenderer {
@@ -27,16 +105,24 @@ enum TrajectoryRenderer {
         /// When true, ghost is hidden unless the target ball node is visible (Snooker).
         var requireVisibleTargetForGhost: Bool
         var includesSeparationLine = true
+        var usesRecordedPrediction = true
 
-        /// Full potting semantics: object path + rim extend + ghost from `.ghost`.
+        /// Interactive shot: actual input direction, recorded route and first ball contact.
         static let positionPlay = Options(
             includeObjectPath: true,
             extendToPocketRim: true,
-            ghostSource: .ghost,
+            ghostSource: .firstContact,
             extraBallMode: .fullOnly,
             requireVisibleTargetForGhost: false
         )
 
+        /// Reading, thumbnails and exports keep their established illustration semantics.
+        static var illustration: Options {
+            var options = positionPlay
+            options.ghostSource = .ghost
+            options.usesRecordedPrediction = false
+            return options
+        }
     }
 
     struct Context {
@@ -46,6 +132,7 @@ enum TrajectoryRenderer {
         let surfaceY: Float
         /// When false, skip ghost placement (e.g. Composer free-ball aim).
         var showGhost: Bool = true
+        var showLines: Bool = true
     }
 
     @MainActor
@@ -58,10 +145,17 @@ enum TrajectoryRenderer {
         detailOverride: TrajectoryDetail? = nil
     ) {
         let detail = detailOverride ?? scene.effectiveTrajectoryDetail
-        if detail == .core {
+        if !context.showLines {
+            // Ghost visibility is independent of the 3D trajectory-line switch.
+        } else if options.usesRecordedPrediction, detail == .minimal, let cue = p.cuePath.first {
+            let end = directionLineEnd(cue: cue, direction: p.cueStrikeDirection, scene: scene)
+            nodes.append(scene.addLine(from: cue, to: end, color: TrajectoryStyle.aimColor,
+                radius: scene.trajectoryWidths.mainRadius, placement: .table))
+        } else if detail == .core {
             drawPostContactPair(p, options: options, context: context, scene: scene, into: &nodes)
         } else {
-            scene.addCueTrajectory(p.cuePath, contact: p.firstContact, detail: detail, into: &nodes)
+            if options.usesRecordedPrediction { drawCueRoute(p, scene: scene, into: &nodes) }
+            else { scene.addCueTrajectory(p.cuePath, contact:p.firstContact, detail:detail, into:&nodes) }
             if options.includeObjectPath, detail != .minimal {
                 var objPath = p.objectPath
                 if options.extendToPocketRim, p.objectPocketed,
@@ -84,7 +178,7 @@ enum TrajectoryRenderer {
             prediction: p, options: options, context: context, scene: scene
         )
 
-        if options.includesSeparationLine && (scene.tablePreferences?.enabled(.separation) ?? UserPreferences.shared.showSeparationAngle) {
+        if context.showLines && (detail != .minimal || !options.usesRecordedPrediction) && options.includesSeparationLine && (scene.tablePreferences?.enabled(.separation) ?? UserPreferences.shared.showSeparationAngle) {
             scene.addSeparationAngleLine(for: p, into: &nodes)
         }
     }
@@ -95,15 +189,12 @@ enum TrajectoryRenderer {
         _ prediction: ShotPrediction, options: Options, context: Context,
         scene: AngleTrainingScene, into nodes: inout [SCNNode]
     ) {
-        guard let impact = prediction.firstContact else { return }
-        let cue = ShotInput.cueBallName
-        let hit = prediction.events.lazy.compactMap { event -> String? in
-            guard case let .ballBall(a, b) = event.kind else { return nil }
-            if a == cue { return b }
-            return b == cue ? a : nil
-        }.first
-        guard let hit else { return }
-        scene.addCueTrajectory(prediction.cuePath, contact: impact, detail: .core, into: &nodes)
+        if options.usesRecordedPrediction { drawCueRoute(prediction, scene: scene, into: &nodes) }
+        else {
+            guard let impact=prediction.firstContact, prediction.firstCueImpact != nil else { return }
+            scene.addCueTrajectory(prediction.cuePath,contact:impact,detail:.core,into:&nodes)
+        }
+        guard let hit = prediction.firstCueImpact?.ball else { return }
         if hit == ShotInput.targetBallName, !prediction.objectPath.isEmpty {
             var path = prediction.objectPath
             if options.extendToPocketRim, prediction.objectPocketed,
@@ -120,6 +211,29 @@ enum TrajectoryRenderer {
     }
 
     // MARK: - Internals
+
+    private static func drawCueRoute(_ prediction: ShotPrediction, scene: AngleTrainingScene, into nodes: inout [SCNNode]) {
+        let route = prediction.cueRouteSections
+        scene.addTablePolyline(route.solid, color: TrajectoryStyle.aimColor,
+            radius: scene.trajectoryWidths.mainRadius, into: &nodes)
+        scene.addDashedPolyline(route.dashed, color: TrajectoryStyle.aimColor,
+            radius: scene.trajectoryWidths.mainRadius, placement: .table, into: &nodes)
+    }
+
+    /// Center direction clips at the first visible ball surface or inner rail, not at a predicted ghost.
+    static func directionLineEnd(cue: SCNVector3, direction: SCNVector3, scene: AngleTrainingScene) -> SCNVector3 {
+        let rail = AngleSceneCalculator.rayToInnerRail(from: cue, dir: direction)
+        let origin = CGPoint(x: CGFloat(cue.x), y: CGFloat(cue.z))
+        var end = CGPoint(x: CGFloat(rail.x), y: CGFloat(rail.z))
+        for (key, ball) in scene.allBallNodes where !PositionPlayBall.isCue(key) && !ball.isHidden {
+            if let point = AimLineGeometry.firstRaySphereIntersection(origin: origin,
+                dir: CGPoint(x: CGFloat(direction.x), y: CGFloat(direction.z)),
+                center: CGPoint(x: CGFloat(ball.position.x), y: CGFloat(ball.position.z)),
+                radius: CGFloat(AngleSceneCalculator.ballRadius)),
+               hypot(point.x - origin.x, point.y - origin.y) < hypot(end.x - origin.x, end.y - origin.y) { end = point }
+        }
+        return SCNVector3(Float(end.x), cue.y, Float(end.y))
+    }
 
     private static func appendExtraBallPaths(
         _ paths: [String: [SCNVector3]],
@@ -152,6 +266,7 @@ enum TrajectoryRenderer {
     ) {
         guard context.showGhost, let ghost = scene.ghostBallNode else {
             scene.ghostBallNode?.isHidden = true
+            scene.hideContactDot()
             return
         }
         let ghostCenter: SCNVector3
@@ -159,13 +274,16 @@ enum TrajectoryRenderer {
         case .ghost:
             ghostCenter = p.ghost
         case .firstContact:
-            guard let contact = p.firstContact else {
+            guard let contact = p.firstCueImpact?.center else {
                 ghost.isHidden = true
+                scene.hideContactDot()
                 return
             }
             ghostCenter = contact
         }
-        let target = scene.allBallNodes[context.targetKey]
+        let hit = options.ghostSource == .firstContact ? p.firstCueImpact : nil
+        let key = hit.map { $0.ball == ShotInput.targetBallName ? context.targetKey : $0.ball } ?? context.targetKey
+        let target = scene.allBallNodes[key]
         let targetVisible = target.map { !$0.isHidden } ?? false
         if options.requireVisibleTargetForGhost, !targetVisible {
             ghost.isHidden = true
@@ -173,12 +291,14 @@ enum TrajectoryRenderer {
         }
         ghost.position = SCNVector3(
             ghostCenter.x,
-            context.surfaceY + AngleSceneCalculator.ballRadius,
+            options.usesRecordedPrediction ? ghostCenter.y : context.surfaceY + AngleSceneCalculator.ballRadius,
             ghostCenter.z
         )
         ghost.isHidden = false
         if let target, targetVisible {
-            scene.updateContactDot(ghostCenter: ghost.position, targetCenter: target.position)
+            scene.updateContactDot(ghostCenter: ghost.position, targetCenter: hit?.targetCenter ?? target.position)
+        } else {
+            scene.hideContactDot()
         }
     }
 }

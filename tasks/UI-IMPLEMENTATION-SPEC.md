@@ -1,3 +1,28 @@
+<!-- Changelog 2026-11-30 FL-314：测试选择器核实际XCTestCase声明而非文件名；W5三条归档回归补正确身份，未改变产品。 -->
+<!-- Changelog 2026-11-30 v79 W4：四工具普通杆事件计划/真实播放时钟及完整决定接入，45个不同方法分轮通过，29原图已审；FL-312双库真实解复验闭合。最终同源全集归W6，见shot-camera-v79/W4/RESULTS.md。 -->
+<!-- Changelog 2026-11-30 FL-313：临时2D绘制测试从实际台呢起拖并验证约束状态，W4 r6真实UI通过；仅DEBUG诊断增强。 -->
+<!-- Changelog 2026-11-30 FL-312：多库测试先验证真实工具解与摆位，再检查相机时序；修正版待原生复验，无产品API变化。 -->
+<!-- Changelog 2026-11-30 v79.2 W3：七独立练习在worker保存相机计划、真实逐球应用后消费、全部节点完成后结算；三球完整计划袋输入/阶段衔接、准度保存重试与正式2D通过。r9同源38/38、20原图已审，见shot-camera-v79/W3/RESULTS.md。 -->
+<!-- Changelog 2026-11-30 FL-308补充：W2参数预览同步阶段也保护侧看姿态，主动调向仍沿原跟随；r7复验中，见W2/RESULTS。 -->
+<!-- Changelog 2026-11-30 DR-485 r7：Q改为1.7秒linear淡入，分散亮度变化，让显现过程更持续；底部布局、真实回执、2秒最低展示及首页转场保持。 -->
+<!-- Changelog 2026-11-30 DR-485 r6：Q淡入改为1.2秒easeInOut，独立于真实加载回执；仅透明度，减少动态效果直接显示。原生证据见startup-progress-20261130/LOGO-FADE.md。 -->
+<!-- Changelog 2026-11-30 DR-485 r5：最短展示改为2秒，与加载并行；0.35秒透明度交叉过渡，完成后开放操作；减少动态效果直接切换。 -->
+<!-- Changelog 2026-11-30 DR-485 r4：按用户决定恢复欢迎页最短1.2秒展示，与真实准备并行，双条件满足才进入；进度仍只反映真实回执。 -->
+<!-- Changelog 2026-11-30 FL-308/v79 W2：用户选择期间采集预览杆姿，提交后按既定selection120回第三人称；自由推荐同方向不重复转场，开球后缺袋手选保留公开目标观察。真实原生诊断前置参数与行为失败分列；r3复验中，不代表W2闭合。 -->
+<!-- Changelog 2026-11-30 v79.2 W1C：TeachingCameraDecisionInput/State；TeachingCameraHost可选decision/Input/Ready/Enabled/ResolvedAim；commit/reset/presentTeachingCameraDecision与cancelTemporaryTopDown；Bank/P05选择加入，25/25原生通过。BTTeachingTablePage.suspendActivity对已接状态宿主取消临时编辑；其余保留原合同。 -->
+<!-- Changelog 2026-11-30 DR-485 r3：进度轨道自身居中，宽度为窗口56%、上限360pt；百分比占右侧等宽槽，左侧同宽留白保持轨道中轴。底部32pt不变。 -->
+<!-- Changelog 2026-11-30 DR-485 r2：进度行下移至底部安全区上32pt；Q/品牌组合位置、真实进度及淡入行为保持。手机大小屏/iPad横竖屏验证见startup-progress-20261130/BOTTOM-PLACEMENT.md。 -->
+<!-- Changelog 2026-11-30 FL-307：欢迎/首装在Root容器固定Dark；欢迎contain保留startup.progress子标识，底页预加载期opacity0且禁触摸/AX。r5原生失败及r6修复验证见startup-progress-20261130/RESULTS.md。 -->
+<!-- Changelog 2026-11-30 DR-485：IntroWelcomeView(percentage:)接入StartupProgress真实入口回执，移除固定1.2秒；Q仅0.35秒淡入，减少动态效果时静态。背景、Q及品牌文字位置保持。模拟器验收见startup-progress-20261130/RESULTS.md。 -->
+<!-- Changelog 2026-11-30 DR-482：TeachingCameraHost增加默认false的allowsCueOnlyObservation与只供相机的teachingObservationAim；五页显式开启。BTTeachingTablePage第三人称可用性与点击路由同步消费观察参考；最后目标撤回与临时俯视编辑返回补齐，第一人称/击球门控不变。验证状态见cue-observation-20261130/RESULTS.md。 -->
+<!-- Changelog 2026-11-30 FL-301补充：两项SQLite测试保留开放库至进程退出后回收，原日志告警核查；生产页面/API不变。 -->
+<!-- Changelog 2026-11-30 FL-302：恢复准备经后台任务进入所属actor同步方法；保留线程断言和取消，定向26项通过，扩大回归待验。无页面/组件API变化。 -->
+<!-- Changelog 2026-11-30 FL-303：认知恢复失败撤销后的pending摘要解析补齐；无页面/组件API变化，原失败与复验见startup-performance-v78/W4.md。 -->
+<!-- Changelog 2026-11-30 DR-481/v79：TP17普通杆自动起身四分支及手动接管合同已确认；22项源码盘点／W0–W6方案完成，App与API未改、原生未验。 -->
+<!-- Changelog 2026-11-30 v79.2 W1候选：ShotCameraTransitionPlan在worker提取完整本杆事实；CameraRig.beginP01RollingShot与TeachingTableHost.beginTeachingRollingCamera新增默认nil的automaticPlan；TrajectoryPlayback.action新增默认nil的onSimulationTimeApplied，在逐球位置/捕获应用后通知。ordinaryShotCameraTimeObserver/finishOrdinaryShotCamera按本杆身份一次消费，手动接管/取消使旧请求失效。已接分离角与走位、两球，r5同源29项原生全部通过、0跳过，见tasks/shot-camera-v79/W1/RESULTS.md；其他页及最终矩阵待后续批次。 -->
+<!-- Changelog 2026-11-29 DR-480 r2/FL-297：v77恢复Section可选onNewPractice/SceneTrainingSettings.onNewRecovery默认nil；认知读失败显式新ID保留旧文件；布局/多球持续读失败面板，真实重试后置状态。W6验证见user-notices-v77/W6.md，未代表全量通过。 -->
+<!-- Changelog 2026-11-29 DR-480/v77：SceneTrainingSettings新增默认nil的recoveryIssue/onRetryRecovery；当前不可续显示新开/返回上下文，读取失败可重试且禁止新开。旧历史缺项不接入此状态。两页两模式操作已验，更多恢复域仍待逐批。 -->
+<!-- Changelog 2026-11-28 FL-296：v76旧库发现查询仅投影ID/类型/日期，无页面或组件API变化；首次回填600秒失败与修复复测分列于tab-performance-v76/W8.md，尚未完成性能验收。 -->
 <!-- Changelog 2026-11-27 DR-479/v75：TrajectoryStyle.Widths新增legacyIllustration/interactiveTable；AngleTrainingScene与PositionPlayViewModel可显式传trajectoryWidths，默认legacy；交互主4.5/辅4mm，SpatialShotRendering贴台/离台同源；图解/导出和特写屏幕pt保持。FL-295两共享按钮列补contain无障碍容器，无布局/API动作变化。验收见table-line-width-v75/RESULTS.md。 -->
 <!-- Changelog 2026-11-27 DR-477：TrajectoryStyle.Presentation新增current/historical；AngleTrainingScene.addCueTrajectory/addObjectTrajectory及SpatialShotRendering.appendBallRoute新增默认current的presentation参数。消费者在重打/恢复瞄准及主动上一杆路线时显式传historical；图例同步，现行TP22为准。 -->
 <!-- Changelog 2026-11-27 DR-476 r3/FL-294：SpatialShotRendering新增共用segments/appendBallRoute，三页继承首碰实/虚与本色；双答题先显已提交路线再出杆。v73.7轨迹标准验收撤回，见spatial-v73/feedback-r5。 -->
@@ -1422,6 +1447,10 @@ B1–B3 六文档学页接壳已落地（交互四页 + 原理/球感只读两�
 SceneKit训练辅助实线/虚线/进球线/垂直线、假想球环、接触/瞄准标记、网格和角度注释均不应向真实桌面投影。castsShadow=false须设置在承载几何的节点，不能只设父容器。真实球、球杆、球桌的投影不受影响；既有辅助颜色、深度规则、位置和评分保持。
 
 ## Changelog
+
+- 2026-11-30：v79.2 W6 / FL-317明确空间滚动线的台呢显示基线，物理XYZ与真实离台幅度保留；七题目页入场按当前题等待写入及实际投影，2D/离页/主动观察撤销。r1原生失败已核，r2候选待验，详`shot-camera-v79/W6/RESULTS.md`。
+
+- 2026-11-30 / FL-308：v79 W2取景迁移核提交前机位、原有节奏、推荐去重与开球手选；原生诊断参数失败与页面行为失败分列。r3固定源复验中，见shot-camera-v79/W2/RESULTS.md。
 
 - 2026-11-13 / FL-266：采集空间预算包含原始临时缓存及封存峰值；ENOSPC部分产物不计性能结果，精确归属收尾。App/UI API不变。
 
@@ -3677,3 +3706,47 @@ CameraRig.prepareP01为anchored P01启用selectionMatchedV1；普通select/focus
 ### DR-475 · 第三人称准备杆姿眼高（2026-11-26）
 
 P01CameraMotion初始化新增followsCueElevation参数，默认false；正式anchored P01由CameraRig启用。只影响第三人称眼高，叠加实际准备杆尾相对水平杆的升高量，继续用原俯仰；手动高度独立保存，观察接管／快照恢复扣除补偿。第一人称、无杆观察、开球专用镜头和旧记录保持。验证与边界见table-page-adaptation/THIRD-PERSON-ELEVATION-20261126.md。
+
+### DR-480 · SceneTrainingSettings 恢复入口（2026-11-29）
+
+可选`recoveryIssue: PracticeRecoveryIssue? = nil`及`onRetryRecovery: (() -> Void)? = nil`由页面拥有。`cannotContinue`沿原重新开始/取消按钮，关闭不结束旧记录；`readFailed`显示重试且开始按钮和prepare入口均拒绝新开。仅当前练习问题接入，历史缺项静默，禁止把无操作价值消息搬进此区。原有调用方默认nil，不改变设置业务。新开事务仍由各VM/仓储负责，控件不写源记录；失效和异步返回仍遵守页面代次。验收与未验边界见`tasks/user-notices-v77/W2.md`。
+
+DR-480接入补记（2026-11-29 v77 W4）：Bank/Kick/KBall/DefensePracticeSettings同样接受默认nil的recoveryIssue和onRetryRecovery，复用PracticeRecoverySection。该组件仅画原生Section及重试按钮，不持有记录、不决定新开；readFailed宿主同步禁止prepare/start。SceneTrainingSettings原body等价提取，原参数顺序/默认行为保持。
+
+
+### DR-481 · 普通击球自动起身统一（2026-11-30，规则确认／待实施）
+
+TP17按目标最终进袋、未进袋首库、无库最终停稳、未碰目标整杆停稳选择时机；真实播放时间驱动，出杆前manual状态不永久阻止，滚动中主动接管保留。固定题普通击球同样继承；下一杆推荐、回放／示范／开球分流。W1已新增内存ShotCameraTransitionPlan/ShotCameraTransitionPlayback，以及默认nil的automaticPlan和onSimulationTimeApplied；只接分离角与走位/两球双试点，r5原生29/29通过。逐页范围、共享接线与验证见[问题集合v79](../问题集合_v79.md)和[CURRENT](shot-camera-v79/CURRENT.md)。
+
+### 2026-11-30 Changelog · DR-483
+
+全页面相机行为合同：用户决定后取景、临时2D真实编辑退出回镜、击球后事件起身分开。使用现有P01相机，不新造已存在API；34条覆盖及分批验收见[方案](../问题集合_v79.md)与[矩阵](shot-camera-v79/COVERAGE.md)。TP16/17已同步，DR-482保留；实现状态以CURRENT为准。
+
+
+### 2026-11-30 Changelog · FL-306
+原生数据复验区分回放维护前与维护后输入，跨重启逐字段断言继续保持；无页面API或布局变更。规则已回填测试角色，原失败与重试见v78 W4。
+
+
+### DR-484 · 进球线用途与正式2D视口（2026-11-30）
+
+`AngleTrainingScene.updateVisualization`增加末尾默认参数`pocketLineExtent: PocketLineExtent = .angleDiagram`，枚举`.targetBall`将目标球侧端点限制于目标球心，`.angleDiagram`保持原反向0.22m教学延长。四个普通练习显式选前者；其余调用默认兼容。`usesFullWindowTableViewport`移除，场景地板能力独立保留。共享与独立页面2D将真实SCNView定位到实测中央区域，3D继续全窗口；Coordinator清除旧全窗口2D投影补偿。调试探针增加只读`readableViewport/topDownZoom`供实际pinch回归。共享宿主在相机模式发布后按当前横竖窗口归一正式2D投影；补验袋口长轴方向及3D→2D往返。实施与原生证据见[本轮记录](table-viewport-lines-20261130/RESULTS.md)。
+
+
+### DR-485 · CuePhys欢迎页进度（2026-11-30）
+
+`IntroWelcomeView(percentage: Int = 0)`接收0–100整数，窗口宽56%（最大360pt）×3pt圆角绿色条与等宽百分比同源，条本体居中、两侧等宽文字槽平衡右侧百分比（DR-485 r3）；按用户红线反馈置于全页底部安全区上32pt，与中央品牌组合独立定位（DR-485 r2）；不改变原组合布局。`StartupProgress`按入口/owner保存幂等回执，首页四项、介绍/资料/通知直达两项。`startupServicesReady`只在本地服务配置完成后置true；`startupReport`由真实内容及统计读取完成路径调用。欢迎页从挂载起至少展示2秒，与准备并行，双条件满足后以0.35秒easeInOut透明度交叉过渡进入入口；加载超过2秒不再追加固定等待。欢迎层zIndex为1并显式保持深色，避免移除时落到底页后或文字变色；过渡完成才开放入口触摸及辅助功能。系统减少动态效果时直接切换。失败仍受最短展示约束，之后进入原恢复界面，不增加成功项。后台返回不重建欢迎层。Q仅一次1.7秒linear透明度淡入，不旋转/缩放/循环（DR-485 r7）。
+
+
+### 2026-11-30 Changelog · FL-309
+三球相机宿主验收在临时2D观察保存完成后再提交计划袋，保留所有业务/相机后置断言；生产写入合同与UI无改动。见v79 W3 RESULTS及55-test-engineer。
+
+### 2026-11-30 Changelog · FL-315 / FL-316
+测试规则补真实入场/写入等待/P01当前view，构建规则补连续失败复验前的受管设备容量核验；不改变页面API/布局。W5 r6产品候选待验，r5容量拒绝0项测试，原件与状态见shot-camera-v79/W5/RESULTS.md。
+
+- 2026-11-30 / FL-315续 / TeachingCameraHost新增默认空实现`teachingCameraProjectionDidChange()`，正式投影调用完成后通知宿主。空间答题据此交付等待中的入场取景；必须同时核host与scene正式3D，2D取消待发请求。r7待原生复验。
+
+2026-11-30 · DR-481/483实施补充：TeachingTableHost.teachingCameraProjectionDidChange投影完成回调；SpatialQuiz入场按题目ID、实际3D与写入解锁交付，2D/离页取消。W5 r7 34/34已核，后续同源全范围仍W6。
+
+2026-11-30 · DR-486显示基线补充：SpatialShotRendering.appendBallRoute使用usesFirstCollision选择分界；appendRoute统一滚动贴台、空中保留相对高度，不再用preservesXYZ旁路贴台层。物理/ghost球心XYZ不变，W6/CLOTH-LINES.md记录原图与验证。
+
+2026-11-30 · v79.2 W6：TeachingQuestionCameraEntry独立保存当前题的一次入场请求；TeachingCameraHost可选entry/ID/Ready及refreshTeachingQuestionCameraAim，schedule/present由实际投影和写入解锁驱动。七页installQuestion接入，invalidate/正式2D/手动选择取消；八页r2入场原生已过，生命周期补充待验，不改击球请求或历史写入语义。

@@ -3,6 +3,17 @@ import XCTest
 final class SixTrainingUnifiedUITests: XCTestCase {
     private var trainingTitle = ""
 
+    func testV79AccuracyFirstPersonOrdinaryShotReturnsThirdPerson() throws {
+        continueAfterFailure = false
+        let app = open("3D准度", cameraAudit: true)
+        defer { app.terminate(); XCUIDevice.shared.orientation = .portrait }
+        ready(app.buttons["accuracy.start"]); app.buttons["accuracy.start"].tap()
+        app.selectTrainingView(trainingTitle); ready(app.buttons["accuracy.strike"])
+        try v79VerifyOrdinaryShot(in: app, page: "accuracy", strike: {
+            self.ready(app.buttons["accuracy.strike"]); app.buttons["accuracy.strike"].tap()
+        }, settled: { self.ready(app.buttons["accuracy.retry"], timeout: 100) })
+    }
+
     func testAimTitleUsesSingleLineForOneBallCapacity() {
         continueAfterFailure = false
         defer { XCUIDevice.shared.orientation = .portrait }
@@ -729,9 +740,9 @@ final class SixTrainingUnifiedUITests: XCTestCase {
             predicate: NSPredicate(format: "exists == true AND enabled == true AND hittable == true"), object: element)],
             timeout: timeout), .completed, element.debugDescription)
     }
-    private func open(_ title: String, free: Bool = false) -> XCUIApplication {
+    private func open(_ title: String, free: Bool = false, cameraAudit: Bool = false) -> XCUIApplication {
         XCUIDevice.shared.orientation = .portrait
-        let app = XCUIApplication.launchClean(extraArgs: [free ? "-w7.forceDailyLimitNear" : "-forcePremium", "-v50.inMemoryStore"])
+        let app = XCUIApplication.launchClean(extraArgs: [free ? "-w7.forceDailyLimitNear" : "-forcePremium", "-v50.inMemoryStore"] + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline", "-freeLayout.ephemeral"] : []))
         app.switchTab(.angle); app.buttons["angleHomeTab_准度"].tap()
         trainingTitle = title
         let card = app.buttons[XCUIApplication.trainingCardTitle(title)]

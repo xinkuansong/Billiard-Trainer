@@ -770,3 +770,69 @@ final class DefenseCoverageDiagnosticsTests: XCTestCase {
 [{"source":{"id":"S01-01-2","sourceFormationID":"02a87cb7c049f46a93b76b0d09a88179b1c22728fe3d1295e4d53e695f3e4c72","sampleID":"S01-01","kind":"one","cue":[0.2555553022061561,0.30156025378881024],"balls":[{"number":8,"position":[-1.1799697017327342,-0.2184116252965283]}],"ownBallNumber":8,"opponentBallNumber":8,"references":[]},"shot":{"angle":-2.8311413277108515,"direction":[-0.9521957635879517,-0.3054884076118469],"speed":0.7,"spinX":0,"spinY":-0.2},"historicalCategory":"rated"},{"source":{"id":"S01-01-25","sourceFormationID":"02a87cb7c049f46a93b76b0d09a88179b1c22728fe3d1295e4d53e695f3e4c72","sampleID":"S01-01","kind":"one","cue":[0.2555553022061561,0.30156025378881024],"balls":[{"number":8,"position":[-1.1799697017327342,-0.2184116252965283]}],"ownBallNumber":8,"opponentBallNumber":8,"references":[]},"shot":{"angle":-2.8311413277108515,"direction":[-0.9521957635879517,-0.3054884076118469],"speed":3.2,"spinX":0,"spinY":0.2},"historicalCategory":"cornerWitness"},{"source":{"id":"S01-01-30","sourceFormationID":"02a87cb7c049f46a93b76b0d09a88179b1c22728fe3d1295e4d53e695f3e4c72","sampleID":"S01-01","kind":"one","cue":[0.2555553022061561,0.30156025378881024],"balls":[{"number":8,"position":[-1.1799697017327342,-0.2184116252965283]}],"ownBallNumber":8,"opponentBallNumber":8,"references":[]},"shot":{"angle":-2.8274347578001127,"direction":[-0.951056957244873,-0.309015691280365],"speed":1,"spinX":0,"spinY":-0.2},"historicalCategory":"noWindow"},{"source":{"id":"S02-01-2","sourceFormationID":"2532ecf7353d829e62e0aae94df552354dffc0d9e59868ddc2764b5b20cfa428","sampleID":"S02-01","kind":"two_black","cue":[-0.22971341051717686,-0.3788258335656973],"balls":[{"number":9,"position":[-0.5537393791922778,-0.5219878163222442]},{"number":8,"position":[1.1824530908187991,-0.3034381383747674]}],"ownBallNumber":8,"opponentBallNumber":9,"references":[]},"shot":{"angle":0.013314849344293313,"direction":[0.999911367893219,0.01331445574760437],"speed":0.7,"spinX":0,"spinY":-0.2},"historicalCategory":"cornerWitness"},{"source":{"id":"S02-01-4","sourceFormationID":"2532ecf7353d829e62e0aae94df552354dffc0d9e59868ddc2764b5b20cfa428","sampleID":"S02-01","kind":"two_black","cue":[-0.22971341051717686,-0.3788258335656973],"balls":[{"number":9,"position":[-0.5537393791922778,-0.5219878163222442]},{"number":8,"position":[1.1824530908187991,-0.3034381383747674]}],"ownBallNumber":8,"opponentBallNumber":9,"references":[]},"shot":{"angle":0.013314849344293313,"direction":[0.999911367893219,0.01331445574760437],"speed":1.4,"spinX":0,"spinY":-0.2},"historicalCategory":"rated"},{"source":{"id":"S02-01-33","sourceFormationID":"2532ecf7353d829e62e0aae94df552354dffc0d9e59868ddc2764b5b20cfa428","sampleID":"S02-01","kind":"two_black","cue":[-0.22971341051717686,-0.3788258335656973],"balls":[{"number":9,"position":[-0.5537393791922778,-0.5219878163222442]},{"number":8,"position":[1.1824530908187991,-0.3034381383747674]}],"ownBallNumber":8,"opponentBallNumber":9,"references":[]},"shot":{"angle":0.017316745706767826,"direction":[0.9998500943183899,0.017315879464149475],"speed":2.5,"spinX":0,"spinY":-0.2},"historicalCategory":"noWindow"},{"source":{"id":"S02-01-60","sourceFormationID":"2532ecf7353d829e62e0aae94df552354dffc0d9e59868ddc2764b5b20cfa428","sampleID":"S02-01","kind":"two_black","cue":[-0.22971341051717686,-0.3788258335656973],"balls":[{"number":9,"position":[-0.5537393791922778,-0.5219878163222442]},{"number":8,"position":[1.1824530908187991,-0.3034381383747674]}],"ownBallNumber":8,"opponentBallNumber":9,"references":[]},"shot":{"angle":0.021318642069242347,"direction":[0.9997727870941162,0.021317027509212494],"speed":2.5,"spinX":0,"spinY":-0.2},"historicalCategory":"fullBlock"},{"source":{"id":"S03-01-2","sourceFormationID":"ed1524a2ec778729012763de0444470f369dd54cca7e5d7f624932038f5a786b","sampleID":"S03-01","kind":"two_own","cue":[0.21350251569642897,0.12305157126006727],"balls":[{"number":8,"position":[-0.6880903674449256,-0.18945745155462843]},{"number":1,"position":[-1.1237354576253353,0.10149105560761144]}],"ownBallNumber":1,"opponentBallNumber":8,"references":[]},"shot":{"angle":-3.167788240096363,"direction":[-0.9996569156646729,0.026192590594291687],"speed":0.7,"spinX":0,"spinY":-0.2},"historicalCategory":"rated"},{"source":{"id":"S03-01-19","sourceFormationID":"ed1524a2ec778729012763de0444470f369dd54cca7e5d7f624932038f5a786b","sampleID":"S03-01","kind":"two_own","cue":[0.21350251569642897,0.12305157126006727],"balls":[{"number":8,"position":[-0.6880903674449256,-0.18945745155462843]},{"number":1,"position":[-1.1237354576253353,0.10149105560761144]}],"ownBallNumber":1,"opponentBallNumber":8,"references":[]},"shot":{"angle":-3.167788240096363,"direction":[-0.9996569156646729,0.026192590594291687],"speed":0.45,"spinX":0,"spinY":0.2},"historicalCategory":"fullBlock"},{"source":{"id":"S03-01-35","sourceFormationID":"ed1524a2ec778729012763de0444470f369dd54cca7e5d7f624932038f5a786b","sampleID":"S03-01","kind":"two_own","cue":[0.21350251569642897,0.12305157126006727],"balls":[{"number":8,"position":[-0.6880903674449256,-0.18945745155462843]},{"number":1,"position":[-1.1237354576253353,0.10149105560761144]}],"ownBallNumber":1,"opponentBallNumber":8,"references":[]},"shot":{"angle":-3.1635565043128167,"direction":[-0.999758780002594,0.021962085738778114],"speed":3.8,"spinX":0,"spinY":-0.2},"historicalCategory":"cornerWitness"},{"source":{"id":"S03-01-46","sourceFormationID":"ed1524a2ec778729012763de0444470f369dd54cca7e5d7f624932038f5a786b","sampleID":"S03-01","kind":"two_own","cue":[0.21350251569642897,0.12305157126006727],"balls":[{"number":8,"position":[-0.6880903674449256,-0.18945745155462843]},{"number":1,"position":[-1.1237354576253353,0.10149105560761144]}],"ownBallNumber":1,"opponentBallNumber":8,"references":[]},"shot":{"angle":-3.1635565043128167,"direction":[-0.999758780002594,0.021962085738778114],"speed":0.45,"spinX":0,"spinY":0.2},"historicalCategory":"noWindow"},{"source":{"id":"S04-01-2","sourceFormationID":"d7833be4cac40efb2909b9876cb40a21d7815e7ea685b4a087c69037a71b7bed","sampleID":"S04-01","kind":"three","cue":[-0.28012081879876316,0.43220962489515335],"balls":[{"number":8,"position":[-0.029415040836058077,0.20733656924541366]},{"number":9,"position":[-1.1267151350388493,0.12964524901545554]},{"number":1,"position":[1.1205350160598755,0.0802815705537796]}],"ownBallNumber":1,"opponentBallNumber":9,"references":[]},"shot":{"angle":-0.28535051011586304,"direction":[0.9595630168914795,-0.28149381279945374],"speed":0.7,"spinX":0,"spinY":-0.2},"historicalCategory":"rated"},{"source":{"id":"S04-01-24","sourceFormationID":"d7833be4cac40efb2909b9876cb40a21d7815e7ea685b4a087c69037a71b7bed","sampleID":"S04-01","kind":"three","cue":[-0.28012081879876316,0.43220962489515335],"balls":[{"number":8,"position":[-0.029415040836058077,0.20733656924541366]},{"number":9,"position":[-1.1267151350388493,0.12964524901545554]},{"number":1,"position":[1.1205350160598755,0.0802815705537796]}],"ownBallNumber":1,"opponentBallNumber":9,"references":[]},"shot":{"angle":-0.28535051011586304,"direction":[0.9595630168914795,-0.28149381279945374],"speed":2.5,"spinX":0,"spinY":0.2},"historicalCategory":"fullBlock"},{"source":{"id":"S04-01-53","sourceFormationID":"d7833be4cac40efb2909b9876cb40a21d7815e7ea685b4a087c69037a71b7bed","sampleID":"S04-01","kind":"three","cue":[-0.28012081879876316,0.43220962489515335],"balls":[{"number":8,"position":[-0.029415040836058077,0.20733656924541366]},{"number":9,"position":[-1.1267151350388493,0.12964524901545554]},{"number":1,"position":[1.1205350160598755,0.0802815705537796]}],"ownBallNumber":1,"opponentBallNumber":9,"references":[]},"shot":{"angle":-0.28143182892057705,"direction":[0.9606587886810303,-0.27773141860961914],"speed":3.8,"spinX":0,"spinY":0.2},"historicalCategory":"cornerWitness"},{"source":{"id":"S04-01-60","sourceFormationID":"d7833be4cac40efb2909b9876cb40a21d7815e7ea685b4a087c69037a71b7bed","sampleID":"S04-01","kind":"three","cue":[-0.28012081879876316,0.43220962489515335],"balls":[{"number":8,"position":[-0.029415040836058077,0.20733656924541366]},{"number":9,"position":[-1.1267151350388493,0.12964524901545554]},{"number":1,"position":[1.1205350160598755,0.0802815705537796]}],"ownBallNumber":1,"opponentBallNumber":9,"references":[]},"shot":{"angle":-0.277513147725291,"direction":[0.961739718914032,-0.2739647924900055],"speed":2.5,"spinX":0,"spinY":-0.2},"historicalCategory":"noWindow"}]
 """#
 }
+
+@MainActor
+extension DefensePracticeTests {
+    func testV79OrdinaryCameraUsesAppliedBallClockAndRetry() async throws {
+        let suite = "v79-Defense-clock-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let vm = DefensePracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: MemoryDefenseRepository())
+        vm.start(.init(), prepared: try DefenseQuestionPreparer.prepare(.init(), seed: 7)); vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        vm.setPlaysStroke(true)
+        let id = vm.record?.current?.id
+        for velocity in [2.0, 0.5] {
+            vm.velocity = velocity
+            _ = try await verifyV79OrdinaryPlayback(vm, strike: { vm.strike() }, settled: { vm.phase == .result })
+            XCTAssertEqual(vm.record?.current?.id, id)
+            XCTAssertEqual(vm.record?.attempts.count, 1)
+            vm.retry(); XCTAssertEqual(vm.phase, .aiming)
+        }
+        // Immediate submission and formal 2D retain the same scoring identity.
+        vm.setPlaysStroke(false)
+        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+        vm.cameraTransitionBusy = false; vm.strike()
+        for _ in 0..<6000 where vm.phase == .preparing { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(vm.phase, .result)
+        XCTAssertEqual(vm.scene.cameraRig?.playerView, .thirdPerson)
+        XCTAssertEqual(vm.scene.cameraRig?.ordinaryShotCameraRequestCount, 1)
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+        vm.retry(); XCTAssertTrue(vm.switchTrainingView(to: false))
+        vm.strike()
+        for _ in 0..<6000 where vm.phase == .preparing { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(vm.phase, .result); XCTAssertEqual(vm.cameraMode, .topDown2D)
+        XCTAssertNil(vm.scene.cameraRig?.ordinaryShotCameraPlayback)
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+    }
+}
+
+@MainActor
+extension DefensePracticeTests {
+    func testV79FreeDefenseUsesActualTargetIdentityAmongThreeBalls() async throws {
+        let suite = "v79-defense-free-camera-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        var config = DefenseConfiguration(); config.mode = .free; config.kind = .three
+        let prepared = try DefenseQuestionPreparer.prepare(config, seed: 7)
+        let vm = DefensePracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: MemoryDefenseRepository()); vm.start(config, prepared: prepared); vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        vm.setPlaysStroke(true); vm.velocity = 3
+        XCTAssertEqual(vm.record?.configuration.mode, .free)
+        XCTAssertEqual(prepared.question.source.balls.count, 3)
+        let physicalTarget = "_\(prepared.question.ballNumber)"
+        let prediction = try DefenseQuestionPreparer.solve(question: prepared.question, input: vm.input,
+            direction: try XCTUnwrap(vm.currentPlayerAim), surfaceY: vm.scene.surfaceY,
+            profile: AccuracyTipSelector.renderedProfile())
+        let expected = try XCTUnwrap(ShotCameraTransitionPlan.make(prediction: prediction, target: .nominated(physicalTarget)))
+        XCTAssertEqual(expected.targets, [physicalTarget])
+        let actual = try await verifyV79OrdinaryPlayback(vm, strike: { vm.strike() }, settled: { vm.phase == .result })
+        XCTAssertEqual(actual, expected)
+        XCTAssertFalse(actual.targets.contains(ShotInput.targetBallName))
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+    }
+}

@@ -29,7 +29,7 @@ extension PositionPlayViewModel: DailyClearancePlayingHost {
 
     func restoreDailyClearanceCueBall() {
         guard !onTableKeys.contains(PositionPlayBall.cueKey) else { return }
-        placeFromPalette(PositionPlayBall.cueKey)
+        placeFromPalette(PositionPlayBall.cueKey, submitsCameraDecision: false)
     }
 
     func setDailyBreakAuthorization(_ authorize: @escaping () -> Bool) {
@@ -184,11 +184,13 @@ final class DailyClearanceController: ObservableObject {
     @discardableResult func editPlan(_ change: (inout DailyShotPlan, DailyClearanceDraft) -> Bool) -> Bool {
         guard isPlanning, !awaitingShot, var current = draft, var plan = shotPlan,
               change(&plan, current) else { return false }
+        let decisionBefore = (host as? PositionPlayViewModel)?.cameraDecisionInput
         current.scoring?.plan = plan
         draft = current
         store.saveDraft(current)
         clearScoreNotice()
         syncPlanAim()
+        if let decisionBefore { (host as? PositionPlayViewModel)?.commitCameraDecision(from: decisionBefore) }
         return true
     }
 
@@ -199,6 +201,11 @@ final class DailyClearanceController: ObservableObject {
 
     func syncPlanAim() {
         guard let vm = host as? PositionPlayViewModel else { return }
+        vm.practiceCameraDecisionChoices = { [weak self] in
+            guard let p = self?.shotPlan else { return [] }
+            return [p.first ?? "", String(p.firstPocket ?? -1), p.second ?? "", String(p.secondPocket ?? -1), p.third ?? ""]
+        }
+        vm.practiceCameraDecisionReady = { [weak self] in self?.missingStep == nil }
         vm.practiceRequiresExplicitAim = isPlanning
         vm.practiceUsesPlanningRoles = isPlanning
         vm.continuationPocketIndex = shotPlan?.secondPocket
@@ -437,7 +444,7 @@ final class DailyClearanceController: ObservableObject {
         case .playing:
             (host as? PositionPlayViewModel)?.practiceRequiresExplicitAim = isPlanning
             if let board = restored.board { host?.loadDailyClearanceBoard(board) }
-            statusText = restored.ruleState.ruleVersion < 2 ? "已恢复旧规则球局；重新开球后使用新规则" : "已恢复今日清台"
+            statusText = ""
             if !restored.ruleState.breakChoices.isEmpty {
                 statusText = restored.ruleState.breakChoices.contains(.rerackByBreaker)
                     ? "开球未满足碰库要求" : "开球犯规"
@@ -450,10 +457,8 @@ final class DailyClearanceController: ObservableObject {
             draft = manual
             store.saveDraft(manual)
             beginBreak()
-            statusText = "已恢复待开球球架"
         case .manualRacked:
             beginBreak()
-            statusText = "已恢复待开球球架"
         case .failed:
             if let board = restored.board {
                 host?.loadDailyClearanceBoard(board)

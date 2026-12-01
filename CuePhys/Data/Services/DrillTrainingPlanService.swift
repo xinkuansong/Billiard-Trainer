@@ -143,7 +143,7 @@ enum DrillTrainingPlanService {
         plan.drills.append(entry)
         context.insert(entry)
         do {
-            try context.save()
+            try context.saveTrainingChanges()
         } catch {
             throw ServiceError.saveFailed
         }
@@ -180,7 +180,7 @@ enum DrillTrainingPlanService {
         }
 
         do {
-            try context.save()
+            try context.saveTrainingChanges()
         } catch {
             throw ServiceError.saveFailed
         }
@@ -199,7 +199,7 @@ enum DrillTrainingPlanService {
             predicate: #Predicate { $0.ownerKey == ownerKey }
         )
         for old in (try? context.fetch(descriptor)) ?? [] {
-            context.delete(old)
+            context.deleteTrainingModel(old)
         }
         context.insert(UserActivePlan(planId: plan.id.uuidString, isCustom: true,
                                       ownerKey: ownerKey))

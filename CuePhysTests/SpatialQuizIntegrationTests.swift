@@ -5,9 +5,75 @@ import SceneKit
 
 @MainActor
 final class SpatialQuizIntegrationTests: XCTestCase {
+    private func waitUntil(file: StaticString = #filePath, line: UInt = #line, _ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(10))
+        while !condition() {
+            if ContinuousClock.now >= deadline { XCTFail("Spatial action did not settle", file: file, line: line); throw CancellationError() }
+            await Task.yield()
+        }
+    }
     // Shared services retain ModelContext, which does not keep its ModelContainer
     // alive. Restore a retained test container after the isolated sync scenario.
     private static let idleSyncContainer = ModelContainerFactory.makeInMemoryContainer()
+    func testExpandedMasseReferencesReachRealDemonstration() async throws {
+        struct Origin: Decodable { let id, origin: String }
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let origins = try JSONDecoder().decode([Origin].self, from: Data(contentsOf: root.appendingPathComponent(
+            "tasks/spatial-masse-full-20261127/provenance.json")))
+        let reviewIDs = Set(origins.filter { $0.origin == "researchReview" }.map(\.id))
+        let bank = try SpatialQuizBank.load(.masse)
+        let selected = [try XCTUnwrap(bank.questions.first { reviewIDs.contains($0.id) }),
+                        try XCTUnwrap(bank.questions.last { !reviewIDs.contains($0.id) })]
+        for q in selected {
+            let suite = "SpatialMasseExpansion." + UUID().uuidString
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+            defer { defaults.removePersistentDomain(forName: suite) }
+            let limiter = AngleUsageLimiter(defaults: defaults, namespace: SpatialQuizMode.masse.kind, limit: 15)
+            limiter.isPremium = true
+            let vm = SpatialQuizViewModel(mode: .masse, limiter: limiter, settingsDefaults: defaults)
+            let container = ModelContainerFactory.makeInMemoryContainer()
+            vm.attach(context: container.mainContext)
+            for _ in 0..<200 where vm.loading { try await Task.sleep(for: .milliseconds(20)) }
+            XCTAssertFalse(vm.loading)
+            vm.start(.init())
+            try await waitUntil { vm.record != nil && !vm.busy }
+            try vm.session?.start(configuration: .init(freePractice: true),
+                bank: .init(manifest: bank.manifest, questions: [q]))
+            vm.setupScene();try await waitUntil { !vm.busy }
+            let rig = try XCTUnwrap(vm.scene.cameraRig)
+            rig.viewportSize = CGSize(width: 844, height: 390)
+            vm.setCameraMode(.perspective3D)
+            vm.updateInput { $0 = q.reference }; vm.strike()
+            for _ in 0..<500 where vm.busy && vm.session?.activity != .playing { try await Task.sleep(for: .milliseconds(20)) }
+            XCTAssertEqual(vm.session?.activity, .playing, q.id)
+            XCTAssertEqual(vm.activeShot?.input, q.reference.spatialInput, "UI must not alter the audited input")
+            vm.stopPlayback()
+            XCTAssertTrue(vm.canDemonstrate, q.id)
+            let answerID = try XCTUnwrap(vm.record?.firstAnswers.first?.id)
+            XCTAssertTrue(vm.requestPlayerView(.thirdPerson, animated: false, resetThirdPerson: true))
+            vm.beginCameraObservation(); rig.handleHorizontalSwipe(delta: 60); vm.endCameraObservation()
+            let previous = rig.trainingBookmark()
+            vm.demonstrate()
+            for _ in 0..<500 where vm.activeShot == nil && vm.busy { try await Task.sleep(for: .milliseconds(10)) }
+            let shot = try XCTUnwrap(vm.activeShot, q.id + ": " + (vm.message ?? "No demo"))
+            XCTAssertEqual(shot.input, q.reference.spatialInput)
+            XCTAssertEqual(shot.before, SpatialQuizInstance(q).board)
+            XCTAssertEqual(rig.twoViewMode, .thirdPerson); XCTAssertFalse(rig.isTransitioning)
+            let eye = try XCTUnwrap(rig.p01Snapshot).pose.eye
+            vm.beginCameraObservation(); rig.handleHorizontalSwipe(delta: 40); vm.endCameraObservation()
+            XCTAssertGreaterThan(simd_distance(eye, try XCTUnwrap(rig.p01Snapshot).pose.eye), 0.0001)
+            XCTAssertEqual(vm.activeShot?.input, shot.input)
+            vm.stopPlayback()
+            for (actual, expected) in zip(rig.trainingBookmark().pose, previous.pose) {
+                XCTAssertEqual(actual, expected, accuracy: 1e-5)
+            }
+            XCTAssertEqual(vm.record?.firstAnswers.first?.id, answerID)
+            XCTAssertEqual(vm.record?.firstAnswers.count, 1)
+            print("MASSE_EXPANSION_REAL_DEMO \(q.id) review=\(reviewIDs.contains(q.id))")
+            vm.suspendTeachingActivity()
+        }
+    }
+
     func testNewQuestionDefaultsAndDirectionRulerPreserveSideObservation() async throws {
         for mode in SpatialQuizMode.allCases {
             let suite="SpatialQuizSide."+UUID().uuidString
@@ -17,7 +83,7 @@ final class SpatialQuizIntegrationTests: XCTestCase {
             let vm=SpatialQuizViewModel(mode:mode,limiter:limiter,settingsDefaults:defaults)
             let container=ModelContainerFactory.makeInMemoryContainer();vm.attach(context:container.mainContext)
             for _ in 0..<200 where vm.loading { try await Task.sleep(for:.milliseconds(20)) }
-            vm.start(.init());vm.setupScene()
+            vm.start(.init());try await waitUntil { vm.record != nil && !vm.busy };vm.setupScene();try await waitUntil { !vm.busy }
             XCTAssertEqual(vm.record?.current.initialInput.elevation,mode == .masse ? 25 : 45)
             let rig=try XCTUnwrap(vm.scene.cameraRig);rig.viewportSize=CGSize(width:874,height:402)
             vm.setCameraMode(.perspective3D)
@@ -51,15 +117,16 @@ final class SpatialQuizIntegrationTests: XCTestCase {
             let bank=try XCTUnwrap(vm.bank)
             let fixture=SpatialQuizBank.Bank(manifest:bank.manifest,questions:[try XCTUnwrap(bank.questions.first)])
             vm.start(.init(playsStroke:false))
+            try await waitUntil { vm.record != nil && !vm.busy }
             try vm.session?.start(configuration:.init(freePractice:true,playsStroke:false),bank:fixture)
-            vm.setupScene()
+            vm.setupScene();try await waitUntil { !vm.busy }
             let rig=try XCTUnwrap(vm.scene.cameraRig)
             rig.viewportSize=CGSize(width:874,height:402)
             vm.setCameraMode(.perspective3D)
             XCTAssertEqual(vm.scene.currentCameraMode,.perspective3D)
             let reference=try XCTUnwrap(vm.record?.current.source.reference)
             vm.updateInput { $0=reference };vm.strike()
-            for _ in 0..<500 where vm.session?.activity == .calculating { try await Task.sleep(for:.milliseconds(20)) }
+            for _ in 0..<500 where vm.busy && vm.session?.activity != .playing { try await Task.sleep(for:.milliseconds(20)) }
             XCTAssertEqual(vm.session?.activity,.playing)
             // No renderer ticks: the committed routes must precede cue animation.
             XCTAssertNotNil(vm.scene.rootNode.childNode(withName:"spatialRoute.solid",recursively:true))
@@ -126,6 +193,7 @@ final class SpatialQuizIntegrationTests: XCTestCase {
             XCTAssertEqual(rig.trainingBookmark().pose,previous.pose)
             assertRecordedRouteColor(vm.scene,names:["spatialQuizActualRoute"],historical:false)
             vm.retry()
+            try await waitUntil { !vm.busy }
             assertRecordedRouteColor(vm.scene,names:["spatialQuizActualRoute"],historical:true)
             vm.toggleLastRoute();vm.toggleLastRoute()
             assertRecordedRouteColor(vm.scene,names:["spatialQuizActualRoute"],historical:true)
@@ -149,7 +217,7 @@ final class SpatialQuizIntegrationTests: XCTestCase {
             let container=ModelContainerFactory.makeInMemoryContainer()
             vm.attach(context:container.mainContext)
             for _ in 0..<200 where vm.loading { try await Task.sleep(for:.milliseconds(20)) }
-            XCTAssertFalse(vm.loading);vm.start(.init());vm.setupScene()
+            XCTAssertFalse(vm.loading);vm.start(.init());try await waitUntil { vm.record != nil && !vm.busy };vm.setupScene();try await waitUntil { !vm.busy }
             let cue=try XCTUnwrap(vm.scene.cueBallNode),target=try XCTUnwrap(vm.targetNode)
             let obstacle=try XCTUnwrap(vm.scene.allBallNodes["_8"]),y=vm.scene.surfaceY+BallPhysics.radius
             cue.position = .init(-0.7,y,0.2);target.position = .init(0.2,y,0.2);obstacle.position = .init(-0.2,y,0.2)
@@ -182,19 +250,20 @@ final class SpatialQuizIntegrationTests: XCTestCase {
             vm?.attach(context:container.mainContext)
             for _ in 0..<200 where vm?.loading == true { try await Task.sleep(for:.milliseconds(20)) }
             XCTAssertFalse(try XCTUnwrap(vm).loading)
-            vm?.start(.init(playsStroke:false));vm?.setupScene()
+            vm?.start(.init(playsStroke:false));try await waitUntil { vm?.record != nil && vm?.busy == false };vm?.setupScene();try await waitUntil { vm?.busy == false }
             let reference=try XCTUnwrap(vm?.record?.current.source.reference)
             vm?.updateInput { $0=reference }
             XCTAssertTrue(try XCTUnwrap(vm).cueAccessible)
-            vm?.strike();let pending=try XCTUnwrap(vm?.record?.pending)
+            vm?.strike();try await waitUntil { vm?.record?.pending != nil };let pending=try XCTUnwrap(vm?.record?.pending)
             vm?.suspendTeachingActivity()
             try await Task.sleep(for:.milliseconds(100))
             XCTAssertEqual(vm?.record?.pending?.id,pending.id)
             XCTAssertEqual(vm?.record?.firstAnswers.count,0)
             XCTAssertEqual(vm?.session?.activity,.unconfirmed)
             XCTAssertTrue(try XCTUnwrap(vm).scene.isPaused)
+            try await waitUntil { vm?.busy == false }
             vm?.resumeTeachingActivity();vm?.strike()
-            for _ in 0..<500 where vm?.session?.activity == .calculating { try await Task.sleep(for:.milliseconds(20)) }
+            for _ in 0..<500 where vm?.busy == true && vm?.session?.activity != .playing { try await Task.sleep(for:.milliseconds(20)) }
             XCTAssertEqual(vm?.session?.activity,.playing);vm?.stopPlayback()
             XCTAssertEqual(vm?.record?.firstAnswers.count,1)
             XCTAssertEqual(vm?.record?.latestShot?.id,pending.id)
@@ -296,7 +365,8 @@ final class SpatialQuizIntegrationTests: XCTestCase {
             let session=SpatialQuizSession(mode:mode,repository:repo,limiter:limiter)
             try session.restore(bank:SpatialQuizBank.load(mode))
             XCTAssertEqual(session.record?.id,good.id);XCTAssertEqual(repo.unreadableCount,1);XCTAssertEqual(repo.incompatibleCount,2)
-            XCTAssertNotNil(session.message);XCTAssertEqual(bad.sourcePayloadSnapshot,bytes)
+            // v77: unrelated unreadable rows are silent; preserve valid resume and original bytes.
+            XCTAssertNil(session.message);XCTAssertEqual(bad.sourcePayloadSnapshot,bytes)
         }
         XCTAssertEqual(try context.fetch(FetchDescriptor<TrainingSession>()).count,8)
     }
@@ -419,4 +489,181 @@ final class SpatialQuizIntegrationTests: XCTestCase {
         XCTAssertEqual(try context.fetch(FetchDescriptor<TrainingSession>()).map(\.kind),["future-spatial-kind"])
     }
 
+}
+
+@MainActor
+extension SpatialQuizIntegrationTests {
+    private func withV79SpatialQuiz(_ mode: SpatialQuizMode, body: (SpatialQuizViewModel, ModelContainer) async throws -> Void) async throws {
+        let suite = "v79-space-quiz-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: mode.kind, limit: 15); limiter.isPremium = true
+        let vm = SpatialQuizViewModel(mode: mode, limiter: limiter, settingsDefaults: defaults)
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        vm.attach(context: container.mainContext)
+        defer { vm.suspendTeachingActivity() }
+        try await waitUntil { !vm.loading }
+        vm.start(.init()); try await waitUntil { vm.record != nil && !vm.busy }
+        let bank = try XCTUnwrap(vm.bank), question = try XCTUnwrap(vm.bank?.questions.first)
+        try vm.session?.start(configuration: .init(freePractice: true), bank: .init(manifest: bank.manifest, questions: [question]))
+        vm.setupScene(); try await waitUntil { !vm.busy }
+        vm.updateInput { $0 = question.reference }
+        try await waitUntil { vm.canAdjust && vm.cueAccessible }
+        try await body(vm,container)
+    }
+    private func verifyV79SpatialOrdinary(_ mode: SpatialQuizMode) async throws {
+        try await withV79SpatialQuiz(mode) { vm,_ in
+            let target=try XCTUnwrap(vm.selectedTargetKey)
+            let plan=try await verifyV79OrdinaryPlayback(vm,strike:vm.strike,settled:{ !vm.busy })
+            XCTAssertEqual(plan.targets,[target]);XCTAssertEqual(vm.record?.firstAnswers.count,1)
+            XCTAssertNotNil(vm.record?.latestShot)
+        }
+    }
+    func testV79MasseOrdinaryCameraUsesAppliedClock() async throws { try await verifyV79SpatialOrdinary(.masse) }
+    func testV79JumpOrdinaryCameraUsesAppliedClock() async throws { try await verifyV79SpatialOrdinary(.jump) }
+}
+
+
+extension SpatialQuizIntegrationTests {
+    func testV79Formal2DAndSaveRetryRetainOneAcceptedShot() async throws {
+        try await withV79SpatialQuiz(.jump) { vm,container in
+            try await verifyV79Formal2DPlayback(vm,strike:vm.strike,
+                playing:{ vm.session?.activity == .playing },settled:{ !vm.busy })
+            XCTAssertEqual(vm.record?.firstAnswers.count,1)
+        }
+        try await withV79SpatialQuiz(.masse) { vm,container in
+            let rig=try XCTUnwrap(vm.scene.cameraRig)
+            vm.setCameraMode(.perspective3D);rig.viewportSize = .init(width:874,height:402)
+            XCTAssertTrue(vm.requestPlayerView(.firstPerson,animated:false));vm.cameraTransitionBusy=false
+            let session=try XCTUnwrap(vm.session), context=container.mainContext
+            var corrupted=false
+            session.onMutation = {
+                guard !corrupted,session.record?.pending != nil else { return }
+                do {
+                    let row=try XCTUnwrap(context.fetch(FetchDescriptor<TrainingSession>()).first { $0.id == session.record?.id })
+                    row.kind="v79-isolated-save-rejection";try context.save();corrupted=true
+                } catch { XCTFail("Isolated failure setup: \(error)") }
+            }
+            vm.strike()
+            let deadline=Date().addingTimeInterval(90)
+            while session.activity != .saveFailed && Date()<deadline { try await Task.sleep(for:.milliseconds(10)) }
+            session.onMutation=nil
+            XCTAssertTrue(corrupted);XCTAssertEqual(session.activity,.saveFailed)
+            XCTAssertNil(rig.ordinaryShotCameraPlayback);XCTAssertEqual(rig.playerView,.firstPerson)
+            XCTAssertEqual(rig.ordinaryShotCameraRequestCount,0)
+            let id=try XCTUnwrap(session.record?.pending?.id)
+            let row=try XCTUnwrap(context.fetch(FetchDescriptor<TrainingSession>()).first { $0.id == session.record?.id })
+            row.kind=vm.mode.kind;try context.save()
+            _=try await verifyV79OrdinaryPlayback(vm,prepareAddress:false,strike:vm.primary,settled:{ !vm.busy })
+            XCTAssertEqual(vm.record?.latestShot?.id,id);XCTAssertEqual(vm.record?.firstAnswers.count,1)
+        }
+    }
+}
+
+extension SpatialQuizIntegrationTests {
+    func testV79QuestionEntryKeepsThirdPersonThroughPageProjectionSetup() async throws {
+        for mode in SpatialQuizMode.allCases {
+          for waitsForDraftBeforeProjection in [false,true] {
+            let suite="v79-spatial-entry-"+UUID().uuidString
+            let defaults=try XCTUnwrap(UserDefaults(suiteName:suite))
+            defer { defaults.removePersistentDomain(forName:suite) }
+            let limiter=AngleUsageLimiter(defaults:defaults,namespace:mode.kind,limit:15);limiter.isPremium=true
+            let vm=SpatialQuizViewModel(mode:mode,limiter:limiter,settingsDefaults:defaults)
+            let container=ModelContainerFactory.makeInMemoryContainer()
+            vm.attach(context:container.mainContext)
+            try await waitUntil { !vm.loading }
+            vm.start(.init());try await waitUntil { vm.record != nil && !vm.busy }
+            vm.setupScene()
+            defer { vm.suspendTeachingActivity() }
+            let rig=try XCTUnwrap(vm.scene.cameraRig)
+            if waitsForDraftBeforeProjection {
+                try await waitUntil { vm.canAdjust }
+                XCTAssertEqual(vm.scene.currentCameraMode,.topDown2D)
+                XCTAssertTrue(try XCTUnwrap(vm.scene.cameraNode.camera).usesOrthographicProjection)
+            }
+            // Match BTTeachingTablePage.onAppear: scene/board first, projection
+            // second, then the actual UIKit viewport. Do not repair entry by
+            // explicitly selecting third person from inside the test.
+            vm.setCameraMode(.perspective3D)
+            rig.viewportSize=CGSize(width:874,height:402)
+            try await waitUntil { vm.canAdjust }
+            rig.update(deltaTime:1)
+            XCTAssertEqual(try XCTUnwrap(rig.p01Snapshot).state.view,.thirdPerson)
+            XCTAssertFalse(rig.overviewControlSelected)
+            vm.beginCameraObservation();rig.handleHorizontalSwipe(delta:148);vm.endCameraObservation()
+            let before=try XCTUnwrap(rig.p01Snapshot).pose
+            vm.setCameraMode(.perspective3D)
+            XCTAssertEqual(try XCTUnwrap(rig.p01Snapshot).pose,before)
+            vm.nudgeAim(1)
+            XCTAssertEqual(try XCTUnwrap(rig.p01Snapshot).pose,before)
+          }
+        }
+    }
+
+    func testV79Explicit2DCancelsDeferredQuestionEntry() async throws {
+        for mode in SpatialQuizMode.allCases {
+            let suite="v79-spatial-entry-2d-"+UUID().uuidString
+            let defaults=try XCTUnwrap(UserDefaults(suiteName:suite))
+            defer { defaults.removePersistentDomain(forName:suite) }
+            let limiter=AngleUsageLimiter(defaults:defaults,namespace:mode.kind,limit:15);limiter.isPremium=true
+            let vm=SpatialQuizViewModel(mode:mode,limiter:limiter,settingsDefaults:defaults)
+            let container=ModelContainerFactory.makeInMemoryContainer()
+            vm.attach(context:container.mainContext)
+            try await waitUntil { !vm.loading }
+            vm.start(.init());try await waitUntil { vm.record != nil && !vm.busy }
+            vm.setupScene()
+            defer { vm.suspendTeachingActivity() }
+            let rig=try XCTUnwrap(vm.scene.cameraRig)
+            rig.viewportSize=CGSize(width:874,height:402)
+            vm.setCameraMode(.topDown2D)
+            try await waitUntil { vm.canAdjust }
+            XCTAssertEqual(vm.scene.currentCameraMode,.topDown2D)
+            XCTAssertTrue(try XCTUnwrap(vm.scene.cameraNode.camera).usesOrthographicProjection)
+            vm.setCameraMode(.perspective3D)
+            rig.update(deltaTime:1)
+            vm.beginCameraObservation();rig.handleHorizontalSwipe(delta:148);vm.endCameraObservation()
+            let before=try XCTUnwrap(rig.p01Snapshot).pose
+            vm.nudgeAim(1)
+            try await waitUntil { vm.canAdjust }
+            XCTAssertEqual(try XCTUnwrap(rig.p01Snapshot).pose,before)
+        }
+    }
+
+    func testV79RepeatedRulerSamplesPreserveObservedPoseAcrossBankBoards() async throws {
+        for mode in SpatialQuizMode.allCases {
+            let bank=try SpatialQuizBank.load(mode)
+            for question in bank.questions.prefix(16) {
+                let suite="v79-side-samples-"+UUID().uuidString
+                let defaults=try XCTUnwrap(UserDefaults(suiteName:suite))
+                defer { defaults.removePersistentDomain(forName:suite) }
+                let limiter=AngleUsageLimiter(defaults:defaults,namespace:mode.kind,limit:15);limiter.isPremium=true
+                let vm=SpatialQuizViewModel(mode:mode,limiter:limiter,settingsDefaults:defaults)
+                let container=ModelContainerFactory.makeInMemoryContainer()
+                vm.attach(context:container.mainContext)
+                try await waitUntil { !vm.loading }
+                vm.start(.init())
+                try await waitUntil { vm.record != nil && !vm.busy }
+                try vm.session?.start(configuration:.init(freePractice:true),
+                    bank:.init(manifest:bank.manifest,questions:[question]))
+                vm.setupScene()
+                defer { vm.suspendTeachingActivity() }
+                try await waitUntil { vm.canAdjust }
+                let rig=try XCTUnwrap(vm.scene.cameraRig)
+                rig.viewportSize=CGSize(width:874,height:402)
+                vm.setCameraMode(.perspective3D);vm.cameraTransitionBusy=false
+                XCTAssertTrue(vm.requestPlayerView(.thirdPerson,animated:false,resetThirdPerson:true))
+                vm.beginCameraObservation();rig.handleHorizontalSwipe(delta:148);vm.endCameraObservation()
+                let original=try XCTUnwrap(rig.p01Snapshot).pose,yaw=vm.input.yaw
+                for index in 1...8 {
+                    try await waitUntil { vm.canAdjust }
+                    vm.nudgeAim(0.5)
+                    for _ in 0..<4 { rig.update(deltaTime:1/60) }
+                    let snapshot=try XCTUnwrap(rig.p01Snapshot)
+                    XCTAssertEqual(vm.input.yaw,yaw+Double(index)*0.5*Double.pi/180,accuracy:1e-6,question.id)
+                    XCTAssertLessThan(simd_distance(original.eye,snapshot.pose.eye),0.0001,question.id)
+                    XCTAssertLessThan(simd_distance(original.forward,snapshot.pose.forward),0.0001,question.id)
+                }
+            }
+        }
+    }
 }

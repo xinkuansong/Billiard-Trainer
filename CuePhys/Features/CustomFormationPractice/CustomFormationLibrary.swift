@@ -156,9 +156,14 @@ final class CustomFormationLibrary: ObservableObject {
         reload()
     }
 
+    private func report(_ error:Error,stage:String,text:String) {
+        PracticeRecoveryDiagnostics.record(error,stage:"formation."+stage)
+        if let validation = error as? CustomFormationError { self.error = validation.localizedDescription }
+        else { self.error = text }
+    }
     func reload() {
         do { archive = try repository.load(); failedToLoad = false; error = nil }
-        catch { failedToLoad = true; self.error = "读取球形模板失败：\(error.localizedDescription)" }
+        catch { failedToLoad=true; report(error,stage:"read",text:"未能读取球形模板，请重试。") }
     }
 
     @discardableResult
@@ -168,7 +173,7 @@ final class CustomFormationLibrary: ObservableObject {
             archive = try action()
             NotificationCenter.default.post(name: .formationNeedsSync, object: repository.ownerKey)
             return true
-        } catch { self.error = "保存球形模板失败：\(error.localizedDescription)"; return false }
+        } catch { report(error,stage:"save",text:"未能保存球形模板，请重试。");return false }
     }
 
     @discardableResult
@@ -188,7 +193,7 @@ final class CustomFormationLibrary: ObservableObject {
         guard !BuiltInCustomFormations.contains(id) else { return }
         if change({ try repository.remove(id) }) {
             do { try CustomFormationProgressStore(repository: repository).remove(id) }
-            catch { self.error = "模板已删除，但清理练习进度失败：\(error.localizedDescription)" }
+            catch { PracticeRecoveryDiagnostics.record(error,stage:"formation.orphanCleanup") }
         }
     }
     func practiceSession(for template: CustomFormationTemplate) -> CustomFormationSession? {
@@ -197,7 +202,7 @@ final class CustomFormationLibrary: ObservableObject {
             let store = CustomFormationProgressStore(repository: repository)
             let progress = try store.load(for: template)
             return .init(template: template, editing: false, progress: progress, progressStore: store)
-        } catch { self.error = "无法开始练习：\(error.localizedDescription)"; return nil }
+        } catch { report(error,stage:"start",text:"未能打开这个球形，请重试。");return nil }
     }
     func rename(_ template: CustomFormationTemplate, name: String) {
         var updated = template; updated.name = name.trimmingCharacters(in: .whitespacesAndNewlines)

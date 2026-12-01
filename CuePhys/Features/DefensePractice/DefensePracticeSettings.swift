@@ -3,6 +3,8 @@ import SwiftUI
 struct DefensePracticeSettings: View {
     @State private var draft: DefenseConfiguration
     let restarting: Bool
+    let recoveryIssue: PracticeRecoveryIssue?
+    let onRetryRecovery: (() -> Void)?
     let onStart: (DefenseConfiguration, DefenseQuestionPreparer.Prepared) -> Void
     let onCancel: () -> Void
     @EnvironmentObject private var subscription: SubscriptionManager
@@ -15,21 +17,23 @@ struct DefensePracticeSettings: View {
     @State private var pendingFree = false
     @StateObject private var notices = BTRuleNoticeCenter()
     init(configuration: DefenseConfiguration, restarting: Bool,
+         recoveryIssue: PracticeRecoveryIssue? = nil, onRetryRecovery: (() -> Void)? = nil,
          onStart: @escaping (DefenseConfiguration, DefenseQuestionPreparer.Prepared) -> Void,
          onCancel: @escaping () -> Void) {
         let key = "defensePractice.configuration." + CurrentOwnerContext.shared.ownerKey
         var saved: DefenseConfiguration?
-        var readError: String?
         if let data = UserDefaults.standard.data(forKey: key) {
             do { saved = try JSONDecoder().decode(DefenseConfiguration.self, from: data) }
-            catch { readError = "未能读取上次设置，已显示默认设置。" }
+            catch { PracticeRecoveryDiagnostics.record(error,stage:"defense.settingsRestore") }
         }
         _draft = State(initialValue: (restarting ? configuration : saved ?? configuration).forCurrentBank)
-        _error = State(initialValue: restarting ? nil : readError)
+        _error = State(initialValue: nil)
         self.restarting = restarting; self.onStart = onStart; self.onCancel = onCancel
+        self.recoveryIssue = recoveryIssue; self.onRetryRecovery = onRetryRecovery
     }
     var body: some View {
         Form {
+            PracticeRecoverySection(issue: recoveryIssue, onRetry: onRetryRecovery)
             Section("练习方式") {
                 Picker("模式", selection: $draft.mode) {
                     ForEach(DefenseMode.allCases, id: \.self) { Text($0.title).tag($0) }
@@ -70,7 +74,7 @@ struct DefensePracticeSettings: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(restarting ? "重新开始" : "开始训练", action: prepare)
-                    .disabled(preparing).accessibilityIdentifier("defense.start")
+                    .disabled(preparing || recoveryIssue?.permitsNewPractice == false).accessibilityIdentifier("defense.start")
             }
         }
         .overlay { if let notice = notices.message { BTToastBanner(message: notice) } }
@@ -100,6 +104,7 @@ struct DefensePracticeSettings: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
     private func prepare() {
+        guard recoveryIssue?.permitsNewPractice != false else { return }
         limiter.refreshDay()
         guard subscription.isPremium || (!draft.freePractice && !limiter.isLimitReached) else {
             showSubscription = true; return
@@ -115,7 +120,9 @@ struct DefensePracticeSettings: View {
                 onStart(frozen, prepared)
             } catch {
                 guard !Task.isCancelled else { return }
-                preparing = false; self.error = error.localizedDescription
+                preparing = false
+                PracticeRecoveryDiagnostics.record(error, stage: "defense.prepare")
+                self.error = "暂时无法准备练习，请重试。"
             }
         }
     }

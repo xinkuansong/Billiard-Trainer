@@ -12,6 +12,8 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
     private var pocketMarkers: [SCNNode] = []
     private let assistOverlay = AngleDynamicAssistOverlay()
     private let displayDefaults: UserDefaults
+    private let ghostPreferences: TablePreferencesStore
+    private var applyingGhostStyle = false
     private var isRandomizing = false
     private var activitySuspended = false
     private var randomizeGeneration = 0
@@ -48,10 +50,10 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
         didSet { displayDefaults.set(showsAngle, forKey: "angleDynamic.showsAngle"); refreshLineVisibility() }
     }
     @Published var showsGhost: Bool {
-        didSet { displayDefaults.set(showsGhost, forKey: "angleDynamic.showsGhost"); refreshLineVisibility() }
+        didSet { refreshGhostStyle() }
     }
     @Published var showsGhost3D: Bool {
-        didSet { displayDefaults.set(showsGhost3D, forKey: "angleDynamic.showsGhost3D"); refreshDisplayAssists() }
+        didSet { refreshGhostStyle() }
     }
     @Published var showsAimPipe: Bool {
         didSet { displayDefaults.set(showsAimPipe, forKey: "angleDynamic.showsAimPipe"); refreshDisplayAssists() }
@@ -62,17 +64,38 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
 
     init(displayDefaults: UserDefaults = .standard) {
         self.displayDefaults = displayDefaults
+        let ghostStore = displayDefaults === UserDefaults.standard ? TablePreferencesStore.shared : TablePreferencesStore(defaults: displayDefaults)
+        ghostPreferences = ghostStore
+        let ghostStyle = ghostStore.snapshot(for: .angleDynamic).ghostBallStyle ?? .default
         showsAimLine = displayDefaults.object(forKey: "angleDynamic.showsAimLine") as? Bool ?? true
         showsPotLine = displayDefaults.object(forKey: "angleDynamic.showsPotLine") as? Bool ?? true
         showsAngle = displayDefaults.object(forKey: "angleDynamic.showsAngle") as? Bool ?? true
-        showsGhost = displayDefaults.object(forKey: "angleDynamic.showsGhost") as? Bool ?? true
-        showsGhost3D = displayDefaults.bool(forKey: "angleDynamic.showsGhost3D")
+        showsGhost = ghostStyle.ring
+        showsGhost3D = ghostStyle.sphere
         showsAimPipe = displayDefaults.bool(forKey: "angleDynamic.showsAimPipe")
         showsPotPipe = displayDefaults.bool(forKey: "angleDynamic.showsPotPipe")
+        scene.ghostBallStyle = ghostStyle
+    }
+
+    func applyGhostBallStyle(_ style: GhostBallStyle) {
+        applyingGhostStyle = true
+        if showsGhost != style.ring { showsGhost = style.ring }
+        if showsGhost3D != style.sphere { showsGhost3D = style.sphere }
+        applyingGhostStyle = false
+        scene.ghostBallStyle = style
+        if temporaryTopDownActive { topDownContentRevision &+= 1 }
+    }
+
+    private func refreshGhostStyle() {
+        guard !applyingGhostStyle else { return }
+        let style = GhostBallStyle(ring: showsGhost, sphere: showsGhost3D)
+        ghostPreferences.setGhostBallStyle(style, for: .angleDynamic)
+        scene.ghostBallStyle = style
+        if temporaryTopDownActive { topDownContentRevision &+= 1 }
     }
 
     private func refreshDisplayAssists() {
-        assistOverlay.setVisibility(ghost: showsGhost3D, aim: showsAimPipe, pot: showsPotPipe)
+        assistOverlay.setVisibility(aim: showsAimPipe, pot: showsPotPipe)
         if temporaryTopDownActive { topDownContentRevision &+= 1 }
     }
 
@@ -80,7 +103,7 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
         guard !isRandomizing, let geometry = scene.diagramLabelGeometry else { return }
         scene.updateVisualization(cueBall: geometry.cue, targetBall: geometry.target, pocket: geometry.pocket,
                                   showStrikeLine: showsAimLine, showPocketLine: showsPotLine,
-                                  showDiagramAngle: showsAngle, showGhostBall: showsGhost)
+                                  showDiagramAngle: showsAngle, showGhostBall: true)
         if temporaryTopDownActive { topDownContentRevision &+= 1 }
     }
 
@@ -113,6 +136,7 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
     @Published var temporaryTopDownActive = false
     @Published var topDownContentRevision = 0
     var topDownSelectionChanged = false
+    var allowsCueOnlyObservation: Bool { true }
 
     /// The teaching diagram and camera share the same cue-to-ghost direction.
     var currentPlayerAim: SCNVector3? {
@@ -508,7 +532,7 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
             scene.updateVisualization(
                 cueBall: cue.position, targetBall: target.position, pocket: aim,
                 showStrikeLine: showsAimLine, showPocketLine: showsPotLine,
-                showDiagramAngle: showsAngle, showGhostBall: showsGhost
+                showDiagramAngle: showsAngle, showGhostBall: true
             )
             if !isRandomizing {
                 assistOverlay.update(cue: cue.position, ghost: ghost, pocket: aim)

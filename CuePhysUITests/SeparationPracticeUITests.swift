@@ -38,7 +38,7 @@ final class SeparationPracticeUITests: XCTestCase {
             (try? self.probe()["phase"] as? String) == phase
         }, object: app)], timeout: timeout), .completed)
     }
-    private func open(_ is3D: Bool, premium: Bool = true, nearLimit: Bool = false, largeText: Bool = false) {
+    private func open(_ is3D: Bool, premium: Bool = true, nearLimit: Bool = false, largeText: Bool = false, cameraAudit: Bool = false) {
         requestedView = (is3D ? "3D" : "2D") + "分离角"
         XCUIDevice.shared.orientation = .portrait
         var args = ["-v50.inMemoryStore", "-freeLayout.ephemeral", "-separation.probe", "-separation.fixedSeed", "-3dDrag.probe",
@@ -47,9 +47,10 @@ final class SeparationPracticeUITests: XCTestCase {
         if nearLimit { args.append("-w7.forceDailyLimitNear") }
         args += ["-AppleInterfaceStyle", largeText ? "Light" : "Dark"]
         if largeText { args += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] }
-        if is3D { args.append("-pro.route=mergeSeparation3D") }
+        if cameraAudit { args += ["-v63.cameraDiagnostics", "-v67.cameraBaseline"] }
+        if is3D && !cameraAudit { args.append("-pro.route=mergeSeparation3D") }
         app = XCUIApplication.launchClean(extraArgs: args)
-        if is3D { return }
+        if is3D && !cameraAudit { return }
         app.switchTab(.angle); app.buttons["angleHomeTab_走位"].tap()
         let entry = app.buttons["分离角练习"]
         ready(entry); capture("play-entries"); entry.tap()
@@ -61,6 +62,18 @@ final class SeparationPracticeUITests: XCTestCase {
         ready(app.buttons["separation.strike"], timeout: 180)
         waitPhase("aiming")
         app.selectTrainingView(requestedView)
+    }
+
+    func testV79FirstPersonOrdinaryShotReturnsThirdPerson() throws {
+        open(true, cameraAudit: true)
+        let toggle = app.switches["separation.playsStroke"]; ready(toggle)
+        if toggle.value as? String != "1" {
+            toggle.coordinate(withNormalizedOffset: .init(dx: 1, dy: 0.5)).withOffset(.init(dx: -30, dy: 0)).tap()
+        }
+        start()
+        try v79VerifyOrdinaryShot(in: app, page: "separation", strike: {
+            self.ready(self.app.buttons["separation.strike"]); self.app.buttons["separation.strike"].tap()
+        }, settled: { self.waitPhase("result") })
     }
 
     private func assertResultMeasurementState() {

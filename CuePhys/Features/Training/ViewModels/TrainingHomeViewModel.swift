@@ -303,8 +303,13 @@ final class TrainingHomeViewModel: ObservableObject {
 
         let records: [UserActivePlan]
         do {
-            records = try PlanProgressService.normalizeOfficialMainline(ownerKey: ownerKey, context: context)
+            records = try await TrainingWriteAdmission.perform(in: context.container) {
+                guard CurrentOwnerContext.shared.ownerKey == ownerKey else { throw CancellationError() }
+                return try PlanProgressService.normalizeOfficialMainline(ownerKey: ownerKey, context: context)
+            }
             progressError = nil
+        } catch is CancellationError {
+            return
         } catch {
             progressError = "计划读取失败，请稍后重试"
             hasActivePlan = false
@@ -340,7 +345,13 @@ final class TrainingHomeViewModel: ObservableObject {
     func skipCurrentDay(context: ModelContext) async {
         progressError = nil
         do {
-            _ = try PlanProgressService.skipCurrentDay(context: context)
+            let requestedOwner = CurrentOwnerContext.shared.ownerKey
+            _ = try await TrainingWriteAdmission.perform(in: context.container) {
+                guard CurrentOwnerContext.shared.ownerKey == requestedOwner else { throw CancellationError() }
+                return try PlanProgressService.skipCurrentDay(context: context)
+            }
+        } catch is CancellationError {
+            return
         } catch {
             progressError = "计划结构读取失败，无法跳过这一天"
             return
@@ -351,7 +362,13 @@ final class TrainingHomeViewModel: ObservableObject {
     func rollbackCurrentDay(context: ModelContext) async {
         progressError = nil
         do {
-            _ = try PlanProgressService.rollbackCurrentDay(context: context)
+            let requestedOwner = CurrentOwnerContext.shared.ownerKey
+            _ = try await TrainingWriteAdmission.perform(in: context.container) {
+                guard CurrentOwnerContext.shared.ownerKey == requestedOwner else { throw CancellationError() }
+                return try PlanProgressService.rollbackCurrentDay(context: context)
+            }
+        } catch is CancellationError {
+            return
         } catch {
             progressError = "计划结构读取失败，无法回退这一天"
             return

@@ -152,6 +152,35 @@ final class APIClientProfileTests: XCTestCase {
         }
     }
 
+    func testLiveRestoreAdapterFetchesExactlyOnePagePerConsumerRequest() async throws {
+        tokenStore.save(accountToken("a"), for: .accessToken)
+        let backend = LiveSyncRestoreBackend(service: BackendSyncService(api: client!))
+        for angles in [false, true] {
+            StubURLProtocol.configure([
+                .init(statusCode: 200, headers: [:], data: try syncPage(0..<200, next: "next")),
+                .init(statusCode: 200, headers: [:], data: try syncPage(200..<201, next: nil)),
+            ])
+            let cursor: String?
+            if angles {
+                let first = try await backend.anglePage(after: nil, cursor: nil, accountID: "a")
+                XCTAssertEqual(first.items.count, 200); cursor = first.nextCursor
+            } else {
+                let first = try await backend.sessionPage(after: nil, cursor: nil, accountID: "a")
+                XCTAssertEqual(first.items.count, 200); cursor = first.nextCursor
+            }
+            XCTAssertEqual(cursor, "next")
+            XCTAssertEqual(StubURLProtocol.requestsSnapshot().count, 1, "The producer cannot prefetch/aggregate the next page")
+            if angles {
+                let last = try await backend.anglePage(after: nil, cursor: cursor, accountID: "a")
+                XCTAssertEqual(last.items.count, 1); XCTAssertNil(last.nextCursor)
+            } else {
+                let last = try await backend.sessionPage(after: nil, cursor: cursor, accountID: "a")
+                XCTAssertEqual(last.items.count, 1); XCTAssertNil(last.nextCursor)
+            }
+            XCTAssertEqual(StubURLProtocol.requestsSnapshot().count, 2)
+        }
+    }
+
     func testLaterSyncPageFailureDoesNotReturnPartialSuccess() async throws {
         tokenStore.save(accountToken("a"), for: .accessToken)
         StubURLProtocol.configure([

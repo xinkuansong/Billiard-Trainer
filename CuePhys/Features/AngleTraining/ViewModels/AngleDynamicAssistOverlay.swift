@@ -2,16 +2,13 @@ import SceneKit
 import UIKit
 import simd
 
-/// Display-only additions owned by AngleDynamicViewModel. The shared ghost ring,
-/// model assets, ball registry and shot calculation remain untouched.
+/// Angle teaching pipes. Ghost appearances are owned by the shared scene renderer.
 @MainActor
 final class AngleDynamicAssistOverlay {
     private weak var scene: AngleTrainingScene?
     let root = SCNNode()
-    private let ghostRoot = SCNNode()
     private let aimRoot = SCNNode()
     private let potRoot = SCNNode()
-    private var showsGhost = false
     private var showsAim = false
     private var showsPot = false
     private var input: Input?
@@ -25,10 +22,9 @@ final class AngleDynamicAssistOverlay {
 
     init() {
         root.name = "angleDynamic.assists"
-        ghostRoot.name = "angleDynamic.ghost3D"
         aimRoot.name = "angleDynamic.aimPipe"
         potRoot.name = "angleDynamic.potPipe"
-        [ghostRoot, aimRoot, potRoot].forEach { root.addChildNode($0) }
+        [aimRoot, potRoot].forEach { root.addChildNode($0) }
         root.isHidden = true
     }
 
@@ -37,8 +33,8 @@ final class AngleDynamicAssistOverlay {
         scene.rootNode.addChildNode(root)
     }
 
-    func setVisibility(ghost: Bool, aim: Bool, pot: Bool) {
-        showsGhost = ghost; showsAim = aim; showsPot = pot
+    func setVisibility(aim: Bool, pot: Bool) {
+        showsAim = aim; showsPot = pot
         refresh()
     }
 
@@ -54,7 +50,9 @@ final class AngleDynamicAssistOverlay {
     }
 
     private func refresh() {
-        guard let scene, let input, showsGhost || showsAim || showsPot else {
+        aimRoot.isHidden = !showsAim
+        potRoot.isHidden = !showsPot
+        guard let scene, let input, showsAim || showsPot else {
             root.isHidden = true
             return
         }
@@ -62,13 +60,6 @@ final class AngleDynamicAssistOverlay {
         SCNTransaction.disableActions = true
         defer { SCNTransaction.commit() }
         root.isHidden = false
-        ghostRoot.isHidden = !showsGhost
-        aimRoot.isHidden = !showsAim
-        potRoot.isHidden = !showsPot
-        if showsGhost {
-            if ghostRoot.childNodes.isEmpty { makeGhost() }
-            ghostRoot.simdPosition = input.ghost
-        }
         if input != renderedInput {
             aimRoot.childNodes.forEach { $0.removeFromParentNode() }
             potRoot.childNodes.forEach { $0.removeFromParentNode() }
@@ -140,8 +131,11 @@ final class AngleDynamicAssistOverlay {
         }
     }
 
-    private func makeGhost() {
-        let radius = AngleSceneCalculator.ballRadius
+}
+
+/// Shared display-only frosted sphere. No collision body, ball key or hit target.
+enum GhostBallAppearance {
+    static func populate(_ ghostRoot: SCNNode, radius: Float = AngleSceneCalculator.ballRadius) {
         // Preserve the frosted shader from installOverlapGhost (V022/V023).
         // Do not copy the demo's ring hiding, ring recoloring or extra footprint.
         let sphere = SCNSphere(radius: CGFloat(radius))
@@ -189,6 +183,7 @@ final class AngleDynamicAssistOverlay {
             }
         contact.materials = [shadow]
         let contactNode = SCNNode(geometry: contact)
+        contactNode.name = "ghostBall.shadow"
         contactNode.eulerAngles.x = -.pi / 2
         contactNode.position.y = -radius + 0.0002
         contactNode.castsShadow = false

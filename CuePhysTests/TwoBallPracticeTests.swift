@@ -5,6 +5,55 @@ import SwiftData
 
 @MainActor
 final class TwoBallPracticeTests: XCTestCase {
+    func testV79TrajectoryOnlyCameraWaitsForSaveAndRetryIsANewShot() async throws {
+        for mode in [TwoBallMode.free, .trajectory] {
+            let suite = "v79-two-camera-" + UUID().uuidString
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+            defer { defaults.removePersistentDomain(forName: suite) }
+            let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+            let repo = MemoryRepository()
+            let vm = TwoBallPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+            defer { vm.suspendTeachingActivity() }
+            vm.attach(repository: repo); vm.selectedMode = mode
+            vm.start(.init(), prepared: try fixture()); vm.setupScene(); vm.setPlaysStroke(false)
+            let rig = try XCTUnwrap(vm.scene.cameraRig)
+            rig.viewportSize = .init(width: 874, height: 402)
+            XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+            repo.failSubmissions = true; vm.strike()
+            for _ in 0..<2000 where vm.phase == .preparing { try await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertEqual(vm.phase, .saveFailed)
+            XCTAssertEqual(rig.playerView, .firstPerson)
+            XCTAssertEqual(rig.ordinaryShotCameraRequestCount, 0)
+            XCTAssertTrue(vm.record?.attempts.isEmpty == true)
+            repo.failSubmissions = false; vm.retrySave()
+            XCTAssertEqual(vm.phase, .result)
+            XCTAssertEqual(rig.playerView, .thirdPerson)
+            XCTAssertEqual(rig.ordinaryShotCameraRequestCount, 1)
+            for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+            XCTAssertGreaterThan(try XCTUnwrap(rig.p01Snapshot).pose.eye.y, vm.scene.surfaceY + 0.3)
+            let count = vm.record?.attempts.count
+            vm.retrySave(); XCTAssertEqual(vm.record?.attempts.count, count)
+            vm.retry(); XCTAssertEqual(vm.phase, .aiming)
+            XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+            vm.strike()
+            for _ in 0..<2000 where vm.phase == .preparing { try await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertEqual(vm.phase, .result)
+            XCTAssertEqual(rig.playerView, .thirdPerson)
+            XCTAssertEqual(rig.ordinaryShotCameraRequestCount, 1)
+            XCTAssertEqual(vm.record?.attempts.count, count)
+            // The formal 2D view must remain 2D on the same submission path.
+            vm.retry(); XCTAssertTrue(vm.switchTrainingView(to: false))
+            let requestsBefore2D = rig.ordinaryShotCameraRequestCount
+            vm.strike()
+            for _ in 0..<2000 where vm.phase == .preparing { try await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertEqual(vm.phase, .result)
+            XCTAssertEqual(vm.cameraMode, .topDown2D)
+            XCTAssertNil(rig.ordinaryShotCameraPlayback)
+            XCTAssertEqual(rig.ordinaryShotCameraRequestCount, requestsBefore2D,
+                           "2D must not add a request; the last 3D shot's diagnostic count may remain")
+        }
+    }
+
     func testReferenceSelectionUsesEnabledSpinAxesAndPreservesFreePosition() {
         let cell = TwoBallParameterQuestion(id: 8, p: [0, 0], refs: [[1, 2]],
             trajectoryRefs: [[2, 2]], trajectoryRefsByAxes: ["1": [[3, 2]], "3": [[4, 2]]])
@@ -360,7 +409,9 @@ extension TwoBallPracticeTests {
         XCTAssertFalse(TrainingSessionKind.countsTowardAccuracy(decoded.kind))
         XCTAssertFalse(TrainingSessionKind.countsTowardGoal(decoded.kind))
         sessions[0].sourcePayloadSnapshot=Data("broken".utf8)
-        XCTAssertThrowsError(try repo.resumable(is3D:false))
+        XCTAssertNil(try repo.resumable(is3D:false))
+        XCTAssertEqual(try repo.recovery(is3D:false, compatible: { _ in true }).unreadableCount, 1)
+        XCTAssertEqual(sessions[0].sourcePayloadSnapshot, Data("broken".utf8))
         XCTAssertEqual(HistoryViewModel.assembleTwoBallSessions(sessions:sessions).unreadableCount,1)
         owner.useAccount(userID:"other");XCTAssertThrowsError(try repo.save(record))
         XCTAssertNil(try repo.resumable(is3D:false))
@@ -391,7 +442,9 @@ extension TwoBallPracticeTests {
         let vm = TwoBallPracticeViewModel(is3D: false, limiter: limiter, defaults: defaults)
         defer { vm.suspendTeachingActivity() }
         vm.attach(repository: repository)
-        XCTAssertEqual(vm.phase, .settings); XCTAssertNil(vm.record)
+        XCTAssertEqual(vm.phase, .settings); XCTAssertEqual(vm.record?.id, old.id)
+        XCTAssertEqual(vm.recoveryIssue, .cannotContinue)
+        XCTAssertFalse(vm.cancelSettings())
         XCTAssertEqual(repository.saved?.status, .active)
         XCTAssertEqual(repository.saved?.id, old.id)
         XCTAssertEqual(repository.saved?.latestShot?.id, old.latestShot?.id)

@@ -228,7 +228,9 @@ struct DefensePracticeRecord: Codable, Identifiable {
         isCompatible && judgementVersion == 1 && physicsVersion == "planarReference-20261104" && scoringVersion == DefenseEffect.version && bankFingerprint == DefenseBankStore.fingerprint(for: configuration.mode)
     }
     var isCompatible: Bool {
-        version == Self.payloadVersion && questions.indices.contains(cursor) && draftInput.isValid
+        version == Self.payloadVersion
+            && (status != .active || latestShot?.physical.replayDiscarded != true)
+            && questions.indices.contains(cursor) && draftInput.isValid
             && Set(questions.map(\.id)).count == questions.count
             && Set(attempts.map(\.questionID)).count == attempts.count
             && attempts.allSatisfy { a in questions.contains { $0.id == a.questionID } }
@@ -238,7 +240,7 @@ struct DefensePracticeRecord: Codable, Identifiable {
     }
     private static let magic = Data([0x44, 0x50, 0x30, 0x31])
     func encodedPayload() throws -> Data {
-        Self.magic + (try (JSONEncoder().encode(self) as NSData).compressed(using: .lzfse) as Data)
+        Self.magic + (try (JSONEncoder().encode(retainingRequiredReplays) as NSData).compressed(using: .lzfse) as Data)
     }
     static func decodePayload(_ data: Data) throws -> Self {
         guard data.starts(with: magic) else { throw DefenseBankStore.Failure.invalid("记录版本") }

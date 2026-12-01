@@ -3,6 +3,8 @@ import SwiftUI
 struct KBallPracticeSettings: View {
     @State private var draft: KBallConfiguration
     let restarting: Bool
+    let recoveryIssue: PracticeRecoveryIssue?
+    let onRetryRecovery: (() -> Void)?
     let onStart: (KBallConfiguration, KBallQuestionPreparer.Prepared) -> Void
     let onCancel: () -> Void
     @EnvironmentObject private var subscription: SubscriptionManager
@@ -15,15 +17,18 @@ struct KBallPracticeSettings: View {
     @State private var pendingFree = false
     @StateObject private var notices = BTRuleNoticeCenter()
     init(configuration: KBallConfiguration, restarting: Bool,
+         recoveryIssue: PracticeRecoveryIssue? = nil, onRetryRecovery: (() -> Void)? = nil,
          onStart: @escaping (KBallConfiguration, KBallQuestionPreparer.Prepared) -> Void,
          onCancel: @escaping () -> Void) {
         let saved = UserDefaults.standard.data(forKey: "kBallPractice.configuration")
             .flatMap { try? JSONDecoder().decode(KBallConfiguration.self, from: $0) }
         _draft = State(initialValue: restarting ? configuration : saved ?? configuration)
         self.restarting = restarting; self.onStart = onStart; self.onCancel = onCancel
+        self.recoveryIssue = recoveryIssue; self.onRetryRecovery = onRetryRecovery
     }
     var body: some View {
         Form {
+            PracticeRecoverySection(issue: recoveryIssue, onRetry: onRetryRecovery)
             Section("练习说明") {
                 BTTrainingSettingsNote("调整打点与力度，让第一球进指定袋，再让母球碰到第二球。两次碰球有先后，第一球落袋与K球的时刻不限。")
             }
@@ -78,7 +83,7 @@ struct KBallPracticeSettings: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(restarting ? "重新开始" : "开始训练", action: prepare)
-                    .disabled(preparing).accessibilityIdentifier("kBall.start")
+                    .disabled(preparing || recoveryIssue?.permitsNewPractice == false).accessibilityIdentifier("kBall.start")
             }
         }
         .overlay { if let notice = notices.message { BTToastBanner(message: notice) } }
@@ -95,6 +100,7 @@ struct KBallPracticeSettings: View {
         .onDisappear { generation?.cancel(); notices.clear() }
     }
     private func prepare() {
+        guard recoveryIssue?.permitsNewPractice != false else { return }
         limiter.refreshDay()
         guard subscription.isPremium || (!draft.freePractice && !limiter.isLimitReached) else {
             showSubscription = true; return
@@ -111,7 +117,9 @@ struct KBallPracticeSettings: View {
                 onStart(frozen, prepared)
             } catch {
                 guard !Task.isCancelled else { return }
-                preparing = false; self.error = error.localizedDescription
+                preparing = false
+                PracticeRecoveryDiagnostics.record(error, stage: "kBall.prepare")
+                self.error = "暂时无法准备练习，请重试。"
             }
         }
     }

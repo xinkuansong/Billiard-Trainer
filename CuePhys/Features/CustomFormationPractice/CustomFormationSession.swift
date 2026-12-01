@@ -15,6 +15,7 @@ final class CustomFormationSession: ObservableObject, Identifiable {
     @Published var focusKey: String?
     @Published var swapMode = false
     @Published var notice: String?
+    @Published private(set) var progressSaveError: String?
     @Published var hasEdits = false
     @Published var name: String
     @Published var showSave = false
@@ -119,26 +120,28 @@ final class CustomFormationSession: ObservableObject, Identifiable {
         vm.onShotWillStart = { [weak self] in self?.willStrike() }
         vm.onShotSettled = { [weak self] facts in
             guard let self else { return }
-            if facts.cuePocketed { self.vm.placeFromPalette(PositionPlayBall.cueKey) }
+            if facts.cuePocketed { self.vm.placeFromPalette(PositionPlayBall.cueKey, submitsCameraDecision: false) }
             self.saveProgress()
         }
     }
 
-    func saveProgress() {
-        guard progressActive, !isTemplateEditor, !busy, let progressStore, let startTemplateID else { return }
+    @discardableResult func saveProgress() -> Bool {
+        guard progressActive, !isTemplateEditor, !busy, let progressStore, let startTemplateID else { return progressSaveError == nil }
         let value = CustomFormationProgress(templateID: startTemplateID, initialBoard: startBoard,
             initialKeys: startKeys, board: vm.currentSnapshot(), keys: keys, input: vm.trainingInput)
-        do { try progressStore.save(value) }
+        do { try progressStore.save(value);progressSaveError=nil;return true }
         catch {
-            let message = "练习进度未能保存：\(error.localizedDescription)"
-            if notice != message { notice = message }
+            PracticeRecoveryDiagnostics.record(error,stage:"formation.progressSave")
+            progressSaveError="练习进度未能保存，请重试。"
+            return false
         }
     }
 
-    func finishPractice() {
-        saveProgress()
+    @discardableResult func finishPractice() -> Bool {
+        guard saveProgress() else { return false }
         progressActive = false
         vm.cancelDailyAttempt()
+        return true
     }
 
     func willStrike() {

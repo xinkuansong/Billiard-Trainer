@@ -93,6 +93,10 @@ extension SolverStageHosting {
     var permitsFirstPersonAddress: Bool { observationAim != nil && scene.cueStick?.rootNode.isHidden == false }
 
     func presentP01SolverSelection(preservingObservation: Bool = false, update: () -> Void) {
+        if teachingCameraDecision != nil {
+            presentTeachingCameraDecision(update: update)
+            return
+        }
         guard cameraMode == .perspective3D, !temporaryTopDownActive,
               let rig = scene.cameraRig, rig.p01AnchoredTransitions else {
             update()

@@ -5,19 +5,30 @@ struct DrillListView: View {
     let ownerKey: String
     @StateObject private var viewModel = DrillListViewModel()
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
-    @EnvironmentObject private var router: AppRouter
+    @Environment(AppRouter.self) private var router
     @Query private var favorites: [DrillFavorite]
-    @Query private var sessions: [TrainingSession]
+    @Environment(TrainingReadService.self) private var readService
+    @Environment(\.calendar) private var calendar
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var pendingFavoriteIDs: Set<String> = []
+    @State private var readDay = Date()
+    @State private var countsScope: TrainingReadScope?
+    @State private var countsLocal: UInt64 = 0
+    @State private var countsMemory: UInt64 = 0
+    private var hasPracticeCounts: Bool {
+        countsScope == readScope && readService.canRetain(scope: readScope, local: countsLocal, memory: countsMemory)
+    }
+    @State private var practiceReadFailed = false
     @Environment(\.modelContext) private var modelContext
 
     init(ownerKey: String = DeviceGuestIdentity.ownerKey()) {
         self.ownerKey = ownerKey
         _favorites = Query(filter: #Predicate { $0.ownerKey == ownerKey })
-        _sessions = Query(filter: #Predicate { $0.ownerKey == ownerKey })
     }
 
     /// Q19.1：侧栏点击回组顶（无记忆）——每次点击分组（含重复点击当前分组）自增，
     /// 触发右侧内容列表滚动到顶部锚点。
+    @State private var favoriteSaveFailed = false
     @State private var scrollToken = 0
     private static let gridTopAnchor = "drillGridTop"
 
@@ -26,8 +37,13 @@ struct DrillListView: View {
         GridItem(.flexible(), spacing: Spacing.md),
     ]
 
-    private var practiceCounts: [String: Int] {
-        DrillPracticeCounts.make(sessions: sessions, ownerKey: ownerKey)
+    private var readScope: TrainingReadScope {
+        .init(ownerKey: ownerKey, now: calendar.startOfDay(for: readDay), calendar: calendar,
+              contentVersion: "training-overview-v1")
+    }
+    private var overviewVisible: Bool { router.selectedTab == .drillLibrary && router.drillLibraryPath.isEmpty && scenePhase == .active }
+    private var readTaskKey: String {
+        "\(readScope)|\(readService.refreshKey)|\(overviewVisible)"
     }
 
     var body: some View {
@@ -39,18 +55,43 @@ struct DrillListView: View {
             levelChips
                 .padding(.bottom, Spacing.xs)
 
+            TrainingReadStatus(isPending: !hasPracticeCounts,
+                               failed: practiceReadFailed || readService.preparationFailed,
+                               hasUsableContent: hasPracticeCounts) {
+                practiceReadFailed = false
+                readService.retry()
+            }
             mainContent
         }
         .background { BTBlueprintBackground(style: .library).ignoresSafeArea() }
+        .alert("收藏保存失败，请稍后重试", isPresented: $favoriteSaveFailed) {
+            Button("知道了", role: .cancel) {}
+        }
         .task {
             await viewModel.loadDrills()
         }
-        .onAppear {
-            viewModel.updatePracticeCounts(practiceCounts)
+        .task(id: readTaskKey) {
+            guard overviewVisible else { return }
+            let requestedScope = readScope
+            let requestedGeneration = readService.generation
+            let requestedMemory = readService.memoryRevision
+            let requestedLocal = readService.currentLocalRevision
+            do {
+                let value = try await readService.overview(scope: requestedScope)
+                try Task.checkCancellation()
+                guard overviewVisible, readScope == requestedScope else { return }
+                try readService.validateOverviewPublication(ownerKey: ownerKey, generation: requestedGeneration,
+                                                            memoryRevision: requestedMemory)
+                viewModel.updatePracticeCounts(value.library.practiceCounts)
+                countsScope = requestedScope; countsLocal = requestedLocal
+                countsMemory = requestedMemory; practiceReadFailed = false
+            } catch is CancellationError { }
+            catch TrainingReadCacheFailure.staleRevision { }
+            catch { practiceReadFailed = true }
         }
-        .onChange(of: practiceCounts) { _, newValue in
-            viewModel.updatePracticeCounts(newValue)
-        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in readDay = Date() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in readDay = Date() }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { readDay = Date() } }
     }
 
     /// Ball type + tutorial filters live in one Menu (v28 W3); badge shows active count.
@@ -146,7 +187,6 @@ struct DrillListView: View {
                     category: nil,
                     isSelected: viewModel.categoryFilter == nil
                 ) {
-                    viewModel.restoreDrillID = nil
                     viewModel.categoryFilter = nil
                     scrollToken &+= 1
                 }
@@ -157,7 +197,6 @@ struct DrillListView: View {
                         category: category,
                         isSelected: viewModel.categoryFilter == category
                     ) {
-                        viewModel.restoreDrillID = nil
                         viewModel.categoryFilter = category
                         scrollToken &+= 1
                     }
@@ -223,39 +262,41 @@ struct DrillListView: View {
         } else {
             ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(spacing: Spacing.xl, pinnedViews: [.sectionHeaders]) {
-                    Color.clear
-                        .frame(height: 0)
-                        .id(Self.gridTopAnchor)
+                // One lazy layout owns all card positions. Nesting independent
+                // lazy grids inside a lazy stack loses row estimates on iOS 17 pop.
+                LazyVGrid(columns: gridColumns, spacing: Spacing.md, pinnedViews: [.sectionHeaders]) {
                     ForEach(viewModel.drillsByCategory, id: \.category.id) { group in
                         Section {
-                            LazyVGrid(columns: gridColumns, spacing: Spacing.md) {
-                                ForEach(group.drills) { drill in
-                                    Button {
-                                        viewModel.restoreDrillID = drill.id
-                                        router.drillLibraryPath.append(drill.id)
-                                    } label: {
-                                        BTDrillGridCard(
-                                            drill: drill,
-                                            isFavorited: isFavorited(drill.id),
-                                            isUnlocked: subscriptionManager.isPremium,
-                                            practiceCount: viewModel.practiceCounts[drill.id, default: 0],
-                                            onFavoriteTap: { toggleFavorite(drill.id) }
-                                        )
-                                    }
-                                    .buttonStyle(.plain)
-                                    .id(drill.id)
-                                    .accessibilityIdentifier("drillCard_\(drill.id)")
+                            ForEach(group.drills) { drill in
+                                Button {
+                                    router.drillLibraryPath.append(drill.id)
+                                } label: {
+                                    BTDrillGridCard(
+                                        drill: drill,
+                                        isFavorited: isFavorited(drill.id),
+                                        isUnlocked: subscriptionManager.isPremium,
+                                        practiceCount: hasPracticeCounts ? viewModel.practiceCounts[drill.id, default: 0] : 0,
+                                        onFavoriteTap: { toggleFavorite(drill.id) }
+                                    )
                                 }
+                                .buttonStyle(.plain)
+                                .id(drill.id)
+                                .accessibilityIdentifier("drillCard_\(drill.id)")
                             }
-                            .padding(.horizontal, Spacing.md)
                         } header: {
                             sectionHeader(category: group.category)
+                                .padding(.horizontal, -Spacing.md)
+                                .padding(.vertical, Spacing.xl - Spacing.md)
+                                .background(Color.btBG)
                         }
                     }
                 }
+                .padding(.horizontal, Spacing.md)
+                .frame(maxWidth: .infinity)
+                .id(Self.gridTopAnchor)
                 .padding(.bottom, Spacing.xxxxl)
             }
+            .frame(maxWidth: .infinity)
             // Q19.1：点击/重复点击分组即回组顶。立即滚一次（同分组内容不变的情形），
             // 再于筛选去抖（300ms）+ 列表重建后补滚一次（切换分组的情形）。
             .onChange(of: scrollToken) { _, _ in
@@ -268,14 +309,10 @@ struct DrillListView: View {
                     }
                 }
             }
-            .onChange(of: router.drillLibraryPath.count) { oldCount, newCount in
-                guard newCount < oldCount, let id = viewModel.restoreDrillID else { return }
-                withAnimation(BTMotion.easeChrome) {
-                    proxy.scrollTo(id, anchor: .center)
-                }
-            }
+            // Preserve the existing scroll offset across detail navigation.
             .transition(.opacity)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 
@@ -300,7 +337,6 @@ struct DrillListView: View {
                         withAnimation(BTMotion.easeFast) {
                             viewModel.levelFilter = filter
                         }
-                        viewModel.restoreDrillID = nil
                         scrollToken &+= 1
                     }
                 }
@@ -359,10 +395,22 @@ struct DrillListView: View {
     }
 
     private func toggleFavorite(_ drillId: String) {
-        if let existing = favorites.first(where: { $0.drillId == drillId }) {
-            modelContext.delete(existing)
-        } else {
-            modelContext.insert(DrillFavorite(drillId: drillId, ownerKey: ownerKey))
+        guard !pendingFavoriteIDs.contains(drillId) else { return }
+        let enabled = !isFavorited(drillId), requestedOwner = ownerKey
+        pendingFavoriteIDs.insert(drillId)
+        Task { @MainActor in
+            defer { pendingFavoriteIDs.remove(drillId) }
+            do {
+                try await TrainingWriteAdmission.perform(in: modelContext.container) {
+                    guard CurrentOwnerContext.shared.ownerKey == requestedOwner else { throw CancellationError() }
+                    try withAnimation(BTMotion.easeFast) {
+                        try LocalDrillFavoriteRepository.setFavorite(enabled, drillID: drillId,
+                            ownerKey: requestedOwner, context: modelContext)
+                    }
+                }
+            } catch is CancellationError { }
+            catch TrainingReadCacheFailure.staleRevision { }
+            catch { favoriteSaveFailed = true }
         }
     }
 }
@@ -372,7 +420,7 @@ struct DrillListView: View {
         DrillListView()
             .navigationTitle("动作库")
     }
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
     .modelContainer(for: [DrillFavorite.self, TrainingSession.self], inMemory: true)
 }
 
@@ -381,7 +429,7 @@ struct DrillListView: View {
         DrillListView()
             .navigationTitle("动作库")
     }
-    .environmentObject(AppRouter())
+    .environment(AppRouter())
     .modelContainer(for: [DrillFavorite.self, TrainingSession.self], inMemory: true)
     .preferredColorScheme(.dark)
 }

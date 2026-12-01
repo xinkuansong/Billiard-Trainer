@@ -368,12 +368,12 @@ struct ProfileBrandTrainingHero: View {
 #Preview("Light") {
     LoginView()
         .environmentObject(AuthState())
-        .environmentObject(AppRouter())
+        .environment(AppRouter())
 }
 
 #Preview("Dark") {
     LoginView()
         .environmentObject(AuthState())
-        .environmentObject(AppRouter())
+        .environment(AppRouter())
         .preferredColorScheme(.dark)
 }

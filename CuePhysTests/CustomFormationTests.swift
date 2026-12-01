@@ -117,6 +117,25 @@ final class CustomFormationTests: XCTestCase {
         XCTAssertEqual(resumed.vm.selectedPocketIndex, 4)
     }
 
+    func testProgressSaveFailureKeepsCurrentBoardAndRetriesBeforeExit() throws {
+        let value=template()
+        let repo=CustomFormationRepository(ownerKey:"guest:progress",directory:directory)
+        let store=CustomFormationProgressStore(repository:repo)
+        try Data("blocked directory".utf8).write(to:store.directory)
+        let session=CustomFormationSession(template:value,editing:false,progress:nil,progressStore:store)
+        session.vm.setupScene(loadsDefaultLayout:false);session.setup()
+        session.vm.removeFromTable(value.ballKeys[0])
+        let before=session.vm.currentSnapshot().onTable.mapValues { SIMD2($0.x,$0.y) }
+        XCTAssertFalse(session.saveProgress());XCTAssertNotNil(session.progressSaveError)
+        XCTAssertFalse(session.finishPractice())
+        XCTAssertEqual(session.vm.currentSnapshot().onTable.mapValues { SIMD2($0.x,$0.y) },before)
+        try FileManager.default.removeItem(at:store.directory)
+        XCTAssertTrue(session.saveProgress());XCTAssertNil(session.progressSaveError)
+        let restored=try XCTUnwrap(store.load(for:value))
+        XCTAssertEqual(restored.board.onTable.mapValues { SIMD2($0.x,$0.y) },before)
+        XCTAssertTrue(session.finishPractice())
+    }
+
     func testChangedLayoutAndCopiedTemplateDoNotRestoreStaleProgress() throws {
         let value = template()
         let session = try practice(value)
@@ -138,6 +157,8 @@ final class CustomFormationTests: XCTestCase {
         XCTAssertEqual(restored.vm.onTableKeys.count, 16)
         for key in value.ballKeys { restored.vm.removeFromTable(key) }
         restored.finishPractice()
+        let progress = CustomFormationProgressStore(repository: .init(ownerKey: "guest:progress", directory: directory))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: progress.url(for: value.id).path), "Completed working progress must be retired")
         let completed = try practice(value)
         XCTAssertEqual(completed.vm.onTableKeys.count, 16); completed.finishPractice()
     }

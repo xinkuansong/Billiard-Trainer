@@ -9,11 +9,14 @@ enum SpatialShotRendering {
     }
     /// Shared free-practice/quiz semantics: cue prefix solid, all later motion dashed.
     /// Preserve the recording's actual contact time and XYZ samples.
-    static func segments(_ shot:Record.Shot,key:String,detail:TrajectoryDetail) -> [Segment] {
+    static func segments(_ shot:Record.Shot,key:String,detail:TrajectoryDetail, usesFirstCollision:Bool = false) -> [Segment] {
         let points=Record.visibleRoute(shot,key:key,detail:detail)
         guard points.count>1 else { return [] }
         let cue=PositionPlayBall.isCue(key)
-        let prefixCount=cue ? Record.visibleRoute(shot,key:key,detail:.minimal).count : 0
+        let boundary = shot.firstCollisionTime ?? shot.firstContactTime ?? shot.duration
+        let prefixCount = cue ? (usesFirstCollision
+            ? (shot.paths[key] ?? []).prefix { !$0.hidden && $0.time<=boundary }.count
+            : Record.visibleRoute(shot,key:key,detail:.minimal).count) : 0
         let split=min(points.count,max(0,prefixCount))
         var result:[Segment]=[]
         if split>1 { result.append(.init(points:Array(points.prefix(split)),dashed:false)) }
@@ -24,8 +27,8 @@ enum SpatialShotRendering {
     @discardableResult
     static func appendBallRoute(_ shot:Record.Shot,key:String,detail:TrajectoryDetail,
                                 to parent:SCNNode,scene:AngleTrainingScene,
-                                presentation:TrajectoryStyle.Presentation = .current) -> Bool {
-        let pieces=segments(shot,key:key,detail:detail)
+                                presentation:TrajectoryStyle.Presentation = .current, usesFirstCollision:Bool = false) -> Bool {
+        let pieces=segments(shot,key:key,detail:detail,usesFirstCollision:usesFirstCollision)
         guard !pieces.isEmpty else { return false }
         let material=SCNMaterial();material.lightingModel = .constant
         material.diffuse.contents=presentation.color(PositionPlayBall.isCue(key) ? TrajectoryStyle.aimColor : TrajectoryStyle.potColor(for:key))
@@ -40,6 +43,9 @@ enum SpatialShotRendering {
     static func appendRoute(_ samples:[SCNVector3], dashed:Bool, material:SCNMaterial, to parent:SCNNode, scene:AngleTrainingScene) {
         let points=Record.reducedRoute(samples)
         guard points.count>1, let color=material.diffuse.contents as? UIColor else { return }
+        // Physics samples describe ball centers. Display rolling segments on the
+        // cloth; airborne segments retain their real lift above the resting center.
+        // Collision selection never changes this display-height contract.
         let restingY=scene.surfaceY+BallPhysics.radius
         let clothY=scene.tableRouteHeight
         func onCloth(_ point:SCNVector3)->Bool { abs(point.y-restingY)<0.00005 }

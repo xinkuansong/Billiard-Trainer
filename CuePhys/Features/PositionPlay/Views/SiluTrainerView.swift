@@ -37,12 +37,22 @@ struct SiluTrainerView: View {
         }
         #if DEBUG
         .overlay(alignment: .bottom) {
-            if DailyLayoutProbe.enabled {
+            if DailyLayoutProbe.enabled || ProcessInfo.processInfo.arguments.contains("-v79.siluCameraBoard") {
                 Color.clear.frame(width: 1, height: 1).allowsHitTesting(false)
                     .accessibilityElement().accessibilityIdentifier("silu.layoutState")
-                    .accessibilityValue("target=\(vm.selectedTargetKey ?? "none") pocket=\(vm.selectedPocketIndex) tool=\(vm.activeTool) solutions=\(vm.solutions.count) index=\(vm.currentIndex) adjusted=\(vm.isSolutionAdjusted) spinX=\(vm.spinX) spinY=\(vm.spinY) velocity=\(vm.velocity) break=\(vm.isBreakMode)")
+                    .accessibilityValue("target=\(vm.selectedTargetKey ?? "none") pocket=\(vm.selectedPocketIndex) tool=\(vm.activeTool) solutions=\(vm.solutions.count) index=\(vm.currentIndex) adjusted=\(vm.isSolutionAdjusted) spinX=\(vm.spinX) spinY=\(vm.spinY) velocity=\(vm.velocity) break=\(vm.isBreakMode) constraint=\(vm.hasConstraint) drawing=\(vm.isDrawingConstraint) computing=\(vm.isComputing)")
             }
         }
+        #endif
+    }
+
+    private func applyV79CameraFixture() {
+        #if DEBUG
+        guard ProcessInfo.processInfo.arguments.contains("-v79.siluCameraBoard") else { return }
+        // Input fixture only: the UI test draws the constraint and presses the real strike button.
+        vm.loadBoard(.init(onTable: [PositionPlayBall.cueKey: .init(x: 0.5, y: 0.36),
+                                    "_1": .init(x: 0.5, y: 0.16)]))
+        vm.selectPocket(at: 4)
         #endif
     }
 
@@ -115,7 +125,7 @@ struct SiluTrainerView: View {
             }, primaryControlID: vm.isBreakMode ? "break.strike" : "shot.strike", onPaletteTap: { key in
                 if vm.onTableKeys.contains(key) { vm.pulseTableBall(key) } else { vm.placeFromPalette(key) }
             }, menuItems: menuItems, refreshTrajectory: { vm.redrawTrajectory() },
-            applyPreferences: { vm.hides3DShotAssists = !$0.enabled(.shows3DTrajectory) }, onSetup: { vm.allowSideSpin = savedAllowSideSpin; vm.basicPositionOnly = savedBasicPositionOnly; vm.hides3DShotAssists = hides3DAssists; if let initialBoard { vm.loadBoard(initialBoard) } },
+            applyPreferences: { vm.hides3DShotAssists = !$0.enabled(.shows3DTrajectory) }, onSetup: { vm.allowSideSpin = savedAllowSideSpin; vm.basicPositionOnly = savedBasicPositionOnly; vm.hides3DShotAssists = hides3DAssists; if let initialBoard { vm.loadBoard(initialBoard) }; applyV79CameraFixture() },
             boardMemoryImported: initialBoard != nil, onDisappear: { vm.stopForDismissal() },
             layoutEditingBlocked: showsToolChoices || vm.isDrawingConstraint,
             onAimNudged: vm.isBreakMode ? { vm.breakRunner?.nudgeAim(byDegrees: $0) } : nil,

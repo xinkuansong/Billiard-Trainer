@@ -102,11 +102,16 @@ final class DrillSceneThreeBeatUITests: XCTestCase {
         for cycle in 0..<3 {
             let mode = app.buttons["drillScene.cameraMode"]
             XCTAssertTrue(mode.waitForExistence(timeout: 10))
-            XCTAssertEqual(mode.value as? String, "2D")
-            mode.tap()
+            if cycle == 0 {
+                if mode.value as? String == "3D" { mode.tap() }
+                XCTAssertEqual(mode.value as? String, "2D")
+                mode.tap()
+            }
+            // TP27 remembers this page's explicit projection choice on reentry.
             XCTAssertEqual(mode.value as? String, "3D")
             let play = app.buttons["drillPlayButton"]
             XCTAssertTrue(play.isHittable)
+            XCTAssertEqual(play.label, "回放", "Leaving must cancel the old playback")
             play.tap()
             XCTAssertEqual(play.label, "暂停")
             savePNG("v63-detail-reentry-\(cycle)")
@@ -214,38 +219,44 @@ final class DrillSceneThreeBeatUITests: XCTestCase {
 
     /// 观察手势与观看切换不改变当前杆的暂停/继续语义。
     func testPerspectiveObservationAndModeSwitchPreserveShotBoundaryPause() {
+        continueAfterFailure = false
         app.terminate()
         app = XCUIApplication.launchClean(extraArgs: ["-forcePremium"])
         openDrillC078()
         let mode = app.buttons["drillScene.cameraMode"]
         XCTAssertTrue(mode.waitForExistence(timeout: 5))
+        if mode.value as? String == "3D" { mode.tap() }
         XCTAssertEqual(mode.value as? String, "2D")
         savePNG("v63-detail-2d")
         mode.tap()
         XCTAssertEqual(mode.value as? String, "3D")
-        let viewport = app.descendants(matching: .any).matching(identifier: "drillSceneTableViewport").firstMatch
+        let viewport = app.descendants(matching: .any).matching(identifier: "drillScene.renderViewport").firstMatch
         XCTAssertTrue(viewport.exists)
         savePNG("v63-detail-3d-overview")
         let start = viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
         start.press(forDuration: 0.1, thenDragTo: viewport.coordinate(withNormalizedOffset: CGVector(dx: 0.65, dy: 0.55)))
         viewport.pinch(withScale: 1.2, velocity: 1)
         savePNG("v63-detail-3d-observed")
-        app.buttons["drillScene.overview"].tap()
+        viewport.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap()
         let play = app.buttons["drillPlayButton"]
         play.tap()
         XCTAssertTrue(app.otherElements["drillShotHUDBar"].waitForExistence(timeout: 3))
         mode.tap()
+        XCTAssertEqual(mode.value as? String, "2D")
         mode.tap()
+        XCTAssertEqual(mode.value as? String, "3D")
         XCTAssertEqual(play.label, "暂停")
         play.tap()
         let paused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == '继续'"), object: play)
         XCTAssertEqual(XCTWaiter.wait(for: [paused], timeout: 50), .completed)
         let step = app.staticTexts["drillScene.step"].label
         mode.tap()
+        XCTAssertEqual(mode.value as? String, "2D")
         XCTAssertEqual(play.label, "继续")
         XCTAssertEqual(app.staticTexts["drillScene.step"].label, step)
         mode.tap()
-        app.buttons["drillScene.overview"].tap()
+        XCTAssertEqual(mode.value as? String, "3D")
+        viewport.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap()
         XCTAssertEqual(play.label, "继续")
         XCTAssertEqual(app.staticTexts["drillScene.step"].label, step)
         savePNG("v63-detail-3d-paused")

@@ -3,6 +3,8 @@ import SwiftUI
 struct KickPracticeSettings: View {
     @State private var draft: KickConfiguration
     let restarting: Bool
+    let recoveryIssue: PracticeRecoveryIssue?
+    let onRetryRecovery: (() -> Void)?
     let onStart: (KickConfiguration, KickQuestionPreparer.Prepared) -> Void
     let onCancel: () -> Void
     @EnvironmentObject private var subscription: SubscriptionManager
@@ -15,15 +17,18 @@ struct KickPracticeSettings: View {
     @State private var pendingFree = false
     @StateObject private var notices = BTRuleNoticeCenter()
     init(configuration: KickConfiguration, restarting: Bool,
+         recoveryIssue: PracticeRecoveryIssue? = nil, onRetryRecovery: (() -> Void)? = nil,
          onStart: @escaping (KickConfiguration, KickQuestionPreparer.Prepared) -> Void,
          onCancel: @escaping () -> Void) {
         let saved = UserDefaults.standard.data(forKey: "kickPractice.configuration")
             .flatMap { try? JSONDecoder().decode(KickConfiguration.self, from: $0) }
         _draft = State(initialValue: restarting ? configuration : saved ?? configuration)
         self.restarting = restarting; self.onStart = onStart; self.onCancel = onCancel
+        self.recoveryIssue = recoveryIssue; self.onRetryRecovery = onRetryRecovery
     }
     var body: some View {
         Form {
+            PracticeRecoverySection(issue: recoveryIssue, onRetry: onRetryRecovery)
             Section("练习说明") {
                 BTTrainingSettingsNote("调整方向、打点与力度，让母球按指定顺序先碰库，再碰到目标球。碰球后，母球或目标球至少有一球再次碰库；直接碰球、碰球后无球碰库或母球落袋均判犯规。")
             }
@@ -72,7 +77,7 @@ struct KickPracticeSettings: View {
             }
             ToolbarItem(placement: .topBarTrailing) {
                 Button(restarting ? "重新开始" : "开始训练", action: prepare)
-                    .disabled(preparing).accessibilityIdentifier("kick.start")
+                    .disabled(preparing || recoveryIssue?.permitsNewPractice == false).accessibilityIdentifier("kick.start")
             }
         }
         .overlay { if let notice = notices.message { BTToastBanner(message: notice) } }
@@ -89,6 +94,7 @@ struct KickPracticeSettings: View {
         .onDisappear { generation?.cancel(); notices.clear() }
     }
     private func prepare() {
+        guard recoveryIssue?.permitsNewPractice != false else { return }
         limiter.refreshDay()
         guard subscription.isPremium || (!draft.freePractice && !limiter.isLimitReached) else {
             showSubscription = true; return
@@ -105,7 +111,9 @@ struct KickPracticeSettings: View {
                 onStart(frozen, prepared)
             } catch {
                 guard !Task.isCancelled else { return }
-                preparing = false; self.error = error.localizedDescription
+                preparing = false
+                PracticeRecoveryDiagnostics.record(error, stage: "kick.prepare")
+                self.error = "暂时无法准备练习，请重试。"
             }
         }
     }

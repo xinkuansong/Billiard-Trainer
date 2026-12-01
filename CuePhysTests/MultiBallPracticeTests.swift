@@ -5,6 +5,58 @@ import SceneKit
 @MainActor
 final class MultiBallPracticeTests: XCTestCase {
 
+    func testV79CompletePlanningDecisionFramesCurrentShotAndTemporaryRoles() throws {
+        let vm = PositionPlayViewModel(); vm.usesAutomaticPocketFallback = true
+        vm.setupScene(loadsDefaultLayout: false); vm.enablePlayerCameraControls(policy: .p01Replayable)
+        defer { vm.suspendAuthoringActivity() }
+        let c = MultiBallPracticeController(configuration: .init(), defaults: defaults, limiter: limiter())
+        c.attach(to: vm)
+        let rig = try XCTUnwrap(vm.scene.cameraRig); rig.viewportSize = .init(width: 874, height: 402)
+        XCTAssertTrue(ShotPlayCamera.setMode(.perspective3D, on: vm))
+        vm.requestSurfaceOverview()
+        for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+        let before = vm.cameraDecisionSubmissionCount
+        try chooseOpening(c)
+        XCTAssertEqual(vm.cameraDecisionSubmissionCount, before, "The opening pocket alone is an incomplete plan")
+        let first = try XCTUnwrap(vm.selectedTargetKey)
+        c.beginPlanning(); XCTAssertTrue(c.selectContinuationPocket(4))
+        XCTAssertTrue(c.hasValidPlan)
+        XCTAssertEqual(vm.cameraDecisionSubmissionCount, before + 1)
+        XCTAssertEqual(rig.playerView, .thirdPerson)
+        XCTAssertEqual(vm.selectedTargetKey, first)
+        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+        vm.beginTemporaryTopDown()
+        XCTAssertTrue(c.selectContinuationPocket(3))
+        XCTAssertEqual(vm.cameraDecisionSubmissionCount, before + 1)
+        vm.endTemporaryTopDown()
+        XCTAssertEqual(vm.cameraDecisionSubmissionCount, before + 2)
+        XCTAssertEqual(rig.playerView, .thirdPerson)
+        XCTAssertEqual(vm.selectedTargetKey, first)
+        c.finishAttempt(reason: "test")
+    }
+
+    func testStartingNewRunsRetiresOnlyTheReplacedControllerCheckpoint() throws {
+        let first = MultiBallPracticeController(defaults: defaults, limiter: limiter())
+        let second = MultiBallPracticeController(defaults: defaults, limiter: limiter())
+        first.premiumProvider = { true }; second.premiumProvider = { true }
+        let domain = try XCTUnwrap(defaults.string(forKey: "multiBall.testCheckpointID"))
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("multiBall-tests-" + domain)
+        func files() -> [URL] {
+            FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL }
+                .filter { $0.pathExtension == "json" } ?? []
+        }
+        first.start(.init()); XCTAssertEqual(files().count, 1)
+        let firstFiles = Set(files())
+        second.start(.init()); XCTAssertEqual(files().count, 2)
+        let other = try XCTUnwrap(files().first { !firstFiles.contains($0) })
+        let otherBytes = try Data(contentsOf: other)
+        for _ in 0..<6 { first.start(.init()); XCTAssertEqual(files().count, 2) }
+        XCTAssertEqual(try Data(contentsOf: other), otherBytes)
+        let before = try Dictionary(uniqueKeysWithValues: files().map { ($0.lastPathComponent, try Data(contentsOf: $0)) })
+        first.requestNewSession() // Opening settings is not a committed restart.
+        XCTAssertEqual(try Dictionary(uniqueKeysWithValues: files().map { ($0.lastPathComponent, try Data(contentsOf: $0)) }), before)
+    }
+
     func testIndependentCheckpointRetryRemindsOriginalTargetWithoutShotCache() async throws {
         func waitForPrediction(_ vm: PositionPlayViewModel) async throws {
             for _ in 0..<200 where vm.isComputing { try await Task.sleep(for: .milliseconds(100)) }
@@ -50,6 +102,26 @@ final class MultiBallPracticeTests: XCTestCase {
             $0.childNode(withName: "leather_selectionPulse", recursively: true)?.isHidden == false
         }.map(\.pocketIndex), [pocket], "styles: \(markers.map { $0.style }), visible: \(restoredHost.scene.allBallNodes[target]?.isHidden as Any)")
         XCTAssertEqual(haptics, 1, "loadBoard keeps its existing automatic selection feedback; the retry reminder adds none")
+    }
+
+    func testCheckpointReadFailureCannotStartUntilSuccessfulRetry() throws {
+        let usage=limiter()
+        let controller=MultiBallPracticeController(configuration:.init(),defaults:defaults,limiter:usage)
+        let root=FileManager.default.temporaryDirectory.appendingPathComponent("multiBall-tests-"+(try XCTUnwrap(defaults.string(forKey:"multiBall.testCheckpointID"))))
+        defer { try? FileManager.default.removeItem(at:root) }
+        let store=TrainingCheckpointStore<String>(project:.multiBall,owner:CurrentOwnerContext.shared.ownerKey,root:root)
+        try store.save("wrong schema",id:UUID())
+        let host=PositionPlayViewModel();host.setupScene(loadsDefaultLayout:false)
+        defer { host.suspendAuthoringActivity() }
+        controller.attach(to:host)
+        XCTAssertNotNil(controller.checkpointError);XCTAssertNil(controller.rack)
+        controller.start(.init());XCTAssertNil(controller.rack)
+        XCTAssertEqual(usage.questionsUsedToday,0)
+        // External storage repair becomes visible only through an explicit retry.
+        try FileManager.default.removeItem(at:root)
+        controller.retryCheckpoint()
+        XCTAssertNil(controller.checkpointError);XCTAssertNotNil(controller.rack)
+        XCTAssertEqual(usage.questionsUsedToday,1)
     }
 
     func testPaletteCapacityUsesConfigurationAndMaximumRandomOpponents() {

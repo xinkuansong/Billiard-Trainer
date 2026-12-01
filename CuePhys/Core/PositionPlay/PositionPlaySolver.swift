@@ -1251,8 +1251,10 @@ enum PositionPlaySolver {
         let d = difficulty(c, setup: setup)
         let diffText = difficultyText(tier: d.tier, score: d.score, cutAngleDeg: c.prediction.cutAngleDeg)
         let summary = "\(spinText(c.spinX, c.spinY)) · \(PowerDisplay.name(c.velocity)) \(String(format: "%.1f", c.velocity)) · \(cushionText(cushion)) · \(diffText) · \(constraintText)"
+        var prediction = c.prediction
+        prediction.ordinaryShotCameraPlan = ShotCameraTransitionPlan.make(prediction: prediction, target: .nominated(ShotInput.targetBallName))
         var solution = PositionPlaySolution(
-            shot: c.shot, prediction: c.prediction, cushionCount: cushion,
+            shot: c.shot, prediction: prediction, cushionCount: cushion,
             potted: c.potted, margin: margin, summary: summary,
             satisfiesConstraint: satisfied && c.potted && signed <= 0,
             difficultyScore: d.score, difficultyTier: d.tier
@@ -1602,8 +1604,10 @@ enum PositionPlaySolver {
         let d = difficulty(c, setup: setup)
         let diffText = difficultyText(tier: d.tier, score: d.score, cutAngleDeg: c.prediction.cutAngleDeg)
         let summary = "\(spinText(c.spinX, c.spinY)) · \(PowerDisplay.name(c.velocity)) \(String(format: "%.1f", c.velocity)) · \(cushionText(cushion)) · \(diffText) · \(kText)"
+        var prediction = c.prediction
+        prediction.ordinaryShotCameraPlan = ShotCameraTransitionPlan.make(prediction: prediction, target: .nominated(ShotInput.targetBallName))
         return PositionPlaySolution(
-            shot: c.shot, prediction: c.prediction, cushionCount: cushion,
+            shot: c.shot, prediction: prediction, cushionCount: cushion,
             potted: c.potted, margin: nearestPocket, summary: summary,
             satisfiesConstraint: c.potted,
             difficultyScore: d.score, difficultyTier: d.tier

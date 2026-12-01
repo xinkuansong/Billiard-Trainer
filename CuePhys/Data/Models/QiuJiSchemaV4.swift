@@ -163,32 +163,39 @@ enum OwnerV4Migration {
         precondition(!guestOwnerKey.isEmpty && guestOwnerKey != OwnerKey.unassigned)
         let context = ModelContext(container)
 
+        let unassigned = OwnerKey.unassigned
         do {
-            for value in try context.fetch(FetchDescriptor<TrainingSession>())
-                where value.ownerKey.isEmpty || value.ownerKey == OwnerKey.unassigned {
+            for value in try context.fetch(FetchDescriptor<TrainingSession>(predicate:
+                #Predicate { $0.ownerKey == "" || $0.ownerKey == unassigned })) {
+                TrainingReadCommit.willChangeIdentity(value, in: context)
                 value.ownerKey = guestOwnerKey
             }
-            for value in try context.fetch(FetchDescriptor<AngleTestResult>())
-                where value.ownerKey.isEmpty || value.ownerKey == OwnerKey.unassigned {
+            for value in try context.fetch(FetchDescriptor<AngleTestResult>(predicate:
+                #Predicate { $0.ownerKey == "" || $0.ownerKey == unassigned })) {
+                TrainingReadCommit.willChangeIdentity(value, in: context)
                 value.ownerKey = guestOwnerKey
             }
-            for value in try context.fetch(FetchDescriptor<DrillFavorite>())
-                where value.ownerKey.isEmpty || value.ownerKey == OwnerKey.unassigned {
+            for value in try context.fetch(FetchDescriptor<DrillFavorite>(predicate:
+                #Predicate { $0.ownerKey == "" || $0.ownerKey == unassigned })) {
+                TrainingReadCommit.willChangeIdentity(value, in: context)
                 value.ownerKey = guestOwnerKey
             }
-            for value in try context.fetch(FetchDescriptor<UserActivePlan>())
-                where value.ownerKey.isEmpty || value.ownerKey == OwnerKey.unassigned {
+            for value in try context.fetch(FetchDescriptor<UserActivePlan>(predicate:
+                #Predicate { $0.ownerKey == "" || $0.ownerKey == unassigned })) {
+                TrainingReadCommit.willChangeIdentity(value, in: context)
                 value.ownerKey = guestOwnerKey
             }
-            for value in try context.fetch(FetchDescriptor<CustomPlan>())
-                where value.ownerKey.isEmpty || value.ownerKey == OwnerKey.unassigned {
+            for value in try context.fetch(FetchDescriptor<CustomPlan>(predicate:
+                #Predicate { $0.ownerKey == "" || $0.ownerKey == unassigned })) {
+                TrainingReadCommit.willChangeIdentity(value, in: context)
                 value.ownerKey = guestOwnerKey
             }
-            for value in try context.fetch(FetchDescriptor<SyncPendingItem>())
-                where value.ownerKey.isEmpty || value.ownerKey == OwnerKey.unassigned {
+            for value in try context.fetch(FetchDescriptor<SyncPendingItem>(predicate:
+                #Predicate { $0.ownerKey == "" || $0.ownerKey == unassigned })) {
+                TrainingReadCommit.willChangeIdentity(value, in: context)
                 value.ownerKey = guestOwnerKey
             }
-            if context.hasChanges { try context.save() }
+            if context.hasChanges { try context.saveTrainingChanges() }
         } catch {
             context.rollback()
             throw error

@@ -121,7 +121,7 @@ enum PlanProgressEffect: Equatable {
 enum PlanProgressService {
 
     /// Stable selection also handles old stores containing more than one active row.
-    static func currentOfficialPlan(in records: [UserActivePlan]) -> UserActivePlan? {
+    nonisolated static func currentOfficialPlan(in records: [UserActivePlan]) -> UserActivePlan? {
         records.filter { !$0.isCustom && $0.status == "active" }
             .sorted(by: recordIsNewer).first
     }
@@ -133,12 +133,12 @@ enum PlanProgressService {
         return saved.status == "active" ? "paused" : saved.status
     }
 
-    private static func recordIsNewer(_ lhs: UserActivePlan, _ rhs: UserActivePlan) -> Bool {
+    nonisolated private static func recordIsNewer(_ lhs: UserActivePlan, _ rhs: UserActivePlan) -> Bool {
         if lhs.startDate != rhs.startDate { return lhs.startDate > rhs.startDate }
         return lhs.id.uuidString > rhs.id.uuidString
     }
 
-    static func officialRecords(ownerKey: String, context: ModelContext) throws -> [UserActivePlan] {
+    nonisolated static func officialRecords(ownerKey: String, context: ModelContext) throws -> [UserActivePlan] {
         try context.fetch(FetchDescriptor<UserActivePlan>(predicate: #Predicate {
             $0.ownerKey == ownerKey && !$0.isCustom
         }))
@@ -152,7 +152,7 @@ enum PlanProgressService {
         guard !others.isEmpty else { return records }
         for row in others { row.status = "paused" }
         do {
-            try context.save()
+            try context.saveTrainingChanges()
         } catch {
             for row in others { row.status = "active" }
             throw error
@@ -188,7 +188,7 @@ enum PlanProgressService {
         if target.currentLessonId == nil { target.currentLessonId = plan.lessons.first?.id }
         target.updatedAt = now
         do {
-            if let save { try save() } else { try context.save() }
+            if let save { try TrainingReadCommit.save(context, persist: { _ in try save() }) } else { try context.saveTrainingChanges() }
             return target
         } catch {
             for (row, status, lesson, completed, updated) in before {
@@ -198,7 +198,7 @@ enum PlanProgressService {
                 row.updatedAt = updated
             }
             if saved == nil {
-                context.delete(target)
+                context.deleteTrainingModel(target)
                 context.processPendingChanges()
             }
             throw error
@@ -210,7 +210,7 @@ enum PlanProgressService {
     /// Applies only a completed item's frozen `advanceEligible` effect. This mutates the current
     /// context but deliberately does not save, so W6 can commit session + item + cursor atomically.
     @discardableResult
-    static func settleCompletedScheduleItem(
+    nonisolated static func settleCompletedScheduleItem(
         _ item: TodayScheduleItem,
         context: ModelContext,
         now: Date = Date()
@@ -381,7 +381,7 @@ enum PlanProgressService {
         return currentOfficialPlan(in: records) ?? records.sorted(by: recordIsNewer).first
     }
 
-    private static func fetchOfficialMainline(
+    nonisolated private static func fetchOfficialMainline(
         ownerKey: String?,
         context: ModelContext
     ) throws -> UserActivePlan? {
@@ -400,6 +400,6 @@ enum PlanProgressService {
     ) throws {
         activePlan.currentWeek = position.week
         activePlan.currentDay = position.day
-        try context.save()
+        try context.saveTrainingChanges()
     }
 }

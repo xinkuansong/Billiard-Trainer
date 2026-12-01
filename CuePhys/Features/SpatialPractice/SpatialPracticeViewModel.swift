@@ -6,6 +6,14 @@ import Combine
 final class SpatialPracticeViewModel: TeachingTableHost {
     typealias Record = SpatialPracticeRecord
     enum Phase { case ready, calculating, playing, replaying }
+    let teachingCameraDecision: TeachingCameraDecisionState? = TeachingCameraDecisionState()
+    var teachingCameraDecisionInput: TeachingCameraDecisionInput? {
+        .init(scene: scene, choices: [selectedTargetKey ?? "", String(isBreakMode)])
+    }
+    var teachingCameraDecisionEnabled: Bool { !busy && !isBreakMode && !scene.isPaused }
+    var teachingCameraDecisionReady: Bool { currentPlayerAim != nil && !isDragging }
+    var teachingCameraDecisionResolvedAim: SCNVector3? { currentPlayerAim }
+    private var playbackFrameWrites: TrajectoryPlayback.FrameWrites?
     let scene=AngleTrainingScene(trajectoryWidths: .interactiveTable)
     @Published var cameraMode: AngleTrainingScene.CameraMode = .perspective3D
     @Published var cameraTransitionBusy=false
@@ -48,7 +56,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
     private let instance=UUID()
     private var pending:Request?
     private var worker:Task<Void,Never>?
-    private var preview:(key:RequestKey,shot:Record.Shot)?
+    private var preview:(key:RequestKey,shot:Record.Shot,cameraPlan:ShotCameraTransitionPlan?)?
     private var submitted:RequestKey?
     private var saveTask:Task<Void,Never>?
     #if DEBUG
@@ -63,6 +71,8 @@ final class SpatialPracticeViewModel: TeachingTableHost {
     var previewProbeJSON:String {
         let value:[String:Any] = ["ready":preview?.key==currentKey,"solves":completedSolves,
             "id":preview?.shot.id.uuidString ?? "", "routes":routeNodes.count,"detail":trajectoryDetail.rawValue,
+            "ghostVisible":scene.ghostBallNode?.isHidden == false,
+            "ghostCenter":scene.ghostBallNode.map { [$0.position.x,$0.position.y,$0.position.z] } ?? [],
             "hidden":hidesAssists,"yaw":input.yaw,"speed":input.speed,"spinX":input.spinX,"spinY":input.spinY,
             "elevation":input.elevation,"height":preview?.shot.maximumHeight ?? 0,
             "displayedElevation":displayedInput.elevation,"historyID":record.lastShot?.id.uuidString ?? "",
@@ -159,8 +169,23 @@ final class SpatialPracticeViewModel: TeachingTableHost {
             record=Record(selectedTargetKey:question.board.targetName,board:SpatialQuizInstance(question).board,input:input)
             apply(record.board);resolveElevation()
         }
+        if let raw = ProcessInfo.processInfo.environment["SPATIAL_BENCHMARK_MODE"],
+           raw == "v79-firstCushion" || raw == "v79-targetRest" {
+            // Isolated native UI evidence uses the same real boards as host tests.
+            // The user still submits through the ordinary on-screen strike button.
+            let rest = raw == "v79-targetRest", y = scene.surfaceY + BallPhysics.radius
+            let cue = rest ? SCNVector3(0,y,0.35) : SCNVector3(-0.5,y,0)
+            let target = rest ? SCNVector3(0,y,-0.1) : SCNVector3(0.2,y,0)
+            let board: [String:Record.Pose] = [
+                PositionPlayBall.cueKey: .init(position:.init(cue),rotation:[0,0,0,1],disposition:"bed"),
+                "_1": .init(position:.init(target),rotation:[0,0,0,1],disposition:"bed")]
+            input = .init(); input.yaw = rest ? atan2(-1,0.1) : 0
+            input.speed = rest ? 0.6 : 0.8; input.elevation = 0; input.spinX = 0; input.spinY = 0
+            record = Record(selectedTargetKey:"_1",board:board,input:input)
+            apply(board);resolveElevation()
+        }
         #endif
-        scene.isPaused=false;refreshAim()
+        scene.isPaused=false;refreshAim();resetTeachingCameraDecision()
     }
     func save() {
         guard setup,!ownerKey.isEmpty else { return }
@@ -250,6 +275,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         record.breakGameBallCount=count;record.lastShot=nil;shotView=nil;shotViewID=nil
         capturePreparedBoard();resolveElevation();save();refreshAim()
         requestPlayerView(.thirdPerson)
+        resetTeachingCameraDecision()
     }
     private func makePreparationRunner(count:Int,seed:UInt64?)->BreakFlowRunner {
         let runner=BreakFlowRunner(scene:scene,game:BreakFlowRunner.game(forBallCount:count),seed:seed)
@@ -364,7 +390,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
                 defer { observation.finish() }
                 #endif
                 let before=key.board,frozen=key.input
-                guard let cue=before[PositionPlayBall.cueKey]?.position.scene else { return (nil as Record.Shot?,nil as String?) }
+                guard let cue=before[PositionPlayBall.cueKey]?.position.scene else { return (nil as Record.Shot?,nil as String?,nil as ShotCameraTransitionPlan?) }
                 let balls=before.keys.sorted().filter { !PositionPlayBall.isCue($0) && before[$0]?.disposition != "pocket" && before[$0]?.disposition != "escaped" }.compactMap { name in
                     before[name].map { ObstacleBall(name:name,position:$0.position.scene) }
                 }
@@ -376,7 +402,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
                 timing?.mark("solved",id:next.generation)
                 #endif
                 guard var shot=Record.freeze(prediction:p,input:frozen,before:before,cancellation:token) else {
-                    return (nil as Record.Shot?,"本杆接触计算未完成，请调整参数后重试")
+                    return (nil as Record.Shot?,"本杆接触计算未完成，请调整参数后重试",nil as ShotCameraTransitionPlan?)
                 }
                 shot.breakContext=key.breakContext
                 #if DEBUG
@@ -388,13 +414,13 @@ final class SpatialPracticeViewModel: TeachingTableHost {
                             Record.Sound(time:$0.time,kind:$0.kind.rawValue,speed:$0.speed)
                         }
                     }
-                    guard !token.isCancelled else { return (nil as Record.Shot?,nil as String?) }
+                    guard !token.isCancelled else { return (nil as Record.Shot?,nil as String?,nil as ShotCameraTransitionPlan?) }
                     shot.sounds=(contactSounds + Record.spatialSounds(recorder)).sorted { $0.time<$1.time }
                 }
                 #if DEBUG
                 timing?.mark("soundsReady",id:next.generation)
                 #endif
-                return (shot,nil as String?)
+                return (shot,nil as String?,key.breakContext == nil ? ShotCameraTransitionPlan.make(prediction:p,target:.firstContact) : nil)
             }.value
             cancellation=nil;activeKey=nil
             guard !token.isCancelled,next.generation==generation,key==currentKey,key.owner==ownerContext.ownerKey else { continue }
@@ -405,7 +431,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
                 if submitted==key { phase = .ready;submitted=nil;message=outcome.1 }
                 continue
             }
-            preview=(key,shot)
+            preview=(key,shot,outcome.2)
             if submitted==key { startShot(shot) } else { renderRoutes() }
         }
         worker=nil
@@ -468,7 +494,11 @@ final class SpatialPracticeViewModel: TeachingTableHost {
             }
             scene.hideCueStick()
         }
-        beginTeachingRollingCamera(aim: shot.input.aim, replaying: replay, allowsReplayObservation: true)
+        let plan = !replay && shot.breakContext == nil && preview?.shot.id == shot.id ? preview?.cameraPlan : nil
+        beginTeachingRollingCamera(aim: shot.input.aim, replaying: replay, allowsReplayObservation: true,
+            automaticPlan: plan, waitsForSettlement: (plan?.time ?? -.infinity) >= shot.duration)
+        playbackFrameWrites?.cancel()
+        let frameWrites = TrajectoryPlayback.FrameWrites(); playbackFrameWrites = frameWrites
         scene.setFreeAimPreviewLine(nil)
         let speed=replay ? playbackSpeed : 1
         #if DEBUG
@@ -497,7 +527,9 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         var pending=Set(keys)
         for key in keys {
             guard let node=scene.allBallNodes[key],let samples=shot.paths[key],!samples.isEmpty else { pending.remove(key);continue }
+            let cameraTime = scene.cameraRig?.ordinaryShotCameraTimeObserver(ballName: key)
             let action=SCNAction.customAction(duration:TimeInterval(shot.duration/speed)) { node,elapsed in
+                frameWrites.perform {
                 let time=min(shot.duration,Float(elapsed)*speed)
                 var low=0,high=samples.count-1
                 while low<high { let mid=(low+high+1)/2;if samples[mid].time<=time { low=mid } else { high=mid-1 } }
@@ -507,11 +539,13 @@ final class SpatialPracticeViewModel: TeachingTableHost {
                 let qa=simd_quatf(vector:SIMD4(a.rotation[0],a.rotation[1],a.rotation[2],a.rotation[3]))
                 let qb=simd_quatf(vector:SIMD4(b.rotation[0],b.rotation[1],b.rotation[2],b.rotation[3]))
                 node.simdOrientation=simd_slerp(qa,qb,t);node.isHidden=a.hidden
+                cameraTime?(time)
                 #if DEBUG
                 if PositionPlayBall.isCue(key) {
                     probe.append(shotTime:time,model:node.position,presentation:node.presentation.position)
                 }
                 #endif
+                }
             }
             node.runAction(action) { [weak self] in
                 Task { @MainActor in
@@ -525,6 +559,9 @@ final class SpatialPracticeViewModel: TeachingTableHost {
     }
     private func finishPlayback(_ shot:Record.Shot,replay:Bool,request:UUID) {
         guard generation==request,busy else { return }
+        playbackFrameWrites?.cancel(); playbackFrameWrites=nil
+        let cameraSettlement = replay ? nil : scene.cameraRig?.takeOrdinaryShotCameraSettlement()
+        defer { scene.cameraRig?.completeOrdinaryShotCameraSettlement(cameraSettlement) }
         generation=UUID();audioItems.forEach { $0.cancel() };audioItems=[]
         if replay { restoreReplay();return }
         let recovery=shot.recovered ?? SpatialPracticeRecovery.recover(shot.after,before:shot.before).board
@@ -546,6 +583,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
             refreshAim()
         }
         settleTeachingCamera(frameRecommendedTarget: selectedTargetKey != nil)
+        resetTeachingCameraDecision()
     }
     func replay() {
         guard canTune,let shot=record.lastShot else { return }
@@ -560,6 +598,8 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         replayCamera.finish(in:scene)
     }
     func stopPlayback() {
+        playbackFrameWrites?.cancel(); playbackFrameWrites=nil
+        scene.cameraRig?.ordinaryShotCameraPlayback?.cancel()
         #if DEBUG
         scene.interactionTimingProbe?.cancelStroke()
         #endif
@@ -575,7 +615,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         record.selectedTargetKey=shot.selectedTargetKey
         record.breakContext=shot.breakContext
         record.board=shot.before;input=shot.input.limitingPracticeElevation();apply(record.board)
-        restorePreparedBreak();save();refreshAim()
+        restorePreparedBreak();save();refreshAim();resetTeachingCameraDecision()
         if input.elevation != shot.input.elevation { message="本页抬杆上限为75°，重打已调整角度" }
     }
     func clear() {
@@ -591,8 +631,26 @@ final class SpatialPracticeViewModel: TeachingTableHost {
     func teachingTopDownDidEnd(contentChanged:Bool) {
         guard contentChanged else { return }
         refreshAim()
-        if currentPlayerAim != nil { requestPlayerView(scene.cameraRig?.twoViewMode ?? .thirdPerson) }
-        else { requestSurfaceOverview() }
+        if isBreakMode {
+            if currentPlayerAim != nil { requestPlayerView(scene.cameraRig?.twoViewMode ?? .thirdPerson) }
+        } else if currentPlayerAim == nil { requestSurfaceOverview() }
+        else if targetNode == nil { commitSpatialCameraDecision(force: true, reason: .temporaryEdit) }
+    }
+    // Free practice has a valid shaft even when no object ball remains.
+    private func commitSpatialCameraDecision(force: Bool = false,
+                                             reason: TeachingCameraDecisionState.Reason = .selection) {
+        if targetNode != nil { commitTeachingCameraDecision(force: force, reason: reason); return }
+        guard !temporaryTopDownActive, let decision=teachingCameraDecision,
+              let next=teachingCameraDecisionInput else { return }
+        let changed=decision.baseline != next
+        decision.baseline=next
+        guard teachingCameraDecisionEnabled,teachingCameraDecisionReady else { decision.cancel();return }
+        guard changed || force else { return }
+        decision.cancel()
+        guard cameraMode == .perspective3D else { return }
+        decision.applying=true
+        defer { decision.applying=false }
+        if requestPlayerView(.thirdPerson,resetThirdPerson:true) { decision.submit(next,reason:reason);decision.refined() }
     }
     func loadExample(_ index:Int) {
         guard !busy else { return };cancelCalculation();finishBreakInput()
@@ -600,7 +658,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         func pose(_ x:Float,_ z:Float)->Record.Pose { .init(position:.init(SCNVector3(x,y,z)),rotation:[0,0,0,1],disposition:"bed") }
         record.board=[PositionPlayBall.cueKey:pose(-0.65,0),"_1":pose(-0.25,0),"_2":pose(0.6,0)]
         input = .init(yaw:0,speed:index==0 ? 4 : 2,spinX:index==0 ? 0 : (index==1 ? 0.45 : -0.45),spinY:0,elevation:index==0 ? 45 : Record.Input.maximumPracticeElevation)
-        apply(record.board);save();refreshAim()
+        apply(record.board);save();refreshAim();resetTeachingCameraDecision()
     }
     func showLandingMarker(_ visible:Bool) {
         landingMarker?.removeFromParentNode();landingMarker=nil
@@ -612,11 +670,24 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         node.castsShadow=false;node.name="spatialFirstLanding";scene.rootNode.addChildNode(node);landingMarker=node
     }
     func toggleLastRoute() { showsLastRoute.toggle();syncBreakAssist();renderRoutes() }
-    private func clearRoute() { routeNodes.forEach { $0.removeFromParentNode() };routeNodes=[] }
+    private func clearRoute() {
+        routeNodes.forEach { $0.removeFromParentNode() };routeNodes=[]
+        scene.ghostBallNode?.isHidden=true
+        scene.contactDotNode?.isHidden=true
+    }
     private func renderRoutes() {
         clearRoute()
         let current=preview.flatMap { $0.key==currentKey ? $0.shot : nil }
-        guard !busy,!hidesAssists,(!isBreakMode || showsLastRoute),let shot=showsLastRoute ? record.lastShot : current else { return }
+        guard !busy,(!isBreakMode || showsLastRoute),let shot=showsLastRoute ? record.lastShot : current else { return }
+        if !showsLastRoute,!isBreakMode,let center=Record.ghostCenter(shot) { scene.placeSpatialGhost(at:center) }
+        guard !hidesAssists else { return }
+        if !showsLastRoute,trajectoryDetail == .minimal,let cue=shot.before[PositionPlayBall.cueKey]?.position.scene {
+            let end=TrajectoryRenderer.directionLineEnd(cue:cue,direction:shot.input.aim,scene:scene)
+            let line=scene.addLine(from:cue,to:end,color:TrajectoryStyle.aimColor,
+                radius:scene.trajectoryWidths.mainRadius,placement:.table)
+            line.name="spatialInputDirection";routeNodes.append(line)
+            return
+        }
         #if DEBUG
         scene.interactionTimingProbe?.mark("routesStart",id:generation)
         defer { scene.interactionTimingProbe?.routesReady(id:generation) }
@@ -624,7 +695,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         for key in shot.paths.keys.sorted() {
             let node=SCNNode();node.name=showsLastRoute ? "spatialLastShotRoute" : "spatialPreviewRoute"
             guard SpatialShotRendering.appendBallRoute(shot,key:key,detail:showsLastRoute ? .full : trajectoryDetail,
-                to:node,scene:scene,presentation:showsLastRoute ? .historical : .current) else { continue }
+                to:node,scene:scene,presentation:showsLastRoute ? .historical : .current,usesFirstCollision:true) else { continue }
             scene.rootNode.addChildNode(node);routeNodes.append(node)
         }
     }
@@ -669,7 +740,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         input.yaw=Double(atan2f(target.z-cue.z,target.x-cue.x))
         resolveElevation(forNewTarget: true)
         if temporaryTopDownActive { topDownSelectionChanged=true }
-        cancelCalculation();save();refreshAim()
+        cancelCalculation();save();refreshAim();commitSpatialCameraDecision()
     }
     func palettePlacement(_ key:String,atWorld world:SCNVector3)->SCNVector3? {
         guard canEdit,!isBreakMode,PositionPlayBall.allKeys.contains(key) else { return nil }
@@ -698,7 +769,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         if temporaryTopDownActive { topDownSelectionChanged=true }
         apply(record.board)
         reconcileEditedBoard()
-        save();refreshAim()
+        save();refreshAim();commitSpatialCameraDecision()
     }
     func placeFromPalette(_ key:String) {
         guard canEdit else { return }
@@ -712,7 +783,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         if temporaryTopDownActive { topDownSelectionChanged=true }
         apply(record.board)
         reconcileEditedBoard()
-        save();refreshAim()
+        save();refreshAim();commitSpatialCameraDecision()
     }
     func dragBegan(node:SCNNode) {
         guard canEdit,draggableBalls.contains(where:{$0 === node}) else { return }
@@ -744,6 +815,8 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         if let key=scene.ballKey(for:node) { place(key,at:node.position) };initialDrag=nil
     }
     func suspendTeachingActivity() {
+        teachingCameraDecision?.cancel()
+        playbackFrameWrites?.cancel(); playbackFrameWrites=nil
         showLandingMarker(false)
         if isDragging {
             if let node=scene.cueBallNode { breakRunner?.dragEnded(node:node) }
@@ -754,7 +827,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
             }
             resolveElevation()
         }
-        saveTask?.cancel();if busy { stopPlayback() };cancelCalculation();save();archive.end();scene.cameraRig?.suspendP01Motion();scene.isPaused=true
+        saveTask?.cancel();if busy { stopPlayback() };cancelCalculation();save();archive.end(preservingSettledShot: true);scene.cameraRig?.suspendP01Motion();scene.isPaused=true
     }
     func resumeTeachingActivity() {
         guard setup else { return }

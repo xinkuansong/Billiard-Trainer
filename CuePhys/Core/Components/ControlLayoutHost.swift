@@ -347,6 +347,19 @@ private struct FreeControlHost: ViewModifier {
             .overlay(alignment: .topLeading) {
                 if editing { editor }
             }
+            .overlay {
+                if editing, let failure = store.loadError {
+                    BTDecisionPanel {
+                        Text(failure).accessibilityIdentifier("freeLayout.readIssue")
+                        Button("重试读取") { store.reload() }
+                            .buttonStyle(BTDecisionActionStyle(isPrimary: true))
+                            .accessibilityIdentifier("freeLayout.retryRead")
+                        Button("返回") { editing = false }
+                            .buttonStyle(BTDecisionActionStyle())
+                            .accessibilityIdentifier("freeLayout.exitRead")
+                    }
+                }
+            }
             .ignoresSafeArea(.keyboard)
             .onChange(of: editing) { _, active in
                 if active {
@@ -354,7 +367,7 @@ private struct FreeControlHost: ViewModifier {
                     draft = nil; selected = nil; collapsed = false; undo = []; redo = []
                     sourceTemplate = nil
                     conflict = false; saveOnly = false
-                    templateID = UUID(); error = store.loadError
+                    templateID = UUID(); error = nil
                     toolbarOrigin = nil; toolbarDragOrigin = nil; showTemplates = false; showLegacyTemplates = false; showReset = false
                     begin(values: store.values(page: page, mode: mode))
                 } else { draft = nil; gestureStart = nil; gestureOrigin = nil }
@@ -377,7 +390,9 @@ private struct FreeControlHost: ViewModifier {
                             templateID = UUID(); saveOnly = false; conflict = false; error = nil
                         }
                     }
-                } else { Button("知道了", role: .cancel) { error = nil } }
+                } else {
+                    Button("返回", role: .cancel) { error = nil }
+                }
             } message: { Text(error ?? "") }
             .alert("按键大小（百分比）", isPresented: $showScaleValue) {
                 TextField("例如 137.5", text: $scaleText).keyboardType(.decimalPad)

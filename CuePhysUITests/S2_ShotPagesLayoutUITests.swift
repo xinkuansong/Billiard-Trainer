@@ -1443,6 +1443,26 @@ final class P07_BankKickTemplateUITests: XCTestCase {
 
 /// Reading figures keep document navigation and compare the same figure across rotation.
 final class P11_ReadingTableUITests: XCTestCase {
+    func testV79BallFeelReadingAndRetiredEntryStayOutsideShotFlow() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication.launchClean(extraArgs: ["-forcePremium", "-v50.inMemoryStore"])
+        defer { app.terminate() }
+        app.switchTab(.angle)
+        let search = app.textFields["librarySearchField"]
+        XCTAssertTrue(search.waitForExistence(timeout: 10)); search.tap(); search.typeText("自由击球")
+        XCTAssertFalse(app.buttons["自由击球"].exists)
+        search.tap(); search.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "浅谈凭感觉瞄准")
+        let card = app.buttons["浅谈凭感觉瞄准"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10)); card.tap()
+        XCTAssertTrue(app.navigationBars["浅谈凭感觉瞄准"].waitForExistence(timeout: 10))
+        for index in 0..<4 {
+            XCTAssertFalse(app.buttons["shotCamera.firstPerson"].exists)
+            XCTAssertFalse(app.buttons["dailyClearance.strike"].exists)
+            try capture(app, "v79-ball-feel-reading-\(index)")
+            app.swipeUp()
+        }
+    }
+
     func testReadingTablesRotateAndScroll() throws {
         continueAfterFailure = false
         let pages = [("基础", "瞄准原理"), ("基础", "瞄准方法"), ("基础", "瞄准修正"),
@@ -1608,6 +1628,15 @@ final class P13_15_EmbeddedTableUITests: XCTestCase {
         XCTAssertGreaterThan(app.windows.firstMatch.frame.height, app.windows.firstMatch.frame.width)
         try capture(name + "-portrait-return")
     }
+    func testV79PhotoEntryKeepsSelectionStageOutsidePlayerCamera() throws {
+        launch(); open("拍照建球形")
+        let choose = app.buttons["选择照片"]
+        XCTAssertTrue(choose.waitForExistence(timeout: 15)); XCTAssertTrue(choose.isHittable)
+        XCTAssertFalse(element("table.scene").exists)
+        XCTAssertFalse(app.buttons["shotCamera.firstPerson"].exists)
+        XCTAssertFalse(app.buttons["dailyClearance.strike"].exists)
+        try capture("v79-photo-selection-no-player-camera")
+    }
     func testExtractionConfirmUndoRedoAndRotation() throws {
         launch(["-extract.confirmDemo"]); open("拍照建球形")
         let table = element("table.scene"), ball = app.buttons["paletteBall__1"]
@@ -1737,7 +1766,9 @@ final class P13_15_EmbeddedTableUITests: XCTestCase {
         }
         try capture("detail-after-ten-tryout-returns")
     }
-    func testTrainingRecordEmbeddedTableWithoutSaving() throws {
+    func testTrainingRecordEmbeddedTableWithoutSaving() throws { try trainingEmbeddedTable(playback: false) }
+    func testV79TrainingEmbeddedPlaybackAndBoundaryPause() throws { try trainingEmbeddedTable(playback: true) }
+    private func trainingEmbeddedTable(playback: Bool) throws {
         launch(); app.switchTab(.training)
         let free = app.buttons["trainingHome.freeTraining"].firstMatch
         XCTAssertTrue(free.waitForExistence(timeout: 10)); free.tap()
@@ -1756,7 +1787,20 @@ final class P13_15_EmbeddedTableUITests: XCTestCase {
         try capture("record-table-2d"); try landscape("record-table")
         for _ in 0..<4 where !mode.isHittable { app.swipeUp() }
         mode.tap(); XCTAssertEqual(mode.value as? String, "3D")
-        try capture("record-table-3d"); try portrait("record-table")
+        try capture("record-table-3d")
+        if playback {
+            let play = app.buttons["drillPlayButton"]
+            XCTAssertTrue(play.waitForExistence(timeout: 10)); XCTAssertTrue(play.isHittable)
+            play.tap()
+            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate:
+                NSPredicate(format: "label == '暂停'"), object: play)], timeout: 15), .completed)
+            play.tap()
+            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate:
+                NSPredicate(format: "label == '继续' OR label == '回放'"), object: play)], timeout: 45), .completed)
+            XCTAssertNotEqual(app.staticTexts["drillScene.step"].value as? String, "球运动中")
+            try capture("v79-record-actual-boundary-pause")
+        }
+        try portrait("record-table")
         // All training data is in memory; no training completion or save occurs.
     }
 }

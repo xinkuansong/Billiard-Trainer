@@ -369,7 +369,8 @@ final class ActiveTrainingViewModel: ObservableObject {
     private let playRestCompletionFeedback: () -> Void
     private var pendingDrillAdvance: Int?
     private let liveActivityManager: any RestTimerLiveActivityManaging
-    private let saveAction: (ModelContext) throws -> Void
+    private let saveAction: @Sendable (ModelContext) throws -> Void
+    private var trainingSaveInFlight = false
 
     private var hasLoaded = false
     private var timerStartDate: Date?
@@ -489,7 +490,7 @@ final class ActiveTrainingViewModel: ObservableObject {
          liveActivityManager: (any RestTimerLiveActivityManaging)? = nil,
          playRestCompletionFeedback: (() -> Void)? = nil,
          access: ProContentAccess? = nil,
-         saveAction: @escaping (ModelContext) throws -> Void = { try $0.save() }) {
+         saveAction: @escaping @Sendable (ModelContext) throws -> Void = { try $0.save() }) {
         self.mode = mode
         self.ownerKey = CurrentOwnerContext.shared.ownerKey
         self.access = access ?? .live
@@ -1211,182 +1212,79 @@ final class ActiveTrainingViewModel: ObservableObject {
         return summaries.sorted { $0.successRate > $1.successRate }
     }
 
-    func saveTraining(context: ModelContext) {
-        // Sharing also persists. A second tap must not insert another session
-        // or advance the plan cursor twice (DR-079).
-        if didSaveSuccessfully { return }
+    func saveTrainingAwaitingAdmission(context: ModelContext) async {
+        await saveTraining(context: context)
+    }
+
+    func saveTraining(context: ModelContext) async {
+        if didSaveSuccessfully || trainingSaveInFlight { return }
         guard hasCurrentOwner else { saveError = "账号已切换，不能保存到其他账号"; return }
-
+        trainingSaveInFlight = true
+        defer { trainingSaveInFlight = false }
         saveError = nil
-        // Session, schedule, cursor and sync queue must share the explicit save below.
-        let autosaveEnabled = context.autosaveEnabled
-        context.autosaveEnabled = false
-        defer { context.autosaveEnabled = autosaveEnabled }
-
-        var restoreRegisteredModels: [() -> Void] = []
+        guard drills.count == drillSetsData.count else {
+            saveError = "训练内容尚未加载完成，请稍后重试"; return
+        }
+        let blocks = mode.scheduledBlocks
+        let ranges: [[Int]] = blocks.count <= 1 ? [Array(drills.indices)] : blocks.map { block in
+            drills.indices.filter { scheduledDrillOwners[drills[$0].id] == block.scheduleItemID }
+        }
+        let isSequence = blocks.count > 1
+        var recordedIndices = ranges.indices.filter { index in
+            !isSequence || ranges[index].contains { drillIndex in
+                drillSetsData[drillIndex].contains { $0.isCompleted || $0.madeBalls > 0 || ($0.duration ?? 0) > 0 }
+                    || (drillNotes.indices.contains(drillIndex) && TrainingItemNote.visible(drillNotes[drillIndex]) != nil)
+            }
+        }
+        if isSequence, recordedIndices.isEmpty, elapsedSeconds > 0,
+           let timedCourse = ranges.firstIndex(where: { $0.contains(currentDrillIndex) }) {
+            recordedIndices = [timedCourse]
+        }
+        guard recordedIndices.allSatisfy({ index in
+            !blocks.indices.contains(index) || startedBlockIDs.contains(blocks[index].scheduleItemID)
+        }) else { saveError = "请先开始对应课程再保存"; return }
+        var assignedMinutes = 0
+        let totalWeight = recordedIndices.reduce(0) { $0 + ranges[$1].count }
+        let records: [TrainingCompletionDraft.Record] = recordedIndices.map { index in
+            let block = blocks.indices.contains(index) ? blocks[index] : nil
+            let range = ranges[index]
+            let minutes = index == recordedIndices.last ? elapsedSeconds / 60 - assignedMinutes
+                : (elapsedSeconds / 60) * range.count / max(totalWeight, 1)
+            assignedMinutes += minutes
+            let entries: [TrainingCompletionDraft.Entry] = range.map { drillIndex in
+                let drill = drills[drillIndex]
+                return .init(drillID: drill.drillId, name: drill.nameZh,
+                    note: drillIndex < drillNotes.count ? drillNotes[drillIndex] : "",
+                    criteria: drill.standardCriteria, unit: drill.unitLabel,
+                    sets: drillSetsData[drillIndex].map { value in
+                        .init(number: value.id, target: value.targetBalls, made: value.madeBalls,
+                              formationToken: value.formationToken, formationName: value.formationName,
+                              duration: value.duration.map { Int($0.rounded()) })
+                    })
+            }
+            let required = block.flatMap { scheduledRequiredDrillIDs[$0.scheduleItemID] } ?? []
+            let completed = !range.isEmpty && required.isSubset(of: Set(range.map { drills[$0].id }))
+                && range.allSatisfy { !drillSetsData[$0].isEmpty && drillSetsData[$0].allSatisfy(\.isCompleted) }
+            return .init(provenance: block.map(TrainingCompletionDraft.Provenance.init), minutes: minutes,
+                         entries: entries, completesCourse: !isSequence || completed)
+        }
+        let draft = TrainingCompletionDraft(owner: ownerKey, scheduledItemIDs: blocks.map(\.scheduleItemID),
+            planID: mode.planId, note: trainingNote, records: records)
+        let persist = saveAction
         do {
-            // 训练 Tab 的正式训练一律是真实球台成绩（契约 §5.3）。
-            let blocks = mode.scheduledBlocks
-            var items: [TodayScheduleItem] = []
-            for block in blocks {
-                let id = block.scheduleItemID
-                var descriptor = FetchDescriptor<TodayScheduleItem>(predicate: #Predicate { $0.id == id })
-                descriptor.fetchLimit = 1
-                guard let found = try context.fetch(descriptor).first,
-                      found.schedule?.ownerKey == ownerKey,
-                      found.state == TodayScheduleItemState.pending || found.state == TodayScheduleItemState.inProgress else {
-                    saveError = "今日安排已变更，请返回后重新进入"
-                    return
-                }
-                items.append(found)
-            }
-            // iOS 17 rolls back the store but can retain changed values on registered objects.
-            // Restore exactly the fields this transaction mutates so the same course can retry.
-            for item in items {
-                let state = item.state
-                let completedAt = item.completedAt
-                let sessionID = item.trainingSessionId
-                let schedule = item.schedule
-                let updatedAt = schedule?.updatedAt
-                restoreRegisteredModels.append {
-                    item.state = state
-                    item.completedAt = completedAt
-                    item.trainingSessionId = sessionID
-                    if let updatedAt { schedule?.updatedAt = updatedAt }
-                }
-            }
-            if !items.isEmpty {
-                for plan in try PlanProgressService.officialRecords(ownerKey: ownerKey, context: context) {
-                    let lesson = plan.currentLessonId
-                    let status = plan.status
-                    let completedAt = plan.completedAt
-                    let updatedAt = plan.updatedAt
-                    restoreRegisteredModels.append {
-                        plan.currentLessonId = lesson
-                        plan.status = status
-                        plan.completedAt = completedAt
-                        plan.updatedAt = updatedAt
-                    }
-                }
-            }
-            // One UI session, one frozen provenance record per course, one atomic save.
-            let ranges: [[Int]] = blocks.count <= 1 ? [Array(drills.indices)] : blocks.map { block in
-                drills.indices.filter { scheduledDrillOwners[drills[$0].id] == block.scheduleItemID }
-            }
-            guard drills.count == drillSetsData.count else {
-                saveError = "训练内容尚未加载完成，请稍后重试"
-                return
-            }
-            let isSequence = blocks.count > 1
-            var recordedIndices = ranges.indices.filter { index in
-                !isSequence || ranges[index].contains { drillIndex in
-                    drillSetsData[drillIndex].contains { $0.isCompleted || $0.madeBalls > 0 || ($0.duration ?? 0) > 0 }
-                        || (drillNotes.indices.contains(drillIndex) && TrainingItemNote.visible(drillNotes[drillIndex]) != nil)
-                }
-            }
-            if isSequence, recordedIndices.isEmpty, elapsedSeconds > 0,
-               let timedCourse = ranges.firstIndex(where: { $0.contains(currentDrillIndex) }) {
-                recordedIndices = [timedCourse]
-            }
-            guard recordedIndices.allSatisfy({ index in
-                !blocks.indices.contains(index) || startedBlockIDs.contains(blocks[index].scheduleItemID)
-            }) else { saveError = "请先开始对应课程再保存"; return }
-            var assignedMinutes = 0
-            let totalWeight = recordedIndices.reduce(0) { $0 + ranges[$1].count }
-            for index in recordedIndices {
-                let block = blocks.indices.contains(index) ? blocks[index] : nil
-                let scheduledItem = items.indices.contains(index) ? items[index] : nil
-                let range = ranges[index]
-                let ownerKey = scheduledItem?.schedule?.ownerKey ?? CurrentOwnerContext.shared.ownerKey
-                let session = TrainingSession(kind: "drill", ownerKey: ownerKey)
-                let minutes = index == recordedIndices.last ? elapsedSeconds / 60 - assignedMinutes
-                        : (elapsedSeconds / 60) * range.count / max(totalWeight, 1)
-                session.totalDurationMinutes = minutes
-                assignedMinutes += minutes
-                session.note = trainingNote
-                // 自由训练保持 nil；计划训练写入当前激活计划 id（W7 计划推进的判定依据）。
-                session.planId = block?.planID ?? mode.planId
-                if let block {
-                    session.scheduleItemId = block.scheduleItemID
-                    session.sourceKind = block.sourceKind
-                    session.sourceId = block.sourceID
-                    session.sourceParentId = block.sourceParentID
-                    session.sourceTitleSnapshot = block.sourceTitle
-                    session.sourceSubtitleSnapshot = block.sourceSubtitle
-                    session.sourcePayloadVersion = block.payloadVersion
-                    session.sourcePayloadSnapshot = block.payloadSnapshot
-                    session.progressRole = block.progressRole
-                    session.lessonId = block.lessonID
-                }
-                // iOS 17 SwiftData 对「先把未托管对象拼成整棵关系树、再只插入根」
-                // 存在稳定的挂起/进程 trap。先逐个纳入同一 context，再设置 inverse，
-                // 同时让 iOS 17/26 都走明确、可持久化的关系路径。
-                context.insert(session)
-
-                for (localIndex, drillIdx) in range.enumerated() {
-                    let drill = drills[drillIdx]
-                    let entry = DrillEntry(
-                        drillId: drill.drillId,
-                        drillNameZh: drill.nameZh,
-                        orderIndex: localIndex,
-                        note: drillIdx < drillNotes.count ? drillNotes[drillIdx] : "",
-                        // 快照写入即冻结：展示层不得再回查当前内容（契约 §6.5 推论 2）。
-                        criteriaText: drill.standardCriteria
-                    )
-                    context.insert(entry)
-                    entry.session = session
-
-                    guard drillIdx < drillSetsData.count else { continue }
-                    for setData in drillSetsData[drillIdx] {
-                        let drillSet = DrillSet(
-                            setNumber: setData.id,
-                            targetBalls: setData.targetBalls,
-                            madeBalls: setData.madeBalls,
-                            formationToken: setData.formationToken,
-                            formationName: setData.formationName,
-                            unitLabel: drill.unitLabel,
-                            // 内容侧尚未补机读达标线，0/0 = 未设定（D-v29-1，契约 §5.5）。
-                            passMade: 0,
-                            passTotal: 0,
-                            durationSeconds: setData.duration.map { Int($0.rounded()) }
-                        )
-                        context.insert(drillSet)
-                        drillSet.entry = entry
-                    }
-                }
-
-                let requiredIDs = block.flatMap { scheduledRequiredDrillIDs[$0.scheduleItemID] } ?? []
-                let retainedIDs = Set(range.map { drills[$0].id })
-                let courseCompleted = !range.isEmpty && requiredIDs.isSubset(of: retainedIDs)
-                    && range.allSatisfy { !drillSetsData[$0].isEmpty && drillSetsData[$0].allSatisfy(\.isCompleted) }
-                if let scheduledItem, !isSequence || courseCompleted {
-                    let completedAt = Date()
-                    scheduledItem.state = TodayScheduleItemState.completed
-                    scheduledItem.completedAt = completedAt
-                    scheduledItem.trainingSessionId = session.id
-                    scheduledItem.schedule?.updatedAt = completedAt
-                    let effect = try PlanProgressService.settleCompletedScheduleItem(
-                        scheduledItem, context: context, now: completedAt
-                    )
-                    session.setProgress(role: scheduledItem.progressRole, effect: effect.storageValue)
-                }
-
-                // Insert before the only save: session, schedule completion, cursor, and retry queue
-                // either all become durable or all roll back.
-                context.insert(SyncPendingItem(
-                    entityType: SyncEntityType.trainingSession,
-                    entityId: session.id,
-                    operation: SyncOperation.create,
-                    ownerKey: ownerKey
-                ))
-
-            }
-            try saveAction(context)
-
-            didSaveSuccessfully = true
+            _ = try await TrainingForegroundWriter.perform(in: context.container, authorize: {
+                guard self.hasCurrentOwner else { throw CancellationError() }
+            }, publish: { receipt in
+                guard self.hasCurrentOwner else { return }
+                receipt.publish(in: context)
+                self.didSaveSuccessfully = true
+            }, work: { writer in try draft.save(in: writer, persist: persist) })
+            if !hasCurrentOwner { saveError = "账号已切换，不能保存到其他账号" }
+        } catch TrainingCompletionDraft.Failure.changedSchedule {
+            saveError = "今日安排已变更，请返回后重新进入"
+        } catch is CancellationError {
+            saveError = "账号已切换，不能保存到其他账号"
         } catch {
-            context.rollback()
-            restoreRegisteredModels.forEach { $0() }
             saveError = "训练记录保存失败，请确认设备存储空间充足后重试"
         }
     }
@@ -1397,16 +1295,6 @@ final class ActiveTrainingViewModel: ObservableObject {
         pauseTimer()
         stopRestTimer()
         pendingDrillAdvance = nil
-    }
-}
-
-private extension PlanProgressEffect {
-    var storageValue: String {
-        switch self {
-        case .none: return "none"
-        case .advanced(let count): return "advanced:\(count)"
-        case .completed: return "completed"
-        }
     }
 }
 

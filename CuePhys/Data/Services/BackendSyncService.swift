@@ -3,7 +3,7 @@ import SwiftData
 
 // MARK: - DTOs
 
-struct TrainingSessionDTO: Codable {
+struct TrainingSessionDTO: Codable, Sendable {
     let clientId: String
     let date: Date
     let ballType: String
@@ -25,7 +25,7 @@ struct TrainingSessionDTO: Codable {
     let kind: String
     let drillEntries: [DrillEntryDTO]
 
-    struct DrillEntryDTO: Codable {
+    struct DrillEntryDTO: Codable, Sendable {
         let drillId: String
         let drillNameZh: String
         /// 训练内顺序（契约 §4.1）。旧库/旧后端回包统一为 0。
@@ -60,7 +60,7 @@ struct TrainingSessionDTO: Codable {
         }
     }
 
-    struct DrillSetDTO: Codable {
+    struct DrillSetDTO: Codable, Sendable {
         let setNumber: Int
         let targetBalls: Int
         let madeBalls: Int
@@ -178,7 +178,7 @@ struct TrainingSessionDTO: Codable {
     }
 }
 
-struct AngleTestDTO: Codable {
+struct AngleTestDTO: Codable, Sendable {
     let clientId: String
     let date: Date
     let actualAngle: Double
@@ -354,24 +354,29 @@ actor BackendSyncService {
         try await fetchAllPages(path: "/training-sessions", after: date, accountID: accountID)
     }
 
-    private struct SyncPage<Payload: Decodable>: Decodable {
-        let items: [SyncedRecord<Payload>]
-        let nextCursor: String?
+    func fetchSessionPage(after: Date?, cursor: String?, accountID: String) async throws -> SyncRestorePage<TrainingSessionDTO> {
+        try await fetchPage(path: "/training-sessions", after: after, cursor: cursor, accountID: accountID)
+    }
+    func fetchAnglePage(after: Date?, cursor: String?, accountID: String) async throws -> SyncRestorePage<AngleTestDTO> {
+        try await fetchPage(path: "/angle-tests", after: after, cursor: cursor, accountID: accountID)
+    }
+    private func fetchPage<Payload: Decodable & Sendable>(path: String, after: Date?, cursor: String?, accountID: String) async throws -> SyncRestorePage<Payload> {
+        try Task.checkCancellation()
+        var query = [URLQueryItem(name: "page", value: "1")]
+        if let cursor { query.append(URLQueryItem(name: "cursor", value: cursor)) }
+        else { query += Self.afterQuery(after) }
+        return try await api.request(Endpoint(.get, path, query: query, expectedAccountID: accountID))
     }
 
     /// Return only a complete traversal. A failed later page must not advance
     /// SyncRestoreService's watermark or report a partial restore as complete.
-    private func fetchAllPages<Payload: Decodable>(path: String, after: Date?, accountID: String) async throws -> [SyncedRecord<Payload>] {
+    private func fetchAllPages<Payload: Decodable & Sendable>(path: String, after: Date?, accountID: String) async throws -> [SyncedRecord<Payload>] {
         var records: [SyncedRecord<Payload>] = []
         var cursor: String?
         var seen = Set<String>()
         repeat {
             try Task.checkCancellation()
-            var query = [URLQueryItem(name: "page", value: "1")]
-            if let cursor { query.append(URLQueryItem(name: "cursor", value: cursor)) }
-            else { query += Self.afterQuery(after) }
-            let page: SyncPage<Payload> = try await api.request(
-                Endpoint(.get, path, query: query, expectedAccountID: accountID))
+            let page: SyncRestorePage<Payload> = try await fetchPage(path: path, after: after, cursor: cursor, accountID: accountID)
             records.append(contentsOf: page.items)
             cursor = page.nextCursor
             if let cursor, cursor.isEmpty || !seen.insert(cursor).inserted {

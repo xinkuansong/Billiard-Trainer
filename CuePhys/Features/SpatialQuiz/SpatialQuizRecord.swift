@@ -47,7 +47,8 @@ struct SpatialQuizShot: Codable, Identifiable {
     }
     /// History may keep an older ruling/geometry. Validate stored values without
     /// replaying them or applying today's geometry and scoring to past answers.
-    var archiveValid: Bool {
+    var archiveValid: Bool { archiveValid(allowDiscardedReplay: false) }
+    func archiveValid(allowDiscardedReplay: Bool) -> Bool {
         let p = physical
         func boardValid(_ board: [String: SpatialPracticeRecord.Pose]) -> Bool {
             board.count == 3 && board.allSatisfy { key, pose in
@@ -59,9 +60,13 @@ struct SpatialQuizShot: Codable, Identifiable {
         guard outcome.confirmed, facts.archiveValid, !p.geometryVersion.isEmpty,
               p.input.valid, p.duration.isFinite, (0...45).contains(p.duration),
               p.maximumHeight.isFinite, p.maximumHeight >= 0,
-              boardValid(p.before), boardValid(p.after), p.paths.count == 3,
-              Set(p.before.keys) == Set(p.after.keys), Set(p.paths.keys) == Set(p.before.keys),
+              boardValid(p.before), boardValid(p.after),
+              Set(p.before.keys) == Set(p.after.keys),
               p.recovered == nil, p.recoveries == nil else { return false }
+        if p.replayDiscarded == true {
+            return allowDiscardedReplay && p.paths.isEmpty && p.sounds == nil && p.camera == nil
+        }
+        guard p.paths.count == 3, Set(p.paths.keys) == Set(p.before.keys) else { return false }
         return p.paths.values.allSatisfy { samples in
             guard !samples.isEmpty, samples.count <= 100_000 else { return false }
             var previous: Float = -1
@@ -193,10 +198,12 @@ struct SpatialQuizRecord: Codable, Identifiable {
                   (!currentRule || (a.facts.mode == mode && a.outcome == SpatialQuizJudgement.evaluate(a.facts))) && a.receipt.questionID == a.questionID }),
               pending.map({ $0.questionID == current.id && $0.input.valid }) ?? true,
               latestShot.map({ $0.questionID == current.id &&
-                  (currentRule && currentGeometry ? $0.valid : $0.archiveValid) &&
+                  (status != .active && $0.physical.replayDiscarded == true
+                    ? $0.archiveValid(allowDiscardedReplay: true)
+                    : (currentRule && currentGeometry ? $0.valid : $0.archiveValid)) &&
                   (!currentRule || $0.facts.mode == mode) &&
                   (!currentGeometry || $0.physical.before == current.board)
-                  && Set($0.physical.paths.keys) == Set(current.board.keys) }) ?? true else { return false }
+                  && ((status != .active && $0.physical.replayDiscarded == true) || Set($0.physical.paths.keys) == Set(current.board.keys)) }) ?? true else { return false }
         if phase == .calculating && pending == nil { return false }
         if phase == .result && (latestShot == nil || currentFirst == nil) { return false }
         return true
@@ -205,7 +212,7 @@ struct SpatialQuizRecord: Codable, Identifiable {
     private static let magic = Data([0x53,0x51,0x30,0x31])
     func encodedPayload() throws -> Data {
         guard valid else { throw SpatialQuizBank.Failure.invalid("练习记录校验失败") }
-        let data = Self.magic + (try (JSONEncoder().encode(self) as NSData).compressed(using: .lzfse) as Data)
+        let data = Self.magic + (try (JSONEncoder().encode(retainingRequiredReplays) as NSData).compressed(using: .lzfse) as Data)
         guard data.count < Self.payloadLimit else { throw SpatialQuizBank.Failure.invalid("本题轨迹记录过大，请保留当前击打后重试") }
         return data
     }

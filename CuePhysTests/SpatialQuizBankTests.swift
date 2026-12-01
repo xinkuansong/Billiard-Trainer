@@ -2,6 +2,114 @@ import XCTest
 import SceneKit
 @testable import CuePhys
 
+/// Offline qualification deliberately reads the frozen candidate pool, never
+/// labels it a formal bank, and records failures without silently omitting them.
+final class SpatialMasseFullAdmissionTests: XCTestCase {
+    func testExcludedMasseReferenceKeepsOutsideFailureDespiteLaterPocket() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("tasks/spatial-masse-full-20261127/excluded-inputs.json"))
+        let questions = try JSONDecoder().decode([SpatialQuizQuestion].self, from: data)
+        XCTAssertEqual(questions.map(\.sourceLayoutID), ["target-1077-m119-d6"])
+        let q = try XCTUnwrap(questions.first)
+        let result = SpatialQuizPhysics.solve(board: q.board, input: q.reference)
+        XCTAssertTrue(result.facts.complete); XCTAssertTrue(result.facts.issues.isEmpty)
+        XCTAssertEqual(result.outcome, .failure(.targetOutside))
+        XCTAssertTrue(result.prediction.pocketedBalls.contains(q.board.targetName))
+        XCTAssertFalse(try SpatialQuizBank.load(.masse).questions.contains { $0.id == q.id })
+    }
+
+    func testBundledBankExactlyMatchesFullAudit() throws {
+        struct Audit: Decodable {
+            struct Row: Decodable { let id: String; let accepted, accessible, complete, succeeded, playable: Bool }
+            let rule, fingerprint: String
+            let planned, completed, passed, failed, unconfirmed: Int
+            let rows: [Row]
+        }
+        struct Origin: Decodable { let id, origin: String }
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("tasks/spatial-masse-full-20261127")
+        let data = try Data(contentsOf: root.appendingPathComponent("candidates.json"))
+        let auditData = try Data(contentsOf: root.appendingPathComponent("audit.json"))
+        let audit = try JSONDecoder().decode(Audit.self, from: auditData)
+        let questions = try JSONDecoder().decode([SpatialQuizQuestion].self, from: data)
+        let origins = try JSONDecoder().decode([Origin].self, from: Data(contentsOf: root.appendingPathComponent("provenance.json")))
+        let bank = try SpatialQuizBank.load(.masse)
+        XCTAssertEqual(audit.rule, SpatialQuizJudgement.version)
+        XCTAssertEqual(audit.fingerprint, SpatialQuizBank.digest(data))
+        XCTAssertEqual(bank.manifest.verification.auditSHA256, SpatialQuizBank.digest(auditData))
+        XCTAssertEqual(bank.manifest.verification.candidateSHA256, audit.fingerprint)
+        XCTAssertEqual(audit.planned, 5419); XCTAssertEqual(audit.completed, 5419)
+        XCTAssertEqual(audit.rows.count, 5419)
+        XCTAssertEqual(Set(audit.rows.map(\.id)), Set(questions.map(\.id)))
+        XCTAssertEqual(Set(origins.map(\.id)), Set(questions.map(\.id)))
+        XCTAssertEqual(origins.filter { $0.origin == "researchReview" }.count, 88)
+        for row in audit.rows {
+            XCTAssertEqual(row.accepted, row.accessible && row.complete && row.succeeded && row.playable, row.id)
+        }
+        let accepted = Set(audit.rows.filter(\.accepted).map(\.id))
+        XCTAssertEqual(bank.questions, questions.filter { accepted.contains($0.id) })
+        XCTAssertEqual(bank.questions.count, audit.passed)
+        XCTAssertEqual(audit.passed + audit.failed + audit.unconfirmed, audit.completed)
+    }
+
+    func testAuditFrozenCandidates() throws {
+        executionTimeAllowance = 3600
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("tasks/spatial-masse-full-20261127")
+        let data = try Data(contentsOf: root.appendingPathComponent("candidates.json"))
+        let questions = try JSONDecoder().decode([SpatialQuizQuestion].self, from: data)
+        XCTAssertEqual(questions.count, 5419)
+        XCTAssertEqual(Set(questions.map(\.id)).count, questions.count)
+        let model = try XCTUnwrap(TableModelLoader.loadTable())
+        let profile = CueStick(modelCueStickNode: try XCTUnwrap(model.cueStickNode)).clearanceProfile
+        XCTAssertFalse(profile.isEmpty)
+        var rows: [[String: Any]] = []
+        var passed = 0, failed = 0, unconfirmed = 0
+        let began = ProcessInfo.processInfo.systemUptime
+        for (index, q) in questions.enumerated() {
+            try autoreleasepool {
+                XCTAssertTrue(q.board.valid && q.reference.valid, q.id)
+                let accessible = q.referenceAccessible(profile: profile)
+                let result = SpatialQuizPhysics.solve(board: q.board, input: q.reference)
+                let complete = result.facts.complete && result.facts.issues.isEmpty && result.outcome.confirmed
+                // Exact same input/board/freeze path as ViewModel.demonstrate().
+                let instance = SpatialQuizInstance(q)
+                let shot = SpatialPracticeRecord.freeze(prediction: result.prediction,
+                    input: q.reference.spatialInput, before: instance.board)
+                let playable = shot.map { SpatialPracticeRecord.validShot($0) &&
+                    $0.before == instance.board && $0.paths.count == 3 &&
+                    $0.firstContactTime != nil && $0.firstContactKeys?.contains(q.board.targetName) == true
+                } ?? false
+                let accepted = accessible && complete && result.outcome.succeeded && playable
+                if accepted { passed += 1 } else if !complete { unconfirmed += 1 } else { failed += 1 }
+                rows.append(["id": q.id, "accessible": accessible, "complete": complete,
+                    "succeeded": result.outcome.succeeded, "playable": playable, "accepted": accepted,
+                    "outcome": String(describing: result.outcome),
+                    "facts": try JSONSerialization.jsonObject(with: JSONEncoder().encode(result.facts)),
+                    "duration": shot?.duration ?? 0, "pathSamples": shot?.paths.mapValues(\.count) ?? [:]])
+            }
+            if (index + 1).isMultiple(of: 100) || index + 1 == questions.count {
+                let progress: [String: Any] = ["completed": rows.count, "passed": passed,
+                    "failed": failed, "unconfirmed": unconfirmed]
+                try JSONSerialization.data(withJSONObject: progress, options: [.sortedKeys])
+                    .write(to: root.appendingPathComponent("audit-progress.json"), options: .atomic)
+                print("MASSE_FULL_PROGRESS \(index+1)/\(questions.count) passed=\(passed) failed=\(failed) unconfirmed=\(unconfirmed)")
+            }
+        }
+        let report: [String: Any] = ["rule": SpatialQuizJudgement.version,
+            "fingerprint": SpatialQuizBank.digest(data), "planned": questions.count,
+            "completed": rows.count, "passed": passed, "failed": failed, "unconfirmed": unconfirmed,
+            "profileSamples": profile.count, "elapsedSeconds": ProcessInfo.processInfo.systemUptime-began,
+            "rows": rows]
+        let output = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys])
+        try output.write(to: root.appendingPathComponent("audit.json"), options: .atomic)
+        let attachment = XCTAttachment(data: output, uniformTypeIdentifier: "public.json")
+        attachment.name = "masse-full-current-engine-audit"; attachment.lifetime = .keepAlways; add(attachment)
+        XCTAssertEqual(rows.count, questions.count)
+        XCTAssertEqual(passed + failed + unconfirmed, questions.count)
+    }
+}
+
 final class SpatialQuizBankTests: XCTestCase {
     func testExcludedCandidateFactsRemainAuditable() throws {
         let root=URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent()

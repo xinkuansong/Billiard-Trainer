@@ -235,7 +235,7 @@ final class DailyStandardQuizEditorUITests: XCTestCase {
                 revealMenuItem("batch.selectFollowingSteps").tap()
             }
         }
-        app = XCUIApplication.launchClean(extraArgs: ["-forcePremium", "-v50.inMemoryStore", "-v53.authenticatedProfileFixture", "-batchAuthor.markers"])
+        app = XCUIApplication.launchClean(extraArgs: ["-forcePremium", "-v50.inMemoryStore", "-v53.authenticatedProfileFixture", "-batchAuthor.markers", "-v79.batchFixture"])
         app.switchTab(.angle)
         let search = app.textFields["librarySearchField"]
         XCTAssertTrue(search.waitForExistence(timeout: 10)); search.tap(); search.typeText("批量出片台")
@@ -251,6 +251,8 @@ final class DailyStandardQuizEditorUITests: XCTestCase {
         XCTAssertTrue(saved.waitForExistence(timeout: 8)); saved.tap()
         XCTAssertTrue(app.buttons["batch.tool"].waitForExistence(timeout: 15))
         waitForStableBatchLayout()
+        XCTAssertFalse(app.buttons["shotCamera.firstPerson"].exists)
+        XCTAssertFalse(app.buttons["shotCamera.thirdPerson"].exists)
         for number in 1...15 { XCTAssertTrue(app.buttons["paletteBall__\(number)"].isHittable, "Palette must remain visible") }
         let wheel = element("shotStage.aimWheel")
         XCTAssertTrue(wheel.isHittable, "Default region tool must expose the direction ruler")
@@ -290,6 +292,8 @@ final class DailyStandardQuizEditorUITests: XCTestCase {
         openSteps()
         XCTAssertTrue(app.buttons["batch.editStep.2"].exists)
         XCTAssertFalse(app.buttons["batch.editStep.3"].exists, "The replacement commits prefix plus the new third shot")
+        XCTAssertFalse(app.buttons["shotCamera.firstPerson"].exists)
+        XCTAssertFalse(app.buttons["shotCamera.thirdPerson"].exists)
         try capture("rerecord-third-shot-committed")
         closeRootMenu()
         app.buttons["batch.back"].tap()

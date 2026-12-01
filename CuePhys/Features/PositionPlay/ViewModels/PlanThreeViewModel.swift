@@ -235,6 +235,23 @@ enum PlanThreeComfortRegion {
 /// 打进①后白球停下、窗口前滑（老②→新①、老②袋→新①袋、老③→新②）续打；角色随时可改派。
 @MainActor
 final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
+    let teachingCameraDecision: TeachingCameraDecisionState? = TeachingCameraDecisionState()
+    var teachingCameraDecisionInput: TeachingCameraDecisionInput? {
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        return .init(scene: scene,
+            choices: [ball1Key ?? "", String(pocket1Index), ball2Key ?? "", String(pocket2Index),
+                      ball3Key ?? "", String(isBreakMode), String(passVMin), String(pointTolerance)],
+            constraint: draft.flatMap { try? encoder.encode($0) })
+    }
+    var teachingCameraDecisionEnabled: Bool { !activitySuspended && !isPlaying && !isBreakMode }
+    var teachingCameraDecisionReady: Bool { objectBallCount > 0 && missingSelection == nil }
+    var teachingCameraDecisionResolvedAim: SCNVector3? {
+        !isComputing && currentSolution?.prediction.hasFinalTableState == true
+            && scene.cueStick?.rootNode.isHidden == false ? lastAimDirection : nil
+    }
+    func teachingTopDownDidEnd(contentChanged: Bool) {
+        if teachingCameraDecisionEnabled && solutions.isEmpty && !isComputing { scheduleAutomaticSolve() }
+    }
     let boardMemory = BoardMemory(page: "planthree")
     private var pendingMemoryInput: SavedSolveInput?
     private var regionCacheKey: [Float] = []
@@ -246,6 +263,7 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
     @Published var topDownSelectionChanged = false
     @Published private(set) var isDragging = false
     var selectedTargetKey: String? { ball1Key }
+    var allowsCueOnlyObservation: Bool { true }
     var selectedPocketIndex: Int { pocket1Index }
     var targetNode: SCNNode? { isBreakMode ? nil : selectedTargetKey.flatMap { scene.allBallNodes[$0] } }
     var currentPlayerAim: SCNVector3? {
@@ -299,10 +317,18 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
         return solvedContactCloseup(for: solution.prediction)
     }
 
-    private var playbackGeneration = 0
+    private var activeOrdinaryPlayback: TrajectoryPlayback?
+    private var playbackGeneration = 0 {
+        didSet {
+            activeOrdinaryPlayback?.cancelFrameWrites()
+            activeOrdinaryPlayback = nil
+            scene.cameraRig?.endP01RollingShot()
+        }
+    }
     private var activitySuspended = false
     private var resumeAdjustment = false
     private var resumeSolve = false
+    func suspendTeachingActivity() { stopForDismissal() }
     func resumeTeachingActivity() {
         guard activitySuspended else { return }
         activitySuspended = false
@@ -315,13 +341,14 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
     func stopForDismissal() {
         guard !activitySuspended else { return }
         activitySuspended = true
+        teachingCameraDecision?.cancel()
         isDrawingConstraint = false
         playbackGeneration += 1
         resumeAdjustment = isAdjustingSolution
         resumeSolve = isComputing && !isAdjustingSolution
         let interruptedPlayback = isPlaying
         solveGeneration += 1
-        endTemporaryTopDown()
+        cancelTemporaryTopDown()
         breakRunner?.suspendActivity()
         scene.rootNode.removeAllActions()
         scene.allBallNodes.values.forEach { $0.removeAllActions() }
@@ -399,7 +426,7 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
     func refreshShotAssistVisibility() {
         breakRunner?.showsAimAssist = showsShotAssists
         guard !isPlaying, !isBreakMode else { return }
-        if let solution = currentSolution { drawTrajectory(solution.prediction, shot: solution.shot) }
+        if !isComputing, let solution = currentSolution { drawTrajectory(solution.prediction, shot: solution.shot) }
         else { clearTrajectory() }
         refreshOverlays()
     }
@@ -524,6 +551,7 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
         scene.hideCueStick()
         scene.cameraRig?.topDownPanOffset = .zero
         applyDefaultLayout()
+        resetTeachingCameraDecision()
     }
 
     private func applyDefaultLayout() {
@@ -544,6 +572,8 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
 
     /// 导入外部球形（球形生成器 / 拍照建球形交付的散开快照）。清空角色与约束，回到「选①」起点。
     func loadBoard(_ snapshot: BoardSnapshot) {
+        teachingCameraDecision?.cancel()
+        defer { resetTeachingCameraDecision() }
         guard !isPlaying, !snapshot.onTable.isEmpty else { return }
         scene.hideAllBalls()
         for (key, pt) in snapshot.onTable { place(key: key, normalized: pt) }
@@ -553,7 +583,7 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
     private func prepareForPlanning() {
         invalidateShotHistory()
         currentRoleLocked = false
-        clearConstraint()
+        clearConstraint(userInitiated: false)
         refreshOnTableKeys()
         ball1Key = nil; ball2Key = nil; ball3Key = nil
         pocket1Index = -1; pocket2Index = -1
@@ -599,6 +629,7 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
         activeTool = .none
         refreshOnTableKeys()
         invalidateSolutions()
+        commitTeachingCameraDecision()
     }
 
     func placeFromPalette(_ key: String, atWorld world: SCNVector3) {
@@ -611,6 +642,7 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
         activeTool = .none
         refreshOnTableKeys()
         invalidateSolutions()
+        commitTeachingCameraDecision()
     }
 
     func removeFromTable(_ key: String) {
@@ -621,6 +653,8 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
         clearRolesReferencing(key)
         refreshOnTableKeys()
         invalidateSolutions()
+        commitTeachingCameraDecision()
+        if onTableKeys.allSatisfy(PositionPlayBall.isCue) { selectionCameraChanged() }
     }
 
     private func place(key: String, normalized: CanvasPoint,
@@ -655,6 +689,7 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
     func dragBegan(node: SCNNode) {
         boardMemory.save()
         guard !isPlaying else { return }
+        teachingCameraDecision?.cancel()
         isDragging = true
         if let runner = breakRunner { runner.dragBegan(node: node); return }
         TableBallPulse.beginDrag(node)
@@ -676,6 +711,7 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
         TableBallPulse.endDrag(node)
         invalidateShotHistory()
         invalidateSolutions()
+        commitTeachingCameraDecision()
     }
 
     /// Pure preview: same constraints as the committed palette placement.
@@ -863,6 +899,7 @@ extension PlanThreeViewModel {
         invalidateSolutions()
         setStatus("")
         scene.confirmBallSelection(key: key)
+        commitTeachingCameraDecision()
     }
 
     func clearRole(_ role: PlanThreeRole) {
@@ -879,6 +916,7 @@ extension PlanThreeViewModel {
         }
         armedRole = role
         invalidateSolutions()
+        commitTeachingCameraDecision()
         setStatus("")
     }
 
@@ -886,6 +924,7 @@ extension PlanThreeViewModel {
         if editingRole == 0 { armedRole = objectBallCount > 1 ? .ball2 : .pocket1 }
         else { armedRole = objectBallCount > 2 ? .ball3 : .pocket2 }
         invalidateSolutions()
+        commitTeachingCameraDecision()
         setStatus("")
     }
 
@@ -958,6 +997,7 @@ extension PlanThreeViewModel {
 
     func clearPlan() {
         guard canEditPlan else { return }
+        teachingCameraDecision?.cancel()
         if !currentRoleLocked { ball1Key = nil; pocket1Index = -1 }
         ball2Key = nil; ball3Key = nil; pocket2Index = -1
         armedRole = currentRoleLocked ? .ball2 : .ball1
@@ -1010,15 +1050,16 @@ extension PlanThreeViewModel {
         }
         hasConstraint = draft != nil
         renderConstraint()
-        if ended { scheduleAutomaticSolve() }
+        if ended { commitTeachingCameraDecision(); scheduleAutomaticSolve() }
     }
 
-    func clearConstraint() {
+    func clearConstraint(userInitiated: Bool = true) {
         draft = nil
         hasConstraint = false
         clearConstraintNodes()
         invalidateSolutions()
         setStatus(hintForState())
+        if userInitiated { commitTeachingCameraDecision() }
     }
 
     /// 台面在桌目标球数（不含母球）。
@@ -1205,7 +1246,7 @@ extension PlanThreeViewModel {
     /// 三档轨迹标注切换后重绘当前解（`BTTrajectoryDetailChip` 触发，条 12.5）。
     func redrawTrajectory() {
         defer { topDownContentRevision &+= 1 }
-        guard !isPlaying, let sol = currentSolution else { return }
+        guard !isPlaying, !isComputing, let sol = currentSolution else { return }
         drawTrajectory(sol.prediction, shot: sol.shot)
     }
 
@@ -1219,20 +1260,12 @@ extension PlanThreeViewModel {
         guard !isPlaying, !isComputing, solutions.indices.contains(index) else { return }
         adjustmentDraft = nil
         currentIndex = index
+        commitTeachingCameraDecision(force: true, resolvedByUpdate: true)
         showP01SelectedSolution(at: index)
     }
 
     private func showP01SelectedSolution(at index: Int, preservingObservation: Bool = false) {
-        guard cameraMode == .perspective3D, !temporaryTopDownActive,
-              let rig = scene.cameraRig, rig.p01AnchoredTransitions else {
-            showSolution(at: index)
-            return
-        }
-        _ = rig.updateP01TargetCue(resolved: true, align: true,
-            preservePose: rig.preservesP01SideView || (preservingObservation && rig.twoViewOwnerIsManual),
-            animated: !UIAccessibility.isReduceMotionEnabled) {
-            showSolution(at: index)
-        }
+        presentTeachingCameraDecision { showSolution(at: index) }
     }
 
     private func showSolution(at index: Int) {
@@ -1373,12 +1406,9 @@ extension PlanThreeViewModel {
         scene.addDashedPolyline([tn.position, pockets[pocket1Index]],
                                 color: TrajectoryStyle.potColor(for: tkey, alpha: 0.55),
                                 radius: scene.trajectoryWidths.mainRadius, placement: .table, into: &selectionNodes)
-        if let g = scene.ghostBallNode {
-            g.position = SCNVector3(ghost.x, surfaceY + AngleSceneCalculator.ballRadius, ghost.z)
-            g.isHidden = false
-            // 重叠标注 L0（T-P18-42）：几何预览同样补齐接触点绿点。
-            scene.updateContactDot(ghostCenter: g.position, targetCenter: tn.position)
-        }
+        // Selection geometry is not a predicted collision. Only a current solve owns the ghost.
+        scene.ghostBallNode?.isHidden = true
+        scene.hideContactDot()
     }
 
     // MARK: Trajectory
@@ -1386,7 +1416,6 @@ extension PlanThreeViewModel {
     func drawTrajectory(_ p: ShotPrediction, shot: PlannedShot) {
         clearTrajectory()
         guard p.feasible else { scene.hideCueStick(); return }
-        guard showsShotAssists else { return }
         var options = TrajectoryRenderer.Options.positionPlay
         options.includesSeparationLine = false
         TrajectoryRenderer.draw(
@@ -1397,7 +1426,8 @@ extension PlanThreeViewModel {
                 targetKey: shot.targetKey,
                 pocket: shot.pocket,
                 surfaceY: surfaceY,
-                showGhost: true
+                showGhost: true,
+                showLines: showsShotAssists
             ),
             scene: scene,
             into: &trajectoryNodes
@@ -1468,6 +1498,8 @@ extension PlanThreeViewModel {
 
     /// 进入开球模式：存当前桌面 → 清计划/约束/解 → 摆架。
     func startBreakFlow(game: RackGame, seed: UInt64? = nil) {
+        teachingCameraDecision?.cancel()
+        defer { resetTeachingCameraDecision() }
         guard !isPlaying, !isComputing, breakRunner == nil else { return }
         boardBeforeBreak = currentSnapshot()
         perspectiveBeforeBreak = scene.capturePerspectiveView()
@@ -1538,10 +1570,10 @@ extension PlanThreeViewModel {
 
     func updateCueStickAiming(_ p: ShotPrediction) {
         guard !isPlaying, p.feasible,
-              let cue = scene.allBallNodes[PositionPlayBall.cueKey], !cue.isHidden,
-              let aim = aimDirection(path: p.cuePath, from: cue.position) else {
+              let cue = scene.allBallNodes[PositionPlayBall.cueKey], !cue.isHidden else {
             scene.hideCueStick(); lastAimDirection = nil; return
         }
+        let aim = p.cueStrikeDirection
         lastAimDirection = aim
         if let point = scene.correctedCueSpin(aim: aim, spinX: spinX, spinY: spinY) {
             adjustCurrentSolution(spinX: point.x, spinY: point.y)
@@ -1555,22 +1587,15 @@ extension PlanThreeViewModel {
         return CueStroke.strikePosition(cue: cue, aim: aim, spinX: spinX, spinY: spinY)
     }
 
-    private func aimDirection(path: [SCNVector3], from cue: SCNVector3) -> SCNVector3? {
-        for pt in path {
-            let dx = pt.x - cue.x, dz = pt.z - cue.z
-            let d = sqrtf(dx * dx + dz * dz)
-            if d > 0.02 { return SCNVector3(dx / d, 0, dz / d) }
-        }
-        return nil
-    }
+
 
     func play() {
         boardMemory.save()
         guard canStrike, let sol = currentSolution,
               let recorder = sol.prediction.recorder,
-              let cueNode = scene.allBallNodes[PositionPlayBall.cueKey], !cueNode.isHidden,
-              let aim = lastAimDirection ?? aimDirection(path: sol.prediction.cuePath, from: cueNode.position)
+              let cueNode = scene.allBallNodes[PositionPlayBall.cueKey], !cueNode.isHidden
         else { return }
+        let aim = sol.prediction.cueStrikeDirection
         guard scene.permitsCueStrike(aim:aim,spinX:spinX,spinY:spinY) else {
             setStatus(CueStrikeAccess.unavailableMessage, kind: .failure)
             return
@@ -1592,11 +1617,13 @@ extension PlanThreeViewModel {
         )
         scene.runCueStroke(
             strikePosition: strikePos, aim: aim, velocity: Float(sol.shot.velocity),
-            switchesPlayerCameraOnContact: true,
+            switchesPlayerCameraOnContact: false,
             clearanceProbe: { clearancePlayback.allBallCentersByName(at: Float($0)) }
         ) { [weak self, generation = playbackGeneration] in
             guard let self, self.playbackGeneration == generation, self.isPlaying else { return }
-            self.beginTeachingRollingCamera(aim: aim, replaying: false)
+            self.beginTeachingRollingCamera(aim: aim, replaying: false,
+                automaticPlan: sol.prediction.ordinaryShotCameraPlan,
+                waitsForSettlement: (sol.prediction.ordinaryShotCameraPlan?.time ?? -.infinity) >= sol.prediction.duration)
             self.launchBalls(sol: sol, recorder: recorder)
         }
     }
@@ -1626,17 +1653,14 @@ extension PlanThreeViewModel {
         isComputing = true
         isAdjustingSolution = true
         adjustmentIsValid = false
+        clearTrajectory()
+        scene.hideCueStick()
 
         adjustmentScheduler.submit(compute: {
             PositionPlayShotSolver.solve(before: before, shot: shot, surfaceY: y)
         }, receive: { [weak self] pred, isLatest in
                 guard let self, self.solveGeneration == gen, !self.isPlaying else { return }
-                guard isLatest else {
-                    if let pred, pred.hasFinalTableState {
-                        self.drawTrajectory(pred, shot: shot)
-                    }
-                    return
-                }
+                guard isLatest else { return }
                 self.isComputing = false
                 self.isAdjustingSolution = false
                 guard self.solutions.indices.contains(idx), self.currentIndex == idx else { return }
@@ -1698,6 +1722,8 @@ extension PlanThreeViewModel {
 
     /// 把击打前完整快照原样恢复到场景与状态（不重解）。
     func restore(from ctx: UndoContext) {
+        teachingCameraDecision?.cancel()
+        defer { resetTeachingCameraDecision() }
         playbackGeneration += 1
         defer {
             if let view = ctx.perspectiveView { scene.restorePerspectiveView(view) }
@@ -1813,11 +1839,11 @@ extension PlanThreeViewModel {
         scene.restoreBallPoses(ctx.ballPoses)   // 姿态回击打前，积分终态才与实打一致
         refreshOnTableKeys()
 
-        guard let cueNode = scene.allBallNodes[PositionPlayBall.cueKey], !cueNode.isHidden,
-              let aim = aimDirection(path: snap.prediction.cuePath, from: cueNode.position) else {
+        guard let cueNode = scene.allBallNodes[PositionPlayBall.cueKey], !cueNode.isHidden else {
             finishPlayback(after: after)
             return
         }
+        let aim = snap.prediction.cueStrikeDirection
         replayCamera.showShot(ctx.perspectiveView, in: scene, aim: aim)
         let strikePos = CueStroke.strikePosition(cue: cueNode.position, aim: aim, spinX: snap.shot.spinX, spinY: snap.shot.spinY)
         let clearancePlayback = TrajectoryPlayback(
@@ -1894,32 +1920,33 @@ extension PlanThreeViewModel {
     private func launchBalls(sol: PositionPlaySolution, recorder: TrajectoryRecorder) {
         setStatus("击球中…", kind: .busy)
         clearTrajectory()
-        let yLevel = surfaceY + AngleSceneCalculator.ballRadius
-        let playback = TrajectoryPlayback(recorder: recorder, surfaceY: yLevel, railInventory: scene.railInventory)
-        let settle = playback.duration   // G15：播到引擎自然静止（不做感知截断）
-        var cueAction: SCNAction?
+        let playback = TrajectoryPlayback(recorder: recorder,
+            surfaceY: surfaceY + AngleSceneCalculator.ballRadius,
+            railInventory: scene.railInventory, cancellableFrameWrites: true)
+        activeOrdinaryPlayback = playback
+        var actions: [(SCNNode, SCNAction)] = []
         for key in onTableKeys {
             guard let node = scene.allBallNodes[key], !node.isHidden else { continue }
             let name = PositionPlayShotSolver.predName(boardKey: key, shot: sol.shot)
-            let action = playback.action(for: node, ballName: name, speed: 1.0,
-                                         removeOnPocket: false, maxSimTime: settle)
-            if key == PositionPlayBall.cueKey { cueAction = action }
-            else if let action { node.runAction(action) }
+            if let action = playback.action(for: node, ballName: name, speed: 1.0,
+                removeOnPocket: false, maxSimTime: playback.duration,
+                onSimulationTimeApplied: scene.cameraRig?.ordinaryShotCameraTimeObserver(ballName: name)) {
+                actions.append((node, action))
+            }
         }
-        let tail: TimeInterval = sol.prediction.pocketedBalls.isEmpty ? 0 : TrajectoryPlayback.pocketSettleDuration + 0.1
-        if let cueAction, let cueNode = scene.allBallNodes[PositionPlayBall.cueKey] {
-            cueNode.runAction(cueAction) { [weak self, generation = playbackGeneration] in
+        guard !actions.isEmpty else { finishStrike(sol: sol); return }
+        var remaining = actions.count
+        for (node, action) in actions {
+            node.runAction(action) { [weak self, generation = playbackGeneration] in
                 Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: UInt64(tail * 1_000_000_000))
-                    guard self?.playbackGeneration == generation else { return }
-                    self?.finishStrike(sol: sol)
+                    guard let self, self.playbackGeneration == generation, self.isPlaying else { return }
+                    remaining -= 1
+                    if remaining == 0 { self.finishStrike(sol: sol) }
                 }
             }
-            // 音效在全部球体动画挂载后起播：避免音频引擎冷启动阻塞主线程时，跟杆先于球推进。
-            ShotAudioScheduler.shared.play(prediction: sol.prediction)
-        } else {
-            finishStrike(sol: sol)
         }
+        // Start audio after every actual ball action is attached.
+        ShotAudioScheduler.shared.play(prediction: sol.prediction)
     }
 
     /// 回放结束：球停在终点。进袋球离场；若①进袋则**窗口前滑**（老②→新①、老②袋→新①袋、老③→新②），
@@ -1928,6 +1955,10 @@ extension PlanThreeViewModel {
     func finishStrike(sol: PositionPlaySolution) {
         guard !settlementConsumed else { return }
         settlementConsumed = true
+        let cameraSettlement = scene.cameraRig?.takeOrdinaryShotCameraSettlement()
+        defer { scene.cameraRig?.completeOrdinaryShotCameraSettlement(cameraSettlement) }
+        activeOrdinaryPlayback?.cancelFrameWrites()
+        activeOrdinaryPlayback = nil
         scene.railInventory.finishPlayback()
         ShotAudioScheduler.shared.cancel()
         for key in onTableKeys { scene.allBallNodes[key]?.removeAllActions() }
@@ -2004,6 +2035,8 @@ extension PlanThreeViewModel {
     // MARK: Reset
 
     func clearTable() {
+        teachingCameraDecision?.cancel()
+        defer { resetTeachingCameraDecision() }
         guard !isPlaying else { return }
         invalidateShotHistory()
         currentRoleLocked = false
@@ -2013,15 +2046,17 @@ extension PlanThreeViewModel {
         pocket1Index = -1; pocket2Index = -1
         armedRole = .ball1
         refreshOnTableKeys()
-        clearConstraint()
+        clearConstraint(userInitiated: false)
         invalidateSolutions()
     }
 
     func resetAll() {
+        teachingCameraDecision?.cancel()
+        defer { resetTeachingCameraDecision() }
         guard !isPlaying else { return }
         scene.railInventory.clear()
         scene.hideAllBalls()
-        clearConstraint()
+        clearConstraint(userInitiated: false)
         applyDefaultLayout()
         invalidateSolutions()
     }
@@ -2110,6 +2145,7 @@ extension PlanThreeViewModel {
             allowSideSpin: allowSideSpin, basicOnly: basicPositionOnly, input: input, preparedBreak: breakRunner?.savedInput)
     }
     func restoreSavedBoard(_ value: SavedBoard) throws {
+        defer { resetTeachingCameraDecision() }
         try BoardMemoryValidation.check(value.board)
         try BoardMemoryValidation.check(value.draft)
         try BoardMemoryValidation.check(value.input)
@@ -2148,12 +2184,15 @@ extension PlanThreeViewModel {
             setStatus("球形已恢复，原微调路线已失效，请选择当前解", kind: .feedback)
             return
         }
-        selectSolution(at: index)
+        // Restoring persisted input is not a new user selection.
+        currentIndex = index
+        showSolution(at: index)
         if !input.matches(input.adjusted) {
             adjustCurrentSolution(velocity: input.adjusted.velocity, spinX: input.adjusted.spinX, spinY: input.adjusted.spinY)
         }
     }
     func resetRememberedBoard() {
+        defer { resetTeachingCameraDecision() }
         stopForDismissal(); cancelBreakFlow()
         resumeSolve = false; resumeAdjustment = false; pendingMemoryInput = nil
         lastShotContext = nil; canUndoShot = false; canPlayback = false

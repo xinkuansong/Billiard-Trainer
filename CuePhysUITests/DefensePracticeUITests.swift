@@ -36,8 +36,14 @@ final class DefensePracticeUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate(format:"value == %@",value),object:row)],timeout:15),.completed)
         node("defense.dismissMenu").tap();ready(app.buttons["defense.strike"])
     }
-    private func open(free:Bool, animated:Bool = false) {
-        app=XCUIApplication.launchClean(extraArgs:["-v50.inMemoryStore","-forcePremium","-freeLayout.ephemeral","-defense.probe","-defense.fixedSeed","-pro.route=defensePractice"])
+    private func open(free:Bool, animated:Bool = false, cameraAudit: Bool = false) {
+        app=XCUIApplication.launchClean(extraArgs:["-v50.inMemoryStore","-forcePremium","-freeLayout.ephemeral","-defense.probe","-defense.fixedSeed"] + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline"] : ["-pro.route=defensePractice"]))
+        if cameraAudit {
+            app.switchTab(.angle); app.buttons["angleHomeTab_进阶"].tap()
+            let entry = app.buttons["防守练习"]
+            for _ in 0..<6 where !entry.isHittable { app.swipeUp() }
+            ready(entry); entry.tap()
+        }
         ready(app.buttons["defense.start"])
         let reset=app.buttons["training.resetDefaults"]
         for _ in 0..<6 { if reset.isHittable { break }; app.swipeUp() }
@@ -62,6 +68,13 @@ final class DefensePracticeUITests: XCTestCase {
         app.buttons["defense.start"].tap();phase("aiming");ready(app.buttons["defense.strike"])
         setView("2D")
     }
+    func testV79FirstPersonOrdinaryShotReturnsThirdPerson() throws {
+        open(free: true, animated: true, cameraAudit: true); setView("3D")
+        try v79VerifyOrdinaryShot(in: app, page: "defense", strike: {
+            self.ready(self.app.buttons["defense.strike"]); self.app.buttons["defense.strike"].tap()
+        }, settled: { self.phase("result") })
+    }
+
     func testFreeModeResultRetryNextAndSettingsCancel() {
         open(free:true)
         let question=probe()["question"] as? String

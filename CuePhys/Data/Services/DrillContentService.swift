@@ -408,6 +408,20 @@ enum DrillCategory: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// v78.2: preserve the existing category order when counts/days tie.
+    /// Unknown future identifiers remain deterministic after known categories.
+    static func precedesInReportingOrder(_ lhs: String, _ rhs: String) -> Bool {
+        let left = DrillCategory(rawValue: lhs).flatMap { allCases.firstIndex(of: $0) } ?? allCases.count
+        let right = DrillCategory(rawValue: rhs).flatMap { allCases.firstIndex(of: $0) } ?? allCases.count
+        return left == right ? lhs < rhs : left < right
+    }
+
+    static func dominantCategory(in counts: [String: Int]) -> String {
+        counts.max { lhs, rhs in
+            lhs.value == rhs.value ? precedesInReportingOrder(rhs.key, lhs.key) : lhs.value < rhs.value
+        }?.key ?? combined.rawValue
+    }
+
     var nameZh: String {
         switch self {
         case .fundamentals:  return "基础"

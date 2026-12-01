@@ -67,6 +67,8 @@ struct SpatialPracticeRecord: Codable {
         var camera:CameraRig.TrainingBookmark? = nil
         var breakContext:BreakContext? = nil
         var sounds:[Sound]? = nil
+        /// Display boundary only; old archives fall back to their saved ball-contact time.
+        var firstCollisionTime:Float? = nil
         var firstContactTime:Float? = nil
         var firstContactKeys:[String]? = nil
         let id: UUID
@@ -74,7 +76,8 @@ struct SpatialPracticeRecord: Codable {
         let input: Input
         let before: [String: Pose]
         let after: [String: Pose]
-        let paths: [String: [Sample]]
+        var replayDiscarded: Bool? = nil
+        var paths: [String: [Sample]]
         let duration: Float
         let maximumHeight: Float
         let landing: Vector?
@@ -102,6 +105,7 @@ struct SpatialPracticeRecord: Codable {
         return lastShot.map(Self.validShot) ?? true
     }
     static func validShot(_ shot:Shot)->Bool {
+        guard shot.replayDiscarded != true else { return false }
         if let board=shot.recovered {
             let expected=SpatialPracticeRecovery.recover(shot.after,before:shot.before)
             guard Self.validBoard(board),board==expected.board,shot.recoveries==expected.events else { return false }
@@ -120,7 +124,8 @@ struct SpatialPracticeRecord: Codable {
         guard shot.geometryVersion==SpatialPracticeGeometry.version,shot.duration.isFinite,
               (0...45).contains(shot.duration),shot.input.valid(maximumSpeed:shot.breakContext == nil ? 8 : 10),
               shot.breakContext?.valid != false,Self.validBoard(shot.before),Self.validBoard(shot.after),
-              shot.maximumHeight.isFinite,shot.maximumHeight>=0,shot.paths.count<=16 else { return false }
+              shot.maximumHeight.isFinite,shot.maximumHeight>=0,shot.paths.count<=16,
+              shot.firstCollisionTime.map({ $0.isFinite && $0>=0 && $0<=shot.duration }) ?? true else { return false }
         return shot.paths.allSatisfy { key,samples in
             guard PositionPlayBall.allKeys.contains(key),!samples.isEmpty,samples.count<=100000 else { return false }
             var previous:Float = -1
@@ -202,6 +207,7 @@ struct SpatialPracticeRecord: Codable {
             times.formUnion(spans.flatMap { [Float($0.start.time),Float($0.end.time)] }.filter { $0 <= duration })
         }
         times.formUnion(recorder.spatialDomainExits.values.map {Float($0.time)}.filter {$0>=0 && $0<=duration})
+        times.formUnion(prediction.events.map(\.time).filter { $0>=0 && $0<=duration })
         let sorted=times.sorted()
         var paths:[String:[Sample]]=[:], after=before
         var peak:Float=0
@@ -250,8 +256,25 @@ struct SpatialPracticeRecord: Codable {
             paths[key]=samples
         }
         let contact=firstCueContact(prediction.events)
-        return Shot(firstContactTime:contact?.time,firstContactKeys:contact?.keys,id:UUID(),geometryVersion:SpatialPracticeGeometry.version,input:input,before:before,after:after,
+        return Shot(firstCollisionTime:firstCueCollisionTime(prediction.events),firstContactTime:contact?.time,firstContactKeys:contact?.keys,id:UUID(),geometryVersion:SpatialPracticeGeometry.version,input:input,before:before,after:after,
             paths:paths,duration:duration,maximumHeight:peak,landing:landing)
+    }
+
+    static func firstCueCollisionTime(_ events:[ShotEvent])->Float? {
+        events.filter { event in
+            switch event.kind {
+            case let .ballBall(a,b): return a==ShotInput.cueBallName || b==ShotInput.cueBallName
+            case let .ballCushion(ball): return ball==ShotInput.cueBallName
+            case .pocket: return false
+            }
+        }.map(\.time).min()
+    }
+    /// Exact event sample, never a projected landing or an intended target.
+    static func ghostCenter(_ shot:Shot)->SCNVector3? {
+        guard let time=shot.firstContactTime,
+              let sample=shot.paths[PositionPlayBall.cueKey]?.first(where:{ abs($0.time-time)<1e-6 }),
+              !sample.hidden else { return nil }
+        return sample.position.scene
     }
 
     /// Connected same-time contact group, independent of event enumeration order.

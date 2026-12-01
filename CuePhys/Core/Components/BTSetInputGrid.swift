@@ -67,7 +67,7 @@ struct DrillAddSetChoice: Identifiable {
 }
 
 /// 录入时可选的球形（来自 `DrillTryoutBoardStore.formations(for:)`）。
-struct DrillFormationOption: Identifiable, Hashable {
+struct DrillFormationOption: Identifiable, Hashable, Sendable {
     let token: String
     let name: String
     /// 序号制展示名（「球形N」，来自 `DrillTryoutFormation.displayName` 映射）；

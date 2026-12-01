@@ -3,9 +3,28 @@ import SwiftData
 import Charts
 
 struct StatisticsView: View {
-    @Environment(\.modelContext) private var modelContext
+    var ownerKey: String = DeviceGuestIdentity.ownerKey()
+    var isActive = true
+    @Environment(TrainingReadService.self) private var readService
+    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var reads = TrainingAnalyticsPageState()
+    @State private var readClock = Date()
+    @State private var readRefresh = 0
+    private var visible: Bool { isActive && scenePhase == .active }
+    private var scope: TrainingReadScope {
+        .init(ownerKey:ownerKey,now:Calendar.current.startOfDay(for:readClock),calendar:.current,
+              contentVersion:vm.readContentVersion)
+    }
+    private var readKey: String {
+        "\(vm.readRequest(scope:scope))|\(readService.refreshKey)|\(visible)|\(readRefresh)"
+    }
+    private var usableRead: TrainingAnalyticsRead.Cached? {
+        reads.visibleValue(service: readService, request: vm.readRequest(scope: scope))
+    }
+    private func retryReads() { readService.retry(); readRefresh += 1 }
+
     @Environment(\.colorScheme) private var colorScheme
-    @EnvironmentObject private var router: AppRouter
+    @Environment(AppRouter.self) private var router
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
 
     @StateObject private var vm = StatisticsViewModel()
@@ -14,22 +33,23 @@ struct StatisticsView: View {
 
     var body: some View {
         ProAccessGate { authorizedContent }
+            .accessibilityHidden(!visible)
     }
 
     private var authorizedContent: some View {
         Group {
-            if vm.isLoading && vm.sessions.isEmpty && vm.errorMessage == nil {
+            if usableRead == nil && reads.errorMessage == nil && !readService.preparationFailed {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if let error = vm.errorMessage {
+            } else if usableRead == nil {
                 // F-ST-01：失败与空态分流 + 重试入口。
                 BTEmptyState(
                     icon: "exclamationmark.triangle",
                     title: "加载失败",
-                    subtitle: error,
+                    subtitle: reads.errorMessage ?? "统计数据暂时无法读取，请重试",
                     actionTitle: "重试"
                 ) {
-                    Task { await vm.loadSessions(context: modelContext) }
+                    retryReads()
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.horizontal, Spacing.lg)
@@ -71,16 +91,29 @@ struct StatisticsView: View {
                 statsContent
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .didRestoreAccountData)) { note in
-            guard note.object as? String == CurrentOwnerContext.shared.ownerKey else { return }
-            Task { await vm.loadSessions(context: modelContext) }
-        }
-        .task {
-            // 保活后仅首次无数据时加载，避免切 Tab 假闪（F-HI-04）。
-            if vm.sessions.isEmpty && vm.errorMessage == nil {
-                await vm.loadSessions(context: modelContext)
+        .overlay(alignment:.top) {
+            if usableRead != nil {
+                TrainingReadStatus(isPending:readService.isPreparing || reads.isLoading,
+                    failed:readService.preparationFailed || reads.errorMessage != nil,
+                    hasUsableContent:true,retry:retryReads)
             }
         }
+        .task(id:visible) { if visible { await vm.loadReadCategories() } }
+        .task(id:readKey) {
+            guard visible, !vm.readContentVersion.isEmpty else { return }
+            let request = vm.readRequest(scope:scope), revision = readService.generation, memory = readService.memoryRevision
+            if case .statistics(let value) = await reads.load(service:readService,request:request,mapping:vm.categoryMapping) {
+                guard !Task.isCancelled, visible, vm.readRequest(scope:scope) == request else { return }
+                do {
+                    try readService.validateOverviewPublication(ownerKey:ownerKey,generation:revision,memoryRevision:memory)
+                    vm.readSummary = value
+                } catch is CancellationError { return }
+                catch { print("[StatisticsView] Publication rejected: \(error)") }
+            }
+        }
+        .onChange(of:scenePhase) { _, value in if value == .active { readClock = Date() } }
+        .onReceive(NotificationCenter.default.publisher(for:.NSCalendarDayChanged)) { _ in readClock = Date() }
+        .onReceive(NotificationCenter.default.publisher(for:.NSSystemTimeZoneDidChange)) { _ in readClock = Date(); readRefresh += 1 }
         .sheet(isPresented: $showSubscription) {
             SubscriptionView()
         }
@@ -98,7 +131,7 @@ struct StatisticsView: View {
                 .foregroundStyle(.btPrimary)
                 .padding(.top, Spacing.lg)
 
-            AngleHistorySection()
+            AngleHistorySection(ownerKey:ownerKey,isActive:visible)
         }
     }
 
@@ -155,6 +188,7 @@ struct StatisticsView: View {
                     .foregroundStyle(.btTextSecondary)
                 Spacer()
                 Text(vm.dateRangeLabel)
+                    .accessibilityIdentifier(reads.isCurrent(vm.readRequest(scope:scope),revision:readService.generation,memory:readService.memoryRevision) ? "statistics.ready" : "statistics.range")
                     .font(.btCaption)
                     .foregroundStyle(.btTextSecondary)
                     .monospacedDigit()
@@ -299,6 +333,7 @@ struct StatisticsView: View {
                         .foregroundStyle(.btTextSecondary)
                 }
                 Text(vm.dateRangeLabel)
+                    .accessibilityIdentifier(reads.isCurrent(vm.readRequest(scope:scope),revision:readService.generation,memory:readService.memoryRevision) ? "statistics.ready" : "statistics.range")
                     .font(.btCaption)
                     .foregroundStyle(.btTextTertiary)
             }
@@ -631,17 +666,15 @@ private struct StatisticsEngineeringMark: View {
     NavigationStack {
         StatisticsView()
     }
-    .environmentObject(AppRouter())
-    .environmentObject(SubscriptionManager.shared)
-    .modelContainer(for: TrainingSession.self, inMemory: true)
+        .environmentObject(SubscriptionManager.shared)
+    .trainingReadPreview()
 }
 
 #Preview("Dark") {
     NavigationStack {
         StatisticsView()
     }
-    .environmentObject(AppRouter())
-    .environmentObject(SubscriptionManager.shared)
-    .modelContainer(for: TrainingSession.self, inMemory: true)
+        .environmentObject(SubscriptionManager.shared)
+    .trainingReadPreview()
     .preferredColorScheme(.dark)
 }

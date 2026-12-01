@@ -157,16 +157,21 @@ final class SceneTrainingRulesUITests: XCTestCase {
             let top = app.buttons["shotCamera.temporaryTopDown"]
             top.tap(); capture("3D-point-temporary"); top.tap()
         }
-        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "aimPointTraining.answerLegend").firstMatch.exists)
+        let resultInfo = app.descendants(matching: .any).matching(identifier: "aimPointTraining.result").firstMatch
+        let deviation = app.descendants(matching: .any).matching(identifier: "aimPointTraining.deviation").firstMatch
+        XCTAssertFalse(resultInfo.exists, "The result must remain hidden before submission")
+        XCTAssertFalse(deviation.exists)
         submit.tap()
         let comparison = app.descendants(matching: .any).matching(identifier: "aimCloseup.hud").firstMatch
         XCTAssertTrue(comparison.waitForExistence(timeout: 5))
         XCTAssertTrue(comparison.label.contains("橙线为目标方向"))
-        let legend = app.descendants(matching: .any).matching(identifier: "aimPointTraining.answerLegend").firstMatch
-        XCTAssertTrue(legend.exists)
-        XCTAssertTrue(legend.label.contains("切角"))
-        XCTAssertTrue(legend.label.contains("实际"))
-        XCTAssertTrue(legend.label.contains("目标"))
+        // TP37 now shows grade/deviation and two separate route labels.
+        // The retired combined cut-angle legend is not the answer contract.
+        XCTAssertTrue(resultInfo.waitForExistence(timeout: 5))
+        XCTAssertTrue(resultInfo.label.contains("评级"))
+        XCTAssertTrue(deviation.exists)
+        XCTAssertTrue(app.staticTexts["实际"].exists)
+        XCTAssertTrue(app.staticTexts["目标"].exists)
         XCTAssertLessThanOrEqual(comparison.frame.width, 130, "沿用128pt圆形特写，AX边框允许像素取整")
         XCTAssertTrue(app.windows.firstMatch.frame.contains(comparison.frame))
         XCTAssertFalse(app.buttons["aimPointTraining.closeResultCloseup"].exists)
@@ -202,7 +207,8 @@ final class SceneTrainingRulesUITests: XCTestCase {
         XCTAssertTrue(comparison.exists, "后台返回保留本题标准点")
         XCTAssertTrue(next.exists); XCTAssertFalse(submit.exists, "结果不得定时切题或出杆")
         XCTAssertFalse(app.staticTexts["验证中"].exists)
-        XCTAssertFalse(app.buttons["aimPointTraining.retry"].exists)
+        XCTAssertTrue(app.buttons["aimPointTraining.retry"].exists)
+        XCTAssertTrue(app.buttons["aimPointTraining.retry"].isEnabled, "TP37 permits practice after the first answer")
         XCTAssertFalse(app.buttons["重试"].exists)
         next.tap()
         if nearLimit {

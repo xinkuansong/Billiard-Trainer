@@ -749,7 +749,11 @@ final class ControlLayoutStoreTests: XCTestCase {
         XCTAssertEqual(active[.keyboard, .lane], .lane(.leading))
         XCTAssertEqual(reloaded.archive.revision, revision)
         XCTAssertTrue(resolve(reloaded.archive, .sceneAiming2D, .twoD, .padPortrait, [.keyboard]).values.isEmpty)
-        XCTAssertEqual(TablePreferencePage.allCases.filter(\.supportsControlLayoutEditing).count, 38)
+        let supported=Set(TablePreferencePage.allCases.filter(\.supportsControlLayoutEditing))
+        // b3a3d9e3 added two independent spatial quiz entries; keep the prior 38-entry boundary.
+        XCTAssertEqual(supported.subtracting([.massePractice,.jumpPractice]).count,38)
+        XCTAssertTrue(supported.contains(.massePractice));XCTAssertTrue(supported.contains(.jumpPractice))
+        XCTAssertEqual(supported.count,40)
         XCTAssertTrue(TablePreferencePage.separationPractice2D.supportsControlLayoutEditing)
         XCTAssertTrue(TablePreferencePage.separationPractice3D.supportsControlLayoutEditing)
         XCTAssertFalse(TablePreferencePage.drillRecordPreview.supportsControlLayoutEditing)

@@ -104,9 +104,6 @@ final class DrillListViewModel: ObservableObject {
     @Published private(set) var practiceCounts: [String: Int] = [:]
     @Published var isLoading = true
 
-    /// 从详情返回时要滚回的动作 id；侧栏换分组时清掉（Q19.1 回顶优先）。
-    var restoreDrillID: String?
-
     private var allDrills: [DrillContent] = []
     private var cancellables = Set<AnyCancellable>()
 

@@ -17,8 +17,9 @@ final class TrainingQuotaLedgerTests: XCTestCase {
     func testCurrentDefaultPathPersistsAcrossInstancesWithoutTouchingOtherNamespaces() throws {
         let namespace = "rename-test-" + UUID().uuidString
         let date = Date()
-        let url = try XCTUnwrap(FileManager.default.urls(for: .applicationSupportDirectory,
+        let productionURL = try XCTUnwrap(FileManager.default.urls(for: .applicationSupportDirectory,
             in: .userDomainMask).first).appendingPathComponent("CuePhys/TrainingQuota/\(namespace).json")
+        var url = productionURL
         defer { try? FileManager.default.removeItem(at: url) }
         func store() -> TrainingQuotaLedger {
             .init(namespace: namespace, defaults: .standard, now: { date }, calendar: { .current })
@@ -26,6 +27,17 @@ final class TrainingQuotaLedgerTests: XCTestCase {
         XCTAssertEqual(try store().used(), 0)
         let receipt = TrainingConsumptionReceipt(questionID: UUID(), acceptedAt: date, charged: true)
         try store().accept(receipt)
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if args.contains("-v50.inMemoryStore") || args.contains("-w7.forceDailyLimit") || args.contains("-w7.forceDailyLimitNear") || args.contains(where: { $0.hasPrefix("-trainingQuota.testNamespace=") }) {
+            let isolated = FileManager.default.temporaryDirectory.appendingPathComponent("TrainingQuotaTests")
+            let enumerator = try XCTUnwrap(FileManager.default.enumerator(at: isolated, includingPropertiesForKeys: nil))
+            let matches = enumerator.compactMap { $0 as? URL }.filter { $0.lastPathComponent == namespace + ".json" }
+            XCTAssertEqual(matches.count, 1, "One actual namespace file across reconstructed instances")
+            url = try XCTUnwrap(matches.first)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: productionURL.path), "The test mode must not touch the ordinary quota archive")
+        }
+        #endif
         XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
         try store().accept(receipt)
         XCTAssertEqual(try store().used(), 1)

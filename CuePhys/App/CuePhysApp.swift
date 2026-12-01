@@ -11,7 +11,9 @@ struct CuePhysApp: App {
     @StateObject private var authState: AuthState
     @StateObject private var ownerContext = CurrentOwnerContext.shared
     @StateObject private var dataCoordinator = AccountDataCoordinator()
-    @StateObject private var appRouter = AppRouter()
+    @State private var appRouter = AppRouter()
+    @State private var trainingReadService: TrainingReadService
+    @State private var startupServicesReady = false
     @StateObject private var subscriptionManager = SubscriptionManager.shared
     @StateObject private var avatarStore = AvatarStore.shared
     @Environment(\.scenePhase) private var scenePhase
@@ -23,6 +25,8 @@ struct CuePhysApp: App {
         : ModelContainerFactory.makeContainer()
 
     init() {
+        modelContainer.mainContext.autosaveEnabled = false
+        _trainingReadService = State(initialValue: TrainingReadService(container: modelContainer, owner: .shared))
         UNUserNotificationCenter.current().delegate = TrainingReminderNavigation.shared
         #if DEBUG && targetEnvironment(simulator)
         let authState: AuthState
@@ -84,7 +88,9 @@ struct CuePhysApp: App {
                 .environmentObject(authState)
                 .environmentObject(ownerContext)
                 .environmentObject(dataCoordinator)
-                .environmentObject(appRouter)
+                .environment(appRouter)
+                .environment(trainingReadService)
+                .environment(\.startupServicesReady, startupServicesReady)
                 .environmentObject(subscriptionManager)
                 .environmentObject(avatarStore)
                 .tint(.btPrimary)
@@ -101,21 +107,23 @@ struct CuePhysApp: App {
                 .onAppear {
                     SyncQueueManager.shared.configure(context: modelContainer.mainContext)
                     SyncRestoreService.shared.configure(context: modelContainer.mainContext)
-                    // v29 W5：给 W5 之前落库的角度成绩补建 cognitive 会话归属。
-                    // 幂等（只处理 sessionId == nil），标志丢失也不会重复建会话。
-                    CognitiveSessionBackfill.runOnceIfNeeded(context: modelContainer.mainContext)
-                }
-                .task {
-                    // 与 bootstrap 串行配置，避免冷启动 profile 恢复通知先于 coordinator
-                    // 拿到 ModelContext，导致首次同步/迁移确认被静默丢弃。
                     dataCoordinator.configure(context: modelContainer.mainContext)
+                    trainingReadService.setActive(scenePhase == .active)
+                    // Only local dependencies gate entry. Account restoration,
+                    // entitlements and cloud sync keep their existing lifecycle.
+                    startupServicesReady = true
+                }
+                .task(id: startupServicesReady) {
+                    // onAppear configures all local dependencies first. Do not
+                    // start profile notifications before the coordinator is ready.
+                    guard startupServicesReady else { return }
                     #if DEBUG && targetEnvironment(simulator)
                     if ProcessInfo.processInfo.arguments.contains("-syncRepair.loginSheet"),
                        ProcessInfo.processInfo.arguments.contains("-syncRepair.guestData") {
                         let guestRecord = TrainingSession(ownerKey: ownerContext.guestOwnerKey)
                         guestRecord.note = "游客训练记录"
                         modelContainer.mainContext.insert(guestRecord)
-                        do { try modelContainer.mainContext.save() }
+                        do { try modelContainer.mainContext.saveTrainingChanges() }
                         catch { preconditionFailure("Invalid guest UI fixture: \(error)") }
                     }
                     #endif
@@ -144,6 +152,7 @@ struct CuePhysApp: App {
                 }
                 .onChange(of: scenePhase) { _, newPhase in
                     appRouter.minimizedTrainingVM?.restAppActivityChanged(active: newPhase == .active)
+                    trainingReadService.setActive(newPhase == .active)
                     if newPhase != .active { ShotAudioScheduler.shared.cancel() }
                     if newPhase == .active {
                         AngleUsageLimiter.shared.refreshDay()
@@ -155,6 +164,9 @@ struct CuePhysApp: App {
                                                                     authState: authState)
                         }
                     }
+                }
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
+                    trainingReadService.handleMemoryPressure()
                 }
                 .onReceive(NotificationCenter.default.publisher(for: .formationNeedsSync)) { note in
                     if let owner = note.object as? String, owner != CurrentOwnerContext.shared.ownerKey { return }

@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 @MainActor
-protocol SpatialQuizRepository {
+protocol SpatialQuizRepository: TrainingPracticeWriteAccess {
     var ownerKey: String { get }
     var unreadableCount: Int { get }
     var incompatibleCount: Int { get }
@@ -10,9 +10,18 @@ protocol SpatialQuizRepository {
     func saveAtomically(_ records: [SpatialQuizRecord]) throws
     func resumable(mode: SpatialQuizMode) throws -> SpatialQuizRecord?
     func resumable(mode: SpatialQuizMode, compatible: (SpatialQuizRecord) -> Bool) throws -> SpatialQuizRecord?
+    func recovery(mode: SpatialQuizMode, compatible: (SpatialQuizRecord) -> Bool) throws -> PracticeRecoveryResult<SpatialQuizRecord>
 }
 
 extension SpatialQuizRepository {
+    func recovery(mode: SpatialQuizMode, compatible: (SpatialQuizRecord) -> Bool) throws -> PracticeRecoveryResult<SpatialQuizRecord> {
+        var result = PracticeRecoveryResult<SpatialQuizRecord>()
+        if let record = try resumable(mode: mode) {
+            result.consider(record, updatedAt: record.updatedAt,
+                compatible: record.isCurrentCompatible && compatible(record))
+        }
+        return result
+    }
     var unreadableCount: Int { 0 }
     var incompatibleCount: Int { 0 }
     func resumable(mode: SpatialQuizMode, compatible: (SpatialQuizRecord) -> Bool) throws -> SpatialQuizRecord? {
@@ -47,11 +56,14 @@ final class LocalSpatialQuizRepository: SpatialQuizRepository {
         self.enqueue = enqueue
     }
     var ownerKey: String { owner.ownerKey }
+    var trainingWriteContext: ModelContext? { context }
 
     func save(_ record: SpatialQuizRecord) throws { try saveAtomically([record]) }
 
     func saveAtomically(_ records: [SpatialQuizRecord]) throws {
+        for record in records { PracticeReplayUse.protect(container: context.container, owner: owner.ownerKey, kind: record.mode.kind) }
         var undo: [() -> Void] = []
+        var summaries: [TrainingRecordKey: TrainingSimulationReadInput] = [:]
         do {
             for record in records {
                 guard record.ownerKey == owner.ownerKey else { throw Failure.ownerChanged }
@@ -77,11 +89,13 @@ final class LocalSpatialQuizRepository: SpatialQuizRepository {
                 session.sourcePayloadSnapshot = data
                 session.totalDurationMinutes = max(0, Int(record.activeSeconds / 60))
                 undo.append {
-                    if existing == nil { self.context.delete(session) }
+                    if existing == nil { self.context.deleteTrainingModel(session) }
                     else { session.sourcePayloadSnapshot = previousPayload; session.totalDurationMinutes = previousDuration }
                 }
+                let summary = TrainingSimulationReadInput(record)
+                summaries[summary.key] = summary
             }
-            try context.save()
+            try context.saveTrainingChanges(simulations: summaries)
         } catch {
             // Roll back only our fields, including a partially prepared continuation.
             for restore in undo.reversed() { restore() }
@@ -94,11 +108,15 @@ final class LocalSpatialQuizRepository: SpatialQuizRepository {
         try resumable(mode: mode, compatible: { _ in true })
     }
     func resumable(mode: SpatialQuizMode, compatible: (SpatialQuizRecord) -> Bool) throws -> SpatialQuizRecord? {
+        try recovery(mode: mode, compatible: compatible).candidate
+    }
+    func recovery(mode: SpatialQuizMode, compatible: (SpatialQuizRecord) -> Bool) throws -> PracticeRecoveryResult<SpatialQuizRecord> {
+        PracticeReplayUse.protect(container: context.container, owner: owner.ownerKey, kind: mode.kind)
         let key = owner.ownerKey, kind = mode.kind
         let sessions = try context.fetch(FetchDescriptor<TrainingSession>(
             predicate: #Predicate { $0.ownerKey == key && $0.kind == kind },
             sortBy: [SortDescriptor(\.date, order: .reverse)]))
-        var candidates: [SpatialQuizRecord] = []
+        var result = PracticeRecoveryResult<SpatialQuizRecord>()
         unreadableCount = 0; incompatibleCount = 0
         for session in sessions where session.sourceId == mode.kind {
             do {
@@ -106,15 +124,14 @@ final class LocalSpatialQuizRepository: SpatialQuizRepository {
                 let record = try SpatialQuizRecord.decodePayload(data)
                 guard record.ownerKey == key, record.id == session.id, record.mode == mode else { throw Failure.invalidRecord }
                 if record.status == .active {
-                    if record.isCurrentCompatible && compatible(record) { candidates.append(record) }
-                    else { incompatibleCount += 1 }
+                    result.consider(record, updatedAt: record.updatedAt,
+                        compatible: record.isCurrentCompatible && compatible(record))
                 }
             } catch {
-                // Preserve unsupported/damaged bytes, report them, and do not let
-                // one old row prevent another compatible session from resuming.
-                unreadableCount += 1
+                result.rejectUnreadable(id: session.id, error: error)
             }
         }
-        return candidates.max { $0.updatedAt < $1.updatedAt }
+        unreadableCount = result.unreadableCount; incompatibleCount = result.incompatibleCount
+        return result
     }
 }

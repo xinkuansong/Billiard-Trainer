@@ -7,6 +7,7 @@ CuePhysTests/AimPointTheoryScanTests.swift
 CuePhysTests/AimingCorrectionMathTests.swift
 CuePhysTests/AimingCorrectionZ2EvidenceTests.swift
 CuePhysTests/AimingCorrectionZ3EvidenceTests.swift
+CuePhysTests/AngleResultSaveFailureTests.swift
 CuePhysTests/BTShotHUDBarRenderTests.swift
 CuePhysTests/BallFaceRenderDiagTests.swift
 CuePhysTests/BallFogDiagTests.swift
@@ -42,6 +43,9 @@ CuePhysTests/PocketRefactorDiagTests.swift
 CuePhysTests/PositionPlayFreeAimTests.swift
 CuePhysTests/PositionPlaySequenceExportRunnerTests.swift
 CuePhysTests/PositioningFormationRenderTests.swift
+CuePhysTests/PracticeReplayLifecycleTests.swift
+CuePhysTests/PracticeReplayMigrationTests.swift
+CuePhysTests/PracticeReplayRetentionTests.swift
 CuePhysTests/ReachabilityVizTests.swift
 CuePhysTests/RenderQualityV62Tests.swift
 CuePhysTests/RoomReflectionProbeTests.swift
@@ -70,6 +74,7 @@ CuePhysTests/TableMaterialAuditTests.swift
 CuePhysTests/TrainingBankCartesianTests.swift
 CuePhysTests/TrainingBankExpansionTests.swift
 CuePhysTests/TrainingBankProductionTests.swift
+CuePhysTests/TrainingDeletionWorkerTests.swift
 CuePhysTests/TrainingGridInventoryTests.swift
 CuePhysTests/TrainingLayoutDiversityTests.swift
 CuePhysTests/TrainingQuestionBankRefinementTests.swift
@@ -77,6 +82,7 @@ CuePhysTests/TrainingQuestionBankTests.swift
 CuePhysTests/TrainingQuotaLedgerTests.swift
 CuePhysTests/TrainingSpeedScreeningTests.swift
 CuePhysTests/TrainingSyncPrivacyIntegrationTests.swift
+CuePhysTests/TrainingViewMergeStateTests.swift
 CuePhysTests/TrajectoryRendererTests.swift
 CuePhysTests/TwoBallPracticeTests.swift
 CuePhysTests/V21W1EvidenceTests.swift
@@ -91,6 +97,7 @@ CuePhysTests/V53OwnerIsolationTests.swift
 CuePhysTests/V53ProfilePreferencesTests.swift
 CuePhysTests/V54DataMigrationTests.swift
 CuePhysTests/V54ScheduleDomainTests.swift
+CuePhysTests/V78DiskTransactionTests.swift
 CuePhysTests/W10_1_BakedThumbnailRenderTests.swift
 CuePhysTests/X1_CameraAndAngleArcTests.swift
 CuePhysUITests/ATeachingStandardsUITests.swift

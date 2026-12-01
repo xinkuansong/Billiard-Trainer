@@ -7,9 +7,15 @@ struct RootView: View {
     @EnvironmentObject private var ownerContext: CurrentOwnerContext
     @EnvironmentObject private var firstRunProfile: FirstRunProfileFlow
     @State private var showsWelcome = true
+    @State private var welcomeDismissalCompleted = false
+    @State private var minimumWelcomeDurationElapsed = false
+    @State private var startupProgress = StartupProgress()
+    @Environment(\.startupServicesReady) private var startupServicesReady
+    @Environment(AppRouter.self) private var appRouter
     @State private var returningToIntroduction = false
     @State private var proBrandSurfaceVisible = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var preferences = UserPreferences.shared
 
     #if DEBUG && targetEnvironment(simulator)
@@ -53,15 +59,84 @@ struct RootView: View {
     private var normalContent: some View {
         if let deepLink = Self.uiTestDeepLink {
             deepLink.preferredColorScheme(Self.uiTestDeepLinkColorScheme)
-        } else if showsWelcome {
-            IntroWelcomeView()
-                .task(id: scenePhase) {
-                    guard scenePhase == .active else { return }
-                    do { try await Task.sleep(for: .seconds(1.2)) }
-                    catch { return }
-                    showsWelcome = false
+        } else {
+            let destination = startupDestination
+            ZStack {
+                if startupServicesReady {
+                    entryContent
+                        .environment(\.startupReport, { event in
+                            guard showsWelcome else { return }
+                            startupProgress.record(event, for: destination)
+                        })
+                        .background {
+                            Color.clear.task(id: destination) {
+                                guard destination != .resolvingFirstRun else { return }
+                                startupProgress.record(.presented, for: destination)
+                            }
+                        }
+                        .opacity(showsWelcome ? 0 : 1)
+                        .allowsHitTesting(welcomeDismissalCompleted)
+                        .accessibilityHidden(!welcomeDismissalCompleted)
                 }
-        } else if firstRunProfile.stage != .completed && !authState.isLoggedIn {
+                if showsWelcome {
+                    IntroWelcomeView(percentage: startupProgress.percentage(
+                        for: destination, servicesReady: startupServicesReady))
+                        // Keep the departing brand surface dark while the home
+                        // restores the user's appearance beneath it.
+                        .environment(\.colorScheme, .dark)
+                        .transition(.opacity)
+                        .zIndex(1)
+                        .task {
+                            // Run alongside preparation, not after it finishes.
+                            do {
+                                try await Task.sleep(for: .seconds(2))
+                            } catch {
+                                // Removing the welcome cancels its presentation timer.
+                                return
+                            }
+                            guard !Task.isCancelled else { return }
+                            minimumWelcomeDurationElapsed = true
+                        }
+                }
+            }
+            // The mounted home can prefer Light; the welcome and first-run
+            // surfaces still own Dark, including the hosting status bar.
+            .preferredColorScheme(showsWelcome || (firstRunProfile.stage != .completed && !authState.isLoggedIn)
+                ? .dark : mainColorScheme)
+            .onChange(of: minimumWelcomeDurationElapsed
+                && startupProgress.canEnter(destination, servicesReady: startupServicesReady), initial: true) { _, ready in
+                guard ready, showsWelcome else { return }
+                if reduceMotion {
+                    showsWelcome = false
+                    welcomeDismissalCompleted = true
+                } else {
+                    withAnimation(.easeInOut(duration: 0.35), completionCriteria: .removed) {
+                        showsWelcome = false
+                    } completion: {
+                        welcomeDismissalCompleted = true
+                    }
+                }
+            }
+        }
+    }
+
+    private var startupDestination: StartupProgress.Destination {
+        guard firstRunProfile.stage != .completed && !authState.isLoggedIn else {
+            // A notification can route directly into an existing destination.
+            // Its hidden training tab must not hold that destination's cover.
+            if appRouter.selectedTab != .training || !appRouter.trainingPath.isEmpty {
+                return .routed(owner: ownerContext.ownerKey)
+            }
+            return .home(owner: ownerContext.ownerKey)
+        }
+        if authState.isLoading { return .resolvingFirstRun }
+        return firstRunProfile.stage == .introduction
+            ? .introduction : .profile(owner: ownerContext.ownerKey)
+    }
+
+    @ViewBuilder
+    private var entryContent: some View {
+        if firstRunProfile.stage != .completed && !authState.isLoggedIn {
             if authState.isLoading {
                 ProgressView("正在准备…")
             } else if firstRunProfile.stage == .introduction {
@@ -368,7 +443,7 @@ private struct V54HistorySourceFixtureHost: View {
             entry.sets = [DrillSet(setNumber: 1, targetBalls: 10, madeBalls: 7)]
             session.drillEntries = [entry]
             modelContext.insert(session)
-            try? modelContext.save()
+            try? modelContext.saveTrainingChanges()
             sessionID = session.id
         }
     }
@@ -414,7 +489,7 @@ private struct V50PhotoPermissionProbeView: View {
 /// 走 `loadDrills` 的 `.plan` 路径，避免自由模式预置与 `.task` 竞态。
 private struct V34W5ActiveTrainingHost: View {
     @StateObject private var viewModel: ActiveTrainingViewModel
-    @StateObject private var router = AppRouter()
+    @State private var router = AppRouter()
 
     init(drillId: String) {
         let content = DrillContentService.decodeDrillFromBundle(id: drillId)
@@ -442,7 +517,7 @@ private struct V34W5ActiveTrainingHost: View {
 
     var body: some View {
         ActiveTrainingView(viewModel: viewModel)
-            .environmentObject(router)
+            .environment(router)
             .environmentObject(SubscriptionManager.shared)
             .accessibilityIdentifier("v34w5ActiveTrainingHost")
             .onAppear {
@@ -455,7 +530,7 @@ private struct V34W5ActiveTrainingHost: View {
 /// 仅显式测试参数可达，生产启动路径不变。
 private struct V51MinimizedTrainingHost: View {
     let elapsedSeconds: Int
-    @StateObject private var router = AppRouter()
+    @State private var router = AppRouter()
     @StateObject private var viewModel: ActiveTrainingViewModel
 
     init(elapsedSeconds: Int) {
@@ -488,7 +563,7 @@ private struct V51MinimizedTrainingHost: View {
 
     var body: some View {
         MainTabView(ownerKey: "preview-owner")
-            .environmentObject(router)
+            .environment(router)
             .onAppear {
                 guard router.minimizedTrainingVM == nil else { return }
                 viewModel.elapsedSeconds = elapsedSeconds
@@ -552,7 +627,7 @@ private struct V51ResponsiveComponentProbe: View {
         .environmentObject(FirstRunProfileFlow(defaults: UserDefaults(suiteName: "firstRun.preview")!, hasExistingData: true))
         .environmentObject(CurrentOwnerContext.shared)
         .environmentObject(AuthState())
-        .environmentObject(AppRouter())
+        .environment(AppRouter())
         .environmentObject(SubscriptionManager.shared)
 }
 
@@ -561,7 +636,7 @@ private struct V51ResponsiveComponentProbe: View {
         .environmentObject(FirstRunProfileFlow(defaults: UserDefaults(suiteName: "firstRun.preview")!, hasExistingData: true))
         .environmentObject(CurrentOwnerContext.shared)
         .environmentObject(AuthState())
-        .environmentObject(AppRouter())
+        .environment(AppRouter())
         .environmentObject(SubscriptionManager.shared)
         .preferredColorScheme(.dark)
 }
@@ -571,12 +646,13 @@ private struct V51ResponsiveComponentProbe: View {
 /// actual SwiftData entries so the library's @Query/observation path is tested.
 private struct V57PracticeCountFixtureHost: View {
     @State private var container = ModelContainerFactory.makeInMemoryContainer()
-    @EnvironmentObject private var router: AppRouter
+    @Environment(AppRouter.self) private var router
     @State private var session: TrainingSession?
     @State private var failure: String?
     private let owner = "guest:v57-library-fixture"
 
     var body: some View {
+        @Bindable var router = router
         NavigationStack(path: $router.drillLibraryPath) {
             DrillListView(ownerKey: owner)
                 .navigationDestination(for: String.self) { id in
@@ -613,7 +689,7 @@ private struct V57PracticeCountFixtureHost: View {
                 saved.drillEntries.append(entry)
             }
             do {
-                try container.mainContext.save()
+                try container.mainContext.saveTrainingChanges()
                 session = saved
             } catch { failure = "夹具保存失败：\(error)" }
         }
@@ -625,15 +701,15 @@ private struct V57PracticeCountFixtureHost: View {
         let entry = DrillEntry(drillId: "drill_c026", drillNameZh: "厚球分离角控制")
         context.insert(entry)
         session.drillEntries.append(entry)
-        do { try context.save() }
+        do { try context.saveTrainingChanges() }
         catch { failure = "保存动作条目失败：\(error)" }
     }
 
     private func deleteEntry() {
         guard let entry = session?.drillEntries.last else { return }
         let context = container.mainContext
-        context.delete(entry)
-        do { try context.save() }
+        context.deleteTrainingModel(entry)
+        do { try context.saveTrainingChanges() }
         catch { failure = "删除动作条目失败：\(error)" }
     }
 }

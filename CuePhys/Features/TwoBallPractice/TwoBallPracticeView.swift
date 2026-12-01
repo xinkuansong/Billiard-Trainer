@@ -31,6 +31,7 @@ struct TwoBallPracticeView: View {
                     restarting: vm.record != nil, showsSpinOptions: true,
                     strokePlayback: Binding(get: { vm.playsStroke }, set: { vm.setPlaysStroke($0) }),
                     twoBallMode: $vm.selectedMode,
+                    recoveryIssue: vm.recoveryIssue, onRetryRecovery: vm.retryRecovery,
                     prepareBatch: TwoBallQuestionPreparer.Prepared.prepare,
                     onStart: { vm.start($0, prepared: $1) },
                     onCancel: { if !vm.cancelSettings() { dismiss() } })

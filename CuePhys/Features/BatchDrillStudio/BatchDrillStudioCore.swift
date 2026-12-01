@@ -63,17 +63,37 @@ struct BatchDrill: Identifiable, Hashable {
 /// 扫描源目录、映射 drill 标识、读取 `index.json` 与内容库状态。
 enum BatchDrillCatalog {
 
+    /// Explicit UI-test input on a clean FIFO host. Never writes the authoring workspace.
+    private static let fixtureRoot: URL? = {
+        #if DEBUG
+        guard ProcessInfo.processInfo.arguments.contains("-v79.batchFixture") else { return nil }
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent("v79-batch-" + UUID().uuidString)
+        do {
+            guard let bundleRoot = Bundle.main.resourceURL else { preconditionFailure("Missing Bundle resources") }
+            try fm.createDirectory(at: root.appendingPathComponent("source"), withIntermediateDirectories: true)
+            try fm.copyItem(at: bundleRoot.appendingPathComponent("Drills"), to: root.appendingPathComponent("Drills"))
+            try fm.copyItem(at: bundleRoot.appendingPathComponent("DrillBoards"), to: root.appendingPathComponent("sequences"))
+            return root
+        } catch {
+            preconditionFailure("Cannot prepare isolated batch fixture: \(error)")
+        }
+        #else
+        return nil
+        #endif
+    }()
+
     /// 项目 15 截图根目录（与录制 spec 约定一致）。
-    static let sourceRoot =
-        "/Users/song/projects/15.tutorial_video/shooterpools录制"
+    static let sourceRoot = fixtureRoot?.appendingPathComponent("source").path
+        ?? "/Users/song/projects/15.tutorial_video/shooterpools录制"
 
     /// App 资源 `index.json`（drill_cNNN → category 真源）。
-    static let indexJSONPath =
-        "/Users/song/projects/13.billiard_trainer/CuePhys/Resources/Drills/index.json"
+    static let indexJSONPath = fixtureRoot?.appendingPathComponent("Drills/index.json").path
+        ?? "/Users/song/projects/13.billiard_trainer/CuePhys/Resources/Drills/index.json"
 
     /// 已落库序列目录（与 `BatchSequenceArchive.directory` 同一处）。
-    static let sequencesDir =
-        "/Users/song/projects/13.billiard_trainer/content/position_play/sequences"
+    static let sequencesDir = fixtureRoot?.appendingPathComponent("sequences").path
+        ?? "/Users/song/projects/13.billiard_trainer/content/position_play/sequences"
 
     private static let imageExts: Set<String> = ["png", "jpg", "jpeg", "heic"]
 
@@ -213,7 +233,7 @@ enum BatchDrillCatalog {
 
     /// 从已存在的 drill JSON（`Resources/Drills/<category>/<id>.json`）读中文名（best-effort）。
     private static func loadDrillNameMap() -> [String: String] {
-        let drillsRoot = "/Users/song/projects/13.billiard_trainer/CuePhys/Resources/Drills"
+        let drillsRoot = URL(fileURLWithPath: indexJSONPath).deletingLastPathComponent().path
         let fm = FileManager.default
         var map: [String: String] = [:]
         guard let enumerator = fm.enumerator(atPath: drillsRoot) else { return map }

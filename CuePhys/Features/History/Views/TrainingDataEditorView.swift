@@ -9,9 +9,9 @@ import SwiftData
 /// 是写入即冻结的快照，本编辑器只读展示、不回查当前 drill 内容重建。
 /// `formationToken/formationName` 例外——改它表示「这组打的其实是另一个球形」，
 /// 属用户修正当时的录入错误，故选中球形时把**该球形当时的显示名**一并写入。
-struct TrainingDataDraft: Equatable {
+struct TrainingDataDraft: Equatable, Sendable {
 
-    struct SetDraft: Identifiable, Equatable {
+    struct SetDraft: Identifiable, Equatable, Sendable {
         /// `DrillSet.id`
         let id: UUID
         let setNumber: Int
@@ -25,7 +25,7 @@ struct TrainingDataDraft: Equatable {
         var formationName: String?
     }
 
-    struct EntryDraft: Identifiable, Equatable {
+    struct EntryDraft: Identifiable, Equatable, Sendable {
         /// `DrillEntry.id`
         let id: UUID
         let drillId: String
@@ -139,11 +139,16 @@ struct TrainingDataDraft: Equatable {
     }
 
     /// 把草稿写回模型对象。**只写成绩面**，快照字段一律不动。
-    /// 调用方负责随后 `modelContext.save()`。
+    /// 调用方负责随后 `modelContext.saveTrainingChanges()`。
     func apply(to session: TrainingSession) throws {
         let errors = validationErrors
         guard errors.isEmpty else { throw ApplyError.invalidInput(count: errors.count) }
+        applyValidated(to: session)
+    }
 
+    /// Used only after this immutable draft has passed validation and committed.
+    func applyValidated(to session: TrainingSession) {
+        precondition(isValid)
         var setsById: [UUID: DrillSet] = [:]
         for entry in session.drillEntries {
             for drillSet in entry.sets { setsById[drillSet.id] = drillSet }
@@ -177,13 +182,14 @@ struct TrainingDataEditorView: View {
     let session: TrainingSession
     /// 保存回调。返回 nil 表示成功（编辑器自行关闭）；返回非 nil 时把该文案弹给用户，
     /// 编辑器保持打开，避免用户的修改因一次失败而丢失。
-    let onSave: (TrainingDataDraft) -> String?
+    let onSave: (TrainingDataDraft) async -> String?
 
     @Environment(\.dismiss) private var dismiss
     @State private var draft: TrainingDataDraft
     @State private var saveError: String?
+    @State private var saving = false
 
-    init(session: TrainingSession, onSave: @escaping (TrainingDataDraft) -> String?) {
+    init(session: TrainingSession, onSave: @escaping (TrainingDataDraft) async -> String?) {
         self.session = session
         self.onSave = onSave
         _draft = State(initialValue: TrainingDataDraft(session: session))
@@ -199,6 +205,7 @@ struct TrainingDataEditorView: View {
                 }
                 .padding(Spacing.lg)
             }
+            .disabled(saving)
             .background(Color.btBG)
             .navigationTitle("编辑数据")
             .navigationBarTitleDisplayMode(.inline)
@@ -213,6 +220,8 @@ struct TrainingDataEditorView: View {
                         .accessibilityIdentifier("dataEditorSave")
                 }
             }
+            .disabled(saving)
+            .interactiveDismissDisabled(saving)
             .alert("无法保存", isPresented: Binding(
                 get: { saveError != nil },
                 set: { if !$0 { saveError = nil } }
@@ -365,10 +374,13 @@ struct TrainingDataEditorView: View {
                 .errorDescription
             return
         }
-        if let message = onSave(draft) {
-            saveError = message
-        } else {
-            dismiss()
+        guard !saving else { return }
+        saving = true
+        let snapshot = draft
+        Task { @MainActor in
+            defer { saving = false }
+            if let message = await onSave(snapshot) { saveError = message }
+            else { dismiss() }
         }
     }
 }

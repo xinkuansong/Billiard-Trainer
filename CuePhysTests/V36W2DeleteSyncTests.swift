@@ -12,6 +12,7 @@ final class V36W2DeleteSyncTests: XCTestCase {
     /// 带可变状态的 class 无法安全满足该约束。
     actor MockSyncBackend: SyncBackend {
         private(set) var uploadedSessionClientIds: [String] = []
+        private(set) var uploadedNotes: [String] = []
         private(set) var uploadedAngleTestClientIds: [String] = []
         private(set) var deletedClientIds: [String] = []
         private var errorToThrow: Error?
@@ -22,6 +23,7 @@ final class V36W2DeleteSyncTests: XCTestCase {
 
         func uploadSession(_ dto: TrainingSessionDTO, accountID: String) async throws {
             uploadedSessionClientIds.append(dto.clientId)
+            uploadedNotes.append(dto.note)
             if let errorToThrow { throw errorToThrow }
         }
 
@@ -45,6 +47,8 @@ final class V36W2DeleteSyncTests: XCTestCase {
         super.setUp()
         container = ModelContainerFactory.makeInMemoryContainer()
         context = container.mainContext
+        // Match CuePhysApp's explicit transaction policy on every runtime.
+        context.autosaveEnabled = false
         SyncQueueManager.shared.configure(context: context)
         repo = LocalTrainingSessionRepository(context: context)
         authState = AuthState()
@@ -64,6 +68,19 @@ final class V36W2DeleteSyncTests: XCTestCase {
 
     private func pendingItems() throws -> [SyncPendingItem] {
         try context.fetch(FetchDescriptor<SyncPendingItem>(sortBy: [SortDescriptor(\.createdAt)]))
+    }
+
+    func testUploadReadsDurableRecordWithoutPublishingPendingDraft() async throws {
+        let mock = MockSyncBackend(); SyncQueueManager.shared.backend = mock
+        let row = try await repo.create(ballType: "chinese8")
+        row.note = "仍在编辑，尚未保存"
+        let result = await SyncQueueManager.shared.processQueue(authState: authState)
+        XCTAssertEqual(result.failedItems, 0)
+        let notes = await mock.uploadedNotes
+        XCTAssertEqual(notes, [""])
+        XCTAssertEqual(row.note, "仍在编辑，尚未保存")
+        XCTAssertEqual(try ModelContext(container).fetch(FetchDescriptor<TrainingSession>()).first?.note, "")
+        XCTAssertTrue(try pendingItems().isEmpty)
     }
 
     // MARK: - 删除入队 → 调用删除端点 → 出队
@@ -203,4 +220,68 @@ final class V36W2DeleteSyncTests: XCTestCase {
         XCTAssertTrue(deleted.isEmpty, "create 项不得走删除端点")
         XCTAssertTrue(try pendingItems().isEmpty)
     }
+    func testDequeueSaveFailureKeepsQueueAndUnrelatedDraftForRetry() async throws {
+        enum Fault: Error { case disk }
+        let mock = MockSyncBackend()
+        SyncQueueManager.shared.backend = mock
+        let session = try await repo.create(ballType: "snooker")
+        let id = session.id
+        let original = session.note
+        session.note = "unsaved local edit"
+        let generation = TrainingReadCommit.generation(in: container)
+        let failed = await SyncQueueManager.shared.processQueue(authState: authState,
+            persist: { _ in throw Fault.disk })
+        XCTAssertEqual(failed.failedItems, 1)
+        XCTAssertEqual(try pendingItems().count, 1)
+        XCTAssertEqual(session.note, "unsaved local edit")
+        XCTAssertEqual(TrainingReadCommit.generation(in: container), generation)
+        let reader = ModelContext(container)
+        let durable = try XCTUnwrap(reader.fetch(FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.id == id })).first)
+        XCTAssertEqual(durable.note, original)
+        XCTAssertEqual(try reader.fetchCount(FetchDescriptor<SyncPendingItem>()), 1)
+        let retry = await SyncQueueManager.shared.processQueue(authState: authState)
+        XCTAssertEqual(retry.failedItems, 0)
+        XCTAssertTrue(try pendingItems().isEmpty)
+        XCTAssertEqual(session.note, "unsaved local edit")
+        // Queue acknowledgement must neither discard nor implicitly publish an
+        // editor's pending input. Its own explicit save remains authoritative.
+        let beforeEditSave = try XCTUnwrap(ModelContext(container).fetch(FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.id == id })).first)
+        XCTAssertEqual(beforeEditSave.note, original)
+        try await repo.update(session)
+        let verified = try XCTUnwrap(ModelContext(container).fetch(FetchDescriptor<TrainingSession>(
+            predicate: #Predicate { $0.id == id })).first)
+        XCTAssertEqual(verified.note, "unsaved local edit")
+    }
+
+    func testEnqueueWaitsWithoutBlockingAndKeepsOriginalOwner() async throws {
+        let originalOwner = CurrentOwnerContext.shared.ownerKey
+        let held = expectation(description: "background held"), release = DispatchSemaphore(value: 0)
+        let container = self.container!
+        defer { release.signal() }
+        let blocker = Task.detached {
+            try await TrainingWriteAdmission.perform(in: container, priority: .background) {
+                held.fulfill(); XCTAssertEqual(release.wait(timeout: .now() + 5), .success)
+            }
+        }
+        await fulfillment(of: [held], timeout: 5)
+        SyncQueueManager.shared.enqueue(entityType: SyncEntityType.trainingSession,
+            entityId: UUID(), operation: SyncOperation.delete)
+        authState.login(user: AppUser(id: "u2", provider: .apple))
+        authState.setCloudSyncEnabled(true)
+        SyncQueueManager.shared.backend = MockSyncBackend()
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while TrainingWriteAdmission.queuedCount(in: container) != 1 {
+            if ContinuousClock.now >= deadline { XCTFail("enqueue did not wait"); throw CancellationError() }
+            await Task.yield()
+        }
+        XCTAssertTrue(try pendingItems().isEmpty)
+        release.signal(); try await blocker.value
+        await SyncQueueManager.shared.processQueue(authState: authState)
+        let rows = try pendingItems()
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertEqual(rows.first?.ownerKey, originalOwner)
+    }
+
 }

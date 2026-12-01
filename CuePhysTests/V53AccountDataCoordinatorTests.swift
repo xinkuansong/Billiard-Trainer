@@ -170,6 +170,23 @@ final class V53AccountDataCoordinatorTests: XCTestCase {
         XCTAssertEqual(ownerContext.ownerKey, OwnerKey.account("user-b"))
     }
 
+    func testDuplicateLoginAndForegroundJoinCurrentFullRestore() async throws {
+        let row = TrainingSession(ownerKey: OwnerKey.account("user-a"))
+        let delayed = DelayedCoordinatorRestoreBackend(dto: TrainingSessionDTO(from: row))
+        SyncRestoreService.shared.backend = delayed
+        auth.login(user: AppUser(id: "user-a", provider: .apple)); auth.setCloudSyncEnabled(true)
+        let task = Task { await coordinator.handleCompletedLogin(userId: "user-a", authState: auth) }
+        await delayed.waitUntilRequested()
+        await coordinator.syncActiveAccount(mode: .incremental, authState: auth)
+        await coordinator.handleCompletedLogin(userId: "user-a", authState: auth)
+        await delayed.resume(); await task.value
+        XCTAssertEqual(try ModelContext(container).fetchCount(FetchDescriptor<TrainingSession>()), 1)
+        XCTAssertNotNil(SyncRestoreService.shared.anchor(.sessions, userId: "user-a"))
+        let angleRequests = await delayed.angleFetchCount
+        XCTAssertEqual(angleRequests, 1); XCTAssertNil(coordinator.syncingOwnerKey)
+        XCTAssertNil(auth.errorMessage)
+    }
+
     func test_cloudSyncDeclined_blocksLoginForegroundAndKeepsQueue() async throws {
         let account = OwnerKey.account("user-a")
         let session = TrainingSession(ownerKey: account)
@@ -310,7 +327,7 @@ final class V53AccountDataCoordinatorTests: XCTestCase {
         XCTAssertEqual(try context.fetch(FetchDescriptor<TrainingSession>()).first?.id, record.id)
     }
 
-    func test_pendingDeletionCleanupRetriesOnNextConfigure() throws {
+    func test_pendingDeletionCleanupRetriesOnNextConfigure() async throws {
         let account = OwnerKey.account("deleted-user")
         let session = TrainingSession(ownerKey: account)
         context.insert(session)
@@ -326,8 +343,13 @@ final class V53AccountDataCoordinatorTests: XCTestCase {
 
         let afterRestart = makeCoordinator()
         afterRestart.configure(context: context)
-
-        XCTAssertEqual(session.ownerKey, ownerContext.guestOwnerKey)
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while !afterRestart.pendingDeletionCleanupUserIds.isEmpty && ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let id = session.id
+        let durable = try XCTUnwrap(ModelContext(container).fetch(FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.id == id })).first)
+        XCTAssertEqual(durable.ownerKey, ownerContext.guestOwnerKey)
         XCTAssertEqual(SyncQueueManager.shared.pendingCount(ownerKey: account), 0)
         XCTAssertEqual(SyncQueueManager.shared.pendingCount(ownerKey: ownerContext.guestOwnerKey), 0)
         XCTAssertTrue(afterRestart.pendingDeletionCleanupUserIds.isEmpty)

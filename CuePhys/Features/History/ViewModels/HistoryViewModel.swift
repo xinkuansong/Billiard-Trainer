@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 import SwiftData
 
 enum HistoryTab: String, CaseIterable {
@@ -338,6 +339,41 @@ final class HistoryViewModel: ObservableObject {
     /// 这些成绩暂时不会出现在历史页——留计数而不静默，便于排查。
     @Published var unassignedCognitiveResultCount = 0
 
+    @Published private(set) var readMonth: TrainingHistoryMonth?
+    @Published private(set) var readRows: [TrainingRecordSummary] = []
+    @Published private(set) var readDayLoaded = false
+    @Published private(set) var readDayLoading = false
+    @Published private(set) var readMonthError: String?
+    @Published private(set) var readDayError: String?
+    @Published private(set) var readContentVersion = ""
+    @Published private(set) var readPageIndex = 0
+    @Published private(set) var readNextCursor: TrainingHistoryCursor?
+    private var readPageStarts: [TrainingHistoryCursor?] = [nil]
+    private var readPageRevision: UInt64?
+    private var readDayRange: DateInterval?
+    private var monthScope: TrainingReadScope?
+    private var dayScope: TrainingReadScope?
+    private var monthLocal: UInt64 = 0
+    private var dayLocal: UInt64 = 0
+    private var monthMemory: UInt64 = 0
+    private var dayMemory: UInt64 = 0
+
+    func canRetainMonth(service: TrainingReadService, scope: TrainingReadScope) -> Bool {
+        monthScope == scope && readMonthRange == scope.calendar.dateInterval(of: .month, for: currentMonth)
+            && service.canRetain(scope: scope, local: monthLocal, memory: monthMemory)
+    }
+    func canRetainDay(service: TrainingReadService, scope: TrainingReadScope) -> Bool {
+        dayScope == scope && readDayRange == scope.calendar.dateInterval(of: .day, for: selectedDate)
+            && service.canRetain(scope: scope, local: dayLocal, memory: dayMemory)
+    }
+    private var readMonthRange: DateInterval?
+    private let monthReadGate = TrainingReadPublicationGate()
+    private let dayReadGate = TrainingReadPublicationGate()
+
+    var readMonthIsCurrent: Bool {
+        readMonth != nil && readMonthRange == Calendar.current.dateInterval(of: .month, for: currentMonth)
+    }
+
     private var categoryMapping: [String: String] = [:]
 
     // MARK: - Kind 分流（契约 §5.3）
@@ -351,6 +387,9 @@ final class HistoryViewModel: ObservableObject {
 
     var datesWithSessions: Set<DateComponents> {
         let cal = Calendar.current
+        if let readMonth {
+            return Set(readMonth.days.keys.map { cal.dateComponents([.year, .month, .day], from: $0) })
+        }
         var comps = Set(drillSessions.map {
             cal.dateComponents([.year, .month, .day], from: $0.reportingDate)
         })
@@ -427,7 +466,8 @@ final class HistoryViewModel: ObservableObject {
     }
 
     var hasAnySessions: Bool {
-        !spatialSessions.isEmpty || !drillSessions.isEmpty || !cognitiveSessions.isEmpty || !toolSessions.isEmpty || !accuracySessions.isEmpty || !separationSessions.isEmpty || !defenseSessions.isEmpty || !bankSessions.isEmpty || !kickSessions.isEmpty || !kBallSessions.isEmpty || !twoBallSessions.isEmpty || !threeBallSessions.isEmpty
+        if let readMonth { return readMonth.availability.hasRecords }
+        return !spatialSessions.isEmpty || !drillSessions.isEmpty || !cognitiveSessions.isEmpty || !toolSessions.isEmpty || !accuracySessions.isEmpty || !separationSessions.isEmpty || !defenseSessions.isEmpty || !bankSessions.isEmpty || !kickSessions.isEmpty || !kBallSessions.isEmpty || !twoBallSessions.isEmpty || !threeBallSessions.isEmpty
     }
 
     // MARK: - Category Helpers
@@ -442,7 +482,7 @@ final class HistoryViewModel: ObservableObject {
             let cat = categoryForDrill(entry.drillId)
             counts[cat, default: 0] += 1
         }
-        let topCat = counts.max(by: { $0.value < $1.value })?.key ?? "combined"
+        let topCat = DrillCategory.dominantCategory(in: counts)
         return DrillCategory(rawValue: topCat) ?? .combined
     }
 
@@ -478,6 +518,10 @@ final class HistoryViewModel: ObservableObject {
 
     /// 日历格标记。优先级：drill 分类 > 认知练习 > 工具活跃（淡色）。
     func marker(for date: Date) -> HistoryDayMarker? {
+        if let readMonth {
+            guard let value = readMonth.days[Calendar.current.startOfDay(for: date)] else { return nil }
+            return value.isToolActivity ? .toolActivity(value.label) : .training(value.label)
+        }
         if drillSessions.contains(where: { $0.isManualTraining && Calendar.current.isDate($0.reportingDate, inSameDayAs: date) }), categoryForDate(date) == nil { return .training("补记") }
         if let category = categoryForDate(date) {
             return .training(category.shortNameZh)
@@ -566,6 +610,7 @@ final class HistoryViewModel: ObservableObject {
     }
 
     func hasSession(on date: Date) -> Bool {
+        if let readMonth { return readMonth.days[Calendar.current.startOfDay(for: date)] != nil }
         let comps = Calendar.current.dateComponents([.year, .month, .day], from: date)
         return datesWithSessions.contains(comps)
     }
@@ -593,6 +638,99 @@ final class HistoryViewModel: ObservableObject {
     }
 
     // MARK: - Data Loading
+
+    func loadReadCategories() async {
+        let drills = await DrillContentService.shared.loadFallbackDrills()
+        guard !Task.isCancelled else { return }
+        var mapping: [String: String] = [:]
+        for drill in drills { mapping[drill.id] = drill.category }
+        let data = Data(mapping.keys.sorted().map { "\($0):\(mapping[$0]!)" }.joined(separator: "\n").utf8)
+        let version = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        categoryMapping = mapping
+        if version != readContentVersion { readContentVersion = version; resetReadPage() }
+    }
+
+    func resetReadPage() {
+        dayReadGate.cancel()
+        readPageStarts = [nil]; readPageIndex = 0; readNextCursor = nil
+        readPageRevision = nil; readRows = []; readDayLoaded = false; readDayError = nil
+    }
+
+    func nextReadPage() {
+        guard !readDayLoading, let cursor = readNextCursor else { return }
+        readPageStarts = Array(readPageStarts.prefix(readPageIndex + 1)) + [cursor]
+        readPageIndex += 1; readDayLoaded = false; readRows = []
+    }
+
+    func previousReadPage() {
+        guard !readDayLoading, readPageIndex > 0 else { return }
+        readPageIndex -= 1; readDayLoaded = false; readRows = []
+    }
+
+    func loadReadMonth(service: TrainingReadService, scope: TrainingReadScope) async {
+        if !canRetainMonth(service: service, scope: scope) { readMonth = nil; readMonthError = nil }
+        guard !readContentVersion.isEmpty,
+              let range = scope.calendar.dateInterval(of: .month, for: currentMonth) else { return }
+        let revision = service.generation, memory = service.memoryRevision, local = service.currentLocalRevision
+        let request = TrainingReadRequest(scope: scope,
+            purpose: .history(start: range.start, end: range.end, cursor: nil, limit: 0))
+        let ticket = monthReadGate.begin(request, revision: revision)
+        do {
+            let value = try await service.historyMonth(scope: scope, range: range,
+                                                       mapping: categoryMapping, revision: revision)
+            try Task.checkCancellation()
+            guard monthReadGate.accepts(ticket, currentRevision: service.generation),
+                  scope.calendar.dateInterval(of: .month, for: currentMonth) == range else { return }
+            try service.validateOverviewPublication(ownerKey: scope.ownerKey, generation: revision, memoryRevision: memory)
+            monthScope = scope; monthLocal = local; monthMemory = memory
+            readMonthRange = range; readMonth = value; readMonthError = nil
+        } catch is CancellationError { }
+        catch TrainingReadCacheFailure.staleRevision { }
+        catch {
+            if monthReadGate.accepts(ticket, currentRevision: service.generation) { readMonthError = "加载日历失败，请重试" }
+        }
+    }
+
+    func loadReadDay(service: TrainingReadService, scope: TrainingReadScope) async {
+        if !canRetainDay(service: service, scope: scope) { resetReadPage() }
+        guard !readContentVersion.isEmpty,
+              let range = scope.calendar.dateInterval(of: .day, for: selectedDate) else { return }
+        let revision = service.generation, memory = service.memoryRevision, local = service.currentLocalRevision
+        if readDayRange != range { resetReadPage() }
+        else if readPageRevision != nil && readPageRevision != revision {
+            // Page-zero refreshes preserve the last committed list until the
+            // replacement is ready. Later cursors must restart after a write.
+            let retainedRows = readRows, retainedLoaded = readDayLoaded && readPageIndex == 0
+            resetReadPage()
+            if retainedLoaded { readRows = retainedRows; readDayLoaded = true }
+        }
+        readDayRange = range
+        readPageRevision = revision
+        let index = readPageIndex, cursor = readPageStarts[index]
+        let request = TrainingReadRequest(scope: scope,
+            purpose: .history(start: range.start, end: range.end, cursor: cursor, limit: 64))
+        let ticket = dayReadGate.begin(request, revision: revision)
+        readDayLoading = true
+        defer { if dayReadGate.accepts(ticket, currentRevision: revision) { readDayLoading = false } }
+        do {
+            let value = try await service.historyDay(scope: scope, range: range, cursor: cursor, revision: revision)
+            try Task.checkCancellation()
+            guard dayReadGate.accepts(ticket, currentRevision: service.generation), index == readPageIndex,
+                  scope.calendar.dateInterval(of: .day, for: selectedDate) == range else { return }
+            try service.validateOverviewPublication(ownerKey: scope.ownerKey, generation: revision, memoryRevision: memory)
+            dayScope = scope; dayLocal = local; dayMemory = memory
+            readRows = value.rows; readNextCursor = value.nextCursor
+            readDayLoaded = true; readDayError = nil
+        } catch is CancellationError { }
+        catch TrainingReadCacheFailure.staleRevision { }
+        catch {
+            if dayReadGate.accepts(ticket, currentRevision: service.generation) { readDayError = "加载记录失败，请重试" }
+        }
+    }
+
+    func readCategoryLabel(for row: TrainingRecordSummary) -> String? {
+        row.drills.isEmpty ? nil : TrainingHistoryRead.category(for: row, mapping: categoryMapping).shortNameZh
+    }
 
     func loadSessions(context: ModelContext) async {
         isLoading = true

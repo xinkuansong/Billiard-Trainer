@@ -93,3 +93,8 @@ K 球的袋角批量复验由 QJ_JAW_AUDIT、QJ_JAW_FAMILY 显式启用，在指
 
 
 2026-11-26 v73.3：新增扎杆/跳球两个正式进阶入口，经AngleRoute.massePractice/jumpPractice→MainTabView→SpatialQuizView(mode:)进入独立会话，共用SpatialQuizSettings。设置为阶段内容；订阅使用现有sheet。仅AngleHomeView枚举签名变化及SpatialQuizView新sheet纳入签名；其他路由签名未变。两模式实际导航及取消/重进见B3/B5原生证据。
+
+
+## 2026-11-28 v76历史读取路由复核
+
+签名差集仅HistoryCalendarView：正式训练详情继续按ID进入TrainingDetailView；认知详情从携带完整会话改为HistoryCognitiveDetailView按owner/sessionID加载，再呈现既有AngleSessionDetailView；订阅sheet保持。加载、失败重试及来源已删除态属于原详情入口的读取包装，不是新增训练目的地。列表点击和三处sheet源码已逐项复核，CSV补登记W6的分页、详情返回/删除及认知按ID状态。实际两系统原生详情证据见tasks/tab-performance-v76/W6.md；此次只刷新这一文件签名，原66张截图及测试写盘清单保持，未扩大旧截图的验收结论。W8最终模拟器结果见tasks/tab-performance-v76/RESULTS.md，真机仍待验。

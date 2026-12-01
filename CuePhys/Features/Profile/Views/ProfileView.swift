@@ -4,11 +4,30 @@ import SwiftData
 struct ProfileView: View {
     let ownerKey: String
     @EnvironmentObject private var authState: AuthState
-    @EnvironmentObject private var router: AppRouter
+    @Environment(AppRouter.self) private var router
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
     @EnvironmentObject private var avatarStore: AvatarStore
     @Environment(\.calendar) private var calendar
-    @Query(sort: \TrainingSession.date, order: .reverse) private var trainingSessions: [TrainingSession]
+    @Environment(TrainingReadService.self) private var readService
+    @Environment(\.scenePhase) private var scenePhase
+    @StateObject private var reads = TrainingAnalyticsPageState()
+    @State private var readClock = Date()
+    @State private var readRefresh = 0
+    private var readIsActive: Bool {
+        router.selectedTab == .profile && router.profilePath.isEmpty && scenePhase == .active && authState.hasLocalAccount
+    }
+    private var readScope: TrainingReadScope {
+        .init(ownerKey:ownerKey,now:calendar.startOfDay(for:readClock),calendar:calendar,contentVersion:"monthly-overview-v1")
+    }
+    private var readKey: String {
+        "\(readScope)|\(readService.refreshKey)|\(readIsActive)|\(readRefresh)"
+    }
+    private var usableRead: TrainingAnalyticsRead.Cached? {
+        guard let month = readScope.calendar.dateInterval(of: .month, for: readScope.now) else { return nil }
+        return reads.visibleValue(service: readService, request: .init(scope: readScope,
+            purpose: .monthlyOverview(start: month.start, end: month.end)))
+    }
+    private func retryReads() { readService.retry(); readRefresh += 1 }
     @StateObject private var profile: OwnerProfileStore
     @State private var showLoginSheet = false
     @State private var pendingLoginUser: AppUser?
@@ -21,17 +40,14 @@ struct ProfileView: View {
     init(ownerKey: String = DeviceGuestIdentity.ownerKey()) {
         self.ownerKey = ownerKey
         _profile = StateObject(wrappedValue: OwnerProfileStore(ownerKey: ownerKey))
-        _trainingSessions = Query(
-            filter: #Predicate { $0.ownerKey == ownerKey },
-            sort: \TrainingSession.date,
-            order: .reverse
-        )
+
     }
 
     private let proCardDarkBG = Color(red: 0.11, green: 0.11, blue: 0.12)
     private let proCardSubtitle = Color.white.opacity(0.7)
 
     var body: some View {
+        @Bindable var router = router
         NavigationStack(path: $router.profilePath) {
             VStack(spacing: 0) {
                 ScrollView {
@@ -133,6 +149,14 @@ struct ProfileView: View {
         } message: {
             Text(authState.errorMessage ?? "数据同步失败，稍后会自动重试")
         }
+        .task(id:readKey) {
+            guard readIsActive, let month = readScope.calendar.dateInterval(of:.month,for:readScope.now) else { return }
+            _ = await reads.load(service:readService, request:.init(scope:readScope,
+                purpose:.monthlyOverview(start:month.start,end:month.end)))
+        }
+        .onChange(of:scenePhase) { _, value in if value == .active { readClock = Date() } }
+        .onReceive(NotificationCenter.default.publisher(for:.NSCalendarDayChanged)) { _ in readClock = Date() }
+        .onReceive(NotificationCenter.default.publisher(for:.NSSystemTimeZoneDidChange)) { _ in readClock = Date(); readRefresh += 1 }
         .task(id: authState.currentUser) {
             profile.load(from: authState.currentUser)
             await avatarStore.load(user: authState.currentUser, ownerKey: ownerKey)
@@ -190,16 +214,18 @@ struct ProfileView: View {
     // MARK: - Monthly Overview
 
     private var monthlyOverviewCard: some View {
-        let overview = TrainingGoalMetrics.monthlyOverview(
-            trainingSessions,
-            at: .now,
-            calendar: calendar
-        )
-        return ProfileMonthlyOverviewCard(
-            trainingDays: overview.trainingDays,
-            durationMinutes: overview.durationMinutes,
-            longestStreak: overview.longestStreak
-        )
+        VStack(spacing:Spacing.sm) {
+            if case .monthly(let result) = usableRead {
+                ProfileMonthlyOverviewCard(trainingDays:result.value.activityDays,
+                    durationMinutes:result.value.durationMinutes,longestStreak:result.value.longestStreak)
+                    .accessibilityElement(children:.contain)
+                    .accessibilityIdentifier("profile.monthly.ready")
+            } else if reads.errorMessage == nil && !readService.preparationFailed {
+                ProgressView().frame(maxWidth:.infinity,minHeight:100)
+            }
+            TrainingReadStatus(isPending:false,
+                failed:readService.preparationFailed || reads.errorMessage != nil,hasUsableContent:usableRead != nil,retry:retryReads)
+        }
     }
 
     // MARK: - Guest Header
@@ -581,10 +607,9 @@ private struct ProfileMenuRow: View {
 #Preview("Guest") {
     ProfileView()
         .environmentObject(AuthState())
-        .environmentObject(AppRouter())
-        .environmentObject(SubscriptionManager.shared)
+                .environmentObject(SubscriptionManager.shared)
         .environmentObject(AvatarStore.shared)
-        .modelContainer(ModelContainerFactory.makeInMemoryContainer())
+        .trainingReadPreview(tab:.profile)
 }
 
 #Preview("Logged In") {
@@ -592,19 +617,17 @@ private struct ProfileMenuRow: View {
     state.login(user: AppUser(id: "2086753", provider: .apple, displayName: "台球小王子"))
     return ProfileView()
         .environmentObject(state)
-        .environmentObject(AppRouter())
-        .environmentObject(SubscriptionManager.shared)
+                .environmentObject(SubscriptionManager.shared)
         .environmentObject(AvatarStore.shared)
-        .modelContainer(ModelContainerFactory.makeInMemoryContainer())
+        .trainingReadPreview(tab:.profile)
 }
 
 #Preview("Guest Dark") {
     ProfileView()
         .environmentObject(AuthState())
-        .environmentObject(AppRouter())
-        .environmentObject(SubscriptionManager.shared)
+                .environmentObject(SubscriptionManager.shared)
         .environmentObject(AvatarStore.shared)
-        .modelContainer(ModelContainerFactory.makeInMemoryContainer())
+        .trainingReadPreview(tab:.profile)
         .preferredColorScheme(.dark)
 }
 
@@ -613,9 +636,8 @@ private struct ProfileMenuRow: View {
     state.login(user: AppUser(id: "2086753", provider: .apple, displayName: "台球小王子"))
     return ProfileView()
         .environmentObject(state)
-        .environmentObject(AppRouter())
-        .environmentObject(SubscriptionManager.shared)
+                .environmentObject(SubscriptionManager.shared)
         .environmentObject(AvatarStore.shared)
-        .modelContainer(ModelContainerFactory.makeInMemoryContainer())
+        .trainingReadPreview(tab:.profile)
         .preferredColorScheme(.dark)
 }

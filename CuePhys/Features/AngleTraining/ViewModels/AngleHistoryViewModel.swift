@@ -21,13 +21,41 @@ enum AngleQuizTypeFilter: String, CaseIterable, Hashable {
 @MainActor
 final class AngleHistoryViewModel: ObservableObject {
 
+    @Published private(set) var readSummary: TrainingCognitiveReadSummary?
+    private var usesReadSummaries = false
+    var hasReadResults: Bool { readSummary?.hasResults ?? false }
+
+    func enableSummaryReads() { usesReadSummaries = true }
+    func acceptReadSummary(_ value: TrainingCognitiveReadSummary) {
+        readSummary = value
+        availableCohorts = value.availableCohorts
+        func points(_ values: [TrainingCognitiveReadSummary.TrendPoint]) -> [TrendPoint] {
+            values.enumerated().map { .init(id:$0.offset,groupIndex:$0.element.groupIndex,averageError:$0.element.averageError) }
+        }
+        overallTrend = points(value.overallTrend); cornerTrend = points(value.cornerTrend); sideTrend = points(value.sideTrend)
+        rangeStats = value.rangeStats.enumerated().map {
+            .init(id:$0.offset,label:$0.element.label,accurateRate:$0.element.accurateRate,
+                  sampleCount:$0.element.sampleCount,meanError:$0.element.meanError)
+        }
+    }
+
+    func readRequest(scope: TrainingReadScope) -> TrainingReadRequest {
+        let start: Date?
+        switch timeRange {
+        case .week: start = scope.calendar.date(byAdding:.day,value:-7,to:scope.now)
+        case .month: start = scope.calendar.date(byAdding:.month,value:-1,to:scope.now)
+        case .all: start = nil
+        }
+        return .init(scope:scope,purpose:.cognitive(quizType:quizTypeFilter.queryValue,cohort:cohortSelection,start:start))
+    }
+
     // MARK: - Published
 
     @Published var cohortSelection: String? { didSet { applyFilters() } }
     @Published private(set) var availableCohorts: [String] = []
-    var unit: String { filteredResults.first?.measurementUnit ?? "°" }
-    var validSampleCount: Int { filteredResults.compactMap(\.measurementError).count }
-    var invalidCount: Int { filteredResults.count - validSampleCount }
+    var unit: String { readSummary?.unit ?? filteredResults.first?.measurementUnit ?? "°" }
+    var validSampleCount: Int { readSummary?.validSampleCount ?? filteredResults.compactMap(\.measurementError).count }
+    var invalidCount: Int { totalQuestions - validSampleCount }
     @Published var allResults: [AngleTestResult] = []
     @Published var timeRange: AngleTimeRange = .all {
         didSet { applyFilters() }
@@ -57,19 +85,22 @@ final class AngleHistoryViewModel: ObservableObject {
 
     // MARK: - Computed stats
 
-    var totalQuestions: Int { filteredResults.count }
+    var totalQuestions: Int { readSummary?.totalQuestions ?? filteredResults.count }
 
     var overallAverageError: Double {
+        if let readSummary { return readSummary.averageError ?? 0 }
         guard !filteredResults.isEmpty else { return 0 }
         let values = filteredResults.compactMap(\.measurementError)
         return values.isEmpty ? 0 : values.reduce(0, +) / Double(values.count)
     }
 
     var bestScore: Double {
-        filteredResults.compactMap(\.measurementError).min() ?? 0
+        if let readSummary { return readSummary.bestError ?? 0 }
+        return filteredResults.compactMap(\.measurementError).min() ?? 0
     }
 
     var accurateRate: Double {
+        if let readSummary { return readSummary.accurateRate ?? 0 }
         guard !filteredResults.isEmpty else { return 0 }
         return Double(filteredResults.filter { ($0.measurementError ?? .infinity) <= $0.measurementThreshold }.count) / Double(filteredResults.count)
     }
@@ -92,6 +123,7 @@ final class AngleHistoryViewModel: ObservableObject {
     }
 
     private func applyFilters() {
+        guard !usesReadSummaries else { return }
         var results = allResults
 
         // Time filter
