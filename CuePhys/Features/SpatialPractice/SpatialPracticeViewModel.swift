@@ -52,11 +52,12 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         let breakContext:Record.BreakContext?
         var eventBudget:Int { breakContext == nil ? 3000 : 8000 }
     }
-    private struct Request { let key:RequestKey;let generation:UUID;let immediate:Bool }
+    private struct Request { let id=UUID();let key:RequestKey;let generation:UUID;let immediate:Bool }
     private let instance=UUID()
     private var pending:Request?
     private var worker:Task<Void,Never>?
     private var preview:(key:RequestKey,shot:Record.Shot,cameraPlan:ShotCameraTransitionPlan?)?
+    private var displayedPreview:(key:RequestKey,shot:Record.Shot,cameraPlan:ShotCameraTransitionPlan?)?
     private var submitted:RequestKey?
     private var saveTask:Task<Void,Never>?
     #if DEBUG
@@ -68,6 +69,9 @@ final class SpatialPracticeViewModel: TeachingTableHost {
     var timingProbeJSON:String { scene.interactionTimingProbe?.json ?? "[]" }
     var inputTimingJSON:String { scene.inputPresentationTimingProbe?.json ?? "[]" }
     var previewShot:Record.Shot? { preview?.shot }
+    var displayedShotForTesting:Record.Shot? { displayedPreview?.shot }
+    var previewDelayForTesting:TimeInterval=0
+    private var displayedPreviewTimingID=UUID()
     var previewProbeJSON:String {
         let value:[String:Any] = ["ready":preview?.key==currentKey,"solves":completedSolves,
             "id":preview?.shot.id.uuidString ?? "", "routes":routeNodes.count,"detail":trajectoryDetail.rawValue,
@@ -211,7 +215,11 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         input=next;message=nil
         if geometryChanged { resolveElevation() }
         syncPreparedBreak()
-        showsLastRoute=false;cancelCalculation();refreshAim()
+        showsLastRoute=false
+        // Revoke execution while retaining the complete display and its worker.
+        preview=nil;submitted=nil
+        if phase == .calculating { phase = .ready }
+        refreshAim()
         #if DEBUG
         scene.inputPresentationTimingProbe?.routesReady(id:inputFrameID)
         #endif
@@ -231,19 +239,15 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         }
     }
     func nudgeAim(_ degrees:Float) {
-        guard canTune else { return }
+        guard canTune, degrees.isFinite, degrees != 0 else { return }
         let update = { self.updateInput { $0.yaw += Double(degrees) * .pi / 180 } }
-        guard let rig=scene.cameraRig,rig.usesP01Camera else { update();return }
-        if rig.overviewControlSelected, let cue = scene.cueBallNode {
-            rig.followP01TableAim(cue:cue.position,
-                aim:SpatialQuizPhysics.Input(yaw:input.yaw + Double(degrees) * .pi / 180,
-                    speed:input.speed,spinX:input.spinX,spinY:input.spinY,elevation:input.elevation).aim,
-                fallbackStrike:{ cue.position },updateCue:update)
-            return
-        }
-        _ = rig.updateP01TargetCue(resolved:true,align:true,
-            preservePose:rig.twoViewOwnerIsManual && rig.playerView == .thirdPerson,
-            animated:false,update:update)
+        guard let rig=scene.cameraRig,rig.usesP01Camera,
+              let cue=scene.cueBallNode,!cue.isHidden else { update();return }
+        let aim=SpatialQuizPhysics.Input(yaw:input.yaw + Double(degrees) * .pi / 180,
+            speed:input.speed,spinX:input.spinX,spinY:input.spinY,elevation:input.elevation).aim
+        rig.followP01TableAim(cue:cue.position,aim:aim,
+            preservingObservation:rig.preservesP01RulerObservation,
+            fallbackStrike:{ cue.position },updateCue:update)
     }
     /// Reuse preparation only. This host never calls the runner's planar breakNow.
     func prepareBreak(ballCount:Int? = nil,seed:UInt64? = nil) {
@@ -333,7 +337,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
     private func updateCuePresentation(updatesCamera: Bool = true) {
         scene.explicitCueElevation=input.radians
         scene.refreshCueAccess(aim:input.aim)
-        scene.setFreeAimPreviewLine(nil)
+        refreshInputDirectionLine()
         if let pose=strikePose {
             scene.updateCueStick(cueBallPosition:pose.pivot,aimDirection:input.aim,
                 elevationOverride:pose.elevation,tipInsetOverride:pose.inset,updatesCamera:updatesCamera)
@@ -344,27 +348,38 @@ final class SpatialPracticeViewModel: TeachingTableHost {
             solver:"spatial-v2-handoff-resolution",input:input,board:record.board,breakContext:record.breakContext)
     }
     private func cancelCalculation() {
-        cancellation?.cancel();pending=nil;submitted=nil;generation=UUID();preview=nil;showsLastRoute=false
+        cancellation?.cancel();pending=nil;submitted=nil;generation=UUID();preview=nil;displayedPreview=nil;showsLastRoute=false
         clearRoute()
         if phase == .calculating { phase = .ready }
     }
+    private func samePreviewContext(_ key:RequestKey, _ current:RequestKey) -> Bool {
+        key.owner == current.owner && key.instance == current.instance && key.geometry == current.geometry
+            && key.solver == current.solver && key.board == current.board && key.breakContext == current.breakContext
+    }
     private func schedulePrediction(immediate:Bool=false) {
-        guard setup,!busy,validInput,cueAccessible,currentPlayerAim != nil else { return }
+        guard setup,!busy,validInput,cueAccessible,currentPlayerAim != nil else {
+            cancelCalculation();return
+        }
         let key=currentKey
         if let preview,preview.key==key {
+            pending=nil
             if submitted==key { startShot(preview.shot) } else { renderRoutes() }
             return
         }
-        preview=nil;clearRoute()
+        if let display=displayedPreview,!samePreviewContext(display.key,key) {
+            displayedPreview=nil;clearRoute()
+        }
+        if let active=activeKey,!samePreviewContext(active,key) {
+            cancellation?.cancel();generation=UUID()
+        }
         // Strike can consume a preview already being solved for this exact key.
         // Cancelling and restarting here repeats the most expensive part of a rack.
-        if activeKey==key,cancellation?.isCancelled == false { return }
+        if activeKey==key,cancellation?.isCancelled == false { pending=nil;return }
         if !immediate,pending?.key==key { return }
-        cancellation?.cancel()
-        generation=UUID()
-        pending=Request(key:key,generation:generation,immediate:immediate)
+        let request=Request(key:key,generation:generation,immediate:immediate)
+        pending=request
         #if DEBUG
-        scene.interactionTimingProbe?.beginPreview(id:generation,
+        scene.interactionTimingProbe?.beginPreview(id:request.id,
             start:timingInputStart ?? TableInteractionTimingProbe.now,balls:key.board.count)
         timingInputStart=nil
         #endif
@@ -380,14 +395,16 @@ final class SpatialPracticeViewModel: TeachingTableHost {
             let token=PredictionCancellation();cancellation=token;activeKey=next.key
             let key=next.key
             #if DEBUG
+            let testDelay=previewDelayForTesting
             startedSolves += 1
             let timing=scene.interactionTimingProbe
-            timing?.mark("solveStart",id:next.generation)
+            timing?.mark("solveStart",id:next.id)
             #endif
             let outcome=await Task.detached(priority:.userInitiated) {
                 #if DEBUG
                 let observation=SpatialRuntimeProbe.Token("freeWorker")
                 defer { observation.finish() }
+                if testDelay>0 { try? await Task.sleep(for:.seconds(testDelay)) }
                 #endif
                 let before=key.board,frozen=key.input
                 guard let cue=before[PositionPlayBall.cueKey]?.position.scene else { return (nil as Record.Shot?,nil as String?,nil as ShotCameraTransitionPlan?) }
@@ -399,14 +416,14 @@ final class SpatialPracticeViewModel: TeachingTableHost {
                     balls:balls,maxEvents:key.eventBudget,maxTime:40,simulationModel:.spatialPractice,cancellation:token,elevation:frozen.radians,
                     initialSpatialPositions:before.mapValues { $0.position.scene },buildPolylines:false)
                 #if DEBUG
-                timing?.mark("solved",id:next.generation)
+                timing?.mark("solved",id:next.id)
                 #endif
                 guard var shot=Record.freeze(prediction:p,input:frozen,before:before,cancellation:token) else {
                     return (nil as Record.Shot?,"本杆接触计算未完成，请调整参数后重试",nil as ShotCameraTransitionPlan?)
                 }
                 shot.breakContext=key.breakContext
                 #if DEBUG
-                timing?.mark("frozen",id:next.generation)
+                timing?.mark("frozen",id:next.id)
                 #endif
                 if let recorder=p.recorder,!token.isCancelled {
                     let contactSounds=await MainActor.run {
@@ -418,21 +435,24 @@ final class SpatialPracticeViewModel: TeachingTableHost {
                     shot.sounds=(contactSounds + Record.spatialSounds(recorder)).sorted { $0.time<$1.time }
                 }
                 #if DEBUG
-                timing?.mark("soundsReady",id:next.generation)
+                timing?.mark("soundsReady",id:next.id)
                 #endif
                 return (shot,nil as String?,key.breakContext == nil ? ShotCameraTransitionPlan.make(prediction:p,target:.firstContact) : nil)
             }.value
             cancellation=nil;activeKey=nil
-            guard !token.isCancelled,next.generation==generation,key==currentKey,key.owner==ownerContext.ownerKey else { continue }
+            guard !token.isCancelled,next.generation==generation,samePreviewContext(key,currentKey),key.owner==ownerContext.ownerKey else { continue }
             #if DEBUG
             completedSolves += 1
+            displayedPreviewTimingID=next.id
             #endif
             guard let shot=outcome.0 else {
+                if key==currentKey { displayedPreview=nil;preview=nil;clearRoute() }
                 if submitted==key { phase = .ready;submitted=nil;message=outcome.1 }
                 continue
             }
-            preview=(key,shot,outcome.2)
-            if submitted==key { startShot(shot) } else { renderRoutes() }
+            displayedPreview=(key,shot,outcome.2)
+            if key==currentKey { preview=(key,shot,outcome.2) }
+            if submitted==key,key==currentKey { startShot(shot) } else { renderRoutes() }
         }
         worker=nil
     }
@@ -671,26 +691,33 @@ final class SpatialPracticeViewModel: TeachingTableHost {
     }
     func toggleLastRoute() { showsLastRoute.toggle();syncBreakAssist();renderRoutes() }
     private func clearRoute() {
+        scene.setFreeAimPreviewLine(nil)
         routeNodes.forEach { $0.removeFromParentNode() };routeNodes=[]
         scene.ghostBallNode?.isHidden=true
         scene.contactDotNode?.isHidden=true
     }
+    private func refreshInputDirectionLine() {
+        guard !busy,!showsLastRoute,!isBreakMode,!hidesAssists,trajectoryDetail == .minimal,
+              validInput,cueAccessible,let cue=scene.cueBallNode,!cue.isHidden else {
+            scene.setFreeAimPreviewLine(nil);return
+        }
+        let end=TrajectoryRenderer.directionLineEnd(cue:cue.position,direction:input.aim,scene:scene)
+        scene.setFreeAimPreviewLine(.init(start:CGPoint(x:CGFloat(cue.position.x),y:CGFloat(cue.position.z)),
+                                         end:CGPoint(x:CGFloat(end.x),y:CGFloat(end.z))))
+    }
     private func renderRoutes() {
+        SCNTransaction.begin();SCNTransaction.disableActions=true
+        defer { SCNTransaction.commit() }
         clearRoute()
-        let current=preview.flatMap { $0.key==currentKey ? $0.shot : nil }
-        guard !busy,(!isBreakMode || showsLastRoute),let shot=showsLastRoute ? record.lastShot : current else { return }
+        refreshInputDirectionLine()
+        let current=displayedPreview.flatMap { samePreviewContext($0.key,currentKey) ? $0.shot:nil }
+        guard !busy,(!isBreakMode || showsLastRoute),let shot=showsLastRoute ? record.lastShot:current else { return }
         if !showsLastRoute,!isBreakMode,let center=Record.ghostCenter(shot) { scene.placeSpatialGhost(at:center) }
         guard !hidesAssists else { return }
-        if !showsLastRoute,trajectoryDetail == .minimal,let cue=shot.before[PositionPlayBall.cueKey]?.position.scene {
-            let end=TrajectoryRenderer.directionLineEnd(cue:cue,direction:shot.input.aim,scene:scene)
-            let line=scene.addLine(from:cue,to:end,color:TrajectoryStyle.aimColor,
-                radius:scene.trajectoryWidths.mainRadius,placement:.table)
-            line.name="spatialInputDirection";routeNodes.append(line)
-            return
-        }
+        if !showsLastRoute,trajectoryDetail == .minimal { return }
         #if DEBUG
-        scene.interactionTimingProbe?.mark("routesStart",id:generation)
-        defer { scene.interactionTimingProbe?.routesReady(id:generation) }
+        scene.interactionTimingProbe?.mark("routesStart",id:displayedPreviewTimingID)
+        defer { scene.interactionTimingProbe?.routesReady(id:displayedPreviewTimingID) }
         #endif
         for key in shot.paths.keys.sorted() {
             let node=SCNNode();node.name=showsLastRoute ? "spatialLastShotRoute" : "spatialPreviewRoute"

@@ -1,0 +1,11 @@
+# W6 真机候选与未验边界
+
+2026-12-01。与最终模拟器矩阵相同commit19c4710c40ae3431c325df520b472708a1e90e9b、snapshot5557eb57874f1d5abb6a363e4ea7bd3a169e2602e8158bdd72f238b540c8b483；4846输入逐字校验，540个生产Swift全部在实际编译列表，无额外测试注入。经Makefile build-device-profile完成Debug/-O真机构建，严格签名核验通过。
+
+正式Bundle ID com.youbilliards.cuephys，1.0.0(1)。二进制SHA256 ddacae30157ec17587df534f85e1829f109c0617c2efb897d0b22ddd30754933，UUID B5300DCF-B927-3F2F-AAD3-630F61D019B6。最终可安装包和2681文件哈希保存在output/shot-camera-v79/device-candidate-19c4710；构建证据位置见device-candidate.json。受管构建run ecd3216ed3074129a24624651b1edbd8已complete，最终包逐文件校验后回收编译缓存，实际回收672600064字节。
+
+开始时局域网读取iPhone16Pro/iOS27.2.1详情与锁状态成功。后续读取apps和备份前processes均因CoreDevice 4000 / Network error60超时失败；原件见device-apps-before.json及output/shot-camera-v79/device-data-20261201/processes-before.json。备份脚本在读取进程这一步中止，未到SIGSTOP、容器复制或安装，不能说备份成功。原失败日志保留。iPhone镜像实际AX显示“iPhone使用中，因iPhone被使用，iPhone镜像已结束。锁定iPhone以连接。”未点击连接、未代替用户锁屏。
+
+当前没有安装新包，也没有真机五条代表路径或用户手感证据。待设备可用时：重新读取连接和进程、先备份完整容器并在恢复副本检查数据库，再覆盖安装已核候选；无参数首启后重新核全部用户列指纹。分离角、两球、翻袋、多球衔接、空间五条路径及真实捏合/观察单独验收。现有App数据不得重置，不能用模拟器/构建通过冒充真机体验。网络连接失败与镜像占用分别记录，不断言锁屏必然解决网络超时。
+
+最新复查：device-details-recheck.json读取成功，但device-processes-recheck.json返回CoreDevice 4016，无法满足powerAssertionTaken/coreDeviceServicesLoaded/remoteServiceDiscoveryTrustedConnectivityAvailable，当前可建立断言为空。详情可读不等于开发连接已恢复；仍未开始备份或安装。

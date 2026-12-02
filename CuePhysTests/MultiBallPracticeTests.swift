@@ -530,16 +530,16 @@ final class MultiBallPracticeTests: XCTestCase {
         XCTAssertEqual(MultiBallRuling.judge(game: .rotation, remaining: ["_2", "_3"], solved: .init(before: solved.before, shot: shot, prediction: prediction)), .failed("母球落袋"))
     }
 
-    private func limiter() -> AngleUsageLimiter { AngleUsageLimiter(defaults: defaults, namespace: "multi", limit: 3) }
+    private func limiter() -> AngleUsageLimiter { AngleUsageLimiter(defaults: defaults, namespace: "multi", limit: TrainingProject.multiBall.freeDailyLimit) }
     func testSharedQuotaAcrossGamesCountsAndRelaunch() throws {
         let usage = limiter()
         let c = MultiBallPracticeController(defaults: defaults, limiter: usage)
         c.start(.init()); XCTAssertEqual(usage.questionsUsedToday, 1)
         c.restart(); c.restart(); XCTAssertEqual(usage.questionsUsedToday, 1)
         var config = MultiBallConfiguration(); config.rotationCount = 9; config.positionMode = .independent
-        c.start(config); XCTAssertEqual(usage.questionsUsedToday, 2)
+        c.start(config); XCTAssertTrue(c.showDailyLimit); XCTAssertEqual(usage.questionsUsedToday, 1)
         config.game = .chineseEight; config.ownCount = 8
-        c.start(config); XCTAssertEqual(usage.questionsUsedToday, 3)
+        c.start(config); XCTAssertTrue(c.showDailyLimit); XCTAssertEqual(usage.questionsUsedToday, 1)
         let last = try XCTUnwrap(c.rack?.sourceID)
         c.nextRack(); XCTAssertTrue(c.showDailyLimit); XCTAssertEqual(c.rack?.sourceID, last)
         c.restart(); XCTAssertTrue(c.canStrike)
@@ -557,16 +557,19 @@ final class MultiBallPracticeTests: XCTestCase {
             c.start(config); XCTAssertTrue(c.showUpgrade); XCTAssertNil(c.rack)
             var premium = true; c.premiumProvider = { premium }
             c.start(config)
-            for _ in 0..<4 { c.nextRack() }
-            XCTAssertEqual(c.questionNumber, 5); XCTAssertEqual(usage.questionsUsedToday, 0)
+            for _ in 0..<6 { c.nextRack() }
+            XCTAssertEqual(c.questionNumber, 7); XCTAssertEqual(usage.questionsUsedToday, 0)
             premium = false
             XCTAssertFalse(c.canStrike); XCTAssertFalse(c.canPlaceCue)
             let id = c.rack?.sourceID; c.nextRack(); XCTAssertEqual(c.rack?.sourceID, id)
         }
         let c = MultiBallPracticeController(defaults: defaults, limiter: usage)
         c.premiumProvider = { true }; c.start(.init()); c.nextRack(); c.nextRack()
+        XCTAssertEqual(c.questionNumber, 3); XCTAssertFalse(c.showSessionEnd)
+        c.nextRack(); XCTAssertEqual(c.questionNumber, 4); XCTAssertFalse(c.showSessionEnd)
+        c.nextRack(); XCTAssertEqual(c.questionNumber, 5)
         let id = c.rack?.sourceID; c.nextRack()
-        XCTAssertTrue(c.showSessionEnd); XCTAssertEqual(c.questionNumber, 3); XCTAssertEqual(c.rack?.sourceID, id)
+        XCTAssertTrue(c.showSessionEnd); XCTAssertEqual(c.questionNumber, 5); XCTAssertEqual(c.rack?.sourceID, id)
         c.start(.init()); XCTAssertEqual(c.questionNumber, 1); XCTAssertFalse(c.showSessionEnd)
         XCTAssertEqual(TablePreferencePage.multiBallPractice.fixedControlLayoutMode, .twoD)
         XCTAssertEqual(TablePreferencePage.multiBallPractice3D.fixedControlLayoutMode, .threeD)
@@ -575,13 +578,48 @@ final class MultiBallPracticeTests: XCTestCase {
         XCTAssertFalse(AngleRoute.multiBallPractice.requiresPremium)
         XCTAssertFalse(AngleRoute.multiBallPractice3D.requiresPremium)
     }
+    func testOldThreeRackCheckpointKeepsCompletionAndActiveRoundContinuesToFive() throws {
+        let c = MultiBallPracticeController(defaults: defaults, limiter: limiter())
+        c.premiumProvider = { true }; c.start(.init()); c.nextRack(); c.nextRack()
+        let sourceID = c.rack?.sourceID
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("multiBall-tests-" + (try XCTUnwrap(defaults.string(forKey: "multiBall.testCheckpointID"))))
+        let files = try XCTUnwrap(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
+            .compactMap { $0 as? URL }.filter { $0.pathExtension == "json" }
+        let file = try XCTUnwrap(files.first)
+        var envelope = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+        var value = try XCTUnwrap(envelope["value"] as? [String: Any])
+        XCTAssertEqual(value["questionNumber"] as? Int, 3)
+        for ended in [true, false] {
+            value["ended"] = ended; envelope["value"] = value
+            try JSONSerialization.data(withJSONObject: envelope).write(to: file, options: .atomic)
+            let host = PositionPlayViewModel(); host.setupScene(loadsDefaultLayout: false)
+            defer { host.suspendAuthoringActivity() }
+            let restored = MultiBallPracticeController(defaults: defaults, limiter: limiter())
+            restored.premiumProvider = { true }; restored.attach(to: host)
+            XCTAssertEqual(restored.rack?.sourceID, sourceID)
+            XCTAssertEqual(restored.questionNumber, 3)
+            XCTAssertEqual(restored.showSessionEnd, ended)
+            if ended {
+                XCTAssertEqual(restored.sessionEndMessage, "已练习3局。")
+                restored.nextRack(); XCTAssertEqual(restored.questionNumber, 3)
+                XCTAssertEqual(restored.rack?.sourceID, sourceID)
+            }
+            else {
+                restored.nextRack(); XCTAssertEqual(restored.questionNumber, 4)
+                XCTAssertFalse(restored.showSessionEnd)
+                restored.nextRack(); restored.nextRack()
+                XCTAssertTrue(restored.showSessionEnd); XCTAssertEqual(restored.sessionEndMessage, "已练习5局。")
+            }
+        }
+    }
+
     func testDailyRolloverAndLegacyConfigurationIsolation() throws {
         var date = Date(timeIntervalSince1970: 1800000000)
         var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(secondsFromGMT: 0)!
-        let usage = AngleUsageLimiter(defaults: defaults, now: { date }, calendar: { calendar }, namespace: "rollover", limit: 3)
+        let usage = AngleUsageLimiter(defaults: defaults, now: { date }, calendar: { calendar }, namespace: "rollover", limit: TrainingProject.multiBall.freeDailyLimit)
         for _ in 0..<3 { usage.recordQuestion() }
         XCTAssertTrue(usage.isLimitReached)
-        date.addTimeInterval(86400); usage.refreshDay(); XCTAssertEqual(usage.remainingToday, 3)
+        date.addTimeInterval(86400); usage.refreshDay(); XCTAssertEqual(usage.remainingToday, 1)
         let legacy = Data(#"{"game":"rotation","rotationCount":4,"ownCount":4,"randomOpponents":false}"#.utf8)
         let config = try JSONDecoder().decode(MultiBallConfiguration.self, from: legacy)
         XCTAssertFalse(config.freePractice)

@@ -33,7 +33,7 @@ struct KBallPracticeSettings: View {
                 BTTrainingSettingsNote("调整打点与力度，让第一球进指定袋，再让母球碰到第二球。两次碰球有先后，第一球落袋与K球的时刻不限。")
             }
             Section("练习方式") {
-                BTTrainingModePicker(count: 15, isPremium: subscription.isPremium,
+                BTTrainingModePicker(project: .kBall, isPremium: subscription.isPremium, remainingToday: limiter.remainingToday,
                     freePractice: Binding(get: { draft.freePractice }, set: { requested in
                         if requested && !subscription.isPremium { pendingFree = true; showSubscription = true }
                         else { draft.freePractice = requested }

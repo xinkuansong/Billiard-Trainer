@@ -94,6 +94,7 @@ enum RackLayout {
         let rowOffset = spacing * sqrt(3.0) / 2.0       // 三角/钻石阵排间距
         let footSpotX = -TablePhysics.innerLength / 4   // 置球点（左半区）
         let headX = TablePhysics.innerLength / 4        // 开球线（右半区）
+        let cueX = (headX + TablePhysics.innerLength / 2) / 2 // Center between head string and head cushion.
         let y = surfaceY + R
 
         let slots = makeSlots(for: game, footSpotX: footSpotX,
@@ -109,7 +110,7 @@ enum RackLayout {
         if game == .chineseEightBall {
             balls = coordinatedEightBallOffsets(balls, slots: slots)
         }
-        return Rack(game: game, cue: SCNVector3(headX, y, 0), balls: balls, surfaceY: surfaceY)
+        return Rack(game: game, cue: SCNVector3(cueX, y, 0), balls: balls, surfaceY: surfaceY)
     }
 
     /// 在台面（X–Z 平面）内对一个 slot 施加 seed 驱动的随机微扰，Y 不变。

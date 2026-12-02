@@ -33,15 +33,34 @@ extension TrainingPracticeWriteAccess {
     private var pendingID: UUID? { didSet { stateChanged() } }
     private var executing = false { didSet { stateChanged() } }
     @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var checkpointQueue: TrainingPracticeWriteQueue?
     @ObservationIgnored private let stateChanged: () -> Void
     init(stateChanged: @escaping () -> Void = {}) { self.stateChanged = stateChanged }
     var isWaiting: Bool { pendingID != nil && !executing }
 
-    func cancel() { task?.cancel(); task = nil; pendingID = nil }
+    func cancel() {
+        task?.cancel(); task = nil; pendingID = nil
+        cancelCheckpoints()
+    }
+
+    func cancelCheckpoints() { checkpointQueue?.cancel() }
+
+    /// Draft checkpoints still acquire the same serialized write admission, but
+    /// waiting for storage must not disable a live direction/power/spin gesture.
+    /// Keep their pending slot separate so a user action is never dropped behind
+    /// an autosave. Replacing a checkpoint retains only the latest fallback values.
+
 
     func submit(using access: any TrainingPracticeWriteAccess,
+                blocksInteraction: Bool = true,
                 isCurrent: @escaping () -> Bool,
                 _ body: @escaping () -> Void) {
+        if !blocksInteraction {
+            if checkpointQueue == nil { checkpointQueue = TrainingPracticeWriteQueue() }
+            checkpointQueue?.cancel()
+            checkpointQueue?.submit(using: access, isCurrent: isCurrent, body)
+            return
+        }
         if access.hasTrainingWriteAccess { if isCurrent() { body() }; return }
         guard pendingID == nil else { return }
         let requestedOwner = access.ownerKey

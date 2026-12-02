@@ -4,7 +4,10 @@ import Foundation
 enum TrainingProject: String, Codable, CaseIterable {
     case masse, jump, angle, aimPoint, accuracy, separation, twoBall, threeBall, multiBall, kBall, kick, bank, defense
     static let ordinaryRoundCount = 15
-    var roundCount: Int { self == .multiBall ? 3 : Self.ordinaryRoundCount }
+    static let ordinaryFreeDailyLimit = 5
+    var freeDailyLimit: Int { self == .multiBall ? 1 : Self.ordinaryFreeDailyLimit }
+    var roundCount: Int { self == .multiBall ? 5 : Self.ordinaryRoundCount }
+    var quantityUnit: String { self == .multiBall ? "局" : "题" }
     var title: String {
         switch self {
         case .masse: "扎杆练习"

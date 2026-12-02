@@ -319,15 +319,14 @@ struct BTAimCloseupOverlay: View {
 
     private var displaySnapshot: AimCloseupSnapshot? {
         guard let snapshot else { return nil }
-        guard let scene else { return snapshot } // Standalone 2D figures/tests.
+        guard let scene else { return snapshot.alignedToShot() } // Standalone 2D figures/tests.
         guard let view = scene.closeupViewport else { return nil }
         #if DEBUG
         if AimCloseupWorkCounts.enabled { AimCloseupWorkCounts.projections += 1 }
         #endif
         let current = snapshot.applyingSceneGuides(from: scene, includesIdealLine: includesSceneIdealLine)
         return current.projected(in: view, surfaceY: scene.surfaceY, destinationRect: protectsDailySight
-            ? DailyCloseupProjection.destinationRect(in: view, frameInWindow: frameInWindow) : nil,
-            preservesPlanarTangency: protectsDailySight)
+            ? DailyCloseupProjection.destinationRect(in: view, frameInWindow: frameInWindow) : nil)
     }
 
     private var content: some View {
@@ -388,7 +387,8 @@ struct BTAimCloseupOverlay: View {
 }
 
 /// Layered closeup frame (planar meters: `CGPoint(x:X, y:Z)`).
-/// Loupe mapping uses `AimCloseupCoords.mapRotated` (screen-up=+X, screen-right=+Z).
+/// Before drawing, rotate all layers into the shot frame (+X forward, +Z right).
+/// Camera projection is used only for overlay placement, never internal heading.
 /// Omit a layer with `nil` / false.
 struct AimCloseupSnapshot: Equatable {
     var band: AimProximityMath.Band
@@ -428,6 +428,9 @@ struct AimCloseupSnapshot: Equatable {
     /// Optional real prediction, supplied only by pages that already allow it.
     var cueSolidPath: [CGPoint] = []
     var cueDashedPath: [CGPoint] = []
+    /// Actual shaft/shot direction in world XZ. Retained when a visible aim line
+    /// is replaced by a curved prediction or accompanied by an answer line.
+    var shotDirection: CGPoint? = nil
 
     func applyingSceneGuides(from scene: AngleTrainingScene, includesIdealLine: Bool) -> Self {
         var displayed = self

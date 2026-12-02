@@ -460,6 +460,30 @@ final class SpatialPracticeUITests:XCTestCase {
         let a=XCTAttachment(data:data,uniformTypeIdentifier:"public.json");a.name="v80-w8-space-raised-state";a.lifetime = .keepAlways;add(a)
     }
 
+    func testV81SpatialContinuousDirectionAndElevation() throws {
+        let domain = UUID().uuidString
+        app = XCUIApplication.launchClean(extraArgs: ["-v50.inMemoryStore", "-freeLayout.ephemeral", "-forcePremium", "-masseJump.probe"],
+            environment: ["SPATIAL_TEST_SESSION": domain, "TABLE_PREFERENCES_TEST_DOMAIN": domain])
+        openPractice("扎杆与跳球"); settledTable()
+        for detail in ["2", "0"] {
+            element("masseJump.more").tap(); revealMenu("masseJump.trajectory").tap()
+            element("masseJump.trajectory." + detail).tap()
+            element("masseJump.dismissMenu").coordinate(withNormalizedOffset: .init(dx: 0.1, dy: 0.5)).tap()
+            for control in ["masseJump.aimWheel", "masseJump.elevation"] {
+                let wheel = element(control); ready(wheel)
+                let before = try XCTUnwrap(previewProbe()["solves"] as? Int)
+                let start = wheel.coordinate(withNormalizedOffset: .init(dx: 0.4, dy: 0.5))
+                let offset = wheel.frame.width > wheel.frame.height ? CGVector(dx: 24, dy: 0) : CGVector(dx: 0, dy: 24)
+                start.press(forDuration: 0.1, thenDragTo: start.withOffset(offset),
+                    withVelocity: XCUIGestureVelocity(rawValue: 12), thenHoldForDuration: 0)
+                XCTAssertGreaterThan(try XCTUnwrap(previewProbe()["solves"] as? Int), before + 1)
+                capture("v81-space-" + detail + "-" + control)
+                start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: -offset.dx, dy: -offset.dy)),
+                    withVelocity: XCUIGestureVelocity(rawValue: 150), thenHoldForDuration: 0.3)
+            }
+        }
+    }
+
     func testV80SpatialGhostSettingsAndTrajectoryIdentity() {
         let domain=UUID().uuidString
         app=XCUIApplication.launchClean(extraArgs:["-v50.inMemoryStore","-freeLayout.ephemeral","-forcePremium","-masseJump.probe"],

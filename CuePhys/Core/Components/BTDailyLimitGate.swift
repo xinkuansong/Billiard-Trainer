@@ -128,20 +128,37 @@ struct BTProBadge: View {
 }
 
 
-/// A segmented choice with a real, readable Pro capsule. The whole segment is
-/// tappable, including its badge; the caller owns purchase/cancellation intent.
+/// Free daily allowance and Pro round length are distinct product settings.
+/// The caller owns purchase/cancellation intent through the existing binding.
 struct BTTrainingModePicker: View {
-    let count: Int
+    let project: TrainingProject
     let isPremium: Bool
+    let remainingToday: Int
     @Binding var freePractice: Bool
     @Environment(\.colorScheme) private var colorScheme
     var body: some View {
-        HStack(spacing: 2) {
-            segment("\(count)题", free: false)
-            segment("持续练习", free: true)
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            if isPremium {
+                HStack(spacing: 2) {
+                    segment("\(project.roundCount)\(project.quantityUnit)", free: false)
+                    segment("持续练习", free: true)
+                }
+                .padding(3)
+                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 18))
+            } else {
+                HStack {
+                    Text("每日 \(project.freeDailyLimit) \(project.quantityUnit)")
+                        .font(.btFootnote.weight(.medium)).foregroundStyle(.btText)
+                    Spacer()
+                    Button { freePractice = true } label: { BTProUnlockLabel() }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("解锁 Pro")
+                }
+                BTTrainingSettingsNote("今日剩余 \(remainingToday) \(project.quantityUnit)" + (project == .multiBall ? "，2D与3D及所有多球玩法共用" : ""))
+                    .font(.btCaption).foregroundStyle(.btTextSecondary)
+                    .accessibilityIdentifier(project == .multiBall ? "multiBall.remaining" : "training.remaining")
+            }
         }
-        .padding(3)
-        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 18))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("训练量")
     }
@@ -149,9 +166,7 @@ struct BTTrainingModePicker: View {
         Button { freePractice = free } label: {
             HStack(spacing: Spacing.xs) {
                 Text(title).font(.btFootnote.weight(.medium))
-                if free {
-                    BTProBadge(isUnlocked: isPremium).accessibilityHidden(true)
-                }
+                if free { BTProBadge(isUnlocked: true).accessibilityHidden(true) }
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 6)
@@ -161,7 +176,7 @@ struct BTTrainingModePicker: View {
         }
         .buttonStyle(.plain).foregroundStyle(.btText)
         .accessibilityLabel(title)
-        .accessibilityValue(free ? (isPremium ? "Pro 已解锁" : "需要 Pro") : (freePractice == free ? "已选" : "未选"))
+        .accessibilityValue(freePractice == free ? "已选" : "未选")
         .accessibilityAddTraits(freePractice == free ? .isSelected : [])
     }
 }

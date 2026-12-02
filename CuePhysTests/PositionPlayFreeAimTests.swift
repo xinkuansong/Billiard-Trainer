@@ -3113,6 +3113,15 @@ final class ContinuousTrajectoryPreviewTests: XCTestCase {
         return vm
     }
 
+    private func assertSteadyPreviewOpacity(_ vm: PositionPlayViewModel,
+                                           file: StaticString = #filePath, line: UInt = #line) {
+        let routes = vm.scene.rootNode.childNodes.filter { $0.name == "tableProjectedAssist" }
+        XCTAssertFalse(routes.isEmpty, file: file, line: line)
+        XCTAssertTrue(routes.allSatisfy { $0.opacity == 1 }, "Physical routes must not pulse with solve state", file: file, line: line)
+        XCTAssertEqual(vm.scene.ghostBallNode?.opacity, 1, file: file, line: line)
+        XCTAssertEqual(vm.scene.contactDotNode?.opacity, 1, file: file, line: line)
+    }
+
     /// Pause between input samples long enough for real physics to finish while
     /// the finger remains down. This is the gap that used to re-enable the HUD.
     private func checkStableControlsDuringAdjustment(power: Bool) async throws {
@@ -3125,9 +3134,11 @@ final class ContinuousTrajectoryPreviewTests: XCTestCase {
             if power { vm.velocity = 1.5 + Double(sample) * 0.1 }
             else { vm.nudgeFreeAim(byDegrees: 0.1) }
             XCTAssertTrue(vm.isComputing)
+            assertSteadyPreviewOpacity(vm)
             XCTAssertTrue(vm.shotControlsBusy)
             XCTAssertFalse(vm.showsShotComputationStatus, "Keep the action title stable during adjustment")
             try await ready { !vm.isComputing }
+            assertSteadyPreviewOpacity(vm)
             XCTAssertNotNil(vm.solvedShot)
             XCTAssertTrue(vm.shotControlsBusy, "A completed preview must not unlock controls under the finger")
             XCTAssertFalse(vm.showsShotComputationStatus)
@@ -3199,7 +3210,8 @@ final class ContinuousTrajectoryPreviewTests: XCTestCase {
         XCTAssertEqual(vm.entryTiming["solveRequests", default: 0], requests + 1)
         XCTAssertEqual(vm.spinX, 0.12)
         XCTAssertEqual(vm.spinY, 0.18)
-        XCTAssertTrue(routes.allSatisfy { $0.parent == nil }, "New input invalidates the previous physical routes")
+        XCTAssertTrue(routes.allSatisfy { $0.parent != nil && $0.opacity > 0 }, "The pending input retains its physical reference")
+        XCTAssertFalse(vm.isFeasible, "The displayed reference has no execution authority")
         vm.play()
         XCTAssertFalse(vm.isPlaying, "The retained preview must not authorize the old spin")
         try await ready { !vm.isComputing }
@@ -3214,8 +3226,10 @@ final class ContinuousTrajectoryPreviewTests: XCTestCase {
         let before = vm.currentSnapshot()
         for i in 1...70 {
             vm.updateSpin(x: Double(i) / 500, y: Double(i) / 400)
-            XCTAssertFalse(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" })
-            XCTAssertTrue(vm.scene.ghostBallNode?.isHidden == true)
+            assertSteadyPreviewOpacity(vm)
+            XCTAssertTrue(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" && !$0.isHidden })
+            XCTAssertFalse(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
+            XCTAssertFalse(vm.isFeasible)
             vm.play()
             XCTAssertFalse(vm.isPlaying)
             try await Task.sleep(for: .milliseconds(10))
@@ -3279,6 +3293,143 @@ final class ContinuousTrajectoryPreviewTests: XCTestCase {
         let independent = try XCTUnwrap(PositionPlayShotSolver.solve(before: before, shot: final.shot, surfaceY: vm.scene.surfaceY))
         XCTAssertEqual(final.prediction.cuePath.map { [$0.x, $0.y, $0.z] }, independent.cuePath.map { [$0.x, $0.y, $0.z] })
         print("LIVE_POWER deliveries=\(vm.entryTiming["livePreviewDuringDrag", default: 0]) wall=\(CACurrentMediaTime()-start) finalMs=\(vm.entryTiming["directMs", default: 0])")
+    }
+
+    func testSlowPhysicsRetainsVisiblePreviewAndDeliversDuringInput() async throws {
+        let vm = try await makeVM()
+        defer { vm.suspendAuthoringActivity(); vm.clearTable() }
+        vm.previewSolveDelayForTesting = 0.1
+        vm.beginPowerDrag()
+        let initialDeliveries = vm.entryTiming["livePreviewDuringDrag", default: 0]
+        for sample in 0..<60 {
+            vm.velocity = 1.6 + Double(sample) / 200
+            assertSteadyPreviewOpacity(vm)
+            XCTAssertFalse(vm.isFeasible)
+            XCTAssertFalse(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
+            XCTAssertTrue(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" && !$0.isHidden && $0.opacity > 0 })
+            let preview = try XCTUnwrap(vm.livePreviewShot)
+            let impact = try XCTUnwrap(preview.prediction.firstCueImpact)
+            XCTAssertEqual(vm.scene.ghostBallNode?.position.x, impact.center.x)
+            XCTAssertEqual(vm.scene.ghostBallNode?.position.z, impact.center.z)
+            vm.play()
+            XCTAssertFalse(vm.isPlaying)
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertGreaterThan(vm.entryTiming["livePreviewDuringDrag", default: 0], initialDeliveries + 1)
+        vm.endPowerDrag(commit: true)
+        try await ready { !vm.isComputing }
+        XCTAssertEqual(vm.solvedShot?.shot.velocity, vm.velocity)
+        assertSteadyPreviewOpacity(vm)
+    }
+
+    func testSlowPreviewCancellationRejectsLateDelivery() async throws {
+        let vm = try await makeVM()
+        defer { vm.clearTable() }
+        vm.previewSolveDelayForTesting = 0.15
+        vm.beginPowerDrag()
+        vm.velocity = 2
+        try await Task.sleep(for: .milliseconds(50))
+        vm.suspendAuthoringActivity()
+        let deliveries = vm.entryTiming["livePreviewDeliveries", default: 0]
+        try await Task.sleep(for: .milliseconds(350))
+        XCTAssertNil(vm.livePreviewShot)
+        XCTAssertEqual(vm.entryTiming["livePreviewDeliveries", default: 0], deliveries)
+        XCTAssertTrue(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
+        XCTAssertFalse(vm.isComputing)
+    }
+
+    func testMinimalAimLineKeepsLatestInputAcrossLatePhysicsDelivery() async throws {
+        let vm = try await makeVM()
+        defer { vm.suspendAuthoringActivity(); vm.clearTable() }
+        vm.scene.tablePreferences = .init(values: [.trajectory: Double(TrajectoryDetail.minimal.rawValue)])
+        vm.refreshShotAssistVisibility()
+        vm.previewSolveDelayForTesting = 0.12
+        vm.setAimWheelDragging(true)
+        let before = vm.entryTiming["livePreviewDeliveries", default: 0]
+        vm.nudgeFreeAim(byDegrees: 0.2)
+        let line = try XCTUnwrap(vm.scene.rootNode.childNode(withName: "freeAimPreview", recursively: false))
+        XCTAssertFalse(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" },
+                       "Minimal mode must not draw an older physical direction beside the input line")
+        try await Task.sleep(for: .milliseconds(50))
+        vm.nudgeFreeAim(byDegrees: 0.2)
+        let latestGeometry = try XCTUnwrap(line.geometry)
+        let cue = try XCTUnwrap(vm.scene.cueBallNode)
+        let direction = try XCTUnwrap(vm.freeAimDir)
+        let expectedEnd = TrajectoryRenderer.directionLineEnd(cue: cue.position, direction: direction, scene: vm.scene)
+        try await ready { vm.entryTiming["livePreviewDeliveries", default: 0] > before }
+        XCTAssertTrue(line.parent === vm.scene.rootNode, "Late physics must not remove the live input line")
+        XCTAssertTrue(line.geometry === latestGeometry, "A prediction may not rewind current input geometry")
+        XCTAssertFalse(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" })
+        XCTAssertEqual(vm.scene.closeupCuePath.last?.x ?? .nan, expectedEnd.x, accuracy: 0.00001)
+        XCTAssertEqual(vm.scene.closeupCuePath.last?.z ?? .nan, expectedEnd.z, accuracy: 0.00001)
+        vm.setAimWheelDragging(false)
+        try await ready { !vm.isComputing }
+        XCTAssertTrue(line.parent === vm.scene.rootNode)
+        XCTAssertTrue(line.geometry === latestGeometry)
+        XCTAssertEqual(line.opacity, 1)
+    }
+
+    func testFullTrajectoryDoesNotAlternateWithInputDirectionLine() async throws {
+        let vm = try await makeVM()
+        defer { vm.suspendAuthoringActivity(); vm.clearTable() }
+        vm.scene.tablePreferences = .init(values: [.trajectory: Double(TrajectoryDetail.full.rawValue)])
+        vm.refreshShotAssistVisibility()
+        vm.previewSolveDelayForTesting = 0.1
+        vm.setAimWheelDragging(true)
+        vm.nudgeFreeAim(byDegrees: 0.2)
+        XCTAssertNil(vm.scene.rootNode.childNode(withName: "freeAimPreview", recursively: false),
+                     "A complete physical route must not be overlaid with a second input direction")
+        XCTAssertNotNil(vm.livePreviewShot)
+        XCTAssertTrue(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" })
+    }
+
+    func testContinuousPreviewReplacesHitWithNoHitAndKeepsFinalRoute() async throws {
+        let vm = try await makeVM()
+        defer { vm.suspendAuthoringActivity(); vm.clearTable() }
+        vm.previewSolveDelayForTesting = 0.1
+        vm.setAimWheelDragging(true)
+        vm.nudgeFreeAim(byDegrees: 90)
+        XCTAssertFalse(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
+        vm.setAimWheelDragging(false)
+        try await ready { !vm.isComputing }
+        let prediction = try XCTUnwrap(vm.solvedShot?.prediction)
+        XCTAssertNil(prediction.firstCueImpact)
+        XCTAssertTrue(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
+        XCTAssertTrue(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" })
+    }
+
+    func testSlowPreviewModeChangeRejectsEarlierFreeShot() async throws {
+        let vm = try await makeVM()
+        defer { vm.suspendAuthoringActivity(); vm.clearTable() }
+        vm.previewSolveDelayForTesting = 0.1
+        vm.beginPowerDrag()
+        vm.velocity = 1.8
+        try await Task.sleep(for: .milliseconds(50))
+        vm.setPreferredAimMode(.pocket)
+        let deliveries = vm.entryTiming["livePreviewDeliveries", default: 0]
+        try await ready { !vm.isComputing }
+        XCTAssertNil(vm.livePreviewShot)
+        XCTAssertEqual(vm.entryTiming["livePreviewDeliveries", default: 0], deliveries)
+        XCTAssertEqual(vm.aimMode, .pocket)
+    }
+
+    func testWheelSwitchFromPocketStartsANewPreviewContext() async throws {
+        let vm = try await makeVM()
+        defer { vm.suspendAuthoringActivity(); vm.clearTable() }
+        vm.usesAutomaticPocketFallback = true
+        vm.setPreferredAimMode(.pocket)
+        _ = vm.selectTarget(key: "_1")
+        vm.selectPocket(at: 1)
+        try await ready { !vm.isComputing }
+        vm.previewSolveDelayForTesting = 0.1
+        vm.beginPowerDrag()
+        vm.velocity = 1.8
+        try await Task.sleep(for: .milliseconds(50))
+        vm.nudgeFreeAim(byDegrees: 0.1)
+        XCTAssertEqual(vm.aimMode, .free)
+        XCTAssertNil(vm.livePreviewShot, "A pocket reference cannot survive the wheel's batched mode change")
+        try await ready { !vm.isComputing }
+        XCTAssertEqual(vm.solvedShot?.shot.isFree, true)
     }
 
     func testContinuousDirectionDeliversAndClearRejectsLateResults() async throws {

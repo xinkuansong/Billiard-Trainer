@@ -88,6 +88,22 @@ final class StartupProgressUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["startup.progress"].firstMatch.exists)
     }
 
+    func testColdLaunchImmediateBackgroundAndRepeatedForegroundReturn() {
+        let app = launch()
+        for cycle in 0..<3 {
+            XCUIDevice.shared.press(.home)
+            XCTAssertTrue(app.wait(for: .runningBackground, timeout: 5))
+            app.activate()
+            XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
+            XCTAssertTrue(app.buttons["trainingHome.moreMenu"].waitForExistence(timeout: 20))
+            XCTAssertTrue(app.descendants(matching: .any)["startup.progress"].firstMatch.waitForNonExistence(timeout: 10))
+            capture(app, "startup-background-return-\(cycle)")
+        }
+        app.switchTab(.profile)
+        app.switchTab(.training)
+        XCTAssertTrue(app.buttons["trainingHome.moreMenu"].isHittable)
+    }
+
     func testLightHomeAfterWelcomeTransition() {
         assertHomeAfterWelcomeTransition(appearance: "-v54.forceLight", name: "light")
     }

@@ -1,5 +1,7 @@
 # CuePhys iOS 首发执行台账
 
+**2026-12-03 最新截图核对**：微信 CuePhys 移动应用已通过，微信登录及朋友/朋友圈分享权限已获得，正式 AppID 已记录；开发配置、服务端凭据及真机登录仍待闭环。Apple 公司免费协议有效，付费协议仍为“新”，页面要求先更新法律实体信息；具体字段、税务、银行与永久会员商品仍待核对。本轮没有 App 备案新证据。[核对记录](launch-20261110/cuephys-rename/PLATFORM-CHECK-20261125.md)
+
 2026-11-24 微信移动应用已提交审核：Universal Links 已配置并部署为 `https://youbilliards.com/cuephys/wechat/`（iPhone/iPad 共用），公网 AASA/回调与签名 Debug 包核对通过；用户成功页回执显示已创建并提交审核，预计 1–7 个工作日；真实 AppID/Secret、Apple CDN 旧缓存刷新与真机登录待验。[记录](launch-20261110/微信UniversalLinks产品路径调整-20261124.md)
 
 

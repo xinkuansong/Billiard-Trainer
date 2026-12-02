@@ -1,0 +1,31 @@
+# W3 锚点预核（尚未开工）
+
+2026-11-30。W2复验期间只读核查，依赖尚未闭合；不表示W3实施或验收完成。真源为问题集合_v79.md §3/6及DECISION-CAMERA-AUDIT §5/6。
+
+- 两球已实现完整prediction提取ShotCameraTransitionPlan，与Shot共同过保存边界，动画各球应用状态后交付时钟，即时结果在实际交付边界消费；普通杆与回放/示范分别传计划与nil。
+- 分离角/三球/K球/翻袋练习/解球练习/防守均为独立worker→pendingShot→commitAndPlay→play链；计划需与同一prediction产生，不由持久化的简化Shot轨迹重算。保存失败保留待交付，取消/过期/超大记录清除，成功后再转移。
+- 准度calculate保留完整prediction并在写入成绩后play；重复练习不覆盖首答。原play使用root等待结算，事件起身需直接按逐球时钟，不能拿等待时长作事件判断。
+- 三球selectPocket成功保存后才更新record与袋口角色；提交目标为当前board.target，plannedPocket属于下一球；临时2D退出比较必须包含计划袋。advanceStage在成功保存后invalidate+installQuestion，阶段0→1需保护本杆起身与新杆取景的先后/合并。
+- 六类固定题的本杆物理目标为ShotInput.targetBallName；三球第二角色为threeBallNext，K球第二角色另有ID。防守的physicalNodes/physicalKeys消费真实_球号，target取question.ballNumber对应的实际ID。
+- 解球允许母球先碰库；计划必须以目标ID提取，母球库不能触发起身。翻袋最终进袋优先于较早库事件。
+- UI现有各页open辅助部分走pro.route快捷入口；W3相机验收沿用两球W1的真实首页→分类→练习路径，并携带v63.cameraDiagnostics与v67.cameraBaseline。临时2D选袋使用真实屏幕袋口坐标。
+
+实施前再次核W2终态及当前文件，填写本批TP/范围，保留成绩、额度、首答、答案保护、题库、摆球权限、2D与示范恢复合同。测试以真实宿主和每页第一人称普通杆为据。
+
+## 继续只读核实的接线与回归入口
+
+- 六页普通worker均在完整prediction仍在场时构造Shot：Separation/Three/K/Bank/Kick/Defense。需要并行返回非持久化plan，放在pendingShot旁，成功保存时取走，保存重试保留，invalidate/oversized清除。示范worker另有同类型返回，不能全文件替换而误纳入自动起身。
+- 三球completedPlayback先等待repository写许可，然后才结算与advanceStage；installQuestion当前强制新杆TP。晚至杆末的计划须使用W2 settlement token，在新阶段安装后合并；不能先finish旧杆再另起新杆。早进袋的本杆起身独立保留。即时结果同样在保存成功后处理。
+- TeachingCameraHost.beginTeachingRollingCamera现只接automaticPlan，若三球需要杆末仲裁，应新增默认false的waitsForSettlement参数并只让三球按plan.time>=shot.duration启用；不更改其他页默认。
+- 三球selectPocket当前只保存record/角色皮革。接TeachingCameraDecisionState，完整输入包含当前题/阶段/计划袋和真实球形；resolvedAim取currentPlayerAim固定题杆向，不能选②袋后朝②球取景；installQuestion/invalidate/lifecycle清过期状态。
+- 准度calculate的完整result仍在，计划应随worker结果交回，不在主线程扫描全Recorder。play原有root wait(duration+0.2)改为逐球action完成屏障；保留isPractice/first attempt、保存失败、回放参数及结束恢复。
+
+已定位可复用测试真源：SeparationPracticeTests.MemoryRepository；ThreeBallPracticeTests.fixture和LocalThreeBallPracticeRepository内存容器；KBall/Bank/Kick/Defense各Memory…Repository与prepare(seed:31/7)；准度在SixTrainingUnifiedTests/V78AccuracyWriteTests（不是猜测的独立Accuracy UI文件）。现有原生UI文件六页各自存在；准度入口位于SixTrainingUnifiedUITests/P5_AngleTrainingUITests等。两球W1的真实首页导航与v79CameraState可作模式，不使用pro.route快捷入口代替逐页实操。
+
+此记录仅为W2等待期间的只读预核；W3生产文件未改，未运行W3验收。
+
+真实时钟测试设计：宿主测试使用实际SCNView/逐球action，不手工调用didApply冒充播放。可为ShotCameraTransitionPlayback增加只读锁内进度快照，测试读取已应用的各球仿真时间，比较plan阈值和FP/TP；请求后断言目标事件已到，结束后仅一次，并保留页面成绩/球序。该诊断仅在读取时复制，不改变调度或阈值。即时结果另走保存成功边界，不套动画时钟。实现与原生验证待W2闭合后开展。
+
+准度保存重试补核：retrySave目前直接play(lastPrediction)，因此普通cameraPlan必须与lastPrediction共同保留，初次保存失败不丢失，重试成功再交付；replayLastShot仍明确nil，不从recordedShot继承新普通杆请求。calculate开始invalidate时同时清理旧plan；成功结果先保留本次plan再经过保存边界。
+
+批内证据顺序：W2关闭后先增加各页真实击球/选择断言及前后原图采集，冻结未接线生产源码作为W3基线；基线队列运行期间实施本批接线，固定修复版再逐项复验。原图采集放在预期失败断言之前，保留实际第一人称终态，避免只有失败文本。两球已接线作为相邻回归。

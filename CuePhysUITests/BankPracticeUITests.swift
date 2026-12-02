@@ -174,8 +174,7 @@ final class BankPracticeUITests: XCTestCase {
                 let travel = ruler.frame.width > ruler.frame.height
                     ? CGVector(dx: -12, dy: 0) : CGVector(dx: 0, dy: -12)
                 print("BANK_CLOSEUP_CAPTURE \(view)-\(orientation.rawValue)")
-                start.press(forDuration: 0.1, thenDragTo: start.withOffset(travel),
-                    withVelocity: XCUIGestureVelocity(rawValue: 100), thenHoldForDuration: 12)
+                captureStationaryAimHold(ruler, name: "bank-" + view + "-" + String(orientation.rawValue), travel: travel)
                 XCTAssertTrue(node("aimCloseup.hud").waitForNonExistence(timeout: 3))
                 capture("bank-closeup-released-" + view + "-" + String(orientation.rawValue))
             }
@@ -279,13 +278,13 @@ final class BankPracticeUITests: XCTestCase {
     func testLastFreeQuestionRetryAndSummary() throws {
         open(animated: false, lastFree: true)
         app.buttons["bank.strike"].tap(); phase("result")
-        XCTAssertEqual(try probe()["quota"] as? Int, 15)
+        XCTAssertEqual(try probe()["quota"] as? Int, 5)
         XCTAssertEqual(try probe()["primary"] as? String, "查看总结")
         XCTAssertFalse(node("bank.summary").exists)
         app.buttons["bank.retry"].tap(); phase("aiming")
         app.buttons["bank.strike"].tap(); phase("result")
         XCTAssertEqual(try probe()["attempts"] as? Int, 1)
-        XCTAssertEqual(try probe()["quota"] as? Int, 15)
+        XCTAssertEqual(try probe()["quota"] as? Int, 5)
         capture("bank-last-free-result")
         app.buttons["bank.strike"].tap(); phase("summary")
         XCTAssertTrue(node("bank.summary").exists); capture("bank-summary")

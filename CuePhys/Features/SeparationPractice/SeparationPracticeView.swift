@@ -184,7 +184,7 @@ struct SeparationPracticeView: View {
 
     private func sidebarInformation(compact: Bool) -> some View {
         VStack(spacing: 0) {
-            sidebarMetric("题目", value: vm.record?.configuration.freePractice == true
+            sidebarMetric("题目", value: (vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
                 ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15",
                 identifier: "separation.questionInfo", compact: compact)
             sidebarGroupGap

@@ -84,7 +84,9 @@ final class AngleDynamicAssistUITests: XCTestCase {
     func testV80W5TwoBall() { verifyV80GeometricPage("twoBall") }
     func testV80W5ThreeBall() { verifyV80GeometricPage("threeBall") }
     func testV80W5KBall() { verifyV80GeometricPage("kBall") }
-    private func verifyV80GeometricPage(_ page: String) {
+    func testV81SeparationAtlasContinuousPower() { verifyV80GeometricPage("separationAngleAtlas", continuous: true) }
+    func testV81CushionAtlasContinuousPower() { verifyV80GeometricPage("cushionEnglishAtlas", continuous: true) }
+    private func verifyV80GeometricPage(_ page: String, continuous: Bool = false) {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         let atlas = page.hasSuffix("Atlas"), domain = UUID().uuidString
@@ -136,6 +138,20 @@ final class AngleDynamicAssistUITests: XCTestCase {
         tap(page + ".more"); reachableItem("menu.ghostBall", in: app).tap()
         XCTAssertEqual(app.buttons["menu.ghostBall.ring"].value as? String, "已选")
         XCTAssertEqual(app.buttons["menu.ghostBall.sphere"].value as? String, "已选")
+        if continuous {
+            tap("dailyClearance.menuClose")
+            let power = app.descendants(matching: .any).matching(identifier: "shotStage.powerBar").firstMatch
+            ready(power)
+            let before = power.value as? String
+            let start = power.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.6))
+            start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: -24)),
+                withVelocity: XCUIGestureVelocity(rawValue: 12), thenHoldForDuration: 0)
+            XCTAssertNotEqual(power.value as? String, before)
+            snap("v81-continuous-power")
+            start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: 24)),
+                withVelocity: XCUIGestureVelocity(rawValue: 150), thenHoldForDuration: 0.3)
+            snap("v81-reversed-power")
+        }
     }
 
     func testV80W4BeforeMenus() {
@@ -284,7 +300,15 @@ final class AngleDynamicAssistUITests: XCTestCase {
         verifyV80PhysicalPage(daily: false, powerOnly: true)
     }
 
-    private func verifyV80PhysicalPage(daily: Bool, powerOnly: Bool = false) {
+    func testV81DailyContinuousPreview() { verifyV80PhysicalPage(daily: true, continuous: true) }
+    func testV81ComposerContinuousPreview() { verifyV80PhysicalPage(daily: false, continuous: true) }
+
+    func testV81DailyFastReversePreview() { verifyV80PhysicalPage(daily: true, continuous: true, rapidReversal: true) }
+    func testV81DailyFullTrajectoryContinuity() {
+        verifyV80PhysicalPage(daily: true, continuous: true, rapidReversal: true, trajectoryDetail: 0)
+    }
+
+    private func verifyV80PhysicalPage(daily: Bool, powerOnly: Bool = false, continuous: Bool = false, rapidReversal: Bool = false, trajectoryDetail: Int = 2) {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .landscapeLeft
         let domain = UUID().uuidString
@@ -322,7 +346,7 @@ final class AngleDynamicAssistUITests: XCTestCase {
             let state = XCTAttachment(string: (diagnostics.value as? String ?? diagnostics.label) + "\n" + (controls.value as? String ?? controls.label))
             state.name = (a.name ?? "v80-capture") + "-state"; state.lifetime = .keepAlways; add(state)
         }
-        for dimension in ["2D", "3D"] {
+        for dimension in (rapidReversal ? ["2D"] : ["2D", "3D"]) {
             menu()
             let camera = reachableItem("freeplay.cameraMode", in: app)
             if camera.value as? String != dimension { camera.tap() }
@@ -332,7 +356,7 @@ final class AngleDynamicAssistUITests: XCTestCase {
             app.buttons["menu.ghostBall.sphere"].tap()
             snap(dimension + "-menu-both")
             close()
-            for aim in ["pocket", "free"] {
+            for aim in (rapidReversal ? ["free"] : ["pocket", "free"]) {
                 menu(); reachableItem("dailyClearance.aimModeMenu", in: app).tap()
                 app.buttons["dailyClearance.aim." + aim].tap(); close()
                 ready(more)
@@ -342,6 +366,52 @@ final class AngleDynamicAssistUITests: XCTestCase {
                 disc.coordinate(withNormalizedOffset: .init(dx: aim == "pocket" ? 0.92 : 0.08, dy: 0.5)).tap()
                 app.buttons["shotStage.spinEntry"].tap()
                 ready(more)
+                if continuous {
+                    menu(); reachableItem("dailyClearance.trajectoryMenu", in: app).tap()
+                    app.buttons["dailyClearance.trajectory.\(trajectoryDetail)"].tap(); close()
+                    snap(dimension + "-" + aim + "-continuous-before")
+                    for control in ["spinPad.disc", "shotStage.powerBar", "shotStage.aimWheel"] {
+                        let spin = control == "spinPad.disc"
+                        if spin {
+                            app.buttons["shotStage.spinEntry"].tap()
+                            app.buttons["回中"].tap()
+                            snap(dimension + "-" + aim + "-spin-reset")
+                        }
+                        let element = app.descendants(matching: .any).matching(identifier: control).firstMatch
+                        XCTAssertTrue(element.waitForExistence(timeout: 5))
+                        XCTAssertTrue(element.isHittable)
+                        let diagnostics = app.descendants(matching: .any).matching(identifier: "v63.cameraDiagnostics").firstMatch
+                        func deliveries() -> Int {
+                            (diagnostics.value as? String ?? "").split(separator: " ")
+                                .first { $0.hasPrefix("livePreviewDeliveries=") }
+                                .flatMap { Int($0.split(separator: "=").last ?? "") } ?? 0
+                        }
+                        let before = deliveries()
+                        let start = element.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+                        // SpinPadDragSession starts following only after the 52pt finger-clearance gate.
+                        let offset = spin ? CGVector(dx: 85, dy: -15) : CGVector(dx: 0, dy: -24)
+                        start.press(forDuration: 0.1, thenDragTo: start.withOffset(offset),
+                            withVelocity: XCUIGestureVelocity(rawValue: spin ? 24 : 12), thenHoldForDuration: 0)
+                        XCTAssertGreaterThan(deliveries(), before + 1, dimension + " " + aim + " " + control)
+                        if rapidReversal {
+                            let reverseBefore = deliveries()
+                            // Reverse quickly, pause with the finger held, then release.
+                            start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: -offset.dx, dy: -offset.dy)),
+                                withVelocity: XCUIGestureVelocity(rawValue: 150), thenHoldForDuration: 0.4)
+                            XCTAssertGreaterThan(deliveries(), reverseBefore, "Fast reverse must deliver: " + control)
+                        }
+                        if spin { app.buttons["shotStage.spinEntry"].tap() }
+                        snap(dimension + "-" + aim + "-continuous-" + control)
+                    }
+                    if dimension == "3D" {
+                        let overhead = app.buttons["shotCamera.temporaryTopDown"]
+                        ready(overhead); overhead.tap()
+                        snap(dimension + "-" + aim + "-temporary-overhead")
+                        overhead.tap()
+                        snap(dimension + "-" + aim + "-returned")
+                    }
+                    continue
+                }
                 if powerOnly {
                     menu(); reachableItem("dailyClearance.trajectoryMenu", in: app).tap()
                     app.buttons["dailyClearance.trajectory.2"].tap(); close()

@@ -207,7 +207,7 @@ struct TwoBallPracticeView: View {
 
     private var sidebarInformation: some View {
         TwoBallSidebarLayout {
-            sidebarMetric("题目", value: vm.record?.configuration.freePractice == true
+            sidebarMetric("题目", value: (vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
                 ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15",
                 identifier: "twoBall.questionInfo", compact: false)
             sidebarMetric("均分", value: displayedAverage.map { String(format: "%.1f", $0) } ?? "—",

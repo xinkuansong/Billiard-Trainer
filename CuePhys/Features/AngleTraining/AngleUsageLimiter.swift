@@ -16,28 +16,28 @@ final class AngleUsageLimiter: ObservableObject {
     }()
 
     // Scene training has independent daily allowances; prediction tools retain shared.
-    static let angleTraining = AngleUsageLimiter(namespace: "scene2D", limit: TrainingProject.ordinaryRoundCount)
-    static let aimPointTraining = AngleUsageLimiter(namespace: "aimPoint2D", limit: TrainingProject.ordinaryRoundCount)
-    static let accuracyTraining = AngleUsageLimiter(namespace: "accuracy2D", limit: TrainingProject.ordinaryRoundCount)
-    static let separationTraining = AngleUsageLimiter(namespace: "separationPractice2D", limit: TrainingProject.ordinaryRoundCount)
-    static let threeBallTraining = AngleUsageLimiter(namespace: "threeBallPractice2D", limit: TrainingProject.ordinaryRoundCount)
-    static let defenseTraining = AngleUsageLimiter(namespace: "defensePractice2D", limit: 15)
+    static let angleTraining = AngleUsageLimiter(namespace: "scene2D", limit: TrainingProject.ordinaryFreeDailyLimit)
+    static let aimPointTraining = AngleUsageLimiter(namespace: "aimPoint2D", limit: TrainingProject.ordinaryFreeDailyLimit)
+    static let accuracyTraining = AngleUsageLimiter(namespace: "accuracy2D", limit: TrainingProject.ordinaryFreeDailyLimit)
+    static let separationTraining = AngleUsageLimiter(namespace: "separationPractice2D", limit: TrainingProject.ordinaryFreeDailyLimit)
+    static let threeBallTraining = AngleUsageLimiter(namespace: "threeBallPractice2D", limit: TrainingProject.ordinaryFreeDailyLimit)
+    static let defenseTraining = AngleUsageLimiter(namespace: "defensePractice2D", limit: TrainingProject.ordinaryFreeDailyLimit)
     static let masseTraining = spatialLimiter("massePractice")
     static let jumpTraining = spatialLimiter("jumpPractice")
     private static func spatialLimiter(_ namespace: String) -> AngleUsageLimiter {
         #if DEBUG
         if let session = ProcessInfo.processInfo.environment["SPATIAL_TEST_SESSION"],
            let isolated = UserDefaults(suiteName: "spatialQuiz.tests." + session) {
-            return AngleUsageLimiter(defaults: isolated, namespace: namespace, limit: 15)
+            return AngleUsageLimiter(defaults: isolated, namespace: namespace, limit: TrainingProject.ordinaryFreeDailyLimit)
         }
         #endif
-        return AngleUsageLimiter(namespace: namespace, limit: 15)
+        return AngleUsageLimiter(namespace: namespace, limit: TrainingProject.ordinaryFreeDailyLimit)
     }
-    static let bankTraining = AngleUsageLimiter(namespace: "bankPractice2D", limit: 15)
-    static let kickTraining = AngleUsageLimiter(namespace: "kickPractice2D", limit: 15)
-    static let kBallTraining = AngleUsageLimiter(namespace: "kBallPractice2D", limit: 15)
-    static let twoBallTraining = AngleUsageLimiter(namespace: "twoBallPractice2D", limit: TrainingProject.ordinaryRoundCount)
-    static let multiBallTraining = AngleUsageLimiter(namespace: "multiBallPractice2D", limit: 3)
+    static let bankTraining = AngleUsageLimiter(namespace: "bankPractice2D", limit: TrainingProject.ordinaryFreeDailyLimit)
+    static let kickTraining = AngleUsageLimiter(namespace: "kickPractice2D", limit: TrainingProject.ordinaryFreeDailyLimit)
+    static let kBallTraining = AngleUsageLimiter(namespace: "kBallPractice2D", limit: TrainingProject.ordinaryFreeDailyLimit)
+    static let twoBallTraining = AngleUsageLimiter(namespace: "twoBallPractice2D", limit: TrainingProject.ordinaryFreeDailyLimit)
+    static let multiBallTraining = AngleUsageLimiter(namespace: "multiBallPractice2D", limit: TrainingProject.multiBall.freeDailyLimit)
     let limit: Int
     static func training(route: String) -> AngleUsageLimiter {
         if route == "massePractice" { return masseTraining }

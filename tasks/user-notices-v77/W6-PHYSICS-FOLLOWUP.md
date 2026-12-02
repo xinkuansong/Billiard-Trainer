@@ -1,0 +1,9 @@
+# 分离角最小速度密扫 · 独立回归发现
+
+2026-11-29，待定位；不属于v77提示/记录公式改动，不作为已修复项。
+
+扩大回归w6-unit02与缩小选择w6-unit03均在`SeparationPracticeTests.testMinimumSpeedDenseAuditLowTipCounterexampleAndAcceptedDistribution`第452行失败：minimumCenterSpeed=1.4275001，0.005步长密扫首次成功1.415，差0.0125001超过原0.011容差。已保留完整xcresult/log。unit02其他分离角方法38通过，1项需要外部grid manifest而原有主动跳过；不是全类通过。
+
+`SeparationQuestionGenerator.swift`与HEAD SHA均为c76c0268ce59b821ca8e2d8a5578bf6d5bd96b135b981956bd6a664b26e6f720，具体记录在w6-regression-audit01。该事实证明本轮未修改生成器，尚不能单凭此证明全部依赖的基线或根因。未改物理、未放宽断言、未用XCTSkip隐藏失败。
+
+下一步：只运行该方法冻结各seed的密扫轨迹与生成器搜索区间；用相同构建配置和冻结输入核对先前源码及依赖，区分算法区间遗漏与环境/配置状态。物理调整另立有界任务，不混入提示治理。

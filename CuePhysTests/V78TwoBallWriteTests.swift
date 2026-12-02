@@ -87,4 +87,53 @@ import SwiftData
         XCTAssertEqual(try ModelContext(container).fetchCount(FetchDescriptor<TrainingSession>()), 0)
         XCTAssertEqual(TrainingReadCommit.generation(in: container), 0)
     }
+
+    func testAutosaveWaitKeepsInputsEditableAndPersistsLatestDraft() async throws {
+        let suite = "held-draft-twoball-write-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let container = try ModelContainer(for: Schema(versionedSchema: QiuJiSchemaV7.self),
+            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container); context.autosaveEnabled = false
+        let repo = LocalTwoBallPracticeRepository(context: context, owner: owner, enqueue: { _, _ in })
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite, limit: 15)
+        limiter.isPremium = true
+        let vm = TwoBallPracticeViewModel(is3D: false, limiter: limiter, defaults: defaults)
+        vm.attach(repository: repo)
+        let prepared = try TwoBallQuestionPreparer.prepare(.init(), seed: 31)
+        vm.start(.init(), prepared: prepared)
+        try await eventually { vm.record != nil && !vm.isBusy }
+        try await eventually { vm.canAdjust }
+        let question = vm.record?.current?.id
+        let held = expectation(description: "storage occupied"), release = DispatchSemaphore(value: 0)
+        defer { release.signal(); vm.ownerChanged() }
+        let blocker = Task.detached {
+            try await TrainingWriteAdmission.perform(in: container, priority: .background) {
+                held.fulfill(); XCTAssertEqual(release.wait(timeout: .now() + 15), .success)
+            }
+        }
+        await fulfillment(of: [held], timeout: 5)
+        vm.velocity = 2.5
+        // Wait for the real debounce and admission request, not a guessed delay.
+        try await eventually { TrainingWriteAdmission.queuedCount(in: container) == 1 }
+        XCTAssertTrue(vm.canAdjust, "An autosave must not disable a held instrument")
+        XCTAssertFalse(vm.isBusy)
+        vm.velocity = 3.25
+        vm.setSpin(0.15, 0.1)
+        XCTAssertEqual(vm.velocity, 3.25, accuracy: 0.0001)
+        XCTAssertEqual(vm.input.spinX, 0.15, accuracy: 0.001)
+        XCTAssertEqual(vm.input.spinY, 0.1, accuracy: 0.001)
+        let expectedInput = vm.input
+        XCTAssertTrue(vm.canAdjust)
+        XCTAssertEqual(vm.record?.current?.id, question)
+        let before = TrainingReadCommit.generation(in: container)
+        release.signal(); try await blocker.value
+        try await eventually { TrainingReadCommit.generation(in: container) > before }
+        let restored = try XCTUnwrap(repo.resumable(is3D: vm.is3D))
+        XCTAssertEqual(restored.draftInput, expectedInput)
+        XCTAssertEqual(restored.current?.id, question)
+        XCTAssertTrue(restored.attempts.isEmpty)
+        XCTAssertEqual(limiter.questionsUsedToday, 0)
+    }
 }

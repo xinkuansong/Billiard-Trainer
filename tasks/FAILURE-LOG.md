@@ -2771,6 +2771,8 @@ v73.7两答题页全部dashed:false且到滚动才画线，未沿既有自由页
 
 已应用至：table-page-adaptation技能FL-294，统一规范TP22，UI-IMPLEMENTATION-SPEC本轮Changelog。
 
+FL-294补充（2026-12-02）：v81固定亮度用户确认改善，但输入方向线与物理线交替仍导致抖动。回归还发现full/minimal原始值误认，撤回对应模式结论，改具名枚举并分别复验；保留失败与构建失败输出。已回填球桌技能、TP15及反馈记录。
+
 ### FL-295 · 隐藏占位仍须核查父容器无障碍语义（2026-11-27）
 
 v75平面回归发现主动作列尺寸占位及相机列顶部空白暴露未标记Other；子视图accessibilityHidden未阻止容器独立暴露。两个共用列补accessibilityElement(children:.contain)，保留真实按钮子项。未放宽audit、不改布局/动作；初次27方法中1失败，复验2D与角度通过、3D发现第二占位，最终3D完整合同通过。证据tasks/table-line-width-v75/W2/RESULTS.md。规范回填测试角色规则：装饰占位隐藏需同时核容器树与真实按钮可达性。
@@ -2912,3 +2914,28 @@ FL-309补充（W3 r5）：三球原等待失败已复验通过；准度正式2D�
 - 源码复核：卡片按钮写偏好后调用applyPagePreferences，而此函数在controller.isPlaying时直接return，显式用户操作也被吞掉。控制器setCameraMode本身支持播放期换维且不改播放状态。
 - 最小修正：按钮持久明确next后直接setCameraMode(next)；被动偏好刷新继续等待。测试首轮通过真实按钮建立2D→3D，重进断言记忆3D/旧播放已取消，播放及暂停时分别断言实际维度值和杆边界状态。r5 iPad三项详情原生复验通过，最终标准手机r8三项同源再次通过。
 - 规则补充：显式操作与被动同步不能共用无差别busy退出；页面状态迁移后测试应先建立已知前提，持久重进按现行规范断言，不靠测试执行顺序。
+
+
+## FL-320 · 原生视觉诊断夹具先校验项目坐标域（2026-12-02）
+
+- 现象：3D假想球提亮补充诊断的多球规划无法获得完整预测；native-r5至r8保留失败原件，不计作球体可见态通过。生产材质未变。
+- 根因：新建CanvasPoint夹具时将短边归一化坐标误当0～1，两个球的y为0.7/0.8，超过项目0～0.5域；未先加载几何技能并验证球心边界，导致反复在求解参数上排查。
+- 修正：按正式坐标转换核验长短边、安全半径及两球间距，再验证实际求解、首碰与控制器显示资格。夹具数值证明存output/ghost-visibility-20261202/fixture-geometry.json；诊断类型转换错误r9也保留，最终r10有效首碰及可见态1/1通过，见GHOST-VISIBILITY-RESULTS-20261202.md。
+- 已应用至：geometry-spatial-reasoning技能的FL-320条款及本次诊断前置断言。不得以无解图、球名或菜单勾选代替合法可见态证据。
+
+## FL-321 · 连续展示推广须同步核对旧断言和冻结测试输入（2026-12-02）
+
+- v81.4扩展验证发现四类测试前提：旧迁移key已按现行归档规则退役；恢复字段使迁移后Shot不等同迁移前编码；async测试中的同步wait阻塞主actor交付；冻结副本漏带编排素材及原生定位仍引用已移除的silu.status。原失败保留，不计为应用通过。
+- 处理：先用改前Spatial VM/测试复现旧key失败，对照既有migrateRecoveredBoard并独立保留原input/paths/after；等待改为异步；按源码路径补原素材并哈希；原生只在旧信息区确实存在时避开其frame。
+- 显示合同时序改变后，旧“pending即隐藏”断言改为同物理快照可展示、当前出杆仍禁用，保留物理位置、最新输入及考核答案门槛；不能只删失败断言。范围与逐轮结果见[跨场景记录](trajectory-continuity-v81/EXPANSION-RESULTS.md)。
+
+FL-321 / v82补充（2026-12-02）：相机回归的旧用例仍要求全部轨迹叠加freeAimPreview，54/55中的唯一失败。改前生产代码复现同一12处断言；按v81单一方向线合同改为minimal/full×辅助显示/隐藏四态，保留相机/杆姿/末班车检查并比较四态机位一致。原失败和复验分别留于camera-aim-continuity-v82。
+
+
+## FL-322 · 可取消纹理预加载不能把后台 GPU 拒绝变成致命崩溃（2026-12-03）
+
+- 现场：iPhone / Xcode Thread 8 `com.qiuji.table-assets`，WoodCoat_Wood 在纹理 load catch 的 preconditionFailure 截停；控制台明确 `BackgroundExecutionNotPermitted`。
+- 根因：缓存初始硬编码前台，且只在 didEnterBackground 后取消；预加载通过正式必需资源的致命访问器处理可恢复 GPU 错误。
+- 修复：按实际活跃状态初始化，willResignActive 提前取消并排空当前阶段，预加载走可抛错缓存入口，失败不缓存、不标已热、下次活跃可重试。
+- 状态：r2完整构建及7/7定向测试通过、0失败/跳过；r1新增测试UInt→Int编译失败保留，0项执行。三个恢复首页原图已核，真机修复版未安装。完整证据见 [记录](startup-gpu-20261203/RESULTS.md)。
+- 已应用至：.cursor/rules/55-test-engineer.mdc FL-322、UI-IMPLEMENTATION-SPEC Changelog。

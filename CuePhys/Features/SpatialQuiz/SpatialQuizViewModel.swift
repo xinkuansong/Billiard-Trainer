@@ -256,7 +256,7 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
         draftSave=Task { [weak self] in
             do { try await Task.sleep(for:.milliseconds(180)) } catch { return }
             guard let self,!Task.isCancelled,self.record?.ownerKey==owner,self.record?.current.id==id else { return }
-            self.saveDraft()
+            self.saveDraft(blocksInteraction: false)
         }
     }
     func setSpin(_ x:Double,_ y:Double) {
@@ -264,19 +264,15 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
         updateInput { $0.spinX=x*scale;$0.spinY=y*scale }
     }
     func nudgeAim(_ degrees:Float) {
-        guard canAdjust else { return }
+        guard canAdjust, degrees.isFinite, degrees != 0 else { return }
         let update = { self.updateInput { $0.yaw += Double(degrees) * .pi / 180 } }
-        guard let rig=scene.cameraRig,rig.usesP01Camera else { update();return }
-        if rig.overviewControlSelected, let cue = scene.cueBallNode {
-            rig.followP01TableAim(cue:cue.position,
-                aim:SpatialQuizPhysics.Input(yaw:input.yaw + Double(degrees) * .pi / 180,
-                    speed:input.speed,spinX:input.spinX,spinY:input.spinY,elevation:input.elevation).aim,
-                fallbackStrike:{ cue.position },updateCue:update)
-            return
-        }
-        _ = rig.updateP01TargetCue(resolved:true,align:true,
-            preservePose:rig.twoViewOwnerIsManual && rig.playerView == .thirdPerson,
-            animated:false,update:update)
+        guard let rig=scene.cameraRig,rig.usesP01Camera,
+              let cue=scene.cueBallNode,!cue.isHidden else { update();return }
+        let aim=SpatialQuizPhysics.Input(yaw:input.yaw + Double(degrees) * .pi / 180,
+            speed:input.speed,spinX:input.spinX,spinY:input.spinY,elevation:input.elevation).aim
+        rig.followP01TableAim(cue:cue.position,aim:aim,
+            preservingObservation:rig.preservesP01RulerObservation,
+            fallbackStrike:{ cue.position },updateCue:update)
     }
 
     func nudgeElevation(_ delta:Float) {
@@ -314,9 +310,12 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
             }
         } else { scene.hideCueStick(preservingStrikeAccess:true) }
     }
-    private func saveDraft() {
+    private func saveDraft(blocksInteraction: Bool = true) {
         if let repository = session?.repository, !repository.hasTrainingWriteAccess {
-            submitWrite { [weak self] in guard let self else { return }; self.saveDraft() }; return
+            let token = generation
+            writes.submit(using: repository, blocksInteraction: blocksInteraction,
+                isCurrent: { [weak self] in self?.generation == token }) { [weak self] in self?.saveDraft() }
+            return
         }
         guard session?.canAdjust == true else { return }
         do { try session?.updateDraft(input) } catch { report(error,stage:"draft",text:"调整未能保存，请重试。") }
@@ -549,6 +548,7 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
         ordinaryCameraPlan=nil
         scene.cameraRig?.ordinaryShotCameraPlayback?.cancel()
         if writes.isWaiting { writes.cancel() }
+        else { writes.cancelCheckpoints() }
         let wasCalculating=session?.activity == .calculating
         generation=UUID();cancellation?.cancel();cancellation=nil;work?.cancel();work=nil
         audioItems.forEach { $0.cancel() };audioItems=[]

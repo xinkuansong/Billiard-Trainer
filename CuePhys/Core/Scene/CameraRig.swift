@@ -70,6 +70,9 @@ final class CameraRig: ObservableObject {
     @discardableResult
     private func selectP01(_ view: P01CameraMotion.View, animated: Bool, shot: P01CameraMotion.Shot? = nil, resetThirdPerson: Bool = false,
                            turnPace: P01CameraMotion.TurnPace? = nil) -> Bool {
+        // A next-shot selection may also stand the player up. Keep the same
+        // height/radial/pitch/lens speed policy as the manual third-person button.
+        let turnPace = p01Camera?.playerViewTurnPace(to: view, requested: turnPace)
         p01CueDrag = nil
         pendingP01View = (view, resetThirdPerson, shot)
         prepareP01Recording()
@@ -1080,7 +1083,7 @@ final class CameraRig: ObservableObject {
         }
         let dx = aim.x / length, dz = aim.z / length
         let alongShaft: Float = 0.90
-        let eyeGap: Float = 0.13
+        let eyeGap = P01CameraMotion.firstPersonEyeGap
         let horizontal = view == .firstPerson ? alongShaft * cos(elevation) : 1.65
         let eyeY = view == .firstPerson
             ? strike.y + alongShaft * sin(elevation) + eyeGap
@@ -1264,7 +1267,7 @@ final class CameraRig: ObservableObject {
             guard !temporaryTopDownActive, !presentsTopDown else { return }
             prepareP01(cue: cue, aim: aim)
             p01Input(.init(time: p01Time, kind: .aim, shot: p01Shot(cue: cue, strike: strike, aim: aim)))
-            syncP01Selection(); return
+            syncP01Selection(onlyPublishingChanges: true); return
         }
         guard usesSimpleCueCamera, !mergedGlobalActive, !temporaryTopDownActive else { return }
         twoViewShotReference = (cue, aim)
@@ -1290,9 +1293,17 @@ final class CameraRig: ObservableObject {
     /// Update the displayed shaft first, then send its actual contact and elevation
     /// as the only camera input for this free-aim table gesture sample.
     func followP01TableAim(cue: SCNVector3, aim: SCNVector3,
+                          preservingObservation: Bool = false,
                           fallbackStrike: () -> SCNVector3, updateCue: () -> Void) {
         guard usesP01Camera, !p01ShotFrozen, !temporaryTopDownActive, !presentsTopDown else {
             updateCue()
+            return
+        }
+        // Spatial rulers retain an explicitly observed side view. Along-cue
+        // input still uses one live aim sample, never a new target selection.
+        if preservingObservation {
+            _ = updateP01TargetCue(resolved: true, align: true, preservePose: true,
+                                   animated: false, update: updateCue)
             return
         }
         let resolved = collectP01CuePose(during: updateCue)
@@ -1304,6 +1315,13 @@ final class CameraRig: ObservableObject {
         prepareP01(cue: SCNVector3(shot.cue), aim: SCNVector3(shot.aim))
         p01Input(.init(time: p01Time, kind: .aim, shot: shot))
         syncP01Selection(onlyPublishingChanges: true)
+    }
+
+    /// Spatial pages let the ruler adjust the shot while inspecting it from
+    /// the side. Overview explicitly returns to aim, as it did before.
+    var preservesP01RulerObservation: Bool {
+        !overviewControlSelected && (preservesP01SideView
+            || (twoViewOwnerIsManual && playerView == .thirdPerson))
     }
 
     /// The scene may draw a geometric preview, but only the resolved shaft can
@@ -1420,7 +1438,9 @@ final class CameraRig: ObservableObject {
             clearanceLift: p01Camera?.state.firstPersonClearanceLift, shot: shot,
             preservesVisiblePose: preservesVisiblePose, turnPace: paced ? pace : nil))
         p01Revision &+= 1
-        syncP01Selection()
+        // Retained observation has no new camera motion to announce. Real target
+        // transitions keep their notification, including the unchanged first pose.
+        syncP01Selection(onlyPublishingChanges: preservesVisiblePose)
         applyP01Pose()
         traceV74("target")
         return preservesVisiblePose ? .preserved : .aligned

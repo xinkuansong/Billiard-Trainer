@@ -19,14 +19,10 @@ import SceneKit
 @MainActor
 final class AdjustmentDraftLayerTests: XCTestCase {
 
-    private func waitForIdle(_ isComputing: @escaping () -> Bool, timeout: TimeInterval = 45) {
-        let exp = expectation(description: "idle")
-        func poll() {
-            if !isComputing() { exp.fulfill(); return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { poll() }
-        }
-        poll()
-        wait(for: [exp], timeout: timeout)
+    private func waitForIdle(_ isComputing: @escaping () -> Bool, timeout: TimeInterval = 45) async throws {
+        let deadline = Date().addingTimeInterval(timeout)
+        while isComputing(), Date() < deadline { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertFalse(isComputing(), "Latest prediction did not settle")
     }
 
     private func assertShotEqual(_ a: PlannedShot, _ b: PlannedShot, _ label: String,
@@ -40,7 +36,7 @@ final class AdjustmentDraftLayerTests: XCTestCase {
 
     // MARK: - Silu
 
-    func test_silu_adjustDraft_doesNotMutateCatalog_andCycleRestoresOriginal() {
+    func test_silu_adjustDraft_doesNotMutateCatalog_andCycleRestoresOriginal() async throws {
         let vm = SiluTrainerViewModel()
         vm.setupScene()
         vm.activeTool = .region
@@ -50,7 +46,7 @@ final class AdjustmentDraftLayerTests: XCTestCase {
         XCTAssertTrue(vm.hasConstraint)
 
         vm.solve()
-        waitForIdle({ vm.isComputing })
+        try await waitForIdle({ vm.isComputing })
         guard !vm.solutions.isEmpty, let catalog0 = vm.currentSolution else {
             return XCTFail("Silu 真实求解应产出解")
         }
@@ -64,15 +60,22 @@ final class AdjustmentDraftLayerTests: XCTestCase {
         let tweakV = min(catalogShot.velocity + 0.4, 5.0)
         // Burst while the first real prediction is still in flight. The final
         // complete intent must win without changing the immutable catalog.
+        vm.adjustmentDelayForTesting = 0.1
+        let deliveriesBefore = vm.adjustmentDeliveriesForTesting
         for i in 0..<30 {
             vm.adjustCurrentSolution(velocity: 2 + Double(i) / 100,
                                      spinX: Double(i) / 200, spinY: -Double(i) / 200)
+            XCTAssertTrue(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" && $0.opacity == 1 })
+            XCTAssertFalse(vm.canStrike)
+            try await Task.sleep(for: .milliseconds(15))
+            XCTAssertEqual(vm.velocity, 2 + Double(i) / 100)
         }
+        XCTAssertGreaterThan(vm.adjustmentDeliveriesForTesting, deliveriesBefore + 1)
         vm.adjustCurrentSolution(velocity: tweakV, spinX: tweakSX, spinY: tweakSY)
         vm.adjustCurrentSolution(spinX: tweakSX)
         vm.adjustCurrentSolution(spinY: tweakSY)
         vm.adjustCurrentSolution(velocity: tweakV)
-        waitForIdle({ vm.isComputing })
+        try await waitForIdle({ vm.isComputing })
 
         // 1) Catalog immutable.
         XCTAssertTrue(vm.solutions.indices.contains(idx))
@@ -108,7 +111,7 @@ final class AdjustmentDraftLayerTests: XCTestCase {
         XCTAssertEqual(vm.velocity, catalogShot.velocity, accuracy: 1e-9)
     }
 
-    func test_silu_furtherAdjust_basesOnDraft() {
+    func test_silu_furtherAdjust_basesOnDraft() async throws {
         let vm = SiluTrainerViewModel()
         vm.setupScene()
         vm.activeTool = .region
@@ -116,18 +119,18 @@ final class AdjustmentDraftLayerTests: XCTestCase {
         vm.toolDrag(startNormalized: CanvasPoint(x: 0.34, y: 0.24),
                     currentNormalized: CanvasPoint(x: 0.56, y: 0.40), ended: true)
         vm.solve()
-        waitForIdle({ vm.isComputing })
+        try await waitForIdle({ vm.isComputing })
         guard !vm.solutions.isEmpty else { return XCTFail("Silu 应有解") }
 
         let catalogShot = vm.solutions[vm.currentIndex].shot
         vm.adjustCurrentSolution(spinX: 0.20)
-        waitForIdle({ vm.isComputing })
+        try await waitForIdle({ vm.isComputing })
         guard let draft1 = vm.currentSolution else { return XCTFail("首次微调应有草稿") }
         XCTAssertEqual(draft1.shot.spinX, 0.20, accuracy: 1e-9)
 
         let v2 = min(catalogShot.velocity + 0.5, 5.0)
         vm.adjustCurrentSolution(velocity: v2)
-        waitForIdle({ vm.isComputing })
+        try await waitForIdle({ vm.isComputing })
         // Second tweak keeps prior draft spinX.
         guard let draft2 = vm.currentSolution else { return XCTFail("二次微调应有草稿") }
         XCTAssertEqual(draft2.shot.spinX, 0.20, accuracy: 1e-9)
@@ -137,7 +140,7 @@ final class AdjustmentDraftLayerTests: XCTestCase {
 
     // MARK: - PlanThree
 
-    func test_planThree_adjustDraft_doesNotMutateCatalog_andCycleRestoresOriginal() {
+    func test_planThree_adjustDraft_doesNotMutateCatalog_andCycleRestoresOriginal() async throws {
         let vm = PlanThreeViewModel()
         vm.setupScene()
         // Same pot-only board as PlanThreeSectorSolverTests (known solvable via coarse grid).
@@ -184,15 +187,22 @@ final class AdjustmentDraftLayerTests: XCTestCase {
         let tweakV = min(catalogShot.velocity + 0.3, 5.0)
         // Burst while the first real prediction is still in flight. The final
         // complete intent must win without changing the immutable catalog.
+        vm.adjustmentDelayForTesting = 0.1
+        let deliveriesBefore = vm.adjustmentDeliveriesForTesting
         for i in 0..<30 {
             vm.adjustCurrentSolution(velocity: 2 + Double(i) / 100,
                                      spinX: Double(i) / 200, spinY: -Double(i) / 200)
+            XCTAssertTrue(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" && $0.opacity == 1 })
+            XCTAssertFalse(vm.canStrike)
+            try await Task.sleep(for: .milliseconds(15))
+            XCTAssertEqual(vm.velocity, 2 + Double(i) / 100)
         }
+        XCTAssertGreaterThan(vm.adjustmentDeliveriesForTesting, deliveriesBefore + 1)
         vm.adjustCurrentSolution(velocity: tweakV, spinX: tweakSX, spinY: tweakSY)
         vm.adjustCurrentSolution(spinX: tweakSX)
         vm.adjustCurrentSolution(spinY: tweakSY)
         vm.adjustCurrentSolution(velocity: tweakV)
-        waitForIdle({ vm.isComputing })
+        try await waitForIdle({ vm.isComputing })
 
         assertShotEqual(vm.solutions[idx].shot, catalogShot, "PlanThree catalog after adjust")
         XCTAssertEqual(vm.solutions[idx].summary, catalogSummary)

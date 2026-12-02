@@ -66,7 +66,7 @@ struct SceneTrainingSettings<Batch>: View {
             }
             Section("练习说明") { explanation(practiceInstructions) }
             Section {
-                BTTrainingModePicker(count: TrainingProject.ordinaryRoundCount, isPremium: subscription.isPremium, freePractice: Binding(get: { draft.freePractice }, set: { requested in
+                BTTrainingModePicker(project: TrainingProject.from(route: route) ?? .angle, isPremium: subscription.isPremium, remainingToday: limiter.remainingToday, freePractice: Binding(get: { draft.freePractice }, set: { requested in
                     if requested && !subscription.isPremium {
                         pendingFreePractice = true; showSubscription = true
                     }
@@ -97,12 +97,6 @@ struct SceneTrainingSettings<Batch>: View {
                 }
             }
             if showsReferenceSpin { spinSection }
-            if !subscription.isPremium {
-                Section {
-                    explanation("今日剩余 \(limiter.remainingToday) 题，2D与3D共用")
-                        .font(.btCaption).foregroundStyle(.btTextSecondary)
-                }
-            }
             Section(usesFirstShotConditions ? "第一杆角度范围" : "角度范围") {
                 ForEach(angleRangeDisplayOrder) { range in
                     Button { SceneTrainingConfiguration.toggle(range, random: .mixed, in: &draft.angleSelection) } label: {

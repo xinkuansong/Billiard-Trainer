@@ -115,6 +115,28 @@ final class SpatialQuizUITests: XCTestCase {
         scene.coordinate(withNormalizedOffset:.init(dx:0.40,dy:0.30)).press(forDuration:0.1,
             thenDragTo:scene.coordinate(withNormalizedOffset:.init(dx:0.57,dy:0.30)))
     }
+    func testV82ThreeSpatialPagesContinuousRulerInBothAimViews() throws {
+        for (title,id) in [("扎杆与跳球","masseJump"),("扎杆练习","massePractice"),("跳球练习","jumpPractice")] {
+            open(title,id:id,reference:false,search:false,extra:["-masseJump.probe"])
+            for view in ["thirdPerson","firstPerson"] {
+                let button=element("shotCamera."+view);ready(button);button.tap();camera(view)
+                let direction=element(id+".aimWheel");ready(direction)
+                let initial=try XCTUnwrap(probe(id)["yaw"] as? Double), before=cameraEye()
+                let start=direction.coordinate(withNormalizedOffset:.init(dx:0.5,dy:0.65))
+                let end=direction.coordinate(withNormalizedOffset:.init(dx:0.5,dy:0.35))
+                start.press(forDuration:0.1,thenDragTo:end,withVelocity:.init(rawValue:15),thenHoldForDuration:0.1)
+                wait(id) { $0["yaw"] as? Double != initial }
+                condition("Along-cue camera must follow the ruler") { zip(self.cameraEye(),before).contains { abs($0-$1)>0.00001 } }
+                capture("v82-"+id+"-"+view+"-forward")
+                let forward=try XCTUnwrap(probe(id)["yaw"] as? Double)
+                end.press(forDuration:0.1,thenDragTo:start,withVelocity:.init(rawValue:120),thenHoldForDuration:0.1)
+                wait(id) { $0["yaw"] as? Double != forward }
+                capture("v82-"+id+"-"+view+"-reverse")
+            }
+            app.terminate()
+        }
+    }
+
     func testThreeSpatialPagesDragOnlyObservesAndRulerKeepsSideCamera() throws {
         recordsV79SideCamera=true
         defer { recordsV79SideCamera=false }
@@ -268,8 +290,7 @@ final class SpatialQuizUITests: XCTestCase {
                 let wheel=element(id+".aimWheel");ready(wheel)
                 FileHandle.standardOutput.write(Data("SPATIAL_CLOSEUP_HOLD \(id)-\(enabled ? "enabled":"disabled")\n".utf8))
                 let start=wheel.coordinate(withNormalizedOffset:.init(dx:0.5,dy:0.5))
-                start.press(forDuration:0.1,thenDragTo:start.withOffset(.init(dx:0,dy:enabled ? 2:-2)),
-                    withVelocity:.slow,thenHoldForDuration:8)
+                captureStationaryAimHold(wheel, name: id + "-closeup-\(enabled)", travel: .init(dx: 0, dy: enabled ? 2 : -2))
                 XCTAssertFalse(element("aimCloseup.hud").exists,"Release must hide the shared loupe")
                 capture(id+"-closeup-released-\(enabled)")
             }
@@ -371,34 +392,34 @@ final class SpatialQuizUITests: XCTestCase {
         let data=try JSONSerialization.data(withJSONObject:value,options:[.prettyPrinted,.sortedKeys])
         let a=XCTAttachment(data:data,uniformTypeIdentifier:"public.json");a.name=name;a.lifetime = .keepAlways;add(a)
     }
-    func testBothModesFifteenthAnswerQuotaAndPurchaseCancellation() throws {
+    func testBothModesFifthAnswerQuotaAndPurchaseCancellation() throws {
         for (title,id,theme) in [("扎杆练习","massePractice","Dark"),("跳球练习","jumpPractice","Light")] {
             open(title,id:id,reference:false,miss:true,search:false,premium:false,extra:["-v54.force"+theme],beforeStart:{
-                let free=self.app.buttons["持续练习"];self.ready(free);free.tap()
+                let free=self.app.buttons["解锁 Pro"];self.ready(free);free.tap()
                 let close=self.element("subscription.close");self.ready(close);close.tap()
-                self.ready(self.app.buttons["15题"])
-                XCTAssertTrue(self.app.buttons["15题"].isSelected)
+                XCTAssertTrue(self.app.staticTexts["每日 5 题"].waitForExistence(timeout: 10))
+                XCTAssertFalse(self.app.buttons["15题"].exists)
                 self.capture(id+"-purchase-cancel-"+theme)
             })
             XCTAssertEqual(probe(id)["quotaUsed"] as? Int,0)
-            for number in 1...15 {
+            for number in 1...5 {
                 ready(element(id+".strike"));element(id+".strike").tap()
                 wait(id) { $0["phase"] as? String == "result" && $0["activity"] as? String == "idle" }
                 XCTAssertEqual(probe(id)["attempts"] as? Int,number)
                 XCTAssertEqual(probe(id)["quotaUsed"] as? Int,number)
-                if number<15 { element(id+".strike").tap();wait(id) { $0["phase"] as? String == "aiming" } }
+                if number<5 { element(id+".strike").tap();wait(id) { $0["phase"] as? String == "aiming" } }
             }
-            capture(id+"-fifteenth-result")
+            capture(id+"-fifth-result")
             XCTAssertEqual(element(id+".strike").label,"查看总结")
             element(id+".retry").tap();wait(id) { $0["phase"] as? String == "aiming" }
             element(id+".strike").tap();wait(id) { $0["phase"] as? String == "result" && $0["activity"] as? String == "idle" }
-            XCTAssertEqual(probe(id)["attempts"] as? Int,15);XCTAssertEqual(probe(id)["quotaUsed"] as? Int,15)
-            element(id+".strike").tap();ready(element(id+".summary"));capture(id+"-fifteenth-summary")
+            XCTAssertEqual(probe(id)["attempts"] as? Int,5);XCTAssertEqual(probe(id)["quotaUsed"] as? Int,5)
+            element(id+".strike").tap();ready(element(id+".summary"));capture(id+"-fifth-summary")
             ready(app.buttons["重新开始"]);app.buttons["重新开始"].tap()
             ready(element(id+".start"));element(id+".start").tap()
             ready(element("subscription.close"));element("subscription.close").tap()
             ready(element("training.settingsCancel"));element("training.settingsCancel").tap()
-            XCTAssertEqual(probe(id)["attempts"] as? Int,15);XCTAssertEqual(probe(id)["quotaUsed"] as? Int,15)
+            XCTAssertEqual(probe(id)["attempts"] as? Int,5);XCTAssertEqual(probe(id)["quotaUsed"] as? Int,5)
             app.terminate()
         }
     }

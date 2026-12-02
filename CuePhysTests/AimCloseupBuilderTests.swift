@@ -374,6 +374,12 @@ final class AimPointCloseupLifecycleTests: XCTestCase {
             else { vm.setAimWheelDragging(true) }
             vm.nudgeAim(byDegrees: 0)
             XCTAssertNotNil(vm.closeupSnapshot)
+            let snapshot = try XCTUnwrap(vm.closeupSnapshot)
+            XCTAssertNotNil(snapshot.shotDirection, "Quiz owns the actual submitted/input direction")
+            let aligned = try XCTUnwrap(snapshot.alignedToShot())
+            let incoming = try XCTUnwrap(aligned.aimLine)
+            XCTAssertLessThan(incoming.start.x, incoming.end.x, "Local +X draws upward from the cue")
+            XCTAssertEqual(incoming.start.y, incoming.end.y, accuracy: 0.00001)
             try await Task.sleep(for: .milliseconds(450))
             XCTAssertNotNil(vm.closeupSnapshot)
             if table { vm.setAimTableDragging(false) }

@@ -13,11 +13,19 @@ enum TableSurfaceTextures {
         cacheLock.lock(); defer { cacheLock.unlock() }; textures.removeAll()
     }
     private static func texture(_ name: String) -> MTLTexture {
+        do { return try cachedTexture(name) }
+        catch { preconditionFailure("Cannot load table surface texture \(name): \(error)") }
+    }
+
+    /// Speculative warm-up must propagate GPU errors instead of terminating the
+    /// app. A failed load never enters the cache, so foreground entry can retry.
+    static func cachedTexture(_ name: String,
+                              loader: (String) throws -> MTLTexture = load) throws -> MTLTexture {
         cacheLock.lock(); defer { cacheLock.unlock() }
         if let cached = textures[name] { return cached }
         // MetalKit and the readback can create autoreleased intermediates. Keep
         // only the final immutable texture when this individual load completes.
-        let value = autoreleasepool { load(name) }
+        let value = try autoreleasepool { try loader(name) }
         textures[name] = value; return value
     }
 
@@ -27,10 +35,11 @@ enum TableSurfaceTextures {
         material.setValue(SCNMaterialProperty(contents: woodRoughness), forKey: "woodCoatRoughness")
     }
 
-    private static func load(_ name: String) -> MTLTexture {
+    static func load(_ name: String) throws -> MTLTexture {
         guard let device = MTLCreateSystemDefaultDevice(),
               let url = Bundle.main.url(forResource: name, withExtension: "png") else {
-            preconditionFailure("Missing table surface texture: \(name)")
+            throw NSError(domain: "TableSurfaceTextures", code: 2,
+                          userInfo: [NSLocalizedDescriptionKey: "Missing device or table surface texture: \(name)"])
         }
         do {
             let original = try MTKTextureLoader(device: device).newTexture(URL: url, options: [
@@ -41,7 +50,9 @@ enum TableSurfaceTextures {
             texture.label = name
             return texture
         } catch {
-            preconditionFailure("Cannot load table surface texture \(name): \(error)")
+            throw NSError(domain: "TableSurfaceTextures", code: 3,
+                          userInfo: [NSLocalizedDescriptionKey: "Cannot load table surface texture \(name): \(error)",
+                                     NSUnderlyingErrorKey: error])
         }
     }
 

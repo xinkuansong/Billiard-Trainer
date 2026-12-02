@@ -5169,7 +5169,7 @@ final class DailyShotCameraTests: XCTestCase {
                 let shaft = stick.rootNode.convertPosition(SCNVector3(0, 0, 0.9), to: nil)
                 XCTAssertEqual(eye.x, shaft.x, accuracy: 0.0001)
                 XCTAssertEqual(eye.z, shaft.z, accuracy: 0.0001)
-                XCTAssertEqual(eye.y - shaft.y, 0.13, accuracy: 0.0001)
+                XCTAssertEqual(eye.y - shaft.y, 0.05, accuracy: 0.0001)
                 XCTAssertLessThan(pose.pitch, 0)
             }
         }

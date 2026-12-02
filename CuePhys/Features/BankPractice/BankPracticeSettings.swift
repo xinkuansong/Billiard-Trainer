@@ -37,7 +37,7 @@ struct BankPracticeSettings: View {
         Form {
             PracticeRecoverySection(issue: recoveryIssue, onRetry: onRetryRecovery)
             Section("训练模式") {
-                BTTrainingModePicker(count: 15, isPremium: subscription.isPremium,
+                BTTrainingModePicker(project: .bank, isPremium: subscription.isPremium, remainingToday: limiter.remainingToday,
                     freePractice: Binding(get: { draft.freePractice }, set: { requested in
                         if requested && !subscription.isPremium { pendingFree = true; showSubscription = true }
                         else { draft.freePractice = requested }

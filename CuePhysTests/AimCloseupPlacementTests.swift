@@ -23,6 +23,109 @@ final class AimCloseupCoordsTests: XCTestCase {
     }
 }
 
+@MainActor
+final class AimCloseupShotHeadingTests: XCTestCase {
+    private let radius: CGFloat = 0.028575
+
+    private func screen(_ point: CGPoint) -> CGPoint {
+        AimCloseupCoords.mapRotated(world: point, focus: .zero, origin: .zero, scale: 1)
+    }
+
+    func testIncomingRayStaysBelowAndLeftRightCutsDoNotMirrorAcrossAllHeadings() throws {
+        // Rotate complete physical shots, then require the same shooter's view.
+        for degrees in stride(from: 0.0, to: 360.0, by: 5) {
+            let angle = degrees * .pi / 180
+            func world(_ forward: CGFloat, _ right: CGFloat) -> CGPoint {
+                CGPoint(x: 0.17 + forward * cos(angle) - right * sin(angle),
+                        y: -0.13 + forward * sin(angle) + right * cos(angle))
+            }
+            for offset in [-radius, 0, radius, 2.1 * radius] {
+                let snap = try XCTUnwrap(AimCloseupBuilder.freeAim(cue: world(-0.4, 0),
+                    direction: .init(x: cos(angle), y: sin(angle)),
+                    balls: [.init(pos: world(0, offset), number: 13)], ballRadius: radius,
+                    railEnd: world(0.5, 0), halfLength: 1.27, halfWidth: 0.635,
+                    previouslyNear: false).snapshot)
+                let aligned = try XCTUnwrap(snap.alignedToShot())
+                let line = try XCTUnwrap(aligned.aimLine)
+                let start = screen(line.start), end = screen(line.end)
+                XCTAssertGreaterThan(start.y, 0, "Cue comes from below at \(degrees)°")
+                XCTAssertGreaterThan(start.y, end.y)
+                XCTAssertEqual(start.x, -offset, accuracy: 1e-8, "Shot on left stays on left")
+                XCTAssertEqual(end.x, start.x, accuracy: 1e-8)
+                if let ghost = aligned.ghost, let contact = aligned.contactMarker {
+                    XCTAssertEqual(hypot(ghost.x, ghost.y), 2 * radius, accuracy: 1e-8)
+                    XCTAssertEqual(hypot(contact.x, contact.y), radius, accuracy: 1e-8)
+                    XCTAssertEqual(hypot(ghost.x-contact.x, ghost.y-contact.y), radius, accuracy: 1e-8)
+                }
+                XCTAssertEqual(aligned.ghostRadiusScale, 1)
+            }
+        }
+    }
+
+    func testEveryLayerKeepsItsShotFrameWhenCameraCrossesHorizonOrTurnsAwayFromShaft() throws {
+        let scene = SCNScene(), camera = SCNNode()
+        camera.camera = SCNCamera(); camera.camera!.zNear = 0.01; camera.camera!.zFar = 100
+        scene.rootNode.addChildNode(camera)
+        let view = SCNView(frame: CGRect(x: 0, y: 0, width: 874, height: 402))
+        view.scene = scene; view.pointOfView = camera
+        let cue = CGPoint(x: -0.5, y: -0.02), ghost = CGPoint(x: -2 * radius, y: 0)
+        var snap = try XCTUnwrap(AimCloseupBuilder.solvedContact(cue: cue, target: .zero,
+            ghost: ghost, number: 13, ballRadius: radius,
+            incoming: .init(start: cue, end: .init(x: 0.5, y: -0.02))))
+        snap.cue = cue
+        snap.aimPointMarker = .init(x: -radius, y: -0.02)
+        snap.potLine = .init(start: .zero, end: .init(x: 0.4, y: 0.3))
+        snap.idealLine = snap.potLine
+        snap.standardAimLine = .init(start: cue, end: .init(x: 0.4, y: 0.1))
+        snap.cueSolidPath = [cue, .init(x: -0.2, y: -0.01), ghost]
+        snap.cueDashedPath = [ghost, .init(x: 0.1, y: 0.2)]
+        let expected = try XCTUnwrap(snap.alignedToShot())
+        for yaw in [Float(0), .pi / 4, .pi / 2, .pi, -.pi / 2] {
+            for pitch in [Float(-89), -30, -1, -0.01, 0, 0.01, 1, 10] {
+                let radians = pitch * .pi / 180
+                let forward = SIMD3<Float>(-cos(yaw)*cos(radians), sin(radians), -sin(yaw)*cos(radians))
+                let pose = P01CameraMotion.Pose.looking(eye: SIMD3(0, Float(radius), 0) - forward * 2,
+                    yaw: yaw, pitch: radians, verticalFOV: 50)
+                camera.simdTransform = pose.transform
+                SCNTransaction.flush()
+                var actual = try XCTUnwrap(snap.projected(in: view, surfaceY: 0))
+                XCTAssertNotNil(actual.focusNorm)
+                actual.focusNorm = expected.focusNorm
+                actual.sightKeepout = expected.sightKeepout
+                XCTAssertEqual(actual, expected, "All layers must ignore camera yaw/pitch: \(yaw), \(pitch)")
+            }
+        }
+    }
+
+    func testCurvedRouteAndRevealedAnswerDoNotReplaceActualShaftDirection() throws {
+        var snap = try XCTUnwrap(AimCloseupBuilder.currentAim(cue: .init(x: -0.6, y: -0.02),
+            direction: .init(x: 1, y: 0), target: .zero, number: 3, ballRadius: radius,
+            railEnd: .init(x: 1, y: -0.02), previouslyNear: false).snapshot)
+        let original = try XCTUnwrap(snap.alignedToShot())
+        snap.aimLine = nil
+        snap.cueSolidPath = [.init(x: -0.6, y: -0.02), .init(x: -0.1, y: 0.1)]
+        snap.standardAimLine = .init(start: .init(x: -0.6, y: -0.02), end: .init(x: 0, y: 0.2))
+        let aligned = try XCTUnwrap(snap.alignedToShot())
+        XCTAssertEqual(aligned.centerReferenceLine, original.centerReferenceLine)
+        XCTAssertEqual(aligned.auxLine, original.auxLine)
+        XCTAssertGreaterThan(screen(aligned.cueSolidPath[0]).y, 0)
+        XCTAssertLessThan(screen(aligned.cueSolidPath[0]).x, 0)
+        XCTAssertGreaterThan(screen(aligned.cueSolidPath[1]).x, 0)
+        XCTAssertNil(aligned.ghost); XCTAssertNil(aligned.contactMarker)
+        XCTAssertEqual(aligned.targetReferenceRadius, 2 * radius)
+    }
+
+    func testInvalidHeadingHidesInsteadOfUsingCameraOrAnswerAsFallback() {
+        var snap = AimCloseupSnapshot(band: .contact, focus: .zero, ballRadius: radius, halfWorld: 3.2 * radius,
+            standardAimLine: .init(start: .init(x: -1, y: 0), end: .zero))
+        XCTAssertNil(snap.alignedToShot())
+        for invalid in [CGPoint.zero, CGPoint(x: CGFloat.nan, y: 1), CGPoint(x: 1, y: CGFloat.infinity)] {
+            snap.shotDirection = invalid
+            XCTAssertNil(snap.alignedToShot())
+        }
+    }
+}
+
 final class AimCloseupPlacementTests: XCTestCase {
 
     func testCompactInstrumentColumnsPreferClearSlotOverCueOverlap() {
@@ -369,7 +472,7 @@ final class AimCloseupAxisContractTests: XCTestCase {
 
 @MainActor
 final class AimCloseupProjectionTests: XCTestCase {
-    func testProjectionMatchesRendererAcrossCameraPoses() throws {
+    func testHeadingStaysShotAlignedWhilePlacementMatchesRendererAcrossCameraPoses() throws {
         let scene = AngleTrainingScene()
         scene.setupScene(enhancedRendering: false)
         let view = SCNView(frame: CGRect(x: 0, y: 0, width: 402, height: 700))
@@ -382,7 +485,7 @@ final class AimCloseupProjectionTests: XCTestCase {
                                       halfWorld: 0.09144,
                                       centerReferenceLine: .init(start: point, end: focus),
                                       targetReferenceRadius: 2 * 0.028575, aimPointMarker: point,
-                                      standardAimLine: .init(start: point, end: focus))
+                                      standardAimLine: .init(start: point, end: focus), shotDirection: CGPoint(x: 1, y: 0))
         for mode in [AngleTrainingScene.CameraMode.topDown2DRotated, .perspective3D] {
             scene.setCameraMode(mode, animated: false)
             for yaw in [-0.8, 0.0, 0.7] {
@@ -397,19 +500,19 @@ final class AimCloseupProjectionTests: XCTestCase {
                     SCNTransaction.flush()
                     let projected = try XCTUnwrap(snap.projected(in: view, surfaceY: scene.surfaceY))
                     let f = view.projectPoint(SCNVector3(Float(focus.x), y, Float(focus.y)))
-                    let p = view.projectPoint(SCNVector3(Float(point.x), y, Float(point.y)))
                     let marker = try XCTUnwrap(projected.aimPointMarker)
                     XCTAssertEqual(projected.standardAimLine, projected.centerReferenceLine, "标准线与现有几何必须采用同一相机投影")
-                    let planar = try XCTUnwrap(snap.projected(in: view, surfaceY: scene.surfaceY, preservesPlanarTangency: true))
+                    let planar = try XCTUnwrap(snap.projected(in: view, surfaceY: scene.surfaceY))
                     XCTAssertEqual(planar.standardAimLine, planar.centerReferenceLine)
                     XCTAssertEqual(projected.centerReferenceLine?.start, marker)
                     XCTAssertEqual(projected.centerReferenceLine?.end, projected.focus)
                     XCTAssertEqual(projected.targetReferenceRadius, 2 * projected.ballRadius)
                     let mapped = AimCloseupCoords.mapRotated(world: marker, focus: projected.focus,
                                                            origin: .zero, scale: 1)
-                    let dx = CGFloat(p.x - f.x), dy = CGFloat(p.y - f.y)
-                    XCTAssertEqual(mapped.x * dy - mapped.y * dx, 0, accuracy: 0.0001)
-                    XCTAssertGreaterThan(mapped.x * dx + mapped.y * dy, 0)
+                    // TP23 now fixes internal heading to the shot, independent
+                    // of camera foreshortening. Placement still uses projectPoint.
+                    XCTAssertEqual(mapped.x, point.y - focus.y, accuracy: 0.0001)
+                    XCTAssertEqual(mapped.y, -(point.x - focus.x), accuracy: 0.0001)
                     XCTAssertEqual(try XCTUnwrap(projected.focusNorm).x,
                                    CGFloat(f.x) / view.bounds.width, accuracy: 0.0001)
                 }
@@ -456,8 +559,8 @@ final class DailyCloseupProtectionTests: XCTestCase {
                     let ghost = CGPoint(x:2*r*cos(angle),y:2*r*sin(angle))
                     let contact = CGPoint(x:ghost.x/2,y:ghost.y/2)
                     let snap = AimCloseupSnapshot(band:.contact,focus:.zero,ballRadius:r,halfWorld:3.2*r,
-                        ghost:ghost,contactMarker:contact)
-                    let projected = try XCTUnwrap(snap.projected(in:view,surfaceY:0,preservesPlanarTangency:true))
+                        ghost:ghost,contactMarker:contact,shotDirection:CGPoint(x:1,y:0))
+                    let projected = try XCTUnwrap(snap.projected(in:view,surfaceY:0))
                     let g = try XCTUnwrap(projected.ghost), c = try XCTUnwrap(projected.contactMarker)
                     XCTAssertEqual(hypot(g.x,g.y),2*r,accuracy:1e-7)
                     XCTAssertEqual(hypot(c.x,c.y),r,accuracy:1e-7)
@@ -566,7 +669,7 @@ final class DailyCloseupProtectionTests: XCTestCase {
         scene.cameraRig?.fitLandscapeTable(viewSize:view.bounds.size)
         SCNTransaction.flush()
         let destination = CGRect(x:78,y:44,width:704,height:358)
-        let snap = AimCloseupSnapshot(band:.contact,focus:CGPoint(x:0.3,y:0.1),ballRadius:0.028575,halfWorld:0.09144)
+        let snap = AimCloseupSnapshot(band:.contact,focus:CGPoint(x:0.3,y:0.1),ballRadius:0.028575,halfWorld:0.09144,shotDirection:CGPoint(x:1,y:0))
         let result = try XCTUnwrap(snap.projected(in:view,surfaceY:scene.surfaceY,destinationRect:destination))
         let actual = view.projectPoint(SCNVector3(0.3,scene.surfaceY+0.028575,0.1))
         let norm = try XCTUnwrap(result.focusNorm)
@@ -743,7 +846,7 @@ final class AimCloseupUpdateTests: XCTestCase {
             aimLine: .init(start: .zero, end: CGPoint(x: 0.3, y: 0.1)))
         var last: AimCloseupSnapshot?
         func oldWork() {
-            last = snapshot.projected(in: view, surfaceY: scene.surfaceY, preservesPlanarTangency: true)
+            last = snapshot.projected(in: view, surfaceY: scene.surfaceY)
             let obstacles = DailyCloseupProjection.obstacles(snapshot: snapshot, scene: scene,
                 view: view, destination: view.bounds)
             if let norm = last?.focusNorm {

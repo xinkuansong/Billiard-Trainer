@@ -33,7 +33,7 @@ struct KickPracticeSettings: View {
                 BTTrainingSettingsNote("调整方向、打点与力度，让母球按指定顺序先碰库，再碰到目标球。碰球后，母球或目标球至少有一球再次碰库；直接碰球、碰球后无球碰库或母球落袋均判犯规。")
             }
             Section("练习方式") {
-                BTTrainingModePicker(count: 15, isPremium: subscription.isPremium,
+                BTTrainingModePicker(project: .kick, isPremium: subscription.isPremium, remainingToday: limiter.remainingToday,
                     freePractice: Binding(get: { draft.freePractice }, set: { requested in
                         if requested && !subscription.isPremium { pendingFree = true; showSubscription = true }
                         else { draft.freePractice = requested }

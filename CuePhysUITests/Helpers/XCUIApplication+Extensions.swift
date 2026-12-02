@@ -200,3 +200,30 @@ extension XCUIApplication {
 
 // Stored transaction format for AuthState’s v53-server-user UI fixture.
 let profileFixturePurchaseToken = UUID(uuidString: "df209782-2207-8a67-bee4-d61362454cbe")!
+
+extension XCTestCase {
+    /// Screen captures do not wait for AX idleness and therefore sample the
+    /// actual stationary touch, well after the 180/300 ms autosave debounce.
+    /// Inspect the retained full-screen attachments as the visual acceptance.
+    func captureStationaryAimHold(_ ruler: XCUIElement, name: String, travel: CGVector? = nil) {
+        let start = ruler.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+        let delta = travel ?? (ruler.frame.width > ruler.frame.height
+            ? CGVector(dx: -2, dy: 0) : CGVector(dx: 0, dy: -2))
+        let started = Date()
+        let captured = expectation(description: name + " held frames")
+        captured.expectedFulfillmentCount = 2
+        for seconds in [2.0, 5.0] {
+            DispatchQueue.global().asyncAfter(deadline: .now() + seconds) {
+                let frame = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                frame.name = name + "-held-\(Int(seconds))s"
+                frame.lifetime = .keepAlways
+                self.add(frame)
+                XCTAssertLessThan(Date().timeIntervalSince(started), 8, "Capture must finish before touch release")
+                captured.fulfill()
+            }
+        }
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(delta),
+            withVelocity: .init(rawValue: 100), thenHoldForDuration: 8)
+        XCTAssertEqual(XCTWaiter.wait(for: [captured], timeout: 10), .completed)
+    }
+}

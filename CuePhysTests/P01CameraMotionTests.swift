@@ -323,6 +323,24 @@ final class P01CameraMotionTests: XCTestCase {
         XCTAssertLessThanOrEqual(try XCTUnwrap(c.pose.project(ballBottom, layout: layout)).y, bottomEdge)
     }
 
+    func testFiveCentimetreEyeGapAllowsFlatAndLowContactAddress() throws {
+        for contactHeight: Float in [0.01, layout.ballRadius, 0.05] {
+            for elevation: Float in [0, 0.05, 0.45] {
+                var s = shot()
+                s.strike.y = layout.surfaceY + contactHeight
+                s.elevation = elevation
+                s.addressButtOffset = 1.48
+                var camera = try XCTUnwrap(P01CameraMotion(shot: s, layout: layout, anchoredTransitions: true))
+                XCTAssertTrue(camera.select(.firstPerson, animated: false))
+                let shaftY = s.strike.y + 1.48 * sin(elevation)
+                XCTAssertEqual(camera.pose.eye.y - shaftY, 0.05, accuracy: 0.00001)
+                XCTAssertTrue(layout.legalEye(camera.pose.eye))
+                XCTAssertTrue(camera.select(.thirdPerson, animated: false))
+                XCTAssertTrue(layout.legalEye(camera.pose.eye))
+            }
+        }
+    }
+
     func testPilotFirstPersonEyeSitsAboveTheAddressButt() throws {
         for z: Float in [-0.74, 0.74] {
             for degrees in stride(from: 0, to: 360, by: 30) {
@@ -334,7 +352,7 @@ final class P01CameraMotionTests: XCTestCase {
                     XCTAssertTrue(camera.select(.firstPerson, animated: false))
                     let butt = s.strike - s.aim * (length * cos(s.elevation))
                         + SIMD3<Float>(0, length * sin(s.elevation), 0)
-                    XCTAssertEqual(simd_distance(camera.pose.eye, butt + SIMD3(0, 0.13, 0)), 0, accuracy: 0.00001)
+                    XCTAssertEqual(simd_distance(camera.pose.eye, butt + SIMD3(0, 0.05, 0)), 0, accuracy: 0.00001)
                     XCTAssertEqual(try XCTUnwrap(camera.pose.project(s.cue, layout: layout)).y, 0.70, accuracy: 0.0001)
                     XCTAssertTrue(layout.legalEye(camera.pose.eye))
                 }
@@ -544,6 +562,72 @@ final class P01CameraMotionTests: XCTestCase {
         let target = try XCTUnwrap(P01CameraMotion.evaluate(state: camera.state, shot: camera.shot, layout: layout))
         camera.advance(to: move.start + move.duration * 0.5)
         XCTAssertEqual(camera.pose.eye.y, (move.origin.eye.y + target.eye.y) / 2 + 0.15, accuracy: 0.00001)
+    }
+
+    func testLiveStandUpUsesManualSpeedEvenWhenNextTargetSuppliesTurnPace() throws {
+        for size in [SIMD2<Float>(874, 402), .init(667, 375), .init(768, 1024)] {
+            var viewport = layout
+            viewport.viewport = size
+            viewport.aimLensAspect = P01CameraMotion.dailyAimLensAspect
+            for angle: Float in [0, 0.1, .pi / 2] {
+                let source = shot()
+                let target = shot(x: angle == 0 ? 0 : 0.3, yaw: angle)
+                var manual = try XCTUnwrap(P01CameraMotion(shot: source, layout: viewport,
+                    anchoredTransitions: true, firstPersonSetback: 1.482575,
+                    generalTiming: .selectionMatchedV1, followsCueElevation: true))
+                XCTAssertTrue(manual.select(.firstPerson, animated: false))
+                var automatic = manual
+                var historical = manual
+                let initial = automatic.snapshot()
+                let pace = automatic.playerViewTurnPace(to: .thirdPerson, requested: .selection120)
+                XCTAssertNil(pace)
+                XCTAssertTrue(manual.select(.thirdPerson, shot: target, resetThirdPerson: true))
+                let input = P01CameraMotion.Input(time: 0, kind: .view, view: .thirdPerson,
+                    shot: target, resetThirdPerson: true, turnPace: pace)
+                automatic.apply(input)
+                let duration = try XCTUnwrap(manual.snapshot().motion).duration
+                XCTAssertEqual(automatic.snapshot().motion?.duration, duration)
+                let recording = P01CameraMotion.Recording(geometryID: "manual-speed",
+                    initial: initial, layout: viewport, inputs: [input])
+                let decoded = try JSONDecoder().decode(P01CameraMotion.Recording.self,
+                    from: JSONEncoder().encode(recording))
+                var replay = try XCTUnwrap(P01CameraMotion(recording: decoded))
+                replay.apply(try XCTUnwrap(decoded.inputs.first))
+                for sample in 0...240 {
+                    let time = duration * Double(sample) / 240
+                    manual.advance(to: time); automatic.advance(to: time); replay.advance(to: time)
+                    XCTAssertEqual(automatic.pose, manual.pose)
+                    XCTAssertEqual(replay.pose, manual.pose)
+                }
+                // Preserve the old recorded input semantics and demonstrate the
+                // shortened rise that a live selection override previously caused.
+                XCTAssertTrue(historical.select(.thirdPerson, shot: target,
+                    turnPace: .selection120, resetThirdPerson: true))
+                if angle == 0 {
+                    let oldDuration = try XCTUnwrap(historical.snapshot().motion).duration
+                    XCTAssertLessThan(oldDuration, duration)
+                    print("Stand-up timing: selection override=\(oldDuration), manual/live=\(duration), viewport=\(size)")
+                }
+            }
+        }
+    }
+
+    func testLiveThirdPersonTargetTurnRetainsExistingPace() throws {
+        var reference = try XCTUnwrap(P01CameraMotion(shot: shot(), layout: layout,
+            anchoredTransitions: true, generalTiming: .selectionMatchedV1))
+        var live = reference
+        let pace = live.playerViewTurnPace(to: .thirdPerson, requested: .selection120)
+        XCTAssertEqual(pace, .selection120)
+        XCTAssertTrue(reference.select(.thirdPerson, shot: shot(yaw: .pi / 2),
+            turnPace: .selection120, resetThirdPerson: true))
+        XCTAssertTrue(live.select(.thirdPerson, shot: shot(yaw: .pi / 2),
+            turnPace: pace, resetThirdPerson: true))
+        let duration = try XCTUnwrap(reference.snapshot().motion).duration
+        for sample in 0...120 {
+            let time = duration * Double(sample) / 120
+            reference.advance(to: time); live.advance(to: time)
+            XCTAssertEqual(live.pose, reference.pose)
+        }
     }
 
     func testTargetTurnAcceleratesCruisesAndDeceleratesAtTheSameAngularRate() throws {

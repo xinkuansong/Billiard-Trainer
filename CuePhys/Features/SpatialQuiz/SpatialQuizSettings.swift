@@ -2,21 +2,22 @@ import SwiftUI
 
 struct SpatialQuizSettings: View {
     @ObservedObject var vm: SpatialQuizViewModel
+    @ObservedObject private var limiter: AngleUsageLimiter
     @State private var draft: SpatialQuizConfiguration
     @EnvironmentObject private var subscription: SubscriptionManager
     @StateObject private var notices = BTRuleNoticeCenter()
     @State private var pendingFree = false
     let onCancel: ()->Void
     init(vm: SpatialQuizViewModel,onCancel:@escaping ()->Void) {
-        self.vm=vm;self.onCancel=onCancel
+        self.vm=vm;self.onCancel=onCancel;self.limiter=vm.limiter
         let saved=vm.savedConfiguration
         _draft=State(initialValue:vm.record?.configuration ?? saved ?? .init())
     }
     var body: some View {
         Form {
             PracticeRecoverySection(issue:vm.recoveryIssue,onRetry:vm.retryRecovery)
-            Section("训练模式") {
-                BTTrainingModePicker(count:15,isPremium:subscription.isPremium,
+            Section("训练量") {
+                BTTrainingModePicker(project: vm.mode == .masse ? .masse : .jump, isPremium:subscription.isPremium, remainingToday:limiter.remainingToday,
                     freePractice:Binding(get:{draft.freePractice},set:{value in
                         if value && !subscription.isPremium { pendingFree=true;vm.needsSubscription=true }
                         else { draft.freePractice=value }
@@ -64,6 +65,8 @@ struct SpatialQuizSettings: View {
             if value && pendingFree { draft.freePractice=true;pendingFree=false }
             else if !value { draft.freePractice=false }
         }
+        .onAppear { limiter.refreshDay(); if !subscription.isPremium { draft.freePractice = false } }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in limiter.refreshDay() }
         .onDisappear { notices.clear() }
     }
     private func choice(_ title:String,selected:Bool,action:@escaping ()->Void)->some View {

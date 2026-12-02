@@ -11,7 +11,7 @@ import SwiftUI
 /// - 每档：`aimDir = aimDirCompensatingSquirt(geometric:spinX:)` 后 `simulateFree`；
 ///   首库前/后均按该档实况上色（8 线）；按事件时间显示到所选第 N 库
 ///
-/// 性能契约：力度/拖球变更 → `SolveDebounceScheduler` ~20ms 去抖 + 单飞 + 末班车；
+/// 性能契约：力度/拖球变更 → 15Hz 节流 + 单飞 + 末班车连续交付；
 /// 后台 `DispatchQueue.concurrentPerform` 并行 8 次 `simulateFree`。
 /// 球库语义对齐「角度与瞄准」/ Y3：换目标 / 加减障碍 / 母球不可撤（D-v15-1/3）。
 @MainActor
@@ -61,6 +61,26 @@ final class CushionEnglishAtlasViewModel: TeachingTableHost {
     private var predictInFlight = false
     private var predictRerunWanted = false
     private var predictGeneration = 0
+    private var previewContext: TeachingCameraDecisionInput?
+    private var previewEpoch = 0
+    private var lastPreviewStart: TimeInterval = 0
+    #if DEBUG
+    private(set) var previewDeliveriesForTesting = 0
+    var previewDelayForTesting: TimeInterval = 0
+    var trackCountForTesting: Int { lastTracks.compactMap { $0 }.count }
+    var routeCountForTesting: Int { trajectoryNodes.count }
+    #endif
+
+    private var currentPreviewContext: TeachingCameraDecisionInput {
+        .init(scene: scene, choices: [selectedTargetKey ?? "", String(selectedPocketIndex)])
+    }
+
+    private func enqueuePreview() {
+        let delay = max(0, 1.0 / 15.0 - (ProcessInfo.processInfo.systemUptime - lastPreviewStart))
+        solveScheduler.schedule(interactive: false, delayOverride: delay) { [weak self] in
+            self?.launchIfIdle()
+        }
+    }
 
     /// 最近一次 8 路并行耗时（ms），供性能取证；0 = 尚未跑过。
     /// `-w2.uiHooks` 下由 View 以只读读数暴露，UI 测抽取实测值。
@@ -356,6 +376,7 @@ final class CushionEnglishAtlasViewModel: TeachingTableHost {
     private var activitySuspended = false
     func suspendTeachingActivity() {
         activitySuspended = true
+        previewEpoch += 1
         predictGeneration += 1
         solveScheduler.cancel()
         predictRerunWanted = false
@@ -370,12 +391,18 @@ final class CushionEnglishAtlasViewModel: TeachingTableHost {
 
     func scheduleRecompute(interactive: Bool) {
         guard !activitySuspended else { return }
+        let context = currentPreviewContext
+        if previewContext != context {
+            previewContext = context
+            previewEpoch += 1
+            lastTracks = []
+            clearTrajectories()
+        }
         predictGeneration += 1
         isComputing = true
         statusText = "计算中…"
-        solveScheduler.schedule(interactive: interactive) { [weak self] in
-            self?.launchIfIdle()
-        }
+        if predictInFlight { predictRerunWanted = true }
+        else { enqueuePreview() }
     }
 
     private func launchIfIdle() {
@@ -392,7 +419,14 @@ final class CushionEnglishAtlasViewModel: TeachingTableHost {
             clearTrajectories()
             return
         }
+        solveScheduler.cancel()
+        lastPreviewStart = ProcessInfo.processInfo.systemUptime
+        let epoch = previewEpoch
+        let context = currentPreviewContext
         let gen = predictGeneration
+        #if DEBUG
+        let testDelay = previewDelayForTesting
+        #endif
         let cue = intent.cue
         let geometricAim = intent.aim
         let v = Float(velocity)
@@ -404,6 +438,9 @@ final class CushionEnglishAtlasViewModel: TeachingTableHost {
         isComputing = true
 
         predictQueue.async { [weak self] in
+            #if DEBUG
+            if testDelay > 0 { Thread.sleep(forTimeInterval: testDelay) }
+            #endif
             let t0 = CFAbsoluteTimeGetCurrent()
             var tracks = [AtlasCushionTrack?](repeating: nil, count: spins.count)
             let resultLock = NSLock()
@@ -431,12 +468,22 @@ final class CushionEnglishAtlasViewModel: TeachingTableHost {
                 self.predictInFlight = false
                 if self.predictRerunWanted {
                     self.predictRerunWanted = false
-                    self.launchIfIdle()
+                    if !self.activitySuspended { self.enqueuePreview() }
                 }
-                guard self.predictGeneration == gen else { return }
-                self.isComputing = false
-                self.statusText = tracks.contains(where: { $0 == nil })
-                    ? "部分轨迹模拟未完成，请调整击球参数后重试" : nil
+                guard !self.activitySuspended, self.previewEpoch == epoch,
+                      self.currentPreviewContext == context else { return }
+                let latest = self.predictGeneration == gen
+                let complete = !tracks.contains(where: { $0 == nil })
+                if latest {
+                    self.isComputing = false
+                    self.statusText = complete ? nil : "部分轨迹模拟未完成，请调整击球参数后重试"
+                }
+                // Older inputs may refresh a coherent eight-track display, but
+                // incomplete older results must not replace the last complete one.
+                guard complete || latest else { return }
+                #if DEBUG
+                self.previewDeliveriesForTesting += 1
+                #endif
                 self.drawTrajectories(tracks)
             }
         }
@@ -538,6 +585,9 @@ final class CushionEnglishAtlasViewModel: TeachingTableHost {
     }
 
     private func redrawEnabledTrajectories() {
+        SCNTransaction.begin()
+        SCNTransaction.disableActions = true
+        defer { SCNTransaction.commit() }
         if temporaryTopDownActive { topDownContentRevision &+= 1 }
         clearTrajectories()
         for (index, track) in lastTracks.enumerated() where enabledTracks.contains(index) {

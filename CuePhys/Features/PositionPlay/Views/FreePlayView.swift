@@ -550,11 +550,11 @@ struct FreePlayView: View {
         .alert("今日免费次数已用完", isPresented: $multiBallController.showDailyLimit) {
             Button("解锁 Pro") { multiBallController.showUpgrade = true }
             Button("继续当前局", role: .cancel) { }
-        } message: { Text("多球走位每天可免费练习3题，所有玩法共用额度。") }
+        } message: { Text("多球走位每天可免费练习\(TrainingProject.multiBall.freeDailyLimit)局，所有玩法共用额度。") }
         .alert("本轮练习已结束", isPresented: $multiBallController.showSessionEnd) {
             Button("重新开始") { multiBallController.requestNewSession() }
             Button("返回", role: .cancel) { dismiss() }
-        } message: { Text("已练习3题。") }
+        } message: { Text(multiBallController.sessionEndMessage) }
         .sheet(isPresented: $showBreakPicker) {
             BreakGamePickerSheet { game in
                 pendingGame = isStandard ? game : nil

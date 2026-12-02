@@ -2043,7 +2043,7 @@ final class P01CameraIntegrationTests: XCTestCase {
                 r.updateCuePose(strike:cue,aim:aim,elevation:0.05,cue:cue)
                 XCTAssertTrue(r.enterPlayerView(.firstPerson,cue:cue,aim:aim,duration:0),"cue=\(point) aim=\(angle)")
                 let state=try XCTUnwrap(r.p01Snapshot)
-                XCTAssertLessThanOrEqual(state.pose.eye.y-cue.y,0.9*sin(0.05)+0.13+0.2001)
+                XCTAssertLessThanOrEqual(state.pose.eye.y-cue.y,0.9*sin(0.05)+0.05+0.2001)
                 XCTAssertGreaterThan(state.pose.eye.y,scene.surfaceY+0.12)
             }
         }
@@ -2124,7 +2124,7 @@ final class P01CameraIntegrationTests: XCTestCase {
         let butt = stick.rootNode.simdConvertPosition(SIMD3(0, 0, offset), to: nil)
         XCTAssertEqual(camera.pose.eye.x, butt.x, accuracy: 0.0001)
         XCTAssertEqual(camera.pose.eye.z, butt.z, accuracy: 0.0001)
-        XCTAssertEqual(camera.pose.eye.y, butt.y + 0.13 + camera.state.firstPersonClearanceLift, accuracy: 0.0001)
+        XCTAssertEqual(camera.pose.eye.y, butt.y + 0.05 + camera.state.firstPersonClearanceLift, accuracy: 0.0001)
         let before = try XCTUnwrap(vm.scene.lastCueAim)
         let count = try recordedInputs(rig).count
         vm.nudgeP01TableFreeAim(byDegrees: 8)
@@ -2184,7 +2184,9 @@ final class P01CameraIntegrationTests: XCTestCase {
         try await waitForSelectionPrediction(vm)
         let saved = try XCTUnwrap(vm.savedBoard)
         var traces = [[SIMD3<Float>]]()
-        for hidden in [false, true] {
+        for detail in [TrajectoryDetail.minimal, .full] {
+          for hidden in [false, true] {
+            vm.scene.tablePreferences = .init(values: [.trajectory: Double(detail.rawValue)])
             try vm.restoreSavedBoard(saved)
             vm.hides3DShotAssists = hidden
             try await waitForSelectionPrediction(vm)
@@ -2209,7 +2211,10 @@ final class P01CameraIntegrationTests: XCTestCase {
                 XCTAssertEqual(vm.scene.closeupCuePath.isEmpty, hidden)
                 XCTAssertTrue(vm.isComputing || vm.livePreviewShot != nil,
                               "P01 table aim keeps the physical route preview active")
-                XCTAssertEqual(vm.scene.rootNode.childNode(withName: "freeAimPreview", recursively: false) != nil, !hidden)
+                // v81 keeps a current-input line only in the minimal mode;
+                // full physical routes must not acquire a second, conflicting line.
+                XCTAssertEqual(vm.scene.rootNode.childNode(withName: "freeAimPreview", recursively: false) != nil,
+                               !hidden && detail == .minimal)
                 trace.append(node.simdPosition)
                 try await Task.sleep(for: .milliseconds(35))
                 XCTAssertEqual(node.simdPosition, trace.last)
@@ -2226,7 +2231,8 @@ final class P01CameraIntegrationTests: XCTestCase {
             XCTAssertEqual(vm.scene.closeupCuePath.isEmpty, hidden)
             traces.append(trace)
         }
-        XCTAssertEqual(traces[0], traces[1])
+        }
+        for trace in traces.dropFirst() { XCTAssertEqual(trace, traces[0]) }
     }
 
     @MainActor

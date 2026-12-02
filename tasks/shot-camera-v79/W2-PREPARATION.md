@@ -1,0 +1,10 @@
+# W2 只读准备（W1C验证期间）
+
+2026-11-30。尚未开启W2实现，不表示依赖已验收。
+
+- A01–A07当前普通杆全部复用PositionPlayViewModel.play/launchBalls/finishStrike；W1的自动计划已随完整预测接入该调用链，但各正式入口仍需按合法目标/规划/序列/计杆分别实测，不能把复用当验收。自定义模板编辑legacy，实际练习P01；动作自由试打与连续序列分开。
+- finishStrike最先finishOrdinaryShotCamera，随后结算球位/解除isPlaying/settleP01CameraOnCurrentCue，再规则宿主回调/规划续接/recommendTargetAfterShot。推荐最终取景在recompute的异步可靠杆向交付。W2需核最后一帧本杆起身与当前已确定推荐的同帧合并，以及滚动中手动观察/按住跨停稳。不能删掉杆末兜底或全局把推荐关闭。
+- 临时2D入口只存target/pocket/cue，出口还依赖surfaceSelectionNeedsCamera；目标/障碍位、球库变化及规划角色不完整。P01分支当前queueSelectionCamera后free用twoViewMode，可能保留FP；退出须按完整最终输入判断并显式第三人称。保留开球/连续序列/模板编辑各自策略。
+- 该VM并不符合TeachingCameraHost，已有P01TargetCameraSelection(target,cameraRevision,preservesVisiblePose,needsAlignment,returnToThirdPerson)和手动取消。不能直接套另一宿主扩展或拆掉v67/v74原合同。优先复用W1C纯输入/状态思想与已有选择仲裁，核有效提交代次及晚结果；全部改动仍待W1C通过后设计落码。
+- selectTarget/selectPocket/alignP01Camera/armP01PocketCamera路径分free、pocket、自动退自由、重复点击、手动pair、规则锁球；显式选中同球原行为会重对准。v79重复提交不重复复位与旧测试冲突必须按现行规范核，不靠删除断言求绿。
+- 当前真实源码最新还包括其他任务的cueStrikeDirection、假想球与辅助线刷新；修改只用当前上下文局部补丁，禁止恢复旧文件。

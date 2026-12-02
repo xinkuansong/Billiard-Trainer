@@ -451,10 +451,15 @@ final class PositionPlayViewModel: ObservableObject {
     @Published private(set) var isAimWheelDragging = false
     private var p01AimSolvePending = false
     private var livePreviewActive = false
+    private var livePreviewContext: TeachingCameraDecisionInput?
     private var livePreviewEpoch = 0
     private var livePreviewWork: DispatchWorkItem?
     private var livePreviewLastStart: CFTimeInterval = 0
     private(set) var livePreviewShot: SolvedShot?
+    #if DEBUG
+    /// Controlled latency for exercising input faster than real physics delivery.
+    var previewSolveDelayForTesting: TimeInterval = 0
+    #endif
     /// A presentation budget, not a physics precision or simulation-time limit.
     /// 24 Hz keeps continuous previews visually fluid while single-flight coalescing
     /// still prevents a slow solve from creating a backlog.
@@ -701,8 +706,8 @@ final class PositionPlayViewModel: ObservableObject {
         guard !isBreakMode else { return }
         freeAimGeometryInput = nil
         if showsShotAssists || scene.tablePreferences?.ghostBallStyle != nil {
-            let solved = currentSolvedShotForDisplay
-            if let solved { drawTrajectory(solved.prediction) }
+            let solved = displayedPreviewShot
+            if let solved { drawTrajectory(solved.prediction, previewShot: solved.shot) }
             if aimMode == .free {
                 refreshFreeAimOverlay(showsIdealDirection: solved == nil)
                 if solved == nil { drawFreeAimPreviewLine() }
@@ -712,6 +717,7 @@ final class PositionPlayViewModel: ObservableObject {
         } else {
             closeupSnapshot = nil
         }
+        updatePreviewOpacity()
     }
 
     private var currentSolvedShotForDisplay: SolvedShot? {
@@ -723,6 +729,47 @@ final class PositionPlayViewModel: ObservableObject {
               solved.shot.freeAim?.x == intent.freeAim?.x,
               solved.shot.freeAim?.y == intent.freeAim?.y else { return nil }
         return solved
+    }
+
+    /// Parameter edits may display the last completed physics result from this board.
+    /// Selection changes and lifecycle transitions still invalidate that reference.
+    private func matchesPreviewContext(_ solved: SolvedShot) -> Bool {
+        guard let intent = currentShotIntent(), matchesCurrentBoard(solved.before) else { return false }
+        return solved.shot.isFree == intent.isFree
+            && solved.shot.targetKey == intent.targetKey && solved.shot.pocket == intent.pocket
+            && solved.shot.selectionContext?.requestedTargetKey == intent.selectionContext?.requestedTargetKey
+            && solved.shot.selectionContext?.requestedPocketIndex == intent.selectionContext?.requestedPocketIndex
+            && solved.shot.selectionContext?.prefersPocketAssist == intent.selectionContext?.prefersPocketAssist
+            && solved.shot.selectionContext?.isManual == intent.selectionContext?.isManual
+            && solved.shot.selectionContext?.temporaryFreeReason == intent.selectionContext?.temporaryFreeReason
+            && solved.shot.selectionContext?.selectionSource == intent.selectionContext?.selectionSource
+            && solved.shot.pocketAim?.x == intent.pocketAim?.x && solved.shot.pocketAim?.y == intent.pocketAim?.y
+    }
+
+    private var displayedPreviewShot: SolvedShot? {
+        if let current = currentSolvedShotForDisplay,
+           current.prediction.feasible, current.prediction.hasFinalTableState { return current }
+        guard livePreviewActive, let preview = livePreviewShot, matchesPreviewContext(preview) else { return nil }
+        return preview
+    }
+
+    private func updatePreviewOpacity() {
+        // Keep the completed physical reference at its normal brightness while
+        // input and solves interleave. Computation state gates actions, not visibility.
+        let opacity: CGFloat = 1
+        for node in trajectoryNodes { node.opacity = opacity }
+        scene.ghostBallNode?.opacity = opacity
+        scene.contactDotNode?.opacity = opacity
+    }
+
+    private var usesCurrentFreeAimLine: Bool {
+        usesContinuousTrajectoryPreview && aimMode == .free && !isPlaying && !isSequenceMode
+            && scene.effectiveTrajectoryDetail == .minimal
+    }
+
+    private func displayedDirection(for prediction: ShotPrediction) -> SCNVector3 {
+        if usesCurrentFreeAimLine, let direction = freeAimDir { return direction }
+        return prediction.cueStrikeDirection
     }
     @Published private(set) var isPlaying = false {
         didSet {
@@ -1844,6 +1891,7 @@ final class PositionPlayViewModel: ObservableObject {
             current?.contactMarker = nil
             current?.idealLine = nil
             self.closeupSnapshot = self.showsShotAssists ? current : nil
+            if current != nil { self.refreshFreeAimPrediction() }
         }
         return gate
     }()
@@ -2011,8 +2059,14 @@ final class PositionPlayViewModel: ObservableObject {
         }
 
         scene.setIdealObjectLine(nil)
+        refreshFreeAimPrediction()
+    }
+
+    /// The loupe gate can emit independently of input and prediction callbacks.
+    /// All three entry points apply the same completed physical snapshot.
+    private func refreshFreeAimPrediction() {
         // A geometric ray remains useful for input proximity, but never supplies a predicted ghost.
-        guard !isComputing, let solved = currentSolvedShotForDisplay else {
+        guard let cue = scene.cueBallNode, let solved = displayedPreviewShot else {
             scene.ghostBallNode?.isHidden = true
             scene.hideContactDot()
             closeupSnapshot?.ghost = nil
@@ -2024,7 +2078,7 @@ final class PositionPlayViewModel: ObservableObject {
         if var snapshot = closeupSnapshot {
             // Keep the existing near/input visibility gate; only replace its allowed material.
             if scene.effectiveTrajectoryDetail == .minimal {
-                let end = TrajectoryRenderer.directionLineEnd(cue: cue.position, direction: solved.prediction.cueStrikeDirection, scene: scene)
+                let end = TrajectoryRenderer.directionLineEnd(cue: cue.position, direction: displayedDirection(for: solved.prediction), scene: scene)
                 snapshot.aimLine = .init(start: CGPoint(x: CGFloat(cue.position.x), y: CGFloat(cue.position.z)),
                     end: CGPoint(x: CGFloat(end.x), y: CGFloat(end.z)))
                 snapshot.cueSolidPath = []; snapshot.cueDashedPath = []
@@ -2356,8 +2410,6 @@ final class PositionPlayViewModel: ObservableObject {
         }
         // 序列模式（Q19.2④）：不做自由/袋口求解——逐杆预览与播放走专用状态机。
         guard !isPlaying, !isSequenceMode else { return }
-        refreshFreeAimOverlay()
-
         guard currentShotIntent() != nil else {
             // 信息不全 ⇒ 作废在途/待跑求解（红线：清空后绝不让旧解回填上屏）。
             invalidatePendingPredict()
@@ -2378,6 +2430,7 @@ final class PositionPlayViewModel: ObservableObject {
             return
         }
         endLiveTrajectoryPreview()
+        refreshFreeAimOverlay()
         predictCancellation?.cancel()
         predictGeneration += 1
         // A newer debounce must supersede an older queued rerun as well.
@@ -2405,11 +2458,18 @@ final class PositionPlayViewModel: ObservableObject {
     /// Keep one complete preview on screen while coalescing input into one pending intent.
     /// Unlike discrete selection/board edits, new power/aim samples do not cancel in-flight work.
     private func requestLiveTrajectoryPreview(preservingObservation: Bool) {
+        let context = cameraDecisionInput
+        if livePreviewActive, livePreviewContext != context {
+            endLiveTrajectoryPreview()
+            clearTrajectory()
+            closeupSnapshot = nil
+        }
         if !livePreviewActive {
             livePreviewActive = true
+            livePreviewContext = context
             livePreviewEpoch += 1
             predictCancellation?.cancel()
-            livePreviewShot = currentSolvedShotForDisplay
+            livePreviewShot = solvedShot.flatMap { matchesPreviewContext($0) ? $0 : nil }
         }
         solveScheduler.cancel()
         predictGeneration += 1
@@ -2417,11 +2477,8 @@ final class PositionPlayViewModel: ObservableObject {
         // Never let a preview (possibly one sample behind) become a playable shot.
         isFeasible = false
         if aimMode == .free { drawFreeAimPreviewLine(preservingObservation: preservingObservation) }
-        scene.clearResultNodes(nodes: &trajectoryNodes)
-        scene.ghostBallNode?.isHidden = true
-        scene.hideContactDot()
-        scene.setIdealObjectLine(nil)
-        closeupSnapshot = nil
+        refreshFreeAimOverlay()
+        updatePreviewOpacity()
         scheduleLiveTrajectoryPreview()
     }
 
@@ -2446,9 +2503,11 @@ final class PositionPlayViewModel: ObservableObject {
     private func endLiveTrajectoryPreview() {
         livePreviewEpoch += 1
         livePreviewActive = false
+        livePreviewContext = nil
         livePreviewWork?.cancel()
         livePreviewWork = nil
         livePreviewShot = nil
+        updatePreviewOpacity()
     }
 
     /// Leaving/backgrounding must also invalidate a queued preview and late callbacks.
@@ -2503,6 +2562,8 @@ final class PositionPlayViewModel: ObservableObject {
         isAimWheelDragging = false
         isAimTableDragging = false
         invalidatePendingPredict()
+        clearTrajectory()
+        closeupSnapshot = nil
     }
 
     /// G14 拖动中的纯几何预览：保留 `refreshFreeAimOverlay` 刚刷新的假想球/接触点，
@@ -2558,7 +2619,21 @@ final class PositionPlayViewModel: ObservableObject {
         }
     }
 
-    /// 自由模式闭式瞄准线预览（纯几何，逐帧）：母球 → 首碰假想球（无碰则延伸到库内边界）+ 球杆跟手。
+    /// Update the current shaft direction independently of asynchronous physical routes.
+    private func refreshFreeAimDirectionLine() {
+        guard aimMode == .free, showsShotAssists,
+              !usesContinuousTrajectoryPreview || scene.effectiveTrajectoryDetail == .minimal || displayedPreviewShot == nil,
+              let cue = scene.cueBallNode, !cue.isHidden, let dir = freeAimDir else {
+            scene.setFreeAimPreviewLine(nil)
+            return
+        }
+        let end = TrajectoryRenderer.directionLineEnd(cue: cue.position, direction: dir, scene: scene)
+        scene.setFreeAimPreviewLine(.init(
+            start: CGPoint(x: CGFloat(cue.position.x), y: CGFloat(cue.position.z)),
+            end: CGPoint(x: CGFloat(end.x), y: CGFloat(end.z))))
+    }
+
+    /// Current input drives the cue; a completed physical route owns the other detail modes.
     private func drawFreeAimPreviewLine(preservingObservation: Bool = true) {
         guard aimMode == .free,
               let cue = scene.allBallNodes[PositionPlayBall.cueKey], !cue.isHidden,
@@ -2566,10 +2641,7 @@ final class PositionPlayViewModel: ObservableObject {
             scene.hideCueStick()
             return
         }
-        let end = TrajectoryRenderer.directionLineEnd(cue: cue.position, direction: dir, scene: scene)
-        scene.setFreeAimPreviewLine(showsShotAssists ? .init(
-            start: CGPoint(x: CGFloat(cue.position.x), y: CGFloat(cue.position.z)),
-            end: CGPoint(x: CGFloat(end.x), y: CGFloat(end.z))) : nil)
+        refreshFreeAimDirectionLine()
         // C4 / D-v19-3：预览线同现杆，实时跟随 `freeAimDir`。
         lastAimDirection = dir
         if correctCueSpinIfNeeded(aim: dir) { return }
@@ -2596,7 +2668,13 @@ final class PositionPlayViewModel: ObservableObject {
         predictInFlight = true
         isComputing = true   // 交互 idle 触发路径：求解真正开始时才亮出计算态（拖动预览期为 false）
         let queuedAt = CACurrentMediaTime()
+        #if DEBUG
+        let previewDelay = previewSolveDelayForTesting
+        #endif
         predictQueue.async { [weak self] in
+            #if DEBUG
+            if previewDelay > 0 { Thread.sleep(forTimeInterval: previewDelay) }
+            #endif
             let solveStart = CACurrentMediaTime()
             // Predict only the committed shot. Never enumerate other targets or
             // silently replace direct aim with bank/kick alternatives.
@@ -2626,10 +2704,11 @@ final class PositionPlayViewModel: ObservableObject {
                     else { self.launchSolveIfIdle() }
                 }
                 if let previewEpoch, self.livePreviewActive,
-                   self.livePreviewEpoch == previewEpoch, self.predictGeneration == gen, !cancellation.isCancelled,
+                   self.livePreviewEpoch == previewEpoch, !cancellation.isCancelled,
                    !self.isPlaying, self.matchesCurrentBoard(before),
                    let resolvedPred, resolvedPred.feasible, resolvedPred.hasFinalTableState {
                     let preview = SolvedShot(before: before, shot: shot, prediction: resolvedPred)
+                    guard self.matchesPreviewContext(preview) else { return }
                     self.livePreviewShot = preview
                     #if DEBUG
                     self.entryTiming["livePreviewDeliveries", default: 0] += 1
@@ -2637,11 +2716,19 @@ final class PositionPlayViewModel: ObservableObject {
                         self.entryTiming["livePreviewDuringDrag", default: 0] += 1
                     }
                     #endif
-
+                    if self.predictGeneration != gen {
+                        self.drawTrajectory(resolvedPred, previewShot: shot)
+                        self.refreshFreeAimOverlay(showsIdealDirection: false)
+                        self.updatePreviewOpacity()
+                        if self.temporaryTopDownActive { self.topDownContentRevision &+= 1 }
+                    }
                 }
                 guard self.predictGeneration == gen, !self.isPlaying else { return }
                 self.isComputing = false
                 guard let resolvedPred else {
+                    self.livePreviewShot = nil
+                    self.clearTrajectory()
+                    self.closeupSnapshot = nil
                     self.cancelPowerRelease()
                     self.isFeasible = false
                     self.solvedShot = nil
@@ -2721,6 +2808,7 @@ final class PositionPlayViewModel: ObservableObject {
     // Prediction delivery updates feedback/trajectory only; it must not select a target,
     // choose a pocket, or switch aiming mode because of a miss or scratch.
     func applySolvedShot(_ solved:SolvedShot,bankCatalog:[BankEngineSolution]=[],bankIndex:Int=0) {
+        livePreviewShot = livePreviewActive && solved.prediction.feasible && solved.prediction.hasFinalTableState ? solved : nil
         solvedShot=solved
         apply(solved.prediction,bankCatalog:bankCatalog,bankIndex:bankIndex)
     }
@@ -2808,6 +2896,7 @@ final class PositionPlayViewModel: ObservableObject {
         #endif
         // 轨迹重绘会先 hideAllVisualization（连带假想球）；自由模式重新亮出首碰覆盖层。
         if aimMode == .free { refreshFreeAimOverlay(showsIdealDirection: false) }
+        updatePreviewOpacity()
     }
 
     /// Z1 副标题保持中性（T-P18-49 失误态去重）：母球进袋由 Z2 红 pill
@@ -2859,6 +2948,11 @@ final class PositionPlayViewModel: ObservableObject {
     // MARK: - Trajectory drawing
 
     private func drawTrajectory(_ p: ShotPrediction, previewShot: PlannedShot? = nil) {
+        // Replace the completed snapshot as one scene transaction. Minimal free aim
+        // keeps its retained input node instead of alternating with an older solve.
+        SCNTransaction.begin()
+        SCNTransaction.disableActions = true
+        defer { SCNTransaction.commit() }
         clearTrajectory()
         let shot = previewShot ?? solvedShot?.shot
         // Both input modes consume the same current prediction and actual cue impact.
@@ -2871,13 +2965,14 @@ final class PositionPlayViewModel: ObservableObject {
                 pocket: (shot?.isFree == false) ? shot?.pocket : nil,
                 surfaceY: surfaceY,
                 showGhost: true,
-                showLines: showsShotAssists
+                showLines: showsShotAssists && !usesCurrentFreeAimLine
             ),
             scene: scene,
             into: &trajectoryNodes
         )
+        if usesCurrentFreeAimLine { refreshFreeAimDirectionLine() }
         if showsShotAssists, scene.effectiveTrajectoryDetail == .minimal, let cue = p.cuePath.first {
-            scene.closeupCuePath = [cue, TrajectoryRenderer.directionLineEnd(cue: cue, direction: p.cueStrikeDirection, scene: scene)]
+            scene.closeupCuePath = [cue, TrajectoryRenderer.directionLineEnd(cue: cue, direction: displayedDirection(for: p), scene: scene)]
         } else {
             scene.closeupCuePath = showsShotAssists ? DailyCloseupTrajectory.protectedCuePath(p, detail: scene.effectiveTrajectoryDetail) : []
         }
@@ -4608,6 +4703,9 @@ final class PositionPlayViewModel: ObservableObject {
 /// Invalidating a page never pretends its physical computation has finished.
 @MainActor
 final class LatestPredictionScheduler<Result> {
+    #if DEBUG
+    var delayForTesting: TimeInterval = 0
+    #endif
     private struct Job {
         let epoch: Int
         let revision: Int
@@ -4654,7 +4752,13 @@ final class LatestPredictionScheduler<Result> {
         pending = nil
         isRunning = true
         lastStart = ProcessInfo.processInfo.systemUptime
+        #if DEBUG
+        let testDelay = delayForTesting
+        #endif
         queue.async { [weak self] in
+            #if DEBUG
+            if testDelay > 0 { Thread.sleep(forTimeInterval: testDelay) }
+            #endif
             let result = job.compute()
             DispatchQueue.main.async {
                 guard let self else { return }

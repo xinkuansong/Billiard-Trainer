@@ -1,3 +1,13 @@
+<!-- Changelog 2026-12-03 DR-491：TrainingPracticeWriteQueue.submit新增blocksInteraction默认true，十类练习的定时草稿传false；不改变视觉API。持续输入/保存一致性与特写原生验证见table-page-adaptation/HELD-INPUT-AUTOSAVE-20261203.md。 -->
+<!-- Changelog 2026-12-03 DR-490：BTTrainingModePicker改用project/isPremium/remainingToday/freePractice；免费显示每日额度、剩余及解锁Pro，Pro显示轮次／持续练习；多球单位局。13类接线与结果见FREE-QUOTA-5-RESULTS-20261203.md。 -->
+<!-- Changelog 2026-12-02 v82：CameraRig.followP01TableAim新增默认false的preservingObservation；空间方向尺沿杆改连续aim，明确侧看仍保留；相机选择状态去重复发布。验证见camera-aim-continuity-v82/PLAN.md。 -->
+<!-- Changelog 2026-12-02 DR-488：开球母球默认点移至开球区域中央，TP25与RackLayout同步；语法/数值通过，App与原生未验。 -->
+
+<!-- 2026-12-02 v81.4 / DR-486：连续参考扩展到翻袋/颗星、走位求解/打三微调、空间自由桌与两张图谱；考核与冻结回放保持。逐页范围、失败复验及设备证据见 trajectory-continuity-v81/EXPANSION-RESULTS.md。 -->
+<!-- Changelog 2026-12-02 DR-487：第一人称基础杆上高度差13→5厘米；统一P01及旧CameraRig，更新低平杆眼位边界。44项纯逻辑通过，原生/真机未验，见table-page-adaptation/FIRST-PERSON-5CM-20261202.md。 -->
+<!-- 2026-12-02 v81.2: 连续自由瞄准按当前输入保留唯一方向线，物理轨迹档不叠加临时输入线；TP15及证据见 tasks/trajectory-continuity-v81/STEADY-OPACITY.md。 -->
+<!-- Changelog 2026-12-02 v81.1 / DR-486：连续轨迹、假想球、接触点不再随计算状态在55%与100%间切换，保持固定节点亮度；验收见trajectory-continuity-v81/STEADY-OPACITY.md。 -->
+<!-- Changelog 2026-12-02 v81 / DR-486：PositionPlay连续物理参考接替，展示快照与最新输入执行门控独立；W1 28/28，W2状态见trajectory-continuity-v81/RESULTS.md。 -->
 <!-- Changelog 2026-11-30 FL-314：测试选择器核实际XCTestCase声明而非文件名；W5三条归档回归补正确身份，未改变产品。 -->
 <!-- Changelog 2026-11-30 v79 W4：四工具普通杆事件计划/真实播放时钟及完整决定接入，45个不同方法分轮通过，29原图已审；FL-312双库真实解复验闭合。最终同源全集归W6，见shot-camera-v79/W4/RESULTS.md。 -->
 <!-- Changelog 2026-11-30 FL-313：临时2D绘制测试从实际台呢起拖并验证约束状态，W4 r6真实UI通过；仅DEBUG诊断增强。 -->
@@ -1447,6 +1457,10 @@ B1–B3 六文档学页接壳已落地（交互四页 + 原理/球感只读两�
 SceneKit训练辅助实线/虚线/进球线/垂直线、假想球环、接触/瞄准标记、网格和角度注释均不应向真实桌面投影。castsShadow=false须设置在承载几何的节点，不能只设父容器。真实球、球杆、球桌的投影不受影响；既有辅助颜色、深度规则、位置和评分保持。
 
 ## Changelog
+
+- 2026-12-03 / FL-322：球桌资源预加载按真实活跃状态准入，失活撤销，GPU拒绝可恢复；材质/页面合同不变。定向回归与真机边界见 startup-gpu-20261203/RESULTS.md。
+
+- 2026-12-02 / DR-489：AimCloseupSnapshot.shotDirection独立保存本杆方向，alignedToShot统一旋转所有层；projected仅定位，全部覆层共享。TP23规定来线在下方、左右不镜像，验证见table-page-adaptation/AIM-CLOSEUP-HEADING-20261202.md。
 
 - 2026-11-30：v79.2 W6 / FL-317明确空间滚动线的台呢显示基线，物理XYZ与真实离台幅度保留；七题目页入场按当前题等待写入及实际投影，2D/离页/主动观察撤销。r1原生失败已核，r2候选待验，详`shot-camera-v79/W6/RESULTS.md`。
 
@@ -3750,3 +3764,5 @@ TP17按目标最终进袋、未进袋首库、无库最终停稳、未碰目标�
 2026-11-30 · DR-486显示基线补充：SpatialShotRendering.appendBallRoute使用usesFirstCollision选择分界；appendRoute统一滚动贴台、空中保留相对高度，不再用preservesXYZ旁路贴台层。物理/ghost球心XYZ不变，W6/CLOTH-LINES.md记录原图与验证。
 
 2026-11-30 · v79.2 W6：TeachingQuestionCameraEntry独立保存当前题的一次入场请求；TeachingCameraHost可选entry/ID/Ready及refreshTeachingQuestionCameraAim，schedule/present由实际投影和写入解锁驱动。七页installQuestion接入，invalidate/正式2D/手动选择取消；八页r2入场原生已过，生命周期补充待验，不改击球请求或历史写入语义。
+
+2026-12-02 DR-489 验证补记：完整构建、64宿主及3原生方法最终通过（原失败与复验分列）；每日2D/第一/第三人称原图已审，倒置已复现及修正。真机/iPad未验，队列已收尾。详 `tasks/table-page-adaptation/AIM-CLOSEUP-HEADING-20261202.md`。

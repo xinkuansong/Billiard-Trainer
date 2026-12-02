@@ -324,8 +324,7 @@ final class SixTrainingUnifiedUITests: XCTestCase {
             // An external simctl screenshot captures this real held gesture without
             // asking XCTest to wait for the app to become idle during the touch.
             print("ACCURACY_CLOSEUP_CAPTURE \(title) ruler=\(ruler.frame)")
-            start.press(forDuration: 0.1, thenDragTo: start.withOffset(travel),
-                        withVelocity: XCUIGestureVelocity(rawValue: 200), thenHoldForDuration: 10)
+            captureStationaryAimHold(ruler, name: title + "-closeup", travel: travel)
             XCTAssertTrue(node("aimCloseup.hud").waitForNonExistence(timeout: 3))
             capture(title + "-current-aim-released")
             menu(); XCTAssertEqual(toggle.value as? String, "已选")
@@ -755,11 +754,11 @@ final class SixTrainingUnifiedUITests: XCTestCase {
         for title in ["2D角度", "2D瞄准点", "2D准度", "3D准度"] {
             let app = open(title, free: true)
             let prefix = title.contains("准度") ? "accuracy" : title.contains("瞄准点") ? "aimPointTraining" : "angleTraining"
-            let free = app.otherElements["training.length"].buttons["持续练习"]
-            ready(free); XCTAssertEqual(free.value as? String, "需要 Pro"); capture(title + "-mode-lock"); free.tap()
+            let free = app.otherElements["training.length"].buttons["解锁 Pro"]
+            ready(free); XCTAssertTrue(app.staticTexts["每日 5 题"].exists); capture(title + "-mode-lock"); free.tap()
             ready(app.buttons["subscription.close"]); capture(title + "-free-mode-paywall")
             app.buttons["subscription.close"].tap()
-            XCTAssertTrue(app.otherElements["training.length"].buttons["15题"].isSelected)
+            XCTAssertTrue(app.staticTexts["每日 5 题"].exists)
             app.buttons[prefix + ".start"].tap(); app.selectTrainingView(trainingTitle)
             if title.contains("准度") {
                 let strike = app.buttons["accuracy.strike"]; ready(strike); strike.tap()

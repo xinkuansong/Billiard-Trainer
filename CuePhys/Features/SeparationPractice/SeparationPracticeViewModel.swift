@@ -928,7 +928,7 @@ final class SeparationPracticeViewModel: ObservableObject, TeachingTableHost {
     private func checkpointTime() {
         if let activeSince { record?.activeSeconds += max(0, Date().timeIntervalSince(activeSince)); self.activeSince = Date() }
     }
-    @discardableResult private func save() -> Bool {
+    @discardableResult private func save(blocksInteraction: Bool = true) -> Bool {
         // Rejected restoration is read-only until the user explicitly starts anew.
         guard !(phase == .settings && recoveryIssue != nil && settingsReturnPhase == nil) else { return false }
         draftSave?.cancel(); checkpointTime()
@@ -938,7 +938,7 @@ final class SeparationPracticeViewModel: ObservableObject, TeachingTableHost {
             let token = generation
             // Keep only the immutable checkpoint and repository alive after a
             // page closes. Queued navigation/actions must not retain its scene.
-            writes.submit(using: repository,
+            writes.submit(using: repository, blocksInteraction: blocksInteraction,
                 isCurrent: { [weak self] in self == nil || self?.generation == token }) { [weak self] in
                 if let self { _ = self.save() }
                 else {
@@ -958,7 +958,7 @@ final class SeparationPracticeViewModel: ObservableObject, TeachingTableHost {
         draftSave?.cancel()
         draftSave = Task { [weak self] in
             do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
-            self?.save()
+            self?.save(blocksInteraction: false)
         }
     }
     private func submitWrite(_ body: @escaping () -> Void) {
@@ -1010,6 +1010,7 @@ final class SeparationPracticeViewModel: ObservableObject, TeachingTableHost {
         pendingShotCameraPlan = nil
         scene.cameraRig?.endP01RollingShot()
         if writes.isWaiting { writes.cancel() }
+        else { writes.cancelCheckpoints() }
         demonstrationInput = nil
         notice = nil
         generation = UUID(); work?.cancel(); work = nil; scene.frameReceipt.cancel()

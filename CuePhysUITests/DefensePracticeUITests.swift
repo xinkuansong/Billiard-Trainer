@@ -68,6 +68,21 @@ final class DefensePracticeUITests: XCTestCase {
         app.buttons["defense.start"].tap();phase("aiming");ready(app.buttons["defense.strike"])
         setView("2D")
     }
+    func testCloseupRemainsVisibleDuringStationaryHoldInBothViews() {
+        open(free: true)
+        for view in ["2D", "3D"] {
+            setView(view)
+            app.buttons["defense.more"].tap()
+            let toggle = node("menu.aimCloseup"); ready(toggle)
+            if toggle.value as? String != "已选" { toggle.tap() }
+            node("defense.dismissMenu").tap()
+            let wheel = node("defense.aimWheel"); ready(wheel)
+            captureStationaryAimHold(wheel, name: "defense-" + view)
+            XCTAssertTrue(node("aimCloseup.hud").waitForNonExistence(timeout: 3))
+            capture("defense-" + view + "-released")
+        }
+    }
+
     func testV79FirstPersonOrdinaryShotReturnsThirdPerson() throws {
         open(free: true, animated: true, cameraAudit: true); setView("3D")
         try v79VerifyOrdinaryShot(in: app, page: "defense", strike: {

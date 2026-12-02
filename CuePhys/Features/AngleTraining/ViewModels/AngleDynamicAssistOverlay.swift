@@ -136,7 +136,7 @@ final class AngleDynamicAssistOverlay {
 /// Shared display-only frosted sphere. No collision body, ball key or hit target.
 enum GhostBallAppearance {
     static func populate(_ ghostRoot: SCNNode, radius: Float = AngleSceneCalculator.ballRadius) {
-        // Preserve the frosted shader from installOverlapGhost (V022/V023).
+        // Shared frosted appearance, with a brighter neutral base for distant aiming.
         // Do not copy the demo's ring hiding, ring recoloring or extra footprint.
         let sphere = SCNSphere(radius: CGFloat(radius))
         sphere.segmentCount = 96
@@ -155,9 +155,9 @@ enum GhostBallAppearance {
         float diffuse = max(dot(N, L), 0.0);
         float highlight = pow(max(dot(N, normalize(L + V)), 0.0), 28.0);
         float rim = pow(1.0 - abs(dot(N, V)), 3.0);
-        float shade = 0.20 + 0.67 * diffuse;
-        float3 color = float3(0.90, 0.96, 1.0) * shade + float3(0.6) * highlight;
-        float alpha = clamp(0.43 + 0.18 * rim + 0.24 * highlight, 0.0, 0.85);
+        float shade = 0.64 + 0.28 * diffuse;
+        float3 color = float3(1.0) * shade + float3(0.6) * highlight;
+        float alpha = clamp(0.62 + 0.12 * rim + 0.14 * highlight, 0.0, 0.90);
         _output.color = float4(min(color, float3(1.0)) * alpha, alpha);
         """]
         sphere.materials = [material]

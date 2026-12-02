@@ -202,3 +202,76 @@ import SwiftData
         catch is CancellationError { }
     }
 }
+
+@MainActor final class PracticeCheckpointQueueTests: XCTestCase {
+    private final class Access: TrainingPracticeWriteAccess {
+        var ownerKey = "guest:checkpoint"
+        let context: ModelContext
+        var trainingWriteContext: ModelContext? { context }
+        init(_ container: ModelContainer) { context = ModelContext(container) }
+    }
+    private func settle(_ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(5))
+        while !condition() {
+            if ContinuousClock.now >= deadline { XCTFail("Checkpoint did not settle"); throw CancellationError() }
+            await Task.yield()
+        }
+    }
+    private func occupied(_ body: (ModelContainer, Access, TrainingPracticeWriteQueue, DispatchSemaphore) async throws -> Void) async throws {
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let access = Access(container), queue = TrainingPracticeWriteQueue()
+        let held = expectation(description: "writer held"), release = DispatchSemaphore(value: 0)
+        let blocker = Task.detached {
+            try await TrainingWriteAdmission.perform(in: container, priority: .background) {
+                held.fulfill(); XCTAssertEqual(release.wait(timeout: .now() + 10), .success)
+            }
+        }
+        defer { release.signal(); queue.cancel() }
+        await fulfillment(of: [held], timeout: 5)
+        try await body(container, access, queue, release)
+        release.signal(); try await blocker.value
+    }
+    func testCoalescedDraftDoesNotBlockOrDropUserAction() async throws {
+        try await occupied { container, access, queue, release in
+            var drafts: [Int] = [], actions = 0
+            queue.submit(using: access, blocksInteraction: false, isCurrent: { true }) { drafts.append(1) }
+            try await settle { TrainingWriteAdmission.queuedCount(in: container) == 1 }
+            XCTAssertFalse(queue.isWaiting)
+            queue.submit(using: access, blocksInteraction: false, isCurrent: { true }) { drafts.append(2) }
+            queue.submit(using: access, isCurrent: { true }) { actions += 1 }
+            try await settle { TrainingWriteAdmission.queuedCount(in: container) == 2 }
+            XCTAssertTrue(queue.isWaiting, "Explicit actions still lock until admitted")
+            XCTAssertTrue(drafts.isEmpty); XCTAssertEqual(actions, 0)
+            release.signal()
+            try await settle { !queue.isWaiting && actions == 1 && drafts == [2] }
+        }
+    }
+    func testCancelDiscardsCheckpointAndForegroundAction() async throws {
+        try await occupied { container, access, queue, release in
+            var calls = 0
+            queue.submit(using: access, blocksInteraction: false, isCurrent: { true }) { calls += 1 }
+            queue.submit(using: access, isCurrent: { true }) { calls += 1 }
+            try await settle { TrainingWriteAdmission.queuedCount(in: container) == 2 }
+            queue.cancel()
+            try await settle { TrainingWriteAdmission.queuedCount(in: container) == 0 }
+            release.signal()
+            try await access.withTrainingWriteAccess { XCTAssertEqual(calls, 0) }
+            XCTAssertFalse(queue.isWaiting)
+        }
+    }
+    func testCheckpointRejectsChangedOwnerAndStaleGeneration() async throws {
+        try await occupied { container, access, queue, release in
+            var calls = 0, current = true
+            queue.submit(using: access, blocksInteraction: false, isCurrent: { current }) { calls += 1 }
+            try await settle { TrainingWriteAdmission.queuedCount(in: container) == 1 }
+            current = false
+            release.signal()
+            try await access.withTrainingWriteAccess { XCTAssertEqual(calls, 0) }
+            queue.submit(using: access, blocksInteraction: false, isCurrent: { true }) { calls += 1 }
+            access.ownerKey = "guest:changed-before-task"
+            try await access.withTrainingWriteAccess { }
+            try await settle { TrainingWriteAdmission.queuedCount(in: container) == 0 }
+            XCTAssertEqual(calls, 0)
+        }
+    }
+}

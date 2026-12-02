@@ -1,6 +1,7 @@
 import XCTest
 import SwiftData
 import SceneKit
+import Combine
 @testable import CuePhys
 
 @MainActor
@@ -664,6 +665,107 @@ extension SpatialQuizIntegrationTests {
                     XCTAssertLessThan(simd_distance(original.forward,snapshot.pose.forward),0.0001,question.id)
                 }
             }
+        }
+    }
+}
+
+
+@MainActor
+final class SpatialAimCameraContinuityTests: XCTestCase {
+    private func verifySamples(_ rig: CameraRig, aim: () -> SCNVector3, nudge: (Float) -> Void) throws {
+        let revision = rig.twoViewRequestRevision
+        var publications = 0
+        let subscription = rig.objectWillChange.sink { publications += 1 }
+        defer { subscription.cancel() }
+        let initial = try XCTUnwrap(rig.p01Snapshot)
+        var previous = initial.pose
+        var moved = 0
+        for delta: Float in [0.025, 0.025, 0.025, -0.025, -0.025, -0.025] {
+            nudge(delta)
+            rig.update(deltaTime: 1.0 / 60)
+            let snapshot = try XCTUnwrap(rig.p01Snapshot)
+            let current = aim()
+            XCTAssertLessThan(simd_distance(snapshot.shot.aim, SIMD3(current.x, current.y, current.z)), 0.00001)
+            if simd_distance(previous.eye, snapshot.pose.eye) > 0.000001 { moved += 1 }
+            previous = snapshot.pose
+        }
+        XCTAssertEqual(moved, 6, "Every valid sample, including reversal, must move the camera")
+        XCTAssertEqual(rig.twoViewRequestRevision, revision, "Direction samples must not create target selections")
+        XCTAssertEqual(publications, 0, "Unchanged camera selection must not invalidate the entire page per sample")
+        let recording = try JSONDecoder().decode(P01CameraMotion.Recording.self, from: XCTUnwrap(rig.p01ReplayData))
+        XCTAssertEqual(recording.inputs.suffix(6).map(\.kind), Array(repeating: .aim, count: 6))
+        print("V82_AIM_SAMPLES view=\(initial.state.view) moved=\(moved) publications=\(publications)")
+    }
+
+    func testSpatialFreeRulerUsesContinuousCameraSamples() throws {
+        let suite = "v82-free-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let vm = SpatialPracticeViewModel(defaults: defaults, ownerContext: CurrentOwnerContext(defaults: defaults))
+        vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        let rig = try XCTUnwrap(vm.scene.cameraRig)
+        rig.viewportSize = CGSize(width: 874, height: 402)
+        for view in [CameraRig.PlayerView.thirdPerson, .firstPerson] {
+            XCTAssertTrue(vm.requestPlayerView(view, animated: false, resetThirdPerson: true))
+            vm.cameraTransitionBusy = false
+            try verifySamples(rig, aim: { vm.input.aim }, nudge: vm.nudgeAim)
+        }
+    }
+
+    func testMasseAndJumpRulersUseContinuousCameraSamples() async throws {
+        for mode in SpatialQuizMode.allCases {
+            let suite = "v82-quiz-" + UUID().uuidString
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+            defer { defaults.removePersistentDomain(forName: suite) }
+            let limiter = AngleUsageLimiter(defaults: defaults, namespace: mode.kind, limit: 15)
+            limiter.isPremium = true
+            let vm = SpatialQuizViewModel(mode: mode, limiter: limiter, settingsDefaults: defaults)
+            let container = ModelContainerFactory.makeInMemoryContainer()
+            vm.attach(context: container.mainContext)
+            try await wait { !vm.loading }
+            vm.start(.init()); try await wait { vm.record != nil && !vm.busy }
+            vm.setupScene(); try await wait { vm.canAdjust }
+            defer { vm.suspendTeachingActivity() }
+            let rig = try XCTUnwrap(vm.scene.cameraRig)
+            rig.viewportSize = CGSize(width: 874, height: 402)
+            vm.setCameraMode(.perspective3D)
+            for view in [CameraRig.PlayerView.thirdPerson, .firstPerson] {
+                XCTAssertTrue(vm.requestPlayerView(view, animated: false, resetThirdPerson: true))
+                vm.cameraTransitionBusy = false
+                try verifySamples(rig, aim: { vm.input.aim }, nudge: vm.nudgeAim)
+            }
+        }
+    }
+
+    func testSharedDirectionBridgePublishesOnlyRealViewChanges() throws {
+        let suite = "v82-shared-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let vm = SpatialPracticeViewModel(defaults: defaults, ownerContext: CurrentOwnerContext(defaults: defaults))
+        vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        let rig = try XCTUnwrap(vm.scene.cameraRig)
+        rig.viewportSize = CGSize(width: 874, height: 402)
+        XCTAssertTrue(vm.requestPlayerView(.thirdPerson, animated: false, resetThirdPerson: true))
+        var publications = 0
+        let subscription = rig.objectWillChange.sink { publications += 1 }
+        defer { subscription.cancel() }
+        let old = try XCTUnwrap(rig.p01Snapshot)
+        let aim = AngleSceneCalculator.rotatedAim(SCNVector3(old.shot.aim), byDegrees: 1)
+        rig.followSimpleAim(cue: SCNVector3(old.shot.cue), strike: SCNVector3(old.shot.strike), aim: aim)
+        XCTAssertEqual(publications, 0)
+        XCTAssertNotEqual(try XCTUnwrap(rig.p01Snapshot).pose, old.pose)
+        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated: false))
+        XCTAssertGreaterThan(publications, 0, "An actual view selection must still notify the UI")
+        XCTAssertEqual(rig.playerView, .firstPerson)
+    }
+
+    private func wait(_ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(10))
+        while !condition() {
+            guard ContinuousClock.now < deadline else { throw CancellationError() }
+            try await Task.sleep(for: .milliseconds(10))
         }
     }
 }

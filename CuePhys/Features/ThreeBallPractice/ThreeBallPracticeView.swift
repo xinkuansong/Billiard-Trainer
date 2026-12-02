@@ -171,11 +171,11 @@ struct ThreeBallPracticeView: View {
 
     private func sidebarInformation(availableHeight: CGFloat) -> some View {
         ThreeBallSidebarLayout(availableHeight: availableHeight) {
-            Text(vm.record?.configuration.freePractice == true
+            Text((vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
                 ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15")
                 .font(.btCaption.weight(.semibold)).monospacedDigit().foregroundStyle(.white)
                 .accessibilityLabel("题目")
-                .accessibilityValue(vm.record?.configuration.freePractice == true
+                .accessibilityValue((vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
                     ? "第\(vm.record?.questionNumber ?? 1)题" : "\(vm.record?.questionNumber ?? 1)/15")
                 .accessibilityIdentifier("threeBall.questionInfo")
             sidebarMetric("均分", value: displayedAverage.map { String(format: "%.1f", $0) } ?? "—",

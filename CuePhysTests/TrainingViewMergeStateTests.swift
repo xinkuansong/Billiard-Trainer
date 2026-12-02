@@ -142,7 +142,8 @@ final class TrainingViewMergeStateTests: XCTestCase {
     }
     func testSevenProjectsShareQuotaAndFreeViewAliases() {
         for project in TrainingProject.allCases {
-            XCTAssertEqual(project.roundCount, project == .multiBall ? 3 : 15)
+            XCTAssertEqual(project.roundCount, project == .multiBall ? 5 : 15)
+            XCTAssertEqual(AngleUsageLimiter.training(route: project.page2D.rawValue).limit, project == .multiBall ? 1 : 5)
             XCTAssertTrue(AngleUsageLimiter.training(route: project.page2D.rawValue) === AngleUsageLimiter.training(route: project.page3D.rawValue))
         }
         for route: AngleRoute in [.sceneAiming3D, .aimPointScene3D, .accuracy3D, .separationPractice3D, .twoBallPractice3D, .threeBallPractice3D, .multiBallPractice3D] {

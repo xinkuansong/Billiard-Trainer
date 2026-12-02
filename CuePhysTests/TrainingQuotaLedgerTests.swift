@@ -65,6 +65,40 @@ final class TrainingQuotaLedgerTests: XCTestCase {
         XCTAssertEqual(records.map(\.id), [id])
         XCTAssertEqual(records.first?.note, "current-store-reopen")
     }
+    func testNewDailyLimitsPersistRepeatAndRollOverIndependently() throws {
+        var date = Date(timeIntervalSince1970: 1_800_000_000)
+        let calendar: () -> Calendar = { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(secondsFromGMT: 0)!; return c }
+        for project in TrainingProject.allCases {
+            let limit = project.freeDailyLimit
+            func make() -> AngleUsageLimiter {
+                AngleUsageLimiter(defaults: defaults, now: { date }, calendar: calendar,
+                                  namespace: "quota-v3-" + project.rawValue, limit: limit)
+            }
+            let usage = make()
+            XCTAssertEqual(usage.remainingToday, project == .multiBall ? 1 : 5)
+            for number in 1...limit {
+                let id = UUID()
+                XCTAssertTrue(usage.reserve(questionID: id))
+                let receipt = TrainingConsumptionReceipt(questionID: id, acceptedAt: date, charged: true)
+                XCTAssertTrue(usage.reconcile(receipt)); XCTAssertTrue(usage.reconcile(receipt))
+                XCTAssertEqual(usage.questionsUsedToday, number)
+                XCTAssertTrue(usage.reserve(questionID: id), "Already accepted question remains reviewable")
+            }
+            XCTAssertFalse(usage.reserve(questionID: UUID()))
+            XCTAssertEqual(make().remainingToday, 0)
+            usage.isPremium = true
+            XCTAssertTrue(usage.reserve(questionID: UUID()))
+            XCTAssertTrue(usage.reconcile(.init(questionID: UUID(), acceptedAt: date, charged: false)))
+            usage.isPremium = false
+            XCTAssertTrue(usage.isLimitReached); XCTAssertEqual(usage.questionsUsedToday, limit)
+            // Old days may have more answers than the newly configured allowance.
+            XCTAssertTrue(usage.reconcile(.init(questionID: UUID(), acceptedAt: date, charged: true)))
+            XCTAssertEqual(make().questionsUsedToday, limit + 1); XCTAssertEqual(make().remainingToday, 0)
+            date += 86400; usage.refreshDay()
+            XCTAssertEqual(usage.remainingToday, limit)
+        }
+    }
+
     func testLastSlotIsSharedAcrossInstancesAndCancellationReleasesIt() throws {
         let a = ledger(), b = ledger(), q = UUID(), other = UUID()
         XCTAssertTrue(try a.reserve(q, limit: 1, premium: false))

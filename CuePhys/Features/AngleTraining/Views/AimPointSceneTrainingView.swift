@@ -600,7 +600,8 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
             sightKeepout: .fromWorld(
                 object: targetP, pocket: potEndP,
                 halfLength: halfL, halfWidth: halfW,
-                cue: cueP, aimEnd: userRes.lineEnd)
+                cue: cueP, aimEnd: userRes.lineEnd),
+            shotDirection: xzPoint(aimDir)
         )
         return snap.withCenterReferences(cue: cueP)
     }
@@ -1152,7 +1153,7 @@ struct AimPointSceneTrainingView: View {
         let number = vm.run.firstAnswers.count + (vm.run.submitted ? 0 : 1)
         return VStack(spacing: 0) {
             Text("题目").foregroundStyle(HUDStyle.labelColor)
-            Text("\(max(1, number))" + (vm.run.configuration.freePractice ? "" : "/15"))
+            Text("\(max(1, number))" + (vm.run.configuration.freePractice || !vm.limiter.isPremium ? "" : "/\(TrainingProject.ordinaryRoundCount)"))
             Text("正确率").foregroundStyle(HUDStyle.labelColor)
             Text(metrics.rate)
         }.font(.btCaption2).monospacedDigit().foregroundStyle(.white)

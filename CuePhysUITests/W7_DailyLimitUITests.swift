@@ -192,3 +192,36 @@ final class W7_DailyLimitUITests: XCTestCase {
         snap("w7-c23-08-scene-aiming-compact")
     }
 }
+
+/// Native settings evidence for the daily-quota policy change.
+final class FreeQuotaSettingsUITests: XCTestCase {
+    override func setUp() { continueAfterFailure = false; XCUIDevice.shared.orientation = .portrait }
+    func testTrainingAmountSettingsEvidence() {
+        for premium in [false, true] {
+            for (route, start, group) in [("mergeAccuracy", "accuracy.start", "training.length"), ("multiBall", "multiBall.start", "multiBall.length")] {
+                let app = XCUIApplication.launchClean(extraArgs: [premium ? "-forcePremium" : "-forceNonPremium", "-v50.inMemoryStore", "-freeLayout.ephemeral", "-v54.forceLight", "-pro.route=" + route])
+                let button = app.buttons[start]
+                XCTAssertTrue(button.waitForExistence(timeout: 45))
+                let amount = app.descendants(matching: .any).matching(identifier: group).firstMatch
+                for _ in 0..<5 { if amount.exists && amount.isHittable { break }; app.swipeUp() }
+                XCTAssertTrue(amount.exists)
+                if premium {
+                    let fixed = amount.buttons[route == "multiBall" ? "5局" : "15题"]
+                    XCTAssertTrue(fixed.exists)
+                    let continuous = amount.buttons["持续练习"]
+                    XCTAssertTrue(continuous.exists); continuous.tap()
+                    XCTAssertTrue(continuous.isSelected)
+                    fixed.tap(); XCTAssertTrue(fixed.isSelected)
+                } else {
+                    XCTAssertTrue(app.staticTexts[route == "multiBall" ? "每日 1 局" : "每日 5 题"].exists)
+                    XCTAssertFalse(amount.buttons["15题"].exists)
+                    XCTAssertFalse(amount.buttons["5局"].exists)
+                    XCTAssertTrue(amount.buttons["解锁 Pro"].exists)
+                }
+                let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                shot.name = "quota-settings-\(route)-\(premium ? "pro" : "free")"; shot.lifetime = .keepAlways; add(shot)
+                app.terminate()
+            }
+        }
+    }
+}

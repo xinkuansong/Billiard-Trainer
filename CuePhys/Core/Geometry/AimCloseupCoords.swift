@@ -166,15 +166,15 @@ final class AimCloseupProjectionObserver: ObservableObject {
     }
 }
 
-/// Shared world↔loupe mapping for `topDown2DRotated` aim closeup (问题集合 v23).
+/// Final mapping from the canonical shot frame into the loupe.
 ///
 /// **Coordinate contract** (same as `AngleSceneCalculator.bearingDeg` / flat labels):
-/// - Planar input: `CGPoint(x: worldX, y: worldZ)`, meters
-/// - Screen-up = world **+X**
-/// - Screen-right = world **+Z**
+/// - Planar input: `CGPoint(x: forward, y: right)`, meters after `alignedToShot()`
+/// - Screen-up = shot **forward**
+/// - Screen-right = shooter's **right**
 ///
-/// Do **not** use landscape top-down mapping (+X→right, −Z→up) here — AimPoint 2D
-/// and most solver stages use the rotated camera.
+/// The raw +X/+Z mapping also remains useful for standalone rotated-table figures.
+/// App overlays always align the shot first, independently of the scene camera.
 enum AimCloseupCoords {
 
     /// Map a world XZ point into loupe/view space (origin = top-leading of `size`
@@ -195,71 +195,31 @@ enum AimCloseupCoords {
     }
 }
 
-// The loupe retains its canonical 2D drawing space. Legacy callers preserve
-// the camera projection; Daily Clearance uses a camera-oriented isometry of
-// the cloth plane so circular ball outlines retain their physical tangency.
+// Geometry uses a shot-relative orthonormal frame. This keeps the incoming
+// direction at the bottom in every camera mode and preserves left/right and 2R
+// tangency. The scene projection below is exclusively for overlay placement.
 extension AimCloseupSnapshot {
-    @MainActor
-    func projected(in view: SCNView, surfaceY: Float, destinationRect: CGRect? = nil,
-                   preservesPlanarTangency: Bool = false) -> AimCloseupSnapshot? {
-        guard let camera = view.pointOfView, view.bounds.width > 1, view.bounds.height > 1 else { return nil }
-        let destination = destinationRect ?? view.bounds
-        guard destination.width > 1, destination.height > 1 else { return nil }
-        let y = surfaceY + Float(ballRadius)
-        func world(_ p: CGPoint) -> SCNVector3 { SCNVector3(Float(p.x), y, Float(p.y)) }
-        func screen(_ p: CGPoint) -> CGPoint {
-            let s = view.projectPoint(world(p))
-            return CGPoint(x: CGFloat(s.x), y: CGFloat(s.y))
+    func alignedToShot() -> AimCloseupSnapshot? {
+        // Legacy standalone figures may supply only a direction segment. Never
+        // infer heading from an answer ray, target-center line or curved route.
+        let direction = shotDirection ?? aimLine.map {
+            CGPoint(x: $0.end.x - $0.start.x, y: $0.end.y - $0.start.y)
         }
-        let f3 = view.projectPoint(world(focus))
-        guard f3.z > 0, f3.z < 1 else { return nil }
-        let f = screen(focus)
-        // A sphere's apparent radius follows the camera's right vector, not a
-        // flattened table axis. Use the same uniform scale for all layers.
-        let right = camera.presentation.convertVector(SCNVector3(1, 0, 0), to: nil)
-        let up = camera.presentation.convertVector(SCNVector3(0, 1, 0), to: nil)
-        let horizontalLength = hypot(CGFloat(right.x), CGFloat(right.z))
-        let rx = horizontalLength > 1e-6 ? CGFloat(right.x) / horizontalLength : 1
-        let rz = horizontalLength > 1e-6 ? CGFloat(right.z) / horizontalLength : 0
-        // A rotation/reflection in the cloth plane preserves all lengths and angles.
-        // Choose the perpendicular pointing toward screen-down; never foreshorten
-        // center spacing while continuing to draw circular balls and ghost rings.
-        let downAlignment = rz * CGFloat(up.x) - rx * CGFloat(up.z)
-        let downSign: CGFloat = downAlignment >= 0 ? 1 : -1
-        let origin = world(focus)
-        let edge = view.projectPoint(SCNVector3(origin.x + right.x * Float(ballRadius),
-                                              origin.y + right.y * Float(ballRadius),
-                                              origin.z + right.z * Float(ballRadius)))
-        let pointsPerMeter = hypot(CGFloat(edge.x) - f.x, CGFloat(edge.y) - f.y) / ballRadius
-        guard pointsPerMeter.isFinite, pointsPerMeter > 0.001 else { return nil }
+        guard let direction else { return nil }
+        let length = hypot(direction.x, direction.y)
+        guard direction.x.isFinite, direction.y.isFinite, length.isFinite, length > 1e-9 else { return nil }
+        let forward = CGPoint(x: direction.x / length, y: direction.y / length)
+        // +Y is up in SceneKit: forward × up is the shooter's right.
+        let right = CGPoint(x: -forward.y, y: forward.x)
         func local(_ p: CGPoint) -> CGPoint {
-            if preservesPlanarTangency {
-                let dx = p.x - focus.x, dz = p.y - focus.y
-                return CGPoint(x: -(-rz * dx + rx * dz) * downSign, y: rx * dx + rz * dz)
-            }
-            let s = screen(p)
-            return CGPoint(x: -(s.y - f.y) / pointsPerMeter,
-                           y: (s.x - f.x) / pointsPerMeter)
+            let dx = p.x - focus.x, dz = p.y - focus.y
+            return CGPoint(x: dx * forward.x + dz * forward.y,
+                           y: dx * right.x + dz * right.y)
         }
-        func segment(_ s: AimCloseupSegment?) -> AimCloseupSegment? {
-            s.map { AimCloseupSegment(start: local($0.start), end: local($0.end)) }
-        }
-        func norm(_ p: CGPoint) -> CGPoint {
-            let s = screen(p)
-            return CGPoint(x: (s.x-destination.minX) / destination.width, y: (s.y-destination.minY) / destination.height)
-        }
-        func radiusScale(at p: CGPoint) -> CGFloat {
-            if preservesPlanarTangency { return 1 }
-            let w = world(p)
-            let center = screen(p)
-            let edge = view.projectPoint(SCNVector3(w.x + right.x * Float(ballRadius),
-                                                  w.y + right.y * Float(ballRadius),
-                                                  w.z + right.z * Float(ballRadius)))
-            return hypot(CGFloat(edge.x) - center.x, CGFloat(edge.y) - center.y) / (pointsPerMeter * ballRadius)
+        func segment(_ value: AimCloseupSegment?) -> AimCloseupSegment? {
+            value.map { AimCloseupSegment(start: local($0.start), end: local($0.end)) }
         }
         var result = self
-        result.cueRadiusScale = cue.map(radiusScale) ?? 1
-        result.ghostRadiusScale = ghost.map(radiusScale) ?? 1
         result.focus = .zero
         result.cue = cue.map(local)
         result.ghost = ghost.map(local)
@@ -273,6 +233,28 @@ extension AimCloseupSnapshot {
         result.potLine = segment(potLine)
         result.auxLine = segment(auxLine)
         result.idealLine = segment(idealLine)
+        result.cueRadiusScale = 1
+        result.ghostRadiusScale = 1
+        result.shotDirection = CGPoint(x: 1, y: 0)
+        return result
+    }
+
+    @MainActor
+    func projected(in view: SCNView, surfaceY: Float,
+                   destinationRect: CGRect? = nil) -> AimCloseupSnapshot? {
+        guard view.pointOfView != nil, view.bounds.width > 1, view.bounds.height > 1,
+              var result = alignedToShot() else { return nil }
+        let destination = destinationRect ?? view.bounds
+        guard destination.width > 1, destination.height > 1 else { return nil }
+        let y = surfaceY + Float(ballRadius)
+        func world(_ p: CGPoint) -> SCNVector3 { SCNVector3(Float(p.x), y, Float(p.y)) }
+        let f3 = view.projectPoint(world(focus))
+        guard f3.z > 0, f3.z < 1 else { return nil }
+        func norm(_ p: CGPoint) -> CGPoint {
+            let s = view.projectPoint(world(p))
+            return CGPoint(x: (CGFloat(s.x)-destination.minX) / destination.width,
+                           y: (CGFloat(s.y)-destination.minY) / destination.height)
+        }
         result.focusNorm = norm(focus)
         if let pot = potLine {
             result.sightKeepout = .init(potStartNorm: norm(pot.start), potEndNorm: norm(pot.end),

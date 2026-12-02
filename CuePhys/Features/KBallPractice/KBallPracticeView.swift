@@ -184,7 +184,7 @@ struct KBallPracticeView: View {
 
     private var sidebarInformation: some View {
         KBallSidebarLayout {
-            sidebarMetric("题目", value: vm.record?.configuration.freePractice == true
+            sidebarMetric("题目", value: (vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
                 ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15",
                 identifier: "kBall.questionInfo", compact: false)
             sidebarMetric("成功率", value: hidesPendingScore ? "—" : vm.record?.successRate ?? "—",

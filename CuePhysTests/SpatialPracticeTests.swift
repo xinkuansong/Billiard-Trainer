@@ -890,16 +890,18 @@ final class SpatialPracticePreviewTests:XCTestCase {
         vm.toggleLastRoute()
         for _ in 0..<500 where vm.archiveForTesting.pendingHistory { try await Task.sleep(for:.milliseconds(10)) }
         XCTAssertFalse(vm.archiveForTesting.pendingHistory)
-        let preserved=try PropertyListDecoder().decode(R.self,from:XCTUnwrap(defaults.data(forKey:key)))
-        XCTAssertEqual(preserved.input.elevation,85,"Migration must preserve the original bytes")
-        XCTAssertEqual(defaults.data(forKey:key),originalBytes)
-        XCTAssertEqual(defaults.data(forKey:key+".preserved"),originalBytes)
+        // Successful migration retires the obsolete defaults copies. Verify the
+        // durable restored shot in full below, including its original 85° input.
+        XCTAssertNil(defaults.data(forKey:key))
+        XCTAssertNil(defaults.data(forKey:key+".preserved"))
         let restored=SpatialPracticeViewModel(defaults:defaults,ownerContext:owner);restored.setupScene()
         defer { restored.suspendTeachingActivity() }
         XCTAssertEqual(restored.input.elevation,75)
         let stored=try XCTUnwrap(restored.record.lastShot)
         XCTAssertEqual(stored.input,shot.input)
         let canonical=JSONEncoder();canonical.outputFormatting=[.sortedKeys]
+        var migrated = archived; migrated.migrateRecoveredBoard()
+        XCTAssertEqual(try canonical.encode(stored),try canonical.encode(try XCTUnwrap(migrated.lastShot)))
         XCTAssertEqual(try canonical.encode(stored.paths),try canonical.encode(shot.paths))
         XCTAssertEqual(stored.after,shot.after)
         XCTAssertNil(defaults.data(forKey:key+".unreadable"))
@@ -1307,5 +1309,69 @@ func assertRecordedRouteColor(_ scene: AngleTrainingScene, names: [String], hist
         XCTAssertTrue(colors.allSatisfy { $0 == TrajectoryStyle.TrainingAssist.routeReference }, "Every retained route must be gray", file: file, line: line)
     } else {
         XCTAssertTrue(colors.contains { $0 != TrajectoryStyle.TrainingAssist.routeReference }, "Active shot must keep its original colors", file: file, line: line)
+    }
+}
+
+
+@MainActor
+final class SpatialContinuousPreviewTests: XCTestCase {
+    private func ready(_ predicate: () -> Bool) async throws {
+        let deadline=Date().addingTimeInterval(20)
+        while !predicate(),Date()<deadline { try await Task.sleep(for:.milliseconds(10)) }
+        XCTAssertTrue(predicate())
+    }
+    func testContinuousInputKeepsCompleteSpaceReferenceWithoutAuthorizingIt() async throws {
+        let suite="v81-space-"+UUID().uuidString
+        let defaults=try XCTUnwrap(UserDefaults(suiteName:suite))
+        defer { defaults.removePersistentDomain(forName:suite) }
+        let vm=SpatialPracticeViewModel(defaults:defaults,ownerContext:CurrentOwnerContext(defaults:defaults))
+        vm.setupScene();defer { vm.suspendTeachingActivity() }
+        try await ready { vm.previewShot != nil }
+        vm.previewDelayForTesting=0.1
+        let before=vm.completedSolves
+        for i in 0..<35 {
+            vm.updateInput { $0.speed=3.0+Double(i)/100 }
+            XCTAssertNil(vm.previewShot, "Only the display may keep earlier input")
+            XCTAssertNotNil(vm.displayedShotForTesting)
+            XCTAssertTrue(vm.scene.rootNode.childNodes.contains { $0.name == "spatialPreviewRoute" })
+            try await Task.sleep(for:.milliseconds(12))
+        }
+        XCTAssertGreaterThan(vm.completedSolves,before+1)
+        try await ready { vm.previewShot != nil }
+        XCTAssertEqual(vm.previewShot?.input.speed,vm.input.speed)
+        vm.updateInput { $0.speed=3.8 };vm.strike()
+        XCTAssertEqual(vm.phase,.calculating)
+        vm.updateInput { $0.speed=2.8 }
+        try await ready { vm.previewShot != nil }
+        XCTAssertFalse(vm.busy)
+        XCTAssertEqual(vm.previewShot?.input.speed,2.8)
+        vm.suspendTeachingActivity()
+        XCTAssertNil(vm.displayedShotForTesting)
+        let stopped=vm.completedSolves
+        try await Task.sleep(for:.milliseconds(200))
+        XCTAssertEqual(vm.completedSolves,stopped)
+    }
+    func testMinimalSpaceLineTracksInputWhilePhysicalPredictionIsPending() async throws {
+        let suite="v81-space-line-"+UUID().uuidString
+        let defaults=try XCTUnwrap(UserDefaults(suiteName:suite))
+        defer { defaults.removePersistentDomain(forName:suite) }
+        let vm=SpatialPracticeViewModel(defaults:defaults,ownerContext:CurrentOwnerContext(defaults:defaults))
+        vm.setupScene();defer { vm.suspendTeachingActivity() }
+        try await ready { vm.previewShot != nil }
+        vm.applyPreferences(.init(values:[.trajectory:Double(TrajectoryDetail.minimal.rawValue),.shows3DTrajectory:1]))
+        vm.previewDelayForTesting=0.12
+        vm.updateInput { $0.yaw += 0.01 }
+        let node=try XCTUnwrap(vm.scene.rootNode.childNode(withName:"freeAimPreview",recursively:false))
+        try await Task.sleep(for:.milliseconds(40))
+        vm.updateInput { $0.yaw += 0.01 }
+        let geometry=try XCTUnwrap(node.geometry)
+        let before=vm.completedSolves
+        try await ready { vm.completedSolves>before }
+        XCTAssertTrue(node.parent === vm.scene.rootNode)
+        XCTAssertTrue(node.geometry === geometry)
+        XCTAssertFalse(vm.scene.rootNode.childNodes.contains { $0.name == "spatialPreviewRoute" })
+        vm.clear()
+        XCTAssertNil(vm.displayedShotForTesting)
+        XCTAssertNil(node.parent)
     }
 }

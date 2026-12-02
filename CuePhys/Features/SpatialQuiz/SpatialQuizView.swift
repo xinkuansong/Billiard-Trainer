@@ -112,7 +112,7 @@ struct SpatialQuizView: View {
                 AnyView(VStack(spacing:layout.groupSpacing) {
                     VStack(spacing:0) {
                         Text("题目").foregroundStyle(HUDStyle.labelColor)
-                        Text(vm.record?.configuration.freePractice == true ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15")
+                        Text((vm.record?.configuration.freePractice == true || !subscription.isPremium) ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15")
                         Text("成功率").foregroundStyle(HUDStyle.labelColor)
                         Text(vm.busy ? "—" : vm.record?.successRate ?? "—")
                     }.font(.btCaption2).monospacedDigit().foregroundStyle(.white)

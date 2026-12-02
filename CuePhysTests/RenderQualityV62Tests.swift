@@ -11511,6 +11511,51 @@ extension RenderQualityV62Tests {
 }
 
 extension RenderQualityV62Tests {
+    func testSurfaceWarmupFailurePropagatesAndDoesNotPoisonCache() throws {
+        let name = "warmup-failure-\(UUID().uuidString)"
+        let denied = NSError(domain: MTLCommandBufferErrorDomain,
+                            code: Int(MTLCommandBufferError.notPermitted.rawValue))
+        XCTAssertThrowsError(try TableSurfaceTextures.cachedTexture(name, loader: { _ in throw denied })) {
+            XCTAssertEqual(($0 as NSError).domain, denied.domain)
+            XCTAssertEqual(($0 as NSError).code, denied.code)
+        }
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let texture = try XCTUnwrap(device.makeTexture(descriptor:
+            .texture2DDescriptor(pixelFormat: .r8Unorm, width: 1, height: 1, mipmapped: false)))
+        let retried = try TableSurfaceTextures.cachedTexture(name, loader: { _ in texture })
+        XCTAssertTrue(retried === texture)
+        let cached = try TableSurfaceTextures.cachedTexture(name, loader: { _ in
+            XCTFail("Successful retry must be cached")
+            throw denied
+        })
+        XCTAssertTrue(cached === texture)
+        TableSurfaceTextures.resetCache()
+    }
+
+    func testBackgroundInitialWarmupDefersUntilActiveAndResignCancels() async throws {
+        let cache = TableResourceCache(retainsForegroundHotSet: true, initialApplicationState: .background)
+        defer { cache.purge() }
+        cache.warmForEntry()
+        XCTAssertFalse(cache.warming)
+        XCTAssertFalse(cache.warmed)
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        XCTAssertTrue(cache.warming, "Deferred startup must resume when active")
+        NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil)
+        XCTAssertFalse(cache.warming, "Drain before didEnterBackground, not after GPU permission is lost")
+        cache.warmForEntry()
+        XCTAssertFalse(cache.warming, "Inactive entry must not enqueue another GPU load")
+        NotificationCenter.default.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        XCTAssertFalse(cache.warmed)
+        NotificationCenter.default.post(name: UIApplication.didBecomeActiveNotification, object: nil)
+        let deadline = Date().addingTimeInterval(20)
+        while !cache.warmed, Date() < deadline {
+            try await Task.sleep(nanoseconds: 50_000_000)
+        }
+        XCTAssertTrue(cache.warmed, "Foreground retry must complete actual texture preparation")
+        XCTAssertFalse(cache.warming)
+        XCTAssertEqual(TableSurfaceTextures.woodRoughness.pixelFormat, .r8Unorm)
+    }
+
     func testSingleChannelSurfaceMapsPreserveEveryMipByte() throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         for name in ["WoodCoat_Wood", "LeatherMicro_roughness"] {

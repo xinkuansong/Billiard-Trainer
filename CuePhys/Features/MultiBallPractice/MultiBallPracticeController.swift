@@ -143,7 +143,12 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
     }
     private var requiresPremium: Bool { configuration.freePractice }
     private var authorized: Bool { !requiresPremium || premiumProvider() }
-    var progressTitle: String { configuration.freePractice ? "" : "第 \(questionNumber)/3 题 · " }
+    var progressTitle: String {
+        if configuration.freePractice { return "" }
+        return premiumProvider() && !sessionEnded
+            ? "第 \(questionNumber)/\(TrainingProject.multiBall.roundCount) 局 · " : "第 \(questionNumber) 局 · "
+    }
+    var sessionEndMessage: String { "已练习\(questionNumber)局。" }
 
     private weak var host: PositionPlayViewModel?
     private let defaults: UserDefaults
@@ -601,7 +606,7 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
     }
     func nextRack() {
         guard host?.isPlaying != true else { return }
-        if !configuration.freePractice && questionNumber >= 3 {
+        if sessionEnded || (!configuration.freePractice && questionNumber >= TrainingProject.multiBall.roundCount) {
             sessionEnded = true; showSessionEnd = true; saveCheckpoint(); return
         }
         loadRack(configuration, resettingSession: false)

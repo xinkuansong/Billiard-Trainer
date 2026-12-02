@@ -12,7 +12,7 @@ enum ProBenefits {
     static let premium: [Item] = [
         .init(id: "drills", number: "01", title: "进阶动作与精讲", subtitle: "解锁 Pro 动作与配套精讲，理解练习要点与走位思路。"),
         .init(id: "plans", number: "02", title: "官方进阶计划", subtitle: "围绕准度、杆法与走位，按计划安排专项练习。"),
-        .init(id: "aiming", number: "03", title: "专项练习不限题数", subtitle: "角度、瞄准点、准度、分离角、两球与三球走位，以及翻袋、解球、K 球和防守，免费版每项每天 \(TrainingProject.ordinaryRoundCount) 题，多球走位每天 \(TrainingProject.multiBall.roundCount) 题。Pro 可不限题数，也可选择持续练习。支持 2D 和 3D 的项目，两种视角均可免费体验。"),
+        .init(id: "aiming", number: "03", title: "专项练习不限题数", subtitle: "角度、瞄准点、准度、分离角、两球与三球走位，以及翻袋、解球、K 球、防守、扎杆和跳球，免费版每项每天 \(TrainingProject.ordinaryFreeDailyLimit) 题，多球走位每天 \(TrainingProject.multiBall.freeDailyLimit) 局。Pro 可不限题数，也可选择持续练习。支持 2D 和 3D 的项目，两种视角均可免费体验。"),
         .init(id: "atlases", number: "04", title: "分离角图谱与加塞吃库图谱", subtitle: "调整母球打点，对比分离角和加塞吃库后的出射方向，观察母球路线怎样变化。"),
         .init(id: "snake", number: "05", title: "每日清台与蛇彩练习", subtitle: "每日清台从每天免费 1 局变为不限局数。还可解锁蛇彩练习，在连续进球中练习衔接下一杆。"),
         .init(id: "position", number: "06", title: TablePreferencePage.silu.layoutTitle, subtitle: "指定母球的落区、落点或途经点，查看满足条件的击球方案。"),

@@ -43,7 +43,7 @@ struct DefensePracticeSettings: View {
                     : "不提供参考轨迹，自行决定防守方式。按实际终局评估对方的进攻机会。")
             }
             Section("训练题数") {
-                BTTrainingModePicker(count: 15, isPremium: subscription.isPremium,
+                BTTrainingModePicker(project: .defense, isPremium: subscription.isPremium, remainingToday: limiter.remainingToday,
                     freePractice: Binding(get: { draft.freePractice }, set: { requested in
                         if requested && !subscription.isPremium { pendingFree = true; showSubscription = true }
                         else { draft.freePractice = requested }

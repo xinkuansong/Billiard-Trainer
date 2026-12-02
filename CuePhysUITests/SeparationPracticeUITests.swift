@@ -622,9 +622,10 @@ final class SeparationPracticeUITests: XCTestCase {
                 premium ? "-forcePremium" : "-forceNonPremium",
                 "-v50.inMemoryStore", "-pro.route=mergeSeparation3D", "-v54.forceDark"
             ])
-            let continuous = node("training.length").buttons["持续练习"]
+            let continuous = node("training.length").buttons[premium ? "持续练习" : "解锁 Pro"]
             ready(continuous)
-            XCTAssertEqual(continuous.value as? String, premium ? "Pro 已解锁" : "需要 Pro")
+            if premium { XCTAssertTrue(node("training.length").buttons["15题"].exists) }
+            else { XCTAssertTrue(app.staticTexts["每日 5 题"].exists) }
             capture(premium ? "continuous-practice-unlocked" : "continuous-practice-locked")
             continuous.tap()
             if premium {
@@ -643,20 +644,20 @@ final class SeparationPracticeUITests: XCTestCase {
         start()
         capture("3D-free-table"); app.terminate()
         open(false, premium: false, nearLimit: true)
-        let free = node("training.length").buttons["持续练习"]
-        XCTAssertEqual(free.value as? String, "需要 Pro")
+        let free = node("training.length").buttons["解锁 Pro"]
+        XCTAssertTrue(app.staticTexts["每日 5 题"].exists)
         capture("2D-free-mode-lock")
         free.tap(); ready(app.buttons["subscription.close"])
         app.buttons["subscription.close"].tap(); ready(app.buttons["separation.start"])
-        XCTAssertTrue(node("training.length").buttons["15题"].isSelected)
+        XCTAssertTrue(app.staticTexts["每日 5 题"].exists)
         start()
         XCTAssertEqual(try probe()["nextQuestionPending"] as? Bool, false)
         app.buttons["separation.strike"].tap(); waitPhase("result", timeout: 120)
-        XCTAssertEqual(try probe()["quota"] as? Int, 15)
+        XCTAssertEqual(try probe()["quota"] as? Int, 5)
         XCTAssertEqual(try probe()["nextQuestionPending"] as? Bool, false)
         app.buttons["separation.retry"].tap(); waitPhase("aiming")
         app.buttons["separation.strike"].tap(); waitPhase("result", timeout: 120)
-        XCTAssertEqual(try probe()["quota"] as? Int, 15)
+        XCTAssertEqual(try probe()["quota"] as? Int, 5)
         app.buttons["separation.strike"].tap(); ready(app.buttons["training.restart"])
         XCTAssertEqual(app.buttons["training.restart"].label, "重新开始")
         capture("2D-free-quota-summary")

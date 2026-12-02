@@ -10,6 +10,8 @@ enum ShotCameraPolicy: String, Codable {
 /// SceneKit world convention: XZ metres, +Y up. No nodes, business mode or physics state.
 /// Absolute-time evaluation makes the same input recording independent of render cadence.
 struct P01CameraMotion {
+    /// Vertical distance above the shaft, in metres (TP17).
+    static let firstPersonEyeGap: Float = 0.05
     static let panRadiansPerPoint: Float = 0.00135
     private static let thirdPersonPresetDistance: Float = 1.65
 
@@ -51,10 +53,12 @@ struct P01CameraMotion {
                 && roomHalfExtents.x > tableHalfExtents.x && roomHalfExtents.y > tableHalfExtents.y
                 && ballRadius > 0 && ceilingY > surfaceY + 0.4
         }
+        // Flat/low contact first-person poses can sit below the former 12 cm floor.
+        // Table occlusion is still checked independently by the host clearance callback.
         func legalEye(_ eye: SIMD3<Float>) -> Bool {
             eye.x.isFinite && eye.y.isFinite && eye.z.isFinite
                 && abs(eye.x) <= roomHalfExtents.x && abs(eye.z) <= roomHalfExtents.y
-                && eye.y >= surfaceY + 0.12 && eye.y <= ceilingY - 0.2
+                && eye.y >= surfaceY + P01CameraMotion.firstPersonEyeGap && eye.y <= ceilingY - 0.2
         }
     }
     struct Pose: Codable, Equatable {
@@ -330,9 +334,9 @@ struct P01CameraMotion {
         }
         let verticalStep = sin(shot.elevation)
         if verticalStep > 0.0001 {
-            maximum = min(maximum, (layout.ceilingY - 0.2 - shot.strike.y - 0.13) / verticalStep)
+            maximum = min(maximum, (layout.ceilingY - 0.2 - shot.strike.y - firstPersonEyeGap) / verticalStep)
         } else if verticalStep < -0.0001 {
-            maximum = min(maximum, (shot.strike.y + 0.13 - (layout.surfaceY + 0.12)) / -verticalStep)
+            maximum = min(maximum, (shot.strike.y + firstPersonEyeGap - (layout.surfaceY + P01CameraMotion.firstPersonEyeGap)) / -verticalStep)
         }
         if !maximum.isFinite {
             maximum = minimum + 2 * max(layout.roomHalfExtents.x, layout.roomHalfExtents.y)
@@ -393,7 +397,7 @@ struct P01CameraMotion {
                             pitch: overviewPitch(state, radius: r, layout: layout) + state.gazePitchOffset, verticalFOV: fov)
         } else if state.view == .firstPerson {
             eye = shot.strike - axis*(state.shaftSetback(for: shot)*cos(shot.elevation))
-            eye.y = shot.strike.y + state.shaftSetback(for: shot)*sin(shot.elevation) + 0.13 + (clear == nil ? state.firstPersonClearanceLift : 0)
+            eye.y = shot.strike.y + state.shaftSetback(for: shot)*sin(shot.elevation) + firstPersonEyeGap + (clear == nil ? state.firstPersonClearanceLift : 0)
             fov = min(40, verticalFOV(horizontal: 56, aspect: layout.aimLensAspect ?? layout.aspect)); anchor = 0.70; heading = shot.bearing
             if let clear {
                 let right = SIMD3<Float>(-axis.z, 0, axis.x), r = layout.ballRadius
@@ -623,6 +627,12 @@ struct P01CameraMotion {
     }
 
     @discardableResult
+    /// Live cross-person requests use the manual switch's complete channel timing.
+    /// Resolve before recording the input; historical recordings keep their explicit pace.
+    func playerViewTurnPace(to view: View, requested: TurnPace?) -> TurnPace? {
+        state.view == .firstPerson && view == .thirdPerson ? nil : requested
+    }
+
     mutating func select(_ view: View, animated: Bool = true, shot newShot: Shot? = nil, turnPace: TurnPace? = nil, resetThirdPerson: Bool = false,
                          clear: ((SIMD3<Float>, [SIMD3<Float>]) -> Bool)? = nil) -> Bool {
         let oldShot=shot
@@ -876,7 +886,7 @@ struct P01CameraMotion {
         guard let target=targetOverride ?? Self.evaluate(state:next,shot:shot,layout:layout,clear:clear) else { diagnostic="no-legal-pose"; return false }
         state=next; diagnostic=nil
         if next.view == .firstPerson, clear != nil, targetOverride == nil {
-            state.firstPersonClearanceLift=max(0,target.eye.y-(shot.strike.y+next.shaftSetback(for: shot)*sin(shot.elevation)+0.13))
+            state.firstPersonClearanceLift=max(0,target.eye.y-(shot.strike.y+next.shaftSetback(for: shot)*sin(shot.elevation)+Self.firstPersonEyeGap))
         }
         let usesGeneral = next.generalTiming == .selectionMatchedV1 && generalTimingAllowed
         let destination = Destination(context: context, state: state, shot: shot, layout: layout,

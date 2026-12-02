@@ -7,7 +7,7 @@ import os
 /// Visual-only: physics bodies are stripped, cameras/lights removed.
 /// Extracts ball nodes and cue stick for dynamic control.
 final class TableModelLoader {
-    private static let logger = Logger(subsystem: "com.youbilliards.cuephys", category: "TableModelLoader")
+    fileprivate static let logger = Logger(subsystem: "com.youbilliards.cuephys", category: "TableModelLoader")
 
     // MARK: - Types
 
@@ -75,7 +75,7 @@ final class TableModelLoader {
     /// Asset preparation on an isolated clone. Never creates a renderer or
     /// publishes page state; cancellation is checked between expensive stages.
     static func preloadAppearance(ball: BallStickerStyle, cue: CueStyle, table: TableStyle,
-                                  cancelled: () -> Bool) {
+                                  cancelled: () -> Bool) throws {
         guard !cancelled(), let model = loadTable() else { return }
         guard !cancelled() else { return }
         model.visualNode.position.y += BTTablePhysics.surfaceY - model.surfaceY
@@ -96,11 +96,11 @@ final class TableModelLoader {
         // The existing warm queue is drained before purge, so cancelled work
         // cannot repopulate these caches after eviction.
         guard !cancelled() else { return }
-        _ = TableSurfaceTextures.woodRoughness
+        _ = try TableSurfaceTextures.cachedTexture("WoodCoat_Wood")
         guard !cancelled() else { return }
-        _ = TableSurfaceTextures.leatherRoughness
+        _ = try TableSurfaceTextures.cachedTexture("LeatherMicro_roughness")
         guard !cancelled() else { return }
-        _ = TableSurfaceTextures.leatherNormal
+        _ = try TableSurfaceTextures.cachedTexture("LeatherMicro_normal")
     }
 
     /// 必须在持有 `cacheLock` 时调用。
@@ -469,10 +469,10 @@ final class TableResourceCache: NSObject {
     var generation: UInt64 { ownership.generation }
     nonisolated private let ownership: TableResourceOwnership
     private(set) var idleTable: AngleTrainingScene.ReusableTable?
-    private var isForeground = true
+    private var isForeground = UIApplication.shared.applicationState == .active
     private var expiry: DispatchWorkItem?
-    private var warming = false
-    private var warmed = false
+    private(set) var warming = false
+    private(set) var warmed = false
     private let retainsForegroundHotSet: Bool
     private var warmToken: TableWarmToken?
     private var warmedKey: String?
@@ -485,8 +485,9 @@ final class TableResourceCache: NSObject {
         super.init()
         registerObservers()
     }
-    convenience init(retainsForegroundHotSet: Bool) {
+    convenience init(retainsForegroundHotSet: Bool, initialApplicationState: UIApplication.State? = nil) {
         self.init(ownership: TableResourceOwnership(), retainsForegroundHotSet: retainsForegroundHotSet)
+        if let initialApplicationState { isForeground = initialApplicationState == .active }
     }
     private init(ownership: TableResourceOwnership, retainsForegroundHotSet: Bool) {
         self.ownership = ownership
@@ -499,6 +500,8 @@ final class TableResourceCache: NSObject {
             name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(background),
             name: UIApplication.didEnterBackgroundNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(resignActive),
+            name: UIApplication.willResignActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(foreground),
             name: UIApplication.didBecomeActiveNotification, object: nil)
     }
@@ -576,14 +579,24 @@ final class TableResourceCache: NSObject {
         let ticket = generation
         record("preparing")
         warmQueue.async { [weak self] in
-            autoreleasepool {
-                TableModelLoader.preloadAppearance(ball: ball, cue: cue, table: table,
-                                                   cancelled: { token.isCancelled })
+            let succeeded: Bool = autoreleasepool {
+                do {
+                    try TableModelLoader.preloadAppearance(ball: ball, cue: cue, table: table,
+                                                          cancelled: { token.isCancelled })
+                    return !token.isCancelled
+                } catch {
+                    // iOS may reject GPU work while transitioning to background.
+                    // Keep the failed key retryable; never spin or crash on a
+                    // speculative preload failure.
+                    TableModelLoader.logger.error("Table warm-up deferred: \(String(describing: error), privacy: .public)")
+                    return false
+                }
             }
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.warmToken === token else { return }
                 self.warming = false; self.warmToken = nil
                 guard !token.isCancelled, ticket == self.generation, self.isForeground else { return }
+                guard succeeded else { self.record("warmDeferred"); return }
                 self.warmed = true; self.warmedKey = key
                 self.record("warm")
                 self.scheduleExpiry()
@@ -593,6 +606,14 @@ final class TableResourceCache: NSObject {
         }
     }
     @objc private func memoryWarning() { purge(reason: "memoryWarning") }
+    @objc private func resignActive() {
+        isForeground = false
+        warmToken?.cancel()
+        // Stop before didEnterBackground: Metal is still permitted during this
+        // transition. The worker never synchronously waits for the main actor.
+        warmQueue.sync {}
+        warmToken = nil; warming = false
+    }
     @objc private func background() { isForeground = false; purge(reason: "background") }
     @objc private func foreground() {
         isForeground = true

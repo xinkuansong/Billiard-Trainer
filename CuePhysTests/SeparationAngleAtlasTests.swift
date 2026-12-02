@@ -1206,3 +1206,64 @@ final class AtlasCushionTrajectoryTests: XCTestCase {
         XCTAssertNotNil(AtlasCushionTrack(prediction, surfaceY: 0.8), "A pocketed cue is complete even while another ball is unresolved")
     }
 }
+
+@MainActor
+private protocol ContinuousAtlas: AnyObject {
+    var velocity: Double { get set }
+    var isComputing: Bool { get }
+    var selectedPocketIndex: Int { get }
+    var previewDeliveriesForTesting: Int { get }
+    var previewDelayForTesting: TimeInterval { get set }
+    var trackCountForTesting: Int { get }
+    var routeCountForTesting: Int { get }
+    func setupScene()
+    func scheduleRecompute(interactive: Bool)
+    func selectPocket(at index: Int)
+    func suspendTeachingActivity()
+    func resumeTeachingActivity()
+}
+extension SeparationAngleAtlasViewModel: ContinuousAtlas {}
+extension CushionEnglishAtlasViewModel: ContinuousAtlas {}
+
+final class AtlasContinuousPreviewTests: XCTestCase {
+    @MainActor
+    func testEightTrackSnapshotsContinueWhileTuningAndRejectRevokedWork() async throws {
+        for vm: any ContinuousAtlas in [SeparationAngleAtlasViewModel(), CushionEnglishAtlasViewModel()] {
+            vm.setupScene()
+            defer { vm.suspendTeachingActivity() }
+            for _ in 0..<500 where vm.isComputing { try await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertEqual(vm.trackCountForTesting, 8)
+            XCTAssertGreaterThan(vm.routeCountForTesting, 0)
+            vm.previewDelayForTesting = 0.1
+            let initial = vm.previewDeliveriesForTesting
+            for i in 0..<40 {
+                vm.velocity = 2.5 + Double(i) / 100
+                vm.scheduleRecompute(interactive: true)
+                XCTAssertEqual(vm.trackCountForTesting, 8)
+                XCTAssertGreaterThan(vm.routeCountForTesting, 0)
+                try await Task.sleep(for: .milliseconds(12))
+            }
+            XCTAssertGreaterThan(vm.previewDeliveriesForTesting, initial + 1,
+                                 "Continuous input must not starve completed snapshots")
+            for _ in 0..<500 where vm.isComputing { try await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertFalse(vm.isComputing)
+            XCTAssertEqual(vm.trackCountForTesting, 8)
+            XCTAssertEqual(vm.velocity, 2.89, accuracy: 0.0001)
+            vm.velocity = 3; vm.scheduleRecompute(interactive: true)
+            try await Task.sleep(for: .milliseconds(40))
+            // A selection ABA is a new context even if its final value matches.
+            let pocket = vm.selectedPocketIndex
+            vm.selectPocket(at: (pocket + 1) % 6)
+            vm.selectPocket(at: pocket)
+            XCTAssertEqual(vm.trackCountForTesting, 0)
+            let revoked = vm.previewDeliveriesForTesting
+            vm.suspendTeachingActivity()
+            try await Task.sleep(for: .milliseconds(300))
+            XCTAssertEqual(vm.previewDeliveriesForTesting, revoked)
+            vm.resumeTeachingActivity()
+            for _ in 0..<500 where vm.isComputing { try await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertGreaterThan(vm.previewDeliveriesForTesting, revoked)
+            XCTAssertEqual(vm.trackCountForTesting, 8)
+        }
+    }
+}

@@ -7216,3 +7216,78 @@ TeachingTableHost新增默认无操作的teachingCameraProjectionDidChange，由
 
 ## v79.2 W6基线与用户悬空线反馈（2026-11-30）
 W5 r7最终34/34闭合，12原图已审；此前FL-315/r6状态由W5 RESULTS最终段覆盖。W6 r1新鲜构建成功，9个方法2过7失败，0跳过：六页真实写入入口停overview，另有自由桌滚动线悬空约0.0295m。共享当前题入场等待/取消及空间绘制高度修正候选已落码，r2固定27方法待原生复验。规范TP17/22、来源和FL-317已回填；适配规则20-swiftui-developer v3.3。实现不等于通过，未验矩阵/录像/真机继续记录于shot-camera-v79/W6/RESULTS.md。
+
+### DR-486补充 · v81 连续物理预览接替（2026-12-02）
+
+用户确认恢复滑动期间轨迹与假想球连续展示。PositionPlayViewModel 保留最近有效物理快照，同上下文允许稍早参数结果淡显，轨迹、假想球、接触点和特写同源更新；执行资格仍要求最新完整输入。球形／模式／目标等上下文变更递增预览代次，后台／离页取消。W1 r3 28/28 定向验证通过，W2 原生及真机状态见 tasks/trajectory-continuity-v81/RESULTS.md。
+
+已应用至 docs/design/table-pages/球桌页面统一规范.md TP15/22 与来源表、tasks/UI-IMPLEMENTATION-SPEC.md Changelog。
+
+### DR-486补充 · v81.1 固定连续预览亮度（2026-12-02）
+
+用户确认先取消随每次计算反复淡显。共享 PositionPlay 预览节点保持正常亮度，材质样式与最新输入执行门控继承；位置接替平滑未纳入本轮。已回填 TP15、来源表、v81.1 方案及 UI 规格。验证见 `tasks/trajectory-continuity-v81/STEADY-OPACITY.md`。
+
+### DR-486补充 · v81.2 自由瞄准方向来源稳定（2026-12-02）
+
+用户反馈固定亮度后明显改善但瞄准线仍抖。连续预览最简档由最新输入保留同一方向节点，异步预测不回写方向；其他档位已有完整物理参考时移除临时输入方向线。物理替换放在禁用隐式动画的同一SceneKit事务，真实首碰与击球门控继承。错误档位测试及复验分列，见 `tasks/trajectory-continuity-v81/STEADY-OPACITY.md`。
+
+
+## DR-487 — 第一人称基础杆上高度改为5厘米（2026-12-02）
+
+- 来源：用户明确要求“将这个13降到5cm吧”。
+- 实现：P01CameraMotion.firstPersonEyeGap共享0.05米，统一眼位、推进边界、清障反解与旧CameraRig；房间眼位最低高度同步允许低平杆。
+- 已应用至：docs/design/table-pages/球桌页面统一规范.md §TP17、变更与来源.md；tasks/UI-IMPLEMENTATION-SPEC.md Changelog。
+- 验证：44项相机纯逻辑通过；首轮编译遗漏Self已修正并保留失败日志。iOS宿主/原生画面/真机安装未验。
+- 记录：tasks/table-page-adaptation/FIRST-PERSON-5CM-20261202.md。
+
+
+## DR-488 — 开球母球默认点位于开球区域中央（2026-12-02）
+
+用户要求将母球从开球线中点后移至开球区域中央。RackLayout.make使用开球线与后方短库的中点，X=0.9525米、Z=0；共享新摆架/重开/默认补回生效。语法与抽取的生产标量表达式检查通过，全App构建与原生/真机未验。见`tasks/table-page-adaptation/BREAK-CUE-CENTER-20261202.md`。
+
+- **已应用至**：`docs/design/table-pages/球桌页面统一规范.md` §TP25、`变更与来源.md`、`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog及共享RackLayout。
+
+### DR-486补充 · v81.4连续预览跨场景扩展（2026-12-02）
+
+按用户授权覆盖翻袋/颗星自由预测与当前解微调、走位求解/打一走二想三微调、空间自由桌、两张八档图谱。展示与执行身份分离、旧结果不回写方向或控件；参考固定亮度，场景变化撤销旧结果。共用规范已回填，批次及失败复验、真机边界见[记录](trajectory-continuity-v81/EXPANSION-RESULTS.md)。
+
+## DR-489 — 瞄准特写统一沿出杆方向（2026-12-02）
+
+- 用户要求：全部相关特写从出杆方向看、来线在下方、左右正确，并验证。
+- 根因：相机up台面分量跨平视变号，旧downSign将内部几何上下镜像。
+- API：AimCloseupSnapshot新增shotDirection；alignedToShot对所有层作同一正交旋转。projected只投影外部定位，删除preservesPlanarTangency分叉。输入/自由/已解/答题构造及异步自由预测方向均已接线。
+- 旧相机对齐断言改为用户新合同：内部沿杆、外部定位仍匹配投影；改前源码独立冻结。
+- 已应用至：docs/design/table-pages/球桌页面统一规范.md TP23、变更与来源、tasks/UI-IMPLEMENTATION-SPEC.md Changelog。
+- 验证状态与证据：[记录](table-page-adaptation/AIM-CLOSEUP-HEADING-20261202.md)。
+
+## v82 · 空间方向尺连续相机输入（2026-12-02）
+
+- 用户授权分析类似入口并统一修复。扎杆与跳球、扎杆练习、跳球练习的常规方向尺由target改连续aim；共享CameraRig桥接保留显式观察分支，followSimpleAim/保留观察的target提交只发布实际选择状态变化；真实目标转场保留原通知。
+- 当前输入角度、真实杆姿、物理和答案资格保持；既有侧看、overview回瞄、切镜、回放合同按专项验证。
+- 已应用至：TP17、来源表、UI-IMPLEMENTATION-SPEC Changelog；逐轮结果与证据见tasks/camera-aim-continuity-v82。基线已验证每6样本产生6次目标选择、24次冗余通知；修复后连续aim且0次重复通知，最终逻辑59/59、原生4/4通过。手机安装连接受阻，真机手感待复验，详见[结果](camera-aim-continuity-v82/RESULTS.md)。
+
+2026-12-02 DR-489 验证补记：完整构建、64宿主及3原生方法最终通过（原失败与复验分列）；每日2D/第一/第三人称原图已审，倒置已复现及修正。真机/iPad未验，队列已收尾。详 `tasks/table-page-adaptation/AIM-CLOSEUP-HEADING-20261202.md`。
+
+## DR-490 — 免费额度与Pro轮次分离（2026-12-03）
+
+按用户v3决定实现12类5／15、多球1／5。共享TrainingProject分别提供freeDailyLimit、roundCount、quantityUnit；BTTrainingModePicker按身份显示免费每日额度与剩余或Pro轮次选择，多球总结读实际局数。保留历史计数与已完成状态。
+- 已应用至：球桌统一规范TP33及来源表、docs/04、docs/08、docs/00讨论记录、UI-IMPLEMENTATION-SPEC Changelog；共享组件实际API已同步。
+- 验证状态：两轮构建及26次定向测试通过，iPhone17Pro/iOS26.2与SE3/iOS17设置原图已核。0失败／跳过，标准机3条QoS警告，小屏0条；真机未验。证据与保留边界见[本轮记录](FREE-QUOTA-5-RESULTS-20261203.md)。
+
+
+## DR-491 — 草稿自动保存不终止持续输入（2026-12-03）
+
+- 原因：180/300ms草稿保存使用前台等待槽，禁用仪表并清除拖动生命周期。
+- API：TrainingPracticeWriteQueue.submit增加blocksInteraction（默认true），false使用独立合并槽；cancel取消两槽，cancelCheckpoints仅取消草稿。原事务准入、账号与generation验证保持。
+- 作用域：8个平面练习VM及SpatialQuiz双模式，仅定时保存走非阻塞槽；最终离页与显式动作保持原语义。
+- 验证：旧语义1项稳定复现失败；修复版40逻辑＋4UI通过、0跳过，20张静止按住原图核对通过。真机/iPad/iOS17本轮未验，证据与收尾见tasks/table-page-adaptation/HELD-INPUT-AUTOSAVE-20261203.md。
+- 已应用至：球桌统一规范TP10、来源表；.cursor/rules/30-data-engineer.mdc草稿与业务写入等待；UI-IMPLEMENTATION-SPEC Changelog。
+
+
+## FL-322 · 可取消纹理预加载不能把后台 GPU 拒绝变成致命崩溃（2026-12-03）
+
+- 现场：iPhone / Xcode Thread 8 `com.qiuji.table-assets`，WoodCoat_Wood 在纹理 load catch 的 preconditionFailure 截停；控制台明确 `BackgroundExecutionNotPermitted`。
+- 根因：缓存初始硬编码前台，且只在 didEnterBackground 后取消；预加载通过正式必需资源的致命访问器处理可恢复 GPU 错误。
+- 修复：按实际活跃状态初始化，willResignActive 提前取消并排空当前阶段，预加载走可抛错缓存入口，失败不缓存、不标已热、下次活跃可重试。
+- 状态：r2完整构建及7/7定向测试通过、0失败/跳过；r1新增测试UInt→Int编译失败保留，0项执行。三个恢复首页原图已核，真机修复版未安装。完整证据见 [记录](startup-gpu-20261203/RESULTS.md)。
+- 已应用至：.cursor/rules/55-test-engineer.mdc FL-322、UI-IMPLEMENTATION-SPEC Changelog。

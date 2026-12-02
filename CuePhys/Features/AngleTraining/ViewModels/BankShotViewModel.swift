@@ -35,7 +35,7 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
     func refreshShotAssistVisibility() {
         guard !isPlaying else { return }
         if mode == .free { refreshFreeAim() }
-        else if !isSolving, let solution = currentSolution { drawSolution(solution) }
+        else if (!isSolving || isAdjustingSolution), let solution = isAdjustingSolution ? (adjustmentPreview ?? currentSolution) : currentSolution { drawSolution(solution) }
         else { clearPath() }
     }
     private func finishGuideRefresh() {
@@ -72,6 +72,8 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
         }
         isPlaying = false
         freePreviewPrediction = nil
+        displayedFreePrediction = nil
+        scene.setFreeAimPreviewLine(nil)
         freePreviewKey = nil
         scene.clearResultNodes(nodes: &freePreviewNodes)
     }
@@ -264,7 +266,7 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
         adjustGeneration += 1
         isSolving = false
         hasAttemptedSolve = false
-        adjustmentDraft = nil
+        adjustmentDraft = nil; adjustmentPreview = nil
         adjustmentIsValid = true
         solutions = []
         displayed = []
@@ -658,7 +660,7 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
         selectedPocket = ctx.pocket
         selectedCushions = ctx.cushions
         solutions = ctx.solutions
-        adjustmentDraft = nil
+        adjustmentDraft = nil; adjustmentPreview = nil
         displayed = Array((ctx.cushions.map { n in solutions.filter { $0.cushions == n } } ?? solutions)
             .prefix(BankKickSolvePipeline.bankSolutionLimit))
         solutionCount = displayed.count
@@ -918,28 +920,27 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
 
     private var gatedFreeCloseup: AimCloseupSnapshot?
     private func refreshPredictedCloseup() {
-            guard var snap = gatedFreeCloseup, let prediction = freePreviewPrediction else {
-                closeupSnapshot = nil
-                return
-            }
-            if let actual = solvedContactCloseup(for: prediction) {
-                closeupSnapshot = actual
-            } else {
-                snap.ghost = nil; snap.contactMarker = nil; snap.idealLine = nil
-                if let cue = scene.cueBallNode {
-                    let end = TrajectoryRenderer.directionLineEnd(cue: cue.position,
-                        direction: prediction.cueStrikeDirection, scene: scene)
-                    snap.aimLine = .init(start: CGPoint(x: CGFloat(cue.position.x), y: CGFloat(cue.position.z)),
-                                         end: CGPoint(x: CGFloat(end.x), y: CGFloat(end.z)))
-                }
-                if scene.effectiveTrajectoryDetail != .minimal {
-                    snap.aimLine = nil
-                    let route = prediction.cueRouteSections
-                    snap.cueSolidPath = route.solid.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.z)) }
-                    snap.cueDashedPath = route.dashed.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.z)) }
-                }
-                closeupSnapshot = snap
-            }
+        guard var snap = gatedFreeCloseup, let prediction = displayedFreePrediction else {
+            closeupSnapshot = nil
+            return
+        }
+        if let actual = solvedContactCloseup(for: prediction) { snap = actual }
+        else { snap.ghost = nil; snap.contactMarker = nil; snap.idealLine = nil }
+        let direction = freeAimDir ?? prediction.cueStrikeDirection
+        snap.shotDirection = CGPoint(x: CGFloat(direction.x), y: CGFloat(direction.z))
+        if scene.effectiveTrajectoryDetail == .minimal, let cue = scene.cueBallNode {
+            let end = TrajectoryRenderer.directionLineEnd(cue: cue.position,
+                direction: freeAimDir ?? prediction.cueStrikeDirection, scene: scene)
+            snap.aimLine = .init(start: CGPoint(x: CGFloat(cue.position.x), y: CGFloat(cue.position.z)),
+                                 end: CGPoint(x: CGFloat(end.x), y: CGFloat(end.z)))
+            snap.cueSolidPath = []; snap.cueDashedPath = []
+        } else {
+            snap.aimLine = nil
+            let route = prediction.cueRouteSections
+            snap.cueSolidPath = route.solid.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.z)) }
+            snap.cueDashedPath = route.dashed.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.z)) }
+        }
+        closeupSnapshot = snap
     }
 
     /// 瞄准轮拖动生命周期（松手后按 sticky 窗口收起特写）。
@@ -987,6 +988,14 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
     /// 首碰胶囊数据走 `freeAimFirstContact`（纯几何，方案 §1.3）。
     private var activitySuspended = false
     @Published private(set) var freePreviewPrediction: ShotPrediction?
+    private var displayedFreePrediction: ShotPrediction?
+    #if DEBUG
+    private(set) var previewDeliveriesForTesting = 0
+    var previewDelayForTesting: TimeInterval {
+        get { adjustmentScheduler.delayForTesting }
+        set { adjustmentScheduler.delayForTesting = newValue; solutionAdjustmentScheduler.delayForTesting = newValue }
+    }
+    #endif
     private var freePreviewKey: [Float]?
     private var freePreviewBoard: [Float] = []
     private var freePreviewNames: [String] = []
@@ -1016,53 +1025,86 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
         guard !activitySuspended else { return }
         let balls = freeContactBalls().sorted { $0.key < $1.key }.map { ObstacleBall(name: $0.key, position: $0.pos) }
         let names = balls.map(\.name)
-        let board = [cue.x, cue.z] + balls.flatMap { [$0.position.x, $0.position.z] }
+        let board = [cue.x, cue.y, cue.z] + balls.flatMap { [$0.position.x, $0.position.y, $0.position.z] }
         let v = Float(reflectionPower), x = Float(spinX), y = Float(spinY), surface = scene.surfaceY
         let key = board + [direction.x, direction.z, v, x, y]
         if freePreviewKey == key && freePreviewNames == names {
-            if let prediction = freePreviewPrediction { drawFreePreview(prediction, current: true) }
+            if let prediction = displayedFreePrediction { drawFreePreview(prediction, current: freePreviewPrediction != nil) }
             return
+        }
+        if freePreviewBoard != board || freePreviewNames != names {
+            adjustmentScheduler.invalidate()
+            displayedFreePrediction = nil
+            scene.clearResultNodes(nodes: &freePreviewNodes)
+            scene.ghostBallNode?.isHidden = true
+            scene.hideContactDot()
+            closeupSnapshot = nil
         }
         freePreviewKey = key
         freePreviewBoard = board
         freePreviewNames = names
+        // Revoke execution immediately; the last complete display remains available.
         freePreviewPrediction = nil
-        scene.clearResultNodes(nodes: &freePreviewNodes)
-        scene.ghostBallNode?.isHidden = true
-        scene.hideContactDot()
-        closeupSnapshot = nil
         adjustmentScheduler.submit(compute: {
             var prediction = ShotPredictor.simulateFree(cueBall: cue, aimDir: direction, velocity: v,
                                                         spinX: x, spinY: y, surfaceY: surface, balls: balls)
             prediction.ordinaryShotCameraPlan = ShotCameraTransitionPlan.make(prediction: prediction, target: .firstContact)
             return prediction
         }, receive: { [weak self] prediction, latest in
-            guard let self, latest, !self.activitySuspended, self.mode == .free, !self.isPlaying,
-                  self.freePreviewKey == key, self.freePreviewBoard == board, self.freePreviewNames == names else { return }
-            if latest {
-                guard prediction.hasFinalTableState, prediction.recorder != nil else {
+            guard let self, !self.activitySuspended, self.mode == .free, !self.isPlaying,
+                  self.freePreviewBoard == board, self.freePreviewNames == names else { return }
+            let current = latest && self.freePreviewKey == key
+            guard prediction.hasFinalTableState, prediction.recorder != nil else {
+                if current {
+                    self.displayedFreePrediction = nil
                     self.scene.clearResultNodes(nodes: &self.freePreviewNodes)
+                    self.scene.ghostBallNode?.isHidden = true
+                    self.scene.hideContactDot()
+                    self.closeupSnapshot = nil
                     self.simulationNotice = "本次模拟未完成，请调整击球参数后重试"
-                    return
                 }
+                return
+            }
+            self.displayedFreePrediction = prediction
+            if current {
                 self.freePreviewPrediction = prediction
                 self.simulationNotice = nil
             }
-            if prediction.hasFinalTableState { self.drawFreePreview(prediction, current: latest) }
+            #if DEBUG
+            self.previewDeliveriesForTesting += 1
+            #endif
+            self.drawFreePreview(prediction, current: current)
         })
     }
 
+    private func refreshInputDirectionLine() {
+        guard mode == .free, !isPlaying, !activitySuspended,
+              scene.effectiveTrajectoryDetail == .minimal,
+              !(cameraMode == .perspective3D && hides3DShotAssists),
+              let cue = scene.cueBallNode, !cue.isHidden, let dir = freeAimDir else {
+            scene.setFreeAimPreviewLine(nil)
+            return
+        }
+        let end = TrajectoryRenderer.directionLineEnd(cue: cue.position, direction: dir, scene: scene)
+        scene.setFreeAimPreviewLine(.init(start: CGPoint(x: CGFloat(cue.position.x), y: CGFloat(cue.position.z)),
+                                         end: CGPoint(x: CGFloat(end.x), y: CGFloat(end.z))))
+    }
+
     private func drawFreePreview(_ prediction: ShotPrediction, current: Bool) {
+        SCNTransaction.begin()
+        SCNTransaction.disableActions = true
+        defer { SCNTransaction.commit() }
         scene.clearResultNodes(nodes: &freePreviewNodes)
         scene.clearResultNodes(nodes: &freeAimNodes)
         TrajectoryRenderer.draw(prediction: prediction, options: .positionPlay,
             context: .init(prediction: prediction, targetKey: freeTargetName, pocket: nil,
                            surfaceY: scene.surfaceY, showGhost: true,
-                           showLines: !(cameraMode == .perspective3D && hides3DShotAssists)),
+                           showLines: scene.effectiveTrajectoryDetail != .minimal && !(cameraMode == .perspective3D && hides3DShotAssists)),
             scene: scene, into: &freePreviewNodes)
         if let cue = scene.cueBallNode, let dir = freeAimDir {
             updateCloseup(cue: cue.position, dir: dir, balls: freeContactBalls())
         }
+        refreshInputDirectionLine()
         refreshPredictedCloseup()
         finishGuideRefresh()
     }
@@ -1081,6 +1123,8 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
               let dir = freeAimDir else {
             freePreviewKey = nil
             freePreviewPrediction = nil
+            displayedFreePrediction = nil
+            scene.setFreeAimPreviewLine(nil)
             adjustmentScheduler.invalidate()
             solutionAdjustmentScheduler.invalidate()
             scene.clearResultNodes(nodes: &freePreviewNodes)
@@ -1103,18 +1147,13 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
         freeAimContact = contact
         updateCloseup(cue: cue.position, dir: dir, balls: freeBalls)
 
-        scene.ghostBallNode?.isHidden = true
-        scene.hideContactDot()
-        if scene.effectiveTrajectoryDetail == .minimal {
-            let end = TrajectoryRenderer.directionLineEnd(cue: cue.position, direction: dir, scene: scene)
-            freeAimNodes.append(scene.addLine(from: cue.position, to: end,
-                color: TrajectoryStyle.aimColor, radius: scene.trajectoryWidths.mainRadius, placement: .table))
-        }
+        refreshInputDirectionLine()
         scene.updateCueStick(
             cueBallPosition: CueStroke.strikePosition(cue: cue.position, aim: dir, spinX: spinX, spinY: spinY),
             aimDirection: dir
         )
         requestFreePreview(cue: cue.position, direction: dir)
+        refreshPredictedCloseup()
     }
 
     private func freeBallNode(for key: String) -> SCNNode? {
@@ -1153,6 +1192,8 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
         solutionAdjustmentScheduler.invalidate()
         freePreviewKey = nil
         freePreviewPrediction = nil
+        displayedFreePrediction = nil
+        scene.setFreeAimPreviewLine(nil)
         scene.clearResultNodes(nodes: &freePreviewNodes)
         scene.setIdealObjectLine(nil)
         scene.clearResultNodes(nodes: &freeAimNodes)
@@ -1424,7 +1465,7 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
         defer { applyRememberedInput() }
         simulationNotice = nil
         adjustGeneration += 1
-        adjustmentDraft = nil
+        adjustmentDraft = nil; adjustmentPreview = nil
         solutions = sols.filter { $0.prediction.hasFinalTableState }
         if !sols.isEmpty && solutions.isEmpty { simulationNotice="本次模拟未完成，请调整击球参数后重试" }
         if isNewCatalog { catalogSolvePower = reflectionPower }
@@ -1471,7 +1512,7 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
 
     func selectSolution(at index: Int) {
         guard !isPlaying, !isSolving, displayed.indices.contains(index) else { return }
-        adjustmentDraft = nil
+        adjustmentDraft = nil; adjustmentPreview = nil
         adjustmentIsValid = true
         currentIndex = index
         commitTeachingCameraDecision(force: true, resolvedByUpdate: true)
@@ -1480,6 +1521,8 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
 
     /// K11 微调草稿层：改打点/力度后按当前解库序正向 `ShotPredictor.predict` 重算，
     /// 写入 `adjustmentDraft`，**不**改写 `solutions`/`displayed`。再次微调以草稿为基底。
+    private var adjustmentPreview: BankEngineSolution?
+
     func adjustCurrentSolution(velocity v: Double? = nil,
                                spinX sx: Double? = nil, spinY sy: Double? = nil) {
         guard !activitySuspended, mode == .solve, !isPlaying, !isDragging,
@@ -1507,9 +1550,7 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
         spinX = Double(newSX)
         spinY = Double(newSY)
         isPresentingSolution = false
-        clearPath()
-        scene.hideCueStick()
-        closeupSnapshot = nil
+        // Keep the last complete route while the current intent is pending.
 
         solutionAdjustmentScheduler.submit(compute: {
             var input = ShotInput(
@@ -1523,6 +1564,11 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
         }, receive: { [weak self] drafted, isLatest in
                 let pred = drafted.prediction
                 guard let self, self.adjustGeneration == gen, !self.isPlaying else { return }
+                guard self.displayed.indices.contains(idx), self.currentIndex == idx else { return }
+                if pred.hasFinalTableState {
+                    self.adjustmentPreview = drafted
+                    if !isLatest { self.drawSolution(drafted) }
+                }
                 guard isLatest else { return }
                 self.isSolving = false
                 self.isAdjustingSolution = false
@@ -1562,7 +1608,7 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
     /// Present a catalog solution at `index`, clearing any fine-tune draft.
     private func showSolution(at index: Int) {
         guard displayed.indices.contains(index) else { return }
-        adjustmentDraft = nil
+        adjustmentDraft = nil; adjustmentPreview = nil
         adjustmentIsValid = true
         currentIndex = index
         presentDisplayedSolution(displayed[index], power: catalogSolvePower)
@@ -1683,6 +1729,9 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
 
     /// Draw the solved route with the shared trajectory style and detail levels.
     private func drawSolution(_ sol: BankEngineSolution) {
+        SCNTransaction.begin()
+        SCNTransaction.disableActions = true
+        defer { SCNTransaction.commit() }
         defer { finishGuideRefresh() }
         clearPath()
         guard let cue = scene.cueBallNode, !cue.isHidden else {
@@ -1717,7 +1766,7 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
             cueBallPosition: CueStroke.strikePosition(
                 cue: cue.position, aim: aim, spinX: Double(sol.spinX)
             ),
-            aimDirection: aim
+            aimDirection: aim, updatesCamera: !isAdjustingSolution
         )
     }
 

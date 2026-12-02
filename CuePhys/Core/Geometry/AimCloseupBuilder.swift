@@ -46,7 +46,7 @@ enum AimCloseupBuilder {
             ballRadius: r, halfWorld: halfWorld, targetBallNumber: number,
             cue: hypot(cue.x - target.x, cue.y - target.y) < halfWorld * 1.35 ? cue : nil,
             aimLine: .init(start: cue, end: line.lineEnd),
-            usesTrainingAssistStyle: true).withCenterReferences(cue: cue), isNear: true)
+            usesTrainingAssistStyle: true, shotDirection: direction).withCenterReferences(cue: cue), isNear: true)
     }
 
     /// A solved contact already drawn by the main scene. XZ metres, no new
@@ -56,10 +56,13 @@ enum AimCloseupBuilder {
         let distance = hypot(target.x - ghost.x, target.y - ghost.y)
         guard distance.isFinite, abs(distance - 2 * r) < 0.0001 else { return nil }
         let contact = CGPoint(x: (target.x + ghost.x) / 2, y: (target.y + ghost.y) / 2)
+        let incoming = incoming ?? AimCloseupSegment(start: cue, end: ghost)
         return AimCloseupSnapshot(band: .contact, focus: target, ballRadius: r,
             halfWorld: r * halfWorldMultiple, targetBallNumber: number,
-            aimLine: incoming ?? .init(start: cue, end: ghost), ghost: ghost,
-            ghostShowsAimPoint: false, contactMarker: contact).withCenterReferences(cue: cue)
+            aimLine: incoming, ghost: ghost,
+            ghostShowsAimPoint: false, contactMarker: contact,
+            shotDirection: CGPoint(x: incoming.end.x - incoming.start.x,
+                                   y: incoming.end.y - incoming.start.y)).withCenterReferences(cue: cue)
     }
 
     /// Free-aim closeup: focus = first ball the aim corridor hits; if none is hit,
@@ -135,7 +138,8 @@ enum AimCloseupBuilder {
             contactMarker: contactMarker,
             showMissCaption: picked.sample.band == .skim,
             focusNorm: AimCloseupPlacement.focusNormInRotatedTopDown(
-                worldXZ: focus, halfLength: halfLength, halfWidth: halfWidth)
+                worldXZ: focus, halfLength: halfLength, halfWidth: halfWidth),
+            shotDirection: direction
         )
         snapshot.idealLine = picked.ghost.flatMap { IdealObjectDirection.preview(target: focus, ghost: $0)?.line }
         return Result(snapshot: snapshot.withCenterReferences(cue: cue), isNear: true)

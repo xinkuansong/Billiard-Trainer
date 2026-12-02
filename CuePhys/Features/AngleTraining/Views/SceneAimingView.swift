@@ -525,7 +525,7 @@ struct SceneAimingView: View {
     }
 
     private var progressText: String {
-        if vm.isFreePractice { return "\(vm.questionIndex + 1)" }
+        if vm.isFreePractice || !vm.limiter.isPremium { return "\(vm.questionIndex + 1)" }
         return "\(vm.questionIndex + 1)/\(vm.totalQuestions)"
     }
 

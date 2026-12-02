@@ -135,8 +135,8 @@ struct SiluTrainerView: View {
                       !runner.isBusy else { return nil }
                 return { runner.nudgeAim(byDegrees: $0) }
             },
-            closeupSnapshot: vm.canStrike ? vm.solvedContactCloseup : nil,
-            closeupUnavailableReason: vm.canStrike && vm.solvedContactCloseup != nil ? nil : "当前首碰暂无特写",
+            closeupSnapshot: vm.solvedContactCloseup,
+            closeupUnavailableReason: vm.solvedContactCloseup != nil ? nil : "当前首碰暂无特写",
             onSpinChange: { x, y in
                 if let runner = vm.breakRunner { runner.spinX = x; runner.spinY = y }
                 else { vm.adjustCurrentSolution(spinX: x, spinY: y) }

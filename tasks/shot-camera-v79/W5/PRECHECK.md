@@ -1,0 +1,26 @@
+# W5 只读预核
+
+2026-11-30；W3等待复验期间定位，尚未实施W5。依赖W4闭合。范围与DoD仍以问题集合_v79.md为真源。
+
+空间自由的 `SpatialPracticeViewModel.drainPredictions` 在worker取得完整prediction后调用 `Record.freeze`，随后只缓存 `(RequestKey, Shot)`；相机事件须在此处从同一prediction提取，作为本次运行的临时配对值传递，不加入历史Shot编码或触发迁移。`startShot`→`play(replay:false)`为真实普通击球，`isBreakMode`须保留开球例外。`play`已有逐球customAction及pending集合，需在每个节点坐标/可见性实际应用后通知同一播放观察者；不可用声音DispatchQueue或墙钟当触发时刻。
+
+自由页 `teachingTopDownDidEnd` 当前按原 `twoViewMode`请求机位，直接保留第一人称；现有fallback比较仅 `TeachingCameraReference` 且依赖布尔标记，不能覆盖完整球形及恢复原输入。需接共享decision全量输入，保留方向条/抬杆微调不复位及开球合同。`finishPlayback`先恢复盘面、再recommendTarget、refreshAim、settleTeachingCamera；须仲裁本杆起身与下一杆取景，旧杆不能覆盖新杆。`stopPlayback`、离页与账号切换须取消临时计划。
+
+扎杆/跳球共用 `SpatialQuizViewModel.strike`：worker `SpatialQuizPhysics.solve`→`SpatialQuizShot.make`→原子保存 `session.accept`→`deliverSavedResult`。普通相机计划须与pending身份配对并保留保存失败重试；正式2D/即时结果、回放和示范独立。`animate`实际逐球插值后通知；现有自然完成与手动停止同用 `stopPlayback`，需明确自然完成才兑现兜底，取消不得兑现。
+
+共享 `ShotCameraTransitionPlan.make(prediction:target:)` 已覆盖空间材料：localStaticContacts按asset surfaceRoles和incoming interval筛有效cushion，clothBed/leather/exterior不当库；平面回落事件要求已提交冲量来源，未知材料降为杆末。W5复用该adapter，仍须实测空间目标停稳/flyout/取消。`freeze`内的240Hz路径仅供呈现，不能据采样猜碰库。
+
+候选回归入口（实施时重核）：`SpatialPracticeRecoveryTests.testHighElevationCameraObservationAndAimWheel`、`testRealFlyoutWaitsForFullPlaybackAndReplayRestoresDraftAndDurableCamera`；`SpatialQuizIntegrationTests.testDemonstrationSeatsReferenceThirdPersonBeforeStrokeAndRestoresObservation`；`SpatialQuizUITests.testBothPagesSuccessfulStrokeReplayDemoAndRetry`及`testThreeSpatialPagesDragOnlyObservesAndRulerKeepsSideCamera`；`SpatialPracticeUITests.testAdvancedEntryControlsStrikeRetryReplayAndReturn`。现有通过记录不能替代本轮三页第一人称普通杆和有效编辑退出的新失败基线及复验。
+
+W3 r8冻结时纳入其他任务最新空间恢复改动：`SpatialPracticeArchive.end(preservingSettledShot:)`可在离页后完成已结算杆异步落盘；自由页suspend已传true。W5接取消时必须保留该持久化交接，不能为了取消相机计划而丢掉已结算成绩/盘面；相机请求随页面身份取消，归档写入按原独立生命周期完成。r7→r8精确源差异已核，仍待最终整合复验。
+
+W4等待期间再次只读核验：空间答题真实物理源在`Core/Training/SpatialQuizPhysics.swift`，指定目标应取`question.source.board.targetName`（真实`_N`名），不可硬套平面`object`。自由页无指定进袋任务，取首碰。`CueStroke.runCueStroke`现行默认switchesPlayerCameraOnContact=false，空间两页没有显式true；实际缺口是未接本杆事件计划，不应无端改开球调用默认。
+
+自由页phase.didSet在退出busy时endP01RollingShot，故自然结算必须在phase=.ready之前take并在推荐/refreshAim后complete；stopPlayback取消走原逻辑。worker目前返回(Shot?,String?)，事件计划可作为同一次完整prediction产生的第三返回值，与preview.key一起暂存；不往Record编码加字段。答题worker已有(Shot,prediction)结果，计划宜同worker计算并以Shot ID配对保存到VM；session.accept失败时保留供retrySave，离页/换题/owner变更取消。两页customAction应用真实position/rotation/hidden后才调用observer，完成屏障已有pending集合。TrajectoryPlayback的FrameWrites为private，不假设空间自定义action已经复用该写入门。
+
+W4期间补核测试适配边界：空间自由只给实际变化的paths挂action，静止球按现有合同不挂action。shotEnd计划的requiredBallNames包含静止球，故应由真实全部运动action完成屏障兑现兜底；不能为凑共享测试的times字典伪造逐帧通知或新增无用静止球动画。新空间消费者测试需明确区分事件阈值与真实完成屏障；目标提前停/进袋/吃库仍要记录实际目标节点应用时钟。现有verifyV79OrdinaryPlayback对所有requiredBallNames均检查到时，直接套空杆空间自由会把合法屏障兜底误当未应用，届时建立适配断言而非减弱产品合同。
+
+
+W4 r7等待期间细化验证入口（仍未实施）：三条普通杆新基线分别使用空间自由真实预测、扎杆固定题、跳球固定题；每条以SCNView应用帧前后断言，不能只调VM后手动发时钟。额外自由页覆盖目标提前停、空杆/飞出、手动接管、暂停、离页取消；答题覆盖保存失败重试一次性交付、正式2D直接结果、原示范/个人回放。正式UI沿已有SpatialQuizUITests.open进入三页，主动点第一人称后真实击球；临时2D用3dDrag实际球投影定位拖动并核编辑前后输入。
+
+补充共享边界：TeachingCameraDecisionInput已比较所有可见球；但commitTeachingCameraDecision要求存在targetNode。空间自由允许只剩母球、有真实杆向而无目标的合法编辑，不能只接共享字段后漏掉此支。实施时在自由页退出钩子明确处理合法母球独立参考，完整球形比较仍由共享状态负责；不把此例改成无杆观察。prepareBreak/restore/retry/suspend需重置或取消决定，不能让重建球形被误当用户新提交；方向/抬杆微调不得自动复位。

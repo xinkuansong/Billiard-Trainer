@@ -153,7 +153,7 @@ struct DefensePracticeView: View {
                 AnyView(VStack(spacing: layout.groupSpacing) {
                     VStack(spacing: 0) {
                         Text("题目").foregroundStyle(HUDStyle.labelColor)
-                        Text(vm.record?.configuration.freePractice == true
+                        Text((vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
                             ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15")
                         Text("防守均分").foregroundStyle(HUDStyle.labelColor)
                         Text(hidesPendingScore ? "—" : vm.record?.average ?? "—")

@@ -70,7 +70,9 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
 
 
     var solvedContactCloseup: AimCloseupSnapshot? {
-        guard canStrike, let solution = currentSolution else { return nil }
+        guard !activitySuspended, !isPlaying, !temporaryTopDownActive,
+              canStrike || isAdjustingSolution,
+              let solution = isAdjustingSolution ? (adjustmentPreview ?? currentSolution) : currentSolution else { return nil }
         return solvedContactCloseup(for: solution.prediction)
     }
 
@@ -220,7 +222,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     func refreshShotAssistVisibility() {
         breakRunner?.showsAimAssist = showsShotAssists
         guard !isPlaying, !isBreakMode else { return }
-        if !isComputing, let solution = currentSolution { drawTrajectory(solution.prediction, shot: solution.shot) }
+        if (!isComputing || isAdjustingSolution), let solution = isAdjustingSolution ? (adjustmentPreview ?? currentSolution) : currentSolution { drawTrajectory(solution.prediction, shot: solution.shot) }
         else { clearTrajectory() }
         refreshOverlays()
     }
@@ -291,6 +293,14 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     @Published private(set) var isDrawingConstraint = false
     private var draftBeforeDrag: Draft?
     private let adjustmentScheduler = LatestPredictionScheduler<ShotPrediction?>()
+    private var adjustmentPreview: PositionPlaySolution?
+    #if DEBUG
+    private(set) var adjustmentDeliveriesForTesting = 0
+    var adjustmentDelayForTesting: TimeInterval {
+        get { adjustmentScheduler.delayForTesting }
+        set { adjustmentScheduler.delayForTesting = newValue }
+    }
+    #endif
     @Published private(set) var isAdjustingSolution = false
 
     func setAimTableDragging(_ active: Bool) {
@@ -298,7 +308,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     }
     private var adjustmentIsValid = true
     private var solveGeneration = 0 {
-        didSet { automaticSolveTask?.cancel(); automaticSolveTask = nil; solveWork?.cancel(); solveWork = nil; adjustmentScheduler.invalidate(); isAdjustingSolution = false }
+        didSet { automaticSolveTask?.cancel(); automaticSolveTask = nil; solveWork?.cancel(); solveWork = nil; adjustmentScheduler.invalidate(); adjustmentPreview = nil; isAdjustingSolution = false }
     }
     private var surfaceY: Float { scene.surfaceY }
 
@@ -689,7 +699,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         isComputing = false
         solutions = []
         currentIndex = 0
-        adjustmentDraft = nil
+        adjustmentDraft = nil; adjustmentPreview = nil
         clearTrajectory()
         resetParamDisplay()
         let manual = !automaticRecommendationEnabled && selectionSource != .automatic && !isBreakMode && !isPlaying
@@ -771,7 +781,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
                 self.isComputing = false
                 self.solutions = final
                 self.currentIndex = 0
-                self.adjustmentDraft = nil
+                self.adjustmentDraft = nil; self.adjustmentPreview = nil
                 if final.isEmpty {
                     self.setStatus(DirectPotBankFallback.emptySolveMessage(
                         directInfeasible: directInfeasible,
@@ -822,7 +832,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     /// Selecting a catalog solution shares cycling's draft-reset contract.
     func selectSolution(at index: Int) {
         guard !isPlaying, !isComputing, solutions.indices.contains(index) else { return }
-        adjustmentDraft = nil
+        adjustmentDraft = nil; adjustmentPreview = nil
         currentIndex = index
         commitTeachingCameraDecision(force: true, resolvedByUpdate: true)
         showSolution(at: index)
@@ -853,18 +863,18 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         isComputing = true
         isAdjustingSolution = true
         adjustmentIsValid = false
-        clearTrajectory()
-        scene.hideCueStick()
+        // The displayed reference remains valid for this board and selected solution.
 
         adjustmentScheduler.submit(compute: {
             PositionPlayShotSolver.solve(before: before, shot: shot, surfaceY: y)
         }, receive: { [weak self] pred, isLatest in
                 guard let self, self.solveGeneration == gen, !self.isPlaying else { return }
-                guard isLatest else { return }
-                self.isComputing = false
-                self.isAdjustingSolution = false
                 guard self.solutions.indices.contains(idx), self.currentIndex == idx else { return }
-                guard let pred else {
+                guard let pred, pred.hasFinalTableState else {
+                    guard isLatest else { return }
+                    self.isComputing = false
+                    self.isAdjustingSolution = false
+                    self.adjustmentPreview = nil
                     self.clearTrajectory()
                     self.scene.hideCueStick()
                     self.setStatus("当前参数无完整预测，请调整后重试", kind: .failure)
@@ -888,7 +898,23 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
                     difficultyTier: DifficultyModel.tier(spinX: shot.spinX, spinY: shot.spinY),
                     beyondSpinBudget: beyondSpin, isBankFallback: catalog.isBankFallback
                 )
-                self.adjustmentIsValid = pred.hasFinalTableState
+                self.adjustmentPreview = drafted
+                #if DEBUG
+                self.adjustmentDeliveriesForTesting += 1
+                #endif
+                guard isLatest else {
+                    self.drawTrajectory(pred, shot: shot)
+                    if let cue = self.scene.cueBallNode, !cue.isHidden {
+                        self.scene.updateCueStick(cueBallPosition: CueStroke.strikePosition(cue: cue.position,
+                            aim: pred.cueStrikeDirection, spinX: shot.spinX, spinY: shot.spinY),
+                            aimDirection: pred.cueStrikeDirection, updatesCamera: false)
+                    }
+                    self.topDownContentRevision &+= 1
+                    return
+                }
+                self.isComputing = false
+                self.isAdjustingSolution = false
+                self.adjustmentIsValid = true
                 self.adjustmentDraft = drafted
                 self.presentDisplayedSolution(drafted)
         })
@@ -897,7 +923,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     /// Present a catalog solution at `index`, clearing any fine-tune draft.
     private func showSolution(at index: Int) {
         guard solutions.indices.contains(index) else { return }
-        adjustmentDraft = nil
+        adjustmentDraft = nil; adjustmentPreview = nil
         adjustmentIsValid = true
         presentDisplayedSolution(solutions[index])
     }
@@ -935,6 +961,9 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     // MARK: - Trajectory + constraint rendering
 
     private func drawTrajectory(_ p: ShotPrediction, shot: PlannedShot) {
+        SCNTransaction.begin()
+        SCNTransaction.disableActions = true
+        defer { SCNTransaction.commit() }
         clearTrajectory()
         guard p.feasible else { scene.hideCueStick(); return }
         // 全量口径（C3 / D2）：与 Composer/PlanThree 同 options。
@@ -1039,7 +1068,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         let awaitingPocket = !isPlaying && !isBreakMode && selectedPocketIndex < 0
         scene.setSelectionAimLine(toward: awaitingPocket && showsShotAssists ? selectionAimPoint : nil)
         guard !isPlaying, showsShotAssists else { return }
-        let showingSolution = currentSolution != nil && !isComputing
+        let showingSolution = currentSolution != nil && (!isComputing || isAdjustingSolution)
         guard selectedPocketIndex >= 0, let tkey = selectedTargetKey,
               let tn = scene.allBallNodes[tkey], !tn.isHidden else {
             if !showingSolution {
@@ -1210,7 +1239,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         isComputing = false
         solutions = snap.solutions
         currentIndex = snap.currentIndex
-        adjustmentDraft = nil
+        adjustmentDraft = nil; adjustmentPreview = nil
 
         if solutions.indices.contains(currentIndex) {
             let catalog = solutions[currentIndex]

@@ -534,11 +534,12 @@ final class V80SolverDisplayTests: XCTestCase {
         XCTAssertTrue(kick.currentSolution?.prediction.recorder === kickP.recorder)
         bank.adjustCurrentSolution(spinX: 0.4); kick.adjustCurrentSolution(spinX: -0.4)
         bank.refreshShotAssistVisibility(); kick.refreshShotAssistVisibility()
-        XCTAssertTrue(try XCTUnwrap(bank.scene.ghostBallNode).isHidden)
-        XCTAssertTrue(try XCTUnwrap(kick.scene.ghostBallNode).isHidden)
+        // v81: a reference may remain while execution is revoked.
+        try verify(bank.scene, prediction: bankP); try verify(kick.scene, prediction: kickP)
+        XCTAssertFalse(bank.canStrike); XCTAssertFalse(kick.canStrike)
     }
 
-    func testPlanningSolversStylesKeepRecordedInputAndHidePendingResult() async throws {
+    func testPlanningSolversStylesKeepRecordedInputAndRetainPendingReference() async throws {
         let snap = try fixture()
         let silu = SiluTrainerViewModel(); silu.setupScene()
         let three = PlanThreeViewModel(); three.setupScene()
@@ -562,8 +563,11 @@ final class V80SolverDisplayTests: XCTestCase {
         try verify(silu.scene, prediction: siluP); try verify(three.scene, prediction: threeP)
         silu.adjustCurrentSolution(spinX: -0.65); three.adjustCurrentSolution(spinX: -0.65)
         silu.refreshShotAssistVisibility(); three.refreshShotAssistVisibility()
-        XCTAssertTrue(try XCTUnwrap(silu.scene.ghostBallNode).isHidden)
-        XCTAssertTrue(try XCTUnwrap(three.scene.ghostBallNode).isHidden)
+        try verify(silu.scene, prediction: siluP); try verify(three.scene, prediction: threeP)
+        XCTAssertFalse(silu.canStrike); XCTAssertFalse(three.canStrike)
+        let closeup = try XCTUnwrap(silu.solvedContactCloseup)
+        let hit = try XCTUnwrap(siluP.firstCueImpact)
+        XCTAssertEqual(try XCTUnwrap(closeup.ghost).x, CGFloat(hit.center.x), accuracy: 1e-6)
         let deadline = Date().addingTimeInterval(20)
         while (silu.isComputing || three.isComputing), Date() < deadline { try await Task.sleep(for: .milliseconds(50)) }
         XCTAssertFalse(silu.isComputing); XCTAssertFalse(three.isComputing)
@@ -744,13 +748,16 @@ final class V80SpatialGhostTests: XCTestCase {
                 XCTAssertEqual(vm.previewShot?.id,shot.id);XCTAssertEqual(vm.completedSolves,count)
                 XCTAssertEqual(vm.input,input);XCTAssertFalse(vm.scene.ghostBallNode!.isHidden)
                 XCTAssertEqual(vm.scene.ghostBallNode!.position.y,expected.y)
-                if mode == .minimal { XCTAssertNotNil(vm.scene.rootNode.childNode(withName:"spatialInputDirection",recursively:false)) }
+                if mode == .minimal { XCTAssertNotNil(vm.scene.rootNode.childNode(withName:"freeAimPreview",recursively:false)) }
                 prefs.values[.shows3DTrajectory]=0;vm.applyPreferences(prefs)
                 XCTAssertFalse(vm.scene.ghostBallNode!.isHidden,"Line switch cannot hide the independent ghost")
             }
         }
         vm.updateInput { $0.speed=3.5 }
-        XCTAssertTrue(vm.scene.ghostBallNode!.isHidden)
+        XCTAssertNil(vm.previewShot, "The old display cannot authorize the new input")
+        XCTAssertEqual(vm.displayedShotForTesting?.id, shot.id)
+        XCTAssertFalse(vm.scene.ghostBallNode!.isHidden)
+        XCTAssertEqual(vm.scene.ghostBallNode!.position.y, expected.y)
         for _ in 0..<500 where vm.previewShot == nil { try await Task.sleep(for:.milliseconds(20)) }
         XCTAssertEqual(vm.previewShot?.input.speed,3.5)
     }

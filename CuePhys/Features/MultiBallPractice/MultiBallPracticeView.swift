@@ -72,15 +72,10 @@ struct MultiBallSettingsView: View {
             Section("练习说明") { BTTrainingSettingsNote(practiceInstructions) }
             Group {
                 Section("训练量") {
-                    BTTrainingModePicker(count: 3, isPremium: subscription.isPremium, freePractice: Binding(get: { configuration.freePractice }, set: { free in
+                    BTTrainingModePicker(project: .multiBall, isPremium: subscription.isPremium, remainingToday: limiter.remainingToday, freePractice: Binding(get: { configuration.freePractice }, set: { free in
                         if free && !subscription.isPremium { pendingFreePractice = true; showSubscription = true }
                         else { configuration.freePractice = free }
                     })).accessibilityIdentifier("multiBall.length")
-                    if !subscription.isPremium {
-                        BTTrainingSettingsNote("今日剩余 \(limiter.remainingToday) 题，2D与3D及所有多球玩法共用")
-                            .font(.btCaption).foregroundStyle(.btTextSecondary)
-                            .accessibilityIdentifier("multiBall.remaining")
-                    }
                 }
             }
             Section(configuration.game == .rotation ? "目标球数" : "己方球数（含黑八）") {

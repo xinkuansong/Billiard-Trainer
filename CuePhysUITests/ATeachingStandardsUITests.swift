@@ -46,6 +46,67 @@ final class RemainingTeachingAdoptionUITests: XCTestCase {
         }
     }
 
+    func testV81ContinuousPredictionAcrossIndependentSolvers() {
+        verifyV81ContinuousPrediction(pages: ["bankshot", "reflection", "silu", "planthree"])
+    }
+    func testV81PlanThreeContinuousPrediction() { verifyV81ContinuousPrediction(pages: ["planthree"]) }
+    private func verifyV81ContinuousPrediction(pages: [String]) {
+        continueAfterFailure = false
+        for page in pages {
+            launch(page, extraArgs: ["-freeLayout.ephemeral"])
+            defer { app.terminate() }
+            openMore(page)
+            let camera = app.buttons[page + ".cameraMode"]; ready(camera)
+            if camera.value as? String != "2D" { camera.tap() }
+            app.buttons[page + ".dismissMenu"].coordinate(withNormalizedOffset: .init(dx: 0.1, dy: 0.5)).tap()
+            let free = page == "bankshot" || page == "reflection"
+            if free {
+                let mode = app.buttons["solver.mode"]; ready(mode)
+                if mode.value as? String != "自由" { mode.tap() }
+            } else {
+                prepareSolution(page)
+                ready(app.buttons[page + ".strike"])
+                XCTAssertEqual(app.buttons[page + ".strike"].label, "击球")
+            }
+            for detail in (page == "planthree" ? ["current"] : ["2", "0"]) {
+                if detail != "current" {
+                openMore(page)
+                let trajectory = element(page + ".trajectory")
+                for _ in 0..<5 where !trajectory.isHittable { app.scrollViews["dailyClearance.menuScroll"].swipeUp() }
+                ready(trajectory); trajectory.tap()
+                let choice = app.buttons[page + ".trajectory." + detail]; ready(choice); choice.tap()
+                app.buttons[page + ".dismissMenu"].coordinate(withNormalizedOffset: .init(dx: 0.1, dy: 0.5)).tap()
+                }
+                capture("v81-" + page + "-detail" + detail + "-before")
+                let power = element("shotStage.powerBar"); ready(power)
+                let before = power.value as? String
+                let start = power.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.65))
+                start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: -24)),
+                    withVelocity: XCUIGestureVelocity(rawValue: 12), thenHoldForDuration: 0)
+                XCTAssertNotEqual(power.value as? String, before)
+                if free {
+                    let aim = element("shotStage.aimWheel"); ready(aim)
+                    let origin = aim.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+                    for offset: CGFloat in [24, -24] {
+                        origin.press(forDuration: 0.1, thenDragTo: origin.withOffset(.init(dx: 0, dy: offset)),
+                            withVelocity: XCUIGestureVelocity(rawValue: offset > 0 ? 12 : 150), thenHoldForDuration: 0.3)
+                    }
+                }
+                capture("v81-" + page + "-detail" + detail + "-after")
+            }
+            app.buttons["shotStage.spinEntry"].tap()
+            let disc = element("spinPad.disc"); ready(disc)
+            let centre = disc.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+            centre.press(forDuration: 0.1, thenDragTo: centre.withOffset(.init(dx: 75, dy: -10)),
+                withVelocity: XCUIGestureVelocity(rawValue: 24), thenHoldForDuration: 0)
+            capture("v81-" + page + "-spin")
+            app.buttons["关闭打点"].tap()
+            openMore(page); app.buttons[page + ".cameraMode"].tap()
+            app.buttons[page + ".dismissMenu"].coordinate(withNormalizedOffset: .init(dx: 0.1, dy: 0.5)).tap()
+            capture("v81-" + page + "-3d")
+        }
+    }
+
     func testTransparencyShowsDiscAcrossFivePages() {
         for page in ["silu", "planthree", "bankshot", "reflection"] {
             launch(page)
@@ -132,7 +193,7 @@ final class RemainingTeachingAdoptionUITests: XCTestCase {
             // Start on exposed cloth, not on the scrollable information overlay.
             let cloth = CGRect(x: frame.minX + frame.width * 0.25, y: frame.minY + frame.height * 0.3,
                                width: frame.width * 0.55, height: frame.height * 0.45)
-            let obstacle = information.frame.intersection(cloth)
+            let obstacle = information.exists ? information.frame.intersection(cloth) : CGRect.null
             let candidates = obstacle.isNull ? [cloth] : [
                 CGRect(x: cloth.minX, y: cloth.minY, width: max(0, obstacle.minX - cloth.minX), height: cloth.height),
                 CGRect(x: obstacle.maxX, y: cloth.minY, width: max(0, cloth.maxX - obstacle.maxX), height: cloth.height),

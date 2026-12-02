@@ -1,6 +1,46 @@
 import XCTest
 
 extension V52DailyClearanceUITests {
+    /// Capture the real held-input loupe in the three production camera modes.
+    func testShotAlignedCloseupAcrossCameraModes() throws {
+        XCUIDevice.shared.orientation = .landscapeRight
+        for index in [0, 1] {
+            let app = launch(["-dailyClearance.fixture=closeup\(index)", "-dailyClearance.fixtureSettled",
+                              "-showAimCloseup", "YES"])
+            let more = app.buttons["freeplay.moreMenu"]
+            XCTAssertTrue(more.waitForExistence(timeout: 20))
+            let wheel = app.descendants(matching: .any)["shotStage.aimWheel"].firstMatch
+            XCTAssertTrue(wheel.waitForExistence(timeout: 10))
+            for pose in ["2d", "third-person", "first-person"] {
+                more.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap()
+                let mode = app.buttons["freeplay.cameraMode"]
+                XCTAssertTrue(mode.waitForExistence(timeout: 5))
+                let desired = pose == "2d" ? "2D" : "3D"
+                if mode.value as? String != desired { mode.tap() }
+                XCTAssertEqual(mode.value as? String, desired)
+                app.buttons["关闭菜单"].firstMatch.coordinate(withNormalizedOffset: .init(dx: 0.1, dy: 0.5)).tap()
+                if pose == "third-person" { app.buttons["shotCamera.thirdPerson"].tap() }
+                if pose == "first-person" { app.buttons["shotCamera.firstPerson"].tap() }
+                settleDailyCamera(app)
+                let captured = expectation(description: "Held loupe \(index) \(pose)")
+                DispatchQueue.global().asyncAfter(deadline: .now() + 2) {
+                    let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                    attachment.name = "shot-closeup-\(index)-\(pose)-held"
+                    attachment.lifetime = .keepAlways
+                    self.add(attachment)
+                    captured.fulfill()
+                }
+                let start = wheel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                start.press(forDuration: 0.15, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -1)),
+                            withVelocity: .slow, thenHoldForDuration: 4)
+                wait(for: [captured], timeout: 10)
+                XCTAssertTrue(app.descendants(matching: .any)["aimCloseup.hud"].firstMatch
+                    .waitForNonExistence(timeout: 3), "Releasing direction input still dismisses the loupe")
+            }
+            app.terminate()
+        }
+    }
+
     func testRoomCeilingsAcrossStylesAndCameraModes() throws {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .landscapeRight }

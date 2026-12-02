@@ -70,6 +70,8 @@ final class BankKickAdjustmentDraftLayerTests: XCTestCase {
         for i in 0..<30 {
             vm.adjustCurrentSolution(velocity: 2 + Double(i) / 100,
                                      spinX: Double(i) / 200, spinY: -Double(i) / 200)
+            XCTAssertTrue(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" && $0.opacity == 1 })
+            XCTAssertFalse(vm.canStrike)
         }
         vm.adjustCurrentSolution(velocity: tweakV, spinX: tweakSX, spinY: tweakSY)
         vm.adjustCurrentSolution(spinX: tweakSX)
@@ -153,6 +155,8 @@ final class BankKickAdjustmentDraftLayerTests: XCTestCase {
         for i in 0..<30 {
             vm.adjustCurrentSolution(velocity: 2 + Double(i) / 100,
                                      spinX: Double(i) / 200, spinY: -Double(i) / 200)
+            XCTAssertTrue(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" && $0.opacity == 1 })
+            XCTAssertFalse(vm.canStrike)
         }
         vm.adjustCurrentSolution(velocity: tweakV, spinX: tweakSX, spinY: tweakSY)
         vm.adjustCurrentSolution(spinX: tweakSX)
@@ -200,5 +204,81 @@ final class BankKickAdjustmentDraftLayerTests: XCTestCase {
         vm.restoreSolve(from: filtered)
         XCTAssertEqual(vm.solutionCount, 1, "Filter the full catalog before applying the display limit")
         XCTAssertEqual(vm.currentCushions, 3)
+    }
+}
+
+
+@MainActor
+private protocol ContinuousBankKickPreview: AnyObject {
+    var scene: AngleTrainingScene { get }
+    var freePreviewPrediction: ShotPrediction? { get }
+    var canFreeStrike: Bool { get }
+    var previewDeliveriesForTesting: Int { get }
+    var previewDelayForTesting: TimeInterval { get set }
+    func setupScene()
+    func toggleMode()
+    func nudgeFreeAim(byDegrees delta: Float)
+    func stopForDismissal()
+}
+extension BankShotViewModel: ContinuousBankKickPreview {}
+extension DiamondSystemViewModel: ContinuousBankKickPreview {}
+
+@MainActor
+final class BankKickContinuousPreviewTests: XCTestCase {
+    private func ready(_ predicate: () -> Bool, file: StaticString = #filePath, line: UInt = #line) async throws {
+        let deadline = Date().addingTimeInterval(15)
+        while !predicate(), Date() < deadline { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(predicate(), file: file, line: line)
+    }
+
+    func testBothFreePagesRetainPhysicalRouteAndDeliverBeforeInputStops() async throws {
+        for vm: any ContinuousBankKickPreview in [BankShotViewModel(), DiamondSystemViewModel()] {
+            vm.setupScene(); vm.toggleMode()
+            defer { vm.stopForDismissal() }
+            vm.scene.tablePreferences = .init(values: [.trajectory: Double(TrajectoryDetail.full.rawValue)])
+            try await ready { vm.canFreeStrike }
+            vm.previewDelayForTesting = 0.1
+            let before = vm.previewDeliveriesForTesting
+            for _ in 0..<35 {
+                vm.nudgeFreeAim(byDegrees: 0.05)
+                XCTAssertFalse(vm.canFreeStrike, "An older display may not authorize the new input")
+                XCTAssertTrue(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" && $0.opacity == 1 })
+                XCTAssertNil(vm.scene.rootNode.childNode(withName: "freeAimPreview", recursively: false))
+                try await Task.sleep(for: .milliseconds(12))
+            }
+            XCTAssertGreaterThan(vm.previewDeliveriesForTesting, before + 1)
+            try await ready { vm.canFreeStrike }
+            XCTAssertTrue(try XCTUnwrap(vm.freePreviewPrediction).hasFinalTableState)
+            vm.nudgeFreeAim(byDegrees: 0.1)
+            vm.stopForDismissal()
+            let stopped = vm.previewDeliveriesForTesting
+            try await Task.sleep(for: .milliseconds(220))
+            XCTAssertFalse(vm.canFreeStrike)
+            XCTAssertEqual(vm.previewDeliveriesForTesting, stopped)
+            XCTAssertNil(vm.freePreviewPrediction)
+        }
+    }
+
+    func testBothMinimalLinesKeepCurrentGeometryAcrossLatePrediction() async throws {
+        for vm: any ContinuousBankKickPreview in [BankShotViewModel(), DiamondSystemViewModel()] {
+            vm.setupScene(); vm.toggleMode()
+            defer { vm.stopForDismissal() }
+            vm.scene.tablePreferences = .init(values: [.trajectory: Double(TrajectoryDetail.minimal.rawValue)])
+            try await ready { vm.canFreeStrike }
+            vm.previewDelayForTesting = 0.12
+            let before = vm.previewDeliveriesForTesting
+            vm.nudgeFreeAim(byDegrees: 0.2)
+            let node = try XCTUnwrap(vm.scene.rootNode.childNode(withName: "freeAimPreview", recursively: false))
+            try await Task.sleep(for: .milliseconds(40))
+            vm.nudgeFreeAim(byDegrees: 0.2)
+            let geometry = try XCTUnwrap(node.geometry)
+            try await ready { vm.previewDeliveriesForTesting > before }
+            XCTAssertTrue(node.parent === vm.scene.rootNode)
+            XCTAssertTrue(node.geometry === geometry)
+            XCTAssertFalse(vm.scene.rootNode.childNodes.contains { $0.name == "tableProjectedAssist" })
+            vm.toggleMode()
+            XCTAssertNil(vm.scene.rootNode.childNode(withName: "freeAimPreview", recursively: false))
+            XCTAssertFalse(vm.canFreeStrike)
+        }
     }
 }
