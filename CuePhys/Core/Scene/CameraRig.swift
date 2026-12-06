@@ -10,6 +10,30 @@ final class CameraRig: ObservableObject {
 
     private let p01ViewSelection = PassthroughSubject<Void, Never>()
     var p01ViewSelections: AnyPublisher<Void, Never> { p01ViewSelection.eraseToAnyPublisher() }
+    private var applyingP01Layout = false
+    private var p01LayoutNotificationScheduled = false
+    private var pendingLayoutSelectionRevision: UInt64?
+    private var pendingLayoutTransitionCompletion = false
+
+    /// UIViewRepresentable lays out the camera synchronously before its first
+    /// frame. Observable UI notifications must leave that SwiftUI update first.
+    /// Read the latest camera state on delivery; a later user selection wins.
+    private func scheduleP01LayoutNotifications() {
+        guard !p01LayoutNotificationScheduled else { return }
+        p01LayoutNotificationScheduled = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            let revision = self.pendingLayoutSelectionRevision
+            let ended = self.pendingLayoutTransitionCompletion
+            self.p01LayoutNotificationScheduled = false
+            self.pendingLayoutSelectionRevision = nil
+            self.pendingLayoutTransitionCompletion = false
+            guard self.usesP01Camera else { return }
+            self.syncP01Selection(onlyPublishingChanges: true)
+            if revision == self.p01Revision { self.p01ViewSelection.send() }
+            if ended, !self.isTransitioning { self.onPlayerTransitionEnded?() }
+        }
+    }
 
     private var p01Time: Double { p01Camera?.time ?? 0 }
     var isEmbeddedStrokePreview = false
@@ -87,12 +111,23 @@ final class CameraRig: ObservableObject {
         disableSmoothPoseControl(); currentOrbit = nil; targetOrbit = nil
         syncP01Selection()
         applyP01Pose()
-        if p01AnchoredTransitions { p01ViewSelection.send() }
+        if p01AnchoredTransitions {
+            if applyingP01Layout {
+                pendingLayoutSelectionRevision = p01Revision
+                scheduleP01LayoutNotifications()
+            } else {
+                p01ViewSelection.send()
+            }
+        }
         return true
     }
     private func syncP01Selection(onlyPublishingChanges: Bool = false) {
         if let shot=p01Camera?.shot {
             playerReference=(SCNVector3(shot.cue),SCNVector3(simd_normalize(shot.aim)))
+        }
+        if applyingP01Layout {
+            scheduleP01LayoutNotifications()
+            return
         }
         let view = p01Camera?.state.view == .overview ? nil : twoViewMode
         if !onlyPublishingChanges || playerView != view { playerView = view }
@@ -499,6 +534,17 @@ final class CameraRig: ObservableObject {
         guard insets != twoViewReadableInsets else { return }
         twoViewReadableInsets = insets
         refreshTwoViewProfileForLayout()
+    }
+
+    /// Called by the UIViewRepresentable bridge. Keep camera layout immediate,
+    /// but deliver P01 UI selection/completion outside the view update. Direct
+    /// model callers retain the synchronous viewport/selection contract.
+    func updateViewLayout(viewport: CGSize, readableInsets: UIEdgeInsets?) {
+        let wasApplying = applyingP01Layout
+        applyingP01Layout = usesP01Camera
+        defer { applyingP01Layout = wasApplying }
+        if viewportSize != viewport { viewportSize = viewport }
+        if usesTwoViewCameraControls, let readableInsets { setTwoViewReadableInsets(readableInsets) }
     }
 
     private func refreshTwoViewProfileForLayout() {
@@ -2781,7 +2827,12 @@ final class CameraRig: ObservableObject {
         smoothProgress = 1.0
         currentInterpolatedPose = nil
         retainsExactTransitionPose = false
-        onPlayerTransitionEnded?()
+        if applyingP01Layout {
+            pendingLayoutTransitionCompletion = true
+            scheduleP01LayoutNotifications()
+        } else {
+            onPlayerTransitionEnded?()
+        }
     }
 
     /// Translate the orbit pivot by an XZ delta. With `immediate: true` both

@@ -99,6 +99,12 @@ enum BTIcon {
     static let heartSlashed     = "heart.slash"
     static let trophy           = "trophy.fill"
     static let gear             = "gearshape.fill"
+    static let personOutline    = "person"
+    static let crownOutline     = "crown"
+    static let gearOutline      = "gearshape"
+    static let externalDrive    = "externaldrive"
+    static let lockShield       = "lock.shield"
+    static let infoPlain        = "info"
 
     // MARK: - Charts & Stats
 
@@ -193,6 +199,8 @@ struct BTIconBadge: View {
     var tint: Tint = .primary
     /// Override only the glyph; retain the chosen badge background.
     var foregroundColor: Color? = nil
+    /// Optional paired surface for explicitly colored menu icons (DR-403 r3).
+    var backgroundColor: Color? = nil
 
     @Environment(\.colorScheme) private var scheme
 
@@ -201,7 +209,7 @@ struct BTIconBadge: View {
             .font(.system(size: size * glyphRatio, weight: weight))
             .foregroundStyle(foregroundColor ?? tint.foreground)
             .frame(width: size, height: size)
-            .background(tint.background(scheme))
+            .background(backgroundColor ?? tint.background(scheme))
             .clipShape(Circle())
     }
 }

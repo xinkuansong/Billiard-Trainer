@@ -53,7 +53,6 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
     /// "aimPoint2D" / "aimPoint3D"
     var quizTypeLabel = "aimPoint2D"
 
-    private var pocketMarkers: [SCNNode] = []
     private var lineNodes: [SCNNode] = []
     private var repository: AngleTestRepositoryProtocol?
     #if DEBUG
@@ -148,7 +147,7 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
         scene.configureShotAwareCamera()
         scene.setupScene(enhancedRendering: false)
         scene.setupVisualizationNodes()
-        pocketMarkers = scene.addPocketMarkers()
+        _ = scene.addPocketMarkers()
         configureTeachingCamera(policy: .p01Replayable)
         scene.setCameraMode(cameraMode, animated: false)
         if autoStart { startTest() }
@@ -204,11 +203,8 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
         scene.applyBallLayout(cueBallPosition: cuePos, targetBallNumber: targetBallNumber,
                               targetPosition: targetPos)
 
-        for (i, marker) in pocketMarkers.enumerated() {
-            scene.highlightPocket(marker, highlighted: i == q.pocketIndex)
-        }
-
-        scene.confirmPocketSelection(at: q.pocketIndex)
+        scene.setPracticePocketRoles(current: q.pocketIndex, next: nil)
+        scene.confirmRolePocketSelection(at: q.pocketIndex)
 
         // 条 9.4：瞄准线初始 = 母球-目标球中心连线。
         aimDir = normalizedXZ(from: cuePos, to: targetPos)
@@ -343,7 +339,6 @@ final class AimPointSceneQuizViewModel: TeachingCameraHost {
         isRetrying = true; phase = .aiming; showAngleHint = false
         lastScore = nil; lastErrorMM = nil; answerCloseupSnapshot = nil
         closeupGate.reset(); redrawLines()
-        scene.remindTargetPocket(at: selectedPocketIndex)
     }
 
     func toggleAngleHint() {
@@ -986,7 +981,7 @@ struct AimPointSceneTrainingView: View {
             }.frame(width: f.stage.width, height: f.stage.height)
                 .position(x: f.stage.midX, y: f.stage.midY).allowsHitTesting(false)
             if vm.limiter.isLimitReached && vm.question == nil && !vm.finished {
-                BTDailyLimitGate(compact: vm.phase != .aiming) { showSubscription = true }
+                BTDailyLimitGate(onUnlock: { showSubscription = true }, compact: vm.phase != .aiming)
                     .frame(width: min(400, f.stage.width)).position(x: f.stage.midX, y: f.stage.midY)
             }
             if vm.finished {
@@ -1034,7 +1029,7 @@ struct AimPointSceneTrainingView: View {
         .background {
             if DailyLayoutProbe.enabled {
                 Color.clear.accessibilityElement().accessibilityLabel(TrainingProject.aimPoint.title + "状态").accessibilityIdentifier("aimPointTraining.layoutState")
-                    .accessibilityValue("run=\(vm.run.id);question=\(String(describing: vm.question));phase=\(vm.phase);aim=\(String(describing: vm.currentPlayerAim));submitted=\(vm.run.submitted);answers=\(vm.run.firstAnswers.count);quiz=\(vm.quizTypeLabel);finished=\(vm.finished);error=\(String(describing: vm.lastErrorMM));assistance=\(vm.run.assistance)")
+                    .accessibilityValue(Text(verbatim: "run=\(vm.run.id);question=\(String(describing: vm.question));phase=\(vm.phase);aim=\(String(describing: vm.currentPlayerAim));submitted=\(vm.run.submitted);answers=\(vm.run.firstAnswers.count);quiz=\(vm.quizTypeLabel);finished=\(vm.finished);error=\(String(describing: vm.lastErrorMM));assistance=\(vm.run.assistance)"))
             }
         }
         #endif

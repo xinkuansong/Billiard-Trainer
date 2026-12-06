@@ -49,13 +49,14 @@ final class OwnerProfileStore: ObservableObject {
         weeklyGoalDays = (1...7).contains(days) ? days : 3
     }
 
-    var personalInfoSummary: String { "\(preferredSport.displayName) · \(skillLevel.displayName)" }
+    var personalInfoSummary: String { "\(preferredSport.displayName) · 球龄 \(yearsPlaying.displayName)" }
     var goalSummary: String { "每周 \(weeklyGoalDays) 天" }
 
     /// First-use submission only fills explicitly selected, absent guest fields. It never
     /// applies a whole default profile or sends a guest draft to a restored account.
     func saveInitialProfile(_ draft: InitialProfileDraft, authState: AuthState,
-                            preferences: UserPreferences = .shared) -> Bool {
+                            preferences: UserPreferences? = nil) -> Bool {
+        let preferences = preferences ?? .shared
         guard !authState.isLoading, !authState.isLoggedIn,
               ownerKey == DeviceGuestIdentity.ownerKey(in: defaults) else {
             errorMessage = "当前资料已变化，请进入个人信息查看"
@@ -122,7 +123,8 @@ final class OwnerProfileStore: ObservableObject {
     }
 
     func setPreferredSport(_ value: PreferredSport, authState: AuthState,
-                           preferences: UserPreferences = .shared) async {
+                           preferences: UserPreferences? = nil) async {
+        let preferences = preferences ?? .shared
         guard !isSaving else { return }
         let old = preferredSport
         preferredSport = value

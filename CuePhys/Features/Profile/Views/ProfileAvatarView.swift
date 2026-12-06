@@ -32,7 +32,7 @@ struct ProfileAvatarView: View {
                     .dynamicTypeSize(.medium)
                     .foregroundStyle(.white)
                     .frame(width: size >= 80 ? 24 : 20, height: size >= 80 ? 24 : 20)
-                    .background(Color.btPrimary, in: Circle())
+                    .background(gender == .female ? Color.btGenderFemale : Color.btGenderMale, in: Circle())
                     .overlay { Circle().stroke(Color.btBGSecondary, lineWidth: 2) }
                     .accessibilityHidden(true)
             }

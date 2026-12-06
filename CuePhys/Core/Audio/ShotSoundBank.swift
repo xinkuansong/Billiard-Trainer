@@ -19,12 +19,38 @@ import AVFoundation
 import SceneKit
 import UIKit
 
+/// AVAudioSession setters can block. Serialize them off the UI actor on every OS we support.
+enum AmbientAudioSession {
+    private static let queue = DispatchQueue(label: "com.youbilliards.cuephys.audio-session", qos: .userInitiated)
+
+    static func activate() async throws {
+        try await perform {
+            let session = AVAudioSession.sharedInstance()
+            if session.category != .ambient || session.categoryOptions != [.mixWithOthers] {
+                try session.setCategory(.ambient, options: [.mixWithOthers])
+            }
+            try session.setActive(true)
+        }
+    }
+
+    static func perform(_ operation: @escaping @Sendable () throws -> Void) async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            queue.async {
+                do { try operation(); continuation.resume() }
+                catch { continuation.resume(throwing: error) }
+            }
+        }
+    }
+}
+
 @MainActor
 final class ShotSoundBank {
     static let shared = ShotSoundBank()
 
     private let engine: AVAudioEngine
-    private let activateSession: () throws -> Void
+    private let activateSession: () async throws -> Void
+    private var preparation: Task<Void, Never>?
+    private var playbackGeneration = 0
     private var players: [AVAudioPlayerNode] = []
     private var voiceEnds = Array(repeating: 0.0, count: 12)
     private var voiceWeights = Array(repeating: Float(0), count: 12)
@@ -56,11 +82,7 @@ final class ShotSoundBank {
     #endif
 
     init(engine: AVAudioEngine = AVAudioEngine(),
-         activateSession: @escaping () throws -> Void = {
-             let session = AVAudioSession.sharedInstance()
-             try session.setCategory(.ambient, options: [.mixWithOthers])
-             try session.setActive(true)
-         }) {
+         activateSession: @escaping () async throws -> Void = { try await AmbientAudioSession.activate() }) {
         self.engine = engine
         self.activateSession = activateSession
     }
@@ -69,8 +91,19 @@ final class ShotSoundBank {
 
     /// 样本与节点仅初始化一次；每次准备都恢复共享音频会话。
     /// 任意环节失败都降级为「无声」，不抛出。
-    func prepare() {
-        guard !isPrepared else { startEngineIfNeeded(reactivateSession: true); return }
+    func warmUp() { Task { await prepare() } }
+
+    func prepare() async {
+        if let preparation { await preparation.value; return }
+        guard UIApplication.shared.applicationState == .active else { return }
+        let task = Task { await self.prepareEngine() }
+        preparation = task
+        await task.value
+        preparation = nil
+    }
+
+    private func prepareEngine() async {
+        guard !isPrepared else { await startEngineIfNeeded(); return }
         isPrepared = true   // 资源和节点只建一次；音频会话失败可在回前台时重试
 
         loadBuffers()
@@ -91,7 +124,7 @@ final class ShotSoundBank {
             players.append(node)
         }
 
-        startEngineIfNeeded(reactivateSession: true)
+        await startEngineIfNeeded()
         #if DEBUG
         if !probingOutput, ProcessInfo.processInfo.arguments.contains("-shotAudio.probe") {
             probingOutput = true
@@ -101,14 +134,14 @@ final class ShotSoundBank {
         #endif
     }
 
-    private func startEngineIfNeeded(reactivateSession: Bool = false) {
+    private func startEngineIfNeeded() async {
         // A running graph does not guarantee that the shared audio session is still active.
         // Restore at shot/foreground boundaries, keeping individual collision playback cheap.
-        guard UIApplication.shared.applicationState == .active,
-              reactivateSession || !engine.isRunning else { return }
+        guard UIApplication.shared.applicationState == .active else { return }
         do {
             let session = AVAudioSession.sharedInstance()
-            try activateSession()
+            try await activateSession()
+            guard UIApplication.shared.applicationState == .active else { return }
             if !engine.isRunning { try engine.start() }
             #if DEBUG
             if UserDefaults.standard.bool(forKey: "shotAudioPreviewEnabled") {
@@ -141,8 +174,8 @@ final class ShotSoundBank {
               intensity.isFinite, intensity > 0 else { return }
         let now = ProcessInfo.processInfo.systemUptime
         guard lastControlTickTime.map({ now - $0 >= ShotDragDetents.soundMinimumInterval }) ?? true else { return }
-        prepare()
-        guard engine.isRunning, let controlBuffer = controlBuffers[control] else { return }
+        if !engine.isRunning { warmUp(); return }
+        guard let controlBuffer = controlBuffers[control] else { return }
         lastControlTickTime = now
         let strength = min(1, max(0, (intensity - 0.60) / 0.40))
         controlPlayer.volume = Float(0.68 + 0.24 * strength)
@@ -162,9 +195,19 @@ final class ShotSoundBank {
         guard isPrepared else { return }
         guard let pool = buffers[kind], !pool.isEmpty else { return }   // 缺资源 → no-op
 
-        // 来电或启动时未获准激活后，重新激活 session 再启动引擎。
-        startEngineIfNeeded()
-        guard engine.isRunning else { return }
+        // Recovery is asynchronous. Do not block the animation or play stale impacts after cancellation.
+        guard engine.isRunning else {
+            let generation = playbackGeneration
+            let requestedAt = ProcessInfo.processInfo.systemUptime
+            Task {
+                await prepare()
+                guard generation == playbackGeneration, engine.isRunning,
+                      ProcessInfo.processInfo.systemUptime - requestedAt < 0.1 else { return }
+                play(kind: kind, speed: speed)
+            }
+            return
+        }
+        guard UIApplication.shared.applicationState == .active else { return }
 
         let gain = Self.gain(for: kind, speed: speed)
         guard gain > 0 else { return }
@@ -235,6 +278,7 @@ final class ShotSoundBank {
     }
 
     func stopAll() {
+        playbackGeneration += 1
         players.forEach { $0.stop() }
         controlPlayer.stop()
         lastControlTickTime = nil

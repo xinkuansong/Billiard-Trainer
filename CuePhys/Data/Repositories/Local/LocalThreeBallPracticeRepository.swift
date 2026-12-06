@@ -43,10 +43,7 @@ final class LocalThreeBallPracticeRepository: ThreeBallPracticeRepository {
     private let owner: CurrentOwnerContext
     private let enqueue: @MainActor (UUID, String) -> Void
     init(context: ModelContext, owner: CurrentOwnerContext? = nil,
-         enqueue: @escaping @MainActor (UUID, String) -> Void = { id, key in
-             SyncQueueManager.shared.enqueue(entityType: "TrainingSession", entityId: id,
-                 operation: "update", ownerKey: key)
-         }) {
+         enqueue: @escaping @MainActor (UUID, String) -> Void = { _, _ in }) {
         self.context = context; self.owner = owner ?? .shared
         self.enqueue = enqueue
     }
@@ -88,6 +85,14 @@ final class LocalThreeBallPracticeRepository: ThreeBallPracticeRepository {
                 }
                 let summary = TrainingSimulationReadInput(record)
                 summaries[summary.key] = summary
+            }
+            // Source, projection and upload intent share one durable commit.
+            // The callback below is an after-commit observer, not persistence.
+            for record in records where !record.attempts.isEmpty {
+                let pending = SyncPendingItem(entityType: SyncEntityType.trainingSession,
+                    entityId: record.id, operation: SyncOperation.update, ownerKey: record.ownerKey)
+                context.insert(pending)
+                undo.append { self.context.deleteTrainingModel(pending) }
             }
             try context.saveTrainingChanges(simulations: summaries)
         } catch {

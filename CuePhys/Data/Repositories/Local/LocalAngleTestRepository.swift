@@ -35,20 +35,14 @@ final class LocalAngleTestRepository: AngleTestRepositoryProtocol {
                 guard existing.ownerKey == ownerKey else { throw TrainingQuotaLedger.Failure.unreadable }
                 // A failed save can leave an inserted model in this context. Flush it
                 // before acknowledging the durable pending-answer receipt.
-                try context.saveTrainingChanges()
-                if let sessionID = existing.sessionId {
-                    SyncQueueManager.shared.enqueue(entityType: "TrainingSession", entityId: sessionID,
-                                                    operation: "create", ownerKey: ownerKey)
-                }
-                SyncQueueManager.shared.enqueue(entityType: "AngleTestResult", entityId: id,
-                                                operation: "create", ownerKey: ownerKey)
+                try saveWithUploadIntents(answerID: id, sessionID: existing.sessionId, ownerKey: ownerKey)
                 return
             }
         } else { result.ownerKey = ownerKey }
         // 会话新建、或复用会话时时长跨过一分钟边界，都要（重新）入队——
         // 否则服务端只会拿到第一题时刻的时长，永远停在 1 分钟。
         // POST /training-sessions 按 clientId upsert，重复入队是幂等的。
-        var sessionIdToUpload: UUID?
+        var sessionIdToUpload: UUID? = result.sessionId
         if result.sessionId == nil {
             let resolution = try sessionRecorder.resolveSession(for: result)
             result.sessionId = resolution.session.id
@@ -56,15 +50,25 @@ final class LocalAngleTestRepository: AngleTestRepositoryProtocol {
         }
 
         context.insert(result)
-        try context.saveTrainingChanges()
+        // A retry may already carry sessionId from a failed first save. Include
+        // its parent again so that both records are recoverably queued.
+        try saveWithUploadIntents(answerID: result.id,
+            sessionID: sessionIdToUpload, ownerKey: ownerKey)
+    }
 
-        if let sessionIdToUpload {
-            SyncQueueManager.shared.enqueue(entityType: "TrainingSession",
-                                            entityId: sessionIdToUpload, operation: "create",
-                                            ownerKey: ownerKey)
+    private func saveWithUploadIntents(answerID: UUID, sessionID: UUID?, ownerKey: String) throws {
+        var pending = [SyncPendingItem(entityType: SyncEntityType.angleTestResult,
+            entityId: answerID, operation: SyncOperation.create, ownerKey: ownerKey)]
+        if let sessionID {
+            pending.insert(SyncPendingItem(entityType: SyncEntityType.trainingSession,
+                entityId: sessionID, operation: SyncOperation.update, ownerKey: ownerKey), at: 0)
         }
-        SyncQueueManager.shared.enqueue(entityType: "AngleTestResult", entityId: result.id,
-                                        operation: "create", ownerKey: ownerKey)
+        pending.forEach { context.insert($0) }
+        do { try context.saveTrainingChanges() }
+        catch {
+            pending.forEach { context.deleteTrainingModel($0) }
+            throw error
+        }
     }
 
     func fetchAll() async throws -> [AngleTestResult] {

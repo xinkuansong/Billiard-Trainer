@@ -207,10 +207,10 @@ final class SnakePracticeController: ObservableObject {
     private var attemptHasStruck = false
     private var awaitingShot = false
 
-    init(configuration: SnakePracticeConfiguration = .init(), history: SnakePracticeHistory = .shared,
+    init(configuration: SnakePracticeConfiguration = .init(), history: SnakePracticeHistory? = nil,
          defaults: UserDefaults = .standard) {
         self.configuration = configuration
-        self.history = history
+        self.history = history ?? .shared
         self.defaults = defaults
     }
 

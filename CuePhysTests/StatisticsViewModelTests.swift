@@ -197,14 +197,51 @@ final class StatisticsViewModelTests: XCTestCase {
         XCTAssertEqual(vm.durationBarData.count, 7)
     }
 
-    func test_durationBarData_month_has_4_points() {
-        vm.timeRange = .month
-        XCTAssertEqual(vm.durationBarData.count, 4)
+    func testRollingMonthCoversLeadingDaysAndUsesWeeklyMean() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Asia/Shanghai")!
+        func date(_ month: Int, _ day: Int) -> Date { cal.date(from: .init(year: 2026, month: month, day: day))! }
+        let model = StatisticsViewModel(calendar: cal, now: { date(12, 4) })
+        model.timeRange = .month
+        model.sessions = [makeSession(date: date(11, 4), durationMinutes: 7),
+                          makeSession(date: date(12, 4), durationMinutes: 3),
+                          makeSession(date: date(11, 3), durationMinutes: 100),
+                          makeSession(date: date(12, 5), durationMinutes: 200)]
+        XCTAssertEqual(model.durationBarData.map(\.label), ["11/4", "11/7", "11/14", "11/21", "11/28"])
+        XCTAssertEqual(model.durationBarData.map { $0.hours * 60 }, [7, 0, 0, 0, 3])
+        XCTAssertEqual(model.totalDurationMinutes, 10)
+        XCTAssertEqual(model.averageDurationMinutesPerPeriod, 2, accuracy: 0.0001)
+        XCTAssertEqual(model.periodLabel, "分钟/周")
     }
 
-    func test_durationBarData_year_has_12_points() {
-        vm.timeRange = .year
-        XCTAssertEqual(vm.durationBarData.count, 12)
+    func testRollingYearIncludesBothDecembersWithDistinctLabelsAndMonthlyMean() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Asia/Shanghai")!
+        func date(_ year: Int, _ month: Int, _ day: Int) -> Date {
+            cal.date(from: .init(year: year, month: month, day: day))!
+        }
+        let model = StatisticsViewModel(calendar: cal, now: { date(2026, 12, 4) })
+        model.timeRange = .year
+        model.sessions = [makeSession(date: date(2025, 12, 4), durationMinutes: 6),
+                          makeSession(date: date(2026, 12, 4), durationMinutes: 7),
+                          makeSession(date: date(2025, 12, 3), durationMinutes: 100),
+                          makeSession(date: date(2026, 12, 5), durationMinutes: 200)]
+        let labels = ["25/12", "26/1", "26/2", "26/3", "26/4", "26/5", "26/6", "26/7", "26/8", "26/9", "26/10", "26/11", "26/12"]
+        XCTAssertEqual(model.durationBarData.map(\.label), labels)
+        XCTAssertEqual(model.durationBarData.map { $0.hours * 60 }, [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7])
+        XCTAssertEqual(model.totalDurationMinutes, 13)
+        XCTAssertEqual(model.averageDurationMinutesPerPeriod, 1, accuracy: 0.0001)
+        XCTAssertEqual(model.periodLabel, "分钟/月")
+    }
+
+    func testWeekBucketsUseCivilDaysAcrossDaylightSaving() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        let start = cal.date(from: .init(year: 2026, month: 3, day: 2))!
+        let now = cal.date(from: .init(year: 2026, month: 3, day: 8, hour: 12))!
+        let buckets = TrainingStatisticsBuckets.intervals(start: start, now: now, range: .week, calendar: cal)
+        XCTAssertEqual(buckets.count, 7)
+        XCTAssertEqual(buckets.first?.start, start)
+        XCTAssertEqual(buckets.last?.end, cal.date(from: .init(year: 2026, month: 3, day: 9)))
+        XCTAssertEqual(buckets.last!.duration, 23 * 3600)
+        for i in 1..<buckets.count { XCTAssertEqual(buckets[i - 1].end, buckets[i].start) }
     }
 
     func test_durationBarData_week_sums_today_duration() {
@@ -496,9 +533,6 @@ final class StatisticsViewModelTests: XCTestCase {
     }
 
     func test_renderProfileOverviewDurationBoundaryEvidence() throws {
-        let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent("output/profile-refinement-20260910/cards")
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         for width in [320.0, 375.0, 402.0] {
             for dark in [false, true] {
                 for minutes in [0, 60, 155, 6005] {
@@ -511,8 +545,7 @@ final class StatisticsViewModelTests: XCTestCase {
                     renderer.scale = 2
                     let image = try XCTUnwrap(renderer.uiImage)
                     XCTAssertEqual(image.size.width, width)
-                    try XCTUnwrap(image.pngData()).write(to: directory.appendingPathComponent(
-                        "\(Int(width))-\(dark ? "dark" : "light")-\(minutes).png"))
+                    try writeEvidence(image, name: "\(Int(width))-\(dark ? "dark" : "light")-\(minutes)")
                 }
             }
         }
@@ -528,13 +561,9 @@ final class StatisticsViewModelTests: XCTestCase {
     }
 
     private func writeEvidence(_ image: UIImage, name: String) throws {
-        let directory = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("build/w6-screenshots", isDirectory: true)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let url = directory.appendingPathComponent("\(name).png")
-        try XCTUnwrap(image.pngData()).write(to: url)
-        print("[ProfileMonthlyOverview-evidence] \(url.path)")
+        let attachment = XCTAttachment(data: try XCTUnwrap(image.pngData()), uniformTypeIdentifier: "public.png")
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 }

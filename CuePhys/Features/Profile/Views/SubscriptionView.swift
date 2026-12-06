@@ -4,24 +4,51 @@ import StoreKit
 enum ProBenefits {
     struct Item: Identifiable {
         let id: String
-        let number: String
         let title: String
         let subtitle: String
     }
 
-    static let premium: [Item] = [
-        .init(id: "drills", number: "01", title: "进阶动作与精讲", subtitle: "解锁 Pro 动作与配套精讲，理解练习要点与走位思路。"),
-        .init(id: "plans", number: "02", title: "官方进阶计划", subtitle: "围绕准度、杆法与走位，按计划安排专项练习。"),
-        .init(id: "aiming", number: "03", title: "专项练习不限题数", subtitle: "角度、瞄准点、准度、分离角、两球与三球走位，以及翻袋、解球、K 球、防守、扎杆和跳球，免费版每项每天 \(TrainingProject.ordinaryFreeDailyLimit) 题，多球走位每天 \(TrainingProject.multiBall.freeDailyLimit) 局。Pro 可不限题数，也可选择持续练习。支持 2D 和 3D 的项目，两种视角均可免费体验。"),
-        .init(id: "atlases", number: "04", title: "分离角图谱与加塞吃库图谱", subtitle: "调整母球打点，对比分离角和加塞吃库后的出射方向，观察母球路线怎样变化。"),
-        .init(id: "snake", number: "05", title: "每日清台与蛇彩练习", subtitle: "每日清台从每天免费 1 局变为不限局数。还可解锁蛇彩练习，在连续进球中练习衔接下一杆。"),
-        .init(id: "position", number: "06", title: TablePreferencePage.silu.layoutTitle, subtitle: "指定母球的落区、落点或途经点，查看满足条件的击球方案。"),
-        .init(id: "three", number: "07", title: "打一走二想三", subtitle: "把当前进球与后续走位连起来，练习多杆规划。"),
-        .init(id: "photo", number: "08", title: "拍照建球形", subtitle: "将球桌照片转成可继续编辑和推演的球形。"),
-        .init(id: "history", number: "09", title: "训练统计与长期回顾", subtitle: "免费版可回看最近 \(HistoryAccessController.freeDaysLimit) 天的训练详情。Pro 可查看训练趋势，也可回看更早的记录与心得。"),
-        .init(id: "bank", number: "10", title: TablePreferencePage.bankShot.layoutTitle, subtitle: "摆好母球和目标球，选定袋口，查看目标球碰一至三库后入袋的路线和对应瞄准点。"),
-        .init(id: "diamond", number: "11", title: TablePreferencePage.diamondSystem.layoutTitle, subtitle: "结合颗星刻度与公式，理解瞄准点和吃库线路的关系。")
+    struct Group: Identifiable {
+        let id: String
+        let title: String
+        var detail: String? = nil
+        let items: [Item]
+    }
+
+    // Follow the app's tab order, then each page's card order.
+    static let groups: [Group] = [
+        .init(id: "training", title: "训练", items: [
+            .init(id: "daily", title: "每日清台不限局数", subtitle: "从每天免费 1 局变为不限局数，随时再开一局。"),
+            .init(id: "plans", title: "官方进阶计划", subtitle: "围绕准度、杆法与走位，按计划安排专项练习。")
+        ]),
+        .init(id: "library", title: "动作库", items: [
+            .init(id: "drills", title: "进阶动作与配套精讲", subtitle: "解锁 Pro 动作与配套精讲，理解练习要点与走位思路。")
+        ]),
+        .init(id: "accuracy", title: "练习 · 准度",
+              detail: "准度、走位与进阶专项练习，免费版每项每天 \(TrainingProject.ordinaryFreeDailyLimit) 题，多球走位每天 \(TrainingProject.multiBall.freeDailyLimit) 局。Pro 不限题数或局数，也可选择持续练习。支持 2D 和 3D 的项目，两种视角均可免费体验。",
+              items: [
+            .init(id: "aiming", title: "准度专项不限题数", subtitle: "角度练习、瞄准点练习、准度练习，从判断切角到实际击球检验进袋。")
+        ]),
+        .init(id: "control", title: "练习 · 控球", items: [
+            .init(id: "atlases", title: "分离角图谱与加塞吃库图谱", subtitle: "调整母球打点，对比分离角与加塞吃库后的出射方向，观察母球路线的变化。")
+        ]),
+        .init(id: "position", title: "练习 · 走位", items: [
+            .init(id: "position", title: "走位规划工具", subtitle: "用「\(TablePreferencePage.silu.layoutTitle)」指定落位要求并求解击球方案，用「\(TablePreferencePage.planThree.layoutTitle)」规划当前进球与后续走位。"),
+            .init(id: "positionPractice", title: "走位专项不限题数与局数", subtitle: "分离角练习、两球走位、三球走位、多球走位，从单杆控制到连续衔接。"),
+            .init(id: "snake", title: "蛇彩练习", subtitle: "解锁蛇彩练习，按指定顺序连续进球，练习衔接下一杆。"),
+            .init(id: "photo", title: "拍照建球形", subtitle: "将球桌照片转成可继续编辑和推演的球形。")
+        ]),
+        .init(id: "advanced", title: "练习 · 进阶", items: [
+            .init(id: "bank", title: "翻袋与颗星解球", subtitle: "用「\(TablePreferencePage.bankShot.layoutTitle)」查看目标球碰库入袋的路线与瞄准点，用「\(TablePreferencePage.diamondSystem.layoutTitle)」结合刻度与公式理解吃库线路。"),
+            .init(id: "advancedPractice", title: "进阶专项不限题数", subtitle: "翻袋、解球、扎杆、跳球、K球与防守练习，逐项练习复杂球形的处理。")
+        ]),
+        .init(id: "records", title: "记录", items: [
+            .init(id: "history", title: "完整历史记录与心得", subtitle: "从免费版最近 \(HistoryAccessController.freeDaysLimit) 天扩展到全部历史，回看更早的训练详情与心得。"),
+            .init(id: "statistics", title: "训练统计与趋势", subtitle: "查看训练统计与趋势，回顾长期练习的积累。")
+        ])
     ]
+
+    static var premium: [Item] { groups.flatMap(\.items) }
 }
 
 /// Shared editorial presentation for the purchase and membership-status pages.
@@ -30,39 +57,51 @@ struct ProBenefitsSections: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xxxl) {
-            section(title: "Pro 专属权益", detail: isUnlocked ? "以下 \(ProBenefits.premium.count) 项进阶权益已解锁" : "解锁以下 \(ProBenefits.premium.count) 项进阶内容与工具",
-                    items: ProBenefits.premium)
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                Text("Pro 专属权益")
+                    .font(.btProSection)
+                    .foregroundStyle(Color("introLabWhite"))
+                    .accessibilityAddTraits(.isHeader)
+                Text(isUnlocked ? "以下进阶内容与工具已解锁" : "解锁进阶内容与工具，让练习与回顾更完整")
+                    .font(.btProBody)
+                    .foregroundStyle(Color("introLabMuted"))
+            }
+            ForEach(ProBenefits.groups) { group in
+                section(group)
+            }
         }
     }
 
-    private func section(title: String, detail: String, items: [ProBenefits.Item]) -> some View {
+    private func section(_ group: ProBenefits.Group) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xxl) {
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text(title).font(.btProSection).foregroundStyle(Color("introLabWhite"))
+                Text(group.title)
+                    .font(.btProSection)
+                    .foregroundStyle(Color.btPremiumOnDark)
                     .accessibilityAddTraits(.isHeader)
-                Text(detail).font(.btProBody).foregroundStyle(Color("introLabMuted"))
-            }
-            ForEach(items) { item in
-                HStack(alignment: .top, spacing: Spacing.lg) {
-                    Text(item.number).font(.btProCaption).monospacedDigit()
+                    .accessibilityIdentifier("subscription.group.\(group.id)")
+                if let detail = group.detail {
+                    Text(detail)
+                        .font(.btProBody)
                         .foregroundStyle(Color("introLabMuted"))
-                        .fixedSize(horizontal: true, vertical: false)
-                        .frame(minWidth: Spacing.xxl, alignment: .leading)
-                        .padding(.top, Spacing.xs)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: Spacing.sm) {
-                        Text(item.title).font(.btProHeadline)
-                            .foregroundStyle(Color("introLabWhite"))
-                        Text(item.subtitle).font(.btProBody)
-                            .foregroundStyle(Color("introLabMuted"))
-                            .lineSpacing(Spacing.xs)
-                        Text(isUnlocked ? "PRO · 已解锁" : "PRO")
-                            .font(.btProCaption)
-                            .foregroundStyle(Color.btPremiumOnDark)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                        .lineSpacing(Spacing.xs)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("subscription.practiceTerms")
                 }
+            }
+            ForEach(group.items) { item in
+                VStack(alignment: .leading, spacing: Spacing.sm) {
+                    Text(item.title).font(.btProHeadline)
+                        .foregroundStyle(Color("introLabWhite"))
+                    Text(item.subtitle).font(.btProBody)
+                        .foregroundStyle(Color("introLabMuted"))
+                        .lineSpacing(Spacing.xs)
+                    Text(isUnlocked ? "PRO · 已解锁" : "PRO")
+                        .font(.btProCaption)
+                        .foregroundStyle(Color.btPremiumOnDark)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("subscription.feature.\(item.id)")
             }

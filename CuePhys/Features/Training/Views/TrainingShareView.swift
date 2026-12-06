@@ -1,5 +1,6 @@
 import SwiftUI
 import Photos
+import CuePhysWeChat
 
 struct TrainingShareView: View {
     let session: TrainingSessionSummary
@@ -9,15 +10,42 @@ struct TrainingShareView: View {
     @State private var selectedTheme: ShareCardTheme = .paper
     @State private var selectedFont: ShareCardFont = .system
     @State private var hideSuccessRate = false
-    @State private var showSaveErrorAlert = false
-    @State private var saveErrorMessage = ""
-    @State private var isSavingToPhotos = false
+    @State private var showErrorAlert = false
+    @State private var errorTitle = "分享失败"
+    @State private var errorMessage = ""
+    @State private var activeExport: ExportDestination?
+    @State private var exportTask: Task<Void, Never>?
+    @State private var panelHeight: CGFloat = 0
+    @ScaledMetric(relativeTo: .footnote) private var choiceFontSize: CGFloat = 14
+
+    private enum ExportDestination: Equatable {
+        case friend, timeline, photos
+    }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                cardPreview
-                customizationPanel
+            GeometryReader { geometry in
+                VStack(spacing: 0) {
+                    cardPreview
+                    // Keep part of the sheet available for the preview. Larger
+                    // control text scrolls independently instead of crushing it.
+                    ScrollView {
+                        customizationPanel
+                            .frame(maxWidth: 600)
+                            .frame(maxWidth: .infinity)
+                            .background(GeometryReader { panel in
+                                Color.clear.preference(key: SharePanelHeightKey.self, value: panel.size.height)
+                            })
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .frame(height: min(panelHeight, geometry.size.height * 0.6))
+                    .background(Color.btBGSecondary)
+                    .clipShape(RoundedRectangle(cornerRadius: BTRadius.xl, style: .continuous))
+                    .accessibilityIdentifier("shareControls")
+                }
+                .onPreferenceChange(SharePanelHeightKey.self) { height in
+                    if panelHeight != height { panelHeight = height }
+                }
             }
             .background(Color.btBG.ignoresSafeArea())
             .navigationTitle("分享训练")
@@ -25,301 +53,258 @@ struct TrainingShareView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
+                        exportTask?.cancel()
                         dismiss()
                     } label: {
                         HStack(spacing: Spacing.xs) {
-                            Image(systemName: "chevron.left")
-                                .fontWeight(.semibold)
+                            Image(systemName: "chevron.left").fontWeight(.semibold)
                             Text("返回")
                         }
                     }
                 }
             }
-            .alert("保存失败", isPresented: $showSaveErrorAlert) {
+            .alert(errorTitle, isPresented: $showErrorAlert) {
                 Button("确定", role: .cancel) {}
             } message: {
-                Text(saveErrorMessage)
+                Text(errorMessage)
             }
+            .onDisappear { exportTask?.cancel() }
         }
     }
 
-    // MARK: - Card Preview
-
     private var shareCard: some View {
-        BTShareCard(
-            session: session,
-            theme: selectedTheme,
-            fontChoice: selectedFont,
-            hideSuccessRate: hideSuccessRate
-        )
+        BTShareCard(session: session, theme: selectedTheme,
+                    fontChoice: selectedFont, hideSuccessRate: hideSuccessRate)
     }
 
     private var cardPreview: some View {
-        ScrollView {
-            // W1: preview uses the same width contract as off-screen export
-            // (`ShareCardImageRenderer.cardWidth`); height follows content in both paths.
-            shareCard
-                .frame(width: ShareCardImageRenderer.cardWidth)
-                .fixedSize(horizontal: false, vertical: true)
-                .shadow(color: colorScheme == .dark ? .clear : .black.opacity(0.18), radius: 12, x: 0, y: 4)
-                .padding(.horizontal, Spacing.lg)
+        GeometryReader { geometry in
+            let scale = min(1, max(1, geometry.size.width - Spacing.xxxl) / ShareCardImageRenderer.cardWidth)
+            ScrollView {
+                SharePreviewLayout(scale: scale) {
+                    shareCard
+                        .frame(width: ShareCardImageRenderer.cardWidth)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .scaleEffect(scale, anchor: .topLeading)
+                }
+                .shadow(color: colorScheme == .dark ? .clear : .black.opacity(0.18), radius: 8, x: 0, y: 4)
+                .frame(maxWidth: .infinity)
                 .padding(.vertical, Spacing.lg)
+            }
+            .accessibilityIdentifier("sharePreview")
         }
-        .frame(maxWidth: .infinity)
     }
 
-    // MARK: - Customization Panel
-
     private var customizationPanel: some View {
-        // 长图预览需要尽量多的竖向空间，面板保持紧凑。
         VStack(spacing: Spacing.lg) {
-            themeSelector
-            fontSelector
-            optionToggles
+            choiceRow("背景") {
+                HStack(spacing: Spacing.md) {
+                    ForEach(ShareCardTheme.allCases) { themeCircle($0) }
+                }
+                .padding(Spacing.xs)
+            }
+            choiceRow("字体") {
+                HStack(spacing: 0) {
+                    ForEach(ShareCardFont.allCases, id: \.rawValue) { font in
+                        Button {
+                            selectedFont = font
+                        } label: {
+                            Text(font.rawValue)
+                                .font(.system(size: choiceFontSize, weight: .medium))
+                                .fixedSize()
+                                .foregroundStyle(selectedFont == font ? .white : .btTextSecondary)
+                                .padding(.horizontal, Spacing.lg)
+                                .padding(.vertical, Spacing.sm)
+                                .frame(minHeight: 44)
+                                .background(selectedFont == font ? Color.btPrimary : Color.clear)
+                                .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(selectedFont == font ? .isSelected : [])
+                    }
+                }
+                .background(Color.btBGTertiary)
+                .clipShape(Capsule())
+            }
+            choiceRow("选项") {
+                Button {
+                    hideSuccessRate.toggle()
+                } label: {
+                    Text("隐藏成功率")
+                        .font(.footnote)
+                        .fixedSize()
+                        .foregroundStyle(hideSuccessRate ? .white : .btTextSecondary)
+                        .padding(.horizontal, Spacing.md)
+                        .padding(.vertical, Spacing.sm)
+                        .frame(minHeight: 44)
+                        .background(hideSuccessRate ? Color.btPrimary : Color.btBGTertiary)
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityValue(hideSuccessRate ? "已开启" : "已关闭")
+            }
             Divider()
-            shareActions
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: Spacing.xl) { shareActions }
+                VStack(alignment: .leading, spacing: Spacing.lg) { shareActions }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .disabled(activeExport != nil)
         .padding(.horizontal, Spacing.xxl)
         .padding(.top, Spacing.lg)
         .padding(.bottom, Spacing.xl)
-        .background(
-            Color.btBGSecondary
-                .clipShape(RoundedRectangle(cornerRadius: BTRadius.xl, style: .continuous))
-                .shadow(color: colorScheme == .dark ? .clear : .black.opacity(0.08), radius: 8, x: 0, y: -2)
-                .ignoresSafeArea(edges: .bottom)
-        )
     }
 
-    // MARK: - Font Selector
-
-    private var fontSelector: some View {
-        HStack {
-            Text("字体")
-                .font(.btSubheadline)
-                .foregroundStyle(.btTextSecondary)
-            Spacer()
-            HStack(spacing: 0) {
-                ForEach(ShareCardFont.allCases, id: \.rawValue) { font in
-                    Button {
-                        withAnimation(BTMotion.easeFast) {
-                            selectedFont = font
-                        }
-                    } label: {
-                        Text(font.rawValue)
-                            .font(.btFootnote14)
-                            .fontWeight(.medium)
-                            .foregroundStyle(selectedFont == font ? .white : .btTextSecondary)
-                            .padding(.horizontal, Spacing.xl)
-                            .padding(.vertical, Spacing.sm)
-                            .frame(minHeight: 44)
-                            .background(selectedFont == font ? Color.btPrimary : Color.clear)
-                            .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                }
+    private func choiceRow<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: Spacing.md) {
+                Text(title).font(.subheadline).foregroundStyle(.btTextSecondary).fixedSize()
+                Spacer(minLength: 0)
+                content().fixedSize(horizontal: true, vertical: false)
             }
-            .background(Color.btBGTertiary)
-            .clipShape(Capsule())
-        }
-    }
-
-    // MARK: - Theme Selector
-
-    private var themeSelector: some View {
-        HStack(alignment: .top) {
-            Text("背景")
-                .font(.btSubheadline)
-                .foregroundStyle(.btTextSecondary)
-            Spacer()
-            HStack(spacing: Spacing.md) {
-                ForEach(ShareCardTheme.allCases) { theme in
-                    themeCircle(theme)
-                }
+            VStack(alignment: .leading, spacing: Spacing.sm) {
+                Text(title).font(.subheadline).foregroundStyle(.btTextSecondary)
+                ScrollView(.horizontal) { content().fixedSize(horizontal: true, vertical: false) }
+                    .scrollBounceBehavior(.basedOnSize)
             }
         }
     }
 
     private func themeCircle(_ theme: ShareCardTheme) -> some View {
         Button {
-            withAnimation(BTMotion.easeFast) {
-                selectedTheme = theme
-            }
+            selectedTheme = theme
         } label: {
             VStack(spacing: Spacing.sm) {
                 ZStack {
-                    Circle()
-                        .fill(theme.previewColor)
-                    Circle()
-                        .fill(theme.accentColor)
-                        .frame(width: 12, height: 12)
+                    Circle().fill(theme.previewColor)
+                    Circle().fill(theme.accentColor).frame(width: 12, height: 12)
                 }
                 .frame(width: 36, height: 36)
-                .overlay(
-                    Circle()
-                        .stroke(selectedTheme == theme ? Color.btPrimary : Color.clear, lineWidth: 2)
-                        .padding(-3)
-                )
-                // Hairline so light paper and near-black swatches stay visible on both schemes.
-                .overlay(
-                    Circle()
-                        .stroke(Color.btSeparator.opacity(0.5), lineWidth: 1)
-                )
+                .overlay(Circle().stroke(selectedTheme == theme ? Color.btPrimary : Color.clear, lineWidth: 2).padding(-3))
+                .overlay(Circle().stroke(Color.btSeparator.opacity(0.5), lineWidth: 1))
                 Text(theme.rawValue)
-                    .font(.btCaption2)
-                    .fontWeight(.regular)
+                    .font(.caption2)
+                    .fixedSize()
                     .foregroundStyle(selectedTheme == theme ? .btText : .btTextSecondary)
             }
+            .frame(minWidth: 44, minHeight: 44)
         }
         .buttonStyle(BTPressableStyle.capsule)
+        .accessibilityLabel(theme.rawValue)
+        .accessibilityAddTraits(selectedTheme == theme ? .isSelected : [])
     }
 
-    // MARK: - Option Toggles
-    // F-TR-02: hide dead switches (隐藏备注 / 隐藏球台图). Keep wired「隐藏成功率」.
-
-    private var optionToggles: some View {
-        HStack(alignment: .top) {
-            Text("选项")
-                .font(.btSubheadline)
-                .foregroundStyle(.btTextSecondary)
-            Spacer()
-            togglePill("隐藏成功率", isActive: $hideSuccessRate)
-        }
+    @ViewBuilder private var shareActions: some View {
+        shareButton(.friend, icon: "message.fill", label: "微信好友", id: "shareWeChatFriend")
+        shareButton(.timeline, icon: "camera.fill", label: "朋友圈", id: "shareWeChatTimeline")
+        shareButton(.photos, icon: "arrow.down.to.line.compact", label: "保存相册", id: "shareSaveToPhotos")
     }
 
-    private func togglePill(_ title: String, isActive: Binding<Bool>) -> some View {
-        Button {
-            withAnimation(BTMotion.easeFast) {
-                isActive.wrappedValue.toggle()
-            }
-        } label: {
-            Text(title)
-                .font(.btFootnote)
-                .foregroundStyle(isActive.wrappedValue ? .white : .btTextSecondary)
-                .padding(.horizontal, Spacing.md)
-                .padding(.vertical, Spacing.sm)
-                .frame(minHeight: 44)
-                .background(isActive.wrappedValue ? Color.btPrimary : Color.btBGTertiary)
-                .clipShape(Capsule())
-        }
-        .buttonStyle(.plain)
-    }
-
-    // MARK: - Share Actions
-
-    private let wechatGreen = Color(red: 0.027, green: 0.757, blue: 0.376)
-
-    private var shareActions: some View {
-        // F-TS-08: keep toolbar「返回」only — drop duplicate bottom dismiss.
-        HStack(alignment: .top) {
-            HStack(spacing: Spacing.xl) {
-                shareButton(icon: "message.fill", label: "微信好友", color: wechatGreen) {
-                    // WeChat friend share — H-05 deferred
-                }
-                shareButton(icon: "camera.fill", label: "朋友圈", color: wechatGreen) {
-                    // WeChat moments share — H-05 deferred
-                }
-                shareButton(
-                    icon: "arrow.down.to.line.compact",
-                    label: isSavingToPhotos ? "保存中" : "保存相册",
-                    color: .btPrimary,
-                    showsProgress: isSavingToPhotos,
-                    accessibilityId: "shareSaveToPhotos"
-                ) {
-                    Task { await saveCardToPhotos() }
-                }
-            }
-
-            Spacer()
-        }
-        .padding(.bottom, Spacing.sm)
-    }
-
-    private func shareButton(
-        icon: String,
-        label: String,
-        color: Color,
-        showsProgress: Bool = false,
-        accessibilityId: String? = nil,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
+    private func shareButton(_ destination: ExportDestination, icon: String, label: String, id: String) -> some View {
+        Button { beginExport(destination) } label: {
             VStack(spacing: Spacing.sm) {
                 ZStack {
                     Circle()
-                        .fill(color)
+                        .fill(destination == .photos ? Color.btPrimary : Color(red: 0.027, green: 0.757, blue: 0.376))
                         .frame(width: 52, height: 52)
-                    if showsProgress {
-                        ProgressView()
-                            .tint(.white)
+                    if activeExport == destination {
+                        ProgressView().tint(.white)
                     } else {
-                        Image(systemName: icon)
-                            .font(.btTitle)
-                            .foregroundStyle(.white)
+                        Image(systemName: icon).font(.btTitle).foregroundStyle(.white)
                     }
                 }
-                Text(label)
-                    .font(.btCaption2)
-                    .fontWeight(.regular)
+                Text(activeExport == destination ? (destination == .photos ? "保存中" : "处理中") : label)
+                    .font(.caption2)
                     .foregroundStyle(.btTextSecondary)
+                    .fixedSize()
             }
         }
         .buttonStyle(BTPressableStyle.capsule)
-        .disabled(showsProgress)
         .accessibilityLabel(label)
-        .modifier(OptionalAccessibilityIdentifier(accessibilityId))
+        .accessibilityIdentifier(id)
     }
 
-    // MARK: - Save to Photos (F-TR-01)
-
-    @MainActor
-    private func saveCardToPhotos() async {
-        guard !isSavingToPhotos else { return }
-        isSavingToPhotos = true
-        defer { isSavingToPhotos = false }
-
-        // Let SwiftUI paint「保存中」before synchronous ImageRenderer work.
-        await Task.yield()
-
-        guard let image = ShareCardImageRenderer.render(
-            session: session,
-            theme: selectedTheme,
-            fontChoice: selectedFont,
-            hideSuccessRate: hideSuccessRate
-        ) else {
-            saveErrorMessage = "无法生成分享图，请稍后重试"
-            showSaveErrorAlert = true
-            return
+    @MainActor private func beginExport(_ destination: ExportDestination) {
+        guard activeExport == nil else { return }
+        activeExport = destination
+        // Freeze the visible choices before yielding to paint progress.
+        let theme = selectedTheme, font = selectedFont, hidesRate = hideSuccessRate
+        exportTask = Task { @MainActor in
+            defer { activeExport = nil; exportTask = nil }
+            await Task.yield()
+            do {
+                try Task.checkCancellation()
+                guard let image = ShareCardImageRenderer.render(session: session, theme: theme,
+                        fontChoice: font, hideSuccessRate: hidesRate) else {
+                    throw WeChatShareError.invalidImage
+                }
+                if destination == .photos {
+                    try await saveToPhotos(image)
+                    try Task.checkCancellation()
+                    dismiss()
+                } else {
+                    let payload = try WeChatShareImage(image: image)
+                    try await WeChatClient.shared.share(image: payload,
+                        destination: destination == .friend ? .friend : .timeline,
+                        appID: AppConfig.wechatAppId, link: AppConfig.wechatUniversalLink)
+                    // Returning from WeChat is not proof that anything was sent.
+                }
+            } catch is CancellationError {
+                // Leaving the sheet releases the operation without an alert.
+            } catch {
+                guard !Task.isCancelled else { return }
+                errorTitle = destination == .photos ? "保存失败" : "分享提示"
+                errorMessage = error.localizedDescription
+                showErrorAlert = true
+            }
         }
+    }
 
+    @MainActor private func saveToPhotos(_ image: UIImage) async throws {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        try Task.checkCancellation()
         guard status == .authorized || status == .limited else {
-            saveErrorMessage = "未获得相册权限，请在系统设置中允许 \(AppMetadata.displayName) 写入照片"
-            showSaveErrorAlert = true
-            return
+            throw PhotoExportError.denied
         }
-
         do {
             try await PHPhotoLibrary.shared().performChanges {
                 PHAssetChangeRequest.creationRequestForAsset(from: image)
             }
-            dismiss()
         } catch {
             PracticeRecoveryDiagnostics.record(error, stage: "training.sharePhoto")
-            saveErrorMessage = "保存到相册失败，请稍后重试"
-            showSaveErrorAlert = true
+            throw PhotoExportError.failed
         }
     }
 }
 
-private struct OptionalAccessibilityIdentifier: ViewModifier {
-    let id: String?
-    init(_ id: String?) { self.id = id }
-    func body(content: Content) -> some View {
-        if let id {
-            content.accessibilityIdentifier(id)
-        } else {
-            content
+private enum PhotoExportError: LocalizedError {
+    case denied, failed
+    var errorDescription: String? {
+        switch self {
+        case .denied: "未获得相册权限，请在系统设置中允许 \(AppMetadata.displayName) 写入照片"
+        case .failed: "保存到相册失败，请稍后重试"
         }
+    }
+}
+
+private struct SharePanelHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+/// Measure at the export width, then reserve precisely the scaled height.
+/// The child transform and layout use the same scale without a feedback loop.
+private struct SharePreviewLayout: Layout {
+    let scale: CGFloat
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let child = subviews.first else { return .zero }
+        let size = child.sizeThatFits(.init(width: ShareCardImageRenderer.cardWidth, height: nil))
+        return .init(width: size.width * scale, height: size.height * scale)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading,
+                             proposal: .init(width: ShareCardImageRenderer.cardWidth, height: nil))
     }
 }
 

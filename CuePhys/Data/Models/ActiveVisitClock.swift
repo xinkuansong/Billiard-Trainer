@@ -25,3 +25,15 @@ struct ActiveVisitClock {
         return segment
     }
 }
+
+/// Process-local elapsed time only. Persist the returned seconds, never this
+/// clock's origin. Each checkpoint consumes its segment, including on retries.
+struct PracticeActivityClock {
+    private var runningSince: TimeInterval?
+
+    mutating func checkpoint(at uptime: TimeInterval, running: Bool) -> TimeInterval {
+        let elapsed = runningSince.map { max(0, uptime - $0) } ?? 0
+        runningSince = running ? uptime : nil
+        return elapsed
+    }
+}

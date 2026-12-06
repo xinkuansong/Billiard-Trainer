@@ -1,5 +1,6 @@
 import XCTest
 @testable import CuePhys
+@testable import CuePhysWeChat
 
 final class APIClientProfileTests: XCTestCase {
     private final class StubURLProtocol: URLProtocol, @unchecked Sendable {
@@ -513,6 +514,49 @@ final class APIClientProfileTests: XCTestCase {
         } catch { XCTFail("Unexpected error: \(error)") }
     }
 
+    func testTemporaryRefreshFailurePreservesTokensAndNextAttemptRecovers() async throws {
+        tokenStore.save("old-access", for: .accessToken)
+        tokenStore.save("old-refresh", for: .refreshToken)
+        StubURLProtocol.configure([
+            .init(statusCode: 401, headers: [:], data: Data()),
+            .init(statusCode: 503, headers: [:], data: Data()),
+        ])
+        do {
+            let _: UserDTO = try await client.request(Endpoint(.get, "/user/profile"))
+            XCTFail("Unavailable refresh must not authenticate")
+        } catch AppError.serverError(let status, _) {
+            XCTAssertEqual(status, 503)
+        }
+        XCTAssertEqual(tokenStore.load(.accessToken), "old-access")
+        XCTAssertEqual(tokenStore.load(.refreshToken), "old-refresh")
+        StubURLProtocol.configure([
+            .init(statusCode: 401, headers: [:], data: Data()),
+            .init(statusCode: 200, headers: [:],
+                  data: Data(#"{"accessToken":"renewed-access","refreshToken":"renewed-refresh"}"#.utf8)),
+            .init(statusCode: 200, headers: [:],
+                  data: Data(#"{"id":"u1","provider":"wechat"}"#.utf8)),
+        ])
+        let user: UserDTO = try await client.request(Endpoint(.get, "/user/profile"))
+        XCTAssertEqual(user.id, "u1")
+        XCTAssertEqual(tokenStore.load(.refreshToken), "renewed-refresh")
+        XCTAssertEqual(StubURLProtocol.requestsSnapshot().map { $0.url?.path },
+                       ["/user/profile", "/auth/refresh", "/user/profile"])
+    }
+
+    func testRejectedRefreshRequiresReauthenticationWithoutRetryingProfile() async {
+        tokenStore.save("expired-refresh", for: .refreshToken)
+        StubURLProtocol.configure([
+            .init(statusCode: 401, headers: [:], data: Data()),
+            .init(statusCode: 401, headers: [:], data: Data()),
+        ])
+        do {
+            let _: UserDTO = try await client.request(Endpoint(.get, "/user/profile"))
+            XCTFail("Rejected refresh must require sign-in")
+        } catch AppError.authRequired {
+            XCTAssertEqual(StubURLProtocol.requestsSnapshot().count, 2)
+        } catch { XCTFail("Unexpected error: \(error)") }
+    }
+
     func testOldRefreshCannotOverwriteNewLoginCredentials() async {
         tokenStore.save("old-refresh", for: .refreshToken)
         let store = tokenStore!
@@ -610,5 +654,61 @@ private final class TestTokenStore: APITokenStore, @unchecked Sendable {
         values[key] = value
         lock.unlock()
         return true
+    }
+}
+
+
+@MainActor
+final class WeChatCallbackRoutingTests: XCTestCase {
+    private let appID = "wx661c44520e8c8063"
+    private let base = URL(string: "https://youbilliards.com/cuephys/wechat/")!
+
+    func testSwiftUIUniversalLinkReachesSDKWithUnmodifiedCallback() {
+        let callback = URL(string: "https://youbilliards.com/cuephys/wechat/response?code=synthetic&state=fixture")!
+        var delivered: NSUserActivity?
+        let router = WeChatCallbackRouter(appID: appID, universalLink: base,
+            openURL: { _ in XCTFail("HTTPS must use the Universal Link SDK entry"); return false },
+            openUniversalLink: { delivered = $0; return true })
+        XCTAssertTrue(router.handle(url: callback))
+        XCTAssertEqual(delivered?.activityType, NSUserActivityTypeBrowsingWeb)
+        XCTAssertEqual(delivered?.webpageURL, callback)
+    }
+
+    func testLegacySchemeStillReachesLegacySDKEntry() {
+        let callback = URL(string: appID + "://oauth?code=synthetic&state=fixture")!
+        var delivered: URL?
+        let router = WeChatCallbackRouter(appID: appID, universalLink: base,
+            openURL: { delivered = $0; return true },
+            openUniversalLink: { _ in XCTFail("Custom scheme must use the legacy entry"); return false })
+        XCTAssertTrue(router.handle(url: callback))
+        XCTAssertEqual(delivered, callback)
+    }
+
+    func testUIKitActivityKeepsOriginalActivityAndSDKResult() {
+        let activity = NSUserActivity(activityType: NSUserActivityTypeBrowsingWeb)
+        activity.webpageURL = base
+        var delivered: NSUserActivity?
+        let router = WeChatCallbackRouter(appID: appID, universalLink: base,
+            openURL: { _ in XCTFail("Wrong SDK entry"); return true },
+            openUniversalLink: { delivered = $0; return false })
+        XCTAssertFalse(router.handle(activity: activity))
+        XCTAssertTrue(delivered === activity)
+    }
+
+    func testForeignSchemesHostsPortsAndAdjacentPathsNeverReachSDK() {
+        var calls = 0
+        let router = WeChatCallbackRouter(appID: appID, universalLink: base,
+            openURL: { _ in calls += 1; return true },
+            openUniversalLink: { _ in calls += 1; return true })
+        for raw in ["other://oauth", "http://youbilliards.com/cuephys/wechat/",
+                    "https://example.com/cuephys/wechat/", "https://youbilliards.com:8443/cuephys/wechat/",
+                    "https://youbilliards.com/cuephys/wechat-other/", "https://youbilliards.com/other/",
+                    "https://user@youbilliards.com/cuephys/wechat/"] {
+            XCTAssertFalse(router.handle(url: URL(string: raw)!))
+        }
+        let unrelated = NSUserActivity(activityType: "other.activity")
+        unrelated.webpageURL = base
+        XCTAssertFalse(router.handle(activity: unrelated))
+        XCTAssertEqual(calls, 0)
     }
 }

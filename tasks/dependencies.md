@@ -13,10 +13,12 @@
 
 > ~~LeanCloud Swift SDK~~（已于 ADR-001 移除，2026-03-29）：LeanCloud 停止国内新用户注册，改用自建 REST API 替代。
 
-微信登录依赖本地 Swift 包 [CuePhysWeChat](../Packages/CuePhysWeChat/Package.swift)。App 用 SwiftPM 链接腾讯提供的 XCFramework 2.0.9，系统依赖及 SDK 的 PrivacyInfo.xcprivacy 由包声明。已将官方压缩包原样固定在仓库，供没有外网的构建使用。[官方二进制](https://dldir1.qq.com/WechatWebDev/opensdk/XCFramework/OpenSDK2.0.9.zip) · [发布规格](https://trunk.cocoapods.org/api/v1/pods/WechatOpenSDK-XCFramework/specs/2.0.9)
+微信登录与训练图分享依赖本地 Swift 包 [CuePhysWeChat](../Packages/CuePhysWeChat/Package.swift)。App 用 SwiftPM 链接腾讯提供的 XCFramework 2.0.9，系统依赖及 SDK 的 PrivacyInfo.xcprivacy 由包声明。已将官方压缩包原样固定在仓库，供没有外网的构建使用。[官方二进制](https://dldir1.qq.com/WechatWebDev/opensdk/XCFramework/OpenSDK2.0.9.zip) · [发布规格](https://trunk.cocoapods.org/api/v1/pods/WechatOpenSDK-XCFramework/specs/2.0.9)
 
 ## 二、微信登录配置（W6b）
 
+- **2026-12-05 当前验证补充**：当前iPhone在正式AppID下微信/Apple重登及冷启动通过；训练图好友发送、二维码、朋友圈编辑/取消返回、相册保存通过。朋友圈实际发表本人本次不执行；原登录异常及其他设备矩阵仍待验。下文早期“正式AppID/真实授权待验”是历史状态，当前以[本轮验收](training-share-20261205/W3.md)与[登录专项](wechat-login-20261203/IPHONE-ACCEPTANCE-20261204.md)为准。
+- **分享配置边界**：本轮API安全页面未配置非对称密钥，当前配置下好友图片已真实送达，无需为本轮新增签名服务或密钥；不将此结论推广到所有微信API。授权和分享共用SDK注册/URL回调入口、按响应类型分发，授权仍校验state；AppSecret只在服务端。详细接口及媒体约束见[W1](training-share-20261205/W1.md)。
 - 上述 ZIP 的 SHA-256 为 `ebbdd935f840bedabe1c39ad6149356b37764645ff939ce0160a438520545697`。升级时从腾讯源取包、核对 SDK 模块、真机和模拟器架构、附带的隐私清单及授权接口，再分别构建与回归。主 App 通过 project.yml 引用包，链接参数包含 `-ObjC`。
 - 已获移动应用资质后，把**完整**微信 AppID（含 wx 前缀）写入 `WECHAT_APP_ID`，客户端回调 Scheme 使用该值一次。AppSecret 仅在后端配置。后端要求 HTTPS；绑定还需本次账号的会话。
 - 2026-11-24 已启用 Debug/Release 的 `Config/WeChat.entitlements`，公共链接真源为 `Config/WeChatLinks.xcconfig`：host=`youbilliards.com`，link=`https://youbilliards.com/cuephys/wechat/`。iPhone/iPad 共用，Release 在 Secrets 之后包含公共配置；不要恢复早先 cuephys.com 候选或 yourdomain 占位。

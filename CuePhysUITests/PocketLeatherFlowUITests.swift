@@ -1,6 +1,49 @@
 import XCTest
 
 final class PocketLeatherFlowUITests: XCTestCase {
+    func testThreeAccuracyPocketTiming() throws {
+        for (route, prefix, title) in [("mergeAngle", "angleTraining", "角度"),
+                                        ("mergeAim", "aimPointTraining", "瞄准点"),
+                                        ("mergeAccuracy", "accuracy", "准度")] {
+            let app = launch(["-pocketSelection.probe", "-freeLayout.ephemeral", "-pro.route=" + route])
+            defer { app.terminate(); XCUIDevice.shared.orientation = .portrait }
+            app.maximizeTrainingTestWindow()
+            let start = app.buttons[prefix + ".start"]
+            retryReady(start); start.tap()
+            for dimension in ["2D", "3D"] {
+                app.selectTrainingView(dimension + title)
+                let scene = app.descendants(matching: .any).matching(NSPredicate(format: "identifier IN %@",
+                    ["table.scene", "aimPointTraining.scene", "angleTraining.scene"])).firstMatch
+                XCTAssertTrue(scene.waitForExistence(timeout: 30))
+                // Observe after the old three-second selection interval has elapsed.
+                Thread.sleep(forTimeInterval: 4)
+                let data = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(try XCTUnwrap(scene.value as? String).utf8)) as? [String: Any])
+                let pockets = try XCTUnwrap(data["pockets"] as? [[String: Any]])
+                XCTAssertEqual(pockets.count, 6)
+                XCTAssertEqual(pockets.filter { ($0["style"] as? Int) == 6 }.count, 1)
+                XCTAssertTrue(pockets.allSatisfy { ($0["pending"] as? Bool) == false })
+                let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                a.name = prefix + "-" + dimension + "-after-four-seconds"; a.lifetime = .keepAlways; add(a)
+                XCUIDevice.shared.press(.home)
+                app.activate()
+                // The scene is a read-only accessibility probe, not a tappable control.
+                XCTAssertTrue(scene.waitForExistence(timeout: 30))
+                let restored = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(try XCTUnwrap(scene.value as? String).utf8)) as? [String: Any])
+                let restoredPockets = try XCTUnwrap(restored["pockets"] as? [[String: Any]])
+                XCTAssertEqual(restoredPockets.filter { ($0["style"] as? Int) == 6 }.first?["index"] as? Int,
+                               pockets.filter { ($0["style"] as? Int) == 6 }.first?["index"] as? Int)
+                if dimension == "3D" {
+                    let eye = app.buttons["shotCamera.temporaryTopDown"]
+                    retryReady(eye); eye.tap()
+                    XCTAssertEqual(eye.value as? String, "已选中")
+                    let overhead = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                    overhead.name = prefix + "-temporary-top-down"; overhead.lifetime = .keepAlways; add(overhead)
+                    eye.tap()
+                }
+            }
+        }
+    }
+
     func testRetryPocketAim() throws { try exerciseRetryPocket(title: "瞄准点练习", prefix: "aimPointTraining", action: "submit") }
     func testRetryPocketAccuracy() throws { try exerciseRetryPocket(title: "准度练习", prefix: "accuracy", action: "strike") }
     func testRetryPocketSeparation() throws { try exerciseRetryPocket(title: "分离角练习", prefix: "separation", action: "strike") }
@@ -37,6 +80,8 @@ final class PocketLeatherFlowUITests: XCTestCase {
     private func exerciseRetryPocket(title: String, prefix: String, action: String) throws {
         defer { XCUIDevice.shared.orientation = .portrait }
         for dimension in ["2D", "3D"] {
+            let persistent = prefix != "separation"
+            let selectedStyle = persistent ? 6 : 1
             let app = launch(["-pocketSelection.probe", "-freeLayout.ephemeral", "-separation.fixedSeed"])
             defer { app.terminate() }
             open(title, in: app)
@@ -46,7 +91,7 @@ final class PocketLeatherFlowUITests: XCTestCase {
             let submit = app.buttons[prefix + "." + action]
             retryReady(submit)
             let initial = try retryPocketState(app)
-            let target = try XCTUnwrap(initial.first { ($0["style"] as? Int) == 1 }?["index"] as? Int)
+            let target = try XCTUnwrap(initial.first { ($0["style"] as? Int) == selectedStyle }?["index"] as? Int)
             retryWaitDark(app)
             submit.tap()
             let retry = app.buttons[prefix + ".retry"]
@@ -57,12 +102,13 @@ final class PocketLeatherFlowUITests: XCTestCase {
             let after = try retryPocketState(app)
             retryCapture(prefix + "-" + dimension + "-after-retry")
             let active = try XCTUnwrap(after.first { ($0["index"] as? Int) == target })
-            XCTAssertEqual(active["style"] as? Int, 1)
-            XCTAssertEqual(active["yellow"] as? Double, 1, "Retry must show the same target pocket again")
-            XCTAssertEqual(after.filter { ($0["yellow"] as? Double ?? 0) > 0 }.count, 1)
+            XCTAssertEqual(active["style"] as? Int, selectedStyle)
+            XCTAssertEqual(active["yellow"] as? Double, persistent ? 0 : 1, "Constant targets do not restart a pulse on retry")
+            XCTAssertEqual(after.filter { ($0["yellow"] as? Double ?? 0) > 0 }.count, persistent ? 0 : 1)
             retryWaitDark(app)
+            if persistent { Thread.sleep(forTimeInterval: 4) }
             retryCapture(prefix + "-" + dimension + "-expired")
-            XCTAssertEqual(try retryPocketState(app).first { ($0["style"] as? Int) == 1 }?["index"] as? Int, target)
+            XCTAssertEqual(try retryPocketState(app).first { ($0["style"] as? Int) == selectedStyle }?["index"] as? Int, target)
         }
     }
 

@@ -18,6 +18,76 @@ final class HistoryViewModelTests: XCTestCase {
         super.tearDown()
     }
 
+    func testMonthNavigationClampsDayAndReturnsToTodayWithoutSplitState() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Asia/Shanghai")!
+        func date(_ year: Int, _ month: Int, _ day: Int) -> Date {
+            cal.date(from: .init(year: year, month: month, day: day))!
+        }
+        var clockReads = 0
+        let model = HistoryViewModel(calendar: cal, now: { clockReads += 1; return date(2026, 12, 4) })
+        XCTAssertEqual(clockReads, 1)
+        model.selectedDate = date(2024, 1, 31)
+        model.nextMonth()
+        XCTAssertEqual(model.selectedDate, date(2024, 2, 29))
+        XCTAssertEqual(model.currentMonth, date(2024, 2, 1))
+        model.selectedDate = date(2025, 1, 31)
+        model.nextMonth()
+        XCTAssertEqual(model.selectedDate, date(2025, 2, 28))
+        model.selectedDate = date(2026, 11, 30)
+        model.nextMonth()
+        XCTAssertEqual(model.selectedDate, date(2026, 12, 4))
+        model.selectedDate = date(2026, 1, 31)
+        model.previousMonth()
+        XCTAssertEqual(model.selectedDate, date(2025, 12, 31))
+        XCTAssertEqual(model.monthTitle, "2025年12月")
+        XCTAssertTrue(model.weeksInMonth.flatMap { $0 }.contains { $0.isCurrentMonth && model.isSelected($0.date) })
+    }
+
+    func testChangingMonthResetsDailyPaginationAndRefreshKeepsSelection() async throws {
+        let suite = "history-navigation-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: CognitiveSessionBackfill.completedFlagKey)
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let context = ModelContext(container); context.autosaveEnabled = false
+        let calendar = Calendar.current, now = Date()
+        let previous = calendar.date(byAdding: .month, value: -1, to: calendar.startOfDay(for: now))!
+        for _ in 0..<70 {
+            let row = TrainingSession(ownerKey: owner.ownerKey); row.date = now; context.insert(row)
+        }
+        let older = TrainingSession(ownerKey: owner.ownerKey); older.date = previous; context.insert(older)
+        try context.saveTrainingChanges()
+        let service = TrainingReadService(container: container, owner: owner, defaults: defaults)
+        service.setActive(true); defer { service.setActive(false) }
+        let deadline = ContinuousClock.now + .seconds(10)
+        while service.isPreparing && ContinuousClock.now < deadline { await Task.yield() }
+        XCTAssertFalse(service.isPreparing)
+        let model = HistoryViewModel(calendar: calendar, now: { now })
+        await model.loadReadCategories()
+        let scope = TrainingReadScope(ownerKey: owner.ownerKey, now: calendar.startOfDay(for: now), calendar: calendar, contentVersion: model.readContentVersion)
+        await model.loadReadDay(service: service, scope: scope)
+        XCTAssertEqual(model.readRows.count, 64)
+        XCTAssertNotNil(model.readNextCursor)
+        model.nextReadPage()
+        await model.loadReadDay(service: service, scope: scope)
+        XCTAssertEqual(model.readPageIndex, 1); XCTAssertEqual(model.readRows.count, 6)
+        model.previousMonth()
+        XCTAssertEqual(model.selectedDate, previous)
+        XCTAssertEqual(model.readPageIndex, 0)
+        XCTAssertTrue(model.readRows.isEmpty); XCTAssertNil(model.readNextCursor)
+        await model.loadReadMonth(service: service, scope: scope)
+        await model.loadReadDay(service: service, scope: scope)
+        XCTAssertEqual(model.readRows.map(\.key.id), [older.id])
+        XCTAssertNotNil(model.readMonth?.days[previous])
+        model.resetReadPage() // Same action used by the successful-restore notification.
+        await model.loadReadMonth(service: service, scope: scope)
+        await model.loadReadDay(service: service, scope: scope)
+        XCTAssertEqual(model.selectedDate, previous)
+        XCTAssertEqual(model.readRows.map(\.key.id), [older.id])
+    }
+
     // MARK: - Initial State
 
     func test_initial_state() {
@@ -262,8 +332,10 @@ final class HistoryViewModelTests: XCTestCase {
         try context.save()
         await model.loadSessions(context: context)
 
-        let selectedDate = model.selectedDate
+        let originalDate = model.selectedDate
         model.previousMonth()
+        XCTAssertFalse(Calendar.current.isDate(model.selectedDate, equalTo: originalDate, toGranularity: .month))
+        let selectedDate = model.selectedDate
         let selectedMonth = model.currentMonth
         let added = TrainingSession(ownerKey: CurrentOwnerContext.shared.ownerKey)
         context.insert(added)

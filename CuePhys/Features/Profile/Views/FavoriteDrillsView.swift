@@ -38,6 +38,7 @@ struct FavoriteDrillsView: View {
                     title: "还没有收藏",
                     subtitle: "去动作库看看吧",
                     actionTitle: "浏览动作库",
+                    iconColor: .btFavorite,
                     action: {
                         dismiss()
                         router.switchTab(.drillLibrary)

@@ -265,15 +265,19 @@ struct StatisticsView: View {
         }
     }
 
-    /// 按 kind 分开的口径说明（契约 §5.3）：球台成绩与屏内练习分列，
+    /// 按 kind 分开的口径说明（契约 §5.3）：球台成绩与认知练习分列，
     /// 工具使用单独一行并明示「不计训练量」——它既不进准确率也不计周目标。
     private var kindBreakdownStrip: some View {
         let days = vm.daysByKind
         let mins = vm.minutesByKind
         return VStack(alignment: .leading, spacing: Spacing.sm) {
+            Text("统计球台训练与认知练习；模拟练习和工具使用单独记录。")
+                .font(.btCaption2)
+                .foregroundStyle(.btTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: Spacing.xxl) {
                 kindMetric(label: "球台训练", days: days.drill, minutes: mins.drill)
-                kindMetric(label: "屏内练习", days: days.cognitive, minutes: mins.cognitive)
+                kindMetric(label: "认知练习", days: days.cognitive, minutes: mins.cognitive)
             }
             if days.tool > 0 {
                 Text("工具使用 \(days.tool) 天 · \(mins.tool) 分钟（不计训练量与成绩）")
@@ -295,13 +299,7 @@ struct StatisticsView: View {
         }
     }
 
-    private var overviewSubtitle: String {
-        switch vm.timeRange {
-        case .week:  return "本周训练天数"
-        case .month: return "本月训练天数"
-        case .year:  return "本年训练天数"
-        }
-    }
+    private var overviewSubtitle: String { "区间训练天数" }
 
     // MARK: - Duration Card
 
@@ -325,7 +323,7 @@ struct StatisticsView: View {
                     .font(.btCaption)
                     .foregroundStyle(.btTextSecondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(String(format: "%.1f", vm.averageDurationHoursPerPeriod))
+                    Text(String(format: "%.1f", vm.averageDurationMinutesPerPeriod))
                         .font(.btStatNumber)
                         .foregroundStyle(.btText)
                     Text(vm.periodLabel)
@@ -340,7 +338,7 @@ struct StatisticsView: View {
 
             durationChart
 
-            chartLegend(color1: chartAmberColor, label1: "总量图", color2: .btText, label2: "均值线")
+            chartLegend(color1: chartAmberColor, label1: "总量（小时）", color2: .btText, label2: "均值线")
         }
         .statisticsCard()
     }
@@ -371,12 +369,26 @@ struct StatisticsView: View {
             }
         }
         .chartXAxis {
-            AxisMarks { _ in
-                AxisValueLabel()
+            // Keep every bucket in the chart, but leave enough room for year/month labels.
+            AxisMarks(values: durationAxisLabels) { value in
+                AxisValueLabel {
+                    if let label = value.as(String.self) {
+                        Text(label).fixedSize(horizontal: true, vertical: false)
+                    }
+                }
                     .foregroundStyle(Color.btTextSecondary)
             }
         }
         .frame(height: 120)
+    }
+
+    private var durationAxisLabels: [String] {
+        let labels = vm.durationBarData.map(\.label)
+        guard labels.count > 7 else { return labels }
+        let step = Int(ceil(Double(labels.count - 1) / 4))
+        return labels.enumerated().compactMap { index, label in
+            index.isMultiple(of: step) || index == labels.count - 1 ? label : nil
+        }
     }
 
     // MARK: - Success Rate Card（按 category 分组，✅ D-v29-2）
@@ -662,6 +674,7 @@ private struct StatisticsEngineeringMark: View {
     }
 }
 
+#if DEBUG
 #Preview("Light") {
     NavigationStack {
         StatisticsView()
@@ -678,3 +691,4 @@ private struct StatisticsEngineeringMark: View {
     .trainingReadPreview()
     .preferredColorScheme(.dark)
 }
+#endif

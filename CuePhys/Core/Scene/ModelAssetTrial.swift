@@ -6,7 +6,7 @@ enum ModelAssetTrial {
     // Constant-channel compaction, 1024px wood maps and 2,880 triangles per ball.
     private static let assetSHA256: [String: String] = [
         "ModelTrial20261010_TaiQiuZhuo.usdz": "73e43df002f07637656b767fdc105033d10f0d764f6d91aa7a5276cf1c885fb6",
-        "ModelTrial20261010_CueUV.usdz": "9288907e666d897e4f3be5b94e7ec989eb5a75116f74a07d3790e4340f2e117e",
+        "ModelTrial20261010_CueUV.usdz": "9a864e590afd39a1b3f2cf2a7caaef92c26546552988d67472d61410a38292a3",
     ]
     static func identity(_ name: String, subdirectory: String? = nil) -> String {
         guard let source = url(name, subdirectory: subdirectory, logsSelection: false) else { return "missing:" + name }

@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreImage
 
 // MARK: - Supporting Types
 
@@ -571,18 +572,13 @@ struct BTShareCard: View {
                     .foregroundStyle(theme.tertiaryText)
             }
             Spacer(minLength: Spacing.md)
-            RoundedRectangle(cornerRadius: 6)
-                .fill(theme.qrPlate)
-                .frame(width: 44, height: 44)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 6)
-                        .stroke(theme.hairline, lineWidth: 1)
-                )
-                .overlay(
-                    Image(systemName: "qrcode")
-                        .font(.system(size: 22, weight: .regular))
-                        .foregroundStyle(theme.qrGlyph)
-                )
+            if let code = ShareCardProductQRCode.image {
+                Image(decorative: code, scale: 1)
+                    .interpolation(.none)
+                    .resizable()
+                    .frame(width: 72, height: 72)
+                    .accessibilityLabel("扫码了解 CuePhys")
+            }
         }
         .padding(Spacing.lg)
         .background(theme.footerFill)
@@ -640,6 +636,23 @@ struct BTShareCard: View {
         let end = Calendar.current.date(byAdding: .minute, value: max(0, durationMinutes), to: start) ?? start
         return "\(fmt.string(from: start))–\(fmt.string(from: end))"
     }
+}
+
+/// Existing public product information, not the OAuth callback or a placeholder.
+/// Generate locally once; no training or account data is encoded or uploaded.
+@MainActor
+enum ShareCardProductQRCode {
+    static let destination = "https://youbilliards.com/products/cuephys/"
+    static let image: CGImage? = {
+        guard let filter = CIFilter(name: "CIQRCodeGenerator") else { return nil }
+        filter.setValue(Data(destination.utf8), forKey: "inputMessage")
+        filter.setValue("M", forKey: "inputCorrectionLevel")
+        guard let code = filter.outputImage else { return nil }
+        let quietZone = code.extent.insetBy(dx: -4, dy: -4)
+        let padded = code.composited(over: CIImage(color: .white)).cropped(to: quietZone)
+        let scaled = padded.transformed(by: CGAffineTransform(scaleX: 8, y: 8))
+        return CIContext().createCGImage(scaled, from: scaled.extent)
+    }()
 }
 
 private extension Double {

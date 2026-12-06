@@ -631,11 +631,12 @@ struct FreePlayView: View {
                 } else {
                     vm.usesAutomaticPocketFallback = true
                 }
-                dailyController.premiumProvider = { [weak subscription] in subscription?.isPremium == true }
+                let entitlement = subscription
+                dailyController.premiumProvider = { [weak entitlement] in entitlement?.isPremium == true }
                 if isShotSimulation { vm.loadBoard(ShotSimulationView.defaultBoard) }
                 editor?.setup()
                 if isRackPractice {
-                    if isMultiBall { multiBallController.premiumProvider = { [weak subscription] in subscription?.isPremium == true } }
+                    if isMultiBall { multiBallController.premiumProvider = { [weak entitlement] in entitlement?.isPremium == true } }
                     rackController.attach(to: vm)
                 }
                 #if DEBUG
@@ -2057,7 +2058,7 @@ private extension FreePlayView {
                                 let frame = stage.frame(in: .global)
                                 Color.clear.accessibilityElement()
                                     .accessibilityIdentifier("dailyLayout.spinGeometry")
-                                    .accessibilityValue("innerX=\(frame.minX + bounds.minX) innerY=\(frame.minY + bounds.minY) innerWidth=\(bounds.width) innerHeight=\(bounds.height) extent=\(spinLayout.extent) fits=\(spinLayout.fits)")
+                                    .accessibilityValue(Text(verbatim: "innerX=\(frame.minX + bounds.minX) innerY=\(frame.minY + bounds.minY) innerWidth=\(bounds.width) innerHeight=\(bounds.height) extent=\(spinLayout.extent) fits=\(spinLayout.fits)"))
                             }
                         }
                         #endif
@@ -2287,7 +2288,7 @@ private extension FreePlayView {
             if ProcessInfo.processInfo.arguments.contains("-dailyLayout.probe") {
                 Color.clear.accessibilityElement()
                     .accessibilityIdentifier("dailyLayout.spaceProbe")
-                    .accessibilityValue("pageWidth=\(size.width) pageHeight=\(size.height) docked=\(space.docked) limited=\(isLimited) sideTableWidth=\(space.sideTableWidth) dockTableWidth=\(space.dockTableWidth) halfLength=\(vm.scene.cameraRig?.tableOuterHalfLength ?? CameraRig.defaultTableOuterHalfLength) halfWidth=\(vm.scene.cameraRig?.tableOuterHalfWidth ?? CameraRig.defaultTableOuterHalfWidth)")
+                    .accessibilityValue(Text(verbatim: "pageWidth=\(size.width) pageHeight=\(size.height) docked=\(space.docked) limited=\(isLimited) sideTableWidth=\(space.sideTableWidth) dockTableWidth=\(space.dockTableWidth) halfLength=\(vm.scene.cameraRig?.tableOuterHalfLength ?? CameraRig.defaultTableOuterHalfLength) halfWidth=\(vm.scene.cameraRig?.tableOuterHalfWidth ?? CameraRig.defaultTableOuterHalfWidth)"))
                 Color.clear.accessibilityElement()
                     .accessibilityIdentifier("dailyLayout.controlsProbe")
                     .accessibilityValue(dailyControlsProbe(stageHeight: sceneSize.height, controls: controls, foundation: foundation)
@@ -3035,7 +3036,7 @@ private extension FreePlayView {
             if ProcessInfo.processInfo.arguments.contains("-dailyLayout.probe") {
                 Color.clear.accessibilityElement()
                     .accessibilityIdentifier("dailyLayout.headerProbe")
-                    .accessibilityValue("proposal=\(headerSize.width) style=\(plan.style) presentation=\(plan.presentation) palette=\(plan.paletteWidth) shift=\(plan.titleShift) title15=\(dailyHeaderTitleWidth(size: 15)) title13=\(dailyHeaderTitleWidth(size: 13)) targetViewport=\(plan.targetViewportWidth) regularThreshold=\(dailyRegularHeaderThreshold(leadingAllowance: leadingAllowance, trailingShift: trailingShift)) displayScale=\(displayScale)")
+                    .accessibilityValue(Text(verbatim: "proposal=\(headerSize.width) style=\(plan.style) presentation=\(plan.presentation) palette=\(plan.paletteWidth) shift=\(plan.titleShift) title15=\(dailyHeaderTitleWidth(size: 15)) title13=\(dailyHeaderTitleWidth(size: 13)) targetViewport=\(plan.targetViewportWidth) regularThreshold=\(dailyRegularHeaderThreshold(leadingAllowance: leadingAllowance, trailingShift: trailingShift)) displayScale=\(displayScale)"))
             }
         }
         #endif

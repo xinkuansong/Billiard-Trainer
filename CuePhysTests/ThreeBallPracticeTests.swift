@@ -80,16 +80,19 @@ final class ThreeBallPracticeTests: XCTestCase {
         XCTAssertEqual(failed.freeScore, 0); XCTAssertNil(failed.directionAdjustment)
     }
 
-    func testManualPocketFeedbackOnlyAfterAcceptedSelection() throws {
+    func testManualPocketFeedbackOnlyAfterAcceptedSelection() async throws {
         let (question, _) = try fixture()
         let suite = "ThreeBallSelectionFeedback.\(UUID())"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let limiter = AngleUsageLimiter(defaults: defaults, namespace: "feedback", limit: 3)
-        let container = try ModelContainer(for: TrainingSession.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = ModelContainerFactory.makeInMemoryContainer()
         let repository = LocalThreeBallPracticeRepository(context: container.mainContext, enqueue: { _,_ in })
         let vm = ThreeBallPracticeViewModel(is3D: false, limiter: limiter, defaults: defaults)
         vm.attach(repository: repository)
+        // This test exercises synchronous accepted-action feedback. Acquire the
+        // real write permit first; queued UI writes are covered by V78 tests.
+        try await TrainingWriteAdmission.perform(in: container) {
         vm.start(.init(), prepared: .init(fingerprint: "test", question: question))
         var count = 0; vm.scene.pocketSelectionHaptic = { count += 1 }
         XCTAssertTrue(vm.canSelectPocket)
@@ -120,6 +123,7 @@ final class ThreeBallPracticeTests: XCTestCase {
         vm.openSettings(); vm.selectPocket(at: 3)
         XCTAssertEqual(count, countAfterObservation)
         XCTAssertEqual(vm.record?.current?.plannedPocket, 2)
+        }
     }
 
     func testUnplayableContinuationEndsAtZeroAndRetryPreservesFirstAnswer() throws {
@@ -337,7 +341,7 @@ final class ThreeBallPracticeTests: XCTestCase {
     }
     func testRepositoryOwnerQuotaAndRoundTrip() throws {
         let (q,p) = try fixture()
-        let container = try ModelContainer(for: TrainingSession.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = ModelContainerFactory.makeInMemoryContainer()
         let repository = LocalThreeBallPracticeRepository(context: container.mainContext, enqueue: { _,_ in })
         var record = ThreeBallPracticeRecord(ownerKey: repository.ownerKey, is3D: false, configuration: .init(),
             prepared: .init(fingerprint: "test", question: q))
@@ -349,6 +353,8 @@ final class ThreeBallPracticeTests: XCTestCase {
         let sessions = try container.mainContext.fetch(FetchDescriptor<TrainingSession>())
         XCTAssertEqual(sessions.first?.kind, TrainingSessionKind.threeBallPractice)
         XCTAssertEqual(HistoryViewModel.assembleThreeBallSessions(sessions: sessions).records.count, 1)
+        let pending = try container.mainContext.fetch(FetchDescriptor<SyncPendingItem>())
+        XCTAssertEqual(pending.filter { $0.entityId == record.id }.count, 1)
         let suite = "threeball-test-\(UUID())", defaults = UserDefaults(suiteName: "threeball-test-temp")!
         defer { defaults.removePersistentDomain(forName: "threeball-test-temp") }
         let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite)

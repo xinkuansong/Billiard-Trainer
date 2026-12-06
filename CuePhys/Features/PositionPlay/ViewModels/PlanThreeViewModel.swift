@@ -1965,14 +1965,13 @@ extension PlanThreeViewModel {
         }
         guard !actions.isEmpty else { finishStrike(sol: sol); return }
         var remaining = actions.count
+        let didFinishBall: @MainActor @Sendable () -> Void = { [weak self, generation = playbackGeneration] in
+            guard let self, self.playbackGeneration == generation, self.isPlaying else { return }
+            remaining -= 1
+            if remaining == 0 { self.finishStrike(sol: sol) }
+        }
         for (node, action) in actions {
-            node.runAction(action) { [weak self, generation = playbackGeneration] in
-                Task { @MainActor in
-                    guard let self, self.playbackGeneration == generation, self.isPlaying else { return }
-                    remaining -= 1
-                    if remaining == 0 { self.finishStrike(sol: sol) }
-                }
-            }
+            node.runAction(action) { Task { @MainActor in didFinishBall() } }
         }
         // Start audio after every actual ball action is attached.
         ShotAudioScheduler.shared.play(prediction: sol.prediction)

@@ -220,7 +220,7 @@ final class CueStick {
     }()
 
     /// Vertices referenced by rendered elements only (assets may retain unused sources).
-    static func renderedVertices(_ node: SCNNode) -> [SCNVector3] {
+    static func renderedVertices(_ node: SCNNode, elements: [SCNGeometryElement]? = nil) -> [SCNVector3] {
         // SceneKit primitive sources can be unit meshes; dimensions live in the
         // primitive parameters rather than in the returned vertex buffers.
         if let cone=node.geometry as? SCNCone {
@@ -231,26 +231,54 @@ final class CueStick {
         }
         guard let geometry=node.geometry,let source=geometry.sources(for:.vertex).first,
               source.usesFloatComponents,source.bytesPerComponent==4 else { return [] }
-        var used=Set<Int>()
-        for element in geometry.elements {
-            element.data.withUnsafeBytes { bytes in
-                for offset in stride(from:0,to:bytes.count,by:element.bytesPerIndex) {
-                    let index:Int
-                    switch element.bytesPerIndex {
-                    case 1:index=Int(bytes.loadUnaligned(fromByteOffset:offset,as:UInt8.self))
-                    case 2:index=Int(bytes.loadUnaligned(fromByteOffset:offset,as:UInt16.self))
-                    case 4:index=Int(bytes.loadUnaligned(fromByteOffset:offset,as:UInt32.self))
-                    default:continue
-                    }
-                    if index < source.vectorCount { used.insert(index) }
-                }
-            }
-        }
+        let channel = sourceChannel(source, in: geometry)
+        let used = Set((elements ?? geometry.elements).flatMap { elementIndices($0, channel: channel) })
+            .filter { $0 < source.vectorCount }
         return source.data.withUnsafeBytes { bytes in
             used.map { i in
                 let offset=source.dataOffset+i*source.dataStride
                 return SCNVector3(bytes.loadUnaligned(fromByteOffset:offset,as:Float.self),
                     bytes.loadUnaligned(fromByteOffset:offset+4,as:Float.self),bytes.loadUnaligned(fromByteOffset:offset+8,as:Float.self))
+            }
+        }
+    }
+
+    private static func sourceChannel(_ source: SCNGeometrySource, in geometry: SCNGeometry) -> Int {
+        guard let channels = geometry.geometrySourceChannels,
+              let index = geometry.sources.firstIndex(where: { $0 === source }), index < channels.count else { return 0 }
+        return channels[index].intValue
+    }
+
+    /// Polygon data starts with one vertex count per face. Remaining data can
+    /// have separate position/normal/UV index channels, interleaved or planar.
+    private static func elementIndices(_ element: SCNGeometryElement, channel: Int) -> [Int] {
+        let width = element.bytesPerIndex, channels = element.indicesChannelCount
+        guard [1,2,4].contains(width), channels > 0, channel >= 0, channel < channels else { return [] }
+        return element.data.withUnsafeBytes { bytes in
+            let count = bytes.count / width
+            func read(_ index: Int) -> Int {
+                let offset = index * width
+                switch width {
+                case 1: return Int(bytes.loadUnaligned(fromByteOffset: offset, as: UInt8.self))
+                case 2: return Int(bytes.loadUnaligned(fromByteOffset: offset, as: UInt16.self))
+                default: return Int(bytes.loadUnaligned(fromByteOffset: offset, as: UInt32.self))
+                }
+            }
+            let header = element.primitiveType == .polygon ? element.primitiveCount : 0
+            guard header <= count else { return [] }
+            let indexCount: Int
+            switch element.primitiveType {
+            case .polygon: indexCount = (0..<header).reduce(0) { $0 + read($1) }
+            case .triangles: indexCount = element.primitiveCount * 3
+            case .triangleStrip: indexCount = element.primitiveCount > 0 ? element.primitiveCount + 2 : 0
+            case .line: indexCount = element.primitiveCount * 2
+            case .point: indexCount = element.primitiveCount
+            @unknown default: return []
+            }
+            guard indexCount <= (count - header) / channels else { return [] }
+            return (0..<indexCount).map { index in
+                read(header + (element.hasInterleavedIndicesChannels
+                    ? index * channels + channel : channel * indexCount + index))
             }
         }
     }
@@ -265,7 +293,7 @@ final class CueStick {
         }
     }
 
-    /// Finite spherical crown plus leather body, axis +Z and pole at z=0.
+    /// Procedural fallback only. Loaded cues keep the original asset tip unchanged.
     private static func crownGeometry(length: Float, material: SCNMaterial,
                                       uvSamples: [(SCNVector3,CGPoint)] = []) -> SCNGeometry {
         let rho=CuePhysics.tipCurvatureRadius,r=CuePhysics.tipContactRadius
@@ -299,60 +327,6 @@ final class CueStick {
         geometry.materials=[material];return geometry
     }
 
-    private func installModelCrown() {
-        guard usesModelCueStick,let model=modelNode else { return }
-        let previousPosition=model.position,previousTipPosition=tipNode?.position
-        let rho=CuePhysics.tipCurvatureRadius,r=CuePhysics.tipContactRadius
-        let extensionHeight=rho-sqrtf(rho*rho-r*r)
-        // Keep the original shaft/ferrule/tip mesh and UVs. Add the spherical
-        // crown ahead of it. Do not stretch a constant-radius sleeve down the
-        // tapered asset to meet a wider shaft cross-section.
-        model.position=SCNVector3Zero
-        let reference=model.convertPosition(modelTipLocalPoint,to:rootNode)
-        modelPoleOffset=SCNVector3(reference.x,reference.y,reference.z-extensionHeight)
-        model.position=SCNVector3(-reference.x,-reference.y,CueClearance.tipOffset-modelPoleOffset.z)
-        var material:SCNMaterial?
-        var uvSamples:[(SCNVector3,CGPoint)]=[]
-        model.enumerateHierarchy { node,_ in
-            guard let geometry=node.geometry,!geometry.materials.isEmpty else { return }
-            for (i,element) in geometry.elements.enumerated() {
-                let m=geometry.materials[i % geometry.materials.count]
-                guard m.name == "PiTou" else { continue }
-                material=m
-                let only=SCNNode(geometry:SCNGeometry(sources:geometry.sources,elements:[element]))
-                var coordinates:[SIMD3<Float>:CGPoint]=[:]
-                if let positions=geometry.sources(for:.vertex).first,let uv=geometry.sources(for:.texcoord).first,
-                   positions.bytesPerComponent==4,uv.bytesPerComponent==4,positions.vectorCount==uv.vectorCount {
-                    positions.data.withUnsafeBytes { pBytes in uv.data.withUnsafeBytes { uBytes in
-                        for index in 0..<positions.vectorCount {
-                            let p=positions.dataOffset+index*positions.dataStride,t=uv.dataOffset+index*uv.dataStride
-                            let key=SIMD3<Float>(pBytes.loadUnaligned(fromByteOffset:p,as:Float.self),pBytes.loadUnaligned(fromByteOffset:p+4,as:Float.self),pBytes.loadUnaligned(fromByteOffset:p+8,as:Float.self))
-                            coordinates[key]=CGPoint(x:CGFloat(uBytes.loadUnaligned(fromByteOffset:t,as:Float.self)),y:CGFloat(uBytes.loadUnaligned(fromByteOffset:t+4,as:Float.self)))
-                        }
-                    } }
-                }
-                for vertex in Self.renderedVertices(only) {
-                    let p=node.convertPosition(vertex,to:self.rootNode)
-                    if let uv=coordinates[SIMD3<Float>(vertex.x,vertex.y,vertex.z)] {
-                        uvSamples.append((SCNVector3(p.x,p.y,p.z-CueClearance.tipOffset),uv))
-                    }
-                }
-            }
-        }
-        guard let material else { return }
-        let tip=tipNode ?? SCNNode();tip.name="contactCrown"
-        let key=ObjectIdentifier(material)
-        if let cached=crownGeometries[key] { tip.geometry=cached }
-        else {
-            let geometry=Self.crownGeometry(length:extensionHeight,
-                material:material,uvSamples:uvSamples)
-            crownGeometries[key]=geometry;tip.geometry=geometry
-        }
-        if tip.parent == nil { rootNode.addChildNode(tip) }
-        tip.position=SCNVector3(0,0,CueClearance.tipOffset);tipNode=tip
-        if let previousTipPosition { model.position=previousPosition;tip.position=previousTipPosition }
-    }
-
     // MARK: - Nodes
 
     let rootNode: SCNNode
@@ -362,7 +336,6 @@ final class CueStick {
     private var fadeMaterials: [SCNMaterial] = []
     private(set) var fadeOpacity: CGFloat = 1
     private var usesMaterialFade = false
-    private var crownGeometries: [ObjectIdentifier:SCNGeometry] = [:]
     private var finishGeometry: [(node: SCNNode, original: SCNGeometry, styled: SCNGeometry)] = []
     private var modelNode: SCNNode?
     private var shaftNode: SCNNode?
@@ -374,7 +347,6 @@ final class CueStick {
     #endif
     private var ferruleNode: SCNNode?
     private var modelPoleOffset: SCNVector3 = SCNVector3Zero
-    private var modelTipLocalPoint: SCNVector3 = SCNVector3Zero
 
     // MARK: - Initialization (USDZ model)
 
@@ -387,13 +359,15 @@ final class CueStick {
         rootNode.addChildNode(modelCueStickNode)
 
         let (bMin, bMax) = modelCueStickNode.boundingBox
-        modelTipLocalPoint = SCNVector3(
+        let modelTipLocalPoint = SCNVector3(
             (bMin.x + bMax.x) * 0.5,
             (bMin.y + bMax.y) * 0.5,
             bMin.z
         )
+        // The original asset already has a rounded leather tip. Align that
+        // pole directly; no extra crown or axial extension is rendered.
+        modelPoleOffset = modelCueStickNode.convertPosition(modelTipLocalPoint, to: rootNode)
         applyStyle(.selected())
-        if tipNode == nil { installModelCrown() }
         _ = clearanceProfile
     }
 
@@ -476,7 +450,6 @@ final class CueStick {
         guard selected == .original || CueStyleModel.apply(selected, to: styleMaterials, originalTip: originalTip) else { return false }
         for item in finishGeometry { item.node.geometry = selected == .original ? item.original : item.styled }
         style = selected
-        installModelCrown()
         if usesMaterialFade { prepareOpacityAnimation() }
         return true
     }

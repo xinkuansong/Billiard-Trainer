@@ -57,18 +57,9 @@ enum CushionEnglishAtlasGeometry {
         return (0..<count).map { hi - Float($0) * step }
     }
 
-    /// 页内专用 8 色板（左塞暖 → 右塞冷）。**仅本页**；不改全局 `TrajectoryStyle`。
-    /// 语义：索引 0 = 最左塞（+miscue），索引 7 = 最右塞（−miscue）。
-    static let trackColors: [UIColor] = [
-        UIColor(red: 0.95, green: 0.28, blue: 0.22, alpha: 1), // 纯左塞
-        UIColor(red: 0.96, green: 0.48, blue: 0.18, alpha: 1),
-        UIColor(red: 0.95, green: 0.72, blue: 0.20, alpha: 1),
-        UIColor(red: 0.55, green: 0.82, blue: 0.30, alpha: 1),
-        UIColor(red: 0.28, green: 0.78, blue: 0.62, alpha: 1),
-        UIColor(red: 0.22, green: 0.62, blue: 0.90, alpha: 1),
-        UIColor(red: 0.32, green: 0.42, blue: 0.92, alpha: 1),
-        UIColor(red: 0.48, green: 0.30, blue: 0.88, alpha: 1), // 纯右塞
-    ]
+    /// Same video palette as the separation atlas, shared by tracks and legends.
+    /// Index 0 is full left English (+miscue); index 7 is full right (−miscue).
+    static let trackColors: [UIColor] = SeparationAngleAtlasGeometry.trackColors
 
     static func trackColor(at index: Int) -> UIColor {
         trackColors[min(max(index, 0), trackColors.count - 1)]

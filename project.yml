@@ -133,6 +133,8 @@ targets:
       # iOS looks up custom local-notification sounds in the bundle root.
       - path: CuePhys/Resources/Audio/RestTimer/complete.wav
         buildPhase: resources
+      - path: CuePhys/Resources/Audio/RestTimer/countdown.wav
+        buildPhase: resources
       - path: CuePhys/Resources/Audio
         type: folder
         buildPhase: resources

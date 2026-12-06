@@ -27,11 +27,7 @@ final class TrainingMusicPlayer {
                 player.prepareToPlay()
                 return player
             },
-            activateSession: {
-                let session = AVAudioSession.sharedInstance()
-                try session.setCategory(.ambient, options: .mixWithOthers)
-                try session.setActive(true)
-            }
+            activateSession: { try await AmbientAudioSession.activate() }
         )
         service.observeSystem()
         return service
@@ -39,7 +35,9 @@ final class TrainingMusicPlayer {
 
     private enum MusicError: Error { case missingResource }
     private let makePlayer: () throws -> TrainingMusicPlaying
-    private let activateSession: () throws -> Void
+    private let activateSession: () async throws -> Void
+    private var activation: Task<Void, Never>?
+    private var generation = 0
     private var player: TrainingMusicPlaying?
     private var owners: Set<UUID> = []
     private var enabled: Bool
@@ -52,7 +50,7 @@ final class TrainingMusicPlayer {
 
     init(enabled: Bool, applicationActive: Bool,
          makePlayer: @escaping () throws -> TrainingMusicPlaying,
-         activateSession: @escaping () throws -> Void) {
+         activateSession: @escaping () async throws -> Void) {
         self.enabled = enabled
         self.applicationActive = applicationActive
         self.makePlayer = makePlayer
@@ -101,22 +99,40 @@ final class TrainingMusicPlayer {
     }
 
     func resetMediaServices() {
+        generation += 1
+        activation?.cancel()
+        activation = nil
         player = nil
         reconcile()
     }
 
+    /// Also used by tests to observe completion without timing-dependent sleeps.
+    func waitForPendingActivation() async { await activation?.value }
+
+    private var shouldPlay: Bool {
+        enabled && applicationActive && !interrupted && !resting && !owners.isEmpty
+    }
+
     private func reconcile() {
-        guard enabled, applicationActive, !interrupted, !resting, !owners.isEmpty else {
+        guard shouldPlay else {
+            generation += 1
+            activation?.cancel()
+            activation = nil
             player?.pause()
             return
         }
-        guard !isPlaying else { return }
-        do {
-            try activateSession()
-            if player == nil { player = try makePlayer() }
-            if player?.play() != true { print("[TrainingMusic] Playback could not start") }
-        } catch {
-            print("[TrainingMusic] Playback failed: \(error)")
+        guard !isPlaying, activation == nil else { return }
+        let currentGeneration = generation
+        activation = Task {
+            defer { if generation == currentGeneration { activation = nil } }
+            do {
+                try await activateSession()
+                guard !Task.isCancelled, generation == currentGeneration, shouldPlay else { return }
+                if player == nil { player = try makePlayer() }
+                if player?.play() != true { print("[TrainingMusic] Playback could not start") }
+            } catch {
+                print("[TrainingMusic] Playback failed: \(error)")
+            }
         }
     }
 

@@ -27,7 +27,6 @@ struct SyncedRecord<Payload: Decodable>: Decodable {
     }
 }
 
-extension SyncedRecord: Sendable where Payload: Sendable {}
 
 extension SyncedRecord: Sendable where Payload: Sendable {}
 

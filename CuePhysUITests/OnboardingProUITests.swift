@@ -247,7 +247,9 @@ final class OnboardingProUITests: XCTestCase {
         XCTAssertTrue(scroll.waitForExistence(timeout: 12))
         let aiming = scroll.descendants(matching: .any).matching(identifier: "subscription.feature.aiming").firstMatch
         revealProElement(aiming, in: app)
-        XCTAssertTrue(aiming.label.contains("15") && aiming.label.contains("PRO"))
+        XCTAssertTrue(aiming.label.contains("角度练习") && aiming.label.contains("准度练习") && aiming.label.contains("PRO"))
+        let practiceTerms = app.staticTexts["subscription.practiceTerms"]
+        XCTAssertTrue(practiceTerms.label.contains("5") && practiceTerms.label.contains("1") && practiceTerms.label.contains("2D"))
         capture("detailed-pro-benefits")
         let bank = scroll.descendants(matching: .any).matching(identifier: "subscription.feature.bank").firstMatch
         revealProElement(bank, in: app)
@@ -294,8 +296,8 @@ final class OnboardingProUITests: XCTestCase {
 
     @MainActor
     private func verifyBrandFeatures(in app: XCUIApplication, scrollID: String, unlocked: Bool, prefix: String) {
-        let scroll = app.scrollViews[scrollID]
-        let ids = ["drills", "plans", "aiming", "atlases", "snake", "position", "three", "photo", "history", "bank", "diamond"]
+        let scroll = app.scrollViews.matching(NSPredicate(format: "identifier == %@", scrollID)).firstMatch
+        let ids = ["daily", "plans", "drills", "aiming", "atlases", "position", "positionPractice", "snake", "photo", "bank", "advancedPractice", "history", "statistics"]
         for (index, id) in ids.enumerated() {
             // Match only the explicit identifier inside this scroll view. The string
             // subscript also asks iOS 17 AX for label/placeholder aliases across
@@ -312,9 +314,11 @@ final class OnboardingProUITests: XCTestCase {
             XCTAssertGreaterThanOrEqual(rowFrame.minX, scrollFrame.minX, id)
             XCTAssertLessThanOrEqual(rowFrame.maxX, scrollFrame.maxX, id)
             XCTAssertTrue(label.contains(unlocked ? "PRO · 已解锁" : "PRO"), label)
-            if id == "aiming" { XCTAssertTrue(label.contains("15") && label.contains("3"), label) }
+            if id == "aiming" { XCTAssertTrue(label.contains("角度练习") && label.contains("瞄准点练习") && label.contains("准度练习"), label) }
+            if id == "position" { XCTAssertTrue(label.contains("走位求解") && label.contains("打一走二想三"), label) }
+            if id == "bank" { XCTAssertTrue(label.contains("翻袋") && label.contains("颗星解球"), label) }
             if id == "history" { XCTAssertTrue(label.contains("60"), label) }
-            if [1, 3, 5, 7, 9, 11].contains(index) { capture("\(prefix)-row-\(index + 1)") }
+            capture("\(prefix)-row-\(index + 1)")
         }
     }
 
@@ -322,10 +326,10 @@ final class OnboardingProUITests: XCTestCase {
     @MainActor
     private func revealProElement(_ element: XCUIElement, in app: XCUIApplication,
                                   scrollID: String = "subscription.scroll") {
-        let scroll = app.scrollViews[scrollID]
+        let scroll = app.scrollViews.matching(NSPredicate(format: "identifier == %@", scrollID)).firstMatch
         for _ in 0..<80 {
             let top = scroll.frame.minY + 8
-            let purchase = app.buttons["subscription.purchase"]
+            let purchase = app.buttons.matching(NSPredicate(format: "identifier == %@", "subscription.purchase")).firstMatch
             let bottom = (purchase.exists ? purchase.frame.minY : scroll.frame.maxY) - 8
             let frame = element.frame
             if element.exists && element.isHittable && frame.minY >= top && frame.maxY <= bottom { return }
@@ -372,25 +376,21 @@ final class OnboardingProUITests: XCTestCase {
     }
 
     @MainActor
-    func testOptionalTourReturnsToSameAccount() {
-        let app = XCUIApplication.launchClean(extraArgs: ["-v53.authenticatedProfileFixture", "-v50.inMemoryStore", "-v51.followSystemAppearance"])
+    func testProfileOmitsOptionalTourAndPreservesAccount() {
+        let app = XCUIApplication.launchClean(extraArgs: ["-v53.authenticatedProfileFixture", "-v50.inMemoryStore"])
         app.switchTab(.profile)
         let identity = app.descendants(matching: .any)["profile.accountHeader"].firstMatch
         XCTAssertTrue(identity.waitForExistence(timeout: 6))
         let originalIdentity = identity.label
-        let entry = app.buttons["profile.onboarding"]
+        let entry = app.buttons["profile.dataManagement"]
         reveal(entry, in: app)
-        capture("profile-intro-entry")
+        XCTAssertFalse(app.buttons["profile.onboarding"].exists)
         entry.tap()
-        XCTAssertTrue(app.buttons["onboarding.skip"].waitForExistence(timeout: 5))
-        app.buttons["onboarding.skip"].tap()
-        XCTAssertTrue(entry.waitForExistence(timeout: 5))
-        entry.tap()
-        for _ in 0..<5 { app.buttons["onboarding.continue"].tap() }
-        XCTAssertTrue(entry.waitForExistence(timeout: 5))
-        app.swipeDown()
-        XCTAssertTrue(identity.waitForExistence(timeout: 5))
-        XCTAssertEqual(identity.label, originalIdentity, "Tour must not log out or replace an existing account")
+        XCTAssertTrue(app.navigationBars["数据管理"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        for _ in 0..<5 where !identity.isHittable { app.swipeDown() }
+        XCTAssertTrue(identity.isHittable)
+        XCTAssertEqual(identity.label, originalIdentity)
         app.terminate()
     }
 
@@ -485,11 +485,16 @@ final class OnboardingProUITests: XCTestCase {
             XCTAssertTrue(lifetime.isHittable)
             lifetime.tap()
             XCTAssertTrue(lifetime.isSelected)
-            let purchase = app.buttons["subscription.purchase"]
+            let purchase = app.buttons.matching(NSPredicate(format: "identifier == %@", "subscription.purchase")).firstMatch
             XCTAssertTrue(purchase.isHittable)
             XCTAssertGreaterThanOrEqual(purchase.frame.minX, app.frame.minX)
             XCTAssertLessThanOrEqual(purchase.frame.maxX, app.frame.maxX)
             capture("\(appearance)-pro-large-plans")
+            for group in ["training", "position", "advanced", "records"] {
+                let heading = app.staticTexts.matching(NSPredicate(format: "identifier == %@", "subscription.group.\(group)")).firstMatch
+                revealProElement(heading, in: app)
+                capture("\(appearance)-pro-large-\(group)")
+            }
             let terms = app.descendants(matching: .any).matching(NSPredicate(format: "label == '服务条款'")).firstMatch
             let unpublished = app.staticTexts["法律文件链接待发布"]
             revealProElement(terms.exists ? terms : unpublished, in: app)
@@ -646,7 +651,7 @@ final class OnboardingProUITests: XCTestCase {
                 XCTAssertTrue(plan.isHittable)
                 plan.tap()
                 XCTAssertTrue(plan.isSelected)
-                let purchase = app.buttons["subscription.purchase"]
+                let purchase = app.buttons.matching(NSPredicate(format: "identifier == %@", "subscription.purchase")).firstMatch
                 XCTAssertTrue(purchase.isHittable)
                 XCTAssertTrue(app.frame.insetBy(dx: -1, dy: -1).contains(purchase.frame))
                 capture("purchase-rotation-\(orientation.rawValue)-large-\(largeText)")
@@ -714,6 +719,12 @@ final class OnboardingProUITests: XCTestCase {
                 revealProElement(restore, in: app, scrollID: "subscription.statusScroll")
                 XCTAssertTrue(restore.isHittable)
                 capture("status-fixture-rotation-\(orientation.rawValue)-large-\(largeText)")
+            }
+            XCUIDevice.shared.orientation = .portrait
+            for group in ["training", "position", "advanced", "records"] {
+                let heading = app.staticTexts.matching(NSPredicate(format: "identifier == %@", "subscription.group.\(group)")).firstMatch
+                revealProElement(heading, in: app, scrollID: "subscription.statusScroll")
+                capture("status-fixture-\(group)-large-\(largeText)")
             }
             app.navigationBars.buttons.element(boundBy: 0).tap()
             XCTAssertTrue(membership.waitForExistence(timeout: 6))

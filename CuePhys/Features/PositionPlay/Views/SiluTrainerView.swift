@@ -40,7 +40,7 @@ struct SiluTrainerView: View {
             if DailyLayoutProbe.enabled || ProcessInfo.processInfo.arguments.contains("-v79.siluCameraBoard") {
                 Color.clear.frame(width: 1, height: 1).allowsHitTesting(false)
                     .accessibilityElement().accessibilityIdentifier("silu.layoutState")
-                    .accessibilityValue("target=\(vm.selectedTargetKey ?? "none") pocket=\(vm.selectedPocketIndex) tool=\(vm.activeTool) solutions=\(vm.solutions.count) index=\(vm.currentIndex) adjusted=\(vm.isSolutionAdjusted) spinX=\(vm.spinX) spinY=\(vm.spinY) velocity=\(vm.velocity) break=\(vm.isBreakMode) constraint=\(vm.hasConstraint) drawing=\(vm.isDrawingConstraint) computing=\(vm.isComputing)")
+                    .accessibilityValue(Text(verbatim: "target=\(vm.selectedTargetKey ?? "none") pocket=\(vm.selectedPocketIndex) tool=\(vm.activeTool) solutions=\(vm.solutions.count) index=\(vm.currentIndex) adjusted=\(vm.isSolutionAdjusted) spinX=\(vm.spinX) spinY=\(vm.spinY) velocity=\(vm.velocity) break=\(vm.isBreakMode) constraint=\(vm.hasConstraint) drawing=\(vm.isDrawingConstraint) computing=\(vm.isComputing)"))
             }
         }
         #endif

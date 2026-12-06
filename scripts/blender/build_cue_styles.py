@@ -9,11 +9,13 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from cue_finish_patterns import DESIGNS, patterns
 from cue_theme_art import apply_theme
 from mathutils import Vector
-ROOT=pathlib.Path.cwd();OUT=ROOT/'output/cue-stickers';ASSETS=ROOT/'CuePhys/Resources/CueStyles'
+ROOT=pathlib.Path(__file__).resolve().parents[2];OUT=ROOT/'output/cue-stickers';ASSETS=ROOT/'CuePhys/Resources/CueStyles'
 bpy.ops.wm.read_factory_settings(use_empty=True)
-source=ROOT/'CuePhys/Resources/TaiQiuZhuo.usdz';source_sha=hashlib.sha256(source.read_bytes()).hexdigest()
+source=ROOT/'CuePhys/Resources/ModelTrial20261010_TaiQiuZhuo.usdz';source_sha=hashlib.sha256(source.read_bytes()).hexdigest()
 bpy.ops.wm.usd_import(filepath=str(source),import_textures_mode='IMPORT_PACK')
-o=bpy.data.objects['Plane_025']
+cue_meshes=[o for o in bpy.data.objects if o.type=='MESH' and any(m and m.name=='White_Wood' for m in o.data.materials)]
+assert len(cue_meshes)==1, 'Expected one cue mesh from the current production table'
+o=cue_meshes[0]
 for other in list(bpy.data.objects):
  if other!=o:bpy.data.objects.remove(other,do_unlink=True)
 original=o.data.copy();positions=[tuple(v.co) for v in original.vertices]

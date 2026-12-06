@@ -241,7 +241,7 @@ struct BTShotInstrumentColumn: View {
                     precisionScale.resetTiming()
                     powerAdjustment = PowerDragAdjustment(velocity: velocity, range: range)
                     haptic.prepare()
-                    if UserPreferences.shared.soundEffectsEnabled { ShotSoundBank.shared.prepare() }
+                    if UserPreferences.shared.soundEffectsEnabled { ShotSoundBank.shared.warmUp() }
                     onPowerDragBegan?()
                 }
                 let time = g.time.timeIntervalSinceReferenceDate

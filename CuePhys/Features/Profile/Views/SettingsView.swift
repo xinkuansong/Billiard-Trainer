@@ -1,6 +1,18 @@
 import SwiftUI
 
 struct SettingsView: View {
+    enum Page: String {
+        case general = "通用设置"
+        case data = "数据管理"
+        case account = "账号安全"
+    }
+
+    let page: Page
+
+    init(page: Page = .general) {
+        self.page = page
+    }
+
     @ObservedObject private var prefs = UserPreferences.shared
     @ObservedObject private var tablePreferences = TablePreferencesStore.shared
     @State private var transparencyDraft = 0.5
@@ -27,19 +39,23 @@ struct SettingsView: View {
 
             ScrollView {
                 VStack(spacing: Spacing.lg) {
-                    practiceDisplaySection
-                    trainingAidSection
-                    appearanceSection
-                    frameRateSection
-                    soundSection
-                    #if DEBUG && targetEnvironment(simulator)
-                    simulatorDebugSection
-                    #endif
-                    equipmentSection
-                    dailyClearanceSection
-                    dataSection
-                    if authState.isLoggedIn {
-                        accountSection
+                    switch page {
+                    case .general:
+                        displaySection
+                        soundSection
+                        equipmentSection
+                        practiceDisplaySection
+                        trainingAidSection
+                        dailyClearanceSection
+                        #if DEBUG && targetEnvironment(simulator)
+                        simulatorDebugSection
+                        #endif
+                    case .data:
+                        dataSection
+                    case .account:
+                        if authState.isLoggedIn {
+                            accountSection
+                        }
                     }
                 }
                 .frame(maxWidth: 640)
@@ -48,34 +64,36 @@ struct SettingsView: View {
                 .padding(.top, Spacing.sm)
                 .padding(.bottom, Spacing.xxxl)
             }
-            .accessibilityIdentifier("settings.content")
+            .accessibilityIdentifier(page == .general ? "settings.content" : page == .data ? "settings.data.content" : "settings.account.content")
             .accessibilityValue(colorScheme == .dark ? "dark" : "light")
         }
-        .navigationTitle("通用设置")
+        .navigationTitle(page.rawValue)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .task {
-            cacheSize = calculateCacheSize()
+            if page == .data { cacheSize = calculateCacheSize() }
             transparencyDraft = tablePreferences.general[.transparency]
         }
         .onChange(of: tablePreferences.revision) { _, _ in
             if !editingTransparency { transparencyDraft = tablePreferences.general[.transparency] }
         }
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Section("统一应用到相关页面") {
-                        ForEach(TablePreferenceField.allCases, id: \.self) { field in
-                            Button(field.title + " · " + preferenceLabel(field)) {
-                                applyPreference(field, tablePreferences.general[field])
+            if page == .general {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Section("统一应用到相关页面") {
+                            ForEach(TablePreferenceField.allCases, id: \.self) { field in
+                                Button(field.title + " · " + preferenceLabel(field)) {
+                                    applyPreference(field, tablePreferences.general[field])
+                                }
                             }
                         }
+                    } label: {
+                        Image(systemName: "ellipsis")
                     }
-                } label: {
-                    Image(systemName: "ellipsis")
+                    .accessibilityLabel("统一应用设置")
+                    .accessibilityIdentifier("settings.reapply")
                 }
-                .accessibilityLabel("统一应用设置")
-                .accessibilityIdentifier("settings.reapply")
             }
         }
         // F-OV-02: destructive clear/delete → confirmationDialog (cancel first).
@@ -131,61 +149,63 @@ struct SettingsView: View {
 
     // MARK: - Appearance
 
-    private var appearanceSection: some View {
+    private var displaySection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("外观")
-                .font(.btSubheadlineMedium)
-                .foregroundStyle(.btTextSecondary)
-                .padding(.leading, Spacing.xs)
-
-            BTTogglePillGroup(
-                options: AppearanceMode.allCases,
-                selected: $prefs.appearanceMode
-            ) { $0.displayName }
+            sectionHeading("显示")
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    Text("外观").font(.btBody).foregroundStyle(.btText)
+                    BTTogglePillGroup(options: AppearanceMode.allCases,
+                                      selected: $prefs.appearanceMode) { $0.displayName }
+                }
+                .padding(Spacing.lg)
+                equipmentDivider
+                VStack(alignment: .leading, spacing: Spacing.md) {
+                    Text("帧率").font(.btBody).foregroundStyle(.btText)
+                    BTTogglePillGroup(options: RenderFrameRate.allCases,
+                                      selected: $prefs.renderFrameRate) { $0.displayName }
+                        .accessibilityIdentifier("settings.frameRate")
+                    Text("用于球桌画面，默认 60 帧。更高帧率更流畅，也更耗电；实际表现受设备与运行状态影响。")
+                        .font(.btFootnote)
+                        .foregroundStyle(.btTextSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(Spacing.lg)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.md))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var frameRateSection: some View {
-        VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("球桌帧率")
-                .font(.btSubheadlineMedium)
-                .foregroundStyle(.btTextSecondary)
-                .padding(.leading, Spacing.xs)
-            BTTogglePillGroup(options: RenderFrameRate.allCases,
-                              selected: $prefs.renderFrameRate) { $0.displayName }
-                .accessibilityIdentifier("settings.frameRate")
-            Text("默认 60 帧。更高帧率更流畅，也更耗电；实际帧率受屏幕、温度和低电量模式影响。静止时自动减少重绘。")
-                .font(.btFootnote)
-                .foregroundStyle(.btTextSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, Spacing.xs)
-        }
+    private func sectionHeading(_ title: String) -> some View {
+        Text(title)
+            .font(.btSubheadlineMedium)
+            .foregroundStyle(.btTextSecondary)
+            .padding(.leading, Spacing.xs)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private var equipmentSection: some View {
-        VStack(spacing: 0) {
-            equipmentLink("球房风格", value: prefs.roomStyle.displayName,
-                          identifier: "settings.roomStyle") { RoomStyleSelectionView() }
-            equipmentDivider
-            equipmentLink("球桌风格", value: prefs.tableStyle.displayName,
-                          identifier: "settings.tableStyle") { TableStyleSelectionView() }
-            equipmentDivider
-            equipmentLink("台呢颜色", value: prefs.clothColor.displayName,
-                          identifier: "settings.clothColor") { ClothColorSelectionView() }
-            equipmentDivider
-            equipmentLink("球贴纸", value: prefs.ballStickerStyle.displayName,
-                          identifier: "settings.ballSticker.open") { BallStickerSettingsView() }
-            equipmentDivider
-            equipmentLink("球杆外观", value: prefs.cueStyle.displayName,
-                          identifier: "settings.cueStyle.open") { CueStyleSettingsView() }
-            equipmentDivider
-            Toggle("显示颗星参考点", isOn: $prefs.showsTableSights)
-                .font(.btBody).foregroundStyle(.btText).tint(.btPrimary)
-                .padding(Spacing.lg)
-                .accessibilityIdentifier("settings.tableSights")
+        VStack(alignment: .leading, spacing: Spacing.md) {
+            sectionHeading("球房与装备")
+            VStack(spacing: 0) {
+                equipmentLink("球房风格", value: prefs.roomStyle.displayName,
+                              identifier: "settings.roomStyle") { RoomStyleSelectionView() }
+                equipmentDivider
+                equipmentLink("球桌风格", value: prefs.tableStyle.displayName,
+                              identifier: "settings.tableStyle") { TableStyleSelectionView() }
+                equipmentDivider
+                equipmentLink("台呢颜色", value: prefs.clothColor.displayName,
+                              identifier: "settings.clothColor") { ClothColorSelectionView() }
+                equipmentDivider
+                equipmentLink("球贴纸", value: prefs.ballStickerStyle.displayName,
+                              identifier: "settings.ballSticker.open") { BallStickerSettingsView() }
+                equipmentDivider
+                equipmentLink("球杆外观", value: prefs.cueStyle.displayName,
+                              identifier: "settings.cueStyle.open") { CueStyleSettingsView() }
+            }
+            .background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.md))
         }
-        .background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.md))
     }
 
     private var equipmentDivider: some View { Divider().padding(.leading, Spacing.lg) }
@@ -322,7 +342,7 @@ struct SettingsView: View {
 
     private var practiceDisplaySection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("练习显示").font(.btSubheadlineMedium).foregroundStyle(.btTextSecondary)
+            sectionHeading("练习显示")
             VStack(alignment: .leading, spacing: Spacing.md) {
                 HStack {
                     Text("默认视图").font(.btBody)
@@ -363,6 +383,9 @@ struct SettingsView: View {
                 .buttonStyle(.plain).accessibilityIdentifier("settings.trajectory")
                 Divider()
                 Toggle("3D 显示轨迹", isOn: generalToggle(.shows3DTrajectory)).accessibilityIdentifier("settings.trajectory3D")
+                Divider()
+                Toggle("显示颗星参考点", isOn: $prefs.showsTableSights)
+                    .accessibilityIdentifier("settings.tableSights")
             }
             .font(.btBody).foregroundStyle(.btText).tint(.btPrimary)
             .padding(Spacing.lg).background(Color.btBGSecondary)
@@ -372,42 +395,29 @@ struct SettingsView: View {
 
     private var trainingAidSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("击球辅助")
-                .font(.btSubheadlineMedium)
-                .foregroundStyle(.btTextSecondary)
-                .padding(.leading, Spacing.xs)
-
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Toggle(isOn: generalToggle(.separation)) {
-                    Text("显示 90° 分离角辅助线")
-                        .font(.btBody)
-                        .foregroundStyle(.btText)
+            sectionHeading("击球辅助")
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Toggle("显示 90° 分离角辅助线", isOn: generalToggle(.separation))
+                    Text("在支持的练习页显示分离角参考线，不改变教学图谱本身的轨迹。")
+                        .font(.btCaption)
+                        .foregroundStyle(.btTextSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .tint(.btPrimary)
-                Text("在支持的练习页显示分离角参考线，不改变教学图谱本身的轨迹。")
-                    .font(.btCaption)
-                    .foregroundStyle(.btTextTertiary)
+                .padding(Spacing.lg)
+                equipmentDivider
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Toggle("运杆演示", isOn: generalToggle(.rehearsal))
+                        .accessibilityIdentifier("settings.cueRehearsal")
+                    Text("击球前试运一次，展示完整准备节奏。")
+                        .font(.btCaption)
+                        .foregroundStyle(.btTextSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(Spacing.lg)
             }
-            .padding(.horizontal, Spacing.lg)
-            .padding(.vertical, Spacing.md)
-            .background(Color.btBGSecondary)
-            .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
-
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Toggle("运杆演示", isOn: generalToggle(.rehearsal))
-                    .font(.btBody)
-                    .foregroundStyle(.btText)
-                    .tint(.btPrimary)
-                    .accessibilityIdentifier("settings.cueRehearsal")
-                Text("击球前试运一次，展示完整准备节奏。")
-                    .font(.btCaption)
-                    .foregroundStyle(.btTextSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.horizontal, Spacing.lg)
-            .padding(.vertical, Spacing.md)
-            .background(Color.btBGSecondary)
-            .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
+            .font(.btBody).foregroundStyle(.btText).tint(.btPrimary)
+            .background(Color.btBGSecondary, in: RoundedRectangle(cornerRadius: BTRadius.md))
         }
     }
 

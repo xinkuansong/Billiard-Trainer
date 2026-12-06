@@ -39,28 +39,7 @@ struct TrainingStatisticsAccumulator: Sendable {
          range: TrainingStatisticsRange, calendar: Calendar, categoryMapping: [String: String]) {
         self.ownerKey = ownerKey; self.start = start; self.previousStart = previousStart
         self.now = now; self.range = range; self.calendar = calendar; self.categoryMapping = categoryMapping
-        let today = calendar.startOfDay(for: now)
-        let intervals: [DateInterval]
-        switch range {
-        case .week:
-            intervals = (0..<7).reversed().compactMap { offset in
-                guard let begin = calendar.date(byAdding: .day, value: -offset, to: today),
-                      let end = calendar.date(byAdding: .day, value: 1, to: begin) else { return nil }
-                return DateInterval(start: begin, end: end)
-            }
-        case .month:
-            intervals = (0..<4).reversed().compactMap { offset in
-                guard let last = calendar.date(byAdding: .day, value: -offset * 7, to: today),
-                      let begin = calendar.date(byAdding: .day, value: -6, to: last),
-                      let end = calendar.date(byAdding: .day, value: 1, to: last) else { return nil }
-                return DateInterval(start: begin, end: end)
-            }
-        case .year:
-            intervals = (0..<12).reversed().compactMap { offset in
-                guard let date = calendar.date(byAdding: .month, value: -offset, to: now) else { return nil }
-                return calendar.dateInterval(of: .month, for: date)
-            }
-        }
+        let intervals = TrainingStatisticsBuckets.intervals(start: start, now: now, range: range, calendar: calendar)
         self.intervals = intervals
         self.bars = Array(repeating: 0, count: intervals.count)
     }
@@ -69,7 +48,7 @@ struct TrainingStatisticsAccumulator: Sendable {
         guard row.key.ownerKey == ownerKey else { return }
         hasTraining = hasTraining || row.countsTowardGoal
         let date = row.reportingDate.resolved(timeZone: calendar.timeZone)
-        let current = date >= start
+        let current = date >= start && date < TrainingStatisticsBuckets.end(now: now, calendar: calendar)
         let previous = date >= previousStart && date < start
         if previous && row.countsTowardGoal { previousMinutes += row.durationMinutes }
         guard current || previous else { return }
@@ -139,5 +118,41 @@ struct TrainingStatisticsAccumulator: Sendable {
                 .sorted { $0.days == $1.days ? DrillCategory.precedesInReportingOrder($0.category, $1.category) : $0.days > $1.days }.prefix(3)),
             durationBars: intervals.indices.map { .init(start: intervals[$0].start, end: intervals[$0].end, minutes: bars[$0]) },
             categoryScores: scores, categoryComparisons: comparisons)
+    }
+}
+
+/// Half-open buckets cover the complete declared range, including partial first/last buckets.
+enum TrainingStatisticsBuckets {
+    static func end(now: Date, calendar: Calendar) -> Date {
+        let today = calendar.startOfDay(for: now)
+        return calendar.date(byAdding: .day, value: 1, to: today) ?? now
+    }
+
+    static func intervals(start: Date, now: Date, range: TrainingStatisticsRange,
+                          calendar: Calendar) -> [DateInterval] {
+        let end = end(now: now, calendar: calendar)
+        guard start < end else { return [] }
+        var result: [DateInterval] = []
+        if range == .month {
+            var cursor = end
+            while cursor > start {
+                guard let previous = calendar.date(byAdding: .day, value: -7, to: cursor), previous < cursor else { break }
+                let begin = max(start, previous)
+                result.append(DateInterval(start: begin, end: cursor))
+                cursor = begin
+            }
+            return result.reversed()
+        }
+        var cursor = start
+        while cursor < end {
+            let next = range == .year
+                ? calendar.dateInterval(of: .month, for: cursor)?.end
+                : calendar.date(byAdding: .day, value: 1, to: cursor)
+            guard let next, next > cursor else { break }
+            let limit = min(end, next)
+            result.append(DateInterval(start: cursor, end: limit))
+            cursor = limit
+        }
+        return result
     }
 }

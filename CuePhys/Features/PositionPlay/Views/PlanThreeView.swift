@@ -34,7 +34,7 @@ struct PlanThreeView: View {
             if DailyLayoutProbe.enabled {
                 Color.clear.frame(width: 1, height: 1).allowsHitTesting(false)
                     .accessibilityElement().accessibilityIdentifier("planthree.layoutState")
-                    .accessibilityValue("target=\(vm.ball1Key ?? "none") second=\(vm.ball2Key ?? "none") third=\(vm.ball3Key ?? "none") pocket=\(vm.pocket1Index) secondPocket=\(vm.pocket2Index) armed=\(vm.armedRole?.rawValue ?? -1) tool=\(vm.activeTool) constraint=\(String(describing: vm.draft)) solutions=\(vm.solutions.count) index=\(vm.currentIndex) adjusted=\(vm.isSolutionAdjusted) spinX=\(vm.spinX) spinY=\(vm.spinY) velocity=\(vm.velocity) rings=\(vm.scene.rootNode.childNodes.filter { $0.name?.hasPrefix("planthree.roleRing.") == true }.count) recommended=\(vm.recommendedRegion != nil) break=\(vm.isBreakMode)")
+                    .accessibilityValue(Text(verbatim: "target=\(vm.ball1Key ?? "none") second=\(vm.ball2Key ?? "none") third=\(vm.ball3Key ?? "none") pocket=\(vm.pocket1Index) secondPocket=\(vm.pocket2Index) armed=\(vm.armedRole?.rawValue ?? -1) tool=\(vm.activeTool) constraint=\(String(describing: vm.draft)) solutions=\(vm.solutions.count) index=\(vm.currentIndex) adjusted=\(vm.isSolutionAdjusted) spinX=\(vm.spinX) spinY=\(vm.spinY) velocity=\(vm.velocity) rings=\(vm.scene.rootNode.childNodes.filter { $0.name?.hasPrefix("planthree.roleRing.") == true }.count) recommended=\(vm.recommendedRegion != nil) break=\(vm.isBreakMode)"))
             }
         }
         #endif

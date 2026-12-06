@@ -3,6 +3,13 @@ import SwiftUI
 // MARK: - Color tokens（用于 Color(...) 调用场景）
 
 extension Color {
+    static let btGenderMale = Color(uiColor: .systemBlue)
+    static let btGenderFemale = Color(uiColor: .systemPink)
+    static let btFavorite = Color(uiColor: .systemPink)
+    static let btProfileInformation = Color("btOverviewDuration")
+    static let btProfileSecurity = Color("btProfileSecurity")
+    static let btProfileSettings = Color("btProfileSettings")
+    static let btProfileAbout = Color("btProfileAbout")
     static let btPracticeBadgeBackground = Color("btPracticeBadgeBackground")
     static let btPracticeBadgeForeground = Color("btPracticeBadgeForeground")
     static let btJournalPaper = Color("btJournalPaper")
@@ -60,6 +67,7 @@ extension Color {
 // MARK: - ShapeStyle extensions（使 .btXxx 在 foregroundStyle / background 上下文中可用）
 
 extension ShapeStyle where Self == Color {
+    static var btFavorite: Color { Color.btFavorite }
     static var btPrimary:       Color { Color("btPrimary") }
     static var btPrimaryMuted:  Color { Color("btPrimaryMuted") }
     static var btAccent:        Color { Color("btAccent") }

@@ -495,12 +495,11 @@ final class BreakFlowRunner: ObservableObject {
             if let action = playback.action(for: node, ballName: key, removeOnPocket: false, breakSpinTail: tail) {
                 if tail != nil {
                     finishesWithSpin = true
-                    node.runAction(action) { [weak self] in
-                        Task { @MainActor in
-                            guard let self, self.breakGeneration == generation else { return }
-                            self.finishBreak(result)
-                        }
+                    let finish: @MainActor @Sendable () -> Void = { [weak self] in
+                        guard let self, self.breakGeneration == generation else { return }
+                        self.finishBreak(result)
                     }
+                    node.runAction(action) { Task { @MainActor in finish() } }
                 } else {
                     node.runAction(action)
                 }

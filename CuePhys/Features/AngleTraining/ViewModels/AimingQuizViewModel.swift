@@ -64,7 +64,6 @@ final class AimingQuizViewModel: TeachingCameraHost {
         let direction = SCNVector3(target.position.x - cue.position.x, 0, target.position.z - cue.position.z)
         return direction.length() > 0.000001 ? direction.normalized() : nil
     }
-    private var pocketMarkers: [SCNNode] = []
     private var resultNodes: [SCNNode] = []
 
     /// Set by the owning view to tag results as "scene2D" or "scene3D"
@@ -174,7 +173,7 @@ final class AimingQuizViewModel: TeachingCameraHost {
         scene.configureShotAwareCamera()
         scene.setupScene(enhancedRendering: enhanced, mobileRendering: mobileRendering)
         scene.setupVisualizationNodes(usesTrainingAssistStyle: true)
-        pocketMarkers = scene.addPocketMarkers()
+        _ = scene.addPocketMarkers()
 
         configureTeachingCamera(policy: .p01Replayable)
         scene.setCameraMode(initialCameraMode, animated: false)
@@ -379,12 +378,9 @@ final class AimingQuizViewModel: TeachingCameraHost {
         // `AngleSceneCalculator.pocketPositions` (set by `AngleCalculator`),
         // so no label-based lookup is needed.
         selectedPocketIndex = question.pocketIndex
-        for (i, marker) in pocketMarkers.enumerated() {
-            scene.setPocketHighlight(marker, style: i == question.pocketIndex ? .selected : .viable,
-                                     confirmsSelection: false)
-        }
+        scene.setPracticePocketRoles(current: question.pocketIndex, next: nil)
         // A new question is an event even when its pocket matches the previous one.
-        scene.confirmPocketSelection(at: question.pocketIndex)
+        scene.confirmRolePocketSelection(at: question.pocketIndex)
 
         showResult = false
         userInput = ""

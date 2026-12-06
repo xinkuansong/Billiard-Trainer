@@ -1,6 +1,25 @@
 import XCTest
 
 final class TableStyleUITests: XCTestCase {
+    func testClothWordmarkOnDailyClearanceTable() throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let app = XCUIApplication.launchClean(extraArgs: ["-deeplink.dailyClearance",
+            "-dailyClearance.resetState", "-forcePremium", "-tableStyle.v1", "charcoal", "-clothColor.v1", "green"])
+        XCTAssertTrue(app.buttons["dailyClearance.back"].waitForExistence(timeout:20))
+        setCameraMode("2D", in:app)
+        attach("cloth-daily-2d")
+        setCameraMode("3D", in:app)
+        let observe = app.buttons["shotCamera.thirdPerson"]
+        XCTAssertTrue(observe.waitForExistence(timeout:10)); observe.tap()
+        XCTAssertEqual(observe.value as? String, "已选中")
+        attach("cloth-daily-3d")
+        let topDown = app.buttons["shotCamera.temporaryTopDown"]
+        XCTAssertTrue(topDown.waitForExistence(timeout:5)); topDown.tap()
+        XCTAssertEqual(topDown.value as? String, "已选中")
+        attach("cloth-daily-temporary-top")
+    }
+
     func testSelectPersistPreviewAndTrainingPages() throws {
         continueAfterFailure = false
         let app = XCUIApplication.launchClean(extraArgs: ["-v51.followSystemAppearance", "-v50.inMemoryStore", "-v53.authenticatedProfileFixture", "-forcePremium", "-deeplink.settings"])

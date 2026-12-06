@@ -33,7 +33,7 @@ enum PocketToleranceGeometry {
         let cached = useTable ? DefensePipeTable.shared?.window(target, pocket: pocket) : nil
         let raw = cached ?? AngleSceneCalculator.defenseCleanWindow(target, pocketIndex: pocket, stepDegrees: 0.025)
         guard let intervals = raw["intervals"] as? [[String: Any]],
-              let base = raw["baseRadians"] as? Double,
+              raw["baseRadians"] is Double,
               !(raw["edgeStates"] as? [Bool] ?? []).contains(true) else { return .unavailable }
         guard !intervals.isEmpty else { return .noStraightWindow }
         // Two visible edges can truthfully describe only one connected window.

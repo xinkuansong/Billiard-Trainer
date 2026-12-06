@@ -35,11 +35,37 @@ struct AccuracyPreparedRound {
             guard let tip = tips[board.id] else { throw TrainingQuestionBank.Failure.invalid("Missing feasible tip") }
             return .init(board: board, selectedTip: tip)
         }
+        #if DEBUG && targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("-accuracy.answerReviewFixture") {
+            return try reviewFixture(replacing: questions, fingerprint: bank.sourceFingerprint)
+        }
+        #endif
         // Sampling stays within the selected conditions; no category ratios are imposed.
         return .init(fingerprint: bank.sourceFingerprint, questions: questions,
                      reusedPool: reused)
     }
 }
+
+#if DEBUG && targetEnvironment(simulator)
+extension AccuracyPreparedRound {
+    /// A deterministic geometric board for native UI verification. Results still
+    /// come from the ordinary strike, predictor, judgement and playback pipeline.
+    static func reviewFixture(replacing questions: [AccuracyPracticeQuestion], fingerprint: String) throws -> Self {
+        let cue = SCNVector3(0.50, 0, -0.48), target = SCNVector3(0.98, 0, -0.48)
+        let pocket = 1
+        let aim = AngleSceneCalculator.effectivePocketAimPoint(targetBall: target, pocketIndex: pocket, surfaceY: 0)
+        let board = TrainingBankBoard(gridID: "accuracy-review-ui-fixture", seed: 2,
+            cue: cue, target: target, aim: aim, pocket: pocket,
+            angle: AngleSceneCalculator.cutAngle(cueBall: cue, targetBall: target, pocket: aim), side: 1,
+            cueBand: .short, pocketBand: .short, combinationID: "ui-fixture",
+            qualification: "test-only-geometric-board", generationAngle: 0)
+        var questions = questions
+        guard !questions.isEmpty else { throw TrainingQuestionBank.Failure.invalid("Missing fixture round") }
+        questions[0] = .init(board: board, selectedTip: .center)
+        return .init(fingerprint: fingerprint, questions: questions)
+    }
+}
+#endif
 
 @MainActor
 final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
@@ -50,7 +76,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
     private let initialView3D: Bool
     @Published private(set) var record: AccuracyPracticeRecord?
     @Published private(set) var phase: Phase = .loading {
-        didSet { updateTeachingStrokeCamera(locked: isBusy) }
+        didSet { checkpointTime(); updateTeachingStrokeCamera(locked: isBusy) }
     }
     @Published var message: String?
     @Published private(set) var recoveryIssue: PracticeRecoveryIssue?
@@ -62,8 +88,12 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
     @Published var topDownSelectionChanged = false
     private var repository: LocalAccuracyPracticeRepository?
     private var builtScene = false
-    private var pocketMarkers: [SCNNode] = []
-    private var highlightedQuestionID: UUID?
+    private let uptime: () -> TimeInterval
+    private var activityClock = PracticeActivityClock()
+    private var pageVisible = false
+    private var applicationActive = true
+    private var editingLayout = false
+    private var acknowledgedQuestionID: UUID?
     private lazy var writes = TrainingPracticeWriteQueue { [weak self] in
         guard let self else { return }
         self.objectWillChange.send()
@@ -102,7 +132,9 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
     private var recordedShot: RecordedShot?
     private var replayReturn: (phase: Phase, cue: BallDisplay, target: BallDisplay, rails: PocketRailSnapshot)?
     private var replayCamera = ShotReplayCamera()
-    @Published private(set) var isReplaying = false
+    @Published private(set) var isReplaying = false {
+        didSet { checkpointTime() }
+    }
     @Published private(set) var isRetrying = false
     private var practiceAttempt: AccuracyPracticeAttempt?
     private var aimLine: SCNNode?
@@ -112,7 +144,9 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
     }
     private var settingsReturnPhase: Phase?
 
-    init(is3D: Bool, limiter: AngleUsageLimiter = .accuracyTraining) {
+    init(is3D: Bool, limiter: AngleUsageLimiter = .accuracyTraining,
+         uptime: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
+        self.uptime = uptime
         self.limiter = limiter; initialView3D = is3D
         cameraMode = is3D ? .perspective3D : .topDown2D
     }
@@ -120,6 +154,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
     var preferencePage: TablePreferencePage { is3D ? .accuracy3D : .accuracy2D }
     var title: String { TrainingProject.accuracy.title }
     @discardableResult func switchTrainingView(to is3D: Bool) -> Bool {
+        checkpointTime()
         guard !isBusy, !temporaryTopDownActive, !cameraTransitionBusy, var next = record else { return false }
         if let repository, !repository.hasTrainingWriteAccess {
             let page = preferencePage
@@ -218,15 +253,68 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         }
     }
     var outcomeText: String {
-        guard let result = (isRetrying ? practiceAttempt : record?.currentAttempt)?.result else { return "" }
+        guard let question = record?.current,
+              let result = (isRetrying ? practiceAttempt : record?.currentAttempt)?.result else { return "" }
         switch result.outcome {
-        case .success: return "完成：指定袋进球"
+        case .success: return "完成：\(Int(question.board.angle.rounded()))度"
         case .missed: return "未进指定袋"
         case .wrongPocket: return "进错袋口"
         case .scratch: return "母球落袋"
         case .indirect: return "本题需要直接进袋"
         case .technicalFailure: return "本杆计算未完成，未计入成绩"
         }
+    }
+    private var displayedResult: AccuracyPracticeAttempt.Result? {
+        (isRetrying ? practiceAttempt : record?.currentAttempt)?.result
+    }
+    var showsStandardAnswer: Bool {
+        phase == .result && !isReplaying && displayedResult?.outcome == .success
+    }
+
+    func applyReviewPreferences(_ preferences: TablePreferenceSnapshot) {
+        scene.tablePreferences = preferences
+        if let style = preferences.ghostBallStyle { scene.ghostBallStyle = style }
+        if showsStandardAnswer {
+            redrawStandardAnswer()
+            topDownContentRevision += 1
+        }
+    }
+
+    private func redrawStandardAnswer() {
+        guard showsStandardAnswer, let question = record?.current else { return }
+        let y = scene.surfaceY + BallPhysics.radius
+        let board = question.board
+        let lines = scene.tablePreferences?.accuracyReviewLines ?? .init()
+        scene.updateVisualization(
+            cueBall: SCNVector3(board.cue.x, y, board.cue.z),
+            targetBall: SCNVector3(board.target.x, y, board.target.z),
+            pocket: SCNVector3(board.effectiveAim.x, y, board.effectiveAim.z),
+            showAngleAnnotations: false, showOverlapMarkers: false, showLineLabels: false,
+            showStrikeLine: lines.aim, showPocketLine: lines.pocket,
+            pocketLineExtent: .targetBall)
+    }
+
+    /// Review restores only the presentation. The player's frozen/draft input
+    /// and the scored final positions remain untouched for retry and history.
+    private func presentResult() {
+        scene.hideAllVisualization(); scene.hideCueStick()
+        aimLine?.removeFromParentNode(); centerReferenceLine?.removeFromParentNode()
+        closeupSnapshot = nil; closeupWasNear = false
+        if showsStandardAnswer, let question = record?.current {
+            scene.railInventory.clear()
+            let y = scene.surfaceY + BallPhysics.radius
+            scene.applyBallLayout(cueBallPosition: SCNVector3(question.board.cue.x, y, question.board.cue.z),
+                targetBallNumber: question.ballNumber,
+                targetPosition: SCNVector3(question.board.target.x, y, question.board.target.z))
+            if let shot = recordedShot, shot.questionID == question.id {
+                scene.restoreBallPoses(shot.poses)
+            }
+            redrawStandardAnswer()
+        } else {
+            showSavedFinalPositions()
+        }
+        topDownContentRevision += 1
+        refreshObservationCameraContext()
     }
     func attach(context: ModelContext) {
         attach(repository: LocalAccuracyPracticeRepository(context: context))
@@ -275,6 +363,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         }
     }
     func start(_ configuration: SceneTrainingConfiguration, prepared: AccuracyPreparedRound) {
+        checkpointTime()
         if let repository, !repository.hasTrainingWriteAccess {
             submitWrite { [weak self] in guard let self else { return }; self.start(configuration, prepared: prepared) }; return
         }
@@ -298,7 +387,18 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
             }
             if let id = record?.current?.id { limiter.release(questionID: id) }
             invalidate()
+            activityClock = PracticeActivityClock()
             record = next; lastPrediction = nil; recordedShot = nil; isRetrying = false; practiceAttempt = nil; phase = .aiming; message = nil; recoveryIssue = nil; settingsReturnPhase = nil
+            #if DEBUG && targetEnvironment(simulator)
+            if ProcessInfo.processInfo.arguments.contains("-accuracy.answerReviewFixture"),
+               first.board.id == "accuracy-review-ui-fixture" {
+                let ghost = AngleSceneCalculator.ghostBallPosition(targetBall: first.board.target.vector,
+                    pocket: first.board.effectiveAim.vector, ballRadius: BallPhysics.radius)
+                let dx = ghost.x - first.board.cue.x, dz = ghost.z - first.board.cue.z
+                record?.draftDirection = .init(SCNVector3(dx / hypot(dx, dz), 0, dz / hypot(dx, dz)))
+                record?.draftVelocity = 1.8
+            }
+            #endif
             if builtScene { installQuestion() }
         } catch {
             PracticeRecoveryDiagnostics.record(error, stage: "accuracy.start")
@@ -314,9 +414,10 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         scene.configureShotAwareCamera()
         scene.setupScene(enhancedRendering: false)
         scene.setupVisualizationNodes()
-        pocketMarkers = scene.addPocketMarkers()
+        _ = scene.addPocketMarkers()
         configureTeachingCamera(policy: .p01Replayable)
         installQuestion()
+        resumeTeachingActivity()
     }
     private func installQuestion() {
         guard let question = record?.current else { return }
@@ -330,17 +431,15 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         let y = scene.surfaceY + BallPhysics.radius
         scene.applyBallLayout(cueBallPosition: SCNVector3(question.board.cue.x, y, question.board.cue.z),
             targetBallNumber: question.ballNumber, targetPosition: SCNVector3(question.board.target.x, y, question.board.target.z))
-        for (index, marker) in pocketMarkers.enumerated() {
-            scene.setPocketHighlight(marker, style: index == selectedPocketIndex ? .selected : .viable, confirmsSelection: false)
-        }
-        if highlightedQuestionID != question.id {
-            highlightedQuestionID = question.id
-            scene.confirmPocketSelection(at: selectedPocketIndex)
+        scene.setPracticePocketRoles(current: selectedPocketIndex, next: nil)
+        if acknowledgedQuestionID != question.id {
+            acknowledgedQuestionID = question.id
+            scene.confirmRolePocketSelection(at: selectedPocketIndex)
         }
         topDownContentRevision += 1
         if isRetrying { phase = .aiming; redrawAim() }
         else if record?.currentAttempt?.result?.countsAsAttempt == true {
-            showSavedFinalPositions(); phase = .result
+            phase = .result; presentResult()
         } else if record?.currentAttempt != nil {
             phase = .result
             if record?.currentAttempt?.result == nil {
@@ -400,6 +499,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         scheduleDraftSave()
     }
     func strike() {
+        checkpointTime()
         if let repository, !repository.hasTrainingWriteAccess {
             submitWrite { [weak self] in guard let self else { return }; self.strike() }; return
         }
@@ -531,6 +631,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         scene.cameraRig?.finishOrdinaryShotCamera()
         scene.railInventory.finishPlayback()
         phase = .result; scene.hideCueStick()
+        presentResult()
     }
     /// Restore the original layout with the most recent strike's aim, power and tip.
     /// The persisted first attempt remains the scoring source.
@@ -544,7 +645,6 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
             record?.draftTip = attempt.fixedTip
         }
         installQuestion()
-        if phase == .aiming { scene.remindTargetPocket(at: selectedPocketIndex) }
     }
     /// Replay the recorded trajectory without submitting, judging or saving another attempt.
     func replayLastShot() {
@@ -561,6 +661,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         guard isReplaying else { return }
         invalidate()
         if phase == .aiming { redrawAim() }
+        else if phase == .result { redrawStandardAnswer() }
     }
     private func restoreReplay() {
         guard let state = replayReturn else { return }
@@ -582,6 +683,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         else { phase = .result }
     }
     func next() {
+        checkpointTime()
         if let repository, !repository.hasTrainingWriteAccess {
             submitWrite { [weak self] in guard let self else { return }; self.next() }; return
         }
@@ -608,6 +710,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         }
     }
     func finish() {
+        checkpointTime()
         if let repository, !repository.hasTrainingWriteAccess {
             submitWrite { [weak self] in guard let self else { return }; self.finish() }; return
         }
@@ -617,12 +720,14 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         do {
             try repository?.save(next)
             if next.currentAttempt?.result?.countsAsAttempt != true, let id = next.current?.id { limiter.release(questionID: id) }
+            activityClock = PracticeActivityClock()
             invalidate(); record = next; phase = .summary
         } catch { PracticeRecoveryDiagnostics.record(error,stage:"accuracy.finish"); message = "练习未能保存，请重试结束。" }
     }
     func reviewLastQuestion() {
         guard phase == .summary, record?.currentAttempt?.result?.countsAsAttempt == true else { return }
         phase = .result
+        redrawStandardAnswer()
     }
     func openSettings() {
         guard !isBusy else { return }
@@ -632,11 +737,12 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
     @discardableResult func cancelSettings() -> Bool {
         guard let previous = settingsReturnPhase else { return false }
         phase = previous; settingsReturnPhase = nil
+        if phase == .result { redrawStandardAnswer() }
         return true
     }
     private func showSavedFinalPositions() {
         scene.setFreeAimPreviewLine(nil); scene.hideCueStick()
-        guard let result = record?.currentAttempt?.result else { return }
+        guard let result = displayedResult else { return }
         for (node, name) in [(scene.cueBallNode, ShotInput.cueBallName), (targetNode, ShotInput.targetBallName)] {
             if let point = result.finalPositions[name] { node?.position = SCNVector3(point.x, scene.surfaceY + BallPhysics.radius, point.z) }
             node?.isHidden = result.pocketedBalls.contains(name)
@@ -645,6 +751,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
     @discardableResult private func save(blocksInteraction: Bool = true) -> Bool {
         // Rejected restoration is read-only until the user explicitly starts anew.
         guard !(phase == .settings && recoveryIssue != nil && settingsReturnPhase == nil) else { return false }
+        checkpointTime()
         draftSave?.cancel()
         if is3D, !temporaryTopDownActive { record?.viewBookmark = scene.cameraRig?.trainingBookmark() }
         guard let record, let repository else { return false }
@@ -654,7 +761,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
             // page closes. Queued navigation/actions must not retain its scene.
             writes.submit(using: repository, blocksInteraction: blocksInteraction,
                 isCurrent: { [weak self] in self == nil || self?.generation == token }) { [weak self] in
-                if let self { _ = self.save() }
+                if let self { _ = self.save(blocksInteraction: blocksInteraction) }
                 else {
                     do { try repository.save(record) }
                     catch { PracticeRecoveryDiagnostics.record(error, stage: "practice.finalCheckpoint") }
@@ -709,6 +816,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         closeupSnapshot = nil; closeupWasNear = false
         aimLine?.removeFromParentNode()
         centerReferenceLine?.removeFromParentNode()
+        scene.hideAllVisualization()
         scene.rootNode.removeAction(forKey: "accuracy.clock")
         scene.cueBallNode?.removeAction(forKey: "accuracy.play")
         targetNode?.removeAction(forKey: "accuracy.play")
@@ -716,23 +824,58 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         restoreReplay()
     }
     func suspendTeachingActivity() {
+        pageVisible = false
+        checkpointTime()
         scene.cancelPocketSelectionFeedback()
         invalidate(); _ = save()
-        if phase == .playing || phase == .computing { phase = .result; showSavedFinalPositions() }
+        if phase == .playing || phase == .computing { phase = .result; presentResult() }
     }
     func resumeTeachingActivity() {
+        pageVisible = true
+        checkpointTime()
         guard builtScene else { return }
         scene.isPaused = false
         // Suspension removes transient aim visuals, not the question/draft.
         // Results and summaries retain their displayed table and business phase.
         if phase == .aiming { redrawAim() }
+        else if phase == .result { redrawStandardAnswer() }
     }
     func ownerChanged() {
+        // Old-owner callbacks cannot add elapsed time to a new record.
+        activityClock = PracticeActivityClock()
         writes.cancel()
         recoveryIssue = nil; settingsReturnPhase = nil
         if let id = record?.current?.id { limiter.release(questionID: id) }
         invalidate(); draftSave?.cancel(); record = nil; lastPrediction = nil; recordedShot = nil; isRetrying = false; practiceAttempt = nil; phase = .settings
         message = "账号已切换，请重新开始练习。"
+    }
+
+    func applicationActivityChanged(_ active: Bool) {
+        applicationActive = active
+        checkpointTime()
+        if !active { _ = save(blocksInteraction: false) }
+    }
+
+    func layoutEditingChanged(_ editing: Bool) {
+        editingLayout = editing
+        checkpointTime()
+        if editing { _ = save(blocksInteraction: false) }
+    }
+
+    private func checkpointTime() {
+        guard let current = record, current.ownerKey == repository?.ownerKey else {
+            activityClock = PracticeActivityClock()
+            return
+        }
+        let counts: Bool
+        switch phase {
+        case .aiming, .computing, .playing, .result: counts = true
+        case .loading, .settings, .saveFailed, .summary: counts = false
+        }
+        let delta = activityClock.checkpoint(at: uptime(), running:
+            pageVisible && applicationActive && !editingLayout && !isReplaying && counts && current.status == .active)
+        // Repository recovery initializes legacy baselines before practice resumes.
+        if let seconds = current.activeSeconds, delta > 0 { record?.activeSeconds = seconds + delta }
     }
     // Question ownership excludes all editor operations.
     func selectPocket(at index: Int) {}

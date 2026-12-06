@@ -299,7 +299,7 @@ class EventDrivenEngine {
                     do { result=try local.run(from:owner.state,duration:dt,maxStep:maxLocalStep) }
                     catch {
                         #if DEBUG
-                        print("[W06 engine local failure] pocket=\(owner.pocketID) state=\(owner.state) dt=\(dt) error=\(error)")
+                        print("[W06 engine local failure] pocket=\(String(describing: owner.pocketID)) state=\(owner.state) dt=\(dt) error=\(error)")
                         #endif
                         throw error
                     }
@@ -1343,7 +1343,6 @@ class EventDrivenEngine {
                     maxTime: detectionMaxTime
                 ) {
                     // Quartic missed but discrete fallback found collision.
-                    let dist = (ballB.position - ballA.position).length()
                     let event = PhysicsEvent(
                         type: .ballBall(ballA: nameA, ballB: nameB),
                         time: fallbackTime,

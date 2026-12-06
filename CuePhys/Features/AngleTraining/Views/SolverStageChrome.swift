@@ -237,7 +237,7 @@ struct SolverStageChrome<VM: SolverStageHosting>: View {
                 if DailyLayoutProbe.enabled {
                     Color.clear.frame(width: 1, height: 1).allowsHitTesting(false)
                         .accessibilityElement().accessibilityIdentifier(coordinateSpaceName + ".layoutState")
-                        .accessibilityValue("target=\(vm.selectedTargetKey ?? "none") pocket=\(vm.selectedPocketIndex) mode=\(vm.mode) cushions=\(vm.selectedCushions ?? -1) solutions=\(vm.solutionCount) index=\(vm.currentIndex) spinX=\(vm.spinX) spinY=\(vm.spinY) velocity=\(vm.reflectionPower) obstacles=\(vm.onTableObstacleKeys.sorted().joined(separator: ",")) status=\(vm.statusText)")
+                        .accessibilityValue(Text(verbatim: "target=\(vm.selectedTargetKey ?? "none") pocket=\(vm.selectedPocketIndex) mode=\(vm.mode) cushions=\(vm.selectedCushions ?? -1) solutions=\(vm.solutionCount) index=\(vm.currentIndex) spinX=\(vm.spinX) spinY=\(vm.spinY) velocity=\(vm.reflectionPower) obstacles=\(vm.onTableObstacleKeys.sorted().joined(separator: ",")) status=\(vm.statusText)"))
                 }
             }
             #endif

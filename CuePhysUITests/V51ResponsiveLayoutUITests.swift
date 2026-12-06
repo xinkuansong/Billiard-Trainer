@@ -31,7 +31,7 @@ final class V51ResponsiveLayoutUITests: XCTestCase {
             assertPillDocked(pill)
         }
         // Scroll from outside the pill; the full-window overlay must not intercept.
-        let settings = app.buttons["设置"].firstMatch
+        let settings = app.buttons["通用设置"].firstMatch
         XCTAssertTrue(settings.exists)
         let beforeScroll = settings.frame.minY
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.75))
@@ -496,12 +496,9 @@ final class V51ResponsiveLayoutUITests: XCTestCase {
 
     func testEndingTrainingDismissesSystemRestActivity() throws {
         app = XCUIApplication.launchClean(extraArgs: [
-            "-forcePremium", "-v50.inMemoryStore", "-v53.authenticatedProfileFixture", "-v51.followSystemAppearance",
-            "-v54.todayState=single",
+            "-forcePremium", "-v50.inMemoryStore", "-v51.followSystemAppearance",
+            "-v51.activeTraining", "-v57.restDuration=180",
         ])
-        let start = app.buttons["trainingHome.startTraining"].firstMatch
-        XCTAssertTrue(start.waitForExistence(timeout: 15))
-        start.tap()
         let rest = app.buttons["activeTraining.rest"].firstMatch
         XCTAssertTrue(rest.waitForExistence(timeout: 15))
         rest.tap()
@@ -515,7 +512,7 @@ final class V51ResponsiveLayoutUITests: XCTestCase {
             notificationPermission.buttons["允许"].tap()
             XCTAssertTrue(notificationPermission.waitForNonExistence(timeout: 5))
         }
-        // Extend through the real control; -v57.restDuration only applies to the direct host.
+        // Exercise extension through the real control before ending the session.
         let extend = app.buttons["+30S"].firstMatch
         XCTAssertTrue(extend.waitForExistence(timeout: 5))
         for _ in 0..<4 { extend.tap() }
@@ -730,6 +727,45 @@ final class V51ResponsiveLayoutUITests: XCTestCase {
         proof.name = "休息结束系统通知"
         proof.lifetime = .keepAlways
         add(proof)
+        app.activate()
+        XCTAssertTrue(rest.waitForExistence(timeout: 8))
+        XCTAssertEqual(rest.label, "休息设置")
+        XCTAssertFalse(app.buttons["完成休息"].exists)
+    }
+
+    func testRestBackgroundShowsOnlyCompletionNotification() throws {
+        continueAfterFailure = false
+        app = XCUIApplication.launchClean(extraArgs: [
+            "-forcePremium", "-v50.inMemoryStore", "-v51.activeTraining", "-v57.restDuration=59",
+        ])
+        let rest = app.buttons["activeTraining.rest"].firstMatch
+        XCTAssertTrue(rest.waitForExistence(timeout: 15))
+        rest.tap()
+        let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let allow = system.alerts.buttons.matching(NSPredicate(format: "label IN %@", ["Allow", "允许"])).firstMatch
+        if allow.waitForExistence(timeout: 5) { allow.tap() }
+        XCTAssertTrue(app.buttons["完成休息"].waitForExistence(timeout: 5))
+        let seconds = try XCTUnwrap(Int(rest.label.filter(\.isNumber)))
+        XCTAssertGreaterThan(seconds, 45)
+        XCTAssertLessThanOrEqual(seconds, 59, "The launch argument must actually configure the timer")
+        // Exercise a real second app, not only SpringBoard's home screen.
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        safari.launch()
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 10))
+        XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10))
+        let completion = system.staticTexts["组间休息结束"].firstMatch
+        let countdown = system.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "组间休息还剩"))
+        let deadline = Date().addingTimeInterval(70)
+        while !completion.exists && Date() < deadline {
+            XCTAssertEqual(countdown.count, 0, "Background countdown must not generate notification banners")
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        XCTAssertTrue(completion.exists, "The single completion reminder must still be delivered")
+        XCTAssertEqual(countdown.count, 0)
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "rest-background-only-completion"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
         app.activate()
         XCTAssertTrue(rest.waitForExistence(timeout: 8))
         XCTAssertEqual(rest.label, "休息设置")

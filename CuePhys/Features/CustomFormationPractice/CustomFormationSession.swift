@@ -655,7 +655,7 @@ extension CustomFormationSession {
         for shared in [startBall,endBall].compactMap({ $0 }) where !members.contains(shared) && shared != key { members.append(shared) }
         members.append(key)
         members.sort { lhs,rhs in
-            func fraction(_ k: String) -> Float {
+            @MainActor func fraction(_ k: String) -> Float {
                 if k == startBall { return -1 }; if k == endBall { return 2 }
                 return FormationGeometry.projection(k == key ? p : (vm.scene.allBallNodes[k]?.position ?? p),a:a,b:b).fraction
             }

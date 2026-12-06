@@ -32,7 +32,7 @@ struct AngleDynamicView: View {
             if DailyLayoutProbe.enabled {
                 Color.clear.frame(width: 1, height: 1).allowsHitTesting(false)
                     .accessibilityElement().accessibilityIdentifier("angleDynamic.layoutState")
-                    .accessibilityValue("target=\(vm.selectedTargetKey ?? "none") pocket=\(vm.selectedPocketIndex) aim=\(vm.showsAimLine) pot=\(vm.showsPotLine) ghost=\(vm.showsGhost3D) aimPipe=\(vm.showsAimPipe) potPipe=\(vm.showsPotPipe)")
+                    .accessibilityValue(Text(verbatim: "target=\(vm.selectedTargetKey ?? "none") pocket=\(vm.selectedPocketIndex) aim=\(vm.showsAimLine) pot=\(vm.showsPotLine) ghost=\(vm.showsGhost3D) aimPipe=\(vm.showsAimPipe) potPipe=\(vm.showsPotPipe)"))
             }
         }
         #endif

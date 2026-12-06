@@ -95,7 +95,7 @@ struct CognitiveSessionItem: Identifiable, Hashable {
             : session.note
         if let project = sorted.first?.trainingMetadata?.project {
             let modes = Set(sorted.flatMap { Array($0.trainingMetadata?.observedViews ?? []) })
-            let label = modes.count > 1 ? "混合视图" : (modes.first?.rawValue ?? "")
+            let label = modes.count > 1 ? "2D+3D" : (modes.first?.rawValue ?? "")
             name = project.title + (label.isEmpty ? "" : " · " + label)
         }
         return CognitiveSessionItem(
@@ -328,8 +328,33 @@ final class HistoryViewModel: ObservableObject {
     @Published var unreadableSeparationCount = 0
     @Published var accuracySessions: [AccuracyPracticeRecord] = []
     @Published var unreadableAccuracyCount = 0
-    @Published var selectedDate: Date = Date()
-    @Published var currentMonth: Date = Date()
+    private let calendar: Calendar
+    private let now: () -> Date
+    @Published var selectedDate: Date {
+        didSet {
+            if !calendar.isDate(oldValue, inSameDayAs: selectedDate) { resetReadPage() }
+        }
+    }
+    /// The visible month is derived from the one published navigation date.
+    var currentMonth: Date {
+        get { calendar.dateInterval(of: .month, for: selectedDate)?.start ?? selectedDate }
+        set {
+            let today = now()
+            if calendar.isDate(newValue, equalTo: today, toGranularity: .month) {
+                selectedDate = calendar.startOfDay(for: today)
+            } else if let month = calendar.dateInterval(of: .month, for: newValue),
+                      let days = calendar.range(of: .day, in: .month, for: newValue) {
+                let day = min(calendar.component(.day, from: selectedDate), days.count)
+                selectedDate = calendar.date(byAdding: .day, value: day - 1, to: month.start) ?? month.start
+            }
+        }
+    }
+
+    init(calendar: Calendar = .autoupdatingCurrent, now: @escaping () -> Date = Date.init) {
+        self.calendar = calendar
+        self.now = now
+        selectedDate = calendar.startOfDay(for: now())
+    }
     @Published var isLoading = false
     /// An empty successful result also counts as loaded; refreshes keep the current content visible.
     @Published private(set) var hasLoadedSessions = false
@@ -371,7 +396,7 @@ final class HistoryViewModel: ObservableObject {
     private let dayReadGate = TrainingReadPublicationGate()
 
     var readMonthIsCurrent: Bool {
-        readMonth != nil && readMonthRange == Calendar.current.dateInterval(of: .month, for: currentMonth)
+        readMonth != nil && readMonthRange == calendar.dateInterval(of: .month, for: currentMonth)
     }
 
     private var categoryMapping: [String: String] = [:]
@@ -386,7 +411,7 @@ final class HistoryViewModel: ObservableObject {
     // MARK: - Computed
 
     var datesWithSessions: Set<DateComponents> {
-        let cal = Calendar.current
+        let cal = calendar
         if let readMonth {
             return Set(readMonth.days.keys.map { cal.dateComponents([.year, .month, .day], from: $0) })
         }
@@ -432,7 +457,7 @@ final class HistoryViewModel: ObservableObject {
     /// 所选日期的记录行，新的在前。三种 kind 各自成行：一条 drill 训练、
     /// 一条认知练习会话、一条工具使用，粒度一致。
     var selectedDateItems: [HistoryDayItem] {
-        let cal = Calendar.current
+        let cal = calendar
         var items: [HistoryDayItem] = []
         items.append(contentsOf: drillSessions
             .filter { cal.isDate($0.reportingDate, inSameDayAs: selectedDate) }
@@ -461,7 +486,7 @@ final class HistoryViewModel: ObservableObject {
     /// drill-session subset of `selectedDateItems`.
     var selectedDateSessions: [TrainingSession] {
         drillSessions.filter {
-            Calendar.current.isDate($0.reportingDate, inSameDayAs: selectedDate)
+            calendar.isDate($0.reportingDate, inSameDayAs: selectedDate)
         }.sorted { $0.date > $1.date }
     }
 
@@ -511,7 +536,7 @@ final class HistoryViewModel: ObservableObject {
     /// 当天的 drill 训练主分类。⛔ 只看 `kind="drill"`：cognitive / tool 没有
     /// `DrillEntry`，混进来会被 `primaryCategory` 的兜底算成「综合」。
     func categoryForDate(_ date: Date) -> DrillCategory? {
-        let daySessions = drillSessions.filter { !$0.isManualTraining && Calendar.current.isDate($0.reportingDate, inSameDayAs: date) }
+        let daySessions = drillSessions.filter { !$0.isManualTraining && calendar.isDate($0.reportingDate, inSameDayAs: date) }
         guard let first = daySessions.first else { return nil }
         return primaryCategory(for: first)
     }
@@ -519,14 +544,14 @@ final class HistoryViewModel: ObservableObject {
     /// 日历格标记。优先级：drill 分类 > 认知练习 > 工具活跃（淡色）。
     func marker(for date: Date) -> HistoryDayMarker? {
         if let readMonth {
-            guard let value = readMonth.days[Calendar.current.startOfDay(for: date)] else { return nil }
+            guard let value = readMonth.days[calendar.startOfDay(for: date)] else { return nil }
             return value.isToolActivity ? .toolActivity(value.label) : .training(value.label)
         }
-        if drillSessions.contains(where: { $0.isManualTraining && Calendar.current.isDate($0.reportingDate, inSameDayAs: date) }), categoryForDate(date) == nil { return .training("补记") }
+        if drillSessions.contains(where: { $0.isManualTraining && calendar.isDate($0.reportingDate, inSameDayAs: date) }), categoryForDate(date) == nil { return .training("补记") }
         if let category = categoryForDate(date) {
             return .training(category.shortNameZh)
         }
-        let cal = Calendar.current
+        let cal = calendar
         if cognitiveSessions.contains(where: { cal.isDate($0.startDate, inSameDayAs: date) }) {
             return .training("角度")
         }
@@ -556,9 +581,10 @@ final class HistoryViewModel: ObservableObject {
     func timeRange(for session: TrainingSession) -> String {
         let fmt = DateFormatter()
         fmt.locale = Locale(identifier: "zh_CN")
+        fmt.calendar = calendar; fmt.timeZone = calendar.timeZone
         fmt.dateFormat = "HH:mm"
         let start = fmt.string(from: session.date)
-        let endDate = Calendar.current.date(
+        let endDate = calendar.date(
             byAdding: .minute,
             value: session.totalDurationMinutes,
             to: session.date
@@ -572,13 +598,14 @@ final class HistoryViewModel: ObservableObject {
     var monthTitle: String {
         let fmt = DateFormatter()
         fmt.locale = Locale(identifier: "zh_CN")
+        fmt.calendar = calendar; fmt.timeZone = calendar.timeZone
         fmt.dateFormat = "yyyy年M月"
         return fmt.string(from: currentMonth)
     }
 
     /// Always returns 6 rows (42 cells) including prev/next month filler dates
     var weeksInMonth: [[CalendarDay]] {
-        let cal = Calendar.current
+        let cal = calendar
         let comps = cal.dateComponents([.year, .month], from: currentMonth)
         guard let firstOfMonth = cal.date(from: comps),
               let range = cal.range(of: .day, in: .month, for: firstOfMonth) else { return [] }
@@ -610,29 +637,29 @@ final class HistoryViewModel: ObservableObject {
     }
 
     func hasSession(on date: Date) -> Bool {
-        if let readMonth { return readMonth.days[Calendar.current.startOfDay(for: date)] != nil }
-        let comps = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        if let readMonth { return readMonth.days[calendar.startOfDay(for: date)] != nil }
+        let comps = calendar.dateComponents([.year, .month, .day], from: date)
         return datesWithSessions.contains(comps)
     }
 
     func isToday(_ date: Date) -> Bool {
-        Calendar.current.isDateInToday(date)
+        calendar.isDate(date, inSameDayAs: now())
     }
 
     func isSelected(_ date: Date) -> Bool {
-        Calendar.current.isDate(date, inSameDayAs: selectedDate)
+        calendar.isDate(date, inSameDayAs: selectedDate)
     }
 
     // MARK: - Month Navigation
 
     func previousMonth() {
-        if let prev = Calendar.current.date(byAdding: .month, value: -1, to: currentMonth) {
+        if let prev = calendar.date(byAdding: .month, value: -1, to: currentMonth) {
             currentMonth = prev
         }
     }
 
     func nextMonth() {
-        if let next = Calendar.current.date(byAdding: .month, value: 1, to: currentMonth) {
+        if let next = calendar.date(byAdding: .month, value: 1, to: currentMonth) {
             currentMonth = next
         }
     }
@@ -652,6 +679,7 @@ final class HistoryViewModel: ObservableObject {
 
     func resetReadPage() {
         dayReadGate.cancel()
+        readDayLoading = false
         readPageStarts = [nil]; readPageIndex = 0; readNextCursor = nil
         readPageRevision = nil; readRows = []; readDayLoaded = false; readDayError = nil
     }

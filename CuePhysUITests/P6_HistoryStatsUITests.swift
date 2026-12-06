@@ -6,9 +6,108 @@ final class P6_HistoryStatsUITests: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = false
+        if name.contains("testAccountData") { return }
         app = XCUIApplication.launchClean()
         app.switchTab(.history)
         sleep(2)
+    }
+
+    func testAccountDataScreensEvidence() throws {
+        app = XCUIApplication.launchClean(extraArgs: ["-accountData.uiFixture", "-v50.inMemoryStore",
+            "-v53.authenticatedProfileFixture", "-forcePremium"])
+        app.switchTab(.profile)
+        XCTAssertTrue(app.otherElements["profile.monthlyOverview.duration"].waitForExistence(timeout: 15)
+            || app.staticTexts["profile.monthlyOverview.duration"].waitForExistence(timeout: 5))
+        capture("account-data-profile")
+        app.switchTab(.history)
+        XCTAssertTrue(app.staticTexts["history.monthReady"].waitForExistence(timeout: 15))
+        capture("account-data-history-current")
+        let previous = app.buttons["history.previousMonth"]
+        XCTAssertTrue(previous.exists)
+        previous.tap()
+        XCTAssertTrue(app.staticTexts["history.monthReady"].waitForExistence(timeout: 10))
+        capture("account-data-history-previous")
+        app.buttons["history.nextMonth"].tap()
+        let stats = app.descendants(matching: .any).matching(NSPredicate(format: "label == '统计'")).firstMatch
+        XCTAssertTrue(stats.waitForExistence(timeout: 5)); stats.tap()
+        let year = app.buttons["年"].firstMatch
+        XCTAssertTrue(year.waitForExistence(timeout: 10)); year.tap()
+        XCTAssertTrue(app.staticTexts["statistics.ready"].waitForExistence(timeout: 15))
+        capture("account-data-statistics-year")
+    }
+
+    func testAccountDataNavigationAndStatistics() throws {
+        let env = ProcessInfo.processInfo.environment
+        let dark = env["CUEPHYS_UI_DARK"] == "1" || env["TEST_RUNNER_CUEPHYS_UI_DARK"] == "1"
+        app = XCUIApplication.launchClean(extraArgs: ["-accountData.uiFixture", "-v50.inMemoryStore",
+            "-v53.authenticatedProfileFixture", "-forcePremium", dark ? "-v54.forceDark" : "-v54.forceLight"])
+        app.switchTab(.profile)
+        let duration = app.descendants(matching: .any).matching(identifier: "profile.monthlyOverview.duration").firstMatch
+        XCTAssertTrue(duration.waitForExistence(timeout: 15))
+        XCTAssertTrue(duration.label.contains("练习总时长"))
+        XCTAssertTrue(duration.label.contains("36小时14分钟"))
+        capture("account-data-profile")
+        app.switchTab(.history)
+        let month = app.staticTexts["history.monthReady"]
+        XCTAssertTrue(month.waitForExistence(timeout: 15))
+        let calendar = Calendar.current, today = calendar.startOfDay(for: Date())
+        let title = DateFormatter(); title.locale = Locale(identifier: "zh_CN"); title.dateFormat = "yyyy年M月d日 EEEE"
+        let monthFormat = DateFormatter(); monthFormat.locale = Locale(identifier: "zh_CN"); monthFormat.dateFormat = "yyyy年M月"
+        func assertDay(_ date: Date) {
+            let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND label == %@", monthFormat.string(from: date)), object: month)
+            XCTAssertEqual(XCTWaiter.wait(for: [expectation], timeout: 10), .completed)
+            XCTAssertEqual(month.label, monthFormat.string(from: date))
+            XCTAssertTrue(app.staticTexts["history.dayReady"].waitForExistence(timeout: 10))
+            XCTAssertEqual(app.staticTexts["history.dayReady"].label, title.string(from: date))
+        }
+        assertDay(today); capture("account-data-history-current")
+        app.buttons["history.previousMonth"].tap()
+        let previous = calendar.date(byAdding: .month, value: -1, to: today)!
+        assertDay(previous); capture("account-data-history-previous")
+        app.switchTab(.profile); app.switchTab(.history)
+        assertDay(previous)
+        for _ in 0..<11 { app.buttons["history.previousMonth"].tap() }
+        let yearAgo = calendar.date(byAdding: .year, value: -1, to: today)!
+        assertDay(yearAgo); capture("account-data-history-year-ago")
+        let stats = app.descendants(matching: .any).matching(NSPredicate(format: "label == '统计'")).firstMatch
+        XCTAssertTrue(stats.exists); stats.tap()
+        let year = app.buttons["年"].firstMatch
+        XCTAssertTrue(year.waitForExistence(timeout: 10)); year.tap()
+        XCTAssertTrue(app.staticTexts["认知练习"].waitForExistence(timeout: 15))
+        capture("account-data-statistics-overview")
+        let unit = app.staticTexts["分钟/月"]
+        for _ in 0..<4 { if unit.isHittable { break }; app.swipeUp() }
+        XCTAssertTrue(unit.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["2.6"].exists, "34 minutes / 13 monthly buckets")
+        capture("account-data-statistics-year")
+    }
+
+    func testAccountDataRestoredScreensEvidence() throws {
+        let env = ProcessInfo.processInfo.environment
+        let path = try XCTUnwrap(env["CUEPHYS_RESTORED_LEDGER"] ?? env["TEST_RUNNER_CUEPHYS_RESTORED_LEDGER"])
+        struct Ledger: Decodable { let accountID: String }
+        let ledger = try JSONDecoder().decode(Ledger.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+        app = XCUIApplication.launchClean(extraArgs: ["-accountData.uiFixture", "-v50.inMemoryStore",
+            "-v53.authenticatedProfileFixture", "-forcePremium", "-v54.forceLight"],
+            environment: ["CUEPHYS_RESTORED_LEDGER": path, "CUEPHYS_ACCOUNT_FIXTURE_ID": ledger.accountID])
+        app.switchTab(.profile)
+        let duration = app.descendants(matching: .any).matching(identifier: "profile.monthlyOverview.duration").firstMatch
+        XCTAssertTrue(duration.waitForExistence(timeout: 20))
+        XCTAssertTrue(duration.label.contains("33分钟"))
+        capture("http-restored-profile")
+        app.switchTab(.history)
+        XCTAssertTrue(app.staticTexts["history.monthReady"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["history.dayReady"].waitForExistence(timeout: 10))
+        capture("http-restored-history")
+        let stats = app.descendants(matching: .any).matching(NSPredicate(format: "label == '统计'")).firstMatch
+        XCTAssertTrue(stats.exists); stats.tap()
+        XCTAssertTrue(app.staticTexts["认知练习"].waitForExistence(timeout: 15))
+        capture("http-restored-statistics")
+    }
+
+    private func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
     }
 
     // MARK: - History Calendar

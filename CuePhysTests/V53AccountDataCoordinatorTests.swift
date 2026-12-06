@@ -187,6 +187,31 @@ final class V53AccountDataCoordinatorTests: XCTestCase {
         XCTAssertNil(auth.errorMessage)
     }
 
+    func testStaleIdentityAndMigrationNotificationsDoNotCancelCurrentRestore() async throws {
+        let row = TrainingSession(ownerKey: OwnerKey.account("user-a"))
+        let delayed = DelayedCoordinatorRestoreBackend(dto: TrainingSessionDTO(from: row))
+        SyncRestoreService.shared.backend = delayed
+        auth.login(user: AppUser(id: "user-a", provider: .apple))
+        auth.setCloudSyncEnabled(true)
+        let task = Task { await coordinator.handleCompletedLogin(userId: "user-a", authState: auth) }
+        await delayed.waitUntilRequested()
+
+        // A delayed login from the previous account and duplicate migration
+        // callbacks must not revoke the active account's download.
+        await coordinator.handleCompletedLogin(userId: "old-user", authState: auth)
+        await coordinator.confirmGuestMigration(userId: "user-a", authState: auth)
+        await coordinator.declineGuestMigration(userId: "user-a", authState: auth)
+        await delayed.resume()
+        await task.value
+
+        let rows = try ModelContext(container).fetch(FetchDescriptor<TrainingSession>())
+        XCTAssertEqual(rows.map(\.id), [row.id])
+        let angleRequests = await delayed.angleFetchCount
+        XCTAssertEqual(angleRequests, 1)
+        XCTAssertNotNil(SyncRestoreService.shared.anchor(.sessions, userId: "user-a"))
+        XCTAssertNil(auth.errorMessage)
+    }
+
     func test_cloudSyncDeclined_blocksLoginForegroundAndKeepsQueue() async throws {
         let account = OwnerKey.account("user-a")
         let session = TrainingSession(ownerKey: account)
@@ -262,7 +287,7 @@ final class V53AccountDataCoordinatorTests: XCTestCase {
         XCTAssertEqual(stored.first?.ownerKey, OwnerKey.account("user-a"))
         XCTAssertNil(auth.errorMessage)
         XCTAssertNil(coordinator.syncingOwnerKey)
-        XCTAssertTrue(coordinator.statusMessage?.contains("恢复 1 条训练记录") == true)
+        XCTAssertEqual(coordinator.statusMessage, "同步完成，本次新增 1 条训练记录、0 条成绩，自定义球形已同步。")
     }
 
     func test_failedRestoreIsVisible_andRetryClearsFailure() async throws {
@@ -325,6 +350,82 @@ final class V53AccountDataCoordinatorTests: XCTestCase {
         XCTAssertNil(auth.errorMessage)
         XCTAssertEqual(SyncQueueManager.shared.pendingCount(ownerKey: account), 0)
         XCTAssertEqual(try context.fetch(FetchDescriptor<TrainingSession>()).first?.id, record.id)
+    }
+
+    func testNoNewRecordsMessageDoesNotImplyEmptyAccount() async throws {
+        auth.login(user: AppUser(id: "user-a", provider: .apple)); auth.setCloudSyncEnabled(true)
+        await coordinator.handleCompletedLogin(userId: "user-a", authState: auth)
+        XCTAssertEqual(coordinator.statusMessage, "同步完成，本次没有新增训练记录或成绩，自定义球形已同步。")
+    }
+
+    func testNewSavedVersionDuringUploadSurvivesOldAcknowledgement() async throws {
+        auth.login(user: AppUser(id: "user-a", provider: .apple)); auth.setCloudSyncEnabled(true)
+        let key = ownerContext.ownerKey
+        let row = TrainingSession(ownerKey: key); row.totalDurationMinutes = 1
+        context.insert(row)
+        context.insert(SyncPendingItem(entityType: SyncEntityType.trainingSession, entityId: row.id, operation: SyncOperation.update, ownerKey: key))
+        try context.saveTrainingChanges()
+        let delayed = HeldCoordinatorUploadBackend()
+        SyncQueueManager.shared.backend = delayed
+        let task = Task { await coordinator.handleCompletedLogin(userId: "user-a", authState: auth) }
+        await delayed.waitUntilRequested()
+        row.totalDurationMinutes = 3
+        context.insert(SyncPendingItem(entityType: SyncEntityType.trainingSession, entityId: row.id, operation: SyncOperation.update, ownerKey: key))
+        try context.saveTrainingChanges()
+        await delayed.resume(); await task.value
+        XCTAssertEqual(try ModelContext(container).fetchCount(FetchDescriptor<SyncPendingItem>()), 1)
+        XCTAssertFalse(coordinator.statusMessage?.hasPrefix("同步完成") == true)
+        await coordinator.handleCompletedLogin(userId: "user-a", authState: auth)
+        let values = await delayed.minutes
+        XCTAssertEqual(values, [1, 3])
+        XCTAssertEqual(try ModelContext(container).fetchCount(FetchDescriptor<SyncPendingItem>()), 0)
+        XCTAssertTrue(coordinator.statusMessage?.hasPrefix("同步完成") == true)
+    }
+
+    func testAccountSwitchDuringUploadKeepsOriginalOwnerQueue() async throws {
+        try await verifyRevokedUpload(logout: false)
+    }
+
+    func testLogoutDuringUploadKeepsOriginalOwnerQueue() async throws {
+        try await verifyRevokedUpload(logout: true)
+    }
+
+    private func verifyRevokedUpload(logout: Bool) async throws {
+        auth.login(user: AppUser(id: "user-a", provider: .apple)); auth.setCloudSyncEnabled(true)
+        let key = ownerContext.ownerKey
+        let row = TrainingSession(ownerKey: key); context.insert(row)
+        context.insert(SyncPendingItem(entityType: SyncEntityType.trainingSession, entityId: row.id, operation: SyncOperation.update, ownerKey: key))
+        try context.saveTrainingChanges()
+        let delayed = HeldCoordinatorUploadBackend(); SyncQueueManager.shared.backend = delayed
+        let task = Task { await coordinator.handleCompletedLogin(userId: "user-a", authState: auth) }
+        await delayed.waitUntilRequested()
+        if logout { await auth.logout() }
+        else { auth.login(user: AppUser(id: "user-b", provider: .apple)) }
+        await delayed.resume(); await task.value
+        let reader = ModelContext(container)
+        XCTAssertEqual(try reader.fetch(FetchDescriptor<SyncPendingItem>()).map(\.ownerKey), [key])
+        XCTAssertEqual(try reader.fetch(FetchDescriptor<TrainingSession>()).map(\.ownerKey), [key])
+        XCTAssertFalse(coordinator.statusMessage?.hasPrefix("同步完成") == true)
+        XCTAssertNil(coordinator.syncingOwnerKey)
+        let fetches = await restoreBackend.fetchCount; XCTAssertEqual(fetches, 0)
+    }
+
+    func testRevokingConsentDuringUploadKeepsWorkAndDoesNotReportSuccess() async throws {
+        auth.login(user: AppUser(id: "user-a", provider: .apple)); auth.setCloudSyncEnabled(true)
+        let key = ownerContext.ownerKey
+        let row = TrainingSession(ownerKey: key); context.insert(row)
+        context.insert(SyncPendingItem(entityType: SyncEntityType.trainingSession, entityId: row.id, operation: SyncOperation.update, ownerKey: key))
+        try context.saveTrainingChanges()
+        let delayed = HeldCoordinatorUploadBackend(); SyncQueueManager.shared.backend = delayed
+        let task = Task { await coordinator.handleCompletedLogin(userId: "user-a", authState: auth) }
+        await delayed.waitUntilRequested(); auth.setCloudSyncEnabled(false)
+        await delayed.resume(); await task.value
+        XCTAssertEqual(try ModelContext(container).fetchCount(FetchDescriptor<SyncPendingItem>()), 1)
+        XCTAssertEqual(try ModelContext(container).fetchCount(FetchDescriptor<TrainingSession>()), 1)
+        XCTAssertNil(coordinator.syncingOwnerKey)
+        XCTAssertEqual(coordinator.statusMessage, "同步已停止，本机记录已保留。")
+        let fetches = await restoreBackend.fetchCount
+        XCTAssertEqual(fetches, 0)
     }
 
     func test_pendingDeletionCleanupRetriesOnNextConfigure() async throws {
@@ -451,4 +552,28 @@ private struct CoordinatorFormationBackend: CustomFormationSyncBackend {
     func changes(after: Int, through: Int?, userID: String) async throws -> FormationChangePage {
         .init(records: [], next: after, through: after, hasMore: false)
     }
+}
+
+private actor HeldCoordinatorUploadBackend: SyncBackend {
+    private(set) var minutes: [Int] = []
+    private var requested = false
+    private var waiters: [CheckedContinuation<Void, Never>] = []
+    private var release: CheckedContinuation<Void, Never>?
+    func uploadSession(_ dto: TrainingSessionDTO, accountID: String) async throws {
+        minutes.append(dto.totalDurationMinutes)
+        if !requested {
+            requested = true
+            await withCheckedContinuation { continuation in
+                release = continuation
+                waiters.forEach { $0.resume() }; waiters.removeAll()
+            }
+        }
+    }
+    func uploadAngleTest(_ dto: AngleTestDTO, accountID: String) async throws {}
+    func deleteSession(clientId: String, accountID: String) async throws {}
+    func waitUntilRequested() async {
+        if requested { return }
+        await withCheckedContinuation { waiters.append($0) }
+    }
+    func resume() { release?.resume(); release = nil }
 }

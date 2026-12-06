@@ -30,7 +30,8 @@ struct CuePhysApp: App {
         UNUserNotificationCenter.current().delegate = TrainingReminderNavigation.shared
         #if DEBUG && targetEnvironment(simulator)
         let authState: AuthState
-        if ProcessInfo.processInfo.arguments.contains("-syncRepair.loginSheet") {
+        if ProcessInfo.processInfo.arguments.contains("-syncRepair.loginSheet")
+            || ProcessInfo.processInfo.arguments.contains("-accountData.uiFixture") {
             let backend = SyncRepairUITestBackend()
             authState = AuthState(backend: backend, profileImportBackend: backend)
             SyncQueueManager.shared.backend = backend
@@ -94,8 +95,8 @@ struct CuePhysApp: App {
                 .environmentObject(subscriptionManager)
                 .environmentObject(avatarStore)
                 .tint(.btPrimary)
-                .onOpenURL { WeChatAuthorization.shared.handle(url: $0) }
-                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { WeChatAuthorization.shared.handle(activity: $0) }
+            .onOpenURL { WeChatClient.shared.handle(url: $0) }
+            .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { WeChatClient.shared.handle(activity: $0) }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
                     Task { await TrainingReminderScheduler.shared.reconcile() }
                 }
@@ -105,6 +106,8 @@ struct CuePhysApp: App {
                     if pending { TrainingReminderNavigation.shared.consume(router: appRouter) }
                 }
                 .onAppear {
+                    authState.startMonitoringSessionRecovery()
+                    authState.setApplicationActive(scenePhase == .active)
                     SyncQueueManager.shared.configure(context: modelContainer.mainContext)
                     SyncRestoreService.shared.configure(context: modelContainer.mainContext)
                     dataCoordinator.configure(context: modelContainer.mainContext)
@@ -128,6 +131,23 @@ struct CuePhysApp: App {
                     }
                     #endif
                     await authState.bootstrap()
+                    #if DEBUG && targetEnvironment(simulator)
+                    if ProcessInfo.processInfo.arguments.contains("-accountData.uiFixture"),
+                       ProcessInfo.processInfo.arguments.contains("-v50.inMemoryStore"),
+                       ProcessInfo.processInfo.arguments.contains("-v53.authenticatedProfileFixture") {
+                        do {
+                            if let path = ProcessInfo.processInfo.environment["CUEPHYS_RESTORED_LEDGER"] {
+                                try await AccountDataUIFixture.restoreLedger(path, context: modelContainer.mainContext, ownerKey: ownerContext.ownerKey)
+                            } else {
+                                try AccountDataUIFixture.seed(context: modelContainer.mainContext, ownerKey: ownerContext.ownerKey)
+                            }
+                        }
+                        catch {
+                            NSLog("Account data UI fixture failed: %@", String(describing: error))
+                            preconditionFailure("Account data UI fixture failed")
+                        }
+                    }
+                    #endif
                 }
                 .task {
                     #if DEBUG
@@ -143,21 +163,22 @@ struct CuePhysApp: App {
                     // 预热击球音频引擎：AVAudioEngine 首次冷启动会同步阻塞主线程，
                     // 若发生在首杆触球瞬间会让跟杆动画先于球体推进（视觉上球杆穿过母球）。
                     // 启动后延迟一拍预热，把这次冷启动挪出「首次击球」的动画临界区。
-                    try? await Task.sleep(nanoseconds: 500_000_000)
+                    do { try await Task.sleep(nanoseconds: 500_000_000) } catch { return }
                     guard UserPreferences.shared.soundEffectsEnabled else { return }
-                    ShotSoundBank.shared.prepare()
+                    ShotSoundBank.shared.warmUp()
                 }
                 .onReceive(UserPreferences.shared.$soundEffectsEnabled) { enabled in
                     if !enabled { ShotAudioScheduler.shared.cancel() }
                 }
                 .onChange(of: scenePhase) { _, newPhase in
+                    authState.setApplicationActive(newPhase == .active)
                     appRouter.minimizedTrainingVM?.restAppActivityChanged(active: newPhase == .active)
                     trainingReadService.setActive(newPhase == .active)
                     if newPhase != .active { ShotAudioScheduler.shared.cancel() }
                     if newPhase == .active {
                         AngleUsageLimiter.shared.refreshDay()
                         Task { await subscriptionManager.checkEntitlements(coalescing: true) }
-                        if UserPreferences.shared.soundEffectsEnabled { ShotSoundBank.shared.prepare() }
+                        if UserPreferences.shared.soundEffectsEnabled { ShotSoundBank.shared.warmUp() }
                         Task {
                             await TrainingReminderScheduler.shared.reconcile()
                             await dataCoordinator.syncActiveAccount(mode: .incremental,

@@ -1,4 +1,6 @@
 import Foundation
+import Network
+import OSLog
 
 enum AuthProvider: String, Codable, Equatable, Sendable {
     case apple
@@ -244,31 +246,109 @@ final class AuthState: ObservableObject {
     private var isBootstrapping = false
     private var hasBootstrapped = false
     private var isLoggingOut = false
+    private var recoveryTask: Task<Void, Never>?
+    private var networkMonitor: NWPathMonitor?
+    private var applicationIsActive = false
+    private var networkIsAvailable: Bool?
+    private var recoveryDelay: UInt64 = 2
+    private let recoverySleep: @Sendable (UInt64) async throws -> Void
+    private static let logger = Logger(subsystem: "com.youbilliards.cuephys", category: "Auth")
 
     init(
         backend: any AuthSessionBackend = BackendSyncService.shared,
         credentials: any AuthCredentialStore = KeychainAuthCredentialStore(),
         defaults: UserDefaults = .standard,
         ownerContext: CurrentOwnerContext? = nil,
-        profileImportBackend: any InitialProfileImportBackend = BackendSyncService.shared
+        profileImportBackend: any InitialProfileImportBackend = BackendSyncService.shared,
+        recoverySleep: @escaping @Sendable (UInt64) async throws -> Void = {
+            try await Task.sleep(nanoseconds: $0 * 1_000_000_000)
+        }
     ) {
         self.backend = backend
         self.profileImportBackend = profileImportBackend
+        self.recoverySleep = recoverySleep
         self.credentials = credentials
         self.defaults = defaults
         self.ownerContext = ownerContext ?? .shared
         self.hasCompletedOnboarding = defaults.bool(forKey: Self.onboardingKey)
     }
 
+    deinit {
+        networkMonitor?.cancel()
+        recoveryTask?.cancel()
+    }
+
+    /// Started by the app, not by isolated AuthState tests or preview fixtures.
+    func startMonitoringSessionRecovery() {
+        guard networkMonitor == nil else { return }
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] path in
+            let available = path.status == .satisfied
+            Task { @MainActor [weak self] in
+                self?.networkAvailabilityChanged(isAvailable: available)
+            }
+        }
+        networkMonitor = monitor
+        monitor.start(queue: DispatchQueue(label: "auth.session-recovery"))
+    }
+
+    func setApplicationActive(_ active: Bool) {
+        guard applicationIsActive != active else { return }
+        applicationIsActive = active
+        if active { scheduleSessionRecovery(immediate: true) }
+        else { cancelSessionRecovery() }
+    }
+
+    func networkAvailabilityChanged(isAvailable: Bool) {
+        guard networkIsAvailable != isAvailable else { return }
+        networkIsAvailable = isAvailable
+        if isAvailable { scheduleSessionRecovery(immediate: true) }
+        else { cancelSessionRecovery() }
+    }
+
+    private var needsSessionRecovery: Bool {
+        guard credentials.hasRefreshToken, !isLoggingOut else { return false }
+        switch phase {
+        case .offlineAccount, .sessionUnavailable: return true
+        default: return false
+        }
+    }
+
+    private func cancelSessionRecovery() {
+        recoveryTask?.cancel()
+        recoveryTask = nil
+        recoveryDelay = 2
+    }
+
+    private func scheduleSessionRecovery(immediate: Bool = false) {
+        guard applicationIsActive, networkIsAvailable != false,
+              needsSessionRecovery, !isBootstrapping else { return }
+        if immediate { cancelSessionRecovery() }
+        guard recoveryTask == nil else { return }
+        let delay = immediate ? 0 : recoveryDelay
+        if !immediate { recoveryDelay = min(recoveryDelay * 2, 60) }
+        let operation = sessionGeneration
+        let sleep = recoverySleep
+        recoveryTask = Task { [weak self] in
+            do { try await sleep(delay) }
+            catch { return } // Cancellation ends this timer, never the saved session.
+            guard !Task.isCancelled, let self, operation == self.sessionGeneration else { return }
+            self.recoveryTask = nil
+            guard self.applicationIsActive, self.networkIsAvailable != false else { return }
+            await self.retryBootstrap()
+        }
+    }
+
     /// Restores the server-backed identity before account UI is shown. Calls are idempotent;
     /// scene/task duplication cannot issue a second profile request.
     func bootstrap() async {
-        guard !hasBootstrapped, !isBootstrapping else { return }
+        guard !hasBootstrapped, !isBootstrapping, !isLoggingOut else { return }
         isBootstrapping = true
         let operation = sessionGeneration
         defer {
             isBootstrapping = false
             hasBootstrapped = true
+            scheduleSessionRecovery()
         }
 
         #if DEBUG
@@ -295,9 +375,9 @@ final class AuthState: ObservableObject {
             let fixtureName = ProcessInfo.processInfo.arguments.contains("-v57.longProfileName")
                 ? String(repeating: "认真练球", count: 5)
                 : "服务端球友"
-            let user = AppUser(
-                id: "v53-server-user",
-                provider: .apple,
+            var user = AppUser(
+                id: ProcessInfo.processInfo.environment["CUEPHYS_ACCOUNT_FIXTURE_ID"] ?? "v53-server-user",
+                provider: ProcessInfo.processInfo.arguments.contains("-profile.fixtureWeChat") ? .wechat : .apple,
                 displayName: fixtureName,
                 // Keep nil so this identity-only fixture never performs an avatar network call.
                 avatarRevision: nil,
@@ -309,6 +389,9 @@ final class AuthState: ObservableObject {
                 gender: ProcessInfo.processInfo.arguments.contains("-profile.fixtureBasics") ? "female" : nil,
                 birthDate: ProcessInfo.processInfo.arguments.contains("-profile.fixtureBasics") ? "2000-01-01" : nil
             )
+            if ProcessInfo.processInfo.arguments.contains("-profile.fixtureBothProviders") {
+                user.linkedProviders = [.apple, .wechat]
+            }
             ownerContext.useAccount(userID: user.id)
             hasCompletedOnboarding = true
             phase = .authenticated(user)
@@ -334,7 +417,16 @@ final class AuthState: ObservableObject {
             if localTrainingOnly { chooseLocalTrainingForAge() } else { loginAnonymously() }
             return
         }
-        phase = .restoring
+        // Keep the trusted account and its local records visible during recovery.
+        // This identity does not grant server access or enable cloud sync.
+        if !hasLocalAccount,
+           let identity = credentials.trustedLocalAccount,
+           !identity.userID.isEmpty, identity.provider != .anonymous {
+            ownerContext.useAccount(userID: identity.userID)
+            phase = .offlineAccount(AppUser(id: identity.userID, provider: identity.provider))
+        } else if !hasLocalAccount {
+            phase = .restoring
+        }
         do {
             let user = AppUser(dto: try await backend.fetchProfile())
             guard operation == sessionGeneration else { return }
@@ -351,21 +443,28 @@ final class AuthState: ObservableObject {
             ownerContext.useAccount(userID: user.id)
             credentials.saveTrustedLocalAccount(LocalAccountIdentity(userID: user.id, provider: user.provider))
             phase = .authenticated(user)
+            cancelSessionRecovery()
             loadSyncPreference(userID: user.id, offerChoice: false)
             prepareInitialProfileImport(for: user)
             NotificationCenter.default.post(name: .didCompleteLogin, object: user.id)
         } catch AppError.authRequired {
             guard operation == sessionGeneration else { return }
+            cancelSessionRecovery()
             credentials.clearAll()
             ownerContext.useGuest()
             phase = .signedOut
         } catch {
             guard operation == sessionGeneration else { return }
+            // Do not log credentials, URLs, response bodies or account identifiers.
+            let category = error is DecodingError ? "decoding" : (error is CancellationError ? "cancelled" : "request")
+            Self.logger.error("Session recovery failed; category=\(category, privacy: .public)")
             if credentials.hasRefreshToken,
                let identity = credentials.trustedLocalAccount,
                !identity.userID.isEmpty, identity.provider != .anonymous {
                 ownerContext.useAccount(userID: identity.userID)
-                phase = .offlineAccount(AppUser(id: identity.userID, provider: identity.provider))
+                let user = currentUser.flatMap { $0.id == identity.userID ? $0 : nil }
+                    ?? AppUser(id: identity.userID, provider: identity.provider)
+                phase = .offlineAccount(user)
             } else {
                 ownerContext.useGuest()
                 phase = .sessionUnavailable(message: "网络暂不可用")
@@ -374,6 +473,7 @@ final class AuthState: ObservableObject {
     }
 
     func retryBootstrap() async {
+        guard !isBootstrapping, !isLoggingOut else { return }
         switch phase {
         case .sessionUnavailable, .offlineAccount: break
         default: return
@@ -388,6 +488,7 @@ final class AuthState: ObservableObject {
 
     /// Called only after the backend exchanged a third-party credential for app JWTs.
     func login(user: AppUser) {
+        cancelSessionRecovery()
         sessionGeneration &+= 1
         resetInitialProfileImport()
         if localTrainingOnly || Self.requiresLocalTraining(birthday: user.birthDate) {
@@ -411,6 +512,7 @@ final class AuthState: ObservableObject {
     }
 
     func loginAnonymously() {
+        cancelSessionRecovery()
         sessionGeneration &+= 1
         resetInitialProfileImport()
         credentials.clearAll()
@@ -429,14 +531,19 @@ final class AuthState: ObservableObject {
     func logout() async {
         guard !isLoggingOut else { return }
         isLoggingOut = true
+        cancelSessionRecovery()
+        sessionGeneration &+= 1
+        let operation = sessionGeneration
         defer { isLoggingOut = false }
         await backend.logout()
+        guard operation == sessionGeneration else { return }
         clearLocalSession()
     }
 
     /// Handles a definitive missing/invalid refresh credential reported by the API layer.
     func invalidateSession() {
         guard hasLocalAccount || phase == .restoring else { return }
+        cancelSessionRecovery()
         sessionGeneration &+= 1
         resetInitialProfileImport()
         credentials.clearAll()
@@ -491,6 +598,7 @@ final class AuthState: ObservableObject {
     }
 
     private func clearLocalSession() {
+        cancelSessionRecovery()
         sessionGeneration &+= 1
         resetInitialProfileImport()
         credentials.clearAll()

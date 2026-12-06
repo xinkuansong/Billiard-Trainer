@@ -11,6 +11,7 @@ struct BTEmptyState: View {
     let subtitle: String
     var actionTitle: String? = nil
     var actionStyle: ActionStyle = .primary
+    var iconColor: Color = .btPrimary
     var action: (() -> Void)? = nil
 
     var body: some View {
@@ -55,13 +56,13 @@ struct BTEmptyState: View {
     private var iconBadge: some View {
         ZStack {
             Circle()
-                .fill(Color.btPrimary.opacity(0.15))
+                .fill(iconColor.opacity(0.15))
                 .frame(width: 88, height: 88)
 
             Image(systemName: icon)
                 .font(.btLargeTitle)
                 .fontWeight(.medium)
-                .foregroundStyle(.btPrimary)
+                .foregroundStyle(iconColor)
         }
     }
 }

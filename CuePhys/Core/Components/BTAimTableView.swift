@@ -22,7 +22,7 @@ struct BTAimTableView<Overlay: View>: View {
     init(style: Style = .fullTable,
          showsDiamonds: Bool = true,
          showsCenterLine: Bool = false,
-         @ViewBuilder overlay: @escaping (CGRect) -> Overlay = { _ in EmptyView() }) {
+         @ViewBuilder overlay: @escaping (CGRect) -> Overlay) {
         self.style = style
         self.showsDiamonds = showsDiamonds
         self.showsCenterLine = showsCenterLine
@@ -251,4 +251,11 @@ struct BTPocketMark: View {
     .frame(width: 160, height: 90)
     .padding()
     .background(Color.btBG)
+}
+
+// Preserve the no-overlay API without asking a default expression to infer a generic view.
+extension BTAimTableView where Overlay == EmptyView {
+    init(style: Style = .fullTable, showsDiamonds: Bool = true, showsCenterLine: Bool = false) {
+        self.init(style: style, showsDiamonds: showsDiamonds, showsCenterLine: showsCenterLine) { _ in EmptyView() }
+    }
 }

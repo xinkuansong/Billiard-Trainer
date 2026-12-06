@@ -1470,8 +1470,8 @@ enum SequenceVideoExporter {
     // MARK: - Perspective fit (ADR-P11-15)
 
     /// 球桌外框半长（世界 X，长轴）/ 半宽（世界 Z，短轴），来自 `CameraRig` 装桌实测。
-    static let tableOuterHalfLength: Float = 1.4055
-    static let tableOuterHalfWidth: Float = 0.7995
+    nonisolated static let tableOuterHalfLength: Float = 1.4055
+    nonisolated static let tableOuterHalfWidth: Float = 0.7995
 
     /// 解出静态斜视角相机位姿：固定俯角 + FOV，沿后退方向二分推距离 `D`，
     /// 使球桌外框 8 角点（库顶高）全部落入画面（含 `fitMargin` 余量）。

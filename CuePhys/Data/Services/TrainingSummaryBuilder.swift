@@ -75,7 +75,7 @@ enum TrainingSummaryBuilder {
             if title.isEmpty { title = AngleQuizType(rawValue: answers.first?.quizType ?? "").displayNameZh }
             if let project = answers.first?.projectTitle {
                 let views = Set(answers.flatMap(\.observedViews))
-                let label = views.count > 1 ? "混合视图" : (views.first ?? "")
+                let label = views.count > 1 ? "2D+3D" : (views.first ?? "")
                 title = project + (label.isEmpty ? "" : " · " + label)
             }
         case .tool:

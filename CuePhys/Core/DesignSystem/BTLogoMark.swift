@@ -258,20 +258,20 @@ struct BTLogoLockup: View {
 
     var size: CGFloat = 80
     var orientation: Orientation = .vertical
-    var markStyle: BTLogoMark.Style = .onDisc
+    var markStyle: BTBrandLogo.Style = .onDisc
 
     var body: some View {
         switch orientation {
         case .vertical:
             VStack(spacing: 14) {
-                BTLogoMark(size: size, style: markStyle)
+                BTBrandLogo(size: size, style: markStyle)
                 BTWordmark(
                     layout: .stacked
                 )
             }
         case .horizontal:
             HStack(spacing: 12) {
-                BTLogoMark(size: size, style: markStyle)
+                BTBrandLogo(size: size, style: markStyle)
                 BTWordmark(
                     layout: .stacked,
                     primaryFont: .system(size: size * 0.32, weight: .bold, design: .rounded),
@@ -286,24 +286,24 @@ struct BTLogoLockup: View {
     VStack(spacing: 32) {
         HStack(spacing: 24) {
             VStack {
-                BTLogoMark(size: 120, style: .markOnly)
+                BTBrandLogo(size: 120, style: .markOnly)
                 Text("markOnly").font(.btCaption).foregroundStyle(.btTextSecondary)
             }
             VStack {
-                BTLogoMark(size: 120, style: .onDisc)
+                BTBrandLogo(size: 120, style: .onDisc)
                 Text("onDisc").font(.btCaption).foregroundStyle(.btTextSecondary)
             }
             VStack {
-                BTLogoMark(size: 120, style: .onTile)
+                BTBrandLogo(size: 120, style: .onTile)
                 Text("onTile").font(.btCaption).foregroundStyle(.btTextSecondary)
             }
         }
 
         HStack(spacing: 24) {
-            BTLogoMark(size: 24, style: .onDisc)
-            BTLogoMark(size: 40, style: .onDisc)
-            BTLogoMark(size: 64, style: .onDisc)
-            BTLogoMark(size: 100, style: .onDisc)
+            BTBrandLogo(size: 24, style: .onDisc)
+            BTBrandLogo(size: 40, style: .onDisc)
+            BTBrandLogo(size: 64, style: .onDisc)
+            BTBrandLogo(size: 100, style: .onDisc)
         }
 
         BTLogoLockup(size: 100, orientation: .vertical, markStyle: .onTile)
@@ -316,9 +316,9 @@ struct BTLogoLockup: View {
 #Preview("Logo Mark · Dark") {
     VStack(spacing: 32) {
         HStack(spacing: 24) {
-            BTLogoMark(size: 120, style: .markOnly)
-            BTLogoMark(size: 120, style: .onDisc)
-            BTLogoMark(size: 120, style: .onTile)
+            BTBrandLogo(size: 120, style: .markOnly)
+            BTBrandLogo(size: 120, style: .onDisc)
+            BTBrandLogo(size: 120, style: .onTile)
         }
         BTLogoLockup(size: 100, orientation: .vertical, markStyle: .onTile)
     }

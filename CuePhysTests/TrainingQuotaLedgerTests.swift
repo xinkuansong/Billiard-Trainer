@@ -174,7 +174,7 @@ final class TrainingQuotaLedgerTests: XCTestCase {
         value.observe(.threeD, questionID: q); value.accept(questionID: q, at: Date(), premium: false)
         value.current = .twoD; value.accept(questionID: q, at: Date(), premium: true)
         let restored = try JSONDecoder().decode(TrainingPresentation.self, from: JSONEncoder().encode(value))
-        XCTAssertEqual(restored.label(for: q), "混合视图")
+        XCTAssertEqual(restored.label(for: q), "2D+3D")
         XCTAssertEqual(restored.submitted[q], .threeD)
         XCTAssertEqual(restored.receipts[q]?.charged, true)
     }

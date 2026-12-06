@@ -1781,6 +1781,81 @@ final class CameraSurfaceTests: XCTestCase {
 /// The new facade is opt-in; old CameraSurface assertions above remain unchanged.
 final class P01CameraIntegrationTests: XCTestCase {
     @MainActor
+    private func pendingLayoutRig() -> (CameraRig, SCNNode) {
+        let node = SCNNode(); node.camera = SCNCamera()
+        let rig = CameraRig(cameraNode: node, tableSurfaceY: 0.8, config: .dailyClearance)
+        rig.configurePlayerCameraControls(daily: true, policy: .p01Replayable, anchoredP01Transitions: true)
+        XCTAssertFalse(rig.enterPlayerView(.thirdPerson, cue: SCNVector3(0, 0.828575, 0),
+            aim: SCNVector3(1, 0, 0), duration: 0))
+        return (rig, node)
+    }
+
+    @MainActor
+    private func drainLayoutNotifications() async {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { continuation.resume() }
+        }
+    }
+
+    @MainActor
+    func testFirstValidLayoutPlacesCameraBeforeDeferringUINotifications() async throws {
+        let (rig, node) = pendingLayoutRig()
+        var publications = 0, selections = 0, completions = 0
+        let changes = rig.objectWillChange.sink { publications += 1 }
+        let selected = rig.p01ViewSelections.sink { selections += 1 }
+        defer { changes.cancel(); selected.cancel() }
+        rig.onPlayerTransitionEnded = { completions += 1 }
+        rig.updateViewLayout(viewport: .init(width: 874, height: 402),
+            readableInsets: .init(top: 42, left: 128, bottom: 18, right: 128))
+        let pose = try XCTUnwrap(rig.p01Snapshot?.pose)
+        XCTAssertEqual(node.simdTransform, pose.transform, "First frame must already use the valid layout")
+        XCTAssertEqual(rig.twoViewMode, .thirdPerson)
+        XCTAssertEqual(publications, 0, "Layout must not publish inside UIViewRepresentable.updateUIView")
+        XCTAssertEqual(selections, 0)
+        XCTAssertEqual(completions, 0)
+        await drainLayoutNotifications()
+        XCTAssertEqual(rig.playerView, .thirdPerson)
+        XCTAssertEqual(publications, 1, "Only the changed selection needs publication")
+        XCTAssertEqual(selections, 1)
+        XCTAssertEqual(completions, 1)
+        XCTAssertEqual(node.simdTransform, pose.transform, "Notification delivery must not move the camera")
+    }
+
+    @MainActor
+    func testLayoutNotificationCannotOverwriteNewerViewOrDuplicateSelection() async throws {
+        let (rig, node) = pendingLayoutRig()
+        var selections = 0
+        let selected = rig.p01ViewSelections.sink { selections += 1 }
+        defer { selected.cancel() }
+        rig.updateViewLayout(viewport: .init(width: 874, height: 402), readableInsets: nil)
+        XCTAssertTrue(rig.enterPlayerView(.firstPerson, cue: SCNVector3(0, 0.828575, 0),
+            aim: SCNVector3(1, 0, 0), duration: 0))
+        let pose = node.simdTransform
+        XCTAssertEqual(selections, 1)
+        await drainLayoutNotifications()
+        XCTAssertEqual(rig.playerView, .firstPerson)
+        XCTAssertEqual(rig.twoViewMode, .firstPerson)
+        XCTAssertEqual(node.simdTransform, pose)
+        XCTAssertEqual(selections, 1, "The superseded pending selection must not arrive later")
+    }
+
+    @MainActor
+    func testLayoutCompletionCannotEndANewerAnimatedSelection() async throws {
+        let (rig, _) = pendingLayoutRig()
+        rig.updateViewLayout(viewport: .init(width: 874, height: 402), readableInsets: nil)
+        XCTAssertTrue(rig.enterPlayerView(.firstPerson, cue: SCNVector3(0, 0.828575, 0),
+            aim: SCNVector3(1, 0, 0), duration: 1))
+        XCTAssertTrue(rig.isTransitioning)
+        var completions = 0
+        rig.onPlayerTransitionEnded = { completions += 1 }
+        await drainLayoutNotifications()
+        XCTAssertEqual(completions, 0)
+        XCTAssertTrue(rig.isTransitioning)
+        settle(rig)
+        XCTAssertEqual(completions, 1)
+    }
+
+    @MainActor
     private func rig() -> CameraRig {
         let node = SCNNode(); node.camera = SCNCamera()
         let rig = CameraRig(cameraNode:node,tableSurfaceY:0.8,config:.dailyClearance)

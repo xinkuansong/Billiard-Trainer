@@ -1,4 +1,320 @@
 import XCTest
+import CryptoKit
+
+/// Native login layout and interaction checks using an isolated, offline guest.
+@MainActor
+final class LoginAppearanceUITests: XCTestCase {
+    override func setUpWithError() throws { continueAfterFailure = false }
+
+    private func openLogin(extraArgs: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication.launchClean(extraArgs: [
+            "-syncRepair.loginSheet", "-v50.inMemoryStore", "-v51.followSystemAppearance",
+            "-auth.deviceGuestID", UUID().uuidString
+        ] + extraArgs)
+        app.switchTab(.profile)
+        let entry = app.buttons["profile.login"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 15))
+        entry.tap()
+        XCTAssertTrue(app.buttons["通过 Apple 登录"].waitForExistence(timeout: 8))
+        return app
+    }
+
+    private func capture(_ name: String, app: XCUIApplication) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "login-" + name
+        shot.lifetime = .keepAlways
+        add(shot)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "login-" + name + "-accessibility"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
+
+    func testLoginVisualBaseline() {
+        let previous = XCUIDevice.shared.appearance
+        defer { XCUIDevice.shared.appearance = previous }
+        for appearance in [XCUIDevice.Appearance.light, .dark] {
+            XCUIDevice.shared.appearance = appearance
+            let app = openLogin(extraArgs: [appearance == .light ? "-v54.forceLight" : "-v54.forceDark"])
+            XCTAssertTrue(app.buttons["login.wechat"].exists)
+            capture(appearance == .light ? "before-light" : "before-dark", app: app)
+            app.buttons["暂不登录，匿名使用"].tap()
+            XCTAssertTrue(app.buttons["profile.login"].waitForExistence(timeout: 5))
+            app.terminate()
+        }
+    }
+
+    func testLoginLayoutAndAnonymousExit() {
+        let previous = XCUIDevice.shared.appearance
+        defer { XCUIDevice.shared.appearance = previous }
+        for appearance in [XCUIDevice.Appearance.light, .dark] {
+            XCUIDevice.shared.appearance = appearance
+            let app = openLogin(extraArgs: [appearance == .light ? "-v54.forceLight" : "-v54.forceDark"])
+            let apple = app.buttons["login.apple"]
+            let wechat = app.buttons["login.wechat"]
+            XCTAssertTrue(wechat.exists)
+            XCTAssertEqual(apple.frame.width, wechat.frame.width, accuracy: 1)
+            XCTAssertEqual(apple.frame.height, 52, accuracy: 1)
+            XCTAssertEqual(wechat.frame.height, 52, accuracy: 1)
+            XCTAssertEqual(wechat.frame.minY - apple.frame.maxY, 12, accuracy: 1)
+            XCTAssertGreaterThan(app.buttons["login.anonymous"].frame.minY, wechat.frame.maxY)
+            capture(appearance == .light ? "after-light" : "after-dark", app: app)
+            verifyLegalFooter(app)
+            let anonymous = app.buttons["login.anonymous"]
+            for _ in 0..<4 where !anonymous.isHittable { app.swipeDown() }
+            XCTAssertTrue(anonymous.isHittable)
+            anonymous.tap()
+            XCTAssertTrue(app.buttons["profile.login"].waitForExistence(timeout: 5))
+            app.terminate()
+        }
+    }
+
+    private func verifyLegalFooter(_ app: XCUIApplication) {
+        let notice = app.staticTexts["login.legalNotice"]
+        for _ in 0..<4 where !notice.isHittable { app.swipeUp() }
+        XCTAssertTrue(notice.isHittable)
+        let terms = app.descendants(matching: .any).matching(identifier: "login.terms").firstMatch
+        let privacy = app.descendants(matching: .any).matching(identifier: "login.privacy").firstMatch
+        XCTAssertTrue(terms.isHittable)
+        XCTAssertTrue(privacy.isHittable)
+        XCTAssertGreaterThan(notice.frame.minY, max(terms.frame.maxY, privacy.frame.maxY))
+        capture("legal-footer", app: app)
+    }
+
+    func testLargeTextReachability() {
+        let app = openLogin(extraArgs: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        capture("large-text-top", app: app)
+        verifyLegalFooter(app)
+        let anonymous = app.buttons["login.anonymous"]
+        for _ in 0..<5 where !anonymous.isHittable { app.swipeDown() }
+        XCTAssertTrue(anonymous.isHittable)
+        anonymous.tap()
+        XCTAssertTrue(app.buttons["profile.login"].waitForExistence(timeout: 5))
+    }
+
+    func testLoginAgeGateAndMockAppleCompletion() {
+        var app = openLogin()
+        app.buttons["login.wechat"].tap()
+        let ageChoice = app.buttons["已满 14 周岁"]
+        XCTAssertTrue(ageChoice.waitForExistence(timeout: 5))
+        let cancel = app.buttons["暂不回答，继续本机训练"]
+        capture("wechat-age-gate", app: app)
+        if cancel.exists {
+            cancel.tap()
+        } else {
+            // iOS 26 presents a popover and omits the explicit cancel row.
+            let outside = app.otherElements["PopoverDismissRegion"]
+            XCTAssertTrue(outside.exists)
+            outside.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.15)).tap()
+            XCTAssertFalse(ageChoice.exists)
+        }
+        XCTAssertTrue(app.buttons["profile.login"].waitForExistence(timeout: 5))
+        app.terminate()
+
+        app = openLogin()
+        app.buttons["login.apple"].tap()
+        let confirm = app.buttons["已满 14 周岁"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        let consent = app.alerts["开启训练数据云同步？"]
+        XCTAssertTrue(consent.waitForExistence(timeout: 15))
+        capture("mock-apple-sync-consent", app: app)
+        consent.buttons["仅保存在本机"].tap()
+        XCTAssertFalse(app.buttons["login.apple"].exists)
+    }
+}
+
+/// Real-account acceptance only. Third-party authorization is always performed by the owner.
+final class WeChatRealDeviceAcceptanceTests: XCTestCase {
+    private let app = XCUIApplication()
+    private var originalSync: String?
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        #if targetEnvironment(simulator)
+        throw XCTSkip("Requires the explicitly authorized physical iPhone")
+        #else
+        guard ProcessInfo.processInfo.environment["CUEPHYS_REAL_SERVICE_VALIDATION"] == "1" else {
+            throw XCTSkip("Real-account validation must be explicitly enabled")
+        }
+        app.launchArguments = []
+        app.launchEnvironment = [:]
+        #endif
+    }
+
+    private func evidence(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name + "-private"; attachment.lifetime = .keepAlways; add(attachment)
+    }
+
+    private func verifyAccount() {
+        let header = app.buttons["profile.accountHeader"]
+        XCTAssertTrue(header.waitForExistence(timeout: 300), "Waiting for owner authorization and server login")
+        let id = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "ID: ")).firstMatch
+        XCTAssertTrue(id.waitForExistence(timeout: 15), "Account ID must be visible for identity comparison")
+        let hash = SHA256.hash(data: Data(id.label.utf8)).map { String(format: "%02x", $0) }.joined()
+        XCTAssertEqual(hash, ProcessInfo.processInfo.environment["CUEPHYS_EXPECTED_ACCOUNT_LABEL_SHA256"])
+        XCTAssertFalse(app.alerts["尚未关联 CuePhys 账号"].exists)
+        XCTAssertFalse(app.buttons["profile.login"].exists)
+    }
+
+    private func verifySettings() {
+        let settings = app.staticTexts["数据管理"]
+        for _ in 0..<6 where !settings.isHittable { app.swipeUp() }
+        XCTAssertTrue(settings.isHittable); settings.tap()
+        let sync = app.switches["settings.cloudSync"]
+        XCTAssertTrue(sync.waitForExistence(timeout: 45), "Online authentication must complete")
+        let value = sync.value as? String
+        XCTAssertTrue(["0", "1"].contains(value ?? ""))
+        if let originalSync { XCTAssertEqual(value, originalSync) }
+        else { originalSync = value }
+        app.navigationBars.buttons.firstMatch.tap()
+        let security = app.staticTexts["账号安全"]
+        for _ in 0..<6 where !security.isHittable { app.swipeUp() }
+        XCTAssertTrue(security.isHittable); security.tap()
+        for method in ["apple", "wechat"] {
+            let binding = app.buttons["settings.bind." + method]
+            for _ in 0..<6 where !binding.isHittable { app.swipeUp() }
+            XCTAssertTrue(binding.exists)
+            XCTAssertFalse(binding.isEnabled, "Already linked provider must remain linked")
+            XCTAssertTrue(binding.label.contains("已绑定"))
+        }
+        evidence("account-settings-both-providers")
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(settings.isHittable); settings.tap()
+    }
+
+    private func openProfile() {
+        app.terminate(); app.launch(); app.switchTab(.profile)
+    }
+
+    private func verifyCancelledLogin() {
+        let wechat = app.buttons["login.wechat"]
+        XCTAssertTrue(wechat.waitForExistence(timeout: 20))
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: wechat)
+        XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 20), .completed)
+        XCTAssertFalse(app.buttons["profile.accountHeader"].exists)
+    }
+
+    private func logoutAndOpenLogin() {
+        openProfile(); verifyAccount()
+        let logout = app.buttons["退出登录"]
+        for _ in 0..<8 where !logout.isHittable { app.swipeUp() }
+        XCTAssertTrue(logout.isHittable); logout.tap()
+        XCTAssertTrue(app.buttons["profile.accountHeader"].waitForNonExistence(timeout: 30))
+        openProfile()
+        XCTAssertFalse(app.buttons["profile.accountHeader"].exists, "Explicit logout must survive cold launch")
+        let login = app.buttons["profile.login"]
+        for _ in 0..<6 where !login.isHittable { app.swipeDown() }
+        XCTAssertTrue(login.isHittable); login.tap()
+    }
+
+    func test01CurrentAccountAndColdLaunch() {
+        openProfile(); verifyAccount(); evidence("account-baseline")
+        verifySettings()
+        openProfile(); verifyAccount(); verifySettings()
+        print("WECHAT_ACCEPTANCE baselineAndColdLaunch=passed")
+    }
+
+    func test02WeChatLoginAndSessionPersistence() {
+        openProfile(); verifyAccount(); verifySettings()
+        logoutAndOpenLogin()
+        let wechat = app.buttons["login.wechat"]
+        XCTAssertTrue(wechat.waitForExistence(timeout: 15)); wechat.tap()
+        print("WECHAT_ACCEPTANCE NEEDS_USER_WECHAT_ALLOW")
+        verifyAccount(); evidence("wechat-login-success")
+        verifySettings()
+        openProfile(); verifyAccount(); verifySettings()
+        XCUIDevice.shared.press(.home); app.activate()
+        XCTAssertTrue(app.switches["settings.cloudSync"].waitForExistence(timeout: 30))
+        print("WECHAT_ACCEPTANCE wechatLoginColdLaunchForeground=passed")
+    }
+
+    func test03AppleLoginAndSessionPersistence() {
+        openProfile(); verifyAccount(); verifySettings()
+        logoutAndOpenLogin()
+        let apple = app.buttons["通过 Apple 登录"]
+        XCTAssertTrue(apple.waitForExistence(timeout: 15)); apple.tap()
+        print("WECHAT_ACCEPTANCE NEEDS_USER_APPLE_ALLOW")
+        verifyAccount(); evidence("apple-login-success")
+        verifySettings()
+        openProfile(); verifyAccount(); verifySettings()
+        print("WECHAT_ACCEPTANCE appleLoginAndColdLaunch=passed")
+    }
+
+    func test04WeChatCancellationAndRetry() {
+        openProfile(); verifyAccount(); verifySettings()
+        logoutAndOpenLogin()
+        let wechat = app.buttons["login.wechat"]
+        XCTAssertTrue(wechat.waitForExistence(timeout: 15)); wechat.tap()
+        print("WECHAT_ACCEPTANCE NEEDS_USER_WECHAT_CANCEL")
+        let wx = XCUIApplication(bundleIdentifier: "com.tencent.xin")
+        XCTAssertTrue(wx.wait(for: .runningForeground, timeout: 300))
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 300))
+        verifyCancelledLogin()
+        evidence("wechat-cancelled-no-session")
+        wechat.tap()
+        print("WECHAT_ACCEPTANCE NEEDS_USER_WECHAT_ALLOW_AFTER_CANCEL")
+        verifyAccount(); verifySettings()
+        openProfile(); verifyAccount(); verifySettings()
+        print("WECHAT_ACCEPTANCE wechatCancellationRetry=passed")
+    }
+
+    func test05AppCancellationTimeoutAndRetry() {
+        openProfile(); verifyAccount(); verifySettings()
+        logoutAndOpenLogin()
+        let wechat = app.buttons["login.wechat"]
+        XCTAssertTrue(wechat.waitForExistence(timeout: 15)); wechat.tap()
+        print("WECHAT_ACCEPTANCE NEEDS_USER_LEAVE_WECHAT_PENDING")
+        let wx = XCUIApplication(bundleIdentifier: "com.tencent.xin")
+        XCTAssertTrue(wx.wait(for: .runningForeground, timeout: 300))
+        app.activate()
+        let cancel = app.buttons["取消授权"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 15)); cancel.tap()
+        verifyCancelledLogin(); evidence("app-cancelled-no-session")
+        print("WECHAT_ACCEPTANCE appCancellation=passed")
+
+        wechat.tap()
+        XCTAssertTrue(wx.wait(for: .runningForeground, timeout: 45))
+        app.activate()
+        let expired = app.staticTexts["微信授权已超时，请重新尝试"]
+        XCTAssertTrue(expired.waitForExistence(timeout: 150))
+        verifyCancelledLogin(); evidence("wechat-timeout-no-session")
+        print("WECHAT_ACCEPTANCE timeout=passed")
+
+        wechat.tap()
+        print("WECHAT_ACCEPTANCE NEEDS_USER_WECHAT_ALLOW_AFTER_TIMEOUT")
+        verifyAccount(); verifySettings()
+        openProfile(); verifyAccount(); verifySettings()
+        XCUIDevice.shared.press(.home); app.activate()
+        XCTAssertTrue(app.switches["settings.cloudSync"].waitForExistence(timeout: 30))
+        print("WECHAT_ACCEPTANCE appCancellationTimeoutRetryForeground=passed")
+    }
+
+    func test06AuthorizationProcessInterruptionAndRetry() {
+        openProfile(); verifyAccount(); verifySettings()
+        logoutAndOpenLogin()
+        let wechat = app.buttons["login.wechat"]
+        XCTAssertTrue(wechat.waitForExistence(timeout: 15)); wechat.tap()
+        let wx = XCUIApplication(bundleIdentifier: "com.tencent.xin")
+        print("WECHAT_ACCEPTANCE NEEDS_USER_LEAVE_WECHAT_PENDING_FOR_INTERRUPTION")
+        XCTAssertTrue(wx.wait(for: .runningForeground, timeout: 300))
+        app.terminate()
+        print("WECHAT_ACCEPTANCE NEEDS_USER_COMPLETE_OLD_WECHAT_AUTHORIZATION")
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 300))
+        app.switchTab(.profile)
+        let login = app.buttons["profile.login"]
+        XCTAssertTrue(login.waitForExistence(timeout: 30))
+        XCTAssertFalse(app.buttons["profile.accountHeader"].exists)
+        evidence("interrupted-authorization-remains-guest")
+        login.tap()
+        XCTAssertTrue(wechat.waitForExistence(timeout: 15)); wechat.tap()
+        print("WECHAT_ACCEPTANCE NEEDS_USER_WECHAT_ALLOW_AFTER_INTERRUPTION")
+        verifyAccount(); verifySettings()
+        openProfile(); verifyAccount(); verifySettings()
+        print("WECHAT_ACCEPTANCE processInterruptionRetry=passed")
+    }
+}
 
 /// Explicitly opted-in, individually selected checks against a real device/account.
 /// No launch fixtures or account deletion. Mutation flows restore settings and only
@@ -147,7 +463,7 @@ final class RealServiceDeviceUITests: XCTestCase {
     private func openAccountSettings(_ app: XCUIApplication) {
         app.terminate(); app.launch(); app.switchTab(.profile)
         XCTAssertTrue(app.buttons["profile.accountHeader"].waitForExistence(timeout: 45))
-        let settings = app.staticTexts["设置"]
+        let settings = app.staticTexts["数据管理"]
         for _ in 0..<5 where !settings.isHittable { app.swipeUp() }
         XCTAssertTrue(settings.isHittable); settings.tap()
         let toggle = app.switches["settings.cloudSync"]
@@ -413,7 +729,7 @@ final class RealServiceDeviceUITests: XCTestCase {
         let account = app.buttons["profile.accountHeader"]
         XCTAssertTrue(account.waitForExistence(timeout: 45), "Existing real account should restore")
         XCTAssertFalse(app.buttons["profile.login"].exists)
-        let settings = app.staticTexts["设置"]
+        let settings = app.staticTexts["数据管理"]
         for _ in 0..<5 where !settings.isHittable { app.swipeUp() }
         XCTAssertTrue(settings.isHittable)
         settings.tap()
@@ -428,6 +744,77 @@ final class RealServiceDeviceUITests: XCTestCase {
         add(screenshot)
         print("REAL_SERVICE existingAccount=true cloudSync=\(sync.value as? String ?? "unknown")")
         #endif
+    }
+}
+
+@MainActor
+final class PersonalInfoBindingUITests: XCTestCase {
+    override func setUpWithError() throws { continueAfterFailure = false }
+
+    func testAppleOnlyBinding() {
+        verifyBindings(wechatLogin: false, both: false, dark: false)
+    }
+
+    func testWeChatOnlyBinding() {
+        verifyBindings(wechatLogin: true, both: false, dark: false)
+    }
+
+    func testBothBindingsFromWeChatLogin() {
+        verifyBindings(wechatLogin: true, both: true, dark: false)
+    }
+
+    func testBothBindingsDarkAppearance() {
+        verifyBindings(wechatLogin: false, both: true, dark: true)
+    }
+
+    private func verifyBindings(wechatLogin: Bool, both: Bool, dark: Bool) {
+        var args = ["-v53.authenticatedProfileFixture", "-v50.inMemoryStore",
+                    "-profile.fixtureBasics", dark ? "-v54.forceDark" : "-v54.forceLight"]
+        if wechatLogin { args.append("-profile.fixtureWeChat") }
+        if both { args.append("-profile.fixtureBothProviders") }
+        let app = XCUIApplication.launchClean(extraArgs: args)
+        defer { app.terminate() }
+        app.switchTab(.profile)
+        let info = app.staticTexts["个人信息"]
+        XCTAssertTrue(info.waitForExistence(timeout: 10))
+        capture(dark ? "menu-top-dark" : "menu-top-light", app: app)
+        info.tap()
+        XCTAssertTrue(app.buttons["personalInfo.avatarPicker"].waitForExistence(timeout: 10))
+        capture("profile-top", app: app)
+        let wechat = app.descendants(matching: .any).matching(identifier: "personalInfo.binding.wechat").firstMatch
+        for _ in 0..<6 where !wechat.isHittable { app.swipeUp() }
+        XCTAssertTrue(wechat.isHittable)
+        let expected = [("apple", both || !wechatLogin), ("wechat", both || wechatLogin)]
+        for (provider, bound) in expected {
+            let row = app.descendants(matching: .any).matching(identifier: "personalInfo.binding." + provider).firstMatch
+            XCTAssertEqual(row.value as? String, bound ? "已绑定" : "未绑定")
+        }
+        XCTAssertFalse(app.staticTexts["手机号"].exists)
+        XCTAssertFalse(app.staticTexts["即将支持"].exists)
+        XCTAssertFalse(app.staticTexts["当前水平"].exists)
+        XCTAssertFalse(app.staticTexts["球种与水平"].exists)
+        XCTAssertTrue(app.staticTexts["球龄"].exists)
+        capture("profile-bindings", app: app)
+
+        app.navigationBars.buttons.firstMatch.tap()
+        let security = app.buttons["profile.accountSecurity"]
+        for _ in 0..<6 where !security.isHittable { app.swipeUp() }
+        XCTAssertTrue(security.isHittable)
+        capture(dark ? "menu-bottom-dark" : "menu-bottom-light", app: app)
+        security.tap()
+        XCTAssertTrue(app.buttons["settings.bind.apple"].waitForExistence(timeout: 10))
+        for (provider, bound) in expected {
+            let row = app.buttons["settings.bind." + provider]
+            XCTAssertEqual(row.label.contains("已绑定"), bound)
+        }
+        capture("account-security", app: app)
+    }
+
+    private func capture(_ name: String, app: XCUIApplication) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
     }
 }
 
@@ -481,7 +868,7 @@ final class P8_ProfileSettingsUITests: XCTestCase {
         captureSyncChoice("cloud-sync-choice")
         prompt.buttons["仅保存在本机"].tap()
         app.switchTab(.profile)
-        app.staticTexts["设置"].tap()
+        app.staticTexts["数据管理"].tap()
         let toggle = app.switches["settings.cloudSync"]
         for _ in 0..<4 where !toggle.isHittable { app.swipeUp() }
         XCTAssertTrue(toggle.isHittable)
@@ -495,7 +882,7 @@ final class P8_ProfileSettingsUITests: XCTestCase {
         app.launch()
         app.switchTab(.profile)
         XCTAssertFalse(app.alerts["开启训练数据云同步？"].exists)
-        app.staticTexts["设置"].tap()
+        app.staticTexts["数据管理"].tap()
         for _ in 0..<4 where !toggle.isHittable { app.swipeUp() }
         XCTAssertEqual(toggle.value as? String, "1")
         toggle.tap()
@@ -530,7 +917,7 @@ final class P8_ProfileSettingsUITests: XCTestCase {
         app.buttons["已满 14 周岁"].tap()
         XCTAssertTrue(app.buttons["profile.accountHeader"].waitForExistence(timeout: 8))
         XCTAssertFalse(prompt.exists, "拒绝的选择应保留，设置仍可重新开启")
-        app.staticTexts["设置"].tap()
+        app.staticTexts["数据管理"].tap()
         let toggle = app.switches["settings.cloudSync"]
         for _ in 0..<5 where !toggle.isHittable { app.swipeUp() }
         XCTAssertEqual(toggle.value as? String, "0")
@@ -570,7 +957,7 @@ final class P8_ProfileSettingsUITests: XCTestCase {
         XCTAssertTrue(failure.waitForExistence(timeout: 8))
         captureSyncChoice("repair-sync-failure")
         failure.buttons["确定"].tap()
-        app.staticTexts["设置"].tap()
+        app.staticTexts["数据管理"].tap()
         let sync = app.buttons["settings.syncNow"]
         for _ in 0..<5 where !sync.isHittable { app.swipeUp() }
         let status = app.staticTexts["settings.syncStatus"]
@@ -617,19 +1004,18 @@ final class P8_ProfileSettingsUITests: XCTestCase {
         XCTAssertTrue(found, "At least one sport pill should exist")
     }
 
-    func testPersonalInfoLevelPills() {
+    func testPersonalInfoOmitsSelfRatedLevel() {
         let personalInfo = app.staticTexts["个人信息"]
         XCTAssertTrue(personalInfo.waitForExistence(timeout: 5), "个人信息入口必须存在")
         personalInfo.tap()
-        sleep(2)
-        var found = false
+        XCTAssertTrue(app.navigationBars["个人信息"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["当前水平"].exists)
+        XCTAssertFalse(app.staticTexts["球种与水平"].exists)
         for level in ["入门", "初级", "中级", "高级"] {
-            if app.staticTexts[level].waitForExistence(timeout: 3) ||
-               app.buttons[level].waitForExistence(timeout: 2) {
-                found = true
-            }
+            XCTAssertFalse(app.buttons[level].exists)
         }
-        XCTAssertTrue(found, "At least one level pill should exist")
+        XCTAssertTrue(app.staticTexts["主打球种"].exists)
+        XCTAssertTrue(app.staticTexts["球龄"].exists)
     }
 
     func testPersonalInfoBallAge() {
@@ -709,11 +1095,37 @@ final class P8_ProfileSettingsUITests: XCTestCase {
 
     // MARK: - SettingsView
 
+    func testWeChatLoginWithoutInstalledWeChatRecoversToGuest() {
+        app.terminate()
+        app = XCUIApplication.launchClean(extraArgs: ["-auth.deviceGuestID", UUID().uuidString, "-v50.inMemoryStore"])
+        app.switchTab(.profile)
+        let login = app.buttons["profile.login"]
+        XCTAssertTrue(login.waitForExistence(timeout: 10))
+        login.tap()
+        let wechat = app.buttons["login.wechat"]
+        XCTAssertTrue(wechat.waitForExistence(timeout: 10))
+        XCTAssertTrue(wechat.isEnabled)
+        let entry = XCTAttachment(screenshot: app.screenshot())
+        entry.name = "wechat-login-entry"; entry.lifetime = .keepAlways; add(entry)
+        wechat.tap()
+        let age = app.buttons["已满 14 周岁"]
+        XCTAssertTrue(age.waitForExistence(timeout: 5))
+        age.tap()
+        XCTAssertTrue(app.staticTexts["请先安装微信，再回来授权"].waitForExistence(timeout: 10))
+        XCTAssertTrue(wechat.isEnabled)
+        XCTAssertTrue(app.buttons["通过 Apple 登录"].isEnabled)
+        let unavailable = XCTAttachment(screenshot: app.screenshot())
+        unavailable.name = "wechat-not-installed-recovery"; unavailable.lifetime = .keepAlways; add(unavailable)
+        app.buttons["暂不登录，匿名使用"].tap()
+        XCTAssertTrue(login.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["profile.accountHeader"].exists)
+    }
+
     func testAccountSecurityShowsBindingAvailability() {
         app.terminate()
         app = XCUIApplication.launchClean(extraArgs: ["-v53.authenticatedProfileFixture", "-v50.inMemoryStore"])
         app.switchTab(.profile)
-        let settings = app.staticTexts["设置"]
+        let settings = app.staticTexts["账号安全"]
         for _ in 0..<6 where !settings.isHittable { app.swipeUp() }
         settings.tap()
         let apple = app.buttons["settings.bind.apple"]
@@ -721,23 +1133,116 @@ final class P8_ProfileSettingsUITests: XCTestCase {
         XCTAssertTrue(apple.exists)
         XCTAssertTrue(apple.label.contains("已绑定"))
         XCTAssertFalse(apple.isEnabled)
-        XCTAssertTrue(app.buttons["settings.bind.wechat"].exists)
+        let wechat = app.buttons["settings.bind.wechat"]
+        XCTAssertTrue(wechat.exists)
+        XCTAssertTrue(wechat.isEnabled)
+        XCTAssertFalse(wechat.label.contains("暂未开放"))
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "wechat-account-binding-entry"; screenshot.lifetime = .keepAlways; add(screenshot)
+    }
+
+    func testReorganizedSettingsNavigationAndPersistence() {
+        app.terminate()
+        app = XCUIApplication.launchClean(extraArgs: ["-v53.authenticatedProfileFixture", "-v50.inMemoryStore"])
+        app.switchTab(.profile)
+        let general = app.staticTexts["通用设置"]
+        for _ in 0..<6 where !general.isHittable { app.swipeUp() }
+        XCTAssertTrue(general.isHittable)
+        XCTAssertFalse(app.buttons["profile.onboarding"].exists)
+        XCTAssertTrue(app.buttons["profile.dataManagement"].exists)
+        XCTAssertTrue(app.buttons["profile.accountSecurity"].exists)
+        let accountEntry = app.buttons["profile.accountSecurity"]
+        for _ in 0..<5 where !accountEntry.isHittable { app.swipeUp() }
+        XCTAssertTrue(accountEntry.isHittable)
+        captureSyncChoice("reorganized-profile-menu")
+        general.tap()
+        XCTAssertTrue(app.navigationBars["通用设置"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["跟随系统"].isHittable)
+        XCTAssertTrue(app.buttons["30 帧"].isHittable)
+        XCTAssertFalse(app.switches["settings.cloudSync"].exists)
+        XCTAssertFalse(app.buttons["settings.bind.apple"].exists)
+        app.buttons["浅色"].tap()
+        app.buttons["30 帧"].tap()
+        XCTAssertTrue(app.buttons["30 帧"].isSelected)
+        captureSyncChoice("reorganized-display-light")
+        app.buttons["深色"].tap()
+        captureSyncChoice("reorganized-display-dark")
+        app.buttons["浅色"].tap()
+        for _ in 0..<2 { scrollGeneralSettings(); captureSyncChoice("reorganized-general-middle") }
+        let rehearsal = app.switches["settings.cueRehearsal"]
+        for _ in 0..<6 where !rehearsal.isHittable { scrollGeneralSettings() }
+        XCTAssertTrue(rehearsal.isHittable)
+        XCTAssertTrue(app.switches["settings.tableSights"].exists)
+        captureSyncChoice("reorganized-general-bottom")
+        app.navigationBars.buttons.firstMatch.tap()
+        let data = app.buttons["profile.dataManagement"]
+        for _ in 0..<6 where !data.isHittable { app.swipeUp() }
+        data.tap()
+        XCTAssertTrue(app.navigationBars["数据管理"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.switches["settings.cloudSync"].exists)
+        XCTAssertFalse(app.buttons["统一应用设置"].exists)
+        let cache = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "清除缓存")).firstMatch
+        for _ in 0..<5 where !cache.isHittable { app.swipeUp() }
+        XCTAssertTrue(cache.isHittable)
+        captureSyncChoice("reorganized-data")
+        cache.tap()
+        XCTAssertTrue(app.buttons["确认清除"].waitForExistence(timeout: 5))
+        dismissSettingsConfirmation()
+        app.navigationBars.buttons.firstMatch.tap()
+        let security = app.buttons["profile.accountSecurity"]
+        for _ in 0..<5 where !security.isHittable { app.swipeUp() }
+        security.tap()
+        XCTAssertTrue(app.navigationBars["账号安全"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["settings.bind.apple"].exists)
+        XCTAssertFalse(app.switches["settings.cloudSync"].exists)
+        captureSyncChoice("reorganized-account")
+        app.buttons["注销账号"].tap()
+        XCTAssertTrue(app.buttons["确认注销"].waitForExistence(timeout: 5))
+        dismissSettingsConfirmation()
+        XCTAssertTrue(app.buttons["settings.bind.apple"].exists)
+        app.terminate(); app.launch()
+        app.switchTab(.profile)
+        for _ in 0..<6 where !general.isHittable { app.swipeUp() }
+        general.tap()
+        XCTAssertTrue(app.buttons["30 帧"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["30 帧"].isSelected)
+        app.buttons["60 帧"].tap()
+        app.buttons["跟随系统"].tap()
+    }
+
+    private func scrollGeneralSettings() {
+        let content = app.scrollViews["settings.content"]
+        // Keep the gesture outside the transparency slider and other controls.
+        content.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.85))
+            .press(forDuration: 0.05, thenDragTo: content.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.25)))
+    }
+
+    private func dismissSettingsConfirmation() {
+        // iOS may present a compact popover without a visible cancel action.
+        let cancel = app.buttons["取消"]
+        if cancel.exists {
+            cancel.tap()
+        } else {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.9)).tap()
+        }
+        XCTAssertTrue(app.buttons["确认清除"].waitForNonExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["确认注销"].waitForNonExistence(timeout: 3))
     }
 
     func testSettingsOpens() {
         app.scrollDown(times: 2)
         sleep(1)
-        let settings = app.staticTexts["设置"]
+        let settings = app.staticTexts["通用设置"]
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "设置入口必须存在")
         settings.tap()
         sleep(2)
-        XCTAssertTrue(app.navigationBars["设置"].waitForExistence(timeout: 5), "SettingsView should open")
+        XCTAssertTrue(app.navigationBars["通用设置"].waitForExistence(timeout: 5), "SettingsView should open")
     }
 
     func testSettingsAppearancePills() {
         app.scrollDown(times: 2)
         sleep(1)
-        let settings = app.staticTexts["设置"]
+        let settings = app.staticTexts["通用设置"]
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "设置入口必须存在")
         settings.tap()
         sleep(2)
@@ -760,7 +1265,7 @@ final class P8_ProfileSettingsUITests: XCTestCase {
 
     func testSettingsAppearancePersistsAcrossColdRelaunch() {
         app.scrollDown(times: 2)
-        let settings = app.staticTexts["设置"]
+        let settings = app.staticTexts["通用设置"]
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "设置入口必须存在")
         settings.tap()
 
@@ -777,7 +1282,7 @@ final class P8_ProfileSettingsUITests: XCTestCase {
         app.launch()
         app.switchTab(.profile)
         app.scrollDown(times: 2)
-        let reopenedSettings = app.staticTexts["设置"]
+        let reopenedSettings = app.staticTexts["通用设置"]
         XCTAssertTrue(reopenedSettings.waitForExistence(timeout: 5), "冷启动后设置入口必须存在")
         reopenedSettings.tap()
         let reopenedContent = app.scrollViews["settings.content"]
@@ -810,7 +1315,7 @@ final class P8_ProfileSettingsUITests: XCTestCase {
     func testSettingsClearCache() {
         app.scrollDown(times: 2)
         sleep(1)
-        let settings = app.staticTexts["设置"]
+        let settings = app.staticTexts["数据管理"]
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "设置入口必须存在")
         settings.tap()
         sleep(2)

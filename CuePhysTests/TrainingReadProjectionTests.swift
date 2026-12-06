@@ -105,9 +105,9 @@ final class TrainingReadProjectionTests: XCTestCase {
             start: calendar.startOfDay(for: date(27, month: 10)),
             previousStart: calendar.startOfDay(for: date(27, month: 9)),
             now: date(27), range: .month, calendar: calendar, categoryMapping: [:])
-        XCTAssertEqual(value.totalDurationMinutes, 50, "Existing overview includes future-dated records")
-        XCTAssertEqual(value.durationBars.map(\.minutes), [11, 0, 0, 13])
-        XCTAssertEqual(value.durationBars.first?.start, calendar.startOfDay(for: date(31, month: 10)))
+        XCTAssertEqual(value.totalDurationMinutes, 33, "The declared window includes its leading days and excludes tomorrow")
+        XCTAssertEqual(value.durationBars.map(\.minutes), [9, 11, 0, 0, 13])
+        XCTAssertEqual(value.durationBars.first?.start, calendar.startOfDay(for: date(27, month: 10)))
         XCTAssertEqual(value.durationBars.last?.end, calendar.startOfDay(for: date(28)))
     }
 

@@ -8,6 +8,7 @@ struct AccuracyPracticeView: View {
     @ObservedObject private var limiter = AngleUsageLimiter.accuracyTraining
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
     @State private var showSubscription = false
     @State private var pendingRestart = false
@@ -18,6 +19,46 @@ struct AccuracyPracticeView: View {
 
     init(is3D: Bool) { _vm = StateObject(wrappedValue: AccuracyPracticeViewModel(is3D: is3D)) }
     var body: some View {
+        practiceContent
+        #if DEBUG
+        .overlay(alignment: .topLeading) {
+            if ProcessInfo.processInfo.arguments.contains("-trainingMerge.probe") {
+                Color.clear.frame(width: 1, height: 1).accessibilityElement()
+                    .accessibilityIdentifier("accuracy.mergeState").accessibilityValue(mergeState)
+                    .allowsHitTesting(false)
+            }
+        }
+        #endif
+        .onAppear { vm.applicationActivityChanged(scenePhase == .active); vm.attach(context: context) }
+        // The shared table suppresses scene callbacks during layout editing;
+        // the timer must still observe background/foreground transitions.
+        .onChange(of: scenePhase) { _, phase in vm.applicationActivityChanged(phase == .active) }
+        .onReceive(subscriptionManager.$isPremium) { vm.limiter.isPremium = $0 }
+        .onChange(of: owner.ownerKey) { _, _ in vm.ownerChanged() }
+        .onChange(of: vm.temporaryTopDownActive) { _, active in if active { vm.markObservation("topDown") } }
+        .onChange(of: vm.record?.current?.id, initial: true) { _, questionID in
+            guard questionID != nil else { questionNotices.clear(); return }
+            questionNotices.show(questionPrompt, tone: .info, priority: .selection)
+        }
+        // Result feedback is an event, not a persistent copy of the sidebar.
+        .onChange(of: resultNoticeID, initial: true) { _, event in
+            guard event != nil else { resultNotices.clear(); return }
+            resultNotices.show(resultNoticeText, tone: .info, priority: .ruling)
+        }
+        .onChange(of: vm.notice) { _, event in
+            guard let event else { operationNotices.clear(); return }
+            operationNotices.show(event.text, tone: .info, priority: .ruling)
+        }
+        .onDisappear { questionNotices.clear(); resultNotices.clear(); operationNotices.clear() }
+        .sheet(isPresented: $showSubscription, onDismiss: {
+            if pendingRestart && subscriptionManager.isPremium { vm.openSettings() }
+            pendingRestart = false
+        }) { SubscriptionView() }
+        .alert("练习提示", isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
+            Button("知道了") { vm.message = nil }
+        } message: { Text(vm.message ?? "") }
+    }
+    private var practiceContent: some View {
         Group {
             switch vm.phase {
             case .loading:
@@ -49,48 +90,20 @@ struct AccuracyPracticeView: View {
                 }
             }
         }
-        #if DEBUG
-        .overlay(alignment: .topLeading) {
-            if ProcessInfo.processInfo.arguments.contains("-trainingMerge.probe") {
-                Color.clear.frame(width: 1, height: 1).accessibilityElement()
-                    .accessibilityIdentifier("accuracy.mergeState").accessibilityValue(mergeState)
-                    .allowsHitTesting(false)
-            }
-        }
-        #endif
-        .onAppear { vm.attach(context: context) }
-        .onReceive(subscriptionManager.$isPremium) { vm.limiter.isPremium = $0 }
-        .onChange(of: owner.ownerKey) { _, _ in vm.ownerChanged() }
-        .onChange(of: vm.temporaryTopDownActive) { _, active in if active { vm.markObservation("topDown") } }
-        .onChange(of: vm.record?.current?.id, initial: true) { _, questionID in
-            guard questionID != nil else { questionNotices.clear(); return }
-            questionNotices.show(questionPrompt, tone: .info, priority: .selection)
-        }
-        // Result feedback is an event, not a persistent copy of the sidebar.
-        .onChange(of: resultNoticeID, initial: true) { _, event in
-            guard event != nil else { resultNotices.clear(); return }
-            resultNotices.show(resultNoticeText, tone: .info, priority: .ruling)
-        }
-        .onChange(of: vm.notice) { _, event in
-            guard let event else { operationNotices.clear(); return }
-            operationNotices.show(event.text, tone: .info, priority: .ruling)
-        }
-        .onDisappear { questionNotices.clear(); resultNotices.clear(); operationNotices.clear() }
-        .sheet(isPresented: $showSubscription, onDismiss: {
-            if pendingRestart && subscriptionManager.isPremium { vm.openSettings() }
-            pendingRestart = false
-        }) { SubscriptionView() }
-        .alert("练习提示", isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
-            Button("知道了") { vm.message = nil }
-        } message: { Text(vm.message ?? "") }
     }
     #if DEBUG
     private var mergeState: String {
-        let values: [String: Any] = ["session": vm.record?.id.uuidString ?? "", "question": vm.record?.current?.id.uuidString ?? "",
+        var values: [String: Any] = ["session": vm.record?.id.uuidString ?? "", "question": vm.record?.current?.id.uuidString ?? "",
             "phase": String(describing: vm.phase), "view": vm.is3D ? "3D" : "2D", "used": limiter.questionsUsedToday,
             "attempts": vm.record?.attempts.count ?? 0, "velocity": vm.velocity,
             "aimX": vm.record?.draftDirection.x ?? 0, "aimZ": vm.record?.draftDirection.z ?? 0,
             "spinX": vm.tip.x, "spinY": vm.tip.y, "pocket": vm.selectedPocketIndex]
+        values["standardAnswer"] = vm.showsStandardAnswer
+        values["outcome"] = vm.outcomeText
+        values["ghostVisible"] = vm.scene.ghostBallNode?.isHidden == false
+        values["answerAimVisible"] = vm.scene.strikeLineNode?.isHidden == false
+        values["answerPocketVisible"] = vm.scene.pocketLineNode?.isHidden == false
+        values["playerAimVisible"] = vm.scene.rootNode.childNode(withName: "accuracy.aimLine", recursively: false) != nil
         guard let data = try? JSONSerialization.data(withJSONObject: values, options: .sortedKeys) else { return "" }
         return String(data: data, encoding: .utf8) ?? ""
     }
@@ -136,13 +149,19 @@ struct AccuracyPracticeView: View {
                 else { vm.strike() }
             }, onPaletteTap: { _ in },
             menuItems: [
+                .init(id: "accuracy.aimLine", group: .diagram, title: "瞄准线", selected: reviewLines.aim,
+                    action: { setReviewLines(aim: !reviewLines.aim) }),
+                .init(id: "accuracy.pocketLine", group: .diagram, title: "进球线", selected: reviewLines.pocket,
+                    action: { setReviewLines(pocket: !reviewLines.pocket) }),
                 .init(id: "accuracy.trainingSettings", group: .practice, title: "训练设置", disclosure: true, disabled: vm.isBusy, action: { vm.openSettings() }),
                 .init(id: "accuracy.finish", group: .practice, title: "结束练习", disabled: vm.isBusy, action: { vm.finish() })
             ], refreshTrajectory: {},
             applyPreferences: { preferences in
+                vm.applyReviewPreferences(preferences)
                 if preferences.enabled(.grid) { vm.markObservation("grid") }
                 if preferences.enabled(.closeup) { vm.markObservation("closeup") }
             },
+            onLayoutEditingChanged: { vm.layoutEditingChanged($0) },
             layoutEditingBlocked: vm.isBusy, onAimNudged: { vm.nudgeAim($0) },
             resolveP01AimPan: {
                 guard vm.canPanToAim else { return nil }
@@ -151,6 +170,15 @@ struct AccuracyPracticeView: View {
             onObservation: { vm.markObservation($0) },
             closeupSnapshot: vm.canAim ? vm.closeupSnapshot : nil,
             onSpinChange: { vm.updateSpin($0, $1) }, paletteKeys: vm.record?.current.map { ["_\($0.ballNumber)"] } ?? [], maximumPaletteCount: 1)
+    }
+    private var reviewLines: AccuracyReviewLines {
+        tablePreferences.snapshot(for: vm.preferencePage).accuracyReviewLines ?? .init()
+    }
+    private func setReviewLines(aim: Bool? = nil, pocket: Bool? = nil) {
+        var lines = reviewLines
+        if let aim { lines.aim = aim }
+        if let pocket { lines.pocket = pocket }
+        tablePreferences.setAccuracyReviewLines(lines, for: vm.preferencePage)
     }
     private var tablePage: some View {
         BTTeachingTablePage(vm: vm, titleLabel: vm.title, identifier: "accuracy", preferencePage: vm.preferencePage,

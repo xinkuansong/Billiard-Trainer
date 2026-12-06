@@ -375,7 +375,8 @@ final class SpatialQuizUITests: XCTestCase {
             app.switchTab(.history)
             let row=element("history."+id);ready(row)
             capture(id+"-history-first-answer")
-            XCTAssertTrue(row.label.contains(title+" · 模拟练习"),row.debugDescription)
+            XCTAssertTrue(row.label.contains(title),row.debugDescription)
+            XCTAssertFalse(row.label.contains("模拟练习"),row.debugDescription)
             XCTAssertTrue(row.label.contains("已练1题") && row.label.contains("成功1题"),row.label)
             app.terminate()
         }

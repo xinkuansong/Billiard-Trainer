@@ -100,7 +100,7 @@ enum BakedTrainingRoom {
             container.enumerateChildNodes { node, _ in
                 node.castsShadow = false
                 precondition(node.light == nil && node.camera == nil, "Room export contains runtime light/camera")
-                guard let geometry = node.geometry else { return }
+                guard node.geometry != nil else { return }
                 if part == "floor" { node.renderingOrder = -10 }
                 node.geometry?.materials = [material]
             }

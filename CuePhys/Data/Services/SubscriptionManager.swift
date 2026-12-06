@@ -231,12 +231,12 @@ final class SubscriptionManager: ObservableObject {
     /// 强制订阅态：`simctl launch` / 点图标不会注入 `Products.storekit`，
     /// 模拟器买不成 Pro。`-forcePremium` 与 UserDefaults 持久开关把 `isPremium`
     /// 注入，使**所有**依赖它的门禁看到同一状态。
-    static let forcePremiumArgument = "-forcePremium"
+    nonisolated static let forcePremiumArgument = "-forcePremium"
     /// 既有开关：强制未订阅态。同时传入时它优先，保持既有 premium-gate 用例确定性。
-    static let forceNonPremiumArgument = "-forceNonPremium"
+    nonisolated static let forceNonPremiumArgument = "-forceNonPremium"
     /// UI 测试启动时清掉本机持久解锁，避免手动解锁污染用例。
-    static let resetDebugPremiumArgument = "-resetDebugPremium"
-    static let debugPremiumUnlockedKey = "debug.premiumUnlocked"
+    nonisolated static let resetDebugPremiumArgument = "-resetDebugPremium"
+    nonisolated static let debugPremiumUnlockedKey = "debug.premiumUnlocked"
 
     @Published private(set) var isDebugPremiumPersisted: Bool = false
 

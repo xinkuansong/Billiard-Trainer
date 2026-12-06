@@ -4,7 +4,34 @@ import argparse
 import json
 from pathlib import Path
 import re
+import subprocess
 import zipfile
+
+# FL-327: A successful incremental build can reuse a corrupt Assets.car.
+# Parse the compiled catalog, not just its header or size, before signing/installing.
+REQUIRED_CATALOG_ASSETS = frozenset((
+    "btPrimary", "btText", "btTextSecondary", "btBG", "BrandLogoMark",
+    "coverPlanBeginner", "coverPlanAccuracy", "coverPlanCueball",
+))
+
+
+def catalog_problems(bundle: Path, run=subprocess.run) -> list[str]:
+    catalog = bundle / "Assets.car"
+    if not catalog.is_file():
+        return [f"Missing compiled asset catalog: {catalog}"]
+    try:
+        result = run(["/usr/bin/xcrun", "assetutil", "--info", str(catalog)],
+                     capture_output=True, text=True, timeout=60)
+        if result.returncode:
+            return [f"Unreadable asset catalog: {catalog}: {result.stderr.strip()}"]
+        entries = json.loads(result.stdout)
+        if not isinstance(entries, list) or not all(isinstance(item, dict) for item in entries):
+            return [f"Invalid asset catalog inventory: {catalog}"]
+        names = {item.get("Name") for item in entries if isinstance(item.get("Name"), str)}
+        return [f"Missing compiled asset: {name} in {catalog}"
+                for name in sorted(REQUIRED_CATALOG_ASSETS - names)]
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        return [f"Cannot verify asset catalog: {catalog}: {error}"]
 
 CURRENT = ("ModelTrial20261010_TaiQiuZhuo.usdz", "ModelTrial20261010_CueUV.usdz")
 LEGACY = ("TaiQiuZhuo.usdz", "CueUV.usdz")
@@ -100,6 +127,7 @@ def main() -> int:
         problems.append("Retired CueUV.usdz is inside the packaged CueStyles folder")
     if args.bundle:
         problems.extend(bundle_problems(args.bundle))
+        problems.extend(catalog_problems(args.bundle))
     print(json.dumps({"passed": not problems, "bundle": str(args.bundle) if args.bundle else None,
                       "problems": problems}, ensure_ascii=False))
     return 1 if problems else 0

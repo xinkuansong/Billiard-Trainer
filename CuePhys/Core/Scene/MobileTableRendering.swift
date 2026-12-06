@@ -280,7 +280,10 @@ final class MobileContactOcclusion: NSObject, SCNSceneRendererDelegate {
             let rendered = usePresentation ? node.presentation : node
             let p = rendered.worldPosition
             let h = p.y - surfaceY
-            let weight: Float = node.isHidden || node.parent == nil ? 0
+            // Visibility, position and opacity must describe the same rendered
+            // frame. A palette reveal can update the model before its new pose
+            // reaches presentation, otherwise casting a shadow at the old pose.
+            let weight: Float = rendered.isHidden || node.parent == nil ? 0
                 : Self.encodedOpacityScale * Float(rendered.opacity) * min(1, max(0, h / radius))
             let value = SIMD4(p.x, p.z, max(radius, h), weight)
             guard value != previous[i] else { continue }

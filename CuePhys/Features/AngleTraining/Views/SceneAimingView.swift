@@ -267,7 +267,7 @@ struct SceneAimingView: View {
                 summaryOverlay.frame(width: min(520, size.width - 16))
                     .position(x: size.width / 2, y: size.height / 2)
             } else if vm.limiter.isLimitReached && vm.currentQuestion == nil {
-                BTDailyLimitGate(compact: vm.phase == .showingResult) { showSubscription = true }
+                BTDailyLimitGate(onUnlock: { showSubscription = true }, compact: vm.phase == .showingResult)
                     .frame(width: min(400, f.stage.width)).position(x: f.stage.midX, y: f.stage.midY)
             }
             if showMenu {
@@ -324,7 +324,7 @@ struct SceneAimingView: View {
         .background {
             if DailyLayoutProbe.enabled {
                 Color.clear.accessibilityElement().accessibilityLabel(TrainingProject.angle.title + "状态").accessibilityIdentifier("angleTraining.layoutState")
-                    .accessibilityValue("run=\(vm.run.id);question=\(String(describing: vm.currentQuestion));index=\(vm.questionIndex);phase=\(vm.phase);input=\(vm.userInput);submitted=\(vm.run.submitted);answers=\(vm.run.firstAnswers.count);quiz=\(vm.quizTypeLabel);finished=\(vm.testFinished)")
+                    .accessibilityValue(Text(verbatim: "run=\(vm.run.id);question=\(String(describing: vm.currentQuestion));index=\(vm.questionIndex);phase=\(vm.phase);input=\(vm.userInput);submitted=\(vm.run.submitted);answers=\(vm.run.firstAnswers.count);quiz=\(vm.quizTypeLabel);finished=\(vm.testFinished)"))
             }
         }
         #endif

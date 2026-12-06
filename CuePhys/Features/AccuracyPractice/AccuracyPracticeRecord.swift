@@ -94,6 +94,12 @@ struct AccuracyPracticeRecord: Codable, Identifiable {
     var draftTip: AccuracyTip? = nil
     var observations: Set<String> = []
 
+    /// Nil identifies a pre-effective-timing payload. New rounds start at zero.
+    /// Only elapsed foreground seconds are persisted; no running origin survives a launch.
+    var activeSeconds: TimeInterval?
+    /// Frozen, potentially inaccurate historical minutes; never recomputed from dates.
+    var legacyDurationMinutes: Int?
+
     var current: AccuracyPracticeQuestion? { questions.indices.contains(cursor) ? questions[cursor] : nil }
     var currentAttempt: AccuracyPracticeAttempt? { attempts.first { $0.questionID == current?.id } }
     var validAttempts: [AccuracyPracticeAttempt] { attempts.filter { $0.result?.countsAsAttempt == true } }
@@ -141,6 +147,7 @@ struct AccuracyPracticeRecord: Codable, Identifiable {
         id = UUID(); self.ownerKey = ownerKey; self.is3D = is3D
         self.configuration = configuration; self.bankFingerprint = bankFingerprint
         startedAt = now; updatedAt = now; self.questions = questions
+        activeSeconds = 0
         draftDirection = Self.initialDirection(for: first)
     }
     static func initialDirection(for question: AccuracyPracticeQuestion) -> TrainingBankPoint {

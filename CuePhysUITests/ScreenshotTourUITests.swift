@@ -154,7 +154,7 @@ final class ScreenshotTourUITests: XCTestCase {
             "28-diamond-system": "颗星解球",
             "52-profile-personal-info": "个人信息",
             "53-profile-training-goal": "训练目标",
-            "54-profile-settings": "设置",
+            "54-profile-settings": "通用设置",
             "55-profile-about": "关于与反馈",
             "56-profile-favorites": "收藏",
             "71-phone-login": "手机号登录",
@@ -3318,7 +3318,7 @@ final class ScreenshotTourUITests: XCTestCase {
         let subPages: [(String, String)] = [
             ("个人信息", "52-profile-personal-info"),
             ("训练目标", "53-profile-training-goal"),
-            ("设置", "54-profile-settings"),
+            ("通用设置", "54-profile-settings"),
             ("关于与反馈", "55-profile-about"),
         ]
         for (label, name) in subPages {

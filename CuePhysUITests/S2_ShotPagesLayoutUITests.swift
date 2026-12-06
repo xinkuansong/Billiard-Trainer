@@ -1807,6 +1807,7 @@ final class P13_15_EmbeddedTableUITests: XCTestCase {
 
 /// User-visible atlas controls: direct switches, last-track guard, and a concise menu.
 final class AtlasTrackControlsUITests: XCTestCase {
+    private let screenshotRunID = UUID().uuidString
     func testSeparationControls() throws { try checkControls(page: "separation", prefix: "separationAngleAtlas") }
     func testCushionControls() throws { try checkControls(page: "cushion", prefix: "cushionEnglishAtlas") }
 
@@ -1820,7 +1821,7 @@ final class AtlasTrackControlsUITests: XCTestCase {
         func menu() { more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
         func capture(_ state: String) throws {
             let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-                .appendingPathComponent("output/atlas-controls-20261019/r2/after-\(Int(app.windows.firstMatch.frame.width))")
+                .appendingPathComponent("output/atlas-controls-runs/\(screenshotRunID)/\(Int(app.windows.firstMatch.frame.width))")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             let screenshot = XCUIScreen.main.screenshot()
             try screenshot.pngRepresentation.write(to: folder.appendingPathComponent(page + "-" + state + ".png"))
@@ -1858,6 +1859,9 @@ final class AtlasTrackControlsUITests: XCTestCase {
         XCTAssertEqual(count.label, "2/8")
         XCTAssertTrue(app.buttons[prefix + ".spinLegend.0"].isHittable)
         try capture("3d")
+        for index in 1..<7 { app.buttons[prefix + ".spinLegend.\(index)"].tap() }
+        XCTAssertEqual(count.label, "8/8")
+        try capture("3d-all")
     }
 }
 

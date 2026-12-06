@@ -28,6 +28,6 @@ final class AngleQuizTypeFilterTests: XCTestCase {
         let question = UUID()
         mixed.observe(.twoD, questionID: question)
         mixed.observe(.threeD, questionID: question)
-        XCTAssertEqual(TrainingProject.separation.historyTitle(presentation: mixed, is3D: false), "分离角练习 · 混合视图")
+        XCTAssertEqual(TrainingProject.separation.historyTitle(presentation: mixed, is3D: false), "分离角练习 · 2D+3D")
     }
 }

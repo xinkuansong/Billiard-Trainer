@@ -33,9 +33,9 @@ struct PlanSchedule: Equatable {
 
     static func official(_ plan: OfficialPlan) -> PlanSchedule {
         PlanSchedule(
-            daysPerWeek: plan.weeks
-                .sorted { $0.weekNumber < $1.weekNumber }
-                .map { $0.sessions.count },
+            daysPerWeek: plan.stages
+                .sorted { $0.order < $1.order }
+                .map { $0.lessons.count },
             unboundedDaysPerWeek: nil
         )
     }

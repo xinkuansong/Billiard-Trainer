@@ -1196,18 +1196,17 @@ struct AngleSceneView: UIViewRepresentable {
             // The rig can be installed after makeUIView/first layout. Compare its state,
             // not just lastViewportSize, so a replacement rig still receives the layout.
             if let rig = scene.cameraRig {
-                if rig.viewportSize != size { rig.viewportSize = size }
+                let insets: UIEdgeInsets? = {
+                    guard let scnView, let readable else { return nil }
+                    return UIEdgeInsets(top: readable.minY - scnView.bounds.minY,
+                        left: readable.minX - scnView.bounds.minX,
+                        bottom: scnView.bounds.maxY - readable.maxY,
+                        right: scnView.bounds.maxX - readable.maxX)
+                }()
+                rig.updateViewLayout(viewport: size, readableInsets: insets)
                 // In ordinary 2D the SCNView itself is the central viewport, so
                 // fit, pinch focus and hit testing all consume the same bounds.
                 rig.topDownPresentationRect = nil
-            }
-            if let rig = scene.cameraRig, rig.usesTwoViewCameraControls,
-               let scnView, let readable {
-                    rig.setTwoViewReadableInsets(UIEdgeInsets(
-                        top: readable.minY - scnView.bounds.minY,
-                        left: readable.minX - scnView.bounds.minX,
-                        bottom: scnView.bounds.maxY - readable.maxY,
-                        right: scnView.bounds.maxX - readable.maxX))
             }
             if DailyLayoutProbe.enabled, !dailyProbeDeliveredFirstViewport,
                size.width > 0, size.height > 0, let view = scnView,
@@ -2322,6 +2321,20 @@ struct AngleSceneView: UIViewRepresentable {
                 transform.m21, transform.m22, transform.m23, transform.m31, transform.m32, transform.m33,
                 transform.m41, transform.m42, transform.m43]]
             data["verticalFOV"] = view.pointOfView?.camera?.fieldOfView
+            // Read-only evidence from the actual rendered cue, under the existing
+            // opt-in native gesture probe. Never supplies state to production logic.
+            if let cue = scene.cueStick {
+                data["cueVisible"] = !cue.rootNode.isHidden
+                data["cueOpacity"] = cue.rootNode.opacity
+                data["cueElevation"] = -cue.rootNode.eulerAngles.x
+                data["cueStyle"] = cue.style.rawValue
+                data["hasAddedCrown"] = cue.rootNode.childNode(withName: "contactCrown", recursively: true) != nil
+            }
+            let halfL = AngleSceneCalculator.innerLength / 2, halfW = AngleSceneCalculator.innerWidth / 2
+            data["playfieldCorners"] = [SCNVector3(-halfL,scene.surfaceY,-halfW), SCNVector3(halfL,scene.surfaceY,-halfW),
+                SCNVector3(-halfL,scene.surfaceY,halfW)].map { point in
+                let p = view.projectPoint(point); return [p.x,p.y,p.z]
+            }
             if let cue = scene.cueStick, !cue.rootNode.isHidden {
                 let pivot = cue.rootNode.convertPosition(.init(0, 0, 0), to: nil)
                 let butt = cue.rootNode.convertPosition(.init(0, 0, cue.addressButtOffset), to: nil)

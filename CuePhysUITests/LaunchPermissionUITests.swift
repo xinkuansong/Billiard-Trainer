@@ -85,7 +85,12 @@ final class LaunchPermissionUITests: XCTestCase {
             app.buttons["activeTraining.more"].tap()
             app.buttons["结束训练"].tap()
         }
-        app.alerts.buttons["结束"].tap()
+        let confirmation = app.alerts["结束训练？"]
+        XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+        let confirmEnd = confirmation.buttons["结束"]
+        XCTAssertTrue(confirmEnd.isHittable)
+        confirmEnd.tap()
+        XCTAssertTrue(confirmation.waitForNonExistence(timeout: 5), "The end confirmation must close before entering notes")
         let hideKeyboard = app.buttons["trainingNote.dismissKeyboard"]
         if hideKeyboard.waitForExistence(timeout: 3) { hideKeyboard.tap() }
         app.buttons["跳过"].tap()

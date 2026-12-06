@@ -50,6 +50,8 @@ extension TablePreferencePage {
         case .multiBallPractice3D: return .multiBallPractice
         case .sceneAiming3D: return .sceneAiming2D
         case .sceneAiming2D: return self
+        case .accuracy3D: return .accuracy2D
+        case .accuracy2D: return self
         case .separationPractice3D: return .separationPractice2D
         case .twoBallPractice3D: return .twoBallPractice2D
         case .threeBallPractice3D: return .threeBallPractice2D
@@ -136,12 +138,20 @@ enum TablePreferenceField: String, CaseIterable, Codable {
     }
 }
 
+/// Visibility of standard-answer lines after a successful accuracy shot.
+struct AccuracyReviewLines: Equatable {
+    var aim = true
+    var pocket = true
+}
+
 /// A value snapshot can be held by a scene throughout an active shot. Applying it
 /// never loads a board, touches scores, or restarts a physics/playback operation.
 struct TablePreferenceSnapshot: Equatable {
     /// Nil keeps the page's existing teaching, assessment or preview contract.
     var showsTargetContactPoint: Bool?
     var ghostBallStyle: GhostBallStyle?
+    /// Page-only answer preferences; never enable an assessment's live assists.
+    var accuracyReviewLines: AccuracyReviewLines?
     var values: [TablePreferenceField: Double] = [:]
     subscript(_ field: TablePreferenceField) -> Double { values[field] ?? field.initialValue }
     func enabled(_ field: TablePreferenceField) -> Bool { self[field] == 1 }
@@ -230,6 +240,15 @@ final class TablePreferencesStore: ObservableObject {
         setGhostBallStyle(.default, for: page)
     }
 
+    func setAccuracyReviewLines(_ lines: AccuracyReviewLines, for page: TablePreferencePage) {
+        guard page == .accuracy2D || page == .accuracy3D else { return }
+        let key = TablePreferencePage.accuracy2D.rawValue
+        archive.pages[key, default: [:]]["reviewAimLine"] = lines.aim ? 1 : 0
+        archive.pages[key, default: [:]]["reviewPocketLine"] = lines.pocket ? 1 : 0
+        persist()
+        revision &+= 1
+    }
+
     /// Migrate even when the main archive already exists. Missing legacy keys use
     /// independent defaults; explicit false/false must remain none. Keep old keys.
     private func migrateGhostBallStyle() {
@@ -251,6 +270,12 @@ final class TablePreferencesStore: ObservableObject {
     func snapshot(for page: TablePreferencePage) -> TablePreferenceSnapshot { snapshot(page: page) }
     private func snapshot(page: TablePreferencePage?) -> TablePreferenceSnapshot {
         var result = TablePreferenceSnapshot()
+        if page == .accuracy2D || page == .accuracy3D {
+            let values = archive.pages[TablePreferencePage.accuracy2D.rawValue]
+            result.accuracyReviewLines = .init(
+                aim: values?["reviewAimLine"].map { $0 == 1 } ?? true,
+                pocket: values?["reviewPocketLine"].map { $0 == 1 } ?? true)
+        }
         if let key = page?.targetContactPointPage {
             result.showsTargetContactPoint = archive.pages[key.rawValue]?["targetContactPoint"] == 1
         }

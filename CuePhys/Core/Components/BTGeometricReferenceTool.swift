@@ -227,13 +227,16 @@ struct BTChoiceMenuItem: View {
     }
 }
 
-#Preview("Geometric reference · Light") {
-    BTGeometricReferenceButton(tool: GeometricReferenceTool(scene: AngleTrainingScene()),
-        enabled: true, size: 48, identifier: "preview.geometry", prepare: {})
-        .padding().preferredColorScheme(.light)
+#if DEBUG
+private struct GeometricReferencePreview: View {
+    // The production tool intentionally holds its scene weakly; the preview is its owner.
+    @State private var scene = AngleTrainingScene()
+    var body: some View {
+        BTGeometricReferenceButton(tool: GeometricReferenceTool(scene: scene),
+            enabled: true, size: 48, identifier: "preview.geometry", prepare: {})
+            .padding()
+    }
 }
-#Preview("Geometric reference · Dark") {
-    BTGeometricReferenceButton(tool: GeometricReferenceTool(scene: AngleTrainingScene()),
-        enabled: true, size: 48, identifier: "preview.geometry", prepare: {})
-        .padding().preferredColorScheme(.dark)
-}
+#Preview("Geometric reference · Light") { GeometricReferencePreview().preferredColorScheme(.light) }
+#Preview("Geometric reference · Dark") { GeometricReferencePreview().preferredColorScheme(.dark) }
+#endif

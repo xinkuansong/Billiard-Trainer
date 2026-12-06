@@ -445,7 +445,7 @@ final class V80SharedHostTests: XCTestCase {
         XCTAssertEqual(store.snapshot(for: .multiBallPractice3D).ghostBallStyle, GhostBallStyle.none)
         store.apply(.trajectory, value: 2)
         XCTAssertEqual(store.snapshot(for: .multiBallPractice).ghostBallStyle, GhostBallStyle.none)
-        for page: TablePreferencePage in [.customFormationEditor, .drillDetailPreview, .drillRecordPreview, .pocketTolerance, .accuracy2D, .bankPractice3D] {
+        for page: TablePreferencePage in [.customFormationEditor, .drillDetailPreview, .drillRecordPreview, .pocketTolerance, .bankPractice3D] {
             store.setGhostBallStyle(.none, for: page)
             XCTAssertNil(store.snapshot(for: page).ghostBallStyle)
         }
@@ -651,13 +651,16 @@ final class V80AssessmentGhostTests: XCTestCase {
             XCTAssertNil(vm.scene.diagramLabelGeometry)
         }
     }
-    func testOnlyAngleAssessmentOptsIntoOptionalGhostAndBothViewsShareChoice() throws {
+    func testAngleAndAccuracyOptIntoGhostWithoutEnablingOtherAssessments() throws {
         let suite = "v80-assessment-menu-" + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite)); defer { defaults.removePersistentDomain(forName: suite) }
         let store = TablePreferencesStore(defaults: defaults)
         store.setGhostBallStyle(.init(ring: true, sphere: true), for: .sceneAiming3D)
         XCTAssertEqual(store.snapshot(for: .sceneAiming2D).ghostBallStyle, .init(ring: true, sphere: true))
-        for page: TablePreferencePage in [.aimPointScene2D, .aimPointScene3D, .accuracy2D, .accuracy3D,
+        store.setGhostBallStyle(.init(ring: false, sphere: true), for: .accuracy3D)
+        XCTAssertEqual(store.snapshot(for: .accuracy2D).ghostBallStyle, .init(ring: false, sphere: true))
+        XCTAssertEqual(store.snapshot(for: .sceneAiming2D).ghostBallStyle, .init(ring: true, sphere: true))
+        for page: TablePreferencePage in [.aimPointScene2D, .aimPointScene3D,
             .bankPractice2D, .bankPractice3D, .kickPractice2D, .kickPractice3D, .defensePractice2D, .defensePractice3D,
             .pocketTolerance, .massePractice, .jumpPractice, .customFormationEditor, .drillDetailPreview, .drillRecordPreview] {
             store.setGhostBallStyle(.init(ring: true, sphere: true), for: page)

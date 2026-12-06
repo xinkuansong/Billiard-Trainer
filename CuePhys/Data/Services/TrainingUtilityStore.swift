@@ -91,7 +91,7 @@ enum TrainingUtilityStore {
                            isPremium: Bool, save: @escaping @Sendable (ModelContext) throws -> Void = { try $0.save() }) async throws {
         let owner = session.ownerKey, id = session.id
         try authorize(owner)
-        try await TrainingForegroundWriter.perform(in: context.container, authorize: {
+        _ = try await TrainingForegroundWriter.perform(in: context.container, authorize: {
             try authorize(owner)
         }, publish: { (_: Bool) in
             guard CurrentOwnerContext.shared.ownerKey == owner else { return }
@@ -120,7 +120,7 @@ enum TrainingUtilityStore {
         let entry = entryID.flatMap { id in session.drillEntries.first { $0.id == id } }
         if entryID != nil && entry == nil { throw Failure.recordUnavailable }
         let old = entry?.note ?? session.note
-        try await TrainingForegroundWriter.perform(in: context.container, authorize: {
+        _ = try await TrainingForegroundWriter.perform(in: context.container, authorize: {
             try authorize(owner)
         }, publish: { (_: Bool) in
             guard CurrentOwnerContext.shared.ownerKey == owner else { return }

@@ -63,7 +63,7 @@ final class AdaptiveQuestionEngine {
         let maxAvg = zones.values.compactMap { $0.errors.isEmpty ? nil : $0.averageError }.max() ?? 0
         let norm = max(maxAvg, 1.0)
 
-        var weights = angles.map { angle -> Double in
+        let weights = angles.map { angle -> Double in
             let base = 0.3 * baseUnit
             if let z = zones[angle], !z.errors.isEmpty {
                 return base + 0.7 * (z.averageError / norm) * baseUnit

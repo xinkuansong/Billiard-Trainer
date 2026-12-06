@@ -57,6 +57,17 @@ struct CategorySuccessRate: Identifiable {
 @MainActor
 final class StatisticsViewModel: ObservableObject {
 
+    private let calendar: Calendar
+    private let now: () -> Date
+
+    init(calendar: Calendar = .autoupdatingCurrent, now: @escaping () -> Date = Date.init) {
+        self.calendar = calendar; self.now = now
+    }
+
+    private var rangeEnd: Date {
+        TrainingStatisticsBuckets.end(now: readSummary?.now ?? now(), calendar: calendar)
+    }
+
     @Published var timeRange: StatisticsTimeRange = .week
     @Published var sessions: [TrainingSession] = []
     @Published var isLoading = false
@@ -95,8 +106,8 @@ final class StatisticsViewModel: ObservableObject {
     // MARK: - Range Bounds
 
     private var currentRangeStart: Date {
-        let cal = Calendar.current
-        let now = readSummary?.now ?? Date()
+        let cal = calendar
+        let now = readSummary?.now ?? self.now()
         switch timeRange {
         case .week:  return cal.date(byAdding: .day, value: -6, to: cal.startOfDay(for: now)) ?? now
         case .month: return cal.date(byAdding: .month, value: -1, to: cal.startOfDay(for: now)) ?? now
@@ -105,8 +116,8 @@ final class StatisticsViewModel: ObservableObject {
     }
 
     private var previousRangeStart: Date {
-        let cal = Calendar.current
-        let now = readSummary?.now ?? Date()
+        let cal = calendar
+        let now = readSummary?.now ?? self.now()
         switch timeRange {
         case .week:  return cal.date(byAdding: .day, value: -13, to: cal.startOfDay(for: now)) ?? now
         case .month: return cal.date(byAdding: .month, value: -2, to: cal.startOfDay(for: now)) ?? now
@@ -121,7 +132,7 @@ final class StatisticsViewModel: ObservableObject {
     var filteredSessions: [TrainingSession] {
         let start = currentRangeStart
         return sessions.filter {
-            $0.reportingDate >= start && TrainingSessionKind.countsTowardGoal($0.kind)
+            $0.reportingDate >= start && $0.reportingDate < rangeEnd && TrainingSessionKind.countsTowardGoal($0.kind)
         }
     }
 
@@ -130,14 +141,14 @@ final class StatisticsViewModel: ObservableObject {
     var filteredDrillSessions: [TrainingSession] {
         let start = currentRangeStart
         return sessions.filter {
-            $0.reportingDate >= start && $0.kind == TrainingSessionKind.drill
+            $0.reportingDate >= start && $0.reportingDate < rangeEnd && $0.kind == TrainingSessionKind.drill
         }
     }
 
     var filteredCognitiveSessions: [TrainingSession] {
         let start = currentRangeStart
         return sessions.filter {
-            $0.reportingDate >= start && $0.kind == TrainingSessionKind.cognitive
+            $0.reportingDate >= start && $0.reportingDate < rangeEnd && $0.kind == TrainingSessionKind.cognitive
         }
     }
 
@@ -145,7 +156,7 @@ final class StatisticsViewModel: ObservableObject {
     var filteredToolSessions: [TrainingSession] {
         let start = currentRangeStart
         return sessions.filter {
-            $0.reportingDate >= start && $0.kind == TrainingSessionKind.tool
+            $0.reportingDate >= start && $0.reportingDate < rangeEnd && $0.kind == TrainingSessionKind.tool
         }
     }
 
@@ -187,13 +198,13 @@ final class StatisticsViewModel: ObservableObject {
 
     var trainingDays: Int {
         if let readSummary { return readSummary.trainingDays }
-        return Set(filteredSessions.map { Calendar.current.startOfDay(for: $0.reportingDate) }).count
+        return Set(filteredSessions.map { calendar.startOfDay(for: $0.reportingDate) }).count
     }
 
     /// 按 kind 分开的天数（契约 §5.3：drill 与 cognitive 分开展示，tool 单列且不计训练量）。
     var daysByKind: (drill: Int, cognitive: Int, tool: Int) {
         if let readSummary { let v = readSummary.daysByKind; return (v.drill, v.cognitive, v.tool) }
-        let cal = Calendar.current
+        let cal = calendar
         func days(_ list: [TrainingSession]) -> Int {
             Set(list.map { cal.startOfDay(for: $0.reportingDate) }).count
         }
@@ -214,7 +225,7 @@ final class StatisticsViewModel: ObservableObject {
         if let readSummary { return readSummary.trainingDaysBreakdown.map { (DrillCategory(rawValue:$0.category)?.shortNameZh ?? $0.category, $0.days) } }
         var catDays: [String: Set<Date>] = [:]
         for session in filteredDrillSessions where !session.isManualTraining {
-            let day = Calendar.current.startOfDay(for: session.reportingDate)
+            let day = calendar.startOfDay(for: session.reportingDate)
             let cat = primaryCategory(for: session)
             catDays[cat, default: []].insert(day)
         }
@@ -233,14 +244,12 @@ final class StatisticsViewModel: ObservableObject {
         return filteredSessions.reduce(0) { $0 + $1.totalDurationMinutes }
     }
 
-    var averageDurationHoursPerPeriod: Double {
-        let mins = Double(totalDurationMinutes)
-        switch timeRange {
-        case .week:  return mins / 60.0
-        case .month: return mins / (60.0 * 4.0)
-        case .year:  return mins / (60.0 * 52.0)
-        }
+    var averageDurationMinutesPerPeriod: Double {
+        let bars = durationBarData
+        return bars.reduce(0) { $0 + $1.hours * 60 } / Double(max(1, bars.count))
     }
+
+    var averageDurationHoursPerPeriod: Double { averageDurationMinutesPerPeriod / 60 }
 
     var formattedDuration: String {
         let hours = totalDurationMinutes / 60
@@ -276,51 +285,22 @@ final class StatisticsViewModel: ObservableObject {
     // MARK: - Duration Bar Chart Data
 
     var durationBarData: [DurationBarData] {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "zh_CN")
+        formatter.calendar = calendar; formatter.timeZone = calendar.timeZone
+        formatter.dateFormat = timeRange == .week ? "E" : (timeRange == .month ? "M/d" : "yy/M")
         if let readSummary {
-            let formatter = DateFormatter(); formatter.locale = Locale(identifier:"zh_CN")
-            formatter.dateFormat = timeRange == .week ? "E" : (timeRange == .month ? "M/d" : "M月")
-            return readSummary.durationBars.map { .init(label:formatter.string(from:$0.start),date:$0.start,hours:Double($0.minutes)/60) }
+            return readSummary.durationBars.map {
+                .init(label: formatter.string(from: $0.start), date: $0.start, hours: Double($0.minutes) / 60)
+            }
         }
-        let cal = Calendar.current
-        let now = readSummary?.now ?? Date()
-
-        switch timeRange {
-        case .week:
-            return (0..<7).reversed().map { offset in
-                let day = cal.date(byAdding: .day, value: -offset, to: cal.startOfDay(for: now))!
-                let dayEnd = cal.date(byAdding: .day, value: 1, to: day)!
-                let mins = filteredSessions.filter { $0.reportingDate >= day && $0.reportingDate < dayEnd }
-                    .reduce(0) { $0 + $1.totalDurationMinutes }
-                let fmt = DateFormatter()
-                fmt.locale = Locale(identifier: "zh_CN")
-                fmt.dateFormat = "E"
-                return DurationBarData(label: fmt.string(from: day), date: day, hours: Double(mins) / 60.0)
-            }
-        case .month:
-            return (0..<4).reversed().map { weekOffset in
-                let weekEnd = cal.date(byAdding: .day, value: -weekOffset * 7, to: cal.startOfDay(for: now))!
-                let weekStart = cal.date(byAdding: .day, value: -6, to: weekEnd)!
-                let weekEndNext = cal.date(byAdding: .day, value: 1, to: weekEnd)!
-                let mins = filteredSessions.filter { $0.reportingDate >= weekStart && $0.reportingDate < weekEndNext }
-                    .reduce(0) { $0 + $1.totalDurationMinutes }
-                let fmt = DateFormatter()
-                fmt.locale = Locale(identifier: "zh_CN")
-                fmt.dateFormat = "M/d"
-                return DurationBarData(label: fmt.string(from: weekStart), date: weekStart, hours: Double(mins) / 60.0)
-            }
-        case .year:
-            return (0..<12).reversed().map { monthOffset in
-                let month = cal.date(byAdding: .month, value: -monthOffset, to: now)!
-                let comps = cal.dateComponents([.year, .month], from: month)
-                let monthStart = cal.date(from: comps)!
-                let monthEnd = cal.date(byAdding: .month, value: 1, to: monthStart)!
-                let mins = filteredSessions.filter { $0.reportingDate >= monthStart && $0.reportingDate < monthEnd }
-                    .reduce(0) { $0 + $1.totalDurationMinutes }
-                let fmt = DateFormatter()
-                fmt.locale = Locale(identifier: "zh_CN")
-                fmt.dateFormat = "M月"
-                return DurationBarData(label: fmt.string(from: month), date: monthStart, hours: Double(mins) / 60.0)
-            }
+        let range: TrainingStatisticsRange = timeRange == .week ? .week : (timeRange == .month ? .month : .year)
+        let buckets = TrainingStatisticsBuckets.intervals(start: currentRangeStart, now: now(), range: range, calendar: calendar)
+        let records = filteredSessions
+        return buckets.map { bucket in
+            let minutes = records.filter { $0.reportingDate >= bucket.start && $0.reportingDate < bucket.end }
+                .reduce(0) { $0 + $1.totalDurationMinutes }
+            return .init(label: formatter.string(from: bucket.start), date: bucket.start, hours: Double(minutes) / 60)
         }
     }
 
@@ -413,10 +393,11 @@ final class StatisticsViewModel: ObservableObject {
     // MARK: - Date Range Label
 
     var dateRangeLabel: String {
-        let cal = Calendar.current
-        let now = readSummary?.now ?? Date()
+        let cal = calendar
+        let now = readSummary?.now ?? self.now()
         let fmt = DateFormatter()
         fmt.locale = Locale(identifier: "zh_CN")
+        fmt.calendar = calendar; fmt.timeZone = calendar.timeZone
         fmt.dateFormat = "yyyy-MM-dd"
 
         let start: Date
@@ -430,9 +411,9 @@ final class StatisticsViewModel: ObservableObject {
 
     var periodLabel: String {
         switch timeRange {
-        case .week:  return "小时/周"
-        case .month: return "小时/月"
-        case .year:  return "小时/年"
+        case .week:  return "分钟/日"
+        case .month: return "分钟/周"
+        case .year:  return "分钟/月"
         }
     }
 

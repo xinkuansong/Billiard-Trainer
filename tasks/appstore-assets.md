@@ -1,5 +1,7 @@
 # App Store 资产清单
 
+**2026-12-03 准备进展**：已核对永久会员代码入口并准备[商品字段与审核说明](launch-20261110/StoreKit-商品核对表-20261123.md#2026-12-03-永久会员填表稿未写入后台)。隐私政策、用户协议和支持页本轮匿名 HTTPS 均返回 200，标题与 CuePhys/公司身份对应，均含 `contact@youbilliards.com`（[验证记录](../output/apple-release-prep-20261203/public-links.json)）。后台填写、正式截图、审核访问和最终候选包验证仍未完成；微信登录由另一个会话处理。
+
 > **负责角色**：DevOps/Release
 > **完成时机**：P8 T-P8-09 前全部准备完毕
 
@@ -111,8 +113,9 @@ CuePhys 提供可选的一次性购买永久会员。
 | 项目 | URL |
 |------|-----|
 | App 隐私标签 | [逐项填表稿与发布前核验](launch-20261110/ASC隐私填表稿.md) |
-| 隐私政策 | 拟用 `https://youbilliards.com/legal/cuephys-privacy/`；公开部署并通过匿名 HTTPS 实测后再填写 |
-| 支持网址 | 拟填 `https://youbilliards.com/support/`。公司邮箱已通过收发验证，待公网 HTTPS 实测后填入后台。|
+| 隐私政策 | `https://youbilliards.com/legal/cuephys-privacy/`；2026-12-03 匿名 HTTPS 200、标题含 CuePhys，待后台填入/读回 |
+| 支持网址 | `https://youbilliards.com/support/`；2026-12-03 匿名 HTTPS 200、页面含 CuePhys 与已确认支持邮箱，待后台填入/读回 |
+| 用户协议（会员页使用） | `https://youbilliards.com/legal/cuephys-terms/`；2026-12-03 匿名 HTTPS 200、标题含 CuePhys；最终候选包实际打开仍待验 |
 
 ---
 

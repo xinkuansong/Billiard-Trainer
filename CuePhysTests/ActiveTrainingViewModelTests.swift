@@ -111,6 +111,204 @@ final class ActiveTrainingViewModelTests: XCTestCase {
 
     // MARK: - Progress
 
+    func testRestCountdownStartsAtTenAndPairsEachSecondWithOneFeedback() throws {
+        let recorder = RestActivityRecorder()
+        var countdown = 0
+        var completion = 0
+        let vm = ActiveTrainingViewModel(mode: .free, liveActivityManager: recorder,
+            playRestCompletionFeedback: { completion += 1 },
+            playRestCountdownFeedback: { countdown += 1 })
+        defer { vm.stopRestTimer() }
+        vm.startRestTimer()
+        let end = try XCTUnwrap(recorder.starts.first?.endDate)
+        vm.refreshTimers(now: end.addingTimeInterval(-11))
+        XCTAssertEqual(countdown, 0)
+        for second in stride(from: 10, through: 1, by: -1) {
+            vm.refreshTimers(now: end.addingTimeInterval(-Double(second)))
+            vm.refreshTimers(now: end.addingTimeInterval(-Double(second) + 0.2))
+            XCTAssertEqual(vm.restSecondsRemaining, second)
+            XCTAssertEqual(countdown, 11 - second, "Repeated refreshes must not double the cue")
+        }
+        vm.refreshTimers(now: end)
+        vm.refreshTimers(now: end.addingTimeInterval(1))
+        XCTAssertEqual(countdown, 10)
+        XCTAssertEqual(completion, 1)
+    }
+
+    func testCompletingSetRequestsRestNotificationPermissionOnlyWhenStartingRest() {
+        let activity = RestActivityRecorder()
+        let vm = makeVMWithDrills(count: 1, activity: activity)
+        defer { vm.stopRestTimer() }
+        vm.completeSet(drillIndex: 0, setIndex: 0)
+        XCTAssertEqual(activity.reminders.count, 1)
+        XCTAssertEqual(activity.reminders.first?.1, true)
+        vm.completeSet(drillIndex: 0, setIndex: 0)
+        XCTAssertEqual(activity.reminders.count, 1, "Unchecking a set must not start another rest or prompt")
+    }
+
+    func testRestCountdownShortRestIncludesItsStartingSecondAndDoesNotCatchUp() throws {
+        let recorder = RestActivityRecorder()
+        var cues = 0
+        let vm = ActiveTrainingViewModel(mode: .free, liveActivityManager: recorder,
+            playRestCountdownFeedback: { cues += 1 })
+        defer { vm.stopRestTimer() }
+        vm.restDuration = 10
+        vm.startRestTimer()
+        XCTAssertEqual(cues, 1)
+        let end = try XCTUnwrap(recorder.starts.last?.endDate)
+        vm.refreshTimers(now: end.addingTimeInterval(-4))
+        XCTAssertEqual(cues, 2, "A delayed tick must not burst six historical cues")
+    }
+
+    func testRestCountdownMinimizedSessionAndOtherTabsKeepTheSameClock() throws {
+        let recorder = RestActivityRecorder()
+        let router = AppRouter()
+        var cues = 0
+        let vm = ActiveTrainingViewModel(mode: .free, liveActivityManager: recorder,
+            playRestCountdownFeedback: { cues += 1 })
+        defer { vm.stopRestTimer() }
+        vm.startRestTimer()
+        let end = try XCTUnwrap(recorder.starts.first?.endDate)
+        vm.minimizeRestOverlay()
+        vm.refreshTimers(now: end.addingTimeInterval(-10))
+        XCTAssertEqual(cues, 1)
+        router.minimizeTraining(vm)
+        router.switchTab(.drillLibrary)
+        XCTAssertTrue(router.minimizedTrainingVM === vm)
+        router.minimizedTrainingVM?.refreshTimers(now: end.addingTimeInterval(-9))
+        XCTAssertEqual(cues, 2)
+        vm.expandRestOverlay()
+        vm.refreshTimers(now: end.addingTimeInterval(-9))
+        XCTAssertEqual(cues, 2)
+    }
+
+    func testRestCountdownForegroundReturnDoesNotReplaySystemSecond() throws {
+        let recorder = RestActivityRecorder()
+        var cues = 0
+        let vm = ActiveTrainingViewModel(mode: .free, liveActivityManager: recorder,
+            playRestCountdownFeedback: { cues += 1 })
+        defer { vm.stopRestTimer() }
+        vm.startRestTimer()
+        let end = try XCTUnwrap(recorder.starts.first?.endDate)
+        vm.refreshTimers(now: end.addingTimeInterval(-10))
+        vm.restAppActivityChanged(active: false)
+        vm.refreshTimers(now: end.addingTimeInterval(-9))
+        XCTAssertEqual(cues, 1)
+        vm.restAppActivityChanged(active: true, now: end.addingTimeInterval(-7))
+        vm.restAppActivityChanged(active: true, now: end.addingTimeInterval(-7))
+        vm.refreshTimers(now: end.addingTimeInterval(-7))
+        XCTAssertEqual(cues, 1)
+        vm.refreshTimers(now: end.addingTimeInterval(-6))
+        XCTAssertEqual(cues, 2)
+    }
+
+    func testRestCountdownExtensionSkipAndRestartInvalidateOldCues() throws {
+        let recorder = RestActivityRecorder()
+        var cues = 0
+        var completions = 0
+        let vm = ActiveTrainingViewModel(mode: .free, liveActivityManager: recorder,
+            playRestCompletionFeedback: { completions += 1 },
+            playRestCountdownFeedback: { cues += 1 })
+        defer { vm.stopRestTimer() }
+        vm.startRestTimer()
+        let end = try XCTUnwrap(recorder.starts.first?.endDate)
+        vm.refreshTimers(now: end.addingTimeInterval(-10))
+        vm.addRestTime(30, now: end.addingTimeInterval(-10))
+        vm.refreshTimers(now: end)
+        XCTAssertEqual(cues, 1)
+        XCTAssertEqual(completions, 0)
+        vm.refreshTimers(now: end.addingTimeInterval(20))
+        XCTAssertEqual(cues, 2)
+        vm.skipRestTimer()
+        vm.refreshTimers(now: end.addingTimeInterval(30))
+        XCTAssertEqual(completions, 0)
+        vm.restDuration = 10
+        vm.startRestTimer()
+        XCTAssertEqual(cues, 3, "A new interval must not inherit the previous ten-second cue")
+    }
+
+    func testRestNotificationSchedulesOnlyCompletionAndCancelsIt() async throws {
+        let center = RecordingRestNotificationCenter()
+        let now = Date()
+        let reminder = RestCompletionReminder(center: center, now: { now })
+        center.addedAll = expectation(description: "only completion scheduled")
+        center.addedAll?.expectedFulfillmentCount = 1
+        reminder.schedule(at: now.addingTimeInterval(60), requestPermission: true)
+        await fulfillment(of: [center.addedAll!], timeout: 2)
+        XCTAssertEqual(center.permissionRequests, [true])
+        XCTAssertEqual(Set(center.added.map(\.identifier)).count, 1)
+        let deadlines = center.added.compactMap { ($0.trigger as? UNTimeIntervalNotificationTrigger)?.timeInterval }.sorted()
+        XCTAssertEqual(deadlines, [60])
+        XCTAssertTrue(center.added.allSatisfy { $0.content.sound != nil && $0.content.threadIdentifier == "cuephys.rest" })
+        XCTAssertEqual(center.added.filter { $0.content.title == "组间休息结束" }.count, 1)
+        XCTAssertEqual(center.added.filter { $0.content.title.hasPrefix("组间休息还剩") }.count, 0)
+        reminder.cancel()
+        XCTAssertEqual(Set(center.removed), Set(center.added.map(\.identifier)))
+    }
+
+    func testRestNotificationShortIntervalFailureDoesNotCreateCountdownFallbacks() async throws {
+        let center = RecordingRestNotificationCenter()
+        let now = Date()
+        let reminder = RestCompletionReminder(center: center, now: { now })
+        center.failSecond = 0
+        center.addedAll = expectation(description: "only completion attempted")
+        reminder.schedule(at: now.addingTimeInterval(3.5), requestPermission: false)
+        await fulfillment(of: [center.addedAll!], timeout: 2)
+        XCTAssertEqual(center.added.compactMap { ($0.trigger as? UNTimeIntervalNotificationTrigger)?.timeInterval }, [3.5])
+        XCTAssertTrue(center.active.isEmpty)
+        reminder.cancel()
+    }
+
+    func testRestNotificationPermissionDelayKeepsOnlyFutureCompletion() async throws {
+        let center = RecordingRestNotificationCenter()
+        let start = Date()
+        var clock = start
+        center.onPermission = { clock = start.addingTimeInterval(58.5) }
+        center.addedAll = expectation(description: "only future completion after permission")
+        center.addedAll?.expectedFulfillmentCount = 1
+        let reminder = RestCompletionReminder(center: center, now: { clock })
+        reminder.schedule(at: start.addingTimeInterval(60), requestPermission: true)
+        await fulfillment(of: [center.addedAll!], timeout: 2)
+        XCTAssertEqual(center.added.compactMap { ($0.trigger as? UNTimeIntervalNotificationTrigger)?.timeInterval }.sorted(), [1.5])
+        reminder.cancel()
+    }
+
+    func testRestNotificationResourcesAreAvailableAtSystemLookupLocation() throws {
+        for resource in ["countdown", "complete"] {
+            let notification = try XCTUnwrap(Bundle.main.url(forResource: resource, withExtension: "wav"))
+            let foreground = try XCTUnwrap(Bundle.main.url(forResource: resource, withExtension: "wav", subdirectory: "Audio/RestTimer"))
+            XCTAssertEqual(try Data(contentsOf: notification), try Data(contentsOf: foreground))
+        }
+    }
+
+    func testNewRestSchedulerRemovesPriorProcessCuesButKeepsOtherNotifications() async throws {
+        let center = RecordingRestNotificationCenter()
+        let now = Date()
+        let old = RestCompletionReminder(center: center, now: { now })
+        center.addedAll = expectation(description: "old process cues")
+        center.addedAll?.expectedFulfillmentCount = 1
+        old.schedule(at: now.addingTimeInterval(60), requestPermission: false)
+        await fulfillment(of: [center.addedAll!], timeout: 2)
+        for second in 1...10 {
+            let id = "cuephys.rest.legacy-process.\(second)"
+            center.active[id] = UNNotificationRequest(identifier: id, content: UNMutableNotificationContent(), trigger: nil)
+        }
+        let prior = Set(center.active.keys)
+        center.active["cuephys.training.daily-reminder"] = UNNotificationRequest(
+            identifier: "cuephys.training.daily-reminder", content: UNMutableNotificationContent(), trigger: nil)
+        let replacement = RestCompletionReminder(center: center, now: { now })
+        center.addedAll = expectation(description: "new process cues")
+        center.addedAll?.expectedFulfillmentCount = 1
+        replacement.schedule(at: now.addingTimeInterval(90), requestPermission: false)
+        await fulfillment(of: [center.addedAll!], timeout: 2)
+        XCTAssertTrue(prior.isDisjoint(with: center.active.keys))
+        XCTAssertEqual(center.active.count, 2)
+        XCTAssertNotNil(center.active["cuephys.training.daily-reminder"])
+        replacement.cancel()
+        XCTAssertEqual(Array(center.active.keys), ["cuephys.training.daily-reminder"])
+        old.cancel()
+    }
+
     func testRestDeadlineReschedulesThenSkipCancelsReminder() throws {
         let recorder = RestActivityRecorder()
         let vm = ActiveTrainingViewModel(mode: .free, liveActivityManager: recorder)
@@ -157,6 +355,7 @@ final class ActiveTrainingViewModelTests: XCTestCase {
         center.permissionChecked = nil
         center.permitted = true
         for skip in [false, true] {
+            center.delayNextAdd = true
             center.didAdd = expectation(description: "add in flight")
             reminder.schedule(at: Date().addingTimeInterval(60), requestPermission: true)
             await fulfillment(of: [center.didAdd!], timeout: 2)
@@ -165,6 +364,7 @@ final class ActiveTrainingViewModelTests: XCTestCase {
             if skip {
                 reminder.cancel()
             } else {
+                center.delayNextAdd = true
                 center.didAdd = expectation(description: "replacement")
                 reminder.schedule(at: Date().addingTimeInterval(90), requestPermission: false)
                 await fulfillment(of: [center.didAdd!], timeout: 2)
@@ -1137,8 +1337,9 @@ final class ActiveTrainingViewModelTests: XCTestCase {
 
     // MARK: - Helpers
 
-    private func makeVMWithDrills(count: Int, sets: Int = 3, ballsPerSet: Int = 10) -> ActiveTrainingViewModel {
-        let vm = ActiveTrainingViewModel(mode: .free)
+    private func makeVMWithDrills(count: Int, sets: Int = 3, ballsPerSet: Int = 10,
+                                  activity: RestActivityRecorder? = nil) -> ActiveTrainingViewModel {
+        let vm = ActiveTrainingViewModel(mode: .free, liveActivityManager: activity ?? RestActivityRecorder())
         for i in 0..<count {
             let drill = ActiveDrill(
                 drillId: "drill_test_\(i)",
@@ -1161,6 +1362,7 @@ final class ActiveTrainingViewModelTests: XCTestCase {
 /// Records the actual payload emitted by the ViewModel; does not simulate ActivityKit rendering.
 @MainActor
 private final class DelayedRestNotificationCenter: RestNotificationCenter {
+    var delayNextAdd = false
     var permitted = false
     var permissionChecked: XCTestExpectation?
     var didAdd: XCTestExpectation?
@@ -1172,8 +1374,11 @@ private final class DelayedRestNotificationCenter: RestNotificationCenter {
         permissionChecked?.fulfill()
         return permitted
     }
+    func removeStaleReminders(keeping revision: String) async {}
     func add(_ request: UNNotificationRequest) async throws {
         added.append(request)
+        guard delayNextAdd else { return }
+        delayNextAdd = false
         await withCheckedContinuation { continuation in
             pending[request.identifier] = continuation
             didAdd?.fulfill()
@@ -1182,6 +1387,39 @@ private final class DelayedRestNotificationCenter: RestNotificationCenter {
     func remove(_ identifier: String) {
         removed.append(identifier)
         didRemove?.fulfill()
+    }
+}
+
+@MainActor
+private final class RecordingRestNotificationCenter: RestNotificationCenter {
+    var active: [String: UNNotificationRequest] = [:]
+    var permissionRequests: [Bool] = []
+    var onPermission: (() -> Void)?
+    var addedAll: XCTestExpectation?
+    var added: [UNNotificationRequest] = []
+    var removed: [String] = []
+    var failSecond: Int?
+    func allowed(requestPermission: Bool) async -> Bool {
+        permissionRequests.append(requestPermission)
+        onPermission?()
+        return true
+    }
+    func add(_ request: UNNotificationRequest) async throws {
+        added.append(request)
+        active[request.identifier] = request
+        addedAll?.fulfill()
+        if let failSecond, request.identifier.hasSuffix(".\(failSecond)") {
+            throw NSError(domain: "RestReminderTests", code: 1)
+        }
+    }
+    func remove(_ identifier: String) {
+        removed.append(identifier)
+        active.removeValue(forKey: identifier)
+    }
+    func removeStaleReminders(keeping revision: String) async {
+        for id in Array(active.keys) where id.hasPrefix("cuephys.rest.") && !id.hasPrefix(revision + ".") {
+            remove(id)
+        }
     }
 }
 

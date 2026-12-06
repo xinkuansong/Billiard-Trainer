@@ -29,17 +29,19 @@ enum SeparationAngleAtlasGeometry {
         return (0..<count).map { hi - Float($0) * step }
     }
 
-    /// 页内专用 8 色板（高杆暖 → 低杆冷）。**仅本页**；不改全局 `TrajectoryStyle`。
-    static let trackColors: [UIColor] = [
-        UIColor(red: 0.95, green: 0.28, blue: 0.22, alpha: 1), // 纯高杆
-        UIColor(red: 0.96, green: 0.48, blue: 0.18, alpha: 1),
-        UIColor(red: 0.95, green: 0.72, blue: 0.20, alpha: 1),
-        UIColor(red: 0.55, green: 0.82, blue: 0.30, alpha: 1),
-        UIColor(red: 0.28, green: 0.78, blue: 0.62, alpha: 1),
-        UIColor(red: 0.22, green: 0.62, blue: 0.90, alpha: 1),
-        UIColor(red: 0.32, green: 0.42, blue: 0.92, alpha: 1),
-        UIColor(red: 0.48, green: 0.30, blue: 0.88, alpha: 1), // 纯低杆
-    ]
+    /// Shared atlas palette, ordered from high to low spin here and left to right
+    /// English in CushionEnglishAtlasGeometry. Fixed sRGB in both appearances.
+    /// Source: V003's 2026-09-25 2K remaster, oneCushionColors in the video exporter.
+    /// Atlas tracks and legends only; global TrajectoryStyle is unchanged.
+    static let trackColors: [UIColor] = {
+        let rgb: [UInt32] = [0xFF625C, 0xFFA43A, 0xFFE867, 0xFF9DDA,
+                             0x78E7FF, 0x61B3FF, 0xB4ABFF, 0xED78FF]
+        return rgb.map { value in
+            UIColor(red: CGFloat((value >> 16) & 255) / 255,
+                    green: CGFloat((value >> 8) & 255) / 255,
+                    blue: CGFloat(value & 255) / 255, alpha: 1)
+        }
+    }()
 
     static func trackColor(at index: Int) -> UIColor {
         trackColors[min(max(index, 0), trackColors.count - 1)]

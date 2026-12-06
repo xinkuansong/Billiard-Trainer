@@ -34,7 +34,7 @@ enum AimCloseupWorkCounts {
                 .appendingPathComponent("AimCloseupWorkCounts.jsonl")
             if let handle = try? FileHandle(forWritingTo: url) {
                 defer { try? handle.close() }
-                try? handle.seekToEnd(); try? handle.write(contentsOf: data)
+                _ = try? handle.seekToEnd(); try? handle.write(contentsOf: data)
             } else { try? data.write(to: url) }
         }
     }
@@ -387,8 +387,8 @@ struct BTAimCloseupOverlay: View {
 }
 
 /// Layered closeup frame (planar meters: `CGPoint(x:X, y:Z)`).
-/// Before drawing, rotate all layers into the shot frame (+X forward, +Z right).
-/// Camera projection is used only for overlay placement, never internal heading.
+/// Before drawing, rotate every layer into the main table's screen frame in 2D,
+/// or the shot frame in 3D. Camera projection also determines overlay placement.
 /// Omit a layer with `nil` / false.
 struct AimCloseupSnapshot: Equatable {
     var band: AimProximityMath.Band

@@ -326,9 +326,10 @@ struct SceneTrainingSettings<Batch>: View {
         }
         preparing = true; error = nil
         let configuration = twoBallMode == nil ? draft : draft.forTwoBallMode(draftMode)
+        let buildBatch = prepareBatch
         generation = Task {
             let worker = Task.detached(priority: .userInitiated) { () -> Result<Batch, Error> in
-                Result { try prepareBatch(configuration) }
+                Result { try buildBatch(configuration) }
             }
             let outcome = await withTaskCancellationHandler {
                 await worker.value

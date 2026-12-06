@@ -18,6 +18,34 @@ import SwiftData
         context.insert(row); return row
     }
 
+    func testYearProjectionIncludesPartialMonthsAndExcludesTomorrow() async throws {
+        let container = try container(), context = ModelContext(container)
+        context.autosaveEnabled = false
+        let start = calendar.date(from: .init(year: 2025, month: 11, day: 27))!
+        let end = calendar.date(from: .init(year: 2026, month: 11, day: 28))!
+        let first = add(context, minutes: 6); first.date = start
+        let last = add(context, kind: "cognitive", minutes: 7)
+        last.date = end.addingTimeInterval(-1)
+        let excluded = add(context, minutes: 200); excluded.date = end
+        let before = add(context, minutes: 100); before.date = start.addingTimeInterval(-1)
+        try context.saveTrainingChanges()
+        let store = await TrainingReadStore.make(container: container), lease = TrainingReadLease(ownerKey: owner)
+        let value = try await TrainingAnalyticsRead.statistics(store: store, lease: lease,
+            generation: TrainingReadCommit.generation(in: container),
+            scope: .init(ownerKey: owner, now: now, calendar: calendar, contentVersion: "boundary"),
+            start: start, previousStart: calendar.date(from: .init(year: 2024, month: 11, day: 27))!,
+            range: .year, mapping: [:])
+        XCTAssertEqual(value.durationBars.count, 13)
+        XCTAssertEqual(value.durationBars.first?.start, start)
+        XCTAssertEqual(value.durationBars.last?.end, end)
+        XCTAssertEqual(value.durationBars.map(\.minutes), [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7])
+        XCTAssertEqual(value.totalDurationMinutes, 13)
+        XCTAssertEqual(value.previousDurationMinutes, 100)
+        for index in 1..<value.durationBars.count {
+            XCTAssertEqual(value.durationBars[index - 1].end, value.durationBars[index].start)
+        }
+    }
+
     func testStreamingStatisticsMonthlyAndScoresKeepIndependentMeaningsAndEdits() async throws {
         let container = try container(), context = ModelContext(container); context.autosaveEnabled = false
         var formal: [TrainingSession] = []
@@ -240,7 +268,7 @@ import SwiftData
         XCTAssertTrue(again.sessions.allSatisfy { $0.key.ownerKey == owner })
     }
 
-    func testStatisticsWindowPreservesOldEmptyStateManualDatesAndUnboundedFuture() async throws {
+    func testStatisticsWindowPreservesOldEmptyStateManualDatesAndExcludesFuture() async throws {
         let container = try container(), context = ModelContext(container); context.autosaveEnabled = false
         let old = add(context, days: -1000, minutes: 9999)
         try context.saveTrainingChanges()
@@ -267,10 +295,10 @@ import SwiftData
         let prior = add(context, days: -8, minutes: 17)
         try context.saveTrainingChanges()
         let value = try await result()
-        XCTAssertEqual(value.totalDurationMinutes, 18)
+        XCTAssertEqual(value.totalDurationMinutes, 7)
         XCTAssertEqual(value.minutesByKind.tool, 13)
         XCTAssertEqual(value.previousDurationMinutes, 17)
-        XCTAssertEqual(value.trainingDays, 2)
+        XCTAssertEqual(value.trainingDays, 1)
         XCTAssertEqual(value.durationBars.reduce(0) { $0 + $1.minutes }, 7)
         XCTAssertEqual(old.totalDurationMinutes, 9999)
         XCTAssertEqual(prior.totalDurationMinutes, 17)

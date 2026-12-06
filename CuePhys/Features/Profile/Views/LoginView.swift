@@ -4,7 +4,6 @@ struct LoginView: View {
     /// The presenter commits the identity after this sheet has finished dismissing.
     var onAuthenticated: ((AppUser) -> Void)?
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var colorScheme
     @EnvironmentObject private var authState: AuthState
     @State private var activeMethod: MobileLoginMethod?
     @State private var confirmingAge = false
@@ -19,55 +18,12 @@ struct LoginView: View {
         ZStack {
             Color.btBG.ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                Spacer(minLength: Spacing.xl)
-
-                loginPhotoHero
-                    .frame(height: 208)
-                    .padding(.horizontal, Spacing.xxl)
-                    .padding(.bottom, Spacing.xl)
-
-                Text("看懂球路，练出结果")
-                    .font(.btChapterNumber)
-                    .foregroundStyle(.btText)
-                    .padding(.bottom, Spacing.sm)
-
-                Text("登录后同步训练记录与复盘数据")
-                    .font(.btCallout)
-                    .foregroundStyle(.btTextSecondary)
-                    .padding(.bottom, Spacing.xxxl)
-
-                if let msg = errorMessage {
-                    Text(msg)
-                        .font(.btFootnote)
-                        .foregroundStyle(.btDestructive)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, Spacing.xxl)
-                        .padding(.bottom, Spacing.md)
+            GeometryReader { geometry in
+                ScrollView {
+                    loginContent
+                        .frame(minHeight: geometry.size.height)
                 }
-
-                if authState.localTrainingOnly {
-                    Text(AuthState.localTrainingMessage)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, Spacing.xxl)
-                } else {
-                    loginButtons
-                }
-
-                Spacer(minLength: Spacing.lg)
-
-                Button("暂不登录，匿名使用") {
-                    authState.loginAnonymously()
-                    dismiss()
-                }
-                .buttonStyle(.plain)
-                .font(.btCallout)
-                .foregroundStyle(.btTextSecondary)
-                .disabled(activeMethod != nil)
-                .padding(.bottom, Spacing.xxl)
-
-                legalFooter
-                    .padding(.bottom, Spacing.xxxl)
+                .scrollBounceBehavior(.basedOnSize)
             }
         }
         .onDisappear { operation?.cancel() }
@@ -88,10 +44,80 @@ struct LoginView: View {
         .alert(item: $newIdentity) { method in
             let other: MobileLoginMethod = method == .apple ? .wechat : .apple
             return Alert(title: Text("尚未关联 CuePhys 账号"),
-                         message: Text("已有账号请用原方式登录，再到设置的“账号安全”绑定\(method.title)。首次使用可以创建账号。"),
+                         message: Text("已有账号请用原方式登录，再到“我的 → 账号安全”绑定\(method.title)。首次使用可以创建账号。"),
                          primaryButton: .default(Text("创建新账号")) { signIn(method, create: true) },
                          secondaryButton: .cancel(Text(other.available ? "返回选择登录方式" : "返回")))
         }
+    }
+
+    private var loginContent: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: Spacing.xl)
+
+            loginPhotoHero
+                .frame(height: 208)
+                .padding(.horizontal, Spacing.xxl)
+                .padding(.bottom, Spacing.xl)
+
+            Text("看懂球路，练出结果")
+                .font(.btChapterNumber)
+                .foregroundStyle(.btText)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Spacing.xxl)
+                .padding(.bottom, Spacing.sm)
+
+            Text("登录后同步训练记录与复盘数据")
+                .font(.btCallout)
+                .foregroundStyle(.btTextSecondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Spacing.xxl)
+                .padding(.bottom, Spacing.xxxl)
+
+            if let msg = errorMessage {
+                Text(msg)
+                    .font(.btFootnote)
+                    .foregroundStyle(.btDestructive)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, Spacing.xxl)
+                    .padding(.bottom, Spacing.md)
+            }
+
+            if authState.localTrainingOnly {
+                Text(AuthState.localTrainingMessage)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, Spacing.xxl)
+            } else {
+                loginButtons
+            }
+
+            Button {
+                authState.loginAnonymously()
+                dismiss()
+            } label: {
+                Text("暂不登录，匿名使用")
+                    .font(.btLoginSecondary)
+                    .foregroundStyle(LoginPalette.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Spacing.lg)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(BTPressableStyle.row)
+            .disabled(activeMethod != nil)
+            .padding(.top, Spacing.md)
+            .padding(.horizontal, Spacing.xxl)
+            .accessibilityIdentifier("login.anonymous")
+
+            Spacer(minLength: Spacing.xxl)
+
+            legalFooter
+                .padding(.horizontal, Spacing.xxl)
+                .padding(.bottom, Spacing.xxxl)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private var loginPhotoHero: some View {
@@ -120,69 +146,56 @@ struct LoginView: View {
     private var legalFooter: some View {
         if let termsURL = AppConfig.termsURL,
            let privacyURL = AppConfig.privacyURL {
-            VStack(spacing: Spacing.xs) {
-                Text("登录即表示您已阅读并同意")
-                    .font(.btCaption)
-                    .foregroundStyle(.btTextTertiary)
-                HStack(spacing: Spacing.lg) {
-                    Link("用户协议", destination: termsURL)
-                    .buttonStyle(.plain)
-                    Link("隐私政策", destination: privacyURL)
-                    .buttonStyle(.plain)
+            VStack(spacing: Spacing.sm) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .bottom, spacing: Spacing.sm) {
+                        legalLink("《用户协议》", url: termsURL, id: "login.terms")
+                        Text("·")
+                            .foregroundStyle(LoginPalette.secondaryText)
+                            .accessibilityHidden(true)
+                        legalLink("《隐私政策》", url: privacyURL, id: "login.privacy")
+                    }
+                    VStack(spacing: Spacing.sm) {
+                        legalLink("《用户协议》", url: termsURL, id: "login.terms")
+                        legalLink("《隐私政策》", url: privacyURL, id: "login.privacy")
+                    }
                 }
-                .font(.btCaption)
+                .font(.btLoginLegal)
                 .foregroundStyle(.btPrimary)
+                Text("登录即表示同意以上协议")
+                    .font(.btLoginLegal)
+                    .foregroundStyle(LoginPalette.secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("login.legalNotice")
             }
         } else {
             Text("用户协议与隐私政策发布后将在此提供可访问链接")
                 .font(.btCaption)
-                .foregroundStyle(.btTextTertiary)
+                .foregroundStyle(LoginPalette.secondaryText)
                 .multilineTextAlignment(.center)
         }
+    }
+
+    private func legalLink(_ title: String, url: URL, id: String) -> some View {
+        Link(destination: url) {
+            Text(title)
+                .fixedSize()
+                .frame(minHeight: 44, alignment: .bottom)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
     }
 
     // MARK: - Login Buttons
 
     private var loginButtons: some View {
         VStack(spacing: Spacing.md) {
-            Button {
-                signIn(.apple)
-            } label: {
-                HStack(spacing: Spacing.sm) {
-                    if activeMethod == .apple {
-                        ProgressView()
-                            .tint(colorScheme == .dark ? .black : .white)
-                    } else {
-                        Image(systemName: "applelogo")
-                    }
-                    Text("通过 Apple 登录")
-                }
-                .font(.btHeadline)
-                .foregroundStyle(colorScheme == .dark ? .black : .white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 52)
-                .background(colorScheme == .dark ? Color.white : Color.black)
-                .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
-            }
-            // F-PF-04: keep plain tint semantics (FL-004/008); add scale via BTPressableStyle.
-            .buttonStyle(BTPressableStyle.capsule)
-            .disabled(activeMethod != nil)
+            loginButton(.apple)
 
             if MobileLoginMethod.wechat.available {
-                Button {
-                    signIn(.wechat)
-                } label: {
-                    HStack {
-                        if activeMethod == .wechat { ProgressView() }
-                        Text("通过微信登录")
-                    }
-                    .font(.btHeadline)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 52)
-                }
-                .buttonStyle(.bordered)
-                .disabled(activeMethod != nil)
-                .accessibilityIdentifier("login.wechat")
+                loginButton(.wechat)
                 if activeMethod == .wechat {
                     Button("取消授权") { operation?.cancel() }
                         .buttonStyle(.plain)
@@ -191,6 +204,55 @@ struct LoginView: View {
             }
         }
         .padding(.horizontal, Spacing.xxl)
+    }
+
+    private func loginButton(_ method: MobileLoginMethod) -> some View {
+        let foreground = method == .apple ? LoginPalette.appleForeground : LoginPalette.wechatForeground
+        return Button {
+            signIn(method)
+        } label: {
+            HStack(spacing: Spacing.sm) {
+                ZStack {
+                    if activeMethod == method {
+                        ProgressView().tint(foreground)
+                    } else if method == .apple {
+                        Image(systemName: "applelogo")
+                            .resizable()
+                            .scaledToFit()
+                    } else {
+                        Image("loginWeChat")
+                            .resizable()
+                            .scaledToFit()
+                    }
+                }
+                .frame(width: 24, height: 24)
+                .accessibilityHidden(true)
+                Text(method == .apple ? "通过 Apple 登录" : "通过微信登录")
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.btLoginButton)
+            .foregroundStyle(foreground)
+            .padding(.horizontal, Spacing.lg)
+            .padding(.vertical, Spacing.md)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(method == .apple ? LoginPalette.appleBackground : LoginPalette.wechatBackground)
+            .clipShape(RoundedRectangle(cornerRadius: BTRadius.md, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: BTRadius.md, style: .continuous))
+            .opacity(activeMethod != nil && activeMethod != method ? 0.5 : 1)
+        }
+        .buttonStyle(BTPressableStyle.capsule)
+        .disabled(activeMethod != nil)
+        .accessibilityIdentifier("login.\(method.rawValue)")
+        .accessibilityValue(activeMethod == method ? "正在登录" : "")
+    }
+
+    private enum LoginPalette {
+        static let appleBackground = Color("loginAppleBackground")
+        static let appleForeground = Color("loginAppleForeground")
+        static let wechatBackground = Color("loginWeChatBackground")
+        static let wechatForeground = Color("loginWeChatForeground")
+        static let secondaryText = Color("loginSecondaryText")
     }
 
     // MARK: - Sign in with Apple

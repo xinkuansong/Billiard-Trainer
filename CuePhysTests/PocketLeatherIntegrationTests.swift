@@ -141,9 +141,12 @@ final class PocketLeatherIntegrationTests: XCTestCase {
             let nodes=try markers(quiz.scene)
             for _ in 0..<4 {
                 let question=try XCTUnwrap(quiz.currentQuestion)
-                XCTAssertEqual(nodes.filter { $0.style == .target }.map(\.pocketIndex),[question.pocketIndex])
+                XCTAssertEqual(nodes.filter { $0.style == .practiceCurrent }.map(\.pocketIndex),[question.pocketIndex])
+                quiz.scene.cancelPocketSelectionFeedback()
+                XCTAssertTrue(nodes.allSatisfy { $0.childNode(withName: "leather_selectionPulse", recursively: false)?.hasActions == false })
+                XCTAssertFalse(try XCTUnwrap(nodes[question.pocketIndex].childNode(withName: "leather_practiceCurrent", recursively: false)).isHidden)
                 quiz.toggleAimingAssist()
-                XCTAssertEqual(nodes.filter { $0.style == .target }.map(\.pocketIndex),[question.pocketIndex])
+                XCTAssertEqual(nodes.filter { $0.style == .practiceCurrent }.map(\.pocketIndex),[question.pocketIndex])
                 quiz.openAnswerInput();quiz.userInput=String(question.actualAngle);quiz.submitAnswer()
                 XCTAssertEqual(quiz.sessionResults.last?.question.pocketIndex,question.pocketIndex)
                 quiz.advanceToNext()
@@ -151,7 +154,11 @@ final class PocketLeatherIntegrationTests: XCTestCase {
             let point=AimPointSceneQuizViewModel(limiter:limiter);point.setupScene(cameraMode:mode)
             let pointNodes=try markers(point.scene)
             for _ in 0..<4 {
-                XCTAssertEqual(pointNodes.filter { $0.style == .target }.map(\.pocketIndex),[try XCTUnwrap(point.question).pocketIndex])
+                XCTAssertEqual(pointNodes.filter { $0.style == .practiceCurrent }.map(\.pocketIndex),[try XCTUnwrap(point.question).pocketIndex])
+                point.scene.cancelPocketSelectionFeedback()
+                let current = try XCTUnwrap(point.question).pocketIndex
+                XCTAssertFalse(try XCTUnwrap(pointNodes[current].childNode(withName: "leather_practiceCurrent", recursively: false)).isHidden)
+                XCTAssertTrue(pointNodes.allSatisfy { $0.childNode(withName: "leather_selectionPulse", recursively: false)?.hasActions == false })
                 point.nextQuestion()
             }
         }

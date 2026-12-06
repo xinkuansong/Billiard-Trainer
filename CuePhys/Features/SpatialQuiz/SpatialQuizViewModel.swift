@@ -506,7 +506,7 @@ final class SpatialQuizViewModel: ObservableObject, TeachingTableHost {
         let speed=replay ? playbackSpeed : 1
         audioItems.forEach { $0.cancel() };audioItems=[]
         if UserPreferences.shared.soundEffectsEnabled {
-            ShotSoundBank.shared.prepare()
+            ShotSoundBank.shared.warmUp()
             for sound in shot.sounds ?? [] {
                 let item=DispatchWorkItem { [weak self] in
                     guard let self,self.generation==key,let kind=ShotSoundKind(rawValue:sound.kind) else { return }

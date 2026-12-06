@@ -92,7 +92,7 @@ struct BTAimWheel: View {
                             lockedGain = degreesPerPoint
                             precisionScale.resetTiming()
                             haptic.prepare()
-                            if UserPreferences.shared.soundEffectsEnabled { ShotSoundBank.shared.prepare() }
+                            if UserPreferences.shared.soundEffectsEnabled { ShotSoundBank.shared.warmUp() }
                             onDragActiveChanged?(true)
                         }
                         let time = v.time.timeIntervalSinceReferenceDate

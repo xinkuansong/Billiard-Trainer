@@ -1392,6 +1392,13 @@ final class PalettePlacementUITests: XCTestCase {
         for route in ["planthree", "angleDynamic", "composer"] { launch(route); try drag() }
         try prompts()
     }
+    /// Palette geometry regression is independent of the role-notice UI contract.
+    func testAllPagePalettePlacements() throws {
+        phase = "after"
+        for route in ["planthree", "angleDynamic", "composer", "bank", "diamond", "silu", "separation", "cushion", "shot", "batch"] {
+            launch(route); try drag()
+        }
+    }
     func testProjectionAndExtraction() throws {
         phase = "after"
         launch("planthree")

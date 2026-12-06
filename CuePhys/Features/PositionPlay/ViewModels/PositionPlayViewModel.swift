@@ -222,7 +222,9 @@ final class PositionPlayViewModel: ObservableObject {
         scene.cameraRig?.configurePlayerCameraControls(daily: scene.usesDailyPerspective, policy: policy,
                                                        anchoredP01Transitions: policy == .p01Replayable)
         scene.cameraRig?.setTwoViewViewingContext(strokeGeneration)
-        scene.cameraRig?.onPlayerTransitionEnded = { [weak self] in self?.cameraTransitionBusy = false }
+        scene.cameraRig?.onPlayerTransitionEnded = { [weak self] in
+            if self?.cameraTransitionBusy == true { self?.cameraTransitionBusy = false }
+        }
         scene.cameraRig?.onManualCameraControl = { [weak self] in
             self?.cancelPendingSelectionCamera()
             if self?.holdingRollingCamera != true { self?.p01TargetCameraSelection?.preservesVisiblePose = true }
@@ -3198,6 +3200,7 @@ final class PositionPlayViewModel: ObservableObject {
                 }.min { $0.time < $1.time }
                 if let capture {
                     let origin = cueNode.position
+                    let strikeDirection = solved.prediction.cueStrikeDirection
                     actions.append(.sequence([
                         .wait(duration: TimeInterval(capture.time) / Double(speed)),
                         .run { [weak self] _ in
@@ -3207,7 +3210,7 @@ final class PositionPlayViewModel: ObservableObject {
                                 if let rig = self.scene.cameraRig, rig.usesTwoViewCameraControls,
                                    rig.twoViewRequestRevision != cameraRevision { return }
                                 self.cameraTransitionBusy = self.scene.transitionPlayerCameraForShot(
-                                    aim: solved.prediction.cueStrikeDirection, from: origin)
+                                    aim: strikeDirection, from: origin)
                             }
                         }
                     ]))
@@ -4450,16 +4453,17 @@ final class PositionPlayViewModel: ObservableObject {
         }
         if hasLegacyCapture { completionDuration += TrajectoryPlayback.pocketSettleDuration + 0.1 }
         if let cueAction, let cueNode = scene.allBallNodes[PositionPlayBall.cueKey] {
-            cueNode.runAction(.group([cueAction, .wait(duration: completionDuration)])) { [weak self] in
-                Task { @MainActor in
-                    guard let self, self.sequencePlaybackGeneration == generation else { return }
-                    let finish = { [weak self] in
-                        self?.applySequenceRest(step: step, prediction: prediction)
-                        self?.scheduleNextSequenceStep(after: i)
-                    }
-                    if self.isGuidedTryout { self.performGuidedWhenResumed(finish) }
-                    else if self.isSequencePlaying { finish() }
+            let finishPlayback: @MainActor @Sendable () -> Void = { [weak self] in
+                guard let self, self.sequencePlaybackGeneration == generation else { return }
+                let finish = { [weak self] in
+                    self?.applySequenceRest(step: step, prediction: prediction)
+                    self?.scheduleNextSequenceStep(after: i)
                 }
+                if self.isGuidedTryout { self.performGuidedWhenResumed(finish) }
+                else if self.isSequencePlaying { finish() }
+            }
+            cueNode.runAction(.group([cueAction, .wait(duration: completionDuration)])) {
+                Task { @MainActor in finishPlayback() }
             }
             ShotAudioScheduler.shared.play(prediction: prediction)
         } else {
@@ -4780,9 +4784,9 @@ final class LatestPredictionScheduler<Result> {
 @MainActor
 final class SolveDebounceScheduler {
     /// G14 规范：拖动/连续调节停止后，停 0.5s（无新输入）才触发求解。
-    static let defaultIdleInterval: TimeInterval = 0.5
+    nonisolated static let defaultIdleInterval: TimeInterval = 0.5
     /// 离散变更的快速去抖（原 `recompute` 20ms）。
-    static let defaultFastInterval: TimeInterval = 0.02
+    nonisolated static let defaultFastInterval: TimeInterval = 0.02
 
     var idleInterval: TimeInterval
     var fastInterval: TimeInterval

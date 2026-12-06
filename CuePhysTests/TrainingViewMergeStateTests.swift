@@ -90,7 +90,7 @@ final class TrainingViewMergeStateTests: XCTestCase {
         try store.save(run: run, presentation: views, targetNumber: 3, input: "21", accepting: .init(answer))
         let reopened = try SceneTrainingPersistence(project: .angle, owner: owner, root: root)
         XCTAssertEqual(reopened.current?.pending.map(\.id), [answer.id])
-        XCTAssertEqual(reopened.current?.presentation.label(for: id), "混合视图")
+        XCTAssertEqual(reopened.current?.presentation.label(for: id), "2D+3D")
         XCTAssertEqual(reopened.current?.run.id, run.id)
         try reopened.acknowledge(answer.id); try reopened.acknowledge(answer.id)
         let acknowledged = try SceneTrainingPersistence(project: .angle, owner: owner, root: root)

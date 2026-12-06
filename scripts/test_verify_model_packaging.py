@@ -1,12 +1,30 @@
 import tempfile
 import unittest
 import zipfile
+import json
+import subprocess
 from pathlib import Path
 
 from verify_model_packaging import CURRENT, ROOM_MODELS, ROOM_TEXTURES, attribute_problems, bundle_problems, config_problems, model_problems, room_problems
+from verify_model_packaging import catalog_problems, REQUIRED_CATALOG_ASSETS
 
 
 class ModelPackagingTests(unittest.TestCase):
+    def test_catalog_missing_corrupt_and_incomplete_are_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bundle = Path(folder)
+            self.assertIn("Missing compiled", catalog_problems(bundle)[0])
+            (bundle / "Assets.car").write_bytes(b"BOMStore" + bytes(256))
+            # Exercise the real parser against a plausible header with invalid contents.
+            self.assertIn("Unreadable", catalog_problems(bundle)[0])
+            def inventory(names):
+                return lambda *args, **kwargs: subprocess.CompletedProcess(
+                    args[0], 0, json.dumps([{"Name": name} for name in names]), "")
+            self.assertEqual(catalog_problems(bundle, inventory(REQUIRED_CATALOG_ASSETS)), [])
+            failures = catalog_problems(bundle, inventory(REQUIRED_CATALOG_ASSETS - {"btText"}))
+            self.assertEqual(len(failures), 1)
+            self.assertIn("btText", failures[0])
+
     def make_room(self, folder):
         for name in ROOM_MODELS:
             with zipfile.ZipFile(folder / name, "w") as archive:

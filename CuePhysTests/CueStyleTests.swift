@@ -1,6 +1,7 @@
 import XCTest
 import SceneKit
 import Metal
+import simd
 @testable import CuePhys
 
 @MainActor
@@ -351,6 +352,369 @@ final class CueFadeRenderingTests: XCTestCase {
             _ = renderer.snapshot(atTime: start + 0.5, with: size, antialiasingMode: .none)
             XCTAssertTrue(completed); XCTAssertTrue(cue.rootNode.isHidden)
             XCTAssertEqual(cue.fadeOpacity, 1)
+        }
+    }
+}
+
+
+/// Production cue geometry and close-up evidence for the detached-tip regression.
+@MainActor
+final class CueTipGeometryTests: XCTestCase {
+    func testUnavailableContactHidesCueButRetainsAccessAndRecovers() throws {
+        let scene=AngleTrainingScene(); scene.setupScene(); scene.hideAllBalls()
+        let r=AngleSceneCalculator.ballRadius, aim=SCNVector3(1,0,0)
+        let cue=SCNVector3(0,scene.surfaceY+r,0)
+        scene.showBall(key:PositionPlayBall.cueKey,scenePosition:cue)
+        scene.showBall(key:"_1",scenePosition:SCNVector3(-2*r,cue.y,0))
+        // An explicitly horizontal cue cannot pass through a touching rear ball.
+        // Exercise the production scene rejection, then recover without recreating it.
+        scene.explicitCueElevation=0
+        let strike=CueStroke.strikePosition(cue:cue,aim:aim,spinX:0,spinY:0.5)
+        scene.updateCueStick(cueBallPosition:strike,aimDirection:aim)
+        XCTAssertTrue(try XCTUnwrap(scene.cueStick).rootNode.isHidden)
+        let blocked=try XCTUnwrap(scene.cueAccessSnapshot)
+        XCTAssertFalse(blocked.isAvailable(spinX:0,spinY:0.5))
+        XCTAssertNil(blocked.resolvedPose(spinX:0,spinY:0.5))
+        scene.explicitCueElevation=nil
+        scene.updateCueStick(cueBallPosition:strike,aimDirection:aim)
+        XCTAssertFalse(try XCTUnwrap(scene.cueStick).rootNode.isHidden)
+        XCTAssertTrue(try XCTUnwrap(scene.cueAccessSnapshot).isAvailable(spinX:0,spinY:0.5))
+        XCTAssertNil(scene.cueStick?.rootNode.childNode(withName:"contactCrown",recursively:true))
+    }
+
+    func testOriginalTipContactAcrossSpinElevationAndBearing() throws {
+        let scene = AngleTrainingScene(); scene.setupScene(mobileRendering: true)
+        let stick = try XCTUnwrap(scene.cueStick)
+        let radius = AngleSceneCalculator.ballRadius
+        let cue = SCNVector3(0.17, scene.surfaceY + radius, -0.11)
+        let output = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("output/cue-access-full-20261206/geometry")
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        // Independent indexed-face decoder for the bundled PiTou surface. Unlike
+        // the production vertex envelope, this checks triangle interiors as well.
+        func tipTriangles() throws -> [(SIMD3<Float>, SIMD3<Float>, SIMD3<Float>)] {
+            var triangles: [(SIMD3<Float>, SIMD3<Float>, SIMD3<Float>)] = []
+            stick.rootNode.enumerateHierarchy { node, _ in
+                guard let geometry = node.geometry, let source = geometry.sources(for: .vertex).first,
+                      let sourceIndex = geometry.sources.firstIndex(where: { $0 === source }) else { return }
+                let channel = geometry.geometrySourceChannels?[sourceIndex].intValue ?? 0
+                for (i, element) in geometry.elements.enumerated() where geometry.materials[i % geometry.materials.count].name == "PiTou" {
+                    element.data.withUnsafeBytes { indices in
+                        source.data.withUnsafeBytes { positions in
+                            func index(_ i: Int) -> Int {
+                                let offset = i * element.bytesPerIndex
+                                switch element.bytesPerIndex {
+                                case 1: return Int(indices.loadUnaligned(fromByteOffset: offset, as: UInt8.self))
+                                case 2: return Int(indices.loadUnaligned(fromByteOffset: offset, as: UInt16.self))
+                                default: return Int(indices.loadUnaligned(fromByteOffset: offset, as: UInt32.self))
+                                }
+                            }
+                            let counts = element.primitiveType == .polygon
+                                ? (0..<element.primitiveCount).map(index) : Array(repeating: 3, count: element.primitiveCount)
+                            let header = element.primitiveType == .polygon ? element.primitiveCount : 0
+                            let total = counts.reduce(0,+), channels = element.indicesChannelCount
+                            func vertex(_ corner: Int) -> SIMD3<Float> {
+                                let offset = header + (element.hasInterleavedIndicesChannels ? corner*channels+channel : channel*total+corner)
+                                let base = source.dataOffset + index(offset) * source.dataStride
+                                let p = SCNVector3(positions.loadUnaligned(fromByteOffset: base, as: Float.self),
+                                    positions.loadUnaligned(fromByteOffset: base+4, as: Float.self),
+                                    positions.loadUnaligned(fromByteOffset: base+8, as: Float.self))
+                                return SIMD3<Float>(node.convertPosition(p, to: stick.rootNode))
+                            }
+                            var corner = 0
+                            for count in counts {
+                                if count >= 3 {
+                                    for j in 1..<(count-1) { triangles.append((vertex(corner),vertex(corner+j),vertex(corner+j+1))) }
+                                }
+                                corner += count
+                            }
+                        }
+                    }
+                }
+            }
+            XCTAssertGreaterThan(triangles.count, 100)
+            return triangles
+        }
+        func closest(_ p: SIMD3<Float>, _ a: SIMD3<Float>, _ b: SIMD3<Float>, _ c: SIMD3<Float>) -> SIMD3<Float> {
+            let ab=b-a, ac=c-a, ap=p-a
+            let d1=simd_dot(ab,ap), d2=simd_dot(ac,ap)
+            if d1 <= 0 && d2 <= 0 { return a }
+            let bp=p-b, d3=simd_dot(ab,bp), d4=simd_dot(ac,bp)
+            if d3 >= 0 && d4 <= d3 { return b }
+            let vc=d1*d4-d3*d2
+            if vc <= 0 && d1 >= 0 && d3 <= 0 { return a + ab*(d1/(d1-d3)) }
+            let cp=p-c, d5=simd_dot(ab,cp), d6=simd_dot(ac,cp)
+            if d6 >= 0 && d5 <= d6 { return c }
+            let vb=d5*d2-d1*d6
+            if vb <= 0 && d2 >= 0 && d6 <= 0 { return a + ac*(d2/(d2-d6)) }
+            let va=d3*d6-d5*d4
+            if va <= 0 && d4-d3 >= 0 && d5-d6 >= 0 { return b+(c-b)*((d4-d3)/((d4-d3)+(d5-d6))) }
+            let sum=va+vb+vc
+            if abs(sum) < 1e-24 { return a }
+            return a+ab*(vb/sum)+ac*(vc/sum)
+        }
+        // Known face-interior and outside-edge distances protect the independent oracle.
+        XCTAssertEqual(simd_distance(closest(.init(0.2,0.2,1),.zero,.init(1,0,0),.init(0,1,0)),.init(0.2,0.2,0)),0,accuracy:1e-6)
+        XCTAssertEqual(simd_distance(closest(.init(2,0,0),.zero,.init(1,0,0),.init(0,1,0)),.init(1,0,0)),0,accuracy:1e-6)
+        var spins: [(Double, Double)] = [(0,0)]
+        for amplitude: Double in [0.1,0.25,0.4,0.5] {
+            for i in 0..<16 {
+                let angle = Double(i) * (2 * Double.pi / 16)
+                spins.append((amplitude * cos(angle), amplitude * sin(angle)))
+            }
+        }
+        var rows: [[String: Any]] = [], failures: [[String: Any]] = []
+        var minimum=Float.infinity, maximum = -Float.infinity, maximumContactOffset: Float = 0
+        for style in [CueStyle.original, .inkDragon, .circuit] {
+            XCTAssertTrue(stick.applyStyle(style))
+            let triangles = try tipTriangles()
+            for degrees: Float in [0,5,15,30,45,60,75,85] {
+                for bearing: Float in [0,45,135,270] {
+                    let aim = SCNVector3(cosf(bearing * .pi/180),0,sinf(bearing * .pi/180))
+                    let access = CueStrikeAccess(cue: cue, aim: aim, obstacles: [], surfaceY: scene.surfaceY, profile: stick.clearanceProfile)
+                    for (x,y) in spins {
+                        let pose=access.pose(spinX:x,spinY:y,elevation:degrees * .pi/180)
+                        stick.update(cueBallPosition:pose.pivot,aimDirection:aim,elevation:pose.elevation,tipInset:pose.inset)
+                        let center=SIMD3<Float>(stick.rootNode.convertPosition(cue, from: scene.rootNode))
+                        let contact=SIMD3<Float>(stick.rootNode.convertPosition(pose.contact, from: scene.rootNode))
+                        var distance=Float.infinity, contactDistance=Float.infinity
+                        for (a,b,c) in triangles {
+                            distance=min(distance,simd_distance(closest(center,a,b,c),center))
+                            contactDistance=min(contactDistance,simd_distance(closest(contact,a,b,c),contact))
+                        }
+                        let gap=distance-radius
+                        minimum=min(minimum,gap); maximum=max(maximum,gap)
+                        maximumContactOffset=max(maximumContactOffset,contactDistance)
+                        let row: [String:Any] = ["style":style.rawValue,"elevation":degrees,"bearing":bearing,
+                            "spinX":x,"spinY":y,"gapMM":gap*1000,"nominalContactToMeshMM":contactDistance*1000]
+                        rows.append(row)
+                        if gap < -0.00005 || gap >= 0.0005 || !gap.isFinite { failures.append(row) }
+                    }
+                }
+            }
+        }
+        let data: [String:Any] = ["cases":rows.count,"minimumGapMM":minimum*1000,"maximumGapMM":maximum*1000,
+            "maximumNominalContactToMeshMM":maximumContactOffset*1000,"failures":failures,"samples":rows,
+            "scope":"Contact only; explicit high elevations do not assert cloth/rail accessibility."]
+        try JSONSerialization.data(withJSONObject:data,options:[.prettyPrinted,.sortedKeys]).write(to:output.appendingPathComponent("matrix.json"))
+        XCTAssertEqual(rows.count,6240)
+        XCTAssertTrue(failures.isEmpty,"Actual triangle surface contact failures: \(failures.prefix(4))")
+    }
+
+    func testOriginalTipFrozenRailAndRearTouchingEvidence() throws {
+        let scene = AngleTrainingScene()
+        scene.setupScene(mobileRendering: true)
+        let stick = try XCTUnwrap(scene.cueStick)
+        XCTAssertTrue(stick.applyStyle(.inkDragon))
+        XCTAssertNil(stick.rootNode.childNode(withName: "contactCrown", recursively: true))
+        let radius = AngleSceneCalculator.ballRadius
+        let halfLength = AngleSceneCalculator.innerLength / 2
+        let aim = SCNVector3(1,0,0)
+        let output = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("output/cue-tip-contact-20261206/native")
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        let renderer = SCNRenderer(device: try XCTUnwrap(MTLCreateSystemDefaultDevice()), options: nil)
+        renderer.scene = scene; renderer.pointOfView = scene.cameraNode; renderer.delegate = scene.contactOcclusion
+        let camera = try XCTUnwrap(scene.cameraNode)
+        camera.camera?.usesOrthographicProjection = true
+        camera.camera?.zNear = 0.001
+        var results: [[String: Any]] = []
+        for rearBall in [false, true] {
+            scene.hideAllBalls()
+            let name = rearBall ? "rear-touching-high" : "frozen-rail-high"
+            let cue = SCNVector3(rearBall ? 0 : -halfLength + radius, scene.surfaceY + radius, 0)
+            let obstacle = SCNVector3(cue.x - 2 * radius, cue.y, 0)
+            scene.showBall(key: PositionPlayBall.cueKey, scenePosition: cue)
+            if rearBall { scene.showBall(key: "_1", scenePosition: obstacle) }
+            // Use the production scene's actual visible balls and measured cue profile.
+            let access = try XCTUnwrap(scene.cueStrikeAccess(aim: aim))
+            let pose = try XCTUnwrap(access.resolvedPose(spinX: 0, spinY: 0.5))
+            XCTAssertLessThan(pose.elevation, CueStrikeAccess.maximumElevation)
+            XCTAssertTrue(access.isAvailable(spinX: 0, spinY: 0.5))
+            XCTAssertFalse(access.isAvailable(spinX: 0, spinY: -0.5))
+            let follow = CueStroke.clampedFollowThroughPull(cueBallPosition: pose.pivot, aimDirection: aim,
+                obstacleCenters: rearBall ? [obstacle] : [], elevation: pose.elevation,
+                tipInset: pose.inset, surfaceY: scene.surfaceY, profile: stick.clearanceProfile)
+            var nearestCue = Float.infinity, nearestObstacle = Float.infinity, minimumRailHeight = Float.infinity
+            var checkedVertices = 0
+            // Address, full backswing, then a sampled forward sweep. The cue ball
+            // leaves on contact, so only address is checked against its initial position.
+            let pulls: [Float] = [0, CueStroke.maximumPullBack] + (1...20).map { follow * Float($0) / 20 }
+            for pull in pulls {
+                stick.update(cueBallPosition: pose.pivot, aimDirection: aim, pullBack: pull,
+                    elevation: pose.elevation, tipInset: pose.inset)
+                stick.rootNode.enumerateHierarchy { node, _ in
+                    for vertex in CueStick.renderedVertices(node) {
+                        let point = node.convertPosition(vertex, to: scene.rootNode)
+                        func gap(to center: SCNVector3) -> Float {
+                            sqrtf(powf(point.x-center.x,2)+powf(point.y-center.y,2)+powf(point.z-center.z,2)) - radius
+                        }
+                        if pull == 0 {
+                            let gap = gap(to: cue)
+                            nearestCue = min(nearestCue, gap)
+                            XCTAssertGreaterThanOrEqual(gap, -0.00005, "Original tip must not enter cue ball")
+                        }
+                        if rearBall {
+                            let gap = gap(to: obstacle)
+                            nearestObstacle = min(nearestObstacle, gap)
+                            XCTAssertGreaterThanOrEqual(gap, CueClearance.ballClearance - 0.00001)
+                        } else if point.x <= -halfLength {
+                            let gap = point.y - scene.surfaceY - BTTablePhysics.cushionHeight
+                            minimumRailHeight = min(minimumRailHeight, gap)
+                            XCTAssertGreaterThanOrEqual(gap, -0.00001, "Cue must clear the end rail")
+                        }
+                        checkedVertices += 1
+                    }
+                }
+            }
+            XCTAssertLessThan(nearestCue, 0.0005)
+            XCTAssertGreaterThan(checkedVertices, 10000)
+            stick.update(cueBallPosition: pose.pivot, aimDirection: aim,
+                elevation: pose.elevation, tipInset: pose.inset)
+            stick.show()
+            // Production meshes/materials/light, with inspection cameras only;
+            // no contact marker that might hide the tip/ball junction.
+            for close in [false, true] {
+                let target = close ? pose.contact : SCNVector3(cue.x - 0.055, scene.surfaceY + 0.055, 0)
+                camera.camera?.orthographicScale = close ? 0.028 : 0.095
+                camera.position = SCNVector3(target.x, target.y + (close ? 0.025 : 0.06), 0.5)
+                camera.look(at: target)
+                SCNTransaction.flush()
+                let screenshot = renderer.snapshot(atTime: 0, with: CGSize(width: 1200, height: 720), antialiasingMode: .multisampling4X)
+                let filename = name + (close ? "-contact" : "-side")
+                try XCTUnwrap(screenshot.pngData()).write(to: output.appendingPathComponent(filename + ".png"))
+                let attachment = XCTAttachment(image: screenshot); attachment.name = filename
+                attachment.lifetime = .keepAlways; add(attachment)
+            }
+            var result: [String: Any] = ["scenario": name, "elevationDegrees": pose.elevation * 180 / .pi,
+                "spinX": 0, "spinY": 0.5, "tipBallGapMM": nearestCue * 1000,
+                "checkedVertices": checkedVertices, "poses": pulls.count, "followThroughM": follow]
+            if rearBall { result["minimumObstacleGapMM"] = nearestObstacle * 1000 }
+            else { result["minimumRailTopGapMM"] = minimumRailHeight * 1000 }
+            results.append(result)
+        }
+        try JSONSerialization.data(withJSONObject: results, options: [.prettyPrinted, .sortedKeys])
+            .write(to: output.appendingPathComponent("measurements.json"))
+    }
+
+    func testRenderedVerticesIgnoreIndexBufferPadding() {
+        let vertices = [SCNVector3(9,9,9), SCNVector3(0,0,0), SCNVector3(1,0,0), SCNVector3(0,1,0)]
+        let indices: [UInt16] = [1,2,3,0]
+        let data = indices.withUnsafeBytes { Data($0) }
+        let element = SCNGeometryElement(data: data, primitiveType: .triangles, primitiveCount: 1, bytesPerIndex: 2)
+        let node = SCNNode(geometry: SCNGeometry(sources: [SCNGeometrySource(vertices: vertices)], elements: [element]))
+        let rendered = CueStick.renderedVertices(node)
+        XCTAssertEqual(rendered.count, 3)
+        XCTAssertFalse(rendered.contains { $0.x == 9 }, "Buffer padding must not invent a far-away leather vertex")
+    }
+
+    func testPolygonHeadersAndUVChannelsAreNotPositionIndices() {
+        let vertices = [SCNVector3(0,0,0), SCNVector3(1,0,0), SCNVector3(0,1,0), SCNVector3(9,9,9), SCNVector3(8,8,8)]
+        let uv = SCNGeometrySource(textureCoordinates: Array(repeating: CGPoint.zero, count: 5))
+        for (interleaved, positionChannel, indices): (Bool, Int, [UInt32]) in [
+            (true, 0, [3, 0,4, 1,4, 2,4]), (false, 0, [3, 0,1,2, 4,4,4]),
+            (true, 1, [3, 4,0, 4,1, 4,2]), (false, 1, [3, 4,4,4, 0,1,2])
+        ] {
+            let data = indices.withUnsafeBytes { Data($0) }
+            let element = SCNGeometryElement(data: data, primitiveType: .polygon, primitiveCount: 1,
+                indicesChannelCount: 2, interleavedIndicesChannels: interleaved, bytesPerIndex: 4)
+            let geometry = SCNGeometry(sources: [SCNGeometrySource(vertices: vertices), uv], elements: [element],
+                sourceChannels: [NSNumber(value: positionChannel), NSNumber(value: 1-positionChannel)])
+            let rendered = CueStick.renderedVertices(SCNNode(geometry: geometry))
+            XCTAssertEqual(rendered.count, 3)
+            XCTAssertTrue(rendered.allSatisfy { $0.x <= 1 && $0.y <= 1 })
+        }
+    }
+
+    func testOriginalAssetTipIsPreservedAcrossStylesAndPoses() throws {
+        let model = try XCTUnwrap(TableModelLoader.loadTable()?.cueStickNode)
+        let (lo, hi) = model.boundingBox
+        let pole = model.convertPosition(SCNVector3((lo.x+hi.x)/2,(lo.y+hi.y)/2,lo.z), to: nil)
+        func leatherPoints(_ root: SCNNode, in space: SCNNode?) -> [SCNVector3] {
+            var points: [SCNVector3] = []
+            root.enumerateHierarchy { node, _ in
+                guard let geometry = node.geometry else { return }
+                for (i, element) in geometry.elements.enumerated() where geometry.materials[i % geometry.materials.count].name == "PiTou" {
+                    points += CueStick.renderedVertices(node, elements: [element]).map { node.convertPosition($0, to: space) }
+                }
+            }
+            return points
+        }
+        let original = leatherPoints(model, in: nil).map { SCNVector3($0.x-pole.x,$0.y-pole.y,$0.z-pole.z) }
+        XCTAssertFalse(original.isEmpty)
+        let expectedRadius = try XCTUnwrap(original.map { hypotf($0.x,$0.y) }.max())
+        let expectedLength = try XCTUnwrap(original.map(\.z).max())
+        let cue = CueStick(modelCueStickNode: model)
+        for pull: Float in [0, 0.10] {
+            cue.update(cueBallPosition: SCNVector3(0.2,0.8,-0.1), aimDirection: SCNVector3(0.8,0,0.6), pullBack: pull, elevation: 0.2)
+            for style in CueStyle.allCases {
+                XCTAssertTrue(cue.applyStyle(style))
+                XCTAssertNil(cue.rootNode.childNode(withName: "contactCrown", recursively: true))
+                XCTAssertEqual(cue.rootNode.childNodes.count, 1, "Only the original asset may be rendered")
+                let actual = leatherPoints(cue.rootNode, in: cue.rootNode).map {
+                    SCNVector3($0.x,$0.y,$0.z-CueClearance.tipOffset-pull)
+                }
+                XCTAssertEqual(try XCTUnwrap(actual.map(\.z).min()), 0, accuracy: 0.000001, "No leftover crown extension")
+                XCTAssertEqual(try XCTUnwrap(actual.map(\.z).max()), expectedLength, accuracy: 0.000001)
+                XCTAssertEqual(try XCTUnwrap(actual.map { hypotf($0.x,$0.y) }.max()), expectedRadius, accuracy: 0.000001)
+                // Compare to the independently loaded PiTou mesh, not a second
+                // instance of the procedural implementation under test.
+                for point in actual {
+                    let nearest = original.map { p in
+                        max(abs(p.x-point.x),max(abs(p.y-point.y),abs(p.z-point.z)))
+                    }.min()!
+                    XCTAssertLessThan(nearest, 0.000001, "Original leather contour changed for \(style)")
+                }
+            }
+        }
+    }
+
+    func testProductionOriginalTipCloseups() throws {
+        let scene = AngleTrainingScene()
+        scene.setupScene(mobileRendering: true)
+        scene.hideAllBalls()
+        let cue = try XCTUnwrap(scene.cueStick)
+        XCTAssertTrue(cue.applyStyle(.original))
+        let y = scene.surfaceY + AngleSceneCalculator.ballRadius
+        cue.update(cueBallPosition: SCNVector3(0,y,0), aimDirection: SCNVector3(0,0,-1))
+        cue.show()
+        XCTAssertNil(cue.rootNode.childNode(withName: "contactCrown", recursively: true))
+        var surfaces: [[String: Any]] = []
+        cue.rootNode.enumerateHierarchy { node, _ in
+            guard let geometry = node.geometry else { return }
+            for (i, element) in geometry.elements.enumerated() {
+                let material = geometry.materials[i % geometry.materials.count]
+                guard ["PiTou", "copp"].contains(material.name ?? "") else { continue }
+                let points = CueStick.renderedVertices(node, elements: [element]).map { node.convertPosition($0, to: cue.rootNode) }
+                surfaces.append(["node": node.name ?? "", "material": material.name ?? "",
+                    "points": points.map { [Double($0.x), Double($0.y), Double($0.z - CueClearance.tipOffset)] }])
+            }
+        }
+        let output = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("output/cue-tip-original-20261206/native")
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        try JSONSerialization.data(withJSONObject: surfaces, options: [.prettyPrinted, .sortedKeys])
+            .write(to: output.appendingPathComponent("surfaces.json"))
+        let camera = try XCTUnwrap(scene.cameraNode)
+        camera.camera?.usesOrthographicProjection = true
+        camera.camera?.orthographicScale = 0.018
+        camera.camera?.zNear = 0.001
+        let renderer = SCNRenderer(device: try XCTUnwrap(MTLCreateSystemDefaultDevice()), options: nil)
+        renderer.scene = scene; renderer.pointOfView = camera; renderer.delegate = scene.contactOcclusion
+        for style in [CueStyle.original, .inkDragon, .circuit] {
+            XCTAssertTrue(cue.applyStyle(style))
+            for (label, height, longitudinal) in [("side", Float(0), Float(0)), ("oblique", 0.08, -0.04)] {
+                camera.position = SCNVector3(0.20, y + height, 0.037 + longitudinal)
+                camera.look(at: SCNVector3(0,y,0.037))
+                do {
+                    SCNTransaction.flush()
+                    let image = renderer.snapshot(atTime: 0, with: CGSize(width: 1000, height: 600), antialiasingMode: .multisampling4X)
+                    let name = "\(style.rawValue)-\(label)-original-tip"
+                    try XCTUnwrap(image.pngData()).write(to: output.appendingPathComponent(name + ".png"))
+                    let attachment = XCTAttachment(image: image); attachment.name = name
+                    attachment.lifetime = .keepAlways; add(attachment)
+                }
+            }
         }
     }
 }

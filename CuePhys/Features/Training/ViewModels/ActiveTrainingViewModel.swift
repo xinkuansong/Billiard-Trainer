@@ -365,8 +365,9 @@ final class ActiveTrainingViewModel: ObservableObject {
     private var timerTask: Task<Void, Never>?
     private var restTimer: DispatchSourceTimer?
     private var restCompletionTask: Task<Void, Never>?
-    private let restCountdownSound = RestTimerSound(resource: "countdown")
+    private let playRestCountdownFeedback: () -> Void
     private let playRestCompletionFeedback: () -> Void
+    private var lastRestCueSecond: Int?
     private var pendingDrillAdvance: Int?
     private let liveActivityManager: any RestTimerLiveActivityManaging
     private let saveAction: @Sendable (ModelContext) throws -> Void
@@ -489,6 +490,7 @@ final class ActiveTrainingViewModel: ObservableObject {
     init(mode: TrainingMode,
          liveActivityManager: (any RestTimerLiveActivityManaging)? = nil,
          playRestCompletionFeedback: (() -> Void)? = nil,
+         playRestCountdownFeedback: (() -> Void)? = nil,
          access: ProContentAccess? = nil,
          saveAction: @escaping @Sendable (ModelContext) throws -> Void = { try $0.save() }) {
         self.mode = mode
@@ -506,16 +508,17 @@ final class ActiveTrainingViewModel: ObservableObject {
             trainingTitle = planID.flatMap { PlanContentService.decodePlanFromBundle(id: $0)?.nameZh } ?? "按计划训练"
         }
         self.liveActivityManager = liveActivityManager ?? RestTimerLiveActivityManager.shared
+        if let playRestCountdownFeedback {
+            self.playRestCountdownFeedback = playRestCountdownFeedback
+        } else {
+            let feedback = RestTimerSound(resource: "countdown", impactStyle: .medium)
+            self.playRestCountdownFeedback = { feedback.play() }
+        }
         if let playRestCompletionFeedback {
             self.playRestCompletionFeedback = playRestCompletionFeedback
         } else {
-            let sound = RestTimerSound(resource: "complete")
-            self.playRestCompletionFeedback = {
-                sound.play()
-                let feedback = UINotificationFeedbackGenerator()
-                feedback.prepare()
-                feedback.notificationOccurred(.success)
-            }
+            let feedback = RestTimerSound(resource: "complete", impactStyle: .heavy)
+            self.playRestCompletionFeedback = { feedback.play() }
         }
         self.saveAction = saveAction
         #if DEBUG
@@ -650,6 +653,10 @@ final class ActiveTrainingViewModel: ObservableObject {
         if isTimerRunning {
             recalculateElapsed()
         }
+        refreshRestTimer(now: now)
+    }
+
+    private func refreshRestTimer(now: Date) {
         if isRestTimerActive, let end = restEndDate {
             let remaining = Int(ceil(end.timeIntervalSince(now)))
             if remaining <= 0 {
@@ -657,6 +664,13 @@ final class ActiveTrainingViewModel: ObservableObject {
                 onRestComplete()
             } else {
                 restSecondsRemaining = remaining
+                // Consume the current second even while reconciling a background
+                // interval. Never replay a system cue or catch up missed seconds.
+                let isNewSecond = lastRestCueSecond != remaining
+                lastRestCueSecond = remaining
+                if restAppActive, isNewSecond, remaining <= RestCompletionReminder.countdownSeconds {
+                    playRestCountdownFeedback()
+                }
             }
         }
     }
@@ -891,7 +905,7 @@ final class ActiveTrainingViewModel: ObservableObject {
         }
 
         if restDuration > 0 {
-            startRestTimer()
+            startRestTimer(requestNotificationPermission: true)
         }
     }
 
@@ -983,6 +997,7 @@ final class ActiveTrainingViewModel: ObservableObject {
         isRestOverlayMinimized = false
         let end = Date().addingTimeInterval(Double(restDuration))
         restEndDate = end
+        refreshRestTimer(now: Date())
 
         let drillName = currentDrill?.nameZh ?? "训练"
         let state = RestTimerAttributes.ContentState(endDate: end, totalSeconds: restTotalSeconds)
@@ -993,19 +1008,8 @@ final class ActiveTrainingViewModel: ObservableObject {
         let timer = DispatchSource.makeTimerSource(queue: .main)
         timer.schedule(deadline: .now() + 1, repeating: 1)
         timer.setEventHandler { [weak self] in
-            guard let self, self.restAppActive, UIApplication.shared.applicationState == .active,
-                  let end = self.restEndDate else { return }
-            let remaining = Int(ceil(end.timeIntervalSinceNow))
-            if remaining > 0 {
-                let shouldPlayCountdown = remaining <= 3 && remaining != self.restSecondsRemaining
-                self.restSecondsRemaining = remaining
-                if shouldPlayCountdown {
-                    self.restCountdownSound.play()
-                }
-            } else {
-                self.restSecondsRemaining = 0
-                self.onRestComplete()
-            }
+            guard let self, self.restAppActive, UIApplication.shared.applicationState == .active else { return }
+            self.refreshRestTimer(now: Date())
         }
         timer.resume()
         restTimer = timer
@@ -1053,6 +1057,7 @@ final class ActiveTrainingViewModel: ObservableObject {
         restSecondsRemaining = 0
         restTotalSeconds = 0
         restEndDate = nil
+        lastRestCueSecond = nil
         guard hadRunningRest else { return }
         liveActivityManager.endActivity()
         liveActivityManager.setMusicResting(false)
@@ -1089,12 +1094,14 @@ final class ActiveTrainingViewModel: ObservableObject {
         let updatedEnd = end.addingTimeInterval(Double(seconds))
         restTotalSeconds = max(0, restTotalSeconds + seconds)
         restEndDate = updatedEnd
+        if seconds != 0 { lastRestCueSecond = nil }
         restSecondsRemaining = max(0, Int(ceil(updatedEnd.timeIntervalSince(now))))
         if restSecondsRemaining == 0 {
             onRestComplete()
         } else {
             liveActivityManager.updateActivity(state: .init(endDate: updatedEnd, totalSeconds: restTotalSeconds))
             liveActivityManager.scheduleReminder(at: updatedEnd, requestPermission: false)
+            refreshRestTimer(now: now)
         }
     }
 
@@ -1301,8 +1308,10 @@ final class ActiveTrainingViewModel: ObservableObject {
 /// Bundled, user-selected warm electronic cues; release system sound handles with the model.
 private final class RestTimerSound {
     private var soundID: SystemSoundID?
+    private let impact: UIImpactFeedbackGenerator
 
-    init(resource: String) {
+    init(resource: String, impactStyle: UIImpactFeedbackGenerator.FeedbackStyle) {
+        impact = UIImpactFeedbackGenerator(style: impactStyle)
         guard let url = Bundle.main.url(
             forResource: resource, withExtension: "wav", subdirectory: "Audio/RestTimer"
         ) else {
@@ -1319,8 +1328,11 @@ private final class RestTimerSound {
     }
 
     func play() {
-        guard let soundID else { return }
-        AudioServicesPlaySystemSound(soundID)
+        // System sounds respect the hardware silent mode. Haptics are independent
+        // of sound availability/muting; one cue produces one impact, not a success pattern.
+        impact.prepare()
+        if let soundID { AudioServicesPlaySystemSound(soundID) }
+        impact.impactOccurred()
     }
 
     deinit {

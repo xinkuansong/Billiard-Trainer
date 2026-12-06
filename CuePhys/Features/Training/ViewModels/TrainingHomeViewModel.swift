@@ -385,8 +385,8 @@ final class TrainingHomeViewModel: ObservableObject {
                 description: plan.description,
                 targetLevel: plan.targetLevel,
                 isPremium: plan.isPremium,
-                durationWeeks: plan.durationWeeks,
-                sessionsPerWeek: plan.sessionsPerWeek,
+                durationWeeks: plan.stages.count,
+                sessionsPerWeek: plan.stages.map(\.lessons.count).max() ?? 0,
                 lessonCount: plan.lessonCount
             )
         }

@@ -472,6 +472,102 @@ final class AimCloseupAxisContractTests: XCTestCase {
 
 @MainActor
 final class AimCloseupProjectionTests: XCTestCase {
+    func test2DCloseupMatchesRenderedTableForEveryHeadingAndBothTableOrientations() throws {
+        let scene = AngleTrainingScene()
+        scene.setupScene(enhancedRendering: false)
+        let view = SCNView(frame: CGRect(x: 0, y: 0, width: 874, height: 650))
+        view.scene = scene
+        view.pointOfView = scene.cameraNode
+        let rig = try XCTUnwrap(scene.cameraRig)
+        let radius = CGFloat(AngleSceneCalculator.ballRadius)
+        let target = CGPoint(x: 0.1, y: 0.05)
+        let y = scene.surfaceY + Float(radius)
+        func screen(_ p: CGPoint) -> CGPoint {
+            let v = view.projectPoint(SCNVector3(Float(p.x), y, Float(p.y)))
+            return CGPoint(x: CGFloat(v.x), y: CGFloat(v.y))
+        }
+        for mode in [AngleTrainingScene.CameraMode.topDown2D, .topDown2DRotated] {
+            scene.setCameraMode(mode, animated: false)
+            for zoom in [1.0, 1.8] {
+                rig.topDownOrthographicScale = zoom
+                rig.topDownPanOffset = CGPoint(x: zoom * 0.04, y: -zoom * 0.03)
+                if mode == .topDown2D { rig.applyTopDown2D() } else { rig.applyTopDown2DRotated() }
+                SCNTransaction.flush()
+                for degrees in stride(from: 0.0, to: 360.0, by: 5) {
+                    let a = degrees * .pi / 180
+                    let direction = CGPoint(x: cos(a), y: sin(a))
+                    let cue = CGPoint(x: target.x - 0.4 * direction.x - radius * direction.y,
+                                      y: target.y - 0.4 * direction.y + radius * direction.x)
+                    var source = try XCTUnwrap(AimCloseupBuilder.freeAim(cue: cue, direction: direction,
+                        balls: [.init(pos: target, number: 13)], ballRadius: radius,
+                        railEnd: target, halfLength: 1.27, halfWidth: 0.635, previouslyNear: false).snapshot)
+                    source.cue = cue
+                    source.aimPointMarker = source.ghost
+                    source.standardAimLine = .init(start: cue, end: target)
+                    source.potLine = .init(start: target, end: .init(x: 0.6, y: 0.3))
+                    source.cueSolidPath = [cue, .init(x: 0.04, y: -0.08), try XCTUnwrap(source.ghost)]
+                    source.cueDashedPath = [try XCTUnwrap(source.ghost), .init(x: -0.3, y: 0.2)]
+                    let result = try XCTUnwrap(source.projected(in: view, surfaceY: scene.surfaceY))
+                    // Compare every layer to the independent SceneKit projection, not
+                    // to a copy of the loupe's basis formula. Keep direction signs.
+                    let axis = screen(.init(x: target.x + 1, y: target.y))
+                    let focus = screen(target)
+                    let scale = hypot(axis.x - focus.x, axis.y - focus.y)
+                    func assertPoint(_ before: CGPoint?, _ after: CGPoint?, file: StaticString = #filePath, line: UInt = #line) throws {
+                        let before = try XCTUnwrap(before), after = try XCTUnwrap(after)
+                        let expected = screen(before)
+                        let actual = AimCloseupCoords.mapRotated(world: after, focus: result.focus, origin: .zero, scale: scale)
+                        XCTAssertEqual(actual.x, expected.x - focus.x, accuracy: 0.001, file: file, line: line)
+                        XCTAssertEqual(actual.y, expected.y - focus.y, accuracy: 0.001, file: file, line: line)
+                    }
+                    for pair in [(source.cue, result.cue), (source.ghost, result.ghost),
+                                 (source.aimPointMarker, result.aimPointMarker), (source.contactMarker, result.contactMarker)] {
+                        try assertPoint(pair.0, pair.1)
+                    }
+                    for pair in [(source.aimLine, result.aimLine), (source.centerReferenceLine, result.centerReferenceLine),
+                                 (source.standardAimLine, result.standardAimLine), (source.auxLine, result.auxLine),
+                                 (source.potLine, result.potLine), (source.idealLine, result.idealLine)] {
+                        try assertPoint(pair.0?.start, pair.1?.start)
+                        try assertPoint(pair.0?.end, pair.1?.end)
+                    }
+                    for pair in zip(source.cueSolidPath + source.cueDashedPath, result.cueSolidPath + result.cueDashedPath) {
+                        try assertPoint(pair.0, pair.1)
+                    }
+                    let ghost = try XCTUnwrap(result.ghost), contact = try XCTUnwrap(result.contactMarker)
+                    XCTAssertEqual(hypot(ghost.x, ghost.y), 2 * radius, accuracy: 1e-8)
+                    XCTAssertEqual(hypot(contact.x, contact.y), radius, accuracy: 1e-8)
+                    XCTAssertEqual(hypot(contact.x - ghost.x, contact.y - ghost.y), radius, accuracy: 1e-8)
+                }
+            }
+        }
+    }
+
+    func test2DReferenceGeometryDoesNotRotateWhenOnlyAimChangesAndRestoresAfter3D() throws {
+        let scene = AngleTrainingScene()
+        scene.setupScene(enhancedRendering: false)
+        let view = SCNView(frame: CGRect(x: 0, y: 0, width: 874, height: 402))
+        view.scene = scene; view.pointOfView = scene.cameraNode
+        let radius = CGFloat(AngleSceneCalculator.ballRadius)
+        var source = try XCTUnwrap(AimCloseupBuilder.currentAim(cue: .init(x: -0.5, y: -0.02),
+            direction: .init(x: 1, y: 0), target: .zero, number: 13, ballRadius: radius,
+            railEnd: .init(x: 1, y: 0), previouslyNear: false).snapshot)
+        scene.setCameraMode(.topDown2D, animated: false); SCNTransaction.flush()
+        let original = try XCTUnwrap(source.projected(in: view, surfaceY: scene.surfaceY))
+        source.shotDirection = .init(x: cos(0.04), y: sin(0.04))
+        let changed = try XCTUnwrap(source.projected(in: view, surfaceY: scene.surfaceY))
+        XCTAssertEqual(changed.centerReferenceLine, original.centerReferenceLine)
+        XCTAssertEqual(changed.auxLine, original.auxLine)
+        scene.setCameraMode(.perspective3D, animated: false); SCNTransaction.flush()
+        let threeD = try XCTUnwrap(source.projected(in: view, surfaceY: scene.surfaceY))
+        let shotAligned = try XCTUnwrap(source.alignedToShot())
+        XCTAssertEqual(threeD.centerReferenceLine, shotAligned.centerReferenceLine)
+        scene.setCameraMode(.topDown2D, animated: false); SCNTransaction.flush()
+        let restored = try XCTUnwrap(source.projected(in: view, surfaceY: scene.surfaceY))
+        XCTAssertEqual(restored.centerReferenceLine, original.centerReferenceLine)
+        source.shotDirection = .zero
+        XCTAssertNil(source.projected(in: view, surfaceY: scene.surfaceY))
+    }
+
     func testHeadingStaysShotAlignedWhilePlacementMatchesRendererAcrossCameraPoses() throws {
         let scene = AngleTrainingScene()
         scene.setupScene(enhancedRendering: false)
@@ -509,8 +605,8 @@ final class AimCloseupProjectionTests: XCTestCase {
                     XCTAssertEqual(projected.targetReferenceRadius, 2 * projected.ballRadius)
                     let mapped = AimCloseupCoords.mapRotated(world: marker, focus: projected.focus,
                                                            origin: .zero, scale: 1)
-                    // TP23 now fixes internal heading to the shot, independent
-                    // of camera foreshortening. Placement still uses projectPoint.
+                    // This +X shot coincides with the rotated 2D table's up axis.
+                    // 3D remains shot-aligned; placement still uses projectPoint.
                     XCTAssertEqual(mapped.x, point.y - focus.y, accuracy: 0.0001)
                     XCTAssertEqual(mapped.y, -(point.x - focus.x), accuracy: 0.0001)
                     XCTAssertEqual(try XCTUnwrap(projected.focusNorm).x,

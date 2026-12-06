@@ -8,5 +8,5 @@ LEGAL_TERMS_URL = https:/$()/youbilliards.com/legal/cuephys-terms/
 LEGAL_PRIVACY_URL = https:/$()/youbilliards.com/legal/cuephys-privacy/
 
 #include "Secrets.xcconfig"
-// Public link contract takes precedence over legacy empty private values.
+// Approved public AppID and link contract take precedence over legacy private values.
 #include "WeChatLinks.xcconfig"

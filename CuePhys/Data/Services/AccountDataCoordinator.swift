@@ -58,6 +58,7 @@ final class AccountDataCoordinator: ObservableObject {
             do { try await Task.sleep(nanoseconds: seconds * 1_000_000_000) }
             catch { return }
             guard let self, let authState else { return }
+            self.retryTask = nil
             await self.syncActiveAccount(mode: .incremental, authState: authState)
         }
     }
@@ -119,10 +120,11 @@ final class AccountDataCoordinator: ObservableObject {
     func handleCompletedLogin(userId: String, authState: AuthState, offerGuestMigration: Bool = true) async {
         // Duplicate identity/foreground events must not restart an in-flight full traversal.
         if authState.cloudSyncEnabled, isSameSync(userId: userId, authState: authState) { return }
+        // Ignore delayed notifications for another identity before revoking any
+        // active restore. The notification is process-wide; its recipient may
+        // already have signed out or switched accounts.
+        guard isAuthenticated(userId: userId, authState: authState), let context else { return }
         let operation = beginOperation()
-        guard isCurrent(userId: userId, operation: operation, authState: authState),
-              let context else { return }
-
         guard authState.cloudSyncEnabled else { return }
         let guestOwner = ownerContext.guestOwnerKey
         do {
@@ -147,10 +149,9 @@ final class AccountDataCoordinator: ObservableObject {
     }
 
     func confirmGuestMigration(userId: String, authState: AuthState) async {
-        let operation = beginOperation()
         guard authState.canImportGuestData, authState.cloudSyncEnabled, offeredMigrationUserId == userId,
-              isCurrent(userId: userId, operation: operation, authState: authState),
-              let context else { return }
+              isAuthenticated(userId: userId, authState: authState), let context else { return }
+        let operation = beginOperation()
         let guestOwner = ownerContext.guestOwnerKey
         let accountOwner = OwnerKey.account(userId)
         do {
@@ -174,9 +175,9 @@ final class AccountDataCoordinator: ObservableObject {
 
     /// 用户拒绝合并时仍同步账号数据；guest 数据和 guest 队列均保持原样。
     func declineGuestMigration(userId: String, authState: AuthState) async {
-        let operation = beginOperation()
         guard authState.cloudSyncEnabled, offeredMigrationUserId == userId,
-              isCurrent(userId: userId, operation: operation, authState: authState) else { return }
+              isAuthenticated(userId: userId, authState: authState) else { return }
+        let operation = beginOperation()
         offeredMigrationUserId = nil
         await pushThenPull(userId: userId, mode: .full,
                            operation: operation, authState: authState)
@@ -211,6 +212,11 @@ final class AccountDataCoordinator: ObservableObject {
         defer {
             if generation == operation {
                 syncingOwnerKey = nil
+                if !authState.cloudSyncEnabled || authState.sessionGeneration != syncingSessionGeneration ||
+                    authState.syncChoiceRevision != syncingChoiceRevision {
+                    statusMessage = "同步已停止，本机记录已保留。"
+                    needsAnotherSync = false
+                }
                 if needsAnotherSync {
                     needsAnotherSync = false
                     scheduleRetry(authState: authState, seconds: 1)
@@ -245,8 +251,25 @@ final class AccountDataCoordinator: ObservableObject {
                 scheduleRetry(authState: authState, seconds: retryDelay)
                 retryDelay = min(retryDelay * 2, 300)
             } else {
-                retryDelay = 5
-                statusMessage = "同步完成，本次恢复 \(restore.insertedSessions) 条训练记录、\(restore.insertedAngleTests) 条成绩，自定义球形已同步。"
+                do {
+                    // Edits may commit while upload or download is suspended.
+                    // A successful old acknowledgement is not the latest version.
+                    let pending = try SyncQueueManager.shared.durablePendingCount(ownerKey: ownerKey)
+                    retryDelay = 5
+                    if pending > 0 {
+                        statusMessage = "本机有新记录待上传，正在继续同步…"
+                        needsAnotherSync = true
+                    } else if restore.insertedSessions == 0 && restore.insertedAngleTests == 0 {
+                        statusMessage = "同步完成，本次没有新增训练记录或成绩，自定义球形已同步。"
+                    } else {
+                        statusMessage = "同步完成，本次新增 \(restore.insertedSessions) 条训练记录、\(restore.insertedAngleTests) 条成绩，自定义球形已同步。"
+                    }
+                } catch {
+                    statusMessage = "同步未完成，请重试。本机记录已保留。"
+                    authState.errorMessage = statusMessage
+                    scheduleRetry(authState: authState, seconds: retryDelay)
+                    retryDelay = min(retryDelay * 2, 300)
+                }
             }
         }
     }
@@ -276,6 +299,9 @@ final class AccountDataCoordinator: ObservableObject {
     }
 
     private func beginOperation() -> UInt {
+        retryTask?.cancel(); retryTask = nil
+        needsAnotherSync = false
+        statusMessage = nil; statusOwnerKey = nil
         SyncRestoreService.shared.cancelActiveRestores()
         generation &+= 1
         syncingOwnerKey = nil
@@ -289,9 +315,11 @@ final class AccountDataCoordinator: ObservableObject {
     }
 
     private func isCurrent(userId: String, operation: UInt, authState: AuthState) -> Bool {
-        generation == operation
-            && authState.isLoggedIn
-            && authState.currentUser?.id == userId
+        generation == operation && isAuthenticated(userId: userId, authState: authState)
+    }
+
+    private func isAuthenticated(userId: String, authState: AuthState) -> Bool {
+        authState.isLoggedIn && authState.currentUser?.id == userId
             && ownerContext.ownerKey == OwnerKey.account(userId)
     }
 }

@@ -76,7 +76,7 @@ final class PracticeCoverCatalogTests: XCTestCase {
         XCTAssertNil(TablePreferencePage(rawValue: "snookerTactics"))
         let benefits = ProBenefits.premium
         XCTAssertFalse(benefits.contains { $0.id == "safety" })
-        XCTAssertEqual(benefits.map(\.number), (1...11).map { String(format: "%02d", $0) })
+        XCTAssertEqual(ProBenefits.groups.map(\.id), ["training", "library", "accuracy", "control", "position", "advanced", "records"])
         XCTAssertEqual(Set(benefits.map(\.id)).count, benefits.count)
         for route in [AngleRoute.bankShot, .diamondSystem, .positionPlaySolver, .planThree] {
             XCTAssertTrue(PracticeCoverCatalog.officialRoutes.contains(route))

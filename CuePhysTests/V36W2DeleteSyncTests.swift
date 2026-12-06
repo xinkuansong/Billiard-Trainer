@@ -220,6 +220,21 @@ final class V36W2DeleteSyncTests: XCTestCase {
         XCTAssertTrue(deleted.isEmpty, "create 项不得走删除端点")
         XCTAssertTrue(try pendingItems().isEmpty)
     }
+    func testTimeoutKeepsDurableLocalRecordAndRetryIntent() async throws {
+        SyncQueueManager.shared.backend = MockSyncBackend(errorToThrow: URLError(.timedOut))
+        let row = try await repo.create(ballType: "chinese8")
+        let failed = await SyncQueueManager.shared.processQueue(authState: authState)
+        XCTAssertEqual(failed.failedItems, 1)
+        XCTAssertEqual(try ModelContext(container).fetch(FetchDescriptor<TrainingSession>()).first?.id, row.id)
+        XCTAssertEqual(try pendingItems().count, 1)
+        let recovered = MockSyncBackend(); SyncQueueManager.shared.backend = recovered
+        let result = await SyncQueueManager.shared.processQueue(authState: authState)
+        XCTAssertEqual(result.failedItems, 0)
+        XCTAssertTrue(try pendingItems().isEmpty)
+        let ids = await recovered.uploadedSessionClientIds
+        XCTAssertEqual(ids, [row.id.uuidString])
+    }
+
     func testDequeueSaveFailureKeepsQueueAndUnrelatedDraftForRetry() async throws {
         enum Fault: Error { case disk }
         let mock = MockSyncBackend()

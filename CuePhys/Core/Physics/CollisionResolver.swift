@@ -553,7 +553,7 @@ extension SpatialBallContact {
     static func resolveSupport(_ motions:[Motion],external:[Acceleration],constraints:[SupportConstraint],
                                radius:Double,duration:Double?=nil) throws -> SupportResponse {
         guard radius>0,radius.isFinite,motions.count == external.count,
-              duration.map{$0>0 && $0.isFinite} ?? true,
+              duration.map({$0>0 && $0.isFinite}) ?? true,
               motions.allSatisfy({finite($0.velocity) && finite($0.angularVelocity)}),
               external.allSatisfy({finite($0.linear) && finite($0.angular)}),
               constraints.allSatisfy({ s in let c=s.contact

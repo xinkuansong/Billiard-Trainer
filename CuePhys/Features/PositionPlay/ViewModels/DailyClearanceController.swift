@@ -733,12 +733,13 @@ final class DailyClearanceController: ObservableObject {
             fixtureDraft.board = BoardSnapshot(onTable: [
                 PositionPlayBall.cueKey: CanvasPoint(x: 0.82, y: 0.25),
                 "_1": CanvasPoint(x: 0.30, y: 0.22), "_8": CanvasPoint(x: 0.4, y: 0.38)])
-        case "cueAccess", "cueAccessRoom", "cueAccessHigh", "cueAccessRear":
+        case "cueAccess", "cueAccessRoom", "cueAccessHigh", "cueAccessRear", "cueAccessMove":
             fixtureDraft.phase = .playing
             fixtureDraft.ruleState.assignedGroup = .solid
             fixtureDraft.board = BoardSnapshot(onTable: [
-                PositionPlayBall.cueKey: CanvasPoint(x: (fixture == "cueAccessRoom" ? 0.1 : fixture == "cueAccessHigh" ? Double(AngleSceneCalculator.ballRadius) : 0.045) / 2.54, y: 0.25),
+                PositionPlayBall.cueKey: CanvasPoint(x: (["cueAccessRoom", "cueAccessMove"].contains(fixture) ? 0.1 : fixture == "cueAccessHigh" ? Double(AngleSceneCalculator.ballRadius) : 0.045) / 2.54, y: 0.25),
                 "_1": CanvasPoint(x: 0.60, y: 0.25), "_8": CanvasPoint(x: 0.75, y: 0.35)])
+            if fixture == "cueAccessMove" { fixtureDraft.ruleState.cuePlacement = .anywhere }
             if fixture == "cueAccessRear" {
                 fixtureDraft.board=BoardSnapshot(onTable:[
                     PositionPlayBall.cueKey:CanvasPoint(x:0.4,y:0.25),

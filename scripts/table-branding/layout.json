@@ -1,5 +1,5 @@
 {
-  "revision": "H: each long side left segment CuePhys: \u53f0\u7403\u8bad\u7ec3, right segment www.cuephys.com; ASCII colon and space in all bilingual labels; pocket layout retained from F",
+  "revision": "Approved V2: pocket logo above CuePhys; H rail wordmarks and URLs unchanged (2026-12-06); left short-cushion cloth wordmark (2026-12-06); smaller gold cloth print",
   "placements": [
     {
       "label": "short-1",
@@ -146,147 +146,328 @@
       "artwork": "H_singleline"
     },
     {
-      "label": "corner-1-1",
+      "label": "corner-1-1-logo",
       "material": "Leather",
       "center": [
-        -1.368,
-        -0.733,
-        -0.06
+        -1.3680000305175781,
+        -0.7329999804496765,
+        -0.050999999046325684
       ],
       "u": [
-        0.7071067811865476,
-        -0.7071067811865476,
-        0
+        0.7071067690849304,
+        -0.7071067690849304,
+        0.0
       ],
       "v": [
         0,
         0,
         1
       ],
-      "width": 0.072,
-      "height": 0.016203991130820397,
-      "color": "514A3D",
+      "width": 0.036,
+      "height": 0.02891127647395535,
+      "color": "1A6B3C",
       "normal_threshold": 0.72,
-      "artwork": "D_rail"
+      "artwork": "PocketLogo",
+      "part": "corner-1-1"
     },
     {
-      "label": "corner-11",
+      "label": "corner-1-1-word",
       "material": "Leather",
       "center": [
-        -1.368,
-        0.733,
-        -0.06
+        -1.3680000305175781,
+        -0.7329999804496765,
+        -0.07599999755620956
       ],
       "u": [
-        -0.7071067811865476,
-        -0.7071067811865476,
-        0
+        0.7071067690849304,
+        -0.7071067690849304,
+        0.0
       ],
       "v": [
         0,
         0,
         1
       ],
-      "width": 0.072,
-      "height": 0.016203991130820397,
-      "color": "514A3D",
+      "width": 0.058,
+      "height": 0.013053215077605323,
+      "color": "1A6B3C",
       "normal_threshold": 0.72,
-      "artwork": "D_rail"
+      "artwork": "D_rail",
+      "part": "corner-1-1"
     },
     {
-      "label": "corner1-1",
+      "label": "corner-11-logo",
       "material": "Leather",
       "center": [
-        1.368,
-        -0.733,
-        -0.06
+        -1.3680000305175781,
+        0.7329999804496765,
+        -0.050999999046325684
       ],
       "u": [
-        0.7071067811865476,
-        0.7071067811865476,
-        0
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0.0
       ],
       "v": [
         0,
         0,
         1
       ],
-      "width": 0.072,
-      "height": 0.016203991130820397,
-      "color": "514A3D",
+      "width": 0.036,
+      "height": 0.02891127647395535,
+      "color": "1A6B3C",
       "normal_threshold": 0.72,
-      "artwork": "D_rail"
+      "artwork": "PocketLogo",
+      "part": "corner-11"
     },
     {
-      "label": "corner11",
+      "label": "corner-11-word",
       "material": "Leather",
       "center": [
-        1.368,
-        0.733,
-        -0.06
+        -1.3680000305175781,
+        0.7329999804496765,
+        -0.07599999755620956
       ],
       "u": [
-        -0.7071067811865476,
-        0.7071067811865476,
-        0
+        -0.7071067690849304,
+        -0.7071067690849304,
+        0.0
       ],
       "v": [
         0,
         0,
         1
       ],
-      "width": 0.072,
-      "height": 0.016203991130820397,
-      "color": "514A3D",
+      "width": 0.058,
+      "height": 0.013053215077605323,
+      "color": "1A6B3C",
       "normal_threshold": 0.72,
-      "artwork": "D_rail"
+      "artwork": "D_rail",
+      "part": "corner-11"
     },
     {
-      "label": "middle-1",
+      "label": "corner1-1-logo",
       "material": "Leather",
       "center": [
-        0,
-        -0.77,
-        -0.06
+        1.3680000305175781,
+        -0.7329999804496765,
+        -0.050999999046325684
       ],
       "u": [
+        0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ],
+      "v": [
+        0,
+        0,
+        1
+      ],
+      "width": 0.036,
+      "height": 0.02891127647395535,
+      "color": "1A6B3C",
+      "normal_threshold": 0.72,
+      "artwork": "PocketLogo",
+      "part": "corner1-1"
+    },
+    {
+      "label": "corner1-1-word",
+      "material": "Leather",
+      "center": [
+        1.3680000305175781,
+        -0.7329999804496765,
+        -0.07599999755620956
+      ],
+      "u": [
+        0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ],
+      "v": [
+        0,
+        0,
+        1
+      ],
+      "width": 0.058,
+      "height": 0.013053215077605323,
+      "color": "1A6B3C",
+      "normal_threshold": 0.72,
+      "artwork": "D_rail",
+      "part": "corner1-1"
+    },
+    {
+      "label": "corner11-logo",
+      "material": "Leather",
+      "center": [
+        1.3680000305175781,
+        0.7329999804496765,
+        -0.050999999046325684
+      ],
+      "u": [
+        -0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ],
+      "v": [
+        0,
+        0,
+        1
+      ],
+      "width": 0.036,
+      "height": 0.02891127647395535,
+      "color": "1A6B3C",
+      "normal_threshold": 0.72,
+      "artwork": "PocketLogo",
+      "part": "corner11"
+    },
+    {
+      "label": "corner11-word",
+      "material": "Leather",
+      "center": [
+        1.3680000305175781,
+        0.7329999804496765,
+        -0.07599999755620956
+      ],
+      "u": [
+        -0.7071067690849304,
+        0.7071067690849304,
+        0.0
+      ],
+      "v": [
+        0,
+        0,
+        1
+      ],
+      "width": 0.058,
+      "height": 0.013053215077605323,
+      "color": "1A6B3C",
+      "normal_threshold": 0.72,
+      "artwork": "D_rail",
+      "part": "corner11"
+    },
+    {
+      "label": "middle-1-logo",
+      "material": "Leather",
+      "center": [
+        0.0,
+        -0.7699999809265137,
+        -0.050999999046325684
+      ],
+      "u": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0,
+        0,
+        1
+      ],
+      "width": 0.032,
+      "height": 0.025698912421293647,
+      "color": "1A6B3C",
+      "normal_threshold": 0.78,
+      "artwork": "PocketLogo",
+      "part": "middle-1"
+    },
+    {
+      "label": "middle-1-word",
+      "material": "Leather",
+      "center": [
+        0.0,
+        -0.7699999809265137,
+        -0.07599999755620956
+      ],
+      "u": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0,
+        0,
+        1
+      ],
+      "width": 0.05,
+      "height": 0.011252771618625278,
+      "color": "1A6B3C",
+      "normal_threshold": 0.78,
+      "artwork": "D_rail",
+      "part": "middle-1"
+    },
+    {
+      "label": "middle1-logo",
+      "material": "Leather",
+      "center": [
+        0.0,
+        0.7699999809265137,
+        -0.050999999046325684
+      ],
+      "u": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0,
+        0,
+        1
+      ],
+      "width": 0.032,
+      "height": 0.025698912421293647,
+      "color": "1A6B3C",
+      "normal_threshold": 0.78,
+      "artwork": "PocketLogo",
+      "part": "middle1"
+    },
+    {
+      "label": "middle1-word",
+      "material": "Leather",
+      "center": [
+        0.0,
+        0.7699999809265137,
+        -0.07599999755620956
+      ],
+      "u": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0,
+        0,
+        1
+      ],
+      "width": 0.05,
+      "height": 0.011252771618625278,
+      "color": "1A6B3C",
+      "normal_threshold": 0.78,
+      "artwork": "D_rail",
+      "part": "middle1"
+    },
+    {
+      "label": "short-cloth-left",
+      "kind": "cloth",
+      "material": "TaiNi",
+      "center": [
+        -1.30103,
+        0,
+        0
+      ],
+      "u": [
+        0,
+        -1,
+        0
+      ],
+      "v": [
         1,
         0,
         0
       ],
-      "v": [
-        0,
-        0,
-        1
-      ],
-      "width": 0.06,
-      "height": 0.013503325942350331,
-      "color": "514A3D",
-      "normal_threshold": 0.78,
-      "artwork": "D_rail"
-    },
-    {
-      "label": "middle1",
-      "material": "Leather",
-      "center": [
-        0,
-        0.77,
-        -0.06
-      ],
-      "u": [
-        -1,
-        0,
-        0
-      ],
-      "v": [
-        0,
-        0,
-        1
-      ],
-      "width": 0.06,
-      "height": 0.013503325942350331,
-      "color": "514A3D",
-      "normal_threshold": 0.78,
+      "width": 0.12,
+      "height": 0.02700665188470066,
+      "color": "D8B86A",
+      "normal_threshold": 0.95,
       "artwork": "D_rail"
     }
   ],
@@ -328,37 +509,73 @@
       "minimum_normal_dot": 1
     },
     {
-      "label": "corner-1-1",
-      "passed": 666,
-      "total": 666,
-      "minimum_normal_dot": 0.7600439637899399
+      "label": "corner-1-1-logo",
+      "passed": 11155,
+      "total": 11155,
+      "minimum_normal_dot": 0.8199371099472046
     },
     {
-      "label": "corner-11",
+      "label": "corner-1-1-word",
+      "passed": 666,
+      "total": 666,
+      "minimum_normal_dot": 0.8199371099472046
+    },
+    {
+      "label": "corner-11-logo",
+      "passed": 11155,
+      "total": 11155,
+      "minimum_normal_dot": 0.8199364244937897
+    },
+    {
+      "label": "corner-11-word",
       "passed": 666,
       "total": 666,
       "minimum_normal_dot": 0.8199364244937897
     },
     {
-      "label": "corner1-1",
+      "label": "corner1-1-logo",
+      "passed": 11155,
+      "total": 11155,
+      "minimum_normal_dot": 0.8199364244937897
+    },
+    {
+      "label": "corner1-1-word",
       "passed": 666,
       "total": 666,
       "minimum_normal_dot": 0.8199364244937897
     },
     {
-      "label": "corner11",
-      "passed": 666,
-      "total": 666,
-      "minimum_normal_dot": 0.7600439637899399
+      "label": "corner11-logo",
+      "passed": 11155,
+      "total": 11155,
+      "minimum_normal_dot": 0.8199371099472046
     },
     {
-      "label": "middle-1",
+      "label": "corner11-word",
+      "passed": 666,
+      "total": 666,
+      "minimum_normal_dot": 0.8199371099472046
+    },
+    {
+      "label": "middle-1-logo",
+      "passed": 11155,
+      "total": 11155,
+      "minimum_normal_dot": 0.9337667226791382
+    },
+    {
+      "label": "middle-1-word",
       "passed": 666,
       "total": 666,
       "minimum_normal_dot": 0.9067283272743225
     },
     {
-      "label": "middle1",
+      "label": "middle1-logo",
+      "passed": 11155,
+      "total": 11155,
+      "minimum_normal_dot": 0.9337667226791382
+    },
+    {
+      "label": "middle1-word",
       "passed": 666,
       "total": 666,
       "minimum_normal_dot": 0.9067283272743225
@@ -390,5 +607,7 @@
       0.0,
       1.0
     ]
-  ]
+  ],
+  "logo_source": "CuePhys/Resources/Assets.xcassets/BrandLogoMark.imageset/brand.logo-mark.svg",
+  "logo_source_sha256": "03693dfdffe0d2553e93f0186dcf7c5ac8937352bb3396633f1b0df35dd52fbc"
 }

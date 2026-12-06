@@ -45,9 +45,19 @@ final class ShotAudioScheduler {
         #if DEBUG
         bank.resetDiagnosticOutput()
         #endif
-        bank.prepare()
-        for cue in Self.timeline(recorder: recorder, cueSpeed: cueSpeed, legacyEvents: legacyEvents) {
-            schedule(kind: cue.kind, speed: cue.speed, delay: TimeInterval(cue.time), bank: bank)
+        let currentGeneration = generation
+        let startedAt = ProcessInfo.processInfo.systemUptime
+        let cues = Self.timeline(recorder: recorder, cueSpeed: cueSpeed, legacyEvents: legacyEvents)
+        Task {
+            await bank.prepare()
+            guard generation == currentGeneration, UserPreferences.shared.soundEffectsEnabled else { return }
+            let elapsed = ProcessInfo.processInfo.systemUptime - startedAt
+            for cue in cues {
+                let remaining = TimeInterval(cue.time) - elapsed
+                // Keep the original visual clock; never burst obsolete impacts after a slow recovery.
+                guard remaining >= -0.1 else { continue }
+                schedule(kind: cue.kind, speed: cue.speed, delay: max(0, remaining), bank: bank)
+            }
         }
     }
 

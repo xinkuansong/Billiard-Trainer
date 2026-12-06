@@ -216,7 +216,6 @@ struct RootView: View {
             case "bank": return AnyView(NavigationStack { BankShotView() })
             case "diamond": return AnyView(NavigationStack { DiamondSystemView() })
             case "cushion": return AnyView(NavigationStack { CushionEnglishAtlasView() })
-            case "cushion": return AnyView(NavigationStack { CushionEnglishAtlasView() })
             case "separation": return AnyView(NavigationStack { SeparationAngleAtlasView() })
             case "composer": return AnyView(NavigationStack { PositionPlayComposerView() })
             #if targetEnvironment(simulator)
@@ -347,8 +346,7 @@ struct RootView: View {
         // XCUI 逐卡查询在本机会 query timeout，故沿用既有深链绕过导航）。
         if let drillId = args.first(where: { $0.hasPrefix("-deeplink.tryout=") })?
             .replacingOccurrences(of: "-deeplink.tryout=", with: ""),
-           let drill = DrillContentService.shared.loadFallbackDrills()
-            .first(where: { $0.id == drillId }) {
+           let drill = DrillContentService.decodeDrillFromBundle(id: drillId) {
             let formation = DrillTryoutBoardStore.representative(for: drillId)
             return AnyView(NavigationStack {
                 PositionPlayComposerView(sourceDrill: drill, tryoutFormation: formation)
@@ -556,7 +554,9 @@ private struct V51MinimizedTrainingHost: View {
         )
         _viewModel = StateObject(
             wrappedValue: ActiveTrainingViewModel(
-                mode: .plan(drills: [item], planId: "v51_minimized_fixture")
+                // A made-up official plan ID is rejected by the production
+                // content gate. This fixture supplies its real drills directly.
+                mode: .plan(drills: [item], planId: nil)
             )
         )
     }

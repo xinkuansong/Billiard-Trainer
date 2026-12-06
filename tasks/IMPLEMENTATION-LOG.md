@@ -1,3 +1,37 @@
+## DR-496 r2 · 红圈短库台呢字标（2026-12-06）
+
+用户要求在指定绿色台呢位置加CuePhys。按原网格顶面裁切一处160×36.01mm字标，复用原图集，旧12区域不变；独立于桌外品牌隐藏根节点，使2D/3D/临时俯视保留。已应用至球桌规范TP08、来源表、生成器README和UI规范Changelog；几何与原生验证见[记录](cloth-wordmark-20261206/RESULTS.md)。
+
+## DR-495 r2 · 移除个人页引导设计预览（2026-12-06）
+
+用户要求移除该DEBUG菜单，ProfileView同步清理其状态与弹窗绑定。默认/DEBUG语法解析及局部差异检查通过，未重跑App构建与原生UI。已应用至：`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog；验证见 `tasks/settings-reorganization-20261205/RESULTS.md` 补充段。
+
+## DR-496 · 六袋口品牌Logo正式接入（2026-12-06）
+
+- 用户批准V2：现有Q形Logo在上、CuePhys在下；桌侧保持原H文字与网址，不加Logo。
+- 将批准投影生成正式遮罩与贴花网格；保留六袋口点选身份、2D隐藏、原USDZ与物理几何。五桌款与持久角色底色共用墨色适配。
+- 已应用至：球桌统一规范TP08、来源表、UI-IMPLEMENTATION-SPEC Changelog及生成器README；18品牌真源不变。
+- 证据与验收边界：[本轮记录](table-logo-20261205/RESULTS.md)。
+
+## DR-495 · 设置平级入口与分组统一（2026-12-05）
+
+- 用户批准：通用设置、数据管理、账号安全平级；移除认识 CuePhys；显示置顶，统一卡片与分组。
+- 实施：SettingsView.Page 默认 general，新增 data/account 目的地；不改变偏好键及同步/绑定/注销动作。ProfileView 路由及 LoginView 指引更新。
+- 已应用至：`docs/05-信息架构与交互设计.md` § 我的、`tasks/UI-IMPLEMENTATION-SPEC.md` § Changelog/DR-495。
+- 验证真源：`tasks/settings-reorganization-20261205/RESULTS.md`；构建通过，小屏6个方法最终均通过、iPad同包1/1、16张截图已核，真机未安装。
+
+## DR-494 · 准度成功后标准答案复盘（2026-12-05）
+
+用户确认2D/3D共用：成功播放完成后恢复原球形，假想球、瞄准线、进球线取本题标准几何（effectiveAim），提示“完成：N度”取board.angle四舍五入。设置沿用标准名称及假想球样式，只影响成功复盘；两条线独立开关，准度两视图共用持久偏好。重打恢复玩家最近一杆方向／力度／打点，首答成绩不变；失败不揭示答案。复盘、真实轨迹回放与玩家输入分开保存。
+
+- API：TablePreferenceSnapshot.accuracyReviewLines为可选页专属值；setAccuracyReviewLines仅接受accuracy2D/3D；两个页面共享ghostBallPage。其他页面不新增能力。
+- 已应用至：UI-IMPLEMENTATION-SPEC.md、docs/04、docs/00及准度页面卡；本轮是TP业务差异，不改变其他球桌页合同。
+- 实施与验证：[本轮记录](table-page-adaptation/ACCURACY-ANSWER-REVIEW-20261205.md)，最终同源iPad/iOS17两轮各12/12通过，手机2D/3D原生UI通过；核心原图已审，首次建场/QoS告警单列，真机未验。
+
+## DR-489 r2 · 2D特写与主桌同向（2026-12-04）
+
+用户以每日清台标注图修正2D合同并授权全入口修复，3D沿杆观察保留。共享projected按正交/透视相机选择台面基，所有几何共同旋转，未增加答案或触发能力。已应用至TP23、来源表、geometry-spatial-reasoning技能及UI实施规范；手机32/32、iPad4/4通过，10张外部持触原图已回传，两个代表页的2D/3D原生画面已核对；真机未验。两轮已回传并收尾，无关路由签名门禁失败分列[记录](table-page-adaptation/AIM-CLOSEUP-2D-ORIENTATION-20261204.md)。
+
 ## FL-306 · 回放维护前后不能混用原生只读基线（2026-11-30）
 
 v78.2原生复验1过/2失败：旧D1/L3 profile尚含失效回放，首轮页面运行触发已授权R2维护，第二次打开时原始payload哈希与维护前不同，触发allRelationalDomainsReopen。独立复用R2 SQL审计核实：D1仅130条白名单载荷/同步更新、L3仅311条，11表其他字段完全一致；D1维护完成、L3只到1,947/32,850。统计错误并非此次失败原因。原失败库、xcresult与审计保留。
@@ -587,6 +621,14 @@ W4新增认知导入pending回归130项中2项失败（同用例内存/磁盘）
 - **日期**：2026-08-11
 - **回写目标**：`tasks/UI-IMPLEMENTATION-SPEC.md` § Changelog。
 - **已应用至**：✅ `tasks/UI-IMPLEMENTATION-SPEC.md` § Changelog（2026-08-11，DR-069）
+
+### DR-069 r2 · 微信图片接入与预览适配（2026-12-05）
+- 保持 375 pt 画布、定宽长图和原折叠规则；预览使用同一比例同时计量布局宽高，避免小屏内容溢出和尾部空白。
+- 控件使用可增长字号、内容驱动换排与受可用高度约束的独立滚动区；主题名称不逐字换行，触点至少 44 pt。导出画布字阶仍固定，系统大字体只改变操作界面。
+- 三个操作共用选择快照与互斥状态；微信返回不声明发送成功，相册只在用户点击保存时申请添加权限。
+- 页脚本地生成现有产品介绍页的真实二维码；分享优先 PNG 保留文字和透明圆角，超过 SDK 字节上限才按有界 JPEG 质量尝试，不裁图。
+- 验证状态与原始证据以 `training-share-20261205/W2.md`、`W1.md` 为准；W3 真机尚待验收。
+- **已应用至**：`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog；`.cursor/skills/swiftui-design-system/SKILL.md` 训练分享合同补充（2026-12-05）。
 
 ## DR-068
 - **任务**：练习页三小修——搜索框高度统一 / 练习页主题筛选 / 解球器击球中打点盘消失
@@ -7291,3 +7333,171 @@ W5 r7最终34/34闭合，12原图已审；此前FL-315/r6状态由W5 RESULTS最�
 - 修复：按实际活跃状态初始化，willResignActive 提前取消并排空当前阶段，预加载走可抛错缓存入口，失败不缓存、不标已热、下次活跃可重试。
 - 状态：r2完整构建及7/7定向测试通过、0失败/跳过；r1新增测试UInt→Int编译失败保留，0项执行。三个恢复首页原图已核，真机修复版未安装。完整证据见 [记录](startup-gpu-20261203/RESULTS.md)。
 - 已应用至：.cursor/rules/55-test-engineer.mdc FL-322、UI-IMPLEMENTATION-SPEC Changelog。
+
+
+## FL-323 · DEBUG 预览夹具与调用方编译条件必须一致（2026-12-03）
+
+- **场景**：微信正式配置接通后的签名 Release 构建，AngleHistorySection、ProfileView、StatisticsView 的预览调用 `trainingReadPreview`。
+- **根因**：TrainingReadPreview.swift 整体受 `#if DEBUG` 保护，而三个消费文件的 `#Preview` 未加相同条件；Release 编译宏展开时找不到该扩展。不是微信 SDK 或签名错误。
+- **修复**：只为三个文件的预览区加 `#if DEBUG`，保持正常页面逻辑与 Debug 预览内容。
+- **证据**：`output/local-test-runs/9466daba36474476840a0d311150af09/evidence/release-build.log`，首次退出 65，原 release.xcresult 保留；复验 release-r2 签名构建及身份验证通过；后续同步修复另用 release-r3 验证。
+- **规则改进**：使用仅 Debug 存在的预览夹具时，消费者也须同条件编译；Debug 通过不能替代 Release 构建。
+- **已应用至**：`.cursor/rules/60-devops-release.mdc` § FL-323（2026-12-03）。
+
+
+## FL-324 · 过期身份通知须在取消同步前拒绝（2026-12-03）
+
+- **场景**：微信配置回归中的 `test_declineMigration_onlyPullsAccount_andLeavesGuestData`，首轮只恢复训练请求，成绩请求未继续（期望 2，实测 1）。
+- **原因路径**：全局登录/迁移通知被宿主协调器同时收到，三个入口在身份/待迁移状态判断前执行 `beginOperation()`，其共享恢复取消会打断其他有效操作；旧账号通知也有同类风险。
+- **修复**：先验证当前账号及待迁移状态，再开始新操作；原拒绝合并断言保留，新增延迟恢复期间注入旧身份和无待办迁移通知的回归。
+- **验证**：原始失败 xcresult/日志完整保留于 `output/wechat-login-20261203/phone-r1-final`；手机 r3 68/68 通过（0 失败/跳过），原失败及新回归均通过；iPad r3 16/16 通过（0 失败/跳过）。
+- **已应用至**：`.cursor/rules/30-data-engineer.mdc` FL-324。
+
+
+## FL-325 · SwiftUI Universal Link 必须由 onOpenURL 交给 SDK（2026-12-03）
+
+- **用户失败证据**：17:22 截图微信授权超时；本人确认绑定和独立登录均能打开微信、授权并回到 CuePhys 后超时。没有把前轮模拟器通过记为真实 OAuth 成功。
+- **根因**：`onOpenURL` 只接收获批 `wx…` scheme，丢弃 HTTPS；把 Universal Link 接在 `onContinueUserActivity` 是 UIKit 约定误用。Apple 的 onOpenURL 文档明确 SwiftUI 将 Universal Link 直接作为 URL 交给该入口。
+- **修复**：共用严格回调路由，HTTPS 经域名/端口/路径校验后封装 NSUserActivity 送入 `WXApi.handleOpenUniversalLink`；保留自定义 scheme 与原 activity 路径、pending/state 校验和原超时。增加四项 SDK 入口路由测试，日志只记处理成功布尔值，不记 URL/code/state/身份。
+- **验证**：候选 r4 `098f497dd8e2c303b0675d27a4e5778807e835f0`，原生测试/签名 Release 进行中；真实微信仍待修复包复验。只读查服务器原 Apple 账号仍未绑定微信，资料/训练指纹保持。
+- **已应用至**：`.cursor/rules/30-data-engineer.mdc` FL-325；`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog。
+- **依据**：https://developer.apple.com/documentation/swiftui/view/onopenurl(perform:)；仓库已固定 SDK 的 WXApi.h 对 Universal Link 的 NSUserActivity 入口约定。
+
+FL-325 r4 补充：新增负面用例捕获 `NSUserActivity.webpageURL` 对未知 scheme 抛 NSInvalidArgumentException；57 项中 56 通过、1 失败。HTTPS 守卫前移到系统对象构造前，原测试不变，r5 独立复验。r4 未安装真机，原始失败证据保留。
+
+FL-325 r5：同范围 57/57 通过，0 失败/跳过，含全部四条回调路由和原失败负面用例；签名 Release/身份检查通过并覆盖安装当前 iPhone。18 表、偏好、球形与头像指纹保持。远程启动遇手机锁屏，已交本人解锁打开并复验，真实 OAuth 尚不记通过。
+
+
+## FL-326 · 离线账号缺少自动恢复触发（2026-12-04）
+
+- **现象**：用户每次进入 App 都看到“重新连接账号”。
+- **根因**：启动失败同样标记 bootstrap 完成，重试仅接手动按钮；网络恢复仅触发要求已登录的云同步，无法恢复离线账号。
+- **修复**：账号恢复独立监听网络/前后台，前台限频退避；可信身份保持；退出先撤销代次，凭证明确失效停止。
+- **验证**：80/80 原生回归通过，签名 Release 及身份门禁通过；安装后 18 表/76 条训练/偏好保持，用户确认“已经自动连接”。详见 `tasks/auto-login-20261204/RESULTS.md`。首个请求失败的真实原因仍需真机日志，不把“离线”文案当成网络诊断。
+- **已应用至**：`.cursor/rules/30-data-engineer.mdc` § FL-326；`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog（2026-12-04）。
+
+
+## DR-492 — 两图谱复用视频八色（2026-12-04）
+
+- 用户要求：分离角图谱、加塞吃库图谱改用所附旧视频截图配色。
+- 依据：V003角度篇2K重制的原生导出代码 `oneCushionColors`；精确sRGB取原定义，不从截图估算。
+- 实施：分离角色板换为视频八色，加塞色板复用同一数组；轨迹/图例原有取色入口保持，档位、物理、线型、相机不变。
+- 已应用至：`docs/design/table-pages/球桌页面统一规范.md` TP32、变更与来源、P08a/P08b页面卡及 `tasks/UI-IMPLEMENTATION-SPEC.md` Changelog。
+- 验证与未验边界：[本轮记录](table-page-adaptation/ATLAS-VIDEO-PALETTE-20261204.md)。
+
+## DR-493 — 准度三项练习目标袋常亮（2026-12-04）
+
+- 用户授权：角度练习、瞄准点练习、准度练习的目标袋从三秒短亮改为常亮。
+- 实施：三个入题入口复用现有天蓝预制角色材质及确认触感；瞄准点、准度重打移除短亮重启。换题替换目标，2D／3D与前后台沿原场景状态；全局三秒反馈及其他消费者保持。
+- 已应用至：TP14、变更与来源、UI规格、设计系统技能；局部检查表、证据和验证状态见[本轮记录](persistent-pockets-20261204/RESULTS.md)。
+- 最终验证：7个不同定向方法最终通过（含失败修订后的补测）；改前6图、改后最终21图已审。限定iPhone 17 Pro／iOS 26.2模拟器；既有路由签名门禁仍失败、并行源码边界及早期失败见记录，真机未验。
+
+
+## FL-076 补充 · 2026-12-04 球库放球闪影
+
+本轮原生回归确认：模型球已解除隐藏，展示球仍隐藏且停在桌心，旧MobileContactOcclusion发布0.85阴影权重；改前3项中2项失败、运动项通过。修复统一读取rendered可见性、位置及透明度，保留didApplyAnimations与临时副本model同步。新增连续放球、移除重放、运动淡出、GPU同姿态重绘及副本测试。规则已补入55-test-engineer FL-076；最终结果与边界以[本轮记录](table-page-adaptation/PALETTE-SHADOW-20261204.md)为准。
+
+
+## DR-127 r3 — 周卡今天文字与实心圆（2026-12-05）
+
+- 用户确认：星期标签当天显示“今天”，用现有米白填充；当天未训练无勾，训练后加勾，“今天”继续保留。不增加胶囊。
+- 仅 TrainingHomeView.weeklyDayCell，填充/描边使用 isToday || isTrained，勾仅 isTrained；统计、字体/尺寸、照片、导航及刷新链保持。
+- 已应用至：`.cursor/skills/swiftui-design-system/SKILL.md` § DR-127 r3、`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog、`docs/05-信息架构与交互设计.md` 周卡说明（2026-12-05）。
+- 构建、原生视觉与未验边界：[结果](weekly-today-20261205/RESULTS.md)。
+
+## FL-268 复发 · 组间休息UI夹具漂移（2026-12-05）
+
+r1真实执行90项，87通过／3失败。结束流程旧首页夹具没有开始按钮（AX为今日训练待安排）；最小化回程给了虚构官方计划ID，被生产内容准入拒绝（AX为训练内容暂不可用）。新增后台测试误传不支持的30秒诊断值，实际保持默认60秒；前一进程旧通知仍存在，10秒提示不可据标题归属到新休息。
+
+修订：结束测试从既有真实训练宿主进入，仍保留ActivityKit出现／结束后消失断言；DEBUG最小化夹具直接使用真实drills并令planId=nil；使用支持的59秒参数并断言真实初值。业务补新休息清理旧会话通知，保留非休息通知及取消竞态保护。r2已取消、零执行；r3独立冻结复验。原失败与原AX保留于`output/rest-feedback-20261205/r1/`，不得用后继结果覆盖。
+
+- 规则回写：`.cursor/rules/55-test-engineer.mdc` FL-268，启动参数支持值／真实计时初值、内容ID有效性和跨进程通知归属。
+- 最终验证：r3实际92/92通过（88模型＋4UI），原3项失败均在修订后通过；Safari通知与灵动岛同帧0:10已看图，真机声震未验。[任务记录](rest-feedback-20261205/RESULTS.md)。
+
+
+### DR-408 r7 — Pro 权益按 App 使用顺序分组（2026-12-05）
+
+用户确认购买页与已开通页共同改为训练、动作库、练习（准度／控球／走位／进阶）、记录。每日清台与蛇彩分开；走位规划工具、翻袋与颗星解球分别合并；历史记录与统计分列。取消01–11平铺编号，专项共同规则仅说明一次；原权限、额度、价格、购买与恢复行为保持。
+
+`ProBenefits.groups`为有序目录，`premium`由分组展平；`ProBenefitsSections(isUnlocked:)`调用API不变，两消费者同步生效。沿用现有深色品牌表面、Dynamic Type与600pt上限。已应用至：`tasks/UI-IMPLEMENTATION-SPEC.md` DR-408 r7、`.cursor/skills/swiftui-design-system/SKILL.md` DR-408 r7、`docs/05-信息架构与交互设计.md`。验证见 `tasks/pro-benefits-20261205/RESULTS.md`：17Pro 4/4、小屏大字号复验2/2通过，原生图已审查；原XCTest异常保留，真机/iPad未测。
+
+
+## FL-330 · 设置确认框取消定位
+首轮6项UI中5通过、1因本态无“取消”按钮失败；保留原日志，r2滚动命中滑杆、r3取消点位于浮层内均据实际AX修正测试手势；r4手机与iPad完整用例均1/1通过，确认消失及账号保持断言通过。已应用至 `.cursor/rules/55-test-engineer.mdc` § FL-330；记录见 `settings-reorganization-20261205/RESULTS.md`。
+
+
+## FL-331 — 组间休息逐秒通知造成刷屏与节奏错位（2026-12-05）
+
+- 真机反馈：灵动岛／锁屏声震与秒数不同步，每秒产生消息；用户锁屏图确认1…4秒等倒数通知与结束通知堆叠，实时活动显示0:00。图片只证明通知堆叠和当帧卡片状态，声震不同步依据本人反馈。
+- 根因：将10…0逐秒本地通知误当成后台同步声震机制，测试只验证通知出现，缺少“不刷屏”的体验合同。92项自动化通过不代表原声震目标完成。
+- 最新用户决策：先选择10秒和结束各提醒一次，随后明确改为“还是结束时提醒一次吧”；后一句为现行合同。前台10…1配对提示保持；后台／锁屏仅0秒一条结束通知，灵动岛只显示计时。不采用仅隐藏标题的逐秒通知，也不要求用户关闭所有横幅。
+- 修订：通知调度只保留完成事件；模型断言唯一请求／无倒数请求；新UI用例整个后台区间拒绝倒数通知并要求真实结束提醒。旧版倒数通知清理仍保留。r4实际生产调度6组通过、签名Release已安装并启动，数据保持；原生UI本轮未跑，真实后台声震待本人复验，不提前记通过。
+- 已应用至：`.cursor/rules/55-test-engineer.mdc` § FL-331，后台提示验收必须包含消息数量、系统交付与真机声震边界；`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog。
+- 任务：[组间休息记录](rest-feedback-20261205/RESULTS.md)。
+
+
+
+### FL-332 — 皮头球冠不能只接原圆顶顶点（2026-12-05）
+
+- 用户截图显示皮头前方悬空薄片。iPhone SE / iOS 26.3.1 同场景开关 `contactCrown` 复现并定位：原 USDZ 已有圆顶，新增球冠只接其极点，环周断开且半径更大。9月接触／避让通过不证明皮头轮廓连续。
+- 修复按 `PiTou` 实测外缘生成连续球冠／侧面，保留接触曲率及轴端；不移动全杆、不用灯光掩盖。新增接缝、11样式×2运杆位置、原生侧／斜面证据。
+- r1失败：旧网格reader把多边形计数头、独立法线／UV索引当成位置索引，误将杆身纳入皮头。最初判为padding不准确；Apple SDK头文件与实际资产确认 polygon + 3个交错索引通道，现按位置源所属通道读取，UV也按独立通道配对。独立Blender与SceneKit提取均1794个皮头顶点。保留r1失败与过长皮头图片，不以同源错误测量自证。
+- 最终final-r2：50项49通过／1项既有全杆资产一致性失败，0跳过；原代码独立复跑同样失败。连续接缝、42项接触／避让及三样式六张近景通过；侧面保留原UV面边界，已消除中间轮次黑色皮头竖条。真机未安装／未验；完整证据与收尾见任务记录。
+- 规则改进：新增表面必须测周界连接和覆盖，不能只测极点相切；材质局部提取必须识别polygon头和索引通道，用独立夹具拒绝混读，边界须以材质真实尺寸交叉核对。
+- 已应用至：`.cursor/skills/geometry-spatial-reasoning/SKILL.md` § FL-332；`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog。
+- 任务：`tasks/cue-tip-20261205/RESULTS.md`。
+
+
+
+### FL-332 r2 — 用户要求恢复原皮头（2026-12-06）
+
+12-05补连续侧面虽然消除了悬空片，但扩大／改变了原皮头轮廓，用户未认可，现明确原始样式正确、只拿掉附加圈。删除模型球杆的附加球冠／侧面与缓存，原极点直接对位；不继续“优化”原皮头。新增原始PiTou网格保真验证，替代上一轮“必须有新球冠”的合同；接触／避让断言保持。验证见 `tasks/cue-tip-original-20261206/RESULTS.md`。
+
+已应用至：`.cursor/skills/geometry-spatial-reasoning/SKILL.md` FL-332 r2；`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog。
+
+
+### FL-332 r3 — 原杆升级后换肤网格仍基于旧资产（2026-12-06）
+
+独立SceneKit实际引用索引确认正式原杆与旧UV副本顶点数、轮廓不同，非unused顶点误报；完整生成脚本仍读取已退休TaiQiuZhuo。改为从当前正式桌资产只重建UV／既有先角分区，原网格位置／拓扑严格保持，更新CueUV内容SHA，保留原11款尺寸／位姿／还原断言。r4手机59项几何与相机测试通过（含原全杆严格测试及6240组接触）；UI与iPad最终状态见任务卡。
+
+强制检查点：正式模型改变时，UV副本须记录同一源SHA；通过独立索引读取验证实际位置、尺寸和拓扑，再跑消费者11款还原测试，不能因失败早已存在而跳过或放宽。已应用至：`.cursor/skills/geometry-spatial-reasoning/SKILL.md` FL-332 r3、`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog。证据：`tasks/cue-tip-original-20261206/REMAINING-ISSUES.md`。
+
+
+### FL-333 — 首次SceneKit布局在SwiftUI更新期间发布相机状态（2026-12-06）
+
+实际App栈定位`updateUIView → updateViewport → viewport.didSet → pending P01 selection`：四项相机Published与宿主busy回调在视图更新内发布。修复限定UIView桥入口，实际viewport／pose当场落地，选择状态通知在更新结束后合并交付；以当前模型和选择版本拒绝旧事件，新动画未完成不得被旧完成通知解锁；直接模型调用继续同步。busy未变化不重复发布。
+
+r2保留5次发布警告与调用栈；r3真实后方贴球UI通过、对应警告0。新增测试首轮夹具未启用生产anchored模式导致事件断言失败，已按实际配置修正，未弱化断言；r4新3项与原有延迟布局／真实宿主3项通过。设备最终结果见任务卡，不能将局部0警告称作全App无警告。
+
+强制检查点：UIViewRepresentable更新链不得同步改变Observable UI状态；先取真实栈，区分渲染必须即时的变更与界面通知，再验证首帧、旧事件丢弃、新动画busy和实际UI日志。已应用至：`.cursor/rules/20-swiftui-developer.mdc` §FL-333（v3.4）、`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog。证据：`tasks/cue-tip-original-20261206/REMAINING-ISSUES.md`。
+
+
+### DR-403 r2 — 头像性别角标男蓝女玫红（2026-12-06）
+
+用户要求男性蓝色、女性偏红。共用ProfileAvatarView消费btGenderMale/systemBlue与btGenderFemale/systemPink动态色；保留原白色符号、描边、大小与未设置隐藏行为。已应用至：swiftui-design-system §头像性别角标、UI-IMPLEMENTATION-SPEC Changelog、docs/05个人资料约定。原生验证与未验范围见tasks/gender-colors-20261206/RESULTS.md。
+
+DR-403 r2范围追加：全App收藏相关爱心统一btFavorite/systemPink；未收藏空心保持。BTEmptyState新增默认btPrimary的iconColor，收藏空态显式覆盖；未改其他空态。已回填同一技能条目与UI规范；最终快照及验证见任务记录。
+
+
+### FL-334 — 收藏色仅声明Color入口导致ShapeStyle编译失败（2026-12-06）
+
+- 原因：BTDrillCard的foregroundStyle三元表达式需要ShapeStyle where Self == Color静态入口，仅Color.btFavorite无法完成该上下文推断。Swift语法解析不检查此类型约束。
+- 修订：按现有Colors.swift约定追加ShapeStyle.btFavorite转发，实际重新构建与原生证据见tasks/gender-colors-20261206/RESULTS.md；r2失败日志保留，不记为通过。
+- 强制检查点：新增用于foregroundStyle简写的色彩token须同时核现有Color与ShapeStyle入口；parse只证明语法，不能替代编译。
+- 已应用至：.cursor/rules/20-swiftui-developer.mdc §FL-334，UI-IMPLEMENTATION-SPEC Changelog。
+
+
+### FL-335 — 旧资料UI检查的取证与状态失败（2026-12-06）
+
+头像配色r3完整构建通过，既有两条UI失败分别为：截图附加后向只读快照源码写PNG（Code513）；游客点选男后第247行仍未见男性状态。后者录屏末帧仍未设置，根因未定位，不能把两项统称文件权限问题或将男性视觉记通过。未改产品资料逻辑，也未修改旧断言；同产物另两条浅深资料检查2/2通过，仅支持女性及对应页面。
+
+强制检查点：逐项读取xcresult failureText与原日志，取证优先XCTAttachment/明确外部可写目录；状态断言失败须核实际画面，不能用其他成功用例覆盖。已应用至：.cursor/rules/55-test-engineer.mdc §FL-335，UI-IMPLEMENTATION-SPEC Changelog。原始证据、边界与下一步见tasks/gender-colors-20261206/RESULTS.md。
+
+
+### DR-403 r3 — 我的页彩色菜单与统一图形（2026-12-06）
+
+- 用户确认前一轮建议：彩色图标＋同色浅底，统一图形样式。
+- ProfileMenuRow统一32pt/16pt/medium圆底图标；复用蓝/绿/金与收藏玫红，新增石墨灰、青绿、蓝灰浅深资产；列表皇冠改SF Symbol，顶部冠球不动。
+- BTIconBadge新增默认nil的backgroundColor；既有前景覆盖语义保持，非目标消费者默认不变。
+- 已应用至：`.cursor/skills/swiftui-design-system/SKILL.md` §我的页菜单图标；`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog；`docs/05-信息架构与交互设计.md`。
+- 测试与视觉证据：`tasks/profile-icons-20261206/RESULTS.md`。复用两条资料绑定原生检查，增加菜单上下区域XCTAttachment；未改变原断言。

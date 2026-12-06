@@ -75,10 +75,11 @@ struct PersonalInfoView: View {
     // MARK: - Avatar + Name
 
     private var avatarSection: some View {
-        VStack(spacing: Spacing.lg) {
+        let gender = profile.gender
+        return VStack(spacing: Spacing.lg) {
             PhotosPicker(selection: $selectedPhoto, matching: .images) {
                 ZStack(alignment: .bottomTrailing) {
-                    ProfileAvatarView(size: 80, gender: profile.gender, badgeAlignment: .bottomLeading)
+                    ProfileAvatarView(size: 80, gender: gender, badgeAlignment: .bottomLeading)
                     Image(systemName: "camera.fill")
                         .font(.btCaption)
                         .foregroundStyle(.white)
@@ -261,34 +262,16 @@ struct PersonalInfoView: View {
 
     private var ballInfoSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("球种与水平")
+            Text("主打球种")
                 .font(.btSubheadlineMedium)
                 .foregroundStyle(.btTextSecondary)
                 .padding(.leading, Spacing.xs)
 
-            VStack(alignment: .leading, spacing: Spacing.lg) {
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("主打球种")
-                        .font(.btCaption)
-                        .foregroundStyle(.btTextTertiary)
-                    BTTogglePillGroup(
-                        options: PreferredSport.onboardingChoices,
-                        selected: preferredSportBinding
-                    ) { $0.displayName }
-                }
-
-                Divider()
-
-                VStack(alignment: .leading, spacing: Spacing.sm) {
-                    Text("当前水平")
-                        .font(.btCaption)
-                        .foregroundStyle(.btTextTertiary)
-                    BTTogglePillGroup(
-                        options: SkillLevel.allCases,
-                        selected: skillLevelBinding
-                    ) { $0.displayName }
-                }
-            }
+            BTTogglePillGroup(
+                options: PreferredSport.onboardingChoices,
+                selected: preferredSportBinding
+            ) { $0.displayName }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Spacing.lg)
             .background(Color("btBGSecondary"))
             .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
@@ -350,8 +333,7 @@ struct PersonalInfoView: View {
                 bindingRow(
                     icon: "apple.logo",
                     title: "Apple ID",
-                    status: authState.currentUser?.provider == .apple ? "已绑定" : "未绑定",
-                    isBound: authState.currentUser?.provider == .apple
+                    provider: .apple
                 )
 
                 Divider().padding(.leading, 56)
@@ -359,19 +341,7 @@ struct PersonalInfoView: View {
                 bindingRow(
                     icon: "message.fill",
                     title: "微信",
-                    status: "即将支持",
-                    isBound: false,
-                    isDisabled: true
-                )
-
-                Divider().padding(.leading, 56)
-
-                bindingRow(
-                    icon: "phone.fill",
-                    title: "手机号",
-                    status: authState.currentUser?.phoneNumber ?? "即将支持",
-                    isBound: authState.currentUser?.phoneNumber != nil,
-                    isDisabled: authState.currentUser?.phoneNumber == nil
+                    provider: .wechat
                 )
             }
             .background(Color.btBGSecondary)
@@ -382,29 +352,31 @@ struct PersonalInfoView: View {
     private func bindingRow(
         icon: String,
         title: String,
-        status: String,
-        isBound: Bool,
-        isDisabled: Bool = false
+        provider: AuthProvider
     ) -> some View {
-        HStack(spacing: Spacing.md) {
+        let isBound = authState.currentUser?.linkedProviders.contains(provider) == true
+        return HStack(spacing: Spacing.md) {
             Image(systemName: icon)
                 .font(.btSubheadline)
-                .foregroundStyle(isDisabled ? .btTextTertiary : .btText)
+                .foregroundStyle(.btText)
                 .frame(width: 40)
 
             Text(title)
                 .font(.btBody)
-                .foregroundStyle(isDisabled ? .btTextTertiary : .btText)
+                .foregroundStyle(.btText)
 
             Spacer()
 
-            Text(status)
+            Text(isBound ? "已绑定" : "未绑定")
                 .font(.btCaption)
                 .foregroundStyle(isBound ? .btPrimary : .btTextTertiary)
         }
         .padding(.horizontal, Spacing.lg)
         .padding(.vertical, Spacing.md)
-        .opacity(isDisabled ? 0.6 : 1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(isBound ? "已绑定" : "未绑定")
+        .accessibilityIdentifier("personalInfo.binding.\(provider.rawValue)")
     }
 
     // MARK: - Actions
@@ -424,13 +396,6 @@ struct PersonalInfoView: View {
         Binding(get: { profile.preferredSport },
                 set: { value in
                     Task<Void, Never> { await profile.setPreferredSport(value, authState: authState) }
-                })
-    }
-
-    private var skillLevelBinding: Binding<SkillLevel> {
-        Binding(get: { profile.skillLevel },
-                set: { value in
-                    Task<Void, Never> { await profile.setSkillLevel(value, authState: authState) }
                 })
     }
 

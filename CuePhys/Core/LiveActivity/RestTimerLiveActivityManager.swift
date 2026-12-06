@@ -87,7 +87,7 @@ final class RestTimerLiveActivityManager: RestTimerLiveActivityManaging {
     private func endAllStaleActivities() {
         for activity in Activity<RestTimerAttributes>.activities {
             Task {
-                await activity.end(dismissalPolicy: .immediate)
+                await activity.end(nil, dismissalPolicy: .immediate)
             }
         }
     }

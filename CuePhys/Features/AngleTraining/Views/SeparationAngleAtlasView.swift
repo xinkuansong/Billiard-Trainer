@@ -45,7 +45,7 @@ struct SeparationAngleAtlasView: View {
                 if DailyLayoutProbe.enabled {
                     Color.clear.frame(width: 1, height: 1).allowsHitTesting(false)
                         .accessibilityElement().accessibilityIdentifier("separationAngleAtlas.layoutState")
-                        .accessibilityValue("rails=\(vm.cushionSelection.selected) maxRails=\(vm.cushionSelection.maximum) computing=\(vm.isComputing) target=\(vm.selectedTargetKey ?? "none") pocket=\(vm.selectedPocketIndex) velocity=\(vm.velocity) tracks=\(vm.enabledTracks.sorted().map(String.init).joined(separator: ","))")
+                        .accessibilityValue(Text(verbatim: "rails=\(vm.cushionSelection.selected) maxRails=\(vm.cushionSelection.maximum) computing=\(vm.isComputing) target=\(vm.selectedTargetKey ?? "none") pocket=\(vm.selectedPocketIndex) velocity=\(vm.velocity) tracks=\(vm.enabledTracks.sorted().map(String.init).joined(separator: ","))"))
                 }
             }
             #endif

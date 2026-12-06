@@ -1,3 +1,25 @@
+<!-- Changelog 2026-12-06 DR-403 r3：我的页八个菜单图标统一medium SF Symbols与同色浅圆底；列表皇冠简化，顶部冠球保留。BTIconBadge新增可选backgroundColor默认nil，其他消费者不变。见profile-icons-20261206/RESULTS.md。 -->
+<!-- Changelog 2026-12-06 FL-335：头像配色构建通过，原两条资料UI分别存图权限/游客性别状态失败；同产物女性浅深补查2/2，仅所测状态可判通过。 -->
+<!-- Changelog 2026-12-06 FL-334：btFavorite补齐ShapeStyle转发；parse不代表类型检查，r2失败及r3重新构建见gender-colors-20261206/RESULTS.md。 -->
+<!-- Changelog 2026-12-06 DR-403 r2追加：收藏入口/已收藏爱心/空态统一btFavorite/systemPink；未收藏空心保持。BTEmptyState.iconColor默认btPrimary，收藏页显式覆盖。验证见gender-colors-20261206/RESULTS.md。 -->
+<!-- Changelog 2026-12-06 DR-403 r2：头像性别角标男systemBlue、女systemPink；Color.btGenderMale/btGenderFemale包装动态系统色，白色符号和圆描边保持。验证见gender-colors-20261206/RESULTS.md。 -->
+<!-- Changelog 2026-12-06 个人信息：绑定状态改读linkedProviders，移除手机号与当前水平，主打球种独立成卡、我的页摘要改球种与球龄；共享组件API不变。验证见personal-info-20261206/RESULTS.md。 -->
+<!-- Changelog 2026-12-06 FL-332 r3 / FL-333：换肤UV与正式原杆同源；UIView布局同步相机姿态、合并交付UI通知并保护较新选择与动画。r4几何与相机59项通过，设备最终证据见cue-tip-original-20261206/REMAINING-ISSUES.md。 -->
+<!-- Changelog 2026-12-06 DR-496 r2：左短库台呢增加CuePhys，独立clothNodeName在两种俯视保留，原桌外品牌显隐不变。见cloth-wordmark-20261206/RESULTS.md。 -->
+<!-- Changelog 2026-12-06 DR-495 r2：ProfileView移除DEBUG引导设计预览菜单、专用State与fullScreenCover；独立调试路由保留。语法检查通过，本轮未重跑原生。 -->
+<!-- Changelog 2026-12-06 DR-496：六袋口现有Q形Logo在上、CuePhys在下；桌侧H文字与网址保留。TableBranding随PocketLeatherMarker角色/桌款更新墨色，2D与临时俯视隐藏；见table-logo-20261205/RESULTS.md。 -->
+<!-- Changelog 2026-12-05 FL-331：组间休息前台10秒起逐秒反馈；用户最终改为后台／锁屏仅结束一次通知。旧版逐秒通知刷屏和节奏错位真机拒收，修订验收见rest-feedback-20261205/RESULTS.md。 -->
+<!-- Changelog 2026-12-05 FL-330：设置确认框测试按实际原生呈现取消并验证关闭，生产动作无变化；见settings-reorganization-20261205/RESULTS.md。 -->
+<!-- Changelog 2026-12-05 DR-408 r7：两处Pro页共用groups，按训练→动作库→练习四分组→记录排序；取消连续编号，合并同类工具，集中专项额度说明。深色、动态字体、600pt及业务行为保持。验证见pro-benefits-20261205/RESULTS.md。 -->
+<!-- Changelog 2026-12-05 DR-495：SettingsView(page:)以general/data/account承载三个平级目的地，默认general；外观/帧率置顶同卡，球房与装备补标题、颗星归练习显示、击球辅助合卡。我的移除认识CuePhys。动作语义及共享控件不变，验收见settings-reorganization-20261205/RESULTS.md。 -->
+<!-- Changelog 2026-12-05 FL-268：组间休息测试核真实计时初值、合法计划ID和旧通知归属；DEBUG最小化夹具使用直接drills。原失败及复验见rest-feedback-20261205/RESULTS.md。 -->
+<!-- Changelog 2026-12-05 DR-069 r2：TrainingShareView 同比计量 375pt 预览、操作区大字体独立滚动；微信好友/朋友圈/相册互斥快照，返回不冒称发送成功。BTShareCard 页脚真实产品介绍二维码；导出优先 PNG。验证以 training-share-20261205/W2.md、W3.md 为准。 -->
+<!-- Changelog 2026-12-05 DR-494：准度成功复盘接共享假想球样式；accuracyReviewLines为页专属可选快照，2D/3D共用偏好。仅成功结果揭示标准几何，重打恢复玩家最近输入；验证见table-page-adaptation/ACCURACY-ANSWER-REVIEW-20261205.md。 -->
+<!-- Changelog 2026-12-05 DR-127 r3：周卡当天标签改“今天”，当天或已训练均米白实心，仅已训练有勾；保留原尺寸及日期刷新。验证见weekly-today-20261205/RESULTS.md。 -->
+<!-- Changelog 2026-12-04 DR-489 r2：AimCloseupSnapshot.projected API不变；2D按实际俯视相机方向统一变换全部图层，3D继续沿杆。五处覆层共同生效；手机32/32、iPad4/4及原图通过，真机未验。TP23及验证见table-page-adaptation/AIM-CLOSEUP-2D-ORIENTATION-20261204.md。 -->
+<!-- Changelog 2026-12-04 DR-493：角度／瞄准点／准度目标袋复用setPracticePocketRoles常亮，新题confirmRolePocketSelection保留确认；移除两页重打短亮调用。TP14更新，验证见persistent-pockets-20261204/RESULTS.md。 -->
+<!-- Changelog 2026-12-03 FL-325：微信 HTTPS 回调由 SwiftUI onOpenURL 适配至 SDK activity 入口，身份及来源守卫保留；真机超时返工见 wechat-login-20261203/RESULTS.md。 -->
+<!-- Changelog 2026-12-03 FL-323：三处 trainingReadPreview 消费者预览区与 Debug 夹具同条件编译；仅修 Release 编译，不改运行时页面。见 wechat-login-20261203/RESULTS.md。 -->
 <!-- Changelog 2026-12-03 DR-491：TrainingPracticeWriteQueue.submit新增blocksInteraction默认true，十类练习的定时草稿传false；不改变视觉API。持续输入/保存一致性与特写原生验证见table-page-adaptation/HELD-INPUT-AUTOSAVE-20261203.md。 -->
 <!-- Changelog 2026-12-03 DR-490：BTTrainingModePicker改用project/isPremium/remainingToday/freePractice；免费显示每日额度、剩余及解锁Pro，Pro显示轮次／持续练习；多球单位局。13类接线与结果见FREE-QUOTA-5-RESULTS-20261203.md。 -->
 <!-- Changelog 2026-12-02 v82：CameraRig.followP01TableAim新增默认false的preservingObservation；空间方向尺沿杆改连续aim，明确侧看仍保留；相机选择状态去重复发布。验证见camera-aim-continuity-v82/PLAN.md。 -->
@@ -1457,6 +1479,14 @@ B1–B3 六文档学页接壳已落地（交互四页 + 原理/球感只读两�
 SceneKit训练辅助实线/虚线/进球线/垂直线、假想球环、接触/瞄准标记、网格和角度注释均不应向真实桌面投影。castsShadow=false须设置在承载几何的节点，不能只设父容器。真实球、球杆、球桌的投影不受影响；既有辅助颜色、深度规则、位置和评分保持。
 
 ## Changelog
+
+2026-12-06 · FL-332 r2：用户选择原始皮头，撤销模型球杆附加球冠／侧面；原网格保真与定位复验取代12-05外观方案。见 `tasks/cue-tip-original-20261206/RESULTS.md`。
+
+2026-12-05 · FL-332：皮头球冠按原皮头外缘连续连接；材质局部网格读取识别 polygon 计数头和位置／UV通道。页面组件API无变化；验证范围见 `tasks/cue-tip-20261205/RESULTS.md`。
+
+- 2026-12-04 / DR-492：分离角/加塞吃库两图谱共用V003视频八色，轨迹与图例同源，覆盖旧含绿配色；现行合同为TP32。构建/原生验证见 `table-page-adaptation/ATLAS-VIDEO-PALETTE-20261204.md`。
+
+2026-12-04 · FL-326 · 行为修复：账号冷启动保留可信本机身份，网络恢复/前台自动重连，重试不切回游客；云同步同意与真实授权条件保持。来源：`tasks/auto-login-20261204/RESULTS.md`。
 
 - 2026-12-03 / FL-322：球桌资源预加载按真实活跃状态准入，失活撤销，GPU拒绝可恢复；材质/页面合同不变。定向回归与真机边界见 startup-gpu-20261203/RESULTS.md。
 
@@ -3766,3 +3796,5 @@ TP17按目标最终进袋、未进袋首库、无库最终停稳、未碰目标�
 2026-11-30 · v79.2 W6：TeachingQuestionCameraEntry独立保存当前题的一次入场请求；TeachingCameraHost可选entry/ID/Ready及refreshTeachingQuestionCameraAim，schedule/present由实际投影和写入解锁驱动。七页installQuestion接入，invalidate/正式2D/手动选择取消；八页r2入场原生已过，生命周期补充待验，不改击球请求或历史写入语义。
 
 2026-12-02 DR-489 验证补记：完整构建、64宿主及3原生方法最终通过（原失败与复验分列）；每日2D/第一/第三人称原图已审，倒置已复现及修正。真机/iPad未验，队列已收尾。详 `tasks/table-page-adaptation/AIM-CLOSEUP-HEADING-20261202.md`。
+
+2026-12-04 · FL-076补充：共享接触阴影可见性与位置／透明度统一来自同一渲染状态；放球首帧跨线程交错、运动GPU跟随与临时副本分别验证。见 `tasks/table-page-adaptation/PALETTE-SHADOW-20261204.md`。

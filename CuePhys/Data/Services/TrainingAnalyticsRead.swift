@@ -23,7 +23,8 @@ enum TrainingAnalyticsRead {
         var cursor = TrainingReadStoreSession.ReportingCursor()
         repeat {
             let page = try await store.reportingPage(lease: lease, generation: generation,
-                window: .init(start: min(start, previousStart), end: nil), statisticsOnly: true, cursor: cursor,
+                window: .init(start: min(start, previousStart),
+                              end: TrainingStatisticsBuckets.end(now: scope.now, calendar: scope.calendar)), statisticsOnly: true, cursor: cursor,
                 as: TrainingStatisticsRecord.self)
             for row in page.sessions { aggregate.add(row) }
             guard let next = page.next else { break }

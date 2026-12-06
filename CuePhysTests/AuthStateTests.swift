@@ -12,7 +12,8 @@ final class AuthStateTests: XCTestCase {
             case networkFailure
         }
 
-        let behavior: Behavior
+        var behavior: Behavior
+        func setBehavior(_ behavior: Behavior) { self.behavior = behavior }
         let delayNanoseconds: UInt64
         private(set) var fetchCount = 0
         private(set) var logoutCount = 0
@@ -612,12 +613,246 @@ final class AuthStateTests: XCTestCase {
         XCTAssertEqual(state.currentUser?.id, "new-user")
     }
 
-    private func fixtureUser() -> UserDTO {
+    private actor RecoveryClock {
+        private var waiters: [(UUID, CheckedContinuation<Void, Error>)] = []
+        private(set) var delays: [UInt64] = []
+        var pendingCount: Int { waiters.count }
+
+        func sleep(_ seconds: UInt64) async throws {
+            let id = UUID()
+            try await withTaskCancellationHandler {
+                try Task.checkCancellation()
+                try await withCheckedThrowingContinuation { continuation in
+                    delays.append(seconds)
+                    waiters.append((id, continuation))
+                }
+            } onCancel: {
+                Task { await self.cancel(id) }
+            }
+        }
+
+        private func cancel(_ id: UUID) {
+            guard let index = waiters.firstIndex(where: { $0.0 == id }) else { return }
+            waiters.remove(at: index).1.resume(throwing: CancellationError())
+        }
+
+        func advance() {
+            guard !waiters.isEmpty else { return }
+            waiters.removeFirst().1.resume()
+        }
+    }
+
+    private func waitForRecovery(_ condition: @escaping @MainActor () async -> Bool,
+                                 file: StaticString = #filePath, line: UInt = #line) async {
+        for _ in 0..<200 {
+            if await condition() { return }
+            do { try await Task.sleep(nanoseconds: 5_000_000) }
+            catch { XCTFail("Wait cancelled", file: file, line: line); return }
+        }
+        XCTFail("Expected recovery event did not occur", file: file, line: line)
+    }
+
+    private func recoveryState(backend: MockBackend, clock: RecoveryClock,
+                               credentials: MockCredentials? = nil) -> AuthState {
+        let store = credentials ?? MockCredentials(hasRefreshToken: true)
+        if credentials == nil { store.trustedLocalAccount = .init(userID: "account-1", provider: .apple) }
+        return AuthState(backend: backend, credentials: store, defaults: defaults,
+                         ownerContext: CurrentOwnerContext(defaults: defaults),
+                         recoverySleep: { try await clock.sleep($0) })
+    }
+
+    func testColdLaunchKeepsTrustedIdentityVisibleUntilServerRestores() async {
+        for provider in [AuthProvider.apple, .wechat] {
+            let store = MockCredentials(hasRefreshToken: true)
+            store.trustedLocalAccount = .init(userID: "account-1", provider: provider)
+            let user = fixtureUser(provider: provider)
+            let backend = MockBackend(behavior: .success(user), delayNanoseconds: 100_000_000)
+            let state = recoveryState(backend: backend, clock: RecoveryClock(), credentials: store)
+            let restore = Task { await state.bootstrap() }
+            await waitForRecovery { await backend.fetchCount == 1 }
+            XCTAssertTrue(state.hasLocalAccount)
+            XCTAssertEqual(state.currentUser?.id, "account-1")
+            XCTAssertEqual(state.currentUser?.provider, provider)
+            XCTAssertFalse(state.isLoggedIn)
+            XCTAssertFalse(state.cloudSyncEnabled)
+            await restore.value
+            XCTAssertTrue(state.isLoggedIn)
+            XCTAssertEqual(store.clearCount, 0)
+        }
+    }
+
+    func testTransientStartupFailureAutomaticallyRecoversWithoutSyncConsent() async {
+        let clock = RecoveryClock()
+        let backend = MockBackend(behavior: .networkFailure)
+        let state = recoveryState(backend: backend, clock: clock)
+        state.setApplicationActive(true)
+        defer { state.setApplicationActive(false) }
+        await state.bootstrap()
+        await waitForRecovery { await clock.pendingCount == 1 }
+        XCTAssertTrue(state.hasLocalAccount)
+        XCTAssertFalse(state.isLoggedIn)
+        await backend.setBehavior(.success(fixtureUser()))
+        await clock.advance()
+        await waitForRecovery { state.isLoggedIn }
+        XCTAssertEqual(state.currentUser?.id, "account-1")
+        XCTAssertFalse(state.cloudSyncEnabled)
+        XCTAssertFalse(state.showCloudSyncPrompt)
+        let requests = await backend.fetchCount
+        XCTAssertEqual(requests, 2)
+        let timers = await clock.pendingCount
+        XCTAssertEqual(timers, 0)
+    }
+
+    func testNetworkRestorationReconnectsAndCoalescesConcurrentTriggers() async {
+        let clock = RecoveryClock()
+        let backend = MockBackend(behavior: .networkFailure, delayNanoseconds: 100_000_000)
+        let state = recoveryState(backend: backend, clock: clock)
+        state.networkAvailabilityChanged(isAvailable: false)
+        state.setApplicationActive(true)
+        defer { state.setApplicationActive(false) }
+        await state.bootstrap()
+        XCTAssertTrue(state.hasLocalAccount)
+        let offlineTimers = await clock.pendingCount
+        XCTAssertEqual(offlineTimers, 0)
+        await backend.setBehavior(.success(fixtureUser()))
+        state.networkAvailabilityChanged(isAvailable: true)
+        state.networkAvailabilityChanged(isAvailable: true)
+        await waitForRecovery { await clock.pendingCount == 1 }
+        let delays = await clock.delays
+        XCTAssertEqual(delays, [0])
+        await clock.advance()
+        await waitForRecovery { await backend.fetchCount == 2 }
+        async let manual: Void = state.retryBootstrap()
+        async let duplicate: Void = state.retryBootstrap()
+        _ = await (manual, duplicate)
+        XCTAssertTrue(state.hasLocalAccount)
+        await waitForRecovery { state.isLoggedIn }
+        let requests = await backend.fetchCount
+        XCTAssertEqual(requests, 2)
+    }
+
+    func testBackgroundStopsRetryAndForegroundReconnects() async {
+        let clock = RecoveryClock()
+        let backend = MockBackend(behavior: .networkFailure)
+        let state = recoveryState(backend: backend, clock: clock)
+        state.setApplicationActive(true)
+        defer { state.setApplicationActive(false) }
+        await state.bootstrap()
+        await waitForRecovery { await clock.pendingCount == 1 }
+        state.setApplicationActive(false)
+        await waitForRecovery { await clock.pendingCount == 0 }
+        await backend.setBehavior(.success(fixtureUser()))
+        state.networkAvailabilityChanged(isAvailable: true)
+        let before = await backend.fetchCount
+        XCTAssertEqual(before, 1)
+        state.setApplicationActive(true)
+        await waitForRecovery { await clock.pendingCount == 1 }
+        let delays = await clock.delays
+        XCTAssertEqual(delays, [2, 0])
+        await clock.advance()
+        await waitForRecovery { state.isLoggedIn }
+    }
+
+    func testPersistentFailureBacksOffAndRetainsCredentials() async {
+        let clock = RecoveryClock()
+        let backend = MockBackend(behavior: .networkFailure)
+        let store = MockCredentials(hasRefreshToken: true)
+        store.trustedLocalAccount = .init(userID: "account-1", provider: .wechat)
+        let state = recoveryState(backend: backend, clock: clock, credentials: store)
+        state.setApplicationActive(true)
+        defer { state.setApplicationActive(false) }
+        await state.bootstrap()
+        for count in 1...7 {
+            await waitForRecovery { await clock.delays.count == count }
+            if count < 7 { await clock.advance() }
+        }
+        let delays = await clock.delays
+        XCTAssertEqual(delays, [2, 4, 8, 16, 32, 60, 60])
+        XCTAssertEqual(store.clearCount, 0)
+        XCTAssertTrue(store.hasRefreshToken)
+        XCTAssertTrue(state.hasLocalAccount)
+        XCTAssertFalse(state.isLoggedIn)
+    }
+
+    func testExpiredRefreshCredentialStopsAutomaticRecovery() async {
+        let clock = RecoveryClock()
+        let backend = MockBackend(behavior: .networkFailure)
+        let store = MockCredentials(hasRefreshToken: true)
+        store.trustedLocalAccount = .init(userID: "account-1", provider: .apple)
+        let state = recoveryState(backend: backend, clock: clock, credentials: store)
+        state.setApplicationActive(true)
+        defer { state.setApplicationActive(false) }
+        await state.bootstrap()
+        await waitForRecovery { await clock.pendingCount == 1 }
+        await backend.setBehavior(.authRequired)
+        await clock.advance()
+        await waitForRecovery { state.phase == .signedOut }
+        state.networkAvailabilityChanged(isAvailable: false)
+        state.networkAvailabilityChanged(isAvailable: true)
+        state.setApplicationActive(false)
+        state.setApplicationActive(true)
+        await state.retryBootstrap()
+        XCTAssertEqual(store.clearCount, 1)
+        let requests = await backend.fetchCount
+        XCTAssertEqual(requests, 2)
+        let timers = await clock.pendingCount
+        XCTAssertEqual(timers, 0)
+    }
+
+    func testLogoutRejectsInFlightRecoveryAndFutureReconnects() async {
+        defaults.set(true, forKey: "hasCompletedOnboarding")
+        let clock = RecoveryClock()
+        let backend = MockBackend(behavior: .networkFailure, delayNanoseconds: 100_000_000)
+        let store = MockCredentials(hasRefreshToken: true)
+        store.trustedLocalAccount = .init(userID: "account-1", provider: .apple)
+        let state = recoveryState(backend: backend, clock: clock, credentials: store)
+        state.setApplicationActive(true)
+        defer { state.setApplicationActive(false) }
+        await state.bootstrap()
+        await waitForRecovery { await clock.pendingCount == 1 }
+        await backend.setBehavior(.success(fixtureUser()))
+        await clock.advance()
+        await waitForRecovery { await backend.fetchCount == 2 }
+        await state.logout()
+        XCTAssertTrue(state.isAnonymous)
+        XCTAssertFalse(state.hasLocalAccount)
+        XCTAssertFalse(store.hasRefreshToken)
+        state.setApplicationActive(false)
+        state.setApplicationActive(true)
+        state.networkAvailabilityChanged(isAvailable: true)
+        await state.retryBootstrap()
+        let requests = await backend.fetchCount
+        XCTAssertEqual(requests, 2)
+        let timers = await clock.pendingCount
+        XCTAssertEqual(timers, 0)
+    }
+
+    func testUnknownLocalIdentityCanRecoverButGuestCannotAutoLogin() async {
+        let clock = RecoveryClock()
+        let backend = MockBackend(behavior: .networkFailure)
+        let store = MockCredentials(hasRefreshToken: true)
+        let state = recoveryState(backend: backend, clock: clock, credentials: store)
+        state.setApplicationActive(true)
+        defer { state.setApplicationActive(false) }
+        await state.bootstrap()
+        XCTAssertFalse(state.hasLocalAccount)
+        await waitForRecovery { await clock.pendingCount == 1 }
+        state.continueAsGuest()
+        await waitForRecovery { await clock.pendingCount == 0 }
+        await backend.setBehavior(.success(fixtureUser()))
+        state.networkAvailabilityChanged(isAvailable: true)
+        await state.retryBootstrap()
+        XCTAssertTrue(state.isAnonymous)
+        let requests = await backend.fetchCount
+        XCTAssertEqual(requests, 1)
+    }
+
+    private func fixtureUser(provider: AuthProvider = .apple) -> UserDTO {
         UserDTO(
             id: "account-1",
             displayName: "球徒",
             email: "player@example.com",
-            provider: "apple",
+            provider: provider.rawValue,
             avatarRevision: 2,
             preferredSport: "chinese8",
             skillLevel: "intermediate",

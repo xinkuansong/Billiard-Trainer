@@ -32,10 +32,6 @@ struct ProfileView: View {
     @State private var showLoginSheet = false
     @State private var pendingLoginUser: AppUser?
     @State private var showSubscription = false
-    @State private var showOnboarding = false
-    #if DEBUG
-    @State private var showIntroStyleLab = false
-    #endif
 
     init(ownerKey: String = DeviceGuestIdentity.ownerKey()) {
         self.ownerKey = ownerKey
@@ -105,6 +101,10 @@ struct ProfileView: View {
                     SubscriptionStatusView()
                 case "settings":
                     SettingsView()
+                case "dataManagement":
+                    SettingsView(page: .data)
+                case "accountSecurity":
+                    SettingsView(page: .account)
                 case "about":
                     AboutView()
                 default:
@@ -123,17 +123,11 @@ struct ProfileView: View {
         .sheet(isPresented: $showSubscription) {
             SubscriptionView()
         }
-        .sheet(isPresented: $showOnboarding) {
-            OnboardingView()
-        }
-        #if DEBUG
-        .fullScreenCover(isPresented: $showIntroStyleLab) { OnboardingStyleLab() }
-        #endif
         .alert("开启训练数据云同步？", isPresented: $authState.showCloudSyncPrompt) {
             Button("开启云同步") { authState.setCloudSyncEnabled(true) }
             Button("仅保存在本机", role: .cancel) { authState.setCloudSyncEnabled(false) }
         } message: {
-            Text("开启后会上传本机的账号训练记录、成绩和自定义球形，并下载云端数据。你可以随时在设置中关闭，不影响登录和 Pro 权益。")
+            Text("开启后会上传本机的账号训练记录、成绩和自定义球形，并下载云端数据。你可以随时在“我的 → 数据管理”中关闭，不影响登录和 Pro 权益。")
         }
         .alert("合并本机游客记录？", isPresented: $authState.showMigrationPrompt) {
             Button("合并并同步") { authState.confirmMigration() }
@@ -325,7 +319,7 @@ struct ProfileView: View {
             NavigationLink(value: "favorites") {
                 ProfileMenuRow(
                     icon: BTIcon.heartFilled,
-                    foregroundColor: .btPrimary,
+                    foregroundColor: .btFavorite,
                     title: "收藏"
                 )
             }
@@ -335,7 +329,8 @@ struct ProfileView: View {
 
             NavigationLink(value: "personalInfo") {
                 ProfileMenuRow(
-                    icon: BTIcon.person,
+                    icon: BTIcon.personOutline,
+                    foregroundColor: .btProfileInformation,
                     title: "个人信息",
                     detail: profile.personalInfoSummary
                 )
@@ -367,9 +362,8 @@ struct ProfileView: View {
         if subscriptionManager.isPremium {
             NavigationLink(value: "subscriptionStatus") {
                 ProfileMenuRow(
-                    icon: BTIcon.crown,
-                    tint: .accent,
-                    usesCrownArtwork: true,
+                    icon: BTIcon.crownOutline,
+                    foregroundColor: .btPremiumForeground,
                     title: subscriptionManager.purchasedProductIDs.contains(StoreKitService.lifetimeID)
                         ? "Pro 权益" : "订阅管理",
                     detail: subscriptionManager.entitlementStatusLabel,
@@ -381,9 +375,8 @@ struct ProfileView: View {
         } else {
             Button { showSubscription = true } label: {
                 ProfileMenuRow(
-                    icon: BTIcon.crown,
-                    tint: .accent,
-                    usesCrownArtwork: true,
+                    icon: BTIcon.crownOutline,
+                    foregroundColor: .btPremiumForeground,
                     title: "永久会员",
                     detail: "升级 Pro",
                     detailColor: .btPremiumForeground
@@ -400,41 +393,36 @@ struct ProfileView: View {
         VStack(spacing: 0) {
             NavigationLink(value: "settings") {
                 ProfileMenuRow(
-                    icon: BTIcon.gear,
-                    tint: .neutral,
-                    title: "设置"
+                    icon: BTIcon.gearOutline,
+                    foregroundColor: .btProfileSettings,
+                    title: "通用设置"
                 )
             }
             .buttonStyle(.plain)
 
             Divider().padding(.leading, 56)
 
-            Button { showOnboarding = true } label: {
-                ProfileMenuRow(
-                    icon: "book.closed",
-                    tint: .neutral,
-                    foregroundColor: .btPrimary,
-                    title: "认识 \(AppMetadata.displayName)"
-                )
-                .contentShape(Rectangle())
+            NavigationLink(value: "dataManagement") {
+                ProfileMenuRow(icon: BTIcon.externalDrive, foregroundColor: .btProfileInformation, title: "数据管理")
             }
             .buttonStyle(.plain)
-            .accessibilityIdentifier("profile.onboarding")
-            #if DEBUG
-            Divider().padding(.leading, 56)
-            Button { showIntroStyleLab = true } label: {
-                ProfileMenuRow(icon: "rectangle.3.group", title: "引导设计预览")
-                    .contentShape(Rectangle())
+            .accessibilityIdentifier("profile.dataManagement")
+
+            if authState.isLoggedIn {
+                Divider().padding(.leading, 56)
+                NavigationLink(value: "accountSecurity") {
+                    ProfileMenuRow(icon: BTIcon.lockShield, foregroundColor: .btProfileSecurity, title: "账号安全")
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("profile.accountSecurity")
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("profile.introStyleLab")
-            #endif
 
             Divider().padding(.leading, 56)
 
             NavigationLink(value: "about") {
                 ProfileMenuRow(
-                    icon: BTIcon.info,
+                    icon: BTIcon.infoPlain,
+                    foregroundColor: .btProfileAbout,
                     title: "关于与反馈"
                 )
             }
@@ -502,6 +490,10 @@ struct ProfileMonthlyOverviewCard: View {
                 HStack(spacing: Spacing.sm) { metrics(compact: false) }
                 VStack(spacing: Spacing.sm) { metrics(compact: true) }
             }
+            Text("含球台训练、认知练习、模拟练习与工具使用")
+                .font(.btCaption2)
+                .foregroundStyle(.btTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(Spacing.lg)
         .background(Color.btBGSecondary)
@@ -511,7 +503,7 @@ struct ProfileMonthlyOverviewCard: View {
     @ViewBuilder private func metrics(compact: Bool) -> some View {
         statColumn(value: number(trainingDays) + unit(" 天"), label: "练习天数",
                    spokenValue: "\(trainingDays)天", identifier: "trainingDays", color: .btOverviewDays, compact: compact)
-        statColumn(value: durationValue, label: "训练时长", spokenValue: durationLabel,
+        statColumn(value: durationValue, label: "练习总时长", spokenValue: durationLabel,
                    identifier: "duration", color: .btOverviewDuration, compact: compact)
         statColumn(value: number(longestStreak) + unit(" 天"), label: "连续练习",
                    spokenValue: "本月最长连续\(longestStreak)天", identifier: "longestStreak",
@@ -558,9 +550,7 @@ struct ProfileMonthlyOverviewCard: View {
 
 private struct ProfileMenuRow: View {
     let icon: String
-    var tint: BTIconBadge.Tint = .neutral
-    var foregroundColor: Color? = nil
-    var usesCrownArtwork = false
+    let foregroundColor: Color
     @Environment(\.colorScheme) private var colorScheme
     let title: String
     var detail: String? = nil
@@ -568,15 +558,13 @@ private struct ProfileMenuRow: View {
 
     var body: some View {
         HStack(spacing: Spacing.md) {
-            Group {
-                if usesCrownArtwork {
-                    BTProfileCrown(width: 24)
-                        .frame(width: 32, height: 32)
-                        .background(tint.background(colorScheme), in: Circle())
-                } else {
-                    BTIconBadge(systemName: icon, size: 32, tint: tint, foregroundColor: foregroundColor)
-                }
-            }
+            BTIconBadge(
+                systemName: icon,
+                size: 32,
+                weight: .medium,
+                foregroundColor: foregroundColor,
+                backgroundColor: foregroundColor.opacity(colorScheme == .dark ? 0.18 : 0.10)
+            )
             .frame(width: 40)
             .accessibilityHidden(true)
 
@@ -604,6 +592,7 @@ private struct ProfileMenuRow: View {
 
 // MARK: - Previews
 
+#if DEBUG
 #Preview("Guest") {
     ProfileView()
         .environmentObject(AuthState())
@@ -641,3 +630,4 @@ private struct ProfileMenuRow: View {
         .trainingReadPreview(tab:.profile)
         .preferredColorScheme(.dark)
 }
+#endif

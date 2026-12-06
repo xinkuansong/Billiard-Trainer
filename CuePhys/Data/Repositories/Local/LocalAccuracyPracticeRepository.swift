@@ -18,13 +18,11 @@ final class LocalAccuracyPracticeRepository: TrainingPracticeWriteAccess {
     private let context: ModelContext
     private let owner: CurrentOwnerContext
     private let enqueue: @MainActor (UUID, String) -> Void
+    private let persist: (ModelContext) throws -> Void
     init(context: ModelContext, owner: CurrentOwnerContext? = nil,
-         enqueue: @escaping @MainActor (UUID, String) -> Void = { id, key in
-             SyncQueueManager.shared.enqueue(entityType: "TrainingSession", entityId: id,
-                 operation: "update", ownerKey: key)
-         }) {
+         enqueue: @escaping @MainActor (UUID, String) -> Void = { _, _ in }, persist: @escaping (ModelContext) throws -> Void = { try $0.save() }) {
         self.context = context; self.owner = owner ?? .shared
-        self.enqueue = enqueue
+        self.enqueue = enqueue; self.persist = persist
     }
     var ownerKey: String { owner.ownerKey }
     var trainingWriteContext: ModelContext? { context }
@@ -47,11 +45,12 @@ final class LocalAccuracyPracticeRepository: TrainingPracticeWriteAccess {
                               && (record.configuration.allowsManualSideSpin || actual.x == prescribed.x)
                               && (record.configuration.allowsManualVerticalSpin || actual.y == prescribed.y)
                       }) else { throw Failure.invalidRecord }
-                let data = try JSONEncoder().encode(record)
                 let id = record.id
                 let existing = try context.fetch(FetchDescriptor<TrainingSession>(predicate: #Predicate { $0.id == id })).first
                 guard existing == nil || existing?.ownerKey == record.ownerKey else { throw Failure.ownerChanged }
                 guard existing == nil || existing?.kind == Self.kind else { throw Failure.invalidRecord }
+                let record = try timedRecord(record, existing: existing)
+                let data = try JSONEncoder().encode(record)
                 let session = existing ?? TrainingSession(kind: Self.kind, ownerKey: record.ownerKey)
                 let previousPayload = session.sourcePayloadSnapshot
                 let previousDuration = session.totalDurationMinutes
@@ -67,16 +66,43 @@ final class LocalAccuracyPracticeRepository: TrainingPracticeWriteAccess {
                     context.insert(session)
                 }
                 session.sourcePayloadSnapshot = data
-                session.totalDurationMinutes = max(0, Int(record.updatedAt.timeIntervalSince(record.startedAt) / 60))
+                session.totalDurationMinutes = (record.legacyDurationMinutes ?? 0) + Int((record.activeSeconds ?? 0) / 60)
                 let summary = TrainingSimulationReadInput(record)
                 summaries[summary.key] = summary
             }
-            try context.saveTrainingChanges(simulations: summaries)
+            // Source, projection and upload intent share one durable commit.
+            // The callback below is an after-commit observer, not persistence.
+            for record in records where !record.attempts.isEmpty {
+                let pending = SyncPendingItem(entityType: SyncEntityType.trainingSession,
+                    entityId: record.id, operation: SyncOperation.update, ownerKey: record.ownerKey)
+                context.insert(pending)
+                undo.append { self.context.deleteTrainingModel(pending) }
+            }
+            try TrainingReadCommit.save(context, simulations: summaries, persist: persist)
         } catch {
             for restore in undo.reversed() { restore() }
             throw error
         }
         for record in records where !record.attempts.isEmpty { enqueue(record.id, record.ownerKey) }
+    }
+
+    private func timedRecord(_ input: AccuracyPracticeRecord, existing: TrainingSession?) throws -> AccuracyPracticeRecord {
+        var record = input
+        if record.activeSeconds == nil {
+            // An unconverted legacy payload has no reliable time source of its
+            // own. Resolve it from its stored row, or preserve an earlier conversion.
+            guard let existing, let payload = existing.sourcePayloadSnapshot else { throw Failure.invalidRecord }
+            let saved = try JSONDecoder().decode(AccuracyPracticeRecord.self, from: payload)
+            guard saved.id == record.id, saved.ownerKey == record.ownerKey,
+                  saved.version == AccuracyPracticeRecord.payloadVersion else { throw Failure.invalidRecord }
+            record.activeSeconds = saved.activeSeconds ?? 0
+            record.legacyDurationMinutes = saved.activeSeconds == nil ? existing.totalDurationMinutes : saved.legacyDurationMinutes
+        }
+        let seconds = record.activeSeconds ?? 0
+        let baseline = record.legacyDurationMinutes ?? 0
+        guard seconds.isFinite, seconds >= 0, baseline >= 0,
+              seconds / 60 < Double(Int.max - baseline) else { throw Failure.invalidRecord }
+        return record
     }
 
     func resumable(is3D: Bool) throws -> AccuracyPracticeRecord? {
@@ -94,7 +120,8 @@ final class LocalAccuracyPracticeRepository: TrainingPracticeWriteAccess {
         for session in sessions where ["accuracy2D", "accuracy3D"].contains(session.sourceId ?? "") {
             do {
                 guard let data = session.sourcePayloadSnapshot else { throw Failure.invalidRecord }
-                let record = try JSONDecoder().decode(AccuracyPracticeRecord.self, from: data)
+                let decoded = try JSONDecoder().decode(AccuracyPracticeRecord.self, from: data)
+                let record = try timedRecord(decoded, existing: session)
                 guard record.ownerKey == key, record.id == session.id else { throw Failure.invalidRecord }
                 if record.status == .active {
                     result.consider(record, updatedAt: record.updatedAt,

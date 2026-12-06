@@ -378,6 +378,24 @@ final class V36W3RestoreSyncTests: XCTestCase {
 
     // MARK: - 冲突策略：本地不被远端覆盖
 
+    /// The server has no tombstone feed. Absence is not authority to delete a
+    /// saved local copy, even during a full restore (documented scope boundary).
+    func testRemoteAbsencePreservesExistingLocalCopy() async throws {
+        let original = makeLocalSession(note: "已在本机保存", totalDurationMinutes: 47)
+        let id = original.id
+        try context.save()
+        SyncRestoreService.shared.backend = MockRestoreBackend()
+        let result = await SyncRestoreService.shared.restore(userId: userId, mode: .full)
+        XCTAssertEqual(result.insertedSessions, 0)
+        let reader = ModelContext(container)
+        let rows = try reader.fetch(FetchDescriptor<TrainingSession>())
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertEqual(rows.first?.id, id)
+        XCTAssertEqual(rows.first?.totalDurationMinutes, 47)
+        XCTAssertEqual(rows.first?.note, "已在本机保存")
+        XCTAssertEqual(rows.first?.ownerKey, OwnerKey.account(userId))
+    }
+
     func test_existingLocalSession_isNotOverwrittenByRemote() async throws {
         let staleDTO = try makeSourceDTO(note: "服务端旧版本", totalDurationMinutes: 1)
         _ = makeLocalSession(

@@ -34,7 +34,7 @@ struct TrainingHelpView: View {
             }
             Section("数据与反馈") {
                 DisclosureGroup {
-                    Text("登录原账号并允许云同步；需要重试时，可前往设置中的数据同步。游客记录保存在当前设备，请先登录并完成同步再更换设备。")
+                    Text("登录原账号并允许云同步；需要重试时，可前往“我的 → 数据管理”立即同步。游客记录保存在当前设备，请先登录并完成同步再更换设备。")
                     NavigationLink("打开设置") { SettingsView() }
                 } label: {
                     questionLabel("换手机后如何恢复记录？", systemImage: "arrow.triangle.2.circlepath.icloud")

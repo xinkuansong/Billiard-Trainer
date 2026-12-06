@@ -512,6 +512,7 @@ struct SceneTrainingMetadata: Codable {
     var view: TrainingViewMode? = nil
     var observedViews: Set<TrainingViewMode>? = nil
     var receipt: TrainingConsumptionReceipt? = nil
+    // Persisted cohort identity stays stable; AngleHistorySection formats its visible label.
     var viewLabel: String? { (observedViews?.count ?? 0) > 1 ? "混合视图" : view?.rawValue }
     var independent: Bool { firstAttempt && assistance.isEmpty }
     var json: String? { (try? JSONEncoder().encode(self)).flatMap { String(data: $0, encoding: .utf8) } }

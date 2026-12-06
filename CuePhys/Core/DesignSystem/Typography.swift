@@ -13,6 +13,10 @@ import CoreText
 /// - 展示级（`btDisplay` / `btDisplaySmall` / `btChapterNumber`）仅在「单屏核心数据」或「编辑式排版」中出现。
 /// - 副标题用 `btSubheadline` / `btFootnote14`，避免 `btCaption` 当正文使用。
 extension Font {
+    // Login actions follow Dynamic Type without changing existing page typography.
+    static let btLoginButton = Font.headline
+    static let btLoginSecondary = Font.callout
+    static let btLoginLegal = Font.caption
     // Membership editorial surfaces scale with the user's text size.
     static let btProTitle = Font.system(.title, design: .rounded).bold()
     static let btProSection = Font.system(.title3, design: .rounded).bold()

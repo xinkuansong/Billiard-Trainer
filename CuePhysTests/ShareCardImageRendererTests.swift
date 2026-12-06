@@ -1,5 +1,7 @@
 import XCTest
 import SwiftUI
+import CoreImage
+import CuePhysWeChat
 @testable import CuePhys
 
 /// W1 regression: off-screen share-card render contract (问题集合_v9 §四.5).
@@ -117,6 +119,45 @@ final class ShareCardImageRendererTests: XCTestCase {
     func test_sizeConstants_matchPreviewContract() {
         XCTAssertEqual(ShareCardImageRenderer.cardWidth, 375)
         XCTAssertEqual(ShareCardImageRenderer.maxCardHeight, 3_000)
+    }
+
+    func test_productQRCode_decodesToVerifiedProductPage() throws {
+        let image = try XCTUnwrap(ShareCardProductQRCode.image)
+        XCTAssertEqual(try decodedQRCode(image), "https://youbilliards.com/products/cuephys/")
+    }
+
+    func test_allThemesAndFonts_keepLongImageAndReadableQRCodeAfterWeChatEncoding() throws {
+        let long = session(drillCount: 12, setsPerDrill: 18, note: String(repeating: "保持出杆稳定，复盘节奏。", count: 30))
+        for theme in ShareCardTheme.allCases {
+            for font in ShareCardFont.allCases {
+                let image = try XCTUnwrap(ShareCardImageRenderer.render(session: long, theme: theme,
+                    fontChoice: font, hideSuccessRate: font == .rounded, scale: 3))
+                let encoded = try WeChatShareImage(image: image)
+                let decoded = try XCTUnwrap(UIImage(data: encoded.data)?.cgImage)
+                XCTAssertEqual(decoded.width, 1125)
+                XCTAssertEqual(decoded.height, image.cgImage?.height)
+                XCTAssertLessThan(image.size.height, ShareCardImageRenderer.maxCardHeight)
+                // Scan the full footer at its original pixels, as when zooming
+                // the long image in WeChat. No resampling or QR substitution.
+                let footer = try XCTUnwrap(decoded.cropping(to: CGRect(x: 0,
+                    y: max(0, decoded.height - 450), width: decoded.width, height: min(450, decoded.height))))
+                XCTAssertEqual(try decodedQRCode(footer), ShareCardProductQRCode.destination,
+                               "\(theme.rawValue) / \(font.rawValue)")
+                let attachment = XCTAttachment(image: UIImage(cgImage: decoded))
+                attachment.name = "share-\(theme.rawValue)-\(font.rawValue)"
+                attachment.lifetime = .keepAlways
+                add(attachment)
+            }
+        }
+    }
+
+    private func decodedQRCode(_ image: CGImage) throws -> String? {
+        // Vision's inference context is unavailable on this simulator Runtime.
+        // Decode the actual QR pixels with the software QR reader instead.
+        let detector = try XCTUnwrap(CIDetector(ofType: CIDetectorTypeQRCode,
+            context: CIContext(options: [.useSoftwareRenderer: true]),
+            options: [CIDetectorAccuracy: CIDetectorAccuracyHigh]))
+        return (detector.features(in: CIImage(cgImage: image)).first as? CIQRCodeFeature)?.messageString
     }
 
     func test_paperTheme_isLightAndRenders() throws {

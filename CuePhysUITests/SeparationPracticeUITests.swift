@@ -439,7 +439,7 @@ final class SeparationPracticeUITests: XCTestCase {
             "-freeLayout.ephemeral", "-separation.probe", "-shotAudio.probe"])
         func soundSetting() -> XCUIElement {
             app.switchTab(.profile)
-            let settings = app.buttons["设置"]
+            let settings = app.buttons["通用设置"]
             for _ in 0..<5 where !settings.isHittable { app.swipeUp() }
             ready(settings); settings.tap()
             let toggle = app.switches["settings.shotSoundEffects"]

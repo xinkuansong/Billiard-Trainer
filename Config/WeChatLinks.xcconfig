@@ -1,4 +1,5 @@
 // Shared by the universal iPhone/iPad target; no credentials here.
 // Must match the WeChat console and the website's AASA /cuephys/wechat/* rule.
+WECHAT_APP_ID = wx661c44520e8c8063
 WECHAT_LINK_HOST = youbilliards.com
 WECHAT_UNIVERSAL_LINK = https:/$()/youbilliards.com/cuephys/wechat/

@@ -1636,9 +1636,11 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
             // Copying that pivot as well would lift/scale an animated ball twice.
             if copy.simdPivot != matrix_identity_float4x4 { copy.simdPivot = matrix_identity_float4x4 }
             if copy.opacity != shown.opacity { copy.opacity = shown.opacity }
-            let hidden = source.isHidden || (lightOnly && { () -> Bool in
+            // Mirror visibility from the same presentation frame as the pose.
+            // Model visibility can change before a palette placement is rendered.
+            let hidden = shown.isHidden || (lightOnly && { () -> Bool in
                 var ancestor = source.parent
-                while let node = ancestor { if node.isHidden { return true }; ancestor = node.parent }
+                while let node = ancestor { if node.presentation.isHidden { return true }; ancestor = node.parent }
                 return false
             }())
             if copy.isHidden != hidden { copy.isHidden = hidden }

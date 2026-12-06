@@ -5,25 +5,39 @@ import AVFoundation
 
 @MainActor
 final class ShotAudioTests: XCTestCase {
-    func testPrepareRecoversLostSessionWhileEngineRemainsRunningWithoutMusic() throws {
+    func testPrepareRecoversLostSessionWhileEngineRemainsRunningWithoutMusic() async throws {
         let engine = AVAudioEngine()
         var sessionAvailable = false
         let bank = ShotSoundBank(engine: engine, activateSession: {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.ambient, options: [.mixWithOthers])
-            try session.setActive(true)
+            try await AmbientAudioSession.activate()
             sessionAvailable = true
         })
         defer { bank.stopAll(); engine.stop() }
-        bank.prepare()
+        await bank.prepare()
         XCTAssertTrue(engine.isRunning)
         XCTAssertTrue(sessionAvailable)
         // The shared session can be relinquished independently of the engine.
         // Model that state without relying on simulator-specific interruption behavior.
         sessionAvailable = false
-        bank.prepare()
+        await bank.prepare()
         XCTAssertTrue(engine.isRunning)
         XCTAssertTrue(sessionAvailable, "Shot playback must recover its own session; music must not be required")
+    }
+
+    func testFailedPreparationCanRetryWithoutRebuildingGraph() async throws {
+        let engine = AVAudioEngine()
+        var attempts = 0
+        let bank = ShotSoundBank(engine: engine, activateSession: {
+            attempts += 1
+            if attempts == 1 { throw NSError(domain: "AudioTest", code: 1) }
+            try await AmbientAudioSession.activate()
+        })
+        defer { bank.stopAll(); engine.stop() }
+        await bank.prepare()
+        XCTAssertFalse(engine.isRunning)
+        await bank.prepare()
+        XCTAssertTrue(engine.isRunning)
+        XCTAssertEqual(attempts, 2)
     }
 
     func testInstalledShotSamplesDecodeWithoutPreviewAndMissingPreviewFallsBack() throws {
@@ -67,7 +81,7 @@ final class ShotAudioTests: XCTestCase {
         let engine = AVAudioEngine()
         let bank = ShotSoundBank(engine: engine)
         let capture = ShotMixerCapture()
-        bank.prepare()
+        await bank.prepare()
         XCTAssertTrue(engine.isRunning)
         engine.mainMixerNode.installTap(onBus: 0, bufferSize: 1024, format: nil) { buffer, _ in
             capture.append(buffer)

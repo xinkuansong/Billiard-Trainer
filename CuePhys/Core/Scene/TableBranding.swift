@@ -1,10 +1,12 @@
 import SceneKit
 
-/// Approved H wordmarks, clipped to the original trim/leather triangles offline.
+/// Approved H rail wordmarks and V2 pocket logo/wordmark, clipped offline.
 /// All positions are Plane_001 local Z-up metres; the loader owns axis/scale conversion.
-/// Seven small draw surfaces (one rail batch, six pickable pockets), 200 triangles.
+/// Eight draw surfaces: one rail batch, six pickable pocket lockups and one cloth print.
 enum TableBranding {
     static let nodePrefix = "cuephys_brand_"
+    /// A separate surface so the cloth print stays visible in both top-down paths.
+    static let clothNodeName = "cuephys_cloth_wordmark"
     private struct Asset: Decodable { let version: Int; let parts: [Part] }
     private struct Part: Decodable {
         let name: String
@@ -26,7 +28,7 @@ enum TableBranding {
         }
         do {
             let asset = try JSONDecoder().decode(Asset.self, from: Data(contentsOf: file))
-            guard asset.version == 1, asset.parts.count == 12 else { throw invalidAsset() }
+            guard asset.version == 1, asset.parts.count == 13 else { throw invalidAsset() }
             let root = SCNNode(); root.name = nodePrefix + "root"
             let rail = try makeNode(parts: asset.parts.filter { $0.kind == "rail" }, mask: mask, referenceLighting: referenceLighting)
             rail.name = nodePrefix + "rail"; root.addChildNode(rail)
@@ -35,6 +37,13 @@ enum TableBranding {
                 let pocket = try makeNode(parts: [part], mask: mask, referenceLighting: referenceLighting)
                 pocket.name = nodePrefix + "pocket_" + String(index); root.addChildNode(pocket)
             }
+            let clothParts = asset.parts.filter { $0.kind == "cloth" }
+            guard clothParts.count == 1 else { throw invalidAsset() }
+            let cloth = try makeNode(parts: clothParts, mask: mask, referenceLighting: referenceLighting)
+            cloth.name = clothNodeName
+            setInk(UIColor(red: 216 / 255, green: 184 / 255, blue: 106 / 255, alpha: 1), on: cloth)
+            cloth.geometry?.firstMaterial?.transparency = 0.85
+            parent.addChildNode(cloth)
             parent.addChildNode(root)
             apply(.standard, to: root)
             return root
@@ -76,18 +85,46 @@ enum TableBranding {
         return node
     }
     static func apply(_ style: TableStyle, to root: SCNNode) {
-        // Original brown and ivory's dark leather need pale ink; the other three
-        // leather palettes need dark ink. Gold trim remains dark across all styles.
-        let pale = UIColor(red: 0.88, green: 0.84, blue: 0.74, alpha: 1)
-        let dark = UIColor(red: 0.25, green: 0.22, blue: 0.18, alpha: 1)
         root.enumerateChildNodes { node, _ in
-            guard let material = node.geometry?.firstMaterial else { return }
-            let color = pocketIndex(of: node) != nil && (style == .standard || style == .ivory) ? pale : dark
-            if !(material.diffuse.contents as? UIColor == color) {
-                let copy = material.copy() as! SCNMaterial
-                copy.diffuse.contents = color; node.geometry?.materials = [copy]
+            if let index = pocketIndex(of: node) {
+                let marker = root.parent?.childNode(withName: "pocketMarker_\(index)", recursively: true) as? PocketLeatherMarker
+                setInk(pocketInk(style, role: marker?.style ?? .original), on: node)
+            } else {
+                setInk(darkInk, on: node)
             }
         }
+    }
+
+    /// Role backgrounds take precedence over the table's original leather colour.
+    /// Transient selection feedback keeps the ordinary ink stable.
+    static func refreshPocketInk(for marker: PocketLeatherMarker, tableStyle: TableStyle) {
+        var ancestor = marker.parent
+        while let node = ancestor {
+            if let root = node.childNode(withName: nodePrefix + "root", recursively: false),
+               let pocket = root.childNode(withName: nodePrefix + "pocket_\(marker.pocketIndex)", recursively: false) {
+                setInk(pocketInk(tableStyle, role: marker.style), on: pocket)
+                return
+            }
+            ancestor = node.parent
+        }
+    }
+
+    private static let darkInk = UIColor(red: 0.25, green: 0.22, blue: 0.18, alpha: 1)
+    private static func pocketInk(_ style: TableStyle, role: PocketLeatherMarker.Style) -> UIColor {
+        if role != .original && role != .target { return darkInk }
+        switch style {
+        case .standard, .ivory: return UIColor(red: 0.88, green: 0.84, blue: 0.74, alpha: 1)
+        case .charcoal, .blossom: return UIColor(red: 26.0/255, green: 107.0/255, blue: 60.0/255, alpha: 1)
+        case .walnut: return darkInk
+        }
+    }
+
+    private static func setInk(_ color: UIColor, on node: SCNNode) {
+        guard let material = node.geometry?.firstMaterial,
+              !(material.diffuse.contents as? UIColor == color) else { return }
+        let copy = material.copy() as! SCNMaterial
+        copy.diffuse.contents = color
+        node.geometry?.materials = [copy]
     }
     static func pocketIndex(of node: SCNNode) -> Int? {
         let prefix = nodePrefix + "pocket_"

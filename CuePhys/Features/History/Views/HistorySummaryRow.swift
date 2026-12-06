@@ -17,6 +17,13 @@ struct HistorySummaryRow: View {
     private var requiresPro: Bool { !HistoryAccessController.isAccessible(date: date, isPremium: false) }
     private var locked: Bool { requiresPro && !isPremium }
     private var scene: Bool { ["scene2D", "scene3D", "aimPoint2D", "aimPoint3D"].contains(row.measurement?.quizType ?? "") }
+    private var practiceTitle: String {
+        // Older read summaries retain the former view label until rebuilt.
+        let legacySuffix = " · 混合视图"
+        guard row.title.hasSuffix(legacySuffix) else { return row.title }
+        return String(row.title.dropLast(legacySuffix.count)) + " · 2D+3D"
+    }
+
     private var formalTitle: String {
         if manual { return row.origin.sourceTitle ?? "补记训练" }
         let names = row.drills.sorted { $0.orderIndex < $1.orderIndex }.map(\.title).filter { !$0.isEmpty }
@@ -75,7 +82,7 @@ struct HistorySummaryRow: View {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 HStack(spacing: Spacing.sm) {
                     Circle().fill(Color.btDataSecondary).frame(width: 10, height: 10)
-                    Text(row.title).font(.btHeadline).foregroundStyle(.btText)
+                    Text(practiceTitle).font(.btHeadline).foregroundStyle(.btText)
                 }
                 HStack(spacing: Spacing.lg) {
                     Text("\(row.measurement?.firstAnswerCount ?? 0) 题")
@@ -116,7 +123,7 @@ struct HistorySummaryRow: View {
         HStack(spacing: Spacing.md) {
             Image(systemName: "scope").foregroundStyle(.btPrimary)
             VStack(alignment: .leading, spacing: Spacing.sm) {
-                Text(row.title + " · 模拟练习").font(.btHeadline)
+                Text(practiceTitle).font(.btHeadline)
                 Text(row.simulation?.detail ?? "").font(.btFootnote).foregroundStyle(.btTextSecondary)
                 if let minutes = row.simulation?.activeMinutes {
                     Text("时长 \(minutes) 分钟").font(.btFootnote).foregroundStyle(.btTextSecondary)

@@ -120,11 +120,11 @@ struct TrainingPresentation: Codable {
     }
     var summary: String {
         let modes = Set(observed.values.flatMap { $0 })
-        return modes.count > 1 ? "混合视图" : (modes.first ?? current).rawValue
+        return modes.count > 1 ? "2D+3D" : (modes.first ?? current).rawValue
     }
     func label(for questionID: UUID) -> String {
         let views = observed[questionID] ?? []
-        return views.count > 1 ? "混合视图" : (submitted[questionID] ?? current).rawValue
+        return views.count > 1 ? "2D+3D" : (submitted[questionID] ?? current).rawValue
     }
 }
 
@@ -137,7 +137,7 @@ struct TrainingShotPresentation: Codable {
     let view: TrainingViewMode
     let observed: Set<TrainingViewMode>
     let wasPremium: Bool
-    var label: String { observed.count > 1 ? "混合视图" : view.rawValue }
+    var label: String { observed.count > 1 ? "2D+3D" : view.rawValue }
     init(view: TrainingViewMode, observed: Set<TrainingViewMode>, premium: Bool) {
         self.view = view; self.observed = observed.union([view]); wasPremium = premium
     }

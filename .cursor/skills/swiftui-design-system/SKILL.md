@@ -96,7 +96,7 @@ extension Color {
     // ── 辅色：金色 ──────────────────────────────────
     static let btAccent         = Color("btAccent")
     // Light: #D4941A   Dark: #F0AD30
-    // 用于：收藏心形、成就徽章、「最划算」标签、特别强调
+    // 用于：成就徽章、「最划算」标签、特别强调；收藏心形使用 btFavorite（DR-403 r2）
 
     // ── 语义色 ──────────────────────────────────────
     static let btSuccess        = Color("btSuccess")
@@ -1578,7 +1578,7 @@ DR-401 皇冠r9（2026-10-19）：用户中途换选自带alpha的分面黑金�
 DR-401 皇冠r8 / FL-168（2026-10-19）：用户明确禁止重绘时，使用原图像素alpha抠图并保存RGB一致性证据；小图先做预乘alpha高质量缩小，不用锐化增加金属边缘，必须看真实消费尺寸。母版与分发小图分开，测试绿不代表材质已接受。Changelog：皇冠r8，覆盖r7生成式提取。
 
 DR-401 r7（2026-10-19）：用户换选黑金皇冠，须保留三颗圆球、弧线、黑色腰带及侧面深色结构；仅背景透明化。换素材后重算alpha顶界和宽高比，复核两球数字/底圈，所有入口使用同一资产。
-`BTProfileGameBall(sport:isPremium:)`消费当前owner主打球种与真实权益：明确中八/九球优先，“两者”回退现有每日玩法。两张原球PNG保持；Pro冠球组合保持原60pt外框且按原图透明边界保持可见总高度，验收须测实际像素。正立透明`BTProfileCrown(width:)`与订阅行共用；会员横条移除，状态仍在订阅行，账号卡保留Pro无障碍值。收藏/训练目标/认识球迹用`BTIconBadge.foregroundColor = .btPrimary`仅改图形；该可选参数默认nil，不改中性圆底与其他消费者。
+`BTProfileGameBall(sport:isPremium:)`消费当前owner主打球种与真实权益：明确中八/九球优先，“两者”回退现有每日玩法。两张原球PNG保持；Pro冠球组合保持原60pt外框且按原图透明边界保持可见总高度，验收须测实际像素。正立透明`BTProfileCrown(width:)`与订阅行共用；会员横条移除，状态仍在订阅行，账号卡保留Pro无障碍值。历史决定：收藏/训练目标/认识球迹用`BTIconBadge.foregroundColor = .btPrimary`仅改图形（收藏已由2026-12-06 DR-403 r2改为btFavorite）；该可选参数默认nil，不改中性圆底与其他消费者。
 Changelog：DR-401 / 我的页会员球及菜单局部样式v1；验证见tasks/ui-reviews/UR-20261016-profile-crown.md。
 
 DR-401 / FL-168补充（2026-10-16）：用户选稿后的“扶正”必须保留该皇冠的轮廓/连续金色前脸/细底边，不得重设计成矮且多层镶边皇冠。冠球需核前后遮挡：底圈实体前脸盖住球顶，无顶帽穿出；像素同高和UI测试通过不能替代与参考图的视觉核对。
@@ -1897,3 +1897,35 @@ BTTeachingTablePage对UIWindow与SwiftUI GeometryReader之间的额外安全区�
 ### DR-484 · 普通进球线与正式2D缩放边界（2026-11-30）
 
 `AngleTrainingScene.updateVisualization(..., pocketLineExtent:)`默认`.angleDiagram`保留教学延长，普通分离角/两球/三球/K球练习显式`.targetBall`。不以角弧／标签显隐代替用途。正式2D的SCNView使用实测中央舞台、放大仍裁在该区域；3D全窗口，临时俯视独立。外围复用现有地毯资源，场景身份与球位不变。TP16/22与API说明已同步；证据与未验边界见`tasks/table-viewport-lines-20261130/RESULTS.md`。
+
+### DR-493 · 准度三项练习目标袋常亮（2026-12-04）
+
+角度、瞄准点、准度当前题目袋复用 `setPracticePocketRoles(current:next:nil)` 的天蓝预制材质；新题仅 `confirmRolePocketSelection` 保留确认触感。重打不启动短亮，切视角／后台不清常亮，换题替换目标。这三页覆盖DR-436 r4的短亮范围；全局三秒常量、其他消费者、TP24文字提示和固定题目权限保持。验证真源 `tasks/persistent-pockets-20261204/RESULTS.md`。
+
+
+### DR-127 r3 · 周卡「今天」与训练状态（2026-12-05）
+
+仅训练首页周卡：当天标签用“今天”，当天或已训练的圆点均使用原 TrainingPhotoStyle.completed 实心/同色描边；仅有训练记录时显示勾。当天训练后仍保留“今天”。不新增文字胶囊，保留七列、圆径、字号和既有日期刷新及数据口径。Changelog：DR-127 r3；用户确认及本轮验证见 `tasks/weekly-today-20261205/RESULTS.md`。
+
+
+### 训练分享长图与操作面板（DR-069 r2，2026-12-05）
+导出画布固定 375 pt 宽及独立字阶；缩放预览时布局宽高与显示变换共用比例，不把未缩放高度留给滚动容器。操作界面遵循 Dynamic Type，以内容容量决定换排，标签不逐字断行；低高度让操作区独立滚动并保留预览空间。所有导出入口冻结同一份外观选择，忙时互斥；微信返回只恢复可操作，不代表发送成功。真实二维码必须验证最终编码图可识别且落地地址有用，禁止装饰假二维码。Changelog：2026-12-05 / DR-069 r2；验证以任务 W2/W3 证据为准。
+
+
+### DR-408 r7 · Pro 权益分组（2026-12-05）
+
+覆盖旧连续编号目录：购买页与已开通页共用`ProBenefits.groups`，按训练、动作库、练习·准度/控球/走位/进阶、记录排列。日清与蛇彩分开；走位规划工具、翻袋与颗星工具合并；记录与统计分列。保留`ProBenefitsSections(isUnlocked:)`、原深色品牌色/动态字体/600pt上限及购买恢复生命周期。共同额度与双视角说明一次呈现，不因文案调整更改权限。Changelog：DR-408 r7；验证状态见`tasks/pro-benefits-20261205/RESULTS.md`。
+
+
+### 头像性别角标（DR-403 r2，2026-12-06）
+
+ProfileAvatarView共用男蓝／女玫红底色：Color.btGenderMale包装UIColor.systemBlue，btGenderFemale包装systemPink；保留动态系统外观，不硬编码其RGB。白色符号、圆描边、20/24pt尺寸与未设置不显示保持。此为本次明确产品选择，不能根据头像或昵称推断性别。Changelog：DR-403 r2；验证见tasks/gender-colors-20261206/RESULTS.md。
+
+DR-403 r2追加：用户要求所有收藏爱心同款玫红。Color.btFavorite包装systemPink，覆盖我的入口、两种动作卡已收藏态、详情已收藏态及收藏空态；未收藏灰/白空心保留。BTEmptyState新增iconColor: Color = .btPrimary，图形及15%底圆同源，仅收藏页显式传btFavorite，其余消费者默认不变。Changelog：2026-12-06 / DR-403 r2。
+
+
+### 我的页菜单图标（DR-403 r3，2026-12-06）
+
+用户确认彩色图标＋同色浅底。ProfileMenuRow保留32pt圆/40pt占位/16pt图形与行布局，统一medium字重的简洁SF Symbols；收藏heart.fill、个人person、目标target、会员crown、设置gearshape、数据externaldrive、安全lock.shield、关于info。列表皇冠改为平面符号，顶部冠球及其他Pro图不变，覆盖DR-401旧订阅行共用写实皇冠要求。配色：收藏btFavorite、个人/数据btProfileInformation（复用btOverviewDuration）、目标btPrimary、会员btPremiumForeground、设置btProfileSettings、安全btProfileSecurity、关于btProfileAbout。圆底由同一前景色派生，浅10%／深18%。三个新资产提供浅深色；头像性别与全App收藏语义不变。
+
+BTIconBadge追加backgroundColor: Color? = nil，nil保持原Tint底色，前景覆盖参数不改；只有明确菜单调用成对传入。其他消费者默认行为不变。Changelog：DR-403 r3；证据见tasks/profile-icons-20261206/RESULTS.md。

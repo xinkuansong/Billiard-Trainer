@@ -557,15 +557,16 @@ final class DrillSceneController: ObservableObject {
             return
         }
         let generation = playbackGeneration
-        cueNode.runAction(.group([cueAction, .wait(duration: completionDuration)])) { [weak self] in
-            Task { @MainActor in
-                guard let self, self.playbackGeneration == generation else { return }
-                self.performWhenResumed { [weak self] in
-                    guard let self else { return }
-                    self.applyStepRest(step: step, prediction: pred)
-                    self.scheduleNextStep(after: i)
-                }
+        let finishPlayback: @MainActor @Sendable () -> Void = { [weak self] in
+            guard let self, self.playbackGeneration == generation else { return }
+            self.performWhenResumed { [weak self] in
+                guard let self else { return }
+                self.applyStepRest(step: step, prediction: pred)
+                self.scheduleNextStep(after: i)
             }
+        }
+        cueNode.runAction(.group([cueAction, .wait(duration: completionDuration)])) {
+            Task { @MainActor in finishPlayback() }
         }
         ShotAudioScheduler.shared.play(prediction: pred)
     }

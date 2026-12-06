@@ -12,6 +12,7 @@ let package = Package(
                 resources: [.copy("PrivacyInfo.xcprivacy")],
                 linkerSettings: [.linkedFramework("Security"), .linkedFramework("UIKit"),
                                  .linkedFramework("CoreGraphics"), .linkedFramework("WebKit"),
-                                 .linkedLibrary("z"), .linkedLibrary("sqlite3"), .linkedLibrary("c++")])
+                                 .linkedLibrary("z"), .linkedLibrary("sqlite3"), .linkedLibrary("c++")]),
+        .testTarget(name: "CuePhysWeChatTests", dependencies: ["CuePhysWeChat"])
     ]
 )

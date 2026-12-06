@@ -113,6 +113,7 @@ final class SyncQueueManager: ObservableObject {
         guard authState.isLoggedIn, let userID = authState.currentUser?.id else { return summary }
         guard let context else { summary.failedItems += 1; return summary }
         let choice = authState.syncChoiceRevision
+        let session = authState.sessionGeneration
         let ownerKey = OwnerKey.account(userID)
 
         let descriptor = FetchDescriptor<SyncPendingItem>(
@@ -132,10 +133,10 @@ final class SyncQueueManager: ObservableObject {
 
         var completedIDs = Set<UUID>()
         for item in pending {
-            guard shouldContinue(), authState.cloudSyncEnabled, authState.syncChoiceRevision == choice,
+            guard shouldContinue(), authState.cloudSyncEnabled, authState.syncChoiceRevision == choice, authState.sessionGeneration == session,
                   authState.isLoggedIn, authState.currentUser?.id == userID else { break }
             let outcome = await process(item, accountID: userID, context: context)
-            guard shouldContinue(), authState.cloudSyncEnabled, authState.syncChoiceRevision == choice,
+            guard shouldContinue(), authState.cloudSyncEnabled, authState.syncChoiceRevision == choice, authState.sessionGeneration == session,
                   authState.isLoggedIn, authState.currentUser?.id == userID else { break }
             switch outcome {
             case .succeeded:
@@ -157,7 +158,7 @@ final class SyncQueueManager: ObservableObject {
           for offset in stride(from: 0, to: completed.count, by: 64) {
             let ids = Array(completed[offset..<min(offset + 64, completed.count)])
             try await TrainingWriteAdmission.perform(in: context.container, priority: .background) {
-                guard shouldContinue(), authState.cloudSyncEnabled, authState.syncChoiceRevision == choice,
+                guard shouldContinue(), authState.cloudSyncEnabled, authState.syncChoiceRevision == choice, authState.sessionGeneration == session,
                       authState.isLoggedIn, authState.currentUser?.id == userID else { throw CancellationError() }
                 // Refetch after admission: another pass or an owner transfer may
                 // have removed/reassigned an item while the request was in flight.
@@ -285,6 +286,17 @@ final class SyncQueueManager: ObservableObject {
     }
 
     // MARK: - Queue Count (for UI badges)
+
+    enum QueueFailure: Error { case notConfigured }
+
+    /// A failed read is not an empty queue. Read only durable work and leave any
+    /// foreground editor's unsaved changes untouched.
+    func durablePendingCount(ownerKey: String) throws -> Int {
+        guard let context else { throw QueueFailure.notConfigured }
+        let reader = ModelContext(context.container); reader.autosaveEnabled = false
+        return try reader.fetchCount(FetchDescriptor<SyncPendingItem>(
+            predicate: #Predicate { $0.ownerKey == ownerKey }))
+    }
 
     func pendingCount(ownerKey: String? = nil) -> Int {
         guard let context else { return 0 }

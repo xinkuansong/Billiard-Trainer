@@ -584,7 +584,7 @@ struct TrainingHomeView: View {
                     }
                     .accessibilityHidden(true)
 
-                Text("每一次专注，都是在拉近理想的距离。")
+                Text("让每一杆，都更有把握。")
                     .font(.btSubheadlineMedium)
                     .foregroundStyle(.btPrimary)
                     .lineLimit(1)
@@ -1502,19 +1502,20 @@ struct TrainingHomeView: View {
     private func weeklyDayCell(label: String, date: Date) -> some View {
         let isTrained = goalTrainingDays.contains(date)
         let isToday = calendar.isDateInToday(date)
+        let isFilled = isToday || isTrained
 
         return VStack(spacing: Spacing.xs) {
-            Text(label)
+            Text(isToday ? "今天" : label)
                 .font(.btCaption2)
                 .foregroundStyle(TrainingPhotoStyle.foreground.opacity(isToday ? 1 : 0.75))
 
             ZStack {
                 Circle()
-                    .fill(isTrained ? TrainingPhotoStyle.completed : Color.clear)
+                    .fill(isFilled ? TrainingPhotoStyle.completed : Color.clear)
 
                 Circle()
                     .stroke(
-                        isTrained ? TrainingPhotoStyle.completed : TrainingPhotoStyle.foreground.opacity(0.65),
+                        isFilled ? TrainingPhotoStyle.completed : TrainingPhotoStyle.foreground.opacity(0.65),
                         lineWidth: 1.5
                     )
 

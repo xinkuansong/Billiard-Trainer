@@ -128,7 +128,7 @@ final class AimCloseupProjectionObserver: ObservableObject {
         let pathsRevision: UInt64
         let nodes: [NodeInput]
 
-        init?(scene: AngleTrainingScene, protectsSight: Bool) {
+        @MainActor init?(scene: AngleTrainingScene, protectsSight: Bool) {
             guard let view = scene.closeupViewport else { return nil }
             viewport = ObjectIdentifier(view)
             bounds = view.bounds
@@ -166,15 +166,15 @@ final class AimCloseupProjectionObserver: ObservableObject {
     }
 }
 
-/// Final mapping from the canonical shot frame into the loupe.
+/// Final mapping from the selected viewing frame into the loupe.
 ///
 /// **Coordinate contract** (same as `AngleSceneCalculator.bearingDeg` / flat labels):
-/// - Planar input: `CGPoint(x: forward, y: right)`, meters after `alignedToShot()`
-/// - Screen-up = shot **forward**
-/// - Screen-right = shooter's **right**
+/// - Planar input: `CGPoint(x: screenUp, y: screenRight)`, in meters after alignment.
+/// - 2D uses the main table's screen axes.
+/// - 3D uses shot forward as screen-up and the shooter's right as screen-right.
 ///
 /// The raw +X/+Z mapping also remains useful for standalone rotated-table figures.
-/// App overlays always align the shot first, independently of the scene camera.
+/// App overlays align to the top-down table in 2D and to the shot in 3D.
 enum AimCloseupCoords {
 
     /// Map a world XZ point into loupe/view space (origin = top-leading of `size`
@@ -195,11 +195,10 @@ enum AimCloseupCoords {
     }
 }
 
-// Geometry uses a shot-relative orthonormal frame. This keeps the incoming
-// direction at the bottom in every camera mode and preserves left/right and 2R
-// tangency. The scene projection below is exclusively for overlay placement.
+// Both viewing frames are orthonormal: 2D preserves the table's screen heading,
+// while 3D keeps the incoming direction below. Neither compresses or mirrors balls.
 extension AimCloseupSnapshot {
-    func alignedToShot() -> AimCloseupSnapshot? {
+    private var unitShotDirection: CGPoint? {
         // Legacy standalone figures may supply only a direction segment. Never
         // infer heading from an answer ray, target-center line or curved route.
         let direction = shotDirection ?? aimLine.map {
@@ -208,7 +207,15 @@ extension AimCloseupSnapshot {
         guard let direction else { return nil }
         let length = hypot(direction.x, direction.y)
         guard direction.x.isFinite, direction.y.isFinite, length.isFinite, length > 1e-9 else { return nil }
-        let forward = CGPoint(x: direction.x / length, y: direction.y / length)
+        return CGPoint(x: direction.x / length, y: direction.y / length)
+    }
+
+    func alignedToShot() -> AimCloseupSnapshot? {
+        guard let forward = unitShotDirection else { return nil }
+        return aligned(forward: forward, shot: forward)
+    }
+
+    private func aligned(forward: CGPoint, shot: CGPoint) -> AimCloseupSnapshot {
         // +Y is up in SceneKit: forward × up is the shooter's right.
         let right = CGPoint(x: -forward.y, y: forward.x)
         func local(_ p: CGPoint) -> CGPoint {
@@ -235,15 +242,29 @@ extension AimCloseupSnapshot {
         result.idealLine = segment(idealLine)
         result.cueRadiusScale = 1
         result.ghostRadiusScale = 1
-        result.shotDirection = CGPoint(x: 1, y: 0)
+        result.shotDirection = CGPoint(x: shot.x * forward.x + shot.y * forward.y,
+                                       y: shot.x * right.x + shot.y * right.y)
         return result
     }
 
     @MainActor
     func projected(in view: SCNView, surfaceY: Float,
                    destinationRect: CGRect? = nil) -> AimCloseupSnapshot? {
-        guard view.pointOfView != nil, view.bounds.width > 1, view.bounds.height > 1,
-              var result = alignedToShot() else { return nil }
+        guard let camera = view.pointOfView, view.bounds.width > 1, view.bounds.height > 1,
+              let shot = unitShotDirection else { return nil }
+        var result: AimCloseupSnapshot
+        if camera.camera?.usesOrthographicProjection == true {
+            // Production 2D cameras look straight down. Read the actual screen-up
+            // axis so landscape, rotated tables and camera transitions use the
+            // same orientation as the main table; zoom/pan do not affect this axis.
+            let up = camera.presentation.simdWorldTransform.columns.1
+            let length = hypot(CGFloat(up.x), CGFloat(up.z))
+            guard length.isFinite, length > 1e-9 else { return nil }
+            result = aligned(forward: CGPoint(x: CGFloat(up.x) / length,
+                                               y: CGFloat(up.z) / length), shot: shot)
+        } else {
+            result = aligned(forward: shot, shot: shot)
+        }
         let destination = destinationRect ?? view.bounds
         guard destination.width > 1, destination.height > 1 else { return nil }
         let y = surfaceY + Float(ballRadius)

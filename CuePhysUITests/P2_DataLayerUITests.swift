@@ -18,16 +18,16 @@ final class P2_DataLayerUITests: XCTestCase {
         app.switchTab(.profile)
         XCTAssertTrue(app.descendants(matching: .any)["profile.monthlyOverview.duration"].firstMatch.waitForExistence(timeout: 6))
         captureProfileRefinement("profile")
-        let settings = app.buttons["设置"]
+        let settings = app.buttons["通用设置"]
         if !settings.isHittable { app.swipeUp() }
         XCTAssertTrue(settings.isHittable)
-        let tour = app.buttons["profile.onboarding"]
+        let data = app.buttons["profile.dataManagement"]
         let about = app.buttons["关于与反馈"]
-        XCTAssertLessThan(settings.frame.midY, tour.frame.midY)
-        XCTAssertLessThan(tour.frame.midY, about.frame.midY)
+        XCTAssertLessThan(settings.frame.midY, data.frame.midY)
+        XCTAssertLessThan(data.frame.midY, about.frame.midY)
         captureProfileRefinement("menu")
         settings.tap()
-        XCTAssertTrue(app.navigationBars["设置"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["通用设置"].waitForExistence(timeout: 5))
         let game = app.buttons["settings.dailyClearanceGame"]
         for _ in 0..<4 where !game.isHittable { app.swipeUp() }
         XCTAssertTrue(game.isHittable)
@@ -39,9 +39,10 @@ final class P2_DataLayerUITests: XCTestCase {
         favorites.tap()
         XCTAssertTrue(app.navigationBars["收藏"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.firstMatch.tap()
-        for _ in 0..<3 where !tour.isHittable { app.swipeUp() }
-        tour.tap()
-        XCTAssertTrue(app.staticTexts["onboarding.title.0"].waitForExistence(timeout: 5))
+        for _ in 0..<3 where !data.isHittable { app.swipeUp() }
+        data.tap()
+        XCTAssertTrue(app.navigationBars["数据管理"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["profile.onboarding"].exists)
     }
 
     func testProfileCrownedBallsAndSubscriptionNavigation() throws {
@@ -67,9 +68,9 @@ final class P2_DataLayerUITests: XCTestCase {
                 subscription.tap()
                 XCTAssertTrue(app.buttons["恢复购买"].waitForExistence(timeout: 6))
                 app.navigationBars.buttons.firstMatch.tap()
-                let tour = app.buttons["profile.onboarding"]
-                for _ in 0..<3 where !tour.isHittable { app.swipeUp() }
-                XCTAssertTrue(tour.isHittable)
+                let data = app.buttons["profile.dataManagement"]
+                for _ in 0..<3 where !data.isHittable { app.swipeUp() }
+                XCTAssertTrue(data.isHittable)
                 captureProfileRefinement("crown-menu-\(sport)-\(appearance)")
             }
         }
@@ -206,7 +207,7 @@ final class P2_DataLayerUITests: XCTestCase {
             try captureProfileDetails("birthday-" + appearance)
             app.buttons["取消"].tap()
             app.navigationBars.buttons.firstMatch.tap()
-            let settings = app.buttons["设置"]
+            let settings = app.buttons["通用设置"]
             for _ in 0..<4 where !settings.isHittable { app.swipeUp() }
             settings.tap()
             XCTAssertTrue(app.buttons["settings.reapply"].waitForExistence(timeout: 5))
@@ -431,7 +432,7 @@ final class P2_DataLayerUITests: XCTestCase {
             XCTAssertTrue(app.staticTexts[item].waitForExistence(timeout: 3), "Menu item '\(item)' should exist")
         }
         app.scrollDown(times: 2)
-        for item in ["设置", "关于与反馈"] {
+        for item in ["通用设置", "数据管理", "关于与反馈"] {
             XCTAssertTrue(app.staticTexts[item].waitForExistence(timeout: 3), "Secondary menu '\(item)' should exist")
         }
     }
@@ -541,11 +542,11 @@ final class P2_DataLayerUITests: XCTestCase {
         app.switchTab(.profile)
         sleep(1)
         app.scrollDown(times: 2)
-        let settings = app.staticTexts["设置"]
+        let settings = app.staticTexts["通用设置"]
         guard settings.waitForExistence(timeout: 3) else { return }
         settings.tap()
         sleep(1)
-        XCTAssertTrue(app.navigationBars["设置"].waitForExistence(timeout: 3), "SettingsView should open")
+        XCTAssertTrue(app.navigationBars["通用设置"].waitForExistence(timeout: 3), "SettingsView should open")
     }
 
     func testProfileNavigatesToAbout() {

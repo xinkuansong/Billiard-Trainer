@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 
 enum HTTPMethod: String {
     case get = "GET"
@@ -240,6 +241,9 @@ final class APIClient: Sendable {
         do {
             return try await session.data(for: request, delegate: APIRedirectDelegate())
         } catch {
+            let code = (error as NSError).code
+            Logger(subsystem: "com.youbilliards.cuephys", category: "Auth")
+                .error("API transport failed; code=\(code)")
             throw AppError.networkError("网络连接失败，请检查网络后重试")
         }
     }

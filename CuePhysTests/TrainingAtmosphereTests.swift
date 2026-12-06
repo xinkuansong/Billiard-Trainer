@@ -3,6 +3,27 @@ import SwiftUI
 @testable import CuePhys
 
 final class TrainingAtmosphereTests: XCTestCase {
+    @MainActor
+    func testBundledHomeCatalogDecodesColorsAndCourseCovers() throws {
+        for name in ["btPrimary", "btText", "btTextSecondary", "btBG"] {
+            let color = try XCTUnwrap(UIColor(named: name), "Missing named color: \(name)")
+            for style in [UIUserInterfaceStyle.light, .dark] {
+                XCTAssertGreaterThan(color.resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).cgColor.alpha, 0)
+            }
+        }
+        for name in ["BrandLogoMark", "coverPlanBeginner", "coverPlanAccuracy", "coverPlanAccuracy3",
+                     "coverPlanAdvanced", "coverPlanCueball", "coverPlanEnglish", "coverPlanForce",
+                     "coverPlanFullskill", "coverPlanIntermediate", "coverPlanPositioning",
+                     "coverPlanPositioning2", "coverPlanSeparation"] {
+            let image = try XCTUnwrap(UIImage(named: name), "Missing artwork: \(name)")
+            let rendered = UIGraphicsImageRenderer(size: CGSize(width: 32, height: 32)).image { _ in
+                image.draw(in: CGRect(x: 0, y: 0, width: 32, height: 32))
+            }
+            XCTAssertNotNil(rendered.cgImage)
+            XCTAssertGreaterThan(try XCTUnwrap(rendered.pngData()).count, 100)
+        }
+    }
+
     func testLocalTimeBoundariesAndMidnight() throws {
         for zone in ["Asia/Shanghai", "America/Los_Angeles"] {
             var calendar = Calendar(identifier: .gregorian)

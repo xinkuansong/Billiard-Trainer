@@ -132,8 +132,8 @@ final class SpatialPracticeViewModel: TeachingTableHost {
     var selectableBalls:[SCNNode] { draggableBalls }
     var outsideKeys:[String] { record.board.keys.filter { ["outside","escaped"].contains(record.board[$0]?.disposition ?? "") }.sorted() }
     var canStrike:Bool { canTune && validInput && input.elevation<=Record.Input.maximumPracticeElevation && currentPlayerAim != nil && cueAccessible }
-    init(defaults:UserDefaults = .standard,ownerContext:CurrentOwnerContext = .shared,archiveRoot:URL? = nil) {
-        self.defaults=defaults;self.ownerContext=ownerContext
+    init(defaults:UserDefaults = .standard,ownerContext:CurrentOwnerContext? = nil,archiveRoot:URL? = nil) {
+        self.defaults=defaults;self.ownerContext=ownerContext ?? .shared
         self.archive=SpatialPracticeArchive(defaults:defaults,root:archiveRoot)
         archive.onError={ [weak self] in self?.archiveMessage=$0 }
     }
@@ -527,7 +527,7 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         #endif
         audioItems.forEach { $0.cancel() };audioItems=[]
         if UserPreferences.shared.soundEffectsEnabled {
-            ShotSoundBank.shared.prepare()
+            ShotSoundBank.shared.warmUp()
             for sound in shot.sounds ?? [] {
                 let item=DispatchWorkItem { [weak self] in
                     guard let self,self.generation==request,let kind=ShotSoundKind(rawValue:sound.kind) else { return }

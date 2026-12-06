@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 struct SpatialQuizView: View {
     @StateObject private var vm: SpatialQuizViewModel

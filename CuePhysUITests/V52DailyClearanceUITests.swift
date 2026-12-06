@@ -1,7 +1,201 @@
 import XCTest
 
 extension V52DailyClearanceUITests {
-    /// Capture the real held-input loupe in the three production camera modes.
+    private func contactAuditCloseSpin(_ app: XCUIApplication) {
+        let dismiss = app.buttons["关闭打点"]
+        dismiss.coordinate(withNormalizedOffset: .init(dx: 0.05, dy: 0.05)).tap()
+        XCTAssertTrue(app.descendants(matching: .any)["spinPad.disc"].firstMatch.waitForNonExistence(timeout: 5))
+    }
+
+    private func contactAuditScene(_ app: XCUIApplication) throws -> [String: Any] {
+        let table = app.descendants(matching: .any)["table.scene"].firstMatch
+        let raw = try XCTUnwrap(table.value as? String)
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any])
+    }
+
+    private func contactAuditWait(_ label: String, _ condition: @escaping () -> Bool) {
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in condition() },
+            object: nil)], timeout: 30), .completed, label)
+    }
+
+    private func contactAuditMode(_ app: XCUIApplication, _ mode: String) {
+        let more = app.buttons["freeplay.moreMenu"]
+        XCTAssertTrue(more.waitForExistence(timeout: 20)); more.tap()
+        let button = app.buttons["freeplay.cameraMode"]
+        XCTAssertTrue(button.waitForExistence(timeout: 5))
+        if button.value as? String != mode { button.tap() }
+        XCTAssertEqual(button.value as? String, mode)
+        app.buttons["关闭菜单"].firstMatch.tap()
+        contactAuditWait("Actual renderer mode") { (try? self.contactAuditScene(app)["cameraMode"] as? String) == mode }
+    }
+
+    private func contactAuditCapture(_ app: XCUIApplication, _ name: String) throws {
+        let output = outDir.appendingPathComponent("cue-contact")
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        let screenshot = XCUIScreen.main.screenshot()
+        try screenshot.pngRepresentation.write(to: output.appendingPathComponent(name + ".png"))
+        let scene = try contactAuditScene(app)
+        let sceneData = try JSONSerialization.data(withJSONObject: scene, options: [.prettyPrinted, .sortedKeys])
+        try sceneData.write(to: output.appendingPathComponent(name + ".json"))
+        try app.debugDescription.write(to: output.appendingPathComponent(name + ".txt"), atomically: true, encoding: .utf8)
+        let attachment = XCTAttachment(screenshot: screenshot); attachment.name = name
+        attachment.lifetime = .keepAlways; add(attachment)
+        let diagnostics = XCTAttachment(data: sceneData, uniformTypeIdentifier: "public.json")
+        diagnostics.name = name + "-scene"; diagnostics.lifetime = .keepAlways; add(diagnostics)
+    }
+
+    private func contactAuditSpin(_ app: XCUIApplication, high: Bool) -> XCUIElement {
+        let disc = app.descendants(matching: .any)["spinPad.disc"].firstMatch
+        XCTAssertTrue(disc.waitForExistence(timeout: 5))
+        let start = disc.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+        let travel = min(disc.frame.width, disc.frame.height) / 2 + 52
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 0, dy: high ? -travel : travel)),
+                    withVelocity: .slow, thenHoldForDuration: 0.1)
+        return disc
+    }
+
+    private func contactAuditFixture(_ fixture: String) -> XCUIApplication {
+        let environment = ProcessInfo.processInfo.environment
+        let portrait = (environment["CUE_CONTACT_ORIENTATION"] ?? environment["TEST_RUNNER_CUE_CONTACT_ORIENTATION"]) == "portrait"
+        XCUIDevice.shared.orientation = portrait ? .portrait : .landscapeRight
+        var arguments = ["-dailyClearance.fixture=" + fixture, "-3dDrag.probe", "-dailyLayout.probe"]
+        #if !targetEnvironment(simulator)
+        // Physical-device acceptance uses an in-memory training store and an
+        // offline fixture identity. The operator also backs up/restores the
+        // app preferences touched by the daily-board fixtures.
+        arguments += ["-v50.inMemoryStore", "-v53.authenticatedProfileFixture", "-freeLayout.ephemeral"]
+        #endif
+        let app = launch(arguments)
+        contactAuditMode(app, "2D")
+        contactAuditWait("Actual window orientation") { portrait ? app.frame.height > app.frame.width : app.frame.width > app.frame.height }
+        let strike = app.buttons["dailyClearance.strike"]
+        contactAuditWait("Fixture has a usable shot") { strike.isEnabled }
+        return app
+    }
+
+    private func verifyContactAuditRestrictedPage(_ fixture: String) throws {
+        let app = contactAuditFixture(fixture); defer { app.terminate() }
+        for mode in ["2D", "3D"] {
+            contactAuditMode(app, mode)
+            app.buttons["shotStage.spinEntry"].tap()
+            let disc = contactAuditSpin(app, high: false)
+            XCTAssertNotEqual(disc.value as? String, "低100%")
+            try contactAuditCapture(app, fixture + "-" + mode + "-low-clamped")
+            let lowest = disc.value as? String
+            let boundaryElevation = try XCTUnwrap(contactAuditScene(app)["cueElevation"] as? Double)
+            app.buttons["低杆增加 1%"].tap()
+            XCTAssertEqual(disc.value as? String, lowest, "Micro adjustment must respect the same grey region")
+            app.buttons["回中"].tap()
+            if fixture == "cueAccessRear" {
+                // Reset uses the automatic point/elevation tradeoff. Dragging
+                // instead clamps to the nearest boundary; these need not coincide.
+                let readout = try XCTUnwrap(disc.value as? String)
+                XCTAssertTrue(readout.hasPrefix("高"))
+                contactAuditWait("Blocked centre resets to a usable point with less elevation than the boundary") {
+                    guard let state = try? self.contactAuditScene(app), let elevation = state["cueElevation"] as? Double else { return false }
+                    return elevation < boundaryElevation - 0.01 && state["cueVisible"] as? Bool == true
+                        && app.buttons["dailyClearance.strike"].isEnabled
+                }
+            } else {
+                XCTAssertEqual(disc.value as? String, "中心球")
+            }
+            try contactAuditCapture(app, fixture + "-" + mode + "-reset-constrained")
+            _ = contactAuditSpin(app, high: true)
+            XCTAssertEqual(disc.value as? String, "高100%")
+            try contactAuditCapture(app, fixture + "-" + mode + "-high-mask")
+            contactAuditCloseSpin(app)
+            contactAuditWait("Valid high spin must show the real cue and permit a shot") {
+                (try? self.contactAuditScene(app)["cueVisible"] as? Bool) == true && app.buttons["dailyClearance.strike"].isEnabled
+            }
+            XCTAssertEqual(try contactAuditScene(app)["hasAddedCrown"] as? Bool, false)
+            try contactAuditCapture(app, fixture + "-" + mode + "-high-cue")
+        }
+    }
+
+    func testOriginalTipActualPageFrozenRailGrayMaskAndCue() throws {
+        try verifyContactAuditRestrictedPage("cueAccessHigh")
+    }
+
+    func testOriginalTipActualPageRearBallGrayMaskAndCue() throws {
+        try verifyContactAuditRestrictedPage("cueAccessRear")
+    }
+
+    func testOriginalTipActualPageAutoCorrectionAfterMovingCue() throws {
+        let app = contactAuditFixture("cueAccessMove"); defer { app.terminate() }
+        func dragCue(to worldX: Double) throws {
+            let before = try contactAuditScene(app)
+            let balls = try XCTUnwrap(before["balls"] as? [[String: Any]])
+            let cue = try XCTUnwrap(balls.first { $0["key"] as? String == "cueBall" })
+            XCTAssertEqual(cue["draggable"] as? Bool, true)
+            let screen = try XCTUnwrap(cue["screen"] as? [Double])
+            let world = try XCTUnwrap(cue["world"] as? [Double])
+            let corners = try XCTUnwrap(before["playfieldCorners"] as? [[Double]])
+            let dx = (worldX-world[0]) * (corners[1][0]-corners[0][0]) / 2.54
+            let dy = (worldX-world[0]) * (corners[1][1]-corners[0][1]) / 2.54
+            let length = hypot(dx,dy)
+            XCTAssertGreaterThan(length, 1)
+            let table = app.descendants(matching: .any)["table.scene"].firstMatch
+            let origin = table.coordinate(withNormalizedOffset: .zero)
+            origin.withOffset(.init(dx: screen[0], dy: screen[1])).press(forDuration: 0.2,
+                thenDragTo: origin.withOffset(.init(dx: screen[0]+dx+52*dx/length, dy: screen[1]+dy+52*dy/length)),
+                withVelocity: .slow, thenHoldForDuration: 0.2)
+            try contactAuditCapture(app, worldX < -1.2 ? "move-near-gesture" : "move-open-gesture")
+            let after = try contactAuditScene(app)
+            let afterBalls = try XCTUnwrap(after["balls"] as? [[String:Any]])
+            let moved = try XCTUnwrap(afterBalls.first { $0["key"] as? String == "cueBall" }?["world"] as? [Double])
+            XCTAssertGreaterThan(try XCTUnwrap(after["moveCount"] as? Int), try XCTUnwrap(before["moveCount"] as? Int))
+            XCTAssertEqual(moved[0],worldX,accuracy:0.006,"The real gesture must establish the intended board before testing correction")
+        }
+        app.buttons["shotStage.spinEntry"].tap()
+        let disc = contactAuditSpin(app, high: false)
+        XCTAssertEqual(disc.value as? String, "低100%")
+        try contactAuditCapture(app, "move-01-open-low")
+        contactAuditCloseSpin(app)
+        // Leave 5mm inside the legal placement boundary for XCTest's pixel
+        // quantization. Exact frozen contact is covered by the separate fixture.
+        try dragCue(to: -1.27 + 0.028575 + 0.005)
+        contactAuditWait("Automatic correction restores a visible, usable cue") {
+            (try? self.contactAuditScene(app)["cueVisible"] as? Bool) == true && app.buttons["dailyClearance.strike"].isEnabled
+        }
+        app.buttons["shotStage.spinEntry"].tap()
+        XCTAssertTrue(disc.waitForExistence(timeout: 5))
+        XCTAssertNotEqual(disc.value as? String, "低100%", "Previously valid low spin must be corrected after moving near the rail")
+        let corrected = disc.value as? String
+        try contactAuditCapture(app, "move-02-near-auto-corrected")
+        contactAuditCloseSpin(app)
+        try dragCue(to: -1.27 + 0.15)
+        contactAuditWait("Moving away restores cue") { (try? self.contactAuditScene(app)["cueVisible"] as? Bool) == true }
+        app.buttons["shotStage.spinEntry"].tap()
+        XCTAssertEqual(disc.value as? String, corrected, "A still-valid selected point must not be silently reset")
+        _ = contactAuditSpin(app, high: false)
+        XCTAssertEqual(disc.value as? String, "低100%")
+        try contactAuditCapture(app, "move-03-open-low-restored")
+        contactAuditCloseSpin(app)
+        contactAuditMode(app, "3D")
+        contactAuditWait("Low shot with space is usable") { app.buttons["dailyClearance.strike"].isEnabled }
+        try contactAuditCapture(app, "move-04-open-low-3D")
+    }
+
+    func testOriginalTipActualPageStrikeRetractsCueAndNextAimRestores() throws {
+        let app = contactAuditFixture("cueAccessRoom"); defer { app.terminate() }
+        contactAuditMode(app, "3D")
+        contactAuditWait("Address cue visible") { (try? self.contactAuditScene(app)["cueVisible"] as? Bool) == true }
+        try contactAuditCapture(app, "stroke-01-address")
+        app.buttons["dailyClearance.strike"].tap()
+        contactAuditWait("Cue retracts after actual strike") { (try? self.contactAuditScene(app)["cueVisible"] as? Bool) == false }
+        try contactAuditCapture(app, "stroke-02-retracted")
+        let playback = app.buttons["dailyClearance.playback"]
+        contactAuditWait("Actual shot finishes") { playback.isEnabled }
+        try contactAuditCapture(app, "stroke-03-settled")
+        contactAuditWait("Next usable aim restores the cue") {
+            (try? self.contactAuditScene(app)["cueVisible"] as? Bool) == true && app.buttons["dailyClearance.strike"].isEnabled
+        }
+        try contactAuditCapture(app, "stroke-04-next-address")
+    }
+}
+
+extension V52DailyClearanceUITests {
+    /// Capture 2D table-aligned and 3D shot-aligned loupes in the production page.
     func testShotAlignedCloseupAcrossCameraModes() throws {
         XCUIDevice.shared.orientation = .landscapeRight
         for index in [0, 1] {
@@ -23,7 +217,7 @@ extension V52DailyClearanceUITests {
                 if pose == "first-person" { app.buttons["shotCamera.firstPerson"].tap() }
                 settleDailyCamera(app)
                 let captured = expectation(description: "Held loupe \(index) \(pose)")
-                DispatchQueue.global().asyncAfter(deadline: .now() + 2) {
+                DispatchQueue.global().asyncAfter(deadline: .now() + 3.5) {
                     let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
                     attachment.name = "shot-closeup-\(index)-\(pose)-held"
                     attachment.lifetime = .keepAlways
@@ -32,7 +226,7 @@ extension V52DailyClearanceUITests {
                 }
                 let start = wheel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
                 start.press(forDuration: 0.15, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -1)),
-                            withVelocity: .slow, thenHoldForDuration: 4)
+                            withVelocity: .slow, thenHoldForDuration: 5)
                 wait(for: [captured], timeout: 10)
                 XCTAssertTrue(app.descendants(matching: .any)["aimCloseup.hud"].firstMatch
                     .waitForNonExistence(timeout: 3), "Releasing direction input still dismisses the loupe")

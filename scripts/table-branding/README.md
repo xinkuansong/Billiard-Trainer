@@ -1,9 +1,9 @@
-# CuePhys 球桌字标
+# CuePhys 球桌品牌贴花
 
-用户于 2026-11-16 认可 H 布局并要求同步 App 的五种球桌风格。
+用户于2026-11-16认可H桌侧布局，2026-12-06批准V2袋口Logo上下组合并要求替换App正式资源，五桌款共用。
 
 - 从桌外看，每条长边左段 `CuePhys: 台球训练`，右段 `www.cuephys.com`；两短边为品牌文字。
-- 六袋口向外的皮革弧面为 `CuePhys`。中英文统一 ASCII 冒号和一个普通空格。
+- 六袋口向外的皮革弧面为现有Q形Logo在上、`CuePhys`在下。中英文统一 ASCII 冒号和一个普通空格。
 - `layout.json` 保存 H 的投影、尺寸及源模型校验值；`artwork/` 是批准字形的透明遮罩。
 - 源模型坐标为米、Z 向上。输出顶点属于 `Plane_001` 局部坐标；运行时的缩放和轴转换由既有加载器负责。
 
@@ -15,17 +15,21 @@
 /Applications/Blender.app/Contents/MacOS/Blender --background --python scripts/table-branding/build_decals.py
 ```
 
-可在 `--` 后加 `--output /absolute/output/path` 单独复算。脚本校验正式默认 USDZ 的 SHA256，从原三角面裁出贴合表面的字标区域，向外偏移 0.15 mm 防止共面闪烁，不修改源模型。12 个区域共 200 个三角形；运行时合并为一个装饰条节点和六个可点选袋口节点。遮罩为 1024×512 RGBA，分行留边，启用 mipmap。JSON 和 PNG 共 187,577 字节。
+可在 `--` 后加 `--output /absolute/output/path` 单独复算。脚本校验正式默认 USDZ 的 SHA256，从原三角面裁出贴合表面的字标区域，向外偏移 0.15 mm 防止共面闪烁，不修改源模型。19个投影合并为13个区域，共292个三角形；运行时合并为一个装饰条节点、六个可点选袋口节点，以及独立的短库台呢字标节点。遮罩为 1024×1024 RGBA，分行留边，启用 mipmap。JSON 和 PNG 共 247,961 字节。
 
-2026-11-16 独立从正式 USDZ 与本目录源码重建，两个输出 SHA256 均与 App 资产逐字节一致：
+2026-12-06当前正式输出SHA256（袋口V2独立重建一致；后续短库字标复用原图集，旧12区域逐值保持）：
 
-- `TableBrandingMask.png`: `c5cb3e7b888429f728766c59d2b04c1d96708d265804b517ed73163ec7e9d017`
-- `TableBrandingMesh.json`: `8c6035a091fc4405d784f8fc3a15e7de278d57bfe80504ba52103c748b9b0338`
+- `TableBrandingMask.png`: `0925e41566cfd99da5eba81c1510c41269ab5460dfddbb4e43574f64627df0f6`
+- `TableBrandingMesh.json`: `077c4b4f0e1430588d71fd382ab2c5affd6a9375213fd6cdd4497e0e5ce3a7f7`
 
 ## App 接入与验证
 
-`TableAppearance` 在原材质槽捕获后安装 `TableBranding`；换肤只切换字色。经典原木与象牙白蜡木的深色皮革使用浅色袋口文字，其余使用深色。装饰条文字统一深色。移动端使用球桌同源漫反射照明，去掉会冲淡细字的镜面反光。
+`TableAppearance` 在原材质槽捕获后安装 `TableBranding`；换肤只切换字色。经典原木与象牙白蜡木的深色皮革使用浅色墨，炭黑／樱花的浅皮革使用品牌绿，胡桃使用深色墨；持久角色底色优先使用深色墨，清除后恢复桌款色。装饰条文字统一深色。移动端使用球桌同源漫反射照明，去掉会冲淡细字的镜面反光。
 
 字标袋口索引参与既有点选识别；原袋口高亮材质与物理几何保持。`AngleTrainingScene` 在普通 2D 隐藏字标，并从临时俯视副场景排除字标节点。设置页沿用真实共用场景预览。
 
-`CuePhysTests/TableBrandingTests` 验证五桌款、六袋口坐标对应、重复换肤、高亮清除及两种俯视路径，并产生原生 SceneKit 渲染附件。实际设置页/训练页另用 `TableStyleUITests` 验证。验收结果及限制见 `tasks/TABLE-BRANDING-20261116.md`；自动渲染不等于真机性能或用户视觉验收。
+`CuePhysTests/TableBrandingTests` 验证五桌款、六袋口坐标对应、重复换肤、高亮清除及两种俯视路径，并产生原生 SceneKit 渲染附件。实际设置页/训练页另用 `TableStyleUITests` 验证。验收结果及限制见 `tasks/table-logo-20261205/RESULTS.md`；自动渲染不等于真机性能或用户视觉验收。
+
+Logo来源：正式 `BrandLogoMark.imageset/brand.logo-mark.svg`；`artwork/PocketLogo.png`沿用用户已认可V2候选的透明裁切，形状未重画。`layout.json`同时锁定Logo与USDZ哈希。独立复算及桌侧顶点／法线／UV等价证据：`output/table-logo-20261205/integration/asset-verification.json`。
+
+2026-12-06追加：按用户红圈，仅在左短库绿色台呢顶面中央加CuePhys，120×27.01mm，柔和金色#D8B86A、85%不透明度（按用户反馈缩小25%），沿短库方向阅读。该独立节点在普通/旋转2D与临时俯视保留，原桌外品牌仍隐藏。坐标测量与原生证据见`tasks/cloth-wordmark-20261206/RESULTS.md`。

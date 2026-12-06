@@ -248,9 +248,25 @@ final class SixTrainingUnifiedTests: XCTestCase {
         }
     }
 
-    func testAccuracyCloseupOnlyMagnifiesCurrentAimAndClearsOnSuspension() throws {
+    func testAccuracyCloseupOnlyMagnifiesCurrentAimAndClearsOnSuspension() async throws {
         for is3D in [false, true] {
-            try withAccuracyScene(is3D: is3D) { vm in
+            let container = ModelContainerFactory.makeInMemoryContainer()
+            let context = ModelContext(container)
+            let repository = LocalAccuracyPracticeRepository(context: context)
+            let vm = AccuracyPracticeViewModel(is3D: is3D)
+            let wasPremium = vm.limiter.isPremium
+            vm.limiter.isPremium = true
+            defer { vm.suspendTeachingActivity(); vm.limiter.isPremium = wasPremium; withExtendedLifetime(container) {} }
+            vm.attach(repository: repository)
+            vm.start(.init(), prepared: try AccuracyPreparedRound.prepare(.init(), excluding: [], seed: 20261021))
+            try await waitForAccuracy(vm)
+            vm.setupScene(); vm.cameraTransitionBusy = false
+            try await repository.withTrainingWriteAccess {
+                XCTAssertTrue(vm.switchTrainingView(to: is3D))
+            }
+            vm.cameraTransitionBusy = false
+            XCTAssertEqual(vm.is3D, is3D)
+            do {
                 @MainActor func verify() throws -> AimCloseupSnapshot {
                     let snapshot = try XCTUnwrap(vm.closeupSnapshot)
                     let cue = try XCTUnwrap(vm.scene.cueBallNode).position
@@ -284,7 +300,9 @@ final class SixTrainingUnifiedTests: XCTestCase {
                 let draft = vm.record?.draftDirection
                 vm.suspendTeachingActivity(); XCTAssertNil(vm.closeupSnapshot)
                 XCTAssertNil(vm.scene.rootNode.childNode(withName: "accuracy.centerReferenceLine", recursively: true))
-                vm.resumeTeachingActivity(); XCTAssertEqual(try verify(), moved)
+                vm.resumeTeachingActivity()
+                try await waitForAccuracy(vm)
+                XCTAssertEqual(try verify(), moved)
                 XCTAssertEqual(vm.record?.draftDirection, draft)
                 vm.nudgeAim(180); XCTAssertNil(vm.closeupSnapshot)
             }
@@ -310,7 +328,8 @@ final class SixTrainingUnifiedTests: XCTestCase {
     func testAccuracyReplayRestoresTableAndNeverChangesFirstAttempt() async throws {
         for is3D in [false, true] {
             let container = ModelContainerFactory.makeInMemoryContainer()
-            let vm = AccuracyPracticeViewModel(is3D: is3D)
+            var uptime: TimeInterval = 0
+            let vm = AccuracyPracticeViewModel(is3D: is3D, uptime: { uptime })
             let wasPremium = vm.limiter.isPremium
             vm.limiter.isPremium = true
             defer { vm.suspendTeachingActivity(); vm.limiter.isPremium = wasPremium }
@@ -348,6 +367,7 @@ final class SixTrainingUnifiedTests: XCTestCase {
             XCTAssertTrue(vm.isReplaying); XCTAssertFalse(vm.canRetry); XCTAssertFalse(vm.canPlayback)
             XCTAssertEqual(vm.primaryTitle, "停止") // Matches the frozen pre-v78 UI label.
             XCTAssertEqual(vm.scene.currentCameraMode, is3D ? .perspective3D : .topDown2D)
+            uptime += 3600 // Standalone replay must not count as another practice hour.
             vm.stopPlayback()
             XCTAssertFalse(vm.isReplaying); XCTAssertEqual(vm.phase, .result)
             XCTAssertEqual(cue.simdPosition, cuePosition); XCTAssertEqual(target.simdPosition, targetPosition)
@@ -355,6 +375,7 @@ final class SixTrainingUnifiedTests: XCTestCase {
             XCTAssertEqual(cue.opacity, opacity); XCTAssertEqual(cue.simdOrientation.vector, pose)
             XCTAssertEqual(vm.scene.cameraNode.simdTransform, camera)
             XCTAssertEqual(try encoder.encode(vm.record), encoded)
+            XCTAssertEqual(vm.record?.activeSeconds, 0)
             XCTAssertEqual(vm.limiter.remainingToday, quota)
 
             vm.retry(); try await waitForAccuracy(vm); vm.nudgeAim(2); vm.velocity = 2.25
@@ -979,5 +1000,219 @@ final class V79PracticeEntryTests: XCTestCase {
         _ = vm.switchTrainingView(to: true)
         try await waitUntil { !vm.isBusy }
         try await verifyEntry(vm, ready: { !vm.isBusy })
+    }
+}
+
+@MainActor
+final class AccuracyAnswerReviewTests: XCTestCase {
+    private func waitUntil(_ condition: () -> Bool) async throws {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(25))
+        while !condition() {
+            guard ContinuousClock.now < deadline else { XCTFail("Accuracy review did not settle"); throw CancellationError() }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+    }
+    private func assertPoint(_ actual: SCNVector3?, _ expected: TrainingBankPoint,
+                             file: StaticString = #filePath, line: UInt = #line) throws {
+        let actual = try XCTUnwrap(actual, file: file, line: line)
+        XCTAssertEqual(actual.x, expected.x, accuracy: 1e-6, file: file, line: line)
+        XCTAssertEqual(actual.z, expected.z, accuracy: 1e-6, file: file, line: line)
+    }
+    private func fixture(is3D: Bool, outcome: AccuracyShotJudgement.Outcome = .success) async throws
+        -> (AccuracyPracticeViewModel, ModelContainer, LocalAccuracyPracticeRepository, UserDefaults, String) {
+        let suite = "accuracy-review-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let owner = CurrentOwnerContext(defaults: defaults)
+        let repo = LocalAccuracyPracticeRepository(context: container.mainContext, owner: owner, enqueue: { _, _ in })
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let prepared = try AccuracyPreparedRound.prepare(.init(), excluding: [], seed: 311)
+        var record = try AccuracyPracticeRecord(ownerKey: owner.ownerKey, is3D: is3D, configuration: .init(),
+            bankFingerprint: prepared.fingerprint, questions: prepared.questions)
+        record.draftDirection = .init(record.draftDirection.vector.rotatedY(0.08))
+        record.draftVelocity = 1.7
+        let attempt = try record.freezeAttempt(), board = try XCTUnwrap(record.current).board
+        // These fixtures exercise stored-result presentation, not physics qualification.
+        var prediction = ShotPrediction(); prediction.termination = .settled
+        prediction.finalPositions = [ShotInput.cueBallName: SCNVector3(0.2, 0, 0.1), ShotInput.targetBallName: SCNVector3(0.3, 0, 0.2)]
+        prediction.events = [.init(time: 0.1, kind: .ballBall(ballA: ShotInput.cueBallName, ballB: ShotInput.targetBallName))]
+        if outcome == .success || outcome == .scratch || outcome == .wrongPocket {
+            let pocket = outcome == .wrongPocket ? (board.pocketIndex + 1) % 6 : board.pocketIndex
+            prediction.events.append(.init(time: 0.5, kind: .pocket(ball: ShotInput.targetBallName, pocketId: "pocket_\(pocket)")))
+            prediction.pocketedBalls = [ShotInput.targetBallName]
+        }
+        if outcome == .scratch {
+            prediction.events.append(.init(time: 0.6, kind: .pocket(ball: ShotInput.cueBallName, pocketId: "pocket_0")))
+            prediction.pocketedBalls.append(ShotInput.cueBallName)
+        }
+        let result = AccuracyPracticeAttempt.Result(prediction: prediction, pocketIndex: board.pocketIndex)
+        XCTAssertEqual(result.outcome, outcome)
+        XCTAssertTrue(record.accept(result, attemptID: attempt.id))
+        try await repo.withTrainingWriteAccess { try repo.save(record) }
+        let vm = AccuracyPracticeViewModel(is3D: is3D, limiter: limiter)
+        vm.attach(repository: repo); vm.setupScene(); vm.setCameraMode(is3D ? .perspective3D : .topDown2D)
+        vm.cameraTransitionBusy = false
+        return (vm, container, repo, defaults, suite)
+    }
+    func testReviewSettingsPersistShareViewsAndStayPageOnly() throws {
+        let suite = "accuracy-review-settings-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite)); defer { defaults.removePersistentDomain(forName: suite) }
+        let store = TablePreferencesStore(defaults: defaults)
+        XCTAssertEqual(store.snapshot(for: .accuracy2D).accuracyReviewLines, .init())
+        XCTAssertEqual(store.snapshot(for: .accuracy3D).ghostBallStyle, .default)
+        store.setAccuracyReviewLines(.init(aim: false, pocket: true), for: .accuracy3D)
+        store.setGhostBallStyle(.init(ring: true, sphere: true), for: .accuracy2D)
+        _ = store.beginTraining(.accuracy, source3D: true)
+        store.apply(.grid, value: 1)
+        let restored = TablePreferencesStore(defaults: defaults)
+        for page: TablePreferencePage in [.accuracy2D, .accuracy3D] {
+            XCTAssertEqual(restored.snapshot(for: page).accuracyReviewLines, .init(aim: false, pocket: true))
+            XCTAssertEqual(restored.snapshot(for: page).ghostBallStyle, .init(ring: true, sphere: true))
+        }
+        restored.setAccuracyReviewLines(.init(aim: true, pocket: false), for: .dailyClearance)
+        XCTAssertNil(restored.general.accuracyReviewLines)
+        for page: TablePreferencePage in [.dailyClearance, .sceneAiming2D, .bankPractice2D] {
+            XCTAssertNil(restored.snapshot(for: page).accuracyReviewLines)
+        }
+        XCTAssertEqual(restored.snapshot(for: .dailyClearance).ghostBallStyle, .default)
+    }
+    func testRestoredSuccessUsesStandardGeometryAndAllDisplayChoicesInBothViews() async throws {
+        for is3D in [false, true] {
+            let (vm, container, repo, defaults, suite) = try await fixture(is3D: is3D)
+            defer { vm.suspendTeachingActivity(); defaults.removePersistentDomain(forName: suite); withExtendedLifetime(container) {} }
+            let board = try XCTUnwrap(vm.record?.current?.board)
+            let attempt = try XCTUnwrap(vm.record?.currentAttempt)
+            let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
+            let original = try encoder.encode(attempt)
+            XCTAssertTrue(vm.showsStandardAnswer)
+            try assertPoint(vm.scene.cueBallNode?.position, board.cue)
+            try assertPoint(vm.targetNode?.position, board.target)
+            XCTAssertFalse(try XCTUnwrap(vm.targetNode).isHidden)
+            let ghost = try XCTUnwrap(vm.scene.ghostBallNode)
+            let y = vm.scene.surfaceY + BallPhysics.radius
+            let expected = AngleSceneCalculator.ghostBallPosition(targetBall: SCNVector3(board.target.x, y, board.target.z),
+                pocket: SCNVector3(board.effectiveAim.x, y, board.effectiveAim.z), ballRadius: BallPhysics.radius)
+            try assertPoint(ghost.position, .init(expected))
+            XCTAssertEqual(ghost.position.y, y, accuracy: 1e-6)
+            XCTAssertEqual(hypot(ghost.position.x - board.target.x, ghost.position.z - board.target.z), 2 * BallPhysics.radius, accuracy: 1e-6)
+            for style: GhostBallStyle in [.none, .default, .init(ring: false, sphere: true), .init(ring: true, sphere: true)] {
+                for aim in [false, true] { for pocket in [false, true] {
+                    var preferences = TablePreferenceSnapshot()
+                    preferences.ghostBallStyle = style
+                    preferences.accuracyReviewLines = .init(aim: aim, pocket: pocket)
+                    vm.applyReviewPreferences(preferences)
+                    XCTAssertFalse(ghost.isHidden)
+                    XCTAssertTrue(vm.scene.ghostRingNodes.allSatisfy { $0.isHidden == !style.ring })
+                    if style.sphere { XCTAssertFalse(try XCTUnwrap(vm.scene.ghostSphereNode).isHidden) }
+                    else { XCTAssertNotEqual(vm.scene.ghostSphereNode?.isHidden, false) }
+                    XCTAssertEqual(vm.scene.strikeLineNode?.isHidden, !aim)
+                    XCTAssertEqual(vm.scene.pocketLineNode?.isHidden, !pocket)
+                    try assertPoint(ghost.position, .init(expected))
+                    try assertPoint(vm.currentPlayerAim, attempt.direction)
+                    XCTAssertEqual(try encoder.encode(try XCTUnwrap(vm.record?.currentAttempt)), original)
+                } }
+            }
+            XCTAssertEqual(vm.outcomeText, "完成：\(Int(board.angle.rounded()))度")
+            vm.suspendTeachingActivity(); vm.resumeTeachingActivity()
+            try await waitUntil { !vm.isBusy }
+            XCTAssertTrue(vm.showsStandardAnswer); XCTAssertFalse(ghost.isHidden)
+            vm.openSettings(); XCTAssertEqual(vm.phase, .settings)
+            XCTAssertTrue(vm.cancelSettings()); XCTAssertFalse(ghost.isHidden)
+            try await waitUntil { vm.canRetry }
+            vm.retry(); XCTAssertEqual(vm.phase, .aiming); XCTAssertFalse(vm.showsStandardAnswer)
+            XCTAssertTrue(ghost.isHidden); XCTAssertEqual(vm.scene.strikeLineNode?.isHidden, true)
+            XCTAssertEqual(vm.scene.pocketLineNode?.isHidden, true)
+            try assertPoint(vm.currentPlayerAim, attempt.direction)
+            XCTAssertEqual(vm.velocity, Double(attempt.velocity))
+            XCTAssertEqual(vm.tip, attempt.fixedTip)
+            XCTAssertNotNil(vm.scene.rootNode.childNode(withName: "accuracy.aimLine", recursively: false))
+            vm.applyReviewPreferences(.init(ghostBallStyle: .init(ring: true, sphere: true), accuracyReviewLines: .init()))
+            XCTAssertTrue(ghost.isHidden, "Changing settings during retry must not reveal the answer")
+            XCTAssertEqual(try repo.resumable(is3D: is3D)?.currentAttempt?.id, attempt.id)
+        }
+    }
+    func testFailuresKeepFinalStateAndNeverRevealAnswer() async throws {
+        for outcome: AccuracyShotJudgement.Outcome in [.missed, .wrongPocket, .scratch] {
+            let (vm, container, _, defaults, suite) = try await fixture(is3D: false, outcome: outcome)
+            defer { vm.suspendTeachingActivity(); defaults.removePersistentDomain(forName: suite); withExtendedLifetime(container) {} }
+            vm.applyReviewPreferences(.init(ghostBallStyle: .init(ring: true, sphere: true), accuracyReviewLines: .init()))
+            XCTAssertFalse(vm.showsStandardAnswer)
+            XCTAssertEqual(vm.scene.ghostBallNode?.isHidden, true)
+            XCTAssertEqual(vm.scene.strikeLineNode?.isHidden, true)
+            XCTAssertEqual(vm.scene.pocketLineNode?.isHidden, true)
+            XCTAssertEqual(vm.scene.cueBallNode?.position.x, 0.2)
+            XCTAssertEqual(vm.targetNode?.isHidden, outcome != .missed)
+        }
+    }
+    func testRealSuccessfulShotRestoresReviewAndReplayThenLatestRetryInput() async throws {
+        #if DEBUG && targetEnvironment(simulator)
+        let prepared = try AccuracyPreparedRound.prepare(.init(), excluding: [], seed: 311)
+        let fixture = try AccuracyPreparedRound.reviewFixture(replacing: prepared.questions, fingerprint: prepared.fingerprint)
+        for is3D in [false, true] {
+            let suite = "accuracy-review-real-" + UUID().uuidString
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+            let container = ModelContainerFactory.makeInMemoryContainer()
+            let repo = LocalAccuracyPracticeRepository(context: container.mainContext, owner: CurrentOwnerContext(defaults: defaults), enqueue: { _, _ in })
+            let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+            let vm = AccuracyPracticeViewModel(is3D: is3D, limiter: limiter)
+            defer { vm.suspendTeachingActivity(); defaults.removePersistentDomain(forName: suite) }
+            vm.attach(repository: repo); vm.start(.init(), prepared: fixture)
+            try await waitUntil { vm.record != nil && !vm.isBusy }
+            vm.setupScene(); vm.setCameraMode(is3D ? .perspective3D : .topDown2D); vm.cameraTransitionBusy = false
+            let board = fixture.questions[0].board
+            let ghost = AngleSceneCalculator.ghostBallPosition(targetBall: board.target.vector, pocket: board.effectiveAim.vector, ballRadius: BallPhysics.radius)
+            let desired = SCNVector3(ghost.x - board.cue.x, 0, ghost.z - board.cue.z)
+            let current = try XCTUnwrap(vm.currentPlayerAim)
+            // Use the project's XZ rotation convention: positive turns towards +z.
+            let degrees = (atan2(desired.z, desired.x) - atan2(current.z, current.x)) * 180 / .pi
+            vm.nudgeAim(degrees + 0.05); vm.velocity = 1.8
+            try await waitUntil { !vm.isBusy }
+            let player = try XCTUnwrap(vm.currentPlayerAim)
+            let cue = try XCTUnwrap(vm.scene.cueBallNode)
+            cue.eulerAngles = SCNVector3(0.12, 0.34, 0.56)
+            let cueOrientation = cue.simdOrientation.vector
+            vm.applyReviewPreferences(.init(ghostBallStyle: .init(ring: true, sphere: true), accuracyReviewLines: .init()))
+            XCTAssertEqual(vm.scene.ghostBallNode?.isHidden, true)
+            if is3D {
+                _ = try await verifyV79OrdinaryPlayback(vm, strike: vm.strike, settled: { vm.phase == .result })
+            } else {
+                try await verifyV79Formal2DPlayback(vm, strike: vm.strike, playing: { vm.phase == .playing }, settled: { vm.phase == .result })
+            }
+            XCTAssertEqual(vm.record?.currentAttempt?.result?.outcome, .success, vm.outcomeText)
+            XCTAssertTrue(vm.showsStandardAnswer)
+            XCTAssertLessThan(simd_length(cue.simdOrientation.vector - cueOrientation), 1e-6)
+            try assertPoint(vm.scene.cueBallNode?.position, board.cue)
+            try assertPoint(vm.targetNode?.position, board.target)
+            XCTAssertEqual(vm.scene.ghostBallNode?.isHidden, false)
+            let firstID = vm.record?.currentAttempt?.id
+            vm.cameraTransitionBusy = false
+            XCTAssertTrue(vm.canPlayback)
+            vm.replayLastShot(); XCTAssertTrue(vm.isReplaying)
+            XCTAssertEqual(vm.scene.ghostBallNode?.isHidden, true)
+            vm.stopPlayback(); XCTAssertFalse(vm.isReplaying); XCTAssertTrue(vm.showsStandardAnswer)
+            XCTAssertEqual(vm.scene.ghostBallNode?.isHidden, false)
+            try assertPoint(vm.scene.cueBallNode?.position, board.cue)
+            vm.cameraTransitionBusy = false; vm.retry()
+            try assertPoint(vm.currentPlayerAim, .init(player))
+            vm.nudgeAim(25); vm.velocity = 0.7
+            let retryDirection = try XCTUnwrap(vm.currentPlayerAim)
+            try await waitUntil { !vm.isBusy }
+            if is3D {
+                _ = try await verifyV79OrdinaryPlayback(vm, strike: vm.strike, settled: { vm.phase == .result })
+            } else {
+                try await verifyV79Formal2DPlayback(vm, strike: vm.strike, playing: { vm.phase == .playing }, settled: { vm.phase == .result })
+            }
+            XCTAssertFalse(vm.showsStandardAnswer, "The first successful score cannot reveal an answer after a failed retry")
+            XCTAssertEqual(vm.scene.ghostBallNode?.isHidden, true)
+            vm.cameraTransitionBusy = false; vm.retry()
+            try assertPoint(vm.currentPlayerAim, .init(retryDirection))
+            XCTAssertEqual(vm.velocity, Double(Float(0.7)))
+            XCTAssertEqual(vm.record?.currentAttempt?.id, firstID)
+            XCTAssertEqual(vm.record?.successCount, 1)
+            XCTAssertEqual(try repo.resumable(is3D: is3D)?.successCount, 1)
+        }
+        #else
+        throw XCTSkip("The deterministic native UI board is a Debug simulator fixture")
+        #endif
     }
 }

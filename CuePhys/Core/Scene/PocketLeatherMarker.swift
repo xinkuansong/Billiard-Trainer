@@ -64,6 +64,7 @@ final class PocketLeatherMarker: SCNNode {
     required init?(coder: NSCoder) { return nil }
 
     func applyTableStyle(_ selection: TableStyle) {
+        defer { TableBranding.refreshPocketInk(for: self, tableStyle: selection) }
         guard selection != tableStyle else { return }
         // Role variants always derive from the source leather, never the theme tint.
         let materials = originalMaterials.map { selection.leatherMaterial(from: $0) }
@@ -79,6 +80,7 @@ final class PocketLeatherMarker: SCNNode {
         for (key, node) in variants { node.isHidden = key != newStyle }
         cancelSelectionFeedback()
         style = newStyle
+        TableBranding.refreshPocketInk(for: self, tableStyle: tableStyle)
         SCNTransaction.commit()
         if newStyle == .target, confirmsSelection { confirmSelection() }
     }

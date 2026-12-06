@@ -119,14 +119,7 @@ build:
 	  -configuration Debug \
 	  -derivedDataPath $(DERIVED_DATA) \
 	  -destination '$(TEST_DESTINATION)' \
-	  build \
-	  | xcpretty || xcodebuild \
-	    $(PROJECT_FLAG) \
-	    -scheme $(SCHEME) \
-	    -configuration Debug \
-	    -derivedDataPath $(DERIVED_DATA) \
-	    -destination '$(TEST_DESTINATION)' \
-	    build
+	  build
 	@echo "✅ Debug 构建完成"
 
 # Explicit optimized device diagnostic build; does not install or launch tests.

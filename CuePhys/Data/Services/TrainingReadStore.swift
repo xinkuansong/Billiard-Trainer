@@ -286,8 +286,10 @@ actor TrainingReadStoreSession: ModelActor {
         })) }
         return .init(discovered: discovery.added, decoded: values.count, published: published,
             payloadBytes: bytes, discoveryComplete: discovery.complete, pending: count,
-            offMainThread: !Thread.isMainThread)
+            offMainThread: isExecutingOffMainThread())
     }
+
+    private func isExecutingOffMainThread() -> Bool { !Thread.isMainThread }
 
     private func discover(lease: TrainingReadLease, preferredRange: DateInterval?, limit: Int) async throws -> (added: Int, complete: Bool) {
         try await withTransaction(lease: lease) { context in

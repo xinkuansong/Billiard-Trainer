@@ -187,6 +187,16 @@ struct HistoryCalendarView: View {
 
     private var calendarCard: some View {
         VStack(spacing: Spacing.md) {
+            if !monthIsUsable {
+                Text((vm.readMonthError == nil && !readService.preparationFailed) ? "正在加载日历…" : "日历暂时无法更新，请重试")
+                    .font(.btCaption)
+                    .foregroundStyle(.btTextSecondary)
+                    .accessibilityIdentifier("history.calendarStatus")
+            } else if usableMonth?.days.isEmpty == true && usableMonth?.availability.unreadableByDay.isEmpty == true {
+                Text("本月暂无记录")
+                    .font(.btCaption)
+                    .foregroundStyle(.btTextSecondary)
+            }
             weekdayHeader
             calendarGrid
         }
@@ -229,7 +239,6 @@ struct HistoryCalendarView: View {
         return Button {
             if day.isCurrentMonth && !vm.isSelected(day.date) {
                 withAnimation(BTMotion.springPanel) {
-                    vm.resetReadPage()
                     vm.selectedDate = day.date
                 }
             }
@@ -328,7 +337,7 @@ struct HistoryCalendarView: View {
     private var selectedDateTitle: String {
         let fmt = DateFormatter()
         fmt.locale = Locale(identifier: "zh_CN")
-        fmt.dateFormat = "M月d日 EEEE"
+        fmt.dateFormat = "yyyy年M月d日 EEEE"
         return fmt.string(from: vm.selectedDate)
     }
 

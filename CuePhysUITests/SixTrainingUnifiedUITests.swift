@@ -1058,3 +1058,128 @@ final class TableAimBoundaryUITests: XCTestCase {
         shot.name = "aim-boundary-" + (route ?? "daily"); shot.lifetime = .keepAlways; add(shot)
     }
 }
+
+extension SixTrainingUnifiedUITests {
+    func testAccuracyStandardAnswerReview2D() throws { try verifyAccuracyStandardAnswerReview(is3D: false) }
+    func testAccuracyStandardAnswerReview3D() throws { try verifyAccuracyStandardAnswerReview(is3D: true) }
+
+    private func verifyAccuracyStandardAnswerReview(is3D: Bool) throws {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication.launchClean(extraArgs: ["-forcePremium", "-v50.inMemoryStore",
+            "-freeLayout.ephemeral", "-trainingMerge.probe", "-accuracy.answerReviewFixture", "-pro.route=mergeAccuracy"])
+        defer { app.terminate(); XCUIDevice.shared.orientation = .portrait }
+        app.maximizeTrainingTestWindow()
+        func node(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
+        func state() throws -> [String: Any] {
+            let text = try XCTUnwrap(node("accuracy.mergeState").value as? String)
+            return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
+        }
+        func waitFor(_ field: String, _ expected: Bool) {
+            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                (try? state()[field] as? Bool) == expected
+            }, object: app)], timeout: 90), .completed, "Missing \(field)=\(expected); actual \(String(describing: try? state()))")
+        }
+        func menu() { ready(app.buttons["accuracy.more"]); app.buttons["accuracy.more"].tap() }
+        func closeMenu() {
+            // The outside-dismiss surface spans the entire table; use its uncovered left edge.
+            node("accuracy.dismissMenu").coordinate(withNormalizedOffset: .init(dx: 0.03, dy: 0.7)).tap()
+            XCTAssertTrue(node("accuracy.dismissMenu").waitForNonExistence(timeout: 5))
+        }
+        func setLine(_ id: String, _ selected: Bool) {
+            let item = app.buttons[id]
+            XCTAssertTrue(item.waitForExistence(timeout: 5))
+            if (item.value as? String == "已选") != selected { item.tap() }
+            XCTAssertEqual(item.value as? String, selected ? "已选" : "未选")
+        }
+        let label = is3D ? "3D准度" : "2D准度"
+        ready(app.buttons["accuracy.start"]); app.buttons["accuracy.start"].tap()
+        app.selectTrainingView(label)
+        ready(app.buttons["accuracy.strike"])
+        let input = try state()
+        waitFor("standardAnswer", false)
+        waitFor("ghostVisible", false)
+        menu(); setLine("accuracy.aimLine", true); setLine("accuracy.pocketLine", true)
+        let ghost = app.buttons["menu.ghostBall"]
+        XCTAssertTrue(ghost.exists); ghost.tap()
+        ready(app.buttons["menu.ghostBall.none"]); app.buttons["menu.ghostBall.none"].tap()
+        app.buttons["menu.ghostBall.ring"].tap()
+        app.buttons["menu.ghostBall.sphere"].tap()
+        capture(label + "-review-ghost-settings")
+        closeMenu()
+        waitFor("ghostVisible", false); waitFor("answerAimVisible", false); waitFor("answerPocketVisible", false)
+        capture(label + "-before-answer-hidden")
+        ready(app.buttons["accuracy.strike"]); app.buttons["accuracy.strike"].tap()
+        waitFor("standardAnswer", true)
+        let success = try state()
+        XCTAssertTrue((success["outcome"] as? String)?.hasPrefix("完成：") == true)
+        XCTAssertEqual(success["attempts"] as? Int, 1)
+        capture(label + "-success-completion")
+        waitFor("ghostVisible", true); waitFor("answerAimVisible", true); waitFor("answerPocketVisible", true)
+        capture(label + "-success-standard-answer")
+        menu(); setLine("accuracy.aimLine", false); setLine("accuracy.pocketLine", false)
+        capture(label + "-review-line-settings")
+        closeMenu()
+        waitFor("answerAimVisible", false); waitFor("answerPocketVisible", false)
+        capture(label + "-ghost-only")
+        menu(); app.buttons["menu.ghostBall"].tap(); ready(app.buttons["menu.ghostBall.none"])
+        app.buttons["menu.ghostBall.none"].tap()
+        capture(label + "-review-no-ghost-setting")
+        closeMenu()
+        capture(label + "-review-assists-off")
+        menu(); setLine("accuracy.aimLine", true); setLine("accuracy.pocketLine", true)
+        app.buttons["menu.ghostBall"].tap(); ready(app.buttons["menu.ghostBall.ring"])
+        app.buttons["menu.ghostBall.ring"].tap(); closeMenu()
+        waitFor("answerAimVisible", true); waitFor("answerPocketVisible", true)
+        capture(label + "-standard-ring")
+        if min(app.frame.width, app.frame.height) >= 600 {
+            for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
+                XCUIDevice.shared.orientation = orientation
+                let rotated = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                    let frame = app.windows.firstMatch.frame
+                    return orientation == .portrait ? frame.height > frame.width : frame.width > frame.height
+                }, object: app)
+                XCTAssertEqual(XCTWaiter.wait(for: [rotated], timeout: 10), .completed)
+                ready(app.buttons["accuracy.retry"])
+                waitFor("standardAnswer", true); waitFor("answerAimVisible", true); waitFor("answerPocketVisible", true)
+                XCTAssertEqual(try state()["attempts"] as? Int, 1)
+                capture(label + "-review-rotation-" + String(orientation.rawValue))
+            }
+        }
+        XCUIDevice.shared.press(.home); app.activate(); ready(app.buttons["accuracy.retry"])
+        waitFor("standardAnswer", true); waitFor("ghostVisible", true)
+        if is3D {
+            let top = app.buttons["shotCamera.temporaryTopDown"]
+            ready(top); top.tap(); capture(label + "-review-temporary-topdown")
+            top.tap(); ready(app.buttons["accuracy.retry"])
+        }
+        app.selectTrainingView(is3D ? "2D准度" : "3D准度")
+        waitFor("standardAnswer", true); waitFor("answerAimVisible", true)
+        capture(label + "-review-other-view")
+        app.selectTrainingView(label)
+        ready(app.buttons["accuracy.playback"]); app.buttons["accuracy.playback"].tap()
+        waitFor("ghostVisible", false)
+        let stop = app.buttons.matching(NSPredicate(format: "label == %@", "停止")).firstMatch
+        ready(stop); stop.tap(); ready(app.buttons["accuracy.retry"])
+        waitFor("standardAnswer", true); waitFor("ghostVisible", true)
+        capture(label + "-replay-return")
+        XCTAssertTrue(node("accuracy.result").waitForNonExistence(timeout: 6))
+        waitFor("ghostVisible", true)
+        ready(app.buttons["accuracy.retry"]); app.buttons["accuracy.retry"].tap()
+        ready(app.buttons["accuracy.strike"])
+        waitFor("standardAnswer", false); waitFor("ghostVisible", false)
+        waitFor("answerAimVisible", false); waitFor("answerPocketVisible", false); waitFor("playerAimVisible", true)
+        let retry = try state()
+        XCTAssertEqual(try XCTUnwrap(retry["aimX"] as? Double), try XCTUnwrap(input["aimX"] as? Double), accuracy: 1e-6)
+        XCTAssertEqual(try XCTUnwrap(retry["aimZ"] as? Double), try XCTUnwrap(input["aimZ"] as? Double), accuracy: 1e-6)
+        XCTAssertEqual(retry["attempts"] as? Int, 1)
+        capture(label + "-retry-player-aim")
+        app.buttons["accuracy.strike"].tap(); waitFor("standardAnswer", true)
+        XCTAssertEqual(try state()["attempts"] as? Int, 1)
+        capture(label + "-retry-success")
+        ready(app.buttons["accuracy.strike"]); app.buttons["accuracy.strike"].tap()
+        waitFor("standardAnswer", false); waitFor("ghostVisible", false)
+        XCTAssertEqual(try state()["attempts"] as? Int, 1)
+        capture(label + "-next-answer-hidden")
+    }
+}

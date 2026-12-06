@@ -97,8 +97,10 @@ struct AngleHistorySection: View {
     }
 
     private func cohortLabel(_ value: String) -> String {
-        let parts = value.components(separatedBy: " · ")
-        guard parts.count == 3 else { return value }
+        let parts = value.components(separatedBy: " · ").map {
+            $0 == "混合视图" ? "2D+3D" : $0
+        }
+        guard parts.count == 3 else { return parts.joined(separator: " · ") }
         return AngleQuizType(rawValue: parts[0]).displayNameZh + " · "
             + (parts[1] == "legacy" ? "旧版" : "新版") + " · " + parts[2]
     }
@@ -369,6 +371,7 @@ private struct TrendLineChart: View {
 
 // MARK: - Preview
 
+#if DEBUG
 #Preview("Light") {
     NavigationStack {
         ScrollView { AngleHistorySection().padding(Spacing.lg) }
@@ -385,3 +388,4 @@ private struct TrendLineChart: View {
     .trainingReadPreview()
     .preferredColorScheme(.dark)
 }
+#endif
