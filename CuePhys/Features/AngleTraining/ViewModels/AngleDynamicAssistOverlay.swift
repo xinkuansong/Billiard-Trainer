@@ -30,7 +30,7 @@ final class AngleDynamicAssistOverlay {
 
     func attach(to scene: AngleTrainingScene) {
         self.scene = scene
-        scene.rootNode.addChildNode(root)
+        scene.visualizationRootNode.addChildNode(root)
     }
 
     func setVisibility(aim: Bool, pot: Bool) {
@@ -60,20 +60,16 @@ final class AngleDynamicAssistOverlay {
         SCNTransaction.disableActions = true
         defer { SCNTransaction.commit() }
         root.isHidden = false
-        if input != renderedInput {
-            aimRoot.childNodes.forEach { $0.removeFromParentNode() }
-            potRoot.childNodes.forEach { $0.removeFromParentNode() }
-            renderedInput = input
+        guard input != renderedInput else { return }
+        guard let outline = Self.pipeOutline(cue: input.cue, ghost: input.ghost, pocket: input.pocket,
+                                             radius: AngleSceneCalculator.ballRadius) else {
+            root.isHidden = true
+            return
         }
-        guard showsAim || showsPot,
-              let outline = Self.pipeOutline(cue: input.cue, ghost: input.ghost, pocket: input.pocket,
-                                             radius: AngleSceneCalculator.ballRadius) else { return }
-        if showsAim && aimRoot.childNodes.isEmpty {
-            makePipe(outline.aim, direction: input.ghost - input.cue, color: .white, parent: aimRoot, scene: scene)
-        }
-        if showsPot && potRoot.childNodes.isEmpty {
-            makePipe(outline.pot, direction: input.pocket - input.ghost, color: .black, parent: potRoot, scene: scene)
-        }
+        renderedInput = input
+        // Keep the two strips' node identities stable, including while one is hidden.
+        makePipe(outline.aim, direction: input.ghost - input.cue, color: .white, parent: aimRoot, scene: scene)
+        makePipe(outline.pot, direction: input.pocket - input.ghost, color: .black, parent: potRoot, scene: scene)
     }
 
     /// X-Z plane, metres. Both ball-width strips meet at G with a shared miter;
@@ -115,19 +111,27 @@ final class AngleDynamicAssistOverlay {
         guard outline.count >= 3 else { return }
         let v = outline.map { SCNVector3($0) }
         let triangles = (1..<(v.count - 1)).map { [v[0], v[$0], v[$0 + 1]] }
-        if let fill = scene.makeTableFill(triangles: triangles,
-                                          color: color.withAlphaComponent(0.20)) {
-            parent.addChildNode(fill)
-        }
+        let fill = parent.childNode(withName: "pipe.fill", recursively: false) ?? SCNNode()
+        fill.name = "pipe.fill"
+        fill.geometry = scene.makeTableFill(triangles: triangles, color: color.withAlphaComponent(0.20))?.geometry
+        fill.renderingOrder = AngleTrainingScene.TableAssistLayer.fill.rawValue
+        fill.castsShadow = false
+        if fill.parent !== parent { parent.addChildNode(fill) }
+        parent.childNodes.filter { $0 !== fill }.forEach { $0.isHidden = true }
+        var edgeIndex = 0
         let side = simd_normalize(SIMD3(-direction.z, 0, direction.x))
         for i in outline.indices {
             let next = (i + 1) % outline.count
             // Only the two long boundaries are stroked; endpoint/joint caps are open.
             let delta = outline[next] - outline[i]
             guard simd_length(delta) > 0.000001, abs(simd_dot(delta, side)) < 0.000001 else { continue }
-            let edge = scene.addLine(from: v[i], to: v[next], color: color, radius: 0.0005,
-                                     placement: .table, layer: .aiming)
-            parent.addChildNode(edge)
+            let name = "pipe.edge.\(edgeIndex)"
+            let edge = scene.makeTableSegment(from: v[i], to: v[next], color: color, radius: 0.0005,
+                layer: .aiming, reusing: parent.childNode(withName: name, recursively: false))
+            edge.name = name
+            edge.isHidden = false
+            if edge.parent !== parent { parent.addChildNode(edge) }
+            edgeIndex += 1
         }
     }
 

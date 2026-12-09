@@ -283,6 +283,7 @@
 		3CBA9FB492309133F1E937F5 /* SCNVector3+Physics.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB7C43FA8A32B06C7C907F26 /* SCNVector3+Physics.swift */; };
 		3D414B438AA54F54CC2A2AF4 /* ShotAudioPreviewUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B94F9426B8CE024B6A162737 /* ShotAudioPreviewUITests.swift */; };
 		3D4CD6A371909422CE4D9A6D /* TableStyleSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CB8D070F4369D2D48137487 /* TableStyleSelectionView.swift */; };
+		3D62A0C1BD3BDCF7444107B4 /* AngleGridPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00370EE2AFA2918AEDFB10B /* AngleGridPresentationTests.swift */; };
 		3D77A186AD7111F81EB7B809 /* ModelAssetTrial.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9386658D61FA9366E622816 /* ModelAssetTrial.swift */; };
 		3DB3BCA92B965D596FDB15CC /* StartupProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2584DB303A7091653819CBCE /* StartupProgressTests.swift */; };
 		3E4410DE677AB95AF3F96321 /* CueStick.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7672D59F8E07343A1106E55 /* CueStick.swift */; };
@@ -483,6 +484,7 @@
 		6BEF30F8DB2603A8772D094A /* PracticeCoverCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 492573009721FD9D0E119E77 /* PracticeCoverCatalogTests.swift */; };
 		6C3E617B114979670725CD84 /* V49W8CopyContentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F5DE9BBC261975AB86C1A16 /* V49W8CopyContentTests.swift */; };
 		6CB322FA0D7DB6D652D77E43 /* ShareCardImageRendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2FB1C78EDF289ECE108DB42 /* ShareCardImageRendererTests.swift */; };
+		6D66DA4385B0EB6C20CB55BA /* AngleGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2385D8A106F174FEF24D8DA1 /* AngleGrid.swift */; };
 		6DB0874424837595A6DF26CC /* TrainingViewMergeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12CB26D9CAD329A20EB98AE5 /* TrainingViewMergeUITests.swift */; };
 		6E03BEBECB6119C336B12481 /* SubscriptionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B106BB5E72CC757C43524FB /* SubscriptionManager.swift */; };
 		6E0DD17906809C592C2C15E1 /* BankKickSpinSearchEvidenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8AB4D305B269921FDBD4A4C /* BankKickSpinSearchEvidenceTests.swift */; };
@@ -506,6 +508,7 @@
 		74840C915C93EEE17DA1BCC7 /* V49W4CopyEvidenceUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 674927231811D83B27FF9DEE /* V49W4CopyEvidenceUITests.swift */; };
 		7489A12C75770E2ACDD5A888 /* ThreeBallBank.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14D6E54FDD371F8AA9279B98 /* ThreeBallBank.swift */; };
 		74C523B9DD12203EA15653A9 /* DrillBoardBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E1B8E71992857368443A9B0 /* DrillBoardBuilder.swift */; };
+		74FFF16CEF35CDA36DA284E3 /* AngleGridTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 677BDF380B95FD45518FF339 /* AngleGridTests.swift */; };
 		754B0BC246C5838B287F1241 /* SpatialQuizView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D218BC6D4D29F5219EF75D9 /* SpatialQuizView.swift */; };
 		758D57F33FF5A874D39E7953 /* BankPracticeRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C50BA0FBB29DA5F330CD64D /* BankPracticeRecord.swift */; };
 		7596427FE019B021760B1044 /* SixPocketSearchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10EDB05BE4447CED347DF56E /* SixPocketSearchTests.swift */; };
@@ -515,6 +518,7 @@
 		763380D80ED7378C225EBD94 /* DrillTutorialKindResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EC50113D3FA970754199436 /* DrillTutorialKindResolver.swift */; };
 		766664580733BF124B7917CF /* QiuJiSchemaV1.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26A03E4232B157BF1F9A6ADE /* QiuJiSchemaV1.swift */; };
 		768317AC9008EFFC3852E423 /* BTDrillCategoryIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73A90AF258D39C9CC1B97685 /* BTDrillCategoryIcon.swift */; };
+		EB171933693249F998CE93A1 /* BTLibraryCategoryIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = E99D44C62FB69474B1A95E82 /* BTLibraryCategoryIcon.swift */; };
 		76BC22F021570D3BC813BAFD /* TrainingOverviewRead.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49002873DBC7E640EB9E209F /* TrainingOverviewRead.swift */; };
 		77346CCAFD386529B651C43B /* SixPocketV5VideoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0313006BDCB24EF047AE5356 /* SixPocketV5VideoTests.swift */; };
 		7761D37F8D0E071FDB95D6A8 /* BankKickManualSolveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5598645D57F8CFFEB1664E74 /* BankKickManualSolveTests.swift */; };
@@ -525,6 +529,7 @@
 		7949B5AEB93CE7B44E921FDE /* PositionSolverOptimizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D04FFCF0014C59634EA55CA7 /* PositionSolverOptimizationTests.swift */; };
 		79BAB879A1FB88F93CCA31A1 /* bank-practice-bank.json in Resources */ = {isa = PBXBuildFile; fileRef = CF2BDE032BAAA87C4B10DB0B /* bank-practice-bank.json */; };
 		79F5D21EA1A7DDB45FB99B22 /* ReachabilityVizTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD2A3462013C7B889E61C683 /* ReachabilityVizTests.swift */; };
+		7A794FF10160054F27CBCA41 /* AngleGridInteractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44585F81F829E725109540AF /* AngleGridInteractionTests.swift */; };
 		7AEE7902CD9E6E151E8EB540 /* AngleSessionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6142F02CFD249EB2F9DB3F26 /* AngleSessionDetailView.swift */; };
 		7B47D57D960A1AD9593C20F4 /* V29W6HistoryStatisticsKindTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 811C4ADC2A4A14A440D92E7D /* V29W6HistoryStatisticsKindTests.swift */; };
 		7BF90C83026329C484C05744 /* RestTimerLiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03519721E61BD6A857AB584B /* RestTimerLiveActivityManager.swift */; };
@@ -853,6 +858,7 @@
 		C824EEEE036CEEF8972DE210 /* Room_walnut_floor.usdz in Resources */ = {isa = PBXBuildFile; fileRef = C5A3A5DD484333B51E80DCE5 /* Room_walnut_floor.usdz */; };
 		C8478AD55BD44A185C76C33A /* BankPracticeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF96C6A0B1A22828A2889F05 /* BankPracticeViewModel.swift */; };
 		C89C5107B63418B00253919D /* V54ScheduleDomainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC26D1FF2277A4AF4748F289 /* V54ScheduleDomainTests.swift */; };
+		C8BF0DFC7BCAEF9A7F0C4C43 /* AngleGridUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7380CCBD680EBCFA47C68A3 /* AngleGridUITests.swift */; };
 		C8D541131800D5A837D51991 /* ShotIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DB9A9C9EE519C860400FFAF /* ShotIntent.swift */; };
 		C909A4FC04B65F13705A0DC0 /* BallExtractionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77D8D9555FA9A30D34D2F4F3 /* BallExtractionView.swift */; };
 		C9C899B82687402CD91EA409 /* PhysicsEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ECA22F38F2E69969BBD6A25 /* PhysicsEvent.swift */; };
@@ -1282,6 +1288,7 @@
 		23380025FCED4C4C49C1D2B5 /* TrainingReadCommit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingReadCommit.swift; sourceTree = "<group>"; };
 		2380431B589FFC83F62690BE /* ManualTrainingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManualTrainingView.swift; sourceTree = "<group>"; };
 		23835F2DB903F62B48D9FA04 /* RenderQualityV62Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderQualityV62Tests.swift; sourceTree = "<group>"; };
+		2385D8A106F174FEF24D8DA1 /* AngleGrid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AngleGrid.swift; sourceTree = "<group>"; };
 		23B13251FEFC28A4A1A5BCAB /* OwnerProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnerProfileStore.swift; sourceTree = "<group>"; };
 		23DA0D6EF70BBBB7A2B02EFA /* ClothPreview_green.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ClothPreview_green.png; sourceTree = "<group>"; };
 		23ED1017516CBF3EA024C53F /* ATeachingStandardsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ATeachingStandardsUITests.swift; sourceTree = "<group>"; };
@@ -1444,6 +1451,7 @@
 		43F1EEFF27C720EF38BDEF36 /* V21W4BakeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V21W4BakeTests.swift; sourceTree = "<group>"; };
 		4408C24F2017CD8056E69318 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		4444F27387DFD43FF1D4BD97 /* ShotSoundBank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShotSoundBank.swift; sourceTree = "<group>"; };
+		44585F81F829E725109540AF /* AngleGridInteractionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AngleGridInteractionTests.swift; sourceTree = "<group>"; };
 		448118A4E619DF94E8109FBE /* TrainingUtilitiesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingUtilitiesTests.swift; sourceTree = "<group>"; };
 		451D51CAA627D3EC68121441 /* SeparationAngleAtlasViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeparationAngleAtlasViewModel.swift; sourceTree = "<group>"; };
 		458BDBBE987E925274834FC4 /* Drills */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Drills; path = CuePhys/Resources/Drills; sourceTree = SOURCE_ROOT; };
@@ -1600,6 +1608,7 @@
 		6736D753FE287AC323835D04 /* SequencePerspectiveFitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SequencePerspectiveFitTests.swift; sourceTree = "<group>"; };
 		674927231811D83B27FF9DEE /* V49W4CopyEvidenceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V49W4CopyEvidenceUITests.swift; sourceTree = "<group>"; };
 		674F6DFAC639FAE95865A2A9 /* W2_DarkQuizNavChromeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = W2_DarkQuizNavChromeUITests.swift; sourceTree = "<group>"; };
+		677BDF380B95FD45518FF339 /* AngleGridTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AngleGridTests.swift; sourceTree = "<group>"; };
 		67F1E289A57D788B41B15AF2 /* AngleSaveErrorBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AngleSaveErrorBanner.swift; sourceTree = "<group>"; };
 		6873183E81981221494D9848 /* TrainingViewMergeStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingViewMergeStateTests.swift; sourceTree = "<group>"; };
 		68878BD1CADA2B64D2DF1A36 /* ScreenshotTourUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotTourUITests.swift; sourceTree = "<group>"; };
@@ -1649,6 +1658,7 @@
 		739A7B093AF1FEA8842BD3AC /* PocketLeatherIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketLeatherIntegrationTests.swift; sourceTree = "<group>"; };
 		739A98FA195F83BCBFBB6A91 /* countdown.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = countdown.wav; sourceTree = "<group>"; };
 		73A90AF258D39C9CC1B97685 /* BTDrillCategoryIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BTDrillCategoryIcon.swift; sourceTree = "<group>"; };
+		E99D44C62FB69474B1A95E82 /* BTLibraryCategoryIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BTLibraryCategoryIcon.swift; sourceTree = "<group>"; };
 		73AB4CED31CFBCC2A2855905 /* AimCloseupBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AimCloseupBuilder.swift; sourceTree = "<group>"; };
 		73D1DB4237FDA3C510CCEAD7 /* V49W13CopyEvidenceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V49W13CopyEvidenceUITests.swift; sourceTree = "<group>"; };
 		73E7EEDC55BAE2B387941697 /* TrainingReadPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingReadPreview.swift; sourceTree = "<group>"; };
@@ -1910,6 +1920,7 @@
 		AF9E5CB2B8257137FF424EC9 /* walnut_floor.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = walnut_floor.png; sourceTree = "<group>"; };
 		AFB3E34BE1DECB0E40ECFCE5 /* DefenseBankModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefenseBankModels.swift; sourceTree = "<group>"; };
 		AFCEAE6F40EACCB41BF32A23 /* ThreeBallQuestion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeBallQuestion.swift; sourceTree = "<group>"; };
+		B00370EE2AFA2918AEDFB10B /* AngleGridPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AngleGridPresentationTests.swift; sourceTree = "<group>"; };
 		B0051006A90EAB4EFAF7660E /* TheoryCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TheoryCatalogTests.swift; sourceTree = "<group>"; };
 		B015DD2A067E0BC0B4B68D70 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		B053F0B5E6FE5E3FA159D125 /* V22W4ScreenshotUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = V22W4ScreenshotUITests.swift; sourceTree = "<group>"; };
@@ -2005,6 +2016,7 @@
 		C620196DD54EF3069EE980A6 /* X3_BreakFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = X3_BreakFlowUITests.swift; sourceTree = "<group>"; };
 		C6EEDDE4F620EDC3C9206D5A /* SiluTrainerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiluTrainerView.swift; sourceTree = "<group>"; };
 		C71294149207D3156CBD2BA7 /* SceneTrainingRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneTrainingRulesTests.swift; sourceTree = "<group>"; };
+		C7380CCBD680EBCFA47C68A3 /* AngleGridUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AngleGridUITests.swift; sourceTree = "<group>"; };
 		C7780F32F48421BEFC05A4B9 /* DrillTutorialView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrillTutorialView.swift; sourceTree = "<group>"; };
 		C78E40BC4273263DCB416108 /* DailyPositionScoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPositionScoring.swift; sourceTree = "<group>"; };
 		C7CBECD5714CC53038277695 /* SixPocketTwoShotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixPocketTwoShotTests.swift; sourceTree = "<group>"; };
@@ -2798,6 +2810,7 @@
 				BF2B7A8E933E50FDC88708B9 /* AimingCorrectionZ2UITests.swift */,
 				B5826C1238C3354D926E7F21 /* AimingCorrectionZ3UITests.swift */,
 				337FD9DBC760BF1FEA1E95C4 /* AngleDynamicAssistUITests.swift */,
+				C7380CCBD680EBCFA47C68A3 /* AngleGridUITests.swift */,
 				23ED1017516CBF3EA024C53F /* ATeachingStandardsUITests.swift */,
 				B38342DA952B866754972641 /* B1_ManualFormationUITests.swift */,
 				20C96C2D035ED0D105DB4F3C /* BallStickerUITests.swift */,
@@ -3005,6 +3018,7 @@
 				ED0F51C092BF67C515D168DA /* AtmosphereCatalog.swift */,
 				5B40F0C61FB3DA9E3CB1BA9F /* BTBrandLogo.swift */,
 				73A90AF258D39C9CC1B97685 /* BTDrillCategoryIcon.swift */,
+				E99D44C62FB69474B1A95E82 /* BTLibraryCategoryIcon.swift */,
 				B7E3EB8DE0DCAB7CE6CB5318 /* BTLogoMark.swift */,
 				8A2B6BDB21E985FB4EE5E116 /* BTMotion.swift */,
 				B0FC4BA1C5B9212B63F8F811 /* BTThumbnailFrame.swift */,
@@ -3387,6 +3401,7 @@
 			isa = PBXGroup;
 			children = (
 				0097CE98159AC4D14FC5C9E0 /* AimingCameraConfig.swift */,
+				2385D8A106F174FEF24D8DA1 /* AngleGrid.swift */,
 				378B740E8AAA039F54FCB3A8 /* AngleSceneCalculator.swift */,
 				4FDE378F87E95C1B6976E66D /* AngleSceneView.swift */,
 				0C135E2C051EF32E2DD1C05C /* AngleTrainingScene.swift */,
@@ -3642,6 +3657,9 @@
 				3F1CB5ED60DC11402A132220 /* AnalyticAimParityTests.swift */,
 				EAE13DFF20F8AB145F0D08D6 /* AnalyticRolloutParityTests.swift */,
 				0DFDC130A197CF76BCC6E7C9 /* AngleDynamicAssistTests.swift */,
+				44585F81F829E725109540AF /* AngleGridInteractionTests.swift */,
+				B00370EE2AFA2918AEDFB10B /* AngleGridPresentationTests.swift */,
+				677BDF380B95FD45518FF339 /* AngleGridTests.swift */,
 				DB8B470BF0917508A98D10CB /* AnglePredictionGeometryTests.swift */,
 				1899430589A0AA1BDD652DD7 /* AngleQuizTypeFilterTests.swift */,
 				74FADE353DEB6E0B2DE31F3D /* AngleResultSaveFailureTests.swift */,
@@ -4358,6 +4376,7 @@
 				0B2343243CC3222F7D660895 /* AngleDynamicAssistOverlay.swift in Sources */,
 				142E906E9C839F63C74704A7 /* AngleDynamicView.swift in Sources */,
 				63E3342FB5444F85FBA3081D /* AngleDynamicViewModel.swift in Sources */,
+				6D66DA4385B0EB6C20CB55BA /* AngleGrid.swift in Sources */,
 				D2203E8D21B4D86399420C91 /* AngleHistorySection.swift in Sources */,
 				83D9A70CA5B1CB8A33AC1728 /* AngleHistoryViewModel.swift in Sources */,
 				EC1EFCE8C98CF950855A733A /* AngleHomeView.swift in Sources */,
@@ -4395,6 +4414,7 @@
 				808509E4E668EFC8068025EF /* BTDailyLimitGate.swift in Sources */,
 				411705201C5F0625FA1044BA /* BTDrillCard.swift in Sources */,
 				768317AC9008EFFC3852E423 /* BTDrillCategoryIcon.swift in Sources */,
+				EB171933693249F998CE93A1 /* BTLibraryCategoryIcon.swift in Sources */,
 				BB9BBBD86DC3FED074A1E9AF /* BTDrillPreviewPlayer.swift in Sources */,
 				F912C4CD1352E71FA047BE94 /* BTEmptyState.swift in Sources */,
 				4FD9551A40225B0D38E72346 /* BTEraserButton.swift in Sources */,
@@ -4892,6 +4912,9 @@
 				B3E8DAE86B09C2C7A211B728 /* AnalyticAimParityTests.swift in Sources */,
 				41AC4BDC847C0D318BC4F143 /* AnalyticRolloutParityTests.swift in Sources */,
 				BF0A45B3493E6357C4E9F6A2 /* AngleDynamicAssistTests.swift in Sources */,
+				7A794FF10160054F27CBCA41 /* AngleGridInteractionTests.swift in Sources */,
+				3D62A0C1BD3BDCF7444107B4 /* AngleGridPresentationTests.swift in Sources */,
+				74FFF16CEF35CDA36DA284E3 /* AngleGridTests.swift in Sources */,
 				16B277AD17B2CA8AA1832BE5 /* AnglePredictionGeometryTests.swift in Sources */,
 				740A8DF7197A7320C5DCFB90 /* AngleQuizTypeFilterTests.swift in Sources */,
 				302E9EE0D1A89F0FC991C8A5 /* AngleResultSaveFailureTests.swift in Sources */,
@@ -5187,6 +5210,7 @@
 				B9BB47AFB20045639B76E6A6 /* AimingCorrectionZ2UITests.swift in Sources */,
 				802A77FF8E7B8944238B038F /* AimingCorrectionZ3UITests.swift in Sources */,
 				6AB009169633B6E928E9C12C /* AngleDynamicAssistUITests.swift in Sources */,
+				C8BF0DFC7BCAEF9A7F0C4C43 /* AngleGridUITests.swift in Sources */,
 				ABC12947F811CA9E04C401B4 /* B1_ManualFormationUITests.swift in Sources */,
 				8557BF77DB26450FEAECD1B2 /* BallStickerUITests.swift in Sources */,
 				C5D49A8FAD8F46E396260F4E /* BankPracticeUITests.swift in Sources */,

@@ -443,6 +443,8 @@ CoverPalette.Glyph.goldOpacity        // 0.62
 Font.btCoverWatermark                 // 56pt
 Font.btCoverWatermark(size: 96)       // 训练列表海报
 BTPlanCover(planId: ..., targetLevel: ..., issueNumber: ..., mode: .list) // 或 .hero
+// 2026-12-07 封面方案v11：hero容器宽高比>2用独立3:1 Hero图，其余用4:3主图。
+// 70主图+12Hero原生同配方；中性遮罩0.08，Dark沿用+0.02，felt母题仍0.12。
 // v46 DR-080：卡面走 AtmosphereCatalog.image / CoverArtKey，showsColorWash=false
 // Tab 矮顶带仍 AtmosphereKey.felt* + 色罩；自定义模版 hash templatePool（12）
 
@@ -460,6 +462,8 @@ view.btThumbnailFrame(
 - 禁止为封面色板发明 Dark 专用变体；禁止按卡硬写 RGB 绕过阶梯
 
 ## 九-d、共享表层语法与练习混合封面（DR-045 / v28）
+
+**DR-497（2026-12-08，分类图标现行）**：动作库和练习页的侧栏及分类标题共用`BTLibraryCategoryIcon(symbol:isSelected:)`，22pt模板矢量；未选中btTextSecondary，选中/标题btPrimary，选中只变色、不填充、不含金色。同名基础/准度/走位/全部用同一symbol。12张SVG源于用户批准对照稿；新增或修改图形需按实际小尺寸核对。旧BTDrillCategoryIcon在统计页的消费保持；不将本次范围扩展为全App换图标。来源与验证见`tasks/library-icons-20261208/RESULTS.md`。
 
 ```swift
 BTContentGridCard(title:subtitle:coverAspectRatio:) { cover }

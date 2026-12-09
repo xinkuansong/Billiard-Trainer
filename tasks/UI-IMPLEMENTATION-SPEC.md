@@ -1,3 +1,9 @@
+<!-- Changelog 2026-12-08 DR-498：角度与瞄准多球只给选中目标显示瞄准线/进球线名，其他目标保留角度和全部辅助；单球不变，无新增开关。见table-page-adaptation/ANGLE-SELECTED-LINE-LABELS-20261208.md。 -->
+<!-- Changelog 2026-12-08 DR-497：动作库/练习页侧栏与分类标题统一12个模板矢量、22pt、灰/绿两态仅变色；新BTLibraryCategoryIcon共用，统计页旧图标保持。见library-icons-20261208/RESULTS.md。 -->
+<!-- Changelog 2026-12-08 FL-337：多目标辅助图归属/裁剪/节点复用返工；角度去球号，模式改是/否；压力用例逐目标验证辅助实际可见。当前验证见table-page-adaptation/ANGLE-MULTI-CRASH-20261208.md。 -->
+<!-- Changelog 2026-12-08 动作库分类说明：八类标题接入现有BTLibrarySectionHeader.caption，与练习页同字体/颜色/间距及单行省略行为；共享组件API不变。验证见library-captions-20261208/RESULTS.md。 -->
+<!-- Changelog 2026-12-07 动作缩略图光影：生成器按已认可样图使用精讲liveReference；动作库／计划继续共享PNG、原尺寸与底部渐变，组件API不变。全量接入验证见thumbnail-lighting-20261207/IMPLEMENTATION.md。 -->
+<!-- Changelog 2026-12-07 封面方案v11：70主图及12详情横图原生化；按hero实际比例选图，中性遮罩统一0.08，Dark+0.02；B12两设备浅深色真实页面内部验收完成，详见该批报告。 -->
 <!-- Changelog 2026-12-06 DR-403 r3：我的页八个菜单图标统一medium SF Symbols与同色浅圆底；列表皇冠简化，顶部冠球保留。BTIconBadge新增可选backgroundColor默认nil，其他消费者不变。见profile-icons-20261206/RESULTS.md。 -->
 <!-- Changelog 2026-12-06 FL-335：头像配色构建通过，原两条资料UI分别存图权限/游客性别状态失败；同产物女性浅深补查2/2，仅所测状态可判通过。 -->
 <!-- Changelog 2026-12-06 FL-334：btFavorite补齐ShapeStyle转发；parse不代表类型检查，r2失败及r3重新构建见gender-colors-20261206/RESULTS.md。 -->
@@ -574,7 +580,7 @@ struct BTLevelBadge: View {
 | 分区阶梯 | **每区独立** `ZoneLadder`（B/S 起终点）；练区 topB 地板 ≥0.62 防泥褐；解区 topB 起点 ≤0.36 |
 
 **训练计划封面（DR-081：去叠字）**：
-- `BTPlanCover(planId:targetLevel:issueNumber:mode:)`：`planId` 经 `AtmosphereCatalog.image(forPlanId:)` 取独立静物图（`CoverArtKey`），缺图回退渐变；`targetLevel` 只供回退渐变色，**禁止**再当卡面彩色罩（DR-080 / v46）。
+- `BTPlanCover(planId:targetLevel:issueNumber:mode:)`：`planId` 经 `AtmosphereCatalog.planImageName` 取原生海报；列表和窄详情用4:3主图，hero容器宽高比>2用该计划独立3:1 `Hero` 图，详情高度仍280pt。70主图资源键、12模板UUID映射和未知计划feltEntry回退保持。新版82图中性遮罩0.08、Dark沿用+0.02，felt母题仍0.12；禁止卡面彩色罩。来源：2026-12-07封面方案v11/B12，验证以该批报告为准。
 - **禁止**再叠主题水印（入门 / 准度 / 控力等）。列表态保留「第 N 期」。识别靠卡下 `BTContentGridCard` 标题。`PlanCoverLabel` 仅作数据映射，不上屏。
 - 练习网格：静物 + 左上分组 01 编号 + Pro 徽标；禁止两字水印 / 类型 chip。
 - **v57 / DR-087 动作卡计次**：`BTDrillGridCard(practiceCount: Int = 0)`；正数彩色勾选胶囊“已练 N 次”位于卡片底部元信息行右侧，与右内边距对齐；类型标签在左，0不显示，完整次数保留AX标签。口径为当前owner的已保存独立DrillEntry.id，同场重复动作的不同条目分别计次。动作库菜单移除“已完成”；详情可用态加入训练采用primary，保持真实sheet/保存行为。覆盖DR-077封面右下已练标记。

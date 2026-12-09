@@ -375,6 +375,27 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     private var strikeContinuationNode: SCNNode?
     /// Opt-in for the interactive angle diagram; quiz/export consumers retain their contract.
     var usesAdaptiveDiagramLabels = false
+    /// Angle comparison layers own only diagram nodes; never a second table, camera or ball set.
+    var additionalTargetDiagrams: [String: AngleTrainingScene] = [:]
+    // Extra diagrams are calculation/rendering helpers, never separate scene owners.
+    // Their nodes stay in this host-owned container for their entire lifetime.
+    private var additionalDiagramRoot: SCNNode?
+    private weak var diagramSurfaceHost: AngleTrainingScene?
+    var visualizationRootNode: SCNNode { additionalDiagramRoot ?? rootNode }
+
+    func makeAdditionalTargetDiagram(number: Int?, root: SCNNode) -> AngleTrainingScene {
+        let diagram = AngleTrainingScene(trajectoryWidths: trajectoryWidths)
+        diagram.additionalDiagramRoot = root
+        diagram.diagramSurfaceHost = self
+        diagram.mobileRendering = mobileRendering
+        diagram.surfaceY = surfaceY
+        diagram.usesAdaptiveDiagramLabels = true
+        diagram.setCurrentTargetNumber(number)
+        diagram.ghostBallStyle = ghostBallStyle
+        diagram.setupVisualizationNodes()
+        return diagram
+    }
+
     private(set) var diagramShowsLineLabels = true
     private var diagramShowsStrikeLine = true
     private var diagramShowsPocketLine = true
@@ -392,9 +413,13 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     private var angleValueFlatYaw: Float = 0
     private var inlineLineLabels: [(node: SCNNode, flatYaw: Float)] = []
     private(set) var perpLineNode: SCNNode?
-    /// 4x8 台面网格叠加（条 16）：`setTableGridVisible` 懒建。
+    /// Default consumers retain 4×8; the angle page explicitly opts into finer rendering.
     private var tableGridNode: SCNNode?
     private var tableGridNeedsRebuild = true
+    private(set) var tableGridDensity: AngleGridDensity = .coarse
+    private(set) var gridPresentationRevision: UInt64 = 0
+    private var gridCandidateNode: SCNNode?
+    private(set) var gridCandidatePosition: SCNVector3?
 
     /// Only stationary, prepared table parts can cross a page boundary.
     /// All balls, cameras, callbacks, overlays and physics remain scene-owned.
@@ -463,6 +488,8 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         // pipeline rather than treating its currently attached table as idle.
         if tableNode != nil { reusableTable = nil }
         reusedPreparedTable = false
+        tableGridNeedsRebuild = true
+        showGridCandidate(at: nil)
         isSettingUpScene = true
         probeRequestGeneration &+= 1
         pendingProbeInputs = nil
@@ -616,6 +643,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         idealObjectGeometryLine = nil
         freeAimPreviewGeometryLine = nil
         tableGridNeedsRebuild = true
+        showGridCandidate(at: nil)
         assistSurfaceFailed = false
         modelCueStickNode = model.cueStickNode
 
@@ -2029,6 +2057,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     private var assistSurfaceFailed = false
 
     private func loadedAssistSurface() -> TableAssistSurface? {
+        if let diagramSurfaceHost { return diagramSurfaceHost.loadedAssistSurface() }
         if assistSurface == nil && !assistSurfaceFailed {
             do { assistSurface = try TableAssistSurface.load(from: self) }
             catch {
@@ -2088,7 +2117,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         }
         guard !vertices.isEmpty else { return }
         let node=makeTableAssistNode(vertices:vertices,color:color,layer:.route)
-        rootNode.addChildNode(node)
+        visualizationRootNode.addChildNode(node)
         nodes.append(node)
     }
 
@@ -2120,7 +2149,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         return node
     }
 
-    private func makeTableSegment(from start: SCNVector3, to end: SCNVector3,
+    func makeTableSegment(from start: SCNVector3, to end: SCNVector3,
                                   color: UIColor, radius: Float, layer: TableAssistLayer = .route,
                                   reusing node: SCNNode? = nil) -> SCNNode {
         guard let surface = loadedAssistSurface() else {
@@ -2145,7 +2174,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
                  placement: AssistLinePlacement = .spatial, layer: TableAssistLayer = .route) -> SCNNode {
         if placement == .table {
             let node = makeTableSegment(from: start, to: end, color: color, radius: radius, layer: layer)
-            rootNode.addChildNode(node)
+            visualizationRootNode.addChildNode(node)
             return node
         }
         let dx = end.x - start.x
@@ -2171,7 +2200,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
                   up: rootNode.worldUp,
                   localFront: SCNVector3(0, 1, 0))
 
-        rootNode.addChildNode(node)
+        visualizationRootNode.addChildNode(node)
         return node
     }
 
@@ -2230,7 +2259,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         } else if tableSurface != nil {
             reusable?.geometry = nil
         }
-        if parent.parent !== rootNode { rootNode.addChildNode(parent) }
+        if parent.parent !== visualizationRootNode { visualizationRootNode.addChildNode(parent) }
         return parent
     }
 
@@ -2633,13 +2662,21 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     /// 虚线纹理一周期对应的世界长度（米）。
     static let dashStripePeriod: Float = TrajectoryStyle.mainDash + TrajectoryStyle.mainGap
 
-    // MARK: - 4x8 台面网格（条 16）
+    // MARK: - Table reference grid
 
-    /// 显隐 4x8 台面网格：短边 4 等分（3 条纵长线）+ 长边 8 等分（7 条横线），
-    /// 白色低透明细线贴台呢，教学定位参考。首次开启时懒建，此后仅切换 isHidden。
+    func setTableGridDensity(_ density: AngleGridDensity) {
+        guard tableGridDensity != density else { return }
+        let visible = tableGridNode?.isHidden == false
+        tableGridDensity = density
+        tableGridNeedsRebuild = true
+        setTableGridVisible(visible)
+        gridPresentationRevision &+= 1
+    }
+
+    /// Legacy callers change visibility only; they never reset a page's density.
     func setTableGridVisible(_ visible: Bool) {
-        let y = surfaceY
         if let grid = tableGridNode, !tableGridNeedsRebuild {
+            if grid.isHidden == visible { gridPresentationRevision &+= 1 }
             grid.isHidden = !visible
             return
         }
@@ -2648,26 +2685,55 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         guard visible else { return }
         let grid = SCNNode()
         grid.name = "tableGrid"
+        let y = surfaceY
         let halfL = AngleSceneCalculator.innerLength / 2
         let halfW = AngleSceneCalculator.innerWidth / 2
-        func addLine(from a: SCNVector3, to b: SCNVector3) {
-            grid.addChildNode(makeTableSegment(from: a, to: b,
-                                               color: UIColor.white.withAlphaComponent(0.55), radius: 0.0011, layer: .reference))
+        let density = tableGridDensity
+        func addLine(from a: SCNVector3, to b: SCNVector3, index: Int, axis: String) {
+            let major = density == .coarse || index.isMultiple(of: 2)
+            let line = makeTableSegment(from: a, to: b,
+                color: UIColor.white.withAlphaComponent(major ? 0.55 : 0.45),
+                radius: 0.0011, layer: .reference)
+            line.name = "grid.\(major ? "major" : "minor").\(axis).\(index)"
+            grid.addChildNode(line)
         }
-        // 长边 8 等分 → 7 条横线（垂直长轴）。
-        for i in 1..<8 {
-            let x = -halfL + AngleSceneCalculator.innerLength * Float(i) / 8
-            addLine(from: SCNVector3(x, y, -halfW), to: SCNVector3(x, y, halfW))
+        for i in 1..<density.columns {
+            let x = -halfL + Float(i) * density.step
+            addLine(from: SCNVector3(x, y, -halfW), to: SCNVector3(x, y, halfW), index: i, axis: "x")
         }
-        // 短边 4 等分 → 3 条纵线（沿长轴）。
-        for i in 1..<4 {
-            let z = -halfW + AngleSceneCalculator.innerWidth * Float(i) / 4
-            addLine(from: SCNVector3(-halfL, y, z), to: SCNVector3(halfL, y, z))
+        for j in 1..<density.rows {
+            let z = -halfW + Float(j) * density.step
+            addLine(from: SCNVector3(-halfL, y, z), to: SCNVector3(halfL, y, z), index: j, axis: "z")
         }
-
         rootNode.addChildNode(grid)
         tableGridNode = grid
         tableGridNeedsRebuild = false
+        gridPresentationRevision &+= 1
+    }
+
+    /// Actual legal ball centre, independent of grid visibility and without a physics body.
+    func showGridCandidate(at position: SCNVector3?) {
+        if let old = gridCandidatePosition, let position,
+           old.x == position.x, old.y == position.y, old.z == position.z { return }
+        if gridCandidatePosition == nil && position == nil { return }
+        gridCandidateNode?.removeFromParentNode()
+        gridCandidateNode = nil
+        gridCandidatePosition = position
+        gridPresentationRevision &+= 1
+        guard let position else { return }
+        let marker = SCNNode()
+        marker.name = "angleGridCandidate"
+        let radius = AngleSceneCalculator.ballRadius + 0.006
+        for index in 0..<24 {
+            let a = Float(index) / 24 * 2 * Float.pi
+            let b = (Float(index) + 0.65) / 24 * 2 * Float.pi
+            marker.addChildNode(makeTableSegment(
+                from: SCNVector3(position.x + cos(a) * radius, surfaceY, position.z + sin(a) * radius),
+                to: SCNVector3(position.x + cos(b) * radius, surfaceY, position.z + sin(b) * radius),
+                color: TrajectoryStyle.ghostColor, radius: 0.0011, layer: .reference))
+        }
+        rootNode.addChildNode(marker)
+        gridCandidateNode = marker
     }
 
     private var usesTrainingAssistStyle = false
@@ -2726,7 +2792,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
 
         ghost.isHidden = true
         ghost.name = "ghostBall"
-        rootNode.addChildNode(ghost)
+        visualizationRootNode.addChildNode(ghost)
         ghostBallNode = ghost
         ghostRingNodes = ghost.childNodes
         ghostRingBaseY = ghostRingNodes.map { $0.position.y }
@@ -2748,7 +2814,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         pl.castsShadow = false
         pl.isHidden = true
         pl.name = "pocketLine"
-        rootNode.addChildNode(pl)
+        visualizationRootNode.addChildNode(pl)
         pocketLineNode = pl
 
         let slCyl = SCNCylinder(radius: CGFloat(trajectoryWidths.mainRadius), height: 1)
@@ -2760,7 +2826,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         sl.castsShadow = false
         sl.isHidden = true
         sl.name = "strikeLine"
-        rootNode.addChildNode(sl)
+        visualizationRootNode.addChildNode(sl)
         strikeLineNode = sl
         strikeContinuationNode?.removeFromParentNode()
         let continuation = pl.clone()
@@ -2768,7 +2834,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         continuation.geometry?.materials = pl.geometry?.materials.map { $0.copy() as! SCNMaterial } ?? []
         continuation.geometry?.firstMaterial?.multiply.contents = UIColor.white
         continuation.name = "strikeContinuation"
-        rootNode.addChildNode(continuation)
+        visualizationRootNode.addChildNode(continuation)
         strikeContinuationNode = continuation
 
         // Training contact marker: small amber dot; default consumers keep green.
@@ -2785,14 +2851,14 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         dot.isHidden = true
         dot.name = "contactDot"
         dot.renderingOrder = usesTrainingAssistStyle ? 100 : 0
-        rootNode.addChildNode(dot)
+        visualizationRootNode.addChildNode(dot)
         contactDotNode = dot
         hasContactDot = false
 
         let arc = SCNNode()
         arc.isHidden = true
         arc.name = "angleArc"
-        rootNode.addChildNode(arc)
+        visualizationRootNode.addChildNode(arc)
         angleArcNode = arc
 
         // 90° helper preserves the ghost's XZ anchor; visible dashes are clipped
@@ -2800,7 +2866,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         let pp = SCNNode()
         pp.isHidden = true
         pp.name = "perpLine"
-        rootNode.addChildNode(pp)
+        visualizationRootNode.addChildNode(pp)
         perpLineNode = pp
     }
 
@@ -3106,19 +3172,23 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         guard dist > 0.001 else { return }
         let perpX = -dz / dist
         let perpZ = dx / dist
-        node.childNodes.forEach { $0.removeFromParentNode() }
+        let retained = usesAdaptiveDiagramLabels ? node.childNodes : []
+        if !usesAdaptiveDiagramLabels { node.childNodes.forEach { $0.removeFromParentNode() } }
         node.transform = SCNMatrix4Identity
         let half = AngleSceneCalculator.ballRadius * 4
         let dash = TrajectoryStyle.hintDash
         let gap = TrajectoryStyle.hintGap
         var cursor = -half
+        var index = 0
         while cursor < half {
             let next = min(cursor + dash, half)
             let start = SCNVector3(ghost.x + cursor * perpX, ghost.y, ghost.z + cursor * perpZ)
             let end = SCNVector3(ghost.x + next * perpX, ghost.y, ghost.z + next * perpZ)
-            node.addChildNode(makeTableSegment(from: start, to: end,
-                                              color: TrajectoryStyle.separationColor,
-                                              radius: trajectoryWidths.hintRadius, layer: .reference))
+            let segment = makeTableSegment(from: start, to: end,
+                color: TrajectoryStyle.separationColor, radius: trajectoryWidths.hintRadius,
+                layer: .reference, reusing: index < retained.count ? retained[index] : nil)
+            if segment.parent !== node { node.addChildNode(segment) }
+            index += 1
             cursor = next + gap
         }
     }
@@ -3133,7 +3203,8 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
                                 pocket: SCNVector3, ghost: SCNVector3,
                                 showLineLabels: Bool = true,
                                 showStrikeLine: Bool = true, showPocketLine: Bool = true) {
-        angleArcNode?.childNodes.forEach { $0.removeFromParentNode() }
+        let retained = usesAdaptiveDiagramLabels ? (angleArcNode?.childNodes ?? []) : []
+        if !usesAdaptiveDiagramLabels { angleArcNode?.childNodes.forEach { $0.removeFromParentNode() } }
         inlineLineLabels.removeAll()
 
         let r = AngleSceneCalculator.ballRadius
@@ -3170,7 +3241,8 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
             let p1 = SCNVector3(ghost.x + arcRadius * cosf(a1),
                                 arcY,
                                 ghost.z + arcRadius * sinf(a1))
-            let seg = makeTableSegment(from: p0, to: p1, color: arcColor, radius: 0.0028)
+            let seg = makeTableSegment(from: p0, to: p1, color: arcColor, radius: 0.0028,
+                reusing: i < retained.count ? retained[i] : nil)
             if usesAdaptiveDiagramLabels {
                 seg.name = "diagramTableArc"
                 seg.geometry?.materials.forEach {
@@ -3179,8 +3251,12 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
                 }
             }
             seg.isHidden = usesAdaptiveDiagramLabels && currentCameraMode != .perspective3D
-            angleArcNode?.addChildNode(seg)
+            if seg.parent !== angleArcNode { angleArcNode?.addChildNode(seg) }
         }
+
+        // Adaptive diagrams use the retained UIKit label overlay. Creating hidden
+        // SCNText and billboard nodes on every drag sample needlessly churns render resources.
+        if usesAdaptiveDiagramLabels { return }
 
         // Angle text on the FORWARD wedge bisector (or side of that wedge when tight).
         let cutAngle = AngleSceneCalculator.cutAngle(cueBall: cueBall, targetBall: targetBall, pocket: pocket)

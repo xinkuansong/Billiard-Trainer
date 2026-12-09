@@ -435,6 +435,19 @@ enum DrillCategory: String, CaseIterable, Identifiable {
         }
     }
 
+    var caption: String {
+        switch self {
+        case .fundamentals: return "练稳出杆，打好直线球"
+        case .accuracy: return "练习不同角度与距离的进球"
+        case .cueAction: return "练习高低杆与加塞控制"
+        case .separation: return "控制母球碰撞后的走向"
+        case .positioning: return "把母球送到下一杆的位置"
+        case .forceControl: return "控制母球行进距离"
+        case .specialShots: return "练习常规进球之外的打法"
+        case .combined: return "综合运用进球、杆法与走位"
+        }
+    }
+
     var icon: String {
         switch self {
         case .fundamentals:  return "figure.stand"

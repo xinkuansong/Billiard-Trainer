@@ -26,7 +26,7 @@ struct BTPlanActivationBadge: View {
 
 /// 训练计划封面——一卡一图，无彩色罩、无主题水印（v46 DR-080 / DR-081）。
 ///
-/// Bundle 静物 PNG（`AtmosphereCatalog.image(forPlanId:)`）+ 中性暗幕。
+/// Bundle 原生海报 PNG + 中性暗幕；宽详情使用独立横版取景。
 /// 缺图时回退为现网纯渐变。卡面禁止再叠系列色罩或「入门 / 准度 / 控力」类大字。
 ///
 /// 复用场景（v28 W2：列表态 / Hero 态参数分离）：
@@ -52,13 +52,18 @@ struct BTPlanCover: View {
 
     var body: some View {
         ZStack {
-            BTAtmosphereLayer(
-                image: AtmosphereCatalog.image(forPlanId: planId),
-                pair: CoverPalette.Pair(top: style.top, bottom: style.bottom),
-                crop: mode == .hero ? .hero : .list,
-                showsColorWash: false,
-                showsNeutralScrim: true
-            )
+            GeometryReader { geometry in
+                BTAtmosphereLayer(
+                    imageName: AtmosphereCatalog.planImageName(
+                        forPlanId: planId,
+                        heroAspectRatio: mode == .hero ? geometry.size.width / max(geometry.size.height, 1) : nil
+                    ),
+                    pair: CoverPalette.Pair(top: style.top, bottom: style.bottom),
+                    crop: mode == .hero ? .hero : .list,
+                    showsColorWash: false,
+                    showsNeutralScrim: true
+                )
+            }
 
             if mode == .list {
                 VStack {

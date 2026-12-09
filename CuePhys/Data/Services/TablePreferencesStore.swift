@@ -170,6 +170,17 @@ final class TablePreferencesStore: ObservableObject {
         return TablePreferencesStore()
     }()
     static let storageKey = "tablePreferences.v1"
+    /// Kept outside the general archive so a damaged page setting cannot reset other pages.
+    static let angleGridStorageKey = "angleDynamic.grid.v1"
+    private static let angleMultipleTargetsKey = "angleDynamic.multipleTargets"
+    var angleMultipleTargetsEnabled: Bool { defaults.bool(forKey: Self.angleMultipleTargetsKey) }
+    func setAngleMultipleTargetsEnabled(_ enabled: Bool) {
+        guard angleMultipleTargetsEnabled != enabled else { return }
+        defaults.set(enabled, forKey: Self.angleMultipleTargetsKey)
+        revision &+= 1
+    }
+
+    private(set) var angleGridConfiguration = AngleGridConfiguration()
     private struct Archive: Codable {
         var version = 1
         var general: [String: Double] = [:]
@@ -191,6 +202,20 @@ final class TablePreferencesStore: ObservableObject {
             persist()
         }
         migrateGhostBallStyle()
+        if defaults.object(forKey: Self.angleGridStorageKey) != nil {
+            do {
+                guard let data = defaults.data(forKey: Self.angleGridStorageKey) else { throw CocoaError(.coderReadCorrupt) }
+                angleGridConfiguration = try JSONDecoder().decode(AngleGridConfiguration.self, from: data)
+            }
+            catch { PracticeRecoveryDiagnostics.record(error, stage: "angleGrid.preferences") }
+        }
+    }
+
+    func setAngleGridConfiguration(_ configuration: AngleGridConfiguration) {
+        guard let data = try? JSONEncoder().encode(configuration) else { return }
+        defaults.set(data, forKey: Self.angleGridStorageKey)
+        angleGridConfiguration = configuration
+        revision &+= 1
     }
 
     /// Choose a source once; keep both legacy dictionaries as a reversible backup.

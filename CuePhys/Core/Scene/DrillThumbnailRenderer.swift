@@ -7,7 +7,7 @@ import UIKit
 /// `DrillStaticPreview`（代表性球形首杆 · 真球号 · 杆 · 线语言 v2 · ghost）。
 ///
 /// 列表使用烘焙图片；共享模型缓存仍不能免去每张卡的场景装配、渲染器和帧缓冲成本。
-/// 此入口保留离线教学配方，详情实时展示由 DrillSceneController 管理。
+/// 离线生成使用与精讲静帧一致的光影；详情实时展示由 DrillSceneController 管理。
 enum DrillThumbnailRenderer {
 
     /// 渲染缩略图。`size` 为点尺寸（2:1 横向最佳），`scale` 为像素倍率。
@@ -19,9 +19,9 @@ enum DrillThumbnailRenderer {
         guard let device else { return nil }
 
         let scene = AngleTrainingScene()
-        // Approved thumbnail recipe: current model/style with the original
-        // thumbnail lighting. Mobile area-light shaders have a different look.
-        scene.setupScene(recipe: .plainLegacy)
+        // Match tutorialStills lighting (approved thumbnail samples, 2026-12-07).
+        // Keep the thumbnail's existing framing, ball scale and line layout.
+        scene.setupScene(recipe: .liveReference)
         scene.applyTableStyle(.defaultStyle, showsSights: true)
         scene.applyClothColor(.green)
         // Freeze the published cue finish instead of inheriting bake-device preferences.

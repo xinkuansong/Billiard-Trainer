@@ -45,8 +45,7 @@ struct BTTrainingAtmosphere: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     var keepsWeeklySubjectScale = false
 
-    // The 1774×887 photograph contains a 262px-wide ball. Keep its visible
-    // diameter near the phone composition (64pt maximum on wide weekly cards).
+    // Preserve the established photo scale on wide weekly cards.
     private static let weeklyPhotoWidth: CGFloat = 64 * 1774 / 262
 
     var body: some View {
@@ -81,16 +80,20 @@ struct BTTrainingAtmosphere: View {
     private func photograph(_ asset: String, size: CGSize) -> some View {
         let photoWidth = max(Self.weeklyPhotoWidth, size.height * 2)
         if keepsWeeklySubjectScale, horizontalSizeClass == .regular, size.width > photoWidth {
-            let extensionWidth = size.width - photoWidth
-            let stripWidth = photoWidth / 2
+            // A's leftmost 6% includes a partial pocket. Exclude it from both
+            // the extension and its join, while keeping the three balls fixed.
+            let cropLeading = photoWidth * 0.06
+            let extensionWidth = size.width - photoWidth + cropLeading
+            let stripWidth = photoWidth * 0.44
             let stripCount = Int(ceil(extensionWidth / stripWidth))
-            // Only the empty left half is reflected. Adjacent strips meet at
-            // the same source pixels; the ball, cue and shadow stay one photo.
+            // Reflect only the empty interior (6–50%). Adjacent strips meet
+            // at the same pixels; the subject remains a single photograph.
             ZStack(alignment: .topLeading) {
                 ForEach(0..<stripCount, id: \.self) { index in
                     Image(asset)
                         .resizable()
                         .frame(width: photoWidth, height: photoWidth / 2)
+                        .offset(x: -cropLeading)
                         .frame(width: stripWidth, alignment: .leading)
                         .clipped()
                         .scaleEffect(x: index.isMultiple(of: 2) ? -1 : 1, y: 1)
@@ -99,6 +102,8 @@ struct BTTrainingAtmosphere: View {
                 Image(asset)
                     .resizable()
                     .frame(width: photoWidth, height: photoWidth / 2)
+                    .frame(width: photoWidth - cropLeading, alignment: .trailing)
+                    .clipped()
                     .offset(x: extensionWidth)
             }
             .frame(width: size.width, height: photoWidth / 2, alignment: .topLeading)

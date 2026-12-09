@@ -4,7 +4,7 @@ import SwiftUI
 
 @MainActor
 final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
-    let boardMemory = BoardMemory(page: "angle")
+    let boardMemory: BoardMemory
 
     // MARK: - Scene
 
@@ -14,7 +14,45 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
     private let displayDefaults: UserDefaults
     private let ghostPreferences: TablePreferencesStore
     private var applyingGhostStyle = false
-    private var isRandomizing = false
+    @Published private(set) var isRandomizing = false
+    @Published private(set) var gridConfiguration: AngleGridConfiguration
+    @Published private(set) var gridTransactionBusy = false
+    @Published private(set) var gridError: String?
+    private var gridCache: [AngleGridDensity: AngleGrid] = [:]
+    private var previousGridCandidate: AngleGrid.ID?
+    private var awaitingGridRestoration = false
+    var gridBusy: Bool { isRandomizing || gridTransactionBusy }
+    var gridSettingsBusy: Bool {
+        gridBusy || isDragging || cameraTransitionBusy
+            || (cameraMode == .perspective3D && !temporaryTopDownActive && scene.cameraRig?.isTransitioning == true)
+    }
+    var activeGrid: AngleGrid { gridCache[gridConfiguration.density] ?? AngleGrid(density: gridConfiguration.density, surfaceY: scene.surfaceY) }
+    @Published private(set) var multipleTargetsEnabled: Bool
+    @Published private(set) var targetPocketIndices: [String: Int] = [:]
+    @Published private(set) var targetReadings: [TargetReading] = []
+    private var additionalTargetLayers: [String: AdditionalTargetLayer] = [:]
+
+    struct TargetReading: Identifiable, Equatable {
+        var id: String { key }
+        let key: String
+        let pocketIndex: Int
+        let angle: Double
+        let feasible: Bool
+        let reason: String
+    }
+
+    @MainActor private final class AdditionalTargetLayer {
+        let diagram: AngleTrainingScene
+        let root = SCNNode()
+        let pipes = AngleDynamicAssistOverlay()
+        init(host: AngleTrainingScene, key: String) {
+            diagram = host.makeAdditionalTargetDiagram(number: PositionPlayBall.number(for: key), root: root)
+            root.name = "angleDynamic.target." + key
+            pipes.attach(to: diagram)
+            host.rootNode.addChildNode(root)
+        }
+    }
+
     private var activitySuspended = false
     private var randomizeGeneration = 0
     private var resumeRandomization = false
@@ -29,7 +67,9 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
         isDragging = false
         if let draggedNode { TableBallPulse.restore(draggedNode) }
         draggedNode = nil
+        clearGridCandidate()
         scene.hideCueStick()
+        hideAdditionalTargets()
     }
 
     func resumeTeachingActivity() {
@@ -62,10 +102,13 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
         didSet { displayDefaults.set(showsPotPipe, forKey: "angleDynamic.showsPotPipe"); refreshDisplayAssists() }
     }
 
-    init(displayDefaults: UserDefaults = .standard) {
+    init(displayDefaults: UserDefaults = .standard, boardMemory: BoardMemory? = nil) {
+        self.boardMemory = boardMemory ?? BoardMemory(page: "angle")
         self.displayDefaults = displayDefaults
         let ghostStore = displayDefaults === UserDefaults.standard ? TablePreferencesStore.shared : TablePreferencesStore(defaults: displayDefaults)
         ghostPreferences = ghostStore
+        gridConfiguration = ghostStore.angleGridConfiguration
+        multipleTargetsEnabled = ghostStore.angleMultipleTargetsEnabled
         let ghostStyle = ghostStore.snapshot(for: .angleDynamic).ghostBallStyle ?? .default
         showsAimLine = displayDefaults.object(forKey: "angleDynamic.showsAimLine") as? Bool ?? true
         showsPotLine = displayDefaults.object(forKey: "angleDynamic.showsPotLine") as? Bool ?? true
@@ -83,6 +126,7 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
         if showsGhost3D != style.sphere { showsGhost3D = style.sphere }
         applyingGhostStyle = false
         scene.ghostBallStyle = style
+        refreshMultiTargetVisuals()
         if temporaryTopDownActive { topDownContentRevision &+= 1 }
     }
 
@@ -91,20 +135,19 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
         let style = GhostBallStyle(ring: showsGhost, sphere: showsGhost3D)
         ghostPreferences.setGhostBallStyle(style, for: .angleDynamic)
         scene.ghostBallStyle = style
+        refreshMultiTargetVisuals()
         if temporaryTopDownActive { topDownContentRevision &+= 1 }
     }
 
     private func refreshDisplayAssists() {
         assistOverlay.setVisibility(aim: showsAimPipe, pot: showsPotPipe)
+        for layer in additionalTargetLayers.values { layer.pipes.setVisibility(aim: showsAimPipe, pot: showsPotPipe) }
         if temporaryTopDownActive { topDownContentRevision &+= 1 }
     }
 
     private func refreshLineVisibility() {
-        guard !isRandomizing, let geometry = scene.diagramLabelGeometry else { return }
-        scene.updateVisualization(cueBall: geometry.cue, targetBall: geometry.target, pocket: geometry.pocket,
-                                  showStrikeLine: showsAimLine, showPocketLine: showsPotLine,
-                                  showDiagramAngle: showsAngle, showGhostBall: true)
-        if temporaryTopDownActive { topDownContentRevision &+= 1 }
+        guard !isRandomizing else { return }
+        updateCalculations()
     }
 
     // MARK: - Published State
@@ -177,6 +220,11 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
         scene.configureReferenceTableRendering()
         scene.configureShotAwareCamera()
         scene.setupScene()
+        gridCache = Dictionary(uniqueKeysWithValues: AngleGridDensity.allCases.map {
+            ($0, AngleGrid(density: $0, surfaceY: scene.surfaceY))
+        })
+        scene.setTableGridDensity(gridConfiguration.density)
+        awaitingGridRestoration = true
         configureTeachingCamera(policy: .p01Replayable)
         scene.setupVisualizationNodes()
         assistOverlay.attach(to: scene)
@@ -194,6 +242,7 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
         let surfaceY = scene.surfaceY
         let r = AngleSceneCalculator.ballRadius
 
+        targetPocketIndices.removeAll()
         scene.hideAllBalls()
         scene.showBall(key: PositionPlayBall.cueKey,
                        scenePosition: SCNVector3(
@@ -211,12 +260,14 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
         onTableKeys = PositionPlayBall.allKeys.filter {
             !(scene.allBallNodes[$0]?.isHidden ?? true)
         }
+        targetPocketIndices = targetPocketIndices.filter { onTableKeys.contains($0.key) }
     }
 
     func placeFromPalette(_ key: String, atWorld world: SCNVector3) {
-        guard scene.allBallNodes[key]?.isHidden == true,
+        guard !activitySuspended, !gridBusy, !isDragging, scene.allBallNodes[key]?.isHidden == true,
               let position = palettePlacement(key, atWorld: world) else { return }
         scene.showBall(key: key, scenePosition: position, cuePose: .reseat)
+        gridError = nil
         refreshOnTableKeys()
         if !PositionPlayBall.isCue(key), selectedTargetKey == nil { selectTarget(key: key) }
         else { updatePocketHighlights(); updateCalculations() }
@@ -224,12 +275,24 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
 
     /// 从球库上一颗球（自动找空位）；若为目标球且当前无目标则自动选中。
     func placeFromPalette(_ key: String) {
-        guard scene.allBallNodes[key]?.isHidden ?? false else { return }
+        guard !activitySuspended, !gridBusy, !isDragging, scene.allBallNodes[key]?.isHidden ?? false else { return }
         let surfaceY = scene.surfaceY
         let r = AngleSceneCalculator.ballRadius
         let halfL = AngleSceneCalculator.innerLength / 2
         let halfW = AngleSceneCalculator.innerWidth / 2
 
+        if gridConfiguration.snapping {
+            let origin = SCNVector3(-0.7 * halfL, surfaceY + r, -0.35 * halfW)
+            guard let node = activeGrid.nearest(to: origin, obstacles: visibleBallPositions.values.map { $0 }) else {
+                gridError = "附近没有可用网格点，请先移开其它球。"; return
+            }
+            scene.showBall(key: key, scenePosition: node.position, cuePose: .reseat)
+            gridError = nil
+            refreshOnTableKeys()
+            if !PositionPlayBall.isCue(key), selectedTargetKey == nil { selectTarget(key: key) }
+            else { updatePocketHighlights(); updateCalculations() }
+            return
+        }
         var pos = SCNVector3(0, surfaceY + r, 0)
         var found = false
         outer: for x in stride(from: -0.7, through: 0.7, by: 0.2) {
@@ -255,13 +318,13 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
 
     /// 撤下一颗在桌球（母球不可撤）。
     func removeFromTable(_ key: String) {
-        guard !PositionPlayBall.isCue(key), onTableKeys.contains(key) else { return }
+        guard !gridBusy, !activitySuspended, !PositionPlayBall.isCue(key), onTableKeys.contains(key) else { return }
         scene.hideBall(key: key)
         refreshOnTableKeys()
         if selectedTargetKey == key {
             selectedTargetKey = onTableKeys.first { !PositionPlayBall.isCue($0) }
             scene.setCurrentTargetNumber(selectedTargetKey.flatMap { PositionPlayBall.number(for: $0) })
-            selectBestPocket()
+            restoreOrChoosePocket()
         }
         updatePocketHighlights()
         updateCalculations()
@@ -271,9 +334,10 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
     /// 点选目标球（条 2：目标球可换号，进球线取色随之切换）。
     func selectTarget(key: String) {
         guard !PositionPlayBall.isCue(key), onTableKeys.contains(key) else { return }
+        rememberSelectedPocket()
         selectedTargetKey = key
         scene.setCurrentTargetNumber(PositionPlayBall.number(for: key))
-        selectBestPocket()
+        restoreOrChoosePocket()
         updateCalculations()
         selectionCameraChanged()
         if let node = scene.allBallNodes[key], !node.isHidden { TableBallPulse.pulse(node) }
@@ -291,9 +355,9 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
     }
 
     /// 其余在桌球（排除母球与目标球）作为遮挡障碍。
-    private var obstaclePositions: [SCNVector3] {
+    private func obstaclePositions(excluding targetKey: String?) -> [SCNVector3] {
         onTableKeys.compactMap { key in
-            guard key != selectedTargetKey, !PositionPlayBall.isCue(key),
+            guard key != targetKey, !PositionPlayBall.isCue(key),
                   let node = scene.allBallNodes[key], !node.isHidden else { return nil }
             return node.position
         }
@@ -302,15 +366,29 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
     // MARK: - Drag Handling
 
     func dragBegan(node: SCNNode) {
+        guard !activitySuspended, !gridBusy else { return }
         boardMemory.save()
-        guard !activitySuspended else { return }
         isDragging = true
+        gridError = nil
+        previousGridCandidate = gridConfiguration.snapping ? activeGrid.node(at: node.position)?.id : nil
+        showGridCandidate(at: previousGridCandidate == nil ? nil : node.position)
         draggedNode = node
         TableBallPulse.beginDrag(node)
     }
 
     func dragMoved(node: SCNNode, worldPosition: SCNVector3) {
-        guard !activitySuspended else { return }
+        guard !activitySuspended, !gridBusy else { return }
+        if gridConfiguration.snapping {
+            guard let candidate = activeGrid.candidate(at: worldPosition, obstacles: gridObstacles(excluding: node),
+                                                       previous: previousGridCandidate) else {
+                showGridCandidate(at: nil); return
+            }
+            node.position = candidate.position
+            previousGridCandidate = candidate.id
+            showGridCandidate(at: candidate.position)
+            updateCalculations()
+            return
+        }
         var clamped = clampMultiBall(worldPosition, movingNode: node)
         clamped = AngleSceneCalculator.clampAwayFromPockets(clamped, surfaceY: scene.surfaceY)
         node.position = clamped
@@ -323,7 +401,10 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
     /// 多球互斥钳制：台面范围内推开与其它在桌球的重叠。
     /// Pure preview: same constraints as the committed palette placement.
     func palettePlacement(_ key: String, atWorld world: SCNVector3) -> SCNVector3? {
-        guard let node = scene.allBallNodes[key] else { return nil }
+        guard !activitySuspended, !gridBusy, !isDragging, let node = scene.allBallNodes[key] else { return nil }
+        if gridConfiguration.snapping {
+            return activeGrid.candidate(at: world, obstacles: gridObstacles(excluding: node), previous: nil)?.position
+        }
         return AngleSceneCalculator.clampAwayFromPockets(clampMultiBall(world, movingNode: node), surfaceY: scene.surfaceY)
     }
 
@@ -362,6 +443,7 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
     func dragEnded(node: SCNNode) {
         defer { boardMemory.save() }
         isDragging = false
+        clearGridCandidate()
 
         guard !activitySuspended else { TableBallPulse.restore(node); return }
         draggedNode = nil
@@ -377,6 +459,7 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
     // MARK: - Pocket Selection
 
     func selectPocket(at index: Int) {
+        guard (0..<6).contains(index), selectedTargetKey != nil else { return }
         selectedPocketIndex = index
         updatePocketHighlights(confirmsSelection: false)
         scene.confirmPocketSelection(at: index, source: .manual)
@@ -387,30 +470,39 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
     /// 根据当前球位选「最优袋口」——只在初始化 / 随机摆球 / 重置 时调用，
     /// **不在** drag 结束时调用，以避免目标球越过中线时袋口被自动顶替。
     func selectBestPocket() {
-        guard let cue = scene.cueBallNode, let target = targetNode else { return }
-        let pocketCount = AngleSceneCalculator.pocketPositions(surfaceY: scene.surfaceY).count
-
-        var bestIndex = 0
-        var bestAngle: Double = 999
-
-        for i in 0..<pocketCount {
-            guard pocketFeasibility(pocketIndex: i, cueBall: cue.position,
-                                    targetBall: target.position).feasible else { continue }
-            let aim = AngleSceneCalculator.effectivePocketAimPoint(
-                targetBall: target.position, pocketIndex: i, surfaceY: scene.surfaceY
-            )
-            let angle = AngleSceneCalculator.cutAngle(
-                cueBall: cue.position, targetBall: target.position, pocket: aim
-            )
-            if angle < bestAngle {
-                bestAngle = angle
-                bestIndex = i
-            }
-        }
-
-        selectedPocketIndex = bestIndex
+        guard let key = selectedTargetKey else { return }
+        selectedPocketIndex = bestPocket(for: key)
+        rememberSelectedPocket()
         updatePocketHighlights(confirmsSelection: false)
         scene.confirmPocketSelection(at: selectedPocketIndex)
+    }
+
+    private func bestPocket(for key: String) -> Int {
+        guard let cue = scene.cueBallNode, let target = scene.allBallNodes[key], !target.isHidden else { return -1 }
+        return (0..<AngleSceneCalculator.pocketPositions(surfaceY: scene.surfaceY).count)
+            .filter { pocketFeasibility(pocketIndex: $0, cueBall: cue.position,
+                targetBall: target.position, targetKey: key).feasible }
+            .min { lhs, rhs in
+                func angle(_ pocket: Int) -> Double {
+                    AngleSceneCalculator.cutAngle(cueBall: cue.position, targetBall: target.position,
+                        pocket: AngleSceneCalculator.effectivePocketAimPoint(targetBall: target.position,
+                            pocketIndex: pocket, surfaceY: scene.surfaceY))
+                }
+                return angle(lhs) < angle(rhs)
+            } ?? 0
+    }
+
+    private func rememberSelectedPocket() {
+        guard let key = selectedTargetKey, onTableKeys.contains(key) else { return }
+        if targetPocketIndices[key] != selectedPocketIndex { targetPocketIndices[key] = selectedPocketIndex }
+    }
+
+    private func restoreOrChoosePocket() {
+        if multipleTargetsEnabled, let key = selectedTargetKey, let pocket = targetPocketIndices[key] {
+            selectedPocketIndex = pocket
+            updatePocketHighlights(confirmsSelection: false)
+            if pocket >= 0 { scene.confirmPocketSelection(at: pocket) }
+        } else { selectBestPocket() }
     }
 
     /// 综合可行性检查。
@@ -425,7 +517,7 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
     /// 但在 `nearCushionHint` 上打标，UI 可作软提示。
     /// Returns (feasible, reason).
     private func pocketFeasibility(
-        pocketIndex: Int, cueBall: SCNVector3, targetBall: SCNVector3
+        pocketIndex: Int, cueBall: SCNVector3, targetBall: SCNVector3, targetKey: String? = nil
     ) -> (feasible: Bool, reason: String) {
         let aim = AngleSceneCalculator.effectivePocketAimPoint(
             targetBall: targetBall, pocketIndex: pocketIndex, surfaceY: scene.surfaceY
@@ -442,7 +534,7 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
             return (false, "白球遮挡进球路线")
         }
         // 其余在桌球遮挡「母球→假想球」或「目标球→进球点」路径（条 2 多球）。
-        let obstacles = obstaclePositions
+        let obstacles = obstaclePositions(excluding: targetKey ?? selectedTargetKey)
         if !obstacles.isEmpty {
             let ghost = AngleSceneCalculator.ghostBallPosition(
                 targetBall: targetBall, pocket: aim,
@@ -474,6 +566,8 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
     // MARK: - Calculations
 
     func updateCalculations() {
+        rememberSelectedPocket()
+        refreshMultiTargetVisuals()
         if temporaryTopDownActive { topDownContentRevision &+= 1 }
         assistOverlay.hide()
         guard let cue = scene.cueBallNode, let target = targetNode,
@@ -542,10 +636,76 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
         }
     }
 
+    func setMultipleTargetsEnabled(_ enabled: Bool) {
+        guard !activitySuspended, !gridSettingsBusy, multipleTargetsEnabled != enabled else { return }
+        rememberSelectedPocket()
+        multipleTargetsEnabled = enabled
+        ghostPreferences.setAngleMultipleTargetsEnabled(enabled)
+        updateCalculations()
+        boardMemory.save()
+    }
+
+    private func hideAdditionalTargets() {
+        additionalTargetLayers.values.forEach { $0.root.isHidden = true; $0.diagram.hideAllVisualization(); $0.pipes.hide() }
+        scene.additionalTargetDiagrams.removeAll()
+    }
+
+    private func refreshMultiTargetVisuals() {
+        guard multipleTargetsEnabled, !activitySuspended, !isRandomizing,
+              let cue = scene.cueBallNode, !cue.isHidden else {
+            hideAdditionalTargets()
+            if !targetReadings.isEmpty { targetReadings = [] }
+            return
+        }
+        let keys = onTableKeys.filter { !PositionPlayBall.isCue($0) }
+        for key in Array(additionalTargetLayers.keys) where !keys.contains(key) {
+            additionalTargetLayers.removeValue(forKey: key)?.root.removeFromParentNode()
+        }
+        var readings: [TargetReading] = []
+        var diagrams: [String: AngleTrainingScene] = [:]
+        for key in keys {
+            guard let target = scene.allBallNodes[key], !target.isHidden else { continue }
+            let pocket = targetPocketIndices[key] ?? bestPocket(for: key)
+            if targetPocketIndices[key] == nil { targetPocketIndices[key] = pocket }
+            guard (0..<6).contains(pocket) else { continue }
+            let aim = AngleSceneCalculator.effectivePocketAimPoint(targetBall: target.position,
+                pocketIndex: pocket, surfaceY: scene.surfaceY)
+            let angle = AngleSceneCalculator.cutAngle(cueBall: cue.position, targetBall: target.position, pocket: aim)
+            let result = pocketFeasibility(pocketIndex: pocket, cueBall: cue.position, targetBall: target.position, targetKey: key)
+            readings.append(.init(key: key, pocketIndex: pocket, angle: angle, feasible: result.feasible, reason: result.reason))
+            guard key != selectedTargetKey else {
+                additionalTargetLayers[key]?.root.isHidden = true
+                continue
+            }
+            let layer = additionalTargetLayers[key] ?? AdditionalTargetLayer(host: scene, key: key)
+            additionalTargetLayers[key] = layer
+            layer.root.isHidden = !result.feasible
+            layer.diagram.tablePreferences = scene.tablePreferences
+            layer.diagram.ghostBallStyle = scene.ghostBallStyle
+            layer.pipes.setVisibility(aim: showsAimPipe, pot: showsPotPipe)
+            if result.feasible {
+                // Only the selected target names its lines; comparison targets retain angles and geometry.
+                layer.diagram.updateVisualization(cueBall: cue.position, targetBall: target.position, pocket: aim,
+                    showLineLabels: false, showStrikeLine: showsAimLine, showPocketLine: showsPotLine, showDiagramAngle: showsAngle)
+                let ghost = AngleSceneCalculator.ghostBallPosition(targetBall: target.position, pocket: aim,
+                    ballRadius: AngleSceneCalculator.ballRadius)
+                layer.pipes.update(cue: cue.position, ghost: ghost, pocket: aim)
+                diagrams[key] = layer.diagram
+            } else {
+                layer.diagram.hideAllVisualization(); layer.pipes.hide()
+            }
+        }
+        if targetReadings != readings { targetReadings = readings }
+        scene.additionalTargetDiagrams = diagrams
+    }
+
     // MARK: - Random / Reset
 
     func randomizeBalls() {
-        guard !activitySuspended else { return }
+        guard !activitySuspended, !gridBusy, !isDragging else { return }
+        boardMemory.save()
+        clearGridCandidate()
+        gridError = nil
         randomizeGeneration += 1
         let generation = randomizeGeneration
         let surfaceY = scene.surfaceY
@@ -565,17 +725,24 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
         // 为全部在桌球生成互不重叠的随机位。
         var placed: [SCNVector3] = []
         var newPositions: [String: SCNVector3] = [:]
-        for key in onTableKeys {
-            var pos = randomPos()
-            var attempts = 0
-            while placed.contains(where: { AngleSceneCalculator.ballsOverlap(pos, $0) }),
-                  attempts < 50 {
-                pos = randomPos()
-                attempts += 1
+        if gridConfiguration.snapping {
+            let nodes = activeGrid.nodes.shuffled()
+            guard nodes.count >= onTableKeys.count else { gridError = "可用网格点不足，球形保持不变。"; return }
+            newPositions = Dictionary(uniqueKeysWithValues: zip(onTableKeys, nodes).map { ($0.0, $0.1.position) })
+            guard validatedGridPositions(newPositions, in: activeGrid) else { gridError = "暂时无法生成合法网格球形。"; return }
+        } else {
+            for key in onTableKeys {
+                var pos = randomPos()
+                var attempts = 0
+                while placed.contains(where: { AngleSceneCalculator.ballsOverlap(pos, $0) }),
+                      attempts < 50 {
+                    pos = randomPos()
+                    attempts += 1
+                }
+                pos = AngleSceneCalculator.clampAwayFromPockets(pos, surfaceY: surfaceY)
+                placed.append(pos)
+                newPositions[key] = pos
             }
-            pos = AngleSceneCalculator.clampAwayFromPockets(pos, surfaceY: surfaceY)
-            placed.append(pos)
-            newPositions[key] = pos
         }
 
         scene.hideAllVisualization()
@@ -583,6 +750,7 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
 
         isRandomizing = true
         assistOverlay.hide()
+        hideAdditionalTargets()
         SCNTransaction.begin()
         SCNTransaction.animationDuration = 0.3
         SCNTransaction.animationTimingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
@@ -596,16 +764,22 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
             self.isRandomizing = false
             self.selectBestPocket()
             self.updateCalculations()
+            self.boardMemory.save()
         }
     }
 
     func resetToDefaults() {
+        guard !activitySuspended, !isDragging, !gridTransactionBusy else { return }
+        clearGridCandidate()
+        awaitingGridRestoration = false
+        gridError = nil
         randomizeGeneration += 1
         isRandomizing = false
         resumeRandomization = false
         scene.hideAllVisualization()
         scene.hideCueStick()
         placeBallsAtDefaults()
+        normalizeRestoredGrid()
         selectBestPocket()
         updateCalculations()
     }
@@ -626,21 +800,117 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
 extension AngleDynamicViewModel {
     typealias SavedBoard = SavedObservationBoard
     var savedBoard: SavedBoard? {
-        guard !isDragging, !isRandomizing else { return nil }
+        guard !isDragging, !isRandomizing, !gridTransactionBusy,
+              !(awaitingGridRestoration && gridConfiguration.snapping) else { return nil }
         return .init(board: SavedObservationBoard.capture(scene), target: selectedTargetKey,
-                     pockets: selectedTargetKey.map { [$0: selectedPocketIndex] } ?? [:])
+                     pockets: targetPocketIndices.merging(selectedTargetKey.map { [$0: selectedPocketIndex] } ?? [:]) { _, current in current })
     }
     func restoreSavedBoard(_ value: SavedBoard) throws {
         try value.validate()
         suspendTeachingActivity(); resumeRandomization = false; activitySuspended = false
         value.apply(to: scene); refreshOnTableKeys()
+        targetPocketIndices = value.pockets
         selectedTargetKey = value.target
         selectedPocketIndex = value.target.flatMap { value.pockets[$0] } ?? -1
         scene.setCurrentTargetNumber(value.target.flatMap(PositionPlayBall.number(for:)))
+        awaitingGridRestoration = false
+        normalizeRestoredGrid()
         updatePocketHighlights(confirmsSelection: false); updateCalculations()
     }
     func resetRememberedBoard() {
         suspendTeachingActivity(); activitySuspended = false; resumeRandomization = false
         resetToDefaults()
+    }
+}
+
+
+// Page-owned grid transactions. Shared rendering never mutates ball positions.
+extension AngleDynamicViewModel {
+    private var visibleBallPositions: [String: SCNVector3] {
+        Dictionary(uniqueKeysWithValues: onTableKeys.compactMap { key in
+            guard let node = scene.allBallNodes[key], !node.isHidden else { return nil }
+            return (key, node.position)
+        })
+    }
+    private func gridObstacles(excluding node: SCNNode) -> [SCNVector3] {
+        draggableBalls.filter { $0 !== node }.map(\.position)
+    }
+    private func validatedGridPositions(_ positions: [String: SCNVector3], in grid: AngleGrid) -> Bool {
+        guard positions.count == onTableKeys.count else { return false }
+        for (key, p) in positions {
+            guard let node = grid.node(at: p),
+                  grid.available(node, obstacles: positions.filter { $0.key != key }.map(\.value)) else { return false }
+        }
+        return true
+    }
+    private func applyGridPositions(_ positions: [String: SCNVector3]) {
+        SCNTransaction.begin()
+        SCNTransaction.disableActions = true
+        for (key, position) in positions { scene.allBallNodes[key]?.position = position }
+        SCNTransaction.commit()
+    }
+
+    @discardableResult
+    func setGridConfiguration(_ next: AngleGridConfiguration) -> Bool {
+        guard !activitySuspended, !gridSettingsBusy else { return false }
+        guard next != gridConfiguration else { return true }
+        let grid = gridCache[next.density] ?? AngleGrid(density: next.density, surfaceY: scene.surfaceY)
+        var positions: [String: SCNVector3]?
+        if next.snapping {
+            guard let assigned = grid.assign(visibleBallPositions), validatedGridPositions(assigned, in: grid) else {
+                gridError = "暂时无法分配合法网格点，设置和球形保持不变。"
+                return false
+            }
+            positions = assigned
+        }
+        boardMemory.save()
+        let cameraPositions = [scene.cueBallNode?.simdPosition, targetNode?.simdPosition]
+        gridTransactionBusy = true
+        if let positions { applyGridPositions(positions) }
+        gridConfiguration = next
+        ghostPreferences.setAngleGridConfiguration(next)
+        scene.setTableGridDensity(next.density)
+        clearGridCandidate()
+        gridError = nil
+        updatePocketHighlights(confirmsSelection: false)
+        updateCalculations()
+        gridTransactionBusy = false
+        boardMemory.save()
+        if cameraPositions != [scene.cueBallNode?.simdPosition, targetNode?.simdPosition] { selectionCameraChanged() }
+        return true
+    }
+
+    /// Called after BoardMemory.begin. A successful restore has already normalized its payload.
+    func finishGridRestoration() {
+        guard awaitingGridRestoration else { return }
+        awaitingGridRestoration = false
+        normalizeRestoredGrid()
+        updatePocketHighlights(confirmsSelection: false)
+        updateCalculations()
+        // BoardMemory itself preserves unreadable files; this can never overwrite one.
+        boardMemory.save()
+    }
+
+    private func normalizeRestoredGrid() {
+        guard gridConfiguration.snapping else { return }
+        gridTransactionBusy = true
+        defer { gridTransactionBusy = false }
+        guard let assigned = activeGrid.assign(visibleBallPositions), validatedGridPositions(assigned, in: activeGrid) else {
+            gridConfiguration.snapping = false
+            ghostPreferences.setAngleGridConfiguration(gridConfiguration)
+            gridError = "球形暂时无法吸附，已保留原位并关闭吸附。"
+            return
+        }
+        applyGridPositions(assigned)
+        gridError = nil
+    }
+
+    func showGridCandidate(at position: SCNVector3?) {
+        scene.showGridCandidate(at: gridConfiguration.snapping && !activitySuspended ? position : nil)
+        if temporaryTopDownActive { topDownContentRevision &+= 1 }
+    }
+    private func clearGridCandidate() {
+        previousGridCandidate = nil
+        showGridCandidate(at: nil)
     }
 }

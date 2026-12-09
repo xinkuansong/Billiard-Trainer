@@ -187,25 +187,14 @@ private enum PracticeSection: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var icon: String {
+    var icon: BTLibraryCategorySymbol {
         switch self {
-        case .basics: "book"
-        case .accuracy: "target"
-        case .cueControl: "circle.circle"
-        case .position: "arrow.triangle.branch"
-        case .advanced: "square.stack.3d.up"
-        case .strategy: "lightbulb"
-        }
-    }
-
-    var filledIcon: String {
-        switch self {
-        case .basics: "book.fill"
-        case .accuracy: "target"
-        case .cueControl: "circle.circle"
-        case .position: "arrow.triangle.branch"
-        case .advanced: "square.stack.3d.up.fill"
-        case .strategy: "lightbulb.fill"
+        case .basics: .fundamentals
+        case .accuracy: .accuracy
+        case .cueControl: .cueControl
+        case .position: .positioning
+        case .advanced: .advanced
+        case .strategy: .strategy
         }
     }
 
@@ -485,8 +474,7 @@ struct AngleHomeView: View {
             VStack(spacing: 0) {
                 sidebarItem(
                     label: "全部",
-                    icon: "square.grid.2x2",
-                    filledIcon: "square.grid.2x2.fill",
+                    icon: .all,
                     isSelected: selectedSection == nil
                 ) {
                     selectedSection = nil
@@ -497,7 +485,6 @@ struct AngleHomeView: View {
                     sidebarItem(
                         label: section.rawValue,
                         icon: section.icon,
-                        filledIcon: section.filledIcon,
                         isSelected: selectedSection == section
                     ) {
                         selectedSection = section
@@ -512,17 +499,13 @@ struct AngleHomeView: View {
 
     private func sidebarItem(
         label: String,
-        icon: String,
-        filledIcon: String,
+        icon: BTLibraryCategorySymbol,
         isSelected: Bool,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
             VStack(spacing: Spacing.xs) {
-                Image(systemName: isSelected ? filledIcon : icon)
-                    .font(.btSubheadline)
-                    .foregroundStyle(isSelected ? .btPrimary : .btTextSecondary)
-                    .frame(height: 22)
+                BTLibraryCategoryIcon(symbol: icon, isSelected: isSelected)
 
                 Text(label)
                     .font(isSelected ? .btCaption.weight(.semibold) : .btCaption)
@@ -626,10 +609,11 @@ struct AngleHomeView: View {
 
     private func sectionHeader(_ section: PracticeSection) -> some View {
         BTLibrarySectionHeader(
-            systemImage: section.filledIcon,
             title: section.rawValue,
             caption: section.caption
-        )
+        ) {
+            BTLibraryCategoryIcon(symbol: section.icon)
+        }
     }
 }
 

@@ -162,17 +162,36 @@ final class AtmosphereCatalogTests: XCTestCase {
         }
     }
 
-    func testV56NeutralScrimBucketsPreservePhotographyWithoutHueWash() {
-        XCTAssertEqual(BTAtmosphereToneProfile.scrimOpacity(for: "coverPlanBeginner"), 0.24)
-        XCTAssertEqual(BTAtmosphereToneProfile.scrimOpacity(for: "coverPracticeShotSim"), 0.16)
-        XCTAssertEqual(BTAtmosphereToneProfile.scrimOpacity(for: "coverPlanCueball"), 0.08)
-        XCTAssertEqual(BTAtmosphereToneProfile.scrimOpacity(for: "coverPlanAccuracy"), 0.12)
-
+    func testNativePosterScrimPreservesTableBrightnessAndMotifFallback() {
         for key in CoverArtKey.allCases {
-            let opacity = BTAtmosphereToneProfile.scrimOpacity(for: key.rawValue)
-            XCTAssertGreaterThanOrEqual(opacity, 0.08, key.rawValue)
-            XCTAssertLessThanOrEqual(opacity, 0.24, key.rawValue)
+            XCTAssertEqual(BTAtmosphereToneProfile.scrimOpacity(for: key.rawValue), 0.08, key.rawValue)
         }
+        for name in AtmosphereCatalog.planHeroImageNames {
+            XCTAssertEqual(BTAtmosphereToneProfile.scrimOpacity(for: name), 0.08, name)
+        }
+        for key in AtmosphereKey.allCases {
+            XCTAssertEqual(BTAtmosphereToneProfile.scrimOpacity(for: key.imageName), 0.12)
+        }
+        XCTAssertEqual(BTAtmosphereToneProfile.scrimOpacity(for: "missingHero"), 0.12)
+    }
+
+    func testPlanDetailCameraSelectionAndBundledHeroImages() throws {
+        XCTAssertEqual(AtmosphereCatalog.planHeroImageNames.count, 12)
+        let narrowAspects: [CGFloat] = [320.0 / 280, 390.0 / 280, 2, 0, .nan, .infinity]
+        let wideAspects: [CGFloat] = [2.001, 744.0 / 280, 1133.0 / 280]
+        for (id, art) in expectedPlanArt {
+            for aspect in narrowAspects {
+                XCTAssertEqual(AtmosphereCatalog.planImageName(forPlanId: id, heroAspectRatio: aspect), art.imageName)
+            }
+            XCTAssertEqual(AtmosphereCatalog.planImageName(forPlanId: id), art.imageName)
+            for aspect in wideAspects {
+                XCTAssertEqual(AtmosphereCatalog.planImageName(forPlanId: id, heroAspectRatio: aspect), art.imageName + "Hero")
+            }
+            let image = try XCTUnwrap(UIImage(named: art.imageName + "Hero"))
+            XCTAssertEqual(image.size.width / image.size.height, 3, accuracy: 0.001)
+            XCTAssertGreaterThanOrEqual(image.size.width * image.scale, 2400)
+        }
+        XCTAssertEqual(AtmosphereCatalog.planImageName(forPlanId: "missing", heroAspectRatio: 4), AtmosphereKey.feltEntry.imageName)
     }
 
     private func colorKey(_ color: Color) -> String {

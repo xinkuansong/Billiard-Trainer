@@ -254,8 +254,17 @@ private struct BTAtlasCushionMenu: View {
     }
 }
 
-/// Common daily-template shell for editable teaching tables. Hosts provide only
-/// their title, teaching controls, status and optional cue-speed binding.
+/// Optional page-owned editing policy. The shared shell only presents controls and rendering.
+struct BTTeachingGridControls {
+    let configuration: AngleGridConfiguration
+    let isBusy: Bool
+    var settingsBusy = false
+    let change: (AngleGridConfiguration) -> Void
+    let boardReady: () -> Void
+    let paletteCandidate: (SCNVector3?) -> Void
+}
+
+/// Common daily-template shell for editable teaching tables. Hosts own business behavior.
 struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Status: View>: View {
     @ObservedObject var vm: Host
     @ObservedObject private var memoryOwner = CurrentOwnerContext.shared
@@ -279,6 +288,9 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
     var layoutEditingBlocked = false
     /// Page-owned display options; empty for all existing consumers.
     var displayMenuItems: [DailyHUDMenuItem] = []
+    var gridControls: BTTeachingGridControls? = nil
+    /// Page-owned mode rows immediately after the view selector.
+    var viewModeMenuItems: [DailyHUDMenuItem] = []
     /// Optional fixed-question explanation, positioned by the actual shared table layout.
     var supplementalDetail: Binding<String?>? = nil
     var supplementalDetailTitle = "本题要求"
@@ -294,6 +306,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
     var pairedLeftContent: ((BTTeachingInstrumentLayout) -> AnyView)? = nil
     @Environment(\.scenePhase) private var scenePhase
     @GestureState private var spinTouchActive = false
+    @GestureState private var paletteTouchActive = false
     @State private var aimTouchActive = false
     @State private var powerTouchActive = false
     @State private var protectedCloseupFrames: [CGRect] = []
@@ -309,7 +322,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
     @State private var layoutAimDragging = false
     @AccessibilityFocusState private var moreFocused: Bool
     private var controlLayoutBusy: Bool {
-        layoutEditingBlocked || planning?.isAnimating == true || planning?.layoutEditingBlocked == true
+        gridControls?.isBusy == true || layoutEditingBlocked || planning?.isAnimating == true || planning?.layoutEditingBlocked == true
         || vm.temporaryTopDownActive || vm.cameraTransitionBusy || vm.isDragging
         || aimTouchActive || powerTouchActive || spinTouchActive || layoutAimDragging || draggingKey != nil
     }
@@ -328,7 +341,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
     var onPalettePlace: ((String, SCNVector3) -> Void)? = nil
     private var allowsPaletteDrag: Bool { onPalettePlace != nil }
     private var paletteTokensEnabled: Bool {
-        planning?.paletteEnabled != false
+        planning?.paletteEnabled != false && gridControls?.isBusy != true
     }
     @State private var showsPlacementHint = false
     private var canPresentPlacementHint: Bool {
@@ -355,7 +368,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         applyPagePreferences()
     }
     private func applyPagePreferences() {
-        guard hasAppeared, !editingControlLayout, planning?.isAnimating != true, !vm.temporaryTopDownActive, !vm.isDragging else { return }
+        guard hasAppeared, gridControls?.isBusy != true, !editingControlLayout, planning?.isAnimating != true, !vm.temporaryTopDownActive, !vm.isDragging else { return }
         let next = pagePreferences
         let previous = vm.scene.tablePreferences
         if let previous, let onTrainingViewChange,
@@ -368,6 +381,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         if onTrainingViewChange == nil, previous?.enabled(.view3D) != next.enabled(.view3D) {
             vm.setCameraMode((fixedView3D ?? next.enabled(.view3D)) ? .perspective3D : (portrait ? .topDown2DRotated : .topDown2D))
         }
+        if let gridControls { vm.scene.setTableGridDensity(gridControls.configuration.density) }
         vm.scene.setTableGridVisible(next.enabled(.grid))
         planning?.applyPreferences(next)
         if previous?.trajectoryDetail != next.trajectoryDetail || previous?.enabled(.separation) != next.enabled(.separation) {
@@ -446,6 +460,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             vm.setupScene()
             planning?.onSetup()
             memoryHost?.beginBoardMemory(imported: planning?.boardMemoryImported == true)
+            gridControls?.boardReady()
             if onTrainingViewChange != nil { vm.setCameraMode(vm.cameraMode) }
             else { vm.setCameraMode((fixedView3D ?? pagePreferences.enabled(.view3D)) ? .perspective3D : (portrait ? .topDown2DRotated : .topDown2D)) }
             applyPagePreferences()
@@ -462,6 +477,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             vm.resumeTeachingActivity()
             memoryHost.resetRememberedBoard()
             memoryHost.beginBoardMemory()
+            gridControls?.boardReady()
         }
         .onChange(of: scenePhase) { _, phase in
             // The idle editor owns a paused scene. Do not call planning.onDisappear:
@@ -469,6 +485,12 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             if !editingControlLayout {
                 if phase == .active { vm.resumeTeachingActivity(); applyPagePreferences() }
                 else { suspendActivity() }
+            }
+        }
+        .onChange(of: paletteTouchActive) { _, active in
+            if !active, gridControls != nil {
+                draggingKey = nil; dragOverTable = false; projector.palettePreview = nil
+                gridControls?.paletteCandidate(nil)
             }
         }
         .onChange(of: tablePreferences.revision) { _, _ in applyPagePreferences() }
@@ -492,6 +514,8 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         powerTouchActive = false
         layoutAimDragging = false
         draggingKey = nil
+        projector.palettePreview = nil
+        gridControls?.paletteCandidate(nil)
         if vm.teachingCameraDecision != nil { vm.cancelTemporaryTopDown() }
         else { vm.endTemporaryTopDown() }
         vm.cameraTransitionBusy = false
@@ -820,6 +844,34 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
          .init(id: "menu.tableGrid", group: .table, title: "台面网格 4×8", selected: pagePreferences.enabled(.grid), action: {
              setPagePreference(.grid, pagePreferences.enabled(.grid) ? 0 : 1)
          })]
+        if let gridControls {
+            let disabled = controlLayoutBusy || editingControlLayout || gridControls.settingsBusy
+            let configuration = gridControls.configuration
+            items.removeAll { $0.id == "menu.tableGrid" }
+            items += [
+                .init(id: identifier + ".gridDensity", group: .table, title: "网格精度",
+                      detail: configuration.density.title, segments: ["4×8", "8×16"], disabled: disabled, action: {
+                          guard !controlLayoutBusy, !editingControlLayout, !gridControls.settingsBusy else { return }
+                          var next = configuration; next.density = next.density == .coarse ? .fine : .coarse
+                          gridControls.change(next)
+                      }),
+                .init(id: identifier + ".gridSnap", group: .table, title: "网格吸附",
+                      selected: configuration.snapping, disabled: disabled, action: {
+                          guard !controlLayoutBusy, !editingControlLayout, !gridControls.settingsBusy else { return }
+                          var next = configuration; next.snapping.toggle(); gridControls.change(next)
+                      }),
+                .init(id: "menu.tableGrid", group: .table, title: "显示网格",
+                      selected: pagePreferences.enabled(.grid), disabled: disabled, action: {
+                          guard !controlLayoutBusy, !editingControlLayout, !gridControls.settingsBusy else { return }
+                          setPagePreference(.grid, pagePreferences.enabled(.grid) ? 0 : 1)
+                      })
+            ]
+        }
+        items.insert(contentsOf: viewModeMenuItems.map { item in
+            var row = item
+            row.disabled = row.disabled || controlLayoutBusy || editingControlLayout
+            return row
+        }, at: min(2, items.count))
         if fixedView3D != nil { items.removeAll { $0.id == "\(identifier).cameraMode" } }
         if let planning {
             if planning.showsAimCloseupSetting && (!planning.assessmentMode || planning.allowsAssessmentAimCloseup) {
@@ -881,7 +933,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         }
         if let memoryHost {
             items.append(.init(id: identifier + ".reset", group: .formation, title: "恢复默认球形",
-                disabled: planning?.isAnimating == true, action: {
+                disabled: planning?.isAnimating == true || (gridControls != nil && controlLayoutBusy), action: {
                     menu = nil
                     memoryHost.boardMemory.reset { memoryHost.resetRememberedBoard() }
                 }))
@@ -901,7 +953,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             scene: vm.scene,
             cameraMode: $vm.cameraMode,
             pocketDisplayOrientation: .init(portrait: portrait),
-            interactionMode: planning?.locksSceneInteraction == true
+            interactionMode: gridControls?.isBusy == true ? .none : planning?.locksSceneInteraction == true
                 && !(planning?.allowsObservationWhileAnimating == true && vm.isTeachingShotRolling)
                 ? .none : (is3D ? .cameraControl : .tapsOnly),
             // Core-template fitting also handles rotated 2D; the legacy rotated
@@ -909,8 +961,9 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             autoFitsLandscapeTable: !is3D,
             backgroundColor: is3D ? .black : .clear,
             onPocketTapped: vm.isTeachingShotRolling || planning?.allowsPocketSelection == false ? nil : { index in vm.selectPocket(at: index) },
-            draggableBallNodes: vm.isTeachingShotRolling ? [] : vm.draggableBalls,
+            draggableBallNodes: vm.isTeachingShotRolling || gridControls?.isBusy == true ? [] : vm.draggableBalls,
             limitsPerspectiveBallDraggingToCue: allowsPaletteDrag,
+            samplesFinalBallDrag: gridControls != nil,
             onDragBegan: { node in
                 onFirstDrag()
                 vm.beginTableBallDrag(node)
@@ -937,7 +990,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
                 planning?.onAimDragActiveChanged?(active)
             },
             projector: projector,
-            contentIsAnimating: spinTouchActive || aimTouchActive || powerTouchActive || vm.isDragging || vm.cameraTransitionBusy || planning?.isAnimating == true,
+            contentIsAnimating: spinTouchActive || aimTouchActive || powerTouchActive || vm.isDragging || vm.cameraTransitionBusy || planning?.isAnimating == true || gridControls?.isBusy == true || (gridControls != nil && draggingKey != nil),
             fpsReadoutState: fps,
             twoViewReadableFrameInWindow: cameraReadableFrame,
             onCameraObservationBegan: { vm.beginCameraObservation() },
@@ -1067,14 +1120,19 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         .buttonStyle(BTHUDPressStyle()).disabled(!paletteTokensEnabled)
         .simultaneousGesture(DragGesture(minimumDistance: BTBallPaletteMetrics.dragMinimumDistance,
                                         coordinateSpace: .named(identifier))
+            .updating($paletteTouchActive) { _, active, _ in active = gridControls != nil }
             .onChanged { value in
                 guard allowsPaletteDrag, paletteTokensEnabled, !onTable else { return }
                 draggingKey = key
                 let preview = BTPalettePlacement.sample(key: key, finger: value.location, sourceDiameter: diameter,
                     sceneFrame: sceneFrame, projector: projector, constrain: vm.palettePlacement)
                 dragLocation = preview.location; dragOverTable = preview.isValid
+                gridControls?.paletteCandidate(preview.resolvedWorld)
             }.onEnded { value in
-                defer { draggingKey = nil; dragOverTable = false; projector.palettePreview = nil }
+                defer {
+                    draggingKey = nil; dragOverTable = false; projector.palettePreview = nil
+                    gridControls?.paletteCandidate(nil)
+                }
                 guard draggingKey == key, allowsPaletteDrag, paletteTokensEnabled, !onTable else { return }
                 // The final event may differ from the last preview, especially near the table edge.
                 let final = BTPalettePlacement.sample(key: key, finger: value.location, sourceDiameter: diameter,

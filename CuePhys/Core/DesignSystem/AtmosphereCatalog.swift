@@ -152,6 +152,19 @@ enum AtmosphereCatalog {
         return .motif(fallbackKey)
     }
 
+    /// Separate native camera compositions for wide detail headers. At aspect 2,
+    /// the 4:3 and 3:1 images retain the same relative area when filled.
+    /// Lists and narrow headers keep the main cover; unknown plans keep the motif.
+    static func planImageName(forPlanId planId: String, heroAspectRatio: CGFloat? = nil) -> String {
+        guard let art = coverArt(forPlanId: planId) else { return fallbackKey.imageName }
+        guard let aspect = heroAspectRatio, aspect.isFinite, aspect > 2 else { return art.imageName }
+        return art.imageName + "Hero"
+    }
+
+    static let planHeroImageNames: Set<String> = Set(officialPlanIds.compactMap {
+        coverArt(forPlanId: $0).map { $0.imageName + "Hero" }
+    })
+
     /// Motif fallback for unknown plan ids. Official plans use `coverArt` / `image`.
     static func key(forPlanId planId: String) -> AtmosphereKey {
         _ = planId

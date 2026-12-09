@@ -1,3 +1,7 @@
+## DR-497 · 动作库与练习页分类图标统一（2026-12-08）
+
+用户批准12个线性图标对照稿后授权接入两页侧栏与分类标题。共用BTLibraryCategoryIcon及模板SVG：22pt，同形灰/绿，移除两页选中填充/金色差异；同名分类同图形。保留筛选、文字、布局及统计页旧组件。已应用至 `.cursor/skills/swiftui-design-system/SKILL.md` §九-d、`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog、`docs/05-信息架构与交互设计.md`。验证：[记录](library-icons-20261208/RESULTS.md)。
+
 ## DR-496 r2 · 红圈短库台呢字标（2026-12-06）
 
 用户要求在指定绿色台呢位置加CuePhys。按原网格顶面裁切一处160×36.01mm字标，复用原图集，旧12区域不变；独立于桌外品牌隐藏根节点，使2D/3D/临时俯视保留。已应用至球桌规范TP08、来源表、生成器README和UI规范Changelog；几何与原生验证见[记录](cloth-wordmark-20261206/RESULTS.md)。
@@ -7501,3 +7505,19 @@ DR-403 r2范围追加：全App收藏相关爱心统一btFavorite/systemPink；�
 - BTIconBadge新增默认nil的backgroundColor；既有前景覆盖语义保持，非目标消费者默认不变。
 - 已应用至：`.cursor/skills/swiftui-design-system/SKILL.md` §我的页菜单图标；`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog；`docs/05-信息架构与交互设计.md`。
 - 测试与视觉证据：`tasks/profile-icons-20261206/RESULTS.md`。复用两条资料绑定原生检查，增加菜单上下区域XCTAttachment；未改变原断言。
+
+
+### FL-337 · 角度多目标真机拖动返工（2026-12-08）
+- 已应用至：`.cursor/rules/20-swiftui-developer.mdc` §FL-337（v3.6）及UI-IMPLEMENTATION-SPEC Changelog。
+- 源码缺陷、堆栈推断边界及验证状态见`tasks/table-page-adaptation/ANGLE-MULTI-CRASH-20261208.md`，旧测试身份保留。
+
+2026-12-08 FL-337补充：独立审图发现三目标压力夹具选袋错误，已撤销其压力覆盖结论并保持旧证据；55-test-engineer新增逐目标辅助可见性门禁。用户真机已确认拖动正常，自动补跑与原始记录见ANGLE-MULTI-CRASH-20261208。
+
+## DR-498 · 多目标球线名仅随选中目标显示（2026-12-08）
+
+用户确认多球同时比较时重复线名过多。角度与瞄准页额外目标使用现有showLineLabels=false，只保留角度文字；主目标继续显示瞄准线/进球线名，切球同步，单球保持。几何线、假想球、管道及其开关不受影响，不新增设置。
+- 已应用至：tasks/UI-IMPLEMENTATION-SPEC.md的本页行为说明、AD01页面卡；docs/05与docs/00同步。实现/验证见ANGLE-SELECTED-LINE-LABELS-20261208.md，当前回归中。
+
+FL-338（2026-12-08）：本轮多球线名UI测试选择器误传，0执行的r1不计通过。已修正并按实际argv预验，加入实际执行数量门禁；已应用至55-test-engineer FL-338。原记录与r2分列，见ANGLE-SELECTED-LINE-LABELS-20261208.md。
+
+DR-498/FL-338最终验证：同快照SE3六逻辑＋一UI全部实际通过，5态关键原图已审；r1空跑与r2收尾8/7计数错误独立留档，最终按准确方法清单检查通过。仅本页文字筛选，无新设置；未覆盖真机。证据见ANGLE-SELECTED-LINE-LABELS-20261208.md。

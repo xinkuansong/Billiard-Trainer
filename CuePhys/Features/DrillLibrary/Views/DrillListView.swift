@@ -215,16 +215,10 @@ struct DrillListView: View {
     ) -> some View {
         Button(action: action) {
             VStack(spacing: Spacing.xs) {
-                Group {
-                    if let category {
-                        BTDrillCategoryIcon(category: category, size: 22, filled: isSelected)
-                    } else {
-                        Image(systemName: isSelected ? "square.grid.2x2.fill" : "square.grid.2x2")
-                            .font(.btSubheadline)
-                            .foregroundStyle(isSelected ? .btPrimary : .btTextSecondary)
-                    }
-                }
-                .frame(height: 22)
+                BTLibraryCategoryIcon(
+                    symbol: category.map { BTLibraryCategorySymbol(category: $0) } ?? .all,
+                    isSelected: isSelected
+                )
 
                 Text(label)
                     .font(isSelected ? .btCaption.weight(.semibold) : .btCaption)
@@ -317,8 +311,8 @@ struct DrillListView: View {
     }
 
     private func sectionHeader(category: DrillCategory) -> some View {
-        BTLibrarySectionHeader(title: category.nameZh) {
-            BTDrillCategoryIcon(category: category, size: 22, filled: true)
+        BTLibrarySectionHeader(title: category.nameZh, caption: category.caption) {
+            BTLibraryCategoryIcon(symbol: BTLibraryCategorySymbol(category: category))
         }
     }
 

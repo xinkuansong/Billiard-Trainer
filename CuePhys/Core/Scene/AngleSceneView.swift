@@ -97,6 +97,8 @@ struct AngleSceneView: UIViewRepresentable {
 
     var draggableBallNodes: [SCNNode] = []
     var limitsPerspectiveBallDraggingToCue = false
+    /// Opt-in editors use the real terminal touch before committing placement/camera.
+    var samplesFinalBallDrag = false
     /// Opt-in drawing handles: priority within 22pt; same finger clearance as balls.
     var precisionDragNodes: [SCNNode] = []
     var prioritizesTableTaps = false
@@ -264,9 +266,11 @@ struct AngleSceneView: UIViewRepresentable {
         context.coordinator.fpsReadoutState = fpsReadoutState
         context.coordinator.positionFPSReadout(trailingInset: fpsReadoutTrailingInset)
         let gridVisible = scene.tablePreferences?.enabled(.grid) ?? roomPreferences.showTableGrid
-        if context.coordinator.tableGridVisible != gridVisible {
+        if context.coordinator.tableGridVisible != gridVisible
+            || context.coordinator.gridPresentationRevision != scene.gridPresentationRevision {
             context.coordinator.tableGridVisible = gridVisible
             scene.setTableGridVisible(gridVisible)
+            context.coordinator.gridPresentationRevision = scene.gridPresentationRevision
             context.coordinator.requestInteractiveFrames()
         }
         scene.applyTableStyle(roomPreferences.tableStyle, showsSights: roomPreferences.showsTableSights)
@@ -308,6 +312,7 @@ struct AngleSceneView: UIViewRepresentable {
         context.coordinator.autoFitsLandscapeTable = autoFitsLandscapeTable
         context.coordinator.onPocketTapped = onPocketTapped
         context.coordinator.limitsPerspectiveBallDraggingToCue = limitsPerspectiveBallDraggingToCue
+        context.coordinator.samplesFinalBallDrag = samplesFinalBallDrag
         context.coordinator.draggableBallNodes = draggableBallNodes
         context.coordinator.precisionDragNodes = precisionDragNodes
         context.coordinator.prioritizesTableTaps = prioritizesTableTaps
@@ -1224,6 +1229,7 @@ struct AngleSceneView: UIViewRepresentable {
             requestInteractiveFrames()
         }
 
+        var gridPresentationRevision: UInt64 = 0
         var tableGridVisible = UserPreferences.shared.showTableGrid
 
         func updateContentActivity(_ animating: Bool?, cameraMode mode: AngleTrainingScene.CameraMode) {
@@ -1325,6 +1331,7 @@ struct AngleSceneView: UIViewRepresentable {
 
         var draggableBallNodes: [SCNNode] = []
         var limitsPerspectiveBallDraggingToCue = false
+        var samplesFinalBallDrag = false
         var precisionDragNodes: [SCNNode] = []
         var prioritizesTableTaps = false
         var onDragBegan: ((SCNNode) -> Void)?
@@ -1793,6 +1800,11 @@ struct AngleSceneView: UIViewRepresentable {
                 return
             }
             if [.ended, .cancelled, .failed].contains(gesture.state), draggedNode != nil {
+                if samplesFinalBallDrag, gesture.state == .ended, let ball = draggedNode, let scnView,
+                   let final = unprojectToTablePlane(screenPoint: dragSamplePoint(for: gesture.location(in: scnView)),
+                       in: scnView, planeY: scene.surfaceY + AngleSceneCalculator.ballRadius) {
+                    onDragMoved?(ball, final)
+                }
                 endBallDrag(at: gesture.state == .ended ? gesture.location(in: scnView) : nil)
                 return
             }
@@ -2355,6 +2367,22 @@ struct AngleSceneView: UIViewRepresentable {
                 "capacity": cloth.capacity, "profile": cloth.profile, "sampling": cloth.sampling]
             data["rendererActive"] = needsContinuousUpdates
             data["cameraMode"] = cameraMode == .perspective3D ? "3D" : "2D"
+            data["multiTargetDiagrams"] = scene.additionalTargetDiagrams.keys.sorted().map { key -> [String: Any] in
+                let diagram = scene.additionalTargetDiagrams[key]!
+                let root = scene.rootNode.childNode(withName: "angleDynamic.target." + key, recursively: false)
+                return ["key": key, "angle": diagram.diagramLabelGeometry?.angle ?? -1,
+                    "visible": root?.isHidden == false,
+                    "aim": diagram.strikeLineNode?.isHidden == false,
+                    "pot": diagram.pocketLineNode?.isHidden == false,
+                    "ring": diagram.ghostRingNodes.contains { !$0.isHidden },
+                    "sphere": diagram.ghostSphereNode?.isHidden == false,
+                    "aimPipe": root?.childNode(withName: "angleDynamic.aimPipe", recursively: true)?.isHidden == false,
+                    "potPipe": root?.childNode(withName: "angleDynamic.potPipe", recursively: true)?.isHidden == false]
+            }
+            let referenceGrid = scene.rootNode.childNode(withName: "tableGrid", recursively: false)
+            data["referenceGrid"] = ["density": scene.tableGridDensity.rawValue,
+                "visible": referenceGrid?.isHidden == false, "lines": referenceGrid?.childNodes.count ?? 0,
+                "candidate": scene.gridCandidatePosition != nil]
             data["temporaryTopDownActive"] = scene.cameraRig?.temporaryTopDownActive == true
             data["ordinary2DAimSamples"] = ordinary2DAimSamples
             data["overlayDrag"] = overlayDragProbe
@@ -2784,6 +2812,7 @@ final class DiagramLabelOverlay {
     /// Screen points; shared by the drawn arc, label clearance and diagnostics.
     static let angleArcRadius: CGFloat = 28
     private var labels: [UILabel] = []
+    private var additionalOverlays: [String: DiagramLabelOverlay] = [:]
     private let angleMark = CAShapeLayer()
     private var choices: [Int: Int] = [:]
     private var geometryKey: [Float] = []
@@ -2799,22 +2828,56 @@ final class DiagramLabelOverlay {
     private var previousAngleOffset: CGPoint?
 
     func hide() {
+        hideOwnLabels()
+        additionalOverlays.values.forEach { $0.hide() }
+    }
+
+    private func hideOwnLabels() {
         labels.forEach { $0.isHidden = true }
         angleMark.isHidden = true
         geometryKey.removeAll(keepingCapacity: true)
         previousAngleOffset = nil
     }
 
+    private func detach() {
+        labels.forEach { $0.removeFromSuperview() }
+        angleMark.removeFromSuperlayer()
+        additionalOverlays.values.forEach { $0.detach() }
+    }
+
+    private var visibleFrames: [CGRect] { labels.filter { !$0.isHidden }.map(\.frame) }
+
+    private func updateAdditional(scene: AngleTrainingScene, in view: SCNView,
+                                  projectionMode: AngleTrainingScene.CameraMode?) {
+        for key in Array(additionalOverlays.keys) where scene.additionalTargetDiagrams[key] == nil {
+            additionalOverlays.removeValue(forKey: key)?.detach()
+        }
+        var occupied = visibleFrames
+        for key in scene.additionalTargetDiagrams.keys.sorted() {
+            guard let diagram = scene.additionalTargetDiagrams[key] else { continue }
+            let overlay = additionalOverlays[key] ?? DiagramLabelOverlay()
+            additionalOverlays[key] = overlay
+            overlay.update(scene: scene, in: view, projectionMode: projectionMode,
+                           diagramScene: diagram, reservedFrames: occupied)
+            occupied += overlay.visibleFrames
+        }
+    }
+
     func update(scene: AngleTrainingScene, in view: SCNView,
-                projectionMode: AngleTrainingScene.CameraMode? = nil) {
+                projectionMode: AngleTrainingScene.CameraMode? = nil,
+                diagramScene: AngleTrainingScene? = nil, reservedFrames: [CGRect] = []) {
+        defer {
+            if diagramScene == nil { updateAdditional(scene: scene, in: view, projectionMode: projectionMode) }
+        }
+        let diagram = diagramScene ?? scene
         let displayMode = projectionMode ?? scene.currentCameraMode
-        guard scene.usesAdaptiveDiagramLabels, let g = scene.diagramLabelGeometry,
+        guard diagram.usesAdaptiveDiagramLabels, let g = diagram.diagramLabelGeometry,
               view.bounds.width > 0, view.bounds.height > 0 else {
-            hide()
+            hideOwnLabels()
             return
         }
         if view.scene === scene {
-            scene.angleArcNode?.childNodes.filter { $0.name == "diagramTableArc" }.forEach {
+            diagram.angleArcNode?.childNodes.filter { $0.name == "diagramTableArc" }.forEach {
                 $0.isHidden = displayMode != .perspective3D
             }
         }
@@ -2832,21 +2895,24 @@ final class DiagramLabelOverlay {
             if recordsWorkForTesting { ballOrderBuilds += 1 }
             #endif
         }
-        let labelIndices = scene.diagramVisibleLabelIndices
+        let labelIndices = diagram.diagramVisibleLabelIndices
         // Reuse two unique buffers. Cache hits allocate neither a sorted ball list
         // nor the concatenated geometry/projection arrays used by the old path.
         pendingGeometryKey.removeAll(keepingCapacity: true)
         pendingGeometryKey.append(contentsOf: [matrix.m11, matrix.m12, matrix.m13, matrix.m21, matrix.m22, matrix.m23,
             matrix.m31, matrix.m32, matrix.m33, matrix.m41, matrix.m42, matrix.m43,
-            Float(view.bounds.width), Float(view.bounds.height), scene.diagramShowsLineLabels ? 1 : 0,
+            Float(view.bounds.width), Float(view.bounds.height), diagram.diagramShowsLineLabels ? 1 : 0,
             labelIndices.contains(0) ? 1 : 0,
             labelIndices.contains(1) ? 1 : 0, labelIndices.contains(2) ? 1 : 0,
             displayMode == .perspective3D ? 1 : 0,
             Float(scene.cameraNode?.camera?.orthographicScale ?? 0),
             g.cue.x, g.cue.z, g.target.x, g.target.z, g.pocket.x, g.pocket.z,
-            Float(scene.currentTargetNumber ?? 0), Float(scene.cameraNode?.camera?.fieldOfView ?? 0),
+            Float(diagram.currentTargetNumber ?? 0), Float(scene.cameraNode?.camera?.fieldOfView ?? 0),
             g.cue.y, g.target.y, g.ghost.x, g.ghost.y, g.ghost.z, g.pocket.y,
             g.rail.x, g.rail.y, g.rail.z, Float(g.angle), scene.surfaceY])
+        for rect in reservedFrames {
+            pendingGeometryKey.append(contentsOf: [Float(rect.minX), Float(rect.minY), Float(rect.width), Float(rect.height)])
+        }
         for ball in orderedBalls {
             pendingGeometryKey.append(ball.isHidden ? 1 : 0)
             if !ball.isHidden {
@@ -2918,7 +2984,7 @@ final class DiagramLabelOverlay {
         }
         let ballObstacles = visible.compactMap { diskRect(scene.visualCenter(of: $0), radius: radius) }
         let tightBallObstacles = visible.compactMap { diskRect(scene.visualCenter(of: $0), radius: radius, padding: 1, minimum: 0) }
-        var occupied = ballObstacles
+        var occupied = ballObstacles + reservedFrames
         if let rect = diskRect(g.ghost, radius: radius * 2.6) { occupied.append(rect) }
         let dx = g.pocket.x - g.target.x, dz = g.pocket.z - g.target.z
         let length = max(1e-6, hypotf(dx, dz))
@@ -2936,7 +3002,7 @@ final class DiagramLabelOverlay {
             label.text = texts[index]
             label.backgroundColor = .clear
             label.layer.cornerRadius = 3
-            label.textColor = index == 2 ? TrajectoryStyle.potColor(forNumber: scene.currentTargetNumber) : .white
+            label.textColor = index == 2 ? TrajectoryStyle.potColor(forNumber: diagram.currentTargetNumber) : .white
             let measured = label.sizeThatFits(CGSize(width: 200, height: 40))
             let size = CGSize(width: ceil(measured.width) + 4, height: ceil(measured.height) + 2)
             var candidates: [CGPoint] = []
@@ -3032,6 +3098,7 @@ final class DiagramLabelOverlay {
                     let padded = rect.insetBy(dx: -3, dy: -3)
                     guard view.bounds.insetBy(dx: 6, dy: 6).contains(padded),
                           !tightBallObstacles.contains(where: { $0.intersects(rect) }),
+                          !reservedFrames.contains(where: { $0.insetBy(dx: -3, dy: -3).intersects(rect) }),
                           !Self.segment(pocket, back, intersects: rect.insetBy(dx: -4, dy: -4)),
                           !Self.segment(cue, rail, intersects: rect.insetBy(dx: -1, dy: -1)) else { continue }
                     valid.append((candidate, rect))
