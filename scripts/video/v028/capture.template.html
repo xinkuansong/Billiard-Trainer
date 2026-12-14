@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>球迹 · 瞄准实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102823;color:#f3f1e7;font:16px/1.55 -apple-system,"PingFang SC",sans-serif}
+main{max-width:1230px;margin:auto;padding:30px 4%}header,.row,.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+h1{margin:5px 0;font-size:clamp(24px,3vw,36px);font-weight:600}small,.sub,.foot{color:#adcbc0;font-size:14px}small{letter-spacing:2px;color:#edcc88}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
+button,a{font:inherit;cursor:pointer;color:inherit;text-decoration:none}
+button{border-radius:9px;border:1px solid #406457;padding:8px 16px;background:transparent}
+button:hover{border-color:#aed3bd}button[aria-pressed=true]{color:#10382b;background:#c6ebcc;border-color:#c6ebcc}
+#angles button{font-size:14px;padding:5px 10px;border:0}#angles{margin:12px 0}
+#angles button[aria-pressed=true]{background:#31594b;color:#fff}
+#views{display:grid;grid-template-columns:1fr;gap:14px}
+#views.pair{grid-template-columns:1fr 1fr}
+figure{margin:0;min-width:0}img,video{display:block;width:100%;aspect-ratio:16/9;background:#0b1715;object-fit:contain;border-radius:10px}
+figcaption{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;padding:12px 0 0;font-size:15px}
+.caption{color:#f4d799;font-variant-numeric:tabular-nums}#note{font-size:17px;margin:18px 0;max-width:52em}
+.foot{padding-top:15px;border-top:1px solid #325748}.foot a{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:740px){main{padding:18px 14px}#views.pair{grid-template-columns:1fr}button{font-size:14px;padding:6px 10px}#angles{gap:4px}#angles button{padding:4px 7px}nav{gap:5px}#note{font-size:15px}figcaption{font-size:14px;padding-top:6px}}
+</style></head>
+<body><main><header><div><small>球迹　/　V028　·　原生镜头校验</small><h1>瞄准同一颗黑八</h1></div><div class="sub">CuePhys 模拟　·　1920 × 1080</div></header>
+<nav id="cases" aria-label="球形"></nav>
+<div class="row"><div id="detail" class="sub"></div><button id="pair">并排看右塞两杆</button></div>
+<nav id="angles" aria-label="机位与时刻"></nav>
+<div id="views"></div><p id="note"></p>
+<div class="foot"><span>点静帧查看原图。试录为无声素材，结果取自完整物理记录。</span><a href="right-comparison.mp4">右塞同步对照 ↗</a><a href="../w4/review.html">听完整旁白 ↗</a></div></main>
+<script>
+const data=__CAPTURE__,el=id=>document.getElementById(id);
+const names={"M-B":"主例 · 中心打点","R60-A":"右塞 · 几何杆向","R60-B":"右塞 · 修正杆向","N-B":"远球 · 白球落袋"};
+const angles={eye:"沿杆",third:"第三人称",layout:"假想球",ghost:"几何相切",tip:"皮头",start:"全台",before:"首碰前",contact:"首碰",after:"首碰后",middle:"途中",end:"物理终局",motion:"▶ 原速试录"};
+let shot="M-B",rig="eye",pair=false;
+function buttons(id,items,selected,go){
+ const group=el(id);group.replaceChildren();
+ Object.entries(items).forEach(([k,text])=>{const b=document.createElement("button");b.textContent=text;b.setAttribute("aria-pressed",selected===k);b.onclick=()=>go(k);group.append(b)})
+}
+function show(){
+ buttons("cases",names,pair?null:shot,k=>{shot=k;pair=false;show()});
+ buttons("angles",angles,rig,k=>{rig=k;show()});
+ const keys=pair?["R60-A","R60-B"]:[shot],list=el("views");
+ list.replaceChildren();list.classList.toggle("pair",pair);
+ el("pair").textContent=pair?"返回单幅":"并排看右塞两杆";
+ el("detail").textContent="球心距 "+(keys[0]==="N-B"?90:60)+" cm　·　黑八到瞄点 100 cm　·　切角 30°　·　杆速 2 m/s";
+ for(const k of keys){
+  const f=document.createElement("figure"),cap=document.createElement("figcaption"),tag=document.createElement("span"),entry=data[k];
+  if(rig==="motion"){
+    const v=document.createElement("video");v.controls=true;v.playsInline=true;v.muted=true;v.src=k+"/motion.mp4";v.poster=k+"/start.png";f.append(v)
+  }else{
+    const a=document.createElement("a"),img=document.createElement("img");img.src=k+"/"+rig+".png";img.alt=names[k]+angles[rig];a.href=img.src;a.target="_blank";a.append(img);f.append(a)
+  }
+  tag.className="caption";tag.textContent=rig==="motion"?entry.frames+" 帧　60 fps":(rig==="tip"?"杆头触球":entry.times[rig]===0?"出杆前":"出杆后 "+entry.times[rig].toFixed(4)+" 秒");
+  cap.append(names[k]+"　"+entry.result,tag);f.append(cap);list.append(f)
+ }
+ const focus=pair||shot.startsWith("R");
+ el("note").textContent=({ghost:"半透明球标出几何假想球。切到首碰，观察白球中心实际落在哪里。",layout:"黑色虚线指向目标袋，白线从白球中心沿本杆实际杆向伸出。调过杆向后，白线可以偏离假想球心。",
+ end:shot==="N-B"?"这里取白球刚被判定进袋的时刻。播放原速试录，还能看到白球继续下落。":null,tip:focus?"两杆都是右塞，打点偏右 0.3 个球半径。比较杆头位置和球杆朝向。":"这杆打白球中心。这里展示的是原生皮头模型的俯视特写。",
+ motion:"按原速查看出杆及首次碰撞。四段试录均保留完整停局，没有配音或球声。"}[rig]||
+ (focus?"右塞使白球初速偏离杆向约 1.23°。调整杆向约 1.11° 后，白球碰到黑八的位置变了。两幅首碰画面各取本杆的真实碰撞时刻。":shot==="N-B"?"黑八先进入 1 号袋，白球随后落入 3 号袋。这杆犯规。":"从白球中心沿出杆方向看，黑八位于视野中线左侧。切到假想球视图，核对这杆半球的几何参照。"))
+}
+el("pair").onclick=()=>{pair=!pair;shot="R60-B";if(pair)rig="contact";show()};show();
+</script></body></html>

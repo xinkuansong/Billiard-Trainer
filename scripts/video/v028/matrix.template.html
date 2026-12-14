@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>白球退远，瞄准要改多少？ · CuePhys</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f5f0;color:#14342e;font:15px/1.55 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums;margin:0}main{width:min(1120px,100% - 32px);margin:22px auto 48px}header,nav,.row,.legend,.filters{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{font-size:13px;font-weight:650;letter-spacing:.06em;border-bottom:1px solid #b9c9c2;padding-bottom:10px}
+h1{margin:16px 0 2px;font-size:clamp(24px,3.4vw,36px);letter-spacing:-.04em}h2{font-size:18px;margin:0}p{margin:5px 0 14px}.note,small,footer{color:#536760;font-size:13px}button,select{cursor:pointer;font:inherit;color:inherit;border:1px solid #bbcbc3;border-radius:7px;background:#fff;padding:6px 10px}button:hover,button:focus-visible,select:hover{outline:2px solid #538676}button[aria-pressed=true]{background:#17483d;color:white;border-color:#17483d}
+nav,.filters,.legend{justify-content:flex-start}nav{gap:6px;margin:14px 0 12px}.filters{gap:16px}label{font-size:13px;color:#50695e}select{margin-left:6px;color:#13352e;min-width:68px;font-size:14px}
+.scroll{overflow-x:auto;padding:4px 3px}.grid{display:grid;grid-template-columns:66px repeat(16,1fr);align-items:center;gap:4px;min-width:880px;margin:4px 0;font-size:13px;text-align:center}.grid button{font-size:13px;padding:0;height:36px;border:0;font-weight:550}.grid button.picked{outline:2px solid #152e29;outline-offset:1px;z-index:1}.grid strong{text-align:left;position:sticky;left:0;z-index:3;background:#f6f5f0;height:100%;display:flex;align-items:center;box-shadow:4px 0 0 #f6f5f0}.legend{font-size:12px;gap:12px;margin:6px 0 16px}.legend i{height:11px;width:11px;display:inline-block;margin-right:5px;border-radius:2px}
+.both{background:#c5e8d8;color:#103728}.gain{background:#116c58;color:#fff}.loss{background:#ffd2b5;color:#702b09}.none{background:#e0d6ca;color:#524134}.skip{background:#e9e9e4;color:#77827e}.unk{background:#ffe8a2;color:#6d4811}
+.view{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}.summary{background:white;border:1px solid #d5dcd5;border-radius:12px;padding:15px 18px}.diagram{background:#113e35;color:#d5f5de;border-radius:12px;padding:14px 18px}.diagram svg{display:block;width:100%;margin:auto;max-height:194px}.diagram small{color:#bcdbcd}.diagram text{fill:white;font-size:16px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #dfebe4;text-align:right;padding:5px 0}th{font-size:13px;color:#52675e;font-weight:500}th:first-child,td:first-child{text-align:left}td:first-child{color:#50675c}footer{margin-top:14px}.summary p{font-size:13px;margin:7px 0 0}.row small{font-size:12px}.warning{color:#975100}
+@media(max-width:800px){.view{grid-template-columns:1fr}.summary{grid-row:1}.filters{display:grid;grid-template-columns:1fr 1fr;gap:7px}label{display:flex;align-items:center;justify-content:space-between;white-space:nowrap}select{padding:4px 5px;min-width:54px}button{padding:5px 8px}main{margin-top:12px}.legend{gap:6px 10px}.diagram,.summary{padding:12px}.grid button{height:40px}}
+</style>
+<main>
+<header><span>CuePhys　/　瞄准实验 03</span><span>33,600 组 · 1 号角袋</span></header>
+<h1>白球退远，瞄准要改多少？</h1>
+<p>每格显示自动杆向相对几何线的修正角（°）。横向换切角，纵向换两球起始球心距。点选一格，比较两杆。</p>
+<nav id="presets"></nav>
+<div class="filters" id="filters"></div>
+<div class="scroll" id="scroll"><div class="grid" id="grid"></div></div>
+<div class="legend" id="legend"></div>
+<div class="view">
+<div class="diagram"><div class="row"><h2>起始球位</h2><small>俯视等比例 · 方向示意</small></div><svg viewBox="0 0 540 230" id="diagram" aria-label="白球、假想球及黑八到有效瞄点"></svg><small>白虚线指向假想球心，金线指向有效瞄点。图示为几何参考线。</small></div>
+<div class="summary" id="summary" aria-live="polite"></div>
+</div>
+<footer id="footer"></footer>
+</main>
+<script>
+const model=__DATA__, $=id=>document.getElementById(id), cts=[30,60,90,120], tps=[30,60,100], vs=[12,16,20,25,30], xs=[-45,-30,-15,0,15,30,45],ys=[-40,-30,0,30,40]
+const labels={both:'两杆直进',gain:'仅修正后直进',loss:'仅几何直打直进',none:'两杆均未直进',skip:'已排除',unk:'待核'}
+const preset=[['半球 · 中心',60,30,100,20,0,0],['低杆 · 近远',90,30,100,20,0,-30],['高杆 · 近远',60,30,100,20,0,30],['右塞 · 近远',60,30,100,20,-30,0],['左塞 · 近远',60,30,100,20,30,0],['直球',60,0,100,20,0,0],['白球落袋',90,30,100,20,0,0]]
+let ct=60,cut=30,tp=100,speed=20,x=0,y=0
+const settings=[['到袋 cm',tps,n=>n],['杆速 m/s',vs,n=>n/10],['横塞 R',xs,n=>n?(n>0?'左':'右')+Math.abs(n)/100:'无'],['高低 R',ys,n=>n?(n>0?'高':'低')+Math.abs(n)/100:'中心']]
+const fmt=(n,d=3)=>n==null?'—':(Math.abs(n)<.5*10**(-d)?0:n).toFixed(d).replace(/^-/,'−')
+function data(c,k){
+ const i=(cts.indexOf(c)*16+k/5)*3+tps.indexOf(tp),j=(vs.indexOf(speed)*7+xs.indexOf(x))*5+ys.indexOf(y)
+ const cell=model.cells[i][j]
+ if(typeof cell==='string')return {kind:cell.startsWith('!')?'unk':'skip',why:cell.slice(1),pos:model.pos[i]}
+ const [a,b,d,ae,be,av,bv,ar,br,mm]=cell
+ return {kind:a===0?(b===0?'both':'loss'):(b===0?'gain':'none'),a,b,d,ae,be,av,bv,ar,br,mm,pos:model.pos[i]}
+}
+function draw(pos){
+ const [C,T,P,G]=pos
+ if(!G){$('diagram').innerHTML='<text x="270" y="120" text-anchor="middle">该输入未通过球位预检</text>';return}
+ const all=[C,T,P,G],a=all.map(p=>p[0]),b=all.map(p=>p[1]),lo=Math.min(...a),hi=Math.max(...a),top=Math.min(...b),bot=Math.max(...b)
+ const scale=Math.min(450/(hi-lo||1),166/(bot-top||1)),r=.028575*scale
+ const [c,t,p,g]=all.map(([x,z])=>[270+(x-(hi+lo)/2)*scale,115+(z-(top+bot)/2)*scale])
+ const ball=(v,fill,stroke,rad=r,dash='')=>`<circle cx="${v[0]}" cy="${v[1]}" r="${rad}" fill="${fill}" stroke="${stroke}" stroke-width="1.3" stroke-dasharray="${dash}"/>`
+ $('diagram').innerHTML=`<path d="M${c} L${g}" stroke="white" stroke-dasharray="6 4" stroke-width="1.6"/><path d="M${g} L${p}" stroke="#ffc671" stroke-width="2"/>
+ ${ball(p,'#091a18','#e6b877',r*1.3)}${ball(g,'#ffffff10','white',r,'3 2')}${ball(t,'#10151b','#799991')}${ball(c,'#f7f6eb','#e0eadc')}
+ <text x="${c[0]}" y="${c[1]-r-11}" text-anchor="middle">白球</text><text x="${p[0]-r-8}" y="${p[1]+5}" text-anchor="end">1 号袋</text>`
+}
+const why={table:'球位超出台面可用范围',tip:'打点超出 0.5R 圆域',corridor:'母球通道受阻',accessA:'几何杆向受阻',accessB:'修正杆向受阻',pocket:'目标球通道受阻',snapshot:'首碰快照不一致',gap:'首碰间隙待核',departure:'离开方向待核',termination:'未确认完整停局',contact:'首碰记录待核',replay:'重放待核'}
+function reason(v){return v.split('+').map(item=>{const key=item.replace(/^[AB]_/,'');return (item===key?'':item[0]+' 杆 · ')+(why[key]||key)}).join('，')}
+function render(center=false){
+ const values=[tp,speed,x,y]
+ $('presets').innerHTML=preset.map(([name,...args],i)=>`<button aria-pressed="${String(args.join()===[ct,cut,...values].join())}" data-num="${i}">${name}</button>`).join('')
+ $('presets').querySelectorAll('button').forEach(b=>b.onclick=()=>{[ct,cut,tp,speed,x,y]=preset[b.dataset.num].slice(1);render(true)})
+ $('filters').innerHTML=settings.map(([name,list,fn],i)=>`<label>${name}<select>${list.map(n=>`<option value="${n}" ${n===values[i]?'selected':''}>${fn(n)}</option>`).join('')}</select></label>`).join('')
+ const inputs=[...$('filters').querySelectorAll('select')]
+ inputs.forEach((s,i)=>s.onchange=()=>{[tp,speed,x,y]=inputs.map(q=>+q.value);render();$('filters').querySelectorAll('select')[i].focus({preventScroll:true})})
+ const cuts=Array.from({length:16},(_,i)=>5*i)
+ let html='<strong>球心距</strong>'+cuts.map(k=>'<span>'+k+'°</span>').join('')
+ for(const c of cts){
+  html+='<strong>'+c+' cm</strong>'
+  for(const k of cuts){
+   const cell=data(c,k),selected=c===ct&&k===cut
+   const hint=c+' cm · '+k+'° · '+labels[cell.kind]+(cell.why?' · '+reason(cell.why):'')
+   html+=`<button class="${cell.kind}${selected?' picked':''}" aria-label="${hint}" title="${hint}" data-c="${c}" data-k="${k}">${cell.why?(cell.kind==='skip'?'—':'?'):fmt(cell.d,2)}</button>`
+  }
+ }
+ $('grid').innerHTML=html
+ $('grid').querySelectorAll('button').forEach(b=>b.onclick=()=>{ct=+b.dataset.c;cut=+b.dataset.k;render();$('grid').querySelector('.picked').focus({preventScroll:true})})
+ const box=$('scroll'),width=box.clientWidth-72,count=Math.min(16,Math.max(4,Math.floor(width/50)))
+ const step=width/count
+ $('grid').style.minWidth=(66+16*step)+'px'
+ if(center)box.scrollLeft=Math.round(Math.max(0,cut/5-Math.floor(count/2))*step)
+ const cell=data(ct,cut)
+ draw(cell.pos)
+ let result=`<div class="row"><h2>${ct} cm · ${cut}° 切角</h2><small>${[ct,cut,...values].join('_')}</small></div>`
+ if(cell.why)result+='<p class="warning">'+reason(cell.why)+'。该输入不纳入有效对照。</p>'
+ else{
+ const outcomes=['直进','未进','白球落袋','错袋','间接进袋','多次碰球','未碰球']
+ const pair=(a,b,n)=>[fmt(a,n),fmt(b,n)]
+ const rows=[['结果',outcomes[cell.a],outcomes[cell.b]],['碰前速度 m/s',...pair(cell.av,cell.bv,3)],['前滚角速度 rad/s',...pair(cell.ar,cell.br,2)],['黑八离线角 °',...pair(cell.ae,cell.be,3)],['杆向修正 °','0',fmt(cell.d)]]
+ result+='<table><tr><th>两杆同位</th><th>A 几何直打</th><th>B 自动修正</th></tr>'+rows.map(r=>'<tr>'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</table>'
+ result+='<p>假想球心截面横向差 <b>'+fmt(cell.mm,2)+' mm</b>。前滚角速度为负时仍带回旋。</p>'
+ }
+ $('summary').innerHTML=result
+}
+$('legend').innerHTML=Object.entries(labels).map(([k,n])=>`<span><i class="${k}"></i>${n}</span>`).join('')
+$('footer').textContent='CuePhys 平面模拟 · '+model.note+'　到袋距离从黑八球心量至有效瞄点。角度正向从 +X 转向 +Z。离线角比较黑八碰后初始方向与预定进球线。白球落袋优先标出。所有格子均为独立输入，颜色只代表这两杆的结果。'
+window.addEventListener('resize',()=>render(true))
+render(true)
+</script></html>

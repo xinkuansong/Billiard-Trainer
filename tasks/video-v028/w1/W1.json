@@ -1,0 +1,1136 @@
+[
+  {
+    "aimPointXZ" : [
+      1.2735302,
+      -0.63358045
+    ],
+    "automatic" : {
+      "departureXZ" : [
+        0.848519,
+        -0.5291648
+      ],
+      "directPot" : true,
+      "durationSeconds" : 2.0208464,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.14300029
+        },
+        {
+          "ball" : "object",
+          "kind" : "pocket",
+          "other" : "pocket_1",
+          "seconds" : 0.55855906
+        }
+      ],
+      "impactSeconds" : 0.14300029,
+      "impactXZ" : [
+        0.4014944,
+        -0.089750305
+      ],
+      "initialVelocityXZ" : [
+        2.611183,
+        -1.628419
+      ],
+      "offsetRadians" : -1.544322e-09,
+      "outcome" : "success",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.84851927,
+        -0.52916443
+      ],
+      "targetAtImpactXZ" : [
+        0.4500127,
+        -0.12000794
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "cueXZ" : [
+      0.045129005,
+      0.13249081
+    ],
+    "cutDegrees" : 0,
+    "fixed" : {
+      "departureXZ" : [
+        0.848519,
+        -0.5291648
+      ],
+      "directPot" : true,
+      "durationSeconds" : 2.0208464,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.14300029
+        },
+        {
+          "ball" : "object",
+          "kind" : "pocket",
+          "other" : "pocket_1",
+          "seconds" : 0.55855906
+        }
+      ],
+      "impactSeconds" : 0.14300029,
+      "impactXZ" : [
+        0.4014944,
+        -0.089750305
+      ],
+      "initialVelocityXZ" : [
+        2.611183,
+        -1.628419
+      ],
+      "offsetRadians" : 0,
+      "outcome" : "success",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.84851927,
+        -0.52916443
+      ],
+      "targetAtImpactXZ" : [
+        0.4500127,
+        -0.12000794
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "ghostXZ" : [
+      0.4015071,
+      -0.08975825
+    ],
+    "id" : "straight",
+    "pocket" : 1,
+    "replayMatched" : true,
+    "speed" : 2,
+    "spinX" : 0,
+    "spinY" : 0,
+    "surfaceY" : 0.8,
+    "targetXZ" : [
+      0.45,
+      -0.12
+    ]
+  },
+  {
+    "aimPointXZ" : [
+      1.2735302,
+      -0.63358045
+    ],
+    "automatic" : {
+      "departureXZ" : [
+        0.84844965,
+        -0.5292762
+      ],
+      "directPot" : true,
+      "durationSeconds" : 6.1846557,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.14327753
+        },
+        {
+          "ball" : "object",
+          "kind" : "pocket",
+          "other" : "pocket_1",
+          "seconds" : 0.65985173
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "1",
+          "seconds" : 0.9782905
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "5",
+          "seconds" : 1.3526148
+        }
+      ],
+      "impactSeconds" : 0.14327753,
+      "impactXZ" : [
+        0.40231168,
+        -0.08847759
+      ],
+      "initialVelocityXZ" : [
+        3.0758688,
+        -0.095162466
+      ],
+      "offsetRadians" : 0.0030880738,
+      "outcome" : "success",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.99952173,
+        -0.030923733
+      ],
+      "targetAtImpactXZ" : [
+        0.4500125,
+        -0.120008275
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "cueXZ" : [
+      -0.018249912,
+      -0.07547397
+    ],
+    "cutDegrees" : 30.00000034256648,
+    "fixed" : {
+      "departureXZ" : [
+        0.86267966,
+        -0.5057506
+      ],
+      "directPot" : true,
+      "durationSeconds" : 5.8828864,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.14300027
+        },
+        {
+          "ball" : "object",
+          "kind" : "rail",
+          "other" : "49",
+          "seconds" : 0.6296945
+        },
+        {
+          "ball" : "object",
+          "kind" : "rail",
+          "other" : "48",
+          "seconds" : 0.6681834
+        },
+        {
+          "ball" : "object",
+          "kind" : "pocket",
+          "other" : "pocket_1",
+          "seconds" : 0.6702479
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "1",
+          "seconds" : 1.0171613
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "5",
+          "seconds" : 1.4645358
+        }
+      ],
+      "impactSeconds" : 0.14300027,
+      "impactXZ" : [
+        0.4014956,
+        -0.08975782
+      ],
+      "initialVelocityXZ" : [
+        3.0755603,
+        -0.104660645
+      ],
+      "offsetRadians" : 0,
+      "outcome" : "success",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.9994215,
+        -0.03401018
+      ],
+      "targetAtImpactXZ" : [
+        0.45,
+        -0.12
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "ghostXZ" : [
+      0.4015071,
+      -0.08975825
+    ],
+    "id" : "half",
+    "pocket" : 1,
+    "replayMatched" : true,
+    "speed" : 2,
+    "spinX" : 0,
+    "spinY" : 0,
+    "surfaceY" : 0.8,
+    "targetXZ" : [
+      0.45,
+      -0.12
+    ]
+  },
+  {
+    "aimPointXZ" : [
+      1.2735302,
+      -0.63358045
+    ],
+    "automatic" : {
+      "departureXZ" : [
+        0.8484716,
+        -0.52924097
+      ],
+      "directPot" : true,
+      "durationSeconds" : 4.6387334,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.2650995
+        },
+        {
+          "ball" : "object",
+          "kind" : "pocket",
+          "other" : "pocket_1",
+          "seconds" : 1.565099
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "5",
+          "seconds" : 1.7488478
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "1",
+          "seconds" : 2.4816642
+        }
+      ],
+      "impactSeconds" : 0.2650995,
+      "impactXZ" : [
+        0.40206262,
+        -0.08885765
+      ],
+      "initialVelocityXZ" : [
+        1.8454679,
+        -0.058797862
+      ],
+      "offsetRadians" : 0.0021667862,
+      "outcome" : "success",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.9994928,
+        -0.03184457
+      ],
+      "targetAtImpactXZ" : [
+        0.45001256,
+        -0.12000817
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "cueXZ" : [
+      -0.018249912,
+      -0.07547397
+    ],
+    "cutDegrees" : 30.00000034256648,
+    "fixed" : {
+      "departureXZ" : [
+        0.8578274,
+        -0.5139379
+      ],
+      "directPot" : true,
+      "durationSeconds" : 4.5808244,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.26469368
+        },
+        {
+          "ball" : "object",
+          "kind" : "rail",
+          "other" : "49",
+          "seconds" : 1.5229851
+        },
+        {
+          "ball" : "object",
+          "kind" : "pocket",
+          "other" : "pocket_1",
+          "seconds" : 1.56049
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "5",
+          "seconds" : 1.8009667
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "1",
+          "seconds" : 2.566463
+        }
+      ],
+      "impactSeconds" : 0.26469368,
+      "impactXZ" : [
+        0.4014944,
+        -0.089750275
+      ],
+      "initialVelocityXZ" : [
+        1.8453362,
+        -0.062796384
+      ],
+      "offsetRadians" : 0,
+      "outcome" : "success",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.9994215,
+        -0.03401018
+      ],
+      "targetAtImpactXZ" : [
+        0.4500127,
+        -0.12000793
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "ghostXZ" : [
+      0.4015071,
+      -0.08975825
+    ],
+    "id" : "slow",
+    "pocket" : 1,
+    "replayMatched" : true,
+    "speed" : 1.2,
+    "spinX" : 0,
+    "spinY" : 0,
+    "surfaceY" : 0.8,
+    "targetXZ" : [
+      0.45,
+      -0.12
+    ]
+  },
+  {
+    "aimPointXZ" : [
+      1.2735302,
+      -0.63358045
+    ],
+    "automatic" : {
+      "departureXZ" : [
+        0.8485378,
+        -0.52913475
+      ],
+      "directPot" : true,
+      "durationSeconds" : 6.841655,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.09293586
+        },
+        {
+          "ball" : "object",
+          "kind" : "pocket",
+          "other" : "pocket_1",
+          "seconds" : 0.3743779
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "1",
+          "seconds" : 0.5712563
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "5",
+          "seconds" : 0.97856903
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "3",
+          "seconds" : 2.657591
+        }
+      ],
+      "impactSeconds" : 0.09293586,
+      "impactXZ" : [
+        0.40204415,
+        -0.08889531
+      ],
+      "initialVelocityXZ" : [
+        4.613659,
+        -0.14732903
+      ],
+      "offsetRadians" : 0.0020942907,
+      "outcome" : "success",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.9994905,
+        -0.031917028
+      ],
+      "targetAtImpactXZ" : [
+        0.45,
+        -0.12
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "cueXZ" : [
+      -0.018249912,
+      -0.07547397
+    ],
+    "cutDegrees" : 30.00000034256648,
+    "fixed" : {
+      "departureXZ" : [
+        0.8581551,
+        -0.5133906
+      ],
+      "directPot" : true,
+      "durationSeconds" : 6.5740147,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.09281859
+        },
+        {
+          "ball" : "object",
+          "kind" : "rail",
+          "other" : "49",
+          "seconds" : 0.36585248
+        },
+        {
+          "ball" : "object",
+          "kind" : "pocket",
+          "other" : "pocket_1",
+          "seconds" : 0.3740341
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "1",
+          "seconds" : 0.587822
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "5",
+          "seconds" : 1.040253
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "3",
+          "seconds" : 2.7638097
+        }
+      ],
+      "impactSeconds" : 0.09281859,
+      "impactXZ" : [
+        0.4014944,
+        -0.089750275
+      ],
+      "initialVelocityXZ" : [
+        4.6133404,
+        -0.15699096
+      ],
+      "offsetRadians" : 0,
+      "outcome" : "success",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.9994215,
+        -0.03401018
+      ],
+      "targetAtImpactXZ" : [
+        0.4500127,
+        -0.12000794
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "ghostXZ" : [
+      0.4015071,
+      -0.08975825
+    ],
+    "id" : "fast",
+    "pocket" : 1,
+    "replayMatched" : true,
+    "speed" : 3,
+    "spinX" : 0,
+    "spinY" : 0,
+    "surfaceY" : 0.8,
+    "targetXZ" : [
+      0.45,
+      -0.12
+    ]
+  },
+  {
+    "aimPointXZ" : [
+      1.2735302,
+      -0.63358045
+    ],
+    "automatic" : {
+      "departureXZ" : [
+        0.84851915,
+        -0.52916473
+      ],
+      "directPot" : true,
+      "durationSeconds" : 7.3934326,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.16896248
+        },
+        {
+          "ball" : "object",
+          "kind" : "pocket",
+          "other" : "pocket_1",
+          "seconds" : 0.7789184
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "5",
+          "seconds" : 0.9514822
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "1",
+          "seconds" : 1.1849017
+        }
+      ],
+      "impactSeconds" : 0.16896248,
+      "impactXZ" : [
+        0.4017648,
+        -0.08933028
+      ],
+      "initialVelocityXZ" : [
+        2.6218278,
+        -0.08649426
+      ],
+      "offsetRadians" : 0.0010385889,
+      "outcome" : "success",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.9994563,
+        -0.032972172
+      ],
+      "targetAtImpactXZ" : [
+        0.45,
+        -0.12
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "cueXZ" : [
+      -0.018249912,
+      -0.07547397
+    ],
+    "cutDegrees" : 30.00000034256648,
+    "fixed" : {
+      "departureXZ" : [
+        0.8530866,
+        -0.52176934
+      ],
+      "directPot" : true,
+      "durationSeconds" : 7.316527,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.16885756
+        },
+        {
+          "ball" : "object",
+          "kind" : "pocket",
+          "other" : "pocket_1",
+          "seconds" : 0.77653915
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "5",
+          "seconds" : 0.96254176
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "1",
+          "seconds" : 1.1992978
+        }
+      ],
+      "impactSeconds" : 0.16885756,
+      "impactXZ" : [
+        0.4014956,
+        -0.08975781
+      ],
+      "initialVelocityXZ" : [
+        2.6217365,
+        -0.08921712
+      ],
+      "offsetRadians" : 0,
+      "outcome" : "success",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.9994215,
+        -0.03401018
+      ],
+      "targetAtImpactXZ" : [
+        0.45,
+        -0.12
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "ghostXZ" : [
+      0.4015071,
+      -0.08975825
+    ],
+    "id" : "follow",
+    "pocket" : 1,
+    "replayMatched" : true,
+    "speed" : 2,
+    "spinX" : 0,
+    "spinY" : 0.3,
+    "surfaceY" : 0.8,
+    "targetXZ" : [
+      0.45,
+      -0.12
+    ]
+  },
+  {
+    "aimPointXZ" : [
+      1.2735302,
+      -0.63358045
+    ],
+    "automatic" : {
+      "departureXZ" : [
+        0.84846216,
+        -0.52925605
+      ],
+      "directPot" : true,
+      "durationSeconds" : 5.0565753,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.17134294
+        },
+        {
+          "ball" : "object",
+          "kind" : "pocket",
+          "other" : "pocket_1",
+          "seconds" : 0.82351965
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "1",
+          "seconds" : 1.1983718
+        }
+      ],
+      "impactSeconds" : 0.17134294,
+      "impactXZ" : [
+        0.40220672,
+        -0.08863694
+      ],
+      "initialVelocityXZ" : [
+        2.621968,
+        -0.08213318
+      ],
+      "offsetRadians" : 0.002701946,
+      "outcome" : "success",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.99950975,
+        -0.031309675
+      ],
+      "targetAtImpactXZ" : [
+        0.45001253,
+        -0.12000823
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "cueXZ" : [
+      -0.018249912,
+      -0.07547397
+    ],
+    "cutDegrees" : 30.00000034256648,
+    "fixed" : {
+      "departureXZ" : [
+        0.8604316,
+        -0.509566
+      ],
+      "directPot" : true,
+      "durationSeconds" : 4.9059114,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.17104764
+        },
+        {
+          "ball" : "object",
+          "kind" : "rail",
+          "other" : "49",
+          "seconds" : 0.7946632
+        },
+        {
+          "ball" : "object",
+          "kind" : "pocket",
+          "other" : "pocket_1",
+          "seconds" : 0.8246135
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "1",
+          "seconds" : 1.2416127
+        }
+      ],
+      "impactSeconds" : 0.17104764,
+      "impactXZ" : [
+        0.4014944,
+        -0.089750275
+      ],
+      "initialVelocityXZ" : [
+        2.6217365,
+        -0.08921712
+      ],
+      "offsetRadians" : 0,
+      "outcome" : "success",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.9994215,
+        -0.03401018
+      ],
+      "targetAtImpactXZ" : [
+        0.4500127,
+        -0.12000794
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "ghostXZ" : [
+      0.4015071,
+      -0.08975825
+    ],
+    "id" : "draw",
+    "pocket" : 1,
+    "replayMatched" : true,
+    "speed" : 2,
+    "spinX" : 0,
+    "spinY" : -0.3,
+    "surfaceY" : 0.8,
+    "targetXZ" : [
+      0.45,
+      -0.12
+    ]
+  },
+  {
+    "aimPointXZ" : [
+      1.2735302,
+      -0.63358045
+    ],
+    "automatic" : {
+      "departureXZ" : [
+        0.8485315,
+        -0.5291449
+      ],
+      "directPot" : true,
+      "durationSeconds" : 6.576392,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.17120929
+        },
+        {
+          "ball" : "object",
+          "kind" : "pocket",
+          "other" : "pocket_1",
+          "seconds" : 0.8259457
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "1",
+          "seconds" : 1.2300224
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "51",
+          "seconds" : 1.3897225
+        }
+      ],
+      "impactSeconds" : 0.17120929,
+      "impactXZ" : [
+        0.401886,
+        -0.08914052
+      ],
+      "initialVelocityXZ" : [
+        2.6218674,
+        -0.08528643
+      ],
+      "offsetRadians" : -0.020010078,
+      "outcome" : "success",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.9985409,
+        -0.054000534
+      ],
+      "targetAtImpactXZ" : [
+        0.45,
+        -0.12
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "cueXZ" : [
+      -0.018249912,
+      -0.07547397
+    ],
+    "cutDegrees" : 30.00000034256648,
+    "fixed" : {
+      "departureXZ" : [
+        0.7360075,
+        -0.67697334
+      ],
+      "directPot" : false,
+      "durationSeconds" : 6.3722334,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.17397411
+        },
+        {
+          "ball" : "object",
+          "kind" : "rail",
+          "other" : "3",
+          "seconds" : 0.7454463
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "51",
+          "seconds" : 1.02167
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "50",
+          "seconds" : 1.0822011
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "pocket",
+          "other" : "pocket_3",
+          "seconds" : 1.0889109
+        },
+        {
+          "ball" : "object",
+          "kind" : "rail",
+          "other" : "5",
+          "seconds" : 1.1613971
+        }
+      ],
+      "impactSeconds" : 0.17397411,
+      "impactXZ" : [
+        0.40838945,
+        -0.08081036
+      ],
+      "initialVelocityXZ" : [
+        2.6230488,
+        -0.032809
+      ],
+      "offsetRadians" : 0,
+      "outcome" : "scratch",
+      "scratch" : true,
+      "shaftXZ" : [
+        0.9994215,
+        -0.03401018
+      ],
+      "targetAtImpactXZ" : [
+        0.45,
+        -0.12
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "ghostXZ" : [
+      0.4015071,
+      -0.08975825
+    ],
+    "id" : "left",
+    "pocket" : 1,
+    "replayMatched" : true,
+    "speed" : 2,
+    "spinX" : 0.3,
+    "spinY" : 0,
+    "surfaceY" : 0.8,
+    "targetXZ" : [
+      0.45,
+      -0.12
+    ]
+  },
+  {
+    "aimPointXZ" : [
+      1.2735302,
+      -0.63358045
+    ],
+    "automatic" : {
+      "departureXZ" : [
+        0.8484736,
+        -0.52923775
+      ],
+      "directPot" : true,
+      "durationSeconds" : 3.6761572,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.17067713
+        },
+        {
+          "ball" : "object",
+          "kind" : "pocket",
+          "other" : "pocket_1",
+          "seconds" : 0.8111463
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "1",
+          "seconds" : 1.1919123
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "5",
+          "seconds" : 1.7610193
+        }
+      ],
+      "impactSeconds" : 0.17067713,
+      "impactXZ" : [
+        0.40059215,
+        -0.091247566
+      ],
+      "initialVelocityXZ" : [
+        2.621394,
+        -0.09876584
+      ],
+      "offsetRadians" : 0.017866943,
+      "outcome" : "success",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.9998696,
+        -0.016149094
+      ],
+      "targetAtImpactXZ" : [
+        0.45001295,
+        -0.120007545
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "cueXZ" : [
+      -0.018249912,
+      -0.07547397
+    ],
+    "cutDegrees" : 30.00000034256648,
+    "fixed" : {
+      "departureXZ" : [
+        0.91655165,
+        -0.39991623
+      ],
+      "directPot" : false,
+      "durationSeconds" : 7.3469224,
+      "events" : [
+        {
+          "ball" : "cueBall",
+          "kind" : "ball",
+          "other" : "object",
+          "seconds" : 0.16926397
+        },
+        {
+          "ball" : "object",
+          "kind" : "rail",
+          "other" : "5",
+          "seconds" : 0.6841751
+        },
+        {
+          "ball" : "object",
+          "kind" : "rail",
+          "other" : "3",
+          "seconds" : 1.0394728
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "1",
+          "seconds" : 1.6600977
+        },
+        {
+          "ball" : "cueBall",
+          "kind" : "rail",
+          "other" : "5",
+          "seconds" : 2.8117995
+        },
+        {
+          "ball" : "object",
+          "kind" : "rail",
+          "other" : "4",
+          "seconds" : 6.155646
+        }
+      ],
+      "impactSeconds" : 0.16926397,
+      "impactXZ" : [
+        0.397015,
+        -0.098555684
+      ],
+      "initialVelocityXZ" : [
+        2.6192112,
+        -0.14558396
+      ],
+      "offsetRadians" : 0,
+      "outcome" : "missed",
+      "scratch" : false,
+      "shaftXZ" : [
+        0.9994215,
+        -0.03401018
+      ],
+      "targetAtImpactXZ" : [
+        0.45,
+        -0.12
+      ],
+      "targetContacts" : 1,
+      "termination" : "settled"
+    },
+    "ghostXZ" : [
+      0.4015071,
+      -0.08975825
+    ],
+    "id" : "right",
+    "pocket" : 1,
+    "replayMatched" : true,
+    "speed" : 2,
+    "spinX" : -0.3,
+    "spinY" : 0,
+    "surfaceY" : 0.8,
+    "targetXZ" : [
+      0.45,
+      -0.12
+    ]
+  }
+]

@@ -1,5 +1,7 @@
 # P07a/b · 翻袋/颗星解球 · r01
 
+2026-12-13 [TP17 定点观察与验收范围](../camera-v83/RESULTS.md)　C01–C02 · 自由与求解共用定点。选库、选球袋优先，重打恢复原杆机位。
+
 连续授权成对批次，入口BankShotView/DiamondSystemView→同一SolverStageChrome。改前源码/手机真实图和原始xcresult在output/table-page-adaptation/P07/r01。旧testV63BankCameraModes/ReflectionCameraModes在改前失败（Bank首解等待30秒超时后仍继续，晚到结果导致状态比较失效；两页后续上一杆检查失败）。原始失败保留，不当作迁移回归通过。布局before仍为实际旧页，仅给画面状态事实，不赋予失败流程已验证的语义。
 
 P06之后实施。沿BTTeachingTablePage已验证Foundation/header/深色设置/渲染和相机，保持Bank/Kick现有求解与自由双状态机、库数自动/1–3、解目录/微调、力度持久化、障碍球实际碰撞、自由击球终态和上一杆/回放、求解演示/还原及最近求解球形恢复。Bank选袋，Kick无选袋；两固定球（母球/8号）保持固定对象，不允许作为障碍移除。顶部15槽无需母球入口，母球掉袋自动回台，8号落袋的恢复仍遵循原求解球形/上一杆业务。

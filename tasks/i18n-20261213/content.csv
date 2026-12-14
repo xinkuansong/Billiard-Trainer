@@ -1,0 +1,87 @@
+﻿ID,简中,现有英文名,出现,去重,汉字,去重汉字,精讲汉字,源SHA256
+drill_c012,中袋直线出杆,Side-Pocket Straight Stroke,39,39,874,874,726,784256105f5162924b4bd547d9179d8ebc296032476fe71cb65a7fbfa0c4810a
+drill_c009,底袋直线出杆,Bottom-Pocket Straight Stroke,37,37,880,880,718,e29e3704adbd462a53ba46991efba6828efdb40c235fd5965cfc8a686c0c9a88
+drill_c022,直线推白球,Straight Cue-Ball Push,40,37,1138,1126,922,2d6b56acee42f93a0701463eb1bfccea44e2985c8216ded0387395bff61dec97
+drill_c001,半台直线球,Half-Table Straight Shot,34,34,972,972,801,f590c39b1436eb93e3dc0519f298d387ef4d47f5c645a434e37f3be3d14534ee
+drill_c010,定杆停点,Stop-Shot Hold (Fundamentals),36,36,1129,1129,943,d2072fa113f063ae55babc6bd532659266c8c5394856c935b8b555384b9b112f
+drill_c023,五分点,Five-Point Aim Line Drill,39,39,1385,1385,1181,76904ac90f11ca5bed1b9b7702df56fa7215a63d6254514f5f9a8d83a5d44003
+drill_c011,近台小角度进球,Short-Range Small-Angle Potting,29,29,749,749,588,5ca9b54bf9b3de8f3d257479572bd063ce8271aedbac05e4c469f7a6d3293697
+drill_c013,底袋小角度,Small-Angle Corner Pocket Shot,87,75,2277,2183,2053,14637c913015920e317b3408ed14de9ecc17dcece921f39e153e019d7e8344e0
+drill_c032,中台角度球,Mid-Table Angle Pocketing,41,41,1137,1137,928,e50f55363f5d0fe45929ce36b903123db2e678270b56119371b4f10ee58fc9a3
+drill_c033,远台底袋角度球,Long Diagonal to Corner Pocket,44,44,1233,1233,1014,37e02c4fea35fd7335b1bf5a4080954595181d4338e4bec62bb19836267a5abb
+drill_c052,极薄角度球,Extreme Thin Cut,41,41,1037,1037,832,8356ae6f61d0b351052e06b5a5844ab59f950155b8bed9aef7f362c382feccb6
+drill_c053,中袋角度球,Side Pocket Angle Precision,105,93,2282,2182,2072,5a75646354c5f39d88bc2abc8fc529c0f5fc56a321b8a2979d403910fa33f297
+drill_c063,底袋中大角度,Mid-Large Cut,26,26,768,768,573,6a9810b74135befd5cb079d8036cfa3ba570f69a76ed3c8dbda79295f92d86fd
+drill_c072,远台直线球,Extreme Long Straight Shot,26,26,795,795,606,b54204a97c957e5387873888749afb51e89980493498475a40c5d46d1da30bc5
+drill_c076,小角度带塞,Small-Angle Spin Potting,120,117,3719,3701,3485,487d976918a5dfb7554433fa7ea7518b39667b4cf3a92dbc39e1c79fb988557b
+drill_c077,中大角度带塞,Wide-Angle Spin Potting,35,35,1173,1173,946,ac0b88371e3c62b28c59222c8d05bb24200f885708a73c9f4e5b06f1f1c4cbd8
+drill_c078,远台带塞准度,Long-Table Spin Accuracy,68,68,2012,2012,1783,997c438783627c4785306e0b31b341812478e09b566a7501cd826743c688cc2f
+drill_c003,高杆跟进,Follow Shot Positioning,59,53,1474,1425,1265,1a2ab38b7a8523c9fe4a8b99e01c9ce13352c6ce6d56fd6a61109c8db388e6a2
+drill_c004,低杆缩回,Draw Shot Return,59,56,1641,1622,1432,899ca067c84dc772aca0a11f5dd43748172924e50d0059e671482612288b07c2
+drill_c014,定杆距离阶梯,Stop Shot Distance Ladder,36,36,1105,1105,903,6a84c994ae667bd455e7c08cbcfe8e7f8417cf1785ba390d28a5131c11d1209d
+drill_c015,高杆远台跟进,Long Follow Shot,39,39,926,926,736,d3caab47b65f571427edf8b349a57ada12221c4b147978ffeeb9453de8d30439
+drill_c016,斯登母球控制,Stun Stop,33,33,1084,1084,883,82ec791d95d6bfcc6fc990db55a4b661d5187803c9b725079715731838ea4f90
+drill_c017,低杆远台缩回,Long Draw Shot,33,33,888,888,690,afd85e94db94905d9448be0ae885938ba0ca66bd1996bd31c30c9234d27a2390
+drill_c018,加塞一库变线,Side-Spin One-Cushion,47,47,1349,1349,1151,447d37765f3f9deab4bff94dc83815df509f8bd91f1cbd665c994da8321f008d
+drill_c020,高杆加塞走位,Follow with Side Spin Position,68,68,1823,1823,1630,54913f2e83b483cedcbf7758d2b2e067299ca58e359285c01dc3c8e4e9b0988a
+drill_c021,低杆加塞走位,Draw with Side Spin Return,56,56,1578,1578,1398,96b68ffdc68fc9094ead83058fb4de24b1735cd92a43a121f8e686703af759c5
+drill_c073,挤偏认知·直球近台,Squirt Awareness · Near Straight,81,80,2195,2188,1961,acd7973a5804f99cb8a27ad822a90b558a647f8c08bf82133d5c76c60ecc164a
+drill_c074,挤偏放大·直球长台,Squirt Amplification · Long Straight,81,79,2253,2237,1994,b9658561cd53a3c835c6696d231b97a99ccf305b14c2404014157334866f8786
+drill_c075,塞量阶梯,Side-Spin Levels,102,90,2881,2777,2640,5757ccbd1c84ede6cd0c943346bd8da8fa53f866f735470cc3583af5a93d131e
+drill_c024,分离角90度规则,90-Degree Separation Rule,39,39,1152,1152,972,25b518146f5cbac44b524d4ef9a036d6d4bff7965fb1f3e630c9916a51eff3ee
+drill_c025,薄球分离角感知,Thin Cut Separation Feel,75,73,2124,2113,1920,b54f57fd345970d7b7afd60c57b1d1985b73479039ec771015d715f32cfabd37
+drill_c026,厚球分离角控制,Thick Cut Separation Control,102,88,2952,2840,2732,d23806a6c01ed9e0863166d5a99d66681a37ca94be8195186384f4d898295ba4
+drill_c027,高杆缩小分离角,Follow Reduces Separation Angle,32,32,934,934,756,6dc39bd892f3e8847a31319f3f155e8f98f49c123d6d53c5e5214aa201d3b116
+drill_c028,低杆扩大分离角,Draw Increases Separation Angle,32,32,965,965,796,5e0407d5fea817cc3a65136f2cb7ae9ba6dcb5696e93562e857dd3c1a288fd5d
+drill_c029,定杆分离角精确控制,Stun Separation Precision,38,38,1129,1129,955,5779fdb8892c8fcb552632bdb2657b59b53e210bbd5ed17d17edb5bd4ebb7a5f
+drill_c030,分离角走位应用,Separation Angle Position Play,35,35,1107,1107,929,86317ea03d209b500b99d277fc4786ee084829305dd4383f86364988f517db40
+drill_c031,分离角综合挑战,Separation Angle Master Challenge,59,59,1687,1687,1513,25045fe92c10b32374f72c6e0270e96d052ba8091dd0598fa8bfde361527c042
+drill_c083,吃库分离角,Cushion Separation Angle,44,44,1332,1332,1157,508faab20c33b66c526bd8e883d61009446f4072930a4105fdcb8eca523c9f3f
+drill_c084,不吃库分离角,Direct Separation Angle,44,44,1284,1284,1103,fa2d4f64c8d783256bf03d74c89175d07ae1d073e3126af101db17092f75c1b3
+drill_c005,一库走位,One-Cushion Position Control,32,32,990,990,814,d9df5377456b096643e734c4d714f23d9886a87b134be588122f6a19e026d458
+drill_c034,不吃库短距离走位,No-Cushion Short Position,35,35,1078,1078,897,70cbdcf31ced201e4ec0f15f3a6e76ce8a98836a38c02aa96939924907d019c9
+drill_c035,高杆一库走位,Follow One-Cushion Position,42,42,1580,1580,1383,07c6c763c2a857adccc0fa58e43525317329efe12428906f372d9b1e9290017e
+drill_c036,低杆一库走位,Draw One-Cushion Position,47,47,1515,1515,1323,98f6ab775c5385d03576e9c26acc134b41bc92a930f8753323ee9cc20ef7d6b6
+drill_c037,走位基础,Key Ball Positioning,29,29,1001,1001,796,573eea90caf355b3dc5274ab5f624d43aade1ae775b317eb043f9ff955f774a6
+drill_c038,两库走位,Two-Cushion Position Play,56,56,1753,1753,1531,9a361331d8613e2164d5b3a6e3535f58e96f79812e5764f5dc7b7e7a967f2cde
+drill_c039,直线球组合走位,Straight Ball Combo Position,44,44,1352,1352,1118,97ae99c847f593f84b7a6042e17b89a1ce410a678a19fc6752eaf52298063c5c
+drill_c040,三库走位,Three-Cushion Position Play,50,50,1653,1653,1434,ce990ef0e5ba1eab26f8be0d3926accaa14541e104302140d1fe2f64d79f8cce
+drill_c041,对角走位,Diagonal Position Play,56,56,1764,1764,1546,f7babacc21d7f7850286bd0f1c86b504e3b737125edf745f95d0ce6d7044770b
+drill_c042,初级蛇彩,Basic Snake Drill,71,66,2097,2066,1873,5ac0b2c025e6ec42d7f2f43c28290683ee07f5bcdf62ab9035ec574a9dbdab73
+drill_c079,四球走位,Four-Ball Position Chain,32,32,998,998,783,43241ca57a7e44da2eb457118ff1f10f08f09e28c589772cba0eb9b11f76eafc
+drill_c080,上下半台走位,Half-Table Position Routes,32,32,1092,1092,882,544085e2871b0cafdb326ccf13e8eae60a42b9a7d7f080a003d368410d471d1b
+drill_c081,四球同袋走位,Four Balls One Pocket,32,32,1022,1022,797,07e779286a6a77269eed1f34e9782834848c8e3fa249dff1f6cbc3b6235b7805
+drill_c082,横向蛇彩围 8,Horizontal Snake Around the Eight,58,58,1904,1904,1663,e4e480f3deeb70af25494fe701c807c0d911cf64406a6d6a7099a0f5b222342e
+drill_c044,轻推控力,Soft Touch Positioning,38,38,1060,1060,884,f1d99d7e137caedc97e3f851d54a8531c2e19f2d56f350eda54f42160a32ef5a
+drill_c045,三档力度控制,Three-Level Force Control,29,29,738,738,565,b4f8292b014d31db22d173594a1d94841c4b9e02a24a14df18aa363d203a33a0
+drill_c046,控力走位,Force Control Position Chain,35,35,955,955,769,fe7938280e39a8b47b4410098372d87d010bc368d97eba84e46f9930dc8e0da9
+drill_c047,强力高杆,Power Follow Through,56,56,1556,1556,1368,2a3f6f703a8d1cd162ee71a1d767dbfee5bee3576f14c2b232f45d4798bfdc8b
+drill_c048,强力低杆,Power Draw Return,56,56,1594,1594,1384,6b8510fc6d4de9f52626131589d23f8fc3cbb8d4a2818f9c1630d3b55b097728
+drill_c049,五档力度阶梯,Five-Level Force Ladder,35,35,952,952,754,15e66577667a95830bd7dea730ae30ff61e6bace2ba1780d52a868c00941790f
+drill_c050,软打控力,Soft Touch Position Control,35,35,1062,1062,865,4f892b668f5d93b52491692398c4528c9ed60db1ef870dfbb01bcbc351688416
+drill_c051,全力度走位综合,Full Force Range Position,32,32,1076,1076,865,f238118d99c48e5b35744ae709cbb92a0dd6fa007ed8f9891b97cf19afe3a4c8
+drill_c054,翻袋入底袋,Bank Shot to Corner Pocket,41,41,1151,1151,978,00ec89c9d2abe64abf39f58aa247e400c83577add3ebb6b3b608b6732b2ef013
+drill_c055,翻袋入中袋,Bank Shot to Side Pocket,41,41,1181,1181,1008,859b043c4e1da8ba1cf088c312374b2938d3ddf4e994b8c08185a26036ff114c
+drill_c056,K球不吃库,Kick Shot Without Cushion,50,42,1258,1204,1090,64391f6f6253e231b046a060e4ca7f961825398ba4ec9dd08f2c3aff2a9f05d1
+drill_c057,K球吃库,Kick Shot with Cushion,50,42,1255,1201,1073,62e6ac15109ba0e94622a2ff957f03fbc35f3bc0b7872ddc751a90485038b52c
+drill_c058,贴库球处理,Rail Shot Handling,40,38,1200,1184,990,5cca99adbceb39640941ff0dd4391c19a409b14b3505fab3eac1ec1fa13c3cbf
+drill_c060,防守,Safety Play Positioning,44,44,1592,1592,1372,1f6db60860a070d8a6007396bf4f65f5191ea8f568da4866fa8519981b0760c2
+drill_c085,K球综合挑战,Kick Shot Combined Challenge,62,62,1818,1818,1624,c2e1227821464c00a6d772e331e090bfd2b7c15bd3c93bfc3ddac8284df49c5e
+drill_c064,三球连打,Three-Ball Run-Out,47,47,1226,1226,1042,18c18ae1d37dd66ed8abeaf49d6a5d674f6679144b2018f81af5ef012a4b5a04
+drill_c065,Ghost Game 单人练习,Ghost Game Solo Practice,33,33,963,963,751,a784f60fc2eb8e1bfb66174b8874986684d0b1a39f6c7f10294fa0175974fa18
+drill_c068,五球连打走位,Five-Ball Position Run,33,33,845,845,640,2fd081ead93ac173adb8ba1dfab4d2ab539d1046975122d678fcda079c8aa3ba
+drill_c069,中级蛇彩,Intermediate Snake (Ten Ball),80,76,2437,2414,2198,d779c36ad0f709d79e1294256a7535f6eb95e8502c845a737ed7ebee355444e6
+drill_c070,中八全台清台挑战,Full Table Clearance Challenge,33,33,938,938,741,32a1accfad7a972df74a489ab4769e770e163554b8cec16350bc3e4f269c5898
+drill_c071,高级蛇彩,Advanced Snake with Rail Shots,95,90,2857,2825,2605,291e5ee7878f7a0e1fdd4e34e5336b13a349a26b6e2f715b2edaa2f38dbc16e5
+plan_beginner,基本功,Fundamentals,26,26,298,298,0,aa0987f1b2ad3d8441242c04db2bfe0fb94ebeaff2b1a48f71860d8d586d9da4
+plan_accuracy,准度Ⅰ·近中台,Accuracy I · Near/Mid Table,26,26,280,280,0,c0c0e88c85b0c40b9cb603521100b7ae1249096b0986ca899bbbadc77c9b9b38
+plan_intermediate,准度Ⅱ·远台切角,Accuracy II · Long-Table Cut,34,34,379,379,0,6beb77c9b9f3dd667099f801f198096a627165d60afdcb121dd2b316bfa3c409
+plan_force,力度,Force Control,26,26,244,244,0,75c862741691bd8d5930a6e8432af4d67faa1bed852464ff9f251e7d872da7b6
+plan_cueball,杆法Ⅰ·高低杆,Cue Action I · Follow & Draw,26,26,273,273,0,0dca385479e1a2bd8ab03897e4f4f7975eaefc53e33b1338e038406f343ce738
+plan_english,杆法Ⅱ·加塞挤偏,Cue Action II · English & Squirt,34,34,399,399,0,5095fef60b1b4ff8177d5fdc9d9949e770eda909986eac050abf8f6dfa02a071
+plan_accuracy3,准度Ⅲ·带塞,Accuracy III · English,18,18,214,214,0,d07552eb221e8367bbda4249920895b8e96daf17db04049345a83eea67287989
+plan_separation,分离角,Separation Angle,34,34,398,398,0,a00cc8ae02f60a612a397d2feaa71d1fc2793155f2b4ba31e62769981cdd450c
+plan_positioning,走位Ⅰ·短距到一库,Position I · Short to One-Rail,34,34,361,361,0,55eb256bf023ea7df731d4d07e83383aa8f7d1101e1bd191376a02f508967806
+plan_positioning2,走位Ⅱ·多库与蛇彩,Position II · Multi-Rail & Snake,34,34,351,351,0,6d75eb791afb0314820671382a63d8792f6b3ebf3234544d4454131c9e8c5c08
+plan_advanced,特殊球,Special Shots,34,34,322,322,0,ec6372e84ffcd9bc36cdc495e5dc55c864f4137d21ba935887b67b82de117462
+plan_fullskill,全能精选,All-Around Select,42,42,420,420,0,51b8d2b06edd4dfc656ed2fd251b2177a8926d8b64752aaa7f25a7b704f66fc6

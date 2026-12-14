@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两球相距多远？ · CuePhys 瞄准实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ed;color:#192b28;font:15px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}main{width:min(100% - 32px,1000px);margin:26px auto}
+header,.controls,.reading,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}small,footer,.note{color:#526862;font-size:13px}header{border-bottom:1px solid #bccac2;padding-bottom:10px;letter-spacing:.09em;font-weight:650;font-size:13px}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;margin:16px 0 0}p{margin:4px 0 14px}
+button{font:inherit;cursor:pointer;border:1px solid #b5c5bd;padding:5px 14px;border-radius:30px;color:inherit;background:transparent}button[aria-pressed=true]{background:#173f36;color:white;border-color:#173f36}button:hover{box-shadow:0 0 0 2px #91bbad}
+.controls{margin:12px 0}.controls div{display:flex;gap:6px;flex-wrap:wrap}figure{margin:0;border-radius:14px;overflow:hidden;background:#103f36;color:#effff7}svg{display:block;width:100%}svg text{font-family:inherit;font-size:15px;fill:#def7ec}figcaption{padding:6px 22px 14px;font-size:13px;color:#c1e1d4}
+.reading{margin:12px 0 18px;display:grid;grid-template-columns:repeat(4,1fr)}.reading div{border-left:2px solid #97b8ad;padding-left:12px}.reading b{font-size:23px;line-height:1.45;display:block}h2{font-size:19px;margin:0}
+.scroll{overflow-x:auto}table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:14px}th,td{font-weight:500;padding:8px 9px;text-align:right;border-bottom:1px solid #d6ded8}th{color:#526862;font-size:13px}th:first-child,td:first-child{text-align:left}tr.active{background:#dceae1}td button{font-weight:650;padding:0 8px;border:0}footer{margin:14px 0}
+@media(max-width:670px){.reading{grid-template-columns:1fr 1fr}.reading b{font-size:19px}button{padding:4px 10px}svg text{font-size:23px}figcaption{padding:6px 10px 10px}main{margin-top:14px}}
+</style>
+<main><header><span>CuePhys　／　瞄准实验 02</span><small>平面模拟 · 1 号袋</small></header>
+<h1>同样瞄半球，白球退远会怎样？</h1>
+<p>固定黑八、袋口、30° 切角和 2 m/s 杆速。选一种打点，再移动白球。</p>
+<div class="controls"><div id="tips"></div><div id="dist"></div></div>
+<figure><svg viewBox="0 0 1000 185" role="img" aria-label="沿原瞄准线移动母球，假想球心和黑八固定">
+<defs><radialGradient id="white" cx=".32" cy=".22" r=".8"><stop stop-color="white"/><stop offset=".7" stop-color="#e2e6dc"/><stop offset="1" stop-color="#9eb4a9"/></radialGradient>
+<radialGradient id="black" cx=".35" cy=".2" r=".85"><stop stop-color="#536160"/><stop offset=".4" stop-color="#141d1e"/><stop offset="1" stop-color="#050909"/></radialGradient></defs>
+<path d="M40 30H960 M40 160H960" stroke="#2c594e"/>
+<g id="diagram"></g></svg><figcaption id="caption"></figcaption></figure>
+<div class="reading" aria-live="polite" id="reading"></div>
+<p id="takeaway" style="background:#e1ece2;padding:10px 16px;border-radius:8px"></p>
+<div class="line"><h2 id="title"></h2><small>角度单位 °　·　横向差单位 mm</small></div>
+<div class="scroll" tabindex="0" aria-label="完整数据表，可横向滚动"><table><thead><tr><th>球心距</th><th>碰前速度 m/s</th><th>前滚 rad/s</th><th>侧旋 rad/s</th><th>A 离线角</th><th>B 杆向修正</th><th>横向差</th><th>B 离线角</th><th>A → B</th></tr></thead><tbody id="body"></tbody></table></div>
+<footer>几何杆向 A 与自动修正 B 各自完整模拟。表中速度与旋转取 A 首碰前一刻，前滚为负表示仍带回旋。离线角从预定进球线量至黑八碰后初始方向。横向差取假想球心截面，不能直接换算成皮头让点。角度正向由 +X 转向 +Z，侧旋按 +Y 轴记号。四个距离分别实算，未对中间距离插值。</footer>
+</main>
+<script>
+const groups=__GROUPS__, $=id=>document.getElementById(id), f=(n,d=3)=>!Number.isFinite(n)?'—':(Math.abs(n)<.5*10**(-d)?0:n).toFixed(d).replace(/^-/,'−')
+let tip='低杆',index=0
+function buttons(id,items,selected,handler){
+ const parent=$(id);parent.replaceChildren()
+ items.forEach((item,i)=>{let b=document.createElement('button');b.textContent=item;b.setAttribute('aria-pressed',String(i===selected));b.onclick=()=>{handler(i);render();$(id).children[i].focus({preventScroll:true})};parent.append(b)})
+}
+function render(){
+ const names=Object.keys(groups), rows=groups[tip], {ct,cg,A,B}=rows[index]
+ buttons('tips',names,names.indexOf(tip),i=>tip=names[i])
+ buttons('dist',rows.map(r=>r.ct+' cm'),index,i=>index=i)
+ const g=795, scale=6.2,r=2.8575*scale,x=g-cg*scale,tx=g+r*Math.sqrt(3),ty=107-r
+ $('diagram').innerHTML=`
+ <path d="M${x} 107H${g}" stroke="#daffed" stroke-width="2" stroke-dasharray="8 5"/>
+ <path d="M${g} 107L${tx+103.923} ${ty-60}" stroke="#ffce77" stroke-width="2.2"/>
+ <text x="930" y="63" text-anchor="middle">至袋口</text>
+ <circle cx="${g}" cy="107" r="${r}" stroke="#def7ec" stroke-width="1.5" stroke-dasharray="4 3" fill="#def7ec18"/>
+ <text x="${g}" y="148" text-anchor="middle">假想球</text>
+ <circle cx="${tx}" cy="${ty}" r="${r}" fill="url(#black)"/><circle cx="${tx}" cy="${ty}" r="8" fill="#f7f1dc"/><text style="fill:#151b1b;font-size:12px;font-weight:bold" x="${tx}" y="${ty+4}" text-anchor="middle">8</text>
+ ${rows.map((v,i)=>{const cx=g-v.cg*scale;return `<g opacity="${i===index?1:0.62}"><circle cx="${cx}" cy="107" r="${r}" fill="${i===index?'url(#white)':'none'}" stroke="#cff7e6"/><text x="${cx}" y="70" text-anchor="middle">${v.ct} cm</text></g>`}).join('')}`
+ $('caption').textContent='沿几何瞄准线俯视　·　起始球心距 '+ct+' cm　·　白球到假想球心 '+f(cg,2)+' cm　·　正交等比例'
+ const state={sliding:'滑动',rolling:'滚动',spinning:'自旋'}[A.state]||A.state
+ $('reading').innerHTML=[['A 碰前状态',A.unknown?'待核':state+' · '+f(A.v,2)+' m/s'],['A 前滚角速度',A.unknown?'—':f(A.roll,1)+' rad/s'],['B 杆向修正',f(B.delta)+'°'],['A → B',A.verdict+' → '+B.verdict]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')
+ $('takeaway').textContent={
+ '低杆':'30 cm 时白球还带着回旋，90 cm 时回旋已经很弱，120 cm 时已经向前转，仍处于滑动状态。120 cm 这杆修正后黑八进袋，白球也落袋。',
+ '高杆':'四档碰前都在滚动。杆向修正角随距离缩小，换算到假想球心截面，横向差都在 0.44 mm 左右。',
+ '中心':'90 cm 时，两次黑八都进了 1 号袋，白球随后进了 3 号袋。判断结果还要看白球。',
+ '左塞':'30 cm 的 A 杆首碰间隙异常，缺少正式离开方向，相关量待核。60 cm 自动修正后白球落袋。',
+ '右塞':'同样打右塞，沿几何方向打时，黑八的离线角从约 3.8° 增大到 25.4°。对照中心打点，杆向修正的变化趋势不同。'
+ }[tip]
+ $('title').textContent=tip+(tip==='中心'?'打点':' 0.3R')+' · 四档实测'
+ $('body').innerHTML=rows.map(({ct,A,B,mm},i)=>`<tr class="${i===index?'active':''}"><td><button data-row="${i}">${ct} cm</button></td>${[f(A.v),f(A.roll,2),f(A.side,2),f(A.error),f(B.delta),f(mm,2),f(B.error),A.verdict+' → '+B.verdict].map(v=>'<td>'+v+'</td>').join('')}</tr>`).join('')
+ $('body').querySelectorAll('button').forEach(b=>b.onclick=()=>{index=Number(b.dataset.row);render()})
+}
+render()
+</script></html>

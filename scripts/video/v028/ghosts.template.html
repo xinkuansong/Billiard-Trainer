@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>假想球的四种看法 · CuePhys</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e1413;color:#f1f5ee;font:16px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{max-width:1340px;margin:auto;padding:28px 32px}header,.row,.group,.bar,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.bar{justify-content:space-between}.brand{font-size:15px;letter-spacing:1px;font-weight:600;color:#a7d9b6}.brand b{font:italic bold 21px Georgia;color:white;margin-right:15px}small,.row>span,.bar{color:#a9bbb2;font-size:14px}h1{font-size:clamp(24px,3vw,34px);margin:24px 0 16px;letter-spacing:.02em}button{cursor:pointer;border:1px solid #3a4b43;color:#d3ddd5;background:transparent;border-radius:9px;padding:10px 16px;font:inherit;font-weight:500}button:hover{background:#26342f}button:focus-visible{outline:3px solid #b5d2fb}button[aria-pressed=true]{background:#d5edb2;color:#152b1c;border-color:#d5edb2;font-weight:600}.group{gap:6px}.tools{justify-content:space-between;gap:14px 28px}.row{gap:10px}.bar{margin-top:16px;gap:14px}#modes button[aria-pressed=true]{color:#ffd878;background:#393420;border-color:#917d42}#modes button{padding:8px 12px}.screen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.screen.single{grid-template-columns:1fr}.screen figure{margin:0;position:relative;overflow:hidden;border-radius:10px;background:#1b2923}.screen img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}.screen.single img{max-height:64vh}.screen:not(.single) figure{cursor:zoom-in}.screen figcaption{position:absolute;top:12px;left:12px;background:rgba(8,17,12,.8);font-size:16px;line-height:1.5;padding:5px 12px;border-radius:7px;color:white;font-weight:600}.screen figcaption i{font:500 13px ui-monospace,monospace;color:#ffdc86;margin-right:10px}.hint{line-height:1.7;font-size:17px;margin:0;color:#d8e5dc}.hint strong{color:#ffdc86}footer{margin:22px 0 0;padding-top:15px;border-top:1px solid #2d3c34;font-size:14px;color:#94a69d;line-height:1.7}#modes[hidden]{display:none}
+@media(max-width:800px){main{padding:16px}button{font-size:14px;padding:9px 10px}header{gap:6px}h1{margin:20px 0 12px}.screen{gap:7px}.screen figcaption{font-size:13px;top:7px;left:7px;padding:3px 7px}.screen figcaption i{display:none}.hint{font-size:15px}.row{gap:5px}.brand b{font-size:18px}.tools{gap:10px}.screen{margin-top:14px}}
+@media(max-width:580px){.screen{grid-template-columns:1fr}.row>span{display:none}main{padding:12px}.group{gap:5px}.screen.single img{max-height:none}}
+</style></head>
+<body><main>
+<header><div class="brand"><b>CuePhys</b>角度与瞄准</div><small>半球　 /　切角 30°　 /　球心距 60 cm</small></header>
+<h1>同一杆球，四种假想球显示方式</h1>
+<div class="tools">
+<div class="row"><span>机位</span><div class="group" id="camera" role="group" aria-label="机位"></div></div>
+<div class="row"><span>辅助</span><div class="group" id="layer" role="group" aria-label="辅助"></div></div>
+<div class="group" id="view" role="group" aria-label="比较模式"></div>
+</div>
+<div class="screen" id="screen"></div>
+<div class="bar"><p id="hint" class="hint" aria-live="polite"></p><div class="group" id="modes" role="group" aria-label="假想球样式"></div></div>
+<footer>本页使用同一球形的原生 3D 静帧。切换假想球只改变辅助显示，虚线圈标记台呢上的位置，半透明球展示空间中的体积。加塞后实际碰球的位置要另看碰撞记录。</footer>
+</main>
+<script>
+const assets=__DATA__;
+const state={camera:"detail",layer:"clean",view:"all",modes:"1"};
+const choices={camera:{detail:"透视近景",third:"第三人称",eye:"第一人称"},layer:{clean:"无附加线",lines:"瞄准线与进球线",pipes:"双管道"},view:{all:"四图对照",one:"单图切换"},modes:{0:"无假想球",1:"2D 虚线圈",2:"3D 半透明球",3:"2D ＋ 3D"}};
+const el=id=>document.getElementById(id);
+for(const [key,options] of Object.entries(choices)){
+ for(const [value,title] of Object.entries(options)){
+  const button=document.createElement("button");button.type="button";button.textContent=title;button.dataset.value=value;
+  button.onclick=()=>{state[key]=value;render()}; el(key).append(button);
+ }
+}
+function render(){
+ for(const k of Object.keys(choices)) for(const b of el(k).children)b.setAttribute("aria-pressed",String(state[k]===b.dataset.value));
+ const single=state.view==="one";
+ el("modes").hidden=!single;
+ const wall=el("screen");wall.replaceChildren();wall.classList.toggle("single",single);
+ for(const i of single?[state.modes]:Object.keys(choices.modes)){
+  const fig=document.createElement("figure"), img=new Image(), label=document.createElement("figcaption");
+  const key=state.camera+"-"+state.layer+"-"+i;
+  img.alt=[choices.camera[state.camera],choices.layer[state.layer],choices.modes[i]].join(" · ");
+  img.dataset.key=key;img.src="data:image/jpeg;base64,"+assets[key];
+  label.innerHTML="<i>0"+(Number(i)+1)+"</i>"+choices.modes[i];
+  fig.append(img,label);wall.append(fig);
+  if(!single){
+   fig.tabIndex=0;fig.setAttribute("role","button");fig.setAttribute("aria-label","放大"+choices.modes[i]);
+   fig.onclick=()=>{state.modes=i;state.view="one";render()};
+   fig.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();fig.click()}};
+  }
+ }
+ const help={detail:"看两颗球在哪里相切，再找虚线圈的中心。",third:"顺着白球到假想球心的方向，看目标球去哪个袋口。",eye:"先看黑八右边缘，再关掉假想球，记住这个厚薄。"};
+ el("hint").innerHTML="<strong>"+(single?"试一试":"点击任一画面放大")+"</strong>　"+help[state.camera];
+}
+render();
+</script></body></html>

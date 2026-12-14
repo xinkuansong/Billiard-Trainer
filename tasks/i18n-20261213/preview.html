@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CuePhys · 三语训练对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#122c27;background:#f1f4f3;font:16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;--green:#007551;--muted:#557069;--line:#deE7e3;font-variant-numeric:tabular-nums}
+main{max-width:1296px;margin:auto;padding:28px 3vw}button,select{color:inherit;font:inherit;cursor:pointer;border:none;background:none;border-radius:11px;min-height:42px;padding:8px 14px;line-height:1.35}button:hover{background:#e6f4ed;color:#00633e}button:focus-visible,select:focus-visible{outline:3px solid #cc9026;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+header,.row,.tools,nav,.brand,.line,.pick,.steps,.num,.badge,.head{display:flex;align-items:center;gap:10px}header,nav,.line,.head{justify-content:space-between}header,.tools,.steps,.row{flex-wrap:wrap}.brand{font-size:23px;font-weight:750;letter-spacing:-.5px}.brand img{width:37px;height:37px}.brand span{font-size:14px;letter-spacing:0;color:var(--muted);font-weight:500;border-left:1px solid #bccdc7;padding-left:14px;margin-left:5px}.tools,.steps,.note{font-size:14px;color:var(--muted)}.tools{gap:4px}.tools button[aria-pressed=true],.steps button[aria-pressed=true]{background:#153f35;color:white}.tools select{background:white;max-width:100%}.steps{margin:22px 0 18px;gap:6px}.steps button{font-weight:600}.steps span{margin-left:auto}.note{margin:15px 0}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:18px;align-items:stretch}
+#grid.single{max-width:404px;display:block;margin:auto}
+article{padding:20px;background:white;border-radius:24px;box-shadow:0 4px 13px #153f3508;border:1px solid #dbe5e0;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+article:lang(zh-Hant){font-family:-apple-system,"PingFang TC",sans-serif}
+nav{padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line);font-size:.88em;font-weight:600}nav button{padding:5px;color:var(--green);display:flex;gap:6px;align-items:center;text-align:left}svg{width:19px;height:19px;flex:none}h1,h2,h3,p{margin:0}h2{font-size:1.72em;line-height:1.21;margin:6px 0;letter-spacing:-.03em}h3{font-size:1em;line-height:1.35;margin-bottom:4px}.muted,small{color:var(--muted);font-size:.88em}.eyebrow{color:var(--green);font-weight:650;font-size:.85em}.photo{border-radius:13px;display:block;width:100%;margin:12px auto;max-width:360px;height:auto}.meta{color:var(--muted);font-size:.87em}.unit{border-top:1px solid var(--line);padding:13px 0;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start}.circle{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#e0f4ea;font-weight:650;color:#006745;font-size:.85em}.space{flex:1;min-height:12px}.primary{color:#fff;background:var(--green);width:100%;font-weight:600;min-height:49px;border-radius:15px}.primary:hover{color:white;background:#00543a}.box{background:#eff7f3;border-radius:15px;padding:15px;margin:14px 0}.box p,details p,.copy{font-size:.94em}.box h3{color:#006446}details{margin:5px 0 12px}summary{font-weight:600;cursor:pointer;color:var(--green);padding:8px 0}details p{margin:7px 0}.num{justify-content:space-between;margin:12px 0}.num button{background:#e5f4ed;color:var(--green);font-size:1.5em;width:48px;height:48px;padding:0}.num strong{font-size:1.7em}.num span{font-size:.97em;color:var(--muted)}progress{appearance:none;border:none;background:#e6eeea;border-radius:6px;display:block;width:100%;height:7px;accent-color:var(--green);margin:14px 0 18px}progress::-webkit-progress-bar{background:#e6eeea;border-radius:6px}progress::-webkit-progress-value{background:var(--green);border-radius:6px}
+.score{font-weight:680;color:var(--green);font-size:1.55em}.chips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 18px}.chips button{border:1px solid var(--line);font-size:.92em;padding:5px 8px;min-width:42px}
+.pick{border-bottom:1px solid var(--line);padding:15px 0;justify-content:space-between;border-radius:0;text-align:left}.pick b{color:var(--green)}.secondary{color:var(--green);margin-top:6px}.big article{font-size:20px}.fine{margin:13px 0;font-size:.84em;color:var(--muted)}.head{align-items:flex-start}.head>*{min-width:0}
+@media(max-width:700px){main{padding:15px 12px}article{padding:16px}.steps{margin:10px 0}.steps button,.tools button{padding:7px 10px}.steps span{margin:0;width:100%}.tools{margin-top:5px}.brand{font-size:20px}.brand span{font-size:13px}.steps{font-size:13px}#grid{gap:12px}}
+</style>
+<main>
+<header><div class="brand"><img src="../../CuePhys/Resources/Assets.xcassets/BrandLogoMark.imageset/brand.logo-mark.svg" alt="">CuePhys<span>三语训练对照</span></div>
+<div class="tools"><button id="all">并排对照</button><button id="one">单屏体验</button><button id="large">大字号</button><button id="clear">重置进度</button></div></header>
+<div class="steps" id="steps"></div>
+<div id="grid"></div>
+<p class="note">独立网页样例，三列共用一份演示进度。点右上角语言名可切换语言。跳到后续环节会用示例成绩补齐前面的空组。刷新清空成绩，不写入 App。</p>
+</main>
+<script>
+const L=['zh-Hans','zh-Hant','en'], names=['简体中文','繁體中文','English']
+const text={
+plan:['基本功','基本功','Fundamentals'],stage:['第 3 阶段 · 第 1 课','第 3 階段 · 第 1 課','Stage 3 · Lesson 1'],
+lesson:['定杆停点','定桿停點','Stop Shots'],warm:['半台直线球','半檯直線球','Half-Table Straight Shots'],
+phase0:['热身','熱身','Warm-up'],phase1:['专项训练','專項訓練','Main drill'],phase2:['复盘记录','複盤紀錄','Review'],
+duration:['预计 75 分钟','預計 75 分鐘','About 75 minutes'],minute:['分钟','分鐘','min'],
+dose0:['5 个位置 × 每处 10 球','5 個位置 × 每處 10 球','5 positions × 10 shots each'],
+dose1:['7 个距离 × 每处 15 球','7 種距離 × 每處 15 球','7 distances × 15 shots each'],
+review:['查看本课成绩','查看本課成績','Review your results'],
+start:['开始训练','開始訓練','Start training'],next:['下一组','下一組','Next set'],toMain:['开始专项训练','開始專項訓練','Start main drill'],
+title:['训练要求','訓練要求','Practice goal'],tips:['训练要点','訓練要點','Coaching tips'],
+goal0:['五个位置都能进球，后两杆母球不贴库。','五個位置都能進球，最後兩桿母球不貼顆星。','Pocket the object ball from all five positions. On the last two shots, keep the cue ball off the rail.'],
+goal1:['七个距离中，每个距离连续 3 次将 8 号打进左上角袋，且母球停在 8 号原位附近，才算通过。','在七種距離下，都要連續 3 次把 8 號球打進左上角袋，並讓母球停在 8 號球原來的位置附近，才算通過。','To pass, pocket the 8 ball in the top left corner three times in a row at each of the seven distances. Each time, the cue ball should stop near the 8 ball’s starting spot.'],
+tip0:['先看清目标球通向左上角袋的方向，再站到母球的瞄准线上，小力出杆。','先看清目標球進左上角袋的路線，再沿著母球的瞄準線站好，輕力出桿。','Line up the object ball with the top left corner pocket. Step into the aiming line for the cue ball and use a soft stroke.'],
+tip1:['定杆要看碰球后的母球是否基本停住，打在中心以下也能打出定杆。','判斷定桿要看母球碰到目標球後有沒有停住。打在母球中心下方也能打出定桿。','Watch the cue ball after contact. If it stops almost immediately, you’ve played a stop shot. You can do this even when you strike below center.'],
+tip2:['距离较远时，低打点和力度要配合，让母球到达目标球时只剩很少的前后旋转。','距離較遠時，配合較低的擊球點調整力道，讓母球碰到目標球時幾乎沒有前旋或後旋。','On longer shots, balance how low you strike the cue ball with the speed of your stroke. Aim for almost no forward or backward spin at contact.'],
+tip3:['把击点打准，沿瞄准方向平顺出杆；击球后别急着起身，看清进球和母球停位。','打準擊球點，沿瞄準方向平順出桿。擊球後別急著起身，觀察進球和母球的停位。','Hit your chosen point with a smooth, straight stroke. Stay down to see if the ball drops and where the cue ball stops.'],
+made:['本组成功数','本組成功數','Successful shots'],back:['返回','返回','Back'],prev:['上一组','上一組','Previous set'],save:['完成本课','完成本課','Finish lesson'],done:['本课已完成','本課已完成','Lesson complete'],edit:['点组内数字修改成绩','點選各組數字修改成績','Select a set to edit its score.'],
+note:['各组总数无法判断是否连续成功。','各組總數無法判斷是否連續成功。','Set totals alone can’t show whether successful shots were consecutive.'],
+again:['重新体验','重新體驗','Try again'],settings:['通用设置','一般設定','General'],language:['语言','語言','Language'],auto:['跟随系统','跟隨系統','System default'],explain:['切换语言会保留本课进度与成绩。','切換語言會保留本課進度與成績。','Your progress and scores stay the same when you switch languages.'],inc:['增加','增加','Increase'],dec:['减少','減少','Decrease'],total:['成功数','成功數','Successful shots'],local:['演示成绩仅在本页显示','示範成績僅在本頁顯示','Demo results stay on this page.']
+}
+const qs=s=>document.querySelector(s)
+let choice='auto'
+try{choice=localStorage.getItem('cuephys.preview.language.v1')||'auto'}catch{}
+if(!['auto',...L].includes(choice))choice='auto'
+function resolve(tags){
+ for(let v of tags){v=v.toLowerCase().replaceAll('_','-');if(/^en(-|$)/.test(v))return 2
+ if(/^zh(-|$)/.test(v))return /-hant(-|$)/.test(v)||(!/-hans(-|$)/.test(v)&&/-(tw|hk|mo)(-|$)/.test(v))?1:0}
+ return 2
+}
+const active=()=>choice==='auto'?resolve(navigator.languages):L.indexOf(choice)
+let mode=innerWidth>=1000?'all':'one', page=0, index=0, settings=false, editing=false, openTips=false, scores=Array(12).fill(null),draft=0
+const samples=[8,7,9,8,6,12,10,11,9,12,8,7]
+const limit=n=>n<5?10:15
+function startAt(i){index=i;draft=scores[i]??0;page=i<5?1:2}
+function jump(i){
+ settings=editing=false;openTips=false
+ const at=[0,0,5,12,12][i]
+ for(let n=0;n<at;n++)scores[n]??=samples[n]
+ if(i==1||i==2)startAt(at);else page=i
+}
+function render(){
+ qs('#steps').innerHTML=['课程','热身','专项训练','复盘','完成'].map((v,n)=>'<button data-jump="'+n+'" aria-pressed="'+(n===page&&!settings)+'">'+v+'</button>').join('')+'<button data-act="settings" aria-pressed="'+settings+'">语言设置</button><span>基本功　/　第 3 阶段 · 第 1 课</span>'
+ for(let id of ['all','one'])qs('#'+id).setAttribute('aria-pressed',id===mode)
+ qs('#large').setAttribute('aria-pressed',document.body.classList.contains('big'))
+ qs('#grid').className=mode==='one'?'single':''
+ qs('#grid').innerHTML=(mode==='all'?[0,1,2]:[active()]).map(screen).join('')
+}
+function screen(l){
+ const t=k=>text[k][l], btn=(key,act,css='primary')=>'<button class="'+css+'" data-act="'+act+'">'+t(key)+'</button>'
+ const pic=n=>'<img class="photo" alt="'+t(n?'lesson':'warm')+'" src="../../CuePhys/Resources/DrillThumbnails/drill_c0'+(n?'10':'01')+'.png">'
+ let out='<article lang="'+L[l]+'"><nav><span>'+(settings?t('settings'):t('plan'))+'</span><button data-act="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 9h18M3 15h18"/></svg>'+names[l]+'</button></nav>'
+ if(settings){
+ out+='<h2>'+t('language')+'</h2><p class="fine">'+t('explain')+'</p>'
+ for(let [n,v] of ['auto',...L].entries())out+='<button class="pick" data-choice="'+v+'" aria-pressed="'+(choice===v)+'">'+(n?names[n-1]:t('auto')+' · '+names[resolve(navigator.languages)])+'<b>'+(choice===v?'✓':'')+'</b></button>'
+ out+='<div class="space"></div>'+btn('back','settings','secondary')
+ }else if(page===0){
+ out+='<div class="eyebrow">'+t('stage')+'</div><h2>'+t('lesson')+'</h2><p class="meta">'+t('duration')+'</p>'+pic(1)
+ for(let n=0;n<3;n++)out+='<div class="unit"><div class="circle">'+(n+1)+'</div><div><div class="eyebrow">'+t('phase'+n)+' · '+[20,50,5][n]+' '+t('minute')+'</div><h3>'+t(['warm','lesson','review'][n])+'</h3>'+(n<2?'<div class="muted">'+t('dose'+n)+'</div>':'')+'</div></div>'
+ out+='<div class="space"></div>'+btn('start','start')
+ }else if(page<3){
+ const n=page-1,num=index-(n?5:0)+1,end=n?7:5
+ out+='<div class="eyebrow">'+t('phase'+n)+' · '+(l===2?'Set '+num+' of '+end:'第 '+num+' / '+end+(l?' 組':' 组'))+'</div><h2>'+t(n?'lesson':'warm')+'</h2><progress value="'+num+'" max="'+end+'"></progress>'+pic(n)
+ out+='<div class="box"><h3>'+t('title')+'</h3><p>'+t('goal'+n)+'</p></div><details '+(openTips?'open':'')+'><summary>'+t('tips')+'</summary>'+(n?[1,2,3]:[0]).map(j=>'<p>'+t('tip'+j)+'</p>').join('')+'</details>'
+ out+='<div class="space"></div><h3>'+t('made')+'</h3><div class="num"><button aria-label="'+t('dec')+'" data-act="minus" '+(draft?'':'disabled')+'>−</button><output aria-live="polite"><strong>'+draft+'</strong><span> / '+limit(index)+'</span></output><button data-act="plus" aria-label="'+t('inc')+'" '+(draft===limit(index)?'disabled':'')+'>+</button></div>'+btn(editing||index===11?'review':index===4?'toMain':'next','next')+btn(index&&!editing?'prev':'back','prev','secondary')
+ }else{
+ out+='<div class="eyebrow">'+t('lesson')+'</div><h2>'+t(page===3?'phase2':'done')+'</h2><p class="fine">'+t(page===3?'edit':'local')+'</p>'
+ for(let n=0;n<2;n++){
+ let s=n?scores.slice(5):scores.slice(0,5)
+ out+='<div class="box"><div class="eyebrow">'+t('phase'+n)+'</div><h3>'+t(n?'lesson':'warm')+'</h3><div class="line"><span class="muted">'+t('total')+'</span><div class="score">'+s.reduce((a,b)=>a+b,0)+' / '+(n?105:50)+'</div></div></div>'
+ if(page===3)out+='<div class="chips">'+s.map((v,k)=>'<button data-edit="'+(k+(n?5:0))+'">'+v+' / '+limit(n?5:0)+'</button>').join('')+'</div>'
+ }
+ out+='<p class="fine">'+t('note')+'</p><div class="space"></div>'+(page===3?btn('save','save'):btn('again','clear'))
+ }
+ return out+'</article>'
+}
+function reset(){scores.fill(null);index=draft=0;jump(0)}
+document.addEventListener('click',e=>{
+ const sum=e.target.closest('summary')
+ if(sum){e.preventDefault();openTips=!openTips;document.querySelectorAll('details').forEach(d=>d.open=openTips);return}
+ const b=e.target.closest('button');if(!b)return
+ const {act,jump:j,choice:c,edit}=b.dataset
+ let prevLang=b.closest('article')?.lang
+ if(j!==undefined)jump(+j)
+ if(c){choice=c;try{localStorage.setItem('cuephys.preview.language.v1',c)}catch{}mode='one';settings=false}
+ if(edit!==undefined){editing=true;startAt(+edit)}
+ switch(act||b.id){
+ case 'clear':reset();break
+ case 'one':case 'all':mode=b.id;break
+ case 'large':document.body.classList.toggle('big');break
+ case 'settings':settings=!settings;break
+ case 'start':startAt(0);break
+ case 'prev':if(editing){editing=false;page=3}else if(index)startAt(index-1);else jump(0);break
+ case 'minus':case 'plus':draft=Math.max(0,Math.min(limit(index),draft+(act==='plus'?1:-1)));break
+ case 'next':scores[index]=draft;openTips=false;if(editing||index===11){page=3;editing=false}else startAt(index+1);break
+ case 'save':page=4;break
+ }
+ render()
+ if(act==='plus'||act==='minus'){const btn=qs('article[lang="'+prevLang+'"] button[data-act="'+act+'"]');if(btn)btn.focus({preventScroll:true})}
+ else if(act==='next'||act==='prev'||act==='start'||act==='save'||edit!==undefined||c||act==='settings'||act==='clear')window.scrollTo(0,0)
+})
+render()
+</script></html>

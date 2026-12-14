@@ -1,0 +1,20 @@
+{
+"guide":["逐杆精讲","逐桿精講","Shot guide"],
+"history":["训练记录","訓練紀錄","History"],
+"empty":["完成课程后，这里会保留当时的成绩和课名。","完成課程後，這裡會保留當時的成績和課名。","Finish a lesson to see your scores and the original lesson title here."],
+"snapshot":["按训练时的语言保留课名和要求。","依訓練當時的語言保留課名和要求。","Titles and goals stay in the language used when you finished."],
+"set":["第 %1$d / %2$d 组","第 %1$d / %2$d 組","Set %1$d of %2$d"],
+"pause":["暂停计时","暫停計時","Pause timer"],
+"resume":["继续计时","繼續計時","Resume timer"],
+"older":["上一节","上一節","Previous"],
+"newer":["下一节","下一節","Next"],
+"low":["低 %d%%","低 %d%%","%d%% low"],
+"speed":["杆速","桿速","Cue speed"],
+"tip":["打点","擊球點","Tip position"],
+"read":["查看精讲","查看精講","Read guide"],
+"clock":["训练用时","訓練用時","Elapsed time"],
+"return":["返回课程","返回課程","Back to lesson"],
+"close":["关闭","關閉","Close"],
+"issue":["样例存档异常，原记录已保留。","樣例存檔異常，原紀錄已保留。","Couldn’t access the sample data. Your original file is intact."],
+"startOver":["再次训练","再次訓練","Train again"]
+}

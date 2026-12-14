@@ -1,0 +1,337 @@
+﻿主批,文件,首命中行,末命中行,候选次数,原值候选,插值候选,首个模板片段
+A1,CuePhys/Features/AngleTraining/AngleUsageLimiter.swift,167,180,3,0,0,暂时无法更新练习次数，请重试。
+A1,CuePhys/Features/AngleTraining/LearnControlStrip.swift,28,203,11,0,0,切角 θ
+A1,CuePhys/Features/AngleTraining/LearnDocChrome.swift,206,215,7,0,0,节卡标题
+A1,CuePhys/Features/AngleTraining/ViewModels/AngleHistoryViewModel.swift,5,207,5,3,0,本周
+A1,CuePhys/Features/AngleTraining/Views/AngleHistorySection.swift,6,264,26,2,1,角袋
+A1,CuePhys/Features/AngleTraining/Views/AngleHomeView.swift,86,601,103,15,1,准度
+A1,CuePhys/Features/AngleTraining/Views/AngleSaveErrorBanner.swift,11,48,3,0,0,成绩未能保存。本题答案已保留，请重试。
+A1,CuePhys/Features/AngleTraining/Views/AngleSessionDetailView.swift,75,254,20,0,2,yyyy年M月d日
+A2,CuePhys/Features/AngleTraining/Views/AimingMethodsView.swift,22,769,85,0,3,先选一个切角，再往下比较不同方法。所有图都会跟着变化；默认 30°，也就是半球。
+A2,CuePhys/Features/AngleTraining/Views/AimingPrincipleView.swift,22,575,68,0,1,角度预测
+A2,CuePhys/Features/AngleTraining/Views/ContactPointTableView.swift,51,394,27,0,0,从 0° 正球拖到 90° 擦边极限，比较瞄准点、接触点和偏移量。90° 只表示几何
+A3,CuePhys/Features/AngleTraining/AimingCorrectionMath.swift,300,364,6,0,0,低杆
+A3,CuePhys/Features/AngleTraining/ViewModels/AimingCorrectionViewModel.swift,126,126,1,0,0,当前参数下几何不可行
+A3,CuePhys/Features/AngleTraining/Views/AimPointSceneTrainingView.swift,138,1181,61,0,3,暂时无法继续上次练习，请重试或重新设置。
+A3,CuePhys/Features/AngleTraining/Views/AimPointTrainingView.swift,198,345,24,0,2,球半径 R = %.1f mm · 偏移以目标球心为基准
+A3,CuePhys/Features/AngleTraining/Views/AimingCorrectionView.swift,31,807,90,0,2,瞄准修正
+A4,CuePhys/Features/AngleTraining/SpinAndEnglishGeometry.swift,31,42,6,0,0,斯登
+A4,CuePhys/Features/AngleTraining/ViewModels/CushionEnglishAtlasViewModel.swift,403,479,3,0,0,计算中…
+A4,CuePhys/Features/AngleTraining/ViewModels/SeparationAngleAtlasViewModel.swift,389,460,3,0,0,计算中…
+A4,CuePhys/Features/AngleTraining/Views/CushionEnglishAtlasView.swift,9,138,13,0,2,加塞吃库图谱
+A4,CuePhys/Features/AngleTraining/Views/SeparationAngleAtlasView.swift,9,125,12,0,2,分离角图谱
+A4,CuePhys/Features/AngleTraining/Views/SpinAndEnglishView.swift,20,529,69,0,2,拖动切角改变球形，再选择旋转状态比较方向。三条线是示意，不随切角计算精确分离角；默认
+A5,CuePhys/Features/AngleTraining/BankKickDifficulty.swift,31,420,6,0,3,{…} 号球
+A5,CuePhys/Features/AngleTraining/BankShotCalculator.swift,48,51,4,0,0,左库
+A5,CuePhys/Features/AngleTraining/DiamondSystemCalculator.swift,51,54,4,0,0,左库
+A5,CuePhys/Features/AngleTraining/ViewModels/BankShotViewModel.swift,256,1824,26,0,5,击球中
+A5,CuePhys/Features/AngleTraining/ViewModels/DiamondSystemViewModel.swift,231,1682,23,0,4,击球中
+A5,CuePhys/Features/AngleTraining/Views/BankShotView.swift,16,56,18,0,0,翻袋
+A5,CuePhys/Features/AngleTraining/Views/DiamondSystemView.swift,17,53,16,0,0,颗星解球
+A5,CuePhys/Features/AngleTraining/Views/SolverStageChrome.swift,199,550,45,0,6,完成
+A6,CuePhys/Features/AngleTraining/SceneTrainingRules.swift,22,577,42,0,1,近直球 · 0–10°
+A6,CuePhys/Features/AngleTraining/Views/SceneAimingView.swift,83,550,46,0,5,出题未完成
+A6,CuePhys/Features/AngleTraining/Views/SceneTrainingSettings.swift,61,470,75,0,0,训练模式
+A7,CuePhys/Features/AngleTraining/AngleCalculator.swift,59,64,6,0,0,左下角袋
+A7,CuePhys/Features/AngleTraining/ViewModels/AimingQuizViewModel.swift,149,353,7,0,0,暂时无法继续上次练习，请重试或重新设置。
+A7,CuePhys/Features/AngleTraining/ViewModels/AngleDynamicViewModel.swift,291,908,9,0,0,附近没有可用网格点，请先移开其它球。
+A7,CuePhys/Features/AngleTraining/ViewModels/GeometricAngleViewModel.swift,134,134,3,0,0,精准
+A7,CuePhys/Features/AngleTraining/Views/AngleDynamicView.swift,12,113,18,0,1,角度与瞄准
+A7,CuePhys/Features/AngleTraining/Views/BallFeelView.swift,22,199,33,0,0,在球桌上练习判断厚度
+A7,CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift,79,376,33,0,3,角度预测
+A7,CuePhys/Features/AngleTraining/Views/NumericKeypadHUD.swift,54,202,9,0,0,取消
+B1,CuePhys/Features/BankPractice/BankJudgement.swift,7,14,8,8,0,击球计算未完成
+B1,CuePhys/Features/BankPractice/BankPracticeRecord.swift,6,190,10,0,3,中袋
+B1,CuePhys/Features/BankPractice/BankPracticeSettings.swift,39,139,27,0,1,训练模式
+B1,CuePhys/Features/BankPractice/BankPracticeView.swift,28,174,18,0,0,正在读取练习…
+B1,CuePhys/Features/BankPractice/BankPracticeViewModel.swift,147,1027,19,0,0,翻袋练习
+B1,CuePhys/Features/BankPractice/BankQuestionPreparer.swift,8,140,27,0,0,左库
+B10,CuePhys/Data/Services/CustomFormationStore.swift,30,381,20,0,0,练习进度无法读取，原文件已保留
+B10,CuePhys/Data/Services/CustomFormationSyncService.swift,52,88,4,0,0,同步应答缺少模板，本机修改已保留
+B10,CuePhys/Features/BallExtraction/ViewModels/BallExtractionViewModel.swift,33,404,6,0,1,选择照片
+B10,CuePhys/Features/BallExtraction/Views/BallExtractionView.swift,63,787,43,0,6,拍照建球形
+B10,CuePhys/Features/CustomFormationPractice/CustomFormationLibrary.swift,15,215,20,0,0,最多15颗目标球（母球另计）
+B10,CuePhys/Features/CustomFormationPractice/CustomFormationPracticeView.swift,33,376,96,0,6,内置球形
+B10,CuePhys/Features/CustomFormationPractice/CustomFormationSession.swift,74,762,30,3,0,每个球号只能有一颗
+B2,CuePhys/Features/KickPractice/KickPracticeRecord.swift,25,208,9,0,3,按顺序碰前{…}库后碰目标球，末库可选
+B2,CuePhys/Features/KickPractice/KickPracticeSettings.swift,32,116,22,0,1,练习说明
+B2,CuePhys/Features/KickPractice/KickPracticeView.swift,29,174,16,0,0,正在读取练习…
+B2,CuePhys/Features/KickPractice/KickPracticeViewModel.swift,147,994,20,0,0,解球练习
+B2,CuePhys/Features/KickPractice/KickQuestionPreparer.swift,8,144,17,7,0,左库
+B3,CuePhys/Features/DefensePractice/DefenseEffect.swift,43,206,34,0,6,母球落袋
+B3,CuePhys/Features/DefensePractice/DefensePracticeRecord.swift,6,246,27,0,4,轨迹模式
+B3,CuePhys/Features/DefensePractice/DefensePracticeSettings.swift,37,125,20,0,0,练习方式
+B3,CuePhys/Features/DefensePractice/DefensePracticeView.swift,29,249,35,0,2,正在读取练习…
+B3,CuePhys/Features/DefensePractice/DefensePracticeViewModel.swift,150,1052,20,0,0,防守练习
+B3,CuePhys/Features/DefensePractice/DefenseQuestionPreparer.swift,37,197,18,0,0,防守练习暂不可用：
+B4,CuePhys/Features/AccuracyPractice/AccuracyPracticeRecord.swift,196,196,1,0,0,下一组题目
+B4,CuePhys/Features/AccuracyPractice/AccuracyPracticeView.swift,57,228,18,0,1,练习提示
+B4,CuePhys/Features/AccuracyPractice/AccuracyPracticeViewModel.swift,177,854,34,0,4,视角未能保存，请重试。
+B4,CuePhys/Features/AccuracyPractice/AccuracyTipSelector.swift,20,20,1,0,0,（避让）
+B4,CuePhys/Features/PocketTolerance/PocketToleranceView.swift,8,30,5,0,1,进球容错角
+B4,CuePhys/Features/PocketTolerance/PocketToleranceViewModel.swift,27,222,5,0,0,点击袋口选择目标
+B4,CuePhys/Features/SeparationPractice/SeparationPracticeRecord.swift,123,179,16,0,3,本杆得分 {…}分
+B4,CuePhys/Features/SeparationPractice/SeparationPracticeView.swift,28,217,24,0,2,正在读取练习…
+B4,CuePhys/Features/SeparationPractice/SeparationPracticeViewModel.swift,223,1070,20,0,0,停止
+B4,CuePhys/Features/SeparationPractice/SeparationQuestionGenerator.swift,8,324,13,0,0,0分，无法进指定袋，请重打
+B5,CuePhys/Features/SpatialPractice/SpatialPracticeArchive.swift,103,208,6,0,0,上一杆轨迹无法读取，已保留原记录；当前球形仍可练习
+B5,CuePhys/Features/SpatialPractice/SpatialPracticeView.swift,37,178,41,0,0,停止
+B5,CuePhys/Features/SpatialPractice/SpatialPracticeViewModel.swift,422,751,5,0,0,本杆接触计算未完成，请调整参数后重试
+B5,CuePhys/Features/SpatialQuiz/SpatialQuizBank.swift,62,157,12,0,5,当前条件题目不足，请调整条件或重新开始
+B5,CuePhys/Features/SpatialQuiz/SpatialQuizRecord.swift,5,224,9,0,1,扎杆练习
+B5,CuePhys/Features/SpatialQuiz/SpatialQuizSession.swift,53,190,8,0,0,今日题数已用完，或当前训练需要Pro
+B5,CuePhys/Features/SpatialQuiz/SpatialQuizSettings.swift,19,75,25,0,1,训练量
+B5,CuePhys/Features/SpatialQuiz/SpatialQuizView.swift,16,183,44,0,0,正在读取练习…
+B5,CuePhys/Features/SpatialQuiz/SpatialQuizViewModel.swift,87,608,19,0,0,停止
+B6,CuePhys/Features/MultiBallPractice/MultiBallBank.swift,5,98,5,0,0,追分
+B6,CuePhys/Features/MultiBallPractice/MultiBallPracticeController.swift,33,778,33,0,3,本杆未完成
+B6,CuePhys/Features/MultiBallPractice/MultiBallPracticeView.swift,28,159,30,0,1,重试
+B6,CuePhys/Features/SnakePractice/SnakePracticeController.swift,7,284,16,3,0,沿线清台
+B6,CuePhys/Features/SnakePractice/SnakePracticeView.swift,33,97,19,0,3,击球顺序
+B7,CuePhys/Features/TwoBallPractice/TwoBallBankStore.swift,9,288,18,0,1,轨迹走位
+B7,CuePhys/Features/TwoBallPractice/TwoBallPracticeRecord.swift,141,257,17,0,4,已练题数
+B7,CuePhys/Features/TwoBallPractice/TwoBallPracticeView.swift,28,243,32,0,8,正在读取练习…
+B7,CuePhys/Features/TwoBallPractice/TwoBallPracticeViewModel.swift,191,1138,26,0,0,两球走位
+B7,CuePhys/Features/TwoBallPractice/TwoBallQuestionPreparer.swift,244,341,21,0,1,碰动第二球
+B8,CuePhys/Features/ThreeBallPractice/ThreeBallBank.swift,9,11,3,0,0,当前条件下没有三球球形，请调整训练条件。
+B8,CuePhys/Features/ThreeBallPractice/ThreeBallPracticeRecord.swift,76,82,3,0,1,已练题数
+B8,CuePhys/Features/ThreeBallPractice/ThreeBallPracticeView.swift,28,224,25,0,4,正在读取练习…
+B8,CuePhys/Features/ThreeBallPractice/ThreeBallPracticeViewModel.swift,156,1114,24,0,0,三球走位
+B8,CuePhys/Features/ThreeBallPractice/ThreeBallQuestion.swift,97,100,2,0,0,目标球未进指定袋
+B8,CuePhys/Features/ThreeBallPractice/ThreeBallQuestionPreparer.swift,56,59,4,0,0,母球落袋
+B9,CuePhys/Features/KBallPractice/KBallBankStore.swift,7,221,25,0,1,入库前K
+B9,CuePhys/Features/KBallPractice/KBallPracticeRecord.swift,28,180,12,0,3,要求：
+B9,CuePhys/Features/KBallPractice/KBallPracticeSettings.swift,32,122,32,0,1,练习说明
+B9,CuePhys/Features/KBallPractice/KBallPracticeView.swift,28,212,26,0,2,正在读取练习…
+B9,CuePhys/Features/KBallPractice/KBallPracticeViewModel.swift,139,999,19,0,0,K球练习
+B9,CuePhys/Features/KBallPractice/KBallQuestionPreparer.swift,6,171,10,7,0,击球计算未完成
+D1,CuePhys/Data/Services/DrillContentService.swift,31,447,28,0,0,进球
+D1,CuePhys/Data/Services/DrillCoverAnnotation.swift,28,117,11,0,1,{…}杆
+D1,CuePhys/Data/Services/DrillTrainingPlanService.swift,11,14,4,0,0,训练内容暂不可用，请重新选择
+D1,CuePhys/Data/Services/PlanContentService.swift,162,211,6,0,1,第 {…} 课
+D1,CuePhys/Data/Services/TrainingDoseResolver.swift,105,183,8,0,6,{…} 球形 · 共 {…} {…}
+D2,CuePhys/Features/DrillLibrary/ViewModels/DrillListViewModel.swift,7,70,14,13,0,全部
+D2,CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift,111,884,50,0,11,动作暂不可用
+D2,CuePhys/Features/DrillLibrary/Views/DrillListView.swift,51,424,19,0,1,搜索动作
+D2,CuePhys/Features/Profile/Views/FavoriteDrillsView.swift,38,73,6,0,0,还没有收藏
+D3,CuePhys/Features/DrillLibrary/Views/DrillTutorialView.swift,154,941,63,0,2,回到顶部
+E0,CuePhys/Core/Extensions/AppError.swift,16,20,2,0,0,登录已过期，请重新登录
+E0,CuePhys/Data/Services/APIClient.swift,72,308,8,0,2,"无法按 ISO8601（含/不含小数秒）解析日期：\""{…}\"""
+E0,CuePhys/Data/Services/AccountDataCoordinator.swift,137,269,11,0,1,请选择是否合并游客记录，再继续同步
+E0,CuePhys/Data/Services/AuthService.swift,8,153,13,0,0,微信
+E0,CuePhys/Data/Services/AuthState.swift,149,737,7,0,0,你可以继续本机训练。未满 14 周岁暂不开放登录、云同步和购买。
+E0,CuePhys/Data/Services/BackendSyncService.swift,82,103,2,0,0,球
+E0,CuePhys/Data/Services/SyncQueueManager.swift,86,207,7,0,5,[SyncQueue] 入队保存失败 entityType={…} entityId
+E1,CuePhys/Data/Services/AvatarStore.swift,59,272,6,0,0,头像加载失败，可稍后重试
+E1,CuePhys/Data/Services/FirstRunProfileFlow.swift,90,92,3,0,0,不满 14 岁
+E1,CuePhys/Data/Services/OwnerProfileStore.swift,52,278,11,0,2,{…} · 球龄 {…}
+E1,CuePhys/Features/Profile/Views/AvatarCropView.swift,21,42,5,0,0,头像裁切预览
+E1,CuePhys/Features/Profile/Views/FirstRunProfileView.swift,17,121,9,0,1,你主要打哪种球？
+E1,CuePhys/Features/Profile/Views/IntroPresentation.swift,13,229,14,0,3,跳过
+E1,CuePhys/Features/Profile/Views/LoginView.swift,31,474,44,0,3,你是否已满 14 周岁？
+E1,CuePhys/Features/Profile/Views/OnboardingView.swift,11,54,16,0,0,瞄准
+E1,CuePhys/Features/Profile/Views/PersonalInfoView.swift,40,440,34,0,1,个人信息
+E1,CuePhys/Features/Profile/Views/PhoneLoginView.swift,31,147,10,0,1,手机号登录
+E1,CuePhys/Features/Profile/Views/ProfileAvatarView.swift,40,41,3,0,0,默认头像
+E1,CuePhys/Features/Profile/Views/TrainingGoalView.swift,144,270,12,0,3,训练目标
+E1,Packages/CuePhysWeChat/Sources/CuePhysWeChat/WeChatAuthorization.swift,142,146,5,0,0,微信登录暂不可用
+E2,CuePhys/Data/Services/StoreKitService.swift,45,47,3,0,0,购买验证失败，请稍后重试
+E2,CuePhys/Data/Services/SubscriptionManager.swift,42,443,18,0,1,永久有效
+E2,CuePhys/Features/Profile/Views/SubscriptionStatusView.swift,78,197,17,0,0,Pro 权益
+E2,CuePhys/Features/Profile/Views/SubscriptionView.swift,20,501,83,0,8,训练
+E3,CuePhys/Data/Services/BallStickerStyle.swift,11,26,12,0,0,现代赛事
+E3,CuePhys/Data/Services/CueStyle.swift,6,50,26,0,0,小头杆
+E3,CuePhys/Data/Services/TablePreferencesStore.swift,16,116,14,0,0,无假想球
+E3,CuePhys/Features/Profile/Views/AboutView.swift,23,191,11,0,2,关于与反馈
+E3,CuePhys/Features/Profile/Views/BallStickerSettingsView.swift,9,39,4,0,0,选择喜欢的号码与花纹，应用于球桌上的编号球。
+E3,CuePhys/Features/Profile/Views/ClothColorSelectionView.swift,9,47,6,0,0,台呢预览
+E3,CuePhys/Features/Profile/Views/CueStyleSettingsView.swift,9,58,5,0,0,从前节到后把，选择喜欢的整杆外观。
+E3,CuePhys/Features/Profile/Views/RoomStyleSelectionView.swift,9,46,6,0,0,球房预览
+E3,CuePhys/Features/Profile/Views/TableStyleSelectionView.swift,9,46,6,0,0,球桌预览
+F1,CuePhys/Features/PositionPlay/Views/FreePlayView.swift,284,3654,248,0,22,多球走位
+F2,CuePhys/Core/Rack/BreakFlowRunner.swift,44,862,27,0,1,中式八球
+F2,CuePhys/Core/Rules/BilliardRulesEngine.swift,20,364,31,0,15,玩家 A
+F2,CuePhys/Core/Rules/DailyClearanceRulesEngine.swift,29,545,100,0,22,中八
+F2,CuePhys/Data/Services/DailyClearanceStore.swift,102,201,7,0,3,草稿编码失败：{…}
+F2,CuePhys/Features/PositionPlay/ViewModels/DailyClearanceController.swift,83,595,23,0,5,准备每日清台
+F2,CuePhys/Features/PositionPlay/ViewModels/DailyPositionScoring.swift,7,162,12,0,0,请选择第一颗球
+F2,CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift,85,616,33,0,2,瞄准模式
+F2,CuePhys/Features/PositionPlay/Views/DailySpinTransparencyPanel.swift,95,130,5,0,0,打点盘透明度
+F2,CuePhys/Features/PositionPlay/Views/DailyTemplateHeader.swift,71,74,2,0,0,球库区域
+F3,CuePhys/Features/PositionPlay/ViewModels/PlanThreeViewModel.swift,372,2218,44,2,0,矩形
+F3,CuePhys/Features/PositionPlay/ViewModels/SiluTrainerViewModel.swift,135,1659,24,2,1,矩形
+F3,CuePhys/Features/PositionPlay/Views/PlanThreeView.swift,21,205,25,0,0,打一走二想三
+F3,CuePhys/Features/PositionPlay/Views/SiluTrainerView.swift,16,291,45,0,0,落区
+F4,CuePhys/Core/PositionPlay/BallArrangementTools.swift,209,210,4,0,0,点按球桌选起点
+F4,CuePhys/Core/PositionPlay/BoardMemory.swift,32,194,12,0,0,未能恢复上次球形，请重试或恢复默认球形。
+F4,CuePhys/Core/PositionPlay/DifficultyModel.swift,38,122,8,0,0,中杆即可
+F4,CuePhys/Core/PositionPlay/DirectPotBankFallback.swift,95,113,5,0,2,翻袋备选 {…}/{…}
+F4,CuePhys/Core/PositionPlay/DrillTryoutBoardStore.swift,117,117,1,0,1,球形{…}
+F4,CuePhys/Core/PositionPlay/PositionPlayModels.swift,44,44,1,0,0,母
+F4,CuePhys/Core/PositionPlay/PositionPlaySolver.swift,1221,1670,18,0,9,{…} · 难度{…}
+F4,CuePhys/Core/PositionPlay/SequenceReplayResolver.swift,11,11,1,0,0,该杆缺少有效的录制方向，请重新保存序列
+F4,CuePhys/Core/PositionPlay/ShotSpinLabel.swift,9,13,6,0,0,中心球
+F4,CuePhys/Features/PositionPlay/Services/PositionPlayDrillExporter.swift,55,57,4,0,2,走位编排台生成的走位序列（{…} 杆）。
+F4,CuePhys/Features/PositionPlay/Services/PositionPlaySequenceArchive.swift,35,35,1,0,1,{…}{…}-{…}杆.json
+F4,CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift,691,4812,52,0,13,自由模式
+F4,CuePhys/Features/PositionPlay/Views/DrillTryoutBrief.swift,37,136,26,0,6,局面目标
+F4,CuePhys/Features/PositionPlay/Views/PositionPlayComposerView.swift,81,195,15,0,1,清空桌面将丢弃录制中的 {…} 杆。
+G1,CuePhys/Core/Components/BTSpinPad.swift,104,858,172,0,0,打点盘
+G2,CuePhys/Core/Components/BTDrillCard.swift,20,434,30,0,7,中式
+G2,CuePhys/Core/Components/BTDrillPreviewPlayer.swift,101,101,1,0,0,回放
+G2,CuePhys/Core/Components/BTExerciseRow.swift,43,196,7,0,2,"{…}, {…}/{…} 组, {…}/{…} 球"
+G2,CuePhys/Core/Components/BTLibrarySearchBar.swift,32,32,1,0,0,清除搜索
+G2,CuePhys/Core/Components/BTNumberedNoteEditor.swift,83,83,1,0,0,收起键盘
+G2,CuePhys/Core/Components/BTPhaseTimeline.swift,99,154,10,0,1,· {…} 分钟
+G2,CuePhys/Core/Components/BTPlanCover.swift,8,103,17,0,1,进行中
+G2,CuePhys/Core/Components/BTPlanWeekTimeline.swift,59,59,1,0,1,周进度，已完成 {…} 周，共 {…} 周
+G2,CuePhys/Core/Components/BTRestTimer.swift,51,68,3,0,1,组间休息
+G2,CuePhys/Core/Components/BTSetInputGrid.swift,64,929,44,0,14,本球形
+G2,CuePhys/Core/Components/BTTrainingAtmosphere.swift,171,172,4,0,0,黑八
+G3,CuePhys/Core/Components/ControlLayoutEditor.swift,7,20,11,0,0,方向
+G3,CuePhys/Core/Components/ControlLayoutHost.swift,101,929,63,0,4,击球
+G3,CuePhys/Core/Components/ControlLayoutLibrary.swift,6,72,46,0,0,扎杆练习
+G3,CuePhys/Core/Components/ControlLayoutPlacement.swift,27,60,15,0,0,尚未取得有效窗口尺寸
+G3,CuePhys/Data/Models/ControlLayout.swift,436,444,9,0,0,布局配置无效，请检查名称和调整范围。
+G3,CuePhys/Data/Services/ControlLayoutStore.swift,38,440,8,0,0,暂时无法读取旧布局，请重试。
+G4,CuePhys/Core/Components/BTAimCloseupHUD.swift,131,340,5,0,0,打空
+G4,CuePhys/Core/Components/BTAimWheel.swift,76,141,5,0,0,方向
+G4,CuePhys/Core/Components/BTBallPaletteBar.swift,5,208,5,0,1,点击球库中的球，或将球拖到桌上。
+G4,CuePhys/Core/Components/BTGeometricReferenceTool.swift,172,225,14,0,3,测量
+G4,CuePhys/Core/Components/BTOverflowMenu.swift,187,329,15,0,0,更多操作
+G4,CuePhys/Core/Components/BTReadout.swift,73,82,5,0,0,切角
+G4,CuePhys/Core/Components/BTSceneFAB.swift,52,54,3,0,0,击球
+G4,CuePhys/Core/Components/BTShotInstrumentColumn.swift,46,374,12,0,1,力度
+G4,CuePhys/Core/Components/BTShotPageChrome.swift,113,725,33,0,2,今日免费次数已用完
+G4,CuePhys/Core/Components/BTSpatialElevationWheel.swift,17,23,5,0,2,抬杆角度
+G4,CuePhys/Core/Components/BTTeachingTablePage.swift,28,1335,64,0,4,查看本杆评分明细
+G4,CuePhys/Core/Components/BTTrajectoryDetailChip.swift,39,39,1,0,0,轨迹标注档位
+G4,CuePhys/Core/Components/PracticeRailColors.swift,7,156,9,0,1,蓝
+G4,CuePhys/Core/Components/ShotControlBar.swift,27,73,4,0,0,尚无解
+G5,CuePhys/Core/AppMetadata.swift,5,10,2,0,2,{…} 用户
+G5,CuePhys/Core/Components/BTButton.swift,211,329,18,0,0,开始训练
+G5,CuePhys/Core/Components/BTContentGridCard.swift,138,176,8,0,0,新手入门四周
+G5,CuePhys/Core/Components/BTDailyLimitGate.swift,47,179,15,0,3,解锁 Pro
+G5,CuePhys/Core/Components/BTEmptyState.swift,23,85,7,0,2,点击{…}
+G5,CuePhys/Core/Components/BTEraserButton.swift,27,27,1,0,0,清除约束
+G5,CuePhys/Core/Components/BTFilterChip.swift,47,59,6,0,0,全部
+G5,CuePhys/Core/Components/BTFloatingIndicator.swift,200,327,5,0,1,可拖动调整位置，松手后贴靠右侧
+G5,CuePhys/Core/Components/BTLevelBadge.swift,8,12,5,0,0,入门
+G5,CuePhys/Core/Components/BTLoadRadarChart.swift,43,110,2,0,0,难度画像
+G5,CuePhys/Core/Components/BTPracticeCover.swift,122,122,1,0,0,样
+G5,CuePhys/Core/Components/BTPremiumLock.swift,30,265,12,0,2,正在确认 Pro 权益…
+G5,CuePhys/Core/Components/BTSegmentedTab.swift,82,89,5,5,0,历史
+G5,CuePhys/Core/Components/BTTogglePillGroup.swift,70,85,10,10,0,倒计时
+G5,CuePhys/Core/Components/BTTrainingSettingsResetSection.swift,25,33,2,0,0,恢复默认
+G5,CuePhys/Core/Components/PoolBallFace.swift,293,295,3,0,0,全部轨迹
+G5,CuePhys/Core/Components/PracticeRecoveryIssue.swift,11,33,5,0,0,本次练习无法继续，可开始新练习。
+G5,CuePhys/Core/DesignSystem/BTLogoMark.swift,285,285,1,0,0,Logo Mark · 三种 Style
+G5,CuePhys/Core/DesignSystem/BTTrainingIcon.swift,115,115,1,0,0,训练
+G5,CuePhys/Core/DesignSystem/Colors.swift,266,266,3,0,0,当前球
+G5,CuePhys/Core/DesignSystem/HUDStyle.swift,218,221,2,0,0,示范
+G6,CuePhys/Core/Scene/AngleSceneCalculator.swift,1130,1134,5,0,0,全球
+G6,CuePhys/Core/Scene/AngleSceneView.swift,838,3093,19,0,3,临时俯视球桌叠层
+G6,CuePhys/Core/Scene/AngleTrainingScene.swift,2603,3334,7,0,0,目标
+G6,CuePhys/Core/Scene/BakedTrainingRoom.swift,315,322,16,0,0,每一杆\n都算数
+G6,CuePhys/Core/Scene/CameraRig.swift,1029,1031,3,0,0,A · 每日现状
+G6,CuePhys/Core/Scene/ClothAppearance.swift,9,14,6,0,0,经典绿
+G6,CuePhys/Core/Scene/CueStick.swift,661,661,1,0,0,当前打点受库边或球遮挡，请调整打点或方向
+G6,CuePhys/Core/Scene/DrillSceneView.swift,21,1136,25,0,4,等待回放
+G6,CuePhys/Core/Scene/MaterialFactory.swift,232,328,5,0,0,泥
+G6,CuePhys/Core/Scene/TableAppearance.swift,12,25,10,0,0,经典原木
+G6,CuePhys/Core/Training/TrainingGridBank.swift,162,162,1,0,1,不足{…}个不同球形
+G6,CuePhys/Core/Training/TrainingProject.swift,10,25,15,0,0,局
+G6,CuePhys/Core/Training/TrainingQuestionBank.swift,30,291,13,0,1,中杆
+G6,CuePhys/Core/Training/TrainingQuotaLedger.swift,18,18,1,0,0,练习额度暂时无法读取，请保留当前练习并重试。
+H1,CuePhys/Data/Services/TrainingHistoryRead.swift,46,58,11,0,0,补记
+H1,CuePhys/Data/Services/TrainingReadSnapshot.swift,49,49,4,0,0,独立
+H1,CuePhys/Features/History/Views/HistorySummaryRow.swift,22,129,15,0,7, · 混合视图
+H1,CuePhys/Features/History/Views/TrainingDataEditorView.swift,96,327,21,0,7,总数需为大于 0 的整数
+H1,CuePhys/Features/History/Views/TrainingDetailView.swift,17,651,46,0,6,官方计划
+H2,CuePhys/Data/Services/TrainingCognitiveProjection.swift,36,36,1,0,0,极薄球 · 71–90°
+H2,CuePhys/Data/Services/TrainingSimulationReadInput.swift,23,23,1,0,1,{…}题 · 进球 {…}
+H2,CuePhys/Features/History/ViewModels/HistoryViewModel.swift,6,782,41,2,1,历史
+H2,CuePhys/Features/History/ViewModels/StatisticsViewModel.swift,6,466,10,3,0,周
+H2,CuePhys/Features/History/ViewModels/TrainingAnalyticsPageState.swift,57,57,1,0,0,统计数据暂时无法更新，请重试
+H2,CuePhys/Features/History/Views/HistoryCalendarView.swift,41,400,20,0,1,一
+H2,CuePhys/Features/History/Views/HistoryCognitiveDetailView.swift,18,21,5,0,0,加载失败
+H2,CuePhys/Features/History/Views/StatisticsView.swift,48,596,39,0,4,加载失败
+L2,CuePhys/App/AppRouter.swift,13,97,6,0,0,训练
+L2,CuePhys/App/CuePhysApp.swift,130,325,2,0,0,游客训练记录
+L2,CuePhys/App/MainTabView.swift,95,295,4,0,0,暂时无法开始训练
+L2,CuePhys/App/RootView.swift,161,738,37,0,4,正在准备…
+L2,CuePhys/Data/Services/UserPreferences.swift,18,97,23,0,1,中八
+L2,CuePhys/Features/Profile/Views/ProfileView.swift,56,605,45,0,8,当前离线，可使用本机记录与有效的 Apple 购买权益
+L2,CuePhys/Features/Profile/Views/SettingsView.swift,5,683,79,3,1,通用设置
+R1,CuePhys/Core/Physics/BTPhysicsConstants.swift,199,203,5,0,0,轻
+R1,CuePhys/Core/Physics/PerformanceProfiler.swift,155,205,7,0,1,[Profiler:{…}]  区段                        
+R1,CuePhys/Core/Physics/ShotPredictor.swift,301,639,7,0,0,当前角度无法进袋（切角过大）
+R1,CuePhys/Data/Models/AngleTestResult.swift,36,36,4,0,0,独立
+R1,CuePhys/Data/Models/DrillSet.swift,16,27,2,0,0,球
+R1,CuePhys/Data/Models/QiuJiSchemaV3.swift,76,76,1,0,0,球
+R1,CuePhys/Data/Models/QiuJiSchemaV4.swift,58,58,1,0,0,球
+R1,CuePhys/Data/Repositories/Local/LocalAccuracyPracticeRepository.swift,12,13,2,0,0,账号已切换，请重新进入准度练习。
+R1,CuePhys/Data/Repositories/Local/LocalBankPracticeRepository.swift,35,37,3,0,0,账号已切换，请重新进入翻袋练习。
+R1,CuePhys/Data/Repositories/Local/LocalDefensePracticeRepository.swift,35,37,3,0,0,账号已切换，请重新进入防守练习。
+R1,CuePhys/Data/Repositories/Local/LocalKBallPracticeRepository.swift,35,37,3,0,0,账号已切换，请重新进入K球练习。
+R1,CuePhys/Data/Repositories/Local/LocalKickPracticeRepository.swift,35,37,3,0,0,账号已切换，请重新进入解球练习。
+R1,CuePhys/Data/Repositories/Local/LocalSeparationPracticeRepository.swift,35,37,3,0,0,账号已切换，请重新进入分离角练习。
+R1,CuePhys/Data/Repositories/Local/LocalSpatialQuizRepository.swift,39,41,3,0,0,账号已切换，请重新进入空间练习。
+R1,CuePhys/Data/Repositories/Local/LocalThreeBallPracticeRepository.swift,35,37,3,0,1,账号已切换，请重新进入「{…}」。
+R1,CuePhys/Data/Repositories/Local/LocalTwoBallPracticeRepository.swift,35,37,3,0,1,账号已切换，请重新进入「{…}」。
+R1,CuePhys/Data/Services/ToolUsageTracker.swift,21,24,4,0,0,自由击球
+R1,CuePhys/Data/Services/V54DataMigration.swift,50,172,3,0,1,原模版训练
+R2,CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift,40,1306,146,0,14,默认求解：画落区/落点后点「求解」；或切「摆球」调整球形 + 手动设打点力度
+R2,CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift,61,745,55,0,12,建球形 · {…}
+R2,CuePhys/Features/BatchDrillStudio/BatchDrillStudioCore.swift,88,563,13,0,9,/Users/song/projects/15.tutorial_video/sho
+R2,CuePhys/Features/History/Views/TrainingReadPreview.swift,76,78,2,0,0,账号数据隔离夹具
+R2,CuePhys/Features/Profile/Views/AppearanceCombinationPreview.swift,57,88,8,0,0,球房：
+R2,CuePhys/Features/Profile/Views/IntroLabCinematicComposition.swift,45,56,3,0,0,01 / 瞄准
+R2,CuePhys/Features/Profile/Views/IntroLabEditorialComposition.swift,80,97,4,0,0,瞄准
+R2,CuePhys/Features/Profile/Views/IntroLabMinimalComposition.swift,59,68,2,0,0,进球，\n从看准开始。
+R2,CuePhys/Features/Profile/Views/IntroLabPrecisionComposition.swift,70,96,5,0,0,01 / 瞄准
+R2,CuePhys/Features/Profile/Views/IntroLabTrainingComposition.swift,59,76,4,0,0,01 / 瞄准
+R2,CuePhys/Features/Profile/Views/OnboardingStyleLab.swift,28,326,23,0,0,涨球记
+T1,CuePhys/Data/Services/TrainingSummaryBuilder.swift,84,132,2,0,1,工具使用
+T1,CuePhys/Features/Training/ViewModels/ActiveTrainingViewModel.swift,44,1295,27,0,6,自由训练
+T1,CuePhys/Features/Training/Views/ActiveTrainingView.swift,87,1057,74,0,10,结束
+T1,CuePhys/Features/Training/Views/DrillRecordView.swift,114,471,26,0,2,关闭
+T1,CuePhys/Features/Training/Views/TrainingSummaryView.swift,28,516,34,0,3,不足 1
+T2,CuePhys/Features/Training/ViewModels/CustomPlanBuilderViewModel.swift,183,244,4,0,0,账号已切换，请重新打开模版
+T2,CuePhys/Features/Training/Views/CustomPlanBuilderView.swift,44,378,22,0,2,编辑模版
+T2,CuePhys/Features/Training/Views/PlanDetailView.swift,16,1061,71,0,20,开始此计划
+T2,CuePhys/Features/Training/Views/PlanListView.swift,121,505,22,0,3,暂无训练计划
+T3,CuePhys/Data/Services/TodayTrainingScheduleService.swift,293,366,4,0,2,{…} · 第 {…} 课
+T3,CuePhys/Data/Services/TrainingTodayRead.swift,68,68,1,0,1,{…}组
+T3,CuePhys/Features/Training/ViewModels/TrainingHomeViewModel.swift,56,563,17,8,1,官方计划
+T3,CuePhys/Features/Training/Views/DailyClearanceAnimatedLabel.swift,164,171,2,0,0,每日清台
+T3,CuePhys/Features/Training/Views/TrainingHomeView.swift,76,2247,175,0,27,每日清台
+T3,CuePhys/Features/Training/Views/TrainingReadStatus.swift,20,45,4,0,0,训练记录暂时无法更新，轻点重试
+T4,CuePhys/Data/Services/TrainingUtilityStore.swift,28,31,4,0,0,请填写训练内容和 1–1440 分钟的训练用时，并选择今天或以前的日期。
+T4,CuePhys/Features/Training/Views/TrainingNoteView.swift,8,200,15,0,2,跳过
+T4,CuePhys/Features/Training/Views/Utilities/ManualTrainingView.swift,27,113,26,0,0,训练日期
+T4,CuePhys/Features/Training/Views/Utilities/TrainingHelpView.swift,7,48,20,0,1,开始训练
+T4,CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift,18,413,37,0,4,训练心得
+X2,CuePhys/Core/LiveActivity/RestCompletionReminder.swift,95,96,2,0,0,组间休息结束
+X2,CuePhys/Data/Services/TrainingReminderScheduler.swift,53,128,6,0,1,今天练一会儿球吧
+X2,CuePhys/Features/Training/Views/Utilities/TrainingReminderView.swift,14,115,23,0,2,周一
+X2,CuePhysLiveActivity/RestTimerLiveActivity.swift,22,132,5,0,0,休息结束
+X3,CuePhys/Core/Components/BTShareCard.swift,89,725,32,7,5,浅色
+X3,CuePhys/Core/Media/SequenceVideoExporter.swift,46,1393,11,0,7,有一杆模拟未完成，请调整击球参数后重新导出
+X3,CuePhys/Features/Training/Views/TrainingShareView.swift,14,323,23,0,1,分享失败
+X3,Packages/CuePhysWeChat/Sources/CuePhysWeChat/WeChatSharing.swift,13,18,6,0,0,未安装微信，可先保存图片到相册
+Y0,CuePhys/Features/AngleTraining/Theory/TheoryCatalog.swift,31,179,44,4,0,碰撞与瞄准
+Y0,CuePhys/Features/AngleTraining/Theory/TheoryIndexView.swift,25,110,6,0,1,球理
+Y0,CuePhys/Features/AngleTraining/Theory/TheoryPageChrome.swift,77,263,16,0,0,常见误区
+Y1,CuePhys/Features/AngleTraining/Theory/TheoryFlowView.swift,24,539,171,0,7,全桌扫描
+Y2,CuePhys/Features/AngleTraining/Theory/TheoryQuickRefView.swift,31,367,134,0,0,扫桌 → 规划 → 评估 → 执行 → 复盘；先想清打法，打完按实际角度和通道更新计
+Y3,CuePhys/Features/AngleTraining/Theory/TheoryT01View.swift,35,321,73,0,0,自然滚动的母球，在合适厚度里碰后偏约 30°
+Y3,CuePhys/Features/AngleTraining/Theory/TheoryT02View.swift,24,254,55,0,0,到球时没有前后旋，先用 90° 判断走向
+Y4,CuePhys/Features/AngleTraining/Theory/TheoryT03View.swift,37,327,67,0,0,先找切线，再判断母球会怎样偏离
+Y4,CuePhys/Features/AngleTraining/Theory/TheoryT04View.swift,19,253,60,0,2,把常用力度练成能重复的几档
+Y5,CuePhys/Features/AngleTraining/Theory/TheoryT05View.swift,17,234,58,0,0,清台要从最后一颗球往回倒推
+Y5,CuePhys/Features/AngleTraining/Theory/TheoryT06View.swift,16,214,66,0,0,给最后一颗，留一颗好衔接的球
+Y6,CuePhys/Features/AngleTraining/Theory/TheoryT07View.swift,16,226,57,0,0,尽早看见球团，选好时机再处理
+Y6,CuePhys/Features/AngleTraining/Theory/TheoryT08View.swift,21,390,78,0,0,不只看能不能进，也看打完会怎样
+Y7,CuePhys/Features/AngleTraining/Theory/TheoryT09View.swift,17,305,76,0,0,先明确加塞的目的，再选需要的塞量
+Y7,CuePhys/Features/AngleTraining/Theory/TheoryT10View.swift,17,294,92,0,0,从距离、库位和障碍，看防守留下了什么

@@ -1,3 +1,29 @@
+<!-- Changelog 2026-12-14 DR-500 登录页根据本机安装与配置展示微信，账号安全按绑定状态提示，见 docs/05 与 tasks/i18n-20261213/current/E1-LOGIN.md。 -->
+<!-- Changelog 2026-12-13 FL-347 三语样例按原图比例显示桌面，分离图内读数，未改变生产资源。 -->
+<!-- Changelog 2026-12-13 FL-346：三语独立样例底栏命中与计分回归，生产组件 API 不变。 -->
+<!-- Changelog 2026-12-13 FL-345 双轴阴影研究夹具验收，补查候选覆盖与回退资格，页面与组件 API 不变。 -->
+<!-- Changelog 2026-12-13 FL-344：V028 透视视频校验反弹入镜与辅助切换，页面及组件 API 不变。 -->
+<!-- Changelog 2026-12-13 FL-343：离屏录像校验浮点读取、相机正交基与编码色彩，仅测试工具，页面与组件 API 不变。 -->
+<!-- Changelog 2026-12-12 FL-342：视频研究保留同刻帧序，冲量和展示值分开核实，不改页面。 -->
+<!-- Changelog 2026-12-12 FL-341：视频边界研究以正式终局核实直进起点，未调整页面与组件。 -->
+<!-- Changelog 2026-12-12 FL-340：视频研究分开核验理想相切和物理首碰分离，仅测试口径，页面及组件 API 不变。 -->
+<!-- Changelog 2026-12-12 DR-499：DailyLayoutMetrics.Palette 增加 padPerspective（默认 false），centerY、bottomY 统一导航与编辑布局；仅 iPad 横屏透视优先与返回、更多同排，临时俯视恢复原位。见球桌统一规范 TP05。 -->
+<!-- Changelog 2026-12-11 FL-339：隔离工程更换测试类型先核真实target、sources依赖与scheme接线；早期拒绝和零执行保留原错误，不依赖成功轮详情。仅测试流程，生产/组件API不变。 -->
+<!-- Changelog 2026-12-10 FL-339：持久化关系测试按明确fixture对象身份选行并核原字段；保存后数组位置不证明两组相同输入。只修任务测试夹具，保留原断言，生产API不变。 -->
+<!-- Changelog 2026-12-10 FL-339：附件顺序按已核真实metadata，不用名称数字；manifest原字节与canonical源码身份分别校验，首次工具拒收留存。仅测试工具协议，生产API不变。 -->
+<!-- Changelog 2026-12-10 FL-339：实际target auto-exit与限时停止分别验收；finally分项留首错与清理错，未知writer阻断。仅任务采集协议，生产API不变。 -->
+<!-- Changelog 2026-12-10 FL-339：诊断宏/helper同时核生成工程与真实编译；完整生命周期须证明有效采集时间界，不能只核recorder存活。仅测试协议，生产API不变。 -->
+<!-- Changelog 2026-12-10 FL-339：名义手势不替代实际事件序列，事务epoch与业务generation分开追踪；原差异保留、不加容差或offset。仅测试诊断协议，生产API不变。 -->
+<!-- Changelog 2026-12-10 FL-339：导出标签映射覆盖全方法真实metadata，原activity与实际文件类型互证；依赖检查显式核退出码与清单mode语义。仅测试工具/编排，生产API不变。 -->
+<!-- Changelog 2026-12-10 FL-339：内容摘要参考须完整复现实际DTO/JSON规范化管线，独立源推导后再比实值；旧拒收及数值桥接差异保留，生产API不变。 -->
+<!-- Changelog 2026-12-10 FL-339：业务默认值核冻结模型及真实seed构造，旧错误oracle与新reader重新分析分开保留；原生dirty与离线反例分别记账，生产API不变。 -->
+<!-- Changelog 2026-12-10 FL-339：原生返回后的系统键盘引导由真实画面定位，收输入核搜索值及目标可见/可点/窗口条件；仅测试前置，生产API不变。 -->
+<!-- Changelog 2026-12-10 FL-339：原生导航核隐藏Tab与实际返回，业务oracle取冻结枚举及完整生命周期写入，时长核原始输入；仅任务测试/分析协议，页面与生产API不变。 -->
+<!-- Changelog 2026-12-10 FL-339：专用executor同时验证真实CLI准入与运行范围；仅测试调度协议，页面/生产API不变。 -->
+<!-- Changelog 2026-12-10 FL-339：采集封存核所属进程组退出及完整占用扫描，强制收尾不保留success；仅任务测试工具，页面和生产API不变。 -->
+<!-- Changelog 2026-12-09 FL-339：浮点诊断核真实JSON/NSNumber转换整链，解析工具修订保留精确bit断言；组件和生产API不变。 -->
+<!-- Changelog 2026-12-09 FL-339任务构建补充：配置序列化核全树/实际工程/原门禁；纯build不用testing-only参数；只改任务验证协议，页面API不变。 -->
+<!-- Changelog 2026-12-09 FL-339：隔离宿主核完整依赖、AX核完整值；Release失败断言前显式留附件，首次/预热对照使用独立对象图并分列AB/BA。测量工具变化，不改页面API；见performance-audit-20261209/implementation/CURRENT.md。 -->
 <!-- Changelog 2026-12-08 DR-498：角度与瞄准多球只给选中目标显示瞄准线/进球线名，其他目标保留角度和全部辅助；单球不变，无新增开关。见table-page-adaptation/ANGLE-SELECTED-LINE-LABELS-20261208.md。 -->
 <!-- Changelog 2026-12-08 DR-497：动作库/练习页侧栏与分类标题统一12个模板矢量、22pt、灰/绿两态仅变色；新BTLibraryCategoryIcon共用，统计页旧图标保持。见library-icons-20261208/RESULTS.md。 -->
 <!-- Changelog 2026-12-08 FL-337：多目标辅助图归属/裁剪/节点复用返工；角度去球号，模式改是/否；压力用例逐目标验证辅助实际可见。当前验证见table-page-adaptation/ANGLE-MULTI-CRASH-20261208.md。 -->
@@ -995,7 +1021,7 @@ struct BTShareCard: View {
 | ProfileView（已登录） | BTButton.destructive | `tasks/P2-03/stitch_task_p2_03_userprofile_02/screen.png` | 同目录 |
 | ProfileView（访客） | BTButton.primary | `tasks/P2-03/stitch_task_p2_03_guestprofile_02/screen.png` | 同目录 |
 | OnboardingView | BTButton.primary/text | `tasks/P2-04/stitch_task_p2_04_02/screen.png` | 同目录 |
-| LoginView | BTButton（Apple黑/微信绿/手机号描边） | `tasks/P2-05/stitch_task_02_05_loginview_02/screen.png` | 同目录 |
+| LoginView | Apple、可用时的微信、游客体验 | `tasks/i18n-20261213/current/E1-LOGIN.md` | DR-500 |
 | PhoneLoginView | BTButton.primary/text | `tasks/P2-05/stitch_task_02_05_phoneloginview/screen.png` | 同目录 |
 | SubscriptionView | BTButton.primary | `tasks/P2-06/stitch_task_p2_06_02/screen.png` | 同目录 |
 
@@ -1122,7 +1148,7 @@ struct BTShareCard: View {
 
 | 决策 | 值 |
 |------|-----|
-| 登录三按钮层级 | Apple 黑 > 微信绿 > 手机号描边 |
+| 登录入口顺序 | Apple 黑（深色反白）→ 配置有效且已安装时的微信绿 → 游客体验 |
 | 付费墙背景 | 全屏深色 `#111111` |
 | 年订推荐 | 绿框 + 推荐标签 + 勾选 + 月均 |
 | 收藏页 | 无搜索/筛选，纯列表 |

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CuePhys · 三语实拍对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#f4f5f2;color:#17362b;font:15px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;padding:24px;max-width:1290px}
+header,section,nav,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}b{font-weight:700}h1{font-size:23px;letter-spacing:-.5px;margin:0}h1 span{font-weight:400;color:#577066}
+small,footer{color:#52695f;font-size:13px}nav{gap:6px;padding:17px 0}button,a{font:inherit;color:inherit;cursor:pointer;border:none;text-decoration:none}
+nav button,section button,dialog button,dialog a{padding:6px 12px;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px #d9e0db;font-size:14px}
+nav button[aria-current=true]{background:#14583c;color:#fff;box-shadow:none}button:hover,a:hover{filter:brightness(.95)}
+section{align-items:baseline;gap:10px;border-top:1px solid #dce3dd;padding:14px 0}h2{font-size:18px;margin:0}p{margin:0;color:#375748;flex:1;min-width:260px}
+main{display:grid;gap:20px;grid-template-columns:repeat(3,minmax(0,1fr))}figure{margin:0;min-width:0}figcaption{font-weight:600;padding:0 0 6px}figcaption span{font-weight:400;color:#66796f;font-size:12px}
+figure button{display:block;background:none;padding:0;width:100%;cursor:zoom-in}img{width:100%;display:block;box-shadow:0 1px 5px #26372b1c}
+main.table{display:block;max-width:900px;margin:auto}main.table figure{margin-bottom:22px}footer{padding:17px 0 5px;gap:8px}dialog{padding:14px;border-radius:12px;border:0;max-width:98vw;max-height:98vh;color:inherit}dialog header{position:sticky;top:-14px;background:white;padding:10px 0}dialog img{width:auto;max-width:90vw}dialog::backdrop{background:#102218ba}
+@media(max-width:780px){body{padding:14px}main{overflow:auto;grid-template-columns:repeat(3, min(82vw,375px));scroll-snap-type:x mandatory;gap:10px}figure{scroll-snap-align:start}nav{flex-wrap:nowrap;overflow:auto;white-space:nowrap}section{display:block}p{padding:8px 0}h1{font-size:20px}}
+</style>
+<header><h1>CuePhys <span>／</span> 三语实拍对照</h1><small>iPhone SE 第三代　·　iOS 17.0 模拟器　·　2026-12-13</small></header>
+<nav aria-label="页面"></nav>
+<section><h2></h2><p></p><button id="prev" aria-label="上一页">←</button><button id="next" aria-label="下一页">→</button></section>
+<main></main>
+<footer>点图查看原始 PNG，左右键切页。窄屏可横滑切换语言。<br>采用正式页面源码的隔离构建，用测试数据和三套文案分别运行。计时、滚动停点和球桌状态可能不同。系统语言、旧记录、原始配图和本地测试价格按截图保留。</footer>
+<dialog><header><b></b><a>保存原图</a><button>关闭</button></header><img alt=""></dialog>
+<script>
+const data=/*DATA*/, q=s=>document.querySelector(s), labels=['简体中文','繁體中文','English'], dialog=q('dialog')
+let i=0
+function visit(index){location.hash=data[(index+data.length)%data.length].id}
+data.forEach((entry,k)=>{const b=document.createElement('button');b.textContent=entry.title;b.onclick=()=>visit(k);q('nav').append(b)})
+function show(){
+i=Math.max(0,data.findIndex(x=>x.id===location.hash.slice(1)))
+const page=data[i],table=page.id==='table'
+q('h2').textContent=page.title;q('p').textContent=page.note
+Array.from(q('nav').children).forEach((b,k)=>b.setAttribute('aria-current',k===i))
+q('nav').scrollLeft=Math.max(0,q('nav').children[i].offsetLeft-q('nav').clientWidth/2)
+const main=q('main');main.className=table?'table':'';main.replaceChildren()
+page.frames.forEach((src,k)=>{
+const fig=document.createElement('figure'), cap=document.createElement('figcaption'),zoom=document.createElement('button'),img=new Image()
+img.src=src;img.alt=page.title+' · '+labels[k];cap.textContent=labels[k];zoom.append(img);fig.append(cap,zoom);main.append(fig)
+zoom.onclick=()=>{q('dialog b').textContent=img.alt;q('dialog img').src=src;q('dialog img').alt=img.alt;q('dialog a').href=src;q('dialog a').download=img.alt+'.png';dialog.showModal();dialog.scrollTop=0}
+})}
+q('dialog button').onclick=()=>dialog.close()
+q('#prev').onclick=()=>visit(i-1);q('#next').onclick=()=>visit(i+1)
+onhashchange=show;onkeydown=e=>{if(!dialog.open&&['ArrowRight','ArrowLeft'].includes(e.key))visit(i+(e.key==='ArrowRight'?1:-1))}
+show()
+</script></html>

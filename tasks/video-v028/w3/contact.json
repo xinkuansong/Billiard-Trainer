@@ -1,0 +1,146 @@
+{
+  "histogram": [
+    [
+      "A",
+      "settled",
+      "indirect",
+      14
+    ],
+    [
+      "A",
+      "settled",
+      "missed",
+      13966
+    ],
+    [
+      "A",
+      "settled",
+      "scratch",
+      1103
+    ],
+    [
+      "A",
+      "settled",
+      "success",
+      4988
+    ],
+    [
+      "A",
+      "settled",
+      "wrongPocket",
+      159
+    ],
+    [
+      "B",
+      "settled",
+      "missed",
+      1299
+    ],
+    [
+      "B",
+      "settled",
+      "scratch",
+      1654
+    ],
+    [
+      "B",
+      "settled",
+      "success",
+      17277
+    ]
+  ],
+  "flags": {
+    "ANoHit": 1139
+  },
+  "ambiguity": [
+    [
+      "A",
+      "gap",
+      false,
+      false,
+      true,
+      true,
+      38
+    ],
+    [
+      "A",
+      "gap",
+      true,
+      false,
+      true,
+      true,
+      3
+    ],
+    [
+      "A",
+      "gap",
+      true,
+      true,
+      true,
+      true,
+      65
+    ],
+    [
+      "A",
+      "snapshot",
+      true,
+      true,
+      true,
+      true,
+      3
+    ],
+    [
+      "B",
+      "gap",
+      true,
+      true,
+      true,
+      true,
+      55
+    ],
+    [
+      "B",
+      "snapshot",
+      true,
+      true,
+      true,
+      true,
+      3
+    ]
+  ],
+  "missing": 129,
+  "gapRange": [
+    9.943428335511262,
+    398.52224975884394
+  ],
+  "W2": {
+    "t": 0.10000000149011612,
+    "gap_um": 199.0737208730081,
+    "firstZero": true,
+    "sameTime": true,
+    "laterVelocity": true,
+    "absent": true,
+    "velocityFrames": [
+      [
+        0.10000000149011612,
+        0,
+        0
+      ],
+      [
+        0.10000000149011612,
+        1.4850796461105347,
+        -1.1446070671081543
+      ]
+    ],
+    "centers": [
+      [
+        0.40500420331954956,
+        -0.08444306254386902
+      ],
+      [
+        0.40500420331954956,
+        -0.08444306254386902
+      ]
+    ]
+  }
+}

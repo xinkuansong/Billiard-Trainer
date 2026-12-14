@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>台球瞄准 · 同步试读</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#192e2a;font:16px/1.55 -apple-system,"PingFang SC",sans-serif}
+main{max-width:1210px;margin:auto;padding:30px 4%}header,.bar,.kicker{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:clamp(23px,3vw,34px);margin:4px 0}small,.time,.tag,time{font:13px/1.6 ui-monospace,monospace;font-variant-numeric:tabular-nums}
+small,.time,time{color:#526c62}a{font-size:14px;color:#116348;text-underline-offset:4px}nav{display:flex;gap:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(340px,1fr);gap:22px;margin:22px 0}
+.player{background:#103b33;color:#f5f3e8;padding:25px 28px;border-radius:18px}
+.tag{color:#ddc78b;letter-spacing:1px}h2{font-size:19px;margin:14px 0 0}
+#speech{min-height:148px;font-weight:550;font-size:clamp(23px,2.55vw,33px);line-height:1.55;display:flex;align-items:center;margin:10px 0;text-wrap:pretty}
+audio{display:block;width:100%;height:44px}.note{font-size:13px;color:#c0d5ce;margin:15px 0 0}
+.box{background:#fffef9;border:1px solid #dfdfd6;border-radius:16px;padding:20px 23px;margin-top:14px}
+h3{font-size:14px;color:#366154;margin:0;font-weight:600}
+#visual{font-size:17px;min-height:53px;margin:10px 0}details{border-top:1px solid #dedfd5;padding-top:11px;font-size:14px}
+summary{cursor:pointer}#refs{overflow-wrap:anywhere;font-size:13px;color:#456151}#refs p{margin:8px 0}
+aside{min-width:0}select,button{color:inherit;cursor:pointer;font:inherit}select{width:100%;font-weight:600;padding:13px;border-radius:12px;border:1px solid #ced4cb;background:#fffef9}
+#shots{height:clamp(420px,65vh,700px);overflow:auto;margin-top:12px;scrollbar-width:thin}
+button{display:block;border:1px solid transparent;border-bottom-color:#daddd4;background:none;text-align:left;width:100%;padding:14px 16px}
+button:hover{background:#edece5}button.current{background:#deece3;border-color:#abcab8;border-radius:12px;color:#0f4e3f}
+button strong{font-weight:500;display:block;margin-top:4px}.bar{margin-top:14px}.bar button{width:auto;padding:6px 12px;border:1px solid #c8d3c8;border-radius:8px;font-size:14px}
+@media(max-width:780px){main{padding:17px}.grid{grid-template-columns:100%;margin-top:15px;gap:15px}.player,.box{padding:18px}#speech{min-height:104px;font-size:22px}#shots{height:350px}.note{font-size:12px}#visual{font-size:16px;min-height:0}header{gap:4px}}
+</style></head>
+<body><main>
+<header><div><small>球迹　/　V028　·　导演稿　W4</small><h1>台球瞄准，从几何到进球</h1></div><nav><a href="SCRIPT.md">逐镜稿</a><a href="readthrough.srt" download>字幕</a><a href="readthrough.m4a" download>音轨</a></nav></header>
+<div class="grid"><section>
+<div class="player"><div class="kicker"><span class="tag" id="tag"></span><span class="tag" id="clock"></span></div>
+<h2 id="chapter"></h2><div id="speech"></div>
+<audio id="voice" controls preload="metadata" src="readthrough.m4a"></audio>
+<p class="note">普通话机器试读 · 选章节或点镜头定位，按播放键试听。击球留白处尚未加入球声。</p></div>
+<div class="box"><div class="kicker"><h3>镜头调度</h3><span class="time" id="range"></span></div>
+<p id="visual"></p><details><summary id="summary"></summary><div id="refs"></div></details></div>
+</section><aside>
+<select id="select" aria-label="选择章节"></select><div id="shots"></div>
+<div class="bar"><button id="prev">← 上一镜</button><small id="position"></small><button id="next">下一镜 →</button></div>
+</aside></div>
+</main><script>
+const data=__DATA__;
+const $=id=>document.getElementById(id),audio=$("voice"),selector=$("select"),list=$("shots");
+const pad=n=>String(n).padStart(2,"0"), tc=f=>pad(Math.floor(f/3600))+":"+pad(Math.floor(f/60)%60),full=f=>tc(f)+":"+pad(f%60);
+const shots=data.chapters.flatMap(c=>c.shots);
+let active=-1, chapter=-1;
+data.chapters.forEach((c,i)=>selector.add(new Option(tc(c.start)+"　"+c.title,i)));
+function jump(s){if(!s)return;audio.currentTime=s.start/data.fps;render(s.start)}
+selector.onchange=()=>jump(data.chapters[+selector.value].shots[0]);
+$("prev").onclick=()=>jump(shots[active-1]);$("next").onclick=()=>jump(shots[active+1]);
+function render(f){
+ const index=shots.findIndex(s=>s.start<=f&&s.end>f);if(index<0)return;
+ const s=shots[index],ci=Number(s.id.slice(0,2))-1,c=data.chapters[ci];
+ if(ci!==chapter){
+   chapter=ci;selector.value=ci;$("chapter").textContent=c.title;list.replaceChildren();
+   for(const item of c.shots){
+    const button=document.createElement("button"),label=document.createElement("time"),words=document.createElement("strong");
+    label.textContent=full(item.start)+"　/　"+item.id;
+    words.textContent=item.lines.map(l=>l.text).join("")||item.visual;
+    button.append(label,words);button.onclick=()=>jump(item);list.append(button)
+   }
+ }
+ if(active!==index){
+   active=index;$("position").textContent=(active+1)+" / "+shots.length;
+   $("visual").textContent=s.visual;$("range").textContent=full(s.start)+" – "+full(s.end);
+   $("summary").textContent=s.id==="10.05"?"练习入口":"核对球形　"+s.cases.join(" · ");
+   $("refs").replaceChildren();
+   for(const ref of s.refs){
+     const p=document.createElement("p");p.textContent=ref.id+"　"+ref.fields.join(" · ");$("refs").append(p)
+   }
+   for(const k of s.id==="10.05"?[]:s.cases){
+     const r=data.cases[k],p=document.createElement("p");
+     p.textContent=k+"　球心距 "+r.ctCm+" cm　黑八到瞄点 "+r.tpCm+" cm　切角 "+r.cutDeg+"°　杆速 "+r.speed+" m/s　打点 ("+r.xR+", "+r.yR+") R";
+     const detail=document.createElement("p");
+     const result=shot=>shot.scratch?"白球落袋":shot.direct?"直进":"未进";
+     detail.textContent="正交厚度 "+(r.overlap*100).toFixed(1)+"%　"+(ci===1?"袋口全宽 "+r.widthDeg.toFixed(2)+"°":ci>=5?
+        "几何 "+result(r.A)+"　修正 "+result(r.B)+"　杆向差 "+r.shaftDeltaDeg.toFixed(3)+"°　截面横移 "+r.shiftAtGmm.toFixed(3)+" mm":"沿杆视图黑八横坐标 "+r.targetX+" px");
+     if(ci===5)detail.textContent+="　几何杆碰前 "+r.A.speed.toFixed(3)+" m/s，前转分量 "+r.A.forwardSpin.toFixed(1)+" rad/s";
+     if(ci===6)detail.textContent+="　几何杆黑八离线角 "+r.A.fromTPDeg.toFixed(2)+"°";
+     $("refs").append(p,detail)
+   }
+   Array.from(list.children).forEach((b,i)=>b.classList.toggle("current",c.shots[i]===s));
+   const selected=list.querySelector(".current");
+   list.scrollTop+=selected.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight*.28;
+ }
+ const line=s.lines.find(l=>l.start<=f&&l.end>f);
+ $("tag").textContent=(line?"旁白　"+line.id:(s.playback.length?"原速击球":s.lines.length?"画面停留":"独立判断")+"　"+s.id);
+ $("clock").textContent=full(f)+" / 11:40";
+ $("speech").textContent=line?.text || (s.playback.length?"看完这一杆，等两球停稳。":s.lines.length?(s.lines.find(l=>l.start>f)?.text||s.lines.at(-1).text):"先想一想，选好再看。");
+}
+function update(){render(Math.min(41999,Math.floor(audio.currentTime*data.fps+1e-6)))}
+for(const name of ["seeked","timeupdate","loadedmetadata","pause"])audio.addEventListener(name,update);
+function loop(){update();if(!audio.paused)requestAnimationFrame(loop)}
+audio.addEventListener("play",loop);
+render(0);
+</script></body></html>

@@ -1,0 +1,11 @@
+id	球形	字段	zh-Hant	en	范围
+drill_c001		nameZh	半檯直線球	Half-Table Straight Shots	动作全名
+drill_c010		nameZh	定桿停點	Stop Shots	动作全名，与基本功第三阶段第一课一致
+drill_c001	manual01	drill_c001_initial/title	練習方式	How to practice	精讲开局
+drill_c001	manual01	corrections/title	常見錯誤與修正	Common mistakes and fixes	含逐条说明，无整段正文
+drill_c010	manual01	principle/title	技術原理	How a stop shot works	精讲原理
+drill_c010	manual01	drill_c010_initial/title	擺球與擊球順序	Setting up the shots	精讲开局
+drill_c010	manual01	drill_c010_initial/caption	從七種距離練習定桿	Practice stop shots from seven distances	开局图注
+drill_c010	manual01	drill_c010_s01/title	第 1 桿 · 8 號球進左下角袋	Shot 1 · 8 ball to the bottom left corner	竖图标题，横向消费者待 G1 映射
+drill_c010	manual01	corrections/title	母球沒停住時	If the cue ball keeps moving	精讲纠错
+drill_c010	manual01	practice/title	繼續練習	What to practice next	精讲末节

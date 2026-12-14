@@ -1,3 +1,94 @@
+## FL-355 · 首课恢复测试（2026-12-14）
+
+iOS 17 两个内存容器并存导致首次恢复失败。沿用 FL-033 的同库编码及清理办法，保留跨上下文提交、失败重试、幂等恢复和三语展示检查，见[原始失败和复验](i18n-20261213/current/WAVE10.md)。已应用至 `CuePhysTests/V36W3RestoreSyncTests.swift`。两个系统各 5/5。iOS 17 后台读取索引的 134020 单列待查。
+
+## DR-501 · 训练总结的历史入口（2026-12-14）
+
+用户决定未保存时显示「保存并查看历史」，失败保留原页，已保存直接进入历史。复用保存事务，分享预览返回沿用保存状态。见[第十轮](i18n-20261213/current/WAVE10.md)。已应用至 `.cursor/rules/20-swiftui-developer.mdc` 与 `docs/09-UI设计交付文档.md`。
+
+## DR-500 · 三语登录入口（2026-12-14）
+
+用户确认保留 Apple 和游客入口，微信按安装状态展示。手机或平板卸载微信后保留账号的绑定事实，仅绑定微信时提示补绑 Apple。已应用至 `.cursor/rules/20-swiftui-developer.mdc`、`tasks/UI-IMPLEMENTATION-SPEC.md` 及 `docs/05-信息架构与交互设计.md`。见[跨地区登录验收](i18n-20261213/current/E1-LOGIN.md)。
+
+## FL-347 · 精讲图中文读数（2026-12-13）
+
+[独立样例](i18n-20261213/native/RESULTS.md)按原图比例布局并核对读数区域，未改原图。
+- **已应用至** `.cursor/rules/20-swiftui-developer.mdc` § 经验教训 / FL-347（2026-12-13）
+
+## FL-346 · 独立样例底栏命中（2026-12-13）
+
+[页面与实测](i18n-20261213/native/PAGE.md)。多行底栏要明确排列并验证计分不会换组。正式产品组件未修改。
+- **已应用至** `.cursor/rules/20-swiftui-developer.mdc` § 经验教训 / FL-346（2026-12-13）
+
+## FL-345 · 球影索引生效检查（2026-12-13）
+
+[实验证据与复验](render-sustained-20261212/axis/README.md)。核对实际浮点输入、候选覆盖和清零反证，已撤回失效五球判断，正式代码未改。
+- **已应用至** `.cursor/rules/55-test-engineer.mdc` § 经验教训 / FL-345（2026-12-13）
+
+## FL-344 · 第三人称全程取景（2026-12-13）
+
+[V028 W6](video-v028/W6.md)将反弹段加入机位检查，以共同时间曲线后拉。已应用至 `.cursor/rules/55-test-engineer.mdc` § 经验教训 / FL-344（2026-12-13）。仅限视频审片，App 相机和组件未改。
+
+## FL-343 · 离屏录像数值、机位与颜色复验（2026-12-13）
+
+[W5](video-v028/W5.md)验证了逐项还原浮点数、固定垂直相机正交基与补写色彩信息后的逐帧对拍。已应用至 `.cursor/rules/55-test-engineer.mdc` § 经验教训（2026-12-13），同步 UI 规格变更记录。仅涉及视频测试工具。
+
+## FL-342 · 首碰事件与同刻画面（2026-12-12）
+
+[W3](video-v028/W3.md)记录了一次碰撞时刻可能对应多帧的实例。冲量、显示和出射速度须按阶段与原序分别核实。已更新测试工程师规则与 UI 规格变更记录。
+
+## FL-341 · 自动杆向与实测直进（2026-12-12）
+
+[W2](video-v028/W2.md)发现目标球命中后白球落袋。边界搜索须先有经过完整判定的直进样本。已写入测试工程师规则与 UI 规格变更记录，生产策略未变。
+
+## FL-340 · V028 几何相切与引擎记录分开验收（2026-12-12）
+
+首版将几何 2R 直接套在物理事件帧。对本批开阔双球，首碰按 10 或 30 µm 分支分别核对，并匹配冲量快照。几何测试独立保留 2R。详见 [W1](video-v028/W1.md)。
+
+- 已应用至 `.cursor/rules/55-test-engineer.mdc` § 经验教训 FL-340 和 `tasks/UI-IMPLEMENTATION-SPEC.md` 变更记录。
+
+## DR-499 · iPad 横屏透视球库置顶（2026-12-12）
+
+用户确认仅 iPad 横屏透视解除球库与未缩放 2D 桌框的纵向绑定。球库计划提供中心和下沿，供顶栏、标题预算、操作布局和编辑工具条统一使用。临时俯视恢复正式 2D 位置。范围和证据见[页面记录](table-page-adaptation/PAD-PALETTE-20261212.md)。
+
+- 已应用至：`docs/design/table-pages/球桌页面统一规范.md` TP05、变更与来源及 `tasks/UI-IMPLEMENTATION-SPEC.md` DR-499。
+
+## FL-339 · 隔离性能采集与Release对照返工（2026-12-09）
+
+2026-12-11 单元测试接线返工：seq936复用了只有UI target的冻结工程，实际构建成功但两个单元方法0执行、xcodebuild exit70；没有新增机制结论。仅源文件/parse/CLI选择器不足以证明实际target参与构建与执行；应在提交前核PBXNativeTarget、sources依赖及scheme TestAction。早期拒绝没有test-details.json时保留原始错误与真实零执行摘要。已应用至`.cursor/rules/55-test-engineer.mdc` v1.48 §FL-339及UI规格Changelog；本轮保留失败收尾、不重跑、不改生产。见[本轮](performance-audit-20261209/implementation/D4-CONTROLLED-INTERLEAVING-20261211.md)。
+
+缓存夹具r2实际闭合：seq931三方法3/0/0，原完整后置和同一A行输入经主控及独审核验，28附件完整、126原件不变；标准收尾完成。r1失败保留，生产不改；本项验证范围见性能实施CACHE-LIFETIME-R1，G4和整批继续待验。
+
+2026-12-10 缓存生命周期夹具返工：seq930实际3方法2过1失败。save后以template.drills[0]选行造成两组不同输入，固定payload三断言及全状态比较失败；原28附件和失败不变。新r2仅固定fixture对象身份、补选择前字段检查，保留原期望与所有结果/生命周期断言，未改生产。已应用至`.cursor/rules/55-test-engineer.mdc` v1.47 §FL-339关系夹具身份及UI规格Changelog；新源/运行另验，详性能实施CACHE-LIFETIME-R1。
+
+2026-12-10 Daily同输入工具续验：原版seq924两方法实际通过。准入审查发现附件名称数字非全局序号，另版reader以真实时间/原活动绑定及完整前缀核验；root导出首尝试的manifest字节误判也按已证队列canonical管线纠正，源全树/snapshot及原件不变，首次拒收保留。新reader真实单侧经两次独立CLI通过，候选/跨侧仍待；已应用55-test-engineer v1.46及UI规格Changelog，详性能实施PAIR1定向补证。
+
+2026-12-10 实际分配r3续验：正常目标退出触发工具自动结束，与原满30秒合同不符；finally PermissionError又掩盖首错且跳过分组保存。seq922保留失败，原trace经完整归档及同版clone导出核实；新r4仅准备auto-exit停止合同和局部错误隔离，主控已读独审并核4件产物。已应用55-test-engineer v1.45及UI规格Changelog，生产12文件不变。PAIR1两侧诊断与全叶独审已完成，严格配对仍拒收，后续仅定向同输入G1与事务来源准备。
+
+2026-12-10 诊断接线与采集时间界续验：seq919原生2/0/0，但两target诊断宏与helper未进入实际PBX，35份回执均缺诊断字段，严格拒收；新任务源封存前同步生成工程，真实编译/回执仍须复验。R1b全trace准备的recorder存活守卫接受“采集停止后仍在flush”的合成反例，当前不准入运行，不把退出状态当采集顺序。已应用至 `.cursor/rules/55-test-engineer.mdc` v1.44 §FL-339诊断接线/采集时间界及UI规格Changelog；主生产保持12文件，详[首轮入口](performance-audit-20261209/implementation/CURRENT.md)。
+
+2026-12-10 正式首对续验：原生两侧均通过，严格跨侧仍拒Daily实际方向输入差及Arrangement事务epoch偏移。首次差异定位到首拖输入；同名义XCTest指令不是同事件序列证明。保留原件和严格比较，剩余四作业未提交；只准备被动诊断，原因不预判。已应用至 `.cursor/rules/55-test-engineer.mdc` v1.43 §FL-339实际输入与事务和UI规格Changelog；主生产不变，详性能实施正式状态。
+
+2026-12-10 正式导出及门控续验：A1五方法实际通过，但新导出器迁移漏了旧版点号标签恢复；保留首次拒收，以同原件另版修订并覆盖全五方法真实metadata入口。App-host首次mode检查失败后编排仍继续run的过程缺陷单列，事后正确full-mode复核不冒称启动前全过。已应用至 `.cursor/rules/55-test-engineer.mdc` §FL-339导出入口与退出门控及UI规格Changelog；主生产未变。
+
+2026-12-10 内容摘要续验：旧参考遗漏真实Seed的JSONSerialization规范化，独立完整资源/DTO生成与规范化路径证明了具体字节差异。另版参考+BINDING勘误，旧两版拒收保留，生产和原回执不变；已应用至55-test-engineer FL-339摘要管线及UI规格Changelog。没有把二次NSNumber桥接位差抹平或冒称全平台等价。
+
+2026-12-10 模型默认值续验：r10原生排课全程通过，旧reader却因将DrillSet默认单位“球”误写成“颗”而拒收；原模型、seed与实际bootstrap字段一致。仅新reader精确纠正期望，保留旧拒收及错值/空值/缺字段守卫，原App与回执不改；实际重新分析待独立验收。已应用至55-test-engineer FL-339模型默认值和UI规格Changelog，区分原生dirty=false与离线999反例。
+
+2026-12-10 键盘前置续验：r9返回与搜索框就绪通过，真实录屏显示QuickPath首次输入引导覆盖底部，训练入口等待失败。不得凭等待日志猜AX类型或删除可见断言；准备任务UI原生处理提示/Return，保持搜索值及全部schedule后置条件，实测前不声称修复。Daily原始clock与完整tool实体已实际严格通过。已应用至 `.cursor/rules/55-test-engineer.mdc` §FL-339键盘前置及UI规格Changelog。
+
+2026-12-10 原生业务oracle续验：r7排课遗漏从隐藏Tab详情返回，Daily枚举期望及工具活跃度空图假设均与冻结真源不符。旧拒收/失败保留，新任务副本补正确导航、全图语义和原时长输入观察，不删除数据字段或改生产求绿。已应用至 `.cursor/rules/55-test-engineer.mdc` §FL-339原生业务oracle及UI规格Changelog；完整新轮待验。
+
+2026-12-10 准入续验：allocation r1真实enqueue仍用旧Capability守卫而拒绝，0执行；专用engine仅两行改为固定五组，主控/独立审查真实CLI各7项通过。已应用至 `.cursor/rules/55-test-engineer.mdc` §FL-339完整入队边界及UI规格Changelog。新prepared源未提交，分配窗口反例未解决前不扩大录制。
+
+2026-12-10 收尾审查：采集工具封存前需确认所属进程组退出；强制清理不能保留采集成功，lsof stderr 不能当无占用。r2任务工具26项离线测试通过，旧源4项负控制均失败；实际录制待验，生产未改。已应用至 `.cursor/rules/55-test-engineer.mdc` §FL-339收尾补充及UI规格Changelog，详首轮CURRENT。
+
+浮点诊断续验：P36原版Pad失败定位到JSON十进制桥接误差，实际数值位值未证不一致；已应用至 `.cursor/rules/55-test-engineer.mdc` §FL-339浮点诊断补充及UI规格Changelog。精确断言保留，生产未变，新任务解析尚待完整原生复验。
+
+任务构建续验补充已应用至 `.cursor/rules/55-test-engineer.mdc` §FL-339及UI规格Changelog：配置转换需全树/生成工程/原门禁一致，纯build与testing动作参数分离；native r5和allocation launch r1原失败保留。
+
+隔离host缺少共用定义、AX snapshot值截断、失败时附件未落盘与首次统计交叉冷暖分别留存旧失败。只修任务工具/夹具，不删除结果断言；D4普通读取负面实测另按授权范围恢复原函数。已应用至 `.cursor/rules/55-test-engineer.mdc` §FL-339（2026-12-09）及 `tasks/UI-IMPLEMENTATION-SPEC.md` Changelog。当前状态与新轮验证见 [首轮入口](performance-audit-20261209/implementation/CURRENT.md)；尚未宣称整批验收。
+
 ## DR-497 · 动作库与练习页分类图标统一（2026-12-08）
 
 用户批准12个线性图标对照稿后授权接入两页侧栏与分类标题。共用BTLibraryCategoryIcon及模板SVG：22pt，同形灰/绿，移除两页选中填充/金色差异；同名分类同图形。保留筛选、文字、布局及统计页旧组件。已应用至 `.cursor/skills/swiftui-design-system/SKILL.md` §九-d、`tasks/UI-IMPLEMENTATION-SPEC.md` Changelog、`docs/05-信息架构与交互设计.md`。验证：[记录](library-icons-20261208/RESULTS.md)。

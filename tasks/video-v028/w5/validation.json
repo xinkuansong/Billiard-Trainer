@@ -1,0 +1,184 @@
+{
+  "run": "3eac4caa039a47db86734cf27e343c26",
+  "clips": {
+    "M-B": {
+      "maxProjectionErrorPx": 0.001010810515150052,
+      "lateralContactMm": 8.787969906897536e-08,
+      "stillCount": 14,
+      "frameHashesSHA256": "11dc227a51a9739257b8b4f538b2db134c1f0b793c3dfd95c825bcbd9f7258b1",
+      "frames": 600,
+      "bps": 10599616,
+      "sha256": "c2f108cae48ba4d440c84567754aab7bc712c788aac65e9701e7abae5e13b682",
+      "mae": [
+        [
+          0,
+          0.5099652777777778,
+          0.26958333333333334
+        ],
+        [
+          180,
+          0.38331597222222225,
+          0.12166666666666667
+        ],
+        [
+          599,
+          0.37831597222222224,
+          0.11708333333333333
+        ]
+      ]
+    },
+    "R60-A": {
+      "maxProjectionErrorPx": 0.001010810515150052,
+      "lateralContactMm": 8.572499611661732,
+      "stillCount": 13,
+      "pathAsShaftRejected": true,
+      "frameHashesSHA256": "2368f2c6ea22576789f11ae84836e100f941159ca906f11be2de46267cf91ba8",
+      "frames": 480,
+      "bps": 10784742,
+      "sha256": "4360e9fed0dbf986fe1a1c928f526383030a997be165f724d1f1454f35890fe9",
+      "mae": [
+        [
+          0,
+          0.5098263888888889,
+          0.26944444444444443
+        ],
+        [
+          18,
+          0.36461805555555554,
+          0.12930555555555556
+        ],
+        [
+          479,
+          0.37899305555555557,
+          0.11694444444444445
+        ]
+      ]
+    },
+    "R60-B": {
+      "maxProjectionErrorPx": 0.0010336278379906795,
+      "lateralContactMm": 8.572500910038915,
+      "stillCount": 14,
+      "pathAsShaftRejected": true,
+      "frameHashesSHA256": "aa6a36e7c4d64a1450ddfa1eaf5c0d7e8f590ef4467779035130a0a3565955be",
+      "frames": 300,
+      "bps": 10618960,
+      "sha256": "aad8b9aa444bbf52ce2b6746b5bd54b7177833029b240f62b5e99c5b483fd75e",
+      "mae": [
+        [
+          0,
+          0.5100520833333333,
+          0.2709722222222222
+        ],
+        [
+          18,
+          0.36421875,
+          0.13027777777777777
+        ],
+        [
+          299,
+          0.37671875,
+          0.11694444444444445
+        ]
+      ]
+    },
+    "N-B": {
+      "maxProjectionErrorPx": 0.0012284202777088416,
+      "lateralContactMm": -2.291333556594423e-06,
+      "stillCount": 15,
+      "frameHashesSHA256": "78fcf31ad8ab2f6c6d2a6e727ed19913291614c8a4df47b80611df50b5a8244c",
+      "frames": 240,
+      "bps": 10559236,
+      "sha256": "397c5db1992a39003a3b806bba02418e38a2e92ba9aee0f443e01d2ad8f52d7b",
+      "mae": [
+        [
+          0,
+          0.5090798611111111,
+          0.27069444444444446
+        ],
+        [
+          18,
+          0.36319444444444443,
+          0.13069444444444445
+        ],
+        [
+          239,
+          0.3770833333333333,
+          0.11694444444444445
+        ]
+      ]
+    }
+  },
+  "hashes": {
+    "M-B/after.png": "7cff9c852b5c90579b90c06c678c7402084b913e93ab477dd5abb63a22aee95d",
+    "M-B/aim.png": "4cefd938526421ee93a4aa2050111bcc299077b863c8654a2ebe3733d928212a",
+    "M-B/before.png": "633806e840c39aa2ea1438e4156e27f72ac8b75803a04b24b445149e50212ee0",
+    "M-B/capture.json": "02580e7d012b74b02d8dd51b6eef07300a4144ec70074bd403afca264a2d4165",
+    "M-B/contact.png": "bab00a23e4af908b6101bbad5efd704ccc97677505f9c849a692b487a5b498ee",
+    "M-B/end.png": "6b0031b52a548338df82918a1014312ac99516a07907772208b3873588453193",
+    "M-B/eye.png": "4eeeada2e7bd1da150c3fb06072db787251210138e6b4d01903c4f0551fb6de9",
+    "M-B/ghost.png": "27bb89588550e080b4826184b3b305323f110b70c4ddc77c8c0fdfd6f8df7f48",
+    "M-B/impact.png": "5bf9818fa626e8b29972dd318f0a620037d4be011374672d6a20f7155cd63b6c",
+    "M-B/layout.png": "ea2b377f22ad60844d6236dd60beb355a2e03a73708699ea03cf6fb84f56f2bf",
+    "M-B/middle.png": "e54bbc25751c86b41296bfcfdc08eb00c96f51df496a88efad90b5b76ef4cc80",
+    "M-B/motion.mp4": "c2f108cae48ba4d440c84567754aab7bc712c788aac65e9701e7abae5e13b682",
+    "M-B/pot-1.png": "4f2d1df36fe63692da71353a4e4379a6e8f55c497fe35882bdba72f4aecb2f93",
+    "M-B/start.png": "ca990cd89124bed99bdbe3552eb04a8a221713e0be2370647b73ab3ebfc8e4f8",
+    "M-B/third.png": "b15db4bd4fa43c5468f717d8e49ae92b94a36a1272f195df3fdbb1568e82323b",
+    "M-B/tip.png": "8b95727e2ee1769d1ee70a7b2984b6a6c9fcb280845eecffef514f5ce3c6e05e",
+    "N-B/after.png": "235114ac55c9332ac1ab4107574dd43d9f5fa46eae90d2ef9f9c731f63e39fb4",
+    "N-B/aim.png": "c520024c0960b7c5da55bb58db081934d7f7f0c2d5704ee49442b697128a0771",
+    "N-B/before.png": "a16a25edec31d2a0c5cf839da0b79b2436f907b2bf5c4066d834337051f9a096",
+    "N-B/capture.json": "1d3d892b7e58c61f8745bafa730a23c342cbeb0e0272eb9d7da8c83d7f09a53e",
+    "N-B/contact.png": "d20728db850dff7b098bf4b3e868536d1a65a0fb2f5990462c642100eab035f2",
+    "N-B/end.png": "8d37a1f4957e09dc0565cfe3f6d099a1eca4edc2a8f952adfef5b490eb6d5fed",
+    "N-B/eye.png": "5b937a9b8903259ee02a7fc181a19dd0b18daa5d4a42f9904a89ee339a4473ec",
+    "N-B/ghost.png": "75144608f9bc3ed2b5360518876ff53aef03df2390f5acf48895198328df29ed",
+    "N-B/impact.png": "e72ea118fc1b80bc4804838073065b6178616637e582db0831537471ad563ed5",
+    "N-B/layout.png": "c0e9c95e6ec061f9796ebc32b73407fb60a1d132142ae67a505680c3270c8d47",
+    "N-B/middle.png": "514d34df7204d5d27ec93c05e563959764a454e45bec218324cdbf42a61ee707",
+    "N-B/motion.mp4": "397c5db1992a39003a3b806bba02418e38a2e92ba9aee0f443e01d2ad8f52d7b",
+    "N-B/pot-1.png": "1d03bf18e53d2bb6b14d516a6d44b5898cf411b3df0c65f5dd97c93ef819d122",
+    "N-B/pot-5.png": "5f7f383aa6d8a8bf3a187d36f3882da4c7a88ab264de3a2469acbf31d871d48f",
+    "N-B/start.png": "6aea40293f1591212afecb9442ece74e71a4a7452aada43b2c3037e26ed0e0c9",
+    "N-B/third.png": "f9b4fe463535fea84b837d9b0900e1b4ec9c4b79dfd422746dce5f14fa04431c",
+    "N-B/tip.png": "9f616eb17dec739f92173bdbb2db79feba7f9c966e448cf9517501db56d6ea3f",
+    "R60-A/after.png": "f0ac8f41cb83e85f2addf277a14981c27dc21bab3dad81b79d5a2b2768eb2dc2",
+    "R60-A/aim.png": "b9a62ca757b5136a3fb7f46052f1d497136264035bb753ccca3ee8a03c546148",
+    "R60-A/before.png": "56f039b15d9004f3c7b4046d5d069a06448e294adbb7ee00174b8f5f51e66ce4",
+    "R60-A/capture.json": "e42f20c9e4446465c80257720b9df72b5421252cc0955827610aeda1c2c6df28",
+    "R60-A/contact.png": "56d220056aa4a6a606e0de7d58549b282a7e8b1ee26e908101fdc2322fa51697",
+    "R60-A/end.png": "a5d07b71afe2dbd3cfcd03ac69110d5cc035773f355628430f8f33330d4ce55f",
+    "R60-A/eye.png": "140c8fc35a7f4250b9607be12b84e9b20c3c1710297c3b92855b6c25fc241e69",
+    "R60-A/ghost.png": "06780548639b20c97fe0be53eda1499596c3c0213e747d63c8d5772484cfe88c",
+    "R60-A/impact.png": "151674760410aafcedc921347fe4f71af98e3a6f4b3705b41b907ac8be4817bd",
+    "R60-A/layout.png": "083b3a9aa5aae5d1cb9d860b466be6d28469df335938b02920b78bc2e28c4b47",
+    "R60-A/middle.png": "e2f0500f28de61e3d03b98c25c67163db191c54757ac2db3ab45aac044148e3e",
+    "R60-A/motion.mp4": "4360e9fed0dbf986fe1a1c928f526383030a997be165f724d1f1454f35890fe9",
+    "R60-A/start.png": "3bfc2aebbe7e56676fae79e6059fe803e6215195695904d5bb9d154df1c55dbf",
+    "R60-A/third.png": "4aa58781534a44f3ffd60b1a8a013338b52d18b102a7a0bfbfc57d418a970e56",
+    "R60-A/tip.png": "d40f439a14723024fa6c114776c4f3cd258149903a1d2489b6befb1590c8761f",
+    "R60-B/after.png": "7efb53a627c83055c9bbd66f8a2b99e565db67ad1f5358def334fb08b0a90262",
+    "R60-B/aim.png": "fe1efd52b3978568e4fb92b0d8a30fc9ccf9bb0287af89a6cd721a8e20cc74cd",
+    "R60-B/before.png": "091aa88893b7964ea15ec339a2dcc186e29bbe0ea02521b659f9550ed1968c50",
+    "R60-B/capture.json": "2ce69a9903c1e57d1215964cd2957ecf5f34f75f483aa271e781b776b713752b",
+    "R60-B/contact.png": "b0a42ba09e0f130025f0332d238fb8a947404c568e7246d0af18be0ec9e230c3",
+    "R60-B/end.png": "aa6901df1449e703de74583d6690e2e21d023dc40b3e499f058a2d4919c2b626",
+    "R60-B/eye.png": "7b376495458375d7644d1f390d584794c39c808314eebb809bce50d52c627fdd",
+    "R60-B/ghost.png": "7ef6db33bf2d61c1c29604f22920b3ad24e24c63e63b89c329675a6b188178e9",
+    "R60-B/impact.png": "57974d5bff4929407ae4fd58a5b68fbc93a150c419d01d0736892bd47d1985b1",
+    "R60-B/layout.png": "1b22cf949580288782f58192e8e903f390cb549c1e6e1b2d05c562e316d2e340",
+    "R60-B/middle.png": "4abe72af37214608d3d9cf614d2b7226cc6b70851dfa004a7bcc6652e48a1cde",
+    "R60-B/motion.mp4": "aad8b9aa444bbf52ce2b6746b5bd54b7177833029b240f62b5e99c5b483fd75e",
+    "R60-B/pot-1.png": "f4b1eea7c037e1339091db248cc553c92967995635555b96fecadd4c41479b38",
+    "R60-B/start.png": "3df4d6b2a785ce13a3a002b6fc02d9c572d1037e5c298a30f19c682de1c32353",
+    "R60-B/third.png": "ec5bf1a4bf56b74a413564ae11f49e786ea576edc89613c0dcf66672cf42512a",
+    "R60-B/tip.png": "43631051ec569e70d11297c3beaf14dd68a91c5ced09e580d61ed33033466f67",
+    "device.txt": "8c4906a4267d9a2d659a1c9e62cbdcec5239e65b929af256d472308861810c53",
+    "review.html": "43090cf48ad543182b95d1e3ca5cbdc4a2b3340734483a27e58186b8d9f17b8e",
+    "revision.txt": "38849dc780b7dd3cf62667858638ab22acf49287f5bd0f5d95f8fabb93a4c3de",
+    "right-comparison.mp4": "53efb997d471e4f242177d08013acab3e4625bf56247d426d6000a0c8f57504f",
+    "sources.sha256": "a232eae4e21e53d810f83b06789627b7e28d7371bdb335f8a83e4866add1006a",
+    "summary.json": "d62ff9ba09a45e0810c94a97adf0f95bc0c0e058cd702ba5c33ca51587d077ed",
+    "toolchain.txt": "b672961476cca7e9d27befd6d8b04e6d581762497050849108b24cb5f3e77e19"
+  }
+}

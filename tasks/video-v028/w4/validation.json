@@ -1,0 +1,21 @@
+{
+  "durationSec": 700.0,
+  "frames": 42000,
+  "chapters": 10,
+  "cases": 18,
+  "shots": 81,
+  "spokenLines": 154,
+  "silentWindows": 9,
+  "choiceSeconds": [
+    3,
+    4,
+    4
+  ],
+  "fullSpeedPlays": 9,
+  "spokenWindowSec": 481.517,
+  "peakDBFS": -4.44,
+  "decodedSamples": 16800768,
+  "sampleRate": 24000,
+  "audioSHA256": "76a2d598e403bdddc0f6ae087f6bd780c71e93c26158736e9befc910a5375a7a",
+  "timelineSHA256": "e2eb2d1673f5db793e04c54a5634559a504a313314a459bb582d47a5d8e828d0"
+}

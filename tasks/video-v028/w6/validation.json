@@ -1,0 +1,140 @@
+{
+  "cuts": [
+    {
+      "first": 0,
+      "source": [
+        0,
+        960
+      ]
+    },
+    {
+      "first": 960,
+      "source": [
+        8040,
+        8700
+      ]
+    },
+    {
+      "first": 1620,
+      "source": [
+        6900,
+        7500
+      ]
+    },
+    {
+      "first": 2220,
+      "source": [
+        8700,
+        9180
+      ]
+    },
+    {
+      "first": 2700,
+      "source": [
+        16500,
+        17100
+      ]
+    },
+    {
+      "first": 3300,
+      "source": [
+        26100,
+        26695
+      ]
+    },
+    {
+      "first": 3895,
+      "source": [
+        31656,
+        32396
+      ]
+    },
+    {
+      "first": 4635,
+      "source": [
+        32396,
+        33148
+      ]
+    }
+  ],
+  "effects": [
+    [
+      3338400,
+      "cue_strike"
+    ],
+    [
+      3349294,
+      "ball_hit"
+    ],
+    [
+      3375358,
+      "cushion"
+    ],
+    [
+      3404960,
+      "cushion"
+    ],
+    [
+      3440368,
+      "cushion"
+    ],
+    [
+      3459771,
+      "cushion"
+    ],
+    [
+      3626317,
+      "cushion"
+    ],
+    [
+      4007200,
+      "cue_strike"
+    ],
+    [
+      4018190,
+      "ball_hit"
+    ],
+    [
+      4052284,
+      "pocket"
+    ],
+    [
+      4068909,
+      "cushion"
+    ],
+    [
+      4085070,
+      "cushion"
+    ]
+  ],
+  "rate": 48000,
+  "captions": 18,
+  "frames": 5387,
+  "videoHash": "776945a4e6efb6c67bb758032d8a54e2262037d6e7a12a4755881783b7862db1",
+  "stats": {
+    "M-B": {
+      "frames": 3300,
+      "renderSeconds": 70.65432691574097,
+      "maxErrorPx": 0.0016407128955003181,
+      "visibleBallChecks": 0
+    },
+    "R60-A": {
+      "frames": 1335,
+      "renderSeconds": 27.88251304626465,
+      "maxErrorPx": 0.0011516090249695072,
+      "visibleBallChecks": 960
+    },
+    "R60-B": {
+      "frames": 752,
+      "renderSeconds": 14.569156050682068,
+      "maxErrorPx": 0.000904979688760265,
+      "visibleBallChecks": 299
+    }
+  },
+  "source": "output/local-test-runs/692d716b503f4ad8a9fe85bbebd69c93/evidence/film1",
+  "bps": 20982321,
+  "bytes": 236614189,
+  "duration": 89.783333,
+  "audioPeakDB": -4.895887720134658,
+  "sha256": "ea7e796249b13f47e88d3944efe471577e2dfa5c1654da959abcd5f657002482"
+}

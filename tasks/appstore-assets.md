@@ -1,5 +1,11 @@
 # App Store 资产清单
 
+**2026-12-13 待办**。1.0 定稿并恢复后台操作后，按[多语言商店资料复核](launch-20261110/ASC-商店与内购配置-20261211.md#多语言商店资料复核)统一处理。首发语种尚未确定。
+
+**当前状态（2026-12-11）：按用户要求暂停后台操作，待1.0稳定并明确恢复。** 已有资料及截图保留为候选；后续按最终构建核对文案、权益、截图、隐私和审核流程，只重做变化项。完成快照、未提交边界及复核清单见[暂停与恢复记录](launch-20261110/ASC-商店与内购配置-20261211.md)。
+
+**2026-12-11 后台填写进展**：CuePhys 名称、分类、免费/全球175地区、备案、年龄分级和永久会员¥198/中英文资料已保存；中英文版本文案、支持 URL、审核联系人与电话已保存；iPhone5张和iPad4张商店截图已上传，英文复用已核对。9类隐私草稿完成未发布；DSA邮箱/手机验证及公司联系资料已提交，商务状态有效，App级已显示交易商。人民币银行可用、付费协议有效、税表使用中。IAP审核截图与双语备注已保存；版权问卷、最终隐私核验、审核访问和构建仍待，尚未提交App审核。[本轮实际结果与接续](launch-20261110/ASC-商店与内购配置-20261211.md)。
+
 **2026-12-03 准备进展**：已核对永久会员代码入口并准备[商品字段与审核说明](launch-20261110/StoreKit-商品核对表-20261123.md#2026-12-03-永久会员填表稿未写入后台)。隐私政策、用户协议和支持页本轮匿名 HTTPS 均返回 200，标题与 CuePhys/公司身份对应，均含 `contact@youbilliards.com`（[验证记录](../output/apple-release-prep-20261203/public-links.json)）。后台填写、正式截图、审核访问和最终候选包验证仍未完成；微信登录由另一个会话处理。
 
 > **负责角色**：DevOps/Release
@@ -57,7 +63,7 @@ make screenshot SCREEN=1  # 截取并保存到 build/screenshots/screenshot_1.pn
 CuePhys
 ```
 
-> 限 30 字符。首发正式名称使用 CuePhys；现有 App Store Connect 记录 `6761309682` 已保存 `CuePhys - com.youbilliards.cuephys`。介绍页可用“CuePhys：台球训练”。
+> 限 30 字符。首发正式名称使用 CuePhys；App Store Connect 记录 `6761309682` 的名称已于 2026-12-11 保存为 CuePhys；套装 ID 为 `com.youbilliards.cuephys`。介绍页可用“CuePhys：台球训练”。
 
 ### 副标题（Subtitle）
 
@@ -113,7 +119,7 @@ CuePhys 提供可选的一次性购买永久会员。
 | 项目 | URL |
 |------|-----|
 | App 隐私标签 | [逐项填表稿与发布前核验](launch-20261110/ASC隐私填表稿.md) |
-| 隐私政策 | `https://youbilliards.com/legal/cuephys-privacy/`；2026-12-03 匿名 HTTPS 200、标题含 CuePhys，待后台填入/读回 |
+| 隐私政策 | `https://youbilliards.com/legal/cuephys-privacy/`；2026-12-11 匿名 HTTPS 200，已在后台保存并读回 |
 | 支持网址 | `https://youbilliards.com/support/`；2026-12-03 匿名 HTTPS 200、页面含 CuePhys 与已确认支持邮箱，待后台填入/读回 |
 | 用户协议（会员页使用） | `https://youbilliards.com/legal/cuephys-terms/`；2026-12-03 匿名 HTTPS 200、标题含 CuePhys；最终候选包实际打开仍待验 |
 

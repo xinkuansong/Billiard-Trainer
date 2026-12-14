@@ -1,0 +1,97 @@
+{
+  "source": "output/local-test-runs/01d26114836344e4a03c133e208525d8/evidence",
+  "shot": "60_30_100_20_0_0",
+  "poses": {
+    "detail": [
+      [
+        0.3536186218261719,
+        0.9935750365257263,
+        0.14244234561920166
+      ],
+      [
+        0.40076446533203125,
+        0.8285750150680542,
+        -0.08929514139890671
+      ],
+      31,
+      [
+        811.62255859375,
+        620.4241943359375
+      ]
+    ],
+    "third": [
+      [
+        -1.8220351934432983,
+        1.9000000953674316,
+        0.0006422176957130432
+      ],
+      [
+        -0.17298969626426697,
+        0.800000011920929,
+        -0.05547459051012993
+      ],
+      44,
+      [
+        959.9998168945312,
+        358.776611328125
+      ]
+    ],
+    "eye": [
+      [
+        -1.0724689960479736,
+        0.9800000190734863,
+        -0.024865422397851944
+      ],
+      [
+        0.10176417231559753,
+        0.8285750150680542,
+        -0.0648244321346283
+      ],
+      26,
+      [
+        959.9999389648438,
+        483.59796142578125
+      ]
+    ]
+  },
+  "maxErrorPx": 0.0009909607171164681,
+  "originalSHA256": {
+    "detail-clean-0": "e5d648588d818715570fef9abae61d2bff4464fe4a1b4eceafc085164d1493a9",
+    "detail-clean-1": "531f364854d25e524f78064843db4baad16228bce14e203e15a043b2a1107abe",
+    "detail-clean-2": "57ec6285e2156dc6b1fa15413392d02e714ddb9fbf3669f5f70e0b7762cb8de8",
+    "detail-clean-3": "368e1e91e6d762ea66356f4e7fa14ebb69d1adc423523818e68a1bc135e24b9b",
+    "detail-lines-0": "d41d40d864c767c9af7c5112dcce745d501eacf676515aa463439ac05c8c210e",
+    "detail-lines-1": "b7967091beea33bf36cd65e3e6cdb7513673f87b45820918f4c1f617ebf67f7c",
+    "detail-lines-2": "639c5e7af4c570fb82d8046bc2deddf57e29bb84e7df54d3f0b4e484ecbbf69f",
+    "detail-lines-3": "2b3574eeb0af8e39f58f41fdf622248b5a8c3a73dd06d96341d33031dc81222c",
+    "detail-pipes-0": "690dfeefedf4529e758cc90adea9575f305c39fd80fad31958020940fc4bf39b",
+    "detail-pipes-1": "15d3d4f9ef6fc45d347947920037a251969d9edd22cd921912634d87f3d80c2b",
+    "detail-pipes-2": "1e19e1d37effedef832eb53a1e312e6aea77b8e335f2e7bdaa913fa2861039ab",
+    "detail-pipes-3": "99ecc45be6b17108bc27cc73a2e022d7638603344aa3e8096f64d009843f4b87",
+    "third-clean-0": "0d6ef42da7db532620ac42975e97cbbae226e35c14a5447818fe973fd33e8e46",
+    "third-clean-1": "486910189d65565f4add3b35a5dc1d82161c05202cc513c1652eee503868130f",
+    "third-clean-2": "ccf1719bab9fbfa228b186eabaded930bc34365d2154009a6b588865ed955bc0",
+    "third-clean-3": "678cf7891c9670aef14c022714861697fd7ee124d128598f911c9564449d2f91",
+    "third-lines-0": "d82fefb4bc82446f25212060683703c98b7c815602a643ce689cf0db37ab81a3",
+    "third-lines-1": "12b333c31045a55ed3da0791629193ef93f9a8e72e569c48cf3855a39033cb27",
+    "third-lines-2": "4a7d9715a321caf71cab64dcf5603ff7336bd6305f742c7d6f110e4daa61a1b4",
+    "third-lines-3": "8264fc72bf6806e167f7ae998e4920761900b15b9bac08e841cfcf65ae493f49",
+    "third-pipes-0": "39c19456e4566a1bb095b802bb5f19866f3bf9dcb10762db3f8b997f1f06c0ae",
+    "third-pipes-1": "03e4f7fa9d0d2ebbebecd3c7840ec84f8235e1ecaf8665b357316dc8d5c0237e",
+    "third-pipes-2": "cf44d6f2d6ec3192a16a2e267d9f41a3327f715c1ca3cd0927dd29169fd0c912",
+    "third-pipes-3": "6b354194055a74519468ed03b6c47912863a7929b7edf07ba0f870011f4ccf18",
+    "eye-clean-0": "c4321c7bfe30fe7a1658f1edef1234c0e2f01bf0e62ee8451f20e907a905157d",
+    "eye-clean-1": "aabe6ba77e799441ae7d537ae6a4e456f6bf0ac6bf2a9221aff83af4293641d1",
+    "eye-clean-2": "5fe6bc3ff2f1537d33116d814b90d012de4be772083eb504304bd4a785d6def5",
+    "eye-clean-3": "644ca759992f039e86646d9d9e39bae7ddd2b07af7e85b600f2fa2f4f3cfbce8",
+    "eye-lines-0": "d47e38d6252012b1e285272c5eccdcb418ed05be2845fb4b2d491d23246da4ca",
+    "eye-lines-1": "5842da479e6498c6408bd27d1746bda39f3c3b62cc2b03e9067faed0566ffe72",
+    "eye-lines-2": "dc21d5f6f5e631e47f6196f38cdbfbb58cd045fe9f279d77d1734c63143b7d52",
+    "eye-lines-3": "15f854492dfebd2e55173dc3c5d50739d4df2c0bf83914e5ca4140d56f99fede",
+    "eye-pipes-0": "a0304a693075737482be76bfea2695ebfebd7a5ecebaea76ff54fe717c145976",
+    "eye-pipes-1": "0936343850f69ffe58b4b22a1f908d5e075ead987e8550a60fc6df361d986364",
+    "eye-pipes-2": "3b8b6a869a34c5511418259e19101d3c7c87cdebe4ad47ee6b6167d3ed4ae57f",
+    "eye-pipes-3": "26c61e31eceb98396301f88b1f32aa8ed22a601e5bf9d78ce74c33b2cbf79b5c"
+  },
+  "viewerSHA256": "73f0eb66bcbe466574f6b5160e8d79c51e21b2ecd4d4173b7f5240d6c945fb01"
+}
