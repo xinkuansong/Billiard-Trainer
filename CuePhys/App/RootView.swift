@@ -7,6 +7,7 @@ struct RootView: View {
     @EnvironmentObject private var ownerContext: CurrentOwnerContext
     @EnvironmentObject private var firstRunProfile: FirstRunProfileFlow
     @State private var showsWelcome = true
+    @State private var showsMembershipAfterLogin = false
     @State private var welcomeDismissalCompleted = false
     @State private var minimumWelcomeDurationElapsed = false
     @State private var startupProgress = StartupProgress()
@@ -44,6 +45,21 @@ struct RootView: View {
             normalContent
             #endif
         }
+        #if DEBUG
+        .modifier(CueLanguageEnvironment())
+        #endif
+        .modifier(AccountConsentAlerts(isActive: !showsMembershipAfterLogin))
+        .sheet(isPresented: $showsMembershipAfterLogin) {
+            SubscriptionView(initialProductID: authState.membershipProductBeforeLogin, handlesAccountConsent: true)
+        }
+        .task(id: canReturnToMembership) {
+            guard canReturnToMembership else { return }
+            // Let the login sheet / consent alert finish dismissing before presenting.
+            do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
+            guard canReturnToMembership else { return }
+            authState.returnToMembershipAfterLogin = false
+            showsMembershipAfterLogin = true
+        }
         .environment(\.proBrandSurfaceVisibility, { proBrandSurfaceVisible = $0 })
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { authState.retryPendingInitialProfileImport() }
@@ -53,6 +69,12 @@ struct RootView: View {
             preferences.synchronizeDefaultGame(ownerKey: ownerContext.ownerKey,
                                                user: authState.currentUser)
         }
+    }
+
+    private var canReturnToMembership: Bool {
+        authState.isLoggedIn && authState.returnToMembershipAfterLogin
+            && !authState.showCloudSyncPrompt && !authState.pendingMigration
+            && !authState.showMigrationPrompt && authState.errorMessage == nil
     }
 
     @ViewBuilder
@@ -130,6 +152,7 @@ struct RootView: View {
             return .home(owner: ownerContext.ownerKey)
         }
         if authState.isLoading { return .resolvingFirstRun }
+        if firstRunProfile.stage == .login { return .login }
         return firstRunProfile.stage == .introduction
             ? .introduction : .profile(owner: ownerContext.ownerKey)
     }
@@ -141,9 +164,14 @@ struct RootView: View {
                 ProgressView("正在准备…")
             } else if firstRunProfile.stage == .introduction {
                 OnboardingView(onFinish: firstRunProfile.finishIntroduction, initialPage: returningToIntroduction ? 5 : 0)
+            } else if firstRunProfile.stage == .login {
+                LoginView(onAuthenticated: { user in
+                    authState.login(user: user)
+                    firstRunProfile.finish()
+                }, onContinueAsGuest: firstRunProfile.finish)
             } else {
                 FirstRunProfileView(ownerKey: ownerContext.ownerKey, onFinish: {
-                    firstRunProfile.finish()
+                    firstRunProfile.finishProfile(localTrainingOnly: authState.localTrainingOnly)
                     authState.hasCompletedOnboarding = true
                 }, onBackToIntroduction: {
                     returningToIntroduction = true

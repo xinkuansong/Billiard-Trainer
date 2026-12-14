@@ -1,6 +1,14 @@
 import SwiftUI
 import SwiftData
 
+extension TrainingSession {
+    /// The detail and editor must agree even if SwiftData returns a different relationship order.
+    /// Tied indices (including all-zero legacy records) keep their original relative order.
+    var historyEntriesInTrainingOrder: [DrillEntry] {
+        drillEntries.sorted { $0.orderIndex < $1.orderIndex }
+    }
+}
+
 // MARK: - Draft
 
 /// 「编辑数据」的可编辑面：**只含这条历史记录自身的成绩数据**。
@@ -23,6 +31,18 @@ struct TrainingDataDraft: Equatable, Sendable {
         var durationText: String
         var formationToken: String?
         var formationName: String?
+        let recordedToken: String?
+        let recordedName: String?
+
+        // A current option is only a destination for an explicit correction.
+        // Re-selecting the original token must retain this set's historical name.
+        func correctionOptions(_ options: [DrillFormationOption]) -> [DrillFormationOption] {
+            options.compactMap { option in
+                guard option.token == recordedToken else { return option }
+                guard let recordedName, !recordedName.isEmpty else { return nil }
+                return DrillFormationOption(token: option.token, name: recordedName)
+            }
+        }
     }
 
     struct EntryDraft: Identifiable, Equatable, Sendable {
@@ -56,12 +76,7 @@ struct TrainingDataDraft: Equatable, Sendable {
         session: TrainingSession,
         formationProvider: (String) -> [DrillFormationOption] = { Self.formationOptions(for: $0) }
     ) {
-        // orderIndex 是 W4 之后才写的；旧库统一为 0，用原数组下标兜底保证顺序稳定。
-        let orderedEntries = session.drillEntries.enumerated()
-            .sorted { ($0.element.orderIndex, $0.offset) < ($1.element.orderIndex, $1.offset) }
-            .map(\.element)
-
-        entries = orderedEntries.map { entry in
+        entries = session.historyEntriesInTrainingOrder.map { entry in
             EntryDraft(
                 id: entry.id,
                 drillId: entry.drillId,
@@ -79,7 +94,9 @@ struct TrainingDataDraft: Equatable, Sendable {
                             targetText: "\(drillSet.targetBalls)",
                             durationText: drillSet.durationSeconds.map { "\($0)" } ?? "",
                             formationToken: drillSet.formationToken,
-                            formationName: drillSet.formationName
+                            formationName: drillSet.formationName,
+                            recordedToken: drillSet.formationToken,
+                            recordedName: drillSet.formationName
                         )
                     }
             )
@@ -91,37 +108,53 @@ struct TrainingDataDraft: Equatable, Sendable {
     enum Field { case made, target, duration }
 
     /// 单组的校验信息；nil 表示合法。
-    static func error(for set: SetDraft) -> (field: Field, message: String)? {
+    static func error(for set: SetDraft, language: CueLanguage = .simplified) -> (field: Field, message: String)? {
         guard let target = Int(set.targetText.trimmingCharacters(in: .whitespaces)), target > 0 else {
-            return (.target, "总数需为大于 0 的整数")
+            return (.target, language.text(.historyTargetInvalid))
         }
         let madeRaw = set.madeText.trimmingCharacters(in: .whitespaces)
         let made = madeRaw.isEmpty ? 0 : Int(madeRaw)
         guard let made, made >= 0 else {
-            return (.made, "进球数需为 0 或正整数")
+            return (.made, language.text(.historyMadeInvalid))
         }
         if made > target {
-            return (.made, "进球数不能大于总数（\(target)）")
+            return (.made, language.historyNumber(.historyMadeTooHigh, target))
         }
         let durationRaw = set.durationText.trimmingCharacters(in: .whitespaces)
         if !durationRaw.isEmpty {
             guard let seconds = Int(durationRaw), seconds >= 0 else {
-                return (.duration, "用时需为 0 或正整数秒，留空表示未记录")
+                return (.duration, language.text(.historySecondsInvalid))
             }
         }
         return nil
     }
 
-    /// 所有不合法的组：`DrillSet.id` → 提示文案。
-    var validationErrors: [UUID: String] {
-        var result: [UUID: String] = [:]
+    typealias Issue = (field: Field, message: String)
+
+    func issues(language: CueLanguage) -> [UUID: Issue] {
+        var result: [UUID: Issue] = [:]
+        var total = 0
         for entry in entries {
-            for set in entry.sets where Self.error(for: set) != nil {
-                result[set.id] = Self.error(for: set)?.message
+            for set in entry.sets {
+                if let issue = Self.error(for: set, language: language) {
+                    result[set.id] = issue
+                    continue
+                }
+                // All counts are nonnegative and made <= target. A representable session
+                // target also bounds each drill and success subtotal.
+                guard let target = Int(set.targetText.trimmingCharacters(in: .whitespaces)) else { continue }
+                let sum = total.addingReportingOverflow(target)
+                if sum.overflow {
+                    result[set.id] = (.target, language.text(.historyTotalOverflow))
+                } else {
+                    total = sum.partialValue
+                }
             }
         }
         return result
     }
+
+    var validationErrors: [UUID: String] { issues(language: .simplified).mapValues { $0.message } }
 
     var isValid: Bool { validationErrors.isEmpty }
 
@@ -179,6 +212,7 @@ struct TrainingDataDraft: Equatable, Sendable {
 ///
 /// 本轮不开放「新增/删除组」与 session 级字段（日期 / 球种 / 计划归属）。
 struct TrainingDataEditorView: View {
+    @Environment(\.cueLanguage) private var language
     let session: TrainingSession
     /// 保存回调。返回 nil 表示成功（编辑器自行关闭）；返回非 nil 时把该文案弹给用户，
     /// 编辑器保持打开，避免用户的修改因一次失败而丢失。
@@ -196,37 +230,38 @@ struct TrainingDataEditorView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        let issues = draft.issues(language: language)
+        return NavigationStack {
             ScrollView {
                 VStack(spacing: Spacing.lg) {
                     ForEach($draft.entries) { $entry in
-                        entryCard($entry)
+                        entryCard($entry, issues: issues)
                     }
                 }
                 .padding(Spacing.lg)
             }
             .disabled(saving)
             .background(Color.btBG)
-            .navigationTitle("编辑数据")
+            .navigationTitle(language.text(.historyEditData))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button(language.text(.historyCancel)) { dismiss() }
                         .accessibilityIdentifier("dataEditorCancel")
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") { save() }
+                    Button(language.text(.historySave)) { save() }
                         .fontWeight(.semibold)
                         .accessibilityIdentifier("dataEditorSave")
                 }
             }
             .disabled(saving)
             .interactiveDismissDisabled(saving)
-            .alert("无法保存", isPresented: Binding(
+            .alert(language.text(.historyCannotSave), isPresented: Binding(
                 get: { saveError != nil },
                 set: { if !$0 { saveError = nil } }
             )) {
-                Button("确定", role: .cancel) {}
+                Button(language.text(.acknowledge), role: .cancel) {}
             } message: {
                 if let saveError { Text(saveError) }
             }
@@ -235,7 +270,7 @@ struct TrainingDataEditorView: View {
 
     // MARK: Entry card
 
-    private func entryCard(_ entry: Binding<TrainingDataDraft.EntryDraft>) -> some View {
+    private func entryCard(_ entry: Binding<TrainingDataDraft.EntryDraft>, issues: [UUID: TrainingDataDraft.Issue]) -> some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(spacing: Spacing.md) {
                 BTDrillListThumbnail(drillId: entry.wrappedValue.drillId)
@@ -257,7 +292,8 @@ struct TrainingDataEditorView: View {
             columnHeader(showFormation: !entry.wrappedValue.formationOptions.isEmpty)
 
             ForEach(entry.sets) { $set in
-                setEditorRow($set, options: entry.wrappedValue.formationOptions)
+                setEditorRow($set, options: set.correctionOptions(entry.wrappedValue.formationOptions),
+                             issue: issues[set.id])
                 if set.id != entry.wrappedValue.sets.last?.id {
                     Divider().foregroundStyle(.btSeparator)
                 }
@@ -270,12 +306,12 @@ struct TrainingDataEditorView: View {
 
     private func columnHeader(showFormation: Bool) -> some View {
         HStack(spacing: Spacing.sm) {
-            Text("组").frame(width: 36, alignment: .leading)
-            Text("进球").frame(maxWidth: .infinity)
-            Text("总数").frame(maxWidth: .infinity)
-            Text("用时秒").frame(maxWidth: .infinity)
+            Text(language.text(.historySetColumn)).frame(width: 36, alignment: .leading)
+            Text(language.text(.historyMadeColumn)).frame(maxWidth: .infinity)
+            Text(language.text(.historyTotalColumn)).frame(maxWidth: .infinity)
+            Text(language.text(.historyDurationColumn)).frame(maxWidth: .infinity)
             if showFormation {
-                Text("球形").frame(maxWidth: .infinity)
+                Text(language.text(.historyLayoutColumn)).frame(maxWidth: .infinity)
             }
         }
         .font(.btCaption)
@@ -286,13 +322,15 @@ struct TrainingDataEditorView: View {
 
     private func setEditorRow(
         _ set: Binding<TrainingDataDraft.SetDraft>,
-        options: [DrillFormationOption]
+        options: [DrillFormationOption],
+        issue: TrainingDataDraft.Issue?
     ) -> some View {
-        let issue = TrainingDataDraft.error(for: set.wrappedValue)
         let number = set.wrappedValue.setNumber
         return VStack(alignment: .leading, spacing: Spacing.xs) {
             HStack(spacing: Spacing.sm) {
-                Text("第\(number)组")
+                // The column header already names the unit. Keep multi-digit ordinals together.
+                Text(String(number))
+                    .accessibilityLabel(language.historyNumber(.historySetNumber, number))
                     .font(.btCaption)
                     .foregroundStyle(.btTextSecondary)
                     .frame(width: 36, alignment: .leading)
@@ -302,21 +340,21 @@ struct TrainingDataEditorView: View {
                     placeholder: "0",
                     isInvalid: issue?.field == .made,
                     identifier: "editSetMade_\(number)",
-                    label: "第\(number)组进球数"
+                    label: language.historyNumber(.historyMadeLabel, number)
                 )
                 numberField(
                     text: set.targetText,
                     placeholder: "1",
                     isInvalid: issue?.field == .target,
                     identifier: "editSetTarget_\(number)",
-                    label: "第\(number)组总数"
+                    label: language.historyNumber(.historyTotalLabel, number)
                 )
                 numberField(
                     text: set.durationText,
                     placeholder: "—",
                     isInvalid: issue?.field == .duration,
                     identifier: "editSetDuration_\(number)",
-                    label: "第\(number)组用时秒"
+                    label: language.historyNumber(.historyDurationLabel, number)
                 )
 
                 if !options.isEmpty {
@@ -324,11 +362,21 @@ struct TrainingDataEditorView: View {
                         options: options,
                         token: set.formationToken,
                         name: set.formationName,
-                        accessibilityText: "第\(number)组球形：\(formationDisplayLabel(token: set.wrappedValue.formationToken, name: set.wrappedValue.formationName, options: options) ?? "未选择")"
+                        accessibilityText: language.historyNumber(.historyLayoutLabel, number)
+                            .replacingOccurrences(of: "{layout}", with: set.wrappedValue.formationName
+                                ?? language.text(.historyUnselected)),
+                        wrapsLabel: true
                     )
                 }
             }
 
+            if options.isEmpty, let name = set.wrappedValue.formationName, !name.isEmpty {
+                Text(name)
+                    .font(.btCaption)
+                    .foregroundStyle(.btTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("history.edit.formation.\(number)")
+            }
             if let issue {
                 Text(issue.message)
                     .font(.btCaption)
@@ -350,7 +398,7 @@ struct TrainingDataEditorView: View {
             .multilineTextAlignment(.center)
             .font(.btSubheadline)
             .foregroundStyle(.btText)
-            .frame(height: 36)
+            .frame(minHeight: 44)
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 6)
@@ -370,8 +418,7 @@ struct TrainingDataEditorView: View {
     private func save() {
         let errors = draft.validationErrors
         guard errors.isEmpty else {
-            saveError = TrainingDataDraft.ApplyError.invalidInput(count: errors.count)
-                .errorDescription
+            saveError = language.historyNumber(errors.count == 1 ? .historyOneInvalid : .historyManyInvalid, errors.count)
             return
         }
         guard !saving else { return }

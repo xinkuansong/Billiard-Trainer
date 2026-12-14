@@ -166,6 +166,7 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
     }
     @Published private(set) var currentSelection = CurrentSelection()
     fileprivate struct Previous: Codable {
+        var observation: CameraRig.TrainingBookmark? = nil
         var board: BoardSnapshot? = nil
         var input: PositionPlayViewModel.TrainingInput? = nil
         let remaining: Set<String>
@@ -519,6 +520,15 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
         vm.legalAimTargets = { [weak self] keys in self?.legalKeys.intersection(keys) ?? [] }
         vm.onShotSettled = nil; vm.onAimModeNotice = nil; vm.onAimSelectionNotice = nil
         vm.practiceCanStartShot = { [weak self] in self?.requestStrike() == true }
+        vm.nextObservationShot = { [weak self] in
+            guard let self, self.failure == nil, !self.isComplete else { return .hold }
+            if self.isPlanning {
+                guard let key = self.currentSelection.target, self.currentSelection.pocket != nil else { return .hold }
+                return .assigned(key)
+            }
+            if self.configuration.game == .rotation, let key = self.targetKey { return .assigned(key) }
+            return .recommendation
+        }
         vm.onPracticeReadyForNextShot = { [weak self] in self?.advancePlannedAim() == true }
         vm.onShotWillStart = { [weak self] in self?.prepareShot() }
         vm.onCommittedPracticeShot = { [weak self] in self?.settle($0) }
@@ -616,6 +626,7 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
         host?.prepareGeometryReference(); host?.geometryReference.freeze()
         previous = Previous(board: host?.currentSnapshot(), input: host?.trainingInput, remaining: remaining, hasStruck: hasStruck, plan: plan, scores: scores, next: draftNextKey, third: thirdKey, step: planningStep)
         previous?.currentSelection = currentSelection
+        if let rig = host?.scene.cameraRig, rig.observesCloth { previous?.observation = rig.trainingBookmark() }
         resultTask?.cancel(); resultNotice = nil
         if !hasStruck, let board = host?.currentSnapshot() { initialBoard = board }
         saveCheckpoint()
@@ -675,6 +686,10 @@ final class MultiBallPracticeController: ObservableObject, RackPracticeControlli
         else if let board = previous.board {
             host?.loadBoard(board)
             if let input = previous.input { host?.restoreTrainingInput(input) }
+            if let saved = previous.observation, let shot = saved.motionSnapshot?.shot,
+               let host, host.cameraMode == .perspective3D {
+                host.scene.cameraRig?.restoreTrainingBookmark(saved, cue: SCNVector3(shot.cue), aim: SCNVector3(shot.aim))
+            }
         }
         planningStep = editableSteps.contains(previous.step) ? previous.step : (editableSteps.last ?? .pocket1)
         refreshPresentation()

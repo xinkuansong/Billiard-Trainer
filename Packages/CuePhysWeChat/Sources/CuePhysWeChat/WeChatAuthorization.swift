@@ -26,6 +26,9 @@ public final class WeChatClient: NSObject, WXApiDelegate {
     @objc private func enteredBackground() { sharing.enteredBackground() }
     @objc private func becameActive() { sharing.becameActive() }
 
+    /// Query installation without registering the app or starting authorization.
+    public var isInstalled: Bool { transport.isInstalled() }
+
     private func prepare(appID: String, link: String) throws {
         guard Self.configured(appID: appID, link: link) else { throw Failure.unavailable }
         guard pending == nil, !sharing.isBusy else { throw Failure.busy }
@@ -34,7 +37,7 @@ public final class WeChatClient: NSObject, WXApiDelegate {
             registeredID = appID
             callbackBase = URL(string: link)
         }
-        guard transport.isInstalled() else { throw Failure.notInstalled }
+        guard isInstalled else { throw Failure.notInstalled }
     }
 
     /// Returns after returning to this app, not after proof of delivery.

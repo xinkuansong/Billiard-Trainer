@@ -491,7 +491,8 @@ enum AngleSceneCalculator {
         Segment2D(a: Vector2( 1.270, -0.5321), b: Vector2( 1.270,  0.5321)),
     ]
 
-    private static let aimingPockets = TableGeometry.chineseEightBallCuePhys(surfaceY: 0).pockets
+    private static let aimingTable = TableGeometry.chineseEightBallCuePhys(surfaceY: 0)
+    private static let aimingPockets = aimingTable.pockets
 
     /// 袋口开始捕获后球已离开平面滚动阶段；管道检查只延伸到同源 CCD 的入口。
     private static func capturePipeEnd(origin: Vector2, dir: Vector2, length: Float,
@@ -779,6 +780,25 @@ enum AngleSceneCalculator {
     }
 
     // MARK: - Feasibility
+
+    /// Swept ball clearance on the XZ plane, including both endpoints. Use the
+    /// finite production cushions and jaw arcs so pocket openings remain openings.
+    /// Tangency is legal; pipeRoundoff only absorbs Float arithmetic noise.
+    static func isCuePathBlockedByCushion(from cue: SCNVector3, to ghost: SCNVector3) -> Bool {
+        guard cue.x.isFinite, cue.z.isFinite, ghost.x.isFinite, ghost.z.isFinite else { return true }
+        let a = Vector2(cue.x, cue.z), b = Vector2(ghost.x, ghost.z)
+        for cushion in aimingTable.linearCushions {
+            let c = Vector2(cushion.start.x, cushion.start.z)
+            let d = Vector2(cushion.end.x, cushion.end.z)
+            if segmentDistance(a, b, c, d) + pipeRoundoff < ballRadius { return true }
+        }
+        for cushion in aimingTable.circularCushions {
+            let arc = ArcSeg(center: Vector2(cushion.center.x, cushion.center.z),
+                             radius: cushion.radius, angA: cushion.startAngle, angB: cushion.endAngle)
+            if segmentArcDistance(a, b, arc) + pipeRoundoff < ballRadius { return true }
+        }
+        return false
+    }
 
     // 自动选择袋口/可行性判断的最大切球角阈值。
     // 物理极限是 90°（动量传递 = 0），但 acos 在边界附近浮点抖动严重，
@@ -1269,7 +1289,7 @@ extension AngleSceneCalculator {
 // Research-only extension appended to the frozen production calculator. XZ metres.
 extension AngleSceneCalculator {
     // Analytic segment-to-arc minimum; retain the production arc domain predicate.
-    private static func defenseWindowArcDistance(_ a: Vector2, _ b: Vector2, _ arc: ArcSeg) -> Float {
+    private static func segmentArcDistance(_ a: Vector2, _ b: Vector2, _ arc: ArcSeg) -> Float {
         var best = min(pointToArc(a, arc), pointToArc(b, arc))
         for angle in [arc.angA, arc.angB] {
             let p = arc.center + Vector2(cosf(angle), sinf(angle)) * arc.radius
@@ -1309,7 +1329,7 @@ extension AngleSceneCalculator {
             guard let d=g.capture.entryTime(position:SCNVector3(origin.x,0,origin.z),velocity:SCNVector3(dir.x,0,dir.z),acceleration:SCNVector3Zero,maxTime:4) else { return (false,origin,0,0) }
             let end=origin+dir*d
             let rail=ordinaryClearance(origin:origin,end:end,dir:dir,obstacles:g.ordinaryObstacles,clearance:ballRadius)
-            let exact=g.mouth.compositeJaws.map { min(defenseWindowArcDistance(origin,end,$0.arc),segmentDistance(origin,end,$0.line.a,$0.line.b)) }.min()!
+            let exact=g.mouth.compositeJaws.map { min(segmentArcDistance(origin,end,$0.arc),segmentDistance(origin,end,$0.line.a,$0.line.b)) }.min()!
             let raw=cleanPipeMargin(origin:origin,aim:origin+dir*4,geometry:g,clearance:ballRadius) != nil
             return (rail.safe && exact+pipeRoundoff>=ballRadius,end,exact,raw ? 1:0)
         }

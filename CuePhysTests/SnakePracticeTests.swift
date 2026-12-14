@@ -222,6 +222,7 @@ final class SnakePracticeTests: XCTestCase {
             prediction: prediction([.ballBall(ballA: cue, ballB: object)], pots: [object]))
         commitShot(legalPot)
         commitShot(legalPot)
+        XCTAssertEqual(host.nextObservationShot?(), .assigned("_2"))
         host.refreshLegalAimSelection()
         XCTAssertEqual(controller.targetKey, "_2")
         XCTAssertFalse(host.selectTarget(key: "_1"))

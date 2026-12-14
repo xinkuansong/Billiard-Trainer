@@ -505,6 +505,82 @@ enum DrillContentDiagnostics {
     }
 }
 
+/// Identity of an immutable bundled resource. OTA providers must use their own content version.
+struct BundledContentResource: Hashable {
+    let bundleURL: URL
+    let bundleIdentifier: String?
+    let buildVersion: String?
+    let contentVersion: String
+    let decoderVersion = 1
+    let kind: String
+    let id: String
+    let url: URL
+    let diagnosticName: String
+
+    init(bundle: Bundle, contentVersion: String, kind: String, id: String, url: URL,
+         diagnosticName: String) {
+        bundleURL = bundle.bundleURL.standardizedFileURL
+        bundleIdentifier = bundle.bundleIdentifier
+        buildVersion = bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        self.contentVersion = contentVersion
+        self.kind = kind; self.id = id
+        self.url = url.standardizedFileURL
+        self.diagnosticName = diagnosticName
+    }
+}
+
+/// Owned by one synchronous arrangement operation. Never caches access decisions or failed reads.
+@MainActor
+final class BundleContentReadContext {
+    let bundle: Bundle
+    let contentVersion: String
+    private var drills: [BundledContentResource: DrillContent] = [:]
+#if DEBUG
+    // Per-test namespace avoids resetting or mixing the shared profiler with other consumers.
+    var probeNamespace: String?
+    var bypassMemoForTesting = false
+#endif
+
+    init(bundle: Bundle = .main, contentVersion: String = "bundle") {
+        self.bundle = bundle; self.contentVersion = contentVersion
+    }
+
+    func drillResource(_ id: String) -> BundledContentResource? {
+        DrillContentService.bundledResource(id: id, bundle: bundle, contentVersion: contentVersion)
+    }
+
+    func planResource(_ id: String) -> BundledContentResource? {
+        PlanContentService.bundledResource(id: id, bundle: bundle, contentVersion: contentVersion)
+    }
+
+    func drill(_ id: String) -> DrillContent? {
+        guard let resource = drillResource(id) else { return nil }
+#if DEBUG
+        if bypassMemoForTesting { return decodeDrill(resource) }
+#endif
+        if let value = drills[resource] { return value }
+        guard let value = decodeDrill(resource) else { return nil }
+        drills[resource] = value
+        return value
+    }
+
+    func decodeDrill(_ resource: BundledContentResource) -> DrillContent? {
+#if DEBUG
+        return DrillContentService.decode(resource, probeNamespace: probeNamespace)
+#else
+        return DrillContentService.decode(resource)
+#endif
+    }
+
+    func decodePlan(_ resource: BundledContentResource) -> OfficialPlan? {
+#if DEBUG
+        return PlanContentService.decode(resource, probeNamespace: probeNamespace)
+#else
+        return PlanContentService.decode(resource)
+#endif
+    }
+}
+
 // MARK: - Service
 
 /// Loads bundled Drill JSON. Future: merge with self-hosted `GET /drills` for OTA updates (ADR-002).
@@ -558,6 +634,35 @@ actor DrillContentService {
         }
         DrillContentDiagnostics.logMissingResource(name: "Drills/*/\(id).json")
         return nil
+    }
+
+    nonisolated static func bundledResource(id: String, bundle: Bundle = .main,
+                                            contentVersion: String = "bundle") -> BundledContentResource? {
+        for category in DrillCategory.allCases.map(\.rawValue) {
+            guard let url = bundle.url(forResource: id, withExtension: "json",
+                                       subdirectory: "Drills/\(category)") else { continue }
+            return BundledContentResource(bundle: bundle, contentVersion: contentVersion,
+                kind: "drill", id: id, url: url, diagnosticName: "Drills/\(category)/\(id).json")
+        }
+        DrillContentDiagnostics.logMissingResource(name: "Drills/*/\(id).json")
+        return nil
+    }
+
+    nonisolated static func decode(_ resource: BundledContentResource,
+                                    probeNamespace: String? = nil) -> DrillContent? {
+        do {
+#if DEBUG && !CUE_SCRATCH_QUIET
+            if let probeNamespace { PerformanceProfiler.recordSample(probeNamespace + ".drill.read", ms: 0) }
+#endif
+            let data = try Data(contentsOf: resource.url)
+#if DEBUG && !CUE_SCRATCH_QUIET
+            if let probeNamespace { PerformanceProfiler.recordSample(probeNamespace + ".drill.decode", ms: 0) }
+#endif
+            return try JSONDecoder().decode(DrillContent.self, from: data)
+        } catch {
+            DrillContentDiagnostics.logDecodeFailure(resource: resource.diagnosticName, error: error)
+            return nil
+        }
     }
 
     /// 该 drill 的球形数。优先取剂量声明（v31 内容批落地后为权威），回落到多球形精讲段数；

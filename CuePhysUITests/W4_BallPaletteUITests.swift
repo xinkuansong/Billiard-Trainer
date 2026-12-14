@@ -766,3 +766,54 @@ extension PaletteCameraModesUITests {
         try capture("v79-pure-view-restored")
     }
 }
+
+
+extension PaletteCameraModesUITests {
+    func testW14C01() throws {
+        try openV79Tool("翻袋", page: "bankshot")
+        try verifyW14Observation(app, "C01")
+    }
+    func testW14C02() throws {
+        try openV79Tool("颗星解球", page: "reflection")
+        try verifyW14Observation(app, "C02")
+    }
+    func testW14C03() throws {
+        try openV79Tool("走位求解", page: "silu", extra: ["-v79.siluCameraBoard"])
+        try verifyW14Observation(app, "C03", locked: true)
+        try drawV79SiluRegion()
+        let strike = app.buttons["silu.strike"]
+        wait({ strike.isEnabled && strike.isHittable }, "Solution ready")
+        let scene = element("table.scene")
+        strike.tap()
+        let target = scene.coordinate(withNormalizedOffset: CGVector(dx: 0.39, dy: 0.63))
+        for _ in 0..<3 {
+            target.tap()
+            if try probe()["cloth"] != nil { break }
+        }
+        try capture("C03-rolling")
+        XCTAssertNotNil(try probe()["clothTap"], "A tap while simulating must reach cloth")
+        let undo = app.buttons["silu.undo"]
+        wait({ undo.exists && undo.isEnabled }, "Settlement")
+        try capture("C03-settled")
+    }
+    func testW14C04() throws {
+        try openV79Tool("打一走二想三", page: "planthree", extra: ["-planThree.threeBall"])
+        try verifyW14Observation(app, "C04")
+    }
+    func testW14E03() throws {
+        try openV79Tool("角度与瞄准", page: "angleDynamic")
+        try verifyW14Observation(app, "E03")
+    }
+    func testW14E04() throws {
+        try openV79Tool("进球容错角", page: "pocketTolerance")
+        try verifyW14Observation(app, "E04")
+    }
+    func testW14E05() throws {
+        try openV79Tool("分离角图谱", page: "separationAngleAtlas")
+        try verifyW14Observation(app, "E05")
+    }
+    func testW14E06() throws {
+        try openV79Tool("加塞吃库图谱", page: "cushionEnglishAtlas")
+        try verifyW14Observation(app, "E06")
+    }
+}

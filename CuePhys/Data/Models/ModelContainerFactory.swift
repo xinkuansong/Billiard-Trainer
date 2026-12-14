@@ -9,6 +9,15 @@ enum ModelContainerFactory {
     static let currentSchema = Schema(versionedSchema: QiuJiSchemaV7.self)
 
     static func makeContainer() -> ModelContainer {
+        #if DEBUG && targetEnvironment(simulator)
+        // Keep a UI test's store across relaunches without reading a developer's sessions.
+        if let run = ProcessInfo.processInfo.environment["CUEPHYS_LANGUAGE_TEST_STORE"] {
+            guard let id = UUID(uuidString: run) else { preconditionFailure("Invalid UI test store ID") }
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("cue-language-\(id.uuidString).store")
+            do { return try makeContainer(at: url) }
+            catch { preconditionFailure("UI test store init failed: \(error)") }
+        }
+        #endif
         let config = ModelConfiguration(schema: currentSchema, isStoredInMemoryOnly: false)
         do {
             let needsDoseNormalization = CustomPlanDoseMigration.storeNeedsNormalization(at: config.url)

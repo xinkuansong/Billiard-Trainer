@@ -259,16 +259,14 @@ final class ScreenshotTourUITests: XCTestCase {
     private func assertCurrentLoginContract() {
         XCTAssertTrue(waitForLoginScreen(timeout: 5), "登录页身份锚点应可见")
         XCTAssertTrue(app.buttons["通过 Apple 登录"].exists, "当前生产登录应保留 Apple")
-        XCTAssertTrue(app.buttons["暂不登录，匿名使用"].exists, "当前生产登录应保留匿名使用")
-        XCTAssertTrue(
-            app.staticTexts["微信与手机号登录暂未开放"].exists,
-            "未开放方式应以静态说明诚实呈现"
-        )
-        XCTAssertFalse(app.buttons["微信登录"].exists, "不得把未开放的微信登录断言为生产按钮")
+        XCTAssertTrue(app.buttons["login.anonymous"].exists, "当前生产登录应保留游客入口")
+        #if targetEnvironment(simulator)
+        XCTAssertFalse(app.buttons["login.wechat"].exists, "未安装微信的模拟器应隐藏微信登录")
+        #endif
         XCTAssertFalse(app.buttons["手机号登录"].exists, "手机号表单只保留测试专用深链")
 
-        let terms = app.links["用户协议"]
-        let privacy = app.links["隐私政策"]
+        let terms = app.descendants(matching: .any).matching(identifier: "login.terms").firstMatch
+        let privacy = app.descendants(matching: .any).matching(identifier: "login.privacy").firstMatch
         if terms.exists || privacy.exists {
             XCTAssertTrue(terms.exists, "配置法律 URL 时应同时提供用户协议 Link")
             XCTAssertTrue(privacy.exists, "配置法律 URL 时应同时提供隐私政策 Link")
@@ -1163,7 +1161,7 @@ final class ScreenshotTourUITests: XCTestCase {
             "训练根页不得恢复 navigation title"
         )
         XCTAssertTrue(
-            app.staticTexts["今日训练进行中"].waitForExistence(timeout: 5),
+            app.trainingHomeStatus(["今日训练进行中", "今日训练已安排"]).waitForExistence(timeout: 5),
             "首屏应明确当前训练状态"
         )
         XCTAssertEqual(
@@ -1198,7 +1196,7 @@ final class ScreenshotTourUITests: XCTestCase {
         app = XCUIApplication.launchClean(extraArgs: ["-forcePremium"])
         app.switchTab(.training)
 
-        XCTAssertTrue(app.staticTexts["今日训练进行中"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.trainingHomeStatus(["今日训练进行中", "今日训练已安排"]).waitForExistence(timeout: 5))
         XCTAssertEqual(
             app.buttons.matching(NSPredicate(format: "label == '开始训练'")).count,
             1
@@ -1209,7 +1207,7 @@ final class ScreenshotTourUITests: XCTestCase {
     /// W3 15–30 秒交互证据：滚动、切换计划来源，再回到首要状态。
     func testV47TrainingHomeInteractionEvidence() {
         app.switchTab(.training)
-        XCTAssertTrue(app.staticTexts["今日训练进行中"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.trainingHomeStatus(["今日训练进行中", "今日训练已安排"]).waitForExistence(timeout: 5))
 
         let scrollSurface = app.scrollViews.firstMatch
         XCTAssertTrue(scrollSurface.waitForExistence(timeout: 3))
@@ -1240,15 +1238,13 @@ final class ScreenshotTourUITests: XCTestCase {
         app = XCUIApplication.launchClean(extraArgs: ["-forcePremium"])
         app.switchTab(.training)
 
-        let activeState = app.staticTexts["今日训练进行中"]
-        let emptyState = app.staticTexts["今日训练待安排"]
+        let activeState = app.trainingHomeStatus(["今日训练进行中", "今日训练已安排"])
+        let emptyState = app.trainingHomeStatus(["今日训练待安排", "今日训练已完成", "本次训练已结束"])
         let hasRecognizableState = activeState.waitForExistence(timeout: 3)
             || emptyState.waitForExistence(timeout: 3)
         XCTAssertTrue(hasRecognizableState, "紧凑尺寸首屏应明确当前训练状态")
         XCTAssertEqual(
-            app.buttons.matching(
-                NSPredicate(format: "label == '开始训练' OR label == '自由记录'")
-            ).count,
+            app.trainingHomePrimaryActions.count,
             1
         )
         snap("01-training-home-compact-top")
@@ -1437,10 +1433,7 @@ final class ScreenshotTourUITests: XCTestCase {
         snap("01-onboarding-compact")
 
         openV47LoginFromOnboarding()
-        XCTAssertTrue(app.buttons["通过 Apple 登录"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.buttons["暂不登录，匿名使用"].exists)
-        XCTAssertTrue(app.staticTexts["微信与手机号登录暂未开放"].exists)
-        XCTAssertFalse(app.buttons["手机号登录"].exists)
+        assertCurrentLoginContract()
         snap("02-login-compact")
     }
 

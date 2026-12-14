@@ -44,8 +44,10 @@ enum MobileTableRendering {
         // Preserve exposure, projection, pose and background. Static snapshot
         // ablations showed little SSAO benefit; device motion remains unverified.
         scene.cameraNode.camera?.screenSpaceAmbientOcclusionIntensity = 0
-        scene.rootNode.enumerateChildNodes { node, _ in
-            guard let light = node.light else { return }
+        // The reference recipe has no legacy lights to configure. Keep the
+        // environment, camera and shared material setup below for both paths.
+        for node in scene.recipeLightNodes {
+            guard let light = node.light else { continue }
             if light.type == .ambient { light.intensity = 30 }
             if light.castsShadow {
                 // S157 retained offset key after gray calibration, actual-page and playback review.
@@ -275,6 +277,7 @@ final class MobileContactOcclusion: NSObject, SCNSceneRendererDelegate {
         ballLock.lock(); defer { ballLock.unlock() }
         // Renderer callbacks already run in the frame's transaction. A nested
         // explicit transaction delays these uniforms by one frame (FL-076).
+        var hasChanges = false
         var changedGroups = Set<Int>()
         for (i, node) in balls.enumerated() {
             let rendered = usePresentation ? node.presentation : node
@@ -288,10 +291,11 @@ final class MobileContactOcclusion: NSObject, SCNSceneRendererDelegate {
             let value = SIMD4(p.x, p.z, max(radius, h), weight)
             guard value != previous[i] else { continue }
             previous[i] = value
-            changedGroups.insert(i / 4)
+            hasChanges = true
+            if !batchesUniforms { changedGroups.insert(i / 4) }
         }
         if batchesUniforms {
-            guard !changedGroups.isEmpty else { return }
+            guard hasChanges else { return }
             // One immutable struct update keeps all groups in the same frame and
             // reduces per-material KVC/buffer bindings without changing ball data.
             var values = previous

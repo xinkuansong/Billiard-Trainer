@@ -43,7 +43,7 @@ function productionDependencies() {
     },
     deleteTrainingSessions: (userId) => TrainingSession.deleteMany({ userId }),
     deleteAngleTests: (userId) => AngleTest.deleteMany({ userId }),
-    markDeleting: (userId) => User.updateOne({ _id: userId }, { $set: { deletionPending: true }, $unset: { refreshToken: 1, email: 1, displayName: 1, avatarRevision: 1, preferredSport: 1, skillLevel: 1, yearsPlaying: 1, weeklyGoalDays: 1, gender: 1, birthDate: 1 } }),
+    markDeleting: (userId) => User.updateOne({ _id: userId }, { $set: { deletionPending: true }, $unset: { refreshToken: 1, authSessions: 1, email: 1, displayName: 1, avatarRevision: 1, preferredSport: 1, skillLevel: 1, yearsPlaying: 1, weeklyGoalDays: 1, gender: 1, birthDate: 1 } }),
     deleteFormations: async (userId) => {
       await CustomFormation.deleteMany({ userId });
       await FormationChange.deleteMany({ userId });

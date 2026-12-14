@@ -144,6 +144,56 @@ final class SpatialPracticeRecoveryTests:XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath:archive.historyURL(shot.id).path))
     }
     @MainActor
+    func testClothRetryAfterFlyoutAndReopening() async throws {
+        let name = "v83-space-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        defer {
+            defaults.removePersistentDomain(forName: name)
+            if FileManager.default.fileExists(atPath: root.path) { try? FileManager.default.removeItem(at: root) }
+        }
+        let owner = CurrentOwnerContext(defaults: defaults)
+        func makeTable() -> SpatialPracticeViewModel {
+            let vm = SpatialPracticeViewModel(defaults: defaults, ownerContext: owner, archiveRoot: root)
+            vm.setupScene()
+            vm.scene.cameraRig?.viewportSize = CGSize(width: 844, height: 390)
+            vm.setCameraMode(.perspective3D)
+            return vm
+        }
+        let vm = makeTable()
+        vm.clear()
+        vm.place(PositionPlayBall.cueKey, at: SCNVector3(1, 0.828575, 0))
+        vm.place("_1", at: SCNVector3(-1, 0.828575, 0.3))
+        vm.updateInput { $0.yaw = 0; $0.speed = 8; $0.elevation = 50 }
+        for _ in 0..<1000 where vm.previewShot == nil { try await Task.sleep(for: .milliseconds(10)) }
+        let rig = try XCTUnwrap(vm.scene.cameraRig)
+        XCTAssertTrue(vm.requestPlayerView(.thirdPerson, animated: false))
+        XCTAssertTrue(rig.observeCloth(at: .init(0.3, vm.scene.surfaceY, -0.3), animated: false))
+        rig.handlePinch(scale: 1.4)
+        let a = try XCTUnwrap(rig.p01Snapshot)
+        let renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
+        renderer.scene = vm.scene
+        renderer.pointOfView = vm.scene.cameraNode
+        vm.strike()
+        XCTAssertTrue(vm.busy)
+        for _ in 0..<1500 where vm.busy {
+            _ = renderer.snapshot(atTime: CACurrentMediaTime(), with: CGSize(width: 64, height: 64), antialiasingMode: .none)
+            XCTAssertEqual(rig.p01Snapshot?.pose, a.pose)
+            try await Task.sleep(for: .milliseconds(16))
+        }
+        XCTAssertFalse(vm.busy)
+        XCTAssertNotNil(vm.record.lastShot)
+        XCTAssertFalse(rig.observesCloth)
+        vm.retry()
+        XCTAssertEqual(rig.p01Snapshot?.state.cloth, a.state.cloth)
+        vm.suspendTeachingActivity()
+        let restored = makeTable()
+        defer { restored.suspendTeachingActivity() }
+        restored.retry()
+        XCTAssertEqual(restored.scene.cameraRig?.p01Snapshot?.state.cloth, a.state.cloth)
+    }
+
+    @MainActor
     func testRealFlyoutWaitsForFullPlaybackAndReplayRestoresDraftAndDurableCamera() async throws {
         let sound = UserPreferences.shared.soundEffectsEnabled
         UserPreferences.shared.soundEffectsEnabled = false

@@ -171,6 +171,10 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
     @Published private(set) var offsetPercent: Double = 0
     @Published private(set) var thicknessName: String = "—"
 
+    var showsFeasibleMetrics: Bool {
+        selectedTargetKey != nil && selectedPocketIndex >= 0 && isFeasible
+    }
+
     // MARK: - Camera
 
     @Published var cameraMode: AngleTrainingScene.CameraMode = .topDown2DRotated
@@ -509,9 +513,10 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
     ///
     /// 入袋点经 `effectivePocketAimPoint` 的「进球管道」模型动态调整：
     /// 管道安全时瞄袋口中心；靠库时自动选一条不碰库边的安全中心线。
-    /// 本函数只判两种"真正不可进"：
+    /// Direct-shot feasibility includes the incoming ball's full cushion clearance:
     ///   1. 切球角 ≥ `maxCutAngle`（89°，接近物理极限）；
-    ///   2. 白球遮挡进球路线。
+    ///   2. 母球到假想球的路径（含端点球体）被库边阻挡；
+    ///   3. 白球或其他球遮挡路线。
     ///
     /// 对极端贴库球（动态调整后入袋点偏离袋口标记 > 1.5×R），不判不可进，
     /// 但在 `nearCushionHint` 上打标，UI 可作软提示。
@@ -528,6 +533,12 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
         if angle >= AngleSceneCalculator.maxCutAngle {
             return (false, "切角过大，该角度不可进球")
         }
+        let ghost = AngleSceneCalculator.ghostBallPosition(
+            targetBall: targetBall, pocket: aim, ballRadius: AngleSceneCalculator.ballRadius
+        )
+        if AngleSceneCalculator.isCuePathBlockedByCushion(from: cueBall, to: ghost) {
+            return (false, "库边阻挡，无法直接瞄准该袋")
+        }
         if AngleSceneCalculator.isCueBallBlocking(
             cueBall: cueBall, targetBall: targetBall, pocket: aim
         ) {
@@ -536,10 +547,6 @@ final class AngleDynamicViewModel: TeachingTableHost, BoardMemoryHosting {
         // 其余在桌球遮挡「母球→假想球」或「目标球→进球点」路径（条 2 多球）。
         let obstacles = obstaclePositions(excluding: targetKey ?? selectedTargetKey)
         if !obstacles.isEmpty {
-            let ghost = AngleSceneCalculator.ghostBallPosition(
-                targetBall: targetBall, pocket: aim,
-                ballRadius: AngleSceneCalculator.ballRadius
-            )
             if AngleSceneCalculator.isPathBlocked(from: cueBall, to: ghost, obstacles: obstacles)
                 || AngleSceneCalculator.isPathBlocked(from: targetBall, to: aim, obstacles: obstacles) {
                 return (false, "有球遮挡进球路线")

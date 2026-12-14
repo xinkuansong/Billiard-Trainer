@@ -99,7 +99,7 @@ struct PlanThreeView: View {
             hides3DAssists: Binding(get: { hides3DAssists }, set: { tablePreferences.apply(.shows3DTrajectory, value: $0 ? 0 : 1, to: .planThree) }),
             velocityRange: vm.isBreakMode ? BreakFlowRunner.breakVelocityRange : ShotTuning.velocityRange,
             instrumentsEnabled: (!busy || vm.isAdjustingSolution) && (vm.isBreakMode || vm.hasSolutions), isAnimating: busy,
-            allowsObservationWhileAnimating: vm.isTeachingShotRolling,
+            allowsObservationWhileAnimating: vm.isTeachingShotRolling, allowsClothObservation: !vm.isBreakMode,
             paletteEnabled: !busy && !vm.isBreakMode,
             showsPlacementHint: !vm.canUndoShot && vm.informationEvent.kind != .failure,
             primaryTitle: vm.isBreakMode ? "开球" : vm.primaryActionTitle,

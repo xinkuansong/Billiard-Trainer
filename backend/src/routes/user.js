@@ -12,6 +12,13 @@ const router = express.Router();
 // DELETE /user/account (PIPL: delete all user data)
 router.delete("/account", auth.verifiedToken, async (req, res, next) => {
   try {
+    const account = await User.findById(req.userId).select("deletionPending").lean();
+    // Once deletion starts it must remain retryable after all sessions are revoked.
+    // A logged-out device cannot initiate deletion of an otherwise active account.
+    if (account && !account.deletionPending &&
+        !await User.exists({ _id: req.userId, ...req.sessionFilter })) {
+      return res.status(401).json({ message: "登录会话已失效，请重新登录" });
+    }
     const appleRevocation = await deleteAccountData(req.userId, config.avatarStorageDir);
     const pending = appleRevocation === "pending";
     res.status(pending ? 202 : 200).json({ appleRevocation,

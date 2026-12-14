@@ -198,7 +198,7 @@ final class UserPreferences: ObservableObject {
         didSet { defaults.set(backgroundMusicEnabled, forKey: "backgroundMusicEnabled") }
     }
 
-    // Shot replay sound effects are disabled by default until audio assets are ready.
+    // Shot sound effects are enabled by default for a fresh installation.
     @Published var soundEffectsEnabled: Bool {
         didSet { defaults.set(soundEffectsEnabled, forKey: "soundEffectsEnabled") }
     }
@@ -300,8 +300,9 @@ final class UserPreferences: ObservableObject {
 
         self.backgroundMusicEnabled = (defaults.object(forKey: "backgroundMusicEnabled") as? Bool) ?? false
 
-        // Default to off while preserving an explicitly saved preference.
-        self.soundEffectsEnabled = defaults.bool(forKey: "soundEffectsEnabled")
+        // Default to on while preserving saved booleans and launch-argument strings.
+        self.soundEffectsEnabled = defaults.object(forKey: "soundEffectsEnabled") == nil
+            ? true : defaults.bool(forKey: "soundEffectsEnabled")
 
         // 默认关闭（可选辅助线）。
         self.showSeparationAngle = (defaults.object(forKey: "showSeparationAngle") as? Bool) ?? false

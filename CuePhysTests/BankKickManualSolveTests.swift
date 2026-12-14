@@ -34,6 +34,24 @@ final class V79ToolCameraTests: XCTestCase {
     func testDiamondSolveOrdinaryCamera() async throws { try await bankKick(DiamondSystemViewModel(), free: false) }
     func testDiamondFreeOrdinaryCamera() async throws { try await bankKick(DiamondSystemViewModel(), free: true) }
 
+    func testClothObservationInSolverAndFreeShots() async throws {
+        for free in [false, true] {
+            for vm: any SolverStageHosting in [BankShotViewModel(), DiamondSystemViewModel()] {
+                let power = CushionReflectionSettings.power
+                defer { vm.stopForDismissal(); CushionReflectionSettings.power = power }
+                vm.setupScene()
+                vm.reflectionPower = 3.6
+                if free { vm.toggleMode() }
+                try await waitUntil { free ? vm.canFreeStrike : vm.canStrike }
+                try await verifyClothStroke(vm, strike: {
+                    if free { vm.freeStrike() } else { vm.strike() }
+                }, settled: { !vm.isPlaying }, undo: {
+                    if free { vm.undoLastShot() } else { vm.undoSolveShot() }
+                })
+            }
+        }
+    }
+
     private func prepareSilu() -> SiluTrainerViewModel {
         let vm = SiluTrainerViewModel(); vm.setupScene()
         vm.loadBoard(.init(onTable: [PositionPlayBall.cueKey: .init(x: 0.5, y: 0.36),
@@ -44,6 +62,31 @@ final class V79ToolCameraTests: XCTestCase {
     private func drawRegion(_ vm: SiluTrainerViewModel) {
         vm.toolDrag(startNormalized: .init(x: 0.02, y: 0.02),
                     currentNormalized: .init(x: 0.98, y: 0.48), ended: true)
+    }
+
+    func testClothPlanAdvanceAndUndo() async throws {
+        let vm = PlanThreeViewModel()
+        vm.setupScene()
+        defer { vm.stopForDismissal() }
+        vm.uiTestConfigure("threeBall")
+        try await waitUntil { vm.canStrike }
+        let prediction = try XCTUnwrap(vm.currentSolution?.prediction)
+        XCTAssertTrue(prediction.objectPocketed)
+        try await verifyClothStroke(vm, strike: { vm.play() }, settled: { !vm.isPlaying }, advances: true) {
+            try await self.waitUntil { !vm.isComputing }
+            XCTAssertEqual(vm.selectedTargetKey, "_2")
+            vm.undoLastShot()
+        }
+        XCTAssertEqual(vm.selectedTargetKey, "_1")
+    }
+
+    func testClothSiluNoNextAndUndo() async throws {
+        let vm = prepareSilu()
+        defer { vm.stopForDismissal() }
+        drawRegion(vm)
+        try await waitUntil { vm.canStrike }
+        try await verifyClothStroke(vm, strike: { vm.play() }, settled: { !vm.isPlaying }, undo: vm.undoLastShot)
+        XCTAssertTrue(vm.hasConstraint)
     }
 
     func testSiluOrdinaryCamera() async throws {
@@ -761,4 +804,59 @@ extension V79ToolCameraTests {
         XCTAssertEqual(actual, expected)
         XCTAssertTrue(vm.canUndoSolve)
     }
+}
+
+/// Exercise the real stroke, a manual rolling point and the page's own undo path.
+@MainActor
+func verifyClothStroke(_ host: any TeachingCameraHost, strike: () -> Void,
+                       settled: () -> Bool, advances: Bool = false, startInCloth: Bool = true,
+                       undo: () async throws -> Void) async throws {
+    let rig = try XCTUnwrap(host.scene.cameraRig)
+    rig.viewportSize = .init(width: 874, height: 402)
+    host.setCameraMode(.perspective3D)
+    let view = SCNView(frame: CGRect(x: 0, y: 0, width: 874, height: 402))
+    view.scene = host.scene
+    view.pointOfView = host.scene.cameraNode
+    view.isPlaying = true
+    let windowScene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+    let previous = windowScene.windows.first { $0.isKeyWindow }
+    let window = UIWindow(windowScene: windowScene)
+    let controller = UIViewController()
+    controller.view = view
+    window.rootViewController = controller
+    window.makeKeyAndVisible()
+    defer { view.isPlaying = false; window.isHidden = true; previous?.makeKey() }
+    XCTAssertTrue(host.requestPlayerView(.thirdPerson, animated: false))
+    host.cameraTransitionBusy = false
+    let y = host.scene.surfaceY
+    if startInCloth {
+        XCTAssertTrue(rig.observeCloth(at: SCNVector3(0.4, y, 0.3), animated: false))
+    }
+    rig.handlePinch(scale: 1.3)
+    let a = try XCTUnwrap(rig.p01Snapshot)
+    strike()
+    let deadline = Date().addingTimeInterval(45)
+    var b: P01CameraMotion.Pose?
+    while !settled(), Date() < deadline {
+        rig.update(deltaTime: 0.01)
+        guard rig.p01Snapshot?.pose == (b ?? a.pose) else { return XCTFail("Unexpected camera motion before rest") }
+        if b == nil, rig.p01RollingShot != nil {
+            XCTAssertTrue(rig.observeCloth(at: SCNVector3(-0.7, y, -0.24), animated: false))
+            rig.handlePinch(scale: 0.7)
+            b = rig.p01Snapshot?.pose
+        }
+        try await Task.sleep(for: .milliseconds(10))
+    }
+    XCTAssertTrue(settled())
+    XCTAssertNotNil(b)
+    if advances {
+        XCTAssertFalse(rig.observesCloth)
+        XCTAssertEqual(rig.playerView, .thirdPerson)
+    } else {
+        XCTAssertEqual(rig.p01Snapshot?.pose, b)
+    }
+    XCTAssertEqual(rig.ordinaryShotCameraRequestCount, 0)
+    try await undo()
+    XCTAssertEqual(rig.p01Snapshot?.pose, a.pose)
+    XCTAssertEqual(rig.p01Snapshot?.state.cloth, a.state.cloth)
 }

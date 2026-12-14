@@ -42,7 +42,7 @@
   "validationEvidence": "bank-kick-solver-20261102/r8-analysis/grid-revalidation.json",
   "note": "No solutions or trajectories; tip assigned at runtime. Corner candidates have not been physics screened.",
   "layoutSourceHashes": {
-    "CuePhys/Core/Scene/AngleSceneCalculator.swift": "370132e96c6ceb178f08b9606c68b89eaa2a877000dca2dde558dc36fafe8c40",
+    "CuePhys/Core/Scene/AngleSceneCalculator.swift": "018f7c0715ad3f3a4472a15a98bb06a3d9807996e9bc580ea68e59775863d95b",
     "CuePhys/Core/Physics/TableGeometry+CuePhys.swift": "b1321b08504d0db59b19b124226283373d2487a0a9acb9cdcffdf57ff329036a",
     "CuePhys/Core/Physics/BTPhysicsConstants.swift": "5815b68e578ff2c8e3c4de1fd3156f0ce6bc821510c3c5089429b3788ae67cdb"
   },
@@ -50,5 +50,12 @@
     "date": "2026-11-04",
     "reason": "Appended defense-only clean-window query extension; byte-for-byte prefix matches prior approved geometry SHA 4235ef4d7a6ca5ddb53dc892e189d11205aa7c26cd40be51057838f52db437e7. Existing geometry and historical physical qualification unchanged.",
     "record": "tasks/table-page-adaptation/DEFENSE-PRACTICE-PLAN-20261104.md"
-  }
+  },
+  "layoutSourceReviews": [
+    {
+      "date": "2026-12-10",
+      "reason": "Added a teaching-only swept cue-ball cushion gate. Existing calculator source is byte-identical after removing the additive helper and reversing the shared TableGeometry cache / segment-arc helper rename. Bank coordinates, constants, aiming and historical physical qualification are unchanged.",
+      "record": "tasks/table-page-adaptation/ANGLE-CUSHION-FEASIBILITY-20261210.md"
+    }
+  ]
 }

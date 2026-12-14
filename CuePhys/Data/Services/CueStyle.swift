@@ -52,6 +52,6 @@ enum CueStyle: String, CaseIterable, Identifiable {
     }
     var resourceName: String { "Cue_" + rawValue }
     static func selected(in defaults: UserDefaults = .standard) -> Self {
-        Self(rawValue: defaults.string(forKey: preferenceKey) ?? "") ?? .original
+        Self(rawValue: defaults.string(forKey: preferenceKey) ?? "") ?? .inkDragon
     }
 }

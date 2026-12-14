@@ -597,6 +597,21 @@ final class V53ProfilePreferencesTests: XCTestCase {
                        defaults.dictionaryRepresentation().filter { $0.key.hasPrefix("ownerProfile.") } as NSDictionary)
     }
 
+    func testLoginChoiceResumesUntilCompletedAndUnder14BypassesIt() {
+        let defaults = isolatedDefaults()
+        let flow = FirstRunProfileFlow(defaults: defaults, hasExistingData: false)
+        flow.finishIntroduction()
+        flow.finishProfile(localTrainingOnly: false)
+        XCTAssertEqual(flow.stage, .login)
+        XCTAssertEqual(FirstRunProfileFlow(defaults: defaults, hasExistingData: true).stage, .login)
+        flow.finish()
+        XCTAssertEqual(FirstRunProfileFlow(defaults: defaults, hasExistingData: true).stage, .completed)
+        let child = FirstRunProfileFlow(defaults: isolatedDefaults(), hasExistingData: false)
+        child.finishIntroduction()
+        child.finishProfile(localTrainingOnly: true)
+        XCTAssertEqual(child.stage, .completed)
+    }
+
     func testFirstRunUpgradeOnlyWritesProgressMarker() {
         let defaults = isolatedDefaults()
         defaults.set("已有昵称", forKey: "ownerProfile.guest:old.displayName")

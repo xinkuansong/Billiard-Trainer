@@ -1,7 +1,11 @@
 import SwiftUI
 
 struct DrillRecordView: View {
+    @Environment(\.cueLanguage) private var language
+    @Environment(\.dynamicTypeSize) private var typeSize
     let drill: ActiveDrill
+    var displayName: String? = nil
+    var sessionHeader: TrainingSessionHeading? = nil
     @Binding var setsData: [DrillSetData]
     /// 本 drill 的训练心得，落 `DrillEntry.note`（契约 §8.7）。
     @Binding var note: String
@@ -48,6 +52,7 @@ struct DrillRecordView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Spacing.lg) {
+                sessionHeader
                 drillInfoHeader
 
                 noteInputRow
@@ -111,7 +116,8 @@ struct DrillRecordView: View {
                                     .foregroundStyle(.btTextSecondary)
                                     .font(.btTitle2)
                             }
-                            .accessibilityLabel("关闭")
+                            .accessibilityLabel(language.text(.tutorialClose))
+                            .accessibilityIdentifier("training.tutorial.close")
                         }
                     }
             }
@@ -119,10 +125,10 @@ struct DrillRecordView: View {
             .presentationDragIndicator(.visible)
         }
         // F-TU-11: honest feedback when bundle load returns nil
-        .alert("暂时无法打开精讲", isPresented: $showTutorialUnavailable) {
-            Button("确定", role: .cancel) {}
+        .alert(language.text(.tutorialUnavailable), isPresented: $showTutorialUnavailable) {
+            Button(language.text(.confirm), role: .cancel) {}
         } message: {
-            Text("当前训练项的精讲内容暂不可用，请稍后再试。")
+            Text(language.text(.tutorialRetry))
         }
     }
 
@@ -130,7 +136,7 @@ struct DrillRecordView: View {
 
     private var drillInfoHeader: some View {
         BTExerciseRow(
-            drillName: drill.nameZh,
+            drillName: displayName ?? drill.nameZh,
             drillId: drill.drillId,
             totalSets: setsData.count,
             completedSets: setsData.filter { $0.isCompleted }.count,
@@ -139,6 +145,7 @@ struct DrillRecordView: View {
             accessory: .tutorial,
             onTap: openTutorial
         )
+        .accessibilityIdentifier("training.tutorial.open")
     }
 
     private func openTutorial() {
@@ -164,13 +171,13 @@ struct DrillRecordView: View {
                 .foregroundStyle(isAllCompleted ? .btSuccess : .btPrimary)
 
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(isAllCompleted ? "本项训练完成" : "训练进行中")
+                Text(language.text(isAllCompleted ? .drillFinished : .drillRunning))
                     .font(.btHeadline)
                     .foregroundStyle(.btText)
 
                 HStack(spacing: Spacing.xs) {
                     // F-AT-09: numericText on made/target as well as rate
-                    Text("共进球 \(totalMade)/\(totalTarget)")
+                    Text(language.progress(.totalMade, index: totalMade, count: totalTarget))
                         .font(.btCaption)
                         .foregroundStyle(.btTextSecondary)
                         .contentTransition(.numericText())
@@ -210,7 +217,7 @@ struct DrillRecordView: View {
                                      expandsWithContent: true, identifier: "drillNote.editor",
                                      dismissIdentifier: "drillNote.dismissKeyboard")
                 if note.isEmpty {
-                    Text("记录本项心得...")
+                    Text(language.text(.writeNotes))
                         .font(.btCallout)
                         .foregroundStyle(.btTextTertiary)
                         .allowsHitTesting(false)
@@ -226,14 +233,20 @@ struct DrillRecordView: View {
         )
     }
 
-    /// 多球形动作：提示逐组在「球形」列选择本组打的球形。
     private var formationHint: some View {
-        HStack(spacing: Spacing.xs) {
+        let count = formationOptions.count
+        let hint = CueGridText(language: language).localized(
+            "本动作有 \(count) 个球形。可在未锁定的组中更换球形。",
+            "這項練習有 \(count) 個球形。可在未鎖定的組別中更換球形。",
+            "This drill has \(count) layouts. Tap an editable layout name to change it."
+        )
+        return HStack(spacing: Spacing.xs) {
             Image(systemName: "square.stack.3d.up")
                 .font(.btCaption)
                 .foregroundStyle(.btPrimary)
-            Text("本动作有 \(formationOptions.count) 个球形，已按球形分节；也可在「球形」列调整")
-                .font(.btCaption)
+            Text(hint)
+                .font(typeSize.isAccessibilitySize ? .caption : .btCaption)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(.btTextSecondary)
             Spacer()
         }
@@ -243,33 +256,41 @@ struct DrillRecordView: View {
     // MARK: - Rest Settings Row
 
     private var restSettingsRow: some View {
-        HStack(spacing: Spacing.sm) {
-            Image(systemName: "timer")
-                .font(.btCallout)
-                .foregroundStyle(.btTextSecondary)
+        let large = typeSize.isAccessibilitySize
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                           : AnyLayout(HStackLayout(spacing: Spacing.sm))
+        return layout {
+            HStack(spacing: Spacing.sm) {
+                Image(systemName: "timer")
+                    .font(large ? .callout : .btCallout)
+                    .foregroundStyle(.btTextSecondary)
 
-            Text("休息设置")
-                .font(.btCallout)
-                .foregroundStyle(.btText)
-
-            Spacer()
-
-            Text("\(restDuration)s")
-                .font(.btSubheadlineMedium)
-                .foregroundStyle(.btPrimary)
-                .padding(.horizontal, Spacing.sm)
-                .padding(.vertical, Spacing.xs)
-                .background(Color.btPrimary.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: BTRadius.xs))
-
-            Button {
-                showRestPicker = true
-            } label: {
-                Text("设置")
-                    .font(.btSubheadlineMedium)
-                    .foregroundStyle(.btPrimary)
+                Text(language.text(.restSettings))
+                    .font(large ? .callout : .btCallout)
+                    .foregroundStyle(.btText)
             }
-            .buttonStyle(.plain)
+            if !large { Spacer() }
+            HStack(spacing: Spacing.sm) {
+                Text("\(restDuration)s")
+                    .font(large ? .subheadline.weight(.medium) : .btSubheadlineMedium)
+                    .foregroundStyle(.btPrimary)
+                    .padding(.horizontal, Spacing.sm)
+                    .padding(.vertical, Spacing.xs)
+                    .background(Color.btPrimary.opacity(0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: BTRadius.xs))
+
+                if large { Spacer() }
+                Button {
+                    showRestPicker = true
+                } label: {
+                    Text(language.text(.editRest))
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                        .font(large ? .subheadline.weight(.medium) : .btSubheadlineMedium)
+                        .foregroundStyle(.btPrimary)
+                }
+                .buttonStyle(.plain)
+            }
         }
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.sm)
@@ -277,18 +298,18 @@ struct DrillRecordView: View {
         .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
         .sheet(isPresented: $showRestPicker) {
             restDurationPicker
-                .presentationDetents([.height(280)])
+                .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(280)])
                 .presentationDragIndicator(.visible)
         }
     }
 
     private var restDurationPicker: some View {
         VStack(spacing: Spacing.lg) {
-            Text("休息时长")
+            Text(language.text(.restDuration))
                 .font(.btHeadline)
                 .foregroundStyle(.btText)
 
-            Picker("休息时长", selection: $restDuration) {
+            Picker(language.text(.restDuration), selection: $restDuration) {
                 Text("30s").tag(30)
                 Text("45s").tag(45)
                 Text("60s").tag(60)
@@ -297,7 +318,7 @@ struct DrillRecordView: View {
             }
             .pickerStyle(.wheel)
 
-            Button("确定") {
+            Button(language.text(.confirm)) {
                 showRestPicker = false
             }
             .buttonStyle(BTButtonStyle.primary)
@@ -309,11 +330,15 @@ struct DrillRecordView: View {
     // MARK: - Training Toggles
 
     private var trainingToggles: some View {
-        HStack(spacing: Spacing.xl) {
-            toggleItem(label: "每组计时", isOn: $showSetTimer)
-            toggleItem(label: "显示成功率", isOn: $showSuccessRate)
-            Spacer()
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
+            : AnyLayout(HStackLayout(spacing: Spacing.xl))
+        return layout {
+            toggleItem(label: language.text(.timeSets), isOn: $showSetTimer)
+            toggleItem(label: language.text(.showRate), isOn: $showSuccessRate)
+            if !typeSize.isAccessibilitySize { Spacer() }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Spacing.sm)
     }
 
@@ -330,15 +355,28 @@ struct DrillRecordView: View {
                     .frame(width: 16, height: 16)
 
                 Text(label)
-                    .font(.btFootnote14)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .font(typeSize.isAccessibilitySize ? .footnote : .btFootnote14)
                     .foregroundStyle(isOn.wrappedValue ? .btText : .btTextSecondary)
             }
+            .frame(minHeight: typeSize.isAccessibilitySize ? 44 : nil)
+            .contentShape(Rectangle())
         }
         .buttonStyle(BTPressableStyle.row)
-        .accessibilityValue(isOn.wrappedValue ? "已选" : "未选")
+        .accessibilityValue(isOn.wrappedValue ? language.text(.selected) : language.text(.notSelected))
     }
 
     // MARK: - Ball Table
+
+    private var previewDescription: String {
+        if let content = tableDrillContent, content.id == drill.drillId,
+           content.description == drill.description,
+           let translated = CueDrillText.resolve(drill: content, language: language).landscapeDescription {
+            return translated
+        }
+        return DrillCopyDisplay.text(drill.description, drillID: drill.drillId,
+                                     field: "description", orientation: .landscape)
+    }
 
     private var ballTableSection: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
@@ -349,7 +387,7 @@ struct DrillRecordView: View {
                 }
             } label: {
                 HStack(spacing: Spacing.xs) {
-                    Text("球台示意")
+                    Text(language.text(.tableLayout))
                         .font(.btSubheadlineMedium)
                         .foregroundStyle(.btText)
                     Image(systemName: BTIcon.chevronDown)
@@ -371,8 +409,7 @@ struct DrillRecordView: View {
                     }
 
                     if !drill.description.isEmpty {
-                        Text(DrillCopyDisplay.text(drill.description, drillID: drill.drillId,
-                            field: "description", orientation: .landscape))
+                        Text(previewDescription)
                             .font(.btCaption)
                             .foregroundStyle(.btTextSecondary)
                     }

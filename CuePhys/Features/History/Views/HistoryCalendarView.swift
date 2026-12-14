@@ -6,6 +6,7 @@ enum HistoryRoute: Hashable {
 }
 
 struct HistoryCalendarView: View {
+    @Environment(\.cueLanguage) private var language
     let ownerKey: String
     @Environment(AppRouter.self) private var router
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
@@ -38,7 +39,25 @@ struct HistoryCalendarView: View {
     private func retryReads() { readService.retry(); readRefresh += 1 }
 
 
-    private let weekdayLabels = ["一", "二", "三", "四", "五", "六", "日"]
+    private var weekdayLabels: [String] {
+        guard language == .english else { return ["一", "二", "三", "四", "五", "六", "日"] }
+        var calendar = Calendar.current
+        calendar.locale = language.historyLocale
+        let weekdays = calendar.shortWeekdaySymbols
+        // The existing grid always places Monday first.
+        return Array(weekdays.dropFirst()) + weekdays.prefix(1)
+    }
+
+    private var monthTitle: String {
+        guard language != .simplified else { return vm.monthTitle }
+        return vm.currentMonth.formatted(.dateTime.year().month(.wide).locale(language.historyLocale))
+    }
+
+    private func markerTitle(_ marker: HistoryDayMarker) -> String {
+        if marker.isToolActivity { return marker.label }
+        if marker.label == "补记" { return language.text(.historyManualTag) }
+        return language.historyShortCategory(marker.label)
+    }
 
     init(ownerKey: String = DeviceGuestIdentity.ownerKey()) {
         self.ownerKey = ownerKey
@@ -54,7 +73,7 @@ struct HistoryCalendarView: View {
                     tab == .statistics
                         ? subscriptionManager.isPremium : nil
                 }
-            ) { $0.rawValue }
+            ) { language.text($0 == .history ? .historySegment : .historyStatistics) }
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, Spacing.lg)
                 .padding(.vertical, Spacing.sm)
@@ -113,7 +132,7 @@ struct HistoryCalendarView: View {
                 HistoryCognitiveDetailView(id: session.id, ownerKey: ownerKey)
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
-                            Button("完成") { selectedCognitiveSession = nil }
+                            Button(language.text(.historyDone)) { selectedCognitiveSession = nil }
                         }
                     }
             }
@@ -162,8 +181,9 @@ struct HistoryCalendarView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("history.previousMonth")
+            .accessibilityLabel(language.text(.historyPreviousMonth))
             Spacer()
-            Text(vm.monthTitle)
+            Text(monthTitle)
                 .font(.btHeadline)
                 .foregroundStyle(.btText)
                 .accessibilityIdentifier(monthIsUsable ? "history.monthReady" : "history.monthTitle")
@@ -178,6 +198,7 @@ struct HistoryCalendarView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("history.nextMonth")
+            .accessibilityLabel(language.text(.historyNextMonth))
         }
         .padding(.horizontal, Spacing.xl)
         .padding(.top, Spacing.sm)
@@ -188,12 +209,12 @@ struct HistoryCalendarView: View {
     private var calendarCard: some View {
         VStack(spacing: Spacing.md) {
             if !monthIsUsable {
-                Text((vm.readMonthError == nil && !readService.preparationFailed) ? "正在加载日历…" : "日历暂时无法更新，请重试")
+                Text(language.text(vm.readMonthError == nil && !readService.preparationFailed ? .historyCalendarLoading : .historyCalendarFailed))
                     .font(.btCaption)
                     .foregroundStyle(.btTextSecondary)
                     .accessibilityIdentifier("history.calendarStatus")
             } else if usableMonth?.days.isEmpty == true && usableMonth?.availability.unreadableByDay.isEmpty == true {
-                Text("本月暂无记录")
+                Text(language.text(.historyEmptyMonth))
                     .font(.btCaption)
                     .foregroundStyle(.btTextSecondary)
             }
@@ -270,7 +291,7 @@ struct HistoryCalendarView: View {
                 if let marker {
                     // v29 W6：tool 活跃用淡色标记与训练标记区分——工具使用不是训练量、
                     // 不进任何成绩聚合（契约 §5.3）。
-                    Text(marker.label)
+                    Text(markerTitle(marker))
                         .font(.btMicro)
                         .fontWeight(.medium)
                         .foregroundStyle(marker.isToolActivity ? Color.btTextSecondary : .white)
@@ -317,15 +338,15 @@ struct HistoryCalendarView: View {
             if vm.readPageIndex > 0 || vm.readNextCursor != nil {
                 HStack {
                     Button { vm.previousReadPage() } label: {
-                        Text("上一页").frame(minWidth: 80, minHeight: 44).contentShape(Rectangle())
+                        Text(language.text(.historyPreviousPage)).frame(minWidth: 80, minHeight: 44).contentShape(Rectangle())
                     }
                     .disabled(vm.readPageIndex == 0 || !dayIsUsable || vm.readDayLoading)
                     .accessibilityIdentifier("history.previousPage")
                     Spacer()
-                    Text("第 \(vm.readPageIndex + 1) 页").font(.btFootnote).foregroundStyle(.btTextSecondary)
+                    Text(language.historyNumber(.historyPage, vm.readPageIndex + 1)).font(.btFootnote).foregroundStyle(.btTextSecondary)
                     Spacer()
                     Button { vm.nextReadPage() } label: {
-                        Text("下一页").frame(minWidth: 80, minHeight: 44).contentShape(Rectangle())
+                        Text(language.text(.historyNextPage)).frame(minWidth: 80, minHeight: 44).contentShape(Rectangle())
                     }
                     .disabled(vm.readNextCursor == nil || !dayIsUsable || vm.readDayLoading)
                     .accessibilityIdentifier("history.nextPage")
@@ -335,6 +356,9 @@ struct HistoryCalendarView: View {
     }
 
     private var selectedDateTitle: String {
+        if language != .simplified {
+            return vm.selectedDate.formatted(.dateTime.weekday(.wide).year().month(.wide).day().locale(language.historyLocale))
+        }
         let fmt = DateFormatter()
         fmt.locale = Locale(identifier: "zh_CN")
         fmt.dateFormat = "yyyy年M月d日 EEEE"
@@ -347,13 +371,13 @@ struct HistoryCalendarView: View {
             Image(systemName: BTIcon.calendarPlus)
                 .font(.btTitle)
                 .foregroundStyle(.btTextTertiary)
-            Text("还没有训练记录")
+            Text(language.text(.historyEmpty))
                 .font(.btCallout)
                 .foregroundStyle(.btTextSecondary)
             Button {
                 router.switchTab(.training)
             } label: {
-                Text("去开始第一次练球吧")
+                Text(language.text(.historyGetStarted))
                     .font(.btSubheadlineSemibold)
                     .foregroundStyle(.btPrimary)
             }
@@ -370,7 +394,7 @@ struct HistoryCalendarView: View {
                 Image(systemName: BTIcon.moonZzz)
                     .font(.btTitle)
                     .foregroundStyle(.btTextTertiary)
-                Text(unavailableOnSelectedDay > 0 ? "暂无可显示的记录" : "当天无训练记录")
+                Text(language.text(unavailableOnSelectedDay > 0 ? .historyNoReadableRecords : .historyNoSession))
                     .font(.btCallout)
                     .foregroundStyle(.btTextSecondary)
             }

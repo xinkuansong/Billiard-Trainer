@@ -846,11 +846,11 @@ extension DailyLayoutMetrics.Palette {
         guard fits else { return [] }
         let hitHeight = twoRows ? height : max(44, height)
         let rect = CGRect(x: table.midX - targetWidth / 2,
-                          y: table.minY - height / 2 - hitHeight / 2,
+                          y: centerY - hitHeight / 2,
                           width: targetWidth, height: hitHeight)
         var result = [rect]
         if wingWidth > 0 {
-            result.append(CGRect(x: rect.maxX + 4, y: table.minY - height / 2 - rowHeight / 2,
+            result.append(CGRect(x: rect.maxX + 4, y: centerY - rowHeight / 2,
                                  width: wingWidth, height: rowHeight))
         }
         return result

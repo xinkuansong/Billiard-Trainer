@@ -581,6 +581,22 @@ final class BankPracticeTests: XCTestCase {
 
 @MainActor
 extension BankPracticeTests {
+    func testClothStrokeSettlementAndRetry() async throws {
+        let suite = "v83-Bank-clock-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let vm = BankPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: MemoryBankRepository())
+        vm.start(.init(), prepared: try BankQuestionPreparer.prepare(.init(), seed: 31)); vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        vm.setPlaysStroke(true)
+        try await verifyClothStroke(vm, strike: { vm.strike() }, settled: { vm.phase == .result },
+                                    undo: { vm.retry() })
+        XCTAssertEqual(vm.phase, .aiming)
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+    }
+
     func testV79OrdinaryCameraUsesAppliedBallClockAndRetry() async throws {
         let suite = "v79-Bank-clock-" + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

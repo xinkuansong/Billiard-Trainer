@@ -32,7 +32,7 @@ struct SpatialPracticeView: View {
             transparency:Binding(get:{ preferences.snapshot(for:.masseJump)[.transparency] },set:{ preferences.apply(.transparency,value:$0,to:.masseJump) }),
             hides3DAssists:$vm.hidesAssists,velocityRange:vm.velocityRange,instrumentsEnabled:enabled,
             defersStrikeAccessUntilSubmission:false,locksSceneInteraction:detail != nil || confirmation != nil,
-            isAnimating:vm.busy,allowsObservationWhileAnimating:true,paletteEnabled:boardEnabled && !vm.isBreakMode,
+            isAnimating:vm.busy,allowsObservationWhileAnimating:true, allowsClothObservation: !vm.isBreakMode,paletteEnabled:boardEnabled && !vm.isBreakMode,
             showsPlacementHint:vm.message == nil && vm.archiveMessage == nil,allowsPocketSelection:false,
             primaryTitle:vm.busy ? "停止" : (missingCue ? "放回母球" : (vm.isBreakMode ? "开球" : "击球")),
             primaryEnabled:vm.busy || (enabled && (missingCue || vm.canStrike)),

@@ -738,6 +738,18 @@ final class ProContentBoundaryTests: XCTestCase {
             sourceId: "second", sourceTitleSnapshot: "下一课", payloadSnapshot: items[1].payloadSnapshot,
             progressRole: TodayScheduleProgressRole.neutral)
         db.insert(another); another.schedule = schedule
+        try db.save()
+        let committedContext = ModelContext(db.container)
+        committedContext.autosaveEnabled = false
+        for itemID in [paid.scheduleItemID, another.id] {
+            var query = FetchDescriptor<TodayScheduleItem>(predicate: #Predicate { $0.id == itemID })
+            query.includePendingChanges = false
+            let committedItems = try committedContext.fetch(query)
+            XCTAssertEqual(committedItems.count, 1, "Each scheduled item must be committed before starting the writer")
+            let committedItem = try XCTUnwrap(committedItems.first)
+            XCTAssertEqual(committedItem.schedule?.ownerKey, CurrentOwnerContext.shared.ownerKey)
+            XCTAssertEqual(committedItem.state, TodayScheduleItemState.pending)
+        }
         let next = try ScheduledTrainingBlock(item: another)
         let vm = ActiveTrainingViewModel(mode: .scheduledSequence([paid, next]), access: access)
         await vm.loadDrills()
@@ -768,3 +780,273 @@ final class ProContentBoundaryTests: XCTestCase {
         XCTAssertEqual(try db.fetchCount(FetchDescriptor<TrainingSession>()), 0)
     }
 }
+
+
+#if DEBUG
+/// D4: actual Bundle reads/decodes through the arrangement and history consumers.
+/// Each test owns its profiler namespace; no global reset or network fixture is used.
+@MainActor
+final class BundleContentReuseTests: XCTestCase {
+    private let clock = Date(timeIntervalSince1970: 1_788_393_600)
+    private let owner = "guest:d4-content"
+
+    private func readContext(_ probe: String, bypass: Bool = false,
+                             bundle: Bundle = .main, version: String = "bundle") -> BundleContentReadContext {
+        let context = BundleContentReadContext(bundle: bundle, contentVersion: version)
+        context.probeNamespace = probe
+        context.bypassMemoForTesting = bypass
+        return context
+    }
+
+    private func count(_ probe: String, _ event: String = "drill.decode") -> Int {
+        PerformanceProfiler.callCount(for: probe + "." + event)
+    }
+
+    private func makePlan(ids: [String]) throws -> OfficialPlan {
+        let refs: [[String: Any]] = ids.enumerated().map {
+            ["drillId": $0.element, "dose": ["roundsPerFormation": $0.offset % 3 + 1]]
+        }
+        let payload: [String: Any] = ["id": "plan_d4", "nameZh": "冻结计划", "nameEn": "Frozen",
+            "targetLevel": "L0", "estimatedMinutesPerLesson": 75, "isPremium": false,
+            "description": "fixture", "stages": [["id": "stage", "order": 1, "title": "阶段",
+                "goal": "目标", "lessons": [["id": "lesson", "order": 1, "title": "课程",
+                    "summary": "说明", "phases": [["type": "focused", "durationMinutes": 75,
+                        "drills": refs]]]]]]]
+        return try JSONDecoder().decode(OfficialPlan.self, from: JSONSerialization.data(withJSONObject: payload))
+    }
+
+    private func item(_ result: TodayTrainingScheduleService.AddResult) throws -> TodayScheduleItem {
+        switch result { case .added(let item), .alreadyPresent(let item): return item }
+    }
+
+    /// All persisted business fields, except the independently generated row/schedule UUIDs.
+    private func state(_ item: TodayScheduleItem) throws -> NSDictionary {
+        let nilValue = NSNull()
+        let schedule = try XCTUnwrap(item.schedule)
+        return ["order": item.orderIndex, "kind": item.sourceKind, "source": item.sourceId,
+            "parent": item.sourceParentId as Any? ?? nilValue, "title": item.sourceTitleSnapshot,
+            "subtitle": item.sourceSubtitleSnapshot as Any? ?? nilValue,
+            "payloadVersion": item.payloadVersion, "payload": try JSONSerialization.jsonObject(with: item.payloadSnapshot),
+            "role": item.progressRole, "plan": item.planId as Any? ?? nilValue,
+            "lesson": item.lessonId as Any? ?? nilValue, "state": item.state,
+            "started": item.startedAt as Any? ?? nilValue, "completed": item.completedAt as Any? ?? nilValue,
+            "session": item.trainingSessionId as Any? ?? nilValue, "created": item.createdAt,
+            "migration": item.migrationKey as Any? ?? nilValue, "owner": schedule.ownerKey,
+            "day": schedule.localDayKey, "calendar": schedule.calendarIdentifier,
+            "timeZone": schedule.timeZoneIdentifier, "scheduleCreated": schedule.createdAt,
+            "scheduleUpdated": schedule.updatedAt, "archived": schedule.archivedAt as Any? ?? nilValue] as NSDictionary
+    }
+
+    func testOfficialArrangementReusesActualDecodesAndPreservesEveryFrozenField() throws {
+        let indexURL = try XCTUnwrap(Bundle.main.url(forResource: "index", withExtension: "json", subdirectory: "Drills"))
+        let index = try JSONDecoder().decode(DrillIndex.self, from: Data(contentsOf: indexURL))
+        let ids = Array(index.allDrillIds.sorted().prefix(12))
+        XCTAssertEqual(ids.count, 12)
+        let plan = try makePlan(ids: (0..<60).map { ids[$0 % ids.count] })
+        var results: [NSDictionary] = []
+        var decisions: [[Bool]] = []
+        for bypass in [true, false] {
+            let store = ModelContainerFactory.makeInMemoryContainer()
+            let db = store.mainContext
+            let active = UserActivePlan(planId: plan.id, ownerKey: owner)
+            active.currentLessonId = "lesson"; active.status = "active"
+            db.insert(active); try db.save()
+            let probe = "D4.official." + UUID().uuidString
+            var flags: [Bool] = []; var contexts = 0
+            let service = TodayTrainingScheduleService(context: db, now: { self.clock },
+                timeZone: TimeZone(secondsFromGMT: 0)!, access: .bundled(decision: { flags.append($0); return .allowed }),
+                makeContentReadContext: { contexts += 1; return self.readContext(probe, bypass: bypass) })
+            let added = try service.addOfficialLessons(plan: plan, lessonIDs: ["lesson"], activePlan: active)
+            results.append(try state(try item(XCTUnwrap(added.first))))
+            decisions.append(flags)
+            XCTAssertEqual(count(probe), bypass ? 120 : 12)
+            XCTAssertEqual(count(probe, "drill.read"), bypass ? 120 : 12)
+            XCTAssertEqual(contexts, 1)
+            let prior = count(probe)
+            _ = try service.addOfficialLessons(plan: plan, lessonIDs: ["lesson"], activePlan: active)
+            XCTAssertEqual(count(probe) - prior, bypass ? 60 : 12, "a new operation cannot reuse prior content")
+            XCTAssertEqual(contexts, 2)
+            XCTAssertEqual(try db.fetchCount(FetchDescriptor<TodayScheduleItem>()), 1)
+            let proof: [String: Any] = ["memoBypassed": bypass, "references": 60, "uniqueIDs": ids.count,
+                "firstOperationDecodes": prior, "secondOperationDecodes": count(probe) - prior,
+                "totalReads": count(probe, "drill.read"), "transactionContexts": contexts,
+                "rows": try db.fetchCount(FetchDescriptor<TodayScheduleItem>())]
+            let attachment = XCTAttachment(data: try JSONSerialization.data(withJSONObject: proof, options: [.sortedKeys]),
+                                          uniformTypeIdentifier: "public.json")
+            attachment.name = "D4-official-real-decodes-\(bypass ? "uncached" : "memoized")"
+            attachment.lifetime = .keepAlways; add(attachment)
+        }
+        XCTAssertEqual(results[0], results[1]); XCTAssertEqual(decisions[0], decisions[1])
+        XCTAssertEqual(decisions[0].count, 2, "plan then aggregate drill decision")
+        let changed = results[1].mutableCopy() as! NSMutableDictionary
+        changed["role"] = "wrong-role"
+        XCTAssertNotEqual(results[0], changed, "negative control: comparator must reject changed state")
+        let payload = try XCTUnwrap(results[1]["payload"] as? NSDictionary)
+        let changedPayload = payload.mutableCopy() as! NSMutableDictionary
+        changedPayload["requiresPremium"] = true
+        changed["role"] = results[1]["role"]; changed["payload"] = changedPayload
+        XCTAssertNotEqual(results[0], changed, "negative control: comparator includes nested frozen fields")
+    }
+
+    func testTemplateAndLibraryKeepDifferentDoseOrderAndExplicitAccess() throws {
+        var results: [[NSDictionary]] = []
+        let templateID = UUID()
+        for bypass in [true, false] {
+            let store = ModelContainerFactory.makeInMemoryContainer(); let db = store.mainContext
+            let probe = "D4.template." + UUID().uuidString
+            let service = TodayTrainingScheduleService(context: db, now: { self.clock }, timeZone: TimeZone(secondsFromGMT: 0)!,
+                access: .bundled(decision: { _ in .allowed }),
+                makeContentReadContext: { self.readContext(probe, bypass: bypass) })
+            let template = CustomPlan(name: "冻结模版", sessionsPerWeek: 1, ownerKey: owner)
+            template.id = templateID
+            template.drills = [CustomPlanDrill(drillId: "drill_c001", drillNameZh: "旧名B", roundsPerFormation: 3, order: 1),
+                               CustomPlanDrill(drillId: "drill_c001", drillNameZh: "旧名A", roundsPerFormation: 1, order: 0)]
+            db.insert(template); try db.save()
+            let t = try item(service.addTemplate(template))
+            XCTAssertEqual(count(probe), bypass ? 4 : 1)
+            let l = try item(service.addLibraryDrill(id: "drill_c001", title: "冻结动作名", ownerKey: owner, roundsPerFormation: 2))
+            XCTAssertEqual(count(probe), bypass ? 6 : 2)
+            results.append([try state(t), try state(l)])
+        }
+        XCTAssertEqual(results[0], results[1])
+        let store = ModelContainerFactory.makeInMemoryContainer(); var ids: [String] = []
+        var custom = ProContentAccess.live
+        custom.decision = { _ in .allowed }
+        custom.drillRequirement = { ids.append($0); return false }
+        let service = TodayTrainingScheduleService(context: store.mainContext, access: custom)
+        let synthetic = try item(service.addLibraryDrill(id: "synthetic-d4", title: "自定义", ownerKey: owner))
+        XCTAssertEqual(ids, ["synthetic-d4"])
+        let frozen = try JSONDecoder().decode(ScheduledLibraryDrillPayload.self, from: synthetic.payloadSnapshot)
+        XCTAssertEqual(frozen.resolvedDrill?.name, "自定义")
+        XCTAssertNil(frozen.resolvedDrill?.requiresPremium)
+    }
+
+    func testEntitlementsAreRecheckedAndDenialDoesNotCreateSchedule() throws {
+        let store = ModelContainerFactory.makeInMemoryContainer(); let db = store.mainContext
+        var decision: ProAccessPolicy.Decision = .checkingEntitlements; var calls = 0
+        var liveAccess = ProContentAccess.live
+        liveAccess.decision = { _ in calls += 1; return decision }
+        let service = TodayTrainingScheduleService(context: db, access: liveAccess)
+        for (value, error) in [(ProAccessPolicy.Decision.checkingEntitlements, ProContentAccess.Failure.checking),
+                               (.requiresLogin, .loginRequired), (.requiresPro, .proRequired)] {
+            decision = value
+            XCTAssertThrowsError(try service.addLibraryDrill(id: "drill_c001", title: "动作", ownerKey: owner)) {
+                XCTAssertEqual($0 as? ProContentAccess.Failure, error)
+            }
+            XCTAssertEqual(try db.fetchCount(FetchDescriptor<TodayTrainingSchedule>()), 0)
+            XCTAssertEqual(try db.fetchCount(FetchDescriptor<TodayScheduleItem>()), 0)
+            XCTAssertFalse(db.hasChanges)
+        }
+        decision = .allowed
+        _ = try service.addLibraryDrill(id: "drill_c001", title: "动作", ownerKey: owner)
+        decision = .requiresPro
+        XCTAssertThrowsError(try service.addLibraryDrill(id: "drill_c001", title: "动作", ownerKey: owner))
+        XCTAssertEqual(calls, 5, "unfinished dedup cannot bypass the current access decision")
+        XCTAssertEqual(try db.fetchCount(FetchDescriptor<TodayScheduleItem>()), 1)
+    }
+
+    private func temporaryBundle(_ data: Data) throws -> (URL, Bundle, URL) {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("D4-\(UUID()).bundle")
+        let category = try XCTUnwrap(DrillContentService.bundledResource(id: "drill_c001")).url.deletingLastPathComponent().lastPathComponent
+        let directory = root.appendingPathComponent("Drills/" + category)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let info: [String: Any] = ["CFBundleIdentifier": "tests.d4." + UUID().uuidString, "CFBundleVersion": "1", "CFBundlePackageType": "BNDL"]
+        try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0).write(to: root.appendingPathComponent("Info.plist"))
+        let file = directory.appendingPathComponent("drill_c001.json"); try data.write(to: file)
+        return (root, try XCTUnwrap(Bundle(url: root)), file)
+    }
+
+    func testFailedRealDecodeIsNotMemoizedAndMissingContentNeverBecomesFree() throws {
+        let (root, bundle, file) = try temporaryBundle(Data("bad JSON".utf8))
+        defer { try? FileManager.default.removeItem(at: root) }
+        let probe = "D4.failure." + UUID().uuidString
+        let content = readContext(probe, bundle: bundle)
+        XCTAssertNil(content.drill("drill_c001")); XCTAssertNil(content.drill("drill_c001"))
+        XCTAssertEqual(count(probe), 2)
+        let source = try XCTUnwrap(DrillContentService.bundledResource(id: "drill_c001"))
+        try Data(contentsOf: source.url).write(to: file, options: .atomic)
+        XCTAssertNotNil(content.drill("drill_c001")); XCTAssertNotNil(content.drill("drill_c001"))
+        XCTAssertEqual(count(probe), 3)
+        let store = ModelContainerFactory.makeInMemoryContainer()
+        let service = TodayTrainingScheduleService(context: store.mainContext,
+            access: .bundled(decision: { _ in XCTFail("missing content must fail before decision"); return .allowed }))
+        XCTAssertThrowsError(try service.addLibraryDrill(id: "missing-d4", title: "无内容", ownerKey: owner)) {
+            XCTAssertEqual($0 as? ProContentAccess.Failure, .unavailable)
+        }
+        XCTAssertEqual(try store.mainContext.fetchCount(FetchDescriptor<TodayTrainingSchedule>()), 0)
+    }
+
+    func testHistoryMemoIncludesFullSourceIdentityAndContentVersion() throws {
+        let probe = "D4.history." + UUID().uuidString
+        var version = "v1"
+        let resolver = TrainingSourceExistenceResolver(makeContentReadContext: { self.readContext(probe, version: version) })
+        let original = TrainingSourceIdentity(ownerKey: owner, sessionID: UUID(), kind: TodayScheduleSourceKind.libraryDrill,
+            parentID: nil, sourceID: "drill_c001", lessonID: nil)
+        for _ in 0..<11 { XCTAssertTrue(resolver.exists(original, templateExists: { _ in XCTFail(); return false })) }
+        XCTAssertEqual(count(probe), 1)
+        var changes: [TrainingSourceIdentity] = []
+        var value = original; value.ownerKey = "account:other"; changes.append(value)
+        value = original; value.sessionID = UUID(); changes.append(value)
+        value = original; value.parentID = "changed"; changes.append(value)
+        value = original; value.lessonID = "changed"; changes.append(value)
+        let alternateID = "drill_c003"
+        XCTAssertNotNil(DrillContentService.bundledResource(id: alternateID), "Identity invalidation needs an existing second resource")
+        value = original; value.sourceID = alternateID; changes.append(value)
+        for changed in changes { XCTAssertTrue(resolver.exists(changed, templateExists: { _ in false })) }
+        XCTAssertEqual(count(probe), 6)
+        XCTAssertTrue(resolver.exists(original, templateExists: { _ in false }))
+        version = "v2"
+        XCTAssertTrue(resolver.exists(original, templateExists: { _ in false }))
+        XCTAssertEqual(count(probe), 8)
+        let plan = try XCTUnwrap(PlanContentService.decodePlanFromBundle(id: "plan_beginner"))
+        let official = TrainingSourceIdentity(ownerKey: owner, sessionID: original.sessionID,
+            kind: TodayScheduleSourceKind.officialLesson, parentID: plan.id, sourceID: plan.lessons[0].id, lessonID: nil)
+        XCTAssertTrue(resolver.exists(official, templateExists: { _ in false }))
+        XCTAssertTrue(resolver.exists(official, templateExists: { _ in false }))
+        XCTAssertEqual(count(probe, "plan.decode"), 1)
+        var unknownLesson = official; unknownLesson.lessonID = "missing-lesson"
+        XCTAssertFalse(resolver.exists(unknownLesson, templateExists: { _ in false }))
+        XCTAssertEqual(count(probe, "plan.decode"), 2)
+        let reference = TrainingSourceExistenceResolver(makeContentReadContext: { self.readContext(probe) })
+        reference.bypassMemoForTesting = true
+        let before = count(probe)
+        for _ in 0..<11 { XCTAssertTrue(reference.exists(original, templateExists: { _ in false })) }
+        XCTAssertEqual(count(probe) - before, 11)
+    }
+
+    func testHistoryFailureRetriesAndTemplatesAlwaysReadCurrentOwner() throws {
+        let (root, bundle, file) = try temporaryBundle(Data("bad JSON".utf8))
+        defer { try? FileManager.default.removeItem(at: root) }
+        let probe = "D4.historyFailure." + UUID().uuidString
+        let resolver = TrainingSourceExistenceResolver(makeContentReadContext: { self.readContext(probe, bundle: bundle) })
+        var source = TrainingSourceIdentity(ownerKey: owner, sessionID: UUID(), kind: TodayScheduleSourceKind.libraryDrill,
+            parentID: nil, sourceID: "drill_c001", lessonID: nil)
+        XCTAssertFalse(resolver.exists(source, templateExists: { _ in false }))
+        XCTAssertFalse(resolver.exists(source, templateExists: { _ in false }))
+        XCTAssertEqual(count(probe), 2)
+        let original = try XCTUnwrap(DrillContentService.bundledResource(id: "drill_c001"))
+        try Data(contentsOf: original.url).write(to: file, options: .atomic)
+        XCTAssertTrue(resolver.exists(source, templateExists: { _ in false }))
+        XCTAssertEqual(count(probe), 3)
+        let store = ModelContainerFactory.makeInMemoryContainer(); let db = store.mainContext
+        let template = CustomPlan(name: "冻结模版", sessionsPerWeek: 1, ownerKey: owner)
+        db.insert(template); try db.save()
+        source.kind = TodayScheduleSourceKind.template; source.sourceID = template.id.uuidString
+        var queries = 0
+        func exists(_ identity: TrainingSourceIdentity) -> Bool {
+            resolver.exists(identity) { id in
+                queries += 1
+                let ownerKey = identity.ownerKey
+                return ((try? db.fetchCount(FetchDescriptor<CustomPlan>(predicate: #Predicate {
+                    $0.ownerKey == ownerKey && $0.id == id
+                }))) ?? 0) > 0
+            }
+        }
+        XCTAssertTrue(exists(source)); XCTAssertTrue(exists(source))
+        var other = source; other.ownerKey = "account:other"; XCTAssertFalse(exists(other))
+        db.delete(template); try db.save(); XCTAssertFalse(exists(source))
+        XCTAssertEqual(queries, 4)
+        XCTAssertEqual(count(probe), 3, "mutable template checks cannot read or reuse Bundle facts")
+    }
+}
+#endif

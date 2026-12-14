@@ -8,6 +8,7 @@ struct SettingsView: View {
     }
 
     let page: Page
+    @Environment(\.cueLanguage) private var language
 
     init(page: Page = .general) {
         self.page = page
@@ -18,6 +19,8 @@ struct SettingsView: View {
     @State private var transparencyDraft = 0.5
     @State private var editingTransparency = false
     @State private var bindingMethod: MobileLoginMethod?
+    @State private var wechat: WeChatLoginAvailability = .unconfigured
+    @Environment(\.scenePhase) private var scenePhase
     @State private var bindingTask: Task<Void, Never>?
     @State private var bindingError: String?
     @EnvironmentObject private var authState: AuthState
@@ -67,7 +70,7 @@ struct SettingsView: View {
             .accessibilityIdentifier(page == .general ? "settings.content" : page == .data ? "settings.data.content" : "settings.account.content")
             .accessibilityValue(colorScheme == .dark ? "dark" : "light")
         }
-        .navigationTitle(page.rawValue)
+        .navigationTitle(pageTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
         .task {
@@ -109,23 +112,23 @@ struct SettingsView: View {
             Text("将清除所有缓存数据（\(cacheSize)），不会影响训练记录。")
         }
         .confirmationDialog(
-            "注销账号",
+            language.text(.accountDelete),
             isPresented: $showDeleteConfirmation,
             titleVisibility: .visible
         ) {
-            Button("取消", role: .cancel) {}
-            Button("确认注销", role: .destructive) { deleteAccount() }
+            Button(language.text(.accountCancel), role: .cancel) {}
+            Button(language.text(.accountDeleteConfirm), role: .destructive) { deleteAccount() }
         } message: {
-            Text("将永久删除你的账号和云端数据，本地数据保留。此操作不可撤销。")
+            Text(language.text(.accountDeleteWarning))
         }
-        .alert("注销失败", isPresented: Binding(
+        .alert(language.text(.accountDeleteFailed), isPresented: Binding(
             get: { showDeleteErrorAlert },
             set: { if !$0 { dismissDeleteError() } }
         )) {
-            Button("重试") { deleteAccount() }
-            Button("取消", role: .cancel) { dismissDeleteError() }
+            Button(language.text(.accountRetry)) { deleteAccount() }
+            Button(language.text(.accountCancel), role: .cancel) { dismissDeleteError() }
         } message: {
-            Text(deleteErrorMessage ?? "网络问题，请稍后重试。")
+            Text(deleteErrorMessage ?? language.text(.accountDeleteRetry))
         }
         .overlay {
             if isDeletingAccount {
@@ -134,7 +137,7 @@ struct SettingsView: View {
                     VStack(spacing: Spacing.md) {
                         ProgressView()
                             .tint(.btPrimary)
-                        Text("正在注销…")
+                        Text(language.text(.accountDeleting))
                             .font(.btCallout)
                             .foregroundStyle(.btText)
                     }
@@ -147,25 +150,59 @@ struct SettingsView: View {
         }
     }
 
+    private var pageTitle: String {
+        switch page {
+        case .general: language.text(.general)
+        case .account: language.text(.accountSecurity)
+        case .data: page.rawValue
+        }
+    }
+
     // MARK: - Appearance
 
     private var displaySection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            sectionHeading("显示")
+            sectionHeading(language.text(.display))
             VStack(alignment: .leading, spacing: 0) {
+                #if DEBUG
+                NavigationLink {
+                    CueLanguageSettingsView()
+                } label: {
+                    HStack(spacing: Spacing.sm) {
+                        Image(systemName: "globe").foregroundStyle(.btPrimary)
+                        Text(language.text(.language)).foregroundStyle(.btText)
+                        Spacer()
+                        Text(language.nativeName).foregroundStyle(.btTextSecondary)
+                        Image(systemName: "chevron.right").foregroundStyle(.btTextSecondary)
+                            .accessibilityHidden(true)
+                    }
+                    .font(.btBody)
+                    .padding(Spacing.lg)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("settings.language")
+                equipmentDivider
+                #endif
                 VStack(alignment: .leading, spacing: Spacing.md) {
-                    Text("外观").font(.btBody).foregroundStyle(.btText)
+                    Text(language.text(.appearance)).font(.btBody).foregroundStyle(.btText)
                     BTTogglePillGroup(options: AppearanceMode.allCases,
-                                      selected: $prefs.appearanceMode) { $0.displayName }
+                                      selected: $prefs.appearanceMode) { mode in
+                        switch mode {
+                        case .system: language.text(.automatic)
+                        case .light: language.text(.light)
+                        case .dark: language.text(.dark)
+                        }
+                    }
                 }
                 .padding(Spacing.lg)
                 equipmentDivider
                 VStack(alignment: .leading, spacing: Spacing.md) {
-                    Text("帧率").font(.btBody).foregroundStyle(.btText)
+                    Text(language.text(.frameRate)).font(.btBody).foregroundStyle(.btText)
                     BTTogglePillGroup(options: RenderFrameRate.allCases,
-                                      selected: $prefs.renderFrameRate) { $0.displayName }
+                                      selected: $prefs.renderFrameRate) { language.frameRate($0.rawValue) }
                         .accessibilityIdentifier("settings.frameRate")
-                    Text("用于球桌画面，默认 60 帧。更高帧率更流畅，也更耗电；实际表现受设备与运行状态影响。")
+                    Text(language.text(.frameHelp))
                         .font(.btFootnote)
                         .foregroundStyle(.btTextSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -528,10 +565,19 @@ struct SettingsView: View {
 
     private var accountSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("账号安全")
+            Text(language.text(.accountSecurity))
                 .font(.btSubheadlineMedium)
                 .foregroundStyle(.btTextSecondary)
                 .padding(.leading, Spacing.xs)
+
+            if authState.currentUser?.linkedProviders == [.wechat] {
+                Text(language.text(.accountAppleTip))
+                    .font(.btLoginSecondary)
+                    .foregroundStyle(.btTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Spacing.xs)
+                    .accessibilityIdentifier("settings.bind.appleTip")
+            }
 
             VStack(spacing: 0) {
                 ForEach(MobileLoginMethod.allCases) { method in
@@ -539,16 +585,16 @@ struct SettingsView: View {
                     Button {
                         bind(method)
                     } label: {
-                        settingsRow(title: method.title + "登录",
-                                    detail: linked ? "已绑定" : bindingDetail(method))
+                        settingsRow(title: language.text(method == .apple ? .accountApple : .accountWeChat),
+                                    detail: linked ? language.text(.accountLinked) : bindingDetail(method))
                     }
                     .buttonStyle(.plain)
-                    .disabled(linked || !method.available || bindingMethod != nil || isDeletingAccount)
+                    .disabled(linked || (method == .wechat && wechat != .available) || bindingMethod != nil || isDeletingAccount)
                     .accessibilityIdentifier("settings.bind." + method.rawValue)
                     Divider()
                 }
                 if bindingMethod == .wechat {
-                    Button("取消授权") { bindingTask?.cancel() }
+                    Button(language.text(.loginCancelAuthorization)) { bindingTask?.cancel() }
                         .buttonStyle(.plain)
                         .foregroundStyle(.tint)
                 }
@@ -563,8 +609,8 @@ struct SettingsView: View {
                     showDeleteConfirmation = true
                 } label: {
                     settingsRow(
-                        title: "注销账号",
-                        detail: isDeletingAccount ? "处理中…" : nil,
+                        title: language.text(.accountDelete),
+                        detail: isDeletingAccount ? language.text(.accountDeleting) : nil,
                         detailColor: .btDestructive,
                         titleColor: .btDestructive
                     )
@@ -575,11 +621,19 @@ struct SettingsView: View {
             .background(Color.btBGSecondary)
             .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
         }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { wechat = .current }
+        }
     }
 
     private func bindingDetail(_ method: MobileLoginMethod) -> String {
-        if bindingMethod == method { return "授权中…" }
-        return method.available ? "绑定" : "暂未开放"
+        if bindingMethod == method { return language.text(.accountAuthorizing) }
+        if method == .apple { return language.text(.accountLink) }
+        switch wechat {
+        case .available: return language.text(.accountLink)
+        case .notInstalled: return language.text(.accountNoWeChat)
+        case .unconfigured: return language.text(.accountUnavailable)
+        }
     }
 
     private func bind(_ method: MobileLoginMethod) {
@@ -680,7 +734,7 @@ struct SettingsView: View {
                 }
                 if !notices.isEmpty { authState.errorMessage = notices.joined(separator: "\n") }
             } catch {
-                deleteErrorMessage = "注销失败，请检查网络后重试。"
+                deleteErrorMessage = language.text(.accountDeleteRetry)
                 isDeletingAccount = false
                 showDeleteErrorAlert = true
             }
@@ -728,3 +782,101 @@ struct SettingsView: View {
             .environmentObject(AvatarStore.shared)
     }
 }
+
+#if DEBUG
+/// The native back label (including its spoken name) can retain the title at push time.
+/// Update only the native back item while this language picker owns it.
+private struct LanguageBackTitle: UIViewControllerRepresentable {
+    let title: String
+
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+
+    func updateUIViewController(_ controller: Controller, context: Context) {
+        controller.localizedTitle = title
+    }
+
+    final class Controller: UIViewController {
+        private weak var item: UINavigationItem?
+        private var originalBackItem: UIBarButtonItem?
+        private var localizedBackItem: UIBarButtonItem?
+        var localizedTitle = "" {
+            didSet { if oldValue != localizedTitle { refresh() } }
+        }
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let previous = navigationController?.navigationBar.backItem else { return }
+            item = previous
+            originalBackItem = previous.backBarButtonItem
+            refresh()
+        }
+
+        private func refresh() {
+            guard let item else { return }
+            item.title = localizedTitle
+            if #available(iOS 26, *) {
+                // The icon-only back control caches its spoken label separately.
+                // Supply a native back item, leaving the system pop action intact.
+                let back = UIBarButtonItem(title: "", style: .plain, target: nil, action: nil)
+                back.accessibilityLabel = localizedTitle
+                localizedBackItem = back
+                item.backBarButtonItem = back
+            }
+        }
+
+        override func viewDidDisappear(_ animated: Bool) {
+            super.viewDidDisappear(animated)
+            if let localizedBackItem, item?.backBarButtonItem === localizedBackItem {
+                item?.backBarButtonItem = originalBackItem
+            }
+            localizedBackItem = nil
+            originalBackItem = nil
+            item = nil
+        }
+    }
+}
+
+private struct CueLanguageSettingsView: View {
+    @Environment(\.cueLanguage) private var language
+    @AppStorage(CueLanguage.preferenceKey) private var selection = CueLanguage.system
+
+    var body: some View {
+        List {
+            Section {
+                option(CueLanguage.system, title: language.text(.automatic))
+                ForEach(CueLanguage.allCases.filter(CueLanguage.available.contains), id: \.self) { choice in
+                    option(choice.rawValue, title: choice.nativeName)
+                }
+            } footer: {
+                Text(language.text(.preview))
+            }
+        }
+        .navigationTitle(language.text(.language))
+        .navigationBarTitleDisplayMode(.inline)
+        .accessibilityIdentifier("settings.language.options")
+        .background {
+            LanguageBackTitle(title: language.text(.general))
+                .frame(width: 0, height: 0)
+        }
+    }
+
+    private func option(_ value: String, title: String) -> some View {
+        let selected = selection == value || (value == CueLanguage.system && CueLanguage(rawValue: selection) == nil)
+        return Button {
+            selection = value
+        } label: {
+            HStack {
+                Text(title).foregroundStyle(.btText)
+                Spacer()
+                if selected {
+                    Image(systemName: "checkmark").foregroundStyle(.btPrimary).accessibilityHidden(true)
+                }
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .accessibilityIdentifier("settings.language." + value)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+#endif

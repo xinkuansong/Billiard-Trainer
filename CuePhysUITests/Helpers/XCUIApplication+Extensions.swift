@@ -1,6 +1,20 @@
 import XCTest
 
 extension XCUIApplication {
+    /// Simplified Chinese smoke tests distinguish a queued lesson from one already in progress.
+    func trainingHomeStatus(_ labels: [String]) -> XCUIElement {
+        descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == %@ AND label IN %@", "trainingHome.slogan", labels
+        )).firstMatch
+    }
+
+    var trainingHomePrimaryActions: XCUIElementQuery {
+        buttons.matching(NSPredicate(
+            format: "(identifier == %@ AND label IN %@) OR (identifier == %@ AND label == %@)",
+            "trainingHome.startTraining", ["开始训练", "继续"], "trainingHome.freeTraining", "自由训练"
+        ))
+    }
+
 
     /// Window tests restore the real iPad window, including across app relaunches.
     /// A floating window keeps its aspect ratio when the device rotates.

@@ -23,7 +23,13 @@ final class DailyAdaptivePanelUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         let env = ProcessInfo.processInfo.environment
-        let path = env["DAILY_ADAPTIVITY_DIR"] ?? env["TEST_RUNNER_DAILY_ADAPTIVITY_DIR"]
+        var path = env["DAILY_ADAPTIVITY_DIR"] ?? env["TEST_RUNNER_DAILY_ADAPTIVITY_DIR"]
+        if path == nil && name.contains("testW14PadCloth") {
+            // The queue collects xcresult attachments. Scope auxiliary diagnostics to this case.
+            let temporary = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            path = temporary.path
+            addTeardownBlock { try FileManager.default.removeItem(at: temporary) }
+        }
         output = URL(fileURLWithPath: try XCTUnwrap(path,
             "Inject DAILY_ADAPTIVITY_DIR; lifecycle evidence has no legacy output fallback"))
             .appendingPathComponent(name.replacingOccurrences(of: "/", with: "_"), isDirectory: true)
@@ -1586,8 +1592,25 @@ extension DailyAdaptivePanelUITests {
         }
         let board = try p01Balls(app)
         let renderer = try p01Scene(app)["rendererID"] as? String
+        let anchor = try p01Scene(app)["cloth"] as? [Double]
+        func checkObservation(_ step: String) throws {
+            guard prefix == "w14" else { return }
+            let scene = try p01Scene(app)
+            let expected = try XCTUnwrap(anchor)
+            XCTAssertEqual(scene["rendererID"] as? String, try XCTUnwrap(renderer))
+            XCTAssertEqual(scene["cloth"] as? [Double], expected)
+            let projection = try XCTUnwrap(scene["virtualCue"] as? [Double])
+            XCTAssertEqual(projection[0], 0.50, accuracy: 0.003)
+            XCTAssertEqual(projection[1], 0.67, accuracy: 0.003)
+            let stage = element(app, "table.scene").frame
+            print("W14 resize", step, app.windows.firstMatch.frame, stage,
+                  app.buttons["dailyClearance.strike"].frame, expected, projection)
+            let probe = XCTAttachment(string: element(app, "table.scene").value as? String ?? "")
+            probe.name = "pad-" + step + "-world"; probe.lifetime = .keepAlways; add(probe)
+        }
         let originalStrike = app.buttons["dailyClearance.strike"].frame
         let originalStage = element(app, "table.scene").frame
+        try checkObservation("full")
         try capture(app, prefix + "-window-full")
         let origin = app.coordinate(withNormalizedOffset: .zero)
         origin.withOffset(.init(dx: original.width - 7, dy: original.height - 7)).press(forDuration: 0.5,
@@ -1597,6 +1620,8 @@ extension DailyAdaptivePanelUITests {
         }, object: nil)], timeout: 8), .completed, "Real system window must resize")
         _ = try state(app)
         assertP01BallsEqual(try p01Balls(app), board)
+        waitForStableGeometry()
+        try checkObservation("small")
         try capture(app, prefix + "-window-small", extraIDs: ["dailyLayout.limited", "dailyLayout.limitedBack"])
         if element(app, "dailyLayout.limited").exists {
             XCTAssertTrue(app.buttons["dailyLayout.limitedBack"].isHittable)
@@ -1613,11 +1638,24 @@ extension DailyAdaptivePanelUITests {
         }, object: nil)], timeout: 8), .completed)
         _ = try state(app)
         waitForStableGeometry()
+        try checkObservation("restored")
         try capture(app, prefix + "-window-restored")
         XCTAssertFalse(element(app, "dailyLayout.limited").exists)
         XCTAssertTrue(app.buttons["dailyClearance.strike"].isHittable)
         XCTAssertEqual(app.buttons["dailyClearance.strike"].frame.minX, originalStrike.minX, accuracy: 1)
-        if prefix == "daily" {
+        if prefix == "w14" {
+            let restoredStage = element(app, "table.scene").frame
+            let restoredStrike = app.buttons["dailyClearance.strike"].frame
+            XCTAssertEqual(restoredStage.width, originalStage.width, accuracy: 1)
+            XCTAssertEqual(restoredStage.maxY, originalStage.maxY, accuracy: 1)
+            XCTAssertTrue(restoredStage.contains(restoredStrike))
+            XCTAssertEqual(restoredStrike.size, originalStrike.size)
+            // Maximizing may introduce a title bar. Compare vertical positions
+            // only with identical content bounds (also checked at camera reset).
+            if restoredStage.size == originalStage.size {
+                XCTAssertEqual(restoredStrike.minY, originalStrike.minY, accuracy: 1)
+            }
+        } else if prefix == "daily" {
             // Full-screen entry and a maximized floating window have different
             // system chrome/insets. Default controls track the actual stage;
             // equal window bounds do not imply equal content bounds.
@@ -1629,6 +1667,70 @@ extension DailyAdaptivePanelUITests {
         }
         XCTAssertEqual(try p01Scene(app)["rendererID"] as? String, renderer)
         assertP01BallsEqual(try p01Balls(app), board)
+    }
+
+    func testP01ClothOrbitAndThirdPersonReset() throws {
+        let app = try launchP01(requiresLandscape: false)
+        defer { app.terminate() }
+        let original = try p01Balls(app)
+        p01More(app)
+        app.buttons["freeplay.cameraMode"].tap()
+        waitValue(app.buttons["freeplay.cameraMode"], "3D")
+        p01CloseMenu(app)
+        let third = app.buttons["shotCamera.thirdPerson"]
+        third.tap()
+        let scene = element(app, "table.scene")
+        func waitCloth(_ active: Bool) throws {
+            let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard let data = try? self.p01Scene(app) else { return false }
+                return data["clothMoving"] as? Bool == false && (data["cloth"] != nil) == active
+            }, object: nil)
+            let result = XCTWaiter.wait(for: [ready], timeout: 10)
+            let status = try p01Scene(app)
+            print("v83", status.filter { ["cloth", "clothTap", "virtualCue", "clothMoving"].contains($0.key) })
+            XCTAssertEqual(result, .completed)
+        }
+        try waitCloth(false)
+        let real = try p01Scene(app)
+        try capture(app, "cloth-0-real")
+        let touch = scene.coordinate(withNormalizedOffset: .init(dx: 0.36, dy: 0.57))
+        touch.tap()
+        try waitCloth(true)
+        try capture(app, "cloth-1-virtual")
+        let state = try p01Scene(app)
+        let initialDirection = try clothHeading(real["camera"] as? [Double])
+        let firstDirection = try clothHeading(state["camera"] as? [Double])
+        XCTAssertEqual(firstDirection.x, initialDirection.x, accuracy: 0.0001)
+        XCTAssertEqual(firstDirection.y, initialDirection.y, accuracy: 0.0001)
+        let projected = try XCTUnwrap(state["virtualCue"] as? [Double])
+        XCTAssertEqual(projected[0], 0.5, accuracy: 0.003)
+        XCTAssertEqual(projected[1], 0.67, accuracy: 0.003)
+        let gap = try XCTUnwrap((state["cloth"] as? [Double])?.last)
+        touch.press(forDuration: 0.1, thenDragTo: touch.withOffset(.init(dx: 95, dy: 0)))
+        try waitCloth(true)
+        let rotated = try p01Scene(app)
+        XCTAssertNotEqual(rotated["camera"] as? [Double], state["camera"] as? [Double])
+        XCTAssertEqual((rotated["cloth"] as? [Double])?.last, gap)
+        try capture(app, "cloth-2-rotated")
+        let direction = try clothHeading(rotated["camera"] as? [Double])
+        XCTAssertGreaterThan(hypot(direction.x - initialDirection.x, direction.y - initialDirection.y), 0.02)
+        scene.coordinate(withNormalizedOffset: .init(dx: 0.46, dy: 0.70)).tap()
+        try waitCloth(true)
+        let adjusted = try p01Scene(app)
+        let cloth = try XCTUnwrap(adjusted["cloth"] as? [Double])
+        XCTAssertNotEqual(cloth, rotated["cloth"] as? [Double])
+        XCTAssertEqual(cloth.last, gap)
+        let finalDirection = try clothHeading(adjusted["camera"] as? [Double])
+        XCTAssertEqual(finalDirection.x, direction.x, accuracy: 0.0001)
+        XCTAssertEqual(finalDirection.y, direction.y, accuracy: 0.0001)
+        let cue = try XCTUnwrap(adjusted["virtualCue"] as? [Double])
+        XCTAssertEqual(cue[0], 0.5, accuracy: 0.003)
+        XCTAssertEqual(cue[1], 0.67, accuracy: 0.003)
+        try capture(app, "cloth-2b-adjusted")
+        third.tap()
+        try waitCloth(false)
+        try capture(app, "cloth-3-reset")
+        assertP01BallsEqual(try p01Balls(app), original)
     }
 
     func testP01C56TemplateMenusAndCameras() throws {
@@ -3069,4 +3171,73 @@ final class CameraV67LegacyIsolationUITests: XCTestCase {
     }
     func testCustomComposerKeepsLegacyCamera() throws { try verify("-dailyInteraction.sharedPage=composer","v67-legacy-custom") }
     func testActionTryoutKeepsLegacyCamera() throws { try verify("-deeplink.tryout=drill_c042","v67-legacy-tryout") }
+}
+
+/// Project the scene camera's local −Z onto the cloth, independent of pitch.
+func clothHeading(_ transform: [Double]?) throws -> SIMD2<Double> {
+    let matrix = try XCTUnwrap(transform)
+    guard matrix.count == 12 else { throw NSError(domain: "CameraProbe", code: 1) }
+    let length = hypot(matrix[6], matrix[8])
+    XCTAssertGreaterThan(length, 0.000001)
+    return SIMD2(-matrix[6], -matrix[8]) / length
+}
+
+extension DailyAdaptivePanelUITests {
+    func testW14PadClothRotation() throws {
+        let app = try launchP01(requiresLandscape: false)
+        defer { app.terminate() }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        p01More(app)
+        let mode = app.buttons["freeplay.cameraMode"]
+        if mode.value as? String != "3D" { mode.tap() }
+        waitValue(mode, "3D")
+        p01CloseMenu(app)
+        try verifyW14Observation(app, "pad-landscape", reset: false)
+        let scene = try p01Scene(app)
+        let cloth = try XCTUnwrap(scene["cloth"] as? [Double])
+        let board = try p01Balls(app)
+        for orientation in [UIDeviceOrientation.portrait, .landscapeRight] {
+            XCUIDevice.shared.orientation = orientation
+            let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                let rect = app.windows.firstMatch.frame
+                return (rect.width > rect.height) == orientation.isLandscape &&
+                    (try? self.p01Scene(app)["clothMoving"] as? Bool) == false
+            }, object: nil)
+            XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 12), .completed)
+            assertP01BallsEqual(try p01Balls(app), board)
+            let state = try p01Scene(app)
+            XCTAssertEqual(state["cloth"] as? [Double], cloth)
+            let point = try XCTUnwrap(state["virtualCue"] as? [Double])
+            XCTAssertEqual(point[0], 0.5, accuracy: 0.003)
+            XCTAssertEqual(point[1], 0.67, accuracy: 0.003)
+            try capture(app, orientation.isLandscape ? "pad-return" : "pad-portrait")
+        }
+        app.buttons["shotCamera.thirdPerson"].tap()
+        XCTAssertNil(try p01Scene(app)["cloth"])
+    }
+
+    func testW14PadClothWindow() throws {
+        let app = try launchP01(requiresLandscape: false)
+        defer { app.terminate() }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        p01More(app)
+        let mode = app.buttons["freeplay.cameraMode"]
+        if mode.value as? String != "3D" { mode.tap() }
+        waitValue(mode, "3D")
+        p01CloseMenu(app)
+        try verifyW14Observation(app, "pad-window", reset: false)
+        let expected = try XCTUnwrap(try p01Scene(app)["cloth"] as? [Double])
+        try verifyActualPadWindowResize(app, prefix: "w14")
+        XCTAssertEqual(try p01Scene(app)["cloth"] as? [Double], expected)
+        let stage = element(app, "table.scene").frame
+        let strike = app.buttons["dailyClearance.strike"].frame
+        let board = try p01Balls(app)
+        app.buttons["shotCamera.thirdPerson"].tap()
+        XCTAssertNil(try p01Scene(app)["cloth"])
+        XCTAssertEqual(element(app, "table.scene").frame, stage)
+        XCTAssertEqual(app.buttons["dailyClearance.strike"].frame, strike)
+        XCTAssertTrue(app.buttons["dailyClearance.strike"].isHittable)
+        assertP01BallsEqual(try p01Balls(app), board)
+        try capture(app, "w14-window-reset")
+    }
 }

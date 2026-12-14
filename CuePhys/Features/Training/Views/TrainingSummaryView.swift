@@ -8,26 +8,29 @@ struct TrainingSummaryView: View {
     let overallSuccessRate: Double
     let drillSummaries: [DrillSummary]
     let trainingNote: String
+    var planText: CuePlanText? = nil
     /// Returns `true` when the session was persisted successfully.
     let onSave: () async -> Bool
     let onGenerateShareImage: () -> Void
     let onViewHistory: () -> Void
 
+    @Environment(\.cueLanguage) private var language
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
 
     @State private var isSaving = false
     @State private var hasSaved = false
     @State private var showSavedToast = false
+    @State private var isOpeningHistory = false
     @State private var animatedRate: Double = 0
     @State private var statsRevealed = false
 
     /// F-TS-11: honest duration copy for sub-minute sessions.
     private var durationDisplay: (value: String, unit: String) {
         if elapsedSeconds < 60 {
-            return ("不足 1", "分钟")
+            return (language.text(.summaryUnderOne), language.text(.summaryMinute))
         }
-        return ("\(elapsedSeconds / 60)", "分钟")
+        return ("\(elapsedSeconds / 60)", language.text(.summaryMinute))
     }
 
     var body: some View {
@@ -76,7 +79,8 @@ struct TrainingSummaryView: View {
         HStack(spacing: Spacing.sm) {
             Image(systemName: BTIcon.checkmarkCircle)
                 .foregroundStyle(.btSuccess)
-            Text("已保存")
+            Text(language.text(.summarySaved))
+                .accessibilityIdentifier("trainingSummary.saved")
                 .font(.btSubheadlineMedium)
                 .foregroundStyle(.btText)
         }
@@ -93,23 +97,25 @@ struct TrainingSummaryView: View {
         VStack(spacing: Spacing.md) {
             HStack(spacing: Spacing.md) {
                 statCard(
-                    label: "训练时长",
+                    label: language.text(.summaryDuration),
                     value: durationDisplay.value,
                     unit: durationDisplay.unit,
                     icon: "clock.fill",
-                    iconColor: .btPrimary
+                    iconColor: .btPrimary,
+                    spokenValue: elapsedSeconds < 60 ? language.text(.summaryUnderOneMinute) : nil
                 )
-                statCard(label: "完成项目", value: "\(drillCount)", unit: "项", icon: "checklist", iconColor: .btPrimary)
+                statCard(label: language.text(.summaryDrills), value: "\(drillCount)", unit: language == .english ? nil : language.text(.summaryDrillUnit), icon: "checklist", iconColor: .btPrimary)
             }
             HStack(spacing: Spacing.md) {
-                statCard(label: "总组数", value: "\(totalSets)", unit: "组", icon: "square.grid.3x3.fill", iconColor: .btPrimary)
-                statCard(label: "总进球", value: "\(totalBallsMade)", unit: "球", icon: "circle.inset.filled", iconColor: .btDataSecondary)
+                statCard(label: language.text(.summarySets), value: "\(totalSets)", unit: language == .english ? nil : language.text(.summarySetUnit), icon: "square.grid.3x3.fill", iconColor: .btPrimary)
+                statCard(label: language.text(.summarySuccesses), value: "\(totalBallsMade)", unit: language == .english ? nil : language.text(.summarySuccessUnit), icon: "circle.inset.filled", iconColor: .btDataSecondary)
             }
             successRateCard
         }
     }
 
-    private func statCard(label: String, value: String, unit: String, icon: String, iconColor: Color) -> some View {
+    private func statCard(label: String, value: String, unit: String?, icon: String,
+                          iconColor: Color, spokenValue: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text(label)
@@ -128,9 +134,11 @@ struct TrainingSummaryView: View {
                     .font(.btStatNumber).fontWeight(.heavy)
                     .foregroundStyle(.btText)
                     .contentTransition(.numericText())
-                Text(unit)
-                    .font(.btFootnote).fontWeight(.semibold)
-                    .foregroundStyle(.btTextSecondary)
+                if let unit {
+                    Text(unit)
+                        .font(.btFootnote).fontWeight(.semibold)
+                        .foregroundStyle(.btTextSecondary)
+                }
             }
         }
         .padding(Spacing.lg)
@@ -139,12 +147,15 @@ struct TrainingSummaryView: View {
         .clipShape(RoundedRectangle(cornerRadius: BTRadius.lg))
         .shadow(color: colorScheme == .dark ? .clear : .black.opacity(0.03), radius: 6, x: 0, y: 2)
         .opacity(statsRevealed ? 1 : 0.85)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(spokenValue ?? [value, unit].compactMap { $0 }.joined(separator: " "))
     }
 
     private var successRateCard: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
             HStack {
-                Text("平均成功率")
+                Text(language.text(.summarySuccessRate))
                     .font(.btFootnote)
                     .foregroundStyle(.btTextSecondary)
                 Spacer()
@@ -185,7 +196,7 @@ struct TrainingSummaryView: View {
 
     private var drillBreakdownSection: some View {
         VStack(alignment: .leading, spacing: Spacing.md) {
-            Text("训练明细")
+            Text(language.text(.summaryDetails))
                 .font(.btHeadline)
                 .foregroundStyle(.btText)
                 .padding(.horizontal, 2)
@@ -196,23 +207,41 @@ struct TrainingSummaryView: View {
         }
     }
 
+    private func levelName(_ level: DrillLevel) -> String {
+        switch level {
+        case .L0: return language.text(.summaryLevel0)
+        case .L1: return language.text(.summaryLevel1)
+        case .L2: return language.text(.summaryLevel2)
+        case .L3: return language.text(.summaryLevel3)
+        case .L4: return language.text(.summaryLevel4)
+        }
+    }
+
     private func drillCard(_ drill: DrillSummary) -> some View {
+        let name = planText?.drillName(id: drill.drillId, original: drill.nameZh, language: language) ?? drill.nameZh
+        let title = Text(name)
+            .font(.btSubheadlineMedium).fontWeight(.bold)
+            .foregroundStyle(.btText)
         let itemNote = TrainingItemNote.visible(drill.note)
         return VStack(spacing: 0) {
             // Header row
             HStack(spacing: Spacing.md) {
                 drillThumbnail(drillId: drill.drillId)
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: Spacing.sm) {
-                        Text(drill.nameZh)
-                            .font(.btSubheadlineMedium).fontWeight(.bold)
-                            .foregroundStyle(.btText)
-                            .lineLimit(1)
-                        if let level = drill.level {
-                            BTLevelBadge(level: level)
+                    if let level = drill.level {
+                        let badge = BTLevelBadge(level: level, displayNameOverride: levelName(level))
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: Spacing.sm) { title; badge }
+                                .fixedSize(horizontal: true, vertical: false)
+                            VStack(alignment: .leading, spacing: Spacing.xs) {
+                                title.fixedSize(horizontal: false, vertical: true)
+                                badge
+                            }
                         }
+                    } else {
+                        title.fixedSize(horizontal: false, vertical: true)
                     }
-                    Text("\(drill.sets.count) 组 · \(drill.totalBallsMade)/\(drill.totalBallsPossible) 球")
+                    Text("\(language.sets(drill.sets.count)) · \(drill.totalBallsMade)/\(drill.totalBallsPossible)")
                         .font(.btCaption)
                         .foregroundStyle(.btTextTertiary)
                 }
@@ -220,6 +249,7 @@ struct TrainingSummaryView: View {
                 Text("\(Int(drill.successRate * 100))%")
                     .font(.btHeadline).fontWeight(.bold)
                     .foregroundStyle(drillRateColor(drill.successRate))
+                    .fixedSize()
             }
             .padding(Spacing.lg)
 
@@ -258,7 +288,7 @@ struct TrainingSummaryView: View {
 
     private func itemNoteRow(_ note: String) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text("本项心得")
+            Text(language.text(.summaryItemNote))
                 .font(.btCaption)
                 .foregroundStyle(.btTextSecondary)
             Text(note)
@@ -269,12 +299,14 @@ struct TrainingSummaryView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("本项心得，\(note)")
+        .accessibilityLabel(language.text(.summaryItemNote))
+        .accessibilityValue(note)
+        .accessibilityIdentifier("trainingSummary.itemNote")
     }
 
     private func setRow(_ set: DrillSummary.SetResult) -> some View {
         HStack {
-            Text("第 \(set.id) 组")
+            Text(language.text(.summarySetNumber).replacingOccurrences(of: "{index}", with: String(set.id)))
                 .font(.btFootnote14)
                 .foregroundStyle(.btTextSecondary)
             Spacer()
@@ -294,7 +326,9 @@ struct TrainingSummaryView: View {
                 .font(.btBody)
                 .foregroundStyle(.btPrimary)
         }
-        .disabled(isSaving)
+        .accessibilityLabel(language.text(.summaryCreateImage))
+        .accessibilityIdentifier("trainingSummary.shareToolbar")
+        .disabled(actionsDisabled)
     }
 
     private func drillRateColor(_ rate: Double) -> Color {
@@ -310,12 +344,13 @@ struct TrainingSummaryView: View {
                 Image(systemName: "square.and.pencil")
                     .font(.btHeadline)
                     .foregroundStyle(.btPrimary)
-                Text("训练心得")
+                Text(language.text(.trainingNotes))
                     .font(.btCallout).fontWeight(.bold)
                     .foregroundStyle(.btText)
             }
 
             Text(TrainingItemNote.visible(trainingNote) ?? trainingNote)
+                .accessibilityIdentifier("trainingSummary.note")
                 .font(.btFootnote14).fontWeight(.medium)
                 .foregroundStyle(.btTextSecondary)
                 .lineSpacing(4)
@@ -332,29 +367,36 @@ struct TrainingSummaryView: View {
 
     // MARK: - Bottom Action Bar
 
+    private var actionsDisabled: Bool {
+        isSaving || showSavedToast || isOpeningHistory
+    }
+
     private var bottomActionBar: some View {
         VStack(spacing: Spacing.md) {
             Button(action: handleSave) {
                 Text(saveButtonTitle)
             }
             .buttonStyle(BTButtonStyle.primary)
-            .disabled(isSaving || showSavedToast)
+            .accessibilityIdentifier("trainingSummary.save")
 
             Button(action: handleShare) {
-                Label("生成分享图", systemImage: "square.and.arrow.up")
+                Label(language.text(.summaryCreateImage), systemImage: "square.and.arrow.up")
             }
             .buttonStyle(BTButtonStyle.secondary)
-            .disabled(isSaving || showSavedToast)
+            .accessibilityIdentifier("trainingSummary.share")
 
-            Button(action: onViewHistory) {
-                Text("查看历史记录")
+            Button(action: handleViewHistory) {
+                Text(language.text(hasSaved ? .summaryViewHistory : .summarySaveAndViewHistory))
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
                     .font(.btFootnote)
                     .fontWeight(.bold)
-                    .foregroundStyle(.btTextTertiary)
+                    .foregroundStyle(.btTextSecondary)
             }
             .buttonStyle(.plain)
-            .disabled(isSaving || showSavedToast)
+            .accessibilityIdentifier("trainingSummary.history")
         }
+        .disabled(actionsDisabled)
         .padding(.horizontal, Spacing.xl)
         .padding(.top, Spacing.lg)
         .padding(.bottom, Spacing.xl)
@@ -368,41 +410,48 @@ struct TrainingSummaryView: View {
     // MARK: - Save (F-TS-02) + Share (DR-079)
 
     private var saveButtonTitle: String {
-        if isSaving { return "保存中…" }
-        if hasSaved { return "完成" }
-        return "保存训练"
+        if isSaving { return language.text(.summarySaving) }
+        if hasSaved { return language.text(.summaryDone) }
+        return language.text(.summarySaveTraining)
     }
 
-    /// Persist once. Share and save share this path so generating a card
-    /// also writes the session; a later tap does not insert a duplicate.
-    @discardableResult
-    private func persistIfNeeded() async -> Bool {
-        if hasSaved { isSaving = false; return true }
+    /// All three actions use the same session write, including retries after failure.
+    private func persistIfNeeded(then action: @escaping @MainActor () -> Void) {
+        guard !actionsDisabled else { return }
+        if hasSaved {
+            action()
+            return
+        }
         isSaving = true
-        let succeeded = await onSave()
-        isSaving = false
-        if succeeded { hasSaved = true }
-        return succeeded
+        Task { @MainActor in
+            defer { isSaving = false }
+            guard await onSave() else { return }
+            hasSaved = true
+            action()
+        }
     }
 
     private func handleSave() {
-        guard !isSaving, !showSavedToast else { return }
-        isSaving = true
-        Task { @MainActor in
-            guard await persistIfNeeded() else { return }
+        persistIfNeeded {
             withAnimation(BTMotion.springPanel) { showSavedToast = true }
-            try? await Task.sleep(nanoseconds: 700_000_000)
-            dismiss()
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                dismiss()
+            }
         }
     }
 
     /// Generate share image and persist the session in the same gesture.
     private func handleShare() {
-        guard !isSaving else { return }
-        isSaving = true
-        Task { @MainActor in
-            guard await persistIfNeeded() else { return }
+        persistIfNeeded {
             onGenerateShareImage()
+        }
+    }
+
+    private func handleViewHistory() {
+        persistIfNeeded {
+            isOpeningHistory = true
+            onViewHistory()
         }
     }
 }

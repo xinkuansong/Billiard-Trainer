@@ -452,7 +452,11 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         } else { phase = .aiming; redrawAim() }
         refreshObservationCameraContext()
         scene.discardSavedPerspectiveView()
-        if is3D { requestPlayerView(.thirdPerson, animated: false, resetThirdPerson: true) }
+        if isRetrying, let shot = recordedShot, shot.questionID == question.id,
+           ShotReplayCamera.restoreClothOnUndo(shot.camera, in: scene) { return }
+        if is3D {
+            requestPlayerView(.thirdPerson, animated: false, resetThirdPerson: true)
+        }
     }
     var canPanToAim: Bool { canAim && currentPlayerAim != nil }
     func nudgeAim(_ degrees: Float) {

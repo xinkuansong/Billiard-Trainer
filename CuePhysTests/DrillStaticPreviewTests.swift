@@ -188,6 +188,22 @@ final class DrillStaticPreviewTests: XCTestCase {
         }
     }
 
+    func testClothObservationKeepsIdleDrillAndReleasesOnPlay() async throws {
+        let loaded = await DrillContentService.shared.loadDrillFromBundle(id: "drill_c078")
+        let controller = DrillSceneController()
+        controller.setup(drill: try XCTUnwrap(loaded))
+        let rig = try XCTUnwrap(controller.scene.cameraRig)
+        rig.viewportSize = CGSize(width: 390, height: 220)
+        controller.setCameraMode(.perspective3D)
+        let positions = controller.scene.allBallNodes.mapValues(\.simdPosition)
+        XCTAssertTrue(rig.observeCloth(at: .init(-0.42, controller.scene.surfaceY, 0.12), animated: false))
+        XCTAssertEqual(controller.playbackState, .idle)
+        XCTAssertEqual(positions, controller.scene.allBallNodes.mapValues(\.simdPosition))
+        controller.play()
+        XCTAssertEqual(controller.playbackState, .playing)
+        XCTAssertFalse(rig.observesCloth)
+    }
+
     func test_detailCameraSwitchPreservesOpeningBoardAndPlaybackState() async throws {
         let loaded = await DrillContentService.shared.loadDrillFromBundle(id: "drill_c078")
         let drill = try XCTUnwrap(loaded)

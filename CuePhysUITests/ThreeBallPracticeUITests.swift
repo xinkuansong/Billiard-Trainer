@@ -427,3 +427,11 @@ final class ThreeBallPracticeUITests: XCTestCase {
     }
     private var UIDeviceIsPad: Bool { min(app.windows.firstMatch.frame.width, app.windows.firstMatch.frame.height) >= 600 }
 }
+
+
+extension ThreeBallPracticeUITests {
+    func testW14B05() throws {
+        try open(true, animated: true, cameraAudit: true); try selectPocket(1)
+        try verifyW14Observation(app, "B05")
+    }
+}

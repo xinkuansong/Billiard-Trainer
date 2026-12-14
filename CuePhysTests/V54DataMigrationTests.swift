@@ -10,12 +10,13 @@ final class V54DataMigrationTests: XCTestCase {
 
     func test_officialOnly_mapsLegacyCursor_andKeepsExactlyOneMainline() throws {
         let container = try makeRawV5Container()
-        let context = container.mainContext
+        let seed = ModelContext(container)
         let row = legacyActive(planID: "plan_beginner", week: 2, day: 1)
-        context.insert(row)
-        try context.save()
+        seed.insert(row)
+        try seed.save()
 
         try V54DataMigration.normalize(in: container, now: migrationDate, timeZone: utc)
+        let context = ModelContext(container)
 
         let plans = try context.fetch(FetchDescriptor<UserActivePlan>())
         XCTAssertEqual(plans.count, 1)
@@ -27,18 +28,20 @@ final class V54DataMigrationTests: XCTestCase {
 
     func test_customOnly_becomesFrozenTodayTemplate_withoutDeletingTemplate() throws {
         let container = try makeRawV5Container()
-        let context = container.mainContext
+        let seed = ModelContext(container)
         let template = CustomPlan(name: "中袋专项", sessionsPerWeek: 4, ownerKey: owner)
         template.id = UUID(uuidString: "00000000-0000-0000-0000-000000000101")!
         let first = CustomPlanDrill(drillId: "drill_c012", drillNameZh: "中袋球", roundsPerFormation: 2, order: 0)
         let second = CustomPlanDrill(drillId: "drill_c013", drillNameZh: "分离角", roundsPerFormation: 3, order: 1)
+        seed.insert(template); seed.insert(first); seed.insert(second)
         template.drills = [first, second]
-        context.insert(template); context.insert(first); context.insert(second)
         let row = legacyActive(planID: template.id.uuidString, isCustom: true)
-        context.insert(row)
-        try context.save()
+        let migrationKey = "v54:\(row.id.uuidString)"
+        seed.insert(row)
+        try seed.save()
 
         try V54DataMigration.normalize(in: container, now: migrationDate, timeZone: utc)
+        let context = ModelContext(container)
 
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<CustomPlan>()), 1)
         XCTAssertTrue(try context.fetch(FetchDescriptor<UserActivePlan>()).isEmpty)
@@ -49,7 +52,7 @@ final class V54DataMigrationTests: XCTestCase {
         XCTAssertEqual(item.sourceKind, TodayScheduleSourceKind.template)
         XCTAssertEqual(item.sourceId, template.id.uuidString)
         XCTAssertEqual(item.sourceTitleSnapshot, "中袋专项")
-        XCTAssertEqual(item.migrationKey, "v54:\(row.id.uuidString)")
+        XCTAssertEqual(item.migrationKey, migrationKey)
         let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: item.payloadSnapshot) as? [String: Any])
         XCTAssertEqual(payload["title"] as? String, "中袋专项")
         XCTAssertEqual((payload["drills"] as? [[String: Any]])?.count, 2)
@@ -57,16 +60,17 @@ final class V54DataMigrationTests: XCTestCase {
 
     func test_officialAndCustom_areNormalizedInParallel() throws {
         let container = try makeRawV5Container()
-        let context = container.mainContext
+        let seed = ModelContext(container)
         let template = CustomPlan(name: "低杆复练", sessionsPerWeek: 3, ownerKey: owner)
-        context.insert(template)
-        context.insert(legacyActive(planID: "plan_cueball", week: 1, day: 3,
+        seed.insert(template)
+        seed.insert(legacyActive(planID: "plan_cueball", week: 1, day: 3,
                                     startDate: migrationDate.addingTimeInterval(-7200)))
-        context.insert(legacyActive(planID: template.id.uuidString, isCustom: true,
+        seed.insert(legacyActive(planID: template.id.uuidString, isCustom: true,
                                     startDate: migrationDate.addingTimeInterval(-3600)))
-        try context.save()
+        try seed.save()
 
         try V54DataMigration.normalize(in: container, now: migrationDate, timeZone: utc)
+        let context = ModelContext(container)
 
         let plans = try context.fetch(FetchDescriptor<UserActivePlan>())
         XCTAssertEqual(plans.map(\.planId), ["plan_cueball"])
@@ -78,14 +82,15 @@ final class V54DataMigrationTests: XCTestCase {
 
     func test_duplicateOfficial_latestPlanWins_andEarlierProgressIsPaused() throws {
         let container = try makeRawV5Container()
-        let context = container.mainContext
-        context.insert(legacyActive(planID: "plan_beginner", week: 3, day: 1,
+        let seed = ModelContext(container)
+        seed.insert(legacyActive(planID: "plan_beginner", week: 3, day: 1,
                                     startDate: migrationDate.addingTimeInterval(-7200)))
-        context.insert(legacyActive(planID: "plan_english", week: 2, day: 2,
+        seed.insert(legacyActive(planID: "plan_english", week: 2, day: 2,
                                     startDate: migrationDate.addingTimeInterval(-3600)))
-        try context.save()
+        try seed.save()
 
         try V54DataMigration.normalize(in: container, now: migrationDate, timeZone: utc)
+        let context = ModelContext(container)
 
         let plans = try context.fetch(FetchDescriptor<UserActivePlan>())
         XCTAssertEqual(plans.count, 2)
@@ -99,15 +104,16 @@ final class V54DataMigrationTests: XCTestCase {
 
     func test_missingLegacyLesson_isKeptAsDiagnosableInvalidRow() throws {
         let container = try makeRawV5Container()
-        let context = container.mainContext
+        let seed = ModelContext(container)
         let row = legacyActive(planID: "plan_removed", week: 99, day: 99)
-        context.insert(row)
-        try context.save()
+        seed.insert(row)
+        try seed.save()
 
         try V54DataMigration.normalize(
             in: container, now: migrationDate, timeZone: utc,
             lessonResolver: { _, _, _ in nil }
         )
+        let context = ModelContext(container)
 
         let migrated = try XCTUnwrap(context.fetch(FetchDescriptor<UserActivePlan>()).first)
         XCTAssertEqual(migrated.status, "invalid")
@@ -117,7 +123,7 @@ final class V54DataMigrationTests: XCTestCase {
 
     func test_halfMigratedCustom_reopenDoesNotDuplicateItem() throws {
         let container = try makeRawV5Container()
-        let context = container.mainContext
+        let seed = ModelContext(container)
         let row = legacyActive(planID: UUID().uuidString, isCustom: true)
         let schedule = TodayTrainingSchedule(ownerKey: owner, localDayKey: "2026-09-03",
                                              timeZoneIdentifier: utc.identifier,
@@ -128,12 +134,13 @@ final class V54DataMigrationTests: XCTestCase {
             payloadSnapshot: Data("{}".utf8), progressRole: TodayScheduleProgressRole.neutral,
             createdAt: migrationDate, migrationKey: "v54:\(row.id.uuidString)"
         )
-        existing.schedule = schedule; schedule.items = [existing]
-        context.insert(row); context.insert(schedule); context.insert(existing)
-        try context.save()
+        seed.insert(row); seed.insert(schedule); seed.insert(existing)
+        existing.schedule = schedule
+        try seed.save()
 
         try V54DataMigration.normalize(in: container, now: migrationDate, timeZone: utc)
         try V54DataMigration.normalize(in: container, now: migrationDate, timeZone: utc)
+        let context = ModelContext(container)
 
         XCTAssertTrue(try context.fetch(FetchDescriptor<UserActivePlan>()).isEmpty)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<TodayTrainingSchedule>()), 1)
@@ -150,13 +157,62 @@ final class V54DataMigrationTests: XCTestCase {
 
         XCTAssertThrowsError(try V54DataMigration.normalize(
             in: container, now: migrationDate, timeZone: utc,
-            saveAction: { _ in throw Expected.saveFailed }
-        ))
+            saveAction: { writer in
+                XCTAssertFalse(writer.autosaveEnabled)
+                XCTAssertTrue(writer.hasChanges)
+                throw Expected.saveFailed
+            }
+        )) { XCTAssertTrue($0 is Expected) }
 
         let verification = ModelContext(container)
         XCTAssertEqual(try verification.fetchCount(FetchDescriptor<UserActivePlan>()), 1)
         XCTAssertEqual(try verification.fetchCount(FetchDescriptor<TodayTrainingSchedule>()), 0)
         XCTAssertEqual(try verification.fetchCount(FetchDescriptor<TodayScheduleItem>()), 0)
+    }
+
+    func test_normalize_diskFailurePreservesLegacyRowAndRetryIsIdempotent() throws {
+        enum Expected: Error { case saveFailed }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("retry.store")
+        // The production factory runs normalization on open. Inspect the failed commit before any retry.
+        func openStore() throws -> ModelContainer {
+            let schema = ModelContainerFactory.currentSchema
+            return try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, url: url))
+        }
+        let id = UUID()
+        do {
+            let container = try openStore()
+            let seed = ModelContext(container)
+            let row = legacyActive(planID: UUID().uuidString, isCustom: true)
+            row.id = id
+            seed.insert(row)
+            try seed.save()
+            XCTAssertThrowsError(try V54DataMigration.normalize(
+                in: container, now: migrationDate, timeZone: utc,
+                saveAction: { writer in
+                    XCTAssertTrue(writer.hasChanges)
+                    throw Expected.saveFailed
+                }
+            )) { XCTAssertTrue($0 is Expected) }
+        }
+        do {
+            let container = try openStore()
+            let reader = ModelContext(container)
+            XCTAssertEqual(try reader.fetch(FetchDescriptor<UserActivePlan>()).map(\.id), [id])
+            XCTAssertEqual(try reader.fetchCount(FetchDescriptor<TodayTrainingSchedule>()), 0)
+            XCTAssertEqual(try reader.fetchCount(FetchDescriptor<TodayScheduleItem>()), 0)
+            try V54DataMigration.normalize(in: container, now: migrationDate, timeZone: utc)
+            try V54DataMigration.normalize(in: container, now: migrationDate, timeZone: utc)
+        }
+        let reader = ModelContext(try openStore())
+        XCTAssertEqual(try reader.fetchCount(FetchDescriptor<UserActivePlan>()), 0)
+        XCTAssertEqual(try reader.fetchCount(FetchDescriptor<TodayTrainingSchedule>()), 1)
+        let items = try reader.fetch(FetchDescriptor<TodayScheduleItem>())
+        XCTAssertEqual(items.compactMap(\.migrationKey), ["v54:\(id.uuidString)"])
+        XCTAssertEqual(items.count, 1)
+        XCTAssertNotNil(items.first?.schedule)
     }
 
     func test_ownerTransfer_mergesSameDaySchedule_andRollsBackOnFailure() throws {
@@ -170,9 +226,9 @@ final class V54DataMigrationTests: XCTestCase {
                                                 timeZoneIdentifier: utc.identifier)
         let sourceItem = item(title: "来源", migrationKey: "source-key")
         let destinationItem = item(title: "目标", migrationKey: "destination-key")
-        sourceItem.schedule = source; source.items = [sourceItem]
-        destinationItem.schedule = destination; destination.items = [destinationItem]
         context.insert(source); context.insert(destination); context.insert(sourceItem); context.insert(destinationItem)
+        sourceItem.schedule = source
+        destinationItem.schedule = destination
         try context.save()
 
         let failed = OwnerTransferService(context: context) { _ in throw Expected.saveFailed }
@@ -207,9 +263,9 @@ final class V54DataMigrationTests: XCTestCase {
             session.note = "V4 历史不可丢"
             let entry = QiuJiSchemaV4.DrillEntry(drillId: "drill_c001", drillNameZh: "半台直线")
             let set = QiuJiSchemaV4.DrillSet(setNumber: 1, targetBalls: 10, madeBalls: 7)
-            entry.session = session; session.drillEntries = [entry]
-            set.entry = entry; entry.sets = [set]
             old.insert(session); old.insert(entry); old.insert(set)
+            entry.session = session
+            set.entry = entry
 
             let template = QiuJiSchemaV4.CustomPlan(name: "V4 模版", sessionsPerWeek: 4, ownerKey: owner)
             old.insert(template)

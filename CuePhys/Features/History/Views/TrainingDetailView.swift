@@ -9,15 +9,16 @@ struct TrainingSourceBreadcrumbModel: Equatable {
         sourceKind: String?,
         title: String?,
         subtitle: String?,
-        sourceExists: Bool
+        sourceExists: Bool,
+        language: CueLanguage = .simplified
     ) -> Self? {
         guard let sourceKind, let title, !title.isEmpty else { return nil }
         let prefix: String
         switch sourceKind {
-        case TodayScheduleSourceKind.officialLesson: prefix = "官方计划"
-        case TodayScheduleSourceKind.template: prefix = "我的模版"
-        case TodayScheduleSourceKind.libraryDrill: prefix = "动作库"
-        default: prefix = "训练来源"
+        case TodayScheduleSourceKind.officialLesson: prefix = language.text(.historyOfficial)
+        case TodayScheduleSourceKind.template: prefix = language.text(.historyTemplates)
+        case TodayScheduleSourceKind.libraryDrill: prefix = language.text(.drills)
+        default: prefix = language.text(.historySource)
         }
         let middle = subtitle.flatMap { $0.isEmpty ? nil : $0 }
         return .init(
@@ -27,7 +28,75 @@ struct TrainingSourceBreadcrumbModel: Equatable {
     }
 }
 
+/// Frozen record identity is independent of today's title, dose and entitlement state.
+struct TrainingSourceIdentity: Equatable {
+    var ownerKey: String
+    var sessionID: UUID
+    var kind: String?
+    var parentID: String?
+    var sourceID: String?
+    var lessonID: String?
+}
+
+/// One successful Bundle fact for the current detail. Mutable templates are always queried live.
+@MainActor
+final class TrainingSourceExistenceResolver {
+    private struct Fact {
+        let source: TrainingSourceIdentity
+        let resource: BundledContentResource
+        let exists: Bool
+    }
+    private var fact: Fact?
+    private let makeContentReadContext: @MainActor () -> BundleContentReadContext
+#if DEBUG
+    var bypassMemoForTesting = false
+#endif
+
+    init(makeContentReadContext: @escaping @MainActor () -> BundleContentReadContext = { BundleContentReadContext() }) {
+        self.makeContentReadContext = makeContentReadContext
+    }
+
+    func exists(_ source: TrainingSourceIdentity, templateExists: (UUID) -> Bool) -> Bool {
+        if source.kind == TodayScheduleSourceKind.template {
+            fact = nil
+            guard let raw = source.sourceID, let id = UUID(uuidString: raw) else { return false }
+            return templateExists(id)
+        }
+        let content = makeContentReadContext()
+        let resource: BundledContentResource
+        switch source.kind {
+        case TodayScheduleSourceKind.officialLesson:
+            guard let id = source.parentID, (source.lessonID ?? source.sourceID) != nil,
+                  let found = content.planResource(id) else { fact = nil; return false }
+            resource = found
+        case TodayScheduleSourceKind.libraryDrill:
+            guard let id = source.sourceID, let found = content.drillResource(id) else {
+                fact = nil; return false
+            }
+            resource = found
+        default:
+            fact = nil; return false
+        }
+#if DEBUG
+        if bypassMemoForTesting { fact = nil }
+#endif
+        if let fact, fact.source == source, fact.resource == resource { return fact.exists }
+        fact = nil
+        let exists: Bool
+        if source.kind == TodayScheduleSourceKind.officialLesson {
+            guard let plan = content.decodePlan(resource) else { return false }
+            exists = plan.lessons.contains { $0.id == (source.lessonID ?? source.sourceID) }
+        } else {
+            guard content.decodeDrill(resource) != nil else { return false }
+            exists = true
+        }
+        fact = Fact(source: source, resource: resource, exists: exists)
+        return exists
+    }
+}
+
 struct TrainingDetailView: View {
+    @Environment(\.cueLanguage) private var language
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
     let sessionId: UUID
     let ownerKey: String
@@ -41,6 +110,7 @@ struct TrainingDetailView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(AppRouter.self) private var router
     @State private var session: TrainingSession?
+    @State private var sourceResolver = TrainingSourceExistenceResolver()
     @State private var showOverflowMenu = false
     @State private var categoryMapping: [String: String] = [:]
     @State private var showDeleteConfirm = false
@@ -64,16 +134,16 @@ struct TrainingDetailView: View {
             if let session {
                 if session.isManualTraining {
                     List {
-                        Section("补记训练") {
-                            Text(session.sourceTitleSnapshot ?? "训练记录")
+                        Section(language.text(.historyManual)) {
+                            Text(session.sourceTitleSnapshot ?? language.text(.historyRecord))
                             Text(session.reportingDate, format: .dateTime.year().month().day())
-                            Text("\(session.totalDurationMinutes) 分钟")
-                            Text(["chinese8": "中式八球", "nineBall": "美式九球", "snooker": "斯诺克"][session.ballType] ?? session.ballType)
+                            Text(language.historyNumber(.historyMinutes, session.totalDurationMinutes))
+                            Text(["chinese8": language.text(.historyChineseEight), "nineBall": language.text(.historyNineBall), "snooker": language.text(.historySnooker)][session.ballType] ?? session.ballType)
                         }
-                        if !session.note.isEmpty { Section("训练心得") { Text(session.note) } }
+                        if !session.note.isEmpty { Section(language.text(.trainingNotes)) { Text(session.note) } }
                         Section {
-                            NavigationLink("编辑补记") { ManualTrainingView(ownerKey: ownerKey, existing: session) }
-                            Button("删除记录", role: .destructive) { showDeleteConfirm = true }
+                            NavigationLink(language.text(.historyEditManual)) { ManualTrainingView(ownerKey: ownerKey, existing: session) }
+                            Button(language.text(.historyDeleteRecord), role: .destructive) { showDeleteConfirm = true }
                         }
                     }.font(.btBody).tint(.btPrimary)
                 } else {
@@ -97,11 +167,16 @@ struct TrainingDetailView: View {
                         .frame(width: 32, height: 32)
                         .background(Color.btBGTertiary.opacity(0.3))
                         .clipShape(Circle())
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(language.text(.tutorialClose))
+                .accessibilityIdentifier("trainingDetail.close")
             }
             ToolbarItem(placement: .principal) {
-                Text(sessionTitle)
+                Text(displayTitle)
+                    .accessibilityIdentifier("trainingDetail.title")
                     .font(.btHeadline)
                     .foregroundStyle(.btPrimary)
             }
@@ -112,14 +187,14 @@ struct TrainingDetailView: View {
             categoryMapping = Dictionary(uniqueKeysWithValues: drills.map { ($0.id, $0.category) })
         }
         .confirmationDialog(
-            "删除这条训练记录？",
+            language.text(.historyDeleteQuestion),
             isPresented: $showDeleteConfirm,
             titleVisibility: .visible
         ) {
-            Button("删除", role: .destructive) { deleteSession() }
-            Button("取消", role: .cancel) {}
+            Button(language.text(.historyDelete), role: .destructive) { deleteSession() }
+            Button(language.text(.historyCancel), role: .cancel) {}
         } message: {
-            Text(session?.isManualTraining == true ? "删除后无法恢复，补记的用时与心得会一并移除。" : "删除后无法恢复，本次训练的组数与心得会一并移除。")
+            Text(language.text(session?.isManualTraining == true ? .historyDeleteManualWarning : .historyDeleteWarning))
         }
         .sheet(isPresented: $showShareSheet) {
             if let session {
@@ -134,11 +209,11 @@ struct TrainingDetailView: View {
                 TrainingDataEditorView(session: session, onSave: saveTrainingData)
             }
         }
-        .alert("操作失败", isPresented: Binding(
+        .alert(language.text(.historyActionFailed), isPresented: Binding(
             get: { actionError != nil },
             set: { if !$0 { actionError = nil } }
         )) {
-            Button("确定", role: .cancel) {}
+            Button(language.text(.acknowledge), role: .cancel) {}
         } message: {
             if let actionError {
                 Text(actionError)
@@ -154,13 +229,20 @@ struct TrainingDetailView: View {
                 note: $editingNote,
                 onSkip: { showNoteEditor = false },
                 onComplete: { saveNote() },
-                skipTitle: "取消"
+                skipTitle: language.text(.historyCancel)
             )
-            .navigationTitle("编辑心得")
+            .navigationTitle(language.text(.historyEditNotes))
             .navigationBarTitleDisplayMode(.inline)
         }
     }
 
+    private var displayTitle: String {
+        guard let session else { return language.text(.historyDetail) }
+        if session.isManualTraining { return language.text(.historyManual) }
+        return language.historyCategory(primaryCategory(for: session))
+    }
+
+    // Keep the existing share-card payload independent of the current interface language.
     private var sessionTitle: String {
         guard let session else { return "训练详情" }
         if session.isManualTraining { return "补记训练" }
@@ -178,7 +260,7 @@ struct TrainingDetailView: View {
 
                     VStack(spacing: Spacing.md) {
                         ForEach(
-                            session.drillEntries.sorted(by: { ($0.session?.date ?? .distantPast) < ($1.session?.date ?? .distantPast) }),
+                            session.historyEntriesInTrainingOrder,
                             id: \.id
                         ) { entry in
                             drillCard(entry)
@@ -202,18 +284,32 @@ struct TrainingDetailView: View {
     // F-HI-10：去掉与 toolbar principal 重复的正文大标题。
 
     private func statsRow(_ session: TrainingSession) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        let made = statItem(value: "\(totalBallsMade(session))", label: language.text(.historyShotsMade))
+        let sets = statItem(value: "\(totalSets(session))", label: language.text(.historySets))
+        let rate = statItem(value: "\(Int(overallRate(session) * 100))%", label: language.text(.historySuccessRate))
+        let minutes = statItem(value: "\(session.totalDurationMinutes)", label: language.text(.historyMinuteUnit))
+        let time = statItem(value: timeRange(session), label: language.text(.historyTimeRange))
+        let date = statItem(value: dateLabel(session.date), label: language.text(.historyDate))
+
+        return ViewThatFits(in: .horizontal) {
             HStack(spacing: Spacing.xxl) {
-                statItem(value: "\(totalBallsMade(session))", label: "进球")
-                statItem(value: "\(totalSets(session))", label: "组")
-                // F-TS-06: surface precomputed overallRate alongside summary hero metric.
-                statItem(value: "\(Int(overallRate(session) * 100))%", label: "成功率")
-                statItem(value: "\(session.totalDurationMinutes)", label: "分钟")
-                statItem(value: timeRange(session), label: "时段")
-                statItem(value: dateLabel(session.date), label: "日期")
+                made; sets; rate; minutes; time; date
             }
-            .padding(.horizontal, Spacing.xs)
+            Grid(alignment: .leading, horizontalSpacing: Spacing.xl, verticalSpacing: Spacing.md) {
+                GridRow { made; sets; rate }
+                GridRow { time; date; minutes }
+            }
+            Grid(alignment: .leading, horizontalSpacing: Spacing.lg, verticalSpacing: Spacing.md) {
+                GridRow { made; sets }
+                GridRow { rate; minutes }
+                GridRow { time; date }
+            }
+            VStack(alignment: .leading, spacing: Spacing.md) {
+                made; sets; rate; minutes; time; date
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Spacing.xs)
     }
 
     private func statItem(value: String, label: String) -> some View {
@@ -236,7 +332,8 @@ struct TrainingDetailView: View {
             sourceKind: session.sourceKind,
             title: session.sourceTitleSnapshot,
             subtitle: session.sourceSubtitleSnapshot,
-            sourceExists: exists
+            sourceExists: exists,
+            language: language
         ) {
             Button {
                 navigateToSource(session)
@@ -247,7 +344,7 @@ struct TrainingDetailView: View {
                     Text(model.text)
                         .font(.btSubheadline)
                         .foregroundStyle(.btTextSecondary)
-                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.leading)
                     Spacer(minLength: Spacing.sm)
                     if model.isNavigable {
@@ -263,7 +360,8 @@ struct TrainingDetailView: View {
             .buttonStyle(.plain)
             .disabled(!model.isNavigable)
             .accessibilityIdentifier("trainingDetail.sourceBreadcrumb")
-            .accessibilityLabel(model.isNavigable ? "\(model.text)，可查看来源" : "\(model.text)，来源已删除")
+            .accessibilityLabel(language.text(model.isNavigable ? .historyOpenSource : .historyMissingSource)
+                .replacingOccurrences(of: "{source}", with: model.text))
         }
     }
 
@@ -277,23 +375,14 @@ struct TrainingDetailView: View {
     }
 
     private func sourceStillExists(_ session: TrainingSession) -> Bool {
-        switch session.sourceKind {
-        case TodayScheduleSourceKind.officialLesson:
-            guard let planID = session.sourceParentId,
-                  let lessonID = session.lessonId ?? session.sourceId,
-                  let plan = PlanContentService.decodePlanFromBundle(id: planID) else { return false }
-            return plan.lessons.contains { $0.id == lessonID }
-        case TodayScheduleSourceKind.template:
-            guard let rawID = session.sourceId, let id = UUID(uuidString: rawID) else { return false }
+        let source = TrainingSourceIdentity(ownerKey: ownerKey, sessionID: session.id,
+            kind: session.sourceKind, parentID: session.sourceParentId,
+            sourceID: session.sourceId, lessonID: session.lessonId)
+        return sourceResolver.exists(source) { id in
             let descriptor = FetchDescriptor<CustomPlan>(predicate: #Predicate {
                 $0.ownerKey == ownerKey && $0.id == id
             })
             return ((try? modelContext.fetchCount(descriptor)) ?? 0) > 0
-        case TodayScheduleSourceKind.libraryDrill:
-            guard let id = session.sourceId else { return false }
-            return DrillContentService.decodeDrillFromBundle(id: id) != nil
-        default:
-            return false
         }
     }
 
@@ -330,6 +419,7 @@ struct TrainingDetailView: View {
             HStack(spacing: Spacing.md) {
                 BTDrillListThumbnail(drillId: entry.drillId)
                 Text(entry.drillNameZh)
+                    .fixedSize(horizontal: false, vertical: true)
                     .font(.btHeadline)
                     .foregroundStyle(.btText)
                 Spacer()
@@ -337,16 +427,27 @@ struct TrainingDetailView: View {
                 let target = entry.sets.reduce(0) { $0 + $1.targetBalls }
                 let rate = target > 0 ? Double(made) / Double(target) : 0
                 Text("\(made)/\(target)")
+                    .fixedSize()
                     .font(.btSubheadline)
                     .foregroundStyle(.btText)
                 Text("\(Int(rate * 100))%")
+                    .fixedSize()
                     .font(.btSubheadlineMedium)
                     .foregroundStyle(drillRateColor(rate))
             }
 
             VStack(spacing: Spacing.md) {
                 ForEach(entry.sets.sorted(by: { $0.setNumber < $1.setNumber }), id: \.id) { drillSet in
-                    setRow(drillSet)
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        setRow(drillSet)
+                        if let name = drillSet.formationName, !name.isEmpty {
+                            Text(name)
+                                .font(.btCaption)
+                                .foregroundStyle(.btTextSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityIdentifier("history.detail.formation.\(drillSet.setNumber)")
+                        }
+                    }
                 }
             }
             .padding(.leading, 52)
@@ -361,7 +462,7 @@ struct TrainingDetailView: View {
                 .frame(height: 0.5)
 
             let totalMade = entry.sets.reduce(0) { $0 + $1.madeBalls }
-            Text("累计进球 \(totalMade)")
+            Text(language.historyNumber(.historyTotalMade, totalMade))
                 .font(.btCaption)
                 .foregroundStyle(.btTextSecondary)
         }
@@ -372,7 +473,7 @@ struct TrainingDetailView: View {
 
     private func setRow(_ drillSet: DrillSet) -> some View {
         HStack {
-            Text("第\(drillSet.setNumber)组")
+            Text(language.historyNumber(.historySetNumber, drillSet.setNumber))
                 .font(.btSubheadline)
                 .foregroundStyle(.btTextSecondary)
 
@@ -391,7 +492,7 @@ struct TrainingDetailView: View {
 
     private func itemNoteRow(_ note: String) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text("本项心得")
+            Text(language.text(.historyItemNote))
                 .font(.btCaption)
                 .foregroundStyle(.btTextSecondary)
             Text(note)
@@ -401,14 +502,14 @@ struct TrainingDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("本项心得，\(note)")
+        .accessibilityLabel(language.text(.historyItemNoteLabel).replacingOccurrences(of: "{note}", with: note))
     }
 
     // MARK: - Note Section
 
     private func noteSection(_ note: String) -> some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
-            Text("训练心得")
+            Text(language.text(.trainingNotes))
                 .font(.btSubheadlineMedium)
                 .foregroundStyle(.btText)
 
@@ -432,24 +533,26 @@ struct TrainingDetailView: View {
             } label: {
                 HStack(spacing: Spacing.sm) {
                     Image(systemName: "pencil")
-                    Text("编辑数据")
+                    Text(language.text(.historyEditData))
                 }
             }
             .buttonStyle(BTButtonStyle.primary)
+            .accessibilityIdentifier("trainingDetail.editData")
             .frame(maxWidth: .infinity)
 
             BTOverflowMenu(items: [
-                BTMenuItem(icon: "square.and.arrow.up", iconColor: .btPrimary, label: "生成分享图") {
+                BTMenuItem(icon: "square.and.arrow.up", iconColor: .btPrimary, label: language.text(.historyShareImage)) {
                     showShareSheet = true
                 },
-                BTMenuItem(icon: "pencil", iconColor: .btPrimary, label: "编辑心得") {
+                BTMenuItem(icon: "pencil", iconColor: .btPrimary, label: language.text(.historyEditNotes)) {
                     editingNote = session.note
                     showNoteEditor = true
                 },
-                BTMenuItem(icon: "trash", iconColor: .btDestructive, label: "删除", isDestructive: true) {
+                BTMenuItem(icon: "trash", iconColor: .btDestructive, label: language.text(.historyDelete), isDestructive: true) {
                     showDeleteConfirm = true
                 },
             ])
+            .accessibilityLabel(language.text(.moreOptions))
             .frame(width: 44, height: 44)
             .background(Color.btBGSecondary)
             .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
@@ -475,6 +578,10 @@ struct TrainingDetailView: View {
             predicate: #Predicate { $0.ownerKey == ownerKey && $0.id == target }
         )
         session = try? modelContext.fetch(descriptor).first
+        if let session, session.sourceKind == TodayScheduleSourceKind.officialLesson
+            || session.sourceKind == TodayScheduleSourceKind.libraryDrill {
+            _ = sourceStillExists(session)
+        }
     }
 
     /// Builds the share-card payload from the persisted record, so the card shows
@@ -517,7 +624,7 @@ struct TrainingDetailView: View {
             } catch is CancellationError { }
             catch {
                 PracticeRecoveryDiagnostics.record(error, stage: "history.noteSave")
-                actionError = "心得未能保存，请重试。"
+                actionError = language.text(.historyNotesFailed)
             }
         }
     }
@@ -525,7 +632,7 @@ struct TrainingDetailView: View {
     /// 「编辑数据」保存：只写这条记录自身的成绩面，快照字段不动（契约 §6.5）。
     /// 返回 nil 表示成功；失败时回滚并把原因交回编辑器展示，不吞错。
     private func saveTrainingData(_ draft: TrainingDataDraft) async -> String? {
-        guard let session else { return "训练记录已不存在。" }
+        guard let session else { return language.text(.historyRecordMissing) }
         do {
             try await TrainingUtilityStore.saveScores(context: modelContext, session: session,
                 draft: draft, isPremium: subscriptionManager.isPremium)
@@ -533,7 +640,7 @@ struct TrainingDetailView: View {
             return nil
         } catch {
             PracticeRecoveryDiagnostics.record(error, stage: "history.editScore")
-            return "成绩未能保存，请重试。"
+            return language.text(.historyScoreFailed)
         }
     }
 
@@ -548,7 +655,7 @@ struct TrainingDetailView: View {
             } catch is CancellationError { }
             catch {
                 PracticeRecoveryDiagnostics.record(error, stage: "history.delete")
-                actionError = "记录未能删除，请重试。"
+                actionError = language.text(.historyDeleteFailed)
             }
         }
     }
@@ -583,6 +690,9 @@ struct TrainingDetailView: View {
     }
 
     private func dateLabel(_ date: Date) -> String {
+        if language != .simplified {
+            return date.formatted(.dateTime.month(.abbreviated).day().locale(language.historyLocale))
+        }
         let fmt = DateFormatter()
         fmt.locale = Locale(identifier: "zh_CN")
         fmt.dateFormat = "M月d日"

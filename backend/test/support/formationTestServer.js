@@ -8,16 +8,17 @@ const mongoose = require('mongoose');
 const { createApp } = require('../../src/app');
 const User = require('../../src/models/User');
 const { CustomFormation, FormationChange } = require('../../src/models/CustomFormation');
-const { signAccessToken } = require('../../src/utils/jwt');
+const testAccessToken = require('./testSession');
 (async () => {
   const mongo = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: 'wiredTiger' }, instanceOpts: [{ args: ['--wiredTigerCacheSizeGB', '0.25'] }] });
   await mongoose.connect(mongo.getUri('formation_test'));
   await Promise.all([User.init(), CustomFormation.init(), FormationChange.init()]);
   const a = await User.create({ provider: 'apple', displayName: 'Formation Test A' });
   const b = await User.create({ provider: 'apple', displayName: 'Formation Test B' });
+  const token = await testAccessToken(a.id), otherToken = await testAccessToken(b.id);
   const server = createApp().listen(0, '127.0.0.1', () => {
     const fixture = { baseURL: `http://127.0.0.1:${server.address().port}`, mongoURI: mongo.getUri('formation_test'),
-      userID: String(a._id), token: signAccessToken(String(a._id)), otherUserID: String(b._id), otherToken: signAccessToken(String(b._id)),
+      userID: String(a._id), token, otherUserID: String(b._id), otherToken,
       templateID: require('node:crypto').randomUUID() };
     fs.writeFileSync(process.env.FORMATION_TEST_FIXTURE, JSON.stringify(fixture), { mode: 0o600 });
     console.log('Isolated formation test server ready');

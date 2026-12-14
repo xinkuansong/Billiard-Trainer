@@ -90,6 +90,7 @@ final class APIClient: Sendable {
     private let decoder: JSONDecoder
     private let tokenStore: any APITokenStore
     private let notificationCenter: NotificationCenter
+    private let refreshGate = TokenRefreshGate()
 
     init(baseURL: URL? = AppConfig.apiBaseURL,
          session: URLSession = .shared,
@@ -110,6 +111,13 @@ final class APIClient: Sendable {
     }
 
     // MARK: - Public
+
+    func logout() async throws {
+        struct Body: Encodable { let refreshToken: String? }
+        // The refresh credential can revoke this session even after access expires.
+        let body = Body(refreshToken: tokenStore.load(.refreshToken))
+        let _: EmptyResponse = try await request(Endpoint(.delete, "/auth/logout", body: body))
+    }
 
     func request<T: Decodable>(_ endpoint: Endpoint) async throws -> T {
         let data = try await requestData(endpoint)
@@ -154,10 +162,16 @@ final class APIClient: Sendable {
         let (data, response) = try await perform(request)
 
         if let http = response as? HTTPURLResponse, http.statusCode == 401 {
-            // A background request may finish after a new interactive login.
-            guard tokenStore.load(.refreshToken) == requestRefreshToken else { throw CancellationError() }
             try await checkSyncConsent()
-            guard try await refreshToken() else {
+            let refreshedToken: String?
+            if let original = requestRefreshToken {
+                refreshedToken = try await refreshGate.refresh(original: original) {
+                    try await self.refreshToken(expected: original)
+                }
+            } else {
+                refreshedToken = nil
+            }
+            guard let refreshedToken else {
                 let invalidated = await MainActor.run {
                     guard tokenStore.load(.refreshToken) == requestRefreshToken else { return false }
                     notificationCenter.post(name: .authSessionInvalidated, object: nil)
@@ -166,6 +180,8 @@ final class APIClient: Sendable {
                 guard invalidated else { throw CancellationError() }
                 throw AppError.authRequired
             }
+            // A shared refresh may finish after logout or a different interactive login.
+            guard tokenStore.load(.refreshToken) == refreshedToken else { throw CancellationError() }
             try await checkSyncConsent()
             var retry = try buildRequest(endpoint, rawBody: rawBody, contentType: contentType)
             try authorize(&retry, expectedAccountID: endpoint.expectedAccountID)
@@ -266,8 +282,8 @@ final class APIClient: Sendable {
         return data
     }
 
-    private func refreshToken() async throws -> Bool {
-        guard let refresh = tokenStore.load(.refreshToken) else { return false }
+    private func refreshToken(expected refresh: String) async throws -> String? {
+        guard tokenStore.load(.refreshToken) == refresh else { throw CancellationError() }
 
         struct Req: Encodable { let refreshToken: String }
         struct Res: Decodable { let accessToken: String; let refreshToken: String }
@@ -281,13 +297,38 @@ final class APIClient: Sendable {
             throw AppError.networkError("无效的服务器响应")
         }
         if http.statusCode == 401 || http.statusCode == 403 {
-            return false
+            return nil
         }
         _ = try validatedData(data, response)
         let res = try decoder.decode(Res.self, from: data)
-        tokenStore.save(res.accessToken, for: .accessToken)
-        tokenStore.save(res.refreshToken, for: .refreshToken)
-        return true
+        return try await MainActor.run {
+            guard tokenStore.load(.refreshToken) == refresh else { throw CancellationError() }
+            guard tokenStore.save(res.accessToken, for: .accessToken),
+                  tokenStore.save(res.refreshToken, for: .refreshToken) else {
+                throw AppError.networkError("无法保存登录凭据，请稍后重试")
+            }
+            return res.refreshToken
+        }
+    }
+}
+
+/// One rotation per credential, including late 401 responses for that credential.
+/// Keep the last result so these responses can retry without reusing a spent token.
+private actor TokenRefreshGate {
+    private var original: String?
+    private var pending: Task<String?, Error>?
+
+    func refresh(original token: String,
+                 operation: @escaping @Sendable () async throws -> String?) async throws -> String? {
+        if original == token, let pending { return try await pending.value }
+        let task = Task { try await operation() }
+        original = token
+        pending = task
+        do { return try await task.value }
+        catch {
+            if original == token { original = nil; pending = nil }
+            throw error
+        }
     }
 }
 

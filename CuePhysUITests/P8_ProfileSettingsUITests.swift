@@ -6,16 +6,26 @@ import CryptoKit
 final class LoginAppearanceUITests: XCTestCase {
     override func setUpWithError() throws { continueAfterFailure = false }
 
-    private func openLogin(extraArgs: [String] = []) -> XCUIApplication {
+    private func openLogin(wechatInstalled: Bool = false, language: String = "zh-Hans",
+                           extraArgs: [String] = []) -> XCUIApplication {
         let app = XCUIApplication.launchClean(extraArgs: [
             "-syncRepair.loginSheet", "-v50.inMemoryStore", "-v51.followSystemAppearance",
-            "-auth.deviceGuestID", UUID().uuidString
-        ] + extraArgs)
-        app.switchTab(.profile)
+            "-auth.deviceGuestID", UUID().uuidString, "-app.language.v1", language
+        ] + (wechatInstalled ? ["-login.fixtureWeChatInstalled"] : []) + extraArgs)
+        let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["以后"]
+        if later.waitForExistence(timeout: 2) { later.tap() }
+        XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 40))
+        if language == "en" {
+            let profile = app.descendants(matching: .any).matching(identifier: "Profile").firstMatch
+            XCTAssertTrue(profile.waitForExistence(timeout: 10))
+            profile.tap()
+        } else {
+            app.switchTab(.profile)
+        }
         let entry = app.buttons["profile.login"]
         XCTAssertTrue(entry.waitForExistence(timeout: 15))
         entry.tap()
-        XCTAssertTrue(app.buttons["通过 Apple 登录"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["login.apple"].waitForExistence(timeout: 8))
         return app
     }
 
@@ -30,15 +40,20 @@ final class LoginAppearanceUITests: XCTestCase {
         add(tree)
     }
 
-    func testLoginVisualBaseline() {
+    func testLoginWithoutWeChatKeepsAppleAndGuest() {
         let previous = XCUIDevice.shared.appearance
         defer { XCUIDevice.shared.appearance = previous }
         for appearance in [XCUIDevice.Appearance.light, .dark] {
             XCUIDevice.shared.appearance = appearance
             let app = openLogin(extraArgs: [appearance == .light ? "-v54.forceLight" : "-v54.forceDark"])
-            XCTAssertTrue(app.buttons["login.wechat"].exists)
-            capture(appearance == .light ? "before-light" : "before-dark", app: app)
-            app.buttons["暂不登录，匿名使用"].tap()
+            XCTAssertFalse(app.buttons["login.wechat"].exists)
+            XCTAssertTrue(app.buttons["login.apple"].isEnabled)
+            let guest = app.buttons["login.anonymous"]
+            XCTAssertGreaterThan(guest.frame.minY, app.buttons["login.apple"].frame.maxY)
+            capture(appearance == .light ? "no-wechat-light" : "no-wechat-dark", app: app)
+            verifyLegalFooter(app)
+            for _ in 0..<4 where !guest.isHittable { app.swipeDown() }
+            guest.tap()
             XCTAssertTrue(app.buttons["profile.login"].waitForExistence(timeout: 5))
             app.terminate()
         }
@@ -49,7 +64,7 @@ final class LoginAppearanceUITests: XCTestCase {
         defer { XCUIDevice.shared.appearance = previous }
         for appearance in [XCUIDevice.Appearance.light, .dark] {
             XCUIDevice.shared.appearance = appearance
-            let app = openLogin(extraArgs: [appearance == .light ? "-v54.forceLight" : "-v54.forceDark"])
+            let app = openLogin(wechatInstalled: true, extraArgs: [appearance == .light ? "-v54.forceLight" : "-v54.forceDark"])
             let apple = app.buttons["login.apple"]
             let wechat = app.buttons["login.wechat"]
             XCTAssertTrue(wechat.exists)
@@ -66,6 +81,29 @@ final class LoginAppearanceUITests: XCTestCase {
             anonymous.tap()
             XCTAssertTrue(app.buttons["profile.login"].waitForExistence(timeout: 5))
             app.terminate()
+        }
+    }
+
+    func testLanguageDoesNotDetermineWeChatAvailability() {
+        for (language, apple, wechat, guest) in [
+            ("en", "Sign in with Apple", "Log in with WeChat", "Continue as Guest"),
+            ("zh-Hant", "使用 Apple 登入", "使用微信登入", "先以訪客身分體驗")
+        ] {
+            for installed in [false, true] {
+                let app = openLogin(wechatInstalled: installed, language: language)
+                defer { app.terminate() }
+                XCTAssertEqual(app.buttons["login.apple"].label, apple)
+                XCTAssertEqual(app.buttons["login.anonymous"].label, guest)
+                let button = app.buttons["login.wechat"]
+                XCTAssertEqual(button.exists, installed)
+                if installed { XCTAssertEqual(button.label, wechat) }
+                capture("\(language)-installed-\(installed)", app: app)
+                verifyLegalFooter(app)
+                let exit = app.buttons["login.anonymous"]
+                for _ in 0..<4 where !exit.isHittable { app.swipeDown() }
+                exit.tap()
+                XCTAssertTrue(app.buttons["profile.login"].waitForExistence(timeout: 5))
+            }
         }
     }
 
@@ -93,7 +131,7 @@ final class LoginAppearanceUITests: XCTestCase {
     }
 
     func testLoginAgeGateAndMockAppleCompletion() {
-        var app = openLogin()
+        var app = openLogin(wechatInstalled: true)
         app.buttons["login.wechat"].tap()
         let ageChoice = app.buttons["已满 14 周岁"]
         XCTAssertTrue(ageChoice.waitForExistence(timeout: 5))
@@ -112,6 +150,7 @@ final class LoginAppearanceUITests: XCTestCase {
         app.terminate()
 
         app = openLogin()
+        XCTAssertFalse(app.buttons["login.wechat"].exists)
         app.buttons["login.apple"].tap()
         let confirm = app.buttons["已满 14 周岁"]
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
@@ -767,6 +806,38 @@ final class PersonalInfoBindingUITests: XCTestCase {
         verifyBindings(wechatLogin: false, both: true, dark: true)
     }
 
+    func testWeChatOnlyBindingHintInEnglishAndTraditionalChinese() {
+        for (language, tab, linked, tip) in [
+            ("en", "Profile", "Linked", "Link Apple"),
+            ("zh-Hant", "我的", "已連結", "建議連結 Apple")
+        ] {
+            let app = XCUIApplication.launchClean(extraArgs: [
+                "-v53.authenticatedProfileFixture", "-v50.inMemoryStore", "-profile.fixtureWeChat",
+                "-app.language.v1", language, "-v54.forceDark",
+                "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"
+            ])
+            defer { app.terminate() }
+            let profile = app.descendants(matching: .any).matching(identifier: tab).firstMatch
+            XCTAssertTrue(profile.waitForExistence(timeout: 40))
+            profile.tap()
+            let security = app.buttons["profile.accountSecurity"]
+            for _ in 0..<8 where !security.isHittable { app.swipeUp() }
+            XCTAssertTrue(security.isHittable)
+            security.tap()
+            let hint = app.staticTexts["settings.bind.appleTip"]
+            XCTAssertTrue(hint.waitForExistence(timeout: 10))
+            XCTAssertTrue(hint.label.contains(tip))
+            capture("security-tip-\(language)", app: app)
+            let apple = app.buttons["settings.bind.apple"]
+            let wechat = app.buttons["settings.bind.wechat"]
+            for _ in 0..<6 where !wechat.isHittable { app.swipeUp() }
+            XCTAssertTrue(apple.isHittable && apple.isEnabled)
+            XCTAssertTrue(wechat.isHittable && !wechat.isEnabled)
+            XCTAssertTrue(wechat.label.contains(linked))
+            capture("security-bindings-\(language)", app: app)
+        }
+    }
+
     private func verifyBindings(wechatLogin: Bool, both: Bool, dark: Bool) {
         var args = ["-v53.authenticatedProfileFixture", "-v50.inMemoryStore",
                     "-profile.fixtureBasics", dark ? "-v54.forceDark" : "-v54.forceLight"]
@@ -806,6 +877,13 @@ final class PersonalInfoBindingUITests: XCTestCase {
         for (provider, bound) in expected {
             let row = app.buttons["settings.bind." + provider]
             XCTAssertEqual(row.label.contains("已绑定"), bound)
+            if bound { XCTAssertFalse(row.isEnabled) }
+        }
+        XCTAssertEqual(app.staticTexts["settings.bind.appleTip"].exists, wechatLogin && !both)
+        XCTAssertEqual(app.buttons["settings.bind.apple"].isEnabled, wechatLogin && !both)
+        if !wechatLogin && !both {
+            XCTAssertTrue(app.buttons["settings.bind.wechat"].label.contains("未安装微信"))
+            XCTAssertFalse(app.buttons["settings.bind.wechat"].isEnabled)
         }
         capture("account-security", app: app)
     }
@@ -840,9 +918,9 @@ final class P8_ProfileSettingsUITests: XCTestCase {
         child.tap()
         XCTAssertTrue(app.buttons["profile.login"].waitForExistence(timeout: 8))
         app.buttons["profile.login"].tap()
-        XCTAssertTrue(app.buttons["暂不登录，匿名使用"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["login.anonymous"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["通过 Apple 登录"].exists)
-        app.buttons["暂不登录，匿名使用"].tap()
+        app.buttons["login.anonymous"].tap()
         app.switchTab(.training)
         XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 8))
     }
@@ -1097,7 +1175,9 @@ final class P8_ProfileSettingsUITests: XCTestCase {
 
     func testWeChatLoginWithoutInstalledWeChatRecoversToGuest() {
         app.terminate()
-        app = XCUIApplication.launchClean(extraArgs: ["-auth.deviceGuestID", UUID().uuidString, "-v50.inMemoryStore"])
+        // A stale visible button must still be safe if WeChat disappears before authorization.
+        app = XCUIApplication.launchClean(extraArgs: ["-auth.deviceGuestID", UUID().uuidString,
+                                                      "-v50.inMemoryStore", "-login.fixtureWeChatInstalled"])
         app.switchTab(.profile)
         let login = app.buttons["profile.login"]
         XCTAssertTrue(login.waitForExistence(timeout: 10))
@@ -1116,14 +1196,15 @@ final class P8_ProfileSettingsUITests: XCTestCase {
         XCTAssertTrue(app.buttons["通过 Apple 登录"].isEnabled)
         let unavailable = XCTAttachment(screenshot: app.screenshot())
         unavailable.name = "wechat-not-installed-recovery"; unavailable.lifetime = .keepAlways; add(unavailable)
-        app.buttons["暂不登录，匿名使用"].tap()
+        app.buttons["login.anonymous"].tap()
         XCTAssertTrue(login.waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["profile.accountHeader"].exists)
     }
 
     func testAccountSecurityShowsBindingAvailability() {
         app.terminate()
-        app = XCUIApplication.launchClean(extraArgs: ["-v53.authenticatedProfileFixture", "-v50.inMemoryStore"])
+        app = XCUIApplication.launchClean(extraArgs: ["-v53.authenticatedProfileFixture", "-v50.inMemoryStore",
+                                                      "-login.fixtureWeChatInstalled"])
         app.switchTab(.profile)
         let settings = app.staticTexts["账号安全"]
         for _ in 0..<6 where !settings.isHittable { app.swipeUp() }
@@ -1136,6 +1217,7 @@ final class P8_ProfileSettingsUITests: XCTestCase {
         let wechat = app.buttons["settings.bind.wechat"]
         XCTAssertTrue(wechat.exists)
         XCTAssertTrue(wechat.isEnabled)
+        XCTAssertFalse(app.staticTexts["settings.bind.appleTip"].exists)
         XCTAssertFalse(wechat.label.contains("暂未开放"))
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "wechat-account-binding-entry"; screenshot.lifetime = .keepAlways; add(screenshot)
@@ -1452,5 +1534,138 @@ extension P8_ProfileSettingsUITests {
         app.staticTexts["个人信息"].tap()
         XCTAssertTrue(app.navigationBars["个人信息"].waitForExistence(timeout: 5))
         captureSyncChoice("profile-import-offline-no-prompt")
+    }
+}
+
+/// Real navigation and consent presentation; OAuth exchange is explicitly replaced by the offline fixture.
+@MainActor
+final class LoginFlowUITests: XCTestCase {
+    override func setUpWithError() throws { continueAfterFailure = false }
+
+    private func launch(firstRun: Bool = false, guestData: Bool = false, largeText: Bool = false) -> XCUIApplication {
+        var args = ["-syncRepair.loginSheet", "-v50.inMemoryStore", "-auth.deviceGuestID", UUID().uuidString]
+        if firstRun { args.append("-firstRun.fixture=\(UUID().uuidString)") }
+        if guestData { args.append("-syncRepair.guestData") }
+        if largeText { args += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"] }
+        let app = XCUIApplication.launchClean(extraArgs: args)
+        dismissSystemReminder()
+        if firstRun {
+            XCTAssertTrue(app.buttons["onboarding.skip"].waitForExistence(timeout: 40))
+            app.buttons["onboarding.skip"].tap()
+            XCTAssertTrue(app.buttons["firstRun.skip"].waitForExistence(timeout: 8))
+        } else {
+            XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 40))
+        }
+        return app
+    }
+
+    private func dismissSystemReminder() {
+        let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons["以后"]
+        if later.waitForExistence(timeout: 2) { later.tap() }
+    }
+
+    private func skipProfile(_ app: XCUIApplication) {
+        for _ in 0..<4 { app.buttons["firstRun.skip"].tap() }
+        XCTAssertTrue(app.buttons["login.apple"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["login.wechat"].exists)
+    }
+
+    private func signIn(_ app: XCUIApplication) {
+        let apple = app.buttons["login.apple"]
+        for _ in 0..<5 where !apple.isHittable { app.swipeUp() }
+        apple.tap()
+        let age = app.buttons["已满 14 周岁"]
+        if age.waitForExistence(timeout: 2) { age.tap() }
+        XCTAssertTrue(app.alerts["开启训练数据云同步？"].waitForExistence(timeout: 10))
+    }
+
+    private func capture(_ app: XCUIApplication, _ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = "login-flow-" + name; attachment.lifetime = .keepAlways; add(attachment)
+    }
+
+    func testFirstRunLoginChoiceResumesAndSkipIsRemembered() {
+        let app = launch(firstRun: true)
+        defer { app.terminate() }
+        skipProfile(app)
+        capture(app, "first-entry")
+        app.terminate(); app.launch(); dismissSystemReminder()
+        XCTAssertTrue(app.buttons["login.apple"].waitForExistence(timeout: 30))
+        XCTAssertFalse(app.buttons["onboarding.skip"].exists)
+        app.buttons["login.anonymous"].tap()
+        XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 15))
+        app.terminate(); app.launch(); dismissSystemReminder()
+        XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 30))
+        XCTAssertFalse(app.buttons["login.apple"].exists)
+    }
+
+    func testFirstRunLoginOffersSyncThenIndependentGuestMerge() {
+        let app = launch(firstRun: true, guestData: true)
+        defer { app.terminate() }
+        skipProfile(app); signIn(app)
+        capture(app, "first-login-sync-choice")
+        app.alerts["开启训练数据云同步？"].buttons["开启云同步"].tap()
+        let merge = app.alerts["合并本机游客记录？"]
+        XCTAssertTrue(merge.waitForExistence(timeout: 10))
+        capture(app, "first-login-merge-choice")
+        merge.buttons["不合并"].tap()
+        XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 10))
+        app.switchTab(.profile)
+        XCTAssertTrue(app.buttons["profile.accountHeader"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["profile.login"].exists)
+    }
+
+    func testMembershipLoginReturnsAfterConsentWithoutAutomaticPurchase() {
+        let app = launch()
+        defer { app.terminate() }
+        app.switchTab(.profile)
+        let pro = app.buttons["profile.proPromotion"]
+        for _ in 0..<4 where !pro.isHittable { app.swipeUp() }
+        XCTAssertTrue(pro.isHittable); pro.tap()
+        XCTAssertTrue(app.buttons["subscription.restore"].waitForExistence(timeout: 8))
+        app.buttons["subscription.restore"].tap()
+        XCTAssertTrue(app.buttons["login.apple"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.buttons["login.wechat"].exists)
+        signIn(app)
+        app.alerts["开启训练数据云同步？"].buttons["仅保存在本机"].tap()
+        XCTAssertTrue(app.buttons["subscription.restore"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["login.apple"].exists)
+        XCTAssertFalse(app.alerts["恢复购买"].exists)
+        capture(app, "membership-return")
+        app.buttons["subscription.close"].tap()
+        XCTAssertTrue(app.buttons["profile.accountHeader"].waitForExistence(timeout: 8))
+    }
+
+    func testProfileLoginReceivesGlobalSyncChoice() {
+        let app = launch()
+        defer { app.terminate() }
+        app.switchTab(.profile); app.buttons["profile.login"].tap()
+        XCTAssertTrue(app.buttons["login.apple"].waitForExistence(timeout: 8))
+        signIn(app)
+        app.alerts["开启训练数据云同步？"].buttons["仅保存在本机"].tap()
+        XCTAssertTrue(app.buttons["profile.accountHeader"].waitForExistence(timeout: 8))
+        capture(app, "profile-login-completed")
+    }
+
+    func testUnder14SkipsLoginAndKeepsLocalTraining() {
+        let app = launch(firstRun: true)
+        defer { app.terminate() }
+        for _ in 0..<3 { app.buttons["firstRun.skip"].tap() }
+        app.buttons["firstRun.ageBand.under14"].tap()
+        app.buttons["firstRun.start"].tap()
+        XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 15))
+        XCTAssertFalse(app.buttons["login.apple"].exists)
+    }
+
+    func testFirstLoginLargeTextCanSkip() {
+        let app = launch(firstRun: true, largeText: true)
+        defer { app.terminate() }
+        skipProfile(app)
+        let skip = app.buttons["login.anonymous"]
+        for _ in 0..<6 where !skip.isHittable { app.swipeUp() }
+        XCTAssertTrue(skip.isHittable)
+        capture(app, "first-entry-large-text")
+        skip.tap()
+        XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 15))
     }
 }

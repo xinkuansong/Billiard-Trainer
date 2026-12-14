@@ -16,7 +16,14 @@ extension ShotPrediction {
         let targetCenter: SCNVector3?
     }
     var firstCueImpact: CueImpact? {
+        #if DEBUG
+        let workPrefix = PredictionDerivedWork.prefix
+        if let workPrefix { PredictionDerivedWork.record("impactSort", prefix: workPrefix) }
+        #endif
         for event in events.sorted(by: { $0.time < $1.time }) {
+            #if DEBUG
+            if let workPrefix { PredictionDerivedWork.record("impactEvent", prefix: workPrefix) }
+            #endif
             guard case let .ballBall(a, b) = event.kind else { continue }
             let other: String
             if a == ShotInput.cueBallName { other = b }
@@ -31,7 +38,14 @@ extension ShotPrediction {
 
     /// First physical ball or cushion event; an ordinary curved path is not a collision.
     var cueRouteBoundary: SCNVector3? {
+        #if DEBUG
+        let workPrefix = PredictionDerivedWork.prefix
+        if let workPrefix { PredictionDerivedWork.record("boundarySort", prefix: workPrefix) }
+        #endif
         for event in events.sorted(by: { $0.time < $1.time }) {
+            #if DEBUG
+            if let workPrefix { PredictionDerivedWork.record("boundaryEvent", prefix: workPrefix) }
+            #endif
             let isCueContact: Bool
             switch event.kind {
             case let .ballBall(a, b): isCueContact = a == ShotInput.cueBallName || b == ShotInput.cueBallName
@@ -47,7 +61,13 @@ extension ShotPrediction {
     }
 
     var cueRouteSections: (solid: [SCNVector3], dashed: [SCNVector3]) {
+        #if DEBUG
+        let workPrefix = PredictionDerivedWork.prefix
+        #endif
         let hasCollision = events.contains { event in
+            #if DEBUG
+            if let workPrefix { PredictionDerivedWork.record("collisionEvent", prefix: workPrefix) }
+            #endif
             switch event.kind {
             case let .ballBall(a, b): return a == ShotInput.cueBallName || b == ShotInput.cueBallName
             case let .ballCushion(ball): return ball == ShotInput.cueBallName
@@ -60,6 +80,9 @@ extension ShotPrediction {
         // sample to the incoming stroke. Simplified paths need not retain event times.
         var best = 0, bestDistance = Float.greatestFiniteMagnitude
         for i in 0..<(cuePath.count - 1) {
+            #if DEBUG
+            if let workPrefix { PredictionDerivedWork.record("routeSegment", prefix: workPrefix) }
+            #endif
             let a = SIMD3<Float>(cuePath[i].x, cuePath[i].y, cuePath[i].z)
             let b = SIMD3<Float>(cuePath[i+1].x, cuePath[i+1].y, cuePath[i+1].z)
             let c = SIMD3<Float>(boundary.x, boundary.y, boundary.z)
@@ -75,6 +98,81 @@ extension ShotPrediction {
             dashed = []
         }
         return (solid, dashed)
+    }
+}
+
+#if DEBUG
+/// Opt-in, synchronous test scope. Samples count actual work; zero is not a timing measurement.
+/// Thread-local scope excludes unrelated background solves without global resets or shared start times.
+enum PredictionDerivedWork {
+    static let threadKey = "CuePhys.predictionDerivedCounterPrefix"
+    static var prefix: String? { Thread.current.threadDictionary[threadKey] as? String }
+    static func record(_ operation: String, prefix: String) {
+        PerformanceProfiler.recordSample(prefix + "." + operation, ms: 0)
+    }
+}
+#endif
+
+/// A completed solver result owns these lazily requested presentation facts. The solver has
+/// finished writing recorder frames before publication. Raw ShotPrediction remains live/mutable;
+/// do not reuse this wrapper across results or attach it to an in-progress recorder.
+@MainActor
+final class CompletedPredictionPresentation {
+    let prediction: ShotPrediction
+    private enum Memo<Value> { case uncomputed, computed(Value) }
+    private var impact: Memo<ShotPrediction.CueImpact?> = .uncomputed
+    private var boundary: Memo<SCNVector3?> = .uncomputed
+    private var route: Memo<(solid: [SCNVector3], dashed: [SCNVector3])> = .uncomputed
+    private var planarRoute: Memo<(solid: [CGPoint], dashed: [CGPoint])> = .uncomputed
+
+    init(prediction: ShotPrediction) { self.prediction = prediction }
+
+    var firstCueImpact: ShotPrediction.CueImpact? {
+        if case let .computed(value) = impact { return value }
+        let value = prediction.firstCueImpact
+        impact = .computed(value) // nil is a completed result, not a cache miss.
+        return value
+    }
+
+    var cueRouteBoundary: SCNVector3? {
+        if case let .computed(value) = boundary { return value }
+        let value = prediction.cueRouteBoundary
+        boundary = .computed(value)
+        return value
+    }
+
+    var cueRouteSections: (solid: [SCNVector3], dashed: [SCNVector3]) {
+        if case let .computed(value) = route { return value }
+        let value = prediction.cueRouteSections
+        route = .computed(value)
+        return value
+    }
+
+    var cueRoutePoints: (solid: [CGPoint], dashed: [CGPoint]) {
+        if case let .computed(value) = planarRoute { return value }
+        let value = Self.project(cueRouteSections)
+        planarRoute = .computed(value)
+        return value
+    }
+
+    /// The existing x/z-to-CGPoint conversion, also usable without result reuse for comparison.
+    static func project(_ sections: (solid: [SCNVector3], dashed: [SCNVector3])) -> (solid: [CGPoint], dashed: [CGPoint]) {
+        #if DEBUG
+        let workPrefix = PredictionDerivedWork.prefix
+        #endif
+        func point(_ p: SCNVector3) -> CGPoint {
+            #if DEBUG
+            if let workPrefix { PredictionDerivedWork.record("planarPoint", prefix: workPrefix) }
+            #endif
+            return CGPoint(x: CGFloat(p.x), y: CGFloat(p.z))
+        }
+        return (solid: sections.solid.map(point), dashed: sections.dashed.map(point))
+    }
+
+    /// Memory pressure may discard only reproducible derived storage, never the result or UI.
+    func discardDerivedStorage() {
+        impact = .uncomputed; boundary = .uncomputed
+        route = .uncomputed; planarRoute = .uncomputed
     }
 }
 
@@ -144,6 +242,27 @@ enum TrajectoryRenderer {
         into nodes: inout [SCNNode],
         detailOverride: TrajectoryDetail? = nil
     ) {
+        draw(prediction: p, options: options, context: context, scene: scene, into: &nodes,
+             detailOverride: detailOverride, presentation: nil)
+    }
+
+    @MainActor
+    static func draw(
+        completed: CompletedPredictionPresentation,
+        options: Options, context: Context, scene: AngleTrainingScene,
+        into nodes: inout [SCNNode], detailOverride: TrajectoryDetail? = nil
+    ) {
+        draw(prediction: completed.prediction, options: options, context: context, scene: scene,
+             into: &nodes, detailOverride: detailOverride, presentation: completed)
+    }
+
+    @MainActor
+    private static func draw(
+        prediction p: ShotPrediction,
+        options: Options, context: Context, scene: AngleTrainingScene,
+        into nodes: inout [SCNNode], detailOverride: TrajectoryDetail?,
+        presentation: CompletedPredictionPresentation?
+    ) {
         let detail = detailOverride ?? scene.effectiveTrajectoryDetail
         if !context.showLines {
             // Ghost visibility is independent of the 3D trajectory-line switch.
@@ -152,9 +271,9 @@ enum TrajectoryRenderer {
             nodes.append(scene.addLine(from: cue, to: end, color: TrajectoryStyle.aimColor,
                 radius: scene.trajectoryWidths.mainRadius, placement: .table))
         } else if detail == .core {
-            drawPostContactPair(p, options: options, context: context, scene: scene, into: &nodes)
+            drawPostContactPair(p, options: options, context: context, scene: scene, into: &nodes, presentation: presentation)
         } else {
-            if options.usesRecordedPrediction { drawCueRoute(p, scene: scene, into: &nodes) }
+            if options.usesRecordedPrediction { drawCueRoute(p, scene: scene, into: &nodes, presentation: presentation) }
             else { scene.addCueTrajectory(p.cuePath, contact:p.firstContact, detail:detail, into:&nodes) }
             if options.includeObjectPath, detail != .minimal {
                 var objPath = p.objectPath
@@ -175,7 +294,7 @@ enum TrajectoryRenderer {
         }
 
         placeGhost(
-            prediction: p, options: options, context: context, scene: scene
+            prediction: p, options: options, context: context, scene: scene, presentation: presentation
         )
 
         if context.showLines && (detail != .minimal || !options.usesRecordedPrediction) && options.includesSeparationLine && (scene.tablePreferences?.enabled(.separation) ?? UserPreferences.shared.showSeparationAngle) {
@@ -185,16 +304,18 @@ enum TrajectoryRenderer {
 
     /// Free aim names every ball by its board key. Pocket shots store the designated
     /// target under "object", even when the cue actually hits a different ball first.
+    @MainActor
     static func drawPostContactPair(
         _ prediction: ShotPrediction, options: Options, context: Context,
-        scene: AngleTrainingScene, into nodes: inout [SCNNode]
+        scene: AngleTrainingScene, into nodes: inout [SCNNode],
+        presentation: CompletedPredictionPresentation? = nil
     ) {
-        if options.usesRecordedPrediction { drawCueRoute(prediction, scene: scene, into: &nodes) }
+        if options.usesRecordedPrediction { drawCueRoute(prediction, scene: scene, into: &nodes, presentation: presentation) }
         else {
-            guard let impact=prediction.firstContact, prediction.firstCueImpact != nil else { return }
+            guard let impact=prediction.firstContact, firstCueImpact(prediction, presentation: presentation) != nil else { return }
             scene.addCueTrajectory(prediction.cuePath,contact:impact,detail:.core,into:&nodes)
         }
-        guard let hit = prediction.firstCueImpact?.ball else { return }
+        guard let hit = firstCueImpact(prediction, presentation: presentation)?.ball else { return }
         if hit == ShotInput.targetBallName, !prediction.objectPath.isEmpty {
             var path = prediction.objectPath
             if options.extendToPocketRim, prediction.objectPocketed,
@@ -212,12 +333,21 @@ enum TrajectoryRenderer {
 
     // MARK: - Internals
 
-    private static func drawCueRoute(_ prediction: ShotPrediction, scene: AngleTrainingScene, into nodes: inout [SCNNode]) {
-        let route = prediction.cueRouteSections
+    @MainActor
+    private static func drawCueRoute(_ prediction: ShotPrediction, scene: AngleTrainingScene, into nodes: inout [SCNNode],
+                                     presentation: CompletedPredictionPresentation?) {
+        let route = presentation.map { $0.cueRouteSections } ?? prediction.cueRouteSections
         scene.addTablePolyline(route.solid, color: TrajectoryStyle.aimColor,
             radius: scene.trajectoryWidths.mainRadius, into: &nodes)
         scene.addDashedPolyline(route.dashed, color: TrajectoryStyle.aimColor,
             radius: scene.trajectoryWidths.mainRadius, placement: .table, into: &nodes)
+    }
+
+    @MainActor
+    private static func firstCueImpact(_ prediction: ShotPrediction,
+                                       presentation: CompletedPredictionPresentation?) -> ShotPrediction.CueImpact? {
+        if let presentation { return presentation.firstCueImpact }
+        return prediction.firstCueImpact
     }
 
     /// Center direction clips at the first visible ball surface or inner rail, not at a predicted ghost.
@@ -258,11 +388,13 @@ enum TrajectoryRenderer {
         }
     }
 
+    @MainActor
     private static func placeGhost(
         prediction p: ShotPrediction,
         options: Options,
         context: Context,
-        scene: AngleTrainingScene
+        scene: AngleTrainingScene,
+        presentation: CompletedPredictionPresentation?
     ) {
         guard context.showGhost, let ghost = scene.ghostBallNode else {
             scene.ghostBallNode?.isHidden = true
@@ -274,14 +406,14 @@ enum TrajectoryRenderer {
         case .ghost:
             ghostCenter = p.ghost
         case .firstContact:
-            guard let contact = p.firstCueImpact?.center else {
+            guard let contact = firstCueImpact(p, presentation: presentation)?.center else {
                 ghost.isHidden = true
                 scene.hideContactDot()
                 return
             }
             ghostCenter = contact
         }
-        let hit = options.ghostSource == .firstContact ? p.firstCueImpact : nil
+        let hit = options.ghostSource == .firstContact ? firstCueImpact(p, presentation: presentation) : nil
         let key = hit.map { $0.ball == ShotInput.targetBallName ? context.targetKey : $0.ball } ?? context.targetKey
         let target = scene.allBallNodes[key]
         let targetVisible = target.map { !$0.isHidden } ?? false
@@ -313,14 +445,35 @@ struct TableAssistSurface {
     /// bundled model's tent corners raise it to the physical plane, see `bedFaceTolerance`).
     let topY: Float
     private let bounds: [(min: Point, max: Point)]
+    // Immutable unions of consecutive source bounds; no triangle is reordered.
+    // A non-finite original bound keeps the original complete linear scan.
+    private let boundGroups: [(min: Point, max: Point)]?
 
     init(triangles: [[Point]], sourceY: Float, topY: Float? = nil) {
         self.triangles = triangles
         self.sourceY = sourceY
         self.topY = max(sourceY, topY ?? sourceY)
-        self.bounds = triangles.map { triangle in
+        let bounds = triangles.map { triangle in
             (min: Point(triangle.map(\.x).min() ?? .infinity, triangle.map(\.y).min() ?? .infinity),
              max: Point(triangle.map(\.x).max() ?? -.infinity, triangle.map(\.y).max() ?? -.infinity))
+        }
+        self.bounds = bounds
+        if bounds.allSatisfy({ $0.min.x.isFinite && $0.min.y.isFinite && $0.max.x.isFinite && $0.max.y.isFinite }) {
+            var groups: [(min: Point, max: Point)] = []
+            groups.reserveCapacity(bounds.count / 32 + (bounds.count % 32 == 0 ? 0 : 1))
+            for start in stride(from: 0, to: bounds.count, by: 32) {
+                var lower = bounds[start].min, upper = bounds[start].max
+                let end = start + min(32, bounds.count - start)
+                for index in (start + 1)..<end {
+                    let bound = bounds[index]
+                    lower.x = min(lower.x, bound.min.x); lower.y = min(lower.y, bound.min.y)
+                    upper.x = max(upper.x, bound.max.x); upper.y = max(upper.y, bound.max.y)
+                }
+                groups.append((min: lower, max: upper))
+            }
+            self.boundGroups = groups
+        } else {
+            self.boundGroups = nil
         }
     }
 
@@ -459,33 +612,50 @@ struct TableAssistSurface {
         let quad = area > 0 ? input : Array(input.reversed())
         let minX = quad.map(\.x).min()!, maxX = quad.map(\.x).max()!
         let minZ = quad.map(\.y).min()!, maxZ = quad.map(\.y).max()!
+        let clippingEdges = quad.indices.map { i in
+            (start: quad[i], delta: quad[(i+1) % quad.count]-quad[i])
+        }
         var vertices: [SCNVector3] = []
-        for index in triangles.indices {
-            let bound = bounds[index]
-            guard bound.max.x >= minX, bound.min.x <= maxX,
-                  bound.max.y >= minZ, bound.min.y <= maxZ else { continue }
-            var polygon = triangles[index]
-            for i in quad.indices {
-                let edgeA = quad[i], edgeB = quad[(i+1) % quad.count]
-                let edge = edgeB-edgeA
-                let input = polygon; polygon.removeAll(keepingCapacity: true)
-                guard var previous = input.last else { break }
-                var previousDistance = Self.cross(edge, previous-edgeA)
-                for current in input {
-                    let distance = Self.cross(edge, current-edgeA)
-                    if (distance >= 0) != (previousDistance >= 0) {
-                        let t = previousDistance / (previousDistance-distance)
-                        polygon.append(previous + (current-previous)*t)
-                    }
-                    if distance >= 0 { polygon.append(current) }
-                    previous = current; previousDistance = distance
-                }
+        // Two invocation-local buffers retain capacity across clip edges and
+        // source triangles. Neither aliases the immutable source geometry.
+        var polygon: [Point] = []
+        var clipped: [Point] = []
+        let groupSize = boundGroups == nil ? max(1, triangles.count) : 32
+        for start in stride(from: 0, to: triangles.count, by: groupSize) {
+            if let boundGroups {
+                let group = boundGroups[start / 32]
+                guard group.max.x >= minX, group.min.x <= maxX,
+                      group.max.y >= minZ, group.min.y <= maxZ else { continue }
             }
-            guard polygon.count >= 3 else { continue }
-            for i in 1..<(polygon.count-1) {
-                guard abs(Self.cross(polygon[i]-polygon[0], polygon[i+1]-polygon[0])) > 1e-12 else { continue }
-                for point in [polygon[0], polygon[i+1], polygon[i]] {
-                    vertices.append(SCNVector3(Float(point.x), height, Float(point.y)))
+            let end = start + min(groupSize, triangles.count - start)
+            for index in start..<end {
+                let bound = bounds[index]
+                guard bound.max.x >= minX, bound.min.x <= maxX,
+                      bound.max.y >= minZ, bound.min.y <= maxZ else { continue }
+                polygon.removeAll(keepingCapacity: true)
+                polygon.append(contentsOf: triangles[index])
+                for clippingEdge in clippingEdges {
+                    let edgeA = clippingEdge.start, edge = clippingEdge.delta
+                    clipped.removeAll(keepingCapacity: true)
+                    guard var previous = polygon.last else { break }
+                    var previousDistance = Self.cross(edge, previous-edgeA)
+                    for current in polygon {
+                        let distance = Self.cross(edge, current-edgeA)
+                        if (distance >= 0) != (previousDistance >= 0) {
+                            let t = previousDistance / (previousDistance-distance)
+                            clipped.append(previous + (current-previous)*t)
+                        }
+                        if distance >= 0 { clipped.append(current) }
+                        previous = current; previousDistance = distance
+                    }
+                    swap(&polygon, &clipped)
+                }
+                guard polygon.count >= 3 else { continue }
+                for i in 1..<(polygon.count-1) {
+                    guard abs(Self.cross(polygon[i]-polygon[0], polygon[i+1]-polygon[0])) > 1e-12 else { continue }
+                    for point in [polygon[0], polygon[i+1], polygon[i]] {
+                        vertices.append(SCNVector3(Float(point.x), height, Float(point.y)))
+                    }
                 }
             }
         }

@@ -593,6 +593,59 @@ final class V29W6HistoryStatisticsKindTests: XCTestCase {
 
     // MARK: - 周目标只算 drill + cognitive
 
+    func testGoalProgressSnapshotMatchesOriginalFormulasAcrossCalendarBoundaries() throws {
+        context.autosaveEnabled = false
+        let kinds = [TrainingSessionKind.drill, TrainingSessionKind.cognitive, TrainingSessionKind.tool,
+                     TrainingSessionKind.drill, TrainingSessionKind.cognitive, TrainingSessionKind.drill]
+        let records = kinds.map { kind -> TrainingSession in
+            let record = TrainingSession(kind: kind)
+            context.insert(record); return record
+        }
+        try context.save()
+        records[0].totalDurationMinutes = 999
+        records[0].note = "目标计算不能覆盖未保存字段"
+        for zone in ["Asia/Shanghai", "America/Los_Angeles"] {
+            for components in [DateComponents(year: 2026, month: 3, day: 8, hour: 0, minute: 1),
+                               DateComponents(year: 2026, month: 11, day: 1, hour: 23, minute: 59),
+                               DateComponents(year: 2027, month: 1, day: 1, hour: 0, minute: 1)] {
+                var calendar = Calendar(identifier: .gregorian)
+                calendar.timeZone = try XCTUnwrap(TimeZone(identifier: zone))
+                calendar.firstWeekday = 2; calendar.minimumDaysInFirstWeek = 4
+                let now = try XCTUnwrap(calendar.date(from: components))
+                let offsets = [0, -1, 1, -40, 90, 0]
+                for (record, offset) in zip(records, offsets) {
+                    record.date = try XCTUnwrap(calendar.date(byAdding: .day, value: offset, to: now))
+                }
+                let weekStart = try XCTUnwrap(calendar.dateInterval(of: .weekOfYear, for: now)?.start)
+                let monthStart = try XCTUnwrap(calendar.dateInterval(of: .month, for: now)?.start)
+                // Frozen original lower-bound-only count: future training still counts.
+                func oldDays(since: Date, from input: [TrainingSession]) -> Int {
+                    Set(input.filter { TrainingSessionKind.countsTowardGoal($0.kind) }
+                        .filter { $0.reportingDate >= since }
+                        .map { calendar.startOfDay(for: $0.reportingDate) }).count
+                }
+                for goal in [0, 1, 3, 7] {
+                    let actual = TrainingGoalMetrics.progress(records, at: now, calendar: calendar, weeklyGoalDays: goal)
+                    let expectedDays = oldDays(since: weekStart, from: records)
+                    let expectedProgress: CGFloat = goal > 0 ? min(CGFloat(expectedDays) / CGFloat(goal), 1) : 0
+                    let weeksElapsed = max(1, calendar.dateComponents([.weekOfMonth], from: monthStart, to: now).weekOfMonth ?? 1)
+                    let denominator = weeksElapsed * goal
+                    let expectedRate = denominator > 0
+                        ? "\(Int(min(Double(oldDays(since: monthStart, from: records)) / Double(denominator) * 100, 100)))%" : "—"
+                    XCTAssertEqual(actual.daysTrainedThisWeek, expectedDays)
+                    XCTAssertEqual(actual.weeklyProgress, expectedProgress)
+                    XCTAssertEqual(actual.monthlyRateText, expectedRate)
+                    XCTAssertEqual(actual.daysTrainedThisWeek,
+                                   oldDays(since: weekStart, from: records.filter { $0 !== records[4] }) + 1,
+                                   "Preserve the existing future-record contract")
+                }
+            }
+        }
+        XCTAssertEqual(records[0].totalDurationMinutes, 999)
+        XCTAssertEqual(records[0].note, "目标计算不能覆盖未保存字段")
+        XCTAssertTrue(context.hasChanges)
+    }
+
     func test_weeklyGoal_excludesToolSessions() throws {
         let cal = Calendar.current
         let weekStart = try XCTUnwrap(cal.dateInterval(of: .weekOfYear, for: Date())?.start)

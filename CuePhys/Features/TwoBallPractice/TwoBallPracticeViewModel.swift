@@ -564,7 +564,7 @@ final class TwoBallPracticeViewModel: ObservableObject, TeachingTableHost {
         next.accept(pendingShot); next.showingResult = true
         next.finalPoses = [:]
         solvedAim = pendingShot.direction.vector
-        if is3D, scene.cameraRig?.overviewControlSelected != true {
+        if is3D, scene.cameraRig?.overviewControlSelected != true, scene.cameraRig?.observesCloth != true {
             // Keep the selected first/third-person mode; prepare the selected camera before the stroke.
             requestPlayerView(scene.cameraRig?.twoViewMode ?? .thirdPerson, animated: false)
         }

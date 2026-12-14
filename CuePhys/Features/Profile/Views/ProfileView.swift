@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct ProfileView: View {
+    @Environment(\.cueLanguage) private var language
     let ownerKey: String
     @EnvironmentObject private var authState: AuthState
     @Environment(AppRouter.self) private var router
@@ -123,26 +124,6 @@ struct ProfileView: View {
         .sheet(isPresented: $showSubscription) {
             SubscriptionView()
         }
-        .alert("开启训练数据云同步？", isPresented: $authState.showCloudSyncPrompt) {
-            Button("开启云同步") { authState.setCloudSyncEnabled(true) }
-            Button("仅保存在本机", role: .cancel) { authState.setCloudSyncEnabled(false) }
-        } message: {
-            Text("开启后会上传本机的账号训练记录、成绩和自定义球形，并下载云端数据。你可以随时在“我的 → 数据管理”中关闭，不影响登录和 Pro 权益。")
-        }
-        .alert("合并本机游客记录？", isPresented: $authState.showMigrationPrompt) {
-            Button("合并并同步") { authState.confirmMigration() }
-            Button("不合并", role: .cancel) { authState.dismissMigration() }
-        } message: {
-            Text("合并后，游客期间的数据将归入当前账号，训练记录、角度与瞄准成绩和自定义球形会上传。收藏、计划和训练安排目前仅保存在本机。不合并则保留在游客模式下，账号云同步仍保持开启。")
-        }
-        .alert("同步失败", isPresented: Binding(
-            get: { authState.errorMessage != nil },
-            set: { if !$0 { authState.errorMessage = nil } }
-        )) {
-            Button("确定", role: .cancel) { authState.errorMessage = nil }
-        } message: {
-            Text(authState.errorMessage ?? "数据同步失败，稍后会自动重试")
-        }
         .task(id:readKey) {
             guard readIsActive, let month = readScope.calendar.dateInterval(of:.month,for:readScope.now) else { return }
             _ = await reads.load(service:readService, request:.init(scope:readScope,
@@ -230,10 +211,10 @@ struct ProfileView: View {
                 ProfileAvatarView(size: 56, gender: profile.gender)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(profile.displayName == AppMetadata.defaultUserName ? "点击登录" : profile.displayName)
+                    Text(profile.displayName == AppMetadata.defaultUserName ? language.text(.loginTap) : profile.displayName)
                         .font(.btHeadline)
                         .foregroundStyle(.btText)
-                    Text("游客模式 · 点击登录")
+                    Text(language.text(.loginGuestMode))
                         .font(.btCaption)
                         .foregroundStyle(.btTextSecondary)
                 }
@@ -251,7 +232,7 @@ struct ProfileView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("profile.login")
-        .accessibilityLabel("\(profile.displayName)，游客模式，点击登录")
+        .accessibilityLabel("\(profile.displayName), \(language.text(.loginGuestMode))")
     }
 
     private var guestWarning: some View {
@@ -395,7 +376,7 @@ struct ProfileView: View {
                 ProfileMenuRow(
                     icon: BTIcon.gearOutline,
                     foregroundColor: .btProfileSettings,
-                    title: "通用设置"
+                    title: language.text(.general)
                 )
             }
             .buttonStyle(.plain)
@@ -411,7 +392,7 @@ struct ProfileView: View {
             if authState.isLoggedIn {
                 Divider().padding(.leading, 56)
                 NavigationLink(value: "accountSecurity") {
-                    ProfileMenuRow(icon: BTIcon.lockShield, foregroundColor: .btProfileSecurity, title: "账号安全")
+                    ProfileMenuRow(icon: BTIcon.lockShield, foregroundColor: .btProfileSecurity, title: language.text(.accountSecurity))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("profile.accountSecurity")

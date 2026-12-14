@@ -5704,6 +5704,81 @@ final class RenderQualityV62Tests: XCTestCase {
         }
     }
 
+    func testReferenceRigDoesNotAccumulateLightsOrShadowCasters() throws {
+        let scene = AngleTrainingScene()
+        scene.configureDailyClearanceRendering()
+        scene.setupScene(mobileRendering: true)
+        func assertPanelsOnly(_ target: SCNScene, file: StaticString = #filePath, line: UInt = #line) {
+            var nodes: [SCNNode] = []
+            target.rootNode.enumerateChildNodes { node, _ in
+                if node.light != nil { nodes.append(node) }
+            }
+            XCTAssertEqual(nodes.count, 2, file: file, line: line)
+            for node in nodes {
+                XCTAssertEqual(node.name, "S267AreaPanel", file: file, line: line)
+                XCTAssertEqual(node.light?.type, .area, file: file, line: line)
+                XCTAssertGreaterThan(node.light?.intensity ?? 0, 0, file: file, line: line)
+                XCTAssertEqual(node.light?.castsShadow, false, file: file, line: line)
+            }
+        }
+        assertPanelsOnly(scene)
+        let original = scene.recipeLightNodes
+        let intensities = original.map { $0.light?.intensity }
+        MobileReferenceLighting.apply(to: scene)
+        XCTAssertEqual(scene.recipeLightNodes, original)
+        let mirror = scene.makeTemporaryTopDownRenderShell()
+        var copies: [SCNNode: SCNNode] = [:]
+        scene.synchronizeTemporaryTopDownScene(mirror, copies: &copies)
+        assertPanelsOnly(mirror)
+        scene.setupScene(mobileRendering: true)
+        assertPanelsOnly(scene)
+        XCTAssertTrue(original.allSatisfy { $0.parent == nil })
+        XCTAssertEqual(scene.recipeLightNodes.map { $0.light?.intensity }, intensities)
+        scene.synchronizeTemporaryTopDownScene(mirror, copies: &copies)
+        assertPanelsOnly(mirror)
+        XCTAssertTrue(original.allSatisfy { copies[$0] == nil })
+        assertPanelsOnly(scene.makeTemporaryTopDownRenderScene())
+        let roomStyle = try XCTUnwrap(scene.installedReferenceRoomStyle)
+        let probe = try XCTUnwrap(RoomReflectionProbe.prepareBake(scene: scene, style: roomStyle))
+        assertPanelsOnly(probe.scene)
+    }
+
+    func testLightingRecipeTransitionsReplaceOnlyOwnedLights() throws {
+        let scene = AngleTrainingScene()
+        let external = SCNNode()
+        external.name = "S267AreaPanel"
+        let lamp = SCNLight()
+        lamp.type = .directional
+        lamp.intensity = 123
+        lamp.castsShadow = true
+        external.light = lamp
+        scene.rootNode.addChildNode(external)
+        for recipe in [TableRenderRecipe.plainLegacy, .liveReference, .studioLegacy, .legacyMobile,
+                       .teachingPlain, .liveReference, .plainLegacy] {
+            let prior = scene.recipeLightNodes
+            scene.setupScene(recipe: recipe)
+            XCTAssertTrue(prior.allSatisfy { $0.parent == nil })
+            XCTAssertTrue(external.parent === scene.rootNode)
+            XCTAssertTrue(external.light === lamp)
+            XCTAssertEqual(lamp.intensity, 123)
+            XCTAssertEqual(lamp.type, .directional)
+            let lights = scene.rootNode.childNodes.filter { $0 !== external }.compactMap { $0.light }
+            XCTAssertEqual(lights.count, scene.recipeLightNodes.count)
+            switch recipe {
+            case .liveReference, .legacyMobile:
+                XCTAssertEqual(lights.map { $0.type }, [.area, .area])
+                XCTAssertFalse(lights.contains { $0.castsShadow })
+            case .studioLegacy:
+                XCTAssertEqual(lights.count, 6)
+                XCTAssertEqual(lights.filter { $0.castsShadow }.count, 1)
+            case .plainLegacy, .teachingPlain:
+                XCTAssertEqual(lights.map { $0.type }, [.ambient, .directional, .directional])
+                XCTAssertEqual(lights.map { $0.intensity }, [450, 820, 200])
+                XCTAssertEqual(lights.filter { $0.castsShadow }.count, 1)
+            }
+        }
+    }
+
     func testReferenceLightingIsIdempotent() throws {
         let s = try scene(mobile: true)
         MobileReferenceLighting.apply(to: s)

@@ -304,3 +304,17 @@ SpatialQuizUITests仅以FileHandle.standardOutput.write输出真实方向手势�
 |V78DiskTransactionTests.swift|temporaryDirectory/v78-disk-UUID/training.store及WAL/SHM；各用例独占，打印路径并保留|相同事务/读取/恢复断言的真实SQLite夹具，非生产库|
 
 本轮实际执行均通过受管隔离诊断App；构建、日志、xcresult和冻结数据库保留在startup-v78的run/evidence目录。不会因为文件在tmp下就按日期或名称批量删除，后续只在进程退出、归属明确且证据已导出后回收。本登记不声称本轮重跑了AngleResultSaveFailureTests或TrainingViewMergeStateTests的全部方法。
+
+## 2026-12-14 测试写盘清单复核
+
+按现有检查器的直接文件写入、创建目录和 PNG 表达式核对差集。以下测试不接收正式资源输出目录，不依赖额外写盘环境变量。临时文件使用测试沙盒。投产代码及测试实现未因本次登记而更改。
+
+|文件|路径、写入及清理边界|
+|---|---|
+|AngleGridInteractionTests.swift|临时 UUID 目录内覆写 angle.json 模拟损坏和重试，随后恢复有效数据。写入失败抛错，退出尝试删除本轮目录|
+|CueDrillTextTests.swift|临时 UUID.json 原子写入不同内容版本，Bundle 原件只读。失败抛错，退出尝试删文件|
+|CuePlanTextTests.swift|临时独立目录下的 legacy.store 验证历史数据恢复，创建失败抛错，退出尝试删除目录|
+|MultiBallPracticeTests.swift|临时 multiBall-tests-加测试标识的检查点 JSON 原子覆写，验证旧局完成与续打。读取或写入失败抛错。tearDown 清理偏好域，不能推断每条用例均删除临时目录|
+|V78AccuracyWriteTests.swift|临时 accuracy-time-disk-加 UUID 下创建 training.store 并重开，创建与保存失败抛错。该项未见显式目录删除，可能留下测试沙盒文件|
+
+StatisticsViewModelTests.swift 与 W1_ShareSavePhotosUITests.swift 仍保留测试，当前已无清单扫描的直接写入表达式。前者仍有上下文保存，后者仍可写 XCTest 附件并涉及系统相册权限。从清单移出仅表示不再命中上述表达式。

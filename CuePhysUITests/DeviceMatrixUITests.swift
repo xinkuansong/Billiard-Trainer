@@ -14,16 +14,14 @@ final class DeviceMatrixUITests: XCTestCase {
         let window = app.windows.firstMatch
         XCTAssertTrue(window.waitForExistence(timeout: 5))
 
-        let active = app.staticTexts["今日训练进行中"]
-        let empty = app.staticTexts["今日训练待安排"]
+        let active = app.trainingHomeStatus(["今日训练进行中", "今日训练已安排"])
+        let empty = app.trainingHomeStatus(["今日训练待安排", "今日训练已完成", "本次训练已结束"])
         XCTAssertTrue(
             active.waitForExistence(timeout: 4) || empty.waitForExistence(timeout: 2),
             "训练根页必须给出可识别状态"
         )
 
-        let primary = app.buttons.matching(
-            NSPredicate(format: "label == '开始训练' OR label == '自由记录'")
-        ).firstMatch
+        let primary = app.trainingHomePrimaryActions.firstMatch
         XCTAssertTrue(primary.waitForExistence(timeout: 3), "训练根页缺少主操作")
         XCTAssertTrue(primary.isHittable, "训练根页主操作不可点击")
         XCTAssertTrue(window.frame.insetBy(dx: -1, dy: -1).contains(primary.frame), "主操作超出窗口")

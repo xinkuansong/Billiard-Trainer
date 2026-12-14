@@ -154,6 +154,40 @@ struct ScheduledTemplatePayload: Codable {
     let resolvedDrills: [ScheduledDrillSnapshot]?
 }
 
+// V54DataMigration used different keys for v1 custom plans. Keep the synthesized
+// encoder and accept the legacy spelling only when the current key is absent.
+extension ScheduledTemplateDrillPayload {
+    private enum LegacyKey: CodingKey { case drillId, drillNameZh }
+
+    init(from decoder: Decoder) throws {
+        let current = try decoder.container(keyedBy: CodingKeys.self)
+        let legacy = try decoder.container(keyedBy: LegacyKey.self)
+        drillID = try current.contains(.drillID)
+            ? current.decode(String.self, forKey: .drillID)
+            : legacy.decode(String.self, forKey: .drillId)
+        drillName = try current.contains(.drillName)
+            ? current.decode(String.self, forKey: .drillName)
+            : legacy.decode(String.self, forKey: .drillNameZh)
+        roundsPerFormation = try current.decode(Int.self, forKey: .roundsPerFormation)
+        order = try current.decode(Int.self, forKey: .order)
+    }
+}
+
+extension ScheduledTemplatePayload {
+    private enum LegacyKey: CodingKey { case templateId }
+
+    init(from decoder: Decoder) throws {
+        let current = try decoder.container(keyedBy: CodingKeys.self)
+        version = try current.decode(Int.self, forKey: .version)
+        templateID = try current.contains(.templateID)
+            ? current.decode(String.self, forKey: .templateID)
+            : decoder.container(keyedBy: LegacyKey.self).decode(String.self, forKey: .templateId)
+        title = try current.decode(String.self, forKey: .title)
+        drills = try current.decode([ScheduledTemplateDrillPayload].self, forKey: .drills)
+        resolvedDrills = try current.decodeIfPresent([ScheduledDrillSnapshot].self, forKey: .resolvedDrills)
+    }
+}
+
 struct ScheduledLibraryDrillPayload: Codable {
     let version: Int
     let drillID: String
@@ -184,19 +218,22 @@ final class TodayTrainingScheduleService {
     private let timeZone: TimeZone
     private let calendarIdentifier: String
     private let access: ProContentAccess
+    private let makeContentReadContext: @MainActor () -> BundleContentReadContext
 
     init(
         context: ModelContext,
         now: @escaping () -> Date = Date.init,
         timeZone: TimeZone = .current,
         calendarIdentifier: String = "gregorian",
-        access: ProContentAccess? = nil
+        access: ProContentAccess? = nil,
+        makeContentReadContext: @escaping @MainActor () -> BundleContentReadContext = { BundleContentReadContext() }
     ) {
         self.context = context
         self.now = now
         self.timeZone = timeZone
         self.calendarIdentifier = calendarIdentifier
         self.access = access ?? .live
+        self.makeContentReadContext = makeContentReadContext
     }
 
     func today(ownerKey: String, createIfNeeded: Bool = true) throws -> TodayTrainingSchedule? {
@@ -237,6 +274,8 @@ final class TodayTrainingScheduleService {
             throw Error.activePlanMismatch
         }
         let ownerKey = activePlan.ownerKey
+        let content = makeContentReadContext()
+        let access = access.readingDrills(in: content)
         try access.require(plan.isPremium)
         let flattened = Self.flatten(plan)
         let ordinalByID = Dictionary(uniqueKeysWithValues: flattened.enumerated().map { ($0.element.lesson.id, $0.offset) })
@@ -277,7 +316,7 @@ final class TodayTrainingScheduleService {
                 version: 1, planID: plan.id, planTitle: plan.nameZh,
                 stageID: value.stage.id, stageTitle: value.stage.title,
                 lesson: value.lesson,
-                drills: Self.snapshots(for: value.lesson), requiresPremium: plan.isPremium
+                drills: Self.snapshots(for: value.lesson, content: content), requiresPremium: plan.isPremium
             ))
             let item = TodayScheduleItem(
                 orderIndex: nextOrder(in: schedule),
@@ -301,6 +340,8 @@ final class TodayTrainingScheduleService {
 
     @discardableResult
     func addTemplate(_ template: CustomPlan) throws -> AddResult {
+        let content = makeContentReadContext()
+        let access = access.readingDrills(in: content)
         try access.requireDrills(template.drills.map(\.drillId))
         let schedule = try requiredToday(ownerKey: template.ownerKey)
         let sourceID = template.id.uuidString
@@ -320,7 +361,8 @@ final class TodayTrainingScheduleService {
                     fallbackName: $0.drillName,
                     dose: PlanDrillDose(roundsPerFormation: $0.roundsPerFormation),
                     phaseType: "focused",
-                    phaseTitle: "专项训练"
+                    phaseTitle: "专项训练",
+                    content: content
                 )
             }
         ))
@@ -338,6 +380,8 @@ final class TodayTrainingScheduleService {
     @discardableResult
     func addLibraryDrill(id: String, title: String, ownerKey: String,
                          roundsPerFormation: Int = 1) throws -> AddResult {
+        let content = makeContentReadContext()
+        let access = access.readingDrills(in: content)
         try access.requireDrills([id])
         let schedule = try requiredToday(ownerKey: ownerKey)
         if let existing = unfinishedItem(in: schedule,
@@ -353,7 +397,8 @@ final class TodayTrainingScheduleService {
                 fallbackName: title,
                 dose: PlanDrillDose(roundsPerFormation: max(roundsPerFormation, 1)),
                 phaseType: "focused",
-                phaseTitle: "动作库"
+                phaseTitle: "动作库",
+                content: content
             )
         ))
         let item = TodayScheduleItem(
@@ -529,7 +574,7 @@ final class TodayTrainingScheduleService {
         }
     }
 
-    private static func snapshots(for lesson: PlanLesson) -> [ScheduledDrillSnapshot] {
+    private static func snapshots(for lesson: PlanLesson, content: BundleContentReadContext) -> [ScheduledDrillSnapshot] {
         lesson.phases.flatMap { phase in
             phase.drills.map {
                 snapshot(
@@ -537,7 +582,8 @@ final class TodayTrainingScheduleService {
                     fallbackName: $0.drillId,
                     dose: $0.dose,
                     phaseType: phase.type,
-                    phaseTitle: phase.typeZh
+                    phaseTitle: phase.typeZh,
+                    content: content
                 )
             }
         }
@@ -548,9 +594,10 @@ final class TodayTrainingScheduleService {
         fallbackName: String,
         dose: PlanDrillDose?,
         phaseType: String,
-        phaseTitle: String
+        phaseTitle: String,
+        content readContext: BundleContentReadContext
     ) -> ScheduledDrillSnapshot {
-        let content = DrillContentService.decodeDrillFromBundle(id: drillID)
+        let content = readContext.drill(drillID)
         let resolved = TrainingDoseResolver.resolve(
             content: content,
             dose: dose,

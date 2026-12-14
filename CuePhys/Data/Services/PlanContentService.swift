@@ -344,6 +344,33 @@ actor PlanContentService {
         }
     }
 
+    nonisolated static func bundledResource(id: String, bundle: Bundle = .main,
+                                            contentVersion: String = "bundle") -> BundledContentResource? {
+        guard let url = bundle.url(forResource: id, withExtension: "json", subdirectory: "Plans") else {
+            DrillContentDiagnostics.logMissingResource(name: "Plans/\(id).json")
+            return nil
+        }
+        return BundledContentResource(bundle: bundle, contentVersion: contentVersion,
+            kind: "plan", id: id, url: url, diagnosticName: "Plans/\(id).json")
+    }
+
+    nonisolated static func decode(_ resource: BundledContentResource,
+                                    probeNamespace: String? = nil) -> OfficialPlan? {
+        do {
+#if DEBUG && !CUE_SCRATCH_QUIET
+            if let probeNamespace { PerformanceProfiler.recordSample(probeNamespace + ".plan.read", ms: 0) }
+#endif
+            let data = try Data(contentsOf: resource.url)
+#if DEBUG && !CUE_SCRATCH_QUIET
+            if let probeNamespace { PerformanceProfiler.recordSample(probeNamespace + ".plan.decode", ms: 0) }
+#endif
+            return try JSONDecoder().decode(OfficialPlan.self, from: data)
+        } catch {
+            DrillContentDiagnostics.logDecodeFailure(resource: resource.diagnosticName, error: error)
+            return nil
+        }
+    }
+
     func loadFreePlans() -> [OfficialPlan] {
         loadAllPlans().filter { !$0.isPremium }
     }

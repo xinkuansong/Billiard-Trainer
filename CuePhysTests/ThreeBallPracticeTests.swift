@@ -513,6 +513,33 @@ extension ThreeBallPracticeTests {
         XCTAssertFalse(vm.is3D)
     }
 
+    func testClothStageAdvanceAndRetry() async throws {
+        let suite = "v83-three-camera-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let repo = LocalThreeBallPracticeRepository(context: container.mainContext, enqueue: { _, _ in })
+        var (question, _) = try fixture(); question.plannedPocket = nil
+        let vm = ThreeBallPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: repo)
+        vm.start(.init(), prepared: .init(fingerprint: try ThreeBallBank.currentFingerprint(), question: question))
+        try await waitForWrite { vm.record != nil && !vm.isBusy }
+        vm.setupScene(); try await waitForWrite { !vm.isBusy }
+        defer { vm.suspendTeachingActivity() }
+        vm.setCameraMode(.perspective3D)
+        let rig = try XCTUnwrap(vm.scene.cameraRig); rig.viewportSize = .init(width: 874, height: 402)
+        vm.selectPocket(at: 5)
+        try await waitForWrite { vm.record?.current?.plannedPocket == 5 && !vm.isBusy }
+        vm.setPlaysStroke(true)
+        try await verifyClothStroke(vm, strike: { vm.strike() }, settled: {
+            vm.record?.current?.stage == 1 && vm.phase == .aiming && !vm.isBusy
+        }, advances: true) {
+            vm.retry()
+            try await self.waitForWrite { vm.record?.current?.stage == 0 && !vm.isBusy }
+        }
+    }
+
     func testV79PlanCommitCurrentShaftAndRealStagePlayback() async throws {
         let suite = "v79-three-camera-" + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

@@ -166,6 +166,8 @@ final class OnboardingProUITests: XCTestCase {
         XCTAssertTrue(last.isSelected)
         capturePage("AgeList-last-selected")
         start.tap()
+        XCTAssertTrue(app.buttons["login.anonymous"].waitForExistence(timeout: 8))
+        app.buttons["login.anonymous"].tap()
         XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 15))
     }
 
@@ -180,6 +182,9 @@ final class OnboardingProUITests: XCTestCase {
         app.terminate(); app.launch()
         XCTAssertTrue(app.buttons["firstRun.sport.other"].waitForExistence(timeout: 15))
         for _ in 0..<4 { app.buttons["firstRun.skip"].tap() }
+        XCTAssertTrue(app.buttons["login.anonymous"].waitForExistence(timeout: 8))
+        for _ in 0..<4 where !app.buttons["login.anonymous"].isHittable { app.swipeUp() }
+        app.buttons["login.anonymous"].tap()
         XCTAssertTrue(app.buttons["trainingHome.dailyClearance"].waitForExistence(timeout: 15))
         app.terminate()
     }
@@ -366,7 +371,7 @@ final class OnboardingProUITests: XCTestCase {
             capture("\(appearance)-pro-plans")
             // The guest's chosen product survives entering and cancelling login.
             pro.buttons["subscription.purchase"].tap()
-            let cancelLogin = pro.buttons["暂不登录，匿名使用"]
+            let cancelLogin = pro.buttons["login.anonymous"]
             XCTAssertTrue(cancelLogin.waitForExistence(timeout: 6))
             cancelLogin.tap()
             XCTAssertTrue(lifetime.waitForExistence(timeout: 6))

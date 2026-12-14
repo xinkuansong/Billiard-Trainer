@@ -196,49 +196,36 @@ struct CollisionDetector {
         // Case 1: d(t) = +R  =>  0.5*(n·a)*t^2 + (n·v)*t + (constant - R) = 0
         // Case 2: d(t) = -R  =>  0.5*(n·a)*t^2 + (n·v)*t + (constant + R) = 0
         
-        var candidates: [Double] = []
-        
+        // Test roots in their original order and keep the first one on ties.
+        // Both signs are needed when acceleration reverses the normal velocity.
+        var earliest: Double?
         for sign in [1.0, -1.0] {
             let qA = 0.5 * nDotA
             let qB = nDotV
             let qC = constant - sign * R
-            
-            let roots = solveQuadratic(a: qA, b: qB, c: qC)
-            
-            for t in roots {
-                guard t >= 0 && t <= maxTime && t.isFinite else { continue }
-                
-                // Verify ball is approaching the cushion at time t (velocity component toward cushion)
-                // Velocity at time t along normal: v_n(t) = n·v + (n·a)*t
+            func test(_ t: Double) {
+                guard t >= 0 && t <= maxTime && t.isFinite else { return }
                 let vNormal = nDotV + nDotA * t
-                
-                // For d(t) = +R: ball is on positive side, approaching means vNormal < 0
-                // For d(t) = -R: ball is on negative side, approaching means vNormal > 0
-                if sign > 0 && vNormal < 0 {
-                    candidates.append(t)
-                } else if sign < 0 && vNormal > 0 {
-                    candidates.append(t)
+                guard (sign > 0 && vNormal < 0) || (sign < 0 && vNormal > 0) else { return }
+                if let old = earliest {
+                    if t < old { earliest = t }
+                } else {
+                    earliest = t
                 }
             }
+            if abs(qA) < 1e-12 {
+                if abs(qB) < 1e-12 { continue }
+                test(-qC / qB)
+            } else {
+                let d = qB * qB - 4.0 * qA * qC
+                if d < 0 { continue }
+                let r = sqrt(d)
+                test((-qB - r) / (2.0 * qA))
+                test((-qB + r) / (2.0 * qA))
+            }
         }
-        
-        guard let smallest = candidates.min() else { return nil }
-        return Float(smallest)
-    }
-    
-    /// Solve quadratic equation a*t^2 + b*t + c = 0
-    private static func solveQuadratic(a: Double, b: Double, c: Double) -> [Double] {
-        if abs(a) < 1e-12 {
-            // Linear equation: b*t + c = 0
-            if abs(b) < 1e-12 { return [] }
-            return [-c / b]
-        }
-        
-        let discriminant = b * b - 4.0 * a * c
-        if discriminant < 0 { return [] }
-        
-        let sqrtD = sqrt(discriminant)
-        return [(-b - sqrtD) / (2.0 * a), (-b + sqrtD) / (2.0 * a)]
+        guard let t = earliest else { return nil }
+        return Float(t)
     }
     
     // MARK: - Ball-Circular Cushion Collision
@@ -280,9 +267,23 @@ struct CollisionDetector {
         if useReachBound, maxTime.isFinite, maxTime >= 0 {
             let horizon = maxTime
             let distance = hypot(dpx, dpz)
-            let reach = hypot(dvx, dvz) * horizon + hypot(hax, haz) * horizon * horizon
+            let speed = hypot(dvx, dvz)
+            let reach = speed * horizon + hypot(hax, haz) * horizon * horizon
             let roundoff = coordinateError + 64 * Double.ulpOfOne * max(1, distance, abs(D), reach)
             if distance > D + reach + roundoff { return nil }
+
+            // Projection perpendicular to the initial velocity is affine in t².
+            // Outside the same side at both ends implies no contact anywhere,
+            // including during a reversal. Leave borderline cases to the solver.
+            if speed > 0, speed.isFinite, D > 0, horizon <= 64 {
+                let slack = coordinateError + 1e-9 * max(1, distance, D, reach)
+                let limit = speed * (D + slack)
+                let start = dpx * dvz - dpz * dvx
+                let end = start + (hax * dvz - haz * dvx) * horizon * horizon
+                if (start > limit && end > limit) || (start < -limit && end < -limit) {
+                    return nil
+                }
+            }
         }
         
         let c4 = hax * hax + haz * haz

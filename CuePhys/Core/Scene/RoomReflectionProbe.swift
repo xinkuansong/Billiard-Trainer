@@ -91,12 +91,22 @@ final class RoomReflectionProbe {
         precondition(faces.count == 6)
         let rights = faces.map(\.right)
         var out = [SIMD3<Float>](repeating: .zero, count: width * height)
+        if height == 0 { return out }
+        var columnTrig = [SIMD2<Float>](repeating: .zero, count: width)
+        for x in 0..<width {
+            let u = (Float(x) + 0.5) / Float(width)
+            let phi = (u - 0.5) * 2 * .pi
+            columnTrig[x] = SIMD2<Float>(sin(phi), cos(phi))
+        }
         out.withUnsafeMutableBufferPointer { out in
             for y in 0..<height {
                 let v = (Float(y) + 0.5) / Float(height)
+                let theta = v * .pi
+                let st = sin(theta)
+                let ct = cos(theta)
                 for x in 0..<width {
-                    let u = (Float(x) + 0.5) / Float(width)
-                    let d = direction(u: u, v: v)
+                    let phi = columnTrig[x]
+                    let d = SIMD3<Float>(st * phi.x, ct, -st * phi.y)
                     var best = 0
                     var bestDepth: Float = -1
                     for i in 0..<6 {
@@ -235,10 +245,12 @@ final class RoomReflectionProbe {
         if let source = material.shaderModifiers?[.surface],
            (usesPrefilteredReflection ?? MobileReferenceLighting.specializedProfile.usesReflection) || source.contains("// v2SplitSum") {
             if let filtered = prefiltered() {
-                material.shaderModifiers?[.surface] = MobileReferenceLighting.filteredBallShader(source)
+                let transformed = MobileReferenceLighting.filteredBallShader(source)
+                if transformed != source { material.shaderModifiers?[.surface] = transformed }
                 filtered.install(on: material)
             } else {
-                material.shaderModifiers?[.surface] = MobileReferenceLighting.referenceBallShader(source)
+                let transformed = MobileReferenceLighting.referenceBallShader(source)
+                if transformed != source { material.shaderModifiers?[.surface] = transformed }
             }
         }
         material.setValue(property, forKey: "roomReflection")

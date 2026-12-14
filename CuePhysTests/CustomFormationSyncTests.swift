@@ -184,3 +184,169 @@ private final class FormationBackendStub: CustomFormationSyncBackend {
         pullCount += 1; return .init(records: [], next: after, through: after, hasMore: false)
     }
 }
+
+
+#if DEBUG
+@MainActor
+extension CustomFormationSyncTests {
+    private var membershipEvents: [String] {
+        ["load", "read", "save", "write", "backupWrite", "validate", "idInput", "linearComparison", "setQuery", "notify"]
+    }
+    private func membershipCounts(_ namespace: String) -> [String: Int] {
+        Dictionary(uniqueKeysWithValues: membershipEvents.map {
+            ($0, PerformanceProfiler.callCount(for: namespace + "." + $0))
+        })
+    }
+    private func attachMembershipEvidence(_ name: String, _ value: [String: Any]) throws {
+        let data = try JSONSerialization.data(withJSONObject: value, options: [.prettyPrinted, .sortedKeys])
+        let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+        attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
+    }
+    private func archiveValue(_ archive: CustomFormationRepository.Archive) throws -> NSDictionary {
+        try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(archive)) as? NSDictionary)
+    }
+    private func probedRepository(_ name: String, linear: Bool, probe: String) -> CustomFormationRepository {
+        var repository = store("test:d5:" + name)
+        repository.validationProbeNamespace = probe
+        repository.useLinearMembershipForTesting = linear
+        return repository
+    }
+
+    func testMembershipWorkCountsAndPersistenceAreEquivalentAtScale() throws {
+        var evidence: [[String: Any]] = []
+        for (templateCount, metadataCount) in [(0, 0), (0, 5), (1, 1), (100, 150)] {
+            let templates = (0..<templateCount).map { template("模板\($0)") }
+            var archive = CustomFormationRepository.Archive(templates: templates, selectedID: templates.first?.id)
+            for _ in templateCount..<metadataCount {
+                archive.metadata[UUID().uuidString] = .init(revision: 2, generation: 3, acknowledged: 3, deleted: true)
+            }
+            if let first = templates.first {
+                archive.metadata[first.id.uuidString]?.pending = FormationMutation(clientId: first.id,
+                    generation: 1, baseRevision: 0, template: first)
+                archive.transfers["guest-receipt"] = first.id
+            }
+            archive.cursor = 17; archive.notice = "保留提示"; archive.syncError = "保留错误"
+            var results: [NSDictionary] = []; var totals: [[String: Int]] = []
+            for linear in [true, false] {
+                let probe = "D5.scale." + UUID().uuidString
+                let repository = probedRepository(UUID().uuidString, linear: linear, probe: probe)
+                var phases: [[String: Any]] = []
+                var previous = membershipCounts(probe)
+                func capture(_ phase: String) {
+                    let current = membershipCounts(probe)
+                    let delta = Dictionary(uniqueKeysWithValues: membershipEvents.map { ($0, current[$0, default: 0] - previous[$0, default: 0]) })
+                    phases.append(["phase": phase, "delta": delta, "cumulative": current]); previous = current
+                }
+                try repository.save(archive); capture("save")
+                let loaded = try repository.load(); capture("load")
+                XCTAssertEqual(try archiveValue(loaded), try archiveValue(archive))
+                let unchanged = try repository.transaction { _ in }; capture("no_change_transaction_still_saves_and_notifies")
+                results.append(try archiveValue(unchanged))
+                let counts = membershipCounts(probe); totals.append(counts)
+                XCTAssertEqual(counts["validate"], 4)
+                XCTAssertEqual(counts["load"], 2); XCTAssertEqual(counts["read"], 2)
+                XCTAssertEqual(counts["save"], 2); XCTAssertEqual(counts["write"], 2)
+                XCTAssertEqual(counts["notify"], 1); XCTAssertEqual(counts["backupWrite"], 0)
+                XCTAssertEqual(counts["idInput"], 4 * templateCount)
+                let comparisons = templateCount * (templateCount + 1) / 2 + (metadataCount - templateCount) * templateCount
+                XCTAssertEqual(counts["linearComparison"], linear ? comparisons * 4 : 0)
+                XCTAssertEqual(counts["setQuery"], linear ? 0 : metadataCount * 4)
+                evidence.append(["templates": templateCount, "metadata": metadataCount,
+                    "membership": linear ? "original_linear" : "reused_set", "phases": phases,
+                    "units": "actual calls/comparisons/queries; not milliseconds"])
+            }
+            XCTAssertEqual(results[0], results[1])
+            for event in membershipEvents where !["linearComparison", "setQuery"].contains(event) {
+                XCTAssertEqual(totals[0][event], totals[1][event], event)
+            }
+            let changed = results[1].mutableCopy() as! NSMutableDictionary
+            changed["cursor"] = -1
+            XCTAssertNotEqual(results[0], changed, "negative control includes metadata/cursor, not just template count")
+        }
+        try attachMembershipEvidence("D5-membership-scale-observed-counts", ["cases": evidence])
+    }
+
+    func testValidatorErrorsMatchLinearReferenceAndPreserveOriginalBytes() throws {
+        let original = template(); let key = original.id.uuidString
+        let base = CustomFormationRepository.Archive(templates: [original], selectedID: original.id)
+        typealias Archive = CustomFormationRepository.Archive
+        let cases: [(String, (inout Archive) -> Void)] = [
+            ("duplicate_template", { $0.templates.append(original) }),
+            ("template_error_before_duplicate_error", { $0.templates.append(original); $0.templates[0].name = "" }),
+            ("negative_cursor", { $0.cursor = -1 }),
+            ("missing_metadata", { $0.metadata.removeValue(forKey: key) }),
+            ("invalid_uuid", { $0.metadata["not-a-uuid"] = .init(deleted: true) }),
+            ("live_marked_deleted", { $0.metadata[key]?.deleted = true }),
+            ("missing_live_template", { $0.metadata[UUID().uuidString] = .init(deleted: false) }),
+            ("negative_revision", { $0.metadata[key]?.revision = -1 }),
+            ("negative_ack", { $0.metadata[key]?.acknowledged = -1 }),
+            ("ack_ahead", { $0.metadata[key]?.acknowledged = 2 }),
+            ("pending_wrong_client", { $0.metadata[key]?.pending = FormationMutation(clientId: UUID(), generation: 1, baseRevision: 0, template: original) }),
+            ("pending_ahead", { $0.metadata[key]?.pending = FormationMutation(clientId: original.id, generation: 2, baseRevision: 0, template: original) }),
+            ("pending_negative_base", { $0.metadata[key]?.pending = FormationMutation(clientId: original.id, generation: 1, baseRevision: -1, template: original) }),
+            ("pending_invalid_template", { a in var invalid = original; invalid.name = ""; a.metadata[key]?.pending = FormationMutation(clientId: original.id, generation: 1, baseRevision: 0, template: invalid) })
+        ]
+        var evidence: [[String: Any]] = []
+        for (name, edit) in cases {
+            var errors: [String] = []; var phases: [[String: Any]] = []
+            // Construct each invalid fixture once; both algorithms receive identical IDs and payloads.
+            var invalid = base; edit(&invalid)
+            for linear in [true, false] {
+                let probe = "D5.invalid." + UUID().uuidString
+                let repository = probedRepository(UUID().uuidString, linear: linear, probe: probe)
+                try repository.save(base)
+                let bytes = try Data(contentsOf: repository.url)
+                let before = membershipCounts(probe)
+                do { try repository.save(invalid); XCTFail("invalid fixture accepted: " + name) }
+                catch {
+                    XCTAssertTrue(error is CustomFormationError)
+                    errors.append(error.localizedDescription)
+                }
+                let after = membershipCounts(probe)
+                let delta = Dictionary(uniqueKeysWithValues: membershipEvents.map { ($0, after[$0, default: 0] - before[$0, default: 0]) })
+                XCTAssertEqual(delta["save"], 1); XCTAssertEqual(delta["write"], 0)
+                XCTAssertEqual(delta["load"], 0); XCTAssertEqual(delta["notify"], 0)
+                XCTAssertEqual(try Data(contentsOf: repository.url), bytes)
+                XCTAssertEqual(try archiveValue(repository.load()), try archiveValue(base))
+                phases.append(["membership": linear ? "original_linear" : "reused_set", "failed_save_counts": delta])
+            }
+            XCTAssertEqual(errors.count, 2); XCTAssertEqual(errors.first, errors.last, name)
+            if name == "template_error_before_duplicate_error" { XCTAssertEqual(errors.first, "请填写模板名称") }
+            evidence.append(["fixture": name, "errors": errors, "phases": phases])
+        }
+        try attachMembershipEvidence("D5-validator-errors-observed-counts", ["cases": evidence])
+    }
+
+    func testLegacyBackupAndPendingArchiveRemainEquivalentWithObservedIOCounts() throws {
+        let t = template()
+        struct Legacy: Encodable { let version = 1; let templates: [CustomFormationTemplate]; let selectedID: UUID }
+        let legacy = try JSONEncoder().encode(Legacy(templates: [t], selectedID: t.id))
+        let pending = FormationMutation(clientId: t.id, generation: 1, baseRevision: 0, template: t)
+        var results: [NSDictionary] = []; var observations: [[String: Any]] = []
+        for linear in [true, false] {
+            let probe = "D5.legacy." + UUID().uuidString
+            let repository = probedRepository(UUID().uuidString, linear: linear, probe: probe)
+            try legacy.write(to: repository.url)
+            var migrated = try repository.load()
+            let migrationCounts = membershipCounts(probe)
+            XCTAssertEqual(migrationCounts["backupWrite"], 1)
+            XCTAssertEqual(try Data(contentsOf: repository.url.appendingPathExtension("v1-backup")), legacy)
+            migrated.metadata[t.id.uuidString]?.pending = pending
+            try repository.save(migrated)
+            let reloaded = try repository.load()
+            XCTAssertEqual(reloaded.meta(t.id).pending?.operationId, pending.operationId)
+            XCTAssertTrue(reloaded.meta(t.id).dirty)
+            results.append(try archiveValue(reloaded))
+            let total = membershipCounts(probe)
+            XCTAssertEqual(total["backupWrite"], 1, "reopening v2 cannot rewrite the original backup")
+            XCTAssertEqual(total["load"], 2); XCTAssertEqual(total["read"], 2)
+            XCTAssertEqual(total["save"], 2); XCTAssertEqual(total["write"], 2)
+            XCTAssertEqual(total["notify"], 0)
+            observations.append(["membership": linear ? "original_linear" : "reused_set",
+                "migration": migrationCounts, "after_pending_save_and_reload": total])
+        }
+        XCTAssertEqual(results[0], results[1])
+        try attachMembershipEvidence("D5-legacy-observed-counts", ["cases": observations])
+    }
+}
+#endif

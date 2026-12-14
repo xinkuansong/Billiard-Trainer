@@ -8,15 +8,17 @@ enum AppTab: Int, CaseIterable {
     case history
     case profile
 
-    var title: String {
+    var titleKey: CueLanguage.Key {
         switch self {
-        case .training:     return "训练"
-        case .drillLibrary: return "动作库"
-        case .angle:        return "练习"
-        case .history:      return "记录"
-        case .profile:      return "我的"
+        case .training: .training
+        case .drillLibrary: .drills
+        case .angle: .practice
+        case .history: .history
+        case .profile: .profile
         }
     }
+
+    var title: String { CueLanguage.simplified.text(titleKey) }
 
     var icon: String {
         switch self {

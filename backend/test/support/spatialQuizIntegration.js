@@ -25,9 +25,9 @@ process.env.JWT_REFRESH_SECRET = randomBytes(32).toString('hex');
     const { createApp } = require('../../src/app');
     const User = require('../../src/models/User');
     const Training = require('../../src/models/TrainingSession');
-    const { signAccessToken } = require('../../src/utils/jwt');
+    const testAccessToken = require('./testSession');
     const a = await User.create({ provider: 'apple' }), b = await User.create({ provider: 'apple' });
-    const token = signAccessToken(a.id), other = signAccessToken(b.id);
+    const token = await testAccessToken(a.id), other = await testAccessToken(b.id);
     const fixture = require('express')();
     let failNext = false;
     fixture.use((req,res,next) => {

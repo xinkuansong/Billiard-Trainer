@@ -146,6 +146,8 @@ struct ProBrandButtonStyle: ButtonStyle {
 }
 
 struct SubscriptionView: View {
+    var initialProductID: String? = nil
+    var handlesAccountConsent = false
     @EnvironmentObject private var subscriptionManager: SubscriptionManager
     @EnvironmentObject private var authState: AuthState
     @Environment(\.dismiss) private var dismiss
@@ -191,6 +193,7 @@ struct SubscriptionView: View {
         .preferredColorScheme(.dark)
         .tint(Color.btOverviewDays)
         .task {
+            if selectedProductID == nil { selectedProductID = initialProductID }
             await subscriptionManager.loadProducts()
             selectAvailableProduct()
         }
@@ -200,11 +203,14 @@ struct SubscriptionView: View {
         .sheet(isPresented: $showLogin, onDismiss: {
             if let user = pendingLoginUser {
                 pendingLoginUser = nil
+                authState.membershipProductBeforeLogin = selectedProductID
+                authState.returnToMembershipAfterLogin = true
                 authState.login(user: user)
             }
         }) {
             LoginView(onAuthenticated: { pendingLoginUser = $0 })
         }
+        .modifier(AccountConsentAlerts(isActive: handlesAccountConsent))
         .alert("恢复购买", isPresented: $showRestoreAlert) {
             Button("确定") {}
         } message: {

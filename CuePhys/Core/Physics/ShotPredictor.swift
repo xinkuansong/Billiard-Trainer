@@ -245,10 +245,14 @@ enum ShotPredictor {
         let finalAim = ctx.aimDir.rotatedY(bestOffset)
         result.aimOffsetUsed = bestOffset
         let first = buildPrediction(finalAim: finalAim, context: ctx, input: input,
-                                    result: result, maxEvents: maxEvents, maxTime: maxTime)
-        return refineDirectPot(input: input, context: ctx, first: first, offset: bestOffset,
-                               maxEvents: maxEvents, maxTime: maxTime,
-                               includePresentation: true, cancellation: bankCancellation)
+                                    result: result, maxEvents: maxEvents, maxTime: maxTime,
+                                    buildPolylines: false)
+        let selected = refineDirectPot(input: input, context: ctx, first: first, offset: bestOffset,
+                                       maxEvents: maxEvents, maxTime: maxTime,
+                                       includePresentation: true, buildPolylines: false,
+                                       cancellation: bankCancellation)
+        return materializeDirectPolylines(selected, surfaceY: input.surfaceY,
+                                          cancellation: bankCancellation)
     }
 
     // MARK: - Shared aim geometry + prediction core (供 predict 与走位反解快速路径复用)
@@ -428,6 +432,7 @@ enum ShotPredictor {
         finalAim: SCNVector3, context ctx: AimContext, input: ShotInput,
         result: ShotPrediction, maxEvents: Int, maxTime: Float,
         includePresentation: Bool = true, searchEarlyStop: Bool = false,
+        buildPolylines: Bool = true,
         cancellation: PredictionCancellation? = nil
     ) -> ShotPrediction {
         var result = result
@@ -460,9 +465,14 @@ enum ShotPredictor {
         result.termination = run.termination
         result.recorder = run.recorder
         result.duration = duration
-        let playback: TrajectoryPlayback? = includePresentation
+        let playback: TrajectoryPlayback? = includePresentation && buildPolylines
             ? TrajectoryPlayback(recorder: run.recorder, surfaceY: y + r)
             : nil
+        if includePresentation && !buildPolylines {
+            // Preserve the original recorder's presentation tails and duration ordering.
+            // Only path sampling/sorting is deferred; candidate physics never early-stops here.
+            PocketNetPresentation.attach(to: run.recorder)
+        }
         if let playback {
             result.cuePath = polyline(playback, ballName: ShotInput.cueBallName, duration: duration)
             result.objectPath = polyline(playback, ballName: ShotInput.targetBallName, duration: duration)
@@ -530,6 +540,38 @@ enum ShotPredictor {
                                          ms: Date().timeIntervalSince(postStart) * 1000)
 #endif
         return result
+    }
+
+    /// Sample only the selected direct-shot recorder; never rerun its physics.
+    /// SceneKit XZ is horizontal (metres); Playback.surfaceY is the ball-centre height.
+    static func materializeDirectPolylines(
+        _ prediction: ShotPrediction, surfaceY: Float,
+        cancellation: PredictionCancellation? = nil
+    ) -> ShotPrediction {
+        if cancellation?.isCancelled == true { return cancelledPrediction() }
+        guard prediction.termination != .cancelled, let recorder = prediction.recorder else {
+            return prediction
+        }
+#if DEBUG
+        let postStart = Date()
+        defer {
+            PerformanceProfiler.recordSample(ProfilerLabel.predictorPostProcess,
+                                             ms: Date().timeIntervalSince(postStart) * 1000)
+        }
+#endif
+        var result = prediction
+        let playback = TrajectoryPlayback(recorder: recorder, surfaceY: surfaceY + BallPhysics.radius,
+                                          preparePocketTails: false)
+        result.cuePath = polyline(playback, ballName: ShotInput.cueBallName, duration: result.duration)
+        result.objectPath = polyline(playback, ballName: ShotInput.targetBallName, duration: result.duration)
+        var extraPaths: [String: [SCNVector3]] = [:]
+        for name in recorder.framesByBallName.keys
+            where name != ShotInput.cueBallName && name != ShotInput.targetBallName {
+            let points = polyline(playback, ballName: name, duration: result.duration)
+            if pathLengthXZ(points) > 0.02 { extraPaths[name] = points }
+        }
+        result.extraBallPaths = extraPaths
+        return cancellation?.isCancelled == true ? cancelledPrediction() : result
     }
 
     /// K9：由精修后 `finalAim` 反推假想球心（SceneKit XZ，单位 m）。
@@ -664,7 +706,8 @@ enum ShotPredictor {
                 }
             }
             if recorder.isBallPocketed(name) { pocketed.append(name) }
-            if let playback, name != ShotInput.cueBallName {
+            if let playback, name != ShotInput.cueBallName,
+               !hasConstantStationaryPlanarPath(frames, ballName: name, recorder: recorder) {
                 let pts = polyline(playback, ballName: name, duration: duration)
                 if pathLengthXZ(pts) > 0.02 { extraPaths[name] = pts }
             }
@@ -702,6 +745,24 @@ enum ShotPredictor {
                                          ms: Date().timeIntervalSince(postStart) * 1000)
 #endif
         return result
+    }
+
+    /// Such a ball produces a zero-length XZ polyline, which the free-shot
+    /// presentation filter always discards. Check after playback has attached
+    /// pocket tails; spatial intervals and collection tails override planar frames.
+    /// This is local to the completed recorder, never cached across predictions.
+    static func hasConstantStationaryPlanarPath(
+        _ frames: [BallFrame], ballName: String, recorder: TrajectoryRecorder
+    ) -> Bool {
+        guard recorder.collectionTailsByBallName[ballName] == nil,
+              recorder.localIntervalsByBallName[ballName]?.isEmpty != false,
+              let first = frames.first,
+              first.position.x.isFinite, first.position.z.isFinite else { return false }
+        return frames.allSatisfy {
+            $0.state == .stationary && $0.time.isFinite
+                && $0.position.x.bitPattern == first.position.x.bitPattern
+                && $0.position.z.bitPattern == first.position.z.bitPattern
+        }
     }
 
     /// 引擎事件流中首次球-球碰撞时刻。
@@ -1768,15 +1829,15 @@ enum ShotPredictor {
     /// 按固定时间步解析采样轨迹，再做共线/距离简化，得到平滑且段数受控的折线。
     private static func polyline(_ playback: TrajectoryPlayback, ballName: String, duration: Float) -> [SCNVector3] {
         guard duration > 1e-4 else {
-            if let s = playback.stateAt(ballName: ballName, time: 0) { return [s.position] }
+            if let position = playback.positionAt(ballName: ballName, time: 0) { return [position] }
             return []
         }
         let dt: Float = 1.0 / 120.0
         var raw: [SCNVector3] = []
         var t: Float = 0
         while t <= duration + 1e-4 {
-            if let s = playback.stateAt(ballName: ballName, time: min(t, duration)) {
-                raw.append(s.position)
+            if let position = playback.positionAt(ballName: ballName, time: min(t, duration)) {
+                raw.append(position)
             }
             t += dt
         }
@@ -1858,23 +1919,30 @@ extension ShotPredictor {
         let offset = aimOffset ?? positionAimOffset(input: input, context: ctx)
         if cancellation?.isCancelled == true { return cancelledPrediction() }
         result.aimOffsetUsed = offset
+        func finish(_ prediction: ShotPrediction) -> ShotPrediction {
+            guard includePresentation, aimOffset == nil else { return prediction }
+            return materializeDirectPolylines(prediction, surfaceY: input.surfaceY,
+                                              cancellation: cancellation)
+        }
         func evaluate(_ candidate: Float) -> ShotPrediction {
             var seed = result
             seed.aimOffsetUsed = candidate
             return buildPrediction(finalAim: ctx.aimDir.rotatedY(candidate), context: ctx, input: input,
                                    result: seed, maxEvents: maxEvents, maxTime: maxTime,
                                    includePresentation: includePresentation,
-                                   searchEarlyStop: !includePresentation, cancellation: cancellation)
+                                   searchEarlyStop: !includePresentation,
+                                   buildPolylines: aimOffset != nil, cancellation: cancellation)
         }
         let first = evaluate(offset)
         // 显式 offset 是已冻结的候选（终验/播放重建），禁止偷偷换方向。
         guard aimOffset == nil else { return first }
         if needsDirectPotRefinement(input: input, context: ctx) {
-            return refineDirectPot(input: input, context: ctx, first: first, offset: offset,
+            return finish(refineDirectPot(input: input, context: ctx, first: first, offset: offset,
                                    maxEvents: maxEvents, maxTime: maxTime,
-                                   includePresentation: includePresentation, cancellation: cancellation)
+                                   includePresentation: includePresentation, buildPolylines: false,
+                                   cancellation: cancellation))
         }
-        guard first.feasible, first.hasResolvedSearchState, !first.objectPocketed else { return first }
+        guard first.feasible, first.hasResolvedSearchState, !first.objectPocketed else { return finish(first) }
         // 方向误差最小不等于能进袋。保持力度/塞不变，在原 0.05° 搜索尺度内
         // 按距离递增复核附近方向；只接受真实进指定袋且没有绕库/主库翻袋的候选。
         for step in 1...10 {
@@ -1885,11 +1953,11 @@ extension ShotPredictor {
                 if prediction.termination == .cancelled { return prediction }
                 if prediction.hasResolvedSearchState, prediction.objectPocketed,
                    prediction.cueCushionsBeforeContact == 0, prediction.objectRailContacts.isEmpty {
-                    return prediction
+                    return finish(prediction)
                 }
             }
         }
-        return cancellation?.isCancelled == true ? cancelledPrediction() : first
+        return cancellation?.isCancelled == true ? cancelledPrediction() : finish(first)
     }
 
     /// 近库目标的静态管道只能作为种子。有限主库距离在 XZ 平面以米计，袋口缺口不延长成库。
@@ -1922,6 +1990,7 @@ extension ShotPredictor {
     private static func refineDirectPot(
         input: ShotInput, context ctx: AimContext, first: ShotPrediction, offset: Float,
         maxEvents: Int, maxTime: Float, includePresentation: Bool,
+        buildPolylines: Bool,
         cancellation: PredictionCancellation?
     ) -> ShotPrediction {
         guard first.feasible, first.hasResolvedSearchState,
@@ -1954,7 +2023,7 @@ extension ShotPredictor {
                 let prediction = buildPrediction(finalAim: direction, context: ctx, input: input,
                     result: seed, maxEvents: maxEvents, maxTime: maxTime,
                     includePresentation: includePresentation, searchEarlyStop: !includePresentation,
-                    cancellation: cancellation)
+                    buildPolylines: buildPolylines, cancellation: cancellation)
                 if prediction.termination == .cancelled { return prediction }
                 if isDirectPot(prediction, pocketIndex: input.pocketIndex) { return prediction }
             }

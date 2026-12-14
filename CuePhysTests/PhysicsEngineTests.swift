@@ -73,6 +73,62 @@ final class PhysicsEngineTests: XCTestCase {
         print("[H02 constrained motion] \(cases) inputs, five samples each; mirror/dissipation/rolling boundary")
     }
 
+    func testLinearCushionBothSidesAndTimeBoundaries() {
+        // Exact binary fractions keep the endpoints independent of table dimensions.
+        for side in [1.0, -1.0] {
+            func hit(_ distance: Double, _ velocity: Double, _ acceleration: Double,
+                     until horizon: Double = 2) -> Float? {
+                CollisionDetector.ballLinearCushionTime(
+                    p: SIMD3<Double>(side * distance, 0, 0),
+                    v: SIMD3<Double>(side * velocity, 0, 0),
+                    a: SIMD3<Double>(side * acceleration, 0, 0),
+                    lineNormal: SIMD3<Double>(1, 0, 0), lineOffset: 0,
+                    R: 0.125, maxTime: horizon)
+            }
+
+            XCTAssertEqual(hit(0.125, -1, 0, until: 0)?.bitPattern, Float(0).bitPattern)
+            XCTAssertNil(hit(0.125, 1, 0))
+            XCTAssertNil(hit(0.375, -1, 2))  // double root with zero normal speed
+            XCTAssertEqual(hit(0.625, -2, 0, until: 0.25), 0.25)
+            XCTAssertNil(hit(0.625, -2, 0, until: 0.25.nextDown))
+            XCTAssertNil(hit(0.625, -2, 0, until: .nan))
+            XCTAssertEqual(hit(0.625, 0.5, -2), 1)  // first moving away, then back
+            XCTAssertEqual(hit(0.625, -1.5, 2), 0.5)  // second root is separating
+            XCTAssertNil(hit(0.25, 0, -(2e-12).nextDown, until: 400_000))
+            XCTAssertEqual(hit(0.25, 0, -2e-12, until: 400_000), Float(sqrt(0.125 / 1e-12)))
+        }
+    }
+
+    func testCircularCushionTransverseCrossingsAndGrazing() {
+        let y = BTTablePhysics.surfaceY + R
+        let arc = CircularCushionSegment(center: SCNVector3(0, y, 0), radius: 0.10,
+                                         startAngle: 0, endAngle: Float.pi * 2 - 0.001)
+        let distance = arc.radius + R
+        func check(_ p: SCNVector3, _ v: SCNVector3, _ a: SCNVector3, until t: Double) -> Float? {
+            let original = CollisionDetector.ballCircularCushionTime(
+                p: p, v: v, a: a, arc: arc, R: R, maxTime: t, useReachBound: false)
+            let bounded = CollisionDetector.ballCircularCushionTime(
+                p: p, v: v, a: a, arc: arc, R: R, maxTime: t)
+            XCTAssertEqual(bounded?.bitPattern, original?.bitPattern, "p=\(p) v=\(v) a=\(a) t=\(t)")
+            return bounded
+        }
+
+        for x: Float in [-1, 1] {
+            for z: Float in [-1, 1] {
+                let p = SCNVector3(-x, y, z * 0.2)
+                let v = SCNVector3(x, 0, 0)
+                // Both endpoints are outside the strip, on opposite sides.
+                XCTAssertNotNil(check(p, v, SCNVector3(0, 0, -z * 0.6), until: 1.25))
+                XCTAssertNil(check(p, v, SCNVector3(0, 0, z * 0.6), until: 1.25))
+                let zero = SCNVector3(0, 0, 0)
+                XCTAssertNotNil(check(SCNVector3(-x, y, 0), zero, SCNVector3(2 * x, 0, 0), until: 1))
+                for gap in [distance.nextDown, distance, distance.nextUp] {
+                    _ = check(SCNVector3(-x, y, z * gap), v, zero, until: 1.25)
+                }
+            }
+        }
+    }
+
     func test_circularCushionReachBoundMatchesOriginalRoots() {
         let geometry = TableGeometry.chineseEightBallCuePhys(surfaceY: BTTablePhysics.surfaceY)
         var compared = 0, hits = 0

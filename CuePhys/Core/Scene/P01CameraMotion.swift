@@ -125,6 +125,7 @@ struct P01CameraMotion {
         func shaftSetback(for shot: Shot) -> Float { baseShaftSetback(for: shot) - (firstPersonDolly ?? 0) }
         var firstPersonClearanceLift: Float = 0
         var focusPoint: SIMD3<Float>? = nil
+        var cloth: ClothObservation? = nil
 
         func thirdPersonElevationLift(for shot: Shot) -> Float {
             guard followsCueElevation == true, view == .thirdPerson,
@@ -156,7 +157,7 @@ struct P01CameraMotion {
     }
 
     struct Input: Codable {
-        enum Kind: String, Codable { case watchBreak, beginObservation, pan, pinch, view, aim, shot, release, layout, context, focus, restore, target }
+        enum Kind: String, Codable { case observeCloth, watchBreak, beginObservation, pan, pinch, view, aim, shot, release, layout, context, focus, restore, target }
         var time: Double
         var kind: Kind
         var breakPullbackSeconds: Double? = nil
@@ -203,6 +204,7 @@ struct P01CameraMotion {
         var previousTargetYaw: Float
         var fixedTarget: Pose?
         var framing: FramingPath? = nil
+        var walk: Walk? = nil
 
         var rampSeconds: Double? = nil
         // Cumulative channel time at uniformly sampled path parameters. Stored in
@@ -224,7 +226,7 @@ struct P01CameraMotion {
             let local = span > 0 ? (wanted - times[low]) / span : 1
             return Float((Double(low) + local) / Double(times.count - 1))
         }
-        private func timeBlend(at time: Double) -> Float {
+        func timeBlend(at time: Double) -> Float {
             if let ramp = rampSeconds, ramp > 0, duration >= 2 * ramp {
                 let elapsed = min(duration, max(0, time - start))
                 // Integrate a half-cosine velocity ramp on each end of the cruise.
@@ -376,6 +378,7 @@ struct P01CameraMotion {
     static func evaluate(state: State, shot: Shot, layout: Layout,
                          clear: ((SIMD3<Float>, [SIMD3<Float>]) -> Bool)? = nil) -> Pose? {
         guard shot.valid, layout.valid else { return nil }
+        if let cloth = state.cloth { return cloth.camera(layout) }
         let axis = simd_normalize(SIMD3<Float>(shot.aim.x, 0, shot.aim.z))
         let yaw = shot.bearing + state.observationYaw
         var eye: SIMD3<Float>, fov: Float, anchor: Float, heading: Float
@@ -535,10 +538,12 @@ struct P01CameraMotion {
               snapshot.shot.valid, layout.legalEye(snapshot.pose.eye),
               snapshot.pose.rotation.allFinite, snapshot.pose.verticalFOV.isFinite,
               snapshot.pose.verticalFOV > 1 && snapshot.pose.verticalFOV < 170 else { return false }
+        if let cloth = snapshot.state.cloth, cloth.camera(layout) == nil { return false }
         state=snapshot.state; shot=snapshot.shot; pose=snapshot.pose; headBase=snapshot.headBase; transition=nil
         if state.view != .firstPerson && state.watchingBreak != true {
             let currentLayout=layout
             if let original=snapshot.layout, original.valid { layout=original }
+            if state.cloth != nil { transition = snapshot.motion }
             beginObservation();layout=currentLayout
         }
         if let original=snapshot.layout, original != layout {
@@ -552,14 +557,33 @@ struct P01CameraMotion {
     }
     mutating func setContext(_ id: UUID) {
         guard context != id else { return }
+        takeOverWalk()
         context=id; transition=nil; headBase=nil; state.watchingBreak=nil; state.observationYaw=0; state.headYaw=0
         state.firstPersonDolly = nil
         state.firstPersonClearanceLift = 0
     }
     mutating func setLayout(_ value: Layout) {
         guard value != layout, value.valid else { return }
+        takeOverWalk()
         let previous=layout; layout=value
         var next=state
+        if var observation = state.cloth {
+            guard let limits = ClothObservation.limits(value) else {
+                layout = previous
+                diagnostic = "cloth-layout-unavailable"
+                return
+            }
+            observation.gap = min(observation.gap, limits.upperBound)
+            guard let target = observation.camera(value) else {
+                layout = previous
+                diagnostic = "cloth-layout-unavailable"
+                return
+            }
+            state.cloth = observation
+            pose = target
+            diagnostic = nil
+            return
+        }
         if state.view == .overview, state.observationHorizontalFOV == nil {
             guard let fitted=Self.fittedOverview(next,layout:value) else { layout=previous; diagnostic="overview-layout-unavailable"; return }
             next=fitted
@@ -578,13 +602,20 @@ struct P01CameraMotion {
                              clear: ((SIMD3<Float>, [SIMD3<Float>]) -> Bool)? = nil) {
         guard value.valid else { diagnostic="invalid-shot"; return }
         guard value != shot || manuallyAimed else { return }
+        if state.cloth != nil {
+            if manuallyAimed { _ = select(.thirdPerson, shot: value, resetThirdPerson: true) }
+            else { shot = value }
+            return
+        }
         let old=shot
         // A live solver/board revision can retarget an existing transition without
         // restarting it. An earlier explicit request no longer owns that motion.
         if value != old { transition?.destination = nil }
-        let detached=Self.evaluate(state:state,shot:old,layout:layout).map {
+        // The detached pose is only needed when no explicit observation state
+        // already requires a return. Evaluate the old shot before replacing it.
+        let needsReturn=manuallyAimed && (state.watchingBreak == true || state.view == .overview || abs(state.observationYaw)>0.0001 || headBase != nil || state.focusPoint != nil || abs(state.gazeYawOffset)>0.0001 || abs(state.gazePitchOffset)>0.0001 || state.observationHorizontalFOV != nil || (Self.evaluate(state:state,shot:old,layout:layout).map {
             simd_distance($0.eye,pose.eye)>0.001 || simd_distance($0.forward,pose.forward)>0.001
-        } ?? true
+        } ?? true))
         shot=value
         var next=state
         if manuallyAimed {
@@ -596,7 +627,6 @@ struct P01CameraMotion {
             next.firstPersonDolly = nil
             next.firstPersonClearanceLift = 0
         }
-        let needsReturn=manuallyAimed && (state.watchingBreak == true || state.view == .overview || abs(state.observationYaw)>0.0001 || headBase != nil || state.focusPoint != nil || abs(state.gazeYawOffset)>0.0001 || abs(state.gazePitchOffset)>0.0001 || state.observationHorizontalFOV != nil || detached)
         if !accept(next, animated:needsReturn, duration:0.35, restart:false, clear:clear) { shot=old }
         if manuallyAimed { headBase=nil }
         else if headBase != nil {
@@ -606,6 +636,7 @@ struct P01CameraMotion {
     }
     mutating func watchBreak(animated: Bool, duration: Double?) {
         var next = state
+        next.cloth = nil
         next.watchingBreak = true
         next.view = .thirdPerson
         next.lastAimView = .thirdPerson
@@ -643,16 +674,17 @@ struct P01CameraMotion {
             let tableCenter = SIMD3<Float>(0, layout.surfaceY, 0)
             let presentedAnchor = transition.flatMap { move in move.framing?.point(at: move.blend(at: time)) }
             let aimAnchor = pose.project(oldShot.cue, layout: layout) == nil ? (state.focusPoint ?? oldShot.cue) : oldShot.cue
-            framing = .init(start: presentedAnchor ?? (state.view == .overview || state.watchingBreak == true ? tableCenter : aimAnchor),
+            let observedCue = state.cloth.map { SIMD3($0.point.x, layout.surfaceY + layout.ballRadius, $0.point.y) }
+            framing = .init(start: presentedAnchor ?? observedCue ?? (state.view == .overview || state.watchingBreak == true ? tableCenter : aimAnchor),
                             end: view == .overview ? tableCenter : (newShot ?? shot).cue)
         }
-        var next=state; next.watchingBreak=nil; next.view=view; next.headYaw=0; next.observationYaw=0
+        var next=state; next.cloth=nil; next.watchingBreak=nil; next.view=view; next.headYaw=0; next.observationYaw=0
         next.gazeYawOffset=0; next.gazePitchOffset=0; next.focusPoint=nil;next.observationHorizontalFOV=nil
         if view == .firstPerson || (newShot != nil && newShot != oldShot) {
             next.firstPersonDolly = nil
             next.firstPersonClearanceLift = 0
         }
-        if resetThirdPerson && view == .thirdPerson {
+        if (resetThirdPerson || state.cloth != nil) && view == .thirdPerson {
             next.distance = State().distance
             next.height = State().height
             next.thirdPersonZoomPitchOffset = nil
@@ -682,7 +714,7 @@ struct P01CameraMotion {
         guard newShot.valid else { diagnostic="invalid-shot"; return false }
         if preservesVisiblePose {
             shot = newShot
-            beginObservation()
+            if state.cloth == nil { beginObservation() }
             diagnostic = nil
             return true
         }
@@ -692,12 +724,13 @@ struct P01CameraMotion {
     mutating func focus(on point: SIMD3<Float>, animated: Bool = true) {
         guard point.x.isFinite, point.y.isFinite, point.z.isFinite else { return }
         if state.watchingBreak == true { beginObservation() }
-        var next=state; next.focusPoint=point
+        var next=state; next.cloth=nil; next.focusPoint=point
         if next.view == .overview { next.view=next.lastAimView; next.observationYaw=0 }
         if !animated { transition=nil }
         if accept(next,animated:animated) { headBase=nil }
     }
     mutating func beginObservation() {
+        if state.cloth != nil { takeOverWalk(); return }
         let wasWatchingBreak = state.watchingBreak == true
         state.watchingBreak = nil
         let settled = !wasWatchingBreak && state.focusPoint == nil && Self.evaluate(state:state,shot:shot,layout:layout).map {
@@ -739,6 +772,7 @@ struct P01CameraMotion {
     mutating func pan(_ delta: SIMD2<Float>) {
         guard delta.x.isFinite && delta.y.isFinite else { return }
         if delta == .zero { return }
+        if state.cloth != nil { moveCloth(delta: delta); return }
         if transition != nil || state.watchingBreak == true { beginObservation() }
         if state.view == .firstPerson {
             guard delta.x != 0 else { return }
@@ -749,6 +783,7 @@ struct P01CameraMotion {
             return
         }
         var next=state
+        var evaluatedTarget: Pose?
         let yawGain: Float = next.fixedAxisOrbit == true ? Self.panRadiansPerPoint : 0.0025
         let heightGain: Float = next.fixedAxisOrbit == true ? 0.67 : 2
         if next.view == .overview {
@@ -766,35 +801,41 @@ struct P01CameraMotion {
                 next.height=Self.adjusted(current+delta.y*heightGain/layout.viewport.y,from:current,within:0.18...maximumHeight)
             }
             if next.boundedThirdPersonZoom == true, state.focusPoint == nil,
-               let target = Self.evaluate(state: next, shot: shot, layout: layout),
-               visibleTravel(from: pose, to: pose, roundingTolerance: 0.00001) != nil,
-               visibleTravel(from: target, to: target) == nil {
-                // At a zoom stop keep the subject readable during vertical and diagonal pans.
-                // Solve from the last visible state, so an immediate reverse remains available.
-                var low: Float = 0
-                var high: Float = 1
-                var visible = state
-                for _ in 0..<16 {
-                    let blend = (low + high) / 2
-                    var candidate = next
-                    candidate.height = state.height + (next.height - state.height) * blend
-                    candidate.observationYaw = state.observationYaw + (next.observationYaw - state.observationYaw) * blend
-                    if let evaluated = Self.evaluate(state: candidate, shot: shot, layout: layout),
-                       visibleTravel(from: evaluated, to: evaluated) != nil {
-                        low = blend
-                        visible = candidate
-                    } else {
-                        high = blend
+               let target = Self.evaluate(state: next, shot: shot, layout: layout) {
+                evaluatedTarget = target
+                if visibleTravel(from: pose, to: pose, roundingTolerance: 0.00001) != nil,
+                   visibleTravel(from: target, to: target) == nil {
+                    // At a zoom stop keep the subject readable during vertical and diagonal pans.
+                    // Solve from the last visible state, so an immediate reverse remains available.
+                    var low: Float = 0
+                    var high: Float = 1
+                    var visible = state
+                    var visiblePose: Pose?
+                    for _ in 0..<16 {
+                        let blend = (low + high) / 2
+                        var candidate = next
+                        candidate.height = state.height + (next.height - state.height) * blend
+                        candidate.observationYaw = state.observationYaw + (next.observationYaw - state.observationYaw) * blend
+                        if let evaluated = Self.evaluate(state: candidate, shot: shot, layout: layout),
+                           visibleTravel(from: evaluated, to: evaluated) != nil {
+                            low = blend
+                            visible = candidate
+                            visiblePose = evaluated
+                        } else {
+                            high = blend
+                        }
                     }
+                    next = visible
+                    evaluatedTarget = visiblePose
                 }
-                next = visible
             }
         }
-        _ = accept(next,animated:false)
+        _ = accept(next,animated:false,evaluatedTarget:evaluatedTarget)
     }
     mutating func pinch(_ scale: Float, preservingPitch: Bool = false,
                         clear: ((SIMD3<Float>, [SIMD3<Float>]) -> Bool)? = nil) {
         guard scale.isFinite, scale > 0 else { return }
+        if state.cloth != nil { moveCloth(scale: scale); return }
         if state.view == .firstPerson {
             guard scale != 1 else { return }
             var next = state
@@ -881,9 +922,11 @@ struct P01CameraMotion {
     }
     private mutating func accept(_ next: State, animated: Bool, duration: Double? = nil, restart: Bool = true,
                                  clear: ((SIMD3<Float>, [SIMD3<Float>]) -> Bool)? = nil, targetOverride: Pose? = nil,
-                                 framing: FramingPath? = nil, turnPace: TurnPace? = nil,
+                                 evaluatedTarget: Pose? = nil, framing: FramingPath? = nil, turnPace: TurnPace? = nil,
                                  resetThirdPerson: Bool? = nil, generalTimingAllowed: Bool = true) -> Bool {
-        guard let target=targetOverride ?? Self.evaluate(state:next,shot:shot,layout:layout,clear:clear) else { diagnostic="no-legal-pose"; return false }
+        // A prepared target belongs only to this synchronous evaluation; unlike
+        // targetOverride it must not freeze the target of a later transition.
+        guard let target=targetOverride ?? evaluatedTarget ?? Self.evaluate(state:next,shot:shot,layout:layout,clear:clear) else { diagnostic="no-legal-pose"; return false }
         state=next; diagnostic=nil
         if next.view == .firstPerson, clear != nil, targetOverride == nil {
             state.firstPersonClearanceLift=max(0,target.eye.y-(shot.strike.y+next.shaftSetback(for: shot)*sin(shot.elevation)+Self.firstPersonEyeGap))
@@ -937,6 +980,7 @@ struct P01CameraMotion {
             move.targetYaw += Self.angleDelta(move.previousTargetYaw,target.yaw)
             move.previousTargetYaw=target.yaw; transition=move
         }
+        if next.cloth != nil { return true }
         if next.view == .thirdPerson {
             if next.fixedAxisOrbit == true {
                 let offset = Self.strikeOffset(shot)
@@ -953,21 +997,42 @@ struct P01CameraMotion {
         // During a continuing aim return, only update the destination, never restart its clock.
         return true
     }
+    /// Pure endpoint terms reused only while constructing one sampled motion.
+    /// No scene visibility, live pose, or recording state is retained here.
+    private struct PreparedFraming {
+        let start: SIMD2<Float>
+        let end: SIMD2<Float>
+        let fromYaw: Float
+        let toYaw: Float
+        let fromRadius: Float
+        let toRadius: Float
+
+        init?(from origin: Pose, to target: Pose, along framing: FramingPath, layout: Layout) {
+            guard let start = origin.project(framing.start, layout: layout),
+                  let end = target.project(framing.end, layout: layout) else { return nil }
+            self.start = start
+            self.end = end
+            let from = origin.eye - framing.start, to = target.eye - framing.end
+            fromYaw = atan2(from.z, from.x)
+            toYaw = atan2(to.z, to.x)
+            fromRadius = hypot(from.x, from.z)
+            toRadius = hypot(to.x, to.z)
+        }
+    }
     private static func framedPose(from origin: Pose, to target: Pose, along framing: FramingPath,
-                                   at blend: Float, layout: Layout) -> Pose? {
+                                   at blend: Float, layout: Layout, prepared: PreparedFraming? = nil) -> Pose? {
         if blend <= 0 { return layout.legalEye(origin.eye) ? origin : nil }
         if blend >= 1 { return layout.legalEye(target.eye) ? target : nil }
-        guard let start = origin.project(framing.start, layout: layout),
-              let end = target.project(framing.end, layout: layout) else { return nil }
+        guard let prepared = prepared ?? PreparedFraming(from: origin, to: target, along: framing, layout: layout) else { return nil }
+        let start = prepared.start, end = prepared.end
 
         // Interpolate around the framed subject so switching from the other side
         // of the table cannot send the eye through that point.
         let point = framing.point(at: blend)
-        let from = origin.eye - framing.start, to = target.eye - framing.end
-        let fromYaw = atan2(from.z, from.x), toYaw = atan2(to.z, to.x)
+        let fromYaw = prepared.fromYaw, toYaw = prepared.toYaw
         let bearing = fromYaw + angleDelta(fromYaw, toYaw) * blend
         let back = SIMD2<Float>(cos(bearing), sin(bearing))
-        let fromRadius = hypot(from.x, from.z), toRadius = hypot(to.x, to.z)
+        let fromRadius = prepared.fromRadius, toRadius = prepared.toRadius
         let preferredRadius = fromRadius + (toRadius - fromRadius) * blend
         let wallX = abs(back.x) > 0.00001
             ? (layout.roomHalfExtents.x - (back.x > 0 ? point.x : -point.x)) / abs(back.x) : Float.infinity
@@ -1000,6 +1065,13 @@ struct P01CameraMotion {
     private static func channelTimes(from origin: Pose, to target: Pose, framing: FramingPath?,
                                      layout: Layout) -> [Double]? {
         let steps = 96
+        let prepared: PreparedFraming?
+        if let framing {
+            guard let endpoints = PreparedFraming(from: origin, to: target, along: framing, layout: layout) else { return nil }
+            prepared = endpoints
+        } else {
+            prepared = nil
+        }
         var times = [0.0]
         var previous = origin
         for step in 1...steps {
@@ -1007,7 +1079,7 @@ struct P01CameraMotion {
             let current: Pose
             var travel: Double
             if let framing {
-                guard let p = framedPose(from: origin, to: target, along: framing, at: u, layout: layout) else { return nil }
+                guard let p = framedPose(from: origin, to: target, along: framing, at: u, layout: layout, prepared: prepared) else { return nil }
                 current = p
                 let a = previous.eye - framing.point(at: Float(step - 1) / Float(steps))
                 let b = current.eye - framing.point(at: u)
@@ -1039,11 +1111,12 @@ struct P01CameraMotion {
         // The moving anchor and room boundary bend the path. Estimate the
         // largest local rate at construction time instead of treating it as a chord.
         let steps = 48
+        guard let prepared = PreparedFraming(from: origin, to: target, along: framing, layout: layout) else { return 0 }
         var previous = origin
         var maximumSeconds: Float = 0
         for step in 1...steps {
             guard let current = framedPose(from: origin, to: target, along: framing,
-                                           at: Float(step) / Float(steps), layout: layout) else { return 0 }
+                                           at: Float(step) / Float(steps), layout: layout, prepared: prepared) else { return 0 }
             let distance = simd_distance(previous.eye, current.eye)
             let a = previous.forward, b = current.forward
             let angle = atan2(simd_length(simd_cross(a, b)), simd_dot(a, b))
@@ -1061,6 +1134,16 @@ struct P01CameraMotion {
         guard let move=transition, let target=move.fixedTarget ?? Self.evaluate(state:state,shot:shot,layout:layout,clear:sightlines) else { return }
         let u=Float(min(1,max(0,(now-move.start)/move.duration)))
         let t=move.blend(at: now)
+        if let walk = move.walk {
+            let xz = walk.eye(from: .init(move.origin.eye.x, move.origin.eye.z), blend: t)
+            let eye = SIMD3(xz.x, move.origin.eye.y, xz.y)
+            guard layout.legalEye(eye) else { takeOverWalk(); diagnostic = "path-outside-safe-volume"; return }
+            pose = .looking(eye: eye, yaw: move.origin.yaw + (move.targetYaw - move.origin.yaw) * t,
+                            pitch: move.origin.pitch + (target.pitch - move.origin.pitch) * move.timeBlend(at: now),
+                            verticalFOV: target.verticalFOV)
+            if u >= 1 { pose = target; transition = nil }
+            return
+        }
         if let framing = move.framing,
            let framed = Self.framedPose(from: move.origin, to: target, along: framing, at: t, layout: layout) {
             pose = framed
@@ -1098,6 +1181,7 @@ struct P01CameraMotion {
                          turnPace: input.turnPace ?? (input.pacedTargetTurn == true ? .original180 : nil))
         }
         case .watchBreak: watchBreak(animated: input.animated, duration: input.breakPullbackSeconds)
+        case .observeCloth: if let point = input.point { observeCloth(point, animated: input.animated) }
         case .beginObservation: beginObservation()
         case .pan: pan(input.delta)
         case .pinch: pinch(input.scale, preservingPitch: input.preservePinchPitch == true, clear: clear)
@@ -1114,4 +1198,212 @@ struct P01CameraMotion {
 
 private extension SIMD4 where Scalar == Float {
     var allFinite: Bool { x.isFinite && y.isFinite && z.isFinite && w.isFinite }
+}
+
+// MARK: - Virtual cue observation (XZ metres, yaw from the anchor toward the eye)
+extension P01CameraMotion {
+    struct ClothObservation: Codable, Equatable {
+        var point: SIMD2<Float>
+        var gap: Float
+        var yaw: Float
+        var height: Float
+        var fov: Float
+        var turnSign: Float
+        // A gesture can take ownership before the new point has reached its framing.
+        var handoff: SIMD4<Float> = .zero // eye XZ residual, yaw and pitch residual
+
+        static let defaultGap: Float = 0.8
+        static func limits(_ layout: Layout) -> ClosedRange<Float>? {
+            let room = layout.roomHalfExtents - layout.tableHalfExtents
+            let upper = min(room.x, room.y) - 0.01
+            return upper >= 0.24 ? 0.24...upper : nil
+        }
+
+        func camera(_ layout: Layout) -> Pose? {
+            guard let limits = Self.limits(layout), limits.contains(gap),
+                  abs(point.x) < layout.tableHalfExtents.x, abs(point.y) < layout.tableHalfExtents.y,
+                  yaw.isFinite, height.isFinite, fov > 1, fov < 170, handoff.allFinite else { return nil }
+            let track = RailTrack(half: layout.tableHalfExtents, gap: gap)
+            let eyeXZ = track.intersection(point, yaw: yaw) + SIMD2(handoff.x, handoff.y)
+            let eye = SIMD3(eyeXZ.x, layout.surfaceY + height, eyeXZ.y)
+            guard layout.legalEye(eye) else { return nil }
+            let pitch = atan2(layout.ballRadius - height, simd_distance(point, eyeXZ))
+                + atan(0.34 * tan(fov * .pi / 360))
+            return .looking(eye: eye, yaw: yaw + handoff.z, pitch: pitch + handoff.w, verticalFOV: fov)
+        }
+    }
+
+    /// Arc length starts at the middle of the +X end rail, increasing toward +Z.
+    /// Reflect one straight–quarter circle–straight quadrant to cover the whole table.
+    struct RailTrack: Codable {
+        let half: SIMD2<Float>
+        let gap: Float
+        var quarter: Float { half.x + half.y + .pi / 2 * gap }
+
+        func distance(_ eye: SIMD2<Float>) -> Float {
+            simd_length(simd_max(simd_abs(eye) - half, .zero))
+        }
+
+        func intersection(_ point: SIMD2<Float>, yaw: Float) -> SIMD2<Float> {
+            let axis = SIMD2(cos(yaw), sin(yaw))
+            var lo: Float = 0, hi = 2 * simd_length(half) + gap
+            for _ in 0..<24 {
+                let d = (lo + hi) / 2
+                if distance(point + axis * d) < gap { lo = d } else { hi = d }
+            }
+            return point + axis * hi
+        }
+
+        func station(_ p: SIMD2<Float>) -> Float {
+            let q = simd_abs(p) - half
+            let s: Float
+            if q.y <= 0 && q.y <= q.x { s = abs(p.y) }
+            else if q.x <= 0 { s = quarter - abs(p.x) }
+            else { s = half.y + gap * atan2(q.y, q.x) }
+            return (p.y < 0 ? -1 : 1) * (p.x < 0 ? 2 * quarter - s : s)
+        }
+
+        func eye(at distance: Float) -> SIMD2<Float> {
+            let d = distance.remainder(dividingBy: 4 * quarter)
+            let s = min(abs(d), 2 * quarter - abs(d))
+            let signs = SIMD2<Float>(abs(d) > quarter ? -1 : 1, d < 0 ? -1 : 1)
+            if s <= half.y { return signs * SIMD2(half.x + gap, s) }
+            if s >= quarter - half.x { return signs * SIMD2(quarter - s, half.y + gap) }
+            let a = (s - half.y) / gap
+            return signs * (half + SIMD2(cos(a), sin(a)) * gap)
+        }
+    }
+
+    struct Walk: Codable {
+        var track: RailTrack
+        var start: Float
+        var travel: Float
+        var approach: Float
+        // Optional so snapshots of pre-v83.4 walks finish on their original path.
+        var destination: SIMD2<Float>?
+        var entrySpan: Float?
+
+        init(track: RailTrack, from origin: SIMD2<Float>, to end: SIMD2<Float>, turnSign: Float) {
+            self.track = track
+            start = track.station(origin)
+            let projected = track.eye(at: start)
+            approach = simd_distance(origin, projected)
+            travel = (track.station(end) - start).remainder(dividingBy: 4 * track.quarter)
+            if abs(abs(travel) - 2 * track.quarter) < 0.00001 { travel = abs(travel) * turnSign }
+            // A shared supporting half-plane of the table is convex. Move both axes
+            // together there, including an exit above the table via the nearest side.
+            let foot = simd_clamp(projected, -track.half, track.half)
+            let normal = (projected - foot) / track.gap
+            let endFoot = simd_clamp(end, -track.half, track.half)
+            let clearance = min(track.gap, track.distance(origin)) - 0.00001
+            if simd_dot(end - foot, normal) >= clearance
+                || simd_dot(origin - endFoot, (end - endFoot) / track.gap) >= clearance
+                || abs(travel) < 0.00001 {
+                destination = end
+            } else {
+                // Fade the offset while already walking. It and its derivative
+                // vanish by the join, within one radian of the starting normal.
+                entrySpan = min(track.gap, abs(travel))
+            }
+        }
+
+        func eye(from origin: SIMD2<Float>, blend: Float) -> SIMD2<Float> {
+            if let destination { return origin + (destination - origin) * blend }
+            if let entrySpan {
+                let rail = track.eye(at: start + travel * blend)
+                let remaining = max(0, 1 - abs(travel) * blend / entrySpan)
+                guard remaining > 0 else { return rail }
+                // From beyond the rail, stay in the convex hull of the current
+                // eye and the legal rail point, even when starting at a wall.
+                let base = track.distance(origin) > track.gap + 0.00001 ? rail : track.eye(at: start)
+                return rail + (origin - base) * (remaining * remaining)
+            }
+            let along = (approach + abs(travel)) * blend - approach
+            if along < 0 { return origin + (track.eye(at: start) - origin) * (1 + along / approach) }
+            return track.eye(at: start + (travel < 0 ? -along : along))
+        }
+
+        // Reuse the transition's distance lookup only for a curved entry with
+        // changing clearance. Straight lines and constant-gap rails have unit speed.
+        func pacing(from origin: SIMD2<Float>) -> (metres: Float, distances: [Double]?) {
+            if let destination { return (simd_distance(origin, destination), nil) }
+            guard approach > 0.00001 else { return (abs(travel), nil) }
+            let count = max(64, Int(ceil(abs(travel) / 0.01)))
+            var previous = origin, distances = [0.0]
+            distances.reserveCapacity(count + 1)
+            var total = 0.0
+            for i in 1...count {
+                let point = eye(from: origin, blend: Float(i) / Float(count))
+                total += Double(simd_distance(previous, point))
+                distances.append(total)
+                previous = point
+            }
+            return (Float(total), distances)
+        }
+    }
+
+    @discardableResult
+    mutating func observeCloth(_ p: SIMD3<Float>, animated: Bool) -> Bool {
+        guard state.view != .firstPerson, state.watchingBreak != true,
+              abs(p.y - layout.surfaceY) < 0.002, let limits = ClothObservation.limits(layout) else { return false }
+        let point = SIMD2(p.x, p.z)
+        let old = state.cloth
+        if let old, simd_distance(old.point, point) < 0.001 { return false }
+        let gap = min(limits.upperBound, old?.gap ?? ClothObservation.defaultGap)
+        // A tap changes the anchor, keeping the visible heading even during an unfinished walk.
+        var observation = ClothObservation(point: point, gap: gap, yaw: pose.yaw,
+            height: pose.eye.y - layout.surfaceY, fov: pose.verticalFOV, turnSign: old?.turnSign ?? 1)
+        guard let target = observation.camera(layout) else { return false }
+        let track = RailTrack(half: layout.tableHalfExtents, gap: gap)
+        let from = SIMD2(pose.eye.x, pose.eye.z), to = SIMD2(target.eye.x, target.eye.z)
+        let walk = Walk(track: track, from: from, to: to, turnSign: observation.turnSign)
+        if abs(walk.travel) > 0.0001 { observation.turnSign = walk.travel < 0 ? -1 : 1 }
+        state.view = .thirdPerson
+        state.lastAimView = .thirdPerson
+        state.focusPoint = nil
+        state.cloth = observation
+        diagnostic = nil
+        headBase = nil
+        transition = nil
+        let (metres, distances) = walk.pacing(from: from)
+        if animated && (metres > 0.0001 || abs(target.pitch - pose.pitch) > 0.0001) {
+            let seconds = max(0.32, 0.16 + Double(metres) / 3)
+            transition = .init(origin: pose, start: time, duration: seconds, lift: 0,
+                targetYaw: pose.yaw, previousTargetYaw: target.yaw,
+                fixedTarget: target, walk: walk, rampSeconds: 0.16, channelTimes: distances)
+        } else { pose = target }
+        return true
+    }
+
+    private mutating func takeOverWalk() {
+        guard transition?.walk != nil, var observation = state.cloth else { return }
+        let eye = SIMD2(pose.eye.x, pose.eye.z)
+        let delta = eye - observation.point
+        observation.yaw = atan2(delta.y, delta.x)
+        let track = RailTrack(half: layout.tableHalfExtents, gap: observation.gap)
+        let shift = eye - track.intersection(observation.point, yaw: observation.yaw)
+        observation.handoff = .init(shift.x, shift.y, Self.angleDelta(observation.yaw, pose.yaw), 0)
+        if let base = observation.camera(layout) {
+            observation.handoff.w = pose.pitch - base.pitch
+            state.cloth = observation
+            transition = nil
+        }
+    }
+
+    private mutating func moveCloth(delta: SIMD2<Float> = .zero, scale: Float = 1) {
+        takeOverWalk()
+        guard var observation = state.cloth, let limits = ClothObservation.limits(layout) else { return }
+        let yawChange = delta.x * Self.panRadiansPerPoint
+        if yawChange != 0 { observation.turnSign = yawChange > 0 ? 1 : -1 }
+        observation.height = Self.adjusted(observation.height + delta.y * 0.67 / layout.viewport.y,
+            from: observation.height, within: 0.18...min(1.8, layout.ceilingY - layout.surfaceY - 0.2))
+        observation.gap = min(limits.upperBound, max(limits.lowerBound, observation.gap / scale))
+        // As the framing offset settles, only horizontal input may change the visible yaw.
+        let heading = observation.yaw + observation.handoff.z + yawChange
+        observation.handoff *= exp(-simd_length(delta) / 65 - abs(log(scale)) * 4)
+        observation.yaw = Self.angleDelta(0, heading - observation.handoff.z)
+        guard let target = observation.camera(layout) else { return }
+        state.cloth = observation
+        pose = target
+    }
 }

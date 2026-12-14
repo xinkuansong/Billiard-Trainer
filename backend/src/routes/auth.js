@@ -4,7 +4,8 @@ const appleGrant = require("../services/appleGrant");
 const { wechatIdentity } = require("../services/wechatLogin");
 const auth = require("../middleware/auth");
 const User = require("../models/User");
-const { signAccessToken, signRefreshToken, verifyRefreshToken } = require("../utils/jwt");
+const { verifyAccessToken, verifyRefreshToken } = require("../utils/jwt");
+const { issueSession, sessionFilter } = require("../services/authSessions");
 const { activeAccount } = require("../services/accountWrite");
 const config = require("../config");
 const { normalizeDisplayName, serializeUser } = require("../services/userProfile");
@@ -48,11 +49,11 @@ async function createOrFind(identity, fields) {
 
 async function login(res, user, changes = {}) {
   if (!user || user.deletionPending) throw httpError(401, "账号不可用");
-  const accessToken = signAccessToken(user.id);
-  const refreshToken = signRefreshToken(user.id);
+  const { accessToken, refreshToken, session } = issueSession(user.id);
   if (user.birthDate > latestEligibleBirthday()) throw httpError(403, ageMessage);
+  await User.updateOne(activeAccount(user.id), { $pull: { authSessions: { expiresAt: { $lte: new Date() } } } });
   const updated = await User.findOneAndUpdate({ ...activeAccount(user.id), ...eligibleProfile() },
-    { $set: { ...changes, refreshToken, ageSurveyLogin: true } }, { new: true });
+    { $set: { ...changes, ageSurveyLogin: true }, $push: { authSessions: session } }, { new: true });
   if (!updated) throw httpError(401, "账号不可用");
   res.json({ accessToken, refreshToken, user: serializeUser(updated) });
 }
@@ -95,8 +96,9 @@ async function bindingSession(req, res, next) {
     const token = req.body.refreshToken;
     let payload;
     try { payload = verifyRefreshToken(token); } catch { throw httpError(401, "请重新登录后绑定"); }
-    const filter = { ...activeAccount(req.userId), refreshToken: token };
-    if (payload.type !== "refresh" || payload.sub !== req.userId || !await User.exists(filter)) {
+    const filter = { ...activeAccount(req.userId), ...eligibleProfile(), ...sessionFilter(payload, token) };
+    if (payload.type !== "refresh" || payload.age14 !== true || payload.sub !== req.userId ||
+        payload.sid !== req.sessionID || !await User.exists(filter)) {
       throw httpError(401, "请重新登录后绑定");
     }
     req.bindingFilter = filter;
@@ -153,15 +155,17 @@ router.post("/refresh", async (req, res, next) => {
     return res.status(401).json({ message: "Refresh token 无效" });
   }
   try {
-    const newAccessToken = signAccessToken(payload.sub);
-    const newRefreshToken = signRefreshToken(payload.sub);
+    const issued = issueSession(payload.sub, payload.sid);
     const rotated = await User.updateOne(
-      { ...activeAccount(payload.sub), ...eligibleProfile(), refreshToken },
-      { $set: { refreshToken: newRefreshToken } }
+      { ...activeAccount(payload.sub), ...eligibleProfile(), ...sessionFilter(payload, refreshToken) },
+      payload.sid === undefined
+        ? { $unset: { refreshToken: 1 }, $push: { authSessions: issued.session } }
+        : { $set: { "authSessions.$.refreshHash": issued.session.refreshHash,
+          "authSessions.$.expiresAt": issued.session.expiresAt } }
     );
     if (!rotated.matchedCount) return res.status(401).json({ message: "Refresh token 无效" });
 
-    res.json({ accessToken: newAccessToken, refreshToken: newRefreshToken });
+    res.json({ accessToken: issued.accessToken, refreshToken: issued.refreshToken });
   } catch (error) {
     next(error);
   }
@@ -171,14 +175,28 @@ router.post("/refresh", async (req, res, next) => {
 router.delete("/logout", async (req, res, next) => {
   try {
     const header = req.headers.authorization;
-    if (header?.startsWith("Bearer ")) {
-      const jwt = require("jsonwebtoken");
+    let payload;
+    let legacyRefresh;
+    if (typeof req.body?.refreshToken === "string") {
       try {
-        const p = jwt.verify(header.slice(7), config.jwtSecret);
-        await User.findByIdAndUpdate(p.sub, { $unset: { refreshToken: 1 } });
-      } catch {
-        // token expired — still clear refresh token if possible
-      }
+        const refresh = verifyRefreshToken(req.body.refreshToken);
+        if (refresh.type === "refresh" && refresh.age14 === true) {
+          payload = refresh;
+          if (refresh.sid === undefined) legacyRefresh = req.body.refreshToken;
+        }
+      } catch { /* An old client can still authorize with its access credential. */ }
+    }
+    if (!payload && header?.startsWith("Bearer ")) {
+      try {
+        const access = verifyAccessToken(header.slice(7));
+        if (access.type !== "refresh") payload = access;
+      } catch { /* Already expired or revoked; logout remains idempotent. */ }
+    }
+    if (payload && /^[a-f0-9]{24}$/i.test(payload.sub)) {
+      // A delayed logout for device A must never revoke device B (or a newer session).
+      await User.updateOne({ ...activeAccount(payload.sub), ...sessionFilter(payload, legacyRefresh) },
+        payload.sid === undefined ? { $unset: { refreshToken: 1 } }
+          : { $pull: { authSessions: { id: payload.sid } } });
     }
     res.json({ message: "已退出登录" });
   } catch (err) {

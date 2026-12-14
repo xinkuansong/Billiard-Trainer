@@ -698,31 +698,50 @@ struct CueStrikeAccess {
     }
 
     func isAvailable(spinX: Double, spinY: Double) -> Bool {
+        var preparedMaximumRadiusSquared: Float? = nil
+        return availablePose(spinX: spinX, spinY: spinY,
+            preparedMaximumRadiusSquared: &preparedMaximumRadiusSquared) != nil
+    }
+
+    /// Preserve the coarse availability search and carry its already checked pose
+    /// into resolution. This value lives only for the current immutable input.
+    private func availablePose(spinX: Double, spinY: Double,
+                               preparedMaximumRadiusSquared: inout Float?) -> Pose? {
         guard spinX.isFinite, spinY.isFinite,
-              spinX*spinX+spinY*spinY <= Double(CuePhysics.miscueLimitFraction*CuePhysics.miscueLimitFraction)+1e-6 else { return false }
+              spinX*spinX+spinY*spinY <= Double(CuePhysics.miscueLimitFraction*CuePhysics.miscueLimitFraction)+1e-6 else { return nil }
         // Contact must lie on the finite crown, not beyond its rim.
-        guard Float(spinX*spinX+spinY*spinY) <= powf(CuePhysics.tipContactRadius/CuePhysics.tipCurvatureRadius,2) else { return false }
+        guard Float(spinX*spinX+spinY*spinY) <= powf(CuePhysics.tipContactRadius/CuePhysics.tipCurvatureRadius,2) else { return nil }
         if let fixedElevation {
-            guard fixedElevation.isFinite, (0...Float.pi/2).contains(fixedElevation) else { return false }
-            return clears(pose(spinX:spinX,spinY:spinY,elevation:fixedElevation))
+            guard fixedElevation.isFinite, (0...Float.pi/2).contains(fixedElevation) else { return nil }
+            let fixed = pose(spinX:spinX,spinY:spinY,elevation:fixedElevation)
+            return clears(fixed, preparedMaximumRadiusSquared: &preparedMaximumRadiusSquared) ? fixed : nil
         }
-        if clears(pose(spinX:spinX,spinY:spinY,elevation:CueStick.minElevationRadians)) { return true }
-        if clears(pose(spinX:spinX,spinY:spinY,elevation:Self.maximumElevation)) { return true }
+        let minimum = pose(spinX:spinX,spinY:spinY,elevation:CueStick.minElevationRadians)
+        if clears(minimum, preparedMaximumRadiusSquared: &preparedMaximumRadiusSquared) { return minimum }
+        let maximum = pose(spinX:spinX,spinY:spinY,elevation:Self.maximumElevation)
+        if clears(maximum, preparedMaximumRadiusSquared: &preparedMaximumRadiusSquared) { return maximum }
         for i in 1..<16 {
             let angle=CueStick.minElevationRadians+(Self.maximumElevation-CueStick.minElevationRadians)*Float(i)/16
-            if clears(pose(spinX:spinX,spinY:spinY,elevation:angle)) { return true }
+            let candidate = pose(spinX:spinX,spinY:spinY,elevation:angle)
+            if clears(candidate, preparedMaximumRadiusSquared: &preparedMaximumRadiusSquared) { return candidate }
         }
-        return false
+        return nil
     }
 
     /// Continuous sweep of finite cue sections, from follow-through to backswing.
     /// Rail solids use the table's measured top / inner-boundary contract. The
     /// half-space beyond each rail is conservative at pocket openings.
     func clears(_ pose: Pose) -> Bool {
+        var preparedMaximumRadiusSquared: Float? = nil
+        return clears(pose, preparedMaximumRadiusSquared: &preparedMaximumRadiusSquared)
+    }
+
+    private func clears(_ pose: Pose, preparedMaximumRadiusSquared: inout Float?) -> Bool {
         let flat=CueClearance.normalizeFlat(aim)
         let back=SCNVector3(-flat.x*cosf(pose.elevation),sinf(pose.elevation),-flat.z*cosf(pose.elevation))
         let follow=CueStroke.clampedFollowThroughPull(cueBallPosition:pose.pivot,aimDirection:aim,
-            obstacleCenters:obstacles,elevation:pose.elevation,tipInset:pose.inset,surfaceY:surfaceY,profile:profile)
+            obstacleCenters:obstacles,elevation:pose.elevation,tipInset:pose.inset,surfaceY:surfaceY,profile:profile,
+            preparedMaximumRadiusSquared: &preparedMaximumRadiusSquared)
         // At larger pulls the section moves upward; extending the upper endpoint
         // indefinitely also covers every speed and withdrawal without a speed cap.
         let tip=SCNVector3(pose.pivot.x+back.x*(CueClearance.tipOffset-pose.inset),
@@ -765,18 +784,21 @@ struct CueStrikeAccess {
     }
 
     func resolvedPose(spinX: Double, spinY: Double) -> Pose? {
-        guard isAvailable(spinX:spinX,spinY:spinY) else { return nil }
-        if let fixedElevation { return pose(spinX:spinX,spinY:spinY,elevation:fixedElevation) }
+        var preparedMaximumRadiusSquared: Float? = nil
+        guard let available = availablePose(spinX:spinX,spinY:spinY,
+            preparedMaximumRadiusSquared: &preparedMaximumRadiusSquared) else { return nil }
+        if fixedElevation != nil || available.elevation == CueStick.minElevationRadians { return available }
+        // The coarse search already proved that the minimum does not clear.
         var low=CueStick.minElevationRadians
-        let minimum=pose(spinX:spinX,spinY:spinY,elevation:low)
-        if clears(minimum) { return minimum }
         // Find the first feasible bracket, not just feasibility at the 30° cap.
         for i in 1...32 {
             var high=CueStick.minElevationRadians+(Self.maximumElevation-CueStick.minElevationRadians)*Float(i)/32
-            if clears(pose(spinX:spinX,spinY:spinY,elevation:high)) {
+            if clears(pose(spinX:spinX,spinY:spinY,elevation:high),
+                    preparedMaximumRadiusSquared: &preparedMaximumRadiusSquared) {
                 for _ in 0..<16 {
                     let middle=(low+high)/2
-                    if clears(pose(spinX:spinX,spinY:spinY,elevation:middle)) { high=middle } else { low=middle }
+                    if clears(pose(spinX:spinX,spinY:spinY,elevation:middle),
+                    preparedMaximumRadiusSquared: &preparedMaximumRadiusSquared) { high=middle } else { low=middle }
                 }
                 return pose(spinX:spinX,spinY:spinY,elevation:high)
             }

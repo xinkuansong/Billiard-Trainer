@@ -739,9 +739,9 @@ final class SixTrainingUnifiedUITests: XCTestCase {
             predicate: NSPredicate(format: "exists == true AND enabled == true AND hittable == true"), object: element)],
             timeout: timeout), .completed, element.debugDescription)
     }
-    private func open(_ title: String, free: Bool = false, cameraAudit: Bool = false) -> XCUIApplication {
+    private func open(_ title: String, free: Bool = false, cameraAudit: Bool = false, clothAudit: Bool = false) -> XCUIApplication {
         XCUIDevice.shared.orientation = .portrait
-        let app = XCUIApplication.launchClean(extraArgs: [free ? "-w7.forceDailyLimitNear" : "-forcePremium", "-v50.inMemoryStore"] + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline", "-freeLayout.ephemeral"] : []))
+        let app = XCUIApplication.launchClean(extraArgs: [free ? "-w7.forceDailyLimitNear" : "-forcePremium", "-v50.inMemoryStore"] + (clothAudit ? ["-3dDrag.probe"] : []) + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline", "-freeLayout.ephemeral"] : []))
         app.switchTab(.angle); app.buttons["angleHomeTab_准度"].tap()
         trainingTitle = title
         let card = app.buttons[XCUIApplication.trainingCardTitle(title)]
@@ -1181,5 +1181,40 @@ extension SixTrainingUnifiedUITests {
         waitFor("standardAnswer", false); waitFor("ghostVisible", false)
         XCTAssertEqual(try state()["attempts"] as? Int, 1)
         capture(label + "-next-answer-hidden")
+    }
+}
+
+
+extension SixTrainingUnifiedUITests {
+    func testW14B06() throws {
+        let app = open("3D准度", cameraAudit: true, clothAudit: true)
+        defer { app.terminate() }
+        ready(app.buttons["accuracy.start"]); app.buttons["accuracy.start"].tap()
+        app.selectTrainingView(trainingTitle)
+        let action = app.buttons["accuracy.strike"]
+        ready(action)
+        try verifyW14Observation(app, "B06-aim", locked: true)
+        action.tap()
+        ready(app.buttons["accuracy.retry"], timeout: 90)
+        try verifyW14Observation(app, "B06")
+    }
+    func testW14E01() throws {
+        let app = open("3D角度", cameraAudit: true, clothAudit: true)
+        defer { app.terminate() }
+        ready(app.buttons["angleTraining.start"]); app.buttons["angleTraining.start"].tap()
+        app.selectTrainingView(trainingTitle)
+        try verifyW14Observation(app, "E01")
+    }
+    func testW14E02() throws {
+        let app = open("3D瞄准点", cameraAudit: true, clothAudit: true)
+        defer { app.terminate() }
+        ready(app.buttons["aimPointTraining.start"]); app.buttons["aimPointTraining.start"].tap()
+        app.selectTrainingView(trainingTitle)
+        let action = app.buttons["aimPointTraining.submit"]
+        ready(action)
+        try verifyW14Observation(app, "E02-aim", locked: true, aimsOnTap: true)
+        action.tap()
+        ready(app.buttons["aimPointTraining.next"], timeout: 90)
+        try verifyW14Observation(app, "E02")
     }
 }

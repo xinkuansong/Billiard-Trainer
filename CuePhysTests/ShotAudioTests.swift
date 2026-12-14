@@ -168,13 +168,15 @@ final class ShotAudioTests: XCTestCase {
         XCTAssertFalse(UserPreferences(defaults: defaults).soundEffectsEnabled)
     }
 
-    func testSoundPreferenceReadsLaunchArgumentStringAndDefaultsOff() {
+    func testSoundPreferenceReadsLaunchArgumentStringAndDefaultsOn() {
         let name = "ShotAudioTests." + UUID().uuidString
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
-        XCTAssertFalse(UserPreferences(defaults: defaults).soundEffectsEnabled)
+        XCTAssertTrue(UserPreferences(defaults: defaults).soundEffectsEnabled)
         defaults.set("YES", forKey: "soundEffectsEnabled")
         XCTAssertTrue(UserPreferences(defaults: defaults).soundEffectsEnabled)
+        defaults.set("NO", forKey: "soundEffectsEnabled")
+        XCTAssertFalse(UserPreferences(defaults: defaults).soundEffectsEnabled)
     }
 
     func testGainIsSilentForZeroNegativeAndInvalidIntensity() {

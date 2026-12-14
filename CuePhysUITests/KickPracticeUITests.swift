@@ -26,8 +26,8 @@ final class KickPracticeUITests: XCTestCase {
             (try? self.probe()["referenceVisible"] as? Bool) == visible
         }, object: app)], timeout: 30), .completed)
     }
-    private func open(animated: Bool, lastFree: Bool = false, cameraAudit: Bool = false) {
-        app = XCUIApplication.launchClean(extraArgs: ["-v50.inMemoryStore", "-freeLayout.ephemeral", lastFree ? "-w7.forceDailyLimitNear" : "-forcePremium", "-kick.probe", "-kick.fixedSeed", "-showsTableSights.v1", "YES", "-tableStyle.v1", "charcoal", "-clothColor.v1", "green"] + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline"] : []))
+    private func open(animated: Bool, lastFree: Bool = false, cameraAudit: Bool = false, clothAudit: Bool = false) {
+        app = XCUIApplication.launchClean(extraArgs: ["-v50.inMemoryStore", "-freeLayout.ephemeral", lastFree ? "-w7.forceDailyLimitNear" : "-forcePremium", "-kick.probe", "-kick.fixedSeed", "-showsTableSights.v1", "YES", "-tableStyle.v1", "charcoal", "-clothColor.v1", "green"] + (clothAudit ? ["-3dDrag.probe"] : []) + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline"] : []))
         app.switchTab(.angle); app.buttons["angleHomeTab_进阶"].tap()
         let entry = app.buttons["解球练习"]
         for _ in 0..<5 where !entry.isHittable { app.swipeUp() }
@@ -275,5 +275,21 @@ final class KickPracticeUITests: XCTestCase {
         capture("kick-last-free-result")
         app.buttons["kick.strike"].tap(); phase("summary")
         XCTAssertTrue(node("kick.summary").exists); capture("kick-summary")
+    }
+}
+
+
+extension KickPracticeUITests {
+    func testW14B02() throws {
+        open(animated: true, cameraAudit: true, clothAudit: true)
+        app.buttons["kick.more"].tap()
+        let cameraMode = node("kick.cameraMode"); ready(cameraMode)
+        if cameraMode.value as? String != "3D" { cameraMode.tap() }
+        XCTAssertEqual(cameraMode.value as? String, "3D")
+        node("kick.dismissMenu").tap()
+        try verifyW14Observation(app, "B02-aim", locked: true)
+        ready(app.buttons["kick.strike"]); app.buttons["kick.strike"].tap()
+        phase("result")
+        try verifyW14Observation(app, "B02")
     }
 }

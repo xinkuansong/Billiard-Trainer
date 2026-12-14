@@ -141,6 +141,17 @@ struct CustomFormationRepository {
     }
     let url: URL
     let ownerKey: String
+#if DEBUG
+    var validationProbeNamespace: String?
+    var useLinearMembershipForTesting = false
+#endif
+    @inline(__always) private func recordValidationEvent(_ event: String) {
+#if DEBUG && !CUE_SCRATCH_QUIET
+        if let validationProbeNamespace {
+            PerformanceProfiler.recordSample(validationProbeNamespace + "." + event, ms: 0)
+        }
+#endif
+    }
     init(ownerKey: String, directory: URL? = nil) {
         self.ownerKey = ownerKey
         let root = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -149,14 +160,19 @@ struct CustomFormationRepository {
         url = root.appendingPathComponent(owner + ".json")
     }
     func load() throws -> Archive {
+        recordValidationEvent("load")
         guard FileManager.default.fileExists(atPath: url.path) else { return Archive() }
+        recordValidationEvent("read")
         let bytes = try Data(contentsOf: url)
         var archive = try JSONDecoder().decode(Archive.self, from: bytes)
         guard [1, 2].contains(archive.version) else { throw CustomFormationError.invalid("模板版本暂不支持，原文件已保留") }
         try validate(archive)
         if archive.version == 1 {
             let backup = url.appendingPathExtension("v1-backup")
-            if !FileManager.default.fileExists(atPath: backup.path) { try bytes.write(to: backup, options: .atomic) }
+            if !FileManager.default.fileExists(atPath: backup.path) {
+                recordValidationEvent("backupWrite")
+                try bytes.write(to: backup, options: .atomic)
+            }
             archive.version = 2
             for t in archive.templates { archive.metadata[t.id.uuidString] = .init(generation: 1) }
             try save(archive)
@@ -164,9 +180,27 @@ struct CustomFormationRepository {
         return archive
     }
     private func validate(_ archive: Archive) throws {
+        recordValidationEvent("validate")
         for t in archive.templates { _ = try t.validated() }
-        guard Set(archive.templates.map(\.id)).count == archive.templates.count, archive.cursor >= 0 else {
+        let templateIDs = Set(archive.templates.map { template in
+            recordValidationEvent("idInput")
+            return template.id
+        })
+        guard templateIDs.count == archive.templates.count, archive.cursor >= 0 else {
             throw CustomFormationError.invalid("模板数据重复或游标无效，原文件已保留")
+        }
+        func containsTemplate(_ id: UUID) -> Bool {
+#if DEBUG
+            // Same validator/IO path; only the old membership algorithm is selected for comparison.
+            if useLinearMembershipForTesting {
+                return archive.templates.contains { template in
+                    recordValidationEvent("linearComparison")
+                    return template.id == id
+                }
+            }
+#endif
+            recordValidationEvent("setQuery")
+            return templateIDs.contains(id)
         }
         if archive.version == 2 {
             guard archive.templates.allSatisfy({ archive.metadata[$0.id.uuidString] != nil }) else {
@@ -174,7 +208,7 @@ struct CustomFormationRepository {
             }
             for (key, meta) in archive.metadata {
                 guard let id = UUID(uuidString: key), meta.revision >= 0, meta.generation >= meta.acknowledged,
-                      meta.acknowledged >= 0, meta.deleted == !archive.templates.contains(where: { $0.id == id }) else {
+                      meta.acknowledged >= 0, meta.deleted == !containsTemplate(id) else {
                     throw CustomFormationError.invalid("模板同步记录无效，原文件已保留")
                 }
                 if let pending = meta.pending {
@@ -187,15 +221,19 @@ struct CustomFormationRepository {
         }
     }
     func save(_ archive: Archive) throws {
+        recordValidationEvent("save")
         try validate(archive)
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try JSONEncoder().encode(archive).write(to: url, options: .atomic)
+        let bytes = try JSONEncoder().encode(archive)
+        recordValidationEvent("write")
+        try bytes.write(to: url, options: .atomic)
     }
     @discardableResult
     func transaction(_ edit: (inout Archive) throws -> Void) throws -> Archive {
         var archive = try load()
         try edit(&archive)
         try save(archive)
+        recordValidationEvent("notify")
         NotificationCenter.default.post(name: .formationStoreChanged, object: ownerKey)
         return archive
     }

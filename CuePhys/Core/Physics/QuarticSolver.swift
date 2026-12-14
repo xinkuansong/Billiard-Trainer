@@ -50,15 +50,6 @@ struct QuarticSolver {
         let q = bNorm * bNorm * bNorm / 8.0 - bNorm * cNorm / 2.0 + dNorm
         let r = -3.0 * bNorm * bNorm * bNorm * bNorm / 256.0 + bNorm * bNorm * cNorm / 16.0 - bNorm * dNorm / 4.0 + eNorm
         
-        // Depressed quartic: y^4 + py^2 + qy + r = 0
-        // Find resolvent cubic: u^3 + 2pu^2 + (p^2 - 4r)u - q^2 = 0
-        let cubicA = 1.0
-        let cubicB = 2.0 * p
-        let cubicC = p * p - 4.0 * r
-        let cubicD = -q * q
-        
-        let cubicRoots = solveCubic(a: cubicA, b: cubicB, c: cubicC, d: cubicD)
-        
         // Handle biquadratic case (q ≈ 0): y^4 + py^2 + r = 0
         // 注意（ADR-P10-09 根因修复）：|q|<1e-10 常来自 b³/8 − bc/2 + d 的**浮点大项抵消**
         // （各项 ~1e4 时绝对误差可达 1e-11），此时真实 q 未必为 0，且 y² 二次判别式
@@ -89,6 +80,15 @@ struct QuarticSolver {
             return removeDuplicates(roots.sorted(), tolerance: 1e-8)
         }
         
+        // Depressed quartic: y^4 + py^2 + qy + r = 0
+        // Find resolvent cubic: u^3 + 2pu^2 + (p^2 - 4r)u - q^2 = 0
+        let cubicA = 1.0
+        let cubicB = 2.0 * p
+        let cubicC = p * p - 4.0 * r
+        let cubicD = -q * q
+
+        let cubicRoots = solveCubic(a: cubicA, b: cubicB, c: cubicC, d: cubicD)
+
         // Find a real positive root u of the resolvent cubic (u = alpha^2).
         // We need alpha = sqrt(u) to be large enough that beta and gamma (which contain
         // q / (2*alpha)) are numerically stable. Choosing the SMALLEST positive u can

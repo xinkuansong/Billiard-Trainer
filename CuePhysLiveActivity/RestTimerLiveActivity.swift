@@ -19,7 +19,7 @@ struct RestTimerLiveActivity: Widget {
             DynamicIsland {
                 // Let WidgetKit place the single text row around the camera cutout.
                 DynamicIslandExpandedRegion(.leading) {
-                    Label(context.isStale ? "休息结束" : "组间休息", systemImage: "timer")
+                    Label(context.state.title(expired: context.isStale), systemImage: "timer")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Style.accent)
                         .lineLimit(1)
@@ -31,7 +31,7 @@ struct RestTimerLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(context.attributes.drillName)
+                        Text(context.state.drillName(original: context.attributes.drillName))
                             .font(.caption)
                             .foregroundStyle(Style.secondary)
                             .lineLimit(2)
@@ -45,6 +45,7 @@ struct RestTimerLiveActivity: Widget {
                 }
             } compactLeading: {
                 Image(systemName: "timer")
+                    .accessibilityLabel(context.state.title(expired: context.isStale))
                     .foregroundStyle(Style.accent)
                     .font(.caption2)
             } compactTrailing: {
@@ -54,6 +55,7 @@ struct RestTimerLiveActivity: Widget {
                     .foregroundStyle(Style.primary)
             } minimal: {
                 Image(systemName: "timer")
+                    .accessibilityLabel(context.state.title(expired: context.isStale))
                     .foregroundStyle(Style.accent)
             }
             // Keep the expanded content inside the island's curved clipping edge.
@@ -69,8 +71,8 @@ struct RestTimerLiveActivity: Widget {
             HStack(spacing: Style.contentSpacing) {
                 progressRing(context.state)
                 VStack(alignment: .leading, spacing: 4) {
-                    restTitle(expired: context.isStale)
-                    drillName(context.attributes.drillName)
+                    restTitle(context.state, expired: context.isStale)
+                    drillName(context.state.drillName(original: context.attributes.drillName))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 lockScreenCountdown(context.state)
@@ -79,11 +81,11 @@ struct RestTimerLiveActivity: Widget {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: Style.contentSpacing) {
                     progressRing(context.state)
-                    restTitle(expired: context.isStale)
+                    restTitle(context.state, expired: context.isStale)
                     Spacer(minLength: 0)
                     lockScreenCountdown(context.state)
                 }
-                drillName(context.attributes.drillName)
+                drillName(context.state.drillName(original: context.attributes.drillName))
             }
         }
         .padding(Style.inset)
@@ -93,8 +95,8 @@ struct RestTimerLiveActivity: Widget {
         .activitySystemActionForegroundColor(Style.primary)
     }
 
-    private func restTitle(expired: Bool) -> some View {
-        Text(expired ? "休息结束" : "组间休息")
+    private func restTitle(_ state: RestTimerAttributes.ContentState, expired: Bool) -> some View {
+        Text(state.title(expired: expired))
             .font(.footnote.weight(.semibold))
             .foregroundStyle(Style.primary)
             .lineLimit(1)
@@ -129,7 +131,7 @@ struct RestTimerLiveActivity: Widget {
         .progressViewStyle(.circular)
         .tint(Style.accent)
         .frame(width: 44, height: 44)
-        .accessibilityLabel("休息剩余进度")
+        .accessibilityLabel(state.language.text(.restRemainingProgress))
     }
 
     private func timerInterval(_ state: RestTimerAttributes.ContentState) -> ClosedRange<Date> {

@@ -33,6 +33,38 @@ enum TrainingGoalMetrics {
         return Set(days).count
     }
 
+    struct Progress: Equatable {
+        let daysTrainedThisWeek: Int
+        let weeklyProgress: CGFloat
+        let monthlyRateText: String
+    }
+
+    /// One content evaluation shares one clock and each distinct since query.
+    /// The original lower-bound-only reportingDate contract remains unchanged.
+    static func progress(_ sessions: [TrainingSession], at now: Date, calendar: Calendar, weeklyGoalDays: Int,
+                         evaluation: TrainingContentEvaluation = .init()) -> Progress {
+        let weekDays: Int
+        if let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start {
+            weekDays = evaluation.measure("goalWeekDays", inputs: sessions.count) {
+                daysTrained(sessions, since: weekStart, calendar: calendar)
+            }
+        } else { weekDays = 0 }
+        let weeklyProgress = weeklyGoalDays > 0 ? min(CGFloat(weekDays) / CGFloat(weeklyGoalDays), 1.0) : 0
+        var monthlyRateText = "—"
+        if let monthStart = calendar.dateInterval(of: .month, for: now)?.start {
+            let weeksElapsed = max(1, calendar.dateComponents([.weekOfMonth], from: monthStart, to: now).weekOfMonth ?? 1)
+            let totalGoalDays = weeksElapsed * weeklyGoalDays
+            if totalGoalDays > 0 {
+                let trainedDays = evaluation.measure("goalMonthDays", inputs: sessions.count) {
+                    daysTrained(sessions, since: monthStart, calendar: calendar)
+                }
+                let rate = Int(min(Double(trainedDays) / Double(totalGoalDays) * 100, 100))
+                monthlyRateText = "\(rate)%"
+            }
+        }
+        return Progress(daysTrainedThisWeek: weekDays, weeklyProgress: weeklyProgress, monthlyRateText: monthlyRateText)
+    }
+
     /// Current calendar month's activity across training, simulation and tools.
     /// Weekly goals and accuracy statistics keep their independent definitions.
     @MainActor
@@ -84,6 +116,9 @@ struct TrainingGoalView: View {
     @State private var reminderError: String?
     @State private var isUpdatingReminder = false
     @State private var reminderAuthorization: TrainingReminderAuthorization = .notDetermined
+    #if DEBUG
+    @Environment(\.trainingDerivedWorkProbe) private var workProbe
+    #endif
 
     init(ownerKey: String = DeviceGuestIdentity.ownerKey(), profile: OwnerProfileStore? = nil) {
         self.ownerKey = ownerKey
@@ -122,21 +157,28 @@ struct TrainingGoalView: View {
     // MARK: - Progress Ring
 
     private var progressSection: some View {
-        VStack(spacing: Spacing.lg) {
+        #if DEBUG
+        let evaluation = TrainingContentEvaluation(probe: workProbe, scope: "goal.progress")
+        #else
+        let evaluation = TrainingContentEvaluation()
+        #endif
+        let progress = TrainingGoalMetrics.progress(sessions, at: Date(), calendar: calendar,
+                                                    weeklyGoalDays: profile.weeklyGoalDays, evaluation: evaluation)
+        return VStack(spacing: Spacing.lg) {
             ZStack {
                 Circle()
                     .stroke(Color.btPrimary.opacity(0.15), lineWidth: 10)
                     .frame(width: 120, height: 120)
 
                 Circle()
-                    .trim(from: 0, to: weeklyProgress)
+                    .trim(from: 0, to: progress.weeklyProgress)
                     .stroke(Color.btPrimary, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                     .frame(width: 120, height: 120)
                     .rotationEffect(.degrees(-90))
-                    .animation(BTMotion.springPanel, value: weeklyProgress)
+                    .animation(BTMotion.springPanel, value: progress.weeklyProgress)
 
                 VStack(spacing: 2) {
-                    Text("\(daysTrainedThisWeek)")
+                    Text("\(progress.daysTrainedThisWeek)")
                         .font(.btStatNumber)
                         .foregroundStyle(.btPrimary)
                     Text("/ \(profile.weeklyGoalDays) 天")
@@ -147,7 +189,7 @@ struct TrainingGoalView: View {
 
             HStack(spacing: Spacing.xxl) {
                 VStack(spacing: 2) {
-                    Text("\(daysTrainedThisWeek) / \(profile.weeklyGoalDays)")
+                    Text("\(progress.daysTrainedThisWeek) / \(profile.weeklyGoalDays)")
                         .font(.btHeadline)
                         .foregroundStyle(.btText)
                     Text("本周训练")
@@ -158,7 +200,7 @@ struct TrainingGoalView: View {
                 Divider().frame(height: 32)
 
                 VStack(spacing: 2) {
-                    Text(monthlyRateText)
+                    Text(progress.monthlyRateText)
                         .font(.btHeadline)
                         .foregroundStyle(.btSuccess)
                     Text("本月达成率")
@@ -232,31 +274,6 @@ struct TrainingGoalView: View {
         }.buttonStyle(.plain)
     }
 
-    // MARK: - Computed Properties
-
-    private var daysTrainedThisWeek: Int {
-        let now = Date()
-        guard let weekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return 0 }
-        return TrainingGoalMetrics.daysTrained(sessions, since: weekStart, calendar: calendar)
-    }
-
-    private var weeklyProgress: CGFloat {
-        guard profile.weeklyGoalDays > 0 else { return 0 }
-        return min(CGFloat(daysTrainedThisWeek) / CGFloat(profile.weeklyGoalDays), 1.0)
-    }
-
-    private var monthlyRateText: String {
-        let now = Date()
-        guard let monthStart = calendar.dateInterval(of: .month, for: now)?.start else { return "—" }
-
-        let weeksElapsed = max(1, calendar.dateComponents([.weekOfMonth], from: monthStart, to: now).weekOfMonth ?? 1)
-        let totalGoalDays = weeksElapsed * profile.weeklyGoalDays
-        guard totalGoalDays > 0 else { return "—" }
-
-        let trainedDays = TrainingGoalMetrics.daysTrained(sessions, since: monthStart, calendar: calendar)
-        let rate = Int(min(Double(trainedDays) / Double(totalGoalDays) * 100, 100))
-        return "\(rate)%"
-    }
 }
 
 #Preview("Training Goal") {

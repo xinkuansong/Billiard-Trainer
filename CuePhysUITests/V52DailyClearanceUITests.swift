@@ -195,6 +195,109 @@ extension V52DailyClearanceUITests {
 }
 
 extension V52DailyClearanceUITests {
+    /// Exercise completed-result consumers through the current daily camera controls.
+    func testCompletedShotTemporaryTopDownReturnsWithoutChangingAimOrLayout() throws {
+        XCUIDevice.shared.orientation = .landscapeRight
+        let app = launch(["-dailyClearance.fixture=closeup0", "-dailyClearance.fixtureSettled",
+                          "-3dDrag.probe", "-dailyLayout.probe", "-v63.cameraDiagnostics"])
+        defer { app.terminate() }
+        let more = app.buttons["freeplay.moreMenu"]
+        XCTAssertTrue(more.waitForExistence(timeout: 20))
+        XCTAssertTrue(more.isHittable)
+        XCTAssertTrue(app.frame.intersects(more.frame))
+        more.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap()
+        let mode = app.buttons["freeplay.cameraMode"]
+        XCTAssertTrue(mode.waitForExistence(timeout: 5))
+        if mode.value as? String != "3D" { mode.tap() }
+        XCTAssertEqual(mode.value as? String, "3D")
+        app.buttons["关闭菜单"].firstMatch.coordinate(withNormalizedOffset: .init(dx: 0.1, dy: 0.5)).tap()
+        let thirdPerson = app.buttons["shotCamera.thirdPerson"]
+        XCTAssertTrue(thirdPerson.waitForExistence(timeout: 10))
+        settleDailyCamera(app)
+        thirdPerson.tap()
+        settleDailyCamera(app)
+
+        func fields(_ identifier: String) -> [String: String] {
+            let text = app.descendants(matching: .any)[identifier].firstMatch.value as? String ?? ""
+            return text.split(separator: " ").reduce(into: [:]) { values, token in
+                let pair = token.split(separator: "=", maxSplits: 1)
+                if pair.count == 2 { values[String(pair[0])] = String(pair[1]) }
+            }
+        }
+        func camera() -> [String: String] { fields("v63.cameraDiagnostics") }
+        func state(_ stage: String) throws -> (balls: Data, intent: [String: String]) {
+            let scene = try contactAuditScene(app)
+            let balls = try XCTUnwrap(scene["balls"] as? [[String: Any]])
+            XCTAssertGreaterThan(balls.count, 1, "The ordinary-shot fixture must expose real balls")
+            var positions: [String: [Double]] = [:]
+            for ball in balls {
+                let key = try XCTUnwrap(ball["key"] as? String)
+                let world = try XCTUnwrap(ball["world"] as? [Double])
+                XCTAssertEqual(world.count, 3)
+                XCTAssertTrue(world.allSatisfy(\.isFinite))
+                XCTAssertNil(positions.updateValue(world, forKey: key), "Each ball has one identity")
+            }
+            let layout = fields("dailyLayout.controlsProbe")
+            var intent: [String: String] = [:]
+            for key in ["aimX", "aimZ", "velocity", "spinX", "spinY", "phase", "game", "cuePlacement", "dailyShotCount"] {
+                intent[key] = try XCTUnwrap(layout[key], "Missing actual shot field \(key)")
+            }
+            for key in ["aimX", "aimZ", "velocity", "spinX", "spinY"] {
+                XCTAssertTrue(try XCTUnwrap(Double(try XCTUnwrap(intent[key]))).isFinite)
+            }
+            let evidence = try JSONSerialization.data(withJSONObject: ["stage": stage, "scene": scene,
+                "intent": intent, "camera": camera(), "strikeEnabled": app.buttons["dailyClearance.strike"].isEnabled],
+                options: [.prettyPrinted, .sortedKeys])
+            let attachment = XCTAttachment(data: evidence, uniformTypeIdentifier: "public.json")
+            attachment.name = "completed-shot-top-down-\(stage)-state"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            screenshot.name = "completed-shot-top-down-\(stage)"
+            screenshot.lifetime = .keepAlways
+            add(screenshot)
+            return (try JSONSerialization.data(withJSONObject: positions, options: [.sortedKeys]), intent)
+        }
+
+        contactAuditWait("Ordinary shot has finished solving and the third-person camera is settled") {
+            camera()["twoViewComputing"] == "false" && camera()["twoViewMoving"] == "false"
+                && camera()["twoViewMode"] == "thirdPerson" && app.buttons["dailyClearance.strike"].isEnabled
+        }
+        let topDown = app.buttons["shotCamera.temporaryTopDown"]
+        XCTAssertTrue(topDown.isEnabled)
+        XCTAssertEqual(thirdPerson.value as? String, "已选中")
+        XCTAssertEqual(camera()["twoViewTemporary2D"], "false")
+        XCTAssertEqual(camera()["twoViewFeasible"], "true")
+        XCTAssertGreaterThan(try XCTUnwrap(Double(try XCTUnwrap(camera()["twoViewCompletedSolves"]))), 0)
+        let before = try state("before")
+        XCTAssertEqual(before.intent["phase"], "playing")
+
+        topDown.tap()
+        contactAuditWait("The current temporary top-down overlay is visible and strike is disabled") {
+            camera()["twoViewTemporary2D"] == "true" && camera()["mergedOverlay"] == "true"
+                && !app.buttons["dailyClearance.strike"].isEnabled
+        }
+        XCTAssertEqual(topDown.value as? String, "已选中")
+        XCTAssertFalse(thirdPerson.isEnabled)
+        XCTAssertFalse(app.buttons["shotCamera.firstPerson"].isEnabled)
+        let temporary = try state("temporary")
+        XCTAssertEqual(temporary.balls, before.balls, "Observation preserves every visible ball identity and world position")
+        XCTAssertEqual(temporary.intent, before.intent, "Observation preserves aim, power, spin, and daily state")
+
+        topDown.tap()
+        contactAuditWait("Returning restores the completed ordinary shot in third person") {
+            camera()["twoViewTemporary2D"] == "false" && camera()["mergedOverlay"] == "false"
+                && camera()["twoViewMode"] == "thirdPerson" && camera()["twoViewMoving"] == "false"
+                && camera()["twoViewComputing"] == "false" && app.buttons["dailyClearance.strike"].isEnabled
+        }
+        XCTAssertEqual(topDown.value as? String, "未选中")
+        XCTAssertEqual(thirdPerson.value as? String, "已选中")
+        XCTAssertTrue(thirdPerson.isEnabled)
+        let returned = try state("return")
+        XCTAssertEqual(returned.balls, before.balls)
+        XCTAssertEqual(returned.intent, before.intent)
+    }
+
     /// Capture 2D table-aligned and 3D shot-aligned loupes in the production page.
     func testShotAlignedCloseupAcrossCameraModes() throws {
         XCUIDevice.shared.orientation = .landscapeRight
@@ -3083,5 +3186,165 @@ extension V52DailyClearanceUITests {
         XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: NSPredicate(format: "enabled == false"),
             evaluatedWith: strike)], timeout: 5), .completed)
         snap(app, "stable-composer-explicit-strike")
+    }
+}
+
+extension V52DailyClearanceUITests {
+    /// Read-only P36 evidence. Run this identical method against both frozen Phone builds.
+    /// Protocol 2 keeps the early samples and adds later samples during a 12-second hold.
+    /// It does not reproduce the original test's 3.5-second screenshot timing.
+    /// A gesture API return is not a hardware touch-up timestamp; late AX reads stay late.
+    func testCloseupPlacementFixture0RepeatedPhoneDiagnostics() throws {
+        final class Samples: @unchecked Sendable {
+            private let lock = NSLock()
+            private var values: [[String: Any]] = []
+            func append(_ value: [String: Any]) {
+                lock.lock(); defer { lock.unlock() }
+                values.append(value)
+            }
+            func snapshot() -> [[String: Any]] {
+                lock.lock(); defer { lock.unlock() }
+                return values
+            }
+        }
+        func now() -> Double { ProcessInfo.processInfo.systemUptime }
+        func rectangle(_ value: CGRect) -> [Double] {
+            [Double(value.minX), Double(value.minY), Double(value.width), Double(value.height)]
+        }
+        XCUIDevice.shared.orientation = .landscapeRight
+        let probeArguments = ["-dailyClearance.fixture=closeup0", "-dailyClearance.fixtureSettled",
+                              "-showAimCloseup", "YES", "-3dDrag.probe", "-dailyLayout.probe"]
+        let holdSeconds: TimeInterval = 12
+        let sampleOffsets: [TimeInterval] = [0.8, 2.1, 3.5, 6.0, 8.5]
+        var insufficientStages: [String] = []
+        for repetition in 1...3 {
+            let app = launch(probeArguments)
+            defer { app.terminate() }
+            let more = app.buttons["freeplay.moreMenu"]
+            XCTAssertTrue(more.waitForExistence(timeout: 20))
+            let wheel = app.descendants(matching: .any)["shotStage.aimWheel"].firstMatch
+            XCTAssertTrue(wheel.waitForExistence(timeout: 10))
+            for pose in ["2d", "third-person", "first-person"] {
+                // Preserve the original fixture, camera order, settling and drag geometry.
+                // The longer hold is an explicit diagnostic protocol, not the original screenshot test.
+                more.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap()
+                let mode = app.buttons["freeplay.cameraMode"]
+                XCTAssertTrue(mode.waitForExistence(timeout: 5))
+                let desired = pose == "2d" ? "2D" : "3D"
+                if mode.value as? String != desired { mode.tap() }
+                XCTAssertEqual(mode.value as? String, desired)
+                app.buttons["关闭菜单"].firstMatch.coordinate(withNormalizedOffset: .init(dx: 0.1, dy: 0.5)).tap()
+                if pose == "third-person" { app.buttons["shotCamera.thirdPerson"].tap() }
+                if pose == "first-person" { app.buttons["shotCamera.firstPerson"].tap() }
+                settleDailyCamera(app)
+
+                let samples = Samples()
+                let captured = expectation(description: "P36 samples \(repetition) \(pose)")
+                captured.expectedFulfillmentCount = sampleOffsets.count
+                let queue = DispatchQueue(label: "P36.evidence.\(repetition).\(pose)")
+                let stageName = "p36-r\(repetition)-\(pose)"
+                let plannedFrame = rectangle(wheel.frame)
+                let start = wheel.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                let requestTime = now()
+                let deadline = DispatchTime.now()
+                for (sampleIndex, offset) in sampleOffsets.enumerated() {
+                    queue.asyncAfter(deadline: deadline + offset) {
+                        defer { captured.fulfill() }
+                        let name = "\(stageName)-sample\(sampleIndex)"
+                        var record: [String: Any] = ["index": sampleIndex, "requestedOffsetSeconds": offset,
+                            "startedUptime": now(), "name": name]
+                        let imageStart = now()
+                        let screenshot = XCUIScreen.main.screenshot()
+                        record["screenshotReadUptime"] = [imageStart, now()]
+                        let image = XCTAttachment(screenshot: screenshot)
+                        image.name = name; image.lifetime = .keepAlways; self.add(image)
+
+                        // app.snapshot() is shallow on this runtime. Fetch the observed IDs,
+                        // then retain each geometry snapshot and its separate time range.
+                        // snapshot.value was limited to 512 characters in r5; read probe values
+                        // through XCUIElement.value, as existing table.scene consumers do.
+                        var elements: [String: Any] = [:]
+                        for id in ["aimCloseup.hud", "table.scene", "dailyLayout.spaceProbe", "dailyLayout.controlsProbe"] {
+                            let readStart = now()
+                            let matches = app.descendants(matching: .any).matching(identifier: id).allElementsBoundByIndex
+                            var value: [String: Any] = ["count": matches.count]
+                            if matches.count == 1 {
+                                do {
+                                    let snapshot = try matches[0].snapshot()
+                                    value["frame"] = rectangle(snapshot.frame)
+                                    value["label"] = snapshot.label
+                                    value["enabled"] = snapshot.isEnabled
+                                    let valueReadStart = now()
+                                    let rawValue = matches[0].value as? String
+                                    value["valueReadUptime"] = [valueReadStart, now()]
+                                    value["valueReadAPI"] = "XCUIElement.value"
+                                    if let raw = rawValue {
+                                        value["rawValue"] = raw
+                                        value["rawValueCharacterCount"] = raw.count
+                                        value["rawValueUTF8Bytes"] = raw.utf8.count
+                                        if id == "table.scene" {
+                                            if let json = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any] {
+                                                value["sceneJSON"] = json
+                                            } else { value["error"] = "table.scene did not contain probe JSON" }
+                                        }
+                                    }
+                                } catch { value["error"] = String(describing: error) }
+                            }
+                            value["readUptime"] = [readStart, now()]
+                            elements[id] = value
+                        }
+                        record["elements"] = elements
+                        record["completedUptime"] = now()
+                        samples.append(record)
+                    }
+                }
+                start.press(forDuration: 0.15, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -1)),
+                            withVelocity: .slow, thenHoldForDuration: holdSeconds)
+                let gestureReturned = now()
+                // Keep the original release assertion next to the gesture, before delayed reads.
+                XCTAssertTrue(app.descendants(matching: .any)["aimCloseup.hud"].firstMatch
+                    .waitForNonExistence(timeout: 3), "Releasing direction input still dismisses the loupe")
+                let captureResult = XCTWaiter.wait(for: [captured], timeout: 30)
+                let records = samples.snapshot().sorted {
+                    ($0["index"] as? Int ?? -1) < ($1["index"] as? Int ?? -1)
+                }.map { original -> [String: Any] in
+                    var record = original
+                    let end = original["completedUptime"] as? Double ?? .infinity
+                    let began = original["startedUptime"] as? Double ?? -.infinity
+                    let elements = original["elements"] as? [String: [String: Any]] ?? [:]
+                    let hud = elements["aimCloseup.hud"] ?? [:]
+                    let frame = hud["frame"] as? [Double] ?? []
+                    let hudPresent = (hud["count"] as? Int) == 1 && frame.count == 4 && frame[2] > 0 && frame[3] > 0
+                    let validScene = elements["table.scene"]?["sceneJSON"] as? [String: Any] != nil
+                    let validLayout = ["dailyLayout.spaceProbe", "dailyLayout.controlsProbe"].allSatisfy {
+                        (elements[$0]?["count"] as? Int) == 1 && elements[$0]?["rawValue"] as? String != nil
+                    }
+                    // Conservative collection window, not a claim of atomic or hardware timing.
+                    let inWindow = began >= requestTime + 0.5 && end <= requestTime + holdSeconds - 0.5 && end < gestureReturned
+                    record["collectionStatus"] = inWindow && hudPresent && validScene && validLayout
+                        ? "observed_in_intended_hold_window" : "late_missing_or_unverified"
+                    record["completedOffsetSeconds"] = end - requestTime
+                    return record
+                }
+                let validCount = records.filter { $0["collectionStatus"] as? String == "observed_in_intended_hold_window" }.count
+                let report: [String: Any] = ["schema": 2, "protocol": "phone-p36-12s-element-value", "fixture": "closeup0", "repetition": repetition,
+                    "requestedPose": pose, "arguments": probeArguments, "coordinateUnit": "screen points",
+                    "clock": "systemUptime seconds", "gestureRequestUptime": requestTime,
+                    "gestureCallReturnedUptime": gestureReturned, "plannedWheelFrame": plannedFrame,
+                    "gesture": ["pressSeconds": 0.15, "deltaX": 0, "deltaY": -1, "holdSeconds": holdSeconds],
+                    "requestedSampleOffsetsSeconds": sampleOffsets,
+                    "intendedCollectionOffsetsSeconds": [0.5, holdSeconds - 0.5],
+                    "captureWaitCompleted": captureResult == .completed, "validWindowSamples": validCount,
+                    "caveat": "New 12-second diagnostic protocol, not equivalent to the original 3.5-second screenshot instant. Sequential screenshot/AX reads; gesture return is only a touch-up upper bound. Scene JSON is the existing AX probe value and has no producer timestamp. No claim of atomic same-frame inputs or complete placement obstacles.",
+                    "samples": records]
+                let data = try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
+                let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+                attachment.name = stageName + "-timeline"; attachment.lifetime = .keepAlways; add(attachment)
+                XCTAssertEqual(captureResult, .completed, "Evidence collection must complete before the next pose")
+                if validCount < 2 { insufficientStages.append(stageName) }
+            }
+        }
+        XCTAssertTrue(insufficientStages.isEmpty,
+            "Diagnostic evidence insufficient: fewer than two complete, visible-HUD samples within the intended hold window in \(insufficientStages); do not infer placement equivalence")
     }
 }

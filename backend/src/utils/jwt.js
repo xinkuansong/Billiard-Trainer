@@ -2,12 +2,12 @@ const { randomUUID } = require("node:crypto");
 const jwt = require("jsonwebtoken");
 const config = require("../config");
 
-function signAccessToken(userId) {
-  return jwt.sign({ sub: userId, age14: true }, config.jwtSecret, { expiresIn: config.accessTokenExpiry });
+function signAccessToken(userId, sessionID) {
+  return jwt.sign({ sub: userId, age14: true, ...(sessionID ? { sid: sessionID } : {}) }, config.jwtSecret, { expiresIn: config.accessTokenExpiry });
 }
 
-function signRefreshToken(userId) {
-  return jwt.sign({ sub: userId, age14: true, type: "refresh" }, config.jwtRefreshSecret, {
+function signRefreshToken(userId, sessionID) {
+  return jwt.sign({ sub: userId, age14: true, type: "refresh", ...(sessionID ? { sid: sessionID } : {}) }, config.jwtRefreshSecret, {
     expiresIn: config.refreshTokenExpiry,
     jwtid: randomUUID(),
   });

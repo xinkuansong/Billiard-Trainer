@@ -1,13 +1,14 @@
 import SwiftUI
 
 struct BTPlanActivationBadge: View {
+    @Environment(\.cueLanguage) private var language
     let status: String?
 
     private var title: String? {
         switch status {
-        case "active": return "进行中"
-        case "paused": return "已激活"
-        case "completed": return "已完成"
+        case "active": return language.text(.scheduleRunning)
+        case "paused": return language.text(.homeActivated)
+        case "completed": return language.text(.scheduleCompleted)
         default: return nil
         }
     }
@@ -33,6 +34,7 @@ struct BTPlanActivationBadge: View {
 /// - `.list`：网格/计划列表封面；标题由 `BTContentGridCard` 放在封面下。
 /// - `.hero`：详情页全宽 Hero；标题仍由调用方叠在左下。
 struct BTPlanCover: View {
+    @Environment(\.cueLanguage) private var language
     enum Mode: Equatable {
         case list
         case hero
@@ -68,7 +70,7 @@ struct BTPlanCover: View {
             if mode == .list {
                 VStack {
                     HStack(alignment: .top) {
-                        Text("第 \(issueNumber) 期")
+                        Text(language.countText(.homePlanIssue, issueNumber))
                             .font(.system(size: CoverPalette.Glyph.planListAbsoluteSize * 0.095, weight: .semibold))
                             .monospacedDigit()
                             .foregroundStyle(.white.opacity(0.92))

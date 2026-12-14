@@ -860,7 +860,8 @@ struct AimPointSceneTrainingView: View {
             targetCount: keys.count, chineseEightBall: false, obstacles: [
                 CGRect(x: side + windowControls.left, y: 0, width: 44, height: 44),
                 CGRect(x: side + windowControls.left + 32, y: 5, width: 80, height: 34),
-                CGRect(x: size.width - side - windowControls.right - 44, y: 0, width: 44, height: 44), f.left, informationFrame], capacityCount: 1)
+                CGRect(x: size.width - side - windowControls.right - 44, y: 0, width: 44, height: 44), f.left, informationFrame], capacityCount: 1,
+            padPerspective: UIDevice.current.userInterfaceIdiom == .pad && is3D && !vm.temporaryTopDownActive)
         let titleWidth = BTTablePageTitleLayout.capacityWidth(title,
             maximumBallCount: 1, legacyWidth: 80,
             availableWidth: DailyLayoutMetrics.titleAvailableWidth(size: size, side: side,
@@ -1023,7 +1024,7 @@ struct AimPointSceneTrainingView: View {
             leading: f.left, trailing: f.right, defaultFits: f.fits && plan.fits,
             obstacles: plan.controlLayoutProtectionFrames(table: f.table), busy: controlLayoutBusy,
             editing: $editingControlLayout, rulerHeight: instruments.rulerLength,
-            primaryTitle: vm.phase == .aiming ? "提交" : "下一题", editorToolbarTop: f.table.minY)
+            primaryTitle: vm.phase == .aiming ? "提交" : "下一题", editorToolbarTop: plan.bottomY)
         .onPreferenceChange(BTCloseupProtectedFramesKey.self) { protectedCloseupFrames = $0 }
         #if DEBUG
         .background {
@@ -1083,6 +1084,7 @@ struct AimPointSceneTrainingView: View {
                 },
                 onCameraObservationEnded: { observingCamera = false; vm.endCameraObservation() },
                 resolveP01AimPan: { canAim && vm.canNudgeP01DraftAim ? { vm.nudgeP01DraftAim(byDegrees: $0) } : nil },
+                onClothObservation: vm.phase == .showingResult ? { vm.markObservation() } : nil,
                 onTemporaryTopDownDismiss: { vm.endTemporaryTopDown() },
                 topDownContentRevision: vm.topDownContentRevision, usesStandardTemporaryTable: is3D)
                 .clipped().accessibilityIdentifier("aimPointTraining.scene")

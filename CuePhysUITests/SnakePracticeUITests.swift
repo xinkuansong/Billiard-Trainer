@@ -198,14 +198,17 @@ final class SnakePracticeUITests: XCTestCase {
         checkPalette(5)
     }
     private var recordRows: XCUIElementQuery {
-        app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "snake.record."))
+        // SwiftUI can expose the enclosing DisclosureGroup identifier on a combined row.
+        app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier BEGINSWITH %@ OR (identifier == %@ AND label MATCHES %@)",
+            "snake.record.", "snake.recentPractice", ".*[0-9]+颗.*(成功|失败).* [0-9]+/[0-9]+.*"))
     }
     private func revealRecords() {
         for _ in 0..<4 {
             if recordRows.firstMatch.exists && recordRows.firstMatch.isHittable { return }
             app.collectionViews.firstMatch.swipeUp()
         }
-        XCTAssertTrue(recordRows.firstMatch.isHittable)
+        XCTAssertTrue(recordRows.firstMatch.isHittable, app.debugDescription)
     }
     private func relaunchWithoutConfigurationOverrides() {
         app.terminate()
@@ -244,6 +247,38 @@ final class SnakePracticeUITests: XCTestCase {
         relaunchWithoutConfigurationOverrides()
         XCTAssertTrue(app.staticTexts["暂无训练记录"].exists)
         XCTAssertEqual(recordRows.count, 0)
+    }
+
+    func testW14SnakeMissRestoresObservationOnRetry() throws {
+        launch(); start()
+        menu()
+        let camera = app.buttons["freeplay.cameraMode"]
+        ready(camera)
+        if camera.value as? String != "3D" { camera.tap() }
+        app.buttons["关闭菜单"].tap()
+        let power = app.descendants(matching: .any)["shotStage.powerBar"]
+        power.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).press(forDuration: 0.05,
+            thenDragTo: power.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)),
+            withVelocity: .fast, thenHoldForDuration: 0.05)
+        try verifyW14Observation(app, "A04-miss", reset: false)
+        func anchor() throws -> [Double]? {
+            let raw = try XCTUnwrap(table.value as? String)
+            let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any])
+            return json["cloth"] as? [Double]
+        }
+        let point = try XCTUnwrap(try anchor())
+        ready(app.buttons["dailyClearance.strike"])
+        app.buttons["dailyClearance.strike"].tap()
+        let retry = app.buttons["snake.failure.retry"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 60))
+        try snap("A04-failure")
+        retry.tap()
+        ready(app.buttons["dailyClearance.strike"])
+        let restored = XCTNSPredicateExpectation(predicate: NSPredicate { _,_ in
+            (try? anchor()) == point
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [restored], timeout: 10), .completed)
+        try snap("A04-retry")
     }
 
     func testFailureRestartChoiceRecordsAndRetryRestoresWithoutRecording() throws {
@@ -446,6 +481,12 @@ final class LegalBallMovementUITests: XCTestCase {
         let balls: [Ball]
         let camera: [Double]
         let panCount: Int
+        struct Pocket: Decodable { let screen: [Double] }
+        let pockets: [Pocket]?
+        let cloth: [Double]?
+        let virtualCue: [Double]?
+        let clothMoving: Bool?
+        let addressAxis: [[Double]]?
         let diagramSurface: String
     }
     override func setUpWithError() throws { continueAfterFailure = false }
@@ -463,7 +504,7 @@ final class LegalBallMovementUITests: XCTestCase {
         let p = XCTAttachment(string: try XCTUnwrap(table.value as? String))
         p.name = route + "-" + label + "-world"; p.lifetime = .keepAlways; add(p)
     }
-    private func launch(_ page: String, extra: [String] = [], cameraAudit: Bool = false) throws {
+    private func launch(_ page: String, extra: [String] = [], cameraAudit: Bool = false, viaTab: Bool = false) throws {
         route = page + evidenceRun
         XCUIDevice.shared.orientation = .landscapeLeft
         prefix = ["bank": "bankshot", "diamond": "reflection", "separation": "separationAngleAtlas", "cushion": "cushionEnglishAtlas"][page] ?? page
@@ -483,7 +524,38 @@ final class LegalBallMovementUITests: XCTestCase {
             if ["composer", "shot"].contains(page) { prefix = "freeplay" }
             args += ["-dailyInteraction.sharedPage=" + page]
         }
+        if viaTab { args.removeAll { $0.hasPrefix("-deeplink.") } }
         app = .launchClean(extraArgs: args + extra)
+        if viaTab {
+            if page == "daily" {
+                app.switchTab(.training)
+                let daily = app.buttons["trainingHome.dailyClearance"]
+                ready(daily); daily.tap()
+            } else if page == "tryout" {
+                app.switchTab(.drillLibrary)
+                let field = app.textFields["搜索动作"]
+                ready(field); field.tap(); field.typeText("初级蛇彩")
+                let card = app.descendants(matching: .any)["drillCard_drill_c042"]
+                ready(card); card.tap()
+                let entry = app.buttons["bottomTryoutButton"]
+                ready(entry); entry.tap()
+                let first = app.buttons["tryoutFormation_0"]
+                ready(first); first.tap()
+                let brief = app.descendants(matching: .any)["tryout.briefCard"]
+                if brief.waitForExistence(timeout: 4) && brief.isHittable { brief.tap() }
+            } else {
+                app.switchTab(.angle)
+                let tab = app.buttons["angleHomeTab_走位"]
+                ready(tab); tab.tap()
+                let card = app.buttons[page == "snake" ? "蛇彩练习" : "自定义球形"]
+                for _ in 0..<5 { if card.exists && card.isHittable { break }; app.swipeUp() }
+                ready(card); card.tap()
+                if page == "formation" {
+                    let new = app.buttons["formation.new"]
+                    for _ in 0..<5 { if new.exists && new.isHittable { break }; app.swipeUp() }
+                }
+            }
+        }
         if page == "photo" || (page == "multiball" && cameraAudit) {
             app.switchTab(.angle); ready(app.buttons["angleHomeTab_走位"]); app.buttons["angleHomeTab_走位"].tap()
             let card = app.buttons[page == "photo" ? "拍照建球形" : "多球走位"]
@@ -558,6 +630,155 @@ final class LegalBallMovementUITests: XCTestCase {
             }
         }
     }
+    private func openClothOffsets(in original: Probe) -> [CGVector] {
+        let size = table.frame.size
+        let xs: [CGFloat] = [0.38, 0.62, 0.32, 0.68]
+        let ys: [CGFloat] = [0.57, 0.50, 0.64]
+        return  xs.flatMap { x in ys.map { CGVector(dx: x, dy: $0) } }.filter { offset in
+            let x = Double(size.width * offset.dx), y = Double(size.height * offset.dy)
+            func clear(_ point: [Double], _ radius: Double) -> Bool {
+                hypot(x - point[0], y - point[1]) > radius
+            }
+            return original.balls.allSatisfy { clear($0.screen, 45) }
+                && (original.pockets ?? []).allSatisfy { clear($0.screen, 55) }
+        }
+    }
+
+    func testDailyFreeAimClothAndReturnToAim() throws {
+        try launch("daily", extra: ["-dailyClearance.fixture=selection"], cameraAudit: true)
+        mode("3D")
+        openMenu()
+        let menu = app.buttons["dailyClearance.aimModeMenu"]
+        ready(menu)
+        let scroll = app.scrollViews["dailyClearance.menuScroll"].firstMatch
+        for _ in 0..<6 {
+            if menu.isHittable && scroll.frame.contains(menu.frame) { break }
+            let dy: CGFloat = menu.frame.midY < scroll.frame.midY ? 0.25 : -0.25
+            let middle = scroll.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
+            middle.press(forDuration: 0.1, thenDragTo: middle.withOffset(.init(dx: 0, dy: dy * scroll.frame.height)),
+                         withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        menu.tap()
+        let free = app.buttons["dailyClearance.aim.free"]
+        ready(free)
+        free.tap()
+        XCTAssertEqual(free.value as? String, "已选")
+        app.buttons["dailyClearance.menuClose"].tap()
+        XCTAssertTrue(app.scrollViews["dailyClearance.menuScroll"].firstMatch.waitForNonExistence(timeout: 3))
+        let third = app.buttons["shotCamera.thirdPerson"]
+        ready(third)
+        third.tap()
+        waitForCameraToSettle()
+
+        func aim(_ state: Probe) throws -> Double {
+            let axis = try XCTUnwrap(state.addressAxis)
+            return atan2(axis[1][2] - axis[0][2], axis[1][0] - axis[0][0])
+        }
+        func swipe(_ state: Probe) throws -> Probe {
+            let offset = try XCTUnwrap(openClothOffsets(in: state).first)
+            let start = table.coordinate(withNormalizedOffset: offset)
+            start.press(forDuration: 0.1, thenDragTo: start.withOffset(.init(dx: 62, dy: 0)))
+            waitForCameraToSettle()
+            return try probe()
+        }
+        func retap(_ state: Probe) throws -> Probe {
+            for offset in openClothOffsets(in: state).prefix(6) {
+                table.coordinate(withNormalizedOffset: offset).tap()
+                if try probe().cloth != state.cloth { break }
+            }
+            waitForCameraToSettle()
+            let result = try probe()
+            XCTAssertNotNil(result.cloth)
+            XCTAssertNotEqual(result.cloth, state.cloth)
+            XCTAssertEqual(try aim(result), try aim(state), accuracy: 0.00001)
+            let heading = try clothHeading(state.camera)
+            let after = try clothHeading(result.camera)
+            XCTAssertEqual(after.x, heading.x, accuracy: 0.0001)
+            XCTAssertEqual(after.y, heading.y, accuracy: 0.0001)
+            return result
+        }
+
+        let initial = try probe()
+        try capture("free-before")
+        let aimed = try swipe(initial)
+        XCTAssertNil(aimed.cloth)
+        XCTAssertNotEqual(try aim(initial), try aim(aimed), accuracy: 0.00001)
+        let observed = try retap(aimed)
+        try capture("free-observed")
+        let rotated = try swipe(observed)
+        XCTAssertEqual(rotated.cloth, observed.cloth)
+        XCTAssertEqual(try aim(rotated), try aim(aimed), accuracy: 0.00001)
+        XCTAssertNotEqual(try clothHeading(rotated.camera), try clothHeading(observed.camera))
+        let adjusted = try retap(rotated)
+        XCTAssertEqual(adjusted.cloth?.last, observed.cloth?.last)
+        try capture("free-adjusted")
+        third.tap()
+        waitForCameraToSettle()
+        let reset = try probe()
+        XCTAssertNil(reset.cloth)
+        XCTAssertEqual(try aim(reset), try aim(aimed), accuracy: 0.00001)
+        let resumed = try swipe(reset)
+        XCTAssertNil(resumed.cloth)
+        XCTAssertNotEqual(try aim(resumed), try aim(reset), accuracy: 0.00001)
+        try assertRetained(initial, resumed)
+        try capture("free-resumed")
+    }
+
+    private func verifyClothTap(_ page: String, extra: [String] = []) throws {
+        try launch(page, extra: extra, cameraAudit: true)
+        mode("3D")
+        waitForCameraToSettle()
+        if page == "bank" || page == "diamond" {
+            let control = app.buttons["solver.mode"]
+            ready(control)
+            if control.value as? String != "自由" { control.tap() }
+            XCTAssertEqual(control.value as? String, "自由")
+            waitForCameraToSettle()
+            // The same visible cloth remains unavailable while a swipe aims the cue.
+            let offset = CGVector(dx: page == "bank" ? 0.62 : 0.38, dy: 0.57)
+            table.coordinate(withNormalizedOffset: offset).tap()
+            waitForCameraToSettle()
+            XCTAssertNil(try probe().cloth)
+            try capture("cloth-free-aim")
+            control.tap()
+            XCTAssertEqual(control.value as? String, "求解")
+            waitForCameraToSettle()
+        }
+        let original = try probe()
+        XCTAssertEqual(original.clothMoving, false)
+        let empty = openClothOffsets(in: original)
+        try capture("cloth-before")
+        for offset in empty.prefix(4) {
+            table.coordinate(withNormalizedOffset: offset).tap()
+            if try probe().cloth != nil { break }
+        }
+        waitForCameraToSettle()
+        try capture("cloth-after")
+        let observed = try probe()
+        let before = try clothHeading(original.camera)
+        let after = try clothHeading(observed.camera)
+        XCTAssertEqual(after.x, before.x, accuracy: 0.0001)
+        XCTAssertEqual(after.y, before.y, accuracy: 0.0001)
+        let anchor = try XCTUnwrap(observed.virtualCue)
+        XCTAssertEqual(anchor[0], 0.5, accuracy: 0.003)
+        XCTAssertEqual(anchor[1], 0.67, accuracy: 0.003)
+        try assertRetained(original, observed)
+        let third = app.buttons["shotCamera.thirdPerson"]
+        ready(third)
+        third.tap()
+        waitForCameraToSettle()
+        let reset = try probe()
+        XCTAssertNil(reset.cloth)
+        try assertRetained(original, reset)
+        try capture("cloth-reset")
+    }
+
+    func testClothBank() throws { try verifyClothTap("bank") }
+    func testClothDiamond() throws { try verifyClothTap("diamond") }
+    func testClothMultiBall() throws { try verifyClothTap("multiball") }
+    func testClothSnake() throws { try verifyClothTap("snake") }
+    func testClothDaily() throws { try verifyClothTap("daily", extra: ["-dailyClearance.fixture=selection"]) }
+
     private func verifyV79OrdinaryShot(_ page: String, extra: [String] = []) throws {
         try launch(page, extra: extra + ["-v63.cameraDiagnostics", "-v67.cameraBaseline"], cameraAudit: true)
         mode("3D")
@@ -833,8 +1054,25 @@ final class LegalBallMovementUITests: XCTestCase {
     }
     private func checkPerspectivePlacement(_ page: String) throws {
         try launch(page)
+        app.maximizeTrainingTestWindow()
+        mode("2D")
+        let slot = app.buttons["paletteBall__7"]
+        ready(slot)
+        let topDownFrame = slot.frame
+        try capture("palette-2D")
         mode("3D")
         waitForCameraToSettle()
+        let perspectiveFrame = slot.frame
+        let more = app.buttons[prefix + (prefix == "freeplay" ? ".moreMenu" : ".more")]
+        XCTAssertGreaterThan(table.frame.width, table.frame.height)
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            XCTAssertEqual(perspectiveFrame.midY, more.frame.midY, accuracy: 1)
+            XCTAssertLessThan(perspectiveFrame.midY, topDownFrame.midY)
+        } else {
+            XCTAssertEqual(perspectiveFrame.midY, topDownFrame.midY, accuracy: 1)
+        }
+        XCTAssertEqual(perspectiveFrame.size, topDownFrame.size)
+        try capture("palette-3D")
         let target = try XCTUnwrap(probe().balls.first { $0.key != "cueBall" })
         let before = try probe()
         try drag(target.key, label: "3D-target-swipe", distance: 84, moves: false)
@@ -842,8 +1080,8 @@ final class LegalBallMovementUITests: XCTestCase {
         try drag("cueBall", label: "3D-direct-cue", distance: 85)
 
         waitForCameraToSettle()
-        let slot = app.buttons["paletteBall__7"]
         ready(slot)
+        XCTAssertEqual(slot.frame, perspectiveFrame)
         let slotCenter = slot.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5))
         // Release near an existing ball to guarantee a visible part of the table.
         let cue = try XCTUnwrap(probe().balls.first { $0.key == "cueBall" })
@@ -853,15 +1091,17 @@ final class LegalBallMovementUITests: XCTestCase {
         XCTAssertTrue(try probe().balls.contains { $0.key == "_7" })
         let top = app.buttons["shotCamera.temporaryTopDown"]
         ready(top); top.tap()
+        XCTAssertEqual(slot.frame, topDownFrame)
         let added = try XCTUnwrap(probe().balls.first { $0.key == "_7" })
         XCTAssertTrue(added.draggable)
         try drag("_7", label: "temporary-target", distance: 90)
         let moved = try XCTUnwrap(probe().balls.first { $0.key == "_7" })
         origin.withOffset(.init(dx: moved.screen[0], dy: moved.screen[1]))
-            .press(forDuration: 0.1, thenDragTo: slotCenter)
+            .press(forDuration: 0.1, thenDragTo: slot.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)))
         XCTAssertFalse(try probe().balls.contains { $0.key == "_7" })
         try capture("temporary-returned-to-palette")
         top.tap()
+        XCTAssertEqual(slot.frame, perspectiveFrame)
         XCTAssertEqual(permissions(try probe()), ["cueBall"])
     }
 
@@ -933,4 +1173,151 @@ final class LegalBallMovementUITests: XCTestCase {
     func testSiluBreak() throws { try checkBreak("silu") }
     func testPlanThreeBreak() throws { try checkBreak("planthree") }
     func testDailyBreak() throws { try check("daily", extra: ["-dailyClearance.fixture=manual"], cueOnly: true, kitchen: true) }
+}
+
+
+// MARK: - v83 W14. Operate visible controls, then read the rendered scene independently.
+extension XCTestCase {
+    func verifyW14Observation(_ app: XCUIApplication, _ route: String, embedded: Bool = false,
+                              locked: Bool = false, aimsOnTap: Bool = false, reset: Bool = true) throws {
+        continueAfterFailure = false
+        let viewport = embedded ? "drillScene.renderViewport" :
+            (route.hasPrefix("E01") ? "angleTraining.scene" :
+             route.hasPrefix("E02") ? "aimPointTraining.scene" : "table.scene")
+        let scene = app.descendants(matching: .any).matching(identifier: viewport).firstMatch
+        let third = app.buttons["shotCamera.thirdPerson"].firstMatch
+        struct Reading: Decodable {
+            struct Ball: Decodable { let key: String; let screen: [Double]; let world: [Double] }
+            struct Pocket: Decodable { let screen: [Double] }
+            let balls: [Ball]
+            let pockets: [Pocket]?
+            let addressAxis: [[Double]]?
+            let camera: [Double]
+            let cloth, virtualCue, clothTap: [Double]?
+            let clothMoving: Bool?
+            let cameraMode: String
+        }
+        func read() throws -> Reading {
+            let data = try XCTUnwrap(scene.value as? String)
+            return try JSONDecoder().decode(Reading.self, from: Data(data.utf8))
+        }
+        func save(_ step: String) {
+            print("W14 " + route + " " + step)
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.name = route + "-" + step; shot.lifetime = .keepAlways; add(shot)
+            let probe = XCTAttachment(string: scene.value as? String ?? "no scene")
+            probe.name = route + "-" + step + "-world"; probe.lifetime = .keepAlways; add(probe)
+        }
+        func stable() throws -> Reading {
+            var previous: [Double] = []
+            let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _,_ in
+                guard let value = scene.value as? String,
+                      let p = try? JSONDecoder().decode(Reading.self, from: Data(value.utf8)) else { return false }
+                defer { previous = p.camera }
+                return p.cameraMode == "3D" && p.clothMoving != true && p.camera == previous
+            }, object: nil)
+            let result = XCTWaiter.wait(for: [ready], timeout: 12)
+            if result != .completed { save("unstable") }
+            XCTAssertEqual(result, .completed, route)
+            return try read()
+        }
+        if !embedded {
+            XCTAssertTrue(third.waitForExistence(timeout: 10), route)
+            if third.isEnabled { third.tap() }
+        }
+        XCTAssertTrue(scene.waitForExistence(timeout: 10), route)
+        let before = try stable()
+        XCTAssertNil(before.cloth)
+        save("before")
+        let size = scene.frame.size
+        let points: [CGFloat] = route.hasPrefix("F02") ? [0.78,0.69,0.61,0.39,0.31,0.54] :
+            [0.39,0.61,0.31,0.69,0.46,0.54]
+        let heights: [CGFloat] = embedded ? (route == "F01" ? [0.42,0.51,0.36] : [0.76,0.72,0.51,0.48]) :
+            (route == "B02" ? [0.82,0.76,0.68,0.59] : [0.59,0.68,0.51,0.76,0.44])
+        var taps = 0
+        outer: for y in heights {
+            for x in points {
+                let p = CGPoint(x: x * size.width, y: y * size.height)
+                func clear(_ vector: [Double], _ radius: Double) -> Bool {
+                    hypot(p.x - vector[0], p.y - vector[1]) > radius
+                }
+                guard before.balls.allSatisfy({clear($0.screen, embedded ? 22 : 45)}),
+                      (before.pockets ?? []).allSatisfy({clear($0.screen, embedded ? 36 : 55)}) else { continue }
+                scene.coordinate(withNormalizedOffset: CGVector(dx:x,dy:y)).tap()
+                taps += 1
+                if try read().cloth != nil || taps >= (locked ? 1 : 7) { break outer }
+            }
+        }
+        XCTAssertGreaterThan(taps, 0)
+        let after = try stable()
+        save(locked ? "locked" : "observed")
+        for ball in before.balls {
+            let b = try XCTUnwrap(after.balls.first { $0.key == ball.key })
+            for axis in 0...2 { XCTAssertEqual(b.world[axis], ball.world[axis], accuracy: 0.0001) }
+        }
+        if locked {
+            XCTAssertNil(after.cloth)
+            if aimsOnTap {
+                // Draft aim follows this touch. The camera is allowed to follow the new cue axis.
+                let start = try XCTUnwrap(before.addressAxis)
+                let end = try XCTUnwrap(after.addressAxis)
+                XCTAssertNotEqual(start, end)
+                XCTAssertNotEqual(try clothHeading(before.camera), try clothHeading(after.camera))
+            } else {
+                XCTAssertEqual(before.camera, after.camera)
+            }
+            return
+        }
+        let target = try XCTUnwrap(after.cloth)
+        let tap = try XCTUnwrap(after.clothTap)
+        XCTAssertEqual(tap.count, 4)
+        XCTAssertEqual(tap[2], target[0], accuracy: 0.00001)
+        XCTAssertEqual(tap[3], target[1], accuracy: 0.00001)
+        let projection = try XCTUnwrap(after.virtualCue)
+        XCTAssertEqual(projection[0], 0.50, accuracy: 0.003)
+        XCTAssertEqual(projection[1], 0.67, accuracy: 0.003)
+        let from = try clothHeading(before.camera), to = try clothHeading(after.camera)
+        XCTAssertEqual(from.x, to.x, accuracy: 0.0001)
+        XCTAssertEqual(from.y, to.y, accuracy: 0.0001)
+        if embedded || !reset { return }
+        XCTAssertTrue(third.isEnabled)
+        third.tap()
+        let restored = try stable()
+        XCTAssertNil(restored.cloth)
+        save("reset")
+    }
+}
+
+
+extension LegalBallMovementUITests {
+    func testW14A02() throws {
+        try launch("daily", extra: ["-dailyClearance.fixture=selection"], cameraAudit: true, viaTab: true)
+        mode("3D")
+        try verifyW14Observation(app, "A02")
+    }
+    func testW14A03() throws {
+        try launch("multiball", cameraAudit: true)
+        mode("3D")
+        try verifyW14Observation(app, "A03")
+    }
+    func testW14A04() throws {
+        try launch("snake", cameraAudit: true, viaTab: true)
+        mode("3D")
+        try verifyW14Observation(app, "A04")
+    }
+    func testW14A05() throws {
+        try launch("formation", cameraAudit: true, viaTab: true)
+        mode("3D")
+        try verifyW14Observation(app, "A05")
+    }
+    func testW14A06() throws {
+        try launch("tryout", cameraAudit: true, viaTab: true)
+        mode("3D")
+        try verifyW14Observation(app, "A06")
+    }
+    func testW14A07() throws {
+        try launch("photo", cameraAudit: true)
+        mode("3D")
+        try verifyW14Observation(app, "A07")
+    }
 }

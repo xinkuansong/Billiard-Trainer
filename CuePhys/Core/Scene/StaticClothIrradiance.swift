@@ -200,3 +200,93 @@ enum ClothShadowProgram {
         SHA256.hash(data: Data(source.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 }
+
+/// Exact-source, fail-closed storage-only transform. No C1 dependency or installation.
+/// The Metal struct name is historical; source files now live under CuePhys/.
+enum GuardComboContactArrayShader {
+    static let inputSHA256 = "ca5acc70043f0da620e2c6501188063c78027c8e26b62233d128ced01f81aabd"
+    static let outputSHA256 = "8576121e91a43a17cc4268ff5af826eda4721fa38aa513507b88cc126e7b1b49"
+    static func sha256(_ source: String) -> String {
+        SHA256.hash(data: Data(source.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+    static func replacingLocalBalls(in source: String) -> String? {
+        guard sha256(source) == inputSHA256 else { return nil }
+        let old = "float4x4 contactGroup0;\nfloat4x4 contactGroup1;\nfloat4x4 contactGroup2;\nfloat4x4 contactGroup3;"
+        let local = "float4 shadowBalls[16]={" + (0..<16).map { "contactBall\($0)" }.joined(separator: ",") + "};"
+        guard source.components(separatedBy: old).count == 2,
+              source.components(separatedBy: local).count == 2 else { return nil }
+        var result = source.replacingOccurrences(of: old, with: "float4 contactBalls[16];")
+            .replacingOccurrences(of: local, with: "// Wave8: read the same 256-byte ball payload directly from constant memory.")
+        for i in 0..<16 {
+            let entry = "contactUniforms.contactGroup\(i / 4)[\(i % 4)]"
+            guard result.components(separatedBy: entry).count == 2 else { return nil }
+            result = result.replacingOccurrences(of: entry, with: "contactUniforms.contactBalls[\(i)]")
+        }
+        result = result.replacingOccurrences(of: "shadowBalls[", with: "contactUniforms.contactBalls[")
+        let signature = "legacyConeDomain(float3 p,thread const float4 *balls)"
+        let call = "legacyConeDomain(p,shadowBalls)"
+        guard result.components(separatedBy: signature).count == 2,
+              result.components(separatedBy: call).count == 2 else { return nil }
+        result = result.replacingOccurrences(of: signature, with: "legacyConeDomain(float3 p,constant float4 *balls)")
+            .replacingOccurrences(of: call, with: "legacyConeDomain(p,contactUniforms.contactBalls)")
+        guard !result.contains("shadowBalls"), !result.contains("contactGroup"),
+              sha256(result) == outputSHA256 else { return nil }
+        return result
+    }
+}
+
+/// Daily Clearance, analytic fallback only. Keep the original edge order:
+/// append each inside corner, then the crossing (if any), then close last to first.
+/// Only the two endpoints survive across iterations, instead of a dynamically
+/// indexed array of eight clipped vertices in every fragment.
+enum StreamingClothIrradiance {
+    static let outputSHA256 = "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
+
+    static func isEnabled(for page: TablePreferencePage?, supportsFloatFiltering: Bool?) -> Bool {
+        page == .dailyClearance && supportsFloatFiltering == false
+    }
+
+    static func replacingPolygon(in source: String) -> String? {
+        guard GuardComboContactArrayShader.sha256(source) == GuardComboContactArrayShader.outputSHA256,
+              let start = source.range(of: "    float3 clipped[8];int count=0;"),
+              let end = source.range(of: "    return abs(integral)*0.5;", range: start.upperBound..<source.endIndex)
+        else { return nil }
+        let updated = source.replacingCharacters(in: start.lowerBound..<end.lowerBound, with: polygon + "\n")
+        return GuardComboContactArrayShader.sha256(updated) == outputSHA256 ? updated : nil
+    }
+
+    private static let edge = """
+            float3 c=cross(a,b);float lengthC=length(c);
+            if(lengthC>0.0000001) integral+=atan2(lengthC,dot(a,b))*dot(c,n)/lengthC;
+    """
+
+    private static let appendPoint = """
+                if(count) {
+                    float3 a=normalize(prevPoint),b=normalize(nextPoint);
+    \(edge)
+                }else{firstPoint=nextPoint;}
+                prevPoint=nextPoint;++count;
+    """
+
+    private static let polygon = """
+        float3 firstPoint=0,prevPoint=0;
+        int count=0;
+        float integral=0.0;
+        for(int i=0;i<4;++i) {
+            float3 a=v[i],b=v[(i+1)%4];float da=dot(a,n),db=dot(b,n);
+            if(da>=0.0) {
+                float3 nextPoint=a;
+    \(appendPoint)
+            }
+            if((da>=0.0)!=(db>=0.0)) {
+                float3 nextPoint=a+(b-a)*(da/(da-db));
+    \(appendPoint)
+            }
+        }
+        if(count<3) return 0.0;
+        {
+            float3 a=normalize(prevPoint),b=normalize(firstPoint);
+    \(edge)
+        }
+    """
+}

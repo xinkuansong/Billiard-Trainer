@@ -80,7 +80,8 @@ struct BTNumberedNoteEditor: UIViewRepresentable {
                 dismiss.widthAnchor.constraint(equalToConstant: BTKeyboardDismissMetrics.buttonWidth),
                 dismiss.heightAnchor.constraint(equalToConstant: BTKeyboardDismissMetrics.buttonHeight)
             ])
-            dismiss.accessibilityLabel = "收起键盘"
+            dismiss.accessibilityLabel = context.environment.cueLanguage.text(.summaryHideKeyboard)
+            context.coordinator.dismissButton = dismiss
             dismiss.accessibilityIdentifier = dismissIdentifier
             toolbar.items = [UIBarButtonItem(systemItem: .flexibleSpace), UIBarButtonItem(customView: dismiss)]
             view.inputAccessoryView = toolbar
@@ -91,6 +92,7 @@ struct BTNumberedNoteEditor: UIViewRepresentable {
 
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.parent = self
+        context.coordinator.dismissButton?.accessibilityLabel = context.environment.cueLanguage.text(.summaryHideKeyboard)
         if view.markedTextRange == nil, view.text != text {
             let selection = view.selectedRange
             view.text = text
@@ -102,7 +104,13 @@ struct BTNumberedNoteEditor: UIViewRepresentable {
                 view?.becomeFirstResponder()
             }
         } else if !isFocused && view.isFirstResponder {
-            view.resignFirstResponder()
+            // Resigning inside updateUIView can re-enter SwiftUI's responder graph.
+            // The user may have refocused the editor before the next main-queue turn.
+            DispatchQueue.main.async { [weak view, weak coordinator = context.coordinator] in
+                guard let view, let coordinator, !coordinator.parent.isFocused,
+                      view.isFirstResponder else { return }
+                view.resignFirstResponder()
+            }
         }
     }
 
@@ -114,6 +122,7 @@ struct BTNumberedNoteEditor: UIViewRepresentable {
     final class Coordinator: NSObject, UITextViewDelegate {
         var parent: BTNumberedNoteEditor
         weak var view: UITextView?
+        weak var dismissButton: UIButton?
         private var seededEmptyNote = false
         init(_ parent: BTNumberedNoteEditor) { self.parent = parent }
 

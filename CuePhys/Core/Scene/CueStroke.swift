@@ -70,10 +70,28 @@ enum CueStroke {
         surfaceY: Float = BTTablePhysics.surfaceY,
         profile: [CueSection] = CueSection.fallback
     ) -> Float {
+        var preparedMaximumRadiusSquared: Float? = nil
+        return clampedFollowThroughPull(cueBallPosition: cueBallPosition, aimDirection: aimDirection,
+            obstacleCenters: obstacleCenters, elevation: elevation, tipInset: tipInset,
+            surfaceY: surfaceY, profile: profile, preparedMaximumRadiusSquared: &preparedMaximumRadiusSquared)
+    }
+
+    /// The prepared bound belongs to this unchanged profile and one synchronous access query.
+    static func clampedFollowThroughPull(
+        cueBallPosition: SCNVector3,
+        aimDirection: SCNVector3,
+        obstacleCenters: [SCNVector3],
+        elevation: Float = 0,
+        tipInset: Float = 0,
+        surfaceY: Float = BTTablePhysics.surfaceY,
+        profile: [CueSection],
+        preparedMaximumRadiusSquared: inout Float?
+    ) -> Float {
         let gap = CueClearance.forwardSurfaceGap(
             cueBallPosition: cueBallPosition,
             aimDirection: aimDirection,
-            obstacleCenters: obstacleCenters, elevation: elevation, tipInset: tipInset, profile: profile
+            obstacleCenters: obstacleCenters, elevation: elevation, tipInset: tipInset, profile: profile,
+            preparedMaximumRadiusSquared: &preparedMaximumRadiusSquared
         )
         let ballLimit = gap == .greatestFiniteMagnitude ? followThroughPull : -min(-followThroughPull, gap)
         guard elevation > 1e-5 else { return ballLimit }

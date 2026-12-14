@@ -245,6 +245,10 @@ final class SnakePracticeController: ObservableObject {
             guard let self, let key = self.targetKey, keys.contains(key) else { return [] }
             return [key]
         }
+        vm.nextObservationShot = { [weak self] in
+            guard let self, self.failure == nil, let key = self.targetKey else { return .hold }
+            return .assigned(key)
+        }
         vm.onShotSettled = nil
         vm.onAimModeNotice = nil
         vm.onAimSelectionNotice = nil

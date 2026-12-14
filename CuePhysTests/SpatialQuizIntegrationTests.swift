@@ -520,6 +520,19 @@ extension SpatialQuizIntegrationTests {
             XCTAssertNotNil(vm.record?.latestShot)
         }
     }
+    func testClothSpatialQuizStrikeAndRetry() async throws {
+        for mode in [SpatialQuizMode.masse, .jump] {
+            try await withV79SpatialQuiz(mode) { vm, _ in
+                try await verifyClothStroke(vm, strike: vm.strike, settled: { !vm.busy }) {
+                    XCTAssertTrue(vm.canRetry)
+                    vm.retry()
+                    try await self.waitUntil { !vm.busy && vm.canAdjust }
+                }
+                XCTAssertEqual(vm.record?.firstAnswers.count, 1)
+            }
+        }
+    }
+
     func testV79MasseOrdinaryCameraUsesAppliedClock() async throws { try await verifyV79SpatialOrdinary(.masse) }
     func testV79JumpOrdinaryCameraUsesAppliedClock() async throws { try await verifyV79SpatialOrdinary(.jump) }
 }

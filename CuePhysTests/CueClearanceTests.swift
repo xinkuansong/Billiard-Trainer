@@ -1169,3 +1169,1503 @@ extension CueClearanceTests {
         }
     }
 }
+
+/// Wave7: actual production gap/access calls versus a frozen transitive reference.
+/// X-Z horizontal, Y up, metres. Counts are from separately instrumented exact
+/// test copies, never presented as counters injected into production.
+@MainActor
+final class ForwardGapRadiusBoundTests: XCTestCase {
+    private struct Input {
+        var name: String
+        var pivot = SCNVector3(0, 0.8 + AngleSceneCalculator.ballRadius, 0)
+        var aim = SCNVector3(1, 0, 0)
+        var elevation: Float = 0.05
+        var inset: Float = 0
+        var obstacles: [SCNVector3] = []
+        var profile: [CueSection]
+    }
+
+    private func loadedProfile() throws -> [CueSection] {
+        let model = try XCTUnwrap(TableModelLoader.loadTable(), "Bundled table must load")
+        let node = try XCTUnwrap(model.cueStickNode, "Require the real USDZ cue, not fallback")
+        let profile = CueStick(modelCueStickNode: node).clearanceProfile
+        XCTAssertFalse(profile.isEmpty)
+        return profile
+    }
+
+    private func old(_ input: Input) -> Float {
+        ForwardGapWave7Reference.old(cueBallPosition: input.pivot, aimDirection: input.aim,
+            obstacleCenters: input.obstacles, elevation: input.elevation, tipInset: input.inset, profile: input.profile)
+    }
+    private func current(_ input: Input) -> Float {
+        CueClearance.forwardSurfaceGap(cueBallPosition: input.pivot, aimDirection: input.aim,
+            obstacleCenters: input.obstacles, elevation: input.elevation, tipInset: input.inset, profile: input.profile)
+    }
+    private func check(_ input: Input, oldCounts: inout ForwardGapWave7Reference.Counts,
+                       newCounts: inout ForwardGapWave7Reference.Counts,
+                       file: StaticString = #filePath, line: UInt = #line) {
+        let expected = old(input), actual = current(input)
+        let measuredOld = ForwardGapWave7Reference.measuredOld(cueBallPosition: input.pivot, aimDirection: input.aim,
+            obstacleCenters: input.obstacles, elevation: input.elevation, tipInset: input.inset,
+            profile: input.profile, stats: &oldCounts)
+        let measuredNew = ForwardGapWave7Reference.measuredNew(cueBallPosition: input.pivot, aimDirection: input.aim,
+            obstacleCenters: input.obstacles, elevation: input.elevation, tipInset: input.inset,
+            profile: input.profile, stats: &newCounts)
+        XCTAssertEqual(actual.bitPattern, expected.bitPattern, input.name, file: file, line: line)
+        XCTAssertEqual(measuredOld.bitPattern, expected.bitPattern, input.name + "/old counter copy", file: file, line: line)
+        XCTAssertEqual(measuredNew.bitPattern, actual.bitPattern, input.name + "/new counter copy", file: file, line: line)
+    }
+    private func attach(_ name: String, _ value: [String: Any]) throws {
+        let data = try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys])
+        let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+        attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
+    }
+    private func vectorBits(_ value: SCNVector3) -> [UInt32] {
+        [value.x, value.y, value.z].map(\.bitPattern)
+    }
+    private func bits(_ pose: CueStrikeAccess.Pose?) -> [UInt32]? {
+        pose.map { vectorBits($0.pivot) + [$0.elevation.bitPattern, $0.inset.bitPattern] + vectorBits($0.contact) }
+    }
+    private func bits(_ pose: FrozenCueStrikeAccessWave7.Pose?) -> [UInt32]? {
+        pose.map { vectorBits($0.pivot) + [$0.elevation.bitPattern, $0.inset.bitPattern] + vectorBits($0.contact) }
+    }
+    private func frozen(_ value: CueStrikeAccess) -> FrozenCueStrikeAccessWave7 {
+        FrozenCueStrikeAccessWave7(cue: value.cue, aim: value.aim, obstacles: value.obstacles,
+            surfaceY: value.surfaceY, profile: value.profile, fixedElevation: value.fixedElevation)
+    }
+    private func farBalls(y: Float) -> [SCNVector3] {
+        (0..<15).map { index in
+            SCNVector3(-0.9 + Float(index % 5) * 0.32, y, 0.18 + Float(index / 5) * 0.15)
+        }
+    }
+
+    func testForwardGapBitPatternsForLoadedFallbackAndBoundaryInputs() throws {
+        let real = try loadedProfile(), y: Float = 0.8 + AngleSceneCalculator.ballRadius
+        var oldCounts = ForwardGapWave7Reference.Counts(), newCounts = ForwardGapWave7Reference.Counts()
+        var cases = 0
+        let directions = [SCNVector3(1, 0, 0), SCNVector3(-1, 0, 0), SCNVector3(0, 0, 1),
+                          SCNVector3(0.6, 0.3, 0.8), SCNVector3Zero, SCNVector3(1e-8, 0, 0)]
+        let ballSets = [[SCNVector3](), farBalls(y: y), [SCNVector3(-0.12, y, 0)],
+                        [SCNVector3(0.04, y, 0), SCNVector3(-2, y, 0), SCNVector3(-0.2, y, 0.035)]]
+        for (profileIndex, profile) in [real, CueSection.fallback].enumerated() {
+            for (directionIndex, aim) in directions.enumerated() {
+                for elevation: Float in [0, 0.05, 0.4, .pi / 2] {
+                    for inset: Float in [-0.02, 0, 0.01, 0.1] {
+                        for (ballsIndex, balls) in ballSets.enumerated() {
+                            let input = Input(name: "grid/\(profileIndex)/\(directionIndex)/\(elevation)/\(inset)/\(ballsIndex)",
+                                aim: aim, elevation: elevation, inset: inset, obstacles: balls, profile: profile)
+                            check(input, oldCounts: &oldCounts, newCounts: &newCounts); cases += 1
+                        }
+                    }
+                }
+            }
+        }
+        // Exact strict-radius boundary and finite section ends, including reversed profiles.
+        let short = [CueSection(start: 0, end: 0.02, radius: 0.006),
+                     CueSection(start: 0.04, end: 0.07, radius: 0.01)]
+        for profile in [short, Array(short.reversed())] {
+            let radius = AngleSceneCalculator.ballRadius + profile[0].radius + CueClearance.ballClearance
+            for lateral in [radius.nextDown, radius, radius.nextUp, Float(0)] {
+                for along: Float in [-0.1, 0, 0.02, 0.04, 0.07, 0.15, 2] {
+                    let tipX = -CueClearance.tipOffset
+                    let input = Input(name: "finite/tangent/\(lateral)/\(along)", elevation: 0,
+                        obstacles: [SCNVector3(tipX - along, y, lateral)], profile: profile)
+                    check(input, oldCounts: &oldCounts, newCounts: &newCounts); cases += 1
+                }
+            }
+        }
+        let nan = Float.nan, infinity = Float.infinity
+        let unusualProfiles: [[CueSection]] = [[],
+            [CueSection(start: 0, end: 0.1, radius: nan)],
+            [CueSection(start: 0, end: 0.1, radius: -0.2)],
+            [CueSection(start: 0, end: 0.1, radius: infinity)],
+            [CueSection(start: 0, end: 0.1, radius: -infinity)],
+            [CueSection(start: nan, end: infinity, radius: 0.01)],
+            [CueSection(start: -infinity, end: nan, radius: 0.01)],
+            [CueSection(start: 0, end: 0.1, radius: nan), short[0]],
+            [short[0], CueSection(start: 0, end: 0.1, radius: nan)]]
+        for (index, profile) in unusualProfiles.enumerated() {
+            for balls in [[], [SCNVector3(-0.1, y, 0)], [SCNVector3(nan, y, infinity)], farBalls(y: y)] {
+                check(Input(name: "profile-compatibility/\(index)", obstacles: balls, profile: profile),
+                      oldCounts: &oldCounts, newCounts: &newCounts); cases += 1
+            }
+        }
+        var special = Input(name: "special", obstacles: [SCNVector3(-0.1, y, 0)], profile: real)
+        for value in [nan, infinity, -infinity, -Float.zero] {
+            var valueInput = special; valueInput.name = "pivot/\(value)"; valueInput.pivot.x = value
+            check(valueInput, oldCounts: &oldCounts, newCounts: &newCounts); cases += 1
+            valueInput = special; valueInput.name = "aim/\(value)"; valueInput.aim.z = value
+            check(valueInput, oldCounts: &oldCounts, newCounts: &newCounts); cases += 1
+            valueInput = special; valueInput.name = "elevation/\(value)"; valueInput.elevation = value
+            check(valueInput, oldCounts: &oldCounts, newCounts: &newCounts); cases += 1
+            valueInput = special; valueInput.name = "inset/\(value)"; valueInput.inset = value
+            check(valueInput, oldCounts: &oldCounts, newCounts: &newCounts); cases += 1
+        }
+        special.obstacles = []; special.profile = unusualProfiles[1]
+        check(special, oldCounts: &oldCounts, newCounts: &newCounts); cases += 1
+        try attach("wave7-gap-equivalence-and-counts", ["cases": cases, "loadedSections": real.count,
+            "fallbackSections": CueSection.fallback.count, "countSource": "executed instrumented exact test copies; not production counters",
+            "oldSectionVisits": oldCounts.sectionVisits, "newSectionVisits": newCounts.sectionVisits,
+            "newBoundVisits": newCounts.boundVisits, "newRejectedBalls": newCounts.rejectedBalls])
+        XCTAssertGreaterThan(newCounts.boundVisits, 0)
+        XCTAssertGreaterThan(newCounts.rejectedBalls, 0)
+        XCTAssertLessThan(newCounts.sectionVisits, oldCounts.sectionVisits)
+    }
+
+    func testLoadedSceneAccessAndDisplayedCueConsumeIdenticalPoses() throws {
+        let scene = AngleTrainingScene()
+        scene.configureDailyClearanceRendering(); scene.setupScene()
+        scene.setCameraMode(.perspective3D, animated: false)
+        let stick = try XCTUnwrap(scene.cueStick)
+        XCTAssertNotNil(scene.modelCueStickNode, "Require the actual USDZ-backed scene")
+        defer { scene.hideCueStick(); scene.hideAllBalls() }
+        let y = scene.surfaceY + AngleSceneCalculator.ballRadius
+        var cases = 0, visible = 0, blocked = 0, raised = 0
+        for (boardIndex, cue) in [SCNVector3(0, y, 0), SCNVector3(-1.23, y, 0.12),
+                                  SCNVector3(0.15, y, -0.59), SCNVector3(0, y, 0)].enumerated() {
+            scene.hideAllBalls(); scene.showBall(key: PositionPlayBall.cueKey, scenePosition: cue)
+            let obstacles = boardIndex == 3 ? [SCNVector3(-2 * AngleSceneCalculator.ballRadius, y, 0)] : farBalls(y: y)
+            for (index, ball) in obstacles.enumerated() { scene.showBall(key: "_\(index + 1)", scenePosition: ball) }
+            for aim in [SCNVector3(1, 0, 0), SCNVector3(0.6, 0, 0.8)] {
+                for fixed: Float? in [nil, 0.1, 0.5] {
+                    scene.explicitCueElevation = fixed
+                    for spin in [(0.0, 0.0), (-0.25, -0.25), (0.25, 0.5)] {
+                        let access = try XCTUnwrap(scene.cueStrikeAccess(aim: aim))
+                        let reference = frozen(access)
+                        XCTAssertEqual(access.isAvailable(spinX: spin.0, spinY: spin.1),
+                                       reference.isAvailable(spinX: spin.0, spinY: spin.1))
+                        XCTAssertEqual(bits(access.resolvedPose(spinX: spin.0, spinY: spin.1)),
+                                       bits(reference.resolvedPose(spinX: spin.0, spinY: spin.1)))
+                        let strike = CueStroke.strikePosition(cue: cue, aim: aim, spinX: spin.0, spinY: spin.1)
+                        // The scene reconstructs Float offsets from this supplied strike;
+                        // freeze those actual input values, not the nominal Double spin.
+                        let flat = CueClearance.normalizeFlat(aim), r = AngleSceneCalculator.ballRadius
+                        let dx = strike.x - access.cue.x, dz = strike.z - access.cue.z
+                        let sx = Double((dx * flat.z - dz * flat.x) / r)
+                        let sy = Double((strike.y - access.cue.y) / r)
+                        let expected = reference.resolvedPose(spinX: sx, spinY: sy)
+                        scene.updateCueStick(cueBallPosition: strike, aimDirection: aim)
+                        XCTAssertEqual(scene.cueAccessSnapshot?.geometryKey.map(\.bitPattern), access.geometryKey.map(\.bitPattern))
+                        XCTAssertEqual(stick.rootNode.isHidden, expected == nil)
+                        if let expected {
+                            visible += 1
+                            if expected.elevation > CueStick.minElevationRadians { raised += 1 }
+                            XCTAssertEqual(vectorBits(stick.rootNode.position), vectorBits(expected.pivot))
+                            // Compare through SceneKit's own Euler storage on both sides.
+                            let expectedNode = SCNNode()
+                            let length = sqrtf(aim.x * aim.x + aim.z * aim.z)
+                            expectedNode.eulerAngles = SCNVector3(-expected.elevation,
+                                atan2(-aim.x / length, -aim.z / length), 0)
+                            XCTAssertEqual(vectorBits(stick.rootNode.eulerAngles), vectorBits(expectedNode.eulerAngles))
+                            let follow = CueStroke.clampedFollowThroughPull(cueBallPosition: expected.pivot, aimDirection: aim,
+                                obstacleCenters: access.obstacles, elevation: expected.elevation, tipInset: expected.inset,
+                                surfaceY: access.surfaceY, profile: access.profile)
+                            let oldFollow = ForwardGapWave7Reference.clampedFollowThroughPull(cueBallPosition: expected.pivot, aimDirection: aim,
+                                obstacleCenters: access.obstacles, elevation: expected.elevation, tipInset: expected.inset,
+                                surfaceY: access.surfaceY, profile: access.profile)
+                            XCTAssertEqual(follow.bitPattern, oldFollow.bitPattern)
+                        } else { blocked += 1 }
+                        cases += 1
+                    }
+                }
+            }
+        }
+        try attach("wave7-real-scene-access", ["cases": cases, "visible": visible, "blocked": blocked,
+            "raised": raised, "loadedSections": stick.clearanceProfile.count,
+            "consumer": "real scene.cueStrikeAccess / scene.updateCueStick / CueStroke.clampedFollowThroughPull",
+            "boundary": "No OS gesture, render image, FPS, GPU or thermal acceptance"])
+        XCTAssertEqual(cases, 72)
+        XCTAssertGreaterThan(visible, 0); XCTAssertGreaterThan(raised, 0)
+    }
+
+    private struct BenchmarkInput { let name: String; let access: CueStrikeAccess; let spinX: Double; let spinY: Double }
+    private struct OldBenchmarkInput { let access: FrozenCueStrikeAccessWave7; let spinX: Double; let spinY: Double }
+    @inline(never)
+    private func benchmarkCurrent(_ inputs: [BenchmarkInput], repeats: Int) -> UInt64 {
+        var checksum: UInt64 = 1469598103934665603
+        for _ in 0..<repeats {
+            for input in inputs {
+                for word in bits(input.access.resolvedPose(spinX: input.spinX, spinY: input.spinY)) ?? [UInt32.max] {
+                    checksum = (checksum &* 1099511628211) ^ UInt64(word)
+                }
+            }
+        }
+        return checksum
+    }
+    @inline(never)
+    private func benchmarkOld(_ inputs: [OldBenchmarkInput], repeats: Int) -> UInt64 {
+        var checksum: UInt64 = 1469598103934665603
+        for _ in 0..<repeats {
+            for input in inputs {
+                for word in bits(input.access.resolvedPose(spinX: input.spinX, spinY: input.spinY)) ?? [UInt32.max] {
+                    checksum = (checksum &* 1099511628211) ^ UInt64(word)
+                }
+            }
+        }
+        return checksum
+    }
+    func testAccessThirtyInterleavedTimingPairsRecordBothOrdersWithoutSpeedThreshold() throws {
+        let real = try loadedProfile(), y: Float = 0.8 + AngleSceneCalculator.ballRadius
+        let far = farBalls(y: y)
+        func input(_ name: String, profile: [CueSection], cue: SCNVector3? = nil,
+                   balls: [SCNVector3], spinY: Double = 0) -> BenchmarkInput {
+            BenchmarkInput(name: name, access: CueStrikeAccess(cue: cue ?? SCNVector3(0, y, 0), aim: SCNVector3(1, 0, 0),
+                obstacles: balls, surfaceY: 0.8, profile: profile), spinX: 0, spinY: spinY)
+        }
+        let inputs = [input("loaded-empty", profile: real, balls: []),
+                      input("loaded-far-15", profile: real, balls: far),
+                      input("fallback-far-15", profile: CueSection.fallback, balls: far),
+                      input("loaded-rear-touching", profile: real, balls: [SCNVector3(-2 * AngleSceneCalculator.ballRadius, y, 0)], spinY: 0.5),
+                      input("loaded-near-rail", profile: real, cue: SCNVector3(-1.23, y, 0), balls: far, spinY: -0.25),
+                      input("loaded-mixed", profile: real, balls: Array(far.prefix(14)) + [SCNVector3(0.15, y, 0)])]
+        let oldInputs = inputs.map { OldBenchmarkInput(access: frozen($0.access), spinX: $0.spinX, spinY: $0.spinY) }
+        let warmOld = benchmarkOld(oldInputs, repeats: 2), warmNew = benchmarkCurrent(inputs, repeats: 2)
+        XCTAssertEqual(warmNew, warmOld)
+        var rows: [[String: Any]] = [], equalChecksums = true
+        let repeats = 4
+        func timed(_ work: () -> UInt64) -> (UInt64, UInt64) {
+            let start = DispatchTime.now().uptimeNanoseconds
+            let checksum = work()
+            return (DispatchTime.now().uptimeNanoseconds - start, checksum)
+        }
+        for pair in 0..<30 {
+            let before: (UInt64, UInt64), after: (UInt64, UInt64)
+            if pair.isMultiple(of: 2) {
+                before = timed { benchmarkOld(oldInputs, repeats: repeats) }
+                after = timed { benchmarkCurrent(inputs, repeats: repeats) }
+            } else {
+                after = timed { benchmarkCurrent(inputs, repeats: repeats) }
+                before = timed { benchmarkOld(oldInputs, repeats: repeats) }
+            }
+            equalChecksums = equalChecksums && before.1 == after.1
+            rows.append(["pair": pair, "order": pair.isMultiple(of: 2) ? "AB" : "BA",
+                         "oldNanoseconds": before.0, "newNanoseconds": after.0,
+                         "oldChecksum": String(before.1), "newChecksum": String(after.1)])
+        }
+        try attach("wave7-access-30-pairs", ["pairs": rows, "repeats": repeats, "inputNames": inputs.map(\.name),
+            "loadedSections": real.count, "fallbackSections": CueSection.fallback.count,
+            "measuredConsumer": "CueStrikeAccess.resolvedPose including full forward-gap bound preparation",
+            "oldConsumer": "frozen current pre-Wave7 access + frozen clamp + old gap, test module",
+            "newConsumer": "actual production access/clamp/gap, app module",
+            "os": ProcessInfo.processInfo.operatingSystemVersionString,
+            "boundary": "Local same-process sample; module/inlining differences retained; no frame/thermal claim; no speed threshold"])
+        XCTAssertEqual(rows.count, 30); XCTAssertTrue(equalChecksums)
+    }
+}
+
+/// Frozen pre-Wave7 scalar function and transitive access consumer. Only names and
+/// the old clamp's gap callee differ; counters below are separate measured copies.
+private enum ForwardGapWave7Reference {
+    struct Counts { var sectionVisits = 0; var boundVisits = 0; var rejectedBalls = 0 }
+    static var tipOffset: Float { CueClearance.tipOffset }
+    static var ballClearance: Float { CueClearance.ballClearance }
+    static var followThroughPull: Float { CueStroke.followThroughPull }
+    static func normalizeFlat(_ v: SCNVector3) -> SCNVector3 {
+        let len = sqrtf(v.x * v.x + v.z * v.z)
+        guard len > 1e-6 else { return SCNVector3(1, 0, 0) }
+        return SCNVector3(v.x / len, 0, v.z / len)
+    }
+    static func old(
+        cueBallPosition: SCNVector3,
+        aimDirection: SCNVector3,
+        obstacleCenters: [SCNVector3],
+        elevation: Float = 0,
+        tipInset: Float = 0,
+        profile: [CueSection] = CueSection.fallback
+    ) -> Float {
+        let aim = normalizeFlat(aimDirection)
+        let back = SCNVector3(-aim.x*cosf(elevation),sinf(elevation),-aim.z*cosf(elevation))
+        let offset = tipOffset-max(0,min(tipInset,tipOffset-0.0005))
+        let tip = SCNVector3(cueBallPosition.x+back.x*offset,
+            cueBallPosition.y+back.y*offset,cueBallPosition.z+back.z*offset)
+        var best = Float.greatestFiniteMagnitude
+        for ball in obstacleCenters {
+            let d=SCNVector3(ball.x-tip.x,ball.y-tip.y,ball.z-tip.z)
+            let along=d.x*back.x+d.y*back.y+d.z*back.z
+            let radialSquared=max(0,d.x*d.x+d.y*d.y+d.z*d.z-along*along)
+            for section in profile {
+                let radius=AngleSceneCalculator.ballRadius+section.radius+ballClearance
+                guard radialSquared < radius*radius else { continue }
+                let reach=sqrtf(radius*radius-radialSquared)
+                // Sphere inflated by this section's radius intersects the axis
+                // on [along-reach, along+reach]. The section translates toward
+                // decreasing axial coordinates during follow-through.
+                if along-reach > section.end { continue } // behind the finite section; moving away
+                best=min(best,max(0,section.start-(along+reach)))
+            }
+        }
+        // Leave 10 micrometres inside the safe side so Float reconstruction in
+        // the pose solver cannot classify an exact tangent as penetration.
+        return best == .greatestFiniteMagnitude ? best : max(0,best-0.00001)
+    }
+    static func clampedFollowThroughPull(
+        cueBallPosition: SCNVector3,
+        aimDirection: SCNVector3,
+        obstacleCenters: [SCNVector3],
+        elevation: Float = 0,
+        tipInset: Float = 0,
+        surfaceY: Float = BTTablePhysics.surfaceY,
+        profile: [CueSection] = CueSection.fallback
+    ) -> Float {
+        let gap = old(
+            cueBallPosition: cueBallPosition,
+            aimDirection: aimDirection,
+            obstacleCenters: obstacleCenters, elevation: elevation, tipInset: tipInset, profile: profile
+        )
+        let ballLimit = gap == .greatestFiniteMagnitude ? followThroughPull : -min(-followThroughPull, gap)
+        guard elevation > 1e-5 else { return ballLimit }
+        // At positive elevation the tip is the lowest part of the cue. Stop its
+        // finite cross-section above the cloth instead of following through it.
+        let tipBottomRadius = CueClearance.tipRadius + 0.001
+        let clothLimit = (surfaceY + tipBottomRadius + CueClearance.ballClearance - cueBallPosition.y)
+            / sinf(elevation) - CueClearance.tipOffset + tipInset
+        return min(0, max(ballLimit, clothLimit))
+    }
+    static func measuredOld(
+        cueBallPosition: SCNVector3,
+        aimDirection: SCNVector3,
+        obstacleCenters: [SCNVector3],
+        elevation: Float = 0,
+        tipInset: Float = 0,
+        profile: [CueSection] = CueSection.fallback,
+        stats: inout Counts
+    ) -> Float {
+        let aim = normalizeFlat(aimDirection)
+        let back = SCNVector3(-aim.x*cosf(elevation),sinf(elevation),-aim.z*cosf(elevation))
+        let offset = tipOffset-max(0,min(tipInset,tipOffset-0.0005))
+        let tip = SCNVector3(cueBallPosition.x+back.x*offset,
+            cueBallPosition.y+back.y*offset,cueBallPosition.z+back.z*offset)
+        var best = Float.greatestFiniteMagnitude
+        for ball in obstacleCenters {
+            let d=SCNVector3(ball.x-tip.x,ball.y-tip.y,ball.z-tip.z)
+            let along=d.x*back.x+d.y*back.y+d.z*back.z
+            let radialSquared=max(0,d.x*d.x+d.y*d.y+d.z*d.z-along*along)
+            for section in profile {
+                stats.sectionVisits += 1
+                let radius=AngleSceneCalculator.ballRadius+section.radius+ballClearance
+                guard radialSquared < radius*radius else { continue }
+                let reach=sqrtf(radius*radius-radialSquared)
+                // Sphere inflated by this section's radius intersects the axis
+                // on [along-reach, along+reach]. The section translates toward
+                // decreasing axial coordinates during follow-through.
+                if along-reach > section.end { continue } // behind the finite section; moving away
+                best=min(best,max(0,section.start-(along+reach)))
+            }
+        }
+        // Leave 10 micrometres inside the safe side so Float reconstruction in
+        // the pose solver cannot classify an exact tangent as penetration.
+        return best == .greatestFiniteMagnitude ? best : max(0,best-0.00001)
+    }
+    static func measuredNew(
+        cueBallPosition: SCNVector3,
+        aimDirection: SCNVector3,
+        obstacleCenters: [SCNVector3],
+        elevation: Float = 0,
+        tipInset: Float = 0,
+        profile: [CueSection] = CueSection.fallback,
+        stats: inout Counts
+    ) -> Float {
+        guard !obstacleCenters.isEmpty else { return .greatestFiniteMagnitude }
+        let aim = normalizeFlat(aimDirection)
+        let back = SCNVector3(-aim.x*cosf(elevation),sinf(elevation),-aim.z*cosf(elevation))
+        let offset = tipOffset-max(0,min(tipInset,tipOffset-0.0005))
+        let tip = SCNVector3(cueBallPosition.x+back.x*offset,
+            cueBallPosition.y+back.y*offset,cueBallPosition.z+back.z*offset)
+        // A sphere outside every section's inflated radius cannot reach the cue axis.
+        // Square each original radius expression first; negative/NaN radii retain
+        // the original per-section strict comparison semantics.
+        var maximumRadiusSquared = -Float.infinity
+        for section in profile {
+            stats.boundVisits += 1
+            let radius = AngleSceneCalculator.ballRadius+section.radius+ballClearance
+            let squared = radius*radius
+            if maximumRadiusSquared < squared { maximumRadiusSquared = squared }
+        }
+        var best = Float.greatestFiniteMagnitude
+        for ball in obstacleCenters {
+            let d=SCNVector3(ball.x-tip.x,ball.y-tip.y,ball.z-tip.z)
+            let along=d.x*back.x+d.y*back.y+d.z*back.z
+            let radialSquared=max(0,d.x*d.x+d.y*d.y+d.z*d.z-along*along)
+            guard radialSquared < maximumRadiusSquared else { stats.rejectedBalls += 1; continue }
+            for section in profile {
+                stats.sectionVisits += 1
+                let radius=AngleSceneCalculator.ballRadius+section.radius+ballClearance
+                guard radialSquared < radius*radius else { continue }
+                let reach=sqrtf(radius*radius-radialSquared)
+                // Sphere inflated by this section's radius intersects the axis
+                // on [along-reach, along+reach]. The section translates toward
+                // decreasing axial coordinates during follow-through.
+                if along-reach > section.end { continue } // behind the finite section; moving away
+                best=min(best,max(0,section.start-(along+reach)))
+            }
+        }
+        // Leave 10 micrometres inside the safe side so Float reconstruction in
+        // the pose solver cannot classify an exact tangent as penetration.
+        return best == .greatestFiniteMagnitude ? best : max(0,best-0.00001)
+    }
+}
+
+private struct FrozenCueStrikeAccessWave7 {
+    static let maximumElevation: Float = .pi / 6
+    /// Explicit surface gap, additional to the measured mesh envelope. 0.5 mm
+    /// avoids contact/z-fighting without adding the old 2 mm ball-obstacle margin.
+    static let railSurfaceGap: Float = 0.0005
+    static let unavailableMessage = "当前打点受库边或球遮挡，请调整打点或方向"
+    let cue: SCNVector3
+    let aim: SCNVector3
+    let obstacles: [SCNVector3]
+    let surfaceY: Float
+    var profile: [CueSection] = CueSection.fallback
+    /// Opt-in fixed angle. Nil preserves legacy automatic elevation.
+    var fixedElevation: Float? = nil
+
+    var geometryKey: [Float] {
+        [cue.x,cue.y,cue.z,aim.x,aim.y,aim.z,surfaceY] + obstacles.flatMap { [$0.x,$0.y,$0.z] }
+            + (fixedElevation.map { [$0] + profile.flatMap { [$0.start,$0.end,$0.radius] } } ?? [])
+    }
+
+    struct Pose {
+        let pivot: SCNVector3
+        let elevation: Float
+        let inset: Float
+        let contact: SCNVector3
+    }
+
+    /// a/b are offsets in the cue-normal plane, matching CueBallStrike. The
+    /// common sphere normal rotates with the cue; the pole is NOT the contact.
+    func pose(spinX: Double, spinY: Double, elevation: Float) -> Pose {
+        let flat=CueClearance.normalizeFlat(aim)
+        let r=AngleSceneCalculator.ballRadius, rho=CuePhysics.tipCurvatureRadius
+        let point=CueBallStrike.contactCoordinates(spinX:Float(spinX),spinY:Float(spinY),elevation:elevation)
+        let back=SCNVector3(-flat.x*cosf(elevation),sinf(elevation),-flat.z*cosf(elevation))
+        let normal=SCNVector3(-flat.x*point.back+flat.z*point.side,point.up,-flat.z*point.back-flat.x*point.side)
+        let contact=SCNVector3(cue.x+r*normal.x,cue.y+r*normal.y,cue.z+r*normal.z)
+        let pole=SCNVector3(cue.x+(r+rho)*normal.x-rho*back.x,
+            cue.y+(r+rho)*normal.y-rho*back.y,cue.z+(r+rho)*normal.z-rho*back.z)
+        // A 0.1mm axial standoff avoids z-fighting at the ideal tangent. Inset is
+        // zero: the full spherical contact translation is already in the pivot.
+        let offset=CueClearance.tipOffset-0.0001
+        return Pose(pivot:SCNVector3(pole.x-back.x*offset,pole.y-back.y*offset,pole.z-back.z*offset),
+            elevation:elevation,inset:0,contact:contact)
+    }
+
+    func isAvailable(spinX: Double, spinY: Double) -> Bool {
+        availablePose(spinX: spinX, spinY: spinY) != nil
+    }
+
+    /// Preserve the coarse availability search and carry its already checked pose
+    /// into resolution. This value lives only for the current immutable input.
+    private func availablePose(spinX: Double, spinY: Double) -> Pose? {
+        guard spinX.isFinite, spinY.isFinite,
+              spinX*spinX+spinY*spinY <= Double(CuePhysics.miscueLimitFraction*CuePhysics.miscueLimitFraction)+1e-6 else { return nil }
+        // Contact must lie on the finite crown, not beyond its rim.
+        guard Float(spinX*spinX+spinY*spinY) <= powf(CuePhysics.tipContactRadius/CuePhysics.tipCurvatureRadius,2) else { return nil }
+        if let fixedElevation {
+            guard fixedElevation.isFinite, (0...Float.pi/2).contains(fixedElevation) else { return nil }
+            let fixed = pose(spinX:spinX,spinY:spinY,elevation:fixedElevation)
+            return clears(fixed) ? fixed : nil
+        }
+        let minimum = pose(spinX:spinX,spinY:spinY,elevation:CueStick.minElevationRadians)
+        if clears(minimum) { return minimum }
+        let maximum = pose(spinX:spinX,spinY:spinY,elevation:Self.maximumElevation)
+        if clears(maximum) { return maximum }
+        for i in 1..<16 {
+            let angle=CueStick.minElevationRadians+(Self.maximumElevation-CueStick.minElevationRadians)*Float(i)/16
+            let candidate = pose(spinX:spinX,spinY:spinY,elevation:angle)
+            if clears(candidate) { return candidate }
+        }
+        return nil
+    }
+
+    /// Continuous sweep of finite cue sections, from follow-through to backswing.
+    /// Rail solids use the table's measured top / inner-boundary contract. The
+    /// half-space beyond each rail is conservative at pocket openings.
+    func clears(_ pose: Pose) -> Bool {
+        let flat=CueClearance.normalizeFlat(aim)
+        let back=SCNVector3(-flat.x*cosf(pose.elevation),sinf(pose.elevation),-flat.z*cosf(pose.elevation))
+        let follow=ForwardGapWave7Reference.clampedFollowThroughPull(cueBallPosition:pose.pivot,aimDirection:aim,
+            obstacleCenters:obstacles,elevation:pose.elevation,tipInset:pose.inset,surfaceY:surfaceY,profile:profile)
+        // At larger pulls the section moves upward; extending the upper endpoint
+        // indefinitely also covers every speed and withdrawal without a speed cap.
+        let tip=SCNVector3(pose.pivot.x+back.x*(CueClearance.tipOffset-pose.inset),
+            pose.pivot.y+back.y*(CueClearance.tipOffset-pose.inset),pose.pivot.z+back.z*(CueClearance.tipOffset-pose.inset))
+        let rails: [(Float,Float)] = [(AngleSceneCalculator.innerLength/2-tip.x,-back.x),
+            (AngleSceneCalculator.innerLength/2+tip.x,back.x),
+            (AngleSceneCalculator.innerWidth/2-tip.z,-back.z),
+            (AngleSceneCalculator.innerWidth/2+tip.z,back.z)]
+        for section in profile {
+            let start=section.start+follow
+            let end=fixedElevation == nil ? Float.infinity : section.end+CueStroke.maximumPullBack
+            func clamp(_ t:Float)->Float { min(end,max(start,t)) }
+            let radius=section.radius+Self.railSurfaceGap
+            if tip.y+back.y*start-radius < surfaceY { return false }
+            for (gap,inward) in rails {
+                let h=tip.y-surfaceY-BTTablePhysics.cushionHeight
+                if h+back.y*start >= radius { continue }
+                // Squared distance to the solid quadrant. Its minimum on an
+                // axis ray occurs at an endpoint, a boundary crossing, or the
+                // corner's perpendicular projection. No frame sampling needed.
+                func distance(_ t: Float) -> Float {
+                    hypotf(max(0,gap+inward*t),max(0,h+back.y*t))
+                }
+                var nearest=distance(start)
+                if abs(inward)>1e-7 { nearest=min(nearest,distance(clamp(-gap/inward))) }
+                if back.y != 0 { nearest=min(nearest,distance(clamp(-h/back.y))) }
+                let denominator=inward*inward+back.y*back.y
+                if denominator != 0 { nearest=min(nearest,distance(clamp(-(gap*inward+h*back.y)/denominator))) }
+                if nearest < radius { return false }
+            }
+            for ball in obstacles {
+                if tip.y+back.y*start-section.radius-CueClearance.ballClearance >= ball.y+AngleSceneCalculator.ballRadius { continue }
+                let delta=SCNVector3(ball.x-tip.x,ball.y-tip.y,ball.z-tip.z)
+                let t=clamp(delta.x*back.x+delta.y*back.y+delta.z*back.z)
+                let dx=delta.x-back.x*t,dy=delta.y-back.y*t,dz=delta.z-back.z*t
+                if sqrtf(dx*dx+dy*dy+dz*dz) < section.radius+CueClearance.ballClearance+AngleSceneCalculator.ballRadius { return false }
+            }
+        }
+        return true
+    }
+
+    func resolvedPose(spinX: Double, spinY: Double) -> Pose? {
+        guard let available = availablePose(spinX:spinX,spinY:spinY) else { return nil }
+        if fixedElevation != nil || available.elevation == CueStick.minElevationRadians { return available }
+        // The coarse search already proved that the minimum does not clear.
+        var low=CueStick.minElevationRadians
+        // Find the first feasible bracket, not just feasibility at the 30° cap.
+        for i in 1...32 {
+            var high=CueStick.minElevationRadians+(Self.maximumElevation-CueStick.minElevationRadians)*Float(i)/32
+            if clears(pose(spinX:spinX,spinY:spinY,elevation:high)) {
+                for _ in 0..<16 {
+                    let middle=(low+high)/2
+                    if clears(pose(spinX:spinX,spinY:spinY,elevation:middle)) { high=middle } else { low=middle }
+                }
+                return pose(spinX:spinX,spinY:spinY,elevation:high)
+            }
+            low=high
+        }
+        return nil
+    }
+
+    /// Automatic correction balances displacement on the spin disc and elevation,
+    /// each normalized by its usable range. Explicit valid user points are never
+    /// changed. Drag/nudge clamping continues to use the nearest feasible boundary.
+    func automaticPoint(spinX: Double, spinY: Double, allowSideAdjustment: Bool = true) -> (x: Double, y: Double)? {
+        if isAvailable(spinX:spinX,spinY:spinY) { return (spinX,spinY) }
+        guard let nearest=constrained(spinX:spinX,spinY:spinY,allowSideAdjustment:allowSideAdjustment) else { return nil }
+        if fixedElevation != nil { return nearest }
+        let limit=Double(CuePhysics.miscueLimitFraction)
+        let edge=sqrt(max(0,limit*limit-nearest.x*nearest.x))
+        var best=nearest, bestScore=Double.infinity
+        func consider(_ y: Double) {
+            guard y >= nearest.y, y <= edge,
+                  let pose=resolvedPose(spinX:nearest.x,spinY:y) else { return }
+            let score=(pow(nearest.x-spinX,2)+pow(y-spinY,2))/(limit*limit)
+                + pow(Double(pose.elevation/Self.maximumElevation),2)
+            if score < bestScore { best=(nearest.x,y);bestScore=score }
+        }
+        for i in 0...24 { consider(nearest.y+(edge-nearest.y)*Double(i)/24) }
+        var step=(edge-nearest.y)/24
+        for _ in 0..<8 {
+            let center=best.y
+            consider(center-step/2);consider(center+step/2);step /= 2
+        }
+        return best
+    }
+
+    /// Keep valid selections; otherwise find the nearest feasible point on the disc.
+    /// Column-only projection is reserved for the mask and locked-side-spin controls.
+    func constrained(spinX: Double, spinY: Double, allowSideAdjustment: Bool = true) -> (x: Double, y: Double)? {
+        if isAvailable(spinX:spinX,spinY:spinY) { return (spinX,spinY) }
+        guard spinX.isFinite, spinY.isFinite else { return nil }
+        if fixedElevation != nil { return fixedPoint(spinX:spinX,spinY:spinY,allowSideAdjustment:allowSideAdjustment) }
+        let limit = Double(CuePhysics.miscueLimitFraction)
+        func column(_ x: Double) -> (x: Double, y: Double)? {
+            guard abs(x) <= limit else { return nil }
+            let edge = sqrt(max(0,limit*limit-x*x))
+            let requested = max(-edge,min(edge,spinY))
+            if isAvailable(spinX:x,spinY:requested) { return (x,requested) }
+            guard isAvailable(spinX:x,spinY:edge) else { return nil }
+            var low = requested, high = edge
+            for _ in 0..<22 {
+                let middle = (low+high)/2
+                if isAvailable(spinX:x,spinY:middle) { high=middle } else { low=middle }
+            }
+            // A small interior reserve avoids Float reconstruction flipping the
+            // boundary back to invalid (0.01mm of ball-surface displacement).
+            return (x,min(edge,high+0.00035))
+        }
+        guard allowSideAdjustment else { return column(spinX) }
+        // Preserve the chosen side spin when its column has a solution. Search
+        // other columns only when that entire column is obstructed.
+        if let sameSide=column(spinX) { return sameSide }
+        var best: (x:Double,y:Double)?
+        func score(_ point: (x: Double, y: Double)) -> Double {
+            pow(point.x-spinX,2)+pow(point.y-spinY,2)
+        }
+        func consider(_ x: Double) {
+            guard let point = column(x) else { return }
+            if best == nil || score(point) < score(best!) { best=point }
+        }
+        // Search all columns, then refine locally. A blocked side-spin column
+        // must not be mistaken for an entirely blocked spin disc.
+        for i in 0...128 { consider(-limit+2*limit*Double(i)/128) }
+        var step = 2*limit/128
+        for _ in 0..<8 {
+            guard let center = best?.x else { break }
+            consider(center-step/2); consider(center+step/2)
+            step /= 2
+        }
+        return best
+    }
+
+    private func fixedPoint(spinX:Double,spinY:Double,allowSideAdjustment:Bool)->(x:Double,y:Double)? {
+        let limit=Double(CuePhysics.miscueLimitFraction)
+        var best:(x:Double,y:Double)?,distance=Double.infinity
+        func consider(_ x:Double,_ y:Double) {
+            let d=pow(x-spinX,2)+pow(y-spinY,2)
+            guard d<distance,isAvailable(spinX:x,spinY:y) else { return }
+            best=(x,y);distance=d
+        }
+        if allowSideAdjustment {
+            for row in 0...32 { for column in 0...32 {
+                consider(-limit+2*limit*Double(column)/32,-limit+2*limit*Double(row)/32)
+            } }
+        } else {
+            for row in 0...64 { consider(spinX,-limit+2*limit*Double(row)/64) }
+        }
+        var step=limit/16
+        for _ in 0..<10 {
+            guard let center=best else { return nil }
+            for dy in -1...1 { for dx in (allowSideAdjustment ? -1 : 0)...(allowSideAdjustment ? 1 : 0) {
+                consider(center.x+Double(dx)*step,center.y+Double(dy)*step)
+            } }
+            step /= 2
+        }
+        return best
+    }
+
+}
+
+// Wave16: query-local profile radius bound reuse. Complete pre-change oracle follows.
+// Source SHA d688bff5d0f0a4d4eca670a8c98115e609699d3f6aa6f1861cb043637356fa3f.
+@MainActor
+final class CueProfileBoundReuseWave16Tests: XCTestCase {
+    private typealias Point = (x: Double, y: Double)
+
+    private func frozen(_ access: CueStrikeAccess) -> FrozenCueStrikeAccessWave16 {
+        FrozenCueStrikeAccessWave16(cue: access.cue, aim: access.aim,
+            obstacles: access.obstacles, surfaceY: access.surfaceY,
+            profile: access.profile, fixedElevation: access.fixedElevation)
+    }
+
+    // Exact original AngleTrainingScene.correctedCueSpin control flow after access lookup.
+    private func oldCorrection(_ access: FrozenCueStrikeAccessWave16,
+                               x: Double, y: Double, allowsSide: Bool = true) -> Point? {
+        guard !access.isAvailable(spinX: x, spinY: y) else { return nil }
+        return access.automaticPoint(spinX: x, spinY: y, allowSideAdjustment: allowsSide)
+    }
+
+    private func words(_ point: Point?) -> [UInt64]? {
+        point.map { [$0.x.bitPattern, $0.y.bitPattern] }
+    }
+    private func words(_ vector: SCNVector3) -> [UInt32] {
+        [vector.x.bitPattern, vector.y.bitPattern, vector.z.bitPattern]
+    }
+    private func poseWords(_ pose: CueStrikeAccess.Pose?) -> [UInt32]? {
+        pose.map { words($0.pivot) + [$0.elevation.bitPattern, $0.inset.bitPattern] + words($0.contact) }
+    }
+    private func oldPoseWords(_ pose: FrozenCueStrikeAccessWave16.Pose?) -> [UInt32]? {
+        pose.map { words($0.pivot) + [$0.elevation.bitPattern, $0.inset.bitPattern] + words($0.contact) }
+    }
+    private func matrixWords(_ m: SCNMatrix4) -> [UInt32] {
+        [m.m11,m.m12,m.m13,m.m14,m.m21,m.m22,m.m23,m.m24,
+         m.m31,m.m32,m.m33,m.m34,m.m41,m.m42,m.m43,m.m44].map(\.bitPattern)
+    }
+    private func pointRecord(_ point: Point?) -> Any {
+        guard let bits = words(point) else { return NSNull() }
+        return bits.map { String($0, radix: 16) }
+    }
+    private func attach(_ name: String, _ object: [String: Any]) throws {
+        let data = try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .prettyPrinted])
+        let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+        attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
+    }
+
+
+    private func originalBound(_ profile: [CueSection]) -> Float {
+        var maximumRadiusSquared = -Float.infinity
+        for section in profile {
+            let radius = AngleSceneCalculator.ballRadius + section.radius + CueClearance.ballClearance
+            let squared = radius * radius
+            if maximumRadiusSquared < squared { maximumRadiusSquared = squared }
+        }
+        return maximumRadiusSquared
+    }
+
+    func testQueryLocalBoundAndCompleteOldLeafChainRemainBitExact() throws {
+        let model = try XCTUnwrap(TableModelLoader.loadTable())
+        let modelCue = try XCTUnwrap(model.cueStickNode, "Require actual USDZ; never substitute fallback")
+        let loaded = CueStick(modelCueStickNode: modelCue).clearanceProfile
+        XCTAssertFalse(loaded.isEmpty)
+        let r = AngleSceneCalculator.ballRadius, surface: Float = 0.8
+        let cancelledRadius = -r - CueClearance.ballClearance
+        let profiles: [(String, [CueSection])] = [
+            ("fallback", CueSection.fallback), ("actual-usdz", loaded), ("empty", []),
+            ("negative", [.init(start: 0, end: 1.2, radius: -0.08)]),
+            ("all-nan", [.init(start: 0, end: 0.3, radius: .nan)]),
+            ("mixed-nan", [.init(start: 0, end: 0.3, radius: .nan), .init(start: 0.3, end: 1.2, radius: 0.01)]),
+            ("infinities", [.init(start: 0, end: 0.3, radius: -.infinity), .init(start: 0.3, end: 1.2, radius: .infinity)]),
+            ("signed-zero", [.init(start: -0.0, end: 0.3, radius: -0.0), .init(start: 0.3, end: 1.2, radius: 0.0)]),
+            ("cancellation-neighbors", [.init(start: 0, end: 0.3, radius: cancelledRadius.nextDown),
+                .init(start: 0.3, end: 0.6, radius: cancelledRadius), .init(start: 0.6, end: 1.2, radius: cancelledRadius.nextUp)])
+        ]
+        let aim = SCNVector3(1,0,0), cue = SCNVector3(0, surface + r, 0)
+        let obstacles = [SCNVector3(cue.x + 0.1, cue.y, cue.z), SCNVector3(0.6, cue.y, 0.3)]
+        // Fixed source: W13 seq951 ordinary/near fixtures also used by this wave's native screen.
+        let xs: [Float] = [-0.9,-0.5,-0.1,0.3,0.7], zs: [Float] = [0.18,0.33,0.48]
+        let accessObstacles = zs.flatMap { z in xs.map { SCNVector3($0,cue.y,z) } }
+        let nearCue = SCNVector3(-(AngleSceneCalculator.innerLength / 2 - r - 0.08),cue.y,0.1)
+        var leafRecords: [[String: Any]] = []
+        var accessRecords: [[String: Any]] = []
+        for (name, profile) in profiles {
+            let base = CueStrikeAccess(cue: cue, aim: aim, obstacles: obstacles, surfaceY: surface, profile: profile)
+            let old = frozen(base)
+            var prepared: Float? = nil
+            let emptyGap = CueClearance.forwardSurfaceGap(cueBallPosition: cue, aimDirection: aim,
+                obstacleCenters: [], profile: profile, preparedMaximumRadiusSquared: &prepared)
+            XCTAssertEqual(emptyGap.bitPattern, Float.greatestFiniteMagnitude.bitPattern, name)
+            XCTAssertNil(prepared, "Empty obstacles must not scan even an exceptional profile: \(name)")
+            let emptyPull = CueStroke.clampedFollowThroughPull(cueBallPosition: cue, aimDirection: aim,
+                obstacleCenters: [], elevation: 0.1, surfaceY: surface, profile: profile,
+                preparedMaximumRadiusSquared: &prepared)
+            let oldEmptyPull = FrozenCueStrokeWave16.clampedFollowThroughPull(cueBallPosition: cue,
+                aimDirection: aim, obstacleCenters: [], elevation: 0.1, surfaceY: surface, profile: profile)
+            XCTAssertEqual(emptyPull.bitPattern, oldEmptyPull.bitPattern, name)
+            XCTAssertNil(prepared, "Cloth clamp may run, but empty obstacles must not prepare the radius bound")
+            for elevation in [Float(0), Float(0.1), Float(0.5)] {
+                let pose = old.pose(spinX: 0.1, spinY: -0.2, elevation: elevation)
+                let oldGap = FrozenCueClearanceWave16.forwardSurfaceGap(cueBallPosition: pose.pivot,
+                    aimDirection: aim, obstacleCenters: obstacles, elevation: elevation, tipInset: pose.inset, profile: profile)
+                let actualGap = CueClearance.forwardSurfaceGap(cueBallPosition: pose.pivot,
+                    aimDirection: aim, obstacleCenters: obstacles, elevation: elevation, tipInset: pose.inset, profile: profile)
+                let oldPull = FrozenCueStrokeWave16.clampedFollowThroughPull(cueBallPosition: pose.pivot,
+                    aimDirection: aim, obstacleCenters: obstacles, elevation: elevation, tipInset: pose.inset,
+                    surfaceY: surface, profile: profile)
+                let actualPull = CueStroke.clampedFollowThroughPull(cueBallPosition: pose.pivot,
+                    aimDirection: aim, obstacleCenters: obstacles, elevation: elevation, tipInset: pose.inset,
+                    surfaceY: surface, profile: profile)
+                let sharedGap = CueClearance.forwardSurfaceGap(cueBallPosition: pose.pivot,
+                    aimDirection: aim, obstacleCenters: obstacles, elevation: elevation, tipInset: pose.inset,
+                    profile: profile, preparedMaximumRadiusSquared: &prepared)
+                let sharedPull = CueStroke.clampedFollowThroughPull(cueBallPosition: pose.pivot,
+                    aimDirection: aim, obstacleCenters: obstacles, elevation: elevation, tipInset: pose.inset,
+                    surfaceY: surface, profile: profile, preparedMaximumRadiusSquared: &prepared)
+                XCTAssertEqual(actualGap.bitPattern, oldGap.bitPattern, "gap \(name)/\(elevation)")
+                XCTAssertEqual(actualPull.bitPattern, oldPull.bitPattern, "clamp \(name)/\(elevation)")
+                XCTAssertEqual(sharedGap.bitPattern, oldGap.bitPattern, "shared gap \(name)/\(elevation)")
+                XCTAssertEqual(sharedPull.bitPattern, oldPull.bitPattern, "shared clamp \(name)/\(elevation)")
+                XCTAssertEqual(try XCTUnwrap(prepared).bitPattern, originalBound(profile).bitPattern, name)
+                leafRecords.append(["profile": name, "elevationBits": elevation.bitPattern,
+                    "boundBits": originalBound(profile).bitPattern, "gapBits": actualGap.bitPattern, "pullBits": actualPull.bitPattern])
+            }
+            for (label, position, balls, spin, fixed) in [
+                ("ordinary", cue, accessObstacles, (0.0, 0.0), Optional<Float>.none),
+                ("near-rail-low", nearCue, accessObstacles, (0.0, -0.25), Optional<Float>.none),
+                ("empty-obstacles", cue, [], (0.0, 0.0), Optional<Float>.none),
+                ("fixed-angle", cue, accessObstacles, (0.1, -0.2), Optional<Float>.some(0.15)),
+                ("invalid-spin", cue, accessObstacles, (Double.nan, 0.0), Optional<Float>.none),
+                ("invalid-fixed", cue, accessObstacles, (0.0, 0.0), Optional<Float>.some(.infinity))
+            ] {
+                let access = CueStrikeAccess(cue: position, aim: aim, obstacles: balls,
+                    surfaceY: surface, profile: profile, fixedElevation: fixed)
+                let reference = frozen(access)
+                let oldAvailable = reference.isAvailable(spinX: spin.0, spinY: spin.1)
+                let oldPose = reference.resolvedPose(spinX: spin.0, spinY: spin.1)
+                let actualPose = access.resolvedPose(spinX: spin.0, spinY: spin.1)
+                XCTAssertEqual(access.isAvailable(spinX: spin.0, spinY: spin.1), oldAvailable, "\(name)/\(label)")
+                XCTAssertEqual(poseWords(actualPose), oldPoseWords(oldPose), "\(name)/\(label)")
+                if label.hasPrefix("invalid") { XCTAssertNil(actualPose); XCTAssertFalse(oldAvailable) }
+                accessRecords.append(["profile": name, "case": label, "available": oldAvailable,
+                    "poseBits": poseWords(actualPose).map { $0.map { String($0, radix: 16) } } as Any? ?? NSNull()])
+            }
+        }
+        // Same value, separate public queries: profile is mutable and cannot retain the old bound.
+        var changing = CueStrikeAccess(cue: nearCue, aim: aim,
+            obstacles: accessObstacles, surfaceY: surface, profile: CueSection.fallback)
+        var mutationRecords: [[String: Any]] = []
+        var mutationResults: [[UInt32]?] = []
+        for (name, profile) in [("fallback", CueSection.fallback), ("empty", []),
+            ("large", [CueSection(start: 0, end: 1.2, radius: 0.2)]), ("actual-usdz", loaded),
+            ("fallback-restored", CueSection.fallback)] {
+            changing.profile = profile
+            let expected = frozen(changing).resolvedPose(spinX: 0, spinY: -0.25)
+            let actual = changing.resolvedPose(spinX: 0, spinY: -0.25)
+            XCTAssertEqual(poseWords(actual), oldPoseWords(expected), name)
+            XCTAssertEqual(changing.isAvailable(spinX: 0, spinY: -0.25), frozen(changing).isAvailable(spinX: 0, spinY: -0.25), name)
+            mutationResults.append(poseWords(actual))
+            mutationRecords.append(["profile": name,
+                "poseBits": poseWords(actual).map { $0.map { String($0, radix: 16) } } as Any? ?? NSNull()])
+        }
+        XCTAssertNotEqual(mutationResults[0], mutationResults[1], "Mutation fixture must actually alter the public result")
+        XCTAssertEqual(mutationResults[0], mutationResults[4], "Restoring profile restores the exact public result")
+        let ordinary = CueStrikeAccess(cue: cue, aim: aim, obstacles: accessObstacles, surfaceY: surface, profile: loaded)
+        let ordinaryPose = try XCTUnwrap(ordinary.resolvedPose(spinX: 0, spinY: 0))
+        XCTAssertEqual(ordinaryPose.elevation.bitPattern, CueStick.minElevationRadians.bitPattern,
+            "Actual-profile ordinary control must be a minimum-angle single pose")
+        let near = CueStrikeAccess(cue: nearCue, aim: aim, obstacles: accessObstacles,
+            surfaceY: surface, profile: loaded)
+        let nearPose = try XCTUnwrap(near.resolvedPose(spinX: 0, spinY: -0.25))
+        XCTAssertGreaterThan(nearPose.elevation, CueStick.minElevationRadians,
+            "Actual-profile near-rail case must enter multi-pose resolution")
+        try attach("wave16-leaf-and-query-bits", ["leaves": leafRecords, "access": accessRecords,
+            "profileMutations": mutationRecords, "asset": ModelAssetTrial.identity("TaiQiuZhuo"),
+            "ordinaryCueBits": words(cue), "nearCueBits": words(nearCue), "accessObstacleBits": accessObstacles.map(words),
+            "profileBits": loaded.map { [$0.start.bitPattern,$0.end.bitPattern,$0.radius.bitPattern] },
+            "boundary": "Exact old access + old gap/clamp chain; native instrumentation owns preparation-count evidence; no FPS/thermal claim"])
+    }
+
+
+    private enum WaitFailure: Error { case currentSolveTimedOut }
+    private func waitForCurrentSolve(_ vm: PositionPlayViewModel, spin: Point,
+                                     aim: SCNVector3, timeout: TimeInterval = 20) async throws -> PositionPlayViewModel.SolvedShot {
+        let expectedAim = PositionPlayShotSolver.canvasDirection(fromScene: aim)
+        let deadline = ProcessInfo.processInfo.systemUptime + timeout
+        while ProcessInfo.processInfo.systemUptime < deadline {
+            if !vm.isComputing, let solved = vm.solvedShot,
+               solved.shot.spinX.bitPattern == spin.x.bitPattern,
+               solved.shot.spinY.bitPattern == spin.y.bitPattern,
+               let freeAim = solved.shot.freeAim,
+               freeAim.x.bitPattern == expectedAim.x.bitPattern,
+               freeAim.y.bitPattern == expectedAim.y.bitPattern,
+               solved.prediction.feasible, solved.prediction.hasFinalTableState {
+                return solved
+            }
+            // Yield to the real solver/main-queue delivery; elapsed time is never success.
+            try await Task.sleep(nanoseconds: 25_000_000)
+        }
+        XCTFail("No settled prediction for exact current spin and free aim within \(timeout)s; isComputing=\(vm.isComputing)")
+        throw WaitFailure.currentSolveTimedOut
+    }
+
+    private func assertDisplayedCue(_ vm: PositionPlayViewModel, spin: Point, aim: SCNVector3) throws {
+        let scene = vm.scene, access = try XCTUnwrap(scene.cueStrikeAccess(aim: aim))
+        let stick = try XCTUnwrap(scene.cueStick)
+        let strike = CueStroke.strikePosition(cue: access.cue, aim: aim, spinX: spin.x, spinY: spin.y)
+        // Match the real scene's Float strike reconstruction before querying the old oracle.
+        let flat = CueClearance.normalizeFlat(aim), r = AngleSceneCalculator.ballRadius
+        let dx = strike.x - access.cue.x, dz = strike.z - access.cue.z
+        let sx = Double((dx * flat.z - dz * flat.x) / r)
+        let sy = Double((strike.y - access.cue.y) / r)
+        let expected = try XCTUnwrap(frozen(access).resolvedPose(spinX: sx, spinY: sy))
+        XCTAssertFalse(stick.rootNode.isHidden)
+        let expectedNode = SCNNode()
+        expectedNode.position = expected.pivot
+        let length = sqrtf(aim.x * aim.x + aim.z * aim.z)
+        expectedNode.eulerAngles = SCNVector3(-expected.elevation, atan2(-aim.x / length, -aim.z / length), 0)
+        XCTAssertEqual(matrixWords(stick.rootNode.transform), matrixWords(expectedNode.transform))
+        XCTAssertEqual(scene.cueAccessSnapshot?.geometryKey.map(\.bitPattern), access.geometryKey.map(\.bitPattern))
+        let oldPull = FrozenCueStrokeWave16.clampedFollowThroughPull(cueBallPosition: expected.pivot,
+            aimDirection: aim, obstacleCenters: access.obstacles, elevation: expected.elevation,
+            tipInset: expected.inset, surfaceY: access.surfaceY, profile: access.profile)
+        let actualPull = CueStroke.clampedFollowThroughPull(cueBallPosition: expected.pivot,
+            aimDirection: aim, obstacleCenters: access.obstacles, elevation: expected.elevation,
+            tipInset: expected.inset, surfaceY: access.surfaceY, profile: access.profile)
+        XCTAssertEqual(actualPull.bitPattern, oldPull.bitPattern)
+    }
+
+    func testDailyCorrectionCommitsExpectedSpinPredictionAndCue() async throws {
+        let vm = PositionPlayViewModel(trajectoryWidths: .interactiveTable)
+        vm.scene.configureDailyClearanceRendering(asynchronousReflection: true)
+        vm.usesAutomaticPocketFallback = true
+        vm.usesContinuousTrajectoryPreview = true
+        vm.setupScene(loadsDefaultLayout: false)
+        vm.cameraMode = .perspective3D
+        defer { vm.cancelDailyAttempt(); vm.scene.hideAllBalls() }
+        XCTAssertNotNil(vm.scene.modelCueStickNode, "Daily fixture must consume actual USDZ cue")
+        XCTAssertNil(vm.scene.correctedCueSpin(aim: SCNVector3(1,0,0), spinX: 0, spinY: -0.5))
+        vm.setPreferredAimMode(.free)
+        vm.loadBoard(BoardSnapshot(onTable: [
+            PositionPlayBall.cueKey: CanvasPoint(x: 0.06 / 2.54, y: 0.25),
+            "_1": CanvasPoint(x: 0.6, y: 0.25)
+        ]))
+        let cue = try XCTUnwrap(vm.scene.allBallNodes[PositionPlayBall.cueKey])
+        vm.handleTableTap(world: SCNVector3(cue.position.x + 1, cue.position.y, cue.position.z))
+        let aim = try XCTUnwrap(vm.currentPlayerAim)
+        let access = try XCTUnwrap(vm.scene.cueStrikeAccess(aim: aim)), old = frozen(access)
+        let valid: Point = (0, 0.5)
+        XCTAssertTrue(old.isAvailable(spinX: valid.x, spinY: valid.y))
+        XCTAssertNil(vm.scene.correctedCueSpin(aim: aim, spinX: valid.x, spinY: valid.y))
+        XCTAssertEqual(words(access.automaticPoint(spinX: valid.x, spinY: valid.y)), words(valid))
+        XCTAssertEqual(words(access.constrained(spinX: valid.x, spinY: valid.y)), words(valid))
+        #if DEBUG
+        let requestsBeforeValid = vm.entryTiming["solveRequests", default: 0]
+        #endif
+        vm.updateSpin(x: valid.x, y: valid.y)
+        #if DEBUG
+        XCTAssertEqual(vm.entryTiming["solveRequests", default: 0] - requestsBeforeValid, 1,
+            "A valid pad sample submits once; scene nil must prevent a correction resubmit")
+        #endif
+        XCTAssertEqual(words((vm.spinX, vm.spinY)), words(valid))
+        let validSolved = try await waitForCurrentSolve(vm, spin: valid, aim: aim)
+        XCTAssertTrue(validSolved.shot.isFree)
+        try assertDisplayedCue(vm, spin: valid, aim: aim)
+
+        let requested: Point = (0, -0.5)
+        XCTAssertFalse(old.isAvailable(spinX: requested.x, spinY: requested.y))
+        let expected = try XCTUnwrap(oldCorrection(old, x: requested.x, y: requested.y))
+        XCTAssertNotEqual(words(expected), words(requested))
+        XCTAssertEqual(words(vm.scene.correctedCueSpin(aim: aim, spinX: requested.x, spinY: requested.y)), words(expected))
+        let expectedLocked = oldCorrection(old, x: requested.x, y: requested.y, allowsSide: false)
+        XCTAssertEqual(words(vm.scene.correctedCueSpin(aim: aim, spinX: requested.x, spinY: requested.y, locksSideSpin: true)),
+            words(expectedLocked))
+        vm.updateSpin(x: requested.x, y: requested.y)
+        XCTAssertEqual(words((vm.spinX, vm.spinY)), words(expected), "Real daily preview synchronously commits the old correction")
+        let solved = try await waitForCurrentSolve(vm, spin: expected, aim: aim)
+        XCTAssertEqual(words((solved.shot.spinX, solved.shot.spinY)), words(expected))
+        XCTAssertNil(vm.scene.correctedCueSpin(aim: aim, spinX: vm.spinX, spinY: vm.spinY))
+        XCTAssertTrue(vm.isFeasible)
+        XCTAssertTrue(solved.prediction.hasFinalTableState)
+        let currentBoard = vm.currentSnapshot().onTable
+        XCTAssertEqual(Set(solved.before.onTable.keys), Set(currentBoard.keys))
+        for (key, point) in currentBoard {
+            let before = try XCTUnwrap(solved.before.onTable[key])
+            XCTAssertEqual([before.x.bitPattern,before.y.bitPattern], [point.x.bitPattern,point.y.bitPattern])
+        }
+        try assertDisplayedCue(vm, spin: expected, aim: aim)
+
+        try attach("wave16-real-daily-consumers", ["asset": ModelAssetTrial.identity("TaiQiuZhuo"),
+            "cue": words(access.cue), "aim": words(aim), "validInput": pointRecord(valid),
+            "requested": pointRecord(requested), "oldCorrection": pointRecord(expected),
+            "vmSpin": pointRecord((vm.spinX,vm.spinY)), "predictionSpin": pointRecord((solved.shot.spinX,solved.shot.spinY)),
+            "cueTransformBits": matrixWords(try XCTUnwrap(vm.scene.cueStick).rootNode.transform),
+            "boundary": "Real scene + daily VM preview/solver; no SwiftUI button/gesture, camera image, FPS or thermal claim"])
+    }
+}
+
+private struct FrozenCueStrikeAccessWave16 {
+    static let maximumElevation: Float = .pi / 6
+    /// Explicit surface gap, additional to the measured mesh envelope. 0.5 mm
+    /// avoids contact/z-fighting without adding the old 2 mm ball-obstacle margin.
+    static let railSurfaceGap: Float = 0.0005
+    static let unavailableMessage = "当前打点受库边或球遮挡，请调整打点或方向"
+    let cue: SCNVector3
+    let aim: SCNVector3
+    let obstacles: [SCNVector3]
+    let surfaceY: Float
+    var profile: [CueSection] = CueSection.fallback
+    /// Opt-in fixed angle. Nil preserves legacy automatic elevation.
+    var fixedElevation: Float? = nil
+
+    var geometryKey: [Float] {
+        [cue.x,cue.y,cue.z,aim.x,aim.y,aim.z,surfaceY] + obstacles.flatMap { [$0.x,$0.y,$0.z] }
+            + (fixedElevation.map { [$0] + profile.flatMap { [$0.start,$0.end,$0.radius] } } ?? [])
+    }
+
+    struct Pose {
+        let pivot: SCNVector3
+        let elevation: Float
+        let inset: Float
+        let contact: SCNVector3
+    }
+
+    /// a/b are offsets in the cue-normal plane, matching CueBallStrike. The
+    /// common sphere normal rotates with the cue; the pole is NOT the contact.
+    func pose(spinX: Double, spinY: Double, elevation: Float) -> Pose {
+        let flat=FrozenCueClearanceWave16.normalizeFlat(aim)
+        let r=AngleSceneCalculator.ballRadius, rho=CuePhysics.tipCurvatureRadius
+        let point=CueBallStrike.contactCoordinates(spinX:Float(spinX),spinY:Float(spinY),elevation:elevation)
+        let back=SCNVector3(-flat.x*cosf(elevation),sinf(elevation),-flat.z*cosf(elevation))
+        let normal=SCNVector3(-flat.x*point.back+flat.z*point.side,point.up,-flat.z*point.back-flat.x*point.side)
+        let contact=SCNVector3(cue.x+r*normal.x,cue.y+r*normal.y,cue.z+r*normal.z)
+        let pole=SCNVector3(cue.x+(r+rho)*normal.x-rho*back.x,
+            cue.y+(r+rho)*normal.y-rho*back.y,cue.z+(r+rho)*normal.z-rho*back.z)
+        // A 0.1mm axial standoff avoids z-fighting at the ideal tangent. Inset is
+        // zero: the full spherical contact translation is already in the pivot.
+        let offset=FrozenCueClearanceWave16.tipOffset-0.0001
+        return Pose(pivot:SCNVector3(pole.x-back.x*offset,pole.y-back.y*offset,pole.z-back.z*offset),
+            elevation:elevation,inset:0,contact:contact)
+    }
+
+    func isAvailable(spinX: Double, spinY: Double) -> Bool {
+        availablePose(spinX: spinX, spinY: spinY) != nil
+    }
+
+    /// Preserve the coarse availability search and carry its already checked pose
+    /// into resolution. This value lives only for the current immutable input.
+    private func availablePose(spinX: Double, spinY: Double) -> Pose? {
+        guard spinX.isFinite, spinY.isFinite,
+              spinX*spinX+spinY*spinY <= Double(CuePhysics.miscueLimitFraction*CuePhysics.miscueLimitFraction)+1e-6 else { return nil }
+        // Contact must lie on the finite crown, not beyond its rim.
+        guard Float(spinX*spinX+spinY*spinY) <= powf(CuePhysics.tipContactRadius/CuePhysics.tipCurvatureRadius,2) else { return nil }
+        if let fixedElevation {
+            guard fixedElevation.isFinite, (0...Float.pi/2).contains(fixedElevation) else { return nil }
+            let fixed = pose(spinX:spinX,spinY:spinY,elevation:fixedElevation)
+            return clears(fixed) ? fixed : nil
+        }
+        let minimum = pose(spinX:spinX,spinY:spinY,elevation:CueStick.minElevationRadians)
+        if clears(minimum) { return minimum }
+        let maximum = pose(spinX:spinX,spinY:spinY,elevation:Self.maximumElevation)
+        if clears(maximum) { return maximum }
+        for i in 1..<16 {
+            let angle=CueStick.minElevationRadians+(Self.maximumElevation-CueStick.minElevationRadians)*Float(i)/16
+            let candidate = pose(spinX:spinX,spinY:spinY,elevation:angle)
+            if clears(candidate) { return candidate }
+        }
+        return nil
+    }
+
+    /// Continuous sweep of finite cue sections, from follow-through to backswing.
+    /// Rail solids use the table's measured top / inner-boundary contract. The
+    /// half-space beyond each rail is conservative at pocket openings.
+    func clears(_ pose: Pose) -> Bool {
+        let flat=FrozenCueClearanceWave16.normalizeFlat(aim)
+        let back=SCNVector3(-flat.x*cosf(pose.elevation),sinf(pose.elevation),-flat.z*cosf(pose.elevation))
+        let follow=FrozenCueStrokeWave16.clampedFollowThroughPull(cueBallPosition:pose.pivot,aimDirection:aim,
+            obstacleCenters:obstacles,elevation:pose.elevation,tipInset:pose.inset,surfaceY:surfaceY,profile:profile)
+        // At larger pulls the section moves upward; extending the upper endpoint
+        // indefinitely also covers every speed and withdrawal without a speed cap.
+        let tip=SCNVector3(pose.pivot.x+back.x*(FrozenCueClearanceWave16.tipOffset-pose.inset),
+            pose.pivot.y+back.y*(FrozenCueClearanceWave16.tipOffset-pose.inset),pose.pivot.z+back.z*(FrozenCueClearanceWave16.tipOffset-pose.inset))
+        let rails: [(Float,Float)] = [(AngleSceneCalculator.innerLength/2-tip.x,-back.x),
+            (AngleSceneCalculator.innerLength/2+tip.x,back.x),
+            (AngleSceneCalculator.innerWidth/2-tip.z,-back.z),
+            (AngleSceneCalculator.innerWidth/2+tip.z,back.z)]
+        for section in profile {
+            let start=section.start+follow
+            let end=fixedElevation == nil ? Float.infinity : section.end+CueStroke.maximumPullBack
+            func clamp(_ t:Float)->Float { min(end,max(start,t)) }
+            let radius=section.radius+Self.railSurfaceGap
+            if tip.y+back.y*start-radius < surfaceY { return false }
+            for (gap,inward) in rails {
+                let h=tip.y-surfaceY-BTTablePhysics.cushionHeight
+                if h+back.y*start >= radius { continue }
+                // Squared distance to the solid quadrant. Its minimum on an
+                // axis ray occurs at an endpoint, a boundary crossing, or the
+                // corner's perpendicular projection. No frame sampling needed.
+                func distance(_ t: Float) -> Float {
+                    hypotf(max(0,gap+inward*t),max(0,h+back.y*t))
+                }
+                var nearest=distance(start)
+                if abs(inward)>1e-7 { nearest=min(nearest,distance(clamp(-gap/inward))) }
+                if back.y != 0 { nearest=min(nearest,distance(clamp(-h/back.y))) }
+                let denominator=inward*inward+back.y*back.y
+                if denominator != 0 { nearest=min(nearest,distance(clamp(-(gap*inward+h*back.y)/denominator))) }
+                if nearest < radius { return false }
+            }
+            for ball in obstacles {
+                if tip.y+back.y*start-section.radius-FrozenCueClearanceWave16.ballClearance >= ball.y+AngleSceneCalculator.ballRadius { continue }
+                let delta=SCNVector3(ball.x-tip.x,ball.y-tip.y,ball.z-tip.z)
+                let t=clamp(delta.x*back.x+delta.y*back.y+delta.z*back.z)
+                let dx=delta.x-back.x*t,dy=delta.y-back.y*t,dz=delta.z-back.z*t
+                if sqrtf(dx*dx+dy*dy+dz*dz) < section.radius+FrozenCueClearanceWave16.ballClearance+AngleSceneCalculator.ballRadius { return false }
+            }
+        }
+        return true
+    }
+
+    func resolvedPose(spinX: Double, spinY: Double) -> Pose? {
+        guard let available = availablePose(spinX:spinX,spinY:spinY) else { return nil }
+        if fixedElevation != nil || available.elevation == CueStick.minElevationRadians { return available }
+        // The coarse search already proved that the minimum does not clear.
+        var low=CueStick.minElevationRadians
+        // Find the first feasible bracket, not just feasibility at the 30° cap.
+        for i in 1...32 {
+            var high=CueStick.minElevationRadians+(Self.maximumElevation-CueStick.minElevationRadians)*Float(i)/32
+            if clears(pose(spinX:spinX,spinY:spinY,elevation:high)) {
+                for _ in 0..<16 {
+                    let middle=(low+high)/2
+                    if clears(pose(spinX:spinX,spinY:spinY,elevation:middle)) { high=middle } else { low=middle }
+                }
+                return pose(spinX:spinX,spinY:spinY,elevation:high)
+            }
+            low=high
+        }
+        return nil
+    }
+
+    /// Automatic correction balances displacement on the spin disc and elevation,
+    /// each normalized by its usable range. Explicit valid user points are never
+    /// changed. Drag/nudge clamping continues to use the nearest feasible boundary.
+    func automaticPoint(spinX: Double, spinY: Double, allowSideAdjustment: Bool = true) -> (x: Double, y: Double)? {
+        if isAvailable(spinX:spinX,spinY:spinY) { return (spinX,spinY) }
+        guard let nearest=constrained(spinX:spinX,spinY:spinY,allowSideAdjustment:allowSideAdjustment) else { return nil }
+        if fixedElevation != nil { return nearest }
+        let limit=Double(CuePhysics.miscueLimitFraction)
+        let edge=sqrt(max(0,limit*limit-nearest.x*nearest.x))
+        var best=nearest, bestScore=Double.infinity
+        func consider(_ y: Double) {
+            guard y >= nearest.y, y <= edge,
+                  let pose=resolvedPose(spinX:nearest.x,spinY:y) else { return }
+            let score=(pow(nearest.x-spinX,2)+pow(y-spinY,2))/(limit*limit)
+                + pow(Double(pose.elevation/Self.maximumElevation),2)
+            if score < bestScore { best=(nearest.x,y);bestScore=score }
+        }
+        for i in 0...24 { consider(nearest.y+(edge-nearest.y)*Double(i)/24) }
+        var step=(edge-nearest.y)/24
+        for _ in 0..<8 {
+            let center=best.y
+            consider(center-step/2);consider(center+step/2);step /= 2
+        }
+        return best
+    }
+
+    /// Keep valid selections; otherwise find the nearest feasible point on the disc.
+    /// Column-only projection is reserved for the mask and locked-side-spin controls.
+    func constrained(spinX: Double, spinY: Double, allowSideAdjustment: Bool = true) -> (x: Double, y: Double)? {
+        if isAvailable(spinX:spinX,spinY:spinY) { return (spinX,spinY) }
+        guard spinX.isFinite, spinY.isFinite else { return nil }
+        if fixedElevation != nil { return fixedPoint(spinX:spinX,spinY:spinY,allowSideAdjustment:allowSideAdjustment) }
+        let limit = Double(CuePhysics.miscueLimitFraction)
+        func column(_ x: Double) -> (x: Double, y: Double)? {
+            guard abs(x) <= limit else { return nil }
+            let edge = sqrt(max(0,limit*limit-x*x))
+            let requested = max(-edge,min(edge,spinY))
+            if isAvailable(spinX:x,spinY:requested) { return (x,requested) }
+            guard isAvailable(spinX:x,spinY:edge) else { return nil }
+            var low = requested, high = edge
+            for _ in 0..<22 {
+                let middle = (low+high)/2
+                if isAvailable(spinX:x,spinY:middle) { high=middle } else { low=middle }
+            }
+            // A small interior reserve avoids Float reconstruction flipping the
+            // boundary back to invalid (0.01mm of ball-surface displacement).
+            return (x,min(edge,high+0.00035))
+        }
+        guard allowSideAdjustment else { return column(spinX) }
+        // Preserve the chosen side spin when its column has a solution. Search
+        // other columns only when that entire column is obstructed.
+        if let sameSide=column(spinX) { return sameSide }
+        var best: (x:Double,y:Double)?
+        func score(_ point: (x: Double, y: Double)) -> Double {
+            pow(point.x-spinX,2)+pow(point.y-spinY,2)
+        }
+        func consider(_ x: Double) {
+            guard let point = column(x) else { return }
+            if best == nil || score(point) < score(best!) { best=point }
+        }
+        // Search all columns, then refine locally. A blocked side-spin column
+        // must not be mistaken for an entirely blocked spin disc.
+        for i in 0...128 { consider(-limit+2*limit*Double(i)/128) }
+        var step = 2*limit/128
+        for _ in 0..<8 {
+            guard let center = best?.x else { break }
+            consider(center-step/2); consider(center+step/2)
+            step /= 2
+        }
+        return best
+    }
+
+    private func fixedPoint(spinX:Double,spinY:Double,allowSideAdjustment:Bool)->(x:Double,y:Double)? {
+        let limit=Double(CuePhysics.miscueLimitFraction)
+        var best:(x:Double,y:Double)?,distance=Double.infinity
+        func consider(_ x:Double,_ y:Double) {
+            let d=pow(x-spinX,2)+pow(y-spinY,2)
+            guard d<distance,isAvailable(spinX:x,spinY:y) else { return }
+            best=(x,y);distance=d
+        }
+        if allowSideAdjustment {
+            for row in 0...32 { for column in 0...32 {
+                consider(-limit+2*limit*Double(column)/32,-limit+2*limit*Double(row)/32)
+            } }
+        } else {
+            for row in 0...64 { consider(spinX,-limit+2*limit*Double(row)/64) }
+        }
+        var step=limit/16
+        for _ in 0..<10 {
+            guard let center=best else { return nil }
+            for dy in -1...1 { for dx in (allowSideAdjustment ? -1 : 0)...(allowSideAdjustment ? 1 : 0) {
+                consider(center.x+Double(dx)*step,center.y+Double(dy)*step)
+            } }
+            step /= 2
+        }
+        return best
+    }
+
+}
+
+
+/// Pure geometry helpers for cue-stick / ball clearance (render layer only).
+///
+/// Coordinate contract (SceneKit world):
+/// - Horizontal plane = X–Z, Y up; units metres.
+/// - Cue pivot = strike point (cue-ball centre ± spin offset); local +z = back = −aim (flat).
+/// - Tip at local z = `tipOffset + pullBack`; shaft extends +z by `shaftLength`.
+/// - Elevation pivots about the strike point: euler (−elevation, yaw, 0).
+private enum FrozenCueClearanceWave16 {
+
+    static let tipRadius: Float = CuePhysics.tipContactRadius
+    static let buttRadius: Float = 0.014
+    static let shaftLength: Float = 1.45
+    /// Tip standoff from pivot along local +z when `pullBack == 0`.
+    /// Note: equals `R + 1mm` and does **not** include `tipRadius`. Rest contact therefore
+    /// already violates `R + tipRadius + collisionMargin` — collision search uses a
+    /// per-ball separation latch rather than widening this offset (render pivot unchanged).
+    static var tipOffset: Float { AngleSceneCalculator.ballRadius + 0.001 }
+    /// Conservative max backswing for occlusion span.
+    /// Covers every speed's rehearsal and final backswing.
+    static let maxPullBack: Float = CueStroke.maximumPullBack
+    /// Visual clearance added on top of R + shaft radius (m).
+    static let ballClearance: Float = 0.002
+    /// Contact margin for post-contact collision probe (m).
+    static let collisionMargin: Float = 0.003
+    /// Sample step for collision search (≈ 1/60 s).
+    static let sampleDt: TimeInterval = 1.0 / 60.0
+    /// Start retracting this long before predicted contact.
+    static let retractLead: TimeInterval = 0.12
+    /// Retract + fade duration.
+    static let retractFade: TimeInterval = 0.18
+    /// Extra pull-back applied during emergency retract (along back).
+    static let retractPullExtra: Float = 0.25
+
+    // MARK: - Shaft radius (cone)
+
+    /// Cone radius at horizontal distance `s` along back from the pivot.
+    /// Linear tip→butt over the conservative occupied span
+    /// `[R, R + maxPullBack + length]` so backswing tip positions stay covered.
+    static func shaftRadius(atDistanceAlongBack s: Float) -> Float {
+        let r = AngleSceneCalculator.ballRadius
+        let s0 = r
+        let s1 = r + maxPullBack + shaftLength
+        let u = max(0, min(1, (s - s0) / max(1e-6, s1 - s0)))
+        return tipRadius + u * (buttRadius - tipRadius)
+    }
+
+    /// Cone radius along the shaft parameter from tip (0) to butt (1).
+    static func shaftRadius(alongShaftU u: Float) -> Float {
+        let t = max(0, min(1, u))
+        return tipRadius + t * (buttRadius - tipRadius)
+    }
+
+    // MARK: - World segment
+
+    /// World-space tip→butt segment for the cue at a given pullBack / elevation.
+    static func shaftSegment(
+        strikePosition: SCNVector3,
+        aimDirection: SCNVector3,
+        elevation: Float,
+        pullBack: Float
+    ) -> (tip: SCNVector3, butt: SCNVector3) {
+        let aim = normalizeFlat(aimDirection)
+        let back = SCNVector3(-aim.x, 0, -aim.z)
+        let yaw = atan2f(back.x, back.z)
+        let tipZ = tipOffset + pullBack
+        let buttZ = tipZ + shaftLength
+        return (
+            worldPoint(localZ: tipZ, yaw: yaw, elevation: elevation, pivot: strikePosition),
+            worldPoint(localZ: buttZ, yaw: yaw, elevation: elevation, pivot: strikePosition)
+        )
+    }
+
+    /// Pull-back after contact: follow-through curve then hold at `endPull`.
+    static func pullBackAfterContact(tau: TimeInterval, endPull: Float, velocity: Float? = nil) -> Float {
+        if tau <= CueStroke.followThroughDuration {
+            return CueStroke.followThrough(at: tau, endPull: endPull, velocity: velocity)
+        }
+        return endPull
+    }
+
+    // MARK: - Collision search
+
+    /// First post-contact time when any **previously separated** ball re-intersects the shaft.
+    ///
+    /// ## Separation latch (required — not a time/speed hack)
+    /// At rest contact, `tipOffset = R+0.001` is already **inside** the collision threshold
+    /// `R + tipRadius + margin` (tipOffset ignores tip radius). Soft shots keep tip≈ball for
+    /// several samples after contact, so a naïve `dist < thresh` fires at τ≈1/60 and would
+    /// skip the entire follow-through (violates D2).
+    ///
+    /// Fix: per-ball latch — a ball is a collision candidate only after it has been
+    /// **outside** the threshold at least once. Cue ball rides the tip then draws back →
+    /// separates then re-enters → captured. Object/third balls start outside → latch armed
+    /// immediately → captured on first entry. No velocity or “skip N frames” special cases.
+    ///
+    /// - Parameter ballsAt: **all** ball centres keyed by stable id (cue + objects + colliders).
+    /// - Returns: earliest `t*` or `nil` if none within the search window.
+    static func firstCollisionTime(
+        strikePosition: SCNVector3,
+        aimDirection: SCNVector3,
+        elevation: Float,
+        endPull: Float,
+        holdDuration: TimeInterval,
+        velocity: Float? = nil,
+        ballsAt: (TimeInterval) -> [String: SCNVector3],
+        sampleDt: TimeInterval = sampleDt,
+        searchHorizon: TimeInterval? = nil
+    ) -> TimeInterval? {
+        let horizon = searchHorizon ?? (CueStroke.followThroughDuration + holdDuration)
+        guard horizon > 0, sampleDt > 0 else { return nil }
+        let r = AngleSceneCalculator.ballRadius
+        // Integer index loop — avoid float-step while under/overflow (FL-024).
+        // Skip i=0 (exact contact frame); latch handles the soft-shot tip-envelope after that.
+        let steps = Int(ceil(horizon / sampleDt)) + 1
+        var hasSeparated: Set<String> = []
+        for i in 1...steps {
+            let t = min(horizon, TimeInterval(i) * sampleDt)
+            let pull = pullBackAfterContact(tau: t, endPull: endPull, velocity: velocity)
+            let seg = shaftSegment(
+                strikePosition: strikePosition,
+                aimDirection: aimDirection,
+                elevation: elevation,
+                pullBack: pull
+            )
+            for (id, center) in ballsAt(t) {
+                if intersectsBall(center: center, tip: seg.tip, butt: seg.butt, ballRadius: r) {
+                    if hasSeparated.contains(id) {
+                        return t
+                    }
+                    // Still inside the contact envelope since strike — not a re-entry.
+                } else {
+                    hasSeparated.insert(id)
+                }
+            }
+        }
+        return nil
+    }
+
+    /// Distance from ball centre to tapered shaft; threshold = R + shaftR(u) + margin.
+    static func clearanceDistance(
+        center: SCNVector3,
+        tip: SCNVector3,
+        butt: SCNVector3
+    ) -> (distance: Float, threshold: Float) {
+        let (closest, u) = closestPointOnSegment(point: center, a: tip, b: butt)
+        let dx = center.x - closest.x
+        let dy = center.y - closest.y
+        let dz = center.z - closest.z
+        let dist = sqrtf(dx * dx + dy * dy + dz * dz)
+        let shaftR = shaftRadius(alongShaftU: u)
+        let r = AngleSceneCalculator.ballRadius
+        return (dist, r + shaftR + collisionMargin)
+    }
+
+    /// True when sphere of radius `ballRadius` intersects the tapered shaft segment.
+    static func intersectsBall(
+        center: SCNVector3,
+        tip: SCNVector3,
+        butt: SCNVector3,
+        ballRadius: Float,
+        margin: Float = collisionMargin
+    ) -> Bool {
+        let (dist, _) = clearanceDistance(center: center, tip: tip, butt: butt)
+        // Recompute threshold with the provided ballRadius (normally == AngleSceneCalculator.ballRadius).
+        let (_, u) = closestPointOnSegment(point: center, a: tip, b: butt)
+        let shaftR = shaftRadius(alongShaftU: u)
+        return dist < ballRadius + shaftR + margin
+    }
+
+    // MARK: - Forward gap (follow-through clamp)
+
+    /// Continuous forward travel until a finite cue section first touches an
+    /// inflated obstacle sphere. Input is the rendering pivot, not a ball centre.
+    static func forwardSurfaceGap(
+        cueBallPosition: SCNVector3,
+        aimDirection: SCNVector3,
+        obstacleCenters: [SCNVector3],
+        elevation: Float = 0,
+        tipInset: Float = 0,
+        profile: [CueSection] = CueSection.fallback
+    ) -> Float {
+        guard !obstacleCenters.isEmpty else { return .greatestFiniteMagnitude }
+        let aim = normalizeFlat(aimDirection)
+        let back = SCNVector3(-aim.x*cosf(elevation),sinf(elevation),-aim.z*cosf(elevation))
+        let offset = tipOffset-max(0,min(tipInset,tipOffset-0.0005))
+        let tip = SCNVector3(cueBallPosition.x+back.x*offset,
+            cueBallPosition.y+back.y*offset,cueBallPosition.z+back.z*offset)
+        // A sphere outside every section's inflated radius cannot reach the cue axis.
+        // Square each original radius expression first; negative/NaN radii retain
+        // the original per-section strict comparison semantics.
+        var maximumRadiusSquared = -Float.infinity
+        for section in profile {
+            let radius = AngleSceneCalculator.ballRadius+section.radius+ballClearance
+            let squared = radius*radius
+            if maximumRadiusSquared < squared { maximumRadiusSquared = squared }
+        }
+        var best = Float.greatestFiniteMagnitude
+        for ball in obstacleCenters {
+            let d=SCNVector3(ball.x-tip.x,ball.y-tip.y,ball.z-tip.z)
+            let along=d.x*back.x+d.y*back.y+d.z*back.z
+            let radialSquared=max(0,d.x*d.x+d.y*d.y+d.z*d.z-along*along)
+            guard radialSquared < maximumRadiusSquared else { continue }
+            for section in profile {
+                let radius=AngleSceneCalculator.ballRadius+section.radius+ballClearance
+                guard radialSquared < radius*radius else { continue }
+                let reach=sqrtf(radius*radius-radialSquared)
+                // Sphere inflated by this section's radius intersects the axis
+                // on [along-reach, along+reach]. The section translates toward
+                // decreasing axial coordinates during follow-through.
+                if along-reach > section.end { continue } // behind the finite section; moving away
+                best=min(best,max(0,section.start-(along+reach)))
+            }
+        }
+        // Leave 10 micrometres inside the safe side so Float reconstruction in
+        // the pose solver cannot classify an exact tangent as penetration.
+        return best == .greatestFiniteMagnitude ? best : max(0,best-0.00001)
+    }
+
+    // MARK: - Math helpers
+
+    static func normalizeFlat(_ v: SCNVector3) -> SCNVector3 {
+        let len = sqrtf(v.x * v.x + v.z * v.z)
+        guard len > 1e-6 else { return SCNVector3(1, 0, 0) }
+        return SCNVector3(v.x / len, 0, v.z / len)
+    }
+
+    /// SceneKit `eulerAngles = (−elevation, yaw, 0)` applied to local `(0,0,localZ)`.
+    /// Composition matches SceneKit: roll(z)=0, then yaw(y), then pitch(x)=−elev
+    /// (docs: components applied in reverse order of the vector). Cross-checked against
+    /// `SCNNode.convertPosition` in `CueClearanceTests.test_shaftSegment_matchesSceneKitNode`.
+    static func worldPoint(
+        localZ: Float, yaw: Float, elevation: Float, pivot: SCNVector3
+    ) -> SCNVector3 {
+        let ce = cosf(elevation), se = sinf(elevation)
+        let cy = cosf(yaw), sy = sinf(yaw)
+        // pitch −elev about X: (0,0,z) → (0, z·sin e, z·cos e); then yaw about Y.
+        let y = localZ * se
+        let zFlat = localZ * ce
+        return SCNVector3(
+            pivot.x + zFlat * sy,
+            pivot.y + y,
+            pivot.z + zFlat * cy
+        )
+    }
+
+    /// Closest point on segment a→b; returns (point, u∈[0,1] from a to b).
+    static func closestPointOnSegment(
+        point: SCNVector3, a: SCNVector3, b: SCNVector3
+    ) -> (SCNVector3, Float) {
+        let abx = b.x - a.x, aby = b.y - a.y, abz = b.z - a.z
+        let abLenSq = abx * abx + aby * aby + abz * abz
+        guard abLenSq > 1e-12 else { return (a, 0) }
+        let apx = point.x - a.x, apy = point.y - a.y, apz = point.z - a.z
+        let u = max(0, min(1, (apx * abx + apy * aby + apz * abz) / abLenSq))
+        return (SCNVector3(a.x + abx * u, a.y + aby * u, a.z + abz * u), u)
+    }
+}
+
+private enum FrozenCueStrokeWave16 {
+    static var followThroughPull: Float { -3 * AngleSceneCalculator.ballRadius }
+    static func clampedFollowThroughPull(
+        cueBallPosition: SCNVector3,
+        aimDirection: SCNVector3,
+        obstacleCenters: [SCNVector3],
+        elevation: Float = 0,
+        tipInset: Float = 0,
+        surfaceY: Float = BTTablePhysics.surfaceY,
+        profile: [CueSection] = CueSection.fallback
+    ) -> Float {
+        let gap = FrozenCueClearanceWave16.forwardSurfaceGap(
+            cueBallPosition: cueBallPosition,
+            aimDirection: aimDirection,
+            obstacleCenters: obstacleCenters, elevation: elevation, tipInset: tipInset, profile: profile
+        )
+        let ballLimit = gap == .greatestFiniteMagnitude ? followThroughPull : -min(-followThroughPull, gap)
+        guard elevation > 1e-5 else { return ballLimit }
+        // At positive elevation the tip is the lowest part of the cue. Stop its
+        // finite cross-section above the cloth instead of following through it.
+        let tipBottomRadius = FrozenCueClearanceWave16.tipRadius + 0.001
+        let clothLimit = (surfaceY + tipBottomRadius + FrozenCueClearanceWave16.ballClearance - cueBallPosition.y)
+            / sinf(elevation) - FrozenCueClearanceWave16.tipOffset + tipInset
+        return min(0, max(ballLimit, clothLimit))
+    }
+
+}

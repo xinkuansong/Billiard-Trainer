@@ -715,3 +715,19 @@ extension SpatialQuizUITests {
         camera("thirdPerson");capture("v79-free-temporary-committed")
     }
 }
+
+
+extension SpatialQuizUITests {
+    func testW14D01() throws {
+        open("扎杆与跳球", id: "masseJump", reference: true, search: false, benchmark: "masse", extra: ["-masseJump.probe", "-v67.cameraBaseline"])
+        try verifyW14Observation(app, "D01")
+    }
+    func testW14D02() throws {
+        open("扎杆练习", id: "massePractice", reference: true, search: false, benchmark: "masse", extra: ["-masseJump.probe", "-v67.cameraBaseline"])
+        try verifyW14Observation(app, "D02")
+    }
+    func testW14D03() throws {
+        open("跳球练习", id: "jumpPractice", reference: true, search: false, benchmark: "jump", extra: ["-masseJump.probe", "-v67.cameraBaseline"])
+        try verifyW14Observation(app, "D03")
+    }
+}

@@ -540,3 +540,560 @@ extension RoomReflectionProbeTests {
         #endif
     }
 }
+
+import CryptoKit
+
+/// Wave10: exact equirect reuse plus current same-faces map/SH/half texture consumption.
+@MainActor
+final class RoomReflectionProjectionReuseTests: XCTestCase {
+    private typealias Face = RoomReflectionProbe.Face
+    private let oracleSourceSHA = "a5ecd4e133da185c2e2f45111d796ef304401ba7915cdc2899da5d6eddf1bcb4"
+
+    // Frozen original arithmetic and loops; local names and literal default dimensions adapted.
+    // Face.right is unchanged production value geometry, outside the candidate scope.
+    private static func frozenDirection(u: Float, v: Float) -> SIMD3<Float> {
+        let phi = (u - 0.5) * 2 * .pi
+        let theta = v * .pi
+        let st = sin(theta)
+        return SIMD3<Float>(st * sin(phi), cos(theta), -st * cos(phi))
+    }
+
+    private static func frozenEquirect(faces: [Face], width: Int = 512, height: Int = 256) -> [SIMD3<Float>] {
+        precondition(faces.count == 6)
+        let rights = faces.map(\.right)
+        var out = [SIMD3<Float>](repeating: .zero, count: width * height)
+        out.withUnsafeMutableBufferPointer { out in
+            for y in 0..<height {
+                let v = (Float(y) + 0.5) / Float(height)
+                for x in 0..<width {
+                    let u = (Float(x) + 0.5) / Float(width)
+                    let d = frozenDirection(u: u, v: v)
+                    var best = 0
+                    var bestDepth: Float = -1
+                    for i in 0..<6 {
+                        let depth = simd_dot(d, faces[i].forward)
+                        if depth > bestDepth { bestDepth = depth; best = i }
+                    }
+                    let face = faces[best]
+                    let sx = simd_dot(d, rights[best]) / bestDepth
+                    let sy = simd_dot(d, face.up) / bestDepth
+                    let px = min(face.size - 1, max(0, Int((sx + 1) * 0.5 * Float(face.size))))
+                    let py = min(face.size - 1, max(0, Int((1 - sy) * 0.5 * Float(face.size))))
+                    out[y * width + x] = face.linear[py * face.size + px]
+                }
+            }
+        }
+        return out
+    }
+
+    func testEquirectExactColumnRowReuseAgainstFrozenCurrentOracle() throws {
+        let size = RoomReflectionProbe.faceSize
+        XCTAssertEqual(size, 128)
+        let faces: [Face] = RoomReflectionProbe.faceBases.enumerated().map { face, basis in
+            let pixels = (0..<(size * size)).map { index -> SIMD3<Float> in
+                let address = face * size * size + index
+                // Exact dyadic values; every source address has a distinct RGB identity.
+                return SIMD3(Float(address + 1) / 131072,
+                             Float((address * 17) % 131071 + 1) / 131072, Float(face + 1) / 8)
+            }
+            return Face(forward: basis.forward, up: basis.up, size: size, linear: pixels)
+        }
+        var rows = [[String:Any]]()
+        for (width, height) in [(512,256), (1,1), (17,9), (0,9), (17,0)] {
+            let expected = Self.frozenEquirect(faces: faces, width: width, height: height)
+            let actual = RoomReflectionProbe.equirect(faces: faces, width: width, height: height)
+            var row = compareFloatBits(actual, expected, label: "address-map-\(width)x\(height)")
+            row["width"] = width; row["height"] = height
+            row["inputFaces"] = faceMetadata(faces)
+            rows.append(row)
+            if width == 512 && height == 256 {
+                XCTAssertEqual(Set(actual.map { $0.z.bitPattern }).count, 6, "All six distinct face domains must be sampled")
+                XCTAssertGreaterThan(Set(actual.map { $0.x.bitPattern }).count, 6, "A solid-face result cannot prove pixel addresses")
+            }
+        }
+        let special: [Face] = RoomReflectionProbe.faceBases.enumerated().map { index, basis in
+            Face(forward: basis.forward, up: basis.up, size: 1,
+                 linear: [SIMD3(Float(bitPattern: 0x80000000), Float(bitPattern: 0x7fc00042 + UInt32(index)), Float(index))])
+        }
+        let actual = RoomReflectionProbe.equirect(faces: special, width: 17, height: 9)
+        let expected = Self.frozenEquirect(faces: special, width: 17, height: 9)
+        XCTAssertTrue(actual.allSatisfy { $0.x.bitPattern == 0x80000000 && $0.y.isNaN })
+        rows.append(compareFloatBits(actual, expected, label: "copy-negative-zero-and-NaN-payload"))
+        try attachJSON(["oracleSourceSHA256":oracleSourceSHA,"candidateEntry":"RoomReflectionProbe.equirect",
+                        "scope":"all output Float bits; no timing/GPU/FPS assertion","rows":rows], name: "wave10-core-projection-exactness")
+    }
+
+    func testRealPreparedBakeFacesPreserveMapSHAndHalfTextureBits() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let scene = AngleTrainingScene()
+        scene.configureDailyClearanceRendering(asynchronousReflection: false)
+        scene.setupScene(recipe: .liveReference, roomStyle: .tournament)
+        XCTAssertEqual(scene.renderingProfile, .reflection)
+        let input = try XCTUnwrap(RoomReflectionProbe.prepareBake(scene: scene, style: .tournament))
+        XCTAssertNotNil(input.scene.rootNode.childNode(withName: "reference_room", recursively: false))
+        XCTAssertNotNil(input.table)
+        XCTAssertEqual(input.centre.y, scene.surfaceY + AngleSceneCalculator.ballRadius)
+        let capture = try captureCompletedFaces(input, device: device)
+        let faces = capture.faces
+        XCTAssertEqual(faces.count, 6)
+        XCTAssertTrue(faces.allSatisfy { $0.size == 128 && $0.linear.count == 128 * 128 })
+        let allPixels = faces.flatMap(\.linear)
+        XCTAssertTrue(allPixels.allSatisfy { $0.x.isFinite && $0.y.isFinite && $0.z.isFinite })
+        XCTAssertTrue(allPixels.contains { $0.x != 0 || $0.y != 0 || $0.z != 0 }, "The actual room capture cannot be empty")
+        XCTAssertGreaterThan(Set(allPixels.map { $0.x.bitPattern }).count, 1, "Actual faces must contain distinguishable radiance")
+        XCTAssertEqual(capture.floorPixels.count, 128 * 128)
+        XCTAssertTrue(capture.floorPixels.allSatisfy { $0.x.isFinite && $0.y.isFinite && $0.z.isFinite })
+
+        let original = Self.frozenEquirect(faces: faces)
+        let candidate = RoomReflectionProbe.equirect(faces: faces)
+        let mapReport = compareFloatBits(candidate, original, label: "real-faces-final-map")
+        let originalSH = RoomReflectionProbe.irradianceSH(equirect: original)
+        let candidateSH = RoomReflectionProbe.irradianceSH(equirect: candidate)
+        XCTAssertEqual(originalSH.count, 9); XCTAssertEqual(candidateSH.count, 9)
+        let shReport = compareFloatBits(candidateSH, originalSH, label: "real-faces-SH9")
+        // Exactly the original floor reduction, computed once from the same completed downward face.
+        let floor = capture.floorPixels.reduce(SIMD3<Float>.zero, +) / Float(capture.floorPixels.count)
+        let before = try XCTUnwrap(RoomReflectionProbe(linear: original, sh: originalSH, floorRadiance: floor, style: input.style, device: device))
+        let after = try XCTUnwrap(RoomReflectionProbe(linear: candidate, sh: candidateSH, floorRadiance: floor, style: input.style, device: device))
+        XCTAssertEqual(before.style, input.style); XCTAssertEqual(after.style, input.style)
+        _ = compareFloatBits([before.floorRadiance], [floor], label: "original-floor")
+        _ = compareFloatBits([after.floorRadiance], [floor], label: "candidate-floor")
+        _ = compareFloatBits(after.irradianceSH, before.irradianceSH, label: "stored-SH9")
+        for probe in [before, after] {
+            XCTAssertEqual(probe.texture.pixelFormat, .rgba16Float)
+            XCTAssertEqual(probe.texture.width, 512); XCTAssertEqual(probe.texture.height, 256)
+            XCTAssertEqual(probe.texture.mipmapLevelCount, 10)
+            let propertyTexture = try XCTUnwrap(probe.property.contents as? MTLTexture)
+            XCTAssertTrue(propertyTexture === probe.texture)
+            XCTAssertTrue(probe.texture.device === device)
+        }
+        XCTAssertEqual(before.texture.mipmapLevelCount, after.texture.mipmapLevelCount)
+        var mipReports = [[String:Any]]()
+        for mip in 0..<before.texture.mipmapLevelCount {
+            let a = try readHalfBits(before.texture, mip: mip)
+            let b = try readHalfBits(after.texture, mip: mip)
+            var row = compareHalfBits(b, a, label: "real-half-mip-\(mip)")
+            row["mip"] = mip
+            row["width"] = max(1, before.texture.width >> mip)
+            row["height"] = max(1, before.texture.height >> mip)
+            if mip == 0 {
+                let expected = original.flatMap { [RoomReflectionProbe.half($0.x), RoomReflectionProbe.half($0.y), RoomReflectionProbe.half($0.z), RoomReflectionProbe.half(1)] }
+                row["originalUploadVersusCPU"] = compareHalfBits(a, expected, label: "original-upload-versus-CPU")
+                row["candidateUploadVersusCPU"] = compareHalfBits(b, expected, label: "candidate-upload-versus-CPU")
+            }
+            mipReports.append(row)
+        }
+        try attachJSON(["oracleSourceSHA256":oracleSourceSHA,"candidateEntry":"RoomReflectionProbe.equirect",
+            "device":device.name,"registryID":device.registryID,"os":ProcessInfo.processInfo.operatingSystemVersionString,
+            "style":input.style.rawValue,"profile":String(describing:scene.renderingProfile),
+            "captureCentre":[input.centre.x,input.centre.y,input.centre.z],"faceSize":128,"mapWidth":512,"mapHeight":256,
+            "capturePasses":1,"faces":faceMetadata(faces),"floorInputSHA256":hash(floatWords(capture.floorPixels)),
+            "map":mapReport,"SH9":shReport,"halfMips":mipReports,
+            "boundary":"Real prepareBake input; one frozen capture implementation; same completed faces through actual equirect/SH/texture constructor. Not a private-bake hook, cache/async test, prefilter rerun or performance measurement."], name: "wave10-real-bake-consumer-exactness")
+    }
+
+    private struct CompletedCapture {
+        let faces: [Face]
+        let floorPixels: [SIMD3<Float>]
+    }
+
+    /// Frozen camera/render ordering from original bake(input:), without projecting its private faces.
+    /// Production prepareBake supplies the real isolated inputs; no runtime production switches/hooks.
+    private func captureCompletedFaces(_ input: RoomReflectionProbe.BakeInput, device: MTLDevice) throws -> CompletedCapture {
+        let (bakeScene, tableCopy, centre) = (input.scene, input.table, input.centre)
+        let camera = SCNCamera()
+        camera.fieldOfView = 90
+        camera.projectionDirection = .vertical
+        camera.zNear = 0.01; camera.zFar = 50
+        camera.wantsHDR = false; camera.wantsExposureAdaptation = false
+        let cameraNode = SCNNode()
+        cameraNode.name = "roomReflectionProbeCamera"
+        cameraNode.camera = camera; cameraNode.position = centre
+        bakeScene.rootNode.addChildNode(cameraNode)
+        defer { cameraNode.removeFromParentNode() }
+        let renderer = SCNRenderer(device: device, options: nil)
+        renderer.scene = bakeScene; renderer.pointOfView = cameraNode
+        renderer.autoenablesDefaultLighting = false
+        let size = CGSize(width: RoomReflectionProbe.faceSize, height: RoomReflectionProbe.faceSize)
+        var faces = [Face]()
+        for (index, basis) in RoomReflectionProbe.faceBases.enumerated() {
+            let target = SCNVector3(centre.x + basis.forward.x, centre.y + basis.forward.y, centre.z + basis.forward.z)
+            cameraNode.look(at: target, up: SCNVector3(basis.up.x, basis.up.y, basis.up.z), localFront: SCNVector3(0, 0, -1))
+            let shot = renderer.snapshot(atTime: 0, with: size, antialiasingMode: .none)
+            let linear = try XCTUnwrap(RoomReflectionProbe.linearPixels(of: shot, size: RoomReflectionProbe.faceSize))
+            faces.append(Face(forward: basis.forward, up: basis.up, size: RoomReflectionProbe.faceSize, linear: linear))
+            attachImage(shot, name: "wave10-actual-input-face-\(index)")
+        }
+        let wasHidden = tableCopy?.isHidden
+        tableCopy?.isHidden = true
+        defer { if let wasHidden { tableCopy?.isHidden = wasHidden } }
+        cameraNode.look(at: SCNVector3(centre.x, centre.y - 1, centre.z), up: SCNVector3(0, 0, 1), localFront: SCNVector3(0, 0, -1))
+        let floorShot = renderer.snapshot(atTime: 0, with: size, antialiasingMode: .none)
+        let floorPixels = try XCTUnwrap(RoomReflectionProbe.linearPixels(of: floorShot, size: RoomReflectionProbe.faceSize))
+        attachImage(floorShot, name: "wave10-actual-input-floor")
+        return CompletedCapture(faces: faces, floorPixels: floorPixels)
+    }
+
+    /// Preserve original half bits. Explicit sourceLevel avoids the known nonzero-mip getBytes issue.
+    private func readHalfBits(_ texture: MTLTexture, mip: Int) throws -> [UInt16] {
+        XCTAssertEqual(texture.pixelFormat, .rgba16Float)
+        let width = max(1, texture.width >> mip), height = max(1, texture.height >> mip)
+        let rowBytes = ((width * 8 + 255) / 256) * 256
+        let buffer = try XCTUnwrap(texture.device.makeBuffer(length: rowBytes * height, options: .storageModeShared))
+        let queue = try XCTUnwrap(texture.device.makeCommandQueue())
+        let command = try XCTUnwrap(queue.makeCommandBuffer())
+        let blit = try XCTUnwrap(command.makeBlitCommandEncoder())
+        blit.copy(from: texture, sourceSlice: 0, sourceLevel: mip, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
+                  sourceSize: MTLSize(width: width, height: height, depth: 1), to: buffer, destinationOffset: 0,
+                  destinationBytesPerRow: rowBytes, destinationBytesPerImage: rowBytes * height)
+        blit.endEncoding(); command.commit(); command.waitUntilCompleted()
+        XCTAssertEqual(command.status, .completed)
+        XCTAssertNil(command.error)
+        guard command.status == .completed && command.error == nil else { throw ReadbackFailure.failedCommand }
+        let words = buffer.contents().bindMemory(to: UInt16.self, capacity: rowBytes * height / 2)
+        let result = (0..<height).flatMap { y in (0..<(width * 4)).map { x in words[y * rowBytes / 2 + x] } }
+        XCTAssertEqual(result.count, width * height * 4)
+        return result
+    }
+    private enum ReadbackFailure: Error { case failedCommand }
+
+    private func floatWords(_ values: [SIMD3<Float>]) -> [UInt32] {
+        values.flatMap { [$0.x.bitPattern, $0.y.bitPattern, $0.z.bitPattern] }
+    }
+    private func hash<T: FixedWidthInteger>(_ words: [T]) -> String {
+        let littleEndian = words.map(\.littleEndian)
+        let data = littleEndian.withUnsafeBytes { Data($0) }
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+    private func compareFloatBits(_ actual: [SIMD3<Float>], _ expected: [SIMD3<Float>], label: String) -> [String:Any] {
+        let a = floatWords(actual), b = floatWords(expected)
+        XCTAssertEqual(a.count, b.count, label)
+        var mismatches = 0, first = [[String:Any]]()
+        for (index, pair) in zip(a, b).enumerated() where pair.0 != pair.1 {
+            mismatches += 1
+            if first.count < 4 { first.append(["component":index,"actual":pair.0,"expected":pair.1]) }
+        }
+        XCTAssertEqual(mismatches, 0, "\(label); first differences=\(first)")
+        return ["label":label,"actualComponents":a.count,"expectedComponents":b.count,"differentComponents":mismatches,
+                "actualSHA256":hash(a),"expectedSHA256":hash(b),"firstDifferences":first]
+    }
+    private func compareHalfBits(_ actual: [UInt16], _ expected: [UInt16], label: String) -> [String:Any] {
+        XCTAssertEqual(actual.count, expected.count, label)
+        var mismatches = 0, first = [[String:Any]]()
+        for (index, pair) in zip(actual, expected).enumerated() where pair.0 != pair.1 {
+            mismatches += 1
+            if first.count < 4 { first.append(["component":index,"actual":pair.0,"expected":pair.1]) }
+        }
+        XCTAssertEqual(mismatches, 0, "\(label); first differences=\(first)")
+        return ["label":label,"actualComponents":actual.count,"expectedComponents":expected.count,"differentComponents":mismatches,
+                "actualSHA256":hash(actual),"expectedSHA256":hash(expected),"firstDifferences":first]
+    }
+    private func faceMetadata(_ faces: [Face]) -> [[String:Any]] {
+        faces.enumerated().map { index, face in
+            ["index":index,"size":face.size,"pixels":face.linear.count,"inputSHA256":hash(floatWords(face.linear)),
+             "forward":[face.forward.x,face.forward.y,face.forward.z],"up":[face.up.x,face.up.y,face.up.z]]
+        }
+    }
+    private func attachImage(_ image: UIImage, name: String) {
+        let item = XCTAttachment(image: image); item.name = name; item.lifetime = .keepAlways; add(item)
+    }
+    private func attachJSON(_ value: [String:Any], name: String) throws {
+        let item = XCTAttachment(data: try JSONSerialization.data(withJSONObject: value, options: [.prettyPrinted,.sortedKeys]), uniformTypeIdentifier: "public.json")
+        item.name = name; item.lifetime = .keepAlways; add(item)
+    }
+}
+
+// W21: remove identical SceneKit shader submissions; legacy install is frozen from SHA 43738f06e9a1a11c808dd465603356fe38cfbeb375afeb48def857e8acf1ea83.
+private final class W21ReflectionCountingMaterial: SCNMaterial {
+    var shaderWrites = 0
+    var bindingWrites: [String] = []
+    override var shaderModifiers: [SCNShaderModifierEntryPoint: String]? {
+        get { super.shaderModifiers }
+        set { shaderWrites += 1; super.shaderModifiers = newValue }
+    }
+    override func setValue(_ value: Any?, forKey key: String) {
+        bindingWrites.append(key); super.setValue(value, forKey: key)
+    }
+    func resetWrites() { shaderWrites = 0; bindingWrites = [] }
+}
+
+@MainActor
+final class RoomReflectionInstallWave21Tests: XCTestCase {
+    private func legacyInstall(_ probe: RoomReflectionProbe, on material: SCNMaterial, usesPrefilteredReflection: Bool? = nil) {
+        let property = probe.property, floorRadiance = probe.floorRadiance, irradianceSH = probe.irradianceSH
+        func prefiltered() -> PrefilteredReflection? { probe.prefiltered() }
+        if let source = material.shaderModifiers?[.surface],
+           (usesPrefilteredReflection ?? MobileReferenceLighting.specializedProfile.usesReflection) || source.contains("// v2SplitSum") {
+            if let filtered = prefiltered() {
+                material.shaderModifiers?[.surface] = MobileReferenceLighting.filteredBallShader(source)
+                filtered.install(on: material)
+            } else {
+                material.shaderModifiers?[.surface] = MobileReferenceLighting.referenceBallShader(source)
+            }
+        }
+        material.setValue(property, forKey: "roomReflection")
+        material.setValue(NSValue(scnVector3: SCNVector3(floorRadiance.x, floorRadiance.y, floorRadiance.z)), forKey: "roomFloor")
+        for (i, c) in irradianceSH.enumerated() {
+            material.setValue(NSValue(scnVector3: SCNVector3(c.x, c.y, c.z)), forKey: "roomSH\(i)")
+        }
+    }
+
+
+    private func probe(_ colour: SIMD3<Float>, device: MTLDevice) throws -> RoomReflectionProbe {
+        let sh = (0..<9).map { colour * (Float($0 + 1) / 20) }
+        return try XCTUnwrap(RoomReflectionProbe(linear: Array(repeating: colour, count: 16 * 8), width: 16, height: 8,
+            sh: sh, floorRadiance: colour / 10, style: nil, device: device))
+    }
+    private func material(probe: RoomReflectionProbe) -> W21ReflectionCountingMaterial {
+        let material = W21ReflectionCountingMaterial()
+        material.diffuse.contents = UIColor.white
+        let ball = SCNNode(geometry: SCNSphere(radius: CGFloat(BallPhysics.radius)))
+        ball.geometry?.materials = [material]
+        MobileReferenceLighting.applyBall(to: ball, exposureOffset: 0, probe: probe, profile: .reference)
+        material.resetWrites()
+        return material
+    }
+    private func assertBindings(_ old: W21ReflectionCountingMaterial, _ new: W21ReflectionCountingMaterial,
+                                probe: RoomReflectionProbe, filtered: Bool = true) throws {
+        XCTAssertEqual(old.shaderModifiers, new.shaderModifiers, "All shader entries must remain identical")
+        XCTAssertEqual(old.bindingWrites, new.bindingWrites, "Do not skip or reorder any binding")
+        let cloth = ClothColor.green.linearAlbedo
+        for m in [old, new] {
+            let value = try XCTUnwrap(m.value(forKey: "selectedClothAlbedo") as? NSValue).scnVector3Value
+            XCTAssertEqual([value.x.bitPattern, value.y.bitPattern, value.z.bitPattern], [cloth.x.bitPattern, cloth.y.bitPattern, cloth.z.bitPattern])
+        }
+        var properties = ["roomReflection": probe.property]
+        if filtered {
+            let f = try XCTUnwrap(probe.prefiltered())
+            properties["filteredRoom"] = f.environmentProperty; properties["reflectionResponse"] = f.responseProperty
+        }
+        for (key, expected) in properties {
+            XCTAssertTrue((old.value(forKey: key) as? SCNMaterialProperty) === expected)
+            XCTAssertTrue((new.value(forKey: key) as? SCNMaterialProperty) === expected)
+            XCTAssertTrue(((old.value(forKey: key) as? SCNMaterialProperty)?.contents as AnyObject?) === (expected.contents as AnyObject?))
+            XCTAssertTrue(((new.value(forKey: key) as? SCNMaterialProperty)?.contents as AnyObject?) === (expected.contents as AnyObject?))
+        }
+        for (key, value) in [("roomFloor", probe.floorRadiance)] + probe.irradianceSH.enumerated().map({ ("roomSH\($0.offset)", $0.element) }) {
+            let expected = [value.x.bitPattern, value.y.bitPattern, value.z.bitPattern]
+            for m in [old, new] {
+                let actual = try XCTUnwrap(m.value(forKey: key) as? NSValue).scnVector3Value
+                XCTAssertEqual([actual.x.bitPattern, actual.y.bitPattern, actual.z.bitPattern], expected, key)
+            }
+        }
+    }
+    private func attach(_ value: [String: Any], name: String) throws {
+        let attachment = XCTAttachment(data: try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]), uniformTypeIdentifier: "public.json")
+        attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
+    }
+
+    func testInstallPreservesBindingsAndSkipsOnlyIdenticalShaderWrites() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let a = try probe(SIMD3(0.15, 0.25, 0.7), device: device), b = try probe(SIMD3(3, 0.03, 0.01), device: device)
+        _ = try XCTUnwrap(a.prefiltered()); _ = try XCTUnwrap(b.prefiltered())
+        let old = material(probe: a), new = material(probe: a)
+        var allEntries = try XCTUnwrap(old.shaderModifiers)
+        allEntries[.geometry] = "#pragma body\n_geometry.position.xyz += float3(0.0);"
+        allEntries[.lightingModel] = "#pragma body\n"
+        allEntries[.fragment] = "#pragma body\n_output.color += float4(0.0);"
+        old.shaderModifiers = allEntries; new.shaderModifiers = allEntries
+        var steps: [[String: Any]] = []
+        for (label, next, expected) in [("initial", a, 1), ("repeat", a, 0), ("changed-probe", b, 0)] {
+            old.resetWrites(); new.resetWrites()
+            legacyInstall(next, on: old, usesPrefilteredReflection: true)
+            next.install(on: new, usesPrefilteredReflection: true)
+            XCTAssertEqual(old.shaderWrites, 1); XCTAssertEqual(new.shaderWrites, expected)
+            try assertBindings(old, new, probe: next)
+            XCTAssertEqual(new.bindingWrites.count, 13)
+            steps.append(["step": label, "legacyShaderWrites": old.shaderWrites, "candidateShaderWrites": new.shaderWrites,
+                          "bindingWrites": new.bindingWrites])
+        }
+        // Real source replacement must still reinstall the filtered shader, even on an existing material.
+        old.shaderModifiers = allEntries; new.shaderModifiers = allEntries
+        old.resetWrites(); new.resetWrites()
+        legacyInstall(b, on: old, usesPrefilteredReflection: true); b.install(on: new, usesPrefilteredReflection: true)
+        XCTAssertEqual(old.shaderWrites, 1); XCTAssertEqual(new.shaderWrites, 1)
+        try assertBindings(old, new, probe: b)
+        for source in [nil, "#pragma body\n_surface.diffuse = float4(1.0);"] as [String?] {
+            old.shaderModifiers = source.map { [.surface: $0] }; new.shaderModifiers = old.shaderModifiers
+            old.resetWrites(); new.resetWrites()
+            legacyInstall(a, on: old, usesPrefilteredReflection: true); a.install(on: new, usesPrefilteredReflection: true)
+            XCTAssertEqual(old.shaderWrites, source == nil ? 0 : 1); XCTAssertEqual(new.shaderWrites, 0)
+            try assertBindings(old, new, probe: a, filtered: source != nil)
+        }
+        old.shaderModifiers = allEntries; new.shaderModifiers = allEntries
+        old.resetWrites(); new.resetWrites()
+        legacyInstall(a, on: old, usesPrefilteredReflection: false); a.install(on: new, usesPrefilteredReflection: false)
+        XCTAssertEqual(old.shaderWrites, 0); XCTAssertEqual(new.shaderWrites, 0)
+        try assertBindings(old, new, probe: a, filtered: false)
+
+        // Fixed warm material-binding scope; preparation and first conversion are outside this timer.
+        let oldBatch = (0..<16).map { _ in material(probe: a) }, newBatch = (0..<16).map { _ in material(probe: a) }
+        for m in oldBatch { legacyInstall(a, on: m, usesPrefilteredReflection: true) }
+        for m in newBatch { a.install(on: m, usesPrefilteredReflection: true) }
+        var raw: [[String: Any]] = []
+        defer { do { try attach(["steps": steps, "rawPairs": raw, "materialsPerArm": 16, "pairs": 10,
+            "device": device.name, "registryID": String(device.registryID), "supports32BitFloatFiltering": device.supports32BitFloatFiltering,
+            "scope": "Prepared 16x8 probes and already-filtered real materials; full warm install with string transformation/comparison and all binding costs. No GPU render in timed arms, no speed threshold, no FPS conclusion.",
+            "oracleSHA256": "43738f06e9a1a11c808dd465603356fe38cfbeb375afeb48def857e8acf1ea83"], name: "wave21-reflection-install") } catch { XCTFail("Attachment: \(error)") } }
+        for pair in 0..<10 {
+            let next = pair.isMultiple(of: 2) ? b : a
+            oldBatch.forEach { $0.resetWrites() }; newBatch.forEach { $0.resetWrites() }
+            var oldTime = 0.0, newTime = 0.0
+            for candidate in pair.isMultiple(of: 2) ? [false, true] : [true, false] {
+                let start = CACurrentMediaTime()
+                if candidate { for m in newBatch { next.install(on: m, usesPrefilteredReflection: true) } }
+                else { for m in oldBatch { legacyInstall(next, on: m, usesPrefilteredReflection: true) } }
+                let elapsed = CACurrentMediaTime() - start
+                if candidate { newTime = elapsed } else { oldTime = elapsed }
+            }
+            let oldWrites = oldBatch.reduce(0) { $0 + $1.shaderWrites }, newWrites = newBatch.reduce(0) { $0 + $1.shaderWrites }
+            raw.append(["pair": pair, "order": pair.isMultiple(of: 2) ? "old-new" : "new-old", "legacySeconds": oldTime,
+                        "candidateSeconds": newTime, "legacyShaderWrites": oldWrites, "candidateShaderWrites": newWrites])
+            XCTAssertEqual(oldWrites, 16); XCTAssertEqual(newWrites, 0)
+            for i in 0..<16 { try assertBindings(oldBatch[i], newBatch[i], probe: next) }
+        }
+    }
+
+    func testRepeatedInstallAndProbeChangeKeepRenderedRGBAIdentical() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let a = try probe(SIMD3(0.15, 0.25, 0.7), device: device), b = try probe(SIMD3(3, 0.03, 0.01), device: device)
+        let old = material(probe: a), new = material(probe: a)
+        let scene = SCNScene(); scene.background.contents = UIColor(white: 0.04, alpha: 1)
+        let sphere = SCNSphere(radius: CGFloat(BallPhysics.radius)); sphere.segmentCount = 48
+        let ball = SCNNode(geometry: sphere); ball.position = SCNVector3(0, BTTablePhysics.surfaceY + BallPhysics.radius, 0)
+        scene.rootNode.addChildNode(ball)
+        let camera = SCNNode(); camera.camera = SCNCamera(); camera.camera?.zNear = 0.01; camera.camera?.zFar = 10
+        camera.camera?.fieldOfView = 38; camera.camera?.wantsHDR = false
+        camera.position = ball.position + SCNVector3(0.10, 0.06, 0.12); camera.look(at: ball.position)
+        scene.rootNode.addChildNode(camera)
+        let renderer = SCNRenderer(device: device, options: nil)
+        renderer.scene = scene; renderer.pointOfView = camera; renderer.autoenablesDefaultLighting = false; renderer.isJitteringEnabled = false
+        func render(_ material: SCNMaterial, label: String) throws -> Data {
+            sphere.materials = [material]; SCNTransaction.flush()
+            let size = CGSize(width: 160, height: 160)
+            _ = renderer.snapshot(atTime: 0, with: size, antialiasingMode: .none)
+            let image = renderer.snapshot(atTime: 0, with: size, antialiasingMode: .none)
+            let attachment = XCTAttachment(image: image); attachment.name = label; attachment.lifetime = .keepAlways; add(attachment)
+            let cg = try XCTUnwrap(image.cgImage)
+            var bytes = [UInt8](repeating: 0, count: 160 * 160 * 4)
+            try bytes.withUnsafeMutableBytes { raw in
+                let context = try XCTUnwrap(CGContext(data: raw.baseAddress, width: 160, height: 160, bitsPerComponent: 8,
+                    bytesPerRow: 160 * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                context.draw(cg, in: CGRect(x: 0, y: 0, width: 160, height: 160))
+            }
+            return Data(bytes)
+        }
+        var first: Data?, final: Data?, hashes: [[String: Any]] = []
+        for (label, next) in [("initial", a), ("repeat", a), ("changed-probe", b)] {
+            legacyInstall(next, on: old, usesPrefilteredReflection: true); next.install(on: new, usesPrefilteredReflection: true)
+            let expected = try render(old, label: "wave21-legacy-\(label)")
+            let actual = try render(new, label: "wave21-candidate-\(label)")
+            XCTAssertEqual(actual, expected, "Strict all-RGBA byte equality for \(label)")
+            if label == "initial" { first = actual }; if label == "changed-probe" { final = actual }
+            hashes.append(["step": label, "bytes": actual.count, "differentBytes": zip(expected, actual).filter { $0.0 != $0.1 }.count,
+                "legacySHA256": SHA256.hash(data: expected).map { String(format: "%02x", $0) }.joined(),
+                "candidateSHA256": SHA256.hash(data: actual).map { String(format: "%02x", $0) }.joined()])
+        }
+        XCTAssertNotEqual(try XCTUnwrap(first), try XCTUnwrap(final), "Changed probe must visibly reach the actual shader")
+        legacyInstall(a, on: old, usesPrefilteredReflection: true); a.install(on: new, usesPrefilteredReflection: true)
+        let restoredOld = try render(old, label: "wave21-legacy-restored"), restored = try render(new, label: "wave21-candidate-restored")
+        XCTAssertEqual(restoredOld, restored); XCTAssertEqual(restored, try XCTUnwrap(first))
+        try attach(["device": device.name, "registryID": String(device.registryID), "frames": hashes, "rgbaSize": [160, 160],
+            "scope": "One deterministic sphere at actual ball radius/height, actual shared production ball surface and same renderer. Probe-change positive control restored. No table/room screenshot matrix, GPU timing or device-performance claim."], name: "wave21-reflection-rgba")
+    }
+}
+
+extension RoomReflectionInstallWave21Tests {
+    func testNondefaultClothSurvivesRepeatedAndChangedProbeInstall() throws {
+        continueAfterFailure = true
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let a = try probe(SIMD3(0.15, 0.25, 0.7), device: device), b = try probe(SIMD3(3, 0.03, 0.01), device: device)
+        let old = material(probe: a), new = material(probe: a)
+        // Complete the first real conversion before setting the nondefault uniform.
+        legacyInstall(a, on: old, usesPrefilteredReflection: true); a.install(on: new, usesPrefilteredReflection: true)
+        func vectorBits(_ material: SCNMaterial, _ key: String) -> [UInt32]? {
+            guard let value = material.value(forKey: key) as? NSValue else { return nil }
+            let v = value.scnVector3Value; return [v.x.bitPattern, v.y.bitPattern, v.z.bitPattern]
+        }
+        let burgundy = ClothColor.burgundy.linearAlbedo
+        let burgundyBits = [burgundy.x.bitPattern, burgundy.y.bitPattern, burgundy.z.bitPattern]
+        let green = ClothColor.green.linearAlbedo
+        XCTAssertNotEqual(burgundyBits, [green.x.bitPattern, green.y.bitPattern, green.z.bitPattern])
+        for material in [old, new] {
+            let node = SCNNode(geometry: SCNSphere(radius: CGFloat(BallPhysics.radius)))
+            node.geometry?.materials = [material]
+            // Two real API calls cross the existing equal-colour submission guard.
+            MobileReferenceLighting.applyClothBounce(.green, to: node)
+            MobileReferenceLighting.applyClothBounce(.burgundy, to: node)
+            XCTAssertEqual(vectorBits(material, "selectedClothAlbedo"), burgundyBits, "Nondefault precondition before repeated install")
+        }
+        let scene = SCNScene(); scene.background.contents = UIColor(white: 0.04, alpha: 1)
+        let sphere = SCNSphere(radius: CGFloat(BallPhysics.radius)); sphere.segmentCount = 48
+        let ball = SCNNode(geometry: sphere); ball.position = SCNVector3(0, BTTablePhysics.surfaceY + BallPhysics.radius, 0)
+        scene.rootNode.addChildNode(ball)
+        let camera = SCNNode(); camera.camera = SCNCamera(); camera.camera?.zNear = 0.01; camera.camera?.zFar = 10
+        camera.camera?.fieldOfView = 38; camera.camera?.wantsHDR = false
+        camera.position = ball.position + SCNVector3(0.10, 0.06, 0.12); camera.look(at: ball.position)
+        scene.rootNode.addChildNode(camera)
+        let renderer = SCNRenderer(device: device, options: nil)
+        renderer.scene = scene; renderer.pointOfView = camera; renderer.autoenablesDefaultLighting = false; renderer.isJitteringEnabled = false
+        func render(_ material: SCNMaterial, _ label: String) throws -> Data {
+            sphere.materials = [material]; SCNTransaction.flush()
+            let size = CGSize(width: 160, height: 160)
+            _ = renderer.snapshot(atTime: 0, with: size, antialiasingMode: .none)
+            let image = renderer.snapshot(atTime: 0, with: size, antialiasingMode: .none)
+            let item = XCTAttachment(image: image); item.name = "wave21-nondefault-\(label)"; item.lifetime = .keepAlways; add(item)
+            let cg = try XCTUnwrap(image.cgImage)
+            var bytes = [UInt8](repeating: 0, count: 160 * 160 * 4)
+            try bytes.withUnsafeMutableBytes { raw in
+                let context = try XCTUnwrap(CGContext(data: raw.baseAddress, width: 160, height: 160, bitsPerComponent: 8,
+                    bytesPerRow: 160 * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                context.draw(cg, in: CGRect(x: 0, y: 0, width: 160, height: 160))
+            }
+            return Data(bytes)
+        }
+        var frames: [[String: Any]] = []
+        defer { do { try attach(["frames": frames, "preBindClothBits": burgundyBits, "device": device.name,
+            "scope": "Only the new nondefault-uniform gap; no timing and no rerun of the two original selectors. Post-install values compare against actual frozen legacy behavior, not an assumption that setters retain or reset uniforms."], name: "wave21-nondefault-cloth") } catch { XCTFail("Attachment: \(error)") } }
+        let beforeOld = try render(old, "before-legacy"), beforeNew = try render(new, "before-candidate")
+        XCTAssertEqual(beforeOld, beforeNew)
+        XCTAssertEqual(vectorBits(old, "selectedClothAlbedo"), burgundyBits, "Nondefault immediately before repeated install")
+        XCTAssertEqual(vectorBits(new, "selectedClothAlbedo"), burgundyBits, "Nondefault immediately before repeated install")
+        var repeatedOld: Data?, repeatedNew: Data?
+        for (label, next) in [("repeat", a), ("changed-probe", b), ("restored-probe", a)] {
+            old.resetWrites(); new.resetWrites()
+            legacyInstall(next, on: old, usesPrefilteredReflection: true); next.install(on: new, usesPrefilteredReflection: true)
+            XCTAssertEqual(old.shaderModifiers, new.shaderModifiers)
+            XCTAssertEqual(old.bindingWrites, new.bindingWrites)
+            XCTAssertEqual(old.shaderWrites, 1); XCTAssertEqual(new.shaderWrites, 0)
+            let filtered = try XCTUnwrap(next.prefiltered())
+            for (key, expected) in ["roomReflection": next.property, "filteredRoom": filtered.environmentProperty, "reflectionResponse": filtered.responseProperty] {
+                for material in [old, new] {
+                    let actual = try XCTUnwrap(material.value(forKey: key) as? SCNMaterialProperty)
+                    XCTAssertTrue(actual === expected)
+                    XCTAssertTrue((actual.contents as AnyObject?) === (expected.contents as AnyObject?))
+                }
+            }
+            var uniforms: [String: Any] = [:]
+            for key in ["selectedClothAlbedo", "roomFloor"] + (0..<9).map({ "roomSH\($0)" }) {
+                let oldBits = vectorBits(old, key), newBits = vectorBits(new, key)
+                XCTAssertEqual(oldBits, newBits, "Actual legacy vs candidate after \(label): \(key)")
+                uniforms[key] = ["legacy": oldBits.map { $0 as Any } ?? NSNull(), "candidate": newBits.map { $0 as Any } ?? NSNull()]
+            }
+            let expected = try render(old, "\(label)-legacy"), actual = try render(new, "\(label)-candidate")
+            XCTAssertEqual(expected, actual, "All RGBA bytes must match actual legacy behavior")
+            frames.append(["step": label, "uniforms": uniforms, "legacyShaderWrites": old.shaderWrites, "candidateShaderWrites": new.shaderWrites,
+                "differentBytes": zip(expected, actual).filter { $0.0 != $0.1 }.count,
+                "legacySHA256": SHA256.hash(data: expected).map { String(format: "%02x", $0) }.joined(),
+                "candidateSHA256": SHA256.hash(data: actual).map { String(format: "%02x", $0) }.joined()])
+            if label == "repeat" { repeatedOld = expected; repeatedNew = actual }
+            if label == "changed-probe" {
+                XCTAssertNotEqual(expected, try XCTUnwrap(repeatedOld), "Legacy probe-change positive control")
+                XCTAssertNotEqual(actual, try XCTUnwrap(repeatedNew), "Candidate probe-change positive control")
+            }
+            if label == "restored-probe" {
+                XCTAssertEqual(expected, try XCTUnwrap(repeatedOld)); XCTAssertEqual(actual, try XCTUnwrap(repeatedNew))
+            }
+        }
+    }
+}

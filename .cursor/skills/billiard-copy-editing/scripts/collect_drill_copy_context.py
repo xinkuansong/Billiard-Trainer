@@ -11,9 +11,10 @@ from typing import Any, Iterator
 
 
 REPO = Path(__file__).resolve().parents[4]
-DRILL_ROOT = REPO / "QiuJi" / "Resources" / "Drills"
-MASTER_ROOT = REPO / "QiuJi" / "Resources" / "DrillTutorials"
-PUBLISH_ROOT = REPO / "QiuJi" / "Resources" / "TutorialFigures"
+RESOURCES = REPO / "CuePhys" / "Resources"
+DRILL_ROOT = RESOURCES / "Drills"
+MASTER_ROOT = RESOURCES / "DrillTutorials"
+PUBLISH_ROOT = RESOURCES / "TutorialFigures"
 SEQUENCE_ROOT = REPO / "content" / "position_play" / "sequences"
 PROFILE_ROOT = REPO / "content" / "drill_profiles"
 INTENT_TABLE = REPO / "docs" / "research" / "20260819-动作库球形训练意图.md"

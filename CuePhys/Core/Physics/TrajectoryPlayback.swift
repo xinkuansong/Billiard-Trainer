@@ -366,7 +366,7 @@ final class TrajectoryPlayback {
     private let frameWrites: FrameWrites?
 
     init(recorder: TrajectoryRecorder, surfaceY: Float, railInventory: PocketRailInventory? = nil,
-         cancellableFrameWrites: Bool = false) {
+         cancellableFrameWrites: Bool = false, preparePocketTails: Bool = true) {
         self.recorder = recorder
         self.surfaceY = surfaceY
         self.railInventory = railInventory
@@ -377,7 +377,9 @@ final class TrajectoryPlayback {
         // A solver / preview playback (no inventory) may already have laid the tails out at
         // the end stop; a scene playback re-lays them against the real rail occupancy.
         self.railShot = railInventory?.beginShot(recorder: recorder)
-        if railInventory == nil { PocketNetPresentation.attach(to: recorder) }
+        // Direct-shot candidate selection may already have attempted this step.
+        // Skipping it also preserves the original single attempt on failure.
+        if railInventory == nil && preparePocketTails { PocketNetPresentation.attach(to: recorder) }
         
         var sorted: [String: [BallFrame]] = [:]
         for (name, frames) in recorder.framesByBallName {
@@ -508,6 +510,64 @@ final class TrajectoryPlayback {
         )
     }
     
+    /// Position-only consumer for prediction polylines. Keep stateAt's query
+    /// precedence and motion arithmetic; playback still consumes the full state.
+    func positionAt(ballName: String, time: Float) -> SCNVector3? {
+        if let spatial = recorder.spatialStateAt(ballName: ballName, time: Double(time)) {
+            return SCNVector3(Float(spatial.position.x), Float(spatial.position.y), Float(spatial.position.z))
+        }
+        guard let frames = sortedFrames[ballName], !frames.isEmpty else { return nil }
+        let t = max(0, time)
+        if frames.count == 1 {
+            let f = frames[0]
+            return SCNVector3(f.position.x, surfaceY, f.position.z)
+        }
+        if t <= frames[0].time {
+            let f = frames[0]
+            return SCNVector3(f.position.x, surfaceY, f.position.z)
+        }
+        let idx = binarySearchFloor(frames: frames, time: t)
+        let baseFrame = frames[idx]
+        if baseFrame.state == .pocketed || baseFrame.state == .stationary {
+            return SCNVector3(baseFrame.position.x, surfaceY, baseFrame.position.z)
+        }
+        let dt = t - baseFrame.time
+        let maxDt: Float
+        if idx + 1 < frames.count {
+            maxDt = frames[idx + 1].time - baseFrame.time
+        } else {
+            maxDt = dt
+        }
+        let clampedDt = min(dt, maxDt)
+        let angularVel3 = Self.omega(baseFrame)
+        let position: SCNVector3
+        switch baseFrame.state {
+        case .sliding:
+            position = AnalyticalMotion.evolveSliding(
+                position: baseFrame.position,
+                velocity: baseFrame.velocity,
+                angularVelocity: angularVel3,
+                dt: clampedDt
+            ).position
+        case .rolling:
+            position = AnalyticalMotion.evolveRolling(
+                position: baseFrame.position,
+                velocity: baseFrame.velocity,
+                angularVelocity: angularVel3,
+                dt: clampedDt
+            ).position
+        case .spinning:
+            position = AnalyticalMotion.evolveSpinning(
+                position: baseFrame.position,
+                angularVelocity: angularVel3,
+                dt: clampedDt
+            ).position
+        case .stationary, .pocketed:
+            position = baseFrame.position
+        }
+        return SCNVector3(position.x, surfaceY, position.z)
+    }
+
     /// 帧内角速度取三分量（`SCNVector4` 的 `w` 位在记录侧未使用）。
     private static func omega(_ frame: BallFrame) -> SCNVector3 {
         SCNVector3(frame.angularVelocity.x, frame.angularVelocity.y, frame.angularVelocity.z)

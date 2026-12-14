@@ -1,10 +1,226 @@
 import XCTest
 import SwiftData
+import SwiftUI
+import UIKit
+import UserNotifications
 @testable import CuePhys
 
 @MainActor
 class TrainingUtilitiesTests: XCTestCase {
     func makeTestContainer() throws -> ModelContainer { ModelContainerFactory.makeInMemoryContainer() }
+
+    func testLocalJournalSnapshotsMatchOriginalFiltersAndPreserveDirtyFields() throws {
+        let container = try makeTestContainer()
+        let context = ModelContext(container); context.autosaveEnabled = false
+        let owner = "guest:d1-journal", other = "guest:d1-other"
+        let now = Date(), calendar = Calendar.current
+        let records = (0..<8).map { index -> TrainingSession in
+            let session = TrainingSession(ownerKey: index == 7 ? other : owner)
+            context.insert(session)
+            session.date = calendar.date(byAdding: .minute, value: -index, to: now)!
+            session.note = index.isMultiple(of: 2) ? "1. \n2. " : "第\(index)次 English 重心"
+            session.sourceTitleSnapshot = " 标题 \(index) "
+            session.sourceKind = index == 0 ? nil : "template"
+            session.sourceId = UUID().uuidString
+            session.sourcePayloadVersion = 1; session.sourcePayloadSnapshot = Data([UInt8(index), 255])
+            let entry = DrillEntry(drillId: "d1-\(index)", drillNameZh: "动作\(index)", note: index == 0 ? "保留重心" : "1. ", criteriaText: "冻结标准")
+            context.insert(entry); entry.session = session
+            return session
+        }
+        records[6].date = calendar.date(byAdding: .day, value: -1000, to: now)!
+        try context.save()
+        // Uncommitted changes and a relationship move must remain the visible truth.
+        records[0].totalDurationMinutes = 999
+        records[1].note = "未保存 English 重心"
+        records[2].sourceKind = nil; records[2].planId = UUID().uuidString
+        let moved = try XCTUnwrap(records[0].drillEntries.first)
+        moved.session = records[1]
+        let input = records.filter { $0.ownerKey == owner && $0.kind == "drill" }.sorted { $0.date > $1.date }
+        let before = records.map(journalFingerprint)
+        let generation = TrainingReadCommit.generation(in: container)
+
+        // The old expression is retained as an oracle, independent of the new helper.
+        func originalVisible(_ search: String, premium: Bool) -> [TrainingSession] {
+            input.filter { session in
+                HistoryAccessController.isAccessible(session, isPremium: premium)
+                && TrainingJournalText.hasNotes(session)
+                && (search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+                    ([session.note, TrainingJournalText.title(session)] + session.drillEntries.flatMap { [$0.note, $0.drillNameZh] })
+                    .contains { $0.localizedCaseInsensitiveContains(search.trimmingCharacters(in: .whitespacesAndNewlines)) })
+            }
+        }
+        for premium in [false, true] {
+            for search in ["", "  \n", " english ", "重心", "动作", "不存在"] {
+                let expected = originalVisible(search, premium: premium)
+                let actual = TrainingJournalText.visibleSessions(input, search: search, isPremium: premium)
+                XCTAssertEqual(actual.map(journalFingerprint), expected.map(journalFingerprint))
+                let actualDays = TrainingJournalText.days(actual, calendar: calendar)
+                let expectedDays = TrainingJournalText.days(expected, calendar: calendar)
+                XCTAssertEqual(actualDays.map(\.date), expectedDays.map(\.date))
+                XCTAssertEqual(actualDays.map { $0.sessions.map(journalFingerprint) }, expectedDays.map { $0.sessions.map(journalFingerprint) })
+            }
+        }
+        let retained: Set<UUID> = [records[0].id]
+        let expectedDay = input.filter {
+            calendar.isDate($0.reportingDate, inSameDayAs: now)
+            && HistoryAccessController.isAccessible($0, isPremium: true)
+            && (TrainingJournalText.hasNotes($0) || retained.contains($0.id))
+        }.sorted { $0.reportingDate > $1.reportingDate }
+        let actualDay = TrainingJournalText.dayRecords(input, day: now, isPremium: true, retainedIDs: retained, calendar: calendar)
+        XCTAssertEqual(actualDay.map(journalFingerprint), expectedDay.map(journalFingerprint))
+        let drafts = TrainingJournalText.editingDrafts(actualDay)
+        for record in actualDay {
+            XCTAssertEqual(drafts[record.id]?.sessionID, record.id)
+            XCTAssertEqual(drafts[record.id]?.note, record.note)
+            XCTAssertEqual(drafts[record.id]?.entryNotes, Dictionary(uniqueKeysWithValues: record.drillEntries.map { ($0.id, $0.note) }))
+        }
+        XCTAssertEqual(records.map(journalFingerprint), before)
+        XCTAssertTrue(context.hasChanges)
+        XCTAssertEqual(TrainingReadCommit.generation(in: container), generation)
+        let beforeReader = ModelContext(container)
+        let storedBefore = try XCTUnwrap(beforeReader.fetch(FetchDescriptor<TrainingSession>()).first { $0.id == records[0].id })
+        XCTAssertEqual(storedBefore.totalDurationMinutes, 0)
+        try context.save()
+        let afterReader = ModelContext(container)
+        let storedAfter = try XCTUnwrap(afterReader.fetch(FetchDescriptor<TrainingSession>()).first { $0.id == records[0].id })
+        XCTAssertEqual(storedAfter.totalDurationMinutes, 999)
+    }
+
+    func testTemplateCountsKeepInvalidIDsLegacyFallbackAndDirtyInputs() throws {
+        let container = try makeTestContainer()
+        let context = ModelContext(container)
+        defer { withExtendedLifetime(container) { } }
+        context.autosaveEnabled = false
+        let owner = "guest:d1-template", templateID = UUID()
+        let records = (0..<7).map { index -> TrainingSession in
+            let record = TrainingSession(ownerKey: index == 5 ? "guest:foreign" : owner)
+            context.insert(record)
+            record.planId = templateID.uuidString
+            record.sourceKind = index == 0 ? nil : TodayScheduleSourceKind.template
+            record.sourceId = templateID.uuidString
+            if index != 4 {
+                let entry = DrillEntry(drillId: "d1", drillNameZh: "动作")
+                context.insert(entry); entry.session = record
+            }
+            return record
+        }
+        records[2].sourceId = "invalid-uuid"
+        records[3].kind = TrainingSessionKind.tool
+        records[6].sourceKind = "official"
+        try context.save()
+        let input = records + [records[0]]
+        XCTAssertEqual(TemplatePracticeCounts.make(sessions: input, ownerKey: owner), [templateID: 2])
+        records[1].sourceId = "unsaved-invalid-uuid"
+        records[1].totalDurationMinutes = 999
+        let before = records.map(journalFingerprint)
+        // Each old card read the same helper. Sharing that dictionary must retain
+        // the original per-card output and plan order, including zero-count cards.
+        let orderedPlans = [UUID(), templateID, UUID()]
+        let original = orderedPlans.map { TemplatePracticeCounts.make(sessions: input, ownerKey: owner)[$0, default: 0] }
+        let once = TemplatePracticeCounts.make(sessions: input, ownerKey: owner)
+        XCTAssertEqual(orderedPlans.map { once[$0, default: 0] }, original)
+        XCTAssertEqual(original, [0, 1, 0])
+        XCTAssertEqual(records.map(journalFingerprint), before)
+        XCTAssertTrue(context.hasChanges)
+    }
+
+    /// Covers every stored scalar in the session plus the entry fields consumed by
+    /// these views; array ordering, identity and relationship owner are compared too.
+    private func journalFingerprint(_ session: TrainingSession) -> [String] {
+        var result = [session.ownerKey, session.id.uuidString, String(session.date.timeIntervalSinceReferenceDate),
+                      String(session.reportingDate.timeIntervalSinceReferenceDate), session.ballType,
+                      String(session.totalDurationMinutes), session.note, session.kind]
+        result += [session.planId, session.scheduleItemId?.uuidString, session.sourceKind, session.sourceId,
+                   session.sourceParentId, session.sourceTitleSnapshot, session.sourceSubtitleSnapshot,
+                   session.sourcePayloadVersion.map(String.init), session.sourcePayloadSnapshot?.base64EncodedString(),
+                   session.progressRole, session.lessonId].map { String(reflecting: $0) }
+        for entry in session.drillEntries {
+            result += [entry.id.uuidString, entry.drillId, entry.drillNameZh, String(entry.orderIndex), entry.note,
+                       entry.criteriaText, String(reflecting: entry.session?.id), String(reflecting: entry.sets.map(\.id))]
+        }
+        return result
+    }
+
+    #if DEBUG
+    func testActualPageContentEvaluationsAggregateOncePerScope() async throws {
+        let container = try makeTestContainer(), context = container.mainContext
+        context.autosaveEnabled = false
+        let owner = "guest:d1-host", foreignOwner = "guest:d1-host-other", now = Date()
+        let plans = (0..<8).map { index -> CustomPlan in
+            let plan = CustomPlan(name: "局部快照 \(index)", sessionsPerWeek: 3, ownerKey: owner)
+            context.insert(plan); return plan
+        }
+        for index in 0..<12 {
+            let session = TrainingSession(ownerKey: index == 11 ? foreignOwner : owner)
+            session.date = now.addingTimeInterval(Double(-index * 60)); session.note = "第 \(index) 次心得"
+            session.sourceKind = "template"; session.sourceId = plans[index % plans.count].id.uuidString
+            context.insert(session)
+            let entry = DrillEntry(drillId: "d1-host", drillNameZh: "真实宿主动作", note: "保持停顿")
+            context.insert(entry); entry.session = session
+        }
+        try context.save()
+        let subscription = SubscriptionManager(entitlementLoader: { [] }, listenForUpdates: false, useDebugOverrides: false)
+        let router = AppRouter()
+        let planProbe = TrainingDerivedWorkProbe()
+        try await assertHostedWork(NavigationStack { PlanListView(ownerKey: owner) }
+            .environmentObject(subscription).environment(router).modelContainer(container)
+            .environment(\.trainingDerivedWorkProbe, planProbe), probe: planProbe,
+            scope: "planList.customPlans", operations: ["templateCounts"], expectedInputs: 11)
+
+        let notesProbe = TrainingDerivedWorkProbe()
+        try await assertHostedWork(NavigationStack { TrainingNotesView(ownerKey: owner) }
+            .environmentObject(subscription).modelContainer(container)
+            .environment(\.trainingDerivedWorkProbe, notesProbe), probe: notesProbe,
+            scope: "journal.list", operations: ["journalVisible"], expectedInputs: 11)
+
+        let detailProbe = TrainingDerivedWorkProbe()
+        try await assertHostedWork(NavigationStack { TrainingNotesView.detailForDiagnostics(ownerKey: owner, day: now) }
+            .environmentObject(subscription).modelContainer(container)
+            .environment(\.trainingDerivedWorkProbe, detailProbe), probe: detailProbe,
+            scope: "journal.detail", operations: ["journalRecords"], expectedInputs: 11)
+
+        let suite = "D1-goal-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let profile = OwnerProfileStore(ownerKey: owner, defaults: defaults)
+        let auth = AuthState(credentials: D1EmptyCredentials(), defaults: defaults, ownerContext: CurrentOwnerContext(defaults: defaults))
+        let goalProbe = TrainingDerivedWorkProbe()
+        try await assertHostedWork(NavigationStack { TrainingGoalView(ownerKey: owner, profile: profile) }
+            .environmentObject(auth).modelContainer(container)
+            .environment(\.trainingDerivedWorkProbe, goalProbe), probe: goalProbe,
+            scope: "goal.progress", operations: ["goalWeekDays", "goalMonthDays"], expectedInputs: 11)
+    }
+
+    private func assertHostedWork<Content: View>(_ content: Content, probe: TrainingDerivedWorkProbe,
+                                                 scope: String, operations: [String], expectedInputs: Int) async throws {
+        let host = UIHostingController(rootView: content)
+        let window = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).first(where: \.isKeyWindow))
+        host.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        window.addSubview(host.view)
+        defer { host.view.removeFromSuperview() }
+        host.view.layoutIfNeeded()
+        for _ in 0..<300 {
+            if probe.scopes.contains(where: { $0.name == scope && ($0.inputs[operations[0]] ?? 0) >= expectedInputs }) { break }
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        let actual = probe.scopes.filter { $0.name == scope && ($0.inputs[operations[0]] ?? 0) > 0 }
+        XCTAssertFalse(actual.isEmpty, "The actual page must execute its aggregate on the owned Query")
+        for evaluation in actual {
+            for operation in operations {
+                XCTAssertEqual(evaluation.calls[operation], 1, "\(scope) evaluation \(evaluation.id)")
+                XCTAssertEqual(evaluation.inputs[operation], expectedInputs)
+            }
+        }
+        let attachment = XCTAttachment(data: try JSONEncoder().encode(probe.scopes), uniformTypeIdentifier: "public.json")
+        attachment.name = "D1-actual-content-" + scope; attachment.lifetime = .keepAlways; add(attachment)
+    }
+
+    private struct D1EmptyCredentials: AuthCredentialStore {
+        var hasRefreshToken: Bool { false }
+        func clearAll() { }
+    }
+    #endif
 
     private func assertThrowsAsync(file: StaticString = #filePath, line: UInt = #line,
                                    _ action: () async throws -> Void) async {
@@ -238,9 +454,166 @@ class TrainingUtilitiesTests: XCTestCase {
         XCTAssertTrue(TrainingJournalText.hasNotes(a)); XCTAssertEqual(a.note, "1. ")
     }
 
+    func testWeeklyReminderLocalizedRequestsKeepIdentityAndTiming() async throws {
+        let brand = AppMetadata.displayName
+        var cases: [(CueLanguage, String, String)] = [
+            (.simplified, "今天练一会儿球吧", "打开 \(brand)，继续完成你的每周训练目标。")
+        ]
+        #if DEBUG
+        cases += [
+            (.traditional, "今天來練一下球吧", "開啟 \(brand)，繼續朝本週的訓練目標邁進。"),
+            (.english, "Time for some pool practice", "Open \(brand) to work toward your weekly practice goal.")
+        ]
+        #endif
+        let base = SystemTrainingReminderCenter.requestIdentifier
+        let old = SystemTrainingReminderCenter.legacyRequestIdentifier
+        let ids = [old, old + ".2", base + ".4", base + ".7"]
+        for (language, title, body) in cases {
+            let fresh = SystemTrainingReminderCenter.notificationContent(language: language)
+            XCTAssertEqual(fresh.title, title)
+            XCTAssertEqual(fresh.body, body)
+            XCTAssertNotNil(fresh.sound)
+            let content = UNMutableNotificationContent()
+            content.title = "old"
+            content.threadIdentifier = "training"
+            content.userInfo = ["source": "original"]
+            content.sound = .default
+            let pending = (ids + ["cuephys.rest.other", base + ".10"]).enumerated().map { index, id in
+                let date = DateComponents(hour: 19, minute: 25, weekday: [nil, 2, 4, 7, 1, 2][index])
+                return UNNotificationRequest(identifier: id, content: content,
+                                             trigger: UNCalendarNotificationTrigger(dateMatching: date, repeats: true))
+            }
+            var updates: [UNNotificationRequest] = []
+            try await SystemTrainingReminderCenter.refreshLanguage(language, in: pending) { updates.append($0) }
+            XCTAssertEqual(updates.map(\.identifier), ids)
+            for (original, updated) in zip(pending, updates) {
+                XCTAssertEqual(updated.content.title, title)
+                XCTAssertEqual(updated.content.body, body)
+                XCTAssertEqual(updated.content.threadIdentifier, "training")
+                XCTAssertEqual(updated.content.userInfo["source"] as? String, "original")
+                XCTAssertNotNil(updated.content.sound)
+                let trigger = try XCTUnwrap(updated.trigger as? UNCalendarNotificationTrigger)
+                XCTAssertTrue(trigger.repeats)
+                XCTAssertEqual(trigger.dateComponents,
+                               (original.trigger as? UNCalendarNotificationTrigger)?.dateComponents)
+            }
+            try await SystemTrainingReminderCenter.refreshLanguage(language, in: updates) { _ in
+                XCTFail("An unchanged request must not be enqueued again")
+            }
+        }
+    }
+
+    func testWeeklyReminderPartialFailureRestoresChangedRequests() async throws {
+        enum Failure: Error { case injected }
+        let requests = [2, 4, 6].map { day in
+            let content = UNMutableNotificationContent()
+            content.title = "old"
+            return UNNotificationRequest(
+                identifier: "\(SystemTrainingReminderCenter.requestIdentifier).\(day)", content: content,
+                trigger: UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: 8, weekday: day), repeats: true))
+        }
+        var calls: [UNNotificationRequest] = []
+        do {
+            try await SystemTrainingReminderCenter.refreshLanguage(.simplified, in: requests) { request in
+                calls.append(request)
+                if calls.count == 2 { throw Failure.injected }
+            }
+            XCTFail("Expected the add failure")
+        } catch { XCTAssertTrue(error is Failure) }
+        XCTAssertEqual(calls.map(\.identifier), [requests[0], requests[1], requests[0]].map(\.identifier))
+        XCTAssertEqual(calls.last?.content.title, "old")
+    }
+
+    func testWeeklyReminderRefreshNeverPromptsOrEnables() async throws {
+        let suite = "weekly-\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let prefs = UserPreferences(defaults: defaults)
+        let center = UtilityReminderMock()
+        let scheduler = TrainingReminderScheduler(center: center, preferences: prefs, language: { .english })
+        prefs.persistReminder(enabled: false)
+        await scheduler.refreshLanguage()
+        XCTAssertTrue(center.refreshed.isEmpty)
+        prefs.persistReminder(enabled: true)
+        for status in [TrainingReminderAuthorization.notDetermined, .denied] {
+            center.status = status
+            await scheduler.refreshLanguage()
+            XCTAssertTrue(center.refreshed.isEmpty)
+            XCTAssertTrue(prefs.reminderEnabled)
+        }
+        center.status = .allowed
+        await scheduler.refreshLanguage()
+        XCTAssertEqual(center.refreshed, [.english])
+        XCTAssertFalse(center.cancelled)
+        XCTAssertEqual(center.schedules, 0)
+        XCTAssertEqual(center.prompts, 0)
+        let invalid = await scheduler.enable(at: .now, weekdays: [])
+        XCTAssertEqual(invalid, .failed(CueLanguage.english.text(.reminderDayRequired)))
+    }
+
+    func testWeeklyReminderLanguageChangeDuringSaveAndCancellation() async throws {
+        let suite = "weekly-\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let prefs = UserPreferences(defaults: defaults)
+        prefs.persistReminder(enabled: false)
+        let center = UtilityReminderMock()
+        let scheduler = TrainingReminderScheduler(center: center, preferences: prefs, language: { .traditional })
+        center.duringSchedule = {
+            await scheduler.refreshLanguage()
+            await scheduler.refreshLanguage()
+        }
+        let result = await scheduler.enable(at: .now, weekdays: [3, 7])
+        center.duringSchedule = nil
+        XCTAssertEqual(result, .scheduled)
+        XCTAssertEqual(center.days, [3, 7])
+        XCTAssertEqual(center.schedules, 1)
+        XCTAssertEqual(center.refreshed, [.traditional])
+        prefs.persistReminder(enabled: true)
+        center.duringRefresh = { scheduler.disable() }
+        await scheduler.refreshLanguage()
+        center.duringRefresh = nil
+        XCTAssertTrue(center.cancelled)
+        XCTAssertEqual(center.prompts, 0)
+        XCTAssertEqual(center.schedules, 1)
+    }
+
+    func testWeeklyReminderErrorsAndSilentReconciliation() async throws {
+        let suite = "weekly-\(UUID())"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let prefs = UserPreferences(defaults: defaults)
+        let center = UtilityReminderMock()
+        for language in CueLanguage.available {
+            let scheduler = TrainingReminderScheduler(center: center, preferences: prefs, language: { language })
+            prefs.persistReminder(enabled: true)
+            center.status = .allowed
+            center.duringSchedule = {
+                let busy = await scheduler.enable(at: .now)
+                XCTAssertEqual(busy, .failed(language.text(.reminderBusy)))
+            }
+            center.failure = CocoaError(.fileWriteUnknown)
+            let failed = await scheduler.enable(at: .now)
+            center.duringSchedule = nil
+            XCTAssertEqual(failed, .failed(language.text(.reminderSaveFailed)))
+            XCTAssertTrue(prefs.reminderEnabled)
+            center.failure = SystemTrainingReminderCenter.Failure.restorationFailed
+            let lost = await scheduler.enable(at: .now)
+            XCTAssertEqual(lost, .failed(language.text(.reminderRestoreFailed)))
+            XCTAssertFalse(prefs.reminderEnabled)
+        }
+        center.status = .notDetermined
+        center.failure = nil
+        prefs.persistReminder(enabled: true)
+        await TrainingReminderScheduler(center: center, preferences: prefs).reconcile()
+        XCTAssertFalse(prefs.reminderEnabled)
+        XCTAssertTrue(center.cancelled)
+        XCTAssertEqual(center.prompts, 0)
+    }
+
     func testReminderWeekdaysAndPermissionHandling() async {
         let center = UtilityReminderMock()
-        let scheduler = TrainingReminderScheduler(center: center)
+        let scheduler = TrainingReminderScheduler(center: center, language: { .simplified })
         let empty = await scheduler.enable(at: Date(), weekdays: [])
         XCTAssertEqual(empty, .failed("请至少选择一天"))
         XCTAssertEqual(center.schedules, 0)
@@ -257,14 +630,29 @@ class TrainingUtilitiesTests: XCTestCase {
 }
 
 @MainActor
-private final class UtilityReminderMock: TrainingReminderCenter {
+private final class UtilityReminderMock: TrainingReminderContentUpdating {
     var status: TrainingReminderAuthorization = .allowed
     var days: Set<Int> = []
     var schedules = 0
     var cancelled = false
     func authorization() async -> TrainingReminderAuthorization { status }
-    func requestAuthorization() async throws -> Bool { true }
+    var failure: Error?
+    var prompts = 0
+    var refreshed: [CueLanguage] = []
+    var duringSchedule: (() async -> Void)?
+    var duringRefresh: (() -> Void)?
+    func requestAuthorization() async throws -> Bool { prompts += 1; return true }
+    func refreshLanguage(_ language: CueLanguage) async throws {
+        refreshed.append(language)
+        duringRefresh?()
+        cancelled = false // Simulate an in-flight notification arriving after a disable.
+    }
     func schedule(hour: Int, minute: Int) async throws { schedules += 1 }
-    func schedule(hour: Int, minute: Int, weekdays: Set<Int>) async throws { schedules += 1; days = weekdays }
+    func schedule(hour: Int, minute: Int, weekdays: Set<Int>) async throws {
+        schedules += 1
+        days = weekdays
+        await duringSchedule?()
+        if let failure { throw failure }
+    }
     func cancel() { cancelled = true }
 }

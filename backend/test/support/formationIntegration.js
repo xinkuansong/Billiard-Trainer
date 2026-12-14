@@ -13,9 +13,9 @@ function mutation(t, revision=0) {return {operationId:randomUUID(),baseRevision:
 (async()=>{
   const mongoose=require('mongoose');await mongoose.connect(f.mongoURI);
   const User=require('../../src/models/User');
-  const {signAccessToken}=require('../../src/utils/jwt');
+  const testAccessToken = require('./testSession');
   const a=await User.create({provider:'apple'}), b=await User.create({provider:'apple'});
-  f.userID=String(a._id);f.token=signAccessToken(f.userID);f.otherUserID=String(b._id);f.otherToken=signAccessToken(f.otherUserID);
+  f.userID=String(a._id);f.token=await testAccessToken(f.userID);f.otherUserID=String(b._id);f.otherToken=await testAccessToken(f.otherUserID);
   const t=template(), first=mutation(t), path='/custom-formations/'+t.id;
   let r=await request(path,'PUT',first); assert.equal(r.status,200,JSON.stringify(r.data)); assert.equal(r.data.record.revision,1);
   const own=await request('/custom-formations'); assert.equal(own.data.records.length,1);
@@ -38,7 +38,7 @@ function mutation(t, revision=0) {return {operationId:randomUUID(),baseRevision:
   assert.equal((await request('/custom-formations/'+v.id,'PUT',mutation(v,1),f.otherToken)).status,401);
   const {CustomFormation,FormationChange}=require('../../src/models/CustomFormation');
   assert.equal(await CustomFormation.countDocuments({userId:f.otherUserID}),0);assert.equal(await FormationChange.countDocuments({userId:f.otherUserID}),0);
-  const race=await User.create({provider:'apple'}), raceID=String(race._id), raceToken=signAccessToken(raceID);
+  const race=await User.create({provider:'apple'}), raceID=String(race._id), raceToken=await testAccessToken(raceID);
   await Promise.all([
     ...Array.from({length:8},()=>{const t=template();return request('/custom-formations/'+t.id,'PUT',mutation(t),raceToken)}),
     request('/user/account','DELETE',undefined,raceToken)

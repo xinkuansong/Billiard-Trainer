@@ -181,16 +181,47 @@ enum CueClearance {
         tipInset: Float = 0,
         profile: [CueSection] = CueSection.fallback
     ) -> Float {
+        var preparedMaximumRadiusSquared: Float? = nil
+        return forwardSurfaceGap(cueBallPosition: cueBallPosition, aimDirection: aimDirection,
+            obstacleCenters: obstacleCenters, elevation: elevation, tipInset: tipInset,
+            profile: profile, preparedMaximumRadiusSquared: &preparedMaximumRadiusSquared)
+    }
+
+    /// Reuse only within one synchronous query over an unchanged profile.
+    /// Empty obstacles return before preparing the bound, as in the standalone path.
+    static func forwardSurfaceGap(
+        cueBallPosition: SCNVector3,
+        aimDirection: SCNVector3,
+        obstacleCenters: [SCNVector3],
+        elevation: Float = 0,
+        tipInset: Float = 0,
+        profile: [CueSection],
+        preparedMaximumRadiusSquared: inout Float?
+    ) -> Float {
+        guard !obstacleCenters.isEmpty else { return .greatestFiniteMagnitude }
         let aim = normalizeFlat(aimDirection)
         let back = SCNVector3(-aim.x*cosf(elevation),sinf(elevation),-aim.z*cosf(elevation))
         let offset = tipOffset-max(0,min(tipInset,tipOffset-0.0005))
         let tip = SCNVector3(cueBallPosition.x+back.x*offset,
             cueBallPosition.y+back.y*offset,cueBallPosition.z+back.z*offset)
+        // A sphere outside every section's inflated radius cannot reach the cue axis.
+        // Square each original radius expression first; negative/NaN radii retain
+        // the original per-section strict comparison semantics.
+        var maximumRadiusSquared = preparedMaximumRadiusSquared ?? -Float.infinity
+        if preparedMaximumRadiusSquared == nil {
+            for section in profile {
+                let radius = AngleSceneCalculator.ballRadius+section.radius+ballClearance
+                let squared = radius*radius
+                if maximumRadiusSquared < squared { maximumRadiusSquared = squared }
+            }
+            preparedMaximumRadiusSquared = maximumRadiusSquared
+        }
         var best = Float.greatestFiniteMagnitude
         for ball in obstacleCenters {
             let d=SCNVector3(ball.x-tip.x,ball.y-tip.y,ball.z-tip.z)
             let along=d.x*back.x+d.y*back.y+d.z*back.z
             let radialSquared=max(0,d.x*d.x+d.y*d.y+d.z*d.z-along*along)
+            guard radialSquared < maximumRadiusSquared else { continue }
             for section in profile {
                 let radius=AngleSceneCalculator.ballRadius+section.radius+ballClearance
                 guard radialSquared < radius*radius else { continue }

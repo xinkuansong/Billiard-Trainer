@@ -36,8 +36,8 @@ final class DefensePracticeUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:NSPredicate(format:"value == %@",value),object:row)],timeout:15),.completed)
         node("defense.dismissMenu").tap();ready(app.buttons["defense.strike"])
     }
-    private func open(free:Bool, animated:Bool = false, cameraAudit: Bool = false) {
-        app=XCUIApplication.launchClean(extraArgs:["-v50.inMemoryStore","-forcePremium","-freeLayout.ephemeral","-defense.probe","-defense.fixedSeed"] + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline"] : ["-pro.route=defensePractice"]))
+    private func open(free:Bool, animated:Bool = false, cameraAudit: Bool = false, clothAudit: Bool = false) {
+        app=XCUIApplication.launchClean(extraArgs:["-v50.inMemoryStore","-forcePremium","-freeLayout.ephemeral","-defense.probe","-defense.fixedSeed"] + (clothAudit ? ["-3dDrag.probe"] : []) + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline"] : ["-pro.route=defensePractice"]))
         if cameraAudit {
             app.switchTab(.angle); app.buttons["angleHomeTab_进阶"].tap()
             let entry = app.buttons["防守练习"]
@@ -414,5 +414,16 @@ extension XCTestCase {
         XCTAssertEqual(try probe()["demoShowing"] as? Bool, true)
         XCTAssertEqual(try probe()["playerInput"] as? [Double], player)
 
+    }
+}
+
+
+extension DefensePracticeUITests {
+    func testW14B08() throws {
+        open(free: true, animated: true, cameraAudit: true, clothAudit: true); setView("3D")
+        try verifyW14Observation(app, "B08-aim", locked: true)
+        ready(app.buttons["defense.strike"]); app.buttons["defense.strike"].tap()
+        phase("result")
+        try verifyW14Observation(app, "B08")
     }
 }

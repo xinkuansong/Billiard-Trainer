@@ -459,10 +459,10 @@
     "CuePhys/Core/Physics/TableGeometry.swift": "a237f75e3cfbd83613b951a2a8c2cf4ac2de2321dbbcf35e9bb3f9674626b3b1",
     "CuePhys/Core/Physics/TableGeometry+CuePhys.swift": "b1321b08504d0db59b19b124226283373d2487a0a9acb9cdcffdf57ff329036a",
     "CuePhys/Core/Physics/BTPhysicsConstants.swift": "5815b68e578ff2c8e3c4de1fd3156f0ce6bc821510c3c5089429b3788ae67cdb",
-    "CuePhys/Core/Physics/QuarticSolver.swift": "a957699de3bda954b2f2a695dbcd73e85e5e208f5d0cea15a8b15f2428c426b5",
+    "CuePhys/Core/Physics/QuarticSolver.swift": "f2adc4bf3e6e98f7f2532076b877b2ce4230bdba3a329affcfe9ed7820d81cf2",
     "CuePhys/Core/Physics/EngineNumerics.swift": "d466720c8e6350d30775052aa6df93f0edc6fec23d5a54ed07c47d1c885f7495",
     "CuePhys/Core/Physics/SCNVector3+Physics.swift": "dce1b6b8bfa41fd75e5593f87b9ef03455b307087748d985035d53ecd95b9552",
-    "CuePhys/Core/Scene/AngleSceneCalculator.swift": "370132e96c6ceb178f08b9606c68b89eaa2a877000dca2dde558dc36fafe8c40"
+    "CuePhys/Core/Scene/AngleSceneCalculator.swift": "018f7c0715ad3f3a4472a15a98bb06a3d9807996e9bc580ea68e59775863d95b"
   },
   "binarySHA256": "fb0a930afe75462f6f60100dd03ed6c2a6fc6a45a4f4415e7340b295b201173d",
   "binaryBytes": 2839680,
@@ -493,5 +493,17 @@
     "main.swift": "0681989afb3c7e3ab68977145110c75f13a44ba4cd72416c2095809b749c19a2"
   },
   "boundaryConvergenceDegrees": 0.001,
-  "zeroMeaning": "no positive clean interval at the stated resolution; not proof against jaw-assisted pots"
+  "zeroMeaning": "no positive clean interval at the stated resolution; not proof against jaw-assisted pots",
+  "sourceReviews": [
+    {
+      "date": "2026-12-10",
+      "reason": "Teaching-only incoming cue-ball cushion predicate added; existing pocket-pipe computations are unchanged after reversing the shared static cache and segment-arc helper rename. Binary retained byte-for-byte.",
+      "evidence": "output/angle-cushion-20261210/bank-compatibility-review.json"
+    },
+    {
+      "date": "2026-12-11",
+      "reason": "Quartic resolvent-cubic work moved after the biquadratic early return. Both pocket-pipe entryTime call sites use zero acceleration, so circle queries return through unchanged degenerate quadratic/linear branches; lip queries use the unchanged quadratic helper. Geometry and binary retained byte-for-byte.",
+      "evidence": "output/performance-daily-wave14-20261211/pipe/static-compatibility.json"
+    }
+  ]
 }

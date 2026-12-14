@@ -279,8 +279,9 @@ final class P2_DataLayerUITests: XCTestCase {
         screenshot.lifetime = .keepAlways
         add(screenshot)
         app.buttons["profile.login"].tap()
-        XCTAssertTrue(app.staticTexts["登录后同步训练记录与复盘数据"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label == %@", "登录后同步训练记录与复盘数据")).count, 1)
+        let benefits = "登录后可开启训练数据云同步，并购买或恢复会员。"
+        XCTAssertTrue(app.staticTexts[benefits].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label == %@", benefits)).count, 1)
     }
 
     func testV57AuthenticatedProfileMembershipLayout() {

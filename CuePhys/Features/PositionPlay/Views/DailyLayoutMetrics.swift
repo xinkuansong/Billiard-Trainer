@@ -288,11 +288,15 @@ enum DailyLayoutMetrics {
         let capacityWidth: CGFloat
         let wingWidth: CGFloat
         let fits: Bool
+        /// Page-local HUD position. Only the visible perspective view may leave the rail.
+        let centerY: CGFloat
+        var bottomY: CGFloat { centerY + height / 2 }
         var rowHeight: CGFloat { diameter + 4 }
         var height: CGFloat { twoRows ? 2 * rowHeight + 4 : rowHeight }
 
         init(size: CGSize, sideInset: CGFloat, table: CGRect, targetCount: Int,
-             chineseEightBall: Bool, obstacles: [CGRect], capacityCount: Int? = nil) {
+             chineseEightBall: Bool, obstacles: [CGRect], capacityCount: Int? = nil,
+             padPerspective: Bool = false) {
             let count = max(0, targetCount)
             let capacity = max(count, capacityCount ?? count)
             let separators: CGFloat = chineseEightBall ? 10 : 0
@@ -300,14 +304,15 @@ enum DailyLayoutMetrics {
                 rows ? CGFloat((max(0, count - (chineseEightBall ? 1 : 0)) + 1) / 2) * (d + 2) + 8
                     : CGFloat(count) * (d + 2) + separators + 8
             }
-            func fits(_ d: CGFloat, rows: Bool) -> Bool {
+            func fits(_ d: CGFloat, rows: Bool, center: CGFloat? = nil) -> Bool {
                 let w = targetWidth(d, rows: rows, count: capacity)
                 let h = rows ? 2 * (d + 4) + 4 : d + 4
+                let y = center ?? (table.minY - h / 2)
                 // Include actual vertical hit area; neighbouring slots stay disjoint.
                 let hitHeight = rows ? h : max(44, h)
                 let rect = CGRect(x: table.midX - w / 2,
-                    y: table.minY - h / 2 - hitHeight / 2, width: w, height: hitHeight)
-                let wing = CGRect(x: rect.maxX + 4, y: table.minY - h / 2 - (d + 4) / 2,
+                    y: y - hitHeight / 2, width: w, height: hitHeight)
+                let wing = CGRect(x: rect.maxX + 4, y: y - (d + 4) / 2,
                     width: d + 10, height: d + 4)
                 let bounds = rows && chineseEightBall ? rect.union(wing) : rect
                 return bounds.minX >= sideInset && bounds.maxX <= size.width - sideInset
@@ -329,6 +334,24 @@ enum DailyLayoutMetrics {
             capacityWidth = targetWidth(diameter, rows: twoRows, count: capacity)
             wingWidth = twoRows && chineseEightBall ? diameter + 10 : 0
             self.fits = single != nil || double != nil
+            // Retain the 2D diameter and capacity. Test the full inventory, so the
+            // header never jumps as balls are added, pocketed or restored.
+            let row = diameter + 4
+            let railCenter = table.minY - (twoRows ? 2 * row + 4 : row) / 2
+            let navCenter = headerHeight / 2
+            let belowNav = headerHeight + Spacing.xs + max(44, row) / 2
+            if padPerspective && size.width > size.height && self.fits {
+                if fits(diameter, rows: false, center: navCenter) {
+                    centerY = navCenter
+                } else if belowNav + max(44, row) / 2 <= size.height,
+                          fits(diameter, rows: false, center: belowNav) {
+                    centerY = belowNav
+                } else {
+                    centerY = railCenter
+                }
+            } else {
+                centerY = railCenter
+            }
         }
     }
 
@@ -341,7 +364,7 @@ enum DailyLayoutMetrics {
         // Reserve the existing more button and time/battery/FPS cluster.
         var end = size.width - side - windowInsets.right - 44 - 5 - 32 - gap
         let hitHeight = max(44, palette.height)
-        let paletteTop = table.minY - palette.height / 2 - hitHeight / 2
+        let paletteTop = palette.centerY - hitHeight / 2
         if paletteTop < 44 && table.minY > 0 {
             end = min(end, table.midX - palette.capacityWidth / 2 - gap)
         }

@@ -62,12 +62,32 @@ final class RestCompletionReminder {
     static let countdownSeconds = 10
     private let center: any RestNotificationCenter
     private let now: () -> Date
-    private var identifiers: [String] = []
+    private let currentLanguage: () -> CueLanguage
+
+    // A new deadline gets a new revision. Language edits only replace that
+    // revision's completion. The 10...1 cues belong exclusively to the active app.
+    private final class Completion {
+        let revision = "cuephys.rest." + UUID().uuidString
+        var identifier: String { revision + ".0" }
+        let end: Date
+        var language: CueLanguage
+        var submitted: CueLanguage?
+
+        init(end: Date, language: CueLanguage) {
+            self.end = end
+            self.language = language
+        }
+    }
+
+    private var completion: Completion?
     private var scheduling: Task<Void, Never>?
     private var permissionRequested = false
 
-    init(center: (any RestNotificationCenter)? = nil, now: @escaping () -> Date = Date.init) {
+    init(center: (any RestNotificationCenter)? = nil,
+         currentLanguage: @escaping () -> CueLanguage = { .current },
+         now: @escaping () -> Date = Date.init) {
         self.center = center ?? SystemRestNotificationCenter()
+        self.currentLanguage = currentLanguage
         self.now = now
     }
 
@@ -75,35 +95,58 @@ final class RestCompletionReminder {
         let mayPrompt = requestPermission || permissionRequested
         cancel()
         permissionRequested = mayPrompt
-        let revision = "cuephys.rest." + UUID().uuidString
-        // Only completion is a system notification. Per-second notifications
-        // pile up on the Lock Screen and cannot provide synchronized haptics.
-        // The 10...1 countdown feedback belongs exclusively to the active app.
-        let cues = [0]
-        identifiers = cues.map { "\(revision).\($0)" }
-        scheduling = Task { [center, now] in
+        let next = Completion(end: end, language: currentLanguage())
+        completion = next
+        submit(next)
+    }
+
+    func refreshLanguage(_ language: CueLanguage) {
+        guard let completion, completion.language != language, completion.end > now() else { return }
+        completion.language = language
+        // The original task reads the latest language after authorization and
+        // again after each in-flight add. Never reopen a denied permission flow.
+        guard scheduling == nil, completion.submitted != nil else { return }
+        submit(completion)
+    }
+
+    private func submit(_ item: Completion) {
+        scheduling = Task { [weak self, center, now, permissionRequested] in
+            defer {
+                if !Task.isCancelled { self?.scheduling = nil }
+            }
             guard !Task.isCancelled else { return }
-            await center.removeStaleReminders(keeping: revision)
-            guard !Task.isCancelled, await center.allowed(requestPermission: mayPrompt), !Task.isCancelled else { return }
-            for remaining in cues {
-                guard !Task.isCancelled else { return }
-                let seconds = end.addingTimeInterval(-Double(remaining)).timeIntervalSince(now())
-                // Permission dialogs or a delayed scheduler must not replay old cues.
-                guard seconds > 0 else { continue }
-                let id = "\(revision).\(remaining)"
+            if item.submitted == nil {
+                await center.removeStaleReminders(keeping: item.revision)
+                guard !Task.isCancelled, await center.allowed(requestPermission: permissionRequested) else { return }
+            }
+            // Serialize replacements of the same ID. A slow write must not
+            // overwrite a later choice, nor should it restart the countdown.
+            while !Task.isCancelled, item.language != item.submitted {
+                let seconds = item.end.timeIntervalSince(now())
+                guard seconds > 0 else { return }
+                let language = item.language
+                let text = language.notificationText(weekly: false)
                 let content = UNMutableNotificationContent()
-                content.title = "组间休息结束"
-                content.body = "可以开始下一组训练了。"
+                content.title = text.title
+                content.body = text.body
                 content.threadIdentifier = "cuephys.rest"
                 content.sound = UNNotificationSound(named: .init(rawValue: "complete.wav"))
                 let trigger = UNTimeIntervalNotificationTrigger(timeInterval: seconds, repeats: false)
                 do {
-                    try await center.add(.init(identifier: id, content: content, trigger: trigger))
+                    try await center.add(.init(identifier: item.identifier, content: content, trigger: trigger))
+                    item.submitted = language
                 } catch {
-                    if !Task.isCancelled { print("[RestTimer] Notification scheduling failed (\(remaining)s): \(error)") }
+                    if Task.isCancelled {
+                        center.remove(item.identifier)
+                        return
+                    }
+                    print("[RestTimer] Notification scheduling failed (0s): \(error)")
+                    // A failed refresh must not cancel a previously scheduled completion.
+                    if item.submitted == nil { center.remove(item.identifier) }
+                    if item.language == language { return }
                 }
                 if Task.isCancelled {
-                    center.remove(id)
+                    center.remove(item.identifier)
                     return
                 }
             }
@@ -114,7 +157,7 @@ final class RestCompletionReminder {
         scheduling?.cancel()
         scheduling = nil
         permissionRequested = false
-        for identifier in identifiers { center.remove(identifier) }
-        identifiers = []
+        if let completion { center.remove(completion.identifier) }
+        completion = nil
     }
 }

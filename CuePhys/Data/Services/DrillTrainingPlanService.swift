@@ -16,11 +16,32 @@ struct ProContentAccess {
         }
     }
     var decision: (Bool) -> ProAccessPolicy.Decision
-    var drillRequirement: (String) -> Bool?
+    var drillRequirement: (String) -> Bool? {
+        didSet { readsBundledDrills = false }
+    }
+    private var readsBundledDrills = false
+
+    init(decision: @escaping (Bool) -> ProAccessPolicy.Decision,
+         drillRequirement: @escaping (String) -> Bool?) {
+        self.decision = decision; self.drillRequirement = drillRequirement
+    }
 
     static var live: Self {
-        Self(decision: { SubscriptionManager.shared.accessDecision(requiresPremium: $0) },
-             drillRequirement: { DrillContentService.decodeDrillFromBundle(id: $0)?.isPremium })
+        bundled(decision: { SubscriptionManager.shared.accessDecision(requiresPremium: $0) })
+    }
+
+    static func bundled(decision: @escaping (Bool) -> ProAccessPolicy.Decision) -> Self {
+        var access = Self(decision: decision,
+            drillRequirement: { DrillContentService.decodeDrillFromBundle(id: $0)?.isPremium })
+        access.readsBundledDrills = true
+        return access
+    }
+
+    func readingDrills(in content: BundleContentReadContext) -> Self {
+        guard readsBundledDrills else { return self }
+        var access = self
+        access.drillRequirement = { content.drill($0)?.isPremium }
+        return access
     }
 
     func require(_ premium: Bool) throws {

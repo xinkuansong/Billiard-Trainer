@@ -4,7 +4,7 @@ import SwiftData
 /// Installation-level progress, independent of account profiles and display preferences.
 @MainActor
 final class FirstRunProfileFlow: ObservableObject {
-    enum Stage: String { case introduction, profile, completed }
+    enum Stage: String { case introduction, profile, login, completed }
     static let progressKey = "firstRun.profileFlow.v1"
     @Published private(set) var stage: Stage
     private let defaults: UserDefaults
@@ -66,6 +66,11 @@ final class FirstRunProfileFlow: ObservableObject {
     func returnToIntroduction() {
         guard stage == .profile else { return }
         setStage(.introduction)
+    }
+
+    func finishProfile(localTrainingOnly: Bool) {
+        guard stage == .profile else { return }
+        setStage(localTrainingOnly ? .completed : .login)
     }
 
     func finish() { setStage(.completed) }

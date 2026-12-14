@@ -74,7 +74,7 @@ struct AngleDynamicView: View {
     // MARK: - Primary metric chip (常驻：角度 / 厚度图示 / d/R / 横移 / 偏移 一排展示)
 
     private var primaryMetricChip: some View {
-        let enabled = vm.selectedTargetKey != nil && vm.selectedPocketIndex >= 0
+        let enabled = vm.showsFeasibleMetrics
         return VStack(spacing: 14) {
             if vm.multipleTargetsEnabled, let key = vm.selectedTargetKey, let number = PositionPlayBall.number(for: key) {
                 Text("\(number)号球").font(.btCaption.weight(.semibold))
@@ -83,6 +83,7 @@ struct AngleDynamicView: View {
             teachingReadout("切角", value: enabled ? "\(Int(vm.cutAngleDegrees.rounded()))°" : "—")
             VStack(spacing: 3) {
                 ThicknessOverlapIcon(cutAngle: enabled ? vm.cutAngleDegrees : 0).frame(width: 26, height: 14)
+                    .opacity(enabled ? 1 : 0)
                 Text(enabled ? vm.thicknessName : "—").font(.btCaption)
             }
             teachingReadout("d/R", value: enabled ? String(format: "%.2f", vm.dOverR) : "—")

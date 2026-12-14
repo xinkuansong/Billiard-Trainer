@@ -375,6 +375,22 @@ final class KBallPracticeTests: XCTestCase {
 
 @MainActor
 extension KBallPracticeTests {
+    func testClothStrokeSettlementAndRetry() async throws {
+        let suite = "v83-KBall-clock-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let vm = KBallPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+        vm.attach(repository: MemoryKBallRepository())
+        vm.start(.init(), prepared: try KBallQuestionPreparer.prepare(.init(), seed: 31)); vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        vm.setPlaysStroke(true)
+        try await verifyClothStroke(vm, strike: { vm.strike() }, settled: { vm.phase == .result },
+                                    undo: { vm.retry() })
+        XCTAssertEqual(vm.phase, .aiming)
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+    }
+
     func testV79OrdinaryCameraUsesAppliedBallClockAndRetry() async throws {
         let suite = "v79-KBall-clock-" + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

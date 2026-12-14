@@ -837,3 +837,11 @@ final class SeparationPracticeUITests: XCTestCase {
         app.terminate()
     }
 }
+
+
+extension SeparationPracticeUITests {
+    func testW14B03() throws {
+        open(true, cameraAudit: true); start()
+        try verifyW14Observation(app, "B03")
+    }
+}

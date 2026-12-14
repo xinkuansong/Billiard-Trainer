@@ -147,6 +147,10 @@ struct AngleSceneView: UIViewRepresentable {
     var twoViewSolverDiagnostics: String = ""
     var onThirdPersonAimNudged: ((Float) -> Void)? = nil
     var resolveP01AimPan: (() -> ((Float) -> Void)?)? = nil
+    /// A host may let a tap enter observation while ordinary horizontal drags aim.
+    var allowsClothTapWhileAiming = false
+    /// nil reserves empty taps for the host. Called only after a successful move.
+    var onClothObservation: (() -> Void)? = nil
 
     var onTemporaryTopDownDismiss: (() -> Void)? = nil
     var topDownContentRevision: Int = 0
@@ -218,6 +222,8 @@ struct AngleSceneView: UIViewRepresentable {
         context.coordinator.twoViewSolverDiagnostics = twoViewSolverDiagnostics
         context.coordinator.onThirdPersonAimNudged = onThirdPersonAimNudged
         context.coordinator.resolveP01AimPan = resolveP01AimPan
+        context.coordinator.allowsClothTapWhileAiming = allowsClothTapWhileAiming
+        context.coordinator.onClothObservation = onClothObservation
         context.coordinator.onTemporaryTopDownDismiss = onTemporaryTopDownDismiss
         context.coordinator.topDownContentRevision = topDownContentRevision
         context.coordinator.usesStandardTemporaryTable = usesStandardTemporaryTable
@@ -333,6 +339,8 @@ struct AngleSceneView: UIViewRepresentable {
         context.coordinator.twoViewSolverDiagnostics = twoViewSolverDiagnostics
         context.coordinator.onThirdPersonAimNudged = onThirdPersonAimNudged
         context.coordinator.resolveP01AimPan = resolveP01AimPan
+        context.coordinator.allowsClothTapWhileAiming = allowsClothTapWhileAiming
+        context.coordinator.onClothObservation = onClothObservation
         context.coordinator.onTemporaryTopDownDismiss = onTemporaryTopDownDismiss
         context.coordinator.topDownContentRevision = topDownContentRevision
         context.coordinator.usesStandardTemporaryTable = usesStandardTemporaryTable
@@ -399,6 +407,14 @@ struct AngleSceneView: UIViewRepresentable {
         var twoViewSolverDiagnostics = ""
         var onThirdPersonAimNudged: ((Float) -> Void)?
         var resolveP01AimPan: (() -> ((Float) -> Void)?)?
+        var allowsClothTapWhileAiming = false
+        var onClothObservation: (() -> Void)?
+        private weak var clothRing: SCNNode?
+        private static let feedbackCategory = 1 << 24
+        private static var foregroundHitOptions: [SCNHitTestOption: Any] {
+            [.searchMode: SCNHitTestSearchMode.closest.rawValue,
+             .categoryBitMask: Int(Int32.max) ^ feedbackCategory]
+        }
         private var p01AimPanActive = false
         private var p01PanInput: P01PanInput?
         private struct P01PanContext: Equatable {
@@ -470,25 +486,33 @@ struct AngleSceneView: UIViewRepresentable {
             let overlay = mergedOverlay ?? SCNView(frame: view.bounds, options: nil)
             if mergedOverlay == nil { mergedDiagramLabels = DiagramLabelOverlay() }
             let rebuild = mergedOverlay == nil || mergedOverlayActivation != rig.temporaryTopDownActivationCount
+            let renderScene = rebuild ? scene.makeTemporaryTopDownRenderShell() : overlay.scene
+            var overlayCamera = overlay.pointOfView
             if rebuild {
                 mergedNodeCopies.removeAll()
-                overlay.scene = scene.makeTemporaryTopDownRenderScene { source, copy in
-                    self.mergedNodeCopies[source] = copy
-                }
                 mergedOverlayBuildCount += 1
                 let node = SCNNode()
                 node.camera = (scene.cameraNode?.camera?.copy() as? SCNCamera) ?? SCNCamera()
                 node.camera?.usesOrthographicProjection = true
                 node.camera?.projectionDirection = .vertical
                 node.camera?.zNear = 0.01; node.camera?.zFar = 100
-                overlay.scene?.rootNode.addChildNode(node)
-                overlay.pointOfView = node
+                renderScene?.rootNode.addChildNode(node)
+                overlayCamera = node
                 mergedOverlayActivation = rig.temporaryTopDownActivationCount
             }
             let stage = usesStandardTemporaryTable
                 ? twoViewReadableFrameInWindow.map { view.convert($0, from: nil).intersection(view.bounds) } ?? view.bounds
                 : view.bounds
-            guard !stage.isEmpty, !stage.isNull else { return }
+            guard !stage.isEmpty, !stage.isNull else {
+                // A fast release/repress can rebuild an already attached overlay
+                // before layout becomes readable. Preserve its complete render tree.
+                if rebuild, let renderScene {
+                    scene.synchronizeTemporaryTopDownScene(renderScene, copies: &mergedNodeCopies)
+                    overlay.scene = renderScene
+                    overlay.pointOfView = overlayCamera
+                }
+                return
+            }
             let cameraChanged = rebuild || overlay.frame != stage
             overlay.frame = stage
             overlay.clipsToBounds = true
@@ -506,13 +530,13 @@ struct AngleSceneView: UIViewRepresentable {
             overlay.antialiasingMode = view.antialiasingMode
             overlay.autoenablesDefaultLighting = view.autoenablesDefaultLighting
             if cameraChanged {
-            overlay.pointOfView?.camera?.orthographicScale = usesStandardTemporaryTable ? standardScale ?? frame.orthographicScale : frame.orthographicScale
+            overlayCamera?.camera?.orthographicScale = usesStandardTemporaryTable ? standardScale ?? frame.orthographicScale : frame.orthographicScale
             let target = usesStandardTemporaryTable ? SIMD3<Float>(0, frame.target.y, 0) : frame.target
-            overlay.pointOfView?.simdPosition = usesStandardTemporaryTable ? target + SIMD3<Float>(0, 5, 0) : frame.eye
-            overlay.pointOfView?.look(at: SCNVector3(target.x,target.y,target.z),
+            overlayCamera?.simdPosition = usesStandardTemporaryTable ? target + SIMD3<Float>(0, 5, 0) : frame.eye
+            overlayCamera?.look(at: SCNVector3(target.x,target.y,target.z),
                 up: SCNVector3(frame.up.x,frame.up.y,frame.up.z), localFront: SCNVector3(0,0,-1))
             }
-            if let renderScene = overlay.scene {
+            if let renderScene {
                 scene.synchronizeTemporaryTopDownScene(renderScene, copies: &mergedNodeCopies)
                 // The orthographic layer uses the shared screen-space angle arc, not
                 // the main perspective scene's table-space arc. Keep source nodes intact.
@@ -521,6 +545,12 @@ struct AngleSceneView: UIViewRepresentable {
                         copy.isHidden = true
                     }
                 }
+            }
+            if rebuild {
+                // Publish only after the one complete reconciliation, including when
+                // the SCNView survived a release/repress between coordinator updates.
+                overlay.scene = renderScene
+                overlay.pointOfView = overlayCamera
             }
             if overlay.superview == nil { view.insertSubview(overlay, at: 0) }
             mergedOverlay = overlay
@@ -592,9 +622,7 @@ struct AngleSceneView: UIViewRepresentable {
             guard let view = scnView, let overlay = mergedOverlay else { return nil }
             let candidates = draggableBallNodes.filter { !$0.isHidden && $0.parent != nil }
             let local = overlay.convert(point, from: view)
-            if let hit = overlay.hitTest(local, options: [
-                .searchMode: SCNHitTestSearchMode.closest.rawValue
-            ]).first {
+            if let hit = overlay.hitTest(local, options: Self.foregroundHitOptions).first {
                 var ancestor: SCNNode? = hit.node
                 while let node = ancestor {
                     if let source = candidates.first(where: { mergedNodeCopies[$0] === node }) { return source }
@@ -1617,9 +1645,7 @@ struct AngleSceneView: UIViewRepresentable {
                 return nil
             }
             // Use the visible surface, including nested USDZ ball meshes.
-            if let hit = scnView.hitTest(location, options: [
-                .searchMode: SCNHitTestSearchMode.closest.rawValue
-            ]).first, let ball = ballAncestor(of: hit.node) {
+            if let hit = scnView.hitTest(location, options: Self.foregroundHitOptions).first, let ball = ballAncestor(of: hit.node) {
                 return ball
             }
 
@@ -1641,9 +1667,7 @@ struct AngleSceneView: UIViewRepresentable {
                 // A triangle ray may miss a mesh seam even at the projected
                 // centre. Reject an actual foreground hit, not an empty result.
                 if cameraMode == .perspective3D,
-                   let front = scnView.hitTest(point, options: [
-                       .searchMode: SCNHitTestSearchMode.closest.rawValue
-                   ]).first, ballAncestor(of: front.node) !== ball {
+                   let front = scnView.hitTest(point, options: Self.foregroundHitOptions).first, ballAncestor(of: front.node) !== ball {
                     continue
                 }
                 if ball === selectedDragBall { return ball }
@@ -1726,7 +1750,7 @@ struct AngleSceneView: UIViewRepresentable {
             if limitsBallGrabsInCurrentView, let view = scnView {
                 // In perspective a swipe on an object ball observes the table, even
                 // when dragging the surrounding cloth would draw a solver constraint.
-                var hit = view.hitTest(origin, options: [.searchMode: SCNHitTestSearchMode.closest.rawValue]).first?.node
+                var hit = view.hitTest(origin, options: Self.foregroundHitOptions).first?.node
                 while let node = hit {
                     if scene.ballKey(for: node) != nil { return false }
                     hit = node.parent
@@ -1756,6 +1780,52 @@ struct AngleSceneView: UIViewRepresentable {
             let input = clothDrag?.input
             clothDrag = nil
             input?.cancel()
+        }
+
+        // Use the rendered table mesh to reject holes, raised rails and obstructed rays.
+        // Trajectories and instruction markers are display-only.
+        private func visibleCloth(at location: CGPoint, in view: SCNView) -> SCNVector3? {
+            guard let table = scene.tableNode, view.bounds.contains(location),
+                  let world = unprojectToTablePlane(screenPoint: location, in: view, planeY: scene.surfaceY),
+                  abs(world.x) <= AngleSceneCalculator.innerLength / 2,
+                  abs(world.z) <= AngleSceneCalculator.innerWidth / 2 else { return nil }
+            let hits = view.hitTest(location, options: [.searchMode: SCNHitTestSearchMode.all.rawValue,
+                                                        .ignoreHiddenNodes: true])
+            guard let bed = scene.clothHitHeights else { return nil }
+            for hit in hits {
+                if hit.worldCoordinates.y < bed.lowerBound { continue }
+                var ancestor: SCNNode? = hit.node
+                while let node = ancestor {
+                    if node === scene.cueStick?.rootNode || scene.ballKey(for: node) != nil
+                        || PocketLeatherMarker.index(of: node) != nil { return nil }
+                    if node === table {
+                        guard bed.contains(hit.worldCoordinates.y),
+                              let materials = hit.node.geometry?.materials, !materials.isEmpty,
+                              materials[hit.geometryIndex % materials.count].name == "TaiNi" else { return nil }
+                        return world
+                    }
+                    ancestor = node.parent
+                }
+            }
+            return nil
+        }
+
+        private func showClothRing(at point: SCNVector3) {
+            clothRing?.removeFromParentNode()
+            let geometry = SCNTorus(ringRadius: CGFloat(AngleSceneCalculator.ballRadius), pipeRadius: 0.0018)
+            let material = SCNMaterial()
+            material.lightingModel = .constant
+            material.diffuse.contents = UIColor.white
+            material.writesToDepthBuffer = false
+            geometry.materials = [material]
+            let marker = SCNNode(geometry: geometry)
+            marker.categoryBitMask = Self.feedbackCategory
+            marker.castsShadow = false
+            marker.opacity = 0.72
+            marker.position = SCNVector3(point.x, point.y + 0.002, point.z)
+            scene.rootNode.addChildNode(marker)
+            clothRing = marker
+            marker.runAction(.sequence([.wait(duration: 0.12), .fadeOut(duration: 0.32), .removeFromParentNode()]))
         }
 
         private func tapEmptyCloth(at point: CGPoint) {
@@ -1988,7 +2058,7 @@ struct AngleSceneView: UIViewRepresentable {
             let raw = SIMD2(Float(location.x - previous.x), Float(location.y - previous.y))
             let delta = surfaceAxisLock.filter(raw)
             guard delta != .zero else { return }
-            if rig.usesP01Camera, !rig.overviewControlSelected, delta.x != 0,
+            if rig.usesP01Camera, !rig.overviewControlSelected, !rig.observesCloth, delta.x != 0,
                !cameraObservationActive, let aimNudge = resolveP01AimPan?() {
                 deliverSurfacePan(delta, rig: rig, axis: .horizontal, aimNudge: aimNudge)
                 return
@@ -2050,7 +2120,7 @@ struct AngleSceneView: UIViewRepresentable {
             }
             guard let context, p01PanContext == context else { discardP01Pan(); return }
             let position = SIMD2(Float(location.x), Float(location.y))
-            let aimNudge = rig.overviewControlSelected || rig.p01RollingShot != nil || cameraObservationActive ? nil : resolveP01AimPan?()
+            let aimNudge = rig.observesCloth || rig.overviewControlSelected || rig.p01RollingShot != nil || cameraObservationActive ? nil : resolveP01AimPan?()
             let prefersAim = aimNudge != nil
             switch p01PanInput?.move(to: position, prefersAim: prefersAim, ended: phase == .ended) {
             case .aim(let dx):
@@ -2193,11 +2263,8 @@ struct AngleSceneView: UIViewRepresentable {
                 if let view = scnView { handleOverlayTap(gesture.location(in: view)) }
                 return
             }
-            if gesturesEnabled, interactionMode != .none {
-                daily3DDiagnostics?.input(.tableTap, intent: .aim)
-            }
+            guard gesture.state == .ended, let scnView else { return }
             requestInteractiveFrames()
-            guard let scnView else { return }
             handleTap(at: gesture.location(in: scnView))
         }
 
@@ -2223,6 +2290,8 @@ struct AngleSceneView: UIViewRepresentable {
 
         func handleTap(at location: CGPoint) {
             guard gesturesEnabled, interactionMode != .none, let scnView else { return }
+            var observed = false
+            defer { daily3DDiagnostics?.input(.tableTap, intent: observed ? .orbit : .aim) }
             selectedDragBall = hitTestBall(at: location)
             // Like a ball, tapping a handle keeps its centre in place. It must not
             // fall through to the drawing tool and start a new measurement.
@@ -2234,9 +2303,7 @@ struct AngleSceneView: UIViewRepresentable {
 
             // Resolve the actual visible mesh before enlarging either hit area.
             // A visible leather rim wins over a nearby ball's 40pt tolerance.
-            let hitResults = scnView.hitTest(location, options: [
-                .searchMode: SCNHitTestSearchMode.closest.rawValue
-            ])
+            let hitResults = scnView.hitTest(location, options: Self.foregroundHitOptions)
             if let front = hitResults.first {
                 var node: SCNNode? = front.node
                 while let current = node {
@@ -2261,7 +2328,7 @@ struct AngleSceneView: UIViewRepresentable {
                     let screenPos = CGPoint(x: CGFloat(projected.x), y: CGFloat(projected.y))
                     guard scnView.bounds.contains(screenPos) else { continue }
                     if cameraMode == .perspective3D, let camera = scnView.pointOfView,
-                       let front = scnView.hitTest(screenPos, options: [.searchMode: SCNHitTestSearchMode.closest.rawValue]).first,
+                       let front = scnView.hitTest(screenPos, options: Self.foregroundHitOptions).first,
                        camera.convertPosition(front.worldCoordinates, from: nil).z >
                         camera.convertPosition(center, from: nil).z + AngleSceneCalculator.ballRadius { continue }
                     let dist = hypot(location.x - screenPos.x, location.y - screenPos.y)
@@ -2296,6 +2363,24 @@ struct AngleSceneView: UIViewRepresentable {
                 return
             }
 
+            if let onClothObservation, onTableTapped == nil, constraintInput == nil,
+               !prioritizesTableTaps, !cameraObservationActive, !p01AimPanActive,
+               let rig = scene.cameraRig, currentP01PanContext(rig) != nil,
+               rig.observesCloth || rig.overviewControlSelected || rig.p01RollingShot != nil
+                || (allowsClothTapWhileAiming && rig.playerView == .thirdPerson) || resolveP01AimPan?() == nil,
+               let world = visibleCloth(at: location, in: scnView),
+               rig.observeCloth(at: world, animated: !UIAccessibility.isReduceMotionEnabled) {
+                #if DEBUG
+                if dragProbeEnabled {
+                    lastClothTap = [Float(location.x), Float(location.y), world.x, world.z]
+                }
+                #endif
+                observed = true
+                onClothObservation()
+                showClothRing(at: world)
+                requestInteractiveFrames()
+                return
+            }
             tapEmptyCloth(at: location)
 
             // 未命中球/袋口：反投影到台面平面回调（自由瞄准设定方向）。
@@ -2309,6 +2394,7 @@ struct AngleSceneView: UIViewRepresentable {
 
         #if DEBUG
         private let dragProbeRendererID = UUID().uuidString
+        private var lastClothTap: [Float] = []
         private var dragProbePanCount = 0
         private var dragProbeGrabCount = 0
         private var dragProbeMoveCount = 0
@@ -2333,6 +2419,16 @@ struct AngleSceneView: UIViewRepresentable {
                 transform.m21, transform.m22, transform.m23, transform.m31, transform.m32, transform.m33,
                 transform.m41, transform.m42, transform.m43]]
             data["verticalFOV"] = view.pointOfView?.camera?.fieldOfView
+            if onClothObservation != nil, let rig = scene.cameraRig {
+                data["clothTap"] = lastClothTap
+                data["clothMoving"] = rig.isTransitioning
+                if let observation = rig.p01Snapshot?.state.cloth {
+                    data["cloth"] = [observation.point.x, observation.point.y, observation.gap]
+                    let ball = view.projectPoint(SCNVector3(observation.point.x,
+                        scene.surfaceY + AngleSceneCalculator.ballRadius, observation.point.y))
+                    data["virtualCue"] = [CGFloat(ball.x) / view.bounds.width, CGFloat(ball.y) / view.bounds.height]
+                }
+            }
             // Read-only evidence from the actual rendered cue, under the existing
             // opt-in native gesture probe. Never supplies state to production logic.
             if let cue = scene.cueStick {
@@ -2507,7 +2603,7 @@ struct AngleSceneView: UIViewRepresentable {
                                                 CGPoint(x: 0, y: 1), CGPoint(x: 0, y: -1)].allSatisfy { delta in
                                     let sample = CGPoint(x: point.x + delta.x, y: point.y + delta.y)
                                     guard scnView.bounds.contains(sample), let hit = scnView.hitTest(sample,
-                                        options: [.searchMode: SCNHitTestSearchMode.closest.rawValue]).first else { return false }
+                                        options: Self.foregroundHitOptions).first else { return false }
                                     return PocketLeatherMarker.index(of: hit.node) == marker.pocketIndex
                                 }
                                 guard interior else { continue }

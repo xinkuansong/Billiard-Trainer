@@ -32,14 +32,44 @@ final class TableMenuRetentionUITests: XCTestCase {
     }
 
     private func reveal(_ id: String) -> XCUIElement {
-        let item = app.buttons[id]
-        let scroll = app.scrollViews["dailyClearance.menuScroll"]
-        for _ in 0..<8 {
-            if item.isHittable && scroll.frame.contains(item.frame) { break }
-            if item.exists && item.frame.minY < scroll.frame.minY { scroll.swipeDown() }
-            else { scroll.swipeUp() }
+        // The root menu remains mounted behind a submenu to preserve its scroll position.
+        let scrolls = app.scrollViews.matching(identifier: "dailyClearance.menuScroll")
+            .containing(.button, identifier: id)
+        let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            guard scrolls.count == 1 else { return false }
+            return scrolls.element.isHittable
+                && scrolls.element.buttons.matching(identifier: id).count == 1
+        }, object: app)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 5), .completed, id)
+        let scroll = scrolls.element
+        let item = scroll.buttons.matching(identifier: id).element
+        var observations: [String] = []
+        for attempt in 0..<12 {
+            let viewport = scroll.frame.intersection(app.windows.firstMatch.frame)
+            let target = item.frame
+            let hittable = item.isHittable
+            observations.append("attempt=\(attempt) viewport=\(viewport) target=\(target) hittable=\(hittable)")
+            if hittable && viewport.contains(target) { break }
+            guard !viewport.isNull, viewport.height > 40, viewport.width > 0,
+                  !target.isNull, target.height > 0 else { break }
+            // A full swipe can fling past this middle row and then back to the
+            // opposite end. Move toward its actual frame, with no release fling.
+            let distance = min(max(abs(target.midY - viewport.midY), 12), viewport.height * 0.3)
+            let start = app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: viewport.midX - app.frame.minX, dy: viewport.midY - app.frame.minY))
+            start.press(forDuration: 0.1,
+                        thenDragTo: start.withOffset(CGVector(dx: 0, dy: target.midY < viewport.midY ? distance : -distance)),
+                        withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        if !item.isHittable || !scroll.frame.intersection(app.windows.firstMatch.frame).contains(item.frame) {
+            capture(id + "-reveal-failed")
+            let details = XCTAttachment(string: observations.joined(separator: "\n") + "\n" + app.debugDescription)
+            details.name = id + "-reveal-frames-and-AX"
+            details.lifetime = .keepAlways
+            add(details)
         }
         XCTAssertTrue(item.isHittable, id)
+        XCTAssertTrue(scroll.frame.intersection(app.windows.firstMatch.frame).contains(item.frame), id)
         return item
     }
 
@@ -247,8 +277,36 @@ final class DailyStandardFreePlayUITests: XCTestCase {
         func step(_ number: Int) { wait("label CONTAINS '第 \(number)/6 杆'", status) }
         func mainLabel(_ label: String) { wait("label == '\(label)' AND enabled == true", main) }
         func menu() { app.buttons["freeplay.moreMenu"].tap() }
-        func closeMenu() { app.buttons["关闭菜单"].tap() }
-        app.buttons["tryout.rearrange"].tap()
+        func closeMenu() {
+            let panels = app.alerts.matching(identifier: "dailyClearance.menuPanel")
+            let panelClose = panels.buttons.matching(identifier: "dailyClearance.menuClose")
+            let backgroundClose = app.buttons.matching(NSPredicate(
+                format: "label == %@ AND identifier != %@", "关闭菜单", "dailyClearance.menuClose"))
+            var closesSubmenu = false
+            let ready = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard panels.count > 0 else { return false }
+                if panelClose.count > 0 {
+                    closesSubmenu = true
+                    return panelClose.count == 1 && panelClose.element.isHittable
+                        && panelClose.element.isEnabled
+                }
+                // Root menus have no header/X; their existing backdrop is the close action.
+                closesSubmenu = false
+                return panels.count == 1 && backgroundClose.count == 1
+                    && backgroundClose.element.isHittable && backgroundClose.element.isEnabled
+            }, object: app)
+            XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 5), .completed)
+            (closesSubmenu ? panelClose.element : backgroundClose.element).tap()
+            let closed = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                panels.count == 0
+                    && self.app.scrollViews.matching(identifier: "dailyClearance.menuScroll").count == 0
+            }, object: app)
+            XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 5), .completed)
+        }
+        // The identifier belongs to the control container in the native AX tree.
+        let rearrange = element("tryout.rearrange").buttons["重摆"]
+        wait("exists == true AND hittable == true AND enabled == true", rearrange, timeout: 15)
+        rearrange.tap()
         step(1); mainLabel("开始")
         XCTAssertFalse(previous.isEnabled); XCTAssertEqual(next.label, "下一杆")
         let stage = element("freeplay.stage").frame
@@ -577,7 +635,14 @@ final class TablePreferencesUITests: XCTestCase {
             XCTAssertTrue(app.buttons["3D"].waitForExistence(timeout: 15)); app.buttons["3D"].tap()
             let field = app.buttons["settings.trajectory"]
             for _ in 0..<5 where !field.isHittable { app.scrollViews["settings.content"].swipeUp() }
-            field.tap(); app.buttons["轨迹·全"].firstMatch.tap()
+            XCTAssertTrue(field.isHittable)
+            field.tap()
+            let full = app.buttons["全部轨迹"]
+            let fullReady = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "exists == true AND hittable == true AND enabled == true"),
+                object: full)
+            XCTAssertEqual(XCTWaiter.wait(for: [fullReady], timeout: 5), .completed)
+            full.tap()
         }
         func trajectoryMenu() {
             let field = app.buttons["dailyClearance.trajectoryMenu"]

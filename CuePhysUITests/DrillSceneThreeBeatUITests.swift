@@ -562,3 +562,72 @@ final class DrillSceneThreeBeatUITests: XCTestCase {
         catch { XCTFail("Cannot save detail evidence: \(error)") }
     }
 }
+
+extension DrillSceneThreeBeatUITests {
+    private func w14Drill(_ route: String) throws {
+        let mode = app.buttons["drillScene.cameraMode"]
+        for _ in 0..<5 {
+            if mode.exists && mode.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(mode.isHittable)
+        if mode.value as? String != "3D" { mode.tap() }
+        XCTAssertEqual(mode.value as? String, "3D")
+        try verifyW14Observation(app, route, embedded: true)
+        let play = app.buttons["drillPlayButton"]
+        XCTAssertTrue(play.waitForExistence(timeout: 5))
+        play.tap()
+        XCTAssertEqual(play.label, "暂停")
+        let step = app.staticTexts["drillScene.step"]
+        XCTAssertTrue(step.exists)
+        play.tap()
+        XCTAssertTrue(app.buttons["drillPlayButton"].exists)
+    }
+
+    func testW14F01() throws {
+        continueAfterFailure = false
+        app.terminate()
+        app = .launchClean(extraArgs: ["-forcePremium", "-v50.inMemoryStore", "-3dDrag.probe"])
+        openDrillC078()
+        try w14Drill("F01")
+    }
+
+    func testW14F02FromTraining() throws {
+        continueAfterFailure = false
+        app.terminate()
+        app = .launchClean(extraArgs: ["-forcePremium", "-v50.inMemoryStore", "-3dDrag.probe"])
+        app.switchTab(.training)
+        let free = app.buttons["trainingHome.freeTraining"]
+        XCTAssertTrue(free.waitForExistence(timeout: 10))
+        free.tap()
+        XCTAssertTrue(tapLabel("添加训练动作", timeout: 10))
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap(); field.typeText("定杆停点")
+        XCTAssertTrue(tapLabel("添加定杆停点", timeout: 10))
+        // iOS 17 and 26 hide the toolbar action while the search field is active.
+        for label in ["close", "取消", "Cancel"] {
+            let cancel = app.buttons[label].firstMatch
+            if cancel.exists && cancel.isHittable { cancel.tap(); break }
+        }
+        let done = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '完成'")).firstMatch
+        if done.waitForExistence(timeout: 4) && done.isHittable { done.tap() }
+        else if field.exists {
+            app.navigationBars["选择训练动作"].firstMatch.swipeDown()
+        }
+        XCTAssertTrue(field.waitForNonExistence(timeout: 8), app.debugDescription)
+        let single = app.buttons["切换到单项视图"].firstMatch
+        if single.waitForExistence(timeout: 5) && single.isHittable { single.tap() }
+        try w14Drill("F02")
+    }
+
+    func testW14F02() throws {
+        continueAfterFailure = false
+        app.terminate()
+        app = .launchClean(extraArgs: ["-forcePremium", "-v50.inMemoryStore", "-3dDrag.probe", "-deeplink.activeTraining=drill_c001"])
+        XCTAssertTrue(app.descendants(matching: .any)["v34w5ActiveTrainingHost"].waitForExistence(timeout: 15))
+        let single = app.buttons["切换到单项视图"].firstMatch
+        if single.waitForExistence(timeout: 3) && single.isHittable { single.tap() }
+        try w14Drill("F02")
+    }
+}

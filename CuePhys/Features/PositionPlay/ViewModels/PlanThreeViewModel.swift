@@ -585,6 +585,7 @@ final class PlanThreeViewModel: TeachingTableHost, BoardMemoryHosting {
         teachingCameraDecision?.cancel()
         defer { resetTeachingCameraDecision() }
         guard !isPlaying, !snapshot.onTable.isEmpty else { return }
+        scene.cameraRig?.resetClothForNewBoard()
         scene.hideAllBalls()
         for (key, pt) in snapshot.onTable { place(key: key, normalized: pt) }
         prepareForPlanning()
@@ -2028,6 +2029,10 @@ extension PlanThreeViewModel {
                 : objectBallCount > 1 ? "请选择第二颗球的袋口" : "请选择第一颗球的袋口"
             setStatus(prompt, kind: .feedback)
         }
+        if scene.cameraRig?.observesCloth == true, ball1Potted, !cueScratched,
+           ball1Key != nil, pocket1Index >= 0, currentPlayerAim != nil {
+            settleTeachingCamera(frameRecommendedTarget: true)
+        }
         scheduleAutomaticSolve()
     }
 
@@ -2066,6 +2071,7 @@ extension PlanThreeViewModel {
         teachingCameraDecision?.cancel()
         defer { resetTeachingCameraDecision() }
         guard !isPlaying else { return }
+        scene.cameraRig?.resetClothForNewBoard()
         invalidateShotHistory()
         currentRoleLocked = false
         scene.hideAllBalls()

@@ -22,6 +22,7 @@ struct BTSpinPad: View {
     var onSpinChange: ((Double, Double) -> Void)? = nil
 
     @State private var fixedBlockedCells:[CGPoint]=[]
+    @State private var automaticMaskCache = SpinPadAutomaticMaskCache()
     @State private var dragSession: SpinPadDragSession?
     @GestureState private var dragIsActive = false
 
@@ -71,12 +72,13 @@ struct BTSpinPad: View {
                                     width:CGFloat(step/pull)*ballR+0.5,height:CGFloat(step/pull)*ballR+0.5))
                             }
                         } else {
-                        let columns = 48
+                        let columns = SpinPadAutomaticMaskCache.columnCount
                         let step = miscue * 2 / Double(columns)
+                        let minimums = automaticMaskCache.boundary(for: access).minimums
                         for column in 0..<columns {
                             let x = -miscue + (Double(column)+0.5)*step
                             let edge = sqrt(max(0,miscue*miscue-x*x))
-                            let minimum = access.constrained(spinX:x,spinY:-edge,allowSideAdjustment:false)?.y ?? edge
+                            let minimum = minimums[column]
                             let left = cx-CGFloat((x+step/2)/pull)*ballR
                             let top = cy-CGFloat(minimum/pull)*ballR
                             path.addRect(CGRect(x:left,y:top,width:CGFloat(step/pull)*ballR+0.5,
@@ -157,6 +159,75 @@ struct BTSpinPad: View {
         } else {
             commitSpin(requested.x, requested.y)
         }
+    }
+}
+
+/// One immutable boundary per pad. Only this non-observable holder is mutated
+/// while forming the Path, so a cache miss is synchronous and never paints an
+/// old boundary or publishes a second SwiftUI update. The fixed-angle grid is
+/// intentionally owned by the existing fixedBlockedCells path above.
+final class SpinPadAutomaticMaskCache {
+    static let columnCount = 48
+
+    final class Boundary {
+        let minimums: [Double]
+        fileprivate init(minimums: [Double]) { self.minimums = minimums }
+    }
+
+    private struct Key: Equatable {
+        let geometry: [UInt32]
+        let obstacles: [UInt32]
+        let profile: [UInt32]
+        let fixedElevation: UInt32?
+
+        init?(_ access: CueStrikeAccess) {
+            let geometry = [access.cue.x, access.cue.y, access.cue.z,
+                            access.aim.x, access.aim.y, access.aim.z, access.surfaceY]
+            guard geometry.allSatisfy(\.isFinite), access.fixedElevation?.isFinite != false else { return nil }
+            var obstacles: [UInt32] = []
+            obstacles.reserveCapacity(access.obstacles.count * 3)
+            for point in access.obstacles {
+                guard point.x.isFinite, point.y.isFinite, point.z.isFinite else { return nil }
+                obstacles.append(point.x.bitPattern)
+                obstacles.append(point.y.bitPattern)
+                obstacles.append(point.z.bitPattern)
+            }
+            var profile: [UInt32] = []
+            profile.reserveCapacity(access.profile.count * 3)
+            for section in access.profile {
+                guard section.start.isFinite, section.end.isFinite, section.radius.isFinite else { return nil }
+                profile.append(section.start.bitPattern)
+                profile.append(section.end.bitPattern)
+                profile.append(section.radius.bitPattern)
+            }
+            // Grouped arrays preserve lengths and ordering. Raw bit patterns also
+            // distinguish signed zero; no normalized aim or rounded geometry key.
+            self.geometry = geometry.map(\.bitPattern)
+            self.obstacles = obstacles
+            self.profile = profile
+            fixedElevation = access.fixedElevation?.bitPattern
+        }
+    }
+
+    private var entry: (key: Key, boundary: Boundary)?
+
+    func boundary(for access: CueStrikeAccess) -> Boundary {
+        let key = Key(access)
+        if let key, let entry, entry.key == key { return entry.boundary }
+        // Keep the old 48-column operation order and full constrained solver.
+        // Its table/cue/rule constants are immutable for this process; this cache
+        // is never serialized or shared between app versions or pad instances.
+        let miscue = Double(CuePhysics.miscueLimitFraction)
+        let step = miscue * 2 / Double(Self.columnCount)
+        let minimums = (0..<Self.columnCount).map { column in
+            let x = -miscue + (Double(column)+0.5)*step
+            let edge = sqrt(max(0,miscue*miscue-x*x))
+            return access.constrained(spinX:x,spinY:-edge,allowSideAdjustment:false)?.y ?? edge
+        }
+        let boundary = Boundary(minimums: minimums)
+        // Nonfinite geometry always follows the old calculation, without reuse.
+        entry = key.map { ($0, boundary) }
+        return boundary
     }
 }
 
@@ -644,15 +715,23 @@ struct BTProjectedSpinPadOverlay: View {
 // MARK: - Spin readout（共享）
 
 enum SpinDisplay {
+    struct Words {
+        var center = "中心球", high = "高", low = "低", left = "左", right = "右"
+    }
+
     /// 当前打点 → 中文读数（占打滑极限/满塞的百分比），如「中心球」「高30% · 左20%」。
     static func readout(spinX: Double, spinY: Double) -> String {
+        readout(spinX: spinX, spinY: spinY, words: Words())
+    }
+
+    static func readout(spinX: Double, spinY: Double, words: Words) -> String {
         let miscue = Double(CuePhysics.miscueLimitFraction)
         let h = Int((spinX / miscue * 100).rounded())
         let v = Int((spinY / miscue * 100).rounded())
-        if h == 0 && v == 0 { return "中心球" }
+        if h == 0 && v == 0 { return words.center }
         var parts: [String] = []
-        if v != 0 { parts.append("\(v > 0 ? "高" : "低")\(abs(v))%") }
-        if h != 0 { parts.append("\(h > 0 ? "左" : "右")\(abs(h))%") }
+        if v != 0 { parts.append("\(v > 0 ? words.high : words.low)\(abs(v))%") }
+        if h != 0 { parts.append("\(h > 0 ? words.left : words.right)\(abs(h))%") }
         return parts.joined(separator: " · ")
     }
 }
@@ -681,14 +760,22 @@ struct CueStickShape: Shape {
 // MARK: - Power display helper（共享）
 
 enum PowerDisplay {
+    struct Words {
+        var tap = "轻推", soft = "轻", medium = "中", firm = "中大", hard = "大力"
+    }
+
     /// 连续杆头速度 (m/s) → 直觉力度档名（参考 `ShotIntent` 锚点：轻 1.6 / 中 3.3 / 大力 5.8）。
     static func name(_ v: Double) -> String {
+        name(v, words: Words())
+    }
+
+    static func name(_ v: Double, words: Words) -> String {
         switch v {
-        case ..<1.2: return "轻推"
-        case ..<2.2: return "轻"
-        case ..<3.6: return "中"
-        case ..<4.8: return "中大"
-        default: return "大力"
+        case ..<1.2: return words.tap
+        case ..<2.2: return words.soft
+        case ..<3.6: return words.medium
+        case ..<4.8: return words.firm
+        default: return words.hard
         }
     }
 }

@@ -1,8 +1,40 @@
 import SwiftUI
 
+extension CueLanguage {
+    func historyNumber(_ key: Key, _ count: Int) -> String {
+        text(key).replacingOccurrences(of: "{count}", with: String(count))
+    }
+
+    var historyLocale: Locale {
+        Locale(identifier: rawValue + (Locale.current.region.map { "-" + $0.identifier } ?? ""))
+    }
+
+    func historyCategory(_ category: DrillCategory) -> String {
+        switch category {
+        case .fundamentals: text(.historyBasics)
+        case .accuracy: text(.historyAccuracy)
+        case .cueAction: text(.historyCueAction)
+        case .separation: text(.historySeparation)
+        case .positioning: text(.historyPositioning)
+        case .forceControl: text(.historyForceControl)
+        case .specialShots: text(.historySpecial)
+        case .combined: text(.historyCombined)
+        }
+    }
+
+    // The calendar read model exposes the canonical short label, not a localized title.
+    // Do not use it to look up a past drill, infer the owner or rebuild a snapshot.
+    func historyShortCategory(_ label: String) -> String {
+        guard self != .simplified, let category = DrillCategory.allCases.first(where: { $0.shortNameZh == label })
+        else { return label }
+        return category == .fundamentals ? text(.historyBasicsShort) : historyCategory(category)
+    }
+}
+
 /// List cards contain values only. Full models and replay payloads are loaded by
 /// the destination after the user opens a record.
 struct HistorySummaryRow: View {
+    @Environment(\.cueLanguage) private var language
     let row: TrainingRecordSummary
     let categoryLabel: String?
     let isPremium: Bool
@@ -25,10 +57,12 @@ struct HistorySummaryRow: View {
     }
 
     private var formalTitle: String {
-        if manual { return row.origin.sourceTitle ?? "补记训练" }
+        if manual { return row.origin.sourceTitle ?? language.text(.historyManual) }
         let names = row.drills.sorted { $0.orderIndex < $1.orderIndex }.map(\.title).filter { !$0.isEmpty }
-        guard let first = names.first else { return "训练记录" }
-        return names.count == 1 ? first : "\(first) 等 \(names.count) 项"
+        guard let first = names.first else { return language.text(.historyRecord) }
+        guard names.count > 1 else { return first }
+        return language.historyNumber(.historyManyDrills, names.count)
+            .replacingOccurrences(of: "{name}", with: first)
     }
 
     @ViewBuilder var body: some View {
@@ -48,25 +82,38 @@ struct HistorySummaryRow: View {
         }
     }
 
+    private var formalMetadata: String {
+        var fields: [String] = []
+        if let categoryLabel { fields.append(language.historyShortCategory(categoryLabel)) }
+        if manual {
+            fields.append(language.text(.historyManualTag))
+        } else {
+            fields.append(language.drillCount(row.drills.count))
+            fields.append(language.sets(row.drills.reduce(0) { $0 + $1.sets }))
+        }
+        fields.append(language.historyNumber(.historyMinutes, row.durationMinutes))
+        if !manual {
+            fields.append(timeRange(row.sourceDate,
+                Calendar.current.date(byAdding: .minute, value: row.durationMinutes, to: row.sourceDate) ?? row.sourceDate,
+                alwaysRange: true))
+        }
+        return fields.joined(separator: " · ")
+    }
+
     private var formal: some View {
         HStack(spacing: Spacing.md) {
             VStack(alignment: .leading, spacing: Spacing.sm) {
                 HStack(spacing: Spacing.sm) {
                     Circle().fill(locked ? Color.btTextTertiary : Color.btPrimary).frame(width: 10, height: 10)
-                    Text(formalTitle).font(.btHeadline).foregroundStyle(locked ? .btTextTertiary : .btText).lineLimit(1)
+                    Text(formalTitle).font(.btHeadline).foregroundStyle(locked ? .btTextTertiary : .btText)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                HStack(spacing: Spacing.lg) {
-                    if let categoryLabel { Text(categoryLabel) }
-                    if manual { Text("补记") }
-                    else { Text("\(row.drills.count) 项目"); Text("\(row.drills.reduce(0) { $0 + $1.sets }) 组") }
-                    Text("\(row.durationMinutes) 分钟")
-                    if !manual {
-                        Text(timeRange(row.sourceDate,
-                            Calendar.current.date(byAdding: .minute, value: row.durationMinutes, to: row.sourceDate) ?? row.sourceDate,
-                            alwaysRange: true))
-                    }
-                }.font(.btFootnote14).foregroundStyle(.btTextSecondary)
+                Text(formalMetadata)
+                    .font(.btFootnote14)
+                    .foregroundStyle(.btTextSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .multilineTextAlignment(.leading)
             Spacer()
             if requiresPro { BTProBadge(isUnlocked: isPremium) }
             Image(systemName: BTIcon.chevronRight).font(.btCaption).foregroundStyle(.btTextTertiary)

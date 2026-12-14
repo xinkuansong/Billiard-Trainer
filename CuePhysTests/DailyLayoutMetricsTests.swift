@@ -5,6 +5,49 @@ import CoreGraphics
 /// Capacity tests protect visible content and interaction slots. They do not
 /// substitute for Menu hit testing, glyph rendering, or system window resizing.
 final class DailyLayoutMetricsTests: XCTestCase {
+    func testPadPerspectivePaletteUsesHeaderWithoutResizingOrMovingTheTable() throws {
+        for size in [CGSize(width: 1133, height: 700), CGSize(width: 1366, height: 980),
+                     CGSize(width: 834, height: 1166), CGSize(width: 800, height: 800)] {
+            let table = CGRect(x: 72, y: 142, width: size.width - 144, height: 480)
+            for count in [1, 15] {
+                func palette(_ perspective: Bool) -> DailyLayoutMetrics.Palette {
+                    .init(size: size, sideInset: 4, table: table, targetCount: count,
+                          chineseEightBall: count == 15, obstacles: [
+                            CGRect(x: 4, y: 0, width: 120, height: 44),
+                            CGRect(x: size.width - 48, y: 0, width: 44, height: 44)
+                          ], padPerspective: perspective)
+                }
+                let base = palette(false), plan = palette(true)
+                XCTAssertTrue(plan.fits)
+                XCTAssertEqual(base.bottomY, table.minY)
+                XCTAssertEqual(plan.diameter, base.diameter)
+                XCTAssertEqual(plan.targetWidth, base.targetWidth)
+                let expected = size.width > size.height ? DailyLayoutMetrics.headerHeight / 2 : base.centerY
+                XCTAssertEqual(plan.centerY, expected)
+                let hit = try XCTUnwrap(plan.controlLayoutProtectionFrames(table: table).first)
+                XCTAssertEqual(hit.midY, expected)
+                XCTAssertEqual(hit.midX, table.midX)
+                XCTAssertEqual(hit.height, 44)
+                XCTAssertGreaterThanOrEqual(hit.minY, 0)
+            }
+        }
+    }
+
+    func testPadPerspectivePaletteReservesFullCapacityBelowBusyNavigation() throws {
+        let size = CGSize(width: 760, height: 650)
+        let table = CGRect(x: 72, y: 148, width: 616, height: 350)
+        let title = CGRect(x: 4, y: 0, width: 120, height: 44)
+        for count in [1, 15] {
+            let plan = DailyLayoutMetrics.Palette(size: size, sideInset: 4, table: table,
+                targetCount: count, chineseEightBall: true, obstacles: [title],
+                capacityCount: 15, padPerspective: true)
+            let hit = try XCTUnwrap(plan.controlLayoutProtectionFrames(table: table).first)
+            XCTAssertEqual(hit.minY, title.maxY + Spacing.xs)
+            XCTAssertLessThan(plan.bottomY, table.minY)
+            XCTAssertEqual(plan.diameter, 36)
+        }
+    }
+
     func testTrailingReadoutReservationKeepsTableGapAndPhoneActionPositions() {
         for (width, height, safe) in [(667.0, 375.0, 0.0), (844.0, 390.0, 47.0), (1024.0, 375.0, 0.0)] {
             let size = CGSize(width: width, height: height)

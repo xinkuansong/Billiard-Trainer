@@ -15,6 +15,7 @@ const path=directory+'/fixture.json';
       fs.mkdirSync(directory,{recursive:true,mode:0o700});
       const probeName='formation-two-sim-probe-'+randomUUID();
       const user=await User.create({provider:'apple',displayName:probeName});
+      await User.updateOne({_id:user._id},{$set:{refreshToken:req('./src/utils/jwt').signRefreshToken(String(user._id))}});
       const f={baseURL:'http://106.54.3.210:3000',userID:String(user._id),
         token:req('./src/utils/jwt').signAccessToken(String(user._id)),probeName,
         templateID:randomUUID(),ballIDs:Array.from({length:25},randomUUID),

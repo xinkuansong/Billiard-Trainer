@@ -11,11 +11,11 @@ enum TrainingJournalText {
     static func hasNotes(_ session: TrainingSession) -> Bool {
         !readable(session.note).isEmpty || session.drillEntries.contains { !readable($0.note).isEmpty }
     }
-    static func title(_ session: TrainingSession) -> String {
+    static func title(_ session: TrainingSession, fallback: String = "训练心得") -> String {
         let title = session.sourceTitleSnapshot?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         if !title.isEmpty { return title }
         let names = entries(session).map(\.drillNameZh).joined(separator: "、")
-        return names.isEmpty ? "训练心得" : names
+        return names.isEmpty ? fallback : names
     }
     static func entries(_ session: TrainingSession) -> [DrillEntry] {
         session.drillEntries.enumerated().sorted {
@@ -27,9 +27,53 @@ enum TrainingJournalText {
             .map { (date: $0.key, sessions: $0.value.sorted { $0.reportingDate > $1.reportingDate }) }
             .sorted { $0.date > $1.date }
     }
+
+    static func visibleSessions(_ sessions: [TrainingSession], search: String, isPremium: Bool,
+                                evaluation: TrainingContentEvaluation = .init()) -> [TrainingSession] {
+        let query = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        return evaluation.measure("journalVisible", inputs: sessions.count) {
+            sessions.filter { session in
+                HistoryAccessController.isAccessible(session, isPremium: isPremium)
+                && hasNotes(session)
+                && (query.isEmpty || ([session.note, title(session)] + session.drillEntries.flatMap { [$0.note, $0.drillNameZh] })
+                    .contains { $0.localizedCaseInsensitiveContains(query) })
+            }
+        }
+    }
+
+    static func dayRecords(_ sessions: [TrainingSession], day: Date, isPremium: Bool, retainedIDs: Set<UUID>,
+                           calendar: Calendar = .current, evaluation: TrainingContentEvaluation = .init()) -> [TrainingSession] {
+        evaluation.measure("journalRecords", inputs: sessions.count) {
+            sessions.filter {
+                calendar.isDate($0.reportingDate, inSameDayAs: day)
+                && HistoryAccessController.isAccessible($0, isPremium: isPremium)
+                && (hasNotes($0) || retainedIDs.contains($0.id))
+            }.sorted { $0.reportingDate > $1.reportingDate }
+        }
+    }
+
+    static func editingDrafts(_ records: [TrainingSession]) -> [UUID: TrainingJournalDraft] {
+        Dictionary(uniqueKeysWithValues: records.map { session in
+            (session.id, TrainingJournalDraft(sessionID: session.id, note: session.note,
+                entryNotes: Dictionary(uniqueKeysWithValues: session.drillEntries.map { ($0.id, $0.note) })))
+        })
+    }
+}
+
+private extension CueLanguage {
+    var journalDate: Date.FormatStyle {
+        let region = Locale.current.region.map { "-" + $0.identifier } ?? ""
+        let locale = Locale(identifier: rawValue + region)
+        return Date.FormatStyle(locale: locale, calendar: .current, timeZone: .current)
+    }
+
+    func journalCount(_ key: Key, _ count: Int) -> String {
+        text(key).replacingOccurrences(of: "{count}", with: String(count))
+    }
 }
 
 struct TrainingNotesView: View {
+    @Environment(\.cueLanguage) private var language
     let ownerKey: String
     @Query private var sessions: [TrainingSession]
     @EnvironmentObject private var subscription: SubscriptionManager
@@ -37,32 +81,36 @@ struct TrainingNotesView: View {
     @State private var showSubscription = false
     @State private var selectedDay: Date?
     @Environment(\.modelContext) private var context
+    #if DEBUG
+    @Environment(\.trainingDerivedWorkProbe) private var workProbe
+    #endif
 
     init(ownerKey: String) {
         self.ownerKey = ownerKey
         _sessions = Query(filter: #Predicate<TrainingSession> { $0.ownerKey == ownerKey && $0.kind == "drill" }, sort: \TrainingSession.date, order: .reverse)
     }
-    private var visible: [TrainingSession] {
-        sessions.filter { session in
-            HistoryAccessController.isAccessible(session, isPremium: subscription.isPremium)
-            && TrainingJournalText.hasNotes(session)
-            && (search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
-                ([session.note, TrainingJournalText.title(session)] + session.drillEntries.flatMap { [$0.note, $0.drillNameZh] })
-                .contains { $0.localizedCaseInsensitiveContains(search.trimmingCharacters(in: .whitespacesAndNewlines)) })
-        }
-    }
     private var historyAccessSummary: some View {
         HStack {
-            Text(subscription.isPremium ? "展示全部训练心得" : "展示最近 \(HistoryAccessController.freeDaysLimit) 天的心得")
+            Text(subscription.isPremium ? language.text(.summaryJournalAll)
+                 : language.journalCount(.summaryJournalRecent, HistoryAccessController.freeDaysLimit))
                 .font(.btFootnote).foregroundStyle(.btTextSecondary)
             Spacer()
             BTProBadge(isUnlocked: subscription.isPremium)
+                .accessibilityLabel(language.text(.summaryPro))
+                .accessibilityValue(language.text(subscription.isPremium ? .summaryUnlocked : .summaryLockedBadge))
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())
     }
 
     var body: some View {
+        #if DEBUG
+        let evaluation = TrainingContentEvaluation(probe: workProbe, scope: "journal.list")
+        #else
+        let evaluation = TrainingContentEvaluation()
+        #endif
+        let visible = TrainingJournalText.visibleSessions(sessions, search: search, isPremium: subscription.isPremium, evaluation: evaluation)
+        let days = TrainingJournalText.days(visible)
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Spacing.xl) {
                 if subscription.isPremium {
@@ -72,10 +120,10 @@ struct TrainingNotesView: View {
                         .buttonStyle(.plain)
                 }
                 if visible.isEmpty {
-                    BTEmptyState(icon: "book.closed", title: search.isEmpty ? "还没有训练心得" : "没有找到相关心得",
-                                 subtitle: "训练结束后记下收获，也可以在补记训练时添加心得。")
+                    BTEmptyState(icon: "book.closed", title: language.text(search.isEmpty ? .summaryJournalEmpty : .summaryJournalNoMatch),
+                                 subtitle: language.text(.summaryJournalHelp))
                 }
-                ForEach(TrainingJournalText.days(visible), id: \.date) { day in
+                ForEach(days, id: \.date) { day in
                     Button { selectedDay = day.date } label: {
                         VStack(alignment: .leading, spacing: Spacing.xl) {
                             JournalDateHeader(date: day.date, count: day.sessions.count)
@@ -83,13 +131,15 @@ struct TrainingNotesView: View {
                                 if index > 0 { Divider().overlay(Color.btSeparator) }
                                 VStack(alignment: .leading, spacing: Spacing.sm) {
                                     JournalSessionHeading(session: session)
-                                    Text(summary(session)).font(.btBody).lineSpacing(Spacing.xs).lineLimit(3)
+                                    Text(summary(session)).font(.btBody).lineSpacing(Spacing.xs).lineLimit(2)
                                 }
                             }
                             HStack {
-                                Text(day.date, format: .dateTime.year().month()).font(.btCaption).foregroundStyle(.btTextSecondary)
+                                Text(day.date.formatted(language.journalDate.year().month())).font(.btCaption).foregroundStyle(.btTextSecondary)
                                 Spacer()
-                                Text(day.sessions.count > 2 ? "翻阅全部 \(day.sessions.count) 次心得" : "翻阅心得")
+                                Text(day.sessions.count > 2
+                                     ? language.journalCount(.summaryJournalReadAll, day.sessions.count)
+                                     : language.text(.summaryJournalRead))
                                 Image(systemName: "chevron.right").font(.btCaption)
                             }.font(.btSubheadlineMedium).foregroundStyle(.btPrimary)
                         }.journalPaper().contentShape(Rectangle())
@@ -97,8 +147,8 @@ struct TrainingNotesView: View {
                 }
             }.padding(Spacing.lg).padding(.bottom, Spacing.sm)
         }.background(Color.btBG)
-        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "搜索心得或训练内容")
-        .navigationTitle("训练心得").navigationBarTitleDisplayMode(.inline).tint(.btPrimary)
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(language.text(.summaryJournalSearch)))
+        .navigationTitle(language.text(.trainingNotes)).navigationBarTitleDisplayMode(.inline).tint(.btPrimary)
         .toolbar(.hidden, for: .tabBar)
         .sheet(isPresented: $showSubscription) { SubscriptionView() }
         .task {
@@ -114,15 +164,23 @@ struct TrainingNotesView: View {
             TrainingNoteCollectionDetail(ownerKey: ownerKey, day: day)
         }
     }
+    #if DEBUG
+    /// Hosts the same production detail body without changing app navigation.
+    static func detailForDiagnostics(ownerKey: String, day: Date) -> some View {
+        TrainingNoteCollectionDetail(ownerKey: ownerKey, day: day)
+    }
+    #endif
     private func summary(_ session: TrainingSession) -> String {
         let note = TrainingJournalText.readable(session.note)
         let entries = TrainingJournalText.entries(session).filter { !TrainingJournalText.readable($0.note).isEmpty }
-        let snippets = entries.map { "\($0.drillNameZh)：\(TrainingJournalText.readable($0.note))" }
+        let separator = language == .english ? ": " : "："
+        let snippets = entries.map { "\($0.drillNameZh)\(separator)\(TrainingJournalText.readable($0.note))" }
         return note.isEmpty ? snippets.joined(separator: "\n") : note
     }
 }
 
 private struct TrainingNoteCollectionDetail: View {
+    @Environment(\.cueLanguage) private var language
     let ownerKey: String
     let day: Date
     @Query private var sessions: [TrainingSession]
@@ -134,42 +192,49 @@ private struct TrainingNoteCollectionDetail: View {
     @State private var drafts: [UUID: TrainingJournalDraft] = [:]
     @State private var retainedIDs: Set<UUID> = []
     @State private var focusedField: String?
-    @State private var error: String?
+    @State private var error: CueLanguage.Key?
+    #if DEBUG
+    @Environment(\.trainingDerivedWorkProbe) private var workProbe
+    #endif
 
     init(ownerKey: String, day: Date) {
         self.ownerKey = ownerKey
         self.day = day
         _sessions = Query(filter: #Predicate<TrainingSession> { $0.ownerKey == ownerKey && $0.kind == "drill" }, sort: \TrainingSession.date, order: .reverse)
     }
-    private var records: [TrainingSession] {
-        sessions.filter {
-            Calendar.current.isDate($0.reportingDate, inSameDayAs: day)
-            && HistoryAccessController.isAccessible($0, isPremium: subscription.isPremium)
-            && (TrainingJournalText.hasNotes($0) || retainedIDs.contains($0.id))
-        }.sorted { $0.reportingDate > $1.reportingDate }
+    private func currentRecords(evaluation: TrainingContentEvaluation = .init()) -> [TrainingSession] {
+        TrainingJournalText.dayRecords(sessions, day: day, isPremium: subscription.isPremium,
+                                      retainedIDs: retainedIDs, evaluation: evaluation)
     }
     var body: some View {
+        #if DEBUG
+        let evaluation = TrainingContentEvaluation(probe: workProbe, scope: "journal.detail")
+        #else
+        let evaluation = TrainingContentEvaluation()
+        #endif
+        let records = currentRecords(evaluation: evaluation)
+        let firstID = records.first?.id
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Spacing.xxl) {
                     JournalDateHeader(date: day, count: records.count)
                     ForEach(records) { session in
-                        if session.id != records.first?.id { Divider() }
+                        if session.id != firstID { Divider() }
                         VStack(alignment: .leading, spacing: Spacing.xl) {
                             JournalSessionHeading(session: session)
                             VStack(alignment: .leading, spacing: Spacing.md) {
-                                sectionTitle("整次训练心得")
+                                sectionTitle(language.text(.summarySessionNotes))
                                 if editing {
                                     noteEditor(session: session, entry: nil)
                                 } else {
                                     let text = TrainingJournalText.readable(session.note)
-                                    Text(text.isEmpty ? "暂无整次心得" : text).foregroundStyle(text.isEmpty ? Color.btTextSecondary : Color.btText)
+                                    Text(text.isEmpty ? language.text(.summaryNoSessionNotes) : text).foregroundStyle(text.isEmpty ? Color.btTextSecondary : Color.btText)
                                 }
                             }
                             let entries = TrainingJournalText.entries(session).filter { editing || !TrainingJournalText.readable($0.note).isEmpty }
                             if !entries.isEmpty {
                                 VStack(alignment: .leading, spacing: Spacing.lg) {
-                                    sectionTitle("动作心得")
+                                    sectionTitle(language.text(.summaryDrillNotes))
                                     ForEach(entries) { entry in
                                         VStack(alignment: .leading, spacing: Spacing.sm) {
                                             Text(entry.drillNameZh).font(.btHeadline)
@@ -184,7 +249,7 @@ private struct TrainingNoteCollectionDetail: View {
                                     TrainingDetailView(sessionId: session.id, ownerKey: ownerKey)
                                 } label: {
                                     HStack {
-                                        Text("查看这次训练记录")
+                                        Text(language.text(.summaryShowRecord))
                                         Image(systemName: "chevron.right").font(.btCaption)
                                     }.font(.btSubheadlineMedium).foregroundStyle(.btPrimary).frame(minHeight: 44)
                                 }
@@ -192,8 +257,8 @@ private struct TrainingNoteCollectionDetail: View {
                             }
                         }
                     }
-                    if records.isEmpty { Text("这一天暂无可查看的心得。").foregroundStyle(.btTextSecondary) }
-                    Text(day, format: .dateTime.year().month().day()).font(.btCaption).foregroundStyle(.btTextSecondary)
+                    if records.isEmpty { Text(language.text(.summaryNoDayNotes)).foregroundStyle(.btTextSecondary) }
+                    Text(day.formatted(language.journalDate.year().month().day())).font(.btCaption).foregroundStyle(.btTextSecondary)
                 }.font(.btBody).lineSpacing(Spacing.xs).journalPaper().padding(Spacing.lg)
             }.background(Color.btBG).scrollDismissesKeyboard(.interactively)
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
@@ -201,30 +266,30 @@ private struct TrainingNoteCollectionDetail: View {
             }
         }
         .disabled(saving)
-        .navigationTitle(editing ? "编辑心得" : "心得详情").navigationBarTitleDisplayMode(.inline).tint(.btPrimary)
+        .navigationTitle(language.text(editing ? .summaryEditNotes : .summaryNotesDetail)).navigationBarTitleDisplayMode(.inline).tint(.btPrimary)
         .toolbar(.hidden, for: .tabBar).navigationBarBackButtonHidden(editing)
         .toolbar {
             if editing {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { focusedField = nil; editing = false; drafts = [:] }.disabled(saving)
+                    Button(language.text(.summaryCancel)) { focusedField = nil; editing = false; drafts = [:] }.disabled(saving)
                 }
             }
             if editing {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存", action: save).disabled(saving).accessibilityIdentifier("trainingNotes.save")
+                    Button(language.text(.summarySave), action: save).disabled(saving).accessibilityIdentifier("trainingNotes.save")
                 }
             } else if !records.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: beginEditing) {
-                        (Text(Image(systemName: "pencil")) + Text(" 编辑")).font(.btSubheadlineMedium)
+                        (Text(Image(systemName: "pencil")) + Text(" " + language.text(.summaryEdit))).font(.btSubheadlineMedium)
                     }.accessibilityIdentifier("trainingNotes.edit")
                 }
             }
         }
-        .alert("未能保存", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
-            Button("知道了", role: .cancel) {}
-        } message: { Text(error ?? "") }
-        .onAppear { if records.isEmpty { dismiss() } }
+        .alert(language.text(.summaryNotSaved), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button(language.text(.summaryDismiss), role: .cancel) {}
+        } message: { if let error { Text(language.text(error)) } }
+        .onAppear { if currentRecords().isEmpty { dismiss() } }
     }
     private func sectionTitle(_ title: String) -> some View {
         Text(title).font(.btSubheadlineSemibold).foregroundStyle(.btPrimary)
@@ -243,14 +308,18 @@ private struct TrainingNoteCollectionDetail: View {
         }), expandsWithContent: true, identifier: identifier, dismissIdentifier: "trainingNotes.dismissKeyboard")
         .frame(minHeight: 88, alignment: .topLeading).padding(Spacing.md)
         .overlay(RoundedRectangle(cornerRadius: BTRadius.sm).stroke(Color.btSeparator, lineWidth: 0.5))
+        .accessibilityLabel(entry?.drillNameZh ?? language.text(.summarySessionNotes))
         .id(key)
     }
     private func beginEditing() {
+        #if DEBUG
+        let evaluation = TrainingContentEvaluation(probe: workProbe, scope: "journal.beginEditing")
+        #else
+        let evaluation = TrainingContentEvaluation()
+        #endif
+        let records = currentRecords(evaluation: evaluation)
         retainedIDs = Set(records.map(\.id))
-        drafts = Dictionary(uniqueKeysWithValues: records.map { session in
-            (session.id, TrainingJournalDraft(sessionID: session.id, note: session.note,
-                entryNotes: Dictionary(uniqueKeysWithValues: session.drillEntries.map { ($0.id, $0.note) })))
-        })
+        drafts = TrainingJournalText.editingDrafts(records)
         editing = true
     }
     private func save() {
@@ -265,13 +334,19 @@ private struct TrainingNoteCollectionDetail: View {
                 editing = false; drafts = [:]
             } catch is CancellationError { }
             catch {
-                self.error = (error as? TrainingUtilityStore.Failure)?.errorDescription ?? "保存失败，请稍后再试。已保留你的填写内容。"
+                switch error as? TrainingUtilityStore.Failure {
+                case .ownerChanged: self.error = .summaryChangedAccount
+                case .historyLocked: self.error = .summaryLocked
+                case .recordUnavailable: self.error = .summaryUnavailable
+                case .invalid, nil: self.error = .summarySaveRetry
+                }
             }
         }
     }
 }
 
 private struct JournalDateHeader: View {
+    @Environment(\.cueLanguage) private var language
     let date: Date
     let count: Int
     var body: some View {
@@ -280,11 +355,12 @@ private struct JournalDateHeader: View {
                 Text(String(format: "%02d", Calendar.current.component(.day, from: date))).font(.btJournalDay).foregroundStyle(.btPrimary)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(date, format: .dateTime.weekday(.wide)).font(.btBody)
-                    Text(date, format: .dateTime.year().month()).font(.btFootnote).foregroundStyle(.btTextSecondary)
-                }.accessibilityLabel(date.formatted(date: .complete, time: .omitted))
+                    Text(date.formatted(language.journalDate.weekday(.wide))).font(.btBody)
+                    Text(date.formatted(language.journalDate.year().month())).font(.btFootnote).foregroundStyle(.btTextSecondary)
+                }.accessibilityElement(children: .ignore)
+                    .accessibilityLabel(date.formatted(language.journalDate.year().month(.wide).day().weekday(.wide)))
                 Spacer(minLength: Spacing.sm)
-                Text("\(count)次训练").font(.btFootnote).foregroundStyle(.btTextSecondary)
+                Text(language.journalCount(count == 1 ? .summarySessionOne : .summarySessionMany, count)).font(.btFootnote).foregroundStyle(.btTextSecondary)
             }
             Rectangle().fill(Color.btPrimary).frame(width: Spacing.xxl, height: 1)
         }
@@ -292,15 +368,16 @@ private struct JournalDateHeader: View {
 }
 
 private struct JournalSessionHeading: View {
+    @Environment(\.cueLanguage) private var language
     let session: TrainingSession
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             HStack(spacing: Spacing.xs) {
-                if session.isManualTraining { Text("补记") }
+                if session.isManualTraining { Text(language.text(.summaryManual)) }
                 else { Text(session.date, format: .dateTime.hour().minute()); Text("·") }
-                Text("\(session.totalDurationMinutes)分钟")
+                Text(language.journalCount(.summaryMinutes, session.totalDurationMinutes))
             }.font(.btFootnote).foregroundStyle(.btTextSecondary)
-            Text(TrainingJournalText.title(session)).font(.btHeadline).foregroundStyle(.btText)
+            Text(TrainingJournalText.title(session, fallback: language.text(.trainingNotes))).font(.btHeadline).foregroundStyle(.btText)
         }
     }
 }

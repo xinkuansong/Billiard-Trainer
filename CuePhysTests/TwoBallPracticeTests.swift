@@ -5,6 +5,44 @@ import SwiftData
 
 @MainActor
 final class TwoBallPracticeTests: XCTestCase {
+    func testClothStaysThroughFailedSaveAndRetry() async throws {
+        for mode in [TwoBallMode.free, .trajectory] {
+            let suite = "v83-two-" + UUID().uuidString
+            let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+            defer { defaults.removePersistentDomain(forName: suite) }
+            let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite)
+            limiter.isPremium = true
+            let repo = MemoryRepository()
+            let vm = TwoBallPracticeViewModel(is3D: true, limiter: limiter, defaults: defaults)
+            defer { vm.suspendTeachingActivity() }
+            vm.attach(repository: repo)
+            vm.selectedMode = mode
+            vm.start(.init(), prepared: try fixture())
+            vm.setupScene()
+            vm.setPlaysStroke(false)
+            let rig = try XCTUnwrap(vm.scene.cameraRig)
+            rig.viewportSize = .init(width: 874, height: 402)
+            XCTAssertTrue(vm.requestPlayerView(.thirdPerson, animated: false))
+            XCTAssertTrue(rig.observeCloth(at: .init(0.3, vm.scene.surfaceY, 0.3), animated: false))
+            let a = try XCTUnwrap(rig.p01Snapshot)
+            repo.failSubmissions = true
+            vm.strike()
+            for _ in 0..<2000 where vm.phase == .preparing { try await Task.sleep(for: .milliseconds(10)) }
+            XCTAssertEqual(vm.phase, .saveFailed)
+            XCTAssertEqual(rig.p01Snapshot?.pose, a.pose)
+            repo.failSubmissions = false
+            vm.retrySave()
+            XCTAssertEqual(vm.phase, .result)
+            XCTAssertEqual(rig.p01Snapshot?.pose, a.pose)
+            XCTAssertEqual(rig.ordinaryShotCameraRequestCount, 0)
+            XCTAssertTrue(rig.observeCloth(at: .init(-0.4, vm.scene.surfaceY, 0.1), animated: false))
+            vm.retry()
+            XCTAssertEqual(vm.phase, .aiming)
+            XCTAssertEqual(rig.p01Snapshot?.state.cloth, a.state.cloth)
+            XCTAssertEqual(rig.p01Snapshot?.pose, a.pose)
+        }
+    }
+
     func testV79TrajectoryOnlyCameraWaitsForSaveAndRetryIsANewShot() async throws {
         for mode in [TwoBallMode.free, .trajectory] {
             let suite = "v79-two-camera-" + UUID().uuidString

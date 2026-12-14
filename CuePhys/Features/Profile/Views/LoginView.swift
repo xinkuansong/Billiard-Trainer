@@ -3,8 +3,12 @@ import SwiftUI
 struct LoginView: View {
     /// The presenter commits the identity after this sheet has finished dismissing.
     var onAuthenticated: ((AppUser) -> Void)?
+    var onContinueAsGuest: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.cueLanguage) private var language
+    @Environment(\.scenePhase) private var scenePhase
     @EnvironmentObject private var authState: AuthState
+    @State private var wechat: WeChatLoginAvailability = .unconfigured
     @State private var activeMethod: MobileLoginMethod?
     @State private var confirmingAge = false
     @State private var requestedMethod: MobileLoginMethod?
@@ -27,26 +31,25 @@ struct LoginView: View {
             }
         }
         .onDisappear { operation?.cancel() }
-        .confirmationDialog("你是否已满 14 周岁？", isPresented: $confirmingAge, titleVisibility: .visible) {
-            Button("已满 14 周岁") {
+        .confirmationDialog(language.text(.loginAgeQuestion), isPresented: $confirmingAge, titleVisibility: .visible) {
+            Button(language.text(.loginAgeEligible)) {
                 age14Confirmed = true
                 if let requestedMethod { signIn(requestedMethod) }
             }
-            Button("不满 14 周岁，继续本机训练") {
+            Button(language.text(.loginAgeUnder)) {
                 authState.chooseLocalTrainingForAge()
-                dismiss()
+                continueAsGuest()
             }
-            Button("暂不回答，继续本机训练", role: .cancel) {
-                authState.loginAnonymously()
-                dismiss()
+            Button(language.text(.loginAgeSkip), role: .cancel) {
+                continueAsGuest()
             }
         }
         .alert(item: $newIdentity) { method in
-            let other: MobileLoginMethod = method == .apple ? .wechat : .apple
-            return Alert(title: Text("尚未关联 CuePhys 账号"),
-                         message: Text("已有账号请用原方式登录，再到“我的 → 账号安全”绑定\(method.title)。首次使用可以创建账号。"),
-                         primaryButton: .default(Text("创建新账号")) { signIn(method, create: true) },
-                         secondaryButton: .cancel(Text(other.available ? "返回选择登录方式" : "返回")))
+            let canSwitch = method == .wechat || wechat == .available
+            return Alert(title: Text(language.text(.loginUnlinked)),
+                         message: Text(language.text(method == .apple ? .loginLinkApple : .loginLinkWeChat)),
+                         primaryButton: .default(Text(language.text(.loginCreate))) { signIn(method, create: true) },
+                         secondaryButton: .cancel(Text(language.text(canSwitch ? .loginChooseMethod : .back))))
         }
     }
 
@@ -59,7 +62,7 @@ struct LoginView: View {
                 .padding(.horizontal, Spacing.xxl)
                 .padding(.bottom, Spacing.xl)
 
-            Text("看懂球路，练出结果")
+            Text(language.text(.loginHeadline))
                 .font(.btChapterNumber)
                 .foregroundStyle(.btText)
                 .multilineTextAlignment(.center)
@@ -67,7 +70,7 @@ struct LoginView: View {
                 .padding(.horizontal, Spacing.xxl)
                 .padding(.bottom, Spacing.sm)
 
-            Text("登录后同步训练记录与复盘数据")
+            Text(language.text(.loginBenefits))
                 .font(.btCallout)
                 .foregroundStyle(.btTextSecondary)
                 .multilineTextAlignment(.center)
@@ -85,7 +88,7 @@ struct LoginView: View {
             }
 
             if authState.localTrainingOnly {
-                Text(AuthState.localTrainingMessage)
+                Text(language.text(.loginAgeLocal))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, Spacing.xxl)
             } else {
@@ -93,10 +96,9 @@ struct LoginView: View {
             }
 
             Button {
-                authState.loginAnonymously()
-                dismiss()
+                continueAsGuest()
             } label: {
-                Text("暂不登录，匿名使用")
+                Text(language.text(.loginGuest))
                     .font(.btLoginSecondary)
                     .foregroundStyle(LoginPalette.secondaryText)
                     .multilineTextAlignment(.center)
@@ -117,6 +119,7 @@ struct LoginView: View {
                 .padding(.horizontal, Spacing.xxl)
                 .padding(.bottom, Spacing.xxxl)
         }
+        .frame(maxWidth: 600)
         .frame(maxWidth: .infinity)
     }
 
@@ -131,7 +134,7 @@ struct LoginView: View {
                         .font(.btSubheadlineSemibold)
                 }
                 Spacer()
-                Text("球路计算 · 训练记录 · 数据复盘")
+                Text(language.text(.loginHero))
                     .font(.btCaption2)
             }
             .foregroundStyle(TrainingPhotoStyle.foreground)
@@ -139,7 +142,7 @@ struct LoginView: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: BTRadius.lg, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(AppMetadata.displayName)，球路计算、训练记录与数据复盘")
+        .accessibilityLabel("\(AppMetadata.displayName), \(language.text(.loginHero))")
     }
 
     @ViewBuilder
@@ -149,20 +152,20 @@ struct LoginView: View {
             VStack(spacing: Spacing.sm) {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .bottom, spacing: Spacing.sm) {
-                        legalLink("《用户协议》", url: termsURL, id: "login.terms")
+                        legalLink(language.text(.loginTerms), url: termsURL, id: "login.terms")
                         Text("·")
                             .foregroundStyle(LoginPalette.secondaryText)
                             .accessibilityHidden(true)
-                        legalLink("《隐私政策》", url: privacyURL, id: "login.privacy")
+                        legalLink(language.text(.loginPrivacy), url: privacyURL, id: "login.privacy")
                     }
                     VStack(spacing: Spacing.sm) {
-                        legalLink("《用户协议》", url: termsURL, id: "login.terms")
-                        legalLink("《隐私政策》", url: privacyURL, id: "login.privacy")
+                        legalLink(language.text(.loginTerms), url: termsURL, id: "login.terms")
+                        legalLink(language.text(.loginPrivacy), url: privacyURL, id: "login.privacy")
                     }
                 }
                 .font(.btLoginLegal)
                 .foregroundStyle(.btPrimary)
-                Text("登录即表示同意以上协议")
+                Text(language.text(.loginLegalNotice))
                     .font(.btLoginLegal)
                     .foregroundStyle(LoginPalette.secondaryText)
                     .multilineTextAlignment(.center)
@@ -170,7 +173,7 @@ struct LoginView: View {
                     .accessibilityIdentifier("login.legalNotice")
             }
         } else {
-            Text("用户协议与隐私政策发布后将在此提供可访问链接")
+            Text(language.text(.loginLegalPending))
                 .font(.btCaption)
                 .foregroundStyle(LoginPalette.secondaryText)
                 .multilineTextAlignment(.center)
@@ -194,16 +197,20 @@ struct LoginView: View {
         VStack(spacing: Spacing.md) {
             loginButton(.apple)
 
-            if MobileLoginMethod.wechat.available {
+            // Keep the cancel action reachable if the client disappears mid-authorization.
+            if wechat == .available || activeMethod == .wechat {
                 loginButton(.wechat)
                 if activeMethod == .wechat {
-                    Button("取消授权") { operation?.cancel() }
+                    Button(language.text(.loginCancelAuthorization)) { operation?.cancel() }
                         .buttonStyle(.plain)
                         .foregroundStyle(.tint)
                 }
             }
         }
         .padding(.horizontal, Spacing.xxl)
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { wechat = .current }
+        }
     }
 
     private func loginButton(_ method: MobileLoginMethod) -> some View {
@@ -227,7 +234,7 @@ struct LoginView: View {
                 }
                 .frame(width: 24, height: 24)
                 .accessibilityHidden(true)
-                Text(method == .apple ? "通过 Apple 登录" : "通过微信登录")
+                Text(language.text(method == .apple ? .loginApple : .loginWeChat))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -244,7 +251,7 @@ struct LoginView: View {
         .buttonStyle(BTPressableStyle.capsule)
         .disabled(activeMethod != nil)
         .accessibilityIdentifier("login.\(method.rawValue)")
-        .accessibilityValue(activeMethod == method ? "正在登录" : "")
+        .accessibilityValue(activeMethod == method ? language.text(.loginBusy) : "")
     }
 
     private enum LoginPalette {
@@ -256,6 +263,12 @@ struct LoginView: View {
     }
 
     // MARK: - Sign in with Apple
+
+    private func continueAsGuest() {
+        authState.loginAnonymously()
+        if let onContinueAsGuest { onContinueAsGuest() }
+        else { dismiss() }
+    }
 
     private func signIn(_ method: MobileLoginMethod, create: Bool = false) {
         guard activeMethod == nil, !authState.localTrainingOnly else { return }
@@ -438,4 +451,39 @@ struct ProfileBrandTrainingHero: View {
         .environmentObject(AuthState())
         .environment(AppRouter())
         .preferredColorScheme(.dark)
+}
+
+/// Shared post-login choices; only the topmost stable presentation owns the alerts.
+struct AccountConsentAlerts: ViewModifier {
+    var isActive = true
+    @EnvironmentObject private var authState: AuthState
+
+    func body(content: Content) -> some View {
+        content
+        .alert("开启训练数据云同步？", isPresented: activeBinding(\.showCloudSyncPrompt)) {
+            Button("开启云同步") { authState.setCloudSyncEnabled(true) }
+            Button("仅保存在本机", role: .cancel) { authState.setCloudSyncEnabled(false) }
+        } message: {
+            Text("开启后会上传本机的账号训练记录、成绩和自定义球形，并下载云端数据。你可以随时在“我的 → 数据管理”中关闭，不影响登录和 Pro 权益。")
+        }
+        .alert("合并本机游客记录？", isPresented: activeBinding(\.showMigrationPrompt)) {
+            Button("合并并同步") { authState.confirmMigration() }
+            Button("不合并", role: .cancel) { authState.dismissMigration() }
+        } message: {
+            Text("合并后，游客期间的数据将归入当前账号，训练记录、角度与瞄准成绩和自定义球形会上传。收藏、计划和训练安排目前仅保存在本机。不合并则保留在游客模式下，账号云同步仍保持开启。")
+        }
+        .alert("同步失败", isPresented: Binding(
+            get: { isActive && authState.errorMessage != nil },
+            set: { if isActive && !$0 { authState.errorMessage = nil } }
+        )) {
+            Button("确定", role: .cancel) { authState.errorMessage = nil }
+        } message: {
+            Text(authState.errorMessage ?? "数据同步失败，稍后会自动重试")
+        }
+    }
+
+    private func activeBinding(_ key: ReferenceWritableKeyPath<AuthState, Bool>) -> Binding<Bool> {
+        Binding(get: { isActive && authState[keyPath: key] },
+                set: { if isActive { authState[keyPath: key] = $0 } })
+    }
 }

@@ -19,10 +19,11 @@ struct BTLevelBadge: View {
     /// When true, use white label on black 45% fill (same family as grid-card feature capsules).
     /// Default `false` preserves list / light-card appearance.
     var onDarkSurface: Bool = false
+    var displayNameOverride: String? = nil
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        Text("\(level.rawValue) \(level.displayName)")
+        Text("\(level.rawValue) \(displayNameOverride ?? level.displayName)")
             .font(.btCaption2)
             .padding(.horizontal, Spacing.sm)
             .padding(.vertical, Spacing.xs)

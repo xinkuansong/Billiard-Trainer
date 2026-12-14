@@ -1262,13 +1262,13 @@ class EventDrivenEngine {
         let ballDetectionStart = CACurrentMediaTime()
 #endif
         let ballNames = names
-        for i in 0..<ballNames.count {
+        for i in ballNames.indices.dropLast() {
+            let nameA = ballNames[i]
+            guard let ballA = balls[nameA], !ballA.isPocketed else { continue }
             for j in (i+1)..<ballNames.count {
-                let nameA = ballNames[i]
                 let nameB = ballNames[j]
                 
-                guard let ballA = balls[nameA], let ballB = balls[nameB] else { continue }
-                guard !ballA.isPocketed && !ballB.isPocketed else { continue }
+                guard let ballB = balls[nameB], !ballB.isPocketed else { continue }
                 
                 // 已接触/重叠时立即触发一次碰撞，避免“穿透后只带走一点”
                 if EngineNumerics.isBallPairOverlappingOrTouching(ballA, ballB) {
@@ -1293,14 +1293,15 @@ class EventDrivenEngine {
 
                 // Negative cache check（Ref: pooltool cache[pair] = np.inf）：
                 // 已确认此球对在当前运动状态下不会碰撞，直接跳过
-                if eventCache.isBallBallNoCollision(ballA: nameA, ballB: nameB,
+                let pair = eventCache.pairKey(ballA: nameA, ballB: nameB)
+                if eventCache.isBallBallNoCollision(pair: pair,
                                                     stateA: ballA.state, stateB: ballB.state,
                                                     currentTime: currentTime) {
                     continue
                 }
                 
                 // Check cache first
-                if let cached = eventCache.getBallBall(ballA: nameA, ballB: nameB, currentTime: currentTime) {
+                if let cached = eventCache.getBallBall(pair: pair, currentTime: currentTime) {
                     if cached.time > 0 && cached.time <= detectionMaxTime {
                         candidates.append(cached)
                     }
@@ -1327,7 +1328,7 @@ class EventDrivenEngine {
                         time: collisionTime,
                         priority: 3
                     )
-                    eventCache.setBallBall(ballA: nameA, ballB: nameB, event: event, currentTime: currentTime)
+                    eventCache.setBallBall(pair: pair, event: event, currentTime: currentTime)
                     candidates.append(event)
                 } else if EngineNumerics.shouldRunFallbackBallBallCheck(
                     ballA: ballA,
@@ -1348,12 +1349,12 @@ class EventDrivenEngine {
                         time: fallbackTime,
                         priority: 3
                     )
-                    eventCache.setBallBall(ballA: nameA, ballB: nameB, event: event, currentTime: currentTime)
+                    eventCache.setBallBall(pair: pair, event: event, currentTime: currentTime)
                     candidates.append(event)
                 } else {
                     // 四次方程和 fallback 均未找到碰撞 → 写入 negative cache（Ref: pooltool np.inf 标记）
                     // 下次同一球对直接跳过，无需重新计算（仅对静止/自旋球对有效，见 isBallBallNoCollision）
-                    eventCache.setBallBallNoCollision(ballA: nameA, ballB: nameB,
+                    eventCache.setBallBallNoCollision(pair: pair,
                                                      stateA: ballA.state, stateB: ballB.state,
                                                      currentTime: currentTime)
                 }
@@ -1381,10 +1382,12 @@ class EventDrivenEngine {
 
             
             // Check linear cushions
+            guard !tableGeometry.linearCushions.isEmpty else { continue }
+            let cushions = eventCache.cushionKeys(for: name)
             for (index, cushion) in tableGeometry.linearCushions.enumerated() {
                 // Negative cache check：已知此球-直线库组合不会碰撞，直接跳过
                 // Check cache first
-                if let cached = eventCache.getBallCushion(ball: name, cushionIndex: index, currentTime: currentTime) {
+                if let cached = eventCache.getBallCushion(keys: cushions, cushionIndex: index, currentTime: currentTime) {
                     if cached.time > 0 && cached.time <= detectionMaxTime {
                         candidates.append(cached)
                     }
@@ -1416,7 +1419,7 @@ class EventDrivenEngine {
                             time: collisionTime,
                             priority: 3
                         )
-                        eventCache.setBallCushion(ball: name, cushionIndex: index, event: event, currentTime: currentTime)
+                        eventCache.setBallCushion(keys: cushions, cushionIndex: index, event: event, currentTime: currentTime)
                         candidates.append(event)
                     }
                 }
@@ -1447,10 +1450,12 @@ class EventDrivenEngine {
                 arcHorizon = min(detectionMaxTime, AnalyticalMotion.rollToSpinTime(velocity: ball.velocity))
             default: arcHorizon = detectionMaxTime
             }
+            guard !tableGeometry.circularCushions.isEmpty else { continue }
+            let cushions = eventCache.cushionKeys(for: name)
             for (arcIdx, arc) in tableGeometry.circularCushions.enumerated() {
                 let cushionIndex = linearCount + arcIdx
                 
-                if let cached = eventCache.getBallCushion(ball: name, cushionIndex: cushionIndex, currentTime: currentTime) {
+                if let cached = eventCache.getBallCushion(keys: cushions, cushionIndex: cushionIndex, currentTime: currentTime) {
                     if cached.time > 0 && cached.time <= detectionMaxTime {
                         candidates.append(cached)
                     }
@@ -1475,7 +1480,7 @@ class EventDrivenEngine {
                         time: collisionTime,
                         priority: 3
                     )
-                    eventCache.setBallCushion(ball: name, cushionIndex: cushionIndex, event: event, currentTime: currentTime)
+                    eventCache.setBallCushion(keys: cushions, cushionIndex: cushionIndex, event: event, currentTime: currentTime)
                     candidates.append(event)
                 }
             }

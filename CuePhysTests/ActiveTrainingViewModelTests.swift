@@ -230,7 +230,7 @@ final class ActiveTrainingViewModelTests: XCTestCase {
     func testRestNotificationSchedulesOnlyCompletionAndCancelsIt() async throws {
         let center = RecordingRestNotificationCenter()
         let now = Date()
-        let reminder = RestCompletionReminder(center: center, now: { now })
+        let reminder = RestCompletionReminder(center: center, currentLanguage: { .simplified }, now: { now })
         center.addedAll = expectation(description: "only completion scheduled")
         center.addedAll?.expectedFulfillmentCount = 1
         reminder.schedule(at: now.addingTimeInterval(60), requestPermission: true)
@@ -272,6 +272,175 @@ final class ActiveTrainingViewModelTests: XCTestCase {
         XCTAssertEqual(center.added.compactMap { ($0.trigger as? UNTimeIntervalNotificationTrigger)?.timeInterval }.sorted(), [1.5])
         reminder.cancel()
     }
+
+    #if DEBUG
+    func testRestNotificationLanguageReplacesOnlyCompletionAtOriginalDeadline() async throws {
+        let center = RecordingRestNotificationCenter()
+        let start = Date()
+        var clock = start
+        var language = CueLanguage.english
+        let reminder = RestCompletionReminder(center: center, currentLanguage: { language }, now: { clock })
+        let deadline = start.addingTimeInterval(60)
+        center.addedAll = expectation(description: "initial English completion")
+        reminder.schedule(at: deadline, requestPermission: true)
+        await fulfillment(of: [center.addedAll!], timeout: 2)
+        let initial = try XCTUnwrap(center.added.first)
+        XCTAssertEqual(initial.content.title, "Rest break over")
+        XCTAssertEqual(initial.content.body, "You’re ready for the next set.")
+
+        clock = start.addingTimeInterval(11.5)
+        language = .traditional
+        center.addedAll = expectation(description: "same completion in Traditional Chinese")
+        reminder.refreshLanguage(.traditional)
+        reminder.refreshLanguage(.traditional)
+        await fulfillment(of: [center.addedAll!], timeout: 2)
+        XCTAssertEqual(center.permissionRequests, [true])
+        XCTAssertEqual(center.added.map(\.identifier), [initial.identifier, initial.identifier])
+        XCTAssertTrue(center.removed.isEmpty)
+        XCTAssertEqual(center.active.count, 1)
+        let updated = try XCTUnwrap(center.active[initial.identifier])
+        XCTAssertEqual(updated.content.title, "組間休息結束")
+        XCTAssertEqual(updated.content.body, "可以開始下一組訓練了。")
+        XCTAssertEqual(updated.content.threadIdentifier, "cuephys.rest")
+        XCTAssertNotNil(updated.content.sound)
+        let trigger = try XCTUnwrap(updated.trigger as? UNTimeIntervalNotificationTrigger)
+        XCTAssertFalse(trigger.repeats)
+        XCTAssertEqual(trigger.timeInterval, 48.5)
+
+        for adjustment in [30.0, -10.0] {
+            center.addedAll = expectation(description: "new deadline uses the current preference")
+            reminder.schedule(at: deadline.addingTimeInterval(adjustment), requestPermission: false)
+            await fulfillment(of: [center.addedAll!], timeout: 2)
+            let latest = try XCTUnwrap(center.added.last)
+            XCTAssertNotEqual(latest.identifier, initial.identifier)
+            XCTAssertEqual(latest.content.title, "組間休息結束")
+            XCTAssertEqual((latest.trigger as? UNTimeIntervalNotificationTrigger)?.timeInterval, 48.5 + adjustment)
+            XCTAssertEqual(Array(center.active.keys), [latest.identifier])
+        }
+        reminder.cancel()
+        XCTAssertTrue(center.active.isEmpty)
+    }
+
+    func testRestNotificationLanguageWhileAuthorizingUsesLatestChoiceOnce() async throws {
+        let center = DelayedRestNotificationCenter()
+        let start = Date()
+        var clock = start
+        let reminder = RestCompletionReminder(center: center, currentLanguage: { .simplified }, now: { clock })
+        center.delayPermission = true
+        center.permissionChecked = expectation(description: "waiting for permission")
+        reminder.schedule(at: start.addingTimeInterval(40), requestPermission: true)
+        await fulfillment(of: [center.permissionChecked!], timeout: 2)
+        let prompt = try XCTUnwrap(center.prompt)
+        center.prompt = nil
+        center.delayPermission = false
+        clock = start.addingTimeInterval(36.5)
+        reminder.refreshLanguage(.traditional)
+        reminder.refreshLanguage(.english)
+        center.delayNextAdd = true
+        center.didAdd = expectation(description: "one completion after permission")
+        prompt.resume(returning: true)
+        await fulfillment(of: [center.didAdd!], timeout: 2)
+        let request = try XCTUnwrap(center.added.first)
+        center.pending.removeValue(forKey: request.identifier)?.resume()
+        XCTAssertEqual(center.added.count, 1)
+        XCTAssertEqual(center.permissionRequests, [true])
+        XCTAssertEqual(request.content.title, "Rest break over")
+        XCTAssertEqual((request.trigger as? UNTimeIntervalNotificationTrigger)?.timeInterval, 3.5)
+        reminder.cancel()
+    }
+
+    func testRestNotificationLanguageCoalescesSlowWritesAndCleansCancelledRefresh() async throws {
+        let center = DelayedRestNotificationCenter()
+        center.permitted = true
+        let start = Date()
+        var clock = start
+        let reminder = RestCompletionReminder(center: center, currentLanguage: { .simplified }, now: { clock })
+        center.delayNextAdd = true
+        center.didAdd = expectation(description: "initial add is suspended")
+        reminder.schedule(at: start.addingTimeInterval(30), requestPermission: false)
+        await fulfillment(of: [center.didAdd!], timeout: 2)
+        let id = try XCTUnwrap(center.added.first?.identifier)
+        let first = try XCTUnwrap(center.pending.removeValue(forKey: id))
+        reminder.refreshLanguage(.english)
+        reminder.refreshLanguage(.traditional)
+        clock = start.addingTimeInterval(15)
+        center.delayNextAdd = true
+        center.didAdd = expectation(description: "only the latest title is written")
+        first.resume()
+        await fulfillment(of: [center.didAdd!], timeout: 2)
+        let second = try XCTUnwrap(center.pending.removeValue(forKey: id))
+        XCTAssertEqual(center.added.map(\.identifier), [id, id])
+        XCTAssertEqual(center.added.map { $0.content.title }, ["组间休息结束", "組間休息結束"])
+        XCTAssertEqual((center.added.last?.trigger as? UNTimeIntervalNotificationTrigger)?.timeInterval, 15)
+        XCTAssertTrue(center.removed.isEmpty)
+        reminder.refreshLanguage(.english)
+        reminder.cancel()
+        reminder.refreshLanguage(.traditional)
+        center.didRemove = expectation(description: "late refresh purged after cancellation")
+        second.resume()
+        await fulfillment(of: [center.didRemove!], timeout: 2)
+        XCTAssertEqual(center.permissionRequests, [false])
+        XCTAssertEqual(center.removed, [id, id])
+        XCTAssertEqual(center.added.count, 2)
+    }
+
+    func testRestNotificationLanguageFailureKeepsPreviousCompletion() async throws {
+        let center = RecordingRestNotificationCenter()
+        let start = Date()
+        let reminder = RestCompletionReminder(center: center, currentLanguage: { .simplified }, now: { start })
+        center.addedAll = expectation(description: "initial completion accepted")
+        reminder.schedule(at: start.addingTimeInterval(60), requestPermission: false)
+        await fulfillment(of: [center.addedAll!], timeout: 2)
+        let id = try XCTUnwrap(center.added.first?.identifier)
+        center.rejectReplacement = true
+        center.addedAll = expectation(description: "same ID rejected")
+        reminder.refreshLanguage(.english)
+        await fulfillment(of: [center.addedAll!], timeout: 2)
+        XCTAssertTrue(center.removed.isEmpty)
+        XCTAssertEqual(center.active[id]?.content.title, "组间休息结束")
+        center.rejectReplacement = false
+        center.addedAll = expectation(description: "a subsequent language change can still replace it")
+        reminder.refreshLanguage(.traditional)
+        await fulfillment(of: [center.addedAll!], timeout: 2)
+        XCTAssertEqual(center.active[id]?.content.title, "組間休息結束")
+        XCTAssertEqual(center.active.count, 1)
+        XCTAssertEqual(center.permissionRequests, [false])
+        reminder.cancel()
+    }
+
+    func testRestNotificationLanguageDoesNotReopenDeniedPermission() async {
+        let center = DelayedRestNotificationCenter()
+        let reminder = RestCompletionReminder(center: center, currentLanguage: { .simplified })
+        center.permissionChecked = expectation(description: "not allowed")
+        reminder.schedule(at: Date().addingTimeInterval(60), requestPermission: true)
+        await fulfillment(of: [center.permissionChecked!], timeout: 2)
+        reminder.refreshLanguage(.english)
+        reminder.refreshLanguage(.traditional)
+        await Task.yield()
+        XCTAssertEqual(center.permissionRequests, [true])
+        XCTAssertTrue(center.added.isEmpty)
+        reminder.cancel()
+    }
+
+    func testRestNotificationLanguageDoesNotReplayExpiredCompletion() async throws {
+        let center = RecordingRestNotificationCenter()
+        let start = Date()
+        var clock = start
+        let reminder = RestCompletionReminder(center: center, currentLanguage: { .simplified }, now: { clock })
+        center.addedAll = expectation(description: "single future notification")
+        reminder.schedule(at: start.addingTimeInterval(5), requestPermission: false)
+        await fulfillment(of: [center.addedAll!], timeout: 2)
+        clock = start.addingTimeInterval(5)
+        reminder.refreshLanguage(.english)
+        clock = start.addingTimeInterval(6)
+        reminder.refreshLanguage(.traditional)
+        await Task.yield()
+        XCTAssertEqual(center.added.count, 1)
+        XCTAssertEqual(center.permissionRequests, [false])
+        XCTAssertTrue(center.removed.isEmpty)
+        reminder.cancel()
+    }
+    #endif
 
     func testRestNotificationResourcesAreAvailableAtSystemLookupLocation() throws {
         for resource in ["countdown", "complete"] {
@@ -1364,6 +1533,9 @@ final class ActiveTrainingViewModelTests: XCTestCase {
 private final class DelayedRestNotificationCenter: RestNotificationCenter {
     var delayNextAdd = false
     var permitted = false
+    var delayPermission = false
+    var prompt: CheckedContinuation<Bool, Never>?
+    var permissionRequests: [Bool] = []
     var permissionChecked: XCTestExpectation?
     var didAdd: XCTestExpectation?
     var didRemove: XCTestExpectation?
@@ -1371,6 +1543,13 @@ private final class DelayedRestNotificationCenter: RestNotificationCenter {
     var removed: [String] = []
     var pending: [String: CheckedContinuation<Void, Never>] = [:]
     func allowed(requestPermission: Bool) async -> Bool {
+        permissionRequests.append(requestPermission)
+        if delayPermission {
+            return await withCheckedContinuation { continuation in
+                prompt = continuation
+                permissionChecked?.fulfill()
+            }
+        }
         permissionChecked?.fulfill()
         return permitted
     }
@@ -1399,6 +1578,7 @@ private final class RecordingRestNotificationCenter: RestNotificationCenter {
     var added: [UNNotificationRequest] = []
     var removed: [String] = []
     var failSecond: Int?
+    var rejectReplacement = false
     func allowed(requestPermission: Bool) async -> Bool {
         permissionRequests.append(requestPermission)
         onPermission?()
@@ -1406,6 +1586,10 @@ private final class RecordingRestNotificationCenter: RestNotificationCenter {
     }
     func add(_ request: UNNotificationRequest) async throws {
         added.append(request)
+        if rejectReplacement, active[request.identifier] != nil {
+            addedAll?.fulfill()
+            throw NSError(domain: "RestReminderTests", code: 2)
+        }
         active[request.identifier] = request
         addedAll?.fulfill()
         if let failSecond, request.identifier.hasSuffix(".\(failSecond)") {

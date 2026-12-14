@@ -2,6 +2,13 @@ import SwiftUI
 import SwiftData
 
 struct TrainingHomeView: View {
+    @Environment(\.cueLanguage) private var language
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .headline) private var titleSize: CGFloat = 18
+    @ScaledMetric(relativeTo: .caption2) private var dayWidth: CGFloat = 39
+    @Namespace private var planUnderline
+    private var stacked: Bool { typeSize >= .xxLarge }
+    private var listSeparator: String { language == .english ? ", " : "，" }
     let ownerKey: String
     @State private var trainingWriteAction = TrainingForegroundAction()
     @StateObject private var viewModel = TrainingHomeViewModel()
@@ -31,14 +38,40 @@ struct TrainingHomeView: View {
     @State private var overviewFailed = false
     @State private var todayProjection = TrainingTodaySnapshot.empty
     @State private var freeTrainingOrdinals: [UUID: Int] = [:]
-    @State private var scheduleTitles: [UUID: String] = [:]
+    @State private var scheduleTitles: [UUID: SourceTitle] = [:]
     @State private var scheduleSessions: [UUID: [TrainingTodaySnapshot.Selection]] = [:]
     @State private var savedSources: [UUID: TrainingHomeSource] = [:]
 
+    // Cache facts, not translated labels. A language change must not reload or rewrite history.
+    private enum SourceTitle {
+        case freeSession(Int)
+        case official(String?, Int?)
+        case named(String?, template: Bool)
+
+        func display(_ language: CueLanguage) -> String {
+            switch self {
+            case .freeSession(let ordinal):
+                return language.countText(.homeFreeSession, ordinal)
+            case .official(let title, let lesson):
+                let name = title ?? language.text(.homePlanTraining)
+                return lesson.map { name + " · " + language.countText(.homeLesson, $0) } ?? name
+            case .named(let title, let template):
+                let name = title ?? language.text(template ? .homeTemplateTraining : .homeFree)
+                return name + " · " + language.text(template ? .homeTemplate : .homeFreeShort)
+            }
+        }
+    }
+
     private struct TrainingHomeSource {
-        let title: String
+        let title: SourceTitle
         let icon: String
         let kind: String
+        let doses: [UUID: SavedDose]
+    }
+
+    private struct SavedDose {
+        let sets: Int
+        let totals: [String: Int]
     }
     @State private var toast: BTToastMessage?
     @State private var planToDelete: CustomPlan?
@@ -48,6 +81,17 @@ struct TrainingHomeView: View {
     @State private var didInstallDailyClearanceHomeFixture = false
     @State private var didInstallV54ScheduleFixture = false
     @State private var expandedScheduleItemIDs: Set<UUID> = []
+    @State private var primaryTop: CGFloat?
+    @State private var viewportBottom: CGFloat = 0
+
+    // The primary action can select multiple lessons. An expanded row starts only that
+    // lesson. Reserve space for both without treating scroll content as a fixed toolbar.
+    private var expandedClearance: CGFloat {
+        guard typeSize.isAccessibilitySize || suggestionExpanded || !expandedScheduleItemIDs.isEmpty,
+              !router.isTrainingMinimized,
+              !viewModel.isLoading, let primaryTop else { return 0 }
+        return max(0, viewportBottom - primaryTop + BTTrainingPillMetrics.edgeGap)
+    }
     @State private var suggestionExpanded = false
     @StateObject private var scrollReference = TrainingHomeScrollReference()
     @State private var retainedContentHeight: CGFloat = 0
@@ -71,20 +115,30 @@ struct TrainingHomeView: View {
     private enum DailyClearanceHomeState {
         case notStarted, inProgress, completed
 
-        var title: String {
+        var title: CueLanguage.Key {
             switch self {
-            case .notStarted: return "每日清台"
-            case .inProgress: return "继续清台"
-            case .completed: return "今日已清"
+            case .notStarted: .homeRunout
+            case .inProgress: .homeResumeRunout
+            case .completed: .homeRunoutDone
             }
         }
 
-        var accessibilityState: String {
+        var accessibilityState: CueLanguage.Key {
             switch self {
-            case .notStarted: return "未开始"
-            case .inProgress: return "进行中"
-            case .completed: return "已完成"
+            case .notStarted: .homeRunoutPending
+            case .inProgress: .scheduleRunning
+            case .completed: .scheduleCompleted
             }
+        }
+    }
+
+    private var runoutGameName: String {
+        switch dailyClearanceGame {
+        case .chineseEightBall: language.text(.homeRunoutEight)
+        case .nineBall: language.text(.homeRunoutNine)
+        case .sixBall: language.countText(.homeRunoutDrill, 6)
+        case .fiveBall: language.countText(.homeRunoutDrill, 5)
+        case .fourBall: language.countText(.homeRunoutDrill, 4)
         }
     }
 
@@ -112,7 +166,7 @@ struct TrainingHomeView: View {
             .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                pageHeader
+                if !typeSize.isAccessibilitySize { pageHeader }
                 TrainingReadStatus(isPending: overview == nil,
                                    failed: overviewFailed || readService.preparationFailed,
                                    hasUsableContent: overview != nil) {
@@ -128,6 +182,7 @@ struct TrainingHomeView: View {
                                 .id(TrainingHomeViewModel.scrollTopID)
                                 .accessibilityHidden(true)
 
+                            if typeSize.isAccessibilitySize { pageHeader }
                             if viewModel.isLoading {
                                 BTDrillListSkeleton()
                                     .transition(.opacity)
@@ -144,6 +199,13 @@ struct TrainingHomeView: View {
                         .animation(BTMotion.easeFast, value: viewModel.isLoading)
                     }
                     .coordinateSpace(name: "trainingHomeScroll")
+                    // Keep the header's top gap outside the scrolling content. At
+                    // accessibility sizes the header scrolls past the status bar.
+                    .padding(.top, typeSize.isAccessibilitySize ? Spacing.xs : 0)
+                    .padding(.bottom, expandedClearance)
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: {
+                        viewportBottom = $0
+                    }
                     .onChange(of: viewModel.browseScrollTick) { _, _ in
                         let id = viewModel.browseScrollTarget
                         let anchor: UnitPoint =
@@ -164,6 +226,9 @@ struct TrainingHomeView: View {
         .btTrainingPillOverlay(isPresented: !router.isTrainingMinimized, includesTabBar: true) {
             if canStartPrimaryTraining && !viewModel.isLoading && !router.isTrainingMinimized {
                 startTrainingCircle
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: {
+                        primaryTop = $0
+                    }
             }
         }
         .task {
@@ -260,25 +325,36 @@ struct TrainingHomeView: View {
         }
         .btToast($toast)
         .alert(
-            "无法调整计划进度",
+            language.text(.homeProgressError),
             isPresented: Binding(
                 get: { viewModel.progressError != nil },
                 set: { if !$0 { viewModel.progressError = nil } }
             )
         ) {
-            Button("好", role: .cancel) {}
+            Button(language.text(.homeOK), role: .cancel) {}
         } message: {
-            Text(viewModel.progressError ?? "")
+            Text(progressMessage ?? "")
         }
         .confirmationDialog(
-            "删除模版",
+            language.text(.homeDeleteTemplate),
             isPresented: $showDeleteConfirm,
             titleVisibility: .visible
         ) {
-            Button("取消", role: .cancel) { planToDelete = nil }
-            Button("删除", role: .destructive) { deleteCustomPlan() }
+            Button(language.text(.summaryCancel), role: .cancel) { planToDelete = nil }
+            Button(language.text(.historyDelete), role: .destructive) { deleteCustomPlan() }
         } message: {
-            Text("确定要删除「\(planToDelete?.name ?? "")」吗？此操作不可撤销。")
+            Text(language.text(.homeDeleteWarning).replacingOccurrences(of: "{title}", with: planToDelete?.name ?? ""))
+        }
+    }
+
+    // The legacy view model exposes text, not typed errors. Keep unknown details intact.
+    private var progressMessage: String? {
+        switch viewModel.progressError {
+        case "计划读取失败，请稍后重试": return language.text(.homePlanReadFailed)
+        case "计划结构读取失败，无法跳过这一天": return language.text(.homeSkipFailed)
+        case "计划结构读取失败，无法回退这一天": return language.text(.homePreviousFailed)
+        case "训练记录读取失败，请稍后重试": return language.text(.homeRecordReadFailed)
+        default: return viewModel.progressError
         }
     }
 
@@ -315,7 +391,7 @@ struct TrainingHomeView: View {
             rebuildTodayProjection(sessions: trainingSessions)
             return true
         } catch {
-            BTToast.flash("训练记录暂时无法读取，请稍后重试", tone: .error, to: $toast)
+            BTToast.flash(language.text(.homeRecordsUnavailable), tone: .error, to: $toast)
             return false
         }
     }
@@ -325,20 +401,28 @@ struct TrainingHomeView: View {
             sessions: trainingSessions, ownerKey: ownerKey, day: readDay, timeZone: calendar.timeZone)
         let projection = TodayTrainingProjection.make(ownerKey: ownerKey, schedules: schedules,
             sessions: trainingSessions, suggestion: viewModel.todaySession, now: readDay, timeZone: calendar.timeZone)
-        var titles: [UUID: String] = [:]
+        var titles: [UUID: SourceTitle] = [:]
         var links: [UUID: [TrainingTodaySnapshot.Selection]] = [:]
         for item in orderedScheduleItems {
             let saved = trainingSessions.filter { $0.scheduleItemId == item.id || $0.id == item.trainingSessionId }
             links[item.id] = saved.map { .init(id: $0.id) }
-            titles[item.id] = saved.last.flatMap { freeTrainingOrdinals[$0.id] }.map { "自由训练 · 第\($0)次" }
+            titles[item.id] = saved.last.flatMap { freeTrainingOrdinals[$0.id] }.map(SourceTitle.freeSession)
                 ?? trainingSourceTitle(kind: item.sourceKind, title: item.sourceTitleSnapshot,
-                                       payload: item.payloadSnapshot, planID: item.planId, lessonID: item.lessonId)
+                                       payload: item.payloadSnapshot, lessonID: item.lessonId)
         }
         scheduleTitles = titles
         scheduleSessions = links
         savedSources = Dictionary(uniqueKeysWithValues: projection.history.map { history in
             let source = savedTrainingSource(history.session)
-            return (history.id, TrainingHomeSource(title: source.title, icon: source.icon, kind: source.kind))
+            var doses: [UUID: SavedDose] = [:]
+            for entry in history.entries {
+                let totals = entry.sets.reduce(into: [String: Int]()) { result, set in
+                    result[set.unitLabel, default: 0] += max(0, set.targetBalls)
+                }
+                doses[entry.id] = SavedDose(sets: entry.sets.count, totals: totals)
+            }
+            return (history.id, TrainingHomeSource(title: source.title, icon: source.icon, kind: source.kind,
+                                                   doses: doses))
         })
         todayProjection = TrainingTodaySnapshot(projection)
     }
@@ -389,6 +473,26 @@ struct TrainingHomeView: View {
             .replacingOccurrences(of: "-v54.todayState=", with: "") else { return }
         guard state != "empty" else { return }
         do {
+            #if DEBUG && targetEnvironment(simulator)
+            if state == "languageHistory", args.contains("-v50.inMemoryStore"),
+               modelContext.container.configurations.allSatisfy({ $0.isStoredInMemoryOnly }) {
+                let session = TrainingSession(ownerKey: ownerKey)
+                session.totalDurationMinutes = 8
+                modelContext.insert(session)
+                // Same token, different current name, then a source no longer in the catalog.
+                for (index, id) in ["drill_c026", "drill_retired"].enumerated() {
+                    let entry = DrillEntry(drillId: id, drillNameZh: ["旧动作 A", "旧动作 B"][index], orderIndex: index)
+                    modelContext.insert(entry)
+                    let set = DrillSet(setNumber: 1, targetBalls: 10, madeBalls: 3, formationToken: "manual01",
+                                       formationName: ["旧球形 A", "舊球形 B"][index])
+                    modelContext.insert(set)
+                    entry.sets = [set]
+                    session.drillEntries.append(entry)
+                }
+                try modelContext.saveTrainingChanges()
+                return
+            }
+            #endif
             if state == "freeCompleted" || state == "multipleFree" || state == "libraryCompleted" {
                 let saved = TrainingSession(ownerKey: ownerKey)
                 saved.totalDurationMinutes = 8
@@ -451,8 +555,11 @@ struct TrainingHomeView: View {
                 try modelContext.saveTrainingChanges()
                 return
             }
+            let languagePilot = args.contains("-languagePilot.lesson")
             guard let plan = PlanContentService.decodePlanFromBundle(id: "plan_beginner"),
-                  let lesson = plan.lessons.first else { return }
+                  let lesson = plan.lessons.first(where: {
+                      !languagePilot || $0.id == "plan_beginner.stage03.lesson01"
+                  }) else { return }
             let active = UserActivePlan(planId: plan.id, ownerKey: ownerKey)
             active.currentLessonId = lesson.id
             modelContext.insert(active)
@@ -549,7 +656,11 @@ struct TrainingHomeView: View {
                     saved.planId = block.planID
                     saved.lessonId = block.lessonID
                     saved.sourceKind = block.sourceKind
+                    saved.sourceId = block.sourceID
+                    saved.sourceParentId = block.sourceParentID
                     saved.sourceTitleSnapshot = block.sourceTitle
+                    saved.sourceSubtitleSnapshot = block.sourceSubtitle
+                    saved.sourcePayloadVersion = block.payloadVersion
                     saved.sourcePayloadSnapshot = block.payloadSnapshot
                     modelContext.insert(saved)
                     let entry = DrillEntry(drillId: block.drills[0].drillID,
@@ -570,56 +681,73 @@ struct TrainingHomeView: View {
 
     // MARK: - Page Header
 
+    // A plan may only supply a suggestion. The queue determines whether a session has started.
+    private var todayStateLabel: CueLanguage.Key {
+        if unfinishedScheduleItems.contains(where: { $0.state == TodayScheduleItemState.inProgress }) {
+            return .homeActive
+        }
+        if !unfinishedScheduleItems.isEmpty { return .homePlanned }
+        if todayProjection.allActionsCompleted { return .homeDone }
+        if todayProjection.allArrangedTrainingEnded { return .homeEnded }
+        return .homePending
+    }
+
     /// Reference layout: a compact coaching line fills the formerly empty top-left area.
     private var pageHeader: some View {
-        HStack(alignment: .top, spacing: Spacing.md) {
-            HStack(alignment: .bottom, spacing: Spacing.sm) {
+        let large = typeSize.isAccessibilitySize
+        let layout = large
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Spacing.md))
+        return layout {
+            HStack(alignment: large ? .center : .bottom, spacing: Spacing.sm) {
                 BTBrandLogo(size: HeaderLogoMetrics.size, style: .markOnly)
-                    .frame(
-                        width: HeaderLogoMetrics.size,
-                        height: HeaderLogoMetrics.size
-                    )
-                    .alignmentGuide(.bottom) { _ in
-                        HeaderLogoMetrics.visibleHeight
-                    }
+                    .frame(width: HeaderLogoMetrics.size, height: HeaderLogoMetrics.size)
+                    .alignmentGuide(.bottom) { _ in HeaderLogoMetrics.visibleHeight }
                     .accessibilityHidden(true)
-
-                Text("让每一杆，都更有把握。")
-                    .font(.btSubheadlineMedium)
-                    .foregroundStyle(.btPrimary)
-                    .lineLimit(1)
-                    .allowsTightening(true)
-                    .minimumScaleFactor(0.70)
-                    .layoutPriority(1)
+                if large {
+                    Spacer()
+                    headerActions
+                } else {
+                    coachingLine
+                }
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(
-                viewModel.hasActivePlan ? "今日训练进行中" : "今日训练待安排"
-            )
-
-            Spacer(minLength: Spacing.xs)
-            headerActions
+            if large {
+                coachingLine
+            } else {
+                Spacer(minLength: Spacing.xs)
+                headerActions
+            }
         }
         .padding(.horizontal, Spacing.lg)
-        .padding(.top, Spacing.xs)
+        .padding(.top, large ? 0 : Spacing.xs)
         .padding(.bottom, Spacing.xs)
+    }
+
+    private var coachingLine: some View {
+        Text(language.text(.homeSlogan))
+            .font(typeSize.isAccessibilitySize ? .footnote.weight(.medium) : .subheadline.weight(.medium))
+            .foregroundStyle(.btPrimary)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("trainingHome.slogan")
+            .accessibilityLabel(language.text(todayStateLabel))
+            .accessibilityValue(language.text(.homeSlogan))
     }
 
     private var headerActions: some View {
         HStack(spacing: Spacing.md) {
             BTCompactMenu {
                 BTCompactMenuAction { router.trainingPath.append(TrainingRoute.notes) } label: {
-                    Label("训练心得", systemImage: "book.closed")
+                    Label(language.text(.trainingNotes), systemImage: "book.closed")
                 }
                 BTCompactMenuAction { showManualTraining = true } label: {
-                    Label("补记训练", systemImage: "square.and.pencil")
+                    Label(language.text(.historyManual), systemImage: "square.and.pencil")
                 }
                 Divider()
                 BTCompactMenuAction { router.trainingPath.append(TrainingRoute.reminder) } label: {
-                    Label("训练提醒", systemImage: "bell")
+                    Label(language.text(.homeReminder), systemImage: "bell")
                 }
                 BTCompactMenuAction { router.trainingPath.append(TrainingRoute.help) } label: {
-                    Label("使用帮助", systemImage: "questionmark.circle")
+                    Label(language.text(.homeHelp), systemImage: "questionmark.circle")
                 }
             } label: {
                 Image(systemName: BTIcon.menu)
@@ -630,11 +758,11 @@ struct TrainingHomeView: View {
             }
             .buttonStyle(BTPressableStyle.row)
             .accessibilityIdentifier("trainingHome.moreMenu")
-            .accessibilityLabel("更多")
+            .accessibilityLabel(language.text(.more))
             .sheet(isPresented: $showManualTraining) {
                 NavigationStack {
                     ManualTrainingView(ownerKey: ownerKey, presentsAsSheet: true) {
-                        BTToast.present("已补记训练，可在记录页查看") { toast = $0 }
+                        BTToast.present(language.text(.homeManualSaved)) { toast = $0 }
                     }
                 }
             }
@@ -652,7 +780,7 @@ struct TrainingHomeView: View {
                 if latestArchivedUnfinished != nil { unfinishedCarryBanner }
                 quickStartBanner
             }
-            if let message = viewModel.progressError {
+            if let message = progressMessage {
                 Text(message).font(.btFootnote).foregroundStyle(.btDestructive)
                     .padding(.horizontal, Spacing.lg)
             }
@@ -666,11 +794,17 @@ struct TrainingHomeView: View {
 
     private var scheduledBlocksSection: some View {
         VStack(spacing: 0) {
-            HStack(alignment: .top) {
-                Text("今日安排").font(.btTitle2).foregroundStyle(.btText)
-                    .accessibilityIdentifier("trainingHome.todaySchedule")
-                Spacer(minLength: Spacing.sm)
-                todaySummary
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top) {
+                    scheduleHeading.fixedSize()
+                    Spacer(minLength: Spacing.sm)
+                    todaySummary(alignment: .trailing).fixedSize()
+                }
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    scheduleHeading
+                    todaySummary(alignment: .leading)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(Spacing.md)
 
@@ -678,11 +812,9 @@ struct TrainingHomeView: View {
                 Button {
                     carryForward(archived)
                 } label: {
-                    HStack {
-                        Text("昨日有 \(carryForwardCandidates(archived).count) 项未完成")
-                        Spacer()
-                        Text("加入今天").fontWeight(.semibold)
-                    }
+                    let count = carryForwardCandidates(archived).count
+                    carryLabel(archived, count: count)
+                    .frame(minHeight: 44)
                     .font(.btCaption)
                     .foregroundStyle(.btPrimary)
                     .padding(.horizontal, Spacing.md)
@@ -724,16 +856,43 @@ struct TrainingHomeView: View {
         .padding(.horizontal, Spacing.lg)
     }
 
+    private func carryLabel(_ schedule: TodayTrainingSchedule, count: Int?) -> some View {
+        // The latest archived schedule may be older than yesterday.
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: readDay).map {
+            TodayTrainingScheduleService.localDayKey(for: $0, timeZone: calendar.timeZone)
+        }
+        let previousDay = schedule.localDayKey == yesterday
+        let message: String
+        if let count {
+            let key: CueLanguage.Key = previousDay
+                ? (count == 1 ? .homeCarryOne : .homeCarryOther)
+                : (count == 1 ? .homeEarlierOne : .homeEarlierOther)
+            message = language.countText(key, count)
+        } else {
+            message = language.text(previousDay ? .homeCarry : .homeEarlierCarry)
+        }
+        let layout = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+            : AnyLayout(HStackLayout(spacing: Spacing.sm))
+        return layout {
+            Text(message).fixedSize(horizontal: false, vertical: true)
+            if !stacked { Spacer(minLength: 0) }
+            HStack(spacing: Spacing.xs) {
+                Text(language.text(.homeAddToday)).fontWeight(.semibold)
+                if count == nil { Image(systemName: "chevron.right").accessibilityHidden(true) }
+            }
+            .fixedSize(horizontal: !stacked, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .multilineTextAlignment(.leading)
+        .contentShape(Rectangle())
+    }
+
     private var unfinishedCarryBanner: some View {
         Group {
             if let archived = latestArchivedUnfinished {
                 Button { carryForward(archived) } label: {
-                    HStack {
-                        Text("昨日有未完成训练")
-                        Spacer()
-                        Text("加入今天").fontWeight(.semibold)
-                        Image(systemName: "chevron.right")
-                    }
+                    carryLabel(archived, count: nil)
                     .font(.btSubheadline)
                     .foregroundStyle(.btPrimary)
                     .padding(Spacing.md)
@@ -746,42 +905,50 @@ struct TrainingHomeView: View {
         }
     }
 
-    private var todaySummary: some View {
+    private var scheduleHeading: some View {
+        Text(language.text(.homeTodaySchedule))
+            .font(.system(size: titleSize, weight: .semibold)).foregroundStyle(.btText)
+            .accessibilityIdentifier("trainingHome.todaySchedule")
+    }
+
+    private func todaySummary(alignment: HorizontalAlignment) -> some View {
         let projection = todayProjection
-        return VStack(alignment: .trailing, spacing: Spacing.xs) {
+        return VStack(alignment: alignment, spacing: Spacing.xs) {
             if projection.allActionsCompleted {
-                Text("全部完成")
-                    .font(.btSubheadlineSemibold).foregroundStyle(.btSuccess)
+                Text(language.text(.homeAllDone))
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(.btSuccess)
             } else {
                 if projection.totalCount > 0 {
-                    Text("已完成 \(projection.completedCount) / \(projection.totalCount) 动作")
-                        .font(.btSubheadlineSemibold).foregroundStyle(.btPrimary).monospacedDigit()
+                    Text(language.homeCompleted(projection.completedCount, total: projection.totalCount))
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(.btPrimary).monospacedDigit()
                     if projection.allArrangedTrainingEnded {
-                        Text("本次训练已结束").font(.btCaption).foregroundStyle(.btTextSecondary)
+                        Text(language.text(.homeEnded))
                     }
                 } else if projection.suggestion != nil {
-                    Text("建议课尚未加入").font(.btCaption).foregroundStyle(.btTextSecondary)
+                    Text(language.text(.homeSuggested))
                 }
                 if projection.estimatedMinutes > 0 {
-                    Text("预计共 \(projection.estimatedMinutes) 分钟")
-                        .font(.btCaption).foregroundStyle(.btTextSecondary)
+                    Text(language.countText(.homeEstimate, projection.estimatedMinutes))
                 }
                 if projection.recordedMinutes > 0 {
-                    Text("已记录用时 \(projection.recordedMinutes) 分钟")
-                        .font(.btCaption).foregroundStyle(.btTextSecondary)
+                    Text(language.countText(.homeRecorded, projection.recordedMinutes))
                 }
                 if projection.hasUnavailableContent {
-                    Text("部分内容暂不可用").font(.btCaption).foregroundStyle(.btWarning)
+                    Text(language.text(.homeUnavailable)).foregroundStyle(.btWarning)
                 }
             }
         }
-        .multilineTextAlignment(.trailing)
+        .font(.caption).foregroundStyle(.btTextSecondary)
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("trainingHome.todaySummary")
     }
 
     private func suggestedLessonRow(_ session: TodaySessionInfo) -> some View {
         let expanded = suggestionExpanded
+        let plan = CuePlanText.resolve(planID: session.planId, language: language)
+        let planName = plan.text("nameZh", fallback: session.planNameZh)
+        let lesson = language.countText(.homeLesson, session.dayNumber)
         return VStack(alignment: .leading, spacing: Spacing.sm) {
             Button {
                 withAnimation(BTMotion.easeFast) { suggestionExpanded.toggle() }
@@ -789,33 +956,40 @@ struct TrainingHomeView: View {
                 HStack(alignment: .top, spacing: Spacing.md) {
                     Image(systemName: "book.closed").foregroundStyle(.btPrimary).frame(width: 30)
                     VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text("\(session.planNameZh) · 第 \(session.dayNumber) 课").font(.btCallout.weight(.medium)).foregroundStyle(.btText)
-                        Text("官方建议 · 未加入")
-                            .font(.btCaption).foregroundStyle(.btTextSecondary)
-                        Text("\(session.drills.count) 动作 · 预计 \(session.totalMinutes) 分钟")
-                            .font(.btCaption).foregroundStyle(.btTextSecondary)
+                        Text(planName + " · " + lesson)
+                            .font(.callout.weight(.medium)).foregroundStyle(.btText)
+                        Text(language.text(.homeRecommendation))
+                            .font(.caption).foregroundStyle(.btTextSecondary)
+                        Text(language.drillCount(session.drills.count) + " · " + language.countText(.homeEstimate, session.totalMinutes))
+                            .font(.caption).foregroundStyle(.btTextSecondary)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: expanded ? "chevron.up" : "chevron.down")
-                        .font(.btCaption).foregroundStyle(.btTextTertiary)
+                        .font(.caption).foregroundStyle(.btTextTertiary)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityValue(expanded ? "已展开" : "已折叠")
+            .accessibilityValue(language.text(expanded ? .scheduleExpanded : .scheduleCollapsed))
             .accessibilityIdentifier("trainingHome.suggestion")
             if expanded {
                 ForEach(session.drills) { drill in
+                    let name = plan.drillName(id: drill.drillId, original: drill.nameZh, language: language)
+                    let translated = language != .simplified && !plan.isFallback
+                        && session.lessonID == "plan_beginner.stage03.lesson01"
+                        && !drill.plannedSets.isEmpty && drill.plannedSets.allSatisfy { $0.mode == .repetition }
+                    let dose = translated ? language.sets(drill.setCount) + " · " + language.shots(drill.totalBalls) : drill.volumeText
                     trainingDrillRow(
-                        type: drill.phaseZh, name: drill.nameZh, dose: drill.volumeText,
+                        type: officialPhase(drill.phaseType, title: drill.phaseZh), name: name, dose: dose,
                         completed: drill.isCompleted, drillID: drill.drillId
                     )
-                    .padding(.leading, 42)
+                    .padding(.leading, stacked ? 0 : 42)
                 }
                 HStack {
                     Spacer()
-                    Button("加入今日安排") { arrangeCurrentLesson() }
+                    Button(language.text(.homeAddLesson)) { arrangeCurrentLesson() }
                         .buttonStyle(BTButtonStyle.text)
                         .accessibilityIdentifier("trainingHome.suggestion.start")
                 }
@@ -826,39 +1000,40 @@ struct TrainingHomeView: View {
 
     private func savedTrainingRows(_ history: TrainingTodaySnapshot.Saved) -> some View {
         let expanded = expandedScheduleItemIDs.contains(history.id)
-        let source = savedSources[history.id] ?? TrainingHomeSource(title: "训练记录", icon: "list.bullet", kind: "")
+        let source = savedSources[history.id]
+        let title = source?.title.display(language) ?? language.text(.historyRecord)
         return VStack(spacing: 0) {
             Button {
                 withAnimation(BTMotion.easeInOutFast) {
                     toggleScheduleItem(history.id)
                 }
             } label: {
-                trainingDisclosureHeader(title: source.title, icon: source.icon,
+                trainingDisclosureHeader(title: title, icon: source?.icon ?? "list.bullet",
                                          state: TodayScheduleItemState.completed, isExpanded: expanded)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(source.title)，已完成")
-            .accessibilityValue(expanded ? "已展开" : "已折叠")
-            .accessibilityHint(expanded ? "轻点折叠训练内容" : "轻点展开训练内容")
+            .accessibilityLabel([title, language.text(.scheduleCompleted)].joined(separator: listSeparator))
+            .accessibilityValue(language.text(expanded ? .scheduleExpanded : .scheduleCollapsed))
+            .accessibilityHint(language.text(expanded ? .homeSavedCollapse : .homeSavedExpand))
             .accessibilityIdentifier("trainingHome.savedTraining.\(history.id)")
             if expanded {
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     Divider()
                     ForEach(history.entries) { entry in
                         trainingDrillRow(
-                            type: trainingDetailType(kind: source.kind), name: entry.drillNameZh,
-                            dose: entry.dose,
+                            type: trainingDetailType(kind: source?.kind ?? ""), name: entry.drillNameZh,
+                            dose: savedDose(source?.doses[entry.id], original: entry.dose),
                             completed: true, drillID: entry.drillId
                         )
                     }
                     HStack {
                         Spacer()
-                        Button("查看训练记录") { historySelection = .init(id: history.id) }
+                        Button(language.text(.homeViewRecord)) { historySelection = .init(id: history.id) }
                             .buttonStyle(BTButtonStyle.text)
                             .accessibilityIdentifier("trainingHome.savedTraining.\(history.id).detail")
                     }
                 }
-                .padding(.leading, 58)
+                .padding(.leading, stacked ? Spacing.md : 58)
                 .padding(.trailing, Spacing.md)
                 .padding(.bottom, Spacing.sm)
             }
@@ -868,8 +1043,12 @@ struct TrainingHomeView: View {
     private func scheduleItemRow(_ item: TodayScheduleItem, index: Int) -> some View {
         let isExpanded = expandedScheduleItemIDs.contains(item.id)
 
+        // Put the menu beside the icon row, leaving the full line for a large course title.
+        let header = typeSize.isAccessibilitySize
+            ? AnyLayout(ZStackLayout(alignment: .topTrailing))
+            : AnyLayout(HStackLayout(spacing: 0))
         return VStack(spacing: 0) {
-            HStack(spacing: 0) {
+            header {
                 Button {
                     withAnimation(BTMotion.easeInOutFast) {
                         toggleScheduleItem(item.id)
@@ -879,9 +1058,9 @@ struct TrainingHomeView: View {
                                              state: item.state, isExpanded: isExpanded)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(scheduleTitle(item))，\(scheduleStateTitle(item))")
-                .accessibilityValue(isExpanded ? "已展开" : "已折叠")
-                .accessibilityHint(isExpanded ? "轻点折叠课程内容" : "轻点展开课程内容")
+                .accessibilityLabel([scheduleTitle(item), scheduleStateTitle(item)].joined(separator: language == .english ? ", " : "，"))
+                .accessibilityValue(language.text(isExpanded ? .scheduleExpanded : .scheduleCollapsed))
+                .accessibilityHint(language.text(isExpanded ? .scheduleCollapseHint : .scheduleExpandHint))
                 .accessibilityIdentifier("trainingHome.scheduleItem.\(item.sourceId)")
 
                 if item.state == TodayScheduleItemState.pending {
@@ -901,11 +1080,11 @@ struct TrainingHomeView: View {
         }
     }
 
-    private func trainingDetailType(kind: String, phase: String = "专项训练") -> String {
+    private func trainingDetailType(kind: String) -> String {
         switch kind {
-        case TodayScheduleSourceKind.template: return "模版"
-        case TodayScheduleSourceKind.officialLesson: return phase
-        default: return "自由"
+        case TodayScheduleSourceKind.template: return language.text(.homeTemplate)
+        case TodayScheduleSourceKind.officialLesson: return language.text(.focused)
+        default: return language.text(.homeFreeShort)
         }
     }
 
@@ -913,45 +1092,96 @@ struct TrainingHomeView: View {
         type: String, name: String, dose: String, completed: Bool, drillID: String
     ) -> some View {
         NavigationLink(value: TrainingRoute.drillDetail(drillId: drillID)) {
-            HStack(alignment: .center, spacing: Spacing.sm) {
-                if completed {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(.btSuccess)
-                }
-                Text(type)
-                    .font(.btCaption)
-                    .foregroundStyle(.btPrimary)
-                    .lineLimit(1)
-                    .frame(width: 52, alignment: .trailing)
-                BTBakedDrillTable(drillId: drillID)
-                    .frame(width: 64, height: 32)
-                    .clipShape(RoundedRectangle(cornerRadius: BTRadius.xxs))
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(name)
-                        .font(.btSubheadlineMedium)
-                        .foregroundStyle(.btText)
+            let details = stacked
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                : AnyLayout(HStackLayout(spacing: Spacing.sm))
+            details {
+                HStack(spacing: Spacing.sm) {
+                    if completed {
+                        Image(systemName: "checkmark.circle.fill").foregroundStyle(.btSuccess)
+                    }
+                    Text(type)
+                        .font(.caption)
+                        .foregroundStyle(.btPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(dose)
-                        .font(.btFootnote)
-                        .foregroundStyle(.btTextSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minWidth: stacked ? nil : 52, alignment: .trailing)
+                        .layoutPriority(1)
+                    BTBakedDrillTable(drillId: drillID)
+                        .frame(width: 64, height: 32)
+                        .clipShape(RoundedRectangle(cornerRadius: BTRadius.xxs))
+                        .accessibilityHidden(true)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.btCaption2)
-                    .foregroundStyle(.btTextTertiary)
+                HStack(spacing: Spacing.xs) {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text(name).font(.subheadline.weight(.medium)).foregroundStyle(.btText)
+                        Text(dose).font(.footnote).foregroundStyle(.btTextSecondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.right")
+                        .font(.btCaption2)
+                        .foregroundStyle(.btTextTertiary)
+                }
             }
+            .multilineTextAlignment(.leading)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("trainingHome.drillDetail.\(drillID)")
-        .accessibilityLabel("\(type)，\(name)，\(dose)\(completed ? "，已完成" : "")")
-        .accessibilityHint("查看动作详情，返回后保留今日安排位置")
+        .accessibilityLabel(([type, name, dose] + (completed ? [language.text(.scheduleCompleted)] : []))
+            .joined(separator: listSeparator))
+        .accessibilityHint(language.text(.homeDrillHint))
     }
 
+    @ViewBuilder
     private func trainingDisclosureHeader(
+        title: String, icon: String, state: String, isExpanded: Bool
+    ) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                HStack(spacing: Spacing.sm) {
+                    Image(systemName: icon).foregroundStyle(.btPrimary)
+                    Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                        .foregroundStyle(.btTextSecondary)
+                    Spacer(minLength: 0)
+                }
+                .font(.btTitle2)
+                .frame(height: 44)
+                .padding(.trailing, 44)
+                .accessibilityHidden(true)
+
+                if let split = title.range(of: " · ", options: .backwards) {
+                    Text(String(title[..<split.lowerBound]))
+                        .font(.caption)
+                        .foregroundStyle(.btTextSecondary)
+                    Text(String(title[split.upperBound...]))
+                        .font(.callout.weight(.medium))
+                } else {
+                    Text(title).font(.callout.weight(.medium))
+                }
+                if state == TodayScheduleItemState.completed {
+                    Label(language.text(.scheduleCompleted), systemImage: "checkmark.circle.fill")
+                        .font(.caption).foregroundStyle(.btSuccess)
+                } else if state == TodayScheduleItemState.inProgress {
+                    Text(language.text(.scheduleRunning)).font(.footnote.weight(.semibold)).foregroundStyle(.btPrimary)
+                } else if state == TodayScheduleItemState.abandoned {
+                    Text(language.text(.scheduleEnded)).font(.footnote).foregroundStyle(.btTextSecondary)
+                }
+            }
+            .foregroundStyle(.btText)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Spacing.md)
+            .padding(.bottom, Spacing.sm)
+            .contentShape(Rectangle())
+        } else {
+            standardDisclosureHeader(title: title, icon: icon, state: state, isExpanded: isExpanded)
+        }
+    }
+
+    private func standardDisclosureHeader(
         title: String, icon: String, state: String, isExpanded: Bool
     ) -> some View {
         HStack(spacing: Spacing.md) {
@@ -959,20 +1189,25 @@ struct TrainingHomeView: View {
                 .font(.btHeadline)
                 .foregroundStyle(state == TodayScheduleItemState.completed ? Color.btSuccess : Color.btPrimary)
                 .frame(width: 30)
-            scheduleDisclosureTitle(title)
-                .font(.btCallout.weight(.medium))
-                .foregroundStyle(.btText)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: Spacing.xs)
-            if state == TodayScheduleItemState.completed {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(.btSuccess)
-            } else if state == TodayScheduleItemState.inProgress {
-                Text("进行中").font(.btFootnote.weight(.semibold)).foregroundStyle(.btPrimary)
-                    .fixedSize()
-            } else if state == TodayScheduleItemState.abandoned {
-                Text("已结束").font(.btFootnote).foregroundStyle(.btTextSecondary)
-                    .fixedSize()
+            let content = stacked
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+                : AnyLayout(HStackLayout(spacing: Spacing.sm))
+            content {
+                scheduleDisclosureTitle(title)
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(.btText)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if state == TodayScheduleItemState.completed {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.btSuccess)
+                } else if state == TodayScheduleItemState.inProgress {
+                    Text(language.text(.scheduleRunning)).font(.footnote.weight(.semibold)).foregroundStyle(.btPrimary)
+                        .fixedSize(horizontal: !stacked, vertical: true)
+                } else if state == TodayScheduleItemState.abandoned {
+                    Text(language.text(.scheduleEnded)).font(.footnote).foregroundStyle(.btTextSecondary)
+                        .fixedSize(horizontal: !stacked, vertical: true)
+                }
             }
             Image(systemName: "chevron.down")
                 .font(.btCaption2.weight(.semibold))
@@ -988,7 +1223,7 @@ struct TrainingHomeView: View {
 
     @ViewBuilder
     private func scheduleDisclosureTitle(_ title: String) -> some View {
-        if let separator = title.range(of: " · ", options: .backwards),
+        if language != .english, !stacked, let separator = title.range(of: " · ", options: .backwards),
            title[..<separator.lowerBound].count <= 4 {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 // Measure four Chinese characters in the actual inherited font,
@@ -1008,54 +1243,76 @@ struct TrainingHomeView: View {
     }
 
     private func scheduleTitle(_ item: TodayScheduleItem) -> String {
-        scheduleTitles[item.id] ?? item.sourceTitleSnapshot
+        let original = scheduleTitles[item.id]?.display(language) ?? item.sourceTitleSnapshot
+        guard language != .simplified, item.state == TodayScheduleItemState.pending ||
+                item.state == TodayScheduleItemState.inProgress,
+              item.sourceKind == TodayScheduleSourceKind.officialLesson,
+              let id = item.planId, let lesson = item.lessonId, item.sourceId == lesson,
+              let payload = try? JSONDecoder().decode(ScheduledLessonPayload.self, from: item.payloadSnapshot),
+              payload.planID == id, payload.lesson.id == lesson, payload.lesson.title == item.sourceTitleSnapshot
+        else { return original }
+        let text = CuePlanText.resolve(planID: id, language: language)
+        let name = text.text("nameZh", fallback: payload.planTitle)
+        let title = text.text(lesson + "/title", fallback: "")
+        return title.isEmpty ? original : name + " · " + title
     }
 
-    private func savedTrainingSource(_ session: TrainingSession) -> (title: String, icon: String, kind: String) {
+    private func savedTrainingSource(_ session: TrainingSession) -> (title: SourceTitle, icon: String, kind: String) {
         let template = customPlans.first { $0.id.uuidString == session.planId }
         let kind = session.sourceKind ?? (template != nil ? TodayScheduleSourceKind.template
             : (session.planId != nil ? TodayScheduleSourceKind.officialLesson : TodayScheduleSourceKind.libraryDrill))
-        let title = freeTrainingOrdinals[session.id].map { "自由训练 · 第\($0)次" }
-            ?? trainingSourceTitle(kind: kind, title: session.sourceTitleSnapshot ?? template?.name,
+        let title = freeTrainingOrdinals[session.id].map(SourceTitle.freeSession)
+            ?? trainingSourceTitle(kind: kind, title: session.sourceTitleSnapshot,
                                         payload: session.sourcePayloadSnapshot,
-                                        planID: session.planId, lessonID: session.lessonId)
+                                        lessonID: session.lessonId)
         let icon = kind == TodayScheduleSourceKind.officialLesson ? "book.closed"
             : (kind == TodayScheduleSourceKind.template ? "list.bullet.clipboard" : "circle.grid.cross")
         return (title, icon, kind)
     }
 
     private func trainingSourceTitle(
-        kind: String, title: String?, payload: Data?, planID: String?, lessonID: String?
-    ) -> String {
+        kind: String, title: String?, payload: Data?, lessonID: String?
+    ) -> SourceTitle {
         if kind == TodayScheduleSourceKind.officialLesson {
             if let payload {
                 do {
                     let lesson = try JSONDecoder().decode(ScheduledLessonPayload.self, from: payload)
-                    return "\(lesson.planTitle) · 第 \(lesson.lesson.order) 课"
+                    return .official(lesson.planTitle, lesson.lesson.order)
                 } catch {
                     print("[TrainingHome] Cannot decode lesson title (\(lessonID ?? "unknown")): \(error)")
                 }
             }
-            let plan = planID.flatMap { PlanContentService.decodePlanFromBundle(id: $0) }
-            let name = plan?.nameZh ?? title ?? "计划训练"
-            if let lesson = plan?.lessons.first(where: { $0.id == lessonID }) {
-                return "\(name) · 第 \(lesson.order) 课"
-            }
-            // Legacy sessions without a lesson identifier cannot recover a reliable lesson number.
-            return name
+            // With no usable snapshot, a live plan could supply a different name or order.
+            return .official(title, nil)
         }
-        let name = title?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let fallback = kind == TodayScheduleSourceKind.template ? "训练模版" : "自由训练"
-        return "\(name.flatMap { $0.isEmpty ? nil : $0 } ?? fallback) · \(kind == TodayScheduleSourceKind.template ? "模版" : "自由")"
+        let name = title.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+        return .named(name, template: kind == TodayScheduleSourceKind.template)
+    }
+
+    private func savedDose(_ dose: SavedDose?, original: String) -> String {
+        guard language != .simplified, let dose else { return original }
+        let counts = dose.totals.keys.sorted().map { unit in
+            doseCount(dose.totals[unit, default: 0], unit: unit)
+        }
+        return ([language.sets(dose.sets)] + counts).joined(separator: " · ")
+    }
+
+    private func doseCount(_ count: Int, unit: String) -> String {
+        switch unit {
+        case "球": return language.shots(count)
+        case "次": return language.countText(count == 1 ? .homeAttemptOne : .homeAttemptMany, count)
+        case "局": return language.countText(count == 1 ? .homeRackOne : .homeRackMany, count)
+        default: return String(count) + unit
+        }
     }
 
     private func scheduleItemMenu(_ item: TodayScheduleItem, index: Int) -> some View {
         BTCompactMenu {
-            BTCompactMenuAction("上移", systemImage: "arrow.up") { moveScheduleItem(item, offset: -1) }
+            BTCompactMenuAction(language.text(.homeMoveUp), systemImage: "arrow.up") { moveScheduleItem(item, offset: -1) }
                 .disabled(index == 0)
-            BTCompactMenuAction("下移", systemImage: "arrow.down") { moveScheduleItem(item, offset: 1) }
+            BTCompactMenuAction(language.text(.homeMoveDown), systemImage: "arrow.down") { moveScheduleItem(item, offset: 1) }
                 .disabled(index == unfinishedScheduleItems.count - 1)
-            BTCompactMenuAction("删除", systemImage: "trash", role: .destructive) { removeScheduleItem(item) }
+            BTCompactMenuAction(language.text(.historyDelete), systemImage: "trash", role: .destructive) { removeScheduleItem(item) }
         } label: {
             Image(systemName: "ellipsis.circle")
                 .foregroundStyle(.btTextTertiary)
@@ -1063,7 +1320,8 @@ struct TrainingHomeView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("管理\(item.sourceTitleSnapshot)")
+        .accessibilityLabel(language.text(.homeManage).replacingOccurrences(of: "{title}", with: scheduleTitle(item)))
+        .accessibilityIdentifier("trainingHome.scheduleItem.\(item.sourceId).manage")
     }
 
     @ViewBuilder
@@ -1071,32 +1329,41 @@ struct TrainingHomeView: View {
         VStack(alignment: .leading, spacing: Spacing.sm) {
             Divider()
 
+            let display = CuePlanText.resolve(
+                planID: item.sourceKind == TodayScheduleSourceKind.officialLesson &&
+                    [TodayScheduleItemState.pending, TodayScheduleItemState.inProgress].contains(item.state)
+                    ? (item.planId ?? "") : "", language: language
+            )
+            if display.isFallback {
+                Text(language.text(.planFallback)).font(.btFootnote)
+            }
             if let projected = todayProjection.queued.first(where: { $0.id == item.id }),
                !projected.drills.isEmpty {
                 VStack(spacing: Spacing.sm) {
                     ForEach(Array(projected.drills.enumerated()), id: \.offset) { index, drill in
                         trainingDrillRow(
-                            type: trainingDetailType(kind: item.sourceKind, phase: drill.phaseTitle),
-                            name: drill.name, dose: scheduleDose(for: drill),
+                            type: schedulePhase(for: drill, kind: item.sourceKind),
+                            name: display.drillName(id: drill.drillID, original: drill.name, language: language),
+                            dose: scheduleDose(for: drill),
                             completed: projected.completedDrills[index], drillID: drill.drillID
                         )
                     }
                 }
             } else if item.state != TodayScheduleItemState.completed {
-                Text("训练内容暂时无法读取")
+                Text(language.text(.homeMissing))
                     .font(.btFootnote)
                     .foregroundStyle(.btTextSecondary)
             }
 
             if item.state != TodayScheduleItemState.completed,
                let reason = todayProjection.queued.first(where: { $0.id == item.id })?.unavailableReason {
-                Text(reason).font(.btFootnote).foregroundStyle(.btWarning)
+                Text(reason == "训练内容暂时无法读取，请重新加入" ? language.text(.homeReaddTraining) : reason).font(.btFootnote).foregroundStyle(.btWarning)
             }
 
             ForEach(scheduleSessions[item.id, default: []]) { session in
                 HStack {
                     Spacer()
-                    Button("查看训练记录") { historySelection = session }
+                    Button(language.text(.homeViewRecord)) { historySelection = session }
                         .buttonStyle(BTButtonStyle.text)
                         .accessibilityIdentifier("trainingHome.scheduleItem.\(item.sourceId).detail")
                 }
@@ -1107,9 +1374,14 @@ struct TrainingHomeView: View {
                 HStack {
                     Spacer()
                     let actionTitle = item.state == TodayScheduleItemState.inProgress
-                        ? "继续训练" : "开始训练"
-                    Button(actionTitle) {
+                        ? language.text(.continueTraining) : language.text(.startTraining)
+                    Button {
                         startScheduledItem(item)
+                    } label: {
+                        Text(actionTitle)
+                            .font(.callout).fixedSize(horizontal: false, vertical: true)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(BTButtonStyle.text)
                     .accessibilityElement(children: .ignore)
@@ -1118,7 +1390,7 @@ struct TrainingHomeView: View {
                 }
             }
         }
-        .padding(.leading, 58)
+        .padding(.leading, stacked ? Spacing.md : 58)
         .padding(.trailing, Spacing.md)
         .padding(.bottom, Spacing.sm)
     }
@@ -1127,10 +1399,28 @@ struct TrainingHomeView: View {
         todayProjection.queued.first { $0.id == item.id }?.drills
     }
 
+    private func officialPhase(_ type: String, title: String) -> String {
+        switch (type, title) {
+        case ("warmup", "热身"): return language.text(.warmup)
+        case ("focused", "专项训练"): return language.text(.focused)
+        default: return title
+        }
+    }
+
+    private func schedulePhase(for drill: ScheduledDrillSnapshot, kind: String) -> String {
+        if kind == TodayScheduleSourceKind.officialLesson {
+            return officialPhase(drill.phaseType, title: drill.phaseTitle)
+        }
+        return trainingDetailType(kind: kind)
+    }
+
     private func scheduleDose(for drill: ScheduledDrillSnapshot) -> String {
-        guard !drill.sets.isEmpty else { return "已编排" }
+        guard !drill.sets.isEmpty else { return language.text(.homeScheduled) }
         let unit = DrillUnitLabel.label(category: drill.category, subcategory: drill.subcategory)
         let total = drill.sets.reduce(0) { $0 + max($1.targetBalls, 0) }
+        if language != .simplified {
+            return "\(language.sets(drill.sets.count)) · \(doseCount(total, unit: unit))"
+        }
         return "\(drill.sets.count)组 · \(total)\(unit)"
     }
 
@@ -1144,13 +1434,13 @@ struct TrainingHomeView: View {
 
     private func scheduleStateTitle(_ item: TodayScheduleItem) -> String {
         switch item.state {
-        case TodayScheduleItemState.inProgress: return "进行中"
+        case TodayScheduleItemState.inProgress: return language.text(.scheduleRunning)
         case TodayScheduleItemState.completed:
             if let row = todayProjection.queued.first(where: { $0.id == item.id }),
-               row.completedCount < row.totalCount { return "已结束" }
-            return "已完成"
-        case TodayScheduleItemState.abandoned: return "已放弃"
-        default: return "待训练"
+               row.completedCount < row.totalCount { return language.text(.scheduleEnded) }
+            return language.text(.scheduleCompleted)
+        case TodayScheduleItemState.abandoned: return language.text(.scheduleAbandoned)
+        default: return language.text(.schedulePending)
         }
     }
 
@@ -1176,6 +1466,17 @@ struct TrainingHomeView: View {
     }
 
     private func startScheduledItems(_ ids: [UUID]) {
+        // The expanded lesson row remains accessible while the floating timer is visible.
+        // Rejoin its live session before taking write admission or changing the schedule.
+        if let session = router.minimizedTrainingVM {
+            let running = session.mode.scheduledBlocks.map(\.scheduleItemID)
+            if !ids.isEmpty && ids.allSatisfy(running.contains) {
+                router.resumeMinimizedTraining()
+            } else {
+                BTToast.present(language.text(.finishCurrentTraining), tone: .warning) { toast = $0 }
+            }
+            return
+        }
         guard TrainingWriteAdmission.ownsAdmission(in: modelContext.container) else {
             trainingWriteAction.submit(context: modelContext, ownerKey: ownerKey) { startScheduledItems(ids) }
             return
@@ -1205,7 +1506,7 @@ struct TrainingHomeView: View {
             BTToast.present(error.localizedDescription, tone: .warning) { toast = $0 }
         } catch {
             undo.forEach { $0() }
-            BTToast.present("无法开始这项训练，请重新编排", tone: .error) { toast = $0 }
+            BTToast.present(language.text(.homeStartFailed), tone: .error) { toast = $0 }
         }
     }
 
@@ -1226,7 +1527,7 @@ struct TrainingHomeView: View {
             try TodayTrainingScheduleService(context: modelContext)
                 .reorderUnfinished(unfinished.map(\.id), in: schedule)
         } catch {
-            BTToast.present("调整顺序失败", tone: .error) { toast = $0 }
+            BTToast.present(language.text(.homeReorderFailed), tone: .error) { toast = $0 }
         }
     }
 
@@ -1236,7 +1537,11 @@ struct TrainingHomeView: View {
             return
         }
         do { try TodayTrainingScheduleService(context: modelContext).removePending(item) }
-        catch { BTToast.present("进行中的训练不能删除", tone: .warning) { toast = $0 } }
+        catch TodayTrainingScheduleService.Error.itemNotEditable {
+            BTToast.present(language.text(.homeRemoveActive), tone: .warning) { toast = $0 }
+        } catch {
+            BTToast.present(language.text(.homeRemoveFailed), tone: .error) { toast = $0 }
+        }
     }
 
     private func carryForward(_ archived: TodayTrainingSchedule) {
@@ -1250,9 +1555,9 @@ struct TrainingHomeView: View {
             _ = try TodayTrainingScheduleService(context: modelContext).carryForwardLatestUnfinished(
                 ownerKey: ownerKey, activePlan: active, officialPlan: official
             )
-            BTToast.present("已加入今天") { toast = $0 }
+            BTToast.present(language.text(.homeAdded)) { toast = $0 }
         } catch {
-            BTToast.present("加入失败，请稍后重试", tone: .error) { toast = $0 }
+            BTToast.present(language.text(.homeCarryFailed), tone: .error) { toast = $0 }
         }
     }
 
@@ -1362,7 +1667,7 @@ struct TrainingHomeView: View {
         guard let active = activeOfficialPlan,
               let lessonID = active.currentLessonId,
               let plan = PlanContentService.decodePlanFromBundle(id: active.planId) else {
-            BTToast.present("当前课程暂时无法加载", tone: .error) { toast = $0 }
+            BTToast.present(language.text(.homeLessonUnavailable), tone: .error) { toast = $0 }
             return
         }
         do {
@@ -1375,101 +1680,63 @@ struct TrainingHomeView: View {
             case nil: item = nil
             }
             guard item != nil else { throw TodayTrainingScheduleService.Error.lessonNotFound }
-            BTToast.present("已加入今日安排") { toast = $0 }
+            BTToast.present(language.text(.homeAddedLesson)) { toast = $0 }
         } catch {
-            BTToast.present("无法加入当前课程，请重试", tone: .error) { toast = $0 }
+            BTToast.present(language.text(.homeLessonFailed), tone: .error) { toast = $0 }
         }
     }
 
     private var weeklyProgressCard: some View {
         VStack(spacing: 0) {
-            HStack(spacing: Spacing.sm) {
-                Text("本周训练")
-                    .font(.btTitle2)
+            let heading = stacked
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
+                : AnyLayout(HStackLayout(spacing: Spacing.sm))
+            heading {
+                Text(language.text(.homeWeekly))
+                    .font(.system(size: titleSize, weight: .semibold))
                     .foregroundStyle(TrainingPhotoStyle.foreground)
-                    .layoutPriority(1)
-
-                Spacer(minLength: Spacing.xs)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("trainingHome.weeklyTitle")
 
                 Button {
                     router.trainingPath.append(TrainingRoute.dailyClearance)
                 } label: {
-                    TrainingDailyClearanceLabel(title: dailyClearanceState.title)
-                    .foregroundStyle(TrainingPhotoStyle.ink)
-                    .background(
-                        TrainingPhotoStyle.foreground,
-                        in: Capsule()
-                    )
-                    .shadow(color: TrainingPhotoStyle.ink.opacity(0.12), radius: 3, x: 0, y: 2)
-                    .contentShape(Capsule())
+                    TrainingDailyClearanceLabel(title: language.text(dailyClearanceState.title))
+                        .foregroundStyle(TrainingPhotoStyle.ink)
+                        .background(TrainingPhotoStyle.foreground, in: Capsule())
+                        .shadow(color: TrainingPhotoStyle.ink.opacity(0.12), radius: 3, x: 0, y: 2)
+                        .contentShape(Capsule())
                 }
                 .buttonStyle(BTPressableStyle.capsule)
                 .accessibilityIdentifier("trainingHome.dailyClearance")
-                .accessibilityLabel("每日清台，\(dailyClearanceState.accessibilityState)，\(dailyClearanceGame.displayName)")
-                .accessibilityHint("打开单人清台挑战")
+                .accessibilityLabel([
+                    language.text(.homeRunout), language.text(dailyClearanceState.accessibilityState),
+                    runoutGameName
+                ].joined(separator: listSeparator))
+                .accessibilityHint(language.text(.homeRunoutHint))
             }
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)
 
-            Divider()
-                .hidden()
-                .padding(.horizontal, Spacing.md)
+            Divider().hidden().padding(.horizontal, Spacing.md)
 
             VStack(spacing: Spacing.md) {
-                HStack(spacing: Spacing.sm) {
-                    HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                        Text("本周")
-                            .font(.btCaption)
-                            .foregroundStyle(TrainingPhotoStyle.foreground.opacity(0.8))
+                weeklyMetrics
 
-                        Text(overview == nil ? "— / \(profile.weeklyGoalDays) 天" : "\(daysTrainedThisWeek) / \(displayedWeeklyGoalDays) 天")
-                            .font(.btSubheadlineSemibold)
-                            .foregroundStyle(TrainingPhotoStyle.foreground)
-                            .monospacedDigit()
-                    }
-
-                    Spacer()
-
-                    Rectangle()
-                        .fill(Color.clear)
-                        .frame(width: 1, height: 18)
-                        .accessibilityHidden(true)
-
-                    Spacer()
-
-                    HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                        Text("连续")
-                            .font(.btCaption)
-                            .foregroundStyle(TrainingPhotoStyle.foreground.opacity(0.8))
-
-                        Text(overview == nil ? "— 天" : "\(currentTrainingStreak) 天")
-                            .font(.btSubheadlineSemibold)
-                            .foregroundStyle(TrainingPhotoStyle.foreground)
-                            .monospacedDigit()
-
-                        if currentTrainingStreak > 0 {
-                            Image(systemName: "flame.fill")
-                                .font(.btCaption2)
-                                .foregroundStyle(.btWarning)
-                                .accessibilityHidden(true)
-                        }
-                    }
-                }
-
-                HStack(spacing: Spacing.xs) {
+                let labels = language.homeWeekdays
+                let columns = stacked
+                    ? [GridItem(.adaptive(minimum: dayWidth), spacing: Spacing.xs)]
+                    : Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: labels.count)
+                LazyVGrid(columns: columns, spacing: Spacing.xs) {
                     ForEach(Array(currentWeekDays.enumerated()), id: \.element) { index, date in
-                        weeklyDayCell(
-                            label: Self.weekdayLabels[index],
-                            date: date
-                        )
+                        weeklyDayCell(label: labels[index], date: date)
                     }
                 }
+                .accessibilityHidden(overview == nil)
             }
             .padding(Spacing.md)
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(
-                overview == nil ? "正在加载训练记录" : "本周训练 \(daysTrainedThisWeek) / \(displayedWeeklyGoalDays) 天，连续训练 \(currentTrainingStreak) 天"
-            )
+            .background(TrainingPhotoStyle.ink.opacity(stacked ? 0.55 : 0))
         }
         .background { BTTrainingAtmosphere(keepsWeeklySubjectScale: true) }
         .clipShape(RoundedRectangle(cornerRadius: BTRadius.lg))
@@ -1485,7 +1752,55 @@ struct TrainingHomeView: View {
         )
     }
 
-    private static let weekdayLabels = ["一", "二", "三", "四", "五", "六", "日"]
+    private var weeklyMetrics: some View {
+        let target = overview == nil ? profile.weeklyGoalDays : displayedWeeklyGoalDays
+        let days = overview == nil ? nil : currentTrainingStreak
+        let display = language.weeklyLanguage(goal: target, streak: days)
+        let goal = display.homeGoal(trained: overview == nil ? nil : daysTrainedThisWeek, goal: target)
+        let streak = display.homeDays(days)
+        let row = stacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.sm))
+            : AnyLayout(HStackLayout(spacing: Spacing.sm))
+        return row {
+            weeklyMetric(display.text(.homeWeek), value: goal)
+            if !stacked { Spacer() }
+            weeklyMetric(display.text(.homeStreak), value: streak, flame: currentTrainingStreak > 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("trainingHome.weeklyProgress")
+        .accessibilityLabel(
+            overview == nil ? display.text(.homeLoading) : display.text(.homeWeekSummary)
+                .replacingOccurrences(of: "{goal}", with: goal)
+                .replacingOccurrences(of: "{streak}", with: streak)
+        )
+    }
+
+    private func weeklyMetric(_ title: String, value: String, flame: Bool = false) -> some View {
+        let label = Text(title).font(.caption)
+            .foregroundStyle(TrainingPhotoStyle.foreground.opacity(0.8))
+        let amount = HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+            Text(value).font(.subheadline.weight(.semibold))
+                .foregroundStyle(TrainingPhotoStyle.foreground)
+                .monospacedDigit()
+            if flame {
+                Image(systemName: "flame.fill").font(.btCaption2)
+                    .foregroundStyle(.btWarning)
+                    .accessibilityHidden(true)
+            }
+        }
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: stacked ? Spacing.md : Spacing.xs) {
+                label
+                amount
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                label
+                amount
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
 
     private var currentWeekDays: [Date] {
         let today = readScope.now
@@ -1505,8 +1820,8 @@ struct TrainingHomeView: View {
         let isFilled = isToday || isTrained
 
         return VStack(spacing: Spacing.xs) {
-            Text(isToday ? "今天" : label)
-                .font(.btCaption2)
+            Text(isToday ? language.text(.homeToday) : label)
+                .font(.caption2)
                 .foregroundStyle(TrainingPhotoStyle.foreground.opacity(isToday ? 1 : 0.75))
 
             ZStack {
@@ -1534,7 +1849,11 @@ struct TrainingHomeView: View {
                 .fill(isToday ? TrainingPhotoStyle.ink.opacity(0.10) : Color.clear)
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("周\(label)，\(isTrained ? "已训练" : "未训练")\(isToday ? "，今天" : "")")
+        .accessibilityLabel([
+            language.text(.homeWeekday).replacingOccurrences(of: "{day}", with: label),
+            language.text(isTrained ? .homeTrained : .homeUntrained),
+            isToday ? language.text(.homeToday) : nil
+        ].compactMap { $0 }.joined(separator: listSeparator))
     }
 
     private func todayScheduleMetrics(
@@ -1763,17 +2082,15 @@ struct TrainingHomeView: View {
 
     private var planBrowsingSection: some View {
         VStack(spacing: 0) {
-            BTSegmentedTab(
-                tabs: PlanBrowseTab.allCases,
-                selected: Binding(get: { viewModel.selectedTab }, set: { value in
-                    preserveBrowsePosition()
-                    var transaction = Transaction()
-                    transaction.disablesAnimations = true
-                    withTransaction(transaction) { viewModel.selectedTab = value }
-                }),
-                systemImage: { $0 == .official ? BTIcon.emptyDoc : BTIcon.editPad },
-                label: { $0.rawValue }
-            )
+            // The shared tab has fixed typography and a text-height hit area.
+            let tabs = stacked
+                ? AnyLayout(VStackLayout(spacing: Spacing.xs))
+                : AnyLayout(HStackLayout(spacing: Spacing.lg))
+            tabs {
+                ForEach(PlanBrowseTab.allCases, id: \.self) { tab in
+                    planTab(tab)
+                }
+            }
             .padding(.horizontal, Spacing.lg)
 
             Divider().foregroundStyle(.btSeparator)
@@ -1789,6 +2106,38 @@ struct TrainingHomeView: View {
         .id(TrainingHomeViewModel.scrollBrowsingID)
     }
 
+    private func planTab(_ tab: PlanBrowseTab) -> some View {
+        let active = viewModel.selectedTab == tab
+        let title = language.text(tab == .official ? .homePlans : .historyTemplates)
+        return Button {
+            preserveBrowsePosition()
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { viewModel.selectedTab = tab }
+        } label: {
+            HStack(spacing: Spacing.xs) {
+                Image(systemName: tab == .official ? BTIcon.emptyDoc : BTIcon.editPad)
+                    .accessibilityHidden(true)
+                Text(title).fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.callout.weight(.medium))
+            .foregroundStyle(active ? Color.btPrimary : Color.btTextSecondary)
+            .padding(.vertical, Spacing.sm)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(Rectangle())
+            .overlay(alignment: .bottom) {
+                if active {
+                    Capsule().fill(Color.btPrimary).frame(height: 2)
+                        .matchedGeometryEffect(id: "underline", in: planUnderline)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(tab == .official ? "trainingHome.officialPlans" : "trainingHome.templates")
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(active ? .isSelected : [])
+    }
+
     private func preserveBrowsePosition() {
         // Read the hosting scroll view: SwiftUI's named-space preferences may be
         // resolved inside the content on iOS 26 and report zero while it scrolls.
@@ -1802,13 +2151,25 @@ struct TrainingHomeView: View {
 
     // MARK: - Filter Chips
 
+    private func filterLabel(_ filter: PlanLevelFilter) -> String {
+        switch filter {
+        case .all: return language.text(.homeAllLevels)
+        case .beginner: return language.text(.summaryLevel0)
+        case .elementary: return language.text(.summaryLevel1)
+        case .intermediate: return language.text(.summaryLevel2)
+        case .advanced: return language.text(.summaryLevel3)
+        case .combined: return language.text(.homeMixedLevels)
+        }
+    }
+
     private var filterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Spacing.sm) {
                 ForEach(PlanLevelFilter.allCases, id: \.self) { filter in
                     BTFilterChip(
-                        title: filter.rawValue,
-                        isSelected: viewModel.selectedFilter == filter
+                        title: filterLabel(filter),
+                        isSelected: viewModel.selectedFilter == filter,
+                        accessibilityIdentifier: "filterChip_" + filter.rawValue
                     ) {
                         guard viewModel.selectedFilter != filter else { return }
                         preserveBrowsePosition()
@@ -1830,10 +2191,8 @@ struct TrainingHomeView: View {
             filterChips
 
             LazyVGrid(
-                columns: [
-                    GridItem(.flexible(), spacing: Spacing.md),
-                    GridItem(.flexible(), spacing: Spacing.md)
-                ],
+                columns: Array(repeating: GridItem(.flexible(), spacing: Spacing.md),
+                               count: typeSize.isAccessibilitySize ? 1 : 2),
                 spacing: Spacing.md
             ) {
                 ForEach(Array(viewModel.filteredPlans.enumerated()), id: \.element.id) { index, plan in
@@ -1854,10 +2213,13 @@ struct TrainingHomeView: View {
     }
 
     private func planPosterCard(_ plan: PlanBrowseItem, issueNumber: Int) -> some View {
-        BTContentGridCard(
-            title: plan.nameZh,
-            subtitle: "\(plan.durationWeeks) 阶段 · \(plan.lessonCount) 课",
-            // Shorter than 1:1 so title/meta clear the fixed bottom CTA when the grid peeks.
+        let display = CuePlanText.resolve(planID: plan.id, language: language)
+        let title = display.text("nameZh", fallback: "")
+        let showOriginal = language != .simplified && title.isEmpty
+        let stages = language.countText(plan.durationWeeks == 1 ? .homeOneStage : .homeManyStages, plan.durationWeeks)
+        let lessons = language.countText(plan.lessonCount == 1 ? .homeOneLesson : .homeManyLessons, plan.lessonCount)
+        return BTContentGridCard(
+            title: title.isEmpty ? plan.nameZh : title,
             coverAspectRatio: 4.0 / 3.0
         ) {
             ZStack(alignment: .topTrailing) {
@@ -1876,6 +2238,20 @@ struct TrainingHomeView: View {
                 BTPlanActivationBadge(status: PlanProgressService.displayState(for: plan.id, in: activePlans))
                     .padding(Spacing.sm)
             }
+        } meta: {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                ViewThatFits(in: .horizontal) {
+                    Text(stages + " · " + lessons).fixedSize()
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text(stages)
+                        Text(lessons)
+                    }
+                }
+                if showOriginal { Text(language.text(.homePlanOriginal)) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .font(.btCaption)
+            .foregroundStyle(.btTextSecondary)
         }
     }
 
@@ -1893,9 +2269,9 @@ struct TrainingHomeView: View {
             if customPlans.isEmpty {
                 BTEmptyState(
                     icon: "list.bullet.clipboard",
-                    title: "还没有模版",
-                    subtitle: "创建你自己的训练方案",
-                    actionTitle: "新建模版",
+                    title: language.text(.homeNoTemplates),
+                    subtitle: language.text(.homeTemplatesSubtitle),
+                    actionTitle: language.text(.homeNewTemplate),
                     actionStyle: .secondary,
                     action: {
                         viewModel.restorePlanID = nil
@@ -1937,17 +2313,17 @@ struct TrainingHomeView: View {
                     viewModel.restorePlanID = plan.id.uuidString
                     router.trainingPath.append(TrainingRoute.customPlanEdit(planId: plan.id))
                 } label: {
-                    Label("编辑", systemImage: "pencil")
+                    Label(language.text(.summaryEdit), systemImage: "pencil")
                 }
                 Button {
                     requestUseForToday(plan)
                 } label: {
-                    Label(isActive ? "已在今日安排" : "加入今日安排", systemImage: "plus.circle")
+                    Label(language.text(isActive ? .homeAlreadyScheduled : .homeAddLesson), systemImage: "plus.circle")
                 }
                 Button(role: .destructive) {
                     requestDelete(plan)
                 } label: {
-                    Label("删除", systemImage: "trash")
+                    Label(language.text(.historyDelete), systemImage: "trash")
                 }
             } label: {
                 Image(systemName: BTIcon.menuCircle)
@@ -1957,7 +2333,7 @@ struct TrainingHomeView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("管理模版，\(plan.name)")
+            .accessibilityLabel(language.text(.homeManageTemplate).replacingOccurrences(of: "{title}", with: plan.name))
             .accessibilityIdentifier("trainingHome.template.menu.\(plan.id)")
         }
         .onLongPressGesture { requestDelete(plan) }
@@ -1973,7 +2349,7 @@ struct TrainingHomeView: View {
                     .font(.btTitle2)
                     .fontWeight(.regular)
                     .foregroundStyle(.btPrimary)
-                Text("新建模版")
+                Text(language.text(.homeNewTemplate))
                     .font(.btBody)
                     .foregroundStyle(.btPrimary)
             }
@@ -1999,7 +2375,7 @@ struct TrainingHomeView: View {
 
     private func requestUseForToday(_ plan: CustomPlan) {
         if isUsedToday(plan) {
-            BTToast.present("已在今日安排", tone: .info) { toast = $0 }
+            BTToast.present(language.text(.homeAlreadyScheduled), tone: .info) { toast = $0 }
             return
         }
         addTemplateToToday(plan)
@@ -2017,10 +2393,10 @@ struct TrainingHomeView: View {
         }
         do {
             _ = try TodayTrainingScheduleService(context: modelContext).addTemplate(plan)
-            BTToast.present("已加入今日安排") { toast = $0 }
+            BTToast.present(language.text(.homeAddedLesson)) { toast = $0 }
         } catch {
             print("[TrainingHomeView] add template failed: \(error)")
-            BTToast.present("无法加入今日安排，请稍后重试", tone: .error) { toast = $0 }
+            BTToast.present(language.text(.homeCarryFailed), tone: .error) { toast = $0 }
         }
     }
 
@@ -2032,6 +2408,9 @@ struct TrainingHomeView: View {
         guard let plan = planToDelete else { return }
         let planID = plan.id, planIdStr = plan.id.uuidString
         let writer = ModelContext(modelContext.container); writer.autosaveEnabled = false
+        #if DEBUG && targetEnvironment(simulator)
+        enum TemplateFixtureError: Error { case save }
+        #endif
         do {
             guard let stored = try writer.fetch(FetchDescriptor<CustomPlan>(predicate:
                 #Predicate { $0.id == planID && $0.ownerKey == ownerKey })).first else { planToDelete = nil; return }
@@ -2043,12 +2422,29 @@ struct TrainingHomeView: View {
             for active in actives {
                 writer.deleteTrainingModel(active)
             }
+            #if DEBUG && targetEnvironment(simulator)
+            let args = ProcessInfo.processInfo.arguments
+            if planIdStr == "11111111-2222-3333-4444-555555555555",
+               args.contains("-v50.inMemoryStore"),
+               args.contains("-v54.todayState=templateCard"),
+               args.contains("-languagePilot.templateSaveFailure") {
+                // Fail at the actual persistence boundary after staging the fixture deletions.
+                try TrainingReadCommit.save(writer, persist: { _ in throw TemplateFixtureError.save })
+                return
+            }
+            #endif
             try writer.saveTrainingChanges()
             planToDelete = nil
         } catch {
             writer.rollback()
             print("[TrainingHomeView] delete failed: \(error)")
-            BTToast.present("删除失败，请稍后重试", tone: .error) { toast = $0 }
+            #if DEBUG && targetEnvironment(simulator)
+            if error is TemplateFixtureError {
+                BTToast.present(language.text(.homeDeleteTemplateFailed), tone: .error, duration: 6) { toast = $0 }
+                return
+            }
+            #endif
+            BTToast.present(language.text(.homeDeleteTemplateFailed), tone: .error) { toast = $0 }
         }
     }
 
@@ -2073,19 +2469,19 @@ struct TrainingHomeView: View {
         VStack(spacing: Spacing.md) {
             BTTrainingIcon(size: 56, filled: true)
 
-            Text("选择一个计划开始训练")
-                .font(.btHeadline)
+            Text(language.text(.homeChoosePlan))
+                .font(.headline)
                 .foregroundStyle(.btText)
 
-            Text("或直接进行自由训练")
-                .font(.btCaption)
+            Text(language.text(.homeFreeInstead))
+                .font(.caption)
                 .foregroundStyle(.btTextSecondary)
 
             Button {
                 startFreeTraining()
             } label: {
-                Text("自由训练")
-                    .font(.btCallout.weight(.medium))
+                Text(language.text(.homeFree))
+                    .font(.callout.weight(.medium))
                     .foregroundStyle(.btPrimary)
                     .frame(minHeight: 44)
                     .padding(.horizontal, Spacing.lg)
@@ -2118,14 +2514,15 @@ struct TrainingHomeView: View {
         } label: {
             HStack(spacing: Spacing.xs) {
                 BTTrainingEntryIcon(kind: isFreeTrainingPrimary ? .route : .target)
-                Text(isFreeTrainingPrimary ? "自由" : (unfinishedScheduleItems.count == 1 && nextScheduleItem?.state == TodayScheduleItemState.inProgress ? "继续" : "训练"))
-                    .lineLimit(1)
+                Text(isFreeTrainingPrimary ? language.text(.homeFreeShort) : (unfinishedScheduleItems.count == 1 && nextScheduleItem?.state == TodayScheduleItemState.inProgress ? language.text(.continueShort) : language.text(.trainShort)))
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .buttonStyle(BTAdaptiveToolActionStyle(isSelected: true, size: .regular))
         .accessibilityIdentifier(isFreeTrainingPrimary ? "trainingHome.freeTraining" : "trainingHome.startTraining")
         .accessibilityLabel(
-            isFreeTrainingPrimary ? "自由训练" : (unfinishedScheduleItems.count == 1 && nextScheduleItem?.state == TodayScheduleItemState.inProgress ? "继续" : "开始训练")
+            isFreeTrainingPrimary ? language.text(.homeFree) : (unfinishedScheduleItems.count == 1 && nextScheduleItem?.state == TodayScheduleItemState.inProgress ? language.text(.continueShort) : language.text(.startTraining))
         )
     }
 
@@ -2146,6 +2543,7 @@ private struct TrainingDailyClearanceLabel: View {
 
 /// Selection is local to this sheet: cancelling never changes today's arrangement.
 private struct TodayCourseSelectionView: View {
+    @Environment(\.cueLanguage) private var language
     struct Option: Identifiable {
         let id: UUID
         let title: String
@@ -2177,7 +2575,7 @@ private struct TodayCourseSelectionView: View {
                                     BTSelectionIndicator(isSelected: selected.contains(option.id))
                                     VStack(alignment: .leading, spacing: Spacing.xs) {
                                         Text(option.title).font(.btBody).foregroundStyle(.btText)
-                                        Text("\(option.drillCount) 个动作").font(.btCaption).foregroundStyle(.btTextSecondary)
+                                        Text(language.countText(option.drillCount == 1 ? .homeChooseDrill : .homeChooseDrills, option.drillCount)).font(.btCaption).foregroundStyle(.btTextSecondary)
                                     }
                                     Spacer(minLength: 0)
                                     if let order = selectedIDs.firstIndex(of: option.id) {
@@ -2190,11 +2588,11 @@ private struct TodayCourseSelectionView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("courseSelection.option.\(index)")
-                            .accessibilityValue(selected.contains(option.id) ? "已选" : "未选")
+                            .accessibilityValue(language.text(selected.contains(option.id) ? .selected : .notSelected))
                             BTCompactMenu {
-                                BTCompactMenuAction("上移", systemImage: "chevron.up") { options.swapAt(index, index - 1) }
+                                BTCompactMenuAction(language.text(.homeMoveUp), systemImage: "chevron.up") { options.swapAt(index, index - 1) }
                                     .disabled(index == 0)
-                                BTCompactMenuAction("下移", systemImage: "chevron.down") { options.swapAt(index, index + 1) }
+                                BTCompactMenuAction(language.text(.homeMoveDown), systemImage: "chevron.down") { options.swapAt(index, index + 1) }
                                     .disabled(index == options.count - 1)
                             } label: {
                                 Image(systemName: "arrow.up.arrow.down")
@@ -2203,27 +2601,30 @@ private struct TodayCourseSelectionView: View {
                             }
                             .buttonStyle(.plain)
                             .foregroundStyle(.btPrimary)
-                            .accessibilityLabel("调整\(option.title)的顺序")
+                            .accessibilityLabel(language.text(.homeChooseOrder).replacingOccurrences(of: "{title}", with: option.title))
                             .accessibilityIdentifier("courseSelection.reorder.\(index)")
                         }
                         .listRowBackground(Color.btBGSecondary)
                     }
                 } footer: {
-                    Text("勾选本次要练的内容，将按编号依次训练。")
+                    Text(language.text(.homeChooseHint))
                         .font(.btFootnote).foregroundStyle(.btTextSecondary)
                 }
             }
             .scrollContentBackground(.hidden)
             .background(Color.btBG)
-            .navigationTitle("选择训练内容")
+            .navigationTitle(language.text(.homeChooseTraining))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }.accessibilityIdentifier("courseSelection.cancel")
+                    Button(language.text(.summaryCancel)) { dismiss() }.accessibilityIdentifier("courseSelection.cancel")
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                Button(selected.isEmpty ? "请选择训练内容" : "开始训练（\(selected.count) 项）") {
+                let action = selected.isEmpty
+                    ? language.text(.homeChoosePrompt)
+                    : language.countText(selected.count == 1 ? .homeChooseStartOne : .homeChooseStartMany, selected.count)
+                Button(action) {
                     onStart(selectedIDs)
                 }
                 .buttonStyle(BTButtonStyle.primary)

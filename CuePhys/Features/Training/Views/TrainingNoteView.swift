@@ -5,12 +5,12 @@ struct TrainingNoteView: View {
     let onSkip: () -> Void
     let onComplete: () -> Void
     /// Post-training flow calls this「跳过」; editing an existing note calls it「取消」.
-    var skipTitle: String = "跳过"
+    var skipTitle: String? = nil
     var showsCompletionActions: Bool = true
     var onSaveDraft: (() -> Void)? = nil
     // TODO: [P1-U02] Wire up "隐藏备注" toggle — requires TrainingSessionSummary model change to persist hideNote flag
 
-    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.cueLanguage) private var language
     @State private var isEditorFocused = false
 
     private let softLimit = 500
@@ -35,7 +35,7 @@ struct TrainingNoteView: View {
             if !isEditorFocused, let onSaveDraft {
                 HStack {
                     Spacer()
-                    Button("保存", action: onSaveDraft)
+                    Button(language.text(.summarySave), action: onSaveDraft)
                         .buttonStyle(BTButtonStyle.primary)
                         .frame(width: 120)
                         .accessibilityIdentifier("trainingNote.save")
@@ -68,7 +68,7 @@ struct TrainingNoteView: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("收起键盘")
+                    .accessibilityLabel(language.text(.summaryHideKeyboard))
                     .accessibilityIdentifier("trainingNote.dismissKeyboard")
                 }
                 .padding(.horizontal, Spacing.lg)
@@ -81,8 +81,8 @@ struct TrainingNoteView: View {
 
     private var hintSection: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text("1、您可以输入一些今天的训练感悟")
-            Text("2、还可以记录需要注意的技术要点")
+            Text(language.text(.summaryNotePrompt))
+            Text(language.text(.summaryNoteTechnique))
         }
         .font(.btFootnote)
         .foregroundStyle(.btTextSecondary)
@@ -95,9 +95,10 @@ struct TrainingNoteView: View {
         ZStack(alignment: .topLeading) {
             BTNumberedNoteEditor(text: $note, isFocused: $isEditorFocused,
                                  identifier: "trainingNote.editor")
+                .accessibilityLabel(language.text(.trainingNotes))
 
             if note.isEmpty {
-                Text("在此开始记录...")
+                Text(language.text(.summaryNotePlaceholder))
                     .font(.btBody)
                     .foregroundStyle(.btTextTertiary)
                     .padding(.top, 8)
@@ -113,8 +114,9 @@ struct TrainingNoteView: View {
         HStack {
             Spacer()
             Text(note.count > softLimit
-                ? "\(note.count) 字 · 建议精简至 \(softLimit) 字以内"
-                : "\(note.count) 字")
+                ? language.progress(.summaryCharacterHint, index: note.count, count: softLimit)
+                : language.text(note.count == 1 ? .summaryCharacterOne : .summaryCharacterMany)
+                    .replacingOccurrences(of: "{count}", with: String(note.count)))
                 .font(.btCaption)
                 .foregroundStyle(note.count > softLimit ? .btWarning : .btTextTertiary)
         }
@@ -124,12 +126,18 @@ struct TrainingNoteView: View {
 
     private var bottomBar: some View {
         HStack {
-            Button(skipTitle, action: onSkip)
-                .buttonStyle(BTButtonStyle.text)
+            Button(action: onSkip) {
+                Text(skipTitle ?? language.text(.summarySkip))
+                    .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityIdentifier("trainingNote.skip")
+            .buttonStyle(BTButtonStyle.text)
 
             Spacer()
 
-            Button("完成", action: onComplete)
+            Button(language.text(.summaryDone), action: onComplete)
+                .accessibilityIdentifier("trainingNote.complete")
                 .buttonStyle(BTButtonStyle.primary)
                 .frame(width: 120)
         }
@@ -178,6 +186,7 @@ struct TrainingNoteView: View {
 
 /// Session editing is transactional: returning or dismissing discards local edits.
 struct TrainingNoteDraftView: View {
+    @Environment(\.cueLanguage) private var language
     @State private var draft: String
     let onCancel: () -> Void
     let onSave: (String) -> Void
@@ -193,11 +202,11 @@ struct TrainingNoteDraftView: View {
             TrainingNoteView(note: $draft, onSkip: onCancel, onComplete: {},
                              showsCompletionActions: false,
                              onSaveDraft: { onSave(draft) })
-                .navigationTitle("训练心得")
+                .navigationTitle(language.text(.trainingNotes))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("返回训练", action: onCancel)
+                        Button(language.text(.summaryReturn), action: onCancel)
                             .accessibilityIdentifier("trainingNote.returnToTraining")
                     }
                 }

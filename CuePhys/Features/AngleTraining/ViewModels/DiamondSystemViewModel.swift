@@ -620,6 +620,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
     func undoSolveShot() {
         guard !temporaryTopDownActive, mode == .solve, !isPlaying, let ctx = lastSolveUndo else { return }
         restoreSolve(from: ctx)
+        ShotReplayCamera.restoreClothOnUndo(ctx.perspectiveView, in: scene)
         lastSolveUndo = nil
         canUndoSolve = false
         canReplaySolve = false
@@ -1149,6 +1150,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
         canUndoShot = false
         refreshFreeAim()
         drawReferenceSolution()
+        ShotReplayCamera.restoreClothOnUndo(shot.perspectiveView, in: scene)
     }
 
     /// 回放上一杆：重播引擎 recorder，结束恢复点击回放时的球形和视角。
@@ -1461,6 +1463,7 @@ final class DiamondSystemViewModel: ObservableObject, BoardMemoryHosting {
 
     func reset() {
         guard !isPlaying else { return }
+        scene.cameraRig?.resetClothForNewBoard()
         teachingCameraDecision?.cancel()
         defer { resetTeachingCameraDecision() }
         scene.railInventory.clear()

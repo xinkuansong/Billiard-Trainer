@@ -98,3 +98,14 @@ K 球的袋角批量复验由 QJ_JAW_AUDIT、QJ_JAW_FAMILY 显式启用，在指
 ## 2026-11-28 v76历史读取路由复核
 
 签名差集仅HistoryCalendarView：正式训练详情继续按ID进入TrainingDetailView；认知详情从携带完整会话改为HistoryCognitiveDetailView按owner/sessionID加载，再呈现既有AngleSessionDetailView；订阅sheet保持。加载、失败重试及来源已删除态属于原详情入口的读取包装，不是新增训练目的地。列表点击和三处sheet源码已逐项复核，CSV补登记W6的分页、详情返回/删除及认知按ID状态。实际两系统原生详情证据见tasks/tab-performance-v76/W6.md；此次只刷新这一文件签名，原66张截图及测试写盘清单保持，未扩大旧截图的验收结论。W8最终模拟器结果见tasks/tab-performance-v76/RESULTS.md，真机仍待验。
+
+## 2026-12-14 工作区快照的路由复核
+
+将 513ab78d0 已登记的 13 份路由签名分别从该次源码复原，再逐项对照当前路由及周边语句。文件集合相同。RootView、ProfileView、FreePlayView 在本次提交的父版本 c9a350294 已有差异。CSV 的 20261214-source-audit 指源码复核，原截图仍指原批次，测试列是回归入口，本次未重拍或运行 UI 巡游。
+
+- RootView 在授权、同步与迁移提示处理完后承接会员返回，SubscriptionView 在登录弹层关闭时保留产品选择。动作深链按 ID 解码。ProfileView 提供通用设置、数据管理和已登录时的账号安全，后两者分别打开 SettingsView 的 data 和 account。移除个人页可选引导重播，保留首次引导。同步同意提示由共用流程承接。
+- SettingsView 的语言选择链接在 DEBUG 条件内，不能据此认定正式版出现该入口。DrillTutorialView 仍为画廊入口，内部 TutorialGallery 按原球形与序号交给 TutorialMediaViewer，使内容随当前语言更新。均沿父页登记。
+- MainTabView、HistoryCalendarView、TrainingDetailView、PlanDetailView 更新显示文字或无障碍表达。DrillRecordView 的弹层适配大字号。TrainingNotesView 的直接详情辅助仅供 DEBUG。FreePlayView 使用多球项目共用额度，没新增玩法入口。
+- TrainingHomeView 保留训练入口，适配本地化与版式。历史样本和故障注入位于 DEBUG 模拟器条件内，受测试参数及内存存储限制。不得作为真实用户数据路径。
+
+复核入口见 [登录流程](../../../tasks/login-flow-20261211/RESULTS.md)、[语言合同](../../../tasks/i18n-20261213/current/CONTRACT.md)、[入口测试](../../../CuePhysUITests/CueLanguageUITests.swift)、[个人页引导回归](../../../CuePhysUITests/OnboardingProUITests.swift)。现有截图不证明新状态已经过视觉验收。

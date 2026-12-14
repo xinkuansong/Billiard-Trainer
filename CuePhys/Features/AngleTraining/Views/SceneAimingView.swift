@@ -194,7 +194,8 @@ struct SceneAimingView: View {
                 CGRect(x: side + windowControls.left, y: 0, width: 44, height: 44),
                 CGRect(x: side + windowControls.left + 32, y: (44 - titleSize.height) / 2,
                        width: 60, height: titleSize.height),
-                CGRect(x: size.width - side - windowControls.right - 44, y: 0, width: 44, height: 44), f.left, f.right], capacityCount: 1)
+                CGRect(x: size.width - side - windowControls.right - 44, y: 0, width: 44, height: 44), f.left, f.right], capacityCount: 1,
+            padPerspective: UIDevice.current.userInterfaceIdiom == .pad && is3D && !vm.temporaryTopDownActive)
         let titleWidth = BTTablePageTitleLayout.capacityWidth(TrainingProject.angle.title,
             maximumBallCount: 1, legacyWidth: 60,
             availableWidth: DailyLayoutMetrics.titleAvailableWidth(size: size, side: side,
@@ -319,7 +320,7 @@ struct SceneAimingView: View {
             editing: $editingControlLayout, groupRegions: [.keyboard: .init(
                 leading: CGRect(x: f.stage.minX, y: max(44, f.stage.minY), width: min(280, f.stage.width), height: max(1, size.height - 8 - max(44, f.stage.minY))),
                 trailing: CGRect(x: f.stage.maxX - min(280, f.stage.width), y: max(44, f.stage.minY), width: min(280, f.stage.width), height: max(1, size.height - 8 - max(44, f.stage.minY))))],
-            primaryTitle: vm.phase == .showingResult ? nextButtonTitle : "答题", editorToolbarTop: f.table.minY)
+            primaryTitle: vm.phase == .showingResult ? nextButtonTitle : "答题", editorToolbarTop: plan.bottomY)
         #if DEBUG
         .background {
             if DailyLayoutProbe.enabled {
@@ -425,6 +426,7 @@ struct SceneAimingView: View {
                     vm.beginCameraObservation()
                 },
                 onCameraObservationEnded: { observingCamera = false; vm.endCameraObservation() },
+                onClothObservation: vm.phase == .observing ? { vm.markObservation() } : nil,
                 onTemporaryTopDownDismiss: { vm.endTemporaryTopDown() },
                 topDownContentRevision: vm.topDownContentRevision,
                 usesStandardTemporaryTable: is3D

@@ -636,11 +636,18 @@ final class SpatialPracticeViewModel: TeachingTableHost {
         record.breakContext=shot.breakContext
         record.board=shot.before;input=shot.input.limitingPracticeElevation();apply(record.board)
         restorePreparedBreak();save();refreshAim();resetTeachingCameraDecision()
+        if shotViewID == shot.id, let shotView {
+            ShotReplayCamera.restoreClothOnUndo(shotView, in: scene)
+        } else if let bookmark = shot.camera, let cue = scene.cueBallNode,
+                  bookmark.motionSnapshot?.state.cloth != nil || scene.cameraRig?.observesCloth == true {
+            scene.cameraRig?.restoreTrainingBookmark(bookmark, cue: cue.position, aim: input.aim)
+        }
         if input.elevation != shot.input.elevation { message="本页抬杆上限为75°，重打已调整角度" }
     }
     func clear() {
         guard canEdit else { return };cancelCalculation();finishBreakInput();record.selectedTargetKey=nil;record.board=[:]
         if temporaryTopDownActive { topDownSelectionChanged=true }
+        scene.cameraRig?.resetClothForNewBoard()
         apply([:]);save();refreshAim()
     }
     func resetInputs() {

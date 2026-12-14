@@ -1285,6 +1285,44 @@ final class CameraSurfaceTests: XCTestCase {
 
 
     @MainActor
+    func testClothAcrossTeachingDiagramsAndDimensionChanges() throws {
+        let angle = AngleDynamicViewModel()
+        let separation = SeparationAngleAtlasViewModel()
+        let cushion = CushionEnglishAtlasViewModel()
+        let tolerance = PocketToleranceViewModel()
+        angle.setupScene()
+        separation.setupScene()
+        cushion.setupScene()
+        tolerance.setupScene()
+        let hosts: [any TeachingCameraHost] = [angle, separation, cushion, tolerance]
+        for host in hosts {
+            let rig = try XCTUnwrap(host.scene.cameraRig)
+            rig.viewportSize = viewport
+            host.setCameraMode(.perspective3D)
+            let point = SCNVector3(0.6, host.scene.surfaceY, -0.15)
+            XCTAssertTrue(rig.observeCloth(at: point, animated: false))
+            rig.handlePinch(scale: 1.5)
+            let saved = try XCTUnwrap(rig.p01Snapshot)
+            angle.updateCalculations()
+            separation.onVelocityChanged()
+            cushion.onCueHeightChanged()
+            XCTAssertEqual(rig.p01Snapshot?.pose, saved.pose)
+            host.setCameraMode(.topDown2D)
+            XCTAssertFalse(rig.observeCloth(at: point, animated: false))
+            host.setCameraMode(.perspective3D)
+            XCTAssertEqual(rig.p01Snapshot?.state.cloth, saved.state.cloth)
+            XCTAssertEqual(rig.p01Snapshot?.pose, saved.pose)
+            if host.usesTeachingObjectObservation {
+                XCTAssertFalse(host.requestPlayerView(.firstPerson, animated: false))
+                XCTAssertTrue(host.requestTeachingObjectObservation(animated: false))
+            } else {
+                XCTAssertTrue(host.requestPlayerView(.thirdPerson, animated: false, resetThirdPerson: true))
+            }
+            XCTAssertFalse(rig.observesCloth)
+        }
+    }
+
+    @MainActor
     func testAngleTeachingUsesP01AndPreservesTeachingState() throws {
         let vm = AngleDynamicViewModel()
         vm.setupScene()
@@ -1967,6 +2005,13 @@ final class P01CameraIntegrationTests: XCTestCase {
         quiz.toggleAimingAssist()
         XCTAssertEqual(rig.p01Snapshot?.shot.aim, camera.shot.aim, "Displaying the authored auxiliary shaft must not move the observation camera")
         XCTAssertTrue(quiz.run.firstAnswers.isEmpty)
+        XCTAssertTrue(rig.observeCloth(at: .init(0.3, quiz.scene.surfaceY, -0.15), animated: false))
+        quiz.markObservation()
+        rig.handleSurfacePan(delta: .init(50, 0))
+        XCTAssertEqual(rig.p01Snapshot?.shot.aim, camera.shot.aim)
+        XCTAssertTrue(quiz.run.firstAnswers.isEmpty)
+        XCTAssertFalse(quiz.requestPlayerView(.firstPerson, animated: false))
+        XCTAssertTrue(rig.observesCloth)
     }
     @MainActor
     func testExplicitPolicyAndSharedHostDefaults() {
@@ -3061,6 +3106,33 @@ extension P01CameraIntegrationTests {
 
     @MainActor
     func testDailyAutomaticNextBallRestoresPresetAfterZoomAndPan() async throws {
+        try await verifyDailyCamera(holdCloth: false)
+    }
+
+    @MainActor
+    func testDailyClothDefersNextBallUntilRelease() async throws {
+        try await verifyDailyCamera(holdCloth: true)
+    }
+
+    private enum DailyObservationScenario { case ordinary, plan, last, foul }
+
+    @MainActor
+    func testW14DailyScoredPlanUsesAssignedBall() async throws {
+        try await verifyDailyCamera(holdCloth: true, scenario: .plan)
+    }
+
+    @MainActor
+    func testW14DailyLastBallRetainsAnchor() async throws {
+        try await verifyDailyCamera(holdCloth: true, scenario: .last)
+    }
+
+    @MainActor
+    func testW14DailyFoulRetainsAnchor() async throws {
+        try await verifyDailyCamera(holdCloth: true, scenario: .foul)
+    }
+
+    @MainActor
+    private func verifyDailyCamera(holdCloth: Bool, scenario: DailyObservationScenario = .ordinary) async throws {
         let suite = "DailyNextBallCamera-" + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -3071,6 +3143,11 @@ extension P01CameraIntegrationTests {
             "cueBall": .init(x: 0.54, y: 0.26), "_1": .init(x: 0.515, y: 0.10),
             "_2": .init(x: 0.30, y: 0.20), "_9": .init(x: 0.78, y: 0.30)
         ])
+        if scenario == .last {
+            draft.board = BoardSnapshot(onTable: [
+                "cueBall": .init(x: 0.54, y: 0.26), "_9": .init(x: 0.515, y: 0.10)
+            ])
+        }
         store.saveDraft(draft)
         let daily = DailyClearanceController(store: store)
         let vm = PositionPlayViewModel()
@@ -3081,15 +3158,28 @@ extension P01CameraIntegrationTests {
                                      mode: .dailyClearance, isEditor: false, isTryout: false)
         vm.setupScene(loadsDefaultLayout: false)
         vm.enablePlayerCameraControls(policy: .p01Replayable)
-        vm.setAutomaticRecommendation(true)
+        vm.setAutomaticRecommendation(scenario != .plan)
         daily.start(host: vm, defaultGame: .nineBall)
+        if scenario == .plan {
+            daily.toggleScoring()
+            XCTAssertTrue(daily.editPlan { $0.choose(pocket: 4, in: $1) })
+            XCTAssertTrue(daily.editPlan { $0.choose(pocket: 1, in: $1) })
+            XCTAssertNil(daily.missingStep)
+        }
         daily.syncPlanAim()
         vm.refreshLegalAimSelection()
         let rig = try XCTUnwrap(vm.scene.cameraRig)
         rig.viewportSize = .init(width: 874, height: 402)
         XCTAssertTrue(ShotPlayCamera.setMode(.perspective3D, on: vm))
         try await waitForSelectionPrediction(vm)
-        XCTAssertEqual(vm.selectedTargetKey, "_1")
+        XCTAssertEqual(vm.selectedTargetKey, scenario == .last ? "_9" : "_1")
+        if scenario == .foul {
+            vm.setPreferredAimMode(.free)
+            let cue = try XCTUnwrap(vm.scene.cueBallNode).position
+            vm.handleTableTap(world: .init(cue.x + 0.3, cue.y, cue.z))
+            vm.velocity = 0.5
+            try await waitForSelectionPrediction(vm)
+        }
         XCTAssertTrue(vm.requestPlayerView(.thirdPerson, animated: false, resetThirdPerson: true))
         let preset = try XCTUnwrap(rig.p01Snapshot).state
         vm.beginCameraObservation()
@@ -3101,6 +3191,10 @@ extension P01CameraIntegrationTests {
         let modified = try XCTUnwrap(rig.p01Snapshot).state
         XCTAssertNotEqual(modified.distance, preset.distance)
         XCTAssertNotEqual(modified.height, preset.height)
+        if holdCloth {
+            XCTAssertTrue(rig.observeCloth(at: SCNVector3(0.36, vm.scene.surfaceY, -0.23), animated: false))
+            vm.didObserveCloth()
+        }
 
         let renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
         renderer.scene = vm.scene
@@ -3108,9 +3202,36 @@ extension P01CameraIntegrationTests {
         renderer.isPlaying = true
         vm.play()
         XCTAssertTrue(vm.isPlaying)
-        _ = try await driveLiveShot(renderer, rig: rig) { vm.isPlaying }
+        var held: P01CameraMotion.Pose?
+        _ = try await driveLiveShot(renderer, rig: rig) {
+            if holdCloth && vm.canObserveRollingShot && held == nil {
+                vm.beginCameraObservation()
+                rig.handleSurfacePan(delta: .init(70, 0))
+                held = rig.p01Snapshot?.pose
+            }
+            return vm.isPlaying
+        }
         try await waitForSelectionPrediction(vm)
+        if holdCloth {
+            XCTAssertNotNil(held)
+            XCTAssertTrue(rig.observesCloth)
+            XCTAssertEqual(rig.p01Snapshot?.pose, held)
+            vm.endCameraObservation()
+        }
         settle(rig)
+        if scenario == .last || scenario == .foul {
+            if scenario == .last { XCTAssertTrue(daily.isCompleted) }
+            else { XCTAssertNotEqual(daily.cuePlacement, .none) }
+            XCTAssertEqual(vm.nextObservationShot?(), .hold)
+            XCTAssertTrue(rig.observesCloth)
+            XCTAssertEqual(rig.p01Snapshot?.pose, held)
+            return
+        }
+        if scenario == .plan {
+            XCTAssertEqual(vm.nextObservationShot?(), .assigned("_2"))
+            XCTAssertFalse(vm.automaticRecommendationEnabled)
+        }
+        XCTAssertFalse(rig.observesCloth)
         XCTAssertEqual(daily.shotCount, 1)
         XCTAssertFalse(vm.onTableKeys.contains("_1"))
         XCTAssertEqual(vm.selectedTargetKey, "_2")
@@ -3123,6 +3244,137 @@ extension P01CameraIntegrationTests {
         let explicit = try XCTUnwrap(rig.p01Snapshot)
         XCTAssertLessThan(simd_distance(automatic.pose.eye, explicit.pose.eye), 0.0001)
         XCTAssertLessThan(simd_distance(automatic.pose.forward, explicit.pose.forward), 0.0001)
+    }
+
+    @MainActor
+    func testClothPickingPriorityAndRealSurfaceProjection() async throws {
+        let (vm, rig, _) = try await liveBoardFixture()
+        defer { vm.cancelInteractiveTrajectoryPreview() }
+        XCTAssertTrue(rig.observeWholeTable())
+        settle(rig)
+        let windowScene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let previous = windowScene.windows.first { $0.isKeyWindow }
+        let window = UIWindow(windowScene: windowScene)
+        let controller = UIViewController()
+        window.rootViewController = controller
+        let view = SCNView(frame: CGRect(x: 0, y: 0, width: 874, height: 402))
+        controller.view.addSubview(view)
+        let coordinator = AngleSceneView.Coordinator(scene: vm.scene, cameraMode: .perspective3D,
+                                                     interactionMode: .cameraControl)
+        coordinator.scnView = view
+        view.scene = vm.scene
+        view.pointOfView = vm.scene.cameraNode
+        view.delegate = coordinator.frameDelegate
+        window.makeKeyAndVisible()
+        view.isPlaying = true
+        defer { view.isPlaying = false; window.isHidden = true; previous?.makeKey() }
+        for _ in 0..<200 where coordinator.frameDelegate.completedFrameNumber == 0 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        func tap(_ position: SCNVector3) {
+            let p = view.projectPoint(position)
+            coordinator.handleTap(at: CGPoint(x: CGFloat(p.x), y: CGFloat(p.y)))
+        }
+        let point = SCNVector3(0.1, vm.scene.surfaceY, 0.15)
+        tap(point)
+        XCTAssertFalse(rig.observesCloth)
+        var moves = 0, edits = 0, selections = 0
+        coordinator.onClothObservation = { moves += 1 }
+        coordinator.onTableTapped = { _ in edits += 1 }
+        tap(point)
+        XCTAssertEqual(edits, 1)
+        coordinator.onTableTapped = nil
+        let cue = try XCTUnwrap(vm.scene.cueBallNode)
+        tap(cue.position)
+        tap(.init(1.34, vm.scene.surfaceY, 0))
+        coordinator.selectableBallNodes = [cue]
+        coordinator.onBallTapped = { _ in selections += 1 }
+        tap(cue.position)
+        XCTAssertEqual(selections, 1)
+        coordinator.selectableBallNodes = []
+        rig.p01ShotFrozen = true
+        tap(point)
+        rig.p01ShotFrozen = false
+        XCTAssertEqual(moves, 0)
+        let screen = view.projectPoint(point)
+        tap(point)
+        XCTAssertEqual(moves, 1)
+        let cloth = try XCTUnwrap(rig.p01Snapshot?.state.cloth)
+        XCTAssertEqual(cloth.point.x, point.x, accuracy: 0.002)
+        XCTAssertEqual(cloth.point.y, point.z, accuracy: 0.002)
+        let reprojection = view.projectPoint(.init(cloth.point.x, vm.scene.surfaceY, cloth.point.y))
+        XCTAssertEqual(reprojection.x, screen.x, accuracy: 0.5)
+        XCTAssertEqual(reprojection.y, screen.y, accuracy: 0.5)
+        settle(rig)
+        let a = try XCTUnwrap(rig.p01Snapshot)
+        vm.beginTemporaryTopDown()
+        XCTAssertTrue(vm.temporaryTopDownActive)
+        vm.endTemporaryTopDown()
+        XCTAssertEqual(rig.p01Snapshot?.state.cloth, a.state.cloth)
+        XCTAssertEqual(rig.p01Snapshot?.pose, a.pose)
+        XCTAssertTrue(vm.requestPlayerView(.thirdPerson, animated: false, resetThirdPerson: true))
+        XCTAssertFalse(rig.observesCloth)
+    }
+
+    @MainActor
+    func testClothObservationFromStrokeThroughReplayAndUndo() async throws {
+        for enabled in [false, true] {
+            let (vm, rig, renderer) = try await liveBoardFixture(recommendation: enabled)
+            defer { vm.cancelInteractiveTrajectoryPreview() }
+            vm.selectPocket(at: 0)
+            try await waitForSelectionPrediction(vm)
+            settle(rig)
+            let y = vm.scene.surfaceY
+            let original = vm.currentSnapshot()
+            XCTAssertTrue(rig.observeCloth(at: SCNVector3(0.52, y, 0.31), animated: false))
+            vm.didObserveCloth()
+            rig.handlePinch(scale: 1.3)
+            let a = try XCTUnwrap(rig.p01Snapshot)
+            XCTAssertEqual(original.onTable.keys.sorted(), vm.onTableKeys.sorted())
+            vm.play()
+            XCTAssertTrue(vm.isPlaying)
+            XCTAssertEqual(a.pose, rig.p01Snapshot?.pose)
+            var b: P01CameraMotion.Snapshot?
+            _ = try await driveLiveShot(renderer, rig: rig) {
+                guard vm.isPlaying else { return false }
+                XCTAssertEqual(rig.p01Snapshot?.pose, b?.pose ?? a.pose)
+                if vm.canObserveRollingShot, b == nil {
+                    XCTAssertTrue(rig.observeCloth(at: SCNVector3(-0.84, y, 0.18), animated: false))
+                    vm.didObserveCloth()
+                    rig.handlePinch(scale: 0.75)
+                    b = rig.p01Snapshot
+                }
+                return true
+            }
+            XCTAssertNotNil(b)
+            try await waitForSelectionPrediction(vm)
+            settle(rig)
+            if enabled {
+                XCTAssertNotNil(vm.selectedTargetKey)
+                XCTAssertFalse(rig.observesCloth)
+                XCTAssertEqual(rig.p01Snapshot?.shot.cue, vm.scene.cueBallNode?.simdPosition)
+            } else {
+                XCTAssertEqual(b?.pose, rig.p01Snapshot?.pose)
+                XCTAssertEqual(b?.state.cloth, rig.p01Snapshot?.state.cloth)
+            }
+            XCTAssertTrue(rig.observeCloth(at: SCNVector3(0.22, y, -0.41), animated: false))
+            vm.didObserveCloth()
+            rig.handlePinch(scale: 1.6)
+            let c = try XCTUnwrap(rig.p01Snapshot)
+            vm.replayLastShot()
+            XCTAssertTrue(vm.isPlaying)
+            XCTAssertEqual(a.pose, rig.p01Snapshot?.pose)
+            _ = try await driveLiveShot(renderer, rig: rig) {
+                if vm.isPlaying { XCTAssertEqual(a.pose, rig.p01Snapshot?.pose) }
+                return vm.isPlaying
+            }
+            XCTAssertEqual(c.pose, rig.p01Snapshot?.pose)
+            XCTAssertEqual(c.state.cloth, rig.p01Snapshot?.state.cloth)
+            vm.replayCurrent()
+            settle(rig)
+            XCTAssertEqual(a.pose, rig.p01Snapshot?.pose)
+            XCTAssertEqual(a.state.cloth, rig.p01Snapshot?.state.cloth)
+        }
     }
 
     @MainActor
@@ -3767,5 +4019,188 @@ final class V79ShotCameraFactTests: XCTestCase {
         }
         let (p, id) = try XCTUnwrap(found, "A real multi-rail pot must be available; source labels alone do not prove it")
         try attach(p, label: "multiple-rails-pot", input: ["bankID": id, "seed": 31])
+    }
+}
+
+// W14 uses the same renderer, cue and board for both modes. Frame completion is
+// a simulator diagnostic, not a measurement of display scan-out or touch latency.
+private final class ObservationFrameRecorder: FrameDelegate {
+    private let timingLock = NSLock()
+    private var pending: CFTimeInterval?
+    private var submitted: CFTimeInterval?
+    private var frames = [Double]()
+    private var responses = [Double]()
+    func input() {
+        timingLock.withLock { if pending == nil { pending = CACurrentMediaTime() } }
+    }
+    override func renderer(_ renderer: SCNSceneRenderer, willRenderScene scene: SCNScene, atTime time: TimeInterval) {
+        timingLock.withLock { submitted = pending; pending = nil }
+        super.renderer(renderer, willRenderScene: scene, atTime: time)
+    }
+    override func renderer(_ renderer: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {
+        let now = CACurrentMediaTime()
+        timingLock.withLock {
+            frames.append(now)
+            if let submitted { responses.append((now - submitted) * 1000) }
+            submitted = nil
+        }
+        super.renderer(renderer, didRenderScene: scene, atTime: time)
+    }
+    func take() -> (frames: [Double], responses: [Double]) {
+        timingLock.withLock {
+            defer { frames = []; responses = []; submitted = nil; pending = nil }
+            return (frames, responses)
+        }
+    }
+}
+
+extension P01CameraIntegrationTests {
+    @MainActor
+    private func withObservationTable(
+        _ action: (PositionPlayViewModel, CameraRig, SCNView, AngleSceneView.Coordinator, ObservationFrameRecorder) async throws -> Void
+    ) async throws {
+        let (vm, rig, _) = try await liveBoardFixture()
+        defer { vm.cancelInteractiveTrajectoryPreview() }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let previous = scene.windows.first { $0.isKeyWindow }
+        let window = UIWindow(windowScene: scene)
+        let controller = UIViewController()
+        window.rootViewController = controller
+        let view = SCNView(frame: CGRect(x: 0, y: 0, width: 874, height: 402))
+        controller.view.addSubview(view)
+        let coordinator = AngleSceneView.Coordinator(scene: vm.scene, cameraMode: .perspective3D,
+                                                     interactionMode: .cameraControl)
+        coordinator.scnView = view
+        coordinator.onClothObservation = {}
+        let recorder = ObservationFrameRecorder()
+        recorder.contact = vm.scene.contactOcclusion
+        view.scene = vm.scene
+        view.pointOfView = vm.scene.cameraNode
+        view.delegate = recorder
+        window.makeKeyAndVisible()
+        view.isPlaying = true
+        defer { view.isPlaying = false; window.isHidden = true; previous?.makeKey() }
+        for _ in 0..<300 where recorder.completedFrameNumber < 3 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertGreaterThanOrEqual(recorder.completedFrameNumber, 3)
+        try await action(vm, rig, view, coordinator, recorder)
+    }
+
+    @MainActor
+    func testW14ObstructionsAndRails() async throws {
+        try await withObservationTable { vm, rig, view, coordinator, _ in
+            let y = vm.scene.surfaceY
+            let halfX = AngleSceneCalculator.innerLength / 2
+            let halfZ = AngleSceneCalculator.innerWidth / 2
+            func screen(_ point: SCNVector3) -> CGPoint {
+                let p = view.projectPoint(point)
+                return CGPoint(x: CGFloat(p.x), y: CGFloat(p.y))
+            }
+            var moves = 0, pockets = 0, selections = 0
+            coordinator.onClothObservation = { moves += 1 }
+            coordinator.onPocketTapped = { _ in pockets += 1 }
+            coordinator.onBallTapped = { _ in selections += 1 }
+            let balls = Array(vm.scene.allBallNodes.values.filter { !$0.isHidden })
+            coordinator.selectableBallNodes = balls
+            let pair = Array(balls.filter { $0 !== vm.scene.cueBallNode }.prefix(2))
+            XCTAssertEqual(pair.count, 2)
+            let radius = AngleSceneCalculator.ballRadius
+            for (i, ball) in pair.enumerated() {
+                ball.position = SCNVector3((i == 0 ? -1 : 1) * (radius + 0.002), y + radius, 0)
+            }
+            var diagnostics = [String]()
+            var lowPitch: Float = 0
+            for (name, delta) in [("low", -500), ("high", 500), ("overview", 0)] {
+                XCTAssertTrue(vm.requestPlayerView(.thirdPerson, animated: false, resetThirdPerson: true))
+                if delta == 0 { XCTAssertTrue(rig.observeWholeTable()) }
+                else { rig.handleVerticalSwipe(delta: Float(delta)) }
+                self.settle(rig)
+                try await Task.sleep(for: .milliseconds(180))
+                let pitch = try XCTUnwrap(rig.p01Snapshot).pose.pitch
+                if delta < 0 { lowPitch = pitch }
+                if delta > 0 { XCTAssertGreaterThan(abs(pitch - lowPitch), 0.1) }
+                let before = moves
+                var seen = 0
+                for ball in balls {
+                    let p = screen(vm.scene.visualCenter(of: ball))
+                    if view.bounds.contains(p) { coordinator.handleTap(at: p); seen += 1 }
+                }
+                for marker in AngleSceneCalculator.pocketMarkerPositions(surfaceY: y) {
+                    let p = screen(marker)
+                    if view.bounds.contains(p) { coordinator.handleTap(at: p) }
+                }
+                if delta == 0 {
+                    let prior = selections
+                    coordinator.handleTap(at: screen(.init(0, y + radius, 0)))
+                    XCTAssertGreaterThan(selections, prior, "4 mm gap remains in the ball selection area")
+                    for sign: Float in [-1, 1] {
+                        coordinator.handleTap(at: screen(.init(sign * (halfX + 0.04), y, 0)))
+                        coordinator.handleTap(at: screen(.init(0.4, y, sign * (halfZ + 0.04))))
+                    }
+                }
+                XCTAssertEqual(moves, before, name)
+                XCTAssertGreaterThan(seen, 0)
+                let rail: [SCNVector3] = [.init(0.35, y, halfZ - 0.06), .init(-0.35, y, 0.06 - halfZ),
+                    .init(halfX - 0.06, y, 0.12), .init(0.06 - halfX, y, -0.12)]
+                let grid = (-4...4).flatMap { i in (-2...2).map { j in SCNVector3(Float(i)*0.22, y, Float(j)*0.18) } }
+                var succeeded = false
+                for point in (delta == 0 ? rail : rail + grid) {
+                    let p = screen(point)
+                    guard view.bounds.contains(p) else { continue }
+                    coordinator.handleTap(at: p)
+                    guard moves > before else { continue }
+                    let target = try XCTUnwrap(rig.p01Snapshot?.state.cloth).point
+                    XCTAssertEqual(target.x, point.x, accuracy: 0.003)
+                    XCTAssertEqual(target.y, point.z, accuracy: 0.003)
+                    diagnostics.append("\(name) pitch=\(pitch) balls=\(seen) point=\(target) screen=\(p)")
+                    self.settle(rig)
+                    succeeded = true
+                    break
+                }
+                XCTAssertTrue(succeeded, name)
+            }
+            XCTAssertGreaterThanOrEqual(pockets, 6)
+            XCTAssertGreaterThanOrEqual(selections, 8)
+            print("W14 hit tests", diagnostics, selections, pockets)
+        }
+    }
+
+    @MainActor
+    func testW14ObservationFrameIntervals() async throws {
+        try await withObservationTable { vm, rig, view, _, recorder in
+            // ABBA cancels some warm-up and scheduling bias. Equal inputs at the
+            // same cadence, independent of how often the renderer finishes.
+            for (run, cloth) in [false, true, true, false].enumerated() {
+                XCTAssertTrue(vm.requestPlayerView(.thirdPerson, animated: false, resetThirdPerson: true))
+                if cloth {
+                    XCTAssertTrue(rig.observeCloth(at: .init(0.1, vm.scene.surfaceY, 0.15), animated: false))
+                }
+                self.settle(rig)
+                try await Task.sleep(for: .milliseconds(500))
+                _ = recorder.take()
+                let start = CACurrentMediaTime()
+                var inputs = 0
+                while CACurrentMediaTime() - start < 15 {
+                    let sign: Float = (inputs / 60).isMultiple(of: 2) ? 1 : -1
+                    rig.handleSurfacePan(delta: .init(sign * 2, sign * 0.25))
+                    rig.update(deltaTime: 1 / 60)
+                    recorder.input()
+                    inputs += 1
+                    try await Task.sleep(for: .milliseconds(16))
+                }
+                let sample = recorder.take()
+                XCTAssertEqual(rig.observesCloth, cloth)
+                let intervals = zip(sample.frames.dropFirst(), sample.frames).map { ($0 - $1) * 1000 }
+                XCTAssertGreaterThan(intervals.count, 30)
+                XCTAssertGreaterThan(sample.responses.count, 30)
+                let data = try JSONSerialization.data(withJSONObject: ["cloth": cloth, "inputs": inputs,
+                    "scale": view.contentScaleFactor, "fps": view.preferredFramesPerSecond,
+                    "elapsed": CACurrentMediaTime() - start, "intervals": intervals, "response": sample.responses])
+                let a = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+                a.name = "frame-\(run)"; a.lifetime = .keepAlways; self.add(a)
+                print("W14 timing", run, cloth, inputs, intervals.count, sample.responses.count)
+            }
+        }
     }
 }

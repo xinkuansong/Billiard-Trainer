@@ -1,6 +1,65 @@
 import SwiftUI
 import SwiftData
 
+/// A content-evaluation scope, not a result cache. Release builds execute the
+/// supplied work directly; an explicitly injected DEBUG probe measures callers.
+struct TrainingContentEvaluation {
+    #if DEBUG
+    private var probe: TrainingDerivedWorkProbe?
+    private var scopeID: Int?
+    init(probe: TrainingDerivedWorkProbe?, scope: String) {
+        self.probe = probe
+        self.scopeID = probe?.begin(scope)
+    }
+    #endif
+    init() { }
+
+    func measure<Value>(_ operation: String, inputs: Int, _ work: () -> Value) -> Value {
+        let value = work()
+        #if DEBUG
+        if let scopeID { probe?.record(scopeID: scopeID, operation: operation, inputs: inputs) }
+        #endif
+        return value
+    }
+}
+
+#if DEBUG
+/// Scoped to a test's hosting view. It stores counts only, never SwiftData objects,
+/// and publishes no state back into SwiftUI. No process-wide reset is needed.
+final class TrainingDerivedWorkProbe {
+    struct Scope: Codable {
+        let id: Int
+        let name: String
+        var calls: [String: Int] = [:]
+        var inputs: [String: Int] = [:]
+    }
+    private var nextID = 0
+    private(set) var scopes: [Scope] = []
+
+    fileprivate func begin(_ name: String) -> Int {
+        nextID += 1
+        if scopes.count == 256 { scopes.removeFirst() }
+        scopes.append(Scope(id: nextID, name: name))
+        return nextID
+    }
+    fileprivate func record(scopeID: Int, operation: String, inputs: Int) {
+        guard let index = scopes.firstIndex(where: { $0.id == scopeID }) else { return }
+        scopes[index].calls[operation, default: 0] += 1
+        scopes[index].inputs[operation, default: 0] += inputs
+    }
+}
+
+private struct TrainingDerivedWorkProbeKey: EnvironmentKey {
+    static let defaultValue: TrainingDerivedWorkProbe? = nil
+}
+extension EnvironmentValues {
+    var trainingDerivedWorkProbe: TrainingDerivedWorkProbe? {
+        get { self[TrainingDerivedWorkProbeKey.self] }
+        set { self[TrainingDerivedWorkProbeKey.self] = newValue }
+    }
+}
+#endif
+
 // MARK: - Training Navigation
 
 enum TrainingRoute: Hashable {
@@ -30,6 +89,9 @@ struct PlanListView: View {
     @Query private var activePlans: [UserActivePlan]
     @Query private var schedules: [TodayTrainingSchedule]
     @Query private var trainingSessions: [TrainingSession]
+    #if DEBUG
+    @Environment(\.trainingDerivedWorkProbe) private var workProbe
+    #endif
 
     init(ownerKey: String = DeviceGuestIdentity.ownerKey()) {
         self.ownerKey = ownerKey
@@ -180,13 +242,21 @@ struct PlanListView: View {
     private var customPlansSection: some View {
         Group {
             if !customPlans.isEmpty {
+                #if DEBUG
+                let evaluation = TrainingContentEvaluation(probe: workProbe, scope: "planList.customPlans")
+                #else
+                let evaluation = TrainingContentEvaluation()
+                #endif
+                let counts = evaluation.measure("templateCounts", inputs: trainingSessions.count) {
+                    TemplatePracticeCounts.make(sessions: trainingSessions, ownerKey: ownerKey)
+                }
                 VStack(alignment: .leading, spacing: Spacing.lg) {
                     customSectionHeader
                         .padding(.horizontal, Spacing.lg)
 
                     VStack(spacing: Spacing.md) {
                         ForEach(Array(customPlans.enumerated()), id: \.element.id) { index, plan in
-                            customPlanCard(plan, issueNumber: index + 1)
+                            customPlanCard(plan, issueNumber: index + 1, practiceCount: counts[plan.id, default: 0])
                         }
                     }
                     .padding(.horizontal, Spacing.lg)
@@ -228,13 +298,8 @@ struct PlanListView: View {
         }
     }
 
-    private var templatePracticeCounts: [UUID: Int] {
-        TemplatePracticeCounts.make(sessions: trainingSessions, ownerKey: ownerKey)
-    }
-
-    private func customPlanCard(_ plan: CustomPlan, issueNumber: Int) -> some View {
+    private func customPlanCard(_ plan: CustomPlan, issueNumber: Int, practiceCount: Int) -> some View {
         let isActive = isUsedToday(plan)
-        let practiceCount = templatePracticeCounts[plan.id, default: 0]
 
         return BTTemplateCard(
             planID: plan.id, issueNumber: issueNumber, title: plan.name,

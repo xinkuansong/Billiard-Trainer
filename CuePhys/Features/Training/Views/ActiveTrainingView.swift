@@ -2,11 +2,23 @@ import SwiftUI
 import SwiftData
 
 struct ActiveTrainingView: View {
+    @Environment(\.cueLanguage) private var language
+
+    private var planText: CuePlanText {
+        guard case .scheduled(let block) = viewModel.mode,
+              block.sourceKind == TodayScheduleSourceKind.officialLesson,
+              let id = block.planID else { return .resolve(planID: "", language: language) }
+        return .resolve(planID: id, language: language)
+    }
+
     @StateObject var viewModel: ActiveTrainingViewModel
     @Environment(AppRouter.self) private var router
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var restNumberSize: CGFloat = 32.0
+    @ScaledMetric(relativeTo: .largeTitle) private var ringDiameter: CGFloat = 200.0
     @State private var showShareView = false
     @State private var isKeyboardVisible = false
     @State private var swipeStartDrillIndex: Int?
@@ -37,6 +49,7 @@ struct ActiveTrainingView: View {
                         overallSuccessRate: viewModel.overallSuccessRate,
                         drillSummaries: viewModel.drillSummaries,
                         trainingNote: viewModel.trainingNote,
+                        planText: planText,
                         onSave: {
                             // F-TS-02: Summary owns success toast + dismiss; return persistence result.
                             await viewModel.saveTrainingAwaitingAdmission(context: modelContext)
@@ -84,7 +97,7 @@ struct ActiveTrainingView: View {
             .toolbar {
                 if viewModel.trainingPhase == .active {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("结束") {
+                        Button(language.text(.end)) {
                             if viewModel.elapsedSeconds > 0 || !viewModel.drills.isEmpty {
                                 viewModel.showEndConfirm = true
                             } else {
@@ -99,7 +112,7 @@ struct ActiveTrainingView: View {
                             Button {
                                 viewModel.showDrillPicker = true
                             } label: {
-                                Label("添加", systemImage: "plus")
+                                Label(language.text(.add), systemImage: "plus")
                             }
                         }
                     }
@@ -113,15 +126,15 @@ struct ActiveTrainingView: View {
                             HStack(spacing: Spacing.xs) {
                                 Image(systemName: BTIcon.chevronLeft)
                                     .fontWeight(.semibold)
-                                Text("返回")
+                                Text(language.text(.back))
                             }
                         }
                     }
                 }
             }
-            .alert(viewModel.hasStartedTraining ? "结束训练？" : "退出训练？", isPresented: $viewModel.showEndConfirm) {
-                Button("继续训练", role: .cancel) {}
-                Button(viewModel.hasStartedTraining ? "结束" : "退出", role: .destructive) {
+            .alert(language.text(viewModel.hasStartedTraining ? .askEndTraining : .askExitTraining), isPresented: $viewModel.showEndConfirm) {
+                Button(language.text(.continueTraining), role: .cancel) {}
+                Button(language.text(viewModel.hasStartedTraining ? .end : .exit), role: .destructive) {
                     if viewModel.hasStartedTraining {
                         viewModel.endTraining()
                     } else {
@@ -130,9 +143,7 @@ struct ActiveTrainingView: View {
                     }
                 }
             } message: {
-                Text(viewModel.hasStartedTraining
-                     ? "结束后可以记录本次训练心得。"
-                     : "训练尚未开始，退出将返回上一页。")
+                Text(language.text(viewModel.hasStartedTraining ? .endTrainingMessage : .exitTrainingMessage))
             }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
                 isKeyboardVisible = true
@@ -156,14 +167,14 @@ struct ActiveTrainingView: View {
                     onDeselect: { viewModel.removeDrill(drillId: $0.id) }
                 )
             }
-            .alert("保存失败", isPresented: Binding(
-                get: { viewModel.saveError != nil },
-                set: { if !$0 { viewModel.saveError = nil } }
+            .alert(language.text(.saveFailed), isPresented: Binding(
+                get: { viewModel.saveFailure != nil },
+                set: { if !$0 { viewModel.saveFailure = nil } }
             )) {
-                Button("确定", role: .cancel) {}
+                Button(language.text(.acknowledge), role: .cancel) {}
             } message: {
-                if let error = viewModel.saveError {
-                    Text(error)
+                if let failure = viewModel.saveFailure {
+                    Text(failure.text(in: language))
                 }
             }
             .sheet(isPresented: $showShareView) {
@@ -179,7 +190,8 @@ struct ActiveTrainingView: View {
         }
         .task {
             await viewModel.loadDrills()
-            if viewModel.isPlanMode && !viewModel.drills.isEmpty {
+            // Resuming a minimized lesson re-runs this task with the existing session.
+            if viewModel.isPlanMode && !viewModel.drills.isEmpty && !viewModel.hasStartedTimer {
                 viewModel.startTimer()
             }
         }
@@ -193,11 +205,11 @@ struct ActiveTrainingView: View {
     private var phaseTitle: String {
         switch viewModel.trainingPhase {
         case .active:
-            return viewModel.trainingTitle
+            return planText.text("nameZh", fallback: viewModel.trainingTitle)
         case .note:
-            return "训练心得"
+            return language.text(.trainingNotes)
         case .summary:
-            return "训练总结"
+            return language.text(.trainingSummary)
         }
     }
 
@@ -255,10 +267,14 @@ struct ActiveTrainingView: View {
 
             ScrollView {
                 VStack(spacing: Spacing.md) {
+                    if typeSize.isAccessibilitySize {
+                        TrainingSessionHeading(title: phaseTitle, index: nil, count: viewModel.drills.count)
+                            .padding(.horizontal, Spacing.lg)
+                    }
                     ForEach(Array(viewModel.drills.enumerated()), id: \.element.id) { index, drill in
                         let sets = index < viewModel.drillSetsData.count ? viewModel.drillSetsData[index] : []
                         BTExerciseRow(
-                            drillName: drill.nameZh,
+                            drillName: planText.drillName(id: drill.drillId, original: drill.nameZh, language: language),
                             drillId: drill.drillId,
                             totalSets: sets.count,
                             completedSets: sets.filter(\.isCompleted).count,
@@ -292,11 +308,11 @@ struct ActiveTrainingView: View {
                 HStack(spacing: Spacing.sm) {
                     Image(systemName: BTIcon.clockPause)
                         .foregroundStyle(.btTextTertiary)
-                    Text("已跳过计时")
+                    Text(language.text(.timerSkipped))
                         .font(.btSubheadline)
                         .foregroundStyle(.btTextTertiary)
 
-                    Button("恢复") {
+                    Button(language.text(.restore)) {
                         viewModel.unskipTimer()
                     }
                     .buttonStyle(.plain)
@@ -318,7 +334,7 @@ struct ActiveTrainingView: View {
                         HStack(spacing: Spacing.sm) {
                             Image(systemName: viewModel.isTimerRunning ? "pause.fill" : "play.fill")
                                 .font(.btFootnote14)
-                            Text(viewModel.isTimerRunning ? "暂停" : "继续")
+                            Text(language.text(viewModel.isTimerRunning ? .pause : .resume))
                                 .font(.btSubheadlineMedium)
                         }
                         .foregroundStyle(.btPrimary)
@@ -335,7 +351,7 @@ struct ActiveTrainingView: View {
                         HStack(spacing: Spacing.sm) {
                             Image(systemName: BTIcon.forward)
                                 .font(.btCaption)
-                            Text("跳过计时")
+                            Text(language.text(.skipTimer))
                                 .font(.btSubheadlineMedium)
                         }
                         .foregroundStyle(.btTextSecondary)
@@ -356,23 +372,87 @@ struct ActiveTrainingView: View {
 
     // MARK: - Frosted Top Bar
 
+    @ViewBuilder
     private var frostedTopBar: some View {
+        if typeSize.isAccessibilitySize {
+            accessibleTrainingBar
+        } else {
+            standardTrainingBar
+        }
+    }
+
+    // Keep the live readings pinned. The course title and drill position
+    // travel with the page so even a multi-line title leaves room to type.
+    private var accessibleTrainingBar: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack(spacing: Spacing.sm) {
+                if viewModel.isTimerSkipped {
+                    Text(language.text(.timerSkipped))
+                        .font(.subheadline)
+                        .foregroundStyle(.btTextTertiary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("activeTraining.timer")
+                    Spacer(minLength: 0)
+                    Button { viewModel.unskipTimer() } label: {
+                        Image(systemName: "clock.arrow.circlepath")
+                            .font(.btTitle)
+                            .foregroundStyle(.btPrimary)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(language.text(.restoreTimer))
+                    .accessibilityIdentifier("activeTraining.restoreTimer")
+                    .accessibilityShowsLargeContentViewer {
+                        Label(language.text(.restoreTimer), systemImage: "clock.arrow.circlepath")
+                    }
+                } else {
+                    trainingTimerLabel(showsTimerIcon: false)
+                    Spacer(minLength: 0)
+                    timerToggle
+                }
+            }
+            HStack(spacing: Spacing.sm) {
+                let progress = viewModel.showingOverview ? "" : viewModel.currentSetProgressText(language: language)
+                if !progress.isEmpty {
+                    Text(progress)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.btPrimary)
+                        .monospacedDigit()
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("activeTrainingSetProgress")
+                }
+                Spacer(minLength: 0)
+                restButton
+                moreButton
+            }
+        }
+        .padding(.horizontal, Spacing.md)
+        .padding(.vertical, Spacing.xs)
+        .background(.ultraThinMaterial)
+    }
+
+    private var standardTrainingBar: some View {
         VStack(spacing: 0) {
             ViewThatFits(in: .horizontal) {
                 trainingTopBarRow(showsStandaloneEnd: true)
                 trainingTopBarRow(showsStandaloneEnd: false)
+                if viewModel.isTimerSkipped {
+                    trainingTopBarRow(showsStandaloneEnd: false, showsTimerIcon: false)
+                }
             }
             .padding(.horizontal, Spacing.lg)
             .padding(.vertical, Spacing.md)
 
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text(viewModel.trainingTitle)
+                    Text(phaseTitle)
                         .accessibilityIdentifier("activeTraining.title")
                         .font(.btHeadline)
                         .foregroundStyle(.btText)
-                    if !viewModel.showingOverview && !viewModel.currentSetProgressText.isEmpty {
-                        Text(viewModel.currentSetProgressText)
+                    let progress = viewModel.showingOverview ? "" : viewModel.currentSetProgressText(language: language)
+                    if !progress.isEmpty {
+                        Text(progress)
                             .font(.btSubheadlineMedium)
                             .foregroundStyle(.btPrimary)
                             .monospacedDigit()
@@ -383,7 +463,7 @@ struct ActiveTrainingView: View {
                 // Overview describes the whole session; drill pages retain their position.
                 if viewModel.showingOverview || viewModel.drills.count > 1 {
                     Text(viewModel.showingOverview
-                         ? "共 \(viewModel.drills.count) 项"
+                         ? language.drillCount(viewModel.drills.count)
                          : "\(viewModel.currentDrillIndex + 1) / \(viewModel.drills.count)")
                         .font(.btCaption2)
                         .foregroundStyle(.white)
@@ -394,8 +474,9 @@ struct ActiveTrainingView: View {
                         .background(Color.btPrimary)
                         .clipShape(Capsule())
                         .accessibilityLabel(viewModel.showingOverview
-                            ? "共 \(viewModel.drills.count) 项"
-                            : "第 \(viewModel.currentDrillIndex + 1) 项，共 \(viewModel.drills.count) 项")
+                            ? language.drillCount(viewModel.drills.count)
+                            : language.progress(.drillProgress, index: viewModel.currentDrillIndex + 1,
+                                                count: viewModel.drills.count))
                 }
             }
             .padding(.horizontal, Spacing.lg)
@@ -404,136 +485,180 @@ struct ActiveTrainingView: View {
         .background(.ultraThinMaterial)
     }
 
-    private func trainingTopBarRow(showsStandaloneEnd: Bool) -> some View {
+    private func trainingTopBarRow(showsStandaloneEnd: Bool, showsTimerIcon: Bool = true) -> some View {
         HStack(spacing: Spacing.sm) {
-            trainingTimerLabel
+            trainingTimerLabel(showsTimerIcon: showsTimerIcon)
 
             Spacer(minLength: Spacing.sm)
 
             HStack(spacing: Spacing.sm) {
-                    Button {
-                        viewModel.toggleTimer()
-                        if viewModel.isTimerRunning {
-                            withAnimation(BTMotion.springPanel) {
-                                viewModel.showingOverview = false
-                            }
-                        }
-                    } label: {
-                        Image(systemName: viewModel.isTimerRunning ? "pause.circle" : "play.circle")
-                            .font(.btTitle2)
+                timerToggle
+                restButton
+                moreButton
+                if showsStandaloneEnd {
+                    // 紧凑宽度下由“更多”中的同一动作承载，省出的 52pt 留给完整计时。
+                    Button { viewModel.showEndConfirm = true } label: {
+                        Image(systemName: BTIcon.stopCircle)
+                            .font(.btTitle)
                             .foregroundStyle(.btTextSecondary)
                             .frame(width: 44, height: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(viewModel.isTimerRunning ? "暂停计时" : "继续计时")
-                    .accessibilityIdentifier("activeTraining.timerToggle")
-
-                    if viewModel.isRestTimerActive {
-                        Button {
-                            if viewModel.isRestOverlayMinimized {
-                                viewModel.expandRestOverlay()
-                            } else {
-                                viewModel.skipRestTimer()
-                            }
-                        } label: {
-                            Text("\(viewModel.restSecondsRemaining)s")
-                                .font(.system(size: 15, weight: .bold, design: .monospaced))
-                                .foregroundStyle(.btWarning)
-                                .frame(width: 44, height: 44)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(
-                            viewModel.isRestOverlayMinimized
-                                ? "展开组间休息 \(viewModel.restSecondsRemaining)秒"
-                                : "跳过休息 \(viewModel.restSecondsRemaining)秒"
-                        )
-                        .accessibilityIdentifier("activeTraining.rest")
-                    } else {
-                        Button { viewModel.startRestTimer(requestNotificationPermission: true) } label: {
-                            Image(systemName: BTIcon.timer)
-                                .font(.btHeadline)
-                                .foregroundStyle(.btTextSecondary)
-                                .frame(width: 44, height: 44)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("休息设置")
-                        .accessibilityIdentifier("activeTraining.rest")
-                    }
-
-                    BTCompactMenu {
-                        BTCompactMenuAction { viewModel.showEndConfirm = true } label: {
-                            Label("结束训练", systemImage: BTIcon.stopCircle)
-                        }
-                        if !viewModel.isTimerSkipped {
-                            BTCompactMenuAction { viewModel.skipTimer() } label: {
-                                Label("跳过计时", systemImage: BTIcon.forward)
-                            }
-                        } else {
-                            BTCompactMenuAction { viewModel.unskipTimer() } label: {
-                                Label("恢复计时", systemImage: "clock")
-                            }
-                        }
-                    } label: {
-                        Image(systemName: BTIcon.menu)
-                            .font(.btHeadline)
-                            .foregroundStyle(.btTextSecondary)
-                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(BTPressableStyle.row)
-                    .accessibilityLabel("更多选项")
-                    .accessibilityIdentifier("activeTraining.more")
-
-                    if showsStandaloneEnd {
-                        // 紧凑宽度下由“更多”中的同一动作承载，省出的 52pt 留给完整计时。
-                        Button { viewModel.showEndConfirm = true } label: {
-                            Image(systemName: BTIcon.stopCircle)
-                                .font(.btTitle)
-                                .foregroundStyle(.btTextSecondary)
-                                .frame(width: 44, height: 44)
-                        }
-                        .buttonStyle(BTPressableStyle.row)
-                        .accessibilityLabel("结束训练")
-                        .accessibilityIdentifier("activeTraining.end")
-                    }
+                    .accessibilityLabel(language.text(.endTraining))
+                    .accessibilityIdentifier("activeTraining.end")
+                }
             }
         }
     }
 
+    private var timerToggle: some View {
+        Button {
+            viewModel.toggleTimer()
+            if viewModel.isTimerRunning {
+                withAnimation(BTMotion.springPanel) {
+                    viewModel.showingOverview = false
+                }
+            }
+        } label: {
+            Image(systemName: viewModel.isTimerRunning ? "pause.circle" : "play.circle")
+                .font(typeSize.isAccessibilitySize ? .btTitle : .btTitle2)
+                .foregroundStyle(.btTextSecondary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(language.text(viewModel.isTimerRunning ? .pauseTimer : .resumeTimer))
+        .accessibilityIdentifier("activeTraining.timerToggle")
+        .accessibilityShowsLargeContentViewer {
+            Label(language.text(viewModel.isTimerRunning ? .pauseTimer : .resumeTimer),
+                  systemImage: viewModel.isTimerRunning ? "pause.circle" : "play.circle")
+        }
+    }
+
     @ViewBuilder
-    private var trainingTimerLabel: some View {
+    private var restButton: some View {
+        if viewModel.isRestTimerActive {
+            Button {
+                if viewModel.isRestOverlayMinimized {
+                    viewModel.expandRestOverlay()
+                } else {
+                    viewModel.skipRestTimer()
+                }
+            } label: {
+                Text("\(viewModel.restSecondsRemaining)s")
+                    .font(typeSize.isAccessibilitySize
+                          ? .caption.bold() : .system(size: 15, weight: .bold, design: .monospaced))
+                    .monospacedDigit()
+                    .foregroundStyle(.btWarning)
+                    .fixedSize()
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(
+                language.restAction(expand: viewModel.isRestOverlayMinimized,
+                                    seconds: viewModel.restSecondsRemaining)
+            )
+            .accessibilityIdentifier("activeTraining.rest")
+            .accessibilityShowsLargeContentViewer {
+                Label(language.restAction(expand: viewModel.isRestOverlayMinimized,
+                                          seconds: viewModel.restSecondsRemaining), systemImage: BTIcon.timer)
+            }
+        } else {
+            Button { viewModel.startRestTimer(requestNotificationPermission: true) } label: {
+                Image(systemName: BTIcon.timer)
+                    .font(typeSize.isAccessibilitySize ? .btTitle : .btHeadline)
+                    .foregroundStyle(.btTextSecondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(language.text(.restSettings))
+            .accessibilityShowsLargeContentViewer {
+                Label(language.text(.restSettings), systemImage: BTIcon.timer)
+            }
+            .accessibilityIdentifier("activeTraining.rest")
+        }
+    }
+
+    @ViewBuilder
+    private func trainingMenuLabel(_ title: String, icon: String) -> some View {
+        if typeSize.isAccessibilitySize {
+            Text(title)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            Label(title, systemImage: icon)
+        }
+    }
+
+    private var moreButton: some View {
+        BTCompactMenu {
+            BTCompactMenuAction { viewModel.showEndConfirm = true } label: {
+                trainingMenuLabel(language.text(.endTraining), icon: BTIcon.stopCircle)
+            }
+            if !viewModel.isTimerSkipped {
+                BTCompactMenuAction { viewModel.skipTimer() } label: {
+                    trainingMenuLabel(language.text(.skipTimer), icon: BTIcon.forward)
+                }
+            } else {
+                BTCompactMenuAction { viewModel.unskipTimer() } label: {
+                    trainingMenuLabel(language.text(.restoreTimer), icon: "clock")
+                }
+            }
+        } label: {
+            Image(systemName: BTIcon.menu)
+                .font(typeSize.isAccessibilitySize ? .btTitle : .btHeadline)
+                .foregroundStyle(.btTextSecondary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(BTPressableStyle.row)
+        .accessibilityLabel(language.text(.moreOptions))
+        .accessibilityIdentifier("activeTraining.more")
+        .accessibilityShowsLargeContentViewer {
+            Label(language.text(.moreOptions), systemImage: BTIcon.menu)
+        }
+    }
+
+    @ViewBuilder
+    private func trainingTimerLabel(showsTimerIcon: Bool) -> some View {
         if viewModel.isTimerSkipped {
             HStack(spacing: Spacing.sm) {
-                Image(systemName: BTIcon.clockPause)
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(.btTextTertiary)
-                    .frame(width: 44, height: 44)
-                    .accessibilityHidden(true)
-                Text("已跳过计时")
+                if showsTimerIcon {
+                    Image(systemName: BTIcon.clockPause)
+                        .font(.btTitle2)
+                        .foregroundStyle(.btTextTertiary)
+                        .frame(width: 44, height: 44)
+                        .accessibilityHidden(true)
+                }
+                Text(language.text(.timerSkipped))
                     .font(.btSubheadline)
                     .foregroundStyle(.btTextTertiary)
                     .lineLimit(1)
                     .accessibilityIdentifier("activeTraining.timer")
-                Button("恢复") { viewModel.unskipTimer() }
-                    .buttonStyle(.plain)
-                    .font(.btCaption)
-                    .foregroundStyle(.btPrimary)
-                    .frame(minWidth: 44, minHeight: 44)
+                Button { viewModel.unskipTimer() } label: {
+                    Text(language.text(.restore))
+                        .font(.btCaption)
+                        .foregroundStyle(.btPrimary)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             .fixedSize(horizontal: true, vertical: false)
         } else {
             Text(viewModel.formattedTime)
-                .font(.system(size: 28, weight: .bold, design: .monospaced))
+                .font(typeSize.isAccessibilitySize
+                      ? .title2.bold() : .system(size: 28, weight: .bold, design: .monospaced))
                 .foregroundStyle(.btPrimary)
                 .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.78)
-                .allowsTightening(true)
-                .layoutPriority(1)
-                .fixedSize(horizontal: false, vertical: true)
+                .fixedSize()
                 .contentTransition(.numericText())
                 .animation(.default, value: viewModel.elapsedSeconds)
                 .accessibilityIdentifier("activeTraining.timer")
-                .accessibilityLabel("训练时间 \(viewModel.formattedTime)")
+                .accessibilityLabel(language.timeLabel(.trainingTime, time: viewModel.formattedTime))
         }
     }
 
@@ -548,6 +673,10 @@ struct ActiveTrainingView: View {
                     ProAccessGate(requiresPremium: !viewModel.hasStartedDrill(at: index) && viewModel.drillRequiresPremium(at: index)) {
                     DrillRecordView(
                         drill: drill,
+                        displayName: planText.drillName(id: drill.drillId, original: drill.nameZh, language: language),
+                        sessionHeader: typeSize.isAccessibilitySize
+                            ? TrainingSessionHeading(title: phaseTitle, index: index, count: viewModel.drills.count)
+                            : nil,
                         setsData: viewModel.setsBinding(for: index),
                         note: viewModel.noteBinding(for: index),
                         onAddSet: { viewModel.addSet(drillIndex: index) },
@@ -605,36 +734,35 @@ struct ActiveTrainingView: View {
     private var bottomToolbar: some View {
         HStack(spacing: 0) {
             // F-AT-12 / F-AT-04: BTIcon.minus + spring handoff into minimized chrome
-            toolbarItem(icon: BTIcon.minus, label: "最小化") {
+            toolbarItem(icon: BTIcon.minus, label: language.text(.minimize)) {
                 minimizeActiveTraining()
             }
-            .accessibilityLabel("最小化训练")
+            .accessibilityLabel(language.text(.minimizeTraining))
+            .accessibilityIdentifier("activeTraining.minimize")
+            .accessibilityShowsLargeContentViewer {
+                Label(language.text(.minimizeTraining), systemImage: BTIcon.minus)
+            }
 
             Spacer()
 
             BTCompactMenu {
                 BTCompactMenuAction { viewModel.showEndConfirm = true } label: {
-                    Label("结束训练", systemImage: BTIcon.stopCircle)
+                    trainingMenuLabel(language.text(.endTraining), icon: BTIcon.stopCircle)
                 }
                 if !viewModel.isTimerSkipped {
                     BTCompactMenuAction { viewModel.skipTimer() } label: {
-                        Label("跳过计时", systemImage: BTIcon.forward)
+                        trainingMenuLabel(language.text(.skipTimer), icon: BTIcon.forward)
                     }
                 }
             } label: {
-                VStack(spacing: Spacing.xs) {
-                    Image(systemName: BTIcon.menu)
-                        .font(.btTitle2)
-                        .foregroundStyle(.btTextSecondary)
-                        .frame(height: 28)
-                    Text("更多")
-                        .font(.btMicro)
-                        .foregroundStyle(.btTextSecondary)
-                }
-                .frame(width: 56)
+                toolbarLabel(icon: BTIcon.menu, label: language.text(.more), tint: .btTextSecondary)
             }
             .buttonStyle(BTPressableStyle.row)
-            .accessibilityLabel("更多选项")
+            .accessibilityLabel(language.text(.moreOptions))
+            .accessibilityIdentifier("activeTraining.toolbarMore")
+            .accessibilityShowsLargeContentViewer {
+                Label(language.text(.moreOptions), systemImage: BTIcon.menu)
+            }
 
             Spacer()
 
@@ -645,31 +773,47 @@ struct ActiveTrainingView: View {
                     Image(systemName: BTIcon.plus)
                 }
                 .buttonStyle(BTButtonStyle.iconCircle)
-                Text("添加")
-                    .font(.btMicro)
-                    .foregroundStyle(.btPrimary)
+                .accessibilityLabel(language.text(.addDrill))
+                .accessibilityIdentifier("activeTraining.add")
+                .accessibilityShowsLargeContentViewer {
+                    Label(language.text(.addDrill), systemImage: BTIcon.plus)
+                }
+                if !typeSize.isAccessibilitySize {
+                    Text(language.text(.add))
+                        .font(.btMicro)
+                        .foregroundStyle(.btPrimary)
+                        .accessibilityHidden(true)
+                }
             }
-            .accessibilityLabel("添加训练动作")
 
             Spacer()
 
-            toolbarItem(icon: BTIcon.editPad, label: "心得") {
+            toolbarItem(icon: BTIcon.editPad, label: language.text(.notes)) {
                 viewModel.editTrainingNote()
             }
-            .accessibilityLabel("记录心得")
+            .accessibilityLabel(language.text(.editNotes))
+            .accessibilityIdentifier("activeTraining.notes")
+            .accessibilityShowsLargeContentViewer {
+                Label(language.text(.editNotes), systemImage: BTIcon.editPad)
+            }
 
             Spacer()
 
             toolbarItem(
                 icon: BTIcon.arrowLeftRight,
-                label: "切换",
+                label: language.text(.switchView),
                 tint: .btPrimary
             ) {
                 withAnimation(BTMotion.springPanel) {
                     viewModel.showingOverview.toggle()
                 }
             }
-            .accessibilityLabel(viewModel.showingOverview ? "切换到单项视图" : "切换到总览视图")
+            .accessibilityLabel(language.text(viewModel.showingOverview ? .showDrill : .showOverview))
+            .accessibilityIdentifier("activeTraining.switch")
+            .accessibilityShowsLargeContentViewer {
+                Label(language.text(viewModel.showingOverview ? .showDrill : .showOverview),
+                      systemImage: BTIcon.arrowLeftRight)
+            }
         }
         .padding(.horizontal, Spacing.lg)
         .padding(.vertical, Spacing.sm)
@@ -689,151 +833,166 @@ struct ActiveTrainingView: View {
 
     private func toolbarItem(icon: String, label: String, tint: Color = .btTextSecondary, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: Spacing.xs) {
-                Image(systemName: icon)
-                    .font(.btTitle2)
-                    .foregroundStyle(tint)
-                    .frame(height: 28)
-                Text(label)
-                    .font(.btMicro)
-                    .foregroundStyle(tint)
-            }
-            .frame(width: 56)
+            toolbarLabel(icon: icon, label: label, tint: tint)
         }
         .buttonStyle(BTPressableStyle.row)
+    }
+
+    // At accessibility sizes keep the recording area available. Each icon
+    // exposes its full action name both to VoiceOver and on long press.
+    private func toolbarLabel(icon: String, label: String, tint: Color) -> some View {
+        VStack(spacing: Spacing.xs) {
+            Image(systemName: icon)
+                .font(typeSize.isAccessibilitySize ? .btTitle : .btTitle2)
+                .frame(height: 28)
+            if !typeSize.isAccessibilitySize {
+                Text(label).font(.btMicro)
+            }
+        }
+        .foregroundStyle(tint)
+        .frame(minWidth: 56, minHeight: 44)
+        .contentShape(Rectangle())
     }
 
     // MARK: - Rest Countdown Overlay
 
     private var restCountdownOverlay: some View {
-        // F-TR-03: regular-page chrome tokens + press styles (not scene HUD)
-        // F-AT-07: at 0:00 disable +30S to prevent accidental extend during dismiss window
-        let restActionsEnabled = viewModel.restSecondsRemaining > 0
-
-        // F-OV-05: modal rest overlay — light scrim (table remains visible).
-        return ZStack {
+        ZStack {
             Color.black.opacity(0.32)
                 .ignoresSafeArea()
-
-            VStack {
-                Spacer()
-
-                VStack(spacing: 0) {
-                    restOverlayTitleBar
-
-                    Color.btSeparator
-                        .frame(height: 0.5)
-
-                    Spacer().frame(height: Spacing.xxl)
-
-                    ZStack {
-                        Circle()
-                            .stroke(Color.btSeparator.opacity(0.3), lineWidth: 12)
-                            .frame(width: 200, height: 200)
-
-                        Circle()
-                            .trim(from: 0, to: restProgress)
-                            .stroke(
-                                Color.btPrimary,
-                                style: StrokeStyle(lineWidth: 12, lineCap: .round)
-                            )
-                            .frame(width: 200, height: 200)
-                            .rotationEffect(.degrees(-90))
-                            .animation(.linear(duration: 1), value: viewModel.restSecondsRemaining)
-
-                        Circle()
-                            .stroke(Color.btSeparator.opacity(0.15), lineWidth: 10)
-                            .frame(width: 150, height: 150)
-
-                        Circle()
-                            .trim(from: 0, to: restProgress)
-                            .stroke(
-                                Color.btWarning,
-                                style: StrokeStyle(lineWidth: 10, lineCap: .round)
-                            )
-                            .frame(width: 150, height: 150)
-                            .rotationEffect(.degrees(-90))
-                            .animation(.linear(duration: 1), value: viewModel.restSecondsRemaining)
-
-                        VStack(spacing: Spacing.xs) {
-                            Text(restTimeFormatted)
-                                .font(.btLargeTitle)
-                                .monospacedDigit()
-                                .foregroundStyle(.btText)
-                                .contentTransition(.numericText())
-                                .animation(.default, value: viewModel.restSecondsRemaining)
-
-                            Text(restActionsEnabled ? "组间休息" : "休息结束")
-                                .font(.btFootnote)
-                                .foregroundStyle(.btTextSecondary)
-                        }
-                    }
-
-                    Spacer().frame(height: Spacing.xxxl)
-
-                    HStack(spacing: Spacing.md) {
-                        Button {
-                            viewModel.addRestTime(30)
-                        } label: {
-                            Text("+30S")
-                        }
-                        .buttonStyle(BTButtonStyle.secondary)
-                        .disabled(!restActionsEnabled)
-                        .opacity(restActionsEnabled ? 1 : 0.4)
-
-                        Button {
-                            viewModel.skipRestTimer()
-                        } label: {
-                            Text("完成休息")
-                        }
-                        .buttonStyle(BTButtonStyle.primary)
-                        .disabled(!restActionsEnabled)
-                        .opacity(restActionsEnabled ? 1 : 0.4)
-                    }
-                    .padding(.horizontal, Spacing.xxl)
-
-                    Spacer().frame(height: Spacing.xxl)
-                }
-                .frame(maxWidth: .infinity)
-                .background(Color.btBGSecondary)
-                .clipShape(RoundedRectangle(cornerRadius: BTRadius.lg))
-                .shadow(color: .black.opacity(0.15), radius: 20, x: 0, y: 8)
-                .padding(.horizontal, Spacing.lg)
-
-                Spacer()
+            ViewThatFits(in: .vertical) {
+                restCard.fixedSize(horizontal: false, vertical: true)
+                ScrollView { restCard }
+                    .scrollBounceBehavior(.basedOnSize)
             }
+            .frame(maxWidth: .infinity)
+            .background(Color.btBGSecondary)
+            .clipShape(RoundedRectangle(cornerRadius: BTRadius.lg))
+            .shadow(color: .black.opacity(0.15), radius: 20, x: 0, y: 8)
+            .padding(.horizontal, Spacing.lg)
         }
     }
 
-    /// P0-05 rest card chrome: title + minimize pill. Overlay covers the
-    /// session toolbar, so minimize must live on the card itself.
+    private var restCard: some View {
+        let actions = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Spacing.md))
+            : AnyLayout(HStackLayout(spacing: Spacing.md))
+        return VStack(spacing: 0) {
+            restOverlayTitleBar
+            Color.btSeparator.frame(height: 0.5)
+            restDial
+                .padding(.horizontal, Spacing.lg)
+                .padding(.top, Spacing.xxl)
+                .padding(.bottom, Spacing.xxxl)
+            actions {
+                restActionButton("+30S", primary: false) { viewModel.addRestTime(30) }
+                    .accessibilityIdentifier("+30S")
+                    .accessibilityLabel(language.text(.extendRest))
+                restActionButton(language.text(.finishRest), primary: true) { viewModel.skipRestTimer() }
+            }
+            .disabled(viewModel.restSecondsRemaining <= 0)
+            .opacity(viewModel.restSecondsRemaining > 0 ? 1 : 0.4)
+            .padding(.horizontal, Spacing.xxl)
+            .padding(.bottom, Spacing.xxl)
+        }
+    }
+
+    // The standard primary and secondary styles have a fixed 52 pt height.
+    // Keep the same press feedback and colours when a label needs more room.
+    private func restActionButton(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.headline)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(primary ? Color.white : Color.btPrimary)
+                .padding(.vertical, Spacing.sm)
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(primary ? Color.btPrimary : Color.clear, in: RoundedRectangle(cornerRadius: BTRadius.sm))
+                .overlay {
+                    if !primary {
+                        RoundedRectangle(cornerRadius: BTRadius.sm).strokeBorder(Color.btPrimary, lineWidth: 1)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(BTPressableStyle.row)
+    }
+
+    private var restDial: some View {
+        ZStack {
+            Circle()
+                .stroke(Color.btSeparator.opacity(0.3), lineWidth: 12)
+
+            Circle()
+                .trim(from: 0, to: restProgress)
+                .stroke(
+                    Color.btPrimary,
+                    style: StrokeStyle(lineWidth: 12, lineCap: .round)
+                )
+                .rotationEffect(.degrees(-90))
+                .animation(.linear(duration: 1), value: viewModel.restSecondsRemaining)
+
+            Circle()
+                .stroke(Color.btSeparator.opacity(0.15), lineWidth: 10 / 0.75)
+                .scaleEffect(0.75)
+
+            Circle()
+                .trim(from: 0, to: restProgress)
+                .stroke(
+                    Color.btWarning,
+                    style: StrokeStyle(lineWidth: 10 / 0.75, lineCap: .round)
+                )
+                .scaleEffect(0.75)
+                .rotationEffect(.degrees(-90))
+                .animation(.linear(duration: 1), value: viewModel.restSecondsRemaining)
+            VStack(spacing: Spacing.xs) {
+                Text(restTimeFormatted)
+                    .font(.system(size: restNumberSize, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.btText)
+                    .contentTransition(.numericText())
+                    .animation(.default, value: viewModel.restSecondsRemaining)
+                // The heading already gives the status at accessibility sizes.
+                if !typeSize.isAccessibilitySize {
+                    Text(language.text(viewModel.restSecondsRemaining > 0 ? .restBetweenSets : .restEnded))
+                        .font(.footnote)
+                        .foregroundStyle(.btTextSecondary)
+                        .multilineTextAlignment(.center)
+                }
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        // Reserve space for both actions on short screens when the heading wraps.
+        // Only the decorative rings are capped. The time still scales with Dynamic Type.
+        .frame(maxWidth: min(ringDiameter, 232))
+    }
+
     private var restOverlayTitleBar: some View {
         HStack(spacing: Spacing.sm) {
-            Text("组间休息")
-                .font(.btHeadline)
+            Text(language.text(typeSize.isAccessibilitySize && viewModel.restSecondsRemaining <= 0
+                               ? .restEnded : .restBetweenSets))
+                .font(.headline)
                 .foregroundStyle(.btText)
-
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: Spacing.sm)
-
             Button {
                 viewModel.minimizeRestOverlay()
             } label: {
                 HStack(spacing: Spacing.xs) {
                     Image(systemName: BTIcon.chevronDown)
-                        .font(.btCaption.weight(.semibold))
-                    Text("最小化")
-                        .font(.btCaption.weight(.semibold))
+                    if !typeSize.isAccessibilitySize { Text(language.text(.minimize)) }
                 }
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(.btPrimary)
                 .padding(.horizontal, Spacing.sm)
-                .frame(height: 28)
-                .background(Color.btPrimaryMuted)
-                .clipShape(Capsule())
+                .frame(minHeight: 28)
+                .background(Color.btPrimaryMuted, in: Capsule())
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(BTPressableStyle.capsule)
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(Rectangle())
-            .accessibilityLabel("最小化组间休息")
+            .accessibilityLabel(language.text(.minimizeRest))
         }
         .padding(.horizontal, Spacing.lg)
         .padding(.top, Spacing.lg)
@@ -842,10 +1001,11 @@ struct ActiveTrainingView: View {
 
     /// Collapsed rest chrome — session page only, not the cross-tab pill.
     private var minimizedRestChip: some View {
-        BTTrainingPill(title: "休息", icon: BTIcon.timer, time: restTimeFormatted, tint: .btWarning) {
+        BTTrainingPill(title: language.text(.rest), icon: BTIcon.timer, time: restTimeFormatted,
+                       tint: .btWarning, foreground: .black) {
             viewModel.expandRestOverlay()
         }
-        .accessibilityLabel("展开组间休息 \(restTimeFormatted)")
+        .accessibilityLabel(language.timeLabel(.expandRest, time: restTimeFormatted))
         .accessibilityIdentifier("activeTraining.restPill")
     }
 
@@ -885,14 +1045,60 @@ struct ActiveTrainingView: View {
 
             BTEmptyState(
                 icon: "plus.circle",
-                title: "添加训练动作",
-                subtitle: "从动作库挑选想练习的动作，开始记录训练",
+                title: language.text(.addDrill),
+                subtitle: language.text(.emptyTraining),
                 action: {
                     viewModel.showDrillPicker = true
                 }
             )
 
             Spacer()
+        }
+    }
+}
+
+// MARK: - Scrollable Session Heading
+
+struct TrainingSessionHeading: View {
+    let title: String
+    let index: Int?
+    let count: Int
+    @Environment(\.cueLanguage) private var language
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.sm) {
+                heading
+                Spacer(minLength: 0)
+                drillPosition
+            }
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                heading
+                drillPosition
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var heading: some View {
+        Text(title)
+            .font(.headline)
+            .foregroundStyle(.btText)
+            .accessibilityIdentifier("activeTraining.title")
+    }
+
+    @ViewBuilder
+    private var drillPosition: some View {
+        if index == nil || count > 1 {
+            Text(index.map { "\($0 + 1) / \(count)" } ?? language.drillCount(count))
+                .font(.caption)
+                .monospacedDigit()
+                .foregroundStyle(.btPrimary)
+                .accessibilityLabel(index.map {
+                    language.progress(.drillProgress, index: $0 + 1, count: count)
+                } ?? language.drillCount(count))
+                .accessibilityIdentifier("activeTraining.drillPosition")
         }
     }
 }

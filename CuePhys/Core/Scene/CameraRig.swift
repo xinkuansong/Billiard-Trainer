@@ -407,7 +407,39 @@ final class CameraRig: ObservableObject {
         return accepted
     }
 
-    var p01ShotFrozen = false
+    func resetClothForNewBoard() {
+        guard observesCloth else { return }
+        _ = selectP01(.thirdPerson, animated: false, resetThirdPerson: true)
+    }
+
+    var observesCloth: Bool { p01Camera?.state.cloth != nil }
+
+    @discardableResult
+    func observeCloth(at point: SCNVector3, animated: Bool) -> Bool {
+        guard p01AnchoredTransitions, !presentsTopDown, !temporaryTopDownActive,
+              !p01ShotFrozen || p01RollingShot != nil else { return false }
+        prepareP01Recording()
+        let location = SIMD3(point.x, point.y, point.z)
+        guard p01Camera?.observeCloth(location, animated: animated) == true else { return false }
+        p01Recording?.inputs.append(.init(time: p01Time, kind: .observeCloth, animated: animated, point: location))
+        pendingP01View = nil
+        p01CueDrag = nil
+        teachingRollingObservation = .idle
+        p01Manual = true
+        p01Revision &+= 1
+        noteManualCameraControl()
+        syncP01Selection()
+        applyP01Pose()
+        p01ViewSelection.send()
+        return true
+    }
+
+    var p01ShotFrozen = false {
+        didSet {
+            // The actual visible frame, including a partly completed walk, owns the stroke.
+            if p01ShotFrozen && !oldValue && observesCloth && isTransitioning { suspendP01Motion() }
+        }
+    }
     private var p01Manual = false
     private var p01Recording: P01CameraMotion.Recording?
     var p01Snapshot: P01CameraMotion.Snapshot? { p01Camera?.snapshot() }
@@ -1420,7 +1452,7 @@ final class CameraRig: ObservableObject {
     var preservesP01Observation: Bool {
         guard let visible = p01Snapshot else { return false }
         let state = visible.state
-        return state.view == .overview || visible.headBase != nil || state.focusPoint != nil
+        return state.cloth != nil || state.view == .overview || visible.headBase != nil || state.focusPoint != nil
             || state.observationHorizontalFOV != nil
             || max(abs(state.observationYaw), abs(state.headYaw), abs(state.gazeYawOffset),
                    abs(state.gazePitchOffset)) > 0.0001
@@ -1443,7 +1475,7 @@ final class CameraRig: ObservableObject {
         shot.strike += position - shot.cue
         shot.cue = position
         twoViewShotReference = (cue, SCNVector3(shot.aim))
-        if p01Camera?.state.watchingBreak == true {
+        if observesCloth || p01Camera?.state.watchingBreak == true {
             // The new cue is needed for the next selection, even when the camera stays at the rail.
             p01Input(.init(time: p01Time, kind: .shot, shot: shot))
             syncP01Selection()
@@ -1605,6 +1637,7 @@ final class CameraRig: ObservableObject {
                 // shorten its setback along the same axis and record that geometry.
                 var firstPerson = camera.state
                 firstPerson.view = .firstPerson
+                firstPerson.cloth = nil
                 firstPerson.focusPoint = nil
                 firstPerson.watchingBreak = nil
                 firstPerson.headYaw = 0
@@ -1931,6 +1964,7 @@ final class CameraRig: ObservableObject {
                 snapshot.state.view = saved.global || saved.overview ? .overview : aimView
             }
             guard p01Camera?.restore(snapshot, requireSameContext: false) == true else { return }
+            if observesCloth { p01Manual = true }
             pendingP01View = nil
             prepareP01Recording()
             p01Recording?.inputs.append(.init(time:p01Time, kind:.restore, snapshot:snapshot, restoringBoard:true))
@@ -2000,6 +2034,7 @@ final class CameraRig: ObservableObject {
             resumePerspectivePresentation()
             prepareP01Recording()
             if let snapshot = state.p01, p01Camera?.restore(snapshot, requireSameContext: !restoringBoard) == true {
+                if observesCloth { p01Manual = true }
                 p01Recording?.inputs.append(.init(time:p01Time,kind:.restore,snapshot:snapshot,restoringBoard:restoringBoard))
                 syncP01Selection()
             } else if let shot = twoViewShotReference {
@@ -3276,6 +3311,15 @@ struct ShotReplayCamera {
         // A board refresh may invalidate the cache while the live 3D camera remains valid.
         scene.currentCameraMode == .perspective3D
             ? scene.cameraRig?.capturePerspectiveState() : scene.capturePerspectiveView()
+    }
+
+    /// Tools historically keep ordinary observation on undo. A virtual shot,
+    /// or a later virtual viewpoint, instead belongs to its own board snapshot.
+    @discardableResult
+    static func restoreClothOnUndo(_ saved: CameraRig.PerspectiveState?, in scene: AngleTrainingScene) -> Bool {
+        guard let saved, saved.p01?.state.cloth != nil || scene.cameraRig?.observesCloth == true else { return false }
+        scene.restorePerspectiveView(saved)
+        return true
     }
 
     mutating func begin(in scene: AngleTrainingScene) {

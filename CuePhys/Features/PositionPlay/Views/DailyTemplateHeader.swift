@@ -28,14 +28,14 @@ struct DailyTemplateHeader<Title: View, Actions: View, Ball: View, Marker: View>
         let visiblePalette = showsPalette && (plan.fits || scrollingFallback)
         let paletteWidth = scrollingFallback ? max(44, min(plan.targetWidth, size.width - 2 * max(4, safe))) : plan.targetWidth
         let paletteHeight = scrollingFallback ? CGFloat(44) : plan.height
-        let y = scrollingFallback ? max(66, foundation.table.minY - paletteHeight / 2) : foundation.table.minY - plan.height / 2
+        let y = scrollingFallback ? max(66, foundation.table.minY - paletteHeight / 2) : plan.centerY
         let grid = plan.twoRows && chineseEightBall
             ? targets.filter { $0 != "_8" } : targets
         let split = (grid.count + 1) / 2
         let statusRect = CGRect(x: size.width - max(4, safe) - windowControlInsets.right - 44 - 5 - 32,
                                 y: 1.5, width: 32, height: 41)
         let paletteRect = CGRect(x: foundation.table.midX - plan.targetWidth / 2,
-                                 y: foundation.table.minY - plan.height,
+                                 y: y - paletteHeight / 2,
                                  width: plan.targetWidth + (plan.wingWidth > 0 ? 4 + plan.wingWidth : 0), height: plan.height)
         let titleRect = CGRect(x: max(4, safe) + windowControlInsets.left, y: 0,
                                width: 32 + titleWidth, height: 44)
@@ -93,7 +93,7 @@ struct DailyTemplateHeader<Title: View, Actions: View, Ball: View, Marker: View>
         }
         .foregroundStyle(.btText)
         .buttonStyle(BTHUDPressStyle())
-        .frame(width: size.width, height: max(44, foundation.table.minY + 5), alignment: .topLeading)
+        .frame(width: size.width, height: max(44, plan.bottomY + 5), alignment: .topLeading)
 
     }
 

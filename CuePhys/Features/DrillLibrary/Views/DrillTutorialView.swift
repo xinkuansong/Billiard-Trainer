@@ -12,13 +12,58 @@ enum DrillTutorialImageStore {
             let url = TutorialAssets.imageExtensions.lazy.compactMap {
                 Bundle.main.url(forResource: name, withExtension: $0, subdirectory: TutorialAssets.bundleSubdirectory)
             }.first
-            guard let url else { return nil }
+            guard let url else {
+                NSLog("Tutorial image missing: %@", name)
+                return nil
+            }
+            #if DEBUG
+            if TutorialPilotArtwork.includes(name) {
+                return TutorialPilotArtwork.scene(name, url: url)
+            }
+            #endif
             return UIImage(contentsOfFile: url.path)
         }
     }
 }
 
+#if DEBUG && targetEnvironment(simulator)
+/// Only the opt-in UI test can change the real app preference while a reader covers Settings.
+private extension View {
+    @ViewBuilder
+    func readerLanguageTestTrigger(_ identifier: String, language: CueLanguage) -> some View {
+        if ProcessInfo.processInfo.arguments.contains("-languagePilot.readerSwitch") {
+            self.accessibilityIdentifier(identifier)
+                .onTapGesture {
+                    let next: CueLanguage = switch language {
+                    case .simplified: .english
+                    case .english: .traditional
+                    case .traditional: .simplified
+                    }
+                    UserDefaults.standard.set(next.rawValue, forKey: CueLanguage.preferenceKey)
+                }
+        } else {
+            self
+        }
+    }
+}
+#endif
+
 struct DrillTutorialView: View {
+    let drill: DrillContent
+    @Environment(\.cueLanguage) private var language
+
+    var body: some View {
+        ProAccessGate(requiresPremium: drill.isPremium) {
+            TutorialReader(display: CueDrillText.resolve(drill: drill, language: language), drill: drill)
+        }
+    }
+}
+
+struct TutorialReader: View {
+    let display: CueDrillText
+    @Environment(\.cueLanguage) private var language
+    private var contentLanguage: CueLanguage { display.isLocalized ? language : .simplified }
+
     let drill: DrillContent
 
     @Environment(\.dismiss) private var dismiss
@@ -30,36 +75,25 @@ struct DrillTutorialView: View {
     /// 禁止对共用 ScrollView 写 `.id(selectedFormation)`：那会每次切换都回顶。
     @State private var visitedFormations: Set<Int> = [0]
     @State private var viewer: TutorialMediaViewer.Presentation?
+    #if DEBUG
+    // This map lives only for this immutable drill revision. Its ordinals never
+    // cross documents, and the translation loader preserves the source order.
+    @State private var readingSections: [Int: Int] = [:]
+    @State private var scrolledFormations: Set<Int> = []
+    #endif
 
     /// 把单球形 `sections` 与多球形 `formations` 统一成同一渲染模型。
     private var formations: [ResolvedFormation] {
-        guard let tutorial = drill.tutorial else { return [] }
-        if let fs = tutorial.formations, !fs.isEmpty {
+        if let fs = display.formations, !fs.isEmpty {
             return fs.map { ResolvedFormation(id: $0.id, title: $0.title, sections: $0.sections) }
         }
-        if let sections = tutorial.sections, !sections.isEmpty {
+        if let sections = display.sections, !sections.isEmpty {
             return [ResolvedFormation(id: "default", title: nil, sections: sections)]
         }
         return []
     }
 
-    private var currentSections: [TutorialSection] {
-        guard formations.indices.contains(selectedFormation) else {
-            return formations.first?.sections ?? []
-        }
-        return formations[selectedFormation].sections
-    }
-
-    /// 当前球形可全屏浏览的图集（仅含能成功加载海报的 section）。
-    private var currentMediaItems: [TutorialMediaItem] {
-        Self.mediaItems(for: currentSections)
-    }
-
     var body: some View {
-        ProAccessGate(requiresPremium: drill.isPremium) { authorizedContent }
-    }
-
-    private var authorizedContent: some View {
         ScrollViewReader { proxy in
             Group {
                 if formations.count > 1 {
@@ -75,20 +109,43 @@ struct DrillTutorialView: View {
                 }
                 .padding(ScrollControlsMetrics.edgeInset)
             }
+            #if DEBUG
+            .onChange(of: language) { _, _ in
+                // A translated paragraph can be taller than its source. Restore
+                // the actual section, not the old content offset or a title.
+                // A short introduction can leave section two at screen center
+                // even on first paint. Keep the top and any fallback notice visible.
+                guard scrolledFormations.contains(selectedFormation),
+                      let index = readingSections[selectedFormation], index > 0 else { return }
+                proxy.scrollTo(SectionAnchor(formationIndex: selectedFormation, sectionIndex: index), anchor: .top)
+            }
+            #endif
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text(drill.nameZh)
+                    Text(display.name)
                         .font(.btHeadline)
                         .foregroundStyle(.btPrimary)
                         .lineLimit(1)
+                        #if DEBUG && targetEnvironment(simulator)
+                        .readerLanguageTestTrigger("tutorialLanguageSwitch", language: language)
+                        #endif
                 }
             }
         }
         .background(.btBG)
-        .navigationTitle(drill.nameZh)
+        .navigationTitle(display.name)
         .navigationBarTitleDisplayMode(.inline)
+        #if DEBUG
+        .background {
+            CueLocalizedBackItem(label: language.text(.back))
+                .frame(width: 0, height: 0)
+        }
+        #endif
         .fullScreenCover(item: $viewer) { presentation in
-            TutorialMediaViewer(items: presentation.items, startIndex: presentation.startIndex)
+            // A cover outlives the body that presented it. Resolve captions and
+            // readouts from the live environment inside that presentation.
+            TutorialGallery(drill: drill, formationID: presentation.formationID,
+                            startIndex: presentation.startIndex)
         }
     }
 
@@ -124,6 +181,12 @@ struct DrillTutorialView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 scrollAnchor(.top, formationIndex: index)
+                if display.isFallback {
+                    Text(language.text(.tutorialFallback))
+                        .font(.btCallout)
+                        .padding(.horizontal, Spacing.lg)
+                        .accessibilityIdentifier("tutorialTranslationFallback")
+                }
                 VStack(alignment: .leading, spacing: 0) {
                     // Tutorials are bounded documents. Lay out every section to avoid
                     // lazy height estimation and anchor correction during deep scrolling.
@@ -135,6 +198,19 @@ struct DrillTutorialView: View {
                 .padding(.bottom, ScrollControlsMetrics.readingBottomPadding)
                 scrollAnchor(.bottom, formationIndex: index)
             }
+            #if DEBUG
+            .onGeometryChange(for: Bool.self) { geometry in
+                // Measure the entire document, including the optional notice.
+                // Allow for subpoint rounding at rest and overscroll at the top.
+                (geometry.bounds(of: .scrollView)?.minY ?? 0) > 1
+            } action: { scrolled in
+                if scrolled {
+                    scrolledFormations.insert(index)
+                } else {
+                    scrolledFormations.remove(index)
+                }
+            }
+            #endif
         }
     }
 
@@ -151,11 +227,16 @@ struct DrillTutorialView: View {
     private enum ScrollEndpoint: String {
         case top, bottom
 
-        var label: String { self == .top ? "回到顶部" : "跳到末尾" }
+        var key: CueLanguage.Key { self == .top ? .tutorialTop : .tutorialBottom }
         var symbol: String { self == .top ? "arrow.up.to.line" : "arrow.down.to.line" }
         var accessibilityID: String {
             self == .top ? "tutorialScrollTopButton" : "tutorialScrollBottomButton"
         }
+    }
+
+    private struct SectionAnchor: Hashable {
+        let formationIndex: Int
+        let sectionIndex: Int
     }
 
     private struct ScrollAnchor: Hashable {
@@ -179,7 +260,7 @@ struct DrillTutorialView: View {
                 proxy.scrollTo(anchor, anchor: endpoint == .top ? .top : .bottom)
             }
         } label: {
-            Label(endpoint.label, systemImage: endpoint.symbol)
+            Label(language.text(endpoint.key), systemImage: endpoint.symbol)
                 .labelStyle(.iconOnly)
                 .font(.btHeadline)
                 .frame(width: ScrollControlsMetrics.touchDiameter,
@@ -189,36 +270,88 @@ struct DrillTutorialView: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(.btPrimary)
-        .accessibilityLabel(endpoint.label)
+        .accessibilityLabel(language.text(endpoint.key))
         .accessibilityIdentifier(endpoint.accessibilityID)
     }
 
     @ViewBuilder
     private func sectionList(for formationIndex: Int) -> some View {
-        let sections = formations.indices.contains(formationIndex)
-            ? formations[formationIndex].sections
-            : []
+        let available = formations
+        let formation = available.indices.contains(formationIndex) ? available[formationIndex] : nil
+        let sections = formation?.sections ?? []
+        let originals = drill.tutorial?.formations?.first { $0.id == formation?.id }?.sections
+            ?? drill.tutorial?.sections
         // Keep section identity scoped to its formation when switching content.
         ForEach(Array(sections.enumerated()), id: \.offset) { index, section in
-            sectionCard(section, index: index)
-                .id("\(formationIndex)-\(index)")
+            // Chrome, testing IDs and ordinals follow the source, never a localized label.
+            let source = originals.flatMap { $0.indices.contains(index) ? $0[index] : nil } ?? section
+            sectionCard(section, source: source)
+                .id(SectionAnchor(formationIndex: formationIndex, sectionIndex: index))
+                #if DEBUG
+                .onGeometryChange(for: Bool.self) { geometry in
+                    guard let viewport = geometry.bounds(of: .scrollView) else { return false }
+                    return viewport.midY >= 0 && viewport.midY < geometry.size.height
+                } action: { atCenter in
+                    if atCenter { readingSections[formationIndex] = index }
+                }
+                #endif
         }
     }
 
     // MARK: - Formation Picker (multi-formation only, always visible)
 
     private var formationPicker: some View {
-        Picker("球形", selection: formationSelection) {
-            ForEach(Array(formations.enumerated()), id: \.offset) { i, formation in
-                Text(formation.title ?? "球形 \(i + 1)").tag(i)
+        let titles = formations.enumerated().map { index, formation in
+            formation.title ?? "\(contentLanguage.text(.historyLayoutColumn)) \(index + 1)"
+        }
+        return ViewThatFits(in: .horizontal) {
+            // Each native segment gets the same width. Reserve the widest title in every slot.
+            HStack(spacing: 0) {
+                ForEach(titles.indices, id: \.self) { _ in
+                    ZStack {
+                        ForEach(titles.indices, id: \.self) { Text(titles[$0]) }
+                    }
+                    .font(.btFootnote14)
+                    .padding(.horizontal, Spacing.sm)
+                }
+            }
+            .fixedSize(horizontal: true, vertical: false)
+            .hidden()
+            .accessibilityHidden(true)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .overlay { formationSegments(titles, compact: false) }
+
+            VStack(spacing: Spacing.xs) {
+                formationSegments(titles, compact: true)
+                if titles.indices.contains(selectedFormation) {
+                    Text(titles[selectedFormation])
+                        .font(.btCallout)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("tutorialSelectedFormation")
+                }
             }
         }
-        .pickerStyle(.segmented)
-        .accessibilityIdentifier("tutorialFormationPicker")
         .padding(.horizontal, Spacing.lg)
         .padding(.vertical, Spacing.sm)
         .frame(maxWidth: .infinity)
         .background(.btBG)
+    }
+
+    private func formationSegments(_ titles: [String], compact: Bool) -> some View {
+        let kind = contentLanguage.text(.historyLayoutColumn)
+        return Picker(kind, selection: formationSelection) {
+            ForEach(titles.indices, id: \.self) { index in
+                let parts = titles[index].split(separator: "：", maxSplits: 1)
+                let short = parts.count == 2 && parts[0].hasPrefix(kind) && parts[0].count <= 5
+                    ? String(parts[0]) : "\(kind) \(index + 1)"
+                Text(compact ? short : titles[index])
+                    .accessibilityLabel(titles[index])
+                    .tag(index)
+            }
+        }
+        .pickerStyle(.segmented)
+        .accessibilityIdentifier("tutorialFormationPicker")
     }
 
     // MARK: - Section Card
@@ -260,13 +393,13 @@ struct DrillTutorialView: View {
         return nil
     }
 
-    private func sectionCard(_ section: TutorialSection, index: Int) -> some View {
-        let isShot = Self.isShotStructureTitle(section.title)
+    private func sectionCard(_ section: TutorialSection, source: TutorialSection) -> some View {
+        let isShot = Self.isShotStructureTitle(source.title)
         let icon = isShot
-            ? (section.title.contains("开局") ? "flag.fill" : "number.circle.fill")
-            : (Self.sectionIcons[section.title] ?? "doc.text.fill")
-        let accentColor = Self.sectionColors[section.title] ?? .btPrimary
-        let shotIndex = Self.shotStructureIndex(from: section.title)
+            ? (source.title.contains("开局") ? "flag.fill" : "number.circle.fill")
+            : (Self.sectionIcons[source.title] ?? "doc.text.fill")
+        let accentColor = Self.sectionColors[source.title] ?? .btPrimary
+        let shotIndex = Self.shotStructureIndex(from: source.title)
 
         return VStack(alignment: .leading, spacing: Spacing.md) {
             HStack(spacing: Spacing.sm) {
@@ -288,8 +421,12 @@ struct DrillTutorialView: View {
                 }
 
                 Text(section.title)
+                    .fixedSize(horizontal: false, vertical: true)
                     .font(isShot ? .btTitle2 : .btHeadline)
                     .foregroundStyle(.btText)
+                    #if DEBUG && targetEnvironment(simulator)
+                    .readerLanguageTestTrigger("tutorialSection_\(source.title)", language: language)
+                    #endif
             }
 
             // content 可缺省或为空串（纯 items 节，如「常见错误与纠正」）：两者都不出段落块。
@@ -298,13 +435,14 @@ struct DrillTutorialView: View {
             }
 
             if let params = section.params {
-                paramsRow(params)
+                TutorialReadout(params: params, language: contentLanguage,
+                                identifier: "tutorialParams_" + (section.image ?? source.title))
             }
 
             if let items = section.items {
                 VStack(alignment: .leading, spacing: Spacing.md) {
-                    ForEach(items) { item in
-                        itemRow(item)
+                    ForEach(Array(items.enumerated()), id: \.offset) { offset, item in
+                        itemRow(item, sourceLabel: source.items?[offset].label ?? item.label)
                     }
                 }
             }
@@ -339,6 +477,7 @@ struct DrillTutorialView: View {
                                 }
                         }
                         .buttonStyle(BTPressableStyle.row)
+                        .accessibilityLabel(section.title)
                         .accessibilityIdentifier("tutorialPoster_\(imageName)")
                     } else {
                         missingImagePlaceholder
@@ -357,7 +496,7 @@ struct DrillTutorialView: View {
         .background(.btBGSecondary)
         .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
         .padding(.horizontal, Spacing.lg)
-        .accessibilityIdentifier("tutorialSection_\(section.title)")
+        .accessibilityIdentifier("tutorialSection_\(source.title)")
     }
 
     // MARK: - Section building blocks
@@ -383,8 +522,8 @@ struct DrillTutorialView: View {
     }
 
     /// 「标签 + 正文」条目行：彩色小标签胶囊 + 段落。
-    private func itemRow(_ item: TutorialItem) -> some View {
-        let color = Self.itemLabelColors[item.label] ?? Color.btTextSecondary
+    private func itemRow(_ item: TutorialItem, sourceLabel: String) -> some View {
+        let color = Self.itemLabelColors[sourceLabel] ?? Color.btTextSecondary
         return HStack(alignment: .top, spacing: Spacing.sm) {
             Text(item.label)
                 .font(.btCaption2)
@@ -402,30 +541,6 @@ struct DrillTutorialView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .lineSpacing(5)
         }
-    }
-
-    /// 击球参数行：打点小图标（真实比例，与导出 HUD 同口径）+ 打点读数 + 力度胶囊。
-    private func paramsRow(_ params: TutorialShotParams) -> some View {
-        HStack(spacing: Spacing.sm) {
-            BTSpinMiniIcon(spinX: params.spinX, spinY: params.spinY,
-                           diameter: 40, trueScale: true)
-
-            paramChip(SpinDisplay.readout(spinX: params.spinX, spinY: params.spinY))
-            paramChip("\(PowerDisplay.name(params.velocity)) · \(String(format: "%.1f", params.velocity)) m/s")
-
-            Spacer(minLength: 0)
-        }
-    }
-
-    private func paramChip(_ text: String) -> some View {
-        Text(text)
-            .font(.btCaption)
-            .monospacedDigit()
-            .foregroundStyle(.btText)
-            .padding(.horizontal, Spacing.md)
-            .padding(.vertical, 6)
-            .background(.btBGTertiary)
-            .clipShape(Capsule())
     }
 
     // MARK: - Media (poster + optional motion clip)
@@ -463,7 +578,7 @@ struct DrillTutorialView: View {
             Image(systemName: "photo")
                 .font(.btTitle)
                 .foregroundStyle(.btTextTertiary)
-            Text("配图暂缺")
+            Text(language.text(.tutorialMissing))
                 .font(.btCaption)
                 .foregroundStyle(.btTextSecondary)
         }
@@ -476,13 +591,16 @@ struct DrillTutorialView: View {
                 .stroke(.btSeparator, lineWidth: 0.5)
         )
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("配图暂缺")
+        .accessibilityLabel(language.text(.tutorialMissing))
     }
 
     private func openViewer(at imageName: String) {
-        let items = currentMediaItems
+        let available = formations
+        guard available.indices.contains(selectedFormation) else { return }
+        let formation = available[selectedFormation]
+        let items = Self.mediaItems(for: formation.sections)
         guard let start = items.firstIndex(where: { $0.id == imageName }) else { return }
-        viewer = TutorialMediaViewer.Presentation(items: items, startIndex: start)
+        viewer = TutorialMediaViewer.Presentation(formationID: formation.id, startIndex: start)
     }
 
     /// 收集一组 section 里可全屏浏览的视觉素材（按出现顺序，仅含海报可加载者）。
@@ -491,8 +609,13 @@ struct DrillTutorialView: View {
             guard let imageName = section.image,
                   let poster = DrillTutorialImageStore.image(named: imageName) else { return nil }
             let clipURL = section.clip.flatMap { DrillContentService.shared.tutorialClipURL(named: $0) }
-            return TutorialMediaItem(id: imageName, poster: poster,
-                                     clipURL: clipURL, caption: section.caption)
+            // Legacy non-pilot images still carry their own footer.
+            var params: TutorialShotParams?
+            #if DEBUG
+            if TutorialPilotArtwork.includes(imageName) { params = section.params }
+            #endif
+            return TutorialMediaItem(id: imageName, poster: poster, clipURL: clipURL,
+                                     caption: section.caption, params: params)
         }
     }
 }
@@ -515,14 +638,30 @@ struct TutorialMediaItem: Identifiable {
     /// 非空表示这是动态演示（mp4），全屏时循环播放；nil 则为可缩放静态图。
     let clipURL: URL?
     let caption: String?
+    let params: TutorialShotParams?
 }
 
 // MARK: - Fullscreen Media Viewer (gallery paging + zoom + swipe-to-dismiss)
 
+private struct TutorialGallery: View {
+    let drill: DrillContent
+    let formationID: String
+    let startIndex: Int
+    @Environment(\.cueLanguage) private var language
+
+    var body: some View {
+        let display = CueDrillText.resolve(drill: drill, language: language)
+        let sections = display.formations?.first { $0.id == formationID }?.sections ?? display.sections ?? []
+        TutorialMediaViewer(items: TutorialReader.mediaItems(for: sections),
+                            startIndex: startIndex,
+                            language: display.isLocalized ? language : .simplified)
+    }
+}
+
 struct TutorialMediaViewer: View {
     struct Presentation: Identifiable {
         let id = UUID()
-        let items: [TutorialMediaItem]
+        let formationID: String
         let startIndex: Int
     }
 
@@ -532,7 +671,11 @@ struct TutorialMediaViewer: View {
     @State private var entranceReady = false
     @Environment(\.dismiss) private var dismiss
 
-    init(items: [TutorialMediaItem], startIndex: Int) {
+    let language: CueLanguage
+    @Environment(\.cueLanguage) private var interfaceLanguage
+
+    init(items: [TutorialMediaItem], startIndex: Int, language: CueLanguage) {
+        self.language = language
         self.items = items
         _index = State(initialValue: max(0, min(startIndex, items.count - 1)))
     }
@@ -541,16 +684,16 @@ struct TutorialMediaViewer: View {
         ZStack(alignment: .top) {
             Color.black.ignoresSafeArea()
 
-            TabView(selection: $index) {
-                ForEach(Array(items.enumerated()), id: \.offset) { i, item in
-                    TutorialMediaPage(item: item, isActive: i == index, onDismiss: { dismiss() })
-                        .tag(i)
+            if items.contains(where: { $0.params != nil }) {
+                // Keep controls away from the corner pockets, including on the opening diagram.
+                VStack(spacing: 0) {
+                    topBar
+                    pages
                 }
+            } else {
+                pages.ignoresSafeArea()
+                topBar
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .ignoresSafeArea()
-
-            topBar
         }
         .statusBarHidden()
         .opacity(entranceReady ? 1 : 0)
@@ -562,16 +705,30 @@ struct TutorialMediaViewer: View {
         }
     }
 
+    private var pages: some View {
+        TabView(selection: $index) {
+            ForEach(Array(items.enumerated()), id: \.offset) { i, item in
+                TutorialMediaPage(item: item, language: language, isActive: i == index, onDismiss: { dismiss() })
+                    .tag(i)
+            }
+        }
+        .tabViewStyle(.page(indexDisplayMode: .never))
+    }
+
     private var topBar: some View {
         HStack {
             if items.count > 1 {
                 // F-TU-07：保留 n/N，关闭系统页点，避免双重进度。
                 Text("\(index + 1) / \(items.count)")
                     .font(.btFootnote)
+                    .accessibilityIdentifier("tutorialMediaPosition")
                     .foregroundStyle(.white.opacity(0.9))
                     .padding(.horizontal, Spacing.md)
                     .padding(.vertical, Spacing.xs)
                     .background(.black.opacity(0.35), in: Capsule())
+                    #if DEBUG && targetEnvironment(simulator)
+                    .readerLanguageTestTrigger("tutorialMediaPosition", language: interfaceLanguage)
+                    #endif
             }
             Spacer()
             Button {
@@ -582,9 +739,11 @@ struct TutorialMediaViewer: View {
                     .font(.btDisplaySmall)
                     .symbolRenderingMode(.palette)
                     .foregroundStyle(.white, .white.opacity(0.25))
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("关闭图片预览")
+            .accessibilityLabel(interfaceLanguage.text(.tutorialCloseImage))
             .accessibilityIdentifier("tutorialMediaClose")
         }
         .padding(.horizontal, Spacing.lg)
@@ -595,6 +754,7 @@ struct TutorialMediaViewer: View {
 /// 单页媒体：媒体 + caption 共享下滑偏移（F-TU-03）。
 private struct TutorialMediaPage: View {
     let item: TutorialMediaItem
+    let language: CueLanguage
     let isActive: Bool
     let onDismiss: () -> Void
 
@@ -624,6 +784,13 @@ private struct TutorialMediaPage: View {
                         .resizable()
                         .scaledToFit()
                 }
+            }
+
+            if let params = item.params {
+                TutorialReadout(params: params, language: language,
+                                identifier: "tutorialMediaParams_" + item.id)
+                    .environment(\.colorScheme, .dark)
+                    .padding(.horizontal, Spacing.lg)
             }
 
             if let caption = item.caption {
@@ -788,13 +955,14 @@ private struct TutorialMediaPanSurface: UIViewRepresentable {
         view.addGestureRecognizer(pan)
         view.isAccessibilityElement = true
         view.accessibilityIdentifier = "tutorialMediaZoom"
-        view.accessibilityLabel = "精讲媒体"
         return view
     }
 
     func updateUIView(_ view: UIView, context: Context) {
         context.coordinator.parent = self
-        view.accessibilityValue = "缩放 \(Int((scale * 100).rounded()))%"
+        let language = context.environment.cueLanguage
+        view.accessibilityLabel = language.text(.tutorialMedia)
+        view.accessibilityValue = language.tutorialZoom(percent: Int((scale * 100).rounded()))
     }
 
     static func shouldBegin(scale: CGFloat, allowsDismiss: Bool, velocity: CGPoint) -> Bool {

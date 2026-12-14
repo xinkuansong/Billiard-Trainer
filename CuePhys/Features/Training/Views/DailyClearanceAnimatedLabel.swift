@@ -16,9 +16,9 @@ struct DailyClearanceAnimatedLabel: View {
                 .accessibilityHidden(true)
             HStack(spacing: 6) {
                 Text(title)
-                    .font(.btSubheadlineSemibold)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .font(.subheadline.weight(.semibold))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 Image(systemName: "chevron.right")
                     .font(.btCaption2.weight(.bold))
                     .accessibilityHidden(true)

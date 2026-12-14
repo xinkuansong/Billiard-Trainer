@@ -82,12 +82,25 @@ final class TrainingUtilitiesUITests: XCTestCase {
 
     private func journalPages(appearance: String) throws {
         continueAfterFailure = false
+        func waitUntilHittable(_ element: XCUIElement) {
+            let ready = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "exists == true AND hittable == true AND enabled == true"),
+                object: element)
+            XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 10), .completed)
+        }
         let app = XCUIApplication()
         app.launchArguments = ["-hasCompletedOnboarding", "YES", "-AppleLanguages", "(zh-Hans)", "-v50.inMemoryStore", "-appearanceMode", appearance, "-journal.fixture"]
         app.launch()
         let menu = app.buttons["trainingHome.moreMenu"]
         XCTAssertTrue(menu.waitForExistence(timeout: 30))
-        menu.tap(); app.buttons["训练心得"].tap()
+        waitUntilHittable(menu)
+        XCTAssertFalse(menu.frame.isEmpty)
+        XCTAssertTrue(app.frame.contains(menu.frame))
+        // Native runs returned {-1, -1} from tap() for this visible 44 pt control.
+        menu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let notes = app.buttons["训练心得"]
+        waitUntilHittable(notes)
+        notes.tap()
         let pages = app.buttons.matching(identifier: "trainingNotes.day")
         XCTAssertTrue(pages.firstMatch.waitForExistence(timeout: 10))
         XCTAssertEqual(pages.count, 2)

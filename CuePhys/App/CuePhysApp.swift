@@ -36,6 +36,9 @@ struct CuePhysApp: App {
             authState = AuthState(backend: backend, profileImportBackend: backend)
             SyncQueueManager.shared.backend = backend
             SyncRestoreService.shared.backend = backend
+            _dataCoordinator = StateObject(wrappedValue: AccountDataCoordinator(
+                formationService: CustomFormationSyncService(backend: SyncRepairUITestFormationBackend()),
+                monitorNetwork: false))
         } else {
             authState = AuthState()
         }

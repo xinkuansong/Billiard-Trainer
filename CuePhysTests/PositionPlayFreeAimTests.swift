@@ -4699,3 +4699,276 @@ final class SharedShotReplayCameraTests: XCTestCase {
         XCTAssertNil(scene.capturePerspectiveView())
     }
 }
+
+extension ContinuousTrajectoryPreviewTests {
+    private func countDerivedWork(_ prefix: String, _ body: () throws -> Void) rethrows {
+        #if DEBUG
+        let previous = Thread.current.threadDictionary[PredictionDerivedWork.threadKey]
+        Thread.current.threadDictionary[PredictionDerivedWork.threadKey] = prefix
+        defer { Thread.current.threadDictionary[PredictionDerivedWork.threadKey] = previous }
+        #endif
+        try body()
+    }
+
+    func testCompletedMemoIsSharedByDeliveryRepaintAndContinuousInput() async throws {
+        #if DEBUG && !CUE_SCRATCH_QUIET
+        let vm = try await makeVM()
+        defer { vm.suspendAuthoringActivity(); vm.clearTable() }
+        var closeupStates: [[String: Any]] = []
+        let preparationPrefix = "A1a.closeup.preparation." + UUID().uuidString
+        // Read actual private gate state for this diagnostic; never mutate the gate
+        // or use reflection to manufacture a production snapshot.
+        @MainActor func recordCloseupState(_ phase: String, workPrefix: String? = nil) throws {
+            func unwrapped(_ value: Any) -> Any? {
+                let mirror = Mirror(reflecting: value)
+                if mirror.displayStyle == .optional { return mirror.children.first.flatMap { unwrapped($0.value) } }
+                return value
+            }
+            let storedGate = try XCTUnwrap(Mirror(reflecting: vm).children.first {
+                $0.label?.contains("closeupGate") == true
+            }, "The initialized production gate must be observable in this DEBUG test")
+            let gate = try XCTUnwrap(unwrapped(storedGate.value) as? AimCloseupGate)
+            func field(_ name: String) throws -> Any? {
+                let stored = try XCTUnwrap(Mirror(reflecting: gate).children.first { $0.label == name },
+                                           "Missing production gate diagnostic field \(name)")
+                return unwrapped(stored.value)
+            }
+            let aiming = try XCTUnwrap(field("aiming") as? Bool)
+            let drags = try XCTUnwrap(field("activeDrags") as? Set<AimCloseupGate.DragSource>)
+            let pending = try field("pending") as? AimCloseupSnapshot
+            let published = try field("published") as? AimCloseupSnapshot
+            let pendingDirectionBits = pending?.shotDirection.map { [Double($0.x).bitPattern, Double($0.y).bitPattern] } ?? []
+            let publishedDirectionBits = published?.shotDirection.map { [Double($0.x).bitPattern, Double($0.y).bitPattern] } ?? []
+            var state: [String: Any] = [
+                "phase": phase, "gateNear": gate.isNear, "gateAiming": aiming,
+                "gateActiveDragCount": drags.count, "gatePendingPresent": pending != nil,
+                "gatePublishedPresent": published != nil, "gatePendingEqualsPublished": pending == published,
+                "gatePendingDirectionBits": pendingDirectionBits,
+                "gatePublishedDirectionBits": publishedDirectionBits,
+                "hostSnapshotPresent": vm.closeupSnapshot != nil,
+                "hostNilWhileGatePublished": vm.closeupSnapshot == nil && published != nil,
+                "hostSolidPoints": vm.closeupSnapshot?.cueSolidPath.count ?? 0,
+                "hostDashedPoints": vm.closeupSnapshot?.cueDashedPath.count ?? 0,
+                "showsShotAssists": vm.showsShotAssists, "trajectoryDetail": vm.scene.effectiveTrajectoryDetail.rawValue,
+                "isPlaying": vm.isPlaying, "isBreakMode": vm.isBreakMode, "isSequenceMode": vm.isSequenceMode,
+                "isFormationEditing": vm.isFormationEditing, "wheelDragging": vm.isAimWheelDragging,
+                "cueHidden": vm.scene.cueBallNode?.isHidden ?? true, "aimMode": String(describing: vm.aimMode),
+                "hasSolved": vm.solvedShot != nil, "isComputing": vm.isComputing,
+                "hasFreeAimDirection": vm.freeAimDir != nil,
+                "preparationPlanarCalls": PerformanceProfiler.callCount(for: preparationPrefix + ".planarPoint")
+            ]
+            if let workPrefix {
+                state["measuredCounts"] = Dictionary(uniqueKeysWithValues:
+                    ["routeSegment", "boundarySort", "impactSort", "planarPoint"].map {
+                        ($0, PerformanceProfiler.callCount(for: workPrefix + "." + $0))
+                    })
+            }
+            closeupStates.append(state)
+        }
+        defer {
+            do {
+                let data = try JSONSerialization.data(withJSONObject: closeupStates, options: [.prettyPrinted, .sortedKeys])
+                let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+                attachment.name = "A1a-closeup-gate-continuous-input"
+                attachment.lifetime = .keepAlways; add(attachment)
+            } catch { XCTFail("Could not retain actual closeup gate states: \(error)") }
+        }
+        try recordCloseupState("after-makeVM")
+        vm.scene.tablePreferences = .init(ghostBallStyle: .default,
+            values: [.trajectory: Double(TrajectoryDetail.full.rawValue), .separation: 0])
+        vm.setAimWheelDragging(true)
+        try recordCloseupState("after-wheel-begin")
+        vm.refreshShotAssistVisibility()
+        try recordCloseupState("after-initial-refresh")
+        // A discrete solve can clear the host snapshot while the gate retains its
+        // equal published value. A real direction change exercises the normal emit
+        // path; wait for that input's new completed result before measuring reuse.
+        let previousPresentationID = ObjectIdentifier(try XCTUnwrap(vm.solvedShot).presentation)
+        countDerivedWork(preparationPrefix) { vm.nudgeFreeAim(byDegrees: 0.01) }
+        try recordCloseupState("after-preparation-nudge")
+        try await ready {
+            guard !vm.isComputing, let solved = vm.solvedShot, let direction = vm.freeAimDir else { return false }
+            let currentAim = PositionPlayShotSolver.canvasDirection(fromScene: direction)
+            let solvedBoard = solved.before.onTable.mapValues { [$0.x.bitPattern, $0.y.bitPattern] }
+            let currentBoard = vm.currentSnapshot().onTable.mapValues { [$0.x.bitPattern, $0.y.bitPattern] }
+            return ObjectIdentifier(solved.presentation) != previousPresentationID
+                && solved.shot.targetKey == "" && solved.shot.pocket == ""
+                && solved.shot.velocity == vm.velocity && solved.shot.spinX == vm.spinX && solved.shot.spinY == vm.spinY
+                && solved.shot.freeAim?.x == currentAim.x && solved.shot.freeAim?.y == currentAim.y
+                && solvedBoard == currentBoard
+                && solved.prediction.feasible && solved.prediction.hasFinalTableState
+                && vm.livePreviewShot?.presentation === solved.presentation && vm.closeupSnapshot != nil
+        }
+        try recordCloseupState("prepared-new-current-result")
+        let initial = try XCTUnwrap(vm.solvedShot)
+        XCTAssertNotNil(initial.prediction.firstCueImpact)
+        XCTAssertNotNil(vm.closeupSnapshot, "The actual free-aim closeup consumer must participate")
+        let raw = initial.prediction.cueRouteSections
+        initial.presentation.discardDerivedStorage()
+        let prefix = "A1a.vm." + UUID().uuidString
+        countDerivedWork(prefix) {
+            for _ in 0..<40 { vm.refreshShotAssistVisibility() }
+        }
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".routeSegment"), initial.prediction.cuePath.count - 1)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".boundarySort"), 1)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".impactSort"), 1)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".planarPoint"), raw.solid.count + raw.dashed.count)
+        XCTAssertEqual(vm.closeupSnapshot?.cueSolidPath, raw.solid.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.z)) })
+        XCTAssertEqual(vm.closeupSnapshot?.cueDashedPath, raw.dashed.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.z)) })
+        assertSteadyPreviewOpacity(vm)
+        try recordCloseupState("after-40-measured-repaints", workPrefix: prefix)
+
+        vm.previewSolveDelayForTesting = 0.1
+        let inputPrefix = prefix + ".input"
+        countDerivedWork(inputPrefix) {
+            for _ in 0..<12 {
+                vm.nudgeFreeAim(byDegrees: 0.01)
+                XCTAssertTrue(vm.livePreviewShot?.presentation === initial.presentation)
+                XCTAssertFalse(vm.isFeasible)
+                vm.play(); XCTAssertFalse(vm.isPlaying)
+                assertSteadyPreviewOpacity(vm)
+            }
+        }
+        XCTAssertEqual(PerformanceProfiler.callCount(for: inputPrefix + ".routeSegment"), 0)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: inputPrefix + ".impactSort"), 0)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: inputPrefix + ".planarPoint"), 0)
+        try recordCloseupState("after-12-measured-inputs", workPrefix: inputPrefix)
+        try await ready { !vm.isComputing && vm.solvedShot?.presentation !== initial.presentation }
+        let replacement = try XCTUnwrap(vm.solvedShot)
+        let preview = try XCTUnwrap(vm.livePreviewShot)
+        XCTAssertTrue(replacement.presentation === preview.presentation, "One completion must serve both delivery branches")
+        XCTAssertFalse(replacement.presentation === initial.presentation)
+        XCTAssertEqual(vm.closeupSnapshot?.cueSolidPath, replacement.presentation.cueRoutePoints.solid)
+        vm.setAimWheelDragging(false)
+        try await ready { !vm.isComputing }
+        XCTAssertEqual(vm.solvedShot?.shot.freeAim?.x, PositionPlayShotSolver.canvasDirection(fromScene: try XCTUnwrap(vm.freeAimDir)).x)
+        #else
+        XCTFail("A1a work counts require the production DEBUG profiler")
+        #endif
+    }
+
+    func testCompletedMemoMemoryWarningClearAndLateDeliveryLifetimes() async throws {
+        #if DEBUG && !CUE_SCRATCH_QUIET
+        let vm = try await makeVM()
+        defer { vm.suspendAuthoringActivity(); vm.clearTable() }
+        var closeupStates: [[String: Any]] = []
+        let preparationPrefix = "A1a.closeup.preparation." + UUID().uuidString
+        // Read actual private gate state for this diagnostic; never mutate the gate
+        // or use reflection to manufacture a production snapshot.
+        @MainActor func recordCloseupState(_ phase: String, workPrefix: String? = nil) throws {
+            func unwrapped(_ value: Any) -> Any? {
+                let mirror = Mirror(reflecting: value)
+                if mirror.displayStyle == .optional { return mirror.children.first.flatMap { unwrapped($0.value) } }
+                return value
+            }
+            let storedGate = try XCTUnwrap(Mirror(reflecting: vm).children.first {
+                $0.label?.contains("closeupGate") == true
+            }, "The initialized production gate must be observable in this DEBUG test")
+            let gate = try XCTUnwrap(unwrapped(storedGate.value) as? AimCloseupGate)
+            func field(_ name: String) throws -> Any? {
+                let stored = try XCTUnwrap(Mirror(reflecting: gate).children.first { $0.label == name },
+                                           "Missing production gate diagnostic field \(name)")
+                return unwrapped(stored.value)
+            }
+            let aiming = try XCTUnwrap(field("aiming") as? Bool)
+            let drags = try XCTUnwrap(field("activeDrags") as? Set<AimCloseupGate.DragSource>)
+            let pending = try field("pending") as? AimCloseupSnapshot
+            let published = try field("published") as? AimCloseupSnapshot
+            let pendingDirectionBits = pending?.shotDirection.map { [Double($0.x).bitPattern, Double($0.y).bitPattern] } ?? []
+            let publishedDirectionBits = published?.shotDirection.map { [Double($0.x).bitPattern, Double($0.y).bitPattern] } ?? []
+            var state: [String: Any] = [
+                "phase": phase, "gateNear": gate.isNear, "gateAiming": aiming,
+                "gateActiveDragCount": drags.count, "gatePendingPresent": pending != nil,
+                "gatePublishedPresent": published != nil, "gatePendingEqualsPublished": pending == published,
+                "gatePendingDirectionBits": pendingDirectionBits,
+                "gatePublishedDirectionBits": publishedDirectionBits,
+                "hostSnapshotPresent": vm.closeupSnapshot != nil,
+                "hostNilWhileGatePublished": vm.closeupSnapshot == nil && published != nil,
+                "hostSolidPoints": vm.closeupSnapshot?.cueSolidPath.count ?? 0,
+                "hostDashedPoints": vm.closeupSnapshot?.cueDashedPath.count ?? 0,
+                "showsShotAssists": vm.showsShotAssists, "trajectoryDetail": vm.scene.effectiveTrajectoryDetail.rawValue,
+                "isPlaying": vm.isPlaying, "isBreakMode": vm.isBreakMode, "isSequenceMode": vm.isSequenceMode,
+                "isFormationEditing": vm.isFormationEditing, "wheelDragging": vm.isAimWheelDragging,
+                "cueHidden": vm.scene.cueBallNode?.isHidden ?? true, "aimMode": String(describing: vm.aimMode),
+                "hasSolved": vm.solvedShot != nil, "isComputing": vm.isComputing,
+                "hasFreeAimDirection": vm.freeAimDir != nil,
+                "preparationPlanarCalls": PerformanceProfiler.callCount(for: preparationPrefix + ".planarPoint")
+            ]
+            if let workPrefix {
+                state["measuredCounts"] = Dictionary(uniqueKeysWithValues:
+                    ["routeSegment", "boundarySort", "impactSort", "planarPoint"].map {
+                        ($0, PerformanceProfiler.callCount(for: workPrefix + "." + $0))
+                    })
+            }
+            closeupStates.append(state)
+        }
+        defer {
+            do {
+                let data = try JSONSerialization.data(withJSONObject: closeupStates, options: [.prettyPrinted, .sortedKeys])
+                let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+                attachment.name = "A1a-closeup-gate-memory-lifecycle"
+                attachment.lifetime = .keepAlways; add(attachment)
+            } catch { XCTFail("Could not retain actual closeup gate states: \(error)") }
+        }
+        try recordCloseupState("after-makeVM")
+        vm.scene.tablePreferences = .init(ghostBallStyle: .default,
+            values: [.trajectory: Double(TrajectoryDetail.full.rawValue), .separation: 0])
+        vm.setAimWheelDragging(true)
+        try recordCloseupState("after-wheel-begin")
+        vm.refreshShotAssistVisibility()
+        try recordCloseupState("after-initial-refresh")
+        // A discrete solve can clear the host snapshot while the gate retains its
+        // equal published value. A real direction change exercises the normal emit
+        // path; wait for that input's new completed result before measuring reuse.
+        let previousPresentationID = ObjectIdentifier(try XCTUnwrap(vm.solvedShot).presentation)
+        countDerivedWork(preparationPrefix) { vm.nudgeFreeAim(byDegrees: 0.01) }
+        try recordCloseupState("after-preparation-nudge")
+        try await ready {
+            guard !vm.isComputing, let solved = vm.solvedShot, let direction = vm.freeAimDir else { return false }
+            let currentAim = PositionPlayShotSolver.canvasDirection(fromScene: direction)
+            let solvedBoard = solved.before.onTable.mapValues { [$0.x.bitPattern, $0.y.bitPattern] }
+            let currentBoard = vm.currentSnapshot().onTable.mapValues { [$0.x.bitPattern, $0.y.bitPattern] }
+            return ObjectIdentifier(solved.presentation) != previousPresentationID
+                && solved.shot.targetKey == "" && solved.shot.pocket == ""
+                && solved.shot.velocity == vm.velocity && solved.shot.spinX == vm.spinX && solved.shot.spinY == vm.spinY
+                && solved.shot.freeAim?.x == currentAim.x && solved.shot.freeAim?.y == currentAim.y
+                && solvedBoard == currentBoard
+                && solved.prediction.feasible && solved.prediction.hasFinalTableState
+                && vm.livePreviewShot?.presentation === solved.presentation && vm.closeupSnapshot != nil
+        }
+        try recordCloseupState("prepared-new-current-result")
+        XCTAssertNotNil(vm.closeupSnapshot, "The actual free-aim closeup consumer must participate")
+        var solved = vm.solvedShot
+        let rawRoute = try XCTUnwrap(solved).prediction.cueRouteSections
+        weak var oldMemo = solved?.presentation
+        let beforeBoard = vm.currentSnapshot().onTable
+        let beforePurges = vm.entryTiming["derivedMemoryPurges", default: 0]
+        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+        try await ready { vm.entryTiming["derivedMemoryPurges", default: 0] > beforePurges }
+        XCTAssertTrue(vm.solvedShot?.presentation === solved?.presentation)
+        try recordCloseupState("after-memory-purge-before-measured-repaints")
+        let prefix = "A1a.purge." + UUID().uuidString
+        countDerivedWork(prefix) { vm.refreshShotAssistVisibility(); vm.refreshShotAssistVisibility() }
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".routeSegment"), try XCTUnwrap(solved).prediction.cuePath.count - 1)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".planarPoint"), rawRoute.solid.count + rawRoute.dashed.count)
+        XCTAssertEqual(vm.currentSnapshot().onTable.mapValues { [$0.x.bitPattern, $0.y.bitPattern] },
+                       beforeBoard.mapValues { [$0.x.bitPattern, $0.y.bitPattern] })
+        XCTAssertEqual(vm.closeupSnapshot?.cueSolidPath, rawRoute.solid.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.z)) })
+        try recordCloseupState("after-two-measured-repaints", workPrefix: prefix)
+        vm.previewSolveDelayForTesting = 0.15
+        vm.nudgeFreeAim(byDegrees: 0.1)
+        try await Task.sleep(for: .milliseconds(50))
+        vm.clearTable()
+        solved = nil
+        let deliveries = vm.entryTiming["livePreviewDeliveries", default: 0]
+        try await Task.sleep(for: .milliseconds(350))
+        XCTAssertNil(vm.solvedShot); XCTAssertNil(vm.livePreviewShot)
+        XCTAssertNil(vm.closeupSnapshot); XCTAssertNil(oldMemo)
+        XCTAssertEqual(vm.entryTiming["livePreviewDeliveries", default: 0], deliveries)
+        XCTAssertFalse(vm.isPlaying)
+        try recordCloseupState("after-clear-and-late-delivery-window")
+        #else
+        XCTFail("A1a work counts require the production DEBUG profiler")
+        #endif
+    }
+}

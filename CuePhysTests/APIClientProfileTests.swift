@@ -96,6 +96,78 @@ final class APIClientProfileTests: XCTestCase {
         }
     }
 
+    private final class ConcurrentRefreshProtocol: URLProtocol, @unchecked Sendable {
+        private static let lock = NSLock()
+        private static var originals: [ConcurrentRefreshProtocol] = []
+        private static var late = false
+        private static var rotations = 0
+        static func configure(late: Bool) {
+            lock.withLock { originals = []; rotations = 0; self.late = late }
+        }
+        static var refreshCount: Int { lock.withLock { rotations } }
+        override class func canInit(with request: URLRequest) -> Bool { true }
+        override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+        override func stopLoading() {}
+        override func startLoading() {
+            if request.url?.path == "/auth/refresh" {
+                Self.lock.withLock { Self.rotations += 1 }
+                respond(200, #"{"accessToken":"new-access","refreshToken":"new-refresh"}"#, delay: 0.2)
+            } else if request.value(forHTTPHeaderField: "Authorization") == "Bearer old-access" {
+                let pair = Self.lock.withLock { () -> ([ConcurrentRefreshProtocol], Bool) in
+                    Self.originals.append(self)
+                    return (Self.originals.count == 2 ? Self.originals : [], Self.late)
+                }
+                if pair.0.count == 2 {
+                    pair.0[0].respond(401, "{}", delay: 0)
+                    pair.0[1].respond(401, "{}", delay: pair.1 ? 0.5 : 0)
+                }
+            } else {
+                respond(200, "{}", delay: 0)
+            }
+        }
+        private func respond(_ status: Int, _ body: String, delay: TimeInterval) {
+            DispatchQueue.global().asyncAfter(deadline: .now() + delay) {
+                let response = HTTPURLResponse(url: self.request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
+                self.client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+                self.client?.urlProtocol(self, didLoad: Data(body.utf8))
+                self.client?.urlProtocolDidFinishLoading(self)
+            }
+        }
+    }
+
+    func testLogoutIncludesCurrentRefreshCredential() async throws {
+        tokenStore.save("device-refresh", for: .refreshToken)
+        StubURLProtocol.configure(.init(statusCode: 200, headers: [:], data: Data("{}".utf8)))
+        try await client.logout()
+        XCTAssertEqual(StubURLProtocol.requestSnapshot()?.httpMethod, "DELETE")
+        let data = try XCTUnwrap(StubURLProtocol.bodySnapshot())
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: String])
+        XCTAssertEqual(body["refreshToken"], "device-refresh")
+    }
+
+    func testConcurrent401RequestsShareOneRefresh() async throws {
+        try await checkConcurrentRefresh(late: false)
+    }
+
+    func testLate401ReusesCompletedRotation() async throws {
+        try await checkConcurrentRefresh(late: true)
+    }
+
+    private func checkConcurrentRefresh(late: Bool) async throws {
+        ConcurrentRefreshProtocol.configure(late: late)
+        tokenStore.save("old-access", for: .accessToken)
+        tokenStore.save("old-refresh", for: .refreshToken)
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ConcurrentRefreshProtocol.self]
+        let api = APIClient(baseURL: URL(string: "https://unit.test")!, session: URLSession(configuration: configuration),
+                            tokenStore: tokenStore, notificationCenter: notificationCenter)
+        async let first: EmptyResponse = api.request(Endpoint(.get, "/one"))
+        async let second: EmptyResponse = api.request(Endpoint(.get, "/two"))
+        _ = try await (first, second)
+        XCTAssertEqual(ConcurrentRefreshProtocol.refreshCount, 1)
+        XCTAssertEqual(tokenStore.load(.refreshToken), "new-refresh")
+    }
+
     private var client: APIClient!
     private var tokenStore: TestTokenStore!
     private var notificationCenter: NotificationCenter!
@@ -662,6 +734,22 @@ private final class TestTokenStore: APITokenStore, @unchecked Sendable {
 final class WeChatCallbackRoutingTests: XCTestCase {
     private let appID = "wx661c44520e8c8063"
     private let base = URL(string: "https://youbilliards.com/cuephys/wechat/")!
+
+    func testInstallationProbeReadsCurrentStateWithoutRegistrationOrAuthorization() {
+        var installed = false
+        let client = WeChatClient(transport: WeChatTransport(
+            register: { _, _ in XCTFail("Unexpected registration"); return false },
+            isInstalled: { installed },
+            send: { _, _ in XCTFail("Unexpected authorization") },
+            openURL: { _, _ in XCTFail("Unexpected callback"); return false },
+            openActivity: { _, _ in XCTFail("Unexpected callback"); return false }
+        ))
+        XCTAssertFalse(client.isInstalled)
+        installed = true
+        XCTAssertTrue(client.isInstalled)
+        installed = false
+        XCTAssertFalse(client.isInstalled)
+    }
 
     func testSwiftUIUniversalLinkReachesSDKWithUnmodifiedCallback() {
         let callback = URL(string: "https://youbilliards.com/cuephys/wechat/response?code=synthetic&state=fixture")!

@@ -50,7 +50,7 @@ final class TrainingMusicTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         let prefs = UserPreferences(defaults: defaults)
         XCTAssertFalse(prefs.backgroundMusicEnabled)
-        XCTAssertFalse(prefs.soundEffectsEnabled)
+        XCTAssertTrue(prefs.soundEffectsEnabled)
         prefs.backgroundMusicEnabled = false
         prefs.soundEffectsEnabled = true
         let restored = UserPreferences(defaults: defaults)

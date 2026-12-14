@@ -372,6 +372,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         restoringCameraDecision = true
         defer { restoringCameraDecision = false; resetTeachingCameraDecision() }
         guard !isPlaying, !snapshot.onTable.isEmpty else { return }
+        scene.cameraRig?.resetClothForNewBoard()
         scene.hideAllBalls()
         for (key, pt) in snapshot.onTable {
             place(key: key, normalized: pt)
@@ -1457,7 +1458,10 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         scene.hideCueStick()
         resetParamDisplay()
         refreshOverlays()
-        settleTeachingCamera(frameRecommendedTarget: selectedTargetKey != nil && selectedTargetKey != previousTarget)
+        let recommended = selectedTargetKey != nil && selectedTargetKey != previousTarget
+        let canFrame = scene.cameraRig?.observesCloth != true
+            || (automaticRecommendationEnabled && !scratched && selectedPocketIndex >= 0)
+        settleTeachingCamera(frameRecommendedTarget: recommended && canFrame)
 
         canUndoShot = lastShotContext != nil
         canPlayback = lastShotContext?.snapshot.prediction.recorder != nil
@@ -1475,6 +1479,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
 
     func clearTable() {
         guard !isPlaying else { return }
+        scene.cameraRig?.resetClothForNewBoard()
         scene.hideAllBalls()
         place(key: PositionPlayBall.cueKey, normalized: CanvasPoint(x: 0.3, y: 0.3), cuePose: .reseat)
         selectedTargetKey = nil

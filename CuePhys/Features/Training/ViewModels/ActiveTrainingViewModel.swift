@@ -337,7 +337,19 @@ final class ActiveTrainingViewModel: ObservableObject {
     @Published var trainingPhase: TrainingPhase = .active
     @Published var trainingNote: String = ""
     @Published var isEditingTrainingNote = false
-    @Published var saveError: String?
+    enum SaveFailure {
+        case message(CueLanguage.Key)
+        case underlying(String)
+
+        func text(in language: CueLanguage) -> String {
+            switch self {
+            case .message(let key): return language.text(key)
+            case .underlying(let description): return description
+            }
+        }
+    }
+    @Published var saveFailure: SaveFailure?
+    var saveError: String? { saveFailure?.text(in: .simplified) }
     @Published var didSaveSuccessfully: Bool = false
     @Published var showingOverview: Bool = true
 
@@ -372,11 +384,16 @@ final class ActiveTrainingViewModel: ObservableObject {
     private let liveActivityManager: any RestTimerLiveActivityManaging
     private let saveAction: @Sendable (ModelContext) throws -> Void
     private var trainingSaveInFlight = false
+    #if DEBUG && targetEnvironment(simulator)
+    private var didInjectSummaryFailure = false
+    #endif
 
     private var hasLoaded = false
     private var timerStartDate: Date?
     private var accumulatedBeforePause: Int = 0
     private var restEndDate: Date?
+    private var restLanguage = CueLanguage.simplified
+    private var restDrill: (id: String, original: String, planID: String?)?
     private var restAppActive = true
 
     var currentDrill: ActiveDrill? {
@@ -415,7 +432,9 @@ final class ActiveTrainingViewModel: ObservableObject {
     /// 重复型「球形 x/y · 第 m/n 杆」（一杆 = 一个位置）；
     /// 走位链「球形 x/y · 第 r 遍 · 第 k/n 杆」（整链第 r 遍，链内第 k 杆）；
     /// 单球形不显示「球形 x/y」。
-    var currentSetProgressText: String {
+    var currentSetProgressText: String { currentSetProgressText(language: .simplified) }
+
+    func currentSetProgressText(language: CueLanguage) -> String {
         guard currentDrillIndex < drills.count,
               currentDrillIndex < drillSetsData.count else { return "" }
         let sets = drillSetsData[currentDrillIndex]
@@ -430,19 +449,19 @@ final class ActiveTrainingViewModel: ObservableObject {
         var parts: [String] = []
         let key = formationKey(active)
         if multiFormation, let fi = formationKeys.firstIndex(of: key) {
-            parts.append("球形 \(fi + 1)/\(formationKeys.count)")
+            parts.append(language.progress(.layoutProgress, index: fi + 1, count: formationKeys.count))
         }
         let peers = sets.indices.filter { formationKey(sets[$0]) == key }
         let ordinal = (peers.firstIndex(of: activeIdx) ?? 0) + 1
 
         if mode == .sequence {
-            parts.append("第 \(ordinal) 遍")
+            parts.append(language.run(ordinal))
             let shotNumber = min(max(active.madeBalls + 1, 1), max(active.targetBalls, 1))
-            parts.append("第 \(shotNumber)/\(max(active.targetBalls, 1)) 杆")
+            parts.append(language.progress(.shotProgress, index: shotNumber, count: max(active.targetBalls, 1)))
             return parts.joined(separator: " · ")
         }
 
-        parts.append("第 \(ordinal)/\(peers.count) 杆")
+        parts.append(language.progress(.shotProgress, index: ordinal, count: peers.count))
         return parts.joined(separator: " · ")
     }
 
@@ -544,7 +563,7 @@ final class ActiveTrainingViewModel: ObservableObject {
     func loadDrills() async {
         guard !hasLoaded else { return }
         do { try access.require(mode) }
-        catch { saveError = error.localizedDescription; isLoading = false; return }
+        catch { saveFailure = .underlying(error.localizedDescription); isLoading = false; return }
         hasLoaded = true
         isLoading = true
         defer { isLoading = false }
@@ -693,7 +712,7 @@ final class ActiveTrainingViewModel: ObservableObject {
     /// A grant lives only in this running session. Persisted inProgress is not a grant.
     @discardableResult
     func authorizeDrill(at index: Int) -> Bool {
-        guard hasCurrentOwner else { saveError = "账号已切换，请重新开始训练"; return false }
+        guard hasCurrentOwner else { saveFailure = .message(.trainingOwnerRestart); return false }
         guard drills.indices.contains(index) else { return false }
         guard let blockID = scheduledDrillOwners[drills[index].id],
               let block = mode.scheduledBlocks.first(where: { $0.scheduleItemID == blockID }) else { return true }
@@ -702,7 +721,7 @@ final class ActiveTrainingViewModel: ObservableObject {
             try access.require(block)
             startedBlockIDs.insert(blockID)
             return true
-        } catch { saveError = error.localizedDescription; return false }
+        } catch { saveFailure = .underlying(error.localizedDescription); return false }
     }
 
     func hasStartedDrill(at index: Int) -> Bool {
@@ -728,9 +747,9 @@ final class ActiveTrainingViewModel: ObservableObject {
 
     func addDrill(_ content: DrillContent) {
         guard !drills.contains(where: { $0.drillId == content.id }) else { return }
-        guard hasCurrentOwner else { saveError = "账号已切换，请重新开始训练"; return }
+        guard hasCurrentOwner else { saveFailure = .message(.trainingOwnerRestart); return }
         do { try access.requireDrills([content.id]) }
-        catch { saveError = error.localizedDescription; return }
+        catch { saveFailure = .underlying(error.localizedDescription); return }
         let formations = Self.formationOptions(for: content.id)
         // 自由训练无计划 dose ⇒ 用内容推荐轮数逐球形展开（契约 §5.6 / §6.6）。
         let resolved = TrainingDoseResolver.resolve(content: content, formationOptions: formations)
@@ -999,9 +1018,19 @@ final class ActiveTrainingViewModel: ObservableObject {
         restEndDate = end
         refreshRestTimer(now: Date())
 
-        let drillName = currentDrill?.nameZh ?? "训练"
-        let state = RestTimerAttributes.ContentState(endDate: end, totalSeconds: restTotalSeconds)
-        liveActivityManager.startActivity(drillName: drillName, state: state)
+        // Preserve the drill that started this interval even when the user browses other drills.
+        restLanguage = .current
+        restDrill = currentDrill.map { drill in
+            let owner = scheduledDrillOwners[drill.id]
+            let official = mode.scheduledBlocks.first {
+                $0.scheduleItemID == owner && $0.sourceKind == TodayScheduleSourceKind.officialLesson
+            }
+            return (drill.drillId, drill.nameZh, official?.planID)
+        }
+        liveActivityManager.startActivity(
+            drillName: restDrill?.original ?? CueLanguage.simplified.text(.training),
+            state: restActivityState(end: end)
+        )
         liveActivityManager.setMusicResting(true)
         liveActivityManager.scheduleReminder(at: end, requestPermission: requestNotificationPermission)
 
@@ -1015,12 +1044,33 @@ final class ActiveTrainingViewModel: ObservableObject {
         restTimer = timer
     }
 
+    private func restActivityState(end: Date) -> RestTimerAttributes.ContentState {
+        let displayName: String?
+        if let restDrill {
+            let plan = CuePlanText.resolve(planID: restDrill.planID ?? "", language: restLanguage)
+            let localized = plan.drillName(id: restDrill.id, original: restDrill.original, language: restLanguage)
+            displayName = localized == restDrill.original ? nil : localized
+        } else {
+            displayName = restLanguage.text(.training)
+        }
+        return .init(endDate: end, totalSeconds: restTotalSeconds,
+                     languageCode: restLanguage.rawValue, displayDrillName: displayName)
+    }
+
+    func restLanguageChanged(_ language: CueLanguage) {
+        guard isRestTimerActive, let end = restEndDate, end > Date(), restLanguage != language else { return }
+        restLanguage = language
+        liveActivityManager.updateActivity(state: restActivityState(end: end))
+        liveActivityManager.refreshReminderLanguage(language)
+    }
+
     private func onRestComplete() {
         guard restCompletionTask == nil else { return }
         restTimer?.cancel()
         restTimer = nil
         liveActivityManager.endActivity()
         restEndDate = nil
+        restDrill = nil
         liveActivityManager.setMusicResting(false)
         liveActivityManager.cancelReminder()
         if restAppActive {
@@ -1057,6 +1107,7 @@ final class ActiveTrainingViewModel: ObservableObject {
         restSecondsRemaining = 0
         restTotalSeconds = 0
         restEndDate = nil
+        restDrill = nil
         lastRestCueSecond = nil
         guard hadRunningRest else { return }
         liveActivityManager.endActivity()
@@ -1099,7 +1150,7 @@ final class ActiveTrainingViewModel: ObservableObject {
         if restSecondsRemaining == 0 {
             onRestComplete()
         } else {
-            liveActivityManager.updateActivity(state: .init(endDate: updatedEnd, totalSeconds: restTotalSeconds))
+            liveActivityManager.updateActivity(state: restActivityState(end: updatedEnd))
             liveActivityManager.scheduleReminder(at: updatedEnd, requestPermission: false)
             refreshRestTimer(now: now)
         }
@@ -1225,12 +1276,12 @@ final class ActiveTrainingViewModel: ObservableObject {
 
     func saveTraining(context: ModelContext) async {
         if didSaveSuccessfully || trainingSaveInFlight { return }
-        guard hasCurrentOwner else { saveError = "账号已切换，不能保存到其他账号"; return }
+        guard hasCurrentOwner else { saveFailure = .message(.trainingOwnerSave); return }
         trainingSaveInFlight = true
         defer { trainingSaveInFlight = false }
-        saveError = nil
+        saveFailure = nil
         guard drills.count == drillSetsData.count else {
-            saveError = "训练内容尚未加载完成，请稍后重试"; return
+            saveFailure = .message(.trainingNotLoaded); return
         }
         let blocks = mode.scheduledBlocks
         let ranges: [[Int]] = blocks.count <= 1 ? [Array(drills.indices)] : blocks.map { block in
@@ -1249,7 +1300,7 @@ final class ActiveTrainingViewModel: ObservableObject {
         }
         guard recordedIndices.allSatisfy({ index in
             !blocks.indices.contains(index) || startedBlockIDs.contains(blocks[index].scheduleItemID)
-        }) else { saveError = "请先开始对应课程再保存"; return }
+        }) else { saveFailure = .message(.trainingNotStarted); return }
         var assignedMinutes = 0
         let totalWeight = recordedIndices.reduce(0) { $0 + ranges[$1].count }
         let records: [TrainingCompletionDraft.Record] = recordedIndices.map { index in
@@ -1277,7 +1328,21 @@ final class ActiveTrainingViewModel: ObservableObject {
         }
         let draft = TrainingCompletionDraft(owner: ownerKey, scheduledItemIDs: blocks.map(\.scheduleItemID),
             planID: mode.planId, note: trainingNote, records: records)
-        let persist = saveAction
+        let persist: @Sendable (ModelContext) throws -> Void
+        #if DEBUG && targetEnvironment(simulator)
+        // The language UI fixture exercises rollback at the actual transaction boundary.
+        let args = ProcessInfo.processInfo.arguments
+        if !didInjectSummaryFailure, args.contains("-v50.inMemoryStore"),
+           args.contains("-languagePilot.lesson"), args.contains("-languagePilot.failSummarySaveOnce"),
+           context.container.configurations.allSatisfy({ $0.isStoredInMemoryOnly }) {
+            didInjectSummaryFailure = true
+            persist = { _ in throw CocoaError(.fileWriteOutOfSpace) }
+        } else {
+            persist = saveAction
+        }
+        #else
+        persist = saveAction
+        #endif
         do {
             _ = try await TrainingForegroundWriter.perform(in: context.container, authorize: {
                 guard self.hasCurrentOwner else { throw CancellationError() }
@@ -1286,13 +1351,13 @@ final class ActiveTrainingViewModel: ObservableObject {
                 receipt.publish(in: context)
                 self.didSaveSuccessfully = true
             }, work: { writer in try draft.save(in: writer, persist: persist) })
-            if !hasCurrentOwner { saveError = "账号已切换，不能保存到其他账号" }
+            if !hasCurrentOwner { saveFailure = .message(.trainingOwnerSave) }
         } catch TrainingCompletionDraft.Failure.changedSchedule {
-            saveError = "今日安排已变更，请返回后重新进入"
+            saveFailure = .message(.trainingScheduleChanged)
         } catch is CancellationError {
-            saveError = "账号已切换，不能保存到其他账号"
+            saveFailure = .message(.trainingOwnerSave)
         } catch {
-            saveError = "训练记录保存失败，请确认设备存储空间充足后重试"
+            saveFailure = .message(.trainingSaveRetry)
         }
     }
 

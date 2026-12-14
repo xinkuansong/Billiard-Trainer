@@ -84,6 +84,7 @@ help:
 	@echo "  make open         用 Xcode 打开项目"
 	@echo "  make clean        清理 build/ 目录"
 	@echo "  make sim-test     从有上限的设备池独占借用模拟器并测试"
+	@echo "  make test-storekit  在隔离包/iOS17受管设备验证真实本地StoreKit交易（避开FB22237318）"
 	@echo "  make test-work-status / test-work-clean  查看本地测试保留项 / 重试完成项清理"
 	@echo "  make sim-inventory / sim-clean / sim-clean-apply  设备清单 / 回收预览 / 回收已释放临时设备"
 	@echo "  make dsym         从 Archive 提取 dSYM"
@@ -170,6 +171,12 @@ _sim-run:
 # ────────────────────────────────────────────
 # 单元测试
 # ────────────────────────────────────────────
+.PHONY: test-storekit
+# iOS 26.3 StoreKitTest fails to save its catalog (Apple FB22237318).
+# Keep the existing transaction assertions; use the verified iOS 17 fleet role.
+test-storekit:
+	@$(LOCAL_TEST_LIFECYCLE) run --task storekit-regression $(if $(strip $(TEST_KEEP_REASON)),--hold '$(TEST_KEEP_REASON)',) -- python3 "$(PROJECT_ROOT)/scripts/run_storekit_tests.py" --work '{work}' --evidence '{evidence}'
+
 .PHONY: test _test
 test:
 ifeq ($(TEST_ACTION),test)

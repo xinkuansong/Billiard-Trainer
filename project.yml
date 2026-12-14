@@ -39,6 +39,8 @@ settings:
     Debug:
       # 日常 Xcode Run 使用优化版；排查逐行调试问题时可临时覆盖为 -Onone。
       SWIFT_OPTIMIZATION_LEVEL: "-O"
+    Release:
+      EXCLUDED_SOURCE_FILE_NAMES: "$(inherited) CueLanguagePilot.json CuePlan-en.json CuePlan-zh-Hant.json CueDrill-*.json CueTutorialFigures.json"
 
 targets:
   CuePhys:
@@ -246,6 +248,7 @@ targets:
     platform: iOS
     deploymentTarget: "17.0"
     sources:
+      - path: CuePhys/Core/Localization
       - path: CuePhysLiveActivity
         excludes:
           - "**/.DS_Store"

@@ -75,6 +75,18 @@ class EventCache {
         }
     }
 
+    // Only reuse these within one search on the cache that assigned the IDs.
+    struct PairKey { fileprivate let value: Int64 }
+    struct CushionKeys { fileprivate let prefix: Int64 }
+
+    func pairKey(ballA: String, ballB: String) -> PairKey {
+        PairKey(value: makeBallBallKey(ballA: ballA, ballB: ballB))
+    }
+
+    func cushionKeys(for ball: String) -> CushionKeys {
+        CushionKeys(prefix: ballId(ball) << 8)
+    }
+
     // MARK: - Ball-Ball
 
     /// Invalidate both the positive and negative cache entries for a specific ball pair.
@@ -87,7 +99,11 @@ class EventCache {
     }
 
     func getBallBall(ballA: String, ballB: String, currentTime: Float) -> PhysicsEvent? {
-        let key = makeBallBallKey(ballA: ballA, ballB: ballB)
+        getBallBall(pair: pairKey(ballA: ballA, ballB: ballB), currentTime: currentTime)
+    }
+
+    func getBallBall(pair: PairKey, currentTime: Float) -> PhysicsEvent? {
+        let key = pair.value
         guard let cached = ballBallCache[key] else { return nil }
         let remaining = cached.event.time - (currentTime - cached.timeStamp)
         if remaining <= 0 { ballBallCache[key] = nil; return nil }
@@ -95,7 +111,11 @@ class EventCache {
     }
 
     func setBallBall(ballA: String, ballB: String, event: PhysicsEvent, currentTime: Float) {
-        let key = makeBallBallKey(ballA: ballA, ballB: ballB)
+        setBallBall(pair: pairKey(ballA: ballA, ballB: ballB), event: event, currentTime: currentTime)
+    }
+
+    func setBallBall(pair: PairKey, event: PhysicsEvent, currentTime: Float) {
+        let key = pair.value
         ballBallCache[key] = CachedEvent(event: event, timeStamp: currentTime)
         ballBallNoCollisionCache.removeValue(forKey: key)
     }
@@ -111,7 +131,13 @@ class EventCache {
     func isBallBallNoCollision(ballA: String, ballB: String,
                                stateA: BallMotionState, stateB: BallMotionState,
                                currentTime: Float) -> Bool {
-        guard let entry = ballBallNoCollisionCache[makeBallBallKey(ballA: ballA, ballB: ballB)] else { return false }
+        isBallBallNoCollision(pair: pairKey(ballA: ballA, ballB: ballB), stateA: stateA, stateB: stateB, currentTime: currentTime)
+    }
+
+    func isBallBallNoCollision(pair: PairKey,
+                               stateA: BallMotionState, stateB: BallMotionState,
+                               currentTime: Float) -> Bool {
+        guard let entry = ballBallNoCollisionCache[pair.value] else { return false }
         // If either ball is now in a different motion state, the cached result is stale.
         guard entry.stateA == stateA && entry.stateB == stateB else { return false }
         // For non-translating pairs (stationary/spinning) we use a generous TTL because
@@ -125,14 +151,24 @@ class EventCache {
     func setBallBallNoCollision(ballA: String, ballB: String,
                                 stateA: BallMotionState, stateB: BallMotionState,
                                 currentTime: Float) {
+        setBallBallNoCollision(pair: pairKey(ballA: ballA, ballB: ballB), stateA: stateA, stateB: stateB, currentTime: currentTime)
+    }
+
+    func setBallBallNoCollision(pair: PairKey,
+                                stateA: BallMotionState, stateB: BallMotionState,
+                                currentTime: Float) {
         let entry = NoCollisionEntry(stamp: currentTime, stateA: stateA, stateB: stateB)
-        ballBallNoCollisionCache[makeBallBallKey(ballA: ballA, ballB: ballB)] = entry
+        ballBallNoCollisionCache[pair.value] = entry
     }
 
     // MARK: - Ball-Cushion
 
     func getBallCushion(ball: String, cushionIndex: Int, currentTime: Float) -> PhysicsEvent? {
-        let key = makeBallCushionKey(ball: ball, cushionIndex: cushionIndex)
+        getBallCushion(keys: cushionKeys(for: ball), cushionIndex: cushionIndex, currentTime: currentTime)
+    }
+
+    func getBallCushion(keys: CushionKeys, cushionIndex: Int, currentTime: Float) -> PhysicsEvent? {
+        let key = keys.prefix | Int64(cushionIndex)
         guard let cached = ballCushionCache[key] else { return nil }
         let remaining = cached.event.time - (currentTime - cached.timeStamp)
         if remaining <= 0 { ballCushionCache[key] = nil; return nil }
@@ -140,7 +176,11 @@ class EventCache {
     }
 
     func setBallCushion(ball: String, cushionIndex: Int, event: PhysicsEvent, currentTime: Float) {
-        let key = makeBallCushionKey(ball: ball, cushionIndex: cushionIndex)
+        setBallCushion(keys: cushionKeys(for: ball), cushionIndex: cushionIndex, event: event, currentTime: currentTime)
+    }
+
+    func setBallCushion(keys: CushionKeys, cushionIndex: Int, event: PhysicsEvent, currentTime: Float) {
+        let key = keys.prefix | Int64(cushionIndex)
         ballCushionCache[key] = CachedEvent(event: event, timeStamp: currentTime)
         ballCushionNoCollisionCache.removeValue(forKey: key)
     }

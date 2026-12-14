@@ -169,6 +169,7 @@ struct BTTablePlanningControls {
     var isAnimating: Bool
     /// Spatial free practice permits camera observation while its balls move.
     var allowsObservationWhileAnimating = false
+    var allowsClothObservation = true
     var paletteEnabled: Bool
     var showsPlacementHint = true
     var allowsPocketSelection: Bool = true
@@ -541,7 +542,8 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
                 CGRect(x: side + windowControls.left, y: 0, width: 44, height: 44),
                 CGRect(x: side + windowControls.left + 32, y: (44 - titleSize.height) / 2, width: titleWidth, height: titleSize.height),
                 CGRect(x: size.width - side - windowControls.right - 44, y: 0, width: 44, height: 44), f.left, f.right],
-            capacityCount: planning?.maximumPaletteCount)
+            capacityCount: planning?.maximumPaletteCount,
+            padPerspective: showsPalette && UIDevice.current.userInterfaceIdiom == .pad && is3D && !vm.temporaryTopDownActive)
         let resolvedTitleWidth = BTTablePageTitleLayout.capacityWidth(titleLabel,
             maximumBallCount: planning?.maximumPaletteCount, legacyWidth: titleWidth,
             availableWidth: DailyLayoutMetrics.titleAvailableWidth(size: size, side: side,
@@ -715,7 +717,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             leading: f.left, trailing: f.right, defaultFits: f.fits && plan.fits,
             obstacles: plan.controlLayoutProtectionFrames(table: f.table),
             busy: controlLayoutBusy, editing: $editingControlLayout, rulerHeight: instruments.rulerLength,
-            primaryTitle: effectivePrimaryTitle, editorToolbarTop: f.table.minY)
+            primaryTitle: effectivePrimaryTitle, editorToolbarTop: plan.bottomY)
         .background {
             GeometryReader { viewport in
                 let fullFrame = viewport.frame(in: .global)
@@ -948,6 +950,13 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
         return items
     }
 
+    private var allowsClothObservation: Bool {
+        guard is3D, !editingControlLayout, menu == nil, !showAtlasCushions,
+              !vm.temporaryTopDownActive, !vm.isDragging, !layoutAimDragging,
+              planning?.allowsClothObservation != false, gridControls?.isBusy != true else { return false }
+        return planning?.isAnimating != true || (vm.isTeachingShotRolling && planning?.allowsObservationWhileAnimating == true)
+    }
+
     private var sceneFullscreen: some View {
         AngleSceneView(
             scene: vm.scene,
@@ -996,6 +1005,7 @@ struct BTTeachingTablePage<Host: TeachingTableHost, Title: View, Left: View, Sta
             onCameraObservationBegan: { vm.beginCameraObservation() },
             onCameraObservationEnded: { vm.endCameraObservation() },
             resolveP01AimPan: vm.isTeachingShotRolling ? nil : planning?.resolveP01AimPan,
+            onClothObservation: allowsClothObservation ? {} : nil,
             onTemporaryTopDownDismiss: { vm.endTemporaryTopDown() },
             topDownContentRevision: vm.topDownContentRevision,
             usesStandardTemporaryTable: planning != nil || vm.scene.cameraRig?.p01AnchoredTransitions == true

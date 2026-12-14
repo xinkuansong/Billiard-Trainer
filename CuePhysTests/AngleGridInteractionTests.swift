@@ -429,3 +429,139 @@ final class AngleMultiTargetTests: XCTestCase {
         XCTAssertTrue(restored.scene.additionalTargetDiagrams.isEmpty)
     }
 }
+
+@MainActor
+final class AngleCushionFeasibilityTests: XCTestCase {
+    private let r = AngleSceneCalculator.ballRadius
+    private let reason = "库边阻挡，无法直接瞄准该袋"
+
+    private func model(multiple: Bool = false, sx: Float = 1, sz: Float = 1) throws -> AngleDynamicViewModel {
+        let domain = "AngleCushionFeasibilityTests." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: domain))
+        addTeardownBlock { defaults.removePersistentDomain(forName: domain) }
+        let vm = AngleDynamicViewModel(displayDefaults: defaults)
+        vm.setupScene(); vm.finishGridRestoration()
+        func point(_ x: Float, _ z: Float) -> CanvasPoint {
+            let p = AngleSceneCalculator.sceneToNormalized(position: .init(sx*x, 0, sz*z))
+            return .init(x: Double(p.x), y: Double(p.y))
+        }
+        let pocket = sx > 0 ? (sz > 0 ? 1 : 3) : (sz > 0 ? 0 : 2)
+        var balls = ["cueBall": point(-0.9525, 0.15875), "_6": point(0.47625, 0.635-r)]
+        if multiple { balls["_8"] = point(0.47625, 0) }
+        try vm.restoreSavedBoard(.init(board: .init(onTable: balls), target: "_6",
+            pockets: multiple ? ["_6": pocket, "_8": pocket] : ["_6": pocket]))
+        vm.showsAimLine = true; vm.showsPotLine = true; vm.showsAngle = true
+        vm.applyGhostBallStyle(.init(ring: true, sphere: true))
+        vm.showsAimPipe = true; vm.showsPotPipe = true
+        vm.setMultipleTargetsEnabled(multiple)
+        vm.updateCalculations()
+        addTeardownBlock { @MainActor in vm.suspendTeachingActivity() }
+        return vm
+    }
+
+    private func assertHidden(_ scene: AngleTrainingScene, file: StaticString = #filePath, line: UInt = #line) throws {
+        func hidden(_ node: SCNNode) -> Bool {
+            node.isHidden || (node.parent.map { hidden($0) } ?? false)
+        }
+        for node in [scene.strikeLineNode, scene.pocketLineNode, scene.ghostBallNode,
+                     scene.ghostSphereNode, scene.angleArcNode] {
+            XCTAssertTrue(hidden(try XCTUnwrap(node)), file: file, line: line)
+        }
+        XCTAssertTrue(scene.ghostRingNodes.allSatisfy { hidden($0) }, file: file, line: line)
+        XCTAssertNil(scene.diagramLabelGeometry, "No geometry is available to the label renderer", file: file, line: line)
+    }
+
+    func testSingleTargetOnRailRejectsGhostAndRestoresAfterMovingInward() throws {
+        let vm = try model()
+        XCTAssertLessThan(vm.cutAngleDegrees, 89, "The cut-angle gate alone must accept this regression fixture")
+        XCTAssertFalse(vm.isFeasible); XCTAssertFalse(vm.showsFeasibleMetrics)
+        XCTAssertEqual(vm.infeasibleReason, reason)
+        try assertHidden(vm.scene)
+        let target = try XCTUnwrap(vm.targetNode)
+        vm.dragBegan(node: target)
+        vm.dragMoved(node: target, worldPosition: .init(0.47625, target.position.y, 0.47625))
+        vm.dragEnded(node: target)
+        XCTAssertEqual(vm.selectedPocketIndex, 1, "Do not replace a manual pocket to conceal infeasibility")
+        XCTAssertTrue(vm.isFeasible); XCTAssertTrue(vm.showsFeasibleMetrics)
+        XCTAssertEqual(vm.infeasibleReason, "")
+        XCTAssertFalse(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)
+        XCTAssertFalse(try XCTUnwrap(vm.scene.angleArcNode).isHidden)
+    }
+
+    func testRailRegressionMirrorsAcrossBothAxes() throws {
+        for sx: Float in [-1, 1] { for sz: Float in [-1, 1] {
+            let vm = try model(sx: sx, sz: sz)
+            XCTAssertLessThan(vm.cutAngleDegrees, 89)
+            XCTAssertFalse(vm.isFeasible, "mirror \(sx),\(sz)")
+            XCTAssertEqual(vm.infeasibleReason, reason)
+            try assertHidden(vm.scene)
+        } }
+    }
+
+    func testMultiTargetRejectsOnlyBlockedBallAcrossSelectionModesAndRecovery() throws {
+        let vm = try model(multiple: true)
+        XCTAssertEqual(vm.targetReadings.count, 2)
+        XCTAssertFalse(try XCTUnwrap(vm.targetReadings.first { $0.key == "_6" }).feasible)
+        XCTAssertTrue(try XCTUnwrap(vm.targetReadings.first { $0.key == "_8" }).feasible)
+        XCTAssertNotNil(vm.scene.additionalTargetDiagrams["_8"])
+        try assertHidden(vm.scene)
+        vm.selectTarget(key: "_8")
+        XCTAssertTrue(vm.isFeasible); XCTAssertTrue(vm.showsFeasibleMetrics)
+        XCTAssertNil(vm.scene.additionalTargetDiagrams["_6"])
+        let root = try XCTUnwrap(vm.scene.rootNode.childNode(withName: "angleDynamic.target._6", recursively: false))
+        XCTAssertTrue(root.isHidden)
+        vm.showsAimPipe = false; vm.showsAimPipe = true
+        vm.applyGhostBallStyle(.init(ring: true, sphere: true))
+        XCTAssertTrue(root.isHidden, "Display settings must not revive an invalid comparison")
+        vm.selectTarget(key: "_6")
+        vm.setMultipleTargetsEnabled(false)
+        XCTAssertFalse(vm.isFeasible); XCTAssertFalse(vm.showsFeasibleMetrics)
+        try assertHidden(vm.scene)
+        vm.setMultipleTargetsEnabled(true)
+        vm.suspendTeachingActivity(); vm.resumeTeachingActivity()
+        XCTAssertFalse(vm.isFeasible); try assertHidden(vm.scene)
+        let target = try XCTUnwrap(vm.targetNode)
+        vm.dragBegan(node: target)
+        vm.dragMoved(node: target, worldPosition: .init(0.47625, target.position.y, 0.47625))
+        vm.dragEnded(node: target)
+        XCTAssertTrue(vm.targetReadings.allSatisfy(\.feasible))
+        XCTAssertTrue(vm.showsFeasibleMetrics)
+        XCTAssertNotNil(vm.scene.additionalTargetDiagrams["_8"])
+    }
+
+    func testAllFourStraightRailsAllowTangencyAndRejectFullBallPenetration() {
+        for sign: Float in [-1, 1] {
+            for inset: Float in [-0.0001, 0, 0.0001] {
+                let z = sign * (0.635-r-inset)
+                XCTAssertEqual(AngleSceneCalculator.isCuePathBlockedByCushion(
+                    from: .init(0.2, 0, z), to: .init(0.8, 0, z)), inset < 0)
+                let x = sign * (1.27-r-inset)
+                XCTAssertEqual(AngleSceneCalculator.isCuePathBlockedByCushion(
+                    from: .init(x, 0, -0.2), to: .init(x, 0, 0.2)), inset < 0)
+            }
+        }
+    }
+
+    func testGhostCenterInsideClothCanStillIntersectCushion() {
+        XCTAssertTrue(AngleSceneCalculator.isCuePathBlockedByCushion(
+            from: .init(-0.8, 0, 0), to: .init(0.4, 0, 0.635-r/2)))
+    }
+
+    func testIncomingSegmentCannotCrossCushionEvenWhenEndpointsAreClear() {
+        let start = SCNVector3(0.4, 0, 0.4), end = SCNVector3(0.4, 0, 0.75)
+        XCTAssertFalse(AngleSceneCalculator.isCuePathBlockedByCushion(from: start, to: start))
+        XCTAssertFalse(AngleSceneCalculator.isCuePathBlockedByCushion(from: end, to: end))
+        XCTAssertTrue(AngleSceneCalculator.isCuePathBlockedByCushion(from: start, to: end))
+    }
+
+    func testPocketOpeningIsNotAnInfiniteRailAndJawArcStillBlocks() throws {
+        XCTAssertFalse(AngleSceneCalculator.isCuePathBlockedByCushion(
+            from: .init(0, 0, 0.4), to: .init(0, 0, 0.65)), "The middle opening must not be sealed by a rectangular clamp")
+        let table = TableGeometry.chineseEightBallCuePhys(surfaceY: 0)
+        let arc = try XCTUnwrap(table.circularCushions.first)
+        let angle = (arc.startAngle + arc.endAngle) / 2
+        let p = SCNVector3(arc.center.x + (arc.radius+r-0.001)*cos(angle), 0,
+                           arc.center.z + (arc.radius+r-0.001)*sin(angle))
+        XCTAssertTrue(AngleSceneCalculator.isCuePathBlockedByCushion(from: p, to: p), "Actual jaw arc clearance includes the ball radius")
+    }
+}

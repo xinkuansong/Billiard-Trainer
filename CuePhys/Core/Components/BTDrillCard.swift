@@ -305,6 +305,7 @@ private let previewPremium = DrillContent(
 
 /// Template metadata wraps as a group instead of shrinking card titles or badge text.
 struct BTTemplateStatusRow: View {
+    @Environment(\.cueLanguage) private var language
     let isScheduled: Bool
     let practiceCount: Int
 
@@ -323,11 +324,11 @@ struct BTTemplateStatusRow: View {
     }
 
     private var scheduledBadge: some View {
-        badge("已在今日安排", icon: BTIcon.checkmarkCircle)
+        badge(language.text(.homeTemplateScheduled), icon: BTIcon.checkmarkCircle)
     }
 
     private var countLabel: some View {
-        badge("已练 \(practiceCount) 次", icon: "chart.bar.fill")
+        badge(language.practiceCountLabel(practiceCount), icon: "chart.bar.fill")
             .monospacedDigit()
     }
 
@@ -347,6 +348,7 @@ struct BTTemplateStatusRow: View {
 
 /// Shared template shelf card. The menu only reserves space beside the title.
 struct BTTemplateCard<Management: View>: View {
+    @Environment(\.cueLanguage) private var language
     let planID: UUID
     let issueNumber: Int
     let title: String
@@ -364,7 +366,7 @@ struct BTTemplateCard<Management: View>: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("编辑模版，\(title)")
+            .accessibilityLabel(editLabel)
             .accessibilityIdentifier("\(editIdentifier).cover")
 
             VStack(alignment: .leading, spacing: 0) {
@@ -392,13 +394,26 @@ struct BTTemplateCard<Management: View>: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("编辑模版，\(title)，\(actionNames.joined(separator: "、"))\(practiceCount > 0 ? "，已练 \(practiceCount) 次" : "")")
+                .accessibilityLabel(detailLabel)
                 .accessibilityIdentifier(editIdentifier)
             }
         }
         .padding(Spacing.md)
         .background(Color.btBGSecondary)
         .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
+    }
+
+    private var editLabel: String {
+        language.text(.homeEditTemplate).replacingOccurrences(of: "{title}", with: title)
+    }
+
+    private var detailLabel: String {
+        let separator = language == .english ? ", " : "，"
+        let actions = actionNames.isEmpty ? language.text(.homeTemplateEmpty)
+            : actionNames.joined(separator: language == .english ? ", " : "、")
+        var parts = [editLabel, actions]
+        if practiceCount > 0 { parts.append(language.practiceCountLabel(practiceCount)) }
+        return parts.joined(separator: separator)
     }
 
     private var actionColumns: some View {
@@ -431,10 +446,10 @@ struct BTTemplateCard<Management: View>: View {
                             .truncationMode(.tail)
                             .accessibilityIdentifier("\(editIdentifier).action.\(index)")
                     } else if actionNames.isEmpty && index == 0 {
-                        Text("暂无训练动作")
+                        Text(language.text(.homeTemplateEmpty))
                     }
                 }
-                .accessibilityLabel(hasAction ? actionNames[index] : "")
+                .accessibilityLabel(hasAction ? actionNames[index] : language.text(.homeTemplateEmpty))
                 .accessibilityHidden(!hasAction && !(actionNames.isEmpty && index == 0))
         }
     }

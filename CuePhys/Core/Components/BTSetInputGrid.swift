@@ -98,6 +98,116 @@ func formationDisplayLabel(
     return DrillFormationOption(token: "", name: name).shortLabel
 }
 
+// MARK: - Score grid display text
+
+/// Display only. Keep shot positions, section ordinals and persistent set IDs distinct.
+struct CueGridText {
+    let language: CueLanguage
+
+    func localized(_ simplified: String, _ traditional: String, _ english: String) -> String {
+        switch language {
+        case .simplified: simplified
+        case .traditional: traditional
+        case .english: english
+        }
+    }
+
+    var made: String { localized("进球", "進球", "Made") }
+    var total: String { localized("总球", "總球", "Total") }
+    var formation: String { localized("球形", "球形", "Layout") }
+    var time: String { localized("时间", "時間", "Time") }
+    var rate: String { localized("成功率", "成功率", "Success rate") }
+    var add: String { localized("添加一组", "新增一組", "Add a set") }
+    var more: String { localized("更多操作", "更多操作", "More actions") }
+    var hideKeyboard: String { localized("收起键盘", "收起鍵盤", "Hide keyboard") }
+    var confirmSetHint: String {
+        localized("确认成绩并完成本组", "確認成績並完成本組", "Confirms the score and completes this set.")
+    }
+    var deleteKey: String { localized("删除", "刪除", "Delete") }
+
+    enum Column: Equatable {
+        case shot, run, set, mixed
+
+        init(mode: DrillContent.DoseMode?) {
+            switch mode {
+            case .repetition: self = .shot
+            case .sequence: self = .run
+            case .none: self = .set
+            }
+        }
+
+        init(sets: [DrillSetData]) {
+            guard let first = sets.first else { self = .set; return }
+            self = sets.allSatisfy { $0.mode == first.mode } ? Column(mode: first.mode) : .mixed
+        }
+
+        var title: String {
+            switch self {
+            case .shot: "Shot"
+            case .run: "Run"
+            case .set: "Set"
+            case .mixed: "#"
+            }
+        }
+    }
+
+    func heading(_ column: Column) -> String {
+        localized("组", "組", column.title)
+    }
+
+    func shot(_ number: Int) -> String {
+        localized("杆\(number)", "桿\(number)", "Shot \(number)")
+    }
+
+    func setName(_ id: Int) -> String {
+        localized("第\(id)组", "第\(id)組", "Set \(id)")
+    }
+
+    func fieldName(_ id: Int, title: String) -> String {
+        setName(id) + (language == .english ? ", " : "") + title
+    }
+
+    func fieldName(_ row: Row, title: String) -> String {
+        row.name + (language == .english ? ", " : "") + title
+    }
+
+    struct Row {
+        let unit: String?
+        let number: String
+        let name: String
+    }
+
+    func row(_ set: DrillSetData, ordinal: Int, column: Column) -> Row {
+        let index: Int
+        let name: String
+        switch set.mode {
+        case .repetition:
+            index = set.shotIndex ?? ordinal
+            name = shot(index)
+        case .sequence:
+            index = ordinal
+            name = localized("遍\(index)", "遍\(index)", "Run \(index)")
+        case .none:
+            index = set.id
+            name = setName(index)
+        }
+        let unit = language == .english && column == .mixed ? Column(mode: set.mode).title : nil
+        return Row(unit: unit, number: String(index), name: name)
+    }
+
+    func score(_ set: DrillSetData, row: Row) -> String {
+        let score = "\(set.madeBalls)/\(set.targetBalls)"
+        let unit = set.targetBalls == 1 ? "shot" : "shots"
+        return localized("\(row.name), \(score)球", "\(row.name), \(score)球", "\(row.name), \(score) \(unit)")
+    }
+
+    func formationLabel(_ set: DrillSetData, name: String?) -> String {
+        let value = name ?? localized("未选择", "未選擇", "Not selected")
+        let preset = set.isFormationLocked ? localized("（预设）", "（預設）", " (preset)") : ""
+        return setName(set.id) + localized("球形：", "球形：", ", layout: ") + value + preset
+    }
+}
+
 // MARK: - BTSetInputGrid
 
 struct BTSetInputGrid: View {
@@ -116,6 +226,11 @@ struct BTSetInputGrid: View {
     var addSetChoices: [DrillAddSetChoice] = []
     /// (choice, shotIndex)：重复型带选中的杆号；走位链 / 无模式为 nil。
     var onAddSetChoice: ((DrillAddSetChoice, Int?) -> Void)? = nil
+
+    @Environment(\.cueLanguage) private var language
+    private var copy: CueGridText { CueGridText(language: language) }
+
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var activeIndex: Int? {
         sets.firstIndex(where: { !$0.isCompleted })
@@ -157,16 +272,6 @@ struct BTSetInputGrid: View {
         return sections
     }
 
-    /// 模式感知行标签：重复型「杆N」优先取组自带 `shotIndex`（真实杆位，手动加组
-    /// 可指定），缺失回落分节内序号；走位链「遍N」= 整链第 N 遍；无模式回落纯组号。
-    private func rowLabel(for set: DrillSetData, ordinal: Int) -> String? {
-        switch set.mode {
-        case .repetition: return "杆\(set.shotIndex ?? ordinal)"
-        case .sequence: return "遍\(ordinal)"
-        case .none: return nil
-        }
-    }
-
     private func sectionTitle(token: String, name: String?, ordinal: Int) -> String {
         // 序号制映射名优先（token 命中选项）；旧快照回落落库原始名。
         if let mapped = formationDisplayLabel(token: token.isEmpty ? nil : token,
@@ -174,13 +279,26 @@ struct BTSetInputGrid: View {
             return mapped
         }
         if let name, !name.isEmpty { return name }
-        return "球形\(ordinal)"
+        return copy.localized("球形\(ordinal)", "球形\(ordinal)", "Layout \(ordinal)")
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            Divider().foregroundStyle(.btSeparator)
+        if typeSize.isAccessibilitySize {
+            // A container identifier propagates to its children on older iOS.
+            // Leave each card's fields and actions independently addressable.
+            grid
+        } else {
+            grid.accessibilityIdentifier("setInputGrid")
+        }
+    }
+
+    private var grid: some View {
+        let column = CueGridText.Column(sets: sets)
+        return VStack(spacing: 0) {
+            if !typeSize.isAccessibilitySize {
+                header(column)
+                Divider().foregroundStyle(.btSeparator)
+            }
 
             if sets.isEmpty {
                 emptyState
@@ -194,7 +312,7 @@ struct BTSetInputGrid: View {
                             SetRow(
                                 setData: $sets[index],
                                 rowState: rowState(for: index),
-                                rowLabel: rowLabel(for: sets[index], ordinal: ordinal + 1),
+                                row: copy.row(sets[index], ordinal: ordinal + 1, column: column),
                                 showSetTimer: showSetTimer,
                                 showSuccessRate: showSuccessRate,
                                 formationOptions: formationOptions,
@@ -215,8 +333,6 @@ struct BTSetInputGrid: View {
         }
         .background(Color.btBGSecondary)
         .clipShape(RoundedRectangle(cornerRadius: BTRadius.md))
-        .accessibilityIdentifier("setInputGrid")
-
     }
 
     private func formationSectionHeader(_ title: String) -> some View {
@@ -225,7 +341,8 @@ struct BTSetInputGrid: View {
                 .font(.btCaption2)
                 .foregroundStyle(.btPrimary)
             Text(title)
-                .font(.btCaption)
+                .font(typeSize.isAccessibilitySize ? .caption : .btCaption)
+                .fixedSize(horizontal: false, vertical: true)
                 .fontWeight(.semibold)
                 .foregroundStyle(.btText)
             Spacer()
@@ -236,40 +353,44 @@ struct BTSetInputGrid: View {
         .background(Color.btPrimaryMuted)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("formationSectionHeader")
-        .accessibilityLabel("分节 \(title)")
+        .accessibilityLabel(copy.localized("分节 \(title)", "分節 \(title)", "Section \(title)"))
     }
 
     // MARK: - Header
 
-    private var header: some View {
+    private func header(_ column: CueGridText.Column) -> some View {
         HStack(spacing: 0) {
-            Text("组")
+            Text(copy.heading(column))
                 .frame(width: 32)
-            Text("进球")
+            Text(copy.made)
                 .frame(maxWidth: .infinity)
-            Text("总球")
+            Text(copy.total)
                 .frame(maxWidth: .infinity)
             if !formationOptions.isEmpty {
                 // 与列内容（左对齐的球形名）同一起点。
-                Text("球形")
+                Text(copy.formation)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if showSetTimer {
-                Text("时间")
+                Text(copy.time)
                     .frame(maxWidth: .infinity)
             }
             if showSuccessRate {
-                Text("成功率")
+                Text(copy.rate)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
             }
             Image(systemName: "checkmark")
-                .frame(width: 44)
+                .frame(width: 48)
+                .accessibilityHidden(true)
             Image(systemName: "ellipsis")
                 .frame(width: 44)
+                .accessibilityHidden(true)
         }
         .font(.btCaption)
         .foregroundStyle(.btTextSecondary)
-        .frame(height: 36)
+        .frame(minHeight: 36)
         .padding(.horizontal, Spacing.sm)
     }
 
@@ -281,8 +402,9 @@ struct BTSetInputGrid: View {
                 .font(.btStatNumber)
                 .fontWeight(.regular)
                 .foregroundStyle(.btTextTertiary)
-            Text("还没有组数")
-                .font(.btFootnote)
+            Text(copy.localized("还没有组数", "尚無組數", "No sets yet"))
+                .font(typeSize.isAccessibilitySize ? .footnote : .btFootnote)
+                .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(.btTextSecondary)
         }
         .frame(maxWidth: .infinity)
@@ -306,7 +428,7 @@ struct BTSetInputGrid: View {
                 if addSetChoices.count == 1, let only = addSetChoices.first {
                     // 单球形重复型：杆号直接平铺，不多包一层球形子菜单。
                     ForEach(1...max(1, only.shotCount), id: \.self) { shot in
-                        Button("杆\(shot)") {
+                        Button(copy.shot(shot)) {
                             onAddSetChoice?(only, shot)
                         }
                     }
@@ -319,7 +441,7 @@ struct BTSetInputGrid: View {
                 addButtonLabel
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("添加一组")
+            .accessibilityLabel(copy.add)
         } else {
             Button {
                 // 单一无杆数维度的选项（如单球形走位链）直接落该选项，保留球形快照。
@@ -332,19 +454,20 @@ struct BTSetInputGrid: View {
                 addButtonLabel
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("添加一组")
+            .accessibilityLabel(copy.add)
         }
     }
 
     private var addButtonLabel: some View {
         HStack(spacing: Spacing.xs) {
             Image(systemName: "plus")
-            Text("添加一组")
+            Text(copy.add)
         }
-        .font(.btCallout)
+        .font(typeSize.isAccessibilitySize ? .callout : .btCallout)
         .foregroundStyle(.btPrimary)
-        .frame(maxWidth: .infinity)
-        .frame(height: 44)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .padding(.vertical, typeSize.isAccessibilitySize ? Spacing.sm : 0)
         .contentShape(Rectangle())
     }
 
@@ -352,10 +475,12 @@ struct BTSetInputGrid: View {
     /// 走位链一组 = 整链一遍，直接一项。
     @ViewBuilder
     private func addMenuEntry(for choice: DrillAddSetChoice) -> some View {
+        let label = choice.name == nil && choice.displayName == nil
+            ? copy.localized("本球形", "此球形", "This layout") : choice.menuLabel
         if choice.mode == .repetition, choice.shotCount > 1 {
-            Menu(choice.menuLabel) {
+            Menu(label) {
                 ForEach(1...choice.shotCount, id: \.self) { shot in
-                    Button("杆\(shot)") {
+                    Button(copy.shot(shot)) {
                         onAddSetChoice?(choice, shot)
                     }
                 }
@@ -365,9 +490,9 @@ struct BTSetInputGrid: View {
                 onAddSetChoice?(choice, choice.mode == .repetition ? 1 : nil)
             } label: {
                 if choice.mode == .sequence {
-                    Text("\(choice.menuLabel) · 整链一遍")
+                    Text(copy.localized("\(label) · 整链一遍", "\(label) · 完整練習一遍", "\(label) · One full run"))
                 } else {
-                    Text(choice.menuLabel)
+                    Text(label)
                 }
             }
         }
@@ -391,15 +516,18 @@ struct BTSetInputGrid: View {
 private struct SetRow: View {
     @Binding var setData: DrillSetData
     let rowState: BTSetInputGrid.RowState
-    /// 模式感知标签（「杆N」/「遍N」）；nil 回落纯组号。
-    var rowLabel: String? = nil
+    let row: CueGridText.Row
     let showSetTimer: Bool
     let showSuccessRate: Bool
     let formationOptions: [DrillFormationOption]
     let onComplete: () -> Void
     var onDelete: (() -> Void)? = nil
 
+    @Environment(\.cueLanguage) private var language
+    private var copy: CueGridText { CueGridText(language: language) }
+
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var madeBallsText: Binding<String> {
         Binding(
@@ -426,6 +554,30 @@ private struct SetRow: View {
     }
 
     var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                scoreCard
+            } else {
+                compactRow
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(rowAccessibilityLabel)
+                    .accessibilityIdentifier("setInputRow.\(setData.id)")
+            }
+        }
+        .background(rowState == .completed ? Color.btPrimary.opacity(0.06) : Color.clear)
+        .overlay(alignment: .leading) {
+            if rowState == .active {
+                Rectangle()
+                    .fill(Color.btPrimary)
+                    .frame(width: 4)
+            }
+        }
+        // F-AT-02: animate completed fill + active bar (driven by ViewModel withAnimation)
+        .animation(BTMotion.easeFast, value: setData.isCompleted)
+        .animation(BTMotion.easeFast, value: rowState)
+    }
+
+    private var compactRow: some View {
         HStack(spacing: 0) {
             setNumberColumn
             madeBallsColumn
@@ -442,59 +594,138 @@ private struct SetRow: View {
             checkColumn
             menuColumn
         }
-        .frame(height: 48)
+        .frame(minHeight: 48)
         .padding(.horizontal, Spacing.sm)
-        .background(rowState == .completed ? Color.btPrimary.opacity(0.06) : Color.clear)
-        .overlay(alignment: .leading) {
-            if rowState == .active {
-                Rectangle()
-                    .fill(Color.btPrimary)
-                    .frame(width: 4)
+    }
+
+    /// Each accessible-size row owns its labels. Keep the real inputs, their
+    /// validation and keyboard, and the section's shot/run numbering.
+    private var scoreCard: some View {
+        VStack(alignment: .leading, spacing: Spacing.sm) {
+            if setData.isWarmup {
+                Text(copy.localized("热身", "熱身", "Warm-up"))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.btWarning)
+                    .accessibilityHidden(true)
+            }
+            HStack(spacing: Spacing.xs) {
+                Text(row.name)
+                    .font(.headline)
+                    .foregroundStyle(.btText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(rowAccessibilityLabel)
+                    .accessibilityIdentifier("setInputRow.\(setData.id)")
+                Spacer(minLength: 0)
+                checkColumn
+                    .accessibilityIdentifier("setInputComplete.\(setData.id)")
+                if onDelete != nil {
+                    menuColumn
+                        .accessibilityIdentifier("setInputMenu.\(setData.id)")
+                }
+            }
+
+            HStack(alignment: .top, spacing: Spacing.md) {
+                scoreField(made: true)
+                scoreField(made: false)
+            }
+            if !formationOptions.isEmpty {
+                formationColumn
+            }
+            if showSetTimer {
+                metric(copy.time) { timerColumn }
+            }
+            if showSuccessRate {
+                metric(copy.rate) { successRateColumn }
             }
         }
-        // F-AT-02: animate completed fill + active bar (driven by ViewModel withAnimation)
-        .animation(BTMotion.easeFast, value: setData.isCompleted)
-        .animation(BTMotion.easeFast, value: rowState)
+        .padding(Spacing.md)
+        .accessibilityElement(children: .contain)
+    }
+
+    private func scoreField(made: Bool) -> some View {
+        let title = made ? copy.made : copy.total
+        let color: Color = made ? .btText : .btTextSecondary
+        return VStack(spacing: Spacing.xs) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.btTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(true)
+            if setData.isCompleted {
+                Text(verbatim: String(made ? setData.madeBalls : setData.targetBalls))
+                    .font(.headline)
+                    .foregroundStyle(color)
+                    .accessibilityHidden(true) // Header speaks both values.
+            } else {
+                SetNumberField(text: made ? madeBallsText : targetBallsText,
+                               placeholder: made ? "-" : "",
+                               textStyle: .headline, color: color,
+                               accessibilityLabel: copy.fieldName(row, title: title),
+                               identifier: made ? "setInputMade.\(setData.id)" : "setInputTotal.\(setData.id)",
+                               onConfirm: confirmSetInput)
+                    .background(inputCellFill, in: RoundedRectangle(cornerRadius: BTRadius.xs))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: BTRadius.xs)
+                            .stroke(made ? borderColor : .btSeparator,
+                                    lineWidth: made && rowState == .active ? 1.5 : 1)
+                            .allowsHitTesting(false)
+                    }
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func metric(_ title: String, @ViewBuilder value: () -> some View) -> some View {
+        HStack(spacing: Spacing.sm) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.btTextSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            value().fixedSize()
+        }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(rowAccessibilityLabel)
     }
 
     /// 锁定球形的组：球形列是静态文本，会被本覆盖标签吞掉，故并入行标签
     /// （可选球形的组仍由 `BTFormationMenu` 自带「第N组球形：…」按钮元素）。
     private var rowAccessibilityLabel: String {
-        var label = "\(rowLabel ?? "第\(setData.id)组"), \(setData.madeBalls)/\(setData.targetBalls)球"
+        var label = copy.score(setData, row: row)
+        if setData.isWarmup { label += copy.localized(", 热身", ", 熱身", ", warm-up") }
         if setData.isFormationLocked,
            let mapped = formationDisplayLabel(token: setData.formationToken,
                                               name: setData.formationName,
                                               options: formationOptions) {
-            label += ", 球形：\(mapped)"
+            label += copy.localized(", 球形：", ", 球形：", ", layout: ") + mapped
         }
         return label
     }
 
     private var setNumberColumn: some View {
-        Group {
+        VStack(spacing: 0) {
             if setData.isWarmup {
-                Text("热")
+                Text(copy.localized("热", "熱", "WU"))
                     .font(.btCaption2)
                     .fontWeight(.black)
                     .foregroundStyle(.white)
                     .frame(width: 24, height: 24)
                     .background(Color.btWarning)
                     .clipShape(RoundedRectangle(cornerRadius: BTRadius.xxs))
-            } else if let rowLabel {
-                Text(rowLabel)
-                    .font(.btFootnote)
-                    .fontWeight(.medium)
-                    .foregroundStyle(.btTextSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            } else {
-                Text("\(setData.id)")
-                    .font(.btSubheadlineMedium)
-                    .foregroundStyle(.btTextSecondary)
+            }
+            if !setData.isWarmup || language == .english {
+                if language == .english || setData.mode == nil {
+                    if let unit = row.unit {
+                        Text(unit).font(.btCaption)
+                    }
+                    Text(row.number).font(.btSubheadlineMedium)
+                } else {
+                    Text(row.name)
+                        .font(.btFootnote)
+                        .fontWeight(.medium)
+                }
             }
         }
+        .foregroundStyle(.btTextSecondary)
         .frame(width: 32)
     }
 
@@ -512,6 +743,7 @@ private struct SetRow: View {
                         RoundedRectangle(cornerRadius: 6)
                             .fill(inputCellFill)
                     )
+                    .frame(height: 36)
             }
             if setData.isCompleted {
                 Text("\(setData.madeBalls)")
@@ -521,11 +753,11 @@ private struct SetRow: View {
             } else {
                 SetNumberField(text: madeBallsText, placeholder: "-",
                                textStyle: .headline, color: .btText,
-                               accessibilityLabel: "第\(setData.id)组进球",
+                               accessibilityLabel: copy.fieldName(setData.id, title: copy.made),
                                onConfirm: confirmSetInput)
             }
         }
-        .frame(width: 44, height: 36)
+        .frame(width: 44, height: 44)
         .frame(maxWidth: .infinity)
     }
 
@@ -538,6 +770,7 @@ private struct SetRow: View {
                         RoundedRectangle(cornerRadius: 6)
                             .fill(inputCellFill)
                     )
+                    .frame(height: 36)
             }
             if setData.isCompleted {
                 Text("\(setData.targetBalls)")
@@ -547,11 +780,11 @@ private struct SetRow: View {
             } else {
                 SetNumberField(text: targetBallsText, placeholder: "",
                                textStyle: .subheadline, color: .btTextSecondary,
-                               accessibilityLabel: "第\(setData.id)组总球",
+                               accessibilityLabel: copy.fieldName(setData.id, title: copy.total),
                                onConfirm: confirmSetInput)
             }
         }
-        .frame(width: 44, height: 36)
+        .frame(width: 44, height: 44)
         .frame(maxWidth: .infinity)
     }
 
@@ -582,7 +815,8 @@ private struct SetRow: View {
         // F-AT-02: press feedback on highest-frequency complete control
         .buttonStyle(BTPressableStyle.row)
         .highPriorityGesture(TapGesture().onEnded { onComplete() })
-        .accessibilityLabel(setData.isCompleted ? "已完成" : "标记完成")
+        .accessibilityLabel(setData.isCompleted ? copy.localized("已完成", "已完成", "Completed")
+                                                 : copy.localized("标记完成", "標記完成", "Mark complete"))
     }
 
     @ViewBuilder
@@ -590,22 +824,23 @@ private struct SetRow: View {
         if let deleteFn = onDelete {
             BTCompactMenu {
                 BTCompactMenuAction(role: .destructive, action: deleteFn) {
-                    Label("删除此组", systemImage: "trash")
+                    Label(copy.localized("删除此组", "刪除此組", "Delete set"), systemImage: "trash")
                 }
             } label: {
                 Image(systemName: "ellipsis")
                     .font(.btFootnote14)
                     .foregroundStyle(.btTextSecondary)
                     .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("更多操作")
+            .accessibilityLabel(copy.more)
         } else {
             Image(systemName: "ellipsis")
                 .font(.btFootnote14)
                 .foregroundStyle(.btTextSecondary)
                 .frame(width: 44, height: 44)
-                .accessibilityLabel("更多操作")
+                .accessibilityLabel(copy.more)
         }
     }
 
@@ -623,20 +858,21 @@ private struct SetRow: View {
         if setData.isFormationLocked {
             // 与可选态的菜单标签同为左对齐，两态文字起点一致。
             Text(formationDisplayText ?? "-")
-                .font(.btCaption)
+                .font(typeSize.isAccessibilitySize ? .caption : .btCaption)
                 .fontWeight(.medium)
-                .lineLimit(1)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                 .foregroundStyle(.btTextSecondary)
-                .fixedSize(horizontal: true, vertical: false)
+                .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: typeSize.isAccessibilitySize)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: 36)
-                .accessibilityLabel("第\(setData.id)组球形：\(formationDisplayText ?? "未选择")（预设）")
+                .frame(minHeight: 36)
+                .accessibilityLabel(copy.formationLabel(setData, name: formationDisplayText))
         } else {
             BTFormationMenu(
                 options: formationOptions,
                 token: $setData.formationToken,
                 name: $setData.formationName,
-                accessibilityText: "第\(setData.id)组球形：\(formationDisplayText ?? "未选择")"
+                accessibilityText: copy.formationLabel(setData, name: formationDisplayText),
+                wrapsLabel: typeSize.isAccessibilitySize
             )
         }
     }
@@ -645,12 +881,12 @@ private struct SetRow: View {
         Group {
             if setData.isCompleted, let duration = setData.duration {
                 Text(Self.formatDuration(duration))
-                    .font(.btCaption)
+                    .font(typeSize.isAccessibilitySize ? .caption : .btCaption)
                     .fontWeight(.medium)
                     .foregroundStyle(.btTextSecondary)
             } else {
                 Text("-")
-                    .font(.btCaption)
+                    .font(typeSize.isAccessibilitySize ? .caption : .btCaption)
                     .foregroundStyle(.btTextTertiary)
             }
         }
@@ -662,12 +898,12 @@ private struct SetRow: View {
             if setData.isCompleted, setData.targetBalls > 0 {
                 let rate = Double(setData.madeBalls) / Double(setData.targetBalls)
                 Text("\(Int(rate * 100))%")
-                    .font(.btCaption)
+                    .font(typeSize.isAccessibilitySize ? .caption : .btCaption)
                     .fontWeight(.medium)
                     .foregroundStyle(Self.rateColor(rate))
             } else {
                 Text("-")
-                    .font(.btCaption)
+                    .font(typeSize.isAccessibilitySize ? .caption : .btCaption)
                     .foregroundStyle(.btTextTertiary)
             }
         }
@@ -705,6 +941,10 @@ struct BTFormationMenu: View {
     @Binding var token: String?
     @Binding var name: String?
     var accessibilityText: String
+    var wrapsLabel = false
+
+    @Environment(\.cueLanguage) private var language
+    private var copy: CueGridText { CueGridText(language: language) }
 
     /// 用户可见标签统一走序号制映射（token 优先，旧快照名回落短标签）。
     private var selectedLabel: String? {
@@ -724,10 +964,10 @@ struct BTFormationMenu: View {
             }
         } label: {
             HStack(spacing: 2) {
-                Text(selectedLabel ?? "选择")
-                    .font(.btCaption)
+                Text(selectedLabel ?? copy.localized("选择", "選擇", "Select"))
+                    .font(wrapsLabel ? .caption : .btCaption)
                     .fontWeight(.medium)
-                    .lineLimit(1)
+                    .lineLimit(wrapsLabel ? nil : 1)
                     .foregroundStyle(selectedLabel == nil ? .btTextTertiary : .btPrimary)
                 // 已选定的组不再出下拉角标（仍可点开改选）；未选态保留引导角标。
                 if selectedLabel == nil {
@@ -741,9 +981,9 @@ struct BTFormationMenu: View {
             // 「球形1」（固有 31.3 pt）放得下、「球形2」放不下被截成「…」——同宽文本部分行
             // 截断的成因在此，与行状态无关。固定为固有宽度，让弹性数字列让出这几 pt。
             // 左对齐与锁定态静态文本起点一致（v34 后续）。
-            .fixedSize(horizontal: true, vertical: false)
+            .fixedSize(horizontal: !wrapsLabel, vertical: wrapsLabel)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: 36)
+            .frame(minHeight: wrapsLabel ? 44 : 36)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -812,6 +1052,7 @@ private struct SetNumberField: UIViewRepresentable {
     let textStyle: UIFont.TextStyle
     let color: Color
     let accessibilityLabel: String
+    var identifier: String? = nil
     let onConfirm: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
@@ -833,18 +1074,26 @@ private struct SetNumberField: UIViewRepresentable {
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextField, context: Context) -> CGSize? {
-        CGSize(width: proposal.width ?? 44, height: proposal.height ?? 36)
+        if context.environment.dynamicTypeSize.isAccessibilitySize {
+            let height = ceil(uiView.font?.lineHeight ?? 0) + 2 * Spacing.xs
+            return CGSize(width: proposal.width ?? 44, height: max(44, height))
+        }
+        return CGSize(width: proposal.width ?? 44, height: proposal.height ?? 36)
     }
 
     func updateUIView(_ field: UITextField, context: Context) {
         context.coordinator.parent = self
         if field.text != text { field.text = text }
         field.placeholder = placeholder
+        let category = context.environment.dynamicTypeSize.isAccessibilitySize
+            ? UIContentSizeCategory(context.environment.sizeCategory) : .large
         field.font = .preferredFont(forTextStyle: textStyle,
-                                     compatibleWith: UITraitCollection(preferredContentSizeCategory: .large))
+                                    compatibleWith: UITraitCollection(preferredContentSizeCategory: category))
         field.textColor = UIColor(color)
         field.tintColor = UIColor(Color.btPrimary)
         field.accessibilityLabel = accessibilityLabel
+        field.accessibilityIdentifier = identifier
+        (field.inputView as? SetNumberKeyboard)?.updateLanguage(context.environment.cueLanguage)
     }
 
     final class Coordinator: NSObject, UITextFieldDelegate {
@@ -876,6 +1125,16 @@ private struct SetNumberField: UIViewRepresentable {
 }
 
 private final class SetNumberKeyboard: UIInputView {
+    private weak var doneButton: UIButton?
+    private weak var deleteButton: UIButton?
+
+    func updateLanguage(_ language: CueLanguage) {
+        let copy = CueGridText(language: language)
+        doneButton?.accessibilityLabel = copy.hideKeyboard
+        doneButton?.accessibilityHint = copy.confirmSetHint
+        deleteButton?.accessibilityLabel = copy.deleteKey
+    }
+
     init(field: UITextField, onConfirm: @escaping () -> Void) {
         // Four rows retain a minimum 44pt touch target; the system owns placement.
         super.init(frame: CGRect(x: 0, y: 0, width: 0, height: 260), inputViewStyle: .keyboard)
@@ -903,10 +1162,12 @@ private final class SetNumberKeyboard: UIInputView {
                 configuration.baseForegroundColor = UIColor(key == "完成" ? Color.btPrimary : Color.btText)
                 configuration.cornerStyle = .medium
                 if key == "完成" {
+                    doneButton = button
                     configuration.image = UIImage(systemName: BTKeyboardDismissMetrics.symbolName)
                     configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
                         pointSize: BTKeyboardDismissMetrics.symbolSize, weight: .semibold)
                 } else if key == "删除" {
+                    deleteButton = button
                     configuration.image = UIImage(systemName: "delete.left")
                     configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 22)
                 } else {
@@ -920,7 +1181,7 @@ private final class SetNumberKeyboard: UIInputView {
                     return result
                 }
                 button.configuration = configuration
-                button.accessibilityLabel = key == "完成" ? "收起键盘" : key
+                button.accessibilityLabel = key
                 button.accessibilityIdentifier = "setNumberKeyboard.\(key)"
                 button.addAction(UIAction { [weak field] _ in
                     guard let field else { return }

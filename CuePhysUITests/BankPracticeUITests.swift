@@ -38,8 +38,8 @@ final class BankPracticeUITests: XCTestCase {
             (try? self.probe()["referenceVisible"] as? Bool) == visible
         }, object: app)], timeout: 30), .completed)
     }
-    private func open(animated: Bool, lastFree: Bool = false, rails: Int = 3, seed: UInt64 = 31, cameraAudit: Bool = false) {
-        app = XCUIApplication.launchClean(extraArgs: ["-v50.inMemoryStore", "-freeLayout.ephemeral", lastFree ? "-w7.forceDailyLimitNear" : "-forcePremium", "-bank.probe", "-bank.fixedSeed=\(seed)", "-showsTableSights.v1", "YES", "-tableStyle.v1", "charcoal", "-clothColor.v1", "green"] + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline"] : []))
+    private func open(animated: Bool, lastFree: Bool = false, rails: Int = 3, seed: UInt64 = 31, cameraAudit: Bool = false, clothAudit: Bool = false) {
+        app = XCUIApplication.launchClean(extraArgs: ["-v50.inMemoryStore", "-freeLayout.ephemeral", lastFree ? "-w7.forceDailyLimitNear" : "-forcePremium", "-bank.probe", "-bank.fixedSeed=\(seed)", "-showsTableSights.v1", "YES", "-tableStyle.v1", "charcoal", "-clothColor.v1", "green"] + (clothAudit ? ["-3dDrag.probe"] : []) + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline"] : []))
         app.switchTab(.angle); app.buttons["angleHomeTab_进阶"].tap()
         let entry = app.buttons["翻袋练习"]
         for _ in 0..<5 where !entry.isHittable { app.swipeUp() }
@@ -325,5 +325,21 @@ final class BankSolverTrajectoryUITests: XCTestCase {
             app.buttons["solver.undo"].tap()
             ready(strike); capture("bank-trajectory-\(mode)-undo")
         }
+    }
+}
+
+
+extension BankPracticeUITests {
+    func testW14B01() throws {
+        open(animated: true, cameraAudit: true, clothAudit: true)
+        app.buttons["bank.more"].tap()
+        let cameraMode = node("bank.cameraMode"); ready(cameraMode)
+        if cameraMode.value as? String != "3D" { cameraMode.tap() }
+        XCTAssertEqual(cameraMode.value as? String, "3D")
+        node("bank.dismissMenu").tap()
+        try verifyW14Observation(app, "B01-aim", locked: true)
+        ready(app.buttons["bank.strike"]); app.buttons["bank.strike"].tap()
+        phase("result")
+        try verifyW14Observation(app, "B01")
     }
 }

@@ -16,6 +16,8 @@ enum V54DataMigration {
         saveAction: SaveAction = { try $0.save() }
     ) throws {
         let context = ModelContext(container)
+        // Row removal and its replacement must commit together, including on iOS 17.
+        context.autosaveEnabled = false
         let rows = try context.fetch(FetchDescriptor<UserActivePlan>())
         guard rows.contains(where: { $0.migrationVersion < 1 }) else { return }
         let resolveLesson = lessonResolver ?? resolveLegacyLesson
@@ -54,10 +56,9 @@ enum V54DataMigration {
                         createdAt: now,
                         migrationKey: migrationKey
                     )
-                    item.schedule = schedule
-                    schedule.items.append(item)
-                    schedule.updatedAt = now
                     context.insert(item)
+                    item.schedule = schedule
+                    schedule.updatedAt = now
                     migrationKeys.insert(migrationKey)
                 }
                 context.deleteTrainingModel(row)

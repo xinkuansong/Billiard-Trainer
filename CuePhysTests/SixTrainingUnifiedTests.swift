@@ -721,6 +721,24 @@ extension SixTrainingUnifiedTests {
         XCTAssertEqual(try repo.resumable(is3D: false)?.validAttempts.count, 1)
     }
 
+    func testAccuracyClothRollingAndRetry() async throws {
+        let suite = "v83-accuracy-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let limiter = AngleUsageLimiter(defaults: defaults, namespace: suite); limiter.isPremium = true
+        let container = ModelContainerFactory.makeInMemoryContainer()
+        let vm = AccuracyPracticeViewModel(is3D: true, limiter: limiter)
+        vm.attach(repository: LocalAccuracyPracticeRepository(context: container.mainContext, enqueue: { _, _ in }))
+        vm.start(.init(), prepared: try AccuracyPreparedRound.prepare(.init(), excluding: [], seed: 31))
+        try await waitForAccuracy(vm); vm.setupScene()
+        defer { vm.suspendTeachingActivity() }
+        vm.velocity = 2
+        try await verifyClothStroke(vm, strike: { vm.strike() }, settled: { vm.phase == .result },
+                                    startInCloth: false, undo: vm.retry)
+        XCTAssertEqual(vm.record?.attempts.count, 1)
+        XCTAssertEqual(vm.phase, .aiming)
+    }
+
     func testV79AccuracyOrdinaryCameraUsesAppliedClockAndPracticeKeepsFirstAnswer() async throws {
         let suite = "v79-accuracy-clock-" + UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

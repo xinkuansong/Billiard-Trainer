@@ -139,6 +139,7 @@ final class AccountDataCoordinator: ObservableObject {
                 return
             }
         } catch {
+            authState.pendingMigration = false
             authState.errorMessage = "无法检查本机训练数据，请稍后重试"
             return
         }

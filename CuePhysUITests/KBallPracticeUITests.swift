@@ -26,8 +26,8 @@ final class KBallPracticeUITests: XCTestCase {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
     }
-    private func open(animated: Bool, lastFree: Bool = false, cameraAudit: Bool = false) {
-        app = XCUIApplication.launchClean(extraArgs: ["-v50.inMemoryStore", "-freeLayout.ephemeral", lastFree ? "-w7.forceDailyLimitNear" : "-forcePremium", "-kBall.probe", "-kBall.fixedSeed", "-showsTableSights.v1", "YES", "-tableStyle.v1", "charcoal", "-clothColor.v1", "green"] + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline"] : []))
+    private func open(animated: Bool, lastFree: Bool = false, cameraAudit: Bool = false, clothAudit: Bool = false) {
+        app = XCUIApplication.launchClean(extraArgs: ["-v50.inMemoryStore", "-freeLayout.ephemeral", lastFree ? "-w7.forceDailyLimitNear" : "-forcePremium", "-kBall.probe", "-kBall.fixedSeed", "-showsTableSights.v1", "YES", "-tableStyle.v1", "charcoal", "-clothColor.v1", "green"] + (clothAudit ? ["-3dDrag.probe"] : []) + (cameraAudit ? ["-v63.cameraDiagnostics", "-v67.cameraBaseline"] : []))
         app.switchTab(.angle); app.buttons["angleHomeTab_进阶"].tap()
         let entry = app.buttons["K球练习"]
         for _ in 0..<4 where !entry.isHittable { app.swipeUp() }
@@ -171,5 +171,18 @@ final class KBallPracticeUITests: XCTestCase {
         capture("kBall-3D-retry")
         waitForBaseline(false)
         XCTAssertEqual(try probe()["actualVisible"] as? Bool, true)
+    }
+}
+
+
+extension KBallPracticeUITests {
+    func testW14B07() throws {
+        open(animated: true, cameraAudit: true, clothAudit: true)
+        app.buttons["kBall.more"].tap()
+        let cameraMode = node("kBall.cameraMode"); ready(cameraMode)
+        if cameraMode.value as? String != "3D" { cameraMode.tap() }
+        XCTAssertEqual(cameraMode.value as? String, "3D")
+        node("kBall.dismissMenu").tap()
+        try verifyW14Observation(app, "B07")
     }
 }

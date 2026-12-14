@@ -29,6 +29,13 @@ const userSchema = new mongoose.Schema(
     ageSurveyLogin: Boolean,
     birthDate: { type: String, default: undefined },
     refreshToken: String,
+    // Legacy refreshToken is consumed on its first refresh. New logins are isolated sessions.
+    authSessions: [{
+      _id: false,
+      id: { type: String, required: true },
+      refreshHash: { type: String, required: true },
+      expiresAt: { type: Date, required: true },
+    }],
     formationSequence: { type: Number, default: 0 },
     accountWriteSequence: { type: Number, default: 0 },
     avatarSequence: { type: Number, default: 0 },

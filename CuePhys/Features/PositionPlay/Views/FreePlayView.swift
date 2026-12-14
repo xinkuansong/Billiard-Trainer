@@ -1,5 +1,39 @@
 import SwiftUI
+import Combine
 import SceneKit
+
+private final class FreePlayPageUpdates: ObservableObject {
+    let model: PositionPlayViewModel
+    let objectWillChange: ObservableObjectPublisher
+    private var observation: AnyCancellable?
+
+    @MainActor init(_ model: PositionPlayViewModel, daily: Bool = false) {
+        self.model = model
+        // All other hosts keep observing the model's original publisher directly.
+        guard daily else {
+            objectWillChange = model.objectWillChange
+            return
+        }
+        objectWillChange = ObservableObjectPublisher()
+        observation = model.objectWillChange.sink { [weak self] _ in
+            guard let self else { return }
+            if self.model.consumeDailyAimUpdate() { return }
+            self.objectWillChange.send()
+        }
+    }
+}
+
+// Only the gain depends on the moving free aim. Preserve the wheel's identity and
+// its own locked gain, gesture state, ruler and haptic feedback.
+private struct LiveAimWheel<Content: View>: View {
+    @ObservedObject var model: PositionPlayViewModel
+    let content: (Float) -> Content
+
+    var body: some View {
+        let gain = model.breakRunner?.aimWheelDegreesPerPoint ?? model.aimWheelDegreesPerPoint
+        content(gain)
+    }
+}
 
 enum FreePlayEntryMode {
     case standard
@@ -27,7 +61,8 @@ struct FreePlayView: View {
     private var isFormationEditor: Bool { formation?.isTemplateEditor == true }
     private var formation: CustomFormationSession? { editor?.formation }
 
-    @StateObject private var vm: PositionPlayViewModel
+    @StateObject private var pageUpdates: FreePlayPageUpdates
+    private var vm: PositionPlayViewModel { pageUpdates.model }
     @StateObject private var dailyController = DailyClearanceController()
     @StateObject private var snakeController = SnakePracticeController()
     @StateObject private var multiBallController = MultiBallPracticeController()
@@ -200,28 +235,28 @@ struct FreePlayView: View {
     init(entryMode: FreePlayEntryMode = .standard) {
         self.entryMode = entryMode
         self.editor = nil
-        self._vm = StateObject(wrappedValue: PositionPlayViewModel(trajectoryWidths: .interactiveTable))
+        self._pageUpdates = StateObject(wrappedValue: FreePlayPageUpdates(PositionPlayViewModel(trajectoryWidths: .interactiveTable), daily: entryMode == .dailyClearance))
     }
 
     init(multiBallConfiguration: MultiBallConfiguration, is3D: Bool = false) {
         self.multiBallIs3D = is3D
         self.entryMode = .multiBallPractice
         self.editor = nil
-        self._vm = StateObject(wrappedValue: PositionPlayViewModel(trajectoryWidths: .interactiveTable))
+        self._pageUpdates = StateObject(wrappedValue: FreePlayPageUpdates(PositionPlayViewModel(trajectoryWidths: .interactiveTable)))
         self._multiBallController = StateObject(wrappedValue: MultiBallPracticeController(configuration: multiBallConfiguration, is3D: is3D))
     }
 
     init(snakeConfiguration: SnakePracticeConfiguration) {
         self.entryMode = .snakePractice
         self.editor = nil
-        self._vm = StateObject(wrappedValue: PositionPlayViewModel(trajectoryWidths: .interactiveTable))
+        self._pageUpdates = StateObject(wrappedValue: FreePlayPageUpdates(PositionPlayViewModel(trajectoryWidths: .interactiveTable)))
         self._snakeController = StateObject(wrappedValue: SnakePracticeController(configuration: snakeConfiguration))
     }
 
     init(editorModel: PositionPlayViewModel, editor: PositionPlayEditorConfiguration) {
         self.entryMode = .standard
         self.editor = editor
-        self._vm = StateObject(wrappedValue: editorModel)
+        self._pageUpdates = StateObject(wrappedValue: FreePlayPageUpdates(editorModel))
     }
 
     private var playerCameraPolicy: ShotCameraPolicy {
@@ -837,7 +872,7 @@ struct FreePlayView: View {
                 BTShotInstrumentColumn(
                     spinX: vm.spinX, spinY: vm.spinY,
                     onSpinTap: { showSpinPad = true },
-                    velocity: $vm.velocity,
+                    velocity: $pageUpdates[dynamicMember: \.model.velocity],
                     range: ShotTuning.velocityRange,
                     isDisabled: vm.isPlaying
                 )
@@ -879,7 +914,7 @@ struct FreePlayView: View {
             }
 
             if showSpinPad {
-                BTProjectedSpinPadOverlay(spinX: $vm.spinX, spinY: $vm.spinY,
+                BTProjectedSpinPadOverlay(spinX: $pageUpdates[dynamicMember: \.model.spinX], spinY: $pageUpdates[dynamicMember: \.model.spinY],
                                  scene: vm.scene, projector: projector,
                                  onClose: { showSpinPad = false })
                     // F-PP-07：与同系页对齐贴底；不动 ShotStageProxy。
@@ -929,7 +964,7 @@ struct FreePlayView: View {
     private func sceneContainer(fpsTrailingInset: CGFloat? = nil) -> some View {
         AngleSceneView(
             scene: vm.scene,
-            cameraMode: $vm.cameraMode,
+            cameraMode: $pageUpdates[dynamicMember: \.model.cameraMode],
             pocketDisplayOrientation: pocketOrientation,
             interactionMode: is3D ? .cameraControl : .tapsOnly,
             autoFitsRotatedTable: !is3D && !isDaily2D,
@@ -1040,6 +1075,9 @@ struct FreePlayView: View {
             twoViewSolverDiagnostics: dailyTwoViewSolverDiagnostics,
             onThirdPersonAimNudged: usesDailyTwoViewControls && !sequenceReadOnly ? { vm.nudgeThirdPersonAim(byDegrees: $0) } : nil,
             resolveP01AimPan: p01TableAimHandler,
+            allowsClothTapWhileAiming: isDailyClearance && vm.aimMode == .free
+                && dailyController.cuePlacement == .none && !dailyControlsDisabled,
+            onClothObservation: allowsClothObservation ? { vm.didObserveCloth() } : nil,
             onTemporaryTopDownDismiss: { vm.endTemporaryTopDown() },
             topDownContentRevision: vm.topDownContentRevision,
             usesStandardTemporaryTable: isStandard || isEditor || isRackPractice || isShotSimulation
@@ -1051,6 +1089,14 @@ struct FreePlayView: View {
         .background(templateFrameReader("scene"))
         .clipped()
         .allowsHitTesting(!snakeDecisionActive && (!isTemporaryTopDown || usesMergedCamera) && (!isDailyClearance || (!dailyDecisionActive && dailyController.breakChoices.isEmpty)))
+    }
+
+    private var allowsClothObservation: Bool {
+        is3D && playerCameraPolicy == .p01Replayable && !isTemporaryTopDown && !isFormationEditor
+            && !editingControlLayout && dailyPresentation == nil
+            && !sequenceReadOnly && !vm.isBreakMode && !layoutBallDragging && !layoutAimDragging
+            && formation?.isPicking != true && formation?.swapMode != true
+            && (!vm.isPlaying || vm.canObserveRollingShot)
     }
 
     private func p01TableAimHandler() -> ((Float) -> Void)? {
@@ -1949,6 +1995,30 @@ private extension FreePlayView {
     var dailyControlColumnWidth: CGFloat { DailyLayoutMetrics.controlColumnWidth }
     var dailyTableLift: CGFloat { DailyLayoutMetrics.tableLift }
     var dailyRulerWidth: CGFloat { DailyLayoutMetrics.rulerWidth }
+
+    @ViewBuilder private var directionWheel: some View {
+        if isDailyClearance {
+            LiveAimWheel(model: vm, content: makeDirectionWheel)
+        } else {
+            makeDirectionWheel(vm.breakRunner?.aimWheelDegreesPerPoint ?? vm.aimWheelDegreesPerPoint)
+        }
+    }
+
+    private func makeDirectionWheel(_ gain: Float) -> BTAimWheel {
+        BTAimWheel(onNudge: { delta in
+            editor?.onInteraction()
+            vm.cancelPowerRelease()
+            if let runner = vm.breakRunner { runner.nudgeAim(byDegrees: delta); vm.followManualCameraAim() }
+            else { vm.nudgeFreeAim(byDegrees: delta) }
+        }, degreesPerPoint: gain,
+            degreeHapticEnabled: false, travelHapticEnabled: true,
+            onDragActiveChanged: { active in
+                if active { daily3DDiagnostics?.input(.aimWheel, intent: .aim) }
+                daily3DDiagnostics?.setInteraction(.aimWheel, stage: .aim, active: active)
+                dailyAimWheelIsDragging = active
+                vm.setAimWheelDragging(active)
+            }, visibleWidth: dailyRulerWidth, usesCompactAppearance: true, showsDirectionLabel: false)
+    }
     var dailyTopButtonDiameter: CGFloat { DailyLayoutMetrics.topButtonDiameter }
     var dailySpinDiscOpacity: Double {
         #if DEBUG
@@ -1991,9 +2061,10 @@ private extension FreePlayView {
             halfLength: vm.scene.cameraRig?.tableOuterHalfLength ?? CameraRig.defaultTableOuterHalfLength,
             halfWidth: vm.scene.cameraRig?.tableOuterHalfWidth ?? CameraRig.defaultTableOuterHalfWidth,
             instrumentHeight: dailyInstrumentHeight, displayScale: displayScale, allowsDock: dailyAuditAllowsDock, foundation: foundation)
-        let defaultCapacityLimited = space.isLimited || (foundation.map {
-            !dailyPalettePlan(size: size, safe: max(leadingSafeArea, trailingSafeArea), foundation: $0).fits
-        } ?? false)
+        let palette = foundation.map {
+            dailyPalettePlan(size: size, safe: max(leadingSafeArea, trailingSafeArea), foundation: $0)
+        }
+        let defaultCapacityLimited = space.isLimited || palette?.fits == false
         let isLimited = defaultCapacityLimited && !preservesPersonalControlLayout
         let sceneSize = space.stage.size
         let rulerHeight = foundation?.rulerLength ?? DailyLayoutMetrics.rulerHeight
@@ -2008,8 +2079,8 @@ private extension FreePlayView {
             trailingSafeArea: panelTrailingInset, spinFrame: spinFrame)
         let controls = space.controls
         let hudContent = ZStack(alignment: .topLeading) {
-                if let foundation {
-                    dailyFoundationHeader(size: size, safe: max(leadingSafeArea, trailingSafeArea), foundation: foundation)
+                if let foundation, let palette {
+                    dailyFoundationHeader(size: size, safe: max(leadingSafeArea, trailingSafeArea), foundation: foundation, plan: palette)
                         .zIndex(1)
                 } else {
                     dailyLandscapeHeader(size: size, leadingAllowance: leadingSafeArea, trailingShift: headerShift)
@@ -2099,11 +2170,11 @@ private extension FreePlayView {
         .frame(height: size.height)
         .controlLayoutHost(page: preferencePage, mode: is3D ? .threeD : .twoD, size: size,
             leading: space.left, trailing: space.right, defaultFits: !defaultCapacityLimited,
-            obstacles: foundation.map { dailyPalettePlan(size: size, safe: max(leadingSafeArea, trailingSafeArea), foundation: $0).controlLayoutProtectionFrames(table: $0.table) } ?? [],
+            obstacles: foundation.flatMap { palette?.controlLayoutProtectionFrames(table: $0.table) } ?? [],
             busy: controlLayoutBusy,
             handlesInsufficientSpace: false, editing: $editingControlLayout, rulerHeight: rulerHeight,
             primaryTitle: templateStrikeTitle, sequenceReadOnly: sequenceReadOnly,
-            editorToolbarTop: foundation?.table.minY)
+            editorToolbarTop: palette?.bottomY)
         let sceneContent = hudContent
         .backgroundPreferenceValue(DailyCameraReadableBoundsKey.self) { readableBounds in
             // Resolve the stage anchor in the renderer parent's local coordinates.
@@ -2503,19 +2574,7 @@ private extension FreePlayView {
                 .freeControlItem(editor?.isTryout == true ? "tryout.rearrange" : (isManualBreakPage && vm.isBreakMode ? "break.rerack" : "break.entry"), name: editor?.isTryout == true ? "重摆" : "开球")
                 }
                 VStack(spacing: 6) {
-                    BTAimWheel(onNudge: { delta in
-                        editor?.onInteraction()
-                        vm.cancelPowerRelease()
-                        if let runner = vm.breakRunner { runner.nudgeAim(byDegrees: delta); vm.followManualCameraAim() }
-                        else { vm.nudgeFreeAim(byDegrees: delta) }
-                    }, degreesPerPoint: vm.breakRunner?.aimWheelDegreesPerPoint ?? vm.aimWheelDegreesPerPoint,
-                        degreeHapticEnabled: false, travelHapticEnabled: true,
-                        onDragActiveChanged: { active in
-                            if active { daily3DDiagnostics?.input(.aimWheel, intent: .aim) }
-                            daily3DDiagnostics?.setInteraction(.aimWheel, stage: .aim, active: active)
-                            dailyAimWheelIsDragging = active
-                            vm.setAimWheelDragging(active)
-                        }, visibleWidth: dailyRulerWidth, usesCompactAppearance: true, showsDirectionLabel: false)
+                    directionWheel
                         .frame(width: 44, height: rulerHeight)
                     Text("方向").font(.btMicro).foregroundStyle(.btTextSecondary)
                 }
@@ -2942,11 +3001,12 @@ private extension FreePlayView {
                        width: dailyHeaderTitleWidth(size: 15), height: dailyHeaderTitleHeight),
                 CGRect(x: size.width - side - dailyWindowControlInsets.right - 44, y: 0, width: 44, height: 44),
                 foundation.left, foundation.right
-            ], capacityCount: maximumPaletteCount)
+            ], capacityCount: maximumPaletteCount,
+            padPerspective: UIDevice.current.userInterfaceIdiom == .pad && is3D && !isTemporaryTopDown)
     }
 
-    func dailyFoundationHeader(size: CGSize, safe: CGFloat, foundation: DailyLayoutMetrics.Foundation) -> some View {
-        let plan = dailyPalettePlan(size: size, safe: safe, foundation: foundation)
+    func dailyFoundationHeader(size: CGSize, safe: CGFloat, foundation: DailyLayoutMetrics.Foundation,
+                               plan: DailyLayoutMetrics.Palette) -> some View {
         let titleWidth = BTTablePageTitleLayout.capacityWidth(pageTitle,
             maximumBallCount: maximumPaletteCount, legacyWidth: dailyHeaderTitleWidth(size: 15),
             availableWidth: DailyLayoutMetrics.titleAvailableWidth(size: size, side: max(4, safe),
@@ -3549,6 +3609,13 @@ final class FreePlayRulesSession: ObservableObject {
         vm.onAimSelectionNotice = { [weak notices] in notices?.show($0, tone: .warning, priority: .selection) }
         if mode == .dailyClearance {
             vm.practiceCanStartShot = { [weak daily] in daily?.canStartShot() == true }
+            vm.nextObservationShot = { [weak daily] in
+                guard let daily, daily.phase == .playing, daily.cuePlacement == .none,
+                      daily.breakChoices.isEmpty else { return .hold }
+                guard daily.isPlanning else { return .recommendation }
+                guard let plan = daily.shotPlan, let target = plan.first, plan.firstPocket != nil else { return .hold }
+                return .assigned(target)
+            }
             vm.onPracticeReadyForNextShot = { [weak daily, weak vm] in
                 guard let daily, let vm else { return false }
                 if daily.isPlanning {

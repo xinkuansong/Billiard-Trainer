@@ -21,6 +21,7 @@ async function request(path,method='GET',body,token) {
 }
 async function account() {
   const user=await User.create({provider:'apple',displayName:'formation-deploy-probe-'+randomUUID()});
+  await User.updateOne({_id:user._id},{$set:{refreshToken:signRefreshToken(String(user._id))}});
   created.push(user._id);return {id:String(user._id),token:signAccessToken(String(user._id))};
 }
 function template(count=25) {

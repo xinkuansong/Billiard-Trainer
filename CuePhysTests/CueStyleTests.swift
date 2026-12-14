@@ -47,13 +47,13 @@ final class CueStyleTests: XCTestCase {
         let name = "CueStyles.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defer { defaults.removePersistentDomain(forName: name) }
-        XCTAssertEqual(CueStyle.selected(in: defaults), .original)
+        XCTAssertEqual(CueStyle.selected(in: defaults), .inkDragon)
         for style in CueStyle.allCases {
             UserPreferences(defaults: defaults).cueStyle = style
             XCTAssertEqual(UserPreferences(defaults: defaults).cueStyle, style)
         }
         defaults.set("unknown", forKey: CueStyle.preferenceKey)
-        XCTAssertEqual(CueStyle.selected(in: defaults), .original)
+        XCTAssertEqual(CueStyle.selected(in: defaults), .inkDragon)
     }
 
     func testStylesPreserveOriginalDimensionsPoseAndRestore() throws {

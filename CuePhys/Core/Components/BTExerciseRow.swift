@@ -18,7 +18,18 @@ struct BTExerciseRow: View {
     var accessory: Accessory = .settings
     var onTap: () -> Void = {}
 
+    @Environment(\.cueLanguage) private var language
     @Environment(\.colorScheme) private var colorScheme
+
+    private var scoreLabel: String {
+        let sets = "\(completedSets)/\(totalSets)"
+        let score = "\(madeBalls)/\(targetBalls)"
+        switch language {
+        case .simplified: return "\(drillName), \(sets) 组, \(score) 球"
+        case .traditional: return "\(drillName)，完成 \(sets) 組，進球 \(score)"
+        case .english: return "\(drillName), sets completed: \(sets), shots made: \(score)"
+        }
+    }
 
     var body: some View {
         Button(action: onTap) {
@@ -26,7 +37,7 @@ struct BTExerciseRow: View {
                 thumbnail
                 centerInfo
                 Spacer()
-                rightInfo
+                rightInfo.fixedSize(horizontal: true, vertical: false)
             }
             .padding(Spacing.md)
             .frame(minHeight: 80)
@@ -40,8 +51,8 @@ struct BTExerciseRow: View {
         }
         .buttonStyle(BTPressableStyle.row)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(drillName), \(completedSets)/\(totalSets) 组, \(madeBalls)/\(targetBalls) 球")
-        .accessibilityHint(accessory == .tutorial ? "查看动作精讲" : "")
+        .accessibilityLabel(scoreLabel)
+        .accessibilityHint(accessory == .tutorial ? language.text(.guideHint) : "")
     }
 
     // MARK: - Thumbnail
@@ -68,10 +79,12 @@ struct BTExerciseRow: View {
             Text(drillName)
                 .font(.btHeadline)
                 .foregroundStyle(.btText)
-                .lineLimit(1)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: Spacing.xs) {
-                Text("\(totalSets)组")
+                Text(language == .simplified ? "\(totalSets)组" : language.sets(totalSets))
+                    .fixedSize()
                     .font(.btFootnote)
                     .foregroundStyle(.btTextSecondary)
 
@@ -108,7 +121,7 @@ struct BTExerciseRow: View {
                     .foregroundStyle(.btTextTertiary)
             case .tutorial:
                 HStack(spacing: 2) {
-                    Text("精讲")
+                    Text(language.text(.guide))
                         .font(.btCaption)
                     Image(systemName: "chevron.right")
                         .font(.btCaption2.weight(.semibold))

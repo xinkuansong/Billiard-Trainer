@@ -3,6 +3,7 @@ import SwiftUI
 struct MainTabView: View {
     let ownerKey: String
     @Environment(AppRouter.self) private var router
+    @Environment(\.cueLanguage) private var language
     #if DEBUG
     var liveReviewLaunchRequest: LiveReviewLaunchRequest? = nil
     #endif
@@ -22,12 +23,12 @@ struct MainTabView: View {
                         filled: router.selectedTab == .training
                     ) {
                         Label {
-                            Text(AppTab.training.title)
+                            Text(language.text(.training))
                         } icon: {
                             Image(uiImage: trainingIcon)
                         }
                     } else {
-                        Label(AppTab.training.title, systemImage: "circle")
+                        Label(language.text(.training), systemImage: "circle")
                     }
                 }
                 .tag(AppTab.training)
@@ -52,7 +53,7 @@ struct MainTabView: View {
                     }
             }
                 .tabItem {
-                    Label(AppTab.angle.title, systemImage: AppTab.angle.icon)
+                    Label(language.text(.practice), systemImage: AppTab.angle.icon)
                 }
                 .tag(AppTab.angle)
 
@@ -64,7 +65,7 @@ struct MainTabView: View {
                     }
             }
                 .tabItem {
-                    Label(AppTab.history.title, systemImage: AppTab.history.icon)
+                    Label(language.text(.history), systemImage: AppTab.history.icon)
                 }
                 .tag(AppTab.history)
 
@@ -132,6 +133,7 @@ struct MainTabView: View {
 
     @ViewBuilder
     private func systemTabLabel(for tab: AppTab) -> some View {
+        let title = language.text(tab.titleKey)
         let symbolName = router.selectedTab == tab ? tab.selectedIcon : tab.icon
         let renderedIcon = tab == .profile
             ? Self.renderProfileTabBarIcon(filled: router.selectedTab == tab)
@@ -139,12 +141,12 @@ struct MainTabView: View {
 
         if let icon = renderedIcon {
             Label {
-                Text(tab.title)
+                Text(title)
             } icon: {
                 Image(uiImage: icon)
             }
         } else {
-            Label(tab.title, systemImage: symbolName)
+            Label(title, systemImage: symbolName)
         }
     }
 

@@ -26,6 +26,8 @@ struct BTPhaseEntry: Identifiable {
 /// 右侧通过 `content` builder 渲染该阶段的具体 drill 列表。
 struct BTPhaseTimeline<Content: View>: View {
 
+    @Environment(\.cueLanguage) private var language
+    @Environment(\.dynamicTypeSize) private var typeSize
     let phases: [BTPhaseEntry]
     let content: (Int, BTPhaseEntry) -> Content
 
@@ -88,19 +90,39 @@ struct BTPhaseTimeline<Content: View>: View {
             }
     }
 
+    private func phaseName(_ phase: BTPhaseEntry) -> String {
+        guard language != .simplified else { return phase.typeZh }
+        switch phase.typeKey {
+        case "warmup": return language.text(.warmup)
+        case "focused": return language.text(.focused)
+        case "combined": return language.text(.planDetailCombined)
+        case "review": return language.text(.planDetailRecap)
+        default: return phase.typeZh
+        }
+    }
+
     private func phaseHeader(_ phase: BTPhaseEntry) -> some View {
-        HStack(spacing: Spacing.xs) {
-            Image(systemName: phase.icon)
-                .font(.btCaption2)
-                .foregroundStyle(dotColor(for: phase.typeKey))
-            Text(phase.typeZh)
-                .font(.btCaption.weight(.semibold))
-                .foregroundStyle(dotColor(for: phase.typeKey))
-            Text("· \(phase.durationMinutes) 分钟")
-                .font(.btCaption)
+        let accessible = typeSize.isAccessibilitySize
+        let layout = accessible
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.xs))
+            : AnyLayout(HStackLayout(spacing: Spacing.xs))
+        let font: Font = accessible ? .caption : .btCaption
+        return layout {
+            HStack(spacing: Spacing.xs) {
+                Image(systemName: phase.icon)
+                    .font(.btCaption2)
+                    .foregroundStyle(dotColor(for: phase.typeKey))
+                    .accessibilityHidden(true)
+                Text(phaseName(phase))
+                    .font(font.weight(.semibold))
+                    .foregroundStyle(dotColor(for: phase.typeKey))
+            }
+            Text((accessible ? "" : "· ") + language.countText(.historyMinutes, phase.durationMinutes))
+                .font(font)
                 .foregroundStyle(.btTextTertiary)
                 .monospacedDigit()
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func dotColor(for typeKey: String) -> Color {

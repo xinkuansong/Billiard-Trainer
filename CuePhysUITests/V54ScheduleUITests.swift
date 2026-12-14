@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 /// v54 product-state evidence. Run this class on each requested device/appearance;
 /// V54_SHOT_DIR keeps every matrix lane isolated.
@@ -7,6 +8,100 @@ final class V54ScheduleUITests: XCTestCase {
 
     override func setUpWithError() throws {
         continueAfterFailure = false
+    }
+
+    func testD1PlanListAndTrainingGoalThroughCurrentNavigation() throws {
+        // Preserve the iPad geometry observed after the preceding V52 suite.
+        // Standalone reruns must not silently change this fixture to portrait.
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        if isPad { XCUIDevice.shared.orientation = .landscapeRight }
+        // templateCount is the number of actions in ONE template, not card count.
+        // Keep the home fixture and both destinations on one isolated guest owner.
+        // The authenticated fixture changes owner asynchronously after home can seed.
+        // Existing syncRepair bootstrap stays guest; it does not present a login sheet.
+        let guestID = "performance-d1-" + UUID().uuidString.lowercased()
+        launch(["-v54.todayState=templateCard", "-v54.templateCount=4", "-syncRepair.loginSheet",
+                "-auth.deviceGuestID", guestID,
+                "-ownerProfile.guest:\(guestID).weeklyGoalDays", "4"])
+        if isPad {
+            let window = app.windows.firstMatch
+            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard window.exists else { return false }
+                let frame = window.frame
+                return frame.height > 0 && frame.width > frame.height
+            }, object: nil)], timeout: 10), .completed, "The actual iPad window must be landscape")
+            XCTAssertGreaterThan(window.frame.width, window.frame.height)
+        }
+        let more = app.buttons["trainingHome.moreMenu"].firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 15))
+        XCTAssertTrue(more.isHittable)
+        let moreFrame = more.frame
+        XCTAssertFalse(moreFrame.isEmpty)
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(moreFrame), "The visible more button must be inside the app window")
+        // This native button can report hitPoint {-1,-1} despite a visible frame.
+        more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let help = app.buttons["使用帮助"].firstMatch
+        XCTAssertTrue(help.waitForExistence(timeout: 5))
+        help.tap()
+        XCTAssertTrue(app.navigationBars["使用帮助"].waitForExistence(timeout: 8))
+        let questionTitle = "怎样安排今天的训练？"
+        let questionButton = app.buttons[questionTitle].firstMatch
+        if questionButton.exists {
+            XCTAssertTrue(questionButton.isHittable)
+            questionButton.tap()
+        } else {
+            // iOS 17 exposes DisclosureGroup as a text row plus its own collapsed button.
+            // Resolve that exact row; never tap an unrelated disclosure elsewhere in the list.
+            let row = app.cells.containing(.staticText, identifier: questionTitle).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: 5))
+            let disclosure = row.buttons["collapsed"].firstMatch
+            XCTAssertTrue(disclosure.waitForExistence(timeout: 5))
+            XCTAssertTrue(disclosure.isHittable)
+            disclosure.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        let browse = app.buttons["浏览训练计划"].firstMatch
+        XCTAssertTrue(browse.waitForExistence(timeout: 5))
+        XCTAssertTrue(browse.isHittable)
+        browse.tap()
+        XCTAssertTrue(app.navigationBars["训练计划"].waitForExistence(timeout: 15))
+
+        let card = app.buttons["planList.template.edit.11111111-2222-3333-4444-555555555555"]
+        for _ in 0..<14 {
+            if card.exists && card.isHittable && card.frame.maxY < app.windows.firstMatch.frame.maxY - 40 { break }
+            app.swipeUp()
+        }
+        if !card.exists || !card.isHittable {
+            let hierarchy = XCTAttachment(string: app.debugDescription)
+            hierarchy.name = "d1-plan-list-missing-template-hierarchy"
+            hierarchy.lifetime = .keepAlways
+            add(hierarchy)
+            try capture("d1-plan-list-missing-template")
+        }
+        XCTAssertTrue(card.isHittable, "The actual plan-list template must be visible")
+        XCTAssertEqual(card.label, "编辑模版，测试名字，半台直线球、直线推白球、底袋直线出杆、中袋直线出杆，已练 3 次",
+                       "Preserve the fixture's action order and whole-session count")
+        try capture("d1-plan-list-count-and-order")
+
+        app.navigationBars["训练计划"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["使用帮助"].waitForExistence(timeout: 8))
+        app.navigationBars["使用帮助"].buttons.firstMatch.tap()
+        XCTAssertTrue(more.waitForExistence(timeout: 8))
+        app.switchTab(.profile)
+        let goal = app.staticTexts["训练目标"].firstMatch
+        for _ in 0..<6 {
+            if goal.exists && goal.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(goal.isHittable)
+        XCTAssertTrue(app.staticTexts["每周 4 天"].firstMatch.waitForExistence(timeout: 8),
+                      "The same isolated guest owner must retain the seeded four-day goal")
+        goal.tap()
+        XCTAssertTrue(app.navigationBars["训练目标"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["1 / 4"].firstMatch.waitForExistence(timeout: 8),
+                      "Three sessions on the fixture's same day must count as one training day")
+        XCTAssertTrue(app.staticTexts["/ 4 天"].firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["本月达成率"].firstMatch.exists)
+        try capture("d1-training-goal-one-day-of-four")
     }
 
     func testV57SwitchPausedPlanUpdatesPrimaryAction() throws {
@@ -725,7 +820,20 @@ final class V54ScheduleUITests: XCTestCase {
     }
 
     func testV79HistorySourceOpensActualLibraryPlayback() throws {
+        // Preserve the iPad geometry observed after the preceding V52 suite.
+        // Standalone reruns must not silently change this fixture to portrait.
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        if isPad { XCUIDevice.shared.orientation = .landscapeRight }
         launch(["-v54.todayState=libraryCompleted"])
+        if isPad {
+            let window = app.windows.firstMatch
+            XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                guard window.exists else { return false }
+                let frame = window.frame
+                return frame.height > 0 && frame.width > frame.height
+            }, object: nil)], timeout: 10), .completed, "The actual iPad window must be landscape")
+            XCTAssertGreaterThan(window.frame.width, window.frame.height)
+        }
         app.switchTab(.training)
         XCTAssertTrue(app.buttons["trainingHome.freeTraining"].waitForExistence(timeout: 20))
         app.switchTab(.history)
@@ -739,8 +847,35 @@ final class V54ScheduleUITests: XCTestCase {
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate:
             NSPredicate(format: "exists == true AND hittable == true"), object: play)], timeout: 20), .completed)
         XCTAssertFalse(source.exists, "The history detail sheet must release the destination")
-        play.tap()
+        // On the iPad landscape baseline, XCTest reports the embedded play button
+        // hittable while the fixed bottom action bar covers it. Make the actual
+        // control visible before tapping, and prove playback really starts.
+        let addToTraining = app.buttons["addToTrainingButton"].firstMatch
+        let tryout = app.buttons["bottomTryoutButton"].firstMatch
+        let scroll = app.scrollViews.firstMatch
+        XCTAssertTrue(scroll.exists)
+        func playIsUncovered() -> Bool {
+            guard play.exists, play.isHittable, !play.frame.isEmpty,
+                  app.windows.firstMatch.frame.contains(play.frame) else { return false }
+            let footerTop = [addToTraining, tryout].filter { $0.exists }.map { $0.frame.minY }.min()
+            return footerTop.map { play.frame.maxY < $0 - 16 } ?? false
+        }
+        for _ in 0..<8 {
+            if playIsUncovered() { break }
+            scroll.swipeUp(velocity: .slow)
+        }
+        let geometry = XCTAttachment(string: app.debugDescription)
+        geometry.name = "v79-history-play-visible-geometry"
+        geometry.lifetime = .keepAlways
+        add(geometry)
+        XCTAssertTrue(playIsUncovered(), "The playback control must be entirely above the fixed action bar")
+        try capture("v79-history-before-play")
+        play.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertFalse(app.navigationBars["加入训练"].exists, "The actual playback button must receive the tap")
         let step = app.staticTexts["drillScene.step"]
+        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate:
+            NSPredicate(format: "exists == true AND value IN %@", ["切换球形", "观察球形", "转镜中", "瞄准中", "球运动中", "杆间停留", "播放结束"]), object: step)], timeout: 8), .completed,
+            "Playback must leave the waiting state after the visible button is tapped")
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate:
             NSPredicate(format: "value == '播放结束'"), object: step)], timeout: 90), .completed)
         XCTAssertEqual(play.label, "回放"); try capture("v79-history-library-playback")

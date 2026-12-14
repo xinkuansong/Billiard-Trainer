@@ -189,7 +189,10 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         if clothAppearance == nil { clothAppearance = ClothAppearance(table: tableNode) }
         guard clothAppearance?.apply(color) == true else { return false }
         if mobileRendering && MobileReferenceLighting.requested {
-            for node in allBallNodes.values { MobileReferenceLighting.applyClothBounce(color, to: node) }
+            let albedo = color.linearAlbedo
+            for node in allBallNodes.values {
+                MobileReferenceLighting.applyClothBounce(linearAlbedo: albedo, to: node)
+            }
         }
         refreshRoomReflectionProbe()
         return true
@@ -248,7 +251,9 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     private var groundVisualNode: SCNNode?
     private var tableContactShadowNode: SCNNode?
     private var tableCenterGlowNode: SCNNode?
-    private var enhancedLightNodes: [SCNNode] = []
+    // Own only this scene's lighting recipe. Table/room assets and caller nodes
+    // must not be removed or reconfigured when the same scene is set up again.
+    private(set) var recipeLightNodes: [SCNNode] = []
 
     // MARK: - USDZ Ball Nodes
 
@@ -1206,10 +1211,23 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
 
     // MARK: - Lighting
 
+    func addRecipeLight(_ node: SCNNode) {
+        recipeLightNodes.append(node)
+        rootNode.addChildNode(node)
+    }
+
+    func removeRecipeLights() {
+        for node in recipeLightNodes { node.removeFromParentNode() }
+        recipeLightNodes.removeAll(keepingCapacity: true)
+    }
+
     private func setupLighting() {
+        removeRecipeLights()
         if enhancedRendering {
             setupStudioLighting()
-        } else {
+        } else if !(mobileRendering && MobileReferenceLighting.requested) {
+            // Reference lighting installs its own pair after the table materials
+            // are ready. Even a zero-intensity spot can submit a shadow pass.
             setupPlainLighting()
         }
     }
@@ -1226,7 +1244,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         ambient.light?.type = .ambient
         ambient.light?.intensity = 450
         ambient.light?.color = UIColor.white
-        rootNode.addChildNode(ambient)
+        addRecipeLight(ambient)
 
         let directional = SCNNode()
         directional.light = SCNLight()
@@ -1237,7 +1255,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         directional.light?.shadowRadius = 4
         directional.light?.shadowSampleCount = 4
         directional.eulerAngles = SCNVector3(-Float.pi / 3, Float.pi / 4, 0)
-        rootNode.addChildNode(directional)
+        addRecipeLight(directional)
 
         let fillLight = SCNNode()
         fillLight.light = SCNLight()
@@ -1245,7 +1263,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         fillLight.light?.intensity = 200
         fillLight.light?.color = UIColor.white
         fillLight.eulerAngles = SCNVector3(-Float.pi / 4, -Float.pi / 3, 0)
-        rootNode.addChildNode(fillLight)
+        addRecipeLight(fillLight)
     }
 
     /// Studio key + fill + rim trio (mirrors `BilliardScene.setupLights` in
@@ -1283,8 +1301,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
              18.0 * Float.pi / 180.0,
              0
         )
-        rootNode.addChildNode(keyNode)
-        enhancedLightNodes.append(keyNode)
+        addRecipeLight(keyNode)
 
         // ── Fill Light: 6800K, no shadow, lifts rails / pockets without
         // killing contrast on the balls.
@@ -1301,8 +1318,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
             -40.0 * Float.pi / 180.0,
              0
         )
-        rootNode.addChildNode(fillNode)
-        enhancedLightNodes.append(fillNode)
+        addRecipeLight(fillNode)
 
         // ── Rim Light: warm sliver from upper-back-right for ball
         // silhouette separation.
@@ -1319,8 +1335,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
             135.0 * Float.pi / 180.0,
              0
         )
-        rootNode.addChildNode(rimNode)
-        enhancedLightNodes.append(rimNode)
+        addRecipeLight(rimNode)
 
         setupLegFillLighting()
     }
@@ -1344,8 +1359,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
             // 瞄向桌身下半部中心（低于台面），光沿近水平方向掠过立面。
             node.look(at: SCNVector3(0, surfaceY * 0.45, 0),
                       up: SCNVector3(0, 1, 0), localFront: SCNVector3(0, 0, -1))
-            rootNode.addChildNode(node)
-            enhancedLightNodes.append(node)
+            addRecipeLight(node)
         }
 
         // 前方（+X，导出相机端）主 fill：照亮相机看得见的立面 + 近端腿。
@@ -1594,14 +1608,20 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         }
     }
 
-    /// One-shot render tree. Mesh caches are independent, materials stay shared; all node
-    /// transforms, actions and cameras belong to the clone, never the live scene.
-    func makeTemporaryTopDownRenderScene(onClone: ((SCNNode, SCNNode) -> Void)? = nil) -> SCNScene {
+    /// Empty renderer-local shell for callers that reconcile immediately before display.
+    func makeTemporaryTopDownRenderShell() -> SCNScene {
         let result = SCNScene()
         result.background.contents = UIColor.clear
         result.lightingEnvironment.contents = lightingEnvironment.contents
         result.lightingEnvironment.intensity = lightingEnvironment.intensity
         result.lightingEnvironment.contentsTransform = lightingEnvironment.contentsTransform
+        return result
+    }
+
+    /// One-shot render tree. Mesh caches are independent, materials stay shared; all node
+    /// transforms, actions and cameras belong to the clone, never the live scene.
+    func makeTemporaryTopDownRenderScene(onClone: ((SCNNode, SCNNode) -> Void)? = nil) -> SCNScene {
+        let result = makeTemporaryTopDownRenderShell()
         var copies: [SCNNode: SCNNode] = [:]
         synchronizeTemporaryTopDownScene(result, copies: &copies, onClone: onClone)
         return result
@@ -2067,6 +2087,13 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
             }
         }
         return assistSurface
+    }
+
+    /// SceneKit hit testing reads the source mesh before the shader lifts the bed.
+    var clothHitHeights: ClosedRange<Float>? {
+        guard let bed = loadedAssistSurface() else { return nil }
+        let tolerance = TableAssistSurface.bedFaceTolerance
+        return (bed.sourceY - tolerance)...(max(surfaceY, bed.topY) + tolerance)
     }
 
     private func displayedClothY(_ surface: TableAssistSurface) -> Float {

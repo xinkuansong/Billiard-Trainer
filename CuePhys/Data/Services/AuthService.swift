@@ -5,13 +5,23 @@ import CuePhysWeChat
 enum MobileLoginMethod: String, CaseIterable, Identifiable {
     case apple, wechat
     var id: Self { self }
-    var title: String { self == .apple ? "Apple" : "微信" }
     var provider: AuthProvider { self == .apple ? .apple : .wechat }
-    var available: Bool {
-        self == .apple || (WeChatAuthorization.configured(appID: AppConfig.wechatAppId,
-                                                         link: AppConfig.wechatUniversalLink)
-            && AppConfig.hasSecureAccountEndpoint
-            && URL(string: AppConfig.wechatUniversalLink)?.host == AppConfig.wechatLinkHost)
+}
+
+enum WeChatLoginAvailability {
+    case unconfigured, notInstalled, available
+
+    @MainActor static var current: Self {
+        guard WeChatAuthorization.configured(appID: AppConfig.wechatAppId, link: AppConfig.wechatUniversalLink),
+              AppConfig.hasSecureAccountEndpoint,
+              URL(string: AppConfig.wechatUniversalLink)?.host == AppConfig.wechatLinkHost else {
+            return .unconfigured
+        }
+        #if DEBUG && targetEnvironment(simulator)
+        // Exercise the installed layout only. Authorization still checks the real client.
+        if ProcessInfo.processInfo.arguments.contains("-login.fixtureWeChatInstalled") { return .available }
+        #endif
+        return WeChatAuthorization.shared.isInstalled ? .available : .notInstalled
     }
 }
 

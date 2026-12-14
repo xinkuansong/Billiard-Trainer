@@ -7,6 +7,7 @@ CuePhysTests/AimPointTheoryScanTests.swift
 CuePhysTests/AimingCorrectionMathTests.swift
 CuePhysTests/AimingCorrectionZ2EvidenceTests.swift
 CuePhysTests/AimingCorrectionZ3EvidenceTests.swift
+CuePhysTests/AngleGridInteractionTests.swift
 CuePhysTests/AngleResultSaveFailureTests.swift
 CuePhysTests/BTShotHUDBarRenderTests.swift
 CuePhysTests/BallFaceRenderDiagTests.swift
@@ -18,6 +19,8 @@ CuePhysTests/BankKickSpinSearchEvidenceTests.swift
 CuePhysTests/BatchSequenceReplayRegressionTests.swift
 CuePhysTests/BreakFlowRunnerV6Tests.swift
 CuePhysTests/ClothSupportPerformanceResearchTests.swift
+CuePhysTests/CueDrillTextTests.swift
+CuePhysTests/CuePlanTextTests.swift
 CuePhysTests/CueSpinPreviewCaptureTests.swift
 CuePhysTests/CueStyleTests.swift
 CuePhysTests/CushionEnglishAtlasTests.swift
@@ -36,6 +39,7 @@ CuePhysTests/FeelAimingVideoCaptureTests.swift
 CuePhysTests/KBallPracticeTests.swift
 CuePhysTests/ModelAssetPerformanceTests.swift
 CuePhysTests/ModelAssetTrialTests.swift
+CuePhysTests/MultiBallPracticeTests.swift
 CuePhysTests/PocketBehaviorDiagTests.swift
 CuePhysTests/PocketLeatherIntegrationTests.swift
 CuePhysTests/PocketMarkerHighlightTests.swift
@@ -67,7 +71,6 @@ CuePhysTests/SpatialQuizBankTests.swift
 CuePhysTests/SpatialQuizSessionTests.swift
 CuePhysTests/SpinExportParityTests.swift
 CuePhysTests/SpinRenderEvidenceTests.swift
-CuePhysTests/StatisticsViewModelTests.swift
 CuePhysTests/SwiftDataMigrationTests.swift
 CuePhysTests/TableLegGeometryDiagTests.swift
 CuePhysTests/TableMaterialAuditTests.swift
@@ -97,6 +100,7 @@ CuePhysTests/V53OwnerIsolationTests.swift
 CuePhysTests/V53ProfilePreferencesTests.swift
 CuePhysTests/V54DataMigrationTests.swift
 CuePhysTests/V54ScheduleDomainTests.swift
+CuePhysTests/V78AccuracyWriteTests.swift
 CuePhysTests/V78DiskTransactionTests.swift
 CuePhysTests/W10_1_BakedThumbnailRenderTests.swift
 CuePhysTests/X1_CameraAndAngleArcTests.swift
@@ -198,7 +202,6 @@ CuePhysUITests/V52DailyClearanceHomeSettingsUITests.swift
 CuePhysUITests/V52DailyClearanceUITests.swift
 CuePhysUITests/V54ScheduleUITests.swift
 CuePhysUITests/W1_AimPointFilterUITests.swift
-CuePhysUITests/W1_ShareSavePhotosUITests.swift
 CuePhysUITests/W210ScreenshotUITests.swift
 CuePhysUITests/W26ScreenshotUITests.swift
 CuePhysUITests/W27ScreenshotUITests.swift

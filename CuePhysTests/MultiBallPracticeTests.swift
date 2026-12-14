@@ -149,6 +149,7 @@ final class MultiBallPracticeTests: XCTestCase {
         XCTAssertFalse(try JSONDecoder().decode(MultiBallConfiguration.self, from: JSONEncoder().encode(config)).showsPlanningMarkers)
         config.showsPlanningMarkers = true
         let controller = MultiBallPracticeController(configuration: config, defaults: defaults, limiter: limiter())
+        controller.premiumProvider = { true } // Multiple racks in one day. Free quota has a dedicated test.
         let host = PositionPlayViewModel(); host.setupScene()
         defer { host.suspendAuthoringActivity() }
         controller.attach(to: host); controller.start(config)
@@ -292,6 +293,7 @@ final class MultiBallPracticeTests: XCTestCase {
         prediction.pocketedBalls = [ShotInput.targetBallName, second]
         c.settle(.init(before: try XCTUnwrap(c.rack?.board), shot: .init(targetKey: first, pocket: "topLeft", velocity: 2), prediction: prediction))
         XCTAssertNil(c.failure); XCTAssertTrue(c.advancePlannedAim())
+        XCTAssertEqual(host.nextObservationShot?(), .hold)
         XCTAssertNil(c.currentTarget); XCTAssertNil(host.selectedTargetKey)
         XCTAssertEqual(host.selectedPocketIndex, -1); XCTAssertNil(host.practiceLockedPocket)
         XCTAssertEqual(c.planningStep, .ball1); XCTAssertFalse(c.requestStrike())
@@ -382,6 +384,7 @@ final class MultiBallPracticeTests: XCTestCase {
         config.game = .rotation
         config.positionMode = .planned
         let c = MultiBallPracticeController(configuration: config, defaults: defaults, limiter: limiter())
+        c.premiumProvider = { true } // Multiple racks in one day. Free quota has a dedicated test.
         c.attach(to: host)
         XCTAssertNil(c.checkpointError)
         XCTAssertEqual(c.configuration.game, .rotation)
@@ -486,6 +489,7 @@ final class MultiBallPracticeTests: XCTestCase {
     func testRestartFreezesActualSubsetAndLayoutIdentity() throws {
         var config = MultiBallConfiguration(); config.game = .chineseEight; config.randomOpponents = true
         let controller = MultiBallPracticeController(configuration: config, defaults: defaults, limiter: limiter())
+        controller.premiumProvider = { true } // Multiple racks in one day. Free quota has a dedicated test.
         controller.start(config)
         let rack = try XCTUnwrap(controller.rack)
         let encoder = JSONEncoder(); encoder.outputFormatting = .sortedKeys
@@ -799,6 +803,7 @@ final class MultiBallPracticeTests: XCTestCase {
             let host = PositionPlayViewModel(); host.setupScene(loadsDefaultLayout: false)
             defer { host.suspendAuthoringActivity() }
             let c = MultiBallPracticeController(configuration: config, defaults: defaults, limiter: limiter())
+            c.premiumProvider = { true } // Multiple racks in one day. Free quota has a dedicated test.
             c.attach(to: host); c.start(config)
             try chooseOpening(c)
             let current = c.currentSelection
@@ -836,6 +841,7 @@ final class MultiBallPracticeTests: XCTestCase {
             let restoredHost = PositionPlayViewModel(); restoredHost.setupScene(loadsDefaultLayout: false)
             defer { restoredHost.suspendAuthoringActivity() }
             let restored = MultiBallPracticeController(defaults: defaults, limiter: limiter())
+            restored.premiumProvider = { true } // Multiple racks in one day. Free quota has a dedicated test.
             restored.attach(to: restoredHost)
             XCTAssertEqual(restored.planningStep, .pocket1)
             XCTAssertEqual(restored.currentSelection, current)
@@ -940,6 +946,47 @@ final class MultiBallPracticeTests: XCTestCase {
         XCTAssertEqual(score(positions).value, 0)
         XCTAssertEqual(MultiBallPositionScore.evaluate(positions: [:], target: "_2", pocket: 4,
             failure: "母球落袋", surfaceY: 0).reason, "母球落袋")
+    }
+
+    func testW14PlannedContinuationAndFallbackUndoUseDifferentAnchors() throws {
+        let vm = PositionPlayViewModel()
+        vm.usesAutomaticPocketFallback = true
+        vm.setupScene(loadsDefaultLayout: false)
+        vm.enablePlayerCameraControls(policy: .p01Replayable)
+        defer { vm.suspendAuthoringActivity() }
+        let controller = MultiBallPracticeController(configuration: .init(), defaults: defaults, limiter: limiter())
+        controller.attach(to: vm)
+        let rig = try XCTUnwrap(vm.scene.cameraRig)
+        rig.viewportSize = .init(width: 874, height: 402)
+        XCTAssertTrue(ShotPlayCamera.setMode(.perspective3D, on: vm))
+        try chooseOpening(controller)
+        controller.beginPlanning()
+        XCTAssertTrue(controller.selectContinuationPocket(4))
+        let plan = try XCTUnwrap(controller.plan)
+        XCTAssertTrue(vm.requestPlayerView(.thirdPerson, animated: false, resetThirdPerson: true))
+        XCTAssertTrue(rig.observeCloth(at: .init(-0.34, vm.scene.surfaceY, 0.17), animated: false))
+        vm.didObserveCloth()
+        let launch = try XCTUnwrap(rig.p01Snapshot?.state.cloth)
+        let board = vm.currentSnapshot()
+        controller.prepareShot()
+        XCTAssertTrue(rig.observeCloth(at: .init(0.21, vm.scene.surfaceY, -0.22), animated: false))
+        var prediction = ShotPrediction()
+        prediction.termination = .settled
+        prediction.events = [.init(time: 0, kind: .ballBall(ballA: ShotInput.cueBallName, ballB: ShotInput.targetBallName))]
+        prediction.pocketedBalls = [ShotInput.targetBallName]
+        prediction.finalPositions = [ShotInput.cueBallName: SCNVector3(0,0,0.35), plan.next: SCNVector3(0,0,-0.1)]
+        controller.settle(.init(before: board, shot: .init(targetKey: plan.current, pocket: "topLeft", velocity: 2),
+                                prediction: prediction))
+        XCTAssertTrue(controller.advancePlannedAim())
+        XCTAssertEqual(vm.nextObservationShot?(), .assigned(plan.next))
+        XCTAssertFalse(vm.canReplay)
+        XCTAssertNotEqual(rig.p01Snapshot?.state.cloth, launch)
+        controller.undo()
+        for _ in 0..<600 { rig.update(deltaTime: 1 / 120) }
+        XCTAssertEqual(rig.p01Snapshot?.state.cloth, launch)
+        XCTAssertEqual(controller.currentSelection.target, plan.current)
+        XCTAssertEqual(controller.plan?.next, plan.next)
+        XCTAssertTrue(controller.scores.isEmpty)
     }
 
     func testPlanningHostSelectionPreservesAimAndCarriesNextAim() throws {

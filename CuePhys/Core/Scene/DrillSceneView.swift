@@ -16,16 +16,17 @@ final class DrillSceneController: ObservableObject {
     /// Sequence timing owns when to move; CameraRig owns framing and the connector.
     enum PlaybackPhase { case idle, arranging, observing, transitioning, aiming, moving, holding, finished }
     @Published private(set) var playbackPhase: PlaybackPhase = .idle
-    var phaseLabel: String {
+    var phaseLabel: String { phaseLabel(in: .simplified) }
+    func phaseLabel(in language: CueLanguage) -> String {
         switch playbackPhase {
-        case .idle: return "等待回放"
-        case .arranging: return "切换球形"
-        case .observing: return "观察球形"
-        case .transitioning: return "转镜中"
-        case .aiming: return "瞄准中"
-        case .moving: return "球运动中"
-        case .holding: return "杆间停留"
-        case .finished: return "播放结束"
+        case .idle: return language.text(.replayIdle)
+        case .arranging: return language.text(.replayArranging)
+        case .observing: return language.text(.replayObserving)
+        case .transitioning: return language.text(.replayTransitioning)
+        case .aiming: return language.text(.replayAiming)
+        case .moving: return language.text(.replayMoving)
+        case .holding: return language.text(.replayHolding)
+        case .finished: return language.text(.replayFinished)
         }
     }
     @Published private(set) var playbackMessage: String?
@@ -68,9 +69,10 @@ final class DrillSceneController: ObservableObject {
     /// 整条示范序列（与静帧同一 formation）。为空 = 无多杆数据，退回单杆演示。
     private var steps: [SequenceStep] = []
     @Published private var stepIndex = 0
-    var stepLabel: String {
+    var stepLabel: String { stepLabel(in: .simplified) }
+    func stepLabel(in language: CueLanguage) -> String {
         guard !steps.isEmpty else { return "" }
-        return "第 \(stepIndex + 1)/\(steps.count) 杆"
+        return language.progress(.shotProgress, index: stepIndex + 1, count: steps.count)
     }
     private var homePositions: [String: SCNVector3] = [:]
     private var surfaceY: Float = 0
@@ -344,7 +346,7 @@ final class DrillSceneController: ObservableObject {
         scene.isPaused = false
         playbackState = .playing
         showOverlay = overlayData != nil
-        if playbackPhase == .transitioning, cameraMode == .perspective3D {
+        if cameraMode == .perspective3D, playbackPhase == .transitioning || scene.cameraRig?.observesCloth == true {
             _ = enterShotView(animated: true)
         }
         if let work = pendingWork { schedulePlayback(after: remainingDelay, work) }
@@ -359,6 +361,9 @@ final class DrillSceneController: ObservableObject {
         scene.isPaused = false
         completed = false
         playbackMessage = nil
+        if cameraMode == .perspective3D, scene.cameraRig?.observesCloth == true {
+            _ = enterShotView(animated: true)
+        }
         playbackState = .playing
         stepIndex = 0
         restoreHomePositions(clearActions: true)
@@ -862,6 +867,10 @@ final class DrillSceneController: ObservableObject {
 /// 详情页 live USDZ 2D 顶视球桌（2:1）+ 回放按钮 + 播放期 HUD。
 /// 「上手试打」入口在详情底栏（DR-057），台面不再叠主色胶囊以免与内容争抢。
 struct DrillSceneView: View {
+    @Environment(\.cueLanguage) private var interfaceLanguage
+    private var language: CueLanguage {
+        preferencePage == .drillRecordPreview ? interfaceLanguage : .simplified
+    }
     @Environment(\.scenePhase) private var scenePhase
     let drill: DrillContent
     let preferencePage: TablePreferencePage
@@ -912,14 +921,14 @@ struct DrillSceneView: View {
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
-                .accessibilityLabel(controller.cameraMode == .perspective3D ? "切换到2D俯视" : "切换到3D视角")
+                .accessibilityLabel(language.text(controller.cameraMode == .perspective3D ? .replay2D : .replay3D))
                 .accessibilityValue(controller.cameraMode == .perspective3D ? "3D" : "2D")
                 .accessibilityIdentifier("drillScene.cameraMode")
                 Spacer(minLength: 0)
-                Text(controller.stepLabel)
+                Text(controller.stepLabel(in: language))
                     .font(.btFootnote)
                     .foregroundStyle(Color.btTextSecondary)
-                    .accessibilityValue(controller.phaseLabel)
+                    .accessibilityValue(controller.phaseLabel(in: language))
                     .accessibilityIdentifier("drillScene.step")
             }
             .buttonStyle(.plain)
@@ -932,9 +941,10 @@ struct DrillSceneView: View {
                     interactionMode: controller.cameraMode == .perspective3D ? .cameraControl : .none,
                     autoFitsLandscapeTable: true,
                     backgroundColor: controller.cameraMode == .perspective3D ? .black : Self.feltBackground,
-                    onTableTapped: { _ in revealPlaybackControls() },
+                    onTableTapped: controller.isPlaying ? { _ in revealPlaybackControls() } : nil,
                     contentIsAnimating: controller.isPlaying,
-                    fpsReadoutState: fpsReadout
+                    fpsReadoutState: fpsReadout,
+                    onClothObservation: controller.isPlaying ? nil : { revealPlaybackControls() }
                 )
                 // 相框比例取 USDZ 外框实测兜底；相机再按运行时实测外框与容器双轴自适应，
                 // 保证六袋四库完整可见且保留抗锯齿安全余量。
@@ -967,9 +977,9 @@ struct DrillSceneView: View {
                         revealPlaybackControls()
                     }
                     .accessibilityElement()
-                    .accessibilityLabel("球桌回放")
+                    .accessibilityLabel(language.text(.replayTable))
                     .accessibilityHint(
-                        playbackControlsVisible ? "回放控制已显示" : "轻点显示回放控制"
+                        language.text(playbackControlsVisible ? .replayControls : .replayShow)
                     )
                     .accessibilityIdentifier("drillSceneTableViewport")
                     .allowsHitTesting(controller.cameraMode != .perspective3D)
@@ -1102,10 +1112,10 @@ struct DrillSceneView: View {
 
     private var playLabel: String {
         switch controller.playbackState {
-        case .idle: return "回放"
-        case .playing: return "暂停"
-        case .pausingAfterShot: return "本杆结束后暂停"
-        case .paused: return "继续"
+        case .idle: return language.text(.replay)
+        case .playing: return language.text(.pause)
+        case .pausingAfterShot: return language.text(.replayPauseAfter)
+        case .paused: return language.text(.resume)
         }
     }
 

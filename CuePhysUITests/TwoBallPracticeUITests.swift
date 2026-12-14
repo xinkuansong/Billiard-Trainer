@@ -681,3 +681,11 @@ final class TwoBallPracticeUITests: XCTestCase {
     }
 
 }
+
+
+extension TwoBallPracticeUITests {
+    func testW14B04() throws {
+        open(is3D: true, free: false, animated: true, cameraAudit: true)
+        try verifyW14Observation(app, "B04")
+    }
+}

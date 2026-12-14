@@ -8,6 +8,7 @@ struct StartupProgress {
         case home(owner: String)
         case routed(owner: String)
         case introduction
+        case login
         case profile(owner: String)
         case resolvingFirstRun
 

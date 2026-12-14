@@ -322,7 +322,7 @@ actor BackendSyncService {
     }
 
     func logout() async {
-        let _: EmptyResponse? = try? await api.request(Endpoint(.delete, "/auth/logout"))
+        try? await api.logout()
     }
 
     // MARK: - Training Sessions

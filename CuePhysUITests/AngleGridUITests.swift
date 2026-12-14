@@ -405,6 +405,56 @@ final class AngleGridUITests: XCTestCase {
         capture("stress-menu-responsive"); closeMenu()
     }
 
+    func testRailBlockedSingleAndMultiTargetAssistsRecover() throws {
+        launch(); mode("2D"); configure(16, snap: true, show: true)
+        func choose(_ key: String, pocket: Int) throws {
+            coordinate(try screen(key)).tap()
+            wait("selected " + key) { self.layoutState.contains("target=" + key + " ") }
+            let pockets = try XCTUnwrap(probe()["pockets"] as? [[String: Any]])
+            let p = try XCTUnwrap(pockets.first { $0["index"] as? Int == pocket }?["screen"] as? [Double])
+            let f = sceneElement.frame
+            coordinate(.init(x: f.minX + p[0], y: f.minY + p[1])).tap()
+            wait("manual pocket") { self.layoutState.contains("pocket=\(pocket) ") }
+        }
+        func assertBlocked() throws {
+            wait("invalid metrics suppressed") {
+                let label = self.item("angleDynamic.metrics").label
+                return label.contains("—") && !label.contains("°") && !label.contains("mm")
+            }
+            let diagram = try XCTUnwrap(probe()["diagram"] as? [String: Any])
+            XCTAssertTrue(diagram.isEmpty, "The native diagnostic returns no diagram when label geometry is cleared")
+        }
+        try drag("cueBall", to: worldScreen(-0.9525, 0.15875), velocity: 200)
+        // Approach the bottom rail mostly sideways: the production drag has a
+        // 52pt finger offset, so a downward approach would leave a small screen.
+        try drag("_8", to: worldScreen(-0.635, 0.3175), velocity: 200)
+        try drag("_8", to: worldScreen(0.47625, 0.635 - 0.028575), velocity: 200)
+        XCTAssertEqual(try world("_8")[2], 0.635 - 0.028575, accuracy: 0.000002)
+        try choose("_8", pocket: 1)
+        try assertBlocked(); capture("rail-single-blocked")
+        tap("angleDynamic.more"); row("angleDynamic.multipleTargets").tap(); closeMenu()
+        tap("paletteBall__1")
+        try drag("_1", to: worldScreen(0.47625, 0), velocity: 200)
+        try choose("_1", pocket: 1)
+        wait("valid selected target metrics") { self.item("angleDynamic.metrics").label.contains("°") }
+        XCTAssertTrue(try XCTUnwrap(probe()["multiTargetDiagrams"] as? [[String: Any]]).isEmpty)
+        capture("rail-multi-valid-selected")
+        try choose("_8", pocket: 1)
+        try assertBlocked()
+        XCTAssertEqual(try XCTUnwrap(probe()["multiTargetDiagrams"] as? [[String: Any]]).count, 1)
+        capture("rail-multi-blocked-selected")
+        mode("3D"); try assertBlocked(); capture("rail-multi-3d")
+        tap("shotCamera.temporaryTopDown")
+        wait("temporary top-down") { (try? self.probe()["temporaryTopDownActive"] as? Bool) == true }
+        try assertBlocked(); capture("rail-multi-temporary")
+        tap("shotCamera.temporaryTopDown"); mode("2D")
+        try drag("_8", to: worldScreen(0.47625, 0.47625), velocity: 200)
+        wait("valid metrics restored") { self.item("angleDynamic.metrics").label.contains("°") }
+        XCTAssertEqual(try XCTUnwrap(probe()["diagram"] as? [String: Any])["arcHidden"] as? Bool, false)
+        XCTAssertTrue(layoutState.contains("pocket=1 "))
+        capture("rail-multi-restored")
+    }
+
     func testMinimumRuntimeSmoke() throws {
         launch(); mode("2D"); configure(16, snap: true, show: true)
         try drag("cueBall", to: worldScreen(0.47625, 0.15875), velocity: 300)

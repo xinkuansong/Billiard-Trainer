@@ -70,6 +70,42 @@ final class V29W2bTrainingDataEditTests: XCTestCase {
 
     // MARK: - 草稿构造：只暴露成绩面
 
+    func test_historyCorrectionKeepsRecordedNameAfterRenameOrRemoval() throws {
+        let session = try makeSession()
+        let current = [DrillFormationOption(token: "manual01", name: "Renamed", displayName: "New"),
+                       Self.options[1]]
+        var draft = TrainingDataDraft(session: session, formationProvider: { _ in current })
+        let first = draft.entries[0].sets[0]
+        XCTAssertEqual(first.correctionOptions(current), Self.options)
+        XCTAssertEqual(first.correctionOptions([]), [])
+        draft.entries[0].sets[0].madeText = "7"
+        try draft.apply(to: session)
+        XCTAssertEqual(session.drillEntries.first?.sets.first { $0.setNumber == 1 }?.formationName,
+                       Self.options[0].name)
+        let missing = TrainingDataDraft(session: session, formationProvider: { _ in [] })
+        XCTAssertEqual(missing.entries[0].sets[0].formationName, Self.options[0].name)
+        let second = try XCTUnwrap(first.correctionOptions(current).last)
+        draft.entries[0].sets[0].formationToken = second.token
+        draft.entries[0].sets[0].formationName = second.name
+        try draft.apply(to: session)
+        XCTAssertEqual(session.drillEntries.first?.sets.first { $0.setNumber == 1 }?.formationName, second.name)
+        XCTAssertEqual(draft.entries[0].sets[0].correctionOptions(current).first?.name, Self.options[0].name)
+    }
+
+    func test_editorRejectsOverflowAcrossSetsBeforeMutatingHistory() throws {
+        let session = try makeSession()
+        var draft = makeDraft(session)
+        draft.entries[0].sets[0].targetText = String(Int.max)
+        let second = draft.entries[0].sets[1].id
+        for language in CueLanguage.available {
+            XCTAssertEqual(draft.issues(language: language)[second]?.message, language.text(.historyTotalOverflow))
+        }
+        XCTAssertThrowsError(try draft.apply(to: session))
+        XCTAssertTrue(session.drillEntries.flatMap(\.sets).allSatisfy { $0.targetBalls == 10 })
+        draft.entries[0].sets[0].targetText = String(Int.max - 10)
+        XCTAssertTrue(draft.isValid)
+    }
+
     func test_draft_mirrorsPersistedSets() throws {
         let session = try makeSession()
         let draft = makeDraft(session)

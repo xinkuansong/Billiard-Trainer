@@ -134,6 +134,9 @@ final class AuthState: ObservableObject {
     @Published var showMigrationPrompt: Bool = false
     @Published var pendingMigration: Bool = false
     @Published var showCloudSyncPrompt = false
+    // RootView survives owner changes; nested purchase sheets do not.
+    @Published var returnToMembershipAfterLogin = false
+    var membershipProductBeforeLogin: String?
     @Published private(set) var cloudSyncEnabled = false
     @Published private(set) var initialProfileImport: InitialProfileImport?
     @Published private(set) var isImportingInitialProfile = false
@@ -516,6 +519,8 @@ final class AuthState: ObservableObject {
         sessionGeneration &+= 1
         resetInitialProfileImport()
         credentials.clearAll()
+        returnToMembershipAfterLogin = false
+        membershipProductBeforeLogin = nil
         cloudSyncEnabled = false
         showCloudSyncPrompt = false
         pendingMigration = false
@@ -547,6 +552,8 @@ final class AuthState: ObservableObject {
         sessionGeneration &+= 1
         resetInitialProfileImport()
         credentials.clearAll()
+        returnToMembershipAfterLogin = false
+        membershipProductBeforeLogin = nil
         cloudSyncEnabled = false
         showCloudSyncPrompt = false
         pendingMigration = false
@@ -602,6 +609,8 @@ final class AuthState: ObservableObject {
         sessionGeneration &+= 1
         resetInitialProfileImport()
         credentials.clearAll()
+        returnToMembershipAfterLogin = false
+        membershipProductBeforeLogin = nil
         cloudSyncEnabled = false
         showCloudSyncPrompt = false
         pendingMigration = false
@@ -687,6 +696,17 @@ extension Notification.Name {
 }
 
 #if DEBUG && targetEnvironment(simulator)
+@MainActor
+struct SyncRepairUITestFormationBackend: CustomFormationSyncBackend {
+    func mutate(_ operation: FormationMutation, userID: String) async throws -> FormationMutationResponse {
+        .init(conflict: false, record: .init(clientId: operation.clientId, revision: operation.baseRevision + 1,
+            deleted: operation.deleted, schemaVersion: 1, template: operation.template, modifiedAt: Date()))
+    }
+    func changes(after: Int, through: Int?, userID: String) async throws -> FormationChangePage {
+        .init(records: [], next: after, through: after, hasMore: false)
+    }
+}
+
 /// UI regression fixture: exercises the real login sheet, consent and restore flow
 /// with an isolated backend. Never exchanges credentials or reaches the network.
 struct SyncRepairUITestBackend: AuthSessionBackend, SyncBackend, SyncRestoreBackend, InitialProfileImportBackend {

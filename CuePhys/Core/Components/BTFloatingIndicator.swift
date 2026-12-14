@@ -11,6 +11,7 @@ struct BTTrainingPill: View {
     let icon: String
     var time: String? = nil
     var tint: Color = .btPrimary
+    var foreground: Color = .white
     let onTap: () -> Void
     @Environment(\.colorScheme) private var colorScheme
 
@@ -30,7 +31,7 @@ struct BTTrainingPill: View {
                 }
             }
             .lineLimit(1)
-            .foregroundStyle(.white)
+            .foregroundStyle(foreground)
             .padding(.horizontal, Spacing.lg)
             .frame(height: BTTrainingPillMetrics.height)
             .fixedSize(horizontal: true, vertical: false)
@@ -301,6 +302,7 @@ private struct BTTrainingPillBoundaryReader: UIViewRepresentable {
 }
 
 struct BTFloatingIndicator: View {
+    @Environment(\.cueLanguage) private var language
     let elapsedSeconds: Int
     /// F-AT-04: shared resume copy with TrainingHome full-width bar.
     var title: String = "继续"
@@ -324,7 +326,7 @@ struct BTFloatingIndicator: View {
 
     var body: some View {
         BTTrainingPill(title: title, icon: BTIcon.playCircle, time: timeString, onTap: onTap)
-            .accessibilityLabel("继续训练 \(timeString)，点击返回")
+            .accessibilityLabel(language.timeLabel(.returnToTraining, time: timeString))
             .accessibilityIdentifier("minimizedTraining.resume")
     }
 

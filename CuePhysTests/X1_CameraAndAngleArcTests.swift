@@ -99,6 +99,17 @@ final class X1_CameraAndAngleArcTests: XCTestCase {
         XCTAssertEqual(vm.question?.cueBall,question.cueBall)
         XCTAssertTrue(vm.sessionResults.isEmpty)
         XCTAssertFalse(try XCTUnwrap(vm.scene.cueStick).rootNode.isHidden)
+        vm.submit()
+        XCTAssertEqual(vm.phase, .showingResult)
+        let submitted = try XCTUnwrap(vm.currentPlayerAim)
+        XCTAssertTrue(rig.observeCloth(at: .init(0.3, vm.scene.surfaceY, -0.15), animated: false))
+        vm.markObservation()
+        rig.handleSurfacePan(delta: .init(50, 0))
+        XCTAssertEqual(vm.currentPlayerAim?.x, submitted.x)
+        XCTAssertEqual(vm.currentPlayerAim?.z, submitted.z)
+        XCTAssertEqual(vm.sessionResults.count, 1)
+        XCTAssertTrue(vm.requestPlayerView(.thirdPerson, animated: false))
+        XCTAssertFalse(rig.observesCloth)
     }
 
     /// World X/Z table plane, Y up, metres. Verify SceneKit's actual projection,

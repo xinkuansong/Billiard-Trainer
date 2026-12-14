@@ -1,4 +1,5 @@
 import SceneKit
+import ObjectiveC
 #if DEBUG
 import MetalKit
 #endif
@@ -288,7 +289,9 @@ enum MobileReferenceLighting {
             for m in node.geometry?.materials ?? [] {
                 m.lightingModel = .constant
                 m.shaderModifiers = [.surface: stickerFinish ? stickerSurface : cueSurface]
-                m.setValue(NSValue(scnVector3: ClothColor.green.linearAlbedo), forKey: "selectedClothAlbedo")
+                // Installing a shader also reinstalls its initial uniform, even
+                // when this material previously submitted the same colour.
+                submitClothAlbedo(ClothColor.green.linearAlbedo, to: m, force: true)
                 probe?.install(on: m, usesPrefilteredReflection: (profile ?? specializedProfile).usesReflection)
                 applyHighlightHeadroom(to: m, exposureOffset: exposureOffset)
                 if brightensTrainingMaterials { applyTrainingBrightness(to: m) }
@@ -298,14 +301,66 @@ enum MobileReferenceLighting {
     }
 
     static func applyClothBounce(_ color: ClothColor, to node: SCNNode) {
+        applyClothBounce(linearAlbedo: color.linearAlbedo, to: node)
+    }
+
+    static func applyClothBounce(linearAlbedo albedo: SCNVector3, to node: SCNNode) {
         func update(_ node: SCNNode) {
             for material in node.geometry?.materials ?? [] {
-                guard material.shaderModifiers?[.surface]?.contains("selectedClothAlbedo") == true else { continue }
-                material.setValue(NSValue(scnVector3: color.linearAlbedo), forKey: "selectedClothAlbedo")
+                submitClothAlbedo(albedo, to: material)
             }
         }
         update(node); node.enumerateChildNodes { node, _ in update(node) }
     }
+
+    private static var clothAlbedoSubmissionKey: UInt8 = 0
+
+    /// Owned by one material, never by a scene/global material registry. The
+    /// owner check also rejects metadata inherited by a material copy.
+    private final class ClothAlbedoSubmission {
+        weak var owner: SCNMaterial?
+        var value: SCNVector3
+        #if DEBUG
+        var writeCount = 0
+        #endif
+
+        init(owner: SCNMaterial, value: SCNVector3) {
+            self.owner = owner
+            self.value = value
+        }
+    }
+
+    private static func submitClothAlbedo(_ value: SCNVector3, to material: SCNMaterial, force: Bool = false) {
+        let previous = objc_getAssociatedObject(material, &clothAlbedoSubmissionKey) as? ClothAlbedoSubmission
+        let owned = previous?.owner === material ? previous : nil
+        if !force, let owned,
+           owned.value.x == value.x, owned.value.y == value.y, owned.value.z == value.z { return }
+        // An unchanged submission cannot write, even if the shader changed.
+        // Inspect the surface only for a pending bounce update. applyBall
+        // installs its own shader and always resets the initial uniform.
+        if !force, material.shaderModifiers?[.surface]?.contains("selectedClothAlbedo") != true { return }
+
+        // Both production writers pass here. Keep the allocation after the
+        // equality check, and record only values actually submitted to SceneKit.
+        material.setValue(NSValue(scnVector3: value), forKey: "selectedClothAlbedo")
+        let submission = owned ?? ClothAlbedoSubmission(owner: material, value: value)
+        submission.value = value
+        #if DEBUG
+        submission.writeCount += 1
+        #endif
+        if owned == nil {
+            objc_setAssociatedObject(material, &clothAlbedoSubmissionKey, submission, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+    }
+
+    #if DEBUG
+    /// Per-material diagnostics: no shared reset or observer changes UI state.
+    static func clothAlbedoWriteCount(for material: SCNMaterial) -> Int {
+        guard let submission = objc_getAssociatedObject(material, &clothAlbedoSubmissionKey) as? ClothAlbedoSubmission,
+              submission.owner === material else { return 0 }
+        return submission.writeCount
+    }
+    #endif
 
     static func apply(to scene:AngleTrainingScene) {
         // Display mapping belongs to the current materials, independently of
@@ -329,10 +384,13 @@ enum MobileReferenceLighting {
         }
         // setupScene already applies the rig on device Debug. Diagnostic callers
         // may ask again; never append another cloth program or emitter pair.
-        if scene.rootNode.childNode(withName: "S267AreaPanel", recursively: false) != nil {
-            // A repeated setup rebuilds contact-occlusion materials even though
-            // the existing light nodes survive. Restore the cloth program once;
-            // a second apply on already-finished materials must remain a no-op.
+        let panels = rig.panels
+        if scene.recipeLightNodes.count == panels.count,
+           scene.recipeLightNodes.allSatisfy({
+               $0.parent === scene.rootNode && $0.name == "S267AreaPanel" && $0.light?.type == .area
+           }) {
+            // Contact-occlusion materials can be rebuilt independently of the
+            // emitters. Restore a missing cloth program only once.
             var needsClothLighting = false
             scene.tableNode?.enumerateChildNodes { node, _ in
                 for material in node.geometry?.materials ?? [] where material.name == "TaiNi" {
@@ -346,13 +404,13 @@ enum MobileReferenceLighting {
             }
             return
         }
-        scene.rootNode.enumerateChildNodes { node,_ in
-            if node.light != nil { node.light?.intensity=0 }
-        }
+        // Also handle direct conversion of a plain scene or a partial rig.
+        // Leaving dark lights attached still affects shadows and light bindings.
+        scene.removeRecipeLights()
         // UIImage decodes the same RGBE data as the URL-based diagnostic.
         scene.lightingEnvironment.contents=environmentImage()
         scene.lightingEnvironment.intensity=1
-        for panel in rig.panels {
+        for panel in panels {
             let light = SCNLight(); light.type = .area; light.areaType = .rectangle
             light.areaExtents = SIMD3(Float(2*simd_length(panel.u)), Float(2*simd_length(panel.v)), 0)
             light.intensity = 15000 * CGFloat(rig.radiance / 44.5714854 * panel.area * panel.gain)
@@ -360,7 +418,7 @@ enum MobileReferenceLighting {
             light.drawsArea = false; light.doubleSided = true; light.attenuationEndDistance = 10
             let node = SCNNode(); node.name = "S267AreaPanel"; node.light = light
             node.transform = panel.transform
-            scene.rootNode.addChildNode(node)
+            scene.addRecipeLight(node)
         }
         for (key,node) in scene.allBallNodes {
             let numbered = PositionPlayBall.number(for: key) != nil
@@ -410,7 +468,8 @@ enum MobileReferenceLighting {
 
     /// Reapply only the cloth program after custom-ball uniform storage grows.
     /// The contact program must have just been rebuilt, so lighting is appended once.
-    static func refreshClothLighting(in scene: AngleTrainingScene, ballCount: Int) {
+    static func refreshClothLighting(in scene: AngleTrainingScene, ballCount: Int,
+                                     staticFieldRequested: Bool = StaticClothIrradiance.requested()) {
         #if DEBUG
         let clothPrototype = scene.usesClothLightingPrototype
         #else
@@ -425,7 +484,7 @@ enum MobileReferenceLighting {
         let shader = program.source
         let extraDeclaration = program.declaration
         let declarationSuffix = program.declarationSuffix
-        let useStaticField = StaticClothIrradiance.requested() && program.state.effective
+        let useStaticField = staticFieldRequested && program.state.effective
             && program.state.request == .guardCombo && !clothPrototype
         if useStaticField, let device = MTLCreateSystemDefaultDevice() {
             do {
@@ -444,6 +503,7 @@ enum MobileReferenceLighting {
         #if DEBUG
         var installedStaticField = false
         var installedConstantBalls = false
+        var installedFallbackConstantBalls = false
         #endif
         scene.tableNode?.enumerateChildNodes { node,_ in
             for m in node.geometry?.materials ?? [] where m.name == "TaiNi" {
@@ -477,6 +537,19 @@ enum MobileReferenceLighting {
                 } else {
                     m.setValue(nil, forKey: "temporalField0")
                     m.setValue(nil, forKey: "temporalField1")
+                    if ClothShadowProgram.requested(), let source = mods[.surface],
+                       let optimized = GuardComboContactArrayShader.replacingLocalBalls(in: source) {
+                        if StreamingClothIrradiance.isEnabled(for: scene.tablePreferencePage,
+                                supportsFloatFiltering: MTLCreateSystemDefaultDevice()?.supports32BitFloatFiltering),
+                           let streamed = StreamingClothIrradiance.replacingPolygon(in: optimized) {
+                            mods[.surface] = streamed
+                        } else {
+                            mods[.surface] = optimized
+                        }
+                        #if DEBUG
+                        installedFallbackConstantBalls = true
+                        #endif
+                    }
                 }
                 if scene.clothLTCRequested, let source = mods[.surface],
                    let candidate = ClothSpecularLTC.replacingSpecular(in: source),
@@ -529,6 +602,9 @@ enum MobileReferenceLighting {
         }
         if installedConstantBalls {
             print("[ClothShadowProgram] installed: \(ClothShadowProgram.identity)")
+        }
+        if installedFallbackConstantBalls {
+            print("[GuardComboContactArrayShader] installed: pre-c1-constant-storage-v1")
         }
         #endif
         scene.clothSpecularLTC = installedLTC

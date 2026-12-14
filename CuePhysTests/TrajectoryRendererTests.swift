@@ -5397,3 +5397,775 @@ final class V79SpatialClothRouteTests: XCTestCase {
         }
     }
 }
+
+/// B00 checks the existing production derivation before A1a adds reuse.
+/// These constructed records are compatibility fixtures, not simulated table layouts.
+/// No derived algorithm is duplicated here; snapshots only encode the returned values.
+final class PredictionDerivedBaselineTests: XCTestCase {
+    private struct ImpactValue: Equatable, Codable {
+        var time: UInt32
+        var ball: String
+        var center: [UInt32]
+        var targetCenter: [UInt32]?
+    }
+
+    private struct DerivedValue: Equatable, Codable {
+        var impact: ImpactValue?
+        var boundary: [UInt32]?
+        var solid: [[UInt32]]
+        var dashed: [[UInt32]]
+    }
+
+    private struct Evidence: Encodable {
+        let name: String
+        let repetitions: [Int]
+        let value: DerivedValue
+    }
+
+    private func bits(_ point: SCNVector3) -> [UInt32] {
+        [point.x.bitPattern, point.y.bitPattern, point.z.bitPattern]
+    }
+
+    private func snapshot(_ prediction: ShotPrediction) -> DerivedValue {
+        let impact = prediction.firstCueImpact
+        let boundary = prediction.cueRouteBoundary
+        let route = prediction.cueRouteSections
+        return DerivedValue(
+            impact: impact.map { ImpactValue(time: $0.time.bitPattern, ball: $0.ball,
+                center: bits($0.center), targetCenter: $0.targetCenter.map(bits)) },
+            boundary: boundary.map(bits), solid: route.solid.map(bits), dashed: route.dashed.map(bits))
+    }
+
+    private func recorder(_ frames: [(String, Float, SCNVector3)]) -> TrajectoryRecorder {
+        let result = TrajectoryRecorder()
+        for (ball, time, position) in frames {
+            result.recordFrame(ballName: ball, frame: BallFrame(time: time, position: position,
+                velocity: SCNVector3Zero, angularVelocity: SCNVector4Zero, state: .stationary))
+        }
+        return result
+    }
+
+    private func collisionFixture() -> ShotPrediction {
+        var result = ShotPrediction()
+        result.cuePath = (0...200).map { SCNVector3(Float($0), 0, 0) }
+        // Deliberately unsorted, with an earlier unrelated event.
+        result.events = [
+            .init(time: 2, kind: .ballBall(ballA: ShotInput.cueBallName, ballB: "_5")),
+            .init(time: 0.25, kind: .pocket(ball: "_9", pocketId: "fixture-pocket")),
+            .init(time: 1, kind: .ballCushion(ball: ShotInput.cueBallName))
+        ]
+        result.recorder = recorder([
+            (ShotInput.cueBallName, 0, .init(0, 0, 0)),
+            (ShotInput.cueBallName, 1, .init(50.25, 0, 0)),
+            (ShotInput.cueBallName, 2, .init(100.25, 0, 0)),
+            ("_5", 0, .init(100, 0, 0)),
+            ("_5", 2, .init(101, 0, 0))
+        ])
+        return result
+    }
+
+    private func fixtures() -> [(String, ShotPrediction)] {
+        let collision = collisionFixture()
+        var result: [(String, ShotPrediction)] = [("201-points-cushion-before-ball", collision)]
+        for (name, path) in [
+            ("empty", [SCNVector3]()),
+            ("single", [SCNVector3(1, 0, 0)]),
+            ("curved-no-hit", [SCNVector3(0, 0, 0), .init(1, 0, 0.2), .init(2, 0, 0.5)]),
+            ("closed-no-hit", [SCNVector3(0, 0, 0), .init(1, 0, 1), .init(0, 0, 0)]),
+            ("nonfinite-no-hit", [SCNVector3(-Float.zero, Float.nan, Float.infinity), .init(1, 0, 0)])
+        ] {
+            var prediction = ShotPrediction()
+            prediction.cuePath = path
+            result.append((name, prediction))
+        }
+
+        var missing = collision
+        missing.recorder = nil
+        missing.firstContact = SCNVector3(25, 0, 0)
+        result.append(("no-recorder-contact-fallback", missing))
+        missing.firstContact = nil
+        result.append(("no-recorder-no-contact", missing))
+        missing.recorder = recorder([("_5", 2, .init(101, 0, 0))])
+        result.append(("recorder-without-cue", missing))
+
+        var noTarget = collision
+        noTarget.recorder = recorder([(ShotInput.cueBallName, 1, .init(50.25, 0, 0)),
+                                      (ShotInput.cueBallName, 2, .init(100.25, 0, 0))])
+        result.append(("recorder-without-target", noTarget))
+
+        var tie = collision
+        tie.events = [
+            .init(time: 1, kind: .ballBall(ballA: ShotInput.cueBallName, ballB: "_5")),
+            .init(time: 1, kind: .ballBall(ballA: ShotInput.cueBallName, ballB: "_9"))
+        ]
+        result.append(("equal-event-times-original-order", tie))
+        tie.events.reverse()
+        result.append(("equal-event-times-reversed-input", tie))
+
+        var repeated = collision
+        repeated.cuePath = [.init(0, 0, 0), .init(0, 0, 0), .init(100, 0, 0), .init(0, 0, 0)]
+        result.append(("repeated-points-and-equidistant-segments", repeated))
+        repeated.cuePath = [.init(0, 0, 0), .init(25, 0, 0), .init(50.25, 0, 0)]
+        result.append(("boundary-at-final-point", repeated))
+
+        var oldFrames = collision
+        oldFrames.recorder = recorder([
+            (ShotInput.cueBallName, 3, .init(30, 0, 0)),
+            (ShotInput.cueBallName, 1, .init(10, 0, 0)),
+            (ShotInput.cueBallName, .nan, .init(20, 0, 0)),
+            ("_5", 2, .init(101, 0, 0))
+        ])
+        result.append(("legacy-unsorted-nonfinite-frames", oldFrames))
+        var oldEvents = collision
+        oldEvents.events.insert(.init(time: .nan, kind: .ballCushion(ball: ShotInput.cueBallName)), at: 0)
+        result.append(("legacy-nonfinite-event-time", oldEvents))
+        return result
+    }
+
+    func testOriginalDerivedFactsRepeatExactlyForFixedFixtures() throws {
+        let collision = collisionFixture()
+        XCTAssertEqual(collision.cuePath.count, 201)
+        let impact = try XCTUnwrap(collision.firstCueImpact)
+        XCTAssertEqual(impact.ball, "_5")
+        XCTAssertEqual(impact.center.x, 100.25)
+        XCTAssertEqual(impact.targetCenter?.x, 101)
+        XCTAssertEqual(collision.cueRouteBoundary?.x, 50.25)
+        let route = collision.cueRouteSections
+        XCTAssertEqual(route.solid.count, 52)
+        XCTAssertEqual(route.dashed.count, 151)
+        XCTAssertEqual(route.solid.last?.x, 50.25)
+        XCTAssertEqual(route.dashed.first?.x, 50.25)
+
+        let repetitions = [1, 2, 240]
+        var evidence: [Evidence] = []
+        for (name, prediction) in fixtures() {
+            let original = snapshot(prediction)
+            for count in repetitions {
+                for sample in 0..<count {
+                    XCTAssertEqual(snapshot(prediction), original, "\(name), N=\(count), sample=\(sample)")
+                }
+            }
+            evidence.append(Evidence(name: name, repetitions: repetitions, value: original))
+        }
+
+        // A struct copy does not freeze its recorder: the raw API must still reflect
+        // a later frame. A1a may only reuse facts at a proven immutable publication boundary.
+        var mutable = collision
+        let sharedRecorder = recorder([(ShotInput.cueBallName, 0, .init(0, 0, 0))])
+        mutable.recorder = sharedRecorder
+        let oldValue = snapshot(mutable)
+        sharedRecorder.recordFrame(ballName: ShotInput.cueBallName,
+            frame: .init(time: 2, position: .init(125, 0, 0), velocity: SCNVector3Zero,
+                         angularVelocity: SCNVector4Zero, state: .stationary))
+        XCTAssertTrue(mutable.recorder === sharedRecorder)
+        let newValue = snapshot(mutable)
+        XCTAssertNotEqual(newValue, oldValue, "Recorder identity alone cannot identify derived facts")
+        XCTAssertEqual(try XCTUnwrap(newValue.impact).center, bits(.init(125, 0, 0)))
+
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        let attachment = XCTAttachment(data: try encoder.encode(evidence), uniformTypeIdentifier: "public.json")
+        attachment.name = "B00-derived-facts-bit-patterns"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    func testDerivedComparatorRejectsControlledDifferences() throws {
+        let original = snapshot(collisionFixture())
+        _ = try XCTUnwrap(original.impact)
+        _ = try XCTUnwrap(original.boundary)
+        guard original.solid.count > 1, original.dashed.count > 1 else {
+            return XCTFail("The negative-control fixture must contain both route sections")
+        }
+        XCTAssertEqual(original, original)
+        func reject(_ name: String, change: (inout DerivedValue) -> Void) {
+            var changed = original
+            change(&changed)
+            XCTAssertNotEqual(changed, original, "Comparator failed to detect \(name)")
+        }
+        reject("first-ball identity") { $0.impact?.ball = "_9" }
+        reject("contact time bits") { $0.impact?.time ^= 1 }
+        reject("contact coordinate bits") { $0.impact?.center[0] ^= 1 }
+        reject("target optionality") { $0.impact?.targetCenter = nil }
+        reject("missing impact") { $0.impact = nil }
+        reject("boundary coordinate") { $0.boundary?[0] ^= 1 }
+        reject("missing boundary") { $0.boundary = nil }
+        reject("solid order") { $0.solid.swapAt(0, 1) }
+        reject("dashed order") { $0.dashed.swapAt(0, 1) }
+        reject("missing route point") { $0.dashed.removeLast() }
+        reject("route-section identity") { value in
+            let solid = value.solid
+            value.solid = value.dashed
+            value.dashed = solid
+        }
+
+        var nonfinite = ShotPrediction()
+        nonfinite.cuePath = [.init(-Float.zero, Float(bitPattern: 0x7fc00001), .infinity)]
+        let stableNonfinite = snapshot(nonfinite)
+        XCTAssertEqual(stableNonfinite, snapshot(nonfinite), "NaN must compare by representation, not Float.==")
+        var changedNaN = stableNonfinite
+        changedNaN.solid[0][1] = 0x7fc00002
+        XCTAssertNotEqual(changedNaN, stableNonfinite)
+        var changedZero = stableNonfinite
+        changedZero.solid[0][0] = Float.zero.bitPattern
+        XCTAssertNotEqual(changedZero, stableNonfinite, "Signed zero must not be normalized by the comparator")
+    }
+
+    func testConcurrentSampleAccountingHasExactCountsAndDetectsExtraWork() {
+        #if DEBUG && !CUE_SCRATCH_QUIET
+        let prefix = "B00." + UUID().uuidString
+        let recorded = prefix + ".recorded"
+        let measured = prefix + ".measured"
+        let untouched = prefix + ".untouched"
+        let count = 256
+        XCTAssertEqual(PerformanceProfiler.callCount(for: untouched), 0)
+        DispatchQueue.concurrentPerform(iterations: count) { index in
+            // A synthetic positive sample exercises accounting only, not a latency claim.
+            PerformanceProfiler.recordSample(recorded, ms: Double(index + 1))
+            _ = PerformanceProfiler.measureSample(measured) { index &* 2 }
+        }
+        XCTAssertEqual(PerformanceProfiler.callCount(for: recorded), count)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: measured), count)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: untouched), 0)
+        XCTAssertGreaterThanOrEqual(PerformanceProfiler.lastMs(for: measured), 0)
+        PerformanceProfiler.recordSample(recorded, ms: 1)
+        XCTAssertNotEqual(PerformanceProfiler.callCount(for: recorded), count,
+                          "An extra operation must be visible to the count assertion")
+        XCTAssertEqual(PerformanceProfiler.callCount(for: recorded), count + 1)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: measured), count)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: untouched), 0)
+        // UUID labels isolate this test without resetting another consumer's global stats.
+        #else
+        XCTFail("B00 accounting requires the production DEBUG profiler without CUE_SCRATCH_QUIET")
+        #endif
+    }
+}
+
+extension PredictionDerivedBaselineTests {
+    @MainActor
+    private func snapshot(_ completed: CompletedPredictionPresentation) -> DerivedValue {
+        let impact = completed.firstCueImpact
+        let boundary = completed.cueRouteBoundary
+        let route = completed.cueRouteSections
+        return DerivedValue(impact: impact.map { ImpactValue(time: $0.time.bitPattern, ball: $0.ball,
+            center: bits($0.center), targetCenter: $0.targetCenter.map(bits)) },
+            boundary: boundary.map(bits), solid: route.solid.map(bits), dashed: route.dashed.map(bits))
+    }
+
+    @MainActor
+    func testCompletedDerivedFactsMatchRawBitPatternsAndPlanarPoints() throws {
+        for (name, prediction) in fixtures() {
+            let raw = snapshot(prediction)
+            let completed = CompletedPredictionPresentation(prediction: prediction)
+            let rawRoute = prediction.cueRouteSections
+            func planarBits(_ points: [SCNVector3]) -> [[UInt64]] {
+                points.map { [Double(CGFloat($0.x)).bitPattern, Double(CGFloat($0.z)).bitPattern] }
+            }
+            let solid = planarBits(rawRoute.solid), dashed = planarBits(rawRoute.dashed)
+            for sample in 0..<240 {
+                XCTAssertEqual(snapshot(completed), raw, "\(name), sample=\(sample)")
+                let points = completed.cueRoutePoints
+                XCTAssertEqual(points.solid.map { [Double($0.x).bitPattern, Double($0.y).bitPattern] }, solid)
+                XCTAssertEqual(points.dashed.map { [Double($0.x).bitPattern, Double($0.y).bitPattern] }, dashed)
+            }
+        }
+    }
+
+    @MainActor
+    func testCompletedDerivedWorkCountsActualLoopsAndCachesNil() throws {
+        #if DEBUG && !CUE_SCRATCH_QUIET
+        let prefix = "A1a." + UUID().uuidString
+        let previous = Thread.current.threadDictionary[PredictionDerivedWork.threadKey]
+        defer { Thread.current.threadDictionary[PredictionDerivedWork.threadKey] = previous }
+        let prediction = collisionFixture()
+        Thread.current.threadDictionary[PredictionDerivedWork.threadKey] = prefix + ".raw"
+        for _ in 0..<240 {
+            _ = CompletedPredictionPresentation.project(prediction.cueRouteSections)
+            _ = prediction.firstCueImpact
+        }
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".raw.routeSegment"), 48_000)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".raw.planarPoint"), 48_720)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".raw.boundarySort"), 240)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".raw.impactSort"), 240)
+        let completed = CompletedPredictionPresentation(prediction: prediction)
+        Thread.current.threadDictionary[PredictionDerivedWork.threadKey] = prefix + ".memo"
+        for _ in 0..<240 { _ = completed.cueRoutePoints; _ = completed.firstCueImpact }
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".memo.routeSegment"), 200)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".memo.boundarySort"), 1)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".memo.impactSort"), 1)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".memo.planarPoint"), 203)
+        let operations = ["routeSegment", "boundarySort", "impactSort", "planarPoint", "collisionEvent", "boundaryEvent", "impactEvent"]
+        let counts = ["raw": Dictionary(uniqueKeysWithValues: operations.map { ($0, PerformanceProfiler.callCount(for: prefix + ".raw." + $0)) }),
+                      "memo": Dictionary(uniqueKeysWithValues: operations.map { ($0, PerformanceProfiler.callCount(for: prefix + ".memo." + $0)) })]
+        let attachment = XCTAttachment(data: try JSONSerialization.data(withJSONObject: counts, options: [.prettyPrinted, .sortedKeys]),
+                                       uniformTypeIdentifier: "public.json")
+        attachment.name = "A1a-actual-derived-work-counts"; attachment.lifetime = .keepAlways
+        add(attachment)
+        completed.discardDerivedStorage()
+        _ = completed.cueRoutePoints
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".memo.routeSegment"), 400)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".memo.planarPoint"), 406)
+        let noHit = CompletedPredictionPresentation(prediction: ShotPrediction())
+        Thread.current.threadDictionary[PredictionDerivedWork.threadKey] = prefix + ".nil"
+        for _ in 0..<240 { XCTAssertNil(noHit.firstCueImpact) }
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".nil.impactSort"), 1)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".nil.routeSegment"), 0)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".nil.planarPoint"), 0)
+        #else
+        XCTFail("A1a work counts require the production DEBUG profiler")
+        #endif
+    }
+
+    @MainActor
+    func testCompletedResultIdentityPurgeAndReleaseKeepRawMutationLive() throws {
+        var prediction = collisionFixture()
+        let shared = recorder([(ShotInput.cueBallName, 0, .init(0, 0, 0))])
+        prediction.recorder = shared
+        var first: CompletedPredictionPresentation? = CompletedPredictionPresentation(prediction: prediction)
+        weak var released = first
+        let old = snapshot(try XCTUnwrap(first))
+        shared.recordFrame(ballName: ShotInput.cueBallName,
+            frame: .init(time: 2, position: .init(125, 0, 0), velocity: SCNVector3Zero,
+                         angularVelocity: SCNVector4Zero, state: .stationary))
+        let changed = snapshot(prediction)
+        XCTAssertNotEqual(old, changed, "Raw predictions remain mutable; pointer identity is not a key")
+        let replacement = CompletedPredictionPresentation(prediction: prediction)
+        XCTAssertEqual(snapshot(replacement), changed)
+        XCTAssertFalse(first === replacement)
+        // The old wrapper contract forbids extending its recorder. Only the new publication
+        // is consumed after this intentional compatibility counterexample.
+        first = nil
+        XCTAssertNil(released, "No global cache may retain retired results")
+        replacement.discardDerivedStorage()
+        XCTAssertEqual(snapshot(replacement), changed)
+        for mutation in 0..<3 {
+            var next = prediction
+            if mutation == 0 { next.events = [] }
+            if mutation == 1 { next.recorder = nil; next.firstContact = .init(12, 0, 0) }
+            if mutation == 2 { next.cuePath.reverse() }
+            let owner = CompletedPredictionPresentation(prediction: next)
+            XCTAssertEqual(snapshot(owner), snapshot(next))
+            XCTAssertNotEqual(snapshot(owner), changed)
+        }
+    }
+}
+
+@MainActor
+final class CompletedPredictionRendererTests: XCTestCase {
+    private struct GeometryValue: Equatable {
+        let sources: [Data]
+        let sourceLayout: [[Int]]
+        let semantics: [String]
+        let elements: [Data]
+        let elementLayout: [[Int]]
+        let materials: [[UInt64]]
+    }
+    private struct NodeValue: Equatable {
+        let name: String?
+        let transform: [UInt32]
+        let hidden: Bool
+        let opacity: UInt64
+        let order: Int
+        let shadow: Bool
+        let geometry: GeometryValue?
+        let children: [NodeValue]
+    }
+    private func value(_ node: SCNNode) -> NodeValue {
+        let m = node.simdTransform
+        let transform = [m.columns.0, m.columns.1, m.columns.2, m.columns.3]
+            .flatMap { [$0.x.bitPattern, $0.y.bitPattern, $0.z.bitPattern, $0.w.bitPattern] }
+        let geometry = node.geometry.map { g in
+            GeometryValue(sources: g.sources.map(\.data),
+                sourceLayout: g.sources.map { [$0.vectorCount, $0.componentsPerVector, $0.bytesPerComponent, $0.dataOffset, $0.dataStride] },
+                semantics: g.sources.map { $0.semantic.rawValue }, elements: g.elements.map(\.data),
+                elementLayout: g.elements.map { [$0.primitiveType.rawValue, $0.primitiveCount, $0.bytesPerIndex] },
+                materials: g.materials.map { material in
+                    var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+                    (material.diffuse.contents as? UIColor)?.getRed(&r, green: &g, blue: &b, alpha: &a)
+                    return [r, g, b, a, material.transparency].map { Double($0).bitPattern }
+                        + [material.readsFromDepthBuffer ? 1 : 0, material.writesToDepthBuffer ? 1 : 0]
+                })
+        }
+        return NodeValue(name: node.name, transform: transform, hidden: node.isHidden,
+            opacity: Double(node.opacity).bitPattern, order: node.renderingOrder, shadow: node.castsShadow,
+            geometry: geometry, children: node.childNodes.map(value))
+    }
+
+    func testRawAndCompletedRendererProduceIdenticalGeometryAndGhosts() throws {
+        let scene = AngleTrainingScene(trajectoryWidths: .interactiveTable)
+        scene.setupScene(enhancedRendering: false); scene.setupVisualizationNodes()
+        scene.tablePreferences = .init(ghostBallStyle: .default, values: [.separation: 0])
+        for node in scene.allBallNodes.values { node.isHidden = true }
+        let y = scene.surfaceY + BallPhysics.radius
+        let cue = SCNVector3(-0.4, y, 0), target = SCNVector3(0.15, y, 0)
+        scene.cueBallNode?.position = cue; scene.cueBallNode?.isHidden = false
+        scene.allBallNodes["_9"]?.position = target; scene.allBallNodes["_9"]?.isHidden = false
+        for speed: Float in [0.05, 2] {
+            let p = ShotPredictor.simulateFree(cueBall: cue, aimDir: .init(1, 0, 0), velocity: speed,
+                spinX: 0.65, spinY: 0, surfaceY: scene.surfaceY, balls: [.init(name: "_9", position: target)])
+            if speed == 2 { XCTAssertNotNil(p.firstCueImpact) } else { XCTAssertNil(p.firstCueImpact) }
+            let completed = CompletedPredictionPresentation(prediction: p)
+            for detail in TrajectoryDetail.allCases {
+                for showLines in [true, false] {
+                    for showGhost in [true, false] {
+                        let context = TrajectoryRenderer.Context(prediction: p, targetKey: "_9", pocket: nil,
+                            surfaceY: scene.surfaceY, showGhost: showGhost, showLines: showLines)
+                        var rawNodes: [SCNNode] = []
+                        TrajectoryRenderer.draw(prediction: p, options: .positionPlay, context: context,
+                            scene: scene, into: &rawNodes, detailOverride: detail)
+                        let raw = rawNodes.map(value)
+                        if showLines { XCTAssertFalse(raw.isEmpty) } else { XCTAssertTrue(raw.isEmpty) }
+                        let rawGhost = value(try XCTUnwrap(scene.ghostBallNode))
+                        let rawContact = value(try XCTUnwrap(scene.contactDotNode))
+                        scene.clearResultNodes(nodes: &rawNodes)
+                        // A no-op candidate must not inherit the raw renderer's successful ghost.
+                        if let ghost = scene.ghostBallNode {
+                            if !ghost.isHidden { ghost.position = SCNVector3(7, 8, 9) }
+                            ghost.isHidden.toggle()
+                        }
+                        scene.contactDotNode?.isHidden.toggle()
+                        var memoNodes: [SCNNode] = []
+                        TrajectoryRenderer.draw(completed: completed, options: .positionPlay, context: context,
+                            scene: scene, into: &memoNodes, detailOverride: detail)
+                        XCTAssertEqual(memoNodes.map(value), raw)
+                        XCTAssertEqual(value(try XCTUnwrap(scene.ghostBallNode)), rawGhost)
+                        XCTAssertEqual(value(try XCTUnwrap(scene.contactDotNode)), rawContact)
+                        scene.clearResultNodes(nodes: &memoNodes)
+                    }
+                }
+            }
+        }
+    }
+
+    func testRendererLazinessAndRepeatedDrawHaveNoDerivedWork() throws {
+        #if DEBUG && !CUE_SCRATCH_QUIET
+        let scene = AngleTrainingScene(trajectoryWidths: .interactiveTable)
+        scene.setupScene(enhancedRendering: false); scene.setupVisualizationNodes()
+        scene.tablePreferences = .init(ghostBallStyle: .default, values: [.separation: 0])
+        let y = scene.surfaceY + BallPhysics.radius
+        let p = ShotPredictor.simulateFree(cueBall: .init(-0.4, y, 0), aimDir: .init(1, 0, 0), velocity: 2,
+            spinX: 0, spinY: 0, surfaceY: scene.surfaceY, balls: [.init(name: "_9", position: .init(0.15, y, 0))])
+        XCTAssertNotNil(p.firstCueImpact); XCTAssertGreaterThan(p.cuePath.count, 1)
+        let prefix = "A1a.renderer." + UUID().uuidString
+        let previous = Thread.current.threadDictionary[PredictionDerivedWork.threadKey]
+        Thread.current.threadDictionary[PredictionDerivedWork.threadKey] = prefix
+        defer { Thread.current.threadDictionary[PredictionDerivedWork.threadKey] = previous }
+        let completed = CompletedPredictionPresentation(prediction: p)
+        var nodes: [SCNNode] = []
+        var context = TrajectoryRenderer.Context(prediction: p, targetKey: "_9", pocket: nil,
+            surfaceY: scene.surfaceY, showGhost: false, showLines: false)
+        TrajectoryRenderer.draw(completed: completed, options: .positionPlay, context: context, scene: scene, into: &nodes)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".impactSort"), 0)
+        context.showGhost = true; context.showLines = true
+        TrajectoryRenderer.draw(completed: completed, options: .positionPlay, context: context, scene: scene,
+            into: &nodes, detailOverride: .minimal)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".impactSort"), 1)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".routeSegment"), 0)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".planarPoint"), 0)
+        scene.clearResultNodes(nodes: &nodes)
+        for _ in 0..<12 {
+            TrajectoryRenderer.draw(completed: completed, options: .positionPlay, context: context, scene: scene,
+                into: &nodes, detailOverride: .full)
+            XCTAssertFalse(nodes.isEmpty)
+            scene.clearResultNodes(nodes: &nodes)
+        }
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".routeSegment"), p.cuePath.count - 1)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".boundarySort"), 1)
+        XCTAssertEqual(PerformanceProfiler.callCount(for: prefix + ".impactSort"), 1)
+        #else
+        XCTFail("A1a work counts require the production DEBUG profiler")
+        #endif
+    }
+}
+
+extension PredictionDerivedBaselineTests {
+    @MainActor
+    func testPlaybackRelayoutDoesNotMutateCompletedFrameDependencies() throws {
+        let surface = BTTablePhysics.surfaceY
+        let geometry = TableGeometry.chineseEightBallCuePhys(surfaceY: surface)
+        let pocket = try XCTUnwrap(geometry.pockets.first)
+        let inward = SCNVector3(pocket.isCorner ? (pocket.center.x > 0 ? -1 : 1) : 0,
+                               0, pocket.center.z > 0 ? -1 : 1).normalized()
+        let start = SCNVector3(pocket.center.x, surface + BallPhysics.radius, pocket.center.z) + inward * 0.35
+        let prediction = ShotPredictor.simulateFree(cueBall: start, aimDir: inward * -1,
+            velocity: 1.1, spinX: 0, spinY: 0, surfaceY: surface, balls: [])
+        let recorder = try XCTUnwrap(prediction.recorder)
+        XCTAssertEqual(recorder.pocketEntries.first?.pocketID, pocket.id, "The attach/relayout branch must be reached")
+        XCTAssertFalse(recorder.collectionTailsByBallName.isEmpty)
+        func frames() -> [String: [[UInt32]]] {
+            recorder.framesByBallName.mapValues { list in
+                list.map { f in [f.time.bitPattern] + bits(f.position) + bits(f.velocity)
+                    + [f.angularVelocity.x.bitPattern, f.angularVelocity.y.bitPattern,
+                       f.angularVelocity.z.bitPattern, f.angularVelocity.w.bitPattern] }
+            }
+        }
+        let originalFrames = frames()
+        let originalStates = recorder.framesByBallName.mapValues { $0.map { $0.state.rawValue } }
+        let original = snapshot(prediction)
+        let completed = CompletedPredictionPresentation(prediction: prediction)
+        XCTAssertEqual(snapshot(completed), original)
+        _ = TrajectoryPlayback(recorder: recorder, surfaceY: surface + BallPhysics.radius)
+        XCTAssertEqual(frames(), originalFrames)
+
+        let root = SCNNode()
+        let resident = SCNNode(); resident.name = "_9"; resident.isHidden = true
+        root.addChildNode(resident)
+        let rails = PocketRailInventory(root: root)
+        rails.watchesBoard = false
+        defer { rails.clear() }
+        rails.restore(PocketRailSnapshot(balls: [.init(key: "_9", pocketID: pocket.id, slot: 0,
+            position: SIMD3(Double(pocket.center.x), Double(surface - 0.15), Double(pocket.center.z)),
+            orientation: SIMD4(0, 0, 0, 1))]))
+        XCTAssertEqual(rails.snapshot().occupancy[pocket.id], 1)
+        let playback = TrajectoryPlayback(recorder: recorder, surfaceY: surface + BallPhysics.radius, railInventory: rails)
+        XCTAssertNotNil(playback.railShot)
+        XCTAssertEqual(recorder.planarTailOccupancy?[pocket.id], 1, "Different occupancy must exercise relayout")
+        XCTAssertEqual(frames(), originalFrames)
+        XCTAssertEqual(recorder.framesByBallName.mapValues { $0.map { $0.state.rawValue } }, originalStates)
+        XCTAssertEqual(snapshot(prediction), original)
+        XCTAssertEqual(snapshot(completed), original)
+    }
+}
+
+/// Wave 4 changes only temporary storage in the shared table-geometry clipper.
+/// The frozen implementation preserves its original edge/triangle/output order.
+@MainActor
+final class TableClipScratchEquivalenceTests: XCTestCase {
+    private typealias Point = TableAssistSurface.Point
+
+    private func bits(_ vertices: [SCNVector3]) -> [UInt32] {
+        vertices.flatMap { [$0.x.bitPattern, $0.y.bitPattern, $0.z.bitPattern] }
+    }
+
+    private func regular(_ count: Int, center: Point = .zero, radius: Double = 0.7) -> [Point] {
+        (0..<count).map { index in
+            let angle = Double(index) * 2 * Double.pi / Double(count)
+            return center + Point(cos(angle), sin(angle)) * radius
+        }
+    }
+
+    private func grid() -> [[Point]] {
+        var triangles: [[Point]] = []
+        for row in 0..<8 { for column in 0..<16 {
+            let x = Double(column) * 0.16 - 1.28, z = Double(row) * 0.16 - 0.64
+            let a = Point(x, z), b = Point(x + 0.16, z)
+            let c = Point(x + 0.16, z + 0.16), d = Point(x, z + 0.16)
+            triangles.append([a, b, c]); triangles.append([a, c, d])
+        } }
+        return triangles
+    }
+
+    func testSyntheticClippingPreservesEveryVertexBitAndOrder() throws {
+        let rectangle = try TableAssistSurface.triangulate([Point(-1,-1), Point(1,-1), Point(1,1), Point(-1,1)])
+        let left = try TableAssistSurface.triangulate([Point(-1,-1), Point(-0.2,-1), Point(-0.2,1), Point(-1,1)])
+        let right = try TableAssistSurface.triangulate([Point(0.2,-1), Point(1,-1), Point(1,1), Point(0.2,1)])
+        let notch = try TableAssistSurface.triangulate([Point(-1,-1), Point(1,-1), Point(1,0), Point(0,0), Point(0,1), Point(-1,1)])
+        let surfaces = [rectangle, left + right, notch, grid(), [],
+                        [[], [Point(0,0)], [Point(0,0), Point(0.5,0), Point(1,0)]]]
+        var polygons: [[Point]] = [[], [Point(0,0)], [Point(0,0), Point(1,1)],
+            [Point(0,0), Point(0.5,0), Point(1,0)],
+            [Point(-1,-1), Point(1,-1), Point(1,1), Point(-1,1)],
+            [Point(-2,-0.01), Point(2,-0.01), Point(2,0.01), Point(-2,0.01)],
+            [Point(-0.1,-0.1), Point(0.1,-0.1), Point(0.1,0.1), Point(-0.1,0.1)],
+            [Point(1,-1), Point(2,-1), Point(2,1), Point(1,1)],
+            [Point(Double(1).nextUp,-1), Point(2,-1), Point(2,1), Point(Double(1).nextUp,1)],
+            [Point(-Double.zero,0), Point(1,0), Point(0,1)],
+            [Point(Double.nan,0), Point(1,0), Point(0,1)],
+            [Point(0,0), Point(Double.infinity,0), Point(0,1)]]
+        for count in [3, 4, 5, 8, 17] {
+            polygons.append(regular(count))
+            polygons.append(regular(count, center: Point(0.9, 0.7), radius: 0.4))
+            polygons.append(regular(count, center: Point(4, 4)))
+        }
+        let heights: [Float] = [0.801, -Float.zero, Float.nan, Float.infinity]
+        var cases = 0, nonempty = 0, empty = 0
+        for triangles in surfaces {
+            let surface = TableAssistSurface(triangles: triangles, sourceY: 0.8)
+            let frozen = FrozenTableClipWave4(triangles: triangles)
+            for polygon in polygons {
+                for input in [polygon, Array(polygon.reversed())] {
+                    for height in heights {
+                        let actual = surface.clippedConvexPolygon(input, at: height)
+                        let expected = frozen.clippedConvexPolygon(input, at: height)
+                        XCTAssertEqual(bits(actual), bits(expected), "case \(cases)")
+                        cases += 1
+                        if expected.isEmpty { empty += 1 } else { nonempty += 1 }
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(nonempty, 0); XCTAssertGreaterThan(empty, 0)
+        print("[TableClipScratch] syntheticPairs=\(cases), nonempty=\(nonempty), empty=\(empty)")
+    }
+
+    func testLoadedClothAndSceneRibbonKeepOriginalGeometryAfterRebuild() throws {
+        let scene = AngleTrainingScene()
+        var comparisons = 0
+        for rebuild in 0..<2 {
+            scene.setupScene(mobileRendering: false)
+            let surface = try TableAssistSurface.load(from: scene)
+            XCTAssertFalse(surface.triangles.isEmpty)
+            let frozen = FrozenTableClipWave4(triangles: surface.triangles)
+            for count in [3, 4, 7, 16] {
+                for center in [Point.zero, Point(1.22, -0.6), Point(-1.22, 0.6), Point(0.03, 0.57)] {
+                    let polygon = regular(count, center: center, radius: 0.25)
+                    for input in [polygon, Array(polygon.reversed())] {
+                        XCTAssertEqual(bits(surface.clippedConvexPolygon(input, at: surface.topY + 0.001)),
+                                       bits(frozen.clippedConvexPolygon(input, at: surface.topY + 0.001)))
+                        comparisons += 1
+                    }
+                }
+            }
+            let centerY = scene.surfaceY + AngleSceneCalculator.ballRadius
+            let segments: [(SCNVector3, SCNVector3)] = [
+                (SCNVector3(-0.8, centerY, 0.12), SCNVector3(0.9, centerY, -0.26)),
+                (SCNVector3(0, centerY, 0), SCNVector3(1.27, centerY, -0.635)),
+                (SCNVector3(-1.3, centerY, 0.60), SCNVector3(1.3, centerY, 0.60))]
+            for (from, to) in segments {
+                let node = scene.makeTableSegment(from: from, to: to, color: .white,
+                                                 radius: 0.0028, layer: .route)
+                let geometry = try XCTUnwrap(node.geometry)
+                let source = try XCTUnwrap(geometry.sources(for: .vertex).first)
+                let data = source.data
+                let positions = (0..<source.vectorCount).map { index -> SCNVector3 in
+                    let address = source.dataOffset + index * source.dataStride
+                    return data.withUnsafeBytes { bytes in
+                        SCNVector3(bytes.loadUnaligned(fromByteOffset: address, as: Float.self),
+                                   bytes.loadUnaligned(fromByteOffset: address + 4, as: Float.self),
+                                   bytes.loadUnaligned(fromByteOffset: address + 8, as: Float.self))
+                    }
+                }
+                let expected = frozen.ribbon(from: from, to: to, width: 0.0028 * 2, at: scene.tableRouteHeight)
+                XCTAssertEqual(bits(positions), bits(expected), "rebuild \(rebuild)")
+                comparisons += 1
+            }
+        }
+        print("[TableClipScratch] loadedClothPairs=\(comparisons), rebuilds=2; no device FPS measurement")
+    }
+
+    func testScopedClippingCostRecordsBothInputOrdersWithoutSpeedThreshold() throws {
+        let triangles = grid()
+        let surface = TableAssistSurface(triangles: triangles, sourceY: 0.8)
+        let frozen = FrozenTableClipWave4(triangles: triangles)
+        let inputs = (0..<16).map { index in
+            regular(4 + index % 5, center: Point(Double(index % 4) * 0.6 - 0.9,
+                                               Double(index / 4) * 0.3 - 0.45), radius: 0.35)
+        }
+        func run(_ body: ([Point]) -> [SCNVector3]) -> (ms: Double, vertices: Int, checksum: UInt64) {
+            let start = CACurrentMediaTime()
+            var count = 0, checksum: UInt64 = 0
+            for _ in 0..<8 {
+                for input in inputs {
+                    let vertices = body(input)
+                    count += vertices.count
+                    if let first = vertices.first, let last = vertices.last {
+                        checksum &+= UInt64(first.x.bitPattern) &+ UInt64(last.z.bitPattern)
+                    }
+                }
+            }
+            return ((CACurrentMediaTime() - start) * 1000, count, checksum)
+        }
+        _ = run { frozen.clippedConvexPolygon($0, at: 0.801) }
+        _ = run { surface.clippedConvexPolygon($0, at: 0.801) }
+        var rows: [[String: Any]] = []
+        for pair in 0..<6 {
+            let old: (ms: Double, vertices: Int, checksum: UInt64)
+            let current: (ms: Double, vertices: Int, checksum: UInt64)
+            if pair.isMultiple(of: 2) {
+                old = run { frozen.clippedConvexPolygon($0, at: 0.801) }
+                current = run { surface.clippedConvexPolygon($0, at: 0.801) }
+            } else {
+                current = run { surface.clippedConvexPolygon($0, at: 0.801) }
+                old = run { frozen.clippedConvexPolygon($0, at: 0.801) }
+            }
+            XCTAssertEqual(current.vertices, old.vertices)
+            XCTAssertEqual(current.checksum, old.checksum)
+            rows.append(["pair": pair, "order": pair.isMultiple(of: 2) ? "old-current" : "current-old",
+                         "oldMS": old.ms, "currentMS": current.ms,
+                         "vertexCount": old.vertices, "checksum": String(old.checksum)])
+        }
+        #if DEBUG
+        let configuration = "Debug"
+        #else
+        let configuration = "Release"
+        #endif
+        let report: [String: Any] = ["scope": "same-process pure clipper wall time; not allocation/GPU/FPS",
+            "configuration": configuration, "triangles": triangles.count, "callsPerSample": inputs.count * 8,
+            "pairs": rows, "speedThreshold": NSNull()]
+        let data = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys, .prettyPrinted])
+        let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
+        attachment.name = "wave4-table-clip-cost"; attachment.lifetime = .keepAlways; add(attachment)
+        print("[TableClipScratchCost] \(String(decoding: data, as: UTF8.self))")
+    }
+}
+
+private struct FrozenTableClipWave4 {
+    typealias Point = SIMD2<Double>
+    let triangles: [[Point]]
+    private let bounds: [(min: Point, max: Point)]
+
+    init(triangles: [[Point]]) {
+        self.triangles = triangles
+        self.bounds = triangles.map { triangle in
+            (min: Point(triangle.map(\.x).min() ?? .infinity, triangle.map(\.y).min() ?? .infinity),
+             max: Point(triangle.map(\.x).max() ?? -.infinity, triangle.map(\.y).max() ?? -.infinity))
+        }
+    }
+
+    func ribbon(from start: SCNVector3, to end: SCNVector3, width: Float, at height: Float) -> [SCNVector3] {
+        let a = Point(Double(start.x), Double(start.z)), b = Point(Double(end.x), Double(end.z))
+        let delta = b-a
+        let length = sqrt(delta.x*delta.x + delta.y*delta.y)
+        guard length.isFinite, length > 1e-8, width.isFinite, width > 0, height.isFinite else { return [] }
+        let side = Point(-delta.y, delta.x) * (Double(width) / (2 * length))
+        return clippedConvexPolygon([a-side, b-side, b+side, a+side], at: height)
+    }
+
+    func clippedConvexPolygon(_ input: [Point], at height: Float) -> [SCNVector3] {
+        guard input.count >= 3, height.isFinite,
+              input.allSatisfy({ $0.x.isFinite && $0.y.isFinite }) else { return [] }
+        let area = Self.signedArea(input)
+        guard abs(area) > 1e-12 else { return [] }
+        let quad = area > 0 ? input : Array(input.reversed())
+        let minX = quad.map(\.x).min()!, maxX = quad.map(\.x).max()!
+        let minZ = quad.map(\.y).min()!, maxZ = quad.map(\.y).max()!
+        var vertices: [SCNVector3] = []
+        for index in triangles.indices {
+            let bound = bounds[index]
+            guard bound.max.x >= minX, bound.min.x <= maxX,
+                  bound.max.y >= minZ, bound.min.y <= maxZ else { continue }
+            var polygon = triangles[index]
+            for i in quad.indices {
+                let edgeA = quad[i], edgeB = quad[(i+1) % quad.count]
+                let edge = edgeB-edgeA
+                let input = polygon; polygon.removeAll(keepingCapacity: true)
+                guard var previous = input.last else { break }
+                var previousDistance = Self.cross(edge, previous-edgeA)
+                for current in input {
+                    let distance = Self.cross(edge, current-edgeA)
+                    if (distance >= 0) != (previousDistance >= 0) {
+                        let t = previousDistance / (previousDistance-distance)
+                        polygon.append(previous + (current-previous)*t)
+                    }
+                    if distance >= 0 { polygon.append(current) }
+                    previous = current; previousDistance = distance
+                }
+            }
+            guard polygon.count >= 3 else { continue }
+            for i in 1..<(polygon.count-1) {
+                guard abs(Self.cross(polygon[i]-polygon[0], polygon[i+1]-polygon[0])) > 1e-12 else { continue }
+                for point in [polygon[0], polygon[i+1], polygon[i]] {
+                    vertices.append(SCNVector3(Float(point.x), height, Float(point.y)))
+                }
+            }
+        }
+        return vertices
+    }
+
+
+    static func signedArea(_ polygon: [Point]) -> Double {
+        guard polygon.count >= 3 else { return 0 }
+        return polygon.indices.reduce(0) { $0 + cross(polygon[$1], polygon[($1+1) % polygon.count]) } / 2
+    }
+    private static func cross(_ a: Point, _ b: Point) -> Double { a.x*b.y-a.y*b.x }
+}
