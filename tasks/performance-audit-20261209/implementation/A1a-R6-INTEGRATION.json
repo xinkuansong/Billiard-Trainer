@@ -1,0 +1,7 @@
+{
+  "child_sha256": "13e4a54b7b6477be17dbd7676a41674b549a554eb27bb2798f2cec547226ef82",
+  "root_sha256": "a4cd7cf7d0a9d9fbb7c93601ce85e7fd0d87eb2fd782bacec183e9fc258501c0",
+  "root_delta": "Require field presence for pending/published as well as aiming/activeDrags; an optional nil remains valid.",
+  "production_changes": 0,
+  "selectors_file": "output/performance-wave1-20261209/ipad17-after-r6-selectors.json"
+}

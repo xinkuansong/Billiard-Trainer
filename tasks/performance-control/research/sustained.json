@@ -1,0 +1,205 @@
+{
+ "W68 滚动": {
+  "count": 512,
+  "over30": 114,
+  "medianMS": {
+   "A": 22.5553,
+   "B": 19.2045,
+   "N": 22.5368
+  },
+  "costMS": 13506.3672,
+  "thermal": [
+   0
+  ],
+  "job": "1efc32fbb17f49d9aac2a8a581c5ab4b",
+  "sha": "ff09095aee05821748827a22ecbf65238f463ad77686a89d1a8f4b78d2b6ce1e",
+  "beginAfterMarker": 14.329,
+  "seconds": 15.2596,
+  "beforeTail": {
+   "count": 401,
+   "over30": 3,
+   "medianMS": {
+    "A": 22.4462,
+    "B": 19.0896,
+    "N": 22.4146
+   },
+   "costMS": 8752.6859,
+   "thermal": [
+    0
+   ]
+  },
+  "tail": {
+   "count": 111,
+   "over30": 111,
+   "medianMS": {
+    "A": 43.7899,
+    "B": 38.7515,
+    "N": 44.1643
+   },
+   "costMS": 4753.6813,
+   "thermal": [
+    0
+   ]
+  },
+  "at": 10.11084,
+  "first": 402,
+  "afterMarker": 24.43979
+ },
+ "W75 运杆与滚动": {
+  "count": 512,
+  "over30": 96,
+  "medianMS": {
+   "A": 21.2626,
+   "B": 20.1039,
+   "N": 21.2086
+  },
+  "costMS": 12716.9705,
+  "thermal": [
+   0
+  ],
+  "job": "2590fb1c33ee47baa5bed3896ecdce7d",
+  "sha": "c00312e721da96d8a03f46893ad382a540d9abe90ed67e3761b7732c59ff9caa",
+  "beginAfterMarker": 16.2219,
+  "seconds": 14.4759,
+  "beforeTail": {
+   "count": 416,
+   "over30": 0,
+   "medianMS": {
+    "A": 21.2052,
+    "B": 19.7332,
+    "N": 21.1472
+   },
+   "costMS": 8754.2795,
+   "thermal": [
+    0
+   ]
+  },
+  "tail": {
+   "count": 96,
+   "over30": 96,
+   "medianMS": {
+    "A": 42.4321,
+    "B": 39.3149,
+    "N": 42.973
+   },
+   "costMS": 3962.691,
+   "thermal": [
+    0
+   ]
+  },
+  "at": 10.16924,
+  "first": 417,
+  "afterMarker": 26.3911
+ },
+ "W68 转镜": {
+  "count": 512,
+  "over30": 0,
+  "medianMS": {
+   "A": 21.0515,
+   "B": 16.9512,
+   "N": 20.908
+  },
+  "costMS": 10285.1646,
+  "thermal": [
+   0
+  ],
+  "job": "ef5443c79c4d408ea5dc80deb8044415",
+  "sha": "40576d880fbbbf5c6e65d2dea37109fea4f57bf709bc046cebeb135b821f9046",
+  "beginAfterMarker": 14.7095,
+  "seconds": 11.8575,
+  "beforeTail": {
+   "count": 512,
+   "over30": 0,
+   "medianMS": {
+    "A": 21.0515,
+    "B": 16.9512,
+    "N": 20.908
+   },
+   "costMS": 10285.1646,
+   "thermal": [
+    0
+   ]
+  },
+  "tail": {
+   "count": 0,
+   "over30": 0,
+   "medianMS": {},
+   "costMS": 0,
+   "thermal": []
+  }
+ },
+ "R20 材质定位": {
+  "count": 512,
+  "over30": 0,
+  "medianMS": {
+   "A": 21.4317,
+   "B": 19.0512,
+   "N": 21.8201
+  },
+  "costMS": 10194.1249,
+  "thermal": [
+   0
+  ],
+  "job": "1543aab53b734b9cb1cdc7a32e6aecac",
+  "sha": "12369f2adfa6b6cf29b1348e6ccfdaea8e730a93d725be83f04089550ef5f209",
+  "beginAfterMarker": 11.0952,
+  "seconds": 12.1409,
+  "beforeTail": {
+   "count": 512,
+   "over30": 0,
+   "medianMS": {
+    "A": 21.4317,
+    "B": 19.0512,
+    "N": 21.8201
+   },
+   "costMS": 10194.1249,
+   "thermal": [
+    0
+   ]
+  },
+  "tail": {
+   "count": 0,
+   "over30": 0,
+   "medianMS": {},
+   "costMS": 0,
+   "thermal": []
+  }
+ },
+ "W70 固定机位": {
+  "count": 344,
+  "over30": 5,
+  "medianMS": {
+   "A": 24.9716,
+   "C": 15.1629,
+   "N": 24.9445
+  },
+  "costMS": 7912.9573,
+  "thermal": [
+   0
+  ],
+  "job": "34e5d576c81344f6bca19c33c77286c2",
+  "sha": "bf6f64fc507a1d76cfbcf376fb4edc7842926906f5c54c50452452952445dc6d",
+  "beginAfterMarker": 21.6759,
+  "seconds": 9.3737,
+  "beforeTail": {
+   "count": 344,
+   "over30": 5,
+   "medianMS": {
+    "A": 24.9716,
+    "C": 15.1629,
+    "N": 24.9445
+   },
+   "costMS": 7912.9573,
+   "thermal": [
+    0
+   ]
+  },
+  "tail": {
+   "count": 0,
+   "over30": 0,
+   "medianMS": {},
+   "costMS": 0,
+   "thermal": []
+  }
+ }
+}

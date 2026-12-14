@@ -1,0 +1,2515 @@
+{
+  "schema": 1,
+  "scope": "P36 Phone r5 only; 27 image pairs and 18 stage timelines; menu images are not visually reviewed here",
+  "reviewer": "audit_d05_data_services / current session model",
+  "status": "unresolved_visual_difference_blocks_A1a_acceptance",
+  "source_evidence": {
+    "before": {
+      "snapshot_id": "5086ade478d56c3e6aa739ff3537b10080873850b2ab3e8dd276daddeb083a80",
+      "snapshot_manifest_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-evidence/evidence/snapshot-manifest.json",
+      "snapshot_manifest_sha256": "bb751575275a6efd64f46fa5320729be4bfe7e708171b9c91d8941a1b9706a5a",
+      "attachment_manifest_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/manifest.json",
+      "attachment_manifest_sha256": "861d5d175859e36c17cd61385d8097b0c3488d7459d9ffbed34fbc122090c5bc",
+      "device": {
+        "architecture": "arm64",
+        "deviceId": "344B9677-9B40-4E96-BF41-DB53D3403E03",
+        "deviceName": "QiuJi-Managed-Temp-2fe11dbf",
+        "modelName": "iPhone 17 Pro",
+        "osBuildNumber": "23C54",
+        "osVersion": "26.2",
+        "platform": "iOS Simulator"
+      },
+      "frozen_source_shas": {
+        "CuePhysUITests/V52DailyClearanceUITests.swift": "a2d68a47725b2700675f60419d4a61921349c3bfe3050205656c431b8f1d2a9c",
+        "CuePhysUITests/DailyAdaptivePanelUITests.swift": "e65465ecea6a43fe298f63f05542c303cbc3d155f6ebb14df573a015bad2fb46",
+        "CuePhys/Core/Geometry/AimCloseupPlacement.swift": "000a7568208522ed9d22b9d0f9f69d0d7066b2641e69105962cabf7772779ea0"
+      }
+    },
+    "after": {
+      "snapshot_id": "0b3ec871d769da0790649f88dcf829d88e02cbf0d8c2b7c33b1ed5318f3942aa",
+      "snapshot_manifest_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-evidence/evidence/snapshot-manifest.json",
+      "snapshot_manifest_sha256": "63816abf9603dce4c74fbd89a04e72db292bf06ea1f62a5ce95417480a633661",
+      "attachment_manifest_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/manifest.json",
+      "attachment_manifest_sha256": "92ce19ed01116ca9ab6db7f8f3e45e7a75f9ba6fb337e42079ea4e5db3b7fe8a",
+      "device": {
+        "architecture": "arm64",
+        "deviceId": "1AE88DBF-613F-415D-A460-CA58920DE173",
+        "deviceName": "QiuJi-Managed-Temp-2bf8b3b2",
+        "modelName": "iPhone 17 Pro",
+        "osBuildNumber": "23C54",
+        "osVersion": "26.2",
+        "platform": "iOS Simulator"
+      },
+      "frozen_source_shas": {
+        "CuePhysUITests/V52DailyClearanceUITests.swift": "a2d68a47725b2700675f60419d4a61921349c3bfe3050205656c431b8f1d2a9c",
+        "CuePhysUITests/DailyAdaptivePanelUITests.swift": "e65465ecea6a43fe298f63f05542c303cbc3d155f6ebb14df573a015bad2fb46",
+        "CuePhys/Core/Geometry/AimCloseupPlacement.swift": "000a7568208522ed9d22b9d0f9f69d0d7066b2641e69105962cabf7772779ea0"
+      }
+    }
+  },
+  "observed_counts": {
+    "pairs": 27,
+    "original_images_actually_viewed": 54,
+    "same_visible_hud_presence_and_geometry_pairs": 24,
+    "unresolved_hud_translation_pairs": 3,
+    "complete_scene_json_samples": 0,
+    "total_scene_samples": 54,
+    "samples_without_hud_each_side": 6
+  },
+  "evidence_limits": [
+    "Images and sequential AX reads are not atomic same-frame inputs.",
+    "All 54 scene and controls raw values are 512-character incomplete strings.",
+    "A missing HUD in a discrete image does not establish the actual appearance time.",
+    "No claim that cache, initial projection, simulator speed or P36 placement hysteresis caused the difference.",
+    "No FPS, thermal or physical-device performance conclusion."
+  ],
+  "stage_rows": [
+    {
+      "stage": "p36-r1-2d",
+      "sides": {
+        "before": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/797549F2-42DF-41E7-A34C-282E5E6BD2F2.json",
+          "timeline_sha256": "8a4036da8139267c63c11d34a15c7c4397e2b16845a41d349871e1e522a4ed01",
+          "gesture_request_uptime": 4504308.045209833,
+          "gesture_call_returned_uptime": 4504313.526558167,
+          "gesture_duration_seconds": 5.481348333880305,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            null,
+            null,
+            [
+              399.0833333333333,
+              78.75,
+              128.49999999999994,
+              128.5
+            ]
+          ]
+        },
+        "after": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/5E32A152-3956-4809-A8EE-231B26FFDECD.json",
+          "timeline_sha256": "9d4dc93944a67f31243e7638a4fc938bf9b45e9e19517b064a5570087b32ed26",
+          "gesture_request_uptime": 4504972.427050667,
+          "gesture_call_returned_uptime": 4504977.921638792,
+          "gesture_duration_seconds": 5.494588125497103,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            null,
+            null,
+            [
+              399.0833333333333,
+              78.75,
+              128.49999999999994,
+              128.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "stage": "p36-r1-third-person",
+      "sides": {
+        "before": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/A1D98EE1-60AB-47EF-83DB-B387290BF573.json",
+          "timeline_sha256": "6dad428ec1e43941529178f016cc95d0081bc59f875efa5bc78365967f2b7dc9",
+          "gesture_request_uptime": 4504320.287971,
+          "gesture_call_returned_uptime": 4504325.780294209,
+          "gesture_duration_seconds": 5.492323208600283,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ]
+          ]
+        },
+        "after": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/F8F4528D-B091-4CDA-A6A2-158478CA7FA2.json",
+          "timeline_sha256": "f3e29e7f5d1d9123f4080e49a44196a42e3294e299f5bba72f14a6f658a85542",
+          "gesture_request_uptime": 4504984.685984334,
+          "gesture_call_returned_uptime": 4504990.178689709,
+          "gesture_duration_seconds": 5.492705374956131,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "stage": "p36-r1-first-person",
+      "sides": {
+        "before": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/D8AF0C79-B8DB-4278-8781-BDDEFAEF6380.json",
+          "timeline_sha256": "203d6ab7ead7dfe6fd4c3a9349fce78fbfa92eba42825b4fcc353ca1885dbd65",
+          "gesture_request_uptime": 4504332.101524375,
+          "gesture_call_returned_uptime": 4504337.589916834,
+          "gesture_duration_seconds": 5.488392458297312,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ]
+          ]
+        },
+        "after": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/98D0F2A1-224B-465A-938B-02290A0E7F68.json",
+          "timeline_sha256": "0ff0eddb0a3eae2037c1bc1d8e0e16ff6ecf14e37d01f56ca17aeb61ad9cccec",
+          "gesture_request_uptime": 4504996.507047376,
+          "gesture_call_returned_uptime": 4505001.997872208,
+          "gesture_duration_seconds": 5.490824832580984,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "stage": "p36-r2-2d",
+      "sides": {
+        "before": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/E9D4362E-73EB-41DE-8552-79140DFEBBFD.json",
+          "timeline_sha256": "d15fc78416fed283e6241f98b79054e14ac45bf3cd65df3608eb679aa3b04571",
+          "gesture_request_uptime": 4504356.015241126,
+          "gesture_call_returned_uptime": 4504361.509566792,
+          "gesture_duration_seconds": 5.494325666688383,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            null,
+            null,
+            [
+              399.0833333333333,
+              78.75,
+              128.49999999999994,
+              128.5
+            ]
+          ]
+        },
+        "after": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/C9A99FFB-9A97-4CBA-8238-BBA24798491E.json",
+          "timeline_sha256": "4b511f9e156802587b3fd578f58a7bd738702c6d3500a035f5f92b5caff4c4c9",
+          "gesture_request_uptime": 4505021.2560049165,
+          "gesture_call_returned_uptime": 4505026.747462208,
+          "gesture_duration_seconds": 5.49145729187876,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            null,
+            null,
+            [
+              399.0833333333333,
+              78.75,
+              128.49999999999994,
+              128.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "stage": "p36-r2-third-person",
+      "sides": {
+        "before": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/0F9C441F-6708-431F-9673-7477D34B4F03.json",
+          "timeline_sha256": "b56628b9df1dc8beec6c6e1289514f1ffbc09a23e33a91c81360cd133d177d60",
+          "gesture_request_uptime": 4504368.198797667,
+          "gesture_call_returned_uptime": 4504373.690230542,
+          "gesture_duration_seconds": 5.491432874463499,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ]
+          ]
+        },
+        "after": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/8A1DD1D4-6AEA-4869-87B5-0399557F04A8.json",
+          "timeline_sha256": "1af861c23fbe4282f40ed9619f0bfe5f9461739911cb999d46e4970a33bea544",
+          "gesture_request_uptime": 4505033.394388459,
+          "gesture_call_returned_uptime": 4505038.888040208,
+          "gesture_duration_seconds": 5.493651749566197,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "stage": "p36-r2-first-person",
+      "sides": {
+        "before": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/262570BF-214F-437A-938A-608F212EDC04.json",
+          "timeline_sha256": "5dd528cadfc4de6a9691788a16538ad68250176f81674d68a304b0b3f870e728",
+          "gesture_request_uptime": 4504380.113738875,
+          "gesture_call_returned_uptime": 4504385.608781042,
+          "gesture_duration_seconds": 5.495042166672647,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ]
+          ]
+        },
+        "after": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/D16ED0EB-C45E-4208-A606-3647B7124BF6.json",
+          "timeline_sha256": "c8a0fc22126491d9d8d981c2d283e75285df7fa0cef3452bde1b95316d5c2f4f",
+          "gesture_request_uptime": 4505045.19381325,
+          "gesture_call_returned_uptime": 4505050.688640417,
+          "gesture_duration_seconds": 5.494827166199684,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            [
+              326.41666666666663,
+              125.41666666666666,
+              128.5,
+              128.5
+            ],
+            [
+              326.41666666666663,
+              125.41666666666666,
+              128.5,
+              128.5
+            ],
+            [
+              326.41666666666663,
+              125.41666666666666,
+              128.5,
+              128.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "stage": "p36-r3-2d",
+      "sides": {
+        "before": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/C4DD60DA-2AFE-418D-BC08-329524080C21.json",
+          "timeline_sha256": "022fcc0ad1c151ef2d540f45971b070767e2ab6bb61ec6b8ebd434602b6a0fd8",
+          "gesture_request_uptime": 4504404.341082876,
+          "gesture_call_returned_uptime": 4504409.945832125,
+          "gesture_duration_seconds": 5.6047492492944,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            null,
+            null,
+            [
+              399.0833333333333,
+              78.75,
+              128.49999999999994,
+              128.5
+            ]
+          ]
+        },
+        "after": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/9D4E1A2A-687A-4726-8087-5BCCCB2BF046.json",
+          "timeline_sha256": "d3deb2981a304b84206b86be7a9b0a34709055b6fa8ea4dbaacac70481cca519",
+          "gesture_request_uptime": 4505070.087968583,
+          "gesture_call_returned_uptime": 4505075.6910132915,
+          "gesture_duration_seconds": 5.603044708259404,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            null,
+            null,
+            [
+              399.0833333333333,
+              78.75,
+              128.49999999999994,
+              128.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "stage": "p36-r3-third-person",
+      "sides": {
+        "before": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/338B5911-A142-482B-A5DA-B05CE9865AD4.json",
+          "timeline_sha256": "fe707be3119f52803508bb181a4fbb23b3df59cc5b0c5b37c203ec7d7362127f",
+          "gesture_request_uptime": 4504416.643510958,
+          "gesture_call_returned_uptime": 4504422.127597583,
+          "gesture_duration_seconds": 5.484086625277996,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ]
+          ]
+        },
+        "after": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/DC360A19-30EA-4384-8166-AE75645A4E85.json",
+          "timeline_sha256": "1032998657f637b4078047fb09004ffb6f7bd5478d02fac09a3de293e26efc32",
+          "gesture_request_uptime": 4505082.3586668335,
+          "gesture_call_returned_uptime": 4505087.909074167,
+          "gesture_duration_seconds": 5.550407333299518,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              326.41666666666663,
+              102.08333333333333,
+              128.5,
+              128.5
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "stage": "p36-r3-first-person",
+      "sides": {
+        "before": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/899F2D04-B1CC-482E-913C-EA3A1C7BC0A7.json",
+          "timeline_sha256": "ac6cc4054a92936b53cca1b37363e21b6cc0619b9405a838c053be8c190768c8",
+          "gesture_request_uptime": 4504428.46483975,
+          "gesture_call_returned_uptime": 4504433.954085626,
+          "gesture_duration_seconds": 5.489245875738561,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ]
+          ]
+        },
+        "after": {
+          "timeline_path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/33BEB214-07CC-48EA-990A-F4CFD09001C8.json",
+          "timeline_sha256": "d2800ed7b707984d430d70a6ef0dc2b0d5a1c03b6fe4ad40bc3cae364b3baad5",
+          "gesture_request_uptime": 4505094.263580084,
+          "gesture_call_returned_uptime": 4505099.756184667,
+          "gesture_duration_seconds": 5.492604583501816,
+          "capture_wait_completed": true,
+          "valid_window_samples": 0,
+          "hud_frames_by_sample": [
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ],
+            [
+              372.75,
+              102.08333333333333,
+              128.5,
+              128.5
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "pairs": [
+    {
+      "name": "p36-r1-2d-sample0",
+      "repetition": 1,
+      "requested_pose": "2d",
+      "sample_index": 0,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧均没有特写，已调整方向提示可见；球桌/控件构图一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/B28D1B51-AEFC-486A-B7AE-70091355469D.png",
+          "sha256": "e850dde886dcc749396466e044790fb4ebf3c62227a49fce278954a2fa5b5ca8",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8392207082360983,
+          "completed_offset_seconds": 2.162892624735832,
+          "screenshot_offset_interval_seconds": [
+            0.8392771668732166,
+            1.0551786255091429
+          ],
+          "hud_count": 0,
+          "hud_frame_points": null,
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/99C8D095-96A8-4930-A102-A0D5B428C0AB.png",
+          "sha256": "c1c480dc3e9e0d1aaf3b737701505524b6c501563cd899c62c2ccb7aa787af60",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8403850831091404,
+          "completed_offset_seconds": 2.1775279585272074,
+          "screenshot_offset_interval_seconds": [
+            0.8404345838353038,
+            1.061700625345111
+          ],
+          "hud_count": 0,
+          "hud_frame_points": null,
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r1-2d-sample1",
+      "repetition": 1,
+      "requested_pose": "2d",
+      "sample_index": 1,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧均没有特写，已调整方向提示可见；球桌/控件构图一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/56DCA1F3-094E-4A58-955E-13550EE41C05.png",
+          "sha256": "3f4cef85086ab63fbac8296ab67edd6ca5f9056c102aaba291993948839e9d85",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.166571458801627,
+          "completed_offset_seconds": 3.500621291808784,
+          "screenshot_offset_interval_seconds": [
+            2.1665750006213784,
+            2.3872690005227923
+          ],
+          "hud_count": 0,
+          "hud_frame_points": null,
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/441C6068-8E2E-40C8-A7EF-E0D64903BDA0.png",
+          "sha256": "96df8a8d0dc3a15a6adae35f58a9002fa210d46f51bcb0f271cf26c01fe5992a",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.1775898337364197,
+          "completed_offset_seconds": 3.497089833021164,
+          "screenshot_offset_interval_seconds": [
+            2.177592166699469,
+            2.396545458585024
+          ],
+          "hud_count": 0,
+          "hud_frame_points": null,
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r1-2d-sample2",
+      "repetition": 1,
+      "requested_pose": "2d",
+      "sample_index": 2,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/C2E84C26-D034-4267-BEE6-2D9BA16A931E.png",
+          "sha256": "e39a192ae8a897725ce263548c18c1f5263972a4ba1fe643ca94b1cf466fea54",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.556879624724388,
+          "completed_offset_seconds": 5.114873083308339,
+          "screenshot_offset_interval_seconds": [
+            3.5568845001980662,
+            3.7782978750765324
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            399.0833333333333,
+            78.75,
+            128.49999999999994,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/7A2DA6D3-1AF7-4E8E-B6A9-EC072C70C1F0.png",
+          "sha256": "e9f8c4b23f3288832ff0b9dd0a7ae0960e971ecf54ead8f51cf51249b1ed0465",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.543007083237171,
+          "completed_offset_seconds": 5.0702969171106815,
+          "screenshot_offset_interval_seconds": [
+            3.5430104164406657,
+            3.756884374655783
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            399.0833333333333,
+            78.75,
+            128.49999999999994,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r1-third-person-sample0",
+      "repetition": 1,
+      "requested_pose": "third-person",
+      "sample_index": 0,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/7409CA00-0C40-4AF7-A5F6-49A9F66B474F.png",
+          "sha256": "ea3ffe4f91bfc8e1d0e668f6e702bef880598c268dde7c0e5c2a130152530a1c",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8308800421655178,
+          "completed_offset_seconds": 2.389542667195201,
+          "screenshot_offset_interval_seconds": [
+            0.8308867504820228,
+            1.0486034164205194
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/8D451E2B-15BE-452C-A5D5-E9090DF0AB8C.png",
+          "sha256": "db6c7a4f5388d4ae4a9e172df72ff51fe4bad8ee870439945a2260884376b394",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8391037499532104,
+          "completed_offset_seconds": 2.3745772494003177,
+          "screenshot_offset_interval_seconds": [
+            0.839112208224833,
+            1.0482832910493016
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r1-third-person-sample1",
+      "repetition": 1,
+      "requested_pose": "third-person",
+      "sample_index": 1,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/E3816E7D-E594-4699-B7BE-2A343121182C.png",
+          "sha256": "8d8ce982aec40ca0b332de4ea88e18d2c7290fc7db2741e0752c3c30e28b2269",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.3895502500236034,
+          "completed_offset_seconds": 3.9398963330313563,
+          "screenshot_offset_interval_seconds": [
+            2.3895514169707894,
+            2.6105016246438026
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/B0EAB4BA-1205-4F05-AACE-DEFBFBDF40B0.png",
+          "sha256": "a23e2667bdad1e6650a84c56b645bc375c003d8c4327dd064b11e80043dedb93",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.3745871242135763,
+          "completed_offset_seconds": 3.8990361243486404,
+          "screenshot_offset_interval_seconds": [
+            2.3745888331905007,
+            2.5927662076428533
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r1-third-person-sample2",
+      "repetition": 1,
+      "requested_pose": "third-person",
+      "sample_index": 2,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/1063E187-6AEF-4D90-AEA3-348CF2244C0C.png",
+          "sha256": "8d8ce982aec40ca0b332de4ea88e18d2c7290fc7db2741e0752c3c30e28b2269",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.9399054581299424,
+          "completed_offset_seconds": 5.488796000368893,
+          "screenshot_offset_interval_seconds": [
+            3.939907083287835,
+            4.160815166309476
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/09013240-DB32-4A43-B886-8750C75AD69D.png",
+          "sha256": "a23e2667bdad1e6650a84c56b645bc375c003d8c4327dd064b11e80043dedb93",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.899056582711637,
+          "completed_offset_seconds": 5.546206125058234,
+          "screenshot_offset_interval_seconds": [
+            3.8990592500194907,
+            4.21582012437284
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r1-first-person-sample0",
+      "repetition": 1,
+      "requested_pose": "first-person",
+      "sample_index": 0,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/7C806653-6114-4E9F-A017-37B31C7B9DB7.png",
+          "sha256": "593542257c1e90a6917c6c958e0ea9b3dfa9e88d09dbff8cb2e03f4ecadcf911",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8398542497307062,
+          "completed_offset_seconds": 2.385826458223164,
+          "screenshot_offset_interval_seconds": [
+            0.8398648332804441,
+            1.061223041266203
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/9686B077-CED3-4166-9B19-E85131C0F938.png",
+          "sha256": "e6da6d7c64d0d063672721b2f0975ac0b2506ae43522b1064300dbb1e6398c51",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.837349041365087,
+          "completed_offset_seconds": 2.384700416587293,
+          "screenshot_offset_interval_seconds": [
+            0.8373626247048378,
+            1.0563510414212942
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r1-first-person-sample1",
+      "repetition": 1,
+      "requested_pose": "first-person",
+      "sample_index": 1,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/A67ED448-9FF0-4904-8342-CA9FE615B9A1.png",
+          "sha256": "2170b196be5be34af673e375ba384ea55c8c695928403bfb8ebdede7ba2a8507",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.3858388336375356,
+          "completed_offset_seconds": 3.9185471665114164,
+          "screenshot_offset_interval_seconds": [
+            2.385840917006135,
+            2.606149916537106
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/F756340F-91A0-49F4-82FF-58B069818639.png",
+          "sha256": "040f808a5ff0741c8a5eda74b59e692f5cc62e3588418074c2a2c6ff38ec02a9",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.3847137074917555,
+          "completed_offset_seconds": 3.9318486247211695,
+          "screenshot_offset_interval_seconds": [
+            2.3847157498821616,
+            2.603173582814634
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r1-first-person-sample2",
+      "repetition": 1,
+      "requested_pose": "first-person",
+      "sample_index": 2,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/C683EAFC-EE41-45CE-A3F6-D4CE62D99F3F.png",
+          "sha256": "2170b196be5be34af673e375ba384ea55c8c695928403bfb8ebdede7ba2a8507",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.9185625417158008,
+          "completed_offset_seconds": 5.4593422915786505,
+          "screenshot_offset_interval_seconds": [
+            3.9185654167085886,
+            4.130632249638438
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/66D6B677-5CF5-422A-B13C-B59FF26D50C0.png",
+          "sha256": "040f808a5ff0741c8a5eda74b59e692f5cc62e3588418074c2a2c6ff38ec02a9",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.931862499564886,
+          "completed_offset_seconds": 5.461841749958694,
+          "screenshot_offset_interval_seconds": [
+            3.931864791549742,
+            4.145795249380171
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r2-2d-sample0",
+      "repetition": 2,
+      "requested_pose": "2d",
+      "sample_index": 0,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧均没有特写，已调整方向提示可见；球桌/控件构图一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/520BE0C9-4F6C-4D38-ADDB-CB7F0A80CCEE.png",
+          "sha256": "53a7e0c13fca25152e3d5bfda99f531b1bff20939c7eae610c67b8f4823938bb",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8396792495623231,
+          "completed_offset_seconds": 2.150143708102405,
+          "screenshot_offset_interval_seconds": [
+            0.8396813748404384,
+            1.06046237424016
+          ],
+          "hud_count": 0,
+          "hud_frame_points": null,
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/D87CCF2A-603C-447F-8893-EFBAC0EA2934.png",
+          "sha256": "beee056b82172708981018e366c9f7bafd6831e7af566d95cf5438bbf6bf6b00",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8391078757122159,
+          "completed_offset_seconds": 2.177107167430222,
+          "screenshot_offset_interval_seconds": [
+            0.8391153756529093,
+            1.060721917077899
+          ],
+          "hud_count": 0,
+          "hud_frame_points": null,
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r2-2d-sample1",
+      "repetition": 2,
+      "requested_pose": "2d",
+      "sample_index": 1,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧均没有特写，已调整方向提示可见；球桌/控件构图一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/2623D409-49A6-45E1-BA22-3F8C48762897.png",
+          "sha256": "1796bca914da7b8bdf72613d871c7f953b85ecf6e1be75872c83e2ca99c5bcc7",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.1501632500439882,
+          "completed_offset_seconds": 3.4577371664345264,
+          "screenshot_offset_interval_seconds": [
+            2.1501657078042626,
+            2.3660729164257646
+          ],
+          "hud_count": 0,
+          "hud_frame_points": null,
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/4EBF1349-4C43-4564-9309-A9ECBFC1E492.png",
+          "sha256": "7d3a4f8014813486ca89ccf02f4cdf775a088722ca9262aa1ebe147636263583",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.1771318754181266,
+          "completed_offset_seconds": 3.496891333721578,
+          "screenshot_offset_interval_seconds": [
+            2.1771358335390687,
+            2.3985428335145116
+          ],
+          "hud_count": 0,
+          "hud_frame_points": null,
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r2-2d-sample2",
+      "repetition": 2,
+      "requested_pose": "2d",
+      "sample_index": 2,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/D4F449C4-A529-48E2-95FC-36E1B455A90C.png",
+          "sha256": "c3fb9bf670c5fce1b6993a5414668c1f278eb795c350c71bd2ba5d31765a3cab",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.5931945834308863,
+          "completed_offset_seconds": 5.1165033327415586,
+          "screenshot_offset_interval_seconds": [
+            3.5932033751159906,
+            3.797717124223709
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            399.0833333333333,
+            78.75,
+            128.49999999999994,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/EBE039DF-1687-42DB-8540-9E58FFB6380A.png",
+          "sha256": "0aa085245d87f050fdafbdb5e99daf3c91249e3734a834f44c180771f09057ff",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.5806057918816805,
+          "completed_offset_seconds": 5.116472791880369,
+          "screenshot_offset_interval_seconds": [
+            3.5806121258065104,
+            3.7981046671047807
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            399.0833333333333,
+            78.75,
+            128.49999999999994,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r2-third-person-sample0",
+      "repetition": 2,
+      "requested_pose": "third-person",
+      "sample_index": 0,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/2DFDB94E-8154-4E8E-83C6-DE21307A3452.png",
+          "sha256": "a901aec1a70dfd291812c18e48d4556c3f0fbad57efc1de491110f936ab74b45",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8364951247349381,
+          "completed_offset_seconds": 2.375872832722962,
+          "screenshot_offset_interval_seconds": [
+            0.836499541066587,
+            1.0578766660764813
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/13C67693-2B1B-42CC-81FC-C6540B200F4B.png",
+          "sha256": "fb79562e22374e8446e96335d3254540d949775ff2d45b9a6d015045e9d67f26",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8402382917702198,
+          "completed_offset_seconds": 2.368034374900162,
+          "screenshot_offset_interval_seconds": [
+            0.8402467081323266,
+            1.0613542078062892
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r2-third-person-sample1",
+      "repetition": 2,
+      "requested_pose": "third-person",
+      "sample_index": 1,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/DACEF871-9D0C-43E3-9128-86037CC2CB29.png",
+          "sha256": "26b87eab727e7ebe66736c1f1a83319ca6c2e9372b9a1c9a2f97656dae9412de",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.3758866665884852,
+          "completed_offset_seconds": 3.906656832434237,
+          "screenshot_offset_interval_seconds": [
+            2.375888666138053,
+            2.5948354583233595
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/4AA66C66-0E3B-485A-A2F4-47C8B282AC21.png",
+          "sha256": "6beedb545b0161bd437226c497b80e0a3125f88adf0c28362b2f6e3abb0e027e",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.368046791292727,
+          "completed_offset_seconds": 4.026304333470762,
+          "screenshot_offset_interval_seconds": [
+            2.3680489165708423,
+            2.698887708596885
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r2-third-person-sample2",
+      "repetition": 2,
+      "requested_pose": "third-person",
+      "sample_index": 2,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/EA35FB44-36D1-4788-BA6B-E486163A8947.png",
+          "sha256": "26b87eab727e7ebe66736c1f1a83319ca6c2e9372b9a1c9a2f97656dae9412de",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.906673541292548,
+          "completed_offset_seconds": 5.437610208056867,
+          "screenshot_offset_interval_seconds": [
+            3.9066763324663043,
+            4.121536416001618
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/80550429-6484-4FAE-8ADC-710BD31661E0.png",
+          "sha256": "77945a57592c6c4698842e19b199ebbf90b55719ac8efbfa23a91527ee703b20",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 4.026319041848183,
+          "completed_offset_seconds": 5.55246941652149,
+          "screenshot_offset_interval_seconds": [
+            4.026321416720748,
+            4.245972208678722
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r2-first-person-sample0",
+      "repetition": 2,
+      "requested_pose": "first-person",
+      "sample_index": 0,
+      "visual_status": "unresolved_hud_translation",
+      "observation": "候选特写向左 46.333333pt、向下 23.333333pt；大小/内容及背景构图未见相应改变。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/934FC0CA-CD6B-469D-AF23-47BCFF808A16.png",
+          "sha256": "5caed8a6cbc192686c800bf52656fcc929eb6e6c14d1fb8262ab11ef3ab4eef4",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8397050416097045,
+          "completed_offset_seconds": 2.389821500517428,
+          "screenshot_offset_interval_seconds": [
+            0.8397098751738667,
+            1.0597851257771254
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/743A0519-73D8-4096-B3E9-EC8AB3296143.png",
+          "sha256": "a21d182f11b3703ad800dfee66d9408a604b928ec6859555be569e553b133a61",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8400039998814464,
+          "completed_offset_seconds": 2.358484582975507,
+          "screenshot_offset_interval_seconds": [
+            0.8400112083181739,
+            1.059737124480307
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            125.41666666666666,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r2-first-person-sample1",
+      "repetition": 2,
+      "requested_pose": "first-person",
+      "sample_index": 1,
+      "visual_status": "unresolved_hud_translation",
+      "observation": "候选特写向左 46.333333pt、向下 23.333333pt；大小/内容及背景构图未见相应改变。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/A9F6E6C5-4E6D-47B1-A41F-282B9626DA54.png",
+          "sha256": "34e76d9ebc170c0603e860fc4378bb67acab9c02d8809fe773cf269921b3cca9",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.3898367919027805,
+          "completed_offset_seconds": 3.9400041671469808,
+          "screenshot_offset_interval_seconds": [
+            2.389838917180896,
+            2.610833958722651
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/6F68397D-B91D-429C-B1B9-6E568DE6AF5B.png",
+          "sha256": "84b137ae2c03626b4b4d4710e545b6ba461f7ee31a90f3632a230569810768de",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.35849866643548,
+          "completed_offset_seconds": 3.905016458593309,
+          "screenshot_offset_interval_seconds": [
+            2.3585008336231112,
+            2.5751553336158395
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            125.41666666666666,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r2-first-person-sample2",
+      "repetition": 2,
+      "requested_pose": "first-person",
+      "sample_index": 2,
+      "visual_status": "unresolved_hud_translation",
+      "observation": "候选特写向左 46.333333pt、向下 23.333333pt；大小/内容及背景构图未见相应改变。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/5DFB5D9F-4C49-4419-9A51-2ED4B7D089F9.png",
+          "sha256": "34e76d9ebc170c0603e860fc4378bb67acab9c02d8809fe773cf269921b3cca9",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.9400220420211554,
+          "completed_offset_seconds": 5.47218216676265,
+          "screenshot_offset_interval_seconds": [
+            3.9400247083976865,
+            4.161141416989267
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/6B3E5F03-A96F-4739-8576-C0129C5CAF7C.png",
+          "sha256": "84b137ae2c03626b4b4d4710e545b6ba461f7ee31a90f3632a230569810768de",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.905027125030756,
+          "completed_offset_seconds": 5.443075999617577,
+          "screenshot_offset_interval_seconds": [
+            3.9050289997830987,
+            4.123385000042617
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            125.41666666666666,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r3-2d-sample0",
+      "repetition": 3,
+      "requested_pose": "2d",
+      "sample_index": 0,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧均没有特写，已调整方向提示可见；球桌/控件构图一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/8CB693D8-55DA-4C15-B00F-ED9CA251A1C2.png",
+          "sha256": "58c5f559576ec8bb2fb29fbc7838f4b75b5215be47017910b43e4d06b14acd4f",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8395305415615439,
+          "completed_offset_seconds": 2.1483215829357505,
+          "screenshot_offset_interval_seconds": [
+            0.8395385826006532,
+            1.0583473332226276
+          ],
+          "hud_count": 0,
+          "hud_frame_points": null,
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/DFB3A140-AD0A-4237-A3D5-09A6536BF52F.png",
+          "sha256": "5b853180f29007dd5aef803d59c29252ced6e651617d5c5394e95be2c5d5875b",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8383782505989075,
+          "completed_offset_seconds": 2.157203500159085,
+          "screenshot_offset_interval_seconds": [
+            0.8383847502991557,
+            1.0450733751058578
+          ],
+          "hud_count": 0,
+          "hud_frame_points": null,
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r3-2d-sample1",
+      "repetition": 3,
+      "requested_pose": "2d",
+      "sample_index": 1,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧均没有特写，已调整方向提示可见；球桌/控件构图一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/61CCCCAF-1AC4-40D2-A48E-CF000A254637.png",
+          "sha256": "343694d7bc0e2f479246c6cc4abc5cf17386461e56cb77c78c72c127c66ef726",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.1483410000801086,
+          "completed_offset_seconds": 3.459151791408658,
+          "screenshot_offset_interval_seconds": [
+            2.148344624787569,
+            2.3633445827290416
+          ],
+          "hud_count": 0,
+          "hud_frame_points": null,
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/C830AD77-FCE8-42B4-B0C3-0700C0C082E8.png",
+          "sha256": "c03e867b0827de81c3e92c69a37c586fc1abab9880f3a0b2c8382dcb2d38d21f",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.1572406673803926,
+          "completed_offset_seconds": 3.4880370004102588,
+          "screenshot_offset_interval_seconds": [
+            2.1572452504187822,
+            2.375510999932885
+          ],
+          "hud_count": 0,
+          "hud_frame_points": null,
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r3-2d-sample2",
+      "repetition": 3,
+      "requested_pose": "2d",
+      "sample_index": 2,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/271AF6B5-3127-4242-8CBE-F712E7969713.png",
+          "sha256": "b8853f0db6d2237640a515977fb3f0d40c671425102a0b4feb66a828849a2a02",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.5839624162763357,
+          "completed_offset_seconds": 5.119306958280504,
+          "screenshot_offset_interval_seconds": [
+            3.583965082652867,
+            3.7966421665623784
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            399.0833333333333,
+            78.75,
+            128.49999999999994,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/726B8C57-411D-42D7-A91E-98D77C4100D6.png",
+          "sha256": "b8c9fba8a48875c76f2bc33de865e8e67feac93959bc80d964f72a0fef9d423e",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.5068594999611378,
+          "completed_offset_seconds": 5.0500593753531575,
+          "screenshot_offset_interval_seconds": [
+            3.5068649174645543,
+            3.727624624967575
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            399.0833333333333,
+            78.75,
+            128.49999999999994,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r3-third-person-sample0",
+      "repetition": 3,
+      "requested_pose": "third-person",
+      "sample_index": 0,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/3BBDDD0C-3F37-483E-856E-66968E36A4EE.png",
+          "sha256": "38bb36d87242312a728a24590de1cf0cd0e8256f09e9a3bbd8917ed4ae31fd4f",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8398652505129576,
+          "completed_offset_seconds": 2.489561333321035,
+          "screenshot_offset_interval_seconds": [
+            0.8398721255362034,
+            1.1661185836419463
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/05C40310-DB1B-4503-B013-B43FA9BCE58F.png",
+          "sha256": "6f7ed0d0f7bbed01dd6b0de89ca65ea1706f7ee30aed1665da66777d14976106",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8343479167670012,
+          "completed_offset_seconds": 2.3638650830835104,
+          "screenshot_offset_interval_seconds": [
+            0.8343544164672494,
+            1.0460829585790634
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r3-third-person-sample1",
+      "repetition": 3,
+      "requested_pose": "third-person",
+      "sample_index": 1,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/863431E9-BBF4-4425-870C-CE9325419DA8.png",
+          "sha256": "15648802ecdf2d5786f38c5d194368a46d753776670236b27698bdea1082d8a8",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.4895735839381814,
+          "completed_offset_seconds": 4.037531750276685,
+          "screenshot_offset_interval_seconds": [
+            2.489575583487749,
+            2.706320417113602
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/FAD47D4C-B2F7-4369-AEF3-6E7D3257C573.png",
+          "sha256": "0e3f9708f858560027d83843c85956f8045887b3d48c1756ccb97f00acb55cdd",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.363880124874413,
+          "completed_offset_seconds": 3.906785083003342,
+          "screenshot_offset_interval_seconds": [
+            2.3638822082430124,
+            2.5850507086142898
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r3-third-person-sample2",
+      "repetition": 3,
+      "requested_pose": "third-person",
+      "sample_index": 2,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/587E1B4B-9744-4122-8D84-04CA4191D3E9.png",
+          "sha256": "7d794badddee6c6facf548fcf4e56b14cc1fc13a1c6eb92f96c7920119b2838f",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 4.0375454584136605,
+          "completed_offset_seconds": 5.572539500892162,
+          "screenshot_offset_interval_seconds": [
+            4.037547500804067,
+            4.258536417037249
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/5641A250-A78A-46B4-82B6-4291C481AEAC.png",
+          "sha256": "0e3f9708f858560027d83843c85956f8045887b3d48c1756ccb97f00acb55cdd",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.9068054584786296,
+          "completed_offset_seconds": 5.557585208676755,
+          "screenshot_offset_interval_seconds": [
+            3.9068085830658674,
+            4.126713749952614
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            326.41666666666663,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r3-first-person-sample0",
+      "repetition": 3,
+      "requested_pose": "first-person",
+      "sample_index": 0,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/3D07606E-A024-4C74-BD46-58936675372B.png",
+          "sha256": "2cd47db7b78168bfe18ab5f7a5883cdb1387cb9c60949a03dae51b0929e6da59",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8398923752829432,
+          "completed_offset_seconds": 2.3655230840668082,
+          "screenshot_offset_interval_seconds": [
+            0.8398987920954823,
+            1.0607377085834742
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/11D604F5-FBA3-4506-BD16-62B41FF0CCF9.png",
+          "sha256": "40cced4e9fa8b2f4c09ee31500fe683dc5f570230941dd919288f3f5709e8239",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 0.8395396247506142,
+          "completed_offset_seconds": 2.3747607078403234,
+          "screenshot_offset_interval_seconds": [
+            0.8395456243306398,
+            1.045763874426484
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r3-first-person-sample1",
+      "repetition": 3,
+      "requested_pose": "first-person",
+      "sample_index": 1,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/49C4402A-AB51-4DFC-A30B-0784779F54E0.png",
+          "sha256": "bc89649315cbea2c4822ef3e0ffeee4924c87fc4bd3d13ff0159554e4915bdad",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.3655507499352098,
+          "completed_offset_seconds": 3.9162270007655025,
+          "screenshot_offset_interval_seconds": [
+            2.365554249845445,
+            2.585395459085703
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/AE2D601F-5678-4D50-B744-D01C9C017529.png",
+          "sha256": "c1de31ad810806562dbc51c0f05bcc6f37d900d49e61266cdbd4cd55143bd1ee",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 2.3747737081721425,
+          "completed_offset_seconds": 3.917407499626279,
+          "screenshot_offset_interval_seconds": [
+            2.374775749631226,
+            2.5899137081578374
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    },
+    {
+      "name": "p36-r3-first-person-sample2",
+      "repetition": 3,
+      "requested_pose": "first-person",
+      "sample_index": 2,
+      "visual_status": "same_visible_hud_presence_and_geometry",
+      "observation": "两侧特写可见，位置/大小/内容与可见背景构图一致；不等同像素或完整场景输入一致。",
+      "sides": {
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r5-attachments/4973AFC2-0434-41D7-ABF6-EC68D4F209FC.png",
+          "sha256": "bc89649315cbea2c4822ef3e0ffeee4924c87fc4bd3d13ff0159554e4915bdad",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.916234833188355,
+          "completed_offset_seconds": 5.46268125064671,
+          "screenshot_offset_interval_seconds": [
+            3.916235958226025,
+            4.137011750601232
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        },
+        "after": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r5-attachments/E80C3A6A-4796-46BC-9C05-1627DDBC117E.png",
+          "sha256": "c1de31ad810806562dbc51c0f05bcc6f37d900d49e61266cdbd4cd55143bd1ee",
+          "actually_opened_and_viewed": true,
+          "started_offset_seconds": 3.917420916259289,
+          "completed_offset_seconds": 5.455453999340534,
+          "screenshot_offset_interval_seconds": [
+            3.917423041537404,
+            4.129388458095491
+          ],
+          "hud_count": 1,
+          "hud_frame_points": [
+            372.75,
+            102.08333333333333,
+            128.5,
+            128.5
+          ],
+          "scene_raw_character_count": 512,
+          "scene_json_complete": false,
+          "controls_raw_character_count": 512,
+          "space_raw_value": "pageWidth=874.0 pageHeight=382.0 docked=false limited=false sideTableWidth=610.9999621290119 dockTableWidth=0.0 halfLength=1.4054807424545288 halfWidth=0.7775000333786011",
+          "collection_status": "late_missing_or_unverified",
+          "encoded_dimensions_px": [
+            1206,
+            2622
+          ],
+          "exif_orientation": 8,
+          "displayed_dimensions_px": [
+            2622,
+            1206
+          ]
+        }
+      }
+    }
+  ]
+}

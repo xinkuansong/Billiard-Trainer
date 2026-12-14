@@ -1,0 +1,194 @@
+{
+  "A1": {
+    "getCount": 216,
+    "textureCount": 3,
+    "reuse": {
+      "3": 213
+    },
+    "firstMS": [
+      0.05,
+      0.019,
+      0.117,
+      16.354
+    ],
+    "slow": 197,
+    "startedBeforeOld": 187,
+    "nearSame": 170,
+    "nearNext": 9,
+    "nearEither": 179,
+    "mainGets": null,
+    "mainWills": null,
+    "ticks": 0,
+    "requests": 0,
+    "requestModeTicks": 0,
+    "modeTransitions": [],
+    "requestIntervals": {
+      "n": 0
+    },
+    "inputIntervals": {
+      "n": 71,
+      "mean": 50.45664,
+      "p50": 46.71804,
+      "p95": 72.29513,
+      "max": 119.32413,
+      "over5": 71,
+      "over25": 68
+    },
+    "scheduledGap": {
+      "n": 71,
+      "mean": 24.32468,
+      "p50": 22.83442,
+      "p95": 48.60004,
+      "max": 83.30546,
+      "over5": 71,
+      "over25": 26
+    },
+    "repeats": 143,
+    "distinctWill": 34,
+    "rawInputPoseMatches": 0
+  },
+  "B1": {
+    "getCount": 192,
+    "textureCount": 3,
+    "reuse": {
+      "3": 189
+    },
+    "firstMS": [
+      0.032,
+      0.008,
+      0.085,
+      16.445
+    ],
+    "slow": 167,
+    "startedBeforeOld": 138,
+    "nearSame": 125,
+    "nearNext": 28,
+    "nearEither": 153,
+    "mainGets": null,
+    "mainWills": null,
+    "ticks": 0,
+    "requests": 0,
+    "requestModeTicks": 0,
+    "modeTransitions": [],
+    "requestIntervals": {
+      "n": 0
+    },
+    "inputIntervals": {
+      "n": 71,
+      "mean": 44.91982,
+      "p50": 44.06304,
+      "p95": 72.41737,
+      "max": 95.82246,
+      "over5": 71,
+      "over25": 61
+    },
+    "scheduledGap": {
+      "n": 71,
+      "mean": 21.55245,
+      "p50": 22.32083,
+      "p95": 37.75283,
+      "max": 49.35904,
+      "over5": 71,
+      "over25": 20
+    },
+    "repeats": 121,
+    "distinctWill": 32,
+    "rawInputPoseMatches": 0
+  },
+  "B2": {
+    "getCount": 211,
+    "textureCount": 3,
+    "reuse": {
+      "3": 208
+    },
+    "firstMS": [
+      0.035,
+      0.02,
+      0.068,
+      31.948
+    ],
+    "slow": 190,
+    "startedBeforeOld": 189,
+    "nearSame": 169,
+    "nearNext": 1,
+    "nearEither": 170,
+    "mainGets": null,
+    "mainWills": null,
+    "ticks": 0,
+    "requests": 0,
+    "requestModeTicks": 0,
+    "modeTransitions": [],
+    "requestIntervals": {
+      "n": 0
+    },
+    "inputIntervals": {
+      "n": 71,
+      "mean": 49.47233,
+      "p50": 46.58392,
+      "p95": 83.66288,
+      "max": 90.65358,
+      "over5": 71,
+      "over25": 69
+    },
+    "scheduledGap": {
+      "n": 71,
+      "mean": 22.14669,
+      "p50": 22.08392,
+      "p95": 48.0975,
+      "max": 57.57158,
+      "over5": 71,
+      "over25": 17
+    },
+    "repeats": 140,
+    "distinctWill": 32,
+    "rawInputPoseMatches": 0
+  },
+  "A2": {
+    "getCount": 174,
+    "textureCount": 3,
+    "reuse": {
+      "3": 171
+    },
+    "firstMS": [
+      0.058,
+      0.019,
+      0.079,
+      49.569
+    ],
+    "slow": 138,
+    "startedBeforeOld": 82,
+    "nearSame": 66,
+    "nearNext": 55,
+    "nearEither": 121,
+    "mainGets": null,
+    "mainWills": null,
+    "ticks": 0,
+    "requests": 0,
+    "requestModeTicks": 0,
+    "modeTransitions": [],
+    "requestIntervals": {
+      "n": 0
+    },
+    "inputIntervals": {
+      "n": 71,
+      "mean": 41.73711,
+      "p50": 45.26254,
+      "p95": 67.31896,
+      "max": 84.38792,
+      "over5": 71,
+      "over25": 54
+    },
+    "scheduledGap": {
+      "n": 71,
+      "mean": 20.42342,
+      "p50": 17.0285,
+      "p95": 36.40183,
+      "max": 59.81817,
+      "over5": 71,
+      "over25": 15
+    },
+    "repeats": 104,
+    "distinctWill": 32,
+    "rawInputPoseMatches": 0
+  }
+}

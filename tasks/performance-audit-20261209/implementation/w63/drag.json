@@ -1,0 +1,1895 @@
+{
+ "audit": {
+  "events": {
+   "shown": 31411,
+   "gpu53": 31411,
+   "get": 31411,
+   "will": 31411,
+   "did": 31411
+  },
+  "blocks": 37,
+  "inputs": 31377,
+  "receiptMissing": 0,
+  "receiptZero": 2,
+  "duplicate": 0,
+  "present": 31409,
+  "unmatchedReceipt": 0,
+  "joinedCommands": 31411,
+  "joinedPoses": 31411,
+  "native": 0,
+  "sizes": [
+   [
+    2360,
+    1640
+   ]
+  ],
+  "gpuFailed": 0,
+  "pid": 1128,
+  "status": "error input",
+  "progress": 577,
+  "stored": 37,
+  "recipe": {
+   "geometry": true,
+   "hdr": true,
+   "lights": [
+    {
+     "hidden": false,
+     "intensity": 28159.363705094336,
+     "name": "S267AreaPanel",
+     "shadow": false,
+     "size": 0,
+     "type": "area"
+    },
+    {
+     "hidden": false,
+     "intensity": 28159.363705094336,
+     "name": "S267AreaPanel",
+     "shadow": false,
+     "size": 0,
+     "type": "area"
+    }
+   ],
+   "scale": 2,
+   "sha": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+   "size": [
+    2360,
+    1640
+   ],
+   "view": "first"
+  },
+  "selectedAllDirect": true,
+  "active": true,
+  "batteryStates": [
+   1
+  ],
+  "brightness": [
+   0.75
+  ],
+  "lowPower": [
+   false
+  ],
+  "thermalCounts": {
+   "0": 577
+  },
+  "levels": [
+   [
+    0.0,
+    1
+   ]
+  ],
+  "inputOrder": true,
+  "forwardMatches": true,
+  "inputMode": true,
+  "latest": false,
+  "complete": true,
+  "current": true,
+  "solves": 11846,
+  "idleAtEnd": true,
+  "lastShownMs": -27.5753
+ },
+ "windows": {
+  "idle": {
+   "seconds": 38.0,
+   "segments": 1,
+   "inputs": 0,
+   "draws": 0,
+   "zero": 0,
+   "missing": 0,
+   "displays": 0,
+   "fps": 0.0,
+   "intervalFPS": null,
+   "gap": {
+    "n": 0
+   },
+   "over25": 0,
+   "over50": 0,
+   "first": {
+    "n": 0
+   },
+   "tail": {
+    "n": 0
+   },
+   "sampledPoses": 0,
+   "movingPoses": 0,
+   "poseChangesPerSec": 0.0,
+   "new": 0,
+   "newFPS": 0.0,
+   "response": {
+    "n": 0
+   },
+   "newGap": {
+    "n": 0
+   },
+   "newLong": 0,
+   "gpu": {
+    "n": 0
+   },
+   "gpuOver": 0,
+   "inputMs": {
+    "n": 0
+   },
+   "scheduledMs": {
+    "n": 0
+   }
+  },
+  "drag": {
+   "seconds": 522.99761,
+   "segments": 1,
+   "inputs": 31377,
+   "draws": 31364,
+   "zero": 2,
+   "missing": 0,
+   "displays": 31360,
+   "fps": 59.962,
+   "intervalFPS": 59.9763,
+   "gap": {
+    "n": 31359,
+    "p50": 16.6653,
+    "p95": 16.6698,
+    "p99": 16.6707,
+    "maximum": 33.3307,
+    "mean": 16.6733
+   },
+   "over25": 15,
+   "over50": 0,
+   "first": {
+    "n": 1,
+    "p50": 129.9235,
+    "p95": 129.9235,
+    "p99": 129.9235,
+    "maximum": 129.9235,
+    "mean": 129.9235
+   },
+   "tail": {
+    "n": 1,
+    "p50": 10.9133,
+    "p95": 10.9133,
+    "p99": 10.9133,
+    "maximum": 10.9133,
+    "mean": 10.9133
+   },
+   "sampledPoses": 31359,
+   "movingPoses": 23934,
+   "poseChangesPerSec": 45.7631,
+   "new": 21147,
+   "newFPS": 40.4342,
+   "response": {
+    "n": 21147,
+    "p50": 37.9692,
+    "p95": 48.0354,
+    "p99": 49.0762,
+    "maximum": 153.8375,
+    "mean": 40.0627
+   },
+   "newGap": {
+    "n": 21146,
+    "p50": 16.6668,
+    "p95": 49.9959,
+    "p99": 66.6611,
+    "maximum": 149.9872,
+    "mean": 24.7252
+   },
+   "newLong": 7724,
+   "gpu": {
+    "n": 31364,
+    "p50": 15.0985,
+    "p95": 15.4832,
+    "p99": 15.6907,
+    "maximum": 30.619,
+    "mean": 15.0206
+   },
+   "gpuOver": 29,
+   "inputMs": {
+    "n": 31377,
+    "p50": 0.8284,
+    "p95": 2.1941,
+    "p99": 2.9165,
+    "maximum": 7.6638,
+    "mean": 1.0115
+   },
+   "scheduledMs": {
+    "n": 31377,
+    "p50": 8.3193,
+    "p95": 36.1546,
+    "p99": 43.984,
+    "maximum": 49.386,
+    "mean": 11.9934
+   }
+  },
+  "continuous": {
+   "seconds": 521.0,
+   "segments": 1,
+   "inputs": 31260,
+   "draws": 31247,
+   "zero": 2,
+   "missing": 0,
+   "displays": 31243,
+   "fps": 59.9674,
+   "intervalFPS": 59.9819,
+   "gap": {
+    "n": 31242,
+    "p50": 16.6653,
+    "p95": 16.6698,
+    "p99": 16.6707,
+    "maximum": 33.3307,
+    "mean": 16.6717
+   },
+   "over25": 12,
+   "over50": 0,
+   "first": {
+    "n": 1,
+    "p50": 129.9235,
+    "p95": 129.9235,
+    "p99": 129.9235,
+    "maximum": 129.9235,
+    "mean": 129.9235
+   },
+   "tail": {
+    "n": 1,
+    "p50": 13.133,
+    "p95": 13.133,
+    "p99": 13.133,
+    "maximum": 13.133,
+    "mean": 13.133
+   },
+   "sampledPoses": 31242,
+   "movingPoses": 23837,
+   "poseChangesPerSec": 45.7524,
+   "new": 21079,
+   "newFPS": 40.4587,
+   "response": {
+    "n": 21079,
+    "p50": 37.9787,
+    "p95": 48.0299,
+    "p99": 49.072,
+    "maximum": 153.8375,
+    "mean": 40.0597
+   },
+   "newGap": {
+    "n": 21078,
+    "p50": 16.6668,
+    "p95": 49.9959,
+    "p99": 66.6611,
+    "maximum": 149.9833,
+    "mean": 24.7109
+   },
+   "newLong": 7696,
+   "gpu": {
+    "n": 31247,
+    "p50": 15.0986,
+    "p95": 15.4827,
+    "p99": 15.6878,
+    "maximum": 30.619,
+    "mean": 15.0206
+   },
+   "gpuOver": 26,
+   "inputMs": {
+    "n": 31260,
+    "p50": 0.8286,
+    "p95": 2.1938,
+    "p99": 2.9165,
+    "maximum": 7.6638,
+    "mean": 1.0115
+   },
+   "scheduledMs": {
+    "n": 31260,
+    "p50": 8.3401,
+    "p95": 36.1581,
+    "p99": 44.0189,
+    "maximum": 49.386,
+    "mean": 12.0008
+   }
+  },
+  "fullMinutes": {
+   "seconds": 480.0,
+   "segments": 1,
+   "inputs": 28799,
+   "draws": 28787,
+   "zero": 2,
+   "missing": 0,
+   "displays": 28783,
+   "fps": 59.9646,
+   "intervalFPS": 59.9799,
+   "gap": {
+    "n": 28782,
+    "p50": 16.6653,
+    "p95": 16.6698,
+    "p99": 16.6707,
+    "maximum": 33.3307,
+    "mean": 16.6722
+   },
+   "over25": 12,
+   "over50": 0,
+   "first": {
+    "n": 1,
+    "p50": 129.9235,
+    "p95": 129.9235,
+    "p99": 129.9235,
+    "maximum": 129.9235,
+    "mean": 129.9235
+   },
+   "tail": {
+    "n": 1,
+    "p50": 9.6453,
+    "p95": 9.6453,
+    "p99": 9.6453,
+    "maximum": 9.6453,
+    "mean": 9.6453
+   },
+   "sampledPoses": 28782,
+   "movingPoses": 22037,
+   "poseChangesPerSec": 45.9104,
+   "new": 19512,
+   "newFPS": 40.65,
+   "response": {
+    "n": 19512,
+    "p50": 38.3108,
+    "p95": 47.99,
+    "p99": 49.0608,
+    "maximum": 153.8375,
+    "mean": 40.1367
+   },
+   "newGap": {
+    "n": 19511,
+    "p50": 16.6666,
+    "p95": 49.9959,
+    "p99": 66.661,
+    "maximum": 133.3228,
+    "mean": 24.5926
+   },
+   "newLong": 7025,
+   "gpu": {
+    "n": 28787,
+    "p50": 15.1017,
+    "p95": 15.485,
+    "p99": 15.6949,
+    "maximum": 30.619,
+    "mean": 15.0243
+   },
+   "gpuOver": 25,
+   "inputMs": {
+    "n": 28799,
+    "p50": 0.8277,
+    "p95": 2.193,
+    "p99": 2.9092,
+    "maximum": 7.6638,
+    "mean": 1.0102
+   },
+   "scheduledMs": {
+    "n": 28799,
+    "p50": 8.5039,
+    "p95": 35.8616,
+    "p99": 44.1435,
+    "maximum": 49.386,
+    "mean": 12.0129
+   }
+  },
+  "steady": {
+   "seconds": 522.69761,
+   "segments": 1,
+   "inputs": 31359,
+   "draws": 31349,
+   "zero": 0,
+   "missing": 0,
+   "displays": 31349,
+   "fps": 59.9754,
+   "intervalFPS": 59.9763,
+   "gap": {
+    "n": 31348,
+    "p50": 16.6653,
+    "p95": 16.6698,
+    "p99": 16.6707,
+    "maximum": 33.3307,
+    "mean": 16.6733
+   },
+   "over25": 15,
+   "over50": 0,
+   "first": {
+    "n": 1,
+    "p50": 13.2425,
+    "p95": 13.2425,
+    "p99": 13.2425,
+    "maximum": 13.2425,
+    "mean": 13.2425
+   },
+   "tail": {
+    "n": 1,
+    "p50": 10.9133,
+    "p95": 10.9133,
+    "p99": 10.9133,
+    "maximum": 10.9133,
+    "mean": 10.9133
+   },
+   "sampledPoses": 31348,
+   "movingPoses": 23924,
+   "poseChangesPerSec": 45.7702,
+   "new": 21137,
+   "newFPS": 40.4383,
+   "response": {
+    "n": 21137,
+    "p50": 37.9695,
+    "p95": 48.0354,
+    "p99": 49.0761,
+    "maximum": 153.8375,
+    "mean": 40.062
+   },
+   "newGap": {
+    "n": 21136,
+    "p50": 16.6668,
+    "p95": 49.9959,
+    "p99": 66.6611,
+    "maximum": 149.9872,
+    "mean": 24.7275
+   },
+   "newLong": 7722,
+   "gpu": {
+    "n": 31349,
+    "p50": 15.0985,
+    "p95": 15.4832,
+    "p99": 15.6899,
+    "maximum": 19.1369,
+    "mean": 15.0204
+   },
+   "gpuOver": 27,
+   "inputMs": {
+    "n": 31359,
+    "p50": 0.8284,
+    "p95": 2.1941,
+    "p99": 2.9149,
+    "maximum": 6.7065,
+    "mean": 1.0113
+   },
+   "scheduledMs": {
+    "n": 31359,
+    "p50": 8.3188,
+    "p95": 36.1553,
+    "p99": 43.984,
+    "maximum": 49.386,
+    "mean": 11.9949
+   }
+  },
+  "m1": {
+   "seconds": 60.0,
+   "segments": 1,
+   "inputs": 3598,
+   "draws": 3595,
+   "zero": 2,
+   "missing": 0,
+   "displays": 3591,
+   "fps": 59.85,
+   "intervalFPS": 59.9713,
+   "gap": {
+    "n": 3590,
+    "p50": 16.6654,
+    "p95": 16.6699,
+    "p99": 16.6707,
+    "maximum": 33.3307,
+    "mean": 16.6746
+   },
+   "over25": 2,
+   "over50": 0,
+   "first": {
+    "n": 1,
+    "p50": 129.9235,
+    "p95": 129.9235,
+    "p99": 129.9235,
+    "maximum": 129.9235,
+    "mean": 129.9235
+   },
+   "tail": {
+    "n": 1,
+    "p50": 8.0984,
+    "p95": 8.0984,
+    "p99": 8.0984,
+    "maximum": 8.0984,
+    "mean": 8.0984
+   },
+   "sampledPoses": 3590,
+   "movingPoses": 2772,
+   "poseChangesPerSec": 46.2,
+   "new": 2508,
+   "newFPS": 41.8,
+   "response": {
+    "n": 2508,
+    "p50": 38.1901,
+    "p95": 47.8027,
+    "p99": 49.0017,
+    "maximum": 62.4004,
+    "mean": 39.2249
+   },
+   "newGap": {
+    "n": 2507,
+    "p50": 16.6658,
+    "p95": 49.9961,
+    "p99": 50.0012,
+    "maximum": 133.3228,
+    "mean": 23.8779
+   },
+   "newLong": 819,
+   "gpu": {
+    "n": 3595,
+    "p50": 15.0826,
+    "p95": 15.4786,
+    "p99": 15.7178,
+    "maximum": 30.619,
+    "mean": 15.0071
+   },
+   "gpuOver": 9,
+   "inputMs": {
+    "n": 3598,
+    "p50": 0.8303,
+    "p95": 2.2135,
+    "p99": 2.8738,
+    "maximum": 7.6638,
+    "mean": 1.0148
+   },
+   "scheduledMs": {
+    "n": 3598,
+    "p50": 9.7736,
+    "p95": 32.5385,
+    "p99": 44.7934,
+    "maximum": 48.7474,
+    "mean": 12.287
+   }
+  },
+  "m2": {
+   "seconds": 60.0,
+   "segments": 1,
+   "inputs": 3602,
+   "draws": 3599,
+   "zero": 0,
+   "missing": 0,
+   "displays": 3599,
+   "fps": 59.9833,
+   "intervalFPS": 59.9882,
+   "gap": {
+    "n": 3598,
+    "p50": 16.6653,
+    "p95": 16.6698,
+    "p99": 16.6708,
+    "maximum": 33.3306,
+    "mean": 16.67
+   },
+   "over25": 1,
+   "over50": 0,
+   "first": {
+    "n": 1,
+    "p50": 8.5669,
+    "p95": 8.5669,
+    "p99": 8.5669,
+    "maximum": 8.5669,
+    "mean": 8.5669
+   },
+   "tail": {
+    "n": 1,
+    "p50": 12.9407,
+    "p95": 12.9407,
+    "p99": 12.9407,
+    "maximum": 12.9407,
+    "mean": 12.9407
+   },
+   "sampledPoses": 3598,
+   "movingPoses": 2646,
+   "poseChangesPerSec": 44.1,
+   "new": 2325,
+   "newFPS": 38.75,
+   "response": {
+    "n": 2325,
+    "p50": 37.0865,
+    "p95": 48.3735,
+    "p99": 49.0938,
+    "maximum": 153.8375,
+    "mean": 39.3316
+   },
+   "newGap": {
+    "n": 2324,
+    "p50": 16.6685,
+    "p95": 49.996,
+    "p99": 66.6615,
+    "maximum": 99.9904,
+    "mean": 25.8083
+   },
+   "newLong": 962,
+   "gpu": {
+    "n": 3599,
+    "p50": 15.1008,
+    "p95": 15.4658,
+    "p99": 15.669,
+    "maximum": 16.914,
+    "mean": 15.0268
+   },
+   "gpuOver": 2,
+   "inputMs": {
+    "n": 3602,
+    "p50": 0.8281,
+    "p95": 2.2006,
+    "p99": 2.912,
+    "maximum": 3.6638,
+    "mean": 1.0055
+   },
+   "scheduledMs": {
+    "n": 3602,
+    "p50": 8.0588,
+    "p95": 37.9849,
+    "p99": 41.5127,
+    "maximum": 46.6268,
+    "mean": 12.1354
+   }
+  },
+  "m3": {
+   "seconds": 60.0,
+   "segments": 1,
+   "inputs": 3598,
+   "draws": 3598,
+   "zero": 0,
+   "missing": 0,
+   "displays": 3598,
+   "fps": 59.9667,
+   "intervalFPS": 59.9549,
+   "gap": {
+    "n": 3597,
+    "p50": 16.6653,
+    "p95": 16.6697,
+    "p99": 16.6707,
+    "maximum": 33.3306,
+    "mean": 16.6792
+   },
+   "over25": 3,
+   "over50": 0,
+   "first": {
+    "n": 1,
+    "p50": 3.7246,
+    "p95": 3.7246,
+    "p99": 3.7246,
+    "maximum": 3.7246,
+    "mean": 3.7246
+   },
+   "tail": {
+    "n": 1,
+    "p50": 1.1824,
+    "p95": 1.1824,
+    "p99": 1.1824,
+    "maximum": 1.1824,
+    "mean": 1.1824
+   },
+   "sampledPoses": 3597,
+   "movingPoses": 2754,
+   "poseChangesPerSec": 45.9,
+   "new": 2388,
+   "newFPS": 39.8,
+   "response": {
+    "n": 2388,
+    "p50": 45.5734,
+    "p95": 48.6634,
+    "p99": 49.2685,
+    "maximum": 65.6956,
+    "mean": 41.6152
+   },
+   "newGap": {
+    "n": 2387,
+    "p50": 16.6668,
+    "p95": 49.996,
+    "p99": 66.663,
+    "maximum": 133.3223,
+    "mean": 25.1271
+   },
+   "newLong": 897,
+   "gpu": {
+    "n": 3598,
+    "p50": 15.1481,
+    "p95": 15.5167,
+    "p99": 15.7801,
+    "maximum": 19.1369,
+    "mean": 15.0755
+   },
+   "gpuOver": 7,
+   "inputMs": {
+    "n": 3598,
+    "p50": 0.8202,
+    "p95": 2.1138,
+    "p99": 2.9293,
+    "maximum": 4.9399,
+    "mean": 0.9991
+   },
+   "scheduledMs": {
+    "n": 3598,
+    "p50": 5.546,
+    "p95": 35.3186,
+    "p99": 45.5742,
+    "maximum": 49.386,
+    "mean": 11.6268
+   }
+  },
+  "m4": {
+   "seconds": 60.0,
+   "segments": 1,
+   "inputs": 3600,
+   "draws": 3599,
+   "zero": 0,
+   "missing": 0,
+   "displays": 3599,
+   "fps": 59.9833,
+   "intervalFPS": 59.9883,
+   "gap": {
+    "n": 3598,
+    "p50": 16.6653,
+    "p95": 16.6698,
+    "p99": 16.6707,
+    "maximum": 33.3305,
+    "mean": 16.6699
+   },
+   "over25": 1,
+   "over50": 0,
+   "first": {
+    "n": 1,
+    "p50": 15.4827,
+    "p95": 15.4827,
+    "p99": 15.4827,
+    "maximum": 15.4827,
+    "mean": 15.4827
+   },
+   "tail": {
+    "n": 1,
+    "p50": 6.1445,
+    "p95": 6.1445,
+    "p99": 6.1445,
+    "maximum": 6.1445,
+    "mean": 6.1445
+   },
+   "sampledPoses": 3598,
+   "movingPoses": 2873,
+   "poseChangesPerSec": 47.8833,
+   "new": 2561,
+   "newFPS": 42.6833,
+   "response": {
+    "n": 2561,
+    "p50": 40.8006,
+    "p95": 47.8125,
+    "p99": 48.8356,
+    "maximum": 66.4577,
+    "mean": 40.6006
+   },
+   "newGap": {
+    "n": 2560,
+    "p50": 16.6655,
+    "p95": 49.9958,
+    "p99": 66.6611,
+    "maximum": 116.657,
+    "mean": 23.416
+   },
+   "newLong": 791,
+   "gpu": {
+    "n": 3599,
+    "p50": 15.1045,
+    "p95": 15.4781,
+    "p99": 15.6811,
+    "maximum": 16.6165,
+    "mean": 15.0195
+   },
+   "gpuOver": 0,
+   "inputMs": {
+    "n": 3600,
+    "p50": 0.8267,
+    "p95": 2.1943,
+    "p99": 2.8696,
+    "maximum": 3.915,
+    "mean": 1.0104
+   },
+   "scheduledMs": {
+    "n": 3600,
+    "p50": 10.1389,
+    "p95": 32.0789,
+    "p99": 45.0877,
+    "maximum": 48.4322,
+    "mean": 12.0475
+   }
+  },
+  "m5": {
+   "seconds": 60.0,
+   "segments": 1,
+   "inputs": 3602,
+   "draws": 3599,
+   "zero": 0,
+   "missing": 0,
+   "displays": 3599,
+   "fps": 59.9833,
+   "intervalFPS": 59.9883,
+   "gap": {
+    "n": 3598,
+    "p50": 16.6653,
+    "p95": 16.6698,
+    "p99": 16.6707,
+    "maximum": 33.3305,
+    "mean": 16.6699
+   },
+   "over25": 1,
+   "over50": 0,
+   "first": {
+    "n": 1,
+    "p50": 10.5213,
+    "p95": 10.5213,
+    "p99": 10.5213,
+    "maximum": 10.5213,
+    "mean": 10.5213
+   },
+   "tail": {
+    "n": 1,
+    "p50": 11.1398,
+    "p95": 11.1398,
+    "p99": 11.1398,
+    "maximum": 11.1398,
+    "mean": 11.1398
+   },
+   "sampledPoses": 3598,
+   "movingPoses": 2683,
+   "poseChangesPerSec": 44.7167,
+   "new": 2382,
+   "newFPS": 39.7,
+   "response": {
+    "n": 2382,
+    "p50": 37.0991,
+    "p95": 47.9466,
+    "p99": 49.0497,
+    "maximum": 145.2487,
+    "mean": 38.8589
+   },
+   "newGap": {
+    "n": 2381,
+    "p50": 16.6672,
+    "p95": 49.9959,
+    "p99": 66.6611,
+    "maximum": 116.657,
+    "mean": 25.1834
+   },
+   "newLong": 914,
+   "gpu": {
+    "n": 3599,
+    "p50": 15.0973,
+    "p95": 15.4778,
+    "p99": 15.6678,
+    "maximum": 16.9099,
+    "mean": 15.0202
+   },
+   "gpuOver": 2,
+   "inputMs": {
+    "n": 3602,
+    "p50": 0.8349,
+    "p95": 2.2255,
+    "p99": 2.895,
+    "maximum": 4.1659,
+    "mean": 1.0174
+   },
+   "scheduledMs": {
+    "n": 3602,
+    "p50": 8.9819,
+    "p95": 38.8211,
+    "p99": 42.975,
+    "maximum": 47.9389,
+    "mean": 12.3699
+   }
+  },
+  "m6": {
+   "seconds": 60.0,
+   "segments": 1,
+   "inputs": 3598,
+   "draws": 3598,
+   "zero": 0,
+   "missing": 0,
+   "displays": 3598,
+   "fps": 59.9667,
+   "intervalFPS": 59.9717,
+   "gap": {
+    "n": 3597,
+    "p50": 16.6653,
+    "p95": 16.6698,
+    "p99": 16.6706,
+    "maximum": 33.3305,
+    "mean": 16.6745
+   },
+   "over25": 2,
+   "over50": 0,
+   "first": {
+    "n": 1,
+    "p50": 5.5253,
+    "p95": 5.5253,
+    "p99": 5.5253,
+    "maximum": 5.5253,
+    "mean": 5.5253
+   },
+   "tail": {
+    "n": 1,
+    "p50": 16.1675,
+    "p95": 16.1675,
+    "p99": 16.1675,
+    "maximum": 16.1675,
+    "mean": 16.1675
+   },
+   "sampledPoses": 3597,
+   "movingPoses": 2692,
+   "poseChangesPerSec": 44.8667,
+   "new": 2333,
+   "newFPS": 38.8833,
+   "response": {
+    "n": 2333,
+    "p50": 37.0742,
+    "p95": 48.8058,
+    "p99": 49.1917,
+    "maximum": 103.7288,
+    "mean": 40.611
+   },
+   "newGap": {
+    "n": 2332,
+    "p50": 16.6675,
+    "p95": 49.9959,
+    "p99": 66.6611,
+    "maximum": 116.6569,
+    "mean": 25.7054
+   },
+   "newLong": 944,
+   "gpu": {
+    "n": 3598,
+    "p50": 15.141,
+    "p95": 15.5315,
+    "p99": 15.7653,
+    "maximum": 18.069,
+    "mean": 15.0565
+   },
+   "gpuOver": 4,
+   "inputMs": {
+    "n": 3598,
+    "p50": 0.8271,
+    "p95": 2.2144,
+    "p99": 3.0643,
+    "maximum": 4.0593,
+    "mean": 1.0213
+   },
+   "scheduledMs": {
+    "n": 3598,
+    "p50": 6.2031,
+    "p95": 36.2333,
+    "p99": 39.0708,
+    "maximum": 48.9273,
+    "mean": 11.5385
+   }
+  },
+  "m7": {
+   "seconds": 60.0,
+   "segments": 1,
+   "inputs": 3602,
+   "draws": 3600,
+   "zero": 0,
+   "missing": 0,
+   "displays": 3600,
+   "fps": 60.0,
+   "intervalFPS": 59.9884,
+   "gap": {
+    "n": 3599,
+    "p50": 16.6653,
+    "p95": 16.6698,
+    "p99": 16.6707,
+    "maximum": 33.3306,
+    "mean": 16.6699
+   },
+   "over25": 1,
+   "over50": 0,
+   "first": {
+    "n": 1,
+    "p50": 0.4992,
+    "p95": 0.4992,
+    "p99": 0.4992,
+    "maximum": 0.4992,
+    "mean": 0.4992
+   },
+   "tail": {
+    "n": 1,
+    "p50": 4.5581,
+    "p95": 4.5581,
+    "p99": 4.5581,
+    "maximum": 4.5581,
+    "mean": 4.5581
+   },
+   "sampledPoses": 3599,
+   "movingPoses": 2897,
+   "poseChangesPerSec": 48.2833,
+   "new": 2547,
+   "newFPS": 42.45,
+   "response": {
+    "n": 2547,
+    "p50": 44.648,
+    "p95": 47.8696,
+    "p99": 49.0354,
+    "maximum": 149.0083,
+    "mean": 41.9316
+   },
+   "newGap": {
+    "n": 2546,
+    "p50": 16.6658,
+    "p95": 49.9957,
+    "p99": 50.0005,
+    "maximum": 99.9917,
+    "mean": 23.5644
+   },
+   "newLong": 812,
+   "gpu": {
+    "n": 3600,
+    "p50": 15.0905,
+    "p95": 15.4833,
+    "p99": 15.6634,
+    "maximum": 16.8123,
+    "mean": 15.0074
+   },
+   "gpuOver": 1,
+   "inputMs": {
+    "n": 3602,
+    "p50": 0.8274,
+    "p95": 2.1284,
+    "p99": 2.7807,
+    "maximum": 4.0908,
+    "mean": 0.9954
+   },
+   "scheduledMs": {
+    "n": 3602,
+    "p50": 9.4074,
+    "p95": 33.3431,
+    "p99": 45.7037,
+    "maximum": 48.4666,
+    "mean": 11.741
+   }
+  },
+  "m8": {
+   "seconds": 60.0,
+   "segments": 1,
+   "inputs": 3599,
+   "draws": 3599,
+   "zero": 0,
+   "missing": 0,
+   "displays": 3599,
+   "fps": 59.9833,
+   "intervalFPS": 59.9884,
+   "gap": {
+    "n": 3598,
+    "p50": 16.6652,
+    "p95": 16.6698,
+    "p99": 16.6706,
+    "maximum": 33.3304,
+    "mean": 16.6699
+   },
+   "over25": 1,
+   "over50": 0,
+   "first": {
+    "n": 1,
+    "p50": 12.108,
+    "p95": 12.108,
+    "p99": 12.108,
+    "maximum": 12.108,
+    "mean": 12.108
+   },
+   "tail": {
+    "n": 1,
+    "p50": 9.6453,
+    "p95": 9.6453,
+    "p99": 9.6453,
+    "maximum": 9.6453,
+    "mean": 9.6453
+   },
+   "sampledPoses": 3598,
+   "movingPoses": 2715,
+   "poseChangesPerSec": 45.25,
+   "new": 2468,
+   "newFPS": 41.1333,
+   "response": {
+    "n": 2468,
+    "p50": 37.4734,
+    "p95": 47.8555,
+    "p99": 49.0793,
+    "maximum": 72.5737,
+    "mean": 38.8426
+   },
+   "newGap": {
+    "n": 2467,
+    "p50": 16.6665,
+    "p95": 49.9957,
+    "p99": 50.0012,
+    "maximum": 116.6568,
+    "mean": 24.2987
+   },
+   "newLong": 883,
+   "gpu": {
+    "n": 3599,
+    "p50": 15.0559,
+    "p95": 15.4477,
+    "p99": 15.6136,
+    "maximum": 16.3788,
+    "mean": 14.9815
+   },
+   "gpuOver": 0,
+   "inputMs": {
+    "n": 3599,
+    "p50": 0.8269,
+    "p95": 2.2655,
+    "p99": 2.9945,
+    "maximum": 4.2621,
+    "mean": 1.0177
+   },
+   "scheduledMs": {
+    "n": 3599,
+    "p50": 9.5359,
+    "p95": 37.6999,
+    "p99": 43.8229,
+    "maximum": 46.842,
+    "mean": 12.3567
+   }
+  },
+  "m9": {
+   "seconds": 42.99761,
+   "segments": 1,
+   "inputs": 2578,
+   "draws": 2577,
+   "zero": 0,
+   "missing": 0,
+   "displays": 2577,
+   "fps": 59.9336,
+   "intervalFPS": 59.9353,
+   "gap": {
+    "n": 2576,
+    "p50": 16.6652,
+    "p95": 16.6698,
+    "p99": 16.6707,
+    "maximum": 33.3305,
+    "mean": 16.6847
+   },
+   "over25": 3,
+   "over50": 0,
+   "first": {
+    "n": 1,
+    "p50": 7.02,
+    "p95": 7.02,
+    "p99": 7.02,
+    "maximum": 7.02,
+    "mean": 7.02
+   },
+   "tail": {
+    "n": 1,
+    "p50": 10.9133,
+    "p95": 10.9133,
+    "p99": 10.9133,
+    "maximum": 10.9133,
+    "mean": 10.9133
+   },
+   "sampledPoses": 2576,
+   "movingPoses": 1896,
+   "poseChangesPerSec": 44.0955,
+   "new": 1635,
+   "newFPS": 38.0254,
+   "response": {
+    "n": 1635,
+    "p50": 37.1117,
+    "p95": 48.3544,
+    "p99": 49.1494,
+    "maximum": 85.027,
+    "mean": 39.1793
+   },
+   "newGap": {
+    "n": 1634,
+    "p50": 16.6685,
+    "p95": 49.9958,
+    "p99": 66.6648,
+    "maximum": 149.9872,
+    "mean": 26.2932
+   },
+   "newLong": 698,
+   "gpu": {
+    "n": 2577,
+    "p50": 15.0549,
+    "p95": 15.4647,
+    "p99": 15.6477,
+    "maximum": 17.5711,
+    "mean": 14.9793
+   },
+   "gpuOver": 4,
+   "inputMs": {
+    "n": 2578,
+    "p50": 0.8371,
+    "p95": 2.2119,
+    "p99": 2.9729,
+    "maximum": 4.1903,
+    "mean": 1.0256
+   },
+   "scheduledMs": {
+    "n": 2578,
+    "p50": 7.3154,
+    "p95": 37.6711,
+    "p99": 40.3326,
+    "maximum": 46.851,
+    "mean": 11.7757
+   }
+  }
+ },
+ "spans": {
+  "idle": [
+   [
+    40623.02265129167,
+    40661.02265129167
+   ]
+  ],
+  "drag": [
+   [
+    40663.02265129167,
+    41186.020261333346
+   ]
+  ],
+  "continuous": [
+   [
+    40663.02265129167,
+    41184.02265129167
+   ]
+  ],
+  "fullMinutes": [
+   [
+    40663.02265129167,
+    41143.02265129167
+   ]
+  ],
+  "steady": [
+   [
+    40663.32265129167,
+    41186.020261333346
+   ]
+  ],
+  "m1": [
+   [
+    40663.02265129167,
+    40723.02265129167
+   ]
+  ],
+  "m2": [
+   [
+    40723.02265129167,
+    40783.02265129167
+   ]
+  ],
+  "m3": [
+   [
+    40783.02265129167,
+    40843.02265129167
+   ]
+  ],
+  "m4": [
+   [
+    40843.02265129167,
+    40903.02265129167
+   ]
+  ],
+  "m5": [
+   [
+    40903.02265129167,
+    40963.02265129167
+   ]
+  ],
+  "m6": [
+   [
+    40963.02265129167,
+    41023.02265129167
+   ]
+  ],
+  "m7": [
+   [
+    41023.02265129167,
+    41083.02265129167
+   ]
+  ],
+  "m8": [
+   [
+    41083.02265129167,
+    41143.02265129167
+   ]
+  ],
+  "m9": [
+   [
+    41143.02265129167,
+    41186.020261333346
+   ]
+  ]
+ },
+ "sha": {
+  "state.json": "675ffd225a5f47f9a1250928316e4840ece16f376de78fdda01f09075e74f30a",
+  "raw/block-0.json": "738df5d3cff5c6a333115fe0b022e24286240c36a64bdf92bff7f0c1e9fe164f",
+  "raw/block-105.json": "df531765120af15f75765ac3eedef03cbf773b9b3ddcea73381074d0ba24c84c",
+  "raw/block-120.json": "9d3d17dfc05ab68ea2c169c8431594cffd80955c4eb7f66990e1cbaed1deb0b8",
+  "raw/block-135.json": "da34dbccc7afd1a8fdc8b8e7ae923fe7901452d8a1fbb907448efbe7dcb096ed",
+  "raw/block-15.json": "7f7b07c00ba29ddd30ea36e085d74b3a58286ca76eb514ead72404d99482d709",
+  "raw/block-150.json": "6617b85b8db908bc3074b89bdc462049b3d602b4339248af0b93d5efb1109f64",
+  "raw/block-165.json": "fd5e4d957a982ee13c4068960fb67951b7ab2cea8907f0058e1fc43c298ae0a3",
+  "raw/block-180.json": "c52eef46f6c72b1dfa93f044512086dab47b71715fd9688ff321216fd60628d2",
+  "raw/block-195.json": "3f0e8445c92a70927e8e8cf902e1dc76243bb4300532ec5cfb250ce5a7bc6d97",
+  "raw/block-210.json": "9e037cf62973790576983789bcc88a2855b3cee2a85a48df844f3cb00c034b31",
+  "raw/block-225.json": "ef977a86f5c73b45dc6126de342318d0d7f0ce214fbb79e99ea7e1f466219b3d",
+  "raw/block-240.json": "67d39d5bf39c344bded0270c9a2c6a7c5af4db0e3867d49ab3766db49b8cced4",
+  "raw/block-255.json": "5fbd8103716b7223d376221c9c98fccce6e7e53a7eb908b8239a20299741ef8f",
+  "raw/block-270.json": "6046b1e46f0e3d6bc32c05ba00a3c83e54ef6bf5fb1d6ebabf64df806588b8ba",
+  "raw/block-285.json": "b69e6571eac156def17244f7d235a2176cc35f19c7d60d2ec4aa07f4bb4374ce",
+  "raw/block-30.json": "9db61fef0e35baf0eb9c04a1fbc30482bd5bf9235a3903f92d18f672cb800534",
+  "raw/block-300.json": "431dfb4702a76d9eb683cffc82e322c74899986727b1544c23fd3d17eb432fea",
+  "raw/block-315.json": "c863ed8f5aad146c61fb47050ee15b7bc8a582b12252cf53e69f68011fc5ea1b",
+  "raw/block-330.json": "3ce9dfa2f37c8cd12b50b439d350bd0b323153891ce00001080fd762c1ad8924",
+  "raw/block-345.json": "100afd0edd0df7e981502f20579fcf7cabf8be5ba5e113632d864c2e3dc01d8e",
+  "raw/block-360.json": "c34f00b99baea6ddbcb54d7ae487026b35ef359d234e483d4805defe169adc6c",
+  "raw/block-375.json": "50998cb269b82178b843d14884027d4dd7e0c6bcc15228773755c42e75754ce3",
+  "raw/block-390.json": "7ee1d1c9b6ea580048a3c8366b8e6722730921cfbf79a1d84e13cc756aaef741",
+  "raw/block-405.json": "2f6bafa395e3bc2119c4e0b78c5def3555c20d319a00ebff6d2fc42638b8bb4c",
+  "raw/block-420.json": "85e2425d4e8a67bccf4b4846048893182f4d21deaad3581029e5f1a110b6553b",
+  "raw/block-435.json": "4d79a657c94f980114eef10585c1984bcf32409e8c6efcc56fe00911d394cd48",
+  "raw/block-45.json": "a2bf69f15b8d69c0884f8d00ca30b3f26a677f5f6908e92746e915e63a1a1423",
+  "raw/block-450.json": "b31ad781504d495a5124f4a664731696979c787f6623f7eea7b575ffdb0cbc16",
+  "raw/block-465.json": "e6b86af6e0b8a883e63d5eb54b781df6810a6deca01585207af5523acfab1c59",
+  "raw/block-480.json": "8edbd78de6e6d026e32a1a29b90194348943b2b373405bb78d44e384c56d2aec",
+  "raw/block-495.json": "6167b0a7f346bd6b1d2058aa6014bd963626ea074523fb27296c17592bfe22dd",
+  "raw/block-510.json": "ab85af5bf3dd653ca70eb3d373653a7203b428824f1dc07329fd4dc49b13b658",
+  "raw/block-523.json": "7ee0344b670cb15ce5fdd8f6da07b40c2b04b2adfceb43c8ae1783d68874180a",
+  "raw/block-60.json": "5b2b5ffdd40c8fa0dd13e028a6c2e2914b7d235a848272e4726027f2cd91014a",
+  "raw/block-75.json": "523fb6c7ca62cea52c0f34af29c2517aef0ddedf95b28cbdc2887378f94ee844",
+  "raw/block-90.json": "8000349be0dadb843728284ddb8d7da181efa646e532873c8752d3849a78d27a",
+  "raw/block-999.json": "cf43cdf4d1cf412d66f9f69e5a85d8554fa10b63becb590d0c0d815892e86d08",
+  "ProcessSubsystemPowerImpact.xml": "bc062ea5d38d5af495fb96b53ddc2950fc8c9aa3c204e8cd7ba078dd5c70f988",
+  "toc.xml": "5f8bcd8c7074b6de5a8a3d77c460023b22d5f5193f83375e558d9381c25be7c6",
+  "DeviceChargingState.xml": "68d190e76b39bf1461d6fccdcbc6f9a0dfe338f3bf39e4d06dbae96c9851c748",
+  "DisplayBrightnessLevel.xml": "beb11b97b4adf672e1320a432ed676e532022d9c6d66b9e5373ce12af4eda720",
+  "device-thermal-state-intervals.xml": "9c7f29931e63bcabc067d0ec5d346fe94b8697c9995c64a0143f6c88da3c72fc",
+  "SystemPowerLevel.xml": "7bb9ae929d715f15832564b4530b80b41b819ff2254dfdb7d1773d9e6467e68b"
+ },
+ "power": {
+  "pid": 1128,
+  "start": 1797198485.177,
+  "offset": -40600.625198841095,
+  "driftMs": 4.046,
+  "wallDuration": "604.665829",
+  "thermal": [
+   {
+    "start": 0.0,
+    "duration": 604.6658289430001,
+    "end": 604.6658289430001,
+    "thermal-state": "Nominal",
+    "track-label": "Current",
+    "is-induced": "0",
+    "narrative": "Nominal thermal state"
+   }
+  ],
+  "charging": [],
+  "brightness": [
+   {
+    "start": 0.380302625,
+    "duration": 604.285526318,
+    "display": "Display 1",
+    "brightness": 77.0
+   }
+  ],
+  "systemIntervals": 604,
+  "processIntervals": 1312,
+  "windows": {
+   "idle": {
+    "seconds": 38.0,
+    "start": 22.397452450575656,
+    "end": 60.397452450575656,
+    "system": {
+     "n": 39,
+     "mean": 13.2138,
+     "seconds": 38.0,
+     "coverage": 1.0,
+     "batteryPercent": 0.13948
+    },
+    "cpu": {
+     "n": 39,
+     "mean": 0.0,
+     "seconds": 38.0,
+     "coverage": 1.0
+    },
+    "gpu": {
+     "n": 39,
+     "mean": 0.0,
+     "seconds": 38.0,
+     "coverage": 1.0
+    },
+    "display": {
+     "n": 39,
+     "mean": 0.0,
+     "seconds": 38.0,
+     "coverage": 1.0
+    },
+    "networking": {
+     "n": 8,
+     "mean": 0.0,
+     "seconds": 38.0,
+     "coverage": 1.0
+    }
+   },
+   "drag": {
+    "seconds": 522.99761,
+    "start": 62.397452450575656,
+    "end": 585.3950624922509,
+    "system": {
+     "n": 524,
+     "mean": 28.0347,
+     "seconds": 522.9976,
+     "coverage": 1.0,
+     "batteryPercent": 4.0728
+    },
+    "cpu": {
+     "n": 524,
+     "mean": 3.3899,
+     "seconds": 522.9976,
+     "coverage": 1.0
+    },
+    "gpu": {
+     "n": 524,
+     "mean": 15.5267,
+     "seconds": 522.9976,
+     "coverage": 1.0
+    },
+    "display": {
+     "n": 524,
+     "mean": 0.0,
+     "seconds": 522.9976,
+     "coverage": 1.0
+    },
+    "networking": {
+     "n": 91,
+     "mean": 0.0,
+     "seconds": 522.9976,
+     "coverage": 1.0
+    }
+   },
+   "continuous": {
+    "seconds": 521.0,
+    "start": 62.397452450575656,
+    "end": 583.3974524505757,
+    "system": {
+     "n": 522,
+     "mean": 28.0356,
+     "seconds": 521.0,
+     "coverage": 1.0,
+     "batteryPercent": 4.05738
+    },
+    "cpu": {
+     "n": 522,
+     "mean": 3.3877,
+     "seconds": 521.0,
+     "coverage": 1.0
+    },
+    "gpu": {
+     "n": 522,
+     "mean": 15.5298,
+     "seconds": 521.0,
+     "coverage": 1.0
+    },
+    "display": {
+     "n": 522,
+     "mean": 0.0,
+     "seconds": 521.0,
+     "coverage": 1.0
+    },
+    "networking": {
+     "n": 91,
+     "mean": 0.0,
+     "seconds": 521.0,
+     "coverage": 1.0
+    }
+   },
+   "fullMinutes": {
+    "seconds": 480.0,
+    "start": 62.397452450575656,
+    "end": 542.3974524505757,
+    "system": {
+     "n": 481,
+     "mean": 28.0071,
+     "seconds": 480.0,
+     "coverage": 1.0,
+     "batteryPercent": 3.73429
+    },
+    "cpu": {
+     "n": 481,
+     "mean": 3.3938,
+     "seconds": 480.0,
+     "coverage": 1.0
+    },
+    "gpu": {
+     "n": 481,
+     "mean": 15.5333,
+     "seconds": 480.0,
+     "coverage": 1.0
+    },
+    "display": {
+     "n": 481,
+     "mean": 0.0,
+     "seconds": 480.0,
+     "coverage": 1.0
+    },
+    "networking": {
+     "n": 84,
+     "mean": 0.0,
+     "seconds": 480.0,
+     "coverage": 1.0
+    }
+   },
+   "steady": {
+    "seconds": 522.69761,
+    "start": 62.69745245057857,
+    "end": 585.3950624922509,
+    "system": {
+     "n": 524,
+     "mean": 28.043,
+     "seconds": 522.6976,
+     "coverage": 1.0,
+     "batteryPercent": 4.07167
+    },
+    "cpu": {
+     "n": 524,
+     "mean": 3.3896,
+     "seconds": 522.6976,
+     "coverage": 1.0
+    },
+    "gpu": {
+     "n": 524,
+     "mean": 15.5276,
+     "seconds": 522.6976,
+     "coverage": 1.0
+    },
+    "display": {
+     "n": 524,
+     "mean": 0.0,
+     "seconds": 522.6976,
+     "coverage": 1.0
+    },
+    "networking": {
+     "n": 91,
+     "mean": 0.0,
+     "seconds": 522.6976,
+     "coverage": 1.0
+    }
+   },
+   "m1": {
+    "seconds": 60.0,
+    "start": 62.397452450575656,
+    "end": 122.39745245057566,
+    "system": {
+     "n": 61,
+     "mean": 27.1232,
+     "seconds": 60.0,
+     "coverage": 1.0,
+     "batteryPercent": 0.45205
+    },
+    "cpu": {
+     "n": 61,
+     "mean": 3.2996,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "gpu": {
+     "n": 61,
+     "mean": 15.4581,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "display": {
+     "n": 61,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "networking": {
+     "n": 11,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    }
+   },
+   "m2": {
+    "seconds": 60.0,
+    "start": 122.39745245057566,
+    "end": 182.39745245057566,
+    "system": {
+     "n": 61,
+     "mean": 28.1937,
+     "seconds": 60.0,
+     "coverage": 1.0,
+     "batteryPercent": 0.46989
+    },
+    "cpu": {
+     "n": 61,
+     "mean": 3.4007,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "gpu": {
+     "n": 61,
+     "mean": 15.5588,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "display": {
+     "n": 61,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "networking": {
+     "n": 11,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    }
+   },
+   "m3": {
+    "seconds": 60.0,
+    "start": 182.39745245057566,
+    "end": 242.39745245057566,
+    "system": {
+     "n": 61,
+     "mean": 28.0175,
+     "seconds": 60.0,
+     "coverage": 1.0,
+     "batteryPercent": 0.46696
+    },
+    "cpu": {
+     "n": 61,
+     "mean": 3.4491,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "gpu": {
+     "n": 61,
+     "mean": 15.3909,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "display": {
+     "n": 61,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "networking": {
+     "n": 12,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    }
+   },
+   "m4": {
+    "seconds": 60.0,
+    "start": 242.39745245057566,
+    "end": 302.39745245057566,
+    "system": {
+     "n": 61,
+     "mean": 27.9797,
+     "seconds": 60.0,
+     "coverage": 1.0,
+     "batteryPercent": 0.46633
+    },
+    "cpu": {
+     "n": 61,
+     "mean": 3.3344,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "gpu": {
+     "n": 61,
+     "mean": 15.5669,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "display": {
+     "n": 61,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "networking": {
+     "n": 11,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    }
+   },
+   "m5": {
+    "seconds": 60.0,
+    "start": 302.39745245057566,
+    "end": 362.39745245057566,
+    "system": {
+     "n": 61,
+     "mean": 28.0537,
+     "seconds": 60.0,
+     "coverage": 1.0,
+     "batteryPercent": 0.46756
+    },
+    "cpu": {
+     "n": 61,
+     "mean": 3.4011,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "gpu": {
+     "n": 61,
+     "mean": 15.4666,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "display": {
+     "n": 61,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "networking": {
+     "n": 11,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    }
+   },
+   "m6": {
+    "seconds": 60.0,
+    "start": 362.39745245057566,
+    "end": 422.39745245057566,
+    "system": {
+     "n": 61,
+     "mean": 28.1571,
+     "seconds": 60.0,
+     "coverage": 1.0,
+     "batteryPercent": 0.46928
+    },
+    "cpu": {
+     "n": 61,
+     "mean": 3.4669,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "gpu": {
+     "n": 61,
+     "mean": 15.4837,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "display": {
+     "n": 61,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "networking": {
+     "n": 12,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    }
+   },
+   "m7": {
+    "seconds": 60.0,
+    "start": 422.39745245057566,
+    "end": 482.39745245057566,
+    "system": {
+     "n": 61,
+     "mean": 28.2452,
+     "seconds": 60.0,
+     "coverage": 1.0,
+     "batteryPercent": 0.47075
+    },
+    "cpu": {
+     "n": 61,
+     "mean": 3.4155,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "gpu": {
+     "n": 61,
+     "mean": 15.608,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "display": {
+     "n": 61,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "networking": {
+     "n": 11,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    }
+   },
+   "m8": {
+    "seconds": 60.0,
+    "start": 482.39745245057566,
+    "end": 542.3974524505757,
+    "system": {
+     "n": 61,
+     "mean": 28.2872,
+     "seconds": 60.0,
+     "coverage": 1.0,
+     "batteryPercent": 0.47145
+    },
+    "cpu": {
+     "n": 61,
+     "mean": 3.3832,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "gpu": {
+     "n": 61,
+     "mean": 15.7332,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "display": {
+     "n": 61,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    },
+    "networking": {
+     "n": 12,
+     "mean": 0.0,
+     "seconds": 60.0,
+     "coverage": 1.0
+    }
+   },
+   "m9": {
+    "seconds": 42.99761,
+    "start": 542.3974524505757,
+    "end": 585.3950624922509,
+    "system": {
+     "n": 44,
+     "mean": 28.3425,
+     "seconds": 42.9976,
+     "coverage": 1.0,
+     "batteryPercent": 0.33852
+    },
+    "cpu": {
+     "n": 44,
+     "mean": 3.3461,
+     "seconds": 42.9976,
+     "coverage": 1.0
+    },
+    "gpu": {
+     "n": 44,
+     "mean": 15.4538,
+     "seconds": 42.9976,
+     "coverage": 1.0
+    },
+    "display": {
+     "n": 44,
+     "mean": 0.0,
+     "seconds": 42.9976,
+     "coverage": 1.0
+    },
+    "networking": {
+     "n": 8,
+     "mean": 0.0,
+     "seconds": 42.9976,
+     "coverage": 1.0
+    }
+   }
+  }
+ }
+}

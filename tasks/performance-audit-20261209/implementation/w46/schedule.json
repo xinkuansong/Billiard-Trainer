@@ -1,0 +1,87 @@
+{
+ "control": {
+  "pid": 1909,
+  "motion": "5f79e5f0228c5ab9adbe34839e5544a96d505c9fe85a5c3f481ff611702c00b5",
+  "full": {
+   "ms": {
+    "other": 12.715589,
+    "wait_image_queue": 336.593641,
+    "sceneFlush": 1.119166,
+    "unknown": 7.763416,
+    "sceneLock": 1.582124,
+    "runLoopPort": 35.680044
+   },
+   "n": {
+    "other": 93,
+    "wait_image_queue": 371,
+    "sceneFlush": 4,
+    "unknown": 8,
+    "sceneLock": 3,
+    "runLoopPort": 11
+   },
+   "total": 395.45398
+  },
+  "early": {
+   "ms": {
+    "other": 0.572666,
+    "wait_image_queue": 21.35192
+   },
+   "n": {
+    "other": 3,
+    "wait_image_queue": 13
+   },
+   "total": 21.924586
+  },
+  "status": {
+   "groups": {
+    "other": 122,
+    "readyAndValid": 2
+   },
+   "receivedBeforeRelease": 27,
+   "generationMatches": 2
+  }
+ },
+ "isolated": {
+  "pid": 1928,
+  "motion": "6890a8f2df513154445659b131ad6753651fee698beec480b7f982ceb70fcc2f",
+  "full": {
+   "ms": {
+    "other": 4.436457,
+    "unknown": 9.448752,
+    "runLoopPort": 972.479129,
+    "sceneFlush": 3.036625,
+    "sceneLock": 1.075292
+   },
+   "n": {
+    "other": 16,
+    "unknown": 8,
+    "runLoopPort": 302,
+    "sceneFlush": 5,
+    "sceneLock": 1
+   },
+   "total": 990.476255
+  },
+  "early": {
+   "ms": {
+    "other": 0.407042,
+    "unknown": 0.010709,
+    "runLoopPort": 43.45529
+   },
+   "n": {
+    "other": 3,
+    "unknown": 1,
+    "runLoopPort": 14
+   },
+   "total": 43.873041
+  },
+  "status": {
+   "groups": {
+    "other": 1,
+    "readyAndValid": 15,
+    "busyAndInvalidTwoForwards": 13
+   },
+   "receivedBeforeRelease": 31,
+   "generationMatches": 15
+  }
+ }
+}

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="770" viewBox="0 0 1160 770" role="img" aria-labelledby="title desc"><title id="title">每日清台 3D 持续调瞄的等待和显示延迟</title><desc id="desc">第 28 帧错过刷新，第 29 帧按时显示但仍落后一帧，第 30 帧才追上。下方比较原生、页面局部、分离绘制、组合四次记录。</desc><g font-family="PingFang SC, Helvetica Neue, sans-serif">
+<rect x="0" y="0" width="1160" height="770" fill="#ffffff" rx="0"/>
+<rect x="36" y="32" width="6" height="32" fill="#007965" rx="3"/>
+<text x="57" y="57" font-size="30" fill="#122e40" font-weight="700" text-anchor="start">恢复 60 帧后，画面何时追上手指？</text>
+<text x="1123" y="57" font-size="16" fill="#486276" font-weight="500" text-anchor="end">每日清台 3D    /    A16 iPad    /    第一人称</text>
+<text x="38" y="98" font-size="19" fill="#122e40" font-weight="600" text-anchor="start">W61 仅分离绘制，连续四帧的实际时间线</text>
+<rect x="553" y="85" width="13" height="13" fill="#2964af" rx="3"/>
+<text x="574" y="98" font-size="15" fill="#486276" font-weight="400" text-anchor="start">取景至球桌 GPU 完成</text>
+<rect x="790" y="85" width="13" height="13" fill="#e18d31" rx="3"/>
+<text x="811" y="98" font-size="15" fill="#486276" font-weight="400" text-anchor="start">等待合成读取</text>
+<rect x="959" y="85" width="13" height="13" fill="#007965" rx="3"/>
+<text x="980" y="98" font-size="15" fill="#486276" font-weight="400" text-anchor="start">读取至显示</text>
+<line x1="209.9796000000001" y1="140" x2="209.9796000000001" y2="337" stroke="#e6edf2" stroke-width="1.3"/>
+<text x="209.9796000000001" y="132" font-size="15" fill="#486276" font-weight="500" text-anchor="middle">460.00</text>
+<line x1="323.2948" y1="140" x2="323.2948" y2="337" stroke="#e6edf2" stroke-width="1.3"/>
+<text x="323.2948" y="132" font-size="15" fill="#486276" font-weight="500" text-anchor="middle">476.66</text>
+<line x1="436.63039999999984" y1="140" x2="436.63039999999984" y2="337" stroke="#e6edf2" stroke-width="1.3"/>
+<text x="436.63039999999984" y="132" font-size="15" fill="#486276" font-weight="500" text-anchor="middle">493.33</text>
+<line x1="549.9780360000002" y1="140" x2="549.9780360000002" y2="337" stroke="#b6451e" stroke-width="1.3"/>
+<text x="549.9780360000002" y="132" font-size="15" fill="#b6451e" font-weight="500" text-anchor="middle">510.00</text>
+<line x1="663.2886800000003" y1="140" x2="663.2886800000003" y2="337" stroke="#e6edf2" stroke-width="1.3"/>
+<text x="663.2886800000003" y="132" font-size="15" fill="#486276" font-weight="500" text-anchor="middle">526.66</text>
+<line x1="776.6168000000001" y1="140" x2="776.6168000000001" y2="337" stroke="#e6edf2" stroke-width="1.3"/>
+<text x="776.6168000000001" y="132" font-size="15" fill="#486276" font-weight="500" text-anchor="middle">543.33</text>
+<line x1="889.9387999999999" y1="140" x2="889.9387999999999" y2="337" stroke="#e6edf2" stroke-width="1.3"/>
+<text x="889.9387999999999" y="132" font-size="15" fill="#486276" font-weight="500" text-anchor="middle">559.99</text>
+<text x="38" y="132" font-size="15" fill="#486276" font-weight="400" text-anchor="start">时间 / ms</text>
+<text x="979" y="132" font-size="15" fill="#486276" font-weight="500" text-anchor="middle">显示间隔</text>
+<text x="1082" y="132" font-size="15" fill="#486276" font-weight="500" text-anchor="middle">画面延迟</text>
+<text x="38" y="173" font-size="17" fill="#122e40" font-weight="600" text-anchor="start">第 27 帧</text>
+<rect x="212.72312800000006" y="159" width="114.24577999999977" height="16" fill="#2964af" rx="0"/>
+<rect x="326.96890799999983" y="159" width="30.936056000000008" height="16" fill="#e18d31" rx="0"/>
+<rect x="357.90496399999984" y="159" width="78.73604400000028" height="16" fill="#007965" rx="0"/>
+<rect x="434.6410080000001" y="155" width="4" height="24" fill="#122e40" rx="2"/>
+<text x="979" y="173" font-size="18" fill="#122e40" font-weight="600" text-anchor="middle">16.67</text>
+<text x="1082" y="173" font-size="18" fill="#007965" font-weight="600" text-anchor="middle">32.93</text>
+<text x="38" y="221" font-size="17" fill="#122e40" font-weight="600" text-anchor="start">第 28 帧</text>
+<rect x="326.5046719999999" y="207" width="129.10922" height="16" fill="#2964af" rx="0"/>
+<rect x="455.6138919999999" y="207" width="99.58797199999998" height="16" fill="#e18d31" rx="0"/>
+<rect x="555.2018639999999" y="207" width="108.08681600000045" height="16" fill="#007965" rx="0"/>
+<rect x="661.2886800000003" y="203" width="4" height="24" fill="#122e40" rx="2"/>
+<text x="979" y="221" font-size="18" fill="#b6451e" font-weight="600" text-anchor="middle">33.33</text>
+<text x="1082" y="221" font-size="18" fill="#b6451e" font-weight="600" text-anchor="middle">49.53</text>
+<text x="38" y="269" font-size="17" fill="#122e40" font-weight="600" text-anchor="start">第 29 帧</text>
+<rect x="438.99822800000015" y="255" width="127.33013600000027" height="16" fill="#2964af" rx="0"/>
+<rect x="566.3283640000004" y="255" width="41.123543999999356" height="16" fill="#e18d31" rx="0"/>
+<rect x="607.4519079999998" y="255" width="169.17380000000026" height="16" fill="#007965" rx="0"/>
+<rect x="774.625708" y="251" width="4" height="24" fill="#122e40" rx="2"/>
+<text x="979" y="269" font-size="18" fill="#122e40" font-weight="600" text-anchor="middle">16.67</text>
+<text x="1082" y="269" font-size="18" fill="#b6451e" font-weight="600" text-anchor="middle">49.65</text>
+<text x="38" y="317" font-size="17" fill="#122e40" font-weight="600" text-anchor="start">第 30 帧</text>
+<rect x="666.3125719999998" y="303" width="129.10894800000028" height="16" fill="#2964af" rx="0"/>
+<rect x="795.4215200000001" y="303" width="0.8397999999995136" height="16" fill="#e18d31" rx="0"/>
+<rect x="796.2613199999996" y="303" width="93.66768800000023" height="16" fill="#007965" rx="0"/>
+<rect x="887.9290079999998" y="299" width="4" height="24" fill="#122e40" rx="2"/>
+<text x="979" y="317" font-size="18" fill="#122e40" font-weight="600" text-anchor="middle">16.66</text>
+<text x="1082" y="317" font-size="18" fill="#007965" font-weight="600" text-anchor="middle">32.88</text>
+<rect x="36" y="353" width="1088" height="43" fill="#f1f6f9" rx="7"/>
+<text x="49" y="381" font-size="17" fill="#122e40" font-weight="400" text-anchor="start">第 28 帧在 496.12 ms 画完，系统到 510.76 ms 才读取。第 29 帧间隔恢复，画面仍晚一拍。第 30 帧才追上。</text>
+<text x="38" y="438" font-size="21" fill="#122e40" font-weight="650" text-anchor="start">持续段实测</text>
+<text x="1123" y="438" font-size="16" fill="#486276" font-weight="400" text-anchor="end">首个绘制回调 300 ms 后到松手前，约 1.1 秒</text>
+<text x="38" y="477" font-size="16" fill="#486276" font-weight="500" text-anchor="start">隔离场景</text>
+<text x="284" y="477" font-size="16" fill="#486276" font-weight="500" text-anchor="start">输入处理 P95</text>
+<text x="485" y="477" font-size="16" fill="#486276" font-weight="500" text-anchor="start">回调到显示中位</text>
+<text x="770" y="477" font-size="16" fill="#486276" font-weight="500" text-anchor="start">新方向数</text>
+<text x="954" y="477" font-size="16" fill="#486276" font-weight="500" text-anchor="start">长间隔 / 确认帧</text>
+<line x1="38" y1="490" x2="1120" y2="490" stroke="#e6edf2" stroke-width="1.3"/>
+<text x="38" y="516" font-size="17" fill="#122e40" font-weight="500" text-anchor="start">原生对照  W59</text>
+<rect x="284" y="504" width="99.91499999999999" height="12" fill="#2964af" rx="2"/>
+<text x="394.91499999999996" y="516" font-size="16" fill="#122e40" font-weight="400" text-anchor="start">33.30</text>
+<rect x="485" y="504" width="165.67183" height="12" fill="#007965" rx="2"/>
+<text x="661.67183" y="516" font-size="16" fill="#122e40" font-weight="400" text-anchor="start">87.20</text>
+<rect x="770" y="504" width="38.400000000000006" height="12" fill="#2964af" rx="2"/>
+<text x="819.4" y="516" font-size="16" fill="#122e40" font-weight="400" text-anchor="start">24</text>
+<text x="956" y="516" font-size="17" fill="#122e40" font-weight="600" text-anchor="start">0 / 62</text>
+<line x1="38" y1="533" x2="1120" y2="533" stroke="#e6edf2" stroke-width="1.3"/>
+<text x="38" y="559" font-size="17" fill="#122e40" font-weight="500" text-anchor="start">仅页面局部  W61</text>
+<rect x="284" y="547" width="99.6489" height="12" fill="#2964af" rx="2"/>
+<text x="394.6489" y="559" font-size="16" fill="#122e40" font-weight="400" text-anchor="start">33.22</text>
+<rect x="485" y="547" width="100.99697" height="12" fill="#007965" rx="2"/>
+<text x="596.99697" y="559" font-size="16" fill="#122e40" font-weight="400" text-anchor="start">53.16</text>
+<rect x="770" y="547" width="36.800000000000004" height="12" fill="#2964af" rx="2"/>
+<text x="817.8" y="559" font-size="16" fill="#122e40" font-weight="400" text-anchor="start">23</text>
+<text x="956" y="559" font-size="17" fill="#122e40" font-weight="600" text-anchor="start">0 / 62</text>
+<line x1="38" y1="576" x2="1120" y2="576" stroke="#e6edf2" stroke-width="1.3"/>
+<text x="38" y="602" font-size="17" fill="#122e40" font-weight="500" text-anchor="start">仅分离绘制  W61</text>
+<rect x="284" y="590" width="2.0448" height="12" fill="#2964af" rx="2"/>
+<text x="297.0448" y="602" font-size="16" fill="#122e40" font-weight="400" text-anchor="start">0.68</text>
+<rect x="485" y="590" width="95.12140999999998" height="12" fill="#007965" rx="2"/>
+<text x="591.12141" y="602" font-size="16" fill="#122e40" font-weight="400" text-anchor="start">50.06</text>
+<rect x="770" y="590" width="72.0" height="12" fill="#2964af" rx="2"/>
+<text x="853.0" y="602" font-size="16" fill="#122e40" font-weight="400" text-anchor="start">45</text>
+<text x="956" y="602" font-size="17" fill="#b6451e" font-weight="600" text-anchor="start">14 / 49</text>
+<line x1="38" y1="619" x2="1120" y2="619" stroke="#e6edf2" stroke-width="1.3"/>
+<text x="38" y="645" font-size="17" fill="#122e40" font-weight="500" text-anchor="start">组合记录  W54</text>
+<rect x="284" y="633" width="4.5798" height="12" fill="#2964af" rx="2"/>
+<text x="299.5798" y="645" font-size="16" fill="#122e40" font-weight="400" text-anchor="start">1.53</text>
+<rect x="485" y="633" width="70.65112" height="12" fill="#007965" rx="2"/>
+<text x="566.65112" y="645" font-size="16" fill="#122e40" font-weight="400" text-anchor="start">37.18</text>
+<rect x="770" y="633" width="96.0" height="12" fill="#2964af" rx="2"/>
+<text x="877.0" y="645" font-size="16" fill="#122e40" font-weight="400" text-anchor="start">60</text>
+<text x="956" y="645" font-size="17" fill="#122e40" font-weight="600" text-anchor="start">0 / 63</text>
+<line x1="38" y1="660" x2="1120" y2="660" stroke="#e6edf2" stroke-width="1.3"/>
+<text x="38" y="697" font-size="16" fill="#486276" font-weight="400" text-anchor="start">时间单位为毫秒。长间隔超过 25 ms。新方向要求输入、相机矩阵、应用回执与系统交换一致，首次显示计一次。</text>
+<text x="38" y="727" font-size="16" fill="#486276" font-weight="400" text-anchor="start">四次输入不完全相同。W54 是历史组合记录，新接入候选的固定方向对照只验证结果一致性。</text>
+</g></svg>

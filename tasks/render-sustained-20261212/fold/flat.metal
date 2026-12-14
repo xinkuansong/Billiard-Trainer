@@ -1,0 +1,18 @@
+float2 mirror = select(float2(1.0),float2(-1.0),v.xz < float2(0.0));
+float2 responseDir = float2(min(atan2(abs(v.z),abs(v.x))*(16.0/3.14159265),8.0),acos(clamp(v.y,0.0,1.0))*(32.0/3.14159265));
+float2 responseBase=floor(responseDir);
+float2 responseFrac=responseDir-responseBase;
+int phiA=min(int(responseBase.x),8);
+int phiB=min(phiA+1,8);
+int thetaA=min(int(responseBase.y),16);
+int thetaB=min(thetaA+1,16);
+float2 cellXY=(mirror*p.xz/float2(1.27,0.635)+1.0)*float2(16.0,8.0)+0.5;
+cellXY.y += shadowPossible ? 289.0:0.0;
+float2 whInv=1.0/float2(297.0,578.0);
+constexpr sampler responseSampler(coord::normalized,address::clamp_to_edge,filter::linear);
+float4 v00=clothFold.sample(responseSampler,(cellXY+float2(phiA*33,thetaA*17))*whInv,level(0));
+float4 v01=clothFold.sample(responseSampler,(cellXY+float2(phiB*33,thetaA*17))*whInv,level(0));
+float4 v10=clothFold.sample(responseSampler,(cellXY+float2(phiA*33,thetaB*17))*whInv,level(0));
+float4 v11=clothFold.sample(responseSampler,(cellXY+float2(phiB*33,thetaB*17))*whInv,level(0));
+float4 response=mix(mix(v00,v01,responseFrac.x),mix(v10,v11,responseFrac.x),responseFrac.y);
+float red=max(0.0,dot(response,float4(1.0,mirror*n.xz,_surface.roughness-0.8)));

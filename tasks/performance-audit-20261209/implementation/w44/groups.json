@@ -1,0 +1,289 @@
+{
+  "control": {
+    "pid": 1776,
+    "motionSha": "e7742508491d2a04c7c03297c17093a06e5dc530ba9ac6e94f1a46f0a92935e2",
+    "sameFullStack": true,
+    "stackPrefix": [
+      "0x243f55819",
+      "usleep",
+      "RB::SurfacePool::wait_image_queue(_CAImageQueue*)",
+      "RB::SurfacePool::alloc(RB::Device*, int vector[2], MTLPixelFormat, RB::ColorSpace, float, RB::SurfaceUsage, NSString*, RB::OptionSet<RB::IOSurfaceOption, unsigned char>, int vector[2], _CAImageQueue*)",
+      "__38-[RBLayer displayWithBounds:callback:]_block_invoke_2.cold.1",
+      "__38-[RBLayer displayWithBounds:callback:]_block_invoke_2",
+      "RB::DisplayList::RenderState::RootTexture::make_texture()",
+      "RB::DisplayList::RenderState::RootTexture::render(void*, unsigned int)",
+      "RB::DisplayList::RenderState::~RenderState()",
+      "RB::DisplayList::render_many(RB::RenderParams const&, id<MTLTexture> () block_pointer, std::__1::span<RB::DisplayList::Renderable const, 18446744073709551615ul>)",
+      "RB::DisplayList::render(RB::DisplayList::Contents const&, RB::RenderParams const&, id<MTLTexture> () block_pointer, RB::Bounds, float, RB::RenderPass::InitialState, float vector[4], void*)",
+      "__38-[RBLayer displayWithBounds:callback:]_block_invoke.30",
+      "_dispatch_client_callout",
+      "_dispatch_lane_barrier_sync_invoke_and_complete",
+      "-[RBLayer displayWithBounds:callback:]",
+      "-[RBLayer display]",
+      "CA::Layer::layout_and_display_if_needed(CA::Transaction*)",
+      "CA::Context::commit_transaction(CA::Transaction*, double, double*)",
+      "CA::Transaction::commit()",
+      "CA::Transaction::flush()",
+      "CA::Transaction::flush_as_runloop_observer(bool)",
+      "_UIApplicationFlushCATransaction",
+      "__setupUpdateSequence_block_invoke_2",
+      "_UIUpdateSequenceRunNext",
+      "schedulerStepScheduledMainSectionContinue",
+      "UC::DriverCore::continueProcessing()",
+      "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+      "__CFRunLoopDoSource0",
+      "__CFRunLoopDoSources0",
+      "__CFRunLoopRun",
+      "_CFRunLoopRunSpecificWithOptions",
+      "GSEventRunModal",
+      "UIApplicationMain",
+      "closure #1 in KitRendererCommon(_:)",
+      "runApp<A>(_:)",
+      "static App.main()",
+      "main",
+      "start"
+    ],
+    "stackDetails": {
+      "2": {
+        "sleeps": 407,
+        "ms": 382.501209,
+        "differingTail": []
+      }
+    },
+    "groups": [
+      {
+        "page": 1,
+        "aim": 0,
+        "roots": 2
+      },
+      {
+        "page": 1,
+        "aim": 1,
+        "roots": 33
+      },
+      {
+        "page": 2,
+        "aim": 1,
+        "roots": 45
+      }
+    ],
+    "perPage": {
+      "1": {
+        "roots": 35,
+        "queueMs": 273.607867
+      },
+      "2": {
+        "roots": 45,
+        "queueMs": 108.893342
+      }
+    },
+    "firstSurfaces": [
+      {
+        "t": 31.246687,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 46.075437,
+        "surface": 484,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 88.261228,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 106.556395,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 119.597895,
+        "surface": 484,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 136.282479,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ]
+      }
+    ],
+    "surfaces": {
+      "481": 27,
+      "484": 27,
+      "488": 26
+    }
+  },
+  "isolated": {
+    "pid": 1784,
+    "motionSha": "d35928224ae76a06fbe3561a8ed603967fa2be1008441086c0ed37c141000482",
+    "sameFullStack": false,
+    "stackPrefix": [
+      "0x243f55819",
+      "usleep",
+      "RB::SurfacePool::wait_image_queue(_CAImageQueue*)",
+      "RB::SurfacePool::alloc(RB::Device*, int vector[2], MTLPixelFormat, RB::ColorSpace, float, RB::SurfaceUsage, NSString*, RB::OptionSet<RB::IOSurfaceOption, unsigned char>, int vector[2], _CAImageQueue*)",
+      "__38-[RBLayer displayWithBounds:callback:]_block_invoke_2.cold.1",
+      "__38-[RBLayer displayWithBounds:callback:]_block_invoke_2",
+      "RB::DisplayList::RenderState::RootTexture::make_texture()",
+      "RB::DisplayList::RenderState::RootTexture::render(void*, unsigned int)",
+      "RB::DisplayList::RenderState::~RenderState()",
+      "RB::DisplayList::render_many(RB::RenderParams const&, id<MTLTexture> () block_pointer, std::__1::span<RB::DisplayList::Renderable const, 18446744073709551615ul>)",
+      "RB::DisplayList::render(RB::DisplayList::Contents const&, RB::RenderParams const&, id<MTLTexture> () block_pointer, RB::Bounds, float, RB::RenderPass::InitialState, float vector[4], void*)",
+      "__38-[RBLayer displayWithBounds:callback:]_block_invoke.30",
+      "_dispatch_client_callout",
+      "_dispatch_lane_barrier_sync_invoke_and_complete",
+      "-[RBLayer displayWithBounds:callback:]",
+      "-[RBLayer display]",
+      "CA::Layer::layout_and_display_if_needed(CA::Transaction*)",
+      "CA::Context::commit_transaction(CA::Transaction*, double, double*)",
+      "CA::Transaction::commit()",
+      "CA::Transaction::flush()",
+      "CA::Transaction::flush_as_runloop_observer(bool)",
+      "_UIApplicationFlushCATransaction",
+      "__setupUpdateSequence_block_invoke_2",
+      "_UIUpdateSequenceRunNext",
+      "schedulerStepScheduledMainSectionContinue",
+      "UC::DriverCore::continueProcessing()"
+    ],
+    "stackDetails": {
+      "2": {
+        "sleeps": 421,
+        "ms": 387.96013,
+        "differingTail": [
+          "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+          "__CFRunLoopDoSource0",
+          "__CFRunLoopDoSources0",
+          "__CFRunLoopRun",
+          "_CFRunLoopRunSpecificWithOptions",
+          "GSEventRunModal",
+          "UIApplicationMain",
+          "closure #1 in KitRendererCommon(_:)",
+          "runApp<A>(_:)",
+          "static App.main()",
+          "main",
+          "start"
+        ]
+      },
+      "9": {
+        "sleeps": 5,
+        "ms": 3.495458,
+        "differingTail": [
+          "__CFMachPortPerform",
+          "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__",
+          "__CFRunLoopDoSource1",
+          "__CFRunLoopRun",
+          "_CFRunLoopRunSpecificWithOptions",
+          "GSEventRunModal",
+          "UIApplicationMain",
+          "closure #1 in KitRendererCommon(_:)",
+          "runApp<A>(_:)",
+          "static App.main()",
+          "main",
+          "start"
+        ]
+      }
+    },
+    "groups": [
+      {
+        "page": 1,
+        "aim": 0,
+        "roots": 2
+      },
+      {
+        "page": 1,
+        "aim": 1,
+        "roots": 32
+      },
+      {
+        "page": 2,
+        "aim": 1,
+        "roots": 45
+      }
+    ],
+    "perPage": {
+      "1": {
+        "roots": 34,
+        "queueMs": 260.930458
+      },
+      "2": {
+        "roots": 45,
+        "queueMs": 130.52513
+      }
+    },
+    "firstSurfaces": [
+      {
+        "t": 31.673313,
+        "surface": 484,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 44.354938,
+        "surface": 490,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 86.250854,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 102.304354,
+        "surface": 484,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 118.617313,
+        "surface": 490,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 136.007938,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ]
+      }
+    ],
+    "surfaces": {
+      "484": 27,
+      "490": 26,
+      "488": 26
+    }
+  }
+}

@@ -1,0 +1,349 @@
+{
+  "capture": "E610B16A-9CC3-46E2-AFC9-144BCA8DC850",
+  "passes": [
+    [
+      {
+        "count": 48429,
+        "flags": {
+          "18": 1,
+          "19": 0,
+          "20": 0
+        },
+        "vertexFunction": 481219685376
+      },
+      {
+        "count": 58830,
+        "flags": {
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 1
+        },
+        "vertexFunction": 4929011712
+      },
+      {
+        "count": 197472,
+        "flags": {
+          "18": 1,
+          "19": 0,
+          "20": 0,
+          "21": 0
+        },
+        "vertexFunction": 481219685376
+      },
+      {
+        "count": 300342,
+        "flags": {
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 0
+        },
+        "vertexFunction": 481535082496
+      }
+    ],
+    [
+      {
+        "count": 48429,
+        "flags": {
+          "18": 1,
+          "19": 1,
+          "20": 1
+        },
+        "vertexFunction": 481535084544
+      },
+      {
+        "count": 58830,
+        "flags": {
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 1
+        },
+        "vertexFunction": 481185340416
+      },
+      {
+        "count": 197472,
+        "flags": {
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 0
+        },
+        "vertexFunction": 481535084544
+      },
+      {
+        "count": 300342,
+        "flags": {
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 0
+        },
+        "vertexFunction": 481115930624
+      }
+    ],
+    [
+      {
+        "count": 48429,
+        "flags": {
+          "18": 1,
+          "19": 0,
+          "20": 0
+        },
+        "vertexFunction": 481219685376
+      },
+      {
+        "count": 58830,
+        "flags": {
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 1
+        },
+        "vertexFunction": 4929011712
+      },
+      {
+        "count": 197472,
+        "flags": {
+          "18": 1,
+          "19": 0,
+          "20": 0,
+          "21": 0
+        },
+        "vertexFunction": 481219685376
+      },
+      {
+        "count": 300342,
+        "flags": {
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 0
+        },
+        "vertexFunction": 481535082496
+      }
+    ],
+    [
+      {
+        "count": 48429,
+        "flags": {
+          "18": 1,
+          "19": 1,
+          "20": 1
+        },
+        "vertexFunction": 481535084544
+      },
+      {
+        "count": 58830,
+        "flags": {
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 1
+        },
+        "vertexFunction": 481185340416
+      },
+      {
+        "count": 197472,
+        "flags": {
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 0
+        },
+        "vertexFunction": 481535084544
+      },
+      {
+        "count": 300342,
+        "flags": {
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 0
+        },
+        "vertexFunction": 481115930624
+      }
+    ]
+  ],
+  "draws": [
+    {
+      "name": "MG_Gold",
+      "count": 48429,
+      "index": "MTLBuffer-77-0",
+      "bindings": [
+        [
+          "MTLBuffer-74-0",
+          12
+        ],
+        [
+          "MTLBuffer-75-0",
+          12
+        ],
+        [
+          "MTLBuffer-76-0",
+          8
+        ]
+      ],
+      "original": {
+        "unique": 48429,
+        "per96": 48429,
+        "per384": 48429
+      },
+      "allStreams": {
+        "unique": 19728,
+        "per96": 25098,
+        "per384": 21186
+      },
+      "ifTangentUnused": {
+        "unique": 19728,
+        "per96": 25098,
+        "per384": 21186
+      }
+    },
+    {
+      "name": "TaiNi",
+      "count": 58830,
+      "index": "MTLBuffer-404-0",
+      "bindings": [
+        [
+          "MTLBuffer-400-0",
+          12
+        ],
+        [
+          "MTLBuffer-401-0",
+          12
+        ],
+        [
+          "MTLBuffer-402-0",
+          8
+        ],
+        [
+          "MTLBuffer-403-0",
+          16
+        ]
+      ],
+      "original": {
+        "unique": 39022,
+        "per96": 39375,
+        "per384": 39110
+      },
+      "allStreams": {
+        "unique": 38852,
+        "per96": 39347,
+        "per384": 39059
+      },
+      "ifTangentUnused": {
+        "unique": 38852,
+        "per96": 39347,
+        "per384": 39059
+      }
+    },
+    {
+      "name": "MG_Gold",
+      "count": 197472,
+      "index": "MTLBuffer-410-0",
+      "bindings": [
+        [
+          "MTLBuffer-400-0",
+          12
+        ],
+        [
+          "MTLBuffer-401-0",
+          12
+        ],
+        [
+          "MTLBuffer-402-0",
+          8
+        ],
+        [
+          "MTLBuffer-403-0",
+          16
+        ]
+      ],
+      "original": {
+        "unique": 197472,
+        "per96": 197472,
+        "per384": 197472
+      },
+      "allStreams": {
+        "unique": 194998,
+        "per96": 196908,
+        "per384": 196571
+      },
+      "ifTangentUnused": {
+        "unique": 43552,
+        "per96": 108352,
+        "per384": 89492
+      }
+    },
+    {
+      "name": "White",
+      "count": 300342,
+      "index": "MTLBuffer-406-0",
+      "bindings": [
+        [
+          "MTLBuffer-400-0",
+          12
+        ],
+        [
+          "MTLBuffer-401-0",
+          12
+        ],
+        [
+          "MTLBuffer-402-0",
+          8
+        ],
+        [
+          "MTLBuffer-403-0",
+          16
+        ]
+      ],
+      "original": {
+        "unique": 252460,
+        "per96": 252728,
+        "per384": 252482
+      },
+      "allStreams": {
+        "unique": 251906,
+        "per96": 252616,
+        "per384": 252282
+      },
+      "ifTangentUnused": {
+        "unique": 93594,
+        "per96": 147406,
+        "per384": 134067
+      }
+    }
+  ],
+  "totals": {
+    "original": {
+      "unique": 537383,
+      "per96": 538004,
+      "per384": 537493
+    },
+    "allStreams": {
+      "unique": 505484,
+      "per96": 513969,
+      "per384": 509098
+    },
+    "ifTangentUnused": {
+      "unique": 195726,
+      "per96": 320203,
+      "per384": 283804
+    }
+  },
+  "sha256": {
+    "MTLBuffer-77-0": "bfddeba535fdeb7f7ce91bf377e068d1646c5ef5661ce23a52528b2e43e370a7",
+    "MTLBuffer-74-0": "6689798ebf71cc3a8c42a2ac367ef2e1ed538d866fa3b5fca72a29641d6f38cf",
+    "MTLBuffer-75-0": "0749ad64b87f235bbeafbb443549ba474d406182fce7a0ceea6f3e4b0b24574b",
+    "MTLBuffer-76-0": "59cded085a92090ed1f4d431bb95083f8aec116aaaae9eadde4b7da38cf1ff47",
+    "MTLBuffer-404-0": "0f448ef6899246367d1d77bd36b66c843a4d051cf01e5a00d73995aba9f81bea",
+    "MTLBuffer-400-0": "b1f3de41c5af8f59b1e575e532e7c8f67b1baa99a14d941d69bb2c13671f76dc",
+    "MTLBuffer-401-0": "96d468a2974b854327fcbea70f6d6197fa2cf66b3696c20c91f59b2836f0eaa1",
+    "MTLBuffer-402-0": "a155fd792271cb63d84ab3bcbcfe0347de311f0344eff32a0107b2b0f8699753",
+    "MTLBuffer-403-0": "87daecfcb5f3b665ae0ccb253646306a9c9bdf60daedff57adcf11e1688eddcd",
+    "MTLBuffer-410-0": "ae8729196a55a97d21659f92101328699c3b014640b7c87b3ff17b1c3d71c439",
+    "MTLBuffer-406-0": "8f6beb99b5ed1dd3d40fd27ce0d3656bcb7baf40ed26e23094a9c439f9cb7a83"
+  }
+}

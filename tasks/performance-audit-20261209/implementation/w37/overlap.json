@@ -1,0 +1,6777 @@
+{
+ "B2": {
+  "hash": "769ead631c96816715b07e509a87fd96b6a3a3413d649e0a289d560e51bad64d",
+  "modes": [
+   {
+    "sight": {
+     "total": 11,
+     "after": 11,
+     "long": 11,
+     "longAfter": 11,
+     "events": [
+      {
+       "input": 9,
+       "drawable": 18,
+       "get": 16.817625000840053,
+       "left": 9.559583333611954,
+       "duration": 10.032916667114478,
+       "cpu": 0.445417,
+       "returnedAfter": true
+      },
+      {
+       "input": 11,
+       "drawable": 24,
+       "get": 16.20954166719457,
+       "left": 8.340874999703374,
+       "duration": 8.957624995673541,
+       "cpu": 0.594667,
+       "returnedAfter": true
+      },
+      {
+       "input": 22,
+       "drawable": 33,
+       "get": 16.152249998413026,
+       "left": 13.959166666609235,
+       "duration": 14.632874997914769,
+       "cpu": 0.648333,
+       "returnedAfter": true
+      },
+      {
+       "input": 24,
+       "drawable": 37,
+       "get": 15.899291669484228,
+       "left": 6.597375002456829,
+       "duration": 7.409208337776363,
+       "cpu": 0.785333,
+       "returnedAfter": true
+      },
+      {
+       "input": 29,
+       "drawable": 42,
+       "get": 16.75295833410928,
+       "left": 15.111875000002328,
+       "duration": 32.62887500022771,
+       "cpu": 1.270875,
+       "returnedAfter": true
+      },
+      {
+       "input": 41,
+       "drawable": 51,
+       "get": 25.07645833247807,
+       "left": 18.117250001523644,
+       "duration": 18.727166672761086,
+       "cpu": 0.579875,
+       "returnedAfter": true
+      },
+      {
+       "input": 42,
+       "drawable": 53,
+       "get": 16.893041662115138,
+       "left": 15.686333332268987,
+       "duration": 32.97933333669789,
+       "cpu": 0.618875,
+       "returnedAfter": true
+      },
+      {
+       "input": 49,
+       "drawable": 65,
+       "get": 15.756958331621718,
+       "left": 13.296375000209082,
+       "duration": 14.343208335048985,
+       "cpu": 1.015375,
+       "returnedAfter": true
+      },
+      {
+       "input": 56,
+       "drawable": 70,
+       "get": 16.7227499987348,
+       "left": 7.948416670842562,
+       "duration": 8.716625001397915,
+       "cpu": 0.737958,
+       "returnedAfter": true
+      },
+      {
+       "input": 69,
+       "drawable": 79,
+       "get": 16.804083330498543,
+       "left": 7.24649999756366,
+       "duration": 8.15195833274629,
+       "cpu": 0.847708,
+       "returnedAfter": true
+      },
+      {
+       "input": 70,
+       "drawable": 82,
+       "get": 15.480708330869675,
+       "left": 3.812583330727648,
+       "duration": 21.135999995749444,
+       "cpu": 0.959917,
+       "returnedAfter": true
+      }
+     ]
+    },
+    "cameraCommit": {
+     "total": 0,
+     "after": 0,
+     "long": 0,
+     "longAfter": 0,
+     "events": []
+    },
+    "matrix": {
+     "total": 0,
+     "after": 0,
+     "long": 0,
+     "longAfter": 0,
+     "events": []
+    },
+    "requestLiveTrajectoryPreview": {
+     "total": 11,
+     "after": 0,
+     "long": 11,
+     "longAfter": 0,
+     "events": [
+      {
+       "input": 9,
+       "drawable": 18,
+       "get": 16.817625000840053,
+       "left": 9.722833332489245,
+       "duration": 0.15954166883602738,
+       "cpu": 0.159542,
+       "returnedAfter": false
+      },
+      {
+       "input": 11,
+       "drawable": 24,
+       "get": 16.20954166719457,
+       "left": 8.53099999949336,
+       "duration": 0.18650000129127875,
+       "cpu": 0.186542,
+       "returnedAfter": false
+      },
+      {
+       "input": 22,
+       "drawable": 33,
+       "get": 16.152249998413026,
+       "left": 14.183541665261146,
+       "duration": 0.22091666323831305,
+       "cpu": 0.220917,
+       "returnedAfter": false
+      },
+      {
+       "input": 24,
+       "drawable": 37,
+       "get": 15.899291669484228,
+       "left": 6.808583333622664,
+       "duration": 0.20770833361893892,
+       "cpu": 0.207708,
+       "returnedAfter": false
+      },
+      {
+       "input": 29,
+       "drawable": 42,
+       "get": 16.75295833410928,
+       "left": 15.362958336481825,
+       "duration": 0.24704166571609676,
+       "cpu": 0.247042,
+       "returnedAfter": false
+      },
+      {
+       "input": 41,
+       "drawable": 51,
+       "get": 25.07645833247807,
+       "left": 18.304083328985143,
+       "duration": 0.18208332767244428,
+       "cpu": 0.182084,
+       "returnedAfter": false
+      },
+      {
+       "input": 42,
+       "drawable": 53,
+       "get": 16.893041662115138,
+       "left": 15.866999994614162,
+       "duration": 0.17729166575009003,
+       "cpu": 0.177292,
+       "returnedAfter": false
+      },
+      {
+       "input": 49,
+       "drawable": 65,
+       "get": 15.756958331621718,
+       "left": 13.59674999548588,
+       "duration": 0.2948749970528297,
+       "cpu": 0.294916,
+       "returnedAfter": false
+      },
+      {
+       "input": 56,
+       "drawable": 70,
+       "get": 16.7227499987348,
+       "left": 8.241541669121943,
+       "duration": 0.2849166703526862,
+       "cpu": 0.284917,
+       "returnedAfter": false
+      },
+      {
+       "input": 69,
+       "drawable": 79,
+       "get": 16.804083330498543,
+       "left": 7.493041666748468,
+       "duration": 0.2427916624583304,
+       "cpu": 0.24275,
+       "returnedAfter": false
+      },
+      {
+       "input": 70,
+       "drawable": 82,
+       "get": 15.480708330869675,
+       "left": 4.09633333038073,
+       "duration": 0.27945833426201716,
+       "cpu": 0.279459,
+       "returnedAfter": false
+      }
+     ]
+    }
+   },
+   {
+    "sight": {
+     "total": 0,
+     "after": 0,
+     "long": 0,
+     "longAfter": 0,
+     "events": []
+    },
+    "cameraCommit": {
+     "total": 12,
+     "after": 12,
+     "long": 12,
+     "longAfter": 12,
+     "events": [
+      {
+       "input": 19,
+       "drawable": 183,
+       "get": 16.46325000183424,
+       "left": 10.903458336542826,
+       "duration": 10.963916669425089,
+       "cpu": 0.022792,
+       "returnedAfter": true
+      },
+      {
+       "input": 23,
+       "drawable": 189,
+       "get": 16.449291666503996,
+       "left": 15.02295833779499,
+       "duration": 15.096208335307892,
+       "cpu": 0.030167,
+       "returnedAfter": true
+      },
+      {
+       "input": 27,
+       "drawable": 193,
+       "get": 16.187499997613486,
+       "left": 9.129791666055098,
+       "duration": 9.194041667797137,
+       "cpu": 0.027292,
+       "returnedAfter": true
+      },
+      {
+       "input": 37,
+       "drawable": 204,
+       "get": 16.004124998289626,
+       "left": 13.982708333060145,
+       "duration": 14.09179166512331,
+       "cpu": 0.0535,
+       "returnedAfter": true
+      },
+      {
+       "input": 40,
+       "drawable": 207,
+       "get": 16.131374999531545,
+       "left": 15.950083332427312,
+       "duration": 16.02975000423612,
+       "cpu": 0.035833,
+       "returnedAfter": true
+      },
+      {
+       "input": 42,
+       "drawable": 209,
+       "get": 16.06179166265065,
+       "left": 6.4596666634315625,
+       "duration": 6.548458331963047,
+       "cpu": 0.0365,
+       "returnedAfter": true
+      },
+      {
+       "input": 51,
+       "drawable": 214,
+       "get": 16.6379166621482,
+       "left": 7.886041661549825,
+       "duration": 7.971833329065703,
+       "cpu": 0.0315,
+       "returnedAfter": true
+      },
+      {
+       "input": 52,
+       "drawable": 215,
+       "get": 16.148500006238464,
+       "left": 9.105666671530344,
+       "duration": 9.20662499993341,
+       "cpu": 0.043083,
+       "returnedAfter": true
+      },
+      {
+       "input": 53,
+       "drawable": 217,
+       "get": 15.896666664048098,
+       "left": 8.434458330157213,
+       "duration": 8.597166663093958,
+       "cpu": 0.104959,
+       "returnedAfter": true
+      },
+      {
+       "input": 57,
+       "drawable": 223,
+       "get": 16.031250001105946,
+       "left": 14.339333334646653,
+       "duration": 14.443791667872574,
+       "cpu": 0.048166,
+       "returnedAfter": true
+      },
+      {
+       "input": 59,
+       "drawable": 225,
+       "get": 16.189708330784924,
+       "left": 16.178249999939,
+       "duration": 16.258625000773463,
+       "cpu": 0.033,
+       "returnedAfter": true
+      },
+      {
+       "input": 61,
+       "drawable": 227,
+       "get": 16.0728333357838,
+       "left": 7.580874997074716,
+       "duration": 7.721958332695067,
+       "cpu": 0.07225,
+       "returnedAfter": true
+      }
+     ]
+    },
+    "matrix": {
+     "total": 12,
+     "after": 0,
+     "long": 12,
+     "longAfter": 0,
+     "events": [
+      {
+       "input": 19,
+       "drawable": 183,
+       "get": 16.46325000183424,
+       "left": 10.90479167032754,
+       "duration": 0.0007499984349124134,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 23,
+       "drawable": 189,
+       "get": 16.449291666503996,
+       "left": 15.024416665255558,
+       "duration": 0.0007916678441688418,
+       "cpu": 0.000792,
+       "returnedAfter": false
+      },
+      {
+       "input": 27,
+       "drawable": 193,
+       "get": 16.187499997613486,
+       "left": 9.131291662924923,
+       "duration": 0.0007916678441688418,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 37,
+       "drawable": 204,
+       "get": 16.004124998289626,
+       "left": 13.984874996822327,
+       "duration": 0.0012499949662014842,
+       "cpu": 0.00125,
+       "returnedAfter": false
+      },
+      {
+       "input": 40,
+       "drawable": 207,
+       "get": 16.131374999531545,
+       "left": 15.952083333104383,
+       "duration": 0.0011250012903474271,
+       "cpu": 0.001083,
+       "returnedAfter": false
+      },
+      {
+       "input": 42,
+       "drawable": 209,
+       "get": 16.06179166265065,
+       "left": 6.461958335421514,
+       "duration": 0.001208340108860284,
+       "cpu": 0.001209,
+       "returnedAfter": false
+      },
+      {
+       "input": 51,
+       "drawable": 214,
+       "get": 16.6379166621482,
+       "left": 7.88829166413052,
+       "duration": 0.0011250012903474271,
+       "cpu": 0.001125,
+       "returnedAfter": false
+      },
+      {
+       "input": 52,
+       "drawable": 215,
+       "get": 16.148500006238464,
+       "left": 9.107375000894535,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 53,
+       "drawable": 217,
+       "get": 15.896666664048098,
+       "left": 8.43637499929173,
+       "duration": 0.0009583309292793274,
+       "cpu": 0.001,
+       "returnedAfter": false
+      },
+      {
+       "input": 57,
+       "drawable": 223,
+       "get": 16.031250001105946,
+       "left": 14.344958333822433,
+       "duration": 0.004749999789055437,
+       "cpu": 0.00475,
+       "returnedAfter": false
+      },
+      {
+       "input": 59,
+       "drawable": 225,
+       "get": 16.189708330784924,
+       "left": 16.17983332835138,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      },
+      {
+       "input": 61,
+       "drawable": 227,
+       "get": 16.0728333357838,
+       "left": 7.5828333356184885,
+       "duration": 0.0010416697477921844,
+       "cpu": 0.001042,
+       "returnedAfter": false
+      }
+     ]
+    },
+    "requestLiveTrajectoryPreview": {
+     "total": 10,
+     "after": 0,
+     "long": 10,
+     "longAfter": 0,
+     "events": [
+      {
+       "input": 19,
+       "drawable": 183,
+       "get": 16.46325000183424,
+       "left": 11.06183333467925,
+       "duration": 0.1477083351346664,
+       "cpu": 0.147666,
+       "returnedAfter": false
+      },
+      {
+       "input": 23,
+       "drawable": 189,
+       "get": 16.449291666503996,
+       "left": 15.182708331849426,
+       "duration": 0.15341666585300118,
+       "cpu": 0.153375,
+       "returnedAfter": false
+      },
+      {
+       "input": 27,
+       "drawable": 193,
+       "get": 16.187499997613486,
+       "left": 9.29362500028219,
+       "duration": 0.15770833852002397,
+       "cpu": 0.157709,
+       "returnedAfter": false
+      },
+      {
+       "input": 37,
+       "drawable": 204,
+       "get": 16.004124998289626,
+       "left": 14.233791662263684,
+       "duration": 0.24291666341014206,
+       "cpu": 0.242917,
+       "returnedAfter": false
+      },
+      {
+       "input": 42,
+       "drawable": 209,
+       "get": 16.06179166265065,
+       "left": 6.703624996589497,
+       "duration": 0.22454166173702106,
+       "cpu": 0.224583,
+       "returnedAfter": false
+      },
+      {
+       "input": 51,
+       "drawable": 214,
+       "get": 16.6379166621482,
+       "left": 8.109583330224268,
+       "duration": 0.2156249975087121,
+       "cpu": 0.215625,
+       "returnedAfter": false
+      },
+      {
+       "input": 52,
+       "drawable": 215,
+       "get": 16.148500006238464,
+       "left": 9.281000006012619,
+       "duration": 0.1689166674623266,
+       "cpu": 0.168917,
+       "returnedAfter": false
+      },
+      {
+       "input": 53,
+       "drawable": 217,
+       "get": 15.896666664048098,
+       "left": 8.641541666293051,
+       "duration": 0.19962499936809763,
+       "cpu": 0.199583,
+       "returnedAfter": false
+      },
+      {
+       "input": 57,
+       "drawable": 223,
+       "get": 16.031250001105946,
+       "left": 14.558291673893109,
+       "duration": 0.20716666767839342,
+       "cpu": 0.207167,
+       "returnedAfter": false
+      },
+      {
+       "input": 61,
+       "drawable": 227,
+       "get": 16.0728333357838,
+       "left": 7.798541664669756,
+       "duration": 0.21045833273092285,
+       "cpu": 0.210458,
+       "returnedAfter": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "C1": {
+  "hash": "17c69848ae3c0661462618c27346f9925286162333171e2eb147a23fa4c7b1c5",
+  "modes": [
+   {
+    "sight": {
+     "total": 66,
+     "after": 1,
+     "long": 65,
+     "longAfter": 0,
+     "events": [
+      {
+       "input": 2,
+       "drawable": 15,
+       "get": 2.3282916663447395,
+       "left": 0.5232500043348409,
+       "duration": 0.6435833347495645,
+       "cpu": 0.643625,
+       "returnedAfter": true
+      },
+      {
+       "input": 6,
+       "drawable": 23,
+       "get": 34.88824999658391,
+       "left": 16.732916665205266,
+       "duration": 0.3705000053741969,
+       "cpu": 0.370833,
+       "returnedAfter": false
+      },
+      {
+       "input": 7,
+       "drawable": 23,
+       "get": 34.88824999658391,
+       "left": 15.36604166176403,
+       "duration": 0.3868749990942888,
+       "cpu": 0.3765,
+       "returnedAfter": false
+      },
+      {
+       "input": 9,
+       "drawable": 27,
+       "get": 14.309291662357282,
+       "left": 14.151249997667037,
+       "duration": 0.4622083288268186,
+       "cpu": 0.455459,
+       "returnedAfter": false
+      },
+      {
+       "input": 11,
+       "drawable": 31,
+       "get": 16.225083338213153,
+       "left": 14.706000001751818,
+       "duration": 0.42587499774526805,
+       "cpu": 0.425959,
+       "returnedAfter": false
+      },
+      {
+       "input": 12,
+       "drawable": 33,
+       "get": 16.20191666734172,
+       "left": 13.946125000074971,
+       "duration": 0.37920833710813895,
+       "cpu": 0.37925,
+       "returnedAfter": false
+      },
+      {
+       "input": 13,
+       "drawable": 35,
+       "get": 15.589875001751352,
+       "left": 14.344166665978264,
+       "duration": 0.37133332807570696,
+       "cpu": 0.374875,
+       "returnedAfter": false
+      },
+      {
+       "input": 14,
+       "drawable": 37,
+       "get": 16.258916664810386,
+       "left": 14.556791669747327,
+       "duration": 0.36858333623968065,
+       "cpu": 0.368666,
+       "returnedAfter": false
+      },
+      {
+       "input": 15,
+       "drawable": 39,
+       "get": 16.27583333174698,
+       "left": 14.019499998539686,
+       "duration": 0.39004166319500655,
+       "cpu": 0.390125,
+       "returnedAfter": false
+      },
+      {
+       "input": 16,
+       "drawable": 41,
+       "get": 15.509249999013264,
+       "left": 14.197624994267244,
+       "duration": 0.37633332976838574,
+       "cpu": 0.376417,
+       "returnedAfter": false
+      },
+      {
+       "input": 17,
+       "drawable": 43,
+       "get": 16.287333332002163,
+       "left": 14.408666669623926,
+       "duration": 0.3854166716337204,
+       "cpu": 0.385542,
+       "returnedAfter": false
+      },
+      {
+       "input": 18,
+       "drawable": 45,
+       "get": 16.13987499877112,
+       "left": 13.844083332514856,
+       "duration": 0.38874999881954864,
+       "cpu": 0.388833,
+       "returnedAfter": false
+      },
+      {
+       "input": 19,
+       "drawable": 47,
+       "get": 15.566458328976296,
+       "left": 14.191458329150919,
+       "duration": 0.37541666824836284,
+       "cpu": 0.375416,
+       "returnedAfter": false
+      },
+      {
+       "input": 20,
+       "drawable": 49,
+       "get": 16.178583333385177,
+       "left": 14.324291667435318,
+       "duration": 0.39270833076443523,
+       "cpu": 0.39275,
+       "returnedAfter": false
+      },
+      {
+       "input": 21,
+       "drawable": 51,
+       "get": 16.25916666671401,
+       "left": 13.827999995555729,
+       "duration": 0.39383333205478266,
+       "cpu": 0.393917,
+       "returnedAfter": false
+      },
+      {
+       "input": 22,
+       "drawable": 53,
+       "get": 15.624291663698386,
+       "left": 14.45041666738689,
+       "duration": 0.358083336323034,
+       "cpu": 0.358125,
+       "returnedAfter": false
+      },
+      {
+       "input": 23,
+       "drawable": 55,
+       "get": 16.30841666337801,
+       "left": 14.640666668128688,
+       "duration": 0.3714166668942198,
+       "cpu": 0.3715,
+       "returnedAfter": false
+      },
+      {
+       "input": 24,
+       "drawable": 57,
+       "get": 16.19929166190559,
+       "left": 14.16758332925383,
+       "duration": 0.3640416689449921,
+       "cpu": 0.364167,
+       "returnedAfter": false
+      },
+      {
+       "input": 25,
+       "drawable": 59,
+       "get": 15.520791668677703,
+       "left": 14.421583335206378,
+       "duration": 0.36029166949447244,
+       "cpu": 0.360417,
+       "returnedAfter": false
+      },
+      {
+       "input": 26,
+       "drawable": 61,
+       "get": 16.198249999433756,
+       "left": 14.647708332631737,
+       "duration": 0.3707916694111191,
+       "cpu": 0.370875,
+       "returnedAfter": false
+      },
+      {
+       "input": 27,
+       "drawable": 63,
+       "get": 16.242791672993917,
+       "left": 14.232041670766193,
+       "duration": 0.3652916639111936,
+       "cpu": 0.365334,
+       "returnedAfter": false
+      },
+      {
+       "input": 28,
+       "drawable": 65,
+       "get": 15.55874999758089,
+       "left": 14.628416662162635,
+       "duration": 0.35691666562343016,
+       "cpu": 0.356958,
+       "returnedAfter": false
+      },
+      {
+       "input": 29,
+       "drawable": 67,
+       "get": 16.14870833873283,
+       "left": 14.817375005804934,
+       "duration": 0.38295833655865863,
+       "cpu": 0.383041,
+       "returnedAfter": false
+      },
+      {
+       "input": 30,
+       "drawable": 69,
+       "get": 16.09591666056076,
+       "left": 14.268333332438488,
+       "duration": 0.3838333359453827,
+       "cpu": 0.383875,
+       "returnedAfter": false
+      },
+      {
+       "input": 31,
+       "drawable": 71,
+       "get": 15.485625001019798,
+       "left": 14.604500000132248,
+       "duration": 0.3580416669137776,
+       "cpu": 0.358125,
+       "returnedAfter": false
+      },
+      {
+       "input": 32,
+       "drawable": 73,
+       "get": 16.36658333154628,
+       "left": 14.904249997925945,
+       "duration": 0.44212499778950587,
+       "cpu": 0.428334,
+       "returnedAfter": false
+      },
+      {
+       "input": 33,
+       "drawable": 75,
+       "get": 16.101083339890465,
+       "left": 14.168958339723758,
+       "duration": 0.3699583394336514,
+       "cpu": 0.370042,
+       "returnedAfter": false
+      },
+      {
+       "input": 34,
+       "drawable": 77,
+       "get": 15.600916667608544,
+       "left": 14.508333333651535,
+       "duration": 0.3599999981815927,
+       "cpu": 0.360084,
+       "returnedAfter": false
+      },
+      {
+       "input": 35,
+       "drawable": 79,
+       "get": 16.227750005782582,
+       "left": 14.589500002330169,
+       "duration": 0.38700000004610047,
+       "cpu": 0.387083,
+       "returnedAfter": false
+      },
+      {
+       "input": 36,
+       "drawable": 81,
+       "get": 16.19837499310961,
+       "left": 14.122541666438337,
+       "duration": 0.3862916710204445,
+       "cpu": 0.386333,
+       "returnedAfter": false
+      },
+      {
+       "input": 37,
+       "drawable": 83,
+       "get": 15.574833334540017,
+       "left": 14.62800000444986,
+       "duration": 0.35779166501015425,
+       "cpu": 0.361708,
+       "returnedAfter": false
+      },
+      {
+       "input": 38,
+       "drawable": 85,
+       "get": 16.25637499819277,
+       "left": 14.704624998557847,
+       "duration": 0.37275000067893416,
+       "cpu": 0.372792,
+       "returnedAfter": false
+      },
+      {
+       "input": 39,
+       "drawable": 87,
+       "get": 16.20458333491115,
+       "left": 14.252416673116386,
+       "duration": 0.3643750023911707,
+       "cpu": 0.3645,
+       "returnedAfter": false
+      },
+      {
+       "input": 40,
+       "drawable": 89,
+       "get": 15.571291667583864,
+       "left": 14.62070833076723,
+       "duration": 0.3591249987948686,
+       "cpu": 0.359166,
+       "returnedAfter": false
+      },
+      {
+       "input": 41,
+       "drawable": 91,
+       "get": 16.34412500425242,
+       "left": 14.840166666544974,
+       "duration": 0.37962499482091516,
+       "cpu": 0.379708,
+       "returnedAfter": false
+      },
+      {
+       "input": 42,
+       "drawable": 93,
+       "get": 16.16341666522203,
+       "left": 14.241458331525791,
+       "duration": 0.38412499998230487,
+       "cpu": 0.384167,
+       "returnedAfter": false
+      },
+      {
+       "input": 43,
+       "drawable": 95,
+       "get": 15.535624996118713,
+       "left": 14.5653333311202,
+       "duration": 0.3619999988586642,
+       "cpu": 0.362083,
+       "returnedAfter": false
+      },
+      {
+       "input": 44,
+       "drawable": 97,
+       "get": 16.327541663486045,
+       "left": 14.74012499966193,
+       "duration": 0.396625000576023,
+       "cpu": 0.396791,
+       "returnedAfter": false
+      },
+      {
+       "input": 45,
+       "drawable": 99,
+       "get": 16.146833331731614,
+       "left": 14.271916668803897,
+       "duration": 0.3682916722027585,
+       "cpu": 0.368416,
+       "returnedAfter": false
+      },
+      {
+       "input": 46,
+       "drawable": 101,
+       "get": 15.552083328657318,
+       "left": 14.506666666420642,
+       "duration": 0.36099999852012843,
+       "cpu": 0.361083,
+       "returnedAfter": false
+      },
+      {
+       "input": 47,
+       "drawable": 103,
+       "get": 16.23516666586511,
+       "left": 14.573833330359776,
+       "duration": 0.3795000011450611,
+       "cpu": 0.379583,
+       "returnedAfter": false
+      },
+      {
+       "input": 48,
+       "drawable": 105,
+       "get": 16.174833333934657,
+       "left": 14.015916669450235,
+       "duration": 0.39075000677257776,
+       "cpu": 0.390834,
+       "returnedAfter": false
+      },
+      {
+       "input": 49,
+       "drawable": 107,
+       "get": 15.59395833464805,
+       "left": 14.407125003344845,
+       "duration": 0.36266666575102136,
+       "cpu": 0.36275,
+       "returnedAfter": false
+      },
+      {
+       "input": 50,
+       "drawable": 109,
+       "get": 16.230083332629874,
+       "left": 14.6554583334364,
+       "duration": 0.37258333031786606,
+       "cpu": 0.372625,
+       "returnedAfter": false
+      },
+      {
+       "input": 51,
+       "drawable": 111,
+       "get": 16.16337500308873,
+       "left": 13.964875004603527,
+       "duration": 0.40137500036507845,
+       "cpu": 0.401417,
+       "returnedAfter": false
+      },
+      {
+       "input": 52,
+       "drawable": 113,
+       "get": 15.573458338622004,
+       "left": 14.518958334519994,
+       "duration": 0.36608333175536245,
+       "cpu": 0.366083,
+       "returnedAfter": false
+      },
+      {
+       "input": 53,
+       "drawable": 115,
+       "get": 16.279666670016013,
+       "left": 14.69458333303919,
+       "duration": 0.3825416642939672,
+       "cpu": 0.382625,
+       "returnedAfter": false
+      },
+      {
+       "input": 54,
+       "drawable": 117,
+       "get": 16.18600000074366,
+       "left": 14.184041669068392,
+       "duration": 0.3667499986477196,
+       "cpu": 0.366833,
+       "returnedAfter": false
+      },
+      {
+       "input": 55,
+       "drawable": 119,
+       "get": 15.573124997899868,
+       "left": 14.483666665910278,
+       "duration": 0.3632916705100797,
+       "cpu": 0.363375,
+       "returnedAfter": false
+      },
+      {
+       "input": 56,
+       "drawable": 121,
+       "get": 16.41320833732607,
+       "left": 14.698708335345145,
+       "duration": 0.3687083299155347,
+       "cpu": 0.368833,
+       "returnedAfter": false
+      },
+      {
+       "input": 57,
+       "drawable": 123,
+       "get": 16.114083329739515,
+       "left": 14.109916664892808,
+       "duration": 0.4094166652066633,
+       "cpu": 0.409459,
+       "returnedAfter": false
+      },
+      {
+       "input": 58,
+       "drawable": 125,
+       "get": 15.485000003536697,
+       "left": 14.328000004752539,
+       "duration": 0.35775000287685543,
+       "cpu": 0.357833,
+       "returnedAfter": false
+      },
+      {
+       "input": 59,
+       "drawable": 127,
+       "get": 16.273749999527354,
+       "left": 14.619416666391771,
+       "duration": 0.3709999946295284,
+       "cpu": 0.371084,
+       "returnedAfter": false
+      },
+      {
+       "input": 60,
+       "drawable": 129,
+       "get": 16.17650000116555,
+       "left": 14.149374997941777,
+       "duration": 0.37795833486597985,
+       "cpu": 0.378,
+       "returnedAfter": false
+      },
+      {
+       "input": 61,
+       "drawable": 131,
+       "get": 15.480499998375308,
+       "left": 14.559291666955687,
+       "duration": 0.36179166636429727,
+       "cpu": 0.361917,
+       "returnedAfter": false
+      },
+      {
+       "input": 62,
+       "drawable": 133,
+       "get": 16.28004166559549,
+       "left": 14.396791666513309,
+       "duration": 0.37904166674707085,
+       "cpu": 0.379166,
+       "returnedAfter": false
+      },
+      {
+       "input": 63,
+       "drawable": 135,
+       "get": 16.13458333304152,
+       "left": 14.827958337264135,
+       "duration": 0.39850000030128285,
+       "cpu": 0.390375,
+       "returnedAfter": false
+      },
+      {
+       "input": 64,
+       "drawable": 137,
+       "get": 15.51350000227103,
+       "left": 14.824375000898726,
+       "duration": 0.37345832970459014,
+       "cpu": 0.373542,
+       "returnedAfter": false
+      },
+      {
+       "input": 65,
+       "drawable": 139,
+       "get": 16.271583335765172,
+       "left": 14.823166668065824,
+       "duration": 0.37200000224402174,
+       "cpu": 0.372042,
+       "returnedAfter": false
+      },
+      {
+       "input": 66,
+       "drawable": 141,
+       "get": 16.21658333169762,
+       "left": 14.379125001141801,
+       "duration": 0.3685000046971254,
+       "cpu": 0.368542,
+       "returnedAfter": false
+      },
+      {
+       "input": 67,
+       "drawable": 143,
+       "get": 15.489208337385207,
+       "left": 14.683791669085622,
+       "duration": 0.37233333569020033,
+       "cpu": 0.372416,
+       "returnedAfter": false
+      },
+      {
+       "input": 68,
+       "drawable": 145,
+       "get": 16.217875003349036,
+       "left": 14.879624999593943,
+       "duration": 0.38825000228825957,
+       "cpu": 0.392125,
+       "returnedAfter": false
+      },
+      {
+       "input": 69,
+       "drawable": 147,
+       "get": 16.211166665016208,
+       "left": 14.219916665751953,
+       "duration": 0.3699166627484374,
+       "cpu": 0.369958,
+       "returnedAfter": false
+      },
+      {
+       "input": 70,
+       "drawable": 149,
+       "get": 15.593874995829538,
+       "left": 14.456791664997581,
+       "duration": 0.36370833549881354,
+       "cpu": 0.363792,
+       "returnedAfter": false
+      },
+      {
+       "input": 71,
+       "drawable": 151,
+       "get": 16.27754166838713,
+       "left": 14.600541668187361,
+       "duration": 0.36620833998313174,
+       "cpu": 0.36625,
+       "returnedAfter": false
+      },
+      {
+       "input": 72,
+       "drawable": 153,
+       "get": 16.18445833446458,
+       "left": 14.110166666796431,
+       "duration": 0.3753749988391064,
+       "cpu": 0.375417,
+       "returnedAfter": false
+      }
+     ]
+    },
+    "cameraCommit": {
+     "total": 66,
+     "after": 0,
+     "long": 66,
+     "longAfter": 0,
+     "events": [
+      {
+       "input": 6,
+       "drawable": 23,
+       "get": 34.88824999658391,
+       "left": 16.35524999437621,
+       "duration": 0.019999999494757503,
+       "cpu": 0.020042,
+       "returnedAfter": false
+      },
+      {
+       "input": 7,
+       "drawable": 23,
+       "get": 34.88824999658391,
+       "left": 14.975583326304331,
+       "duration": 0.011083327990490943,
+       "cpu": 0.011083,
+       "returnedAfter": false
+      },
+      {
+       "input": 8,
+       "drawable": 25,
+       "get": 15.447958336153533,
+       "left": 15.155458335357253,
+       "duration": 0.007041664503049105,
+       "cpu": 0.007041,
+       "returnedAfter": false
+      },
+      {
+       "input": 9,
+       "drawable": 27,
+       "get": 14.309291662357282,
+       "left": 13.676624999789055,
+       "duration": 0.0056249991757795215,
+       "cpu": 0.005625,
+       "returnedAfter": false
+      },
+      {
+       "input": 11,
+       "drawable": 31,
+       "get": 16.225083338213153,
+       "left": 14.275041670771316,
+       "duration": 0.021458334231283516,
+       "cpu": 0.0215,
+       "returnedAfter": false
+      },
+      {
+       "input": 12,
+       "drawable": 33,
+       "get": 16.20191666734172,
+       "left": 13.56291666161269,
+       "duration": 0.054708332754671574,
+       "cpu": 0.054791,
+       "returnedAfter": false
+      },
+      {
+       "input": 13,
+       "drawable": 35,
+       "get": 15.589875001751352,
+       "left": 13.96516666864045,
+       "duration": 0.017541664419695735,
+       "cpu": 0.017541,
+       "returnedAfter": false
+      },
+      {
+       "input": 14,
+       "drawable": 37,
+       "get": 16.258916664810386,
+       "left": 14.183250001224224,
+       "duration": 0.01629166945349425,
+       "cpu": 0.016334,
+       "returnedAfter": false
+      },
+      {
+       "input": 15,
+       "drawable": 39,
+       "get": 16.27583333174698,
+       "left": 13.624999999592546,
+       "duration": 0.06558333552675322,
+       "cpu": 0.065708,
+       "returnedAfter": false
+      },
+      {
+       "input": 16,
+       "drawable": 41,
+       "get": 15.509249999013264,
+       "left": 13.816916667565238,
+       "duration": 0.014708333765156567,
+       "cpu": 0.01475,
+       "returnedAfter": false
+      },
+      {
+       "input": 17,
+       "drawable": 43,
+       "get": 16.287333332002163,
+       "left": 14.014874999702442,
+       "duration": 0.019833329133689404,
+       "cpu": 0.019916,
+       "returnedAfter": false
+      },
+      {
+       "input": 18,
+       "drawable": 45,
+       "get": 16.13987499877112,
+       "left": 13.45062499603955,
+       "duration": 0.05287499516271055,
+       "cpu": 0.0565,
+       "returnedAfter": false
+      },
+      {
+       "input": 19,
+       "drawable": 47,
+       "get": 15.566458328976296,
+       "left": 13.811458331474569,
+       "duration": 0.017583333828952163,
+       "cpu": 0.017667,
+       "returnedAfter": false
+      },
+      {
+       "input": 20,
+       "drawable": 49,
+       "get": 16.178583333385177,
+       "left": 13.92695833783364,
+       "duration": 0.016041667549870908,
+       "cpu": 0.016083,
+       "returnedAfter": false
+      },
+      {
+       "input": 21,
+       "drawable": 51,
+       "get": 16.25916666671401,
+       "left": 13.429916667519137,
+       "duration": 0.05958333349553868,
+       "cpu": 0.059709,
+       "returnedAfter": false
+      },
+      {
+       "input": 22,
+       "drawable": 53,
+       "get": 15.624291663698386,
+       "left": 14.087791663769167,
+       "duration": 0.02354166645091027,
+       "cpu": 0.023542,
+       "returnedAfter": false
+      },
+      {
+       "input": 23,
+       "drawable": 55,
+       "get": 16.30841666337801,
+       "left": 14.264375000493601,
+       "duration": 0.017250000382773578,
+       "cpu": 0.017333,
+       "returnedAfter": false
+      },
+      {
+       "input": 24,
+       "drawable": 57,
+       "get": 16.19929166190559,
+       "left": 13.79929166432703,
+       "duration": 0.05070833140052855,
+       "cpu": 0.050875,
+       "returnedAfter": false
+      },
+      {
+       "input": 25,
+       "drawable": 59,
+       "get": 15.520791668677703,
+       "left": 14.056749998417217,
+       "duration": 0.01424999936716631,
+       "cpu": 0.014292,
+       "returnedAfter": false
+      },
+      {
+       "input": 26,
+       "drawable": 61,
+       "get": 16.198249999433756,
+       "left": 14.268833328969777,
+       "duration": 0.019166662241332233,
+       "cpu": 0.019209,
+       "returnedAfter": false
+      },
+      {
+       "input": 27,
+       "drawable": 63,
+       "get": 16.242791672993917,
+       "left": 13.862791667634156,
+       "duration": 0.06695833144476637,
+       "cpu": 0.067,
+       "returnedAfter": false
+      },
+      {
+       "input": 28,
+       "drawable": 65,
+       "get": 15.55874999758089,
+       "left": 14.26470833393978,
+       "duration": 0.012791671906597912,
+       "cpu": 0.012833,
+       "returnedAfter": false
+      },
+      {
+       "input": 29,
+       "drawable": 67,
+       "get": 16.14870833873283,
+       "left": 14.428333335672505,
+       "duration": 0.01750000228639692,
+       "cpu": 0.017625,
+       "returnedAfter": false
+      },
+      {
+       "input": 30,
+       "drawable": 69,
+       "get": 16.09591666056076,
+       "left": 13.880416663596407,
+       "duration": 0.05904166755499318,
+       "cpu": 0.059125,
+       "returnedAfter": false
+      },
+      {
+       "input": 31,
+       "drawable": 71,
+       "get": 15.485625001019798,
+       "left": 14.237916671845596,
+       "duration": 0.015958336007315665,
+       "cpu": 0.016,
+       "returnedAfter": false
+      },
+      {
+       "input": 32,
+       "drawable": 73,
+       "get": 16.36658333154628,
+       "left": 14.455583332164679,
+       "duration": 0.02137499541277066,
+       "cpu": 0.021417,
+       "returnedAfter": false
+      },
+      {
+       "input": 33,
+       "drawable": 75,
+       "get": 16.101083339890465,
+       "left": 13.78475000092294,
+       "duration": 0.07170833123382181,
+       "cpu": 0.071834,
+       "returnedAfter": false
+      },
+      {
+       "input": 34,
+       "drawable": 77,
+       "get": 15.600916667608544,
+       "left": 14.144250002573244,
+       "duration": 0.01441666972823441,
+       "cpu": 0.014417,
+       "returnedAfter": false
+      },
+      {
+       "input": 35,
+       "drawable": 79,
+       "get": 16.227750005782582,
+       "left": 14.197416669048835,
+       "duration": 0.019041668565478176,
+       "cpu": 0.019125,
+       "returnedAfter": false
+      },
+      {
+       "input": 36,
+       "drawable": 81,
+       "get": 16.19837499310961,
+       "left": 13.731541665038094,
+       "duration": 0.052458337449934334,
+       "cpu": 0.052542,
+       "returnedAfter": false
+      },
+      {
+       "input": 37,
+       "drawable": 83,
+       "get": 15.574833334540017,
+       "left": 14.26233333768323,
+       "duration": 0.014208337233867496,
+       "cpu": 0.01425,
+       "returnedAfter": false
+      },
+      {
+       "input": 38,
+       "drawable": 85,
+       "get": 16.25637499819277,
+       "left": 14.326874996186234,
+       "duration": 0.021833329810760915,
+       "cpu": 0.021875,
+       "returnedAfter": false
+      },
+      {
+       "input": 39,
+       "drawable": 87,
+       "get": 16.20458333491115,
+       "left": 13.88329167093616,
+       "duration": 0.06141667108749971,
+       "cpu": 0.0615,
+       "returnedAfter": false
+      },
+      {
+       "input": 40,
+       "drawable": 89,
+       "get": 15.571291667583864,
+       "left": 14.257333328714594,
+       "duration": 0.014458331861533225,
+       "cpu": 0.0145,
+       "returnedAfter": false
+      },
+      {
+       "input": 41,
+       "drawable": 91,
+       "get": 16.34412500425242,
+       "left": 14.4552499987185,
+       "duration": 0.021749998268205673,
+       "cpu": 0.02175,
+       "returnedAfter": false
+      },
+      {
+       "input": 42,
+       "drawable": 93,
+       "get": 16.16341666522203,
+       "left": 13.848000002326444,
+       "duration": 0.059833335399162024,
+       "cpu": 0.059917,
+       "returnedAfter": false
+      },
+      {
+       "input": 43,
+       "drawable": 95,
+       "get": 15.535624996118713,
+       "left": 14.199249999364838,
+       "duration": 0.013625001884065568,
+       "cpu": 0.013667,
+       "returnedAfter": false
+      },
+      {
+       "input": 44,
+       "drawable": 97,
+       "get": 16.327541663486045,
+       "left": 14.338249995489605,
+       "duration": 0.027583329938352108,
+       "cpu": 0.027625,
+       "returnedAfter": false
+      },
+      {
+       "input": 45,
+       "drawable": 99,
+       "get": 16.146833331731614,
+       "left": 13.899291669076774,
+       "duration": 0.05154166865395382,
+       "cpu": 0.051666,
+       "returnedAfter": false
+      },
+      {
+       "input": 46,
+       "drawable": 101,
+       "get": 15.552083328657318,
+       "left": 14.141499996185303,
+       "duration": 0.014708333765156567,
+       "cpu": 0.014708,
+       "returnedAfter": false
+      },
+      {
+       "input": 47,
+       "drawable": 103,
+       "get": 16.23516666586511,
+       "left": 14.18924999597948,
+       "duration": 0.022416665160562843,
+       "cpu": 0.022459,
+       "returnedAfter": false
+      },
+      {
+       "input": 48,
+       "drawable": 105,
+       "get": 16.174833333934657,
+       "left": 13.620541663840413,
+       "duration": 0.04954166797688231,
+       "cpu": 0.049667,
+       "returnedAfter": false
+      },
+      {
+       "input": 49,
+       "drawable": 107,
+       "get": 15.59395833464805,
+       "left": 14.039875000889879,
+       "duration": 0.014041666872799397,
+       "cpu": 0.014125,
+       "returnedAfter": false
+      },
+      {
+       "input": 50,
+       "drawable": 109,
+       "get": 16.230083332629874,
+       "left": 14.277666668931488,
+       "duration": 0.021333333279471844,
+       "cpu": 0.021333,
+       "returnedAfter": false
+      },
+      {
+       "input": 51,
+       "drawable": 111,
+       "get": 16.16337500308873,
+       "left": 13.555666664615273,
+       "duration": 0.06583333015441895,
+       "cpu": 0.065916,
+       "returnedAfter": false
+      },
+      {
+       "input": 52,
+       "drawable": 113,
+       "get": 15.573458338622004,
+       "left": 14.148875001410488,
+       "duration": 0.014541663404088467,
+       "cpu": 0.014583,
+       "returnedAfter": false
+      },
+      {
+       "input": 53,
+       "drawable": 115,
+       "get": 16.279666670016013,
+       "left": 14.306500001112,
+       "duration": 0.019333332602400333,
+       "cpu": 0.019334,
+       "returnedAfter": false
+      },
+      {
+       "input": 54,
+       "drawable": 117,
+       "get": 16.18600000074366,
+       "left": 13.802708337607328,
+       "duration": 0.06345833389787003,
+       "cpu": 0.063584,
+       "returnedAfter": false
+      },
+      {
+       "input": 55,
+       "drawable": 119,
+       "get": 15.573124997899868,
+       "left": 14.116041660599876,
+       "duration": 0.01304166653426364,
+       "cpu": 0.013042,
+       "returnedAfter": false
+      },
+      {
+       "input": 56,
+       "drawable": 121,
+       "get": 16.41320833732607,
+       "left": 14.32487500278512,
+       "duration": 0.020958337699994445,
+       "cpu": 0.020958,
+       "returnedAfter": false
+      },
+      {
+       "input": 57,
+       "drawable": 123,
+       "get": 16.114083329739515,
+       "left": 13.695708330487832,
+       "duration": 0.050499998906161636,
+       "cpu": 0.050541,
+       "returnedAfter": false
+      },
+      {
+       "input": 58,
+       "drawable": 125,
+       "get": 15.485000003536697,
+       "left": 13.965999998617917,
+       "duration": 0.013874996511731297,
+       "cpu": 0.013917,
+       "returnedAfter": false
+      },
+      {
+       "input": 59,
+       "drawable": 127,
+       "get": 16.273749999527354,
+       "left": 14.243333338527009,
+       "duration": 0.016916666936594993,
+       "cpu": 0.016959,
+       "returnedAfter": false
+      },
+      {
+       "input": 60,
+       "drawable": 129,
+       "get": 16.17650000116555,
+       "left": 13.766500000201631,
+       "duration": 0.05179167055757716,
+       "cpu": 0.051875,
+       "returnedAfter": false
+      },
+      {
+       "input": 61,
+       "drawable": 131,
+       "get": 15.480499998375308,
+       "left": 14.192624999850523,
+       "duration": 0.014375000318977982,
+       "cpu": 0.014416,
+       "returnedAfter": false
+      },
+      {
+       "input": 62,
+       "drawable": 133,
+       "get": 16.28004166559549,
+       "left": 14.012458334036637,
+       "duration": 0.016583333490416408,
+       "cpu": 0.016667,
+       "returnedAfter": false
+      },
+      {
+       "input": 63,
+       "drawable": 135,
+       "get": 16.13458333304152,
+       "left": 14.419791667023674,
+       "duration": 0.0875416662893258,
+       "cpu": 0.087667,
+       "returnedAfter": false
+      },
+      {
+       "input": 64,
+       "drawable": 137,
+       "get": 15.51350000227103,
+       "left": 14.446583336393815,
+       "duration": 0.019999999494757503,
+       "cpu": 0.02,
+       "returnedAfter": false
+      },
+      {
+       "input": 65,
+       "drawable": 139,
+       "get": 16.271583335765172,
+       "left": 14.446458335442003,
+       "duration": 0.022583335521630943,
+       "cpu": 0.022667,
+       "returnedAfter": false
+      },
+      {
+       "input": 66,
+       "drawable": 141,
+       "get": 16.21658333169762,
+       "left": 14.006624995090533,
+       "duration": 0.05699999746866524,
+       "cpu": 0.057083,
+       "returnedAfter": false
+      },
+      {
+       "input": 67,
+       "drawable": 143,
+       "get": 15.489208337385207,
+       "left": 14.307458332041278,
+       "duration": 0.013833334378432482,
+       "cpu": 0.013833,
+       "returnedAfter": false
+      },
+      {
+       "input": 68,
+       "drawable": 145,
+       "get": 16.217875003349036,
+       "left": 14.482458333077375,
+       "duration": 0.021166662918403745,
+       "cpu": 0.021208,
+       "returnedAfter": false
+      },
+      {
+       "input": 69,
+       "drawable": 147,
+       "get": 16.211166665016208,
+       "left": 13.845749999745749,
+       "duration": 0.0686249986756593,
+       "cpu": 0.06875,
+       "returnedAfter": false
+      },
+      {
+       "input": 70,
+       "drawable": 149,
+       "get": 15.593874995829538,
+       "left": 14.085791663092095,
+       "duration": 0.01462499494664371,
+       "cpu": 0.014667,
+       "returnedAfter": false
+      },
+      {
+       "input": 71,
+       "drawable": 151,
+       "get": 16.27754166838713,
+       "left": 14.229125001293141,
+       "duration": 0.014708333765156567,
+       "cpu": 0.014709,
+       "returnedAfter": false
+      },
+      {
+       "input": 72,
+       "drawable": 153,
+       "get": 16.18445833446458,
+       "left": 13.730083337577526,
+       "duration": 0.05595833499683067,
+       "cpu": 0.056,
+       "returnedAfter": false
+      }
+     ]
+    },
+    "matrix": {
+     "total": 66,
+     "after": 0,
+     "long": 66,
+     "longAfter": 0,
+     "events": [
+      {
+       "input": 6,
+       "drawable": 23,
+       "get": 34.88824999658391,
+       "left": 16.358124994440004,
+       "duration": 0.0019166618585586548,
+       "cpu": 0.001916,
+       "returnedAfter": false
+      },
+      {
+       "input": 7,
+       "drawable": 23,
+       "get": 34.88824999658391,
+       "left": 14.97666666546138,
+       "duration": 0.0006666668923571706,
+       "cpu": 0.000666,
+       "returnedAfter": false
+      },
+      {
+       "input": 8,
+       "drawable": 25,
+       "get": 15.447958336153533,
+       "left": 15.15862499945797,
+       "duration": 0.0020833322196267545,
+       "cpu": 0.002125,
+       "returnedAfter": false
+      },
+      {
+       "input": 9,
+       "drawable": 27,
+       "get": 14.309291662357282,
+       "left": 13.679083334864117,
+       "duration": 0.0015416662790812552,
+       "cpu": 0.001542,
+       "returnedAfter": false
+      },
+      {
+       "input": 11,
+       "drawable": 31,
+       "get": 16.225083338213153,
+       "left": 14.276875001087319,
+       "duration": 0.0010833318810909986,
+       "cpu": 0.001125,
+       "returnedAfter": false
+      },
+      {
+       "input": 12,
+       "drawable": 33,
+       "get": 16.20191666734172,
+       "left": 13.564499997301027,
+       "duration": 0.0009166687959805131,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      },
+      {
+       "input": 13,
+       "drawable": 35,
+       "get": 15.589875001751352,
+       "left": 13.966541664558463,
+       "duration": 0.0008333299774676561,
+       "cpu": 0.000791,
+       "returnedAfter": false
+      },
+      {
+       "input": 14,
+       "drawable": 37,
+       "get": 16.258916664810386,
+       "left": 14.185208332492039,
+       "duration": 0.0010000003385357559,
+       "cpu": 0.001,
+       "returnedAfter": false
+      },
+      {
+       "input": 15,
+       "drawable": 39,
+       "get": 16.27583333174698,
+       "left": 13.626624997414183,
+       "duration": 0.0008333299774676561,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 16,
+       "drawable": 41,
+       "get": 15.509249999013264,
+       "left": 13.818541665386874,
+       "duration": 0.0010000003385357559,
+       "cpu": 0.001041,
+       "returnedAfter": false
+      },
+      {
+       "input": 17,
+       "drawable": 43,
+       "get": 16.287333332002163,
+       "left": 14.016749999427702,
+       "duration": 0.0009166687959805131,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      },
+      {
+       "input": 18,
+       "drawable": 45,
+       "get": 16.13987499877112,
+       "left": 13.452416664222255,
+       "duration": 0.0010416624718345702,
+       "cpu": 0.001041,
+       "returnedAfter": false
+      },
+      {
+       "input": 19,
+       "drawable": 47,
+       "get": 15.566458328976296,
+       "left": 13.81316666083876,
+       "duration": 0.0009166615200228989,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      },
+      {
+       "input": 20,
+       "drawable": 49,
+       "get": 16.178583333385177,
+       "left": 13.928625005064532,
+       "duration": 0.0010000003385357559,
+       "cpu": 0.001,
+       "returnedAfter": false
+      },
+      {
+       "input": 21,
+       "drawable": 51,
+       "get": 16.25916666671401,
+       "left": 13.431499995931517,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      },
+      {
+       "input": 22,
+       "drawable": 53,
+       "get": 15.624291663698386,
+       "left": 14.089333330048248,
+       "duration": 0.0007499984349124134,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 23,
+       "drawable": 55,
+       "get": 16.30841666337801,
+       "left": 14.26612499926705,
+       "duration": 0.0009583309292793274,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      },
+      {
+       "input": 24,
+       "drawable": 57,
+       "get": 16.19929166190559,
+       "left": 13.80099999369122,
+       "duration": 0.0007916605682112277,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 25,
+       "drawable": 59,
+       "get": 15.520791668677703,
+       "left": 14.058333334105555,
+       "duration": 0.0008333299774676561,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 26,
+       "drawable": 61,
+       "get": 16.198249999433756,
+       "left": 14.273708329710644,
+       "duration": 0.0010000003385357559,
+       "cpu": 0.000959,
+       "returnedAfter": false
+      },
+      {
+       "input": 27,
+       "drawable": 63,
+       "get": 16.242791672993917,
+       "left": 13.864291671779938,
+       "duration": 0.0007916678441688418,
+       "cpu": 0.000834,
+       "returnedAfter": false
+      },
+      {
+       "input": 28,
+       "drawable": 65,
+       "get": 15.55874999758089,
+       "left": 14.266208330809604,
+       "duration": 0.0007916678441688418,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 29,
+       "drawable": 67,
+       "get": 16.14870833873283,
+       "left": 14.430666669795755,
+       "duration": 0.0011250012903474271,
+       "cpu": 0.001125,
+       "returnedAfter": false
+      },
+      {
+       "input": 30,
+       "drawable": 69,
+       "get": 16.09591666056076,
+       "left": 13.881958329875488,
+       "duration": 0.0008333299774676561,
+       "cpu": 0.000792,
+       "returnedAfter": false
+      },
+      {
+       "input": 31,
+       "drawable": 71,
+       "get": 15.485625001019798,
+       "left": 14.239416668715421,
+       "duration": 0.0008333299774676561,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 32,
+       "drawable": 73,
+       "get": 16.36658333154628,
+       "left": 14.457750003202818,
+       "duration": 0.00120833283290267,
+       "cpu": 0.001208,
+       "returnedAfter": false
+      },
+      {
+       "input": 33,
+       "drawable": 75,
+       "get": 16.101083339890465,
+       "left": 13.78737500635907,
+       "duration": 0.0009166687959805131,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      },
+      {
+       "input": 34,
+       "drawable": 77,
+       "get": 15.600916667608544,
+       "left": 14.145833330985624,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      },
+      {
+       "input": 35,
+       "drawable": 79,
+       "get": 16.227750005782582,
+       "left": 14.199166667822283,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000833,
+       "returnedAfter": false
+      },
+      {
+       "input": 36,
+       "drawable": 81,
+       "get": 16.19837499310961,
+       "left": 13.733458326896653,
+       "duration": 0.0009166615200228989,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      },
+      {
+       "input": 37,
+       "drawable": 83,
+       "get": 15.574833334540017,
+       "left": 14.263708333601244,
+       "duration": 0.0007916605682112277,
+       "cpu": 0.000833,
+       "returnedAfter": false
+      },
+      {
+       "input": 38,
+       "drawable": 85,
+       "get": 16.25637499819277,
+       "left": 14.328541663417127,
+       "duration": 0.0009166615200228989,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 39,
+       "drawable": 87,
+       "get": 16.20458333491115,
+       "left": 13.884875006624497,
+       "duration": 0.0007500057108700275,
+       "cpu": 0.000708,
+       "returnedAfter": false
+      },
+      {
+       "input": 40,
+       "drawable": 89,
+       "get": 15.571291667583864,
+       "left": 14.258916664402932,
+       "duration": 0.0007916678441688418,
+       "cpu": 0.000833,
+       "returnedAfter": false
+      },
+      {
+       "input": 41,
+       "drawable": 91,
+       "get": 16.34412500425242,
+       "left": 14.45695833535865,
+       "duration": 0.0008333299774676561,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 42,
+       "drawable": 93,
+       "get": 16.16341666522203,
+       "left": 13.852625001163688,
+       "duration": 0.0009583382052369416,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      },
+      {
+       "input": 43,
+       "drawable": 95,
+       "get": 15.535624996118713,
+       "left": 14.200666664692108,
+       "duration": 0.0008333372534252703,
+       "cpu": 0.000833,
+       "returnedAfter": false
+      },
+      {
+       "input": 44,
+       "drawable": 97,
+       "get": 16.327541663486045,
+       "left": 14.340249996166676,
+       "duration": 0.0010833318810909986,
+       "cpu": 0.001083,
+       "returnedAfter": false
+      },
+      {
+       "input": 45,
+       "drawable": 99,
+       "get": 16.146833331731614,
+       "left": 13.900958336307667,
+       "duration": 0.0009166687959805131,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 46,
+       "drawable": 101,
+       "get": 15.552083328657318,
+       "left": 14.143000000331085,
+       "duration": 0.0008333372534252703,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 47,
+       "drawable": 103,
+       "get": 16.23516666586511,
+       "left": 14.191083333571441,
+       "duration": 0.0010000003385357559,
+       "cpu": 0.001,
+       "returnedAfter": false
+      },
+      {
+       "input": 48,
+       "drawable": 105,
+       "get": 16.174833333934657,
+       "left": 13.62245833297493,
+       "duration": 0.0010416697477921844,
+       "cpu": 0.001042,
+       "returnedAfter": false
+      },
+      {
+       "input": 49,
+       "drawable": 107,
+       "get": 15.59395833464805,
+       "left": 14.041750000615139,
+       "duration": 0.0008333299774676561,
+       "cpu": 0.000833,
+       "returnedAfter": false
+      },
+      {
+       "input": 50,
+       "drawable": 109,
+       "get": 16.230083332629874,
+       "left": 14.279750001151115,
+       "duration": 0.0012500022421590984,
+       "cpu": 0.001292,
+       "returnedAfter": false
+      },
+      {
+       "input": 51,
+       "drawable": 111,
+       "get": 16.16337500308873,
+       "left": 13.560416664404329,
+       "duration": 0.0009583309292793274,
+       "cpu": 0.000958,
+       "returnedAfter": false
+      },
+      {
+       "input": 52,
+       "drawable": 113,
+       "get": 15.573458338622004,
+       "left": 14.150333336147014,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000833,
+       "returnedAfter": false
+      },
+      {
+       "input": 53,
+       "drawable": 115,
+       "get": 16.279666670016013,
+       "left": 14.308416670246515,
+       "duration": 0.0009583309292793274,
+       "cpu": 0.000916,
+       "returnedAfter": false
+      },
+      {
+       "input": 54,
+       "drawable": 117,
+       "get": 16.18600000074366,
+       "left": 13.805666669213679,
+       "duration": 0.0013750031939707696,
+       "cpu": 0.001375,
+       "returnedAfter": false
+      },
+      {
+       "input": 55,
+       "drawable": 119,
+       "get": 15.573124997899868,
+       "left": 14.117624996288214,
+       "duration": 0.0007916678441688418,
+       "cpu": 0.000792,
+       "returnedAfter": false
+      },
+      {
+       "input": 56,
+       "drawable": 121,
+       "get": 16.41320833732607,
+       "left": 14.326583332149312,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 57,
+       "drawable": 123,
+       "get": 16.114083329739515,
+       "left": 13.697624999622349,
+       "duration": 0.0010416697477921844,
+       "cpu": 0.001042,
+       "returnedAfter": false
+      },
+      {
+       "input": 58,
+       "drawable": 125,
+       "get": 15.485000003536697,
+       "left": 13.96766666584881,
+       "duration": 0.0009166615200228989,
+       "cpu": 0.000959,
+       "returnedAfter": false
+      },
+      {
+       "input": 59,
+       "drawable": 127,
+       "get": 16.273749999527354,
+       "left": 14.245083337300457,
+       "duration": 0.0009166687959805131,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 60,
+       "drawable": 129,
+       "get": 16.17650000116555,
+       "left": 13.768666663963813,
+       "duration": 0.0011666634236462414,
+       "cpu": 0.001209,
+       "returnedAfter": false
+      },
+      {
+       "input": 61,
+       "drawable": 131,
+       "get": 15.480499998375308,
+       "left": 14.194374998623971,
+       "duration": 0.0009166687959805131,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      },
+      {
+       "input": 62,
+       "drawable": 133,
+       "get": 16.28004166559549,
+       "left": 14.014416665304452,
+       "duration": 0.0009583382052369416,
+       "cpu": 0.001,
+       "returnedAfter": false
+      },
+      {
+       "input": 63,
+       "drawable": 135,
+       "get": 16.13458333304152,
+       "left": 14.42154167307308,
+       "duration": 0.0008750066626816988,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      },
+      {
+       "input": 64,
+       "drawable": 137,
+       "get": 15.51350000227103,
+       "left": 14.44808333326364,
+       "duration": 0.0009166615200228989,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 65,
+       "drawable": 139,
+       "get": 16.271583335765172,
+       "left": 14.448000001721084,
+       "duration": 0.0010000003385357559,
+       "cpu": 0.001,
+       "returnedAfter": false
+      },
+      {
+       "input": 66,
+       "drawable": 141,
+       "get": 16.21658333169762,
+       "left": 14.008124999236315,
+       "duration": 0.0007916678441688418,
+       "cpu": 0.000792,
+       "returnedAfter": false
+      },
+      {
+       "input": 67,
+       "drawable": 143,
+       "get": 15.489208337385207,
+       "left": 14.308875004644506,
+       "duration": 0.0007500057108700275,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 68,
+       "drawable": 145,
+       "get": 16.217875003349036,
+       "left": 14.484291670669336,
+       "duration": 0.0010416697477921844,
+       "cpu": 0.001042,
+       "returnedAfter": false
+      },
+      {
+       "input": 69,
+       "drawable": 147,
+       "get": 16.211166665016208,
+       "left": 13.847416666976642,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 70,
+       "drawable": 149,
+       "get": 15.593874995829538,
+       "left": 14.0875833312748,
+       "duration": 0.0009583309292793274,
+       "cpu": 0.000958,
+       "returnedAfter": false
+      },
+      {
+       "input": 71,
+       "drawable": 151,
+       "get": 16.27754166838713,
+       "left": 14.230916662199888,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000834,
+       "returnedAfter": false
+      },
+      {
+       "input": 72,
+       "drawable": 153,
+       "get": 16.18445833446458,
+       "left": 13.731833336350974,
+       "duration": 0.0009166687959805131,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      }
+     ]
+    },
+    "requestLiveTrajectoryPreview": {
+     "total": 66,
+     "after": 1,
+     "long": 64,
+     "longAfter": 0,
+     "events": [
+      {
+       "input": 2,
+       "drawable": 15,
+       "get": 2.3282916663447395,
+       "left": 0.862375003634952,
+       "duration": 0.32766666845418513,
+       "cpu": 0.327625,
+       "returnedAfter": false
+      },
+      {
+       "input": 6,
+       "drawable": 23,
+       "get": 34.88824999658391,
+       "left": 16.8914166642935,
+       "duration": 0.15449999773409218,
+       "cpu": 0.154458,
+       "returnedAfter": false
+      },
+      {
+       "input": 7,
+       "drawable": 23,
+       "get": 34.88824999658391,
+       "left": 15.502124995691702,
+       "duration": 0.13354166731005535,
+       "cpu": 0.133583,
+       "returnedAfter": false
+      },
+      {
+       "input": 8,
+       "drawable": 23,
+       "get": 34.88824999658391,
+       "left": 0.3643333329819143,
+       "duration": 0.3742916669580154,
+       "cpu": 0.374166,
+       "returnedAfter": true
+      },
+      {
+       "input": 11,
+       "drawable": 31,
+       "get": 16.225083338213153,
+       "left": 14.876041670504492,
+       "duration": 0.1662083377595991,
+       "cpu": 0.166167,
+       "returnedAfter": false
+      },
+      {
+       "input": 12,
+       "drawable": 33,
+       "get": 16.20191666734172,
+       "left": 14.084999995247927,
+       "duration": 0.13512499572243541,
+       "cpu": 0.135125,
+       "returnedAfter": false
+      },
+      {
+       "input": 13,
+       "drawable": 35,
+       "get": 15.589875001751352,
+       "left": 14.48750000417931,
+       "duration": 0.14016666682437062,
+       "cpu": 0.140208,
+       "returnedAfter": false
+      },
+      {
+       "input": 14,
+       "drawable": 37,
+       "get": 16.258916664810386,
+       "left": 14.730374998180196,
+       "duration": 0.16937499458435923,
+       "cpu": 0.169375,
+       "returnedAfter": false
+      },
+      {
+       "input": 15,
+       "drawable": 39,
+       "get": 16.27583333174698,
+       "left": 14.179624995449558,
+       "duration": 0.1561666649649851,
+       "cpu": 0.156208,
+       "returnedAfter": false
+      },
+      {
+       "input": 16,
+       "drawable": 41,
+       "get": 15.509249999013264,
+       "left": 14.340749999973923,
+       "duration": 0.13966667029308155,
+       "cpu": 0.139667,
+       "returnedAfter": false
+      },
+      {
+       "input": 17,
+       "drawable": 43,
+       "get": 16.287333332002163,
+       "left": 14.55612500285497,
+       "duration": 0.1433750003343448,
+       "cpu": 0.143334,
+       "returnedAfter": false
+      },
+      {
+       "input": 18,
+       "drawable": 45,
+       "get": 16.13987499877112,
+       "left": 14.01037500181701,
+       "duration": 0.16254166985163465,
+       "cpu": 0.162584,
+       "returnedAfter": false
+      },
+      {
+       "input": 19,
+       "drawable": 47,
+       "get": 15.566458328976296,
+       "left": 14.337916662043426,
+       "duration": 0.14308332902146503,
+       "cpu": 0.143084,
+       "returnedAfter": false
+      },
+      {
+       "input": 20,
+       "drawable": 49,
+       "get": 16.178583333385177,
+       "left": 14.474499999778345,
+       "duration": 0.14720833132741973,
+       "cpu": 0.147167,
+       "returnedAfter": false
+      },
+      {
+       "input": 21,
+       "drawable": 51,
+       "get": 16.25916666671401,
+       "left": 13.981749994854908,
+       "duration": 0.1498749988968484,
+       "cpu": 0.149875,
+       "returnedAfter": false
+      },
+      {
+       "input": 22,
+       "drawable": 53,
+       "get": 15.624291663698386,
+       "left": 14.6080416670884,
+       "duration": 0.15441666619153693,
+       "cpu": 0.154417,
+       "returnedAfter": false
+      },
+      {
+       "input": 23,
+       "drawable": 55,
+       "get": 16.30841666337801,
+       "left": 14.791125002375338,
+       "duration": 0.14666667266283184,
+       "cpu": 0.146625,
+       "returnedAfter": false
+      },
+      {
+       "input": 24,
+       "drawable": 57,
+       "get": 16.19929166190559,
+       "left": 14.327999997476581,
+       "duration": 0.15645833627786487,
+       "cpu": 0.156459,
+       "returnedAfter": false
+      },
+      {
+       "input": 25,
+       "drawable": 59,
+       "get": 15.520791668677703,
+       "left": 14.55845833697822,
+       "duration": 0.1337916692136787,
+       "cpu": 0.133833,
+       "returnedAfter": false
+      },
+      {
+       "input": 26,
+       "drawable": 61,
+       "get": 16.198249999433756,
+       "left": 14.812416666245554,
+       "duration": 0.1610416657058522,
+       "cpu": 0.161042,
+       "returnedAfter": false
+      },
+      {
+       "input": 27,
+       "drawable": 63,
+       "get": 16.242791672993917,
+       "left": 14.382791669049766,
+       "duration": 0.1467916663386859,
+       "cpu": 0.146792,
+       "returnedAfter": false
+      },
+      {
+       "input": 28,
+       "drawable": 65,
+       "get": 15.55874999758089,
+       "left": 14.787000000069384,
+       "duration": 0.1552500034449622,
+       "cpu": 0.15525,
+       "returnedAfter": false
+      },
+      {
+       "input": 29,
+       "drawable": 67,
+       "get": 16.14870833873283,
+       "left": 15.002083338913508,
+       "duration": 0.17904167179949582,
+       "cpu": 0.161708,
+       "returnedAfter": false
+      },
+      {
+       "input": 30,
+       "drawable": 69,
+       "get": 16.09591666056076,
+       "left": 14.413666664040647,
+       "duration": 0.14162500156089664,
+       "cpu": 0.141625,
+       "returnedAfter": false
+      },
+      {
+       "input": 31,
+       "drawable": 71,
+       "get": 15.485625001019798,
+       "left": 14.751041671843268,
+       "duration": 0.1435416706954129,
+       "cpu": 0.1435,
+       "returnedAfter": false
+      },
+      {
+       "input": 32,
+       "drawable": 73,
+       "get": 16.36658333154628,
+       "left": 15.086958337633405,
+       "duration": 0.17816667241277173,
+       "cpu": 0.165333,
+       "returnedAfter": false
+      },
+      {
+       "input": 33,
+       "drawable": 75,
+       "get": 16.101083339890465,
+       "left": 14.319041671114974,
+       "duration": 0.1462500003981404,
+       "cpu": 0.146291,
+       "returnedAfter": false
+      },
+      {
+       "input": 34,
+       "drawable": 77,
+       "get": 15.600916667608544,
+       "left": 14.655083330580965,
+       "duration": 0.14366666437126696,
+       "cpu": 0.143709,
+       "returnedAfter": false
+      },
+      {
+       "input": 35,
+       "drawable": 79,
+       "get": 16.227750005782582,
+       "left": 14.749083333299495,
+       "duration": 0.15574999997625127,
+       "cpu": 0.155791,
+       "returnedAfter": false
+      },
+      {
+       "input": 36,
+       "drawable": 81,
+       "get": 16.19837499310961,
+       "left": 14.260874995670747,
+       "duration": 0.134374997287523,
+       "cpu": 0.134334,
+       "returnedAfter": false
+      },
+      {
+       "input": 37,
+       "drawable": 83,
+       "get": 15.574833334540017,
+       "left": 14.78687500639353,
+       "duration": 0.15529167285421863,
+       "cpu": 0.155292,
+       "returnedAfter": false
+      },
+      {
+       "input": 38,
+       "drawable": 85,
+       "get": 16.25637499819277,
+       "left": 14.879416667099576,
+       "duration": 0.1709166681393981,
+       "cpu": 0.169041,
+       "returnedAfter": false
+      },
+      {
+       "input": 39,
+       "drawable": 87,
+       "get": 16.20458333491115,
+       "left": 14.406166672415566,
+       "duration": 0.14975000522099435,
+       "cpu": 0.149709,
+       "returnedAfter": false
+      },
+      {
+       "input": 40,
+       "drawable": 89,
+       "get": 15.571291667583864,
+       "left": 14.772833332244772,
+       "duration": 0.1487916670157574,
+       "cpu": 0.14875,
+       "returnedAfter": false
+      },
+      {
+       "input": 41,
+       "drawable": 91,
+       "get": 16.34412500425242,
+       "left": 15.063583334267605,
+       "duration": 0.21833333448739722,
+       "cpu": 0.190834,
+       "returnedAfter": false
+      },
+      {
+       "input": 42,
+       "drawable": 93,
+       "get": 16.16341666522203,
+       "left": 14.383708330569789,
+       "duration": 0.13408333325060084,
+       "cpu": 0.134125,
+       "returnedAfter": false
+      },
+      {
+       "input": 43,
+       "drawable": 95,
+       "get": 15.535624996118713,
+       "left": 14.713874996232335,
+       "duration": 0.1453333316021599,
+       "cpu": 0.145291,
+       "returnedAfter": false
+      },
+      {
+       "input": 44,
+       "drawable": 97,
+       "get": 16.327541663486045,
+       "left": 14.899541667546146,
+       "duration": 0.1559583324706182,
+       "cpu": 0.155916,
+       "returnedAfter": false
+      },
+      {
+       "input": 45,
+       "drawable": 99,
+       "get": 16.146833331731614,
+       "left": 14.4119166652672,
+       "duration": 0.13512499572243541,
+       "cpu": 0.135125,
+       "returnedAfter": false
+      },
+      {
+       "input": 46,
+       "drawable": 101,
+       "get": 15.552083328657318,
+       "left": 14.653416663350072,
+       "duration": 0.1437083337805234,
+       "cpu": 0.14375,
+       "returnedAfter": false
+      },
+      {
+       "input": 47,
+       "drawable": 103,
+       "get": 16.23516666586511,
+       "left": 14.730916664120741,
+       "duration": 0.15287499991245568,
+       "cpu": 0.152916,
+       "returnedAfter": false
+      },
+      {
+       "input": 48,
+       "drawable": 105,
+       "get": 16.174833333934657,
+       "left": 14.157333331240807,
+       "duration": 0.13754166866419837,
+       "cpu": 0.137583,
+       "returnedAfter": false
+      },
+      {
+       "input": 49,
+       "drawable": 107,
+       "get": 15.59395833464805,
+       "left": 14.545541671395767,
+       "duration": 0.13558333739638329,
+       "cpu": 0.135542,
+       "returnedAfter": false
+      },
+      {
+       "input": 50,
+       "drawable": 109,
+       "get": 16.230083332629874,
+       "left": 14.816708331636619,
+       "duration": 0.15762499970151111,
+       "cpu": 0.157666,
+       "returnedAfter": false
+      },
+      {
+       "input": 51,
+       "drawable": 111,
+       "get": 16.16337500308873,
+       "left": 14.10191666946048,
+       "duration": 0.1327499994658865,
+       "cpu": 0.132792,
+       "returnedAfter": false
+      },
+      {
+       "input": 52,
+       "drawable": 113,
+       "get": 15.573458338622004,
+       "left": 14.659749998827465,
+       "duration": 0.1377916632918641,
+       "cpu": 0.137792,
+       "returnedAfter": false
+      },
+      {
+       "input": 53,
+       "drawable": 115,
+       "get": 16.279666670016013,
+       "left": 14.840291667496786,
+       "duration": 0.1413749996572733,
+       "cpu": 0.141417,
+       "returnedAfter": false
+      },
+      {
+       "input": 54,
+       "drawable": 117,
+       "get": 16.18600000074366,
+       "left": 14.32441666838713,
+       "duration": 0.13675000082002953,
+       "cpu": 0.136708,
+       "returnedAfter": false
+      },
+      {
+       "input": 55,
+       "drawable": 119,
+       "get": 15.573124997899868,
+       "left": 14.64191666309489,
+       "duration": 0.15474999963771552,
+       "cpu": 0.15475,
+       "returnedAfter": false
+      },
+      {
+       "input": 56,
+       "drawable": 121,
+       "get": 16.41320833732607,
+       "left": 14.86641666997457,
+       "duration": 0.1635416701901704,
+       "cpu": 0.155417,
+       "returnedAfter": false
+      },
+      {
+       "input": 57,
+       "drawable": 123,
+       "get": 16.114083329739515,
+       "left": 14.260583331633825,
+       "duration": 0.14650000230176374,
+       "cpu": 0.1465,
+       "returnedAfter": false
+      },
+      {
+       "input": 58,
+       "drawable": 125,
+       "get": 15.485000003536697,
+       "left": 14.467833338130731,
+       "duration": 0.13675000082002953,
+       "cpu": 0.136791,
+       "returnedAfter": false
+      },
+      {
+       "input": 59,
+       "drawable": 127,
+       "get": 16.273749999527354,
+       "left": 14.768875000299886,
+       "duration": 0.14487499720416963,
+       "cpu": 0.144875,
+       "returnedAfter": false
+      },
+      {
+       "input": 60,
+       "drawable": 129,
+       "get": 16.17650000116555,
+       "left": 14.296541667135898,
+       "duration": 0.14358333282871172,
+       "cpu": 0.143625,
+       "returnedAfter": false
+      },
+      {
+       "input": 61,
+       "drawable": 131,
+       "get": 15.480499998375308,
+       "left": 14.717708334501367,
+       "duration": 0.1550833330838941,
+       "cpu": 0.155084,
+       "returnedAfter": false
+      },
+      {
+       "input": 62,
+       "drawable": 133,
+       "get": 16.28004166559549,
+       "left": 14.572791660611983,
+       "duration": 0.17195833061123267,
+       "cpu": 0.171959,
+       "returnedAfter": false
+      },
+      {
+       "input": 63,
+       "drawable": 135,
+       "get": 16.13458333304152,
+       "left": 15.029541667900048,
+       "duration": 0.19512500148266554,
+       "cpu": 0.182417,
+       "returnedAfter": false
+      },
+      {
+       "input": 64,
+       "drawable": 137,
+       "get": 15.51350000227103,
+       "left": 14.98412500222912,
+       "duration": 0.15374999929917976,
+       "cpu": 0.153792,
+       "returnedAfter": false
+      },
+      {
+       "input": 65,
+       "drawable": 139,
+       "get": 16.271583335765172,
+       "left": 15.053124996484257,
+       "duration": 0.224041665205732,
+       "cpu": 0.190167,
+       "returnedAfter": false
+      },
+      {
+       "input": 66,
+       "drawable": 141,
+       "get": 16.21658333169762,
+       "left": 14.534124995407183,
+       "duration": 0.15108333172975108,
+       "cpu": 0.151084,
+       "returnedAfter": false
+      },
+      {
+       "input": 67,
+       "drawable": 143,
+       "get": 15.489208337385207,
+       "left": 14.821625001786742,
+       "duration": 0.13479166955221444,
+       "cpu": 0.13475,
+       "returnedAfter": false
+      },
+      {
+       "input": 68,
+       "drawable": 145,
+       "get": 16.217875003349036,
+       "left": 15.068958331539761,
+       "duration": 0.18541666213423014,
+       "cpu": 0.171875,
+       "returnedAfter": false
+      },
+      {
+       "input": 69,
+       "drawable": 147,
+       "get": 16.211166665016208,
+       "left": 14.375124999787658,
+       "duration": 0.15108333172975108,
+       "cpu": 0.151083,
+       "returnedAfter": false
+      },
+      {
+       "input": 70,
+       "drawable": 149,
+       "get": 15.593874995829538,
+       "left": 14.622291666455567,
+       "duration": 0.16233333735726774,
+       "cpu": 0.162375,
+       "returnedAfter": false
+      },
+      {
+       "input": 71,
+       "drawable": 151,
+       "get": 16.27754166838713,
+       "left": 14.749249996384606,
+       "duration": 0.14549999468727037,
+       "cpu": 0.1455,
+       "returnedAfter": false
+      },
+      {
+       "input": 72,
+       "drawable": 153,
+       "get": 16.18445833446458,
+       "left": 14.249666666728444,
+       "duration": 0.135458329168614,
+       "cpu": 0.135459,
+       "returnedAfter": false
+      }
+     ]
+    }
+   },
+   {
+    "sight": {
+     "total": 0,
+     "after": 0,
+     "long": 0,
+     "longAfter": 0,
+     "events": []
+    },
+    "cameraCommit": {
+     "total": 64,
+     "after": 0,
+     "long": 64,
+     "longAfter": 0,
+     "events": [
+      {
+       "input": 5,
+       "drawable": 268,
+       "get": 34.629166664672084,
+       "left": 15.350708330515772,
+       "duration": 0.06325000140350312,
+       "cpu": 0.063375,
+       "returnedAfter": false
+      },
+      {
+       "input": 6,
+       "drawable": 268,
+       "get": 34.629166664672084,
+       "left": 15.1244999942719,
+       "duration": 0.009041665180120617,
+       "cpu": 0.009083,
+       "returnedAfter": false
+      },
+      {
+       "input": 8,
+       "drawable": 272,
+       "get": 15.211291669402272,
+       "left": 13.38591666717548,
+       "duration": 0.09387500176671892,
+       "cpu": 0.094042,
+       "returnedAfter": false
+      },
+      {
+       "input": 9,
+       "drawable": 274,
+       "get": 15.604625004925765,
+       "left": 14.505041668599006,
+       "duration": 0.02733333531068638,
+       "cpu": 0.027375,
+       "returnedAfter": false
+      },
+      {
+       "input": 10,
+       "drawable": 276,
+       "get": 16.195791664358694,
+       "left": 14.024291667737998,
+       "duration": 0.01629166945349425,
+       "cpu": 0.016292,
+       "returnedAfter": false
+      },
+      {
+       "input": 11,
+       "drawable": 278,
+       "get": 16.261999997368548,
+       "left": 13.057625001238193,
+       "duration": 0.06650000432273373,
+       "cpu": 0.066625,
+       "returnedAfter": false
+      },
+      {
+       "input": 12,
+       "drawable": 280,
+       "get": 15.545124995696824,
+       "left": 14.835416666755918,
+       "duration": 0.015916666598059237,
+       "cpu": 0.015958,
+       "returnedAfter": false
+      },
+      {
+       "input": 13,
+       "drawable": 282,
+       "get": 16.172374998859596,
+       "left": 14.500208329991437,
+       "duration": 0.023791668354533613,
+       "cpu": 0.023875,
+       "returnedAfter": false
+      },
+      {
+       "input": 14,
+       "drawable": 284,
+       "get": 16.154916665982455,
+       "left": 14.553500004694797,
+       "duration": 0.019666666048578918,
+       "cpu": 0.01975,
+       "returnedAfter": false
+      },
+      {
+       "input": 15,
+       "drawable": 286,
+       "get": 15.972166664141696,
+       "left": 14.391208329470828,
+       "duration": 0.014916666259523481,
+       "cpu": 0.014916,
+       "returnedAfter": false
+      },
+      {
+       "input": 16,
+       "drawable": 288,
+       "get": 16.10691667156061,
+       "left": 14.807458333962131,
+       "duration": 0.019458333554212004,
+       "cpu": 0.019542,
+       "returnedAfter": false
+      },
+      {
+       "input": 17,
+       "drawable": 290,
+       "get": 16.16670833027456,
+       "left": 14.678791667392943,
+       "duration": 0.0642916711512953,
+       "cpu": 0.064417,
+       "returnedAfter": false
+      },
+      {
+       "input": 18,
+       "drawable": 292,
+       "get": 15.50058332941262,
+       "left": 14.974999998230487,
+       "duration": 0.01920833165058866,
+       "cpu": 0.019292,
+       "returnedAfter": false
+      },
+      {
+       "input": 19,
+       "drawable": 294,
+       "get": 16.21470833197236,
+       "left": 15.317458331992384,
+       "duration": 0.046749999455641955,
+       "cpu": 0.033667,
+       "returnedAfter": false
+      },
+      {
+       "input": 20,
+       "drawable": 296,
+       "get": 16.20162499602884,
+       "left": 14.74854166735895,
+       "duration": 0.06495833804365247,
+       "cpu": 0.065042,
+       "returnedAfter": false
+      },
+      {
+       "input": 21,
+       "drawable": 298,
+       "get": 15.347333333920687,
+       "left": 15.025749999040272,
+       "duration": 0.014916666259523481,
+       "cpu": 0.014958,
+       "returnedAfter": false
+      },
+      {
+       "input": 22,
+       "drawable": 301,
+       "get": 32.98091666511027,
+       "left": 32.087250001495704,
+       "duration": 0.01679166598478332,
+       "cpu": 0.016792,
+       "returnedAfter": false
+      },
+      {
+       "input": 23,
+       "drawable": 301,
+       "get": 32.98091666511027,
+       "left": 12.96600000205217,
+       "duration": 0.06870833021821454,
+       "cpu": 0.068792,
+       "returnedAfter": false
+      },
+      {
+       "input": 25,
+       "drawable": 306,
+       "get": 33.02704166708281,
+       "left": 30.916416668333113,
+       "duration": 0.01424999936716631,
+       "cpu": 0.014292,
+       "returnedAfter": false
+      },
+      {
+       "input": 26,
+       "drawable": 306,
+       "get": 33.02704166708281,
+       "left": 14.775750001717824,
+       "duration": 0.06075000419514254,
+       "cpu": 0.060875,
+       "returnedAfter": false
+      },
+      {
+       "input": 27,
+       "drawable": 308,
+       "get": 15.640749996236991,
+       "left": 15.624041661794763,
+       "duration": 0.006374997610691935,
+       "cpu": 0.006416,
+       "returnedAfter": false
+      },
+      {
+       "input": 28,
+       "drawable": 311,
+       "get": 32.98345833172789,
+       "left": 31.214000002364628,
+       "duration": 0.014125005691312253,
+       "cpu": 0.014208,
+       "returnedAfter": false
+      },
+      {
+       "input": 29,
+       "drawable": 311,
+       "get": 32.98345833172789,
+       "left": 14.878583329846151,
+       "duration": 0.063791660068091,
+       "cpu": 0.063834,
+       "returnedAfter": false
+      },
+      {
+       "input": 31,
+       "drawable": 316,
+       "get": 32.929416665865574,
+       "left": 30.854208329401445,
+       "duration": 0.01479166530771181,
+       "cpu": 0.014833,
+       "returnedAfter": false
+      },
+      {
+       "input": 32,
+       "drawable": 316,
+       "get": 32.929416665865574,
+       "left": 14.460124999459367,
+       "duration": 0.06025000038789585,
+       "cpu": 0.060334,
+       "returnedAfter": false
+      },
+      {
+       "input": 33,
+       "drawable": 318,
+       "get": 15.739541668153834,
+       "left": 15.47950000531273,
+       "duration": 0.012958334991708398,
+       "cpu": 0.012917,
+       "returnedAfter": false
+      },
+      {
+       "input": 34,
+       "drawable": 321,
+       "get": 33.09208333666902,
+       "left": 32.444583339383826,
+       "duration": 0.015291669114958495,
+       "cpu": 0.015292,
+       "returnedAfter": false
+      },
+      {
+       "input": 35,
+       "drawable": 321,
+       "get": 33.09208333666902,
+       "left": 13.742291666858364,
+       "duration": 0.05804165994049981,
+       "cpu": 0.058125,
+       "returnedAfter": false
+      },
+      {
+       "input": 36,
+       "drawable": 323,
+       "get": 15.731541672721505,
+       "left": 14.665291673736647,
+       "duration": 0.015875004464760423,
+       "cpu": 0.015917,
+       "returnedAfter": false
+      },
+      {
+       "input": 37,
+       "drawable": 326,
+       "get": 33.06470833194908,
+       "left": 32.44637500029057,
+       "duration": 0.015041667211335152,
+       "cpu": 0.015125,
+       "returnedAfter": false
+      },
+      {
+       "input": 38,
+       "drawable": 326,
+       "get": 33.06470833194908,
+       "left": 13.87833333137678,
+       "duration": 0.05829166912008077,
+       "cpu": 0.058417,
+       "returnedAfter": false
+      },
+      {
+       "input": 39,
+       "drawable": 328,
+       "get": 15.719708331744187,
+       "left": 15.14679166575661,
+       "duration": 0.013333337847143412,
+       "cpu": 0.013416,
+       "returnedAfter": false
+      },
+      {
+       "input": 40,
+       "drawable": 331,
+       "get": 33.04691666562576,
+       "left": 32.83874999760883,
+       "duration": 0.014083336282055825,
+       "cpu": 0.014125,
+       "returnedAfter": false
+      },
+      {
+       "input": 41,
+       "drawable": 331,
+       "get": 33.04691666562576,
+       "left": 13.99166666669771,
+       "duration": 0.057958335673902184,
+       "cpu": 0.058083,
+       "returnedAfter": false
+      },
+      {
+       "input": 42,
+       "drawable": 333,
+       "get": 15.651249996153638,
+       "left": 14.803083329752553,
+       "duration": 0.014708333765156567,
+       "cpu": 0.01475,
+       "returnedAfter": false
+      },
+      {
+       "input": 43,
+       "drawable": 336,
+       "get": 33.0443750062841,
+       "left": 32.51237500080606,
+       "duration": 0.014416662452276796,
+       "cpu": 0.014458,
+       "returnedAfter": false
+      },
+      {
+       "input": 44,
+       "drawable": 336,
+       "get": 33.0443750062841,
+       "left": 13.91195834003156,
+       "duration": 0.058583333157002926,
+       "cpu": 0.058625,
+       "returnedAfter": false
+      },
+      {
+       "input": 45,
+       "drawable": 338,
+       "get": 15.72416666749632,
+       "left": 14.660708337032702,
+       "duration": 0.015000005078036338,
+       "cpu": 0.015042,
+       "returnedAfter": false
+      },
+      {
+       "input": 46,
+       "drawable": 341,
+       "get": 33.04170833143871,
+       "left": 32.434458335046656,
+       "duration": 0.014833334716968238,
+       "cpu": 0.014875,
+       "returnedAfter": false
+      },
+      {
+       "input": 47,
+       "drawable": 341,
+       "get": 33.04170833143871,
+       "left": 13.726583332754672,
+       "duration": 0.05933333159191534,
+       "cpu": 0.059416,
+       "returnedAfter": false
+      },
+      {
+       "input": 48,
+       "drawable": 343,
+       "get": 15.695666668761987,
+       "left": 14.581833333068062,
+       "duration": 0.014041666872799397,
+       "cpu": 0.014083,
+       "returnedAfter": false
+      },
+      {
+       "input": 49,
+       "drawable": 346,
+       "get": 33.00808333005989,
+       "left": 32.406250000349246,
+       "duration": 0.015375000657513738,
+       "cpu": 0.015416,
+       "returnedAfter": false
+      },
+      {
+       "input": 50,
+       "drawable": 346,
+       "get": 33.00808333005989,
+       "left": 13.682249998964835,
+       "duration": 0.06762500561308116,
+       "cpu": 0.067666,
+       "returnedAfter": false
+      },
+      {
+       "input": 51,
+       "drawable": 348,
+       "get": 15.706500002124812,
+       "left": 14.489499997580424,
+       "duration": 0.015541663742624223,
+       "cpu": 0.015583,
+       "returnedAfter": false
+      },
+      {
+       "input": 52,
+       "drawable": 351,
+       "get": 33.075499995902646,
+       "left": 32.27158333174884,
+       "duration": 0.013791664969176054,
+       "cpu": 0.013792,
+       "returnedAfter": false
+      },
+      {
+       "input": 53,
+       "drawable": 351,
+       "get": 33.075499995902646,
+       "left": 13.477124994096812,
+       "duration": 0.06291666068136692,
+       "cpu": 0.063,
+       "returnedAfter": false
+      },
+      {
+       "input": 54,
+       "drawable": 353,
+       "get": 15.701208336395212,
+       "left": 14.211958332452923,
+       "duration": 0.014708333765156567,
+       "cpu": 0.014708,
+       "returnedAfter": false
+      },
+      {
+       "input": 55,
+       "drawable": 356,
+       "get": 33.00804166792659,
+       "left": 31.929750002746005,
+       "duration": 0.013916665920987725,
+       "cpu": 0.013958,
+       "returnedAfter": false
+      },
+      {
+       "input": 56,
+       "drawable": 356,
+       "get": 33.00804166792659,
+       "left": 15.576625002722722,
+       "duration": 0.05329166742740199,
+       "cpu": 0.053459,
+       "returnedAfter": false
+      },
+      {
+       "input": 57,
+       "drawable": 358,
+       "get": 15.750583334011026,
+       "left": 13.987958336656447,
+       "duration": 0.014583332813344896,
+       "cpu": 0.014625,
+       "returnedAfter": false
+      },
+      {
+       "input": 58,
+       "drawable": 361,
+       "get": 32.95691666426137,
+       "left": 31.461708334973082,
+       "duration": 0.013125005352776498,
+       "cpu": 0.013166,
+       "returnedAfter": false
+      },
+      {
+       "input": 59,
+       "drawable": 361,
+       "get": 32.95691666426137,
+       "left": 15.089166663528886,
+       "duration": 0.052791663620155305,
+       "cpu": 0.052917,
+       "returnedAfter": false
+      },
+      {
+       "input": 61,
+       "drawable": 366,
+       "get": 33.00295833469136,
+       "left": 32.429500002763234,
+       "duration": 0.014833334716968238,
+       "cpu": 0.014875,
+       "returnedAfter": false
+      },
+      {
+       "input": 62,
+       "drawable": 366,
+       "get": 33.00295833469136,
+       "left": 13.702375006687362,
+       "duration": 0.05845833948114887,
+       "cpu": 0.058542,
+       "returnedAfter": false
+      },
+      {
+       "input": 63,
+       "drawable": 368,
+       "get": 15.696458336606156,
+       "left": 14.46504166960949,
+       "duration": 0.019999999494757503,
+       "cpu": 0.020042,
+       "returnedAfter": false
+      },
+      {
+       "input": 64,
+       "drawable": 371,
+       "get": 33.08879167161649,
+       "left": 32.132583335624076,
+       "duration": 0.01412499841535464,
+       "cpu": 0.014167,
+       "returnedAfter": false
+      },
+      {
+       "input": 65,
+       "drawable": 371,
+       "get": 33.08879167161649,
+       "left": 15.558291670458857,
+       "duration": 0.060375001339707524,
+       "cpu": 0.0605,
+       "returnedAfter": false
+      },
+      {
+       "input": 66,
+       "drawable": 373,
+       "get": 15.669374995923135,
+       "left": 14.150708331726491,
+       "duration": 0.015375000657513738,
+       "cpu": 0.015375,
+       "returnedAfter": false
+      },
+      {
+       "input": 67,
+       "drawable": 376,
+       "get": 33.026541670551524,
+       "left": 31.62408333446365,
+       "duration": 0.01441666972823441,
+       "cpu": 0.014417,
+       "returnedAfter": false
+      },
+      {
+       "input": 68,
+       "drawable": 376,
+       "get": 33.026541670551524,
+       "left": 15.440000002854504,
+       "duration": 0.06720833334838971,
+       "cpu": 0.06725,
+       "returnedAfter": false
+      },
+      {
+       "input": 69,
+       "drawable": 378,
+       "get": 15.736208333692048,
+       "left": 14.041458336578216,
+       "duration": 0.014833334716968238,
+       "cpu": 0.014916,
+       "returnedAfter": false
+      },
+      {
+       "input": 70,
+       "drawable": 381,
+       "get": 33.02862499549519,
+       "left": 31.493458329350688,
+       "duration": 0.013916665920987725,
+       "cpu": 0.013916,
+       "returnedAfter": false
+      },
+      {
+       "input": 71,
+       "drawable": 381,
+       "get": 33.02862499549519,
+       "left": 15.477833330805879,
+       "duration": 0.04829166573472321,
+       "cpu": 0.048417,
+       "returnedAfter": false
+      },
+      {
+       "input": 72,
+       "drawable": 383,
+       "get": 15.686083337641321,
+       "left": 14.239541669667233,
+       "duration": 0.014458331861533225,
+       "cpu": 0.0145,
+       "returnedAfter": false
+      }
+     ]
+    },
+    "matrix": {
+     "total": 64,
+     "after": 0,
+     "long": 64,
+     "longAfter": 0,
+     "events": [
+      {
+       "input": 5,
+       "drawable": 268,
+       "get": 34.629166664672084,
+       "left": 15.352624999650288,
+       "duration": 0.0011250012903474271,
+       "cpu": 0.001167,
+       "returnedAfter": false
+      },
+      {
+       "input": 6,
+       "drawable": 268,
+       "get": 34.629166664672084,
+       "left": 15.125541664019693,
+       "duration": 0.0005833353498019278,
+       "cpu": 0.000584,
+       "returnedAfter": false
+      },
+      {
+       "input": 8,
+       "drawable": 272,
+       "get": 15.211291669402272,
+       "left": 13.387416671321262,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000916,
+       "returnedAfter": false
+      },
+      {
+       "input": 9,
+       "drawable": 274,
+       "get": 15.604625004925765,
+       "left": 14.507125000818633,
+       "duration": 0.0010833318810909986,
+       "cpu": 0.001084,
+       "returnedAfter": false
+      },
+      {
+       "input": 10,
+       "drawable": 276,
+       "get": 16.195791664358694,
+       "left": 14.026333330548368,
+       "duration": 0.0009583309292793274,
+       "cpu": 0.001,
+       "returnedAfter": false
+      },
+      {
+       "input": 11,
+       "drawable": 278,
+       "get": 16.261999997368548,
+       "left": 13.059166667517275,
+       "duration": 0.0009166687959805131,
+       "cpu": 0.000958,
+       "returnedAfter": false
+      },
+      {
+       "input": 12,
+       "drawable": 280,
+       "get": 15.545124995696824,
+       "left": 14.837208327662665,
+       "duration": 0.0009999930625781417,
+       "cpu": 0.001041,
+       "returnedAfter": false
+      },
+      {
+       "input": 13,
+       "drawable": 282,
+       "get": 16.172374998859596,
+       "left": 14.501916666631587,
+       "duration": 0.0010416697477921844,
+       "cpu": 0.001,
+       "returnedAfter": false
+      },
+      {
+       "input": 14,
+       "drawable": 284,
+       "get": 16.154916665982455,
+       "left": 14.559208335413132,
+       "duration": 0.0011666634236462414,
+       "cpu": 0.001167,
+       "returnedAfter": false
+      },
+      {
+       "input": 15,
+       "drawable": 286,
+       "get": 15.972166664141696,
+       "left": 14.393291668966413,
+       "duration": 0.0010416697477921844,
+       "cpu": 0.001042,
+       "returnedAfter": false
+      },
+      {
+       "input": 16,
+       "drawable": 288,
+       "get": 16.10691667156061,
+       "left": 14.80916667060228,
+       "duration": 0.0008333372534252703,
+       "cpu": 0.000833,
+       "returnedAfter": false
+      },
+      {
+       "input": 17,
+       "drawable": 290,
+       "get": 16.16670833027456,
+       "left": 14.680458327347878,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 18,
+       "drawable": 292,
+       "get": 15.50058332941262,
+       "left": 14.976583333918825,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000916,
+       "returnedAfter": false
+      },
+      {
+       "input": 19,
+       "drawable": 294,
+       "get": 16.21470833197236,
+       "left": 15.319333331717644,
+       "duration": 0.0010833318810909986,
+       "cpu": 0.001084,
+       "returnedAfter": false
+      },
+      {
+       "input": 20,
+       "drawable": 296,
+       "get": 16.20162499602884,
+       "left": 14.750291666132398,
+       "duration": 0.0010416697477921844,
+       "cpu": 0.001083,
+       "returnedAfter": false
+      },
+      {
+       "input": 21,
+       "drawable": 298,
+       "get": 15.347333333920687,
+       "left": 15.027166664367542,
+       "duration": 0.0008333299774676561,
+       "cpu": 0.000791,
+       "returnedAfter": false
+      },
+      {
+       "input": 22,
+       "drawable": 301,
+       "get": 32.98091666511027,
+       "left": 32.08904166967841,
+       "duration": 0.0011250012903474271,
+       "cpu": 0.001125,
+       "returnedAfter": false
+      },
+      {
+       "input": 23,
+       "drawable": 301,
+       "get": 32.98091666511027,
+       "left": 12.96737500524614,
+       "duration": 0.0008750066626816988,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 25,
+       "drawable": 306,
+       "get": 33.02704166708281,
+       "left": 30.91787500306964,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000833,
+       "returnedAfter": false
+      },
+      {
+       "input": 26,
+       "drawable": 306,
+       "get": 33.02704166708281,
+       "left": 14.777000003959984,
+       "duration": 0.0006250047590583563,
+       "cpu": 0.000667,
+       "returnedAfter": false
+      },
+      {
+       "input": 27,
+       "drawable": 308,
+       "get": 15.640749996236991,
+       "left": 15.625749998434912,
+       "duration": 0.0010416697477921844,
+       "cpu": 0.001084,
+       "returnedAfter": false
+      },
+      {
+       "input": 28,
+       "drawable": 311,
+       "get": 32.98345833172789,
+       "left": 31.215333336149342,
+       "duration": 0.0007916678441688418,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 29,
+       "drawable": 311,
+       "get": 32.98345833172789,
+       "left": 14.879916663630866,
+       "duration": 0.0007916605682112277,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 31,
+       "drawable": 316,
+       "get": 32.929416665865574,
+       "left": 30.855625002004672,
+       "duration": 0.0008333372534252703,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 32,
+       "drawable": 316,
+       "get": 32.929416665865574,
+       "left": 14.461458333244082,
+       "duration": 0.0007499984349124134,
+       "cpu": 0.000792,
+       "returnedAfter": false
+      },
+      {
+       "input": 33,
+       "drawable": 318,
+       "get": 15.739541668153834,
+       "left": 15.480833331821486,
+       "duration": 0.0007499984349124134,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 34,
+       "drawable": 321,
+       "get": 33.09208333666902,
+       "left": 32.446166667796206,
+       "duration": 0.0007916678441688418,
+       "cpu": 0.000833,
+       "returnedAfter": false
+      },
+      {
+       "input": 35,
+       "drawable": 321,
+       "get": 33.09208333666902,
+       "left": 13.74358333850978,
+       "duration": 0.0007916678441688418,
+       "cpu": 0.000792,
+       "returnedAfter": false
+      },
+      {
+       "input": 36,
+       "drawable": 323,
+       "get": 15.731541672721505,
+       "left": 14.66729166713776,
+       "duration": 0.0009166615200228989,
+       "cpu": 0.000916,
+       "returnedAfter": false
+      },
+      {
+       "input": 37,
+       "drawable": 326,
+       "get": 33.06470833194908,
+       "left": 32.448083329654764,
+       "duration": 0.0009583309292793274,
+       "cpu": 0.000959,
+       "returnedAfter": false
+      },
+      {
+       "input": 38,
+       "drawable": 326,
+       "get": 33.06470833194908,
+       "left": 13.879791666113306,
+       "duration": 0.0009166687959805131,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 39,
+       "drawable": 328,
+       "get": 15.719708331744187,
+       "left": 15.148249993217178,
+       "duration": 0.0008333299774676561,
+       "cpu": 0.000792,
+       "returnedAfter": false
+      },
+      {
+       "input": 40,
+       "drawable": 331,
+       "get": 33.04691666562576,
+       "left": 32.840374995430466,
+       "duration": 0.0008333299774676561,
+       "cpu": 0.000834,
+       "returnedAfter": false
+      },
+      {
+       "input": 41,
+       "drawable": 331,
+       "get": 33.04691666562576,
+       "left": 13.992999993206467,
+       "duration": 0.0007916605682112277,
+       "cpu": 0.000791,
+       "returnedAfter": false
+      },
+      {
+       "input": 42,
+       "drawable": 333,
+       "get": 15.651249996153638,
+       "left": 14.804749996983446,
+       "duration": 0.0009583309292793274,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      },
+      {
+       "input": 43,
+       "drawable": 336,
+       "get": 33.0443750062841,
+       "left": 32.51391666708514,
+       "duration": 0.0007499984349124134,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 44,
+       "drawable": 336,
+       "get": 33.0443750062841,
+       "left": 13.913250004407018,
+       "duration": 0.0007499984349124134,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 45,
+       "drawable": 338,
+       "get": 15.72416666749632,
+       "left": 14.662666668300517,
+       "duration": 0.0008333372534252703,
+       "cpu": 0.000833,
+       "returnedAfter": false
+      },
+      {
+       "input": 46,
+       "drawable": 341,
+       "get": 33.04170833143871,
+       "left": 32.43629166536266,
+       "duration": 0.0010000003385357559,
+       "cpu": 0.001042,
+       "returnedAfter": false
+      },
+      {
+       "input": 47,
+       "drawable": 341,
+       "get": 33.04170833143871,
+       "left": 13.72787499713013,
+       "duration": 0.0007916605682112277,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 48,
+       "drawable": 343,
+       "get": 15.695666668761987,
+       "left": 14.583916665287688,
+       "duration": 0.0010000003385357559,
+       "cpu": 0.001041,
+       "returnedAfter": false
+      },
+      {
+       "input": 49,
+       "drawable": 346,
+       "get": 33.00808333005989,
+       "left": 32.40833333256887,
+       "duration": 0.0012500022421590984,
+       "cpu": 0.001291,
+       "returnedAfter": false
+      },
+      {
+       "input": 50,
+       "drawable": 346,
+       "get": 33.00808333005989,
+       "left": 13.683499993931036,
+       "duration": 0.0007083290256559849,
+       "cpu": 0.000708,
+       "returnedAfter": false
+      },
+      {
+       "input": 51,
+       "drawable": 348,
+       "get": 15.706500002124812,
+       "left": 14.491166664811317,
+       "duration": 0.0007916678441688418,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 52,
+       "drawable": 351,
+       "get": 33.075499995902646,
+       "left": 32.27350000088336,
+       "duration": 0.0009583382052369416,
+       "cpu": 0.000958,
+       "returnedAfter": false
+      },
+      {
+       "input": 53,
+       "drawable": 351,
+       "get": 33.075499995902646,
+       "left": 13.478458327881526,
+       "duration": 0.0007916605682112277,
+       "cpu": 0.000834,
+       "returnedAfter": false
+      },
+      {
+       "input": 54,
+       "drawable": 353,
+       "get": 15.701208336395212,
+       "left": 14.21354166814126,
+       "duration": 0.0008333299774676561,
+       "cpu": 0.000792,
+       "returnedAfter": false
+      },
+      {
+       "input": 55,
+       "drawable": 356,
+       "get": 33.00804166792659,
+       "left": 31.931583340337966,
+       "duration": 0.0010000003385357559,
+       "cpu": 0.001042,
+       "returnedAfter": false
+      },
+      {
+       "input": 56,
+       "drawable": 356,
+       "get": 33.00804166792659,
+       "left": 15.57787500496488,
+       "duration": 0.0007083363016135991,
+       "cpu": 0.000708,
+       "returnedAfter": false
+      },
+      {
+       "input": 57,
+       "drawable": 358,
+       "get": 15.750583334011026,
+       "left": 13.989541665068828,
+       "duration": 0.0007916678441688418,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 58,
+       "drawable": 361,
+       "get": 32.95691666426137,
+       "left": 31.46333333279472,
+       "duration": 0.0008333372534252703,
+       "cpu": 0.000833,
+       "returnedAfter": false
+      },
+      {
+       "input": 59,
+       "drawable": 361,
+       "get": 32.95691666426137,
+       "left": 15.090416665771045,
+       "duration": 0.0007083363016135991,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 61,
+       "drawable": 366,
+       "get": 33.00295833469136,
+       "left": 32.430916668090504,
+       "duration": 0.0008333299774676561,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 62,
+       "drawable": 366,
+       "get": 33.00295833469136,
+       "left": 13.703708333196118,
+       "duration": 0.0008333299774676561,
+       "cpu": 0.000791,
+       "returnedAfter": false
+      },
+      {
+       "input": 63,
+       "drawable": 368,
+       "get": 15.696458336606156,
+       "left": 14.467083332419861,
+       "duration": 0.0010000003385357559,
+       "cpu": 0.001,
+       "returnedAfter": false
+      },
+      {
+       "input": 64,
+       "drawable": 371,
+       "get": 33.08879167161649,
+       "left": 32.13425000285497,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 65,
+       "drawable": 371,
+       "get": 33.08879167161649,
+       "left": 15.559625004243571,
+       "duration": 0.0007499984349124134,
+       "cpu": 0.00075,
+       "returnedAfter": false
+      },
+      {
+       "input": 66,
+       "drawable": 373,
+       "get": 15.669374995923135,
+       "left": 14.152833333355375,
+       "duration": 0.00120833283290267,
+       "cpu": 0.001208,
+       "returnedAfter": false
+      },
+      {
+       "input": 67,
+       "drawable": 376,
+       "get": 33.026541670551524,
+       "left": 31.62562500074273,
+       "duration": 0.0008333299774676561,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 68,
+       "drawable": 376,
+       "get": 33.026541670551524,
+       "left": 15.441291667229962,
+       "duration": 0.0007499984349124134,
+       "cpu": 0.000708,
+       "returnedAfter": false
+      },
+      {
+       "input": 69,
+       "drawable": 378,
+       "get": 15.736208333692048,
+       "left": 14.043083334399853,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 70,
+       "drawable": 381,
+       "get": 33.02862499549519,
+       "left": 31.495208328124136,
+       "duration": 0.0010000003385357559,
+       "cpu": 0.000958,
+       "returnedAfter": false
+      },
+      {
+       "input": 71,
+       "drawable": 381,
+       "get": 33.02862499549519,
+       "left": 15.479291665542405,
+       "duration": 0.0007500057108700275,
+       "cpu": 0.000791,
+       "returnedAfter": false
+      },
+      {
+       "input": 72,
+       "drawable": 383,
+       "get": 15.686083337641321,
+       "left": 14.241500000935048,
+       "duration": 0.0009166615200228989,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      }
+     ]
+    },
+    "requestLiveTrajectoryPreview": {
+     "total": 63,
+     "after": 0,
+     "long": 63,
+     "longAfter": 0,
+     "events": [
+      {
+       "input": 5,
+       "drawable": 268,
+       "get": 34.629166664672084,
+       "left": 15.505791663599666,
+       "duration": 0.14704166824230924,
+       "cpu": 0.147084,
+       "returnedAfter": false
+      },
+      {
+       "input": 6,
+       "drawable": 268,
+       "get": 34.629166664672084,
+       "left": 15.244041664118413,
+       "duration": 0.11549999908311293,
+       "cpu": 0.115458,
+       "returnedAfter": false
+      },
+      {
+       "input": 8,
+       "drawable": 272,
+       "get": 15.211291669402272,
+       "left": 13.564416665758472,
+       "duration": 0.17120833217632025,
+       "cpu": 0.17125,
+       "returnedAfter": false
+      },
+      {
+       "input": 9,
+       "drawable": 274,
+       "get": 15.604625004925765,
+       "left": 14.691208336444106,
+       "duration": 0.17316666344413534,
+       "cpu": 0.173209,
+       "returnedAfter": false
+      },
+      {
+       "input": 10,
+       "drawable": 276,
+       "get": 16.195791664358694,
+       "left": 14.182458333380055,
+       "duration": 0.1498749988968484,
+       "cpu": 0.149875,
+       "returnedAfter": false
+      },
+      {
+       "input": 11,
+       "drawable": 278,
+       "get": 16.261999997368548,
+       "left": 13.21129166171886,
+       "duration": 0.1484166641603224,
+       "cpu": 0.148458,
+       "returnedAfter": false
+      },
+      {
+       "input": 12,
+       "drawable": 280,
+       "get": 15.545124995696824,
+       "left": 15.017291661933996,
+       "duration": 0.17449999722884968,
+       "cpu": 0.1745,
+       "returnedAfter": false
+      },
+      {
+       "input": 13,
+       "drawable": 282,
+       "get": 16.172374998859596,
+       "left": 14.70208333194023,
+       "duration": 0.19208333105780184,
+       "cpu": 0.192083,
+       "returnedAfter": false
+      },
+      {
+       "input": 14,
+       "drawable": 284,
+       "get": 16.154916665982455,
+       "left": 14.734625001437962,
+       "duration": 0.16862499614944682,
+       "cpu": 0.168625,
+       "returnedAfter": false
+      },
+      {
+       "input": 15,
+       "drawable": 286,
+       "get": 15.972166664141696,
+       "left": 14.552583335898817,
+       "duration": 0.15300000086426735,
+       "cpu": 0.152958,
+       "returnedAfter": false
+      },
+      {
+       "input": 16,
+       "drawable": 288,
+       "get": 16.10691667156061,
+       "left": 14.98537500447128,
+       "duration": 0.16866666555870324,
+       "cpu": 0.168625,
+       "returnedAfter": false
+      },
+      {
+       "input": 17,
+       "drawable": 290,
+       "get": 16.16670833027456,
+       "left": 14.825208330876194,
+       "duration": 0.1387083320878446,
+       "cpu": 0.138708,
+       "returnedAfter": false
+      },
+      {
+       "input": 18,
+       "drawable": 292,
+       "get": 15.50058332941262,
+       "left": 15.176833330770023,
+       "duration": 0.1952500024344772,
+       "cpu": 0.170416,
+       "returnedAfter": false
+      },
+      {
+       "input": 19,
+       "drawable": 294,
+       "get": 16.21470833197236,
+       "left": 15.475500003958587,
+       "duration": 0.14970833581173792,
+       "cpu": 0.149709,
+       "returnedAfter": false
+      },
+      {
+       "input": 20,
+       "drawable": 296,
+       "get": 16.20162499602884,
+       "left": 14.91787499981001,
+       "duration": 0.15716666530352086,
+       "cpu": 0.157167,
+       "returnedAfter": false
+      },
+      {
+       "input": 21,
+       "drawable": 298,
+       "get": 15.347333333920687,
+       "left": 15.31283333315514,
+       "duration": 0.2804583346005529,
+       "cpu": 0.247166,
+       "returnedAfter": false
+      },
+      {
+       "input": 22,
+       "drawable": 301,
+       "get": 32.98091666511027,
+       "left": 32.25616666895803,
+       "duration": 0.15787500160513446,
+       "cpu": 0.157834,
+       "returnedAfter": false
+      },
+      {
+       "input": 23,
+       "drawable": 301,
+       "get": 32.98091666511027,
+       "left": 13.109999999869615,
+       "duration": 0.13424999633571133,
+       "cpu": 0.13425,
+       "returnedAfter": false
+      },
+      {
+       "input": 25,
+       "drawable": 306,
+       "get": 33.02704166708281,
+       "left": 31.059333334269468,
+       "duration": 0.13624999701278284,
+       "cpu": 0.136291,
+       "returnedAfter": false
+      },
+      {
+       "input": 26,
+       "drawable": 306,
+       "get": 33.02704166708281,
+       "left": 14.898666668159422,
+       "duration": 0.11787500261561945,
+       "cpu": 0.117834,
+       "returnedAfter": false
+      },
+      {
+       "input": 28,
+       "drawable": 311,
+       "get": 32.98345833172789,
+       "left": 31.356999999843538,
+       "duration": 0.13479166955221444,
+       "cpu": 0.134791,
+       "returnedAfter": false
+      },
+      {
+       "input": 29,
+       "drawable": 311,
+       "get": 32.98345833172789,
+       "left": 15.007125002739485,
+       "duration": 0.12308333680266514,
+       "cpu": 0.123125,
+       "returnedAfter": false
+      },
+      {
+       "input": 31,
+       "drawable": 316,
+       "get": 32.929416665865574,
+       "left": 31.000333328847773,
+       "duration": 0.1395833314745687,
+       "cpu": 0.139583,
+       "returnedAfter": false
+      },
+      {
+       "input": 32,
+       "drawable": 316,
+       "get": 32.929416665865574,
+       "left": 14.595208333048504,
+       "duration": 0.12979166785953566,
+       "cpu": 0.129792,
+       "returnedAfter": false
+      },
+      {
+       "input": 33,
+       "drawable": 318,
+       "get": 15.739541668153834,
+       "left": 15.61641666921787,
+       "duration": 0.13116666377754882,
+       "cpu": 0.131083,
+       "returnedAfter": false
+      },
+      {
+       "input": 34,
+       "drawable": 321,
+       "get": 33.09208333666902,
+       "left": 32.592708339507226,
+       "duration": 0.14170833310345188,
+       "cpu": 0.141666,
+       "returnedAfter": false
+      },
+      {
+       "input": 35,
+       "drawable": 321,
+       "get": 33.09208333666902,
+       "left": 13.873708339815494,
+       "duration": 0.12629167031263933,
+       "cpu": 0.126292,
+       "returnedAfter": false
+      },
+      {
+       "input": 36,
+       "drawable": 323,
+       "get": 15.731541672721505,
+       "left": 14.81433333538007,
+       "duration": 0.1405000002705492,
+       "cpu": 0.1405,
+       "returnedAfter": false
+      },
+      {
+       "input": 37,
+       "drawable": 326,
+       "get": 33.06470833194908,
+       "left": 32.605208332824986,
+       "duration": 0.14999999984866008,
+       "cpu": 0.149958,
+       "returnedAfter": false
+      },
+      {
+       "input": 38,
+       "drawable": 326,
+       "get": 33.06470833194908,
+       "left": 14.009833328600507,
+       "duration": 0.12620833149412647,
+       "cpu": 0.126208,
+       "returnedAfter": false
+      },
+      {
+       "input": 39,
+       "drawable": 328,
+       "get": 15.719708331744187,
+       "left": 15.288583330402616,
+       "duration": 0.13541666703531519,
+       "cpu": 0.135416,
+       "returnedAfter": false
+      },
+      {
+       "input": 40,
+       "drawable": 331,
+       "get": 33.04691666562576,
+       "left": 32.97599999496015,
+       "duration": 0.13112500164425,
+       "cpu": 0.131166,
+       "returnedAfter": false
+      },
+      {
+       "input": 41,
+       "drawable": 331,
+       "get": 33.04691666562576,
+       "left": 14.126916663371958,
+       "duration": 0.12854166561737657,
+       "cpu": 0.1285,
+       "returnedAfter": false
+      },
+      {
+       "input": 42,
+       "drawable": 333,
+       "get": 15.651249996153638,
+       "left": 14.957916668208782,
+       "duration": 0.14758333418285474,
+       "cpu": 0.147541,
+       "returnedAfter": false
+      },
+      {
+       "input": 43,
+       "drawable": 336,
+       "get": 33.0443750062841,
+       "left": 32.66287500446197,
+       "duration": 0.14295833534561098,
+       "cpu": 0.142916,
+       "returnedAfter": false
+      },
+      {
+       "input": 44,
+       "drawable": 336,
+       "get": 33.0443750062841,
+       "left": 14.041750000615139,
+       "duration": 0.12474999675760046,
+       "cpu": 0.124791,
+       "returnedAfter": false
+      },
+      {
+       "input": 45,
+       "drawable": 338,
+       "get": 15.72416666749632,
+       "left": 14.808666666795034,
+       "duration": 0.13845833018422127,
+       "cpu": 0.138416,
+       "returnedAfter": false
+      },
+      {
+       "input": 46,
+       "drawable": 341,
+       "get": 33.04170833143871,
+       "left": 32.581541665422264,
+       "duration": 0.14054166240384802,
+       "cpu": 0.1405,
+       "returnedAfter": false
+      },
+      {
+       "input": 47,
+       "drawable": 341,
+       "get": 33.04170833143871,
+       "left": 13.858416663424578,
+       "duration": 0.12666666589211673,
+       "cpu": 0.126667,
+       "returnedAfter": false
+      },
+      {
+       "input": 48,
+       "drawable": 343,
+       "get": 15.695666668761987,
+       "left": 14.734124997630715,
+       "duration": 0.14491666661342606,
+       "cpu": 0.144917,
+       "returnedAfter": false
+      },
+      {
+       "input": 49,
+       "drawable": 346,
+       "get": 33.00808333005989,
+       "left": 32.55995833023917,
+       "duration": 0.1451666685170494,
+       "cpu": 0.145166,
+       "returnedAfter": false
+      },
+      {
+       "input": 50,
+       "drawable": 346,
+       "get": 33.00808333005989,
+       "left": 13.817749997542705,
+       "duration": 0.1304166653426364,
+       "cpu": 0.130458,
+       "returnedAfter": false
+      },
+      {
+       "input": 51,
+       "drawable": 348,
+       "get": 15.706500002124812,
+       "left": 14.639374996477272,
+       "duration": 0.1421249980921857,
+       "cpu": 0.142125,
+       "returnedAfter": false
+      },
+      {
+       "input": 52,
+       "drawable": 351,
+       "get": 33.075499995902646,
+       "left": 32.422500000393484,
+       "duration": 0.14420833758777007,
+       "cpu": 0.144208,
+       "returnedAfter": false
+      },
+      {
+       "input": 53,
+       "drawable": 351,
+       "get": 33.075499995902646,
+       "left": 13.60329166345764,
+       "duration": 0.12129166861996055,
+       "cpu": 0.121333,
+       "returnedAfter": false
+      },
+      {
+       "input": 54,
+       "drawable": 353,
+       "get": 15.701208336395212,
+       "left": 14.362708338012453,
+       "duration": 0.14404166722670197,
+       "cpu": 0.144,
+       "returnedAfter": false
+      },
+      {
+       "input": 55,
+       "drawable": 356,
+       "get": 33.00804166792659,
+       "left": 32.081000004836824,
+       "duration": 0.14220833691069856,
+       "cpu": 0.142125,
+       "returnedAfter": false
+      },
+      {
+       "input": 56,
+       "drawable": 356,
+       "get": 33.00804166792659,
+       "left": 15.709250001236796,
+       "duration": 0.12712500029010698,
+       "cpu": 0.127083,
+       "returnedAfter": false
+      },
+      {
+       "input": 57,
+       "drawable": 358,
+       "get": 15.750583334011026,
+       "left": 14.130291667243,
+       "duration": 0.13595833297586069,
+       "cpu": 0.135917,
+       "returnedAfter": false
+      },
+      {
+       "input": 58,
+       "drawable": 361,
+       "get": 32.95691666426137,
+       "left": 31.604791663994547,
+       "duration": 0.13691666390514,
+       "cpu": 0.136917,
+       "returnedAfter": false
+      },
+      {
+       "input": 59,
+       "drawable": 361,
+       "get": 32.95691666426137,
+       "left": 15.21570832846919,
+       "duration": 0.12145833170507103,
+       "cpu": 0.121459,
+       "returnedAfter": false
+      },
+      {
+       "input": 61,
+       "drawable": 366,
+       "get": 33.00295833469136,
+       "left": 32.58483333775075,
+       "duration": 0.14874999760650098,
+       "cpu": 0.14875,
+       "returnedAfter": false
+      },
+      {
+       "input": 62,
+       "drawable": 366,
+       "get": 33.00295833469136,
+       "left": 13.835625002684537,
+       "duration": 0.1259166674572043,
+       "cpu": 0.125917,
+       "returnedAfter": false
+      },
+      {
+       "input": 63,
+       "drawable": 368,
+       "get": 15.696458336606156,
+       "left": 14.62908333633095,
+       "duration": 0.1545000050100498,
+       "cpu": 0.1545,
+       "returnedAfter": false
+      },
+      {
+       "input": 64,
+       "drawable": 371,
+       "get": 33.08879167161649,
+       "left": 32.27758333378006,
+       "duration": 0.13804166519548744,
+       "cpu": 0.138042,
+       "returnedAfter": false
+      },
+      {
+       "input": 65,
+       "drawable": 371,
+       "get": 33.08879167161649,
+       "left": 15.698958333814517,
+       "duration": 0.13483333168551326,
+       "cpu": 0.134792,
+       "returnedAfter": false
+      },
+      {
+       "input": 66,
+       "drawable": 373,
+       "get": 15.669374995923135,
+       "left": 14.308749996416736,
+       "duration": 0.15054166578920558,
+       "cpu": 0.150542,
+       "returnedAfter": false
+      },
+      {
+       "input": 67,
+       "drawable": 376,
+       "get": 33.026541670551524,
+       "left": 31.77858333219774,
+       "duration": 0.14883332914905623,
+       "cpu": 0.148833,
+       "returnedAfter": false
+      },
+      {
+       "input": 68,
+       "drawable": 376,
+       "get": 33.026541670551524,
+       "left": 15.571541669487488,
+       "duration": 0.12616666936082765,
+       "cpu": 0.126167,
+       "returnedAfter": false
+      },
+      {
+       "input": 69,
+       "drawable": 378,
+       "get": 15.736208333692048,
+       "left": 14.189624998834915,
+       "duration": 0.13983333337819204,
+       "cpu": 0.139833,
+       "returnedAfter": false
+      },
+      {
+       "input": 70,
+       "drawable": 381,
+       "get": 33.02862499549519,
+       "left": 31.63620833220193,
+       "duration": 0.13675000082002953,
+       "cpu": 0.136708,
+       "returnedAfter": false
+      },
+      {
+       "input": 71,
+       "drawable": 381,
+       "get": 33.02862499549519,
+       "left": 15.613458330335561,
+       "duration": 0.13016667071497068,
+       "cpu": 0.130208,
+       "returnedAfter": false
+      },
+      {
+       "input": 72,
+       "drawable": 383,
+       "get": 15.686083337641321,
+       "left": 14.390416668902617,
+       "duration": 0.1442499997210689,
+       "cpu": 0.144209,
+       "returnedAfter": false
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "D1": {
+  "hash": "77d76bb6617baff67061ea4448ecb16397bd45987b89e8c0f5dfc68e707b9a2c",
+  "modes": [
+   {
+    "sight": {
+     "total": 24,
+     "after": 24,
+     "long": 24,
+     "longAfter": 24,
+     "events": [
+      {
+       "input": 6,
+       "drawable": 15,
+       "get": 16.862874996149912,
+       "left": 15.784166665980592,
+       "duration": 33.22633333300473,
+       "cpu": 0.422625,
+       "returnedAfter": true
+      },
+      {
+       "input": 9,
+       "drawable": 18,
+       "get": 16.91533332632389,
+       "left": 16.17466666357359,
+       "duration": 18.06241666781716,
+       "cpu": 0.584792,
+       "returnedAfter": true
+      },
+      {
+       "input": 16,
+       "drawable": 25,
+       "get": 16.897749999770895,
+       "left": 16.646000003675,
+       "duration": 17.575833335286006,
+       "cpu": 0.476417,
+       "returnedAfter": true
+      },
+      {
+       "input": 17,
+       "drawable": 28,
+       "get": 15.294750002794899,
+       "left": 15.070333334733732,
+       "duration": 15.913583330984693,
+       "cpu": 0.428042,
+       "returnedAfter": true
+      },
+      {
+       "input": 18,
+       "drawable": 30,
+       "get": 16.105958333355375,
+       "left": 15.86762499937322,
+       "duration": 33.29712499544257,
+       "cpu": 0.669708,
+       "returnedAfter": true
+      },
+      {
+       "input": 19,
+       "drawable": 34,
+       "get": 16.06083333172137,
+       "left": 13.493375001417007,
+       "duration": 14.431375006097369,
+       "cpu": 0.58125,
+       "returnedAfter": true
+      },
+      {
+       "input": 20,
+       "drawable": 36,
+       "get": 16.336083332134876,
+       "left": 16.086916664789896,
+       "duration": 17.26720832812134,
+       "cpu": 0.689875,
+       "returnedAfter": true
+      },
+      {
+       "input": 21,
+       "drawable": 38,
+       "get": 16.18587499979185,
+       "left": 15.906166663626209,
+       "duration": 17.468916659709066,
+       "cpu": 0.951292,
+       "returnedAfter": true
+      },
+      {
+       "input": 26,
+       "drawable": 40,
+       "get": 17.387833337124903,
+       "left": 14.575625005818438,
+       "duration": 15.97941666841507,
+       "cpu": 0.771042,
+       "returnedAfter": true
+      },
+      {
+       "input": 27,
+       "drawable": 43,
+       "get": 14.720541672431864,
+       "left": 14.032000006409362,
+       "duration": 34.42725000058999,
+       "cpu": 1.327917,
+       "returnedAfter": true
+      },
+      {
+       "input": 32,
+       "drawable": 46,
+       "get": 17.323125000984874,
+       "left": 9.29129166615894,
+       "duration": 10.967083333525807,
+       "cpu": 0.894208,
+       "returnedAfter": true
+      },
+      {
+       "input": 33,
+       "drawable": 48,
+       "get": 23.853624996263534,
+       "left": 23.479166666220408,
+       "duration": 34.66029166884255,
+       "cpu": 1.271833,
+       "returnedAfter": true
+      },
+      {
+       "input": 38,
+       "drawable": 51,
+       "get": 17.160666662675794,
+       "left": 10.076333332108334,
+       "duration": 28.122208335844334,
+       "cpu": 0.8875,
+       "returnedAfter": true
+      },
+      {
+       "input": 39,
+       "drawable": 54,
+       "get": 16.02512499812292,
+       "left": 15.623749997757841,
+       "duration": 18.257208335853647,
+       "cpu": 1.051875,
+       "returnedAfter": true
+      },
+      {
+       "input": 43,
+       "drawable": 57,
+       "get": 15.69625000411179,
+       "left": 15.32154167216504,
+       "duration": 86.12229167192709,
+       "cpu": 2.003167,
+       "returnedAfter": true
+      },
+      {
+       "input": 48,
+       "drawable": 63,
+       "get": 17.271625001740176,
+       "left": 2.4784166671452112,
+       "duration": 20.05516666395124,
+       "cpu": 0.732792,
+       "returnedAfter": true
+      },
+      {
+       "input": 49,
+       "drawable": 66,
+       "get": 8.341624998138286,
+       "left": 8.078708335233387,
+       "duration": 9.29737499973271,
+       "cpu": 0.760292,
+       "returnedAfter": true
+      },
+      {
+       "input": 50,
+       "drawable": 68,
+       "get": 16.684333328157663,
+       "left": 16.345916665159166,
+       "duration": 18.006666665314697,
+       "cpu": 1.058833,
+       "returnedAfter": true
+      },
+      {
+       "input": 56,
+       "drawable": 71,
+       "get": 15.847708338696975,
+       "left": 15.476458334887866,
+       "duration": 17.16524999937974,
+       "cpu": 0.881375,
+       "returnedAfter": true
+      },
+      {
+       "input": 57,
+       "drawable": 73,
+       "get": 15.929000001051463,
+       "left": 15.457708337635268,
+       "duration": 19.55804166937014,
+       "cpu": 1.234125,
+       "returnedAfter": true
+      },
+      {
+       "input": 62,
+       "drawable": 75,
+       "get": 17.3292916661012,
+       "left": 10.841124996659346,
+       "duration": 12.074083329935092,
+       "cpu": 0.6215,
+       "returnedAfter": true
+      },
+      {
+       "input": 63,
+       "drawable": 77,
+       "get": 16.13095833454281,
+       "left": 15.910250003798865,
+       "duration": 17.096083334763534,
+       "cpu": 0.667708,
+       "returnedAfter": true
+      },
+      {
+       "input": 64,
+       "drawable": 79,
+       "get": 15.968333333148621,
+       "left": 15.63449999957811,
+       "duration": 17.09366666909773,
+       "cpu": 0.915333,
+       "returnedAfter": true
+      },
+      {
+       "input": 67,
+       "drawable": 81,
+       "get": 17.3585416705464,
+       "left": 15.548166666121688,
+       "duration": 33.358333334035706,
+       "cpu": 0.882667,
+       "returnedAfter": true
+      }
+     ]
+    },
+    "cameraCommit": {
+     "total": 8,
+     "after": 8,
+     "long": 7,
+     "longAfter": 7,
+     "events": [
+      {
+       "input": 9,
+       "drawable": 19,
+       "get": 0.132208333525341,
+       "left": 0.13012500130571425,
+       "duration": 0.41849999979604036,
+       "cpu": 0.03475,
+       "returnedAfter": true
+      },
+      {
+       "input": 19,
+       "drawable": 35,
+       "get": 15.756458327814471,
+       "left": 15.754000000015367,
+       "duration": 16.120708336529788,
+       "cpu": 0.031833,
+       "returnedAfter": true
+      },
+      {
+       "input": 20,
+       "drawable": 37,
+       "get": 15.423791664943565,
+       "left": 15.42291666555684,
+       "duration": 15.830791664484423,
+       "cpu": 0.031,
+       "returnedAfter": true
+      },
+      {
+       "input": 32,
+       "drawable": 47,
+       "get": 14.861583331367001,
+       "left": 14.851250001811422,
+       "duration": 15.432666667038575,
+       "cpu": 0.059583,
+       "returnedAfter": true
+      },
+      {
+       "input": 38,
+       "drawable": 53,
+       "get": 15.452999999979511,
+       "left": 15.449041660758667,
+       "duration": 16.089791664853692,
+       "cpu": 0.063208,
+       "returnedAfter": true
+      },
+      {
+       "input": 56,
+       "drawable": 72,
+       "get": 14.96124999539461,
+       "left": 14.956458333472256,
+       "duration": 15.77154167171102,
+       "cpu": 0.185125,
+       "returnedAfter": true
+      },
+      {
+       "input": 62,
+       "drawable": 76,
+       "get": 15.512708334426861,
+       "left": 15.511708334088326,
+       "duration": 15.976499998942018,
+       "cpu": 0.04825,
+       "returnedAfter": true
+      },
+      {
+       "input": 67,
+       "drawable": 83,
+       "get": 15.393000001495238,
+       "left": 15.388791667646728,
+       "duration": 16.733999997086357,
+       "cpu": 0.084667,
+       "returnedAfter": true
+      }
+     ]
+    },
+    "matrix": {
+     "total": 2,
+     "after": 0,
+     "long": 2,
+     "longAfter": 0,
+     "events": [
+      {
+       "input": 32,
+       "drawable": 47,
+       "get": 14.861583331367001,
+       "left": 14.854000000923406,
+       "duration": 0.0015833356883376837,
+       "cpu": 0.001583,
+       "returnedAfter": false
+      },
+      {
+       "input": 56,
+       "drawable": 72,
+       "get": 14.96124999539461,
+       "left": 14.960124994104262,
+       "duration": 0.002124994352925569,
+       "cpu": 0.002083,
+       "returnedAfter": false
+      }
+     ]
+    },
+    "requestLiveTrajectoryPreview": {
+     "total": 24,
+     "after": 0,
+     "long": 24,
+     "longAfter": 0,
+     "events": [
+      {
+       "input": 6,
+       "drawable": 15,
+       "get": 16.862874996149912,
+       "left": 15.953875001287088,
+       "duration": 0.16575000336160883,
+       "cpu": 0.16575,
+       "returnedAfter": false
+      },
+      {
+       "input": 9,
+       "drawable": 18,
+       "get": 16.91533332632389,
+       "left": 16.32541666185716,
+       "duration": 0.14854166511213407,
+       "cpu": 0.135083,
+       "returnedAfter": false
+      },
+      {
+       "input": 16,
+       "drawable": 25,
+       "get": 16.897749999770895,
+       "left": 16.798708333226386,
+       "duration": 0.14766666572540998,
+       "cpu": 0.147667,
+       "returnedAfter": false
+      },
+      {
+       "input": 17,
+       "drawable": 28,
+       "get": 15.294750002794899,
+       "left": 15.205625000817236,
+       "duration": 0.13216666411608458,
+       "cpu": 0.132167,
+       "returnedAfter": false
+      },
+      {
+       "input": 18,
+       "drawable": 30,
+       "get": 16.105958333355375,
+       "left": 16.05737500358373,
+       "duration": 0.18683333473745733,
+       "cpu": 0.186833,
+       "returnedAfter": false
+      },
+      {
+       "input": 19,
+       "drawable": 34,
+       "get": 16.06083333172137,
+       "left": 13.732291663473006,
+       "duration": 0.23454166512237862,
+       "cpu": 0.2345,
+       "returnedAfter": false
+      },
+      {
+       "input": 20,
+       "drawable": 36,
+       "get": 16.336083332134876,
+       "left": 16.284291668853257,
+       "duration": 0.1937916676979512,
+       "cpu": 0.19375,
+       "returnedAfter": false
+      },
+      {
+       "input": 21,
+       "drawable": 38,
+       "get": 16.18587499979185,
+       "left": 16.159916667675134,
+       "duration": 0.2501666676835157,
+       "cpu": 0.250167,
+       "returnedAfter": false
+      },
+      {
+       "input": 26,
+       "drawable": 40,
+       "get": 17.387833337124903,
+       "left": 14.83208333957009,
+       "duration": 0.25312500656582415,
+       "cpu": 0.253167,
+       "returnedAfter": false
+      },
+      {
+       "input": 27,
+       "drawable": 43,
+       "get": 14.720541672431864,
+       "left": 14.506416671792977,
+       "duration": 0.4691666690632701,
+       "cpu": 0.453208,
+       "returnedAfter": false
+      },
+      {
+       "input": 32,
+       "drawable": 46,
+       "get": 17.323125000984874,
+       "left": 9.589791661710478,
+       "duration": 0.2943333311122842,
+       "cpu": 0.294333,
+       "returnedAfter": false
+      },
+      {
+       "input": 33,
+       "drawable": 48,
+       "get": 23.853624996263534,
+       "left": 23.779208328051027,
+       "duration": 0.29533333145081997,
+       "cpu": 0.295292,
+       "returnedAfter": false
+      },
+      {
+       "input": 38,
+       "drawable": 51,
+       "get": 17.160666662675794,
+       "left": 10.360291664255783,
+       "duration": 0.27962499734712765,
+       "cpu": 0.279584,
+       "returnedAfter": false
+      },
+      {
+       "input": 39,
+       "drawable": 54,
+       "get": 16.02512499812292,
+       "left": 15.986250000423752,
+       "duration": 0.35708333598449826,
+       "cpu": 0.357125,
+       "returnedAfter": false
+      },
+      {
+       "input": 43,
+       "drawable": 57,
+       "get": 15.69625000411179,
+       "left": 15.56854166847188,
+       "duration": 0.2417083305772394,
+       "cpu": 0.241708,
+       "returnedAfter": false
+      },
+      {
+       "input": 48,
+       "drawable": 63,
+       "get": 17.271625001740176,
+       "left": 2.793208339426201,
+       "duration": 0.3092500046477653,
+       "cpu": 0.309292,
+       "returnedAfter": false
+      },
+      {
+       "input": 49,
+       "drawable": 66,
+       "get": 8.341624998138286,
+       "left": 8.296958330902271,
+       "duration": 0.2149166612070985,
+       "cpu": 0.214916,
+       "returnedAfter": false
+      },
+      {
+       "input": 50,
+       "drawable": 68,
+       "get": 16.684333328157663,
+       "left": 16.635791667795274,
+       "duration": 0.2851250028470531,
+       "cpu": 0.285084,
+       "returnedAfter": false
+      },
+      {
+       "input": 56,
+       "drawable": 71,
+       "get": 15.847708338696975,
+       "left": 15.72837500134483,
+       "duration": 0.24662500072736293,
+       "cpu": 0.246625,
+       "returnedAfter": false
+      },
+      {
+       "input": 57,
+       "drawable": 73,
+       "get": 15.929000001051463,
+       "left": 15.815750004549045,
+       "duration": 0.3524999992805533,
+       "cpu": 0.352542,
+       "returnedAfter": false
+      },
+      {
+       "input": 62,
+       "drawable": 75,
+       "get": 17.3292916661012,
+       "left": 11.097374997916631,
+       "duration": 0.2519583358662203,
+       "cpu": 0.251958,
+       "returnedAfter": false
+      },
+      {
+       "input": 63,
+       "drawable": 77,
+       "get": 16.13095833454281,
+       "left": 16.11245833191788,
+       "duration": 0.19949999841628596,
+       "cpu": 0.199417,
+       "returnedAfter": false
+      },
+      {
+       "input": 64,
+       "drawable": 79,
+       "get": 15.968333333148621,
+       "left": 15.889416667050682,
+       "duration": 0.2509166661184281,
+       "cpu": 0.250875,
+       "returnedAfter": false
+      },
+      {
+       "input": 67,
+       "drawable": 81,
+       "get": 17.3585416705464,
+       "left": 15.791583333339076,
+       "duration": 0.23945832799654454,
+       "cpu": 0.239542,
+       "returnedAfter": false
+      }
+     ]
+    }
+   },
+   {
+    "sight": {
+     "total": 0,
+     "after": 0,
+     "long": 0,
+     "longAfter": 0,
+     "events": []
+    },
+    "cameraCommit": {
+     "total": 53,
+     "after": 53,
+     "long": 53,
+     "longAfter": 53,
+     "events": [
+      {
+       "input": 5,
+       "drawable": 168,
+       "get": 28.10204166598851,
+       "left": 12.095666665118188,
+       "duration": 13.519666666979901,
+       "cpu": 0.081291,
+       "returnedAfter": true
+      },
+      {
+       "input": 7,
+       "drawable": 169,
+       "get": 13.803916663164273,
+       "left": 6.965541666431818,
+       "duration": 7.4377083365106955,
+       "cpu": 0.049792,
+       "returnedAfter": true
+      },
+      {
+       "input": 10,
+       "drawable": 172,
+       "get": 17.648541666858364,
+       "left": 14.52854166564066,
+       "duration": 14.85908333415864,
+       "cpu": 0.025625,
+       "returnedAfter": true
+      },
+      {
+       "input": 11,
+       "drawable": 174,
+       "get": 15.992291664588265,
+       "left": 15.743083327834029,
+       "duration": 16.319291666150093,
+       "cpu": 0.065417,
+       "returnedAfter": true
+      },
+      {
+       "input": 12,
+       "drawable": 175,
+       "get": 16.098583335406147,
+       "left": 8.047791670833249,
+       "duration": 8.489625004585832,
+       "cpu": 0.026208,
+       "returnedAfter": true
+      },
+      {
+       "input": 13,
+       "drawable": 176,
+       "get": 16.218249998928513,
+       "left": 15.977958333678544,
+       "duration": 16.301833333272953,
+       "cpu": 0.019167,
+       "returnedAfter": true
+      },
+      {
+       "input": 14,
+       "drawable": 177,
+       "get": 16.22391666751355,
+       "left": 16.054791667556856,
+       "duration": 16.41058333188994,
+       "cpu": 0.02175,
+       "returnedAfter": true
+      },
+      {
+       "input": 15,
+       "drawable": 178,
+       "get": 16.360708337742835,
+       "left": 16.139583334734198,
+       "duration": 16.473916664835997,
+       "cpu": 0.019625,
+       "returnedAfter": true
+      },
+      {
+       "input": 16,
+       "drawable": 180,
+       "get": 16.080083332781214,
+       "left": 15.796791667526122,
+       "duration": 16.473666662932374,
+       "cpu": 0.102708,
+       "returnedAfter": true
+      },
+      {
+       "input": 17,
+       "drawable": 181,
+       "get": 15.990666666766629,
+       "left": 15.729874998214655,
+       "duration": 16.229125001700595,
+       "cpu": 0.036708,
+       "returnedAfter": true
+      },
+      {
+       "input": 18,
+       "drawable": 183,
+       "get": 15.935166666167788,
+       "left": 13.626541665871628,
+       "duration": 14.068666670937091,
+       "cpu": 0.040375,
+       "returnedAfter": true
+      },
+      {
+       "input": 19,
+       "drawable": 184,
+       "get": 23.59062500181608,
+       "left": 23.300041670154314,
+       "duration": 23.77133333357051,
+       "cpu": 0.033792,
+       "returnedAfter": true
+      },
+      {
+       "input": 20,
+       "drawable": 185,
+       "get": 8.79483333119424,
+       "left": 8.524374999979045,
+       "duration": 8.967708330601454,
+       "cpu": 0.033375,
+       "returnedAfter": true
+      },
+      {
+       "input": 21,
+       "drawable": 186,
+       "get": 16.317666668328457,
+       "left": 16.04712499829475,
+       "duration": 16.54562499606982,
+       "cpu": 0.036209,
+       "returnedAfter": true
+      },
+      {
+       "input": 22,
+       "drawable": 187,
+       "get": 16.07904167030938,
+       "left": 15.728041667898651,
+       "duration": 16.258541669230908,
+       "cpu": 0.034916,
+       "returnedAfter": true
+      },
+      {
+       "input": 23,
+       "drawable": 188,
+       "get": 16.392124998674262,
+       "left": 5.5831666686572134,
+       "duration": 6.1621666682185605,
+       "cpu": 0.046875,
+       "returnedAfter": true
+      },
+      {
+       "input": 24,
+       "drawable": 189,
+       "get": 15.658708332921378,
+       "left": 15.35570833220845,
+       "duration": 15.87091666442575,
+       "cpu": 0.03725,
+       "returnedAfter": true
+      },
+      {
+       "input": 25,
+       "drawable": 191,
+       "get": 15.698041665018536,
+       "left": 15.282499996828847,
+       "duration": 17.145708334282972,
+       "cpu": 0.250208,
+       "returnedAfter": true
+      },
+      {
+       "input": 30,
+       "drawable": 193,
+       "get": 17.344291663903277,
+       "left": 17.226874995685648,
+       "duration": 17.948583328688983,
+       "cpu": 0.027417,
+       "returnedAfter": true
+      },
+      {
+       "input": 31,
+       "drawable": 194,
+       "get": 16.046874996391125,
+       "left": 15.825166665308643,
+       "duration": 16.368833334126975,
+       "cpu": 0.0375,
+       "returnedAfter": true
+      },
+      {
+       "input": 32,
+       "drawable": 195,
+       "get": 15.730583334516268,
+       "left": 15.393416666483972,
+       "duration": 16.00962500378955,
+       "cpu": 0.044583,
+       "returnedAfter": true
+      },
+      {
+       "input": 33,
+       "drawable": 197,
+       "get": 15.66554166493006,
+       "left": 15.163583331741393,
+       "duration": 17.50658333185129,
+       "cpu": 0.277834,
+       "returnedAfter": true
+      },
+      {
+       "input": 35,
+       "drawable": 199,
+       "get": 25.350750001962297,
+       "left": 24.88137500040466,
+       "duration": 25.784124998608604,
+       "cpu": 0.064416,
+       "returnedAfter": true
+      },
+      {
+       "input": 39,
+       "drawable": 201,
+       "get": 17.1343333349796,
+       "left": 10.56816666823579,
+       "duration": 11.11129166383762,
+       "cpu": 0.037333,
+       "returnedAfter": true
+      },
+      {
+       "input": 40,
+       "drawable": 202,
+       "get": 16.081000001577195,
+       "left": 15.799416665686294,
+       "duration": 16.304916665831115,
+       "cpu": 0.035542,
+       "returnedAfter": true
+      },
+      {
+       "input": 41,
+       "drawable": 204,
+       "get": 15.809375006938353,
+       "left": 15.459916670806706,
+       "duration": 16.25525000417838,
+       "cpu": 0.090958,
+       "returnedAfter": true
+      },
+      {
+       "input": 42,
+       "drawable": 205,
+       "get": 15.848041672143154,
+       "left": 15.515291670453735,
+       "duration": 16.100208333227783,
+       "cpu": 0.032167,
+       "returnedAfter": true
+      },
+      {
+       "input": 43,
+       "drawable": 206,
+       "get": 16.05191666749306,
+       "left": 15.657000003557187,
+       "duration": 16.176416669622995,
+       "cpu": 0.08675,
+       "returnedAfter": true
+      },
+      {
+       "input": 44,
+       "drawable": 207,
+       "get": 16.230249995714985,
+       "left": 15.896375000011176,
+       "duration": 16.344333336746786,
+       "cpu": 0.025209,
+       "returnedAfter": true
+      },
+      {
+       "input": 45,
+       "drawable": 208,
+       "get": 16.03791666275356,
+       "left": 15.786958334501833,
+       "duration": 16.34720833681058,
+       "cpu": 0.03925,
+       "returnedAfter": true
+      },
+      {
+       "input": 46,
+       "drawable": 209,
+       "get": 16.065583338786382,
+       "left": 5.9395833377493545,
+       "duration": 6.510708335554227,
+       "cpu": 0.033208,
+       "returnedAfter": true
+      },
+      {
+       "input": 47,
+       "drawable": 211,
+       "get": 15.952624999044929,
+       "left": 15.594416661770083,
+       "duration": 16.44470832980005,
+       "cpu": 0.130458,
+       "returnedAfter": true
+      },
+      {
+       "input": 48,
+       "drawable": 212,
+       "get": 15.788124997925479,
+       "left": 15.417041664477438,
+       "duration": 15.979499999957625,
+       "cpu": 0.033667,
+       "returnedAfter": true
+      },
+      {
+       "input": 49,
+       "drawable": 213,
+       "get": 16.084291666629724,
+       "left": 4.239541667629965,
+       "duration": 4.834874998778105,
+       "cpu": 0.044375,
+       "returnedAfter": true
+      },
+      {
+       "input": 50,
+       "drawable": 214,
+       "get": 24.183999994420446,
+       "left": 23.832541664887685,
+       "duration": 24.200250001740642,
+       "cpu": 0.022083,
+       "returnedAfter": true
+      },
+      {
+       "input": 51,
+       "drawable": 215,
+       "get": 8.085916670097504,
+       "left": 7.868541666539386,
+       "duration": 8.227124999393709,
+       "cpu": 0.022125,
+       "returnedAfter": true
+      },
+      {
+       "input": 52,
+       "drawable": 216,
+       "get": 16.315208333253395,
+       "left": 16.075041668955237,
+       "duration": 16.457124998851214,
+       "cpu": 0.0225,
+       "returnedAfter": true
+      },
+      {
+       "input": 53,
+       "drawable": 217,
+       "get": 16.147000002092682,
+       "left": 6.935041667020414,
+       "duration": 7.374208333203569,
+       "cpu": 0.027417,
+       "returnedAfter": true
+      },
+      {
+       "input": 54,
+       "drawable": 218,
+       "get": 16.33291666803416,
+       "left": 16.097250001621433,
+       "duration": 16.513999995368067,
+       "cpu": 0.0235,
+       "returnedAfter": true
+      },
+      {
+       "input": 55,
+       "drawable": 220,
+       "get": 16.04570833296748,
+       "left": 15.703749995736871,
+       "duration": 16.582666663452983,
+       "cpu": 0.13475,
+       "returnedAfter": true
+      },
+      {
+       "input": 56,
+       "drawable": 221,
+       "get": 15.663749996747356,
+       "left": 15.273999997589272,
+       "duration": 15.950749999319669,
+       "cpu": 0.035458,
+       "returnedAfter": true
+      },
+      {
+       "input": 57,
+       "drawable": 222,
+       "get": 16.073208338639233,
+       "left": 15.54454166762298,
+       "duration": 17.402208330167923,
+       "cpu": 0.083292,
+       "returnedAfter": true
+      },
+      {
+       "input": 62,
+       "drawable": 224,
+       "get": 17.278166669711936,
+       "left": 15.044749998196494,
+       "duration": 15.87199999630684,
+       "cpu": 0.042166,
+       "returnedAfter": true
+      },
+      {
+       "input": 63,
+       "drawable": 225,
+       "get": 15.64275000419002,
+       "left": 15.34712500142632,
+       "duration": 15.889666668954305,
+       "cpu": 0.035333,
+       "returnedAfter": true
+      },
+      {
+       "input": 64,
+       "drawable": 227,
+       "get": 15.77341667143628,
+       "left": 15.403833334858064,
+       "duration": 16.21300000260817,
+       "cpu": 0.12975,
+       "returnedAfter": true
+      },
+      {
+       "input": 65,
+       "drawable": 228,
+       "get": 23.76466666464694,
+       "left": 23.441416669811588,
+       "duration": 24.00879166816594,
+       "cpu": 0.031583,
+       "returnedAfter": true
+      },
+      {
+       "input": 66,
+       "drawable": 230,
+       "get": 16.16374999866821,
+       "left": 12.941958331794012,
+       "duration": 13.333083334146068,
+       "cpu": 0.044875,
+       "returnedAfter": true
+      },
+      {
+       "input": 67,
+       "drawable": 231,
+       "get": 16.321458337188233,
+       "left": 16.074291670520324,
+       "duration": 16.589500002737623,
+       "cpu": 0.036792,
+       "returnedAfter": true
+      },
+      {
+       "input": 68,
+       "drawable": 232,
+       "get": 16.01699999446282,
+       "left": 15.730958330095746,
+       "duration": 16.190458336495794,
+       "cpu": 0.026042,
+       "returnedAfter": true
+      },
+      {
+       "input": 69,
+       "drawable": 233,
+       "get": 16.14029167103581,
+       "left": 15.877041667408776,
+       "duration": 16.389124997658655,
+       "cpu": 0.029667,
+       "returnedAfter": true
+      },
+      {
+       "input": 70,
+       "drawable": 235,
+       "get": 15.606041670253035,
+       "left": 15.196250002190936,
+       "duration": 16.08154166751774,
+       "cpu": 0.103458,
+       "returnedAfter": true
+      },
+      {
+       "input": 71,
+       "drawable": 236,
+       "get": 15.703208329796325,
+       "left": 15.358083328465,
+       "duration": 16.03366666677175,
+       "cpu": 0.038208,
+       "returnedAfter": true
+      },
+      {
+       "input": 72,
+       "drawable": 237,
+       "get": 16.071958336397074,
+       "left": 15.628916669811588,
+       "duration": 17.35762500175042,
+       "cpu": 0.093958,
+       "returnedAfter": true
+      }
+     ]
+    },
+    "matrix": {
+     "total": 53,
+     "after": 0,
+     "long": 53,
+     "longAfter": 0,
+     "events": [
+      {
+       "input": 5,
+       "drawable": 168,
+       "get": 28.10204166598851,
+       "left": 12.097166661988012,
+       "duration": 0.0009166687959805131,
+       "cpu": 0.000917,
+       "returnedAfter": false
+      },
+      {
+       "input": 7,
+       "drawable": 169,
+       "get": 13.803916663164273,
+       "left": 6.966958331759088,
+       "duration": 0.0008333372534252703,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 10,
+       "drawable": 172,
+       "get": 17.648541666858364,
+       "left": 14.532958331983536,
+       "duration": 0.0037083373172208667,
+       "cpu": 0.003666,
+       "returnedAfter": false
+      },
+      {
+       "input": 11,
+       "drawable": 174,
+       "get": 15.992291664588265,
+       "left": 15.74491666542599,
+       "duration": 0.0010833391570486128,
+       "cpu": 0.001125,
+       "returnedAfter": false
+      },
+      {
+       "input": 12,
+       "drawable": 175,
+       "get": 16.098583335406147,
+       "left": 8.049374999245629,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 13,
+       "drawable": 176,
+       "get": 16.218249998928513,
+       "left": 15.979750001861248,
+       "duration": 0.0010833318810909986,
+       "cpu": 0.001084,
+       "returnedAfter": false
+      },
+      {
+       "input": 14,
+       "drawable": 177,
+       "get": 16.22391666751355,
+       "left": 16.05629166442668,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 15,
+       "drawable": 178,
+       "get": 16.360708337742835,
+       "left": 16.14112500101328,
+       "duration": 0.0008749993867240846,
+       "cpu": 0.000875,
+       "returnedAfter": false
+      },
+      {
+       "input": 16,
+       "drawable": 180,
+       "get": 16.080083332781214,
+       "left": 15.798750006069895,
+       "duration": 0.0010416697477921844,
+       "cpu": 0.001042,
+       "returnedAfter": false
+      },
+      {
+       "input": 17,
+       "drawable": 181,
+       "get": 15.990666666766629,
+       "left": 15.731749997939914,
+       "duration": 0.0011250012903474271,
+       "cpu": 0.001125,
+       "returnedAfter": false
+      },
+      {
+       "input": 18,
+       "drawable": 183,
+       "get": 15.935166666167788,
+       "left": 13.632499998493586,
+       "duration": 0.00120833283290267,
+       "cpu": 0.00125,
+       "returnedAfter": false
+      },
+      {
+       "input": 19,
+       "drawable": 184,
+       "get": 23.59062500181608,
+       "left": 23.302333334868308,
+       "duration": 0.0012916643754579127,
+       "cpu": 0.001291,
+       "returnedAfter": false
+      },
+      {
+       "input": 20,
+       "drawable": 185,
+       "get": 8.79483333119424,
+       "left": 8.52633333124686,
+       "duration": 0.0011666634236462414,
+       "cpu": 0.001167,
+       "returnedAfter": false
+      },
+      {
+       "input": 21,
+       "drawable": 186,
+       "get": 16.317666668328457,
+       "left": 16.04924999992363,
+       "duration": 0.0012916643754579127,
+       "cpu": 0.00125,
+       "returnedAfter": false
+      },
+      {
+       "input": 22,
+       "drawable": 187,
+       "get": 16.07904167030938,
+       "left": 15.73070833546808,
+       "duration": 0.0016250050975941122,
+       "cpu": 0.001625,
+       "returnedAfter": false
+      },
+      {
+       "input": 23,
+       "drawable": 188,
+       "get": 16.392124998674262,
+       "left": 5.585666665865574,
+       "duration": 0.0014583347365260124,
+       "cpu": 0.001459,
+       "returnedAfter": false
+      },
+      {
+       "input": 24,
+       "drawable": 189,
+       "get": 15.658708332921378,
+       "left": 15.358166667283513,
+       "duration": 0.0013750031939707696,
+       "cpu": 0.001375,
+       "returnedAfter": false
+      },
+      {
+       "input": 25,
+       "drawable": 191,
+       "get": 15.698041665018536,
+       "left": 15.28558332938701,
+       "duration": 0.0018749997252598405,
+       "cpu": 0.001875,
+       "returnedAfter": false
+      },
+      {
+       "input": 30,
+       "drawable": 193,
+       "get": 17.344291663903277,
+       "left": 17.22887499636272,
+       "duration": 0.0010416624718345702,
+       "cpu": 0.001041,
+       "returnedAfter": false
+      },
+      {
+       "input": 31,
+       "drawable": 194,
+       "get": 16.046874996391125,
+       "left": 15.82708333444316,
+       "duration": 0.0010833318810909986,
+       "cpu": 0.001041,
+       "returnedAfter": false
+      },
+      {
+       "input": 32,
+       "drawable": 195,
+       "get": 15.730583334516268,
+       "left": 15.395666669064667,
+       "duration": 0.0013333337847143412,
+       "cpu": 0.001291,
+       "returnedAfter": false
+      },
+      {
+       "input": 33,
+       "drawable": 197,
+       "get": 15.66554166493006,
+       "left": 15.166375000262633,
+       "duration": 0.0016250050975941122,
+       "cpu": 0.001666,
+       "returnedAfter": false
+      },
+      {
+       "input": 35,
+       "drawable": 199,
+       "get": 25.350750001962297,
+       "left": 24.883916667022277,
+       "duration": 0.001416665327269584,
+       "cpu": 0.001417,
+       "returnedAfter": false
+      },
+      {
+       "input": 39,
+       "drawable": 201,
+       "get": 17.1343333349796,
+       "left": 10.570541671768297,
+       "duration": 0.0013333337847143412,
+       "cpu": 0.001333,
+       "returnedAfter": false
+      },
+      {
+       "input": 40,
+       "drawable": 202,
+       "get": 16.081000001577195,
+       "left": 15.801458335772622,
+       "duration": 0.0011250012903474271,
+       "cpu": 0.001125,
+       "returnedAfter": false
+      },
+      {
+       "input": 41,
+       "drawable": 204,
+       "get": 15.809375006938353,
+       "left": 15.46204167243559,
+       "duration": 0.00120833283290267,
+       "cpu": 0.00125,
+       "returnedAfter": false
+      },
+      {
+       "input": 42,
+       "drawable": 205,
+       "get": 15.848041672143154,
+       "left": 15.517916668613907,
+       "duration": 0.001416665327269584,
+       "cpu": 0.001417,
+       "returnedAfter": false
+      },
+      {
+       "input": 43,
+       "drawable": 206,
+       "get": 16.05191666749306,
+       "left": 15.659625001717359,
+       "duration": 0.0014583347365260124,
+       "cpu": 0.001459,
+       "returnedAfter": false
+      },
+      {
+       "input": 44,
+       "drawable": 207,
+       "get": 16.230249995714985,
+       "left": 15.898541663773358,
+       "duration": 0.0011666634236462414,
+       "cpu": 0.001208,
+       "returnedAfter": false
+      },
+      {
+       "input": 45,
+       "drawable": 208,
+       "get": 16.03791666275356,
+       "left": 15.78874999540858,
+       "duration": 0.0009583309292793274,
+       "cpu": 0.001,
+       "returnedAfter": false
+      },
+      {
+       "input": 46,
+       "drawable": 209,
+       "get": 16.065583338786382,
+       "left": 5.941916671872605,
+       "duration": 0.001416665327269584,
+       "cpu": 0.001416,
+       "returnedAfter": false
+      },
+      {
+       "input": 47,
+       "drawable": 211,
+       "get": 15.952624999044929,
+       "left": 15.59679166530259,
+       "duration": 0.0013333337847143412,
+       "cpu": 0.001375,
+       "returnedAfter": false
+      },
+      {
+       "input": 48,
+       "drawable": 212,
+       "get": 15.788124997925479,
+       "left": 15.419916664541233,
+       "duration": 0.0014583347365260124,
+       "cpu": 0.0015,
+       "returnedAfter": false
+      },
+      {
+       "input": 49,
+       "drawable": 213,
+       "get": 16.084291666629724,
+       "left": 4.242041664838325,
+       "duration": 0.0014583274605683982,
+       "cpu": 0.001459,
+       "returnedAfter": false
+      },
+      {
+       "input": 50,
+       "drawable": 214,
+       "get": 24.183999994420446,
+       "left": 23.834874999010935,
+       "duration": 0.0012500022421590984,
+       "cpu": 0.00125,
+       "returnedAfter": false
+      },
+      {
+       "input": 51,
+       "drawable": 215,
+       "get": 8.085916670097504,
+       "left": 7.87016667163698,
+       "duration": 0.0009583382052369416,
+       "cpu": 0.000958,
+       "returnedAfter": false
+      },
+      {
+       "input": 52,
+       "drawable": 216,
+       "get": 16.315208333253395,
+       "left": 16.07687499927124,
+       "duration": 0.0011666634236462414,
+       "cpu": 0.001208,
+       "returnedAfter": false
+      },
+      {
+       "input": 53,
+       "drawable": 217,
+       "get": 16.147000002092682,
+       "left": 6.936999998288229,
+       "duration": 0.0011250012903474271,
+       "cpu": 0.001125,
+       "returnedAfter": false
+      },
+      {
+       "input": 54,
+       "drawable": 218,
+       "get": 16.33291666803416,
+       "left": 16.099083339213394,
+       "duration": 0.0010833391570486128,
+       "cpu": 0.001041,
+       "returnedAfter": false
+      },
+      {
+       "input": 55,
+       "drawable": 220,
+       "get": 16.04570833296748,
+       "left": 15.706124999269377,
+       "duration": 0.0013333337847143412,
+       "cpu": 0.001375,
+       "returnedAfter": false
+      },
+      {
+       "input": 56,
+       "drawable": 221,
+       "get": 15.663749996747356,
+       "left": 15.2766666651587,
+       "duration": 0.0015416662790812552,
+       "cpu": 0.0015,
+       "returnedAfter": false
+      },
+      {
+       "input": 57,
+       "drawable": 222,
+       "get": 16.073208338639233,
+       "left": 15.547666669590399,
+       "duration": 0.0017499987734481692,
+       "cpu": 0.001708,
+       "returnedAfter": false
+      },
+      {
+       "input": 62,
+       "drawable": 224,
+       "get": 17.278166669711936,
+       "left": 15.051958333060611,
+       "duration": 0.0012916643754579127,
+       "cpu": 0.001292,
+       "returnedAfter": false
+      },
+      {
+       "input": 63,
+       "drawable": 225,
+       "get": 15.64275000419002,
+       "left": 15.349416666140314,
+       "duration": 0.0012916643754579127,
+       "cpu": 0.001292,
+       "returnedAfter": false
+      },
+      {
+       "input": 64,
+       "drawable": 227,
+       "get": 15.77341667143628,
+       "left": 15.406291669933125,
+       "duration": 0.0014583347365260124,
+       "cpu": 0.001375,
+       "returnedAfter": false
+      },
+      {
+       "input": 65,
+       "drawable": 228,
+       "get": 23.76466666464694,
+       "left": 23.44358333357377,
+       "duration": 0.0012500022421590984,
+       "cpu": 0.00125,
+       "returnedAfter": false
+      },
+      {
+       "input": 66,
+       "drawable": 230,
+       "get": 16.16374999866821,
+       "left": 12.944583329954185,
+       "duration": 0.0014583347365260124,
+       "cpu": 0.001458,
+       "returnedAfter": false
+      },
+      {
+       "input": 67,
+       "drawable": 231,
+       "get": 16.321458337188233,
+       "left": 16.07608333870303,
+       "duration": 0.0009583382052369416,
+       "cpu": 0.000959,
+       "returnedAfter": false
+      },
+      {
+       "input": 68,
+       "drawable": 232,
+       "get": 16.01699999446282,
+       "left": 15.733041662315372,
+       "duration": 0.0010833318810909986,
+       "cpu": 0.001083,
+       "returnedAfter": false
+      },
+      {
+       "input": 69,
+       "drawable": 233,
+       "get": 16.14029167103581,
+       "left": 15.879250000580214,
+       "duration": 0.001124994014389813,
+       "cpu": 0.001125,
+       "returnedAfter": false
+      },
+      {
+       "input": 70,
+       "drawable": 235,
+       "get": 15.606041670253035,
+       "left": 15.19900000130292,
+       "duration": 0.0015833356883376837,
+       "cpu": 0.001583,
+       "returnedAfter": false
+      },
+      {
+       "input": 71,
+       "drawable": 236,
+       "get": 15.703208329796325,
+       "left": 15.360958328528795,
+       "duration": 0.0017083293641917408,
+       "cpu": 0.001667,
+       "returnedAfter": false
+      },
+      {
+       "input": 72,
+       "drawable": 237,
+       "get": 16.071958336397074,
+       "left": 15.632375005225185,
+       "duration": 0.001916669134516269,
+       "cpu": 0.001916,
+       "returnedAfter": false
+      }
+     ]
+    },
+    "requestLiveTrajectoryPreview": {
+     "total": 54,
+     "after": 2,
+     "long": 52,
+     "longAfter": 0,
+     "events": [
+      {
+       "input": 5,
+       "drawable": 168,
+       "get": 28.10204166598851,
+       "left": 12.271583327674307,
+       "duration": 0.16908333054743707,
+       "cpu": 0.169083,
+       "returnedAfter": false
+      },
+      {
+       "input": 7,
+       "drawable": 169,
+       "get": 13.803916663164273,
+       "left": 7.106583332642913,
+       "duration": 0.13529166608350351,
+       "cpu": 0.135333,
+       "returnedAfter": false
+      },
+      {
+       "input": 10,
+       "drawable": 172,
+       "get": 17.648541666858364,
+       "left": 14.691291667986661,
+       "duration": 0.15158333553699777,
+       "cpu": 0.151584,
+       "returnedAfter": false
+      },
+      {
+       "input": 11,
+       "drawable": 174,
+       "get": 15.992291664588265,
+       "left": 15.916208329144865,
+       "duration": 0.16529166896361858,
+       "cpu": 0.165292,
+       "returnedAfter": false
+      },
+      {
+       "input": 12,
+       "drawable": 175,
+       "get": 16.098583335406147,
+       "left": 8.217666669224855,
+       "duration": 0.16304166638292372,
+       "cpu": 0.163042,
+       "returnedAfter": false
+      },
+      {
+       "input": 13,
+       "drawable": 176,
+       "get": 16.218249998928513,
+       "left": 16.157750003912952,
+       "duration": 0.1725416659610346,
+       "cpu": 0.1725,
+       "returnedAfter": false
+      },
+      {
+       "input": 14,
+       "drawable": 177,
+       "get": 16.22391666751355,
+       "left": 16.202333332330454,
+       "duration": 0.14233333058655262,
+       "cpu": 0.142334,
+       "returnedAfter": false
+      },
+      {
+       "input": 15,
+       "drawable": 178,
+       "get": 16.360708337742835,
+       "left": 16.303041666105855,
+       "duration": 0.15745832934044302,
+       "cpu": 0.157458,
+       "returnedAfter": false
+      },
+      {
+       "input": 16,
+       "drawable": 180,
+       "get": 16.080083332781214,
+       "left": 15.991166670573875,
+       "duration": 0.18708333664108068,
+       "cpu": 0.187125,
+       "returnedAfter": false
+      },
+      {
+       "input": 17,
+       "drawable": 181,
+       "get": 15.990666666766629,
+       "left": 15.96350000181701,
+       "duration": 0.22700000408804044,
+       "cpu": 0.227041,
+       "returnedAfter": false
+      },
+      {
+       "input": 18,
+       "drawable": 183,
+       "get": 15.935166666167788,
+       "left": 13.856999998097308,
+       "duration": 0.21800000104121864,
+       "cpu": 0.218,
+       "returnedAfter": false
+      },
+      {
+       "input": 19,
+       "drawable": 184,
+       "get": 23.59062500181608,
+       "left": 23.54037500481354,
+       "duration": 0.23245834017870948,
+       "cpu": 0.232458,
+       "returnedAfter": false
+      },
+      {
+       "input": 20,
+       "drawable": 185,
+       "get": 8.79483333119424,
+       "left": 8.751541667152196,
+       "duration": 0.21962499886285514,
+       "cpu": 0.219583,
+       "returnedAfter": false
+      },
+      {
+       "input": 21,
+       "drawable": 186,
+       "get": 16.317666668328457,
+       "left": 16.259041665762197,
+       "duration": 0.20483333355514333,
+       "cpu": 0.204792,
+       "returnedAfter": false
+      },
+      {
+       "input": 22,
+       "drawable": 187,
+       "get": 16.07904167030938,
+       "left": 15.994125002180226,
+       "duration": 0.2575416656327434,
+       "cpu": 0.257542,
+       "returnedAfter": false
+      },
+      {
+       "input": 23,
+       "drawable": 188,
+       "get": 16.392124998674262,
+       "left": 5.815875003463589,
+       "duration": 0.22337500558933243,
+       "cpu": 0.223417,
+       "returnedAfter": false
+      },
+      {
+       "input": 24,
+       "drawable": 189,
+       "get": 15.658708332921378,
+       "left": 15.599250000377651,
+       "duration": 0.23516666988143697,
+       "cpu": 0.235208,
+       "returnedAfter": false
+      },
+      {
+       "input": 25,
+       "drawable": 191,
+       "get": 15.698041665018536,
+       "left": 15.575166660710238,
+       "duration": 0.28183333051856607,
+       "cpu": 0.281792,
+       "returnedAfter": false
+      },
+      {
+       "input": 26,
+       "drawable": 192,
+       "get": 0.24287499400088564,
+       "left": 0.1497083285357803,
+       "duration": 0.4322916647652164,
+       "cpu": 0.402584,
+       "returnedAfter": true
+      },
+      {
+       "input": 31,
+       "drawable": 194,
+       "get": 16.046874996391125,
+       "left": 16.040624999732245,
+       "duration": 0.20866666454821825,
+       "cpu": 0.208625,
+       "returnedAfter": false
+      },
+      {
+       "input": 32,
+       "drawable": 195,
+       "get": 15.730583334516268,
+       "left": 15.63920832995791,
+       "duration": 0.23766666708979756,
+       "cpu": 0.237667,
+       "returnedAfter": false
+      },
+      {
+       "input": 33,
+       "drawable": 197,
+       "get": 15.66554166493006,
+       "left": 15.513291662500706,
+       "duration": 0.3406249961699359,
+       "cpu": 0.340583,
+       "returnedAfter": false
+      },
+      {
+       "input": 35,
+       "drawable": 199,
+       "get": 25.350750001962297,
+       "left": 25.149041670374572,
+       "duration": 0.2562916706665419,
+       "cpu": 0.25625,
+       "returnedAfter": false
+      },
+      {
+       "input": 39,
+       "drawable": 201,
+       "get": 17.1343333349796,
+       "left": 10.82545833196491,
+       "duration": 0.24858333199517801,
+       "cpu": 0.248583,
+       "returnedAfter": false
+      },
+      {
+       "input": 40,
+       "drawable": 202,
+       "get": 16.081000001577195,
+       "left": 16.018624999560416,
+       "duration": 0.21191666746744886,
+       "cpu": 0.211875,
+       "returnedAfter": false
+      },
+      {
+       "input": 41,
+       "drawable": 204,
+       "get": 15.809375006938353,
+       "left": 15.70325000648154,
+       "duration": 0.22841666941531003,
+       "cpu": 0.228375,
+       "returnedAfter": false
+      },
+      {
+       "input": 42,
+       "drawable": 205,
+       "get": 15.848041672143154,
+       "left": 15.777250002429355,
+       "duration": 0.24724999821046367,
+       "cpu": 0.24725,
+       "returnedAfter": false
+      },
+      {
+       "input": 43,
+       "drawable": 206,
+       "get": 16.05191666749306,
+       "left": 15.941708334139548,
+       "duration": 0.2755833338596858,
+       "cpu": 0.275542,
+       "returnedAfter": false
+      },
+      {
+       "input": 44,
+       "drawable": 207,
+       "get": 16.230249995714985,
+       "left": 16.130249998241197,
+       "duration": 0.22283333237282932,
+       "cpu": 0.222833,
+       "returnedAfter": false
+      },
+      {
+       "input": 45,
+       "drawable": 208,
+       "get": 16.03791666275356,
+       "left": 15.992041662684642,
+       "duration": 0.19824999617412686,
+       "cpu": 0.19825,
+       "returnedAfter": false
+      },
+      {
+       "input": 46,
+       "drawable": 209,
+       "get": 16.065583338786382,
+       "left": 6.181375007145107,
+       "duration": 0.22354166867444292,
+       "cpu": 0.223583,
+       "returnedAfter": false
+      },
+      {
+       "input": 47,
+       "drawable": 211,
+       "get": 15.952624999044929,
+       "left": 15.847124996071216,
+       "duration": 0.24337499780813232,
+       "cpu": 0.243375,
+       "returnedAfter": false
+      },
+      {
+       "input": 48,
+       "drawable": 212,
+       "get": 15.788124997925479,
+       "left": 15.698499999416526,
+       "duration": 0.27245833189226687,
+       "cpu": 0.2725,
+       "returnedAfter": false
+      },
+      {
+       "input": 49,
+       "drawable": 213,
+       "get": 16.084291666629724,
+       "left": 4.500625000218861,
+       "duration": 0.25120833015535027,
+       "cpu": 0.251208,
+       "returnedAfter": false
+      },
+      {
+       "input": 50,
+       "drawable": 214,
+       "get": 24.183999994420446,
+       "left": 24.082958327198867,
+       "duration": 0.24183333152905107,
+       "cpu": 0.241833,
+       "returnedAfter": false
+      },
+      {
+       "input": 51,
+       "drawable": 215,
+       "get": 8.085916670097504,
+       "left": 8.05166667123558,
+       "duration": 0.17708333325572312,
+       "cpu": 0.177042,
+       "returnedAfter": false
+      },
+      {
+       "input": 52,
+       "drawable": 216,
+       "get": 16.315208333253395,
+       "left": 16.266500002529938,
+       "duration": 0.18545833154348657,
+       "cpu": 0.185416,
+       "returnedAfter": false
+      },
+      {
+       "input": 53,
+       "drawable": 217,
+       "get": 16.147000002092682,
+       "left": 7.143791670387145,
+       "duration": 0.20108333410462365,
+       "cpu": 0.201125,
+       "returnedAfter": false
+      },
+      {
+       "input": 54,
+       "drawable": 218,
+       "get": 16.33291666803416,
+       "left": 16.288958337099757,
+       "duration": 0.185500000952743,
+       "cpu": 0.185458,
+       "returnedAfter": false
+      },
+      {
+       "input": 55,
+       "drawable": 220,
+       "get": 16.04570833296748,
+       "left": 15.947874999255873,
+       "duration": 0.23258333385456353,
+       "cpu": 0.232583,
+       "returnedAfter": false
+      },
+      {
+       "input": 56,
+       "drawable": 221,
+       "get": 15.663749996747356,
+       "left": 15.573374999803491,
+       "duration": 0.29058333166176453,
+       "cpu": 0.290541,
+       "returnedAfter": false
+      },
+      {
+       "input": 57,
+       "drawable": 222,
+       "get": 16.073208338639233,
+       "left": 15.920666672172956,
+       "duration": 0.36587500653695315,
+       "cpu": 0.365833,
+       "returnedAfter": false
+      },
+      {
+       "input": 58,
+       "drawable": 223,
+       "get": 0.3245833358960226,
+       "left": 0.0887916685314849,
+       "duration": 0.42879166721832007,
+       "cpu": 0.428667,
+       "returnedAfter": true
+      },
+      {
+       "input": 62,
+       "drawable": 224,
+       "get": 17.278166669711936,
+       "left": 15.306958332075737,
+       "duration": 0.248208329139743,
+       "cpu": 0.248167,
+       "returnedAfter": false
+      },
+      {
+       "input": 63,
+       "drawable": 225,
+       "get": 15.64275000419002,
+       "left": 15.587750000122469,
+       "duration": 0.23279166634893045,
+       "cpu": 0.23275,
+       "returnedAfter": false
+      },
+      {
+       "input": 64,
+       "drawable": 227,
+       "get": 15.77341667143628,
+       "left": 15.660333338018972,
+       "duration": 0.24237500474555418,
+       "cpu": 0.242375,
+       "returnedAfter": false
+      },
+      {
+       "input": 65,
+       "drawable": 228,
+       "get": 23.76466666464694,
+       "left": 23.68491666857153,
+       "duration": 0.2352083392906934,
+       "cpu": 0.23525,
+       "returnedAfter": false
+      },
+      {
+       "input": 66,
+       "drawable": 230,
+       "get": 16.16374999866821,
+       "left": 13.210833334596828,
+       "duration": 0.25816667039180174,
+       "cpu": 0.258166,
+       "returnedAfter": false
+      },
+      {
+       "input": 67,
+       "drawable": 231,
+       "get": 16.321458337188233,
+       "left": 16.2876666727243,
+       "duration": 0.2056666708085686,
+       "cpu": 0.205709,
+       "returnedAfter": false
+      },
+      {
+       "input": 68,
+       "drawable": 232,
+       "get": 16.01699999446282,
+       "left": 15.965124999638647,
+       "duration": 0.226958334678784,
+       "cpu": 0.226917,
+       "returnedAfter": false
+      },
+      {
+       "input": 69,
+       "drawable": 233,
+       "get": 16.14029167103581,
+       "left": 16.116666673042346,
+       "duration": 0.2294583391631022,
+       "cpu": 0.229416,
+       "returnedAfter": false
+      },
+      {
+       "input": 70,
+       "drawable": 235,
+       "get": 15.606041670253035,
+       "left": 15.477083332370967,
+       "duration": 0.2682083286345005,
+       "cpu": 0.268209,
+       "returnedAfter": false
+      },
+      {
+       "input": 71,
+       "drawable": 236,
+       "get": 15.703208329796325,
+       "left": 15.649583328922745,
+       "duration": 0.2812916645780206,
+       "cpu": 0.28125,
+       "returnedAfter": false
+      },
+      {
+       "input": 72,
+       "drawable": 237,
+       "get": 16.071958336397074,
+       "left": 15.975750000507105,
+       "duration": 0.3355833323439583,
+       "cpu": 0.335542,
+       "returnedAfter": false
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

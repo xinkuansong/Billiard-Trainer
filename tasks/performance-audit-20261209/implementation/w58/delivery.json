@@ -1,0 +1,29 @@
+{
+ "press": {
+  "input": "495d4b3d84672ed08dd30d8dadece9a3b544d2253e25f9d3df2559f20f5dfa25",
+  "rows": [
+   {
+    "mode": 1,
+    "pid": 896,
+    "firstEnd": 9.2227,
+    "secondSent": 19.0038,
+    "secondReceived": 22.3111,
+    "secondHandled": 2.5452,
+    "wait": 3.3072,
+    "firstTableEnd": 49.9386,
+    "roots": []
+   },
+   {
+    "mode": 0,
+    "pid": 896,
+    "firstEnd": 7.2823,
+    "secondSent": 19.228,
+    "secondReceived": 20.759,
+    "secondHandled": 2.2392,
+    "wait": 1.531,
+    "firstTableEnd": 50.03977,
+    "roots": []
+   }
+  ]
+ }
+}

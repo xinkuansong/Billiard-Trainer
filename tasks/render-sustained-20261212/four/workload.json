@@ -1,0 +1,266 @@
+{
+  "full-game-01": {
+    "sha256": {
+      "metadata.json": "ac6931b0979adf1c34f5f4090568ed69807bf7649c84b700edaa64df00c65dfe",
+      "operation-cue.json": "ff92424790e24f40b22b73b564268ce4fcde1137d8f497cd5989bdfef31ecd76",
+      "user-completed.json": "70231aea8e54db86b2c01ec3c6903c7b2cbebe2f5977440e1252664f31464323",
+      "samples.jsonl": "431353ba3b7bbf443b295edf8f9b7ce9a4e3d33ef99fe69f075374770a9fde02"
+    },
+    "windows": {
+      "session": {
+        "hostBounds": [
+          0,
+          324.19625186920166
+        ],
+        "appCPUSeconds": 45.9663,
+        "cpuSampleSpanSeconds": 323.2992,
+        "cpuPercentOneCore": 14.22,
+        "nGraphics": 321,
+        "meanDeviceGPUPercent": 38.364,
+        "meanScreenUpdates": 28.829,
+        "sumDeviceGPUSamples": 12315,
+        "highGPU": 78,
+        "highGPUAnd58": 60,
+        "graphicsMaxToMinGapRatio": 1.0098,
+        "atLeastScreenUpdates": {
+          "50": {
+            "n": 154,
+            "shareOfDeviceGPUSampleSum": 0.95688
+          },
+          "55": {
+            "n": 144,
+            "shareOfDeviceGPUSampleSum": 0.88063
+          },
+          "58": {
+            "n": 136,
+            "shareOfDeviceGPUSampleSum": 0.82298
+          },
+          "60": {
+            "n": 53,
+            "shareOfDeviceGPUSampleSum": 0.30678
+          }
+        }
+      },
+      "first180": {
+        "hostBounds": [
+          0,
+          180
+        ],
+        "appCPUSeconds": 44.9877,
+        "cpuSampleSpanSeconds": 179.4438,
+        "cpuPercentOneCore": 25.07,
+        "nGraphics": 178,
+        "meanDeviceGPUPercent": 67.989,
+        "meanScreenUpdates": 51.146,
+        "sumDeviceGPUSamples": 12102,
+        "highGPU": 78,
+        "highGPUAnd58": 60,
+        "graphicsMaxToMinGapRatio": 1.0098,
+        "atLeastScreenUpdates": {
+          "50": {
+            "n": 153,
+            "shareOfDeviceGPUSampleSum": 0.97042
+          },
+          "55": {
+            "n": 143,
+            "shareOfDeviceGPUSampleSum": 0.89283
+          },
+          "58": {
+            "n": 135,
+            "shareOfDeviceGPUSampleSum": 0.83416
+          },
+          "60": {
+            "n": 52,
+            "shareOfDeviceGPUSampleSum": 0.30887
+          }
+        }
+      },
+      "middle": {
+        "hostBounds": [
+          60,
+          150
+        ],
+        "appCPUSeconds": 26.6493,
+        "cpuSampleSpanSeconds": 89.9664,
+        "cpuPercentOneCore": 29.62,
+        "nGraphics": 89,
+        "meanDeviceGPUPercent": 86.011,
+        "meanScreenUpdates": 58.191,
+        "sumDeviceGPUSamples": 7655,
+        "highGPU": 66,
+        "highGPUAnd58": 51,
+        "graphicsMaxToMinGapRatio": 1.0084,
+        "atLeastScreenUpdates": {
+          "50": {
+            "n": 88,
+            "shareOfDeviceGPUSampleSum": 0.98811
+          },
+          "55": {
+            "n": 80,
+            "shareOfDeviceGPUSampleSum": 0.89027
+          },
+          "58": {
+            "n": 74,
+            "shareOfDeviceGPUSampleSum": 0.81724
+          },
+          "60": {
+            "n": 25,
+            "shareOfDeviceGPUSampleSum": 0.27185
+          }
+        }
+      },
+      "tail": {
+        "hostBounds": [
+          210,
+          320
+        ],
+        "appCPUSeconds": 0.6406,
+        "cpuSampleSpanSeconds": 110.0858,
+        "cpuPercentOneCore": 0.58,
+        "nGraphics": 109,
+        "meanDeviceGPUPercent": 0.972,
+        "meanScreenUpdates": 1.101,
+        "sumDeviceGPUSamples": 106,
+        "highGPU": 0,
+        "highGPUAnd58": 0,
+        "graphicsMaxToMinGapRatio": 1.0091,
+        "atLeastScreenUpdates": {
+          "50": {
+            "n": 1,
+            "shareOfDeviceGPUSampleSum": 0.37736
+          },
+          "55": {
+            "n": 1,
+            "shareOfDeviceGPUSampleSum": 0.37736
+          },
+          "58": {
+            "n": 1,
+            "shareOfDeviceGPUSampleSum": 0.37736
+          },
+          "60": {
+            "n": 1,
+            "shareOfDeviceGPUSampleSum": 0.37736
+          }
+        }
+      },
+      "transition": {
+        "hostBounds": [
+          180,
+          210
+        ],
+        "appCPUSeconds": 0.3112,
+        "cpuSampleSpanSeconds": 28.6349,
+        "cpuPercentOneCore": 1.09,
+        "nGraphics": 30,
+        "meanDeviceGPUPercent": 3.567,
+        "meanScreenUpdates": 1,
+        "sumDeviceGPUSamples": 107,
+        "highGPU": 0,
+        "highGPUAnd58": 0,
+        "graphicsMaxToMinGapRatio": 1.0068,
+        "atLeastScreenUpdates": {
+          "50": {
+            "n": 0,
+            "shareOfDeviceGPUSampleSum": 0.0
+          },
+          "55": {
+            "n": 0,
+            "shareOfDeviceGPUSampleSum": 0.0
+          },
+          "58": {
+            "n": 0,
+            "shareOfDeviceGPUSampleSum": 0.0
+          },
+          "60": {
+            "n": 0,
+            "shareOfDeviceGPUSampleSum": 0.0
+          }
+        }
+      }
+    }
+  },
+  "aim-02": {
+    "sha256": {
+      "metadata.json": "0a2263d87f268718466638998baac8be2b0fc4f93fed99fc18febc9da472d025",
+      "samples.jsonl": "b9a195f56bfab8af1fd71ddb7b103f40f51ecf2c2c1fbf5e6d44fb6f0594eb0b"
+    },
+    "windows": {
+      "selected": {
+        "hostBounds": [
+          19,
+          59.8
+        ],
+        "appCPUSeconds": 23.1841,
+        "cpuSampleSpanSeconds": 40.2445,
+        "cpuPercentOneCore": 57.61,
+        "nGraphics": 41,
+        "meanDeviceGPUPercent": 75.463,
+        "meanScreenUpdates": 55.756,
+        "sumDeviceGPUSamples": 3094,
+        "highGPU": 18,
+        "highGPUAnd58": 2,
+        "graphicsMaxToMinGapRatio": 1.0099,
+        "atLeastScreenUpdates": {
+          "50": {
+            "n": 35,
+            "shareOfDeviceGPUSampleSum": 0.81868
+          },
+          "55": {
+            "n": 27,
+            "shareOfDeviceGPUSampleSum": 0.5766
+          },
+          "58": {
+            "n": 22,
+            "shareOfDeviceGPUSampleSum": 0.44376
+          },
+          "60": {
+            "n": 9,
+            "shareOfDeviceGPUSampleSum": 0.17259
+          }
+        }
+      }
+    }
+  },
+  "shots-01": {
+    "sha256": {
+      "metadata.json": "89255b1f4f432ad775d56fb744b1200e36c9e0852479e6438981bb8e1bc05bee",
+      "samples.jsonl": "1c699e3bd095cf00abfbf7a1e76ce3e50f32c71f6969c7afa815de2c971f443b"
+    },
+    "windows": {
+      "selected": {
+        "hostBounds": [
+          2,
+          47.8
+        ],
+        "appCPUSeconds": 11.0727,
+        "cpuSampleSpanSeconds": 45.4718,
+        "cpuPercentOneCore": 24.35,
+        "nGraphics": 46,
+        "meanDeviceGPUPercent": 57.022,
+        "meanScreenUpdates": 56.043,
+        "sumDeviceGPUSamples": 2623,
+        "highGPU": 0,
+        "highGPUAnd58": 0,
+        "graphicsMaxToMinGapRatio": 1.0068,
+        "atLeastScreenUpdates": {
+          "50": {
+            "n": 41,
+            "shareOfDeviceGPUSampleSum": 0.91994
+          },
+          "55": {
+            "n": 40,
+            "shareOfDeviceGPUSampleSum": 0.8963
+          },
+          "58": {
+            "n": 39,
+            "shareOfDeviceGPUSampleSum": 0.87953
+          },
+          "60": {
+            "n": 16,
+            "shareOfDeviceGPUSampleSum": 0.35951
+          }
+        }
+      }
+    }
+  }
+}

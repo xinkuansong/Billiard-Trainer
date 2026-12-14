@@ -1,0 +1,667 @@
+[
+  {
+    "path": "CuePhys/App/AppRouter.swift",
+    "reviewed_sha256": "d628923a5d1f9fa4ca80331e91b5c972c242fcc320d601b8825897e767a4bfc2",
+    "status": "reviewed_static",
+    "evidence": "导航/训练VM持有与最小化恢复；无自主计时器；owner校验。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/App/CuePhysApp.swift",
+    "reviewed_sha256": "1065076fcc412b7c88677ec06cf030e27e9606a96806764b32ebe3a9c7863e54",
+    "status": "reviewed_static",
+    "evidence": "启动container/服务配置/async bootstrap；音频预热、scenePhase、通知，方向请求有代际与2次重试；DailyLayoutProbe仅DEBUG opt-in。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/App/LiveReviewLaunchRequest.swift",
+    "reviewed_sha256": "f7f2d8be044bb6856ae2d5b34ad91b75d7a61b7907b1aa254898805b2237961c",
+    "status": "reviewed_static",
+    "evidence": "DEBUG解析与Simulator路由，显式测试参数Bundle索引同步读；正常启动不消费。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/App/MainTabView.swift",
+    "reviewed_sha256": "dc2b44d6e9a6f11fbf25e08b6d71221d84a584a7165fd8790c582c24d66b59c2",
+    "status": "reviewed_static",
+    "evidence": "5Tab目的地/资源预热，训练VM订阅隔离、Profile equatable；图标ImageRenderer随body构造，导航任务非逐帧。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/App/RootView.swift",
+    "reviewed_sha256": "c4006fb0055c10fd26cc0bed0ea339261eb255945dafecd7a210ff7a6bc85ad4",
+    "status": "reviewed_static",
+    "evidence": "欢迎门槛>=2s与0.35s淡出、实际准备receipts；测试深链与夹具仅参数可达；owner重建。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/App/StartupProgress.swift",
+    "reviewed_sha256": "1965aad59bb3eb1abe27f1759eed05408cbe10010890ac3034865120e139c05d",
+    "status": "reviewed_static",
+    "evidence": "目标作用域receipt集合与失败UI通行，不用耗时估算进度。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/AppMetadata.swift",
+    "reviewed_sha256": "9e396a48fc420da31177f13a1763ea099b4e371258c29d8e2735719102dd432c",
+    "status": "reviewed_static",
+    "evidence": "已读完整：Bundle静态名/版本计算属性，无后台任务。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Audio/ShotAudioScheduler.swift",
+    "reviewed_sha256": "42242f4a02f3574a263885cc327ef59aa442f835b0ea5999cbb95a95e2a32625",
+    "status": "reviewed_static",
+    "evidence": "MainActor一次timeline排序/接触折叠，generation取消work items；未逐帧构建，legacy扫描仅旧recorders。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Audio/ShotSound.swift",
+    "reviewed_sha256": "5f39fcb747bfc2c8b3ba1f123d34851a499394835fe457c6b59a426b5ce19fe1",
+    "status": "reviewed_static",
+    "evidence": "8类音效与音量曲线；共享URL的rail/railStop、ballHit/pocketBall。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Audio/ShotSoundBank.swift",
+    "reviewed_sha256": "ae378ab5832d903d94b2a45680d5c8fe8027b361a4907ebd023227d12efd5161",
+    "status": "reviewed_static",
+    "evidence": "session setters后台；样本读取/PCM转换/峰值扫描与graph构建MainActor一次性；prepare单飞，12voice+control，stopAll停止player保留engine/buffers。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Audio/TrainingMusicPlayer.swift",
+    "reviewed_sha256": "f606249e07c1169e92eb554db6a3adddc41533ea136d111a99d8bba41b136276",
+    "status": "reviewed_static",
+    "evidence": "owner集合、可见性/active/resting/interruption控制，activation单飞+代际取消，player暂停保留。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTAimTableView.swift",
+    "reviewed_sha256": "307d73a279c9e0ce7bbf9a5473cb506a8e220ccf27c3e713e2018235a751a152",
+    "status": "reviewed_static",
+    "evidence": "已读完整：GeometryReader静态绘制，固定8颗星/6袋与有限渐变，无异步、计时或自持对象。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTAtmosphereLayer.swift",
+    "reviewed_sha256": "4f0d003f59da1510687bc730714322eecd9078932d64f713db8baad594dfc3d9",
+    "status": "reviewed_static",
+    "evidence": "已读完整：静态图片/渐变/遮罩与GeometryReader，无自身时钟，UIImage命名缓存不推断反复解码。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTBakedDrillTable.swift",
+    "reviewed_sha256": "08e6125f155190a0a30654fa848daf6e2fcdb6afe734a0434b2f0899652dd7d3",
+    "status": "reviewed_static",
+    "evidence": "已读完整：24MiB TableAssetImageCache、bundle PNG同步miss，UI body消费且缺失fallback，非实时SceneKit。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTBallPaletteBar.swift",
+    "reviewed_sha256": "e1e9beda724f71cff9c6f22edb151f4272f1c514a218b915e1531a83582a1f05",
+    "status": "reviewed_static",
+    "evidence": "已读完整：palette提示task取消；16槽纯矢量，drag单独clone球/light SCNView4x且rendersContinuously=false，dismantle清scene；每gesture projection/constraint。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTBlueprintBackground.swift",
+    "reviewed_sha256": "45364c9e83229a65a507f92803a6f9474e3d4c20c7487c4cd4ff90e428ebed10",
+    "status": "reviewed_static",
+    "evidence": "已读完整：静态Canvas有限刻线/路径，无计时或任务。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTButton.swift",
+    "reviewed_sha256": "d5cd059f06543352b4ee2e406caa92f3b30147f626d334fc6379cce9cfbbc136",
+    "status": "reviewed_static",
+    "evidence": "已读完整：按键状态驱动短动画/有限视图分支，无持续任务；Preview不代表正常成本。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTChipRow.swift",
+    "reviewed_sha256": "24e443c1855194fb1d0d56201b87a924f7ae8ae0088cc3570875603e0b9bde37",
+    "status": "reviewed_static",
+    "evidence": "已读完整：按options构建按钮，绑定选择；有限ViewThatFits重排，持久任务无。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTContentGridCard.swift",
+    "reviewed_sha256": "a86288101c60a0c4b5f7eb0e53f884d01adbc653512ce24eb4a7e87ac4b6c88b",
+    "status": "reviewed_static",
+    "evidence": "已读完整：通用卡壳，固定比例封面和finite布局；无查询/计时。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTDailyLimitGate.swift",
+    "reviewed_sha256": "614a40de78f88986c2413193698cc7a7894c94537b5449f6e7040076ea19c973",
+    "status": "reviewed_static",
+    "evidence": "已读完整：有限纹理mask和选择状态，premium纹理在小尺寸/高对比降级；无计时。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTDrillCard.swift",
+    "reviewed_sha256": "59e445488bf848a6c1f6b52cc4d8daa92835249deac0de1e0ac5d7a6a75e0794",
+    "status": "reviewed_static",
+    "evidence": "已读完整：网格/行复用24MiB图片缓存；tutorialKind/dose按body读取，模板rows随actions数量，未引入scene/timer。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTDrillPreviewPlayer.swift",
+    "reviewed_sha256": "7ba310c74d1134bf0da2bbe46071f124dd23093046a728c2585db07dbb0ee5aa",
+    "status": "reviewed_static",
+    "evidence": "已读完整：8帧后台detached预渲染+30Hz Timeline；生产仅自身Preview调用，无实际页面消费者，离开取消未传入detached属于未接入路径。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTEmptyState.swift",
+    "reviewed_sha256": "a1acad693636c03a6b82807bb0e40955c16b620a40b930cd6c7f8a5a9f922df3",
+    "status": "reviewed_static",
+    "evidence": "已读完整：无任务占位视图，action由宿主负责。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTEraserButton.swift",
+    "reviewed_sha256": "21e48245122d3a1304699e8814273f11907b7ac4a281aa271a17e29c116edbc4",
+    "status": "reviewed_static",
+    "evidence": "已读完整：disabled/opacity固定按钮无资源生产。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTExerciseRow.swift",
+    "reviewed_sha256": "be594f0a2532bbbf969667072e8700f359c2ef3c799933b918f12004ba9fa7eb",
+    "status": "reviewed_static",
+    "evidence": "已读完整：烘焙缩略图；进度点视觉限2行但所有totalSets子视图仍构建/布局，成本随组数，未证明实际异常规模。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTFeedback.swift",
+    "reviewed_sha256": "4387cbcfa52618dfc2e5668c29c2983073ae9f27d08027375cc1e54cd12dadda",
+    "status": "reviewed_static",
+    "evidence": "已读完整：静态复用haptic generator，答题事件触发，音效预留为no-op。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTFilterChip.swift",
+    "reviewed_sha256": "10dc79f5419ee87c2ca30f4c10ad2d099b5742af3058d952719b4d7d1218e6d6",
+    "status": "reviewed_static",
+    "evidence": "已读完整：静态chip/事件回调，无异步或自主状态更新。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTFloatingIndicator.swift",
+    "reviewed_sha256": "87ed8b4299afeda7234702de32dd1225df102b4e2ff053db6892c1531322f7ec",
+    "status": "reviewed_static",
+    "evidence": "已读完整：BoundaryReader includesTabBar/window门控15–30Hz displaylink，逐次主队列report遍历导航树；weak/invalidate/相等才写State保护，隐藏仍留窗情形待实测。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTGeometricReferenceTool.swift",
+    "reviewed_sha256": "d1ac3ce79903d43828783fef5c6a675ed03e30650d701efec179d79a12df90fe",
+    "status": "reviewed_static",
+    "evidence": "已读完整：weak scene、有限0...5库、前一杆快照，drag重建虚线节点并移除旧节点；scene持有handle，工具无timer。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTLevelBadge.swift",
+    "reviewed_sha256": "9564418e6c827985fe8d7dd9d3599f484a90c09512761915621e135861e77329",
+    "status": "reviewed_static",
+    "evidence": "已读完整：常量映射和颜色，有限分支。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTLibrarySearchBar.swift",
+    "reviewed_sha256": "e629d0b80a70d7bcc5abfee8fc9e9b747f339d55aeddf9b4d242ac120dbc5c73",
+    "status": "reviewed_static",
+    "evidence": "已读完整：绑定每次文本输入发给宿主，组件不执行搜索或debounce。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTLibrarySectionHeader.swift",
+    "reviewed_sha256": "6eedcd5b6636e459eb28dbbd14c9c32944a01f0e78fb652678cc473adb13ae29",
+    "status": "reviewed_static",
+    "evidence": "已读完整：静态标题/Leading builder，无任务。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTLoadRadarChart.swift",
+    "reviewed_sha256": "ed00f7a73271513bdf27b147aaa79f08c4276ab4e9f914090c49cc416501d250",
+    "status": "reviewed_static",
+    "evidence": "已读完整：六轴五环静态Canvas，有限shadow绘制，无Timeline。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTNumberedNoteEditor.swift",
+    "reviewed_sha256": "f2f470c744a5279ce72d0dde43640c0ad57f5a93ec935d4424f68d585f294210",
+    "status": "reviewed_static",
+    "evidence": "已读完整：UIKit代理weak view，marked-text保护/文本不同才赋值；每输入当前行regex，undo保存旧字符串；大笔记规模待测。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTOverflowMenu.swift",
+    "reviewed_sha256": "c06db81cd4206778a1fe6b3f9b0ddedaab81c613c13e8aa30cbdc700a4df8b18",
+    "status": "reviewed_static",
+    "evidence": "已读完整：菜单有限布局测量，pending action在popover消失后执行并清空，未见自发任务。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTPhaseTimeline.swift",
+    "reviewed_sha256": "c796b8a001ef7cb814583e19aa19983ad83e1e0933e96aee2625c62797d7ae5f",
+    "status": "reviewed_static",
+    "evidence": "已读完整：按phase静态VStack，overlay几何，无任务。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTPlanCover.swift",
+    "reviewed_sha256": "17bb0325a001fccc07a2b611bab632a77ca995ebec07b93bad14c4762db6eade",
+    "status": "reviewed_static",
+    "evidence": "已读完整：bundle静态海报及几何选择，正常hero/list无计时，缺图渐变。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTPlanWeekTimeline.swift",
+    "reviewed_sha256": "eeb96cb645a67e1ea369972b93ccedb67055c05020522fc730f9f5b61d68887e",
+    "status": "reviewed_static",
+    "evidence": "已读完整：onAppear repeat pulse，组件无scenephase/reduceMotion gate；仅current border变opacity，计划页生命周期待测。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTPracticeCover.swift",
+    "reviewed_sha256": "aabfbb7ddb1a84a263f927136467b92fa013c5f856dc81e1e3906bce1a59f19f",
+    "status": "reviewed_static",
+    "evidence": "已读完整：TableFigure底图冷cache入口，有限balls/segments覆盖；未持有动态SceneView。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTPremiumLock.swift",
+    "reviewed_sha256": "a64701cb9d1d5818931a47da091cf907d851f86bd9e0f0a4fd2e3c24aa23f7c2",
+    "status": "reviewed_static",
+    "evidence": "已读完整：ProAccessGate授权后才构建content且entitlement coalescing；通用mask不停止传入content，需消费者区分。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTPressableStyle.swift",
+    "reviewed_sha256": "c3681f47f14f454648c3f37b68d131fa1033f592c9e8c8a326dee53834eba79b",
+    "status": "reviewed_static",
+    "evidence": "已读完整：按压事件短动画，无repeat。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTReadout.swift",
+    "reviewed_sha256": "69e939f603af944ac96c96ac5f81b3be5fb353dd1525ebbc45a7493dd291e328",
+    "status": "reviewed_static",
+    "evidence": "已读完整：纯读数格式和玻璃样式，输入变化由宿主。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTRealisticBall.swift",
+    "reviewed_sha256": "f071f5c275dee291988c648b193e1db2a62a4e5cca618b15fcfd80d15d9f682e",
+    "status": "reviewed_static",
+    "evidence": "已读完整：球面渐变/阴影、ghost复用纯视图；无scene或持续任务。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTRestTimer.swift",
+    "reviewed_sha256": "4c3047a05533f98d7c41fc81785ecb0b081b5c299949407bb3cb964618e0d8a5",
+    "status": "reviewed_static",
+    "evidence": "已读完整：绑定读数绘制，无自身计时器；完成/延长由宿主闭包负责。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTSceneFAB.swift",
+    "reviewed_sha256": "2f2b5c2af55ce998763f3ed3d38d4322760cb9b1fa7d150740de999de73f07b1",
+    "status": "reviewed_static",
+    "evidence": "已读完整：静态按钮渐变/overlay，无计时。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTSegmentedTab.swift",
+    "reviewed_sha256": "e15277775be5b31dd9ba61d1e0f5587a15665671761c6f852ff2c3149782962b",
+    "status": "reviewed_static",
+    "evidence": "已读完整：枚举有限tabs，选择动画与matchedGeometry，无计时。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTSetInputGrid.swift",
+    "reviewed_sha256": "2b8e1e73b752a03a51f89b44132e5d3b03d60d0dc2a4740c22ce01de12ccc1c3",
+    "status": "reviewed_static",
+    "evidence": "已读完整：eager VStack所有行，activeIndex按pending row重复扫描；每未完成行两个UITextField各自预建12键keyboard；实际DrillRecordView消费者，长组数规模验证。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTShareCard.swift",
+    "reviewed_sha256": "58537d9918a31a2866e5332e0b0e013c85097b725a6c0e61f21ace59e11c7a80",
+    "status": "reviewed_static",
+    "evidence": "已读完整：8 drill/36 set预算/12 folded sets/8 note lines限制，二维码static一次；derived统计按全部输入重复扫描，分享场景非逐帧。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTShimmer.swift",
+    "reviewed_sha256": "f787e5fd6e4f55c4eb04e0b391a3a6255f42cfcc84ecd2e1fce4cd41f5eaa57d",
+    "status": "reviewed_static",
+    "evidence": "已读完整：loading repeatForever 1.5s，随视图存在；需验证placeholder生命周期，无泄漏证据。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTShotHUDBar.swift",
+    "reviewed_sha256": "a7f584dc9a62317febaf4b31aaf29683d5e94322734267a7ffb4af7f738df673",
+    "status": "reviewed_static",
+    "evidence": "已读完整：输入数值图形HUD，离线/live共享，有限计算，无独立时钟。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTShotInstrumentColumn.swift",
+    "reviewed_sha256": "b5ede9c5746252ed2f96277f06ceb00ee974e66779a9508b541ad8ce07169476",
+    "status": "reviewed_static",
+    "evidence": "已读完整：手势高频绑定有delta/changed guard、detent节流；disable/readOnly/scenePhase/disappear结束drag；camera按钮只事件调用。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTShotPageChrome.swift",
+    "reviewed_sha256": "1e1abdcb423073894468d53bf147e6a85e3537d9e14b621e735cc87ac692223d",
+    "status": "reviewed_static",
+    "evidence": "已读完整：静态菜单/共享HUD/有限rack glyph，prefs事件直接应用；无独立循环或task，观察调用camera策略。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTTableFigure.swift",
+    "reviewed_sha256": "57ad1369cbb64793fd34dd0b62072949b53effac9c4e91e7062539d2b1088751",
+    "status": "reviewed_static",
+    "evidence": "已读完整：尺寸变化/首次触发backdrop同步渲染，projection固定算术；冷/热cache区分交D02，组件自身无常驻scene。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTTeachingTablePage.swift",
+    "reviewed_sha256": "60e77fb7b06c46cad9ec643d368e7f5b920433cb76fa6c241df4bb06df729e0f",
+    "status": "reviewed_static",
+    "evidence": "已读完整：完整shell订阅、setup一次、onDisappear/非active suspend并save；contentIsAnimating显式、多触摸结束、布局编辑pause还原；active回调未显式可见门控需保留栈验证。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTToast.swift",
+    "reviewed_sha256": "ec6ba1ef9940801ac1c75059f76129571445d9ded5e067359241e83da4435f9d",
+    "status": "reviewed_static",
+    "evidence": "已读完整：Toast单次延迟清空无取消（短生命周期）；RuleNotice weak+generation避免过期回写，非常驻循环。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTTogglePillGroup.swift",
+    "reviewed_sha256": "2e4b19baf80e99fadbae120a4b61deb69cf44e6ce2e843f0c9d9ada655917d64",
+    "status": "reviewed_static",
+    "evidence": "已读完整：有限options选择/短动画，无自主task。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTTrainingAtmosphere.swift",
+    "reviewed_sha256": "7ea2d5546c4c99b82dde54bde04b1aa71f5e93cac84c3c3ce20300444385b554",
+    "status": "reviewed_static",
+    "evidence": "已读完整：60s Timeline摄影层，reduceMotion/scenePhase管淡入；窄宽布局有限重复，无高频任务。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTTrainingMusic.swift",
+    "reviewed_sha256": "cb899c3d002b25a596623349cbd98980df02e64e9c5d8e0bca5b961093d910d9",
+    "status": "reviewed_static",
+    "evidence": "页面根owner onAppear/onDisappear/isEnabled，离开leave，不挂列表cell。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTTrainingSettingsResetSection.swift",
+    "reviewed_sha256": "45b1eafdf6aa5a86100d231ef36465ad9a4d2abb929a560feb1b4e32f58301cd",
+    "status": "reviewed_static",
+    "evidence": "已读完整：说明/恢复默认回调，无异步。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/BTTrajectoryDetailChip.swift",
+    "reviewed_sha256": "8d586419f95801f63d2345eb8286dfa47925463d5d5311bc59dddeff788946d5",
+    "status": "reviewed_static",
+    "evidence": "已读完整：Observed共享偏好+page snapshot；按键更新/回调重绘，无自主刷新。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/PoolBallFace.swift",
+    "reviewed_sha256": "3ecaeda43b7df002d7f46cbc53d015bf87aa3930d9c84299c802515fe0289fbe",
+    "status": "reviewed_static",
+    "evidence": "已读完整：有限矢量球面和TrajectStyle常量；无SceneKit加载或timer。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/PracticeCoverVisual.swift",
+    "reviewed_sha256": "cebd35e0dc2fa695f740447230e3d83263649e3c55f78c68af0519aa54d2a4a3",
+    "status": "reviewed_static",
+    "evidence": "已读完整：确定性小型几何布局route映射，无solver/物理播放；自身数组最多少数球，底图消费者BTPracticeCover。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/PracticeRailColors.swift",
+    "reviewed_sha256": "2044724af0206501fd6621651e421b7a19ac44598bdb80b35ce1e05f11c38270",
+    "status": "reviewed_static",
+    "evidence": "已读完整：材质复制/局部shader替换；启用时遍历White mesh解索引/顶点六库判断，无内部cache；setPracticeRailColors调用事件需区分。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/PracticeRecoveryIssue.swift",
+    "reviewed_sha256": "ec83d2531986a28d0eda8c92c2eb166454c7671eb95b5389f3a26e9a6cdf86a0",
+    "status": "reviewed_static",
+    "evidence": "已读完整：错误分类与表单，重试/新开委托宿主，无任务。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/ScreenAnchoredCarpet.swift",
+    "reviewed_sha256": "8edaa17d798233834049f5caa32608f2978ac3591e48fe8f30d138e4a71b8533",
+    "status": "reviewed_static",
+    "evidence": "已读完整：仅phone applies，style/scale变化ImageRenderer一次，2 display tick临时方向hold，viewWillDisappear/detach/endTurn清理；不是iPad路径。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/ShareCardImageRenderer.swift",
+    "reviewed_sha256": "6f6f16010c7876fae3187b825d0dbdeb22afa84cfc11a0e37de693a9b7fab5ba",
+    "status": "reviewed_static",
+    "evidence": "已读完整：MainActor ImageRenderer固定375pt宽与实际内容高，scale显式或屏幕；TrainingShareView单飞导出并冻结选择/yield/取消。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/SolveConstraintDrawingOverlay.swift",
+    "reviewed_sha256": "d9692608a9155a1de2fa9cb43b02746e5f03161d6d7ff589548eacc268891f9e",
+    "status": "reviewed_static",
+    "evidence": "已读完整：每drag两次unproject+标准化，active onDisappear归零；成本随手势事件频率/宿主回调。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Components/UserNoticePolicy.swift",
+    "reviewed_sha256": "0457a2c28f53a9ea63c2bdada761b0743de07e33c0cd4dfbbfff66dd6f24d36a",
+    "status": "reviewed_static",
+    "evidence": "已读完整：纯分流+scope ticket去重，delivered最多32，事件增长有界。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/DesignSystem/AtmosphereCatalog.swift",
+    "reviewed_sha256": "311a0ae554578d7bc9bb15a289170b235631c6f3fe29afc424da17175d42c218",
+    "status": "reviewed_static",
+    "evidence": "已读完整：常量资产映射/小数组，计划hero按aspect选择，无读盘/网络。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/DesignSystem/BTBrandLogo.swift",
+    "reviewed_sha256": "fba30b5fed203d503829e84fa52e861de364a7e2fbdb68b783e0f6cd7cc8c18e",
+    "status": "reviewed_static",
+    "evidence": "已读完整：资产名图标与静态形状，无动态任务。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/DesignSystem/BTDrillCategoryIcon.swift",
+    "reviewed_sha256": "8d6797ed298174c204097303f5e2354a1d60ca5666eb0ac0060c401e115d0b7a",
+    "status": "reviewed_static",
+    "evidence": "已读完整：8类有限Canvas路径，无资源/时钟。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/DesignSystem/BTLibraryCategoryIcon.swift",
+    "reviewed_sha256": "ecd5dc6195c29afa15deef23f4440015c5f3831eaf1abe90efc9eea3ea5d6848",
+    "status": "reviewed_static",
+    "evidence": "已读完整：固定asset图标选择，纯视图。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/DesignSystem/BTLogoMark.swift",
+    "reviewed_sha256": "a47aeb5e2a82b6a16b9f714a95589b7db6974e66d5e4db3111b28cd6245b2446",
+    "status": "reviewed_static",
+    "evidence": "已读完整：deprecated mark无生产实例；Wordmark/Lockup使用BTBrandLogo，静态Canvas路径无任务。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/DesignSystem/BTMotion.swift",
+    "reviewed_sha256": "b6448a6ea9163e973035b0d9dfdf2c951b6bf806329fec25158d77f65ac74d92",
+    "status": "reviewed_static",
+    "evidence": "已读完整：常量短动画token，仅调用方驱动。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/DesignSystem/BTThumbnailFrame.swift",
+    "reviewed_sha256": "506ccdf4716a431c72931259471d64c51e388075b6991f24118aba09e6bffeac",
+    "status": "reviewed_static",
+    "evidence": "已读完整：静态GeometryReader裁切/渐变/描边，无加载与任务。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/DesignSystem/BTTrainingIcon.swift",
+    "reviewed_sha256": "b2ccaada1e9027719ea04cd8e73c7384b416914da14f2abd4a0058c5477a63e4",
+    "status": "reviewed_static",
+    "evidence": "已读完整：有限Canvas；renderForTabBar每调用MainActor ImageRenderer无内部cache，MainTab实际当前入口需区分旧方法。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/DesignSystem/Colors.swift",
+    "reviewed_sha256": "2c109c8eaf2e686928a25aa22b1f260c670643693876ce9fa2ce6c162ced3e6b",
+    "status": "reviewed_static",
+    "evidence": "已读完整：颜色asset/token及常量映射，无动态生产资源。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/DesignSystem/CoverPalette.swift",
+    "reviewed_sha256": "6ffdde9512332b47a6e788b1fbe12a3094680fb8254c8ba308b342ce6b3dc775",
+    "status": "reviewed_static",
+    "evidence": "已读完整：静态配色及有限亮度/插值计算，无异步/缓存增长。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/DesignSystem/HUDStyle.swift",
+    "reviewed_sha256": "c2c32840a94b66f1af4277012cb8366c95851296372306189dfe6f11b8097ce8",
+    "status": "reviewed_static",
+    "evidence": "已读完整：HUD实际24%色填充+描边，不是实时blur；短按环境值，无自主刷新。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/DesignSystem/IconToken.swift",
+    "reviewed_sha256": "1f6892dd719468fb2710fe821cb8aa6783f12d3200f0a5fd407b7caf88af7cf1",
+    "status": "reviewed_static",
+    "evidence": "已读完整：SF字符串和纯Badge，有限映射，无计时。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/DesignSystem/Spacing.swift",
+    "reviewed_sha256": "82d2203b94b4e7d06ff7b1dd89388788831bf55e3823bf593df108adc09a6587",
+    "status": "reviewed_static",
+    "evidence": "已读完整：布局常量，无运行工作。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/DesignSystem/Typography.swift",
+    "reviewed_sha256": "d040d4d2886b961ab37f488e69017ba94095d4cb8a5d7d24a26b940eea37c078",
+    "status": "reviewed_static",
+    "evidence": "已读完整：字体token，introSerif static首次NSDataAsset+CTFont注册一次，非每次body。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Extensions/AppConfig.swift",
+    "reviewed_sha256": "68788f1c402fc6c73f779ed3c2060067eb34400d0b8f334f5c2a26ceacde27ab",
+    "status": "reviewed_static",
+    "evidence": "已读完整：Bundle读取及URL合法性验证，调用时计算，无网络/计时器/资源保留。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Extensions/AppError.swift",
+    "reviewed_sha256": "b9e43106d3362cea7243d470adc554256d6ea992888237e559229b6d53e14fce",
+    "status": "reviewed_static",
+    "evidence": "已读完整：错误枚举/文案映射，无任务或状态扩散。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/LiveActivity/RestCompletionReminder.swift",
+    "reviewed_sha256": "e09ac4893f3a9a8659bd0e87b93feff21f702e58cefd6b10ffaf5a1bbc071171",
+    "status": "reviewed_static",
+    "evidence": "只排1个完成通知，permission单飞、revision ID与cancel后移除，非逐秒通知。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/LiveActivity/RestTimerAttributes.swift",
+    "reviewed_sha256": "3d8a6db11fda1658728992d6cf5e951215d3870fd3d64d7b6849186b6314180c",
+    "status": "reviewed_static",
+    "evidence": "只含deadline/totalSeconds与drillName值模型，App/extension相同。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/LiveActivity/RestTimerLiveActivityManager.swift",
+    "reviewed_sha256": "5747df76908cd659450ab68ad97559dc6d782b356f441d7f51188701f8378c09",
+    "status": "reviewed_static",
+    "evidence": "活动start/update/end与提醒转接，系统相对时间显示；异步更新按操作边界，调用频率需消费者核。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Media/GIFEncoder.swift",
+    "reviewed_sha256": "ba50f97ff4228b7610fa34f003fc8e51cbb15db99512aee246ffe1214940006d",
+    "status": "reviewed_static",
+    "evidence": "已读完整：stream输入、mmap raw frame provider、autoreleasepool、逐帧取消、任务临时目录cleanup；LosslessFrameSpool压缩文件+12帧抽样。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Media/SequenceVideoExporter.swift",
+    "reviewed_sha256": "ec1e1be0b17b120c75793bd94f6ecb7dfc96fda6003738c2d091f847f60bd925",
+    "status": "reviewed_static",
+    "evidence": "已读完整：MainActor同步渲染循环、一次scene复用、逐帧取消/释放、文件spool；生产App无入口，离线测试/脚本消费者。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/Media/VideoWriter.swift",
+    "reviewed_sha256": "eef94b403e7bbef4ac256ff0fc6e4e9e89cc263d47e17f1b27679b6c3073b56f",
+    "status": "reviewed_static",
+    "evidence": "已读完整：像素buffer pool/H264；append等待ready仅sleep无取消/status/timeout，未发现生产App调用。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhys/Core/PracticeStorageKey.swift",
+    "reviewed_sha256": "d8a213a8f8f83c552d91a679b61c4987096159a0dfff952d0a41831ed766676c",
+    "status": "reviewed_static",
+    "evidence": "已读完整：冻结UserDefaults key常量，无运行任务。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhysLiveActivity/CuePhysLiveActivityBundle.swift",
+    "reviewed_sha256": "b88e594ac4215d8a2c63ce9baf885fb2101de72962095990180a31f50332b8d9",
+    "status": "reviewed_static",
+    "evidence": "单Widget入口，无自建后台循环。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhysLiveActivity/RestTimerAttributes.swift",
+    "reviewed_sha256": "3d8a6db11fda1658728992d6cf5e951215d3870fd3d64d7b6849186b6314180c",
+    "status": "reviewed_static",
+    "evidence": "只含deadline/totalSeconds与drillName值模型，App/extension相同。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "CuePhysLiveActivity/RestTimerLiveActivity.swift",
+    "reviewed_sha256": "f71f1a7ab84a1458d3c0559369d1d366f2c09b02a18297958a4116bc3ddf0306",
+    "status": "reviewed_static",
+    "evidence": "WidgetKit timerInterval Text/ProgressView，系统维护倒计时，无App逐秒推送。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  },
+  {
+    "path": "project.yml",
+    "reviewed_sha256": "e0c22ab005835548919d01c147be710db3d29c8ee216deb96c5aea56df4077f0",
+    "status": "reviewed_static",
+    "evidence": "已读完整：资源folder refs与excludes逐项读；Previews/母版/旧model排除，Debug明确-O/Profile Release；SDK本地Package、构建脚本非runtime。",
+    "remaining": "未进行真机时延/资源/生命周期运行验证。"
+  }
+]

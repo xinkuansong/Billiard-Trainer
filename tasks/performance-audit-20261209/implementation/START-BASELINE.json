@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-09",
+  "baseline_commit": "c9a35029451b7648a63532272dfed29173fceeea",
+  "source_manifest": "../COVERAGE.csv",
+  "source_entries": 582,
+  "source_mismatches_at_start": 0,
+  "tracked_diff_before": [
+    "tasks/PROGRESS.md"
+  ],
+  "scope": [
+    "B00",
+    "A1a",
+    "R1b",
+    "D1",
+    "D4",
+    "D5-ID-set-only"
+  ],
+  "model": "inherited_current_session_all_agents",
+  "user_authorized": "开始第一批实施，边改边验证并更新报告，现有功能和效果保持不变",
+  "production_writes_at_freeze": 0,
+  "baseline_source_bundle": "output/performance-wave1-20261209/b00-baseline-source",
+  "runtime_results": "pending"
+}

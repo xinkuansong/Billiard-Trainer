@@ -1,0 +1,239 @@
+{
+ "baseline": {
+  "source": "97c85ed8f00b6f57c0502052d5c7641dbba1c6b261e951d67bbeefb7f08a3edf",
+  "startMS": {
+   "n": 1,
+   "med": 118.3548,
+   "p95": 118.35479,
+   "max": 118.35479
+  },
+  "first4": [
+   {
+    "k": 1,
+    "input": null,
+    "will": 2.9003,
+    "gpuEnd": 52.9579,
+    "compEnd": 57.7386,
+    "target": 51.6931,
+    "shown": 68.3584,
+    "matched": null,
+    "late": 1,
+    "passes": 35,
+    "age": 65.4581,
+    "table": 50.0577,
+    "afterGPU": 15.4004,
+    "afterComposition": 10.6198
+   },
+   {
+    "k": 2,
+    "input": 1,
+    "will": 20.373,
+    "gpuEnd": 64.3398,
+    "compEnd": 83.5669,
+    "target": 85.0238,
+    "shown": 101.6892,
+    "matched": null,
+    "late": 1,
+    "passes": 35,
+    "age": 81.3162,
+    "table": 43.9669,
+    "afterGPU": 37.3494,
+    "afterComposition": 18.1223,
+    "lag": 94.4532,
+    "xy": [
+     434,
+     366
+    ]
+   },
+   {
+    "k": 3,
+    "input": 1,
+    "will": 35.3995,
+    "gpuEnd": 83.9439,
+    "compEnd": 100.0157,
+    "target": 118.3546,
+    "shown": 118.3546,
+    "matched": true,
+    "late": 0,
+    "passes": 35,
+    "age": 82.9551,
+    "table": 48.5444,
+    "afterGPU": 34.4107,
+    "afterComposition": 18.3389,
+    "lag": 111.1186,
+    "xy": [
+     434,
+     366
+    ]
+   },
+   {
+    "k": 4,
+    "input": 1,
+    "will": 70.551,
+    "gpuEnd": 102.7199,
+    "compEnd": 115.4459,
+    "target": 135.0199,
+    "shown": 135.0199,
+    "matched": true,
+    "late": 0,
+    "passes": 35,
+    "age": 64.4689,
+    "table": 32.1689,
+    "afterGPU": 32.3001,
+    "afterComposition": 19.574,
+    "lag": 127.7839,
+    "xy": [
+     434,
+     366
+    ]
+   }
+  ],
+  "firstRender": 13.20646,
+  "firstDrawable": 134.86504,
+  "newDirectionPan": {
+   "n": 30,
+   "med": 87.1954,
+   "p95": 118.35479,
+   "max": 165.34842
+  },
+  "steadyPan": {
+   "n": 24,
+   "med": 87.1959,
+   "p95": 98.91546,
+   "max": 115.36575
+  },
+  "lastPanToRelease": 66.15904,
+  "firstTwo": [
+   {
+    "n": 1,
+    "enter": 0.0,
+    "toAcceptance": 7.236,
+    "afterAcceptance": 111.11879,
+    "full": 118.35479
+   },
+   {
+    "n": 2,
+    "enter": 36.33329,
+    "toAcceptance": 100.17558,
+    "afterAcceptance": 65.17283,
+    "full": 165.34842
+   }
+  ]
+ },
+ "cached": {
+  "source": "bbfdf66a2375deaf97a001c45ada4762be8b0b490d7af375a1fdc93eaca3077c",
+  "startMS": {
+   "n": 1,
+   "med": 102.2524,
+   "p95": 102.25242,
+   "max": 102.25242
+  },
+  "first4": [
+   {
+    "k": 1,
+    "input": null,
+    "will": 3.2938,
+    "gpuEnd": 51.3874,
+    "compEnd": 53.1941,
+    "target": 52.256,
+    "shown": 68.9214,
+    "matched": null,
+    "late": 1,
+    "passes": 5,
+    "age": 65.6276,
+    "table": 48.0937,
+    "afterGPU": 17.534,
+    "afterComposition": 15.7272
+   },
+   {
+    "k": 2,
+    "input": 1,
+    "will": 19.477,
+    "gpuEnd": 62.859,
+    "compEnd": 76.499,
+    "target": 85.5867,
+    "shown": 85.5867,
+    "matched": null,
+    "late": 0,
+    "passes": 5,
+    "age": 66.1097,
+    "table": 43.382,
+    "afterGPU": 22.7277,
+    "afterComposition": 9.0877,
+    "lag": 76.9425,
+    "xy": [
+     435,
+     366
+    ]
+   },
+   {
+    "k": 3,
+    "input": 1,
+    "will": 36.2095,
+    "gpuEnd": 84.1519,
+    "compEnd": 91.4759,
+    "target": 102.2521,
+    "shown": 102.2521,
+    "matched": true,
+    "late": 0,
+    "passes": 5,
+    "age": 66.0426,
+    "table": 47.9425,
+    "afterGPU": 18.1002,
+    "afterComposition": 10.7762,
+    "lag": 93.6079,
+    "xy": [
+     435,
+     366
+    ]
+   },
+   {
+    "k": 4,
+    "input": null,
+    "will": 70.9563,
+    "gpuEnd": 100.1257,
+    "compEnd": 107.773,
+    "target": 118.9175,
+    "shown": 118.9175,
+    "matched": true,
+    "late": 0,
+    "passes": 5,
+    "age": 47.9612,
+    "table": 29.1695,
+    "afterGPU": 18.7918,
+    "afterComposition": 11.1445
+   }
+  ],
+  "firstRender": 19.00538,
+  "firstDrawable": 136.42054,
+  "newDirectionPan": {
+   "n": 30,
+   "med": 75.9226,
+   "p95": 93.23571,
+   "max": 102.25242
+  },
+  "steadyPan": {
+   "n": 24,
+   "med": 70.5277,
+   "p95": 82.64354,
+   "max": 82.74675
+  },
+  "lastPanToRelease": 94.05883,
+  "firstTwo": [
+   {
+    "n": 1,
+    "enter": 0.0,
+    "toAcceptance": 8.64421,
+    "afterAcceptance": 93.60821,
+    "full": 102.25242
+   },
+   {
+    "n": 2,
+    "enter": 42.34742,
+    "toAcceptance": 44.00604,
+    "afterAcceptance": 49.22967,
+    "full": 93.23571
+   }
+  ]
+ }
+}

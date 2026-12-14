@@ -1,0 +1,355 @@
+{
+  "bounds": {
+    "maxContributingWidthOverR": 0.26073082520986585,
+    "cap": 0.27,
+    "singleOpaqueFactor": 1.7978744665692082e-05,
+    "productRule": "sum of singleOpaqueFactor times each opacity, before rounding"
+  },
+  "unsafeLiftedExample": {
+    "p": [
+      0.0,
+      0.8,
+      0.0
+    ],
+    "center": [
+      -0.09432094748015904,
+      0.91,
+      -0.08917060086735681
+    ],
+    "light": [
+      -2.222499966621399,
+      3.0,
+      -1.1112499833106995
+    ],
+    "reference": 0.9432230487768534,
+    "withoutHeightGate": 1.0
+  },
+  "input": "ebffee573e61491fa5bcc3a20ba81b78",
+  "rational": {
+    "fiveNominalFlat": {
+      "points": 129832,
+      "weightedRatioPeak": 1.2766563780169567e-07,
+      "worstPoint": [
+        0.5173022144685353,
+        0.8,
+        -0.3730973575908473
+      ],
+      "ratioOver1em4": 0,
+      "productPeak": 4.337322450642667e-06,
+      "overlapRays": 0,
+      "overlapProductPeak": 0.0,
+      "darkFlips": 0,
+      "clearFlips": 0
+    },
+    "archiveMicroNormals": {
+      "points": 45157,
+      "weightedRatioPeak": 1.7062386448568963e-07,
+      "worstPoint": [
+        1.1985712051391602,
+        0.7999999523162842,
+        0.6272878646850586
+      ],
+      "ratioOver1em4": 0,
+      "productPeak": 4.529784713880325e-06,
+      "overlapRays": 12225,
+      "overlapProductPeak": 4.3670288732977625e-06,
+      "darkFlips": 0,
+      "clearFlips": 0
+    },
+    "scenes": {
+      "single-low": {
+        "points": 5274,
+        "weightedRatioPeak": 1.4710765892879354e-07,
+        "worstPoint": [
+          0.03574710711836815,
+          0.800000011920929,
+          0.04309401288628578
+        ],
+        "ratioOver1em4": 0,
+        "productPeak": 3.7320272640029017e-06,
+        "overlapRays": 2723,
+        "overlapProductPeak": 3.1998199824245788e-06,
+        "darkFlips": 0,
+        "clearFlips": 0
+      },
+      "single-near": {
+        "points": 27574,
+        "weightedRatioPeak": 1.6859672277856662e-07,
+        "worstPoint": [
+          0.03508899733424187,
+          0.7999999523162842,
+          0.0391416922211647
+        ],
+        "ratioOver1em4": 0,
+        "productPeak": 3.76489800169022e-06,
+        "overlapRays": 6841,
+        "overlapProductPeak": 3.7249185367294047e-06,
+        "darkFlips": 0,
+        "clearFlips": 0
+      },
+      "edge-low": {
+        "points": 2831,
+        "weightedRatioPeak": 1.7062386448568963e-07,
+        "worstPoint": [
+          1.1985712051391602,
+          0.7999999523162842,
+          0.6272878646850586
+        ],
+        "ratioOver1em4": 0,
+        "productPeak": 4.503676805933665e-06,
+        "overlapRays": 2057,
+        "overlapProductPeak": 4.3670288732977625e-06,
+        "darkFlips": 0,
+        "clearFlips": 0
+      },
+      "rack-overview": {
+        "points": 1483,
+        "weightedRatioPeak": 1.2095612937095062e-07,
+        "worstPoint": [
+          -0.33553674817085266,
+          0.8000001311302185,
+          0.12418343871831894
+        ],
+        "ratioOver1em4": 0,
+        "productPeak": 4.2813290642707e-06,
+        "overlapRays": 604,
+        "overlapProductPeak": 3.919134710539396e-06,
+        "darkFlips": 0,
+        "clearFlips": 0
+      },
+      "scatter-overview": {
+        "points": 7995,
+        "weightedRatioPeak": 1.2755146943021728e-07,
+        "worstPoint": [
+          -0.9051399230957031,
+          0.7999998927116394,
+          -0.1977429986000061
+        ],
+        "ratioOver1em4": 0,
+        "productPeak": 4.529784713880325e-06,
+        "overlapRays": 0,
+        "overlapProductPeak": 0.0,
+        "darkFlips": 0,
+        "clearFlips": 0
+      }
+    }
+  },
+  "short": {
+    "fiveNominalFlat": {
+      "points": 129832,
+      "weightedRatioPeak": 0.00010495659953767081,
+      "worstPoint": [
+        -0.21316935195092657,
+        0.8,
+        0.3285365942258913
+      ],
+      "ratioOver1em4": 9,
+      "productPeak": 0.0024678405451182828,
+      "overlapRays": 0,
+      "overlapProductPeak": 0.0,
+      "darkFlips": 0,
+      "clearFlips": 0
+    },
+    "archiveMicroNormals": {
+      "points": 45157,
+      "weightedRatioPeak": 0.00013365622048013204,
+      "worstPoint": [
+        1.16452956199646,
+        0.800000011920929,
+        0.5801944136619568
+      ],
+      "ratioOver1em4": 18,
+      "productPeak": 0.002529124079468703,
+      "overlapRays": 12225,
+      "overlapProductPeak": 0.002453772015052147,
+      "darkFlips": 0,
+      "clearFlips": 0
+    },
+    "scenes": {
+      "single-low": {
+        "points": 5274,
+        "weightedRatioPeak": 9.18487666062522e-05,
+        "worstPoint": [
+          0.027332616969943047,
+          0.7999999523162842,
+          -0.0036282262299209833
+        ],
+        "ratioOver1em4": 0,
+        "productPeak": 0.0022967223173343543,
+        "overlapRays": 2723,
+        "overlapProductPeak": 0.002100013048703331,
+        "darkFlips": 0,
+        "clearFlips": 0
+      },
+      "single-near": {
+        "points": 27574,
+        "weightedRatioPeak": 9.544111583593008e-05,
+        "worstPoint": [
+          0.10408306121826172,
+          0.7999999523162842,
+          0.005861013662070036
+        ],
+        "ratioOver1em4": 0,
+        "productPeak": 0.002453772015052147,
+        "overlapRays": 6841,
+        "overlapProductPeak": 0.002453772015052147,
+        "darkFlips": 0,
+        "clearFlips": 0
+      },
+      "edge-low": {
+        "points": 2831,
+        "weightedRatioPeak": 0.00013365622048013204,
+        "worstPoint": [
+          1.16452956199646,
+          0.800000011920929,
+          0.5801944136619568
+        ],
+        "ratioOver1em4": 16,
+        "productPeak": 0.002529124079468703,
+        "overlapRays": 2057,
+        "overlapProductPeak": 0.0023496720473240584,
+        "darkFlips": 0,
+        "clearFlips": 0
+      },
+      "rack-overview": {
+        "points": 1483,
+        "weightedRatioPeak": 0.0001031257274657564,
+        "worstPoint": [
+          -0.3875358998775482,
+          0.8000001311302185,
+          0.09768962860107422
+        ],
+        "ratioOver1em4": 1,
+        "productPeak": 0.002407010864558301,
+        "overlapRays": 604,
+        "overlapProductPeak": 0.0018490683849593514,
+        "darkFlips": 0,
+        "clearFlips": 0
+      },
+      "scatter-overview": {
+        "points": 7995,
+        "weightedRatioPeak": 0.00010140437132800317,
+        "worstPoint": [
+          0.2601243853569031,
+          0.7999998331069946,
+          0.45114007592201233
+        ],
+        "ratioOver1em4": 1,
+        "productPeak": 0.002525694868219519,
+        "overlapRays": 0,
+        "overlapProductPeak": 0.0,
+        "darkFlips": 0,
+        "clearFlips": 0
+      }
+    }
+  },
+  "fade": {
+    "fiveNominalFlat": {
+      "points": 129832,
+      "weightedRatioPeak": 9.574922834994847e-08,
+      "worstPoint": [
+        0.5173022144685353,
+        0.8,
+        -0.3730973575908473
+      ],
+      "ratioOver1em4": 0,
+      "productPeak": 3.2529918378987333e-06,
+      "overlapRays": 0,
+      "overlapProductPeak": 0.0,
+      "darkFlips": 0,
+      "clearFlips": 0
+    },
+    "archiveMicroNormals": {
+      "points": 45157,
+      "weightedRatioPeak": 9.124821045710304e-08,
+      "worstPoint": [
+        0.30657869577407837,
+        0.7999998927116394,
+        0.4974035620689392
+      ],
+      "ratioOver1em4": 0,
+      "productPeak": 3.3331251697577002e-06,
+      "overlapRays": 12225,
+      "overlapProductPeak": 2.814255480765304e-06,
+      "darkFlips": 0,
+      "clearFlips": 0
+    },
+    "scenes": {
+      "single-low": {
+        "points": 5274,
+        "weightedRatioPeak": 6.763199055051408e-08,
+        "worstPoint": [
+          0.03574710711836815,
+          0.800000011920929,
+          0.04309401288628578
+        ],
+        "ratioOver1em4": 0,
+        "productPeak": 2.052614995196045e-06,
+        "overlapRays": 2723,
+        "overlapProductPeak": 1.7689345525040423e-06,
+        "darkFlips": 0,
+        "clearFlips": 0
+      },
+      "single-near": {
+        "points": 27574,
+        "weightedRatioPeak": 7.836092465611962e-08,
+        "worstPoint": [
+          0.03508899733424187,
+          0.7999999523162842,
+          0.0391416922211647
+        ],
+        "ratioOver1em4": 0,
+        "productPeak": 2.0706939009018654e-06,
+        "overlapRays": 6841,
+        "overlapProductPeak": 1.955743976322921e-06,
+        "darkFlips": 0,
+        "clearFlips": 0
+      },
+      "edge-low": {
+        "points": 2831,
+        "weightedRatioPeak": 7.409064128735813e-08,
+        "worstPoint": [
+          1.1604313850402832,
+          0.7999999523162842,
+          0.5807016491889954
+        ],
+        "ratioOver1em4": 0,
+        "productPeak": 2.5076447820460146e-06,
+        "overlapRays": 2057,
+        "overlapProductPeak": 2.5076447820460146e-06,
+        "darkFlips": 0,
+        "clearFlips": 0
+      },
+      "rack-overview": {
+        "points": 1483,
+        "weightedRatioPeak": 8.16818964135656e-08,
+        "worstPoint": [
+          -0.39613810181617737,
+          0.800000011920929,
+          0.10031386464834213
+        ],
+        "ratioOver1em4": 0,
+        "productPeak": 3.0084869419022553e-06,
+        "overlapRays": 604,
+        "overlapProductPeak": 2.814255480765304e-06,
+        "darkFlips": 0,
+        "clearFlips": 0
+      },
+      "scatter-overview": {
+        "points": 7995,
+        "weightedRatioPeak": 9.124821045710304e-08,
+        "worstPoint": [
+          0.30657869577407837,
+          0.7999998927116394,
+          0.4974035620689392
+        ],
+        "ratioOver1em4": 0,
+        "productPeak": 3.3331251697577002e-06,
+        "overlapRays": 0,
+        "overlapProductPeak": 0.0,
+        "darkFlips": 0,
+        "clearFlips": 0
+      }
+    }
+  }
+}

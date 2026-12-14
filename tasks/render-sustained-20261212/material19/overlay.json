@@ -1,0 +1,74 @@
+{
+ "first": {
+  "baselineDelta": [
+   3136,
+   2035,
+   1393,
+   1126
+  ],
+  "maxBase": 142,
+  "32": {
+   "visible": 802742,
+   "plane": 822856,
+   "common": 802738,
+   "hitOfPlane": 0.9755510077097329,
+   "planeOfHit": 0.9999950170789619,
+   "robustArea": 821448,
+   "robustHitFraction": 0.9770965417165786
+  },
+  "64": {
+   "visible": 802158,
+   "plane": 822856,
+   "common": 802158,
+   "hitOfPlane": 0.9748461456196467,
+   "planeOfHit": 1.0,
+   "robustArea": 821448,
+   "robustHitFraction": 0.9764136013478638
+  },
+  "96": {
+   "visible": 801529,
+   "plane": 822856,
+   "common": 801529,
+   "hitOfPlane": 0.9740817348357428,
+   "planeOfHit": 1.0,
+   "robustArea": 821448,
+   "robustHitFraction": 0.9757111831789718
+  }
+ },
+ "third": {
+  "baselineDelta": [
+   1906,
+   1143,
+   798,
+   631
+  ],
+  "maxBase": 150,
+  "32": {
+   "visible": 1836047,
+   "plane": 1878782,
+   "common": 1836047,
+   "hitOfPlane": 0.9772538804395614,
+   "planeOfHit": 1.0,
+   "robustArea": 1874936,
+   "robustHitFraction": 0.9792334245008897
+  },
+  "64": {
+   "visible": 1835174,
+   "plane": 1878782,
+   "common": 1835174,
+   "hitOfPlane": 0.976789217695294,
+   "planeOfHit": 1.0,
+   "robustArea": 1874936,
+   "robustHitFraction": 0.9787683419594055
+  },
+  "96": {
+   "visible": 1834291,
+   "plane": 1878782,
+   "common": 1834291,
+   "hitOfPlane": 0.9763192323537271,
+   "planeOfHit": 1.0,
+   "robustArea": 1874936,
+   "robustHitFraction": 0.9783139264486894
+  }
+ }
+}

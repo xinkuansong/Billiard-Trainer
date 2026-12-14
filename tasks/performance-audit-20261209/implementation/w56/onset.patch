@@ -1,0 +1,238 @@
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -52,7 +52,13 @@
+ ///
+ /// 布局（问题集合 v3 §S1 基准页）：控件相对**屏幕内实际球桌矩形**贴边定位
+ /// （`ShotStageProxy`，G3–G11），顶栏/底栏高度固定 ⇒ 球桌尺寸严格锁定不抖动（G10）。
++@MainActor final class Palette56: ObservableObject {
++    static let shared = Palette56()
++    @Published var mode = 0
++    var seen = [Set<String>(),Set<String>(),Set<String>()]
++}
+ struct FreePlayView: View {
++    @ObservedObject private var palette56 = Palette56.shared
+     @State private var showsPlacementHint = false
+     @State private var positionScoreDetail: String?
+     let entryMode: FreePlayEntryMode
+@@ -3388,7 +3394,7 @@
+                 else if let node = vm.scene.allBallNodes[actionKey] { handleTargetTap(node) }
+             } else if !isRackPractice { flash("这颗球已进袋", tone: .warning) }
+         } label: {
+-            PoolBallFace(key: key, diameter: diameter)
++            PoolBallFace(key: key, diameter: diameter, mode56: isDailyClearance ? palette56.mode : 0)
+                 .opacity(selected ? 1 : formation != nil ? (formation?.toolsActive == true || onTable ? 1 : 0.25) : (editablePalette ? (onTable ? 0.3 : 1) : (onTable ? 1 : 0.25)))
+                 .overlay(Circle().stroke(BallRoleStyle.current.color, lineWidth: 2)
+                     .padding(-1).opacity(selected ? 1 : 0))
+--- a/CuePhys/Core/Components/PoolBallFace.swift
++++ b/CuePhys/Core/Components/PoolBallFace.swift
+@@ -14,8 +14,10 @@
+     let key: String
+     /// 球直径（点）。
+     let diameter: CGFloat
++    var mode56: Int = 0
+ 
+     var body: some View {
++        let _ = Palette56.shared.seen[mode56].insert(key)
+         let style = PoolBallStyle.style(for: key)
+         ZStack {
+             // 底：单色球填满，花色球以白为底、彩带居中横贯。
+@@ -44,7 +46,7 @@
+                     endRadius: diameter * 0.55
+                 )
+             )
+-            .blendMode(.screen)
++            .blendMode(mode56 == 1 ? .normal : .screen)
+ 
+             if let number = style.number {
+                 numberBadge(number)
+@@ -58,11 +60,21 @@
+             }
+ 
+             // 镜面高光斑。
++            if mode56 == 2 {
++            Ellipse()
++                .fill(Color.white.opacity(0.9))
++                .frame(width: diameter * 0.2, height: diameter * 0.14)
++                .blur(radius: diameter * 0.015)
++                .frame(width: diameter,height: diameter)
++                .drawingGroup(opaque: false, colorMode: .nonLinear)
++                .offset(x: -diameter * 0.17, y: -diameter * 0.20)
++            } else {
+             Ellipse()
+                 .fill(Color.white.opacity(0.9))
+                 .frame(width: diameter * 0.2, height: diameter * 0.14)
+                 .blur(radius: diameter * 0.015)
+                 .offset(x: -diameter * 0.17, y: -diameter * 0.20)
++            }
+ 
+             Circle().strokeBorder(Color.black.opacity(0.18), lineWidth: max(0.5, diameter * 0.012))
+         }
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -5145,3 +5145,12 @@
+         return nil
+     }
+ }
++
++extension PositionPlayViewModel {
++    // Restore the original direction only between independent timing windows.
++    func resetFixture56(_ v:SCNVector3) {
++        freeAimDir=v
++        followManualCameraAim()
++        recompute(debounceInterval:0)
++    }
++}
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -4125,73 +4125,92 @@
+         try data.write(to:folder.appendingPathComponent(name+".png"),options:.atomic)
+     }
+     private func replay55(_ model:PositionPlayViewModel,_ c:AngleSceneView.Coordinator) async {
++        guard Self.routeD,model.aimMode == .free,let initial = model.freeAimDir,
++              model.scene.closeupViewport?.activeDirectTable != nil else {save("scope");return}
++        let fixed=simd_quatf(angle:0.7,axis:simd_normalize(SIMD3<Float>(1,2,3)))
++        model.scene.setCueBallHomeOrientation(fixed)
++        let deltas:[UInt32]=Array(fixed55.prefix(6))
++        let times:[Double]=[0.0, 0.019673916666761215, 0.02616129166653991, 0.04278683333359368, 0.059606000000258064, 0.07572429166657457]
++        let panel=Palette56.shared
+         meta["routeD"]=Self.routeD
+         meta["environment"]=conditions()
+-        var shots = [String:[String:Any]]()
+-        var steps = [[String:Any]]()
+-        func finish55(_ result:String) {
+-            meta["checkpoints"]=shots
+-            meta["steps"]=steps
+-            meta["pages"]=page55
+-            meta["forwarded"]=forwarded55
+-            meta["filtered"]=filtered55
+-            meta["accepted"]=accepted55
+-            meta["end"]=conditions()
+-            save(result)
+-        }
+-        do {
+-            guard model.scene.closeupViewport?.activeDirectTable != nil,
+-                  model.scene.tablePreferences?.enabled(.closeup) == false,
+-                  model.aimMode == .free else { finish55("scope"); return }
+-            let fixed=simd_quatf(angle:0.7,axis:simd_normalize(SIMD3<Float>(1,2,3)))
+-            model.scene.setCueBallHomeOrientation(fixed)
++        meta["sourceDeltas"]=deltas
++        meta["sourceOffsets"]=times
++        func select(_ mode:Int) {
++            if panel.mode != mode {panel.mode=mode}
++        }
++        func rest() -> Bool {
++            model.scene.closeupViewport?.isPlaying == false && !model.isComputing &&
++            !model.cameraTransitionBusy && !model.shotControlsBusy && !model.isAimTableDragging
++        }
++        for mode in 0...2 {
++            select(mode)
++            model.resetFixture56(initial)
+             c.requestInteractiveFrames()
+             await settle(model)
+-            await pause(1300)
+-            if let q=model.scene.cueBallNode?.simdOrientation.vector {
+-                meta["rotation"]=[q.x.bitPattern,q.y.bitPattern,q.z.bitPattern,q.w.bitPattern]
+-            }
+-            shots["before"]=record55(model)
+-            try capture55(model,"before")
+-            page55=0
+-            forwarded55.removeAll()
+-            filtered55.removeAll()
++            guard rest() else {save("busy");return}
++            if ProcessInfo.processInfo.thermalState.rawValue>=2 {save("thermal");return}
++            let n=mode+1
++            var sample:[String:Any]=["n":n,"mode":mode,"before":record55(model),"environment":conditions()]
++            changes.removeAll()
+             accepted55.removeAll()
+-            guard c.begin47() else {finish55("begin");return}
+-            await pause(260)
+-            shots["pressed"]=record55(model)
+-            try capture55(model,"pressed")
+-            var last=model.cuePocketed
+-            for (index,bits) in fixed55.enumerated() {
+-                let completed=model.entryTiming["completedSolves",default:0]
+-                guard c.move47(Float(bitPattern:bits)) else {finish55("move");return}
+-                for _ in 0..<150 {
+-                    await pause(10)
+-                    if model.entryTiming["completedSolves",default:0]>completed && !model.isComputing { break }
+-                }
+-                guard !model.isComputing && model.entryTiming["completedSolves",default:0]>completed else {
+-                    finish55("unsettled at \(index+1)");return
+-                }
+-                let changed=last != model.cuePocketed
+-                last=model.cuePocketed
+-                if changed || index == 0 || index == fixed55.count-1 {
+-                    await pause(250)
+-                    let id="move-\(index+1)"
+-                    shots[id]=record55(model)
+-                    try capture55(model,id)
+-                }
+-                steps.append(record55(model))
++            frames.tag(n)
++            let start=DispatchTime.now()+0.045
++            let zero=CACurrentMediaTime()+0.045
++            let input=DispatchQueue(label:"w56.inputs",qos:.userInteractive)
++            await withCheckedContinuation { (done:CheckedContinuation<Void,Never>) in
++                for i in deltas.indices {
++                    input.asyncAfter(deadline:start+times[i]) {
++                        let sent=CACurrentMediaTime()
++                        DispatchQueue.main.async {
++                            self.move(model,c,i+1,Float(bitPattern:deltas[i]),zero+times[i],sent)
++                            if i == deltas.count-1 {done.resume()}
++                        }
++                    }
++                }
++            }
++            await pause(240)
++            sample["release"]=CACurrentMediaTime()
++            sample["pressed"]=record55(model)
++            c.end47(cancelled:false)
++            await pause(200)
++            frames.tag(0)
++            await settle(model)
++            sample["after"]=record55(model)
++            sample["rest"]=rest()
++            sample["accepted"]=accepted55
++            sample["inputs"]=changes
++            samples.append(sample)
++            if invalid || accepted55 != deltas || !rest() {save("input");return}
++        }
++        // Screenshots come after timing. Never use drawHierarchy to estimate presentation.
++        var shots=[String:[String:Any]]()
++        do {
++            select(0)
++            await settle(model)
++            for phase in ["idle","down"] {
++                if phase=="down" {
++                    guard c.begin47() else {save("press");return}
++                    await pause(520)
++                }
++                for mode in 0...2 {
++                    select(mode)
++                    await pause(525)
++                    let name=phase+"-"+String(mode)
++                    shots[name]=record55(model)
++                    try capture55(model,name)
++                }
++                select(0)
++                await pause(380)
+             }
+             c.end47(cancelled:false)
+             await settle(model)
+-            shots["release"]=record55(model)
+-            try capture55(model,"release")
+-            await pause(900)
+-            shots["idle"]=record55(model)
+-            meta["rest"] = model.scene.closeupViewport?.isPlaying == false
+-            try capture55(model,"idle")
+-            finish55("fixed")
+-        } catch { finish55("capture \(error)") }
++            meta["shots"]=shots
++            meta["rest"]=rest()
++            meta["environmentEnd"]=conditions()
++            meta["renders"]=panel.seen.map { Array($0).sorted() }
++            save("done")
++        } catch {meta["captureError"]=String(describing:error);save("capture")}
+     }
+ 
+     static let shared=Follow51()

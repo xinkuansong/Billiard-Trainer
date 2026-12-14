@@ -1,0 +1,22 @@
+{
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": {
+    "prior": "23256a395bb8a648085b23d6417306fc440891c37ab459f30e9fd1775175a1c6",
+    "current": "817a89ab9d88d7e99c0ba8458eee05d4f8f672ae4fe352ae32630b0862339f8d",
+    "matchesPriorDeviceInput": true
+  },
+  "CuePhys/Core/Scene/MobileReferenceLighting.swift": {
+    "prior": "ee253a9f8f0f4897202d7707ef628ede093e8177bea96367f9ca5267ed8377f2",
+    "current": "c822c920af955ba2a9a47cb4bc4c037623c08d4d61938735540053debf872e92",
+    "matchesPriorDeviceInput": true
+  },
+  "CuePhys/Core/Scene/MobileTableRendering.swift": {
+    "prior": "b8faf64939b318e850321a202665d799537787667930574b964792821120f2ca",
+    "current": "f703e9fe5a7b96859e2031677bf6a3a15f3e53724b3da83f57d20d02992006e3",
+    "matchesPriorDeviceInput": true
+  },
+  "CuePhysTests/RenderQualityV62Tests.swift": {
+    "prior": "ea0c1f893521bdd7e3044668a9835c3e7582df7dff9e3e77b0d28e029c75d9c4",
+    "current": "05c01cb5697385876e7eaa1cdd25ea2545ac5089665fa4b88bf6a85ff352e5b4",
+    "matchesPriorDeviceInput": true
+  }
+}

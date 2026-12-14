@@ -1,0 +1,817 @@
+{
+ "run": "e7adddb3b7f6404c8e1736da85c7bfb5",
+ "buildDrift": [
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+  "CuePhys/Core/Scene/P01CameraMotion.swift",
+  "CuePhys/Core/Scene/AngleSceneView.swift"
+ ],
+ "device": [
+  "    • Device State: connected",
+  "    • Pairing State: paired",
+  "    • Transport Type: localNetwork",
+  "    • Device Reality: physical",
+  "    • Marketing Name: iPad (A16)",
+  "    • OS Version: 27.2.1"
+ ],
+ "args": "8c927c0df45240fbf8846cc006afa9305b21bca11c19f7a19793c029e7ad5cd7",
+ "cases": {
+  "A": {
+   "pid": 2001,
+   "executable": "de744de931fdec4a0386fcec0e7dddc96c07568e498a3bbf599287346114596d",
+   "state": "463ab4dcdadb34563975eb8f91d03225538852fa07dc3cc9cde9c69fd8a67180",
+   "delta": "f590cbe5dbeb204be8b3c19101e639012aef5012891e07d2a2d11b8eb4ccbe22",
+   "failed": [],
+   "metrics": {
+    "wakeAndFirst": {
+     "rows": [
+      8.35154,
+      7.39712,
+      7.17979,
+      8.07854,
+      7.8135,
+      7.78192
+     ],
+     "n": 6,
+     "median": 7.797708,
+     "sum": 46.60242
+    },
+    "allCallbacks": {
+     "rows": [
+      14.90996,
+      13.86604,
+      14.175,
+      15.05154,
+      13.87546,
+      13.95213
+     ],
+     "n": 6,
+     "median": 14.063562,
+     "sum": 85.83012
+    },
+    "betweenRequests": {
+     "rows": [
+      31.88917,
+      24.16304,
+      32.52746,
+      0.29254,
+      32.11879,
+      27.37225
+     ],
+     "n": 6,
+     "median": 29.630708,
+     "sum": 148.36325
+    },
+    "firstRequestToPositive": {
+     "rows": [
+      null,
+      38.67558,
+      53.05938,
+      47.87004,
+      52.63825,
+      40.71325
+     ],
+     "n": 5,
+     "median": 47.870042,
+     "sum": 232.9565
+    },
+    "bothTransitions": {
+     "rows": [
+      5.39733,
+      4.37288,
+      4.559,
+      4.79271,
+      4.84075,
+      4.47892
+     ],
+     "n": 6,
+     "median": 4.675854,
+     "sum": 28.44158
+    },
+    "beginMs": {
+     "rows": [
+      3.04783,
+      2.19312,
+      2.363,
+      2.81142,
+      2.8065,
+      2.60504
+     ],
+     "n": 6,
+     "median": 2.705771,
+     "sum": 15.82692
+    },
+    "firstMoveMs": {
+     "rows": [
+      5.30371,
+      5.204,
+      4.81679,
+      5.26712,
+      5.007,
+      5.17687
+     ],
+     "n": 6,
+     "median": 5.190437,
+     "sum": 30.7755
+    },
+    "laterTotalMs": {
+     "rows": [
+      6.55842,
+      6.46892,
+      6.99521,
+      6.973,
+      6.06196,
+      6.17021
+     ],
+     "n": 6,
+     "median": 6.513667,
+     "sum": 39.22771
+    },
+    "sleepMs": {
+     "rows": [
+      3.69292,
+      2.905,
+      2.98404,
+      2.81525,
+      2.88092,
+      2.93367
+     ],
+     "n": 6,
+     "median": 2.919333,
+     "sum": 18.21179
+    },
+    "f1Ms": {
+     "rows": [
+      8.31771,
+      7.36262,
+      7.15196,
+      8.04254,
+      7.7865,
+      7.7425
+     ],
+     "n": 6,
+     "median": 7.7645,
+     "sum": 46.40383
+    },
+    "secondMs": {
+     "rows": [
+      40.20687,
+      31.52567,
+      39.67942,
+      8.33508,
+      39.90529,
+      35.11475
+     ],
+     "n": 6,
+     "median": 37.397083,
+     "sum": 194.76708
+    },
+    "f1PresentMs": {
+     "rows": [
+      null,
+      46.03821,
+      60.21133,
+      55.91258,
+      60.42475,
+      48.45575
+     ],
+     "n": 5,
+     "median": 55.912583,
+     "sum": 271.04262
+    },
+    "secondPresentMs": {
+     "rows": [
+      null,
+      62.70358,
+      93.54208,
+      89.24325,
+      93.75546,
+      65.12104
+     ],
+     "n": 5,
+     "median": 89.24325,
+     "sum": 404.36542
+    }
+   }
+  },
+  "B": {
+   "pid": 2005,
+   "executable": "de744de931fdec4a0386fcec0e7dddc96c07568e498a3bbf599287346114596d",
+   "state": "0441fb77eb4a81005658fc2fc5f801bc8af7aab4346cc306257e926f1084d3df",
+   "delta": "f590cbe5dbeb204be8b3c19101e639012aef5012891e07d2a2d11b8eb4ccbe22",
+   "failed": [],
+   "metrics": {
+    "wakeAndFirst": {
+     "rows": [
+      7.19779,
+      6.87621,
+      7.44067,
+      6.48817,
+      7.2605,
+      6.97425
+     ],
+     "n": 6,
+     "median": 7.086021,
+     "sum": 42.23758,
+     "fasterThanA": 5,
+     "pairedMedianDelta": -0.680335
+    },
+    "allCallbacks": {
+     "rows": [
+      15.56513,
+      14.43954,
+      14.56958,
+      14.21471,
+      14.10762,
+      14.03829
+     ],
+     "n": 6,
+     "median": 14.327125,
+     "sum": 86.93488,
+     "fasterThanA": 1,
+     "pairedMedianDelta": 0.31337
+    },
+    "betweenRequests": {
+     "rows": [
+      31.92437,
+      25.138,
+      0.23429,
+      0.22,
+      0.26554,
+      0.24242
+     ],
+     "n": 6,
+     "median": 0.253979,
+     "sum": 58.02462,
+     "fasterThanA": 4,
+     "pairedMedianDelta": -13.601185
+    },
+    "firstRequestToPositive": {
+     "rows": [
+      null,
+      39.55133,
+      61.39267,
+      51.24496,
+      65.85871,
+      60.68362
+     ],
+     "n": 5,
+     "median": 60.683625,
+     "sum": 278.73129,
+     "fasterThanA": 0,
+     "pairedMedianDelta": 8.33329
+    },
+    "bothTransitions": {
+     "rows": [
+      0.49933,
+      0.49888,
+      0.50746,
+      0.57775,
+      0.76308,
+      0.4785
+     ],
+     "n": 6,
+     "median": 0.503396,
+     "sum": 3.325,
+     "fasterThanA": 6,
+     "pairedMedianDelta": -4.064605
+    },
+    "beginMs": {
+     "rows": [
+      1.42596,
+      1.24717,
+      1.18346,
+      1.24379,
+      1.26538,
+      1.22608
+     ],
+     "n": 6,
+     "median": 1.245479,
+     "sum": 7.59183,
+     "fasterThanA": 6,
+     "pairedMedianDelta": -1.46004
+    },
+    "firstMoveMs": {
+     "rows": [
+      5.77183,
+      5.62904,
+      6.25721,
+      5.24438,
+      5.99513,
+      5.74817
+     ],
+     "n": 6,
+     "median": 5.76,
+     "sum": 34.64575,
+     "fasterThanA": 1,
+     "pairedMedianDelta": 0.51971
+    },
+    "laterTotalMs": {
+     "rows": [
+      8.36733,
+      7.56333,
+      7.12892,
+      7.72654,
+      6.84712,
+      7.06404
+     ],
+     "n": 6,
+     "median": 7.346125,
+     "sum": 44.69729,
+     "fasterThanA": 0,
+     "pairedMedianDelta": 0.839495
+    },
+    "sleepMs": {
+     "rows": [
+      0.49796,
+      0.49725,
+      0.50579,
+      0.576,
+      0.7615,
+      0.47717
+     ],
+     "n": 6,
+     "median": 0.501875,
+     "sum": 3.31567,
+     "fasterThanA": 6,
+     "pairedMedianDelta": -2.432125
+    },
+    "f1Ms": {
+     "rows": [
+      7.16388,
+      6.84354,
+      7.41271,
+      6.46017,
+      7.22896,
+      6.94729
+     ],
+     "n": 6,
+     "median": 7.055583,
+     "sum": 42.05654,
+     "fasterThanA": 5,
+     "pairedMedianDelta": -0.676375
+    },
+    "secondMs": {
+     "rows": [
+      39.08825,
+      31.98154,
+      7.647,
+      6.68017,
+      7.4945,
+      7.18971
+     ],
+     "n": 6,
+     "median": 7.57075,
+     "sum": 100.08117,
+     "fasterThanA": 5,
+     "pairedMedianDelta": -14.789975
+    },
+    "f1PresentMs": {
+     "rows": [
+      null,
+      46.39487,
+      68.80538,
+      57.70513,
+      73.08767,
+      67.63092
+     ],
+     "n": 5,
+     "median": 67.630917,
+     "sum": 313.62396,
+     "fasterThanA": 0,
+     "pairedMedianDelta": 8.59405
+    },
+    "secondPresentMs": {
+     "rows": [
+      null,
+      63.06021,
+      102.13613,
+      91.03587,
+      106.41842,
+      100.96163
+     ],
+     "n": 5,
+     "median": 100.961625,
+     "sum": 463.61225,
+     "fasterThanA": 0,
+     "pairedMedianDelta": 8.59405
+    }
+   }
+  },
+  "C": {
+   "pid": 2010,
+   "executable": "9a93500375f7ea70392133b50593864cee5a6fab2e4debf17d782d871b6e8587",
+   "state": "7ade8f0bd7ec10c2454836de0400656a770794c252e4ad2a2c86ce80e582cc06",
+   "delta": "2f05f64ef0ae157d64554bb520bbfb8d32b6eb7d2ef2755a89adecd756b9323e",
+   "failed": [],
+   "metrics": {
+    "wakeAndFirst": {
+     "rows": [
+      8.04246,
+      7.03792,
+      7.50729,
+      7.87854,
+      8.88004,
+      7.83533
+     ],
+     "n": 6,
+     "median": 7.856938,
+     "sum": 47.18158,
+     "fasterThanA": 3,
+     "pairedMedianDelta": -0.073295
+    },
+    "allCallbacks": {
+     "rows": [
+      14.98638,
+      13.34858,
+      13.65637,
+      13.87583,
+      15.46442,
+      14.84908
+     ],
+     "n": 6,
+     "median": 14.362458,
+     "sum": 86.18067,
+     "fasterThanA": 3,
+     "pairedMedianDelta": -0.22052
+    },
+    "betweenRequests": {
+     "rows": [
+      35.48775,
+      1.0605,
+      1.02712,
+      28.28058,
+      0.93296,
+      1.18287
+     ],
+     "n": 6,
+     "median": 1.121687,
+     "sum": 67.97179,
+     "fasterThanA": 4,
+     "pairedMedianDelta": -24.64596
+    },
+    "firstRequestToPositive": {
+     "rows": [
+      null,
+      47.89954,
+      62.05933,
+      59.96296,
+      60.99838,
+      52.0265
+     ],
+     "n": 5,
+     "median": 59.962958,
+     "sum": 282.94671,
+     "fasterThanA": 0,
+     "pairedMedianDelta": 9.22396
+    },
+    "bothTransitions": {
+     "rows": [
+      1.65267,
+      1.69092,
+      1.61954,
+      1.89258,
+      1.52375,
+      1.69842
+     ],
+     "n": 6,
+     "median": 1.671792,
+     "sum": 10.07788,
+     "fasterThanA": 6,
+     "pairedMedianDelta": -2.919795
+    },
+    "beginMs": {
+     "rows": [
+      1.69767,
+      1.12254,
+      1.16258,
+      1.18696,
+      1.15138,
+      1.19783
+     ],
+     "n": 6,
+     "median": 1.174771,
+     "sum": 7.51896,
+     "fasterThanA": 6,
+     "pairedMedianDelta": -1.378685
+    },
+    "firstMoveMs": {
+     "rows": [
+      6.34479,
+      5.91538,
+      6.34471,
+      6.69158,
+      7.72867,
+      6.6375
+     ],
+     "n": 6,
+     "median": 6.491146,
+     "sum": 39.66263,
+     "fasterThanA": 0,
+     "pairedMedianDelta": 1.442545
+    },
+    "laterTotalMs": {
+     "rows": [
+      6.94392,
+      6.31067,
+      6.14908,
+      5.99729,
+      6.58437,
+      7.01375
+     ],
+     "n": 6,
+     "median": 6.447521,
+     "sum": 38.99908,
+     "fasterThanA": 3,
+     "pairedMedianDelta": 0.113625
+    },
+    "sleepMs": {
+     "rows": [
+      0.97454,
+      0.893,
+      0.88333,
+      0.99471,
+      0.84904,
+      0.84121
+     ],
+     "n": 6,
+     "median": 0.888167,
+     "sum": 5.43583,
+     "fasterThanA": 6,
+     "pairedMedianDelta": -2.06217
+    },
+    "f1Ms": {
+     "rows": [
+      7.32612,
+      6.20846,
+      6.73979,
+      6.93862,
+      8.16954,
+      6.94179
+     ],
+     "n": 6,
+     "median": 6.940208,
+     "sum": 42.32433,
+     "fasterThanA": 5,
+     "pairedMedianDelta": -0.89615
+    },
+    "secondMs": {
+     "rows": [
+      42.81387,
+      7.26896,
+      7.76692,
+      35.21921,
+      9.1025,
+      8.12467
+     ],
+     "n": 6,
+     "median": 8.613583,
+     "sum": 110.29612,
+     "fasterThanA": 4,
+     "pairedMedianDelta": -25.623395
+    },
+    "f1PresentMs": {
+     "rows": [
+      null,
+      54.108,
+      68.79913,
+      66.90158,
+      69.16792,
+      58.96829
+     ],
+     "n": 5,
+     "median": 66.901583,
+     "sum": 317.94492,
+     "fasterThanA": 0,
+     "pairedMedianDelta": 8.74317
+    },
+    "secondPresentMs": {
+     "rows": [
+      null,
+      104.10417,
+      102.12987,
+      100.23229,
+      102.49863,
+      92.29892
+     ],
+     "n": 5,
+     "median": 102.129875,
+     "sum": 501.26388,
+     "fasterThanA": 0,
+     "pairedMedianDelta": 10.98904
+    }
+   }
+  },
+  "D": {
+   "pid": 2016,
+   "executable": "cc9feec3523622edb24ec02965c920f8b47be092961812663e46580da96cb594",
+   "state": "fdb39e7f43db3c8d8a0e59e3e446eb48fea2ce7396b7306dd426cf9411af7f13",
+   "delta": "11f608144876c73d5e9e7e180466124c2b1443ddd6b33fefdf870c4f273fcde6",
+   "failed": [],
+   "metrics": {
+    "wakeAndFirst": {
+     "rows": [
+      9.0975,
+      9.8975,
+      7.62467,
+      6.91171,
+      6.99138,
+      6.44696
+     ],
+     "n": 6,
+     "median": 7.308021,
+     "sum": 46.96971,
+     "fasterThanA": 3,
+     "pairedMedianDelta": -0.18862
+    },
+    "allCallbacks": {
+     "rows": [
+      16.04463,
+      17.81217,
+      15.03996,
+      13.66987,
+      13.40746,
+      12.529
+     ],
+     "n": 6,
+     "median": 14.354917,
+     "sum": 88.50308,
+     "fasterThanA": 3,
+     "pairedMedianDelta": 0.19848
+    },
+    "betweenRequests": {
+     "rows": [
+      25.20904,
+      33.27683,
+      33.75963,
+      0.30583,
+      26.33021,
+      0.23979
+     ],
+     "n": 6,
+     "median": 25.769625,
+     "sum": 119.12133,
+     "fasterThanA": 3,
+     "pairedMedianDelta": -2.887645
+    },
+    "firstRequestToPositive": {
+     "rows": [
+      null,
+      36.98867,
+      37.57379,
+      46.13008,
+      58.63842,
+      49.07067
+     ],
+     "n": 5,
+     "median": 46.130083,
+     "sum": 228.40163,
+     "fasterThanA": 3,
+     "pairedMedianDelta": -1.68691
+    },
+    "bothTransitions": {
+     "rows": [
+      2.13758,
+      2.11558,
+      2.13946,
+      2.02254,
+      1.97087,
+      2.20662
+     ],
+     "n": 6,
+     "median": 2.126583,
+     "sum": 12.59267,
+     "fasterThanA": 6,
+     "pairedMedianDelta": -2.594855
+    },
+    "beginMs": {
+     "rows": [
+      1.7225,
+      1.17037,
+      1.11633,
+      1.14308,
+      1.33454,
+      1.16267
+     ],
+     "n": 6,
+     "median": 1.166521,
+     "sum": 7.6495,
+     "fasterThanA": 6,
+     "pairedMedianDelta": -1.38385
+    },
+    "firstMoveMs": {
+     "rows": [
+      7.375,
+      8.72713,
+      6.50833,
+      5.76863,
+      5.65683,
+      5.28429
+     ],
+     "n": 6,
+     "median": 6.138479,
+     "sum": 39.32021,
+     "fasterThanA": 0,
+     "pairedMedianDelta": 1.170685
+    },
+    "laterTotalMs": {
+     "rows": [
+      6.94713,
+      7.91467,
+      7.41529,
+      6.75817,
+      6.41608,
+      6.08204
+     ],
+     "n": 6,
+     "median": 6.852646,
+     "sum": 41.53338,
+     "fasterThanA": 2,
+     "pairedMedianDelta": 0.371415
+    },
+    "sleepMs": {
+     "rows": [
+      1.07546,
+      1.14979,
+      1.11596,
+      1.12737,
+      1.10617,
+      1.11987
+     ],
+     "n": 6,
+     "median": 1.117917,
+     "sum": 6.69462,
+     "fasterThanA": 6,
+     "pairedMedianDelta": -1.794275
+    },
+    "f1Ms": {
+     "rows": [
+      9.05438,
+      9.87012,
+      7.58637,
+      6.87254,
+      6.95921,
+      6.41621
+     ],
+     "n": 6,
+     "median": 7.272792,
+     "sum": 46.75883,
+     "fasterThanA": 3,
+     "pairedMedianDelta": -0.19644
+    },
+    "secondMs": {
+     "rows": [
+      34.26342,
+      43.14696,
+      41.346,
+      7.17838,
+      33.28942,
+      6.656
+     ],
+     "n": 6,
+     "median": 33.776417,
+     "sum": 165.88017,
+     "fasterThanA": 4,
+     "pairedMedianDelta": -3.550075
+    },
+    "f1PresentMs": {
+     "rows": [
+      null,
+      46.85879,
+      45.16017,
+      53.00263,
+      65.59762,
+      55.48688
+     ],
+     "n": 5,
+     "median": 53.002625,
+     "sum": 266.10608,
+     "fasterThanA": 2,
+     "pairedMedianDelta": 0.82058
+    },
+    "secondPresentMs": {
+     "rows": [
+      null,
+      63.52408,
+      95.15804,
+      69.66792,
+      82.26304,
+      105.48288
+     ],
+     "n": 5,
+     "median": 82.263042,
+     "sum": 416.09596,
+     "fasterThanA": 2,
+     "pairedMedianDelta": 0.8205
+    },
+    "nextRequestInput": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  }
+ }
+}

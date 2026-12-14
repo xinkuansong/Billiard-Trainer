@@ -1,0 +1,155 @@
+{
+  "W27": {
+    "programs": [
+      "BA0871DC07C7EAEE"
+    ],
+    "roughMinR": [
+      137,
+      154,
+      174,
+      189,
+      197,
+      201,
+      202,
+      202,
+      203,
+      203,
+      203,
+      203
+    ],
+    "quadTests": 65536,
+    "crossedMip3": 5268,
+    "peakWidthDelta": 0.12826440164417774,
+    "cube": [
+      {
+        "mip": 0,
+        "count": 393216,
+        "unique": 4395,
+        "differentSideGroups": 0,
+        "maxSideSpread": 0.0
+      },
+      {
+        "mip": 1,
+        "count": 98304,
+        "unique": 3510,
+        "differentSideGroups": 1036,
+        "maxSideSpread": 0.0009765625
+      },
+      {
+        "mip": 2,
+        "count": 24576,
+        "unique": 1120,
+        "differentSideGroups": 140,
+        "maxSideSpread": 0.00048828125
+      },
+      {
+        "mip": 3,
+        "count": 6144,
+        "unique": 343,
+        "differentSideGroups": 45,
+        "maxSideSpread": 0.000244140625
+      },
+      {
+        "mip": 4,
+        "count": 1536,
+        "unique": 156,
+        "differentSideGroups": 77,
+        "maxSideSpread": 0.000244140625
+      }
+    ],
+    "fullCubeTexels": 523776,
+    "keptCubeTexels": 32256,
+    "cubeHash": "4b1944d0b84b4a7540d667be1cc3e624744b909606ba51d892691c8fa4cfff7a",
+    "greenHash": "c8e573eb61e2afe85943aa77d6a6f0572fe51e7ecbaf3f02c8e7ff5b0020cc9a",
+    "greenRange": [
+      3.2842159271240234e-05,
+      0.185791015625
+    ],
+    "greenNonzero": 8192,
+    "rawActiveKiB": 316,
+    "scalarActiveKiB": 79
+  },
+  "Mac": {
+    "programs": [
+      "1A4B574F2A33B886",
+      "3E99276F767DA454",
+      "7D9D0C39CCF9639A",
+      "806B064CF40F8EEC"
+    ],
+    "roughMinR": [
+      137,
+      154,
+      174,
+      189,
+      197,
+      201,
+      202,
+      202,
+      203,
+      203,
+      203,
+      203
+    ],
+    "quadTests": 65536,
+    "crossedMip3": 5268,
+    "peakWidthDelta": 0.12826440164417774,
+    "cube": [
+      {
+        "mip": 0,
+        "count": 393216,
+        "unique": 4409,
+        "differentSideGroups": 1839,
+        "maxSideSpread": 0.0009765625
+      },
+      {
+        "mip": 1,
+        "count": 98304,
+        "unique": 3506,
+        "differentSideGroups": 1050,
+        "maxSideSpread": 0.0009765625
+      },
+      {
+        "mip": 2,
+        "count": 24576,
+        "unique": 1132,
+        "differentSideGroups": 134,
+        "maxSideSpread": 0.00048828125
+      },
+      {
+        "mip": 3,
+        "count": 6144,
+        "unique": 336,
+        "differentSideGroups": 54,
+        "maxSideSpread": 0.000244140625
+      },
+      {
+        "mip": 4,
+        "count": 1536,
+        "unique": 159,
+        "differentSideGroups": 87,
+        "maxSideSpread": 0.000244140625
+      }
+    ],
+    "fullCubeTexels": 523776,
+    "keptCubeTexels": 32256,
+    "cubeHash": "711f2507cd825bb195a030bc6927059f241f6dd10f7049c84bbaf9e0489539b3",
+    "greenHash": "594983f672c22718d4bc708dff8fb6a91b6cc1175b50a144ddf143b302bd459c",
+    "greenRange": [
+      3.2782554626464844e-05,
+      0.1856689453125
+    ],
+    "greenNonzero": 8192,
+    "rawActiveKiB": 316,
+    "scalarActiveKiB": 79
+  },
+  "crossCapture": {
+    "cube": {
+      "changed": 29681,
+      "maxAbs": 0.00048828125
+    },
+    "green": {
+      "changed": 4082,
+      "maxAbs": 0.0001220703125
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+ "source": "495d4b3d84672ed08dd30d8dadece9a3b544d2253e25f9d3df2559f20f5dfa25",
+ "gpu": "b5c53fb22fd77ea63a100dc3d1c6985822765dce7f63d4b58421857e6e4e72e7",
+ "runs": [
+  {
+   "mode": 1,
+   "rows": [
+    {
+     "k": 1,
+     "will": 9.76971,
+     "submit": 11.88248,
+     "fragmentStart": 16.35348,
+     "fragmentEnd": 49.9386,
+     "fragmentUnion": 33.58512,
+     "fromSubmit": 4.471,
+     "target": 33.16265,
+     "swap": 66.4934,
+     "tableEnd": 49.9386,
+     "compEnd": 52.86602,
+     "compComplete": 53.24748,
+     "miss": 2,
+     "targetMinusTableEnd": -16.77595,
+     "targetMinusCompositeEnd": -19.70337
+    },
+    {
+     "k": 2,
+     "will": 25.29158,
+     "submit": 26.5884,
+     "fragmentStart": 49.93865,
+     "fragmentEnd": 74.68502,
+     "fragmentUnion": 24.74638,
+     "fromSubmit": 23.35025,
+     "target": 83.15877,
+     "swap": 83.15877,
+     "tableEnd": 74.68502,
+     "compEnd": 77.07585,
+     "compComplete": 77.33294,
+     "miss": 0,
+     "afterPreviousFragment": 5e-05,
+     "submittedBeforePreviousEnd": 23.3502,
+     "targetMinusTableEnd": 8.47375,
+     "targetMinusCompositeEnd": 6.08292
+    },
+    {
+     "k": 3,
+     "will": 67.94867,
+     "submit": 69.26044,
+     "fragmentStart": 74.68502,
+     "fragmentEnd": 93.25581,
+     "fragmentUnion": 18.57079,
+     "fromSubmit": 5.42458,
+     "target": 99.82415,
+     "swap": 99.82415,
+     "tableEnd": 93.25581,
+     "compEnd": 95.37831,
+     "compComplete": 95.66544,
+     "miss": 0,
+     "afterPreviousFragment": 0.0,
+     "submittedBeforePreviousEnd": 5.42458,
+     "targetMinusTableEnd": 6.56834,
+     "targetMinusCompositeEnd": 4.44584
+    }
+   ]
+  },
+  {
+   "mode": 0,
+   "rows": [
+    {
+     "k": 1,
+     "will": 7.86658,
+     "submit": 10.30765,
+     "fragmentStart": 14.8909,
+     "fragmentEnd": 50.03977,
+     "fragmentUnion": 35.14887,
+     "fromSubmit": 4.58325,
+     "target": 35.29548,
+     "swap": 68.62619,
+     "tableEnd": 50.03977,
+     "compEnd": 53.28373,
+     "compComplete": 53.60827,
+     "miss": 2,
+     "targetMinusTableEnd": -14.74429,
+     "targetMinusCompositeEnd": -17.98825
+    },
+    {
+     "k": 2,
+     "will": 23.26625,
+     "submit": 24.88306,
+     "fragmentStart": 50.03977,
+     "fragmentEnd": 74.17002,
+     "fragmentUnion": 24.13021,
+     "fromSubmit": 25.15671,
+     "target": 85.29156,
+     "swap": 85.29156,
+     "tableEnd": 74.17002,
+     "compEnd": 77.13494,
+     "compComplete": 77.36931,
+     "miss": 0,
+     "afterPreviousFragment": 0.0,
+     "submittedBeforePreviousEnd": 25.15671,
+     "targetMinusTableEnd": 11.12154,
+     "targetMinusCompositeEnd": 8.15662
+    },
+    {
+     "k": 3,
+     "will": 69.96188,
+     "submit": 71.52315,
+     "fragmentStart": 74.17006,
+     "fragmentEnd": 93.75156,
+     "fragmentUnion": 19.5815,
+     "fromSubmit": 2.64691,
+     "target": 101.9569,
+     "swap": 118.62223,
+     "tableEnd": 93.75156,
+     "compEnd": 102.9489,
+     "compComplete": 103.28935,
+     "miss": 1,
+     "afterPreviousFragment": 4e-05,
+     "submittedBeforePreviousEnd": 2.64687,
+     "targetMinusTableEnd": 8.20534,
+     "targetMinusCompositeEnd": -0.992
+    }
+   ]
+  }
+ ]
+}

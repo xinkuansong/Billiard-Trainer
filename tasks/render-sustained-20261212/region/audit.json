@@ -1,0 +1,870 @@
+{
+ "job": "ef41a426036344e2b210171fa7bf1132",
+ "restore": true,
+ "states": {
+  "rows0": {
+   "full": 1251378,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 51428,
+   "stripe": 241986,
+   "grid": 1132307,
+   "B": {
+    "negative": 0,
+    "accepted": 17346,
+    "peakE": 2.46337890625e-06,
+    "peakS": 7.093750000000001e-05,
+    "hitS": 6.24609375e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 17346,
+    "peakE": 2.46337890625e-06,
+    "peakS": 7.093750000000001e-05,
+    "hitS": 5.7421875000000005e-05,
+    "over": 0
+   }
+  },
+  "rows1": {
+   "full": 1183392,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 51095,
+   "stripe": 181701,
+   "grid": 1042818,
+   "B": {
+    "negative": 0,
+    "accepted": 17279,
+    "peakE": 3.0810546875000002e-06,
+    "peakS": 6.394531250000001e-05,
+    "hitS": 5.5117187500000004e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 17279,
+    "peakE": 3.0810546875000002e-06,
+    "peakS": 6.394531250000001e-05,
+    "hitS": 5.5117187500000004e-05,
+    "over": 0
+   }
+  },
+  "rows2": {
+   "full": 1128241,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 50786,
+   "stripe": 135324,
+   "grid": 987362,
+   "B": {
+    "negative": 0,
+    "accepted": 17142,
+    "peakE": 2.357177734375e-06,
+    "peakS": 6.7421875e-05,
+    "hitS": 5.8828125e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 17142,
+    "peakE": 2.357177734375e-06,
+    "peakS": 6.7421875e-05,
+    "hitS": 5.265625e-05,
+    "over": 0
+   }
+  },
+  "rows3": {
+   "full": 1083183,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 50238,
+   "stripe": 101757,
+   "grid": 940209,
+   "B": {
+    "negative": 0,
+    "accepted": 16832,
+    "peakE": 2.97119140625e-06,
+    "peakS": 7.078125e-05,
+    "hitS": 5.93359375e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 16832,
+    "peakE": 2.97119140625e-06,
+    "peakS": 7.078125e-05,
+    "hitS": 5.9140625e-05,
+    "over": 0
+   }
+  },
+  "rows4": {
+   "full": 1046470,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 49831,
+   "stripe": 78213,
+   "grid": 910580,
+   "B": {
+    "negative": 0,
+    "accepted": 16506,
+    "peakE": 2.5732421875e-06,
+    "peakS": 7.609375e-05,
+    "hitS": 5.917968750000001e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 16506,
+    "peakE": 2.5732421875e-06,
+    "peakS": 7.609375e-05,
+    "hitS": 5.554687500000001e-05,
+    "over": 0
+   }
+  },
+  "rows5": {
+   "full": 1016723,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 49331,
+   "stripe": 59016,
+   "grid": 880424,
+   "B": {
+    "negative": 0,
+    "accepted": 16156,
+    "peakE": 2.5292968750000003e-06,
+    "peakS": 7.492187500000001e-05,
+    "hitS": 6.0898437500000006e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 16156,
+    "peakE": 2.5292968750000003e-06,
+    "peakS": 7.492187500000001e-05,
+    "hitS": 5.3125000000000004e-05,
+    "over": 0
+   }
+  },
+  "rows6": {
+   "full": 992985,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 48781,
+   "stripe": 48474,
+   "grid": 853325,
+   "B": {
+    "negative": 0,
+    "accepted": 15816,
+    "peakE": 2.6855468750000003e-06,
+    "peakS": 7.257812500000001e-05,
+    "hitS": 5.3906250000000006e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 15816,
+    "peakE": 2.6855468750000003e-06,
+    "peakS": 7.257812500000001e-05,
+    "hitS": 4.63671875e-05,
+    "over": 0
+   }
+  },
+  "rows7": {
+   "full": 974471,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 48058,
+   "stripe": 40363,
+   "grid": 835156,
+   "B": {
+    "negative": 0,
+    "accepted": 15429,
+    "peakE": 2.9956054687500003e-06,
+    "peakS": 8.023437500000001e-05,
+    "hitS": 5.6054687500000006e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 15429,
+    "peakE": 2.9956054687500003e-06,
+    "peakS": 8.023437500000001e-05,
+    "hitS": 4.9140625000000004e-05,
+    "over": 0
+   }
+  },
+  "rows8": {
+   "full": 960814,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 47459,
+   "stripe": 38683,
+   "grid": 821936,
+   "B": {
+    "negative": 0,
+    "accepted": 15112,
+    "peakE": 2.9980468750000002e-06,
+    "peakS": 7.57421875e-05,
+    "hitS": 5.6171875e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 15112,
+    "peakE": 2.9980468750000002e-06,
+    "peakS": 7.57421875e-05,
+    "hitS": 4.8359375e-05,
+    "over": 0
+   }
+  },
+  "rows9": {
+   "full": 951405,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 46718,
+   "stripe": 43088,
+   "grid": 813019,
+   "B": {
+    "negative": 0,
+    "accepted": 14685,
+    "peakE": 3.0761718750000004e-06,
+    "peakS": 7.652343750000001e-05,
+    "hitS": 5.171875000000001e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 14685,
+    "peakE": 3.0761718750000004e-06,
+    "peakS": 7.652343750000001e-05,
+    "hitS": 4.83203125e-05,
+    "over": 0
+   }
+  },
+  "rows10": {
+   "full": 946041,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 46099,
+   "stripe": 54179,
+   "grid": 810192,
+   "B": {
+    "negative": 0,
+    "accepted": 14322,
+    "peakE": 2.74169921875e-06,
+    "peakS": 8.46875e-05,
+    "hitS": 5.585937500000001e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 14322,
+    "peakE": 2.74169921875e-06,
+    "peakS": 8.46875e-05,
+    "hitS": 5.585937500000001e-05,
+    "over": 0
+   }
+  },
+  "rows11": {
+   "full": 944474,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 45362,
+   "stripe": 66889,
+   "grid": 827036,
+   "B": {
+    "negative": 0,
+    "accepted": 14030,
+    "peakE": 3.1494140625000004e-06,
+    "peakS": 7.394531250000001e-05,
+    "hitS": 5.4960937500000004e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 14030,
+    "peakE": 3.1494140625000004e-06,
+    "peakS": 7.394531250000001e-05,
+    "hitS": 5.4921875000000005e-05,
+    "over": 0
+   }
+  },
+  "rows12": {
+   "full": 1251378,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 154341,
+   "stripe": 372192,
+   "grid": 890974,
+   "B": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.7485351562500003e-07,
+    "peakS": 7.093750000000001e-05,
+    "hitS": 0.0,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.7485351562500003e-07,
+    "peakS": 7.093750000000001e-05,
+    "hitS": 0.0,
+    "over": 0
+   }
+  },
+  "rows13": {
+   "full": 1183392,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 148593,
+   "stripe": 376459,
+   "grid": 860100,
+   "B": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.794311523437501e-07,
+    "peakS": 6.527343750000001e-05,
+    "hitS": 0.0,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.794311523437501e-07,
+    "peakS": 6.527343750000001e-05,
+    "hitS": 0.0,
+    "over": 0
+   }
+  },
+  "rows14": {
+   "full": 1128241,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 139998,
+   "stripe": 380820,
+   "grid": 845835,
+   "B": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.7637939453125e-07,
+    "peakS": 6.7421875e-05,
+    "hitS": 0.0,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.7637939453125e-07,
+    "peakS": 6.7421875e-05,
+    "hitS": 0.0,
+    "over": 0
+   }
+  },
+  "rows15": {
+   "full": 1083183,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 124140,
+   "stripe": 385171,
+   "grid": 828759,
+   "B": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.785156250000001e-07,
+    "peakS": 7.078125e-05,
+    "hitS": 0.0,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.785156250000001e-07,
+    "peakS": 7.078125e-05,
+    "hitS": 0.0,
+    "over": 0
+   }
+  },
+  "rows16": {
+   "full": 1046470,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 107941,
+   "stripe": 387231,
+   "grid": 816532,
+   "B": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.7576904296875004e-07,
+    "peakS": 7.609375e-05,
+    "hitS": 0.0,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.7576904296875004e-07,
+    "peakS": 7.609375e-05,
+    "hitS": 0.0,
+    "over": 0
+   }
+  },
+  "rows17": {
+   "full": 1016723,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 90492,
+   "stripe": 391691,
+   "grid": 838283,
+   "B": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.785156250000001e-07,
+    "peakS": 7.492187500000001e-05,
+    "hitS": 0.0,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.785156250000001e-07,
+    "peakS": 7.492187500000001e-05,
+    "hitS": 0.0,
+    "over": 0
+   }
+  },
+  "rows18": {
+   "full": 992985,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 72227,
+   "stripe": 393878,
+   "grid": 830991,
+   "B": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.79736328125e-07,
+    "peakS": 7.257812500000001e-05,
+    "hitS": 0.0,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.79736328125e-07,
+    "peakS": 7.257812500000001e-05,
+    "hitS": 0.0,
+    "over": 0
+   }
+  },
+  "rows19": {
+   "full": 974471,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 54303,
+   "stripe": 396098,
+   "grid": 825839,
+   "B": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.79736328125e-07,
+    "peakS": 8.023437500000001e-05,
+    "hitS": 0.0,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.79736328125e-07,
+    "peakS": 8.023437500000001e-05,
+    "hitS": 0.0,
+    "over": 0
+   }
+  },
+  "rows20": {
+   "full": 960814,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 42251,
+   "stripe": 398521,
+   "grid": 759086,
+   "B": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.8004150390625e-07,
+    "peakS": 7.57421875e-05,
+    "hitS": 0.0,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.8004150390625e-07,
+    "peakS": 7.57421875e-05,
+    "hitS": 0.0,
+    "over": 0
+   }
+  },
+  "rows21": {
+   "full": 951405,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 35011,
+   "stripe": 398557,
+   "grid": 761382,
+   "B": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.785156250000001e-07,
+    "peakS": 7.652343750000001e-05,
+    "hitS": 0.0,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.785156250000001e-07,
+    "peakS": 7.652343750000001e-05,
+    "hitS": 0.0,
+    "over": 0
+   }
+  },
+  "rows22": {
+   "full": 946041,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 29652,
+   "stripe": 400982,
+   "grid": 771624,
+   "B": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.818725585937501e-07,
+    "peakS": 7.33984375e-05,
+    "hitS": 0.0,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.818725585937501e-07,
+    "peakS": 7.33984375e-05,
+    "hitS": 0.0,
+    "over": 0
+   }
+  },
+  "rows23": {
+   "full": 944474,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 26458,
+   "stripe": 398505,
+   "grid": 786922,
+   "B": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.82177734375e-07,
+    "peakS": 7.078125e-05,
+    "hitS": 0.0,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 0,
+    "peakE": 4.82177734375e-07,
+    "peakS": 7.078125e-05,
+    "hitS": 0.0,
+    "over": 0
+   }
+  },
+  "cards0": {
+   "full": 1251378,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 107466,
+   "stripe": 158686,
+   "grid": 1008304,
+   "B": {
+    "negative": 0,
+    "accepted": 53476,
+    "peakE": 2.75390625e-06,
+    "peakS": 7.093750000000001e-05,
+    "hitS": 5.8085937500000005e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 53476,
+    "peakE": 2.75390625e-06,
+    "peakS": 7.093750000000001e-05,
+    "hitS": 5.8085937500000005e-05,
+    "over": 0
+   }
+  },
+  "cards3": {
+   "full": 1083183,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 103449,
+   "stripe": 142667,
+   "grid": 906149,
+   "B": {
+    "negative": 0,
+    "accepted": 51675,
+    "peakE": 2.8588867187500004e-06,
+    "peakS": 7.078125e-05,
+    "hitS": 5.7226562500000006e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 51675,
+    "peakE": 2.8588867187500004e-06,
+    "peakS": 7.078125e-05,
+    "hitS": 5.9140625e-05,
+    "over": 0
+   }
+  },
+  "cards6": {
+   "full": 992985,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 98348,
+   "stripe": 141881,
+   "grid": 811296,
+   "B": {
+    "negative": 0,
+    "accepted": 49334,
+    "peakE": 2.3730468750000003e-06,
+    "peakS": 7.257812500000001e-05,
+    "hitS": 6.8359375e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 49334,
+    "peakE": 2.3730468750000003e-06,
+    "peakS": 7.257812500000001e-05,
+    "hitS": 5.83203125e-05,
+    "over": 0
+   }
+  },
+  "cards9": {
+   "full": 951405,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 92440,
+   "stripe": 141578,
+   "grid": 763824,
+   "B": {
+    "negative": 0,
+    "accepted": 46544,
+    "peakE": 3.14697265625e-06,
+    "peakS": 7.652343750000001e-05,
+    "hitS": 7.222656250000001e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 46544,
+    "peakE": 3.14697265625e-06,
+    "peakS": 7.652343750000001e-05,
+    "hitS": 6.402343750000001e-05,
+    "over": 0
+   }
+  },
+  "cards11": {
+   "full": 944474,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 88354,
+   "stripe": 141347,
+   "grid": 766057,
+   "B": {
+    "negative": 0,
+    "accepted": 44605,
+    "peakE": 2.71240234375e-06,
+    "peakS": 7.394531250000001e-05,
+    "hitS": 6.0898437500000006e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 44605,
+    "peakE": 2.71240234375e-06,
+    "peakS": 7.394531250000001e-05,
+    "hitS": 5.6757812500000005e-05,
+    "over": 0
+   }
+  },
+  "cards12": {
+   "full": 1251378,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 185866,
+   "stripe": 148544,
+   "grid": 911687,
+   "B": {
+    "negative": 0,
+    "accepted": 109141,
+    "peakE": 2.9101562500000004e-06,
+    "peakS": 7.093750000000001e-05,
+    "hitS": 5.8593750000000005e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 109141,
+    "peakE": 2.9101562500000004e-06,
+    "peakS": 7.093750000000001e-05,
+    "hitS": 5.8085937500000005e-05,
+    "over": 0
+   }
+  },
+  "cards15": {
+   "full": 1083183,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 182783,
+   "stripe": 151957,
+   "grid": 829273,
+   "B": {
+    "negative": 0,
+    "accepted": 107667,
+    "peakE": 3.1494140625000004e-06,
+    "peakS": 7.531250000000001e-05,
+    "hitS": 7.531250000000001e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 107667,
+    "peakE": 3.1494140625000004e-06,
+    "peakS": 6.8125e-05,
+    "hitS": 6.44140625e-05,
+    "over": 0
+   }
+  },
+  "cards18": {
+   "full": 992985,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 177179,
+   "stripe": 153567,
+   "grid": 691595,
+   "B": {
+    "negative": 0,
+    "accepted": 104668,
+    "peakE": 2.6806640625e-06,
+    "peakS": 7.257812500000001e-05,
+    "hitS": 6.703125e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 104668,
+    "peakE": 2.6806640625e-06,
+    "peakS": 7.257812500000001e-05,
+    "hitS": 5.83203125e-05,
+    "over": 0
+   }
+  },
+  "cards21": {
+   "full": 951405,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 169485,
+   "stripe": 155708,
+   "grid": 651161,
+   "B": {
+    "negative": 0,
+    "accepted": 100389,
+    "peakE": 3.14697265625e-06,
+    "peakS": 7.87109375e-05,
+    "hitS": 7.87109375e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 100389,
+    "peakE": 3.14697265625e-06,
+    "peakS": 7.652343750000001e-05,
+    "hitS": 6.402343750000001e-05,
+    "over": 0
+   }
+  },
+  "cards23": {
+   "full": 944474,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 163710,
+   "stripe": 155507,
+   "grid": 657489,
+   "B": {
+    "negative": 0,
+    "accepted": 96796,
+    "peakE": 2.98095703125e-06,
+    "peakS": 7.394531250000001e-05,
+    "hitS": 7.058593750000001e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 96796,
+    "peakE": 2.98095703125e-06,
+    "peakS": 7.394531250000001e-05,
+    "hitS": 5.8828125e-05,
+    "over": 0
+   }
+  },
+  "normal0": {
+   "full": 2136228,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 179351,
+   "stripe": 846176,
+   "grid": 1763933,
+   "B": {
+    "negative": 0,
+    "accepted": 88766,
+    "peakE": 2.9321289062500004e-06,
+    "peakS": 4.2304687500000004e-05,
+    "hitS": 2.40234375e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 88766,
+    "peakE": 2.9321289062500004e-06,
+    "peakS": 4.2304687500000004e-05,
+    "hitS": 2.392578125e-05,
+    "over": 0
+   }
+  },
+  "normal12": {
+   "full": 2136228,
+   "maxStrip": 1.0,
+   "maxGrid": 1.0,
+   "near": 288050,
+   "stripe": 843907,
+   "grid": 1632176,
+   "B": {
+    "negative": 0,
+    "accepted": 168083,
+    "peakE": 2.88818359375e-06,
+    "peakS": 4.2304687500000004e-05,
+    "hitS": 2.451171875e-05,
+    "over": 0
+   },
+   "O": {
+    "negative": 0,
+    "accepted": 168083,
+    "peakE": 2.88818359375e-06,
+    "peakS": 4.2304687500000004e-05,
+    "hitS": 2.392578125e-05,
+    "over": 0
+   }
+  }
+ }
+}

@@ -1,0 +1,74 @@
+--- a/Surface.swift
++++ b/Surface.swift
+@@ -45,11 +45,12 @@
+             guard isPlaying != oldValue else {return}
+             core.renderer.isPlaying=isPlaying
+             if trace { LampMotion.shared.log(["k":"active36","t":CACurrentMediaTime(),"value":isPlaying]) }
+-            if isPlaying { sinceWake=0 }
++            if isPlaying { sinceWake=0;firstInterval39=nil }
+         }
+     }
+     var trace=false
+     private var sinceWake=0
++    private var firstInterval39:Double?
+     private var serial=0
+     override init(frame:CGRect) {
+         super.init(frame:frame)
+@@ -80,7 +81,11 @@
+               else {return}
+         let t=CACurrentMediaTime()
+         let previous=serial
++        if let rate=window?.screen.maximumFramesPerSecond, rate>0 {
++            firstInterval39=1/Double(rate)
++        }
+         issue38(0)
++        if previous==serial {firstInterval39=nil}
+         if trace {
+             LampMotion.shared.log(["k":"wakeAim39","t":t,"seq":serial,"sent":previous+1==serial,
+                                    "returned":CACurrentMediaTime()])
+@@ -94,7 +99,9 @@
+         let issued=CACurrentMediaTime()
+         let id=serial
+         if trace {LampMotion.shared.log(["k":"issued","seq":id,"t":issued,"wakeIndex":sinceWake,"target":target])}
+-        core.issue(metal,id,issued,target,trace,sinceWake)
++        let interval = sinceWake==2 ? firstInterval39 : nil
++        core.issue(metal,id,issued,target,trace,sinceWake,interval)
++        if sinceWake==2 {firstInterval39=nil}
+     }
+     func projectPoint(_ point:SCNVector3)->SCNVector3 {
+         let p=core.renderer.projectPoint(point)
+@@ -129,9 +136,9 @@
+         renderer=SCNRenderer(device:d,options:nil)
+         commands=d.makeCommandQueue()!
+     }
+-    func issue(_ layer:CAMetalLayer,_ id:Int,_ issued:Double,_ target:Double,_ trace:Bool,_ index:Int) {
++    func issue(_ layer:CAMetalLayer,_ id:Int,_ issued:Double,_ target:Double,_ trace:Bool,_ index:Int,_ interval:Double?) {
+         queue.async { [self] in
+-            autoreleasepool { draw(layer,id,issued,target,trace,index) }
++            autoreleasepool { draw(layer,id,issued,target,trace,index,interval) }
+         }
+     }
+     private func attachments(_ dest:MTLTexture)->(MTLTexture,MTLTexture)? {
+@@ -147,7 +154,7 @@
+         targets=(color,depth)
+         return targets
+     }
+-    private func draw(_ layer:CAMetalLayer,_ id:Int,_ issued:Double,_ target:Double,_ trace:Bool,_ index:Int) {
++    private func draw(_ layer:CAMetalLayer,_ id:Int,_ issued:Double,_ target:Double,_ trace:Bool,_ index:Int,_ interval:Double?) {
+         let rec=LampMotion.shared
+         let t=CACurrentMediaTime()
+         guard let d=layer.nextDrawable() else {rec.log(["k":"failed","t":t,"seq":id,"why":"drawable"]);return}
+@@ -194,7 +201,12 @@
+                          "status":buf.status.rawValue,"error":buf.error?.localizedDescription ?? ""])
+             }
+         }
+-        cmd.present(d)
++        if let interval {
++            if trace {rec.log(["k":"minimum39","seq":id,"interval":interval,"t":CACurrentMediaTime()])}
++            cmd.present(d,afterMinimumDuration:interval)
++        } else {
++            cmd.present(d)
++        }
+         cmd.commit()
+         if trace {
+             rec.log(["k":"submit","t":t,"seq":id,"target":target,"issued":issued,"start":start,"encoded":encoded,"end":CACurrentMediaTime()])

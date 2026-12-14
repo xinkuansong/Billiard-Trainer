@@ -1,0 +1,29 @@
+#if DEBUG
+import CryptoKit
+enum Surface69 {
+    static let original="__N__"
+    static let alternate="__B__"
+    static var arm:String? {
+        let a=ProcessInfo.processInfo.arguments
+        let flags=a.filter { $0.hasPrefix("-w69Arm") }
+        guard Bundle.main.bundleIdentifier=="com.youbilliards.w69native",
+              a.contains("-native66"),a.contains("-dailyClearance.fixture=recommendationFullTable"),
+              a.contains("-v50.inMemoryStore"),a.contains("-freeLayout.ephemeral"),
+              !a.contains("-daily.directRenderingTrial"),flags.count==1 else {return nil}
+        switch flags[0] {
+        case "-w69Arm=A":return "A"
+        case "-w69Arm=B":return "B"
+        default:return nil
+        }
+    }
+    static func sha(_ s:String)->String {
+        SHA256.hash(data:Data(s.utf8)).map{String(format:"%02x",$0)}.joined()
+    }
+    static func candidate(_ source:String)->String? {
+        guard arm=="B",sha(source)==original,
+              let data=Data(base64Encoded:"__B64__"),
+              let b=String(data:data,encoding:.utf8),sha(b)==alternate else {return nil}
+        return b
+    }
+}
+#endif

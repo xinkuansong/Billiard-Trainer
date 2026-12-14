@@ -1,0 +1,64 @@
+    var acceptedBits = [UInt32]()
+    func run(_ model:PositionPlayViewModel,toggle:()->Void,cache:(Bool)->Void,select:(String)->Void) async {
+        UIDevice.current.isBatteryMonitoringEnabled=true
+        await pause(3500)
+        if model.cameraMode != .perspective3D { toggle() }
+        await pause(1950)
+        if model.aimMode != .free {model.setPreferredAimMode(.free)}
+        _ = model.requestPlayerView(.firstPerson)
+        await settle(model)
+        guard let c=bridge,let v=model.scene.closeupViewport,c.scnView === v,let initial=model.freeAimDir,
+              model.scene.cameraRig?.playerView == .firstPerson,model.aimMode == .free else {save("host");return}
+        frames.tag(0)
+        meta["native"]=true
+        meta["direct"]=false
+        meta["msaa"]=v.antialiasingMode == .multisampling4X
+        meta["rate"]=UserPreferences.shared.renderFrameRate.rawValue
+        meta["environment"]=conditions()
+        model.scene.setCueBallHomeOrientation(simd_quatf(angle:0.7,axis:simd_normalize(SIMD3<Float>(1,2,3))))
+        let deltas:[UInt32]=BITS59
+        let times:[Double]=TIME59
+        meta["deltas"]=deltas
+        meta["offsets"]=times
+        for n in [1,2] {
+            cache(n==1)
+            model.resetFixture56(initial)
+            c.requestInteractiveFrames()
+            await settle(model)
+            await pause(650)
+            guard !v.isPlaying,!model.isAimTableDragging,ProcessInfo.processInfo.thermalState.rawValue<2 else {save("busy");return}
+            var sample:[String:Any]=["n":n,"cached":n==1,"before":settled55(model),"hosts":creation.count-removed,"env":conditions()]
+            changes.removeAll(keepingCapacity:true)
+            acceptedBits.removeAll(keepingCapacity:true)
+            frames.tag(n)
+            let start=DispatchTime.now()+0.045
+            let zero=CACurrentMediaTime()+0.045
+            let input=DispatchQueue(label:"w59.matched",qos:.userInteractive)
+            await withCheckedContinuation { (done:CheckedContinuation<Void,Never>) in
+                for i in deltas.indices {
+                    input.asyncAfter(deadline:start+times[i]) {
+                        let sent=CACurrentMediaTime()
+                        DispatchQueue.main.async {
+                            self.move(model,c,i+1,Float(bitPattern:deltas[i]),zero+times[i],sent)
+                            if i==deltas.count-1 {done.resume()}
+                        }
+                    }
+                }
+            }
+            await pause(240)
+            sample["release"]=CACurrentMediaTime()
+            sample["pressed"]=settled55(model)
+            c.end47(cancelled:false)
+            await pause(215)
+            frames.tag(0)
+            await settle(model)
+            sample["after"]=settled55(model)
+            sample["rest"] = !v.isPlaying && !model.isAimTableDragging
+            sample["inputs"]=changes
+            sample["accepted"]=acceptedBits
+            samples.append(sample)
+            if invalid || acceptedBits != deltas { save("invalid");return }
+        }
+        meta["end"]=conditions()
+        save("matched")
+    }

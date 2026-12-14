@@ -1,0 +1,50 @@
+{
+  "purpose": "Only restore two public raw Bundle decode methods to exact c9a source; transaction/content identity paths unchanged",
+  "baseline": "c9a35029451b7648a63532272dfed29173fceeea",
+  "files": [
+    {
+      "path": "CuePhys/Data/Services/DrillContentService.swift",
+      "pre_sha256": "b960dc224df57afa943ad390921a26caa4b4369bc4d2bc98d5e8bf4de3d3ffd4",
+      "post_sha256": "87f5456e8863fdab8e2a42111e9fa279f8385c2dbe9dac0447519ad550c006f6",
+      "baseline_sha256": "4b77ded4a3f445d4fa0468d2d104cb1cdbfec135e8c79fcf1da11192613e50de",
+      "symbol": "decodeDrillFromBundle",
+      "post_start_line": 620,
+      "post_end_line": 637,
+      "restored_method_byte_identical_to_c9a": true,
+      "outside_method_byte_identical_to_pre_patch": true,
+      "reversing_this_method_only_reproduces_exact_pre_patch_file": true
+    },
+    {
+      "path": "CuePhys/Data/Services/PlanContentService.swift",
+      "pre_sha256": "7d9797e5a3da49a0bbc2d943fa9f78d4c35ef55f0a7743effedc3da13de3974c",
+      "post_sha256": "fb1e40642631027328881063a8d70c94ad2e858265889f6d2a2121ed933772fe",
+      "baseline_sha256": "cb06e7380c05294f033290ebb268d62c73ddf8ba72e52fefb9be9b74049821c6",
+      "symbol": "decodePlanFromBundle",
+      "post_start_line": 334,
+      "post_end_line": 345,
+      "restored_method_byte_identical_to_c9a": true,
+      "outside_method_byte_identical_to_pre_patch": true,
+      "reversing_this_method_only_reproduces_exact_pre_patch_file": true
+    }
+  ],
+  "other_preexisting_modified_files_sha256": {
+    "CuePhys/Data/Services/CustomFormationStore.swift": "32ee574833f8085abcdf7e48cd90e0e6791c9a8f42683d9fee00b95397aecc5e",
+    "CuePhys/Data/Services/DrillTrainingPlanService.swift": "f86a246c56495327b4d4b53acbcd8c88fa2e715cfb682ce23a4ac571bcabb330",
+    "CuePhys/Data/Services/TodayTrainingScheduleService.swift": "ed3a33fcf295811e4b845bda9455c045e40a3ac580e948af56c4d24bfbf4d084",
+    "CuePhys/Features/History/Views/TrainingDetailView.swift": "314de6889d5f7720fb9750f78fcfb97a5910a85be0a1ef5719fdbab141e0d65c",
+    "CuePhysTests/CustomFormationSyncTests.swift": "f873401d9fd1bf92be79bff07681b4394d8c2d77ba6746a846bf2051f65dfa34",
+    "CuePhysTests/V54ScheduleDomainTests.swift": "f9811a21653cfe8e7e2be0761de757183c4692be1e3cee2f4f736b07c0b97ac8",
+    "CuePhysUITests/DailyStandardFreePlayUITests.swift": "ce56b54561232ddf8d87c61a001b097db41897e9e0b4dff0dc33fc9034686faf",
+    "CuePhysUITests/TrainingUtilitiesUITests.swift": "e1fd05faf60c85cd99d33f272d1d5b4f517095fbc529c142d09e6d6642c347e2",
+    "CuePhysUITests/V52DailyClearanceUITests.swift": "595d3b99e4a467549d662bdf0e5cbaa2ca4f342b569869b1065a30520cd77a5f"
+  },
+  "other_modified_files_unchanged": true,
+  "build_run": false,
+  "test_run": false,
+  "main_integration": {
+    "applied": true,
+    "root_reviewed_full_patch": true,
+    "pre_and_post_file_sha_verified": true,
+    "not_yet_built_or_retested": true
+  }
+}

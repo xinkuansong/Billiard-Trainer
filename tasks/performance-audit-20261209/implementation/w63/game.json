@@ -1,0 +1,1966 @@
+{
+  "queue": {
+    "tracked": 9388,
+    "peak": 314,
+    "peakAt": 93.48857970833342,
+    "maxAhead": 0,
+    "maxWaitSeconds": 8.638207833333581,
+    "longestIssueGap": {
+      "begin": 131.13167404166597,
+      "end": 136.6582574999993,
+      "seconds": 5.526583458333334,
+      "pendingAtStart": 161,
+      "presented": 145,
+      "encoded": 145,
+      "poses": 1,
+      "samples": 5,
+      "playing": 0,
+      "drag": 0
+    }
+  },
+  "pid": 1161,
+  "startWall": 1797199761.6560721,
+  "duration": 273.028938250005,
+  "sha256": {
+    "status.json": "a77501c6d1f1a4a4c0c3951245395acf7512cd3b7a0ca728f0fe6d94024ac478",
+    "raw/block-0.json": "16c936ef2a2c51cfd510f1b9800954b3b1a6faf8d90893439d78e268302772e8",
+    "raw/block-10.json": "dd6b2feb963b834fcb3c86788d6a93274f60474ad4adfb3b4b7d11c0c84b31e2",
+    "raw/block-100.json": "cb614087969a96297285d393e120ff4b183910e7e35402869ea16a1bae825d98",
+    "raw/block-105.json": "e028c8a130c77eb9645125fe61c71951e130964014b42a9f9eeefdc943b9d993",
+    "raw/block-110.json": "771d75168ad641a9b6b7e75f605c79a576c82559323dd96f92c18dd14fc3b15f",
+    "raw/block-115.json": "7bc985b5c15ac90fc9ba0bb1de7fa44deee1987ac240cc172ddbb4fbfe6e9937",
+    "raw/block-120.json": "ae001484c42d68fc523555132cbac13fd9eeaa541ce9491553a4712aeedbf614",
+    "raw/block-125.json": "001ae981ca1c12771a5160df3669c3e99a084b1092aa7d588f6df3c95f989cc3",
+    "raw/block-130.json": "0b3e8b7f148de290ebcf2050f0266caa360ad0bdb84ac6c3f8171d3eca7c442c",
+    "raw/block-135.json": "9f88ba42140eb49333ff290af61681905c5d91201e15f9ba9abd42d4d1e03c61",
+    "raw/block-140.json": "cb66d44330f6badf916a17221d4354d48625e4b8a88724f23b13d8429b2549fa",
+    "raw/block-145.json": "6a0117b3cb69e25b1021c6cc7f8cf7c56edcc8a28509a29ff2763e5d1788a808",
+    "raw/block-15.json": "b21edfb2a844f0ff69e4c64eaabc3a16d0a64d53b6d16f9d8659283fdb47016f",
+    "raw/block-150.json": "f35fc9061890d0eeda9df9149892c1ae51115be6dd8008379ac23410b2ff43a5",
+    "raw/block-155.json": "de21b917125923a048bea8cb6175869f18aef19ccbee3c7e851ffbb2ebd66de6",
+    "raw/block-160.json": "a30a4f5fd8f46b9a10b93e5c61c449df123620d7543233d28816145de6f8aea3",
+    "raw/block-165.json": "a75a1aba8d8ac5f6f394f877fce181b48ebee6987b3f9c9fe93a117866b42f1f",
+    "raw/block-170.json": "602d8ca1e6d55a44d05e74e1203cc4415e3d2b62f3a706bd789dc214be06385f",
+    "raw/block-175.json": "cc42731ae257ed3cfde0e13084f36f3d624664037e62a47e582aefa0d811fbf4",
+    "raw/block-180.json": "16975eedee2f92ff75cb254f23918ca156eb8efd70e1072c095aabbb264cfff6",
+    "raw/block-185.json": "cda608a7ab7668a7bfd5ba898556f089729ae5a6e44a05accc116fe1df95ce93",
+    "raw/block-190.json": "1ed4e80e259ec397a0e70dff0b5dca1749fd246de5a24da16b5343bdd4e3b9b5",
+    "raw/block-195.json": "fb5e415b109a44b9ede90f210a8b66073aadd21392108b9cb15973adebb9260f",
+    "raw/block-20.json": "94f1e6d0a96f4386ad0513a18eebb40939691ef2175e4ada6533bac29a67ddbe",
+    "raw/block-200.json": "94acf45de733108ba57e6ae07457a6b5fef7ebc66c5f0223fd75c5264f3d954f",
+    "raw/block-205.json": "40bcef40d7143dd1d22030fbcb86ac21e7736550cd704a47c21c2710952df89b",
+    "raw/block-210.json": "a823d3bb62020c51e00343d4411397482904ed2b197ce1d66479d78b3fecd4cb",
+    "raw/block-215.json": "c39b8cbdd38a18a5709d7e3e669f2c2114dc15687fc037990bec90d1bb34caa6",
+    "raw/block-220.json": "005437bca599ed0e4a34186c3e1150b3f63db572d0532b2b8249a2108dff2d49",
+    "raw/block-225.json": "f95dbe502e5a53841859edf111910749be628d32ecfca5724b911567ff36c10a",
+    "raw/block-230.json": "4b9cf616758fd69b2cd3d162c5fe57f1457518ac8095734398f62a883a26a2d1",
+    "raw/block-235.json": "003203394481a2e7c3840a93d26fb5e9a128e9412b24ad54b73ba8bc7d6d658d",
+    "raw/block-240.json": "efbcbaff6f9e07e717577aa3140492616914a323132d2a512c867ecb685286f1",
+    "raw/block-245.json": "738df5d3cff5c6a333115fe0b022e24286240c36a64bdf92bff7f0c1e9fe164f",
+    "raw/block-25.json": "83f0a029823970fd71d6945cc8694f3c217d9a64890cc1e8489e82422d0df620",
+    "raw/block-250.json": "738df5d3cff5c6a333115fe0b022e24286240c36a64bdf92bff7f0c1e9fe164f",
+    "raw/block-255.json": "738df5d3cff5c6a333115fe0b022e24286240c36a64bdf92bff7f0c1e9fe164f",
+    "raw/block-260.json": "738df5d3cff5c6a333115fe0b022e24286240c36a64bdf92bff7f0c1e9fe164f",
+    "raw/block-265.json": "738df5d3cff5c6a333115fe0b022e24286240c36a64bdf92bff7f0c1e9fe164f",
+    "raw/block-270.json": "738df5d3cff5c6a333115fe0b022e24286240c36a64bdf92bff7f0c1e9fe164f",
+    "raw/block-30.json": "dc2697df3478c8b2006d196b3e02a7c33f9b1b637477f19b5a9e585a19420c1a",
+    "raw/block-35.json": "a76306b1227060528c10ff5f91857399c2baf02fde610ffb7fb10cc0e20f31e2",
+    "raw/block-40.json": "3edf0660f3f8a5f941c9fbbc0b9dafbd16f1b563c6b37c7a50ccd7d4104801d2",
+    "raw/block-45.json": "c1eea42606980140ddd1313a9e2a2a4218690ce642389262bf2e6a28661d1d1c",
+    "raw/block-5.json": "298dcb94ac7ba0c362938c99a1de3b711d706692b1c7b694df207056a16415a3",
+    "raw/block-50.json": "dabb33e26c1beb9d7c8e13b0b91eae934123daf319e84a1ed6cb11af3d0d1463",
+    "raw/block-55.json": "a12e8a72e3da4cfd4990d22ac79792e7c8597dfdc76cfd0fad8098b74b1c832b",
+    "raw/block-60.json": "203a1d865decc47b3d0babfc24d3c9f7a4eb07e7fcc47336aef7134f9d926bed",
+    "raw/block-65.json": "0f85113727cd738f9154630ec683e155158cd481bdce5a56bdb1b4df7d4654d3",
+    "raw/block-70.json": "db6e80582ef3792492223b1e034548cfd21e4972d8c87f49b95d0f1835d40445",
+    "raw/block-75.json": "d70507ce601329b2d7f264929e4492ee4c2151813a91044aef1e4131a8c8d888",
+    "raw/block-80.json": "d3c5539653dc8c72313317dcfc28a653bab63a5c1cb16fbfc201ca4a055a4521",
+    "raw/block-85.json": "1aefd7b4d314b0d6db8ca7cb07b31e3abea2f4e9551e0674011d53f52122e7be",
+    "raw/block-90.json": "d424c516e7f65bcc6151928416eea8c287f0f16a3ab1ee08d55b86eb2abb8cdd",
+    "raw/block-95.json": "7442d6080ecd7178f47612b39106c572799faf624f96b5600ef3a60d180ee787"
+  },
+  "samples": 266,
+  "conditions": {
+    "thermal": {
+      "0": 266
+    },
+    "charging": {
+      "1": 266
+    },
+    "level": {
+      "0.949999988079071": 266
+    },
+    "brightness": {
+      "0.75": 266
+    },
+    "lowPower": {
+      "false": 266
+    },
+    "active": {
+      "true": 266
+    },
+    "attached": {
+      "true": 266
+    },
+    "drag": {
+      "false": 264,
+      "true": 2
+    },
+    "first": {
+      "true": 5,
+      "false": 261
+    }
+  },
+  "events": {
+    "gpu53": 9388,
+    "get": 9386,
+    "shown": 9386,
+    "will": 9386,
+    "did": 9386
+  },
+  "inputs": {
+    "toThird": 21,
+    "strike": 13,
+    "contact": 13,
+    "stop": 13,
+    "aim": 51
+  },
+  "unpairedInitialCommands": 2,
+  "positive": 9358,
+  "zero": 28,
+  "lastShown": 245.7254305416718,
+  "firstToThirdBounds": [
+    4.113915375004581,
+    5.17341258333181
+  ],
+  "firstToThirdBracket": {
+    "seconds": 1.0594972083272296,
+    "n": 63,
+    "fps": 59.462167058907646,
+    "intervals": 62,
+    "over25": 0,
+    "over25Pct": 0.0,
+    "p95": 16.669000004185364,
+    "maxMs": 16.68237499688985,
+    "zeroBetween": 0,
+    "poseChanged": {
+      "n": 47,
+      "over25": 0
+    },
+    "poseUnchanged": {
+      "n": 15,
+      "over25": 0
+    },
+    "gpuEndVsNextTick": {
+      "later": 0,
+      "earlyUnder3": 0,
+      "early3plus": 0,
+      "early8plus": 0
+    },
+    "requestWaitMedianMs": 5.744250003772322,
+    "requestWaitMaxMs": 6.964791667996906,
+    "poseReadToShownMedianMs": 32.14925000065705,
+    "slowWithSubmitGapOver25": 0,
+    "slowWithAcquireOver25": 0,
+    "gpuSpanMs": 14.6802,
+    "gpuOverlapPairs": 3,
+    "encodeToSubmitMs": 2.229,
+    "drawableWaitMs": 14.3662
+  },
+  "shots": [
+    {
+      "number": 1,
+      "balls": 16,
+      "times": [
+        15.644650250003906,
+        16.630305708335072,
+        20.629661416671297
+      ],
+      "shot": {
+        "seconds": 4.985011166667391,
+        "n": 249,
+        "fps": 49.94973765855432,
+        "intervals": 248,
+        "over25": 41,
+        "over25Pct": 16.532258064516128,
+        "p95": 33.33062500314554,
+        "maxMs": 33.33404166914988,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 30,
+          "over25": 12
+        },
+        "poseUnchanged": {
+          "n": 218,
+          "over25": 29
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 16,
+          "early3plus": 25,
+          "early8plus": 23
+        },
+        "requestWaitMedianMs": 272.3284166713711,
+        "requestWaitMaxMs": 687.6862916687969,
+        "poseReadToShownMedianMs": 32.664333331922535,
+        "slowWithSubmitGapOver25": 22,
+        "slowWithAcquireOver25": 22,
+        "gpuSpanMs": 24.5293,
+        "gpuOverlapPairs": 208,
+        "encodeToSubmitMs": 1.1537,
+        "drawableWaitMs": 18.3547
+      },
+      "stroke": {
+        "seconds": 0.9856554583311663,
+        "n": 40,
+        "fps": 40.582132084699076,
+        "intervals": 39,
+        "over25": 10,
+        "over25Pct": 25.641025641025642,
+        "p95": 33.33062500314554,
+        "maxMs": 33.3307083346881,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 39,
+          "over25": 10
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 2,
+          "early3plus": 8,
+          "early8plus": 8
+        },
+        "requestWaitMedianMs": 187.61187499694643,
+        "requestWaitMaxMs": 222.12345833395375,
+        "poseReadToShownMedianMs": 48.63995833147783,
+        "slowWithSubmitGapOver25": 8,
+        "slowWithAcquireOver25": 8,
+        "gpuSpanMs": 23.4385,
+        "gpuOverlapPairs": 28,
+        "encodeToSubmitMs": 1.5772,
+        "drawableWaitMs": 20.5465
+      },
+      "roll": {
+        "seconds": 3.999355708336225,
+        "n": 209,
+        "fps": 52.25841741567575,
+        "intervals": 208,
+        "over25": 31,
+        "over25Pct": 14.903846153846153,
+        "p95": 33.33062500314554,
+        "maxMs": 33.33404166914988,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 30,
+          "over25": 12
+        },
+        "poseUnchanged": {
+          "n": 178,
+          "over25": 19
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 14,
+          "early3plus": 17,
+          "early8plus": 15
+        },
+        "requestWaitMedianMs": 354.5931666667457,
+        "requestWaitMaxMs": 687.6862916687969,
+        "poseReadToShownMedianMs": 32.64695833058795,
+        "slowWithSubmitGapOver25": 14,
+        "slowWithAcquireOver25": 14,
+        "gpuSpanMs": 24.7381,
+        "gpuOverlapPairs": 179,
+        "encodeToSubmitMs": 1.0727,
+        "drawableWaitMs": 17.9352
+      },
+      "pendingAtStrike": 0,
+      "pendingAtStop": 43,
+      "shownFromEarlierRequests": 0
+    },
+    {
+      "number": 2,
+      "balls": 15,
+      "times": [
+        23.863341458338255,
+        24.84532245833543,
+        29.745286000004853
+      ],
+      "shot": {
+        "seconds": 5.8819445416665985,
+        "n": 303,
+        "fps": 51.513576480295676,
+        "intervals": 302,
+        "over25": 50,
+        "over25Pct": 16.556291390728475,
+        "p95": 33.33054166432703,
+        "maxMs": 33.33595833100844,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 20,
+          "over25": 8
+        },
+        "poseUnchanged": {
+          "n": 282,
+          "over25": 42
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 23,
+          "early3plus": 27,
+          "early8plus": 25
+        },
+        "requestWaitMedianMs": 1370.9582500014221,
+        "requestWaitMaxMs": 1721.878458331048,
+        "poseReadToShownMedianMs": 32.57658333313884,
+        "slowWithSubmitGapOver25": 23,
+        "slowWithAcquireOver25": 23,
+        "gpuSpanMs": 23.9879,
+        "gpuOverlapPairs": 252,
+        "encodeToSubmitMs": 1.3138,
+        "drawableWaitMs": 18.0378
+      },
+      "stroke": {
+        "seconds": 0.9819809999971767,
+        "n": 45,
+        "fps": 45.82573389926015,
+        "intervals": 44,
+        "over25": 14,
+        "over25Pct": 31.818181818181817,
+        "p95": 33.330916667182464,
+        "maxMs": 33.33445833413862,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 44,
+          "over25": 14
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 3,
+          "early3plus": 11,
+          "early8plus": 10
+        },
+        "requestWaitMedianMs": 1222.7165833319305,
+        "requestWaitMaxMs": 1305.7735416659852,
+        "poseReadToShownMedianMs": 48.88783333444735,
+        "slowWithSubmitGapOver25": 10,
+        "slowWithAcquireOver25": 10,
+        "gpuSpanMs": 23.9813,
+        "gpuOverlapPairs": 29,
+        "encodeToSubmitMs": 1.668,
+        "drawableWaitMs": 20.4683
+      },
+      "roll": {
+        "seconds": 4.899963541669422,
+        "n": 258,
+        "fps": 52.65345299122352,
+        "intervals": 257,
+        "over25": 36,
+        "over25Pct": 14.007782101167315,
+        "p95": 33.33050000219373,
+        "maxMs": 33.33595833100844,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 20,
+          "over25": 8
+        },
+        "poseUnchanged": {
+          "n": 237,
+          "over25": 28
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 20,
+          "early3plus": 16,
+          "early8plus": 15
+        },
+        "requestWaitMedianMs": 1437.5102916637843,
+        "requestWaitMaxMs": 1721.878458331048,
+        "poseReadToShownMedianMs": 32.536187496589264,
+        "slowWithSubmitGapOver25": 13,
+        "slowWithAcquireOver25": 13,
+        "gpuSpanMs": 23.9891,
+        "gpuOverlapPairs": 222,
+        "encodeToSubmitMs": 1.252,
+        "drawableWaitMs": 17.6139
+      },
+      "pendingAtStrike": 58,
+      "pendingAtStop": 105,
+      "shownFromEarlierRequests": 60
+    },
+    {
+      "number": 3,
+      "balls": 14,
+      "times": [
+        35.64189654166694,
+        36.64440537500195,
+        42.06087820833636
+      ],
+      "shot": {
+        "seconds": 6.418981666669424,
+        "n": 334,
+        "fps": 52.03317556339126,
+        "intervals": 333,
+        "over25": 51,
+        "over25Pct": 15.315315315315315,
+        "p95": 33.330416670651175,
+        "maxMs": 33.34016666485695,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 9,
+          "over25": 4
+        },
+        "poseUnchanged": {
+          "n": 324,
+          "over25": 47
+        },
+        "gpuEndVsNextTick": {
+          "later": 10,
+          "earlyUnder3": 27,
+          "early3plus": 14,
+          "early8plus": 5
+        },
+        "requestWaitMedianMs": 1321.9241666665766,
+        "requestWaitMaxMs": 2392.8418750001583,
+        "poseReadToShownMedianMs": 32.48179166621412,
+        "slowWithSubmitGapOver25": 14,
+        "slowWithAcquireOver25": 14,
+        "gpuSpanMs": 25.0921,
+        "gpuOverlapPairs": 295,
+        "encodeToSubmitMs": 1.4434,
+        "drawableWaitMs": 17.7511
+      },
+      "stroke": {
+        "seconds": 1.002508833335014,
+        "n": 44,
+        "fps": 43.889887586951836,
+        "intervals": 43,
+        "over25": 16,
+        "over25Pct": 37.2093023255814,
+        "p95": 33.33116666908609,
+        "maxMs": 33.34016666485695,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 43,
+          "over25": 16
+        },
+        "gpuEndVsNextTick": {
+          "later": 3,
+          "earlyUnder3": 3,
+          "early3plus": 10,
+          "early8plus": 1
+        },
+        "requestWaitMedianMs": 2197.5569791684393,
+        "requestWaitMaxMs": 2392.8418750001583,
+        "poseReadToShownMedianMs": 49.06887499964796,
+        "slowWithSubmitGapOver25": 10,
+        "slowWithAcquireOver25": 10,
+        "gpuSpanMs": 27.4463,
+        "gpuOverlapPairs": 33,
+        "encodeToSubmitMs": 1.6167,
+        "drawableWaitMs": 21.0108
+      },
+      "roll": {
+        "seconds": 5.41647283333441,
+        "n": 290,
+        "fps": 53.54037746026586,
+        "intervals": 289,
+        "over25": 35,
+        "over25Pct": 12.110726643598616,
+        "p95": 33.33037500124192,
+        "maxMs": 33.33587499946589,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 9,
+          "over25": 4
+        },
+        "poseUnchanged": {
+          "n": 280,
+          "over25": 31
+        },
+        "gpuEndVsNextTick": {
+          "later": 7,
+          "earlyUnder3": 24,
+          "early3plus": 4,
+          "early8plus": 4
+        },
+        "requestWaitMedianMs": 1304.2537499968603,
+        "requestWaitMaxMs": 1505.543041668716,
+        "poseReadToShownMedianMs": 32.43258332804544,
+        "slowWithSubmitGapOver25": 4,
+        "slowWithAcquireOver25": 4,
+        "gpuSpanMs": 24.7349,
+        "gpuOverlapPairs": 261,
+        "encodeToSubmitMs": 1.4171,
+        "drawableWaitMs": 17.2566
+      },
+      "pendingAtStrike": 41,
+      "pendingAtStop": 91,
+      "shownFromEarlierRequests": 44
+    },
+    {
+      "number": 4,
+      "balls": 13,
+      "times": [
+        44.209419500002696,
+        45.21021575000486,
+        51.32632404167089
+      ],
+      "shot": {
+        "seconds": 7.116904541668191,
+        "n": 347,
+        "fps": 48.75715249071807,
+        "intervals": 346,
+        "over25": 81,
+        "over25Pct": 23.410404624277458,
+        "p95": 33.33158333407482,
+        "maxMs": 33.335749998514075,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 30,
+          "over25": 16
+        },
+        "poseUnchanged": {
+          "n": 316,
+          "over25": 65
+        },
+        "gpuEndVsNextTick": {
+          "later": 9,
+          "earlyUnder3": 46,
+          "early3plus": 26,
+          "early8plus": 13
+        },
+        "requestWaitMedianMs": 2488.8498333311873,
+        "requestWaitMaxMs": 3055.1557916624006,
+        "poseReadToShownMedianMs": 32.8254999985802,
+        "slowWithSubmitGapOver25": 25,
+        "slowWithAcquireOver25": 25,
+        "gpuSpanMs": 26.5181,
+        "gpuOverlapPairs": 281,
+        "encodeToSubmitMs": 1.3164,
+        "drawableWaitMs": 19.229
+      },
+      "stroke": {
+        "seconds": 1.0007962500021677,
+        "n": 44,
+        "fps": 43.964992874328516,
+        "intervals": 43,
+        "over25": 17,
+        "over25Pct": 39.53488372093023,
+        "p95": 33.334666666632984,
+        "maxMs": 33.33487499912735,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 43,
+          "over25": 17
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 6,
+          "early3plus": 11,
+          "early8plus": 1
+        },
+        "requestWaitMedianMs": 1914.0218541724607,
+        "requestWaitMaxMs": 2021.6980833283742,
+        "poseReadToShownMedianMs": 48.989916664140765,
+        "slowWithSubmitGapOver25": 11,
+        "slowWithAcquireOver25": 11,
+        "gpuSpanMs": 26.363,
+        "gpuOverlapPairs": 31,
+        "encodeToSubmitMs": 1.6358,
+        "drawableWaitMs": 21.3996
+      },
+      "roll": {
+        "seconds": 6.116108291666023,
+        "n": 303,
+        "fps": 49.54130724154706,
+        "intervals": 302,
+        "over25": 64,
+        "over25Pct": 21.192052980132452,
+        "p95": 33.33070832741214,
+        "maxMs": 33.335749998514075,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 30,
+          "over25": 16
+        },
+        "poseUnchanged": {
+          "n": 272,
+          "over25": 48
+        },
+        "gpuEndVsNextTick": {
+          "later": 9,
+          "earlyUnder3": 40,
+          "early3plus": 15,
+          "early8plus": 12
+        },
+        "requestWaitMedianMs": 2588.3791250016657,
+        "requestWaitMaxMs": 3055.1557916624006,
+        "poseReadToShownMedianMs": 32.71933332871413,
+        "slowWithSubmitGapOver25": 14,
+        "slowWithAcquireOver25": 14,
+        "gpuSpanMs": 26.5406,
+        "gpuOverlapPairs": 249,
+        "encodeToSubmitMs": 1.27,
+        "drawableWaitMs": 18.9138
+      },
+      "pendingAtStrike": 105,
+      "pendingAtStop": 184,
+      "shownFromEarlierRequests": 108
+    },
+    {
+      "number": 5,
+      "balls": 12,
+      "times": [
+        70.87274512500153,
+        71.8743736250035,
+        80.40711641666712
+      ],
+      "shot": {
+        "seconds": 9.534371291665593,
+        "n": 454,
+        "fps": 47.61719321722462,
+        "intervals": 453,
+        "over25": 117,
+        "over25Pct": 25.827814569536425,
+        "p95": 33.33216666942462,
+        "maxMs": 49.995458335615695,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 72,
+          "over25": 36
+        },
+        "poseUnchanged": {
+          "n": 381,
+          "over25": 81
+        },
+        "gpuEndVsNextTick": {
+          "later": 27,
+          "earlyUnder3": 45,
+          "early3plus": 45,
+          "early8plus": 28
+        },
+        "requestWaitMedianMs": 2232.2688749991357,
+        "requestWaitMaxMs": 3738.7343750015134,
+        "poseReadToShownMedianMs": 48.926583331194706,
+        "slowWithSubmitGapOver25": 44,
+        "slowWithAcquireOver25": 44,
+        "gpuSpanMs": 26.4342,
+        "gpuOverlapPairs": 384,
+        "encodeToSubmitMs": 1.1025,
+        "drawableWaitMs": 19.8421
+      },
+      "stroke": {
+        "seconds": 1.0016285000019707,
+        "n": 44,
+        "fps": 43.92846249873424,
+        "intervals": 43,
+        "over25": 16,
+        "over25Pct": 37.2093023255814,
+        "p95": 33.33099999872502,
+        "maxMs": 33.33533333352534,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 43,
+          "over25": 16
+        },
+        "gpuEndVsNextTick": {
+          "later": 4,
+          "earlyUnder3": 3,
+          "early3plus": 9,
+          "early8plus": 0
+        },
+        "requestWaitMedianMs": 3182.3517916673154,
+        "requestWaitMaxMs": 3738.7343750015134,
+        "poseReadToShownMedianMs": 49.04247916783788,
+        "slowWithSubmitGapOver25": 10,
+        "slowWithAcquireOver25": 10,
+        "gpuSpanMs": 29.0577,
+        "gpuOverlapPairs": 33,
+        "encodeToSubmitMs": 1.4489,
+        "drawableWaitMs": 21.5674
+      },
+      "roll": {
+        "seconds": 8.532742791663622,
+        "n": 410,
+        "fps": 48.05020027095679,
+        "intervals": 409,
+        "over25": 100,
+        "over25Pct": 24.449877750611247,
+        "p95": 33.33241666405229,
+        "maxMs": 49.995458335615695,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 72,
+          "over25": 36
+        },
+        "poseUnchanged": {
+          "n": 337,
+          "over25": 64
+        },
+        "gpuEndVsNextTick": {
+          "later": 23,
+          "earlyUnder3": 41,
+          "early3plus": 36,
+          "early8plus": 28
+        },
+        "requestWaitMedianMs": 2178.5057291672274,
+        "requestWaitMaxMs": 2837.919416670047,
+        "poseReadToShownMedianMs": 32.9533750009432,
+        "slowWithSubmitGapOver25": 34,
+        "slowWithAcquireOver25": 34,
+        "gpuSpanMs": 26.1527,
+        "gpuOverlapPairs": 350,
+        "encodeToSubmitMs": 1.0653,
+        "drawableWaitMs": 19.6569
+      },
+      "pendingAtStrike": 55,
+      "pendingAtStop": 172,
+      "shownFromEarlierRequests": 58
+    },
+    {
+      "number": 6,
+      "balls": 12,
+      "times": [
+        82.32057383333449,
+        83.3067282083357,
+        89.15636225000344
+      ],
+      "shot": {
+        "seconds": 6.835788416668947,
+        "n": 314,
+        "fps": 45.934716064984784,
+        "intervals": 313,
+        "over25": 96,
+        "over25Pct": 30.670926517571885,
+        "p95": 33.33316666976316,
+        "maxMs": 33.33550000388641,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 313,
+          "over25": 96
+        },
+        "gpuEndVsNextTick": {
+          "later": 23,
+          "earlyUnder3": 68,
+          "early3plus": 5,
+          "early8plus": 0
+        },
+        "requestWaitMedianMs": 4188.161895832309,
+        "requestWaitMaxMs": 4804.680291665136,
+        "poseReadToShownMedianMs": 48.940187498374144,
+        "slowWithSubmitGapOver25": 20,
+        "slowWithAcquireOver25": 20,
+        "gpuSpanMs": 29.4107,
+        "gpuOverlapPairs": 264,
+        "encodeToSubmitMs": 1.4433,
+        "drawableWaitMs": 20.2459
+      },
+      "stroke": {
+        "seconds": 0.9861543750012061,
+        "n": 41,
+        "fps": 41.57564073064104,
+        "intervals": 40,
+        "over25": 18,
+        "over25Pct": 45.0,
+        "p95": 33.333416664390825,
+        "maxMs": 33.335416665067896,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 40,
+          "over25": 18
+        },
+        "gpuEndVsNextTick": {
+          "later": 7,
+          "earlyUnder3": 6,
+          "early3plus": 5,
+          "early8plus": 0
+        },
+        "requestWaitMedianMs": 3501.110291668738,
+        "requestWaitMaxMs": 3655.037958327739,
+        "poseReadToShownMedianMs": 49.154874999658205,
+        "slowWithSubmitGapOver25": 15,
+        "slowWithAcquireOver25": 15,
+        "gpuSpanMs": 33.2468,
+        "gpuOverlapPairs": 35,
+        "encodeToSubmitMs": 1.533,
+        "drawableWaitMs": 22.3476
+      },
+      "roll": {
+        "seconds": 5.849634041667741,
+        "n": 273,
+        "fps": 46.669586175029714,
+        "intervals": 272,
+        "over25": 77,
+        "over25Pct": 28.308823529411764,
+        "p95": 33.33258333441336,
+        "maxMs": 33.33550000388641,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 272,
+          "over25": 77
+        },
+        "gpuEndVsNextTick": {
+          "later": 16,
+          "earlyUnder3": 61,
+          "early3plus": 0,
+          "early8plus": 0
+        },
+        "requestWaitMedianMs": 4287.874166664551,
+        "requestWaitMaxMs": 4804.680291665136,
+        "poseReadToShownMedianMs": 48.885750002227724,
+        "slowWithSubmitGapOver25": 4,
+        "slowWithAcquireOver25": 4,
+        "gpuSpanMs": 28.8346,
+        "gpuOverlapPairs": 228,
+        "encodeToSubmitMs": 1.4298,
+        "drawableWaitMs": 19.9302
+      },
+      "pendingAtStrike": 195,
+      "pendingAtStop": 290,
+      "shownFromEarlierRequests": 198
+    },
+    {
+      "number": 7,
+      "balls": 11,
+      "times": [
+        97.78934737500094,
+        98.77203554166772,
+        100.53899262499908
+      ],
+      "shot": {
+        "seconds": 2.7496452499981388,
+        "n": 142,
+        "fps": 51.643025586699274,
+        "intervals": 141,
+        "over25": 22,
+        "over25Pct": 15.602836879432624,
+        "p95": 33.330458332784474,
+        "maxMs": 33.3353750029346,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 141,
+          "over25": 22
+        },
+        "gpuEndVsNextTick": {
+          "later": 1,
+          "earlyUnder3": 10,
+          "early3plus": 11,
+          "early8plus": 11
+        },
+        "requestWaitMedianMs": 8570.261250006297,
+        "requestWaitMaxMs": 8638.207833333581,
+        "poseReadToShownMedianMs": 32.522416669962695,
+        "slowWithSubmitGapOver25": 11,
+        "slowWithAcquireOver25": 11,
+        "gpuSpanMs": 24.5735,
+        "gpuOverlapPairs": 119,
+        "encodeToSubmitMs": 1.4474,
+        "drawableWaitMs": 17.8402
+      },
+      "stroke": {
+        "seconds": 0.9826881666667759,
+        "n": 43,
+        "fps": 43.75752294428621,
+        "intervals": 42,
+        "over25": 15,
+        "over25Pct": 35.714285714285715,
+        "p95": 33.33304166881135,
+        "maxMs": 33.3353750029346,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 42,
+          "over25": 15
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 4,
+          "early3plus": 11,
+          "early8plus": 11
+        },
+        "requestWaitMedianMs": 8454.844374995446,
+        "requestWaitMaxMs": 8538.219916670641,
+        "poseReadToShownMedianMs": 48.94916666671634,
+        "slowWithSubmitGapOver25": 11,
+        "slowWithAcquireOver25": 11,
+        "gpuSpanMs": 24.8296,
+        "gpuOverlapPairs": 27,
+        "encodeToSubmitMs": 1.4591,
+        "drawableWaitMs": 20.8909
+      },
+      "roll": {
+        "seconds": 1.7669570833313628,
+        "n": 99,
+        "fps": 56.02852549952637,
+        "intervals": 98,
+        "over25": 7,
+        "over25Pct": 7.142857142857143,
+        "p95": 33.33037500124192,
+        "maxMs": 33.33049999491777,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 98,
+          "over25": 7
+        },
+        "gpuEndVsNextTick": {
+          "later": 1,
+          "earlyUnder3": 6,
+          "early3plus": 0,
+          "early8plus": 0
+        },
+        "requestWaitMedianMs": 8604.314958334726,
+        "requestWaitMaxMs": 8638.207833333581,
+        "poseReadToShownMedianMs": 32.42783333553234,
+        "slowWithSubmitGapOver25": 0,
+        "slowWithAcquireOver25": 0,
+        "gpuSpanMs": 24.4622,
+        "gpuOverlapPairs": 91,
+        "encodeToSubmitMs": 1.4423,
+        "drawableWaitMs": 16.5151
+      },
+      "pendingAtStrike": 194,
+      "pendingAtStop": 215,
+      "shownFromEarlierRequests": 142
+    },
+    {
+      "number": 8,
+      "balls": 10,
+      "times": [
+        109.08582604167168,
+        110.07100554167118,
+        116.45396562500537
+      ],
+      "shot": {
+        "seconds": 7.3681395833336865,
+        "n": 356,
+        "fps": 48.31613136174182,
+        "intervals": 355,
+        "over25": 87,
+        "over25Pct": 24.507042253521128,
+        "p95": 33.33283333631698,
+        "maxMs": 33.335708336380776,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 46,
+          "over25": 22
+        },
+        "poseUnchanged": {
+          "n": 309,
+          "over25": 65
+        },
+        "gpuEndVsNextTick": {
+          "later": 13,
+          "earlyUnder3": 40,
+          "early3plus": 34,
+          "early8plus": 22
+        },
+        "requestWaitMedianMs": 3532.1128750001662,
+        "requestWaitMaxMs": 7604.96870832867,
+        "poseReadToShownMedianMs": 32.922979167778976,
+        "slowWithSubmitGapOver25": 38,
+        "slowWithAcquireOver25": 37,
+        "gpuSpanMs": 26.4881,
+        "gpuOverlapPairs": 288,
+        "encodeToSubmitMs": 1.3302,
+        "drawableWaitMs": 19.3509
+      },
+      "stroke": {
+        "seconds": 0.9851794999995036,
+        "n": 42,
+        "fps": 42.63182496186853,
+        "intervals": 41,
+        "over25": 18,
+        "over25Pct": 43.90243902439025,
+        "p95": 33.33391666819807,
+        "maxMs": 33.335416665067896,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 41,
+          "over25": 18
+        },
+        "gpuEndVsNextTick": {
+          "later": 4,
+          "earlyUnder3": 3,
+          "early3plus": 11,
+          "early8plus": 0
+        },
+        "requestWaitMedianMs": 7172.219895834132,
+        "requestWaitMaxMs": 7304.678333333868,
+        "poseReadToShownMedianMs": 49.0795000041544,
+        "slowWithSubmitGapOver25": 14,
+        "slowWithAcquireOver25": 14,
+        "gpuSpanMs": 30.4226,
+        "gpuOverlapPairs": 30,
+        "encodeToSubmitMs": 1.7848,
+        "drawableWaitMs": 22.3634
+      },
+      "roll": {
+        "seconds": 6.382960083334183,
+        "n": 314,
+        "fps": 49.19347699194446,
+        "intervals": 313,
+        "over25": 68,
+        "over25Pct": 21.72523961661342,
+        "p95": 33.33187499811174,
+        "maxMs": 33.335708336380776,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 46,
+          "over25": 22
+        },
+        "poseUnchanged": {
+          "n": 267,
+          "over25": 46
+        },
+        "gpuEndVsNextTick": {
+          "later": 8,
+          "earlyUnder3": 37,
+          "early3plus": 23,
+          "early8plus": 22
+        },
+        "requestWaitMedianMs": 3521.281020832248,
+        "requestWaitMaxMs": 7604.96870832867,
+        "poseReadToShownMedianMs": 32.76781249951455,
+        "slowWithSubmitGapOver25": 24,
+        "slowWithAcquireOver25": 23,
+        "gpuSpanMs": 25.9618,
+        "gpuOverlapPairs": 257,
+        "encodeToSubmitMs": 1.2694,
+        "drawableWaitMs": 18.9479
+      },
+      "pendingAtStrike": 140,
+      "pendingAtStop": 225,
+      "shownFromEarlierRequests": 143
+    },
+    {
+      "number": 9,
+      "balls": 9,
+      "times": [
+        124.80427708333445,
+        125.8030730416649,
+        128.2027894999992
+      ],
+      "shot": {
+        "seconds": 3.398512416664744,
+        "n": 184,
+        "fps": 54.14133522000641,
+        "intervals": 183,
+        "over25": 20,
+        "over25Pct": 10.92896174863388,
+        "p95": 33.33037500124192,
+        "maxMs": 33.33554166601971,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 16,
+          "over25": 7
+        },
+        "poseUnchanged": {
+          "n": 167,
+          "over25": 13
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 0,
+          "early3plus": 20,
+          "early8plus": 20
+        },
+        "requestWaitMedianMs": 4804.493062503752,
+        "requestWaitMaxMs": 5164.386208336509,
+        "poseReadToShownMedianMs": 32.41787499791826,
+        "slowWithSubmitGapOver25": 16,
+        "slowWithAcquireOver25": 16,
+        "gpuSpanMs": 15.8557,
+        "gpuOverlapPairs": 33,
+        "encodeToSubmitMs": 1.4722,
+        "drawableWaitMs": 16.9245
+      },
+      "stroke": {
+        "seconds": 0.9987959583304473,
+        "n": 49,
+        "fps": 49.059069163542375,
+        "intervals": 48,
+        "over25": 11,
+        "over25Pct": 22.916666666666668,
+        "p95": 33.33037500124192,
+        "maxMs": 33.330458332784474,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 48,
+          "over25": 11
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 0,
+          "early3plus": 11,
+          "early8plus": 11
+        },
+        "requestWaitMedianMs": 4772.644625001703,
+        "requestWaitMaxMs": 4789.751625001372,
+        "poseReadToShownMedianMs": 32.53408333694097,
+        "slowWithSubmitGapOver25": 10,
+        "slowWithAcquireOver25": 10,
+        "gpuSpanMs": 17.2071,
+        "gpuOverlapPairs": 17,
+        "encodeToSubmitMs": 1.7375,
+        "drawableWaitMs": 18.5884
+      },
+      "roll": {
+        "seconds": 2.3997164583342965,
+        "n": 135,
+        "fps": 56.256646292998674,
+        "intervals": 134,
+        "over25": 9,
+        "over25Pct": 6.7164179104477615,
+        "p95": 33.33033333910862,
+        "maxMs": 33.33554166601971,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 16,
+          "over25": 7
+        },
+        "poseUnchanged": {
+          "n": 118,
+          "over25": 2
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 0,
+          "early3plus": 9,
+          "early8plus": 9
+        },
+        "requestWaitMedianMs": 4805.271791665291,
+        "requestWaitMaxMs": 5164.386208336509,
+        "poseReadToShownMedianMs": 32.292875002895016,
+        "slowWithSubmitGapOver25": 6,
+        "slowWithAcquireOver25": 6,
+        "gpuSpanMs": 15.3652,
+        "gpuOverlapPairs": 16,
+        "encodeToSubmitMs": 1.3759,
+        "drawableWaitMs": 16.3206
+      },
+      "pendingAtStrike": 177,
+      "pendingAtStop": 195,
+      "shownFromEarlierRequests": 179
+    },
+    {
+      "number": 10,
+      "balls": 8,
+      "times": [
+        172.99764829166816,
+        173.99894004166708,
+        181.31500529166806
+      ],
+      "shot": {
+        "seconds": 8.317356999999902,
+        "n": 468,
+        "fps": 56.26787451831219,
+        "intervals": 467,
+        "over25": 24,
+        "over25Pct": 5.139186295503212,
+        "p95": 33.32641666929703,
+        "maxMs": 33.33066666527884,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 47,
+          "over25": 18
+        },
+        "poseUnchanged": {
+          "n": 420,
+          "over25": 6
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 0,
+          "early3plus": 24,
+          "early8plus": 24
+        },
+        "requestWaitMedianMs": 165.3437083296012,
+        "requestWaitMaxMs": 373.6827083339449,
+        "poseReadToShownMedianMs": 32.540999996854225,
+        "slowWithSubmitGapOver25": 18,
+        "slowWithAcquireOver25": 18,
+        "gpuSpanMs": 16.4723,
+        "gpuOverlapPairs": 218,
+        "encodeToSubmitMs": 1.1577,
+        "drawableWaitMs": 16.3542
+      },
+      "stroke": {
+        "seconds": 1.0012917499989271,
+        "n": 53,
+        "fps": 52.93162557272323,
+        "intervals": 52,
+        "over25": 0,
+        "over25Pct": 0.0,
+        "p95": 16.67029166856082,
+        "maxMs": 16.674291669914965,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 52,
+          "over25": 0
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 0,
+          "early3plus": 0,
+          "early8plus": 0
+        },
+        "requestWaitMedianMs": 21.388583336374722,
+        "requestWaitMaxMs": 22.359333335771225,
+        "poseReadToShownMedianMs": 32.610999995085876,
+        "slowWithSubmitGapOver25": 0,
+        "slowWithAcquireOver25": 0,
+        "gpuSpanMs": 16.2085,
+        "gpuOverlapPairs": 8,
+        "encodeToSubmitMs": 1.2648,
+        "drawableWaitMs": 15.7558
+      },
+      "roll": {
+        "seconds": 7.316065250000975,
+        "n": 415,
+        "fps": 56.724480416566095,
+        "intervals": 414,
+        "over25": 24,
+        "over25Pct": 5.797101449275362,
+        "p95": 33.32862500246847,
+        "maxMs": 33.33066666527884,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 47,
+          "over25": 18
+        },
+        "poseUnchanged": {
+          "n": 367,
+          "over25": 6
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 0,
+          "early3plus": 24,
+          "early8plus": 24
+        },
+        "requestWaitMedianMs": 220.76716666197171,
+        "requestWaitMaxMs": 373.6827083339449,
+        "poseReadToShownMedianMs": 32.52716666611377,
+        "slowWithSubmitGapOver25": 18,
+        "slowWithAcquireOver25": 18,
+        "gpuSpanMs": 16.506,
+        "gpuOverlapPairs": 210,
+        "encodeToSubmitMs": 1.144,
+        "drawableWaitMs": 16.4306
+      },
+      "pendingAtStrike": 0,
+      "pendingAtStop": 23,
+      "shownFromEarlierRequests": 0
+    },
+    {
+      "number": 11,
+      "balls": 7,
+      "times": [
+        212.1780498333319,
+        213.17881308333745,
+        217.87872437500482
+      ],
+      "shot": {
+        "seconds": 5.7006745416729245,
+        "n": 320,
+        "fps": 56.133707978019835,
+        "intervals": 319,
+        "over25": 18,
+        "over25Pct": 5.6426332288401255,
+        "p95": 33.33054167160299,
+        "maxMs": 33.33587499946589,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 11,
+          "over25": 5
+        },
+        "poseUnchanged": {
+          "n": 308,
+          "over25": 13
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 1,
+          "early3plus": 17,
+          "early8plus": 17
+        },
+        "requestWaitMedianMs": 244.47474999760743,
+        "requestWaitMaxMs": 289.85345833643805,
+        "poseReadToShownMedianMs": 32.27474999948754,
+        "slowWithSubmitGapOver25": 15,
+        "slowWithAcquireOver25": 15,
+        "gpuSpanMs": 17.5986,
+        "gpuOverlapPairs": 147,
+        "encodeToSubmitMs": 1.5273,
+        "drawableWaitMs": 15.9232
+      },
+      "stroke": {
+        "seconds": 1.0007632500055479,
+        "n": 46,
+        "fps": 45.9649172766336,
+        "intervals": 45,
+        "over25": 10,
+        "over25Pct": 22.22222222222222,
+        "p95": 33.3307083346881,
+        "maxMs": 33.3307083346881,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 45,
+          "over25": 10
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 0,
+          "early3plus": 10,
+          "early8plus": 10
+        },
+        "requestWaitMedianMs": 170.96654166380176,
+        "requestWaitMaxMs": 172.4932083307067,
+        "poseReadToShownMedianMs": 32.74139583663782,
+        "slowWithSubmitGapOver25": 9,
+        "slowWithAcquireOver25": 9,
+        "gpuSpanMs": 24.3607,
+        "gpuOverlapPairs": 35,
+        "encodeToSubmitMs": 1.5584,
+        "drawableWaitMs": 18.0706
+      },
+      "roll": {
+        "seconds": 4.699911291667377,
+        "n": 274,
+        "fps": 58.298972681842606,
+        "intervals": 273,
+        "over25": 7,
+        "over25Pct": 2.5641025641025643,
+        "p95": 16.670749995682854,
+        "maxMs": 33.33587499946589,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 11,
+          "over25": 5
+        },
+        "poseUnchanged": {
+          "n": 262,
+          "over25": 2
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 0,
+          "early3plus": 7,
+          "early8plus": 7
+        },
+        "requestWaitMedianMs": 287.6074583364243,
+        "requestWaitMaxMs": 289.85345833643805,
+        "poseReadToShownMedianMs": 32.260354164463934,
+        "slowWithSubmitGapOver25": 6,
+        "slowWithAcquireOver25": 6,
+        "gpuSpanMs": 16.4634,
+        "gpuOverlapPairs": 111,
+        "encodeToSubmitMs": 1.5221,
+        "drawableWaitMs": 15.5627
+      },
+      "pendingAtStrike": 0,
+      "pendingAtStop": 18,
+      "shownFromEarlierRequests": 0
+    },
+    {
+      "number": 12,
+      "balls": 6,
+      "times": [
+        229.17584241666918,
+        230.17759595833195,
+        233.37736766666785
+      ],
+      "shot": {
+        "seconds": 4.201525249998667,
+        "n": 247,
+        "fps": 58.78817460399134,
+        "intervals": 246,
+        "over25": 1,
+        "over25Pct": 0.4065040650406504,
+        "p95": 16.670291661284864,
+        "maxMs": 33.33050000219373,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 246,
+          "over25": 1
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 0,
+          "early3plus": 1,
+          "early8plus": 1
+        },
+        "requestWaitMedianMs": 5.562874997849576,
+        "requestWaitMaxMs": 22.60341666988097,
+        "poseReadToShownMedianMs": 32.23875000549015,
+        "slowWithSubmitGapOver25": 0,
+        "slowWithAcquireOver25": 0,
+        "gpuSpanMs": 15.4904,
+        "gpuOverlapPairs": 14,
+        "encodeToSubmitMs": 1.7275,
+        "drawableWaitMs": 14.8011
+      },
+      "stroke": {
+        "seconds": 1.0017535416627652,
+        "n": 56,
+        "fps": 55.90197356033116,
+        "intervals": 55,
+        "over25": 0,
+        "over25Pct": 0.0,
+        "p95": 16.67020832974231,
+        "maxMs": 16.670375000103377,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 55,
+          "over25": 0
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 0,
+          "early3plus": 0,
+          "early8plus": 0
+        },
+        "requestWaitMedianMs": 5.3962291713105515,
+        "requestWaitMaxMs": 6.678000005194917,
+        "poseReadToShownMedianMs": 32.43985416702344,
+        "slowWithSubmitGapOver25": 0,
+        "slowWithAcquireOver25": 0,
+        "gpuSpanMs": 16.6455,
+        "gpuOverlapPairs": 8,
+        "encodeToSubmitMs": 1.5655,
+        "drawableWaitMs": 14.528
+      },
+      "roll": {
+        "seconds": 3.199771708335902,
+        "n": 191,
+        "fps": 59.69175847839874,
+        "intervals": 190,
+        "over25": 1,
+        "over25Pct": 0.5263157894736842,
+        "p95": 16.67033333069412,
+        "maxMs": 33.33050000219373,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 190,
+          "over25": 1
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 0,
+          "early3plus": 1,
+          "early8plus": 1
+        },
+        "requestWaitMedianMs": 5.904583333176561,
+        "requestWaitMaxMs": 22.60341666988097,
+        "poseReadToShownMedianMs": 32.222750000073574,
+        "slowWithSubmitGapOver25": 0,
+        "slowWithAcquireOver25": 0,
+        "gpuSpanMs": 15.1517,
+        "gpuOverlapPairs": 6,
+        "encodeToSubmitMs": 1.775,
+        "drawableWaitMs": 14.8811
+      },
+      "pendingAtStrike": 0,
+      "pendingAtStop": 1,
+      "shownFromEarlierRequests": 0
+    },
+    {
+      "number": 13,
+      "balls": 5,
+      "times": [
+        236.74379987500288,
+        237.7268283750018,
+        241.22669825000048
+      ],
+      "shot": {
+        "seconds": 4.482898374997603,
+        "n": 263,
+        "fps": 58.667401756601414,
+        "intervals": 262,
+        "over25": 2,
+        "over25Pct": 0.7633587786259542,
+        "p95": 16.67016666760901,
+        "maxMs": 33.330458332784474,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 26,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 236,
+          "over25": 2
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 0,
+          "early3plus": 2,
+          "early8plus": 2
+        },
+        "requestWaitMedianMs": 22.210291666851845,
+        "requestWaitMaxMs": 41.78033333300846,
+        "poseReadToShownMedianMs": 32.401458331150934,
+        "slowWithSubmitGapOver25": 1,
+        "slowWithAcquireOver25": 1,
+        "gpuSpanMs": 15.5501,
+        "gpuOverlapPairs": 23,
+        "encodeToSubmitMs": 1.3136,
+        "drawableWaitMs": 15.2906
+      },
+      "stroke": {
+        "seconds": 0.983028499998909,
+        "n": 55,
+        "fps": 55.94954774969499,
+        "intervals": 54,
+        "over25": 0,
+        "over25Pct": 0.0,
+        "p95": 16.670583332597744,
+        "maxMs": 16.67079167236807,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 0,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 54,
+          "over25": 0
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 0,
+          "early3plus": 0,
+          "early8plus": 0
+        },
+        "requestWaitMedianMs": 5.375749999075197,
+        "requestWaitMaxMs": 6.5771666704677045,
+        "poseReadToShownMedianMs": 32.41737499774899,
+        "slowWithSubmitGapOver25": 0,
+        "slowWithAcquireOver25": 0,
+        "gpuSpanMs": 16.9848,
+        "gpuOverlapPairs": 13,
+        "encodeToSubmitMs": 1.5762,
+        "drawableWaitMs": 14.5361
+      },
+      "roll": {
+        "seconds": 3.4998698749986943,
+        "n": 208,
+        "fps": 59.43078098012933,
+        "intervals": 207,
+        "over25": 2,
+        "over25Pct": 0.966183574879227,
+        "p95": 16.670124998199753,
+        "maxMs": 33.330458332784474,
+        "zeroBetween": 0,
+        "poseChanged": {
+          "n": 26,
+          "over25": 0
+        },
+        "poseUnchanged": {
+          "n": 181,
+          "over25": 2
+        },
+        "gpuEndVsNextTick": {
+          "later": 0,
+          "earlyUnder3": 0,
+          "early3plus": 2,
+          "early8plus": 2
+        },
+        "requestWaitMedianMs": 37.23402083051042,
+        "requestWaitMaxMs": 41.78033333300846,
+        "poseReadToShownMedianMs": 32.388958334195195,
+        "slowWithSubmitGapOver25": 1,
+        "slowWithAcquireOver25": 1,
+        "gpuSpanMs": 15.1707,
+        "gpuOverlapPairs": 10,
+        "encodeToSubmitMs": 1.2442,
+        "drawableWaitMs": 15.4902
+      },
+      "pendingAtStrike": 0,
+      "pendingAtStop": 2,
+      "shownFromEarlierRequests": 0
+    }
+  ],
+  "all": {
+    "shot": {
+      "seconds": 76.99175404167181,
+      "n": 3981,
+      "fps": 51.70683600538939,
+      "intervals": 3968,
+      "over25": 610,
+      "over25Pct": 15.372983870967742,
+      "p95": 33.330624995869584,
+      "maxMs": 49.995458335615695,
+      "zeroBetween": 0,
+      "poseChanged": {
+        "n": 307,
+        "over25": 128
+      },
+      "poseUnchanged": {
+        "n": 3661,
+        "over25": 482
+      },
+      "gpuEndVsNextTick": {
+        "later": 83,
+        "earlyUnder3": 276,
+        "early3plus": 251,
+        "early8plus": 191
+      },
+      "requestWaitMedianMs": 1405.2832083325484,
+      "requestWaitMaxMs": 8638.207833333581,
+      "poseReadToShownMedianMs": 32.54866666975431,
+      "slowWithSubmitGapOver25": 247,
+      "slowWithAcquireOver25": 246,
+      "gpuSpanMs": 22.4285,
+      "gpuOverlapPairs": 2526,
+      "encodeToSubmitMs": 1.339,
+      "drawableWaitMs": 17.826
+    },
+    "stroke": {
+      "seconds": 12.912225083331577,
+      "n": 602,
+      "fps": 46.62248343061517,
+      "intervals": 589,
+      "over25": 145,
+      "over25Pct": 24.617996604414262,
+      "p95": 33.3312916700379,
+      "maxMs": 33.34016666485695,
+      "zeroBetween": 0,
+      "poseChanged": {
+        "n": 0,
+        "over25": 0
+      },
+      "poseUnchanged": {
+        "n": 589,
+        "over25": 145
+      },
+      "gpuEndVsNextTick": {
+        "later": 18,
+        "earlyUnder3": 30,
+        "early3plus": 97,
+        "early8plus": 52
+      },
+      "requestWaitMedianMs": 1779.2316041668528,
+      "requestWaitMaxMs": 8538.219916670641,
+      "poseReadToShownMedianMs": 47.484604165219935,
+      "slowWithSubmitGapOver25": 108,
+      "slowWithAcquireOver25": 108,
+      "gpuSpanMs": 23.3563,
+      "gpuOverlapPairs": 327,
+      "encodeToSubmitMs": 1.5677,
+      "drawableWaitMs": 19.1063
+    },
+    "roll": {
+      "seconds": 64.07952895834023,
+      "n": 3379,
+      "fps": 52.731348917948125,
+      "intervals": 3366,
+      "over25": 461,
+      "over25Pct": 13.695781342840167,
+      "p95": 33.33054166432703,
+      "maxMs": 49.995458335615695,
+      "zeroBetween": 0,
+      "poseChanged": {
+        "n": 307,
+        "over25": 128
+      },
+      "poseUnchanged": {
+        "n": 3059,
+        "over25": 333
+      },
+      "gpuEndVsNextTick": {
+        "later": 64,
+        "earlyUnder3": 243,
+        "early3plus": 154,
+        "early8plus": 139
+      },
+      "requestWaitMedianMs": 1405.2010833329405,
+      "requestWaitMaxMs": 8638.207833333581,
+      "poseReadToShownMedianMs": 32.50941666919971,
+      "slowWithSubmitGapOver25": 138,
+      "slowWithAcquireOver25": 137,
+      "gpuSpanMs": 22.2632,
+      "gpuOverlapPairs": 2190,
+      "encodeToSubmitMs": 1.2983,
+      "drawableWaitMs": 17.598
+    }
+  },
+  "early": {
+    "shot": {
+      "seconds": 50.89078645833797,
+      "n": 2499,
+      "fps": 49.105155842812934,
+      "intervals": 2491,
+      "over25": 545,
+      "over25Pct": 21.87876354877559,
+      "p95": 33.33162500348408,
+      "maxMs": 49.995458335615695,
+      "zeroBetween": 0,
+      "poseChanged": {
+        "n": 207,
+        "over25": 98
+      },
+      "poseUnchanged": {
+        "n": 2284,
+        "over25": 447
+      },
+      "gpuEndVsNextTick": {
+        "later": 83,
+        "earlyUnder3": 275,
+        "early3plus": 187,
+        "early8plus": 127
+      },
+      "requestWaitMedianMs": 2238.339708332205,
+      "requestWaitMaxMs": 8638.207833333581,
+      "poseReadToShownMedianMs": 32.71883333218284,
+      "slowWithSubmitGapOver25": 197,
+      "slowWithAcquireOver25": 196,
+      "gpuSpanMs": 26.056,
+      "gpuOverlapPairs": 2091,
+      "encodeToSubmitMs": 1.3033,
+      "drawableWaitMs": 18.9775
+    },
+    "stroke": {
+      "seconds": 7.926592083334981,
+      "n": 343,
+      "fps": 43.27206400858318,
+      "intervals": 335,
+      "over25": 124,
+      "over25Pct": 37.014925373134325,
+      "p95": 33.333416664390825,
+      "maxMs": 33.34016666485695,
+      "zeroBetween": 0,
+      "poseChanged": {
+        "n": 0,
+        "over25": 0
+      },
+      "poseUnchanged": {
+        "n": 335,
+        "over25": 124
+      },
+      "gpuEndVsNextTick": {
+        "later": 18,
+        "earlyUnder3": 30,
+        "early3plus": 76,
+        "early8plus": 31
+      },
+      "requestWaitMedianMs": 2362.49716666498,
+      "requestWaitMaxMs": 8538.219916670641,
+      "poseReadToShownMedianMs": 48.974958328471985,
+      "slowWithSubmitGapOver25": 89,
+      "slowWithAcquireOver25": 89,
+      "gpuSpanMs": 27.3218,
+      "gpuOverlapPairs": 246,
+      "encodeToSubmitMs": 1.5906,
+      "drawableWaitMs": 21.3171
+    },
+    "roll": {
+      "seconds": 42.96419437500299,
+      "n": 2156,
+      "fps": 50.181320314815046,
+      "intervals": 2148,
+      "over25": 418,
+      "over25Pct": 19.459962756052143,
+      "p95": 33.33141666371375,
+      "maxMs": 49.995458335615695,
+      "zeroBetween": 0,
+      "poseChanged": {
+        "n": 207,
+        "over25": 98
+      },
+      "poseUnchanged": {
+        "n": 1941,
+        "over25": 320
+      },
+      "gpuEndVsNextTick": {
+        "later": 64,
+        "earlyUnder3": 243,
+        "early3plus": 111,
+        "early8plus": 96
+      },
+      "requestWaitMedianMs": 2237.4562916666036,
+      "requestWaitMaxMs": 8638.207833333581,
+      "poseReadToShownMedianMs": 32.649875000061,
+      "slowWithSubmitGapOver25": 107,
+      "slowWithAcquireOver25": 106,
+      "gpuSpanMs": 25.8546,
+      "gpuOverlapPairs": 1837,
+      "encodeToSubmitMs": 1.2576,
+      "drawableWaitMs": 18.6053
+    }
+  },
+  "late": {
+    "shot": {
+      "seconds": 26.10096758333384,
+      "n": 1482,
+      "fps": 56.77950425662749,
+      "intervals": 1477,
+      "over25": 65,
+      "over25Pct": 4.400812457684496,
+      "p95": 16.670833334501367,
+      "maxMs": 33.33587499946589,
+      "zeroBetween": 0,
+      "poseChanged": {
+        "n": 100,
+        "over25": 30
+      },
+      "poseUnchanged": {
+        "n": 1377,
+        "over25": 35
+      },
+      "gpuEndVsNextTick": {
+        "later": 0,
+        "earlyUnder3": 1,
+        "early3plus": 64,
+        "early8plus": 64
+      },
+      "requestWaitMedianMs": 105.042687504465,
+      "requestWaitMaxMs": 5164.386208336509,
+      "poseReadToShownMedianMs": 32.36595833004685,
+      "slowWithSubmitGapOver25": 50,
+      "slowWithAcquireOver25": 50,
+      "gpuSpanMs": 16.3116,
+      "gpuOverlapPairs": 435,
+      "encodeToSubmitMs": 1.3992,
+      "drawableWaitMs": 15.8844
+    },
+    "stroke": {
+      "seconds": 4.9856329999965965,
+      "n": 259,
+      "fps": 51.94927103542856,
+      "intervals": 254,
+      "over25": 21,
+      "over25Pct": 8.26771653543307,
+      "p95": 33.33037500124192,
+      "maxMs": 33.3307083346881,
+      "zeroBetween": 0,
+      "poseChanged": {
+        "n": 0,
+        "over25": 0
+      },
+      "poseUnchanged": {
+        "n": 254,
+        "over25": 21
+      },
+      "gpuEndVsNextTick": {
+        "later": 0,
+        "earlyUnder3": 0,
+        "early3plus": 21,
+        "early8plus": 21
+      },
+      "requestWaitMedianMs": 21.168500003113877,
+      "requestWaitMaxMs": 4789.751625001372,
+      "poseReadToShownMedianMs": 32.52749999955995,
+      "slowWithSubmitGapOver25": 19,
+      "slowWithAcquireOver25": 19,
+      "gpuSpanMs": 18.1046,
+      "gpuOverlapPairs": 81,
+      "encodeToSubmitMs": 1.5375,
+      "drawableWaitMs": 16.1783
+    },
+    "roll": {
+      "seconds": 21.115334583337244,
+      "n": 1223,
+      "fps": 57.91999151958059,
+      "intervals": 1218,
+      "over25": 43,
+      "over25Pct": 3.5303776683087027,
+      "p95": 16.670749995682854,
+      "maxMs": 33.33587499946589,
+      "zeroBetween": 0,
+      "poseChanged": {
+        "n": 100,
+        "over25": 30
+      },
+      "poseUnchanged": {
+        "n": 1118,
+        "over25": 13
+      },
+      "gpuEndVsNextTick": {
+        "later": 0,
+        "earlyUnder3": 0,
+        "early3plus": 43,
+        "early8plus": 43
+      },
+      "requestWaitMedianMs": 188.19241666642483,
+      "requestWaitMaxMs": 5164.386208336509,
+      "poseReadToShownMedianMs": 32.2822083326173,
+      "slowWithSubmitGapOver25": 31,
+      "slowWithAcquireOver25": 31,
+      "gpuSpanMs": 15.9319,
+      "gpuOverlapPairs": 353,
+      "encodeToSubmitMs": 1.3699,
+      "drawableWaitMs": 15.8221
+    }
+  }
+}

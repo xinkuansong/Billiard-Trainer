@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 527" role="img" aria-labelledby="title desc">
+<title id="title">A16 iPad 两种操作的原生实测</title>
+<desc id="desc">R21 的两次满桌单杆均改善。运杆起步和前段滚动仍有长间隔。第一人称拖瞄不同方向数两对变化不一致。</desc>
+<style>text {font-family:'PingFang SC','Noto Sans CJK SC',sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="1050" height="527" rx="18" fill="#f5f7f6"/>
+<text x="34" y="44" font-size="26" font-weight="650" fill="#102c36" text-anchor="start">满桌单杆改善，运杆仍最慢</text>
+<text x="1014" y="42" font-size="16" font-weight="500" fill="#49616c" text-anchor="end">A16 iPad   /   原生 60 Hz   /   两组反向对照</text>
+<text x="35" y="82" font-size="19" font-weight="600" fill="#102c36" text-anchor="start">第三人称击球</text>
+<text x="201" y="82" font-size="16" font-weight="400" fill="#49616c" text-anchor="start">实际显示间隔 ≤ 20 ms 的比例</text>
+<circle cx="676" cy="76" r="6" fill="#768b9b"/>
+<text x="690" y="82" font-size="16" font-weight="400" fill="#49616c" text-anchor="start">原版</text>
+<circle cx="766" cy="76" r="6" fill="#087468"/>
+<text x="780" y="82" font-size="16" font-weight="600" fill="#087468" text-anchor="start">R21</text>
+<text x="1014" y="82" font-size="16" font-weight="500" fill="#49616c" text-anchor="end">两杆平均 FPS</text>
+<path d="M219.0 124L219.0 323" stroke="#dbe3e4" stroke-width="1" stroke-dasharray="none"/>
+<text x="219.0" y="113" font-size="13" font-weight="400" fill="#49616c" text-anchor="middle">50%</text>
+<path d="M337.0 124L337.0 323" stroke="#dbe3e4" stroke-width="1" stroke-dasharray="none"/>
+<text x="337.0" y="113" font-size="13" font-weight="400" fill="#49616c" text-anchor="middle">60%</text>
+<path d="M455.0 124L455.0 323" stroke="#dbe3e4" stroke-width="1" stroke-dasharray="none"/>
+<text x="455.0" y="113" font-size="13" font-weight="400" fill="#49616c" text-anchor="middle">70%</text>
+<path d="M573.0 124L573.0 323" stroke="#dbe3e4" stroke-width="1" stroke-dasharray="none"/>
+<text x="573.0" y="113" font-size="13" font-weight="400" fill="#49616c" text-anchor="middle">80%</text>
+<path d="M691.0 124L691.0 323" stroke="#dbe3e4" stroke-width="1" stroke-dasharray="none"/>
+<text x="691.0" y="113" font-size="13" font-weight="400" fill="#49616c" text-anchor="middle">90%</text>
+<path d="M809.0 124L809.0 323" stroke="#dbe3e4" stroke-width="1" stroke-dasharray="none"/>
+<text x="809.0" y="113" font-size="13" font-weight="400" fill="#49616c" text-anchor="middle">100%</text>
+<path d="M750.0 124L750.0 323" stroke="#b76d42" stroke-width="1.6" stroke-dasharray="4 4"/>
+<text x="750.0" y="113" font-size="13" font-weight="650" fill="#975323" text-anchor="middle">95%</text>
+<text x="35" y="157" font-size="16" font-weight="450" fill="#102c36" text-anchor="start">运杆（含起步）</text>
+<path d="M317.33333333333337 151L575.7441860465117 151" stroke="#a9c7c4" stroke-width="4" stroke-dasharray="none"/>
+<circle cx="317.33333333333337" cy="151" r="6" fill="#768b9b"/>
+<circle cx="575.7441860465117" cy="151" r="6" fill="#087468"/>
+<text x="304.33333333333337" y="156" font-size="15" font-weight="500" fill="#49616c" text-anchor="end">58.3%</text>
+<text x="588.7441860465117" y="156" font-size="15" font-weight="650" fill="#087468" text-anchor="start">80.2%</text>
+<text x="1014" y="157" font-size="17" font-weight="600" fill="#102c36" text-anchor="end">36.1 → 43.4</text>
+<text x="35" y="208" font-size="16" font-weight="450" fill="#102c36" text-anchor="start">触球后 0.2–2.2 秒</text>
+<path d="M520.2765957446809 202L740.7975663716813 202" stroke="#a9c7c4" stroke-width="4" stroke-dasharray="none"/>
+<circle cx="520.2765957446809" cy="202" r="6" fill="#768b9b"/>
+<circle cx="740.7975663716813" cy="202" r="6" fill="#087468"/>
+<text x="507.2765957446809" y="207" font-size="15" font-weight="500" fill="#49616c" text-anchor="end">75.5%</text>
+<text x="753.7975663716813" y="207" font-size="15" font-weight="650" fill="#087468" text-anchor="start">94.2%</text>
+<text x="1014" y="208" font-size="17" font-weight="600" fill="#102c36" text-anchor="end">47.5 → 56.8</text>
+<text x="35" y="259" font-size="16" font-weight="450" fill="#102c36" text-anchor="start">2.2 秒后至停球</text>
+<path d="M625.7376455215015 253L809.0 253" stroke="#a9c7c4" stroke-width="4" stroke-dasharray="none"/>
+<circle cx="625.7376455215015" cy="253" r="6" fill="#768b9b"/>
+<circle cx="809.0" cy="253" r="6" fill="#087468"/>
+<text x="612.7376455215015" y="258" font-size="15" font-weight="500" fill="#49616c" text-anchor="end">84.5%</text>
+<text x="822.0" y="258" font-size="15" font-weight="650" fill="#087468" text-anchor="start">100.0%</text>
+<text x="1014" y="259" font-size="17" font-weight="600" fill="#102c36" text-anchor="end">51.9 → 60.2</text>
+<path d="M34 279L1015 279" stroke="#c4d3d3" stroke-width="1" stroke-dasharray="none"/>
+<text x="35" y="315" font-size="16" font-weight="600" fill="#102c36" text-anchor="start">整杆（含起步）</text>
+<path d="M547.1867996201329 309L756.1367865574226 309" stroke="#a9c7c4" stroke-width="4" stroke-dasharray="none"/>
+<circle cx="547.1867996201329" cy="309" r="6" fill="#768b9b"/>
+<circle cx="756.1367865574226" cy="309" r="6" fill="#087468"/>
+<text x="534.1867996201329" y="314" font-size="15" font-weight="500" fill="#49616c" text-anchor="end">77.8%</text>
+<text x="769.1367865574226" y="314" font-size="15" font-weight="650" fill="#087468" text-anchor="start">95.5%</text>
+<text x="1014" y="315" font-size="17" font-weight="600" fill="#102c36" text-anchor="end">48.0 → 56.4</text>
+<text x="35" y="354" font-size="14" font-weight="400" fill="#49616c" text-anchor="start">虚线为首轮 95% 参考值。子区间只统计两端均在窗口内的间隔。短窗口边界可使帧数除以时长略超 60。</text>
+<rect x="18" y="374" width="1014" height="135" rx="13" fill="#173845"/>
+<text x="36" y="407" font-size="19" font-weight="600" fill="#ffffff" text-anchor="start">第一人称拖瞄</text>
+<text x="201" y="407" font-size="16" font-weight="400" fill="#e2edf0" text-anchor="start">每段输入 79 笔，按呈现相机位置统计松手前不同方向的数量</text>
+<text x="36" y="452" font-size="16" font-weight="400" fill="#daeaee" text-anchor="start">第一对</text>
+<text x="111" y="453" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">44 → 45</text>
+<text x="280" y="452" font-size="16" font-weight="400" fill="#daeaee" text-anchor="start">第二对</text>
+<text x="355" y="453" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">50 → 42</text>
+<text x="1008" y="452" font-size="18" font-weight="600" fill="#ffdaa9" text-anchor="end">两对变化方向不同，跟手收益待证</text>
+<text x="36" y="489" font-size="14" font-weight="400" fill="#c8dce0" text-anchor="start">W69 与 W71 为独立诊断包。相机位置不能替代轨迹代次核对。未在这里测量整机耗电或温升。</text>
+</svg>

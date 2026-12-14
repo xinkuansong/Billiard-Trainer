@@ -1,0 +1,747 @@
+{
+  "schema_version": 1,
+  "status": "metadata_inventory_not_visual_acceptance",
+  "before_snapshot": "before-native-r2",
+  "after_snapshot": null,
+  "device": {
+    "architecture": "arm64",
+    "deviceId": "C513A136-702B-42BC-888D-628F2EACD9E5",
+    "deviceName": "QiuJi-Managed-Temp-f3eee79e",
+    "modelName": "iPhone 17 Pro",
+    "osBuildNumber": "23C54",
+    "osVersion": "26.2",
+    "platform": "iOS Simulator"
+  },
+  "counts": {
+    "native_passed": 12,
+    "native_failed": 3,
+    "native_skipped": 0,
+    "png_images": 44,
+    "videos": 3,
+    "images_opened_for_triage": 1,
+    "before_after_pairs_reviewed": 0
+  },
+  "evidence": {
+    "attachment_manifest": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/manifest.json",
+    "attachment_manifest_sha256": "9b4884790cbe63d03b933f1b2a509a74d5ffff7ea21207a72507118e34b9ae39",
+    "source_manifest": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-evidence/evidence/snapshot-manifest.json",
+    "source_manifest_sha256": "110024a39815d4cc28547b080915eb44523e28e2252f14e72e3c9728a2b015a9",
+    "native_summary": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-review/summary.json",
+    "native_log": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-evidence/evidence/tests.log"
+  },
+  "limits": [
+    "Pixel dimensions and filenames are inventory metadata, not visual correctness.",
+    "A passed UI test does not prove every visible state or target device.",
+    "Failed tests retain earlier attachments; missing later states require a new before run with the same revised tests as candidate.",
+    "Match on full selector plus state_name; two ClothAppearance tests use the same ClothPreview names.",
+    "No after images have been paired or reviewed."
+  ],
+  "cases": [
+    {
+      "selector": "CuePhysTests/ClothAppearanceTests/testRailAppearanceSurvivesMaterialLifecycles",
+      "native_result": "passed",
+      "images": [],
+      "videos": []
+    },
+    {
+      "selector": "CuePhysTests/ClothAppearanceTests/testApprovedBrightnessSurvivesAppearanceAndSceneRebuilds",
+      "native_result": "passed",
+      "images": [],
+      "videos": []
+    },
+    {
+      "selector": "CuePhysTests/ClothAppearanceTests/testIsolationRestorationAndShadowBindingsAcrossPipelines",
+      "native_result": "passed",
+      "images": [],
+      "videos": []
+    },
+    {
+      "selector": "CuePhysTests/ClothAppearanceTests/testRenderPaletteAndGreenRestoration",
+      "native_result": "passed",
+      "images": [
+        {
+          "kind": "image",
+          "state_name": "ClothPreview_camel",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/E29E542B-D4AF-4C86-B6DE-22371041B117.png",
+          "suggested_name": "ClothPreview_camel_0_303D20A7-43D1-42B1-9275-A712759073CE.png",
+          "sha256": "c0a39f4d08facb1553147b470b43e20d81bd5b645ef157c8550c3723a6c3fd65",
+          "attachment_timestamp": 1796800332.451,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1000,
+          "pixel_height": 640,
+          "comparison_key": "CuePhysTests/ClothAppearanceTests/testRenderPaletteAndGreenRestoration/ClothPreview_camel"
+        },
+        {
+          "kind": "image",
+          "state_name": "ClothPreview_blueGray",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/5299F2E6-54CA-4D5D-BFD3-58E97B0CC686.png",
+          "suggested_name": "ClothPreview_blueGray_0_69AC1A56-A228-4F8B-A1CA-186F58FCBA04.png",
+          "sha256": "51e82e5cf76e07575752f817e20592247f60344c0b1e2ba5ec32e47e9607c840",
+          "attachment_timestamp": 1796800332.33,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1000,
+          "pixel_height": 640,
+          "comparison_key": "CuePhysTests/ClothAppearanceTests/testRenderPaletteAndGreenRestoration/ClothPreview_blueGray"
+        },
+        {
+          "kind": "image",
+          "state_name": "ClothPreview_burgundy",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/7286E629-E4B1-4DA7-9AC4-1F929F9FC499.png",
+          "suggested_name": "ClothPreview_burgundy_0_E165E566-742C-434E-822D-CD52CB97DD4A.png",
+          "sha256": "87da72293142f54d839de9e29fd3c091f1dd50954f10645b2d5d2cc3a7d05b4f",
+          "attachment_timestamp": 1796800332.205,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1000,
+          "pixel_height": 640,
+          "comparison_key": "CuePhysTests/ClothAppearanceTests/testRenderPaletteAndGreenRestoration/ClothPreview_burgundy"
+        },
+        {
+          "kind": "image",
+          "state_name": "ClothPreview_mistGray",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/927A75CD-416E-4E82-9C5B-4943B65AC624.png",
+          "suggested_name": "ClothPreview_mistGray_0_22F63DCC-AC2E-4A00-9425-6463558BE180.png",
+          "sha256": "aea1f3d6df0dcf709b5135f26f091b238de44c6fdca56d632cd5edab78158989",
+          "attachment_timestamp": 1796800332.07,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1000,
+          "pixel_height": 640,
+          "comparison_key": "CuePhysTests/ClothAppearanceTests/testRenderPaletteAndGreenRestoration/ClothPreview_mistGray"
+        },
+        {
+          "kind": "image",
+          "state_name": "ClothPreview_tournamentBlue",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/C47039E0-21A5-465A-882C-2C5D99B8761C.png",
+          "suggested_name": "ClothPreview_tournamentBlue_0_5D4306E9-242E-4025-991D-A2AB51E01EA9.png",
+          "sha256": "034e459267d75b25a3c89c24e5cb823eafb92b7f9fb6f8e9123a6ebd36004079",
+          "attachment_timestamp": 1796800331.965,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1000,
+          "pixel_height": 640,
+          "comparison_key": "CuePhysTests/ClothAppearanceTests/testRenderPaletteAndGreenRestoration/ClothPreview_tournamentBlue"
+        },
+        {
+          "kind": "image",
+          "state_name": "ClothPreview_green",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/22C37722-552F-4DF2-BD9B-10DCAB3509D3.png",
+          "suggested_name": "ClothPreview_green_0_64128A6F-8C2A-423E-9FAF-333EA4E57354.png",
+          "sha256": "777ea8f145d9f88053e68a38bcd1bc06d7bd1d3d77fe3e773c104c63d9864db5",
+          "attachment_timestamp": 1796800331.66,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1000,
+          "pixel_height": 640,
+          "comparison_key": "CuePhysTests/ClothAppearanceTests/testRenderPaletteAndGreenRestoration/ClothPreview_green"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "selector": "CuePhysTests/ClothAppearanceTests/testReferenceLightingPaletteAndBounce",
+      "native_result": "passed",
+      "images": [
+        {
+          "kind": "image",
+          "state_name": "ClothPreview_camel",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/6AD24D75-0C12-4F28-82B7-22EEF47679E0.png",
+          "suggested_name": "ClothPreview_camel_0_58E12730-8FBF-4F69-B942-21D3A1869700.png",
+          "sha256": "5952ccc3079dc9df7e151edd5fd725394f7af822266572a9a422ea096fad2fb1",
+          "attachment_timestamp": 1796800330.811,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1000,
+          "pixel_height": 640,
+          "comparison_key": "CuePhysTests/ClothAppearanceTests/testReferenceLightingPaletteAndBounce/ClothPreview_camel"
+        },
+        {
+          "kind": "image",
+          "state_name": "ClothPreview_blueGray",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/34474E78-4DF3-4AC5-9DDC-05A04B4C354E.png",
+          "suggested_name": "ClothPreview_blueGray_0_516F0451-DEDF-4FAB-85F3-034D7589F228.png",
+          "sha256": "37894d9f58422b8682fc3b02f500d9d8d27b2a04e079825c1fffbf1c0d39a39f",
+          "attachment_timestamp": 1796800330.694,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1000,
+          "pixel_height": 640,
+          "comparison_key": "CuePhysTests/ClothAppearanceTests/testReferenceLightingPaletteAndBounce/ClothPreview_blueGray"
+        },
+        {
+          "kind": "image",
+          "state_name": "ClothPreview_burgundy",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/1C79A483-834A-4572-9E67-AA68945E463E.png",
+          "suggested_name": "ClothPreview_burgundy_0_A16D0D56-F923-45FA-BAD9-3091B50BC5CE.png",
+          "sha256": "cf650bfe5c183451bc3a26a4714f7d22078eddb6bbfabcf52afe9c477e2f882a",
+          "attachment_timestamp": 1796800330.563,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1000,
+          "pixel_height": 640,
+          "comparison_key": "CuePhysTests/ClothAppearanceTests/testReferenceLightingPaletteAndBounce/ClothPreview_burgundy"
+        },
+        {
+          "kind": "image",
+          "state_name": "ClothPreview_mistGray",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/1BE63166-A400-4F73-B391-3439AD7D017B.png",
+          "suggested_name": "ClothPreview_mistGray_0_E2C35478-3669-413F-9E9E-94636F72B495.png",
+          "sha256": "17ade6d10630af53aadf11531ce8cf172846be9fe00af0e3d2fe64e7c9a23544",
+          "attachment_timestamp": 1796800330.428,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1000,
+          "pixel_height": 640,
+          "comparison_key": "CuePhysTests/ClothAppearanceTests/testReferenceLightingPaletteAndBounce/ClothPreview_mistGray"
+        },
+        {
+          "kind": "image",
+          "state_name": "ClothPreview_tournamentBlue",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/FBB066A7-791E-4D5D-B54F-4B216A836BA6.png",
+          "suggested_name": "ClothPreview_tournamentBlue_0_040CFB89-F4F0-4394-A8E2-1C94EB864728.png",
+          "sha256": "f7248e6179d239f516d8afaf52d99b3fd9d76e66510e01b57c83ec553454e6ce",
+          "attachment_timestamp": 1796800330.31,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1000,
+          "pixel_height": 640,
+          "comparison_key": "CuePhysTests/ClothAppearanceTests/testReferenceLightingPaletteAndBounce/ClothPreview_tournamentBlue"
+        },
+        {
+          "kind": "image",
+          "state_name": "ClothPreview_green",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/2E80C952-3B6F-4822-A1E8-01734D22FD35.png",
+          "suggested_name": "ClothPreview_green_0_1D1BC7B0-2378-47F3-AA18-1C43F3CCE3FA.png",
+          "sha256": "55a0da75652309026914f0b49328482996e7d9e2e62fc70b1f384a5724248754",
+          "attachment_timestamp": 1796800330.005,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1000,
+          "pixel_height": 640,
+          "comparison_key": "CuePhysTests/ClothAppearanceTests/testReferenceLightingPaletteAndBounce/ClothPreview_green"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "selector": "CuePhysUITests/TrainingUtilitiesUITests/testJournalPagesLight",
+      "native_result": "passed",
+      "images": [
+        {
+          "kind": "image",
+          "state_name": "utilities-journal-day-multiple",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/67C01337-5CBE-4F81-B968-FC75167CD8ED.png",
+          "suggested_name": "utilities-journal-day-multiple_0_CAC7C209-26BA-448C-9E69-281DBA47B459.png",
+          "sha256": "4fa552ab338bffe3fd502ed42ebd3b10ecaf71e37f1ac3b6004941ef96f4f415",
+          "attachment_timestamp": 1796800567.92,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TrainingUtilitiesUITests/testJournalPagesLight/utilities-journal-day-multiple"
+        },
+        {
+          "kind": "image",
+          "state_name": "utilities-journal-edit",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/D19D5912-619C-4130-A469-8C36887D0B40.png",
+          "suggested_name": "utilities-journal-edit_0_E2814F4E-264C-417D-9367-2106805D7F63.png",
+          "sha256": "8f51ee8ff931f133fb0a00e510bee7385cb03f52399091a9134f7f70371eb414",
+          "attachment_timestamp": 1796800560.477,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TrainingUtilitiesUITests/testJournalPagesLight/utilities-journal-edit"
+        },
+        {
+          "kind": "image",
+          "state_name": "utilities-journal-keyboard",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/776063A2-206F-4AED-A3FD-DD4AA3353F0E.png",
+          "suggested_name": "utilities-journal-keyboard_0_CD2989AF-7CE8-45B3-A630-7A9BE00C224C.png",
+          "sha256": "4eeb170a477d07aaa80a09b266b97f872b2554ae8aec6c23907674cf7e9321f4",
+          "attachment_timestamp": 1796800549.884,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TrainingUtilitiesUITests/testJournalPagesLight/utilities-journal-keyboard"
+        },
+        {
+          "kind": "image",
+          "state_name": "utilities-journal-detail",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/6DEC3A02-FCB0-446B-B29C-597A774C2020.png",
+          "suggested_name": "utilities-journal-detail_0_71F2E55C-E557-4FEF-B9F5-D09588A060C8.png",
+          "sha256": "b6fd0fcc951ac67117e025181fcaadc689604a231579c03601ff571fc2a837e5",
+          "attachment_timestamp": 1796800546.202,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TrainingUtilitiesUITests/testJournalPagesLight/utilities-journal-detail"
+        },
+        {
+          "kind": "image",
+          "state_name": "utilities-journal-list",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/C93AADDC-4247-456E-8507-5C4A48916F00.png",
+          "suggested_name": "utilities-journal-list_0_3B435680-A2B0-48C4-80D0-06057D2ACD6C.png",
+          "sha256": "a550011fce2db63ec4ffd0b383b51c6a1cf8e932d55e5618e7a97995f95027ae",
+          "attachment_timestamp": 1796800543.73,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TrainingUtilitiesUITests/testJournalPagesLight/utilities-journal-list"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "selector": "CuePhysUITests/TrainingUtilitiesUITests/testJournalPagesDark",
+      "native_result": "passed",
+      "images": [
+        {
+          "kind": "image",
+          "state_name": "utilities-journal-day-multiple",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/36BFA2E1-539A-43C0-984C-447AD1BE9971.png",
+          "suggested_name": "utilities-journal-day-multiple_0_B2A451E6-9AD8-4732-9FEE-972477CA28FF.png",
+          "sha256": "4916711def8a770c5654c28597c21e53ebdfd6d26ff79b42309b67413d319460",
+          "attachment_timestamp": 1796800533.593,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TrainingUtilitiesUITests/testJournalPagesDark/utilities-journal-day-multiple"
+        },
+        {
+          "kind": "image",
+          "state_name": "utilities-journal-edit",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/20B89AA7-B7BF-497C-A659-7358A68BB3AE.png",
+          "suggested_name": "utilities-journal-edit_0_39F974D9-2EA5-4FFF-8D9B-27ACE2C46235.png",
+          "sha256": "4a291cb3d655f92e8f5486e06a558e68bfaefa3d1284e9936b15915960d280de",
+          "attachment_timestamp": 1796800526.058,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TrainingUtilitiesUITests/testJournalPagesDark/utilities-journal-edit"
+        },
+        {
+          "kind": "image",
+          "state_name": "utilities-journal-keyboard",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/43497471-150D-49A5-863A-4E1F70FD1081.png",
+          "suggested_name": "utilities-journal-keyboard_0_55155DD3-71F4-438C-8B75-A41B97E7D752.png",
+          "sha256": "cce3377fa8ccf2bc24e9141c84f0e08c078722c64121e6c9f6382c3bcb4829ad",
+          "attachment_timestamp": 1796800514.849,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TrainingUtilitiesUITests/testJournalPagesDark/utilities-journal-keyboard"
+        },
+        {
+          "kind": "image",
+          "state_name": "utilities-journal-detail",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/714F71EB-FB65-4D56-9DE0-17B3DE3192D5.png",
+          "suggested_name": "utilities-journal-detail_0_84F2FEF0-0150-4F7B-BD33-A01A6A0871BC.png",
+          "sha256": "adfde5a1f320bcad593aee2cbd9eaf65f6b06dbb2a3bc48f5bfb727269e6df0d",
+          "attachment_timestamp": 1796800509.935,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TrainingUtilitiesUITests/testJournalPagesDark/utilities-journal-detail"
+        },
+        {
+          "kind": "image",
+          "state_name": "utilities-journal-list",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/FD180872-9895-4BC1-85E5-057F40F6E235.png",
+          "suggested_name": "utilities-journal-list_0_46171AAF-74BB-4737-879E-5687A8DF688D.png",
+          "sha256": "5a111a69aa9a750338bdbc7f53c30d5a38ca7a5de3b65e505e5fddc9b034d9af",
+          "attachment_timestamp": 1796800507.556,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TrainingUtilitiesUITests/testJournalPagesDark/utilities-journal-list"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "selector": "CuePhysUITests/V54ScheduleUITests/testHistoryKeepsFrozenSourceWhenLiveSourceDisappears",
+      "native_result": "passed",
+      "images": [
+        {
+          "kind": "image",
+          "state_name": "history-source-deleted",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/71E59BFC-EBA6-4079-B8EE-2837E31E9B63.png",
+          "suggested_name": "history-source-deleted_0_B431F15C-4E7C-465F-808B-D470C740BA5E.png",
+          "sha256": "6930da240909554e62cdda93fbedb7e5292cc6b934c1d3730d5586b713ecbbfd",
+          "attachment_timestamp": 1796800714.748,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/V54ScheduleUITests/testHistoryKeepsFrozenSourceWhenLiveSourceDisappears/history-source-deleted"
+        },
+        {
+          "kind": "image",
+          "state_name": "history-source-existing",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/8209CF03-C031-4D7E-B718-33EF6BA3C02E.png",
+          "suggested_name": "history-source-existing_0_2417D5B0-3AF4-4F04-9D6B-FA5678D57D12.png",
+          "sha256": "feeaf5b9af17dd9d9ed6552dc3051063ba5b1ce7429ba0eeb216163e8ead1b0e",
+          "attachment_timestamp": 1796800707.117,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/V54ScheduleUITests/testHistoryKeepsFrozenSourceWhenLiveSourceDisappears/history-source-existing"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "selector": "CuePhysUITests/V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback",
+      "native_result": "passed",
+      "images": [
+        {
+          "kind": "image",
+          "state_name": "v79-history-library-playback",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/7288321A-65EE-482D-9588-ABE2AEAD195F.png",
+          "suggested_name": "v79-history-library-playback_0_4A3A7253-959F-476A-8CCD-0ED0BDE02D87.png",
+          "sha256": "22003da23122d0b1b7a409c9514c466b5c4cc21eb4d38274a2ccca63b34b9fe9",
+          "attachment_timestamp": 1796800766.249,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback/v79-history-library-playback"
+        },
+        {
+          "kind": "image",
+          "state_name": "v79-history-source",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/294FB8D3-C394-476C-B965-9998A3CE879B.png",
+          "suggested_name": "v79-history-source_0_A16E4138-3AFD-476C-A6BD-A960F0AA0B98.png",
+          "sha256": "30e04f410e868ab2770d5449d60b59f4a26b73710b6e232ee55bd00b44f00796",
+          "attachment_timestamp": 1796800731.954,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback/v79-history-source"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "selector": "CuePhysUITests/V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation",
+      "native_result": "failed",
+      "images": [],
+      "videos": [
+        {
+          "kind": "video",
+          "state_name": "Screen Recording 2026-12-09 at 03.17.45 下午.mp4",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/D0D0797A-C069-4B6F-9B5D-619818889713.mp4",
+          "suggested_name": "Screen Recording 2026-12-09 at 03.17.45 下午.mp4",
+          "sha256": "a2748d7d8eb01266abe75e5342e5d2eb240cbebae7901c06a3a1aa8f1577500d",
+          "attachment_timestamp": 1796800665.612,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed"
+        }
+      ]
+    },
+    {
+      "selector": "CuePhysUITests/TablePreferencesUITests/testLocalTrajectoryHiddenMemoryAndGlobalSameDetailUnhides",
+      "native_result": "passed",
+      "images": [
+        {
+          "kind": "image",
+          "state_name": "trajectory-global-full-unhides",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/CF7F0AE8-B6F5-4ADE-84AC-5FB0B3219E10.png",
+          "suggested_name": "trajectory-global-full-unhides_0_18B935F2-EDFC-42E1-919C-55379415EC25.png",
+          "sha256": "dac95f7435be7a7d8cc0a3bd960313d0d5a377bc6d6e30f93c4cf1366cf1e302",
+          "attachment_timestamp": 1796800497.375,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TablePreferencesUITests/testLocalTrajectoryHiddenMemoryAndGlobalSameDetailUnhides/trajectory-global-full-unhides"
+        },
+        {
+          "kind": "image",
+          "state_name": "trajectory-local-hidden-restored",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/6B876499-B1FA-4275-90CA-2CC6954E6B45.png",
+          "suggested_name": "trajectory-local-hidden-restored_0_161B2587-242C-43D9-AFDA-B10C53DAD693.png",
+          "sha256": "36afaa30d859e6830b395c7f278cf8c9852a9e6d0b7ef1b6dbd2614e00ac3d45",
+          "attachment_timestamp": 1796800452.08,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TablePreferencesUITests/testLocalTrajectoryHiddenMemoryAndGlobalSameDetailUnhides/trajectory-local-hidden-restored"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "selector": "CuePhysUITests/DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls",
+      "native_result": "failed",
+      "images": [
+        {
+          "kind": "image",
+          "state_name": "tryout-aim-options",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/546E142E-5E26-4F17-A423-AC1B4BFE245F.png",
+          "suggested_name": "tryout-aim-options_0_32E813E2-27E4-4B1E-BD11-B5FF8464636B.png",
+          "sha256": "ed8dec74fe2e5667f9338e0da3d3b7ff276d89730faf61f6fe2be490b9e09099",
+          "attachment_timestamp": 1796800358.803,
+          "associated_with_failure": false,
+          "review_status": "opened_for_menu_selector_triage_only",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls/tryout-aim-options"
+        },
+        {
+          "kind": "image",
+          "state_name": "tryout-free-settings",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/AE8A8F0D-C071-4FD2-A002-9E31DDDA4FC7.png",
+          "suggested_name": "tryout-free-settings_0_4C74F286-51D0-4B33-A456-AEB147B78398.png",
+          "sha256": "9835083f1cfe2ae679b543b865096071ff96e127a53d16ee371d7ab0ef799b9b",
+          "attachment_timestamp": 1796800357.157,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls/tryout-free-settings"
+        },
+        {
+          "kind": "image",
+          "state_name": "tryout-sequence-settings",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/B36D383A-4925-4420-83CF-0B57CC686E3E.png",
+          "suggested_name": "tryout-sequence-settings_0_EB840D37-10DA-45FD-8139-1560C1F7DEA8.png",
+          "sha256": "b9fd02d2505b8848923aa98ac5675c1e4bab5965b58116d4ff5dac798b8d15ec",
+          "attachment_timestamp": 1796800356.249,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls/tryout-sequence-settings"
+        },
+        {
+          "kind": "image",
+          "state_name": "tryout-sequence-ready",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/112E19B7-9FD7-4310-A55E-F347CBC8339B.png",
+          "suggested_name": "tryout-sequence-ready_0_B03A7E29-8584-4E8D-87EB-B24635BFB100.png",
+          "sha256": "9afef6b1771eb177547d8c18b48cd2ce0d33c3040fbb9e5f1080e0510b62394f",
+          "attachment_timestamp": 1796800354.557,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls/tryout-sequence-ready"
+        }
+      ],
+      "videos": [
+        {
+          "kind": "video",
+          "state_name": "Screen Recording 2026-12-09 at 03.12.18 下午.mp4",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/349126DF-ED25-43FF-AAF3-B952681ECA2A.mp4",
+          "suggested_name": "Screen Recording 2026-12-09 at 03.12.18 下午.mp4",
+          "sha256": "8407a68417a0141337b99efb4a6ff800a1e7295c35e6ab9c5b7b28954c11059b",
+          "attachment_timestamp": 1796800338.106,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed"
+        }
+      ]
+    },
+    {
+      "selector": "CuePhysUITests/V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes",
+      "native_result": "passed",
+      "images": [
+        {
+          "kind": "image",
+          "state_name": "shot-closeup-1-first-person-held",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/AB96A939-A4FB-4DDB-AFB5-975EC3895297.png",
+          "suggested_name": "shot-closeup-1-first-person-held_0_6F4CDBA4-5E3F-4FE6-B6F1-B022EC3E44EC.png",
+          "sha256": "e02e32ea8313854de1e7cba496d1e4eb35f4824753d8cf36c668c8ad91669abd",
+          "attachment_timestamp": 1796800665.299,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes/shot-closeup-1-first-person-held"
+        },
+        {
+          "kind": "image",
+          "state_name": "shot-closeup-1-third-person-held",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/238E14D4-0FD9-4ED6-9EF1-4CDAD461C250.png",
+          "suggested_name": "shot-closeup-1-third-person-held_0_85B19A73-7CDD-4383-98AB-0D493C2CF211.png",
+          "sha256": "8344d4315a21176ec821b7561cf75bc39f81909d2307ada5ccaa8d3fc2105e81",
+          "attachment_timestamp": 1796800653.97,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes/shot-closeup-1-third-person-held"
+        },
+        {
+          "kind": "image",
+          "state_name": "shot-closeup-1-2d-held",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/F3BDDED7-6F91-4651-8F71-E4E9B854502F.png",
+          "suggested_name": "shot-closeup-1-2d-held_0_7C06222C-22F9-4105-AB45-AF5313B4089D.png",
+          "sha256": "971fc4112114600b9ef738f4aba0f3eca73885b76648dcd9bb44cb49a696d052",
+          "attachment_timestamp": 1796800642.044,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes/shot-closeup-1-2d-held"
+        },
+        {
+          "kind": "image",
+          "state_name": "shot-closeup-0-first-person-held",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/C63F222E-DE4B-460F-92B1-B5CF7615B815.png",
+          "suggested_name": "shot-closeup-0-first-person-held_0_241026B7-26AC-4911-AACA-AB72DFF31DCB.png",
+          "sha256": "0b922b91179a2f127f042c7dd442994a450b81bcf72ce7591a3e46452e9c778c",
+          "attachment_timestamp": 1796800630.212,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes/shot-closeup-0-first-person-held"
+        },
+        {
+          "kind": "image",
+          "state_name": "shot-closeup-0-third-person-held",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/3ADF6898-6AAA-4666-AAAB-FEE32AEB5E34.png",
+          "suggested_name": "shot-closeup-0-third-person-held_0_8B8BDD5C-7122-4DC5-AF53-2B4993443C15.png",
+          "sha256": "f65059800f41acecb1961eb4a16405a6069e65a4414f8a39c6a7d61456112d90",
+          "attachment_timestamp": 1796800605.243,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes/shot-closeup-0-third-person-held"
+        },
+        {
+          "kind": "image",
+          "state_name": "shot-closeup-0-2d-held",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/83166F61-8817-4B22-A7D9-F73FE547D87F.png",
+          "suggested_name": "shot-closeup-0-2d-held_0_7E985CB0-5E7F-4EDA-A2A7-8DE0A9DD4D29.png",
+          "sha256": "fdd8ec37a8046188c7c888a05909cabbe39b44531f5991a805c0f3afccf85d9d",
+          "attachment_timestamp": 1796800593.442,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes/shot-closeup-0-2d-held"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "selector": "CuePhysUITests/TableMenuRetentionUITests/testDailyTargetContactPointMenu",
+      "native_result": "passed",
+      "images": [
+        {
+          "kind": "image",
+          "state_name": "menu.targetContactPoint-after-toggle",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/CFD11E67-514E-49DF-A575-AE68CC9CA742.png",
+          "suggested_name": "menu_0_96FBEE67-8221-44E5-B2BC-917726FE95AB.targetContactPoint-after-toggle",
+          "sha256": "5553bb1ac738dd15aa82797ccf710a7c38ddddb2a361dcf17d68e10c4ea58f86",
+          "attachment_timestamp": 1796800401.924,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TableMenuRetentionUITests/testDailyTargetContactPointMenu/menu.targetContactPoint-after-toggle"
+        },
+        {
+          "kind": "image",
+          "state_name": "menu.targetContactPoint-before",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/3AC30D40-2D4A-481E-9F0B-5BEE1899C87E.png",
+          "suggested_name": "menu_0_FEF2CAFF-6F3E-4993-994D-153F9174BC7F.targetContactPoint-before",
+          "sha256": "eb245bba64e8cd16b9137307b4341d464c4e8d8b653b07b470124e834d590c81",
+          "attachment_timestamp": 1796800401.433,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TableMenuRetentionUITests/testDailyTargetContactPointMenu/menu.targetContactPoint-before"
+        }
+      ],
+      "videos": []
+    },
+    {
+      "selector": "CuePhysUITests/TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections",
+      "native_result": "failed",
+      "images": [
+        {
+          "kind": "image",
+          "state_name": "menu.tableGrid-after-toggle",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/49457AF7-0386-4636-AB23-D134F1264CFF.png",
+          "suggested_name": "menu_0_F905F1E5-E2F3-46E9-AC73-D5BC9547570E.tableGrid-after-toggle",
+          "sha256": "fac32dfef7e369c65c83873ed13d17f0b5ceacd580690ca620d9876f7a3d9182",
+          "attachment_timestamp": 1796800375.572,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections/menu.tableGrid-after-toggle"
+        },
+        {
+          "kind": "image",
+          "state_name": "menu.tableGrid-before",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/8EFA4B87-9BD0-4D47-914B-FF08CD3E16C6.png",
+          "suggested_name": "menu_0_CA62C066-7E73-405C-B40A-8549A8916D4A.tableGrid-before",
+          "sha256": "528d8e5521c36c95cb216f340c5e0a2247bae66d04568ea553b08f091d0098de",
+          "attachment_timestamp": 1796800375.103,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections/menu.tableGrid-before"
+        },
+        {
+          "kind": "image",
+          "state_name": "menu.aimCloseup-after-toggle",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/1187ED59-6CD9-4CE5-9554-ECA3BBD32970.png",
+          "suggested_name": "menu_0_0353D9F1-5E3A-49E7-B66F-08E4E003666F.aimCloseup-after-toggle",
+          "sha256": "c9263ef6b6a6888c909572cd97605698cb7760fd211fbd664050d7cc5329cb51",
+          "attachment_timestamp": 1796800374.418,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections/menu.aimCloseup-after-toggle"
+        },
+        {
+          "kind": "image",
+          "state_name": "menu.aimCloseup-before",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/3BDBFF4B-315F-42FD-BED4-5E3D267BD962.png",
+          "suggested_name": "menu_0_1AAF35E7-58CA-47E3-BD70-FA7C973E4CEC.aimCloseup-before",
+          "sha256": "c7776f9e37e298eb960fdc1580c3b51f4deab49a6a415baea6fbcccd83ac5d67",
+          "attachment_timestamp": 1796800373.692,
+          "associated_with_failure": false,
+          "review_status": "not_visually_reviewed",
+          "pixel_width": 1206,
+          "pixel_height": 2622,
+          "comparison_key": "CuePhysUITests/TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections/menu.aimCloseup-before"
+        }
+      ],
+      "videos": [
+        {
+          "kind": "video",
+          "state_name": "Screen Recording 2026-12-09 at 03.12.40 下午.mp4",
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r2-attachments/49EB8BBD-3015-4A2A-9206-A4B41CF134E6.mp4",
+          "suggested_name": "Screen Recording 2026-12-09 at 03.12.40 下午.mp4",
+          "sha256": "7a6738142a599314cb8004dc2427801bc0129f1030a02a9932f9e918c9c9e85c",
+          "attachment_timestamp": 1796800360.344,
+          "associated_with_failure": false,
+          "review_status": "last_frame_viewed_for_menu_selector_triage_only"
+        }
+      ]
+    }
+  ]
+}

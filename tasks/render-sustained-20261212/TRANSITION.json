@@ -1,0 +1,18 @@
+{
+  "device": "Apple M5 Pro",
+  "points": 408,
+  "crossings": 102,
+  "sourceSHA256": "2f6edb11f95ef31da496774c32b812258530fa19b28947ecd17b81dc0630c077",
+  "combinedSHA256": "50283acf0574c797b04c9fa1cb43d64973aca81882d35bbf1ffbfe991e5948a8",
+  "maxMixError": 5.95136668835039e-08,
+  "original81": {
+    "b3": 3.5762786865234375e-07,
+    "v1": 0.0005721449851989746,
+    "v2": 3.5762786865234375e-07
+  },
+  "allCrossings": {
+    "b3": 0.0001800432801246643,
+    "v2": 0.0001800432801246643,
+    "maxAddedStep": 0.0
+  }
+}

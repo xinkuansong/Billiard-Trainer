@@ -1,0 +1,263 @@
+1: import SwiftUI
+2: import SceneKit
+3: import SwiftData
+[lines 5-26 = reviewed Defense VM after domain-name normalization]
+27:     }
+28:     @Published var message: String?
+[lines 29-44 = reviewed Defense VM after domain-name normalization]
+45:     }
+46:     // 翻袋考察目标球的碰库进袋路线；中杆中力预测会提前透露答案。
+47:     // 提交后的实际路线与主动开启的几何测量仍由各自的显示逻辑管理。
+48:     var shouldShowReference: Bool { false }
+49:     typealias QuestionPreparer = @Sendable (BankConfiguration, Set<String>, String?) throws -> BankQuestionPreparer.Prepared
+[lines 50-75 = reviewed Defense VM after domain-name normalization]
+76:     private var builtScene = false
+77:     private var referenceNodes: [SCNNode] = []
+[lines 78-94 = reviewed Defense VM after domain-name normalization]
+95:     var diagnostic: String {
+96:         let value: [String: Any] = ["instrument": instrumentInput.diagnosticValues,
+97:             "referenceInput": record?.current?.demonstrationInput.diagnosticValues ?? [],
+98:             "playerInput": input.diagnosticValues,
+99:             "demoShowing": demonstrationInput != nil,
+100:             "session": record?.id.uuidString ?? "", "phase": String(describing: phase), "question": record?.current?.id.uuidString ?? "",
+101:             "attempts": record?.attempts.count ?? 0, "successes": record?.successCount ?? 0,
+102:             "railColors": record?.configuration.showsRailColors ?? false, "geometry": geometryReference.diagnostic, "segments": record?.current?.railSegments ?? [],
+103:             "referenceVisible": !referenceNodes.isEmpty, "actualVisible": !actualNodes.isEmpty, "objectActualVisible": !objectNodes.isEmpty,
+104:             "view": is3D ? "3D" : "2D", "input": [input.spinX, input.spinY, input.velocity],
+105:             "quota": limiter.questionsUsedToday, "primary": primaryTitle,
+106:             "direction": [record?.draftDirection.x ?? 0, record?.draftDirection.z ?? 0],
+107:             "cue": [record?.current?.source.cue.x ?? 0, record?.current?.source.cue.z ?? 0],
+108:             "target": [record?.current?.source.target.x ?? 0, record?.current?.source.target.z ?? 0],
+109:             "initialDirection": [record?.current?.initialDirection.x ?? 0, record?.current?.initialDirection.z ?? 0],
+110:             "walls": record?.current?.source.walls.map(\.rawValue) ?? []]
+111:         return (try? JSONSerialization.data(withJSONObject: value, options: [.sortedKeys])).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+112:     }
+[lines 113-128 = reviewed Defense VM after domain-name normalization]
+129:     }
+130:     private var replayReturn: (Phase, BallDisplay, BallDisplay, PocketRailSnapshot)?
+131:     init(is3D: Bool, limiter: AngleUsageLimiter = .bankTraining, defaults: UserDefaults = .standard,
+[lines 132-145 = reviewed Defense VM after domain-name normalization]
+146:     var route: String { is3D ? "bankPractice3D" : "bankPractice2D" }
+147:     var title: String { "翻袋练习" }
+148:     var preferencePage: TablePreferencePage { is3D ? .bankPractice3D : .bankPractice2D }
+149:     var targetNode: SCNNode? { scene.targetBallNodes.first }
+150:     var paletteRoles: [String: BTTeachingBallRole] {
+151:         guard let question = record?.current else { return [:] }
+152:         return ["_\(question.ballNumber)": targetIsPotted ? .completed : .current]
+153:     }
+155:     var selectedPocketIndex: Int { record?.current?.source.pocket ?? -1 }
+156:     var selectedTargetKey: String? { record?.current.map { "_\($0.ballNumber)" } }
+157:     private var targetIsPotted: Bool {
+158:         (phase == .result || phase == .summary) && record?.latestShot?.isTrajectoryOnly != true
+159:             && record?.latestShot?.pocketedBalls.contains(ShotInput.targetBallName) == true
+160:     }
+161:     var onTableKeys: [String] {
+162:         var keys: [String] = []
+163:         if !((phase == .result || phase == .summary) && record?.latestShot?.isTrajectoryOnly != true
+164:              && record?.latestShot?.pocketedBalls.contains(ShotInput.cueBallName) == true) { keys.append(PositionPlayBall.cueKey) }
+165:         if !targetIsPotted, let selectedTargetKey { keys.append(selectedTargetKey) }
+166:         return keys
+167:     }
+[lines 168-288 = reviewed Defense VM after domain-name normalization]
+289:             if let oldID = record?.current?.id { limiter.release(questionID: oldID) }
+290:             invalidate(); record = next; playsStroke = configuration.playsStroke; phase = .aiming
+[lines 291-308 = reviewed Defense VM after domain-name normalization]
+309:         let y = scene.surfaceY + BallPhysics.radius
+310:         scene.applyBallLayout(cueBallPosition: .init(question.board.cue.x, y, question.board.cue.z),
+311:             targetBallNumber: question.ballNumber, targetPosition: .init(question.board.target.x, y, question.board.target.z))
+312:         scene.configureBallInstances(["_\(question.ballNumber)"])
+313:         scene.railInventory.clear()
+[lines 314-316 = reviewed Defense VM after domain-name normalization]
+317:         guard record?.current != nil else { return }
+318:         scene.setPracticeRailColors(record?.configuration.showsRailColors == true, segments: record?.current?.railSegments ?? [])
+319:         let referenceDraft = record?.geometricReference
+[lines 320-328 = reviewed Defense VM after domain-name normalization]
+329:         if record?.showingResult == true { showFinal(); drawActual(); phase = .result }
+330:         else { phase = .aiming; drawActual(showsObjectRoute: false, presentation: .historical); redrawCue() }
+331:         refreshObservationCameraContext()
+[lines 332-373 = reviewed Defense VM after domain-name normalization]
+374:             color: TrajectoryStyle.TrainingAssist.aimLine, radius: scene.trajectoryWidths.mainRadius, placement: .table)
+375:     }
+[lines 376-378 = reviewed Defense VM after domain-name normalization]
+379:     private func prepareReference() {
+380:         guard shouldShowReference, !geometryReference.visible else { clearReference(); return }
+381:         guard builtScene, teachingActive, phase == .aiming,
+382:               let question = record?.current, let direction = record?.draftDirection else { return }
+383:         guard referenceQuestionID != question.id || referenceDirection != direction else { return }
+384:         clearReference()
+385:         referenceQuestionID = question.id; referenceDirection = direction
+386:         let surface = scene.surfaceY, profile = AccuracyTipSelector.renderedProfile()
+387:         referenceWork = Task { [weak self] in
+388:             do {
+389:                 // Coalesce aim-wheel input; speed and spin edits never change this baseline.
+390:                 try await Task.sleep(for: .milliseconds(100))
+391:                 let worker = Task.detached(priority: .userInitiated) {
+392:                     let prediction = try BankQuestionPreparer.solve(question: question, input: .init(),
+393:                         direction: direction.vector, surfaceY: surface, profile: profile)
+394:                     guard prediction.events.contains(where: { if case .ballBall = $0.kind { return true }; return false }) else { return [SeparationTrajectory.Point]() }
+395:                     return try SeparationTrajectory.extractObject(prediction)
+396:                 }
+397:                 let line = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+398:                 guard let self, !Task.isCancelled, self.shouldShowReference,
+399:                       self.record?.current?.id == question.id, self.referenceDirection == direction else { return }
+400:                 self.referenceTrajectory = line
+401:                 self.scene.addDashedPolyline(self.points(line), color: SeparationRouteStyle.reference, radius: self.scene.trajectoryWidths.hintRadius,
+402:                     placement: .table, into: &self.referenceNodes)
+403:                 self.referenceNodes.forEach { $0.name = "bank.reference"; $0.renderingOrder -= 1 }
+404:                 self.topDownContentRevision += 1
+405:                 self.referenceWork = nil
+406:             } catch is CancellationError {
+407:                 // The cancelling owner clears the task and invalidates the request identity.
+408:             } catch {
+409:                 guard let self, !Task.isCancelled, self.shouldShowReference,
+410:                       self.record?.current?.id == question.id, self.referenceDirection == direction else { return }
+411:                 self.referenceWork = nil
+412:                 if let feedback = TrainingPracticeNotice.recoverable(error, reference: true) {
+413:                     self.notice = feedback
+414:                 } else { PracticeRecoveryDiagnostics.record(error, stage: "bank.reference"); self.message = "参考轨迹暂时无法生成，可重试或继续练习。" }
+415:             }
+416:         }
+417:     }
+[lines 418-420 = reviewed Defense VM after domain-name normalization]
+421:         referenceNodes.forEach { $0.removeFromParentNode() }; referenceNodes = []
+422:         referenceTrajectory = nil; referenceQuestionID = nil; referenceDirection = nil
+[lines 423-424 = reviewed Defense VM after domain-name normalization]
+425:     private func clearActual() {
+426:         actualNodes.forEach { $0.removeFromParentNode() }; actualNodes = []
+[lines 427-428 = reviewed Defense VM after domain-name normalization]
+429:     }
+430:     private func drawActual(showsObjectRoute: Bool = true, presentation: TrajectoryStyle.Presentation = .current) {
+431:         prepareReference()
+432:         clearActual()
+433:         topDownContentRevision += 1
+434:         // Retry retains only the target route; both paths come from the frozen recording.
+435:         guard record?.latestShot != nil else { return }
+436:         if showsObjectRoute {
+437:             scene.addDashedPolyline(points(record?.latestShot?.trajectory ?? []), color: presentation.color(SeparationRouteStyle.actual),
+438:                 placement: .table, into: &actualNodes)
+439:             actualNodes.forEach { $0.name = "bank.actual" }
+440:         }
+441:         scene.pocketLineNode?.isHidden = true
+442:         scene.addDashedPolyline(points(record?.latestShot?.objectTrajectory ?? []),
+443:             color: presentation.color(TrajectoryStyle.TrainingAssist.standardAimLine),
+444:             placement: .table, into: &objectNodes)
+445:         objectNodes.forEach { $0.name = "bank.objectActual" }
+446:     }
+447:     func prepareGeometryReference() {
+448:         guard let question = record?.current, let target = targetNode, let first = question.railSegments.first else { return }
+449:         geometryReference.updateForBank(identity: question.id.uuidString, target: target.position, firstSegment: first)
+450:     }
+[lines 451-472 = reviewed Defense VM after domain-name normalization]
+473:                 return (try BankShot(question: question, input: frozen, prediction: prediction, surfaceY: surface),
+474:                         ShotCameraTransitionPlan.make(prediction: prediction, target: .nominated(ShotInput.targetBallName)))
+475:             }
+[lines 476-522 = reviewed Defense VM after domain-name normalization]
+523:             scene.cameraRig?.finishOrdinaryShotCamera()
+524:             scene.hideCueStick(); phase = .result; drawActual(); activeSince = Date()
+525:             refreshObservationCameraContext()
+[lines 526-543 = reviewed Defense VM after domain-name normalization]
+544:         if isReplaying { seatBalls() }
+545:         if isReplaying {
+[lines 546-555 = reviewed Defense VM after domain-name normalization]
+556:             var terminal = shotPoses ?? [:]
+557:             for (key, name) in [(PositionPlayBall.cueKey, ShotInput.cueBallName), (selectedTargetKey ?? "", ShotInput.targetBallName)] {
+558:                 let node = SCNNode()
+[lines 559-582 = reviewed Defense VM after domain-name normalization]
+583:             var actions: [(SCNNode, SCNAction)] = []
+584:             for (node, name) in [(self.scene.cueBallNode, ShotInput.cueBallName), (self.targetNode, ShotInput.targetBallName)] {
+585:                 if let node, let action = playback.action(for: node, ballName: name, removeOnPocket: false,
+[lines 586-606 = reviewed Defense VM after domain-name normalization]
+607:         scene.railInventory.finishPlayback()
+608:         scene.hideCueStick(); phase = .result; drawActual(); activeSince = Date(); refreshObservationCameraContext()
+609:         record?.finalPoses = encodePoses(scene.captureBallPoses())
+[lines 610-614 = reviewed Defense VM after domain-name normalization]
+615:         phase = .aiming
+616:         seatBalls(); drawActual(showsObjectRoute: false, presentation: .historical)
+617:         if let shotCamera { scene.restorePerspectiveView(shotCamera) }
+[lines 618-621 = reviewed Defense VM after domain-name normalization]
+622:     }
+623:     private func beginReplay() -> Bool {
+624:         guard canPlayback, let cue = scene.cueBallNode, let target = targetNode else { return false }
+625:         let state = (phase, BallDisplay(cue), BallDisplay(target), scene.railInventory.snapshot())
+626:         invalidate(); replayReturn = state; replayCamera.begin(in: scene); isReplaying = true
+627:         return true
+628:     }
+630:     func replayLastShot() {
+631:         guard let shot = record?.latestShot, beginReplay() else { return }
+632:         drawActual(); play(shot)
+633:     }
+635:     var canReplayReference: Bool {
+636:         phase == .result && canPlayback && record?.demonstrationUnlocked == true
+637:     }
+639:     func replayReference() {
+640:         guard canReplayReference, let question = record?.current, beginReplay() else { return }
+641:         let token = generation
+642:         demonstrationInput = question.demonstrationInput
+643:         phase = .preparing
+644:         work = question.loadDemonstration(surfaceY: scene.surfaceY) { [weak self] result in
+645:             guard let self, generation == token else { return }
+646:             switch result {
+647:             case .success(let shot):
+648:                 drawActual()
+649:                 play(shot)
+650:             case .failure(let error):
+651:                 demonstrationInput = nil
+652:                 stopPlayback()
+653:                 PracticeRecoveryDiagnostics.record(error, stage: "bank.demonstration"); message = "示范暂时无法播放，请重试。"
+654:             }
+[lines 655-660 = reviewed Defense VM after domain-name normalization]
+661:         demonstrationInput = displayed
+662:         if phase == .aiming { drawActual(showsObjectRoute: false, presentation: .historical); redrawCue() }
+663:         else if phase == .result { drawActual() }
+[lines 664-665 = reviewed Defense VM after domain-name normalization]
+666:         guard let state = replayReturn else { return }
+667:         state.1.restore(scene.cueBallNode); state.2.restore(targetNode)
+668:         replayCamera.finish(in: scene); phase = state.0; activeSince = Date(); record?.showingResult = state.0 == .result
+669:         replayReturn = nil; isReplaying = false
+670:         if phase == .aiming { drawActual(showsObjectRoute: false, presentation: .historical) }
+671:     }
+[lines 672-711 = reviewed Defense VM after domain-name normalization]
+712:                 }
+713:                 guard BankPracticeBankStore.acceptsSession(self.record?.bankFingerprint, for: prepared.fingerprint) else {
+714:                     self.discardNextQuestion(); return
+[lines 715-733 = reviewed Defense VM after domain-name normalization]
+734:         if let prepared = request.prepared {
+735:             // Reuse the ready question. Await only write admission, never solve it again.
+736:             submitWrite { [weak self] in guard let self else { return };
+[lines 737-776 = reviewed Defense VM after domain-name normalization]
+777:         guard var next = record, let repository else { return }
+778:         guard BankPracticeBankStore.acceptsSession(next.bankFingerprint, for: prepared.fingerprint) else {
+779:             discardNextQuestion(); throw SeparationQuestionGenerator.Failure.incompatible
+[lines 780-852 = reviewed Defense VM after domain-name normalization]
+853:         guard let shot = record?.latestShot else { return }
+854:         if shot.isTrajectoryOnly {
+855:             seatBalls(); scene.hideCueStick()
+856:             return
+857:         }
+858:         for (node, name) in [(scene.cueBallNode, ShotInput.cueBallName), (targetNode, ShotInput.targetBallName)] {
+859:             if let position = shot.finalPositions[name] { node?.position = position.value }
+[lines 860-866 = reviewed Defense VM after domain-name normalization]
+867:         if let recorder = shot.prediction().recorder, let railShot = scene.railInventory.beginShot(recorder: recorder) {
+868:             for (node, name) in [(scene.cueBallNode, ShotInput.cueBallName), (targetNode, ShotInput.targetBallName)] {
+869:                 if let node, shot.pocketedBalls.contains(name) {
+[lines 870-964 = reviewed Defense VM after domain-name normalization]
+965:         scene.cameraRig?.endP01RollingShot()
+966:         // A newer lifecycle transition supersedes an action still waiting for
+967:         // admission. An already admitted synchronous transition finishes normally.
+968:         if writes.isWaiting { writes.cancel() }
+969:         else { writes.cancelCheckpoints() }
+970:         demonstrationInput = nil
+[lines 971-976 = reviewed Defense VM after domain-name normalization]
+977:         // hold their own state lock while updating nodes.
+978:         if let state = replayReturn { scene.railInventory.restore(state.3) }
+979:         // SceneKit can evaluate actions on its render thread. Cancel and restore
+[lines 980-983 = reviewed Defense VM after domain-name normalization]
+984:         defer { SCNTransaction.commit() }
+985:         scene.cueBallNode?.removeAllActions(); targetNode?.removeAllActions()
+986:         if preservingCue { scene.cueStick?.cancelAnimations() }
+[lines 987-997 = reviewed Defense VM after domain-name normalization]
+998:             phase = record?.showingResult == true ? .result : .aiming
+999:             if phase == .aiming { seatBalls(); drawActual(showsObjectRoute: false, presentation: .historical); record?.showingResult = false }
+1000:             else { showFinal(); drawActual() }
+[lines 1001-1036 = reviewed Defense VM after domain-name normalization]
+1037: }

@@ -1,0 +1,8 @@
+{
+ "source": "862c79f1d25ac2ed01d283ee18d113af49fa16131216be492ede352f6de5d897",
+ "results": {
+  "normal": "22 switch contexts, 20 changed publishes each, release and post-release passed",
+  "-dailyLayout.probe": "22 switch contexts, 20 changed publishes each, release and post-release passed",
+  "-v63.cameraDiagnostics": "22 switch contexts, 20 changed publishes each, release and post-release passed"
+ }
+}

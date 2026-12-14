@@ -1,0 +1,61 @@
+@MainActor final class GateLog {
+    var notices=[Bool]()
+}
+@main struct IdleGateTest {
+    static func drain() async {
+        await withCheckedContinuation { c in DispatchQueue.main.async { c.resume() } }
+    }
+    @MainActor static func main() async {
+        let log=GateLog()
+        let gate=IdleSignal48 { _,rebind in log.notices.append(rebind) }
+        gate.send()
+        gate.setActive(true)
+        gate.willSubmitActiveFrame()
+        gate.setActive(false)
+        await drain()
+        precondition(log.notices.isEmpty, "an active request consumed it")
+        gate.setActive(true)
+        gate.send()
+        gate.willSubmitActiveFrame()
+        gate.send(rebind:true)
+        gate.setActive(false)
+        await drain()
+        precondition(log.notices == [true], "late topology update")
+        gate.send()
+        gate.setActive(true)
+        await drain()
+        precondition(log.notices == [true], "active delivery")
+        gate.setActive(false)
+        await drain()
+        precondition(log.notices == [true,false], "no intervening request")
+        DispatchQueue.concurrentPerform(iterations: 128) { i in gate.send(rebind:i==57) }
+        await drain()
+        precondition(log.notices == [true,false,true], "concurrent merge")
+        do {
+            let retired=IdleSignal48 { _,_ in preconditionFailure("retired owner") }
+            retired.send()
+        }
+        await drain()
+        let a=SCNNode(), b=SCNNode()
+        let refs=IdleBindings49()
+        refs.reconcile([a,b,a],signal:gate)
+        refs.reconcile([b,a],signal:gate)
+        precondition(refs.additions==10 && refs.removals==0)
+        weak var retired:SCNNode?
+        autoreleasepool {
+            let node=SCNNode()
+            retired=node
+            refs.reconcile([a,node],signal:gate)
+            precondition(refs.contains(node) && !refs.contains(b))
+        }
+        precondition(retired == nil,"observer cache retained its detached node")
+        refs.reconcile([a],signal:gate)
+        precondition(refs.additions==15 && refs.removals==10)
+        b.isHidden=true
+        await drain()
+        precondition(log.notices.count==3,"old node")
+        refs.reconcile([],signal:gate)
+        precondition(refs.removals==15 && refs.nodeCount==0)
+        print("PASS active handoff, late dirty, no-submit recovery, concurrent merge, retired signal, node ownership and reconciliation")
+    }
+}

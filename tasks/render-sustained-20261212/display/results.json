@@ -1,0 +1,2319 @@
+{
+  "split": {
+    "run": "d778f355c47947dda7205177c7e83963",
+    "sha256": "79827d08787e6a490639f5570eceef32d9163a79521f149b0d84575978824e86",
+    "1": {
+      "busy": 10,
+      "willCount": 61,
+      "render": {
+        "n": 61,
+        "priorGetOverlapCount": 0,
+        "encodeDrawOver60Hz": 29,
+        "ms": {
+          "requestToRender": {
+            "mean": 0.02964,
+            "p95": 0.03121
+          },
+          "renderToWill": {
+            "mean": 0.33171,
+            "p95": 0.45729
+          },
+          "encode": {
+            "mean": 0.79025,
+            "p95": 1.6415
+          },
+          "toDraw": {
+            "mean": 0.27735,
+            "p95": 0.38125
+          },
+          "draw": {
+            "mean": 15.72134,
+            "p95": 18.99421
+          },
+          "drawableTail": {
+            "mean": 0.43308,
+            "p95": 3.16479
+          },
+          "toCopy": {
+            "mean": 0.07869,
+            "p95": 0.40554
+          },
+          "copy": {
+            "mean": 0.891,
+            "p95": 1.99883
+          },
+          "afterCopy": {
+            "mean": 25.87179,
+            "p95": 36.35671
+          },
+          "requestToScreen": {
+            "mean": 44.42484,
+            "p95": 53.87067
+          },
+          "willToScreen": {
+            "mean": 44.06349,
+            "p95": 53.6355
+          },
+          "beforePreviousScreen": {
+            "mean": 6.20121,
+            "p95": 18.98258
+          },
+          "screenInterval": {
+            "mean": 19.67058,
+            "p95": 33.33067
+          },
+          "acquireToScreen": {
+            "mean": 38.26566,
+            "p95": 49.63067
+          },
+          "willToAcquire": {
+            "mean": 5.79782,
+            "p95": 18.71096
+          },
+          "drawVsTarget": {
+            "mean": -2.37355,
+            "p95": 1.65258
+          },
+          "renderVsTarget": {
+            "mean": -19.4942,
+            "p95": -16.59929
+          },
+          "copyVsTarget": {
+            "mean": -0.97078,
+            "p95": 3.36762
+          },
+          "screenVsTarget": {
+            "mean": 24.901,
+            "p95": 33.34942
+          },
+          "priorGetOverlap": {
+            "mean": 0,
+            "p95": 0
+          },
+          "encodePlusDraw": {
+            "mean": 16.8433,
+            "p95": 19.55087
+          }
+        },
+        "prevStillPending": 51,
+        "drawableAfterDraw": 8,
+        "drawAfterTarget": 10
+      },
+      "tick": {
+        "n": 61,
+        "priorGetOverlapCount": 0,
+        "encodeDrawOver60Hz": 29,
+        "ms": {
+          "requestToRender": {
+            "mean": 0.02964,
+            "p95": 0.03121
+          },
+          "renderToWill": {
+            "mean": 0.33171,
+            "p95": 0.45729
+          },
+          "encode": {
+            "mean": 0.79025,
+            "p95": 1.6415
+          },
+          "toDraw": {
+            "mean": 0.27735,
+            "p95": 0.38125
+          },
+          "draw": {
+            "mean": 15.72134,
+            "p95": 18.99421
+          },
+          "drawableTail": {
+            "mean": 0.43308,
+            "p95": 3.16479
+          },
+          "toCopy": {
+            "mean": 0.07869,
+            "p95": 0.40554
+          },
+          "copy": {
+            "mean": 0.891,
+            "p95": 1.99883
+          },
+          "afterCopy": {
+            "mean": 25.87179,
+            "p95": 36.35671
+          },
+          "requestToScreen": {
+            "mean": 44.42484,
+            "p95": 53.87067
+          },
+          "willToScreen": {
+            "mean": 44.06349,
+            "p95": 53.6355
+          },
+          "beforePreviousScreen": {
+            "mean": 6.20121,
+            "p95": 18.98258
+          },
+          "screenInterval": {
+            "mean": 19.67058,
+            "p95": 33.33067
+          },
+          "acquireToScreen": {
+            "mean": 38.26566,
+            "p95": 49.63067
+          },
+          "willToAcquire": {
+            "mean": 5.79782,
+            "p95": 18.71096
+          },
+          "drawVsTarget": {
+            "mean": -2.37355,
+            "p95": 1.65258
+          },
+          "renderVsTarget": {
+            "mean": -19.4942,
+            "p95": -16.59929
+          },
+          "copyVsTarget": {
+            "mean": -0.97078,
+            "p95": 3.36762
+          },
+          "screenVsTarget": {
+            "mean": 24.901,
+            "p95": 33.34942
+          },
+          "priorGetOverlap": {
+            "mean": 0,
+            "p95": 0
+          },
+          "encodePlusDraw": {
+            "mean": 16.8433,
+            "p95": 19.55087
+          }
+        },
+        "prevStillPending": 51,
+        "drawableAfterDraw": 8,
+        "drawAfterTarget": 10
+      }
+    },
+    "2": {
+      "busy": 9,
+      "willCount": 63,
+      "render": {
+        "n": 63,
+        "priorGetOverlapCount": 0,
+        "encodeDrawOver60Hz": 24,
+        "ms": {
+          "requestToRender": {
+            "mean": 0.01631,
+            "p95": 0.02646
+          },
+          "renderToWill": {
+            "mean": 0.31476,
+            "p95": 0.47063
+          },
+          "encode": {
+            "mean": 0.77052,
+            "p95": 1.50829
+          },
+          "toDraw": {
+            "mean": 0.26241,
+            "p95": 0.39079
+          },
+          "draw": {
+            "mean": 15.67196,
+            "p95": 18.53917
+          },
+          "drawableTail": {
+            "mean": 0.49125,
+            "p95": 3.77771
+          },
+          "toCopy": {
+            "mean": 0.0766,
+            "p95": 0.40371
+          },
+          "copy": {
+            "mean": 0.66928,
+            "p95": 1.82625
+          },
+          "afterCopy": {
+            "mean": 25.28279,
+            "p95": 36.48463
+          },
+          "requestToScreen": {
+            "mean": 43.55587,
+            "p95": 53.86708
+          },
+          "willToScreen": {
+            "mean": 43.22481,
+            "p95": 53.62596
+          },
+          "beforePreviousScreen": {
+            "mean": 5.97217,
+            "p95": 19.58379
+          },
+          "screenInterval": {
+            "mean": 19.31062,
+            "p95": 33.33058
+          },
+          "acquireToScreen": {
+            "mean": 37.61874,
+            "p95": 49.58592
+          },
+          "willToAcquire": {
+            "mean": 5.60607,
+            "p95": 18.95454
+          },
+          "drawVsTarget": {
+            "mean": -2.43178,
+            "p95": 1.84842
+          },
+          "renderVsTarget": {
+            "mean": -19.45142,
+            "p95": -16.34754
+          },
+          "copyVsTarget": {
+            "mean": -1.19465,
+            "p95": 3.99892
+          },
+          "screenVsTarget": {
+            "mean": 24.08815,
+            "p95": 33.35042
+          },
+          "priorGetOverlap": {
+            "mean": 0,
+            "p95": 0
+          },
+          "encodePlusDraw": {
+            "mean": 16.75723,
+            "p95": 19.0315
+          }
+        },
+        "prevStillPending": 54,
+        "drawableAfterDraw": 8,
+        "drawAfterTarget": 6
+      },
+      "tick": {
+        "n": 63,
+        "priorGetOverlapCount": 0,
+        "encodeDrawOver60Hz": 24,
+        "ms": {
+          "requestToRender": {
+            "mean": 0.01631,
+            "p95": 0.02646
+          },
+          "renderToWill": {
+            "mean": 0.31476,
+            "p95": 0.47063
+          },
+          "encode": {
+            "mean": 0.77052,
+            "p95": 1.50829
+          },
+          "toDraw": {
+            "mean": 0.26241,
+            "p95": 0.39079
+          },
+          "draw": {
+            "mean": 15.67196,
+            "p95": 18.53917
+          },
+          "drawableTail": {
+            "mean": 0.49125,
+            "p95": 3.77771
+          },
+          "toCopy": {
+            "mean": 0.0766,
+            "p95": 0.40371
+          },
+          "copy": {
+            "mean": 0.66928,
+            "p95": 1.82625
+          },
+          "afterCopy": {
+            "mean": 25.28279,
+            "p95": 36.48463
+          },
+          "requestToScreen": {
+            "mean": 43.55587,
+            "p95": 53.86708
+          },
+          "willToScreen": {
+            "mean": 43.22481,
+            "p95": 53.62596
+          },
+          "beforePreviousScreen": {
+            "mean": 5.97217,
+            "p95": 19.58379
+          },
+          "screenInterval": {
+            "mean": 19.31062,
+            "p95": 33.33058
+          },
+          "acquireToScreen": {
+            "mean": 37.61874,
+            "p95": 49.58592
+          },
+          "willToAcquire": {
+            "mean": 5.60607,
+            "p95": 18.95454
+          },
+          "drawVsTarget": {
+            "mean": -2.43178,
+            "p95": 1.84842
+          },
+          "renderVsTarget": {
+            "mean": -19.45142,
+            "p95": -16.34754
+          },
+          "copyVsTarget": {
+            "mean": -1.19465,
+            "p95": 3.99892
+          },
+          "screenVsTarget": {
+            "mean": 24.08815,
+            "p95": 33.35042
+          },
+          "priorGetOverlap": {
+            "mean": 0,
+            "p95": 0
+          },
+          "encodePlusDraw": {
+            "mean": 16.75723,
+            "p95": 19.0315
+          }
+        },
+        "prevStillPending": 54,
+        "drawableAfterDraw": 8,
+        "drawAfterTarget": 6
+      }
+    },
+    "render": {
+      "n": 124,
+      "priorGetOverlapCount": 0,
+      "encodeDrawOver60Hz": 53,
+      "ms": {
+        "requestToRender": {
+          "mean": 0.02287,
+          "p95": 0.02692
+        },
+        "renderToWill": {
+          "mean": 0.3231,
+          "p95": 0.47063
+        },
+        "encode": {
+          "mean": 0.78022,
+          "p95": 1.52117
+        },
+        "toDraw": {
+          "mean": 0.26976,
+          "p95": 0.39079
+        },
+        "draw": {
+          "mean": 15.69625,
+          "p95": 18.74625
+        },
+        "drawableTail": {
+          "mean": 0.46264,
+          "p95": 3.65679
+        },
+        "toCopy": {
+          "mean": 0.07763,
+          "p95": 0.40554
+        },
+        "copy": {
+          "mean": 0.77835,
+          "p95": 1.99883
+        },
+        "afterCopy": {
+          "mean": 25.57254,
+          "p95": 36.40675
+        },
+        "requestToScreen": {
+          "mean": 43.98335,
+          "p95": 53.86992
+        },
+        "willToScreen": {
+          "mean": 43.63739,
+          "p95": 53.62767
+        },
+        "beforePreviousScreen": {
+          "mean": 6.08484,
+          "p95": 19.58379
+        },
+        "screenInterval": {
+          "mean": 19.4877,
+          "p95": 33.33067
+        },
+        "acquireToScreen": {
+          "mean": 37.93699,
+          "p95": 49.60454
+        },
+        "willToAcquire": {
+          "mean": 5.7004,
+          "p95": 18.95454
+        },
+        "drawVsTarget": {
+          "mean": -2.40313,
+          "p95": 1.84842
+        },
+        "renderVsTarget": {
+          "mean": -19.47247,
+          "p95": -16.37679
+        },
+        "copyVsTarget": {
+          "mean": -1.08452,
+          "p95": 3.40929
+        },
+        "screenVsTarget": {
+          "mean": 24.48802,
+          "p95": 33.35025
+        },
+        "priorGetOverlap": {
+          "mean": 0,
+          "p95": 0
+        },
+        "encodePlusDraw": {
+          "mean": 16.79957,
+          "p95": 19.48804
+        }
+      },
+      "prevStillPending": 105,
+      "drawableAfterDraw": 16,
+      "drawAfterTarget": 16
+    },
+    "tick": {
+      "n": 124,
+      "priorGetOverlapCount": 0,
+      "encodeDrawOver60Hz": 53,
+      "ms": {
+        "requestToRender": {
+          "mean": 0.02287,
+          "p95": 0.02692
+        },
+        "renderToWill": {
+          "mean": 0.3231,
+          "p95": 0.47063
+        },
+        "encode": {
+          "mean": 0.78022,
+          "p95": 1.52117
+        },
+        "toDraw": {
+          "mean": 0.26976,
+          "p95": 0.39079
+        },
+        "draw": {
+          "mean": 15.69625,
+          "p95": 18.74625
+        },
+        "drawableTail": {
+          "mean": 0.46264,
+          "p95": 3.65679
+        },
+        "toCopy": {
+          "mean": 0.07763,
+          "p95": 0.40554
+        },
+        "copy": {
+          "mean": 0.77835,
+          "p95": 1.99883
+        },
+        "afterCopy": {
+          "mean": 25.57254,
+          "p95": 36.40675
+        },
+        "requestToScreen": {
+          "mean": 43.98335,
+          "p95": 53.86992
+        },
+        "willToScreen": {
+          "mean": 43.63739,
+          "p95": 53.62767
+        },
+        "beforePreviousScreen": {
+          "mean": 6.08484,
+          "p95": 19.58379
+        },
+        "screenInterval": {
+          "mean": 19.4877,
+          "p95": 33.33067
+        },
+        "acquireToScreen": {
+          "mean": 37.93699,
+          "p95": 49.60454
+        },
+        "willToAcquire": {
+          "mean": 5.7004,
+          "p95": 18.95454
+        },
+        "drawVsTarget": {
+          "mean": -2.40313,
+          "p95": 1.84842
+        },
+        "renderVsTarget": {
+          "mean": -19.47247,
+          "p95": -16.37679
+        },
+        "copyVsTarget": {
+          "mean": -1.08452,
+          "p95": 3.40929
+        },
+        "screenVsTarget": {
+          "mean": 24.48802,
+          "p95": 33.35025
+        },
+        "priorGetOverlap": {
+          "mean": 0,
+          "p95": 0
+        },
+        "encodePlusDraw": {
+          "mean": 16.79957,
+          "p95": 19.48804
+        }
+      },
+      "prevStillPending": 105,
+      "drawableAfterDraw": 16,
+      "drawAfterTarget": 16
+    },
+    "probe": {
+      "viewSHA256": "ce69cc36cc223c7e7f96862e7311b09e8ba53a38faa9abaea8ebf151b8e8ac04",
+      "forcesActive": true
+    },
+    "originalPhase": {
+      "initial": {
+        "excluded": {
+          "zero": [
+            1,
+            2,
+            3
+          ],
+          "noPreviousScreen": [
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "bins": [
+          {
+            "pending": 3,
+            "elapsedMsFloor": 1,
+            "n": 4,
+            "above5": 1,
+            "ms": {
+              "mean": 4.53548,
+              "p95": 15.76967
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 2,
+            "n": 4,
+            "above5": 0,
+            "ms": {
+              "mean": 0.49981,
+              "p95": 0.89263
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 3,
+            "n": 16,
+            "above5": 0,
+            "ms": {
+              "mean": 0.55654,
+              "p95": 0.86983
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 4,
+            "n": 2,
+            "above5": 0,
+            "ms": {
+              "mean": 0.14419,
+              "p95": 0.20179
+            }
+          },
+          {
+            "pending": 4,
+            "elapsedMsFloor": 16,
+            "n": 1,
+            "above5": 1,
+            "ms": {
+              "mean": 17.36075,
+              "p95": 17.36075
+            }
+          }
+        ]
+      },
+      "0-warmup": {
+        "excluded": {},
+        "bins": [
+          {
+            "pending": 3,
+            "elapsedMsFloor": 0,
+            "n": 1,
+            "above5": 1,
+            "ms": {
+              "mean": 16.66046,
+              "p95": 16.66046
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 1,
+            "n": 3,
+            "above5": 2,
+            "ms": {
+              "mean": 11.18544,
+              "p95": 16.18992
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 2,
+            "n": 7,
+            "above5": 2,
+            "ms": {
+              "mean": 4.80889,
+              "p95": 15.39675
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 3,
+            "n": 33,
+            "above5": 2,
+            "ms": {
+              "mean": 1.32145,
+              "p95": 13.90429
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 4,
+            "n": 7,
+            "above5": 0,
+            "ms": {
+              "mean": 0.32308,
+              "p95": 0.45083
+            }
+          }
+        ]
+      },
+      "0-active": {
+        "excluded": {},
+        "bins": [
+          {
+            "pending": 3,
+            "elapsedMsFloor": 0,
+            "n": 15,
+            "above5": 15,
+            "ms": {
+              "mean": 17.09861,
+              "p95": 23.38762
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 1,
+            "n": 179,
+            "above5": 178,
+            "ms": {
+              "mean": 16.24232,
+              "p95": 23.24029
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 2,
+            "n": 6,
+            "above5": 6,
+            "ms": {
+              "mean": 16.44723,
+              "p95": 22.29013
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 4,
+            "n": 2,
+            "above5": 0,
+            "ms": {
+              "mean": 2.10883,
+              "p95": 4.07883
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 7,
+            "n": 3,
+            "above5": 0,
+            "ms": {
+              "mean": 0.07622,
+              "p95": 0.10496
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 8,
+            "n": 4,
+            "above5": 0,
+            "ms": {
+              "mean": 0.07149,
+              "p95": 0.09621
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 9,
+            "n": 3,
+            "above5": 0,
+            "ms": {
+              "mean": 0.07831,
+              "p95": 0.08717
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 10,
+            "n": 1,
+            "above5": 0,
+            "ms": {
+              "mean": 0.07962,
+              "p95": 0.07962
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 11,
+            "n": 3,
+            "above5": 0,
+            "ms": {
+              "mean": 0.05994,
+              "p95": 0.06487
+            }
+          }
+        ]
+      },
+      "3-warmup": {
+        "excluded": {
+          "zero": [
+            764,
+            765
+          ],
+          "noPreviousScreen": [
+            766,
+            767
+          ]
+        },
+        "bins": [
+          {
+            "pending": 1,
+            "elapsedMsFloor": 0,
+            "n": 8,
+            "above5": 0,
+            "ms": {
+              "mean": 0.00712,
+              "p95": 0.00992
+            }
+          },
+          {
+            "pending": 1,
+            "elapsedMsFloor": 1,
+            "n": 2,
+            "above5": 0,
+            "ms": {
+              "mean": 0.06035,
+              "p95": 0.094
+            }
+          },
+          {
+            "pending": 1,
+            "elapsedMsFloor": 2,
+            "n": 10,
+            "above5": 0,
+            "ms": {
+              "mean": 0.04395,
+              "p95": 0.10258
+            }
+          },
+          {
+            "pending": 1,
+            "elapsedMsFloor": 3,
+            "n": 58,
+            "above5": 0,
+            "ms": {
+              "mean": 0.0633,
+              "p95": 0.16533
+            }
+          },
+          {
+            "pending": 1,
+            "elapsedMsFloor": 4,
+            "n": 25,
+            "above5": 0,
+            "ms": {
+              "mean": 0.05135,
+              "p95": 0.08571
+            }
+          },
+          {
+            "pending": 1,
+            "elapsedMsFloor": 5,
+            "n": 1,
+            "above5": 0,
+            "ms": {
+              "mean": 0.06033,
+              "p95": 0.06033
+            }
+          }
+        ]
+      },
+      "3-active": {
+        "excluded": {},
+        "bins": [
+          {
+            "pending": 1,
+            "elapsedMsFloor": 0,
+            "n": 9,
+            "above5": 0,
+            "ms": {
+              "mean": 0.01223,
+              "p95": 0.02817
+            }
+          },
+          {
+            "pending": 1,
+            "elapsedMsFloor": 1,
+            "n": 3,
+            "above5": 0,
+            "ms": {
+              "mean": 0.01447,
+              "p95": 0.02104
+            }
+          },
+          {
+            "pending": 1,
+            "elapsedMsFloor": 2,
+            "n": 4,
+            "above5": 0,
+            "ms": {
+              "mean": 0.00744,
+              "p95": 0.00813
+            }
+          },
+          {
+            "pending": 1,
+            "elapsedMsFloor": 4,
+            "n": 1,
+            "above5": 0,
+            "ms": {
+              "mean": 0.01167,
+              "p95": 0.01167
+            }
+          },
+          {
+            "pending": 2,
+            "elapsedMsFloor": 0,
+            "n": 36,
+            "above5": 0,
+            "ms": {
+              "mean": 0.18354,
+              "p95": 0.52533
+            }
+          },
+          {
+            "pending": 2,
+            "elapsedMsFloor": 1,
+            "n": 18,
+            "above5": 1,
+            "ms": {
+              "mean": 0.45022,
+              "p95": 5.39554
+            }
+          },
+          {
+            "pending": 2,
+            "elapsedMsFloor": 17,
+            "n": 1,
+            "above5": 0,
+            "ms": {
+              "mean": 0.49617,
+              "p95": 0.49617
+            }
+          }
+        ]
+      }
+    },
+    "original": {
+      "0-warmup-zero": [],
+      "0-warmup": {
+        "3": {
+          "n": 51,
+          "getMs": {
+            "mean": 2.54409,
+            "p95": 15.73662
+          },
+          "above5": 7
+        }
+      },
+      "0-active-zero": [],
+      "0-active": {
+        "3": {
+          "n": 216,
+          "getMs": {
+            "mean": 15.12854,
+            "p95": 23.13692
+          },
+          "above5": 199
+        }
+      },
+      "0-coverage": {
+        "windowMs": 3596.4714,
+        "getMs": 3267.7651,
+        "queryCommitMs": 1836.021,
+        "overlapMs": 1760.8052
+      },
+      "3-warmup-zero": [
+        764,
+        765
+      ],
+      "3-warmup": {
+        "0": {
+          "n": 1,
+          "getMs": {
+            "mean": 0.00633,
+            "p95": 0.00633
+          },
+          "above5": 0
+        },
+        "1": {
+          "n": 105,
+          "getMs": {
+            "mean": 0.0542,
+            "p95": 0.12483
+          },
+          "above5": 0
+        }
+      },
+      "3-active-zero": [],
+      "3-active": {
+        "1": {
+          "n": 17,
+          "getMs": {
+            "mean": 0.01146,
+            "p95": 0.02817
+          },
+          "above5": 0
+        },
+        "2": {
+          "n": 55,
+          "getMs": {
+            "mean": 0.2765,
+            "p95": 0.52533
+          },
+          "above5": 1
+        }
+      },
+      "3-coverage": {
+        "windowMs": 1186.5567,
+        "getMs": 15.4022,
+        "queryCommitMs": 46.0804,
+        "overlapMs": 1.7189
+      }
+    }
+  },
+  "queued": {
+    "run": "3b562828bd7e4debb914e898b20c112c",
+    "sha256": "600c4d8d393e387cd8ff994171af8b2557b92143d9eb4bfc2f3d4c9fda160fac",
+    "1": {
+      "busy": 2,
+      "willCount": 69,
+      "render": {
+        "n": 68,
+        "priorGetOverlapCount": 0,
+        "encodeDrawOver60Hz": 5,
+        "ms": {
+          "requestToRender": {
+            "mean": 4.07157,
+            "p95": 4.45096
+          },
+          "renderToWill": {
+            "mean": 0.26965,
+            "p95": 0.42596
+          },
+          "encode": {
+            "mean": 0.39349,
+            "p95": 1.43287
+          },
+          "toDraw": {
+            "mean": 0.18629,
+            "p95": 0.32392
+          },
+          "draw": {
+            "mean": 15.18991,
+            "p95": 15.92462
+          },
+          "drawableTail": {
+            "mean": 1.17938,
+            "p95": 1.56313
+          },
+          "toCopy": {
+            "mean": 0.33758,
+            "p95": 0.456
+          },
+          "copy": {
+            "mean": 0.572,
+            "p95": 0.80737
+          },
+          "afterCopy": {
+            "mean": 32.56763,
+            "p95": 48.24133
+          },
+          "requestToScreen": {
+            "mean": 54.76749,
+            "p95": 70.52687
+          },
+          "willToScreen": {
+            "mean": 50.42627,
+            "p95": 65.87508
+          },
+          "beforePreviousScreen": {
+            "mean": 15.16701,
+            "p95": 15.56321
+          },
+          "screenInterval": {
+            "mean": 17.40061,
+            "p95": 16.67
+          },
+          "acquireToScreen": {
+            "mean": 34.36317,
+            "p95": 49.50171
+          },
+          "willToAcquire": {
+            "mean": 16.06309,
+            "p95": 16.55546
+          },
+          "drawVsTarget": {
+            "mean": 0.20264,
+            "p95": 1.80525
+          },
+          "renderVsTarget": {
+            "mean": -15.83669,
+            "p95": -16.05988
+          },
+          "copyVsTarget": {
+            "mean": 2.2916,
+            "p95": 17.77633
+          },
+          "screenVsTarget": {
+            "mean": 34.85923,
+            "p95": 50.00208
+          },
+          "priorGetOverlap": {
+            "mean": 0,
+            "p95": 0
+          },
+          "encodePlusDraw": {
+            "mean": 15.85305,
+            "p95": 17.5465
+          }
+        },
+        "prevStillPending": 68,
+        "drawableAfterDraw": 59,
+        "drawAfterTarget": 10
+      },
+      "tick": {
+        "n": 68,
+        "priorGetOverlapCount": 0,
+        "encodeDrawOver60Hz": 5,
+        "ms": {
+          "requestToRender": {
+            "mean": 4.07157,
+            "p95": 4.45096
+          },
+          "renderToWill": {
+            "mean": 0.26965,
+            "p95": 0.42596
+          },
+          "encode": {
+            "mean": 0.39349,
+            "p95": 1.43287
+          },
+          "toDraw": {
+            "mean": 0.18629,
+            "p95": 0.32392
+          },
+          "draw": {
+            "mean": 15.18991,
+            "p95": 15.92462
+          },
+          "drawableTail": {
+            "mean": 1.17938,
+            "p95": 1.56313
+          },
+          "toCopy": {
+            "mean": 0.33758,
+            "p95": 0.456
+          },
+          "copy": {
+            "mean": 0.572,
+            "p95": 0.80737
+          },
+          "afterCopy": {
+            "mean": 32.56763,
+            "p95": 48.24133
+          },
+          "requestToScreen": {
+            "mean": 54.76749,
+            "p95": 70.52687
+          },
+          "willToScreen": {
+            "mean": 50.42627,
+            "p95": 65.87508
+          },
+          "beforePreviousScreen": {
+            "mean": 15.16701,
+            "p95": 15.56321
+          },
+          "screenInterval": {
+            "mean": 17.40061,
+            "p95": 16.67
+          },
+          "acquireToScreen": {
+            "mean": 34.36317,
+            "p95": 49.50171
+          },
+          "willToAcquire": {
+            "mean": 16.06309,
+            "p95": 16.55546
+          },
+          "drawVsTarget": {
+            "mean": 0.20264,
+            "p95": 1.80525
+          },
+          "renderVsTarget": {
+            "mean": -15.83669,
+            "p95": -16.05988
+          },
+          "copyVsTarget": {
+            "mean": 2.2916,
+            "p95": 17.77633
+          },
+          "screenVsTarget": {
+            "mean": 34.85923,
+            "p95": 50.00208
+          },
+          "priorGetOverlap": {
+            "mean": 0,
+            "p95": 0
+          },
+          "encodePlusDraw": {
+            "mean": 15.85305,
+            "p95": 17.5465
+          }
+        },
+        "prevStillPending": 68,
+        "drawableAfterDraw": 59,
+        "drawAfterTarget": 10
+      }
+    },
+    "2": {
+      "busy": 6,
+      "willCount": 66,
+      "render": {
+        "n": 66,
+        "priorGetOverlapCount": 0,
+        "encodeDrawOver60Hz": 13,
+        "ms": {
+          "requestToRender": {
+            "mean": 5.26102,
+            "p95": 20.97346
+          },
+          "renderToWill": {
+            "mean": 0.28384,
+            "p95": 0.43738
+          },
+          "encode": {
+            "mean": 0.3927,
+            "p95": 0.67346
+          },
+          "toDraw": {
+            "mean": 0.19831,
+            "p95": 0.39258
+          },
+          "draw": {
+            "mean": 15.18392,
+            "p95": 17.15817
+          },
+          "drawableTail": {
+            "mean": 2.55324,
+            "p95": 17.31783
+          },
+          "toCopy": {
+            "mean": 0.3299,
+            "p95": 0.46087
+          },
+          "copy": {
+            "mean": 0.9299,
+            "p95": 1.08587
+          },
+          "afterCopy": {
+            "mean": 34.73681,
+            "p95": 48.70617
+          },
+          "requestToScreen": {
+            "mean": 59.86964,
+            "p95": 87.17417
+          },
+          "willToScreen": {
+            "mean": 54.32478,
+            "p95": 65.99308
+          },
+          "beforePreviousScreen": {
+            "mean": 16.30391,
+            "p95": 32.01675
+          },
+          "screenInterval": {
+            "mean": 18.4329,
+            "p95": 33.33075
+          },
+          "acquireToScreen": {
+            "mean": 36.45049,
+            "p95": 49.59975
+          },
+          "willToAcquire": {
+            "mean": 17.87429,
+            "p95": 32.93379
+          },
+          "drawVsTarget": {
+            "mean": 1.61096,
+            "p95": 17.05158
+          },
+          "renderVsTarget": {
+            "mean": -14.44782,
+            "p95": 0.52683
+          },
+          "copyVsTarget": {
+            "mean": 5.42399,
+            "p95": 18.51954
+          },
+          "screenVsTarget": {
+            "mean": 40.16081,
+            "p95": 66.67288
+          },
+          "priorGetOverlap": {
+            "mean": 0,
+            "p95": 0
+          },
+          "encodePlusDraw": {
+            "mean": 15.86046,
+            "p95": 17.88788
+          }
+        },
+        "prevStillPending": 65,
+        "drawableAfterDraw": 53,
+        "drawAfterTarget": 20
+      },
+      "tick": {
+        "n": 66,
+        "priorGetOverlapCount": 0,
+        "encodeDrawOver60Hz": 13,
+        "ms": {
+          "requestToRender": {
+            "mean": 5.51117,
+            "p95": 20.98346
+          },
+          "renderToWill": {
+            "mean": 0.26846,
+            "p95": 0.41054
+          },
+          "encode": {
+            "mean": 0.36964,
+            "p95": 0.58229
+          },
+          "toDraw": {
+            "mean": 0.19575,
+            "p95": 0.34979
+          },
+          "draw": {
+            "mean": 15.22271,
+            "p95": 17.15817
+          },
+          "drawableTail": {
+            "mean": 2.55324,
+            "p95": 17.31783
+          },
+          "toCopy": {
+            "mean": 0.32958,
+            "p95": 0.46087
+          },
+          "copy": {
+            "mean": 0.93558,
+            "p95": 1.08587
+          },
+          "afterCopy": {
+            "mean": 34.73984,
+            "p95": 48.70617
+          },
+          "requestToScreen": {
+            "mean": 60.12597,
+            "p95": 87.17417
+          },
+          "willToScreen": {
+            "mean": 54.34634,
+            "p95": 65.99308
+          },
+          "beforePreviousScreen": {
+            "mean": 16.30687,
+            "p95": 32.01675
+          },
+          "screenInterval": {
+            "mean": 18.43298,
+            "p95": 33.33075
+          },
+          "acquireToScreen": {
+            "mean": 36.45224,
+            "p95": 49.59975
+          },
+          "willToAcquire": {
+            "mean": 17.8941,
+            "p95": 32.93379
+          },
+          "drawVsTarget": {
+            "mean": 1.85518,
+            "p95": 17.68554
+          },
+          "renderVsTarget": {
+            "mean": -14.20138,
+            "p95": 0.52683
+          },
+          "copyVsTarget": {
+            "mean": 5.67358,
+            "p95": 18.57554
+          },
+          "screenVsTarget": {
+            "mean": 40.41342,
+            "p95": 66.67288
+          },
+          "priorGetOverlap": {
+            "mean": 0,
+            "p95": 0
+          },
+          "encodePlusDraw": {
+            "mean": 15.86081,
+            "p95": 17.88788
+          }
+        },
+        "prevStillPending": 65,
+        "drawableAfterDraw": 53,
+        "drawAfterTarget": 20
+      }
+    },
+    "render": {
+      "n": 134,
+      "priorGetOverlapCount": 0,
+      "encodeDrawOver60Hz": 18,
+      "ms": {
+        "requestToRender": {
+          "mean": 4.65742,
+          "p95": 20.93504
+        },
+        "renderToWill": {
+          "mean": 0.27664,
+          "p95": 0.43125
+        },
+        "encode": {
+          "mean": 0.3931,
+          "p95": 1.43287
+        },
+        "toDraw": {
+          "mean": 0.19221,
+          "p95": 0.34979
+        },
+        "draw": {
+          "mean": 15.18696,
+          "p95": 17.14063
+        },
+        "drawableTail": {
+          "mean": 1.85605,
+          "p95": 16.53042
+        },
+        "toCopy": {
+          "mean": 0.33379,
+          "p95": 0.45892
+        },
+        "copy": {
+          "mean": 0.74828,
+          "p95": 0.84375
+        },
+        "afterCopy": {
+          "mean": 33.63603,
+          "p95": 48.63167
+        },
+        "requestToScreen": {
+          "mean": 57.28049,
+          "p95": 70.54575
+        },
+        "willToScreen": {
+          "mean": 52.34643,
+          "p95": 65.987
+        },
+        "beforePreviousScreen": {
+          "mean": 15.72698,
+          "p95": 31.74779
+        },
+        "screenInterval": {
+          "mean": 17.90905,
+          "p95": 33.33075
+        },
+        "acquireToScreen": {
+          "mean": 35.39125,
+          "p95": 49.58608
+        },
+        "willToAcquire": {
+          "mean": 16.95518,
+          "p95": 32.89633
+        },
+        "drawVsTarget": {
+          "mean": 0.89629,
+          "p95": 16.50092
+        },
+        "renderVsTarget": {
+          "mean": -15.15262,
+          "p95": 0.48629
+        },
+        "copyVsTarget": {
+          "mean": 3.83442,
+          "p95": 18.35775
+        },
+        "screenVsTarget": {
+          "mean": 37.47045,
+          "p95": 50.01083
+        },
+        "priorGetOverlap": {
+          "mean": 0,
+          "p95": 0
+        },
+        "encodePlusDraw": {
+          "mean": 15.8567,
+          "p95": 17.81479
+        }
+      },
+      "prevStillPending": 133,
+      "drawableAfterDraw": 112,
+      "drawAfterTarget": 30
+    },
+    "tick": {
+      "n": 134,
+      "priorGetOverlapCount": 0,
+      "encodeDrawOver60Hz": 18,
+      "ms": {
+        "requestToRender": {
+          "mean": 4.78063,
+          "p95": 20.96346
+        },
+        "renderToWill": {
+          "mean": 0.26906,
+          "p95": 0.42596
+        },
+        "encode": {
+          "mean": 0.38174,
+          "p95": 0.67346
+        },
+        "toDraw": {
+          "mean": 0.19095,
+          "p95": 0.34021
+        },
+        "draw": {
+          "mean": 15.20606,
+          "p95": 17.14063
+        },
+        "drawableTail": {
+          "mean": 1.85605,
+          "p95": 16.53042
+        },
+        "toCopy": {
+          "mean": 0.33364,
+          "p95": 0.45892
+        },
+        "copy": {
+          "mean": 0.75108,
+          "p95": 0.84375
+        },
+        "afterCopy": {
+          "mean": 33.63752,
+          "p95": 48.63167
+        },
+        "requestToScreen": {
+          "mean": 57.40674,
+          "p95": 70.54592
+        },
+        "willToScreen": {
+          "mean": 52.35705,
+          "p95": 65.987
+        },
+        "beforePreviousScreen": {
+          "mean": 15.72843,
+          "p95": 31.74779
+        },
+        "screenInterval": {
+          "mean": 17.90909,
+          "p95": 33.33075
+        },
+        "acquireToScreen": {
+          "mean": 35.39212,
+          "p95": 49.58608
+        },
+        "willToAcquire": {
+          "mean": 16.96493,
+          "p95": 32.89633
+        },
+        "drawVsTarget": {
+          "mean": 1.01658,
+          "p95": 17.05158
+        },
+        "renderVsTarget": {
+          "mean": -15.03124,
+          "p95": 0.51038
+        },
+        "copyVsTarget": {
+          "mean": 3.95735,
+          "p95": 18.45254
+        },
+        "screenVsTarget": {
+          "mean": 37.59488,
+          "p95": 50.0115
+        },
+        "priorGetOverlap": {
+          "mean": 0,
+          "p95": 0
+        },
+        "encodePlusDraw": {
+          "mean": 15.85687,
+          "p95": 17.81479
+        }
+      },
+      "prevStillPending": 133,
+      "drawableAfterDraw": 112,
+      "drawAfterTarget": 30
+    },
+    "probe": {
+      "viewSHA256": "25b5485f7409f81da30c75503dba266ba6f056656372e7ccde15f9720a427b75",
+      "forcesActive": true
+    },
+    "originalPhase": {
+      "initial": {
+        "excluded": {
+          "zero": [
+            1,
+            2,
+            3,
+            33
+          ],
+          "noPreviousScreen": [
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        "bins": [
+          {
+            "pending": 3,
+            "elapsedMsFloor": 1,
+            "n": 2,
+            "above5": 2,
+            "ms": {
+              "mean": 15.86137,
+              "p95": 15.94208
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 2,
+            "n": 3,
+            "above5": 1,
+            "ms": {
+              "mean": 5.58312,
+              "p95": 15.54975
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 3,
+            "n": 15,
+            "above5": 0,
+            "ms": {
+              "mean": 0.50256,
+              "p95": 1.04375
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 4,
+            "n": 4,
+            "above5": 0,
+            "ms": {
+              "mean": 0.28284,
+              "p95": 0.41892
+            }
+          }
+        ]
+      }
+    }
+  },
+  "parallel": {
+    "run": "867df849f36741758a7399a63c55e92d",
+    "sha256": "877ee326bd6e76c17687dfde0ce1f4efe4ede5260d2d0792b52674baab71bf21",
+    "1": {
+      "busy": 21,
+      "willCount": 50,
+      "render": {
+        "n": 49,
+        "priorGetOverlapCount": 42,
+        "encodeDrawOver60Hz": 46,
+        "ms": {
+          "requestToRender": {
+            "mean": 0.0157,
+            "p95": 0.02346
+          },
+          "renderToWill": {
+            "mean": 0.30716,
+            "p95": 0.431
+          },
+          "encode": {
+            "mean": 0.8434,
+            "p95": 1.38696
+          },
+          "toDraw": {
+            "mean": 9.39536,
+            "p95": 20.89558
+          },
+          "draw": {
+            "mean": 18.56303,
+            "p95": 21.07171
+          },
+          "drawableTail": {
+            "mean": 5.92432,
+            "p95": 16.30646
+          },
+          "toCopy": {
+            "mean": 0.21934,
+            "p95": 0.45917
+          },
+          "copy": {
+            "mean": 1.05199,
+            "p95": 2.18254
+          },
+          "afterCopy": {
+            "mean": 44.27767,
+            "p95": 48.67917
+          },
+          "requestToScreen": {
+            "mean": 80.59797,
+            "p95": 87.26217
+          },
+          "willToScreen": {
+            "mean": 80.27511,
+            "p95": 87.02683
+          },
+          "beforePreviousScreen": {
+            "mean": 19.78976,
+            "p95": 31.90642
+          },
+          "screenInterval": {
+            "mean": 24.48791,
+            "p95": 33.33079
+          },
+          "acquireToScreen": {
+            "mean": 48.39724,
+            "p95": 49.70258
+          },
+          "willToAcquire": {
+            "mean": 31.87786,
+            "p95": 37.45375
+          },
+          "drawVsTarget": {
+            "mean": 9.35974,
+            "p95": 19.98092
+          },
+          "renderVsTarget": {
+            "mean": -19.74921,
+            "p95": -16.63842
+          },
+          "copyVsTarget": {
+            "mean": 16.5554,
+            "p95": 21.63846
+          },
+          "screenVsTarget": {
+            "mean": 60.83306,
+            "p95": 66.66029
+          },
+          "priorGetOverlap": {
+            "mean": 9.12055,
+            "p95": 20.54783
+          },
+          "encodePlusDraw": {
+            "mean": 19.71359,
+            "p95": 22.38625
+          }
+        },
+        "prevStillPending": 46,
+        "drawableAfterDraw": 23,
+        "drawAfterTarget": 45
+      },
+      "tick": {
+        "n": 49,
+        "priorGetOverlapCount": 42,
+        "encodeDrawOver60Hz": 46,
+        "ms": {
+          "requestToRender": {
+            "mean": 0.0157,
+            "p95": 0.02346
+          },
+          "renderToWill": {
+            "mean": 0.30716,
+            "p95": 0.431
+          },
+          "encode": {
+            "mean": 0.8434,
+            "p95": 1.38696
+          },
+          "toDraw": {
+            "mean": 9.39536,
+            "p95": 20.89558
+          },
+          "draw": {
+            "mean": 18.56303,
+            "p95": 21.07171
+          },
+          "drawableTail": {
+            "mean": 5.92432,
+            "p95": 16.30646
+          },
+          "toCopy": {
+            "mean": 0.21934,
+            "p95": 0.45917
+          },
+          "copy": {
+            "mean": 1.05199,
+            "p95": 2.18254
+          },
+          "afterCopy": {
+            "mean": 44.27767,
+            "p95": 48.67917
+          },
+          "requestToScreen": {
+            "mean": 80.59797,
+            "p95": 87.26217
+          },
+          "willToScreen": {
+            "mean": 80.27511,
+            "p95": 87.02683
+          },
+          "beforePreviousScreen": {
+            "mean": 19.78976,
+            "p95": 31.90642
+          },
+          "screenInterval": {
+            "mean": 24.48791,
+            "p95": 33.33079
+          },
+          "acquireToScreen": {
+            "mean": 48.39724,
+            "p95": 49.70258
+          },
+          "willToAcquire": {
+            "mean": 31.87786,
+            "p95": 37.45375
+          },
+          "drawVsTarget": {
+            "mean": 9.35974,
+            "p95": 19.98092
+          },
+          "renderVsTarget": {
+            "mean": -19.74921,
+            "p95": -16.63842
+          },
+          "copyVsTarget": {
+            "mean": 16.5554,
+            "p95": 21.63846
+          },
+          "screenVsTarget": {
+            "mean": 60.83306,
+            "p95": 66.66029
+          },
+          "priorGetOverlap": {
+            "mean": 9.12055,
+            "p95": 20.54783
+          },
+          "encodePlusDraw": {
+            "mean": 19.71359,
+            "p95": 22.38625
+          }
+        },
+        "prevStillPending": 46,
+        "drawableAfterDraw": 23,
+        "drawAfterTarget": 45
+      }
+    },
+    "2": {
+      "busy": 20,
+      "willCount": 51,
+      "render": {
+        "n": 51,
+        "priorGetOverlapCount": 45,
+        "encodeDrawOver60Hz": 47,
+        "ms": {
+          "requestToRender": {
+            "mean": 0.02046,
+            "p95": 0.04058
+          },
+          "renderToWill": {
+            "mean": 0.34117,
+            "p95": 0.44817
+          },
+          "encode": {
+            "mean": 0.88468,
+            "p95": 1.54521
+          },
+          "toDraw": {
+            "mean": 9.4326,
+            "p95": 20.87708
+          },
+          "draw": {
+            "mean": 17.95898,
+            "p95": 20.73792
+          },
+          "drawableTail": {
+            "mean": 6.21782,
+            "p95": 17.37438
+          },
+          "toCopy": {
+            "mean": 0.21305,
+            "p95": 0.46346
+          },
+          "copy": {
+            "mean": 0.76189,
+            "p95": 1.15704
+          },
+          "afterCopy": {
+            "mean": 45.24547,
+            "p95": 48.57167
+          },
+          "requestToScreen": {
+            "mean": 81.07612,
+            "p95": 87.25246
+          },
+          "willToScreen": {
+            "mean": 80.71449,
+            "p95": 86.95763
+          },
+          "beforePreviousScreen": {
+            "mean": 21.06437,
+            "p95": 31.851
+          },
+          "screenInterval": {
+            "mean": 24.1811,
+            "p95": 33.33079
+          },
+          "acquireToScreen": {
+            "mean": 47.80932,
+            "p95": 49.67983
+          },
+          "willToAcquire": {
+            "mean": 32.90517,
+            "p95": 37.4525
+          },
+          "drawVsTarget": {
+            "mean": 8.98016,
+            "p95": 20.1555
+          },
+          "renderVsTarget": {
+            "mean": -19.63727,
+            "p95": -16.29438
+          },
+          "copyVsTarget": {
+            "mean": 16.17292,
+            "p95": 20.81862
+          },
+          "screenVsTarget": {
+            "mean": 61.4184,
+            "p95": 66.64908
+          },
+          "priorGetOverlap": {
+            "mean": 9.14366,
+            "p95": 20.51713
+          },
+          "encodePlusDraw": {
+            "mean": 19.18483,
+            "p95": 22.29717
+          }
+        },
+        "prevStillPending": 51,
+        "drawableAfterDraw": 23,
+        "drawAfterTarget": 47
+      },
+      "tick": {
+        "n": 51,
+        "priorGetOverlapCount": 45,
+        "encodeDrawOver60Hz": 47,
+        "ms": {
+          "requestToRender": {
+            "mean": 0.02046,
+            "p95": 0.04058
+          },
+          "renderToWill": {
+            "mean": 0.34117,
+            "p95": 0.44817
+          },
+          "encode": {
+            "mean": 0.88468,
+            "p95": 1.54521
+          },
+          "toDraw": {
+            "mean": 9.4326,
+            "p95": 20.87708
+          },
+          "draw": {
+            "mean": 17.95898,
+            "p95": 20.73792
+          },
+          "drawableTail": {
+            "mean": 6.21782,
+            "p95": 17.37438
+          },
+          "toCopy": {
+            "mean": 0.21305,
+            "p95": 0.46346
+          },
+          "copy": {
+            "mean": 0.76189,
+            "p95": 1.15704
+          },
+          "afterCopy": {
+            "mean": 45.24547,
+            "p95": 48.57167
+          },
+          "requestToScreen": {
+            "mean": 81.07612,
+            "p95": 87.25246
+          },
+          "willToScreen": {
+            "mean": 80.71449,
+            "p95": 86.95763
+          },
+          "beforePreviousScreen": {
+            "mean": 21.06437,
+            "p95": 31.851
+          },
+          "screenInterval": {
+            "mean": 24.1811,
+            "p95": 33.33079
+          },
+          "acquireToScreen": {
+            "mean": 47.80932,
+            "p95": 49.67983
+          },
+          "willToAcquire": {
+            "mean": 32.90517,
+            "p95": 37.4525
+          },
+          "drawVsTarget": {
+            "mean": 8.98016,
+            "p95": 20.1555
+          },
+          "renderVsTarget": {
+            "mean": -19.63727,
+            "p95": -16.29438
+          },
+          "copyVsTarget": {
+            "mean": 16.17292,
+            "p95": 20.81862
+          },
+          "screenVsTarget": {
+            "mean": 61.4184,
+            "p95": 66.64908
+          },
+          "priorGetOverlap": {
+            "mean": 9.14366,
+            "p95": 20.51713
+          },
+          "encodePlusDraw": {
+            "mean": 19.18483,
+            "p95": 22.29717
+          }
+        },
+        "prevStillPending": 51,
+        "drawableAfterDraw": 23,
+        "drawAfterTarget": 47
+      }
+    },
+    "render": {
+      "n": 100,
+      "priorGetOverlapCount": 87,
+      "encodeDrawOver60Hz": 93,
+      "ms": {
+        "requestToRender": {
+          "mean": 0.01813,
+          "p95": 0.03721
+        },
+        "renderToWill": {
+          "mean": 0.32451,
+          "p95": 0.44737
+        },
+        "encode": {
+          "mean": 0.86445,
+          "p95": 1.52667
+        },
+        "toDraw": {
+          "mean": 9.41435,
+          "p95": 20.87708
+        },
+        "draw": {
+          "mean": 18.25496,
+          "p95": 20.73792
+        },
+        "drawableTail": {
+          "mean": 6.07401,
+          "p95": 16.89963
+        },
+        "toCopy": {
+          "mean": 0.21613,
+          "p95": 0.45917
+        },
+        "copy": {
+          "mean": 0.90404,
+          "p95": 1.66158
+        },
+        "afterCopy": {
+          "mean": 44.77125,
+          "p95": 48.60463
+        },
+        "requestToScreen": {
+          "mean": 80.84183,
+          "p95": 87.25558
+        },
+        "willToScreen": {
+          "mean": 80.49919,
+          "p95": 86.98762
+        },
+        "beforePreviousScreen": {
+          "mean": 20.43981,
+          "p95": 31.851
+        },
+        "screenInterval": {
+          "mean": 24.33144,
+          "p95": 33.33079
+        },
+        "acquireToScreen": {
+          "mean": 48.0974,
+          "p95": 49.6935
+        },
+        "willToAcquire": {
+          "mean": 32.40179,
+          "p95": 37.4525
+        },
+        "drawVsTarget": {
+          "mean": 9.16616,
+          "p95": 19.99692
+        },
+        "renderVsTarget": {
+          "mean": -19.69212,
+          "p95": -16.5535
+        },
+        "copyVsTarget": {
+          "mean": 16.36034,
+          "p95": 21.17833
+        },
+        "screenVsTarget": {
+          "mean": 61.13158,
+          "p95": 66.65763
+        },
+        "priorGetOverlap": {
+          "mean": 9.13234,
+          "p95": 20.51713
+        },
+        "encodePlusDraw": {
+          "mean": 19.44392,
+          "p95": 22.29717
+        }
+      },
+      "prevStillPending": 97,
+      "drawableAfterDraw": 46,
+      "drawAfterTarget": 92
+    },
+    "tick": {
+      "n": 100,
+      "priorGetOverlapCount": 87,
+      "encodeDrawOver60Hz": 93,
+      "ms": {
+        "requestToRender": {
+          "mean": 0.01813,
+          "p95": 0.03721
+        },
+        "renderToWill": {
+          "mean": 0.32451,
+          "p95": 0.44737
+        },
+        "encode": {
+          "mean": 0.86445,
+          "p95": 1.52667
+        },
+        "toDraw": {
+          "mean": 9.41435,
+          "p95": 20.87708
+        },
+        "draw": {
+          "mean": 18.25496,
+          "p95": 20.73792
+        },
+        "drawableTail": {
+          "mean": 6.07401,
+          "p95": 16.89963
+        },
+        "toCopy": {
+          "mean": 0.21613,
+          "p95": 0.45917
+        },
+        "copy": {
+          "mean": 0.90404,
+          "p95": 1.66158
+        },
+        "afterCopy": {
+          "mean": 44.77125,
+          "p95": 48.60463
+        },
+        "requestToScreen": {
+          "mean": 80.84183,
+          "p95": 87.25558
+        },
+        "willToScreen": {
+          "mean": 80.49919,
+          "p95": 86.98762
+        },
+        "beforePreviousScreen": {
+          "mean": 20.43981,
+          "p95": 31.851
+        },
+        "screenInterval": {
+          "mean": 24.33144,
+          "p95": 33.33079
+        },
+        "acquireToScreen": {
+          "mean": 48.0974,
+          "p95": 49.6935
+        },
+        "willToAcquire": {
+          "mean": 32.40179,
+          "p95": 37.4525
+        },
+        "drawVsTarget": {
+          "mean": 9.16616,
+          "p95": 19.99692
+        },
+        "renderVsTarget": {
+          "mean": -19.69212,
+          "p95": -16.5535
+        },
+        "copyVsTarget": {
+          "mean": 16.36034,
+          "p95": 21.17833
+        },
+        "screenVsTarget": {
+          "mean": 61.13158,
+          "p95": 66.65763
+        },
+        "priorGetOverlap": {
+          "mean": 9.13234,
+          "p95": 20.51713
+        },
+        "encodePlusDraw": {
+          "mean": 19.44392,
+          "p95": 22.29717
+        }
+      },
+      "prevStillPending": 97,
+      "drawableAfterDraw": 46,
+      "drawAfterTarget": 92
+    },
+    "probe": {
+      "viewSHA256": "c6e8aba2d2a41605e2b7ff55fab8b2730074f5c849c03cf9d1f303b12ffbd43a",
+      "forcesActive": true
+    },
+    "originalPhase": {
+      "initial": {
+        "excluded": {
+          "zero": [
+            1,
+            2,
+            3,
+            34,
+            35
+          ],
+          "noPreviousScreen": [
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "bins": [
+          {
+            "pending": 3,
+            "elapsedMsFloor": 0,
+            "n": 1,
+            "above5": 1,
+            "ms": {
+              "mean": 16.64504,
+              "p95": 16.64504
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 1,
+            "n": 4,
+            "above5": 4,
+            "ms": {
+              "mean": 15.9728,
+              "p95": 16.08917
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 2,
+            "n": 3,
+            "above5": 0,
+            "ms": {
+              "mean": 0.39504,
+              "p95": 0.59663
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 3,
+            "n": 12,
+            "above5": 0,
+            "ms": {
+              "mean": 0.46596,
+              "p95": 0.80304
+            }
+          },
+          {
+            "pending": 3,
+            "elapsedMsFloor": 4,
+            "n": 6,
+            "above5": 0,
+            "ms": {
+              "mean": 0.26376,
+              "p95": 0.42471
+            }
+          }
+        ]
+      }
+    }
+  }
+}

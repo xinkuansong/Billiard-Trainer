@@ -1,0 +1,188 @@
+{
+  "pid": 1286,
+  "cameraReplayMaxAbs": 1.1920928955078125e-07,
+  "synthetic43ColdFirstReadGPU": 737.9861250119575,
+  "manifestEntries": 68,
+  "originalSHA": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+  "firstA": {
+    "gpu": 30.038999997486826,
+    "wall": 31.418458333064336,
+    "renderEntryToGPU": 0.8759583288338035,
+    "beforeRender": 0.07995832856977358
+  },
+  "firstC": {
+    "gpu": 29.71012499619974,
+    "wall": 592.644583339279,
+    "renderEntryToGPU": 562.2336666638148,
+    "beforeRender": 0.1851666675065644
+  },
+  "seedCold": {
+    "gpu": 50.484749997849576,
+    "wall": 617.7242499979911,
+    "encodeToSubmit": 566.5887083305279,
+    "submitToGPU": 0.3699583321576938
+  },
+  "seedHot": {
+    "gpu": {
+      "median": 24.88495833313209,
+      "p95": 37.70549999899231,
+      "overBudget": 8,
+      "n": 8
+    },
+    "wall": {
+      "median": 29.730854166700738,
+      "p95": 40.7088333304273,
+      "overBudget": 8,
+      "n": 8
+    },
+    "encodeToSubmit": {
+      "median": 0.9840208331297617,
+      "p95": 1.756375000695698,
+      "overBudget": 0,
+      "n": 8
+    },
+    "submitToGPU": {
+      "median": 2.8380833282426465,
+      "p95": 3.3381249886588193,
+      "overBudget": 0,
+      "n": 8
+    }
+  },
+  "serialFirstBuildAndFirstRead": 1210.3688333372702,
+  "willWindowMS": 1006.6480833338574,
+  "images": 43,
+  "distinct": 35,
+  "controls": [
+    [
+      "contact",
+      43
+    ],
+    [
+      "ball",
+      46
+    ],
+    [
+      "camera",
+      333
+    ],
+    [
+      "onlyBalls",
+      46
+    ],
+    [
+      "onlyCamera",
+      333
+    ]
+  ],
+  "coverage": [
+    {
+      "index": 0,
+      "hit": 1453121,
+      "central": 1598066,
+      "ratio": 0.9092997410620087,
+      "hitMaskChanges": 0,
+      "cueDelta": 30712,
+      "hitsInsideCueDelta": 0,
+      "maskSHA": "09eeaa38a9c0cf30cf2d227895d2676962150c2fcf9b55cc31a99271e8c9044a"
+    },
+    {
+      "index": 29,
+      "hit": 1453121,
+      "central": 1600132,
+      "ratio": 0.908125704629368,
+      "hitMaskChanges": 0,
+      "cueDelta": 25034,
+      "hitsInsideCueDelta": 0,
+      "maskSHA": "09eeaa38a9c0cf30cf2d227895d2676962150c2fcf9b55cc31a99271e8c9044a"
+    },
+    {
+      "index": 42,
+      "hit": 1453121,
+      "central": 1598177,
+      "ratio": 0.9092365864356702,
+      "hitMaskChanges": 0,
+      "cueDelta": 29536,
+      "hitsInsideCueDelta": 0,
+      "maskSHA": "09eeaa38a9c0cf30cf2d227895d2676962150c2fcf9b55cc31a99271e8c9044a"
+    }
+  ],
+  "checks": 119,
+  "pairedPct": {
+    "C": [
+      40.6048732324642,
+      41.63019394132588,
+      38.15744574766759,
+      39.60902599711267,
+      40.097743827394325,
+      42.202131280282586,
+      39.62856236931264,
+      40.21282702503876
+    ],
+    "N": [
+      0.25408528034356337,
+      -0.15354997694410066,
+      0.1198904383772681,
+      -0.17479578114740768,
+      -0.1863790405356225,
+      3.3579673681739197,
+      0.09936397511666195,
+      1.2417628836128736
+    ]
+  },
+  "pairedMedian": 40.155285426216544,
+  "driftAbs": 0.18058741084151508,
+  "orderMedians": [
+    40.40885012875148,
+    39.86315309835348
+  ],
+  "gpu": {
+    "A": {
+      "median": 24.998354165290948,
+      "p95": 30.68120832904242,
+      "overBudget": 86,
+      "n": 86
+    },
+    "C": {
+      "median": 15.162874999077758,
+      "p95": 17.128791667346377,
+      "overBudget": 13,
+      "n": 86
+    }
+  },
+  "gpu43": {
+    "allA": 1128.8442499862867,
+    "allC": 673.9498750175699,
+    "warm": {
+      "sum": 715.1683125157433,
+      "savePct": 36.64597108729294,
+      "firstAhead": 3
+    },
+    "cold": {
+      "sum": 754.1152916746796,
+      "savePct": 33.195806978346155,
+      "firstAhead": 7
+    }
+  },
+  "serialWall43": {
+    "allA": 1243.1796041746566,
+    "allC": 867.2622500198486,
+    "warm": {
+      "sum": 910.4896041862958,
+      "savePct": 26.761217676928727,
+      "firstAhead": 5
+    },
+    "cold": {
+      "sum": 2070.391229190136,
+      "savePct": -66.53999327511997,
+      "firstAhead": null
+    }
+  },
+  "allocation": {
+    "strip": 16318464,
+    "resolve": 31784960,
+    "pair": 48103424,
+    "deviceBefore": 803995648,
+    "deviceLast": 848461824,
+    "deviceSampleMax": 880246784
+  }
+}

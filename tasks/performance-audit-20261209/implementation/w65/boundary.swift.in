@@ -1,0 +1,142 @@
+import Foundation
+import QuartzCore
+
+// These two types replace only the Metal destination and completed draw.
+private final class Drawable65 {}
+private final class Layer65: @unchecked Sendable {
+    var fails=false
+    var before:(()->Void)?
+    func nextDrawable() -> Drawable65? {
+        before?()
+        return fails ? nil : Drawable65()
+    }
+}
+__TOKEN__
+__IDLE__
+__GATE__
+__QUEUE__
+    var records:[(ObjectIdentifier, UInt64?)]=[]
+    var hook:(()->Void)?
+    private func draw(_ d:Drawable65, token:TableDrawToken, wake:UInt64?, record:Request) {
+        precondition(token.current)
+        records.append((ObjectIdentifier(token),wake))
+        if let wake {token.markWake(wake)}
+        hook?()
+    }
+    func stable() async {
+        for _ in 0..<1000 {
+            if gate65.counters()["scheduled"]==0 {return}
+            try? await Task.sleep(nanoseconds:1_000_000)
+        }
+        fatalError("stranded request")
+    }
+}
+
+@main struct Check65 {
+    @MainActor static func main() async {
+        var fails=0
+        let a=TableDrawToken {fails+=1}
+        let b=TableDrawToken {fails+=1}
+        let q=TableDrawQueue(), layer=Layer65()
+        func offer(_ token: TableDrawToken, _ plain:Bool=true, _ wake:UInt64?=nil) {
+            q.issue(layer,token:token,wake:wake,ordinary:plain)
+        }
+        // Hold acquisition; all offers must return before nextDrawable resumes.
+        let hold=DispatchSemaphore(value:0)
+        layer.before={hold.wait()}
+        offer(a,false)
+        q.queue.async {} // intentionally leave the consumer in nextDrawable
+        for _ in 0..<1000 {
+            if q.gate65.counters()["pending"]==0 {break}
+            try? await Task.sleep(nanoseconds:1_000_000)
+        }
+        precondition(q.gate65.counters()["pending"]==0)
+        for _ in 0..<100000 {offer(a)}
+        precondition(q.gate65.counters()["folded"]==99999)
+        offer(a,false,0)
+        offer(a)
+        offer(a)
+        precondition(q.gate65.counters()["pending"]==3)
+        layer.before=nil
+        hold.signal()
+        for _ in 0..<1000 {
+            if q.queue.sync(execute:{q.records.count==3}) {break}
+            try? await Task.sleep(nanoseconds:1_000_000)
+        }
+        q.queue.sync {precondition(q.records.count==3 && q.records[2].1==0)}
+        a.gpuFinished(0)
+        await q.stable()
+        precondition(q.records.count==4)
+        print("100000 busy ticks, last delivery, first wake and GPU park: OK")
+        // The last change may arrive during draw, even after a wake was claimed.
+        q.hook={ [weak q] in
+            q?.hook=nil
+            q?.issue(layer,token:a,wake:nil,ordinary:true)
+        }
+        offer(a)
+        await q.stable()
+        precondition(q.records.count==6)
+        // Retire while parked. No draw or late error may cross owners.
+        a.startUpdate()
+        offer(a)
+        q.queue.sync {}
+        offer(a)
+        a.fail()
+        a.retire()
+        offer(b)
+        a.finishUpdate()
+        await q.stable()
+        precondition(q.records.count==7 && q.records.last!.0==ObjectIdentifier(b) && fails==0)
+        print("arrival during draw, cancel parked + pending, reattach, stale fallback: OK")
+        b.startUpdate()
+        b.startUpdate()
+        offer(b)
+        q.queue.sync {}
+        b.finishUpdate()
+        offer(b)
+        q.queue.sync {}
+        precondition(q.records.count==7)
+        b.finishUpdate()
+        await q.stable()
+        precondition(q.records.count==9)
+        // Dirty before a tick is covered. Dirty after the last tick survives sleep.
+        var idle=0
+        let sig=TableIdleSignal { _,topology in
+            precondition(topology)
+            idle+=1
+            q.issue(layer,token:b,wake:nil,ordinary:false)
+        }
+        sig.setActive(true)
+        sig.send()
+        sig.willSubmitActiveFrame()
+        sig.send(rebind:true)
+        sig.setActive(false)
+        for _ in 0..<100 where idle==0 {try? await Task.sleep(nanoseconds:1_000_000)}
+        await q.stable()
+        precondition(idle==1 && q.records.count==10)
+        layer.fails=true
+        offer(b)
+        await q.stable()
+        for _ in 0..<100 where fails==0 {try? await Task.sleep(nanoseconds:1_000_000)}
+        precondition(fails==1 && q.records.count==10)
+        layer.fails=false
+        offer(b)
+        await q.stable()
+        precondition(q.records.count==11)
+        print("nested preparation, dirty-at-sleep wake, missing drawable, fallback callback and reuse: OK")
+        let group=DispatchGroup()
+        for _ in 0..<4 {
+            group.enter()
+            DispatchQueue.global().async {
+                for _ in 0..<10000 {q.issue(layer,token:b,wake:nil,ordinary:true)}
+                group.leave()
+            }
+        }
+        group.wait()
+        await q.stable()
+        let state=q.gate65.counters()
+        precondition(state["pending"]==0 && state["scheduled"]==0)
+        precondition(q.records.count-11 + state["folded"]!-100000 == 40000)
+        print("40000 concurrent offers accounted, no stranded dirty slot: OK")
+    }
+}

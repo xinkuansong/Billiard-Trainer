@@ -1,0 +1,1565 @@
+{
+  "version": "1.2",
+  "date": "2026-12-09",
+  "status": "complete_planning_pending_orchestrator_acceptance",
+  "baseline": "c9a35029451b7648a63532272dfed29173fceeea",
+  "scope": "P3仅规划；锚点为实际读取过的源码/测试源码，未运行测试",
+  "anchors": [
+    {
+      "id": "A01",
+      "path": "CuePhys/Features/Training/Views/PlanListView.swift",
+      "start": 31,
+      "end": 43,
+      "symbol": "init(ownerKey:) / trainingSessions Query",
+      "sha256": "d74f11e1e3835e819b32c981a3f49e1a8b48e46e2e177d9a8db19ce9f7b23ca2",
+      "batches": [
+        "D1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A02",
+      "path": "CuePhys/Features/Training/Views/PlanListView.swift",
+      "start": 231,
+      "end": 242,
+      "symbol": "templatePracticeCounts / customPlanCard",
+      "sha256": "d74f11e1e3835e819b32c981a3f49e1a8b48e46e2e177d9a8db19ce9f7b23ca2",
+      "batches": [
+        "D1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A03",
+      "path": "CuePhys/Features/Training/ViewModels/TrainingHomeViewModel.swift",
+      "start": 568,
+      "end": 582,
+      "symbol": "TemplatePracticeCounts.make",
+      "sha256": "ddf959471f0883c4661fb596244365be60b7fca259904a77afc03bdf1a331ab9",
+      "batches": [
+        "D1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A04",
+      "path": "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift",
+      "start": 5,
+      "end": 28,
+      "symbol": "TrainingJournalText",
+      "sha256": "6515adc31667668b22fc9d6af6a37b014cc6064daf208b10a1be1c464e1aaacc",
+      "batches": [
+        "D1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A05",
+      "path": "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift",
+      "start": 41,
+      "end": 100,
+      "symbol": "TrainingNotesView.visible/body",
+      "sha256": "6515adc31667668b22fc9d6af6a37b014cc6064daf208b10a1be1c464e1aaacc",
+      "batches": [
+        "D1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A06",
+      "path": "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift",
+      "start": 139,
+      "end": 158,
+      "symbol": "TrainingNoteCollectionDetail.records/body",
+      "sha256": "6515adc31667668b22fc9d6af6a37b014cc6064daf208b10a1be1c464e1aaacc",
+      "batches": [
+        "D1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A07",
+      "path": "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift",
+      "start": 193,
+      "end": 220,
+      "symbol": "TrainingNoteCollectionDetail body/toolbar",
+      "sha256": "6515adc31667668b22fc9d6af6a37b014cc6064daf208b10a1be1c464e1aaacc",
+      "batches": [
+        "D1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A08",
+      "path": "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift",
+      "start": 235,
+      "end": 270,
+      "symbol": "noteEditor/beginEditing/save",
+      "sha256": "6515adc31667668b22fc9d6af6a37b014cc6064daf208b10a1be1c464e1aaacc",
+      "batches": [
+        "D1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A09",
+      "path": "CuePhys/Features/Profile/Views/TrainingGoalView.swift",
+      "start": 21,
+      "end": 33,
+      "symbol": "TrainingGoalMetrics.daysTrained",
+      "sha256": "c88a0c8df455b9263eeadb4191ba0538ee30dd4a8fbcebeaa13c38e894c4e884",
+      "batches": [
+        "D1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A10",
+      "path": "CuePhys/Features/Profile/Views/TrainingGoalView.swift",
+      "start": 88,
+      "end": 108,
+      "symbol": "TrainingGoalView.init/body",
+      "sha256": "c88a0c8df455b9263eeadb4191ba0538ee30dd4a8fbcebeaa13c38e894c4e884",
+      "batches": [
+        "D1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A11",
+      "path": "CuePhys/Features/Profile/Views/TrainingGoalView.swift",
+      "start": 237,
+      "end": 258,
+      "symbol": "daysTrainedThisWeek/weeklyProgress/monthlyRateText",
+      "sha256": "c88a0c8df455b9263eeadb4191ba0538ee30dd4a8fbcebeaa13c38e894c4e884",
+      "batches": [
+        "D1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A12",
+      "path": "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+      "start": 202,
+      "end": 227,
+      "symbol": "today(ownerKey:createIfNeeded:)",
+      "sha256": "a44855e009a93acac0738e0188a301acf198263a670a284c391f748e8e1ad16b",
+      "batches": [
+        "D2"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A13",
+      "path": "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+      "start": 411,
+      "end": 414,
+      "symbol": "latestArchivedWithUnfinished",
+      "sha256": "a44855e009a93acac0738e0188a301acf198263a670a284c391f748e8e1ad16b",
+      "batches": [
+        "D2"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A14",
+      "path": "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+      "start": 436,
+      "end": 490,
+      "symbol": "carryForwardLatestUnfinished/currentSchedule",
+      "sha256": "a44855e009a93acac0738e0188a301acf198263a670a284c391f748e8e1ad16b",
+      "batches": [
+        "D2"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A15",
+      "path": "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+      "start": 493,
+      "end": 501,
+      "symbol": "requiredToday/schedules",
+      "sha256": "a44855e009a93acac0738e0188a301acf198263a670a284c391f748e8e1ad16b",
+      "batches": [
+        "D2"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A16",
+      "path": "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+      "start": 240,
+      "end": 280,
+      "symbol": "addOfficialLessons permission/snapshots",
+      "sha256": "a44855e009a93acac0738e0188a301acf198263a670a284c391f748e8e1ad16b",
+      "batches": [
+        "D4"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A17",
+      "path": "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+      "start": 532,
+      "end": 558,
+      "symbol": "snapshots/snapshot",
+      "sha256": "a44855e009a93acac0738e0188a301acf198263a670a284c391f748e8e1ad16b",
+      "batches": [
+        "D4"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A18",
+      "path": "CuePhys/Data/Services/TrainingHistoryRead.swift",
+      "start": 66,
+      "end": 89,
+      "symbol": "scan",
+      "sha256": "50959fbb894e47364b3d4b3bb3dde76e3a977259276b338726193006063eac89",
+      "batches": [
+        "D2"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A19",
+      "path": "CuePhys/Data/Services/TrainingHistoryRead.swift",
+      "start": 110,
+      "end": 132,
+      "symbol": "day",
+      "sha256": "50959fbb894e47364b3d4b3bb3dde76e3a977259276b338726193006063eac89",
+      "batches": [
+        "D2"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A20",
+      "path": "CuePhys/Data/Services/TrainingReadCache.swift",
+      "start": 17,
+      "end": 23,
+      "symbol": "Limits",
+      "sha256": "9f0298b534c8ee05494badb2f151f610209e8e8bbc203c3fe2aee3527d9c40e2",
+      "batches": [
+        "D2",
+        "D3"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A21",
+      "path": "CuePhys/Data/Services/TrainingReadCache.swift",
+      "start": 102,
+      "end": 143,
+      "symbol": "value(for:revision:load:)",
+      "sha256": "9f0298b534c8ee05494badb2f151f610209e8e8bbc203c3fe2aee3527d9c40e2",
+      "batches": [
+        "D2",
+        "D3"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A22",
+      "path": "CuePhys/Data/Services/TrainingReadCache.swift",
+      "start": 161,
+      "end": 175,
+      "symbol": "startAvailableWork",
+      "sha256": "9f0298b534c8ee05494badb2f151f610209e8e8bbc203c3fe2aee3527d9c40e2",
+      "batches": [
+        "D2",
+        "D3"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A23",
+      "path": "CuePhys/Data/Services/TrainingReadContract.swift",
+      "start": 114,
+      "end": 134,
+      "symbol": "TrainingRecordSummary",
+      "sha256": "c34fd9f693e443c741beb226c518bd5d9ba5c0eee148dc2b702745545f536511",
+      "batches": [
+        "D3"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A24",
+      "path": "CuePhys/Data/Repositories/Local/LocalBankPracticeRepository.swift",
+      "start": 4,
+      "end": 12,
+      "symbol": "BankPracticeRepository",
+      "sha256": "f2f9e901aa2f2bd922beaa43dcd1ce0c8587ab3ec0030bffd3c632b8ca18a972",
+      "batches": [
+        "D3"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A25",
+      "path": "CuePhys/Data/Repositories/Local/LocalBankPracticeRepository.swift",
+      "start": 113,
+      "end": 131,
+      "symbol": "recovery",
+      "sha256": "f2f9e901aa2f2bd922beaa43dcd1ce0c8587ab3ec0030bffd3c632b8ca18a972",
+      "batches": [
+        "D3"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A26",
+      "path": "CuePhys/Features/BankPractice/BankPracticeViewModel.swift",
+      "start": 222,
+      "end": 262,
+      "symbol": "attach/retryRecovery/restorePractice",
+      "sha256": "b3b0acffc546348bcf4c1051bdcf81ea4e71e2d6196df57e8e7dd882c512a887",
+      "batches": [
+        "D3"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A27",
+      "path": "CuePhys/Data/Repositories/Local/LocalAngleTestRepository.swift",
+      "start": 74,
+      "end": 80,
+      "symbol": "fetchAll",
+      "sha256": "29050b6df60635f0fe06231d10336566477fd29a33ff52be04bb3b5ad2b0e0e9",
+      "batches": [
+        "D3"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A28",
+      "path": "CuePhys/Features/AngleTraining/Views/AimPointTrainingView.swift",
+      "start": 176,
+      "end": 183,
+      "symbol": "AimPointTrainingViewModel.refreshHistoricalStats",
+      "sha256": "13308605e5389c7fdefdbd1a9848d48c9744dade69f2c394a4844c07cabec8f1",
+      "batches": [
+        "D3"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A29",
+      "path": "CuePhys/Data/Services/OwnerTransferService.swift",
+      "start": 60,
+      "end": 105,
+      "symbol": "transfer source reads/payload rewrites",
+      "sha256": "4deedd82c6189997d0569a48e890c9043f0b64c1e0d41769990017a1b9e98d42",
+      "batches": [
+        "D3"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A30",
+      "path": "CuePhys/Data/Services/OwnerTransferService.swift",
+      "start": 137,
+      "end": 174,
+      "symbol": "transfer typed payload/owner updates",
+      "sha256": "4deedd82c6189997d0569a48e890c9043f0b64c1e0d41769990017a1b9e98d42",
+      "batches": [
+        "D3"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A31",
+      "path": "CuePhys/Data/Services/OwnerTransferService.swift",
+      "start": 240,
+      "end": 293,
+      "symbol": "transfer queue/observed dirty fields/commit",
+      "sha256": "4deedd82c6189997d0569a48e890c9043f0b64c1e0d41769990017a1b9e98d42",
+      "batches": [
+        "D3"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A32",
+      "path": "CuePhys/Data/Services/DrillContentService.swift",
+      "start": 538,
+      "end": 560,
+      "symbol": "loadDrillFromBundle/decodeDrillFromBundle",
+      "sha256": "4b77ded4a3f445d4fa0468d2d104cb1cdbfec135e8c79fcf1da11192613e50de",
+      "batches": [
+        "D4"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A33",
+      "path": "CuePhys/Data/Services/PlanContentService.swift",
+      "start": 328,
+      "end": 345,
+      "symbol": "loadPlanFromBundle/decodePlanFromBundle",
+      "sha256": "cb06e7380c05294f033290ebb268d62c73ddf8ba72e52fefb9be9b74049821c6",
+      "batches": [
+        "D4"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A34",
+      "path": "CuePhys/Data/Services/DrillTrainingPlanService.swift",
+      "start": 21,
+      "end": 40,
+      "symbol": "ProContentAccess.live/requireDrills",
+      "sha256": "eaadba341871622d24c9852d184f7977b1ffa19b6c3351d5d859ee22d9e702ae",
+      "batches": [
+        "D4"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A35",
+      "path": "CuePhys/Features/History/Views/TrainingDetailView.swift",
+      "start": 279,
+      "end": 301,
+      "symbol": "sourceStillExists/navigateToSource",
+      "sha256": "684497f4766301193bc93e0fdd478088d40c8da09fb54c602b914e4679ebc1f7",
+      "batches": [
+        "D4"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A36",
+      "path": "CuePhys/Features/History/Views/TrainingDetailView.swift",
+      "start": 124,
+      "end": 135,
+      "symbol": "share/editor sheets",
+      "sha256": "684497f4766301193bc93e0fdd478088d40c8da09fb54c602b914e4679ebc1f7",
+      "batches": [
+        "D9",
+        "D10"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A37",
+      "path": "CuePhys/Features/History/Views/TrainingDetailView.swift",
+      "start": 480,
+      "end": 504,
+      "symbol": "shareSummary",
+      "sha256": "684497f4766301193bc93e0fdd478088d40c8da09fb54c602b914e4679ebc1f7",
+      "batches": [
+        "D10"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A38",
+      "path": "CuePhys/Features/History/Views/TrainingDetailView.swift",
+      "start": 525,
+      "end": 537,
+      "symbol": "saveTrainingData",
+      "sha256": "684497f4766301193bc93e0fdd478088d40c8da09fb54c602b914e4679ebc1f7",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A39",
+      "path": "CuePhys/Data/Services/CustomFormationStore.swift",
+      "start": 110,
+      "end": 140,
+      "symbol": "CustomFormationRepository.Archive",
+      "sha256": "020b70c884737682fd42e935a33f058bc8cbde4849f147f81a321e849437d968",
+      "batches": [
+        "D5"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A40",
+      "path": "CuePhys/Data/Services/CustomFormationStore.swift",
+      "start": 151,
+      "end": 200,
+      "symbol": "load/validate/save/transaction",
+      "sha256": "020b70c884737682fd42e935a33f058bc8cbde4849f147f81a321e849437d968",
+      "batches": [
+        "D5"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A41",
+      "path": "CuePhys/Data/Services/CustomFormationStore.swift",
+      "start": 233,
+      "end": 297,
+      "symbol": "nextOperation/acknowledge/apply/install",
+      "sha256": "020b70c884737682fd42e935a33f058bc8cbde4849f147f81a321e849437d968",
+      "batches": [
+        "D5"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A42",
+      "path": "CuePhys/Data/Services/CustomFormationSyncService.swift",
+      "start": 39,
+      "end": 84,
+      "symbol": "sync",
+      "sha256": "79398b1a621e21ab74e700032ad363f11c6bec674694d5e7a301a63aadc95a43",
+      "batches": [
+        "D5"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A43",
+      "path": "CuePhys/Core/Training/TrainingCheckpointStore.swift",
+      "start": 6,
+      "end": 32,
+      "symbol": "TrainingCheckpointStore.Envelope/save",
+      "sha256": "64fa1deced83b4dc76e24e400b5c0c674a01b372178035d6102bf55955cbb30e",
+      "batches": [
+        "D6"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A44",
+      "path": "CuePhys/Core/Training/TrainingCheckpointStore.swift",
+      "start": 34,
+      "end": 74,
+      "symbol": "remove/latest",
+      "sha256": "64fa1deced83b4dc76e24e400b5c0c674a01b372178035d6102bf55955cbb30e",
+      "batches": [
+        "D6"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A45",
+      "path": "CuePhys/Core/Training/TrainingCheckpointStore.swift",
+      "start": 116,
+      "end": 174,
+      "symbol": "SceneTrainingCheckpoint/SceneTrainingPersistence",
+      "sha256": "64fa1deced83b4dc76e24e400b5c0c674a01b372178035d6102bf55955cbb30e",
+      "batches": [
+        "D6"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A46",
+      "path": "CuePhys/Core/Training/TrainingQuotaLedger.swift",
+      "start": 3,
+      "end": 20,
+      "symbol": "Archive / shared lock",
+      "sha256": "89d9075163b71f28b4790299ebb0f4a89c3c1d9e4e9d96317d2fc64c60d70595",
+      "batches": [
+        "D6"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A47",
+      "path": "CuePhys/Core/Training/TrainingQuotaLedger.swift",
+      "start": 59,
+      "end": 107,
+      "symbol": "read/write/used/reserve/release",
+      "sha256": "89d9075163b71f28b4790299ebb0f4a89c3c1d9e4e9d96317d2fc64c60d70595",
+      "batches": [
+        "D6"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A48",
+      "path": "CuePhys/Data/Services/SyncQueueManager.swift",
+      "start": 108,
+      "end": 179,
+      "symbol": "processQueue pending/upload/dequeue",
+      "sha256": "2afacbe81eecd5e09a53c6987643486dff36e6c4eb23602ed5cb34cf9f241e82",
+      "batches": [
+        "D7"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A49",
+      "path": "CuePhys/Data/Services/SyncQueueManager.swift",
+      "start": 191,
+      "end": 255,
+      "symbol": "process/uploadTrainingSession/uploadAngleTest",
+      "sha256": "2afacbe81eecd5e09a53c6987643486dff36e6c4eb23602ed5cb34cf9f241e82",
+      "batches": [
+        "D7"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A50",
+      "path": "CuePhys/Data/Services/SyncQueueManager.swift",
+      "start": 261,
+      "end": 285,
+      "symbol": "deleteTrainingSession/classify",
+      "sha256": "2afacbe81eecd5e09a53c6987643486dff36e6c4eb23602ed5cb34cf9f241e82",
+      "batches": [
+        "D7"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A51",
+      "path": "CuePhys/Data/Models/SyncPendingItem.swift",
+      "start": 4,
+      "end": 35,
+      "symbol": "SyncOperation / SyncPendingItem",
+      "sha256": "8453ac29da8257571cfa7e995f643df84ff67ea84382df0ba19754b917ad7896",
+      "batches": [
+        "D7"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A52",
+      "path": "backend/src/services/syncPage.js",
+      "start": 3,
+      "end": 41,
+      "symbol": "PAGE_SIZE/readSyncPage",
+      "sha256": "ca61784784626b83f51b76012ef422d6bdb4bf12981563c49b4409eb1db280fa",
+      "batches": [
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A53",
+      "path": "CuePhys/Data/Services/APIClient.swift",
+      "start": 114,
+      "end": 119,
+      "symbol": "request",
+      "sha256": "359753976660b3ee28994e17fec799a315a58e650e5835e1877c2c5968af4c31",
+      "batches": [
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A54",
+      "path": "CuePhys/Data/Services/APIClient.swift",
+      "start": 240,
+      "end": 248,
+      "symbol": "perform",
+      "sha256": "359753976660b3ee28994e17fec799a315a58e650e5835e1877c2c5968af4c31",
+      "batches": [
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A55",
+      "path": "CuePhys/Data/Services/BackendSyncService.swift",
+      "start": 357,
+      "end": 368,
+      "symbol": "fetchSessionPage/fetchPage",
+      "sha256": "6bfa8b6b911bb53678ef7b5d1a45be924d599fdc2cd1602c24d9c02582e56d5d",
+      "batches": [
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A56",
+      "path": "CuePhys/Data/Services/SyncRestoreService.swift",
+      "start": 159,
+      "end": 178,
+      "symbol": "restore session page batching",
+      "sha256": "3a90642a17f1c38a32d5902a6e0cccb0429e0636a3c5eb563d0fc3467e8ae315",
+      "batches": [
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A57",
+      "path": "CuePhys/Data/Services/SyncRestoreWorker.swift",
+      "start": 10,
+      "end": 13,
+      "symbol": "Limits",
+      "sha256": "e97ab4bd0ad46965e7685d794d2a56db0936e9e3b8da246a28972b469cb74274",
+      "batches": [
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A58",
+      "path": "CuePhys/Data/Services/SyncRestoreWorker.swift",
+      "start": 191,
+      "end": 199,
+      "symbol": "bounded",
+      "sha256": "e97ab4bd0ad46965e7685d794d2a56db0936e9e3b8da246a28972b469cb74274",
+      "batches": [
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A59",
+      "path": "CuePhys/Core/Components/BTSetInputGrid.swift",
+      "start": 120,
+      "end": 122,
+      "symbol": "activeIndex",
+      "sha256": "2b8e1e73b752a03a51f89b44132e5d3b03d60d0dc2a4740c22ce01de12ccc1c3",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A60",
+      "path": "CuePhys/Core/Components/BTSetInputGrid.swift",
+      "start": 188,
+      "end": 205,
+      "symbol": "body rows",
+      "sha256": "2b8e1e73b752a03a51f89b44132e5d3b03d60d0dc2a4740c22ce01de12ccc1c3",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A61",
+      "path": "CuePhys/Core/Components/BTSetInputGrid.swift",
+      "start": 382,
+      "end": 386,
+      "symbol": "rowState",
+      "sha256": "2b8e1e73b752a03a51f89b44132e5d3b03d60d0dc2a4740c22ce01de12ccc1c3",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A62",
+      "path": "CuePhys/Core/Components/BTSetInputGrid.swift",
+      "start": 516,
+      "end": 551,
+      "symbol": "madeBallsColumn/targetBallsColumn",
+      "sha256": "2b8e1e73b752a03a51f89b44132e5d3b03d60d0dc2a4740c22ce01de12ccc1c3",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A63",
+      "path": "CuePhys/Core/Components/BTSetInputGrid.swift",
+      "start": 819,
+      "end": 873,
+      "symbol": "SetNumberField make/update/Coordinator",
+      "sha256": "2b8e1e73b752a03a51f89b44132e5d3b03d60d0dc2a4740c22ce01de12ccc1c3",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A64",
+      "path": "CuePhys/Core/Components/BTSetInputGrid.swift",
+      "start": 878,
+      "end": 935,
+      "symbol": "SetNumberKeyboard.init",
+      "sha256": "2b8e1e73b752a03a51f89b44132e5d3b03d60d0dc2a4740c22ce01de12ccc1c3",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A65",
+      "path": "CuePhys/Features/Training/ViewModels/ActiveTrainingViewModel.swift",
+      "start": 615,
+      "end": 641,
+      "symbol": "startTimer/pauseTimer/recalculateElapsed",
+      "sha256": "24649c00023e5a75bce024deb914e6fc21719ac1ed85f67fe81c236819b24f1c",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A66",
+      "path": "CuePhys/Features/Training/ViewModels/ActiveTrainingViewModel.swift",
+      "start": 817,
+      "end": 828,
+      "symbol": "sequenceStepCounts/formationOptions",
+      "sha256": "24649c00023e5a75bce024deb914e6fc21719ac1ed85f67fe81c236819b24f1c",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A67",
+      "path": "CuePhys/Features/Training/ViewModels/ActiveTrainingViewModel.swift",
+      "start": 955,
+      "end": 979,
+      "symbol": "addSetChoices",
+      "sha256": "24649c00023e5a75bce024deb914e6fc21719ac1ed85f67fe81c236819b24f1c",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A68",
+      "path": "CuePhys/Features/Training/ViewModels/ActiveTrainingViewModel.swift",
+      "start": 1137,
+      "end": 1148,
+      "symbol": "formationOptions(at:)/note edit",
+      "sha256": "24649c00023e5a75bce024deb914e6fc21719ac1ed85f67fe81c236819b24f1c",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A69",
+      "path": "CuePhys/Features/Training/Views/ActiveTrainingView.swift",
+      "start": 543,
+      "end": 568,
+      "symbol": "drillRecordContent",
+      "sha256": "1cfddfa7eb44d3a6f74aacf77ade6400b61272e0ee4beb408eddc35143563be5",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A70",
+      "path": "CuePhys/Features/History/Views/TrainingDataEditorView.swift",
+      "start": 55,
+      "end": 87,
+      "symbol": "TrainingDataDraft.init",
+      "sha256": "8bf3a99115c8d2df72aadcbf792b6a9ab4a6e5b89d586f6785d991ecf5ff355a",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A71",
+      "path": "CuePhys/Features/History/Views/TrainingDataEditorView.swift",
+      "start": 115,
+      "end": 126,
+      "symbol": "validationErrors/isValid",
+      "sha256": "8bf3a99115c8d2df72aadcbf792b6a9ab4a6e5b89d586f6785d991ecf5ff355a",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A72",
+      "path": "CuePhys/Features/History/Views/TrainingDataEditorView.swift",
+      "start": 181,
+      "end": 235,
+      "symbol": "TrainingDataEditorView.init/body",
+      "sha256": "8bf3a99115c8d2df72aadcbf792b6a9ab4a6e5b89d586f6785d991ecf5ff355a",
+      "batches": [
+        "D9"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A73",
+      "path": "CuePhys/Features/Profile/Views/PersonalInfoView.swift",
+      "start": 402,
+      "end": 411,
+      "symbol": "preparePhoto",
+      "sha256": "0de8a4815e3154da774c3a754299247788d4f55d867b533ea1d95233652ec83b",
+      "batches": [
+        "D10"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A74",
+      "path": "CuePhys/Features/Profile/Views/AvatarCropView.swift",
+      "start": 9,
+      "end": 42,
+      "symbol": "body/zoom/confirm",
+      "sha256": "d96ffd2e6169255103482909b4128b687ed79022c14d11e726de15353267ce91",
+      "batches": [
+        "D10"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A75",
+      "path": "CuePhys/Data/Services/AvatarStore.swift",
+      "start": 34,
+      "end": 56,
+      "symbol": "load",
+      "sha256": "33be6be98a5a5141d8852c3f7cc1f07a4ca3a7889e67f93e02c026ae9e21c1ae",
+      "batches": [
+        "D10"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A76",
+      "path": "CuePhys/Data/Services/AvatarStore.swift",
+      "start": 63,
+      "end": 86,
+      "symbol": "save",
+      "sha256": "33be6be98a5a5141d8852c3f7cc1f07a4ca3a7889e67f93e02c026ae9e21c1ae",
+      "batches": [
+        "D10"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A77",
+      "path": "CuePhys/Data/Services/AvatarStore.swift",
+      "start": 275,
+      "end": 305,
+      "symbol": "AvatarImageProcessor",
+      "sha256": "33be6be98a5a5141d8852c3f7cc1f07a4ca3a7889e67f93e02c026ae9e21c1ae",
+      "batches": [
+        "D10"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A78",
+      "path": "CuePhys/Features/BallExtraction/Views/BallExtractionView.swift",
+      "start": 763,
+      "end": 789,
+      "symbol": "loadPhoto",
+      "sha256": "0849650ad400c9bfd8fc4764750316fcbf33d9f5258c603bca1a9d57970a50f0",
+      "batches": [
+        "D10"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A79",
+      "path": "CuePhys/Core/Components/BTShareCard.swift",
+      "start": 6,
+      "end": 38,
+      "symbol": "TrainingSessionSummary",
+      "sha256": "58537d9918a31a2866e5332e0b0e013c85097b725a6c0e61f21ace59e11c7a80",
+      "batches": [
+        "D10"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A80",
+      "path": "CuePhys/Core/Components/ShareCardImageRenderer.swift",
+      "start": 12,
+      "end": 56,
+      "symbol": "render",
+      "sha256": "6f6f16010c7876fae3187b825d0dbdeb22afa84cfc11a0e37de693a9b7fab5ba",
+      "batches": [
+        "D10"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A81",
+      "path": "CuePhys/Features/Training/Views/TrainingShareView.swift",
+      "start": 228,
+      "end": 277,
+      "symbol": "beginExport/saveToPhotos",
+      "sha256": "a7f219d20bb55a5ec9044f8c866128e611527629537726eeee44bf4a6995f4c2",
+      "batches": [
+        "D10"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A82",
+      "path": "Packages/CuePhysWeChat/Sources/CuePhysWeChat/WeChatSharing.swift",
+      "start": 25,
+      "end": 68,
+      "symbol": "WeChatShareImage.init/encode",
+      "sha256": "a54f44ea18b8c14441bf4ae248871226ff472dbf88435b18e8f305d5b0021688",
+      "batches": [
+        "D10"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A83",
+      "path": "Packages/CuePhysWeChat/Sources/CuePhysWeChat/WeChatSharing.swift",
+      "start": 74,
+      "end": 135,
+      "symbol": "WeChatShareSession",
+      "sha256": "a54f44ea18b8c14441bf4ae248871226ff472dbf88435b18e8f305d5b0021688",
+      "batches": [
+        "D10"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A84",
+      "path": "CuePhys/Features/DrillLibrary/Views/DrillTutorialView.swift",
+      "start": 7,
+      "end": 18,
+      "symbol": "DrillTutorialImageStore",
+      "sha256": "6272cd91104cbf14fa799df73b31e4cbd25c75b9203723a87f24c283598a8bd1",
+      "batches": [
+        "D11"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A85",
+      "path": "CuePhys/Features/DrillLibrary/Views/DrillTutorialView.swift",
+      "start": 34,
+      "end": 69,
+      "symbol": "formations/currentSections/currentMediaItems",
+      "sha256": "6272cd91104cbf14fa799df73b31e4cbd25c75b9203723a87f24c283598a8bd1",
+      "batches": [
+        "D11"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A86",
+      "path": "CuePhys/Features/DrillLibrary/Views/DrillTutorialView.swift",
+      "start": 95,
+      "end": 138,
+      "symbol": "multiFormationBody/formationScroll",
+      "sha256": "6272cd91104cbf14fa799df73b31e4cbd25c75b9203723a87f24c283598a8bd1",
+      "batches": [
+        "D11"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A87",
+      "path": "CuePhys/Features/DrillLibrary/Views/DrillTutorialView.swift",
+      "start": 313,
+      "end": 327,
+      "symbol": "sectionCard image",
+      "sha256": "6272cd91104cbf14fa799df73b31e4cbd25c75b9203723a87f24c283598a8bd1",
+      "batches": [
+        "D11"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A88",
+      "path": "CuePhys/Features/DrillLibrary/Views/DrillTutorialView.swift",
+      "start": 482,
+      "end": 498,
+      "symbol": "openViewer/mediaItems",
+      "sha256": "6272cd91104cbf14fa799df73b31e4cbd25c75b9203723a87f24c283598a8bd1",
+      "batches": [
+        "D11"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A89",
+      "path": "CuePhys/Features/DrillLibrary/Views/DrillTutorialView.swift",
+      "start": 841,
+      "end": 855,
+      "symbol": "LoopingPlayerView",
+      "sha256": "6272cd91104cbf14fa799df73b31e4cbd25c75b9203723a87f24c283598a8bd1",
+      "batches": [
+        "D11"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A90",
+      "path": "CuePhys/Core/Scene/TableModelLoader.swift",
+      "start": 663,
+      "end": 696,
+      "symbol": "TableAssetImageCache",
+      "sha256": "3a2f04403d9540dd825c3c5b909ef0f905db4a6d18609d5475eabbddc4451739",
+      "batches": [
+        "D11"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A91",
+      "path": "CuePhys/Core/Audio/ShotSoundBank.swift",
+      "start": 45,
+      "end": 69,
+      "symbol": "ShotSoundBank buffers/canonicalFormat",
+      "sha256": "ae378ab5832d903d94b2a45680d5c8fe8027b361a4907ebd023227d12efd5161",
+      "batches": [
+        "S1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A92",
+      "path": "CuePhys/Core/Audio/ShotSoundBank.swift",
+      "start": 94,
+      "end": 127,
+      "symbol": "prepare/prepareEngine",
+      "sha256": "ae378ab5832d903d94b2a45680d5c8fe8027b361a4907ebd023227d12efd5161",
+      "batches": [
+        "S1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A93",
+      "path": "CuePhys/Core/Audio/ShotSoundBank.swift",
+      "start": 193,
+      "end": 242,
+      "symbol": "play/selectSample",
+      "sha256": "ae378ab5832d903d94b2a45680d5c8fe8027b361a4907ebd023227d12efd5161",
+      "batches": [
+        "S1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A94",
+      "path": "CuePhys/Core/Audio/ShotSoundBank.swift",
+      "start": 292,
+      "end": 315,
+      "symbol": "loadBuffers",
+      "sha256": "ae378ab5832d903d94b2a45680d5c8fe8027b361a4907ebd023227d12efd5161",
+      "batches": [
+        "S1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A95",
+      "path": "CuePhys/Core/Audio/ShotSoundBank.swift",
+      "start": 329,
+      "end": 373,
+      "symbol": "resourceURL/loadCanonicalBuffer",
+      "sha256": "ae378ab5832d903d94b2a45680d5c8fe8027b361a4907ebd023227d12efd5161",
+      "batches": [
+        "S1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A96",
+      "path": "CuePhys/Core/Audio/ShotSound.swift",
+      "start": 27,
+      "end": 36,
+      "symbol": "ShotSoundKind.assetPrefix",
+      "sha256": "5f39fcb747bfc2c8b3ba1f123d34851a499394835fe457c6b59a426b5ce19fe1",
+      "batches": [
+        "S1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A97",
+      "path": "CuePhys/Core/Audio/ShotSound.swift",
+      "start": 55,
+      "end": 63,
+      "symbol": "outputGainScale",
+      "sha256": "5f39fcb747bfc2c8b3ba1f123d34851a499394835fe457c6b59a426b5ce19fe1",
+      "batches": [
+        "S1"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A98",
+      "path": "CuePhysTests/CustomFormationSyncTests.swift",
+      "start": 33,
+      "end": 59,
+      "symbol": "two-library/edit-during-upload/unknown-receipt tests",
+      "sha256": "a68a876cab0a521be40cca70a113e4af69ee82d90b2fa146eb70b53e230856c8",
+      "batches": [
+        "D5"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A99",
+      "path": "CuePhysTests/CustomFormationSyncTests.swift",
+      "start": 88,
+      "end": 100,
+      "symbol": "open-editor/invalid-page tests",
+      "sha256": "a68a876cab0a521be40cca70a113e4af69ee82d90b2fa146eb70b53e230856c8",
+      "batches": [
+        "D5"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A100",
+      "path": "CuePhysTests/ShareCardImageRendererTests.swift",
+      "start": 129,
+      "end": 161,
+      "symbol": "test_allThemesAndFonts_keepLongImageAndReadableQRCodeAfterWeChatEncoding",
+      "sha256": "668ab58f6b7bdfe12e0b697078d16f5401d6ce9d79832e9d8732dd277d4b8883",
+      "batches": [
+        "D10"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A101",
+      "path": "backend/src/services/syncRecord.js",
+      "start": 22,
+      "end": 32,
+      "symbol": "saveSyncRecord",
+      "sha256": "43deffdba4a831670f95665af3c74e74711834d565c84432ceedfba7e96436b5",
+      "batches": [
+        "D7",
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A102",
+      "path": "backend/src/routes/trainingSession.js",
+      "start": 12,
+      "end": 36,
+      "symbol": "GET page / POST saveSyncRecord",
+      "sha256": "0477d8934061aea367c6550ab5b10de63dd3a8c011739fcdd29a94385eb0a7f2",
+      "batches": [
+        "D7",
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A103",
+      "path": "backend/src/routes/angleTest.js",
+      "start": 12,
+      "end": 36,
+      "symbol": "GET page / POST saveSyncRecord",
+      "sha256": "647bf125f88b2fd59719e9130daa58489d295f16db9b29d38f72c6fa49366499",
+      "batches": [
+        "D7",
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A104",
+      "path": "backend/src/models/TrainingSession.js",
+      "start": 63,
+      "end": 75,
+      "symbol": "timestamps / user+updatedAt indexes",
+      "sha256": "3291f3f3b22858dc0e4aac66d7d40914f54836411f215b124cf0a7972e9359c9",
+      "batches": [
+        "D7",
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A105",
+      "path": "backend/src/models/AngleTest.js",
+      "start": 3,
+      "end": 24,
+      "symbol": "AngleTest business fields / timestamps / indexes",
+      "sha256": "23195af04b0b3160718c007d4da4300b9c55ff51b827f02e1ae101ecf1a709e9",
+      "batches": [
+        "D7",
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A106",
+      "path": "CuePhys/Data/Services/BackendSyncService.swift",
+      "start": 110,
+      "end": 151,
+      "symbol": "TrainingSessionDTO.init(from:)",
+      "sha256": "6bfa8b6b911bb53678ef7b5d1a45be924d599fdc2cd1602c24d9c02582e56d5d",
+      "batches": [
+        "D7",
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A107",
+      "path": "CuePhys/Data/Services/BackendSyncService.swift",
+      "start": 181,
+      "end": 205,
+      "symbol": "AngleTestDTO / init(from:)",
+      "sha256": "6bfa8b6b911bb53678ef7b5d1a45be924d599fdc2cd1602c24d9c02582e56d5d",
+      "batches": [
+        "D7",
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A108",
+      "path": "CuePhys/Data/Services/BackendSyncService.swift",
+      "start": 332,
+      "end": 352,
+      "symbol": "uploadSession / restore metadata contract",
+      "sha256": "6bfa8b6b911bb53678ef7b5d1a45be924d599fdc2cd1602c24d9c02582e56d5d",
+      "batches": [
+        "D7",
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A109",
+      "path": "CuePhys/Data/Services/SyncRestoreService.swift",
+      "start": 6,
+      "end": 26,
+      "symbol": "SyncedRecord transport updatedAt",
+      "sha256": "3a90642a17f1c38a32d5902a6e0cccb0429e0636a3c5eb563d0fc3467e8ae315",
+      "batches": [
+        "D7",
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A110",
+      "path": "CuePhys/Data/Services/SyncRestoreService.swift",
+      "start": 190,
+      "end": 211,
+      "symbol": "observeDates / advanceAnchor",
+      "sha256": "3a90642a17f1c38a32d5902a6e0cccb0429e0636a3c5eb563d0fc3467e8ae315",
+      "batches": [
+        "D7",
+        "D8"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A111",
+      "path": "CuePhys/Features/MultiBallPractice/MultiBallBank.swift",
+      "start": 92,
+      "end": 130,
+      "symbol": "MultiBallBank.draw",
+      "sha256": "a7f54625ec7cf2944d7eb95e340ea2e7bec822a9d160ec223f031987cf121bdd",
+      "batches": [
+        "D4",
+        "CR4"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A112",
+      "path": "CuePhys/Core/Training/TrainingBankStore.swift",
+      "start": 6,
+      "end": 35,
+      "symbol": "TrainingBankStore.load",
+      "sha256": "206ea1be7e38e8877b4707ba56052491b6d1f467385b48d14586f92e3ca837f0",
+      "batches": [
+        "D4",
+        "CR4"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A113",
+      "path": "CuePhys/Features/SpatialPractice/SpatialPracticeArchive.swift",
+      "start": 79,
+      "end": 112,
+      "symbol": "SpatialPracticeArchive.begin",
+      "sha256": "8eaab548bb801627246e09cccbbbaa9c8b0c10e80f7eb814c5b4e007ae7100ab",
+      "batches": [
+        "D3"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A114",
+      "path": "CuePhys/Features/AccuracyPractice/AccuracyPracticeViewModel.swift",
+      "start": 685,
+      "end": 707,
+      "symbol": "next",
+      "sha256": "7537b19c052f769564c89f72f1c86819b9face2f1175f66bb196e7848bb1c4c2",
+      "batches": [
+        "D6"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    },
+    {
+      "id": "A115",
+      "path": "CuePhys/Features/AccuracyPractice/AccuracyPracticeViewModel.swift",
+      "start": 778,
+      "end": 800,
+      "symbol": "scheduleDraftSave/usesCurrentBank",
+      "sha256": "7537b19c052f769564c89f72f1c86819b9face2f1175f66bb196e7848bb1c4c2",
+      "batches": [
+        "D6",
+        "CR4"
+      ],
+      "reviewed_at": "2026-12-09",
+      "status": "read_static"
+    }
+  ],
+  "validation": {
+    "date": "2026-12-09",
+    "anchor_entries": 115,
+    "unique_files": 55,
+    "all_anchors_sha_match_worktree_and_main": true,
+    "source_sha_matches_manifest": true,
+    "test_source_sha_matches_baseline": true,
+    "test_sources_outside_production_manifest": [
+      "CuePhysTests/CustomFormationSyncTests.swift",
+      "CuePhysTests/ShareCardImageRendererTests.swift"
+    ],
+    "all_line_ranges_valid": true,
+    "markdown_anchor_index_matches": true,
+    "D_batches": 11,
+    "separate_S1_batches": 1,
+    "E03_models_mapped": 14,
+    "full_source_manifest_checked": 582,
+    "full_source_sha_mismatches": 0,
+    "old_E03_artifact_sha_unchanged": true,
+    "tracked_git_diff_paths": [],
+    "builds": 0,
+    "tests_executed": 0,
+    "runtime_validated": 0,
+    "devices_or_simulators": 0,
+    "database_or_service_access": 0,
+    "only_written_paths": [
+      "tasks/performance-audit-20261209/planning/P3-DATA-DRAFT.md",
+      "tasks/performance-audit-20261209/planning/P3-ANCHORS.json"
+    ]
+  },
+  "batch_status": {
+    "D1": "实施候选",
+    "D2": "实施候选",
+    "D3": "仅条件研究/证明",
+    "D4": "实施候选",
+    "D5": "实施候选",
+    "D6": "仅条件研究/证明",
+    "D7": "依赖状态等价用例的实施候选",
+    "D8": "依赖字节/游标合同的实施候选",
+    "D9": "实施候选",
+    "D10": "无损复用可实施候选；后台化须证明",
+    "D11": "计价减工可实施候选；重资源释放须布局证明",
+    "S1": "独立附录候选，主控纳入共享资源排期"
+  }
+}

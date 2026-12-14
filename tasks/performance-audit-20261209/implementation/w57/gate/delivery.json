@@ -1,0 +1,39 @@
+{
+ "press": {
+  "input": "943fc3707e23a7e2ff1da052b63925bacdf24e32fcd514ee95188747c4563aa4",
+  "rows": [
+   {
+    "mode": 1,
+    "pid": 882,
+    "firstEnd": 9.091,
+    "secondSent": 19.1255,
+    "secondReceived": 21.8219,
+    "secondHandled": 2.3222,
+    "wait": 2.6964,
+    "firstTableEnd": 35.72175,
+    "roots": []
+   },
+   {
+    "mode": 0,
+    "pid": 882,
+    "firstEnd": 8.1397,
+    "secondSent": 17.5143,
+    "secondReceived": 40.65,
+    "secondHandled": 1.5361,
+    "wait": 23.1357,
+    "firstTableEnd": 47.44821,
+    "roots": [
+     {
+      "cmd": 319162737,
+      "thread": "Main Thread (0x2074a) (球迹 W57 起手, pid: 882)",
+      "start": 39.9349,
+      "end": 40.122,
+      "duration": 0.1871,
+      "gpuLast": 47.7749,
+      "toCallback": 0.528
+     }
+    ]
+   }
+  ]
+ }
+}

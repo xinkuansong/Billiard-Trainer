@@ -1,0 +1,3304 @@
+{
+ "summary": {
+  "roots": {
+   "1": 9,
+   "2": 8,
+   "3": 7
+  },
+  "regular": {
+   "n": 44,
+   "segments": {
+    "3": 25,
+    "39": 6,
+    "35": 13
+   },
+   "lateGoal": 0,
+   "completeAfterGoal": 4,
+   "completeAfterVsync": 0,
+   "endAfterGoal": 3,
+   "overlapAbove4ms": 5,
+   "medians": {
+    "generation": -16.096,
+    "tableEnd": -17.066,
+    "target": -2.189,
+    "queue": -15.385,
+    "completeAll": -14.938,
+    "fragSum": 0.783,
+    "overlap": 0.0,
+    "rootAge": 71.092
+   }
+  },
+  "long": {
+   "n": 17,
+   "segments": {
+    "39": 6,
+    "35": 10,
+    "3": 1
+   },
+   "lateGoal": 3,
+   "completeAfterGoal": 14,
+   "completeAfterVsync": 12,
+   "endAfterGoal": 14,
+   "overlapAbove4ms": 16,
+   "medians": {
+    "generation": -15.935,
+    "tableEnd": -15.399,
+    "target": -2.189,
+    "queue": -11.149,
+    "completeAll": 0.339,
+    "fragSum": 8.552,
+    "overlap": 8.552,
+    "rootAge": 24.948
+   }
+  },
+  "late": {
+   "n": 3,
+   "segments": {
+    "39": 1,
+    "35": 1,
+    "3": 1
+   },
+   "lateGoal": 3,
+   "completeAfterGoal": 0,
+   "completeAfterVsync": 2,
+   "endAfterGoal": 0,
+   "overlapAbove4ms": 2,
+   "medians": {
+    "generation": -16.08,
+    "tableEnd": -13.951,
+    "target": 14.476,
+    "queue": -12.979,
+    "completeAll": 0.339,
+    "fragSum": 10.009,
+    "overlap": 10.009,
+    "rootAge": 23.618
+   }
+  },
+  "early": {
+   "n": 14,
+   "segments": {
+    "39": 5,
+    "35": 9
+   },
+   "lateGoal": 0,
+   "completeAfterGoal": 14,
+   "completeAfterVsync": 10,
+   "endAfterGoal": 14,
+   "overlapAbove4ms": 14,
+   "medians": {
+    "generation": -15.908,
+    "tableEnd": -16.392,
+    "target": -2.189,
+    "queue": -9.423,
+    "completeAll": 0.404,
+    "fragSum": 8.019,
+    "overlap": 8.019,
+    "rootAge": 26.444
+   }
+  }
+ },
+ "rows": [
+  {
+   "n": 1,
+   "idx": 1,
+   "kind": "first1",
+   "table": 1345904268,
+   "surface": 445,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1648393
+   ],
+   "matched": [
+    1648393
+   ],
+   "generation": 18.673,
+   "queue": 20.21933,
+   "target": 32.35183,
+   "actual": 67.86446,
+   "tableEnd": 50.874,
+   "tableComplete": 51.14083,
+   "nextStart": 15.94167,
+   "nextEnd": 75.37721,
+   "nextComplete": 76.01887,
+   "passes": 3,
+   "overlap": 2.8008,
+   "rootCommand": 1345904122,
+   "rootAge": 989.9921,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": 20.50096,
+   "composite": 20.50096,
+   "sourceRead": 51.02433,
+   "overlayEnd": 54.84479,
+   "overlayComplete": 55.19075,
+   "completeAll": 55.19075,
+   "compositorGap": [
+    21.85804,
+    51.02433
+   ],
+   "nextLongest": [
+    50.874,
+    74.82779
+   ],
+   "fragSum": 4.0776
+  },
+  {
+   "n": 1,
+   "idx": 2,
+   "kind": "first2",
+   "table": 1345904274,
+   "surface": 441,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1648399,
+    1648449
+   ],
+   "matched": [
+    1648449
+   ],
+   "generation": 70.08171,
+   "queue": 74.94217,
+   "target": 82.34788,
+   "actual": 101.19521,
+   "tableEnd": 75.37721,
+   "tableComplete": 76.01887,
+   "nextStart": 71.15529,
+   "nextEnd": 95.54617,
+   "nextComplete": 95.82008,
+   "passes": 39,
+   "overlap": 9.453,
+   "rootCommand": 1345904279,
+   "rootAge": 39.722,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": 73.89912,
+   "composite": 76.81483,
+   "sourceRead": 89.06937,
+   "overlayEnd": 90.14204,
+   "overlayComplete": 91.30579,
+   "completeAll": 91.30579,
+   "compositorGap": [
+    76.86342,
+    77.71592
+   ],
+   "nextLongest": [
+    75.433,
+    94.46221
+   ],
+   "fragSum": 10.321
+  },
+  {
+   "n": 1,
+   "idx": 3,
+   "kind": "first3",
+   "table": 1345904283,
+   "surface": 448,
+   "plane": 13,
+   "extra": null,
+   "cmds": [
+    1648459,
+    1648509
+   ],
+   "matched": [
+    1648509
+   ],
+   "generation": 85.77346,
+   "queue": 89.82771,
+   "target": 115.67821,
+   "actual": 117.86058,
+   "tableEnd": 95.54617,
+   "tableComplete": 95.82008,
+   "nextStart": 103.54471,
+   "nextEnd": 123.605,
+   "nextComplete": 123.84683,
+   "passes": 39,
+   "overlap": 0.0,
+   "rootCommand": 1345904279,
+   "rootAge": 54.6076,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": 88.507,
+   "composite": 91.03054,
+   "sourceRead": 96.05496,
+   "overlayEnd": 96.10671,
+   "overlayComplete": 96.41842,
+   "completeAll": 96.41842,
+   "compositorGap": [
+    94.39558,
+    94.49887
+   ],
+   "nextLongest": [
+    105.07879,
+    123.23567
+   ],
+   "fragSum": 4.6151
+  },
+  {
+   "n": 1,
+   "idx": 6,
+   "kind": "regular",
+   "table": 1345904304,
+   "surface": 448,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1648639
+   ],
+   "matched": [
+    1648639
+   ],
+   "generation": -15.78546,
+   "queue": -14.51992,
+   "target": -2.18221,
+   "actual": 0.0,
+   "tableEnd": -13.43583,
+   "tableComplete": -13.22754,
+   "nextStart": -15.48346,
+   "nextEnd": 3.13533,
+   "nextComplete": 3.3765,
+   "passes": 3,
+   "overlap": 1.0974,
+   "rootCommand": 1345904289,
+   "rootAge": 69.9314,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -13.77325,
+   "composite": -13.77325,
+   "sourceRead": -13.32638,
+   "overlayEnd": -11.98058,
+   "overlayComplete": -11.67558,
+   "completeAll": -11.67558,
+   "compositorGap": [
+    -13.73004,
+    -13.32638
+   ],
+   "nextLongest": [
+    -13.43583,
+    2.48687
+   ],
+   "fragSum": 1.1086
+  },
+  {
+   "n": 1,
+   "idx": 7,
+   "kind": "regular",
+   "table": 1345904309,
+   "surface": 445,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1648645
+   ],
+   "matched": [
+    1648645
+   ],
+   "generation": -16.01729,
+   "queue": -15.31896,
+   "target": -2.18171,
+   "actual": 0.0,
+   "tableEnd": -13.53008,
+   "tableComplete": -13.28892,
+   "nextStart": -14.07425,
+   "nextEnd": 2.8785,
+   "nextComplete": 3.06208,
+   "passes": 3,
+   "overlap": 0.9273,
+   "rootCommand": 1345904289,
+   "rootAge": 85.7978,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -15.54646,
+   "composite": -15.54646,
+   "sourceRead": -12.49379,
+   "overlayEnd": -11.19729,
+   "overlayComplete": -11.03467,
+   "completeAll": -11.03467,
+   "compositorGap": [
+    -15.4125,
+    -12.49379
+   ],
+   "nextLongest": [
+    -12.51725,
+    2.25171
+   ],
+   "fragSum": 0.9735
+  },
+  {
+   "n": 1,
+   "idx": 8,
+   "kind": "long",
+   "table": 1345904318,
+   "surface": 441,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1648651,
+    1648701
+   ],
+   "matched": [
+    1648701
+   ],
+   "generation": -15.96029,
+   "queue": -10.89038,
+   "target": -2.18229,
+   "actual": 16.66542,
+   "tableEnd": -13.78683,
+   "tableComplete": -13.60325,
+   "nextStart": -15.11846,
+   "nextEnd": 0.57133,
+   "nextComplete": 0.73004,
+   "passes": 39,
+   "overlap": 8.7131,
+   "rootCommand": 1345904314,
+   "rootAge": 24.7243,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -12.44425,
+   "composite": -10.00267,
+   "sourceRead": 0.18167,
+   "overlayEnd": 0.25696,
+   "overlayComplete": 0.62225,
+   "completeAll": 0.62225,
+   "compositorGap": [
+    -6.44362,
+    -6.04713
+   ],
+   "nextLongest": [
+    -13.37042,
+    0.10171
+   ],
+   "fragSum": 8.7131
+  },
+  {
+   "n": 1,
+   "idx": 9,
+   "kind": "regular",
+   "table": 1345904328,
+   "surface": 448,
+   "plane": 13,
+   "extra": null,
+   "cmds": [
+    1648711,
+    1648761
+   ],
+   "matched": [
+    1648761
+   ],
+   "generation": -32.06696,
+   "queue": -28.59971,
+   "target": -2.18275,
+   "actual": 0.0,
+   "tableEnd": -32.75942,
+   "tableComplete": -32.60071,
+   "nextStart": -14.07342,
+   "nextEnd": 0.18904,
+   "nextComplete": 0.38025,
+   "passes": 39,
+   "overlap": 0.0,
+   "rootCommand": 1345904324,
+   "rootAge": 22.0877,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -29.35421,
+   "composite": -26.90367,
+   "sourceRead": -25.98479,
+   "overlayEnd": -25.71754,
+   "overlayComplete": -25.56308,
+   "completeAll": -25.56308,
+   "compositorGap": [
+    -28.01408,
+    -27.78921
+   ],
+   "nextLongest": [
+    -12.77292,
+    -0.24229
+   ],
+   "fragSum": 0.8412
+  },
+  {
+   "n": 1,
+   "idx": 10,
+   "kind": "long",
+   "table": 1345904334,
+   "surface": 445,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1648771,
+    1648821
+   ],
+   "matched": [
+    1648821
+   ],
+   "generation": -15.85092,
+   "queue": -5.85667,
+   "target": -2.1825,
+   "actual": 16.66542,
+   "tableEnd": -16.47633,
+   "tableComplete": -16.28513,
+   "nextStart": -14.93037,
+   "nextEnd": -0.08725,
+   "nextComplete": 0.12221,
+   "passes": 39,
+   "overlap": 5.6595,
+   "rootCommand": 1345904324,
+   "rootAge": 61.4961,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -8.81321,
+   "composite": -6.39804,
+   "sourceRead": -0.32038,
+   "overlayEnd": -0.24417,
+   "overlayComplete": 0.24763,
+   "completeAll": 0.24763,
+   "compositorGap": [
+    -3.08988,
+    -2.784
+   ],
+   "nextLongest": [
+    -13.67525,
+    -0.57221
+   ],
+   "fragSum": 5.6595
+  },
+  {
+   "n": 1,
+   "idx": 11,
+   "kind": "regular",
+   "table": 1345904340,
+   "surface": 441,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1648831,
+    1648881
+   ],
+   "matched": [
+    1648881
+   ],
+   "generation": -32.03804,
+   "queue": -28.00421,
+   "target": -2.18529,
+   "actual": 0.0,
+   "tableEnd": -33.42046,
+   "tableComplete": -33.211,
+   "nextStart": -14.73537,
+   "nextEnd": 1.26421,
+   "nextComplete": 1.44796,
+   "passes": 39,
+   "overlap": 0.0,
+   "rootCommand": 1345904324,
+   "rootAge": 72.6817,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -28.95933,
+   "composite": -27.14583,
+   "sourceRead": -26.26792,
+   "overlayEnd": -26.09533,
+   "overlayComplete": -25.94929,
+   "completeAll": -25.94929,
+   "compositorGap": [
+    -27.90996,
+    -27.729
+   ],
+   "nextLongest": [
+    -13.33571,
+    0.69029
+   ],
+   "fragSum": 0.7767
+  },
+  {
+   "n": 1,
+   "idx": 12,
+   "kind": "long",
+   "table": 1345904349,
+   "surface": 448,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1648891,
+    1648941
+   ],
+   "matched": [
+    1648941
+   ],
+   "generation": -15.73083,
+   "queue": -7.60146,
+   "target": -2.18258,
+   "actual": 16.66542,
+   "tableEnd": -15.39871,
+   "tableComplete": -15.21496,
+   "nextStart": -15.73929,
+   "nextEnd": 0.90429,
+   "nextComplete": 1.05438,
+   "passes": 39,
+   "overlap": 7.4863,
+   "rootCommand": 1345904345,
+   "rootAge": 27.9403,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -10.06188,
+   "composite": -8.09238,
+   "sourceRead": 0.41104,
+   "overlayEnd": 0.50987,
+   "overlayComplete": 0.75675,
+   "completeAll": 0.75675,
+   "compositorGap": [
+    -5.54521,
+    -5.16667
+   ],
+   "nextLongest": [
+    -14.3965,
+    0.44538
+   ],
+   "fragSum": 7.4863
+  },
+  {
+   "n": 1,
+   "idx": 13,
+   "kind": "regular",
+   "table": 1345904355,
+   "surface": 445,
+   "plane": 13,
+   "extra": null,
+   "cmds": [
+    1648951,
+    1649001
+   ],
+   "matched": [
+    1649001
+   ],
+   "generation": -32.03221,
+   "queue": -28.46283,
+   "target": -2.18271,
+   "actual": 0.0,
+   "tableEnd": -32.42646,
+   "tableComplete": -32.27638,
+   "nextStart": -14.30242,
+   "nextEnd": 2.07342,
+   "nextComplete": 2.14717,
+   "passes": 39,
+   "overlap": 0.0,
+   "rootCommand": 1345904345,
+   "rootAge": 40.4097,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -29.41229,
+   "composite": -27.44771,
+   "sourceRead": -26.48975,
+   "overlayEnd": -26.40029,
+   "overlayComplete": -26.27488,
+   "completeAll": -26.27488,
+   "compositorGap": [
+    -27.12471,
+    -26.90254
+   ],
+   "nextLongest": [
+    -13.00496,
+    1.43296
+   ],
+   "fragSum": 0.7436
+  },
+  {
+   "n": 1,
+   "idx": 14,
+   "kind": "regular",
+   "table": 1345904361,
+   "surface": 441,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1649011
+   ],
+   "matched": [
+    1649011
+   ],
+   "generation": -16.02504,
+   "queue": -14.91317,
+   "target": -2.18262,
+   "actual": 0.0,
+   "tableEnd": -14.592,
+   "tableComplete": -14.51825,
+   "nextStart": -15.87675,
+   "nextEnd": 0.54125,
+   "nextComplete": 0.68104,
+   "passes": 3,
+   "overlap": 1.4292,
+   "rootCommand": 1345904345,
+   "rootAge": 70.6248,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -14.30621,
+   "composite": -14.30621,
+   "sourceRead": -13.83996,
+   "overlayEnd": -12.21083,
+   "overlayComplete": -12.01133,
+   "completeAll": -12.01133,
+   "compositorGap": [
+    -13.51617,
+    -12.95442
+   ],
+   "nextLongest": [
+    -14.26062,
+    0.15358
+   ],
+   "fragSum": 1.4292
+  },
+  {
+   "n": 1,
+   "idx": 15,
+   "kind": "regular",
+   "table": 1345904367,
+   "surface": 448,
+   "plane": 13,
+   "extra": null,
+   "cmds": [
+    1649017
+   ],
+   "matched": [
+    1649017
+   ],
+   "generation": -16.00942,
+   "queue": -15.42883,
+   "target": -2.18262,
+   "actual": 0.0,
+   "tableEnd": -16.12408,
+   "tableComplete": -15.98429,
+   "nextStart": -14.59788,
+   "nextEnd": -0.03837,
+   "nextComplete": 0.13821,
+   "passes": 3,
+   "overlap": 0.0,
+   "rootCommand": 1345904345,
+   "rootAge": 86.7745,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -15.65333,
+   "composite": -15.65333,
+   "sourceRead": -15.57217,
+   "overlayEnd": -15.39183,
+   "overlayComplete": -15.31621,
+   "completeAll": -15.31621,
+   "compositorGap": [
+    -15.56842,
+    -15.43587
+   ],
+   "nextLongest": [
+    -13.33254,
+    -0.34471
+   ],
+   "fragSum": 0.0148
+  },
+  {
+   "n": 1,
+   "idx": 16,
+   "kind": "long",
+   "table": 1345904377,
+   "surface": 445,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1649023,
+    1649073
+   ],
+   "matched": [
+    1649073
+   ],
+   "generation": -15.93883,
+   "queue": -12.49008,
+   "target": -2.18275,
+   "actual": 16.66533,
+   "tableEnd": -16.70383,
+   "tableComplete": -16.52725,
+   "nextStart": -15.49304,
+   "nextEnd": -0.32946,
+   "nextComplete": -0.16342,
+   "passes": 39,
+   "overlap": 9.4433,
+   "rootCommand": 1345904373,
+   "rootAge": 23.8179,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -13.54229,
+   "composite": -12.00725,
+   "sourceRead": -0.88721,
+   "overlayEnd": -0.74721,
+   "overlayComplete": -0.59971,
+   "completeAll": -0.59971,
+   "compositorGap": [
+    -4.86813,
+    -4.65325
+   ],
+   "nextLongest": [
+    -14.25425,
+    -0.68212
+   ],
+   "fragSum": 9.4433
+  },
+  {
+   "n": 1,
+   "idx": 17,
+   "kind": "regular",
+   "table": 1345904383,
+   "surface": 441,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1649083,
+    1649133
+   ],
+   "matched": [
+    1649133
+   ],
+   "generation": -32.17488,
+   "queue": -28.84196,
+   "target": -2.18308,
+   "actual": 0.0,
+   "tableEnd": -33.66013,
+   "tableComplete": -33.49408,
+   "nextStart": -14.85425,
+   "nextEnd": 2.71483,
+   "nextComplete": 3.11642,
+   "passes": 39,
+   "overlap": 0.0,
+   "rootCommand": 1345904373,
+   "rootAge": 40.7967,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -29.70692,
+   "composite": -27.97971,
+   "sourceRead": -27.01875,
+   "overlayEnd": -26.93542,
+   "overlayComplete": -26.72333,
+   "completeAll": -26.72333,
+   "compositorGap": [
+    -28.54675,
+    -28.37467
+   ],
+   "nextLongest": [
+    -13.46242,
+    2.05
+   ],
+   "fragSum": 0.7742
+  },
+  {
+   "n": 1,
+   "idx": 18,
+   "kind": "long",
+   "table": 1345904397,
+   "surface": 448,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1649203,
+    1649253
+   ],
+   "matched": [
+    1649253
+   ],
+   "generation": -16.07971,
+   "queue": -12.72167,
+   "target": 14.48208,
+   "actual": 16.66721,
+   "tableEnd": -13.95063,
+   "tableComplete": -13.54904,
+   "nextStart": -15.49137,
+   "nextEnd": 1.586,
+   "nextComplete": 1.72208,
+   "passes": 39,
+   "overlap": 11.243,
+   "rootCommand": 1345904393,
+   "rootAge": 23.6182,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -13.77463,
+   "composite": -12.18904,
+   "sourceRead": 1.06367,
+   "overlayEnd": 1.15992,
+   "overlayComplete": 1.39633,
+   "completeAll": 1.39633,
+   "compositorGap": [
+    0.28446,
+    0.58517
+   ],
+   "nextLongest": [
+    -13.77821,
+    1.22479
+   ],
+   "fragSum": 11.243
+  },
+  {
+   "n": 1,
+   "idx": 19,
+   "kind": "regular",
+   "table": 1345904403,
+   "surface": 445,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1649263,
+    1649313
+   ],
+   "matched": [
+    1649313
+   ],
+   "generation": -32.81575,
+   "queue": -28.47312,
+   "target": -2.18329,
+   "actual": 0.0,
+   "tableEnd": -31.74471,
+   "tableComplete": -31.60862,
+   "nextStart": -14.96942,
+   "nextEnd": 1.59787,
+   "nextComplete": 1.7685,
+   "passes": 39,
+   "overlap": 0.0,
+   "rootCommand": 1345904393,
+   "rootAge": 41.1974,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -29.48271,
+   "composite": -27.65179,
+   "sourceRead": -26.66929,
+   "overlayEnd": -26.58296,
+   "overlayComplete": -26.50525,
+   "completeAll": -26.50525,
+   "compositorGap": [
+    -28.29121,
+    -28.12092
+   ],
+   "nextLongest": [
+    -13.49437,
+    1.11646
+   ],
+   "fragSum": 0.7861
+  },
+  {
+   "n": 1,
+   "idx": 20,
+   "kind": "regular",
+   "table": 1345904409,
+   "surface": 441,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1649323
+   ],
+   "matched": [
+    1649323
+   ],
+   "generation": -15.98271,
+   "queue": -14.70058,
+   "target": -2.18292,
+   "actual": 0.0,
+   "tableEnd": -15.06754,
+   "tableComplete": -14.89692,
+   "nextStart": -15.33221,
+   "nextEnd": 1.23454,
+   "nextComplete": 1.39204,
+   "passes": 3,
+   "overlap": 1.2931,
+   "rootCommand": 1345904393,
+   "rootAge": 71.6354,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -13.80454,
+   "composite": -13.80454,
+   "sourceRead": -13.22892,
+   "overlayEnd": -11.85167,
+   "overlayComplete": -11.63496,
+   "completeAll": -11.63496,
+   "compositorGap": [
+    -12.83221,
+    -12.23496
+   ],
+   "nextLongest": [
+    -13.79471,
+    0.81367
+   ],
+   "fragSum": 1.2931
+  },
+  {
+   "n": 1,
+   "idx": 21,
+   "kind": "regular",
+   "table": 1345904415,
+   "surface": 448,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1649329
+   ],
+   "matched": [
+    1649329
+   ],
+   "generation": -16.14283,
+   "queue": -15.48604,
+   "target": -2.18304,
+   "actual": 0.0,
+   "tableEnd": -15.43079,
+   "tableComplete": -15.27329,
+   "nextStart": -15.57675,
+   "nextEnd": -0.286,
+   "nextComplete": -0.13283,
+   "passes": 3,
+   "overlap": 1.2362,
+   "rootCommand": 1345904393,
+   "rootAge": 87.5152,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -15.74863,
+   "composite": -15.74863,
+   "sourceRead": -14.25812,
+   "overlayEnd": -12.70642,
+   "overlayComplete": -12.52933,
+   "completeAll": -12.52933,
+   "compositorGap": [
+    -15.69158,
+    -14.25812
+   ],
+   "nextLongest": [
+    -14.27867,
+    -0.58958
+   ],
+   "fragSum": 1.2477
+  },
+  {
+   "n": 1,
+   "idx": 22,
+   "kind": "regular",
+   "table": 1345904421,
+   "surface": 445,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1649335
+   ],
+   "matched": [
+    1649335
+   ],
+   "generation": -16.14025,
+   "queue": -15.67492,
+   "target": -2.18312,
+   "actual": 0.0,
+   "tableEnd": -16.95142,
+   "tableComplete": -16.79825,
+   "nextStart": -15.45042,
+   "nextEnd": -1.29175,
+   "nextComplete": -1.11879,
+   "passes": 3,
+   "overlap": 0.0,
+   "rootCommand": 1345904393,
+   "rootAge": 103.9918,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -15.68417,
+   "composite": -15.68417,
+   "sourceRead": -15.60221,
+   "overlayEnd": -15.50358,
+   "overlayComplete": -15.2465,
+   "completeAll": -15.2465,
+   "compositorGap": [
+    -15.59829,
+    -15.509
+   ],
+   "nextLongest": [
+    -14.22004,
+    -1.63146
+   ],
+   "fragSum": 0.0147
+  },
+  {
+   "n": 1,
+   "idx": 23,
+   "kind": "regular",
+   "table": 1345904426,
+   "surface": 441,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1649341
+   ],
+   "matched": [
+    1649341
+   ],
+   "generation": -16.24012,
+   "queue": -15.66796,
+   "target": -2.18317,
+   "actual": 0.0,
+   "tableEnd": -17.95713,
+   "tableComplete": -17.78417,
+   "nextStart": -15.14654,
+   "nextEnd": -0.95571,
+   "nextComplete": -0.76867,
+   "passes": 3,
+   "overlap": 0.0,
+   "rootCommand": 1345904393,
+   "rootAge": 120.6641,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -15.62796,
+   "composite": -15.62796,
+   "sourceRead": -15.54267,
+   "overlayEnd": -15.44454,
+   "overlayComplete": -15.32829,
+   "completeAll": -15.32829,
+   "compositorGap": [
+    -15.53892,
+    -15.45021
+   ],
+   "nextLongest": [
+    -13.91471,
+    -1.28758
+   ],
+   "fragSum": 0.015
+  },
+  {
+   "n": 1,
+   "idx": 24,
+   "kind": "long",
+   "table": 1345904436,
+   "surface": 448,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1649347,
+    1649397
+   ],
+   "matched": [
+    1649397
+   ],
+   "generation": -16.00983,
+   "queue": -11.18092,
+   "target": -2.18317,
+   "actual": 16.66542,
+   "tableEnd": -17.62108,
+   "tableComplete": -17.43404,
+   "nextStart": -15.39588,
+   "nextEnd": -0.47967,
+   "nextComplete": -0.33921,
+   "passes": 39,
+   "overlap": 8.5517,
+   "rootCommand": 1345904432,
+   "rootAge": 24.948,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -12.83396,
+   "composite": -11.17325,
+   "sourceRead": -1.036,
+   "overlayEnd": -0.88971,
+   "overlayComplete": -0.72496,
+   "completeAll": -0.72496,
+   "compositorGap": [
+    -2.57042,
+    -2.28233
+   ],
+   "nextLongest": [
+    -14.16183,
+    -0.81758
+   ],
+   "fragSum": 8.5517
+  },
+  {
+   "n": 1,
+   "idx": 25,
+   "kind": "regular",
+   "table": 1345904447,
+   "surface": 445,
+   "plane": 13,
+   "extra": null,
+   "cmds": [
+    1649407,
+    1649457
+   ],
+   "matched": [
+    1649457
+   ],
+   "generation": -31.98588,
+   "queue": -28.60513,
+   "target": -2.18733,
+   "actual": 0.0,
+   "tableEnd": -33.81417,
+   "tableComplete": -33.67371,
+   "nextStart": -15.29267,
+   "nextEnd": 0.65938,
+   "nextComplete": 0.82962,
+   "passes": 39,
+   "overlap": 0.0,
+   "rootCommand": 1345904442,
+   "rootAge": 24.192,
+   "rootsThisWindow": 9,
+   "owner": "backboardd (72)",
+   "firstGPU": -29.40012,
+   "composite": -27.65129,
+   "sourceRead": -26.74646,
+   "overlayEnd": -26.56146,
+   "overlayComplete": -26.43279,
+   "completeAll": -26.43279,
+   "compositorGap": [
+    -28.21021,
+    -28.037
+   ],
+   "nextLongest": [
+    -14.07667,
+    0.29904
+   ],
+   "fragSum": 0.7565
+  },
+  {
+   "n": 2,
+   "idx": 1,
+   "kind": "first1",
+   "table": 1345904772,
+   "surface": 445,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1650635,
+    1650686
+   ],
+   "matched": [
+    1650635
+   ],
+   "generation": 11.74796,
+   "queue": 22.6165,
+   "target": 25.61154,
+   "actual": 44.46529,
+   "tableEnd": 29.83912,
+   "tableComplete": 30.14292,
+   "nextStart": 24.20521,
+   "nextEnd": 48.46825,
+   "nextComplete": 48.66571,
+   "passes": 35,
+   "overlap": 1.9336,
+   "rootCommand": 1345904768,
+   "rootAge": 77.6895,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": 20.70433,
+   "composite": 20.70433,
+   "sourceRead": 29.9875,
+   "overlayEnd": 30.78904,
+   "overlayComplete": 30.96296,
+   "completeAll": 32.37425,
+   "compositorGap": [
+    29.32862,
+    29.9875
+   ],
+   "nextLongest": [
+    29.89367,
+    47.90275
+   ],
+   "fragSum": 8.1314
+  },
+  {
+   "n": 2,
+   "idx": 2,
+   "kind": "first2",
+   "table": 1345904783,
+   "surface": 441,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1650689,
+    1650740
+   ],
+   "matched": [
+    1650689
+   ],
+   "generation": 29.55654,
+   "queue": 36.4505,
+   "target": 58.94196,
+   "actual": 61.13067,
+   "tableEnd": 48.46825,
+   "tableComplete": 48.66571,
+   "nextStart": 46.89358,
+   "nextEnd": 64.82975,
+   "nextComplete": 64.98358,
+   "passes": 35,
+   "overlap": 1.3279,
+   "rootCommand": 1345904778,
+   "rootAge": 15.0457,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": 35.42175,
+   "composite": 35.42175,
+   "sourceRead": 48.778,
+   "overlayEnd": 49.55558,
+   "overlayComplete": 50.43883,
+   "completeAll": 51.03246,
+   "compositorGap": [
+    46.91404,
+    48.778
+   ],
+   "nextLongest": [
+    48.68212,
+    64.05754
+   ],
+   "fragSum": 9.8973
+  },
+  {
+   "n": 2,
+   "idx": 3,
+   "kind": "first3",
+   "table": 1345904788,
+   "surface": 448,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1650792,
+    1650843
+   ],
+   "matched": [
+    1650792
+   ],
+   "generation": 61.88283,
+   "queue": 68.52004,
+   "target": 92.27263,
+   "actual": 94.46138,
+   "tableEnd": 64.82975,
+   "tableComplete": 64.98358,
+   "nextStart": 62.6045,
+   "nextEnd": 79.80908,
+   "nextComplete": 80.23242,
+   "passes": 35,
+   "overlap": 8.8185,
+   "rootCommand": 1345904778,
+   "rootAge": 47.1152,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": 67.03271,
+   "composite": 67.03271,
+   "sourceRead": 79.21425,
+   "overlayEnd": 79.26171,
+   "overlayComplete": 79.738,
+   "completeAll": 79.87379,
+   "compositorGap": [
+    75.09929,
+    75.42183
+   ],
+   "nextLongest": [
+    65.33017,
+    79.34696
+   ],
+   "fragSum": 8.8185
+  },
+  {
+   "n": 2,
+   "idx": 7,
+   "kind": "regular",
+   "table": 1345904815,
+   "surface": 445,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1650962
+   ],
+   "matched": [
+    1650962
+   ],
+   "generation": -15.917,
+   "queue": -14.69467,
+   "target": -2.18863,
+   "actual": 0.0,
+   "tableEnd": -16.10546,
+   "tableComplete": -15.90525,
+   "nextStart": -15.50075,
+   "nextEnd": -0.00038,
+   "nextComplete": 0.19712,
+   "passes": 3,
+   "overlap": 1.312,
+   "rootCommand": 1345904805,
+   "rootAge": 64.7738,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -14.24308,
+   "composite": -14.24308,
+   "sourceRead": -13.77412,
+   "overlayEnd": -12.33025,
+   "overlayComplete": -12.05888,
+   "completeAll": -12.05888,
+   "compositorGap": [
+    -13.29712,
+    -12.85179
+   ],
+   "nextLongest": [
+    -14.23554,
+    -0.44733
+   ],
+   "fragSum": 1.312
+  },
+  {
+   "n": 2,
+   "idx": 8,
+   "kind": "regular",
+   "table": 1345904820,
+   "surface": 441,
+   "plane": 13,
+   "extra": null,
+   "cmds": [
+    1650968
+   ],
+   "matched": [
+    1650968
+   ],
+   "generation": -16.0605,
+   "queue": -15.34296,
+   "target": -2.18863,
+   "actual": 0.0,
+   "tableEnd": -16.66571,
+   "tableComplete": -16.46821,
+   "nextStart": -14.68404,
+   "nextEnd": 0.02088,
+   "nextComplete": 0.23196,
+   "passes": 3,
+   "overlap": 0.0,
+   "rootCommand": 1345904805,
+   "rootAge": 80.7908,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -15.28942,
+   "composite": -15.28942,
+   "sourceRead": -15.152,
+   "overlayEnd": -14.96567,
+   "overlayComplete": -14.70162,
+   "completeAll": -14.70162,
+   "compositorGap": [
+    -15.14692,
+    -14.97138
+   ],
+   "nextLongest": [
+    -13.26763,
+    -0.39475
+   ],
+   "fragSum": 0.017
+  },
+  {
+   "n": 2,
+   "idx": 9,
+   "kind": "long",
+   "table": 1345904829,
+   "surface": 448,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1650974,
+    1651025
+   ],
+   "matched": [
+    1650974
+   ],
+   "generation": -15.92146,
+   "queue": -11.14946,
+   "target": -2.18921,
+   "actual": 16.66483,
+   "tableEnd": -16.64504,
+   "tableComplete": -16.43396,
+   "nextStart": -13.98679,
+   "nextEnd": 1.465,
+   "nextComplete": 1.61367,
+   "passes": 35,
+   "overlap": 8.7059,
+   "rootCommand": 1345904825,
+   "rootAge": 24.3618,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -12.21029,
+   "composite": -12.21029,
+   "sourceRead": -0.25004,
+   "overlayEnd": -0.10512,
+   "overlayComplete": 0.35946,
+   "completeAll": 0.49583,
+   "compositorGap": [
+    -3.00617,
+    -2.6625
+   ],
+   "nextLongest": [
+    -12.48004,
+    0.96142
+   ],
+   "fragSum": 8.7059
+  },
+  {
+   "n": 2,
+   "idx": 10,
+   "kind": "regular",
+   "table": 1345904835,
+   "surface": 445,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1651028,
+    1651079
+   ],
+   "matched": [
+    1651028
+   ],
+   "generation": -32.04971,
+   "queue": -28.77996,
+   "target": -2.18904,
+   "actual": 0.0,
+   "tableEnd": -31.86517,
+   "tableComplete": -31.7165,
+   "nextStart": -14.22833,
+   "nextEnd": 2.81217,
+   "nextComplete": 3.02633,
+   "passes": 35,
+   "overlap": 0.0,
+   "rootCommand": 1345904825,
+   "rootAge": 40.0615,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -29.3825,
+   "composite": -29.3825,
+   "sourceRead": -25.27737,
+   "overlayEnd": -25.24108,
+   "overlayComplete": -25.00887,
+   "completeAll": -24.91904,
+   "compositorGap": [
+    -26.23658,
+    -25.58296
+   ],
+   "nextLongest": [
+    -12.67871,
+    2.27071
+   ],
+   "fragSum": 0.977
+  },
+  {
+   "n": 2,
+   "idx": 11,
+   "kind": "regular",
+   "table": 1345904841,
+   "surface": 441,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1651082
+   ],
+   "matched": [
+    1651082
+   ],
+   "generation": -15.84821,
+   "queue": -14.51863,
+   "target": -2.18879,
+   "actual": 0.0,
+   "tableEnd": -13.85325,
+   "tableComplete": -13.63908,
+   "nextStart": -15.58771,
+   "nextEnd": 1.21171,
+   "nextComplete": 1.50596,
+   "passes": 3,
+   "overlap": 1.1775,
+   "rootCommand": 1345904825,
+   "rootAge": 70.9882,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -13.89558,
+   "composite": -13.89558,
+   "sourceRead": -13.72392,
+   "overlayEnd": -12.33617,
+   "overlayComplete": -12.00975,
+   "completeAll": -12.00975,
+   "compositorGap": [
+    -13.28608,
+    -13.07583
+   ],
+   "nextLongest": [
+    -13.82087,
+    0.66354
+   ],
+   "fragSum": 1.1898
+  },
+  {
+   "n": 2,
+   "idx": 12,
+   "kind": "regular",
+   "table": 1345904847,
+   "surface": 448,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1651088
+   ],
+   "matched": [
+    1651088
+   ],
+   "generation": -16.00092,
+   "queue": -15.28175,
+   "target": -2.18883,
+   "actual": 0.0,
+   "tableEnd": -15.45367,
+   "tableComplete": -15.15942,
+   "nextStart": -15.10538,
+   "nextEnd": -0.1715,
+   "nextComplete": 0.14813,
+   "passes": 3,
+   "overlap": 0.0,
+   "rootCommand": 1345904825,
+   "rootAge": 86.8905,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -15.50479,
+   "composite": -15.50479,
+   "sourceRead": -15.33179,
+   "overlayEnd": -15.14146,
+   "overlayComplete": -14.87296,
+   "completeAll": -14.87296,
+   "compositorGap": [
+    -15.43421,
+    -15.33179
+   ],
+   "nextLongest": [
+    -13.84229,
+    -0.52771
+   ],
+   "fragSum": 0.0216
+  },
+  {
+   "n": 2,
+   "idx": 13,
+   "kind": "regular",
+   "table": 1345904853,
+   "surface": 445,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1651094
+   ],
+   "matched": [
+    1651094
+   ],
+   "generation": -16.08917,
+   "queue": -15.38054,
+   "target": -2.18887,
+   "actual": 0.0,
+   "tableEnd": -16.83687,
+   "tableComplete": -16.51725,
+   "nextStart": -14.60975,
+   "nextEnd": -0.48904,
+   "nextComplete": -0.30383,
+   "passes": 3,
+   "overlap": 0.0,
+   "rootCommand": 1345904825,
+   "rootAge": 103.4571,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -15.33142,
+   "composite": -15.33142,
+   "sourceRead": -15.19529,
+   "overlayEnd": -15.02983,
+   "overlayComplete": -14.86667,
+   "completeAll": -14.86667,
+   "compositorGap": [
+    -15.18671,
+    -15.03496
+   ],
+   "nextLongest": [
+    -13.33875,
+    -0.84592
+   ],
+   "fragSum": 0.0214
+  },
+  {
+   "n": 2,
+   "idx": 14,
+   "kind": "regular",
+   "table": 1345904859,
+   "surface": 441,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1651100
+   ],
+   "matched": [
+    1651100
+   ],
+   "generation": -15.70921,
+   "queue": -14.37692,
+   "target": -2.18892,
+   "actual": 0.0,
+   "tableEnd": -17.15438,
+   "tableComplete": -16.96917,
+   "nextStart": -15.17617,
+   "nextEnd": -0.81692,
+   "nextComplete": -0.62762,
+   "passes": 3,
+   "overlap": 1.1212,
+   "rootCommand": 1345904825,
+   "rootAge": 121.126,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -13.76475,
+   "composite": -13.76475,
+   "sourceRead": -13.36667,
+   "overlayEnd": -12.15212,
+   "overlayComplete": -11.97783,
+   "completeAll": -11.97783,
+   "compositorGap": [
+    -13.04825,
+    -12.6285
+   ],
+   "nextLongest": [
+    -13.75417,
+    -1.25679
+   ],
+   "fragSum": 1.1212
+  },
+  {
+   "n": 2,
+   "idx": 15,
+   "kind": "regular",
+   "table": 1345904865,
+   "surface": 448,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1651106
+   ],
+   "matched": [
+    1651106
+   ],
+   "generation": -16.01983,
+   "queue": -15.34433,
+   "target": -2.18892,
+   "actual": 0.0,
+   "tableEnd": -17.48229,
+   "tableComplete": -17.293,
+   "nextStart": -14.66858,
+   "nextEnd": -0.68137,
+   "nextComplete": -0.5025,
+   "passes": 3,
+   "overlap": 0.0,
+   "rootCommand": 1345904825,
+   "rootAge": 136.824,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -15.26171,
+   "composite": -15.26171,
+   "sourceRead": -15.15192,
+   "overlayEnd": -15.00242,
+   "overlayComplete": -14.85567,
+   "completeAll": -14.85567,
+   "compositorGap": [
+    -15.14721,
+    -15.00817
+   ],
+   "nextLongest": [
+    -13.45629,
+    -0.99971
+   ],
+   "fragSum": 0.0161
+  },
+  {
+   "n": 2,
+   "idx": 16,
+   "kind": "long",
+   "table": 1345904871,
+   "surface": 445,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1651112,
+    1651163
+   ],
+   "matched": [
+    1651112
+   ],
+   "generation": -15.45533,
+   "queue": -7.95567,
+   "target": -2.18896,
+   "actual": 16.66538,
+   "tableEnd": -17.34675,
+   "tableComplete": -17.16787,
+   "nextStart": -15.44096,
+   "nextEnd": -0.82967,
+   "nextComplete": -0.73638,
+   "passes": 35,
+   "overlap": 5.6057,
+   "rootCommand": 1345904875,
+   "rootAge": 23.7526,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -9.47296,
+   "composite": -9.47296,
+   "sourceRead": -1.21437,
+   "overlayEnd": -1.18742,
+   "overlayComplete": -0.90208,
+   "completeAll": -0.64317,
+   "compositorGap": [
+    -1.97837,
+    -1.70825
+   ],
+   "nextLongest": [
+    -14.19775,
+    -1.13779
+   ],
+   "fragSum": 5.6057
+  },
+  {
+   "n": 2,
+   "idx": 17,
+   "kind": "regular",
+   "table": 1345904885,
+   "surface": 441,
+   "plane": 13,
+   "extra": null,
+   "cmds": [
+    1651166,
+    1651217
+   ],
+   "matched": [
+    1651166
+   ],
+   "generation": -32.02954,
+   "queue": -28.82579,
+   "target": -2.19083,
+   "actual": 0.0,
+   "tableEnd": -34.16188,
+   "tableComplete": -34.06858,
+   "nextStart": -14.93917,
+   "nextEnd": 1.37692,
+   "nextComplete": 1.48917,
+   "passes": 35,
+   "overlap": 0.0,
+   "rootCommand": 1345904881,
+   "rootAge": 23.6508,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -29.29275,
+   "composite": -29.29275,
+   "sourceRead": -26.95258,
+   "overlayEnd": -26.93275,
+   "overlayComplete": -26.74883,
+   "completeAll": -26.67067,
+   "compositorGap": [
+    -28.4055,
+    -28.25117
+   ],
+   "nextLongest": [
+    -13.68412,
+    0.82554
+   ],
+   "fragSum": 0.6789
+  },
+  {
+   "n": 2,
+   "idx": 18,
+   "kind": "long",
+   "table": 1345904895,
+   "surface": 448,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1651220,
+    1651271
+   ],
+   "matched": [
+    1651220
+   ],
+   "generation": -15.93533,
+   "queue": -7.41179,
+   "target": -2.19387,
+   "actual": 16.66067,
+   "tableEnd": -15.29171,
+   "tableComplete": -15.17946,
+   "nextStart": -15.85075,
+   "nextEnd": 0.85908,
+   "nextComplete": 0.99833,
+   "passes": 35,
+   "overlap": 7.0519,
+   "rootCommand": 1345904891,
+   "rootAge": 28.8297,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -9.35662,
+   "composite": -9.35662,
+   "sourceRead": 0.41133,
+   "overlayEnd": 0.47633,
+   "overlayComplete": 0.63758,
+   "completeAll": 0.91967,
+   "compositorGap": [
+    -0.43417,
+    -0.06675
+   ],
+   "nextLongest": [
+    -14.48971,
+    0.53629
+   ],
+   "fragSum": 7.0519
+  },
+  {
+   "n": 2,
+   "idx": 19,
+   "kind": "regular",
+   "table": 1345904901,
+   "surface": 445,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1651274,
+    1651325
+   ],
+   "matched": [
+    1651274
+   ],
+   "generation": -31.83767,
+   "queue": -28.18579,
+   "target": -2.19417,
+   "actual": 0.0,
+   "tableEnd": -32.47158,
+   "tableComplete": -32.33233,
+   "nextStart": -14.88825,
+   "nextEnd": 1.75146,
+   "nextComplete": 1.91571,
+   "passes": 35,
+   "overlap": 0.0,
+   "rootCommand": 1345904891,
+   "rootAge": 41.3863,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -28.63479,
+   "composite": -28.63479,
+   "sourceRead": -26.17517,
+   "overlayEnd": -26.15425,
+   "overlayComplete": -25.90546,
+   "completeAll": -25.77496,
+   "compositorGap": [
+    -27.75396,
+    -27.57754
+   ],
+   "nextLongest": [
+    -13.53396,
+    1.14912
+   ],
+   "fragSum": 0.751
+  },
+  {
+   "n": 2,
+   "idx": 20,
+   "kind": "regular",
+   "table": 1345904907,
+   "surface": 441,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1651328
+   ],
+   "matched": [
+    1651328
+   ],
+   "generation": -16.03017,
+   "queue": -14.96262,
+   "target": -2.18917,
+   "actual": 0.0,
+   "tableEnd": -14.90929,
+   "tableComplete": -14.74504,
+   "nextStart": -15.64517,
+   "nextEnd": 0.91538,
+   "nextComplete": 1.11642,
+   "passes": 3,
+   "overlap": 1.5267,
+   "rootCommand": 1345904891,
+   "rootAge": 71.2703,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -14.05225,
+   "composite": -14.05225,
+   "sourceRead": -13.60267,
+   "overlayEnd": -12.10325,
+   "overlayComplete": -11.90263,
+   "completeAll": -11.90263,
+   "compositorGap": [
+    -12.8675,
+    -12.50679
+   ],
+   "nextLongest": [
+    -14.04404,
+    0.55133
+   ],
+   "fragSum": 1.5267
+  },
+  {
+   "n": 2,
+   "idx": 21,
+   "kind": "regular",
+   "table": 1345904913,
+   "surface": 448,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1651334
+   ],
+   "matched": [
+    1651334
+   ],
+   "generation": -16.13246,
+   "queue": -15.47237,
+   "target": -2.189,
+   "actual": 0.0,
+   "tableEnd": -15.75,
+   "tableComplete": -15.54896,
+   "nextStart": -15.19446,
+   "nextEnd": 0.00117,
+   "nextComplete": 0.13275,
+   "passes": 3,
+   "overlap": 0.0,
+   "rootCommand": 1345904891,
+   "rootAge": 87.4259,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -15.691,
+   "composite": -15.691,
+   "sourceRead": -15.50558,
+   "overlayEnd": -15.36138,
+   "overlayComplete": -15.23488,
+   "completeAll": -15.23488,
+   "compositorGap": [
+    -15.64879,
+    -15.50558
+   ],
+   "nextLongest": [
+    -13.92104,
+    -0.317
+   ],
+   "fragSum": 0.0251
+  },
+  {
+   "n": 2,
+   "idx": 22,
+   "kind": "long",
+   "table": 1345904923,
+   "surface": 445,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1651340,
+    1651391
+   ],
+   "matched": [
+    1651340
+   ],
+   "generation": -16.09242,
+   "queue": -13.02175,
+   "target": -2.18925,
+   "actual": 16.66538,
+   "tableEnd": -16.66421,
+   "tableComplete": -16.53262,
+   "nextStart": -14.91021,
+   "nextEnd": -0.17858,
+   "nextComplete": -0.02567,
+   "passes": 35,
+   "overlap": 9.6174,
+   "rootCommand": 1345904919,
+   "rootAge": 23.2296,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -13.64808,
+   "composite": -13.64808,
+   "sourceRead": -1.75371,
+   "overlayEnd": -1.533,
+   "overlayComplete": -1.36437,
+   "completeAll": -1.16117,
+   "compositorGap": [
+    -4.02358,
+    -3.86238
+   ],
+   "nextLongest": [
+    -13.6435,
+    -0.49671
+   ],
+   "fragSum": 9.6174
+  },
+  {
+   "n": 2,
+   "idx": 23,
+   "kind": "regular",
+   "table": 1345904933,
+   "surface": 441,
+   "plane": 13,
+   "extra": null,
+   "cmds": [
+    1651394,
+    1651445
+   ],
+   "matched": [
+    1651394
+   ],
+   "generation": -32.11833,
+   "queue": -29.22708,
+   "target": -2.18967,
+   "actual": 0.0,
+   "tableEnd": -33.50933,
+   "tableComplete": -33.35642,
+   "nextStart": -14.76763,
+   "nextEnd": 1.46592,
+   "nextComplete": 1.64958,
+   "passes": 35,
+   "overlap": 0.0,
+   "rootCommand": 1345904929,
+   "rootAge": 23.7878,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -29.74046,
+   "composite": -29.74046,
+   "sourceRead": -27.20512,
+   "overlayEnd": -27.18417,
+   "overlayComplete": -26.946,
+   "completeAll": -26.82054,
+   "compositorGap": [
+    -27.60754,
+    -27.35742
+   ],
+   "nextLongest": [
+    -13.48212,
+    0.93021
+   ],
+   "fragSum": 0.6746
+  },
+  {
+   "n": 2,
+   "idx": 24,
+   "kind": "long",
+   "table": 1345904939,
+   "surface": 448,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1651448,
+    1651499
+   ],
+   "matched": [
+    1651448
+   ],
+   "generation": -15.98375,
+   "queue": -7.64829,
+   "target": -2.18942,
+   "actual": 16.66538,
+   "tableEnd": -15.19946,
+   "tableComplete": -15.01579,
+   "nextStart": -15.86088,
+   "nextEnd": 1.23417,
+   "nextComplete": 1.39617,
+   "passes": 35,
+   "overlap": 7.0144,
+   "rootCommand": 1345904929,
+   "rootAge": 62.032,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -9.4895,
+   "composite": -9.4895,
+   "sourceRead": 0.42704,
+   "overlayEnd": 0.46942,
+   "overlayComplete": 0.72608,
+   "completeAll": 1.01713,
+   "compositorGap": [
+    -2.22921,
+    -2.00283
+   ],
+   "nextLongest": [
+    -14.49225,
+    0.58246
+   ],
+   "fragSum": 7.0144
+  },
+  {
+   "n": 2,
+   "idx": 25,
+   "kind": "regular",
+   "table": 1345904945,
+   "surface": 445,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1651502,
+    1651553
+   ],
+   "matched": [
+    1651502
+   ],
+   "generation": -31.79029,
+   "queue": -28.25029,
+   "target": -2.18979,
+   "actual": 0.0,
+   "tableEnd": -32.09658,
+   "tableComplete": -31.93458,
+   "nextStart": -14.69288,
+   "nextEnd": 2.76417,
+   "nextComplete": 2.96204,
+   "passes": 35,
+   "overlap": 0.0,
+   "rootCommand": 1345904929,
+   "rootAge": 74.7608,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -28.79346,
+   "composite": -28.79346,
+   "sourceRead": -26.49808,
+   "overlayEnd": -26.47792,
+   "overlayComplete": -26.27708,
+   "completeAll": -26.2,
+   "compositorGap": [
+    -27.94054,
+    -27.77242
+   ],
+   "nextLongest": [
+    -13.38754,
+    2.07938
+   ],
+   "fragSum": 0.7543
+  },
+  {
+   "n": 2,
+   "idx": 26,
+   "kind": "long",
+   "table": 1345904959,
+   "surface": 441,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1651610,
+    1651661
+   ],
+   "matched": [
+    1651610
+   ],
+   "generation": -16.10721,
+   "queue": -12.9785,
+   "target": 14.4755,
+   "actual": 16.66538,
+   "tableEnd": -13.90121,
+   "tableComplete": -13.70333,
+   "nextStart": -14.84567,
+   "nextEnd": 2.10513,
+   "nextComplete": 2.20704,
+   "passes": 35,
+   "overlap": 10.0086,
+   "rootCommand": 1345904955,
+   "rootAge": 23.3606,
+   "rootsThisWindow": 8,
+   "owner": "backboardd (72)",
+   "firstGPU": -13.30479,
+   "composite": -13.30479,
+   "sourceRead": -0.29196,
+   "overlayEnd": -0.08383,
+   "overlayComplete": 0.1215,
+   "completeAll": 0.33933,
+   "compositorGap": [
+    -4.33458,
+    -4.05492
+   ],
+   "nextLongest": [
+    -13.30242,
+    1.78238
+   ],
+   "fragSum": 10.0086
+  },
+  {
+   "n": 3,
+   "idx": 1,
+   "kind": "first1",
+   "table": 1345905265,
+   "surface": 445,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1652486
+   ],
+   "matched": [
+    1652486
+   ],
+   "generation": 20.21817,
+   "queue": 22.67175,
+   "target": 33.937,
+   "actual": 69.46188,
+   "tableEnd": 49.384,
+   "tableComplete": 49.48675,
+   "nextStart": 13.73242,
+   "nextEnd": 73.16471,
+   "nextComplete": 73.3905,
+   "passes": 5,
+   "overlap": 2.1957,
+   "rootCommand": 1345905149,
+   "rootAge": 960.762,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": 22.01471,
+   "composite": 22.01471,
+   "sourceRead": 49.57754,
+   "overlayEnd": 52.59725,
+   "overlayComplete": 53.06279,
+   "completeAll": 53.06279,
+   "compositorGap": [
+    24.85833,
+    49.57754
+   ],
+   "nextLongest": [
+    49.384,
+    72.54483
+   ],
+   "fragSum": 4.8825
+  },
+  {
+   "n": 3,
+   "idx": 2,
+   "kind": "first2",
+   "table": 1345905271,
+   "surface": 448,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1652494,
+    1652545
+   ],
+   "matched": [
+    1652494
+   ],
+   "generation": 71.30533,
+   "queue": 79.07554,
+   "target": 83.93296,
+   "actual": 102.79263,
+   "tableEnd": 73.16471,
+   "tableComplete": 73.3905,
+   "nextStart": 72.8265,
+   "nextEnd": 94.89113,
+   "nextComplete": 95.79646,
+   "passes": 35,
+   "overlap": 11.1373,
+   "rootCommand": 1345905276,
+   "rootAge": 47.318,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": 78.21046,
+   "composite": 78.21046,
+   "sourceRead": 92.46204,
+   "overlayEnd": 93.01438,
+   "overlayComplete": 93.14633,
+   "completeAll": 93.54221,
+   "compositorGap": [
+    92.72729,
+    93.03988
+   ],
+   "nextLongest": [
+    74.84146,
+    93.85871
+   ],
+   "fragSum": 11.1373
+  },
+  {
+   "n": 3,
+   "idx": 3,
+   "kind": "first3",
+   "table": 1345905280,
+   "surface": 441,
+   "plane": 13,
+   "extra": null,
+   "cmds": [
+    1652548,
+    1652599
+   ],
+   "matched": [
+    1652548
+   ],
+   "generation": 87.40475,
+   "queue": 91.58404,
+   "target": 117.26333,
+   "actual": 119.458,
+   "tableEnd": 94.89113,
+   "tableComplete": 95.79646,
+   "nextStart": 105.139,
+   "nextEnd": 125.16654,
+   "nextComplete": 125.42079,
+   "passes": 35,
+   "overlap": 0.0,
+   "rootCommand": 1345905276,
+   "rootAge": 59.8265,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": 90.39475,
+   "composite": 90.39475,
+   "sourceRead": 95.64125,
+   "overlayEnd": 95.66446,
+   "overlayComplete": 95.83375,
+   "completeAll": 95.93267,
+   "compositorGap": [
+    94.85025,
+    94.91321
+   ],
+   "nextLongest": [
+    106.66842,
+    124.80838
+   ],
+   "fragSum": 1.202
+  },
+  {
+   "n": 3,
+   "idx": 6,
+   "kind": "regular",
+   "table": 1345905301,
+   "surface": 441,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1652710
+   ],
+   "matched": [
+    1652710
+   ],
+   "generation": -15.83058,
+   "queue": -14.56404,
+   "target": -2.19454,
+   "actual": 0.0,
+   "tableEnd": -13.24188,
+   "tableComplete": -13.08737,
+   "nextStart": -15.45275,
+   "nextEnd": 1.99454,
+   "nextComplete": 2.23029,
+   "passes": 3,
+   "overlap": 1.5305,
+   "rootCommand": 1345905286,
+   "rootAge": 71.2752,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -13.78467,
+   "composite": -13.78467,
+   "sourceRead": -13.06179,
+   "overlayEnd": -11.08571,
+   "overlayComplete": -10.82621,
+   "completeAll": -10.82621,
+   "compositorGap": [
+    -13.73846,
+    -13.06179
+   ],
+   "nextLongest": [
+    -13.24188,
+    1.55575
+   ],
+   "fragSum": 1.5468
+  },
+  {
+   "n": 3,
+   "idx": 7,
+   "kind": "regular",
+   "table": 1345905306,
+   "surface": 445,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1652716
+   ],
+   "matched": [
+    1652716
+   ],
+   "generation": -16.02783,
+   "queue": -15.36321,
+   "target": -2.19458,
+   "actual": 0.0,
+   "tableEnd": -14.67083,
+   "tableComplete": -14.43508,
+   "nextStart": -13.45108,
+   "nextEnd": 2.06142,
+   "nextComplete": 2.25596,
+   "passes": 3,
+   "overlap": 0.0,
+   "rootCommand": 1345905286,
+   "rootAge": 87.1414,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -15.60321,
+   "composite": -15.60321,
+   "sourceRead": -14.48242,
+   "overlayEnd": -14.38821,
+   "overlayComplete": -14.235,
+   "completeAll": -14.235,
+   "compositorGap": [
+    -15.33567,
+    -14.48242
+   ],
+   "nextLongest": [
+    -12.06179,
+    1.50392
+   ],
+   "fragSum": 0.23
+  },
+  {
+   "n": 3,
+   "idx": 8,
+   "kind": "long",
+   "table": 1345905315,
+   "surface": 448,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1652722,
+    1652773
+   ],
+   "matched": [
+    1652722
+   ],
+   "generation": -15.89379,
+   "queue": -11.32417,
+   "target": -2.19462,
+   "actual": 16.66533,
+   "tableEnd": -14.60392,
+   "tableComplete": -14.40938,
+   "nextStart": -14.74154,
+   "nextEnd": 0.78521,
+   "nextComplete": 0.954,
+   "passes": 35,
+   "overlap": 8.9475,
+   "rootCommand": 1345905311,
+   "rootAge": 24.2159,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -12.35342,
+   "composite": -12.35342,
+   "sourceRead": -0.45863,
+   "overlayEnd": 0.01688,
+   "overlayComplete": 0.19604,
+   "completeAll": 0.32383,
+   "compositorGap": [
+    -3.52546,
+    -3.25075
+   ],
+   "nextLongest": [
+    -13.3235,
+    0.36267
+   ],
+   "fragSum": 8.9475
+  },
+  {
+   "n": 3,
+   "idx": 9,
+   "kind": "regular",
+   "table": 1345905323,
+   "surface": 441,
+   "plane": 13,
+   "extra": null,
+   "cmds": [
+    1652776,
+    1652827
+   ],
+   "matched": [
+    1652776
+   ],
+   "generation": -32.05987,
+   "queue": -28.97758,
+   "target": -2.19496,
+   "actual": 0.0,
+   "tableEnd": -32.5455,
+   "tableComplete": -32.37671,
+   "nextStart": -14.24167,
+   "nextEnd": 0.36125,
+   "nextComplete": 0.561,
+   "passes": 35,
+   "overlap": 0.0,
+   "rootCommand": 1345905321,
+   "rootAge": 20.4043,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -29.50142,
+   "composite": -29.50142,
+   "sourceRead": -26.40875,
+   "overlayEnd": -26.37804,
+   "overlayComplete": -26.05683,
+   "completeAll": -25.94175,
+   "compositorGap": [
+    -26.96963,
+    -26.61575
+   ],
+   "nextLongest": [
+    -12.83079,
+    -0.05421
+   ],
+   "fragSum": 0.8095
+  },
+  {
+   "n": 3,
+   "idx": 10,
+   "kind": "long",
+   "table": 1345905331,
+   "surface": 445,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1652830,
+    1652881
+   ],
+   "matched": [
+    1652830
+   ],
+   "generation": -15.86112,
+   "queue": -6.50458,
+   "target": -2.19733,
+   "actual": 16.66283,
+   "tableEnd": -16.30671,
+   "tableComplete": -16.10696,
+   "nextStart": -15.33967,
+   "nextEnd": 0.13112,
+   "nextComplete": 0.27533,
+   "passes": 35,
+   "overlap": 5.4487,
+   "rootCommand": 1345905321,
+   "rootAge": 59.5453,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -8.49387,
+   "composite": -8.49387,
+   "sourceRead": -0.28142,
+   "overlayEnd": -0.21571,
+   "overlayComplete": 0.12704,
+   "completeAll": 0.48408,
+   "compositorGap": [
+    -4.07562,
+    -3.81121
+   ],
+   "nextLongest": [
+    -13.98567,
+    -0.25775
+   ],
+   "fragSum": 5.4487
+  },
+  {
+   "n": 3,
+   "idx": 11,
+   "kind": "regular",
+   "table": 1345905337,
+   "surface": 448,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1652884,
+    1652935
+   ],
+   "matched": [
+    1652884
+   ],
+   "generation": -31.88425,
+   "queue": -28.24296,
+   "target": -2.19517,
+   "actual": 0.0,
+   "tableEnd": -33.19704,
+   "tableComplete": -33.05283,
+   "nextStart": -14.54517,
+   "nextEnd": 2.16838,
+   "nextComplete": 2.35046,
+   "passes": 35,
+   "overlap": 0.0,
+   "rootCommand": 1345905321,
+   "rootAge": 71.1351,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -28.76125,
+   "composite": -28.76125,
+   "sourceRead": -26.373,
+   "overlayEnd": -26.31975,
+   "overlayComplete": -26.10158,
+   "completeAll": -26.00229,
+   "compositorGap": [
+    -27.87496,
+    -27.7035
+   ],
+   "nextLongest": [
+    -13.25233,
+    1.57417
+   ],
+   "fragSum": 0.7799
+  },
+  {
+   "n": 3,
+   "idx": 12,
+   "kind": "long",
+   "table": 1345905347,
+   "surface": 441,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1652938,
+    1652989
+   ],
+   "matched": [
+    1652938
+   ],
+   "generation": -15.75488,
+   "queue": -7.44379,
+   "target": -2.19483,
+   "actual": 16.66538,
+   "tableEnd": -14.497,
+   "tableComplete": -14.31492,
+   "nextStart": -15.83704,
+   "nextEnd": 1.31612,
+   "nextComplete": 1.522,
+   "passes": 35,
+   "overlap": 6.9402,
+   "rootCommand": 1345905343,
+   "rootAge": 28.653,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -9.08654,
+   "composite": -9.08654,
+   "sourceRead": 0.80488,
+   "overlayEnd": 0.8575,
+   "overlayComplete": 1.19029,
+   "completeAll": 1.55233,
+   "compositorGap": [
+    -0.0625,
+    0.35554
+   ],
+   "nextLongest": [
+    -14.16338,
+    0.95104
+   ],
+   "fragSum": 6.9402
+  },
+  {
+   "n": 3,
+   "idx": 13,
+   "kind": "regular",
+   "table": 1345905353,
+   "surface": 445,
+   "plane": 13,
+   "extra": null,
+   "cmds": [
+    1652992,
+    1653043
+   ],
+   "matched": [
+    1652992
+   ],
+   "generation": -31.74354,
+   "queue": -28.28342,
+   "target": -2.19517,
+   "actual": 0.0,
+   "tableEnd": -32.01458,
+   "tableComplete": -31.80871,
+   "nextStart": -14.72708,
+   "nextEnd": 2.32096,
+   "nextComplete": 2.448,
+   "passes": 35,
+   "overlap": 0.0,
+   "rootCommand": 1345905343,
+   "rootAge": 41.1441,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -28.8365,
+   "composite": -28.8365,
+   "sourceRead": -26.25471,
+   "overlayEnd": -26.23133,
+   "overlayComplete": -26.00721,
+   "completeAll": -25.87837,
+   "compositorGap": [
+    -27.92387,
+    -27.73958
+   ],
+   "nextLongest": [
+    -13.17504,
+    1.68138
+   ],
+   "fragSum": 0.7953
+  },
+  {
+   "n": 3,
+   "idx": 14,
+   "kind": "regular",
+   "table": 1345905359,
+   "surface": 448,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1653046
+   ],
+   "matched": [
+    1653046
+   ],
+   "generation": -15.96083,
+   "queue": -14.83704,
+   "target": -2.195,
+   "actual": 0.0,
+   "tableEnd": -14.3445,
+   "tableComplete": -14.21746,
+   "nextStart": -15.84583,
+   "nextEnd": 1.12379,
+   "nextComplete": 1.21071,
+   "passes": 3,
+   "overlap": 0.9704,
+   "rootCommand": 1345905343,
+   "rootAge": 71.256,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -14.08546,
+   "composite": -14.08546,
+   "sourceRead": -14.00446,
+   "overlayEnd": -12.77133,
+   "overlayComplete": -12.54063,
+   "completeAll": -12.54063,
+   "compositorGap": [
+    -13.55121,
+    -13.2885
+   ],
+   "nextLongest": [
+    -14.0235,
+    0.69488
+   ],
+   "fragSum": 0.9772
+  },
+  {
+   "n": 3,
+   "idx": 15,
+   "kind": "regular",
+   "table": 1345905365,
+   "surface": 441,
+   "plane": 13,
+   "extra": null,
+   "cmds": [
+    1653052
+   ],
+   "matched": [
+    1653052
+   ],
+   "generation": -16.08067,
+   "queue": -15.39017,
+   "target": -2.19496,
+   "actual": 0.0,
+   "tableEnd": -15.54154,
+   "tableComplete": -15.45463,
+   "nextStart": -14.62717,
+   "nextEnd": 0.74438,
+   "nextComplete": 0.85196,
+   "passes": 3,
+   "overlap": 0.0,
+   "rootCommand": 1345905343,
+   "rootAge": 87.3682,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -15.71117,
+   "composite": -15.71117,
+   "sourceRead": -15.43229,
+   "overlayEnd": -15.36037,
+   "overlayComplete": -15.26342,
+   "completeAll": -15.26342,
+   "compositorGap": [
+    -15.66017,
+    -15.43229
+   ],
+   "nextLongest": [
+    -13.35554,
+    0.33304
+   ],
+   "fragSum": 0.0256
+  },
+  {
+   "n": 3,
+   "idx": 16,
+   "kind": "regular",
+   "table": 1345905375,
+   "surface": 445,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1653058,
+    1653109
+   ],
+   "matched": [
+    1653058
+   ],
+   "generation": -15.98738,
+   "queue": -12.82387,
+   "target": -2.19504,
+   "actual": 0.0,
+   "tableEnd": -15.921,
+   "tableComplete": -15.81342,
+   "nextStart": -15.50025,
+   "nextEnd": -0.20658,
+   "nextComplete": -0.07754,
+   "passes": 35,
+   "overlap": 8.9981,
+   "rootCommand": 1345905371,
+   "rootAge": 23.448,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -13.56933,
+   "composite": -13.56933,
+   "sourceRead": -2.25496,
+   "overlayEnd": -1.78329,
+   "overlayComplete": -1.66208,
+   "completeAll": -1.48008,
+   "compositorGap": [
+    -4.33192,
+    -4.08317
+   ],
+   "nextLongest": [
+    -14.23479,
+    -0.55137
+   ],
+   "fragSum": 8.9981
+  },
+  {
+   "n": 3,
+   "idx": 17,
+   "kind": "regular",
+   "table": 1345905381,
+   "surface": 448,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1653112,
+    1653163
+   ],
+   "matched": [
+    1653112
+   ],
+   "generation": -16.13567,
+   "queue": -13.00254,
+   "target": -2.19504,
+   "actual": 0.0,
+   "tableEnd": -16.87196,
+   "tableComplete": -16.74292,
+   "nextStart": -14.11538,
+   "nextEnd": 1.03321,
+   "nextComplete": 1.25271,
+   "passes": 35,
+   "overlap": 4.7806,
+   "rootCommand": 1345905371,
+   "rootAge": 39.9347,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -12.9905,
+   "composite": -12.9905,
+   "sourceRead": -4.994,
+   "overlayEnd": -4.50913,
+   "overlayComplete": -4.33925,
+   "completeAll": -4.20208,
+   "compositorGap": [
+    -10.40971,
+    -10.10883
+   ],
+   "nextLongest": [
+    -11.95138,
+    0.6635
+   ],
+   "fragSum": 5.2971
+  },
+  {
+   "n": 3,
+   "idx": 18,
+   "kind": "regular",
+   "table": 1345905387,
+   "surface": 441,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1653166,
+    1653217
+   ],
+   "matched": [
+    1653166
+   ],
+   "generation": -16.06258,
+   "queue": -12.80671,
+   "target": -2.19508,
+   "actual": 0.0,
+   "tableEnd": -15.63217,
+   "tableComplete": -15.41267,
+   "nextStart": -15.57471,
+   "nextEnd": -1.14617,
+   "nextComplete": -1.00942,
+   "passes": 35,
+   "overlap": 8.5952,
+   "rootCommand": 1345905390,
+   "rootAge": 19.2547,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -13.61296,
+   "composite": -13.61296,
+   "sourceRead": -2.48346,
+   "overlayEnd": -2.09979,
+   "overlayComplete": -1.92204,
+   "completeAll": -1.62575,
+   "compositorGap": [
+    -3.176,
+    -2.92821
+   ],
+   "nextLongest": [
+    -14.41358,
+    -1.4545
+   ],
+   "fragSum": 8.5952
+  },
+  {
+   "n": 3,
+   "idx": 19,
+   "kind": "regular",
+   "table": 1345905401,
+   "surface": 445,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1653220,
+    1653271
+   ],
+   "matched": [
+    1653220
+   ],
+   "generation": -15.97617,
+   "queue": -13.05738,
+   "target": -2.19512,
+   "actual": 0.0,
+   "tableEnd": -17.81154,
+   "tableComplete": -17.67479,
+   "nextStart": -15.28892,
+   "nextEnd": -0.90854,
+   "nextComplete": -0.74733,
+   "passes": 35,
+   "overlap": 8.583,
+   "rootCommand": 1345905397,
+   "rootAge": 23.3369,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -13.86204,
+   "composite": -13.86204,
+   "sourceRead": -2.57196,
+   "overlayEnd": -2.38325,
+   "overlayComplete": -2.24562,
+   "completeAll": -2.12387,
+   "compositorGap": [
+    -5.07108,
+    -4.8225
+   ],
+   "nextLongest": [
+    -14.18625,
+    -1.22408
+   ],
+   "fragSum": 8.583
+  },
+  {
+   "n": 3,
+   "idx": 20,
+   "kind": "regular",
+   "table": 1345905407,
+   "surface": 448,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1653274,
+    1653325
+   ],
+   "matched": [
+    1653274
+   ],
+   "generation": -16.08579,
+   "queue": -13.07954,
+   "target": -2.19521,
+   "actual": 0.0,
+   "tableEnd": -17.57392,
+   "tableComplete": -17.41271,
+   "nextStart": -14.85933,
+   "nextEnd": -0.31254,
+   "nextComplete": -0.15038,
+   "passes": 35,
+   "overlap": 8.6308,
+   "rootCommand": 1345905397,
+   "rootAge": 39.9801,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -13.81733,
+   "composite": -13.81733,
+   "sourceRead": -2.35363,
+   "overlayEnd": -1.95075,
+   "overlayComplete": -1.78542,
+   "completeAll": -1.65896,
+   "compositorGap": [
+    -4.425,
+    -4.21242
+   ],
+   "nextLongest": [
+    -13.59725,
+    -0.63667
+   ],
+   "fragSum": 8.6359
+  },
+  {
+   "n": 3,
+   "idx": 21,
+   "kind": "regular",
+   "table": 1345905413,
+   "surface": 441,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1653328
+   ],
+   "matched": [
+    1653328
+   ],
+   "generation": -16.10588,
+   "queue": -15.57029,
+   "target": -2.19521,
+   "actual": 0.0,
+   "tableEnd": -16.97792,
+   "tableComplete": -16.81575,
+   "nextStart": -15.29996,
+   "nextEnd": -1.1565,
+   "nextComplete": -1.01671,
+   "passes": 3,
+   "overlap": 0.0,
+   "rootCommand": 1345905397,
+   "rootAge": 54.1547,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -15.53021,
+   "composite": -15.53021,
+   "sourceRead": -15.44575,
+   "overlayEnd": -15.34917,
+   "overlayComplete": -15.06725,
+   "completeAll": -15.06725,
+   "compositorGap": [
+    -15.44204,
+    -15.35454
+   ],
+   "nextLongest": [
+    -14.06754,
+    -1.46225
+   ],
+   "fragSum": 0.0146
+  },
+  {
+   "n": 3,
+   "idx": 22,
+   "kind": "regular",
+   "table": 1345905419,
+   "surface": 445,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1653334
+   ],
+   "matched": [
+    1653334
+   ],
+   "generation": -16.10321,
+   "queue": -15.34121,
+   "target": -2.19525,
+   "actual": 0.0,
+   "tableEnd": -17.82187,
+   "tableComplete": -17.68208,
+   "nextStart": -14.9905,
+   "nextEnd": -0.67254,
+   "nextComplete": -0.509,
+   "passes": 3,
+   "overlap": 0.0,
+   "rootCommand": 1345905397,
+   "rootAge": 71.0492,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -15.31142,
+   "composite": -15.31142,
+   "sourceRead": -15.22383,
+   "overlayEnd": -15.12008,
+   "overlayComplete": -15.00204,
+   "completeAll": -15.00204,
+   "compositorGap": [
+    -15.21992,
+    -15.12562
+   ],
+   "nextLongest": [
+    -13.73217,
+    -0.97825
+   ],
+   "fragSum": 0.0149
+  },
+  {
+   "n": 3,
+   "idx": 23,
+   "kind": "regular",
+   "table": 1345905425,
+   "surface": 448,
+   "plane": 125,
+   "extra": null,
+   "cmds": [
+    1653340
+   ],
+   "matched": [
+    1653340
+   ],
+   "generation": -15.66504,
+   "queue": -15.18729,
+   "target": -2.19533,
+   "actual": 0.0,
+   "tableEnd": -17.33792,
+   "tableComplete": -17.17438,
+   "nextStart": -15.55796,
+   "nextEnd": -1.021,
+   "nextComplete": -0.83204,
+   "passes": 3,
+   "overlap": 1.1996,
+   "rootCommand": 1345905397,
+   "rootAge": 87.8685,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -14.32662,
+   "composite": -14.32662,
+   "sourceRead": -13.88521,
+   "overlayEnd": -12.60183,
+   "overlayComplete": -12.40833,
+   "completeAll": -12.40833,
+   "compositorGap": [
+    -13.57221,
+    -13.10383
+   ],
+   "nextLongest": [
+    -14.32054,
+    -1.34858
+   ],
+   "fragSum": 1.1996
+  },
+  {
+   "n": 3,
+   "idx": 24,
+   "kind": "long",
+   "table": 1345905431,
+   "surface": 441,
+   "plane": 13,
+   "extra": null,
+   "cmds": [
+    1653346,
+    1653397
+   ],
+   "matched": [
+    1653346
+   ],
+   "generation": -15.408,
+   "queue": -12.28854,
+   "target": -2.19537,
+   "actual": 16.66538,
+   "tableEnd": -17.68642,
+   "tableComplete": -17.49746,
+   "nextStart": -13.62017,
+   "nextEnd": 1.57596,
+   "nextComplete": 1.95237,
+   "passes": 35,
+   "overlap": 9.2432,
+   "rootCommand": 1345905397,
+   "rootAge": 107.4327,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -12.34988,
+   "composite": -12.34988,
+   "sourceRead": -0.27429,
+   "overlayEnd": -0.07362,
+   "overlayComplete": 0.1425,
+   "completeAll": 0.26821,
+   "compositorGap": [
+    -4.9925,
+    -4.74287
+   ],
+   "nextLongest": [
+    -12.34763,
+    1.24846
+   ],
+   "fragSum": 9.2432
+  },
+  {
+   "n": 3,
+   "idx": 25,
+   "kind": "regular",
+   "table": 1345905436,
+   "surface": 445,
+   "plane": 124,
+   "extra": null,
+   "cmds": [
+    1653400
+   ],
+   "matched": [
+    1653400
+   ],
+   "generation": -33.11208,
+   "queue": -32.42771,
+   "target": -2.19579,
+   "actual": 0.0,
+   "tableEnd": -31.75475,
+   "tableComplete": -31.37833,
+   "nextStart": -14.71783,
+   "nextEnd": 2.67571,
+   "nextComplete": 2.86483,
+   "passes": 3,
+   "overlap": 0.0,
+   "rootCommand": 1345905397,
+   "rootAge": 120.6242,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -32.59033,
+   "composite": -32.59033,
+   "sourceRead": -31.65283,
+   "overlayEnd": -31.5705,
+   "overlayComplete": -31.37979,
+   "completeAll": -31.37979,
+   "compositorGap": [
+    -32.35646,
+    -31.65283
+   ],
+   "nextLongest": [
+    -13.21421,
+    2.04017
+   ],
+   "fragSum": 0.1985
+  },
+  {
+   "n": 3,
+   "idx": 26,
+   "kind": "long",
+   "table": 1345905442,
+   "surface": 448,
+   "plane": 13,
+   "extra": null,
+   "cmds": [
+    1653408
+   ],
+   "matched": [
+    1653408
+   ],
+   "generation": -15.96179,
+   "queue": -14.27175,
+   "target": 14.4695,
+   "actual": 16.66533,
+   "tableEnd": -13.98971,
+   "tableComplete": -13.80058,
+   "nextStart": -15.52629,
+   "nextEnd": 1.61154,
+   "nextComplete": 1.82842,
+   "passes": 3,
+   "overlap": 1.5918,
+   "rootCommand": 1345905397,
+   "rootAge": 155.4456,
+   "rootsThisWindow": 7,
+   "owner": "backboardd (72)",
+   "firstGPU": -13.82933,
+   "composite": -13.82933,
+   "sourceRead": -13.74929,
+   "overlayEnd": -11.78996,
+   "overlayComplete": -11.54621,
+   "completeAll": -11.54621,
+   "compositorGap": [
+    -13.22479,
+    -12.85725
+   ],
+   "nextLongest": [
+    -13.76713,
+    1.29696
+   ],
+   "fragSum": 1.5984
+  }
+ ],
+ "hash": {
+  "direct/display.json": "34f7215bfe12c6615415184a95c2865bd8037ad22f166ad7ef4493dbc88d8b05",
+  "direct/state.json": "2595bbe809f5a57f9316a2e7d927c967e10c91767fba51d30cee123844e0cd08",
+  "direct/display-vsyncs-interval.xml": "69adbbeb9af7bebe61f1b042b9798404ed953cb00a0342da632e2ba130855cbc",
+  "direct/display-surface-swap.xml": "e4e0b02741d58d85606a8b5464760cd8fd00b8d79cd20e066a4c2fddcfb6f79b",
+  "direct/display-surface-queue.xml": "3e2c43d7901916b2685b7a12d749c36115bef607fcf5e55bceea9974ab06daa7",
+  "direct/metal-gpu-intervals.xml": "6d4c281620bea781fe4ead1bd225952d38fb1a8360d63a126f71cb10d9709a60",
+  "direct/metal-io-surface-access.xml": "d324d37f17b9f734cd08f3f0a25133b93692e26a6fee4454dc0d3039f0b7a029",
+  "direct/metal-command-buffer-completed.xml": "1d6ab64660464502163b62cc2c1b2e821680b2b2346627301ca9dbf42d12b82e"
+ }
+}

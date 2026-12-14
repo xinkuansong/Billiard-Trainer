@@ -1,0 +1,63 @@
+--- W31/AngleSceneView.swift
++++ W33/AngleSceneView.swift
+@@ -164,4 +164,5 @@
+         if let pocketDisplayOrientation { scene.pocketDisplayOrientation = pocketDisplayOrientation }
+         let scnView = LayoutAwareSceneView()
++        scnView.wakeCoordinator=context.coordinator
+         scnView.onLayout = { [weak coordinator = context.coordinator] in
+             coordinator?.synchronizeViewportAfterLayout()
+@@ -1279,4 +1280,5 @@
+         }
+ 
++        var paused33:Bool {displayLink?.isPaused ?? false}
+         private func updateFramePacing() {
+             guard let scnView, let displayLink else { return }
+@@ -1316,5 +1318,11 @@
+                 }
+             }
+-            if scnView.isPlaying != active { scnView.isPlaying = active }
++            let diag=Wake33.shared
++            let transition33=scnView.isPlaying != active
++            let rate33=scnView.preferredFramesPerSecond
++            let late33=transition33 && active && diag.applies(scnView)
++            let ready33=transition33 ? CACurrentMediaTime() : 0
++            if transition33 && !late33 { scnView.isPlaying = active }
++            let switched33=transition33 ? CACurrentMediaTime() : 0
+             if scnView.rendersContinuously { scnView.rendersContinuously = false }
+             let maximum = scnView.window?.screen.maximumFramesPerSecond ?? UIScreen.main.maximumFramesPerSecond
+@@ -1327,4 +1335,9 @@
+             let fps = min(requested, now - lastSevereThermalTime < 30 ? 60 : maximum)
+             if scnView.preferredFramesPerSecond != fps { scnView.preferredFramesPerSecond = fps }
++            if late33 { scnView.isPlaying = true }
++            if transition33 && diag.view === scnView {
++                diag.log(["k":"switch","t":ready33,"first":switched33,"end":CACurrentMediaTime(),
++                          "n":diag.armNumber,"late":late33,"from":rate33,"to":fps,"active":active])
++            }
+             if displayLink.preferredFrameRateRange.preferred != Float(fps) {
+                 displayLink.preferredFrameRateRange = CAFrameRateRange(minimum: Float(fps), maximum: Float(fps), preferred: Float(fps))
+@@ -2576,4 +2589,5 @@
+ /// Layout callback is only consumed for the daily page's measured readable viewport.
+ private final class LayoutAwareSceneView: SCNView {
++    weak var wakeCoordinator: AngleSceneView.Coordinator?
+     var onLayout: (() -> Void)?
+     var onWindowChange: (() -> Void)?
+@@ -2743,4 +2757,5 @@
+         D26.mark("will", time, source:D26.id(scene))
+         os_signpost(.begin,log:w31Log,name:"W31Frame")
++        Wake33.shared.will(renderer, scene)
+         Wave27.shared.drawStep(0)
+         (scene as? AngleTrainingScene)?.frameReceipt.willRender()
+@@ -3309,5 +3324,5 @@
+     weak var table: SCNNode?
+     init() {
+-        root = FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("W31")
++        root = FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("W33")
+         try? FileManager.default.createDirectory(at:root,withIntermediateDirectories:true)
+     }
+@@ -3451,5 +3466,5 @@
+                     first=false
+ 
+-                    DispatchQueue.main.asyncAfter(deadline:.now()+4.0) { self.step31(vm,0) }
++                    DispatchQueue.main.asyncAfter(deadline:.now()+4.0) { Wake33.shared.start(vm) }
+                 }
+             }

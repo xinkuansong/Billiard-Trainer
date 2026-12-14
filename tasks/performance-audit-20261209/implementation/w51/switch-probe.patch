@@ -1,0 +1,49 @@
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -4085,6 +4085,21 @@
+     }
+     private func handoff(_ model:PositionPlayViewModel,_ c:AngleSceneView.Coordinator,_ v:TableSceneViewport,toggle:()->Void) async {
+         guard let direct=v.activeDirectTable else {save("no direct");return}
++        guard let host=v as? DailyTableSurface else {save("no host");return}
++        func layerInfo(_ layer:CAMetalLayer)->[String:Any] {
++            ["max":layer.maximumDrawableCount,"scale":layer.contentsScale,"opaque":layer.isOpaque,
++             "transaction":layer.presentsWithTransaction,"only":layer.framebufferOnly,
++             "size":[layer.drawableSize.width,layer.drawableSize.height]]
++        }
++        meta["metal"]=layerInfo(direct.metal)
++        meta["screenScale"]=v.window?.screen.scale ?? 0
++        model.beginTemporaryTopDown()
++        await pause(620)
++        meta["temporary"]=model.temporaryTopDownActive
++        meta["overlay"]=c.overlayDetails51(host)
++        model.endTemporaryTopDown()
++        await settle(model)
++        meta["backFromTemporary"]=(!model.temporaryTopDownActive && host.activeDirectTable === direct)
+         let race=Handoff51.shared
+         let recognizers=v.gestureRecognizers ?? []
+         var rows=[[String:Any]]()
+@@ -4105,6 +4120,7 @@
+             if phase=="encoded" {race.resume()}
+             await settle(model)
+             entry["native"]=v.activeDirectTable == nil && model.cameraMode != .perspective3D && v.backgroundColor?.cgColor.alpha==0
++            if let layer=host.native.layer as? CAMetalLayer {entry["nativeMetal"]=layerInfo(layer)}
+             entry["2D"]=capture(v,phase+"2D")
+             toggle()
+             await settle(model)
+@@ -4156,3 +4172,16 @@
+ }
+ 
+ #endif
++
++#if DEBUG
++private extension AngleSceneView.Coordinator {
++    func overlayDetails51(_ host:DailyTableSurface)->[String:Any] {
++        let child:UIView? = (mergedOverlay as UIView?) ?? temporaryTopDownImageView
++        let mounted=host.subviews.firstIndex(of:host.mounted) ?? -1
++        let level=child.flatMap {host.subviews.firstIndex(of:$0)} ?? -1
++        return ["merged":mergedOverlay != nil,"image":temporaryTopDownImageView != nil,
++                "scale":child?.contentScaleFactor ?? 0,"above":level>mounted && mounted>=0,
++                "attached":child?.window != nil,"size":[temporaryTopDownLastImageSize.width,temporaryTopDownLastImageSize.height]]
++    }
++}
++#endif

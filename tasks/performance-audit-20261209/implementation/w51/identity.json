@@ -1,0 +1,98 @@
+{
+ "run": "f5f68840e6204417ba6415cb36163d00",
+ "prior": "929a8ee1168e10213da8518eb9fc06200eb5d1bf8b4c489616bc0808190d965b",
+ "production": {
+  "CuePhys/Core/Geometry/AimCloseupCoords.swift": {
+   "before": "03417acaac4d7cb2fb66b415806445b5a98fc58cb66e9047af745e97272d17d5",
+   "now": "03417acaac4d7cb2fb66b415806445b5a98fc58cb66e9047af745e97272d17d5"
+  },
+  "CuePhys/Core/Scene/AngleSceneView.swift": {
+   "before": "ca3f46b89ff0a9ef8e1f429d4ed0178989acfb17ac69bf8a9adb374bf5949e2c",
+   "now": "ca3f46b89ff0a9ef8e1f429d4ed0178989acfb17ac69bf8a9adb374bf5949e2c"
+  },
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": {
+   "before": "c74d868c6aa86089cec68cf714cb3c84b25a345c2b994c3c23eee02f364ee74c",
+   "now": "c74d868c6aa86089cec68cf714cb3c84b25a345c2b994c3c23eee02f364ee74c"
+  },
+  "CuePhys/Core/Scene/PocketLeatherMarker.swift": {
+   "before": "18f7ad56a5dd89e12533f1771d1724217e65357350a05b9120cb589bfef01590",
+   "now": "18f7ad56a5dd89e12533f1771d1724217e65357350a05b9120cb589bfef01590"
+  },
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": {
+   "before": "12900e134c5022cd789dbb856439269425895017a5f34bf4ac368faf69e7b174",
+   "now": "12900e134c5022cd789dbb856439269425895017a5f34bf4ac368faf69e7b174"
+  },
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": {
+   "before": "4d632aa3fda382a77bef6dba72f860e6991d634df4251aa636bcaae48ecdbfd0",
+   "now": "4d632aa3fda382a77bef6dba72f860e6991d634df4251aa636bcaae48ecdbfd0"
+  },
+  "CuePhys/Core/Scene/P01CameraMotion.swift": {
+   "before": "d3545c35f376aa3e038328eacf9c654cca0eda417bcd5dfb168f3af20789702c",
+   "now": "d3545c35f376aa3e038328eacf9c654cca0eda417bcd5dfb168f3af20789702c"
+  }
+ },
+ "patches": {
+  "gesture.patch": "48d4daf904a78016e94acaf923c6a9ca1dc18eef96be2325a752351347cdac65",
+  "integration.patch": "dd1ef61c864fdacffa6d8b30fa57d70374e81e1b400856781dcaa7258028bbb2",
+  "measurement.patch": "c7dc780e58a611eb99f31ba7e432378b1bdf08715f27c4cd1ffb00259f79008a",
+  "scale.patch": "0aaab8c2a7066998a5c9475e0d91df433d42bec610a2420ee7454a82ff938cef",
+  "switch-probe.patch": "8e27270ce1a87a2d90d48b1a08630b1f9508284f46af6f53292dd2a0a08d358f"
+ },
+ "raw": {
+  "summary.json": "220fb723f5906fa6a286a032a4151295199e2a8512a5a66bef2768a643d5e1e5",
+  "delta.json": "96e3567664e795d3f717a17dff663e7e461c4d84a48da033aea3c1ead204c62d",
+  "build.log": "a2cb1b2d76b159671608f94f9e3582f46281ab8ed03b4d0ec6417c7ad309c95b",
+  "switch/summary.json": "a8cce4e466ec9a5ce75dbcd579d8a783a11a9ecd1cb9b621226da80e28b3272d",
+  "switch/delta.json": "8344516fee8cfd0a9fc56b8be6133e486f49277f95be6276aec5ba1bc86d5cb4",
+  "switch/handoff/state.json": "6c5ebc36b5b3a54f65d71b693b67ffa622c01c372cd43c4ca0ccd2a3d7f746f6",
+  "gesture/summary.json": "842a21eb36c0b4633c645a59ff16ad919a83739d3829ca732e4b820592558020",
+  "gesture/tests.json": "3dafe1b19ffd757d0c8fe6ce1415f49ab24fe60150a4d3a574ea195d74d600ca",
+  "gesture/device.log": "0b7106b8e2d4632d1f8b14ea90ff256fa348f2791b0f38242961580eb29ee90b",
+  "gesture/CuePhys.uuid": "0e28c8f7aa8c447263369bcf51cede33110b41ad0b53a2e2229f18693432a4e9",
+  "gesture/CuePhysUITests-Runner.uuid": "889e285471bc70791945ba0135bae9ee40c376e3f0c57800fac331c7aad69e9e",
+  "native/state.json": "2482ddc82796c5a4f2e878612b03ac597c8e5a700d39f2db7bea1643ce88b8ac",
+  "native/display.json": "46c410db48eeb48c9ecf8ffcea67d461df6a72da2a77d3708ad2b26fc164bda0",
+  "native/args.json": "8fdd8e971dccc881987d85ed0fb1ff09cf7f10df3ca0fc05cd9534bfbaf4d53f",
+  "gesture/native.json": "9cf4389dcfd8ba7d987dae1ee4ff2da12f9bbbc3d17ed99f472f6a0eb620adc4",
+  "native/ca-client-present-request.xml": "7862f254517da60af3fa7b918c6d1821a77c6371ca485f97d9144f7b413e1ae6",
+  "native/display-surface-swap.xml": "2f43f30df0a377df8c3c1b97b31825b90e705338521f5f0ee0ba90b4759d1b33",
+  "native/display-vsyncs-interval.xml": "7009e08a1ef6b4024cef2c2eb66d1ffac3a86633d6b345f5b1b7c99a2a34e9eb",
+  "native/displayed-surfaces-interval.xml": "dfcd19687eb9cff3e2fd198f7d7e330a09f035cbd21def25e438d91d93fa5209",
+  "native/metal-application-command-buffer-submissions.xml": "56e1f85d83847b4f410a84b480b128a3af23f6edb05b133fcc34f2701546da37",
+  "native/metal-gpu-intervals.xml": "8ccc1df56a44bbabfa13ec473a2c046d6f7c0652c54a01a36af38cacc4fcfd10",
+  "native/metal-io-surface-access.xml": "a2e8fa75eeb776adf66753f23414a3082040c7907cd4cf79f299a133acbb37c5",
+  "native/metal-object-dependency-chain-display.xml": "497536985f9fbd8edb4ff2c92edd9e4f13f3671e59fe23e3775aff6d41e586dd",
+  "native/os-signpost.xml": "fe5747f99c46b48f55d9e2cbe2bd10064f676d40ae58e24cebdd3c07fa631638",
+  "native/toc.xml": "5d335db0ee223dd5b803df217b55148ade8384564c4a2a143d1aa0a7a2d35c08",
+  "direct/state.json": "2595bbe809f5a57f9316a2e7d927c967e10c91767fba51d30cee123844e0cd08",
+  "direct/display.json": "34f7215bfe12c6615415184a95c2865bd8037ad22f166ad7ef4493dbc88d8b05",
+  "direct/args.json": "892ef523421f2c0305328fee68188795cc78bf901e961fc8bbbe5b7bb36bcaf7",
+  "gesture/direct.json": "a28db4b7147f361d01ae653a020952bc76f05fc6256f38b5fa264b4619243ca7",
+  "direct/ca-client-present-request.xml": "ae4b0ba2d627c70a1d8990242414e0533065499c5a0c5fb4a422bb9c54b907ca",
+  "direct/display-surface-swap.xml": "e4e0b02741d58d85606a8b5464760cd8fd00b8d79cd20e066a4c2fddcfb6f79b",
+  "direct/display-vsyncs-interval.xml": "69adbbeb9af7bebe61f1b042b9798404ed953cb00a0342da632e2ba130855cbc",
+  "direct/displayed-surfaces-interval.xml": "a780ba37a2a7cc06212a8ab79a08b14053d1098253c47c858d6ed3e8c288794d",
+  "direct/metal-application-command-buffer-submissions.xml": "a31d819b182e0eec6df584ae68c1d1f24640123e76f1eb2b6a8623d590baa017",
+  "direct/metal-gpu-intervals.xml": "6d4c281620bea781fe4ead1bd225952d38fb1a8360d63a126f71cb10d9709a60",
+  "direct/metal-io-surface-access.xml": "d324d37f17b9f734cd08f3f0a25133b93692e26a6fee4454dc0d3039f0b7a029",
+  "direct/metal-object-dependency-chain-display.xml": "9f693d2c6abd686626afceca835684218483be1bae19445a6fa2f3f8958c5873",
+  "direct/os-signpost.xml": "066e0c75dffaf89a68c55cece3996306f08e668d25e9f1ded7ece3315f28df4a",
+  "direct/toc.xml": "29bae012cb26c7fd05e9bfe4ffa43f6088263e5f498da643e5a6ae8f28126111",
+  "switch/handoff/encoded2D.png": "17c2da0777cb752a3a7bc72b70730b29e372b5382e0125d4d4af2016455091bb",
+  "switch/handoff/encoded3D.png": "dbe4852686caf5d6502ae5444c68579745ac738172836e19c0ad44f6043e4141",
+  "switch/handoff/submitted2D.png": "17c2da0777cb752a3a7bc72b70730b29e372b5382e0125d4d4af2016455091bb",
+  "switch/handoff/submitted3D.png": "dbe4852686caf5d6502ae5444c68579745ac738172836e19c0ad44f6043e4141"
+ },
+ "sameScreenshot": {
+  "2D": true,
+  "3D": true
+ },
+ "differentGesturesAngleDegrees": 2.259500228163347e-05,
+ "continuousMatched": {
+  "count": 24,
+  "earlier": 22,
+  "native": 99.90605,
+  "direct": 58.99935,
+  "earlierBy": 50.9053
+ }
+}

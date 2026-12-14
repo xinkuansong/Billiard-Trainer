@@ -1,0 +1,99 @@
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -18,12 +18,20 @@
+         objectWillChange = ObservableObjectPublisher()
+         observation = model.objectWillChange.sink { [weak self] _ in
+             guard let self else { return }
++            if self.model.consumeEarlySnapshot57() {
++                Follow51.shared.early57 += 1
++                if Follow51.shared.route57 && self.model.canRoutePress57 {
++                    Follow51.shared.skipped57 += 1
++                    return
++                }
++            }
+             if self.model.consumeLocalPress57() {
+                 Follow51.shared.routed57 += 1
+                 return
+             }
+             if self.model.consumeDailyAimUpdate(coreTemplate: FreePlayView.coreTemplateEnabled && Follow51.routeD) { return }
+             if self.model.isAimTableDragging { Follow51.shared.forwarded55.append(self.model.observedFlip55) }
++            if self.model.inGate57 { Follow51.shared.passed57 += 1 }
+             self.objectWillChange.send()
+         }
+     }
+@@ -3716,8 +3724,7 @@
+ 
+ private extension FreePlayView {
+     func aimChanged57(_ active: Bool) {
+-        let diagnostic = Follow51.shared
+-        let scoped = active && diagnostic.route57 && Follow51.routeD && usesCoreTemplate
++        let scoped = active && Follow51.routeD && usesCoreTemplate
+             && isDailyClearance && hasAppeared && !editingControlLayout && dailyPresentation == nil
+             && !showSpinPad && !dailyControlsDisabled && !controlLayoutBusy && vm.canRoutePress57
+         if scoped {
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -127,9 +127,22 @@
+     }
+     @Published var selectedPocketIndex: Int = -1 { didSet { updatePocketHighlights() } }
+     /// v23 W3：近区 ∧ 正在改瞄准时非 nil → 显示瞄准特写（自由模式）。
++    private(set) var inGate57 = false
++    private var earlySnapshot57 = false
++    func consumeEarlySnapshot57() -> Bool {
++        if earlySnapshot57 { dailyAimUpdatePending = false }
++        defer { earlySnapshot57 = false }
++        return earlySnapshot57
++    }
+     @Published private(set) var closeupSnapshot: AimCloseupSnapshot? {
+-        willSet { dailyAimUpdatePending = true }
+-        didSet { dailyAimUpdatePending = false }
++        willSet {
++            dailyAimUpdatePending = true
++            earlySnapshot57 = inGate57 && !isAimTableDragging
++        }
++        didSet {
++            earlySnapshot57 = false
++            dailyAimUpdatePending = false
++        }
+     }
+ 
+     /// 球库展示序（#1/#2）：在库球按固定顺序（母球、1…15）排列；
+@@ -2112,7 +2125,9 @@
+     }
+     func updateTablePress57(_ active: Bool, local: Bool) {
+         if active { scene.cancelPocketSelectionFeedback() }
++        inGate57 = active && local
+         closeupGate.setDragging(active, source: .table)
++        inGate57 = false
+         localPress57 = local && active
+         isAimTableDragging = active
+         localPress57 = false
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -4127,12 +4127,15 @@
+         try data.write(to:folder.appendingPathComponent(name+".png"),options:.atomic)
+     }
+     var route57 = false
++    var early57 = 0
++    var skipped57 = 0
++    var passed57 = 0
+     var routed57 = 0
+     var resumed57 = 0
+     var camera57: Bool?
+     var layout57: Bool?
+     private func counters57() -> [String:Int] {
+-        ["pages":page55,"routed":routed57,"resumed":resumed57,"forwarded":forwarded55.count,"filtered":filtered55.count]
++        ["early":early57,"skipped":skipped57,"passed":passed57,"pages":page55,"routed":routed57,"resumed":resumed57,"forwarded":forwarded55.count,"filtered":filtered55.count]
+     }
+     private func replay55(_ model:PositionPlayViewModel,_ c:AngleSceneView.Coordinator) async {
+         guard Self.routeD,model.aimMode == .free,let initial = model.freeAimDir,
+@@ -4281,6 +4284,9 @@
+         row["page"]=page55
+         row["routed"]=routed57
+         row["echo"]=forwarded55.count
++        row["early"]=early57
++        row["passed"]=passed57
++        row["skipped"]=skipped57
+         row["arrival"]=arrival
+         row["begin"]=begin
+         row["end"]=end

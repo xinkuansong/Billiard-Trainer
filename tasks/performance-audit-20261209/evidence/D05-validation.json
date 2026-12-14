@@ -1,0 +1,21 @@
+{
+  "baseline": "c9a35029451b7648a63532272dfed29173fceeea",
+  "files_expected": 136,
+  "files_reviewed_static": 136,
+  "lines": 20718,
+  "runtime_validated": 0,
+  "manifest_hash_matches": true,
+  "evidence_hash_matches": true,
+  "findings": [
+    "PERF-D05-001",
+    "PERF-D05-002",
+    "PERF-D05-003",
+    "PERF-D05-004",
+    "PERF-D05-005",
+    "PERF-D05-006",
+    "PERF-D05-007"
+  ],
+  "report_sha256": "71535fba671c5984bcd4a2ebaa053dade24decc0c4a6bbf1073e181e1213c4f7",
+  "coverage_sha256": "4ed16876d02beec85d5cfbfb87bcec097f067224d6bf71cdf68a273aeac35de3",
+  "validation": "Read-only file/hash/schema/count checks, no build or tests executed."
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "fast": false,
+    "state": 0,
+    "sha": "1de8f521e22b4dfabd181c6673bcb7129513fbf7140341e42db7cb19bd758b7b",
+    "classificationBitDifferences": 0,
+    "invalid": 14,
+    "ballRays": 491200,
+    "uncertain": 36963
+  },
+  {
+    "fast": false,
+    "state": 1,
+    "sha": "1de8f521e22b4dfabd181c6673bcb7129513fbf7140341e42db7cb19bd758b7b",
+    "classificationBitDifferences": 0,
+    "invalid": 14,
+    "ballRays": 2538624,
+    "uncertain": 147418
+  },
+  {
+    "fast": false,
+    "state": 2,
+    "sha": "a9d46fe12f2397c11352b943e44b143824adced7510a51775a9158d3e6f5b9c7",
+    "classificationBitDifferences": 0,
+    "invalid": 14,
+    "ballRays": 315584,
+    "uncertain": 32885
+  },
+  {
+    "fast": false,
+    "state": 3,
+    "sha": "a77b6045999e5cf11ad60c17e4dc34061be7b512fae99ca9eec3fd9eae7e90e4",
+    "classificationBitDifferences": 0,
+    "invalid": 0,
+    "ballRays": 195328,
+    "uncertain": 8891
+  },
+  {
+    "fast": false,
+    "state": 4,
+    "sha": "b63a1cc846e456f6a334727dee366073be9411cddcacdad916c392e07e1760ed",
+    "classificationBitDifferences": 0,
+    "invalid": 0,
+    "ballRays": 511680,
+    "uncertain": 26843
+  },
+  {
+    "fast": false,
+    "state": 5,
+    "sha": "871c9770354367f4b82c37789e562478bf708f2ce19e68e012eb162194a9d604",
+    "classificationBitDifferences": 0,
+    "invalid": 4,
+    "ballRays": 0,
+    "uncertain": null
+  },
+  {
+    "fast": false,
+    "state": 6,
+    "sha": "1239d694b06dd7d0afed199c56a803360bdf263d10a9ed3becc72ea6aa09cc93",
+    "classificationBitDifferences": 0,
+    "invalid": 4,
+    "ballRays": 0,
+    "uncertain": null
+  },
+  {
+    "fast": true,
+    "state": 0,
+    "sha": "1de8f521e22b4dfabd181c6673bcb7129513fbf7140341e42db7cb19bd758b7b",
+    "classificationBitDifferences": 0,
+    "invalid": 14,
+    "ballRays": 491200,
+    "uncertain": 36963
+  },
+  {
+    "fast": true,
+    "state": 1,
+    "sha": "1de8f521e22b4dfabd181c6673bcb7129513fbf7140341e42db7cb19bd758b7b",
+    "classificationBitDifferences": 0,
+    "invalid": 14,
+    "ballRays": 2538624,
+    "uncertain": 147418
+  },
+  {
+    "fast": true,
+    "state": 2,
+    "sha": "a9d46fe12f2397c11352b943e44b143824adced7510a51775a9158d3e6f5b9c7",
+    "classificationBitDifferences": 0,
+    "invalid": 14,
+    "ballRays": 315584,
+    "uncertain": 32885
+  },
+  {
+    "fast": true,
+    "state": 3,
+    "sha": "a77b6045999e5cf11ad60c17e4dc34061be7b512fae99ca9eec3fd9eae7e90e4",
+    "classificationBitDifferences": 0,
+    "invalid": 0,
+    "ballRays": 195328,
+    "uncertain": 8891
+  },
+  {
+    "fast": true,
+    "state": 4,
+    "sha": "81e5e7c988e20233219759286fadd0be05eea02a2032f2fe787be869e8cb9d84",
+    "classificationBitDifferences": 4,
+    "invalid": 0,
+    "ballRays": 511680,
+    "uncertain": 26842
+  },
+  {
+    "fast": true,
+    "state": 5,
+    "sha": "871c9770354367f4b82c37789e562478bf708f2ce19e68e012eb162194a9d604",
+    "classificationBitDifferences": 0,
+    "invalid": 4,
+    "ballRays": 0,
+    "uncertain": null
+  },
+  {
+    "fast": true,
+    "state": 6,
+    "sha": "1239d694b06dd7d0afed199c56a803360bdf263d10a9ed3becc72ea6aa09cc93",
+    "classificationBitDifferences": 0,
+    "invalid": 4,
+    "ballRays": 0,
+    "uncertain": null
+  }
+]

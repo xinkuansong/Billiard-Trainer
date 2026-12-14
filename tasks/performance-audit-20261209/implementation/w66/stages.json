@@ -1,0 +1,191 @@
+{
+ "stroke": {
+  "readSpacing": {
+   "n": 37,
+   "median": 23.64191,
+   "p95": 24.41841,
+   "max": 34.26216
+  },
+  "readToAcquireStart": {
+   "n": 37,
+   "median": 1.37717,
+   "p95": 1.61066,
+   "max": 1.75937
+  },
+  "acquiring": {
+   "n": 37,
+   "median": 0.12162,
+   "p95": 16.23975,
+   "max": 33.64987
+  },
+  "readyToNextRead": {
+   "n": 37,
+   "median": 22.11754,
+   "p95": 22.66329,
+   "max": 22.71525
+  },
+  "readyToShown": {
+   "n": 37,
+   "median": 78.52462,
+   "p95": 87.10204,
+   "max": 87.55629
+  },
+  "over20ReadyToNextRead": 34,
+  "intervalsBetween": {
+   "n": 37,
+   "median": 16.66541,
+   "p95": 33.3338,
+   "max": 33.33529
+  }
+ },
+ "steadyStroke": {
+  "readSpacing": {
+   "n": 34,
+   "median": 23.63989,
+   "p95": 23.92133,
+   "max": 24.41841
+  },
+  "readToAcquireStart": {
+   "n": 34,
+   "median": 1.39099,
+   "p95": 1.61066,
+   "max": 1.75937
+  },
+  "acquiring": {
+   "n": 34,
+   "median": 0.12131,
+   "p95": 0.95225,
+   "max": 1.08829
+  },
+  "readyToNextRead": {
+   "n": 34,
+   "median": 22.12754,
+   "p95": 22.66329,
+   "max": 22.71525
+  },
+  "readyToShown": {
+   "n": 34,
+   "median": 79.30096,
+   "p95": 87.10204,
+   "max": 87.55629
+  },
+  "over20ReadyToNextRead": 34,
+  "intervalsBetween": {
+   "n": 34,
+   "median": 16.66542,
+   "p95": 33.3338,
+   "max": 33.33529
+  }
+ },
+ "roll": {
+  "readSpacing": {
+   "n": 288,
+   "median": 19.39681,
+   "p95": 22.51584,
+   "max": 25.17279
+  },
+  "readToAcquireStart": {
+   "n": 288,
+   "median": 1.21808,
+   "p95": 1.55046,
+   "max": 1.81195
+  },
+  "acquiring": {
+   "n": 288,
+   "median": 0.12314,
+   "p95": 0.53196,
+   "max": 1.22146
+  },
+  "readyToNextRead": {
+   "n": 288,
+   "median": 18.29752,
+   "p95": 20.93758,
+   "max": 24.39087
+  },
+  "readyToShown": {
+   "n": 288,
+   "median": 68.54534,
+   "p95": 78.27163,
+   "max": 86.32454
+  },
+  "over20ReadyToNextRead": 46,
+  "intervalsBetween": {
+   "n": 288,
+   "median": 16.66538,
+   "p95": 33.3325,
+   "max": 33.336
+  }
+ },
+ "steadyRoll": {
+  "readSpacing": {
+   "n": 280,
+   "median": 19.37541,
+   "p95": 22.05208,
+   "max": 23.27404
+  },
+  "readToAcquireStart": {
+   "n": 280,
+   "median": 1.21808,
+   "p95": 1.53629,
+   "max": 1.81195
+  },
+  "acquiring": {
+   "n": 280,
+   "median": 0.12379,
+   "p95": 0.53196,
+   "max": 1.22146
+  },
+  "readyToNextRead": {
+   "n": 280,
+   "median": 18.28252,
+   "p95": 20.72096,
+   "max": 21.62534
+  },
+  "readyToShown": {
+   "n": 280,
+   "median": 68.14434,
+   "p95": 76.65895,
+   "max": 86.09266
+  },
+  "over20ReadyToNextRead": 38,
+  "intervalsBetween": {
+   "n": 280,
+   "median": 16.66538,
+   "p95": 33.33229,
+   "max": 33.336
+  }
+ },
+ "comparisons": {
+  "solved": {
+   "delta": 4.76837158203125e-07,
+   "events": [
+    [
+     [
+      "1082857809",
+      "ballBall(ballA: \"_12\", ballB: \"_2\")"
+     ],
+     [
+      "1082857809",
+      "ballBall(ballA: \"_2\", ballB: \"_12\")"
+     ]
+    ]
+   ]
+  },
+  "next": {
+   "delta": 0.0,
+   "events": []
+  }
+ },
+ "allPhasesOrder": "will did get ready [next will]",
+ "firstMovingBallPastContactMs": 159.64758666232046,
+ "firstChildTranslationMs": 138.87467,
+ "tailCameraChanges": 22,
+ "stableCameraChanges": 18,
+ "tailLastCameraChange": 572.5700016663513,
+ "tailLastRun": {
+  "n": 5,
+  "start": 655.8968316663513,
+  "end": 822.5551216663516,
+  "sampledSame": true
+ }
+}

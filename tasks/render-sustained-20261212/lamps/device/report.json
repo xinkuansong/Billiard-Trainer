@@ -1,0 +1,1906 @@
+{
+  "done": {
+    "status": "complete",
+    "thermal": 0,
+    "time": 39730.28291883334
+  },
+  "first-config": {
+    "aa": 2,
+    "camera": "simd_float4x4([[-0.22397739, 8.0128454e-10, 0.9745944, 0.0], [-0.013651105, 0.99990195, -0.003137243, 0.0], [-0.9744988, -0.014006961, -0.2239554, 0.0], [-1.9557025, 0.95290905, -0.4597053, 1.0]])",
+    "exposure": -0.10000000149011612,
+    "filter": false,
+    "format": 81,
+    "gpu": "Apple A16 GPU",
+    "h": 1640,
+    "hdr": true,
+    "playing": false,
+    "speed": 30,
+    "thermal": 0,
+    "time": 39723.047851541676,
+    "w": 2360
+  },
+  "first-start": {
+    "balls": 16,
+    "lights": [
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "ambient"
+      },
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": true,
+        "size": 1024,
+        "type": "spot"
+      },
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "directional"
+      },
+      {
+        "hidden": false,
+        "intensity": 28159.363705094336,
+        "name": "S267AreaPanel",
+        "shadow": false,
+        "size": 0,
+        "type": "area"
+      },
+      {
+        "hidden": false,
+        "intensity": 28159.363705094336,
+        "name": "S267AreaPanel",
+        "shadow": false,
+        "size": 0,
+        "type": "area"
+      }
+    ],
+    "profile": "R",
+    "recipe": "liveReference",
+    "source": [
+      "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
+    ],
+    "thermal": 0,
+    "time": 39723.040276958345
+  },
+  "first": {
+    "images": [
+      {
+        "arm": "A",
+        "key": "before",
+        "lights": [
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "ambient"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": true,
+            "size": 1024,
+            "type": "spot"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "directional"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          }
+        ],
+        "sha": "95e6169c2339460600263c74ea06ebb45576958b63b1cfbe4da2ad79a6b66148"
+      },
+      {
+        "arm": "A",
+        "key": "same",
+        "lights": [
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "ambient"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": true,
+            "size": 1024,
+            "type": "spot"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "directional"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          }
+        ],
+        "sha": "95e6169c2339460600263c74ea06ebb45576958b63b1cfbe4da2ad79a6b66148"
+      },
+      {
+        "arm": "B",
+        "key": "candidate",
+        "lights": [
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "ambient"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          }
+        ],
+        "sha": "5ff30944eb2bf2a6d3c0252e4d930e13bdbff6f8eb8c1f0fb11ff547fe7e9b24"
+      },
+      {
+        "arm": "A",
+        "key": "restore",
+        "lights": [
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "ambient"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": true,
+            "size": 1024,
+            "type": "spot"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "directional"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          }
+        ],
+        "sha": "95e6169c2339460600263c74ea06ebb45576958b63b1cfbe4da2ad79a6b66148"
+      },
+      {
+        "arm": "B",
+        "key": "endB",
+        "lights": [
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "ambient"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          }
+        ],
+        "sha": "5ff30944eb2bf2a6d3c0252e4d930e13bdbff6f8eb8c1f0fb11ff547fe7e9b24"
+      },
+      {
+        "arm": "A",
+        "key": "endA",
+        "lights": [
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "ambient"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": true,
+            "size": 1024,
+            "type": "spot"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "directional"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          }
+        ],
+        "sha": "95e6169c2339460600263c74ea06ebb45576958b63b1cfbe4da2ad79a6b66148"
+      }
+    ],
+    "samples": [
+      {
+        "arm": "A",
+        "ms": [
+          18.387375006568618,
+          18.483041669242084,
+          18.486374996427912,
+          17.427375001716428,
+          17.537041669129394,
+          17.926375003298745,
+          18.071208338369615,
+          18.30895832972601
+        ],
+        "pair": 0,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          17.808500000683125,
+          17.109125001297798,
+          17.62425000197254,
+          17.62050000252202,
+          17.825041672040243,
+          18.05212500039488,
+          18.037249996268656,
+          18.244041668367572
+        ],
+        "pair": 0,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          19.620374994701706,
+          18.04025000456022,
+          18.284416670212522,
+          18.704458329011686,
+          18.836000002920628,
+          19.145708327414468,
+          19.40212499903282,
+          19.65175000077579
+        ],
+        "pair": 1,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "B",
+        "ms": [
+          16.997375001665205,
+          17.089250002754852,
+          15.493291670281906,
+          15.761999995447695,
+          15.878000005614012,
+          15.981124997779261,
+          16.213541668548714,
+          16.42329167225398
+        ],
+        "pair": 1,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "B",
+        "ms": [
+          16.4357916728477,
+          16.84124999883352,
+          16.980374995910097,
+          17.30200000019977,
+          17.54041666572448,
+          17.577749997144565,
+          17.59637499344535,
+          18.063750001601875
+        ],
+        "pair": 2,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          18.621374998474494,
+          18.888499995227903,
+          19.181916664820164,
+          17.729125000187196,
+          17.831708333687857,
+          18.144375004339963,
+          18.33158332738094,
+          17.860708336229436
+        ],
+        "pair": 2,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "B",
+        "ms": [
+          16.68483333196491,
+          16.989749994536396,
+          16.844416662934236,
+          17.374875002133194,
+          17.549874995893333,
+          17.66900000075111,
+          17.837208339187782,
+          17.99679166288115
+        ],
+        "pair": 3,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          18.482874998881016,
+          18.835625000065193,
+          18.093999999109656,
+          18.18654166709166,
+          18.446374997438397,
+          18.723791661614086,
+          17.345874999591615,
+          17.530208337120712
+        ],
+        "pair": 3,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          17.151749998447485,
+          17.235125000297558,
+          17.47554166649934,
+          17.567333328770474,
+          16.324541662470438,
+          16.47216666606255,
+          16.74629166518571,
+          16.87975000095321
+        ],
+        "pair": 4,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          17.36762499785982,
+          17.603250002139248,
+          17.71454166737385,
+          17.897541671118233,
+          17.910624999785796,
+          18.036749999737367,
+          18.388624994258862,
+          18.607041667564772
+        ],
+        "pair": 4,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          18.172333329857793,
+          18.78716667124536,
+          19.617124999058433,
+          18.25749999989057,
+          18.537666663178243,
+          18.889708335336763,
+          17.50049999827752,
+          17.73004166170722
+        ],
+        "pair": 5,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "B",
+        "ms": [
+          17.072999995434657,
+          17.313625001406763,
+          17.60887499403907,
+          17.834000005677808,
+          17.87670833437005,
+          17.987999999604654,
+          18.726291666098405,
+          18.941666661703493
+        ],
+        "pair": 5,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          20.33833332825452,
+          20.488124995608814,
+          21.343624997825827,
+          20.95516667031916,
+          21.57624999381369,
+          19.70104166684905,
+          20.022000004246365,
+          20.583041667123325
+        ],
+        "pair": 6,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "B",
+        "ms": [
+          19.2817500064848,
+          19.904708336980548,
+          18.79279166314518,
+          19.285375004983507,
+          19.75516666425392,
+          18.02487499662675,
+          18.504291670979,
+          18.73062499362277
+        ],
+        "pair": 6,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "B",
+        "ms": [
+          18.3608750012354,
+          18.42541666701436,
+          18.796625001414213,
+          18.95120833069086,
+          17.401999997673556,
+          18.043166666757315,
+          18.093250000674743,
+          18.278916664712597
+        ],
+        "pair": 7,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          20.79020833480172,
+          19.253791666415054,
+          19.515541665896308,
+          20.201499995891936,
+          19.72662500338629,
+          20.02399999764748,
+          19.006916663784068,
+          19.250791665399447
+        ],
+        "pair": 7,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          19.53624999441672,
+          19.65566667058738,
+          19.971291672845837,
+          18.487124994862825,
+          18.53612500417512,
+          19.19912499579368,
+          19.62433333392255,
+          19.594916666392237
+        ],
+        "pair": 8,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          19.180166666046716,
+          19.37941666255938,
+          19.571374999941327,
+          18.023500000708736,
+          18.15300000453135,
+          18.285500002093613,
+          18.57729166658828,
+          18.37662499747239
+        ],
+        "pair": 8,
+        "side": 1,
+        "thermal": 0
+      }
+    ],
+    "thermal": 0,
+    "time": 39728.53911908334,
+    "analysis": {
+      "ms": {
+        "A": {
+          "median": 18.862249999074265,
+          "p95": 20.95516667031916,
+          "mean": 19.045597221368855
+        },
+        "B": {
+          "median": 17.63893749739509,
+          "p95": 19.285375004983507,
+          "mean": 17.689907117831655
+        }
+      },
+      "savingsPercent": 6.433071180271094,
+      "wins": 6,
+      "noisePercent": 3.271539591624828,
+      "thresholdPercent": 6.543079183249656,
+      "byOrder": {
+        "AA": [
+          1.5950719489869813,
+          -5.648405448401905,
+          3.271539591624828
+        ],
+        "AB": [
+          14.403003798963965,
+          2.8000663315636887,
+          7.713584873229207
+        ],
+        "BA": [
+          5.629049189868374,
+          4.599216077801948,
+          7.237093170673814
+        ]
+      },
+      "passesTiming": false,
+      "diff": {
+        "before-same": {
+          "pixels": 0,
+          "max": 0
+        },
+        "same-candidate": {
+          "pixels": 2,
+          "max": 1,
+          "peak": [
+            [
+              1547,
+              980,
+              [
+                187,
+                221,
+                238,
+                255
+              ],
+              [
+                187,
+                220,
+                238,
+                255
+              ]
+            ],
+            [
+              1563,
+              981,
+              [
+                159,
+                189,
+                204,
+                255
+              ],
+              [
+                159,
+                189,
+                205,
+                255
+              ]
+            ]
+          ],
+          "hist": {
+            "1": 2
+          },
+          "bounds": [
+            1547,
+            980,
+            1563,
+            981
+          ],
+          "points": [
+            [
+              1547,
+              980,
+              [
+                187,
+                221,
+                238,
+                255
+              ],
+              [
+                187,
+                220,
+                238,
+                255
+              ]
+            ],
+            [
+              1563,
+              981,
+              [
+                159,
+                189,
+                204,
+                255
+              ],
+              [
+                159,
+                189,
+                205,
+                255
+              ]
+            ]
+          ]
+        },
+        "before-restore": {
+          "pixels": 0,
+          "max": 0
+        },
+        "before-endA": {
+          "pixels": 0,
+          "max": 0
+        },
+        "candidate-endB": {
+          "pixels": 0,
+          "max": 0
+        },
+        "endA-endB": {
+          "pixels": 2,
+          "max": 1,
+          "peak": [
+            [
+              1547,
+              980,
+              [
+                187,
+                221,
+                238,
+                255
+              ],
+              [
+                187,
+                220,
+                238,
+                255
+              ]
+            ],
+            [
+              1563,
+              981,
+              [
+                159,
+                189,
+                204,
+                255
+              ],
+              [
+                159,
+                189,
+                205,
+                255
+              ]
+            ]
+          ],
+          "hist": {
+            "1": 2
+          },
+          "bounds": [
+            1547,
+            980,
+            1563,
+            981
+          ],
+          "points": [
+            [
+              1547,
+              980,
+              [
+                187,
+                221,
+                238,
+                255
+              ],
+              [
+                187,
+                220,
+                238,
+                255
+              ]
+            ],
+            [
+              1563,
+              981,
+              [
+                159,
+                189,
+                204,
+                255
+              ],
+              [
+                159,
+                189,
+                205,
+                255
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "fresh": {
+    "lights": [
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "ambient"
+      },
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": true,
+        "size": 1024,
+        "type": "spot"
+      },
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "directional"
+      },
+      {
+        "hidden": false,
+        "intensity": 28159.363705094336,
+        "name": "S267AreaPanel",
+        "shadow": false,
+        "size": 0,
+        "type": "area"
+      },
+      {
+        "hidden": false,
+        "intensity": 28159.363705094336,
+        "name": "S267AreaPanel",
+        "shadow": false,
+        "size": 0,
+        "type": "area"
+      }
+    ],
+    "thermal": 0,
+    "time": 39729.95999191667
+  },
+  "mirror": {
+    "A": [
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "ambient"
+      },
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": true,
+        "size": 0,
+        "type": "spot"
+      },
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "directional"
+      },
+      {
+        "hidden": false,
+        "intensity": 28159.363705094336,
+        "name": "S267AreaPanel",
+        "shadow": false,
+        "size": 0,
+        "type": "area"
+      },
+      {
+        "hidden": false,
+        "intensity": 28159.363705094336,
+        "name": "S267AreaPanel",
+        "shadow": false,
+        "size": 0,
+        "type": "area"
+      }
+    ],
+    "B": [
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "ambient"
+      },
+      {
+        "hidden": false,
+        "intensity": 28159.363705094336,
+        "name": "S267AreaPanel",
+        "shadow": false,
+        "size": 0,
+        "type": "area"
+      },
+      {
+        "hidden": false,
+        "intensity": 28159.363705094336,
+        "name": "S267AreaPanel",
+        "shadow": false,
+        "size": 0,
+        "type": "area"
+      }
+    ],
+    "thermal": 0,
+    "time": 39721.01899716668
+  },
+  "reapply": {
+    "lights": [
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "ambient"
+      },
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": true,
+        "size": 1024,
+        "type": "spot"
+      },
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "directional"
+      },
+      {
+        "hidden": false,
+        "intensity": 28159.363705094336,
+        "name": "S267AreaPanel",
+        "shadow": false,
+        "size": 0,
+        "type": "area"
+      },
+      {
+        "hidden": false,
+        "intensity": 28159.363705094336,
+        "name": "S267AreaPanel",
+        "shadow": false,
+        "size": 0,
+        "type": "area"
+      }
+    ],
+    "thermal": 0,
+    "time": 39729.96206820834
+  },
+  "rebuild": {
+    "lights": [
+      {
+        "hidden": false,
+        "intensity": 30,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "ambient"
+      },
+      {
+        "hidden": false,
+        "intensity": 25.995107651912413,
+        "name": "",
+        "shadow": true,
+        "size": 1024,
+        "type": "spot"
+      },
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "directional"
+      },
+      {
+        "hidden": false,
+        "intensity": 28159.363705094336,
+        "name": "S267AreaPanel",
+        "shadow": false,
+        "size": 0,
+        "type": "area"
+      },
+      {
+        "hidden": false,
+        "intensity": 28159.363705094336,
+        "name": "S267AreaPanel",
+        "shadow": false,
+        "size": 0,
+        "type": "area"
+      },
+      {
+        "hidden": false,
+        "intensity": 30,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "ambient"
+      },
+      {
+        "hidden": false,
+        "intensity": 25.995107651912413,
+        "name": "",
+        "shadow": true,
+        "size": 1024,
+        "type": "spot"
+      },
+      {
+        "hidden": false,
+        "intensity": 200,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "directional"
+      }
+    ],
+    "thermal": 0,
+    "time": 39730.28183525001
+  },
+  "started": {
+    "os": "27.2.1",
+    "thermal": 0,
+    "time": 39709.404997208345
+  },
+  "third-config": {
+    "aa": 2,
+    "camera": "simd_float4x4([[-0.22397727, -7.735217e-09, 0.9745943, 0.0], [0.2897401, 0.95478624, 0.0665869, 0.0], [-0.9305293, 0.297293, -0.21385044, 0.0], [-2.1152046, 1.524379, -0.49636135, 1.0]])",
+    "exposure": -0.10000000149011612,
+    "filter": false,
+    "format": 81,
+    "gpu": "Apple A16 GPU",
+    "h": 1640,
+    "hdr": true,
+    "playing": false,
+    "speed": 30,
+    "thermal": 0,
+    "time": 39714.13320625001,
+    "w": 2360
+  },
+  "third-start": {
+    "balls": 16,
+    "lights": [
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "ambient"
+      },
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": true,
+        "size": 1024,
+        "type": "spot"
+      },
+      {
+        "hidden": false,
+        "intensity": 0,
+        "name": "",
+        "shadow": false,
+        "size": 0,
+        "type": "directional"
+      },
+      {
+        "hidden": false,
+        "intensity": 28159.363705094336,
+        "name": "S267AreaPanel",
+        "shadow": false,
+        "size": 0,
+        "type": "area"
+      },
+      {
+        "hidden": false,
+        "intensity": 28159.363705094336,
+        "name": "S267AreaPanel",
+        "shadow": false,
+        "size": 0,
+        "type": "area"
+      }
+    ],
+    "profile": "R",
+    "recipe": "liveReference",
+    "source": [
+      "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
+    ],
+    "thermal": 0,
+    "time": 39714.11969875001
+  },
+  "third": {
+    "images": [
+      {
+        "arm": "A",
+        "key": "before",
+        "lights": [
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "ambient"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": true,
+            "size": 1024,
+            "type": "spot"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "directional"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          }
+        ],
+        "sha": "ffbb85ef61c25cf890010339d4fcd2993fab117fa524460f1a4788fbdfc4f1d3"
+      },
+      {
+        "arm": "A",
+        "key": "same",
+        "lights": [
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "ambient"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": true,
+            "size": 1024,
+            "type": "spot"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "directional"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          }
+        ],
+        "sha": "ffbb85ef61c25cf890010339d4fcd2993fab117fa524460f1a4788fbdfc4f1d3"
+      },
+      {
+        "arm": "B",
+        "key": "candidate",
+        "lights": [
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "ambient"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          }
+        ],
+        "sha": "c1fac242e710c6066f4df19043132f9715f72007120eae3f9b3748c52ec8ca9e"
+      },
+      {
+        "arm": "A",
+        "key": "restore",
+        "lights": [
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "ambient"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": true,
+            "size": 1024,
+            "type": "spot"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "directional"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          }
+        ],
+        "sha": "ffbb85ef61c25cf890010339d4fcd2993fab117fa524460f1a4788fbdfc4f1d3"
+      },
+      {
+        "arm": "B",
+        "key": "endB",
+        "lights": [
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "ambient"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          }
+        ],
+        "sha": "c1fac242e710c6066f4df19043132f9715f72007120eae3f9b3748c52ec8ca9e"
+      },
+      {
+        "arm": "A",
+        "key": "endA",
+        "lights": [
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "ambient"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": true,
+            "size": 1024,
+            "type": "spot"
+          },
+          {
+            "hidden": false,
+            "intensity": 0,
+            "name": "",
+            "shadow": false,
+            "size": 0,
+            "type": "directional"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          },
+          {
+            "hidden": false,
+            "intensity": 28159.363705094336,
+            "name": "S267AreaPanel",
+            "shadow": false,
+            "size": 0,
+            "type": "area"
+          }
+        ],
+        "sha": "ffbb85ef61c25cf890010339d4fcd2993fab117fa524460f1a4788fbdfc4f1d3"
+      }
+    ],
+    "samples": [
+      {
+        "arm": "A",
+        "ms": [
+          18.214499999885447,
+          18.3427916635992,
+          18.227749998914078,
+          18.287874998350162,
+          18.257124997035135,
+          18.34900000540074,
+          18.26937499572523,
+          18.31770833086921
+        ],
+        "pair": 0,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          18.272999994223937,
+          18.375500003458,
+          18.499916666769423,
+          18.666541662241798,
+          18.901249997725245,
+          19.065416672674473,
+          18.333333333430346,
+          18.313874999876134
+        ],
+        "pair": 0,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          18.323249998502433,
+          18.401624998659827,
+          18.62891666678479,
+          18.67974999913713,
+          18.920208334748168,
+          18.29600000201026,
+          18.35029166250024,
+          18.433000004733913
+        ],
+        "pair": 1,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "B",
+        "ms": [
+          16.554708330659196,
+          16.87662499898579,
+          16.903499999898486,
+          16.998125000100117,
+          17.047083332727198,
+          17.066791668185033,
+          17.296750003879424,
+          17.592624993994832
+        ],
+        "pair": 1,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "B",
+        "ms": [
+          17.185875003633555,
+          17.2912499983795,
+          17.492874998424668,
+          17.56549999845447,
+          16.337041670340113,
+          16.59562499844469,
+          16.733041666157078,
+          16.855125002621207
+        ],
+        "pair": 2,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          19.282958332041744,
+          19.272291669039987,
+          19.45362499827752,
+          19.589750001614448,
+          18.580374999146443,
+          18.718458333751187,
+          18.84612499998184,
+          18.62875000369968
+        ],
+        "pair": 2,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "B",
+        "ms": [
+          16.878458329301793,
+          16.01749999827007,
+          16.082416666904464,
+          16.34537499921862,
+          16.394750004110392,
+          16.600875002040993,
+          16.871874999196734,
+          16.974875004962087
+        ],
+        "pair": 3,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          19.558166670321953,
+          19.76516666036332,
+          18.579291667265352,
+          18.711916665779427,
+          18.97379166621249,
+          19.086583335592877,
+          19.257791667769197,
+          19.550541663193144
+        ],
+        "pair": 3,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          19.649874993774574,
+          19.75495833903551,
+          19.950499998230953,
+          20.08116667275317,
+          20.331250001618173,
+          20.238333330780733,
+          20.459416664380115,
+          20.50687500013737
+        ],
+        "pair": 4,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          18.778999998176005,
+          18.96012499491917,
+          19.162124997819774,
+          19.203249998099636,
+          19.390499997825827,
+          19.50112500344403,
+          18.50383333658101,
+          18.679541666642763
+        ],
+        "pair": 4,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          18.927874996734317,
+          18.388875003438443,
+          18.36899999761954,
+          18.28054166981019,
+          18.329499995161314,
+          18.242749996716157,
+          18.29612500296207,
+          18.372541664575692
+        ],
+        "pair": 5,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "B",
+        "ms": [
+          16.024874996219296,
+          16.110999997181352,
+          16.197458331589587,
+          16.377250001823995,
+          16.469750000396743,
+          16.741375002311543,
+          16.520249999302905,
+          16.767833330959547
+        ],
+        "pair": 5,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          19.681208330439404,
+          18.626666664204095,
+          18.860041665902827,
+          19.006499998795334,
+          19.03387499623932,
+          19.120500001008622,
+          19.40900000045076,
+          19.514374995196704
+        ],
+        "pair": 6,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "B",
+        "ms": [
+          16.387374998885207,
+          16.675708335242234,
+          16.516125004272908,
+          16.772999995737337,
+          17.162000003736466,
+          17.234541664947756,
+          17.451083338528406,
+          17.707624996546656
+        ],
+        "pair": 6,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "B",
+        "ms": [
+          18.488666661141906,
+          17.33662499464117,
+          17.530125005578157,
+          17.88687500084052,
+          18.11654166522203,
+          16.957125000772066,
+          17.143500001111533,
+          17.43512500252109
+        ],
+        "pair": 7,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          19.807750002655666,
+          20.01166666741483,
+          20.191874995362014,
+          20.363583338621538,
+          20.573708330630325,
+          19.430458334682044,
+          19.63008333405014,
+          19.758249996812083
+        ],
+        "pair": 7,
+        "side": 1,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          19.315749996167142,
+          19.481083334540017,
+          19.596500002080575,
+          18.492249997507315,
+          18.704125002841465,
+          18.837291667296086,
+          18.362541668466292,
+          18.3509166672593
+        ],
+        "pair": 8,
+        "side": 0,
+        "thermal": 0
+      },
+      {
+        "arm": "A",
+        "ms": [
+          18.387624993920326,
+          18.403666661470197,
+          18.391833335044794,
+          18.341499999223743,
+          18.457583333656657,
+          18.42262499849312,
+          18.304708333744202,
+          18.331791667151265
+        ],
+        "pair": 8,
+        "side": 1,
+        "thermal": 0
+      }
+    ],
+    "thermal": 0,
+    "time": 39721.008313916675,
+    "analysis": {
+      "ms": {
+        "A": {
+          "median": 18.950833331473405,
+          "p95": 20.191874995362014,
+          "mean": 19.044070312096057
+        },
+        "B": {
+          "median": 16.87754166414379,
+          "p95": 17.88687500084052,
+          "mean": 16.92855208330002
+        }
+      },
+      "savingsPercent": 11.092517696376403,
+      "wins": 6,
+      "noisePercent": 2.712129537371677,
+      "thresholdPercent": 5.424259074743354,
+      "byOrder": {
+        "AA": [
+          -1.4786119074196247,
+          5.46235029902713,
+          2.712129537371677
+        ],
+        "AB": [
+          7.901501723481852,
+          10.86727806949156,
+          11.317757323261246
+        ],
+        "BA": [
+          10.707980670580442,
+          13.888893408876235,
+          11.812669306467082
+        ]
+      },
+      "passesTiming": true,
+      "diff": {
+        "before-same": {
+          "pixels": 0,
+          "max": 0
+        },
+        "same-candidate": {
+          "pixels": 3,
+          "max": 43,
+          "peak": [
+            [
+              1857,
+              689,
+              [
+                194,
+                190,
+                186,
+                255
+              ],
+              [
+                151,
+                147,
+                145,
+                255
+              ]
+            ]
+          ],
+          "hist": {
+            "1": 2,
+            "43": 1
+          },
+          "bounds": [
+            205,
+            573,
+            1857,
+            921
+          ],
+          "points": [
+            [
+              413,
+              573,
+              [
+                152,
+                159,
+                163,
+                255
+              ],
+              [
+                152,
+                159,
+                162,
+                255
+              ]
+            ],
+            [
+              1857,
+              689,
+              [
+                194,
+                190,
+                186,
+                255
+              ],
+              [
+                151,
+                147,
+                145,
+                255
+              ]
+            ],
+            [
+              205,
+              921,
+              [
+                155,
+                185,
+                200,
+                255
+              ],
+              [
+                155,
+                185,
+                201,
+                255
+              ]
+            ]
+          ]
+        },
+        "before-restore": {
+          "pixels": 0,
+          "max": 0
+        },
+        "before-endA": {
+          "pixels": 0,
+          "max": 0
+        },
+        "candidate-endB": {
+          "pixels": 0,
+          "max": 0
+        },
+        "endA-endB": {
+          "pixels": 3,
+          "max": 43,
+          "peak": [
+            [
+              1857,
+              689,
+              [
+                194,
+                190,
+                186,
+                255
+              ],
+              [
+                151,
+                147,
+                145,
+                255
+              ]
+            ]
+          ],
+          "hist": {
+            "1": 2,
+            "43": 1
+          },
+          "bounds": [
+            205,
+            573,
+            1857,
+            921
+          ],
+          "points": [
+            [
+              413,
+              573,
+              [
+                152,
+                159,
+                163,
+                255
+              ],
+              [
+                152,
+                159,
+                162,
+                255
+              ]
+            ],
+            [
+              1857,
+              689,
+              [
+                194,
+                190,
+                186,
+                255
+              ],
+              [
+                151,
+                147,
+                145,
+                255
+              ]
+            ],
+            [
+              205,
+              921,
+              [
+                155,
+                185,
+                200,
+                255
+              ],
+              [
+                155,
+                185,
+                201,
+                255
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

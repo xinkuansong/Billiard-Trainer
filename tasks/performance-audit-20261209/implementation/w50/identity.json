@@ -1,0 +1,73 @@
+{
+ "kit": {
+  "CFBundleIdentifier": "com.youbilliards.w50checks",
+  "digest": "56f810395af616b1a53f39d5a1f16f983a9c985d2d7009dce03b3d555f834e6d"
+ },
+ "run": "2fd9e456e4614e58be7249e36ea971d4",
+ "prior": "90f81a6548a8521dbd7b35a907d0a72809dbcaa3dc441c7977da194ac5a2dc4e",
+ "inputs": "0d21eb742e0fe9e1b351133fbcb748720caa18fac446ee2e7ad678c68237d2d2",
+ "flags": "892ef523421f2c0305328fee68188795cc78bf901e961fc8bbbe5b7bb36bcaf7",
+ "sources": {
+  "CuePhys/Core/Geometry/AimCloseupCoords.swift": {
+   "current": "03417acaac4d7cb2fb66b415806445b5a98fc58cb66e9047af745e97272d17d5",
+   "input": "03417acaac4d7cb2fb66b415806445b5a98fc58cb66e9047af745e97272d17d5",
+   "clean": "bf876e1d5ff92577269aeea18b31bb92fcdcfbcbe014ebd916c5442209e1fbb6",
+   "trial": "bf876e1d5ff92577269aeea18b31bb92fcdcfbcbe014ebd916c5442209e1fbb6"
+  },
+  "CuePhys/Core/Scene/AngleSceneView.swift": {
+   "current": "ca3f46b89ff0a9ef8e1f429d4ed0178989acfb17ac69bf8a9adb374bf5949e2c",
+   "input": "ca3f46b89ff0a9ef8e1f429d4ed0178989acfb17ac69bf8a9adb374bf5949e2c",
+   "clean": "efbba3a32fd8086d028362b6d871a3ed7043ff16a8962b3e0f42e9a44ca52449",
+   "trial": "40b285b4748471563e27e3ccc141a15bb4e58e8952ca65b2c226fe8d30c3a835"
+  },
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": {
+   "current": "c74d868c6aa86089cec68cf714cb3c84b25a345c2b994c3c23eee02f364ee74c",
+   "input": "c74d868c6aa86089cec68cf714cb3c84b25a345c2b994c3c23eee02f364ee74c",
+   "clean": "f2015103ee5f488ebb7b658ef3704b00c3c03cf4b5d5bc522ac860e74acdfb90",
+   "trial": "f2015103ee5f488ebb7b658ef3704b00c3c03cf4b5d5bc522ac860e74acdfb90"
+  },
+  "CuePhys/Core/Scene/PocketLeatherMarker.swift": {
+   "current": "18f7ad56a5dd89e12533f1771d1724217e65357350a05b9120cb589bfef01590",
+   "input": "18f7ad56a5dd89e12533f1771d1724217e65357350a05b9120cb589bfef01590",
+   "clean": "82b5d9f8f9b5aad348a2d6b9df1fb11926de138c04f734c6be71d0c0c3a2929e",
+   "trial": "82b5d9f8f9b5aad348a2d6b9df1fb11926de138c04f734c6be71d0c0c3a2929e"
+  },
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": {
+   "current": "12900e134c5022cd789dbb856439269425895017a5f34bf4ac368faf69e7b174",
+   "input": "12900e134c5022cd789dbb856439269425895017a5f34bf4ac368faf69e7b174",
+   "clean": "3c52de80bc5b03ff91dd83277e11976505053603ef21b2081bea8c0998677686",
+   "trial": "3c52de80bc5b03ff91dd83277e11976505053603ef21b2081bea8c0998677686"
+  },
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": {
+   "current": "4d632aa3fda382a77bef6dba72f860e6991d634df4251aa636bcaae48ecdbfd0",
+   "input": "4d632aa3fda382a77bef6dba72f860e6991d634df4251aa636bcaae48ecdbfd0",
+   "clean": "47488d0a775237e6e239f2893a4e521d59c8b3188c49a420f6151374353b9be6",
+   "trial": "33da7855b807ab470610df60ca76964f9c15a59ef843053697b01eae9c771f24"
+  },
+  "CuePhys/Core/Scene/P01CameraMotion.swift": {
+   "current": "d3545c35f376aa3e038328eacf9c654cca0eda417bcd5dfb168f3af20789702c",
+   "input": "d3545c35f376aa3e038328eacf9c654cca0eda417bcd5dfb168f3af20789702c",
+   "clean": "d3545c35f376aa3e038328eacf9c654cca0eda417bcd5dfb168f3af20789702c",
+   "trial": "d3545c35f376aa3e038328eacf9c654cca0eda417bcd5dfb168f3af20789702c"
+  }
+ },
+ "deltas": {
+  "w50.patch": "1001ac9bed09014fa610746156f964e3268913ac4c6f29dc9baba4ad6d067a12",
+  "integration.patch": "929a8ee1168e10213da8518eb9fc06200eb5d1bf8b4c489616bc0808190d965b",
+  "measurement.patch": "38601e5ebab7cc0625f4d67418e0c4b1262dfbcc04b9fda80b2aabef6e8f0e0b"
+ },
+ "test": {
+  "delta.json": "b10db88e4d4936ee82d3767c4c125356c2dcae45d42a37b4093ffa6444fc99d6",
+  "build.log": "e5714e7571a505a79b2a191eda1206f7c23f271864dfc217fa380f81ea5c73d4",
+  "probe/launch.json": "6c576177b8b212dabbf23ec7c50d525248c81f2580e82f896906d217b38c3553",
+  "probe/state.json": "257be64a2fed4389771aa611ec9e60a3813435ce08517b94f4936d9cb29070ba"
+ },
+ "stage": {
+  "kit": {
+   "CFBundleIdentifier": "com.youbilliards.w50checks",
+   "digest": "e82f78be80f5cd35b758bb72a5c4e8bad46cbf54b04b86b52a4f060a9fa0636e"
+  },
+  "delta": "c941bc75cabaf7df013c401b18eb032f957a3fe4fcb32e16b70924c0f142686f",
+  "log": "e5ef7ee31fda505956c5a14234ec482a85643f85499b2d539e55ddf5113804e2"
+ }
+}

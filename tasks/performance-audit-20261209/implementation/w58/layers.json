@@ -1,0 +1,500 @@
+{
+ "pid": 896,
+ "timing": "495d4b3d84672ed08dd30d8dadece9a3b544d2253e25f9d3df2559f20f5dfa25",
+ "source": {
+  "metal-io-surface-access.xml": "7c6dc558172eeb577ec528fa30787d25d08623ed96e814f3a98ecc44428f2fcb",
+  "metal-gpu-intervals.xml": "b5c53fb22fd77ea63a100dc3d1c6985822765dce7f63d4b58421857e6e4e72e7",
+  "metal-command-buffer-completed.xml": "5abcaf92b573978ec9f794cefa48bffb5e4ac41b7fc6ea4d518eb34bf783943a",
+  "metal-object-dependency-chain-driver.xml": "df7df1b4a215f2c421182b066fb8f57b82b1c3c28c67efdda997b5e4bbd326aa",
+  "metal-driver-intervals.xml": "bc2d068d798722ed18af94dbaf78059b40528230a32b147459ba48226887111d",
+  "metal-gpu-submission-to-command-buffer-id.xml": "a1020fdced2b76b118137a9fe9b8d4c97173a1c5251769a54a0938762c5c5fe9"
+ },
+ "runs": [
+  {
+   "mode": 1,
+   "rows": [
+    {
+     "frame": 1,
+     "input": 1,
+     "passes": 9,
+     "encoders": {
+      "coreanimation.offscreen-encoder": 7,
+      "compute": 4,
+      "coreanimation.assembly-encoder": 2
+     },
+     "parts": [
+      {
+       "command": 175226,
+       "driver": 22.153271,
+       "firstSubmission": 22.263354,
+       "driverEnd": 22.957271,
+       "firstGPU": 22.384187,
+       "encoders": 13
+      }
+     ],
+     "generation": 17.42294,
+     "genToDriver": 4.730331,
+     "driverToSubmit": 0.110083,
+     "submitToGPU": 0.120833,
+     "gpuToTable": 27.763003,
+     "margin": -20.0848,
+     "miss": 2,
+     "layers": [
+      {
+       "surface": 375,
+       "size": [
+        2368,
+        1664
+       ],
+       "read": 29.853479,
+       "writer": 335963597,
+       "written": -947.836479,
+       "lastGPU": -945.339729,
+       "completed": -945.201313
+      },
+      {
+       "surface": 376,
+       "size": [
+        704,
+        256
+       ],
+       "read": 29.853479,
+       "writer": 335963599,
+       "written": -947.664604,
+       "lastGPU": -945.335354,
+       "completed": -945.187396
+      }
+     ]
+    },
+    {
+     "frame": 2,
+     "input": 2,
+     "passes": 9,
+     "encoders": {
+      "coreanimation.offscreen-encoder": 7,
+      "compute": 4,
+      "coreanimation.assembly-encoder": 2
+     },
+     "parts": [
+      {
+       "command": 175240,
+       "driver": 69.963604,
+       "firstSubmission": 70.001396,
+       "driverEnd": 70.217771,
+       "firstGPU": 71.628729,
+       "encoders": 13
+      }
+     ],
+     "generation": 68.47877,
+     "genToDriver": 1.484834,
+     "driverToSubmit": 0.037792,
+     "submitToGPU": 1.627333,
+     "gpuToTable": 3.248421,
+     "margin": 5.8258,
+     "miss": 0,
+     "layers": [
+      {
+       "surface": 375,
+       "size": [
+        2368,
+        1664
+       ],
+       "read": 73.397479,
+       "writer": 335963597,
+       "written": -947.836479,
+       "lastGPU": -945.339729,
+       "completed": -945.201313
+      },
+      {
+       "surface": 376,
+       "size": [
+        704,
+        256
+       ],
+       "read": 73.397479,
+       "writer": 335963599,
+       "written": -947.664604,
+       "lastGPU": -945.335354,
+       "completed": -945.187396
+      }
+     ]
+    },
+    {
+     "frame": 3,
+     "input": 5,
+     "passes": 5,
+     "encoders": {
+      "coreanimation.offscreen-encoder": 3,
+      "coreanimation.assembly-encoder": 2,
+      "compute": 2
+     },
+     "parts": [
+      {
+       "command": 175254,
+       "driver": 84.338854,
+       "firstSubmission": 84.365646,
+       "driverEnd": 84.500312,
+       "firstGPU": 84.468396,
+       "encoders": 7
+      }
+     ],
+     "generation": 83.74652,
+     "genToDriver": 0.592334,
+     "driverToSubmit": 0.026792,
+     "submitToGPU": 0.10275,
+     "gpuToTable": 8.935004,
+     "margin": 4.1587,
+     "miss": 0,
+     "layers": [
+      {
+       "surface": 375,
+       "size": [
+        2368,
+        1664
+       ],
+       "read": 85.281937,
+       "writer": 335963597,
+       "written": -947.836479,
+       "lastGPU": -945.339729,
+       "completed": -945.201313
+      },
+      {
+       "surface": 376,
+       "size": [
+        704,
+        256
+       ],
+       "read": 85.281937,
+       "writer": 335963599,
+       "written": -947.664604,
+       "lastGPU": -945.335354,
+       "completed": -945.187396
+      }
+     ]
+    },
+    {
+     "frame": 4,
+     "input": 6,
+     "passes": 3,
+     "encoders": {
+      "coreanimation.assembly-encoder": 2,
+      "coreanimation.offscreen-encoder": 1,
+      "compute": 2
+     },
+     "parts": [
+      {
+       "command": 175262,
+       "driver": 100.463562,
+       "firstSubmission": 100.498771,
+       "driverEnd": 100.555104,
+       "firstGPU": 100.592521,
+       "encoders": 5
+      }
+     ],
+     "generation": 100.26335,
+     "genToDriver": 0.200212,
+     "driverToSubmit": 0.035209,
+     "submitToGPU": 0.09375,
+     "gpuToTable": 9.245079,
+     "margin": 4.7338,
+     "miss": 0,
+     "layers": [
+      {
+       "surface": 375,
+       "size": [
+        2368,
+        1664
+       ],
+       "read": 100.665187,
+       "writer": 335963597,
+       "written": -947.836479,
+       "lastGPU": -945.339729,
+       "completed": -945.201313
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "mode": 0,
+   "rows": [
+    {
+     "frame": 1,
+     "input": 1,
+     "passes": 35,
+     "encoders": {
+      "coreanimation.offscreen-encoder": 18,
+      "coreanimation.assembly-encoder": 17,
+      "compute": 17
+     },
+     "parts": [
+      {
+       "command": 175894,
+       "driver": 26.835438,
+       "firstSubmission": 26.916521,
+       "driverEnd": 28.226271,
+       "firstGPU": 29.386938,
+       "encoders": 50
+      },
+      {
+       "command": 175945,
+       "driver": 28.566563,
+       "firstSubmission": 28.595396,
+       "driverEnd": 28.636563,
+       "firstGPU": 50.260563,
+       "encoders": 2
+      }
+     ],
+     "generation": 19.58869,
+     "genToDriver": 7.246748,
+     "driverToSubmit": 0.081083,
+     "submitToGPU": 2.470417,
+     "gpuToTable": 20.894872,
+     "margin": -18.3128,
+     "miss": 2,
+     "layers": [
+      {
+       "surface": 375,
+       "size": [
+        2368,
+        1664
+       ],
+       "read": 37.771646,
+       "writer": 335964008,
+       "written": -967.136354,
+       "lastGPU": -957.867562,
+       "completed": -957.656187
+      },
+      {
+       "surface": 376,
+       "size": [
+        704,
+        256
+       ],
+       "read": 37.771646,
+       "writer": 335963991,
+       "written": -996.879604,
+       "lastGPU": -996.141854,
+       "completed": -995.833104
+      },
+      {
+       "surface": 382,
+       "size": [
+        320,
+        256
+       ],
+       "read": 37.771646,
+       "writer": 335964010,
+       "written": -966.972396,
+       "lastGPU": -957.861104,
+       "completed": -957.614146
+      }
+     ]
+    },
+    {
+     "frame": 2,
+     "input": 2,
+     "passes": 5,
+     "encoders": {
+      "coreanimation.offscreen-encoder": 3,
+      "coreanimation.assembly-encoder": 2,
+      "compute": 2
+     },
+     "parts": [
+      {
+       "command": 175948,
+       "driver": 72.459313,
+       "firstSubmission": 72.529021,
+       "driverEnd": 72.756688,
+       "firstGPU": 73.018396,
+       "encoders": 7
+      }
+     ],
+     "generation": 70.56769,
+     "genToDriver": 1.891623,
+     "driverToSubmit": 0.069708,
+     "submitToGPU": 0.489375,
+     "gpuToTable": 1.340544,
+     "margin": 7.9223,
+     "miss": 0,
+     "layers": [
+      {
+       "surface": 375,
+       "size": [
+        2368,
+        1664
+       ],
+       "read": 73.272729,
+       "writer": 335964008,
+       "written": -967.136354,
+       "lastGPU": -957.867562,
+       "completed": -957.656187
+      },
+      {
+       "surface": 376,
+       "size": [
+        704,
+        256
+       ],
+       "read": 73.272729,
+       "writer": 335963991,
+       "written": -996.879604,
+       "lastGPU": -996.141854,
+       "completed": -995.833104
+      },
+      {
+       "surface": 382,
+       "size": [
+        320,
+        256
+       ],
+       "read": 73.272729,
+       "writer": 335964010,
+       "written": -966.972396,
+       "lastGPU": -957.861104,
+       "completed": -957.614146
+      }
+     ]
+    },
+    {
+     "frame": 3,
+     "input": 5,
+     "passes": 35,
+     "encoders": {
+      "coreanimation.offscreen-encoder": 18,
+      "coreanimation.assembly-encoder": 17,
+      "compute": 17
+     },
+     "parts": [
+      {
+       "command": 175956,
+       "driver": 90.111354,
+       "firstSubmission": 90.140604,
+       "driverEnd": 90.851229,
+       "firstGPU": 90.197896,
+       "encoders": 50
+      },
+      {
+       "command": 176007,
+       "driver": 91.056063,
+       "firstSubmission": 91.073604,
+       "driverEnd": 91.101313,
+       "firstGPU": 94.040771,
+       "encoders": 2
+      }
+     ],
+     "generation": 86.0344,
+     "genToDriver": 4.076954,
+     "driverToSubmit": 0.02925,
+     "submitToGPU": 0.057292,
+     "gpuToTable": 12.139504,
+     "margin": -1.3324,
+     "miss": 1,
+     "layers": [
+      {
+       "surface": 375,
+       "size": [
+        2368,
+        1664
+       ],
+       "read": 92.954521,
+       "writer": 335964008,
+       "written": -967.136354,
+       "lastGPU": -957.867562,
+       "completed": -957.656187
+      },
+      {
+       "surface": 376,
+       "size": [
+        704,
+        256
+       ],
+       "read": 92.954521,
+       "writer": 335963991,
+       "written": -996.879604,
+       "lastGPU": -996.141854,
+       "completed": -995.833104
+      },
+      {
+       "surface": 382,
+       "size": [
+        320,
+        256
+       ],
+       "read": 92.954521,
+       "writer": 335964010,
+       "written": -966.972396,
+       "lastGPU": -957.861104,
+       "completed": -957.614146
+      }
+     ]
+    },
+    {
+     "frame": 4,
+     "input": 6,
+     "passes": 5,
+     "encoders": {
+      "coreanimation.offscreen-encoder": 3,
+      "coreanimation.assembly-encoder": 2,
+      "compute": 2
+     },
+     "parts": [
+      {
+       "command": 176010,
+       "driver": 104.027688,
+       "firstSubmission": 104.056229,
+       "driverEnd": 104.186729,
+       "firstGPU": 104.144979,
+       "encoders": 7
+      }
+     ],
+     "generation": 103.33748,
+     "genToDriver": 0.690208,
+     "driverToSubmit": 0.028541,
+     "submitToGPU": 0.08875,
+     "gpuToTable": 6.478171,
+     "margin": 24.4342,
+     "miss": 0,
+     "layers": [
+      {
+       "surface": 375,
+       "size": [
+        2368,
+        1664
+       ],
+       "read": 104.785688,
+       "writer": 335964008,
+       "written": -967.136354,
+       "lastGPU": -957.867562,
+       "completed": -957.656187
+      },
+      {
+       "surface": 376,
+       "size": [
+        704,
+        256
+       ],
+       "read": 104.785688,
+       "writer": 335963991,
+       "written": -996.879604,
+       "lastGPU": -996.141854,
+       "completed": -995.833104
+      },
+      {
+       "surface": 382,
+       "size": [
+        320,
+        256
+       ],
+       "read": 104.785688,
+       "writer": 335964010,
+       "written": -966.972396,
+       "lastGPU": -957.861104,
+       "completed": -957.614146
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

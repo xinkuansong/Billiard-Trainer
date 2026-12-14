@@ -1,0 +1,2015 @@
+{
+ "A1": {
+  "sha": "b0290e5f9d2ffd55a143b41bc4cab4961886a92031a133519b4e220173674c94",
+  "summary": {
+   "inDrag": 20,
+   "alreadyOlder": [
+    0,
+    1,
+    18,
+    18,
+    18
+   ],
+   "routedOlder": 18,
+   "longerThanFrame": 14,
+   "lagOnReturn": {
+    "0": 2,
+    "1": 9,
+    "2": 4,
+    "3": 2,
+    "4": 2,
+    "5": 1
+   },
+   "mediansMS": {
+    "requestToQueue": 7.0631,
+    "dispatch": 0.0129,
+    "solve": 18.8581,
+    "delivery": 4.7022,
+    "requestToReturn": 36.3201
+   }
+  },
+  "rows": [
+   {
+    "g": 6,
+    "n": 1,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     4,
+     4
+    ],
+    "routed": true,
+    "requestToQueue": 44.30896,
+    "dispatch": 0.03592,
+    "solve": 26.96771,
+    "delivery": 93.36338,
+    "requestToReturn": 164.68492,
+    "requestToApply": null
+   },
+   {
+    "g": 15,
+    "n": 10,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     3,
+     5,
+     5
+    ],
+    "routed": true,
+    "requestToQueue": 6.95617,
+    "dispatch": 0.01046,
+    "solve": 16.11825,
+    "delivery": 15.52483,
+    "requestToReturn": 38.61854,
+    "requestToApply": null
+   },
+   {
+    "g": 21,
+    "n": 16,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 9.451,
+    "dispatch": 0.01288,
+    "solve": 14.09042,
+    "delivery": 0.00937,
+    "requestToReturn": 23.57054,
+    "requestToApply": null
+   },
+   {
+    "g": 24,
+    "n": 19,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     3,
+     3,
+     3
+    ],
+    "routed": true,
+    "requestToQueue": 41.06925,
+    "dispatch": 0.01358,
+    "solve": 16.65117,
+    "delivery": 3.11587,
+    "requestToReturn": 60.85758,
+    "requestToApply": null
+   },
+   {
+    "g": 28,
+    "n": 23,
+    "lift": false,
+    "lag": [
+     0,
+     1,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 21.49988,
+    "dispatch": 0.06283,
+    "solve": 8.00421,
+    "delivery": 15.48725,
+    "requestToReturn": 45.06287,
+    "requestToApply": null
+   },
+   {
+    "g": 32,
+    "n": 27,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "routed": false,
+    "requestToQueue": 7.20996,
+    "dispatch": 0.01283,
+    "solve": 16.94833,
+    "delivery": 0.01046,
+    "requestToReturn": 24.18462,
+    "requestToApply": 67.03788
+   },
+   {
+    "g": 36,
+    "n": 31,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     3,
+     4,
+     4
+    ],
+    "routed": true,
+    "requestToQueue": 5.40292,
+    "dispatch": 0.01558,
+    "solve": 11.00025,
+    "delivery": 30.36821,
+    "requestToReturn": 46.79421,
+    "requestToApply": null
+   },
+   {
+    "g": 42,
+    "n": 37,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     3,
+     3,
+     3
+    ],
+    "routed": true,
+    "requestToQueue": 6.90675,
+    "dispatch": 0.01783,
+    "solve": 16.87196,
+    "delivery": 0.80496,
+    "requestToReturn": 24.60846,
+    "requestToApply": null
+   },
+   {
+    "g": 48,
+    "n": 43,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 5.38962,
+    "dispatch": 0.01788,
+    "solve": 26.62792,
+    "delivery": 6.28862,
+    "requestToReturn": 38.33467,
+    "requestToApply": null
+   },
+   {
+    "g": 51,
+    "n": 46,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 8.90108,
+    "dispatch": 0.01179,
+    "solve": 21.21862,
+    "delivery": 0.01054,
+    "requestToReturn": 30.14946,
+    "requestToApply": null
+   },
+   {
+    "g": 54,
+    "n": 49,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 5.57962,
+    "dispatch": 0.01625,
+    "solve": 19.47058,
+    "delivery": 0.00833,
+    "requestToReturn": 25.08171,
+    "requestToApply": null
+   },
+   {
+    "g": 59,
+    "n": 54,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 5.89537,
+    "dispatch": 0.01788,
+    "solve": 17.76433,
+    "delivery": 9.49279,
+    "requestToReturn": 33.17746,
+    "requestToApply": null
+   },
+   {
+    "g": 62,
+    "n": 57,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 9.27271,
+    "dispatch": 0.01213,
+    "solve": 25.00337,
+    "delivery": 0.00942,
+    "requestToReturn": 34.30546,
+    "requestToApply": null
+   },
+   {
+    "g": 65,
+    "n": 60,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 5.76621,
+    "dispatch": 0.01296,
+    "solve": 20.95971,
+    "delivery": 12.69954,
+    "requestToReturn": 39.44892,
+    "requestToApply": null
+   },
+   {
+    "g": 68,
+    "n": 63,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 8.43808,
+    "dispatch": 0.01046,
+    "solve": 18.67992,
+    "delivery": 0.00767,
+    "requestToReturn": 27.14333,
+    "requestToApply": null
+   },
+   {
+    "g": 71,
+    "n": 66,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.311,
+    "dispatch": 0.01292,
+    "solve": 16.0905,
+    "delivery": 0.009,
+    "requestToReturn": 22.43071,
+    "requestToApply": null
+   },
+   {
+    "g": 74,
+    "n": 69,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 23.84621,
+    "dispatch": 0.01187,
+    "solve": 19.03621,
+    "delivery": 12.7595,
+    "requestToReturn": 55.66121,
+    "requestToApply": null
+   },
+   {
+    "g": 78,
+    "n": 73,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.78204,
+    "dispatch": 0.01163,
+    "solve": 22.28696,
+    "delivery": 15.25362,
+    "requestToReturn": 44.34138,
+    "requestToApply": null
+   },
+   {
+    "g": 81,
+    "n": 76,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.80458,
+    "dispatch": 0.01,
+    "solve": 20.06829,
+    "delivery": 16.62896,
+    "requestToReturn": 43.52092,
+    "requestToApply": null
+   },
+   {
+    "g": 84,
+    "n": 79,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "routed": false,
+    "requestToQueue": 7.17008,
+    "dispatch": 0.01629,
+    "solve": 19.15137,
+    "delivery": 0.00721,
+    "requestToReturn": 26.34829,
+    "requestToApply": 54.08304
+   },
+   {
+    "g": 85,
+    "n": 79,
+    "lift": true,
+    "lag": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "routed": false,
+    "requestToQueue": 0.29246,
+    "dispatch": 0.01233,
+    "solve": 20.15258,
+    "delivery": 0.00842,
+    "requestToReturn": 20.46975,
+    "requestToApply": 51.38183
+   }
+  ]
+ },
+ "B1": {
+  "sha": "7299f8c4b3250a06482a6346bf4f9c97998fb9626ec78b9890ba570377f309e1",
+  "summary": {
+   "inDrag": 25,
+   "alreadyOlder": [
+    0,
+    0,
+    24,
+    24,
+    24
+   ],
+   "routedOlder": 24,
+   "longerThanFrame": 20,
+   "lagOnReturn": {
+    "0": 1,
+    "1": 7,
+    "2": 15,
+    "3": 1,
+    "4": 1
+   },
+   "mediansMS": {
+    "requestToQueue": 9.1817,
+    "dispatch": 0.0127,
+    "solve": 18.2502,
+    "delivery": 10.9228,
+    "requestToReturn": 39.8405
+   }
+  },
+  "rows": [
+   {
+    "g": 6,
+    "n": 1,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     4,
+     4
+    ],
+    "routed": true,
+    "requestToQueue": 44.12875,
+    "dispatch": 0.03454,
+    "solve": 26.94292,
+    "delivery": 73.56717,
+    "requestToReturn": 144.68133,
+    "requestToApply": null
+   },
+   {
+    "g": 14,
+    "n": 9,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     3,
+     3,
+     3
+    ],
+    "routed": true,
+    "requestToQueue": 6.39354,
+    "dispatch": 0.02196,
+    "solve": 17.21163,
+    "delivery": 2.02058,
+    "requestToReturn": 25.65604,
+    "requestToApply": null
+   },
+   {
+    "g": 18,
+    "n": 13,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 15.09104,
+    "dispatch": 0.01042,
+    "solve": 20.345,
+    "delivery": 38.11142,
+    "requestToReturn": 73.56446,
+    "requestToApply": null
+   },
+   {
+    "g": 22,
+    "n": 17,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 7.60346,
+    "dispatch": 0.01292,
+    "solve": 14.41925,
+    "delivery": 20.43512,
+    "requestToReturn": 42.47808,
+    "requestToApply": null
+   },
+   {
+    "g": 25,
+    "n": 20,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 7.3775,
+    "dispatch": 0.01271,
+    "solve": 15.78679,
+    "delivery": 0.00879,
+    "requestToReturn": 23.19354,
+    "requestToApply": null
+   },
+   {
+    "g": 28,
+    "n": 23,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 24.37796,
+    "dispatch": 0.01267,
+    "solve": 7.95667,
+    "delivery": 0.00692,
+    "requestToReturn": 32.36071,
+    "requestToApply": null
+   },
+   {
+    "g": 31,
+    "n": 26,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 23.945,
+    "dispatch": 0.01213,
+    "solve": 16.75862,
+    "delivery": 15.39529,
+    "requestToReturn": 56.12313,
+    "requestToApply": null
+   },
+   {
+    "g": 34,
+    "n": 29,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 9.67092,
+    "dispatch": 0.02942,
+    "solve": 14.90842,
+    "delivery": 8.29396,
+    "requestToReturn": 32.9105,
+    "requestToApply": null
+   },
+   {
+    "g": 37,
+    "n": 32,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 9.26558,
+    "dispatch": 0.01329,
+    "solve": 17.74192,
+    "delivery": 11.76754,
+    "requestToReturn": 38.79983,
+    "requestToApply": null
+   },
+   {
+    "g": 40,
+    "n": 35,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 23.05667,
+    "dispatch": 0.01287,
+    "solve": 16.44267,
+    "delivery": 17.01579,
+    "requestToReturn": 56.53767,
+    "requestToApply": null
+   },
+   {
+    "g": 43,
+    "n": 38,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 8.74954,
+    "dispatch": 0.01204,
+    "solve": 17.07858,
+    "delivery": 11.44583,
+    "requestToReturn": 37.29596,
+    "requestToApply": null
+   },
+   {
+    "g": 46,
+    "n": 41,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 9.10329,
+    "dispatch": 0.01438,
+    "solve": 28.78417,
+    "delivery": 7.22638,
+    "requestToReturn": 45.13475,
+    "requestToApply": null
+   },
+   {
+    "g": 49,
+    "n": 44,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 23.57913,
+    "dispatch": 0.01233,
+    "solve": 23.439,
+    "delivery": 10.15371,
+    "requestToReturn": 57.19363,
+    "requestToApply": null
+   },
+   {
+    "g": 52,
+    "n": 47,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 8.27313,
+    "dispatch": 0.01225,
+    "solve": 17.60692,
+    "delivery": 10.39158,
+    "requestToReturn": 36.29533,
+    "requestToApply": null
+   },
+   {
+    "g": 55,
+    "n": 50,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 9.36083,
+    "dispatch": 0.01604,
+    "solve": 19.37363,
+    "delivery": 10.92279,
+    "requestToReturn": 39.685,
+    "requestToApply": null
+   },
+   {
+    "g": 58,
+    "n": 53,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 23.247,
+    "dispatch": 0.012,
+    "solve": 22.31883,
+    "delivery": 10.90292,
+    "requestToReturn": 56.48879,
+    "requestToApply": null
+   },
+   {
+    "g": 61,
+    "n": 56,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 8.72638,
+    "dispatch": 0.01221,
+    "solve": 26.64346,
+    "delivery": 4.45142,
+    "requestToReturn": 39.84046,
+    "requestToApply": null
+   },
+   {
+    "g": 64,
+    "n": 59,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 23.14992,
+    "dispatch": 0.01254,
+    "solve": 18.87596,
+    "delivery": 14.68021,
+    "requestToReturn": 56.72633,
+    "requestToApply": null
+   },
+   {
+    "g": 67,
+    "n": 62,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 8.39892,
+    "dispatch": 0.00767,
+    "solve": 18.26621,
+    "delivery": 22.24229,
+    "requestToReturn": 48.92787,
+    "requestToApply": null
+   },
+   {
+    "g": 70,
+    "n": 65,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.38417,
+    "dispatch": 0.01612,
+    "solve": 18.25017,
+    "delivery": 8.20754,
+    "requestToReturn": 32.86696,
+    "requestToApply": null
+   },
+   {
+    "g": 73,
+    "n": 68,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 22.99167,
+    "dispatch": 0.01237,
+    "solve": 23.52283,
+    "delivery": 9.41683,
+    "requestToReturn": 55.95117,
+    "requestToApply": null
+   },
+   {
+    "g": 76,
+    "n": 71,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 9.06083,
+    "dispatch": 0.01233,
+    "solve": 17.90717,
+    "delivery": 22.33762,
+    "requestToReturn": 49.32771,
+    "requestToApply": null
+   },
+   {
+    "g": 79,
+    "n": 74,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 5.89971,
+    "dispatch": 0.01679,
+    "solve": 21.04933,
+    "delivery": 11.01067,
+    "requestToReturn": 37.986,
+    "requestToApply": null
+   },
+   {
+    "g": 82,
+    "n": 77,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.73467,
+    "dispatch": 0.01442,
+    "solve": 17.40867,
+    "delivery": 15.55963,
+    "requestToReturn": 39.72983,
+    "requestToApply": null
+   },
+   {
+    "g": 84,
+    "n": 79,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "routed": false,
+    "requestToQueue": 9.18167,
+    "dispatch": 0.08446,
+    "solve": 19.68242,
+    "delivery": 0.00804,
+    "requestToReturn": 28.95988,
+    "requestToApply": 59.96542
+   },
+   {
+    "g": 85,
+    "n": 79,
+    "lift": true,
+    "lag": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "routed": false,
+    "requestToQueue": 0.291,
+    "dispatch": 0.00921,
+    "solve": 20.15254,
+    "delivery": 0.00942,
+    "requestToReturn": 20.46579,
+    "requestToApply": 42.53671
+   }
+  ]
+ },
+ "B2": {
+  "sha": "b66a5d7f8f0897a37eecc0f52cf4df630dafaece687c6fac560a528642736eb0",
+  "summary": {
+   "inDrag": 25,
+   "alreadyOlder": [
+    0,
+    1,
+    24,
+    24,
+    24
+   ],
+   "routedOlder": 24,
+   "longerThanFrame": 19,
+   "lagOnReturn": {
+    "0": 1,
+    "1": 10,
+    "2": 11,
+    "3": 2,
+    "4": 1
+   },
+   "mediansMS": {
+    "requestToQueue": 8.9073,
+    "dispatch": 0.0143,
+    "solve": 19.3359,
+    "delivery": 11.2581,
+    "requestToReturn": 39.7893
+   }
+  },
+  "rows": [
+   {
+    "g": 6,
+    "n": 1,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     4,
+     4
+    ],
+    "routed": true,
+    "requestToQueue": 43.91433,
+    "dispatch": 0.03292,
+    "solve": 27.02867,
+    "delivery": 53.44429,
+    "requestToReturn": 124.43125,
+    "requestToApply": null
+   },
+   {
+    "g": 13,
+    "n": 8,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     3,
+     3,
+     3
+    ],
+    "routed": true,
+    "requestToQueue": 5.88554,
+    "dispatch": 0.01425,
+    "solve": 17.21383,
+    "delivery": 1.50971,
+    "requestToReturn": 24.63229,
+    "requestToApply": null
+   },
+   {
+    "g": 18,
+    "n": 13,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     3,
+     3,
+     3
+    ],
+    "routed": true,
+    "requestToQueue": 6.81962,
+    "dispatch": 0.01254,
+    "solve": 21.01458,
+    "delivery": 21.37537,
+    "requestToReturn": 49.22892,
+    "requestToApply": null
+   },
+   {
+    "g": 22,
+    "n": 17,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.33946,
+    "dispatch": 0.01579,
+    "solve": 14.64754,
+    "delivery": 11.45187,
+    "requestToReturn": 32.46263,
+    "requestToApply": null
+   },
+   {
+    "g": 25,
+    "n": 20,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 23.64008,
+    "dispatch": 0.01242,
+    "solve": 15.77454,
+    "delivery": 17.12979,
+    "requestToReturn": 56.56529,
+    "requestToApply": null
+   },
+   {
+    "g": 28,
+    "n": 23,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 9.09667,
+    "dispatch": 0.05983,
+    "solve": 8.20971,
+    "delivery": 15.15542,
+    "requestToReturn": 32.53392,
+    "requestToApply": null
+   },
+   {
+    "g": 31,
+    "n": 26,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 9.52613,
+    "dispatch": 0.01533,
+    "solve": 16.51763,
+    "delivery": 15.06604,
+    "requestToReturn": 41.13354,
+    "requestToApply": null
+   },
+   {
+    "g": 34,
+    "n": 29,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.59333,
+    "dispatch": 0.01354,
+    "solve": 15.14917,
+    "delivery": 34.66025,
+    "requestToReturn": 56.42233,
+    "requestToApply": null
+   },
+   {
+    "g": 37,
+    "n": 32,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 6.64108,
+    "dispatch": 0.01246,
+    "solve": 17.41208,
+    "delivery": 19.5065,
+    "requestToReturn": 43.58246,
+    "requestToApply": null
+   },
+   {
+    "g": 40,
+    "n": 35,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 5.81021,
+    "dispatch": 0.01508,
+    "solve": 16.56171,
+    "delivery": 9.33517,
+    "requestToReturn": 31.72962,
+    "requestToApply": null
+   },
+   {
+    "g": 43,
+    "n": 38,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 23.20017,
+    "dispatch": 0.01212,
+    "solve": 17.42621,
+    "delivery": 15.79175,
+    "requestToReturn": 56.43854,
+    "requestToApply": null
+   },
+   {
+    "g": 46,
+    "n": 41,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 8.90733,
+    "dispatch": 0.01258,
+    "solve": 28.3525,
+    "delivery": 0.65483,
+    "requestToReturn": 37.93437,
+    "requestToApply": null
+   },
+   {
+    "g": 49,
+    "n": 44,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 8.88046,
+    "dispatch": 0.01463,
+    "solve": 23.33358,
+    "delivery": 7.06525,
+    "requestToReturn": 39.3055,
+    "requestToApply": null
+   },
+   {
+    "g": 52,
+    "n": 47,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 23.73904,
+    "dispatch": 0.01208,
+    "solve": 17.05392,
+    "delivery": 15.08829,
+    "requestToReturn": 55.90387,
+    "requestToApply": null
+   },
+   {
+    "g": 55,
+    "n": 50,
+    "lift": false,
+    "lag": [
+     0,
+     1,
+     1,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 9.9065,
+    "dispatch": 0.07787,
+    "solve": 19.34996,
+    "delivery": 9.36067,
+    "requestToReturn": 38.70517,
+    "requestToApply": null
+   },
+   {
+    "g": 58,
+    "n": 53,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 9.4055,
+    "dispatch": 0.01237,
+    "solve": 21.73875,
+    "delivery": 8.46875,
+    "requestToReturn": 39.63275,
+    "requestToApply": null
+   },
+   {
+    "g": 61,
+    "n": 56,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.83458,
+    "dispatch": 0.01563,
+    "solve": 25.03171,
+    "delivery": 8.82008,
+    "requestToReturn": 40.70942,
+    "requestToApply": null
+   },
+   {
+    "g": 63,
+    "n": 58,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 7.97788,
+    "dispatch": 0.02675,
+    "solve": 24.12925,
+    "delivery": 4.76063,
+    "requestToReturn": 36.90625,
+    "requestToApply": null
+   },
+   {
+    "g": 66,
+    "n": 61,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 9.29217,
+    "dispatch": 0.01283,
+    "solve": 19.21446,
+    "delivery": 11.25812,
+    "requestToReturn": 39.78929,
+    "requestToApply": null
+   },
+   {
+    "g": 69,
+    "n": 64,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 23.01775,
+    "dispatch": 0.02317,
+    "solve": 22.08154,
+    "delivery": 11.66354,
+    "requestToReturn": 56.79346,
+    "requestToApply": null
+   },
+   {
+    "g": 72,
+    "n": 67,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 7.86588,
+    "dispatch": 0.01558,
+    "solve": 18.71821,
+    "delivery": 22.20237,
+    "requestToReturn": 48.80904,
+    "requestToApply": null
+   },
+   {
+    "g": 75,
+    "n": 70,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 5.34429,
+    "dispatch": 0.01392,
+    "solve": 19.33587,
+    "delivery": 6.91379,
+    "requestToReturn": 31.61521,
+    "requestToApply": null
+   },
+   {
+    "g": 78,
+    "n": 73,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 23.10233,
+    "dispatch": 0.01217,
+    "solve": 22.52208,
+    "delivery": 10.31479,
+    "requestToReturn": 55.959,
+    "requestToApply": null
+   },
+   {
+    "g": 81,
+    "n": 76,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 9.16192,
+    "dispatch": 0.00992,
+    "solve": 21.11083,
+    "delivery": 8.36817,
+    "requestToReturn": 38.65717,
+    "requestToApply": null
+   },
+   {
+    "g": 84,
+    "n": 79,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "routed": false,
+    "requestToQueue": 8.87383,
+    "dispatch": 0.01462,
+    "solve": 19.48979,
+    "delivery": 0.01058,
+    "requestToReturn": 28.39246,
+    "requestToApply": 50.42729
+   },
+   {
+    "g": 85,
+    "n": 79,
+    "lift": true,
+    "lag": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "routed": false,
+    "requestToQueue": 0.28746,
+    "dispatch": 0.00896,
+    "solve": 20.10446,
+    "delivery": 0.00917,
+    "requestToReturn": 20.4145,
+    "requestToApply": 48.72129
+   }
+  ]
+ },
+ "A2": {
+  "sha": "28a85524537e3f8affadb7478869df590c4aa6a593370e7c67e08019171f1c5b",
+  "summary": {
+   "inDrag": 24,
+   "alreadyOlder": [
+    0,
+    0,
+    21,
+    21,
+    21
+   ],
+   "routedOlder": 21,
+   "longerThanFrame": 15,
+   "lagOnReturn": {
+    "0": 3,
+    "1": 15,
+    "2": 3,
+    "4": 3
+   },
+   "mediansMS": {
+    "requestToQueue": 6.9859,
+    "dispatch": 0.0123,
+    "solve": 18.423,
+    "delivery": 16.211,
+    "requestToReturn": 43.0512
+   }
+  },
+  "rows": [
+   {
+    "g": 6,
+    "n": 1,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     4,
+     4
+    ],
+    "routed": true,
+    "requestToQueue": 44.28712,
+    "dispatch": 0.02538,
+    "solve": 26.39879,
+    "delivery": 65.72217,
+    "requestToReturn": 136.44129,
+    "requestToApply": null
+   },
+   {
+    "g": 13,
+    "n": 8,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     3,
+     4,
+     4
+    ],
+    "routed": true,
+    "requestToQueue": 5.88117,
+    "dispatch": 0.01712,
+    "solve": 16.37646,
+    "delivery": 9.02038,
+    "requestToReturn": 31.30317,
+    "requestToApply": null
+   },
+   {
+    "g": 19,
+    "n": 14,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.57887,
+    "dispatch": 0.01329,
+    "solve": 19.45142,
+    "delivery": 9.85892,
+    "requestToReturn": 35.91142,
+    "requestToApply": null
+   },
+   {
+    "g": 21,
+    "n": 16,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 12.48683,
+    "dispatch": 0.01037,
+    "solve": 13.32225,
+    "delivery": 7.0495,
+    "requestToReturn": 32.87808,
+    "requestToApply": null
+   },
+   {
+    "g": 23,
+    "n": 18,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 21.58467,
+    "dispatch": 0.01237,
+    "solve": 17.09971,
+    "delivery": 0.00637,
+    "requestToReturn": 38.71092,
+    "requestToApply": null
+   },
+   {
+    "g": 26,
+    "n": 21,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 23.53708,
+    "dispatch": 0.01163,
+    "solve": 14.97879,
+    "delivery": 18.67946,
+    "requestToReturn": 57.21437,
+    "requestToApply": null
+   },
+   {
+    "g": 30,
+    "n": 25,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 7.54675,
+    "dispatch": 0.01246,
+    "solve": 14.86183,
+    "delivery": 20.55521,
+    "requestToReturn": 42.98629,
+    "requestToApply": null
+   },
+   {
+    "g": 33,
+    "n": 28,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.56563,
+    "dispatch": 0.00604,
+    "solve": 15.80546,
+    "delivery": 18.48475,
+    "requestToReturn": 40.87312,
+    "requestToApply": null
+   },
+   {
+    "g": 36,
+    "n": 31,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "routed": false,
+    "requestToQueue": 6.38896,
+    "dispatch": 0.01267,
+    "solve": 10.90079,
+    "delivery": 0.0115,
+    "requestToReturn": 17.317,
+    "requestToApply": 23.93717
+   },
+   {
+    "g": 39,
+    "n": 34,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "routed": false,
+    "requestToQueue": 8.30817,
+    "dispatch": 0.01858,
+    "solve": 14.36471,
+    "delivery": 0.00662,
+    "requestToReturn": 22.70192,
+    "requestToApply": 46.83404
+   },
+   {
+    "g": 41,
+    "n": 36,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 5.0715,
+    "dispatch": 0.01667,
+    "solve": 15.27658,
+    "delivery": 34.64767,
+    "requestToReturn": 55.02158,
+    "requestToApply": null
+   },
+   {
+    "g": 45,
+    "n": 40,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     4,
+     4
+    ],
+    "routed": true,
+    "requestToQueue": 6.44587,
+    "dispatch": 0.01321,
+    "solve": 25.85642,
+    "delivery": 44.8865,
+    "requestToReturn": 77.20725,
+    "requestToApply": null
+   },
+   {
+    "g": 52,
+    "n": 47,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     2,
+     2,
+     2
+    ],
+    "routed": true,
+    "requestToQueue": 7.52442,
+    "dispatch": 0.00983,
+    "solve": 16.98879,
+    "delivery": 16.37454,
+    "requestToReturn": 40.90625,
+    "requestToApply": null
+   },
+   {
+    "g": 56,
+    "n": 51,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 7.05254,
+    "dispatch": 0.01217,
+    "solve": 25.343,
+    "delivery": 10.69975,
+    "requestToReturn": 43.11604,
+    "requestToApply": null
+   },
+   {
+    "g": 59,
+    "n": 54,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.68171,
+    "dispatch": 0.00958,
+    "solve": 17.87412,
+    "delivery": 18.94725,
+    "requestToReturn": 43.52254,
+    "requestToApply": null
+   },
+   {
+    "g": 62,
+    "n": 57,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 7.54038,
+    "dispatch": 0.01092,
+    "solve": 25.11587,
+    "delivery": 11.693,
+    "requestToReturn": 44.36825,
+    "requestToApply": null
+   },
+   {
+    "g": 65,
+    "n": 60,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.75225,
+    "dispatch": 0.01267,
+    "solve": 21.55075,
+    "delivery": 14.17054,
+    "requestToReturn": 42.49375,
+    "requestToApply": null
+   },
+   {
+    "g": 68,
+    "n": 63,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 7.03858,
+    "dispatch": 0.00896,
+    "solve": 18.97188,
+    "delivery": 16.04742,
+    "requestToReturn": 42.07538,
+    "requestToApply": null
+   },
+   {
+    "g": 71,
+    "n": 66,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 7.45304,
+    "dispatch": 0.01221,
+    "solve": 16.05762,
+    "delivery": 19.89125,
+    "requestToReturn": 43.42354,
+    "requestToApply": null
+   },
+   {
+    "g": 74,
+    "n": 69,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.93321,
+    "dispatch": 0.01233,
+    "solve": 18.99163,
+    "delivery": 16.40271,
+    "requestToReturn": 42.34721,
+    "requestToApply": null
+   },
+   {
+    "g": 77,
+    "n": 72,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.59087,
+    "dispatch": 0.01254,
+    "solve": 20.13779,
+    "delivery": 17.59967,
+    "requestToReturn": 44.34971,
+    "requestToApply": null
+   },
+   {
+    "g": 80,
+    "n": 75,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.16542,
+    "dispatch": 0.00788,
+    "solve": 19.00325,
+    "delivery": 18.137,
+    "requestToReturn": 43.32079,
+    "requestToApply": null
+   },
+   {
+    "g": 83,
+    "n": 78,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     1,
+     1,
+     1
+    ],
+    "routed": true,
+    "requestToQueue": 6.68267,
+    "dispatch": 0.01633,
+    "solve": 22.42854,
+    "delivery": 14.964,
+    "requestToReturn": 44.09883,
+    "requestToApply": null
+   },
+   {
+    "g": 84,
+    "n": 79,
+    "lift": false,
+    "lag": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "routed": false,
+    "requestToQueue": 29.18629,
+    "dispatch": 0.01037,
+    "solve": 19.24483,
+    "delivery": 0.01008,
+    "requestToReturn": 48.45479,
+    "requestToApply": 67.31733
+   },
+   {
+    "g": 85,
+    "n": 79,
+    "lift": true,
+    "lag": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "routed": false,
+    "requestToQueue": 0.283,
+    "dispatch": 0.00892,
+    "solve": 19.76846,
+    "delivery": 0.01046,
+    "requestToReturn": 20.07537,
+    "requestToApply": 43.53525
+   }
+  ]
+ },
+ "pooled": {
+  "inDrag": 94,
+  "alreadyOlder": [
+   0,
+   2,
+   87,
+   87,
+   87
+  ],
+  "routedOlder": 87,
+  "longerThanFrame": 68,
+  "lagOnReturn": {
+   "0": 7,
+   "1": 41,
+   "2": 33,
+   "3": 5,
+   "4": 7,
+   "5": 1
+  },
+  "mediansMS": {
+   "requestToQueue": 8.2906,
+   "dispatch": 0.0128,
+   "solve": 18.7971,
+   "delivery": 11.352,
+   "requestToReturn": 40.8897
+  }
+ }
+}

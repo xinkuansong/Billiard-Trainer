@@ -1,0 +1,46 @@
+"""Only after the separate upload and W75 have finished; keep the managed work held for device.py."""
+from pathlib import Path
+import time,subprocess,signal,sys,json,os,shutil,hashlib
+if not __debug__:raise RuntimeError('assertions required')
+h=Path(__file__).resolve().parent
+out=Path('output/performance-daily-wave74-20261214')
+uid,=sys.argv[1:]
+def busy():
+    return any(subprocess.run(['pgrep','-x',k],stdout=subprocess.DEVNULL).returncode==0
+               for k in ['xcodebuild','devicectl','xctrace','swift-frontend'])
+def free():return shutil.disk_usage(out).free/1024**3
+def read(p):return json.loads(p.read_bytes())
+def save(p,x):p.write_text(json.dumps(x,indent=1)+'\n')
+assert not(out/'run.txt').exists() and not (out/'managed.log').exists()
+prior=Path('output/local-test-runs/2590fb1c33ee47baa5bed3896ecdce7d')
+assert read(prior/'run.json')['state']=='reclaimed'and (prior/'evidence/pre.txt').read_bytes()==(prior/'evidence/after.txt').read_bytes()
+assert all(hashlib.sha256(Path(k).read_bytes()).hexdigest()==v for k,v in read(h/'tools.json').items())
+history=[]
+for i in range(145):
+    history.append((time.time(),free(),busy()))
+    if len(history)>=4 and all(not t[2] and t[1]>=9 for t in history[-4:]):
+        values=[t[1]for t in history[-4:]]
+        if max(values)-min(values)<.1:break
+    time.sleep(4)
+else:
+    save(out/'occupied.json',history)
+    raise SystemExit('no idle window yet')
+save(out/'stable.json',history)
+subprocess.run([sys.executable,'-B',h/'device.py',out,uid,'--preflight'],check=True)
+assert not busy() and free()>=9
+cmd=[sys.executable,'-B','scripts/local_test_lifecycle.py','run','--task','w74-direct','--hold',
+     'W74 independent direct camera receipt and owned device cleanup','--',sys.executable,'-B',str(h/'build.py'),str(out),uid]
+with (out/'managed.log').open('x') as log,(out/'free.tsv').open('x') as data:
+    job=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+    low=free();aborted=False
+    while job.poll() is None:
+        disk=free()
+        low=min(low,disk)
+        print(time.time(),disk,sep='\t',file=data,flush=True)
+        if disk<5.55 and not aborted:
+            os.killpg(job.pid,signal.SIGINT)
+            aborted=True
+        time.sleep(1)
+    save(out/'build-resource.json',dict(minGiB=min(low,free()),endGiB=free(),exit=job.returncode,aborted=aborted))
+    print('build exit',job.returncode,'min',low,flush=True)
+    sys.exit(job.returncode)

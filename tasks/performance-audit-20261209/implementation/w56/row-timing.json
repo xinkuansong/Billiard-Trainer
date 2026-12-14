@@ -1,0 +1,1896 @@
+{
+ "identity": "c29de424bda153787d3d661f4bb3d4f41600dd1e07d3a799db95f734c4d5e706",
+ "source": "b15684cbabd1053f58981368eef8b4dfea80bd1f831967739367fa25576388aa",
+ "pid": 864,
+ "runs": [
+  {
+   "mode": 3,
+   "origin": 13811713895,
+   "arrivals": [
+    0.0,
+    34.707,
+    36.428,
+    44.871,
+    58.907,
+    77.652
+   ],
+   "rows": [
+    {
+     "k": 1,
+     "buffer": 402,
+     "table": 285559919,
+     "ready": 9.095,
+     "will": 9.60104,
+     "submit": 11.92506,
+     "end": 36.08452,
+     "done": 36.80502,
+     "present": 12.69861,
+     "receipt": 52.71329,
+     "candidates": 1,
+     "output": 402,
+     "plane": 124,
+     "generation": 20.25015,
+     "queued": 30.84769,
+     "goal": 33.85023,
+     "swap": 52.71298,
+     "composer": 150838,
+     "commands": [
+      150788,
+      150838
+     ],
+     "targetRefresh": 36.04765,
+     "owner": "backboardd (72)",
+     "sampled": 36.48952,
+     "compEnd": 36.55831,
+     "compComplete": 37.0656,
+     "passes": 39,
+     "appMatch": true,
+     "extra": [],
+     "age": 43.1119,
+     "plannedAge": 26.4466,
+     "miss": 1,
+     "fragMS": 6.23762,
+     "tableFragMS": 19.74492,
+     "preReadMS": 4.46667,
+     "preReadCount": 21,
+     "reads": [
+      {
+       "ms": 33.34344,
+       "label": "Read Surface: 375 376 381 -> Write Surface: 124"
+      },
+      {
+       "ms": 36.48952,
+       "label": "Read Surface: 402"
+      }
+     ],
+     "margin": -1.018,
+     "sourceWidths": [
+      576,
+      704,
+      2368
+     ],
+     "firstComposite": 27.82765,
+     "input": 1,
+     "matchedPose": 1
+    },
+    {
+     "k": 2,
+     "buffer": 393,
+     "table": 285559929,
+     "ready": 11.96675,
+     "will": 36.62175,
+     "submit": 37.38994,
+     "end": 50.56619,
+     "done": 50.80523,
+     "present": 37.76127,
+     "receipt": 86.04396,
+     "candidates": 1,
+     "output": 393,
+     "plane": 125,
+     "generation": 54.88177,
+     "queued": 63.95952,
+     "goal": 67.18094,
+     "swap": 86.04369,
+     "composer": 150898,
+     "commands": [
+      150848,
+      150898
+     ],
+     "targetRefresh": 69.37835,
+     "owner": "backboardd (72)",
+     "sampled": 68.23969,
+     "compEnd": 68.31844,
+     "compComplete": 68.83281,
+     "passes": 39,
+     "appMatch": true,
+     "extra": [],
+     "age": 49.4219,
+     "plannedAge": 32.7566,
+     "miss": 1,
+     "fragMS": 4.5042,
+     "tableFragMS": 11.13254,
+     "preReadMS": 2.61829,
+     "preReadCount": 21,
+     "reads": [
+      {
+       "ms": 64.75935,
+       "label": "Read Surface: 394 376 381 -> Write Surface: 125"
+      },
+      {
+       "ms": 68.23969,
+       "label": "Read Surface: 393"
+      }
+     ],
+     "margin": 0.5455,
+     "sourceWidths": [
+      576,
+      704,
+      2368
+     ],
+     "firstComposite": 61.20602,
+     "input": 2,
+     "matchedPose": 2
+    },
+    {
+     "k": 3,
+     "buffer": 382,
+     "table": 285559935,
+     "ready": 53.90067,
+     "will": 54.08383,
+     "submit": 54.5834,
+     "end": 68.43919,
+     "done": 68.58186,
+     "present": 54.84027,
+     "receipt": 102.70929,
+     "candidates": 1,
+     "output": 382,
+     "plane": 5,
+     "generation": 70.95535,
+     "queued": 79.06827,
+     "goal": 100.51127,
+     "swap": 102.70906,
+     "composer": 150958,
+     "commands": [
+      150908,
+      150958
+     ],
+     "targetRefresh": 102.70906,
+     "owner": "backboardd (72)",
+     "sampled": 81.34631,
+     "compEnd": 81.46181,
+     "compComplete": 81.6151,
+     "passes": 39,
+     "appMatch": true,
+     "extra": [],
+     "age": 48.6252,
+     "plannedAge": 48.6252,
+     "miss": 0,
+     "fragMS": 0.75442,
+     "tableFragMS": 11.84271,
+     "preReadMS": 0.06196,
+     "preReadCount": 21,
+     "reads": [
+      {
+       "ms": 79.52215,
+       "label": "Read Surface: 394 376 381 -> Write Surface: 5"
+      },
+      {
+       "ms": 81.34631,
+       "label": "Read Surface: 382"
+      }
+     ],
+     "margin": 21.094,
+     "sourceWidths": [
+      576,
+      704,
+      2368
+     ],
+     "firstComposite": 77.8256,
+     "input": 4,
+     "matchedPose": 4
+    },
+    {
+     "k": 4,
+     "buffer": 402,
+     "table": 285559941,
+     "ready": 86.49154,
+     "will": 86.71896,
+     "submit": 88.26785,
+     "end": 101.94706,
+     "done": 102.1279,
+     "present": 88.62623,
+     "receipt": 119.37471,
+     "candidates": 1,
+     "output": 402,
+     "plane": 125,
+     "generation": 103.48015,
+     "queued": 104.81281,
+     "goal": 117.17694,
+     "swap": 119.37444,
+     "composer": 150968,
+     "commands": [
+      150968
+     ],
+     "targetRefresh": 119.37444,
+     "owner": "backboardd (72)",
+     "sampled": 104.79965,
+     "compEnd": 104.94719,
+     "compComplete": 105.1299,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.6555,
+     "plannedAge": 32.6555,
+     "miss": 0,
+     "fragMS": 0.0195,
+     "tableFragMS": 11.68467,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 104.76173,
+       "label": "Read Surface: 394 -> Write Surface: 125"
+      },
+      {
+       "ms": 104.79965,
+       "label": "Read Surface: 402"
+      }
+     ],
+     "margin": 14.2445,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 104.65065,
+     "input": 6,
+     "matchedPose": 6
+    },
+    {
+     "k": 5,
+     "buffer": 393,
+     "table": 285559947,
+     "ready": 103.09529,
+     "will": 103.40112,
+     "submit": 104.68494,
+     "end": 118.19073,
+     "done": 118.38427,
+     "present": 104.9059,
+     "receipt": 136.04,
+     "candidates": 1,
+     "output": 393,
+     "plane": 5,
+     "generation": 120.16623,
+     "queued": 121.40036,
+     "goal": 133.84227,
+     "swap": 136.03977,
+     "composer": 150974,
+     "commands": [
+      150974
+     ],
+     "targetRefresh": 136.03977,
+     "owner": "backboardd (72)",
+     "sampled": 121.16065,
+     "compEnd": 121.31156,
+     "compComplete": 121.59969,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.6386,
+     "plannedAge": 32.6386,
+     "miss": 0,
+     "fragMS": 0.01892,
+     "tableFragMS": 11.78946,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 120.96669,
+       "label": "Read Surface: 394 -> Write Surface: 5"
+      },
+      {
+       "ms": 121.16065,
+       "label": "Read Surface: 393"
+      }
+     ],
+     "margin": 14.4401,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 120.89994,
+     "input": 6,
+     "matchedPose": 6
+    },
+    {
+     "k": 6,
+     "buffer": 382,
+     "table": 285559953,
+     "ready": 119.79908,
+     "will": 119.93821,
+     "submit": 120.29002,
+     "end": 134.65436,
+     "done": 134.8289,
+     "present": 120.52556,
+     "receipt": 152.70546,
+     "candidates": 1,
+     "output": 382,
+     "plane": 125,
+     "generation": 136.81102,
+     "queued": 138.05723,
+     "goal": 150.50756,
+     "swap": 152.70519,
+     "composer": 150980,
+     "commands": [
+      150980
+     ],
+     "targetRefresh": 152.70519,
+     "owner": "backboardd (72)",
+     "sampled": 137.99165,
+     "compEnd": 138.15352,
+     "compComplete": 138.56115,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.767,
+     "plannedAge": 32.767,
+     "miss": 0,
+     "fragMS": 0.01629,
+     "tableFragMS": 12.02371,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 137.93802,
+       "label": "Read Surface: 394 -> Write Surface: 125"
+      },
+      {
+       "ms": 137.99165,
+       "label": "Read Surface: 382"
+      }
+     ],
+     "margin": 14.144,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 137.82356,
+     "input": 6,
+     "matchedPose": 6
+    },
+    {
+     "k": 7,
+     "buffer": 402,
+     "table": 285559958,
+     "ready": 136.46471,
+     "will": 136.8035,
+     "submit": 137.2439,
+     "end": 151.83573,
+     "done": 152.04794,
+     "present": 137.52985,
+     "receipt": 169.37079,
+     "candidates": 1,
+     "output": 402,
+     "plane": 5,
+     "generation": 153.52531,
+     "queued": 154.89519,
+     "goal": 167.17294,
+     "swap": 169.37052,
+     "composer": 150986,
+     "commands": [
+      150986
+     ],
+     "targetRefresh": 169.37052,
+     "owner": "backboardd (72)",
+     "sampled": 155.99802,
+     "compEnd": 157.4644,
+     "compComplete": 157.73036,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.567,
+     "plannedAge": 32.567,
+     "miss": 0,
+     "fragMS": 1.38067,
+     "tableFragMS": 12.32188,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 155.68577,
+       "label": "Read Surface: 394 -> Write Surface: 5"
+      },
+      {
+       "ms": 155.99802,
+       "label": "Read Surface: 402"
+      }
+     ],
+     "margin": 11.6402,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 155.65356,
+     "input": null
+    },
+    {
+     "k": 8,
+     "buffer": 393,
+     "table": 285559964,
+     "ready": 153.12721,
+     "will": 153.20533,
+     "submit": 153.6361,
+     "end": 168.26573,
+     "done": 168.44886,
+     "present": 153.8391,
+     "receipt": 186.03612,
+     "candidates": 1,
+     "output": 393,
+     "plane": 125,
+     "generation": 170.23523,
+     "queued": 171.63215,
+     "goal": 183.83823,
+     "swap": 186.03585,
+     "composer": 150992,
+     "commands": [
+      150992
+     ],
+     "targetRefresh": 186.03585,
+     "owner": "backboardd (72)",
+     "sampled": 172.39006,
+     "compEnd": 173.8904,
+     "compComplete": 174.13698,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.8305,
+     "plannedAge": 32.8305,
+     "miss": 0,
+     "fragMS": 1.11117,
+     "tableFragMS": 12.60092,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 172.08535,
+       "label": "Read Surface: 394 -> Write Surface: 125"
+      },
+      {
+       "ms": 172.39006,
+       "label": "Read Surface: 393"
+      }
+     ],
+     "margin": 11.8989,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 172.04956,
+     "input": null
+    },
+    {
+     "k": 9,
+     "buffer": 382,
+     "table": 285559970,
+     "ready": 169.72921,
+     "will": 169.80613,
+     "submit": 170.0996,
+     "end": 184.87802,
+     "done": 185.07302,
+     "present": 170.29344,
+     "receipt": 202.70154,
+     "candidates": 1,
+     "output": 382,
+     "plane": 5,
+     "generation": 186.64752,
+     "queued": 187.7804,
+     "goal": 200.5036,
+     "swap": 202.70127,
+     "composer": 150998,
+     "commands": [
+      150998
+     ],
+     "targetRefresh": 202.70127,
+     "owner": "backboardd (72)",
+     "sampled": 187.43756,
+     "compEnd": 187.66706,
+     "compComplete": 187.94106,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.8951,
+     "plannedAge": 32.8951,
+     "miss": 0,
+     "fragMS": 0.01608,
+     "tableFragMS": 12.81708,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 187.3919,
+       "label": "Read Surface: 394 -> Write Surface: 5"
+      },
+      {
+       "ms": 187.43756,
+       "label": "Read Surface: 382"
+      }
+     ],
+     "margin": 14.7602,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 187.30686,
+     "input": null
+    },
+    {
+     "k": 10,
+     "buffer": 402,
+     "table": 285559975,
+     "ready": 186.34608,
+     "will": 186.42546,
+     "submit": 186.75123,
+     "end": 201.98356,
+     "done": 202.18448,
+     "present": 186.94077,
+     "receipt": 219.36679,
+     "candidates": 1,
+     "output": 402,
+     "plane": 125,
+     "generation": 203.39931,
+     "queued": 204.68915,
+     "goal": 217.16894,
+     "swap": 219.36656,
+     "composer": 151004,
+     "commands": [
+      151004
+     ],
+     "targetRefresh": 219.36656,
+     "owner": "backboardd (72)",
+     "sampled": 205.83727,
+     "compEnd": 207.02611,
+     "compComplete": 207.31477,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.9411,
+     "plannedAge": 32.9411,
+     "miss": 0,
+     "fragMS": 1.15362,
+     "tableFragMS": 12.98454,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 205.51673,
+       "label": "Read Surface: 394 -> Write Surface: 125"
+      },
+      {
+       "ms": 205.83727,
+       "label": "Read Surface: 402"
+      }
+     ],
+     "margin": 12.0518,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 205.48331,
+     "input": null
+    },
+    {
+     "k": 11,
+     "buffer": 393,
+     "table": 285559980,
+     "ready": 203.08421,
+     "will": 203.17004,
+     "submit": 203.53973,
+     "end": 218.46735,
+     "done": 218.76481,
+     "present": 203.74402,
+     "receipt": 236.03225,
+     "candidates": 1,
+     "output": 393,
+     "plane": 5,
+     "generation": 220.0819,
+     "queued": 221.34448,
+     "goal": 233.83427,
+     "swap": 236.03198,
+     "composer": 151010,
+     "commands": [
+      151010
+     ],
+     "targetRefresh": 236.03198,
+     "owner": "backboardd (72)",
+     "sampled": 221.34423,
+     "compEnd": 221.51023,
+     "compComplete": 221.67202,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.8619,
+     "plannedAge": 32.8619,
+     "miss": 0,
+     "fragMS": 0.01729,
+     "tableFragMS": 12.97408,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 221.29486,
+       "label": "Read Surface: 394 -> Write Surface: 5"
+      },
+      {
+       "ms": 221.34423,
+       "label": "Read Surface: 393"
+      }
+     ],
+     "margin": 14.36,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 221.14331,
+     "input": null
+    },
+    {
+     "k": 12,
+     "buffer": 382,
+     "table": 285559985,
+     "ready": 219.81062,
+     "will": 220.07833,
+     "submit": 220.96961,
+     "end": 235.89586,
+     "done": 236.20252,
+     "present": 221.32235,
+     "receipt": 252.69762,
+     "candidates": 1,
+     "output": 382,
+     "plane": 125,
+     "generation": 236.8149,
+     "queued": 238.28477,
+     "goal": 250.49956,
+     "swap": 252.69731,
+     "composer": 151016,
+     "commands": [
+      151016
+     ],
+     "targetRefresh": 252.69731,
+     "owner": "backboardd (72)",
+     "sampled": 238.10277,
+     "compEnd": 238.3034,
+     "compComplete": 238.67244,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.619,
+     "plannedAge": 32.619,
+     "miss": 0,
+     "fragMS": 0.01862,
+     "tableFragMS": 12.94613,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 238.05669,
+       "label": "Read Surface: 394 -> Write Surface: 125"
+      },
+      {
+       "ms": 238.10277,
+       "label": "Read Surface: 382"
+      }
+     ],
+     "margin": 14.0249,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 237.96294,
+     "input": null
+    },
+    {
+     "k": 13,
+     "buffer": 402,
+     "table": 285559990,
+     "ready": 236.29754,
+     "will": 236.55475,
+     "submit": 237.4499,
+     "end": 252.78565,
+     "done": 253.02836,
+     "present": 237.85602,
+     "receipt": 269.36296,
+     "candidates": 1,
+     "output": 402,
+     "plane": 5,
+     "generation": 253.73294,
+     "queued": 255.58481,
+     "goal": 267.1649,
+     "swap": 269.36269,
+     "composer": 151022,
+     "commands": [
+      151022
+     ],
+     "targetRefresh": 269.36269,
+     "owner": "backboardd (72)",
+     "sampled": 255.27731,
+     "compEnd": 255.45744,
+     "compComplete": 255.6744,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.8079,
+     "plannedAge": 32.8079,
+     "miss": 0,
+     "fragMS": 0.017,
+     "tableFragMS": 12.96358,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 255.22335,
+       "label": "Read Surface: 394 -> Write Surface: 5"
+      },
+      {
+       "ms": 255.27731,
+       "label": "Read Surface: 402"
+      }
+     ],
+     "margin": 13.6883,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 255.12098,
+     "input": null
+    },
+    {
+     "k": 14,
+     "buffer": 393,
+     "table": 285559995,
+     "ready": 253.15617,
+     "will": 253.47108,
+     "submit": 254.76269,
+     "end": 270.27377,
+     "done": 270.47202,
+     "present": 255.39306,
+     "receipt": 286.02833,
+     "candidates": 1,
+     "output": 393,
+     "plane": 125,
+     "generation": 270.34948,
+     "queued": 272.0314,
+     "goal": 283.83023,
+     "swap": 286.02806,
+     "composer": 151028,
+     "commands": [
+      151028
+     ],
+     "targetRefresh": 286.02806,
+     "owner": "backboardd (72)",
+     "sampled": 271.79448,
+     "compEnd": 271.97381,
+     "compComplete": 272.2009,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.557,
+     "plannedAge": 32.557,
+     "miss": 0,
+     "fragMS": 0.01696,
+     "tableFragMS": 13.12458,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 271.74598,
+       "label": "Read Surface: 394 -> Write Surface: 125"
+      },
+      {
+       "ms": 271.79448,
+       "label": "Read Surface: 393"
+      }
+     ],
+     "margin": 13.8272,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 271.64202,
+     "input": null
+    },
+    {
+     "k": 15,
+     "buffer": 382,
+     "table": 285560000,
+     "ready": 269.76946,
+     "will": 270.15942,
+     "submit": 271.37252,
+     "end": 286.92115,
+     "done": 287.22877,
+     "present": 271.84952,
+     "receipt": 302.69367,
+     "candidates": 1,
+     "output": 382,
+     "plane": 5,
+     "generation": 287.06023,
+     "queued": 288.77406,
+     "goal": 300.49556,
+     "swap": 302.6934,
+     "composer": 151034,
+     "commands": [
+      151034
+     ],
+     "targetRefresh": 302.6934,
+     "owner": "backboardd (72)",
+     "sampled": 288.55119,
+     "compEnd": 288.72369,
+     "compComplete": 288.98356,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.534,
+     "plannedAge": 32.534,
+     "miss": 0,
+     "fragMS": 0.02446,
+     "tableFragMS": 13.26546,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 288.50265,
+       "label": "Read Surface: 394 -> Write Surface: 5"
+      },
+      {
+       "ms": 288.55119,
+       "label": "Read Surface: 382"
+      }
+     ],
+     "margin": 13.7098,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 288.38715,
+     "input": null
+    },
+    {
+     "k": 16,
+     "buffer": 402,
+     "table": 285560005,
+     "ready": 286.49492,
+     "will": 286.83971,
+     "submit": 288.10431,
+     "end": 304.35698,
+     "done": 304.66723,
+     "present": 288.58556,
+     "receipt": 319.35908,
+     "candidates": 1,
+     "output": 402,
+     "plane": 125,
+     "generation": 303.66002,
+     "queued": 305.36669,
+     "goal": 317.16086,
+     "swap": 319.35881,
+     "composer": 151040,
+     "commands": [
+      151040
+     ],
+     "targetRefresh": 319.35881,
+     "owner": "backboardd (72)",
+     "sampled": 305.07319,
+     "compEnd": 305.24444,
+     "compComplete": 305.46844,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.5191,
+     "plannedAge": 32.5191,
+     "miss": 0,
+     "fragMS": 0.01646,
+     "tableFragMS": 13.91775,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 305.02627,
+       "label": "Read Surface: 394 -> Write Surface: 125"
+      },
+      {
+       "ms": 305.07319,
+       "label": "Read Surface: 402"
+      }
+     ],
+     "margin": 13.8904,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 304.92365,
+     "input": null
+    },
+    {
+     "k": 17,
+     "buffer": 393,
+     "table": 285560010,
+     "ready": 303.0765,
+     "will": 303.44525,
+     "submit": 304.75256,
+     "end": 321.22194,
+     "done": 321.39469,
+     "present": 305.12494,
+     "receipt": 336.02896,
+     "candidates": 1,
+     "output": 393,
+     "plane": 5,
+     "generation": 320.31731,
+     "queued": 322.12231,
+     "goal": 333.82623,
+     "swap": 336.02861,
+     "composer": 151046,
+     "commands": [
+      151046
+     ],
+     "targetRefresh": 336.02861,
+     "owner": "backboardd (72)",
+     "sampled": 321.54869,
+     "compEnd": 321.78302,
+     "compComplete": 321.87052,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.5834,
+     "plannedAge": 32.5834,
+     "miss": 0,
+     "fragMS": 0.01538,
+     "tableFragMS": 14.27962,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 321.44215,
+       "label": "Read Surface: 394 -> Write Surface: 5"
+      },
+      {
+       "ms": 321.54869,
+       "label": "Read Surface: 393"
+      }
+     ],
+     "margin": 14.1581,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 321.40881,
+     "input": null
+    }
+   ]
+  },
+  {
+   "mode": 4,
+   "origin": 16379339437,
+   "arrivals": [
+    0.0,
+    35.901,
+    37.593,
+    44.836,
+    62.575,
+    76.161
+   ],
+   "rows": [
+    {
+     "k": 1,
+     "buffer": 402,
+     "table": 285560348,
+     "ready": 7.99463,
+     "will": 8.53438,
+     "submit": 11.04702,
+     "end": 51.38985,
+     "done": 51.76519,
+     "present": 12.38698,
+     "receipt": 68.21946,
+     "candidates": 1,
+     "output": 402,
+     "plane": 124,
+     "generation": 19.10052,
+     "queued": 22.50902,
+     "goal": 32.68602,
+     "swap": 68.21915,
+     "composer": 151863,
+     "commands": [
+      151863
+     ],
+     "targetRefresh": 34.88844,
+     "owner": "backboardd (72)",
+     "sampled": 51.67819,
+     "compEnd": 55.43844,
+     "compComplete": 55.74081,
+     "passes": 5,
+     "appMatch": true,
+     "extra": [],
+     "age": 59.6848,
+     "plannedAge": 26.3541,
+     "miss": 2,
+     "fragMS": 7.53946,
+     "tableFragMS": 35.52213,
+     "preReadMS": 2.89254,
+     "preReadCount": 2,
+     "reads": [
+      {
+       "ms": 24.6629,
+       "label": "Read Surface: 375 376 381 -> Write Surface: 124"
+      },
+      {
+       "ms": 51.67819,
+       "label": "Read Surface: 402"
+      }
+     ],
+     "margin": -20.8524,
+     "sourceWidths": [
+      576,
+      704,
+      2368
+     ],
+     "firstComposite": 21.6386,
+     "input": 1,
+     "matchedPose": 1
+    },
+    {
+     "k": 2,
+     "buffer": 382,
+     "table": 285560358,
+     "ready": 11.09996,
+     "will": 37.81108,
+     "submit": 38.78894,
+     "end": 76.91452,
+     "done": 77.20323,
+     "present": 39.3389,
+     "receipt": 84.88475,
+     "candidates": 1,
+     "output": 382,
+     "plane": 125,
+     "generation": 70.53398,
+     "queued": 71.69452,
+     "goal": 82.68206,
+     "swap": 84.88452,
+     "composer": 151871,
+     "commands": [
+      151871
+     ],
+     "targetRefresh": 84.88452,
+     "owner": "backboardd (72)",
+     "sampled": 77.0414,
+     "compEnd": 78.81815,
+     "compComplete": 79.10335,
+     "passes": 5,
+     "appMatch": true,
+     "extra": [],
+     "age": 47.0734,
+     "plannedAge": 47.0734,
+     "miss": 0,
+     "fragMS": 2.70392,
+     "tableFragMS": 25.52467,
+     "preReadMS": 0.41342,
+     "preReadCount": 2,
+     "reads": [
+      {
+       "ms": 71.92219,
+       "label": "Read Surface: 394 376 381 -> Write Surface: 125"
+      },
+      {
+       "ms": 77.0414,
+       "label": "Read Surface: 382"
+      }
+     ],
+     "margin": 5.7812,
+     "sourceWidths": [
+      576,
+      704,
+      2368
+     ],
+     "firstComposite": 71.36815,
+     "input": 2,
+     "matchedPose": 2
+    },
+    {
+     "k": 3,
+     "buffer": 393,
+     "table": 285560364,
+     "ready": 69.36658,
+     "will": 69.65571,
+     "submit": 71.12623,
+     "end": 96.02373,
+     "done": 96.20223,
+     "present": 71.4726,
+     "receipt": 101.55017,
+     "candidates": 1,
+     "output": 393,
+     "plane": 5,
+     "generation": 85.40206,
+     "queued": 86.4644,
+     "goal": 99.3474,
+     "swap": 101.5499,
+     "composer": 151879,
+     "commands": [
+      151879
+     ],
+     "targetRefresh": 101.5499,
+     "owner": "backboardd (72)",
+     "sampled": 96.21969,
+     "compEnd": 98.24135,
+     "compComplete": 98.42498,
+     "passes": 5,
+     "appMatch": true,
+     "extra": [],
+     "age": 31.8942,
+     "plannedAge": 31.8942,
+     "miss": 0,
+     "fragMS": 2.49554,
+     "tableFragMS": 19.10921,
+     "preReadMS": 0.33325,
+     "preReadCount": 2,
+     "reads": [
+      {
+       "ms": 88.03823,
+       "label": "Read Surface: 394 376 381 -> Write Surface: 5"
+      },
+      {
+       "ms": 96.21969,
+       "label": "Read Surface: 393"
+      }
+     ],
+     "margin": 3.1249,
+     "sourceWidths": [
+      576,
+      704,
+      2368
+     ],
+     "firstComposite": 87.63685,
+     "input": 5,
+     "matchedPose": 5
+    },
+    {
+     "k": 4,
+     "buffer": 402,
+     "table": 285560370,
+     "ready": 85.16367,
+     "will": 85.25946,
+     "submit": 85.75544,
+     "end": 112.91598,
+     "done": 113.18715,
+     "present": 85.9564,
+     "receipt": 118.21546,
+     "candidates": 1,
+     "output": 402,
+     "plane": 125,
+     "generation": 102.03285,
+     "queued": 102.62015,
+     "goal": 116.01269,
+     "swap": 118.21523,
+     "composer": 151887,
+     "commands": [
+      151887
+     ],
+     "targetRefresh": 118.21523,
+     "owner": "backboardd (72)",
+     "sampled": 113.06594,
+     "compEnd": 114.80615,
+     "compComplete": 115.02844,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.9558,
+     "plannedAge": 32.9558,
+     "miss": 0,
+     "fragMS": 1.59033,
+     "tableFragMS": 16.89225,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 102.44415,
+       "label": "Read Surface: 394 -> Write Surface: 125"
+      },
+      {
+       "ms": 113.06594,
+       "label": "Read Surface: 402"
+      }
+     ],
+     "margin": 3.1868,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 102.35998,
+     "input": 6,
+     "matchedPose": 6
+    },
+    {
+     "k": 5,
+     "buffer": 382,
+     "table": 285560376,
+     "ready": 101.83133,
+     "will": 101.97783,
+     "submit": 103.05419,
+     "end": 127.96485,
+     "done": 128.31723,
+     "present": 103.2101,
+     "receipt": 134.88083,
+     "candidates": 1,
+     "output": 382,
+     "plane": 5,
+     "generation": 118.67327,
+     "queued": 119.22623,
+     "goal": 132.67806,
+     "swap": 134.8806,
+     "composer": 151893,
+     "commands": [
+      151893
+     ],
+     "targetRefresh": 134.8806,
+     "owner": "backboardd (72)",
+     "sampled": 128.15169,
+     "compEnd": 129.64915,
+     "compComplete": 129.8824,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.9028,
+     "plannedAge": 32.9028,
+     "miss": 0,
+     "fragMS": 1.14671,
+     "tableFragMS": 15.04888,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 119.08594,
+       "label": "Read Surface: 394 -> Write Surface: 5"
+      },
+      {
+       "ms": 128.15169,
+       "label": "Read Surface: 382"
+      }
+     ],
+     "margin": 4.9982,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 119.0086,
+     "input": null
+    },
+    {
+     "k": 6,
+     "buffer": 393,
+     "table": 285560382,
+     "ready": 118.49342,
+     "will": 118.55625,
+     "submit": 118.8404,
+     "end": 141.10235,
+     "done": 141.37835,
+     "present": 119.00344,
+     "receipt": 151.54621,
+     "candidates": 1,
+     "output": 393,
+     "plane": 125,
+     "generation": 135.23298,
+     "queued": 135.66469,
+     "goal": 149.3434,
+     "swap": 151.54598,
+     "composer": 151899,
+     "commands": [
+      151899
+     ],
+     "targetRefresh": 151.54598,
+     "owner": "backboardd (72)",
+     "sampled": 141.25265,
+     "compEnd": 142.73365,
+     "compComplete": 142.94144,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.9897,
+     "plannedAge": 32.9897,
+     "miss": 0,
+     "fragMS": 1.08042,
+     "tableFragMS": 13.1375,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 135.58648,
+       "label": "Read Surface: 394 -> Write Surface: 125"
+      },
+      {
+       "ms": 141.25265,
+       "label": "Read Surface: 393"
+      }
+     ],
+     "margin": 8.6045,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 135.52935,
+     "input": null
+    },
+    {
+     "k": 7,
+     "buffer": 402,
+     "table": 285560387,
+     "ready": 135.14446,
+     "will": 135.22962,
+     "submit": 135.54256,
+     "end": 153.89485,
+     "done": 154.11344,
+     "present": 135.68577,
+     "receipt": 168.21154,
+     "candidates": 1,
+     "output": 402,
+     "plane": 5,
+     "generation": 152.07727,
+     "queued": 152.72323,
+     "goal": 166.00869,
+     "swap": 168.21131,
+     "composer": 151905,
+     "commands": [
+      151905
+     ],
+     "targetRefresh": 168.21131,
+     "owner": "backboardd (72)",
+     "sampled": 154.49323,
+     "compEnd": 155.42181,
+     "compComplete": 155.56044,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.9817,
+     "plannedAge": 32.9817,
+     "miss": 0,
+     "fragMS": 0.85208,
+     "tableFragMS": 12.7925,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 152.54669,
+       "label": "Read Surface: 394 -> Write Surface: 5"
+      },
+      {
+       "ms": 154.49323,
+       "label": "Read Surface: 402"
+      }
+     ],
+     "margin": 12.6509,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 152.48552,
+     "input": null
+    },
+    {
+     "k": 8,
+     "buffer": 382,
+     "table": 285560392,
+     "ready": 151.93404,
+     "will": 152.06225,
+     "submit": 152.46273,
+     "end": 166.00365,
+     "done": 166.21244,
+     "present": 152.71706,
+     "receipt": 184.87692,
+     "candidates": 1,
+     "output": 382,
+     "plane": 125,
+     "generation": 168.99398,
+     "queued": 170.45844,
+     "goal": 182.67402,
+     "swap": 184.87665,
+     "composer": 151911,
+     "commands": [
+      151911
+     ],
+     "targetRefresh": 184.87665,
+     "owner": "backboardd (72)",
+     "sampled": 171.36081,
+     "compEnd": 172.46131,
+     "compComplete": 172.70902,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.8144,
+     "plannedAge": 32.8144,
+     "miss": 0,
+     "fragMS": 0.92033,
+     "tableFragMS": 11.54292,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 171.05515,
+       "label": "Read Surface: 394 -> Write Surface: 125"
+      },
+      {
+       "ms": 171.36081,
+       "label": "Read Surface: 382"
+      }
+     ],
+     "margin": 12.1676,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 171.02277,
+     "input": null
+    },
+    {
+     "k": 9,
+     "buffer": 393,
+     "table": 285560397,
+     "ready": 168.57996,
+     "will": 168.697,
+     "submit": 169.11981,
+     "end": 182.30102,
+     "done": 182.54485,
+     "present": 169.32665,
+     "receipt": 201.54229,
+     "candidates": 1,
+     "output": 393,
+     "plane": 5,
+     "generation": 185.7996,
+     "queued": 187.41715,
+     "goal": 199.33931,
+     "swap": 201.54202,
+     "composer": 151917,
+     "commands": [
+      151917
+     ],
+     "targetRefresh": 201.54202,
+     "owner": "backboardd (72)",
+     "sampled": 187.34381,
+     "compEnd": 187.47731,
+     "compComplete": 187.75735,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.845,
+     "plannedAge": 32.845,
+     "miss": 0,
+     "fragMS": 0.02413,
+     "tableFragMS": 11.26708,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 187.29877,
+       "label": "Read Surface: 394 -> Write Surface: 5"
+      },
+      {
+       "ms": 187.34381,
+       "label": "Read Surface: 393"
+      }
+     ],
+     "margin": 13.7847,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 187.21427,
+     "input": null
+    },
+    {
+     "k": 10,
+     "buffer": 402,
+     "table": 285560402,
+     "ready": 185.29529,
+     "will": 185.61546,
+     "submit": 186.66198,
+     "end": 200.32981,
+     "done": 200.53965,
+     "present": 187.20198,
+     "receipt": 218.20767,
+     "candidates": 1,
+     "output": 402,
+     "plane": 125,
+     "generation": 202.5249,
+     "queued": 204.0966,
+     "goal": 216.00469,
+     "swap": 218.2074,
+     "composer": 151923,
+     "commands": [
+      151923
+     ],
+     "targetRefresh": 218.2074,
+     "owner": "backboardd (72)",
+     "sampled": 204.08373,
+     "compEnd": 204.22881,
+     "compComplete": 204.58552,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.5919,
+     "plannedAge": 32.5919,
+     "miss": 0,
+     "fragMS": 0.0185,
+     "tableFragMS": 11.53688,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 204.04248,
+       "label": "Read Surface: 394 -> Write Surface: 125"
+      },
+      {
+       "ms": 204.08373,
+       "label": "Read Surface: 402"
+      }
+     ],
+     "margin": 13.6219,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 203.9464,
+     "input": null
+    },
+    {
+     "k": 11,
+     "buffer": 382,
+     "table": 285560407,
+     "ready": 202.0305,
+     "will": 202.35675,
+     "submit": 203.28773,
+     "end": 217.3019,
+     "done": 217.54869,
+     "present": 203.7096,
+     "receipt": 234.87304,
+     "candidates": 1,
+     "output": 382,
+     "plane": 5,
+     "generation": 219.26306,
+     "queued": 221.01281,
+     "goal": 232.66998,
+     "swap": 234.87277,
+     "composer": 151929,
+     "commands": [
+      151929
+     ],
+     "targetRefresh": 234.87277,
+     "owner": "backboardd (72)",
+     "sampled": 220.87385,
+     "compEnd": 221.02127,
+     "compComplete": 221.3601,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.516,
+     "plannedAge": 32.516,
+     "miss": 0,
+     "fragMS": 0.0175,
+     "tableFragMS": 11.70496,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 220.82981,
+       "label": "Read Surface: 394 -> Write Surface: 5"
+      },
+      {
+       "ms": 220.87385,
+       "label": "Read Surface: 382"
+      }
+     ],
+     "margin": 13.5127,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 220.73477,
+     "input": null
+    },
+    {
+     "k": 12,
+     "buffer": 393,
+     "table": 285560412,
+     "ready": 218.72563,
+     "will": 219.01483,
+     "submit": 220.06815,
+     "end": 234.03631,
+     "done": 234.30148,
+     "present": 220.5619,
+     "receipt": 251.53842,
+     "candidates": 1,
+     "output": 393,
+     "plane": 125,
+     "generation": 236.0884,
+     "queued": 238.19998,
+     "goal": 249.33527,
+     "swap": 251.5381,
+     "composer": 151935,
+     "commands": [
+      151935
+     ],
+     "targetRefresh": 251.5381,
+     "owner": "backboardd (72)",
+     "sampled": 237.98365,
+     "compEnd": 238.13856,
+     "compComplete": 238.49698,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.5233,
+     "plannedAge": 32.5233,
+     "miss": 0,
+     "fragMS": 0.01592,
+     "tableFragMS": 11.66662,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 237.94469,
+       "label": "Read Surface: 394 -> Write Surface: 125"
+      },
+      {
+       "ms": 237.98365,
+       "label": "Read Surface: 393"
+      }
+     ],
+     "margin": 13.0411,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 237.84819,
+     "input": null
+    },
+    {
+     "k": 13,
+     "buffer": 402,
+     "table": 285560417,
+     "ready": 235.42596,
+     "will": 235.79083,
+     "submit": 237.18856,
+     "end": 251.2871,
+     "done": 251.54944,
+     "present": 237.74098,
+     "receipt": 268.20375,
+     "candidates": 1,
+     "output": 402,
+     "plane": 5,
+     "generation": 252.7879,
+     "queued": 255.07777,
+     "goal": 266.00065,
+     "swap": 268.20348,
+     "composer": 151941,
+     "commands": [
+      151941
+     ],
+     "targetRefresh": 268.20348,
+     "owner": "backboardd (72)",
+     "sampled": 254.8096,
+     "compEnd": 254.96035,
+     "compComplete": 255.26435,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.4127,
+     "plannedAge": 32.4127,
+     "miss": 0,
+     "fragMS": 0.01775,
+     "tableFragMS": 11.78846,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 254.7674,
+       "label": "Read Surface: 394 -> Write Surface: 5"
+      },
+      {
+       "ms": 254.8096,
+       "label": "Read Surface: 402"
+      }
+     ],
+     "margin": 12.9391,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 254.67073,
+     "input": null
+    },
+    {
+     "k": 14,
+     "buffer": 382,
+     "table": 285560422,
+     "ready": 252.07417,
+     "will": 252.4875,
+     "submit": 254.04748,
+     "end": 268.37244,
+     "done": 268.79715,
+     "present": 254.70573,
+     "receipt": 284.86929,
+     "candidates": 1,
+     "output": 382,
+     "plane": 125,
+     "generation": 269.42206,
+     "queued": 271.61848,
+     "goal": 282.66598,
+     "swap": 284.86885,
+     "composer": 151947,
+     "commands": [
+      151947
+     ],
+     "targetRefresh": 284.86885,
+     "owner": "backboardd (72)",
+     "sampled": 271.31731,
+     "compEnd": 271.49306,
+     "compComplete": 271.66081,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.3813,
+     "plannedAge": 32.3813,
+     "miss": 0,
+     "fragMS": 0.01717,
+     "tableFragMS": 12.02775,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 271.27385,
+       "label": "Read Surface: 394 -> Write Surface: 125"
+      },
+      {
+       "ms": 271.31731,
+       "label": "Read Surface: 382"
+      }
+     ],
+     "margin": 13.208,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 271.17802,
+     "input": null
+    },
+    {
+     "k": 15,
+     "buffer": 393,
+     "table": 285560427,
+     "ready": 269.00437,
+     "will": 269.39454,
+     "submit": 270.91823,
+     "end": 285.2581,
+     "done": 285.65515,
+     "present": 271.49923,
+     "receipt": 301.5345,
+     "candidates": 1,
+     "output": 393,
+     "plane": 5,
+     "generation": 286.54298,
+     "queued": 289.44519,
+     "goal": 299.33127,
+     "swap": 301.53419,
+     "composer": 151953,
+     "commands": [
+      151953
+     ],
+     "targetRefresh": 301.53419,
+     "owner": "backboardd (72)",
+     "sampled": 288.90515,
+     "compEnd": 289.17306,
+     "compComplete": 289.33569,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.1397,
+     "plannedAge": 32.1397,
+     "miss": 0,
+     "fragMS": 0.01958,
+     "tableFragMS": 12.30825,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 288.85885,
+       "label": "Read Surface: 394 -> Write Surface: 5"
+      },
+      {
+       "ms": 288.90515,
+       "label": "Read Surface: 393"
+      }
+     ],
+     "margin": 12.1985,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 288.75423,
+     "input": null
+    },
+    {
+     "k": 16,
+     "buffer": 402,
+     "table": 285560432,
+     "ready": 285.41204,
+     "will": 286.26621,
+     "submit": 288.42394,
+     "end": 303.14248,
+     "done": 303.5966,
+     "present": 289.56769,
+     "receipt": 318.19988,
+     "candidates": 1,
+     "output": 402,
+     "plane": 125,
+     "generation": 303.1104,
+     "queued": 306.3469,
+     "goal": 315.9966,
+     "swap": 318.19952,
+     "composer": 151959,
+     "commands": [
+      151959
+     ],
+     "targetRefresh": 318.19952,
+     "owner": "backboardd (72)",
+     "sampled": 305.61469,
+     "compEnd": 305.84894,
+     "compComplete": 306.10998,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 31.9333,
+     "plannedAge": 31.9333,
+     "miss": 0,
+     "fragMS": 0.01808,
+     "tableFragMS": 12.47663,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 305.57969,
+       "label": "Read Surface: 394 -> Write Surface: 125"
+      },
+      {
+       "ms": 305.61469,
+       "label": "Read Surface: 402"
+      }
+     ],
+     "margin": 12.0895,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 305.48306,
+     "input": null
+    },
+    {
+     "k": 17,
+     "buffer": 382,
+     "table": 285560437,
+     "ready": 302.01329,
+     "will": 302.51704,
+     "submit": 305.11235,
+     "end": 320.99823,
+     "done": 321.34906,
+     "present": 306.84506,
+     "receipt": 334.86696,
+     "candidates": 1,
+     "output": 382,
+     "plane": 5,
+     "generation": 319.75444,
+     "queued": 322.50802,
+     "goal": 332.66194,
+     "swap": 334.86669,
+     "composer": 151965,
+     "commands": [
+      151965
+     ],
+     "targetRefresh": 334.86669,
+     "owner": "backboardd (72)",
+     "sampled": 322.08069,
+     "compEnd": 322.33394,
+     "compComplete": 322.59756,
+     "passes": 3,
+     "appMatch": true,
+     "extra": [],
+     "age": 32.3496,
+     "plannedAge": 32.3496,
+     "miss": 0,
+     "fragMS": 0.01621,
+     "tableFragMS": 12.94233,
+     "preReadMS": 0.0,
+     "preReadCount": 0,
+     "reads": [
+      {
+       "ms": 322.02948,
+       "label": "Read Surface: 394 -> Write Surface: 5"
+      },
+      {
+       "ms": 322.08069,
+       "label": "Read Surface: 382"
+      }
+     ],
+     "margin": 12.2691,
+     "sourceWidths": [
+      2368
+     ],
+     "firstComposite": 321.92098,
+     "input": null
+    }
+   ]
+  }
+ ]
+}

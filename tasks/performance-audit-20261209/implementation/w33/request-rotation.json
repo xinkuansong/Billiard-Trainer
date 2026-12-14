@@ -1,0 +1,154 @@
+{
+  "B1": {
+    "getCount": 192,
+    "textureCount": 3,
+    "reuse": {
+      "3": 189
+    },
+    "firstMS": [
+      0.011,
+      0.007,
+      16.587,
+      15.899
+    ],
+    "slow": 164,
+    "startedBeforeOld": 140,
+    "nearSame": 127,
+    "nearNext": 24,
+    "nearEither": 151,
+    "mainGets": 0,
+    "mainWills": 0,
+    "ticks": 89,
+    "requests": 89,
+    "requestModeTicks": 89,
+    "modeTransitions": [
+      {
+        "active": true,
+        "k": "mode",
+        "manual": true,
+        "n": 1,
+        "t": 32178.395218791673
+      },
+      {
+        "active": true,
+        "k": "mode",
+        "manual": false,
+        "n": 1,
+        "t": 32181.677056375007
+      },
+      {
+        "active": false,
+        "k": "mode",
+        "manual": false,
+        "n": 1,
+        "t": 32182.106016750007
+      }
+    ],
+    "requestIntervals": {
+      "n": 88,
+      "mean": 35.99383,
+      "p50": 35.48365,
+      "p95": 62.96396,
+      "max": 119.60446,
+      "over5": 86,
+      "over25": 58
+    },
+    "inputIntervals": {
+      "n": 71,
+      "mean": 45.13794,
+      "p50": 44.55021,
+      "p95": 89.67012,
+      "max": 116.66121,
+      "over5": 71,
+      "over25": 60
+    },
+    "scheduledGap": {
+      "n": 71,
+      "mean": 22.29754,
+      "p50": 16.93188,
+      "p95": 49.12013,
+      "max": 83.46563,
+      "over5": 71,
+      "over25": 15
+    },
+    "repeats": 121,
+    "distinctWill": 33,
+    "rawInputPoseMatches": 0
+  },
+  "B2": {
+    "getCount": 126,
+    "textureCount": 3,
+    "reuse": {
+      "3": 123
+    },
+    "firstMS": [
+      0.013,
+      0.008,
+      16.41,
+      15.807
+    ],
+    "slow": 75,
+    "startedBeforeOld": 0,
+    "nearSame": 0,
+    "nearNext": 75,
+    "nearEither": 75,
+    "mainGets": 0,
+    "mainWills": 0,
+    "ticks": 85,
+    "requests": 85,
+    "requestModeTicks": 85,
+    "modeTransitions": [
+      {
+        "active": true,
+        "k": "mode",
+        "manual": true,
+        "n": 2,
+        "t": 32184.148280625006
+      },
+      {
+        "active": true,
+        "k": "mode",
+        "manual": false,
+        "n": 2,
+        "t": 32186.32654320834
+      },
+      {
+        "active": false,
+        "k": "mode",
+        "manual": false,
+        "n": 2,
+        "t": 32186.77227783334
+      }
+    ],
+    "requestIntervals": {
+      "n": 84,
+      "mean": 24.69446,
+      "p50": 20.07567,
+      "p95": 55.27154,
+      "max": 66.17096,
+      "over5": 81,
+      "over25": 34
+    },
+    "inputIntervals": {
+      "n": 71,
+      "mean": 29.81451,
+      "p50": 25.17488,
+      "p95": 56.57704,
+      "max": 66.54071,
+      "over5": 71,
+      "over25": 36
+    },
+    "scheduledGap": {
+      "n": 71,
+      "mean": 17.53517,
+      "p50": 14.73642,
+      "p95": 33.84712,
+      "max": 64.85125,
+      "over5": 71,
+      "over25": 7
+    },
+    "repeats": 60,
+    "distinctWill": 32,
+    "rawInputPoseMatches": 0
+  }
+}

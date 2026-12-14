@@ -1,0 +1,256 @@
+{
+  "build": "arm64 iPad Pro 13-inch (M4) iOS Simulator 26.3.1 optimized Debug",
+  "before": {
+    "CuePhys/Core/Physics/EventDrivenEngine.swift": "9baf23f691122419403d73d43f12c880064e50468a268fd6de3400c2ba63f609",
+    "CuePhys/Core/Physics/EventCache.swift": "6576996bdbacc91c7a24f035e1478b741431e275f8e21f70a54646ea4a2f04dd"
+  },
+  "candidate": {
+    "CuePhys/Core/Physics/EventDrivenEngine.swift": "a00e5bd8f0dfc5223d2a6589e6ddc20747b5b6fa72f746e6d541947a70a02ef9",
+    "CuePhys/Core/Physics/EventCache.swift": "874d2cd5aaf16dc3c9092aa51ef21b4d90a236d618a6b5086d76c2e343c71fc7"
+  },
+  "runs": [
+    {
+      "result": "Passed",
+      "passedTests": 3,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "paths": "output/local-test-runs/ba83feedb83841a9b8aa3336c50f5230/evidence/0",
+      "files": {
+        "test.log": "da5d72b31798a1cc6197c5dc0633e0dabba490aa2bc294b32a9b5cee15ff7c29",
+        "summary.json": "90ecea2497120db9587e68a32d49776926f4618fa5694330c506b5637d8b34ea",
+        "tests.json": "c1700aab5c274d74d5b435e4474342eb91539e1fb7b1bf7c2eb400936bbcdbdc",
+        "cmd.json": "6a65c76c435605ce022c1a11ab66d74b88f014710b3309f5a7ca341c01fdb64a",
+        "test.txt": "353b44dc421cb8d164407173cbc37a3c6c4ca2b37bc1ed7cac20cfc17cc35cac"
+      },
+      "selectors": [
+        "EventCacheKeyReuseWave35Tests/testCacheKeyReuseKeepsExactEventsCachesSimulationsAndDailyOutputs",
+        "EventCacheKeyReuseWave35Tests/testFixedThirtyPairCacheKeyReuseWholeSearchTimingRecordsAcceptanceGate",
+        "DailyClearanceControllerTests/testW35ThreeBallTermination"
+      ],
+      "evidence": [
+        "W35 diagnostic [\"cueBall\": CuePhys.CanvasPoint(x: 0.7200000286102295, y: 0.5), \"_1\": CuePhys.CanvasPoint(x: 0.30000001192092896, y: 0.42000001668930054), \"_8\": CuePhys.CanvasPoint(x: 0.43000003695487976, y: 0.5600000023841858)] PlannedShot(targetKey: \"\", pocket: \"\", velocity: 2.0, spinX: 0.0, spinY: 0.3688607231140137, freeAim: Optional(CuePhys.CanvasPoint(x: -0.9752100706100464, y: -0.22128121554851532)), selectionContext: nil, pocketAim: nil) Optional(CuePhys.EventDrivenEngine.Termination.failed(\"Initial ball intersects finite cushion: cueBall\")) 本次模拟未完成，请调整击球参数后重试",
+        "W35 geometry 44 12",
+        "[Wave35] keepGate=true; six fixed groups, 180 pairs; optimized Debug pending build-log identity"
+      ]
+    }
+  ],
+  "attachments": {
+    "full-daily-evidence": {
+      "path": "output/local-test-runs/ba83feedb83841a9b8aa3336c50f5230/evidence/0/attachments/5077FF64-9994-460F-A4E1-E0CD56863AE1.json",
+      "sha256": "8bc2bb9a3e962f359b06b1142f705985c1a6300dfb75ae2c02b30692362e6184"
+    },
+    "equivalence": {
+      "path": "output/local-test-runs/ba83feedb83841a9b8aa3336c50f5230/evidence/0/attachments/0E84238C-2DF5-4B1A-8884-55463B49711D.json",
+      "sha256": "3d700125016cfa8da6d7a20d195db42d774201aa1981cc293fe49107692103a5"
+    },
+    "fixed-timing": {
+      "path": "output/local-test-runs/ba83feedb83841a9b8aa3336c50f5230/evidence/0/attachments/50D293A0-F801-43BD-85D1-9AC1860F5B7B.json",
+      "sha256": "76dae077ef9aec0072f42570ee60d2496141ec58a84b9bbdc665eb11cccd65de"
+    }
+  },
+  "daily": {
+    "baseline": "output/performance-daily-wave14-20261211/app-r2-analysis/attachments/80076458-E145-42A0-AFE8-959876BDADEC.json",
+    "sha256": "051384013f1da0d1eb0b372bf9bd64b2a127a0a339303067708210c1099bac3c",
+    "cases": 3,
+    "keys": [
+      "schema",
+      "cases",
+      "geometry",
+      "pocketSemanticFields",
+      "arrayPolicy"
+    ],
+    "differences": 0,
+    "firstDifferences": []
+  },
+  "functional": {
+    "baselineEngineSHA256": "9baf23f691122419403d73d43f12c880064e50468a268fd6de3400c2ba63f609",
+    "boundary": "Exact stored values and ordered events/recorder payloads. No gesture, image, FPS, thermal or allocation claim.",
+    "cacheExpiryCases": 3,
+    "candidateEngineSHA256": "a00e5bd8f0dfc5223d2a6589e6ddc20747b5b6fa72f746e6d541947a70a02ef9",
+    "newSeededPairCacheCases": 6,
+    "newStatePairFixtures": 8,
+    "readCountBoundary": "Actual negative/positive query sites and real cache registration snapshots outside timing; not machine instructions, hashes or allocations.",
+    "schema": 1,
+    "simulations": [
+      {
+        "clockBits": "1077936128",
+        "events": 5,
+        "fixture": "positivePairCache",
+        "frames": 98,
+        "termination": "timeLimit"
+      },
+      {
+        "clockBits": "1077936128",
+        "events": 4,
+        "fixture": "cushion",
+        "frames": 58,
+        "termination": "timeLimit"
+      },
+      {
+        "clockBits": "1047237010",
+        "events": 1,
+        "fixture": "sidePocket",
+        "frames": 8,
+        "termination": "settled"
+      },
+      {
+        "clockBits": "1077936128",
+        "events": 6,
+        "fixture": "oneMovingFifteenStatic",
+        "frames": 736,
+        "termination": "timeLimit"
+      },
+      {
+        "clockBits": "1077936128",
+        "events": 83,
+        "fixture": "sixteenMoving",
+        "frames": 2288,
+        "termination": "timeLimit"
+      }
+    ],
+    "searchRows": 50
+  },
+  "groups": [
+    {
+      "allArmsAtLeastOneMillisecond": true,
+      "callsPerArm": 512,
+      "candidateCountPerCall": 2,
+      "candidateNegativeQueriesPerCall": 15,
+      "group": "oneMovingFifteenStatic/cold",
+      "legacyNegativeQueriesPerCall": 15,
+      "minimumNewArmMilliseconds": 9.264708,
+      "minimumOldArmMilliseconds": 10.248166,
+      "newMedianMilliseconds": 9.5853335,
+      "newP95Milliseconds": 9.951291,
+      "oldMedianMilliseconds": 10.57475,
+      "oldP95Milliseconds": 11.009333,
+      "p95ChangePercent": -9.610409640620377,
+      "pairedMedianChangePercent": -8.766769701089128,
+      "pairs": 30,
+      "passed": true,
+      "performancePassed": true,
+      "primary": true,
+      "oldUS": 20.65380859375,
+      "newUS": 18.7213544921875,
+      "newFaster": 30
+    },
+    {
+      "allArmsAtLeastOneMillisecond": true,
+      "callsPerArm": 2048,
+      "candidateCountPerCall": 2,
+      "candidateNegativeQueriesPerCall": 15,
+      "group": "oneMovingFifteenStatic/warm",
+      "legacyNegativeQueriesPerCall": 15,
+      "minimumNewArmMilliseconds": 32.113084,
+      "minimumOldArmMilliseconds": 35.883042,
+      "newMedianMilliseconds": 33.2255,
+      "newP95Milliseconds": 34.642958,
+      "oldMedianMilliseconds": 36.8395835,
+      "oldP95Milliseconds": 38.080417,
+      "p95ChangePercent": -9.026841801653585,
+      "pairedMedianChangePercent": -9.313311079796016,
+      "pairs": 30,
+      "passed": true,
+      "performancePassed": true,
+      "primary": true,
+      "oldUS": 17.988077880859375,
+      "newUS": 16.223388671875,
+      "newFaster": 30
+    },
+    {
+      "allArmsAtLeastOneMillisecond": true,
+      "callsPerArm": 128,
+      "candidateCountPerCall": 16,
+      "candidateNegativeQueriesPerCall": 120,
+      "group": "sixteenMoving/warm",
+      "legacyNegativeQueriesPerCall": 120,
+      "minimumNewArmMilliseconds": 27.94625,
+      "minimumOldArmMilliseconds": 31.044083,
+      "newMedianMilliseconds": 28.908063,
+      "newP95Milliseconds": 30.314875,
+      "oldMedianMilliseconds": 32.157812,
+      "oldP95Milliseconds": 33.82575,
+      "p95ChangePercent": -10.379296837468488,
+      "pairedMedianChangePercent": -10.06108437853374,
+      "pairs": 30,
+      "passed": true,
+      "performancePassed": true,
+      "primary": false,
+      "oldUS": 251.23290624999998,
+      "newUS": 225.8442421875,
+      "newFaster": 30
+    },
+    {
+      "allArmsAtLeastOneMillisecond": true,
+      "callsPerArm": 4096,
+      "candidateCountPerCall": 1,
+      "candidateNegativeQueriesPerCall": 0,
+      "group": "oneSliding/warm",
+      "legacyNegativeQueriesPerCall": 0,
+      "minimumNewArmMilliseconds": 26.26075,
+      "minimumOldArmMilliseconds": 29.103334,
+      "newMedianMilliseconds": 27.2993125,
+      "newP95Milliseconds": 27.918792,
+      "oldMedianMilliseconds": 30.5206455,
+      "oldP95Milliseconds": 31.040875,
+      "p95ChangePercent": -10.05797355905721,
+      "pairedMedianChangePercent": -10.425953292596452,
+      "pairs": 30,
+      "passed": true,
+      "performancePassed": true,
+      "primary": false,
+      "oldUS": 7.451329467773437,
+      "newUS": 6.6648712158203125,
+      "newFaster": 30
+    },
+    {
+      "allArmsAtLeastOneMillisecond": true,
+      "callsPerArm": 4096,
+      "candidateCountPerCall": 0,
+      "candidateNegativeQueriesPerCall": 0,
+      "group": "sixteenStationary/warm",
+      "legacyNegativeQueriesPerCall": 0,
+      "minimumNewArmMilliseconds": 19.332542,
+      "minimumOldArmMilliseconds": 18.370792,
+      "newMedianMilliseconds": 21.532500499999998,
+      "newP95Milliseconds": 23.180541,
+      "oldMedianMilliseconds": 20.692583499999998,
+      "oldP95Milliseconds": 22.3285,
+      "p95ChangePercent": 3.8159347918579556,
+      "pairedMedianChangePercent": 5.593126834491924,
+      "pairs": 30,
+      "passed": true,
+      "performancePassed": true,
+      "primary": false,
+      "oldUS": 5.051900268554687,
+      "newUS": 5.256958129882812,
+      "newFaster": 10
+    },
+    {
+      "allArmsAtLeastOneMillisecond": true,
+      "callsPerArm": 2048,
+      "candidateCountPerCall": 1,
+      "candidateNegativeQueriesPerCall": 1,
+      "group": "positivePairCache/warm",
+      "legacyNegativeQueriesPerCall": 1,
+      "minimumNewArmMilliseconds": 22.726959,
+      "minimumOldArmMilliseconds": 24.239709,
+      "newMedianMilliseconds": 23.549896,
+      "newP95Milliseconds": 24.587084,
+      "oldMedianMilliseconds": 25.2226045,
+      "oldP95Milliseconds": 26.253166,
+      "p95ChangePercent": -6.3462136338146795,
+      "pairedMedianChangePercent": -6.229853619701798,
+      "pairs": 30,
+      "passed": true,
+      "performancePassed": true,
+      "primary": false,
+      "oldUS": 12.315724853515624,
+      "newUS": 11.49897265625,
+      "newFaster": 30
+    }
+  ],
+  "keepGate": true,
+  "rawPairs": 180,
+  "accept": true
+}

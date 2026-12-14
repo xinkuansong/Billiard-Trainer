@@ -1,0 +1,355 @@
+{
+  "run": "8f7385da0e5641fbb2598c228a6ca81f",
+  "pid": 1595,
+  "schemas": [
+    "os-signpost",
+    "metal-application-command-buffer-submissions",
+    "ca-client-present-request",
+    "metal-io-surface-access",
+    "metal-object-dependency-chain-display",
+    "displayed-surfaces-interval",
+    "display-surface-swap",
+    "display-surface-queue",
+    "metal-driver-intervals",
+    "metal-driver-event-intervals",
+    "metal-gpu-intervals",
+    "gpu-performance-state-intervals",
+    "ca-client-presented-handler",
+    "ca-client-buffer-wait-interval",
+    "display-vsyncs-interval"
+  ],
+  "alignedMarkers": 35,
+  "originBoundsMs": [
+    18269.242458,
+    18269.243416
+  ],
+  "frames": [
+    {
+      "seq": 95,
+      "eye": [
+        1
+      ],
+      "appCommit": 13.485667,
+      "appShown": null,
+      "appCallback": 60.966375,
+      "handler": [],
+      "command": "0x311c6c0d",
+      "frame": 119,
+      "surface": 437,
+      "segment": 840740661,
+      "displayBlock": 3733,
+      "destination": 125,
+      "swap": "0xe794",
+      "queue": 61.419896,
+      "display": 80.036271,
+      "desired": 61.243188,
+      "compositor": [
+        63.535896,
+        64.315021
+      ],
+      "present": 30.058021,
+      "driver": [
+        13.922229,
+        30.007729
+      ],
+      "wireCount": 395,
+      "wireMs": 7.880299,
+      "gpu": [
+        29.378792,
+        59.8095
+      ],
+      "fragments": [
+        [
+          33.121688,
+          40.167188
+        ],
+        [
+          40.869188,
+          55.498271
+        ],
+        [
+          55.771854,
+          59.442604
+        ],
+        [
+          59.442604,
+          59.809313
+        ]
+      ],
+      "fragmentMs": 25.712042
+    },
+    {
+      "seq": 96,
+      "eye": [
+        3
+      ],
+      "appCommit": 38.08725,
+      "appShown": null,
+      "appCallback": 85.875542,
+      "handler": [],
+      "command": "0x311c6c17",
+      "frame": 120,
+      "surface": 436,
+      "segment": 840740683,
+      "displayBlock": 3742,
+      "destination": 124,
+      "swap": "0xe795",
+      "queue": 86.127604,
+      "display": 96.701604,
+      "desired": 94.573729,
+      "compositor": [
+        89.334063,
+        90.043688
+      ],
+      "present": 39.094771,
+      "driver": [
+        38.277729,
+        39.064979
+      ],
+      "wireCount": 25,
+      "wireMs": 0.217582,
+      "gpu": [
+        38.576167,
+        72.46125
+      ],
+      "fragments": [
+        [
+          59.848021,
+          72.151646
+        ],
+        [
+          72.151688,
+          72.461021
+        ]
+      ],
+      "fragmentMs": 12.612958
+    },
+    {
+      "seq": 97,
+      "eye": [
+        4
+      ],
+      "appCommit": 82.64275,
+      "appShown": 113.367292,
+      "appCallback": 113.834042,
+      "handler": [
+        113.833104
+      ],
+      "command": "0x311c6c22",
+      "frame": 121,
+      "surface": 438,
+      "segment": 840740868,
+      "displayBlock": 3752,
+      "destination": 125,
+      "swap": "0xe796",
+      "queue": 100.723688,
+      "display": 113.367021,
+      "desired": 111.239104,
+      "compositor": [
+        105.564188,
+        106.469938
+      ],
+      "present": 82.870646,
+      "driver": [
+        82.728354,
+        82.850479
+      ],
+      "wireCount": 1,
+      "wireMs": 0.004041,
+      "gpu": [
+        83.107292,
+        96.165417
+      ],
+      "fragments": [
+        [
+          84.243354,
+          88.292271
+        ],
+        [
+          88.460479,
+          95.855479
+        ],
+        [
+          95.855479,
+          96.165229
+        ]
+      ],
+      "fragmentMs": 11.753667
+    },
+    {
+      "seq": 98,
+      "eye": [
+        6
+      ],
+      "appCommit": 97.729333,
+      "appShown": 130.032583,
+      "appCallback": 130.4375,
+      "handler": [
+        130.436188
+      ],
+      "command": "0x311c6c2c",
+      "frame": 122,
+      "surface": 437,
+      "segment": 840741051,
+      "displayBlock": 3759,
+      "destination": 124,
+      "swap": "0xe797",
+      "queue": 117.220979,
+      "display": 130.032313,
+      "desired": 127.904521,
+      "compositor": [
+        121.875813,
+        122.604313
+      ],
+      "present": 98.048479,
+      "driver": [
+        97.813521,
+        98.005771
+      ],
+      "wireCount": 0,
+      "wireMs": 0,
+      "gpu": [
+        98.146375,
+        111.100542
+      ],
+      "fragments": [
+        [
+          99.362938,
+          110.781938
+        ],
+        [
+          110.781938,
+          111.100354
+        ]
+      ],
+      "fragmentMs": 11.737416
+    }
+  ],
+  "gpuStates": [
+    [
+      13.804896,
+      13.934979,
+      "Minimum"
+    ],
+    [
+      13.934979,
+      24.469229,
+      "Minimum"
+    ],
+    [
+      29.088229,
+      29.214646,
+      "Minimum"
+    ],
+    [
+      29.214646,
+      46.794688,
+      "Minimum"
+    ],
+    [
+      46.794688,
+      46.842688,
+      "Minimum"
+    ],
+    [
+      46.842688,
+      58.184979,
+      "Minimum"
+    ],
+    [
+      58.184979,
+      63.463604,
+      "Medium"
+    ],
+    [
+      63.463604,
+      72.602396,
+      "Maximum"
+    ],
+    [
+      82.698563,
+      83.000729,
+      "Minimum"
+    ],
+    [
+      83.000729,
+      96.290604,
+      "Maximum"
+    ],
+    [
+      97.779104,
+      111.222688,
+      "Maximum"
+    ],
+    [
+      115.133604,
+      122.911146,
+      "Medium"
+    ],
+    [
+      122.911146,
+      129.031313,
+      "Maximum"
+    ],
+    [
+      131.357604,
+      131.624271,
+      "Minimum"
+    ],
+    [
+      131.624271,
+      144.835563,
+      "Medium"
+    ],
+    [
+      144.835563,
+      145.214438,
+      "Medium"
+    ],
+    [
+      147.809771,
+      148.736146,
+      "Medium"
+    ],
+    [
+      148.736146,
+      161.942729,
+      "Medium"
+    ],
+    [
+      164.418896,
+      167.894896,
+      "Medium"
+    ]
+  ],
+  "waiting": [
+    [
+      49.862438,
+      81.121854
+    ],
+    [
+      82.715896,
+      97.195229
+    ],
+    [
+      97.808771,
+      113.836854
+    ],
+    [
+      115.081229,
+      130.411021
+    ],
+    [
+      131.277271,
+      147.047521
+    ],
+    [
+      147.744146,
+      163.777938
+    ],
+    [
+      164.354188,
+      180.410354
+    ]
+  ]
+}

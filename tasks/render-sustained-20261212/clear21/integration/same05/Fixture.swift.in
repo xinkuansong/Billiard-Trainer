@@ -1,0 +1,28 @@
+import UIKit
+import SceneKit
+import Metal
+struct Settings21 { enum Key {case closeup}; func enabled(_ k:Key) -> Bool {false} }
+struct MobileContactOcclusion { let capacity:Int }
+class CueStick { let rootNode=SCNNode() }
+class CameraRig { enum PlayerView {case firstPerson,thirdPerson};var playerView:PlayerView?;var observesCloth=false,overviewControlSelected=false }
+class AngleTrainingScene: SCNScene {
+    var cameraNode:SCNNode!, tableNode:SCNNode?, cameraRig:CameraRig?, cueStick:CueStick?
+    var roomReflectionProbe:NSObject?,allBallNodes=[String:SCNNode](),tablePreferences:Settings21?
+    var recipeLightNodes=[SCNNode](), declaredRenderRecipe:TableRenderRecipe?,tablePreferencePage:TablePreferencePage?
+    var contactOcclusion:MobileContactOcclusion?,staticClothIrradiance:AnyObject?,clothSpecularLTC:AnyObject?
+    var safeClothSupportState:DailyClothSupportExperiment.State!
+    var usesClothLightingPrototype=false
+}
+class PositionPlayViewModel {
+    enum Mode {case perspective3D}
+    let scene=AngleTrainingScene()
+    var cameraMode=Mode.perspective3D
+    var isPlaying=false,isComputing=false,cameraTransitionBusy=false,isAimTableDragging=false,shotControlsBusy=false,isBreakMode=false
+}
+enum Surface69 {static var arm:String? {"A"}}
+class LayoutAwareSceneView:SCNView {}
+@MainActor final class Native66 {
+    private let frames=Frames66.shared
+    private func safety71()->Bool {true}
+    private func pause(_ ms:UInt64) async {}
+}

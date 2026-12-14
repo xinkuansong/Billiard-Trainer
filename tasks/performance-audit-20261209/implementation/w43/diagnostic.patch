@@ -1,0 +1,200 @@
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -3313,6 +3313,7 @@
+                 else if let node = vm.scene.allBallNodes[actionKey] { handleTargetTap(node) }
+             } else if !isRackPractice { flash("这颗球已进袋", tone: .warning) }
+         } label: {
++            let _ = PaletteProbe43.request()
+             PaletteBallLabel(key: key, diameter: diameter, slotWidth: slotWidth, slotHeight: slotHeight,
+                              selected: selected, planningRole: planningRole, quantity: quantity,
+                              faceOpacity: selected ? 1 : formation != nil ? (formation?.toolsActive == true || onTable ? 1 : 0.25) : (editablePalette ? (onTable ? 0.3 : 1) : (onTable ? 1 : 0.25)))
+@@ -3581,6 +3582,7 @@
+     }
+ 
+     var body: some View {
++        let _ = PaletteProbe43.build()
+         PoolBallFace(key: key, diameter: diameter)
+             .opacity(faceOpacity)
+             .overlay(Circle().stroke(BallRoleStyle.current.color, lineWidth: 2)
+@@ -3609,3 +3611,104 @@
+             .contentShape(Rectangle())
+     }
+ }
++
++// Diagnostic-only. Counters cover the active gesture. Do not request an extra update.
++import CryptoKit
++
++@MainActor enum PaletteProbe43 {
++    static var active = false
++    static var requested = 0
++    static var built = 0
++    static func request() { if active { requested += 1 } }
++    static func build() { if active { built += 1 } }
++    private struct Formation { let toolsActive: Bool }
++    private static func multiBallRoleTint(_ role: Int) -> Color {
++        role == 0 ? Color(PocketLeatherAppearance.targetTint)
++            : role == 1 ? Color(PocketLeatherAppearance.continuationTargetTint) : BallRoleStyle.upcoming.color
++    }
++
++    @ViewBuilder private static func frozen(key: String, diameter: CGFloat, slotWidth: CGFloat?, slotHeight: CGFloat,
++                             selected: Bool, planningRole: Int?, quantity: Int,
++                             formation: Formation?, onTable: Bool, editablePalette: Bool) -> some View {
++            PoolBallFace(key: key, diameter: diameter)
++                .opacity(selected ? 1 : formation != nil ? (formation?.toolsActive == true || onTable ? 1 : 0.25) : (editablePalette ? (onTable ? 0.3 : 1) : (onTable ? 1 : 0.25)))
++                .overlay(Circle().stroke(BallRoleStyle.current.color, lineWidth: 2)
++                    .padding(-1).opacity(selected ? 1 : 0))
++                .overlay {
++                    if let role = planningRole {
++                        Circle().stroke(multiBallRoleTint(role), style: StrokeStyle(lineWidth: 2, dash: role == 2 ? [3, 3] : []))
++                            .padding(-2)
++                            .overlay(alignment: .bottomTrailing) {
++                                BTPaletteRoleNumber(role: role == 0 ? .current : role == 1 ? .next : .upcoming)
++                            }
++                    }
++                }
++                .frame(width: slotWidth ?? diameter + 2, height: min(max(32, diameter), slotHeight))
++                .overlay(alignment: .bottomTrailing) {
++                    if quantity > 1 {
++                        Text("\(quantity)").font(.btMicro).fontWeight(.semibold).monospacedDigit()
++                            .foregroundStyle(.white).padding(.horizontal, 3)
++                            .frame(minWidth: 16, minHeight: 16)
++                            .background(HUDStyle.panelBackground, in: Capsule())
++                            .overlay(Capsule().stroke(HUDStyle.hairline,lineWidth:HUDStyle.hairlineWidth))
++                            .accessibilityHidden(true)
++                    }
++                }
++                .frame(height: slotHeight)
++                .contentShape(Rectangle())
++
++    }
++
++    private static func pixels<V: View>(_ view: V, scheme: ColorScheme) -> (Int, Int, Data)? {
++        let renderer = ImageRenderer(content: view.padding(8).environment(\.colorScheme, scheme))
++        renderer.scale = 2
++        guard let image = renderer.cgImage else { return nil }
++        let width = image.width, height = image.height
++        guard width > 0 && height > 0 else { return nil }
++        var bytes = Data(count: width * height * 4)
++        let ok = bytes.withUnsafeMutableBytes { raw -> Bool in
++            guard let space = CGColorSpace(name: CGColorSpace.sRGB),
++                  let ctx = CGContext(data: raw.baseAddress, width: width, height: height,
++                                      bitsPerComponent: 8, bytesPerRow: 4 * width,
++                                      space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
++            else { return false }
++            ctx.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
++            return true
++        }
++        guard ok && bytes.contains(where: { $0 != 0 }) else { return nil }
++        return (width, height, bytes)
++    }
++
++    static func compare() -> [String: Any] {
++        var samples = [[String: Any]]()
++        for scheme in [ColorScheme.light, .dark] {
++            for i in 0..<14 {
++                let key = i == 0 ? "cueBall" : (i % 2 == 1 ? "_1" : "_9")
++                let diameter: CGFloat = [36.0,34.0,30.0,25.0][i % 4]
++                let slotWidth: CGFloat? = i % 3 == 1 ? 42 : nil
++                let slotHeight: CGFloat = i % 3 == 0 ? 32 : 44
++                let selected = i == 3 || i == 4
++                let planningRole: Int? = (5...7).contains(i) ? i-5 : nil
++                let quantity = i == 12 ? 4 : 0
++                let formation = i >= 11 ? Formation(toolsActive: i == 13) : nil
++                let onTable = i < 8 || i == 9
++                let editablePalette = (9...10).contains(i)
++                let old = frozen(key: key, diameter: diameter, slotWidth: slotWidth, slotHeight: slotHeight,
++                    selected: selected, planningRole: planningRole, quantity: quantity, formation: formation,
++                    onTable: onTable, editablePalette: editablePalette)
++                let fresh = PaletteBallLabel(key: key, diameter: diameter, slotWidth: slotWidth, slotHeight: slotHeight,
++                    selected: selected, planningRole: planningRole, quantity: quantity, faceOpacity: selected ? 1 : formation != nil ? (formation?.toolsActive == true || onTable ? 1 : 0.25) : (editablePalette ? (onTable ? 0.3 : 1) : (onTable ? 1 : 0.25))).equatable()
++                var r: [String: Any] = ["key":key,"case":i,"dark":scheme == .dark,"equal":false]
++                if let a=pixels(old,scheme:scheme), let b=pixels(fresh,scheme:scheme) {
++                    r["oldSize"]=[a.0,a.1]
++                    r["newSize"]=[b.0,b.1]
++                    r["oldSHA"]=Data(SHA256.hash(data:a.2)).base64EncodedString()
++                    r["newSHA"]=Data(SHA256.hash(data:b.2)).base64EncodedString()
++                    r["equal"] = a.0 == b.0 && a.1 == b.1 && a.2 == b.2
++                }
++                samples.append(r)
++            }
++        }
++        return ["requested":requested,"built":built,"cases":samples]
++    }
++}
+--- a/LampMotion.swift
++++ b/LampMotion.swift
+@@ -333,6 +333,7 @@
+     }
+     @MainActor func pan41(_ g:UIPanGestureRecognizer) {
+         let now=CACurrentMediaTime()
++        if g.state == .began { PaletteProbe43.active=true }
+         panIndex41+=1
+         log(["k":"pan41","t":now,"pan":panIndex41,"state":g.state.rawValue,
+              "stamp":touch41?.timestamp ?? -1,"touches":g.numberOfTouches])
+@@ -352,11 +353,13 @@
+         let now=CACurrentMediaTime()
+         log(["k":"return41","pan":panIndex41,"t":now,"state":g.state.rawValue])
+         guard [.ended,.failed,.cancelled].contains(g.state),let vm=model41 else {return}
++        PaletteProbe43.active=false
+         log(["k":"release","t":now,"n":0])
+         if let obs=loop36 {CFRunLoopRemoveObserver(CFRunLoopGetMain(),obs,.commonModes);loop36=nil}
+         DispatchQueue.main.asyncAfter(deadline:.now()+1.15) {
+             self.state(vm,"after",0)
+             self.finish("complete")
++            self.write("palette43",PaletteProbe43.compare())
+         }
+     }
+     static let shared = LampMotion()
+--- a/gesture.swift
++++ b/gesture.swift
+@@ -26,5 +26,13 @@
+         sleep(2)
+         XCTAssertEqual(first.value as? String, "已选中")
+         XCTAssertEqual(fps.value as? String, "FPS · 静止")
++        let ball = app.buttons["paletteBall__1"]
++        XCTAssertTrue(ball.exists)
++        XCTAssertTrue(ball.isEnabled && ball.isHittable)
++        print("palette43",ball.label,ball.value as? String ?? "",ball.frame)
++        let evidence = XCTAttachment(screenshot: app.screenshot())
++        evidence.name = "palette43"
++        evidence.lifetime = .keepAlways
++        add(evidence)
+     }
+ }
+--- a/run.py
++++ b/run.py
+@@ -43,6 +43,7 @@
+         } else {scene.removeRecipeLights()}''')
+ patch(ref,'if scene.recipeLightNodes.count == panels.count,','if '+switch+' && scene.rootNode.childNode(withName: "S267AreaPanel", recursively:false) != nil {return}\n        if scene.recipeLightNodes.count == panels.count,')
+ page='CuePhys/Features/PositionPlay/Views/FreePlayView.swift'
++(src/page).write_bytes((base/'FreePlayView.swift').read_bytes())
+ key='            applyPagePreferences()\n            if isShotSimulation'
+ patch(page,key,'''            if isDailyClearance {
+                 DispatchQueue.main.asyncAfter(deadline:.now()+3.5) {
+@@ -82,8 +83,13 @@
+     cmd=['make','-f',str(Path('scripts/Makefile').resolve()),'_test','PROJECT_FLAG=-project '+str(src/'CuePhys.xcodeproj'),'SCHEME=CuePhysUITour','BUILD_DIR='+str(work/'build'),'DERIVED_DATA='+str(work/'DerivedData'),'TEST_DESTINATION=platform=iOS,id='+uid,'ONLY_TESTING=CuePhysUITests/V52DailyClearanceUITests/testWave41Onset','TEST_CODE_COVERAGE=NO','TEST_ACTION=build-for-testing','TEST_BUILD_SETTINGS=-jobs 7 ARCHS=arm64 CODE_SIGN_STYLE=Automatic','TEST_LOG='+str(ev/f'build{i}.log'),'TEST_JUNIT='+str(ev/f'build{i}.xml')]
+     (ev/f'cmd{i}.json').write_text(json.dumps(cmd))
+     parse=subprocess.run(['xcrun','swiftc','-frontend','-parse','-D','DEBUG',*[str(src/k) for k in pristine]])
+-    assert (ev/'identity0.json').read_bytes()==(base/'identity0.json').read_bytes()
+-    print("Same original tree and same ten changed files as W41",flush=True)
++    control=json.loads((base/'identity0.json').read_bytes())
++    trial=json.loads((ev/'identity0.json').read_bytes())
++    assert control['base']==trial['base'] and control['inputs']==trial['inputs']
++    assert {k for k in changed if changed[k]!=control['changes'][k]}=={view,page,ui}
++    for f in ['label.py','candidate.patch','probe.swift','prepare.py','diagnostic.patch']:
++        shutil.copyfile(base/f,ev/f)
++    print("W42 base identical, differences limited to the palette, counters and post-drag checks",flush=True)
+     with (ev/f'make{i}.log').open('w') as log:
+         code=parse.returncode or subprocess.run(cmd,cwd=src,stdout=log,stderr=subprocess.STDOUT).returncode
+     print('build result',code,flush=True)
+--- a/device.py
++++ b/device.py
+@@ -61,7 +61,7 @@
+                     assert bid in apps('installed.txt').split()
+                     print('Test started. Launch isolated app via System Trace',flush=True)
+                     with (ev/'trace.log').open('w') as out:
+-                        tr=subprocess.run(prof,stdout=out,stderr=subprocess.STDOUT,timeout=170).returncode
++                        tr=subprocess.run(prof,stdout=out,stderr=subprocess.STDOUT,timeout=240).returncode
+                     print('trace exit',tr,flush=True)
+                     break
+                 time.sleep(.5)

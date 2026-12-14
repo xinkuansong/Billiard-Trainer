@@ -1,0 +1,220 @@
+{
+ "source": "0ce69f635ae452e25b57b5e3581193cadee60fd2c42a0405ff40cde7337a5d1b",
+ "pid": 956,
+ "release": 1409.1415,
+ "willBeforeRelease": 79,
+ "joined": 79,
+ "preRelease": 75,
+ "noApp": [
+  1,
+  2
+ ],
+ "conflicts": [],
+ "late": [
+  1,
+  71
+ ],
+ "over25": [
+  [
+   70,
+   33.3256
+  ]
+ ],
+ "swaps": {
+  "n": 74,
+  "med": 16.6654,
+  "p95": 16.6708,
+  "max": 33.3256
+ },
+ "systemFirst": [
+  [
+   1,
+   1,
+   152.5153,
+   145.5876
+  ],
+  [
+   3,
+   4,
+   185.846,
+   69.9367
+  ],
+  [
+   5,
+   5,
+   219.1767,
+   49.6194
+  ],
+  [
+   6,
+   7,
+   235.8422,
+   52.5562
+  ]
+ ],
+ "dualFirst": [
+  [
+   3,
+   4,
+   185.846,
+   69.9367
+  ],
+  [
+   5,
+   5,
+   219.1767,
+   49.6194
+  ],
+  [
+   6,
+   7,
+   235.8422,
+   52.5562
+  ],
+  [
+   8,
+   8,
+   269.176,
+   49.2691
+  ]
+ ],
+ "directions": 27,
+ "dualDirections": 26,
+ "releaseToFinal": 9.94283,
+ "steady": {
+  "table": {
+   "n": 63,
+   "med": 32.1504,
+   "p95": 33.7081,
+   "max": 35.1194
+  },
+  "afterGPU": {
+   "n": 63,
+   "med": 17.0132,
+   "p95": 31.3212,
+   "max": 33.6002
+  },
+  "afterComposition": {
+   "n": 63,
+   "med": 12.5442,
+   "p95": 23.7441,
+   "max": 29.5087
+  },
+  "age": {
+   "n": 63,
+   "med": 49.1714,
+   "p95": 65.0469,
+   "max": 66.0569
+  },
+  "passes": {
+   "n": 63,
+   "med": 3,
+   "p95": 5,
+   "max": 35
+  }
+ },
+ "steadyLag": {
+  "n": 21,
+  "med": 51.714,
+  "p95": 63.6614,
+  "max": 66.1058
+ },
+ "first4Passes": 16,
+ "firstFrames": [
+  {
+   "k": 1,
+   "input": 1,
+   "will": 20.0078,
+   "gpuEnd": 144.3277,
+   "compEnd": 146.6168,
+   "target": 135.8525,
+   "shown": 152.5153,
+   "matched": null,
+   "late": 1,
+   "passes": 5,
+   "age": 132.5075,
+   "table": 124.3199,
+   "afterGPU": 8.1876,
+   "afterComposition": 5.8985,
+   "lag": 145.5876,
+   "xy": [
+    435,
+    366
+   ]
+  },
+  {
+   "k": 2,
+   "input": null,
+   "will": 103.6492,
+   "gpuEnd": 158.333,
+   "compEnd": 159.6859,
+   "target": 169.1806,
+   "shown": 169.1806,
+   "matched": null,
+   "late": 0,
+   "passes": 5,
+   "age": 65.5314,
+   "table": 54.6838,
+   "afterGPU": 10.8476,
+   "afterComposition": 9.4948
+  },
+  {
+   "k": 3,
+   "input": 4,
+   "will": 119.5546,
+   "gpuEnd": 169.2303,
+   "compEnd": 172.6448,
+   "target": 185.846,
+   "shown": 185.846,
+   "matched": true,
+   "late": 0,
+   "passes": 3,
+   "age": 66.2914,
+   "table": 49.6757,
+   "afterGPU": 16.6157,
+   "afterComposition": 13.2012,
+   "lag": 69.9367,
+   "xy": [
+    445,
+    366
+   ]
+  },
+  {
+   "k": 4,
+   "input": null,
+   "will": 153.8453,
+   "gpuEnd": 182.2318,
+   "compEnd": 187.8355,
+   "target": 202.5169,
+   "shown": 202.5169,
+   "matched": true,
+   "late": 0,
+   "passes": 3,
+   "age": 48.6716,
+   "table": 28.3865,
+   "afterGPU": 20.2851,
+   "afterComposition": 14.6814
+  },
+  {
+   "k": 5,
+   "input": 5,
+   "will": 169.7641,
+   "gpuEnd": 193.1062,
+   "compEnd": 205.8105,
+   "target": 219.1767,
+   "shown": 219.1767,
+   "matched": true,
+   "late": 0,
+   "passes": 3,
+   "age": 49.4126,
+   "table": 23.3421,
+   "afterGPU": 26.0705,
+   "afterComposition": 13.3663,
+   "lag": 49.6194,
+   "xy": [
+    446.5,
+    366
+   ]
+  }
+ ]
+}

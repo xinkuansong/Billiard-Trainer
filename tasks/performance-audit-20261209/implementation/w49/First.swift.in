@@ -1,0 +1,48 @@
+    private var idleBatch49: IdleObservation49?
+
+    private func resetIdle49() {
+        idleSignal48 = nil
+        idleBatch49 = nil
+        if !isPlaying { bindIdle48() }
+    }
+
+    private func bindIdle48() {
+        if isPlaying {
+            idleSignal48?.setActive(true)
+            return
+        }
+        guard window != nil, let table = scene as? AngleTrainingScene,
+              table.tablePreferencePage == .dailyClearance,
+              pointOfView === table.cameraNode, pointOfView != nil else {
+            idleSignal48 = nil
+            idleBatch49 = nil
+            return
+        }
+        let signal = idleSignal48 ?? IdleSignal48 { [weak self, weak table] source, rebind in
+            guard let self, let table, self.idleSignal48 === source,
+                  !self.isPlaying, self.scene === table, self.pointOfView === table.cameraNode,
+                  self.window?.windowScene?.activationState == .foregroundActive, !self.isHidden else { return }
+            if rebind { self.bindIdle48() }
+            self.idleDraws48 += 1
+            self.issue38(-1)
+        }
+        idleSignal48 = signal
+        for case let marker as PocketLeatherMarker in table.closeupPocketNodes {
+            marker.idleDisplay48 = signal
+        }
+        var nodes = [table.rootNode] + table.rootNode.childNodes
+        nodes.append(contentsOf: table.allBallNodes.values)
+        if let camera = table.cameraNode { nodes.append(camera) }
+        if let cue = table.cueStick?.rootNode { nodes.append(cue) }
+        var seen = Set<ObjectIdentifier>()
+        idleBatch49 = IdleObservation49(nodes: nodes.filter { seen.insert(ObjectIdentifier($0)).inserted },
+                                        signal: signal)
+        signal.setActive(false)
+    }
+
+    private func retireAfterFirstFrame49() {
+        // A brief activation without any submission must not retire a pending change.
+        guard isPlaying, sinceWake == 1 else { return }
+        idleSignal48 = nil
+        idleBatch49 = nil
+    }

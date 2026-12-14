@@ -1,0 +1,311 @@
+{
+ "sources": {
+  "response/combined": "08e7853031f3e642c81b87e1f882bbf47f2bd813b62d00b70f8591430c5dcbb2",
+  "response/live/report": "45d776ed3d287fa5efb76af3e5f7056887a71f459537808338e2d6d65a8bd892",
+  "response/coverage": "1195f2e2d7a755f1bac4c811fa8bf58addf7b6a3d474c91675a913786c78f624",
+  "response/device": "cda1eede227ba8587d87613f76a09d855fbee41f91f43e4b115b17ca8d13c067",
+  "grid/device": "72ffe01440c44bf94c35d5af1eabc70f4cc45edf17185b13d0d7ad5ef8b76a4f",
+  "integral/device": "8ebf9ac12fd58e1e41e47b4de3db00dffbcc64bec1ba995b645700e4b66f125f"
+ },
+ "macMotionGainPercent": {
+  "W30-yaw": 33.63481893585235,
+  "W30-roll": 32.767603700110584,
+  "W30-spread": 34.62249643364733
+ },
+ "a16": {
+  "response": {
+   "first": {
+    "gain": 7.395553687036777,
+    "noise": 0.9955619910572255,
+    "passed": true,
+    "ms": {
+     "A": {
+      "median": 19.134333335387055,
+      "p95": 21.897500002523884
+     },
+     "B": {
+      "median": 17.27483333161217,
+      "p95": 20.469958333706018
+     }
+    },
+    "p95Above60HzMs": 3.8032916670393497,
+    "threshold": 5.0
+   },
+   "third": {
+    "gain": 22.244767147407487,
+    "noise": 8.399116374229877,
+    "passed": true,
+    "ms": {
+     "A": {
+      "median": 22.21595833543688,
+      "p95": 26.71350000309758
+     },
+     "B": {
+      "median": 17.108916665165452,
+      "p95": 21.08425000187708
+     }
+    },
+    "p95Above60HzMs": 4.417583335210413,
+    "threshold": 16.798232748459753
+   }
+  },
+  "grid": {
+   "first": {
+    "gain": 6.3840229883544435,
+    "noise": 5.0700888847024395,
+    "passed": false,
+    "ms": {
+     "A": {
+      "median": 19.368541667063255,
+      "p95": 22.815499993157573
+     },
+     "B": {
+      "median": 18.253458336403128,
+      "p95": 21.345375003875233
+     }
+    },
+    "p95Above60HzMs": 4.678708337208565,
+    "threshold": 10.140177769404879
+   },
+   "third": {
+    "gain": 6.270902114304366,
+    "noise": 6.348485706556506,
+    "passed": false,
+    "ms": {
+     "A": {
+      "median": 19.265833332610782,
+      "p95": 22.315249996609055
+     },
+     "B": {
+      "median": 17.710937499941792,
+      "p95": 21.17037499556318
+     }
+    },
+    "p95Above60HzMs": 4.503708328896511,
+    "threshold": 12.696971413113012
+   }
+  },
+  "integral": {
+   "first": {
+    "gain": -3.5665498780592553,
+    "noise": 8.615005232760641,
+    "passed": false,
+    "ms": {
+     "A": {
+      "median": 18.997937495441874,
+      "p95": 21.329458337277174
+     },
+     "B": {
+      "median": 19.680229168443475,
+      "p95": 23.26554166211281
+     }
+    },
+    "p95Above60HzMs": 6.598874995446142,
+    "threshold": 17.230010465521282
+   },
+   "third": {
+    "gain": 6.702480883411122,
+    "noise": 13.30400074203677,
+    "passed": false,
+    "ms": {
+     "A": {
+      "median": 19.416062499658437,
+      "p95": 20.80870833742665
+     },
+     "B": {
+      "median": 18.127229166566394,
+      "p95": 19.23325000097975
+     }
+    },
+    "p95Above60HzMs": 2.5665833343130835,
+    "threshold": 26.60800148407354
+   }
+  }
+ },
+ "areaFraction": {
+  "third": [
+   0.5447483464241422,
+   0.5402459694088466,
+   0.5335538962381149,
+   0.5301366783794956
+  ],
+  "first": [
+   0.27975609756097564,
+   0.27381149235221164,
+   0.2609167011161637,
+   0.24514752997106243
+  ]
+ },
+ "firstToThirdAreaRatio": [
+  0.5135510725224982,
+  0.5068274598176538,
+  0.4890165791230987,
+  0.46242325794250144
+ ],
+ "firstToThirdGainRatio": 0.3324626253909199,
+ "live": {
+  "third": [
+   {
+    "pair": 1,
+    "extraMs": 213.96570833894657,
+    "mainQueueDelayMs": 154.60925000661518,
+    "cpuWithinCallMs": 4.028010000000002,
+    "otherWithinCallMs": 55.088323417478016,
+    "unassignedMs": 0.24012491485336795,
+    "mainQueueFraction": 0.7225889195370323,
+    "rates": [
+     {
+      "activeMs": 2736.996541665576,
+      "draws": 162,
+      "newPoseDraws": 71,
+      "samePoseDraws": 90,
+      "cameraRate": 25.940843884586553,
+      "observedHz": 59.24987302081971,
+      "presented": 158
+     },
+     {
+      "activeMs": 2950.9622500045225,
+      "draws": 177,
+      "newPoseDraws": 72,
+      "samePoseDraws": 104,
+      "cameraRate": 24.39882109636938,
+      "observedHz": 59.657834570865994,
+      "presented": 173
+     }
+    ],
+    "extraPresented": 15,
+    "extraSame": 14,
+    "extraChanged": 1
+   },
+   {
+    "pair": 2,
+    "extraMs": 463.3291249992908,
+    "mainQueueDelayMs": 377.3962083214428,
+    "cpuWithinCallMs": 3.303331,
+    "otherWithinCallMs": 82.50583569598082,
+    "unassignedMs": 0.12374998186714947,
+    "mainQueueFraction": 0.8145315887966691,
+    "rates": [
+     {
+      "activeMs": 2548.5985833365703,
+      "draws": 152,
+      "newPoseDraws": 71,
+      "samePoseDraws": 80,
+      "cameraRate": 27.858447565739574,
+      "observedHz": 59.5992246087654,
+      "presented": 148
+     },
+     {
+      "activeMs": 3011.927708335861,
+      "draws": 180,
+      "newPoseDraws": 72,
+      "samePoseDraws": 107,
+      "cameraRate": 23.90495621814946,
+      "observedHz": 59.66374196905112,
+      "presented": 176
+     }
+    ],
+    "extraPresented": 28,
+    "extraSame": 27,
+    "extraChanged": 1
+   }
+  ],
+  "first": [
+   {
+    "pair": 1,
+    "extraMs": 240.6061250003404,
+    "mainQueueDelayMs": 122.00333333748858,
+    "cpuWithinCallMs": 11.962209000000009,
+    "otherWithinCallMs": 106.14024934931277,
+    "unassignedMs": 0.5003333135390449,
+    "mainQueueFraction": 0.5070666149389006,
+    "rates": [
+     {
+      "activeMs": 3555.8929166654707,
+      "draws": 211,
+      "newPoseDraws": 72,
+      "samePoseDraws": 138,
+      "cameraRate": 20.24807880534204,
+      "observedHz": 59.143351617377135,
+      "presented": 207
+     },
+     {
+      "activeMs": 3796.499041665811,
+      "draws": 227,
+      "newPoseDraws": 74,
+      "samePoseDraws": 152,
+      "cameraRate": 19.491641954301826,
+      "observedHz": 59.73681179570044,
+      "presented": 224
+     }
+    ],
+    "extraPresented": 17,
+    "extraSame": 14,
+    "extraChanged": 2
+   },
+   {
+    "pair": 2,
+    "extraMs": 58.34925000090152,
+    "mainQueueDelayMs": -131.47629169543507,
+    "cpuWithinCallMs": 9.347211000000001,
+    "otherWithinCallMs": 180.3837473582683,
+    "unassignedMs": 0.0945833380683041,
+    "mainQueueFraction": -2.253264466868104,
+    "rates": [
+     {
+      "activeMs": 3723.1853749981383,
+      "draws": 223,
+      "newPoseDraws": 74,
+      "samePoseDraws": 148,
+      "cameraRate": 19.8754540928645,
+      "observedHz": 59.73189516146624,
+      "presented": 220
+     },
+     {
+      "activeMs": 3781.53462499904,
+      "draws": 227,
+      "newPoseDraws": 71,
+      "samePoseDraws": 155,
+      "cameraRate": 18.775446225093873,
+      "observedHz": 59.735595990903136,
+      "presented": 223
+     }
+    ],
+    "extraPresented": 3,
+    "extraSame": 7,
+    "extraChanged": -3
+   }
+  ]
+ },
+ "macOriginalFrame": {
+  "W30-yaw": [
+   0.5773920008267879,
+   0.5714455870194295,
+   0.5640300744109136,
+   0.5610668147995039
+  ],
+  "W30-roll": [
+   0.5491081025217032,
+   0.5408797540305912,
+   0.5330074410913601,
+   0.5301601901612236
+  ],
+  "W30-spread": [
+   0.5334017155849524,
+   0.5246442228193469,
+   0.5157288652335675,
+   0.5090280074410913
+  ]
+ },
+ "macRun": "8243e7922fa146b49766ebb7c5f5c5dc",
+ "a16Run": "9dfac27f0bab495898ca7d8a825e2bc8",
+ "verifiedProgram": {
+  "blob": "c4b07558ace9d661747685d9e7cbbfce9159df9e3703b6b0fbe29103fc0bd9c7",
+  "inputs": {
+   "W30-base.surface": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+   "W30-joint.surface": "8e6a82f2ddc9b56a809d252ab9b1bb902daa1ee6a5d1ccc463684a645a233d3b",
+   "response.bin": "8c80c83f30e7106c7ed28b3ef1630070c1764daa720c383151fa39f4cdcefe9b",
+   "plane.bin": "a9e38202fa07cd622436ef6f80101ad4ebdaf78b9b1bfcad225a5777565281c1"
+  }
+ }
+}

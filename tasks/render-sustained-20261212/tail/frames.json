@@ -1,0 +1,1438 @@
+{
+  "run": "output/local-test-runs/55ab21d898b14c34b35922597cbe4f64/evidence",
+  "sha": {
+    "summary.json": "511be152411aa859eae62b7accc27882e122419d9e4ac342f9327a03fa7a5b1b",
+    "identity.json": "8123d3293c5550bb2d71e8696c385d81b54aa537ed7109ab87be74b9c6b303b8",
+    "d24-2.json": "7697307b858fda9368cebfae310b458cdbdbcb2a5c015ca2fdd08ebb331cfb24",
+    "task-install-cleanup.json": "35a72914f9969fa1167795468bc2fbfc641a37f32fea6dc08d07554be70db6a7"
+  },
+  "snapshot": "0be0051f45ed41e6d6fb2b5cd9da56a408617afa0255c225927f99cbc7253b76",
+  "udid": "4F00E012-1FA4-4F08-97E0-1B41160A63CC",
+  "pid": 16495,
+  "events": 22733,
+  "presentation": "unavailable in simulator",
+  "gestures": {
+    "1": {
+      "inputCount": 201,
+      "angleDelta": 30.862373307347298,
+      "panX": [
+        501,
+        887.5
+      ],
+      "panY": [
+        454.5,
+        454.5
+      ],
+      "lastPoseSHA": "b225af7c9c25f673070618a90a1563eb701acd736809eea390571e68b965c6b8",
+      "receipts": [],
+      "consumed": [],
+      "pacingSpans": [],
+      "postIdle": {
+        "draws": 1,
+        "lastDid": 516.8903,
+        "displayTicks": 0,
+        "subsequentActive": 0,
+        "willIntervals": []
+      },
+      "lateInvalidations": [],
+      "armed": [],
+      "terminalEnd": 0.5043,
+      "renewals": [
+        {
+          "at": 0.0029,
+          "deadline": 500.0029
+        },
+        {
+          "at": 0.4848,
+          "deadline": 500.4848
+        }
+      ],
+      "decisions": {
+        "256": 32,
+        "0": 2
+      },
+      "disagreements": 0,
+      "deadlineOnly": 32,
+      "idle": [
+        516.4878,
+        517.4334
+      ],
+      "generation": 205,
+      "nodeCount": 3,
+      "proof": {
+        "queued": 13.8795,
+        "delivery": 30.4028,
+        "attached": 31.2822,
+        "current": 31.2823,
+        "applied": 31.2825
+      },
+      "distinctPoses": 1,
+      "frameCount": 31,
+      "animated": 0,
+      "nodeFrames": 30,
+      "firstNodeWill": 33.6677,
+      "firstNodeDid": 34.52,
+      "lastObservedUpdate": 43.5009,
+      "onlyDeadlineAfterLastUpdate": 27,
+      "firstPostUpdateDid": 50.5953,
+      "potentialFrameTimes": [
+        66.6349,
+        83.2721,
+        99.9316,
+        116.6087,
+        133.2593,
+        149.9465,
+        166.6015,
+        183.2826,
+        199.9459,
+        216.6213,
+        233.2674,
+        249.9414,
+        266.5978,
+        283.2715,
+        300.0555,
+        316.7573,
+        333.4152,
+        350.0491,
+        366.7149,
+        383.3588,
+        400.1063,
+        416.7265,
+        433.3596,
+        450.1059,
+        466.851,
+        483.3748,
+        500.0702
+      ],
+      "updates": {
+        "trajectoryEnd": [
+          30.9562
+        ],
+        "geometryEnd": [
+          0.4777,
+          31.2795
+        ],
+        "updateUIViewEnd": [
+          6.0706,
+          18.1894,
+          35.9387,
+          43.5009
+        ]
+      },
+      "clock": [
+        {
+          "at": 0.495,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 0.6523,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 19.9157,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 45.4293,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 49.9305,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 66.4375,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 83.0988,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 99.7663,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 116.4367,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 133.0915,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 149.7642,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 166.4264,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 183.1086,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 199.7619,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 216.4336,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 233.0993,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 249.7693,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 266.4289,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 283.0971,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 299.7818,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 316.4749,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 333.1214,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 349.8152,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 366.446,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 383.088,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 399.8042,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 416.4589,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 433.119,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 449.812,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 466.448,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 483.1169,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 499.7944,
+          "mask": 256,
+          "active": true,
+          "expires": 500.4848
+        },
+        {
+          "at": 516.4878,
+          "mask": 0,
+          "active": false,
+          "expires": 500.4848
+        },
+        {
+          "at": 517.4334,
+          "mask": 0,
+          "active": false,
+          "expires": 500.4848
+        }
+      ],
+      "trace": [
+        {
+          "will": 16.7104,
+          "did": 16.9108,
+          "stamp": 267878.7833333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": false,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 33.6677,
+          "did": 34.52,
+          "stamp": 267878.80000000005,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 50.2278,
+          "did": 50.5953,
+          "stamp": 267878.8166666667,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 66.6349,
+          "did": 66.7145,
+          "stamp": 267878.8333333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 83.2721,
+          "did": 83.3509,
+          "stamp": 267878.85000000003,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 99.9316,
+          "did": 100.0064,
+          "stamp": 267878.8666666667,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 116.6087,
+          "did": 116.6855,
+          "stamp": 267878.8833333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 133.2593,
+          "did": 133.3361,
+          "stamp": 267878.9000000001,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 149.9465,
+          "did": 150.0235,
+          "stamp": 267878.91666666674,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 166.6015,
+          "did": 166.6763,
+          "stamp": 267878.9333333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 183.2826,
+          "did": 183.3597,
+          "stamp": 267878.95000000007,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 199.9459,
+          "did": 200.0243,
+          "stamp": 267878.96666666673,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 216.6213,
+          "did": 216.7039,
+          "stamp": 267878.9833333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 233.2674,
+          "did": 233.3431,
+          "stamp": 267879.00000000006,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 249.9414,
+          "did": 250.0183,
+          "stamp": 267879.0166666667,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 266.5978,
+          "did": 266.6793,
+          "stamp": 267879.0333333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 283.2715,
+          "did": 283.3521,
+          "stamp": 267879.05000000005,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 300.0555,
+          "did": 300.1908,
+          "stamp": 267879.0666666667,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 316.7573,
+          "did": 316.8916,
+          "stamp": 267879.0833333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 333.4152,
+          "did": 333.555,
+          "stamp": 267879.10000000003,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 350.0491,
+          "did": 350.1876,
+          "stamp": 267879.1166666667,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 366.7149,
+          "did": 366.8551,
+          "stamp": 267879.1333333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 383.3588,
+          "did": 383.4911,
+          "stamp": 267879.1500000001,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 400.1063,
+          "did": 400.3055,
+          "stamp": 267879.16666666674,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 416.7265,
+          "did": 416.863,
+          "stamp": 267879.1833333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 433.3596,
+          "did": 433.4863,
+          "stamp": 267879.20000000007,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 450.1059,
+          "did": 450.2527,
+          "stamp": 267879.21666666673,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 466.851,
+          "did": 466.9939,
+          "stamp": 267879.2333333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 483.3748,
+          "did": 483.5016,
+          "stamp": 267879.25000000006,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 500.0702,
+          "did": 500.2126,
+          "stamp": 267879.2666666667,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 516.7458,
+          "did": 516.8903,
+          "stamp": 267879.2833333334,
+          "animated": false,
+          "latestMask": 0,
+          "deadlineOnly": false,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        }
+      ]
+    },
+    "3": {
+      "inputCount": 210,
+      "angleDelta": -30.86237335205078,
+      "panX": [
+        875,
+        488.5
+      ],
+      "panY": [
+        454.5,
+        454.5
+      ],
+      "lastPoseSHA": "268f284159d81ba2b5f0751442e910f4e019aeb862826aa49bf923bf25c950bd",
+      "receipts": [],
+      "consumed": [],
+      "pacingSpans": [],
+      "postIdle": {
+        "draws": 1,
+        "lastDid": 516.6825,
+        "displayTicks": 0,
+        "subsequentActive": 0,
+        "willIntervals": []
+      },
+      "lateInvalidations": [],
+      "armed": [],
+      "terminalEnd": 0.2434,
+      "renewals": [
+        {
+          "at": 0.002,
+          "deadline": 500.002
+        },
+        {
+          "at": 0.2277,
+          "deadline": 500.2277
+        }
+      ],
+      "decisions": {
+        "256": 31,
+        "0": 2
+      },
+      "disagreements": 0,
+      "deadlineOnly": 31,
+      "idle": [
+        516.4231,
+        516.8421
+      ],
+      "generation": 416,
+      "nodeCount": 3,
+      "proof": {
+        "queued": 11.738,
+        "delivery": 21.3107,
+        "attached": 21.9328,
+        "current": 21.9329,
+        "applied": 21.9331
+      },
+      "distinctPoses": 1,
+      "frameCount": 31,
+      "animated": 0,
+      "nodeFrames": 30,
+      "firstNodeWill": 33.6015,
+      "firstNodeDid": 34.1227,
+      "lastObservedUpdate": 304.1244,
+      "onlyDeadlineAfterLastUpdate": 11,
+      "firstPostUpdateDid": 316.7299,
+      "potentialFrameTimes": [
+        333.3865,
+        350.2009,
+        366.6491,
+        383.2602,
+        399.9757,
+        416.571,
+        433.3556,
+        449.8915,
+        466.5827,
+        483.2206,
+        500.0101
+      ],
+      "updates": {
+        "trajectoryEnd": [
+          21.8519
+        ],
+        "geometryEnd": [
+          0.222,
+          21.9297
+        ],
+        "updateUIViewEnd": [
+          4.9114,
+          15.6898,
+          26.1818,
+          32.0571,
+          304.1244
+        ]
+      },
+      "clock": [
+        {
+          "at": 0.2358,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 0.3699,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 17.0993,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 34.3192,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 49.7762,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 66.4785,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 83.1017,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 99.7662,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 116.4248,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 133.1069,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 149.7587,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 166.4331,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 183.0903,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 199.7642,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 216.4369,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 233.104,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 249.7521,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 266.4269,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 283.1088,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 299.9554,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 333.0841,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 349.7589,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 366.4618,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 383.093,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 399.7764,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 416.4175,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 433.1111,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 449.7427,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 466.4083,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 483.0816,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 499.7766,
+          "mask": 256,
+          "active": true,
+          "expires": 500.2277
+        },
+        {
+          "at": 516.4231,
+          "mask": 0,
+          "active": false,
+          "expires": 500.2277
+        },
+        {
+          "at": 516.8421,
+          "mask": 0,
+          "active": false,
+          "expires": 500.2277
+        }
+      ],
+      "trace": [
+        {
+          "will": 16.5563,
+          "did": 16.6603,
+          "stamp": 267890.00000000006,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": false,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 33.6015,
+          "did": 34.1227,
+          "stamp": 267890.0166666667,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 50.2364,
+          "did": 50.5453,
+          "stamp": 267890.0333333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 66.6513,
+          "did": 66.7578,
+          "stamp": 267890.05000000005,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 83.2642,
+          "did": 83.3759,
+          "stamp": 267890.0666666667,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 100.053,
+          "did": 100.1628,
+          "stamp": 267890.0833333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 116.7143,
+          "did": 116.8277,
+          "stamp": 267890.10000000003,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 133.2432,
+          "did": 133.3447,
+          "stamp": 267890.1166666667,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 150.0441,
+          "did": 150.1506,
+          "stamp": 267890.1333333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 166.701,
+          "did": 166.8056,
+          "stamp": 267890.1500000001,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 183.3687,
+          "did": 183.4697,
+          "stamp": 267890.16666666674,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 200.0295,
+          "did": 200.1317,
+          "stamp": 267890.1833333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 216.5785,
+          "did": 216.6799,
+          "stamp": 267890.20000000007,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 233.264,
+          "did": 233.3724,
+          "stamp": 267890.21666666673,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 250.0393,
+          "did": 250.1406,
+          "stamp": 267890.2333333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 266.5847,
+          "did": 266.6888,
+          "stamp": 267890.25000000006,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 283.2708,
+          "did": 283.3694,
+          "stamp": 267890.2666666667,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 300.1179,
+          "did": 300.2232,
+          "stamp": 267890.2833333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 316.6186,
+          "did": 316.7299,
+          "stamp": 267890.30000000005,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 333.3865,
+          "did": 333.4958,
+          "stamp": 267890.3166666667,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 350.2009,
+          "did": 350.3068,
+          "stamp": 267890.3333333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 366.6491,
+          "did": 366.7654,
+          "stamp": 267890.35000000003,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 383.2602,
+          "did": 383.3677,
+          "stamp": 267890.3666666667,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 399.9757,
+          "did": 400.0865,
+          "stamp": 267890.3833333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 416.571,
+          "did": 416.6729,
+          "stamp": 267890.4000000001,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 433.3556,
+          "did": 433.4907,
+          "stamp": 267890.41666666674,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 449.8915,
+          "did": 449.991,
+          "stamp": 267890.4333333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 466.5827,
+          "did": 466.689,
+          "stamp": 267890.45000000007,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 483.2206,
+          "did": 483.3237,
+          "stamp": 267890.46666666673,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 500.0101,
+          "did": 500.1767,
+          "stamp": 267890.4833333334,
+          "animated": false,
+          "latestMask": 256,
+          "deadlineOnly": true,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        },
+        {
+          "will": 516.5738,
+          "did": 516.6825,
+          "stamp": 267890.50000000006,
+          "animated": false,
+          "latestMask": 0,
+          "deadlineOnly": false,
+          "hasNode": true,
+          "targets": [
+            4459069952,
+            4461292128
+          ]
+        }
+      ]
+    }
+  },
+  "switch": {
+    "reawakened": true,
+    "returnedToIdle": true,
+    "cameraFrames": 38
+  }
+}

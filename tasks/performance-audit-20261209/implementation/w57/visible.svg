@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="534" viewBox="0 0 1120 534" role="img" aria-label="两种刷新方案下实际输入等待与对应方向上屏时间">
+<rect width="1120" height="534" fill="#f7fafb"/><g font-family="PingFang SC, system-ui, sans-serif">
+<text x="32" y="42" font-size="25" fill="#16446b" font-weight="650" text-anchor="start">输入进入主线程后，哪一笔方向真正显示了？</text>
+<text x="32" y="70" font-size="15" fill="#526b79" font-weight="400" text-anchor="start">A16 iPad  ·  每日清台第一人称  ·  两段各六笔  ·  零点为各自第一笔进入主线程，单位 ms</text>
+<path d="M34,99 H58" stroke="#b55713" stroke-width="7"/>
+<text x="68" y="105" font-size="14" fill="#b55713" font-weight="400" text-anchor="start">发出至接收</text>
+<circle cx="194" cy="99" r="5" fill="#16446b" stroke="white"/>
+<text x="206" y="105" font-size="14" fill="#16446b" font-weight="400" text-anchor="start">进入主线程</text>
+<circle cx="330" cy="99" r="5" fill="#007565" stroke="white"/>
+<text x="342" y="105" font-size="14" fill="#007565" font-weight="400" text-anchor="start">对应方向首次确认上屏</text>
+<text x="593" y="105" font-size="14" fill="#526b79" font-weight="400" text-anchor="start">虚线表示该方向未单独确认上屏</text>
+<text x="192.0" y="136" font-size="13" fill="#526b79" font-weight="400" text-anchor="middle">0</text>
+<path d="M192.0,145 V462" stroke="#dee5ea"/>
+<text x="254.46153846153845" y="136" font-size="13" fill="#526b79" font-weight="400" text-anchor="middle">10</text>
+<path d="M254.46153846153845,145 V462" stroke="#dee5ea"/>
+<text x="316.9230769230769" y="136" font-size="13" fill="#526b79" font-weight="400" text-anchor="middle">20</text>
+<path d="M316.9230769230769,145 V462" stroke="#dee5ea"/>
+<text x="379.38461538461536" y="136" font-size="13" fill="#526b79" font-weight="400" text-anchor="middle">30</text>
+<path d="M379.38461538461536,145 V462" stroke="#dee5ea"/>
+<text x="441.8461538461538" y="136" font-size="13" fill="#526b79" font-weight="400" text-anchor="middle">40</text>
+<path d="M441.8461538461538,145 V462" stroke="#dee5ea"/>
+<text x="504.3076923076923" y="136" font-size="13" fill="#526b79" font-weight="400" text-anchor="middle">50</text>
+<path d="M504.3076923076923,145 V462" stroke="#dee5ea"/>
+<text x="566.7692307692307" y="136" font-size="13" fill="#526b79" font-weight="400" text-anchor="middle">60</text>
+<path d="M566.7692307692307,145 V462" stroke="#dee5ea"/>
+<text x="629.2307692307693" y="136" font-size="13" fill="#526b79" font-weight="400" text-anchor="middle">70</text>
+<path d="M629.2307692307693,145 V462" stroke="#dee5ea"/>
+<text x="691.6923076923076" y="136" font-size="13" fill="#526b79" font-weight="400" text-anchor="middle">80</text>
+<path d="M691.6923076923076,145 V462" stroke="#dee5ea"/>
+<text x="754.1538461538462" y="136" font-size="13" fill="#526b79" font-weight="400" text-anchor="middle">90</text>
+<path d="M754.1538461538462,145 V462" stroke="#dee5ea"/>
+<text x="816.6153846153846" y="136" font-size="13" fill="#526b79" font-weight="400" text-anchor="middle">100</text>
+<path d="M816.6153846153846,145 V462" stroke="#dee5ea"/>
+<text x="879.0769230769231" y="136" font-size="13" fill="#526b79" font-weight="400" text-anchor="middle">110</text>
+<path d="M879.0769230769231,145 V462" stroke="#dee5ea"/>
+<text x="941.5384615384615" y="136" font-size="13" fill="#526b79" font-weight="400" text-anchor="middle">120</text>
+<path d="M941.5384615384615,145 V462" stroke="#dee5ea"/>
+<text x="1004.0" y="136" font-size="13" fill="#526b79" font-weight="400" text-anchor="middle">130</text>
+<path d="M1004.0,145 V462" stroke="#dee5ea"/>
+<text x="31" y="161" font-size="16" fill="#16446b" font-weight="650" text-anchor="start">整页 D</text>
+<text x="116" y="161" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">第 1 笔</text>
+<path d="M191.56152,156 H192.0" stroke="#b55713" stroke-width="7"/>
+<path d="M192.0,156 H617.9295406153847" stroke="#007565" stroke-width="1.5"/>
+<circle cx="617.9295406153847" cy="156" r="5" fill="#007565" stroke="white"/>
+<text x="627.9295406153847" y="160" font-size="13" fill="#007565" font-weight="600" text-anchor="start">68.19</text>
+<circle cx="192.0" cy="156" r="5" fill="#16446b" stroke="white"/>
+<text x="116" y="187" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">第 2 笔</text>
+<path d="M306.1903107692308,182 H406.31928" stroke="#b55713" stroke-width="7"/>
+<path d="M406.31928,182 H826.1185329230768" stroke="#007565" stroke-width="1.5"/>
+<circle cx="826.1185329230768" cy="182" r="5" fill="#007565" stroke="white"/>
+<text x="836.1185329230768" y="186" font-size="13" fill="#007565" font-weight="600" text-anchor="start">101.52</text>
+<circle cx="406.31928" cy="182" r="5" fill="#16446b" stroke="white"/>
+<text x="116" y="213" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">第 3 笔</text>
+<path d="M347.8821384615385,208 H416.10388" stroke="#b55713" stroke-width="7"/>
+<path d="M416.10388, 208 h42" stroke="#91a4b2" stroke-dasharray="4 4"/>
+<text x="466.10388" y="212" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">未确认</text>
+<circle cx="416.10388" cy="208" r="5" fill="#16446b" stroke="white"/>
+<text x="116" y="239" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">第 4 笔</text>
+<path d="M451.2722246153846,234 H451.36341846153846" stroke="#b55713" stroke-width="7"/>
+<path d="M451.36341846153846, 234 h42" stroke="#91a4b2" stroke-dasharray="4 4"/>
+<text x="501.36341846153846" y="238" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">未确认</text>
+<circle cx="451.36341846153846" cy="234" r="5" fill="#16446b" stroke="white"/>
+<text x="116" y="265" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">第 5 笔</text>
+<path d="M582.5645046153845,260 H582.747516923077" stroke="#b55713" stroke-width="7"/>
+<path d="M582.747516923077,260 H930.212748" stroke="#007565" stroke-width="1.5"/>
+<circle cx="930.212748" cy="260" r="5" fill="#007565" stroke="white"/>
+<text x="940.212748" y="264" font-size="13" fill="#007565" font-weight="600" text-anchor="start">118.19</text>
+<circle cx="582.747516923077" cy="260" r="5" fill="#16446b" stroke="white"/>
+<text x="116" y="291" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">第 6 笔</text>
+<path d="M651.4058646153846,286 H651.7237938461539" stroke="#b55713" stroke-width="7"/>
+<path d="M651.7237938461539, 286 h42" stroke="#91a4b2" stroke-dasharray="4 4"/>
+<text x="701.7237938461539" y="290" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">未确认</text>
+<circle cx="651.7237938461539" cy="286" r="5" fill="#16446b" stroke="white"/>
+<text x="31" y="326" font-size="16" fill="#16446b" font-weight="650" text-anchor="start">局部刷新</text>
+<text x="116" y="326" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">第 1 笔</text>
+<path d="M191.6945630769231,321 H192.0" stroke="#b55713" stroke-width="7"/>
+<path d="M192.0,321 H607.4862212307692" stroke="#007565" stroke-width="1.5"/>
+<circle cx="607.4862212307692" cy="321" r="5" fill="#007565" stroke="white"/>
+<text x="617.4862212307692" y="325" font-size="13" fill="#007565" font-weight="600" text-anchor="start">66.52</text>
+<circle cx="192.0" cy="321" r="5" fill="#16446b" stroke="white"/>
+<text x="116" y="352" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">第 2 笔</text>
+<path d="M323.1255076923077,347 H425.47311076923074" stroke="#b55713" stroke-width="7"/>
+<path d="M425.47311076923074, 347 h42" stroke="#91a4b2" stroke-dasharray="4 4"/>
+<text x="475.47311076923074" y="351" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">未确认</text>
+<circle cx="425.47311076923074" cy="347" r="5" fill="#16446b" stroke="white"/>
+<text x="116" y="378" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">第 3 笔</text>
+<path d="M343.36304615384614,373 H435.2277292307692" stroke="#b55713" stroke-width="7"/>
+<path d="M435.2277292307692,373 H815.6752135384615" stroke="#007565" stroke-width="1.5"/>
+<circle cx="815.6752135384615" cy="373" r="5" fill="#007565" stroke="white"/>
+<text x="825.6752135384615" y="377" font-size="13" fill="#007565" font-weight="600" text-anchor="start">99.85</text>
+<circle cx="435.2277292307692" cy="373" r="5" fill="#16446b" stroke="white"/>
+<text x="116" y="404" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">第 4 笔</text>
+<path d="M460.39473230769227,399 H460.5296492307692" stroke="#b55713" stroke-width="7"/>
+<path d="M460.5296492307692, 399 h42" stroke="#91a4b2" stroke-dasharray="4 4"/>
+<text x="510.5296492307692" y="403" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">未确认</text>
+<circle cx="460.5296492307692" cy="399" r="5" fill="#16446b" stroke="white"/>
+<text x="116" y="430" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">第 5 笔</text>
+<path d="M568.7823661538462,425 H569.1889907692307" stroke="#b55713" stroke-width="7"/>
+<path d="M569.1889907692307,425 H919.7696784615384" stroke="#007565" stroke-width="1.5"/>
+<circle cx="919.7696784615384" cy="425" r="5" fill="#007565" stroke="white"/>
+<text x="929.7696784615384" y="429" font-size="13" fill="#007565" font-weight="600" text-anchor="start">116.51</text>
+<circle cx="569.1889907692307" cy="425" r="5" fill="#16446b" stroke="white"/>
+<text x="116" y="456" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">第 6 笔</text>
+<path d="M663.2791784615384,451 H663.4859261538461" stroke="#b55713" stroke-width="7"/>
+<path d="M663.4859261538461, 451 h42" stroke="#91a4b2" stroke-dasharray="4 4"/>
+<text x="713.4859261538461" y="455" font-size="13" fill="#526b79" font-weight="400" text-anchor="start">未确认</text>
+<circle cx="663.4859261538461" cy="451" r="5" fill="#16446b" stroke="white"/>
+<path d="M30,481 H1088" stroke="#dee5ea" stroke-width="1"/>
+<text x="32" y="510" font-size="14" fill="#526b79" font-weight="400" text-anchor="start">局部刷新先测。输入时间取自后台发送和主线程回调，显示由系统交换与 App 回执交叉确认。未包含手指触控识别。</text>
+</g></svg>

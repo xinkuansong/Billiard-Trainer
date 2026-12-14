@@ -1,0 +1,147 @@
+Base CuePhys/Features/DefensePractice/DefensePracticeRecord.swift target CuePhys/Features/ThreeBallPractice/ThreeBallPracticeRecord.swift ; exact normalized common blocks elided, all differences shown.
+1: import Foundation
+2: 
+3–6: normalized same as Defense 119–122
+7:         let stage: Int
+8:         let submittedAt: Date
+9:         let score: Double
+10:         let pocket: Int
+11:         let failure: String?
+12:     }
+13:     struct StageCheckpoint: Codable {
+14:         let question: ThreeBallQuestion
+15:         var shot: ThreeBallShot
+16:         var initialPoses: [String: [Float]]
+17:         var finalPoses: [String: [Float]]
+18:         var viewBookmark: CameraRig.TrainingBookmark?
+19:         var shotBookmark: CameraRig.TrainingBookmark?
+20:     }
+21:     static let payloadVersion = 1
+22:     var version = Self.payloadVersion
+23–26: normalized same as Defense 133–136
+27:     var presentation: TrainingPresentation?
+28:     var geometricReference: GeometricReferenceTool.Snapshot?
+29:     let configuration: SceneTrainingConfiguration
+30–34: normalized same as Defense 138–142
+35:     var questions: [ThreeBallQuestion]
+36:     var cursor = 0
+37:     var attempts: [Attempt] = []
+38:     var latestShot: ThreeBallShot?
+39:     var firstStageScore: Double?
+40:     var firstStageCheckpoint: StageCheckpoint?
+41:     var draftInput = SeparationInput()
+42–46: normalized same as Defense 163–167
+47:     var consumed: [UUID: Date] = [:]
+48:     var completedQuestionOffset = 0
+49:     var previousScoreSum: Double = 0
+50:     var previousScoreCount = 0
+51:     var seenContentIDs: Set<String> = []
+52:     var current: ThreeBallQuestion? { questions.indices.contains(cursor) ? questions[cursor] : nil }
+53:     var currentConsumed: Bool { current.map { consumed[$0.id] != nil } ?? false }
+54:     var questionNumber: Int { completedQuestionOffset + cursor + 1 }
+55:     var totalProcessed: Int { completedQuestionOffset + consumed.count }
+56:     var canAdvanceStage: Bool { current?.stage == 0 && latestShot?.failure == nil && latestShot != nil && showingResult }
+57:     var questionComplete: Bool { showingResult && (current?.stage == 1 || latestShot?.failure != nil) }
+58:     var plannedPocketLocked: Bool { showingResult }
+59:     var canRetryPreviousStage: Bool { current?.stage == 1 && latestShot == nil && firstStageCheckpoint != nil }
+60:     var firstAnswerScores: [Double] {
+61:         Dictionary(grouping: attempts, by: \.questionID).values.compactMap { rows in
+62:             guard let first = rows.first(where: { $0.stage == 0 }) else { return nil }
+63:             if let second = rows.first(where: { $0.stage == 1 }) { return (first.score + second.score) / 2 }
+64:             return first.failure == nil ? nil : 0
+65:         }
+66:     }
+67:     var averageScore: Double? {
+68:         let n = previousScoreCount + firstAnswerScores.count
+69:         return n > 0 ? (previousScoreSum + firstAnswerScores.reduce(0,+))/Double(n) : nil
+70:     }
+71:     var questionAverage: Double? {
+72:         guard questionComplete, let shot = latestShot else { return nil }
+73:         return current?.stage == 1 ? ((firstStageScore ?? 0) + shot.freeScore)/2 : 0
+74:     }
+75:     var finishMetrics: [(String,String)] {
+76:         [("已练题数", "\(totalProcessed)"), ("首答均分", averageScore.map { String(format: "%.1f", $0) } ?? "—")]
+77:     }
+78–81: normalized same as Defense 185–188
+82:         "已练\(consumed.count)题 · 首答均分 " + (averageScore.map { String(format: "%.1f", $0) } ?? "—")
+83:     }
+84:     init(ownerKey: String, is3D: Bool, configuration: SceneTrainingConfiguration,
+85:          prepared: ThreeBallQuestionPreparer.Prepared, now: Date = Date()) {
+86:         id = UUID(); logicalSessionID = id; self.ownerKey = ownerKey; self.is3D = is3D
+87:         presentation = .init(is3D: is3D)
+88:         presentation?.observe(.init(is3D: is3D), questionID: prepared.question.id)
+89:         self.configuration = configuration; bankFingerprint = prepared.fingerprint
+90:         startedAt = now; updatedAt = now; questions = [prepared.question]; seenContentIDs = [prepared.question.contentID]
+91:     }
+92:     mutating func selectPocket(_ pocket: Int) {
+93:         guard !showingResult, !plannedPocketLocked, questions.indices.contains(cursor), (0..<6).contains(pocket) else { return }
+94:         questions[cursor].plannedPocket = pocket
+95:     }
+96:     mutating func accept(_ shot: ThreeBallShot) {
+97:         guard shot.questionID == current?.id, shot.stage == current?.stage,
+98:               shot.secondPocket == current?.plannedPocket, latestShot?.id != shot.id else { return }
+99:         if !attempts.contains(where: { $0.questionID == shot.questionID && $0.stage == shot.stage }) {
+100:             attempts.append(.init(id: shot.id, questionID: shot.questionID, stage: shot.stage,
+101:                 submittedAt: shot.submittedAt, score: shot.freeScore, pocket: shot.secondPocket, failure: shot.failure))
+102:         }
+103:         consumed[shot.questionID] = consumed[shot.questionID] ?? shot.submittedAt
+104:         latestShot = shot; draftInput = shot.input; showingResult = true; updatedAt = Date()
+105:     }
+106:     mutating func advanceStage() throws {
+107:         guard canAdvanceStage, let shot = latestShot, let q = current,
+108:               let cue = shot.finalPositions[ShotInput.cueBallName],
+109:               let target = shot.finalPositions[ThreeBallQuestionPreparer.secondBallName],
+110:               let third = shot.finalPositions[ThreeBallQuestionPreparer.thirdBallName] else {
+111:             throw SeparationQuestionGenerator.Failure.incomplete
+112:         }
+113:         let board = ThreeBallQuestionPreparer.board(id: q.board.id + "/second", cue: cue.value,
+114:             target: target.value, pocket: shot.secondPocket)
+115:         firstStageCheckpoint = .init(question: q, shot: shot, initialPoses: initialPoses, finalPoses: finalPoses,
+116:                                      viewBookmark: viewBookmark, shotBookmark: shotBookmark)
+117:         let endingPoses = finalPoses
+118:         questions[cursor] = .init(id: q.id, contentID: q.contentID, board: board,
+119:                                   second: .init(third.value), third: nil, stage: 1, identity: q.identity)
+120:         firstStageScore = shot.freeScore
+121:         resetInput()
+122:         initialPoses = endingPoses.filter { $0.key == PositionPlayBall.cueKey || $0.key == current?.secondKey || $0.key == "_\(current?.ballNumber ?? 0)" }
+123:     }
+124:     mutating func retryLastStroke() {
+125:         if canRetryPreviousStage, let checkpoint = firstStageCheckpoint {
+126:             questions[cursor] = checkpoint.question
+127:             latestShot = checkpoint.shot
+128:             initialPoses = checkpoint.initialPoses; finalPoses = checkpoint.finalPoses
+129:             viewBookmark = checkpoint.viewBookmark; shotBookmark = checkpoint.shotBookmark
+130:             firstStageScore = nil; firstStageCheckpoint = nil
+131:         }
+132:         if let latestShot { draftInput = latestShot.input; showingResult = false }
+133:     }
+134:     mutating func resetInput() {
+135:         draftInput = .init(); latestShot = nil; showingResult = false
+136–139: normalized same as Defense 217–220
+140:         next.presentation = presentation
+141:         next.logicalSessionID = logicalSessionID; next.completedQuestionOffset = totalProcessed
+142:         next.previousScoreSum = previousScoreSum + firstAnswerScores.reduce(0,+)
+143:         next.previousScoreCount = previousScoreCount + firstAnswerScores.count
+144:         next.seenContentIDs.formUnion(seenContentIDs)
+145:         return next
+146:     }
+147:     var isCompatible: Bool {
+148:         version == Self.payloadVersion
+149:             && (status != .active || (latestShot?.physical.replayDiscarded != true && firstStageCheckpoint?.shot.physical.replayDiscarded != true))
+150:             && questions.indices.contains(cursor)
+151:             && Set(questions.map(\.id)).count == questions.count
+152:             && Set(attempts.map { "\($0.questionID):\($0.stage)" }).count == attempts.count
+153:             && attempts.allSatisfy { $0.score.isFinite && (0...100).contains($0.score) && (0..<6).contains($0.pocket) }
+154:             && questions.allSatisfy { q in
+155:                 (q.identity?.isValid ?? true) && (0...1).contains(q.stage) && q.board.cue.isFinite && q.board.target.isFinite && q.second.isFinite
+156:                     && (0..<6).contains(q.board.pocketIndex)
+157:                     && (q.plannedPocket.map { (0..<6).contains($0) } ?? true)
+158:                     && (q.stage == 0 ? q.third?.isFinite == true : q.third == nil)
+159:             }
+160:     }
+161:     private static let magic = Data([0x33,0x42,0x30,0x31])
+162–165: normalized same as Defense 242–245
+166:         guard data.starts(with: magic) else { throw ThreeBallBank.Failure.invalid }
+167:         return try JSONDecoder().decode(Self.self, from: (Data(data.dropFirst(4)) as NSData).decompressed(using: .lzfse) as Data)
+168:     }
+169: }

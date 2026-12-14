@@ -1,0 +1,3424 @@
+{
+  "notes": [
+    "World XZ, y up. Only frozen cloth #404 with original bed lift. Y endpoints .7448 and .8367 cover every indexed vertex. Bounds assume finite positive homogeneous depth, actual eye/projection, no other vertex displacement.",
+    "Positive weight uses full shader disk even when faded. Out-of-table centres, unsupported height or capacity and invalid state go full. Use original AO everywhere. Outside all support only shadowPossible is folded to false, retaining old 8-direction, lookup and material behavior.",
+    "For each ball project XZ support enlarged by .1 mm. At each Y endpoint solve (n-u*d)^2=r^2*|N-u*D|^2 for the two screen slopes; nonpositive minimum depth uses full. Pad 2 pixels, round out to 4 px. Screen ranges are half open.",
+    "Choose x or y single interior gap or both exterior margins by projected nominal bed-box overlap only. This prioritization never authorizes dropping a disk. Original index order repeated in each disjoint scissor. No inter-frame state.",
+    "CPU sampled visible centers every four pixels after seven opaque blockers. Archived full and near proxies use GPU 4x resolved classes, which include boundary mixing. No per-sample identity, hardware, fast-math or timing claim. Triangle bounds assume interpolation inside primitive and require a guard for extrapolated center attributes.",
+    "Extra index bytes count submissions, not memory traffic. Avoided disk tests extrapolate the active-slot scan only, before compiler short circuit. AO, normal sampling, far illumination and field construction remain. Exterior of all projected boxes is diagnostic, not the three-draw plan.",
+    "Thin controls only use y=.8. Ball radius alone omits the shading branch support. Coarse grouping uses consecutive 128-triangle XZ bounds. Input tags 0/1 denote the two successive 12-state segments."
+  ],
+  "jobs": {
+    "entry": "db6e83c00dce4c7c95481ca52ab9f8a9",
+    "rolling": "38857fcceec84c40b7a9d6bd71be2bb2",
+    "window": "f5b1edb095b4483a8f3b060cc26127e0",
+    "sight": "e34301009c6e424b8ef118d1cd3cc8b5"
+  },
+  "triangles": 19610,
+  "indexBytes": 235320,
+  "vertices": 39102,
+  "yExtent": [
+    0.744897828920228,
+    0.8366031710281563
+  ],
+  "fallbackChecks": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "aggregate": {
+    "samples": 6252728,
+    "activeBalls": 7.75,
+    "axisCount": {
+      "x": 47,
+      "y": 49
+    },
+    "shares": {
+      "near": 0.16666389454330974,
+      "horizontalExterior": 0.21059623895362153,
+      "bandFast": 0.2940374185475524,
+      "bandFalsePositive": 0.5392986869091378,
+      "allBoxExterior": 0.4935567323574606,
+      "triangleExterior": 0.4368878671837316,
+      "coarseExterior": 0.09554917469622859
+    },
+    "maxFullCountDelta": 0.0034622445932868118,
+    "maxNearShareDelta": 0.00302102732722323,
+    "minMedianMaxFast": [
+      0.018646872798177914,
+      0.3330740441022142,
+      0.6198958758677011
+    ],
+    "avgDraws": 2.3958333333333335,
+    "avgExtraTriangles": 27372.291666666668,
+    "avgExtraIndexBytes": 328467.50000000006,
+    "avgTriangleRuns": 62.75,
+    "avgCoarseRuns": 38.145833333333336,
+    "estimatedDiskTestsRemoved": 2005520.0,
+    "misses": {
+      "boundsMiss": 0,
+      "bandMiss": 0,
+      "triangleMiss": 0,
+      "thinBoxMiss": 5908,
+      "thinBandMiss": 299,
+      "ballRadiusMiss": 969517
+    }
+  },
+  "summary": {
+    "entry0": {
+      "samples": 781591,
+      "activeBalls": 16.0,
+      "axisCount": {
+        "x": 7,
+        "y": 5
+      },
+      "shares": {
+        "near": 0.2933605939679449,
+        "horizontalExterior": 0.1505416515799184,
+        "bandFast": 0.3085309324186179,
+        "bandFalsePositive": 0.3981084736134372,
+        "allBoxExterior": 0.4002029194297273,
+        "triangleExterior": 0.37745444868223915,
+        "coarseExterior": 0.12209326873006471
+      },
+      "maxFullCountDelta": 0.0034622445932868118,
+      "maxNearShareDelta": 0.0026455562722718096,
+      "minMedianMaxFast": [
+        0.11417044395152216,
+        0.18903794299988408,
+        0.6198958758677011
+      ],
+      "avgDraws": 2.0833333333333335,
+      "avgExtraTriangles": 21244.166666666668,
+      "avgExtraIndexBytes": 254930.00000000003,
+      "avgTriangleRuns": 62.666666666666664,
+      "avgCoarseRuns": 37.5,
+      "estimatedDiskTestsRemoved": 5144426.666666667,
+      "misses": {
+        "boundsMiss": 0,
+        "bandMiss": 0,
+        "triangleMiss": 0,
+        "thinBoxMiss": 1426,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 204856
+      }
+    },
+    "entry1": {
+      "samples": 781591,
+      "activeBalls": 3.0,
+      "axisCount": {
+        "x": 10,
+        "y": 2
+      },
+      "shares": {
+        "near": 0.07246245158913038,
+        "horizontalExterior": 0.1363001876940753,
+        "bandFast": 0.3632206614456922,
+        "bandFalsePositive": 0.5643168869651775,
+        "allBoxExterior": 0.5988003956033271,
+        "triangleExterior": 0.43018151437260665,
+        "coarseExterior": 0.07037952074678444
+      },
+      "maxFullCountDelta": 0.0034622445932868118,
+      "maxNearShareDelta": 0.0020206076547312282,
+      "minMedianMaxFast": [
+        0.24719912656420592,
+        0.36924895420976706,
+        0.46513826518553536
+      ],
+      "avgDraws": 2.4166666666666665,
+      "avgExtraTriangles": 27780.833333333332,
+      "avgExtraIndexBytes": 333369.99999999994,
+      "avgTriangleRuns": 51.0,
+      "avgCoarseRuns": 36.0,
+      "estimatedDiskTestsRemoved": 1135560.0,
+      "misses": {
+        "boundsMiss": 0,
+        "bandMiss": 0,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 54496
+      }
+    },
+    "rolling0": {
+      "samples": 781591,
+      "activeBalls": 16.0,
+      "axisCount": {
+        "x": 5,
+        "y": 7
+      },
+      "shares": {
+        "near": 0.36583328108947005,
+        "horizontalExterior": 0.06518626749796248,
+        "bandFast": 0.08473229604742122,
+        "bandFalsePositive": 0.5494344228631087,
+        "allBoxExterior": 0.2049038435703584,
+        "triangleExterior": 0.2783527445940396,
+        "coarseExterior": 0.037408312019969525
+      },
+      "maxFullCountDelta": 0.0034622445932868118,
+      "maxNearShareDelta": 0.0010849297042734296,
+      "minMedianMaxFast": [
+        0.018646872798177914,
+        0.07113323097281364,
+        0.19843333220785359
+      ],
+      "avgDraws": 2.0,
+      "avgExtraTriangles": 19610.0,
+      "avgExtraIndexBytes": 235320.0,
+      "avgTriangleRuns": 90.0,
+      "avgCoarseRuns": 48.5,
+      "estimatedDiskTestsRemoved": 1412821.3333333333,
+      "misses": {
+        "boundsMiss": 0,
+        "bandMiss": 0,
+        "triangleMiss": 0,
+        "thinBoxMiss": 134,
+        "thinBandMiss": 14,
+        "ballRadiusMiss": 265668
+      }
+    },
+    "rolling1": {
+      "samples": 781591,
+      "activeBalls": 5.0,
+      "axisCount": {
+        "x": 2,
+        "y": 10
+      },
+      "shares": {
+        "near": 0.06765942801286094,
+        "horizontalExterior": 0.13943098116534094,
+        "bandFast": 0.18649140023362604,
+        "bandFalsePositive": 0.7458491717535131,
+        "allBoxExterior": 0.5695753917330164,
+        "triangleExterior": 0.3038456174648889,
+        "coarseExterior": 0.013524976618205686
+      },
+      "maxFullCountDelta": 0.0034622445932868118,
+      "maxNearShareDelta": 0.002039312102655552,
+      "minMedianMaxFast": [
+        0.05065927605610145,
+        0.15582551010913265,
+        0.37549380423405476
+      ],
+      "avgDraws": 3.0,
+      "avgExtraTriangles": 39220.0,
+      "avgExtraIndexBytes": 470640.0,
+      "avgTriangleRuns": 143.66666666666666,
+      "avgCoarseRuns": 51.666666666666664,
+      "estimatedDiskTestsRemoved": 971733.3333333334,
+      "misses": {
+        "boundsMiss": 0,
+        "bandMiss": 0,
+        "triangleMiss": 0,
+        "thinBoxMiss": 587,
+        "thinBandMiss": 285,
+        "ballRadiusMiss": 50148
+      }
+    },
+    "window0": {
+      "samples": 781591,
+      "activeBalls": 8.0,
+      "axisCount": {
+        "x": 4,
+        "y": 8
+      },
+      "shares": {
+        "near": 0.15195799337505167,
+        "horizontalExterior": 0.13343807694817367,
+        "bandFast": 0.14647430689452667,
+        "bandFalsePositive": 0.7015676997304217,
+        "allBoxExterior": 0.44837261432130104,
+        "triangleExterior": 0.41108968757316805,
+        "coarseExterior": 0.12144715074764167
+      },
+      "maxFullCountDelta": 0.0034622445932868118,
+      "maxNearShareDelta": 0.0022456819599325772,
+      "minMedianMaxFast": [
+        0.09582583223995363,
+        0.12429757755793253,
+        0.24913229889750918
+      ],
+      "avgDraws": 2.6666666666666665,
+      "avgExtraTriangles": 32683.333333333332,
+      "avgExtraIndexBytes": 392199.99999999994,
+      "avgTriangleRuns": 23.166666666666668,
+      "avgCoarseRuns": 36.333333333333336,
+      "estimatedDiskTestsRemoved": 1221152.0,
+      "misses": {
+        "boundsMiss": 0,
+        "bandMiss": 0,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 109416
+      }
+    },
+    "window1": {
+      "samples": 781591,
+      "activeBalls": 4.0,
+      "axisCount": {
+        "x": 2,
+        "y": 10
+      },
+      "shares": {
+        "near": 0.1211848652300244,
+        "horizontalExterior": 0.36234936175058313,
+        "bandFast": 0.36693999802966004,
+        "bandFalsePositive": 0.5118751367403156,
+        "allBoxExterior": 0.517567372193385,
+        "triangleExterior": 0.4904214608407722,
+        "coarseExterior": 0.10030437914459096
+      },
+      "maxFullCountDelta": 0.0034622445932868118,
+      "maxNearShareDelta": 0.0008526524332285179,
+      "minMedianMaxFast": [
+        0.272083423267861,
+        0.37312660287425015,
+        0.4385463454471213
+      ],
+      "avgDraws": 2.0,
+      "avgExtraTriangles": 19610.0,
+      "avgExtraIndexBytes": 235320.0,
+      "avgTriangleRuns": 70.33333333333333,
+      "avgCoarseRuns": 38.5,
+      "estimatedDiskTestsRemoved": 1529584.0,
+      "misses": {
+        "boundsMiss": 0,
+        "bandMiss": 0,
+        "triangleMiss": 0,
+        "thinBoxMiss": 2929,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 93061
+      }
+    },
+    "sight0": {
+      "samples": 781591,
+      "activeBalls": 4.0,
+      "axisCount": {
+        "x": 12,
+        "y": 0
+      },
+      "shares": {
+        "near": 0.14427494687118966,
+        "horizontalExterior": 0.2695002885140694,
+        "bandFast": 0.4668349558784582,
+        "bandFalsePositive": 0.3888900972503522,
+        "allBoxExterior": 0.6197870753373568,
+        "triangleExterior": 0.7002409188437431,
+        "coarseExterior": 0.16172525016280895
+      },
+      "maxFullCountDelta": 0.0034622445932868118,
+      "maxNearShareDelta": 0.00302102732722323,
+      "minMedianMaxFast": [
+        0.4571479088308098,
+        0.46436858037667483,
+        0.48597089509403385
+      ],
+      "avgDraws": 3.0,
+      "avgExtraTriangles": 39220.0,
+      "avgExtraIndexBytes": 470640.0,
+      "avgTriangleRuns": 7.666666666666667,
+      "avgCoarseRuns": 23.666666666666668,
+      "estimatedDiskTestsRemoved": 1945994.6666666667,
+      "misses": {
+        "boundsMiss": 0,
+        "bandMiss": 0,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 100756
+      }
+    },
+    "sight1": {
+      "samples": 781591,
+      "activeBalls": 6.0,
+      "axisCount": {
+        "x": 5,
+        "y": 7
+      },
+      "shares": {
+        "near": 0.1165775962108059,
+        "horizontalExterior": 0.4280230964788489,
+        "bandFast": 0.4290747974324167,
+        "bandFalsePositive": 0.4543476063567774,
+        "allBoxExterior": 0.589244246671213,
+        "triangleExterior": 0.5035165450983955,
+        "coarseExterior": 0.1375105393997628
+      },
+      "maxFullCountDelta": 0.0034622445932868118,
+      "maxNearShareDelta": 0.0023414012943875767,
+      "minMedianMaxFast": [
+        0.30081073113207546,
+        0.44943197954261754,
+        0.5187193752552062
+      ],
+      "avgDraws": 2.0,
+      "avgExtraTriangles": 19610.0,
+      "avgExtraIndexBytes": 235320.0,
+      "avgTriangleRuns": 53.5,
+      "avgCoarseRuns": 33.0,
+      "estimatedDiskTestsRemoved": 2682888.0,
+      "misses": {
+        "boundsMiss": 0,
+        "bandMiss": 0,
+        "triangleMiss": 0,
+        "thinBoxMiss": 832,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 91116
+      }
+    }
+  },
+  "frames": {
+    "entry0": [
+      {
+        "samples": 78368,
+        "activeBalls": 16,
+        "near": 8031,
+        "boundsMiss": 0,
+        "bandFast": 48580,
+        "bandMiss": 0,
+        "bandFalsePositive": 21757,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            1336
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 52452,
+        "horizontalExterior": 15420,
+        "triangleExterior": 39805,
+        "triangleRuns": 7,
+        "coarseExterior": 17880,
+        "coarseRuns": 32,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 6008,
+        "avoidedDiskTests": 777280,
+        "archivedFull": 1251378,
+        "archivedNearProxy": 130392
+      },
+      {
+        "samples": 74128,
+        "activeBalls": 16,
+        "near": 10444,
+        "boundsMiss": 0,
+        "bandFast": 41884,
+        "bandMiss": 0,
+        "bandFalsePositive": 21800,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            1216
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 46443,
+        "horizontalExterior": 10788,
+        "triangleExterior": 35397,
+        "triangleRuns": 7,
+        "coarseExterior": 13635,
+        "coarseRuns": 32,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 8414,
+        "avoidedDiskTests": 670144,
+        "archivedFull": 1183392,
+        "archivedNearProxy": 168571
+      },
+      {
+        "samples": 70656,
+        "activeBalls": 16,
+        "near": 13462,
+        "boundsMiss": 0,
+        "bandFast": 35373,
+        "bandMiss": 0,
+        "bandFalsePositive": 21821,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            1080
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 40796,
+        "horizontalExterior": 9810,
+        "triangleExterior": 31811,
+        "triangleRuns": 7,
+        "coarseExterior": 10842,
+        "coarseRuns": 32,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 11339,
+        "avoidedDiskTests": 565968,
+        "archivedFull": 1128241,
+        "archivedNearProxy": 217122
+      },
+      {
+        "samples": 67840,
+        "activeBalls": 16,
+        "near": 16941,
+        "boundsMiss": 0,
+        "bandFast": 28679,
+        "bandMiss": 0,
+        "bandFalsePositive": 22220,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            916
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 35145,
+        "horizontalExterior": 9785,
+        "triangleExterior": 28922,
+        "triangleRuns": 11,
+        "coarseExterior": 8825,
+        "coarseRuns": 34,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 14674,
+        "avoidedDiskTests": 458864,
+        "archivedFull": 1083183,
+        "archivedNearProxy": 273025
+      },
+      {
+        "samples": 65546,
+        "activeBalls": 16,
+        "near": 19449,
+        "boundsMiss": 0,
+        "bandFast": 21849,
+        "bandMiss": 0,
+        "bandFalsePositive": 24248,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            728
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 29680,
+        "horizontalExterior": 9776,
+        "triangleExterior": 26516,
+        "triangleRuns": 39,
+        "coarseExterior": 6661,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 17017,
+        "avoidedDiskTests": 349584,
+        "archivedFull": 1046470,
+        "archivedNearProxy": 312184
+      },
+      {
+        "samples": 63702,
+        "activeBalls": 16,
+        "near": 20747,
+        "boundsMiss": 0,
+        "bandFast": 14547,
+        "bandMiss": 0,
+        "bandFalsePositive": 28408,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            508
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 24282,
+        "horizontalExterior": 9772,
+        "triangleExterior": 25214,
+        "triangleRuns": 91,
+        "coarseExterior": 5885,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 18281,
+        "avoidedDiskTests": 232752,
+        "archivedFull": 1016723,
+        "archivedNearProxy": 332197
+      },
+      {
+        "samples": 62214,
+        "activeBalls": 16,
+        "near": 21496,
+        "boundsMiss": 0,
+        "bandFast": 7103,
+        "bandMiss": 0,
+        "bandFalsePositive": 33615,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            264
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 18698,
+        "horizontalExterior": 9181,
+        "triangleExterior": 23959,
+        "triangleRuns": 95,
+        "coarseExterior": 5490,
+        "coarseRuns": 38,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 19123,
+        "avoidedDiskTests": 113648,
+        "archivedFull": 992985,
+        "archivedNearProxy": 344498
+      },
+      {
+        "samples": 61029,
+        "activeBalls": 16,
+        "near": 21828,
+        "boundsMiss": 0,
+        "bandFast": 9137,
+        "bandMiss": 0,
+        "bandFalsePositive": 30064,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            788
+          ],
+          [
+            1580,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 13700,
+        "horizontalExterior": 9137,
+        "triangleExterior": 22873,
+        "triangleRuns": 79,
+        "coarseExterior": 5308,
+        "coarseRuns": 42,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 19743,
+        "avoidedDiskTests": 146192,
+        "archivedFull": 974471,
+        "archivedNearProxy": 349409
+      },
+      {
+        "samples": 60155,
+        "activeBalls": 16,
+        "near": 22817,
+        "boundsMiss": 0,
+        "bandFast": 8531,
+        "bandMiss": 0,
+        "bandFalsePositive": 28807,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            784
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 13301,
+        "horizontalExterior": 8531,
+        "triangleExterior": 15850,
+        "triangleRuns": 117,
+        "coarseExterior": 5200,
+        "coarseRuns": 42,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 21121,
+        "avoidedDiskTests": 136496,
+        "archivedFull": 960814,
+        "archivedNearProxy": 364954
+      },
+      {
+        "samples": 59535,
+        "activeBalls": 16,
+        "near": 24445,
+        "boundsMiss": 0,
+        "bandFast": 8492,
+        "bandMiss": 0,
+        "bandFalsePositive": 26598,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            784
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 12974,
+        "horizontalExterior": 8492,
+        "triangleExterior": 14960,
+        "triangleRuns": 101,
+        "coarseExterior": 5209,
+        "coarseRuns": 42,
+        "triangleMiss": 0,
+        "thinBoxMiss": 313,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 22788,
+        "avoidedDiskTests": 135872,
+        "archivedFull": 951405,
+        "archivedNearProxy": 390502
+      },
+      {
+        "samples": 59184,
+        "activeBalls": 16,
+        "near": 25216,
+        "boundsMiss": 0,
+        "bandFast": 8474,
+        "bandMiss": 0,
+        "bandFalsePositive": 25494,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            784
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 12533,
+        "horizontalExterior": 8474,
+        "triangleExterior": 14879,
+        "triangleRuns": 101,
+        "coarseExterior": 5242,
+        "coarseRuns": 42,
+        "triangleMiss": 0,
+        "thinBoxMiss": 867,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 23578,
+        "avoidedDiskTests": 135584,
+        "archivedFull": 946041,
+        "archivedNearProxy": 403001
+      },
+      {
+        "samples": 59234,
+        "activeBalls": 16,
+        "near": 24412,
+        "boundsMiss": 0,
+        "bandFast": 8496,
+        "bandMiss": 0,
+        "bandFalsePositive": 26326,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            784
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 12791,
+        "horizontalExterior": 8496,
+        "triangleExterior": 14829,
+        "triangleRuns": 97,
+        "coarseExterior": 5250,
+        "coarseRuns": 42,
+        "triangleMiss": 0,
+        "thinBoxMiss": 246,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 22770,
+        "avoidedDiskTests": 135936,
+        "archivedFull": 944474,
+        "archivedNearProxy": 391743
+      }
+    ],
+    "entry1": [
+      {
+        "samples": 78368,
+        "activeBalls": 3,
+        "near": 9706,
+        "boundsMiss": 0,
+        "bandFast": 32053,
+        "bandMiss": 0,
+        "bandFalsePositive": 36609,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            596
+          ],
+          [
+            2000,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 41546,
+        "horizontalExterior": 6984,
+        "triangleExterior": 30021,
+        "triangleRuns": 19,
+        "coarseExterior": 4079,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 9163,
+        "avoidedDiskTests": 96159,
+        "archivedFull": 1251378,
+        "archivedNearProxy": 156145
+      },
+      {
+        "samples": 74128,
+        "activeBalls": 3,
+        "near": 8577,
+        "boundsMiss": 0,
+        "bandFast": 27268,
+        "bandMiss": 0,
+        "bandFalsePositive": 38283,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            340
+          ],
+          [
+            1780,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 37282,
+        "horizontalExterior": 6957,
+        "triangleExterior": 30195,
+        "triangleRuns": 23,
+        "coarseExterior": 4172,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 8297,
+        "avoidedDiskTests": 81804,
+        "archivedFull": 1183392,
+        "archivedNearProxy": 138456
+      },
+      {
+        "samples": 70656,
+        "activeBalls": 3,
+        "near": 7554,
+        "boundsMiss": 0,
+        "bandFast": 23515,
+        "bandMiss": 0,
+        "bandFalsePositive": 39587,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            72
+          ],
+          [
+            1548,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 33790,
+        "horizontalExterior": 6914,
+        "triangleExterior": 30123,
+        "triangleRuns": 23,
+        "coarseExterior": 4228,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7404,
+        "avoidedDiskTests": 70545,
+        "archivedFull": 1128241,
+        "archivedNearProxy": 121345
+      },
+      {
+        "samples": 67840,
+        "activeBalls": 3,
+        "near": 6460,
+        "boundsMiss": 0,
+        "bandFast": 22896,
+        "bandMiss": 0,
+        "bandFalsePositive": 38484,
+        "axis": "x",
+        "fastRanges": [
+          [
+            1468,
+            2360
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 34132,
+        "horizontalExterior": 6882,
+        "triangleExterior": 30224,
+        "triangleRuns": 23,
+        "coarseExterior": 4360,
+        "coarseRuns": 34,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 6320,
+        "avoidedDiskTests": 68688,
+        "archivedFull": 1083183,
+        "archivedNearProxy": 103961
+      },
+      {
+        "samples": 65546,
+        "activeBalls": 3,
+        "near": 5185,
+        "boundsMiss": 0,
+        "bandFast": 23190,
+        "bandMiss": 0,
+        "bandFalsePositive": 37171,
+        "axis": "x",
+        "fastRanges": [
+          [
+            1436,
+            2360
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 35842,
+        "horizontalExterior": 6866,
+        "triangleExterior": 30460,
+        "triangleRuns": 23,
+        "coarseExterior": 4460,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 5051,
+        "avoidedDiskTests": 69570,
+        "archivedFull": 1046470,
+        "archivedNearProxy": 84172
+      },
+      {
+        "samples": 63702,
+        "activeBalls": 3,
+        "near": 4128,
+        "boundsMiss": 0,
+        "bandFast": 23611,
+        "bandMiss": 0,
+        "bandFalsePositive": 35963,
+        "axis": "x",
+        "fastRanges": [
+          [
+            1408,
+            2360
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 37620,
+        "horizontalExterior": 6856,
+        "triangleExterior": 23370,
+        "triangleRuns": 33,
+        "coarseExterior": 4565,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 3988,
+        "avoidedDiskTests": 70833,
+        "archivedFull": 1016723,
+        "archivedNearProxy": 66694
+      },
+      {
+        "samples": 62214,
+        "activeBalls": 3,
+        "near": 3234,
+        "boundsMiss": 0,
+        "bandFast": 24127,
+        "bandMiss": 0,
+        "bandFalsePositive": 34853,
+        "axis": "x",
+        "fastRanges": [
+          [
+            1380,
+            2360
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 38691,
+        "horizontalExterior": 6842,
+        "triangleExterior": 24090,
+        "triangleRuns": 43,
+        "coarseExterior": 4628,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 3102,
+        "avoidedDiskTests": 72381,
+        "archivedFull": 992985,
+        "archivedNearProxy": 53108
+      },
+      {
+        "samples": 61029,
+        "activeBalls": 3,
+        "near": 2666,
+        "boundsMiss": 0,
+        "bandFast": 24718,
+        "bandMiss": 0,
+        "bandFalsePositive": 33645,
+        "axis": "x",
+        "fastRanges": [
+          [
+            1352,
+            2360
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 39914,
+        "horizontalExterior": 6215,
+        "triangleExterior": 25267,
+        "triangleRuns": 59,
+        "coarseExterior": 4737,
+        "coarseRuns": 38,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 2539,
+        "avoidedDiskTests": 74154,
+        "archivedFull": 974471,
+        "archivedNearProxy": 43953
+      },
+      {
+        "samples": 60155,
+        "activeBalls": 3,
+        "near": 2473,
+        "boundsMiss": 0,
+        "bandFast": 25288,
+        "bandMiss": 0,
+        "bandFalsePositive": 32394,
+        "axis": "x",
+        "fastRanges": [
+          [
+            1328,
+            2360
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 40848,
+        "horizontalExterior": 6177,
+        "triangleExterior": 26004,
+        "triangleRuns": 75,
+        "coarseExterior": 4827,
+        "coarseRuns": 38,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 2342,
+        "avoidedDiskTests": 75864,
+        "archivedFull": 960814,
+        "archivedNearProxy": 40688
+      },
+      {
+        "samples": 59535,
+        "activeBalls": 3,
+        "near": 2341,
+        "boundsMiss": 0,
+        "bandFast": 14717,
+        "bandMiss": 0,
+        "bandFalsePositive": 42477,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            768
+          ],
+          [
+            1072,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 41873,
+        "horizontalExterior": 14717,
+        "triangleExterior": 27609,
+        "triangleRuns": 75,
+        "coarseExterior": 4969,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 2212,
+        "avoidedDiskTests": 44151,
+        "archivedFull": 951405,
+        "archivedNearProxy": 39333
+      },
+      {
+        "samples": 59184,
+        "activeBalls": 3,
+        "near": 2228,
+        "boundsMiss": 0,
+        "bandFast": 14955,
+        "bandMiss": 0,
+        "bandFalsePositive": 42001,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            768
+          ],
+          [
+            1068,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 42599,
+        "horizontalExterior": 14955,
+        "triangleExterior": 28421,
+        "triangleRuns": 103,
+        "coarseExterior": 4936,
+        "coarseRuns": 34,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 2113,
+        "avoidedDiskTests": 44865,
+        "archivedFull": 946041,
+        "archivedNearProxy": 37432
+      },
+      {
+        "samples": 59234,
+        "activeBalls": 3,
+        "near": 2084,
+        "boundsMiss": 0,
+        "bandFast": 27552,
+        "bandMiss": 0,
+        "bandFalsePositive": 29598,
+        "axis": "x",
+        "fastRanges": [
+          [
+            1260,
+            2360
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 43880,
+        "horizontalExterior": 16166,
+        "triangleExterior": 30442,
+        "triangleRuns": 113,
+        "coarseExterior": 5047,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 1965,
+        "avoidedDiskTests": 82656,
+        "archivedFull": 944474,
+        "archivedNearProxy": 34136
+      }
+    ],
+    "rolling0": [
+      {
+        "samples": 78368,
+        "activeBalls": 16,
+        "near": 36086,
+        "boundsMiss": 0,
+        "bandFast": 5245,
+        "bandMiss": 0,
+        "bandFalsePositive": 37037,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            760
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 10506,
+        "horizontalExterior": 5245,
+        "triangleExterior": 15768,
+        "triangleRuns": 61,
+        "coarseExterior": 3511,
+        "coarseRuns": 44,
+        "triangleMiss": 0,
+        "thinBoxMiss": 114,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 34289,
+        "avoidedDiskTests": 83920,
+        "archivedFull": 1251378,
+        "archivedNearProxy": 576974
+      },
+      {
+        "samples": 74128,
+        "activeBalls": 16,
+        "near": 32969,
+        "boundsMiss": 0,
+        "bandFast": 5214,
+        "bandMiss": 0,
+        "bandFalsePositive": 35945,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            760
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 10247,
+        "horizontalExterior": 5214,
+        "triangleExterior": 16413,
+        "triangleRuns": 67,
+        "coarseExterior": 3612,
+        "coarseRuns": 44,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 31121,
+        "avoidedDiskTests": 83424,
+        "archivedFull": 1183392,
+        "archivedNearProxy": 527331
+      },
+      {
+        "samples": 70656,
+        "activeBalls": 16,
+        "near": 29831,
+        "boundsMiss": 0,
+        "bandFast": 5177,
+        "bandMiss": 0,
+        "bandFalsePositive": 35648,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            760
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 10506,
+        "horizontalExterior": 5177,
+        "triangleExterior": 15958,
+        "triangleRuns": 79,
+        "coarseExterior": 3662,
+        "coarseRuns": 44,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 27827,
+        "avoidedDiskTests": 82832,
+        "archivedFull": 1128241,
+        "archivedNearProxy": 477568
+      },
+      {
+        "samples": 67840,
+        "activeBalls": 16,
+        "near": 27226,
+        "boundsMiss": 0,
+        "bandFast": 5146,
+        "bandMiss": 0,
+        "bandFalsePositive": 35468,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            760
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 11155,
+        "horizontalExterior": 5146,
+        "triangleExterior": 15863,
+        "triangleRuns": 77,
+        "coarseExterior": 3737,
+        "coarseRuns": 42,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 25299,
+        "avoidedDiskTests": 82336,
+        "archivedFull": 1083183,
+        "archivedNearProxy": 434904
+      },
+      {
+        "samples": 65546,
+        "activeBalls": 16,
+        "near": 25196,
+        "boundsMiss": 0,
+        "bandFast": 4585,
+        "bandMiss": 0,
+        "bandFalsePositive": 35765,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            756
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 11449,
+        "horizontalExterior": 4585,
+        "triangleExterior": 23633,
+        "triangleRuns": 67,
+        "coarseExterior": 3823,
+        "coarseRuns": 42,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 23386,
+        "avoidedDiskTests": 73360,
+        "archivedFull": 1046470,
+        "archivedNearProxy": 403220
+      },
+      {
+        "samples": 63702,
+        "activeBalls": 16,
+        "near": 23432,
+        "boundsMiss": 0,
+        "bandFast": 4582,
+        "bandMiss": 0,
+        "bandFalsePositive": 35688,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            756
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 11572,
+        "horizontalExterior": 4582,
+        "triangleExterior": 23030,
+        "triangleRuns": 67,
+        "coarseExterior": 3815,
+        "coarseRuns": 42,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 21632,
+        "avoidedDiskTests": 73312,
+        "archivedFull": 1016723,
+        "archivedNearProxy": 374793
+      },
+      {
+        "samples": 62214,
+        "activeBalls": 16,
+        "near": 21753,
+        "boundsMiss": 0,
+        "bandFast": 4054,
+        "bandMiss": 0,
+        "bandFalsePositive": 36407,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            752
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 11932,
+        "horizontalExterior": 4054,
+        "triangleExterior": 20528,
+        "triangleRuns": 89,
+        "coarseExterior": 3845,
+        "coarseRuns": 46,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 19943,
+        "avoidedDiskTests": 64864,
+        "archivedFull": 992985,
+        "archivedNearProxy": 347268
+      },
+      {
+        "samples": 61029,
+        "activeBalls": 16,
+        "near": 20213,
+        "boundsMiss": 0,
+        "bandFast": 1138,
+        "bandMiss": 0,
+        "bandFalsePositive": 39678,
+        "axis": "x",
+        "fastRanges": [
+          [
+            2308,
+            2360
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 12717,
+        "horizontalExterior": 4019,
+        "triangleExterior": 17859,
+        "triangleRuns": 99,
+        "coarseExterior": 513,
+        "coarseRuns": 54,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 18469,
+        "avoidedDiskTests": 18208,
+        "archivedFull": 974471,
+        "archivedNearProxy": 323141
+      },
+      {
+        "samples": 60155,
+        "activeBalls": 16,
+        "near": 18847,
+        "boundsMiss": 0,
+        "bandFast": 3616,
+        "bandMiss": 0,
+        "bandFalsePositive": 37692,
+        "axis": "x",
+        "fastRanges": [
+          [
+            2196,
+            2360
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 14791,
+        "horizontalExterior": 3480,
+        "triangleExterior": 17169,
+        "triangleRuns": 111,
+        "coarseExterior": 565,
+        "coarseRuns": 56,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 17260,
+        "avoidedDiskTests": 57856,
+        "archivedFull": 960814,
+        "archivedNearProxy": 301940
+      },
+      {
+        "samples": 59535,
+        "activeBalls": 16,
+        "near": 17634,
+        "boundsMiss": 0,
+        "bandFast": 6346,
+        "bandMiss": 0,
+        "bandFalsePositive": 35555,
+        "axis": "x",
+        "fastRanges": [
+          [
+            2080,
+            2360
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 16691,
+        "horizontalExterior": 3460,
+        "triangleExterior": 17022,
+        "triangleRuns": 117,
+        "coarseExterior": 660,
+        "coarseRuns": 56,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 16215,
+        "avoidedDiskTests": 101536,
+        "archivedFull": 951405,
+        "archivedNearProxy": 282487
+      },
+      {
+        "samples": 59184,
+        "activeBalls": 16,
+        "near": 16672,
+        "boundsMiss": 0,
+        "bandFast": 9369,
+        "bandMiss": 0,
+        "bandFalsePositive": 33143,
+        "axis": "x",
+        "fastRanges": [
+          [
+            1960,
+            2360
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 18558,
+        "horizontalExterior": 2994,
+        "triangleExterior": 17034,
+        "triangleRuns": 123,
+        "coarseExterior": 703,
+        "coarseRuns": 56,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 15369,
+        "avoidedDiskTests": 149904,
+        "archivedFull": 946041,
+        "archivedNearProxy": 267481
+      },
+      {
+        "samples": 59234,
+        "activeBalls": 16,
+        "near": 16073,
+        "boundsMiss": 0,
+        "bandFast": 11754,
+        "bandMiss": 0,
+        "bandFalsePositive": 31407,
+        "axis": "x",
+        "fastRanges": [
+          [
+            1872,
+            2360
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 20027,
+        "horizontalExterior": 2993,
+        "triangleExterior": 17281,
+        "triangleRuns": 123,
+        "coarseExterior": 792,
+        "coarseRuns": 56,
+        "triangleMiss": 0,
+        "thinBoxMiss": 20,
+        "thinBandMiss": 14,
+        "ballRadiusMiss": 14858,
+        "avoidedDiskTests": 188064,
+        "archivedFull": 944474,
+        "archivedNearProxy": 256968
+      }
+    ],
+    "rolling1": [
+      {
+        "samples": 78368,
+        "activeBalls": 5,
+        "near": 4676,
+        "boundsMiss": 0,
+        "bandFast": 24287,
+        "bandMiss": 0,
+        "bandFalsePositive": 49405,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            752
+          ],
+          [
+            1120,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 44453,
+        "horizontalExterior": 24287,
+        "triangleExterior": 30249,
+        "triangleRuns": 141,
+        "coarseExterior": 3505,
+        "coarseRuns": 44,
+        "triangleMiss": 0,
+        "thinBoxMiss": 103,
+        "thinBandMiss": 47,
+        "ballRadiusMiss": 4432,
+        "avoidedDiskTests": 121435,
+        "archivedFull": 1251378,
+        "archivedNearProxy": 76265
+      },
+      {
+        "samples": 74128,
+        "activeBalls": 5,
+        "near": 4749,
+        "boundsMiss": 0,
+        "bandFast": 19451,
+        "bandMiss": 0,
+        "bandFalsePositive": 49928,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            752
+          ],
+          [
+            1124,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 40697,
+        "horizontalExterior": 19451,
+        "triangleExterior": 24574,
+        "triangleRuns": 157,
+        "coarseExterior": 549,
+        "coarseRuns": 52,
+        "triangleMiss": 0,
+        "thinBoxMiss": 106,
+        "thinBandMiss": 44,
+        "ballRadiusMiss": 4499,
+        "avoidedDiskTests": 97255,
+        "archivedFull": 1183392,
+        "archivedNearProxy": 77434
+      },
+      {
+        "samples": 70656,
+        "activeBalls": 5,
+        "near": 4726,
+        "boundsMiss": 0,
+        "bandFast": 15406,
+        "bandMiss": 0,
+        "bandFalsePositive": 50524,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            752
+          ],
+          [
+            1128,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 38505,
+        "horizontalExterior": 15406,
+        "triangleExterior": 22517,
+        "triangleRuns": 143,
+        "coarseExterior": 570,
+        "coarseRuns": 54,
+        "triangleMiss": 0,
+        "thinBoxMiss": 106,
+        "thinBandMiss": 28,
+        "ballRadiusMiss": 4475,
+        "avoidedDiskTests": 77030,
+        "archivedFull": 1128241,
+        "archivedNearProxy": 76742
+      },
+      {
+        "samples": 67840,
+        "activeBalls": 5,
+        "near": 4615,
+        "boundsMiss": 0,
+        "bandFast": 12022,
+        "bandMiss": 0,
+        "bandFalsePositive": 51203,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            752
+          ],
+          [
+            1132,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 36865,
+        "horizontalExterior": 12022,
+        "triangleExterior": 20582,
+        "triangleRuns": 137,
+        "coarseExterior": 554,
+        "coarseRuns": 54,
+        "triangleMiss": 0,
+        "thinBoxMiss": 57,
+        "thinBandMiss": 20,
+        "ballRadiusMiss": 4367,
+        "avoidedDiskTests": 60110,
+        "archivedFull": 1083183,
+        "archivedNearProxy": 75202
+      },
+      {
+        "samples": 65546,
+        "activeBalls": 5,
+        "near": 4494,
+        "boundsMiss": 0,
+        "bandFast": 8812,
+        "bandMiss": 0,
+        "bandFalsePositive": 52240,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            748
+          ],
+          [
+            1136,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 35589,
+        "horizontalExterior": 8812,
+        "triangleExterior": 18903,
+        "triangleRuns": 137,
+        "coarseExterior": 551,
+        "coarseRuns": 54,
+        "triangleMiss": 0,
+        "thinBoxMiss": 21,
+        "thinBandMiss": 12,
+        "ballRadiusMiss": 4264,
+        "avoidedDiskTests": 44060,
+        "archivedFull": 1046470,
+        "archivedNearProxy": 73465
+      },
+      {
+        "samples": 63702,
+        "activeBalls": 5,
+        "near": 4408,
+        "boundsMiss": 0,
+        "bandFast": 7130,
+        "bandMiss": 0,
+        "bandFalsePositive": 52164,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            748
+          ],
+          [
+            1136,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 35226,
+        "horizontalExterior": 7130,
+        "triangleExterior": 18073,
+        "triangleRuns": 131,
+        "coarseExterior": 512,
+        "coarseRuns": 54,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 4174,
+        "avoidedDiskTests": 35650,
+        "archivedFull": 1016723,
+        "archivedNearProxy": 71881
+      },
+      {
+        "samples": 62214,
+        "activeBalls": 5,
+        "near": 4341,
+        "boundsMiss": 0,
+        "bandFast": 5446,
+        "bandMiss": 0,
+        "bandFalsePositive": 52427,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            748
+          ],
+          [
+            1140,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 34919,
+        "horizontalExterior": 5446,
+        "triangleExterior": 17860,
+        "triangleRuns": 127,
+        "coarseExterior": 619,
+        "coarseRuns": 52,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 4100,
+        "avoidedDiskTests": 27230,
+        "archivedFull": 992985,
+        "archivedNearProxy": 70656
+      },
+      {
+        "samples": 61029,
+        "activeBalls": 5,
+        "near": 4250,
+        "boundsMiss": 0,
+        "bandFast": 4498,
+        "bandMiss": 0,
+        "bandFalsePositive": 52281,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            748
+          ],
+          [
+            1140,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 34880,
+        "horizontalExterior": 4498,
+        "triangleExterior": 17503,
+        "triangleRuns": 141,
+        "coarseExterior": 709,
+        "coarseRuns": 52,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 4035,
+        "avoidedDiskTests": 22490,
+        "archivedFull": 974471,
+        "archivedNearProxy": 69502
+      },
+      {
+        "samples": 60155,
+        "activeBalls": 5,
+        "near": 4184,
+        "boundsMiss": 0,
+        "bandFast": 3356,
+        "bandMiss": 0,
+        "bandFalsePositive": 52615,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            744
+          ],
+          [
+            1140,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 35344,
+        "horizontalExterior": 3356,
+        "triangleExterior": 16822,
+        "triangleRuns": 141,
+        "coarseExterior": 754,
+        "coarseRuns": 50,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 3974,
+        "avoidedDiskTests": 16780,
+        "archivedFull": 960814,
+        "archivedNearProxy": 68576
+      },
+      {
+        "samples": 59535,
+        "activeBalls": 5,
+        "near": 4117,
+        "boundsMiss": 0,
+        "bandFast": 3016,
+        "bandMiss": 0,
+        "bandFalsePositive": 52402,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            744
+          ],
+          [
+            1140,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 36158,
+        "horizontalExterior": 3016,
+        "triangleExterior": 16873,
+        "triangleRuns": 135,
+        "coarseExterior": 868,
+        "coarseRuns": 52,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 3901,
+        "avoidedDiskTests": 15080,
+        "archivedFull": 951405,
+        "archivedNearProxy": 67699
+      },
+      {
+        "samples": 59184,
+        "activeBalls": 5,
+        "near": 4147,
+        "boundsMiss": 0,
+        "bandFast": 20094,
+        "bandMiss": 0,
+        "bandFalsePositive": 34943,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            32
+          ],
+          [
+            1564,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 36238,
+        "horizontalExterior": 2994,
+        "triangleExterior": 16646,
+        "triangleRuns": 179,
+        "coarseExterior": 666,
+        "coarseRuns": 52,
+        "triangleMiss": 0,
+        "thinBoxMiss": 70,
+        "thinBandMiss": 50,
+        "ballRadiusMiss": 3938,
+        "avoidedDiskTests": 100470,
+        "archivedFull": 946041,
+        "archivedNearProxy": 68218
+      },
+      {
+        "samples": 59234,
+        "activeBalls": 5,
+        "near": 4175,
+        "boundsMiss": 0,
+        "bandFast": 22242,
+        "bandMiss": 0,
+        "bandFalsePositive": 32817,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            32
+          ],
+          [
+            1492,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 36301,
+        "horizontalExterior": 2560,
+        "triangleExterior": 16881,
+        "triangleRuns": 155,
+        "coarseExterior": 714,
+        "coarseRuns": 50,
+        "triangleMiss": 0,
+        "thinBoxMiss": 124,
+        "thinBandMiss": 84,
+        "ballRadiusMiss": 3989,
+        "avoidedDiskTests": 111210,
+        "archivedFull": 944474,
+        "archivedNearProxy": 67754
+      }
+    ],
+    "window0": [
+      {
+        "samples": 78368,
+        "activeBalls": 8,
+        "near": 6824,
+        "boundsMiss": 0,
+        "bandFast": 19524,
+        "bandMiss": 0,
+        "bandFalsePositive": 52020,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            776
+          ],
+          [
+            1176,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 50501,
+        "horizontalExterior": 19524,
+        "triangleExterior": 39372,
+        "triangleRuns": 13,
+        "coarseExterior": 17382,
+        "coarseRuns": 34,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 6185,
+        "avoidedDiskTests": 156192,
+        "archivedFull": 1251378,
+        "archivedNearProxy": 111358
+      },
+      {
+        "samples": 74128,
+        "activeBalls": 8,
+        "near": 7232,
+        "boundsMiss": 0,
+        "bandFast": 13632,
+        "bandMiss": 0,
+        "bandFalsePositive": 53264,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            772
+          ],
+          [
+            1188,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 44600,
+        "horizontalExterior": 13632,
+        "triangleExterior": 34963,
+        "triangleRuns": 11,
+        "coarseExterior": 13123,
+        "coarseRuns": 34,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 6593,
+        "avoidedDiskTests": 109056,
+        "archivedFull": 1183392,
+        "archivedNearProxy": 117606
+      },
+      {
+        "samples": 70656,
+        "activeBalls": 8,
+        "near": 7667,
+        "boundsMiss": 0,
+        "bandFast": 9854,
+        "bandMiss": 0,
+        "bandFalsePositive": 53135,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            772
+          ],
+          [
+            1200,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 39454,
+        "horizontalExterior": 9854,
+        "triangleExterior": 30649,
+        "triangleRuns": 23,
+        "coarseExterior": 10338,
+        "coarseRuns": 40,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7039,
+        "avoidedDiskTests": 78832,
+        "archivedFull": 1128241,
+        "archivedNearProxy": 124308
+      },
+      {
+        "samples": 67840,
+        "activeBalls": 8,
+        "near": 8070,
+        "boundsMiss": 0,
+        "bandFast": 7572,
+        "bandMiss": 0,
+        "bandFalsePositive": 52198,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            772
+          ],
+          [
+            1212,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 35181,
+        "horizontalExterior": 7572,
+        "triangleExterior": 27695,
+        "triangleRuns": 47,
+        "coarseExterior": 8294,
+        "coarseRuns": 40,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7390,
+        "avoidedDiskTests": 60576,
+        "archivedFull": 1083183,
+        "archivedNearProxy": 131284
+      },
+      {
+        "samples": 65546,
+        "activeBalls": 8,
+        "near": 8567,
+        "boundsMiss": 0,
+        "bandFast": 6281,
+        "bandMiss": 0,
+        "bandFalsePositive": 50698,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            768
+          ],
+          [
+            1224,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 31756,
+        "horizontalExterior": 6281,
+        "triangleExterior": 25420,
+        "triangleRuns": 53,
+        "coarseExterior": 6661,
+        "coarseRuns": 38,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7845,
+        "avoidedDiskTests": 50248,
+        "archivedFull": 1046470,
+        "archivedNearProxy": 138663
+      },
+      {
+        "samples": 63702,
+        "activeBalls": 8,
+        "near": 9288,
+        "boundsMiss": 0,
+        "bandFast": 6856,
+        "bandMiss": 0,
+        "bandFalsePositive": 47558,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            772
+          ],
+          [
+            1240,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 28421,
+        "horizontalExterior": 6856,
+        "triangleExterior": 24150,
+        "triangleRuns": 49,
+        "coarseExterior": 5885,
+        "coarseRuns": 38,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 8528,
+        "avoidedDiskTests": 54848,
+        "archivedFull": 1016723,
+        "archivedNearProxy": 150444
+      },
+      {
+        "samples": 62214,
+        "activeBalls": 8,
+        "near": 10089,
+        "boundsMiss": 0,
+        "bandFast": 6842,
+        "bandMiss": 0,
+        "bandFalsePositive": 45283,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            772
+          ],
+          [
+            1252,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 25651,
+        "horizontalExterior": 6842,
+        "triangleExterior": 23395,
+        "triangleRuns": 29,
+        "coarseExterior": 5490,
+        "coarseRuns": 40,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 9284,
+        "avoidedDiskTests": 54736,
+        "archivedFull": 992985,
+        "archivedNearProxy": 163179
+      },
+      {
+        "samples": 61029,
+        "activeBalls": 8,
+        "near": 10892,
+        "boundsMiss": 0,
+        "bandFast": 6795,
+        "bandMiss": 0,
+        "bandFalsePositive": 43342,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            772
+          ],
+          [
+            1268,
+            1640
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 22994,
+        "horizontalExterior": 6795,
+        "triangleExterior": 23440,
+        "triangleRuns": 13,
+        "coarseExterior": 5334,
+        "coarseRuns": 40,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 9999,
+        "avoidedDiskTests": 54360,
+        "archivedFull": 974471,
+        "archivedNearProxy": 175749
+      },
+      {
+        "samples": 60155,
+        "activeBalls": 8,
+        "near": 11690,
+        "boundsMiss": 0,
+        "bandFast": 12369,
+        "bandMiss": 0,
+        "bandFalsePositive": 36096,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            484
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 20641,
+        "horizontalExterior": 6767,
+        "triangleExterior": 23044,
+        "triangleRuns": 13,
+        "coarseExterior": 5222,
+        "coarseRuns": 34,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 10810,
+        "avoidedDiskTests": 98952,
+        "archivedFull": 960814,
+        "archivedNearProxy": 188466
+      },
+      {
+        "samples": 59535,
+        "activeBalls": 8,
+        "near": 12311,
+        "boundsMiss": 0,
+        "bandFast": 10212,
+        "bandMiss": 0,
+        "bandFalsePositive": 37012,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            412
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 18426,
+        "horizontalExterior": 6728,
+        "triangleExterior": 22773,
+        "triangleRuns": 13,
+        "coarseExterior": 5228,
+        "coarseRuns": 34,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 11417,
+        "avoidedDiskTests": 81696,
+        "archivedFull": 951405,
+        "archivedNearProxy": 198411
+      },
+      {
+        "samples": 59184,
+        "activeBalls": 8,
+        "near": 12805,
+        "boundsMiss": 0,
+        "bandFast": 8107,
+        "bandMiss": 0,
+        "bandFalsePositive": 38272,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            340
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 16990,
+        "horizontalExterior": 6717,
+        "triangleExterior": 23162,
+        "triangleRuns": 7,
+        "coarseExterior": 5926,
+        "coarseRuns": 32,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 11898,
+        "avoidedDiskTests": 64856,
+        "archivedFull": 946041,
+        "archivedNearProxy": 206528
+      },
+      {
+        "samples": 59234,
+        "activeBalls": 8,
+        "near": 13334,
+        "boundsMiss": 0,
+        "bandFast": 6439,
+        "bandMiss": 0,
+        "bandFalsePositive": 39461,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            276
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 15829,
+        "horizontalExterior": 6726,
+        "triangleExterior": 23241,
+        "triangleRuns": 7,
+        "coarseExterior": 6039,
+        "coarseRuns": 32,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 12428,
+        "avoidedDiskTests": 51512,
+        "archivedFull": 944474,
+        "archivedNearProxy": 213465
+      }
+    ],
+    "window1": [
+      {
+        "samples": 78368,
+        "activeBalls": 4,
+        "near": 9930,
+        "boundsMiss": 0,
+        "bandFast": 34368,
+        "bandMiss": 0,
+        "bandFalsePositive": 34070,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            920
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 50763,
+        "horizontalExterior": 24598,
+        "triangleExterior": 42711,
+        "triangleRuns": 65,
+        "coarseExterior": 17841,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 9560,
+        "avoidedDiskTests": 137472,
+        "archivedFull": 1251378,
+        "archivedNearProxy": 159349
+      },
+      {
+        "samples": 74128,
+        "activeBalls": 4,
+        "near": 11369,
+        "boundsMiss": 0,
+        "bandFast": 20169,
+        "bandMiss": 0,
+        "bandFalsePositive": 42590,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            568
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 42646,
+        "horizontalExterior": 26351,
+        "triangleExterior": 37727,
+        "triangleRuns": 71,
+        "coarseExterior": 13600,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 11304,
+        "avoidedDiskTests": 80676,
+        "archivedFull": 1183392,
+        "archivedNearProxy": 181297
+      },
+      {
+        "samples": 70656,
+        "activeBalls": 4,
+        "near": 10246,
+        "boundsMiss": 0,
+        "bandFast": 28076,
+        "bandMiss": 0,
+        "bandFalsePositive": 32334,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            916
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 34727,
+        "horizontalExterior": 28076,
+        "triangleExterior": 34522,
+        "triangleRuns": 77,
+        "coarseExterior": 4228,
+        "coarseRuns": 38,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 10246,
+        "avoidedDiskTests": 112304,
+        "archivedFull": 1128241,
+        "archivedNearProxy": 163339
+      },
+      {
+        "samples": 67840,
+        "activeBalls": 4,
+        "near": 8290,
+        "boundsMiss": 0,
+        "bandFast": 25694,
+        "bandMiss": 0,
+        "bandFalsePositive": 33856,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            900
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 30764,
+        "horizontalExterior": 25694,
+        "triangleExterior": 28889,
+        "triangleRuns": 81,
+        "coarseExterior": 4360,
+        "coarseRuns": 38,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 8290,
+        "avoidedDiskTests": 102776,
+        "archivedFull": 1083183,
+        "archivedNearProxy": 131821
+      },
+      {
+        "samples": 65546,
+        "activeBalls": 4,
+        "near": 6629,
+        "boundsMiss": 0,
+        "bandFast": 25089,
+        "bandMiss": 0,
+        "bandFalsePositive": 33828,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            896
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 30212,
+        "horizontalExterior": 25089,
+        "triangleExterior": 28872,
+        "triangleRuns": 79,
+        "coarseExterior": 4460,
+        "coarseRuns": 38,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 6629,
+        "avoidedDiskTests": 100356,
+        "archivedFull": 1046470,
+        "archivedNearProxy": 106192
+      },
+      {
+        "samples": 63702,
+        "activeBalls": 4,
+        "near": 7148,
+        "boundsMiss": 0,
+        "bandFast": 23910,
+        "bandMiss": 0,
+        "bandFalsePositive": 32644,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            888
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 29811,
+        "horizontalExterior": 23910,
+        "triangleExterior": 28890,
+        "triangleRuns": 71,
+        "coarseExterior": 4565,
+        "coarseRuns": 38,
+        "triangleMiss": 0,
+        "thinBoxMiss": 20,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7148,
+        "avoidedDiskTests": 95640,
+        "archivedFull": 1016723,
+        "archivedNearProxy": 114210
+      },
+      {
+        "samples": 62214,
+        "activeBalls": 4,
+        "near": 8730,
+        "boundsMiss": 0,
+        "bandFast": 23306,
+        "bandMiss": 0,
+        "bandFalsePositive": 30178,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            884
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 29253,
+        "horizontalExterior": 23306,
+        "triangleExterior": 28903,
+        "triangleRuns": 71,
+        "coarseExterior": 4628,
+        "coarseRuns": 38,
+        "triangleMiss": 0,
+        "thinBoxMiss": 269,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 8730,
+        "avoidedDiskTests": 93224,
+        "archivedFull": 992985,
+        "archivedNearProxy": 138615
+      },
+      {
+        "samples": 61029,
+        "activeBalls": 4,
+        "near": 8307,
+        "boundsMiss": 0,
+        "bandFast": 22681,
+        "bandMiss": 0,
+        "bandFalsePositive": 30041,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            880
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 29644,
+        "horizontalExterior": 22681,
+        "triangleExterior": 28932,
+        "triangleRuns": 73,
+        "coarseExterior": 4737,
+        "coarseRuns": 38,
+        "triangleMiss": 0,
+        "thinBoxMiss": 791,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 8243,
+        "avoidedDiskTests": 90724,
+        "archivedFull": 974471,
+        "archivedNearProxy": 132114
+      },
+      {
+        "samples": 60155,
+        "activeBalls": 4,
+        "near": 7235,
+        "boundsMiss": 0,
+        "bandFast": 22078,
+        "bandMiss": 0,
+        "bandFalsePositive": 30842,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            876
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 30272,
+        "horizontalExterior": 22078,
+        "triangleExterior": 29024,
+        "triangleRuns": 75,
+        "coarseExterior": 4827,
+        "coarseRuns": 38,
+        "triangleMiss": 0,
+        "thinBoxMiss": 1155,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7004,
+        "avoidedDiskTests": 88312,
+        "archivedFull": 960814,
+        "archivedNearProxy": 115048
+      },
+      {
+        "samples": 59535,
+        "activeBalls": 4,
+        "near": 5839,
+        "boundsMiss": 0,
+        "bandFast": 21456,
+        "bandMiss": 0,
+        "bandFalsePositive": 32240,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            872
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 30307,
+        "horizontalExterior": 21456,
+        "triangleExterior": 30895,
+        "triangleRuns": 65,
+        "coarseExterior": 4969,
+        "coarseRuns": 42,
+        "triangleMiss": 0,
+        "thinBoxMiss": 586,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 5517,
+        "avoidedDiskTests": 85824,
+        "archivedFull": 951405,
+        "archivedNearProxy": 93623
+      },
+      {
+        "samples": 59184,
+        "activeBalls": 4,
+        "near": 5220,
+        "boundsMiss": 0,
+        "bandFast": 20266,
+        "bandMiss": 0,
+        "bandFalsePositive": 33698,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            864
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 32122,
+        "horizontalExterior": 20266,
+        "triangleExterior": 31693,
+        "triangleRuns": 53,
+        "coarseExterior": 5135,
+        "coarseRuns": 40,
+        "triangleMiss": 0,
+        "thinBoxMiss": 108,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 4904,
+        "avoidedDiskTests": 81064,
+        "archivedFull": 946041,
+        "archivedNearProxy": 84247
+      },
+      {
+        "samples": 59234,
+        "activeBalls": 4,
+        "near": 5774,
+        "boundsMiss": 0,
+        "bandFast": 19704,
+        "bandMiss": 0,
+        "bandFalsePositive": 33756,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            860
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 34005,
+        "horizontalExterior": 19704,
+        "triangleExterior": 32251,
+        "triangleRuns": 63,
+        "coarseExterior": 5047,
+        "coarseRuns": 42,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 5486,
+        "avoidedDiskTests": 78816,
+        "archivedFull": 944474,
+        "archivedNearProxy": 91586
+      }
+    ],
+    "sight0": [
+      {
+        "samples": 78368,
+        "activeBalls": 4,
+        "near": 10436,
+        "boundsMiss": 0,
+        "bandFast": 37425,
+        "bandMiss": 0,
+        "bandFalsePositive": 30507,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            808
+          ],
+          [
+            2088,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 47579,
+        "horizontalExterior": 18108,
+        "triangleExterior": 54839,
+        "triangleRuns": 7,
+        "coarseExterior": 20478,
+        "coarseRuns": 22,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 9380,
+        "avoidedDiskTests": 149700,
+        "archivedFull": 1251378,
+        "archivedNearProxy": 168838
+      },
+      {
+        "samples": 74128,
+        "activeBalls": 4,
+        "near": 10385,
+        "boundsMiss": 0,
+        "bandFast": 34874,
+        "bandMiss": 0,
+        "bandFalsePositive": 28869,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            736
+          ],
+          [
+            2004,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 45216,
+        "horizontalExterior": 18091,
+        "triangleExterior": 51069,
+        "triangleRuns": 7,
+        "coarseExterior": 16147,
+        "coarseRuns": 22,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 9323,
+        "avoidedDiskTests": 139496,
+        "archivedFull": 1183392,
+        "archivedNearProxy": 167671
+      },
+      {
+        "samples": 70656,
+        "activeBalls": 4,
+        "near": 10305,
+        "boundsMiss": 0,
+        "bandFast": 32906,
+        "bandMiss": 0,
+        "bandFalsePositive": 27445,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            664
+          ],
+          [
+            1920,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 43323,
+        "horizontalExterior": 18046,
+        "triangleExterior": 48285,
+        "triangleRuns": 7,
+        "coarseExterior": 13271,
+        "coarseRuns": 22,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 9258,
+        "avoidedDiskTests": 131624,
+        "archivedFull": 1128241,
+        "archivedNearProxy": 166390
+      },
+      {
+        "samples": 67840,
+        "activeBalls": 4,
+        "near": 10195,
+        "boundsMiss": 0,
+        "bandFast": 31411,
+        "bandMiss": 0,
+        "bandFalsePositive": 26234,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            596
+          ],
+          [
+            1840,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 41813,
+        "horizontalExterior": 18024,
+        "triangleExterior": 46349,
+        "triangleRuns": 7,
+        "coarseExterior": 11180,
+        "coarseRuns": 22,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 9176,
+        "avoidedDiskTests": 125644,
+        "archivedFull": 1083183,
+        "archivedNearProxy": 164286
+      },
+      {
+        "samples": 65546,
+        "activeBalls": 4,
+        "near": 9908,
+        "boundsMiss": 0,
+        "bandFast": 30272,
+        "bandMiss": 0,
+        "bandFalsePositive": 25366,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            524
+          ],
+          [
+            1756,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 40447,
+        "horizontalExterior": 17419,
+        "triangleExterior": 44937,
+        "triangleRuns": 7,
+        "coarseExterior": 9460,
+        "coarseRuns": 22,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 8893,
+        "avoidedDiskTests": 121088,
+        "archivedFull": 1046470,
+        "archivedNearProxy": 159470
+      },
+      {
+        "samples": 63702,
+        "activeBalls": 4,
+        "near": 9589,
+        "boundsMiss": 0,
+        "bandFast": 29133,
+        "bandMiss": 0,
+        "bandFalsePositive": 24980,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            444
+          ],
+          [
+            1676,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 39368,
+        "horizontalExterior": 17420,
+        "triangleExterior": 44501,
+        "triangleRuns": 7,
+        "coarseExterior": 8636,
+        "coarseRuns": 22,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 8574,
+        "avoidedDiskTests": 116532,
+        "archivedFull": 1016723,
+        "archivedNearProxy": 154450
+      },
+      {
+        "samples": 62214,
+        "activeBalls": 4,
+        "near": 9285,
+        "boundsMiss": 0,
+        "bandFast": 28441,
+        "bandMiss": 0,
+        "bandFalsePositive": 24488,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            368
+          ],
+          [
+            1596,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 38600,
+        "horizontalExterior": 17406,
+        "triangleExterior": 44572,
+        "triangleRuns": 7,
+        "coarseExterior": 8184,
+        "coarseRuns": 22,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 8275,
+        "avoidedDiskTests": 113764,
+        "archivedFull": 992985,
+        "archivedNearProxy": 149671
+      },
+      {
+        "samples": 61029,
+        "activeBalls": 4,
+        "near": 8996,
+        "boundsMiss": 0,
+        "bandFast": 27946,
+        "bandMiss": 0,
+        "bandFalsePositive": 24087,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            292
+          ],
+          [
+            1516,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 37996,
+        "horizontalExterior": 17371,
+        "triangleExterior": 44893,
+        "triangleRuns": 7,
+        "coarseExterior": 8391,
+        "coarseRuns": 22,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 8014,
+        "avoidedDiskTests": 111784,
+        "archivedFull": 974471,
+        "archivedNearProxy": 144983
+      },
+      {
+        "samples": 60155,
+        "activeBalls": 4,
+        "near": 8756,
+        "boundsMiss": 0,
+        "bandFast": 27704,
+        "bandMiss": 0,
+        "bandFalsePositive": 23695,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            216
+          ],
+          [
+            1440,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 37603,
+        "horizontalExterior": 17358,
+        "triangleExterior": 45403,
+        "triangleRuns": 7,
+        "coarseExterior": 8995,
+        "coarseRuns": 22,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7784,
+        "avoidedDiskTests": 110816,
+        "archivedFull": 960814,
+        "archivedNearProxy": 140994
+      },
+      {
+        "samples": 59535,
+        "activeBalls": 4,
+        "near": 8529,
+        "boundsMiss": 0,
+        "bandFast": 27812,
+        "bandMiss": 0,
+        "bandFalsePositive": 23194,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            144
+          ],
+          [
+            1364,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 37448,
+        "horizontalExterior": 17326,
+        "triangleExterior": 46021,
+        "triangleRuns": 7,
+        "coarseExterior": 9696,
+        "coarseRuns": 22,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7570,
+        "avoidedDiskTests": 111248,
+        "archivedFull": 951405,
+        "archivedNearProxy": 137299
+      },
+      {
+        "samples": 59184,
+        "activeBalls": 4,
+        "near": 8314,
+        "boundsMiss": 0,
+        "bandFast": 28164,
+        "bandMiss": 0,
+        "bandFalsePositive": 22706,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            72
+          ],
+          [
+            1288,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 37505,
+        "horizontalExterior": 17316,
+        "triangleExterior": 39938,
+        "triangleRuns": 11,
+        "coarseExterior": 5926,
+        "coarseRuns": 32,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7384,
+        "avoidedDiskTests": 112656,
+        "archivedFull": 946041,
+        "archivedNearProxy": 134449
+      },
+      {
+        "samples": 59234,
+        "activeBalls": 4,
+        "near": 8066,
+        "boundsMiss": 0,
+        "bandFast": 28786,
+        "bandMiss": 0,
+        "bandFalsePositive": 22382,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            4
+          ],
+          [
+            1216,
+            2360
+          ]
+        ],
+        "draws": 3,
+        "allBoxExterior": 37522,
+        "horizontalExterior": 16754,
+        "triangleExterior": 36495,
+        "triangleRuns": 11,
+        "coarseExterior": 6039,
+        "coarseRuns": 32,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7125,
+        "avoidedDiskTests": 115144,
+        "archivedFull": 944474,
+        "archivedNearProxy": 131464
+      }
+    ],
+    "sight1": [
+      {
+        "samples": 78368,
+        "activeBalls": 6,
+        "near": 7324,
+        "boundsMiss": 0,
+        "bandFast": 40651,
+        "bandMiss": 0,
+        "bandFalsePositive": 30393,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            1100
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 55136,
+        "horizontalExterior": 27548,
+        "triangleExterior": 45217,
+        "triangleRuns": 37,
+        "coarseExterior": 20439,
+        "coarseRuns": 24,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7324,
+        "avoidedDiskTests": 243906,
+        "archivedFull": 1251378,
+        "archivedNearProxy": 117918
+      },
+      {
+        "samples": 74128,
+        "activeBalls": 6,
+        "near": 7665,
+        "boundsMiss": 0,
+        "bandFast": 33238,
+        "bandMiss": 0,
+        "bandFalsePositive": 33225,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            952
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 49655,
+        "horizontalExterior": 27531,
+        "triangleExterior": 40814,
+        "triangleRuns": 37,
+        "coarseExterior": 16112,
+        "coarseRuns": 24,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7665,
+        "avoidedDiskTests": 199428,
+        "archivedFull": 1183392,
+        "archivedNearProxy": 122684
+      },
+      {
+        "samples": 70656,
+        "activeBalls": 6,
+        "near": 7817,
+        "boundsMiss": 0,
+        "bandFast": 26501,
+        "bandMiss": 0,
+        "bandFalsePositive": 36338,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            800
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 44882,
+        "horizontalExterior": 27486,
+        "triangleExterior": 38347,
+        "triangleRuns": 37,
+        "coarseExterior": 13230,
+        "coarseRuns": 24,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7817,
+        "avoidedDiskTests": 159006,
+        "archivedFull": 1128241,
+        "archivedNearProxy": 125189
+      },
+      {
+        "samples": 67840,
+        "activeBalls": 6,
+        "near": 7994,
+        "boundsMiss": 0,
+        "bandFast": 20407,
+        "bandMiss": 0,
+        "bandFalsePositive": 39439,
+        "axis": "x",
+        "fastRanges": [
+          [
+            0,
+            648
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 41042,
+        "horizontalExterior": 28054,
+        "triangleExterior": 33795,
+        "triangleRuns": 45,
+        "coarseExterior": 8788,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7994,
+        "avoidedDiskTests": 122442,
+        "archivedFull": 1083183,
+        "archivedNearProxy": 127504
+      },
+      {
+        "samples": 65546,
+        "activeBalls": 6,
+        "near": 8195,
+        "boundsMiss": 0,
+        "bandFast": 28039,
+        "bandMiss": 0,
+        "bandFalsePositive": 29312,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            916
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 37353,
+        "horizontalExterior": 28039,
+        "triangleExterior": 30655,
+        "triangleRuns": 45,
+        "coarseExterior": 7158,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 8195,
+        "avoidedDiskTests": 168234,
+        "archivedFull": 1046470,
+        "archivedNearProxy": 130292
+      },
+      {
+        "samples": 63702,
+        "activeBalls": 6,
+        "near": 8391,
+        "boundsMiss": 0,
+        "bandFast": 28040,
+        "bandMiss": 0,
+        "bandFalsePositive": 27271,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            916
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 33670,
+        "horizontalExterior": 28040,
+        "triangleExterior": 29840,
+        "triangleRuns": 59,
+        "coarseExterior": 6388,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 8391,
+        "avoidedDiskTests": 168240,
+        "archivedFull": 1016723,
+        "archivedNearProxy": 133521
+      },
+      {
+        "samples": 62214,
+        "activeBalls": 6,
+        "near": 8648,
+        "boundsMiss": 0,
+        "bandFast": 28026,
+        "bandMiss": 0,
+        "bandFalsePositive": 25540,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            916
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 30640,
+        "horizontalExterior": 28026,
+        "triangleExterior": 29453,
+        "triangleRuns": 65,
+        "coarseExterior": 6022,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 179,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 8648,
+        "avoidedDiskTests": 168156,
+        "archivedFull": 992985,
+        "archivedNearProxy": 137297
+      },
+      {
+        "samples": 61029,
+        "activeBalls": 6,
+        "near": 8622,
+        "boundsMiss": 0,
+        "bandFast": 27991,
+        "bandMiss": 0,
+        "bandFalsePositive": 24416,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            916
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 29453,
+        "horizontalExterior": 27991,
+        "triangleExterior": 29256,
+        "triangleRuns": 63,
+        "coarseExterior": 5871,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 300,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 8622,
+        "avoidedDiskTests": 167946,
+        "archivedFull": 974471,
+        "archivedNearProxy": 136564
+      },
+      {
+        "samples": 60155,
+        "activeBalls": 6,
+        "near": 7791,
+        "boundsMiss": 0,
+        "bandFast": 27978,
+        "bandMiss": 0,
+        "bandFalsePositive": 24386,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            916
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 31398,
+        "horizontalExterior": 27978,
+        "triangleExterior": 29100,
+        "triangleRuns": 65,
+        "coarseExterior": 5799,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 191,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 7791,
+        "avoidedDiskTests": 167868,
+        "archivedFull": 960814,
+        "archivedNearProxy": 123859
+      },
+      {
+        "samples": 59535,
+        "activeBalls": 6,
+        "near": 6940,
+        "boundsMiss": 0,
+        "bandFast": 27946,
+        "bandMiss": 0,
+        "bandFalsePositive": 24649,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            916
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 33560,
+        "horizontalExterior": 27946,
+        "triangleExterior": 28997,
+        "triangleRuns": 63,
+        "coarseExterior": 5820,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 123,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 6940,
+        "avoidedDiskTests": 167676,
+        "archivedFull": 951405,
+        "archivedNearProxy": 110223
+      },
+      {
+        "samples": 59184,
+        "activeBalls": 6,
+        "near": 6175,
+        "boundsMiss": 0,
+        "bandFast": 27936,
+        "bandMiss": 0,
+        "bandFalsePositive": 25073,
+        "axis": "y",
+        "fastRanges": [
+          [
+            0,
+            916
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 35700,
+        "horizontalExterior": 27936,
+        "triangleExterior": 28932,
+        "triangleRuns": 63,
+        "coarseExterior": 5907,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 39,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 6175,
+        "avoidedDiskTests": 167616,
+        "archivedFull": 946041,
+        "archivedNearProxy": 98296
+      },
+      {
+        "samples": 59234,
+        "activeBalls": 6,
+        "near": 5554,
+        "boundsMiss": 0,
+        "bandFast": 18608,
+        "bandMiss": 0,
+        "bandFalsePositive": 35072,
+        "axis": "x",
+        "fastRanges": [
+          [
+            1604,
+            2360
+          ]
+        ],
+        "draws": 2,
+        "allBoxExterior": 38059,
+        "horizontalExterior": 27964,
+        "triangleExterior": 29138,
+        "triangleRuns": 63,
+        "coarseExterior": 5943,
+        "coarseRuns": 36,
+        "triangleMiss": 0,
+        "thinBoxMiss": 0,
+        "thinBandMiss": 0,
+        "ballRadiusMiss": 5554,
+        "avoidedDiskTests": 111648,
+        "archivedFull": 944474,
+        "archivedNearProxy": 86346
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "ref": "output/performance-daily-wave22-20261212/BASELINE.json",
+  "referenceSHA256": "d69daaf5237fbf15d0cb1028194477ad08b0db11aac85531e3975a7a695fc538",
+  "before": 557,
+  "after": 557,
+  "changed": {
+    "CuePhys/Core/Scene/AngleTrainingScene.swift": {
+      "old": "596fa3d13f8e8834498ed0e2ea5f81f479269364e80f009d2db104b80dbd99b1",
+      "new": "23256a395bb8a648085b23d6417306fc440891c37ab459f30e9fd1775175a1c6"
+    },
+    "CuePhys/Core/Scene/MobileReferenceLighting.swift": {
+      "old": "9180f91793b35b6bd1cf7c4fe0bec502793eec9d7e80871ccffabcbf2a1e140f",
+      "new": "5089af9e3aadd4cb53608c77551ac75c66fdac76d98b4f034add63a0db7dfbf5"
+    }
+  }
+}

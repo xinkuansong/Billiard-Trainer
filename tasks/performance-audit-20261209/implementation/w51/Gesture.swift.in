@@ -1,0 +1,39 @@
+
+extension V52DailyClearanceUITests {
+    func testW51PhysicalPan() throws {
+        XCUIDevice.shared.orientation = .landscapeRight
+        let app=XCUIApplication(bundleIdentifier:"com.youbilliards.w51checks")
+        for mode in ["native","direct"] {
+            print("W51 starting " + mode)
+            app.launchArguments = ARGS51 + (mode=="direct" ? ["-daily.directRenderingTrial"] : [])
+            app.launch()
+            let first=app.buttons["shotCamera.firstPerson"]
+            let stage=app.descendants(matching:.any)["freeplay.stage"].firstMatch
+            guard first.waitForExistence(timeout:25),stage.waitForExistence(timeout:12) else {
+                XCTFail("Missing daily stage");return
+            }
+            let ready=XCTWaiter.wait(for:[expectation(for:NSPredicate(format:"value == %@", "已选中"),evaluatedWith:first)],timeout:20)
+            guard ready == .completed else {XCTFail("No first person");return}
+            sleep(4)
+            let frame=stage.frame
+            XCTAssertGreaterThan(frame.width,frame.height)
+            print("W51 pan " + mode + " " + String(describing:frame))
+            let start=stage.coordinate(withNormalizedOffset:.init(dx:0.34,dy:0.34))
+            let end=stage.coordinate(withNormalizedOffset:.init(dx:0.46,dy:0.34))
+            start.press(forDuration:0.15,thenDragTo:end,withVelocity:XCUIGestureVelocity(rawValue:85),thenHoldForDuration:0.08)
+            sleep(4)
+            XCTAssertEqual(first.value as? String,"已选中")
+            XCTAssertTrue(stage.exists)
+            if mode=="direct" {
+                XCUIDevice.shared.press(.home)
+                sleep(1)
+                app.activate()
+                XCTAssertTrue(app.wait(for:.runningForeground,timeout:10))
+                XCTAssertTrue(stage.waitForExistence(timeout:8))
+                XCTAssertEqual(first.value as? String,"已选中")
+                sleep(1)
+            }
+            app.terminate()
+        }
+    }
+}

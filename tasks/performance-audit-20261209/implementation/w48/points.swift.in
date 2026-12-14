@@ -1,0 +1,11 @@
+let root=CommandLine.arguments[1]
+var out=[String:[[UInt8]]]()
+for name in CommandLine.arguments.dropFirst(2) {
+    let parts=name.components(separatedBy:"/")
+    let frame=Pixels(path:root+"/"+parts[0]+"/result/"+parts[1]+".png")
+    out[name]=[(1547,980),(1563,981),(2197,1046),(2207,1046)].map {x,y in
+        let i=(frame.w*y+x)*4
+        return Array(frame.rgba[i..<(i+4)])
+    }
+}
+print(String(data:try JSONSerialization.data(withJSONObject:out,options:[.sortedKeys]),encoding:.utf8)!)

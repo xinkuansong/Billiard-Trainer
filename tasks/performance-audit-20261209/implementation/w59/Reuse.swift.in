@@ -1,0 +1,83 @@
+    func run(_ model:PositionPlayViewModel,toggle:()->Void,cache:(Bool)->Void,select:(String)->Void) async {
+        UIDevice.current.isBatteryMonitoringEnabled=true
+        var steps = [[String:Any]]()
+        let home=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("W51")
+        func mark(_ name:String) {
+            var e=reading(model)
+            e["at"]=CACurrentMediaTime()
+            e["name"]=name
+            e["made"]=creation.count
+            e["removed"]=removed
+            e["updated"]=updates.count
+            e["memory"]=footprint()
+            e["is3D"]=model.cameraMode == .perspective3D
+            e["target"]=model.selectedTargetKey ?? ""
+            e["rest"]=model.scene.closeupViewport?.isPlaying == false
+            e["thermal"]=ProcessInfo.processInfo.thermalState.rawValue
+            steps.append(e)
+            meta["steps"]=steps
+        }
+        func shot(_ name:String) throws {
+            guard let window=model.scene.closeupViewport?.window else {throw NSError(domain:"window",code:1)}
+            var ok=false
+            let img=UIGraphicsImageRenderer(bounds:window.bounds).image { _ in
+                ok=window.drawHierarchy(in:window.bounds,afterScreenUpdates:true)
+            }
+            guard ok,let data=img.pngData()else{throw NSError(domain:"pixels",code:1)}
+            try data.write(to:home.appendingPathComponent(name+".png"),options:.atomic)
+        }
+        func aim() async {
+            if model.aimMode != .free {model.setPreferredAimMode(.free)}
+            _ = model.requestPlayerView(.firstPerson)
+            await settle(model)
+            model.scene.setCueBallHomeOrientation(simd_quatf(angle:0.7,axis:simd_normalize(SIMD3<Float>(1,2,3))))
+            bridge?.requestInteractiveFrames()
+            await settle(model)
+            await pause(650)
+        }
+        save("entered")
+        await pause(3500)
+        guard model.cameraMode != .perspective3D else {save("entry");return}
+        do {
+            mark("start")
+            toggle()
+            await pause(1950)
+            await aim()
+            try shot("initial")
+            await pause(440)
+            mark("original")
+            try shot("original")
+            cache(true)
+            await pause(900)
+            mark("enabled")
+            try shot("enabled")
+            let other=model.selectedTargetKey == "_1" ? "_2" : "_1"
+            meta["expected"]=other
+            select(other)
+            await settle(model)
+            await pause(1150)
+            mark("selected")
+            try shot("selected")
+            cache(false)
+            await pause(900)
+            mark("fallback")
+            try shot("fallback")
+            for (i,value) in [true,false].enumerated() {
+                let key=String(i)
+                toggle()
+                await pause(1720)
+                cache(value)
+                await pause(540)
+                mark("enter"+key)
+                toggle()
+                await pause(1950)
+                mark("returned"+key)
+                await aim()
+                mark("active"+key)
+                try shot("active"+key)
+            }
+            frames.tag(0)
+            meta["environment"]=conditions()
+            save("checked")
+        } catch {save("image error")}
+    }

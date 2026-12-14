@@ -1,0 +1,452 @@
+{
+  "kind": "static_arithmetic_not_runtime_benchmark",
+  "assumptions": "所有输入均为说明规模的假设，非用户数据；表达式只验证源循环/调用模型的算术，不执行Swift/SceneKit。不同单位不得合计。",
+  "cases": [
+    {
+      "id": "daily_input",
+      "source": "E00-DAILY.md",
+      "inputs": {
+        "t": 20,
+        "input_hz": 60
+      },
+      "checks": [
+        {
+          "unit": "有效输入样本",
+          "expression": "t*input_hz",
+          "expected": 1200
+        },
+        {
+          "unit": "单epoch预测启动保守上界",
+          "expression": "1+floor(24*t)",
+          "expected": 481
+        }
+      ]
+    },
+    {
+      "id": "same_prediction",
+      "source": "E00-DAILY.md",
+      "inputs": {
+        "refreshes": 240,
+        "points": 201
+      },
+      "checks": [
+        {
+          "unit": "当前分界线段检查",
+          "expression": "refreshes*(points-1)",
+          "expected": 48000
+        },
+        {
+          "unit": "一次派生的分界线段检查",
+          "expression": "points-1",
+          "expected": 200
+        }
+      ]
+    },
+    {
+      "id": "plan_cards",
+      "source": "E03-DATA-UI.md",
+      "inputs": {
+        "cards": 8,
+        "sessions": 10000,
+        "updates": 5
+      },
+      "checks": [
+        {
+          "unit": "当前会话访问次数",
+          "expression": "cards*sessions*updates",
+          "expected": 400000
+        },
+        {
+          "unit": "每次更新只聚合一次的访问次数",
+          "expression": "sessions*updates",
+          "expected": 50000
+        }
+      ]
+    },
+    {
+      "id": "checkpoint",
+      "source": "E03-DATA-UI.md",
+      "inputs": {
+        "saves": 600,
+        "bytes_each": 65536
+      },
+      "checks": [
+        {
+          "unit": "逻辑编码字节，非物理写盘",
+          "expression": "saves*bytes_each",
+          "expected": 39321600
+        }
+      ]
+    },
+    {
+      "id": "formation_archive",
+      "source": "E03-DATA-UI.md",
+      "inputs": {
+        "D": 20,
+        "P": 1,
+        "T": 100,
+        "M": 150
+      },
+      "checks": [
+        {
+          "unit": "整档load调用",
+          "expression": "2*D+2*P+4",
+          "expected": 46
+        },
+        {
+          "unit": "整档save调用",
+          "expression": "2*D+P+1",
+          "expected": 42
+        },
+        {
+          "unit": "整档validate调用",
+          "expression": "4*D+3*P+5",
+          "expected": 88
+        },
+        {
+          "unit": "每次validate的contains比较数",
+          "expression": "T*(T+1)//2+(M-T)*T",
+          "expected": 10050
+        },
+        {
+          "unit": "本轮contains比较数",
+          "expression": "(4*D+3*P+5)*(T*(T+1)//2+(M-T)*T)",
+          "expected": 884400
+        }
+      ]
+    },
+    {
+      "id": "trajectory_metric",
+      "source": "E02-COMPUTE.md",
+      "inputs": {
+        "length_a_cm": 300,
+        "length_b_cm": 300
+      },
+      "checks": [
+        {
+          "unit": "DP内层单元，3m对3m",
+          "expression": "ceil(length_a_cm)*ceil(length_b_cm)",
+          "expected": 90000
+        },
+        {
+          "unit": "DP内层单元，两条长度均翻倍",
+          "expression": "ceil(2*length_a_cm)*ceil(2*length_b_cm)",
+          "expected": 360000
+        },
+        {
+          "unit": "两行Double数值载荷字节，非总堆内存",
+          "expression": "2*(ceil(length_b_cm)+1)*8",
+          "expected": 4816
+        }
+      ]
+    },
+    {
+      "id": "decorative_cold",
+      "source": "E00-BOUNDARIES.md",
+      "inputs": {
+        "ticks": 624,
+        "substeps": 4,
+        "iterations": 8,
+        "balls": 6
+      },
+      "checks": [
+        {
+          "unit": "一次预计算pair检查",
+          "expression": "ticks*substeps*iterations*balls*(balls-1)//2",
+          "expected": 299520
+        }
+      ]
+    },
+    {
+      "id": "e02_event",
+      "source": "E02-COMPUTE.md",
+      "inputs": {},
+      "conditions": "沿用E02相应模型与示例条件；常量代入，名义/上界非运行计数。",
+      "checks": [
+        {
+          "expression": "16*15//2",
+          "expected": 120,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "16*15//2-15*14//2",
+          "expected": 15,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        }
+      ]
+    },
+    {
+      "id": "e02_spatial",
+      "source": "E02-COMPUTE.md",
+      "inputs": {},
+      "conditions": "沿用E02相应模型与示例条件；常量代入，名义/上界非运行计数。",
+      "checks": [
+        {
+          "expression": "3*(100+20-10)+10",
+          "expected": 340,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        }
+      ]
+    },
+    {
+      "id": "e02_aim",
+      "source": "E02-COMPUTE.md",
+      "inputs": {},
+      "conditions": "沿用E02相应模型与示例条件；常量代入，名义/上界非运行计数。",
+      "checks": [
+        {
+          "expression": "2+ceil(log(24/.001)/log(1/.618034))",
+          "expected": 23,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "8*3*(120*5+1)",
+          "expected": 14424,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        }
+      ]
+    },
+    {
+      "id": "e02_position",
+      "source": "E02-COMPUTE.md",
+      "inputs": {},
+      "conditions": "沿用E02相应模型与示例条件；常量代入，名义/上界非运行计数。",
+      "checks": [
+        {
+          "expression": "1+(6-.6)/.3",
+          "expected": 19,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "3*5*19",
+          "expected": 285,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "3*19",
+          "expected": 57,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "5*19",
+          "expected": 95,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "3*3*37",
+          "expected": 333,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "3*37",
+          "expected": 111,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        }
+      ]
+    },
+    {
+      "id": "e02_bankkick",
+      "source": "E02-COMPUTE.md",
+      "inputs": {},
+      "conditions": "沿用E02相应模型与示例条件；常量代入，名义/上界非运行计数。",
+      "checks": [
+        {
+          "expression": "4+8+16",
+          "expected": 28,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "28*3",
+          "expected": 84,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "28*3*2",
+          "expected": 168,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "1+2*(8/.4)",
+          "expected": 41,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "3*(2+ceil(log(.6/.02)/log(1/.618034)))",
+          "expected": 30,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "8+8+6",
+          "expected": 22,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "6*20",
+          "expected": 120,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        }
+      ]
+    },
+    {
+      "id": "e02_recommendation",
+      "source": "E02-COMPUTE.md",
+      "inputs": {},
+      "conditions": "沿用E02相应模型与示例条件；常量代入，名义/上界非运行计数。",
+      "checks": [
+        {
+          "expression": "7*6*(ceil(1/.01)+1)",
+          "expected": 4242,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "(20/.05+1)+(20/.025+1)",
+          "expected": 1202,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "(20/.05+1)+(20/.025+1)+(20/.005+1)+(20/.0025+1)",
+          "expected": 13204,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        }
+      ]
+    },
+    {
+      "id": "e02_questions",
+      "source": "E02-COMPUTE.md",
+      "inputs": {},
+      "conditions": "沿用E02相应模型与示例条件；常量代入，名义/上界非运行计数。",
+      "checks": [
+        {
+          "expression": "1+(4.5-.5)/.01",
+          "expected": 401,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "1+.01/.0025",
+          "expected": 5,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "14+10+10",
+          "expected": 34,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "128*16*5",
+          "expected": 10240,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "33*33",
+          "expected": 1089,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "15*(128+33*33)",
+          "expected": 18255,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        }
+      ]
+    },
+    {
+      "id": "e02_metric",
+      "source": "E02-COMPUTE.md",
+      "inputs": {},
+      "conditions": "沿用E02相应模型与示例条件；常量代入，名义/上界非运行计数。",
+      "checks": [
+        {
+          "expression": "500*500",
+          "expected": 250000,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "3*500*500+500+500",
+          "expected": 751000,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "2*(500+1)*8",
+          "expected": 8016,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "1000*1000",
+          "expected": 1000000,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "2*(1000+1)*8",
+          "expected": 16016,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        }
+      ]
+    },
+    {
+      "id": "e02_atlas",
+      "source": "E02-COMPUTE.md",
+      "inputs": {},
+      "conditions": "沿用E02相应模型与示例条件；常量代入，名义/上界非运行计数。",
+      "checks": [
+        {
+          "expression": "1200+1+20+1",
+          "expected": 1222,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "8*9*21*1222",
+          "expected": 1847664,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        }
+      ]
+    },
+    {
+      "id": "e02_pose",
+      "source": "E02-COMPUTE.md",
+      "inputs": {},
+      "conditions": "沿用E02相应模型与示例条件；常量代入，名义/上界非运行计数。",
+      "checks": [
+        {
+          "expression": "3*ceil(240*5)",
+          "expected": 3600,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "3*(ceil(240*5)+1)",
+          "expected": 3603,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        }
+      ]
+    },
+    {
+      "id": "e02_freeze",
+      "source": "E02-COMPUTE.md",
+      "inputs": {},
+      "conditions": "沿用E02相应模型与示例条件；常量代入，名义/上界非运行计数。",
+      "checks": [
+        {
+          "expression": "16*(ceil(240*10)+1)",
+          "expected": 38416,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        }
+      ]
+    },
+    {
+      "id": "e02_audio",
+      "source": "E02-COMPUTE.md",
+      "inputs": {},
+      "conditions": "沿用E02相应模型与示例条件；常量代入，名义/上界非运行计数。",
+      "checks": [
+        {
+          "expression": "15*14//2",
+          "expected": 105,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        },
+        {
+          "expression": "31*40",
+          "expected": 1240,
+          "unit": "相应模型命名的工作单位，详见源报告"
+        }
+      ]
+    }
+  ]
+}

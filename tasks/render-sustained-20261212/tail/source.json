@@ -1,0 +1,26 @@
+{
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": {
+    "frozen": "0b18610dd2ea3509d8c5294477a89cb7a737c3d43948f084aab619a33bdddb5a",
+    "afterW31": "23256a395bb8a648085b23d6417306fc440891c37ab459f30e9fd1775175a1c6"
+  },
+  "CuePhys/Core/Scene/TableFrameReceipt.swift": {
+    "frozen": "46ce2eae6e006db619c9406226aa3a1d5f0d2bc47481eb9613475a1906559b30",
+    "afterW31": "c2b177e208966c0c5324bc4371fdc631099c0c87e76314d4e05236a2884a5151"
+  },
+  "CuePhys/Core/Scene/AngleSceneView.swift": {
+    "frozen": "b6e9e476b9f60cbd159e647d624053b719f0a262e27549f6f43df9d209889eef",
+    "afterW31": "b6e9e476b9f60cbd159e647d624053b719f0a262e27549f6f43df9d209889eef"
+  },
+  "CuePhys/Core/Scene/CameraRig.swift": {
+    "frozen": "6a58239bc1eb291bfbda426dad89fc3759638271ca1804e589708af1d0b7fa9d",
+    "afterW31": "6a58239bc1eb291bfbda426dad89fc3759638271ca1804e589708af1d0b7fa9d"
+  },
+  "CuePhys/Core/Scene/StaticClothIrradiance.swift": {
+    "frozen": "6ff4da33b5d8a243095cd283ee752789e4f437b7f07b2c585787b3c8b6c3c4ee",
+    "afterW31": "6ff4da33b5d8a243095cd283ee752789e4f437b7f07b2c585787b3c8b6c3c4ee"
+  },
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": {
+    "frozen": "45f10ef4834e4221ba19fec49deb5cf7e73419611d53ca4d8601dee6000cb1d1",
+    "afterW31": "45f10ef4834e4221ba19fec49deb5cf7e73419611d53ca4d8601dee6000cb1d1"
+  }
+}

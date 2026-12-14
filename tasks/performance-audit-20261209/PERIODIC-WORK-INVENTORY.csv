@@ -1,0 +1,19 @@
+path,line,domain,marker,code,status
+CuePhys/App/CuePhysApp.swift,81,D06,TimelineView(,"TimelineView(.periodic(from:.now,by:0.5)) { _ in",occurrence_inventory_not_runtime_proof
+CuePhys/Core/Components/BTAimCloseupHUD.swift,312,D01,TimelineView(,"TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !isVisible)) { _ in",occurrence_inventory_not_runtime_proof
+CuePhys/Core/Components/BTDrillPreviewPlayer.swift,48,D06,TimelineView(,TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { context in,occurrence_inventory_not_runtime_proof
+CuePhys/Core/Components/BTFloatingIndicator.swift,253,D06,CADisplayLink(,"let link = CADisplayLink(target: DisplayLinkTarget(self), selector: #selector(DisplayLinkTarget.tick))",occurrence_inventory_not_runtime_proof
+CuePhys/Core/Components/BTHoldRepeatButton.swift,58,D01,Timer.scheduledTimer(,"repeatTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { _ in",occurrence_inventory_not_runtime_proof
+CuePhys/Core/Components/BTTrainingAtmosphere.swift,52,D06,TimelineView(,"TimelineView(.periodic(from: .now, by: 60)) { context in",occurrence_inventory_not_runtime_proof
+CuePhys/Core/Components/ScreenAnchoredCarpet.swift,92,D06,CADisplayLink(,"let link = CADisplayLink(target: self, selector: #selector(portraitDisplayTick))",occurrence_inventory_not_runtime_proof
+CuePhys/Core/Scene/AngleSceneView.swift,1432,D02,CADisplayLink(,"let link = CADisplayLink(target: self, selector: #selector(renderUpdate))",occurrence_inventory_not_runtime_proof
+CuePhys/Core/Scene/PocketRailInventory.swift,394,D02,Timer.scheduledTimer(,"watchTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in",occurrence_inventory_not_runtime_proof
+CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift,396,D04,TimelineView(,"TimelineView(.animation(minimumInterval: 1.0 / 30, paused: composer.authoringLandingReference?.point == nil)) { _ in",occurrence_inventory_not_runtime_proof
+CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift,578,D04,TimelineView(,"TimelineView(.periodic(from: .now, by: 0.1)) { _ in",occurrence_inventory_not_runtime_proof
+CuePhys/Features/CustomFormationPractice/CustomFormationPracticeView.swift,413,D04,TimelineView(,"TimelineView(.animation(minimumInterval: 1.0/30, paused: session.measurementValue == nil)) { _ in",occurrence_inventory_not_runtime_proof
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift,556,D04,TimelineView(,TimelineView(.everyMinute) { context in,occurrence_inventory_not_runtime_proof
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift,1123,D04,TimelineView(,"TimelineView(.periodic(from: .now, by: 1)) { _ in",occurrence_inventory_not_runtime_proof
+CuePhys/Features/SpatialPractice/SpatialPracticeView.swift,147,D04,TimelineView(,"TimelineView(.periodic(from:.now,by:0.25)) { _ in",occurrence_inventory_not_runtime_proof
+CuePhys/Features/SpatialPractice/SpatialPracticeView.swift,162,D04,TimelineView(,"TimelineView(.animation(minimumInterval:0.1,paused:!vm.busy)) { _ in",occurrence_inventory_not_runtime_proof
+CuePhys/Features/SpatialPractice/SpatialPracticeView.swift,187,D04,TimelineView(,"TimelineView(.periodic(from:.now,by:0.2)) { _ in",occurrence_inventory_not_runtime_proof
+CuePhys/Features/SpatialQuiz/SpatialQuizView.swift,145,D04,TimelineView(,"TimelineView(.periodic(from:.now,by:0.25)) { _ in",occurrence_inventory_not_runtime_proof

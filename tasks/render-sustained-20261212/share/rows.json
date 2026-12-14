@@ -1,0 +1,85 @@
+{
+  "summary": {
+    "balls": 38,
+    "pixels": 45157,
+    "gridBallChecks": 14047232,
+    "input": 4052416,
+    "maybe": 348794,
+    "black": 88939,
+    "outsideSlots": 0,
+    "nonemptySpans": 70809,
+    "uncertain": 253000,
+    "fullDark": 88937
+  },
+  "scenes": {
+    "single-low": {
+      "balls": 2,
+      "pixels": 5274,
+      "gridBallChecks": 739328,
+      "input": 491200,
+      "maybe": 54192,
+      "black": 15627,
+      "outsideSlots": 0,
+      "nonemptySpans": 3704,
+      "uncertain": 36963,
+      "fullDark": 15627
+    },
+    "single-near": {
+      "balls": 2,
+      "pixels": 27574,
+      "gridBallChecks": 739328,
+      "input": 2538624,
+      "maybe": 197604,
+      "black": 46480,
+      "outsideSlots": 0,
+      "nonemptySpans": 3704,
+      "uncertain": 147418,
+      "fullDark": 46480
+    },
+    "edge-low": {
+      "balls": 2,
+      "pixels": 2831,
+      "gridBallChecks": 739328,
+      "input": 315584,
+      "maybe": 49152,
+      "black": 14964,
+      "outsideSlots": 0,
+      "nonemptySpans": 3835,
+      "uncertain": 32885,
+      "fullDark": 14962
+    },
+    "rack-overview": {
+      "balls": 16,
+      "pixels": 1483,
+      "gridBallChecks": 5914624,
+      "input": 195328,
+      "maybe": 11943,
+      "black": 2808,
+      "outsideSlots": 0,
+      "nonemptySpans": 29654,
+      "uncertain": 8891,
+      "fullDark": 2808
+    },
+    "scatter-overview": {
+      "balls": 16,
+      "pixels": 7995,
+      "gridBallChecks": 5914624,
+      "input": 511680,
+      "maybe": 35903,
+      "black": 9060,
+      "outsideSlots": 0,
+      "nonemptySpans": 29912,
+      "uncertain": 26843,
+      "fullDark": 9060
+    }
+  },
+  "step": 0.004,
+  "side": 76,
+  "per16": {
+    "cellDirectionCount": 5914624,
+    "spanPairs": 77824,
+    "intervals": 155648,
+    "packedSpanBytes": 311296,
+    "expandedBytes": 1478656
+  }
+}

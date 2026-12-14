@@ -1,0 +1,58 @@
+--- a/CuePhys/Core/Components/BTShotInstrumentColumn.swift
++++ b/CuePhys/Core/Components/BTShotInstrumentColumn.swift
+@@ -158,23 +158,7 @@
+ 
+                 // 三级刻度（同瞄准轮家族）：major = 整 m/s，mid = 0.5，minor = step。
+                 // 位置走同一非线性映射——低速区刻度更疏（细调），高速区更密。
+-                Canvas { ctx, size in
+-                    var v = range.lowerBound
+-                    while v <= range.upperBound + 1e-6 {
+-                        let y = size.height * CGFloat(1 - ShotTuning.fraction(forVelocity: v, in: range))
+-                        let r = (v * 10).rounded() / 10
+-                        let isMajor = abs(r - r.rounded()) < 0.001
+-                        let isMed = abs(r * 2 - (r * 2).rounded()) < 0.001
+-                        if compact && !isMajor && !isMed { v += step; continue }
+-                        let len: CGFloat = isMajor ? size.width * 0.62 : (isMed ? size.width * 0.42 : size.width * 0.26)
+-                        var p = Path()
+-                        p.move(to: CGPoint(x: (size.width - len) / 2, y: y))
+-                        p.addLine(to: CGPoint(x: (size.width + len) / 2, y: y))
+-                        ctx.stroke(p, with: .color(HUDStyle.tickColor(major: isMajor, mid: isMed)),
+-                                   lineWidth: isMajor ? 1.4 : 0.8)
+-                        v += step
+-                    }
+-                }
++                BTPowerScaleMarks(range: range, step: step, compact: compact).equatable()
+                 .padding(.vertical, 4)
+ 
+                 if !isReadOnly && precisionScale.isFine {
+@@ -529,3 +513,30 @@
+         .accessibilityHidden(true)
+     }
+ }
++
++// Tick positions depend on the current Canvas size. Keep the moving fill and gesture in the column.
++private struct BTPowerScaleMarks: View, Equatable {
++    let range: ClosedRange<Double>
++    let step: Double
++    let compact: Bool
++
++    var body: some View {
++        Canvas { ctx, size in
++            var v = range.lowerBound
++            while v <= range.upperBound + 1e-6 {
++                let y = size.height * CGFloat(1 - ShotTuning.fraction(forVelocity: v, in: range))
++                let r = (v * 10).rounded() / 10
++                let isMajor = abs(r - r.rounded()) < 0.001
++                let isMed = abs(r * 2 - (r * 2).rounded()) < 0.001
++                if compact && !isMajor && !isMed { v += step; continue }
++                let len: CGFloat = isMajor ? size.width * 0.62 : (isMed ? size.width * 0.42 : size.width * 0.26)
++                var p = Path()
++                p.move(to: CGPoint(x: (size.width - len) / 2, y: y))
++                p.addLine(to: CGPoint(x: (size.width + len) / 2, y: y))
++                ctx.stroke(p, with: .color(HUDStyle.tickColor(major: isMajor, mid: isMed)),
++                           lineWidth: isMajor ? 1.4 : 0.8)
++                v += step
++            }
++        }
++    }
++}

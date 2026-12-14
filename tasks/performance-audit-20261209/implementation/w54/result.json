@@ -1,0 +1,581 @@
+{
+ "system": {
+  "pid": 706,
+  "os": "27.2.1",
+  "env": {
+   "brightness": 0.75,
+   "charging": 2,
+   "level": 0.5,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "end": {
+   "brightness": 0.75,
+   "charging": 2,
+   "level": 0.5,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "n": 78,
+  "shown": 76,
+  "matched": 74,
+  "long": [],
+  "input": {
+   "n": 74,
+   "min": 50.539,
+   "med": 52.3198,
+   "p95": 52.51292,
+   "max": 52.57979
+  },
+  "age": {
+   "n": 62,
+   "min": 48.87879,
+   "med": 49.5105,
+   "p95": 49.61292,
+   "max": 49.623
+  },
+  "directionGap": {
+   "n": 73,
+   "min": 16.66004166690982,
+   "med": 16.6653,
+   "p95": 16.66979166702731,
+   "max": 16.670666666414036
+  },
+  "first": 133.70841666665,
+  "last": {
+   "n": 78,
+   "at": 2753.2685304583338,
+   "frame": 76
+  },
+  "held": true,
+  "rest": true,
+  "solved": true,
+  "released": true,
+  "zero": [
+   1,
+   2
+  ],
+  "missing": [
+   102
+  ],
+  "confirmed": 81,
+  "positive": 79,
+  "scopeEvents": [],
+  "sameAsStills": {
+   "before": true,
+   "after": false,
+   "scale": true,
+   "rate": true,
+   "closeup": true,
+   "msaa": true,
+   "bounds": true,
+   "aim": 1,
+   "delta": 41,
+   "pose": 1
+  },
+  "roots": null,
+  "passes": {},
+  "extra": 31,
+  "steady": 62,
+  "ms": {
+   "goal-will": {
+    "count": 62,
+    "median": 47.476,
+    "p95": 47.577
+   },
+   "swap-will": {
+    "count": 62,
+    "median": 49.51,
+    "p95": 49.613
+   },
+   "end-will": {
+    "count": 62,
+    "median": 15.79,
+    "p95": 17.195
+   },
+   "compEnd-end": {
+    "count": 62,
+    "median": 15.633,
+    "p95": 18.453
+   },
+   "swap-compEnd": {
+    "count": 62,
+    "median": 17.863,
+    "p95": 19.784
+   }
+  },
+  "hashes": {
+   "direct.json": "48280a015bfc3a331d910e434940c23341e174e1c86c384fc652391980a59f40",
+   "state.json": "235feab219f1c453bcfc19bfd7b5f0e6f1b3fcf04f6675bc5185c5267e517fd8",
+   "display.json": "dc7c23084b57d10d69ad8787c1414611bbedca3a33934a6bdd3484f3a482dc4c",
+   "pipeline.json": "e2bda94a95ff80ef3f26b06f6180f2cb885fbe080f7398b41f2f144e7903589a",
+   "deadlines.json": "0d68236c21e052001043026c4d43a95ccf97fbb0b1bcab38570c230a8e5f2c62",
+   "pan.json": "a866059b1eef14ed55fa1d28bd5db8b9324ecfbe46208735bdebcaaf3ad3add3",
+   "sources.json": "9138b4da576c7073c22565851630694aa632d8be28317783d6bc3cf3a8417471",
+   "summary.json": "fe93e77ccabe4f14b93505b28c36e82f46ec3856d3af9b0b3eda4057b75b3616",
+   "device.log": "3d15ac1914efd4e19601ee2cb44ffa7e406662640fa9774b507f735d94046333",
+   "record.log": "0252ce45d3a8b66c744c97afdee87e9696dee0a43ca2669f3d057a240941bbb3",
+   "args.json": "ef325e5e416e2ab5f9479c1929dfa86e9d0d52399b9c72867117568ff08223ac",
+   "binary.txt": "a73309ed672171780d4b87487c2015c888520c1f55137283213c1cce2cbde709"
+  }
+ },
+ "stills": {
+  "pid": 718,
+  "os": "27.2.1",
+  "env": {
+   "brightness": 0.75,
+   "charging": 2,
+   "level": 0.550000011920929,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "end": {
+   "brightness": 0.75,
+   "charging": 2,
+   "level": 0.550000011920929,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "n": 79,
+  "shown": 72,
+  "matched": 66,
+  "long": [
+   46,
+   48,
+   50,
+   58,
+   60,
+   69
+  ],
+  "input": {
+   "n": 66,
+   "min": 35.2395,
+   "med": 36.5223,
+   "p95": 53.18654,
+   "max": 53.30846
+  },
+  "age": {
+   "n": 57,
+   "min": 32.21842,
+   "med": 32.9336,
+   "p95": 49.59279,
+   "max": 49.60613
+  },
+  "directionGap": {
+   "n": 65,
+   "min": 16.659958333548275,
+   "med": 16.6653,
+   "p95": 33.33050000037474,
+   "max": 49.99574999965262
+  },
+  "first": 102.125041666568,
+  "last": {
+   "n": 79,
+   "at": 3043.128096833334,
+   "frame": 72
+  },
+  "held": true,
+  "rest": true,
+  "solved": true,
+  "released": true,
+  "zero": [
+   1,
+   2
+  ],
+  "missing": [],
+  "confirmed": 76,
+  "positive": 74,
+  "scopeEvents": [],
+  "sameAsStills": {
+   "before": true,
+   "after": true,
+   "scale": true,
+   "rate": true,
+   "closeup": true,
+   "msaa": true,
+   "bounds": true,
+   "aim": 79,
+   "delta": 79,
+   "pose": 79
+  },
+  "roots": 9,
+  "passes": {
+   "3": 51,
+   "35": 16,
+   "5": 4
+  },
+  "extra": 1,
+  "steady": 57,
+  "ms": {
+   "goal-will": {
+    "count": 57,
+    "median": 30.807,
+    "p95": 47.474
+   },
+   "swap-will": {
+    "count": 57,
+    "median": 32.933,
+    "p95": 49.593
+   },
+   "end-will": {
+    "count": 57,
+    "median": 16.166,
+    "p95": 18.682
+   },
+   "compEnd-end": {
+    "count": 57,
+    "median": 3.004,
+    "p95": 16.407
+   },
+   "swap-compEnd": {
+    "count": 57,
+    "median": 14.509,
+    "p95": 25.854
+   }
+  },
+  "hashes": {
+   "direct.json": "d5fb51b699dc33d5f8337b1e611de3b69f829ee24f654b0809312ecd5dec5392",
+   "state.json": "fedd2443080149d43bb3136df003108287130dd33207eead46b995357271456d",
+   "display.json": "b8dfb1ffd9274e3c72a03e3111fd85268a074f17df9c17b91d0ecde54e39dd63",
+   "pipeline.json": "5fad2d04e24c2ff3d50a037b78281dc00238e26e98a8ad067a591e54db706665",
+   "deadlines.json": "5fce5d90cbbd340a30b2bea8b5f5b698bf07b3d34dc5c1e3540b0bda77b68c86",
+   "pan.json": "25c7f5cf5c8e37e86a427af9002c0c324d3c9fe536339b2d4f9b1765d22a6f86",
+   "sources.json": "9138b4da576c7073c22565851630694aa632d8be28317783d6bc3cf3a8417471",
+   "summary.json": "3874e77fe867d0f6db5fcb14e97f7dc705e1d59582b7b8dccf59395bad886fc7",
+   "device.log": "25fd8b604b9eab70b04e74fe32ec37e6e249b63c56fa185da28e445d1883baf3",
+   "record.log": "0252ce45d3a8b66c744c97afdee87e9696dee0a43ca2669f3d057a240941bbb3",
+   "args.json": "ef325e5e416e2ab5f9479c1929dfa86e9d0d52399b9c72867117568ff08223ac",
+   "binary.txt": "a73309ed672171780d4b87487c2015c888520c1f55137283213c1cce2cbde709"
+  }
+ },
+ "feedback": {
+  "pid": 731,
+  "os": "27.2.1",
+  "env": {
+   "brightness": 0.75,
+   "charging": 2,
+   "level": 0.6000000238418579,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "end": {
+   "brightness": 0.75,
+   "charging": 2,
+   "level": 0.6000000238418579,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "n": 79,
+  "shown": 74,
+  "matched": 70,
+  "long": [
+   61,
+   65,
+   67,
+   71
+  ],
+  "input": {
+   "n": 70,
+   "min": 34.99954,
+   "med": 35.6151,
+   "p95": 52.13171,
+   "max": 52.36404
+  },
+  "age": {
+   "n": 59,
+   "min": 32.30454,
+   "med": 32.8574,
+   "p95": 49.53354,
+   "max": 49.63721
+  },
+  "directionGap": {
+   "n": 69,
+   "min": 16.660166666952136,
+   "med": 16.6653,
+   "p95": 33.33058333328154,
+   "max": 49.99591666683045
+  },
+  "first": 101.42687500001557,
+  "last": {
+   "n": 79,
+   "at": 3469.5604773750006,
+   "frame": 74
+  },
+  "held": true,
+  "rest": true,
+  "solved": true,
+  "released": true,
+  "zero": [
+   1,
+   2
+  ],
+  "missing": [
+   97
+  ],
+  "confirmed": 78,
+  "positive": 76,
+  "scopeEvents": [
+   [
+    1.949,
+    3,
+    0
+   ],
+   [
+    341.534,
+    1,
+    7
+   ],
+   [
+    341.549,
+    1,
+    8
+   ],
+   [
+    1021.984,
+    2,
+    6
+   ],
+   [
+    1022.977,
+    3,
+    0
+   ],
+   [
+    1107.259,
+    2,
+    6
+   ],
+   [
+    1108.278,
+    3,
+    0
+   ],
+   [
+    1231.322,
+    2,
+    6
+   ],
+   [
+    1233.024,
+    3,
+    0
+   ],
+   [
+    1393.032,
+    2,
+    0
+   ]
+  ],
+  "sameAsStills": {
+   "before": true,
+   "after": true,
+   "scale": true,
+   "rate": true,
+   "closeup": true,
+   "msaa": true,
+   "bounds": true,
+   "aim": 72,
+   "delta": 73,
+   "pose": 74
+  },
+  "roots": 4,
+  "passes": {
+   "3": 62,
+   "4": 1,
+   "5": 4,
+   "35": 6
+  },
+  "extra": 0,
+  "steady": 59,
+  "ms": {
+   "goal-will": {
+    "count": 59,
+    "median": 30.748,
+    "p95": 47.443
+   },
+   "swap-will": {
+    "count": 59,
+    "median": 32.857,
+    "p95": 49.533
+   },
+   "end-will": {
+    "count": 59,
+    "median": 16.124,
+    "p95": 17.879
+   },
+   "compEnd-end": {
+    "count": 59,
+    "median": 3.75,
+    "p95": 17.282
+   },
+   "swap-compEnd": {
+    "count": 59,
+    "median": 12.548,
+    "p95": 21.248
+   }
+  },
+  "hashes": {
+   "direct.json": "a36b7e8f9f42adce212e1963ef6f1ca9ba2f16cc2242f7169e9278edd1de1266",
+   "state.json": "c26e94d78ce4795a4d8da6f3aa74419401918ad514a37ab9be72eb0b1c1aaec8",
+   "display.json": "f7c269fd38ff40c50e8798b3acfa0dec375abd8fe42f04d70589ba35032f4f7f",
+   "pipeline.json": "3cc68f2496cf8e0776c1d00c6855cfe49dc809479591cde28f5346292c12f61c",
+   "deadlines.json": "1b2e35d169860bdc0f9ee6a597a233f986370d7055374324e25a697b0327a3f5",
+   "pan.json": "67182be4598793b0565c9749f0e7fc0fb6599f0d24abba59c1c7f9fd6392bd53",
+   "sources.json": "cae2ef8f4b27e3156feeac35952c206c43ae4f0091ed31fd36557a52b30fd2f2",
+   "summary.json": "55403ffd4a58a9bc7a7ca895568fe5e35a3e491007028e756f4b5e6ae7b7ec62",
+   "device.log": "02f4497f817ec2a75003f14e484298b6cffcd50d6fda4d7a73a051fc6c15bd37",
+   "record.log": "0252ce45d3a8b66c744c97afdee87e9696dee0a43ca2669f3d057a240941bbb3",
+   "args.json": "ef325e5e416e2ab5f9479c1929dfa86e9d0d52399b9c72867117568ff08223ac",
+   "binary.txt": "a3cb290f0427da4b6d48409f40fc87343cdd13b918df30d6cf8e19847c2bff3a"
+  }
+ },
+ "core": {
+  "pid": 744,
+  "os": "27.2.1",
+  "env": {
+   "brightness": 0.75,
+   "charging": 2,
+   "level": 0.6499999761581421,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "end": {
+   "brightness": 0.75,
+   "charging": 2,
+   "level": 0.6499999761581421,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "n": 79,
+  "shown": 77,
+  "matched": 74,
+  "long": [],
+  "input": {
+   "n": 74,
+   "min": 34.90396,
+   "med": 36.4554,
+   "p95": 36.56696,
+   "max": 52.62942
+  },
+  "age": {
+   "n": 63,
+   "min": 32.47567,
+   "med": 32.8845,
+   "p95": 32.97704,
+   "max": 32.99458
+  },
+  "directionGap": {
+   "n": 73,
+   "min": 16.66021,
+   "med": 16.6653,
+   "p95": 16.669,
+   "max": 16.67042
+  },
+  "first": 119.38325,
+  "last": {
+   "n": 79,
+   "at": 3800.7672401250006,
+   "frame": 76
+  },
+  "held": true,
+  "rest": true,
+  "solved": true,
+  "released": true,
+  "zero": [
+   1,
+   2
+  ],
+  "missing": [
+   100
+  ],
+  "confirmed": 81,
+  "positive": 79,
+  "scopeEvents": [
+   [
+    2.425,
+    3,
+    0
+   ],
+   [
+    69.104,
+    1,
+    7
+   ],
+   [
+    69.134,
+    1,
+    8
+   ],
+   [
+    1219.0,
+    1,
+    6
+   ],
+   [
+    1392.303,
+    2,
+    0
+   ]
+  ],
+  "sameAsStills": {
+   "before": true,
+   "after": false,
+   "scale": true,
+   "rate": true,
+   "closeup": true,
+   "msaa": true,
+   "bounds": true,
+   "aim": 0,
+   "delta": 51,
+   "pose": 0
+  },
+  "roots": 1,
+  "passes": {
+   "3": 70,
+   "5": 6
+  },
+  "extra": 0,
+  "steady": 63,
+  "ms": {
+   "goal-will": {
+    "count": 63,
+    "median": 30.871,
+    "p95": 30.963
+   },
+   "swap-will": {
+    "count": 63,
+    "median": 32.884,
+    "p95": 32.977
+   },
+   "end-will": {
+    "count": 63,
+    "median": 16.117,
+    "p95": 17.259
+   },
+   "compEnd-end": {
+    "count": 63,
+    "median": 2.957,
+    "p95": 5.942
+   },
+   "swap-compEnd": {
+    "count": 63,
+    "median": 13.768,
+    "p95": 14.762
+   }
+  },
+  "hashes": {
+   "direct.json": "6258e7cfc44839028125181c4cb811f2a7e5df3f64db40f8cf4a0b7e12f7518c",
+   "state.json": "aaca0ef17c2feaec133cc445afa6b08fe1cc149671ca5c063fc6bea6720018da",
+   "display.json": "4ab94ee2427d8d3194f807d6d177d77b3860cbd0be841256af855ca80417a8d1",
+   "pipeline.json": "51349766f34fd52db231268966f322d68338bf6d625341fc3b3fd3c2099ebc41",
+   "deadlines.json": "8fe6fa826dab46e87bcc9489c4fcafd65d802710ee5cc4fdc5b389eb35d791f3",
+   "pan.json": "4f7624fe09dc7e49281c335fe69d67115b1895ce98f5fc56acef51bfe69dc27f",
+   "sources.json": "c9b5b02fb91e62821c5c3ac22f0b5b24eb0c202598c83c814e834e3b94286a3b",
+   "summary.json": "fd353def295b6bb5aaf393eda51a9525ea19407b9d6f24686ecfc6fb349d0408",
+   "device.log": "10a17aa809ebb57a44b29faee8a6416d8ec23198b49029ade424250617e29789",
+   "record.log": "0252ce45d3a8b66c744c97afdee87e9696dee0a43ca2669f3d057a240941bbb3",
+   "args.json": "ef325e5e416e2ab5f9479c1929dfa86e9d0d52399b9c72867117568ff08223ac",
+   "binary.txt": "35674580f5dd3dbc1a6503039674a51636b2b27693e7b21056d33ce10597bb6b"
+  }
+ }
+}

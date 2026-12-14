@@ -1,0 +1,78 @@
+{
+ "B": "896f7ba6348c18b5d8cd0f31737137829f7916bfc607b73dad99bb5c07296cb7",
+ "N": "029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0",
+ "args": [
+  "-AppleLanguages",
+  "(zh-Hans)",
+  "-AppleLocale",
+  "zh_CN",
+  "-hasCompletedOnboarding",
+  "YES",
+  "-firstRun.profileFlow.v1",
+  "completed",
+  "-resetDebugPremium",
+  "-deeplink.dailyClearance",
+  "-dailyClearance.resetState",
+  "-dailyClearance.preferredGame.v1",
+  "chineseEightBall",
+  "-forcePremium",
+  "-dailyClearance.fixture=recommendationFullTable",
+  "-dailyClearance.fixtureSettled",
+  "-trajectoryDetail",
+  "0",
+  "-dailyClearance.3DTrajectoryHidden",
+  "NO",
+  "-renderFrameRate",
+  "60",
+  "-v50.inMemoryStore",
+  "-v53.authenticatedProfileFixture",
+  "-freeLayout.ephemeral",
+  "-native66"
+ ],
+ "diagnostic": "com.youbilliards.r23native",
+ "drift": {
+  "CuePhysUITests/CueLanguageUITests.swift": [
+   {
+    "executable": false,
+    "sha256": "aa0c7fbc9cbb6f3ff86d0a040fbc124aaf6b5502149b50d04c046effdc846ef5"
+   },
+   {
+    "executable": false,
+    "sha256": "8775988fd0dcc4617885f3b09fc9117f2a2906aaa1c0b2aa6d3ddbb2a3f6ca8c"
+   }
+  ]
+ },
+ "inputs": {
+  "output/local-test-runs/2590fb1c33ee47baa5bed3896ecdce7d/evidence/ResponseProbe.bin": "831b0608cf688b56db284a8455e9497af75e054605f3f4eb18d02fd6ac0c81be",
+  "output/local-test-runs/67bd817f619d433c9db97b7d20332e1e/evidence/before.json": "ede891a57d7e1bcae05750a5ceba415c36dc13201856bad0dfe9a5487e2ff5d8",
+  "output/local-test-runs/e1774848183d4b3a94920534678d6ca4/evidence/args.json": "caae2fa19c339db0735da7ef99a3fcc37f962aa8e91dcf25c61c9b0416c9eb2e",
+  "output/local-test-runs/e1774848183d4b3a94920534678d6ca4/evidence/before.json": "2159d0ab16938b093c83d73be1f6aec095510ae99e9e692e040342091aff8096",
+  "output/local-test-runs/e1774848183d4b3a94920534678d6ca4/evidence/frozen.json": "719a8686956138c14bcd62e52d6af335cb2947b36bdddd18bf0c6447404d78d0",
+  "scripts/Makefile": "5c41ed2802ca929756593ba57a9b7697ec955eda529c5c3a4120e34fe94bf0a9",
+  "scripts/local_test_lifecycle.py": "53dec99edabfd589a73874e39bfe7feaab2dd467014190831c21a5e8b29043cd",
+  "scripts/mac_mini_queue.py": "86ff43fe60db0ae0f3772e1cdfe5157d131b3868f88f43a1931e2b1f576e0e43",
+  "tasks/performance-audit-20261209/implementation/w55/device.py": "a9c6c425749e72f1b6de07810d699d6d66cb89d2bf3dd027ae944ba38807ad6a",
+  "tasks/performance-audit-20261209/implementation/w66/measure.py": "c37cb6777fa8467fb4ced11eb5e89d561a182c40c752b78d8461e2fcf5f9126c",
+  "tasks/performance-audit-20261209/implementation/w69/analysis.py": "b443a2824d468da101cb44cefbbd64e3f2a9e8d81d7c14aeb32d38ce4a59bf11",
+  "tasks/performance-audit-20261209/implementation/w69/edges.py": "eeca555e878982b1579206ebbfb45ad87f6a7e6158758b194bde1a9515b1df6f",
+  "tasks/performance-audit-20261209/implementation/w73/source.py": "c41d57fc8c981fe539db8cda5c18aca7e312daca97d9a8c7bace9126c7cde377",
+  "tasks/performance-audit-20261209/implementation/w76/PLAN.md": "c194a47cec855d1b855d2870db9af3ad92d61869c6ca368110f90945ee6113ed",
+  "tasks/render-sustained-20261212/sun23/integration/native.patch": "c4758ab870f5d36950b651de3e2101b97e21b8435f092752647c28987a3eb207",
+  "tasks/render-sustained-20261212/sun23/integration/verified.json": "995422d07e821132640e8bfc0b0f7f6ab1120945f64e8adf5d008655b06702f1"
+ },
+ "order": [
+  "A1",
+  "B1",
+  "B2",
+  "A2"
+ ],
+ "overlaySHA": "c4758ab870f5d36950b651de3e2101b97e21b8435f092752647c28987a3eb207",
+ "target": {
+  "CuePhys/Core/Scene/AngleSceneView.swift": "3ccf82556b11400e11715d822055e54191091642f8f4a0ba5b0f6ea66312fda6",
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": "1ff773910f014c59d0a718fdac484516c9f716ff873e971356e23244f0015878",
+  "CuePhys/Core/Scene/MobileReferenceLighting.swift": "aac1bfac1e4a6f98f0493294840e0fca717c18bea6486f983873d30f3b1f6a8f",
+  "CuePhys/Core/Scene/RoomReflectionProbe.swift": "2224ab5bc95cd3e782fc5421637556558ab537ac1f1a39b27c68138a25332672",
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "61cd6eef8762cbb96afe7141b492ceede6fa67fb2bd4761f70463553390b5c71",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "a33f96ee60a45c02e558bda75833ee58d43a90638708d8bb929ab3e30df85e16"
+ }
+}

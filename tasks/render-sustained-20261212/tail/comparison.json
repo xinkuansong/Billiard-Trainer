@@ -1,0 +1,119 @@
+{
+  "snapshot": "0be0051f45ed41e6d6fb2b5cd9da56a408617afa0255c225927f99cbc7253b76",
+  "switch": {
+    "reawakened": true,
+    "returnedToIdle": true,
+    "cameraFrames": 43
+  },
+  "gestures": {
+    "1": {
+      "errors": [],
+      "terminalCallbackCounts": [
+        31,
+        11
+      ],
+      "idleMs": [
+        516.4878,
+        51.4873
+      ],
+      "firstNodeDidMs": [
+        34.52,
+        34.542
+      ],
+      "activeInputs": [
+        201,
+        181
+      ],
+      "angleDelta": [
+        30.862373307347298,
+        30.862373277544975
+      ],
+      "equalFinalPose": false,
+      "equalPanEndpoints": false,
+      "lateUpdateToDidMs": [],
+      "afterIdle": [
+        {
+          "draws": 1,
+          "lastDid": 516.8903,
+          "displayTicks": 0,
+          "subsequentActive": 0,
+          "willIntervals": []
+        },
+        {
+          "draws": 8,
+          "lastDid": 316.7342,
+          "displayTicks": 0,
+          "subsequentActive": 0,
+          "willIntervals": [
+            33.3208,
+            33.3443,
+            33.3276,
+            33.3234,
+            33.3414,
+            33.3897,
+            33.2902
+          ]
+        }
+      ]
+    },
+    "3": {
+      "errors": [],
+      "terminalCallbackCounts": [
+        31,
+        12
+      ],
+      "idleMs": [
+        516.4231,
+        66.3947
+      ],
+      "firstNodeDidMs": [
+        34.1227,
+        50.7205
+      ],
+      "activeInputs": [
+        210,
+        196
+      ],
+      "angleDelta": [
+        -30.86237335205078,
+        -30.862373292446136
+      ],
+      "equalFinalPose": false,
+      "equalPanEndpoints": true,
+      "lateUpdateToDidMs": [
+        [
+          302.1947,
+          316.7504
+        ]
+      ],
+      "afterIdle": [
+        {
+          "draws": 1,
+          "lastDid": 516.6825,
+          "displayTicks": 0,
+          "subsequentActive": 0,
+          "willIntervals": []
+        },
+        {
+          "draws": 9,
+          "lastDid": 316.7504,
+          "displayTicks": 0,
+          "subsequentActive": 0,
+          "willIntervals": [
+            16.2425,
+            33.3235,
+            33.3586,
+            33.3311,
+            33.3279,
+            33.3547,
+            33.2995,
+            33.3493
+          ]
+        }
+      ]
+    }
+  },
+  "scheduleChecksPassed": true,
+  "strictPairPassed": false,
+  "passed": false
+}

@@ -1,0 +1,141 @@
+Base CuePhys/Features/BankPractice/BankPracticeView.swift target CuePhys/Features/SeparationPractice/SeparationPracticeView.swift ; common normalized blocks elided.
+1: import SwiftUI
+2: import SwiftData
+3–12: normalized same as Bank 4–13
+13:     @State private var pocketOrientation: PocketDisplay.Orientation = .landscape
+14–29: normalized same as Bank 14–29
+30:                 SceneTrainingSettings(route: vm.route, configuration: vm.record?.configuration ?? .init(),
+31:                     restarting: vm.record != nil, showsSpinOptions: true,
+32:                     strokePlayback: Binding(get: { vm.playsStroke }, set: { vm.setPlaysStroke($0) }),
+33:                     recoveryIssue: vm.recoveryIssue, onRetryRecovery: vm.retryRecovery,
+34:                     prepareBatch: SeparationQuestionGenerator.Prepared.prepare,
+35–58: normalized same as Bank 32–55
+59: 
+60:         .onChange(of: vm.record?.current?.id, initial: true) { _, questionID in
+61:             guard questionID != nil else { questionNotices.clear(); return }
+62:             questionNotices.show(questionPrompt, tone: .info, priority: .selection)
+63:         }
+64–77: normalized same as Bank 56–69
+78:                     .accessibilityLabel("分离角测试状态").accessibilityValue(vm.diagnostic)
+79–88: normalized same as Bank 71–80
+89:         "第\(vm.record?.questionNumber ?? 1)题 · 调整打点和力度 · \(PocketDisplay.name(index: vm.selectedPocketIndex, orientation: pocketOrientation))"
+90–96: normalized same as Bank 82–88
+97:         vm.record?.showingResult == false
+98:             ? vm.outcomeText.replacingOccurrences(of: "本杆", with: "上杆") : vm.outcomeText
+99–105: normalized same as Bank 91–97
+106:             // Derive the label from the current orientation without restarting its timer.
+107:             result.append(.init(text: questionPrompt, kind: .notice, identifier: "separation.question"))
+108:         }
+109:         if resultNotices.message != nil, !hidesPendingScore, vm.record?.latestShot != nil {
+110–120: normalized same as Bank 101–111
+121:             assessmentMode: true, allowsAssessmentSpinEditing: true,
+122–137: normalized same as Bank 113–128
+138:             layoutEditingBlocked: vm.isBusy,
+139:             onSpinChange: { vm.setSpin($0, $1) }, paletteKeys: vm.record?.current.map { ["_\($0.ballNumber)"] } ?? [], maximumPaletteCount: 1)
+140:     }
+141:     private var tablePage: some View {
+142:         BTTeachingTablePage(vm: vm, titleLabel: vm.title, identifier: "separation", preferencePage: vm.preferencePage,
+143:             onTrainingViewChange: { vm.switchTrainingView(to: $0) }, velocity: Binding(get: { Double(vm.instrumentInput.velocity) }, set: { vm.velocity = $0 }),
+144:             planning: controls, information: information, usesStandardTitle: true,
+145:             onPocketOrientationChange: { pocketOrientation = $0 },
+146:             pairedLeftContent: { layout in
+147:                 AnyView(VStack(spacing: layout.groupSpacing) {
+148:                     // Use the full vacant direction lane without shifting the action slots.
+149:                     VStack(spacing: layout.groupSpacing) {
+150:                         Color.clear.frame(height: layout.topDiameter + 14)
+151:                         BTTeachingAimRulerSpace(layout: layout)
+152:                     }.overlay(alignment: .top) {
+153:                         ViewThatFits(in: .vertical) {
+154:                             sidebarInformation(compact: false)
+155:                             sidebarInformation(compact: true)
+156:                             ScrollView(.vertical) { sidebarInformation(compact: true) }
+157:                                 .scrollBounceBehavior(.basedOnSize)
+158:                         }.padding(.bottom, Spacing.sm)
+159:                         .frame(width: layout.columnWidth).frame(maxHeight: .infinity, alignment: .top)
+160:                     }
+161–173: normalized same as Bank 159–171
+174:                                 enabled: vm.canAdjust && !vm.cameraTransitionBusy,
+175:                                 size: layout.auxiliarySize, identifier: "separation.geometry",
+176:                                 prepare: { vm.prepareGeometryReference() })
+177–182: normalized same as Bank 174–179
+183:     }
+184: 
+185:     private func sidebarInformation(compact: Bool) -> some View {
+186:         VStack(spacing: 0) {
+187:             sidebarMetric("题目", value: (vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
+188:                 ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15",
+189:                 identifier: "separation.questionInfo", compact: compact)
+190:             sidebarGroupGap
+191:             sidebarMetric("均分", value: displayedAverage.map { String(format: "%.1f", $0) } ?? "—",
+192:                           identifier: "separation.averageScore", compact: compact)
+193:             sidebarGroupGap
+194:             VStack(spacing: 2) {
+195:                 Text(vm.cutAngleDegrees.map { "切角 \(Int($0.rounded()))°" } ?? "切角 —")
+196:                 ThicknessOverlapIcon(cutAngle: vm.cutAngleDegrees ?? 0)
+197:                     .opacity(vm.cutAngleDegrees == nil ? 0.3 : 1)
+198:                     .accessibilityHidden(true)
+199:             }
+200:             .font(.btCaption2).monospacedDigit().foregroundStyle(HUDStyle.valueMeasured)
+201:             .accessibilityElement(children: .combine)
+202:             .accessibilityIdentifier("separation.cutAngle")
+203:             sidebarGroupGap
+204:             VStack(spacing: compact ? 2 : Spacing.xs) {
+205:                 routeLegend("目标", color: Color(SeparationRouteStyle.target), dash: SeparationRouteStyle.legendDash)
+206:                 if vm.shouldShowReference {
+207:                     routeLegend("参考", color: Color(SeparationRouteStyle.reference), dash: SeparationRouteStyle.legendDash)
+208:                         .accessibilityIdentifier("separation.referenceLegend")
+209:                         .accessibilityValue("中杆中力，无高低杆、无左右塞，杆速2.0")
+210:                 }
+211:                 if vm.record?.latestShot != nil {
+212:                     routeLegend("实际", color: Color(vm.actualRoutePresentation.color(SeparationRouteStyle.actual)), dash: SeparationRouteStyle.legendDash)
+213:                         .accessibilityIdentifier("separation.actualLegend")
+214:                 }
+215:             }
+216:             sidebarGroupGap
+217:             sidebarMetric("本题均分", value: vm.record?.currentQuestionAverage(
+218:                 excluding: hidesPendingScore ? vm.record?.latestShot?.id : nil).map { String(format: "%.1f", $0) } ?? "—",
+219:                           identifier: "separation.questionAverageScore", compact: compact)
+220:             sidebarGroupGap
+221:             sidebarMetric(vm.latestScoreTitle, value: hidesPendingScore ? "—" : vm.record?.latestShot?.score?.formatted ?? "—",
+222:                           identifier: "separation.latestScore", compact: compact)
+223:         }
+224:         .frame(maxHeight: .infinity, alignment: .top)
+225: 
+226:     }
+227: 
+228:     // Spend spare lane height between groups, while keeping each label/value pair together.
+229:     private var sidebarGroupGap: some View {
+230:         Spacer(minLength: 2).frame(minHeight: 2, idealHeight: 2, maxHeight: Spacing.md)
+231:     }
+232: 
+233: 
+234:     private var hidesPendingScore: Bool { !vm.isReplaying && vm.phase == .playing }
+235:     private var displayedAverage: Double? {
+236:         guard let record = vm.record else { return nil }
+237:         // The submitted first attempt is persisted before animation. Reveal its grade only after playback.
+238:         if hidesPendingScore, let attempt = record.currentAttempt,
+239:            attempt.id == record.latestShot?.id, let score = attempt.score {
+240:             let count = record.totalScoredCount - 1
+241:             return count > 0 ? (record.totalScoreSum - score.value) / Double(count) : nil
+242:         }
+243:         return record.averageScore
+244:     }
+245: 
+246:     private func sidebarMetric(_ title: String, value: String, identifier: String, compact: Bool) -> some View {
+247:         VStack(spacing: compact ? 0 : 2) {
+248:             Text(title).font(.btCaption2).foregroundStyle(HUDStyle.labelColor)
+249:             Text(value).font(.btCaption.weight(.semibold)).monospacedDigit().foregroundStyle(.white).lineLimit(1)
+250:         }
+251:         .accessibilityElement(children: .combine)
+252:         .accessibilityIdentifier(identifier)
+253:     }
+254: 
+255:     private func routeLegend(_ label: String, color: Color, dash: [CGFloat]) -> some View {
+256:         HStack(spacing: Spacing.xs) {
+257:             Path { path in path.move(to: .init(x: 0, y: 1)); path.addLine(to: .init(x: 14, y: 1)) }
+258:                 .stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: dash))
+259:                 .frame(width: 14, height: 2).accessibilityHidden(true)
+260:             Text(label).font(.btCaption2).foregroundStyle(.white)
+261:         }.accessibilityElement(children: .combine)
+262:     }
+263: }

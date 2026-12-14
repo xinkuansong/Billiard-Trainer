@@ -1,0 +1,79 @@
+"""Build only from a private, hashed copy. Use inside scripts/local_test_lifecycle.py."""
+from pathlib import Path
+import json, os, sys, subprocess, time, shutil
+
+sys.path.insert(0,'scripts')
+import mac_mini_queue as q
+
+base=Path(__file__).resolve().parent
+ev=Path(os.environ['QIUJI_TEST_EVIDENCE']).resolve()
+work=Path(os.environ['QIUJI_TEST_WORK']).resolve()
+src=work/'source'
+uid=sys.argv[1]
+bid='com.youbilliards.lampcheck1212'
+print(ev,flush=True)
+before=q.working_files(Path.cwd(),q.ROOTS)
+for rel,row in before.items():
+    target=src/rel
+    target.parent.mkdir(parents=True,exist_ok=True)
+    q.copy_file(Path(rel),target)
+    target.chmod(0o755 if row['executable'] else 0o644)
+assert q.working_files(src,q.ROOTS)==before
+(ev/'before.json').write_text(json.dumps(before,sort_keys=True))
+def patch(rel,needle,new,n=1):
+    path=src/rel
+    original=path.read_text()
+    assert original.count(needle)==n,(rel,needle,original.count(needle))
+    path.write_text(original.replace(needle,new))
+proj='CuePhys.xcodeproj/project.pbxproj'
+patch(proj,'PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.cuephys','PRODUCT_BUNDLE_IDENTIFIER = '+bid,8)
+patch(proj,'CODE_SIGN_ENTITLEMENTS = "$(CUEPHYS_ENTITLEMENTS)";','CODE_SIGN_ENTITLEMENTS = "";',2)
+plist='CuePhys/Resources/Info.plist'
+patch(plist,'$(WECHAT_APP_ID)','lampcheck1212',2)
+patch(plist,'<key>CFBundleDisplayName</key>\n\t<string>CuePhys</string>','<key>CFBundleDisplayName</key>\n\t<string>球迹灯光对照</string>')
+scene='CuePhys/Core/Scene/AngleTrainingScene.swift'
+key='    private func setupPlainLighting() {'
+patch(scene,key,'    private(set) var lampSources: [(SCNNode,SCNLight)] = []\n'+key)
+key='        rootNode.addChildNode(fillLight)'
+patch(scene,key,key+'''
+        if let main=directional.light, let fill=fillLight.light {
+            lampSources.append(contentsOf:[(directional,main),(fillLight,fill)])
+        }''')
+page='CuePhys/Features/PositionPlay/Views/FreePlayView.swift'
+key='            applyPagePreferences()\n            if isShotSimulation'
+patch(page,key,'''            if isDailyClearance {
+                DispatchQueue.main.asyncAfter(deadline:.now()+3.5) {
+                    if !is3D {toggleDailyCamera()}
+                    LampBench.shared.enter(vm)
+                }
+            }
+'''+key)
+view='CuePhys/Core/Scene/AngleSceneView.swift'
+original=(src/view).read_text()
+for i in range(4):
+    (src/view).write_text(original+(base/'LampBench.swift').read_text())
+    after=q.working_files(src,q.ROOTS)
+    changed={k:v for k,v in after.items() if before[k]!=v}
+    assert set(changed)=={proj,plist,page,scene,view} and after.keys()==before.keys()
+    (ev/f'identity{i}.json').write_text(json.dumps(dict(base=q.digest(ev/'before.json'),changes=changed,inputs=len(before)),indent=2))
+    for f in ['LampBench.swift','run.py','args.json']:
+        shutil.copyfile(base/f,ev/f)
+    cmd=['make','-f',str(Path('scripts/Makefile').resolve()),'_test','PROJECT_FLAG=-project '+str(src/'CuePhys.xcodeproj'),'SCHEME=CuePhys','BUILD_DIR='+str(work/'build'),'DERIVED_DATA='+str(work/'DerivedData'),'TEST_DESTINATION=generic/platform=iOS','TEST_CODE_COVERAGE=NO','TEST_ACTION=build','TEST_BUILD_SETTINGS=-jobs 7 ARCHS=arm64 CODE_SIGN_STYLE=Automatic','TEST_LOG='+str(ev/f'build{i}.log'),'TEST_JUNIT='+str(ev/f'build{i}.xml')]
+    (ev/f'cmd{i}.json').write_text(json.dumps(cmd))
+    print('build',i,flush=True)
+    with (ev/f'make{i}.log').open('w') as log:
+        code=subprocess.run(cmd,cwd=src,stdout=log,stderr=subprocess.STDOUT).returncode
+    print('build result',code,flush=True)
+    if not code:
+        for _ in range(300):
+            if (base/'device.py').exists():break
+            time.sleep(1)
+        shutil.copyfile(base/'device.py',ev/'device.py')
+        raise SystemExit(subprocess.call([sys.executable,str(ev/'device.py'),uid,bid]))
+    for _ in range(300):
+        if (ev/'rebuild').exists():
+            (ev/'rebuild').unlink()
+            break
+        time.sleep(1)
+    else:break
+raise SystemExit(1)

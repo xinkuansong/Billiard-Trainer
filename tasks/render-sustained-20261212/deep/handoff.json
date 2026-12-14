@@ -1,0 +1,696 @@
+{
+  "alignment": {
+    "alignmentLift": 0.005262315273284912,
+    "measuredBedY": 0.794737696647644,
+    "modelScale": 0.9967949390411377,
+    "modelSurfaceBeforeCorrection": -0.036603059619665146
+  },
+  "clothFaces": 9710,
+  "device": "Apple M5 Pro",
+  "frames": [
+    {
+      "archived": true,
+      "balls": 5,
+      "baseline": "d1b12a31fbfdb4f9349bd1e23cd9ddb1c2e5d51ca35658bb9bcf790317d0c92a",
+      "calls": 1,
+      "diag": {
+        "above": {
+          "changedChannels": 4960580,
+          "changedPixels": 1653539,
+          "maximumChannelDifference": 255
+        },
+        "ballsDepth": {
+          "changedChannels": 55103,
+          "changedPixels": 21734,
+          "maximumChannelDifference": 248
+        },
+        "ballsForced": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "below": {
+          "changedChannels": 6,
+          "changedPixels": 2,
+          "maximumChannelDifference": 99
+        },
+        "forced": {
+          "changedChannels": 55103,
+          "changedPixels": 21734,
+          "maximumChannelDifference": 248
+        },
+        "hookOnly": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        }
+      },
+      "diff": {
+        "changedChannels": 31,
+        "changedPixels": 17,
+        "maximumChannelDifference": 17
+      },
+      "early": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "i": 0,
+      "input": "0aab2c0c769df727fae2e76a795cf2c0311ede000273088542f67d2f93d39fd2",
+      "key": "yaw",
+      "late": {
+        "changedChannels": 143,
+        "changedPixels": 88,
+        "maximumChannelDifference": 17
+      },
+      "recovered": "d1b12a31fbfdb4f9349bd1e23cd9ddb1c2e5d51ca35658bb9bcf790317d0c92a",
+      "split": "bc4266e0fff0ea12f6750c4fe38949f5a512d7217477a45f0a9acfc20b60af88",
+      "lessEqual": {
+        "above": {
+          "changedChannels": 55102,
+          "changedPixels": 21730,
+          "maximumChannelDifference": 248
+        },
+        "ballsDepth": {
+          "changedChannels": 65190,
+          "changedPixels": 21730,
+          "maximumChannelDifference": 255
+        },
+        "ballsForced": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "below": {
+          "changedChannels": 5009041,
+          "changedPixels": 1672945,
+          "maximumChannelDifference": 255
+        },
+        "forced": {
+          "changedChannels": 4960617,
+          "changedPixels": 1653539,
+          "maximumChannelDifference": 255
+        },
+        "hookOnly": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        }
+      },
+      "withoutCloth": {
+        "changedChannels": 6430215,
+        "changedPixels": 2144474,
+        "maximumChannelDifference": 247
+      }
+    },
+    {
+      "archived": false,
+      "balls": 5,
+      "baseline": "c7526bf69acfa84055781733996277ecb8600819a88dafdc5063f613e02601fa",
+      "calls": 1,
+      "diag": {
+        "above": {
+          "changedChannels": 5262303,
+          "changedPixels": 1754112,
+          "maximumChannelDifference": 255
+        },
+        "ballsDepth": {
+          "changedChannels": 55220,
+          "changedPixels": 21841,
+          "maximumChannelDifference": 248
+        },
+        "ballsForced": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "below": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "forced": {
+          "changedChannels": 55220,
+          "changedPixels": 21841,
+          "maximumChannelDifference": 248
+        },
+        "hookOnly": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        }
+      },
+      "diff": {
+        "changedChannels": 34,
+        "changedPixels": 18,
+        "maximumChannelDifference": 79
+      },
+      "early": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "i": 9,
+      "input": "63e5aea67fc1300e32b77d77cc9d31afda958170d14dc95d15b30a0209572db1",
+      "key": "yaw",
+      "late": {
+        "changedChannels": 211,
+        "changedPixels": 117,
+        "maximumChannelDifference": 79
+      },
+      "recovered": "c7526bf69acfa84055781733996277ecb8600819a88dafdc5063f613e02601fa",
+      "split": "29621d0bac6430cce9d96bbf9cb1b33ba11d1ac9ca971547bf688b35a295e2fb",
+      "lessEqual": {
+        "above": {
+          "changedChannels": 55212,
+          "changedPixels": 21838,
+          "maximumChannelDifference": 248
+        },
+        "ballsDepth": {
+          "changedChannels": 65514,
+          "changedPixels": 21838,
+          "maximumChannelDifference": 255
+        },
+        "ballsForced": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "below": {
+          "changedChannels": 5303902,
+          "changedPixels": 1771314,
+          "maximumChannelDifference": 255
+        },
+        "forced": {
+          "changedChannels": 5262336,
+          "changedPixels": 1754112,
+          "maximumChannelDifference": 255
+        },
+        "hookOnly": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        }
+      },
+      "withoutCloth": {
+        "changedChannels": 6732943,
+        "changedPixels": 2246304,
+        "maximumChannelDifference": 246
+      }
+    },
+    {
+      "archived": true,
+      "balls": 5,
+      "baseline": "a3e7c40bed386c3f521ffead77c20b302a2b5e4dc6d71173c6dc7af168855d99",
+      "calls": 1,
+      "diag": {
+        "above": {
+          "changedChannels": 4929360,
+          "changedPixels": 1643134,
+          "maximumChannelDifference": 255
+        },
+        "ballsDepth": {
+          "changedChannels": 54631,
+          "changedPixels": 21349,
+          "maximumChannelDifference": 248
+        },
+        "ballsForced": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "below": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "forced": {
+          "changedChannels": 54631,
+          "changedPixels": 21349,
+          "maximumChannelDifference": 248
+        },
+        "hookOnly": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        }
+      },
+      "diff": {
+        "changedChannels": 51,
+        "changedPixels": 29,
+        "maximumChannelDifference": 54
+      },
+      "early": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "i": 6,
+      "input": "6a9358ff8a8c6d2408e72182191537f5062ecd110bc8324762758d8c5665b0c8",
+      "key": "roll",
+      "late": {
+        "changedChannels": 185,
+        "changedPixels": 102,
+        "maximumChannelDifference": 54
+      },
+      "recovered": "a3e7c40bed386c3f521ffead77c20b302a2b5e4dc6d71173c6dc7af168855d99",
+      "split": "efe50d4bfd9df76e102c61d0773c4a9aee8ddeac0095a09b79b121bd1b288150",
+      "lessEqual": {
+        "above": {
+          "changedChannels": 54627,
+          "changedPixels": 21346,
+          "maximumChannelDifference": 248
+        },
+        "ballsDepth": {
+          "changedChannels": 64038,
+          "changedPixels": 21346,
+          "maximumChannelDifference": 255
+        },
+        "ballsForced": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "below": {
+          "changedChannels": 4977846,
+          "changedPixels": 1662327,
+          "maximumChannelDifference": 255
+        },
+        "forced": {
+          "changedChannels": 4929402,
+          "changedPixels": 1643134,
+          "maximumChannelDifference": 255
+        },
+        "hookOnly": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        }
+      },
+      "withoutCloth": {
+        "changedChannels": 6378441,
+        "changedPixels": 2127202,
+        "maximumChannelDifference": 247
+      }
+    },
+    {
+      "archived": true,
+      "balls": 16,
+      "baseline": "6e83f96f0cfcf5ecabf2178c937c8e049fc4efccc8abdfe5790c6cbbfe33f349",
+      "calls": 1,
+      "diag": {
+        "above": {
+          "changedChannels": 4756379,
+          "changedPixels": 1585485,
+          "maximumChannelDifference": 255
+        },
+        "ballsDepth": {
+          "changedChannels": 219328,
+          "changedPixels": 83522,
+          "maximumChannelDifference": 248
+        },
+        "ballsForced": {
+          "changedChannels": 8547,
+          "changedPixels": 2881,
+          "maximumChannelDifference": 193
+        },
+        "below": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "forced": {
+          "changedChannels": 211075,
+          "changedPixels": 80769,
+          "maximumChannelDifference": 248
+        },
+        "hookOnly": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        }
+      },
+      "diff": {
+        "changedChannels": 54,
+        "changedPixels": 32,
+        "maximumChannelDifference": 54
+      },
+      "early": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "i": 4,
+      "input": "345bd7b474c4e3f06fcaabb159c73e41485a6bfeac52567ce700efaf88652af8",
+      "key": "spread",
+      "late": {
+        "changedChannels": 581,
+        "changedPixels": 296,
+        "maximumChannelDifference": 82
+      },
+      "recovered": "6e83f96f0cfcf5ecabf2178c937c8e049fc4efccc8abdfe5790c6cbbfe33f349",
+      "split": "0db28ad088c38c543b0d799dcb085dd29741b5339c2115aec886f93cd19ddde2",
+      "lessEqual": {
+        "above": {
+          "changedChannels": 211006,
+          "changedPixels": 80769,
+          "maximumChannelDifference": 248
+        },
+        "ballsDepth": {
+          "changedChannels": 250560,
+          "changedPixels": 83522,
+          "maximumChannelDifference": 243
+        },
+        "ballsForced": {
+          "changedChannels": 8547,
+          "changedPixels": 2881,
+          "maximumChannelDifference": 193
+        },
+        "below": {
+          "changedChannels": 4956345,
+          "changedPixels": 1662327,
+          "maximumChannelDifference": 255
+        },
+        "forced": {
+          "changedChannels": 4756455,
+          "changedPixels": 1585485,
+          "maximumChannelDifference": 255
+        },
+        "hookOnly": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        }
+      },
+      "withoutCloth": {
+        "changedChannels": 6196749,
+        "changedPixels": 2066986,
+        "maximumChannelDifference": 247
+      }
+    },
+    {
+      "archived": true,
+      "balls": 5,
+      "baseline": "b1831f4069edb81f54d721153d309eb8d1af345a7b98b787a002231e49958e8c",
+      "calls": 1,
+      "diag": {
+        "above": {
+          "changedChannels": 4928275,
+          "changedPixels": 1642772,
+          "maximumChannelDifference": 255
+        },
+        "ballsDepth": {
+          "changedChannels": 55284,
+          "changedPixels": 21718,
+          "maximumChannelDifference": 255
+        },
+        "ballsForced": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "below": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "forced": {
+          "changedChannels": 55284,
+          "changedPixels": 21718,
+          "maximumChannelDifference": 255
+        },
+        "hookOnly": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        }
+      },
+      "diff": {
+        "changedChannels": 51,
+        "changedPixels": 29,
+        "maximumChannelDifference": 54
+      },
+      "early": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "i": 8,
+      "input": "7081e65752a236c58a03297cb54321f1c18c954bd0b543a103c765cd3f176c0c",
+      "key": "fade",
+      "late": {
+        "changedChannels": 8501,
+        "changedPixels": 2881,
+        "maximumChannelDifference": 104
+      },
+      "recovered": "b1831f4069edb81f54d721153d309eb8d1af345a7b98b787a002231e49958e8c",
+      "split": "a2a2f15f80077964d7e8152156b1b8c76494cefced3268ad39cc8f8aea60b081",
+      "lessEqual": {
+        "above": {
+          "changedChannels": 55284,
+          "changedPixels": 21715,
+          "maximumChannelDifference": 255
+        },
+        "ballsDepth": {
+          "changedChannels": 65145,
+          "changedPixels": 21715,
+          "maximumChannelDifference": 255
+        },
+        "ballsForced": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "below": {
+          "changedChannels": 4977404,
+          "changedPixels": 1662327,
+          "maximumChannelDifference": 255
+        },
+        "forced": {
+          "changedChannels": 4928322,
+          "changedPixels": 1642774,
+          "maximumChannelDifference": 255
+        },
+        "hookOnly": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        }
+      },
+      "withoutCloth": {
+        "changedChannels": 6385288,
+        "changedPixels": 2129488,
+        "maximumChannelDifference": 247
+      }
+    },
+    {
+      "archived": false,
+      "balls": 5,
+      "baseline": "87ea4a06549436b7f9f396e58317bcfe961631e512e01775493c058932df1f8a",
+      "calls": 1,
+      "diag": {
+        "above": {
+          "changedChannels": 2123499,
+          "changedPixels": 707833,
+          "maximumChannelDifference": 255
+        },
+        "ballsDepth": {
+          "changedChannels": 95981,
+          "changedPixels": 35828,
+          "maximumChannelDifference": 248
+        },
+        "ballsForced": {
+          "changedChannels": 32845,
+          "changedPixels": 10981,
+          "maximumChannelDifference": 240
+        },
+        "below": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "forced": {
+          "changedChannels": 592053,
+          "changedPixels": 201339,
+          "maximumChannelDifference": 251
+        },
+        "hookOnly": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        }
+      },
+      "diff": {
+        "changedChannels": 12,
+        "changedPixels": 6,
+        "maximumChannelDifference": 1
+      },
+      "early": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "i": 0,
+      "input": "1517b98d8626e38608246323ad8b0797f7120a2b3841878f59ba1e9011f65648",
+      "key": "edge",
+      "late": {
+        "changedChannels": 136,
+        "changedPixels": 76,
+        "maximumChannelDifference": 5
+      },
+      "recovered": "87ea4a06549436b7f9f396e58317bcfe961631e512e01775493c058932df1f8a",
+      "split": "616a00785a0b56e9c3bfc84414e45c7884a109659b12886adfed3a9eb55b87b2",
+      "lessEqual": {
+        "above": {
+          "changedChannels": 592047,
+          "changedPixels": 201338,
+          "maximumChannelDifference": 251
+        },
+        "ballsDepth": {
+          "changedChannels": 107543,
+          "changedPixels": 35874,
+          "maximumChannelDifference": 255
+        },
+        "ballsForced": {
+          "changedChannels": 32845,
+          "changedPixels": 10981,
+          "maximumChannelDifference": 240
+        },
+        "below": {
+          "changedChannels": 2758102,
+          "changedPixels": 923192,
+          "maximumChannelDifference": 255
+        },
+        "forced": {
+          "changedChannels": 2123499,
+          "changedPixels": 707833,
+          "maximumChannelDifference": 255
+        },
+        "hookOnly": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        }
+      },
+      "withoutCloth": {
+        "changedChannels": 2910531,
+        "changedPixels": 972630,
+        "maximumChannelDifference": 248
+      }
+    },
+    {
+      "archived": false,
+      "balls": 5,
+      "baseline": "fda47ab4f53a7ebafd413544bfbe391810b902fe3972db80fe420da37d1cb685",
+      "calls": 1,
+      "diag": {
+        "above": {
+          "changedChannels": 4311585,
+          "changedPixels": 1437195,
+          "maximumChannelDifference": 255
+        },
+        "ballsDepth": {
+          "changedChannels": 23821,
+          "changedPixels": 8993,
+          "maximumChannelDifference": 248
+        },
+        "ballsForced": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "below": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "forced": {
+          "changedChannels": 23821,
+          "changedPixels": 8993,
+          "maximumChannelDifference": 248
+        },
+        "hookOnly": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        }
+      },
+      "diff": {
+        "changedChannels": 17,
+        "changedPixels": 11,
+        "maximumChannelDifference": 35
+      },
+      "early": {
+        "changedChannels": 5,
+        "changedPixels": 3,
+        "maximumChannelDifference": 1
+      },
+      "i": 0,
+      "input": "012d46677096eee74d0edb74fc8181cfa4a007a40acbbcfd76942fa4502f200f",
+      "key": "high",
+      "late": {
+        "changedChannels": 86,
+        "changedPixels": 78,
+        "maximumChannelDifference": 35
+      },
+      "recovered": "fda47ab4f53a7ebafd413544bfbe391810b902fe3972db80fe420da37d1cb685",
+      "split": "faecf98a840669b76408215c139a7398e12f07a2817db294ea9abdbeab2323d2",
+      "lessEqual": {
+        "above": {
+          "changedChannels": 23826,
+          "changedPixels": 8993,
+          "maximumChannelDifference": 248
+        },
+        "ballsDepth": {
+          "changedChannels": 26979,
+          "changedPixels": 8993,
+          "maximumChannelDifference": 245
+        },
+        "ballsForced": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        },
+        "below": {
+          "changedChannels": 4330592,
+          "changedPixels": 1444534,
+          "maximumChannelDifference": 255
+        },
+        "forced": {
+          "changedChannels": 4311585,
+          "changedPixels": 1437195,
+          "maximumChannelDifference": 255
+        },
+        "hookOnly": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maximumChannelDifference": 0
+        }
+      },
+      "withoutCloth": {
+        "changedChannels": 5515228,
+        "changedPixels": 1839016,
+        "maximumChannelDifference": 234
+      }
+    }
+  ],
+  "names": [
+    "TaiNi",
+    "Gold",
+    "White",
+    "Leather",
+    "BlackWood",
+    "WeiBian",
+    "Wood",
+    "MG_Gold",
+    "Black"
+  ],
+  "target": {
+    "depthStencil4": 0,
+    "MSAA4": 0,
+    "resolve": 16023552,
+    "staging": 15548416,
+    "totalExplicitTarget": 31571968
+  },
+  "passes": 49
+}

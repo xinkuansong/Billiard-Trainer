@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 505" width="1100" height="505" role="img" aria-label="第二笔方向从发出到上屏，按主线程、球桌与合成拆解">
+<rect width="1100" height="505" fill="#f7fafc"/><g font-family="PingFang SC, system-ui, sans-serif">
+<text x="31" y="39" text-anchor="start" font-size="25" font-weight="650" fill="#15344c">同一笔瞄准方向，为什么处理早了，上屏却晚了？</text>
+<text x="31" y="68" text-anchor="start" font-size="15" font-weight="400" fill="#476170">A16 iPad  ·  第一人称  ·  零点为第二笔实际发出  ·  刻度与读数均为毫秒</text>
+<rect x="32" y="93" width="20" height="10" fill="#a4511a" rx="2"/>
+<text x="60" y="104" text-anchor="start" font-size="14" font-weight="400" fill="#15344c">主线程排队</text>
+<rect x="203" y="93" width="20" height="10" fill="#cc926a" rx="2"/>
+<text x="231" y="104" text-anchor="start" font-size="14" font-weight="400" fill="#15344c">接收到提交</text>
+<rect x="384" y="93" width="20" height="10" fill="#00766f" rx="2"/>
+<text x="412" y="104" text-anchor="start" font-size="14" font-weight="400" fill="#15344c">提交至球桌画完</text>
+<rect x="596" y="93" width="20" height="10" fill="#356498" rx="2"/>
+<text x="624" y="104" text-anchor="start" font-size="14" font-weight="400" fill="#15344c">球桌画完至合成结束</text>
+<rect x="835" y="93" width="20" height="10" fill="#c8d4e1" rx="2"/>
+<text x="863" y="104" text-anchor="start" font-size="14" font-weight="400" fill="#15344c">合成结束至实际换帧</text>
+<text x="157" y="139" text-anchor="middle" font-size="13" font-weight="400" fill="#476170">0</text>
+<rect x="157" y="149" width="1" height="181" fill="#dbe4ea" rx="0"/>
+<text x="277" y="139" text-anchor="middle" font-size="13" font-weight="400" fill="#476170">10</text>
+<rect x="277" y="149" width="1" height="181" fill="#dbe4ea" rx="0"/>
+<text x="397" y="139" text-anchor="middle" font-size="13" font-weight="400" fill="#476170">20</text>
+<rect x="397" y="149" width="1" height="181" fill="#dbe4ea" rx="0"/>
+<text x="517" y="139" text-anchor="middle" font-size="13" font-weight="400" fill="#476170">30</text>
+<rect x="517" y="149" width="1" height="181" fill="#dbe4ea" rx="0"/>
+<text x="637" y="139" text-anchor="middle" font-size="13" font-weight="400" fill="#476170">40</text>
+<rect x="637" y="149" width="1" height="181" fill="#dbe4ea" rx="0"/>
+<text x="757" y="139" text-anchor="middle" font-size="13" font-weight="400" fill="#476170">50</text>
+<rect x="757" y="149" width="1" height="181" fill="#dbe4ea" rx="0"/>
+<text x="877" y="139" text-anchor="middle" font-size="13" font-weight="400" fill="#476170">60</text>
+<rect x="877" y="149" width="1" height="181" fill="#dbe4ea" rx="0"/>
+<text x="997" y="139" text-anchor="middle" font-size="13" font-weight="400" fill="#476170">70</text>
+<rect x="997" y="149" width="1" height="181" fill="#dbe4ea" rx="0"/>
+<text x="31" y="193" text-anchor="start" font-size="15" font-weight="610" fill="#15344c">按下局部刷新</text>
+<rect x="157" y="175" width="277.6284" height="26" fill="#a4511a" rx="0"/>
+<rect x="434.6284" y="175" width="30.08051999999998" height="26" fill="#cc926a" rx="0"/>
+<rect x="464.70892" y="175" width="216.74052000000012" height="26" fill="#00766f" rx="0"/>
+<rect x="681.4494400000001" y="175" width="94.17539999999997" height="26" fill="#356498" rx="0"/>
+<rect x="775.6248400000001" y="175" width="27.145560000000046" height="26" fill="#c8d4e1" rx="0"/>
+<text x="434.6284" y="166" text-anchor="middle" font-size="14" font-weight="620" fill="#ad481b">收到 23.14</text>
+<text x="681.4494400000001" y="224" text-anchor="middle" font-size="14" font-weight="620" fill="#006b68">画完 43.70</text>
+<text x="802.7704000000001" y="166" text-anchor="middle" font-size="14" font-weight="620" fill="#15344c">上屏 53.81</text>
+<path d="M802.7704000000001,172 v37" stroke="#28384b" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="802.7704000000001" y="226" text-anchor="middle" font-size="13" font-weight="500" fill="#476170">目标刷新 53.81</text>
+<text x="31" y="288" text-anchor="start" font-size="15" font-weight="610" fill="#15344c">再隔离早期通知</text>
+<rect x="157" y="270" width="32.35680000000002" height="26" fill="#a4511a" rx="0"/>
+<rect x="189.35680000000002" y="270" width="48.12119999999999" height="26" fill="#cc926a" rx="0"/>
+<rect x="237.478" y="270" width="252.42347999999998" height="26" fill="#00766f" rx="0"/>
+<rect x="489.90148" y="270" width="270.05448" height="26" fill="#356498" rx="0"/>
+<rect x="759.95596" y="270" width="201.0490799999999" height="26" fill="#c8d4e1" rx="0"/>
+<text x="189.35680000000002" y="261" text-anchor="middle" font-size="14" font-weight="620" fill="#ad481b">收到 2.70</text>
+<text x="489.90148" y="319" text-anchor="middle" font-size="14" font-weight="620" fill="#006b68">画完 27.74</text>
+<text x="961.0050399999999" y="261" text-anchor="middle" font-size="14" font-weight="620" fill="#15344c">上屏 67.00</text>
+<path d="M761.02,267 v37" stroke="#28384b" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="761.02" y="321" text-anchor="middle" font-size="13" font-weight="500" fill="#476170">目标刷新 50.33</text>
+<rect x="28" y="349" width="1044" height="126" fill="#e7eff5" rx="8"/>
+<text x="48" y="377" text-anchor="start" font-size="18" font-weight="650" fill="#15344c">第二笔排队少了 20.44 ms，球桌画完提前 15.96 ms，实际显示晚了 13.19 ms。</text>
+<text x="48" y="408" text-anchor="start" font-size="15" font-weight="400" fill="#15344c">候选的合成 GPU 区间在目标刷新前 0.09 ms 结束，命令完成记录在刷新后 0.16 ms。实际换帧落在下一拍。</text>
+<text x="48" y="440" text-anchor="start" font-size="14" font-weight="400" fill="#476170">同一进程各一段。色块表示时间点之间的间隔，包含等待与并行工作，不能据此换算 GPU 占用或长期帧率。</text>
+</g></svg>

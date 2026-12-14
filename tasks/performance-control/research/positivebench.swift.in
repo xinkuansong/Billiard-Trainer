@@ -1,0 +1,72 @@
+typealias V=SIMD3<Double>
+struct Test {
+    let p,w,v,u,a,b:V
+    let r,h:Double
+}
+func query(_ x:Test,_ alt:Bool)->UInt64 {
+    let v=alt ? New.ballBallCollisionTime(p1:x.p,p2:x.w,v1:x.v,v2:x.u,a1:x.a,a2:x.b,R:x.r,maxTime:x.h)
+              : Stock.ballBallCollisionTime(p1:x.p,p2:x.w,v1:x.v,v2:x.u,a1:x.a,a2:x.b,R:x.r,maxTime:x.h)
+    return v.map{UInt64($0.bitPattern)} ?? 0x1_0000_0000
+}
+var checked=0,hits=0,inputs=[Test]()
+func check(_ x:Test,_ timed:Bool=false) {
+    let expected=query(x,false)
+    precondition(expected==query(x,true),"\(x)")
+    if timed {
+        let out=CountNew.ballBallCollisionTime(p1:x.p,p2:x.w,v1:x.v,v2:x.u,a1:x.a,a2:x.b,R:x.r,maxTime:x.h)
+        precondition((out.map{UInt64($0.bitPattern)} ?? 0x1_0000_0000)==expected)
+        inputs.append(x)
+    }
+    checked += 1
+    if expected != 0x1_0000_0000 {hits += 1}
+}
+let radius=Double(Float(0.05715)/2),d=radius*2
+var seed:UInt64=0x71389dd10fba7ef2
+func draw()->Double {
+    seed=seed &* 6364136223846793005 &+ 1442695040888963407
+    return Double(seed>>11)*0x1p-53
+}
+for gap in [0.0,1e-9,0.01,0.3,1.25] {
+    for z in [0.0,d.nextDown,d,d.nextUp,d+1e-8,d+0.0008,d+0.001,d*2] {
+        for speed in [-4.0,-0.01,0.0,0.2,1.0,4.0] {
+            for a in [-2.0,-2e-6,0.0,(2e-6).nextDown,2e-6,(2e-6).nextUp,0.2,2.0] {
+                for c in [0.0,-0.5,1.0] {
+                    for t in [-0.1,0,1e-12,0.1,1.0,15,64,65,Double.infinity,Double.nan] {
+                        check(Test(p:V(d+gap,0,z),w:.zero,v:V(speed,0,0),u:.zero,a:V(a,0,c),b:.zero,r:radius,h:t))
+                    }
+                }
+            }
+        }
+    }
+}
+let boundaryHits=hits
+func position(_ spatial:Bool)->V {V(2.54*(draw()-0.5),spatial ? draw()*0.2 : 0.828575,1.27*(draw()-0.5))}
+func motion(_ spatial:Bool)->V {V(4*draw()-2,spatial ? draw()-0.5:0,4*draw()-2)}
+for k in 0..<65536 {
+    let spatial=k%16==0,p=position(spatial),w=position(spatial)
+    let v=motion(spatial),u=k%4==0 ? motion(spatial) : V.zero
+    let a=k%5==0 ? motion(spatial) : v * (-0.196/sqrt(v.x*v.x+v.z*v.z))
+    let b=k%4==0 ? motion(spatial):V.zero
+    let h=k%4==0 ? draw()*15:15
+    check(Test(p:p,w:w,v:v,u:u,a:a,b:b,r:radius,h:h),true)
+}
+@inline(never) func batch(_ b:Bool,_ xs:[Test])->UInt64 {
+    var sum:UInt64=0
+    for x in xs {sum=(sum &* 33) &+ query(x,b)}
+    return sum
+}
+let golden=batch(false,inputs)
+precondition(golden==batch(true,inputs))
+var records=[[String:Any]]()
+for i in 0..<12 {
+    for tag in (i%2==0 ? ["A","B","N","A"] : ["B","A","A","N"]) {
+        let b=tag=="B",start=DispatchTime.now().uptimeNanoseconds
+        let value=batch(b,inputs)
+        let end=DispatchTime.now().uptimeNanoseconds
+        precondition(value==golden)
+        records.append(["tag":tag,"ms":Double(end-start)*1e-6])
+    }
+}
+let result:[String:Any]=["checked":checked,"hits":hits,"boundaryHits":boundaryHits,
+    "avoided":CountNew.count,"calls":inputs.count,"records":records]
+print(String(data:try! JSONSerialization.data(withJSONObject:result, options:[.sortedKeys]),encoding:.utf8)!)

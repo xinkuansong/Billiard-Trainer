@@ -1,0 +1,935 @@
+{
+  "control": {
+    "run": "e31b14c725de4528b5cbc0610c88a097",
+    "config": {
+      "width": 2360,
+      "power": false,
+      "app": 0,
+      "fps": 30,
+      "scale": 2,
+      "delegate": "Optional(<CuePhys.FrameDelegate: 0x10f3477c0>)",
+      "lighting": "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|16|R|reference|applied",
+      "level": 0.949999988079071,
+      "thermal": 0,
+      "aa": 2,
+      "profile": "R",
+      "format": 81,
+      "charging": 1,
+      "layers": [
+        "CAMetalLayer",
+        "CALayer"
+      ],
+      "brightness": 0.6000000238418579,
+      "height": 1640
+    },
+    "duration": 1416.886,
+    "count": 79,
+    "issued": 114,
+    "activeDraws": 83,
+    "req1": 5.659542,
+    "req2": 53.33975,
+    "gap1": 47.680208,
+    "run1": 46.227833,
+    "firstEye": [
+      1
+    ],
+    "secondEye": [
+      3
+    ],
+    "secondEvent": 39.826917,
+    "latestAtSecond": 3,
+    "secondTick": 53.303292,
+    "t2Stamp": 13.773333,
+    "t2Commit": 40.663333,
+    "lagMedian": 11.902791680768132,
+    "lagP95": 14.142625019303523,
+    "gapMedian": 17.129854,
+    "gapP95": 23.245166,
+    "gapMax": 47.680208,
+    "gap1Graph": 34,
+    "gap1Samples": 47,
+    "running": 909.249973,
+    "runningPct": 64.172,
+    "queue": 417.572414,
+    "queuePct": 29.471,
+    "blocked": 474.741617,
+    "roots": 81,
+    "rootsPerSecond": 57.167619695585955,
+    "withSleep": 76,
+    "sleeps": 446,
+    "cpu": {
+      "samples": 911,
+      "GraphHost.flushTransactions": 624,
+      "FreePlayView.": 184,
+      "dailyPaletteBall": 30,
+      "updateUIView": 62,
+      "AngleSceneView.": 121,
+      "RB::": 30,
+      "CA::Transaction": 177,
+      "MobileTableRendering.isEnabled": 55,
+      "handlePan": 58,
+      "requestLiveTrajectoryPreview": 15,
+      "DailyTemplateHeader": 49,
+      "PositionPlayViewModel.": 85,
+      "SwiftUI": 5,
+      "AG::Graph": 669
+    },
+    "solveCount": 27,
+    "solveWaitTotal": 215.91316665580962,
+    "solveWaitMedian": 7.267124994541518,
+    "solveWaitP95": 15.731833336758427,
+    "solveOverlap": 106.155919,
+    "solveComputeMedian": 9.90391666709911,
+    "releasePoseCheck": "FAIL",
+    "poseDiff": [
+      [
+        12,
+        3220185811,
+        3220185810
+      ]
+    ],
+    "lastAim": [
+      1064027494,
+      0,
+      1053260468
+    ],
+    "end": {
+      "k": "after",
+      "candidate": true,
+      "free": true,
+      "first": true,
+      "detail": "full",
+      "paused": true,
+      "playing": false,
+      "thermal": 0,
+      "inWindow": true,
+      "foreground": true,
+      "direction": [
+        1064027494,
+        1053260468
+      ],
+      "fps": 30,
+      "gestures": 5,
+      "viewport": true,
+      "surface38": true,
+      "stick": true,
+      "lines": 1,
+      "complete": true,
+      "pointOfView": true,
+      "balls": 5,
+      "fov": 27.485248565673828,
+      "layerCount": 3,
+      "visible": true,
+      "pending": false,
+      "pose": [
+        3200744119,
+        2947744246,
+        1064027493,
+        0,
+        3159579414,
+        1065351570,
+        3149058688,
+        0,
+        3211509625,
+        3160767852,
+        3200742835,
+        0,
+        3220185810,
+        1064563161,
+        3207899996,
+        1065353216
+      ],
+      "finalMatch": true,
+      "paths": 16,
+      "ortho": false,
+      "n": 0
+    },
+    "req3": 65.813125,
+    "gap2": 12.473375,
+    "req1To3": 60.153583,
+    "thirdEye": [
+      4
+    ],
+    "t2Lag": 26.053583351313137,
+    "t3Commit": 53.252917,
+    "firstStampToReq1": 8.552917,
+    "firstStampToReq3": 68.7065,
+    "thirdCommitToReq3": 12.560208,
+    "firstSolve": [
+      32.984958,
+      49.00425,
+      51.736292
+    ],
+    "firstWait": 2.7320416702423245,
+    "firstTicks": [
+      53.303292,
+      65.770292,
+      95.351083
+    ],
+    "updateUIView": 128,
+    "updateSpanMs": 61.6953333519632,
+    "earlyUpdates": [
+      [
+        21.561917,
+        23.454375
+      ],
+      [
+        37.273583,
+        37.757292
+      ],
+      [
+        45.749708,
+        46.6195
+      ],
+      [
+        56.510417,
+        57.0145
+      ]
+    ]
+  },
+  "candidate": {
+    "run": "51a8528556194d7cb74ca7463326fddf",
+    "config": {
+      "scale": 2,
+      "brightness": 0.20000000298023224,
+      "width": 2360,
+      "height": 1640,
+      "charging": 1,
+      "thermal": 0,
+      "aa": 2,
+      "level": 0.949999988079071,
+      "app": 0,
+      "lighting": "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|16|R|reference|applied",
+      "format": 81,
+      "profile": "R",
+      "power": false,
+      "layers": [
+        "CAMetalLayer",
+        "CALayer"
+      ],
+      "delegate": "Optional(<CuePhys.FrameDelegate: 0x110825640>)",
+      "fps": 30
+    },
+    "duration": 1399.281792,
+    "count": 77,
+    "issued": 110,
+    "activeDraws": 79,
+    "req1": 2.896125,
+    "req2": 31.284417,
+    "gap1": 28.388292,
+    "run1": null,
+    "firstEye": [
+      1
+    ],
+    "secondEye": [
+      2
+    ],
+    "secondEvent": 30.433208,
+    "latestAtSecond": 2,
+    "secondTick": 31.224125,
+    "t2Stamp": 8.926875,
+    "t2Commit": 31.162292,
+    "lagMedian": 14.889500016579404,
+    "lagP95": 17.79866668221075,
+    "gapMedian": 16.551125,
+    "gapP95": 25.919333,
+    "gapMax": 62.847708,
+    "gap1Graph": null,
+    "gap1Samples": null,
+    "running": null,
+    "runningPct": null,
+    "queue": null,
+    "queuePct": null,
+    "blocked": null,
+    "roots": null,
+    "rootsPerSecond": null,
+    "withSleep": null,
+    "sleeps": null,
+    "cpu": null,
+    "solveCount": 27,
+    "solveWaitTotal": 193.72591662977356,
+    "solveWaitMedian": 5.9799166629090905,
+    "solveWaitP95": 14.432416661293246,
+    "solveOverlap": null,
+    "solveComputeMedian": 10.795083333505318,
+    "releasePoseCheck": "FAIL",
+    "poseDiff": [
+      [
+        12,
+        3220185811,
+        3220185810
+      ],
+      [
+        14,
+        3207899998,
+        3207899997
+      ]
+    ],
+    "lastAim": [
+      1064027494,
+      0,
+      1053260470
+    ],
+    "end": {
+      "candidate": true,
+      "detail": "full",
+      "k": "after",
+      "playing": false,
+      "pointOfView": true,
+      "viewport": true,
+      "visible": true,
+      "pending": false,
+      "foreground": true,
+      "n": 0,
+      "gestures": 5,
+      "pose": [
+        3200744119,
+        2947744246,
+        1064027493,
+        0,
+        3159579414,
+        1065351570,
+        3149058688,
+        0,
+        3211509625,
+        3160767852,
+        3200742835,
+        0,
+        3220185810,
+        1064563161,
+        3207899997,
+        1065353216
+      ],
+      "inWindow": true,
+      "layerCount": 3,
+      "finalMatch": true,
+      "direction": [
+        1064027494,
+        1053260470
+      ],
+      "complete": true,
+      "balls": 5,
+      "surface38": true,
+      "thermal": 0,
+      "lines": 1,
+      "ortho": false,
+      "first": true,
+      "paused": true,
+      "fov": 27.485248565673828,
+      "free": true,
+      "fps": 30,
+      "paths": 16,
+      "stick": true
+    },
+    "req3": 94.132125,
+    "gap2": 62.847708,
+    "req1To3": 91.236,
+    "thirdEye": [
+      4
+    ],
+    "t2Lag": 21.506333345314488,
+    "t3Commit": 42.270417,
+    "firstStampToReq1": 10.924833,
+    "firstStampToReq3": 102.160833,
+    "thirdCommitToReq3": 51.861708,
+    "firstSolve": [
+      30.280708,
+      46.455875,
+      85.980875
+    ],
+    "firstWait": 39.5250000001397,
+    "firstTicks": [
+      31.224125,
+      94.092792,
+      119.2215
+    ],
+    "updateUIView": 123,
+    "updateSpanMs": 61.64537499716971,
+    "earlyUpdates": [
+      [
+        19.1755,
+        20.919667
+      ],
+      [
+        37.318,
+        37.808208
+      ],
+      [
+        45.683833,
+        46.464792
+      ],
+      [
+        90.925167,
+        91.638667
+      ]
+    ]
+  },
+  "history": {
+    "run": "c201f46181ab41ae872831bd86feaa61",
+    "requests": [
+      5.582042,
+      32.741792,
+      95.965083
+    ],
+    "gaps": [
+      27.15975,
+      63.223291
+    ],
+    "eyes": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        4
+      ]
+    ],
+    "timeFromFirstSample": [
+      9.465209,
+      36.624959,
+      99.84825
+    ],
+    "appShown": [
+      null,
+      null,
+      118.444833
+    ]
+  },
+  "trialEarly": {
+    "run": "51a8528556194d7cb74ca7463326fddf",
+    "requests": [
+      2.896125,
+      31.284417,
+      94.132125
+    ],
+    "gaps": [
+      28.388292,
+      62.847708
+    ],
+    "eyes": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        4
+      ]
+    ],
+    "timeFromFirstSample": [
+      10.924833,
+      39.313125,
+      102.160833
+    ],
+    "appShown": [
+      null,
+      null,
+      117.116958
+    ]
+  },
+  "trace": {
+    "testExit": 0,
+    "traceExit": -6,
+    "traceExport": 10,
+    "traceValid": false,
+    "runnerSucceeded": false,
+    "reason": "ENOSPC during trace save and run record finalization. Manual close of the failed run after recovering the device files. No new measurement.",
+    "recovered": [
+      "T1",
+      "device.xcresult",
+      "summary.json",
+      "tests.json",
+      "incomplete.trace"
+    ],
+    "originalAppsPreserved": true,
+    "screenPath": "output/performance-daily-wave43-20261213/screen/996B2E8D-02FC-4864-B09A-38BD27921AE2.png",
+    "screenshotSHA256": "e45eaf507242cba03512e83365dcb5d4b6a11245a6d1cc1f37c37433127477ec"
+  },
+  "decision": "REJECT",
+  "changed": [
+    "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+    "CuePhys/Core/Scene/AngleSceneView.swift",
+    "CuePhysUITests/V52DailyClearanceUITests.swift"
+  ],
+  "configDiff": [
+    "brightness",
+    "delegate"
+  ],
+  "endDiff": [
+    "direction",
+    "pose"
+  ],
+  "gestureExact": false,
+  "matchLast": false,
+  "palette": {
+    "built": 0,
+    "requested": 1845,
+    "cases": [
+      {
+        "key": "cueBall",
+        "case": 0,
+        "oldSHA": "ohyhLEgBtJlCTbd5j8BpBi2453hKgOG7rbj2wu28M6w=",
+        "newSHA": "ohyhLEgBtJlCTbd5j8BpBi2453hKgOG7rbj2wu28M6w=",
+        "dark": false,
+        "oldSize": [
+          108,
+          96
+        ],
+        "newSize": [
+          108,
+          96
+        ],
+        "equal": true
+      },
+      {
+        "dark": false,
+        "case": 1,
+        "newSHA": "N1on3y21vql+Wzj8CwhjJJudxN750jqA+QVzQdARSFA=",
+        "equal": true,
+        "oldSize": [
+          116,
+          120
+        ],
+        "oldSHA": "N1on3y21vql+Wzj8CwhjJJudxN750jqA+QVzQdARSFA=",
+        "key": "_1",
+        "newSize": [
+          116,
+          120
+        ]
+      },
+      {
+        "oldSHA": "Q/5IMqe7VHX+iZHu/Ov3+7B6eHhZV5jbzy3sy3yF31g=",
+        "newSHA": "Q/5IMqe7VHX+iZHu/Ov3+7B6eHhZV5jbzy3sy3yF31g=",
+        "equal": true,
+        "key": "_9",
+        "case": 2,
+        "dark": false,
+        "newSize": [
+          96,
+          120
+        ],
+        "oldSize": [
+          96,
+          120
+        ]
+      },
+      {
+        "newSize": [
+          86,
+          96
+        ],
+        "dark": false,
+        "case": 3,
+        "equal": true,
+        "oldSHA": "IjxjGC+a3UJcrc9pRroh5KCio3gGtaYcJxU86UBIK8k=",
+        "key": "_1",
+        "oldSize": [
+          86,
+          96
+        ],
+        "newSHA": "IjxjGC+a3UJcrc9pRroh5KCio3gGtaYcJxU86UBIK8k="
+      },
+      {
+        "equal": true,
+        "oldSize": [
+          116,
+          120
+        ],
+        "newSize": [
+          116,
+          120
+        ],
+        "case": 4,
+        "key": "_9",
+        "oldSHA": "R+u/AprlcgIbtPt7K9DVsSzC+/ld035mXsDTyfS2u6M=",
+        "dark": false,
+        "newSHA": "R+u/AprlcgIbtPt7K9DVsSzC+/ld035mXsDTyfS2u6M="
+      },
+      {
+        "oldSHA": "ZHWus3s1Dex6ka/64lQJuSE3jyGPz82yAo5JyqpMfcA=",
+        "equal": true,
+        "oldSize": [
+          104,
+          120
+        ],
+        "dark": false,
+        "newSHA": "ZHWus3s1Dex6ka/64lQJuSE3jyGPz82yAo5JyqpMfcA=",
+        "newSize": [
+          104,
+          120
+        ],
+        "case": 5,
+        "key": "_1"
+      },
+      {
+        "oldSize": [
+          96,
+          96
+        ],
+        "dark": false,
+        "newSize": [
+          96,
+          96
+        ],
+        "case": 6,
+        "equal": true,
+        "oldSHA": "4KePgtLI4/W8jmSxy39QcSW869t+PdlwNO/wdNMW/1g=",
+        "newSHA": "4KePgtLI4/W8jmSxy39QcSW869t+PdlwNO/wdNMW/1g=",
+        "key": "_9"
+      },
+      {
+        "newSHA": "txvKMCaYXyw/fD7Aur/848/qDebSV49yGmAMi6DuPiM=",
+        "equal": true,
+        "key": "_1",
+        "newSize": [
+          116,
+          120
+        ],
+        "case": 7,
+        "oldSize": [
+          116,
+          120
+        ],
+        "oldSHA": "txvKMCaYXyw/fD7Aur/848/qDebSV49yGmAMi6DuPiM=",
+        "dark": false
+      },
+      {
+        "case": 8,
+        "newSHA": "w3smySeNjYJHYVWN/4OOOHbPaiGVDjEjPHz8qSNFSZQ=",
+        "oldSHA": "RT6J9/x3yfTYX9L2mIfAoqcCEp0FDC4MrIQam/8cy0A=",
+        "equal": false,
+        "newSize": [
+          108,
+          120
+        ],
+        "oldSize": [
+          108,
+          120
+        ],
+        "key": "_9",
+        "dark": false
+      },
+      {
+        "oldSize": [
+          104,
+          96
+        ],
+        "equal": true,
+        "newSize": [
+          104,
+          96
+        ],
+        "case": 9,
+        "newSHA": "e25+d7eimVS0+CmSCrMzn2Zr08lSenfkYtz1E+x33Kc=",
+        "dark": false,
+        "oldSHA": "e25+d7eimVS0+CmSCrMzn2Zr08lSenfkYtz1E+x33Kc=",
+        "key": "_1"
+      },
+      {
+        "oldSize": [
+          116,
+          120
+        ],
+        "dark": false,
+        "newSHA": "7KZRyXe0ybD/iUCgsr9gE7PPfGJoxXu4zReZbgLCkX0=",
+        "key": "_9",
+        "equal": true,
+        "newSize": [
+          116,
+          120
+        ],
+        "oldSHA": "7KZRyXe0ybD/iUCgsr9gE7PPfGJoxXu4zReZbgLCkX0=",
+        "case": 10
+      },
+      {
+        "equal": true,
+        "oldSize": [
+          86,
+          120
+        ],
+        "newSHA": "LijT/DQGpahXb5Kb3YPzVcaVHP5lTaU6Kk3ZrFu2814=",
+        "key": "_1",
+        "newSize": [
+          86,
+          120
+        ],
+        "dark": false,
+        "case": 11,
+        "oldSHA": "LijT/DQGpahXb5Kb3YPzVcaVHP5lTaU6Kk3ZrFu2814="
+      },
+      {
+        "newSize": [
+          108,
+          96
+        ],
+        "oldSize": [
+          108,
+          96
+        ],
+        "dark": false,
+        "key": "_9",
+        "newSHA": "V6mRtzmUumanVmD7OZzAt/MDyLdakDMR0STHsW4DTCo=",
+        "equal": true,
+        "oldSHA": "V6mRtzmUumanVmD7OZzAt/MDyLdakDMR0STHsW4DTCo=",
+        "case": 12
+      },
+      {
+        "key": "_1",
+        "newSHA": "krt1S/kImuLQjAKHCHzjwVIs/772htSxPSBVTmTfz1A=",
+        "oldSize": [
+          116,
+          120
+        ],
+        "oldSHA": "krt1S/kImuLQjAKHCHzjwVIs/772htSxPSBVTmTfz1A=",
+        "case": 13,
+        "dark": false,
+        "newSize": [
+          116,
+          120
+        ],
+        "equal": true
+      },
+      {
+        "dark": true,
+        "oldSize": [
+          108,
+          96
+        ],
+        "oldSHA": "n6lIij+dR9wQX52cia31EDl8JlZWnp8tw4+nKRx3TwA=",
+        "newSHA": "n6lIij+dR9wQX52cia31EDl8JlZWnp8tw4+nKRx3TwA=",
+        "case": 0,
+        "newSize": [
+          108,
+          96
+        ],
+        "equal": true,
+        "key": "cueBall"
+      },
+      {
+        "newSHA": "krt1S/kImuLQjAKHCHzjwVIs/772htSxPSBVTmTfz1A=",
+        "equal": true,
+        "oldSHA": "krt1S/kImuLQjAKHCHzjwVIs/772htSxPSBVTmTfz1A=",
+        "newSize": [
+          116,
+          120
+        ],
+        "case": 1,
+        "key": "_1",
+        "dark": true,
+        "oldSize": [
+          116,
+          120
+        ]
+      },
+      {
+        "key": "_9",
+        "newSize": [
+          96,
+          120
+        ],
+        "oldSHA": "35SBD9AE2ac5+CG1aLy395OImEgdDHW7PKys6fkQvUE=",
+        "dark": true,
+        "newSHA": "T9YnJ3lqoBgfR/Irl1qjbWV2Q/vzlS3O6Ih7lKfMIBQ=",
+        "equal": false,
+        "oldSize": [
+          96,
+          120
+        ],
+        "case": 2
+      },
+      {
+        "oldSHA": "u2VIarDOoasP9nj+j7kGNsh76YCw34h7AhPw1X5AFC0=",
+        "newSize": [
+          86,
+          96
+        ],
+        "case": 3,
+        "newSHA": "u2VIarDOoasP9nj+j7kGNsh76YCw34h7AhPw1X5AFC0=",
+        "oldSize": [
+          86,
+          96
+        ],
+        "dark": true,
+        "key": "_1",
+        "equal": true
+      },
+      {
+        "oldSize": [
+          116,
+          120
+        ],
+        "equal": true,
+        "newSize": [
+          116,
+          120
+        ],
+        "dark": true,
+        "case": 4,
+        "key": "_9",
+        "oldSHA": "T1YLNhuVjJnJyeow/bONjlV0lRk+AA1Q9xD4eK3aXD0=",
+        "newSHA": "T1YLNhuVjJnJyeow/bONjlV0lRk+AA1Q9xD4eK3aXD0="
+      },
+      {
+        "equal": true,
+        "newSHA": "zqBij2cVTgKfcR02DH0FpoaEmoh+8nhgzPvmwiyxjLo=",
+        "case": 5,
+        "key": "_1",
+        "oldSHA": "zqBij2cVTgKfcR02DH0FpoaEmoh+8nhgzPvmwiyxjLo=",
+        "dark": true,
+        "oldSize": [
+          104,
+          120
+        ],
+        "newSize": [
+          104,
+          120
+        ]
+      },
+      {
+        "case": 6,
+        "oldSize": [
+          96,
+          96
+        ],
+        "dark": true,
+        "key": "_9",
+        "oldSHA": "gtvfS7ydZSSD5Y7oieZ8dhn9YxVQvODAb0mIQYde/GQ=",
+        "newSHA": "gtvfS7ydZSSD5Y7oieZ8dhn9YxVQvODAb0mIQYde/GQ=",
+        "newSize": [
+          96,
+          96
+        ],
+        "equal": true
+      },
+      {
+        "key": "_1",
+        "equal": true,
+        "newSHA": "4u8AYQzemITM63X9jDvGs0rUeuiuBK8zIP9REbagWZw=",
+        "newSize": [
+          116,
+          120
+        ],
+        "oldSize": [
+          116,
+          120
+        ],
+        "case": 7,
+        "dark": true,
+        "oldSHA": "4u8AYQzemITM63X9jDvGs0rUeuiuBK8zIP9REbagWZw="
+      },
+      {
+        "equal": false,
+        "oldSHA": "y3B+/91AqSwNE8n3br0MNEhL9DdqWpTkVgwtqF5RHfY=",
+        "oldSize": [
+          108,
+          120
+        ],
+        "newSHA": "+LxN0EhBcIRIZZGl3ODV+0rCaOfh3XiQeXiSwMJ9LvU=",
+        "dark": true,
+        "key": "_9",
+        "newSize": [
+          108,
+          120
+        ],
+        "case": 8
+      },
+      {
+        "equal": true,
+        "case": 9,
+        "dark": true,
+        "oldSize": [
+          104,
+          96
+        ],
+        "newSHA": "YuoTI7CPUgYS9i8pdOIcDcMslFY8E6Crg5RgnK+uxPU=",
+        "key": "_1",
+        "newSize": [
+          104,
+          96
+        ],
+        "oldSHA": "YuoTI7CPUgYS9i8pdOIcDcMslFY8E6Crg5RgnK+uxPU="
+      },
+      {
+        "dark": true,
+        "newSize": [
+          116,
+          120
+        ],
+        "oldSHA": "fxS440tH7R+zFaqDIt5aDv4stt6itiVN3TJj+A498co=",
+        "key": "_9",
+        "newSHA": "fxS440tH7R+zFaqDIt5aDv4stt6itiVN3TJj+A498co=",
+        "oldSize": [
+          116,
+          120
+        ],
+        "case": 10,
+        "equal": true
+      },
+      {
+        "newSHA": "J9zAZnpV6ubNvubhzCGKL0f4yVyytc9GaO6zC+yg0d8=",
+        "case": 11,
+        "equal": true,
+        "key": "_1",
+        "newSize": [
+          86,
+          120
+        ],
+        "oldSHA": "J9zAZnpV6ubNvubhzCGKL0f4yVyytc9GaO6zC+yg0d8=",
+        "dark": true,
+        "oldSize": [
+          86,
+          120
+        ]
+      },
+      {
+        "equal": true,
+        "case": 12,
+        "newSHA": "L59dwVSBD0bTKiPJ3JmVELGu20FVoFcLgs2jPxjOV+Q=",
+        "newSize": [
+          108,
+          96
+        ],
+        "key": "_9",
+        "oldSize": [
+          108,
+          96
+        ],
+        "dark": true,
+        "oldSHA": "L59dwVSBD0bTKiPJ3JmVELGu20FVoFcLgs2jPxjOV+Q="
+      },
+      {
+        "equal": true,
+        "key": "_1",
+        "case": 13,
+        "oldSHA": "jQ6IoXE6z4pnY3gYnDH8iiq420zF6r1Y26NUl/Mxts0=",
+        "newSHA": "jQ6IoXE6z4pnY3gYnDH8iiq420zF6r1Y26NUl/Mxts0=",
+        "newSize": [
+          116,
+          120
+        ],
+        "dark": true,
+        "oldSize": [
+          116,
+          120
+        ]
+      }
+    ]
+  },
+  "pixelFailures": [
+    [
+      8,
+      false
+    ],
+    [
+      2,
+      true
+    ],
+    [
+      8,
+      true
+    ]
+  ]
+}

@@ -1,0 +1,805 @@
+{
+  "run": "c8689404507f4aa2959af0c35dedeb02",
+  "layout": {
+    "device": "Apple M5 Pro",
+    "fold": 1572864,
+    "orig": 5357568,
+    "plane": 425984,
+    "private": {
+      "depthStencil4": 80904192,
+      "MSAA4": 64094208,
+      "resolve": 16023552,
+      "staging": 15548416,
+      "totalExplicitTarget": 176570368
+    },
+    "transient": {
+      "depthStencil4": 0,
+      "MSAA4": 0,
+      "resolve": 16023552,
+      "staging": 15548416,
+      "totalExplicitTarget": 31571968
+    }
+  },
+  "audit": {
+    "entries": 610368,
+    "changed": 0,
+    "peak": 0.0,
+    "before": 4882944,
+    "after": 1373328
+  },
+  "private": {
+    "allocatedDelta": 144998400,
+    "color": 64094208,
+    "depthStencil": 80904192,
+    "mode": 2,
+    "resolved": 16023552
+  },
+  "transient": {
+    "allocatedDelta": 0,
+    "color": 0,
+    "depthStencil": 0,
+    "mode": 3,
+    "resolved": 16023552
+  },
+  "results": {
+    "yaw": {
+      "frames": [
+        {
+          "foldChanged": 25,
+          "foldPeak": 1,
+          "vsOriginal": 137724,
+          "peak": 1,
+          "temporal": 0,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 31,
+          "foldPeak": 1,
+          "vsOriginal": 139712,
+          "peak": 1,
+          "temporal": 2,
+          "temporalOverOne": 93
+        },
+        {
+          "foldChanged": 41,
+          "foldPeak": 1,
+          "vsOriginal": 139677,
+          "peak": 1,
+          "temporal": 2,
+          "temporalOverOne": 90
+        },
+        {
+          "foldChanged": 38,
+          "foldPeak": 1,
+          "vsOriginal": 140615,
+          "peak": 1,
+          "temporal": 2,
+          "temporalOverOne": 97
+        },
+        {
+          "foldChanged": 38,
+          "foldPeak": 1,
+          "vsOriginal": 141075,
+          "peak": 1,
+          "temporal": 2,
+          "temporalOverOne": 99
+        },
+        {
+          "foldChanged": 44,
+          "foldPeak": 1,
+          "vsOriginal": 144283,
+          "peak": 1,
+          "temporal": 2,
+          "temporalOverOne": 112
+        },
+        {
+          "foldChanged": 39,
+          "foldPeak": 1,
+          "vsOriginal": 146293,
+          "peak": 1,
+          "temporal": 2,
+          "temporalOverOne": 109
+        },
+        {
+          "foldChanged": 37,
+          "foldPeak": 1,
+          "vsOriginal": 146120,
+          "peak": 1,
+          "temporal": 2,
+          "temporalOverOne": 101
+        },
+        {
+          "foldChanged": 35,
+          "foldPeak": 1,
+          "vsOriginal": 146978,
+          "peak": 1,
+          "temporal": 2,
+          "temporalOverOne": 89
+        },
+        {
+          "foldChanged": 40,
+          "foldPeak": 1,
+          "vsOriginal": 146189,
+          "peak": 1,
+          "temporal": 2,
+          "temporalOverOne": 120
+        },
+        {
+          "foldChanged": 31,
+          "foldPeak": 1,
+          "vsOriginal": 146953,
+          "peak": 1,
+          "temporal": 2,
+          "temporalOverOne": 89
+        },
+        {
+          "foldChanged": 30,
+          "foldPeak": 1,
+          "vsOriginal": 147082,
+          "peak": 1,
+          "temporal": 2,
+          "temporalOverOne": 111
+        }
+      ],
+      "timing": {
+        "gpu": {
+          "aa": [
+            -0.04025533132256953,
+            -1.8212313742101083,
+            2.277070196161868
+          ],
+          "noise": 1.8212313742101083,
+          "ms": {
+            "J": [
+              1.0003750503528863,
+              1.0439999750815332
+            ],
+            "F": [
+              1.0013749997597188,
+              1.0506249964237213
+            ]
+          },
+          "JF": {
+            "median": -0.2545928194445879,
+            "positive": 2,
+            "forward": -0.21755216322326687,
+            "reverse": -0.2915149893034208,
+            "pairs": [
+              0.16348603041722587,
+              -0.3938641452453817,
+              -0.041240181201152026,
+              -0.4856171848513169,
+              -0.4677084849630475,
+              -0.11532149364379407,
+              -1.8561251415684321,
+              0.19130571963856813
+            ],
+            "pass": false
+          }
+        },
+        "wall": {
+          "aa": [
+            -0.548474053364334,
+            -1.3395598338700854,
+            2.5734509206199907
+          ],
+          "noise": 1.3395598338700854,
+          "ms": {
+            "J": [
+              1.261416677152738,
+              1.357291650492698
+            ],
+            "F": [
+              1.2613541912287474,
+              1.3629583409056067
+            ]
+          },
+          "JF": {
+            "median": 0.23139259764919928,
+            "positive": 5,
+            "forward": -0.42834443990342197,
+            "reverse": 0.3928613080596499,
+            "pairs": [
+              0.11358977556815697,
+              -1.4935398841076086,
+              0.961747856083417,
+              -0.9702786553750009,
+              0.3491954197302416,
+              0.43652719638905824,
+              -1.3003108084157722,
+              1.1956310985846819
+            ]
+          }
+        },
+        "encode": {
+          "aa": [
+            -1.6609216826142026,
+            -1.3701244936711987,
+            10.009147170557641
+          ],
+          "noise": 1.6609216826142026,
+          "ms": {
+            "J": [
+              0.08777080802246928,
+              0.126708357129246
+            ],
+            "F": [
+              0.08791664731688797,
+              0.11629174696281552
+            ]
+          },
+          "JF": {
+            "median": 2.6254263554693127,
+            "positive": 6,
+            "forward": -1.0502591841426934,
+            "reverse": 5.259860886188206,
+            "pairs": [
+              0.542320376731642,
+              -9.296803583165492,
+              -2.6428387450170288,
+              1.6071284038483125,
+              5.887473704341184,
+              3.6437243070903125,
+              4.632248068035228,
+              8.090175925767662
+            ]
+          }
+        }
+      }
+    },
+    "roll": {
+      "frames": [
+        {
+          "foldChanged": 32,
+          "foldPeak": 1,
+          "vsOriginal": 136533,
+          "peak": 1,
+          "temporal": 0,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 29,
+          "foldPeak": 1,
+          "vsOriginal": 136531,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 36,
+          "foldPeak": 1,
+          "vsOriginal": 136646,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 32,
+          "foldPeak": 1,
+          "vsOriginal": 136632,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 35,
+          "foldPeak": 1,
+          "vsOriginal": 136690,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 32,
+          "foldPeak": 1,
+          "vsOriginal": 136711,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 31,
+          "foldPeak": 1,
+          "vsOriginal": 136758,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 32,
+          "foldPeak": 1,
+          "vsOriginal": 136878,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 34,
+          "foldPeak": 1,
+          "vsOriginal": 136907,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 33,
+          "foldPeak": 1,
+          "vsOriginal": 136950,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 32,
+          "foldPeak": 1,
+          "vsOriginal": 136974,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 35,
+          "foldPeak": 1,
+          "vsOriginal": 137000,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        }
+      ],
+      "timing": {
+        "gpu": {
+          "aa": [
+            13.236183951172375,
+            -6.401853272501001,
+            1.614920326341207
+          ],
+          "noise": 6.401853272501001,
+          "ms": {
+            "J": [
+              1.1962291900999844,
+              1.3815416605211794
+            ],
+            "F": [
+              1.194791664602235,
+              1.2955833226442337
+            ]
+          },
+          "JF": {
+            "median": 1.8053734874928784,
+            "positive": 7,
+            "forward": 1.9619703059616689,
+            "reverse": 0.8988614709803333,
+            "pairs": [
+              3.259734108107004,
+              1.6609525606897657,
+              2.0474255360886318,
+              1.876515075834706,
+              0.06349104280961582,
+              -0.8306379788044049,
+              1.7342318991510508,
+              2.031364311326833
+            ],
+            "pass": false
+          }
+        },
+        "wall": {
+          "aa": [
+            11.117121021738319,
+            -4.474205849600654,
+            1.891063857035269
+          ],
+          "noise": 4.474205849600654,
+          "ms": {
+            "J": [
+              1.4481875114142895,
+              1.6381250461563468
+            ],
+            "F": [
+              1.4273750130087137,
+              1.5733334003016353
+            ]
+          },
+          "JF": {
+            "median": 0.9213108750422472,
+            "positive": 7,
+            "forward": 1.1501544063149294,
+            "reverse": 0.4080517596698918,
+            "pairs": [
+              4.710511620664615,
+              0.9587186329589326,
+              0.8839031171255618,
+              1.3415901796709262,
+              0.34683778908681795,
+              -0.08500323986839753,
+              3.966314528899051,
+              0.4692657302529657
+            ]
+          }
+        },
+        "encode": {
+          "aa": [
+            -5.128405767487432,
+            15.939468473757113,
+            9.100407690385081
+          ],
+          "noise": 9.100407690385081,
+          "ms": {
+            "J": [
+              0.08262501796707511,
+              0.15174999134615064
+            ],
+            "F": [
+              0.07852082489989698,
+              0.14287495287135243
+            ]
+          },
+          "JF": {
+            "median": 3.163134903067638,
+            "positive": 5,
+            "forward": -0.7048669908486682,
+            "reverse": 5.860403755512933,
+            "pairs": [
+              17.39577083054369,
+              -2.3799253005633236,
+              -2.823051818129896,
+              0.9701913188659872,
+              6.364729023756577,
+              5.356078487269289,
+              24.2112885361908,
+              -12.489185299505401
+            ]
+          }
+        }
+      }
+    },
+    "spread": {
+      "frames": [
+        {
+          "foldChanged": 40,
+          "foldPeak": 1,
+          "vsOriginal": 123761,
+          "peak": 1,
+          "temporal": 0,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 41,
+          "foldPeak": 1,
+          "vsOriginal": 123563,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 42,
+          "foldPeak": 1,
+          "vsOriginal": 123411,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 41,
+          "foldPeak": 1,
+          "vsOriginal": 123394,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 46,
+          "foldPeak": 1,
+          "vsOriginal": 123306,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 45,
+          "foldPeak": 1,
+          "vsOriginal": 123239,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 44,
+          "foldPeak": 1,
+          "vsOriginal": 123181,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 39,
+          "foldPeak": 1,
+          "vsOriginal": 123161,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 40,
+          "foldPeak": 1,
+          "vsOriginal": 123114,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 42,
+          "foldPeak": 1,
+          "vsOriginal": 123095,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 44,
+          "foldPeak": 1,
+          "vsOriginal": 123127,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 49,
+          "foldPeak": 1,
+          "vsOriginal": 123170,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        }
+      ],
+      "timing": {
+        "gpu": {
+          "aa": [
+            1.4887867183075332,
+            -1.3509948638036784,
+            2.110963249827791
+          ],
+          "noise": 1.4887867183075332,
+          "ms": {
+            "J": [
+              1.4466875290963799,
+              1.6699166735634208
+            ],
+            "F": [
+              1.4497708179987967,
+              1.6792083624750376
+            ]
+          },
+          "JF": {
+            "median": -0.6267765242464196,
+            "positive": 3,
+            "forward": -0.6267765242464196,
+            "reverse": -0.6961006276053894,
+            "pairs": [
+              -1.2570320626994258,
+              -1.1940426710391305,
+              -0.059510377453708685,
+              0.48229611834046393,
+              0.628915530597407,
+              -1.7784130047522995,
+              -1.73524252589905,
+              0.3430412706882713
+            ],
+            "pass": false
+          }
+        },
+        "wall": {
+          "aa": [
+            1.4520634953628098,
+            -0.2947066369556772,
+            0.5353478983954663
+          ],
+          "noise": 0.5353478983954663,
+          "ms": {
+            "J": [
+              1.7221666930709034,
+              1.9367083441466093
+            ],
+            "F": [
+              1.726583344861865,
+              1.961125002708286
+            ]
+          },
+          "JF": {
+            "median": -0.27549667910943265,
+            "positive": 4,
+            "forward": -0.27549667910943265,
+            "reverse": -0.8523263332553266,
+            "pairs": [
+              -0.5788222619734773,
+              -0.7354880127554919,
+              0.7775482779662113,
+              0.027828903754612,
+              1.4695569726443702,
+              -4.346649290026616,
+              -1.9101827436112773,
+              0.2055300771006241
+            ]
+          }
+        },
+        "encode": {
+          "aa": [
+            5.002269013283101,
+            11.049930874099312,
+            -20.65472711880394
+          ],
+          "noise": 11.049930874099312,
+          "ms": {
+            "J": [
+              0.09704165859147906,
+              0.1825833460316062
+            ],
+            "F": [
+              0.10531253064982593,
+              0.18012500368058681
+            ]
+          },
+          "JF": {
+            "median": -1.6664861812607232,
+            "positive": 4,
+            "forward": 5.133802867805477,
+            "reverse": -7.673182196353123,
+            "pairs": [
+              6.0485787378663725,
+              4.21902699774458,
+              12.519582629664283,
+              -8.900759409221548,
+              5.331177900056316,
+              -48.922532914327,
+              -7.551999360266026,
+              -7.79436503244022
+            ]
+          }
+        }
+      }
+    },
+    "fade": {
+      "frames": [
+        {
+          "foldChanged": 27,
+          "foldPeak": 1,
+          "vsOriginal": 136385,
+          "peak": 1,
+          "temporal": 0,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 33,
+          "foldPeak": 1,
+          "vsOriginal": 136422,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 30,
+          "foldPeak": 1,
+          "vsOriginal": 136415,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 27,
+          "foldPeak": 1,
+          "vsOriginal": 136382,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 30,
+          "foldPeak": 1,
+          "vsOriginal": 136372,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 30,
+          "foldPeak": 1,
+          "vsOriginal": 136352,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 29,
+          "foldPeak": 1,
+          "vsOriginal": 136348,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 28,
+          "foldPeak": 1,
+          "vsOriginal": 136337,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 26,
+          "foldPeak": 1,
+          "vsOriginal": 136374,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 25,
+          "foldPeak": 1,
+          "vsOriginal": 136381,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 28,
+          "foldPeak": 1,
+          "vsOriginal": 136372,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        },
+        {
+          "foldChanged": 25,
+          "foldPeak": 1,
+          "vsOriginal": 136646,
+          "peak": 1,
+          "temporal": 1,
+          "temporalOverOne": 0
+        }
+      ]
+    },
+    "edge": {
+      "frames": [
+        {
+          "foldChanged": 34,
+          "foldPeak": 1,
+          "vsOriginal": 128032,
+          "peak": 1,
+          "temporal": 0,
+          "temporalOverOne": 0
+        }
+      ]
+    },
+    "high": {
+      "frames": [
+        {
+          "foldChanged": 7,
+          "foldPeak": 1,
+          "vsOriginal": 34100,
+          "peak": 1,
+          "temporal": 0,
+          "temporalOverOne": 0
+        }
+      ]
+    },
+    "empty": {
+      "frames": [
+        {
+          "foldChanged": 35,
+          "foldPeak": 1,
+          "vsOriginal": 140596,
+          "peak": 1,
+          "temporal": 0,
+          "temporalOverOne": 0
+        }
+      ]
+    }
+  },
+  "summary": {
+    "foldChanged": 1749,
+    "foldPeak": 1,
+    "vsOriginal": 6782947,
+    "peak": 1,
+    "temporal": 2,
+    "temporalOverOne": 120
+  }
+}

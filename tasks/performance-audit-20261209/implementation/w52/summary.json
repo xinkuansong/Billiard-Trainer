@@ -1,0 +1,420 @@
+{
+ "settings": {
+  "bounds": [
+   1180,
+   820
+  ],
+  "msaa": true,
+  "rate": 60,
+  "scale": 1,
+  "closeup": false,
+  "end": {
+   "brightness": 0.800000011920929,
+   "charging": 1,
+   "level": 0.550000011920929,
+   "lowPower": false,
+   "thermal": 0
+  }
+ },
+ "build": {
+  "CFBundleIdentifier": "com.youbilliards.w52checks",
+  "digest": "4b8ce4eb2437b229540b5bcc2d6db53fb2777bb1c7184640fce09964de397b80"
+ },
+ "matcher": "c94fd34781e08adadfaeaae2d1503415d2df6942571cfdde40b4b687f5a2d08e",
+ "frozen": "9a2aadd687b782e00f5495fb561fd9ccc1149cf7436fbb96d217f1085d19560e",
+ "trialSHA": "a6127a0a00c608a849d761967c964c8e09df79734055a01b89e637afcd5ca430",
+ "samples": [
+  {
+   "n": 1,
+   "matches": {
+    "aim": 30,
+    "pose": 30,
+    "first": 30,
+    "free": 30,
+    "drag": 30
+   },
+   "before": true,
+   "after": true,
+   "solved": true,
+   "rest": true,
+   "env": {
+    "brightness": 0.800000011920929,
+    "charging": 1,
+    "level": 0.550000011920929,
+    "lowPower": false,
+    "thermal": 0
+   },
+   "routed": [
+    311,
+    16,
+    16
+   ],
+   "shown": [
+    69.3311,
+    85.6047
+   ],
+   "secondAt": 3,
+   "long": 5,
+   "active": 21,
+   "mapped": 15,
+   "unknown": 2
+  },
+  {
+   "n": 2,
+   "matches": {
+    "aim": 30,
+    "pose": 30,
+    "first": 30,
+    "free": 30,
+    "drag": 30
+   },
+   "before": true,
+   "after": true,
+   "solved": true,
+   "rest": true,
+   "env": {
+    "brightness": 0.800000011920929,
+    "charging": 1,
+    "level": 0.550000011920929,
+    "lowPower": false,
+    "thermal": 0
+   },
+   "routed": [
+    302,
+    10,
+    10
+   ],
+   "shown": [
+    46.0422,
+    64.5341
+   ],
+   "secondAt": 3,
+   "long": 2,
+   "active": 25,
+   "mapped": 12,
+   "unknown": 11
+  },
+  {
+   "n": 3,
+   "matches": {
+    "aim": 30,
+    "pose": 30,
+    "first": 30,
+    "free": 30,
+    "drag": 30
+   },
+   "before": true,
+   "after": true,
+   "solved": true,
+   "rest": true,
+   "env": {
+    "brightness": 0.800000011920929,
+    "charging": 1,
+    "level": 0.550000011920929,
+    "lowPower": false,
+    "thermal": 0
+   },
+   "routed": [
+    307,
+    12,
+    12
+   ],
+   "shown": [
+    43.4137,
+    45.7759
+   ],
+   "secondAt": 2,
+   "long": 4,
+   "active": 23,
+   "mapped": 9,
+   "unknown": 13
+  }
+ ],
+ "native": {
+  "earlier": 16,
+  "paired": {
+   "n": 17,
+   "p50": -50.012,
+   "p95": 4.338,
+   "max": 4.338
+  },
+  "active": 81,
+  "long": 0,
+  "response": {
+   "n": 3,
+   "p50": 61.818,
+   "p95": 66.739,
+   "max": 66.739
+  },
+  "second": {
+   "n": 3,
+   "p50": 72.196,
+   "p95": 86.474,
+   "max": 86.474
+  },
+  "mapped": 42,
+  "stats": {
+   "queue": {
+    "n": 84,
+    "p50": 27.029,
+    "p95": 73.599,
+    "max": 86.603
+   },
+   "handler": {
+    "n": 84,
+    "p50": 1.729,
+    "p95": 33.987,
+    "max": 34.389
+   },
+   "schedule": {
+    "n": 84,
+    "p50": 9.153,
+    "p95": 14.063,
+    "max": 14.123
+   },
+   "drawableWait": {
+    "n": 81,
+    "p50": 15.563,
+    "p95": 16.603,
+    "max": 16.854
+   },
+   "commitToSwap": {
+    "n": 81,
+    "p50": 49.421,
+    "p95": 63.836,
+    "max": 64.877
+   },
+   "gpuSpan": {
+    "n": 81,
+    "p50": 17.488,
+    "p95": 30.03,
+    "max": 39.856
+   },
+   "fragment": {
+    "n": 81,
+    "p50": 12.944,
+    "p95": 14.492,
+    "max": 14.62
+   },
+   "afterGPU": {
+    "n": 81,
+    "p50": 31.579,
+    "p95": 31.904,
+    "max": 35.091
+   },
+   "frameGaps": {
+    "n": 78,
+    "p50": 16.665,
+    "p95": 16.667,
+    "max": 16.67
+   },
+   "newGaps": {
+    "n": 39,
+    "p50": 33.331,
+    "p95": 66.661,
+    "max": 66.662
+   },
+   "changedDelay": {
+    "n": 42,
+    "p50": 99.906,
+    "p95": 149.92,
+    "max": 179.746
+   },
+   "age": {
+    "n": 41,
+    "p50": 99.912,
+    "p95": 156.289,
+    "max": 179.746
+   }
+  }
+ },
+ "direct": {
+  "earlier": 14,
+  "paired": {
+   "n": 26,
+   "p50": -7.784,
+   "p95": 13.047,
+   "max": 22.723
+  },
+  "active": 64,
+  "long": 17,
+  "response": {
+   "n": 3,
+   "p50": 67.865,
+   "p95": 69.462,
+   "max": 69.462
+  },
+  "second": {
+   "n": 3,
+   "p50": 87.292,
+   "p95": 87.624,
+   "max": 87.624
+  },
+  "mapped": 52,
+  "stats": {
+   "queue": {
+    "n": 84,
+    "p50": 0.08,
+    "p95": 5.633,
+    "max": 8.837
+   },
+   "handler": {
+    "n": 84,
+    "p50": 0.655,
+    "p95": 1.423,
+    "max": 1.937
+   },
+   "schedule": {
+    "n": 84,
+    "p50": 5.839,
+    "p95": 21.174,
+    "max": 28.445
+   },
+   "drawableWait": {
+    "n": 64,
+    "p50": 16.17,
+    "p95": 33.09,
+    "max": 33.178
+   },
+   "commitToSwap": {
+    "n": 64,
+    "p50": 47.783,
+    "p95": 49.271,
+    "max": 49.332
+   },
+   "gpuSpan": {
+    "n": 64,
+    "p50": 15.608,
+    "p95": 18.619,
+    "max": 23.799
+   },
+   "fragment": {
+    "n": 64,
+    "p50": 14.132,
+    "p95": 16.738,
+    "max": 18.94
+   },
+   "afterGPU": {
+    "n": 64,
+    "p50": 30.509,
+    "p95": 34.012,
+    "max": 34.352
+   },
+   "frameGaps": {
+    "n": 61,
+    "p50": 16.665,
+    "p95": 33.331,
+    "max": 33.333
+   },
+   "newGaps": {
+    "n": 49,
+    "p50": 16.666,
+    "p95": 49.998,
+    "max": 83.327
+   },
+   "changedDelay": {
+    "n": 52,
+    "p50": 54.687,
+    "p95": 66.707,
+    "max": 83.314
+   },
+   "age": {
+    "n": 51,
+    "p50": 55.458,
+    "p95": 81.194,
+    "max": 88.778
+   }
+  }
+ },
+ "trial": {
+  "active": 69,
+  "long": 11,
+  "response": {
+   "n": 3,
+   "p50": 46.042,
+   "p95": 69.331,
+   "max": 69.331
+  },
+  "second": {
+   "n": 3,
+   "p50": 64.534,
+   "p95": 85.605,
+   "max": 85.605
+  },
+  "mapped": 36,
+  "stats": {
+   "queue": {
+    "n": 84,
+    "p50": 0.018,
+    "p95": 4.258,
+    "max": 9.45
+   },
+   "handler": {
+    "n": 84,
+    "p50": 0.947,
+    "p95": 1.805,
+    "max": 3.006
+   },
+   "schedule": {
+    "n": 84,
+    "p50": 4.502,
+    "p95": 11.342,
+    "max": 11.516
+   },
+   "drawableWait": {
+    "n": 69,
+    "p50": 16.032,
+    "p95": 32.807,
+    "max": 33.017
+   },
+   "commitToSwap": {
+    "n": 69,
+    "p50": 32.479,
+    "p95": 49.24,
+    "max": 49.309
+   },
+   "gpuSpan": {
+    "n": 69,
+    "p50": 15.189,
+    "p95": 18.738,
+    "max": 23.499
+   },
+   "fragment": {
+    "n": 69,
+    "p50": 13.828,
+    "p95": 17.031,
+    "max": 18.866
+   },
+   "afterGPU": {
+    "n": 69,
+    "p50": 16.924,
+    "p95": 33.895,
+    "max": 33.966
+   },
+   "frameGaps": {
+    "n": 66,
+    "p50": 16.665,
+    "p95": 33.331,
+    "max": 33.331
+   },
+   "newGaps": {
+    "n": 33,
+    "p50": 33.331,
+    "p95": 99.992,
+    "max": 149.988
+   },
+   "changedDelay": {
+    "n": 36,
+    "p50": 49.918,
+    "p95": 66.608,
+    "max": 83.161
+   },
+   "age": {
+    "n": 35,
+    "p50": 49.919,
+    "p95": 70.555,
+    "max": 70.584
+   }
+  }
+ }
+}

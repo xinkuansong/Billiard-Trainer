@@ -1,0 +1,46 @@
+{
+ "surface": {
+  "A": "7be9ca7047010e3df2d9b7b51595594de9e255861bf3daa0e9264e0088aee438",
+  "J": "57643c0e2a330b9e7ac56bc54244007f12d62e11023e783459923f1fe3dca8dc",
+  "Y": "e5762caf36f1eac06a315b24fb5dafdec711a01b2cb94b4ea677599af8893067"
+ },
+ "count": 393216,
+ "inputs": "7f1390f314a93bd413f927899ab0aee79443e61f1d3b56f80537a15800245c2f",
+ "safe": {
+  "J": {
+   "peakBefore": 4.76837158203125e-07,
+   "peakAfter": 4.172325134277344e-07,
+   "p99": 1.7881393432617188e-07,
+   "proxyChanged": 3,
+   "proxyPeak": 1,
+   "aboveOne": 53449
+  },
+  "Y": {
+   "peakBefore": 4.76837158203125e-07,
+   "peakAfter": 4.172325134277344e-07,
+   "p99": 1.7881393432617188e-07,
+   "proxyChanged": 3,
+   "proxyPeak": 1,
+   "aboveOne": 53449
+  }
+ },
+ "fast": {
+  "J": {
+   "peakBefore": 4.76837158203125e-07,
+   "peakAfter": 4.172325134277344e-07,
+   "p99": 1.7881393432617188e-07,
+   "proxyChanged": 5,
+   "proxyPeak": 1,
+   "aboveOne": 53449
+  },
+  "Y": {
+   "peakBefore": 4.76837158203125e-07,
+   "peakAfter": 4.172325134277344e-07,
+   "p99": 1.7881393432617188e-07,
+   "proxyChanged": 5,
+   "proxyPeak": 1,
+   "aboveOne": 53449
+  }
+ },
+ "job": "23aedd9df721413b9fe8bde91f2c88a1"
+}

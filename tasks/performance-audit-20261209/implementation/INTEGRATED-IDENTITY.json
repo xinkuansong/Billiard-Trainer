@@ -1,0 +1,59 @@
+{
+  "baseline_snapshot": "a89980f8bede793b181c07de7370161b0091daae79b691edc35394758da4bb30",
+  "candidate_snapshot": "f6e4a590c1ff284641cf0acdd105c07d2b497c5a9e515916b70f09ef430db8a0",
+  "native_before_snapshot": "7a8c022cabdf3de5223e4a191656a77c118948a4b3a43a6adc1fa2a6554243fe",
+  "production_files": [
+    "CuePhys/Core/Scene/MobileReferenceLighting.swift",
+    "CuePhys/Core/Scene/TrajectoryRenderer.swift",
+    "CuePhys/Data/Services/CustomFormationStore.swift",
+    "CuePhys/Data/Services/DrillContentService.swift",
+    "CuePhys/Data/Services/DrillTrainingPlanService.swift",
+    "CuePhys/Data/Services/PlanContentService.swift",
+    "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+    "CuePhys/Features/History/Views/TrainingDetailView.swift",
+    "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+    "CuePhys/Features/Profile/Views/TrainingGoalView.swift",
+    "CuePhys/Features/Training/Views/PlanListView.swift",
+    "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift"
+  ],
+  "changed_files": [
+    "CuePhys/Core/Scene/MobileReferenceLighting.swift",
+    "CuePhys/Core/Scene/TrajectoryRenderer.swift",
+    "CuePhys/Data/Services/CustomFormationStore.swift",
+    "CuePhys/Data/Services/DrillContentService.swift",
+    "CuePhys/Data/Services/DrillTrainingPlanService.swift",
+    "CuePhys/Data/Services/PlanContentService.swift",
+    "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+    "CuePhys/Features/History/Views/TrainingDetailView.swift",
+    "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+    "CuePhys/Features/Profile/Views/TrainingGoalView.swift",
+    "CuePhys/Features/Training/Views/PlanListView.swift",
+    "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift",
+    "CuePhysTests/ClothAppearanceTests.swift",
+    "CuePhysTests/CustomFormationSyncTests.swift",
+    "CuePhysTests/PositionPlayFreeAimTests.swift",
+    "CuePhysTests/TrainingUtilitiesTests.swift",
+    "CuePhysTests/TrajectoryRendererTests.swift",
+    "CuePhysTests/V29W6HistoryStatisticsKindTests.swift",
+    "CuePhysTests/V54ScheduleDomainTests.swift",
+    "CuePhysUITests/DailyStandardFreePlayUITests.swift",
+    "CuePhysUITests/TrainingUtilitiesUITests.swift",
+    "CuePhysUITests/V54ScheduleUITests.swift"
+  ],
+  "resources_changed": [],
+  "project_scripts_changed": [],
+  "native_before_production_unchanged": true,
+  "tests": {
+    "logic_r1": {
+      "expected": 88,
+      "executed": 0,
+      "result": "build_failed",
+      "reason": "test CanvasPoint Equatable constraint; exact bitwise assertion fixed in r2"
+    },
+    "integrated_r2": {
+      "expected": 99,
+      "executed": null,
+      "result": "queued_or_uploading"
+    }
+  }
+}

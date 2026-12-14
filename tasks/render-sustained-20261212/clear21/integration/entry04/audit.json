@@ -1,0 +1,173 @@
+{
+  "job": "67bd817f619d433c9db97b7d20332e1e",
+  "runs": {
+    "A1": {
+      "pid": 1292,
+      "surface": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+      "identitySamples": 3,
+      "received": 79,
+      "gestureFPS": 54.7961869523488,
+      "matchedDirections": 20,
+      "delayMedian": 84.1182915,
+      "results": 21
+    },
+    "B1": {
+      "pid": 1297,
+      "surface": "029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0",
+      "identitySamples": 3,
+      "received": 79,
+      "gestureFPS": 54.55104354794934,
+      "matchedDirections": 33,
+      "delayMedian": 76.720333,
+      "results": 26
+    },
+    "B2": {
+      "pid": 1300,
+      "surface": "029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0",
+      "identitySamples": 3,
+      "received": 79,
+      "gestureFPS": 54.58216842950096,
+      "matchedDirections": 37,
+      "delayMedian": 76.53325,
+      "results": 26
+    },
+    "A2": {
+      "pid": 1302,
+      "surface": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+      "identitySamples": 3,
+      "received": 79,
+      "gestureFPS": 54.8588752427111,
+      "matchedDirections": 28,
+      "delayMedian": 85.9679375,
+      "results": 25
+    }
+  },
+  "screenDifferences": {
+    "A1B1": {
+      "start": {
+        "size": [
+          1640,
+          2360
+        ],
+        "changed": 51209,
+        "peak": 188,
+        "alpha": 0
+      },
+      "end": {
+        "size": [
+          1640,
+          2360
+        ],
+        "changed": 4668,
+        "peak": 191,
+        "alpha": 0
+      }
+    },
+    "A2B2": {
+      "start": {
+        "size": [
+          1640,
+          2360
+        ],
+        "changed": 5575,
+        "peak": 205,
+        "alpha": 0
+      },
+      "end": {
+        "size": [
+          1640,
+          2360
+        ],
+        "changed": 5529,
+        "peak": 203,
+        "alpha": 0
+      }
+    },
+    "A1A2": {
+      "start": {
+        "size": [
+          1640,
+          2360
+        ],
+        "changed": 52016,
+        "peak": 205,
+        "alpha": 0
+      },
+      "end": {
+        "size": [
+          1640,
+          2360
+        ],
+        "changed": 5094,
+        "peak": 203,
+        "alpha": 0
+      }
+    },
+    "B1B2": {
+      "start": {
+        "size": [
+          1640,
+          2360
+        ],
+        "changed": 5521,
+        "peak": 188,
+        "alpha": 0
+      },
+      "end": {
+        "size": [
+          1640,
+          2360
+        ],
+        "changed": 5857,
+        "peak": 190,
+        "alpha": 0
+      }
+    }
+  },
+  "checks": [
+    "private debug",
+    "no arguments",
+    "foreign host",
+    "conflict -r21.enabled",
+    "conflict -r21.off",
+    "conflict -rendering.referenceCloth",
+    "conflict -rendering.noConstantClothBalls",
+    "exact model",
+    "swapped",
+    "duplicate",
+    "third dark child",
+    "shift",
+    "area",
+    "off",
+    "casts shadow",
+    "restored rig",
+    "actual W30 predecessor",
+    "actual W30",
+    "actual C1 to H9",
+    "H9 not W30",
+    "preserve real guard",
+    "preserve real array",
+    "preserve real field",
+    "preserve real H9",
+    "W71 surface",
+    "probe N",
+    "live B",
+    "fragment unchanged",
+    "withdraw B",
+    "binding unchanged",
+    "unowned 8576121e",
+    "unowned 56fde586",
+    "unowned 14a88028"
+  ],
+  "base": {
+    "CuePhys/Core/Scene/MobileReferenceLighting.swift": "c822c920af955ba2a9a47cb4bc4c037623c08d4d61938735540053debf872e92",
+    "CuePhys/Core/Scene/AngleTrainingScene.swift": "c74d868c6aa86089cec68cf714cb3c84b25a345c2b994c3c23eee02f364ee74c",
+    "CuePhys/Core/Scene/RoomReflectionProbe.swift": "62afbd4038ad30420ce46008f0817266e7caed10f63972ca41894c90c056462e"
+  },
+  "output": {
+    "CuePhys/Core/Scene/MobileReferenceLighting.swift": "e173ab7d425d5aedd7db8a2ad1976ea8433ce21c37dd00f69a6c0b6fe1c9ca9a",
+    "CuePhys/Core/Scene/AngleTrainingScene.swift": "c1059ec0b7639d461601126b4509e258041ac5f26b2d94381fd711efe130906a",
+    "CuePhys/Core/Scene/RoomReflectionProbe.swift": "2224ab5bc95cd3e782fc5421637556558ab537ac1f1a39b27c68138a25332672"
+  },
+  "patch": "420a2effd49c280b4891ff9030bcdd9ae5cf7df93e58d0b30772623a98b7d1aa"
+}

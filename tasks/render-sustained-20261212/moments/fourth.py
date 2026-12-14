@@ -1,0 +1,38 @@
+from pathlib import Path
+from make import once
+driverSource=Path(__file__).with_name('run.py').read_text()
+exec(driverSource.split("for name in ('run.py'")[0])
+prior=Path('output/local-test-runs/6fc2c3045fef49b0b7836a89e08e16dc')
+for k in ['cubic.py','fourth.py','run.py','make.py','PLAN.md']:shutil.copyfile(here/k,ev/k)
+gen=(here/'cubic.py').read_text().replace('i in range(4)','i in range(5)').replace('len(keys)==20','len(keys)==35')
+gen=once(gen,"'yy':'(-.5f*'+x+'.y)'","'yy':'(-.5f*'+x+'.y)','xxxx':'(-.125f*'+x+'.y)','xxyy':'(-.25f*'+x+'.y)','yyyy':'(-.125f*'+x+'.y)'")
+gen=gen.replace("'zzz':'3.2f'","'zzz':'3.2f','zzzz':'1.f'").replace("'zzz':'(-3.2f)'","'zzz':'(-3.2f)','zzzz':'(-1.f)'")
+gen=gen.replace('range(5):','range(9):').replace('uint(close)*5','uint(close)*9').replace('?5u','?9u')
+gen=gen.replace("for k in keys[4*j:4*j+4])+');'","for k in keys[4*j:4*j+4])+(',0.f' if j==8 else '')+');'")
+gen=gen.replace("lines.append(f'    value+=","if i==8:products.append('0.f')\n        lines.append(f'    value+=")
+gen=gen.replace('else "-"+w[k]', 'else "-"+w.get(k,"0.f")').replace("else '-'+w[k]","else '-'+w.get(k,'0.f')")
+(ev/'quartic.py').write_text(gen)
+exec(gen)
+for k in ['build.metal','cubic.metal']:(ev/k).write_text(frozen(k))
+(ev/'fourth.metal').write_text(shader(frozen('build.metal')))
+arms={k:frozen(k+'.metal') for k in ['W','P2','C','F']}
+arms['G']=arms['I']=fragment(arms['C'])
+arms['J']=arms['K']=fragment(arms['F'])
+names=list(arms)
+for k,x in arms.items():(ev/(k+'.metal')).write_text(x)
+rng=random.Random(374213)
+orders=[]
+for i in range(6):
+    rest=names[1:];rng.shuffle(rest)
+    order=['W','W']+rest[:4]+['W']+rest[4:]+['W']
+    orders.extend([order,order[::-1]])
+(ev/'orders.json').write_text(json.dumps(orders))
+s=once(frozen('main.swift'),'for name in ["W", "P2", "U", "V", "C", "E", "D", "F"] {','for name in '+json.dumps(names)+' {')
+s=once(s,'["U","V","C","D","E","F"]','["C","F","G","I","J","K"]')
+s=once(s,'name=="E"','(name=="I" || name=="K")')
+s=once(s,'(name=="U" || name=="V") ? 6:10','(name=="C" || name=="F") ? 10:18')
+s=once(s,'var grids=[String:MTLTexture]()','''let fourthLib=try d.makeLibrary(source:String(contentsOf:ev.appendingPathComponent("fourth.metal"),encoding:.utf8),options:nil)
+let fourthPipe=try d.makeComputePipelineState(function:fourthLib.makeFunction(name:"coefficients")!)
+var grids=[String:MTLTexture]()''')
+s=once(s,'grid.arrayLength==10 ? cubicPipe:buildPipe','grid.arrayLength==10 ? cubicPipe:fourthPipe')
+exec(driverSource[driverSource.index("(ev/'main.swift').write_text"):])

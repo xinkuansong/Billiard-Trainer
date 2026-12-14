@@ -1,0 +1,10 @@
+{
+  "run": "isolated",
+  "pid": 1928,
+  "observedMs": 0,
+  "blockedInsideMs": 0,
+  "unresolved": 8,
+  "unresolvedInsideMs": 0,
+  "unresolvedActiveMs": 9.448752,
+  "firstSolveOverlap": 0
+}

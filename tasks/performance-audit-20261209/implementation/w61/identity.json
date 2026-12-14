@@ -1,0 +1,46 @@
+{
+ "patches": {
+  "/Users/song/projects/13.billiard_trainer/tasks/performance-audit-20261209/implementation/w52/candidate-c.patch": "7612406e8485df845157fb4e60532b2d6a38acd4ff2ee828ec82f338df982829",
+  "/Users/song/projects/13.billiard_trainer/tasks/performance-audit-20261209/implementation/w54/core-on-w52c.patch": "39252245aa62c24de5c7ca2b950d132df7273fedb09b4c830d2f62afe2510b35",
+  "/Users/song/projects/13.billiard_trainer/tasks/performance-audit-20261209/implementation/w61/page.patch": "75b7ebc8e74f84be6d874302b5bc64e3bdf8aec661be58d3e06ab7998724a9ef",
+  "/Users/song/projects/13.billiard_trainer/tasks/performance-audit-20261209/implementation/w61/surface.patch": "70a20f4bdbf988a2f4dac6df6470b194f3d638c21068f6133ad10a1e8acb8662",
+  "/Users/song/projects/13.billiard_trainer/output/local-test-runs/f6e9b2bfac4e420fbb625a1a89a6a6b8/evidence/diagnostic.patch": "67247361f4ac085986dc2b9e12cc6f4bb7c7c392c5e214dec46808b36b64f5d0",
+  "/Users/song/projects/13.billiard_trainer/output/local-test-runs/f6e9b2bfac4e420fbb625a1a89a6a6b8/evidence/before.json": "e34956507645335e6b2c9ff56804689a446f8f5d7750195d7e3a6044093dc9f2",
+  "/Users/song/projects/13.billiard_trainer/output/local-test-runs/f6e9b2bfac4e420fbb625a1a89a6a6b8/evidence/delta.json": "d235ade3ffb03fa7110459d55c9563923584f14e915a959c82887538ee144326",
+  "/Users/song/projects/13.billiard_trainer/output/local-test-runs/f6e9b2bfac4e420fbb625a1a89a6a6b8/evidence/w61-build.py": "1f80fefc3019d26261d7ad56cae23a719740a2e7dd231280fd16625c222acff9"
+ },
+ "base": {
+  "CuePhys/Core/Geometry/AimCloseupCoords.swift": "03417acaac4d7cb2fb66b415806445b5a98fc58cb66e9047af745e97272d17d5",
+  "CuePhys/Core/Scene/AngleSceneView.swift": "ca3f46b89ff0a9ef8e1f429d4ed0178989acfb17ac69bf8a9adb374bf5949e2c",
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": "c74d868c6aa86089cec68cf714cb3c84b25a345c2b994c3c23eee02f364ee74c",
+  "CuePhys/Core/Scene/PocketLeatherMarker.swift": "18f7ad56a5dd89e12533f1771d1724217e65357350a05b9120cb589bfef01590",
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "12900e134c5022cd789dbb856439269425895017a5f34bf4ac368faf69e7b174",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "4d632aa3fda382a77bef6dba72f860e6991d634df4251aa636bcaae48ecdbfd0"
+ },
+ "combined": {
+  "CuePhys/Core/Geometry/AimCloseupCoords.swift": "bf876e1d5ff92577269aeea18b31bb92fcdcfbcbe014ebd916c5442209e1fbb6",
+  "CuePhys/Core/Scene/AngleSceneView.swift": "2a89021b1a6103129dca04a302d13cc9b933a3d05e12465e72cb8b333abc6690",
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": "f2015103ee5f488ebb7b658ef3704b00c3c03cf4b5d5bc522ac860e74acdfb90",
+  "CuePhys/Core/Scene/PocketLeatherMarker.swift": "82b5d9f8f9b5aad348a2d6b9df1fb11926de138c04f734c6be71d0c0c3a2929e",
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "b7074302f4e637821d161822866fba3f5746fcd8ddc363f705610dcda8f8a8bb",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "0823c5e6027a6c1fda4d00a81aed91dc24ca6b07ad7f113b1533f6ccde43f237"
+ },
+ "alone": {
+  "page": {
+   "CuePhys/Core/Geometry/AimCloseupCoords.swift": "03417acaac4d7cb2fb66b415806445b5a98fc58cb66e9047af745e97272d17d5",
+   "CuePhys/Core/Scene/AngleSceneView.swift": "ca3f46b89ff0a9ef8e1f429d4ed0178989acfb17ac69bf8a9adb374bf5949e2c",
+   "CuePhys/Core/Scene/AngleTrainingScene.swift": "c74d868c6aa86089cec68cf714cb3c84b25a345c2b994c3c23eee02f364ee74c",
+   "CuePhys/Core/Scene/PocketLeatherMarker.swift": "18f7ad56a5dd89e12533f1771d1724217e65357350a05b9120cb589bfef01590",
+   "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "90e1738757cee14f060e3d3bdec07b4105628c0c65b07884a313f103b15f49da",
+   "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "3e151fffa57e3fa6662d8f3f22a506dff8a58160fce4e676465dc69da145e0ea"
+  },
+  "surface": {
+   "CuePhys/Core/Geometry/AimCloseupCoords.swift": "bf876e1d5ff92577269aeea18b31bb92fcdcfbcbe014ebd916c5442209e1fbb6",
+   "CuePhys/Core/Scene/AngleSceneView.swift": "2a89021b1a6103129dca04a302d13cc9b933a3d05e12465e72cb8b333abc6690",
+   "CuePhys/Core/Scene/AngleTrainingScene.swift": "f2015103ee5f488ebb7b658ef3704b00c3c03cf4b5d5bc522ac860e74acdfb90",
+   "CuePhys/Core/Scene/PocketLeatherMarker.swift": "82b5d9f8f9b5aad348a2d6b9df1fb11926de138c04f734c6be71d0c0c3a2929e",
+   "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "2593297f2990dd55997f71012a5508568fc224fa5465a2c804401d7e09ae7ff4",
+   "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "47488d0a775237e6e239f2893a4e521d59c8b3188c49a420f6151374353b9be6"
+  }
+ }
+}

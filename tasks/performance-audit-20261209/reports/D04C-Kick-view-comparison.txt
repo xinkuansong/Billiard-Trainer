@@ -1,0 +1,19 @@
+Base CuePhys/Features/BankPractice/BankPracticeView.swift target CuePhys/Features/KickPractice/KickPracticeView.swift ; common normalized blocks elided.
+1–16: normalized same as Bank 1–16
+17:     @State private var pocketOrientation: PocketDisplay.Orientation = .landscape
+18–70: normalized same as Bank 17–69
+71:                     .accessibilityLabel("解球练习测试状态").accessibilityValue(vm.diagnostic)
+72–112: normalized same as Bank 71–111
+113:             assessmentMode: true, allowsAssessmentSpinEditing: true,
+114–134: normalized same as Bank 113–133
+135:             onSpinChange: { vm.setSpin($0, $1) },
+136:             paletteKeys: vm.record?.current.map { ["_\($0.ballNumber)"] } ?? [], maximumPaletteCount: 1, paletteRoles: vm.paletteRoles,
+137:             headerTrailing: vm.record?.configuration.showsRailColors == true
+138:                 ? { diameter in AnyView(PracticeRailSequence(segments: vm.record?.current?.railSegments ?? [], cueDiameter: diameter, identifier: "kick.railSequence", lastRailOptional: vm.record?.current?.isLastRailOptional == true)) } : nil)
+139:     }
+140:     private var tablePage: some View {
+141:         BTTeachingTablePage(vm: vm, titleLabel: vm.title, identifier: "kick", preferencePage: vm.preferencePage,
+142:             onTrainingViewChange: { vm.switchTrainingView(to: $0) }, velocity: Binding(get: { Double(vm.instrumentInput.velocity) }, set: { vm.velocity = $0 }),
+143:             planning: controls, information: information, usesStandardTitle: true, fitsLongTitle: true, showsPalette: true,
+144:             onPocketOrientationChange: { pocketOrientation = $0 },
+145–194: normalized same as Bank 145–194

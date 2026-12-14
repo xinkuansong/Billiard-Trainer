@@ -1,0 +1,12 @@
+{
+ "tasks/performance-audit-20261209/implementation/w69/phone/build.py": "436bb96c0f4f2b59500be61342f39cb1eabd1da1d1a085a322fc67ffe7d66b9c",
+ "tasks/performance-audit-20261209/implementation/w69/phone/PLAN.md": "83a37027b13dd332e6121367c6bae81d695e7dc3c1b09321346bf6aabfcddfdb",
+ "tasks/performance-audit-20261209/implementation/w69/phone/gate.py": "016014d4888be8c89de51ebafa48c2ee035d818096e9dd660ee2169f9e30e3ad",
+ "tasks/performance-audit-20261209/implementation/w69/phone/window.py": "317e2552bbe095727db4057903df152ed01b0b3b54d730732d4731e152141532",
+ "tasks/performance-audit-20261209/implementation/w55/device.py": "a9c6c425749e72f1b6de07810d699d6d66cb89d2bf3dd027ae944ba38807ad6a",
+ "tasks/performance-audit-20261209/implementation/w76/observed/restore.py": "0f25cae01f7c11aa1d18bca6ec5ae5592619c9cf0b3afd1934b74144caa39c19",
+ "tasks/performance-audit-20261209/implementation/w66/measure.py": "c37cb6777fa8467fb4ced11eb5e89d561a182c40c752b78d8461e2fcf5f9126c",
+ "scripts/Makefile": "5c41ed2802ca929756593ba57a9b7697ec955eda529c5c3a4120e34fe94bf0a9",
+ "scripts/local_test_lifecycle.py": "53dec99edabfd589a73874e39bfe7feaab2dd467014190831c21a5e8b29043cd",
+ "scripts/mac_mini_queue.py": "86ff43fe60db0ae0f3772e1cdfe5157d131b3868f88f43a1931e2b1f576e0e43"
+}

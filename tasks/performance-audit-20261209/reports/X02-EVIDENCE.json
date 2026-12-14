@@ -1,0 +1,473 @@
+{
+  "reviewer": "audit_x02_challenge",
+  "date": "2026-12-09",
+  "snapshot": "c9a35029451b7648a63532272dfed29173fceeea",
+  "source_root": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d01",
+  "runtime_validated_count": 0,
+  "builds_or_tests_run": false,
+  "reviewed_claim_groups": 8,
+  "accepted_groups": 7,
+  "needs_correction_groups": 1,
+  "entire_finding_rejected_count": 0,
+  "rejected_supporting_claim": "Old twoViewCamera launch flag is sufficient to select legacy snapshot in current default Daily/P01 route",
+  "source_files": [
+    {
+      "path": "CuePhys/App/MainTabView.swift",
+      "sha256": "dc2b44d6e9a6f11fbf25e08b6d71221d84a584a7165fd8790c582c24d66b59c2",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "179-191"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "dc2b44d6e9a6f11fbf25e08b6d71221d84a584a7165fd8790c582c24d66b59c2",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Scene/CameraRig.swift",
+      "sha256": "6a58239bc1eb291bfbda426dad89fc3759638271ca1804e589708af1d0b7fa9d",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "230-275",
+        "886-955"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "6a58239bc1eb291bfbda426dad89fc3759638271ca1804e589708af1d0b7fa9d",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Scene/P01CameraMotion.swift",
+      "sha256": "6745cbfaea93086a5382715ec7ebac7d42abd50299fca5aff81e20ebc6d50041",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "1-14"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "6745cbfaea93086a5382715ec7ebac7d42abd50299fca5aff81e20ebc6d50041",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Scene/AngleSceneView.swift",
+      "sha256": "878e1bab35b8d3f12074ca70282a3b6f11e3bcd16d7199d3d557a82208214a5d",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "469-535",
+        "707-743",
+        "755-812",
+        "1054-1072"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "878e1bab35b8d3f12074ca70282a3b6f11e3bcd16d7199d3d557a82208214a5d",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+      "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "141-161",
+        "1390-1431",
+        "1597-1636",
+        "1668-1715"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Scene/StaticClothIrradiance.swift",
+      "sha256": "d5da3e35434c19cc25d6df544f911ccba2c852d0533ae11727c7aca5658913a3",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "35-93"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "d5da3e35434c19cc25d6df544f911ccba2c852d0533ae11727c7aca5658913a3",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Scene/MobileReferenceLighting.swift",
+      "sha256": "1eabe842ab0a1a0034d7c80e50dec9fb837734ef5e461a890792058ad53ee1ab",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "411-474"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "1eabe842ab0a1a0034d7c80e50dec9fb837734ef5e461a890792058ad53ee1ab",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Scene/ClothSpecularLTC.swift",
+      "sha256": "012e4f12ae804a8a17850a31a39e751f68f0c1dc1181623dfc1b85a7757e1ac4",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "72-112"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "012e4f12ae804a8a17850a31a39e751f68f0c1dc1181623dfc1b85a7757e1ac4",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Scene/DailyClothSupportExperiment.swift",
+      "sha256": "b2e0a0ea31a5eb0e23080378cfd70c0ad9e02e166d169e0e197bdcb2a5767d5e",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "111-154"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "b2e0a0ea31a5eb0e23080378cfd70c0ad9e02e166d169e0e197bdcb2a5767d5e",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/PositionPlay/PositionPlayShotSolver.swift",
+      "sha256": "888ee2db7cbcbfd7e46ad2d16b8aeb1189259bc78b257a1c8f80079c62624b6c",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "55-135"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "888ee2db7cbcbfd7e46ad2d16b8aeb1189259bc78b257a1c8f80079c62624b6c",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+      "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "1845-1968"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "203-226",
+        "440-471",
+        "531-563",
+        "632-651",
+        "1945-2003",
+        "2766-2812",
+        "4726-4782"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+      "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "216-233",
+        "589-641",
+        "659-682",
+        "3523-3544"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Components/BTHoldRepeatButton.swift",
+      "sha256": "9594dc0ba138c1b9ac497f445f95a5a8d2355e86914cd72357589aa6869c16e2",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "17-80"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "9594dc0ba138c1b9ac497f445f95a5a8d2355e86914cd72357589aa6869c16e2",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Components/BTSpinPad.swift",
+      "sha256": "dbd7a344384536409c2f98757a5a847b30dbb42a73159638e519e16e114f2dfe",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "519-558"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "dbd7a344384536409c2f98757a5a847b30dbb42a73159638e519e16e114f2dfe",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/SiluTrainerViewModel.swift",
+      "sha256": "498358a92370ef059d3adc9622e1583fd17af55c3b77a8ec00c084ef15ef545b",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "289-317",
+        "711-810",
+        "838-877"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "498358a92370ef059d3adc9622e1583fd17af55c3b77a8ec00c084ef15ef545b",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PlanThreeViewModel.swift",
+      "sha256": "98bfe9d7bcc36dedfc04616fe2cd5607bee78028ad4f73386c4f8a8433140991",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "1171-1211",
+        "1640-1680"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "98bfe9d7bcc36dedfc04616fe2cd5607bee78028ad4f73386c4f8a8433140991",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/Views/SiluTrainerView.swift",
+      "sha256": "05c6f613d91253473db3eb22f6b809be50e5c12c1369a29bbb2cd5279b75aa6d",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "134-145"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "05c6f613d91253473db3eb22f6b809be50e5c12c1369a29bbb2cd5279b75aa6d",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/Views/PlanThreeView.swift",
+      "sha256": "e7882a3327cf90d3e8f505cea17b01e8082c0fa8e445bf877dcd649d00adab01",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "121-131"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "e7882a3327cf90d3e8f505cea17b01e8082c0fa8e445bf877dcd649d00adab01",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Features/AngleTraining/Views/AimPointSceneTrainingView.swift",
+      "sha256": "8215854c93f84b3e5b0e25778cdb070d1ec460437930ffe8746c2719089ab2d2",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "7-8 (symbol search)",
+        "125-153",
+        "219-245",
+        "398-411",
+        "450-475",
+        "598-610",
+        "1074-1075 (symbol search)"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "8215854c93f84b3e5b0e25778cdb070d1ec460437930ffe8746c2719089ab2d2",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Training/TrainingCheckpointStore.swift",
+      "sha256": "64fa1deced83b4dc76e24e400b5c0c674a01b372178035d6102bf55955cbb30e",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "1-36",
+        "115-160",
+        "165-176"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "64fa1deced83b4dc76e24e400b5c0c674a01b372178035d6102bf55955cbb30e",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Scene/RoomReflectionProbe.swift",
+      "sha256": "a5ecd4e133da185c2e2f45111d796ef304401ba7915cdc2899da5d6eddf1bcb4",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "21-83",
+        "179-208",
+        "291-344",
+        "498-556"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "a5ecd4e133da185c2e2f45111d796ef304401ba7915cdc2899da5d6eddf1bcb4",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Scene/TableFigureRenderer.swift",
+      "sha256": "61c9e46564b102fa50784fccd2ecf4651ec594087a3cae73a4fa7b4a1815f7d7",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "13-29",
+        "53-105",
+        "103-162"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "61c9e46564b102fa50784fccd2ecf4651ec594087a3cae73a4fa7b4a1815f7d7",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Components/BTAimCloseupHUD.swift",
+      "sha256": "6d28ef696a512469d8e9b1fb20c87493cb26861d89822c4dfb3baf73583be219",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "292-311"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "6d28ef696a512469d8e9b1fb20c87493cb26861d89822c4dfb3baf73583be219",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Features/AngleTraining/ViewModels/CushionEnglishAtlasViewModel.swift",
+      "sha256": "9daee042f45161bbe71d47fb4624ad5d1115495914fc957226dc91a9c4446923",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "369-487"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "9daee042f45161bbe71d47fb4624ad5d1115495914fc957226dc91a9c4446923",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Components/BTFloatingIndicator.swift",
+      "sha256": "87ed8b4299afeda7234702de32dd1225df102b4e2ff053db6892c1531322f7ec",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "230-300"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "87ed8b4299afeda7234702de32dd1225df102b4e2ff053db6892c1531322f7ec",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Scene/PocketRailInventory.swift",
+      "sha256": "18b6ccbdacaf636bd1f4bc9e5ea4b7d302c697a7d1c7ee8ae99d5a5e5ed0c380",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "374-413"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "18b6ccbdacaf636bd1f4bc9e5ea4b7d302c697a7d1c7ee8ae99d5a5e5ed0c380",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Scene/DrillSceneView.swift",
+      "sha256": "d3510b3b4a1e5dfb997bb491d6632befdb56588f40c93f8acab7118178bab2d8",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "289-313",
+        "1031-1053"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "d3510b3b4a1e5dfb997bb491d6632befdb56588f40c93f8acab7118178bab2d8",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Physics/PerformanceProfiler.swift",
+      "sha256": "f116b264eece1333911250827491fadd07132cb84421c2038d507b13e5cc691d",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "1-22",
+        "49-90",
+        "115-140"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "f116b264eece1333911250827491fadd07132cb84421c2038d507b13e5cc691d",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/Physics/EventDrivenEngine.swift",
+      "sha256": "f1ee4ab0ef3d09ec5ebcad1de7c68dee460035294b3e26850ad8b65db57652fe",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "965-966,993,995,1053,1055,1061,1063 (symbol search)"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "f1ee4ab0ef3d09ec5ebcad1de7c68dee460035294b3e26850ad8b65db57652fe",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhys/Core/PositionPlay/PositionPlaySolver.swift",
+      "sha256": "0e45bf89c87954274a01331e875b3927af217554c73ec399b181b9b93c3141a9",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "114-143",
+        "631-648"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "0e45bf89c87954274a01331e875b3927af217554c73ec399b181b9b93c3141a9",
+      "matches_main_manifest": true
+    },
+    {
+      "path": "CuePhysUITests/TwoViewCameraUITests.swift",
+      "sha256": "bc6ca929a38cd15cbd65c0e97516f5d8a42acc57a315b8bfd44069392feda092",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "649-717",
+        "905-950"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": null,
+      "matches_main_manifest": null
+    },
+    {
+      "path": "project.yml",
+      "sha256": "e0c22ab005835548919d01c147be710db3d29c8ee216deb96c5aea56df4077f0",
+      "read_scope": "targeted passages and callers only; not whole-file review",
+      "read_ranges": [
+        "76-77,93-94,99-101,154,158,160,163,165,168 (configuration matches)"
+      ],
+      "matches_frozen_git_blob": true,
+      "manifest_sha256": "e0c22ab005835548919d01c147be710db3d29c8ee216deb96c5aea56df4077f0",
+      "matches_main_manifest": true
+    }
+  ],
+  "historical_and_inventory_reads": [
+    {
+      "path": "output/ipad-performance-20261208/wired-diagnostic/RESULTS.json",
+      "source_root": "/Users/song/projects/13.billiard_trainer",
+      "sha256": "a6997049d1df6322f2a2894a988ff370eb7be432f45bc83bc519bcde72b702c2",
+      "read_scope": "read metadata, all scenario/metrics/limits and selected fields"
+    },
+    {
+      "path": "tasks/DAILY-CLEARANCE-DEVICE-PERFORMANCE-20260921.md",
+      "source_root": "/Users/song/projects/13.billiard_trainer",
+      "sha256": "d976120cd241101b43cdc936482b07b2cd2dadcc366a252479f6c19ad7c61a67",
+      "read_scope": "matched condition/thermal/GPU limitation paragraphs"
+    },
+    {
+      "path": "tasks/DAILY-CLEARANCE-FINAL-DEVICE-20260921.md",
+      "source_root": "/Users/song/projects/13.billiard_trainer",
+      "sha256": "bc47f950da24587057655a8ff4e01bc847797c60346276f63d26685f66782b9b",
+      "read_scope": "matched original run and read-recovery paragraphs, including effective windows"
+    },
+    {
+      "path": "output/shot-120fps-iphone16pro-20261115/followup/combined-summary.txt",
+      "source_root": "/Users/song/projects/13.billiard_trainer",
+      "sha256": "8d90e9a037c3acc2eea6b52e0604373593a68485297c64788447e1c1d9846d78",
+      "read_scope": "first 30 lines only"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/RESOURCE-INVENTORY.csv",
+      "source_root": "/Users/song/projects/13.billiard_trainer",
+      "sha256": "606c7b72a023633c9f850f4ea027ad1ced6b040fbbd529c1cc25684a30df75b8",
+      "read_scope": "independently sum row counts and source bytes by inclusion tag; no new package"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/SCOPE-SUPPLEMENT.json",
+      "source_root": "/Users/song/projects/13.billiard_trainer",
+      "sha256": "a6bc2a5692fccc6813ca88af8e95468055c2a9af9a2cab2e287d3b509ca597f7",
+      "read_scope": "metadata and resource counts"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/MODEL-RESOURCE-METADATA.json",
+      "source_root": "/Users/song/projects/13.billiard_trainer",
+      "sha256": "16332e894b6a38d79d122088c650fa1efbaa27ef5fffdd79c4b36c2ff1b2752b",
+      "read_scope": "scope and selected ZIP metadata; actual asset not re-read"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/PACKAGING-REFERENCES.json",
+      "source_root": "/Users/song/projects/13.billiard_trainer",
+      "sha256": "26012a6af91450ff8902d1ce54a47e64311127d22d9770668b23cdd6b77e5eac",
+      "read_scope": "basis and selected references; no full reference regeneration"
+    }
+  ],
+  "not_performed": [
+    "production or test edits",
+    "device operation",
+    "new trace export",
+    "whole-file or whole-repository review",
+    "current device capability query",
+    "built/installed resource or heap verification"
+  ]
+}

@@ -1,0 +1,3 @@
+                R21Cloth.prepare(m, in: scene, enabled: enableR21, origin: streamedR21 ? .streamedW30 : .other,
+                                 filtering: filterR21, slots: ballCount, support: program.state,
+                                 prototype: clothPrototype, ltc: installedLTC != nil)

@@ -1,0 +1,68 @@
+--- W31/AngleSceneView.swift
++++ W33/AngleSceneView.swift
+@@ -164,4 +164,5 @@
+         if let pocketDisplayOrientation { scene.pocketDisplayOrientation = pocketDisplayOrientation }
+         let scnView = LayoutAwareSceneView()
++        scnView.wakeCoordinator=context.coordinator
+         scnView.onLayout = { [weak coordinator = context.coordinator] in
+             coordinator?.synchronizeViewportAfterLayout()
+@@ -1279,4 +1280,5 @@
+         }
+ 
++        var paused33:Bool {displayLink?.isPaused ?? false}
+         private func updateFramePacing() {
+             guard let scnView, let displayLink else { return }
+@@ -1316,5 +1318,12 @@
+                 }
+             }
+-            if scnView.isPlaying != active { scnView.isPlaying = active }
++            let diag=Wake33.shared
++            let manual=active && diag.applies(scnView) && cameraMode == .perspective3D
++                && scene.cameraRig?.playerView == .firstPerson && !scene.isCameraModeTransitioning
++                && scene.cameraRig?.isTransitioning == false && scene.cameraRig?.temporaryTopDownActive == false
++                && !frameDelegate.hasSceneAnimations && !scene.isPaused
++            let playing=active && !manual
++            if diag.view === scnView {diag.mode(manual,active)}
++            if scnView.isPlaying != playing { scnView.isPlaying = playing }
+             if scnView.rendersContinuously { scnView.rendersContinuously = false }
+             let maximum = scnView.window?.screen.maximumFramesPerSecond ?? UIScreen.main.maximumFramesPerSecond
+@@ -1500,6 +1509,13 @@
+             bindP01ViewSelection()
+             displayLinkCallbackCount += 1
++            if let v=scnView,Wake33.shared.view === v {
++                Wake33.shared.tick(v,link.targetTimestamp)
++            }
+             daily3DDiagnostics?.displayLinkCallback()
+             defer {
++                if let v=scnView,Wake33.shared.view === v,Wake33.shared.manual {
++                    v.setNeedsDisplay()
++                    Wake33.shared.log(["k":"request","t":CACurrentMediaTime()])
++                }
+                 presentEntryIfReady()
+                 updateDiagramAnnotations()
+@@ -2576,4 +2592,5 @@
+ /// Layout callback is only consumed for the daily page's measured readable viewport.
+ private final class LayoutAwareSceneView: SCNView {
++    weak var wakeCoordinator: AngleSceneView.Coordinator?
+     var onLayout: (() -> Void)?
+     var onWindowChange: (() -> Void)?
+@@ -2743,4 +2760,5 @@
+         D26.mark("will", time, source:D26.id(scene))
+         os_signpost(.begin,log:w31Log,name:"W31Frame")
++        Wake33.shared.will(renderer, scene)
+         Wave27.shared.drawStep(0)
+         (scene as? AngleTrainingScene)?.frameReceipt.willRender()
+@@ -3309,5 +3327,5 @@
+     weak var table: SCNNode?
+     init() {
+-        root = FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("W31")
++        root = FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("W33")
+         try? FileManager.default.createDirectory(at:root,withIntermediateDirectories:true)
+     }
+@@ -3451,5 +3469,5 @@
+                     first=false
+ 
+-                    DispatchQueue.main.asyncAfter(deadline:.now()+4.0) { self.step31(vm,0) }
++                    DispatchQueue.main.asyncAfter(deadline:.now()+4.0) { Wake33.shared.start(vm) }
+                 }
+             }

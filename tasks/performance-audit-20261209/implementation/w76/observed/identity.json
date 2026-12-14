@@ -1,0 +1,14 @@
+{
+ "tasks/performance-audit-20261209/implementation/w76/observed/build.py": "8c71779ed82ef75d53191830a85b8f9f9d7884cfa999b5978ac4f1f3abab34ee",
+ "tasks/performance-audit-20261209/implementation/w76/observed/analysis.py": "f9e4c35ccef75bcf7cf75d9eab57828c7f9a6a1d9e6c7999557130c3ce7cf238",
+ "tasks/performance-audit-20261209/implementation/w76/observed/window.py": "f8de79d256a35ee281c36aadee3051a3d7d6c423f7b06cb80af958c115e96cdd",
+ "tasks/performance-audit-20261209/implementation/w76/observed/device.py": "8cc3167144bf926b04fa2a25346b2c945b23fb1827f9a50b3387bb712c51b720",
+ "tasks/performance-audit-20261209/implementation/w76/observed/PLAN.md": "48856213952ff2d40ceb3029174120cda917ea9f508f7f4351323f7c2f8bf8f6",
+ "tasks/performance-audit-20261209/implementation/w76/observed/restore.py": "0f25cae01f7c11aa1d18bca6ec5ae5592619c9cf0b3afd1934b74144caa39c19",
+ "tasks/performance-audit-20261209/implementation/w76/origin/README.md": "fe60ea4e236755aa5dd77e686bc57fa1e6ae815b3d22668022e43b62fd03ba60",
+ "tasks/performance-audit-20261209/implementation/w76/origin/extra.patch": "81255ed41a12ef855b2c5e7320f0f788ace4bcf52734ff3763ca92ed26e58f3d",
+ "tasks/performance-audit-20261209/implementation/w76/origin/Origin.swift.in": "730f66a32233e430120ba0c55f008da768579066a7f3ae9902c915ed391fa45f",
+ "tasks/performance-audit-20261209/implementation/w76/origin/prepare.py": "18b9f3b157bc5cdd193ba672d396880524bb6ea1fd749474b9a2c1303da653c6",
+ "tasks/performance-audit-20261209/implementation/w76/origin/offline.json": "9fb6448d9a2ab5afd2d0c5573765bf502f95ab2ee2419c8a2900b8628673b49a",
+ "tasks/performance-audit-20261209/implementation/w76/origin/read.py": "c9f3c62309203d79721aa84315f158ee7002612b6c97d6869330d289e038ad7f"
+}

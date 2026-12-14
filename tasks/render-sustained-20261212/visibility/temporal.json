@@ -1,0 +1,296 @@
+{
+ "job": "70c8be2772e641ed81e0e00caeb6010c",
+ "poses": {
+  "move0": {
+   "images": {
+    "W": "e7663a55c6d0a362bfc4996d0b2d48584df10d07604d96fd642b435c821891ff",
+    "X": "c5c8ad48ce61019e61d61cea8c1371ca67eb26888e0adac986d7db8e2b429b4f",
+    "Y": "afa5167116686b678857cee14e17c8a41a1593bad4d59c8af56fb8e370416b63"
+   },
+   "active": 16,
+   "balls": "7728d9ed948702d30bb884b28bafe2202d442221e8cbc80e99ac6c0d86c827d2",
+   "X": {
+    "changed": 861,
+    "peak": 0.000244140625,
+    "over": 0
+   },
+   "Y": {
+    "changed": 346,
+    "peak": 0.000244140625,
+    "over": 0
+   }
+  },
+  "move1": {
+   "images": {
+    "W": "c34b12833d11b6376df9a62eff6f52fd43ce6320142a997242c2cc0b7b5a07e3",
+    "X": "d6c4f5037ddfba90b8a278f62ecebc9e31095e94baa36c731d10a95b2c8ffa09",
+    "Y": "cc84b0cbe500a26a6465579600ebe869fc625ab745596a8ede8522b63691fc73"
+   },
+   "active": 16,
+   "balls": "cf23edc39bcd54d604ec3d2b97bb7b9728923c717a59de686656024e32acf7e1",
+   "X": {
+    "changed": 1104,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   },
+   "Y": {
+    "changed": 406,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   }
+  },
+  "move2": {
+   "images": {
+    "W": "64540779db3d99a29f47178c77ef2e8d780cca5e95b7abf2386d61ac48e9fd58",
+    "X": "afdc50dc122a18dbfcd1a29a134a00185b05d7bc42760989e9c4e6d4bc56367b",
+    "Y": "a76bf2e598cb3c00e95be5e34eee67fe6da94a3f69c040d715e3e29037ea6b52"
+   },
+   "active": 16,
+   "balls": "9351ef409535d85261fe1a9510c132a724d2c44eab8d73f1762fac3fca8505ce",
+   "X": {
+    "changed": 1408,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   },
+   "Y": {
+    "changed": 467,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   }
+  },
+  "move3": {
+   "images": {
+    "W": "7b26f62e9d5312bac7f475cd89a50fd623ed899d82d16ea482b2b295c2439c2f",
+    "X": "b8dff2c2c52887b28db40e0be7396335e09cea861c3ad07939b41f893068fb95",
+    "Y": "2a417df1687ef8556d83536906cdbc1bf47131a18394546919123de3df866b22"
+   },
+   "active": 16,
+   "balls": "cd350d241ca8d6c16c491f27b6faa8b610f15475f8c04f97e5177c5ab7cd5ba0",
+   "X": {
+    "changed": 1532,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   },
+   "Y": {
+    "changed": 557,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   }
+  },
+  "move4": {
+   "images": {
+    "W": "5bb30fd19c642a7a58ea46b4d8ca5c6d78a4201ed2e64b37b9f4d916583df530",
+    "X": "4e15945d3a6c19c863aef01b072ca6b12f362df0678ea7d632d4ffd267229c3a",
+    "Y": "f9ec8bfa5baeccd5583397f75b12e8c2eaa45e9b7f319d9fb1fb84db4a82bfd2"
+   },
+   "active": 16,
+   "balls": "af59f4e0d485769cf8f13878983a18eb39af00e9c23b14431456578dd9f4df19",
+   "X": {
+    "changed": 1810,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   },
+   "Y": {
+    "changed": 690,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   }
+  },
+  "move5": {
+   "images": {
+    "W": "79dbbf8f658972b90295d1e6fb3af1a99612f469228a98b556693f1303284766",
+    "X": "3ed90010e993bc402eb95807c9b48ca0b01e44fe4a2d8c6d9e223990828b51ea",
+    "Y": "fc5e2d56e212466aabbec7dc7356313267b0eb6f1d48908c63de9f6d2c8c6d28"
+   },
+   "active": 16,
+   "balls": "59ed7e022062955cea87d7943b8de5045dc6a564c01dea164302714a95c0a8a1",
+   "X": {
+    "changed": 2058,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   },
+   "Y": {
+    "changed": 688,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   }
+  },
+  "move6": {
+   "images": {
+    "W": "af682f41aa999b9e3d1bff94cc2a469eb4e14cb993c92dcd3861fb26a448ad35",
+    "X": "a37ff3017e5996519abb355853dc7cd2383c7777f0fa50be34bc0c34021a665b",
+    "Y": "32cdb0b52a7f0385470619084b327641f22ae845d8cda494d23f3ea1feb07583"
+   },
+   "active": 16,
+   "balls": "16d93d7e395de09965a03db0a7641a5715f35c4a59a80539014e5c161e3fde61",
+   "X": {
+    "changed": 2069,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   },
+   "Y": {
+    "changed": 746,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   }
+  },
+  "move7": {
+   "images": {
+    "W": "b71881793dc3a45d7195c6f9787b51f6cc91433e3668164c2d5f7b78180362b6",
+    "X": "775d916b69426ae218bea0977dd741af3bf6d7097a3364401f08f528f156c968",
+    "Y": "3bd8aa8ff661a2ae7acf38e6c5d876edf03367dc9b9d1fa7795be1e1a4238b9a"
+   },
+   "active": 16,
+   "balls": "d9c14534de7d0d2c0028c0d9b746bf28feb8bdfee04273f91a7bc926cddf289b",
+   "X": {
+    "changed": 2100,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   },
+   "Y": {
+    "changed": 725,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   }
+  },
+  "move8": {
+   "images": {
+    "W": "1f071a995dcb0b34c765e12c1d1d5aefc9e222587a54e77d100675e0293ef2c8",
+    "X": "f7eb9585af46f4b9c2dc267f807e5c1542296df3c5abd57df25f0075257cb10a",
+    "Y": "eb5eb7da3bba4d03821f0771523c2aee627efcf5c02a9ae54643c5cb053e5132"
+   },
+   "active": 16,
+   "balls": "7670eb3720a1e53c82745b04a5bbc523acdea1fad70a3efe2e720e0725296092",
+   "X": {
+    "changed": 2197,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   },
+   "Y": {
+    "changed": 771,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   }
+  },
+  "move9": {
+   "images": {
+    "W": "994809e22351b71dce5729e782d6cbb89175f054d411443270ffb72fa345500b",
+    "X": "2e2e2a03d2d57f9f03f540bb843174b7c9c08c88b37d85adca67fb7aeb4a83a2",
+    "Y": "176b9d2cf8b72b60eea4f0f6f7418f2fe5425133a308e4c911872267236c399c"
+   },
+   "active": 16,
+   "balls": "0e4eb65d2e1f45d203760233552c431269104b8b4f0b1758295d600ffa9d654b",
+   "X": {
+    "changed": 2197,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   },
+   "Y": {
+    "changed": 858,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   }
+  },
+  "move10": {
+   "images": {
+    "W": "96ed11c7b447b1c08c328a10c794621e6f970d05d7c76e8a7f2fa26a6f95d934",
+    "X": "98e8c2833f4486a3667f107f7e327680051cfac8e57045025678df85642da152",
+    "Y": "ad247897cf783b594d7073bd902036312b42331b2f7ed53a4307e016e9b41db9"
+   },
+   "active": 16,
+   "balls": "bfae838bec34993fafe23184d797bba4c67e0d9835872a17aa8f5bfecd1a6ba2",
+   "X": {
+    "changed": 2273,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   },
+   "Y": {
+    "changed": 776,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   }
+  },
+  "move11": {
+   "images": {
+    "W": "899fbde23689e0670abb5bbb24a90b453e114a744b99dc3bc7b9df869ff5124c",
+    "X": "54003ef068852ecb6e7f29a15f75ebd0511b1cdb9471a3c53b816dae00a0bda4",
+    "Y": "59c0b6948cf8a3d5ca36b1156f2a015f7053f837a9576288a982c8d7df7412ba"
+   },
+   "active": 15,
+   "balls": "429f379eb7b1e48a5064f1553e23ec39d77d7ca271a843c1b67460ab8833d4f3",
+   "X": {
+    "changed": 2453,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   },
+   "Y": {
+    "changed": 862,
+    "peak": 0.000244140625,
+    "over": 0,
+    "temporalPeak": 0.000244140625,
+    "temporalOver": 0
+   }
+  },
+  "move0back": {
+   "images": {
+    "W": "e7663a55c6d0a362bfc4996d0b2d48584df10d07604d96fd642b435c821891ff",
+    "X": "c5c8ad48ce61019e61d61cea8c1371ca67eb26888e0adac986d7db8e2b429b4f",
+    "Y": "afa5167116686b678857cee14e17c8a41a1593bad4d59c8af56fb8e370416b63"
+   },
+   "active": 16,
+   "balls": "7728d9ed948702d30bb884b28bafe2202d442221e8cbc80e99ac6c0d86c827d2",
+   "X": {
+    "changed": 861,
+    "peak": 0.000244140625,
+    "over": 0
+   },
+   "Y": {
+    "changed": 346,
+    "peak": 0.000244140625,
+    "over": 0
+   }
+  }
+ }
+}

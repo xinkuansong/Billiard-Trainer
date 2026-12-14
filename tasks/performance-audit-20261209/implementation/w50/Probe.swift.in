@@ -1,0 +1,195 @@
+private func pose50(_ node: SCNNode?) -> [UInt32] {
+    guard let node else { return [] }
+    var m = node.simdWorldTransform
+    return withUnsafeBytes(of: &m) { Array($0.bindMemory(to: UInt32.self)) }
+}
+
+// Trial only. Join by the exact SCNRenderer on its serial queue, never by the
+// latest input when the delayed presentation callback happens.
+private final class Frames50: @unchecked Sendable {
+    static let shared = Frames50()
+    private let lock = NSLock()
+    private var rows = [[String:Any]]()
+    private var active = [ObjectIdentifier:Int]()
+    private var sample = 0, input = 0
+    private var fault = false
+    private var native = 0
+    func arm() { lock.withLock { fault = true } }
+    func failOnce() -> Bool {
+        lock.withLock { let flag = fault; fault = false; return flag }
+    }
+    func tag(_ n:Int,_ index:Int) { lock.withLock { sample = n; input = index } }
+    func issue() -> Int {
+        lock.withLock {
+            guard sample > 0 else { return 0 }
+            rows.append(["sample":sample,"input":input,"issue":CACurrentMediaTime(),"id":rows.count+1])
+            return rows.count
+        }
+    }
+    func begin(_ id:Int,_ renderer:SCNRenderer) {
+        lock.withLock { active[ObjectIdentifier(renderer)] = id }
+        if id > 0 { mark(id,"encode") }
+    }
+    func capture(_ renderer: SCNSceneRenderer, _ key:String) {
+        let id:Int = lock.withLock {
+            if key == "did", renderer is SCNView { native += 1 }
+            return active[ObjectIdentifier(renderer)] ?? 0
+        }
+        guard id > 0 else { return }
+        let t = CACurrentMediaTime()
+        let pose = pose50(renderer.pointOfView?.presentation)
+        let model = pose50(renderer.pointOfView)
+        lock.withLock {
+            rows[id-1][key] = pose
+            rows[id-1][key+"Model"] = model
+            rows[id-1][key+"At"] = t
+        }
+    }
+    func mark(_ id:Int,_ key:String,_ stamp:Double = CACurrentMediaTime()) {
+        lock.withLock { rows[id-1][key] = stamp }
+    }
+    func snapshot() -> [[String:Any]] { lock.withLock { rows } }
+    func nativeFrames() -> Int { lock.withLock { native } }
+}
+
+private extension DirectTableView {
+    var observed50: Bool { idleSignal != nil || idleObservers != nil }
+    var token50: TableDrawToken? { token }
+    var count50: Int { serial }
+}
+
+@MainActor final class Daily50 {
+    static let shared = Daily50()
+    var started = false
+    weak var bridge: AngleSceneView.Coordinator?
+    private var stages = [[String:Any]]()
+    private var samples = [[String:Any]]()
+    private let trace = Frames50.shared
+    private func save(_ state:String) {
+        let doc:[String:Any] = ["pid":ProcessInfo.processInfo.processIdentifier,"status":state,
+            "stages":stages,"samples":samples,"frames":trace.snapshot()]
+        let dir = FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("W50")
+        do {
+            try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
+            try JSONSerialization.data(withJSONObject:doc,options:.sortedKeys).write(to:dir.appendingPathComponent("state.json"),options:.atomic)
+        } catch { NSLog("W50 %@", String(describing:error)) }
+    }
+    private func pause(_ ms:UInt64) async { try? await Task.sleep(nanoseconds:ms*1_000_000) }
+    private func rest(_ model:PositionPlayViewModel) async {
+        await pause(760)
+        for _ in 0..<130 {
+            if model.scene.closeupViewport?.isPlaying == false && !model.isComputing &&
+               !model.cameraTransitionBusy && !model.shotControlsBusy { break }
+            await pause(20)
+        }
+        await pause(100)
+    }
+    func run(_ model:PositionPlayViewModel, toggle: () -> Void) async {
+        save("entered")
+        await pause(3500)
+        guard let host = model.scene.closeupViewport as? DailyTableSurface, let c = bridge else {
+            save("no daily host"); return
+        }
+        let table = model.scene
+        let gestures = host.gestureRecognizers ?? []
+        var previous: DirectTableView?
+        func stage(_ name:String) {
+            let view = host.mounted
+            let direct = host.activeDirectTable
+            let other: TableSceneViewport? = direct == nil ? previous : host.native
+            let current = host.gestureRecognizers ?? []
+            var row:[String:Any] = ["name":name,"time":CACurrentMediaTime(),"perspective":model.cameraMode == .perspective3D,
+                "mode":String(describing:table.currentCameraMode),"direct":direct != nil,
+                "sameHost":table.closeupViewport === host && c.scnView === host && c === bridge,
+                "sameScene":view.scene === table,"sameCamera":view.pointOfView === table.cameraNode && table.cameraNode != nil,
+                "delegate":view.delegate === c.frameDelegate,"playing":view.isPlaying,
+                "sameGestures":gestures.count == current.count && zip(gestures,current).allSatisfy { $0 === $1 },
+                "gestures":current.count,"nativeFrames":trace.nativeFrames()]
+            row["mounted"] = view.window != nil && view.superview === host && host.subviews.first === view
+            row["aligned"] = view.bounds.size == host.bounds.size && view.bounds.width > 0
+            row["clear"] = view.backgroundColor?.cgColor.alpha == 0 && host.backgroundColor?.cgColor.alpha == 0
+            row["black"] = view.backgroundColor?.isEqual(UIColor.black) == true && host.backgroundColor?.isEqual(UIColor.black) == true
+            row["samples4"] = view.antialiasingMode == .multisampling4X
+            row["rate"] = view.preferredFramesPerSecond
+            row["directCount"] = (direct ?? previous)?.count50 ?? 0
+            row["directObserved"] = (direct ?? previous)?.observed50 ?? false
+            row["activeToken"] = (direct ?? previous)?.token50?.current ?? false
+            row["reused"] = direct != nil && direct === previous
+            row["native"] = view === host.native
+            if let other {
+                row["retired"] = other.window == nil && other.superview == nil && !other.isPlaying &&
+                    other.scene == nil && other.pointOfView == nil && other.delegate == nil
+            }
+            let p = host.projectPoint(SCNVector3(0,0,0))
+            row["center"] = [p.x,p.y,p.z].map { String($0) }
+            row["onscreen"] = p.z >= 0 && p.z <= 1 && host.bounds.contains(CGPoint(x:CGFloat(p.x),y:CGFloat(p.y)))
+            row["pose"] = pose50(table.cameraNode)
+            row["first"] = table.cameraRig?.playerView == .firstPerson
+            stages.append(row)
+            save("entered")
+        }
+        stage("entry")
+        if model.cameraMode != .perspective3D { toggle(); await rest(model) }
+        if model.aimMode != .free { model.setPreferredAimMode(.free) }
+        _ = model.requestPlayerView(.firstPerson)
+        await rest(model)
+        stage("direct")
+        guard let first = host.activeDirectTable, let stale = first.token50 else { save("no initial direct"); return }
+        previous = first
+        toggle()
+        await rest(model)
+        stage("back2D")
+        toggle()
+        await rest(model)
+        stage("return3D")
+        stale.fail()
+        await pause(120)
+        stage("staleFailure")
+        if table.cameraRig?.playerView != .firstPerson { _ = model.requestPlayerView(.firstPerson); await rest(model) }
+        for n in 1...3 {
+            guard host.activeDirectTable != nil, !host.isPlaying, !model.isAimTableDragging else { save("not ready"); return }
+            var changes = [[String:Any]]()
+            let delta:Float = n == 2 ? -0.625 : 0.625
+            let prior = pose50(table.cameraNode)
+            let start = CACurrentMediaTime()
+            trace.tag(n,0)
+            guard c.begin47() else { save("no start"); return }
+            for k in 1...2 {
+                trace.tag(n,k)
+                let t = CACurrentMediaTime()
+                guard c.move47(delta) else { save("no move"); return }
+                let end = CACurrentMediaTime()
+                let aim = model.currentPlayerAim.map { [$0.x.bitPattern,$0.y.bitPattern,$0.z.bitPattern] } ?? []
+                changes.append(["input":k,"time":t,"end":end,"pose":pose50(table.cameraNode),"aim":aim,
+                    "first":table.cameraRig?.playerView == .firstPerson,"dragging":model.isAimTableDragging])
+                if k == 1 { await pause(32) }
+            }
+            await pause(255)
+            trace.tag(0,0)
+            let release = CACurrentMediaTime()
+            let finalPose = pose50(table.cameraNode)
+            c.end47(cancelled:false)
+            await rest(model)
+            var match = false
+            if let aim=model.currentPlayerAim, let solved=model.solvedShot {
+                let expected = PositionPlayShotSolver.canvasDirection(fromScene:aim)
+                match = solved.shot.freeAim?.x == expected.x && solved.shot.freeAim?.y == expected.y
+            }
+            samples.append(["n":n,"begin":start,"before":prior,"changes":changes,"release":release,
+                "held":finalPose,"solvedCurrent":match,"rest":!host.isPlaying,"released":!model.isAimTableDragging])
+            save("entered")
+        }
+        stage("beforeFailure")
+        trace.arm()
+        c.requestInteractiveFrames()
+        await rest(model)
+        stage("fallback3D")
+        toggle()
+        await rest(model)
+        stage("fallback2D")
+        toggle()
+        await rest(model)
+        stage("fallbackReturn")
+        save("done")
+    }
+}

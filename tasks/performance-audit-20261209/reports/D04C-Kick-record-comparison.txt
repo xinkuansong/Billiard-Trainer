@@ -1,0 +1,119 @@
+Base CuePhys/Features/DefensePractice/DefensePracticeRecord.swift target CuePhys/Features/KickPractice/KickPracticeRecord.swift ; exact normalized common blocks elided, all differences shown.
+1: import Foundation
+2: import SceneKit
+3: 
+4: struct KickConfiguration: Codable, Equatable {
+5:     var railCount: Int? = nil
+6:     var freePractice = false
+7:     var playsStroke = true
+8:     // Optional storage preserves configurations saved before color hints existed.
+9:     var railColorHints: Bool? = nil
+10:     var showsRailColors: Bool {
+11:         get { railColorHints ?? true }
+12:         set { railColorHints = newValue }
+13:     }
+14: }
+15: 
+16: struct KickQuestion: Codable, Identifiable {
+17:     let id: UUID
+18:     let source: KickBankQuestion
+19:     var railSegments: [Int]? = nil
+20:     var board: TrainingBankBoard { source.board }
+21:     var contentID: String { source.id }
+22:     var ballNumber: Int { 1 }
+23:     var isLastRailOptional: Bool { source.walls.count > 1 }
+24:     var requirementText: String {
+25:         isLastRailOptional ? "按顺序碰前\(source.walls.count - 1)库后碰目标球，末库可选" : "先碰指定库，再碰目标球"
+26:     }
+27:     var label: String { "\(source.walls.count)库" }
+28:     /// World XZ, metres. Long walls have two independent main rail segments.
+29:     var initialAimPoint: SCNVector3 {
+30:         let geometry = TableGeometry.chineseEightBallCuePhys(surfaceY: 0)
+31:         let first = railSegments?.first.flatMap { (0..<6).contains($0) ? $0 : nil }
+32:         // Legacy records lack segment IDs; recover the first segment from their reference ray.
+33:         let reference = AnalyticShotRollout.earliestCushionEvent(
+34:             position: source.cue.vector, velocity: source.direction.vector, accel: SCNVector3Zero,
+35:             geometry: geometry, horizon: 4, reach: 4 + BallPhysics.radius)?.cushionIndex
+36:         let index = first ?? reference.flatMap { (0..<6).contains($0) ? $0 : nil }
+37:             ?? (0..<6).first { KickWall.from(cushion: $0) == source.walls.first } ?? 0
+38:         let rail = geometry.linearCushions[index]
+39:         return (rail.start + rail.end) * 0.5 - rail.normal * BallPhysics.radius
+40:     }
+41:     var initialDirection: TrainingBankPoint {
+42:         let delta = initialAimPoint - source.cue.vector
+43:         return .init(delta * (1 / hypot(delta.x, delta.z)))
+44:     }
+45:     /// Geometric aiming guard, independent of stroke speed/spin. Reuses production CCD,
+46:     /// including finite rails and jaws, and the combined radii for thin object-ball hits.
+47:     func aimsDirectlyAtTarget(_ direction: SCNVector3) -> Bool {
+48:         let length = hypot(direction.x, direction.z)
+49:         guard length.isFinite, length > 0 else { return false }
+50:         let aim = SCNVector3(direction.x / length, 0, direction.z / length)
+51:         let cue = source.cue.vector, target = source.target.vector
+52:         let horizon = cue.distanceXZ(to: target) + 2 * BallPhysics.radius
+53:         guard let contact = CollisionDetector.ballBallCollisionTime(
+54:             p1: cue, p2: target, v1: aim, v2: SCNVector3Zero,
+55:             a1: SCNVector3Zero, a2: SCNVector3Zero,
+56:             R: Double(BallPhysics.radius), maxTime: Double(horizon)) else { return false }
+57:         let cushion = AnalyticShotRollout.earliestCushionEvent(
+58:             position: cue, velocity: aim, accel: SCNVector3Zero,
+59:             geometry: .chineseEightBallCuePhys(surfaceY: 0),
+60:             horizon: contact, reach: contact + BallPhysics.radius)
+61:         return cushion == nil || contact < cushion!.time
+62:     }
+63:     var separation: SeparationQuestion {
+64:         .init(id: id, board: board, minimumCenterSpeed: 0, answer: .init(),
+65:               answerDirection: source.direction,
+66:               target: [], audit: .init())
+67:     }
+68: }
+69: 
+70: @dynamicMemberLookup
+71: struct KickShot: Codable, Identifiable {
+72:     var physical: SeparationShot
+73:     let failure: KickJudgement.Failure?
+74–77: normalized same as Defense 79–82
+78:         physical = try .init(question: question.separation, input: input, prediction: prediction,
+79:                              surfaceY: surfaceY, scoresTrajectory: false)
+80:         failure = KickJudgement.failure(events: prediction.events, complete: prediction.hasFinalTableState, walls: question.source.walls, segments: question.railSegments)
+81:     }
+82:     func prediction() -> ShotPrediction { physical.prediction() }
+83:     var trajectory: [SeparationTrajectory.Point] { (try? SeparationTrajectory.extractCue(prediction())) ?? [] }
+84:     var resultText: String {
+85:         if let failure { return failure.rawValue + " · 失败" }
+86:         return "按指定库序解到目标球 · 成功"
+87–95: normalized same as Defense 115–123
+96:         let failure: KickJudgement.Failure?
+97:     }
+98:     static let payloadVersion = 1
+99:     var version = Self.payloadVersion
+100:     var judgementVersion: Int? = 4
+101–116: normalized same as Defense 133–148
+117:     var demonstrationUnlocked: Bool { currentDemonstrationProgress.unlocked }
+118: 
+119:     private var currentDemonstrationProgress: PracticeDemonstrationProgress {
+120:         if let demonstrationProgress { return demonstrationProgress }
+121:         var progress = PracticeDemonstrationProgress()
+122:         if let first = currentAttempt {
+123:             progress.accept(id: first.id, qualified: first.failure == nil)
+124:         }
+125:         if let last = latestShot, last.questionID == current?.id {
+126:             progress.accept(id: last.id, qualified: last.failure == nil)
+127–140: normalized same as Defense 157–170
+141–147: normalized same as Defense 173–179
+148:     var successRate: String { SceneTrainingMetrics.percentage(successCount, of: totalProcessed) }
+149:     var finishMetrics: [(String, String)] { [("已练题数", "\(totalProcessed)"), ("成功率", successRate)] }
+150–153: normalized same as Defense 185–188
+154:         "已练\(attempts.count)题 · 成功率 " + SceneTrainingMetrics.percentage(attempts.filter { $0.failure == nil }.count, of: attempts.count)
+155–167: normalized same as Defense 190–202
+168:         var progress = currentDemonstrationProgress
+169:         progress.accept(id: shot.id, qualified: shot.failure == nil)
+170:         demonstrationProgress = progress
+171:         if currentAttempt == nil {
+172:             attempts.append(.init(id: shot.id, questionID: shot.questionID, submittedAt: shot.submittedAt, failure: shot.failure))
+173–185: normalized same as Defense 210–222
+186–189: normalized same as Defense 224–227
+190:         isCompatible && judgementVersion == 4 && bankFingerprint == KickBankStore.fingerprint
+191–202: normalized same as Defense 229–240
+203:     private static let magic = Data([0x4b, 0x50, 0x30, 0x31])
+204–211: normalized same as Defense 242–249

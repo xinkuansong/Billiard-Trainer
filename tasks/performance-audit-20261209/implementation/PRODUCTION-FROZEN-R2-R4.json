@@ -1,0 +1,56 @@
+{
+  "production_files": 12,
+  "r2_source": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r2-source/source",
+  "r4_source": "output/performance-wave1-20261209/integrated-r4-source",
+  "source_unchanged_during_fixture_repairs": true,
+  "files": [
+    {
+      "path": "CuePhys/Core/Scene/MobileReferenceLighting.swift",
+      "sha256": "49fe3110f9909741249e743e611819033dd05b4ab855286b4c902b26a3e11499"
+    },
+    {
+      "path": "CuePhys/Core/Scene/TrajectoryRenderer.swift",
+      "sha256": "d5fb1270784c3e74001d7b9652960800eacc6e38ca4ffeffddcafdd58491e04c"
+    },
+    {
+      "path": "CuePhys/Data/Services/CustomFormationStore.swift",
+      "sha256": "32ee574833f8085abcdf7e48cd90e0e6791c9a8f42683d9fee00b95397aecc5e"
+    },
+    {
+      "path": "CuePhys/Data/Services/DrillContentService.swift",
+      "sha256": "b960dc224df57afa943ad390921a26caa4b4369bc4d2bc98d5e8bf4de3d3ffd4"
+    },
+    {
+      "path": "CuePhys/Data/Services/DrillTrainingPlanService.swift",
+      "sha256": "f86a246c56495327b4d4b53acbcd8c88fa2e715cfb682ce23a4ac571bcabb330"
+    },
+    {
+      "path": "CuePhys/Data/Services/PlanContentService.swift",
+      "sha256": "7d9797e5a3da49a0bbc2d943fa9f78d4c35ef55f0a7743effedc3da13de3974c"
+    },
+    {
+      "path": "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+      "sha256": "ed3a33fcf295811e4b845bda9455c045e40a3ac580e948af56c4d24bfbf4d084"
+    },
+    {
+      "path": "CuePhys/Features/History/Views/TrainingDetailView.swift",
+      "sha256": "314de6889d5f7720fb9750f78fcfb97a5910a85be0a1ef5719fdbab141e0d65c"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "sha256": "45f10ef4834e4221ba19fec49deb5cf7e73419611d53ca4d8601dee6000cb1d1"
+    },
+    {
+      "path": "CuePhys/Features/Profile/Views/TrainingGoalView.swift",
+      "sha256": "14a7bb6e3a8fa55369f9299fc0aa26cbaa7fb3a43d08d57dbede5b44dda3c29b"
+    },
+    {
+      "path": "CuePhys/Features/Training/Views/PlanListView.swift",
+      "sha256": "f0d6c5e277dd467155c17c68ac7a3b34babf7b32f60f59c043affc6a19d306a3"
+    },
+    {
+      "path": "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift",
+      "sha256": "0fd369f23c15a4ce819074f89bb26af2e6defbd1d82d0ab73f2cdef6c8a3e228"
+    }
+  ]
+}

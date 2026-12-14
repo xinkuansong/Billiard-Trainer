@@ -1,0 +1,9431 @@
+{
+ "run": "17353ad7b05b485cb8ccee69fe72b4b8",
+ "pid": 1776,
+ "thread": "Main Thread (0x76d6c) (球迹输入诊断, pid: 1776)",
+ "sha": {
+  "context-switch": "49d0932342dd654fa8fc03f0019ccd45ff7014491b1781e228ff53588b99138a",
+  "context-switch-sample": "a99a1de0855db4898942b060b11eb8b41fd77ee7846e53a12264e984b8ee330a",
+  "thread-state": "178735794e46ade55540b7628c50c8466fbc897f248bfcbab7827c2aa9651175",
+  "time-profile": "ee8fb9956f29f351e4f84fd95d5255a8e0bf487fd86a21e85a2bd0ca50491783",
+  "metal-io-surface-access": "ae7b8b580e6373636b144e53744f899e8a242e0ff9916ab5f3c10f940a0edaca"
+ },
+ "all": {
+  "a": 0,
+  "b": 1417.044125,
+  "ms": 1417.044125,
+  "states": {
+   "Running": 922.282134,
+   "Preempted": 34.674424,
+   "Interrupted": 7.763687,
+   "Blocked": 449.705246,
+   "Runnable": 2.618634
+  },
+  "queueMs": 382.501209,
+  "sleeps": 407,
+  "cpu": {
+   "samples": 928,
+   "GraphHost.flushTransactions": 635,
+   "FreePlayView.": 221,
+   "dailyPaletteBall": 45,
+   "updateUIView": 56,
+   "AngleSceneView.": 131,
+   "RB::": 32,
+   "CA::Transaction": 178,
+   "MobileTableRendering.isEnabled": 46,
+   "handlePan": 72,
+   "requestLiveTrajectoryPreview": 24,
+   "DailyTemplateHeader": 55,
+   "PositionPlayViewModel.": 103,
+   "SwiftUI": 2,
+   "AG::Graph": 684
+  }
+ },
+ "roots": [
+  {
+   "a": 30.671603,
+   "b": 30.809853,
+   "ms": 0.13825,
+   "states": {
+    "Running": 0.13825
+   },
+   "queueMs": 0,
+   "sleeps": 0,
+   "cmd": "0x36242a39",
+   "write": {
+    "t": 31.246687,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 30.756187,
+   "innerEnd": 30.800353
+  },
+  {
+   "a": 45.52827,
+   "b": 45.638395,
+   "ms": 0.110125,
+   "states": {
+    "Running": 0.110125
+   },
+   "queueMs": 0,
+   "sleeps": 0,
+   "cmd": "0x36242a43",
+   "write": {
+    "t": 46.075437,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 45.572646,
+   "innerEnd": 45.627146
+  },
+  {
+   "a": 57.365645,
+   "b": 88.173312,
+   "ms": 30.807667,
+   "states": {
+    "Running": 0.265671,
+    "Blocked": 30.483209,
+    "Runnable": 0.049414,
+    "Interrupted": 0.00079,
+    "Preempted": 0.008583
+   },
+   "queueMs": 30.483209,
+   "sleeps": 17,
+   "cmd": "0x36242a47",
+   "write": {
+    "t": 88.261228,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 88.114354,
+   "innerEnd": 88.165688
+  },
+  {
+   "a": 106.438353,
+   "b": 106.522812,
+   "ms": 0.084459,
+   "states": {
+    "Running": 0.081459,
+    "Interrupted": 0.003
+   },
+   "queueMs": 0,
+   "sleeps": 0,
+   "cmd": "0x36242a51",
+   "write": {
+    "t": 106.556395,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 106.474895,
+   "innerEnd": 106.51602
+  },
+  {
+   "a": 113.594187,
+   "b": 119.545645,
+   "ms": 5.951458,
+   "states": {
+    "Running": 0.147293,
+    "Blocked": 5.73554,
+    "Runnable": 0.028792,
+    "Preempted": 0.039833
+   },
+   "queueMs": 5.73554,
+   "sleeps": 6,
+   "cmd": "0x36242a55",
+   "write": {
+    "t": 119.597895,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 119.503478,
+   "innerEnd": 119.53852
+  },
+  {
+   "a": 134.447478,
+   "b": 136.240895,
+   "ms": 1.793417,
+   "states": {
+    "Running": 0.102919,
+    "Blocked": 1.685498,
+    "Runnable": 0.005
+   },
+   "queueMs": 1.685498,
+   "sleeps": 4,
+   "cmd": "0x36242a5f",
+   "write": {
+    "t": 136.282479,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 136.197103,
+   "innerEnd": 136.23327
+  },
+  {
+   "a": 149.235979,
+   "b": 152.855938,
+   "ms": 3.619959,
+   "states": {
+    "Running": 0.107835,
+    "Blocked": 3.493667,
+    "Runnable": 0.013249,
+    "Interrupted": 0.000708,
+    "Preempted": 0.0045
+   },
+   "queueMs": 3.493667,
+   "sleeps": 5,
+   "cmd": "0x36242a69",
+   "write": {
+    "t": 152.901895,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 152.814728,
+   "innerEnd": 152.848728
+  },
+  {
+   "a": 167.12027,
+   "b": 170.731895,
+   "ms": 3.611625,
+   "states": {
+    "Running": 0.105708,
+    "Blocked": 3.496335,
+    "Runnable": 0.009582
+   },
+   "queueMs": 3.496335,
+   "sleeps": 5,
+   "cmd": "0x36242a73",
+   "write": {
+    "t": 170.769229,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 170.691645,
+   "innerEnd": 170.72527
+  },
+  {
+   "a": 178.696062,
+   "b": 186.912478,
+   "ms": 8.216416,
+   "states": {
+    "Running": 0.191792,
+    "Blocked": 7.992334,
+    "Runnable": 0.027708,
+    "Interrupted": 0.004582
+   },
+   "queueMs": 7.992334,
+   "sleeps": 7,
+   "cmd": "0x36242a7d",
+   "write": {
+    "t": 186.951228,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 186.871563,
+   "innerEnd": 186.905729
+  },
+  {
+   "a": 199.804395,
+   "b": 203.426312,
+   "ms": 3.621917,
+   "states": {
+    "Running": 0.104502,
+    "Blocked": 3.490959,
+    "Runnable": 0.026456
+   },
+   "queueMs": 3.490959,
+   "sleeps": 5,
+   "cmd": "0x36242a87",
+   "write": {
+    "t": 203.461229,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 203.385188,
+   "innerEnd": 203.419646
+  },
+  {
+   "a": 216.131438,
+   "b": 219.775188,
+   "ms": 3.64375,
+   "states": {
+    "Running": 0.13842,
+    "Blocked": 3.496581,
+    "Runnable": 0.008749
+   },
+   "queueMs": 3.496581,
+   "sleeps": 5,
+   "cmd": "0x36242a91",
+   "write": {
+    "t": 219.811603,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 219.730938,
+   "innerEnd": 219.768146
+  },
+  {
+   "a": 228.189353,
+   "b": 236.356645,
+   "ms": 8.167292,
+   "states": {
+    "Running": 0.160624,
+    "Blocked": 7.991957,
+    "Runnable": 0.014336,
+    "Interrupted": 0.000375
+   },
+   "queueMs": 7.991957,
+   "sleeps": 7,
+   "cmd": "0x36242a9b",
+   "write": {
+    "t": 236.388813,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 236.313978,
+   "innerEnd": 236.349853
+  },
+  {
+   "a": 248.833687,
+   "b": 254.510853,
+   "ms": 5.677166,
+   "states": {
+    "Running": 0.108162,
+    "Blocked": 5.545336,
+    "Runnable": 0.023668
+   },
+   "queueMs": 5.545336,
+   "sleeps": 6,
+   "cmd": "0x36242aa5",
+   "write": {
+    "t": 254.555728,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 254.469937,
+   "innerEnd": 254.50377
+  },
+  {
+   "a": 268.719187,
+   "b": 269.630145,
+   "ms": 0.910958,
+   "states": {
+    "Running": 0.101334,
+    "Blocked": 0.78604,
+    "Runnable": 0.007292,
+    "Preempted": 0.015416,
+    "Interrupted": 0.000876
+   },
+   "queueMs": 0.78604,
+   "sleeps": 3,
+   "cmd": "0x36242aaf",
+   "write": {
+    "t": 269.665478,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 269.588271,
+   "innerEnd": 269.621396
+  },
+  {
+   "a": 277.527104,
+   "b": 287.907479,
+   "ms": 10.380375,
+   "states": {
+    "Running": 0.128752,
+    "Blocked": 10.242458,
+    "Runnable": 0.009165
+   },
+   "queueMs": 10.242458,
+   "sleeps": 8,
+   "cmd": "0x36242ab9",
+   "write": {
+    "t": 287.950187,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 287.864104,
+   "innerEnd": 287.899688
+  },
+  {
+   "a": 301.413812,
+   "b": 303.250895,
+   "ms": 1.837083,
+   "states": {
+    "Running": 0.102289,
+    "Blocked": 1.686335,
+    "Runnable": 0.034458,
+    "Preempted": 0.014001
+   },
+   "queueMs": 1.686335,
+   "sleeps": 4,
+   "cmd": "0x36242ac3",
+   "write": {
+    "t": 303.281728,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 303.211812,
+   "innerEnd": 303.244478
+  },
+  {
+   "a": 311.196437,
+   "b": 319.356062,
+   "ms": 8.159625,
+   "states": {
+    "Running": 0.15067,
+    "Blocked": 7.990999,
+    "Runnable": 0.017665,
+    "Interrupted": 0.000291
+   },
+   "queueMs": 7.990999,
+   "sleeps": 7,
+   "cmd": "0x36242acd",
+   "write": {
+    "t": 319.388146,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 319.311478,
+   "innerEnd": 319.348562
+  },
+  {
+   "a": 333.407395,
+   "b": 337.141478,
+   "ms": 3.734083,
+   "states": {
+    "Running": 0.178169,
+    "Blocked": 3.489624,
+    "Runnable": 0.015583,
+    "Interrupted": 0.004458,
+    "Preempted": 0.046249
+   },
+   "queueMs": 3.489624,
+   "sleeps": 5,
+   "cmd": "0x36242ad7",
+   "write": {
+    "t": 337.17877,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 337.097687,
+   "innerEnd": 337.133603
+  },
+  {
+   "a": 348.809187,
+   "b": 354.761853,
+   "ms": 5.952666,
+   "states": {
+    "Running": 0.171955,
+    "Blocked": 5.737959,
+    "Runnable": 0.025168,
+    "Interrupted": 0.0015,
+    "Preempted": 0.016084
+   },
+   "queueMs": 5.737959,
+   "sleeps": 6,
+   "cmd": "0x36242ae1",
+   "write": {
+    "t": 354.80077,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 354.701313,
+   "innerEnd": 354.754729
+  },
+  {
+   "a": 368.540063,
+   "b": 369.460688,
+   "ms": 0.920625,
+   "states": {
+    "Running": 0.093416,
+    "Blocked": 0.785585,
+    "Runnable": 0.033082,
+    "Preempted": 0.008542
+   },
+   "queueMs": 0.785585,
+   "sleeps": 3,
+   "cmd": "0x36242aeb",
+   "write": {
+    "t": 369.491978,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 369.419937,
+   "innerEnd": 369.45377
+  },
+  {
+   "a": 377.105103,
+   "b": 387.602603,
+   "ms": 10.4975,
+   "states": {
+    "Running": 0.219372,
+    "Blocked": 10.250294,
+    "Runnable": 0.027834
+   },
+   "queueMs": 10.250294,
+   "sleeps": 8,
+   "cmd": "0x36242af5",
+   "write": {
+    "t": 387.640687,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 387.547771,
+   "innerEnd": 387.596104
+  },
+  {
+   "a": 401.18727,
+   "b": 402.998728,
+   "ms": 1.811458,
+   "states": {
+    "Running": 0.100124,
+    "Blocked": 1.685415,
+    "Runnable": 0.025919
+   },
+   "queueMs": 1.685415,
+   "sleeps": 4,
+   "cmd": "0x36242aff",
+   "write": {
+    "t": 403.034395,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 402.960062,
+   "innerEnd": 402.992478
+  },
+  {
+   "a": 415.770395,
+   "b": 419.40052,
+   "ms": 3.630125,
+   "states": {
+    "Running": 0.113626,
+    "Blocked": 3.491376,
+    "Runnable": 0.02479,
+    "Interrupted": 0.000333
+   },
+   "queueMs": 3.491376,
+   "sleeps": 5,
+   "cmd": "0x36242b09",
+   "write": {
+    "t": 419.433646,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 419.357853,
+   "innerEnd": 419.390603
+  },
+  {
+   "a": 427.951228,
+   "b": 436.152603,
+   "ms": 8.201375,
+   "states": {
+    "Running": 0.178791,
+    "Blocked": 7.998458,
+    "Runnable": 0.024126
+   },
+   "queueMs": 7.998458,
+   "sleeps": 7,
+   "cmd": "0x36242b13",
+   "write": {
+    "t": 436.189854,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 436.100895,
+   "innerEnd": 436.144187
+  },
+  {
+   "a": 449.296937,
+   "b": 452.920645,
+   "ms": 3.623708,
+   "states": {
+    "Running": 0.122123,
+    "Blocked": 3.492625,
+    "Runnable": 0.00896
+   },
+   "queueMs": 3.492625,
+   "sleeps": 5,
+   "cmd": "0x36242b1d",
+   "write": {
+    "t": 452.956978,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 452.880895,
+   "innerEnd": 452.913937
+  },
+  {
+   "a": 467.099603,
+   "b": 470.785978,
+   "ms": 3.686375,
+   "states": {
+    "Running": 0.167042,
+    "Blocked": 3.495292,
+    "Runnable": 0.017207,
+    "Preempted": 0.006834
+   },
+   "queueMs": 3.495292,
+   "sleeps": 5,
+   "cmd": "0x36242b28",
+   "write": {
+    "t": 470.827729,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 470.725978,
+   "innerEnd": 470.778812
+  },
+  {
+   "a": 479.495937,
+   "b": 487.846187,
+   "ms": 8.35025,
+   "states": {
+    "Running": 0.252245,
+    "Blocked": 7.989167,
+    "Runnable": 0.070461,
+    "Preempted": 0.035085,
+    "Interrupted": 0.003292
+   },
+   "queueMs": 7.989167,
+   "sleeps": 7,
+   "cmd": "0x36242b32",
+   "write": {
+    "t": 488.031395,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 487.784229,
+   "innerEnd": 487.839021
+  },
+  {
+   "a": 500.977563,
+   "b": 502.781229,
+   "ms": 1.803666,
+   "states": {
+    "Running": 0.102623,
+    "Blocked": 1.692209,
+    "Runnable": 0.008834
+   },
+   "queueMs": 1.692209,
+   "sleeps": 4,
+   "cmd": "0x36242b3c",
+   "write": {
+    "t": 502.816188,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 502.737228,
+   "innerEnd": 502.770687
+  },
+  {
+   "a": 515.643896,
+   "b": 519.275313,
+   "ms": 3.631417,
+   "states": {
+    "Running": 0.123169,
+    "Blocked": 3.495002,
+    "Runnable": 0.013246
+   },
+   "queueMs": 3.495002,
+   "sleeps": 5,
+   "cmd": "0x36242b46",
+   "write": {
+    "t": 519.356604,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 519.235271,
+   "innerEnd": 519.268354
+  },
+  {
+   "a": 527.503853,
+   "b": 538.048228,
+   "ms": 10.544375,
+   "states": {
+    "Running": 0.275998,
+    "Blocked": 10.140876,
+    "Runnable": 0.087331,
+    "Preempted": 0.034626,
+    "Interrupted": 0.005544
+   },
+   "queueMs": 7.997209,
+   "sleeps": 7,
+   "cmd": "0x36242b50",
+   "write": {
+    "t": 538.099853,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 538.006562,
+   "innerEnd": 538.040812
+  },
+  {
+   "a": 550.600645,
+   "b": 554.25777,
+   "ms": 3.657125,
+   "states": {
+    "Running": 0.142707,
+    "Blocked": 3.49271,
+    "Runnable": 0.007998,
+    "Preempted": 0.012084,
+    "Interrupted": 0.001626
+   },
+   "queueMs": 3.49271,
+   "sleeps": 5,
+   "cmd": "0x36242b5a",
+   "write": {
+    "t": 554.300687,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 554.208728,
+   "innerEnd": 554.251062
+  },
+  {
+   "a": 569.812603,
+   "b": 569.890937,
+   "ms": 0.078334,
+   "states": {
+    "Running": 0.078334
+   },
+   "queueMs": 0,
+   "sleeps": 0,
+   "cmd": "0x36242b64",
+   "write": {
+    "t": 569.931812,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 569.843354,
+   "innerEnd": 569.883563
+  },
+  {
+   "a": 578.96102,
+   "b": 587.161853,
+   "ms": 8.200833,
+   "states": {
+    "Running": 0.187542,
+    "Blocked": 7.980914,
+    "Runnable": 0.032377
+   },
+   "queueMs": 7.980914,
+   "sleeps": 7,
+   "cmd": "0x36242b6e",
+   "write": {
+    "t": 587.204354,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 587.107271,
+   "innerEnd": 587.154396
+  },
+  {
+   "a": 601.899228,
+   "b": 602.802562,
+   "ms": 0.903334,
+   "states": {
+    "Running": 0.103835,
+    "Blocked": 0.785625,
+    "Runnable": 0.0065,
+    "Preempted": 0.007374
+   },
+   "queueMs": 0.785625,
+   "sleeps": 3,
+   "cmd": "0x36242b78",
+   "write": {
+    "t": 602.84552,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 602.76052,
+   "innerEnd": 602.79577
+  },
+  {
+   "a": 616.559937,
+   "b": 620.221728,
+   "ms": 3.661791,
+   "states": {
+    "Running": 0.13079,
+    "Blocked": 3.495167,
+    "Runnable": 0.014042,
+    "Preempted": 0.019459,
+    "Interrupted": 0.002333
+   },
+   "queueMs": 3.495167,
+   "sleeps": 5,
+   "cmd": "0x36242b82",
+   "write": {
+    "t": 620.268271,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 620.160646,
+   "innerEnd": 620.213604
+  },
+  {
+   "a": 629.62777,
+   "b": 637.868728,
+   "ms": 8.240958,
+   "states": {
+    "Running": 0.154039,
+    "Blocked": 7.987753,
+    "Runnable": 0.058958,
+    "Preempted": 0.036374,
+    "Interrupted": 0.003834
+   },
+   "queueMs": 5.737712,
+   "sleeps": 6,
+   "cmd": "0x36242b8c",
+   "write": {
+    "t": 637.911271,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 637.822229,
+   "innerEnd": 637.861146
+  },
+  {
+   "a": 651.551395,
+   "b": 652.447895,
+   "ms": 0.8965,
+   "states": {
+    "Running": 0.099087,
+    "Blocked": 0.786168,
+    "Runnable": 0.003123,
+    "Interrupted": 0.00079,
+    "Preempted": 0.007332
+   },
+   "queueMs": 0.786168,
+   "sleeps": 3,
+   "cmd": "0x36242b96",
+   "write": {
+    "t": 652.489645,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 652.404062,
+   "innerEnd": 652.440645
+  },
+  {
+   "a": 662.831479,
+   "b": 671.050354,
+   "ms": 8.218875,
+   "states": {
+    "Running": 0.172877,
+    "Blocked": 7.983333,
+    "Runnable": 0.035541,
+    "Preempted": 0.024125,
+    "Interrupted": 0.002999
+   },
+   "queueMs": 7.983333,
+   "sleeps": 7,
+   "cmd": "0x36242ba0",
+   "write": {
+    "t": 671.102645,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 670.999896,
+   "innerEnd": 671.042521
+  },
+  {
+   "a": 685.568395,
+   "b": 686.07152,
+   "ms": 0.503125,
+   "states": {
+    "Running": 0.109873,
+    "Preempted": 0.011709,
+    "Blocked": 0.339709,
+    "Runnable": 0.041834
+   },
+   "queueMs": 0.339709,
+   "sleeps": 2,
+   "cmd": "0x36242baa",
+   "write": {
+    "t": 686.114228,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 686.027729,
+   "innerEnd": 686.064438
+  },
+  {
+   "a": 699.998062,
+   "b": 703.773353,
+   "ms": 3.775291,
+   "states": {
+    "Running": 0.235957,
+    "Blocked": 3.486291,
+    "Runnable": 0.022208,
+    "Interrupted": 0.00171,
+    "Preempted": 0.029125
+   },
+   "queueMs": 3.486291,
+   "sleeps": 5,
+   "cmd": "0x36242bb4",
+   "write": {
+    "t": 703.820353,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 703.66952,
+   "innerEnd": 703.76227
+  },
+  {
+   "a": 717.970021,
+   "b": 719.793146,
+   "ms": 1.823125,
+   "states": {
+    "Running": 0.109628,
+    "Blocked": 1.689622,
+    "Runnable": 0.017083,
+    "Interrupted": 0.000292,
+    "Preempted": 0.0065
+   },
+   "queueMs": 1.689622,
+   "sleeps": 4,
+   "cmd": "0x36242bbe",
+   "write": {
+    "t": 719.830104,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 719.751313,
+   "innerEnd": 719.786271
+  },
+  {
+   "a": 729.686687,
+   "b": 737.809478,
+   "ms": 8.122791,
+   "states": {
+    "Running": 0.186206,
+    "Blocked": 7.907165,
+    "Runnable": 0.02942
+   },
+   "queueMs": 7.907165,
+   "sleeps": 7,
+   "cmd": "0x36242bc8",
+   "write": {
+    "t": 737.940937,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 737.746312,
+   "innerEnd": 737.80102
+  },
+  {
+   "a": 750.60227,
+   "b": 754.319103,
+   "ms": 3.716833,
+   "states": {
+    "Running": 0.180623,
+    "Blocked": 3.493626,
+    "Runnable": 0.012457,
+    "Preempted": 0.027918,
+    "Interrupted": 0.002209
+   },
+   "queueMs": 3.493626,
+   "sleeps": 5,
+   "cmd": "0x36242bd2",
+   "write": {
+    "t": 754.354062,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 754.264395,
+   "innerEnd": 754.31302
+  },
+  {
+   "a": 767.948228,
+   "b": 769.770853,
+   "ms": 1.822625,
+   "states": {
+    "Running": 0.128042,
+    "Blocked": 1.689791,
+    "Runnable": 0.004792
+   },
+   "queueMs": 1.689791,
+   "sleeps": 4,
+   "cmd": "0x36242bdc",
+   "write": {
+    "t": 769.80852,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 769.713812,
+   "innerEnd": 769.763937
+  },
+  {
+   "a": 777.451853,
+   "b": 788.062478,
+   "ms": 10.610625,
+   "states": {
+    "Running": 0.27229,
+    "Blocked": 10.236331,
+    "Runnable": 0.064672,
+    "Preempted": 0.0295,
+    "Interrupted": 0.007832
+   },
+   "queueMs": 10.236331,
+   "sleeps": 8,
+   "cmd": "0x36242be6",
+   "write": {
+    "t": 788.099978,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 788.01752,
+   "innerEnd": 788.051187
+  },
+  {
+   "a": 801.300146,
+   "b": 803.104854,
+   "ms": 1.804708,
+   "states": {
+    "Running": 0.095334,
+    "Blocked": 1.695458,
+    "Runnable": 0.013916
+   },
+   "queueMs": 1.695458,
+   "sleeps": 4,
+   "cmd": "0x36242bf0",
+   "write": {
+    "t": 803.137104,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 803.065479,
+   "innerEnd": 803.098646
+  },
+  {
+   "a": 811.795937,
+   "b": 820.038687,
+   "ms": 8.24275,
+   "states": {
+    "Running": 0.218208,
+    "Blocked": 7.994127,
+    "Runnable": 0.025915,
+    "Interrupted": 0.0045
+   },
+   "queueMs": 7.994127,
+   "sleeps": 7,
+   "cmd": "0x36242bfa",
+   "write": {
+    "t": 820.097104,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 819.982646,
+   "innerEnd": 820.031896
+  },
+  {
+   "a": 828.692937,
+   "b": 836.910937,
+   "ms": 8.218,
+   "states": {
+    "Running": 0.204081,
+    "Blocked": 7.994707,
+    "Runnable": 0.019212
+   },
+   "queueMs": 7.994707,
+   "sleeps": 7,
+   "cmd": "0x36242c04",
+   "write": {
+    "t": 837.008104,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 836.848603,
+   "innerEnd": 836.902312
+  },
+  {
+   "a": 849.353188,
+   "b": 852.950938,
+   "ms": 3.59775,
+   "states": {
+    "Running": 0.094083,
+    "Blocked": 3.496126,
+    "Runnable": 0.007541
+   },
+   "queueMs": 3.496126,
+   "sleeps": 5,
+   "cmd": "0x36242c0e",
+   "write": {
+    "t": 852.984395,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 852.911646,
+   "innerEnd": 852.944521
+  },
+  {
+   "a": 862.392229,
+   "b": 870.661729,
+   "ms": 8.2695,
+   "states": {
+    "Running": 0.217044,
+    "Blocked": 7.990917,
+    "Runnable": 0.028541,
+    "Preempted": 0.019458,
+    "Interrupted": 0.01354
+   },
+   "queueMs": 7.990917,
+   "sleeps": 7,
+   "cmd": "0x36242c18",
+   "write": {
+    "t": 870.700478,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 870.59902,
+   "innerEnd": 870.646687
+  },
+  {
+   "a": 878.98452,
+   "b": 887.195437,
+   "ms": 8.210917,
+   "states": {
+    "Running": 0.191082,
+    "Blocked": 8.003083,
+    "Runnable": 0.016752
+   },
+   "queueMs": 8.003083,
+   "sleeps": 7,
+   "cmd": "0x36242c22",
+   "write": {
+    "t": 887.253145,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 887.140312,
+   "innerEnd": 887.188978
+  },
+  {
+   "a": 901.032062,
+   "b": 902.86177,
+   "ms": 1.829708,
+   "states": {
+    "Running": 0.126748,
+    "Blocked": 1.691168,
+    "Runnable": 0.011792
+   },
+   "queueMs": 1.691168,
+   "sleeps": 4,
+   "cmd": "0x36242c2c",
+   "write": {
+    "t": 902.898562,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 902.819978,
+   "innerEnd": 902.853687
+  },
+  {
+   "a": 911.530104,
+   "b": 919.745021,
+   "ms": 8.214917,
+   "states": {
+    "Running": 0.194292,
+    "Blocked": 7.996583,
+    "Runnable": 0.024042
+   },
+   "queueMs": 7.996583,
+   "sleeps": 7,
+   "cmd": "0x36242c36",
+   "write": {
+    "t": 919.779479,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 919.693687,
+   "innerEnd": 919.738228
+  },
+  {
+   "a": 928.569563,
+   "b": 936.865479,
+   "ms": 8.295916,
+   "states": {
+    "Running": 0.244243,
+    "Blocked": 7.992751,
+    "Runnable": 0.015794,
+    "Preempted": 0.04121,
+    "Interrupted": 0.001918
+   },
+   "queueMs": 7.992751,
+   "sleeps": 7,
+   "cmd": "0x36242c40",
+   "write": {
+    "t": 936.930979,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 936.803229,
+   "innerEnd": 936.858396
+  },
+  {
+   "a": 949.587563,
+   "b": 953.263021,
+   "ms": 3.675458,
+   "states": {
+    "Running": 0.1495,
+    "Blocked": 3.504252,
+    "Runnable": 0.02004,
+    "Interrupted": 0.001666
+   },
+   "queueMs": 3.504252,
+   "sleeps": 5,
+   "cmd": "0x36242c4a",
+   "write": {
+    "t": 953.306895,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 953.212728,
+   "innerEnd": 953.255978
+  },
+  {
+   "a": 967.081104,
+   "b": 970.674063,
+   "ms": 3.592959,
+   "states": {
+    "Running": 0.145746,
+    "Blocked": 3.427708,
+    "Runnable": 0.019505
+   },
+   "queueMs": 3.427708,
+   "sleeps": 5,
+   "cmd": "0x36242c54",
+   "write": {
+    "t": 970.711854,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 970.619563,
+   "innerEnd": 970.667229
+  },
+  {
+   "a": 978.513728,
+   "b": 986.75327,
+   "ms": 8.239542,
+   "states": {
+    "Running": 0.219249,
+    "Blocked": 8.000002,
+    "Runnable": 0.020291
+   },
+   "queueMs": 8.000002,
+   "sleeps": 7,
+   "cmd": "0x36242c5e",
+   "write": {
+    "t": 986.819103,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 986.691353,
+   "innerEnd": 986.745228
+  },
+  {
+   "a": 1000.239104,
+   "b": 1003.913271,
+   "ms": 3.674167,
+   "states": {
+    "Running": 0.164208,
+    "Blocked": 3.492876,
+    "Runnable": 0.017083
+   },
+   "queueMs": 3.492876,
+   "sleeps": 5,
+   "cmd": "0x36242c68",
+   "write": {
+    "t": 1003.950688,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1003.856853,
+   "innerEnd": 1003.906895
+  },
+  {
+   "a": 1012.271187,
+   "b": 1020.473687,
+   "ms": 8.2025,
+   "states": {
+    "Running": 0.161246,
+    "Preempted": 0.016627,
+    "Blocked": 7.996252,
+    "Runnable": 0.027416,
+    "Interrupted": 0.000959
+   },
+   "queueMs": 7.996252,
+   "sleeps": 7,
+   "cmd": "0x36242c72",
+   "write": {
+    "t": 1020.526478,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1020.434021,
+   "innerEnd": 1020.467646
+  },
+  {
+   "a": 1036.828228,
+   "b": 1036.936603,
+   "ms": 0.108375,
+   "states": {
+    "Running": 0.08667,
+    "Interrupted": 0.001499,
+    "Preempted": 0.020206
+   },
+   "queueMs": 0,
+   "sleeps": 0,
+   "cmd": "0x36242c7c",
+   "write": {
+    "t": 1036.977228,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1036.891563,
+   "innerEnd": 1036.929313
+  },
+  {
+   "a": 1049.741228,
+   "b": 1053.43252,
+   "ms": 3.691292,
+   "states": {
+    "Running": 0.172832,
+    "Blocked": 3.486209,
+    "Runnable": 0.014668,
+    "Preempted": 0.015292,
+    "Interrupted": 0.002291
+   },
+   "queueMs": 3.486209,
+   "sleeps": 5,
+   "cmd": "0x36242c86",
+   "write": {
+    "t": 1053.472478,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1053.388395,
+   "innerEnd": 1053.425062
+  },
+  {
+   "a": 1068.420562,
+   "b": 1069.319895,
+   "ms": 0.899333,
+   "states": {
+    "Running": 0.095747,
+    "Blocked": 0.784666,
+    "Runnable": 0.003918,
+    "Interrupted": 0.000167,
+    "Preempted": 0.014835
+   },
+   "queueMs": 0.334874,
+   "sleeps": 2,
+   "cmd": "0x36242c90",
+   "write": {
+    "t": 1069.42877,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1069.274562,
+   "innerEnd": 1069.312353
+  },
+  {
+   "a": 1078.045729,
+   "b": 1086.177271,
+   "ms": 8.131542,
+   "states": {
+    "Running": 0.13325,
+    "Blocked": 7.983126,
+    "Runnable": 0.015166
+   },
+   "queueMs": 7.983126,
+   "sleeps": 7,
+   "cmd": "0x36242c9a",
+   "write": {
+    "t": 1086.224312,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1086.131688,
+   "innerEnd": 1086.170146
+  },
+  {
+   "a": 1106.317479,
+   "b": 1106.399188,
+   "ms": 0.081709,
+   "states": {
+    "Running": 0.081376,
+    "Interrupted": 0.000333
+   },
+   "queueMs": 0,
+   "sleeps": 0,
+   "cmd": "0x36242ca4",
+   "write": {
+    "t": 1106.430353,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1106.354563,
+   "innerEnd": 1106.392104
+  },
+  {
+   "a": 1119.333771,
+   "b": 1119.439563,
+   "ms": 0.105792,
+   "states": {
+    "Running": 0.084585,
+    "Interrupted": 0.001958,
+    "Preempted": 0.019249
+   },
+   "queueMs": 0,
+   "sleeps": 0,
+   "cmd": "0x36242cae",
+   "write": {
+    "t": 1119.476062,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1119.365895,
+   "innerEnd": 1119.432895
+  },
+  {
+   "a": 1129.877062,
+   "b": 1135.975812,
+   "ms": 6.09875,
+   "states": {
+    "Running": 0.210293,
+    "Blocked": 5.753914,
+    "Runnable": 0.126376,
+    "Preempted": 0.008167
+   },
+   "queueMs": 5.73433,
+   "sleeps": 6,
+   "cmd": "0x36242cb8",
+   "write": {
+    "t": 1136.033812,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1135.914646,
+   "innerEnd": 1135.965688
+  },
+  {
+   "a": 1150.457937,
+   "b": 1154.203353,
+   "ms": 3.745416,
+   "states": {
+    "Running": 0.107711,
+    "Blocked": 3.490292,
+    "Runnable": 0.147413
+   },
+   "queueMs": 3.490292,
+   "sleeps": 5,
+   "cmd": "0x36242cc2",
+   "write": {
+    "t": 1154.248229,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1154.160728,
+   "innerEnd": 1154.195978
+  },
+  {
+   "a": 1172.863187,
+   "b": 1172.933395,
+   "ms": 0.070208,
+   "states": {
+    "Running": 0.070208
+   },
+   "queueMs": 0,
+   "sleeps": 0,
+   "cmd": "0x36242ccc",
+   "write": {
+    "t": 1172.965979,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1172.892938,
+   "innerEnd": 1172.927229
+  },
+  {
+   "a": 1180.371146,
+   "b": 1186.343396,
+   "ms": 5.97225,
+   "states": {
+    "Running": 0.114954,
+    "Preempted": 0.14121,
+    "Blocked": 5.69554,
+    "Runnable": 0.020212,
+    "Interrupted": 0.000334
+   },
+   "queueMs": 5.69554,
+   "sleeps": 6,
+   "cmd": "0x36242cd6",
+   "write": {
+    "t": 1186.386438,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1186.299812,
+   "innerEnd": 1186.335728
+  },
+  {
+   "a": 1206.107271,
+   "b": 1206.185063,
+   "ms": 0.077792,
+   "states": {
+    "Running": 0.077792
+   },
+   "queueMs": 0,
+   "sleeps": 0,
+   "cmd": "0x36242ce0",
+   "write": {
+    "t": 1206.213728,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1206.139854,
+   "innerEnd": 1206.178479
+  },
+  {
+   "a": 1213.805187,
+   "b": 1219.681187,
+   "ms": 5.876,
+   "states": {
+    "Running": 0.119375,
+    "Blocked": 5.740872,
+    "Runnable": 0.012336,
+    "Preempted": 0.003417
+   },
+   "queueMs": 5.740872,
+   "sleeps": 6,
+   "cmd": "0x36242cea",
+   "write": {
+    "t": 1219.716395,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1219.641437,
+   "innerEnd": 1219.674978
+  },
+  {
+   "a": 1228.199562,
+   "b": 1236.371853,
+   "ms": 8.172291,
+   "states": {
+    "Running": 0.152582,
+    "Blocked": 7.996834,
+    "Runnable": 0.02225,
+    "Interrupted": 0.000625
+   },
+   "queueMs": 7.996834,
+   "sleeps": 7,
+   "cmd": "0x36242cf4",
+   "write": {
+    "t": 1236.410229,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1236.314188,
+   "innerEnd": 1236.364688
+  },
+  {
+   "a": 1248.943645,
+   "b": 1252.651145,
+   "ms": 3.7075,
+   "states": {
+    "Running": 0.184,
+    "Blocked": 3.493085,
+    "Runnable": 0.01525,
+    "Interrupted": 0.001165,
+    "Preempted": 0.014
+   },
+   "queueMs": 3.493085,
+   "sleeps": 5,
+   "cmd": "0x36242cfe",
+   "write": {
+    "t": 1252.684354,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1252.556688,
+   "innerEnd": 1252.637063
+  },
+  {
+   "a": 1266.229188,
+   "b": 1269.898688,
+   "ms": 3.6695,
+   "states": {
+    "Running": 0.149665,
+    "Blocked": 3.490667,
+    "Runnable": 0.021335,
+    "Interrupted": 0.007833
+   },
+   "queueMs": 3.490667,
+   "sleeps": 5,
+   "cmd": "0x36242d08",
+   "write": {
+    "t": 1269.931437,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1269.836229,
+   "innerEnd": 1269.891396
+  },
+  {
+   "a": 1277.866687,
+   "b": 1286.162395,
+   "ms": 8.295708,
+   "states": {
+    "Running": 0.182211,
+    "Blocked": 7.988998,
+    "Runnable": 0.02554,
+    "Preempted": 0.098959
+   },
+   "queueMs": 7.988998,
+   "sleeps": 7,
+   "cmd": "0x36242d12",
+   "write": {
+    "t": 1286.224813,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1286.104312,
+   "innerEnd": 1286.152728
+  },
+  {
+   "a": 1299.467103,
+   "b": 1303.126978,
+   "ms": 3.659875,
+   "states": {
+    "Running": 0.149671,
+    "Blocked": 3.493705,
+    "Runnable": 0.016499
+   },
+   "queueMs": 3.493705,
+   "sleeps": 5,
+   "cmd": "0x36242d1c",
+   "write": {
+    "t": 1303.158896,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1303.072395,
+   "innerEnd": 1303.120062
+  },
+  {
+   "a": 1315.743062,
+   "b": 1319.374895,
+   "ms": 3.631833,
+   "states": {
+    "Running": 0.125456,
+    "Blocked": 3.492375,
+    "Runnable": 0.013669,
+    "Interrupted": 0.000333
+   },
+   "queueMs": 3.492375,
+   "sleeps": 5,
+   "cmd": "0x36242d26",
+   "write": {
+    "t": 1319.42377,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1319.333062,
+   "innerEnd": 1319.367895
+  },
+  {
+   "a": 1328.12177,
+   "b": 1336.33702,
+   "ms": 8.21525,
+   "states": {
+    "Running": 0.188083,
+    "Blocked": 7.992707,
+    "Runnable": 0.022377,
+    "Preempted": 0.012083
+   },
+   "queueMs": 7.992707,
+   "sleeps": 7,
+   "cmd": "0x36242d30",
+   "write": {
+    "t": 1336.376103,
+    "surface": 488,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1336.287728,
+   "innerEnd": 1336.329562
+  },
+  {
+   "a": 1343.720312,
+   "b": 1354.216478,
+   "ms": 10.496166,
+   "states": {
+    "Running": 0.215542,
+    "Blocked": 10.249872,
+    "Runnable": 0.030752
+   },
+   "queueMs": 10.249872,
+   "sleeps": 8,
+   "cmd": "0x36242d39",
+   "write": {
+    "t": 1354.240562,
+    "surface": 481,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1354.164062,
+   "innerEnd": 1354.210353
+  },
+  {
+   "a": 1363.207562,
+   "b": 1369.120937,
+   "ms": 5.913375,
+   "states": {
+    "Running": 0.154875,
+    "Blocked": 5.740086,
+    "Runnable": 0.018081,
+    "Interrupted": 0.000333
+   },
+   "queueMs": 5.740086,
+   "sleeps": 6,
+   "cmd": "0x36242d43",
+   "write": {
+    "t": 1369.163313,
+    "surface": 484,
+    "size": [
+     2368,
+     1664
+    ]
+   },
+   "inner": 1369.08202,
+   "innerEnd": 1369.114312
+  }
+ ],
+ "peak": {
+  "a": 57.365645,
+  "b": 88.173312,
+  "ms": 30.807667,
+  "states": {
+   "Running": 0.265671,
+   "Blocked": 30.483209,
+   "Runnable": 0.049414,
+   "Interrupted": 0.00079,
+   "Preempted": 0.008583
+  },
+  "queueMs": 30.483209,
+  "sleeps": 17,
+  "cmd": "0x36242a47",
+  "write": {
+   "t": 88.261228,
+   "surface": 488,
+   "size": [
+    2368,
+    1664
+   ]
+  },
+  "inner": 88.114354,
+  "innerEnd": 88.165688
+ },
+ "gaps": [
+  {
+   "a": 5.946792,
+   "b": 32.995208,
+   "ms": 27.048416,
+   "states": {
+    "Running": 26.00083,
+    "Blocked": 0.21079,
+    "Runnable": 0.00321,
+    "Interrupted": 0.125042,
+    "Preempted": 0.708544
+   },
+   "queueMs": 0,
+   "sleeps": 0,
+   "cpu": {
+    "samples": 27,
+    "GraphHost.flushTransactions": 20,
+    "FreePlayView.": 6,
+    "dailyPaletteBall": 3,
+    "updateUIView": 2,
+    "AngleSceneView.": 3,
+    "RB::": 1,
+    "CA::Transaction": 5,
+    "MobileTableRendering.isEnabled": 1,
+    "handlePan": 1,
+    "requestLiveTrajectoryPreview": 0,
+    "DailyTemplateHeader": 3,
+    "PositionPlayViewModel.": 3,
+    "SwiftUI": 0,
+    "AG::Graph": 22
+   }
+  },
+  {
+   "a": 32.995208,
+   "b": 98.654458,
+   "ms": 65.65925,
+   "states": {
+    "Running": 34.02129,
+    "Interrupted": 0.177206,
+    "Preempted": 0.854174,
+    "Blocked": 30.552376,
+    "Runnable": 0.054204
+   },
+   "queueMs": 30.483209,
+   "sleeps": 17,
+   "cpu": {
+    "samples": 35,
+    "GraphHost.flushTransactions": 23,
+    "FreePlayView.": 5,
+    "dailyPaletteBall": 0,
+    "updateUIView": 2,
+    "AngleSceneView.": 4,
+    "RB::": 1,
+    "CA::Transaction": 7,
+    "MobileTableRendering.isEnabled": 2,
+    "handlePan": 2,
+    "requestLiveTrajectoryPreview": 0,
+    "DailyTemplateHeader": 0,
+    "PositionPlayViewModel.": 3,
+    "SwiftUI": 0,
+    "AG::Graph": 27
+   }
+  },
+  {
+   "a": 98.654458,
+   "b": 127.699833,
+   "ms": 29.045375,
+   "states": {
+    "Running": 22.085484,
+    "Interrupted": 0.089232,
+    "Preempted": 0.92387,
+    "Blocked": 5.898538,
+    "Runnable": 0.048251
+   },
+   "queueMs": 5.73554,
+   "sleeps": 6,
+   "cpu": {
+    "samples": 21,
+    "GraphHost.flushTransactions": 14,
+    "FreePlayView.": 7,
+    "dailyPaletteBall": 1,
+    "updateUIView": 0,
+    "AngleSceneView.": 2,
+    "RB::": 0,
+    "CA::Transaction": 4,
+    "MobileTableRendering.isEnabled": 0,
+    "handlePan": 2,
+    "requestLiveTrajectoryPreview": 0,
+    "DailyTemplateHeader": 1,
+    "PositionPlayViewModel.": 4,
+    "SwiftUI": 0,
+    "AG::Graph": 14
+   }
+  },
+  {
+   "a": 127.699833,
+   "b": 142.937167,
+   "ms": 15.237334,
+   "states": {
+    "Running": 12.872055,
+    "Interrupted": 0.084695,
+    "Preempted": 0.57096,
+    "Blocked": 1.697749,
+    "Runnable": 0.011875
+   },
+   "queueMs": 1.685498,
+   "sleeps": 4,
+   "cpu": {
+    "samples": 12,
+    "GraphHost.flushTransactions": 8,
+    "FreePlayView.": 3,
+    "dailyPaletteBall": 1,
+    "updateUIView": 1,
+    "AngleSceneView.": 2,
+    "RB::": 1,
+    "CA::Transaction": 3,
+    "MobileTableRendering.isEnabled": 1,
+    "handlePan": 1,
+    "requestLiveTrajectoryPreview": 1,
+    "DailyTemplateHeader": 1,
+    "PositionPlayViewModel.": 1,
+    "SwiftUI": 0,
+    "AG::Graph": 9
+   }
+  },
+  {
+   "a": 142.937167,
+   "b": 160.674167,
+   "ms": 17.737,
+   "states": {
+    "Running": 13.719245,
+    "Interrupted": 0.123338,
+    "Preempted": 0.387501,
+    "Blocked": 3.493667,
+    "Runnable": 0.013249
+   },
+   "queueMs": 3.493667,
+   "sleeps": 5
+  },
+  {
+   "a": 160.674167,
+   "b": 172.270958,
+   "ms": 11.596791,
+   "states": {
+    "Running": 7.660419,
+    "Interrupted": 0.032332,
+    "Preempted": 0.374083,
+    "Blocked": 3.51325,
+    "Runnable": 0.016707
+   },
+   "queueMs": 3.496335,
+   "sleeps": 5
+  },
+  {
+   "a": 172.270958,
+   "b": 193.50425,
+   "ms": 21.233292,
+   "states": {
+    "Running": 12.670039,
+    "Interrupted": 0.114496,
+    "Preempted": 0.428715,
+    "Blocked": 7.992334,
+    "Runnable": 0.027708
+   },
+   "queueMs": 7.992334,
+   "sleeps": 7
+  },
+  {
+   "a": 193.50425,
+   "b": 210.253375,
+   "ms": 16.749125,
+   "states": {
+    "Running": 12.887797,
+    "Interrupted": 0.105501,
+    "Preempted": 0.238412,
+    "Blocked": 3.490959,
+    "Runnable": 0.026456
+   },
+   "queueMs": 3.490959,
+   "sleeps": 5
+  },
+  {
+   "a": 210.253375,
+   "b": 220.96175,
+   "ms": 10.708375,
+   "states": {
+    "Running": 7.046837,
+    "Interrupted": 0.036626,
+    "Preempted": 0.119582,
+    "Blocked": 3.496581,
+    "Runnable": 0.008749
+   },
+   "queueMs": 3.496581,
+   "sleeps": 5
+  },
+  {
+   "a": 220.96175,
+   "b": 242.865542,
+   "ms": 21.903792,
+   "states": {
+    "Running": 13.203921,
+    "Interrupted": 0.143455,
+    "Preempted": 0.502207,
+    "Blocked": 8.028415,
+    "Runnable": 0.025794
+   },
+   "queueMs": 7.991957,
+   "sleeps": 7
+  },
+  {
+   "a": 242.865542,
+   "b": 262.421042,
+   "ms": 19.5555,
+   "states": {
+    "Running": 13.278621,
+    "Interrupted": 0.217331,
+    "Preempted": 0.424124,
+    "Blocked": 5.595921,
+    "Runnable": 0.039503
+   },
+   "queueMs": 5.545336,
+   "sleeps": 6
+  },
+  {
+   "a": 262.421042,
+   "b": 270.823583,
+   "ms": 8.402541,
+   "states": {
+    "Running": 7.356245,
+    "Interrupted": 0.054547,
+    "Preempted": 0.183376,
+    "Blocked": 0.796082,
+    "Runnable": 0.012291
+   },
+   "queueMs": 0.78604,
+   "sleeps": 3
+  },
+  {
+   "a": 270.823583,
+   "b": 295.1815,
+   "ms": 24.357917,
+   "states": {
+    "Running": 13.277448,
+    "Interrupted": 0.153879,
+    "Preempted": 0.657758,
+    "Blocked": 10.257959,
+    "Runnable": 0.010873
+   },
+   "queueMs": 10.242458,
+   "sleeps": 8
+  },
+  {
+   "a": 295.1815,
+   "b": 304.383167,
+   "ms": 9.201667,
+   "states": {
+    "Running": 7.233033,
+    "Interrupted": 0.043383,
+    "Preempted": 0.188667,
+    "Blocked": 1.69871,
+    "Runnable": 0.037874
+   },
+   "queueMs": 1.686335,
+   "sleeps": 4
+  },
+  {
+   "a": 304.383167,
+   "b": 327.090708,
+   "ms": 22.707541,
+   "states": {
+    "Running": 13.828009,
+    "Interrupted": 0.195953,
+    "Preempted": 0.674915,
+    "Blocked": 7.990999,
+    "Runnable": 0.017665
+   },
+   "queueMs": 7.990999,
+   "sleeps": 7
+  },
+  {
+   "a": 327.090708,
+   "b": 343.034833,
+   "ms": 15.944125,
+   "states": {
+    "Running": 12.052753,
+    "Interrupted": 0.033336,
+    "Preempted": 0.325539,
+    "Blocked": 3.510749,
+    "Runnable": 0.021748
+   },
+   "queueMs": 3.489624,
+   "sleeps": 5
+  },
+  {
+   "a": 343.034833,
+   "b": 362.347583,
+   "ms": 19.31275,
+   "states": {
+    "Running": 13.098326,
+    "Interrupted": 0.044079,
+    "Preempted": 0.407218,
+    "Blocked": 5.737959,
+    "Runnable": 0.025168
+   },
+   "queueMs": 5.737959,
+   "sleeps": 6
+  },
+  {
+   "a": 362.347583,
+   "b": 370.620958,
+   "ms": 8.273375,
+   "states": {
+    "Running": 7.1955,
+    "Interrupted": 0.019376,
+    "Preempted": 0.215918,
+    "Blocked": 0.801667,
+    "Runnable": 0.040914
+   },
+   "queueMs": 0.785585,
+   "sleeps": 3
+  },
+  {
+   "a": 370.620958,
+   "b": 394.910667,
+   "ms": 24.289709,
+   "states": {
+    "Running": 13.526168,
+    "Interrupted": 0.06458,
+    "Preempted": 0.420833,
+    "Blocked": 10.250294,
+    "Runnable": 0.027834
+   },
+   "queueMs": 10.250294,
+   "sleeps": 8
+  },
+  {
+   "a": 394.910667,
+   "b": 409.879125,
+   "ms": 14.968458,
+   "states": {
+    "Running": 12.830379,
+    "Interrupted": 0.065994,
+    "Preempted": 0.343916,
+    "Blocked": 1.698874,
+    "Runnable": 0.029295
+   },
+   "queueMs": 1.685415,
+   "sleeps": 4
+  },
+  {
+   "a": 409.879125,
+   "b": 420.588458,
+   "ms": 10.709333,
+   "states": {
+    "Running": 6.993091,
+    "Interrupted": 0.066246,
+    "Preempted": 0.13383,
+    "Blocked": 3.491376,
+    "Runnable": 0.02479
+   },
+   "queueMs": 3.491376,
+   "sleeps": 5
+  },
+  {
+   "a": 420.588458,
+   "b": 443.047958,
+   "ms": 22.4595,
+   "states": {
+    "Running": 13.67083,
+    "Interrupted": 0.082081,
+    "Preempted": 0.638881,
+    "Blocked": 8.031622,
+    "Runnable": 0.036086
+   },
+   "queueMs": 7.998458,
+   "sleeps": 7
+  },
+  {
+   "a": 443.047958,
+   "b": 460.48975,
+   "ms": 17.441792,
+   "states": {
+    "Running": 13.27463,
+    "Interrupted": 0.217499,
+    "Preempted": 0.448078,
+    "Blocked": 3.492625,
+    "Runnable": 0.00896
+   },
+   "queueMs": 3.492625,
+   "sleeps": 5
+  },
+  {
+   "a": 460.48975,
+   "b": 472.243667,
+   "ms": 11.753917,
+   "states": {
+    "Running": 7.813709,
+    "Interrupted": 0.095333,
+    "Preempted": 0.332376,
+    "Blocked": 3.495292,
+    "Runnable": 0.017207
+   },
+   "queueMs": 3.495292,
+   "sleeps": 5
+  },
+  {
+   "a": 472.243667,
+   "b": 494.865958,
+   "ms": 22.622291,
+   "states": {
+    "Running": 13.923414,
+    "Interrupted": 0.226873,
+    "Preempted": 0.412376,
+    "Blocked": 7.989167,
+    "Runnable": 0.070461
+   },
+   "queueMs": 7.989167,
+   "sleeps": 7
+  },
+  {
+   "a": 494.865958,
+   "b": 509.688042,
+   "ms": 14.822084,
+   "states": {
+    "Running": 12.660132,
+    "Interrupted": 0.093328,
+    "Preempted": 0.367581,
+    "Blocked": 1.692209,
+    "Runnable": 0.008834
+   },
+   "queueMs": 1.692209,
+   "sleeps": 4
+  },
+  {
+   "a": 509.688042,
+   "b": 520.480792,
+   "ms": 10.79275,
+   "states": {
+    "Running": 7.081633,
+    "Interrupted": 0.043744,
+    "Preempted": 0.159125,
+    "Blocked": 3.495002,
+    "Runnable": 0.013246
+   },
+   "queueMs": 3.495002,
+   "sleeps": 5
+  },
+  {
+   "a": 520.480792,
+   "b": 544.689,
+   "ms": 24.208208,
+   "states": {
+    "Running": 13.25329,
+    "Interrupted": 0.050752,
+    "Preempted": 0.653085,
+    "Blocked": 10.1545,
+    "Runnable": 0.096581
+   },
+   "queueMs": 7.997209,
+   "sleeps": 7
+  },
+  {
+   "a": 544.689,
+   "b": 562.871083,
+   "ms": 18.182083,
+   "states": {
+    "Running": 14.072244,
+    "Interrupted": 0.056994,
+    "Preempted": 0.552137,
+    "Blocked": 3.49271,
+    "Runnable": 0.007998
+   },
+   "queueMs": 3.49271,
+   "sleeps": 5
+  },
+  {
+   "a": 562.871083,
+   "b": 571.198125,
+   "ms": 8.327042,
+   "states": {
+    "Running": 8.038201,
+    "Interrupted": 0.027547,
+    "Preempted": 0.261294
+   },
+   "queueMs": 0,
+   "sleeps": 0
+  },
+  {
+   "a": 571.198125,
+   "b": 595.349417,
+   "ms": 24.151292,
+   "states": {
+    "Running": 15.276085,
+    "Interrupted": 0.092967,
+    "Preempted": 0.738741,
+    "Blocked": 8.003414,
+    "Runnable": 0.040085
+   },
+   "queueMs": 7.980914,
+   "sleeps": 7
+  },
+  {
+   "a": 595.349417,
+   "b": 610.064417,
+   "ms": 14.715,
+   "states": {
+    "Running": 13.443042,
+    "Interrupted": 0.027377,
+    "Preempted": 0.431498,
+    "Blocked": 0.798833,
+    "Runnable": 0.01425
+   },
+   "queueMs": 0.785625,
+   "sleeps": 3
+  },
+  {
+   "a": 610.064417,
+   "b": 621.453792,
+   "ms": 11.389375,
+   "states": {
+    "Running": 7.554238,
+    "Interrupted": 0.038134,
+    "Preempted": 0.287794,
+    "Blocked": 3.495167,
+    "Runnable": 0.014042
+   },
+   "queueMs": 3.495167,
+   "sleeps": 5
+  },
+  {
+   "a": 621.453792,
+   "b": 645.338042,
+   "ms": 23.88425,
+   "states": {
+    "Running": 14.675035,
+    "Interrupted": 0.144329,
+    "Preempted": 0.998301,
+    "Blocked": 8.00021,
+    "Runnable": 0.066375
+   },
+   "queueMs": 5.737712,
+   "sleeps": 6
+  },
+  {
+   "a": 645.338042,
+   "b": 654.202542,
+   "ms": 8.8645,
+   "states": {
+    "Running": 7.886628,
+    "Interrupted": 0.027,
+    "Preempted": 0.161581,
+    "Blocked": 0.786168,
+    "Runnable": 0.003123
+   },
+   "queueMs": 0.786168,
+   "sleeps": 3
+  },
+  {
+   "a": 654.202542,
+   "b": 679.091792,
+   "ms": 24.88925,
+   "states": {
+    "Running": 15.872002,
+    "Interrupted": 0.212999,
+    "Preempted": 0.764207,
+    "Blocked": 8.00225,
+    "Runnable": 0.037792
+   },
+   "queueMs": 7.983333,
+   "sleeps": 7
+  },
+  {
+   "a": 679.091792,
+   "b": 692.570667,
+   "ms": 13.478875,
+   "states": {
+    "Running": 12.487587,
+    "Interrupted": 0.092201,
+    "Preempted": 0.517544,
+    "Blocked": 0.339709,
+    "Runnable": 0.041834
+   },
+   "queueMs": 0.339709,
+   "sleeps": 2
+  },
+  {
+   "a": 692.570667,
+   "b": 711.559,
+   "ms": 18.988333,
+   "states": {
+    "Running": 14.657329,
+    "Interrupted": 0.093671,
+    "Preempted": 0.728834,
+    "Blocked": 3.486291,
+    "Runnable": 0.022208
+   },
+   "queueMs": 3.486291,
+   "sleeps": 5
+  },
+  {
+   "a": 711.559,
+   "b": 721.25275,
+   "ms": 9.69375,
+   "states": {
+    "Running": 7.630666,
+    "Interrupted": 0.088587,
+    "Preempted": 0.267792,
+    "Blocked": 1.689622,
+    "Runnable": 0.017083
+   },
+   "queueMs": 1.689622,
+   "sleeps": 4
+  },
+  {
+   "a": 721.25275,
+   "b": 744.628458,
+   "ms": 23.375708,
+   "states": {
+    "Running": 14.296161,
+    "Interrupted": 0.171301,
+    "Preempted": 0.908493,
+    "Blocked": 7.946291,
+    "Runnable": 0.053462
+   },
+   "queueMs": 7.907165,
+   "sleeps": 7
+  },
+  {
+   "a": 744.628458,
+   "b": 761.632042,
+   "ms": 17.003584,
+   "states": {
+    "Running": 12.967715,
+    "Interrupted": 0.123914,
+    "Preempted": 0.405872,
+    "Blocked": 3.493626,
+    "Runnable": 0.012457
+   },
+   "queueMs": 3.493626,
+   "sleeps": 5
+  },
+  {
+   "a": 761.632042,
+   "b": 770.983667,
+   "ms": 9.351625,
+   "states": {
+    "Running": 7.419712,
+    "Interrupted": 0.038623,
+    "Preempted": 0.174041,
+    "Blocked": 1.706457,
+    "Runnable": 0.012792
+   },
+   "queueMs": 1.689791,
+   "sleeps": 4
+  },
+  {
+   "a": 770.983667,
+   "b": 795.061375,
+   "ms": 24.077708,
+   "states": {
+    "Running": 12.989829,
+    "Interrupted": 0.098625,
+    "Preempted": 0.642629,
+    "Blocked": 10.256744,
+    "Runnable": 0.089881
+   },
+   "queueMs": 10.236331,
+   "sleeps": 8
+  },
+  {
+   "a": 795.061375,
+   "b": 805.067583,
+   "ms": 10.006208,
+   "states": {
+    "Running": 7.973461,
+    "Interrupted": 0.043581,
+    "Preempted": 0.262083,
+    "Blocked": 1.70975,
+    "Runnable": 0.017333
+   },
+   "queueMs": 1.695458,
+   "sleeps": 4
+  },
+  {
+   "a": 805.067583,
+   "b": 821.460958,
+   "ms": 16.393375,
+   "states": {
+    "Running": 8.114331,
+    "Interrupted": 0.06471,
+    "Preempted": 0.194292,
+    "Blocked": 7.994127,
+    "Runnable": 0.025915
+   },
+   "queueMs": 7.994127,
+   "sleeps": 7
+  },
+  {
+   "a": 821.460958,
+   "b": 843.45075,
+   "ms": 21.989792,
+   "states": {
+    "Running": 13.241294,
+    "Interrupted": 0.198749,
+    "Preempted": 0.510624,
+    "Blocked": 8.01104,
+    "Runnable": 0.028085
+   },
+   "queueMs": 7.994707,
+   "sleeps": 7
+  },
+  {
+   "a": 843.45075,
+   "b": 854.830167,
+   "ms": 11.379417,
+   "states": {
+    "Running": 7.715085,
+    "Interrupted": 0.033914,
+    "Preempted": 0.126751,
+    "Blocked": 3.496126,
+    "Runnable": 0.007541
+   },
+   "queueMs": 3.496126,
+   "sleeps": 5
+  },
+  {
+   "a": 854.830167,
+   "b": 872.125125,
+   "ms": 17.294958,
+   "states": {
+    "Running": 8.716461,
+    "Interrupted": 0.121004,
+    "Preempted": 0.426452,
+    "Blocked": 7.995418,
+    "Runnable": 0.035623
+   },
+   "queueMs": 7.990917,
+   "sleeps": 7
+  },
+  {
+   "a": 872.125125,
+   "b": 894.834542,
+   "ms": 22.709417,
+   "states": {
+    "Running": 13.926618,
+    "Interrupted": 0.178295,
+    "Preempted": 0.584669,
+    "Blocked": 8.003083,
+    "Runnable": 0.016752
+   },
+   "queueMs": 8.003083,
+   "sleeps": 7
+  },
+  {
+   "a": 894.834542,
+   "b": 904.759542,
+   "ms": 9.925,
+   "states": {
+    "Running": 8.015592,
+    "Interrupted": 0.049494,
+    "Preempted": 0.156954,
+    "Blocked": 1.691168,
+    "Runnable": 0.011792
+   },
+   "queueMs": 1.691168,
+   "sleeps": 4
+  },
+  {
+   "a": 904.759542,
+   "b": 921.228792,
+   "ms": 16.46925,
+   "states": {
+    "Running": 7.959667,
+    "Interrupted": 0.117788,
+    "Preempted": 0.352796,
+    "Blocked": 8.006374,
+    "Runnable": 0.032625
+   },
+   "queueMs": 7.996583,
+   "sleeps": 7
+  },
+  {
+   "a": 921.228792,
+   "b": 943.697833,
+   "ms": 22.469041,
+   "states": {
+    "Running": 13.431153,
+    "Interrupted": 0.167387,
+    "Preempted": 0.838038,
+    "Blocked": 8.009502,
+    "Runnable": 0.022961
+   },
+   "queueMs": 7.992751,
+   "sleeps": 7
+  },
+  {
+   "a": 943.697833,
+   "b": 960.834458,
+   "ms": 17.136625,
+   "states": {
+    "Running": 13.057759,
+    "Interrupted": 0.091621,
+    "Preempted": 0.462953,
+    "Blocked": 3.504252,
+    "Runnable": 0.02004
+   },
+   "queueMs": 3.504252,
+   "sleeps": 5
+  },
+  {
+   "a": 960.834458,
+   "b": 972.14125,
+   "ms": 11.306792,
+   "states": {
+    "Running": 7.483251,
+    "Interrupted": 0.042957,
+    "Preempted": 0.308915,
+    "Blocked": 3.444416,
+    "Runnable": 0.027253
+   },
+   "queueMs": 3.427708,
+   "sleeps": 5
+  },
+  {
+   "a": 972.14125,
+   "b": 993.843083,
+   "ms": 21.701833,
+   "states": {
+    "Running": 13.116206,
+    "Interrupted": 0.10012,
+    "Preempted": 0.465214,
+    "Blocked": 8.000002,
+    "Runnable": 0.020291
+   },
+   "queueMs": 8.000002,
+   "sleeps": 7
+  },
+  {
+   "a": 993.843083,
+   "b": 1005.589667,
+   "ms": 11.746584,
+   "states": {
+    "Running": 8.020748,
+    "Interrupted": 0.029674,
+    "Preempted": 0.186203,
+    "Blocked": 3.492876,
+    "Runnable": 0.017083
+   },
+   "queueMs": 3.492876,
+   "sleeps": 5
+  },
+  {
+   "a": 1005.589667,
+   "b": 1023.794625,
+   "ms": 18.204958,
+   "states": {
+    "Running": 9.001288,
+    "Interrupted": 0.10325,
+    "Preempted": 0.309794,
+    "Blocked": 8.649125,
+    "Runnable": 0.141501
+   },
+   "queueMs": 7.996252,
+   "sleeps": 7
+  },
+  {
+   "a": 1023.794625,
+   "b": 1043.707167,
+   "ms": 19.912542,
+   "states": {
+    "Running": 13.985746,
+    "Interrupted": 0.066625,
+    "Preempted": 0.777295,
+    "Blocked": 5.075336,
+    "Runnable": 0.00754
+   },
+   "queueMs": 0,
+   "sleeps": 0
+  },
+  {
+   "a": 1043.707167,
+   "b": 1061.919,
+   "ms": 18.211833,
+   "states": {
+    "Running": 14.03445,
+    "Interrupted": 0.069168,
+    "Preempted": 0.607338,
+    "Blocked": 3.486209,
+    "Runnable": 0.014668
+   },
+   "queueMs": 3.486209,
+   "sleeps": 5
+  },
+  {
+   "a": 1061.919,
+   "b": 1070.676667,
+   "ms": 8.757667,
+   "states": {
+    "Running": 7.674128,
+    "Interrupted": 0.022122,
+    "Preempted": 0.250583,
+    "Blocked": 0.799166,
+    "Runnable": 0.011668
+   },
+   "queueMs": 0.334874,
+   "sleeps": 2
+  },
+  {
+   "a": 1070.676667,
+   "b": 1095.7955,
+   "ms": 25.118833,
+   "states": {
+    "Running": 16.053254,
+    "Interrupted": 0.113618,
+    "Preempted": 0.935337,
+    "Blocked": 7.998376,
+    "Runnable": 0.018248
+   },
+   "queueMs": 7.983126,
+   "sleeps": 7
+  },
+  {
+   "a": 1095.7955,
+   "b": 1112.865375,
+   "ms": 17.069875,
+   "states": {
+    "Running": 13.053503,
+    "Interrupted": 0.094954,
+    "Preempted": 0.246625,
+    "Blocked": 3.672709,
+    "Runnable": 0.002084
+   },
+   "queueMs": 0,
+   "sleeps": 0
+  },
+  {
+   "a": 1112.865375,
+   "b": 1121.617292,
+   "ms": 8.751917,
+   "states": {
+    "Running": 8.400881,
+    "Interrupted": 0.068377,
+    "Preempted": 0.282659
+   },
+   "queueMs": 0,
+   "sleeps": 0
+  },
+  {
+   "a": 1121.617292,
+   "b": 1143.948,
+   "ms": 22.330708,
+   "states": {
+    "Running": 15.563507,
+    "Interrupted": 0.189863,
+    "Preempted": 0.679214,
+    "Blocked": 5.76929,
+    "Runnable": 0.128834
+   },
+   "queueMs": 5.73433,
+   "sleeps": 6
+  },
+  {
+   "a": 1143.948,
+   "b": 1163.023125,
+   "ms": 19.075125,
+   "states": {
+    "Running": 14.882386,
+    "Interrupted": 0.184871,
+    "Preempted": 0.370163,
+    "Blocked": 3.490292,
+    "Runnable": 0.147413
+   },
+   "queueMs": 3.490292,
+   "sleeps": 5
+  },
+  {
+   "a": 1163.023125,
+   "b": 1174.051375,
+   "ms": 11.02825,
+   "states": {
+    "Running": 7.808962,
+    "Interrupted": 0.045621,
+    "Preempted": 0.396459,
+    "Blocked": 2.773207,
+    "Runnable": 0.004001
+   },
+   "queueMs": 0,
+   "sleeps": 0
+  },
+  {
+   "a": 1174.051375,
+   "b": 1195.498083,
+   "ms": 21.446708,
+   "states": {
+    "Running": 14.826289,
+    "Interrupted": 0.106618,
+    "Preempted": 0.798049,
+    "Blocked": 5.69554,
+    "Runnable": 0.020212
+   },
+   "queueMs": 5.69554,
+   "sleeps": 6
+  },
+  {
+   "a": 1195.498083,
+   "b": 1207.325792,
+   "ms": 11.827709,
+   "states": {
+    "Running": 7.885706,
+    "Interrupted": 0.098798,
+    "Preempted": 0.202706,
+    "Blocked": 3.637832,
+    "Runnable": 0.002667
+   },
+   "queueMs": 0,
+   "sleeps": 0
+  },
+  {
+   "a": 1207.325792,
+   "b": 1220.816292,
+   "ms": 13.4905,
+   "states": {
+    "Running": 7.626579,
+    "Interrupted": 0.058546,
+    "Blocked": 5.740872,
+    "Runnable": 0.012336,
+    "Preempted": 0.052167
+   },
+   "queueMs": 5.740872,
+   "sleeps": 6
+  },
+  {
+   "a": 1220.816292,
+   "b": 1242.954375,
+   "ms": 22.138083,
+   "states": {
+    "Running": 13.246755,
+    "Interrupted": 0.200987,
+    "Preempted": 0.649465,
+    "Blocked": 8.010584,
+    "Runnable": 0.030292
+   },
+   "queueMs": 7.996834,
+   "sleeps": 7
+  },
+  {
+   "a": 1242.954375,
+   "b": 1259.752125,
+   "ms": 16.79775,
+   "states": {
+    "Running": 12.603621,
+    "Interrupted": 0.115626,
+    "Preempted": 0.570168,
+    "Blocked": 3.493085,
+    "Runnable": 0.01525
+   },
+   "queueMs": 3.493085,
+   "sleeps": 5
+  },
+  {
+   "a": 1259.752125,
+   "b": 1271.19075,
+   "ms": 11.438625,
+   "states": {
+    "Running": 7.621627,
+    "Interrupted": 0.102823,
+    "Preempted": 0.186048,
+    "Blocked": 3.505417,
+    "Runnable": 0.02271
+   },
+   "queueMs": 3.490667,
+   "sleeps": 5
+  },
+  {
+   "a": 1271.19075,
+   "b": 1293.088708,
+   "ms": 21.897958,
+   "states": {
+    "Running": 12.965495,
+    "Interrupted": 0.173962,
+    "Preempted": 0.681669,
+    "Blocked": 8.038084,
+    "Runnable": 0.038748
+   },
+   "queueMs": 7.988998,
+   "sleeps": 7
+  },
+  {
+   "a": 1293.088708,
+   "b": 1309.814208,
+   "ms": 16.7255,
+   "states": {
+    "Running": 12.622128,
+    "Interrupted": 0.140045,
+    "Preempted": 0.372913,
+    "Blocked": 3.557997,
+    "Runnable": 0.032417
+   },
+   "queueMs": 3.493705,
+   "sleeps": 5
+  },
+  {
+   "a": 1309.814208,
+   "b": 1320.622,
+   "ms": 10.807792,
+   "states": {
+    "Running": 7.058172,
+    "Interrupted": 0.043535,
+    "Preempted": 0.200041,
+    "Blocked": 3.492375,
+    "Runnable": 0.013669
+   },
+   "queueMs": 3.492375,
+   "sleeps": 5
+  },
+  {
+   "a": 1320.622,
+   "b": 1342.055833,
+   "ms": 21.433833,
+   "states": {
+    "Running": 12.671657,
+    "Interrupted": 0.153967,
+    "Preempted": 0.572541,
+    "Blocked": 8.006459,
+    "Runnable": 0.029209
+   },
+   "queueMs": 7.992707,
+   "sleeps": 7
+  },
+  {
+   "a": 1342.055833,
+   "b": 1361.288083,
+   "ms": 19.23225,
+   "states": {
+    "Running": 8.491074,
+    "Interrupted": 0.099843,
+    "Blocked": 10.249872,
+    "Runnable": 0.030752,
+    "Preempted": 0.360709
+   },
+   "queueMs": 10.249872,
+   "sleeps": 8
+  },
+  {
+   "a": 1361.288083,
+   "b": 1369.583917,
+   "ms": 8.295834,
+   "states": {
+    "Running": 2.353533,
+    "Interrupted": 0.008126,
+    "Preempted": 0.176008,
+    "Blocked": 5.740086,
+    "Runnable": 0.018081
+   },
+   "queueMs": 5.740086,
+   "sleeps": 6
+  },
+  {
+   "a": 1369.583917,
+   "b": 1381.471333,
+   "ms": 11.887416,
+   "states": {
+    "Running": 0.244667,
+    "Blocked": 11.523208,
+    "Runnable": 0.109541,
+    "Interrupted": 0.002291,
+    "Preempted": 0.007709
+   },
+   "queueMs": 0,
+   "sleeps": 0
+  },
+  {
+   "a": 1381.471333,
+   "b": 1398.035333,
+   "ms": 16.564,
+   "states": {
+    "Running": 0.194832,
+    "Blocked": 16.162417,
+    "Runnable": 0.206751
+   },
+   "queueMs": 0,
+   "sleeps": 0
+  }
+ ],
+ "solveWait": [
+  {
+   "a": 51.325417,
+   "b": 88.834917,
+   "ms": 37.5095,
+   "states": {
+    "Running": 6.78067,
+    "Interrupted": 0.029208,
+    "Blocked": 30.54325,
+    "Runnable": 0.051789,
+    "Preempted": 0.104583
+   },
+   "queueMs": 30.483209,
+   "sleeps": 17
+  },
+  {
+   "a": 100.431208,
+   "b": 119.902625,
+   "ms": 19.471417,
+   "states": {
+    "Running": 12.989377,
+    "Interrupted": 0.043747,
+    "Preempted": 0.491504,
+    "Blocked": 5.898538,
+    "Runnable": 0.048251
+   },
+   "queueMs": 5.73554,
+   "sleeps": 6
+  },
+  {
+   "a": 149.308583,
+   "b": 153.179792,
+   "ms": 3.871209,
+   "states": {
+    "Blocked": 3.434104,
+    "Runnable": 0.013249,
+    "Running": 0.392275,
+    "Interrupted": 0.002374,
+    "Preempted": 0.029207
+   },
+   "queueMs": 3.434104,
+   "sleeps": 5
+  },
+  {
+   "a": 203.396958,
+   "b": 203.747708,
+   "ms": 0.35075,
+   "states": {
+    "Running": 0.315336,
+    "Preempted": 0.028499,
+    "Interrupted": 0.006915
+   },
+   "queueMs": 0,
+   "sleeps": 0
+  },
+  {
+   "a": 249.587708,
+   "b": 254.898,
+   "ms": 5.310292,
+   "states": {
+    "Blocked": 4.861064,
+    "Runnable": 0.023128,
+    "Running": 0.389975,
+    "Interrupted": 0.018251,
+    "Preempted": 0.017874
+   },
+   "queueMs": 4.825855,
+   "sleeps": 4
+  },
+  {
+   "a": 305.69875,
+   "b": 319.63975,
+   "ms": 13.941,
+   "states": {
+    "Running": 5.806962,
+    "Interrupted": 0.067789,
+    "Preempted": 0.057585,
+    "Blocked": 7.990999,
+    "Runnable": 0.017665
+   },
+   "queueMs": 7.990999,
+   "sleeps": 7
+  },
+  {
+   "a": 350.189667,
+   "b": 355.048042,
+   "ms": 4.858375,
+   "states": {
+    "Blocked": 4.392854,
+    "Runnable": 0.017459,
+    "Running": 0.387893,
+    "Interrupted": 0.002375,
+    "Preempted": 0.057794
+   },
+   "queueMs": 4.392854,
+   "sleeps": 3
+  },
+  {
+   "a": 402.89825,
+   "b": 403.291917,
+   "ms": 0.393667,
+   "states": {
+    "Blocked": 0.029937,
+    "Runnable": 0.005501,
+    "Running": 0.315104,
+    "Preempted": 0.041042,
+    "Interrupted": 0.002083
+   },
+   "queueMs": 0.029937,
+   "sleeps": 1
+  },
+  {
+   "a": 443.612833,
+   "b": 453.370833,
+   "ms": 9.758,
+   "states": {
+    "Running": 6.081878,
+    "Interrupted": 0.040538,
+    "Preempted": 0.133999,
+    "Blocked": 3.492625,
+    "Runnable": 0.00896
+   },
+   "queueMs": 3.492625,
+   "sleeps": 5
+  },
+  {
+   "a": 500.710667,
+   "b": 503.099083,
+   "ms": 2.388416,
+   "states": {
+    "Running": 0.627585,
+    "Blocked": 1.692209,
+    "Runnable": 0.008834,
+    "Preempted": 0.046164,
+    "Interrupted": 0.013624
+   },
+   "queueMs": 1.692209,
+   "sleeps": 4
+  },
+  {
+   "a": 548.085333,
+   "b": 554.595375,
+   "ms": 6.510042,
+   "states": {
+    "Running": 2.927756,
+    "Interrupted": 0.011204,
+    "Preempted": 0.070374,
+    "Blocked": 3.49271,
+    "Runnable": 0.007998
+   },
+   "queueMs": 3.49271,
+   "sleeps": 5
+  },
+  {
+   "a": 600.227333,
+   "b": 603.139042,
+   "ms": 2.911709,
+   "states": {
+    "Running": 2.069836,
+    "Interrupted": 0.002167,
+    "Blocked": 0.798833,
+    "Runnable": 0.01425,
+    "Preempted": 0.026623
+   },
+   "queueMs": 0.785625,
+   "sleeps": 3
+  },
+  {
+   "a": 654.71625,
+   "b": 671.493875,
+   "ms": 16.777625,
+   "states": {
+    "Running": 8.201625,
+    "Interrupted": 0.073254,
+    "Preempted": 0.462704,
+    "Blocked": 8.00225,
+    "Runnable": 0.037792
+   },
+   "queueMs": 7.983333,
+   "sleeps": 7
+  },
+  {
+   "a": 700.987667,
+   "b": 704.202208,
+   "ms": 3.214541,
+   "states": {
+    "Blocked": 2.567227,
+    "Runnable": 0.005542,
+    "Running": 0.520227,
+    "Interrupted": 0.004004,
+    "Preempted": 0.117541
+   },
+   "queueMs": 2.567227,
+   "sleeps": 2
+  },
+  {
+   "a": 747.404708,
+   "b": 754.615042,
+   "ms": 7.210334,
+   "states": {
+    "Running": 3.622166,
+    "Interrupted": 0.012166,
+    "Blocked": 3.493626,
+    "Runnable": 0.012457,
+    "Preempted": 0.069919
+   },
+   "queueMs": 3.493626,
+   "sleeps": 5
+  },
+  {
+   "a": 802.030292,
+   "b": 803.372583,
+   "ms": 1.342291,
+   "states": {
+    "Blocked": 1.001229,
+    "Runnable": 0.002082,
+    "Running": 0.29552,
+    "Preempted": 0.042294,
+    "Interrupted": 0.001166
+   },
+   "queueMs": 1.001229,
+   "sleeps": 2
+  },
+  {
+   "a": 848.60325,
+   "b": 853.247167,
+   "ms": 4.643917,
+   "states": {
+    "Running": 1.101418,
+    "Interrupted": 0.002707,
+    "Blocked": 3.496126,
+    "Runnable": 0.007541,
+    "Preempted": 0.036125
+   },
+   "queueMs": 3.496126,
+   "sleeps": 5
+  },
+  {
+   "a": 898.526125,
+   "b": 903.193875,
+   "ms": 4.66775,
+   "states": {
+    "Running": 2.913377,
+    "Interrupted": 0.015582,
+    "Blocked": 1.691168,
+    "Runnable": 0.011792,
+    "Preempted": 0.035831
+   },
+   "queueMs": 1.691168,
+   "sleeps": 4
+  },
+  {
+   "a": 946.42125,
+   "b": 953.619042,
+   "ms": 7.197792,
+   "states": {
+    "Running": 3.504126,
+    "Interrupted": 0.01925,
+    "Preempted": 0.150124,
+    "Blocked": 3.504252,
+    "Runnable": 0.02004
+   },
+   "queueMs": 3.504252,
+   "sleeps": 5
+  },
+  {
+   "a": 997.336542,
+   "b": 1004.215625,
+   "ms": 6.879083,
+   "states": {
+    "Running": 3.254456,
+    "Interrupted": 0.008421,
+    "Preempted": 0.106247,
+    "Blocked": 3.492876,
+    "Runnable": 0.017083
+   },
+   "queueMs": 3.492876,
+   "sleeps": 5
+  },
+  {
+   "a": 1044.33125,
+   "b": 1053.852333,
+   "ms": 9.521083,
+   "states": {
+    "Running": 5.802413,
+    "Interrupted": 0.024085,
+    "Preempted": 0.193708,
+    "Blocked": 3.486209,
+    "Runnable": 0.014668
+   },
+   "queueMs": 3.486209,
+   "sleeps": 5
+  },
+  {
+   "a": 1095.300375,
+   "b": 1106.621042,
+   "ms": 11.320667,
+   "states": {
+    "Running": 7.383044,
+    "Interrupted": 0.030288,
+    "Preempted": 0.232542,
+    "Blocked": 3.672709,
+    "Runnable": 0.002084
+   },
+   "queueMs": 0,
+   "sleeps": 0
+  },
+  {
+   "a": 1142.1895,
+   "b": 1154.658083,
+   "ms": 12.468583,
+   "states": {
+    "Running": 8.506214,
+    "Interrupted": 0.111577,
+    "Preempted": 0.213087,
+    "Blocked": 3.490292,
+    "Runnable": 0.147413
+   },
+   "queueMs": 3.490292,
+   "sleeps": 5
+  },
+  {
+   "a": 1190.028292,
+   "b": 1194.165083,
+   "ms": 4.136791,
+   "states": {
+    "Running": 3.874791,
+    "Interrupted": 0.039745,
+    "Preempted": 0.222255
+   },
+   "queueMs": 0,
+   "sleeps": 0
+  },
+  {
+   "a": 1239.593667,
+   "b": 1252.981625,
+   "ms": 13.387958,
+   "states": {
+    "Running": 9.611705,
+    "Interrupted": 0.100292,
+    "Preempted": 0.167626,
+    "Blocked": 3.493085,
+    "Runnable": 0.01525
+   },
+   "queueMs": 3.493085,
+   "sleeps": 5
+  },
+  {
+   "a": 1289.716333,
+   "b": 1303.543375,
+   "ms": 13.827042,
+   "states": {
+    "Running": 9.870752,
+    "Interrupted": 0.107132,
+    "Preempted": 0.258744,
+    "Blocked": 3.557997,
+    "Runnable": 0.032417
+   },
+   "queueMs": 3.493705,
+   "sleeps": 5
+  },
+  {
+   "a": 1339.712167,
+   "b": 1354.534458,
+   "ms": 14.822291,
+   "states": {
+    "Running": 4.443496,
+    "Interrupted": 0.06138,
+    "Preempted": 0.036791,
+    "Blocked": 10.249872,
+    "Runnable": 0.030752
+   },
+   "queueMs": 10.249872,
+   "sleeps": 8
+  }
+ ],
+ "onset": [
+  {
+   "pan": 1,
+   "t": 0.0,
+   "stamp": -3.66325
+  },
+  {
+   "pan": 2,
+   "t": 31.857,
+   "stamp": 13.003458
+  },
+  {
+   "pan": 3,
+   "t": 46.520917,
+   "stamp": 29.670125
+  },
+  {
+   "pan": 4,
+   "t": 97.601708,
+   "stamp": 79.670125
+  },
+  {
+   "pan": 5,
+   "t": 106.869792,
+   "stamp": 96.336792
+  },
+  {
+   "pan": 6,
+   "t": 126.692208,
+   "stamp": 113.003458
+  }
+ ],
+ "eyes": [
+  {
+   "request": {
+    "seq": 91,
+    "at": 5.946792
+   },
+   "will": 7.9145,
+   "eye": [
+    1
+   ]
+  },
+  {
+   "request": {
+    "seq": 92,
+    "at": 32.995208
+   },
+   "will": 33.449583,
+   "eye": [
+    2
+   ]
+  },
+  {
+   "request": {
+    "seq": 93,
+    "at": 98.654458
+   },
+   "will": 99.039375,
+   "eye": [
+    4
+   ]
+  },
+  {
+   "request": {
+    "seq": 94,
+    "at": 127.699833
+   },
+   "will": 128.0525,
+   "eye": [
+    6
+   ]
+  }
+ ],
+ "endPoseEqual": false,
+ "endDirectionEqual": true,
+ "after": {
+  "complete": true,
+  "paused": true,
+  "fps": 30,
+  "k": "after",
+  "paths": 16,
+  "layerCount": 3,
+  "visible": true,
+  "thermal": 0,
+  "free": true,
+  "lines": 1,
+  "foreground": true,
+  "playing": false,
+  "pending": false,
+  "pose": [
+   3200744119,
+   2947744246,
+   1064027493,
+   0,
+   3159579414,
+   1065351570,
+   3149058688,
+   0,
+   3211509625,
+   3160767852,
+   3200742835,
+   0,
+   3220185810,
+   1064563161,
+   3207899996,
+   1065353216
+  ],
+  "direction": [
+   1064027494,
+   1053260468
+  ],
+  "pointOfView": true,
+  "detail": "full",
+  "ortho": false,
+  "viewport": true,
+  "fov": 27.485248565673828,
+  "inWindow": true,
+  "first": true,
+  "gestures": 5,
+  "mem": 537509888,
+  "stick": true,
+  "candidate": true,
+  "n": 0,
+  "surface38": true,
+  "t": 81378.34714983335,
+  "finalMatch": true,
+  "balls": 5
+ },
+ "stacks": [
+  [
+   "type metadata accessor for OS_os_log.Category",
+   "one-time initialization function for wakeLog39",
+   "_dispatch_client_callout",
+   "_dispatch_once_callout",
+   "Host38.issue38(_:)",
+   "Host38.requestFirstAim39(_:)",
+   "PositionPlayViewModel.nudgeP01TableFreeAim(byDegrees:)",
+   "partial apply for closure #12 in FreePlayView.sceneContainer(fpsTrailingInset:)",
+   "AngleSceneView.Coordinator.applySurfacePan(_:rig:)",
+   "AngleSceneView.Coordinator.handlePan(_:)",
+   "@objc AngleSceneView.Coordinator.handlePan(_:)",
+   "-[UIGestureRecognizerTarget _sendActionWithGestureRecognizer:]",
+   "_UIGestureRecognizerSendTargetActions",
+   "_UIGestureRecognizerSendActions",
+   "-[UIGestureRecognizer _updateGestureForActiveEvents]",
+   "-[UIGestureRecognizer gestureNode:didUpdatePhase:]",
+   "0x1921d1d50",
+   "0x19254dc88",
+   "0x1921d274c",
+   "0x1921cf0a8",
+   "0x1921dea1c",
+   "-[UIGestureEnvironment _updateForEvent:window:]",
+   "-[UIWindow sendEvent:]",
+   "-[UIApplication sendEvent:]",
+   "-[UIApplicationAccessibility sendEvent:]",
+   "__dispatchPreprocessedEventFromEventQueue",
+   "updateCycleEntry",
+   "_UIUpdateSequenceRunNext",
+   "schedulerStepScheduledMainSectionContinue",
+   "UC::DriverCore::continueProcessing()",
+   "__CFMachPortPerform",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__",
+   "__CFRunLoopDoSource1",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [
+   "0x197155f19",
+   "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+   "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+   "-[_MTLCommandQueue _submitAvailableCommandBuffers]",
+   "__40-[_MTLCommandQueue submitCommandBuffer:]_block_invoke",
+   "_dispatch_client_callout",
+   "_dispatch_lane_barrier_sync_invoke_and_complete",
+   "-[_MTLCommandQueue submitCommandBuffer:]",
+   "RB::RenderFrame::~RenderFrame()",
+   "__38-[RBLayer displayWithBounds:callback:]_block_invoke.30",
+   "_dispatch_client_callout",
+   "_dispatch_lane_barrier_sync_invoke_and_complete",
+   "-[RBLayer displayWithBounds:callback:]",
+   "-[RBLayer display]",
+   "CA::Layer::layout_and_display_if_needed(CA::Transaction*)",
+   "CA::Context::commit_transaction(CA::Transaction*, double, double*)",
+   "CA::Transaction::commit()",
+   "CA::Transaction::flush()",
+   "CA::Transaction::flush_as_runloop_observer(bool)",
+   "_UIApplicationFlushCATransaction",
+   "__setupUpdateSequence_block_invoke_2",
+   "_UIUpdateSequenceRunNext",
+   "schedulerStepScheduledMainSectionContinue",
+   "UC::DriverCore::continueProcessing()",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+   "__CFRunLoopDoSource0",
+   "__CFRunLoopDoSources0",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [
+   "0x243f55819",
+   "usleep",
+   "RB::SurfacePool::wait_image_queue(_CAImageQueue*)",
+   "RB::SurfacePool::alloc(RB::Device*, int vector[2], MTLPixelFormat, RB::ColorSpace, float, RB::SurfaceUsage, NSString*, RB::OptionSet<RB::IOSurfaceOption, unsigned char>, int vector[2], _CAImageQueue*)",
+   "__38-[RBLayer displayWithBounds:callback:]_block_invoke_2.cold.1",
+   "__38-[RBLayer displayWithBounds:callback:]_block_invoke_2",
+   "RB::DisplayList::RenderState::RootTexture::make_texture()",
+   "RB::DisplayList::RenderState::RootTexture::render(void*, unsigned int)",
+   "RB::DisplayList::RenderState::~RenderState()",
+   "RB::DisplayList::render_many(RB::RenderParams const&, id<MTLTexture> () block_pointer, std::__1::span<RB::DisplayList::Renderable const, 18446744073709551615ul>)",
+   "RB::DisplayList::render(RB::DisplayList::Contents const&, RB::RenderParams const&, id<MTLTexture> () block_pointer, RB::Bounds, float, RB::RenderPass::InitialState, float vector[4], void*)",
+   "__38-[RBLayer displayWithBounds:callback:]_block_invoke.30",
+   "_dispatch_client_callout",
+   "_dispatch_lane_barrier_sync_invoke_and_complete",
+   "-[RBLayer displayWithBounds:callback:]",
+   "-[RBLayer display]",
+   "CA::Layer::layout_and_display_if_needed(CA::Transaction*)",
+   "CA::Context::commit_transaction(CA::Transaction*, double, double*)",
+   "CA::Transaction::commit()",
+   "CA::Transaction::flush()",
+   "CA::Transaction::flush_as_runloop_observer(bool)",
+   "_UIApplicationFlushCATransaction",
+   "__setupUpdateSequence_block_invoke_2",
+   "_UIUpdateSequenceRunNext",
+   "schedulerStepScheduledMainSectionContinue",
+   "UC::DriverCore::continueProcessing()",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+   "__CFRunLoopDoSource0",
+   "__CFRunLoopDoSources0",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [
+   "0x243f4fa55",
+   "_dispatch_event_loop_wait_for_ownership",
+   "__DISPATCH_WAIT_FOR_QUEUE__",
+   "_dispatch_sync_f_slow",
+   "CA::Transaction::run_commit_handlers(CATransactionPhase)",
+   "CA::Context::commit_transaction(CA::Transaction*, double, double*)",
+   "CA::Transaction::commit()",
+   "CA::Transaction::flush()",
+   "CA::Transaction::flush_as_runloop_observer(bool)",
+   "_UIApplicationFlushCATransaction",
+   "__setupUpdateSequence_block_invoke_2",
+   "_UIUpdateSequenceRunNext",
+   "schedulerStepScheduledMainSectionContinue",
+   "UC::DriverCore::continueProcessing()",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+   "__CFRunLoopDoSource0",
+   "__CFRunLoopDoSources0",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [
+   "0x243f4fcd5",
+   "0x243f53227",
+   "0x243f53073",
+   "CA::Render::Context::wait_for_synchronize(unsigned int, unsigned int*, unsigned int*, unsigned int*, int)",
+   "CA::Context::synchronize(unsigned int, int, bool)",
+   "-[CAContext waitForCommitId:timeout:]",
+   "RB::CommitMarker::Observer::test_displayed(bool, double)",
+   "RB::SharedSurfaceGroup::wait_for_allocations(RB::SharedSurfaceClient&)",
+   "RB::SharedSurfaceGroup::add_subsurface(RB::SharedSurfaceClient&, MTLPixelFormat, RB::ColorSpace, float, RB::OptionSet<RB::IOSurfaceOption, unsigned char>, int vector[2], float, id<_RBDisplayListContents>, RB::OptionSet<RB::SubsurfaceFlag, unsigned char>, float vector[4], void (RB::SharedSubsurface&) block_pointer)",
+   "-[RBLayer displayWithBounds:callback:]",
+   "-[RBLayer display]",
+   "CA::Layer::layout_and_display_if_needed(CA::Transaction*)",
+   "CA::Context::commit_transaction(CA::Transaction*, double, double*)",
+   "CA::Transaction::commit()",
+   "CA::Transaction::flush()",
+   "CA::Transaction::flush_as_runloop_observer(bool)",
+   "_UIApplicationFlushCATransaction",
+   "__setupUpdateSequence_block_invoke_2",
+   "_UIUpdateSequenceRunNext",
+   "schedulerStepScheduledMainSectionContinue",
+   "UC::DriverCore::continueProcessing()",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+   "__CFRunLoopDoSource0",
+   "__CFRunLoopDoSources0",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [
+   "0x243f4fcd5",
+   "0x243f53227",
+   "0x243f53073",
+   "_CASPing",
+   "CA::Context::ping()",
+   "-[CAContext waitForCommitId:timeout:]",
+   "RB::CommitMarker::Observer::test_displayed(bool, double)",
+   "RB::SharedSurfaceGroup::wait_for_allocations(RB::SharedSurfaceClient&)",
+   "RB::SharedSurfaceGroup::add_subsurface(RB::SharedSurfaceClient&, MTLPixelFormat, RB::ColorSpace, float, RB::OptionSet<RB::IOSurfaceOption, unsigned char>, int vector[2], float, id<_RBDisplayListContents>, RB::OptionSet<RB::SubsurfaceFlag, unsigned char>, float vector[4], void (RB::SharedSubsurface&) block_pointer)",
+   "-[RBLayer displayWithBounds:callback:]",
+   "-[RBLayer display]",
+   "CA::Layer::layout_and_display_if_needed(CA::Transaction*)",
+   "CA::Context::commit_transaction(CA::Transaction*, double, double*)",
+   "CA::Transaction::commit()",
+   "CA::Transaction::flush()",
+   "CA::Transaction::flush_as_runloop_observer(bool)",
+   "_UIApplicationFlushCATransaction",
+   "__setupUpdateSequence_block_invoke_2",
+   "_UIUpdateSequenceRunNext",
+   "schedulerStepScheduledMainSectionContinue",
+   "UC::DriverCore::continueProcessing()",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+   "__CFRunLoopDoSource0",
+   "__CFRunLoopDoSources0",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [],
+  [
+   "0x243f4fa55",
+   "_dispatch_event_loop_wait_for_ownership",
+   "__DISPATCH_WAIT_FOR_QUEUE__",
+   "_dispatch_sync_f_slow",
+   "RB::SharedSurfaceGroup::render_updates()",
+   "_dispatch_client_callout",
+   "_dispatch_lane_barrier_sync_invoke_and_complete",
+   "CA::Transaction::run_commit_handlers(CATransactionPhase)",
+   "CA::Context::commit_transaction(CA::Transaction*, double, double*)",
+   "CA::Transaction::commit()",
+   "CA::Transaction::flush()",
+   "CA::Transaction::flush_as_runloop_observer(bool)",
+   "_UIApplicationFlushCATransaction",
+   "__setupUpdateSequence_block_invoke_2",
+   "_UIUpdateSequenceRunNext",
+   "schedulerStepScheduledMainSectionContinue",
+   "UC::DriverCore::continueProcessing()",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+   "__CFRunLoopDoSource0",
+   "__CFRunLoopDoSources0",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [
+   "0x243f560dd",
+   "_pthread_mutex_firstfit_lock_slow",
+   "CA::Context::commit_transaction(CA::Transaction*, double, double*)",
+   "CA::Transaction::commit()",
+   "CA::Transaction::flush()",
+   "CA::Transaction::flush_as_runloop_observer(bool)",
+   "_UIApplicationFlushCATransaction",
+   "__setupUpdateSequence_block_invoke_2",
+   "_UIUpdateSequenceRunNext",
+   "schedulerStepScheduledMainSectionContinue",
+   "UC::DriverCore::continueProcessing()",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+   "__CFRunLoopDoSource0",
+   "__CFRunLoopDoSources0",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [
+   "0x1a00c4af1",
+   "CALLING_SOME_+initialize_METHOD",
+   "initializeNonMetaClass",
+   "initializeAndMaybeRelock(objc_class*, objc_object*, locker_mixin<lockdebug::lock_mixin<objc_lock_base_t>>&, bool)",
+   "objc_lookUpImpOrForward",
+   "_objc_msgSend_uncached",
+   "-[NSCoreTypesetter _stringDrawingCoreTextEngineWithOriginalString:rect:padding:graphicsContext:forceClipping:attributes:stringDrawingOptions:drawingContext:stringDrawingInterface:]",
+   "-[NSCoreTypesetterAccessibility__UIKit__UIFoundation _stringDrawingCoreTextEngineWithOriginalString:rect:padding:graphicsContext:forceClipping:attributes:stringDrawingOptions:drawingContext:stringDrawingInterface:]",
+   "__NSStringDrawingEngine",
+   "__NSScaledTextOversized",
+   "-[NSAttributedString(NSExtendedStringDrawing) boundingRectWithSize:options:context:]",
+   "NSAttributedString.MetricsCache.metrics(requestedSize:layoutMargins:wantsNumberOfLineFragments:context:)",
+   "ResolvedStyledText.StringDrawing.sizeThatFits(_:)",
+   "StyledTextLayoutEngine.sizeThatFits(_:)",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "LayoutProxy.dimensions(in:)",
+   "_FrameLayout.placement(of:in:)",
+   "UnaryLayoutEngine.childPlacement(at:)",
+   "UnaryLayoutEngine.explicitAlignment(_:at:)",
+   "LayoutEngineBox.explicitAlignment(_:at:)",
+   "ViewDimensions.subscript.getter",
+   "StackLayout.UnmanagedImplementation.resize(_:proposal:proxy:)",
+   "StackLayout.UnmanagedImplementation.sizeChildrenGenerallyWithConcreteMajorProposal(in:minorProposalForChild:)",
+   "specialized StackLayout.UnmanagedImplementation.placeChildren1(in:minorProposalForChild:)",
+   "StackLayout.UnmanagedImplementation.placeChildren(in:)",
+   "specialized HVStack.sizeThatFits(proposal:subviews:cache:)",
+   "protocol witness for Layout.sizeThatFits(proposal:subviews:cache:) in conformance _VStackLayout",
+   "<deduplicated_symbol>",
+   "closure #1 in ViewLayoutEngine.sizeThatFits(_:)",
+   "ViewLayoutEngine.sizeThatFits(_:)",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "LayoutProxy.dimensions(in:)",
+   "_FrameLayout.placement(of:in:)",
+   "UnaryLayoutEngine.childPlacement(at:)",
+   "UnaryLayoutEngine.explicitAlignment(_:at:)",
+   "LayoutEngineBox.explicitAlignment(_:at:)",
+   "UnaryLayoutEngine.explicitAlignment(_:at:)",
+   "LayoutEngineBox.explicitAlignment(_:at:)",
+   "ViewDimensions.subscript.getter",
+   "closure #4 in _ZStackLayout.sizeThatFits(proposal:subviews:cache:)",
+   "specialized Sequence.reduce<A>(_:_:)",
+   "_ZStackLayout.sizeThatFits(proposal:subviews:cache:)",
+   "closure #1 in ViewLayoutEngine.sizeThatFits(_:)",
+   "ViewLayoutEngine.sizeThatFits(_:)",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "LayoutProxy.dimensions(in:)",
+   "_FrameLayout.placement(of:in:)",
+   "UnaryLayoutEngine.childPlacement(at:)",
+   "UnaryLayoutEngine.explicitAlignment(_:at:)",
+   "LayoutEngineBox.explicitAlignment(_:at:)",
+   "ViewDimensions.subscript.getter",
+   "closure #4 in _ZStackLayout.sizeThatFits(proposal:subviews:cache:)",
+   "specialized Sequence.reduce<A>(_:_:)",
+   "_ZStackLayout.sizeThatFits(proposal:subviews:cache:)",
+   "closure #1 in ViewLayoutEngine.sizeThatFits(_:)",
+   "ViewLayoutEngine.sizeThatFits(_:)",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "_FrameLayout.sizeThatFits(in:context:child:)",
+   "UnaryLayoutEngine.sizeThatFits(_:)",
+   "0x19049cd1c",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "_FrameLayout.sizeThatFits(in:context:child:)",
+   "UnaryLayoutEngine.sizeThatFits(_:)",
+   "0x19049cd1c",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "<deduplicated_symbol>",
+   "_SafeAreaRegionsIgnoringLayout.sizeThatFits(in:context:child:)",
+   "UnaryLayoutEngine.sizeThatFits(_:)",
+   "0x19049cd1c",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "_FrameLayout.sizeThatFits(in:context:child:)",
+   "UnaryLayoutEngine.sizeThatFits(_:)",
+   "0x19049cd1c",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "_PaddingLayout.sizeThatFits(in:context:child:)",
+   "protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _PaddingLayout",
+   "UnaryLayoutEngine.sizeThatFits(_:)",
+   "0x19049cd1c",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "_PaddingLayout.sizeThatFits(in:context:child:)",
+   "protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _PaddingLayout",
+   "UnaryLayoutEngine.sizeThatFits(_:)",
+   "0x19049cd1c",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "<deduplicated_symbol>",
+   "_SafeAreaRegionsIgnoringLayout.sizeThatFits(in:context:child:)",
+   "UnaryLayoutEngine.sizeThatFits(_:)",
+   "0x19049cd1c",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "specialized GeometryReaderLayout.placeSubviews(in:proposal:subviews:cache:)",
+   "closure #1 in ViewLayoutEngine.childGeometries(at:origin:)",
+   "ViewLayoutEngine.childGeometries(at:origin:)",
+   "LayoutEngineBox.childGeometries(at:origin:)",
+   "specialized implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)",
+   "AG::Graph::UpdateStack::update()",
+   "AG::Subgraph::update(unsigned int)",
+   "GraphHost.flushTransactions()",
+   "<deduplicated_symbol>",
+   "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)",
+   "ViewGraphRootValueUpdater._updateViewGraph<A>(body:)",
+   "ViewGraphRootValueUpdater.updateGraph<A>(body:)",
+   "closure #1 in closure #1 in _UIHostingView.beginTransaction()",
+   "<deduplicated_symbol>",
+   "specialized static NSRunLoop.flushObservers()",
+   "@objc closure #1 in static NSRunLoop.addObserver(_:)",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__",
+   "__CFRunLoopDoObservers",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [
+   "std::__1::pair<unsigned int*, bool> std::__1::__bitset_partition[abi:fqe220106]<std::__1::_ClassicAlgPolicy, unsigned int*, std::__1::ranges::less>(unsigned int*, unsigned int*, std::__1::ranges::less)",
+   "void std::__1::__introsort<std::__1::_ClassicAlgPolicy, std::__1::ranges::less, unsigned int*, true>(unsigned int*, unsigned int*, std::__1::ranges::less, std::__1::iterator_traits<unsigned int*>::difference_type, bool)",
+   "OTL::GCommon::GetFeatures(OTL::FeatureList*) const",
+   "TOpenTypeMorph::ShapeGlyphs(SyncState&)::$_2::operator()(TFontFeatureSettingList const&, std::__1::vector<std::__1::pair<unsigned short, unsigned short>, std::__1::allocator<std::__1::pair<unsigned short, unsigned short>>>*) const",
+   "TOpenTypeMorph::ShapeGlyphs(SyncState&)",
+   "TShapingEngine::ShapeGlyphs(TRunGlue&, TCharStream const&)",
+   "TTypesetter::FinishEncoding(std::__1::tuple<TLine const*, TCharStream const*, void const* (*)(__CTRun const*, __CFString const*, void*), void*, std::__1::shared_ptr<TBidiLevelsProvider>*, unsigned int, unsigned char, bool, long*> const&, TRunGlue&, signed char*)",
+   "TTypesetterAttrString::Initialize(__CFAttributedString const*, bool)",
+   "TTypesetterAttrString::TTypesetterAttrString(__CFAttributedString const*, __CFDictionary const*, bool)",
+   "CTLineCreateWithAttributedString",
+   "__NSCoreTypesetterCreateBaseLineFromAttributedString",
+   "-[NSCoreTypesetter _stringDrawingCoreTextEngineWithOriginalString:rect:padding:graphicsContext:forceClipping:attributes:stringDrawingOptions:drawingContext:stringDrawingInterface:]",
+   "-[NSCoreTypesetterAccessibility__UIKit__UIFoundation _stringDrawingCoreTextEngineWithOriginalString:rect:padding:graphicsContext:forceClipping:attributes:stringDrawingOptions:drawingContext:stringDrawingInterface:]",
+   "__NSStringDrawingEngine",
+   "__NSScaledTextOversized",
+   "-[NSAttributedString(NSExtendedStringDrawing) boundingRectWithSize:options:context:]",
+   "NSAttributedString.MetricsCache.metrics(requestedSize:layoutMargins:wantsNumberOfLineFragments:context:)",
+   "ResolvedStyledText.StringDrawing.sizeThatFits(_:)",
+   "StyledTextLayoutEngine.sizeThatFits(_:)",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "LayoutProxy.dimensions(in:)",
+   "_FrameLayout.placement(of:in:)",
+   "UnaryLayoutEngine.childPlacement(at:)",
+   "UnaryLayoutEngine.explicitAlignment(_:at:)",
+   "LayoutEngineBox.explicitAlignment(_:at:)",
+   "ViewDimensions.subscript.getter",
+   "StackLayout.UnmanagedImplementation.resize(_:proposal:proxy:)",
+   "StackLayout.UnmanagedImplementation.sizeChildrenGenerallyWithConcreteMajorProposal(in:minorProposalForChild:)",
+   "specialized StackLayout.UnmanagedImplementation.placeChildren1(in:minorProposalForChild:)",
+   "StackLayout.UnmanagedImplementation.placeChildren(in:)",
+   "specialized HVStack.sizeThatFits(proposal:subviews:cache:)",
+   "protocol witness for Layout.sizeThatFits(proposal:subviews:cache:) in conformance _VStackLayout",
+   "<deduplicated_symbol>",
+   "closure #1 in ViewLayoutEngine.sizeThatFits(_:)",
+   "ViewLayoutEngine.sizeThatFits(_:)",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "LayoutProxy.dimensions(in:)",
+   "_FrameLayout.placement(of:in:)",
+   "UnaryLayoutEngine.childPlacement(at:)",
+   "UnaryLayoutEngine.explicitAlignment(_:at:)",
+   "LayoutEngineBox.explicitAlignment(_:at:)",
+   "UnaryLayoutEngine.explicitAlignment(_:at:)",
+   "LayoutEngineBox.explicitAlignment(_:at:)",
+   "ViewDimensions.subscript.getter",
+   "closure #4 in _ZStackLayout.sizeThatFits(proposal:subviews:cache:)",
+   "specialized Sequence.reduce<A>(_:_:)",
+   "_ZStackLayout.sizeThatFits(proposal:subviews:cache:)",
+   "closure #1 in ViewLayoutEngine.sizeThatFits(_:)",
+   "ViewLayoutEngine.sizeThatFits(_:)",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "LayoutProxy.dimensions(in:)",
+   "_FrameLayout.placement(of:in:)",
+   "UnaryLayoutEngine.childPlacement(at:)",
+   "UnaryLayoutEngine.explicitAlignment(_:at:)",
+   "LayoutEngineBox.explicitAlignment(_:at:)",
+   "ViewDimensions.subscript.getter",
+   "closure #4 in _ZStackLayout.sizeThatFits(proposal:subviews:cache:)",
+   "specialized Sequence.reduce<A>(_:_:)",
+   "_ZStackLayout.sizeThatFits(proposal:subviews:cache:)",
+   "closure #1 in ViewLayoutEngine.sizeThatFits(_:)",
+   "ViewLayoutEngine.sizeThatFits(_:)",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "_FrameLayout.sizeThatFits(in:context:child:)",
+   "UnaryLayoutEngine.sizeThatFits(_:)",
+   "0x19049cd1c",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "_FrameLayout.sizeThatFits(in:context:child:)",
+   "UnaryLayoutEngine.sizeThatFits(_:)",
+   "0x19049cd1c",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "<deduplicated_symbol>",
+   "_SafeAreaRegionsIgnoringLayout.sizeThatFits(in:context:child:)",
+   "UnaryLayoutEngine.sizeThatFits(_:)",
+   "0x19049cd1c",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "_FrameLayout.sizeThatFits(in:context:child:)",
+   "UnaryLayoutEngine.sizeThatFits(_:)",
+   "0x19049cd1c",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "_PaddingLayout.sizeThatFits(in:context:child:)",
+   "protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _PaddingLayout",
+   "UnaryLayoutEngine.sizeThatFits(_:)",
+   "0x19049cd1c",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "_PaddingLayout.sizeThatFits(in:context:child:)",
+   "protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _PaddingLayout",
+   "UnaryLayoutEngine.sizeThatFits(_:)",
+   "0x19049cd1c",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "<deduplicated_symbol>",
+   "_SafeAreaRegionsIgnoringLayout.sizeThatFits(in:context:child:)",
+   "UnaryLayoutEngine.sizeThatFits(_:)",
+   "0x19049cd1c",
+   "LayoutEngineBox.sizeThatFits(_:)",
+   "specialized GeometryReaderLayout.placeSubviews(in:proposal:subviews:cache:)",
+   "closure #1 in ViewLayoutEngine.childGeometries(at:origin:)",
+   "ViewLayoutEngine.childGeometries(at:origin:)",
+   "LayoutEngineBox.childGeometries(at:origin:)",
+   "specialized implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)",
+   "AG::Graph::UpdateStack::update()",
+   "AG::Subgraph::update(unsigned int)",
+   "GraphHost.flushTransactions()",
+   "<deduplicated_symbol>",
+   "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)",
+   "ViewGraphRootValueUpdater._updateViewGraph<A>(body:)",
+   "ViewGraphRootValueUpdater.updateGraph<A>(body:)",
+   "closure #1 in closure #1 in _UIHostingView.beginTransaction()",
+   "<deduplicated_symbol>",
+   "specialized static NSRunLoop.flushObservers()",
+   "@objc closure #1 in static NSRunLoop.addObserver(_:)",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__",
+   "__CFRunLoopDoObservers",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [
+   "ApplyVariationsToGlyph(std::__1::span<FPBigEndianScalar<short> const, 18446744073709551615ul>, unsigned int, glyphVariation const*, unsigned long, std::__1::span<short const, 18446744073709551615ul>, unsigned long, std::__1::span<float, 18446744073709551615ul>, std::__1::span<unsigned short const, 18446744073709551615ul>, std::__1::span<float, 18446744073709551615ul>)",
+   "ApplyFeaturesToOutline(fsg_SplineKey*, fnt_ElementType*)",
+   "StretchGlyph(fsg_SplineKey*, fnt_ElementType*, transformState const*, std::__1::unique_ptr<float [], std::__1::default_delete<float []>>*, unsigned char, unsigned char*, unsigned int)",
+   "CreateGlyphOutline(fsg_SplineKey*, unsigned short, unsigned char)",
+   "CreateGlyphElement(fsg_SplineKey*, int, unsigned char, unsigned char)",
+   "CreateScalerGlyphBlock(fsg_SplineKey*, memoryContext*, scalerGlyph const*)",
+   "AssureGlyphBlock(fsg_SplineKey*, memoryContext*, scalerGlyph*)",
+   "TTRenderGlyphs",
+   "TConcreteFontScaler::CopyGlyphPath(unsigned short, CGAffineTransform const*) const",
+   "TFPFont::CopyGlyphPath(unsigned int) const",
+   "TFPFont::CopyGlyphPath(CGAffineTransform const*, unsigned int) const",
+   "FPFontCopyGlyphPath",
+   "CGFontCreateGlyphPath",
+   "CGGlyphBuilder::create_missing_bitmaps(CGGlyphIdentifier const*, unsigned long, CGGlyphBitmap const**)",
+   "CGGlyphBuilderLockBitmaps",
+   "render_glyphs",
+   "draw_glyph_bitmaps",
+   "ripc_DrawGlyphs",
+   "CG::DisplayListExecutor::drawGlyphs(CG::DisplayListEntryGlyphs const*)",
+   "CG::DisplayList::executeEntries(std::__1::__wrap_iter<std::__1::shared_ptr<CG::DisplayListEntry const>*>, std::__1::__wrap_iter<std::__1::shared_ptr<CG::DisplayListEntry const>*>, CGContextDelegate*, CGRenderingState*, CGGStack*, CGRect const*, __CFDictionary const*, bool)",
+   "CGDisplayListDrawInContextDelegate",
+   "-[CALayer _display]",
+   "CA::Layer::layout_and_display_if_needed(CA::Transaction*)",
+   "CA::Context::commit_transaction(CA::Transaction*, double, double*)",
+   "CA::Transaction::commit()",
+   "CA::Transaction::flush()",
+   "CA::Transaction::flush_as_runloop_observer(bool)",
+   "_UIApplicationFlushCATransaction",
+   "__setupUpdateSequence_block_invoke_2",
+   "_UIUpdateSequenceRunNext",
+   "schedulerStepScheduledMainSectionContinue",
+   "UC::DriverCore::continueProcessing()",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+   "__CFRunLoopDoSource0",
+   "__CFRunLoopDoSources0",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [
+   "0x243f4fae9",
+   "RB::SurfacePool::alloc(RB::Device*, int vector[2], MTLPixelFormat, RB::ColorSpace, float, RB::SurfaceUsage, NSString*, RB::OptionSet<RB::IOSurfaceOption, unsigned char>, int vector[2], _CAImageQueue*)",
+   "__38-[RBLayer displayWithBounds:callback:]_block_invoke_2.cold.1",
+   "__38-[RBLayer displayWithBounds:callback:]_block_invoke_2",
+   "RB::DisplayList::RenderState::RootTexture::make_texture()",
+   "RB::DisplayList::RenderState::RootTexture::render(void*, unsigned int)",
+   "RB::DisplayList::RenderState::~RenderState()",
+   "RB::DisplayList::render_many(RB::RenderParams const&, id<MTLTexture> () block_pointer, std::__1::span<RB::DisplayList::Renderable const, 18446744073709551615ul>)",
+   "RB::DisplayList::render(RB::DisplayList::Contents const&, RB::RenderParams const&, id<MTLTexture> () block_pointer, RB::Bounds, float, RB::RenderPass::InitialState, float vector[4], void*)",
+   "__38-[RBLayer displayWithBounds:callback:]_block_invoke.30",
+   "_dispatch_client_callout",
+   "_dispatch_lane_barrier_sync_invoke_and_complete",
+   "-[RBLayer displayWithBounds:callback:]",
+   "-[RBLayer display]",
+   "CA::Layer::layout_and_display_if_needed(CA::Transaction*)",
+   "CA::Context::commit_transaction(CA::Transaction*, double, double*)",
+   "CA::Transaction::commit()",
+   "CA::Transaction::flush()",
+   "CA::Transaction::flush_as_runloop_observer(bool)",
+   "_UIApplicationFlushCATransaction",
+   "__setupUpdateSequence_block_invoke_2",
+   "_UIUpdateSequenceRunNext",
+   "schedulerStepScheduledMainSectionContinue",
+   "UC::DriverCore::continueProcessing()",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+   "__CFRunLoopDoSource0",
+   "__CFRunLoopDoSources0",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [
+   "0x197155f19",
+   "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]",
+   "-[IOGPUMetalCommandQueue submitCommandBuffers:count:]",
+   "-[_MTLCommandQueue _submitAvailableCommandBuffers]",
+   "__40-[_MTLCommandQueue submitCommandBuffer:]_block_invoke",
+   "_dispatch_client_callout",
+   "_dispatch_lane_barrier_sync_invoke_and_complete",
+   "-[_MTLCommandQueue submitCommandBuffer:]",
+   "RB::RenderFrame::~RenderFrame()",
+   "RB::SharedSurfaceGroup::render_updates_device(RB::vector<RB::SharedSurfaceGroup::SurfaceUpdate, 4ul, unsigned int>&)",
+   "RB::SharedSurfaceGroup::render_updates()::$_0::__invoke(void*)",
+   "_dispatch_client_callout",
+   "_dispatch_sync_invoke_and_complete_recurse",
+   "_dispatch_sync_f_slow",
+   "RB::SharedSurfaceGroup::render_updates()",
+   "_dispatch_client_callout",
+   "_dispatch_lane_barrier_sync_invoke_and_complete",
+   "CA::Transaction::run_commit_handlers(CATransactionPhase)",
+   "CA::Context::commit_transaction(CA::Transaction*, double, double*)",
+   "CA::Transaction::commit()",
+   "CA::Transaction::flush()",
+   "CA::Transaction::flush_as_runloop_observer(bool)",
+   "_UIApplicationFlushCATransaction",
+   "__setupUpdateSequence_block_invoke_2",
+   "_UIUpdateSequenceRunNext",
+   "schedulerStepScheduledMainSectionContinue",
+   "UC::DriverCore::continueProcessing()",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+   "__CFRunLoopDoSource0",
+   "__CFRunLoopDoSources0",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [
+   "0x243f4fcd5",
+   "0x243f53227",
+   "0x243f53073",
+   "__CFRunLoopServiceMachPort",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [
+   "-[_UIStatistics setSampleRate:]",
+   "__54+[_UIStatistics(UICommonStatisticsGathering) maxForce]_block_invoke",
+   "_dispatch_client_callout",
+   "_dispatch_once_callout",
+   "+[_UIStatistics(UICommonStatisticsGathering) maxForce]",
+   "-[UITouch _willBeDispatchedAsEnded]",
+   "__dispatchPreprocessedEventFromEventQueue",
+   "updateCycleEntry",
+   "_UIUpdateSequenceRunNext",
+   "schedulerStepScheduledMainSectionContinue",
+   "UC::DriverCore::continueProcessing()",
+   "__CFMachPortPerform",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__",
+   "__CFRunLoopDoSource1",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ],
+  [
+   "-[_UIStatisticsDistribution recordDistributionValue:]",
+   "-[UITouch _willBeDispatchedAsEnded]",
+   "__dispatchPreprocessedEventFromEventQueue",
+   "updateCycleEntry",
+   "_UIUpdateSequenceRunNext",
+   "schedulerStepScheduledMainSectionContinue",
+   "UC::DriverCore::continueProcessing()",
+   "__CFMachPortPerform",
+   "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__",
+   "__CFRunLoopDoSource1",
+   "__CFRunLoopRun",
+   "_CFRunLoopRunSpecificWithOptions",
+   "GSEventRunModal",
+   "UIApplicationMain",
+   "closure #1 in KitRendererCommon(_:)",
+   "runApp<A>(_:)",
+   "static App.main()",
+   "main",
+   "start"
+  ]
+ ],
+ "blocked": [
+  {
+   "start": 6.004063,
+   "end": 6.214853,
+   "state": "Blocked",
+   "stack": 0,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 45.724562,
+   "end": 45.733688,
+   "state": "Blocked",
+   "stack": 1,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 57.385228,
+   "end": 57.496146,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 57.508063,
+   "end": 57.732604,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 57.744228,
+   "end": 58.198646,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 58.214646,
+   "end": 59.113895,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 59.12877,
+   "end": 60.928646,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 60.939521,
+   "end": 63.189978,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 63.204729,
+   "end": 65.453562,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 65.472354,
+   "end": 67.721895,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 67.735395,
+   "end": 69.984395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 69.995437,
+   "end": 72.244521,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 72.256978,
+   "end": 74.506603,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 74.518646,
+   "end": 76.768896,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 76.779521,
+   "end": 79.029312,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 79.04227,
+   "end": 81.28852,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 81.305979,
+   "end": 83.555313,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 83.569978,
+   "end": 85.819687,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 85.827895,
+   "end": 88.080228,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 88.398354,
+   "end": 88.458395,
+   "state": "Blocked",
+   "stack": 3,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 106.290063,
+   "end": 106.297188,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 106.306937,
+   "end": 106.416187,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 113.510146,
+   "end": 113.517271,
+   "state": "Blocked",
+   "stack": 6,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 113.567479,
+   "end": 113.577478,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 113.605896,
+   "end": 113.717979,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 113.741438,
+   "end": 113.964353,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 113.98927,
+   "end": 114.43902,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 114.456312,
+   "end": 115.356062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 115.363478,
+   "end": 117.165478,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 117.228645,
+   "end": 119.477687,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 119.646313,
+   "end": 119.675812,
+   "state": "Blocked",
+   "stack": 7,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 134.403728,
+   "end": 134.410229,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 134.420353,
+   "end": 134.426103,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 134.460062,
+   "end": 134.572187,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 134.579396,
+   "end": 134.803812,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 134.809937,
+   "end": 135.259937,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 135.270688,
+   "end": 136.169645,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 149.24902,
+   "end": 149.361729,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 149.367895,
+   "end": 149.597312,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 149.603645,
+   "end": 150.054853,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 150.061312,
+   "end": 150.961687,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 150.968688,
+   "end": 152.768646,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 167.071687,
+   "end": 167.081937,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 167.091688,
+   "end": 167.098353,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 167.137854,
+   "end": 167.254313,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 167.261353,
+   "end": 167.48677,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 167.492771,
+   "end": 167.942728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 167.948478,
+   "end": 168.852896,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 168.85877,
+   "end": 170.658854,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 178.710896,
+   "end": 178.82202,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 178.831187,
+   "end": 179.05752,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 179.068603,
+   "end": 179.522603,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 179.533854,
+   "end": 180.436478,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 180.472978,
+   "end": 182.272396,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 182.306103,
+   "end": 184.556604,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 184.58952,
+   "end": 186.837854,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 199.816687,
+   "end": 199.92877,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 199.942312,
+   "end": 200.167021,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 200.182478,
+   "end": 200.633895,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 200.645604,
+   "end": 201.54877,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 201.560354,
+   "end": 203.359938,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 216.143979,
+   "end": 216.260562,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 216.267938,
+   "end": 216.493395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 216.499437,
+   "end": 216.949395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 216.955063,
+   "end": 217.861396,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 217.900729,
+   "end": 219.698979,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 228.143896,
+   "end": 228.155687,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 228.16527,
+   "end": 228.171062,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 228.201145,
+   "end": 228.31727,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 228.324478,
+   "end": 228.549395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 228.555103,
+   "end": 229.006978,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 229.040729,
+   "end": 229.938895,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 229.946437,
+   "end": 231.748353,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 231.782437,
+   "end": 234.031103,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 234.038021,
+   "end": 236.288313,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 236.449395,
+   "end": 236.46827,
+   "state": "Blocked",
+   "stack": 7,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 248.788937,
+   "end": 248.796813,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 248.804853,
+   "end": 248.812353,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 248.845103,
+   "end": 248.956479,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 248.968145,
+   "end": 249.19277,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 249.204228,
+   "end": 249.654813,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 249.661103,
+   "end": 250.561187,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 250.575063,
+   "end": 252.178853,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 252.189728,
+   "end": 254.444604,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 254.605978,
+   "end": 254.629187,
+   "state": "Blocked",
+   "stack": 7,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 254.780228,
+   "end": 254.792228,
+   "state": "Blocked",
+   "stack": 8,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 268.629812,
+   "end": 268.639854,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 268.733562,
+   "end": 268.844228,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 268.850353,
+   "end": 269.075103,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 269.113771,
+   "end": 269.564395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 277.543562,
+   "end": 277.657563,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 277.665313,
+   "end": 277.89077,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 277.896853,
+   "end": 278.346978,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 278.353812,
+   "end": 279.255021,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 279.261188,
+   "end": 281.061687,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 281.06877,
+   "end": 283.319103,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 283.325853,
+   "end": 285.576228,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 285.581729,
+   "end": 287.832188,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 288.00652,
+   "end": 288.022021,
+   "state": "Blocked",
+   "stack": 7,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 301.372687,
+   "end": 301.378937,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 301.388146,
+   "end": 301.394271,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 301.428353,
+   "end": 301.542771,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 301.555187,
+   "end": 301.779728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 301.79152,
+   "end": 302.241729,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 302.287229,
+   "end": 303.184396,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 311.208146,
+   "end": 311.320271,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 311.328354,
+   "end": 311.556979,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 311.56402,
+   "end": 312.014728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 312.023729,
+   "end": 312.925563,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 312.963812,
+   "end": 314.761603,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 314.771021,
+   "end": 317.021937,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 317.034687,
+   "end": 319.283687,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 333.356313,
+   "end": 333.37077,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 333.381145,
+   "end": 333.387813,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 333.420104,
+   "end": 333.532521,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 333.539437,
+   "end": 333.765395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 333.771354,
+   "end": 334.221562,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 334.227813,
+   "end": 335.129562,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 335.164228,
+   "end": 336.96352,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 348.820271,
+   "end": 348.932187,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 348.937562,
+   "end": 349.162353,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 349.174603,
+   "end": 349.624437,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 349.631103,
+   "end": 350.532062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 350.538062,
+   "end": 352.33977,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 352.403728,
+   "end": 354.652479,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 368.495813,
+   "end": 368.506145,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 368.517229,
+   "end": 368.522979,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 368.552353,
+   "end": 368.666021,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 368.673437,
+   "end": 368.899312,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 368.944728,
+   "end": 369.39077,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 377.118937,
+   "end": 377.231229,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 377.239687,
+   "end": 377.468937,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 377.475562,
+   "end": 377.929145,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 377.935603,
+   "end": 378.840895,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 378.87602,
+   "end": 380.674854,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 380.680604,
+   "end": 382.932728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 382.96852,
+   "end": 385.219063,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 385.255312,
+   "end": 387.503688,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 401.145895,
+   "end": 401.151353,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 401.15902,
+   "end": 401.167021,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 401.200728,
+   "end": 401.311895,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 401.326895,
+   "end": 401.55552,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 401.567146,
+   "end": 402.01677,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 402.032188,
+   "end": 402.928187,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 415.783478,
+   "end": 415.896604,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 415.904395,
+   "end": 416.129895,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 416.137521,
+   "end": 416.588313,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 416.597478,
+   "end": 417.500062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 417.518271,
+   "end": 419.317645,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 427.908854,
+   "end": 427.915478,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 427.928271,
+   "end": 427.934145,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 427.961728,
+   "end": 428.078438,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 428.086188,
+   "end": 428.312063,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 428.317978,
+   "end": 428.768562,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 428.775063,
+   "end": 429.677478,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 429.710603,
+   "end": 431.509853,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 431.526187,
+   "end": 433.780937,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 433.813729,
+   "end": 436.062603,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 436.239562,
+   "end": 436.25727,
+   "state": "Blocked",
+   "stack": 7,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 436.403062,
+   "end": 436.40602,
+   "state": "Blocked",
+   "stack": 8,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 449.310978,
+   "end": 449.422978,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 449.430812,
+   "end": 449.656146,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 449.662604,
+   "end": 450.116937,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 450.123728,
+   "end": 451.025645,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 451.059771,
+   "end": 452.858812,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 467.113562,
+   "end": 467.229062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 467.235937,
+   "end": 467.46177,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 467.469812,
+   "end": 467.920438,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 467.929646,
+   "end": 468.830312,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 468.86627,
+   "end": 470.668937,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 479.50752,
+   "end": 479.619188,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 479.627478,
+   "end": 479.853728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 479.860437,
+   "end": 480.310812,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 480.316978,
+   "end": 481.219228,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 481.255063,
+   "end": 483.053979,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 483.070687,
+   "end": 485.321353,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 485.415478,
+   "end": 487.66452,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 500.995687,
+   "end": 501.10852,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 501.115978,
+   "end": 501.344979,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 501.352521,
+   "end": 501.802728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 501.808603,
+   "end": 502.708771,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 515.656521,
+   "end": 515.768313,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 515.774978,
+   "end": 516.000062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 516.006396,
+   "end": 516.460938,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 516.467478,
+   "end": 517.372896,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 517.408896,
+   "end": 519.207062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 527.459728,
+   "end": 527.467437,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 527.477188,
+   "end": 527.483103,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 527.515312,
+   "end": 527.627103,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 527.634146,
+   "end": 527.860271,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 527.868395,
+   "end": 528.31902,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 528.327228,
+   "end": 529.229854,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 529.266353,
+   "end": 531.067896,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 531.110062,
+   "end": 533.359478,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 533.398729,
+   "end": 535.542396,
+   "state": "Blocked",
+   "stack": 6,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 535.626229,
+   "end": 537.881312,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 550.612396,
+   "end": 550.725521,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 550.732395,
+   "end": 550.957603,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 550.965062,
+   "end": 551.41627,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 551.422895,
+   "end": 552.326396,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 552.363603,
+   "end": 554.163271,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 578.975978,
+   "end": 579.087478,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 579.099771,
+   "end": 579.324354,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 579.331853,
+   "end": 579.781728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 579.789437,
+   "end": 580.690603,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 580.733271,
+   "end": 582.531395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 582.552229,
+   "end": 584.798603,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 584.821728,
+   "end": 587.07102,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 587.253812,
+   "end": 587.276312,
+   "state": "Blocked",
+   "stack": 7,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 601.841812,
+   "end": 601.848562,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 601.870896,
+   "end": 601.877354,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 601.910728,
+   "end": 602.022478,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 602.030062,
+   "end": 602.254937,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 602.280188,
+   "end": 602.729188,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 616.574562,
+   "end": 616.689479,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 616.696896,
+   "end": 616.921645,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 616.93352,
+   "end": 617.385771,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 617.41352,
+   "end": 618.31352,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 618.322478,
+   "end": 620.125728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 629.58527,
+   "end": 629.591728,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 629.601521,
+   "end": 629.60752,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 629.63877,
+   "end": 629.750812,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 629.763312,
+   "end": 629.988438,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 629.994645,
+   "end": 630.444687,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 630.459437,
+   "end": 631.360354,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 631.367603,
+   "end": 633.167645,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 633.180728,
+   "end": 635.430271,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 635.467437,
+   "end": 637.717478,
+   "state": "Blocked",
+   "stack": 6,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 651.567062,
+   "end": 651.679062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 651.686853,
+   "end": 651.911271,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 651.918021,
+   "end": 652.367771,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 661.08877,
+   "end": 661.107687,
+   "state": "Blocked",
+   "stack": 8,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 662.848562,
+   "end": 662.957438,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 662.971104,
+   "end": 663.195728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 663.24102,
+   "end": 663.688603,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 663.725438,
+   "end": 664.625938,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 664.632687,
+   "end": 666.434396,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 666.446563,
+   "end": 668.696437,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 668.703645,
+   "end": 670.953812,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 685.596228,
+   "end": 685.71277,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 685.767646,
+   "end": 685.990813,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 700.014437,
+   "end": 700.125812,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 700.160229,
+   "end": 700.383562,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 700.395853,
+   "end": 700.847687,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 700.855145,
+   "end": 701.754895,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 701.761479,
+   "end": 703.561478,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 717.985021,
+   "end": 718.100062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 718.112063,
+   "end": 718.336896,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 718.350521,
+   "end": 718.80027,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 718.813396,
+   "end": 719.713395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 729.703895,
+   "end": 729.819103,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 729.835687,
+   "end": 730.055688,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 730.067229,
+   "end": 730.517145,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 730.524688,
+   "end": 731.343145,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 731.355353,
+   "end": 733.158812,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 733.165603,
+   "end": 735.42052,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 735.438063,
+   "end": 737.68327,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 738.135603,
+   "end": 738.15877,
+   "state": "Blocked",
+   "stack": 7,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 738.522937,
+   "end": 738.529937,
+   "state": "Blocked",
+   "stack": 8,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 738.54327,
+   "end": 738.552229,
+   "state": "Blocked",
+   "stack": 8,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 750.615729,
+   "end": 750.728229,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 750.737145,
+   "end": 750.96277,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 750.968895,
+   "end": 751.425353,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 751.462728,
+   "end": 752.360604,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 752.426312,
+   "end": 754.227479,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 767.901687,
+   "end": 767.911562,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 767.922771,
+   "end": 767.929562,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 767.960896,
+   "end": 768.073728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 768.08052,
+   "end": 768.305395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 768.311187,
+   "end": 768.761438,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 768.767145,
+   "end": 769.668978,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 775.960229,
+   "end": 775.966728,
+   "state": "Blocked",
+   "stack": 8,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 777.463062,
+   "end": 777.575354,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 777.583728,
+   "end": 777.812978,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 777.819645,
+   "end": 778.270728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 778.276853,
+   "end": 779.178896,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 779.250062,
+   "end": 781.046395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 781.085437,
+   "end": 783.333395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 783.357938,
+   "end": 785.603728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 785.632396,
+   "end": 787.883978,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 788.139938,
+   "end": 788.144853,
+   "state": "Blocked",
+   "stack": 1,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 788.193563,
+   "end": 788.202562,
+   "state": "Blocked",
+   "stack": 7,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 801.257438,
+   "end": 801.263854,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 801.272603,
+   "end": 801.280479,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 801.312228,
+   "end": 801.427353,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 801.439813,
+   "end": 801.664437,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 801.675812,
+   "end": 802.126812,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 802.136645,
+   "end": 803.041354,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 811.811645,
+   "end": 811.92302,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 811.935438,
+   "end": 812.163646,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 812.170603,
+   "end": 812.621687,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 812.628937,
+   "end": 813.531146,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 813.566353,
+   "end": 815.366978,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 815.404687,
+   "end": 817.656813,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 817.691937,
+   "end": 819.940437,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 828.645604,
+   "end": 828.654479,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 828.665646,
+   "end": 828.673104,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 828.704063,
+   "end": 828.816563,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 828.825437,
+   "end": 829.05077,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 829.056021,
+   "end": 829.506771,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 829.51677,
+   "end": 830.41902,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 830.453103,
+   "end": 832.252354,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 832.258813,
+   "end": 834.514353,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 834.548937,
+   "end": 836.79802,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 849.364853,
+   "end": 849.47777,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 849.484979,
+   "end": 849.714271,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 849.720688,
+   "end": 850.174437,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 850.181228,
+   "end": 851.081771,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 851.089812,
+   "end": 852.889437,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 862.404562,
+   "end": 862.517437,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 862.524312,
+   "end": 862.749437,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 862.756937,
+   "end": 863.208104,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 863.217395,
+   "end": 864.119146,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 864.173437,
+   "end": 865.973937,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 866.008687,
+   "end": 868.259396,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 868.292438,
+   "end": 870.541228,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 870.730812,
+   "end": 870.735313,
+   "state": "Blocked",
+   "stack": 1,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 878.997103,
+   "end": 879.11052,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 879.118353,
+   "end": 879.344103,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 879.35027,
+   "end": 879.804938,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 879.811813,
+   "end": 880.712312,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 880.718021,
+   "end": 882.52052,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 882.556228,
+   "end": 884.810187,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 884.843937,
+   "end": 887.096228,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 901.049353,
+   "end": 901.165145,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 901.172104,
+   "end": 901.397437,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 901.403228,
+   "end": 901.855062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 901.892145,
+   "end": 902.790354,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 911.543228,
+   "end": 911.658604,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 911.66752,
+   "end": 911.892478,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 911.899771,
+   "end": 912.350895,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 912.357395,
+   "end": 913.25927,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 913.29727,
+   "end": 915.097104,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 915.114063,
+   "end": 917.36552,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 917.400187,
+   "end": 919.652146,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 919.821313,
+   "end": 919.831104,
+   "state": "Blocked",
+   "stack": 7,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 928.525603,
+   "end": 928.533812,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 928.543729,
+   "end": 928.552271,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 928.584228,
+   "end": 928.696145,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 928.702603,
+   "end": 928.928062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 928.936312,
+   "end": 929.386978,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 929.392229,
+   "end": 930.29527,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 930.407603,
+   "end": 932.207062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 932.214395,
+   "end": 934.467021,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 934.503145,
+   "end": 936.752728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 949.599187,
+   "end": 949.715646,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 949.722228,
+   "end": 949.948062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 949.953812,
+   "end": 950.407479,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 950.413937,
+   "end": 951.316437,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 951.353395,
+   "end": 953.159187,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 967.033604,
+   "end": 967.043063,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 967.056688,
+   "end": 967.063937,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 967.092979,
+   "end": 967.21077,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 967.217228,
+   "end": 967.44277,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 967.448478,
+   "end": 967.90227,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 967.908687,
+   "end": 968.739812,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 968.765145,
+   "end": 970.564603,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 978.525978,
+   "end": 978.638103,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 978.650771,
+   "end": 978.878313,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 978.885312,
+   "end": 979.339687,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 979.346603,
+   "end": 980.248229,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 980.284145,
+   "end": 982.083312,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 982.102437,
+   "end": 984.356812,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 984.391854,
+   "end": 986.642646,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1000.252937,
+   "end": 1000.365937,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1000.374145,
+   "end": 1000.599187,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1000.606687,
+   "end": 1001.060937,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1001.06777,
+   "end": 1001.969729,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1002.005688,
+   "end": 1003.804313,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1012.295312,
+   "end": 1012.408521,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1012.418312,
+   "end": 1012.646271,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1012.653062,
+   "end": 1013.104062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1013.10952,
+   "end": 1014.010146,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1014.048978,
+   "end": 1015.849895,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1015.866729,
+   "end": 1018.121188,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1018.155563,
+   "end": 1020.403645,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1021.361145,
+   "end": 1021.794228,
+   "state": "Blocked",
+   "stack": 9,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1021.922188,
+   "end": 1022.141978,
+   "state": "Blocked",
+   "stack": 10,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1031.529895,
+   "end": 1035.325021,
+   "state": "Blocked",
+   "stack": 6,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1035.353603,
+   "end": 1036.633813,
+   "state": "Blocked",
+   "stack": 11,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1049.755103,
+   "end": 1049.867062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1049.87452,
+   "end": 1050.100104,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1050.106145,
+   "end": 1050.556062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1050.561729,
+   "end": 1051.464353,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1051.553478,
+   "end": 1053.349603,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1068.374437,
+   "end": 1068.382396,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1068.393062,
+   "end": 1068.399603,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1068.434978,
+   "end": 1068.544228,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1068.549521,
+   "end": 1068.775145,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1068.781603,
+   "end": 1069.231395,
+   "state": "Blocked",
+   "stack": 6,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1078.060145,
+   "end": 1078.170729,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1078.17702,
+   "end": 1078.401853,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1078.413728,
+   "end": 1078.863396,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1078.871521,
+   "end": 1079.769853,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1079.777645,
+   "end": 1081.577937,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1081.586353,
+   "end": 1083.836353,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1083.850771,
+   "end": 1086.100188,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1086.278521,
+   "end": 1086.293771,
+   "state": "Blocked",
+   "stack": 7,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1102.614895,
+   "end": 1106.287604,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1129.835978,
+   "end": 1129.84327,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1129.850978,
+   "end": 1129.859062,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1129.889437,
+   "end": 1130.001728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1130.056646,
+   "end": 1130.279687,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1130.355896,
+   "end": 1130.805103,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1130.856229,
+   "end": 1131.756478,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1131.763645,
+   "end": 1133.563187,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1133.574853,
+   "end": 1135.824853,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1135.864145,
+   "end": 1135.883729,
+   "state": "Blocked",
+   "stack": 12,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1150.471771,
+   "end": 1150.586896,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1150.600146,
+   "end": 1150.825603,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1150.831978,
+   "end": 1151.281896,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1151.294438,
+   "end": 1152.194188,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1152.201937,
+   "end": 1154.001979,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1170.062396,
+   "end": 1172.835603,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1180.525853,
+   "end": 1180.637645,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1180.645478,
+   "end": 1180.869978,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1180.882687,
+   "end": 1181.292187,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1181.297854,
+   "end": 1182.19802,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1182.209937,
+   "end": 1184.009645,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1184.024688,
+   "end": 1186.274562,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1202.443188,
+   "end": 1206.08102,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1213.817479,
+   "end": 1213.929853,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1213.938187,
+   "end": 1214.164354,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1214.173645,
+   "end": 1214.624103,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1214.643062,
+   "end": 1215.542812,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1215.549687,
+   "end": 1217.351228,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1217.366063,
+   "end": 1219.616645,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1228.155896,
+   "end": 1228.163812,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1228.17577,
+   "end": 1228.181604,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1228.209937,
+   "end": 1228.32627,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1228.333395,
+   "end": 1228.558729,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1228.56427,
+   "end": 1229.014728,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1229.020562,
+   "end": 1229.925062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1229.931395,
+   "end": 1231.731478,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1231.750062,
+   "end": 1234.000563,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1234.013854,
+   "end": 1236.263479,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1248.955603,
+   "end": 1249.068395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1249.077187,
+   "end": 1249.303187,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1249.310978,
+   "end": 1249.764938,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1249.771562,
+   "end": 1250.673687,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1250.71077,
+   "end": 1252.508978,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1264.581895,
+   "end": 1264.596645,
+   "state": "Blocked",
+   "stack": 8,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1266.242895,
+   "end": 1266.35502,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1266.364603,
+   "end": 1266.589395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1266.595063,
+   "end": 1267.048937,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1267.055812,
+   "end": 1267.957645,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1267.992645,
+   "end": 1269.790688,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1277.878646,
+   "end": 1277.990853,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1278.000604,
+   "end": 1278.225438,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1278.231395,
+   "end": 1278.681688,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1278.688146,
+   "end": 1279.588645,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1279.706603,
+   "end": 1281.507354,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1281.521688,
+   "end": 1283.773645,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1283.813438,
+   "end": 1286.061895,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1286.279937,
+   "end": 1286.304353,
+   "state": "Blocked",
+   "stack": 7,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1286.420353,
+   "end": 1286.438813,
+   "state": "Blocked",
+   "stack": 13,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1286.553478,
+   "end": 1286.559688,
+   "state": "Blocked",
+   "stack": 8,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1299.427728,
+   "end": 1299.436729,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1299.446395,
+   "end": 1299.453228,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1299.478188,
+   "end": 1299.591271,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1299.599479,
+   "end": 1299.82577,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1299.833687,
+   "end": 1300.284353,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1300.293312,
+   "end": 1301.195145,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1301.228563,
+   "end": 1303.030395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1303.208728,
+   "end": 1303.253228,
+   "state": "Blocked",
+   "stack": 7,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1303.382312,
+   "end": 1303.38627,
+   "state": "Blocked",
+   "stack": 8,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1315.755853,
+   "end": 1315.868228,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1315.87452,
+   "end": 1316.100228,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1316.108353,
+   "end": 1316.559145,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1316.565353,
+   "end": 1317.466895,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1317.50102,
+   "end": 1319.302978,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1328.078103,
+   "end": 1328.085812,
+   "state": "Blocked",
+   "stack": 4,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1328.095103,
+   "end": 1328.101146,
+   "state": "Blocked",
+   "stack": 5,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1328.13252,
+   "end": 1328.247978,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1328.254979,
+   "end": 1328.480062,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1328.485646,
+   "end": 1328.939562,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1328.94602,
+   "end": 1329.845895,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1329.875437,
+   "end": 1331.67302,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1331.712229,
+   "end": 1333.961938,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1333.998395,
+   "end": 1336.249478,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1343.734478,
+   "end": 1343.84727,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1343.855938,
+   "end": 1344.081895,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1344.089437,
+   "end": 1344.540187,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1344.546645,
+   "end": 1345.448395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1345.482896,
+   "end": 1347.281645,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1347.293312,
+   "end": 1349.547645,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1349.58202,
+   "end": 1351.835312,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1351.869146,
+   "end": 1354.121395,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1363.222687,
+   "end": 1363.334563,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1363.341103,
+   "end": 1363.565771,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1363.571979,
+   "end": 1364.023187,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1364.029521,
+   "end": 1364.930688,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1364.967354,
+   "end": 1366.770145,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1366.80552,
+   "end": 1369.053896,
+   "state": "Blocked",
+   "stack": 2,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": true
+  },
+  {
+   "start": 1369.609562,
+   "end": 1372.72627,
+   "state": "Blocked",
+   "stack": 14,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1372.84477,
+   "end": 1379.605145,
+   "state": "Blocked",
+   "stack": 14,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1379.663187,
+   "end": 1381.309312,
+   "state": "Blocked",
+   "stack": 14,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1381.497312,
+   "end": 1388.565813,
+   "state": "Blocked",
+   "stack": 14,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1388.70927,
+   "end": 1389.456645,
+   "state": "Blocked",
+   "stack": 14,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1389.497353,
+   "end": 1397.754103,
+   "state": "Blocked",
+   "stack": 14,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1397.861646,
+   "end": 1397.951437,
+   "state": "Blocked",
+   "stack": 14,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1398.059688,
+   "end": 1398.150063,
+   "state": "Blocked",
+   "stack": 14,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1398.178313,
+   "end": 1406.171521,
+   "state": "Blocked",
+   "stack": 14,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1406.208854,
+   "end": 1414.688396,
+   "state": "Blocked",
+   "stack": 14,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1414.790979,
+   "end": 1415.411938,
+   "state": "Blocked",
+   "stack": 14,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1415.541438,
+   "end": 1415.799353,
+   "state": "Blocked",
+   "stack": 15,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  },
+  {
+   "start": 1415.839728,
+   "end": 1416.124145,
+   "state": "Blocked",
+   "stack": 16,
+   "switch": true,
+   "wake": null,
+   "resume": true,
+   "imageQueue": false
+  }
+ ]
+}

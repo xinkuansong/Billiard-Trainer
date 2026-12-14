@@ -1,0 +1,102 @@
+        let qualityFlags=ProcessInfo.processInfo.arguments.filter{$0.hasPrefix("-r21quality")}
+        guard qualityFlags.count==1, qualityFlags[0].hasPrefix("-r21quality="), Surface69.arm=="A",
+              permitted65(), daily.phase == .playing, let camera = model.scene.cameraNode,
+              v.window?.screen.maximumFramesPerSecond==60, v.antialiasingMode == .multisampling4X,
+              layer.drawableSize==CGSize(width:1640,height:2360) else { save("host rejected");return }
+        let mode=String(qualityFlags[0].dropFirst("-r21quality=".count))
+        meta["mode"]=mode
+        let expected:[String:[UInt64]] = mode=="sparse" ? __SPARSE__ : __FULL__
+        func board73()->[String:[UInt64]] {
+            model.currentSnapshot().onTable.mapValues { [$0.x.bitPattern,$0.y.bitPattern] }
+        }
+        func stable73()->Bool {
+            permitted65() && daily.phase == .playing && daily.shotCount==0 && model.velocity==2 &&
+            model.cameraMode == .perspective3D && v.scene === model.scene && v.pointOfView === camera &&
+            model.scene.cameraRig === rig && !model.isComputing && !model.isPlaying && !model.shotControlsBusy &&
+            !model.cameraTransitionBusy && !model.isBreakMode && model.aimMode == .free &&
+            model.scene.tablePreferences?.enabled(.closeup) != true && !v.isPlaying &&
+            model.scene.allBallNodes.count==16 && liveKeys64()==expected.keys.sorted() && board73()==expected
+        }
+        sample65("beforeSelection")
+        guard ["low","third","sparse"].contains(mode), stable73(),
+              daily.legalTargetKeys(tableKeys:Set(model.onTableKeys)).contains("_1"),
+              model.selectTarget(key:"_1") else {save("layout or target");return}
+        await settle(model)
+        if mode=="low" && rig.playerView != .firstPerson {
+            guard model.requestPlayerView(.firstPerson) else {save("low unavailable");return}
+        } else if mode != "low" && rig.playerView != .thirdPerson {
+            guard model.requestPlayerView(.thirdPerson,resetThirdPerson:rig.p01AnchoredTransitions)
+            else {save("third unavailable");return}
+        }
+        await settle(model)
+        await pause(1200)
+        sample65("ready")
+        guard stable73(),model.isFeasible,daily.canStartShot(),model.selectedTargetKey=="_1",
+              rig.playerView == (mode=="low" ? .firstPerson : .thirdPerson),
+              surface69(model.scene,"start69") else { save("not ready");return }
+        let before=settled55(model)
+        meta["solved"]=before
+        meta["eye"]=vector(camera.presentation.worldPosition)
+        meta["surfY"]=model.scene.surfaceY
+        meta["buttonStart"]=button71
+        guard before["complete"] as? Bool == true,before["current"] as? Bool == true,
+              button71==false else {save("unresolved before");return}
+        save("quality prepared")
+        do {
+            try await quality21(model,v,mode:mode)
+            sample65("restored")
+            guard stable73(),daily.canStartShot(),button71==false,model.selectedTargetKey=="_1",
+                  surface69(model.scene,"final69") else {save("restore drift");return}
+            let after=settled55(model)
+            meta["next"]=after
+            meta["buttonEnd"]=button71
+            let a=try JSONSerialization.data(withJSONObject:before,options:.sortedKeys)
+            let b=try JSONSerialization.data(withJSONObject:after,options:.sortedKeys)
+            guard a==b else {save("solved drift");return}
+            if mode == "third" {
+                func identity(_ obj:AnyObject?) -> String {
+                    guard let obj else {return "nil"}
+                    return String(describing:ObjectIdentifier(obj))
+                }
+                func record(_ key:String) {
+                    let table=model.scene.tableNode
+                    var cloth=[SCNMaterial]()
+                    table?.enumerateChildNodes { node,_ in
+                        for x in node.geometry?.materials ?? [] where x.name=="TaiNi" && !cloth.contains(where:{$0===x}) {
+                            cloth.append(x)
+                        }
+                    }
+                    let mat=cloth.first
+                    let current=model.scene.closeupViewport
+                    meta[key]=["viewport":identity(current),"scene":identity(model.scene),"table":identity(table),
+                         "reflection":identity(model.scene.roomReflectionProbe),"camera":identity(model.scene.cameraNode),
+                         "material":identity(mat),"count":cloth.count,"mode":String(describing:model.cameraMode),
+                         "surface":Surface69.sha(mat?.shaderModifiers?[.surface] ?? ""),
+                         "origin":mat.map{Origin21.matches($0,model.scene)} ?? false,
+                         "attached":current?.window != nil,"board":board73()] as [String:Any]
+                }
+                record("beforeToggle")
+                toggle()
+                await settle(model)
+                record("in2D")
+                guard safety71(), model.cameraMode == .topDown2D || model.cameraMode == .topDown2DRotated,
+                      model.scene.closeupViewport?.window != nil,board73()==expected,
+                      !model.isPlaying,!model.shotControlsBusy else {save("2D not ready");return}
+                toggle()
+                await settle(model)
+                await pause(1200)
+                record("back3D")
+                guard safety71(),model.cameraMode == .perspective3D,model.scene.closeupViewport?.window != nil,
+                      model.scene.cameraNode != nil,!model.isPlaying,!model.isComputing,!model.cameraTransitionBusy,
+                      !model.shotControlsBusy,board73()==expected,surface69(model.scene,"afterToggle") else {
+                    save("3D return failed");return
+                }
+                sample65("roundTrip")
+                meta["returned"]=settled55(model)
+            }
+            save("quality captured")
+        } catch {
+            sample65("interrupted")
+            _=surface69(model.scene,"failureSurface")
+            save("quality failed "+error.localizedDescription)
+        }

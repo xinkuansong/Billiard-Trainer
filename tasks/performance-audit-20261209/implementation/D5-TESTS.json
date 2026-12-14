@@ -1,0 +1,135 @@
+{
+  "batch": "D5",
+  "status": "implemented_pending_build_and_tests",
+  "baseline": "c9a35029451b7648a63532272dfed29173fceeea",
+  "worktree": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d05",
+  "scheme": "CuePhys",
+  "new_logic_selectors": [
+    "CuePhysTests/CustomFormationSyncTests/testMembershipWorkCountsAndPersistenceAreEquivalentAtScale",
+    "CuePhysTests/CustomFormationSyncTests/testValidatorErrorsMatchLinearReferenceAndPreserveOriginalBytes",
+    "CuePhysTests/CustomFormationSyncTests/testLegacyBackupAndPendingArchiveRemainEquivalentWithObservedIOCounts"
+  ],
+  "existing_logic_selectors": [
+    "CuePhysTests/CustomFormationSyncTests/testV1MigrationBacksUpAndPreservesIdentityAndDrawing",
+    "CuePhysTests/CustomFormationSyncTests/testTwoLibraryInstancesDoNotOverwriteEachOther",
+    "CuePhysTests/CustomFormationSyncTests/testNewEditDuringUploadKeepsPendingGenerationAndImmutableRetry",
+    "CuePhysTests/CustomFormationSyncTests/testDeleteDuringUnknownCreateReceiptSurvivesRestart",
+    "CuePhysTests/CustomFormationSyncTests/testConflictPreservesOneCopyAndRetryDoesNotDuplicate",
+    "CuePhysTests/CustomFormationSyncTests/testRemoteDeleteWithEditsCreatesCopyAndOldIDStaysDeleted",
+    "CuePhysTests/CustomFormationSyncTests/testStaleDeleteRestoresRemoteUpdateForExplicitDecision",
+    "CuePhysTests/CustomFormationSyncTests/testOpenEditorDoesNotOverwriteBackgroundUpdate",
+    "CuePhysTests/CustomFormationSyncTests/testInvalidPageDoesNotAdvanceCursorOrPartiallyApply",
+    "CuePhysTests/CustomFormationSyncTests/testGuestTransferIsIdempotentAndKeepsConflictingAccountContent",
+    "CuePhysTests/CustomFormationSyncTests/testInterruptedGuestTransferKeepsLaterGuestEdit",
+    "CuePhysTests/CustomFormationSyncTests/testMissingSyncMetadataCannotSilentlyLoseAnUpload",
+    "CuePhysTests/CustomFormationSyncTests/testWriteFailurePreservesOriginalArchive",
+    "CuePhysTests/CustomFormationSyncTests/testConsentOrOwnerChangeDuringResponseDoesNotAcknowledge",
+    "CuePhysTests/CustomFormationSyncTests/testNetworkFailureRetainsOperationAndRetryAcknowledgesIt",
+    "CuePhysTests/CustomFormationSyncTests/testLegacyOversizeDoesNotBlockOtherTemplatesUpload",
+    "CuePhysTests/CustomFormationSyncTests/testDisabledSyncMakesNoNetworkCalls",
+    "CuePhysTests/CustomFormationTests/testOwnerIsolationAndInvalidSavePreserveExistingTemplate",
+    "CuePhysTests/CustomFormationTests/testCorruptArchiveIsNotOverwritten",
+    "CuePhysTests/CustomFormationTests/testRejectsDuplicateIdentityMissingCueAndInvalidCoordinates",
+    "CuePhysTests/CustomFormationTests/testLegacyOversizeTemplateIsPreservedButCannotBeSavedAsNew"
+  ],
+  "expected_logic_count": 24,
+  "executed_count": 0,
+  "source_files": [
+    {
+      "path": "CuePhys/Data/Services/CustomFormationStore.swift",
+      "sha256": "32ee574833f8085abcdf7e48cd90e0e6791c9a8f42683d9fee00b95397aecc5e"
+    },
+    {
+      "path": "CuePhysTests/CustomFormationSyncTests.swift",
+      "sha256": "f873401d9fd1bf92be79bff07681b4394d8c2d77ba6746a846bf2051f65dfa34"
+    }
+  ],
+  "attachments": [
+    {
+      "name": "D5-membership-scale-observed-counts",
+      "uti": "public.json",
+      "status": "created_only_when_test_runs"
+    },
+    {
+      "name": "D5-validator-errors-observed-counts",
+      "uti": "public.json",
+      "status": "created_only_when_test_runs"
+    },
+    {
+      "name": "D5-legacy-observed-counts",
+      "uti": "public.json",
+      "status": "created_only_when_test_runs"
+    }
+  ],
+  "actual_probe_events": {
+    "load": "repository.load calls including absent-file return",
+    "read": "Data(contentsOf: archive URL) attempts",
+    "save": "repository.save calls, including validation failures",
+    "write": "atomic archive write attempts after successful encode",
+    "backupWrite": "v1 backup atomic-write attempts",
+    "validate": "actual validator invocations",
+    "idInput": "actual ID mapping inputs for pre-existing Set",
+    "linearComparison": "actual UUID comparison in original contains closure",
+    "setQuery": "actual membership queries on reused Set",
+    "notify": "formationStoreChanged post boundary"
+  },
+  "probe_contract": {
+    "configuration": "DEBUG and not CUE_SCRATCH_QUIET",
+    "namespace": "UUID owned by this test; no profiler reset",
+    "unit": "calls, comparisons, queries; never ms",
+    "baseline": "same real validator/IO path, original linear membership selected in DEBUG; not old-binary performance result"
+  },
+  "scale_fixture_cases": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      100,
+      150
+    ]
+  ],
+  "scale_example_pending_assertions": {
+    "T": 100,
+    "M": 150,
+    "validate": 4,
+    "load": 2,
+    "read": 2,
+    "save": 2,
+    "write": 2,
+    "notify": 1,
+    "backupWrite": 0,
+    "idInput": 400,
+    "linearComparison": 40200,
+    "setQuery": 600
+  },
+  "matrix_invalid_cases": 14,
+  "side_effects": [
+    "unique test temporary directory via existing setUp/tearDown",
+    "real temporary archive read/write/atomic rename and v1 backup",
+    "formationStoreChanged notification remains",
+    "existing library regression may post formationNeedsSync: isolated B00 host contract required",
+    "all existing service tests use FormationBackendStub; no network fixture"
+  ],
+  "excluded": [
+    "CustomFormationSyncIntegrationTests",
+    "no-op writes optimization",
+    "schema/format/cursor/ack/receipt/owner change",
+    "real account/database/network",
+    "device or simulator execution by this agent"
+  ],
+  "remaining": [
+    "centralized build and actual 24-method xcresult",
+    "export three JSON observed-count attachments",
+    "G4 Release timing/memory without per-comparison probe lock overhead",
+    "G5 device validation later"
+  ]
+}

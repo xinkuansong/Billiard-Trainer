@@ -1,0 +1,163 @@
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -90,7 +90,28 @@
+     }
+     @Published var selectedPocketIndex: Int = -1 { didSet { updatePocketHighlights() } }
+     /// v23 W3：近区 ∧ 正在改瞄准时非 nil → 显示瞄准特写（自由模式）。
+-    @Published private(set) var closeupSnapshot: AimCloseupSnapshot?
++    @Published private var controlSnapshot45: AimCloseupSnapshot?
++    private var isolatedSnapshot45: AimCloseupSnapshot? {
++        willSet {
++            guard !(scene.tablePreferencePage == .dailyClearance && cameraMode == .perspective3D && scene.tablePreferences?.enabled(.closeup) == false) else { return }
++            objectWillChange.send()
++        }
++    }
++    private(set) var closeupSnapshot: AimCloseupSnapshot? {
++        get { Draw45.isolated ? isolatedSnapshot45 : controlSnapshot45 }
++        set {
++            let marker=Mark36()
++            let previous=closeupSnapshot
++            let off = scene.tablePreferencePage == .dailyClearance && cameraMode == .perspective3D && scene.tablePreferences?.enabled(.closeup) == false
++            if Draw45.isolated { isolatedSnapshot45 = newValue }
++            else { controlSnapshot45 = newValue }
++            if marker.started > 0 {
++                LampMotion.shared.log(["k":"write45","t":marker.started,"end":CACurrentMediaTime(),
++                    "off":off,"stored":closeupSnapshot == newValue,"changed":previous != newValue,
++                    "present":newValue != nil,"path":newValue?.cueSolidPath.count ?? -1])
++            }
++        }
++    }
+ 
+     /// 球库展示序（#1/#2）：在库球按固定顺序（母球、1…15）排列；
+     /// 球上桌即从中消失、后续球补位（向上/向左流动），回库时按号序插回。
+--- a/CuePhys/Features/PositionPlay/Views/DailyTemplateHeader.swift
++++ b/CuePhys/Features/PositionPlay/Views/DailyTemplateHeader.swift
+@@ -24,6 +24,7 @@
+     @ViewBuilder var paletteMarker: () -> Marker
+ 
+     var body: some View {
++        let _ = Draw45.note("header")
+         let scrollingFallback = keepsPaletteVisible && !plan.fits
+         let visiblePalette = showsPalette && (plan.fits || scrollingFallback)
+         let paletteWidth = scrollingFallback ? max(44, min(plan.targetWidth, size.width - 2 * max(4, safe))) : plan.targetWidth
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -328,6 +328,8 @@
+     }
+ 
+     var body: some View {
++        let _ = Draw45.note("page")
++        let _ = Draw45.state(vm,"page")
+         Group {
+             if isMultiBall {
+                 ProAccessGate(requiresPremium: !vm.isPlaying && !vm.shotControlsBusy && multiBallController.configuration.freePractice) { coreBody }
+@@ -438,6 +440,7 @@
+ 
+     private var tablePageBody: some View {
+         GeometryReader { geo in
++            let _ = Draw45.note("geometry")
+             if usesCoreTemplate {
+                 // iPadOS may retain the floating host's SwiftUI insets after maximizing.
+                 // Account only for the part of the live window safe area not already consumed.
+--- a/CuePhys/Core/Components/BTAimCloseupHUD.swift
++++ b/CuePhys/Core/Components/BTAimCloseupHUD.swift
+@@ -76,6 +76,7 @@
+                 )
+ 
+             Canvas { ctx, size in
++                Draw45.note("loupeCanvas")
+                 if snapshot.showsTargetBall, let radius = snapshot.targetReferenceRadius {
+                     let center = map(snapshot.focus, in: size, scale: scale)
+                     let r = radius * scale
+@@ -267,6 +268,7 @@
+ 
+     var body: some View {
+         let _ = projectionObserver.revision
++        let _ = Draw45.overlay(closeupEnabled,isVisible,snapshot != nil)
+         updatedContent
+         .onAppear {
+             projectionObserver.connect(scene: scene, active: projectionObservation.active,
+@@ -325,6 +327,7 @@
+         if AimCloseupWorkCounts.enabled { AimCloseupWorkCounts.projections += 1 }
+         #endif
+         let current = snapshot.applyingSceneGuides(from: scene, includesIdealLine: includesSceneIdealLine)
++        Draw45.note("project")
+         return current.projected(in: view, surfaceY: scene.surfaceY, destinationRect: protectsDailySight
+             ? DailyCloseupProjection.destinationRect(in: view, frameInWindow: frameInWindow) : nil)
+     }
+@@ -366,6 +369,7 @@
+     }
+     private func dailyPlacement(_ projected: AimCloseupSnapshot) -> AimCloseupPlacement.ProtectedPlacement? {
+         guard let snapshot, let scene, let view = scene.closeupViewport else { return nil }
++        Draw45.note("placement")
+         #if DEBUG
+         if AimCloseupWorkCounts.enabled { AimCloseupWorkCounts.placements += 1 }
+         #endif
+@@ -465,3 +469,40 @@
+         cloth == clothColor && room == roomStyle ? image : nil
+     }
+ }
++import Combine
++
++enum Draw45 {
++    static let isolated = ProcessInfo.processInfo.arguments.contains("-w45Hidden")
++    @MainActor static var observers = Set<AnyCancellable>()
++    @MainActor static func listen(_ vm: PositionPlayViewModel) {
++        vm.objectWillChange.sink { _ in note("publish") }.store(in:&observers)
++        vm.$freeAimDir.dropFirst().sink { _ in note("aim") }.store(in:&observers)
++        vm.$isComputing.dropFirst().sink { v in note(v ? "busy" : "ready") }.store(in:&observers)
++        vm.$isFeasible.dropFirst().sink { v in note(v ? "valid" : "invalid") }.store(in:&observers)
++    }
++    static func note(_ name:String){
++        let m=Mark36()
++        guard m.started>0 else{return}
++        LampMotion.shared.log(["k":"ui44","name":name,"t":m.started,"main":Thread.isMainThread])
++    }
++    @MainActor static func state(_ vm:PositionPlayViewModel,_ kind:String) {
++        let s=vm.scene
++        let m=Mark36()
++        guard m.started>0 else{return}
++        LampMotion.shared.log(["k":"state45","t":m.started,"where":kind,
++            "daily":s.tablePreferencePage == .dailyClearance, "view3D":vm.cameraMode == .perspective3D,
++            "configured":s.tablePreferences != nil, "enabled":s.tablePreferences?.enabled(.closeup) ?? UserPreferences.shared.showAimCloseup,
++            "observers":s.closeupRenderUpdates.observerCount,"assist":vm.showsShotAssists,
++            "present":vm.closeupSnapshot != nil,"solid":vm.closeupSnapshot?.cueSolidPath.count ?? -1,
++            "dashed":vm.closeupSnapshot?.cueDashedPath.count ?? -1,"hasGhost":vm.closeupSnapshot?.ghost != nil])
++    }
++    @MainActor static func overlay(_ enabled:Bool,_ visible:Bool,_ present:Bool) {
++        let m=Mark36()
++        guard m.started>0 else{return}
++        LampMotion.shared.log(["k":"hud45","t":m.started,"enabled":enabled,"visible":visible,"present":present])
++    }
++    @MainActor static func done() {
++        observers.removeAll()
++        LampMotion.shared.write("probe45",["isolated":isolated])
++    }
++}
+--- a/LampMotion.swift
++++ b/LampMotion.swift
+@@ -320,6 +320,8 @@
+         }
+         loop36=obs
+         CFRunLoopAddObserver(CFRunLoopGetMain(),obs,.commonModes)
++        Draw45.listen(vm)
++        Draw45.state(vm,"ready")
+         model41=vm
+         log(["k":"armed41","t":CACurrentMediaTime()])
+     }
+@@ -357,6 +359,7 @@
+         DispatchQueue.main.asyncAfter(deadline:.now()+1.15) {
+             self.state(vm,"after",0)
+             self.finish("complete")
++            Draw45.done()
+         }
+     }
+     static let shared = LampMotion()
+@@ -477,6 +480,7 @@
+         schedule36(vm,n)
+     }
+     @MainActor private func state(_ vm:PositionPlayViewModel,_ name:String,_ n:Int) {
++        Draw45.state(vm,name)
+         let s=vm.scene
+         func attached(_ node:SCNNode) -> Bool {
+             var z:SCNNode?=node

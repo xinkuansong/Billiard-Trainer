@@ -1,0 +1,487 @@
+{
+ "awakePose": [
+  3194313300,
+  811352419,
+  1064926981,
+  0,
+  3160385762,
+  1065351571,
+  3142425140,
+  0,
+  3212409025,
+  3160767860,
+  3194311824,
+  0,
+  3220853878,
+  1064563161,
+  3203096190,
+  1065353216
+ ],
+ "changedPose": [
+  3194313300,
+  811352419,
+  1064926981,
+  0,
+  3160385762,
+  1065351571,
+  3142425140,
+  0,
+  3212409025,
+  3160767860,
+  3194311824,
+  0,
+  3220853878,
+  1064563161,
+  3203096190,
+  1065353216
+ ],
+ "control": false,
+ "counts": {
+  "loupe": {
+   "draws": 13,
+   "filtered": 0,
+   "forwarded": 114,
+   "intents": 6,
+   "pages": 13,
+   "published": 114,
+   "visible": 16
+  },
+  "release": {
+   "draws": 15,
+   "filtered": 57,
+   "forwarded": 81,
+   "intents": 7,
+   "pages": 15,
+   "published": 138,
+   "visible": 0
+  }
+ },
+ "defaults": {
+  "color": 81,
+  "depth": 252,
+  "jitter": false,
+  "reverse": true,
+  "stencil": 0,
+  "temporal": false
+ },
+ "dimensions": [
+  1180,
+  820,
+  2
+ ],
+ "direct": {
+  "color": 0,
+  "depth": 252,
+  "jitter": false,
+  "reverse": true,
+  "stencil": 0,
+  "temporal": false
+ },
+ "effects": [
+  1,
+  0,
+  0
+ ],
+ "explicitFrames": 30,
+ "foreground": true,
+ "hasSnapshot": true,
+ "hideFrames": 1,
+ "hits": {
+  "1547": [
+   [
+    "leather_original",
+    "pocketMarker_3",
+    "-",
+    "Leather",
+    "1045"
+   ],
+   [
+    "Cube",
+    "perimeter",
+    "Cube",
+    "Room_tournament_perimeter_baked",
+    "7840"
+   ],
+   [
+    "Cube",
+    "perimeter",
+    "Cube",
+    "Room_tournament_perimeter_baked",
+    "7838"
+   ]
+  ],
+  "1563": [
+   [
+    "leather_original",
+    "pocketMarker_3",
+    "-",
+    "Leather",
+    "1031"
+   ],
+   [
+    "Cube",
+    "perimeter",
+    "Cube",
+    "Room_tournament_perimeter_baked",
+    "7840"
+   ],
+   [
+    "Cube",
+    "perimeter",
+    "Cube",
+    "Room_tournament_perimeter_baked",
+    "7838"
+   ]
+  ],
+  "2197": [
+   [
+    "Plane_001",
+    "TaiQiuZhuo",
+    "-",
+    "TaiNi",
+    "7368"
+   ],
+   [
+    "Plane_001",
+    "TaiQiuZhuo",
+    "-",
+    "TaiNi",
+    "8168"
+   ],
+   [
+    "Plane_001",
+    "TaiQiuZhuo",
+    "-",
+    "TaiNi",
+    "6955"
+   ]
+  ],
+  "2207": [
+   [
+    "leather_original",
+    "pocketMarker_5",
+    "-",
+    "Leather",
+    "615"
+   ],
+   [
+    "Plane_001",
+    "TaiQiuZhuo",
+    "-",
+    "TaiNi",
+    "6955"
+   ],
+   [
+    "leather_original",
+    "pocketMarker_5",
+    "-",
+    "Leather",
+    "1357"
+   ]
+  ]
+ },
+ "idlePose": [
+  3194313300,
+  811352419,
+  1064926981,
+  0,
+  3160385762,
+  1065351571,
+  3142425140,
+  0,
+  3212409025,
+  3160767860,
+  3194311824,
+  0,
+  3220853878,
+  1064563161,
+  3203096190,
+  1065353216
+ ],
+ "idleRequests": 5,
+ "idleTimes": [
+  [
+   0,
+   0,
+   0.0023750035325065255
+  ],
+  [
+   1,
+   0,
+   4.1676685214042664e-05
+  ],
+  [
+   0,
+   0,
+   0.00020832521840929985
+  ],
+  [
+   0,
+   0,
+   0.0013749959180131555
+  ],
+  [
+   0,
+   160,
+   4.877999992459081
+  ],
+  [
+   1,
+   0,
+   0.1350833335891366
+  ],
+  [
+   0,
+   175,
+   0.3752499906113371
+  ],
+  [
+   1,
+   0,
+   1.5029583300929517
+  ],
+  [
+   0,
+   175,
+   2.074208328849636
+  ],
+  [
+   1,
+   0,
+   0.7994166808202863
+  ],
+  [
+   0,
+   175,
+   1.4630416699219495
+  ],
+  [
+   1,
+   0,
+   1.6949583368841559
+  ],
+  [
+   0,
+   175,
+   3.1463333434658125
+  ],
+  [
+   1,
+   0,
+   0.17287499213125557
+  ],
+  [
+   0,
+   170,
+   3.210499999113381
+  ],
+  [
+   1,
+   0,
+   0.20141666755080223
+  ],
+  [
+   0,
+   175,
+   3.732833341928199
+  ],
+  [
+   0,
+   175,
+   0.44512501335702837
+  ],
+  [
+   1,
+   0,
+   0.18116665887646377
+  ],
+  [
+   0,
+   175,
+   3.2558333332417533
+  ]
+ ],
+ "initialRequests": 3,
+ "layerColor": 81,
+ "layers": [
+  {
+   "children": [],
+   "format": "RGBA8",
+   "framebufferOnly": true,
+   "opaque": true,
+   "pixel": 81,
+   "scale": 2,
+   "space": "kCGColorSpaceSRGB",
+   "type": "CAMetalLayer"
+  },
+  {
+   "children": [
+    {
+     "children": [],
+     "format": "RGBA8",
+     "opaque": false,
+     "scale": 1,
+     "type": "CALayer"
+    }
+   ],
+   "format": "RGBA8",
+   "framebufferOnly": true,
+   "opaque": false,
+   "pixel": 81,
+   "scale": 2,
+   "space": "kCGColorSpaceSRGB",
+   "type": "CAMetalLayer"
+  }
+ ],
+ "mode": "full",
+ "newRotation": [
+  1062100574,
+  3196687423,
+  1049203775,
+  1055407551
+ ],
+ "pausedAgain": true,
+ "pid": 1982,
+ "quietFrames": 0,
+ "restFrames": 0,
+ "rotation": [
+  1035710330,
+  1044098938,
+  1049412507,
+  1064336059
+ ],
+ "showFrames": 1,
+ "status": "done",
+ "stillPaused": true,
+ "unassistedFrames": 1,
+ "view": "LayoutAwareSceneView",
+ "visibleBalls": {
+  "_1": [
+   0,
+   1062477182,
+   3181121216
+  ],
+  "_2": [
+   1057098826,
+   1062477182,
+   1040321612
+  ],
+  "_8": [
+   3196193864,
+   1062477182,
+   1051267064
+  ],
+  "_9": [
+   1057098826,
+   1062477182,
+   3198750714
+  ],
+  "cueBall": [
+   3204582473,
+   1062477182,
+   3187805256
+  ]
+ },
+ "wasPlaying": false,
+ "images": {
+  "awake": "daa647a5ce9af2226aabe183cc89eb0ec12bd2afbe400ffc1f5703d11be8650c",
+  "before": "44018473ff4256765f372c052d47b587af069e4e67a3523c19627ac852556bea",
+  "changed": "daa647a5ce9af2226aabe183cc89eb0ec12bd2afbe400ffc1f5703d11be8650c",
+  "hidden": "e2bafee2f4a8e66a5eaa52aef20fe5cdc8d7fe1e0228c7de60c9788b032c5a9a",
+  "idle": "2fe7195d6f35d54bf9c8bb4f671c0807d31ebeeeb5b4859f41bdf7a0f5f58f1b",
+  "loupe": "92819bd59e71339e6a2c73ba8d592f88774ad8b94d8b7991407c3afaea0cdab6",
+  "release": "a1d1423124fd6be2015301dbbdb9e92dfc230f6b6ab55c9db3277f0fe6f4e39f",
+  "restored": "daa647a5ce9af2226aabe183cc89eb0ec12bd2afbe400ffc1f5703d11be8650c"
+ },
+ "sha": "afdbe348868b6621b7bd29d7065a7faf1052904bcdcf18c16d6b0580e665205c",
+ "compare": {
+  "VB": {
+   "before": {
+    "changed": 2,
+    "peak": 1
+   },
+   "loupe": {
+    "changed": 1,
+    "peak": 2
+   },
+   "release": {
+    "changed": 2,
+    "peak": 1
+   }
+  },
+  "same": {
+   "awake@hidden": {
+    "changed": 8597,
+    "peak": 244
+   },
+   "awake@restored": {
+    "changed": 0,
+    "peak": 0
+   },
+   "changed@awake": {
+    "changed": 0,
+    "peak": 0
+   },
+   "idle@awake": {
+    "changed": 3380,
+    "peak": 215
+   },
+   "idle@changed": {
+    "changed": 3380,
+    "peak": 215
+   }
+  },
+  "VN": {
+   "awake": {
+    "changed": 2,
+    "peak": 1
+   },
+   "changed": {
+    "changed": 2,
+    "peak": 1
+   }
+  },
+  "VC": {
+   "awake": {
+    "changed": 2,
+    "peak": 1
+   },
+   "idle": {
+    "changed": 2,
+    "peak": 1
+   }
+  }
+ },
+ "checks": {
+  "mode": true,
+  "rotation": true,
+  "dimensions": true,
+  "visibleBalls": true,
+  "sameChange": true,
+  "stableCamera": true,
+  "loupe": true,
+  "routing": true,
+  "idleEnds": true,
+  "positive": true,
+  "automatic": true,
+  "oneWake": true,
+  "hideAndShow": true,
+  "quiet": true,
+  "coalesced": true,
+  "beforeState": true,
+  "beforeRGBA": false,
+  "releaseState": true,
+  "releaseRGBA": false,
+  "loupeState": true,
+  "loupeRGBA": false,
+  "awakeRGBA": false,
+  "changedRGBA": false
+ },
+ "failed": [
+  "beforeRGBA",
+  "releaseRGBA",
+  "loupeRGBA",
+  "awakeRGBA",
+  "changedRGBA"
+ ]
+}

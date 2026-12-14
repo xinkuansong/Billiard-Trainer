@@ -1,0 +1,54 @@
+    let bridges71=NSHashTable<AngleSceneView.Coordinator>.weakObjects()
+    var button71:Bool?
+    private weak var active71:PositionPlayViewModel?
+    private var changes=[[String:Any]]()
+    private var invalid=false
+    private var input71=0
+    private var lifted71=false
+    private var solves71=[[String:Any]]()
+    private var predictions71=[(Int,PositionPlayViewModel.SolvedShot)]()
+    func event71(_ model:PositionPlayViewModel,_ stage:String,_ generation:Int,
+                 fields:[String:Any]=[:],result:PositionPlayViewModel.SolvedShot?=nil) {
+        guard active71 === model else {return}
+        var row=fields
+        row["stage"]=stage
+        row["g"]=generation
+        row["n"]=input71
+        row["up"]=lifted71
+        row["t"]=CACurrentMediaTime()
+        row["aim"]=model.currentPlayerAim.map(vector) ?? []
+        if let result { predictions71.append((generation,result)) }
+        solves71.append(row)
+    }
+    private func unpack71()->[[String:Any]] {
+        predictions71.map { generation,solved in
+            let pred=solved.prediction
+            var r:[String:Any]=["g":generation,"feasible":pred.feasible,"full":pred.hasFinalTableState]
+            if let dir=solved.shot.freeAim {r["free"]=[dir.x.bitPattern,dir.y.bitPattern]}
+            r["cue"]=pred.cuePath.map(vector)
+            r["object"]=pred.objectPath.map(vector)
+            r["extra"]=pred.extraBallPaths.mapValues{$0.map(vector)}
+            r["final"]=pred.finalPositions.mapValues(vector)
+            r["time"]=pred.duration.bitPattern
+            r["events"]=pred.events.map{[$0.time.bitPattern.description,String(describing:$0.kind)]}
+            r["pocketed"]=pred.pocketedBalls
+            return r
+        }
+    }
+    private func image71(_ view:SCNView,_ stage:String) -> Bool {
+        guard let win=view.window else {return false}
+        var drawn=false
+        let image=UIGraphicsImageRenderer(bounds:win.bounds).image { _ in
+            drawn=win.drawHierarchy(in:win.bounds,afterScreenUpdates:true)
+        }
+        guard drawn,let data=image.pngData() else {return false}
+        let dir=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
+        do {
+            try data.write(to:dir.appendingPathComponent(stage+"-"+String(ProcessInfo.processInfo.processIdentifier)+".png"),options:.atomic)
+            return true
+        } catch {return false}
+    }
+    private func safety71()->Bool {
+        ProcessInfo.processInfo.thermalState.rawValue==0 && UIApplication.shared.applicationState == .active &&
+        UIDevice.current.batteryState == .unplugged && !ProcessInfo.processInfo.isLowPowerModeEnabled
+    }

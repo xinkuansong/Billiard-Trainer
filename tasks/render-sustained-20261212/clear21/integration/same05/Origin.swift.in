@@ -1,0 +1,18 @@
+#if DEBUG
+// This slot is populated only by the real W30 preparation site. No synthetic surface.
+enum Origin21 {
+    private static let lock = NSLock()
+    private static let entries = NSMapTable<SCNMaterial, AngleTrainingScene>.weakToWeakObjects()
+    static func record(_ m: SCNMaterial, scene: AngleTrainingScene, streamed: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
+        if streamed { entries.setObject(scene, forKey: m) }
+        else { entries.removeObject(forKey: m) }
+    }
+    static func matches(_ m: SCNMaterial, _ scene: AngleTrainingScene) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return entries.object(forKey: m) === scene
+    }
+}
+#endif

@@ -1,0 +1,19 @@
+{
+  "batch": "D5",
+  "status": "integrated_pending_tests",
+  "files": [
+    {
+      "path": "CuePhys/Data/Services/CustomFormationStore.swift",
+      "sha256": "32ee574833f8085abcdf7e48cd90e0e6791c9a8f42683d9fee00b95397aecc5e"
+    },
+    {
+      "path": "CuePhysTests/CustomFormationSyncTests.swift",
+      "sha256": "f873401d9fd1bf92be79bff07681b4394d8c2d77ba6746a846bf2051f65dfa34"
+    }
+  ],
+  "checks": [
+    "parent independently read production and new test diffs",
+    "candidate SHA verified",
+    "destination equals original baseline before copy"
+  ]
+}

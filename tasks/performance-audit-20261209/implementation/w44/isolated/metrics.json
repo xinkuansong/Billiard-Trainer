@@ -1,0 +1,652 @@
+{
+  "arm": "isolated",
+  "run": "17353ad7b05b485cb8ccee69fe72b4b8",
+  "path": "evidence/isolated/evidence",
+  "motion": "d35928224ae76a06fbe3561a8ed603967fa2be1008441086c0ed37c141000482",
+  "identity": "5055ee640f9fb698e691d26d838b7e55a0500d1a3dabb43e41ed668979c0f1d4",
+  "pid": 1784,
+  "config": {
+    "brightness": 0.20000000298023224,
+    "aa": 2,
+    "delegate": "Optional(<CuePhys.FrameDelegate: 0x1124774c0>)",
+    "app": 0,
+    "format": 81,
+    "fps": 30,
+    "layers": [
+      "CAMetalLayer",
+      "CALayer"
+    ],
+    "height": 1640,
+    "power": false,
+    "lighting": "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|16|R|reference|applied",
+    "charging": 1,
+    "profile": "R",
+    "width": 2360,
+    "scale": 2,
+    "level": 0.8999999761581421,
+    "thermal": 0
+  },
+  "release": 1398.740542,
+  "input": 77,
+  "activeRequests": 80,
+  "allDraws": 111,
+  "firstInputs": [
+    {
+      "i": 1,
+      "pan": 1,
+      "stamp": -7.463417,
+      "enter": 0.0,
+      "begin": 1.06075,
+      "preview": 1.332875,
+      "commit": 4.432125,
+      "aimRecorded": 4.606708,
+      "returned": 4.674083,
+      "delta": 0.9668663740158081
+    },
+    {
+      "i": 2,
+      "pan": 2,
+      "stamp": 17.536583,
+      "enter": 32.079583,
+      "begin": 32.129958,
+      "preview": 32.174625,
+      "commit": 32.852667,
+      "aimRecorded": 32.8695,
+      "returned": 32.87975,
+      "delta": 0.15469861030578613
+    },
+    {
+      "i": 3,
+      "pan": 3,
+      "stamp": 34.20325,
+      "enter": 44.704417,
+      "begin": 44.73875,
+      "preview": 44.78875,
+      "commit": 45.404625,
+      "aimRecorded": 45.421,
+      "returned": 45.431292,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 4,
+      "pan": 4,
+      "stamp": 84.118125,
+      "enter": 92.483375,
+      "begin": 92.509625,
+      "preview": 92.550958,
+      "commit": 93.267667,
+      "aimRecorded": 93.281,
+      "returned": 93.291917,
+      "delta": 0.30939722061157227
+    }
+  ],
+  "firstFrames": [
+    {
+      "seq": 88,
+      "issue": 4.515583,
+      "drawable": 4.752833,
+      "will": 6.456417,
+      "eye": [
+        1
+      ],
+      "exact": [],
+      "gpu": [
+        25.891042,
+        61.666375
+      ],
+      "on": null,
+      "enterAtIssue": 1,
+      "enterAtSample": 1,
+      "commitAtIssue": 1,
+      "commitAtSample": 1,
+      "stampAtIssue": 1,
+      "stampAtSample": 1
+    },
+    {
+      "seq": 89,
+      "issue": 32.9755,
+      "drawable": 33.024125,
+      "will": 33.2905,
+      "eye": [
+        2
+      ],
+      "exact": [],
+      "gpu": [
+        34.725375,
+        75.97825
+      ],
+      "on": null,
+      "enterAtIssue": 2,
+      "enterAtSample": 2,
+      "commitAtIssue": 2,
+      "commitAtSample": 2,
+      "stampAtIssue": 2,
+      "stampAtSample": 2
+    },
+    {
+      "seq": 90,
+      "issue": 93.374125,
+      "drawable": 93.40125,
+      "will": 93.606,
+      "eye": [
+        4
+      ],
+      "exact": [],
+      "gpu": [
+        95.182542,
+        107.650875
+      ],
+      "on": 117.7035,
+      "enterAtIssue": 4,
+      "enterAtSample": 4,
+      "commitAtIssue": 4,
+      "commitAtSample": 4,
+      "stampAtIssue": 4,
+      "stampAtSample": 4
+    },
+    {
+      "seq": 91,
+      "issue": 120.398292,
+      "drawable": 120.494333,
+      "will": 121.048167,
+      "eye": [
+        6
+      ],
+      "exact": [],
+      "gpu": [
+        123.107875,
+        137.57025
+      ],
+      "on": 151.034208,
+      "enterAtIssue": 6,
+      "enterAtSample": 6,
+      "commitAtIssue": 6,
+      "commitAtSample": 6,
+      "stampAtIssue": 6,
+      "stampAtSample": 6
+    }
+  ],
+  "firstSampleToRequest": [
+    11.979,
+    40.438917,
+    100.837542
+  ],
+  "firstGaps": [
+    28.459917,
+    60.398625,
+    27.024167
+  ],
+  "firstTicks": [
+    32.920833,
+    93.332292,
+    120.367375
+  ],
+  "largestGap": 2,
+  "requestGaps": {
+    "n": 79,
+    "ms": 1375.943042,
+    "median": 16.626917,
+    "p95": 24.74675,
+    "maximum": 60.398625
+  },
+  "touchToCallback": {
+    "n": 77,
+    "ms": 478.918918,
+    "median": 7.223292,
+    "p95": 10.134375,
+    "maximum": 14.543
+  },
+  "ui": {
+    "publish": 667,
+    "aim": 77,
+    "busy": 105,
+    "invalid": 78,
+    "page": 124,
+    "geometry": 124,
+    "header": 124,
+    "powerBody": 124,
+    "aimGeometry": 124,
+    "powerGeometry": 124,
+    "ready": 1,
+    "valid": 1
+  },
+  "canvas": {
+    "marks": {
+      "main": 0,
+      "unique": 0,
+      "cost": {
+        "n": 0,
+        "ms": 0
+      },
+      "wall": {
+        "n": 0,
+        "ms": 0
+      },
+      "first": []
+    },
+    "camera": {
+      "main": 0,
+      "unique": 0,
+      "cost": {
+        "n": 0,
+        "ms": 0
+      },
+      "wall": {
+        "n": 0,
+        "ms": 0
+      },
+      "first": []
+    },
+    "aimScale": {
+      "main": 1,
+      "unique": 1,
+      "cost": {
+        "n": 1,
+        "ms": 0.022708,
+        "median": 0.022708,
+        "p95": 0.022708,
+        "maximum": 0.022708
+      },
+      "wall": {
+        "n": 1,
+        "ms": 0.023125,
+        "median": 0.023125,
+        "p95": 0.023125,
+        "maximum": 0.023125
+      },
+      "first": [
+        {
+          "size": [
+            32,
+            144
+          ],
+          "params": [
+            0,
+            22.276229858398438,
+            1
+          ],
+          "n": 1
+        }
+      ]
+    },
+    "carpet": {
+      "main": 0,
+      "unique": 0,
+      "cost": {
+        "n": 0,
+        "ms": 0
+      },
+      "wall": {
+        "n": 0,
+        "ms": 0
+      },
+      "first": []
+    }
+  },
+  "firstSolve": {
+    "gen": 7,
+    "current": 9,
+    "start": 31.935375,
+    "end": 51.50475,
+    "received": 86.43975,
+    "wait": 34.935
+  },
+  "wait": {
+    "n": 27,
+    "ms": 194.57071,
+    "median": 5.225375,
+    "p95": 15.686042,
+    "maximum": 34.935
+  },
+  "compute": {
+    "n": 27,
+    "ms": 288.223416,
+    "median": 11.959209,
+    "p95": 17.337917,
+    "maximum": 19.569375
+  },
+  "before": {
+    "t": 81526.85221558335,
+    "detail": "full",
+    "candidate": true,
+    "playing": false,
+    "inWindow": true,
+    "foreground": true,
+    "mem": 556892160,
+    "finalMatch": true,
+    "paths": 25,
+    "k": "before",
+    "layerCount": 3,
+    "complete": true,
+    "pending": false,
+    "direction": [
+      1064908421,
+      1047149101
+    ],
+    "first": true,
+    "pose": [
+      3194632755,
+      806464518,
+      1064908419,
+      0,
+      3160369116,
+      1065351569,
+      3142711504,
+      0,
+      3212390465,
+      3160767851,
+      3194631245,
+      0,
+      3220840094,
+      1064563161,
+      3203333448,
+      1065353216
+    ],
+    "n": 0,
+    "balls": 5,
+    "fov": 27.485248565673828,
+    "surface38": true,
+    "free": true,
+    "fps": 30,
+    "thermal": 0,
+    "gestures": 5,
+    "pointOfView": true,
+    "paused": true,
+    "ortho": false,
+    "stick": true,
+    "viewport": true,
+    "lines": 3,
+    "visible": true
+  },
+  "after": {
+    "ortho": false,
+    "paused": true,
+    "stick": true,
+    "surface38": true,
+    "mem": 536625152,
+    "k": "after",
+    "visible": true,
+    "candidate": true,
+    "fps": 30,
+    "balls": 5,
+    "layerCount": 3,
+    "finalMatch": true,
+    "pointOfView": true,
+    "t": 81532.10219758336,
+    "inWindow": true,
+    "pose": [
+      3200744119,
+      2947744246,
+      1064027493,
+      0,
+      3159579414,
+      1065351570,
+      3149058688,
+      0,
+      3211509625,
+      3160767852,
+      3200742835,
+      0,
+      3220185810,
+      1064563161,
+      3207899996,
+      1065353216
+    ],
+    "viewport": true,
+    "fov": 27.485248565673828,
+    "pending": false,
+    "n": 0,
+    "playing": false,
+    "direction": [
+      1064027494,
+      1053260468
+    ],
+    "lines": 1,
+    "first": true,
+    "complete": true,
+    "detail": "full",
+    "foreground": true,
+    "gestures": 5,
+    "paths": 16,
+    "free": true,
+    "thermal": 0
+  },
+  "exactPose": "FAIL",
+  "poseDiff": [
+    {
+      "element": 12,
+      "input": 3220185811,
+      "settled": 3220185810
+    }
+  ],
+  "mainSpans": {
+    "updateUIView": {
+      "n": 124,
+      "ms": 60.346758,
+      "median": 0.456917,
+      "p95": 0.586917,
+      "maximum": 1.710375
+    },
+    "sight": {
+      "n": 79,
+      "ms": 35.392003,
+      "median": 0.394333,
+      "p95": 0.941625,
+      "maximum": 1.725875
+    },
+    "cameraCommit": {
+      "n": 79,
+      "ms": 2.358458,
+      "median": 0.024875,
+      "p95": 0.064083,
+      "maximum": 0.117375
+    },
+    "requestLiveTrajectoryPreview": {
+      "n": 78,
+      "ms": 16.455125,
+      "median": 0.184729,
+      "p95": 0.44,
+      "maximum": 0.88625
+    },
+    "drawTrajectory": {
+      "n": 27,
+      "ms": 15.233582,
+      "median": 0.623958,
+      "p95": 0.771083,
+      "maximum": 0.779625
+    }
+  },
+  "allSpanCountsEqualInputCount": false,
+  "additionalSpans": {
+    "requestLiveTrajectoryPreview": [
+      {
+        "start": 1398.022083,
+        "end": 1398.723792,
+        "inRelease": true,
+        "enclosing": []
+      }
+    ],
+    "cameraCommit": [
+      {
+        "start": 1337.978458,
+        "end": 1338.026167,
+        "inRelease": false,
+        "enclosing": [
+          "applyP01Pose",
+          "p01Input",
+          "updateCueStick",
+          "presentTargetCue",
+          "updateCueStickAiming",
+          "applySolvedShot",
+          "delivery"
+        ]
+      },
+      {
+        "start": 1398.641792,
+        "end": 1398.666792,
+        "inRelease": true,
+        "enclosing": [
+          "applyP01Pose",
+          "p01Input",
+          "updateCueStick",
+          "presentTargetCue",
+          "drawFreeAimPreviewLine",
+          "requestLiveTrajectoryPreview"
+        ]
+      }
+    ]
+  },
+  "system": {
+    "all": {
+      "a": 0,
+      "b": 1398.740542,
+      "ms": 1398.740542,
+      "states": {
+        "Running": 897.54394,
+        "Interrupted": 9.030926,
+        "Preempted": 31.315324,
+        "Blocked": 457.542465,
+        "Runnable": 3.307887
+      },
+      "queueMs": 391.455588,
+      "sleeps": 426,
+      "cpu": {
+        "samples": 902,
+        "GraphHost.flushTransactions": 636,
+        "FreePlayView.": 203,
+        "dailyPaletteBall": 39,
+        "updateUIView": 64,
+        "AngleSceneView.": 134,
+        "RB::": 20,
+        "CA::Transaction": 157,
+        "MobileTableRendering.isEnabled": 50,
+        "handlePan": 66,
+        "requestLiveTrajectoryPreview": 17,
+        "DailyTemplateHeader": 52,
+        "PositionPlayViewModel.": 99,
+        "SwiftUI": 6,
+        "AG::Graph": 690
+      }
+    },
+    "runningPct": 64.168008,
+    "queuePct": 27.98629,
+    "roots": 79,
+    "sleepingRoots": 74,
+    "sleeps": 426,
+    "early": [
+      {
+        "a": 4.515583,
+        "b": 32.9755,
+        "ms": 28.459917,
+        "states": {
+          "Running": 27.220126,
+          "Interrupted": 0.180085,
+          "Preempted": 0.871539,
+          "Blocked": 0.142208,
+          "Runnable": 0.045959
+        },
+        "queueMs": 0,
+        "sleeps": 0,
+        "cpu": {
+          "samples": 28,
+          "GraphHost.flushTransactions": 20,
+          "FreePlayView.": 4,
+          "dailyPaletteBall": 1,
+          "updateUIView": 2,
+          "AngleSceneView.": 3,
+          "RB::": 1,
+          "CA::Transaction": 5,
+          "MobileTableRendering.isEnabled": 2,
+          "handlePan": 1,
+          "requestLiveTrajectoryPreview": 0,
+          "DailyTemplateHeader": 1,
+          "PositionPlayViewModel.": 1,
+          "SwiftUI": 0,
+          "AG::Graph": 23
+        }
+      },
+      {
+        "a": 32.9755,
+        "b": 93.374125,
+        "ms": 60.398625,
+        "states": {
+          "Running": 29.073547,
+          "Interrupted": 0.156162,
+          "Preempted": 0.576082,
+          "Blocked": 30.526168,
+          "Runnable": 0.066666
+        },
+        "queueMs": 30.494959,
+        "sleeps": 17,
+        "cpu": {
+          "samples": 29,
+          "GraphHost.flushTransactions": 20,
+          "FreePlayView.": 9,
+          "dailyPaletteBall": 2,
+          "updateUIView": 1,
+          "AngleSceneView.": 3,
+          "RB::": 2,
+          "CA::Transaction": 6,
+          "MobileTableRendering.isEnabled": 1,
+          "handlePan": 2,
+          "requestLiveTrajectoryPreview": 1,
+          "DailyTemplateHeader": 2,
+          "PositionPlayViewModel.": 3,
+          "SwiftUI": 0,
+          "AG::Graph": 23
+        }
+      },
+      {
+        "a": 93.374125,
+        "b": 120.398292,
+        "ms": 27.024167,
+        "states": {
+          "Running": 18.153714,
+          "Interrupted": 0.25712,
+          "Preempted": 0.526583,
+          "Blocked": 8.002542,
+          "Runnable": 0.084208
+        },
+        "queueMs": 8.002542,
+        "sleeps": 7,
+        "cpu": {
+          "samples": 18,
+          "GraphHost.flushTransactions": 11,
+          "FreePlayView.": 4,
+          "dailyPaletteBall": 0,
+          "updateUIView": 2,
+          "AngleSceneView.": 4,
+          "RB::": 0,
+          "CA::Transaction": 4,
+          "MobileTableRendering.isEnabled": 2,
+          "handlePan": 2,
+          "requestLiveTrajectoryPreview": 1,
+          "DailyTemplateHeader": 0,
+          "PositionPlayViewModel.": 3,
+          "SwiftUI": 0,
+          "AG::Graph": 15
+        }
+      }
+    ],
+    "solveOverlapMs": 93.935054,
+    "rootRate": 56.479381,
+    "rootWithDraw": {
+      "marks": {
+        "before": 0,
+        "inside": 0
+      },
+      "camera": {
+        "before": 0,
+        "inside": 0
+      },
+      "aimScale": {
+        "before": 1,
+        "inside": 0
+      },
+      "carpet": {
+        "before": 0,
+        "inside": 0
+      }
+    }
+  }
+}

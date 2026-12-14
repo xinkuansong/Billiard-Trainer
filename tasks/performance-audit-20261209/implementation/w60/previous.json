@@ -1,0 +1,18 @@
+{
+ "baseline": {
+  "pid": 915,
+  "firstAccepted": 7.236,
+  "firstWill": 2.9003,
+  "secondWill": 20.373,
+  "old": true,
+  "firstNew": true
+ },
+ "cached": {
+  "pid": 923,
+  "firstAccepted": 8.6442,
+  "firstWill": 3.2938,
+  "secondWill": 19.477,
+  "old": true,
+  "firstNew": true
+ }
+}

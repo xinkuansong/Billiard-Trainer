@@ -1,0 +1,66 @@
+{
+  "axis" : {
+    "canvas" : [
+      1064027494,
+      1053260468
+    ],
+    "immediateAxis" : [
+      1064027494,
+      1053260468
+    ],
+    "input" : [
+      1064027494,
+      1053260468
+    ],
+    "resolved" : [
+      1064027493,
+      1053260468
+    ],
+    "resolvedAxis" : [
+      1064027493,
+      1053260468
+    ],
+    "scene" : [
+      1064027493,
+      1053260468
+    ],
+    "strike" : [
+      1064027493,
+      1053260468
+    ]
+  },
+  "candidates" : [
+    1069432930,
+    1069432931,
+    1069432932,
+    1069432933,
+    1069432934
+  ],
+  "inputEqualsSettled" : false,
+  "inputObserved" : [
+    3220185811,
+    3207899996
+  ],
+  "inputPrediction" : [
+    3220185811,
+    3207899996
+  ],
+  "matched" : [
+    0,
+    10,
+    77,
+    5,
+    0
+  ],
+  "model" : "selection, centre spin, elevation 0.05, one fitted horizontal setback, XZ only",
+  "setbackBits" : 1069432932,
+  "settledObserved" : [
+    3220185810,
+    3207899996
+  ],
+  "settledPrediction" : [
+    3220185810,
+    3207899996
+  ],
+  "training" : 77
+}

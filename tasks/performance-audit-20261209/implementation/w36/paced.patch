@@ -1,0 +1,66 @@
+--- Direct36.swift
++++ Paced36.swift
+@@ -101,14 +101,14 @@
+         let m=renderer.pointOfView?.presentation.simdTransform ?? matrix_identity_float4x4
+         log(["k":"will","custom":custom,"t":t,"pose":bits32(m)])
+     }
+-    func observe(_ layer:CAMetalLayer,_ d:CAMetalDrawable,_ begin:Double,_ end:Double) {
++    func observe(_ layer:CAMetalLayer,_ d:CAMetalDrawable,_ begin:Double,_ end:Double,provided:Bool=false) {
+         guardLock.lock()
+         let own = layer === directLayer
+         let matching = layerIDs.contains(ObjectIdentifier(layer))
+         nextID += 1
+         let id=nextID
+         guardLock.unlock()
+-        guard own || matching else {return}
++        guard (own && provided) || matching else {return}
+         d.addPresentedHandler { [self] item in
+             log(["k":"on","custom":own,"j":id,"t":item.presentedTime,"callback":CACurrentMediaTime()])
+         }
+@@ -359,7 +359,7 @@
+     override class var layerClass:AnyClass { CAMetalLayer.self }
+ }
+ 
+-private final class Direct36:NSObject,@unchecked Sendable {
++private final class Direct36:NSObject,CAMetalDisplayLinkDelegate,@unchecked Sendable {
+     let renderer:SCNRenderer
+     let layer:CAMetalLayer
+     let q:MTLCommandQueue
+@@ -388,8 +388,9 @@
+     }
+     func start36(){
+         let thread=Thread { [self] in
+-            let dl=CADisplayLink(target:self,selector:#selector(tick36(_:)))
+-            dl.preferredFramesPerSecond=60
++            let dl=CAMetalDisplayLink(metalLayer:layer)
++            dl.delegate=self
++            dl.preferredFrameRateRange = CAFrameRateRange(minimum:60,maximum:60,preferred:60)
+             dl.add(to:.current,forMode:.default)
+             let deadline=CACurrentMediaTime()+6
+             while !isStopped && CACurrentMediaTime()<deadline {
+@@ -407,12 +408,14 @@
+     }
+     private var isStopped: Bool { state.lock();defer{state.unlock()};return stopped }
+     func stop36(){state.lock();stopped=true;state.unlock()}
+-    @objc private func tick36(_ link:CADisplayLink) {
++    func metalDisplayLink(_ link:CAMetalDisplayLink,needsUpdate update:CAMetalDisplayLink.Update) {
+         guard !isStopped else {return}
+         seq+=1
+         let id=seq
+         let t=CACurrentMediaTime()
+-        guard let d=layer.nextDrawable(),let draw=q.makeCommandBuffer() else {
++        let d=update.drawable
++        rec.observe(layer,d,t,CACurrentMediaTime(),provided:true)
++        guard let draw=q.makeCommandBuffer() else {
+             rec.log(["k":"failed","t":t,"seq":id]);return
+         }
+         let pass=MTLRenderPassDescriptor()
+@@ -436,7 +439,7 @@
+         }
+         draw.present(d)
+         draw.commit()
+-        rec.log(["k":"submit","t":t,"seq":id,"target":link.targetTimestamp,"start":start,"encoded":encoded,"end":CACurrentMediaTime()])
++        rec.log(["k":"submit","t":t,"seq":id,"target":update.targetTimestamp,"presentation":update.targetPresentationTimestamp,"latency":link.preferredFrameLatency,"start":start,"encoded":encoded,"end":CACurrentMediaTime()])
+     }
+ }
+ #endif

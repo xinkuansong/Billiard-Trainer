@@ -1,0 +1,51 @@
+    // State is shared with SceneKit notifications. No graph access under lock.
+    private var active = false
+    private var dirty = false
+    private var topologyChanged = false
+    private var posted = false
+
+    func setActive(_ value: Bool) {
+        lock.lock()
+        active = value
+        let enqueue = prepareLocked()
+        lock.unlock()
+        if enqueue { post() }
+    }
+
+    // The queued frame reads the current scene. Changes after this boundary
+    // remain dirty, including an update racing the last tick before sleep.
+    func willSubmitActiveFrame() {
+        lock.lock()
+        dirty = false
+        topologyChanged = false
+        lock.unlock()
+    }
+
+    private func prepareLocked() -> Bool {
+        guard dirty, !active, !posted else { return false }
+        posted = true
+        return true
+    }
+
+    private func post() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            lock.lock()
+            posted = false
+            guard !active, dirty else { lock.unlock(); return }
+            let changed = topologyChanged
+            topologyChanged = false
+            dirty = false
+            lock.unlock()
+            deliver(self, changed)
+        }
+    }
+
+    func send(rebind: Bool = false) {
+        lock.lock()
+        topologyChanged = topologyChanged || rebind
+        dirty = true
+        let enqueue = prepareLocked()
+        lock.unlock()
+        if enqueue { post() }
+    }

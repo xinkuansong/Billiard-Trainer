@@ -1,0 +1,86 @@
+{
+  "control": {
+    "sha": "e7742508491d2a04c7c03297c17093a06e5dc530ba9ac6e94f1a46f0a92935e2",
+    "total": 678,
+    "innermost": {
+      "other": 3,
+      "refreshFreeAimPrediction": 274,
+      "nudgeP01TableFreeAim": 78,
+      "requestLiveTrajectoryPreview": 158,
+      "refreshFreeAimOverlay": 122,
+      "launchSolveIfIdle": 27,
+      "delivery": 6,
+      "applySolvedShot": 10
+    },
+    "eventsPerCall": {
+      "refreshFreeAimPrediction": {
+        "2": 119,
+        "3": 12,
+        "0": 19
+      },
+      "nudgeP01TableFreeAim": {
+        "1": 78
+      },
+      "requestLiveTrajectoryPreview": {
+        "2": 79
+      },
+      "refreshFreeAimOverlay": {
+        "2": 44,
+        "0": 28,
+        "1": 34
+      },
+      "launchSolveIfIdle": {
+        "1": 27
+      },
+      "delivery": {
+        "0": 25,
+        "3": 2
+      },
+      "applySolvedShot": {
+        "5": 2
+      }
+    }
+  },
+  "isolated": {
+    "sha": "d35928224ae76a06fbe3561a8ed603967fa2be1008441086c0ed37c141000482",
+    "total": 667,
+    "innermost": {
+      "other": 3,
+      "refreshFreeAimPrediction": 275,
+      "nudgeP01TableFreeAim": 77,
+      "requestLiveTrajectoryPreview": 156,
+      "refreshFreeAimOverlay": 121,
+      "launchSolveIfIdle": 27,
+      "delivery": 3,
+      "applySolvedShot": 5
+    },
+    "eventsPerCall": {
+      "refreshFreeAimPrediction": {
+        "2": 109,
+        "3": 19,
+        "0": 20
+      },
+      "nudgeP01TableFreeAim": {
+        "1": 77
+      },
+      "requestLiveTrajectoryPreview": {
+        "2": 78
+      },
+      "refreshFreeAimOverlay": {
+        "2": 43,
+        "0": 27,
+        "1": 35
+      },
+      "launchSolveIfIdle": {
+        "1": 27
+      },
+      "delivery": {
+        "0": 26,
+        "3": 1
+      },
+      "applySolvedShot": {
+        "5": 1
+      }
+    }
+  }
+}

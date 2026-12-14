@@ -1,0 +1,22 @@
+{
+ "results": {
+  "normal": {
+   "configurations": 16,
+   "diagnosticFallback": false,
+   "released": true
+  },
+  "layout": {
+   "configurations": 16,
+   "diagnosticFallback": true,
+   "released": true
+  },
+  "diagnostics": {
+   "configurations": 16,
+   "diagnosticFallback": true,
+   "released": true
+  }
+ },
+ "candidate": "5c949afabec610b33f81329cf87f641e65892aa13492f9ad3e10feb131caea56",
+ "program": "9b5d55b11148d1228a9b7326f4dbf58e5a490b1a45d3a90b2283169871166059",
+ "template": "025453e20ce1acb44ee158759f04d7d699b5582e41ce916c7b5cd11b27d908ea"
+}

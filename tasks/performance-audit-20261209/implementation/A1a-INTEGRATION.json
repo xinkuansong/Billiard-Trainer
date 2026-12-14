@@ -1,0 +1,24 @@
+{
+  "batch": "A1a",
+  "date": "2026-12-09",
+  "status": "integrated_pending_tests",
+  "files": [
+    {
+      "path": "CuePhys/Core/Scene/TrajectoryRenderer.swift",
+      "sha256": "d5fb1270784c3e74001d7b9652960800eacc6e38ca4ffeffddcafdd58491e04c"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "sha256": "45f10ef4834e4221ba19fec49deb5cf7e73419611d53ca4d8601dee6000cb1d1"
+    },
+    {
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "sha256": "63c89bf10a0aa8ff627f248812a9a932d60cf8dae861110924e4b7703f0b0e96"
+    },
+    {
+      "path": "CuePhysTests/PositionPlayFreeAimTests.swift",
+      "sha256": "9ceae0daa40f9560289006bd742634847ec1cad319164e78fcb85ebc19121ad7"
+    }
+  ],
+  "review": "Parent read full production/new tests; preserves B00 prefix and original raw algorithm after probe removal. Requested and verified loop-external TLS lookup. No parent source changes."
+}

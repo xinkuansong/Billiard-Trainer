@@ -1,0 +1,345 @@
+[
+  {
+    "path": "CuePhys/Core/Scene/AngleGrid.swift",
+    "reviewed_sha256": "ac69c6247847b12f77ddbba799635f3f37b790cc299f468f559513cc8ddcd2a6",
+    "status": "reviewed_static",
+    "evidence": "全文：网格构建候选/近邻、障碍物保护、确定性Hungarian仅assign阶段；非帧更新生产者。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/AngleSceneCalculator.swift",
+    "reviewed_sha256": "370132e96c6ceb178f08b9606c68b89eaa2a877000dca2dde558dc36fafe8c40",
+    "status": "reviewed_static",
+    "evidence": "坐标/函数入口索引；effectiveAim174–315、交互纯几何850–1038、推荐1168–1268、defenseCleanWindow1299–1349；快速出口/精确fallback均存在。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/AngleSceneView.swift",
+    "reviewed_sha256": "878e1bab35b8d3f12074ca70282a3b6f11e3bcd16d7199d3d557a82208214a5d",
+    "status": "reviewed_static",
+    "evidence": "make/update/dismantle 161–373；帧门控1235–1330/1427–1593；俯视469–532/707–810；FrameDelegate2719–2806，已追共享消费者。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+    "reviewed_sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+    "status": "reviewed_static",
+    "evidence": "配置121–159、准备/复用/释放427–674、反射1375–1433、俯视1597–1711、线构造2105–2171、球材质911–935；其余交互细节由D01/D03交叉。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/BTSceneConstants.swift",
+    "reviewed_sha256": "da5403a0aa0b23599ba987537342787732ec2e43f1b04ff01441b232edddaac1",
+    "status": "reviewed_static",
+    "evidence": "全文：世界/台面标高常量，无调度或分配循环。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/BTScenePalette.swift",
+    "reviewed_sha256": "355c4367e6e53b2ba3a5dc18197d0513f9af6cc1486ce48d6455c44c4746b422",
+    "status": "reviewed_static",
+    "evidence": "全文：静态UIColor常量，无frame回调。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/BakedTrainingRoom.swift",
+    "reviewed_sha256": "e21fe0dd838d297dcef9187a9dbe2ce3ff7c3dc88018206c60332a822786a562",
+    "status": "reviewed_static",
+    "evidence": "make/load22–114、ceiling116–141：单样式缓存、独立geometry/material克隆、RGBA加载、常量烘焙室内/无动态光。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/BallFaceRenderer.swift",
+    "reviewed_sha256": "1da7aa0810e01d13c1f59cbf4761c99a0267f900e9da7b44ff3fdad2eae129c2",
+    "status": "reviewed_static",
+    "evidence": "全文：16球逐个SCNRenderer snapshot，@MainActor；生产源码rg仅定义/PoolBallFace迁移注释，无当前调用。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/BallStickerAppearance.swift",
+    "reviewed_sha256": "8a05db73b1e8ae3039c7d8042e6b0c7533389f3a410bcc9a3c7d0ad21a28d8a2",
+    "status": "reviewed_static",
+    "evidence": "全文：36MiB图像/64MiB UV缓存，hash源布局、首次球面UV重建、suffix guard、款式变更消费者。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/ClothAppearance.swift",
+    "reviewed_sha256": "864c7bb78d8c337bb16a3324d50aa3f1a1dded49a80e9221e9305fd624186d59",
+    "status": "reviewed_static",
+    "evidence": "全文：slots保留材质、同色apply返回true；跨到scene.applyClothColor的重复bounce uniform问题。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/ClothSpecularLTC.swift",
+    "reviewed_sha256": "012e4f12ae804a8a17850a31a39e751f68f0c1dc1181623dfc1b85a7757e1ac4",
+    "status": "reviewed_static",
+    "evidence": "全文：weak资源缓存/float过滤与SHA限制、准备期纹理上传、GPU按相机条件切积分，无每帧换program。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/CueClearance.swift",
+    "reviewed_sha256": "e7bd4810719150e6c744a6fb5039239b73f04166283acbf03cb9edd0bb60640e",
+    "status": "reviewed_static",
+    "evidence": "1–180：有限时间采样首次碰撞、separation latch、连续shaft距离；runCueStroke在动作前计算而非每帧。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/CueStick.swift",
+    "reviewed_sha256": "eea453654784613c71f94978c99a6ba74351dba2f95f8984b9f2d272de99cff7",
+    "status": "reviewed_static",
+    "evidence": "422–886：style guard、动作代次/锁、统一opacity shader、pose/clears/constrained嵌套搜索，交叉PERF-D01-004。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/CueStroke.swift",
+    "reviewed_sha256": "d17fb094954e21e6680a9d54f6d8f64a3f42120465f81e258ddc62cd5e1c543a",
+    "status": "reviewed_static",
+    "evidence": "180–392：runCueStroke同步准备、碰撞预探测、SCNAction恒定驱动、代次防过期回调与主线程contact。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/CueStyleModel.swift",
+    "reviewed_sha256": "5c89af6d59a812ca1c5b0b54d222fe1baf3af2703858a38472f1fc4f89daee0d",
+    "status": "reviewed_static",
+    "evidence": "样式资源UV缓存/贴图按数据SHA去重、材质选择与恢复；缓存reset/read路径。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/Daily3DRenderDiagnostics.swift",
+    "reviewed_sha256": "6639599c9527ae60d9b16b3faa71c12c2f7c568a276f164e08a344f3c0e33e24",
+    "status": "reviewed_static",
+    "evidence": "全文状态机/采样出口：enabled早退、锁、visible/foreground/3D资格、配置变化去重、input→wake→willRender关联、page退出清空；willRender不等于屏幕呈现。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/DailyClothSupportExperiment.swift",
+    "reviewed_sha256": "b2e0a0ea31a5eb0e23080378cfd70c0ad9e02e166d169e0e197bdcb2a5767d5e",
+    "status": "reviewed_static",
+    "evidence": "Request默认guardCombo、80–178完整resolve合同/锁缓存、精确shader改写；非逐帧。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/DefensePipeTable.swift",
+    "reviewed_sha256": "8c2bc698d36a4a71450ee0601ba5ed7259001c0f36ec2ece11d296e26023db86",
+    "status": "reviewed_static",
+    "evidence": "全文：静态2.7MiB级查表、资产/几何SHA与layout验证、二分cell/有限插值，拒绝时精确fallback。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/DrillSceneView.swift",
+    "reviewed_sha256": "d3510b3b4a1e5dfb997bb491d6632befdb56588f40c93f8acab7118178bab2d8",
+    "status": "reviewed_static",
+    "evidence": "111–235准备与后台首杆、296–342排程取消/暂停、1030–1050消失/后台；contentIsAnimating传playing；详细回放交叉D03。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/DrillStaticPreview.swift",
+    "reviewed_sha256": "63615e312d65d285a8b3a735f03e926a370aeeeba773836b3a265a44639c21c7",
+    "status": "reviewed_static",
+    "evidence": "70–226：来源选择、precomputed避免再solve，否则MainActor完整solve，绘线/姿态与缩略图共用。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/DrillThumbnailRenderer.swift",
+    "reviewed_sha256": "1a96c1e0d97db235b4726b3ec37a89f822a51cc019ed55cdfd11793ba6aed323",
+    "status": "reviewed_static",
+    "evidence": "全文：@MainActor liveReference单帧4x snapshot，独立ThumbnailBallLayout投影4096上限，当前生产仅定义，无列表调用。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/EnhancedEnvironment.swift",
+    "reviewed_sha256": "07bdde2bad93b5eb596a91fa988a7920e8de2927a7409ed425f6ff18a899ce19",
+    "status": "reviewed_static",
+    "evidence": "1–90与函数全索引：studioLegacy专属IBL按需静态生成256尺寸；背景备选未消费，非当前liveReference默认。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/MaterialFactory.swift",
+    "reviewed_sha256": "7799a1147b58fa831f2ced3740491f37c9147b98b9a9634cf3d060a7ef97bd4f",
+    "status": "reviewed_static",
+    "evidence": "1–230/339–406：球底色首次像素转换、normal生成缓存锁、材质增强触发；已存在烘焙normal仍预取fallback map属冷入场线索。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/MobileClothAlignment.swift",
+    "reviewed_sha256": "39c786a045db4db39c3dfec13d8bdb8d0688ef9008762017d63e4fb732473b61",
+    "status": "reviewed_static",
+    "evidence": "全文：准备期实测/校准、当前顶点Data单次快照、guard无重复shader覆盖。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/MobileRailAppearance.swift",
+    "reviewed_sha256": "14e87e251009d392d96e5bf145e950830e26f89147c4db794e88bc1d24848507",
+    "status": "reviewed_static",
+    "evidence": "1–90：32bit float/资产模型SHA限制、静态2MiB纹理弱缓存、shader安装失败保留原效果。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/MobileReferenceLighting.swift",
+    "reviewed_sha256": "1eabe842ab0a1a0034d7c80e50dec9fb837734ef5e461a890792058ad53ee1ab",
+    "status": "reviewed_static",
+    "evidence": "配置/套件profile、applyBall/Bounce252–360、refresh417–550、直接阴影生成552–652、analytic/finish770–925；静态场→H9→LTC能力链。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/MobileTableRendering.swift",
+    "reviewed_sha256": "6a95b84e4b34e0068bcbc34aee0265f72368f87c2c83d25d9e2719dd06383c56",
+    "status": "reviewed_static",
+    "evidence": "生产gate1–80、contact152–316、pocketAO318–372：每render取presentation、相等跳过、一次NSData uniform，静态AO无runtime射线。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/ModelAssetTrial.swift",
+    "reviewed_sha256": "3ba99bde92f9a02dd4d9749f55ca6b02e424f19d771f5c3f16ae38fcd52f86c8",
+    "status": "reviewed_static",
+    "evidence": "全文：生产USDZ身份与选择，historical命名不是候选分支。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/PocketLeatherAppearance.swift",
+    "reviewed_sha256": "2080e9eb0294bb1605a1885e9fd8612686c663731ee77724994b4776d6f4b8df",
+    "status": "reviewed_static",
+    "evidence": "全文：准备期材质copy/tint、保留原micro shader、无frame调用。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/PocketLeatherMarker.swift",
+    "reviewed_sha256": "18f7ad56a5dd89e12533f1771d1724217e65357350a05b9120cb589bfef01590",
+    "status": "reviewed_static",
+    "evidence": "全文：8样式预建但只显一层；同style guard、短期3s选择action、品牌色幂等。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/PocketLeatherMesh.swift",
+    "reviewed_sha256": "0cc7ecb9d2196e43c05b88ec662e51a88e1251c12fab30abaf95c1276553872d",
+    "status": "reviewed_static",
+    "evidence": "extract/decode与177–346缓存、字节签名、compact/role split；首次CPU处理，后续immutable templates复制。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/PocketRailInventory.swift",
+    "reviewed_sha256": "18b6ccbdacaf636bd1f4bc9e5ea4b7d302c697a7d1c7ee8ae99d5a5e5ed0c380",
+    "status": "reviewed_static",
+    "evidence": "1–120 timeline取样、155–318代次/递归锁/有限克隆、327–505 watcher/clear/reconcile；10Hz timer有resident时持续。；render280–317只有active代次检查，无同time/frame去重，每次重建frames并更新所有clone；已向D03反馈。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/PocketToleranceGeometry.swift",
+    "reviewed_sha256": "ac04fd7d55b42afed2ca7b5c95c92aee0c5aa781888132736238025081d15340",
+    "status": "reviewed_static",
+    "evidence": "1–95：输入边界、优先查表、失败exact角扫描、有限袋口校验；窗口正确性另由物理测试。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/PrefilteredReflection.swift",
+    "reviewed_sha256": "84aea4aa5284cc684cdc7aed506844552ee07e4d01fbdffac999ce634bba9cda",
+    "status": "reviewed_static",
+    "evidence": "全文：每device管线/LUT缓存、每probe mipmap计算、waitUntilCompleted准备期；纹理大小/循环不是实测性能。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/RenderQualityFixture.swift",
+    "reviewed_sha256": "0e04601162750b38f3934fa06c36517490c450c7f492ce4d68de04962d8f8faa",
+    "status": "reviewed_static",
+    "evidence": "全文：DEBUG/RENDER_QUALITY_VALIDATION显式参数 fixture，正常生产问题随机球形不触发。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/RoomReflectionProbe.swift",
+    "reviewed_sha256": "a5ecd4e133da185c2e2f45111d796ef304401ba7915cdc2899da5d6eddf1bcb4",
+    "status": "reviewed_static",
+    "evidence": "1–85/180–214/289–555：有界输入LRU、同步和异步消费者、代次、防重复键、7snapshot+投影/上传/预过滤。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/SceneStroke.swift",
+    "reviewed_sha256": "7b7cc3768a2d3173d259874513264440201015d1846e5bce425018654ce69a2d",
+    "status": "reviewed_static",
+    "evidence": "全文：roleRing批量mesh，circle36 segment通用addLine，调用事件级非自有clock。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/SequenceSceneTransition.swift",
+    "reviewed_sha256": "dc2f24cada78a1f0c6c055218ad295c44bd3e9e5da3281d302d87c26ac47a460",
+    "status": "reviewed_static",
+    "evidence": "全文：@MainActor有限节点SCNAction与barrier，caller负责代次，cancel/finish边界。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/SpatialCueElevation.swift",
+    "reviewed_sha256": "461ef8a8452a7f3549c4fba7308872017f6785361fc05d56d1329d3af53666b0",
+    "status": "reviewed_static",
+    "evidence": "全文：固定角候选0.5度扫与0.01二分；输入触发，clears跨CueStrikeAccess。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/SpatialShotRendering.swift",
+    "reviewed_sha256": "54cdd3f96cc4bd113e5ad65910472c5c055cc9e487caee941be024ce0928abaa",
+    "status": "reviewed_static",
+    "evidence": "全文：route reduction、地面/空中分段批mesh，没有每240Hz样本一个node；长轨迹构造成本待测。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/StaticClothIrradiance.swift",
+    "reviewed_sha256": "d5da3e35434c19cc25d6df544f911ccba2c852d0533ae11727c7aca5658913a3",
+    "status": "reviewed_static",
+    "evidence": "全文：1MiB场离线上传、float能力/SHA守卫、weak cache；H9精确改写受上游场成功限制。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/TableAppearance.swift",
+    "reviewed_sha256": "16d2c975f498fe7a793b224f18d922e0daa59fc592d158267d1fa0f8dba4dbc3",
+    "status": "reviewed_static",
+    "evidence": "1–250：样式guard、纹理16MiB缓存、material recipe容器与资源共享、品牌/纹理restore。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/TableBallPulse.swift",
+    "reviewed_sha256": "fa59e13fd74df50937bbbfc0b1f2b0b82f4fafc311d1a733579dc9b21d4afc0a",
+    "status": "reviewed_static",
+    "evidence": "全文：有限0.42s动作、baseline关联对象、restore取消，未持续重复动作。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/TableBranding.swift",
+    "reviewed_sha256": "a1f778a973695622384bdad51d01afb5326dab06bdb8bfaa2e8ff0526ce7b92f",
+    "status": "reviewed_static",
+    "evidence": "全文：13输入part→8surface、一次装配、颜色相等guard、可见性设置。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/TableFigureRenderer.swift",
+    "reviewed_sha256": "61c9e46564b102fa50784fccd2ecf4651ec594087a3cae73a4fa7b4a1815f7d7",
+    "status": "reviewed_static",
+    "evidence": "全文：@MainActor 8项/24MiB backdrop缓存，closeupFelt冷miss建liveReference场景+4x snapshot。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/TableFrameReceipt.swift",
+    "reviewed_sha256": "c2b177e208966c0c5324bc4371fdc631099c0c87e76314d4e05236a2884a5151",
+    "status": "reviewed_static",
+    "evidence": "全文：will/did render代次只证明渲染回执非真实present；DEBUG probes有上限200。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/TableModelLoader.swift",
+    "reviewed_sha256": "3a2f04403d9540dd825c3c5b909ef0f905db4a6d18609d5475eabbddc4451739",
+    "status": "reviewed_static",
+    "evidence": "load/prepare/prototype130–457、缓存470–665、image LRU665后：单模型解析锁、不可变数据共享/节点隔离、逐stage取消预热、scene lease和单idleTable、前台hotset、后台/内存清理及warmQueue.sync。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/TableSurfaceTextures.swift",
+    "reviewed_sha256": "12226c7d9328dbcf2e4d3f61b30537ce5d668fec0485a4911087c6547e53a0b1",
+    "status": "reviewed_static",
+    "evidence": "全文：带锁3种GPU map缓存、PNG→mips→readback红通道转换同步等待，preloadAppearance预热。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  },
+  {
+    "path": "CuePhys/Core/Scene/TrajectoryRenderer.swift",
+    "reviewed_sha256": "4258dc35ee3ead9b71b33bea286ad9a03c55b693624a41014be54e308dc9921b",
+    "status": "reviewed_static",
+    "evidence": "draw/ghost1–303、TableAssistSurface312–425、PocketContactMesh530–620、PocketGeometryAsset685–847；渲染批mesh/物理纯值缓存交叉D03。",
+    "remaining": "静态审查按性能执行/资源路径；不声明全部数值/画质正确性。当前匹配包真机采样、持续运行与资源释放峰值待验证。"
+  }
+]

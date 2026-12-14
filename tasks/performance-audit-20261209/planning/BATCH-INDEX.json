@@ -1,0 +1,1093 @@
+{
+  "version": "v1.0",
+  "date": "2026-12-09",
+  "baseline": "c9a35029451b7648a63532272dfed29173fceeea",
+  "status": "first_wave_in_progress",
+  "batches": [
+    {
+      "id": "B00",
+      "status": "baseline_passed",
+      "kind": "baseline",
+      "priority": "prerequisite",
+      "detail": "P0-BASELINE-PREDICTION.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true,
+      "result": "../implementation/B00-RESULT.md",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "id": "A1a",
+      "status": "implementation_in_progress",
+      "kind": "implementation_candidate",
+      "priority": "P1",
+      "detail": "P0-BASELINE-PREDICTION.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "A1b",
+      "status": "planned_not_implemented",
+      "kind": "implementation_candidate",
+      "priority": "P2",
+      "detail": "P0-BASELINE-PREDICTION.md",
+      "hard_dependencies": [
+        "B00",
+        "A1a"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "R1a",
+      "status": "planned_not_implemented",
+      "kind": "implementation_candidate",
+      "priority": "P1",
+      "detail": "P1-RENDER.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "R1b",
+      "status": "implementation_in_progress",
+      "kind": "implementation_candidate",
+      "priority": "P1",
+      "detail": "P1-RENDER.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "R2",
+      "status": "planned_not_implemented",
+      "kind": "candidate_with_specific_gate",
+      "priority": "P1",
+      "detail": "P1-RENDER.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "R3",
+      "status": "planned_not_implemented",
+      "kind": "implementation_candidate",
+      "priority": "P1",
+      "detail": "P1-RENDER.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "R4",
+      "status": "planned_not_implemented",
+      "kind": "implementation_candidate",
+      "priority": "P2",
+      "detail": "P1-RENDER.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "RR1",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "P2_research",
+      "detail": "P1-RENDER.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "RR2",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "P2_research",
+      "detail": "P1-RENDER.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "RR3",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "P2_research",
+      "detail": "P1-RENDER.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "RR4",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "P3_research",
+      "detail": "P1-RENDER.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "RR5",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "P2_research",
+      "detail": "P1-RENDER.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "C1",
+      "status": "planned_not_implemented",
+      "kind": "implementation_candidate",
+      "priority": "P2",
+      "detail": "P2-COMPUTE.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "C2",
+      "status": "planned_not_implemented",
+      "kind": "implementation_candidate",
+      "priority": "P2",
+      "detail": "P2-COMPUTE.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "C3a",
+      "status": "planned_not_implemented",
+      "kind": "candidate_with_specific_gate",
+      "priority": "P2",
+      "detail": "P2-COMPUTE.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "C3b",
+      "status": "planned_not_implemented",
+      "kind": "candidate_with_specific_gate",
+      "priority": "P2",
+      "detail": "P2-COMPUTE.md",
+      "hard_dependencies": [
+        "B00",
+        "C3a"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "C4",
+      "status": "planned_not_implemented",
+      "kind": "implementation_candidate",
+      "priority": "P2",
+      "detail": "P2-COMPUTE.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "C5",
+      "status": "planned_not_implemented",
+      "kind": "implementation_candidate",
+      "priority": "P2",
+      "detail": "P2-COMPUTE.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "CR1",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "P2_research",
+      "detail": "P2-COMPUTE.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "CR2",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "P2_research",
+      "detail": "P2-COMPUTE.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "CR3",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "P2_research",
+      "detail": "P2-COMPUTE.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "CR4",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "P2_research",
+      "detail": "P2-COMPUTE.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "CR5",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "P2_research",
+      "detail": "P2-COMPUTE.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "CR6",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "P2_research",
+      "detail": "P2-COMPUTE.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "CR7",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "with_C3a_gate",
+      "detail": "P2-COMPUTE.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "D1",
+      "status": "implementation_in_progress",
+      "kind": "implementation_candidate",
+      "priority": "P1",
+      "detail": "P3-DATA-UI.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "D2",
+      "status": "planned_not_implemented",
+      "kind": "implementation_candidate",
+      "priority": "P2",
+      "detail": "P3-DATA-UI.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "D3",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "P3_research",
+      "detail": "P3-DATA-UI.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "D4",
+      "status": "implementation_in_progress",
+      "kind": "implementation_candidate",
+      "priority": "P1",
+      "detail": "P3-DATA-UI.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "D5",
+      "status": "implementation_in_progress",
+      "kind": "implementation_candidate",
+      "priority": "P1",
+      "detail": "P3-DATA-UI.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "D6",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "P3_research",
+      "detail": "P3-DATA-UI.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "D7",
+      "status": "planned_not_implemented",
+      "kind": "candidate_with_specific_gate",
+      "priority": "P3",
+      "detail": "P3-DATA-UI.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "D8",
+      "status": "planned_not_implemented",
+      "kind": "candidate_with_specific_gate",
+      "priority": "P3",
+      "detail": "P3-DATA-UI.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "D9",
+      "status": "planned_not_implemented",
+      "kind": "implementation_candidate",
+      "priority": "P2",
+      "detail": "P3-DATA-UI.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "D10",
+      "status": "planned_not_implemented",
+      "kind": "candidate_with_specific_gate",
+      "priority": "P3",
+      "detail": "P3-DATA-UI.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "D11",
+      "status": "planned_not_implemented",
+      "kind": "candidate_with_specific_gate",
+      "priority": "P3",
+      "detail": "P3-DATA-UI.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "S1",
+      "status": "planned_not_implemented",
+      "kind": "candidate_with_specific_gate",
+      "priority": "P2",
+      "detail": "P3-DATA-UI.md",
+      "hard_dependencies": [
+        "B00"
+      ],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "T1",
+      "status": "planned_not_implemented",
+      "kind": "research_only",
+      "priority": "P3_research",
+      "detail": "TOOLS-AND-DECORATION.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "T2",
+      "status": "planned_not_implemented",
+      "kind": "outside_app",
+      "priority": "outside-app",
+      "detail": "TOOLS-AND-DECORATION.md",
+      "hard_dependencies": [],
+      "preserves_existing_function_and_effects": true
+    },
+    {
+      "id": "V1",
+      "status": "planned_not_implemented",
+      "kind": "validation",
+      "priority": "per-completed-group",
+      "detail": "INVARIANTS-AND-VALIDATION.md",
+      "hard_dependencies": [
+        "selected_batches_G1_G3"
+      ],
+      "preserves_existing_function_and_effects": true
+    }
+  ],
+  "first_sequence": [
+    "B00",
+    "A1a",
+    "R1b",
+    "D1",
+    "D4",
+    "D5"
+  ],
+  "D5_first_scope": "ID set validation only; no-op writes require separate proof",
+  "coordination_not_algorithm_dependency": [
+    "C1/C2/C4/C5 shared-file coordination",
+    "D9 may reuse D4 content identity or explicit local revision"
+  ],
+  "models": [
+    {
+      "model": "E01-01",
+      "destinations": [
+        "R1a",
+        "RR4"
+      ]
+    },
+    {
+      "model": "E01-02",
+      "destinations": [
+        "RR1"
+      ]
+    },
+    {
+      "model": "E01-03",
+      "destinations": [
+        "R2"
+      ]
+    },
+    {
+      "model": "E01-04",
+      "destinations": [
+        "R1b"
+      ]
+    },
+    {
+      "model": "E01-05",
+      "destinations": [
+        "R3"
+      ]
+    },
+    {
+      "model": "E01-06",
+      "destinations": [
+        "RR2"
+      ]
+    },
+    {
+      "model": "E01-07",
+      "destinations": [
+        "RR2"
+      ]
+    },
+    {
+      "model": "E01-08",
+      "destinations": [
+        "RR3",
+        "R3"
+      ]
+    },
+    {
+      "model": "E01-09",
+      "destinations": [
+        "R4"
+      ]
+    },
+    {
+      "model": "E01-10",
+      "destinations": [
+        "RR4"
+      ]
+    },
+    {
+      "model": "E01-11",
+      "destinations": [
+        "RR4"
+      ]
+    },
+    {
+      "model": "E02-M01",
+      "destinations": [
+        "C1"
+      ]
+    },
+    {
+      "model": "E02-M02",
+      "destinations": [
+        "CR1"
+      ]
+    },
+    {
+      "model": "E02-M03",
+      "destinations": [
+        "C2"
+      ]
+    },
+    {
+      "model": "E02-M04",
+      "destinations": [
+        "C1"
+      ]
+    },
+    {
+      "model": "E02-M05",
+      "destinations": [
+        "C1",
+        "CR2"
+      ]
+    },
+    {
+      "model": "E02-M06",
+      "destinations": [
+        "CR3"
+      ]
+    },
+    {
+      "model": "E02-M07",
+      "destinations": [
+        "CR4",
+        "D4"
+      ]
+    },
+    {
+      "model": "E02-M08",
+      "destinations": [
+        "CR5"
+      ]
+    },
+    {
+      "model": "E02-M09",
+      "destinations": [
+        "C4"
+      ]
+    },
+    {
+      "model": "E02-M10",
+      "destinations": [
+        "C3a",
+        "C3b",
+        "CR7"
+      ]
+    },
+    {
+      "model": "E02-M11",
+      "destinations": [
+        "CR1"
+      ]
+    },
+    {
+      "model": "E02-M12",
+      "destinations": [
+        "C5"
+      ]
+    },
+    {
+      "model": "E03-01",
+      "destinations": [
+        "D1"
+      ]
+    },
+    {
+      "model": "E03-02",
+      "destinations": [
+        "D1"
+      ]
+    },
+    {
+      "model": "E03-03",
+      "destinations": [
+        "D6"
+      ]
+    },
+    {
+      "model": "E03-04",
+      "destinations": [
+        "D3"
+      ]
+    },
+    {
+      "model": "E03-05",
+      "destinations": [
+        "D7"
+      ]
+    },
+    {
+      "model": "E03-06",
+      "destinations": [
+        "D5"
+      ]
+    },
+    {
+      "model": "E03-07",
+      "destinations": [
+        "D2"
+      ]
+    },
+    {
+      "model": "E03-08",
+      "destinations": [
+        "D4"
+      ]
+    },
+    {
+      "model": "E03-09",
+      "destinations": [
+        "D9"
+      ]
+    },
+    {
+      "model": "E03-10",
+      "destinations": [
+        "D9"
+      ]
+    },
+    {
+      "model": "E03-11",
+      "destinations": [
+        "D2",
+        "D3"
+      ]
+    },
+    {
+      "model": "E03-12",
+      "destinations": [
+        "D8"
+      ]
+    },
+    {
+      "model": "E03-13",
+      "destinations": [
+        "D10"
+      ]
+    },
+    {
+      "model": "E03-14",
+      "destinations": [
+        "D11"
+      ]
+    }
+  ],
+  "additional_derived_analysis": {
+    "E00_same_prediction": [
+      "A1a",
+      "A1b"
+    ],
+    "new_original_finding": false
+  },
+  "finding_routes": [
+    {
+      "finding_id": "PERF-D01-001",
+      "title": "长按触边后仍继续排程",
+      "destinations": "R1a;RR4",
+      "classification": "candidate_or_validation;research_only",
+      "detail_report": "P1-RENDER.md",
+      "notes": "与D04B-001同链；触边timer/rigid触感保留，只去重昂贵工作。"
+    },
+    {
+      "finding_id": "PERF-D01-002",
+      "title": "第一人称边界搜索嵌套球桌网格射线",
+      "destinations": "RR1",
+      "classification": "research_only",
+      "detail_report": "P1-RENDER.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D01-003",
+      "title": "P01 诊断录制在 Release 源码路径仍存在",
+      "destinations": "RR4",
+      "classification": "research_only",
+      "detail_report": "P1-RENDER.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D01-004",
+      "title": "打点盘灰区在 UI 路径同步重复求可用边界",
+      "destinations": "R2",
+      "classification": "candidate_or_validation",
+      "detail_report": "P1-RENDER.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D02-001",
+      "title": "硬件能力或精确契约失败会连带退出多个台呢优化阶段",
+      "destinations": "RR3",
+      "classification": "research_only",
+      "detail_report": "P1-RENDER.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D02-002",
+      "title": "非每日清台入口的冷反射准备仍可同步烘焙和等待GPU",
+      "destinations": "RR2",
+      "classification": "research_only",
+      "detail_report": "P1-RENDER.md",
+      "notes": "与005及页面冷准备按父子时间去重"
+    },
+    {
+      "finding_id": "PERF-D02-003",
+      "title": "当前P01临时俯视是按需第二渲染视图；旧截图分支不能替代它的预算",
+      "destinations": "R3;RR3",
+      "classification": "candidate_or_validation;research_only",
+      "detail_report": "P1-RENDER.md",
+      "notes": "CPU首次协调和GPU第二视图分开；不删除临时俯视。"
+    },
+    {
+      "finding_id": "PERF-D02-004",
+      "title": "每次UIView更新在台呢颜色未变时仍遍历球材质并重复写同一uniform",
+      "destinations": "R1b",
+      "classification": "candidate_or_validation",
+      "detail_report": "P1-RENDER.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D02-005",
+      "title": "特写底图冷缓存仍在MainActor建立完整liveReference场景并同步snapshot",
+      "destinations": "RR2",
+      "classification": "research_only",
+      "detail_report": "P1-RENDER.md",
+      "notes": "与002及页面冷准备按父子时间去重"
+    },
+    {
+      "finding_id": "PERF-D03-001",
+      "title": "部分反解、开球失效后没有合作取消在途计算",
+      "destinations": "C1",
+      "classification": "candidate_or_validation",
+      "detail_report": "P2-COMPUTE.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D03-002",
+      "title": "单杆失败分支会扩展候选，并可能为落选候选构建呈现数据",
+      "destinations": "C2;CR2;CR4",
+      "classification": "candidate_or_validation;research_only",
+      "detail_report": "P2-COMPUTE.md",
+      "notes": "direct/pocket只延迟呈现；Bank/Kick排名与出题预算各自研究。"
+    },
+    {
+      "finding_id": "PERF-D03-003",
+      "title": "空间局部求解的取消检查位于外层，内层自适应/接触迭代需测量尾延迟与分配",
+      "destinations": "CR1",
+      "classification": "research_only",
+      "detail_report": "P2-COMPUTE.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D03-004",
+      "title": "并发调用下部分分段计时会互相覆盖，不能据此排序热点",
+      "destinations": "B00",
+      "classification": "candidate_or_validation",
+      "detail_report": "P0-BASELINE-PREDICTION.md",
+      "notes": "DEBUG计时配对风险，非Release卡顿原因"
+    },
+    {
+      "finding_id": "PERF-D04A-001",
+      "title": "连续瞄准、键入与重复观察意图同步重写恢复档",
+      "destinations": "D6",
+      "classification": "research_only",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04A-002",
+      "title": "场景瞄准连续输入反复移除并新建线节点",
+      "destinations": "RR5",
+      "classification": "research_only",
+      "detail_report": "P1-RENDER.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04A-003",
+      "title": "图谱离屏后保留一个在途八轨批次，取消只挡提交与下一批",
+      "destinations": "C4",
+      "classification": "candidate_or_validation",
+      "detail_report": "P2-COMPUTE.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04A-004",
+      "title": "图谱八轨计算后为全部库数预制轨迹，多次全样本扫描随事件数扩大",
+      "destinations": "C4",
+      "classification": "candidate_or_validation",
+      "detail_report": "P2-COMPUTE.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04A-005",
+      "title": "假想球练习每次答题后在主 Actor 拉取全部角度历史再聚合",
+      "destinations": "D3",
+      "classification": "research_only",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04A-006",
+      "title": "球感教学 body 在缓存未命中时同步创建真场景和离屏快照",
+      "destinations": "RR2",
+      "classification": "research_only",
+      "detail_report": "P1-RENDER.md",
+      "notes": "球感冷快照消费者；非每帧"
+    },
+    {
+      "finding_id": "PERF-D04B-001",
+      "title": "思路/打三触边等值微调仍提交预测",
+      "destinations": "R1a",
+      "classification": "candidate_or_validation",
+      "detail_report": "P1-RENDER.md",
+      "notes": "与D01-001同一触发链"
+    },
+    {
+      "finding_id": "PERF-D04B-002",
+      "title": "序列冷预览与引导杆间同步真实求解占用主Actor",
+      "destinations": "CR6",
+      "classification": "research_only",
+      "detail_report": "P2-COMPUTE.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04B-003",
+      "title": "计划列表每模板卡片重复汇总整用户历史",
+      "destinations": "D1",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04B-004",
+      "title": "心得搜索和单日编辑反复在UI路径扫描全史",
+      "destinations": "D1",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "心得同轮派生归D1；D2普通历史读取不代验心得查询范围。"
+    },
+    {
+      "finding_id": "PERF-D04B-005",
+      "title": "训练1Hz计时会进入非时钟数据派生链",
+      "destinations": "D9",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04B-006",
+      "title": "首页按钮几何变更时在主线程预计算装饰物理",
+      "destinations": "T1",
+      "classification": "research_only",
+      "detail_report": "TOOLS-AND-DECORATION.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04B-007",
+      "title": "每日自动推荐在盘面边界同步扫描角度窗口",
+      "destinations": "CR3",
+      "classification": "research_only",
+      "detail_report": "P2-COMPUTE.md",
+      "notes": "含D04C空间推荐消费者；非每日拖方向枚举"
+    },
+    {
+      "finding_id": "PERF-D04C-001",
+      "title": "七类评分练习杆前在主线程按240Hz预积分终态朝向",
+      "destinations": "C3a;C3b;CR7",
+      "classification": "candidate_or_validation;research_only",
+      "detail_report": "P2-COMPUTE.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04C-002",
+      "title": "准度自由练习同步续题且原记录持续增长",
+      "destinations": "CR4;D6",
+      "classification": "research_only",
+      "detail_report": "P2-COMPUTE.md;P3-DATA-UI.md",
+      "notes": "出题计算CR4；无限练习累计记录仅D6协议研究，已有300ms草稿合并保留。"
+    },
+    {
+      "finding_id": "PERF-D04C-003",
+      "title": "部分首入或切分类仍同步读解题库",
+      "destinations": "D4;CR4",
+      "classification": "candidate_or_validation;research_only",
+      "detail_report": "P3-DATA-UI.md;P2-COMPUTE.md",
+      "notes": "D4仅记录交界，独立MultiBall/TrainingBank冷准备归CR4研究，非Drill内容实施。"
+    },
+    {
+      "finding_id": "PERF-D04C-004",
+      "title": "当前轨迹评分按两条路径厘米数乘积增长",
+      "destinations": "CR5",
+      "classification": "research_only",
+      "detail_report": "P2-COMPUTE.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04C-005",
+      "title": "球形编辑重建整套辅助线，撤销与静止测量存在额外增长/刷新",
+      "destinations": "RR5",
+      "classification": "research_only",
+      "detail_report": "P1-RENDER.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04C-006",
+      "title": "空间预览完成后仍构造完整快照、声音事实与显示路线",
+      "destinations": "C5;CR1",
+      "classification": "candidate_or_validation;research_only",
+      "detail_report": "P2-COMPUTE.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04C-007",
+      "title": "空间练习重入仍同步读取并验证完整历史轨迹",
+      "destinations": "D3",
+      "classification": "research_only",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "独立SpatialPracticeArchive草稿+history文件协议，不等同LocalBank恢复。"
+    },
+    {
+      "finding_id": "PERF-D04C-008",
+      "title": "照片入口使用完整源图，输出上限不限制解码/归一化工作集",
+      "destinations": "D10",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "含头像与拍照入口，D05不重复计"
+    },
+    {
+      "finding_id": "PERF-D04C-009",
+      "title": "精讲保留已访问球形全部section与图片，图集一次收集当前图片",
+      "destinations": "D11",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04C-010",
+      "title": "训练目标页仍全历史Query并重复聚合",
+      "destinations": "D1",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D04C-011",
+      "title": "大型单条记录编辑同步生成完整草稿和输入行",
+      "destinations": "D9",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D05-001",
+      "title": "恢复练习在主线程扫描并解码同类全历史",
+      "destinations": "D3",
+      "classification": "research_only",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D05-002",
+      "title": "同步意图不合并，重复上传同一实体的最新快照",
+      "destinations": "D7",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "未证明元数据/游标/错误消费者等价时整批仅研究。"
+    },
+    {
+      "finding_id": "PERF-D05-003",
+      "title": "自定义球形同步逐操作主线程整档读写，验证含二重扫描",
+      "destinations": "D5",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D05-004",
+      "title": "显式 owner 合并/保留在主线程一次处理完整数据图",
+      "destinations": "D3",
+      "classification": "research_only",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D05-005",
+      "title": "云恢复分页限制行数，完整响应字节仍可能很大",
+      "destinations": "D8",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D05-006",
+      "title": "读取“今天”先 fetch owner 全部日程",
+      "destinations": "D2",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D05-007",
+      "title": "排课、权益与详情来源检查重复同步解码 Bundle 内容",
+      "destinations": "D4",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "含History HIST-01，不重复列号"
+    },
+    {
+      "finding_id": "PERF-D06-001",
+      "title": "共享浮窗边界检测在挂载期间周期性扫描 UIWindow",
+      "destinations": "R4",
+      "classification": "candidate_or_validation",
+      "detail_report": "P1-RENDER.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D06-002",
+      "title": "音效开启后的冷准备包含 MainActor 文件读取、转换及重复样本准备",
+      "destinations": "S1",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "同prepare无损PCM复用；后台解码另证，默认音效OFF保留。"
+    },
+    {
+      "finding_id": "PERF-D06-003",
+      "title": "大量未完成组数放大输入控件数量与 activeIndex 重扫",
+      "destinations": "D9",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D06-004",
+      "title": "预热取消以阶段为粒度，失活/清缓存会同步等待当前阶段",
+      "destinations": "RR2",
+      "classification": "research_only",
+      "detail_report": "P1-RENDER.md",
+      "notes": "跨D02预热同因；保留取消/drain安全语义"
+    },
+    {
+      "finding_id": "PERF-D06-005",
+      "title": "离线视频写入背压等待缺少失败/取消出口",
+      "destinations": "T2",
+      "classification": "outside_app",
+      "detail_report": "TOOLS-AND-DECORATION.md",
+      "notes": "离线工具无已核App消费者，不计App提速。"
+    },
+    {
+      "finding_id": "PERF-D06-006",
+      "title": "隐藏但保留页面的恢复与库存 timer 需要运行态闭环",
+      "destinations": "RR4",
+      "classification": "research_only",
+      "detail_report": "P1-RENDER.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    },
+    {
+      "finding_id": "PERF-D06-007",
+      "title": "分享卡首次渲染和微信编码串行占用 MainActor",
+      "destinations": "D10",
+      "classification": "candidate_or_validation",
+      "detail_report": "P3-DATA-UI.md",
+      "notes": "按对应批次保留完整结果与既有功能效果；未实施。"
+    }
+  ],
+  "runtime_validated": 0,
+  "production_changes": 0,
+  "implementation_status_source": "../implementation/CURRENT.md"
+}

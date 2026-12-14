@@ -1,0 +1,1441 @@
+{
+  "schema": "cuephys-efficiency-count-model-v1",
+  "batch": "E02",
+  "status": "static_complete_pending_parent_review",
+  "baseline_commit": "c9a35029451b7648a63532272dfed29173fceeea",
+  "model_policy": "same_as_current_session",
+  "runtime_validated": 0,
+  "new_findings_count": 0,
+  "count_semantics": "结构计数或带假设的纯算术，不是实际计时/典型负载/FPS/温度；槽位、解析评估、短模拟、完整引擎分列。",
+  "models": [
+    {
+      "id": "E02-M01",
+      "title": "平面事件循环：球对候选与完整求根分开",
+      "related_perf": [
+        "PERF-D03-002",
+        "PERF-D03-001"
+      ],
+      "consumer": "每日/走位自由预览与其他 planarReference 引擎调用；BreakSimulator 同内核",
+      "trigger_frequency": "每次实际启动的求解；不是每显示帧",
+      "formula": "pair_visits=N*(N-1)/2; eligible_nonoverlap_pairs=pair_visits-(N-M)*(N-M-1)/2; boundary_visits=M*(L+A+P)",
+      "units": {
+        "N": "枚举球数",
+        "M": "有平移/加速度球数",
+        "L/A/P": "直库/圆库/袋几何数量",
+        "E": "实际事件轮数"
+      },
+      "complexity": "每轮 O(N^2+M*(L+A+P)) 枚举，加缓存未命中的求根、resolve和record成本；总量对实际 E 求和",
+      "classification": "必要正确性工作；缓存/静止保护有效；条件增长风险",
+      "protections_and_limits": "appDefault=planarReference；静止/进袋/负缓存/正缓存跳过；event/time budget、rest、contact/interest early stop、每轮 token；初始重叠处理最多50轮有收敛早退。候选枚举不是每对都求四次根。",
+      "examples": [
+        {
+          "name": "单动球与满桌移动",
+          "inputs": {
+            "N": 16,
+            "M": 1
+          },
+          "formula": "choose(16,2); choose(16,2)-choose(15,2)",
+          "outputs": {
+            "pair_visits": 120,
+            "nonoverlap_kinematically_eligible_pairs": 15
+          },
+          "qualification": "假设16个未进袋球、非接触非重叠，仅1球平移；缓存还会减少求根。3球对应3对；16球全动才有120对进入后续资格检查。"
+        }
+      ],
+      "anchors": [
+        {
+          "path": "CuePhys/Core/Physics/EventDrivenEngine.swift",
+          "lines": [
+            24,
+            68
+          ],
+          "sha256": "f1ee4ab0ef3d09ec5ebcad1de7c68dee460035294b3e26850ad8b65db57652fe"
+        },
+        {
+          "path": "CuePhys/Core/Physics/EventDrivenEngine.swift",
+          "lines": [
+            960,
+            1007
+          ],
+          "sha256": "f1ee4ab0ef3d09ec5ebcad1de7c68dee460035294b3e26850ad8b65db57652fe"
+        },
+        {
+          "path": "CuePhys/Core/Physics/EventDrivenEngine.swift",
+          "lines": [
+            1176,
+            1519
+          ],
+          "sha256": "f1ee4ab0ef3d09ec5ebcad1de7c68dee460035294b3e26850ad8b65db57652fe"
+        },
+        {
+          "path": "CuePhys/Core/PositionPlay/PositionPlayShotSolver.swift",
+          "lines": [
+            65,
+            115
+          ],
+          "sha256": "888ee2db7cbcbfd7e46ad2d16b8aeb1189259bc78b257a1c8f80079c62624b6c"
+        }
+      ],
+      "runtime_validated": false
+    },
+    {
+      "id": "E02-M02",
+      "title": "空间自适应推进与取消尾部",
+      "related_perf": [
+        "PERF-D03-003"
+      ],
+      "consumer": "SpatialPractice 显式 spatialPractice；SpatialQuiz 空间求解",
+      "trigger_frequency": "每次已启动空间 worker 内局部推进；非普通每日默认",
+      "formula": "isolated_integrate_calls=3*(A+R-S)+S; work=sum(actual_contact_maps * actual_rotation_iterations * active_contacts)+other_integration",
+      "units": {
+        "A": "接受试步数",
+        "R": "拒绝试步数",
+        "S": "静止快捷退出试步数",
+        "counts": "实际调用/迭代次数"
+      },
+      "complexity": "对实际接受/拒绝试步、接触簇规模与收敛迭代求和；不能由模拟秒数唯一推出CPU",
+      "classification": "必要误差控制；取消粒度/临时数组为条件风险",
+      "protections_and_limits": "run通常整步+两半步3 integrate，静止 shortcut 1；advanceTogether 单球快捷避免再套一层 shared step-doubling；BVH、平面接管、残差早退；4096/100000是防护上限；取消在混合外循环，内层无token。",
+      "examples": [
+        {
+          "name": "单体误差控制计数",
+          "inputs": {
+            "accepted_trials": 100,
+            "rejected_trials": 20,
+            "stationary_shortcut_trials": 10
+          },
+          "formula": "3*(100+20-10)+10",
+          "outputs": {
+            "integrate_calls": 340
+          },
+          "qualification": "假设规模，不是当前实际迭代；不将此数再与4096×4096相乘为真实工作量。"
+        }
+      ],
+      "anchors": [
+        {
+          "path": "CuePhys/Core/Physics/EventDrivenEngine.swift",
+          "lines": [
+            451,
+            477
+          ],
+          "sha256": "f1ee4ab0ef3d09ec5ebcad1de7c68dee460035294b3e26850ad8b65db57652fe"
+        },
+        {
+          "path": "CuePhys/Core/Physics/TrajectoryRecorder.swift",
+          "lines": [
+            621,
+            713
+          ],
+          "sha256": "511525e2805f60f09c1fe0fd34ae5946cad39ff62b30f5676d5197b63bde3a9a"
+        },
+        {
+          "path": "CuePhys/Core/Physics/TrajectoryRecorder.swift",
+          "lines": [
+            1239,
+            1306
+          ],
+          "sha256": "511525e2805f60f09c1fe0fd34ae5946cad39ff62b30f5676d5197b63bde3a9a"
+        },
+        {
+          "path": "CuePhys/Core/Physics/TrajectoryRecorder.swift",
+          "lines": [
+            1473,
+            1508
+          ],
+          "sha256": "511525e2805f60f09c1fe0fd34ae5946cad39ff62b30f5676d5197b63bde3a9a"
+        },
+        {
+          "path": "CuePhys/Core/Physics/TrajectoryRecorder.swift",
+          "lines": [
+            1528,
+            1580
+          ],
+          "sha256": "511525e2805f60f09c1fe0fd34ae5946cad39ff62b30f5676d5197b63bde3a9a"
+        },
+        {
+          "path": "CuePhys/Features/SpatialPractice/SpatialPracticeViewModel.swift",
+          "lines": [
+            390,
+            421
+          ],
+          "sha256": "5054c2c7bd9a615579ffc5b858b99033a4d6362de722f84b2c8080c25693e257"
+        }
+      ],
+      "runtime_validated": false
+    },
+    {
+      "id": "E02-M03",
+      "title": "三个瞄准入口及失败分支放大",
+      "related_perf": [
+        "PERF-D03-002"
+      ],
+      "consumer": "daily freeAim→simulateFree；pocket→predictForPositionSolve；准度/分离类→predict",
+      "trigger_frequency": "daily连续预览单飞+pending；live启动间隔1/24秒，实际完成数由耗时/输入/取消决定",
+      "formula": "classic_short=49+13+13; golden_calls=2+ceil(log(W/tol)/log(1/0.618034)); pocket_full=1+k; k<=20 OR k<=96 (near-rail pruned survivors); free_full=1",
+      "units": {
+        "W/tol": "角度宽度/终止宽度，使用同单位",
+        "k": "实际追加完整候选模拟",
+        "B": "呈现球数",
+        "D": "模拟秒"
+      },
+      "complexity": "经典75次短评分+最终模拟；fast约23次解析评分+1及条件补搜；presentation每模拟候选约 O(B*120*D*lookup)",
+      "classification": "落选候选呈现为可避免工作的候选；瞄准与终验本身必要",
+      "protections_and_limits": "几何不可行零引擎；75为stopAfterContact短模拟，不是75次整杆；fast解析总扇区阻断早退；普通20与近库96互斥；后者先解析剪枝且成功即停；includePresentation关联searchEarlyStop，不能直接关闭等同无损优化。",
+      "examples": [
+        {
+          "name": "解析黄金分割",
+          "inputs": {
+            "width_deg": 24,
+            "tolerance_deg": 0.001,
+            "invPhi": 0.618034
+          },
+          "formula": "2+ceil(log(24/.001)/log(1/.618034))",
+          "outputs": {
+            "ideal_real_arithmetic_score_calls": 23
+          },
+          "qualification": "纯实数算术模型；Swift Float逐轮边界/branch会影响最后一轮，非运行计数。"
+        },
+        {
+          "name": "近库幸存者后处理",
+          "inputs": {
+            "surviving_extra_candidates": 7,
+            "balls": 3,
+            "duration_seconds": 5
+          },
+          "formula": "(1+7)*3*(120*5+1)",
+          "outputs": {
+            "nominal_playback_samples": 14424
+          },
+          "qualification": "假设8个实际模拟结果均includePresentation且同为5模拟秒；Float累加polyline为约数，不是96全量模拟。"
+        }
+      ],
+      "anchors": [
+        {
+          "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+          "lines": [
+            211,
+            252
+          ],
+          "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836"
+        },
+        {
+          "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+          "lines": [
+            964,
+            1050
+          ],
+          "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836"
+        },
+        {
+          "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+          "lines": [
+            1850,
+            1962
+          ],
+          "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836"
+        },
+        {
+          "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+          "lines": [
+            1975,
+            2001
+          ],
+          "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836"
+        },
+        {
+          "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+          "lines": [
+            2086,
+            2109
+          ],
+          "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836"
+        },
+        {
+          "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+          "lines": [
+            463,
+            499
+          ],
+          "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836"
+        },
+        {
+          "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+          "lines": [
+            1769,
+            1783
+          ],
+          "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836"
+        },
+        {
+          "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+          "lines": [
+            468,
+            468
+          ],
+          "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc"
+        },
+        {
+          "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+          "lines": [
+            2654,
+            2707
+          ],
+          "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc"
+        }
+      ],
+      "runtime_validated": false
+    },
+    {
+      "id": "E02-M04",
+      "title": "走位反解矩阵与请求内复用",
+      "related_perf": [
+        "PERF-D03-001"
+      ],
+      "consumer": "思路画落区/过点；三球规划反解，后台solve后可fallback",
+      "trigger_frequency": "每个用户反解请求；不随SCN帧数倍乘",
+      "formula": "grid=C*V; memo_aims=X*V; V=1+round((vmax-vmin)/step); zero_slice=Y*V; total_engine=sum(actual_upgrade+retry+finalization+optional_robustness)",
+      "units": {
+        "C": "合法spinX/spinY组合",
+        "X": "唯一横塞数",
+        "Y": "零横塞时竖塞数",
+        "V": "速度数"
+      },
+      "complexity": "粗矩阵O(CV)，瞄准memo O(XV*G)；附加局部细化/终验按真实分支计；并行不减少总工作",
+      "classification": "已有有效降维；失效后继续计算为可避免工作",
+      "protections_and_limits": "零横塞先扫，fallback复用完成cell和aim；解析rollout，含糊才engine；finalize用冻结offset；robustness默认false；每轮算完才代次挡提交，算法未合作取消；不依据注释秒数。",
+      "examples": [
+        {
+          "name": "standard粗矩阵",
+          "inputs": {
+            "X": 3,
+            "Y": 5,
+            "vmin": 0.6,
+            "vmax": 6.0,
+            "step": 0.3
+          },
+          "formula": "V=19; X*Y*V; X*V; Y*V",
+          "outputs": {
+            "velocity_count": 19,
+            "coarse_cells": 285,
+            "memo_aims": 57,
+            "zero_slice_cells": 95
+          },
+          "qualification": "当前默认、组合均在合法圆盘内；不包含精修，不等于285次完整引擎。"
+        },
+        {
+          "name": "passThrough粗矩阵",
+          "inputs": {
+            "X": 3,
+            "Y": 3,
+            "V": 37
+          },
+          "formula": "3*3*37;3*37;3*37",
+          "outputs": {
+            "coarse_cells": 333,
+            "memo_aims": 111,
+            "zero_slice_cells": 111
+          },
+          "qualification": "当前默认；先零后全扫不是111+333个全新cell，缓存与analyticOnly未决格需区分。"
+        }
+      ],
+      "anchors": [
+        {
+          "path": "CuePhys/Core/PositionPlay/PositionPlaySolver.swift",
+          "lines": [
+            20,
+            102
+          ],
+          "sha256": "0e45bf89c87954274a01331e875b3927af217554c73ec399b181b9b93c3141a9"
+        },
+        {
+          "path": "CuePhys/Core/PositionPlay/PositionPlaySolver.swift",
+          "lines": [
+            137,
+            190
+          ],
+          "sha256": "0e45bf89c87954274a01331e875b3927af217554c73ec399b181b9b93c3141a9"
+        },
+        {
+          "path": "CuePhys/Core/PositionPlay/PositionPlaySolver.swift",
+          "lines": [
+            291,
+            337
+          ],
+          "sha256": "0e45bf89c87954274a01331e875b3927af217554c73ec399b181b9b93c3141a9"
+        },
+        {
+          "path": "CuePhys/Core/PositionPlay/PositionPlaySolver.swift",
+          "lines": [
+            414,
+            475
+          ],
+          "sha256": "0e45bf89c87954274a01331e875b3927af217554c73ec399b181b9b93c3141a9"
+        },
+        {
+          "path": "CuePhys/Core/PositionPlay/PositionPlaySolver.swift",
+          "lines": [
+            595,
+            700
+          ],
+          "sha256": "0e45bf89c87954274a01331e875b3927af217554c73ec399b181b9b93c3141a9"
+        },
+        {
+          "path": "CuePhys/Features/PositionPlay/ViewModels/SiluTrainerViewModel.swift",
+          "lines": [
+            750,
+            780
+          ],
+          "sha256": "498358a92370ef059d3adc9622e1583fd17af55c3b77a8ec00c084ef15ef545b"
+        },
+        {
+          "path": "CuePhys/Features/PositionPlay/ViewModels/PlanThreeViewModel.swift",
+          "lines": [
+            1176,
+            1210
+          ],
+          "sha256": "98bfe9d7bcc36dedfc04616fe2cd5607bee78028ad4f73386c4f8a8433140991"
+        }
+      ],
+      "runtime_validated": false
+    },
+    {
+      "id": "E02-M05",
+      "title": "Bank/Kick分层搜索、最小塞和容错",
+      "related_perf": [
+        "PERF-D03-002",
+        "PERF-D03-001"
+      ],
+      "consumer": "翻袋/颗星解球正式VM缓存miss；走位失败Bank fallback",
+      "trigger_frequency": "用户求解、盘面/力度变更；后台busy gate/cache",
+      "formula": "rail_seeds=sum(4*2^(n-1),n=1..3)=28; initial_bank_pipelines=3*28; initial_kick_pipelines=3*28*2; one_pipeline_engine<=8+8+2*3; final_robustness=6*R",
+      "units": {
+        "R": "reduce后有效代表路线数，非显示条数",
+        "pipelines": "搜索子管线数，非仿真数"
+      },
+      "complexity": "每子管线粗扫<=41角度+<=3谷底精修，缓存/解析/终验；groups可O(R_raw^2*route_match)；最小塞memo按seed/spin唯一键",
+      "classification": "必要覆盖/排名工作；呈现晚物化候选，不能先截top破坏goodness",
+      "protections_and_limits": "prepareAim早退；粗扫命中后有限追加、解析优先、各8歧义budget、最多6去重终验；kick centered+contact真实两路；minSpin请求内single-flight含失败cache、最多4 refined workers；正式VM limit:nil，显示12/16不是工作上限；robustness用于最终rank。 materializeBankKick复用已完成recorder，不推进物理；bankKickValidation每probe一轮完整runShot，呈现与评分应分开。",
+      "examples": [
+        {
+          "name": "初始子管线",
+          "inputs": {
+            "rail_lengths": [
+              1,
+              2,
+              3
+            ],
+            "spin_levels": 3,
+            "kick_objectives": 2
+          },
+          "formula": "(4+8+16)*3; (4+8+16)*3*2",
+          "outputs": {
+            "rail_seeds": 28,
+            "bank_pipeline_slots": 84,
+            "kick_pipeline_slots": 168
+          },
+          "qualification": "槽位上限；几何早退、取消会减，绝非84/168次完整引擎。"
+        },
+        {
+          "name": "单子管线阶段预算",
+          "inputs": {
+            "coarse_half_deg": 8,
+            "coarse_step_deg": 0.4,
+            "valleys": 3,
+            "refine_width_deg": 0.6,
+            "refine_tol_deg": 0.02
+          },
+          "formula": "1+2*(8/.4); 3*(2+ceil(log(.6/.02)/log(1/.618034))); 8+8+6",
+          "outputs": {
+            "coarse_angles": 41,
+            "nominal_refine_score_calls_max": 30,
+            "engine_calls_budget_bound": 22
+          },
+          "qualification": "不含外层最小塞、robustness及kick单序fallback；refine缓存可减少调用。"
+        },
+        {
+          "name": "全catalog容错",
+          "inputs": {
+            "reduced_representatives": 20
+          },
+          "formula": "6*20",
+          "outputs": {
+            "forward_validation_probes": 120
+          },
+          "qualification": "假设20代表，非已测catalog；不能先按未测goodness截12再测而声称保序。"
+        }
+      ],
+      "anchors": [
+        {
+          "path": "CuePhys/Features/AngleTraining/BankKickDifficulty.swift",
+          "lines": [
+            528,
+            701
+          ],
+          "sha256": "87792e1188a0801dc5ec26a702a255383d63f89aff4455901b8ebe5af3971db3"
+        },
+        {
+          "path": "CuePhys/Features/AngleTraining/BankKickDifficulty.swift",
+          "lines": [
+            749,
+            901
+          ],
+          "sha256": "87792e1188a0801dc5ec26a702a255383d63f89aff4455901b8ebe5af3971db3"
+        },
+        {
+          "path": "CuePhys/Features/AngleTraining/BankKickDifficulty.swift",
+          "lines": [
+            305,
+            376
+          ],
+          "sha256": "87792e1188a0801dc5ec26a702a255383d63f89aff4455901b8ebe5af3971db3"
+        },
+        {
+          "path": "CuePhys/Features/AngleTraining/BankShotCalculator.swift",
+          "lines": [
+            481,
+            492
+          ],
+          "sha256": "3d86c5390da7b4a1dedb8c17d24e49687fc33da7b645c74e05a6c3bb04570c3a"
+        },
+        {
+          "path": "CuePhys/Features/AngleTraining/DiamondSystemCalculator.swift",
+          "lines": [
+            279,
+            292
+          ],
+          "sha256": "4f5ad74f6c054c90b62bf2f5c37494c8f174a54e0160f81ecda1cf79455ebf23"
+        },
+        {
+          "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+          "lines": [
+            1112,
+            1259
+          ],
+          "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836"
+        },
+        {
+          "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+          "lines": [
+            1424,
+            1619
+          ],
+          "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836"
+        },
+        {
+          "path": "CuePhys/Features/AngleTraining/ViewModels/BankShotViewModel.swift",
+          "lines": [
+            1424,
+            1463
+          ],
+          "sha256": "7dd933ec849d6745cb3a64ffb49cbec630d8db1427fb83740be648fcc4d8da95"
+        },
+        {
+          "path": "CuePhys/Features/AngleTraining/ViewModels/DiamondSystemViewModel.swift",
+          "lines": [
+            1301,
+            1346
+          ],
+          "sha256": "3806a0b201b7e16ee9c88efd2346ab362a70206bda6a42942c146e5f7087be17"
+        },
+        {
+          "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+          "lines": [
+            1069,
+            1110
+          ],
+          "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836"
+        }
+      ],
+      "runtime_validated": false
+    },
+    {
+      "id": "E02-M06",
+      "title": "杆末推荐的几何窗口扫描",
+      "related_perf": [
+        "PERF-D04B-007"
+      ],
+      "consumer": "daily自动推荐→dailyCandidates(forSelection:true)→pipeAttack；Defense同算法",
+      "trigger_frequency": "盘面变化/杆末/编辑完成；同盘缓存复用；不是每次方向拖动",
+      "formula": "route_probes=sum(max(2,ceil(width_deg/.01))+1); uncached_window_grid=sum(ceil(span_deg/step)+1); step=.05,.025 plus conditional .005,.0025",
+      "units": {
+        "width_deg": "每正宽窗口角宽",
+        "span_deg": "真实扫描角域",
+        "O": "障碍数",
+        "Q": "触发的封闭搜索数"
+      },
+      "complexity": "route O(probes*(O+rails))；窗miss另有24轮边界refine与固定几何；无法采样证明封闭时节点search<=8192深40",
+      "classification": "主Actor条件风险；同盘cache有效，窗口命中不等于评分预计算",
+      "protections_and_limits": "automaticRecommendation/free/manual/locked gates；confirmingBlocks=false省末尾证明，正窗内无可达sample仍可search；搜索每节点取消，0.01网格内无取消；不得粗化破坏窄窗。",
+      "examples": [
+        {
+          "name": "推荐窗口命中",
+          "inputs": {
+            "targets": 7,
+            "pockets_each": 6,
+            "intervals_each": 1,
+            "width_deg": 1.0
+          },
+          "formula": "7*6*(ceil(1/.01)+1)",
+          "outputs": {
+            "reachable_route_probes": 4242
+          },
+          "qualification": "假设每目标每袋恰一个1度正窗；障碍早退使每probe成本不同；无物理仿真。"
+        },
+        {
+          "name": "单窗miss网格",
+          "inputs": {
+            "scan_span_deg": 20,
+            "initial_steps_deg": [
+              0.05,
+              0.025
+            ],
+            "conditional_fine_steps_deg": [
+              0.005,
+              0.0025
+            ]
+          },
+          "formula": "(20/.05+1)+(20/.025+1); plus (20/.005+1)+(20/.0025+1)",
+          "outputs": {
+            "initial_grid_samples": 1202,
+            "with_conditional_fine_grid_samples": 13204
+          },
+          "qualification": "假设各档相同20度角域，仅网格点计数，另有端点扩展、24轮边界精修、孤立方向与展示点。"
+        }
+      ],
+      "anchors": [
+        {
+          "path": "CuePhys/Features/DefensePractice/DefenseAttackAssessment.swift",
+          "lines": [
+            73,
+            145
+          ],
+          "sha256": "ffc21f6bdfc3745309e6abbaf03e8aacac18c1d6300498fee0155ac075c2e30c"
+        },
+        {
+          "path": "CuePhys/Features/DefensePractice/DefenseAttackAssessment.swift",
+          "lines": [
+            280,
+            314
+          ],
+          "sha256": "ffc21f6bdfc3745309e6abbaf03e8aacac18c1d6300498fee0155ac075c2e30c"
+        },
+        {
+          "path": "CuePhys/Core/Scene/AngleSceneCalculator.swift",
+          "lines": [
+            1298,
+            1348
+          ],
+          "sha256": "370132e96c6ceb178f08b9606c68b89eaa2a877000dca2dde558dc36fafe8c40"
+        },
+        {
+          "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+          "lines": [
+            2149,
+            2192
+          ],
+          "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc"
+        },
+        {
+          "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+          "lines": [
+            2228,
+            2246
+          ],
+          "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc"
+        }
+      ],
+      "runtime_validated": false
+    },
+    {
+      "id": "E02-M07",
+      "title": "出题与答题求解的分支放大",
+      "related_perf": [
+        "PERF-D03-002",
+        "PERF-D04C-002",
+        "PERF-D04C-003",
+        "PERF-D04C-004"
+      ],
+      "consumer": "Separation出题/玩家击球；TwoBall参考materialize与玩家击球；Accuracy自由续题",
+      "trigger_frequency": "准备/下一题/一杆，不是每帧；Separation/TwoBall后台，Accuracy续15题MainActor",
+      "formula": "center_coarse<=1+round((4.5-.5)/.01)=401; center_fine<=5; sampled_answers<=48; cleanup_inputs<=14+10*vertical+10*lateral; TwoBall_materialize_slots<=128*16*5; classic_predict_per_solve uses M03",
+      "units": {
+        "counts": "分阶段候选/solve调用，不等于完整仿真",
+        "seconds": "TwoBall30秒为实际wall budget检查，不是预期用时"
+      },
+      "complexity": "实际尝试solve之和；Separation sample4096是随机数学非physics；TwoBall压缩RDP另有最坏二次点距离扫描",
+      "classification": "条件冷/失败风险；已存方向省去瞄准为有效优化；必要题目有效性开销",
+      "protections_and_limits": "Separation首成功返回，cleanAnswer仅第一个合格答案且jaw/window条件触发一次；取消在solve前后但predict内未传token；TwoBall每layout/ref取消和30秒墙钟check，当前sim无法硬截止；reference saved direction→一次simulateFree，玩家direction nil→瞄准predict再free。materialize做RDP，不做ArcRMS。",
+      "examples": [
+        {
+          "name": "最低速度边界",
+          "inputs": {
+            "low_mps": 0.5,
+            "high_mps": 4.5,
+            "step_mps": 0.01,
+            "fine_step_mps": 0.0025
+          },
+          "formula": "1+(4.5-.5)/.01;1+.01/.0025;14+10+10",
+          "outputs": {
+            "coarse_solve_calls_max": 401,
+            "fine_solve_calls_max": 5,
+            "cleanup_inputs_max": 34
+          },
+          "qualification": "独立阶段上限；不能算48*34。无最低合格速度时不会进入48答题分支。"
+        },
+        {
+          "name": "TwoBall枚举槽位",
+          "inputs": {
+            "layouts": 128,
+            "questions_each": 16,
+            "refs_each": 5
+          },
+          "formula": "128*16*5",
+          "outputs": {
+            "materialize_slots_bound": 10240
+          },
+          "qualification": "不是实际仿真数：首可用题返回、seen/axes/lookup过滤、30秒和取消均缩小。"
+        },
+        {
+          "name": "Accuracy续题几何fallback",
+          "inputs": {
+            "new_questions": 15,
+            "random_draws_per_board": 128,
+            "grid_axis": 33
+          },
+          "formula": "33*33;15*(128+33*33)",
+          "outputs": {
+            "grid_square_slots_per_board": 1089,
+            "nominal_all_board_slot_bound": 18255
+          },
+          "qualification": "格点圆盘外会过滤；实际候选board可能多于15，draw accepting失败可换board。该数只是假设15个board各走满随机和方格槽位，非整次draw上限，且无物理仿真。"
+        }
+      ],
+      "anchors": [
+        {
+          "path": "CuePhys/Features/SeparationPractice/SeparationQuestionGenerator.swift",
+          "lines": [
+            24,
+            125
+          ],
+          "sha256": "c76c0268ce59b821ca8e2d8a5578bf6d5bd96b135b981956bd6a664b26e6f720"
+        },
+        {
+          "path": "CuePhys/Features/SeparationPractice/SeparationQuestionGenerator.swift",
+          "lines": [
+            184,
+            297
+          ],
+          "sha256": "c76c0268ce59b821ca8e2d8a5578bf6d5bd96b135b981956bd6a664b26e6f720"
+        },
+        {
+          "path": "CuePhys/Core/Physics/BTPhysicsConstants.swift",
+          "lines": [
+            216,
+            216
+          ],
+          "sha256": "5815b68e578ff2c8e3c4de1fd3156f0ce6bc821510c3c5089429b3788ae67cdb"
+        },
+        {
+          "path": "CuePhys/Features/TwoBallPractice/TwoBallQuestionPreparer.swift",
+          "lines": [
+            55,
+            99
+          ],
+          "sha256": "ebf33aba11670a11bdef1823e499473e1b40a13792ce3b160cf786812a66ce69"
+        },
+        {
+          "path": "CuePhys/Features/TwoBallPractice/TwoBallQuestionPreparer.swift",
+          "lines": [
+            120,
+            246
+          ],
+          "sha256": "ebf33aba11670a11bdef1823e499473e1b40a13792ce3b160cf786812a66ce69"
+        },
+        {
+          "path": "CuePhys/Features/TwoBallPractice/TwoBallBankStore.swift",
+          "lines": [
+            243,
+            257
+          ],
+          "sha256": "8b9eed6afe7ff5633d61fe14ce0b00804811af38bfa04000f929d99fb76d4d50"
+        },
+        {
+          "path": "CuePhys/Features/AccuracyPractice/AccuracyTipSelector.swift",
+          "lines": [
+            44,
+            91
+          ],
+          "sha256": "c8a5b0c3f892dae6ffbeba45ca587bfdb27c87757bb4f7cb96c52ab0dac8ca8e"
+        },
+        {
+          "path": "CuePhys/Features/AccuracyPractice/AccuracyPracticeViewModel.swift",
+          "lines": [
+            685,
+            707
+          ],
+          "sha256": "7537b19c052f769564c89f72f1c86819b9face2f1175f66bb196e7848bb1c4c2"
+        }
+      ],
+      "runtime_validated": false
+    },
+    {
+      "id": "E02-M08",
+      "title": "当前1cm弧长RMS动态规划",
+      "related_perf": [
+        "PERF-D04C-004"
+      ],
+      "consumer": "SeparationShot评分、TwoBall复用；Separation cleanAnswer近邻筛选",
+      "trigger_frequency": "每次通过进袋/犯规门控的评分；后台；非每显示帧",
+      "formula": "P=ceil(target_length_cm); Q=ceil(actual_length_cm); DP_cells=P*Q; squared_distance_calls=3*P*Q+P+Q; row_double_slots=2*(Q+1)",
+      "units": {
+        "P/Q": "每1cm弧长cell数",
+        "length_cm": "厘米非原折线顶点数"
+      },
+      "complexity": "采样O(original_points+P+Q)；DP O(PQ)，行缓冲O(Q)，完整两路径O(P+Q)；两条等长翻倍→4倍DP",
+      "classification": "必要评分数值契约；长路径条件风险；不能冒称可无损降512",
+      "protections_and_limits": "当前v3 ArcRMS不受旧512 DTW封顶；犯规/未进袋早退0采样，空轨迹nil；每采样cell及每DP行取消，内行无check；不判定free-mode重复无用因记录消费者仍在。",
+      "examples": [
+        {
+          "name": "双5米路径",
+          "inputs": {
+            "target_length_cm": 500,
+            "actual_length_cm": 500
+          },
+          "formula": "500*500;3*500*500+500+500;2*(500+1)*8",
+          "outputs": {
+            "dp_cells": 250000,
+            "squared_distance_evaluations": 751000,
+            "row_buffer_payload_bytes": 8016
+          },
+          "qualification": "纯Double有效载荷估算，不含Array/Path/分配；非运行峰值。"
+        },
+        {
+          "name": "双10米路径",
+          "inputs": {
+            "P": 1000,
+            "Q": 1000
+          },
+          "formula": "1000*1000;2*(1000+1)*8",
+          "outputs": {
+            "dp_cells": 1000000,
+            "row_buffer_payload_bytes": 16016
+          },
+          "qualification": "假设路线长度；不是宣称典型每杆10米。"
+        }
+      ],
+      "anchors": [
+        {
+          "path": "CuePhys/Features/SeparationPractice/SeparationTrajectoryScore.swift",
+          "lines": [
+            69,
+            139
+          ],
+          "sha256": "2e69519bc7b626d3ff59d055ebc4b47a71e547f63d1de45f51448fb1cb28bce7"
+        },
+        {
+          "path": "CuePhys/Features/SeparationPractice/SeparationTrajectoryScore.swift",
+          "lines": [
+            189,
+            208
+          ],
+          "sha256": "2e69519bc7b626d3ff59d055ebc4b47a71e547f63d1de45f51448fb1cb28bce7"
+        },
+        {
+          "path": "CuePhys/Features/SeparationPractice/SeparationPracticeRecord.swift",
+          "lines": [
+            55,
+            70
+          ],
+          "sha256": "685402cfe7c3f84709f5b5ad1a46044d785c6b5ca3938ab53d52fc37f8ebd4c2"
+        },
+        {
+          "path": "CuePhys/Features/SeparationPractice/SeparationQuestionGenerator.swift",
+          "lines": [
+            212,
+            225
+          ],
+          "sha256": "c76c0268ce59b821ca8e2d8a5578bf6d5bd96b135b981956bd6a664b26e6f720"
+        }
+      ],
+      "runtime_validated": false
+    },
+    {
+      "id": "E02-M09",
+      "title": "8轨图谱重采样与9种路径预制",
+      "related_perf": [
+        "PERF-D04A-003",
+        "PERF-D04A-004"
+      ],
+      "consumer": "分离角/吃库加塞图谱实际双VM",
+      "trigger_frequency": "每个合并后的8轨worker；suspend只挡提交/下一批，一个在途批次仍可完成",
+      "formula": "engine_calls=8+retry_tracks (0..8); U<=ceil(120*D)+1+event_count+contactTime_extra; filter_visits=U*sum(nonempty_path_segment_counts)",
+      "units": {
+        "D": "本轨显示模拟秒",
+        "U": "去重后全局采样点",
+        "segments": "9种路径各自事件分段数"
+      },
+      "complexity": "每轨采样O(U*lookup+UlogU)，9版本扫描O(U*Σsegments)，simplify再线性；8轨并行不减少总工作",
+      "classification": "重复全样本filter为可避免遍历候选；9版本预制是库数切换取舍",
+      "protections_and_limits": "仅不完整切片才二次引擎；路径stop<=start早退，点简化但filter前仍扫全U；8轨固定受合同，关显轨不等于少算；单飞+pending+suspendepoch有效但无计算取消。 条件同输入重复：Cushion spinX弦半长<1e-6时返回8个0档，VM仍逐轨预测；正式控件/避让后是否能保持极限输入及频率未验证，可先对同输入共享结果。",
+      "examples": [
+        {
+          "name": "图谱条件上界",
+          "inputs": {
+            "tracks": 8,
+            "duration_seconds": 10,
+            "events_each": 20,
+            "extra_contact_time": 1,
+            "path_variants": 9
+          },
+          "formula": "U<=1200+1+20+1; visits<=8*9*(20+1)*1222",
+          "outputs": {
+            "samples_per_track_bound": 1222,
+            "sample_predicate_visits_bound": 1847664,
+            "engine_calls_range": [
+              8,
+              16
+            ]
+          },
+          "qualification": "假设规模及保守上界：不可能所有9路径都覆盖每个事件，空路径更少；数字不是实际点访问/引擎分布。"
+        }
+      ],
+      "anchors": [
+        {
+          "path": "CuePhys/Features/AngleTraining/AtlasSpinTrackSelection.swift",
+          "lines": [
+            59,
+            145
+          ],
+          "sha256": "c61fd69993da61a382e3cd7959fa342633c3177f4f57152fca8080177ca59870"
+        },
+        {
+          "path": "CuePhys/Features/AngleTraining/ViewModels/SeparationAngleAtlasViewModel.swift",
+          "lines": [
+            363,
+            468
+          ],
+          "sha256": "41567b67f2fdbeb2ce558e38c73ff0c00715efd692cbb5ed770aad242dee667c"
+        },
+        {
+          "path": "CuePhys/Features/AngleTraining/ViewModels/CushionEnglishAtlasViewModel.swift",
+          "lines": [
+            377,
+            488
+          ],
+          "sha256": "9daee042f45161bbe71d47fb4624ad5d1115495914fc957226dc91a9c4446923"
+        },
+        {
+          "path": "CuePhys/Features/AngleTraining/SeparationAngleAtlasGeometry.swift",
+          "lines": [
+            15,
+            29
+          ],
+          "sha256": "c19ba8b028f3bf517f780cd23e8b781ab771f265c94c0c403741824a20ffa23c"
+        },
+        {
+          "path": "CuePhys/Features/AngleTraining/CushionEnglishAtlasGeometry.swift",
+          "lines": [
+            24,
+            59
+          ],
+          "sha256": "9419907f778dc90cfc9a6a89ecea08d4be69c3f7a2a3d9c4ccde5bc8f26975fc"
+        }
+      ],
+      "runtime_validated": false
+    },
+    {
+      "id": "E02-M10",
+      "title": "新杆播放前240Hz终姿态预积分",
+      "related_perf": [
+        "PERF-D04C-001"
+      ],
+      "consumer": "Defense/Bank/Kick/KBall/TwoBall/ThreeBall/Separation七练习VM",
+      "trigger_frequency": "一次新杆完整播放前，MainActor；replay跳过，trajectory-only分支不入play",
+      "formula": "steps=sum(max(1,ceil(240*end_i))); stateAt_calls=steps+B; transient_nodes=B",
+      "units": {
+        "end_i": "第i球捕获时间或shot.duration模拟秒",
+        "B": "physicalKeys球数"
+      },
+      "complexity": "O(Σsteps_i*lookup)；平面stateAt二分frames，非每次重跑物理；每球一个暂态SCNNode",
+      "classification": "主Actor可迁移/合并计算候选；最终朝向为必要持久化语义",
+      "protections_and_limits": "只新杆；捕获球缩短；静止/零角速度delta可返回单位四元数，但dt>0的advance仍归一化并写node.simdOrientation，外层仍stateAt；记录最终pose再开杆，不是已证明内存泄漏/每帧求解。",
+      "examples": [
+        {
+          "name": "3球5秒未捕获",
+          "inputs": {
+            "B": 3,
+            "end_seconds": [
+              5,
+              5,
+              5
+            ],
+            "hz": 240
+          },
+          "formula": "3*ceil(5*240);3*(ceil(5*240)+1)",
+          "outputs": {
+            "spin_integrations": 3600,
+            "stateAt_calls": 3603,
+            "transient_nodes": 3
+          },
+          "qualification": "假设规模；early capture按每球end分别代入，不能拿最长时间当所有球事实。"
+        }
+      ],
+      "anchors": [
+        {
+          "path": "CuePhys/Features/DefensePractice/DefensePracticeViewModel.swift",
+          "lines": [
+            551,
+            590
+          ],
+          "sha256": "1afbe67196801cf42d494b96c74f13dba12be4559e4d6e96307814a7a8ba4b16"
+        },
+        {
+          "path": "CuePhys/Features/BankPractice/BankPracticeViewModel.swift",
+          "lines": [
+            539,
+            577
+          ],
+          "sha256": "b3b0acffc546348bcf4c1051bdcf81ea4e71e2d6196df57e8e7dd882c512a887"
+        },
+        {
+          "path": "CuePhys/Features/KickPractice/KickPracticeViewModel.swift",
+          "lines": [
+            514,
+            551
+          ],
+          "sha256": "e5f60f25ccf00bce8eaf1f2652873821c0abf9bf194b9b812611bb5889a5991c"
+        },
+        {
+          "path": "CuePhys/Features/KBallPractice/KBallPracticeViewModel.swift",
+          "lines": [
+            513,
+            551
+          ],
+          "sha256": "b8f517758be1936cb2ce61219d039634f6ec551d7dabf9f67935fa6287786fa3"
+        },
+        {
+          "path": "CuePhys/Features/TwoBallPractice/TwoBallPracticeViewModel.swift",
+          "lines": [
+            603,
+            645
+          ],
+          "sha256": "21c73db5125b4f29b33f3ba30fdb7b339416e991eefb49f84759e19ee62b6bf9"
+        },
+        {
+          "path": "CuePhys/Features/ThreeBallPractice/ThreeBallPracticeViewModel.swift",
+          "lines": [
+            579,
+            617
+          ],
+          "sha256": "36824fecdf37693233269eb9d5933c643cb7f6af45f41a8e5a67cd2a146378ed"
+        },
+        {
+          "path": "CuePhys/Features/SeparationPractice/SeparationPracticeViewModel.swift",
+          "lines": [
+            577,
+            618
+          ],
+          "sha256": "4a1f53ca4374146525c69109f460163b04f71ca3ebc873364e3d2a98792b3a12"
+        },
+        {
+          "path": "CuePhys/Core/Physics/TrajectoryPlayback.swift",
+          "lines": [
+            390,
+            425
+          ],
+          "sha256": "e59625d0cfd62b9a9be9266a8b1f47b4e74639c4259dbef78a4bd46a19421fee"
+        },
+        {
+          "path": "CuePhys/Core/Physics/TrajectoryPlayback.swift",
+          "lines": [
+            34,
+            50
+          ],
+          "sha256": "e59625d0cfd62b9a9be9266a8b1f47b4e74639c4259dbef78a4bd46a19421fee"
+        }
+      ],
+      "runtime_validated": false
+    },
+    {
+      "id": "E02-M11",
+      "title": "空间预览240Hz全时轴冻结",
+      "related_perf": [
+        "PERF-D04C-006"
+      ],
+      "consumer": "SpatialPractice drainPredictions 每个有效预测结果 freeze→record/sample→routes/shot",
+      "trigger_frequency": "合并worker完成后；非每raw输入；后台，后续音频会跨MainActor",
+      "formula": "U<=ceil(240*D)+1+F+2*I+X+E; sampling_attempts=B*U; sort O(UlogU)",
+      "units": {
+        "D": "playback模拟秒<=45",
+        "F": "recorded frame条数",
+        "I": "局部interval条数",
+        "X": "exit条数",
+        "E": "事件条数",
+        "B": "before活动球数"
+      },
+      "complexity": "O(BU*lookup + UlogU)；全局时轴将别球事件/区间端点传给每球；后置常量压缩不减少迭代",
+      "classification": "必要回放/朝向/事件契约；被替换预览全量冻结为条件过早准备风险",
+      "protections_and_limits": "buildPolylines:false已省一次折线；单worker+pending+55ms非immediate延迟、token/generation/owner；采样每64索引取消；端点Set去重，constant三点压缩；hidesAssists/minimal只门控后续routes。",
+      "examples": [
+        {
+          "name": "16球10秒基础网格",
+          "inputs": {
+            "B": 16,
+            "D": 10,
+            "hz": 240,
+            "additional_unique_event_times": 0
+          },
+          "formula": "16*(ceil(240*10)+1)",
+          "outputs": {
+            "sampling_attempts": 38416
+          },
+          "qualification": "假设没有新增独立事件时刻；真实U可能更大；最终paths可压缩更小，不能据此推峰值字节。"
+        }
+      ],
+      "anchors": [
+        {
+          "path": "CuePhys/Features/SpatialPractice/SpatialPracticeViewModel.swift",
+          "lines": [
+            390,
+            455
+          ],
+          "sha256": "5054c2c7bd9a615579ffc5b858b99033a4d6362de722f84b2c8080c25693e257"
+        },
+        {
+          "path": "CuePhys/Features/SpatialPractice/SpatialPracticeRecord.swift",
+          "lines": [
+            196,
+            260
+          ],
+          "sha256": "aef68462e4901fb78526a37162c2ce793c0ac877657d3eb95c7338d304f50593"
+        },
+        {
+          "path": "CuePhys/Features/SpatialPractice/SpatialPracticeViewModel.swift",
+          "lines": [
+            708,
+            728
+          ],
+          "sha256": "5054c2c7bd9a615579ffc5b858b99033a4d6362de722f84b2c8080c25693e257"
+        }
+      ],
+      "runtime_validated": false
+    },
+    {
+      "id": "E02-M12",
+      "title": "空间预览音频准备与主Actor切换",
+      "related_perf": [
+        "PERF-D04C-006"
+      ],
+      "consumer": "SpatialPractice freeze后总会请求timeline；play时才看soundEffectsEnabled",
+      "trigger_frequency": "每个未取消、冻结成功的预测，不要求实际击球；MainActor timeline后回worker生成spatialSounds",
+      "formula": "timeline~O(C log C+N^2+edge_frame_visits); rack_pair_checks=N*(N-1)/2; edge_frame_visits=sum(frames_before_first_hit_plus_20ms_per_edge); spatial_contacts_sort O(S log S)",
+      "units": {
+        "C": "接触声事实数",
+        "N": "初始静止非母球数",
+        "S": "局部静态接触数",
+        "frames": "记录帧非120/240Hz样本"
+      },
+      "complexity": "准备复杂度随接触数/球群/窗口内帧数；路径只播放赢家时仍给预览做音频",
+      "classification": "未提交且随后被替换的preview音频是可证未被播放工作；对可被复用提交的preview只是提早准备，需区分",
+      "protections_and_limits": "token在MainActor跳转前后检查；timeline本身无token；没有ball接触/无cue首碰/非静止head/小component早退；rack边扫描仅首碰+20ms而非全程；当前facts路径不用legacy每event找帧；静音时仍可能为持久回放保留sound，不能无条件删。",
+      "examples": [
+        {
+          "name": "满架邻接图",
+          "inputs": {
+            "stationary_object_balls": 15
+          },
+          "formula": "15*14/2",
+          "outputs": {
+            "initial_neighbor_distance_checks": 105
+          },
+          "qualification": "只有sound事实/first cue hit/head guards通过才建图；后续edge数随实际相邻结构，不等于105条边均扫描。"
+        },
+        {
+          "name": "窗口帧合并",
+          "inputs": {
+            "actual_rack_edges_including_cue": 31,
+            "equal_timestamp_frames_before_window_end": 40
+          },
+          "formula": "31*40",
+          "outputs": {
+            "matched_frame_pair_iterations": 1240
+          },
+          "qualification": "假设全部边未提前分离且时间戳对齐；非当前实测，真实帧数由引擎事件决定。"
+        }
+      ],
+      "anchors": [
+        {
+          "path": "CuePhys/Features/SpatialPractice/SpatialPracticeViewModel.swift",
+          "lines": [
+            426,
+            450
+          ],
+          "sha256": "5054c2c7bd9a615579ffc5b858b99033a4d6362de722f84b2c8080c25693e257"
+        },
+        {
+          "path": "CuePhys/Features/SpatialPractice/SpatialPracticeViewModel.swift",
+          "lines": [
+            528,
+            537
+          ],
+          "sha256": "5054c2c7bd9a615579ffc5b858b99033a4d6362de722f84b2c8080c25693e257"
+        },
+        {
+          "path": "CuePhys/Core/Audio/ShotAudioScheduler.swift",
+          "lines": [
+            64,
+            114
+          ],
+          "sha256": "42242f4a02f3574a263885cc327ef59aa442f835b0ea5999cbb95a95e2a32625"
+        },
+        {
+          "path": "CuePhys/Core/Audio/ShotAudioScheduler.swift",
+          "lines": [
+            129,
+            213
+          ],
+          "sha256": "42242f4a02f3574a263885cc327ef59aa442f835b0ea5999cbb95a95e2a32625"
+        },
+        {
+          "path": "CuePhys/Features/SpatialPractice/SpatialPracticeRecord.swift",
+          "lines": [
+            153,
+            166
+          ],
+          "sha256": "aef68462e4901fb78526a37162c2ce793c0ac877657d3eb95c7338d304f50593"
+        }
+      ],
+      "runtime_validated": false
+    }
+  ],
+  "verification": {
+    "model_count": 12,
+    "source_files": 39,
+    "sha_mismatches_to_baseline": [],
+    "tracked_diff_empty": true,
+    "checks_run": [
+      "SHA256 against frozen git blob for each anchored source",
+      "pure arithmetic examples recomputed in Python; no production code imported/executed"
+    ],
+    "tests_run": [],
+    "arithmetic_assertions_passed": 36,
+    "arithmetic_checks": [
+      {
+        "id": "M01_pairs",
+        "computed": 120,
+        "expected": 120,
+        "passed": true
+      },
+      {
+        "id": "M01_moving",
+        "computed": 15,
+        "expected": 15,
+        "passed": true
+      },
+      {
+        "id": "M02_integrates",
+        "computed": 340,
+        "expected": 340,
+        "passed": true
+      },
+      {
+        "id": "M03_golden",
+        "computed": 23,
+        "expected": 23,
+        "passed": true
+      },
+      {
+        "id": "M03_presentation",
+        "computed": 14424,
+        "expected": 14424,
+        "passed": true
+      },
+      {
+        "id": "M04_standard",
+        "computed": 285,
+        "expected": 285,
+        "passed": true
+      },
+      {
+        "id": "M04_aims",
+        "computed": 57,
+        "expected": 57,
+        "passed": true
+      },
+      {
+        "id": "M04_pass",
+        "computed": 333,
+        "expected": 333,
+        "passed": true
+      },
+      {
+        "id": "M04_pass_aims",
+        "computed": 111,
+        "expected": 111,
+        "passed": true
+      },
+      {
+        "id": "M05_sequences",
+        "computed": 28,
+        "expected": 28,
+        "passed": true
+      },
+      {
+        "id": "M05_bank",
+        "computed": 84,
+        "expected": 84,
+        "passed": true
+      },
+      {
+        "id": "M05_kick",
+        "computed": 168,
+        "expected": 168,
+        "passed": true
+      },
+      {
+        "id": "M05_coarse",
+        "computed": 41,
+        "expected": 41,
+        "passed": true
+      },
+      {
+        "id": "M05_refine",
+        "computed": 30,
+        "expected": 30,
+        "passed": true
+      },
+      {
+        "id": "M05_engine_bound",
+        "computed": 22,
+        "expected": 22,
+        "passed": true
+      },
+      {
+        "id": "M05_robustness",
+        "computed": 120,
+        "expected": 120,
+        "passed": true
+      },
+      {
+        "id": "M06_routes",
+        "computed": 4242,
+        "expected": 4242,
+        "passed": true
+      },
+      {
+        "id": "M06_cold",
+        "computed": 1202,
+        "expected": 1202,
+        "passed": true
+      },
+      {
+        "id": "M06_fine",
+        "computed": 13204,
+        "expected": 13204,
+        "passed": true
+      },
+      {
+        "id": "M07_coarse",
+        "computed": 401,
+        "expected": 401,
+        "passed": true
+      },
+      {
+        "id": "M07_fine",
+        "computed": 5,
+        "expected": 5,
+        "passed": true
+      },
+      {
+        "id": "M07_neighbor",
+        "computed": 34,
+        "expected": 34,
+        "passed": true
+      },
+      {
+        "id": "M07_twoball",
+        "computed": 10240,
+        "expected": 10240,
+        "passed": true
+      },
+      {
+        "id": "M07_accuracy",
+        "computed": 18255,
+        "expected": 18255,
+        "passed": true
+      },
+      {
+        "id": "M08_DP",
+        "computed": 250000,
+        "expected": 250000,
+        "passed": true
+      },
+      {
+        "id": "M08_sq",
+        "computed": 751000,
+        "expected": 751000,
+        "passed": true
+      },
+      {
+        "id": "M08_bytes",
+        "computed": 8016,
+        "expected": 8016,
+        "passed": true
+      },
+      {
+        "id": "M08_double_DP",
+        "computed": 1000000,
+        "expected": 1000000,
+        "passed": true
+      },
+      {
+        "id": "M08_double_bytes",
+        "computed": 16016,
+        "expected": 16016,
+        "passed": true
+      },
+      {
+        "id": "M09_points",
+        "computed": 1222,
+        "expected": 1222,
+        "passed": true
+      },
+      {
+        "id": "M09_bound",
+        "computed": 1847664,
+        "expected": 1847664,
+        "passed": true
+      },
+      {
+        "id": "M10_steps",
+        "computed": 3600,
+        "expected": 3600,
+        "passed": true
+      },
+      {
+        "id": "M10_lookups",
+        "computed": 3603,
+        "expected": 3603,
+        "passed": true
+      },
+      {
+        "id": "M11_samples",
+        "computed": 38416,
+        "expected": 38416,
+        "passed": true
+      },
+      {
+        "id": "M12_pairs",
+        "computed": 105,
+        "expected": 105,
+        "passed": true
+      },
+      {
+        "id": "M12_frames",
+        "computed": 1240,
+        "expected": 1240,
+        "passed": true
+      }
+    ]
+  }
+}

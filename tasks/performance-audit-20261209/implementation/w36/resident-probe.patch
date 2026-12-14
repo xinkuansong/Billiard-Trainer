@@ -1,0 +1,9 @@
+--- probe.py
++++ resident-probe.py
+@@ -31,3 +31,6 @@
+         commit36.end("cameraCommit")
+     }
+     /// Freeze""")
++patch(view,'if scnView.isPlaying != active { scnView.isPlaying = active }','''if !LampMotion.shared.drive36(scnView,active) {
++                if scnView.isPlaying != active { scnView.isPlaying = active }
++            }''')

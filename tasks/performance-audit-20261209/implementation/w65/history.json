@@ -1,0 +1,47 @@
+{
+  "pid": 1161,
+  "source": "W64 observed request and entry timestamps",
+  "limitation": "Treating all notices as ordinary gives an optimistic limit, not an app performance prediction.",
+  "original": {
+    "peak": 314,
+    "claimed": 9388,
+    "last": 9388,
+    "enteredInsideGap": 145,
+    "pendingAtStop": [
+      43,
+      105,
+      91,
+      184,
+      172,
+      290,
+      215,
+      225,
+      195,
+      23,
+      18,
+      1,
+      2
+    ]
+  },
+  "allOrdinary": {
+    "peak": 1,
+    "claimed": 7739,
+    "last": 9388,
+    "enteredInsideGap": 1,
+    "pendingAtStop": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  }
+}

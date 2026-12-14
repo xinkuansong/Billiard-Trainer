@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="730" viewBox="0 0 1160 730" role="img" aria-labelledby="title"><title id="title">W62 台呢和直绘的合并收益</title><rect width="1160" height="730" fill="white"/><g font-family="PingFang SC, Helvetica Neue, sans-serif">
+<text x="36" y="49" font-size="29" font-weight="700" text-anchor="start" fill="#153448">台呢优化和直绘合并后，收益能持续多久？</text>
+<text x="1120" y="48" font-size="17" font-weight="500" text-anchor="end" fill="#496279">A16 iPad   /   每日清台 3D   /   W62</text>
+<text x="36" y="86" font-size="17" font-weight="400" text-anchor="start" fill="#496279">每帧 GPU 耗时的配对降幅，按帧分段取四对的中位数。正数表示比 W61 使用原台呢时更快。</text>
+<text x="36" y="141" font-size="21" font-weight="600" text-anchor="start" fill="#153448">第一人称拖瞄  ·  40 方向高光</text>
+<path d="M91 184.0 L556 184.0" stroke="#dfebef"/>
+<text x="81" y="189.0" font-size="14" font-weight="400" text-anchor="end" fill="#496279">20%</text>
+<path d="M91 227.5 L556 227.5" stroke="#dfebef"/>
+<text x="81" y="232.5" font-size="14" font-weight="400" text-anchor="end" fill="#496279">15%</text>
+<path d="M91 271.0 L556 271.0" stroke="#dfebef"/>
+<text x="81" y="276.0" font-size="14" font-weight="400" text-anchor="end" fill="#496279">10%</text>
+<path d="M91 314.5 L556 314.5" stroke="#dfebef"/>
+<text x="81" y="319.5" font-size="14" font-weight="400" text-anchor="end" fill="#496279">5%</text>
+<path d="M91 358.0 L556 358.0" stroke="#91a9b3"/>
+<text x="81" y="363.0" font-size="14" font-weight="400" text-anchor="end" fill="#496279">0%</text>
+<path d="M91 401.5 L556 401.5" stroke="#dfebef"/>
+<text x="81" y="406.5" font-size="14" font-weight="400" text-anchor="end" fill="#496279">-5%</text>
+<rect x="123" y="300.5663719239925" width="58" height="57.433628076007494" fill="#236ab6"><title>4 对降幅为 -6.67%, 10.62%, 2.58%, 19.80%</title></rect>
+<text x="152" y="290.5663719239925" font-size="16" font-weight="650" text-anchor="middle" fill="#236ab6">+6.60%</text>
+<text x="152" y="429" font-size="15" font-weight="400" text-anchor="middle" fill="#496279">前 20 帧</text>
+<rect x="238" y="358" width="58" height="1" fill="#ba4721"><title>4 对降幅为 -0.12%, 0.14%, 0.04%, -0.65%</title></rect>
+<text x="267" y="381.3486931879768" font-size="16" font-weight="650" text-anchor="middle" fill="#ba4721">-0.04%</text>
+<text x="267" y="429" font-size="15" font-weight="400" text-anchor="middle" fill="#496279">第 21–60 帧</text>
+<rect x="353" y="358" width="58" height="5.1047793974912" fill="#ba4721"><title>4 对降幅为 -1.08%, 0.51%, -0.09%, -1.37%</title></rect>
+<text x="382" y="386.1047793974912" font-size="16" font-weight="650" text-anchor="middle" fill="#ba4721">-0.59%</text>
+<text x="382" y="429" font-size="15" font-weight="400" text-anchor="middle" fill="#496279">最后 30 帧</text>
+<rect x="468" y="342.8398464654289" width="58" height="15.160153534571123" fill="#236ab6"><title>4 对降幅为 -1.90%, 2.95%, 0.53%, 5.40%</title></rect>
+<text x="497" y="332.8398464654289" font-size="16" font-weight="650" text-anchor="middle" fill="#236ab6">+1.74%</text>
+<text x="497" y="429" font-size="15" font-weight="400" text-anchor="middle" fill="#496279">整段</text>
+<path d="M36 455 L556 455" stroke="#dfebef"/>
+<text x="36" y="482" font-size="17" font-weight="500" text-anchor="start" fill="#496279">GPU 慢帧 P95</text>
+<text x="549" y="482" font-size="19" font-weight="600" text-anchor="end" fill="#ba4721">15.60  →  16.18 ms</text>
+<path d="M36 496 L556 496" stroke="#dfebef"/>
+<text x="36" y="523" font-size="17" font-weight="500" text-anchor="start" fill="#496279">回调到显示中位</text>
+<text x="549" y="523" font-size="19" font-weight="600" text-anchor="end" fill="#153448">33.19  →  33.21 ms</text>
+<text x="36" y="577" font-size="20" font-weight="600" text-anchor="start" fill="#236ab6">未见跟手性收益</text>
+<text x="590" y="141" font-size="21" font-weight="600" text-anchor="start" fill="#153448">第三人称固定镜头  ·  单次读表</text>
+<path d="M645 184.0 L1110 184.0" stroke="#dfebef"/>
+<text x="635" y="189.0" font-size="14" font-weight="400" text-anchor="end" fill="#496279">20%</text>
+<path d="M645 227.5 L1110 227.5" stroke="#dfebef"/>
+<text x="635" y="232.5" font-size="14" font-weight="400" text-anchor="end" fill="#496279">15%</text>
+<path d="M645 271.0 L1110 271.0" stroke="#dfebef"/>
+<text x="635" y="276.0" font-size="14" font-weight="400" text-anchor="end" fill="#496279">10%</text>
+<path d="M645 314.5 L1110 314.5" stroke="#dfebef"/>
+<text x="635" y="319.5" font-size="14" font-weight="400" text-anchor="end" fill="#496279">5%</text>
+<path d="M645 358.0 L1110 358.0" stroke="#91a9b3"/>
+<text x="635" y="363.0" font-size="14" font-weight="400" text-anchor="end" fill="#496279">0%</text>
+<path d="M645 401.5 L1110 401.5" stroke="#dfebef"/>
+<text x="635" y="406.5" font-size="14" font-weight="400" text-anchor="end" fill="#496279">-5%</text>
+<rect x="677" y="196.361270738594" width="58" height="161.638729261406" fill="#00785d"><title>4 对降幅为 21.71%, 15.95%, 20.05%, 17.11%</title></rect>
+<text x="706" y="186.361270738594" font-size="16" font-weight="650" text-anchor="middle" fill="#00785d">+18.58%</text>
+<text x="706" y="429" font-size="15" font-weight="400" text-anchor="middle" fill="#496279">前 20 帧</text>
+<rect x="792" y="317.2446905440956" width="58" height="40.75530945590441" fill="#00785d"><title>4 对降幅为 4.73%, 5.49%, 4.64%, 3.78%</title></rect>
+<text x="821" y="307.2446905440956" font-size="16" font-weight="650" text-anchor="middle" fill="#00785d">+4.68%</text>
+<text x="821" y="429" font-size="15" font-weight="400" text-anchor="middle" fill="#496279">第 21–60 帧</text>
+<rect x="907" y="316.1312051767633" width="58" height="41.868794823236726" fill="#00785d"><title>4 对降幅为 6.21%, 6.00%, 3.62%, 3.01%</title></rect>
+<text x="936" y="306.1312051767633" font-size="16" font-weight="650" text-anchor="middle" fill="#00785d">+4.81%</text>
+<text x="936" y="429" font-size="15" font-weight="400" text-anchor="middle" fill="#496279">最后 30 帧</text>
+<rect x="1022" y="276.9793379824316" width="58" height="81.02066201756838" fill="#00785d"><title>4 对降幅为 10.63%, 9.34%, 9.29%, 7.75%</title></rect>
+<text x="1051" y="266.9793379824316" font-size="16" font-weight="650" text-anchor="middle" fill="#00785d">+9.31%</text>
+<text x="1051" y="429" font-size="15" font-weight="400" text-anchor="middle" fill="#496279">整段</text>
+<path d="M590 455 L1110 455" stroke="#dfebef"/>
+<text x="590" y="482" font-size="17" font-weight="500" text-anchor="start" fill="#496279">GPU 慢帧 P95</text>
+<text x="1103" y="482" font-size="19" font-weight="600" text-anchor="end" fill="#ba4721">16.11  →  16.47 ms</text>
+<path d="M590 496 L1110 496" stroke="#dfebef"/>
+<text x="590" y="523" font-size="17" font-weight="500" text-anchor="start" fill="#496279">取景到显示中位</text>
+<text x="1103" y="523" font-size="19" font-weight="600" text-anchor="end" fill="#153448">32.47  →  32.42 ms</text>
+<text x="590" y="577" font-size="20" font-weight="600" text-anchor="start" fill="#00785d">绘制更快，慢帧耗时上升</text>
+<path d="M36 607 L1120 607" stroke="#dfebef"/>
+<text x="36" y="644" font-size="16" font-weight="400" text-anchor="start" fill="#496279">每组 4 对，交替先后顺序。第一人称复用相同的 79 笔输入，第三人称固定球位，首帧建表计入耗时。</text>
+<text x="36" y="675" font-size="16" font-weight="400" text-anchor="start" fill="#496279">各时间段有重叠，整段帧数不同。P95 越低越好。两项候选均未达到更换默认研究基线的条件。</text>
+<text x="36" y="704" font-size="15" font-weight="400" text-anchor="start" fill="#496279">数据来源为同一签名包内的 GPU 命令和屏幕显示回执。未测量耗电和温升。</text>
+</g></svg>

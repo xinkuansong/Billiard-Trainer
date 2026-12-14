@@ -1,0 +1,83 @@
+{
+  "run": "421cb5437cfa448ba5b0ca2ed2938a51",
+  "files": 48,
+  "pid": 1738,
+  "third": {
+    "controlSecondSlowerPercent": [
+      6.348485706556506,
+      6.924538559779725,
+      2.2306598093126073
+    ],
+    "threshold": 12.696971413113012,
+    "measured": 6.270902114304366,
+    "orderMedians": {
+      "AB": 10.143994144523127,
+      "BA": 1.9388080103164507
+    },
+    "exploratoryBlocks": [
+      {
+        "order": "ABBA",
+        "pairNumbers": [
+          1,
+          2
+        ],
+        "saving": 5.766909047334701
+      },
+      {
+        "order": "BAAB",
+        "pairNumbers": [
+          3,
+          5
+        ],
+        "saving": 6.292350394036827
+      },
+      {
+        "order": "ABBA",
+        "pairNumbers": [
+          6,
+          7
+        ],
+        "saving": 9.73378965935796
+      }
+    ]
+  },
+  "first": {
+    "controlSecondSlowerPercent": [
+      4.688922036932586,
+      5.21175233979192,
+      5.0700888847024395
+    ],
+    "threshold": 10.140177769404879,
+    "measured": 6.3840229883544435,
+    "orderMedians": {
+      "AB": 6.101121370230844,
+      "BA": 6.666924606478042
+    },
+    "exploratoryBlocks": [
+      {
+        "order": "ABBA",
+        "pairNumbers": [
+          1,
+          2
+        ],
+        "saving": 9.969863370931742
+      },
+      {
+        "order": "BAAB",
+        "pairNumbers": [
+          3,
+          5
+        ],
+        "saving": 5.942230879764021
+      },
+      {
+        "order": "ABBA",
+        "pairNumbers": [
+          6,
+          7
+        ],
+        "saving": 2.109850776167055
+      }
+    ]
+  }
+}

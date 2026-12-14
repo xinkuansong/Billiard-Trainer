@@ -1,0 +1,91 @@
+{
+  "cases": {
+    "VA": {
+      "sha": "c3b71251b434b18196211917a38afba47d56e12a9b4ee88471745edd4cbb9c4c",
+      "pid": 1951,
+      "rotation": [
+        1035710330,
+        1044098938,
+        1049412507,
+        1064336059
+      ],
+      "counts": {
+        "loupe": {
+          "draws": 14,
+          "filtered": 0,
+          "forwarded": 114,
+          "intents": 6,
+          "pages": 14,
+          "published": 114,
+          "visible": 13
+        },
+        "release": {
+          "draws": 17,
+          "filtered": 0,
+          "forwarded": 138,
+          "intents": 7,
+          "pages": 17,
+          "published": 138,
+          "visible": 0
+        }
+      },
+      "images": {
+        "before": "d434b97f5d84f1ecdb0bfcdccc04149e9f7c3a7b3ccd6d25325d72d47ef0953b",
+        "loupe": "8b0f75cb99fa9caf8f4b3e91089c72df4361282ca43439d599443b179e28d733",
+        "release": "64572547132a32cd3ea9496575297e3f4dcf770eff7b0aace988805e840d12ed"
+      }
+    },
+    "VB": {
+      "sha": "f723f6fcca45c777c1a0908100013708fd4d9a34111aab80c71583ae49b692cd",
+      "pid": 1954,
+      "rotation": [
+        1035710330,
+        1044098938,
+        1049412507,
+        1064336059
+      ],
+      "counts": {
+        "loupe": {
+          "draws": 12,
+          "filtered": 0,
+          "forwarded": 95,
+          "intents": 6,
+          "pages": 12,
+          "published": 95,
+          "visible": 11
+        },
+        "release": {
+          "draws": 15,
+          "filtered": 57,
+          "forwarded": 81,
+          "intents": 7,
+          "pages": 15,
+          "published": 138,
+          "visible": 0
+        }
+      },
+      "images": {
+        "before": "d434b97f5d84f1ecdb0bfcdccc04149e9f7c3a7b3ccd6d25325d72d47ef0953b",
+        "loupe": "8b0f75cb99fa9caf8f4b3e91089c72df4361282ca43439d599443b179e28d733",
+        "release": "64572547132a32cd3ea9496575297e3f4dcf770eff7b0aace988805e840d12ed"
+      }
+    }
+  },
+  "checks": {
+    "VA.visible": true,
+    "VA.routing": true,
+    "VB.visible": true,
+    "VB.routing": true,
+    "rotation": true,
+    "visibleBalls": true,
+    "dimensions": true,
+    "mode": true,
+    "state.before": true,
+    "pixels.before": true,
+    "state.loupe": true,
+    "pixels.loupe": true,
+    "state.release": true,
+    "pixels.release": true
+  },
+  "failed": []
+}

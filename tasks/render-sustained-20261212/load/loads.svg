@@ -1,0 +1,299 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="736" viewBox="0 0 1080 736">
+<rect width="1080" height="736" fill="#f4f7f8"/>
+<g font-family="PingFang SC, sans-serif">
+<text x="36" y="46" text-anchor="start" font-size="28" font-weight="700" fill="#152f37">每日清台   /   同样高的 GPU 利用率，两种不同的负载</text>
+<text x="36" y="79" text-anchor="start" font-size="17" font-weight="400" fill="#46636e">iPhone 16 Pro   ·   2026-11-26   ·   两段独立无线记录   ·   每个点约 1 秒</text>
+<rect x="40" y="105" width="24" height="9" rx="3" fill="#00796c"/>
+<text x="74" y="116" text-anchor="start" font-size="16" font-weight="400" fill="#152f37">整机 GPU  %</text>
+<rect x="238" y="105" width="24" height="9" rx="3" fill="#bf5819"/>
+<text x="272" y="116" text-anchor="start" font-size="16" font-weight="400" fill="#152f37">Tiler  %</text>
+<rect x="405" y="105" width="24" height="9" rx="3" fill="#405fc2"/>
+<text x="439" y="116" text-anchor="start" font-size="16" font-weight="400" fill="#152f37">系统屏幕更新  次/秒</text>
+<rect x="694" y="105" width="24" height="9" rx="3" fill="#f7d7be"/>
+<text x="728" y="116" text-anchor="start" font-size="16" font-weight="400" fill="#152f37">GPU 连续采样 ≥ 90% 的最长区段</text>
+<rect x="32" y="147" width="1016" height="245" rx="12" fill="white"/>
+<text x="56" y="183" text-anchor="start" font-size="20" font-weight="650" fill="#152f37">约 15 杆对局 · 提示后前 180 秒</text>
+<text x="1020" y="183" text-anchor="end" font-size="16" font-weight="400" fill="#46636e">全部高负载样点   GPU 93.3%    Tiler 65.7%    屏幕更新 57.8/秒</text>
+<rect x="516.4" y="209.0" width="241.2" height="140" fill="#fff0e4"/>
+<path d="M108 349.0h900" stroke="#d8e3e5" stroke-dasharray="4 3"/>
+<text x="92" y="354.0" text-anchor="end" font-size="14" font-weight="400" fill="#46636e">0</text>
+<path d="M108 307.0h900" stroke="#d8e3e5" stroke-dasharray="4 3"/>
+<text x="92" y="312.0" text-anchor="end" font-size="14" font-weight="400" fill="#46636e">30</text>
+<path d="M108 265.0h900" stroke="#d8e3e5" stroke-dasharray="4 3"/>
+<text x="92" y="270.0" text-anchor="end" font-size="14" font-weight="400" fill="#46636e">60</text>
+<path d="M108 223.0h900" stroke="#d8e3e5" stroke-dasharray="4 3"/>
+<text x="92" y="228.0" text-anchor="end" font-size="14" font-weight="400" fill="#46636e">90</text>
+<path d="M108 209.0h900" stroke="#d8e3e5" stroke-dasharray="4 3"/>
+<text x="108.0" y="373" text-anchor="middle" font-size="14" font-weight="400" fill="#46636e">0s</text>
+<text x="258.0" y="373" text-anchor="middle" font-size="14" font-weight="400" fill="#46636e">30s</text>
+<text x="408.0" y="373" text-anchor="middle" font-size="14" font-weight="400" fill="#46636e">60s</text>
+<text x="558.0" y="373" text-anchor="middle" font-size="14" font-weight="400" fill="#46636e">90s</text>
+<text x="708.0" y="373" text-anchor="middle" font-size="14" font-weight="400" fill="#46636e">120s</text>
+<text x="858.0" y="373" text-anchor="middle" font-size="14" font-weight="400" fill="#46636e">150s</text>
+<text x="1008.0" y="373" text-anchor="middle" font-size="14" font-weight="400" fill="#46636e">180s</text>
+<polyline points="112.6,349.0 118.3,349.0 123.8,349.0 127.5,279.0 132.6,274.8 137.7,349.0 142.8,349.0 148.1,349.0 152.7,349.0 157.7,347.6 162.7,349.0 169.2,349.0 173.8,349.0 178.0,349.0 182.9,349.0 188.0,322.4 193.6,325.2 198.7,325.2 203.7,328.0 208.7,328.0 214.6,328.0 219.8,328.0 223.6,328.0 229.6,328.0 233.3,328.0 238.4,328.0 243.4,328.0 248.5,328.0 253.9,335.0 258.9,326.6 263.9,326.6 268.7,315.4 273.8,307.0 278.9,322.4 283.8,321.0 288.9,323.8 293.8,325.2 298.9,326.6 304.0,325.2 309.0,325.2 314.0,297.2 319.1,281.8 324.1,328.0 329.1,329.4 334.2,329.4 339.3,329.4 344.3,328.0 349.3,315.4 354.4,281.8 359.4,266.4 366.1,274.8 369.5,276.2 375.0,276.2 379.5,274.8 384.6,265.0 390.2,273.4 395.2,265.0 400.2,283.2 405.2,277.6 410.1,263.6 416.1,276.2 421.3,267.8 425.1,266.4 430.2,265.0 435.2,267.8 440.2,266.4 445.1,273.4 450.0,267.8 455.0,266.4 460.1,279.0 465.2,277.6 470.3,277.6 475.3,265.0 480.3,272.0 485.4,273.4 490.4,301.4 495.5,273.4 501.5,245.4 506.3,258.0 511.3,239.8 516.4,238.4 521.4,255.2 526.3,265.0 531.2,239.8 536.1,263.6 540.7,318.2 545.8,253.8 550.8,241.2 556.1,272.0 561.1,248.2 566.1,237.0 571.3,228.6 576.1,228.6 581.1,225.8 586.1,234.2 591.1,249.6 596.4,290.2 601.2,248.2 606.3,265.0 611.4,265.0 616.4,276.2 621.4,241.2 626.4,251.0 631.5,322.4 636.5,300.0 641.6,283.2 646.6,231.4 651.7,227.2 656.7,262.2 661.7,276.2 666.8,265.0 671.8,241.2 676.9,245.4 681.9,252.4 686.9,249.6 692.0,248.2 697.0,258.0 702.0,319.6 707.1,263.6 713.7,246.8 718.6,253.8 722.1,230.0 727.5,232.8 732.6,238.4 737.7,314.0 742.8,280.4 747.7,241.2 752.7,244.0 757.6,242.6 762.6,230.0 767.5,267.8 772.7,228.6 777.7,225.8 782.7,224.4 787.7,279.0 792.7,276.2 798.3,251.0 802.7,279.0 807.8,259.4 813.6,249.6 817.9,239.8 822.9,227.2 827.9,227.2 833.0,225.8 838.5,244.0 843.0,295.8 848.1,305.6 853.1,325.2 858.2,301.4 863.2,312.6 868.4,253.8 873.6,242.6 878.7,234.2 883.6,230.0 888.7,225.8 893.7,227.2 898.7,224.4 903.6,225.8 908.6,232.8 913.6,258.0 918.7,259.4 923.8,252.4 928.7,238.4 933.8,231.4 938.8,244.0 944.1,267.8 948.9,349.0 953.9,349.0 959.0,349.0 964.0,349.0 969.1,349.0 974.2,349.0 979.2,349.0 984.3,349.0 989.3,349.0 994.4,349.0 999.4,349.0 1004.5,349.0" stroke="#bf5819" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<polyline points="112.6,349.0 118.3,349.0 123.8,349.0 127.5,255.2 132.6,266.4 137.7,349.0 142.8,349.0 148.1,349.0 152.7,349.0 157.7,347.6 162.7,349.0 169.2,349.0 173.8,349.0 178.0,349.0 182.9,349.0 188.0,272.0 193.6,259.4 198.7,259.4 203.7,262.2 208.7,259.4 214.6,263.6 219.8,263.6 223.6,259.4 229.6,262.2 233.3,260.8 238.4,259.4 243.4,262.2 248.5,256.6 253.9,274.8 258.9,260.8 263.9,262.2 268.7,262.2 273.8,260.8 278.9,263.6 283.8,258.0 288.9,256.6 293.8,259.4 298.9,260.8 304.0,260.8 309.0,259.4 314.0,269.2 319.1,272.0 324.1,263.6 329.1,267.8 334.2,267.8 339.3,266.4 344.3,262.2 349.3,258.0 354.4,274.8 359.4,262.2 366.1,267.8 369.5,265.0 375.0,262.2 379.5,270.6 384.6,265.0 390.2,267.8 395.2,265.0 400.2,267.8 405.2,269.2 410.1,263.6 416.1,273.4 421.3,266.4 425.1,266.4 430.2,265.0 435.2,263.6 440.2,263.6 445.1,269.2 450.0,265.0 455.0,266.4 460.1,267.8 465.2,260.8 470.3,273.4 475.3,265.0 480.3,265.0 485.4,270.6 490.4,263.6 495.5,255.2 501.5,237.0 506.3,231.4 511.3,225.8 516.4,217.4 521.4,218.8 526.3,216.0 531.2,217.4 536.1,220.2 540.7,214.6 545.8,216.0 550.8,216.0 556.1,218.8 561.1,218.8 566.1,220.2 571.3,220.2 576.1,223.0 581.1,220.2 586.1,220.2 591.1,216.0 596.4,214.6 601.2,220.2 606.3,216.0 611.4,217.4 616.4,220.2 621.4,218.8 626.4,221.6 631.5,217.4 636.5,217.4 641.6,216.0 646.6,217.4 651.7,221.6 656.7,221.6 661.7,216.0 666.8,217.4 671.8,217.4 676.9,217.4 681.9,218.8 686.9,216.0 692.0,216.0 697.0,221.6 702.0,216.0 707.1,217.4 713.7,218.8 718.6,218.8 722.1,218.8 727.5,217.4 732.6,220.2 737.7,216.0 742.8,217.4 747.7,220.2 752.7,221.6 757.6,218.8 762.6,224.4 767.5,223.0 772.7,218.8 777.7,218.8 782.7,218.8 787.7,221.6 792.7,216.0 798.3,216.0 802.7,217.4 807.8,218.8 813.6,217.4 817.9,217.4 822.9,224.4 827.9,223.0 833.0,220.2 838.5,218.8 843.0,217.4 848.1,218.8 853.1,218.8 858.2,216.0 863.2,216.0 868.4,216.0 873.6,217.4 878.7,221.6 883.6,227.2 888.7,224.4 893.7,225.8 898.7,218.8 903.6,218.8 908.6,220.2 913.6,216.0 918.7,217.4 923.8,220.2 928.7,220.2 933.8,225.8 938.8,227.2 944.1,237.0 948.9,349.0 953.9,349.0 959.0,349.0 964.0,349.0 969.1,349.0 974.2,349.0 979.2,349.0 984.3,349.0 989.3,349.0 994.4,349.0 999.4,349.0 1004.5,349.0" stroke="#00796c" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<polyline points="112.6,349.0 118.3,349.0 123.8,349.0 127.5,347.6 132.6,269.2 137.7,349.0 142.8,349.0 148.1,349.0 152.7,349.0 157.7,322.4 162.7,266.4 169.2,265.0 173.8,265.0 178.0,265.0 182.9,266.4 188.0,265.0 193.6,266.4 198.7,265.0 203.7,266.4 208.7,266.4 214.6,265.0 219.8,266.4 223.6,265.0 229.6,266.4 233.3,265.0 238.4,266.4 243.4,265.0 248.5,322.4 253.9,330.8 258.9,266.4 263.9,265.0 268.7,266.4 273.8,266.4 278.9,265.0 283.8,265.0 288.9,265.0 293.8,266.4 298.9,265.0 304.0,266.4 309.0,265.0 314.0,267.8 319.1,265.0 324.1,266.4 329.1,266.4 334.2,265.0 339.3,265.0 344.3,266.4 349.3,266.4 354.4,266.4 359.4,265.0 366.1,266.4 369.5,266.4 375.0,265.0 379.5,266.4 384.6,265.0 390.2,266.4 395.2,266.4 400.2,266.4 405.2,267.8 410.1,265.0 416.1,266.4 421.3,266.4 425.1,265.0 430.2,266.4 435.2,265.0 440.2,266.4 445.1,266.4 450.0,265.0 455.0,266.4 460.1,266.4 465.2,266.4 470.3,265.0 475.3,265.0 480.3,266.4 485.4,265.0 490.4,266.4 495.5,266.4 501.5,266.4 506.3,266.4 511.3,266.4 516.4,266.4 521.4,266.4 526.3,266.4 531.2,265.0 536.1,274.8 540.7,274.8 545.8,265.0 550.8,266.4 556.1,266.4 561.1,266.4 566.1,266.4 571.3,265.0 576.1,266.4 581.1,265.0 586.1,266.4 591.1,265.0 596.4,267.8 601.2,266.4 606.3,265.0 611.4,267.8 616.4,265.0 621.4,266.4 626.4,272.0 631.5,274.8 636.5,274.8 641.6,269.2 646.6,266.4 651.7,265.0 656.7,267.8 661.7,266.4 666.8,266.4 671.8,265.0 676.9,266.4 681.9,267.8 686.9,266.4 692.0,266.4 697.0,295.8 702.0,274.8 707.1,266.4 713.7,266.4 718.6,266.4 722.1,265.0 727.5,266.4 732.6,269.2 737.7,276.2 742.8,270.6 747.7,265.0 752.7,266.4 757.6,266.4 762.6,265.0 767.5,273.4 772.7,265.0 777.7,266.4 782.7,266.4 787.7,267.8 792.7,267.8 798.3,265.0 802.7,269.2 807.8,265.0 813.6,265.0 817.9,266.4 822.9,265.0 827.9,266.4 833.0,265.0 838.5,267.8 843.0,267.8 848.1,272.0 853.1,279.0 858.2,273.4 863.2,276.2 868.4,265.0 873.6,266.4 878.7,265.0 883.6,266.4 888.7,265.0 893.7,266.4 898.7,266.4 903.6,265.0 908.6,269.2 913.6,265.0 918.7,266.4 923.8,266.4 928.7,266.4 933.8,265.0 938.8,266.4 944.1,308.4 948.9,349.0 953.9,349.0 959.0,349.0 964.0,349.0 969.1,349.0 974.2,349.0 979.2,349.0 984.3,349.0 989.3,349.0 994.4,349.0 999.4,349.0 1004.5,349.0" stroke="#405fc2" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<circle cx="112.6" cy="349.0" r="2.6" fill="#00796c"><title>+0.92s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="118.3" cy="349.0" r="2.6" fill="#00796c"><title>+2.06s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="123.8" cy="349.0" r="2.6" fill="#00796c"><title>+3.17s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="127.5" cy="255.2" r="2.6" fill="#00796c"><title>+3.89s · GPU 67% · Renderer 67% · Tiler 50% · 屏幕更新 1/秒</title></circle>
+<circle cx="132.6" cy="266.4" r="2.6" fill="#00796c"><title>+4.91s · GPU 59% · Renderer 58% · Tiler 53% · 屏幕更新 57/秒</title></circle>
+<circle cx="137.7" cy="349.0" r="2.6" fill="#00796c"><title>+5.94s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="142.8" cy="349.0" r="2.6" fill="#00796c"><title>+6.95s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="148.1" cy="349.0" r="2.6" fill="#00796c"><title>+8.02s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="152.7" cy="349.0" r="2.6" fill="#00796c"><title>+8.95s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="157.7" cy="347.6" r="2.6" fill="#00796c"><title>+9.94s · GPU 1% · Renderer 1% · Tiler 1% · 屏幕更新 19/秒</title></circle>
+<circle cx="162.7" cy="349.0" r="2.6" fill="#00796c"><title>+10.94s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 59/秒</title></circle>
+<circle cx="169.2" cy="349.0" r="2.6" fill="#00796c"><title>+12.23s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 60/秒</title></circle>
+<circle cx="173.8" cy="349.0" r="2.6" fill="#00796c"><title>+13.16s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 60/秒</title></circle>
+<circle cx="178.0" cy="349.0" r="2.6" fill="#00796c"><title>+14.00s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 60/秒</title></circle>
+<circle cx="182.9" cy="349.0" r="2.6" fill="#00796c"><title>+14.99s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 59/秒</title></circle>
+<circle cx="188.0" cy="272.0" r="2.6" fill="#00796c"><title>+16.00s · GPU 55% · Renderer 55% · Tiler 19% · 屏幕更新 60/秒</title></circle>
+<circle cx="193.6" cy="259.4" r="2.6" fill="#00796c"><title>+17.13s · GPU 64% · Renderer 64% · Tiler 17% · 屏幕更新 59/秒</title></circle>
+<circle cx="198.7" cy="259.4" r="2.6" fill="#00796c"><title>+18.13s · GPU 64% · Renderer 64% · Tiler 17% · 屏幕更新 60/秒</title></circle>
+<circle cx="203.7" cy="262.2" r="2.6" fill="#00796c"><title>+19.14s · GPU 62% · Renderer 62% · Tiler 15% · 屏幕更新 59/秒</title></circle>
+<circle cx="208.7" cy="259.4" r="2.6" fill="#00796c"><title>+20.15s · GPU 64% · Renderer 64% · Tiler 15% · 屏幕更新 59/秒</title></circle>
+<circle cx="214.6" cy="263.6" r="2.6" fill="#00796c"><title>+21.32s · GPU 61% · Renderer 61% · Tiler 15% · 屏幕更新 60/秒</title></circle>
+<circle cx="219.8" cy="263.6" r="2.6" fill="#00796c"><title>+22.36s · GPU 61% · Renderer 61% · Tiler 15% · 屏幕更新 59/秒</title></circle>
+<circle cx="223.6" cy="259.4" r="2.6" fill="#00796c"><title>+23.12s · GPU 64% · Renderer 64% · Tiler 15% · 屏幕更新 60/秒</title></circle>
+<circle cx="229.6" cy="262.2" r="2.6" fill="#00796c"><title>+24.32s · GPU 62% · Renderer 62% · Tiler 15% · 屏幕更新 59/秒</title></circle>
+<circle cx="233.3" cy="260.8" r="2.6" fill="#00796c"><title>+25.07s · GPU 63% · Renderer 63% · Tiler 15% · 屏幕更新 60/秒</title></circle>
+<circle cx="238.4" cy="259.4" r="2.6" fill="#00796c"><title>+26.07s · GPU 64% · Renderer 64% · Tiler 15% · 屏幕更新 59/秒</title></circle>
+<circle cx="243.4" cy="262.2" r="2.6" fill="#00796c"><title>+27.08s · GPU 62% · Renderer 61% · Tiler 15% · 屏幕更新 60/秒</title></circle>
+<circle cx="248.5" cy="256.6" r="2.6" fill="#00796c"><title>+28.09s · GPU 66% · Renderer 66% · Tiler 15% · 屏幕更新 19/秒</title></circle>
+<circle cx="253.9" cy="274.8" r="2.6" fill="#00796c"><title>+29.17s · GPU 53% · Renderer 53% · Tiler 10% · 屏幕更新 13/秒</title></circle>
+<circle cx="258.9" cy="260.8" r="2.6" fill="#00796c"><title>+30.19s · GPU 63% · Renderer 63% · Tiler 16% · 屏幕更新 59/秒</title></circle>
+<circle cx="263.9" cy="262.2" r="2.6" fill="#00796c"><title>+31.18s · GPU 62% · Renderer 62% · Tiler 16% · 屏幕更新 60/秒</title></circle>
+<circle cx="268.7" cy="262.2" r="2.6" fill="#00796c"><title>+32.13s · GPU 62% · Renderer 60% · Tiler 24% · 屏幕更新 59/秒</title></circle>
+<circle cx="273.8" cy="260.8" r="2.6" fill="#00796c"><title>+33.16s · GPU 63% · Renderer 63% · Tiler 30% · 屏幕更新 59/秒</title></circle>
+<circle cx="278.9" cy="263.6" r="2.6" fill="#00796c"><title>+34.17s · GPU 61% · Renderer 61% · Tiler 19% · 屏幕更新 60/秒</title></circle>
+<circle cx="283.8" cy="258.0" r="2.6" fill="#00796c"><title>+35.15s · GPU 65% · Renderer 64% · Tiler 20% · 屏幕更新 60/秒</title></circle>
+<circle cx="288.9" cy="256.6" r="2.6" fill="#00796c"><title>+36.17s · GPU 66% · Renderer 66% · Tiler 18% · 屏幕更新 60/秒</title></circle>
+<circle cx="293.8" cy="259.4" r="2.6" fill="#00796c"><title>+37.17s · GPU 64% · Renderer 64% · Tiler 17% · 屏幕更新 59/秒</title></circle>
+<circle cx="298.9" cy="260.8" r="2.6" fill="#00796c"><title>+38.18s · GPU 63% · Renderer 63% · Tiler 16% · 屏幕更新 60/秒</title></circle>
+<circle cx="304.0" cy="260.8" r="2.6" fill="#00796c"><title>+39.19s · GPU 63% · Renderer 63% · Tiler 17% · 屏幕更新 59/秒</title></circle>
+<circle cx="309.0" cy="259.4" r="2.6" fill="#00796c"><title>+40.20s · GPU 64% · Renderer 64% · Tiler 17% · 屏幕更新 60/秒</title></circle>
+<circle cx="314.0" cy="269.2" r="2.6" fill="#00796c"><title>+41.21s · GPU 57% · Renderer 57% · Tiler 37% · 屏幕更新 58/秒</title></circle>
+<circle cx="319.1" cy="272.0" r="2.6" fill="#00796c"><title>+42.21s · GPU 55% · Renderer 55% · Tiler 48% · 屏幕更新 60/秒</title></circle>
+<circle cx="324.1" cy="263.6" r="2.6" fill="#00796c"><title>+43.22s · GPU 61% · Renderer 61% · Tiler 15% · 屏幕更新 59/秒</title></circle>
+<circle cx="329.1" cy="267.8" r="2.6" fill="#00796c"><title>+44.23s · GPU 58% · Renderer 58% · Tiler 14% · 屏幕更新 59/秒</title></circle>
+<circle cx="334.2" cy="267.8" r="2.6" fill="#00796c"><title>+45.24s · GPU 58% · Renderer 57% · Tiler 14% · 屏幕更新 60/秒</title></circle>
+<circle cx="339.3" cy="266.4" r="2.6" fill="#00796c"><title>+46.25s · GPU 59% · Renderer 59% · Tiler 14% · 屏幕更新 60/秒</title></circle>
+<circle cx="344.3" cy="262.2" r="2.6" fill="#00796c"><title>+47.25s · GPU 62% · Renderer 60% · Tiler 15% · 屏幕更新 59/秒</title></circle>
+<circle cx="349.3" cy="258.0" r="2.6" fill="#00796c"><title>+48.27s · GPU 65% · Renderer 65% · Tiler 24% · 屏幕更新 59/秒</title></circle>
+<circle cx="354.4" cy="274.8" r="2.6" fill="#00796c"><title>+49.28s · GPU 53% · Renderer 53% · Tiler 48% · 屏幕更新 59/秒</title></circle>
+<circle cx="359.4" cy="262.2" r="2.6" fill="#00796c"><title>+50.28s · GPU 62% · Renderer 62% · Tiler 59% · 屏幕更新 60/秒</title></circle>
+<circle cx="366.1" cy="267.8" r="2.6" fill="#00796c"><title>+51.63s · GPU 58% · Renderer 58% · Tiler 53% · 屏幕更新 59/秒</title></circle>
+<circle cx="369.5" cy="265.0" r="2.6" fill="#00796c"><title>+52.29s · GPU 60% · Renderer 59% · Tiler 52% · 屏幕更新 59/秒</title></circle>
+<circle cx="375.0" cy="262.2" r="2.6" fill="#00796c"><title>+53.41s · GPU 62% · Renderer 61% · Tiler 52% · 屏幕更新 60/秒</title></circle>
+<circle cx="379.5" cy="270.6" r="2.6" fill="#00796c"><title>+54.31s · GPU 56% · Renderer 56% · Tiler 53% · 屏幕更新 59/秒</title></circle>
+<circle cx="384.6" cy="265.0" r="2.6" fill="#00796c"><title>+55.31s · GPU 60% · Renderer 60% · Tiler 60% · 屏幕更新 60/秒</title></circle>
+<circle cx="390.2" cy="267.8" r="2.6" fill="#00796c"><title>+56.43s · GPU 58% · Renderer 54% · Tiler 54% · 屏幕更新 59/秒</title></circle>
+<circle cx="395.2" cy="265.0" r="2.6" fill="#00796c"><title>+57.45s · GPU 60% · Renderer 60% · Tiler 60% · 屏幕更新 59/秒</title></circle>
+<circle cx="400.2" cy="267.8" r="2.6" fill="#00796c"><title>+58.44s · GPU 58% · Renderer 58% · Tiler 47% · 屏幕更新 59/秒</title></circle>
+<circle cx="405.2" cy="269.2" r="2.6" fill="#00796c"><title>+59.43s · GPU 57% · Renderer 57% · Tiler 51% · 屏幕更新 58/秒</title></circle>
+<circle cx="410.1" cy="263.6" r="2.6" fill="#00796c"><title>+60.42s · GPU 61% · Renderer 61% · Tiler 61% · 屏幕更新 60/秒</title></circle>
+<circle cx="416.1" cy="273.4" r="2.6" fill="#00796c"><title>+61.62s · GPU 54% · Renderer 54% · Tiler 52% · 屏幕更新 59/秒</title></circle>
+<circle cx="421.3" cy="266.4" r="2.6" fill="#00796c"><title>+62.67s · GPU 59% · Renderer 58% · Tiler 58% · 屏幕更新 59/秒</title></circle>
+<circle cx="425.1" cy="266.4" r="2.6" fill="#00796c"><title>+63.41s · GPU 59% · Renderer 59% · Tiler 59% · 屏幕更新 60/秒</title></circle>
+<circle cx="430.2" cy="265.0" r="2.6" fill="#00796c"><title>+64.45s · GPU 60% · Renderer 60% · Tiler 60% · 屏幕更新 59/秒</title></circle>
+<circle cx="435.2" cy="263.6" r="2.6" fill="#00796c"><title>+65.44s · GPU 61% · Renderer 60% · Tiler 58% · 屏幕更新 60/秒</title></circle>
+<circle cx="440.2" cy="263.6" r="2.6" fill="#00796c"><title>+66.45s · GPU 61% · Renderer 59% · Tiler 59% · 屏幕更新 59/秒</title></circle>
+<circle cx="445.1" cy="269.2" r="2.6" fill="#00796c"><title>+67.42s · GPU 57% · Renderer 57% · Tiler 54% · 屏幕更新 59/秒</title></circle>
+<circle cx="450.0" cy="265.0" r="2.6" fill="#00796c"><title>+68.40s · GPU 60% · Renderer 60% · Tiler 58% · 屏幕更新 60/秒</title></circle>
+<circle cx="455.0" cy="266.4" r="2.6" fill="#00796c"><title>+69.41s · GPU 59% · Renderer 59% · Tiler 59% · 屏幕更新 59/秒</title></circle>
+<circle cx="460.1" cy="267.8" r="2.6" fill="#00796c"><title>+70.41s · GPU 58% · Renderer 58% · Tiler 50% · 屏幕更新 59/秒</title></circle>
+<circle cx="465.2" cy="260.8" r="2.6" fill="#00796c"><title>+71.43s · GPU 63% · Renderer 61% · Tiler 51% · 屏幕更新 59/秒</title></circle>
+<circle cx="470.3" cy="273.4" r="2.6" fill="#00796c"><title>+72.45s · GPU 54% · Renderer 53% · Tiler 51% · 屏幕更新 60/秒</title></circle>
+<circle cx="475.3" cy="265.0" r="2.6" fill="#00796c"><title>+73.46s · GPU 60% · Renderer 60% · Tiler 60% · 屏幕更新 60/秒</title></circle>
+<circle cx="480.3" cy="265.0" r="2.6" fill="#00796c"><title>+74.47s · GPU 60% · Renderer 58% · Tiler 55% · 屏幕更新 59/秒</title></circle>
+<circle cx="485.4" cy="270.6" r="2.6" fill="#00796c"><title>+75.47s · GPU 56% · Renderer 56% · Tiler 54% · 屏幕更新 60/秒</title></circle>
+<circle cx="490.4" cy="263.6" r="2.6" fill="#00796c"><title>+76.48s · GPU 61% · Renderer 60% · Tiler 34% · 屏幕更新 59/秒</title></circle>
+<circle cx="495.5" cy="255.2" r="2.6" fill="#00796c"><title>+77.50s · GPU 67% · Renderer 65% · Tiler 54% · 屏幕更新 59/秒</title></circle>
+<circle cx="501.5" cy="237.0" r="2.6" fill="#00796c"><title>+78.70s · GPU 80% · Renderer 80% · Tiler 74% · 屏幕更新 59/秒</title></circle>
+<circle cx="506.3" cy="231.4" r="2.6" fill="#00796c"><title>+79.65s · GPU 84% · Renderer 77% · Tiler 65% · 屏幕更新 59/秒</title></circle>
+<circle cx="511.3" cy="225.8" r="2.6" fill="#00796c"><title>+80.66s · GPU 88% · Renderer 88% · Tiler 78% · 屏幕更新 59/秒</title></circle>
+<circle cx="516.4" cy="217.4" r="2.6" fill="#00796c"><title>+81.68s · GPU 94% · Renderer 93% · Tiler 79% · 屏幕更新 59/秒</title></circle>
+<circle cx="521.4" cy="218.8" r="2.6" fill="#00796c"><title>+82.67s · GPU 93% · Renderer 93% · Tiler 67% · 屏幕更新 59/秒</title></circle>
+<circle cx="526.3" cy="216.0" r="2.6" fill="#00796c"><title>+83.66s · GPU 95% · Renderer 95% · Tiler 60% · 屏幕更新 59/秒</title></circle>
+<circle cx="531.2" cy="217.4" r="2.6" fill="#00796c"><title>+84.65s · GPU 94% · Renderer 92% · Tiler 78% · 屏幕更新 60/秒</title></circle>
+<circle cx="536.1" cy="220.2" r="2.6" fill="#00796c"><title>+85.63s · GPU 92% · Renderer 86% · Tiler 61% · 屏幕更新 53/秒</title></circle>
+<circle cx="540.7" cy="214.6" r="2.6" fill="#00796c"><title>+86.55s · GPU 96% · Renderer 96% · Tiler 22% · 屏幕更新 53/秒</title></circle>
+<circle cx="545.8" cy="216.0" r="2.6" fill="#00796c"><title>+87.55s · GPU 95% · Renderer 94% · Tiler 68% · 屏幕更新 60/秒</title></circle>
+<circle cx="550.8" cy="216.0" r="2.6" fill="#00796c"><title>+88.56s · GPU 95% · Renderer 93% · Tiler 77% · 屏幕更新 59/秒</title></circle>
+<circle cx="556.1" cy="218.8" r="2.6" fill="#00796c"><title>+89.63s · GPU 93% · Renderer 93% · Tiler 55% · 屏幕更新 59/秒</title></circle>
+<circle cx="561.1" cy="218.8" r="2.6" fill="#00796c"><title>+90.63s · GPU 93% · Renderer 93% · Tiler 72% · 屏幕更新 59/秒</title></circle>
+<circle cx="566.1" cy="220.2" r="2.6" fill="#00796c"><title>+91.62s · GPU 92% · Renderer 92% · Tiler 80% · 屏幕更新 59/秒</title></circle>
+<circle cx="571.3" cy="220.2" r="2.6" fill="#00796c"><title>+92.65s · GPU 92% · Renderer 90% · Tiler 86% · 屏幕更新 60/秒</title></circle>
+<circle cx="576.1" cy="223.0" r="2.6" fill="#00796c"><title>+93.62s · GPU 90% · Renderer 90% · Tiler 86% · 屏幕更新 59/秒</title></circle>
+<circle cx="581.1" cy="220.2" r="2.6" fill="#00796c"><title>+94.62s · GPU 92% · Renderer 92% · Tiler 88% · 屏幕更新 60/秒</title></circle>
+<circle cx="586.1" cy="220.2" r="2.6" fill="#00796c"><title>+95.62s · GPU 92% · Renderer 92% · Tiler 82% · 屏幕更新 59/秒</title></circle>
+<circle cx="591.1" cy="216.0" r="2.6" fill="#00796c"><title>+96.62s · GPU 95% · Renderer 89% · Tiler 71% · 屏幕更新 60/秒</title></circle>
+<circle cx="596.4" cy="214.6" r="2.6" fill="#00796c"><title>+97.69s · GPU 96% · Renderer 96% · Tiler 42% · 屏幕更新 58/秒</title></circle>
+<circle cx="601.2" cy="220.2" r="2.6" fill="#00796c"><title>+98.65s · GPU 92% · Renderer 89% · Tiler 72% · 屏幕更新 59/秒</title></circle>
+<circle cx="606.3" cy="216.0" r="2.6" fill="#00796c"><title>+99.66s · GPU 95% · Renderer 95% · Tiler 60% · 屏幕更新 60/秒</title></circle>
+<circle cx="611.4" cy="217.4" r="2.6" fill="#00796c"><title>+100.67s · GPU 94% · Renderer 89% · Tiler 60% · 屏幕更新 58/秒</title></circle>
+<circle cx="616.4" cy="220.2" r="2.6" fill="#00796c"><title>+101.67s · GPU 92% · Renderer 92% · Tiler 52% · 屏幕更新 60/秒</title></circle>
+<circle cx="621.4" cy="218.8" r="2.6" fill="#00796c"><title>+102.68s · GPU 93% · Renderer 91% · Tiler 77% · 屏幕更新 59/秒</title></circle>
+<circle cx="626.4" cy="221.6" r="2.6" fill="#00796c"><title>+103.69s · GPU 91% · Renderer 88% · Tiler 70% · 屏幕更新 55/秒</title></circle>
+<circle cx="631.5" cy="217.4" r="2.6" fill="#00796c"><title>+104.69s · GPU 94% · Renderer 94% · Tiler 19% · 屏幕更新 53/秒</title></circle>
+<circle cx="636.5" cy="217.4" r="2.6" fill="#00796c"><title>+105.70s · GPU 94% · Renderer 94% · Tiler 35% · 屏幕更新 53/秒</title></circle>
+<circle cx="641.6" cy="216.0" r="2.6" fill="#00796c"><title>+106.71s · GPU 95% · Renderer 93% · Tiler 47% · 屏幕更新 57/秒</title></circle>
+<circle cx="646.6" cy="217.4" r="2.6" fill="#00796c"><title>+107.72s · GPU 94% · Renderer 94% · Tiler 84% · 屏幕更新 59/秒</title></circle>
+<circle cx="651.7" cy="221.6" r="2.6" fill="#00796c"><title>+108.73s · GPU 91% · Renderer 89% · Tiler 87% · 屏幕更新 60/秒</title></circle>
+<circle cx="656.7" cy="221.6" r="2.6" fill="#00796c"><title>+109.74s · GPU 91% · Renderer 87% · Tiler 62% · 屏幕更新 58/秒</title></circle>
+<circle cx="661.7" cy="216.0" r="2.6" fill="#00796c"><title>+110.75s · GPU 95% · Renderer 95% · Tiler 52% · 屏幕更新 59/秒</title></circle>
+<circle cx="666.8" cy="217.4" r="2.6" fill="#00796c"><title>+111.75s · GPU 94% · Renderer 94% · Tiler 60% · 屏幕更新 59/秒</title></circle>
+<circle cx="671.8" cy="217.4" r="2.6" fill="#00796c"><title>+112.76s · GPU 94% · Renderer 94% · Tiler 77% · 屏幕更新 60/秒</title></circle>
+<circle cx="676.9" cy="217.4" r="2.6" fill="#00796c"><title>+113.78s · GPU 94% · Renderer 92% · Tiler 74% · 屏幕更新 59/秒</title></circle>
+<circle cx="681.9" cy="218.8" r="2.6" fill="#00796c"><title>+114.77s · GPU 93% · Renderer 93% · Tiler 69% · 屏幕更新 58/秒</title></circle>
+<circle cx="686.9" cy="216.0" r="2.6" fill="#00796c"><title>+115.79s · GPU 95% · Renderer 93% · Tiler 71% · 屏幕更新 59/秒</title></circle>
+<circle cx="692.0" cy="216.0" r="2.6" fill="#00796c"><title>+116.79s · GPU 95% · Renderer 93% · Tiler 72% · 屏幕更新 59/秒</title></circle>
+<circle cx="697.0" cy="221.6" r="2.6" fill="#00796c"><title>+117.80s · GPU 91% · Renderer 91% · Tiler 65% · 屏幕更新 38/秒</title></circle>
+<circle cx="702.0" cy="216.0" r="2.6" fill="#00796c"><title>+118.81s · GPU 95% · Renderer 95% · Tiler 21% · 屏幕更新 53/秒</title></circle>
+<circle cx="707.1" cy="217.4" r="2.6" fill="#00796c"><title>+119.81s · GPU 94% · Renderer 92% · Tiler 61% · 屏幕更新 59/秒</title></circle>
+<circle cx="713.7" cy="218.8" r="2.6" fill="#00796c"><title>+121.14s · GPU 93% · Renderer 90% · Tiler 73% · 屏幕更新 59/秒</title></circle>
+<circle cx="718.6" cy="218.8" r="2.6" fill="#00796c"><title>+122.12s · GPU 93% · Renderer 91% · Tiler 68% · 屏幕更新 59/秒</title></circle>
+<circle cx="722.1" cy="218.8" r="2.6" fill="#00796c"><title>+122.83s · GPU 93% · Renderer 90% · Tiler 85% · 屏幕更新 60/秒</title></circle>
+<circle cx="727.5" cy="217.4" r="2.6" fill="#00796c"><title>+123.90s · GPU 94% · Renderer 94% · Tiler 83% · 屏幕更新 59/秒</title></circle>
+<circle cx="732.6" cy="220.2" r="2.6" fill="#00796c"><title>+124.93s · GPU 92% · Renderer 92% · Tiler 79% · 屏幕更新 57/秒</title></circle>
+<circle cx="737.7" cy="216.0" r="2.6" fill="#00796c"><title>+125.94s · GPU 95% · Renderer 93% · Tiler 25% · 屏幕更新 52/秒</title></circle>
+<circle cx="742.8" cy="217.4" r="2.6" fill="#00796c"><title>+126.96s · GPU 94% · Renderer 91% · Tiler 49% · 屏幕更新 56/秒</title></circle>
+<circle cx="747.7" cy="220.2" r="2.6" fill="#00796c"><title>+127.94s · GPU 92% · Renderer 92% · Tiler 77% · 屏幕更新 60/秒</title></circle>
+<circle cx="752.7" cy="221.6" r="2.6" fill="#00796c"><title>+128.94s · GPU 91% · Renderer 91% · Tiler 75% · 屏幕更新 59/秒</title></circle>
+<circle cx="757.6" cy="218.8" r="2.6" fill="#00796c"><title>+129.93s · GPU 93% · Renderer 91% · Tiler 76% · 屏幕更新 59/秒</title></circle>
+<circle cx="762.6" cy="224.4" r="2.6" fill="#00796c"><title>+130.93s · GPU 89% · Renderer 89% · Tiler 85% · 屏幕更新 60/秒</title></circle>
+<circle cx="767.5" cy="223.0" r="2.6" fill="#00796c"><title>+131.89s · GPU 90% · Renderer 90% · Tiler 58% · 屏幕更新 54/秒</title></circle>
+<circle cx="772.7" cy="218.8" r="2.6" fill="#00796c"><title>+132.95s · GPU 93% · Renderer 93% · Tiler 86% · 屏幕更新 60/秒</title></circle>
+<circle cx="777.7" cy="218.8" r="2.6" fill="#00796c"><title>+133.93s · GPU 93% · Renderer 93% · Tiler 88% · 屏幕更新 59/秒</title></circle>
+<circle cx="782.7" cy="218.8" r="2.6" fill="#00796c"><title>+134.94s · GPU 93% · Renderer 93% · Tiler 89% · 屏幕更新 59/秒</title></circle>
+<circle cx="787.7" cy="221.6" r="2.6" fill="#00796c"><title>+135.94s · GPU 91% · Renderer 91% · Tiler 50% · 屏幕更新 58/秒</title></circle>
+<circle cx="792.7" cy="216.0" r="2.6" fill="#00796c"><title>+136.95s · GPU 95% · Renderer 93% · Tiler 52% · 屏幕更新 58/秒</title></circle>
+<circle cx="798.3" cy="216.0" r="2.6" fill="#00796c"><title>+138.06s · GPU 95% · Renderer 95% · Tiler 70% · 屏幕更新 60/秒</title></circle>
+<circle cx="802.7" cy="217.4" r="2.6" fill="#00796c"><title>+138.94s · GPU 94% · Renderer 94% · Tiler 50% · 屏幕更新 57/秒</title></circle>
+<circle cx="807.8" cy="218.8" r="2.6" fill="#00796c"><title>+139.95s · GPU 93% · Renderer 92% · Tiler 64% · 屏幕更新 60/秒</title></circle>
+<circle cx="813.6" cy="217.4" r="2.6" fill="#00796c"><title>+141.11s · GPU 94% · Renderer 91% · Tiler 71% · 屏幕更新 60/秒</title></circle>
+<circle cx="817.9" cy="217.4" r="2.6" fill="#00796c"><title>+141.98s · GPU 94% · Renderer 92% · Tiler 78% · 屏幕更新 59/秒</title></circle>
+<circle cx="822.9" cy="224.4" r="2.6" fill="#00796c"><title>+142.98s · GPU 89% · Renderer 89% · Tiler 87% · 屏幕更新 60/秒</title></circle>
+<circle cx="827.9" cy="223.0" r="2.6" fill="#00796c"><title>+143.99s · GPU 90% · Renderer 90% · Tiler 87% · 屏幕更新 59/秒</title></circle>
+<circle cx="833.0" cy="220.2" r="2.6" fill="#00796c"><title>+145.00s · GPU 92% · Renderer 91% · Tiler 88% · 屏幕更新 60/秒</title></circle>
+<circle cx="838.5" cy="218.8" r="2.6" fill="#00796c"><title>+146.11s · GPU 93% · Renderer 93% · Tiler 75% · 屏幕更新 58/秒</title></circle>
+<circle cx="843.0" cy="217.4" r="2.6" fill="#00796c"><title>+147.01s · GPU 94% · Renderer 94% · Tiler 38% · 屏幕更新 58/秒</title></circle>
+<circle cx="848.1" cy="218.8" r="2.6" fill="#00796c"><title>+148.02s · GPU 93% · Renderer 93% · Tiler 31% · 屏幕更新 55/秒</title></circle>
+<circle cx="853.1" cy="218.8" r="2.6" fill="#00796c"><title>+149.02s · GPU 93% · Renderer 93% · Tiler 17% · 屏幕更新 50/秒</title></circle>
+<circle cx="858.2" cy="216.0" r="2.6" fill="#00796c"><title>+150.03s · GPU 95% · Renderer 95% · Tiler 34% · 屏幕更新 54/秒</title></circle>
+<circle cx="863.2" cy="216.0" r="2.6" fill="#00796c"><title>+151.04s · GPU 95% · Renderer 95% · Tiler 26% · 屏幕更新 52/秒</title></circle>
+<circle cx="868.4" cy="216.0" r="2.6" fill="#00796c"><title>+152.08s · GPU 95% · Renderer 93% · Tiler 68% · 屏幕更新 60/秒</title></circle>
+<circle cx="873.6" cy="217.4" r="2.6" fill="#00796c"><title>+153.13s · GPU 94% · Renderer 94% · Tiler 76% · 屏幕更新 59/秒</title></circle>
+<circle cx="878.7" cy="221.6" r="2.6" fill="#00796c"><title>+154.14s · GPU 91% · Renderer 90% · Tiler 82% · 屏幕更新 60/秒</title></circle>
+<circle cx="883.6" cy="227.2" r="2.6" fill="#00796c"><title>+155.13s · GPU 87% · Renderer 87% · Tiler 85% · 屏幕更新 59/秒</title></circle>
+<circle cx="888.7" cy="224.4" r="2.6" fill="#00796c"><title>+156.15s · GPU 89% · Renderer 89% · Tiler 88% · 屏幕更新 60/秒</title></circle>
+<circle cx="893.7" cy="225.8" r="2.6" fill="#00796c"><title>+157.15s · GPU 88% · Renderer 88% · Tiler 87% · 屏幕更新 59/秒</title></circle>
+<circle cx="898.7" cy="218.8" r="2.6" fill="#00796c"><title>+158.15s · GPU 93% · Renderer 93% · Tiler 89% · 屏幕更新 59/秒</title></circle>
+<circle cx="903.6" cy="218.8" r="2.6" fill="#00796c"><title>+159.12s · GPU 93% · Renderer 93% · Tiler 88% · 屏幕更新 60/秒</title></circle>
+<circle cx="908.6" cy="220.2" r="2.6" fill="#00796c"><title>+160.13s · GPU 92% · Renderer 92% · Tiler 83% · 屏幕更新 57/秒</title></circle>
+<circle cx="913.6" cy="216.0" r="2.6" fill="#00796c"><title>+161.12s · GPU 95% · Renderer 95% · Tiler 65% · 屏幕更新 60/秒</title></circle>
+<circle cx="918.7" cy="217.4" r="2.6" fill="#00796c"><title>+162.14s · GPU 94% · Renderer 89% · Tiler 64% · 屏幕更新 59/秒</title></circle>
+<circle cx="923.8" cy="220.2" r="2.6" fill="#00796c"><title>+163.17s · GPU 92% · Renderer 92% · Tiler 69% · 屏幕更新 59/秒</title></circle>
+<circle cx="928.7" cy="220.2" r="2.6" fill="#00796c"><title>+164.15s · GPU 92% · Renderer 89% · Tiler 79% · 屏幕更新 59/秒</title></circle>
+<circle cx="933.8" cy="225.8" r="2.6" fill="#00796c"><title>+165.16s · GPU 88% · Renderer 82% · Tiler 84% · 屏幕更新 60/秒</title></circle>
+<circle cx="938.8" cy="227.2" r="2.6" fill="#00796c"><title>+166.17s · GPU 87% · Renderer 87% · Tiler 75% · 屏幕更新 59/秒</title></circle>
+<circle cx="944.1" cy="237.0" r="2.6" fill="#00796c"><title>+167.22s · GPU 80% · Renderer 77% · Tiler 58% · 屏幕更新 29/秒</title></circle>
+<circle cx="948.9" cy="349.0" r="2.6" fill="#00796c"><title>+168.18s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="953.9" cy="349.0" r="2.6" fill="#00796c"><title>+169.19s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="959.0" cy="349.0" r="2.6" fill="#00796c"><title>+170.19s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="964.0" cy="349.0" r="2.6" fill="#00796c"><title>+171.21s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="969.1" cy="349.0" r="2.6" fill="#00796c"><title>+172.22s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="974.2" cy="349.0" r="2.6" fill="#00796c"><title>+173.23s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="979.2" cy="349.0" r="2.6" fill="#00796c"><title>+174.24s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="984.3" cy="349.0" r="2.6" fill="#00796c"><title>+175.25s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="989.3" cy="349.0" r="2.6" fill="#00796c"><title>+176.27s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="994.4" cy="349.0" r="2.6" fill="#00796c"><title>+177.28s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="999.4" cy="349.0" r="2.6" fill="#00796c"><title>+178.29s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="1004.5" cy="349.0" r="2.6" fill="#00796c"><title>+179.29s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<rect x="32" y="412" width="1016" height="245" rx="12" fill="white"/>
+<text x="56" y="448" text-anchor="start" font-size="20" font-weight="650" fill="#152f37">连续拖瞄 · 录制开始后 60 秒</text>
+<text x="1020" y="448" text-anchor="end" font-size="16" font-weight="400" fill="#46636e">全部高负载样点   GPU 93.6%    Tiler 22.5%    屏幕更新 51.4/秒</text>
+<rect x="698.1" y="474.0" width="256.1" height="140" fill="#fff0e4"/>
+<path d="M108 614.0h900" stroke="#d8e3e5" stroke-dasharray="4 3"/>
+<text x="92" y="619.0" text-anchor="end" font-size="14" font-weight="400" fill="#46636e">0</text>
+<path d="M108 572.0h900" stroke="#d8e3e5" stroke-dasharray="4 3"/>
+<text x="92" y="577.0" text-anchor="end" font-size="14" font-weight="400" fill="#46636e">30</text>
+<path d="M108 530.0h900" stroke="#d8e3e5" stroke-dasharray="4 3"/>
+<text x="92" y="535.0" text-anchor="end" font-size="14" font-weight="400" fill="#46636e">60</text>
+<path d="M108 488.0h900" stroke="#d8e3e5" stroke-dasharray="4 3"/>
+<text x="92" y="493.0" text-anchor="end" font-size="14" font-weight="400" fill="#46636e">90</text>
+<path d="M108 474.0h900" stroke="#d8e3e5" stroke-dasharray="4 3"/>
+<text x="108.0" y="638" text-anchor="middle" font-size="14" font-weight="400" fill="#46636e">0s</text>
+<text x="258.0" y="638" text-anchor="middle" font-size="14" font-weight="400" fill="#46636e">10s</text>
+<text x="408.0" y="638" text-anchor="middle" font-size="14" font-weight="400" fill="#46636e">20s</text>
+<text x="558.0" y="638" text-anchor="middle" font-size="14" font-weight="400" fill="#46636e">30s</text>
+<text x="708.0" y="638" text-anchor="middle" font-size="14" font-weight="400" fill="#46636e">40s</text>
+<text x="858.0" y="638" text-anchor="middle" font-size="14" font-weight="400" fill="#46636e">50s</text>
+<text x="1008.0" y="638" text-anchor="middle" font-size="14" font-weight="400" fill="#46636e">60s</text>
+<polyline points="123.1,614.0 138.2,614.0 153.2,614.0 170.1,614.0 185.0,614.0 200.4,614.0 215.1,614.0 229.4,614.0 244.7,614.0 259.5,614.0 277.4,614.0 292.5,614.0 304.4,614.0 319.5,614.0 334.6,614.0 349.8,614.0 364.9,614.0 379.9,614.0 394.9,590.2 410.1,572.0 425.2,563.6 440.4,545.4 455.5,552.4 472.4,549.6 487.7,555.2 502.8,553.8 517.9,563.6 532.6,584.6 547.2,588.8 562.7,587.4 577.5,590.2 593.1,583.2 607.9,583.2 623.5,588.8 637.9,579.0 652.8,588.8 668.0,580.4 683.1,572.0 698.1,565.0 712.5,581.8 727.5,580.4 742.8,574.8 757.8,586.0 773.2,584.6 788.1,584.6 803.2,565.0 818.1,566.4 833.2,586.0 848.3,588.8 863.5,586.0 878.6,584.6 893.7,593.0 908.8,591.6 924.0,587.4 939.1,590.2 954.2,588.8 969.3,588.8 984.5,558.0 999.5,553.8" stroke="#bf5819" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<polyline points="123.1,614.0 138.2,614.0 153.2,614.0 170.1,614.0 185.0,614.0 200.4,614.0 215.1,614.0 229.4,614.0 244.7,614.0 259.5,614.0 277.4,614.0 292.5,614.0 304.4,614.0 319.5,614.0 334.6,614.0 349.8,614.0 364.9,614.0 379.9,614.0 394.9,539.8 410.1,524.4 425.2,538.4 440.4,530.0 455.5,532.8 472.4,531.4 487.7,532.8 502.8,537.0 517.9,531.4 532.6,528.6 547.2,525.8 562.7,535.6 577.5,527.2 593.1,531.4 607.9,525.8 623.5,530.0 637.9,534.2 652.8,525.8 668.0,516.0 683.1,492.2 698.1,485.2 712.5,483.8 727.5,482.4 742.8,482.4 757.8,488.0 773.2,482.4 788.1,482.4 803.2,481.0 818.1,483.8 833.2,483.8 848.3,481.0 863.5,482.4 878.6,482.4 893.7,483.8 908.8,485.2 924.0,483.8 939.1,481.0 954.2,479.6 969.3,504.8 984.5,537.0 999.5,535.6" stroke="#00796c" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<polyline points="123.1,614.0 138.2,614.0 153.2,614.0 170.1,614.0 185.0,614.0 200.4,614.0 215.1,614.0 229.4,614.0 244.7,614.0 259.5,614.0 277.4,614.0 292.5,614.0 304.4,614.0 319.5,614.0 334.6,562.2 349.8,530.0 364.9,531.4 379.9,531.4 394.9,531.4 410.1,531.4 425.2,530.0 440.4,531.4 455.5,530.0 472.4,531.4 487.7,530.0 502.8,531.4 517.9,534.2 532.6,530.0 547.2,531.4 562.7,530.0 577.5,530.0 593.1,531.4 607.9,531.4 623.5,530.0 637.9,531.4 652.8,531.4 668.0,530.0 683.1,534.2 698.1,532.8 712.5,537.0 727.5,538.4 742.8,541.2 757.8,539.8 773.2,539.8 788.1,537.0 803.2,532.8 818.1,541.2 833.2,551.0 848.3,545.4 863.5,544.0 878.6,541.2 893.7,545.4 908.8,546.8 924.0,552.4 939.1,551.0 954.2,538.4 969.3,534.2 984.5,530.0 999.5,531.4" stroke="#405fc2" stroke-width="2.2" stroke-linejoin="round" fill="none"/>
+<circle cx="123.1" cy="614.0" r="2.6" fill="#00796c"><title>+1.01s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="138.2" cy="614.0" r="2.6" fill="#00796c"><title>+2.01s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="153.2" cy="614.0" r="2.6" fill="#00796c"><title>+3.01s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="170.1" cy="614.0" r="2.6" fill="#00796c"><title>+4.14s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="185.0" cy="614.0" r="2.6" fill="#00796c"><title>+5.14s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="200.4" cy="614.0" r="2.6" fill="#00796c"><title>+6.16s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="215.1" cy="614.0" r="2.6" fill="#00796c"><title>+7.14s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="229.4" cy="614.0" r="2.6" fill="#00796c"><title>+8.09s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="244.7" cy="614.0" r="2.6" fill="#00796c"><title>+9.11s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="259.5" cy="614.0" r="2.6" fill="#00796c"><title>+10.10s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="277.4" cy="614.0" r="2.6" fill="#00796c"><title>+11.30s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="292.5" cy="614.0" r="2.6" fill="#00796c"><title>+12.30s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="304.4" cy="614.0" r="2.6" fill="#00796c"><title>+13.09s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="319.5" cy="614.0" r="2.6" fill="#00796c"><title>+14.10s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 0/秒</title></circle>
+<circle cx="334.6" cy="614.0" r="2.6" fill="#00796c"><title>+15.10s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 37/秒</title></circle>
+<circle cx="349.8" cy="614.0" r="2.6" fill="#00796c"><title>+16.12s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 60/秒</title></circle>
+<circle cx="364.9" cy="614.0" r="2.6" fill="#00796c"><title>+17.12s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 59/秒</title></circle>
+<circle cx="379.9" cy="614.0" r="2.6" fill="#00796c"><title>+18.13s · GPU 0% · Renderer 0% · Tiler 0% · 屏幕更新 59/秒</title></circle>
+<circle cx="394.9" cy="539.8" r="2.6" fill="#00796c"><title>+19.13s · GPU 53% · Renderer 53% · Tiler 17% · 屏幕更新 59/秒</title></circle>
+<circle cx="410.1" cy="524.4" r="2.6" fill="#00796c"><title>+20.14s · GPU 64% · Renderer 64% · Tiler 30% · 屏幕更新 59/秒</title></circle>
+<circle cx="425.2" cy="538.4" r="2.6" fill="#00796c"><title>+21.15s · GPU 54% · Renderer 44% · Tiler 36% · 屏幕更新 60/秒</title></circle>
+<circle cx="440.4" cy="530.0" r="2.6" fill="#00796c"><title>+22.16s · GPU 60% · Renderer 58% · Tiler 49% · 屏幕更新 59/秒</title></circle>
+<circle cx="455.5" cy="532.8" r="2.6" fill="#00796c"><title>+23.17s · GPU 58% · Renderer 50% · Tiler 44% · 屏幕更新 60/秒</title></circle>
+<circle cx="472.4" cy="531.4" r="2.6" fill="#00796c"><title>+24.29s · GPU 59% · Renderer 54% · Tiler 46% · 屏幕更新 59/秒</title></circle>
+<circle cx="487.7" cy="532.8" r="2.6" fill="#00796c"><title>+25.31s · GPU 58% · Renderer 54% · Tiler 42% · 屏幕更新 60/秒</title></circle>
+<circle cx="502.8" cy="537.0" r="2.6" fill="#00796c"><title>+26.32s · GPU 55% · Renderer 51% · Tiler 43% · 屏幕更新 59/秒</title></circle>
+<circle cx="517.9" cy="531.4" r="2.6" fill="#00796c"><title>+27.33s · GPU 59% · Renderer 57% · Tiler 36% · 屏幕更新 57/秒</title></circle>
+<circle cx="532.6" cy="528.6" r="2.6" fill="#00796c"><title>+28.31s · GPU 61% · Renderer 60% · Tiler 21% · 屏幕更新 60/秒</title></circle>
+<circle cx="547.2" cy="525.8" r="2.6" fill="#00796c"><title>+29.28s · GPU 63% · Renderer 63% · Tiler 18% · 屏幕更新 59/秒</title></circle>
+<circle cx="562.7" cy="535.6" r="2.6" fill="#00796c"><title>+30.32s · GPU 56% · Renderer 55% · Tiler 19% · 屏幕更新 60/秒</title></circle>
+<circle cx="577.5" cy="527.2" r="2.6" fill="#00796c"><title>+31.30s · GPU 62% · Renderer 62% · Tiler 17% · 屏幕更新 60/秒</title></circle>
+<circle cx="593.1" cy="531.4" r="2.6" fill="#00796c"><title>+32.34s · GPU 59% · Renderer 59% · Tiler 22% · 屏幕更新 59/秒</title></circle>
+<circle cx="607.9" cy="525.8" r="2.6" fill="#00796c"><title>+33.33s · GPU 63% · Renderer 63% · Tiler 22% · 屏幕更新 59/秒</title></circle>
+<circle cx="623.5" cy="530.0" r="2.6" fill="#00796c"><title>+34.37s · GPU 60% · Renderer 60% · Tiler 18% · 屏幕更新 60/秒</title></circle>
+<circle cx="637.9" cy="534.2" r="2.6" fill="#00796c"><title>+35.33s · GPU 57% · Renderer 57% · Tiler 25% · 屏幕更新 59/秒</title></circle>
+<circle cx="652.8" cy="525.8" r="2.6" fill="#00796c"><title>+36.32s · GPU 63% · Renderer 62% · Tiler 18% · 屏幕更新 59/秒</title></circle>
+<circle cx="668.0" cy="516.0" r="2.6" fill="#00796c"><title>+37.34s · GPU 70% · Renderer 69% · Tiler 24% · 屏幕更新 60/秒</title></circle>
+<circle cx="683.1" cy="492.2" r="2.6" fill="#00796c"><title>+38.34s · GPU 87% · Renderer 87% · Tiler 30% · 屏幕更新 57/秒</title></circle>
+<circle cx="698.1" cy="485.2" r="2.6" fill="#00796c"><title>+39.34s · GPU 92% · Renderer 84% · Tiler 35% · 屏幕更新 58/秒</title></circle>
+<circle cx="712.5" cy="483.8" r="2.6" fill="#00796c"><title>+40.30s · GPU 93% · Renderer 93% · Tiler 23% · 屏幕更新 55/秒</title></circle>
+<circle cx="727.5" cy="482.4" r="2.6" fill="#00796c"><title>+41.30s · GPU 94% · Renderer 94% · Tiler 24% · 屏幕更新 54/秒</title></circle>
+<circle cx="742.8" cy="482.4" r="2.6" fill="#00796c"><title>+42.32s · GPU 94% · Renderer 94% · Tiler 28% · 屏幕更新 52/秒</title></circle>
+<circle cx="757.8" cy="488.0" r="2.6" fill="#00796c"><title>+43.32s · GPU 90% · Renderer 90% · Tiler 20% · 屏幕更新 53/秒</title></circle>
+<circle cx="773.2" cy="482.4" r="2.6" fill="#00796c"><title>+44.34s · GPU 94% · Renderer 93% · Tiler 21% · 屏幕更新 53/秒</title></circle>
+<circle cx="788.1" cy="482.4" r="2.6" fill="#00796c"><title>+45.34s · GPU 94% · Renderer 88% · Tiler 21% · 屏幕更新 55/秒</title></circle>
+<circle cx="803.2" cy="481.0" r="2.6" fill="#00796c"><title>+46.35s · GPU 95% · Renderer 95% · Tiler 35% · 屏幕更新 58/秒</title></circle>
+<circle cx="818.1" cy="483.8" r="2.6" fill="#00796c"><title>+47.34s · GPU 93% · Renderer 93% · Tiler 34% · 屏幕更新 52/秒</title></circle>
+<circle cx="833.2" cy="483.8" r="2.6" fill="#00796c"><title>+48.35s · GPU 93% · Renderer 92% · Tiler 20% · 屏幕更新 45/秒</title></circle>
+<circle cx="848.3" cy="481.0" r="2.6" fill="#00796c"><title>+49.35s · GPU 95% · Renderer 95% · Tiler 18% · 屏幕更新 49/秒</title></circle>
+<circle cx="863.5" cy="482.4" r="2.6" fill="#00796c"><title>+50.36s · GPU 94% · Renderer 94% · Tiler 20% · 屏幕更新 50/秒</title></circle>
+<circle cx="878.6" cy="482.4" r="2.6" fill="#00796c"><title>+51.37s · GPU 94% · Renderer 94% · Tiler 21% · 屏幕更新 52/秒</title></circle>
+<circle cx="893.7" cy="483.8" r="2.6" fill="#00796c"><title>+52.38s · GPU 93% · Renderer 93% · Tiler 15% · 屏幕更新 49/秒</title></circle>
+<circle cx="908.8" cy="485.2" r="2.6" fill="#00796c"><title>+53.39s · GPU 92% · Renderer 92% · Tiler 16% · 屏幕更新 48/秒</title></circle>
+<circle cx="924.0" cy="483.8" r="2.6" fill="#00796c"><title>+54.40s · GPU 93% · Renderer 93% · Tiler 19% · 屏幕更新 44/秒</title></circle>
+<circle cx="939.1" cy="481.0" r="2.6" fill="#00796c"><title>+55.41s · GPU 95% · Renderer 95% · Tiler 17% · 屏幕更新 45/秒</title></circle>
+<circle cx="954.2" cy="479.6" r="2.6" fill="#00796c"><title>+56.41s · GPU 96% · Renderer 96% · Tiler 18% · 屏幕更新 54/秒</title></circle>
+<circle cx="969.3" cy="504.8" r="2.6" fill="#00796c"><title>+57.42s · GPU 78% · Renderer 78% · Tiler 18% · 屏幕更新 57/秒</title></circle>
+<circle cx="984.5" cy="537.0" r="2.6" fill="#00796c"><title>+58.43s · GPU 55% · Renderer 54% · Tiler 40% · 屏幕更新 60/秒</title></circle>
+<circle cx="999.5" cy="535.6" r="2.6" fill="#00796c"><title>+59.43s · GPU 56% · Renderer 54% · Tiler 43% · 屏幕更新 59/秒</title></circle>
+<text x="38" y="699" text-anchor="start" font-size="16" font-weight="400" fill="#46636e">高负载样点按整机 GPU ≥ 90% 选取。屏幕更新来自系统计数器，不能换算为应用帧率。</text>
+<text x="38" y="723" text-anchor="start" font-size="16" font-weight="400" fill="#46636e">各计数器可重叠，利用率不能换算为耗电量。曲线连接相邻读数，着色区间只表示相邻样点均达标。</text>
+</g></svg>

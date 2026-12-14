@@ -1,0 +1,62 @@
+    // Only four W55 disagreements. No drag, no notification suppression by D.
+    private func replay55(_ model:PositionPlayViewModel,_ c:AngleSceneView.Coordinator) async {
+        guard !Self.routeD, model.aimMode == .free,
+              model.scene.closeupViewport?.activeDirectTable != nil else {save("scope");return}
+        meta["routeD"]=Self.routeD
+        let fixed=simd_quatf(angle:0.7,axis:simd_normalize(SIMD3<Float>(1,2,3)))
+        model.scene.setCueBallHomeOrientation(fixed)
+        c.requestInteractiveFrames()
+        await settle(model)
+        await pause(1300)
+        do {
+            var shots = [String:[String:Any]]()
+            for name in ["before","still","wake"] {
+                if name == "still" {await pause(260)}
+                if name == "wake" {c.requestInteractiveFrames(); await settle(model)}
+                shots[name]=record55(model)
+                try capture55(model,name)
+            }
+            meta["images"]=shots
+        } catch {save("capture");return}
+        let cases: [(Int,String,[UInt32])] = CASES55
+        let boards = (0..<64).map { _ in model.currentSnapshot() }
+        let order = boards.map { $0.onTable.keys.filter { $0 != PositionPlayBall.cueKey }.map { $0 } }
+        meta["orders"]=order
+        meta["speedAndSpin"]=[model.velocity,model.spinX,model.spinY]
+        let positions=boards.map { $0.onTable.mapValues { [$0.x.bitPattern,$0.y.bitPattern] } }
+        meta["positions"]=positions
+        guard positions.allSatisfy({$0 == positions[0]}) else {save("layout");return}
+        var runs = [[String:Any]]()
+        for (step,other,bits) in cases {
+            var pair:[Int] = []
+            for i in order.indices {
+                guard let a=order[i].firstIndex(of:other),let b=order[i].firstIndex(of:"_2"),a+1==b else {continue}
+                var swap=order[i]
+                swap.swapAt(a,b)
+                if let j=order.firstIndex(of:swap) {pair=[i,j];break}
+            }
+            guard pair.count == 2 else {save("missingOrder");return}
+            let v=bits.map { Float(bitPattern:$0) }
+            let aim=PositionPlayShotSolver.canvasDirection(fromScene:SCNVector3(v[0],v[1],v[2]))
+            let shot=PlannedShot(targetKey:"",pocket:"",velocity:model.velocity,spinX:model.spinX,spinY:model.spinY,freeAim:aim)
+            for i in pair {
+                guard let pred=PositionPlayShotSolver.solve(before:boards[i],shot:shot,surfaceY:model.scene.surfaceY) else {save("solve");return}
+                var row:[String:Any] = ["step":step,"board":i,"direction":bits]
+                row["complete"]=pred.hasFinalTableState
+                row["cue"]=pred.cuePath.map(vector)
+                row["object"]=pred.objectPath.map(vector)
+                row["extra"]=pred.extraBallPaths.mapValues { $0.map(vector) }
+                row["final"]=pred.finalPositions.mapValues(vector)
+                row["pocketed"]=pred.pocketedBalls
+                row["firstContact"]=pred.firstContact.map(vector) ?? []
+                row["strike"]=pred.strikeDirection.map(vector) ?? []
+                row["time"]=pred.duration.bitPattern
+                row["events"]=pred.events.map { [$0.time.bitPattern.description,String(describing:$0.kind)] }
+                runs.append(row)
+            }
+        }
+        meta["runs"]=runs
+        meta["accepted"]=accepted55
+        meta["filtered"]=filtered55
+        save("order")
+    }

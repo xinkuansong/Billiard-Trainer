@@ -1,0 +1,151 @@
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -1848,6 +1848,7 @@
+         }
+ 
+         @objc func handlePan(_ gesture: UIPanGestureRecognizer) {
++            Follow51.shared.pan(gesture)
+             let terminal = [.ended, .cancelled, .failed].contains(gesture.state)
+             defer {
+                 if terminal { panTouchOrigin = nil }
+@@ -2744,6 +2745,7 @@
+         if gestureRecognizer === panGesture, let scnView {
+             let origin = touch.location(in: scnView)
+             panTouchOrigin = origin
++            Follow51.shared.touched(touch)
+             guard allowsPanStart(at: origin) else { return false }
+         }
+         if gestureRecognizer === panGesture,
+@@ -3406,6 +3408,9 @@
+     }
+     override func didMoveToWindow() {
+         super.didMoveToWindow()
++        // UIView defaults to 1x without custom draw(_:). Keep overlays on the
++        // same pixel grid as the mounted renderer, including on reattachment.
++        if let window { contentScaleFactor = window.screen.scale }
+         onWindowChange?()
+     }
+ 
+@@ -4041,7 +4046,7 @@
+         let dir=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("W51")
+         do {
+             try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
+-            try JSONSerialization.data(withJSONObject:meta,options:.sortedKeys).write(to:dir.appendingPathComponent("state.json"),options:.atomic)
++            try JSONSerialization.data(withJSONObject:meta,options:.sortedKeys).write(to:dir.appendingPathComponent(ProcessInfo.processInfo.arguments.contains("-daily.directRenderingTrial") ? "direct.json" : "native.json"),options:.atomic)
+         } catch { NSLog("W51 %@",String(describing:error)) }
+     }
+     private func pause(_ ms:UInt64) async { try? await Task.sleep(nanoseconds:ms*1_000_000) }
+@@ -4116,6 +4121,10 @@
+         meta["scale"]=v.contentScaleFactor
+         meta["bounds"]=[v.bounds.width,v.bounds.height]
+         meta["closeup"]=model.scene.tablePreferences?.enabled(.closeup) == true
++        if ProcessInfo.processInfo.arguments.contains("-w51Gesture") {
++            armGesture(model)
++            return
++        }
+         if ProcessInfo.processInfo.arguments.contains("-w51Handoff") {
+             await handoff(model,c,v,toggle:toggle)
+             return
+@@ -4146,6 +4155,56 @@
+         }
+         meta["end"]=conditions()
+         save("done")
++    }
++    private weak var liveModel: PositionPlayViewModel?
++    private var touchLog = [[String:Any]]()
++    private var armed = false
++    private func armGesture(_ model:PositionPlayViewModel) {
++        liveModel=model
++        meta["before"]=reading(model)
++        meta["environment"]=conditions()
++        armed=true
++        save("ready")
++    }
++    func touched(_ touch:UITouch) {
++        guard armed else {return}
++        meta["touch"]=touch.timestamp
++        meta["received"]=CACurrentMediaTime()
++        frames.tag(1)
++    }
++    func pan(_ gesture:UIPanGestureRecognizer) {
++        guard armed,let model=liveModel else {return}
++        let point=gesture.location(in:gesture.view)
++        let now=CACurrentMediaTime()
++        touchLog.append(["type":"pan","t":now,"state":gesture.state.rawValue,"xy":[point.x,point.y]])
++        if gesture.state == .ended || gesture.state == .cancelled || gesture.state == .failed {
++            armed=false
++            meta["release"]=now
++            Task { @MainActor in
++                await pause(315)
++                frames.tag(0)
++                await settle(model)
++                meta["after"]=reading(model)
++                meta["rest"]=model.scene.closeupViewport?.isPlaying == false
++                if let solved=model.solvedShot,let aim=model.currentPlayerAim {
++                    let expected=PositionPlayShotSolver.canvasDirection(fromScene:aim)
++                    meta["current"]=solved.shot.freeAim?.x==expected.x && solved.shot.freeAim?.y==expected.y &&
++                        solved.prediction.hasFinalTableState
++                }
++                meta["end"]=conditions()
++                meta["events"]=touchLog
++                save("gesture")
++            }
++        }
++    }
++    func accepted(_ model:PositionPlayViewModel,delta:Float) {
++        guard armed,model === liveModel else {return}
++        let stamp=CACurrentMediaTime()
++        var row=reading(model)
++        row["t"]=stamp
++        row["type"]="aim"
++        row["delta"]=delta
++        touchLog.append(row)
+     }
+     private func handoff(_ model:PositionPlayViewModel,_ c:AngleSceneView.Coordinator,_ v:TableSceneViewport,toggle:()->Void) async {
+         guard let direct=v.activeDirectTable else {save("no direct");return}
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -2137,6 +2137,7 @@
+         nudgeFreeAim(byDegrees: delta, tableAimCamera: rig)
+         finish?()
+         direct?.requestFirstAimFrame(scene)
++        Follow51.shared.accepted(self,delta:delta)
+     }
+ 
+     private func nudgeFreeAim(byDegrees delta: Float, tableAimCamera: CameraRig?) {
+--- a/CuePhysUITests/V52DailyClearanceUITests.swift
++++ b/CuePhysUITests/V52DailyClearanceUITests.swift
+@@ -3348,3 +3348,33 @@
+             "Diagnostic evidence insufficient: fewer than two complete, visible-HUD samples within the intended hold window in \(insufficientStages); do not infer placement equivalence")
+     }
+ }
++
++extension V52DailyClearanceUITests {
++    func testW51PhysicalPan() throws {
++        XCUIDevice.shared.orientation = .landscapeRight
++        let app=XCUIApplication(bundleIdentifier:"com.youbilliards.w52cchecks")
++        for mode in ["direct"] {
++            print("W51 starting " + mode)
++            app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN", "-hasCompletedOnboarding", "YES", "-firstRun.profileFlow.v1", "completed", "-resetDebugPremium", "-deeplink.dailyClearance", "-dailyClearance.resetState", "-dailyClearance.preferredGame.v1", "chineseEightBall", "-forcePremium", "-dailyClearance.fixture=selection", "-dailyClearance.fixtureSettled", "-trajectoryDetail", "0", "-dailyClearance.3DTrajectoryHidden", "NO", "-renderFrameRate", "60", "-v50.inMemoryStore", "-v53.authenticatedProfileFixture", "-freeLayout.ephemeral", "-w51Gesture"] + (mode=="direct" ? ["-daily.directRenderingTrial"] : [])
++            app.launch()
++            let first=app.buttons["shotCamera.firstPerson"]
++            let stage=app.descendants(matching:.any)["freeplay.stage"].firstMatch
++            guard first.waitForExistence(timeout:25),stage.waitForExistence(timeout:12) else {
++                XCTFail("Missing daily stage");return
++            }
++            let ready=XCTWaiter.wait(for:[expectation(for:NSPredicate(format:"value == %@", "已选中"),evaluatedWith:first)],timeout:20)
++            guard ready == .completed else {XCTFail("No first person");return}
++            sleep(4)
++            let frame=stage.frame
++            XCTAssertGreaterThan(frame.width,frame.height)
++            print("W51 pan " + mode + " " + String(describing:frame))
++            let start=stage.coordinate(withNormalizedOffset:.init(dx:0.34,dy:0.34))
++            let end=stage.coordinate(withNormalizedOffset:.init(dx:0.46,dy:0.34))
++            start.press(forDuration:0.15,thenDragTo:end,withVelocity:XCUIGestureVelocity(rawValue:85),thenHoldForDuration:0.08)
++            sleep(4)
++            XCTAssertEqual(first.value as? String,"已选中")
++            XCTAssertTrue(stage.exists)
++            app.terminate()
++        }
++    }
++}

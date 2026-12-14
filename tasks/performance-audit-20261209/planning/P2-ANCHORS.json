@@ -1,0 +1,1039 @@
+{
+  "schema": "cuephys-performance-planning-anchors-v1",
+  "version": "1.0",
+  "status": "draft_pending_parent_integration",
+  "baseline_commit": "c9a35029451b7648a63532272dfed29173fceeea",
+  "source_root": "/Users/song/projects/13.billiard_trainer",
+  "worktree_root": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d04c",
+  "scope": "planning_only",
+  "runtime_tests_run": [],
+  "production_or_test_changes": false,
+  "skill_read": {
+    "path": ".cursor/skills/issue-collection-restructure/SKILL.md",
+    "sha256": "722bc6b1e73f55eccc0b0d65decdeaa93f54da634d02f2effe8b2c04bf76fa04",
+    "full_read": true
+  },
+  "implementation_mechanisms": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5"
+  ],
+  "executable_subbatches": [
+    "C1",
+    "C2",
+    "C3a",
+    "C3b",
+    "C4",
+    "C5"
+  ],
+  "research_cards": [
+    "CR1",
+    "CR2",
+    "CR3",
+    "CR4",
+    "CR5",
+    "CR6",
+    "CR7"
+  ],
+  "hard_dependencies": [
+    {
+      "from": "C3a",
+      "to": "C3b",
+      "condition": "pure-value / rail / setter equivalence gate and Separation pilot acceptance passed"
+    }
+  ],
+  "coordination_only": "C1→C2 and C2→C4/C5 are suggested integration order / shared-file coordination, not semantic correctness dependencies. Existing simulateFree already supports token. Each batch retains its own acceptance gate.",
+  "model_map": {
+    "M01": [
+      "C1"
+    ],
+    "M02": [
+      "CR1"
+    ],
+    "M03": [
+      "C2"
+    ],
+    "M04": [
+      "C1"
+    ],
+    "M05": [
+      "C1",
+      "CR2"
+    ],
+    "M06": [
+      "CR3"
+    ],
+    "M07": [
+      "CR4",
+      "P3"
+    ],
+    "M08": [
+      "CR5"
+    ],
+    "M09": [
+      "C4"
+    ],
+    "M10": [
+      "C3a",
+      "C3b",
+      "CR7"
+    ],
+    "M11": [
+      "CR1"
+    ],
+    "M12": [
+      "C5"
+    ]
+  },
+  "finding_map": {
+    "PERF-D03-001": [
+      "C1",
+      "C4"
+    ],
+    "PERF-D03-002": [
+      "C2",
+      "CR2",
+      "CR4"
+    ],
+    "PERF-D03-003": [
+      "CR1"
+    ],
+    "PERF-D03-004": [
+      "E00 measurement gate"
+    ],
+    "PERF-D04A-003": [
+      "C4"
+    ],
+    "PERF-D04A-004": [
+      "C4"
+    ],
+    "PERF-D04B-002": [
+      "CR6",
+      "root DrillScene 3D prediction-nil integration"
+    ],
+    "PERF-D04B-007": [
+      "CR3"
+    ],
+    "PERF-D04C-001": [
+      "C3a",
+      "C3b",
+      "CR7"
+    ],
+    "PERF-D04C-002": [
+      "CR4",
+      "P3 growth"
+    ],
+    "PERF-D04C-003": [
+      "P3 IO",
+      "CR4 revision"
+    ],
+    "PERF-D04C-004": [
+      "CR5",
+      "CR4"
+    ],
+    "PERF-D04C-006": [
+      "C5",
+      "CR1"
+    ]
+  },
+  "anchors": [
+    {
+      "id": "P2-A01",
+      "path": "docs/design/table-pages/球桌页面统一规范.md",
+      "start": 243,
+      "end": 251,
+      "symbol": "TP15 continuous reference and current intent",
+      "sha256": "ace06996aa62b2170c6c54734366883e2d5d828bbaf1ad29e70df34e159aba54",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C1",
+        "C4"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A02",
+      "path": "CuePhys/Core/Physics/EventDrivenEngine.swift",
+      "start": 24,
+      "end": 68,
+      "symbol": "SimulationModel / simulatePrediction",
+      "sha256": "f1ee4ab0ef3d09ec5ebcad1de7c68dee460035294b3e26850ad8b65db57652fe",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C1",
+        "CR1"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A03",
+      "path": "CuePhys/Core/PositionPlay/PositionPlaySolver.swift",
+      "start": 118,
+      "end": 194,
+      "symbol": "solve input and solve lifecycle",
+      "sha256": "0e45bf89c87954274a01331e875b3927af217554c73ec399b181b9b93c3141a9",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C1"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A04",
+      "path": "CuePhys/Core/PositionPlay/PositionPlaySolver.swift",
+      "start": 414,
+      "end": 475,
+      "symbol": "evaluate / predictScoring / finalize",
+      "sha256": "0e45bf89c87954274a01331e875b3927af217554c73ec399b181b9b93c3141a9",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C1",
+        "C2"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A05",
+      "path": "CuePhys/Core/PositionPlay/PositionPlaySolver.swift",
+      "start": 595,
+      "end": 660,
+      "symbol": "scanMatrix",
+      "sha256": "0e45bf89c87954274a01331e875b3927af217554c73ec399b181b9b93c3141a9",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C1"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A06",
+      "path": "CuePhys/Core/PositionPlay/DirectPotBankFallback.swift",
+      "start": 26,
+      "end": 44,
+      "symbol": "solveBankAlternatives",
+      "sha256": "13d15844faea01625579f4cb42fc44fcf233effb8518d5eafa0d2d1dc9f24a72",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C1",
+        "CR2"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A07",
+      "path": "CuePhys/Core/PositionPlay/DirectPotBankFallback.swift",
+      "start": 121,
+      "end": 147,
+      "symbol": "PredictionCancellation",
+      "sha256": "13d15844faea01625579f4cb42fc44fcf233effb8518d5eafa0d2d1dc9f24a72",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C1",
+        "C4"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A08",
+      "path": "CuePhys/Features/PositionPlay/ViewModels/SiluTrainerViewModel.swift",
+      "start": 750,
+      "end": 780,
+      "symbol": "solve worker consumer",
+      "sha256": "498358a92370ef059d3adc9622e1583fd17af55c3b77a8ec00c084ef15ef545b",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C1",
+        "C2"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A09",
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PlanThreeViewModel.swift",
+      "start": 1176,
+      "end": 1218,
+      "symbol": "solve worker consumer",
+      "sha256": "98bfe9d7bcc36dedfc04616fe2cd5607bee78028ad4f73386c4f8a8433140991",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C1",
+        "C2"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A10",
+      "path": "CuePhys/Core/Rack/BreakSimulator.swift",
+      "start": 53,
+      "end": 80,
+      "symbol": "simulate engine call",
+      "sha256": "8f7c136f22dc06855e86b159d9b9e1b2188e5f1190b73ada08b4a49f5941547f",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C1"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A11",
+      "path": "CuePhys/Core/Rack/BreakFlowRunner.swift",
+      "start": 429,
+      "end": 440,
+      "symbol": "break simulation launch",
+      "sha256": "e886af930cfb3619b0cef9cf3b2dde378e06a2ee5f175cb1868fabef093568b3",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C1"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A12",
+      "path": "CuePhys/Core/Rack/BreakFlowRunner.swift",
+      "start": 650,
+      "end": 662,
+      "symbol": "cancel work",
+      "sha256": "e886af930cfb3619b0cef9cf3b2dde378e06a2ee5f175cb1868fabef093568b3",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C1"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A13",
+      "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+      "start": 211,
+      "end": 252,
+      "symbol": "predict simulation and build",
+      "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C2"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A14",
+      "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+      "start": 418,
+      "end": 539,
+      "symbol": "buildPrediction",
+      "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C2"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A15",
+      "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+      "start": 1850,
+      "end": 1962,
+      "symbol": "fast predict and aim refinement",
+      "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C2"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A16",
+      "path": "CuePhys/Core/PositionPlay/PositionPlayShotSolver.swift",
+      "start": 65,
+      "end": 115,
+      "symbol": "scoring and full prediction",
+      "sha256": "888ee2db7cbcbfd7e46ad2d16b8aeb1189259bc78b257a1c8f80079c62624b6c",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C2"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A17",
+      "path": "CuePhys/Core/Training/TrainingQuestionBank.swift",
+      "start": 296,
+      "end": 356,
+      "symbol": "AccuracyShotJudgement facts and initial frames",
+      "sha256": "5331de36de5c4258397388be7be28c1f5c460a1513400fc45af64e9fbc15a49f",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C2",
+        "CR4"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A18",
+      "path": "CuePhys/Core/Physics/TrajectoryPlayback.swift",
+      "start": 34,
+      "end": 50,
+      "symbol": "BallSpinIntegrator delta / advance",
+      "sha256": "e59625d0cfd62b9a9be9266a8b1f47b4e74639c4259dbef78a4bd46a19421fee",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C3a",
+        "C3b",
+        "CR7"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A19",
+      "path": "CuePhys/Core/Physics/TrajectoryPlayback.swift",
+      "start": 368,
+      "end": 386,
+      "symbol": "init live rail / pocket attachment",
+      "sha256": "e59625d0cfd62b9a9be9266a8b1f47b4e74639c4259dbef78a4bd46a19421fee",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C2",
+        "C3a",
+        "C3b",
+        "CR7"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A20",
+      "path": "CuePhys/Features/DefensePractice/DefensePracticeViewModel.swift",
+      "start": 568,
+      "end": 584,
+      "symbol": "prepare final poses 240Hz",
+      "sha256": "1afbe67196801cf42d494b96c74f13dba12be4559e4d6e96307814a7a8ba4b16",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C3a",
+        "C3b",
+        "CR7"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A21",
+      "path": "CuePhys/Features/BankPractice/BankPracticeViewModel.swift",
+      "start": 555,
+      "end": 571,
+      "symbol": "prepare final poses 240Hz",
+      "sha256": "b3b0acffc546348bcf4c1051bdcf81ea4e71e2d6196df57e8e7dd882c512a887",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C3a",
+        "C3b",
+        "CR7"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A22",
+      "path": "CuePhys/Features/KickPractice/KickPracticeViewModel.swift",
+      "start": 529,
+      "end": 545,
+      "symbol": "prepare final poses 240Hz",
+      "sha256": "e5f60f25ccf00bce8eaf1f2652873821c0abf9bf194b9b812611bb5889a5991c",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C3a",
+        "C3b",
+        "CR7"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A23",
+      "path": "CuePhys/Features/KBallPractice/KBallPracticeViewModel.swift",
+      "start": 529,
+      "end": 545,
+      "symbol": "prepare final poses 240Hz",
+      "sha256": "b8f517758be1936cb2ce61219d039634f6ec551d7dabf9f67935fa6287786fa3",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C3a",
+        "C3b",
+        "CR7"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A24",
+      "path": "CuePhys/Features/TwoBallPractice/TwoBallPracticeViewModel.swift",
+      "start": 623,
+      "end": 639,
+      "symbol": "prepare final poses 240Hz",
+      "sha256": "21c73db5125b4f29b33f3ba30fdb7b339416e991eefb49f84759e19ee62b6bf9",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C3a",
+        "C3b",
+        "CR7"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A25",
+      "path": "CuePhys/Features/ThreeBallPractice/ThreeBallPracticeViewModel.swift",
+      "start": 595,
+      "end": 611,
+      "symbol": "prepare final poses 240Hz",
+      "sha256": "36824fecdf37693233269eb9d5933c643cb7f6af45f41a8e5a67cd2a146378ed",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C3a",
+        "C3b",
+        "CR7"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A26",
+      "path": "CuePhys/Features/SeparationPractice/SeparationPracticeViewModel.swift",
+      "start": 596,
+      "end": 612,
+      "symbol": "prepare final poses 240Hz",
+      "sha256": "4a1f53ca4374146525c69109f460163b04f71ca3ebc873364e3d2a98792b3a12",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C3a",
+        "C3b",
+        "CR7"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A27",
+      "path": "CuePhys/Features/SeparationPractice/SeparationPracticeViewModel.swift",
+      "start": 487,
+      "end": 529,
+      "symbol": "strike immutable preparation",
+      "sha256": "4a1f53ca4374146525c69109f460163b04f71ca3ebc873364e3d2a98792b3a12",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C3a",
+        "C3b"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A28",
+      "path": "CuePhys/Features/SeparationPractice/SeparationPracticeViewModel.swift",
+      "start": 530,
+      "end": 551,
+      "symbol": "commit preview / record order",
+      "sha256": "4a1f53ca4374146525c69109f460163b04f71ca3ebc873364e3d2a98792b3a12",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C3a",
+        "C3b"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A29",
+      "path": "CuePhys/Features/TwoBallPractice/TwoBallPracticeViewModel.swift",
+      "start": 513,
+      "end": 542,
+      "symbol": "strike immutable preparation",
+      "sha256": "21c73db5125b4f29b33f3ba30fdb7b339416e991eefb49f84759e19ee62b6bf9",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C3a",
+        "C3b"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A30",
+      "path": "CuePhys/Features/TwoBallPractice/TwoBallPracticeViewModel.swift",
+      "start": 557,
+      "end": 578,
+      "symbol": "commit preview / record order",
+      "sha256": "21c73db5125b4f29b33f3ba30fdb7b339416e991eefb49f84759e19ee62b6bf9",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C3a",
+        "C3b"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A31",
+      "path": "CuePhys/Features/AngleTraining/AtlasSpinTrackSelection.swift",
+      "start": 59,
+      "end": 120,
+      "symbol": "resample and closed interval segments",
+      "sha256": "c61fd69993da61a382e3cd7959fa342633c3177f4f57152fca8080177ca59870",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C4"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A32",
+      "path": "CuePhys/Features/AngleTraining/ViewModels/SeparationAngleAtlasViewModel.swift",
+      "start": 363,
+      "end": 371,
+      "symbol": "suspendTeachingActivity",
+      "sha256": "41567b67f2fdbeb2ce558e38c73ff0c00715efd692cbb5ed770aad242dee667c",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C4"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A33",
+      "path": "CuePhys/Features/AngleTraining/ViewModels/SeparationAngleAtlasViewModel.swift",
+      "start": 419,
+      "end": 468,
+      "symbol": "preview worker and prediction",
+      "sha256": "41567b67f2fdbeb2ce558e38c73ff0c00715efd692cbb5ed770aad242dee667c",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C4"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A34",
+      "path": "CuePhys/Features/AngleTraining/ViewModels/CushionEnglishAtlasViewModel.swift",
+      "start": 377,
+      "end": 385,
+      "symbol": "suspendTeachingActivity",
+      "sha256": "9daee042f45161bbe71d47fb4624ad5d1115495914fc957226dc91a9c4446923",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C4"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A35",
+      "path": "CuePhys/Features/AngleTraining/ViewModels/CushionEnglishAtlasViewModel.swift",
+      "start": 440,
+      "end": 488,
+      "symbol": "preview worker and prediction",
+      "sha256": "9daee042f45161bbe71d47fb4624ad5d1115495914fc957226dc91a9c4446923",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C4"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A36",
+      "path": "CuePhys/Features/SpatialPractice/SpatialPracticeViewModel.swift",
+      "start": 390,
+      "end": 455,
+      "symbol": "drain solve / freeze / main actor audio / routes",
+      "sha256": "5054c2c7bd9a615579ffc5b858b99033a4d6362de722f84b2c8080c25693e257",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C5",
+        "CR1"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A37",
+      "path": "CuePhys/Core/Audio/ShotAudioScheduler.swift",
+      "start": 16,
+      "end": 61,
+      "symbol": "scheduler isolation and playback",
+      "sha256": "42242f4a02f3574a263885cc327ef59aa442f835b0ea5999cbb95a95e2a32625",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C5"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A38",
+      "path": "CuePhys/Core/Audio/ShotAudioScheduler.swift",
+      "start": 64,
+      "end": 113,
+      "symbol": "build timeline fact path",
+      "sha256": "42242f4a02f3574a263885cc327ef59aa442f835b0ea5999cbb95a95e2a32625",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C5"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A39",
+      "path": "CuePhys/Core/Audio/ShotAudioScheduler.swift",
+      "start": 129,
+      "end": 213,
+      "symbol": "suppression and legacy timeline",
+      "sha256": "42242f4a02f3574a263885cc327ef59aa442f835b0ea5999cbb95a95e2a32625",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C5"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A40",
+      "path": "CuePhys/Core/Audio/ShotAudioScheduler.swift",
+      "start": 240,
+      "end": 254,
+      "symbol": "normalSpeed / preEventVelocity",
+      "sha256": "42242f4a02f3574a263885cc327ef59aa442f835b0ea5999cbb95a95e2a32625",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C5"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A41",
+      "path": "CuePhys/Core/Audio/ShotSound.swift",
+      "start": 14,
+      "end": 66,
+      "symbol": "ShotSoundKind and gain mapping",
+      "sha256": "5f39fcb747bfc2c8b3ba1f123d34851a499394835fe457c6b59a426b5ce19fe1",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C5"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A42",
+      "path": "CuePhys/Features/SpatialPractice/SpatialPracticeRecord.swift",
+      "start": 196,
+      "end": 260,
+      "symbol": "freeze recorder at 240Hz",
+      "sha256": "aef68462e4901fb78526a37162c2ce793c0ac877657d3eb95c7338d304f50593",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR1",
+        "C5"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A43",
+      "path": "CuePhys/Core/Physics/TrajectoryRecorder.swift",
+      "start": 1239,
+      "end": 1306,
+      "symbol": "spatial run iteration",
+      "sha256": "511525e2805f60f09c1fe0fd34ae5946cad39ff62b30f5676d5197b63bde3a9a",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR1"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A44",
+      "path": "CuePhys/Features/AngleTraining/BankKickDifficulty.swift",
+      "start": 557,
+      "end": 602,
+      "symbol": "solveBank post-validation and probes",
+      "sha256": "87792e1188a0801dc5ec26a702a255383d63f89aff4455901b8ebe5af3971db3",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR2"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A45",
+      "path": "CuePhys/Features/AngleTraining/BankKickDifficulty.swift",
+      "start": 655,
+      "end": 677,
+      "symbol": "solveKick post-validation and probes",
+      "sha256": "87792e1188a0801dc5ec26a702a255383d63f89aff4455901b8ebe5af3971db3",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR2"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A46",
+      "path": "CuePhys/Features/AngleTraining/BankKickDifficulty.swift",
+      "start": 883,
+      "end": 901,
+      "symbol": "rank by goodness",
+      "sha256": "87792e1188a0801dc5ec26a702a255383d63f89aff4455901b8ebe5af3971db3",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR2"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A47",
+      "path": "CuePhys/Features/AngleTraining/ViewModels/BankShotViewModel.swift",
+      "start": 1445,
+      "end": 1457,
+      "symbol": "full solve limit nil / published prefix",
+      "sha256": "7dd933ec849d6745cb3a64ffb49cbec630d8db1427fb83740be648fcc4d8da95",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR2"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A48",
+      "path": "CuePhys/Features/AngleTraining/ViewModels/DiamondSystemViewModel.swift",
+      "start": 1330,
+      "end": 1342,
+      "symbol": "full solve limit nil / published prefix",
+      "sha256": "3806a0b201b7e16ee9c88efd2346ab362a70206bda6a42942c146e5f7087be17",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR2"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A49",
+      "path": "CuePhys/Features/DefensePractice/DefenseAttackAssessment.swift",
+      "start": 73,
+      "end": 145,
+      "symbol": "pipeAttack and candidate assessment",
+      "sha256": "ffc21f6bdfc3745309e6abbaf03e8aacac18c1d6300498fee0155ac075c2e30c",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR3"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A50",
+      "path": "CuePhys/Features/DefensePractice/DefenseAttackAssessment.swift",
+      "start": 300,
+      "end": 314,
+      "symbol": "window scan resolution",
+      "sha256": "ffc21f6bdfc3745309e6abbaf03e8aacac18c1d6300498fee0155ac075c2e30c",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR3"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A51",
+      "path": "CuePhys/Features/SeparationPractice/SeparationQuestionGenerator.swift",
+      "start": 98,
+      "end": 125,
+      "symbol": "solve candidate scan",
+      "sha256": "c76c0268ce59b821ca8e2d8a5578bf6d5bd96b135b981956bd6a664b26e6f720",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR4"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A52",
+      "path": "CuePhys/Features/SeparationPractice/SeparationQuestionGenerator.swift",
+      "start": 234,
+      "end": 297,
+      "symbol": "center refinement and generation",
+      "sha256": "c76c0268ce59b821ca8e2d8a5578bf6d5bd96b135b981956bd6a664b26e6f720",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR4"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A53",
+      "path": "CuePhys/Features/TwoBallPractice/TwoBallQuestionPreparer.swift",
+      "start": 55,
+      "end": 99,
+      "symbol": "prepare profile and staged candidate work",
+      "sha256": "ebf33aba11670a11bdef1823e499473e1b40a13792ce3b160cf786812a66ce69",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR4"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A54",
+      "path": "CuePhys/Features/TwoBallPractice/TwoBallQuestionPreparer.swift",
+      "start": 208,
+      "end": 242,
+      "symbol": "solve and validate",
+      "sha256": "ebf33aba11670a11bdef1823e499473e1b40a13792ce3b160cf786812a66ce69",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR4"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A55",
+      "path": "CuePhys/Features/AccuracyPractice/AccuracyPracticeViewModel.swift",
+      "start": 685,
+      "end": 707,
+      "symbol": "next continued question preparation",
+      "sha256": "7537b19c052f769564c89f72f1c86819b9face2f1175f66bb196e7848bb1c4c2",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR4"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A56",
+      "path": "CuePhys/Features/SeparationPractice/SeparationTrajectoryScore.swift",
+      "start": 75,
+      "end": 139,
+      "symbol": "ArcRMS sampling and full DTW",
+      "sha256": "2e69519bc7b626d3ff59d055ebc4b47a71e547f63d1de45f51448fb1cb28bce7",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR5"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A57",
+      "path": "CuePhys/Features/SeparationPractice/SeparationTrajectoryScore.swift",
+      "start": 189,
+      "end": 208,
+      "symbol": "evaluate early gates",
+      "sha256": "2e69519bc7b626d3ff59d055ebc4b47a71e547f63d1de45f51448fb1cb28bce7",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR5"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A58",
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "start": 3930,
+      "end": 3979,
+      "symbol": "guided live-board solver",
+      "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR6"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A59",
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "start": 4173,
+      "end": 4207,
+      "symbol": "sequence cache and entry",
+      "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR6"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A60",
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "start": 4247,
+      "end": 4278,
+      "symbol": "present step and prediction",
+      "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "CR6"
+      ],
+      "baseline_matches": true
+    },
+    {
+      "id": "P2-A61",
+      "path": "CuePhysTests/SeparationAngleAtlasTests.swift",
+      "start": 1230,
+      "end": 1269,
+      "symbol": "testEightTrackSnapshotsContinueWhileTuningAndRejectRevokedWork",
+      "sha256": "80732eb99890862c2cb033905db6e5860258d945d88495e0883099682cab7ff1",
+      "verified_date": "2026-12-09",
+      "review_scope": "实际重读的执行路径片段；不宣称整文件逐行复审",
+      "destinations": [
+        "C4"
+      ],
+      "baseline_matches": true
+    }
+  ],
+  "verification": {
+    "anchor_count": 61,
+    "unique_files": 37,
+    "all_line_ranges_in_bounds": true,
+    "source_sha_mismatches": [],
+    "all_12_E02_models_mapped": true,
+    "tracked_diff_empty": true,
+    "actual_execution": "Only documentation/source reads, SHA/range/map checks; no application, build, test, device, database or service execution."
+  }
+}

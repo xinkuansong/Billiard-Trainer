@@ -1,0 +1,57 @@
+{
+  "head": "c9a35029451b7648a63532272dfed29173fceeea",
+  "selected_files": 1794,
+  "resource_policy": "large resources not checked out; inspect main workspace read-only and record hashes when used",
+  "worktrees": {
+    "D01": {
+      "path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d01",
+      "branch": "codex/perf-audit-d01-20261209",
+      "source_manifest_hashes_verified": 582
+    },
+    "D02": {
+      "path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d02",
+      "branch": "codex/perf-audit-d02-20261209",
+      "source_manifest_hashes_verified": 582
+    },
+    "D03": {
+      "path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d03",
+      "branch": "codex/perf-audit-d03-20261209",
+      "source_manifest_hashes_verified": 582
+    },
+    "D04": {
+      "path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d04",
+      "branch": "codex/perf-audit-d04-20261209",
+      "source_manifest_hashes_verified": 582
+    },
+    "D05": {
+      "path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d05",
+      "branch": "codex/perf-audit-d05-20261209",
+      "source_manifest_hashes_verified": 582
+    },
+    "D06": {
+      "path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d06",
+      "branch": "codex/perf-audit-d06-20261209",
+      "source_manifest_hashes_verified": 582
+    },
+    "D04A": {
+      "path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d04",
+      "branch": "codex/perf-audit-d04-20261209",
+      "source_manifest_hashes_verified": 582
+    },
+    "D04B": {
+      "path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d04b",
+      "branch": "codex/perf-audit-d04b-20261209",
+      "source_manifest_hashes_verified": 582
+    },
+    "D04C": {
+      "path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d04c",
+      "branch": "codex/perf-audit-d04c-20261209",
+      "source_manifest_hashes_verified": 582
+    },
+    "X02": {
+      "path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d01",
+      "note": "D01完成后的闲置树复用：X02-REVIEW及随后D04C-HISTORY补审；不改D01产物或源码。"
+    }
+  },
+  "verification_note": "All counts are source SHA checks only; no runtime execution."
+}

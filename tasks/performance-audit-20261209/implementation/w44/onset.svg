@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 690" width="1120" height="690" font-family="PingFang SC, sans-serif"><title>首次拖动 150 毫秒</title><rect width="1120" height="690" fill="#f6f9fc"/>
+<text x="32" y="43" font-size="26" font-weight="650" fill="#20384a" text-anchor="start">每日清台 3D   ·   第一次拖动后的 150 毫秒</text>
+<text x="32" y="74" font-size="15" font-weight="400" fill="#50687e" text-anchor="start">A16 iPad   /   第一人称   /   两次原生自动化手势，按首次回调对齐。圆点为有效调瞄，数字为绘制请求序号。</text>
+<rect x="22" y="94" width="1076" height="244" rx="12" fill="white"><title></title></rect>
+<text x="40" y="125" font-size="18" font-weight="630" fill="#20384a" text-anchor="start">原刻度</text>
+<text x="184" y="125" font-size="15" font-weight="540" fill="#385978" text-anchor="start">前三次绘制请求    5.95   /   33.00   /   98.65 ms</text>
+<text x="184.0" y="154" font-size="13" font-weight="400" fill="#587389" text-anchor="middle">0</text>
+<rect x="184.0" y="163" width="1" height="159" rx="0" fill="#dfe9f1"><title></title></rect>
+<text x="331.5" y="154" font-size="13" font-weight="400" fill="#587389" text-anchor="middle">25</text>
+<rect x="331.5" y="163" width="1" height="159" rx="0" fill="#dfe9f1"><title></title></rect>
+<text x="479.0" y="154" font-size="13" font-weight="400" fill="#587389" text-anchor="middle">50</text>
+<rect x="479.0" y="163" width="1" height="159" rx="0" fill="#dfe9f1"><title></title></rect>
+<text x="626.5" y="154" font-size="13" font-weight="400" fill="#587389" text-anchor="middle">75</text>
+<rect x="626.5" y="163" width="1" height="159" rx="0" fill="#dfe9f1"><title></title></rect>
+<text x="774.0" y="154" font-size="13" font-weight="400" fill="#587389" text-anchor="middle">100</text>
+<rect x="774.0" y="163" width="1" height="159" rx="0" fill="#dfe9f1"><title></title></rect>
+<text x="921.5" y="154" font-size="13" font-weight="400" fill="#587389" text-anchor="middle">125</text>
+<rect x="921.5" y="163" width="1" height="159" rx="0" fill="#dfe9f1"><title></title></rect>
+<text x="1069.0" y="154" font-size="13" font-weight="400" fill="#587389" text-anchor="middle">150</text>
+<rect x="1069.0" y="163" width="1" height="159" rx="0" fill="#dfe9f1"><title></title></rect>
+<text x="40" y="182" font-size="14" font-weight="400" fill="#20384a" text-anchor="start">有效调瞄</text>
+<rect x="184" y="176" width="885" height="2" rx="0" fill="#f0f4f8"><title></title></rect>
+<text x="40" y="209" font-size="14" font-weight="400" fill="#20384a" text-anchor="start">3D 绘制请求</text>
+<rect x="184" y="203" width="885" height="2" rx="0" fill="#f0f4f8"><title></title></rect>
+<text x="40" y="236" font-size="14" font-weight="400" fill="#20384a" text-anchor="start">杆速刻度绘制</text>
+<rect x="184" y="230" width="885" height="2" rx="0" fill="#f0f4f8"><title></title></rect>
+<text x="40" y="263" font-size="14" font-weight="400" fill="#20384a" text-anchor="start">界面根命令</text>
+<rect x="184" y="257" width="885" height="2" rx="0" fill="#f0f4f8"><title></title></rect>
+<text x="40" y="290" font-size="14" font-weight="400" fill="#20384a" text-anchor="start">其中队列等待</text>
+<rect x="184" y="284" width="885" height="2" rx="0" fill="#f0f4f8"><title></title></rect>
+<text x="40" y="317" font-size="14" font-weight="400" fill="#20384a" text-anchor="start">求解回传等待</text>
+<rect x="184" y="311" width="885" height="2" rx="0" fill="#f0f4f8"><title></title></rect>
+<circle cx="184.0" cy="177" r="5" fill="#126bab"><title>调瞄 1 · 0.000 ms</title></circle>
+<circle cx="371.9563" cy="177" r="5" fill="#126bab"><title>调瞄 2 · 31.857 ms</title></circle>
+<circle cx="458.4734103" cy="177" r="5" fill="#126bab"><title>调瞄 3 · 46.521 ms</title></circle>
+<circle cx="759.8500772000001" cy="177" r="5" fill="#126bab"><title>调瞄 4 · 97.602 ms</title></circle>
+<circle cx="814.5317728000001" cy="177" r="5" fill="#126bab"><title>调瞄 5 · 106.870 ms</title></circle>
+<circle cx="931.4840272" cy="177" r="5" fill="#126bab"><title>调瞄 6 · 126.692 ms</title></circle>
+<circle cx="1022.7142522" cy="177" r="5" fill="#126bab"><title>调瞄 7 · 142.155 ms</title></circle>
+<rect x="209.0860728" y="194" width="20" height="20" rx="5" fill="#265079"><title>5.947 ms</title></rect>
+<text x="219.0860728" y="209" font-size="13" font-weight="600" fill="white" text-anchor="middle">1</text>
+<rect x="368.67172719999996" y="194" width="20" height="20" rx="5" fill="#265079"><title>32.995 ms</title></rect>
+<text x="378.67172719999996" y="209" font-size="13" font-weight="600" fill="white" text-anchor="middle">2</text>
+<rect x="756.0613022000001" y="194" width="20" height="20" rx="5" fill="#265079"><title>98.654 ms</title></rect>
+<text x="766.0613022000001" y="209" font-size="13" font-weight="600" fill="white" text-anchor="middle">3</text>
+<rect x="927.4290147" y="194" width="20" height="20" rx="5" fill="#265079"><title>127.700 ms</title></rect>
+<text x="937.4290147" y="209" font-size="13" font-weight="600" fill="white" text-anchor="middle">4</text>
+<rect x="1017.3292852999998" y="194" width="20" height="20" rx="5" fill="#265079"><title>142.937 ms</title></rect>
+<text x="1027.3292852999998" y="209" font-size="13" font-weight="600" fill="white" text-anchor="middle">5</text>
+<rect x="357.83228970000005" y="224" width="4" height="14" rx="2" fill="#008479"><title>29.802 ms</title></rect>
+<rect x="445.9650147" y="224" width="4" height="14" rx="2" fill="#008479"><title>44.740 ms</title></rect>
+<rect x="517.3419875" y="224" width="4" height="14" rx="2" fill="#008479"><title>56.838 ms</title></rect>
+<rect x="804.2835728" y="224" width="4" height="14" rx="2" fill="#008479"><title>105.472 ms</title></rect>
+<rect x="849.7160272" y="224" width="4" height="14" rx="2" fill="#008479"><title>113.172 ms</title></rect>
+<rect x="972.8042875000001" y="224" width="4" height="14" rx="2" fill="#008479"><title>134.035 ms</title></rect>
+<rect x="1060.3101375" y="224" width="4" height="14" rx="2" fill="#008479"><title>148.866 ms</title></rect>
+<rect x="364.9624577" y="252" width="0.8156749999999988" height="12" rx="0" fill="#aebecd"><title>界面   30.672 – 30.810 ms</title></rect>
+<rect x="452.61679300000003" y="252" width="0.8" height="12" rx="0" fill="#aebecd"><title>界面   45.528 – 45.638 ms</title></rect>
+<rect x="522.4573055000001" y="252" width="181.76523529999997" height="12" rx="0" fill="#aebecd"><title>界面   57.366 – 88.173 ms</title></rect>
+<rect x="811.9862827000001" y="252" width="0.8" height="12" rx="0" fill="#aebecd"><title>界面   106.438 – 106.523 ms</title></rect>
+<rect x="854.2057033000001" y="252" width="35.113602199999946" height="12" rx="0" fill="#aebecd"><title>界面   113.594 – 119.546 ms</title></rect>
+<rect x="977.2401202" y="252" width="10.581160300000079" height="12" rx="0" fill="#aebecd"><title>界面   134.447 – 136.241 ms</title></rect>
+<rect x="1064.4922761" y="252" width="4.507723899999974" height="12" rx="0" fill="#aebecd"><title>界面   149.236 – 152.856 ms</title></rect>
+<rect x="522.5728452000001" y="279" width="0.8" height="12" rx="0" fill="#dc6735"><title>队列   57.385 – 57.496 ms</title></rect>
+<rect x="523.2975716999999" y="279" width="1.3247919000000365" height="12" rx="0" fill="#dc6735"><title>队列   57.508 – 57.733 ms</title></rect>
+<rect x="524.6909452" y="279" width="2.681066200000032" height="12" rx="0" fill="#dc6735"><title>队列   57.744 – 58.199 ms</title></rect>
+<rect x="527.4664114" y="279" width="5.305569100000071" height="12" rx="0" fill="#dc6735"><title>队列   58.215 – 59.114 ms</title></rect>
+<rect x="532.859743" y="279" width="10.61926840000001" height="12" rx="0" fill="#dc6735"><title>队列   59.129 – 60.929 ms</title></rect>
+<rect x="543.5431739" y="279" width="13.277696300000002" height="12" rx="0" fill="#dc6735"><title>队列   60.940 – 63.190 ms</title></rect>
+<rect x="556.9079011" y="279" width="13.26811470000007" height="12" rx="0" fill="#dc6735"><title>队列   63.205 – 65.454 ms</title></rect>
+<rect x="570.2868886" y="279" width="13.272291900000027" height="12" rx="0" fill="#dc6735"><title>队列   65.472 – 67.722 ms</title></rect>
+<rect x="583.6388305" y="279" width="13.26909999999998" height="12" rx="0" fill="#dc6735"><title>队列   67.735 – 69.984 ms</title></rect>
+<rect x="596.9730783" y="279" width="13.269595600000002" height="12" rx="0" fill="#dc6735"><title>队列   69.995 – 72.245 ms</title></rect>
+<rect x="610.3161702" y="279" width="13.27278750000005" height="12" rx="0" fill="#dc6735"><title>队列   72.257 – 74.507 ms</title></rect>
+<rect x="623.6600114" y="279" width="13.276475000000005" height="12" rx="0" fill="#dc6735"><title>队列   74.519 – 76.769 ms</title></rect>
+<rect x="636.9991739" y="279" width="13.273766900000055" height="12" rx="0" fill="#dc6735"><title>队列   76.780 – 79.029 ms</title></rect>
+<rect x="650.349393" y="279" width="13.252875000000131" height="12" rx="0" fill="#dc6735"><title>队列   79.042 – 81.289 ms</title></rect>
+<rect x="663.7052761" y="279" width="13.27107060000003" height="12" rx="0" fill="#dc6735"><title>队列   81.306 – 83.555 ms</title></rect>
+<rect x="677.0628702000001" y="279" width="13.273283099999844" height="12" rx="0" fill="#dc6735"><title>队列   83.570 – 85.820 ms</title></rect>
+<rect x="690.3845805000001" y="279" width="13.288764700000002" height="12" rx="0" fill="#dc6735"><title>队列   85.828 – 88.080 ms</title></rect>
+<rect x="854.2747864" y="279" width="0.8" height="12" rx="0" fill="#dc6735"><title>队列   113.606 – 113.718 ms</title></rect>
+<rect x="855.0744842" y="279" width="1.315198500000065" height="12" rx="0" fill="#dc6735"><title>队列   113.741 – 113.964 ms</title></rect>
+<rect x="856.536693" y="279" width="2.6535250000000588" height="12" rx="0" fill="#dc6735"><title>队列   113.989 – 114.439 ms</title></rect>
+<rect x="859.2922408000001" y="279" width="5.308524999999918" height="12" rx="0" fill="#dc6735"><title>队列   114.456 – 115.356 ms</title></rect>
+<rect x="864.6445202" y="279" width="10.631799999999998" height="12" rx="0" fill="#dc6735"><title>队列   115.363 – 117.165 ms</title></rect>
+<rect x="875.6490055" y="279" width="13.269347799999991" height="12" rx="0" fill="#dc6735"><title>队列   117.229 – 119.478 ms</title></rect>
+<rect x="977.3143658" y="279" width="0.8" height="12" rx="0" fill="#dc6735"><title>队列   134.460 – 134.572 ms</title></rect>
+<rect x="978.0184364" y="279" width="1.3240544000000227" height="12" rx="0" fill="#dc6735"><title>队列   134.579 – 134.804 ms</title></rect>
+<rect x="979.3786283" y="279" width="2.6550000000002" height="12" rx="0" fill="#dc6735"><title>队列   134.810 – 135.260 ms</title></rect>
+<rect x="982.0970592000001" y="279" width="5.303846299999918" height="12" rx="0" fill="#dc6735"><title>队列   135.271 – 136.170 ms</title></rect>
+<rect x="1064.569218" y="279" width="0.8" height="12" rx="0" fill="#dc6735"><title>队列   149.249 – 149.362 ms</title></rect>
+<rect x="1065.2705805" y="279" width="1.3535603000000265" height="12" rx="0" fill="#dc6735"><title>队列   149.368 – 149.597 ms</title></rect>
+<rect x="1066.6615055000002" y="279" width="2.338494499999797" height="12" rx="0" fill="#dc6735"><title>队列   149.604 – 150.055 ms</title></rect>
+<rect x="486.81996030000005" y="306" width="221.30605000000003" height="12" rx="0" fill="#7448bf"><title>回传   51.325 – 88.835 ms</title></rect>
+<rect x="776.5441272" y="306" width="114.88136029999998" height="12" rx="0" fill="#7448bf"><title>回传   100.431 – 119.903 ms</title></rect>
+<rect x="1064.9206397" y="306" width="4.079360299999962" height="12" rx="0" fill="#7448bf"><title>回传   149.309 – 153.180 ms</title></rect>
+<rect x="22" y="350" width="1076" height="244" rx="12" fill="white"><title></title></rect>
+<text x="40" y="381" font-size="18" font-weight="630" fill="#20384a" text-anchor="start">独立刻度</text>
+<text x="184" y="381" font-size="15" font-weight="540" fill="#385978" text-anchor="start">前三次绘制请求    4.52   /   32.98   /   93.37 ms</text>
+<text x="184.0" y="410" font-size="13" font-weight="400" fill="#587389" text-anchor="middle">0</text>
+<rect x="184.0" y="419" width="1" height="159" rx="0" fill="#dfe9f1"><title></title></rect>
+<text x="331.5" y="410" font-size="13" font-weight="400" fill="#587389" text-anchor="middle">25</text>
+<rect x="331.5" y="419" width="1" height="159" rx="0" fill="#dfe9f1"><title></title></rect>
+<text x="479.0" y="410" font-size="13" font-weight="400" fill="#587389" text-anchor="middle">50</text>
+<rect x="479.0" y="419" width="1" height="159" rx="0" fill="#dfe9f1"><title></title></rect>
+<text x="626.5" y="410" font-size="13" font-weight="400" fill="#587389" text-anchor="middle">75</text>
+<rect x="626.5" y="419" width="1" height="159" rx="0" fill="#dfe9f1"><title></title></rect>
+<text x="774.0" y="410" font-size="13" font-weight="400" fill="#587389" text-anchor="middle">100</text>
+<rect x="774.0" y="419" width="1" height="159" rx="0" fill="#dfe9f1"><title></title></rect>
+<text x="921.5" y="410" font-size="13" font-weight="400" fill="#587389" text-anchor="middle">125</text>
+<rect x="921.5" y="419" width="1" height="159" rx="0" fill="#dfe9f1"><title></title></rect>
+<text x="1069.0" y="410" font-size="13" font-weight="400" fill="#587389" text-anchor="middle">150</text>
+<rect x="1069.0" y="419" width="1" height="159" rx="0" fill="#dfe9f1"><title></title></rect>
+<text x="40" y="438" font-size="14" font-weight="400" fill="#20384a" text-anchor="start">有效调瞄</text>
+<rect x="184" y="432" width="885" height="2" rx="0" fill="#f0f4f8"><title></title></rect>
+<text x="40" y="465" font-size="14" font-weight="400" fill="#20384a" text-anchor="start">3D 绘制请求</text>
+<rect x="184" y="459" width="885" height="2" rx="0" fill="#f0f4f8"><title></title></rect>
+<text x="40" y="492" font-size="14" font-weight="400" fill="#20384a" text-anchor="start">杆速刻度绘制</text>
+<rect x="184" y="486" width="885" height="2" rx="0" fill="#f0f4f8"><title></title></rect>
+<text x="40" y="519" font-size="14" font-weight="400" fill="#20384a" text-anchor="start">界面根命令</text>
+<rect x="184" y="513" width="885" height="2" rx="0" fill="#f0f4f8"><title></title></rect>
+<text x="40" y="546" font-size="14" font-weight="400" fill="#20384a" text-anchor="start">其中队列等待</text>
+<rect x="184" y="540" width="885" height="2" rx="0" fill="#f0f4f8"><title></title></rect>
+<text x="40" y="573" font-size="14" font-weight="400" fill="#20384a" text-anchor="start">求解回传等待</text>
+<rect x="184" y="567" width="885" height="2" rx="0" fill="#f0f4f8"><title></title></rect>
+<circle cx="184.0" cy="433" r="5" fill="#126bab"><title>调瞄 1 · 0.000 ms</title></circle>
+<circle cx="373.2695397" cy="433" r="5" fill="#126bab"><title>调瞄 2 · 32.080 ms</title></circle>
+<circle cx="447.7560603" cy="433" r="5" fill="#126bab"><title>调瞄 3 · 44.704 ms</title></circle>
+<circle cx="729.6519125" cy="433" r="5" fill="#126bab"><title>调瞄 4 · 92.483 ms</title></circle>
+<circle cx="789.1148147" cy="433" r="5" fill="#126bab"><title>调瞄 5 · 102.562 ms</title></circle>
+<circle cx="890.0930728000001" cy="433" r="5" fill="#126bab"><title>调瞄 6 · 119.677 ms</title></circle>
+<circle cx="1022.0180522" cy="433" r="5" fill="#126bab"><title>调瞄 7 · 142.037 ms</title></circle>
+<rect x="200.6419397" y="450" width="20" height="20" rx="5" fill="#265079"><title>4.516 ms</title></rect>
+<text x="210.6419397" y="465" font-size="13" font-weight="600" fill="white" text-anchor="middle">1</text>
+<rect x="368.55544999999995" y="450" width="20" height="20" rx="5" fill="#265079"><title>32.975 ms</title></rect>
+<text x="378.55544999999995" y="465" font-size="13" font-weight="600" fill="white" text-anchor="middle">2</text>
+<rect x="724.9073375" y="450" width="20" height="20" rx="5" fill="#265079"><title>93.374 ms</title></rect>
+<text x="734.9073375" y="465" font-size="13" font-weight="600" fill="white" text-anchor="middle">3</text>
+<rect x="884.3499228000001" y="450" width="20" height="20" rx="5" fill="#265079"><title>120.398 ms</title></rect>
+<text x="894.3499228000001" y="465" font-size="13" font-weight="600" fill="white" text-anchor="middle">4</text>
+<rect x="1017.6879522000002" y="450" width="20" height="20" rx="5" fill="#265079"><title>142.998 ms</title></rect>
+<text x="1027.6879522000002" y="465" font-size="13" font-weight="600" fill="white" text-anchor="middle">5</text>
+<rect x="365.1134092" y="508" width="1.5875897000000236" height="12" rx="0" fill="#aebecd"><title>界面   30.697 – 30.966 ms</title></rect>
+<rect x="440.8937467" y="508" width="1.027827200000047" height="12" rx="0" fill="#aebecd"><title>界面   43.541 – 43.716 ms</title></rect>
+<rect x="509.1432239" y="508" width="183.37888530000004" height="12" rx="0" fill="#aebecd"><title>界面   55.109 – 86.190 ms</title></rect>
+<rect x="786.7782967" y="508" width="0.8" height="12" rx="0" fill="#aebecd"><title>界面   102.166 – 102.251 ms</title></rect>
+<rect x="834.0576989" y="508" width="49.38938970000004" height="12" rx="0" fill="#aebecd"><title>界面   110.179 – 118.550 ms</title></rect>
+<rect x="937.7425761000001" y="508" width="48.50365810000005" height="12" rx="0" fill="#aebecd"><title>界面   127.753 – 135.974 ms</title></rect>
+<rect x="1067.2384842000001" y="508" width="1.76151579999987" height="12" rx="0" fill="#aebecd"><title>界面   149.701 – 153.265 ms</title></rect>
+<rect x="509.2646636" y="535" width="0.8" height="12" rx="0" fill="#dc6735"><title>队列   55.130 – 55.242 ms</title></rect>
+<rect x="510.0235511" y="535" width="1.330208099999993" height="12" rx="0" fill="#dc6735"><title>队列   55.258 – 55.484 ms</title></rect>
+<rect x="511.44987610000004" y="535" width="2.673437500000034" height="12" rx="0" fill="#dc6735"><title>队列   55.500 – 55.953 ms</title></rect>
+<rect x="514.1916592" y="535" width="5.318849999999998" height="12" rx="0" fill="#dc6735"><title>队列   55.965 – 56.866 ms</title></rect>
+<rect x="519.7265967000001" y="535" width="10.62368749999996" height="12" rx="0" fill="#dc6735"><title>队列   56.903 – 58.703 ms</title></rect>
+<rect x="530.5666136" y="535" width="13.267625000000066" height="12" rx="0" fill="#dc6735"><title>队列   58.740 – 60.989 ms</title></rect>
+<rect x="543.9082364000001" y="535" width="13.303272799999945" height="12" rx="0" fill="#dc6735"><title>队列   61.001 – 63.256 ms</title></rect>
+<rect x="557.4212011" y="535" width="13.269837499999994" height="12" rx="0" fill="#dc6735"><title>队列   63.292 – 65.541 ms</title></rect>
+<rect x="570.7878989000001" y="535" width="13.271312500000022" height="12" rx="0" fill="#dc6735"><title>队列   65.557 – 67.807 ms</title></rect>
+<rect x="584.2890636" y="535" width="13.275247800000102" height="12" rx="0" fill="#dc6735"><title>队列   67.846 – 70.096 ms</title></rect>
+<rect x="597.7803989" y="535" width="13.267872799999964" height="12" rx="0" fill="#dc6735"><title>队列   70.132 – 72.381 ms</title></rect>
+<rect x="611.2631261" y="535" width="13.274999999999977" height="12" rx="0" fill="#dc6735"><title>队列   72.417 – 74.667 ms</title></rect>
+<rect x="624.7534761000001" y="535" width="13.2754956" height="12" rx="0" fill="#dc6735"><title>队列   74.704 – 76.954 ms</title></rect>
+<rect x="638.2723467000001" y="535" width="13.282616899999994" height="12" rx="0" fill="#dc6735"><title>队列   76.995 – 79.247 ms</title></rect>
+<rect x="651.7649092" y="535" width="13.279666900000052" height="12" rx="0" fill="#dc6735"><title>队列   79.282 – 81.533 ms</title></rect>
+<rect x="665.2759092" y="535" width="13.27917720000005" height="12" rx="0" fill="#dc6735"><title>队列   81.572 – 83.823 ms</title></rect>
+<rect x="678.7987092000001" y="535" width="13.265902200000028" height="12" rx="0" fill="#dc6735"><title>队列   83.864 – 86.113 ms</title></rect>
+<rect x="834.1410364000001" y="535" width="0.8" height="12" rx="0" fill="#dc6735"><title>队列   110.193 – 110.305 ms</title></rect>
+<rect x="835.1779614000001" y="535" width="1.3267624999999725" height="12" rx="0" fill="#dc6735"><title>队列   110.369 – 110.594 ms</title></rect>
+<rect x="836.5575761000001" y="535" width="2.6832727999999406" height="12" rx="0" fill="#dc6735"><title>队列   110.603 – 111.058 ms</title></rect>
+<rect x="839.2819011" y="535" width="5.345158099999935" height="12" rx="0" fill="#dc6735"><title>队列   111.065 – 111.971 ms</title></rect>
+<rect x="844.8357717" y="535" width="10.639664700000026" height="12" rx="0" fill="#dc6735"><title>队列   112.006 – 113.809 ms</title></rect>
+<rect x="855.6767739000001" y="535" width="13.297862499999951" height="12" rx="0" fill="#dc6735"><title>队列   113.844 – 116.097 ms</title></rect>
+<rect x="869.1671239000001" y="535" width="13.26246249999997" height="12" rx="0" fill="#dc6735"><title>队列   116.130 – 118.378 ms</title></rect>
+<rect x="937.8310761" y="535" width="0.8" height="12" rx="0" fill="#dc6735"><title>队列   127.768 – 127.884 ms</title></rect>
+<rect x="938.5572717000001" y="535" width="1.3306918999999198" height="12" rx="0" fill="#dc6735"><title>队列   127.891 – 128.117 ms</title></rect>
+<rect x="939.9231217000001" y="535" width="2.6549999999999727" height="12" rx="0" fill="#dc6735"><title>队列   128.123 – 128.573 ms</title></rect>
+<rect x="942.6105716999999" y="535" width="5.345641900000146" height="12" rx="0" fill="#dc6735"><title>队列   128.578 – 129.484 ms</title></rect>
+<rect x="948.1617342" y="535" width="10.624425000000201" height="12" rx="0" fill="#dc6735"><title>队列   129.519 – 131.320 ms</title></rect>
+<rect x="958.9951136000001" y="535" width="13.292947799999979" height="12" rx="0" fill="#dc6735"><title>队列   131.355 – 133.608 ms</title></rect>
+<rect x="972.4889092000001" y="535" width="13.27548969999998" height="12" rx="0" fill="#dc6735"><title>队列   133.642 – 135.892 ms</title></rect>
+<rect x="1067.3284592" y="535" width="0.8" height="12" rx="0" fill="#dc6735"><title>队列   149.717 – 149.827 ms</title></rect>
+<rect x="1068.0312967" y="535" width="0.9687033000000156" height="12" rx="0" fill="#dc6735"><title>队列   149.836 – 150.061 ms</title></rect>
+<rect x="487.87802500000004" y="562" width="206.11650000000003" height="12" rx="0" fill="#7448bf"><title>回传   51.505 – 86.440 ms</title></rect>
+<rect x="801.8534103000001" y="562" width="82.94981689999997" height="12" rx="0" fill="#7448bf"><title>回传   104.721 – 118.780 ms</title></rect>
+<rect x="1063.3364897000001" y="562" width="5.663510299999871" height="12" rx="0" fill="#7448bf"><title>回传   149.040 – 153.472 ms</title></rect>
+<text x="34" y="637" font-size="15" font-weight="400" fill="#42617b" text-anchor="start">同一横坐标代表同一时刻。橙色等待包含在灰色命令内，紫色回传等待可与其重叠，不能相加。</text>
+<text x="34" y="664" font-size="14" font-weight="400" fill="#607789" text-anchor="start">绘制请求时间不代表上屏时间。细线和点只标记事件，持续时间见报告。</text>
+</svg>

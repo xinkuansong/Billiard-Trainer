@@ -1,0 +1,50 @@
+{
+  "candidate" : {
+    "alpha" : 0,
+    "changed" : 53781,
+    "greaterThanOne" : 13959,
+    "mark" : 0,
+    "peak" : 4,
+    "pixels" : 3870400,
+    "readout" : 90,
+    "rect" : [
+      0,
+      0,
+      2359,
+      1639
+    ],
+    "sum" : 70373
+  },
+  "restore" : {
+    "alpha" : 0,
+    "changed" : 53766,
+    "greaterThanOne" : 13950,
+    "mark" : 0,
+    "peak" : 4,
+    "pixels" : 3870400,
+    "readout" : 90,
+    "rect" : [
+      0,
+      0,
+      2359,
+      1639
+    ],
+    "sum" : 70344
+  },
+  "secondComparison" : {
+    "alpha" : 0,
+    "changed" : 15,
+    "greaterThanOne" : 9,
+    "mark" : 0,
+    "peak" : 2,
+    "pixels" : 3870400,
+    "readout" : 0,
+    "rect" : [
+      211,
+      1085,
+      1760,
+      1493
+    ],
+    "sum" : 29
+  }
+}

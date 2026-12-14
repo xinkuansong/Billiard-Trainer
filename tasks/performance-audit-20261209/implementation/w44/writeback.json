@@ -1,0 +1,44 @@
+[
+  {
+    "alsoClearPaths" : false,
+    "local" : 0,
+    "sameFinal" : true,
+    "state" : "nil",
+    "writeback" : 2
+  },
+  {
+    "alsoClearPaths" : true,
+    "local" : 0,
+    "sameFinal" : true,
+    "state" : "nil",
+    "writeback" : 4
+  },
+  {
+    "alsoClearPaths" : false,
+    "local" : 1,
+    "sameFinal" : true,
+    "state" : "empty",
+    "writeback" : 2
+  },
+  {
+    "alsoClearPaths" : true,
+    "local" : 1,
+    "sameFinal" : true,
+    "state" : "empty",
+    "writeback" : 4
+  },
+  {
+    "alsoClearPaths" : false,
+    "local" : 1,
+    "sameFinal" : true,
+    "state" : "populated",
+    "writeback" : 2
+  },
+  {
+    "alsoClearPaths" : true,
+    "local" : 1,
+    "sameFinal" : true,
+    "state" : "populated",
+    "writeback" : 4
+  }
+]

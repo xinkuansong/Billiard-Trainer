@@ -1,0 +1,251 @@
+{
+  "domain": "D03",
+  "source_head": "c9a35029451b7648a63532272dfed29173fceeea",
+  "primary_source_identity": "../coverage/D03.json; all68 match COVERAGE.csv",
+  "cross_domain_sources": [
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+      "scope": "selected implementation ranges and callsites; not whole-file D04/D02 acceptance",
+      "read_ranges": [
+        [
+          2370,
+          2389
+        ],
+        [
+          2396,
+          2418
+        ],
+        [
+          2462,
+          2594
+        ],
+        [
+          2654,
+          2765
+        ]
+      ]
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/SiluTrainerViewModel.swift",
+      "sha256": "498358a92370ef059d3adc9622e1583fd17af55c3b77a8ec00c084ef15ef545b",
+      "scope": "selected implementation ranges and callsites; not whole-file D04/D02 acceptance",
+      "read_ranges": [
+        [
+          710,
+          800
+        ]
+      ]
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PlanThreeViewModel.swift",
+      "sha256": "98bfe9d7bcc36dedfc04616fe2cd5607bee78028ad4f73386c4f8a8433140991",
+      "scope": "selected implementation ranges and callsites; not whole-file D04/D02 acceptance",
+      "read_ranges": [
+        [
+          1140,
+          1220
+        ]
+      ]
+    },
+    {
+      "path": "CuePhys/Features/SpatialPractice/SpatialPracticeViewModel.swift",
+      "sha256": "5054c2c7bd9a615579ffc5b858b99033a4d6362de722f84b2c8080c25693e257",
+      "scope": "selected implementation ranges and callsites; not whole-file D04/D02 acceptance",
+      "read_ranges": [
+        [
+          350,
+          455
+        ],
+        [
+          844,
+          857
+        ]
+      ]
+    },
+    {
+      "path": "CuePhys/Features/SpatialQuiz/SpatialQuizViewModel.swift",
+      "sha256": "54fdf503168813416f65f39a1cd0c92230f86994c2cdf5eee390074bbfc9fcef",
+      "scope": "selected implementation ranges and callsites; not whole-file D04/D02 acceptance",
+      "read_ranges": [
+        [
+          121,
+          150
+        ],
+        [
+          320,
+          390
+        ],
+        [
+          605,
+          635
+        ]
+      ]
+    },
+    {
+      "path": "CuePhys/Core/Scene/DrillSceneView.swift",
+      "sha256": "d3510b3b4a1e5dfb997bb491d6632befdb56588f40c93f8acab7118178bab2d8",
+      "scope": "selected implementation ranges and callsites; not whole-file D04/D02 acceptance",
+      "read_ranges": [
+        [
+          176,
+          237
+        ]
+      ]
+    },
+    {
+      "path": "CuePhys/Core/Scene/TrajectoryRenderer.swift",
+      "sha256": "4258dc35ee3ead9b71b33bea286ad9a03c55b693624a41014be54e308dc9921b",
+      "scope": "selected implementation ranges and callsites; not whole-file D04/D02 acceptance",
+      "read_ranges": [
+        [
+          639,
+          847
+        ]
+      ]
+    },
+    {
+      "path": "CuePhys/Features/AccuracyPractice/AccuracyPracticeViewModel.swift",
+      "sha256": "7537b19c052f769564c89f72f1c86819b9face2f1175f66bb196e7848bb1c4c2",
+      "scope": "selected implementation ranges and callsites; not whole-file D04/D02 acceptance",
+      "read_ranges": [
+        [
+          1,
+          46
+        ],
+        [
+          315,
+          345
+        ]
+      ]
+    },
+    {
+      "path": "CuePhys/Features/AngleTraining/Views/SceneTrainingSettings.swift",
+      "sha256": "81afe848ac4746d1906545ad7d44e29b6c5c3578fea8f9b9177a6c13b19a3174",
+      "scope": "selected implementation ranges and callsites; not whole-file D04/D02 acceptance",
+      "read_ranges": [
+        [
+          349,
+          371
+        ]
+      ]
+    },
+    {
+      "path": "CuePhys/Features/AngleTraining/SceneTrainingRules.swift",
+      "sha256": "9a05ce7214b2d67651d8c0188f17195519cf04d230f7680d7abb894009f78933",
+      "scope": "selected implementation ranges and callsites; not whole-file D04/D02 acceptance",
+      "read_ranges": [
+        [
+          517,
+          557
+        ]
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/CuePhysTests/PhysicsPerformanceTests.swift",
+      "sha256": "1bb10a593b2ceb9080ee7ae51d7cff4995158baf917f8b0c82065092d5039588",
+      "read_ranges": [
+        [
+          1,
+          96
+        ]
+      ],
+      "execution": "not run; source only"
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/CuePhysTests/SolverPerformanceTests.swift",
+      "sha256": "6041934a14455b402c2e72a58d532cddf5e8e100cf4c35bcf7341d1d7bd5fb81",
+      "read_ranges": [
+        [
+          1,
+          251
+        ]
+      ],
+      "execution": "not run; source only"
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/CuePhysTests/DirectPotBankFallbackTests.swift",
+      "sha256": "4a62601632c1a69411d06e99d5e05d2cc79ae55e02a96790cfd176e3cba17e61",
+      "read_ranges": [
+        [
+          185,
+          270
+        ]
+      ],
+      "execution": "not run; source only"
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/CuePhysTests/PositionPlayFreeAimTests.swift",
+      "sha256": "f395c33e010fdcdc1814a2a8f11e0a3772d33833ebc30c87c1dc404e42824523",
+      "read_ranges": [
+        [
+          3300,
+          3385
+        ]
+      ],
+      "execution": "not run; source only"
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/CuePhysTests/BatchSequenceReplayRegressionTests.swift",
+      "sha256": "ca06c0dc6d1500d550baf15fb68c8b825730953c9f81d61304a4c95e7026831e",
+      "read_ranges": [
+        [
+          144,
+          194
+        ],
+        [
+          392,
+          455
+        ]
+      ],
+      "execution": "not run; source only"
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/CuePhysTests/PracticeReplayRetentionTests.swift",
+      "sha256": "dd4366008babed9ced7d51157fcb1d50bbfbf0092c06b46f135835e5f2d4f934",
+      "read_ranges": [
+        [
+          101,
+          121
+        ]
+      ],
+      "execution": "not run; source only"
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/CuePhysTests/PracticeReplayLifecycleTests.swift",
+      "sha256": "e58a66c72e00fc1b05837b69cd4f3e86d0fd34f8cef0bb43eba03efdf21ab249",
+      "read_ranges": [
+        [
+          150,
+          220
+        ]
+      ],
+      "execution": "not run; source only"
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/CuePhysTests/PracticeReplayMigrationTests.swift",
+      "sha256": "fc354d5cddcf182d3d5f87482191954359b663d107fd769b8a65e557b3d694e2",
+      "read_ranges": [
+        [
+          1,
+          35
+        ],
+        [
+          161,
+          186
+        ]
+      ],
+      "execution": "not run; source only"
+    }
+  ],
+  "historical_result_artifacts_read": [],
+  "runtime_samples": [],
+  "source_history_checked": [
+    "513ab78d0 (2026-12-01)",
+    "8710c6fae (2026-11-24)",
+    "1fdb2e0ea (2026-11-23)"
+  ],
+  "history_limit": "git history metadata only; no causal regression attribution or historic performance pass claimed"
+}

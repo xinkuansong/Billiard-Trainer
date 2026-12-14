@@ -1,0 +1,198 @@
+{
+  "auxiliary_count": 2672,
+  "auxiliary_kinds": {
+    "configuration": 4,
+    "build_or_dependency": 5,
+    "existing_test": 478,
+    "offline_tool_or_content": 2185
+  },
+  "resource_files": 6158,
+  "resource_bytes": 8551601401,
+  "resource_groups": {
+    "DrillTutorials": {
+      "files": 1842,
+      "bytes": 6996762477
+    },
+    "Previews": {
+      "files": 1313,
+      "bytes": 722841949
+    },
+    "Assets.xcassets": {
+      "files": 340,
+      "bytes": 253960550
+    },
+    "TutorialFigures": {
+      "files": 704,
+      "bytes": 152411432
+    },
+    "ModelTrial20261010_TaiQiuZhuo.usdz": {
+      "files": 1,
+      "bytes": 119558458
+    },
+    "TaiQiuZhuo.usdz": {
+      "files": 1,
+      "bytes": 109310081
+    },
+    "TwoBallBank": {
+      "files": 1358,
+      "bytes": 32086572
+    },
+    "CueStyles": {
+      "files": 43,
+      "bytes": 28331623
+    },
+    "TrainingRoom": {
+      "files": 22,
+      "bytes": 24589312
+    },
+    "MultiBallBank": {
+      "files": 6,
+      "bytes": 20130104
+    },
+    "kick-practice-bank.json": {
+      "files": 1,
+      "bytes": 12753540
+    },
+    "DrillThumbnails": {
+      "files": 74,
+      "bytes": 10443350
+    },
+    "defense-free-bank.json.gz": {
+      "files": 1,
+      "bytes": 9734465
+    },
+    "TableStyles": {
+      "files": 14,
+      "bytes": 7854494
+    },
+    "bank-practice-bank.json": {
+      "files": 1,
+      "bytes": 7395202
+    },
+    "defense-trajectories.bank": {
+      "files": 1,
+      "bytes": 7373573
+    },
+    "ThreeBallBank": {
+      "files": 24,
+      "bytes": 6086648
+    },
+    "training-grid-bank.json": {
+      "files": 1,
+      "bytes": 4732168
+    },
+    "TableMaterials": {
+      "files": 3,
+      "bytes": 3376716
+    },
+    "BallStickers": {
+      "files": 97,
+      "bytes": 3272697
+    },
+    "Audio": {
+      "files": 15,
+      "bytes": 2953899
+    },
+    "PocketPipe": {
+      "files": 2,
+      "bytes": 2853388
+    },
+    "MobileRailDirectVisibility-v1.bin": {
+      "files": 1,
+      "bytes": 2097152
+    },
+    "SpatialQuizBank": {
+      "files": 4,
+      "bytes": 1714576
+    },
+    "KBallBank": {
+      "files": 78,
+      "bytes": 1645103
+    },
+    "DrillBoards": {
+      "files": 98,
+      "bytes": 1506448
+    },
+    "ClothColors": {
+      "files": 6,
+      "bytes": 1454062
+    },
+    "StaticClothIrradiance-v1.bin": {
+      "files": 1,
+      "bytes": 1048576
+    },
+    "Drills": {
+      "files": 76,
+      "bytes": 769633
+    },
+    "LegacyModels": {
+      "files": 1,
+      "bytes": 666941
+    },
+    "ModelTrial20261010_CueUV.usdz": {
+      "files": 1,
+      "bytes": 666927
+    },
+    "MobileTableSoftbox.hdr": {
+      "files": 1,
+      "bytes": 524337
+    },
+    "Plans": {
+      "files": 13,
+      "bytes": 274810
+    },
+    "TableBranding": {
+      "files": 2,
+      "bytes": 247961
+    },
+    "ClothSpecularLTC-v1.bin": {
+      "files": 1,
+      "bytes": 98304
+    },
+    "Theory": {
+      "files": 4,
+      "bytes": 56746
+    },
+    "training-grid-bank-manifest.json": {
+      "files": 1,
+      "bytes": 4659
+    },
+    "MobilePocketOcclusion.png": {
+      "files": 1,
+      "bytes": 3291
+    },
+    "Products.storekit": {
+      "files": 1,
+      "bytes": 2772
+    },
+    "Info.plist": {
+      "files": 1,
+      "bytes": 2370
+    },
+    "MobilePocketOcclusionBounds.json": {
+      "files": 1,
+      "bytes": 1510
+    },
+    "ArmOptimizedRoutines-LICENSE.txt": {
+      "files": 1,
+      "bytes": 1368
+    },
+    "MobileRailOcclusion.png": {
+      "files": 1,
+      "bytes": 1157
+    }
+  },
+  "caveat": "在磁盘上不代表打包/运行加载；目录尺寸不等于常驻内存。资源仅统计路径/大小，尚未整体hash或审查。",
+  "test_source_count": 467,
+  "resource_packaging_inventory": {
+    "not_referenced_by_current_main_target": {
+      "files": 3158,
+      "source_bytes": 7829583818
+    },
+    "referenced_by_current_pbxproj_unbuilt": {
+      "files": 3000,
+      "source_bytes": 722017583
+    }
+  },
+  "resource_packaging_basis": "Generated current pbxproj PBXResourcesBuildPhase only; compiled/compressed bundle and installed app still unverified."
+}

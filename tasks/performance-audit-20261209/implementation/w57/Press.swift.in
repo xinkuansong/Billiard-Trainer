@@ -1,0 +1,56 @@
+// W57 diagnostic only. This object is owned by the page bridge but is not
+// observed by the root. Only the controls reading press state subscribe.
+private final class Press57: ObservableObject {
+    let objectWillChange = ObservableObjectPublisher()
+    var down = false
+    func set(_ active: Bool) {
+        guard active != down else { return }
+        objectWillChange.send()
+        down = active
+    }
+}
+
+private struct LivePress57<Child: View>: View {
+    @ObservedObject var signal: Press57
+    let make: () -> Child
+    var body: some View { make() }
+}
+
+private struct WatchBusy57: ViewModifier {
+    @ObservedObject var signal: Press57
+    let busy: () -> Bool
+    let finished: () -> Void
+    func body(content: Content) -> some View {
+        content.onChange(of: busy()) { _, active in
+            if !active { finished() }
+        }
+    }
+}
+
+private extension FreePlayView {
+    func aimChanged57(_ active: Bool) {
+        let diagnostic = Follow51.shared
+        let scoped = active && diagnostic.route57 && Follow51.routeD && usesCoreTemplate
+            && isDailyClearance && hasAppeared && !editingControlLayout && dailyPresentation == nil
+            && !showSpinPad && !dailyControlsDisabled && !controlLayoutBusy && vm.canRoutePress57
+        if scoped {
+            pageUpdates.press57.set(true)
+        } else {
+            pageUpdates.press57.set(false)
+            layoutAimDragging = active
+        }
+        vm.updateTablePress57(active, local: scoped)
+    }
+
+    var cameraEnabled57: Bool {
+        let enabled = vm.temporaryTopDownActive || vm.playerCameraButtonsEnabled
+        if isDailyClearance { Follow51.shared.camera57 = enabled }
+        return enabled
+    }
+
+    var layoutBusy57: Bool {
+        let busy = controlLayoutBusy
+        if isDailyClearance { Follow51.shared.layout57 = busy }
+        return busy
+    }
+}

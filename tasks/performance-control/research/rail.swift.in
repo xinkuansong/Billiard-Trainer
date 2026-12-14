@@ -1,0 +1,29 @@
+var earliest: Double?
+        for sign in [1.0, -1.0] {
+            let qA = 0.5 * nDotA
+            let qB = nDotV
+            let qC = constant - sign * R
+            func test(_ t: Double) {
+                guard t >= 0 && t <= maxTime && t.isFinite else { return }
+                let vNormal = nDotV + nDotA * t
+                guard (sign > 0 && vNormal < 0) || (sign < 0 && vNormal > 0) else { return }
+                if let old = earliest {
+                    if t < old { earliest = t }
+                } else {
+                    earliest = t
+                }
+            }
+            if abs(qA) < 1e-12 {
+                if abs(qB) < 1e-12 { continue }
+                test(-qC / qB)
+            } else {
+                let d = qB * qB - 4.0 * qA * qC
+                if d < 0 { continue }
+                let r = sqrt(d)
+                test((-qB - r) / (2.0 * qA))
+                test((-qB + r) / (2.0 * qA))
+            }
+        }
+        guard let t = earliest else { return nil }
+        return Float(t)
+    }

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每日清台 · iPad 上屏原图</title>
+<style>
+*{box-sizing:border-box}body{max-width:1320px;padding:1.4rem;margin:auto;background:#101916;color:#f0f5ef;font:16px/1.55 system-ui}
+h1{font-size:clamp(20px,3vw,29px);margin:0}p{color:#b9ccbf;margin:.5rem 0 1rem}
+nav,header,footer{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}header,footer{justify-content:space-between}
+button{background:#23352f;color:inherit;border:1px solid #46685d;border-radius:8px;padding:.48rem .9rem;cursor:pointer;font:inherit}
+button[aria-pressed=true]{background:#bfeccc;color:#18291d}
+figure{position:relative;margin:1rem 0;width:100%;overflow:hidden;border-radius:9px}
+img{width:100%;display:block}#candidate{position:absolute;inset:0}#rule{position:absolute;top:0;bottom:0;width:1px;background:#fbefce}
+input{width:100%;accent-color:#bfeccc}a{color:#bfeccc}small{color:#c7d7cf}
+</style>
+<header><h1>每日清台 · iPad 上屏原图</h1><small>A16　·　4× MSAA　·　双面光</small></header>
+<p>两版都在完成连续拖瞄并松手后截图。拖动分界线，左侧为当前版，右侧为台呢光照组合版。点击底部链接查看原尺寸。</p>
+<header><nav><button id="third">第三人称</button><button id="first">第一人称</button></nav>
+<nav><button data-p="100">仅当前版</button><button data-p="50">左右对照</button><button data-p="0">仅组合版</button></nav></header>
+<figure><img id="base" alt="当前版"><img id="candidate" alt="组合版"><div id="rule"></div></figure>
+<input type="range" min="0" max="100" value="50" aria-label="两版画面分界线" id="pos">
+<footer><a id="a" target="_blank" rel="noopener">当前版原图</a><small>独立启动，留意母球红点朝向和左上角系统信息</small><a id="b" target="_blank" rel="noopener">组合版原图</a></footer>
+<script>
+const el=id=>document.getElementById(id)
+function show(mode){
+ for(const k of ['first','third'])el(k).setAttribute('aria-pressed',k===mode)
+ el('base').src=el('a').href='A2'+mode+'.png'
+ el('candidate').src=el('b').href='B2'+mode+'.png'
+}
+function split(value){
+ el('pos').value=value
+ el('candidate').style.clipPath='inset(0 0 0 '+value+'%)'
+ el('rule').style.left=value+'%'
+ el('rule').hidden=value==0||value==100
+ for(const b of document.querySelectorAll('[data-p]'))b.setAttribute('aria-pressed',b.dataset.p==value)
+}
+for(const k of ['first','third'])el(k).onclick=()=>show(k)
+for(const b of document.querySelectorAll('[data-p]'))b.onclick=()=>split(b.dataset.p)
+el('pos').oninput=e=>split(e.target.value)
+show('third')
+split(50)
+</script></html>

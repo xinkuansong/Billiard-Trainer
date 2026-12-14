@@ -1,0 +1,45 @@
+            guard let target48=model.scene.allBallNodes["_2"], !target48.isHidden else {save("no target");return}
+            let first48=sequence.completedFrameNumber
+            try await pause(420)
+            let still48=sequence.completedFrameNumber
+            results["quietFrames"]=still48-first48
+            results["initialRequests"]=view.idleDraws48
+            target48.isHidden = true
+            target48.isHidden = false
+            target48.isHidden = true
+            try await pause(440)
+            let afterHide48=sequence.completedFrameNumber
+            results["hideFrames"]=afterHide48-still48
+            capture(model,"hidden")
+            target48.isHidden = false
+            try await pause(440)
+            let restored48=sequence.completedFrameNumber
+            results["showFrames"]=restored48-afterHide48
+            capture(model,"restored")
+            try await pause(490)
+            results["restFrames"]=sequence.completedFrameNumber-restored48
+            results["stillPaused"]=(!view.isPlaying)
+            results["idleRequests"]=view.idleDraws48
+            results["idleTimes"]=view.idleTimes48
+            let native48=SCNView(frame:view.bounds)
+            native48.antialiasingMode = .multisampling4X
+            func properties48(_ r: SCNSceneRenderer) -> [String:Any] {
+                ["color":r.colorPixelFormat.rawValue,"depth":r.depthPixelFormat.rawValue,
+                 "stencil":r.stencilPixelFormat.rawValue,"reverse":r.usesReverseZ,
+                 "jitter":r.isJitteringEnabled,"temporal":r.isTemporalAntialiasingEnabled]
+            }
+            results["defaults"]=properties48(native48)
+            results["direct"]=properties48(view.core.renderer)
+            results["layerColor"]=view.colorPixelFormat.rawValue
+            var hits48 = [String:Any]()
+            for (x,y) in [(1547,980),(1563,981),(2197,1046),(2207,1046)] {
+                let p=view.convert(CGPoint(x:(CGFloat(x)+0.5)/view.contentScaleFactor,
+                                           y:(CGFloat(y)+0.5)/view.contentScaleFactor),from:view.window)
+                let hits=view.hitTest(p,options:[.searchMode:SCNHitTestSearchMode.all.rawValue,.backFaceCulling:false]) ?? []
+                hits48[String(x)]=hits.prefix(3).map { hit -> [String] in
+                    let node=hit.node
+                    return [node.name ?? "-",node.parent?.name ?? "-",node.geometry?.name ?? "-",
+                            node.geometry?.firstMaterial?.name ?? "-",String(hit.faceIndex)]
+                }
+            }
+            results["hits"]=hits48

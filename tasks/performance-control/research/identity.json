@@ -1,0 +1,563 @@
+{
+  "W65-A": {
+    "status": "done",
+    "stateHash": "d6632ddc10d920784450a14a7fb4ca7cdea14b665f812cb5bf7e35739f83862c",
+    "unrecorded": [
+      "cameraFOV",
+      "maxRate"
+    ],
+    "centerDiff": [],
+    "inputDiff": [],
+    "strictSolved": false,
+    "strictNext": true,
+    "strictBallPoses": false,
+    "fieldsDifferent": [
+      "events",
+      "time"
+    ],
+    "strictEvents": false,
+    "typeAndParties": true,
+    "pairs": [
+      {
+        "index": 1,
+        "order": [
+          "cueBall",
+          "_10"
+        ],
+        "timeBits": "1039237493"
+      },
+      {
+        "index": 3,
+        "order": [
+          "cueBall",
+          "_14"
+        ],
+        "timeBits": "1059487362"
+      },
+      {
+        "index": 4,
+        "order": [
+          "_2",
+          "_10"
+        ],
+        "timeBits": "1063623234"
+      },
+      {
+        "index": 8,
+        "order": [
+          "_12",
+          "_2"
+        ],
+        "timeBits": "1082857809"
+      }
+    ],
+    "firstIndexDifferent": 8,
+    "durationUs": -0.476837158203125,
+    "finalDelta": {},
+    "pocketed": [],
+    "rule": "犯规：先碰到花色球。轮到花色，自由球"
+  },
+  "W65-B": {
+    "status": "done",
+    "stateHash": "d5515ea1c9011250cd789d4fb02903712ae6ccb107dd2cb9de74efde23828e28",
+    "unrecorded": [
+      "cameraFOV",
+      "maxRate"
+    ],
+    "centerDiff": [],
+    "inputDiff": [],
+    "strictSolved": true,
+    "strictNext": false,
+    "strictBallPoses": false,
+    "fieldsDifferent": [],
+    "strictEvents": true,
+    "typeAndParties": true,
+    "pairs": [
+      {
+        "index": 1,
+        "order": [
+          "cueBall",
+          "_10"
+        ],
+        "timeBits": "1039237493"
+      },
+      {
+        "index": 3,
+        "order": [
+          "cueBall",
+          "_14"
+        ],
+        "timeBits": "1059487362"
+      },
+      {
+        "index": 4,
+        "order": [
+          "_2",
+          "_10"
+        ],
+        "timeBits": "1063623234"
+      },
+      {
+        "index": 8,
+        "order": [
+          "_2",
+          "_12"
+        ],
+        "timeBits": "1082857809"
+      }
+    ],
+    "firstIndexDifferent": null,
+    "durationUs": 0.0,
+    "finalDelta": {},
+    "pocketed": [],
+    "rule": "犯规：先碰到花色球。轮到花色，自由球"
+  },
+  "W66": {
+    "status": "done",
+    "stateHash": "7956f4a835972a9a35be54dd86c1003430606b5fe84aeb4d0b3715cd55c40a85",
+    "unrecorded": [],
+    "centerDiff": [],
+    "inputDiff": [],
+    "strictSolved": true,
+    "strictNext": true,
+    "strictBallPoses": true,
+    "fieldsDifferent": [],
+    "strictEvents": true,
+    "typeAndParties": true,
+    "pairs": [
+      {
+        "index": 1,
+        "order": [
+          "cueBall",
+          "_10"
+        ],
+        "timeBits": "1039237493"
+      },
+      {
+        "index": 3,
+        "order": [
+          "cueBall",
+          "_14"
+        ],
+        "timeBits": "1059487362"
+      },
+      {
+        "index": 4,
+        "order": [
+          "_2",
+          "_10"
+        ],
+        "timeBits": "1063623234"
+      },
+      {
+        "index": 8,
+        "order": [
+          "_2",
+          "_12"
+        ],
+        "timeBits": "1082857809"
+      }
+    ],
+    "firstIndexDifferent": null,
+    "durationUs": 0.0,
+    "finalDelta": {},
+    "pocketed": [],
+    "rule": "犯规：先碰到花色球。轮到花色，自由球"
+  },
+  "W67": {
+    "status": "done",
+    "stateHash": "75592c9d5fd521d590029c7ada9c557c3392f6c546903260cd16311916717268",
+    "unrecorded": [],
+    "centerDiff": [],
+    "inputDiff": [],
+    "strictSolved": false,
+    "strictNext": false,
+    "strictBallPoses": false,
+    "fieldsDifferent": [
+      "events",
+      "extra",
+      "final",
+      "hudObject",
+      "time"
+    ],
+    "strictEvents": false,
+    "typeAndParties": true,
+    "pairs": [
+      {
+        "index": 1,
+        "order": [
+          "cueBall",
+          "_10"
+        ],
+        "timeBits": "1039237493"
+      },
+      {
+        "index": 3,
+        "order": [
+          "cueBall",
+          "_14"
+        ],
+        "timeBits": "1059487362"
+      },
+      {
+        "index": 4,
+        "order": [
+          "_10",
+          "_2"
+        ],
+        "timeBits": "1063623234"
+      },
+      {
+        "index": 8,
+        "order": [
+          "_2",
+          "_12"
+        ],
+        "timeBits": "1082857813"
+      }
+    ],
+    "firstIndexDifferent": 4,
+    "durationUs": 11.444091796875,
+    "finalDelta": {
+      "_10": 1.7136335372924805e-07,
+      "_12": 4.76837158203125e-07,
+      "_2": 1.5795230865478516e-06
+    },
+    "pocketed": [],
+    "rule": "犯规：先碰到花色球。轮到花色，自由球"
+  },
+  "W69-A1": {
+    "status": "done",
+    "stateHash": "d634b188b56196212d12ae18e0c6ea57f9b4e57b7cae5e0e71627c6a22611ed7",
+    "unrecorded": [],
+    "centerDiff": [],
+    "inputDiff": [],
+    "strictSolved": false,
+    "strictNext": false,
+    "strictBallPoses": false,
+    "fieldsDifferent": [
+      "events",
+      "extra",
+      "final",
+      "hudObject",
+      "time"
+    ],
+    "strictEvents": false,
+    "typeAndParties": true,
+    "pairs": [
+      {
+        "index": 1,
+        "order": [
+          "cueBall",
+          "_10"
+        ],
+        "timeBits": "1039237493"
+      },
+      {
+        "index": 3,
+        "order": [
+          "cueBall",
+          "_14"
+        ],
+        "timeBits": "1059487362"
+      },
+      {
+        "index": 4,
+        "order": [
+          "_10",
+          "_2"
+        ],
+        "timeBits": "1063623234"
+      },
+      {
+        "index": 8,
+        "order": [
+          "_12",
+          "_2"
+        ],
+        "timeBits": "1082857813"
+      }
+    ],
+    "firstIndexDifferent": 4,
+    "durationUs": 11.444091796875,
+    "finalDelta": {
+      "_10": 1.7136335372924805e-07,
+      "_12": 4.76837158203125e-07,
+      "_2": 1.5795230865478516e-06
+    },
+    "pocketed": [],
+    "rule": "犯规：先碰到花色球。轮到花色，自由球"
+  },
+  "W69-B1": {
+    "status": "done",
+    "stateHash": "f45150421ed255caa6084bb9921c6ffb521af6861b0b8e8deaa61e557ed593ee",
+    "unrecorded": [],
+    "centerDiff": [],
+    "inputDiff": [],
+    "strictSolved": true,
+    "strictNext": false,
+    "strictBallPoses": false,
+    "fieldsDifferent": [],
+    "strictEvents": true,
+    "typeAndParties": true,
+    "pairs": [
+      {
+        "index": 1,
+        "order": [
+          "cueBall",
+          "_10"
+        ],
+        "timeBits": "1039237493"
+      },
+      {
+        "index": 3,
+        "order": [
+          "cueBall",
+          "_14"
+        ],
+        "timeBits": "1059487362"
+      },
+      {
+        "index": 4,
+        "order": [
+          "_2",
+          "_10"
+        ],
+        "timeBits": "1063623234"
+      },
+      {
+        "index": 8,
+        "order": [
+          "_2",
+          "_12"
+        ],
+        "timeBits": "1082857809"
+      }
+    ],
+    "firstIndexDifferent": null,
+    "durationUs": 0.0,
+    "finalDelta": {},
+    "pocketed": [],
+    "rule": "犯规：先碰到花色球。轮到花色，自由球"
+  },
+  "W69-B2": {
+    "status": "done",
+    "stateHash": "1622072bb01666d092cc41e639515275b40abdfcdf568f1e125cbd80ed1d6825",
+    "unrecorded": [],
+    "centerDiff": [],
+    "inputDiff": [],
+    "strictSolved": false,
+    "strictNext": false,
+    "strictBallPoses": false,
+    "fieldsDifferent": [
+      "events",
+      "extra",
+      "final",
+      "hudObject",
+      "time"
+    ],
+    "strictEvents": false,
+    "typeAndParties": true,
+    "pairs": [
+      {
+        "index": 1,
+        "order": [
+          "cueBall",
+          "_10"
+        ],
+        "timeBits": "1039237493"
+      },
+      {
+        "index": 3,
+        "order": [
+          "cueBall",
+          "_14"
+        ],
+        "timeBits": "1059487362"
+      },
+      {
+        "index": 4,
+        "order": [
+          "_10",
+          "_2"
+        ],
+        "timeBits": "1063623234"
+      },
+      {
+        "index": 8,
+        "order": [
+          "_2",
+          "_12"
+        ],
+        "timeBits": "1082857813"
+      }
+    ],
+    "firstIndexDifferent": 4,
+    "durationUs": 11.444091796875,
+    "finalDelta": {
+      "_10": 1.7136335372924805e-07,
+      "_12": 4.76837158203125e-07,
+      "_2": 1.5795230865478516e-06
+    },
+    "pocketed": [],
+    "rule": "犯规：先碰到花色球。轮到花色，自由球"
+  },
+  "W69-A2": {
+    "status": "done",
+    "stateHash": "ae5bc7c78a1bba38f1d0fa793e4915a98436387924776c05f75745d3ba24613f",
+    "unrecorded": [],
+    "centerDiff": [],
+    "inputDiff": [],
+    "strictSolved": false,
+    "strictNext": false,
+    "strictBallPoses": false,
+    "fieldsDifferent": [
+      "events",
+      "time"
+    ],
+    "strictEvents": false,
+    "typeAndParties": true,
+    "pairs": [
+      {
+        "index": 1,
+        "order": [
+          "cueBall",
+          "_10"
+        ],
+        "timeBits": "1039237493"
+      },
+      {
+        "index": 3,
+        "order": [
+          "cueBall",
+          "_14"
+        ],
+        "timeBits": "1059487362"
+      },
+      {
+        "index": 4,
+        "order": [
+          "_2",
+          "_10"
+        ],
+        "timeBits": "1063623234"
+      },
+      {
+        "index": 8,
+        "order": [
+          "_12",
+          "_2"
+        ],
+        "timeBits": "1082857809"
+      }
+    ],
+    "firstIndexDifferent": 8,
+    "durationUs": -0.476837158203125,
+    "finalDelta": {},
+    "pocketed": [],
+    "rule": "犯规：先碰到花色球。轮到花色，自由球"
+  },
+  "W69-cross": [
+    {
+      "left": "W69-A1",
+      "right": "W69-B1",
+      "solved": [
+        "events",
+        "extra",
+        "final",
+        "hudObject",
+        "time"
+      ],
+      "next": [
+        "final"
+      ],
+      "board": [
+        "_10",
+        "_12",
+        "_2"
+      ],
+      "sameRule": true
+    },
+    {
+      "left": "W69-A1",
+      "right": "W69-B2",
+      "solved": [
+        "events"
+      ],
+      "next": [],
+      "board": [],
+      "sameRule": true
+    },
+    {
+      "left": "W69-A1",
+      "right": "W69-A2",
+      "solved": [
+        "events",
+        "extra",
+        "final",
+        "hudObject",
+        "time"
+      ],
+      "next": [
+        "final"
+      ],
+      "board": [
+        "_10",
+        "_12",
+        "_2"
+      ],
+      "sameRule": true
+    },
+    {
+      "left": "W69-B1",
+      "right": "W69-B2",
+      "solved": [
+        "events",
+        "extra",
+        "final",
+        "hudObject",
+        "time"
+      ],
+      "next": [
+        "final"
+      ],
+      "board": [
+        "_10",
+        "_12",
+        "_2"
+      ],
+      "sameRule": true
+    },
+    {
+      "left": "W69-B1",
+      "right": "W69-A2",
+      "solved": [
+        "events",
+        "time"
+      ],
+      "next": [],
+      "board": [],
+      "sameRule": true
+    },
+    {
+      "left": "W69-B2",
+      "right": "W69-A2",
+      "solved": [
+        "events",
+        "extra",
+        "final",
+        "hudObject",
+        "time"
+      ],
+      "next": [
+        "final"
+      ],
+      "board": [
+        "_10",
+        "_12",
+        "_2"
+      ],
+      "sameRule": true
+    }
+  ]
+}

@@ -1,0 +1,444 @@
+{
+  "T1": {
+    "sha": "7681af694ce47848e1c4d69e29f22320a43baba21c550c311268c3b0085668c4",
+    "interval": [
+      6.135375,
+      33.381792
+    ],
+    "counts": {
+      "flush": 23,
+      "other": 4
+    },
+    "palette": 3,
+    "samples": [
+      {
+        "t": 6.655104,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::Graph::propagate_dirty(AG::AttributeID)",
+          "GraphHost.flushTransactions()"
+        ],
+        "app": []
+      },
+      {
+        "t": 7.654021,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::Graph::propagate_dirty(AG::AttributeID)",
+          "GraphHost.flushTransactions()"
+        ],
+        "app": []
+      },
+      {
+        "t": 8.655312,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "malloc_size",
+          "<deduplicated_symbol>"
+        ],
+        "app": [
+          "FreePlayView.cameraToggle.getter",
+          "partial apply for closure #2 in closure #2 in FreePlayView.tablePageBody.getter",
+          "closure #2 in FreePlayView.tablePageBody.getter"
+        ]
+      },
+      {
+        "t": 9.655229,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift::Demangle::__runtime::Demangler::demangleType(__swift::__runtime::llvm::StringRef, std::__1::function<swift::Demangle::__runtime::Node* (swift::Demangle::__runtime::SymbolicReferenceKind, swift::Demangle::__runtime::Directness, int, void const*)>)",
+          "swift_getTypeByMangledName"
+        ],
+        "app": [
+          "FreePlayView.coreBody.getter",
+          "closure #1 in FreePlayView.body.getter"
+        ]
+      },
+      {
+        "t": 10.654479,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)",
+          "<deduplicated_symbol>"
+        ],
+        "app": [
+          "FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)",
+          "closure #1 in FreePlayView.tablePageBody.getter"
+        ]
+      },
+      {
+        "t": 11.654354,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "initializeWithCopy for Optional",
+          "<deduplicated_symbol>"
+        ],
+        "app": [
+          "FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)",
+          "closure #1 in FreePlayView.tablePageBody.getter"
+        ]
+      },
+      {
+        "t": 12.654271,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_retain_x10",
+          "initializeWithCopy for BTHUDControlBackground"
+        ],
+        "app": [
+          "initializeWithCopy for BTHUDControlBackground"
+        ]
+      },
+      {
+        "t": 13.654812,
+        "cpu": "CPU 2 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "lazy protocol witness table accessor for type String and conformance String",
+          "LocalizedStringKey.StringInterpolation.appendLiteral(_:)"
+        ],
+        "app": [
+          "FreePlayView.dailyPaletteBall(_:diameter:slotWidth:slotHeight:)",
+          "partial apply for closure #3 in FreePlayView.dailyFoundationHeader(size:safe:foundation:plan:)",
+          "closure #1 in closure #1 in closure #1 in DailyTemplateHeader.targetRow(_:plan:)"
+        ]
+      },
+      {
+        "t": 14.654312,
+        "cpu": "CPU 2 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "specialized Text.init<A>(_:)",
+          "Text.init<A>(_:)"
+        ],
+        "app": [
+          "FreePlayView.dailyPaletteBall(_:diameter:slotWidth:slotHeight:)",
+          "partial apply for closure #3 in FreePlayView.dailyFoundationHeader(size:safe:foundation:plan:)",
+          "closure #1 in closure #1 in closure #1 in DailyTemplateHeader.targetRow(_:plan:)"
+        ]
+      },
+      {
+        "t": 15.654687,
+        "cpu": "CPU 2 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "specialized _ArrayBuffer._consumeAndCreateNew(bufferIsUnique:minimumCapacity:growForAppend:)",
+          "LocalizedStringKey.StringInterpolation.init(literalCapacity:interpolationCount:)"
+        ],
+        "app": [
+          "FreePlayView.dailyPaletteBall(_:diameter:slotWidth:slotHeight:)",
+          "partial apply for closure #3 in FreePlayView.dailyFoundationHeader(size:safe:foundation:plan:)",
+          "closure #1 in closure #1 in closure #1 in DailyTemplateHeader.targetRow(_:plan:)"
+        ]
+      },
+      {
+        "t": 16.658604,
+        "cpu": "CPU 2 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift::swift_slowAllocTyped(unsigned long, unsigned long, unsigned long long)",
+          "closure #8 in FreeControlHost.body(content:)"
+        ],
+        "app": [
+          "closure #8 in FreeControlHost.body(content:)",
+          "FreeControlHost.body(content:)"
+        ]
+      },
+      {
+        "t": 17.654604,
+        "cpu": "CPU 2 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "_platform_memmove",
+          "swift_cvw_initWithCopyImpl(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)"
+        ],
+        "app": []
+      },
+      {
+        "t": 18.654312,
+        "cpu": "CPU 2 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_deallocClassInstance",
+          "_swift_release_dealloc"
+        ],
+        "app": []
+      },
+      {
+        "t": 19.654104,
+        "cpu": "CPU 2 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "specialized PropertyList.subscript.getter",
+          "EnvironmentValues.pixelLength.getter"
+        ],
+        "app": []
+      },
+      {
+        "t": 20.657104,
+        "cpu": "CPU 2 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift::_gatherGenericParameterCounts(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::SmallVectorImpl<unsigned int>&, swift::Demangle::__runtime::Demangler&)",
+          "_gatherGenericParameters(swift::TargetContextDescriptor<swift::InProcess> const*, __swift::__runtime::llvm::ArrayRef<swift::MetadataPackOrValue>, swift::TargetMetadata<swift::InProcess> const*, __swift::__runtime::llvm::SmallVectorImpl<unsigned int>&, __swift::__runtime::llvm::SmallVectorImpl<void const*>&, swift::Demangle::__runtime::Demangler&)"
+        ],
+        "app": []
+      },
+      {
+        "t": 21.654312,
+        "cpu": "CPU 2 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AGGraphSetOutputValue",
+          "GeometryReader.Child.updateValue()"
+        ],
+        "app": []
+      },
+      {
+        "t": 22.654229,
+        "cpu": "CPU 2 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "<deduplicated_symbol>",
+          "AG::LayoutDescriptor::Compare::operator()(unsigned char const*, unsigned char const*, unsigned char const*, unsigned long, unsigned long, unsigned int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 23.654146,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_bridgeObjectRelease",
+          "specialized Collection<>.firstIndex(of:)"
+        ],
+        "app": [
+          "AngleSceneView.updateUIView(_:context:)"
+        ]
+      },
+      {
+        "t": 24.653604,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "-[NSTaggedPointerString isEqualToString:]",
+          "-[SCNNode childNodeWithName:recursively:]"
+        ],
+        "app": [
+          "AngleSceneView.updateUIView(_:context:)"
+        ]
+      },
+      {
+        "t": 25.654062,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "DynamicContainer.Info.viewIndex(id:)",
+          "DynamicLayoutViewChildGeometry.updateValue()"
+        ],
+        "app": []
+      },
+      {
+        "t": 26.653979,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::Graph::UpdateStack::update()",
+          "AG::Subgraph::update(unsigned int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 27.654187,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_release_x26",
+          "ShapeStyleResolver.updateValue()"
+        ],
+        "app": []
+      },
+      {
+        "t": 28.655562,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "objc_msgSend",
+          "-[UIViewController nextResponder]"
+        ],
+        "app": []
+      },
+      {
+        "t": 29.656896,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "os_unfair_lock_lock",
+          "AG::(anonymous namespace)::TypeDescriptorCache::fetch(AG::swift::metadata const*, unsigned int, AG::LayoutDescriptor::HeapMode, int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 30.653979,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "0x1981286d1",
+          "swift_arrayDestroy"
+        ],
+        "app": []
+      },
+      {
+        "t": 31.654271,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "-[_UITraitChangeRegistry recordTraitUsage:forTraitEnvironment:insideMethod:withInvalidationAction:additive:]",
+          "-[UIView _recordTraitUsage:trackedStateDiff:insideMethod:withInvalidationAction:additive:]"
+        ],
+        "app": []
+      },
+      {
+        "t": 32.653729,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "CGRectEqualToRect",
+          "CA::Layer::setter(unsigned int, _CAValueType, void const*)"
+        ],
+        "app": []
+      }
+    ]
+  },
+  "W27": {
+    "sha": "93c7d415bb6d9c7d36a058b534be4d9cc873b0750773fe63e69a4139fbfbf6c8",
+    "events": [
+      [
+        "pan",
+        0.0
+      ],
+      [
+        "aim",
+        1.264625
+      ],
+      [
+        "will",
+        4.871917
+      ],
+      [
+        "did",
+        6.799042
+      ],
+      [
+        "poseEnd",
+        10.781708
+      ],
+      [
+        "aimEnd",
+        10.826542
+      ],
+      [
+        "panEnd",
+        10.86025
+      ],
+      [
+        "will",
+        20.395375
+      ],
+      [
+        "pan",
+        40.271917
+      ],
+      [
+        "aim",
+        40.318667
+      ],
+      [
+        "did",
+        104.992208
+      ],
+      [
+        "will",
+        105.455875
+      ],
+      [
+        "did",
+        105.694542
+      ],
+      [
+        "poseEnd",
+        106.18525
+      ],
+      [
+        "aimEnd",
+        106.215167
+      ],
+      [
+        "panEnd",
+        106.232375
+      ],
+      [
+        "poseEnd",
+        106.352
+      ],
+      [
+        "will",
+        119.18875
+      ],
+      [
+        "did",
+        119.694167
+      ]
+    ]
+  },
+  "F1": [
+    {
+      "arm": 0,
+      "secondIssue": 6.170958,
+      "secondSample": 13.250708,
+      "secondPost": 14.462792,
+      "secondEntry": 26.549875
+    },
+    {
+      "arm": 1,
+      "secondIssue": 2.942458,
+      "secondSample": 11.409417,
+      "secondPost": 17.178542,
+      "secondEntry": 31.921042
+    }
+  ]
+}

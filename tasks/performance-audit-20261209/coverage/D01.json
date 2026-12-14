@@ -1,0 +1,230 @@
+[
+  {
+    "path": "CuePhys/Core/Components/AdaptiveShotDrag.swift",
+    "reviewed_sha256": "97357e4e3f7f4ee609797934613f441bfacf8a032a32443a0c2fd2e5d74d593e",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读：增益时间积分/精细模式、Detents 100ms触觉/60ms声音与消费抑制跨格；无自主Timer。"
+    ],
+    "remaining": [
+      "真实高频事件与输入响应待量化。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Components/AimCloseupGate.swift",
+    "reviewed_sha256": "957bb71972693bd8b1ee5873069898c0fceea8eb57b8578ae9ac82353ab915ad",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读：activeDrags、等值snapshot发布、可取消280ms sticky任务、reset清理。"
+    ],
+    "remaining": [
+      "宿主调用频率和离页/后台动态覆盖待D04。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Components/BTAimCloseupHUD.swift",
+    "reviewed_sha256": "6d28ef696a512469d8e9b1fb20c87493cb26861d89822c4dfb3baf73583be219",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读：Canvas/面板、正式projectionObserver与DEBUG Timeline分流、冷closeupFelt、解除订阅。"
+    ],
+    "remaining": [
+      "冷构建/投影刷新及资源竞争待D02/D06，未测GPU。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Components/BTAimWheel.swift",
+    "reviewed_sha256": "3c17b423f6972c2ec8c0b58edb9b3bf7bf445a5c9e0672a12fc3d01b410653b1",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读：每事件同步onNudge、锁定gain、触觉/声音限频、取消/禁用/后台/消失finishDrag；消费者FreePlayView:2506。"
+    ],
+    "remaining": [
+      "各页业务回调成本待D04；未测响应/丢帧。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Components/BTHoldRepeatButton.swift",
+    "reviewed_sha256": "9594dc0ba138c1b9ac497f445f95a5a8d2355e86914cd72357589aa6869c16e2",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读；PERF-D01-001/E01：step失败后onChanged及Timer closure仍无条件排程；onEnded/onDisappear stop。"
+    ],
+    "remaining": [
+      "边界/取消/后台实际Timer和haptic次数待测。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Components/BTSpatialElevationWheel.swift",
+    "reviewed_sha256": "6be7027fb5e1287438ba60efe0e6b2421bb1f7c7de339707100ddd1447de1068",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读：共享BTAimWheel包装、数值映射和启用状态；无独立循环。"
+    ],
+    "remaining": [
+      "空间页面回调成本待D04。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Components/BTSpinPad.swift",
+    "reviewed_sha256": "dbd7a344384536409c2f98757a5a847b30dbb42a73159638e519e16e114f2dfe",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读；PERF-D01-004/E04：48列非固定elevation灰区；固定elevation geometryKey缓存；微调/提交、场景Overlay和附属方向文案。PERF-D01-001的消费者。"
+    ],
+    "remaining": [
+      "Path/body实际频率、profile长度与约束成本待测；readonly/defer配置按页核。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Components/ControlLayoutEditor.swift",
+    "reviewed_sha256": "cb06c10688ae9539525331c4c7cb4ac48b9a7ec2897d6a3fd0e6d79ef98a6833",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读：编辑入口/占位契约，具体Host实现交叉全读；未找到此文件独立高频工作。"
+    ],
+    "remaining": [
+      "动态布局/页面配置待D04。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Components/ControlLayoutHost.swift",
+    "reviewed_sha256": "4fc4ef72554c511eb87f91b2e7cdedf024a27c5d5653508b02127bead4033e52",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读：窗口/frames差异保护、preference、300ms迁移取消、拖动draft与显式save/模板、编辑遮罩与发布。"
+    ],
+    "remaining": [
+      "未做body/layout/PreferenceKey频率实测，不认定重排风暴。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Components/ControlLayoutLibrary.swift",
+    "reviewed_sha256": "bf44f68445a4378eaf2cf537a07d54e0a3cc8469f9d33db9ebc6d198e580a357",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读：有限模板/标题与allCases筛选；无自主任务。"
+    ],
+    "remaining": [
+      "模板应用真实路径/数据规模由页面复核。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Components/ControlLayoutPlacement.swift",
+    "reviewed_sha256": "174ed7c9e80d80f9ef029bdbbfb8fe70d3431f9a71583b95c8443c377efeb1f4",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读：group坐标/碰撞/迁移；成对运算受有限group数约束。"
+    ],
+    "remaining": [
+      "各设备实际布局次数待测。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Components/ShotControlBar.swift",
+    "reviewed_sha256": "feee992c0fa07e15b02a41cd0303350bce070964757a70f6fa1c3b6cb4be7491",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读：控件/附属按钮；直接ShotControlBar实例搜索仅自身Preview，不将整个文件标inactive。"
+    ],
+    "remaining": [
+      "附属按钮各页消费由D04核；无动态验证。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Components/ShotTableLayout.swift",
+    "reviewed_sha256": "c11720e53abe58c0549d474943d5f34601324548374a5d18c35dbb9da4b603bb",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读：视口/方向/安全边距、SpinPad锚点与固定几何；无自主调度。"
+    ],
+    "remaining": [
+      "布局与投影变更频率待测。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Scene/AimingCameraConfig.swift",
+    "reviewed_sha256": "81bbef36a2205166324aafc7f8a2270d7234cba1ea44f243f42e978dee7fe84b",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读：配置值与派生相机参数，不持有任务；与CameraRig活动策略对应。"
+    ],
+    "remaining": [
+      "实际各设备选择与运行状态待测。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Scene/CameraRig.swift",
+    "reviewed_sha256": "6a58239bc1eb291bfbda426dad89fc3759638271ca1804e589708af1d0b7fa9d",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读3308行；PERF-D01-002/E02、003/E03；P01 owner/手势/录制/临时俯视/恢复/播放/legacy/帧推进及冗余写入保护全部审查。"
+    ],
+    "remaining": [
+      "动态成本、Release录制保留、各页配置/后台由后续实测和D04确认。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Scene/CameraSurface.swift",
+    "reviewed_sha256": "53427896da4f7959151d8f8d3548f89c180ee6fa0bbdfe546870766b54428fb2",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读：旧surface小步积分、投影响应、距离/方位搜索；默认P01提前返回，不能当每日现行逐帧算法。"
+    ],
+    "remaining": [
+      "legacy编辑/DEBUG对照运行范围及成本待测。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Scene/P01CameraMotion.swift",
+    "reviewed_sha256": "6745cbfaea93086a5382715ec7ebac7d42abd50299fca5aff81e20ebc6d50041",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读1117行；PERF-D01-002/E02：evaluate射线、dolly嵌套搜索、transition/96采样/帧推进、guard和录制恢复。"
+    ],
+    "remaining": [
+      "实场景射线计数/主线程耗时、真实呈现节奏待测。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Scene/ShotCameraTransitionPlan.swift",
+    "reviewed_sha256": "ea2b6b44539381240a484de8418f8b7747c930e27111220a78c34cc74a9bc972",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读：完整预测事件推导、每球时间去重排序/最终静止、播放锁/一次触发/cancel；D03确认worker主链和同步fallback差异。"
+    ],
+    "remaining": [
+      "DrillSceneView同步fallback入口由D04核；长轨迹构建和锁时间待测。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Core/Scene/TwoViewCamera.swift",
+    "reviewed_sha256": "94f4125ce726356d2f8f7e18429009f6cfe83f16316b23447e0fd71dbdc4a9fc",
+    "status": "reviewed_static",
+    "evidence": [
+      "reports/D01.md；全读1775行：rail/profile扫描、surface预采样/短延迟队列、snapshot/context、停止阈值、临时俯视几何；与P01分支区分。"
+    ],
+    "remaining": [
+      "legacy路径当前页配置和实成本待测；未运行既有测试。",
+      "未进行当前真机/模拟器运行验证。"
+    ]
+  }
+]

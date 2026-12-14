@@ -1,0 +1,76 @@
+        // Probe-free originals and candidate must finish before the marked program.
+        var saved = Set<String>()
+        func capture(_ tag:String,_ stage:String,flag:Float?=nil) throws {
+            let chosen=variants[tag]!
+            if let flag {
+                guard tag=="M" else {throw problem("unexpected marker setting")}
+                transaction {
+                    chosen.setValue(NSValue(scnVector3:SCNVector3(flag,0,0)),forKey:"pathFlag23")
+                }
+            }
+            for frame in x.frames {
+                try autoreleasepool {
+                    try apply(frame,tag)
+                    let ts=try render(tag,1)[0]
+                    guard !stick.presentation.isHidden,!shaft.presentation.isHidden,
+                          stick.presentation.opacity==1,shaft.presentation.opacity==1,
+                          shaft.parent===stick,try lighting()==lampKey,
+                          UIDevice.current.batteryState == .unplugged,
+                          let surface=chosen.shaderModifiers?[.surface] else {throw problem("pose, lights or power")}
+                    if let flag {
+                        guard let value=chosen.value(forKey:"pathFlag23") as? NSValue,
+                              value.scnVector3Value.x==flag else { throw problem("marker binding") }
+                    }
+                    var residual=[0.0,0.0]
+                    for (key,p) in frame.pixels {
+                        let q=r.projectPoint(scene.allBallNodes[key]!.presentation.worldPosition)
+                        guard q.z>0 && q.z<1 else {throw problem("depth")}
+                        for axis in 0...1 {
+                            let y=axis==0 ? Double(q.y):Double(h)-Double(q.y)
+                            residual[axis]=max(residual[axis],abs(Double(q.x)-p[0]),abs(y-p[1]))
+                        }
+                    }
+                    guard frame.pixels.count==14,residual[1]<1 else {throw problem("projection mismatch")}
+                    let data=try pixels()
+                    let key=stage+"-"+String(frame.id)
+                    let hash=SHA256.hash(data:data).map{String(format:"%02x",$0)}.joined()
+                    if saved.insert(hash).inserted {
+                        let z=try (data as NSData).compressed(using:.zlib)
+                        try z.write(to:folder.appendingPathComponent(hash+".deflate"),options:.atomic)
+                    }
+                    hashes[key]=hash
+                    let row:[String:Any]=["stage":stage,"id":frame.id,"errors":residual,
+                        "nodes":frozen.map{bits($0.presentation)},"hidden":frozen.map{$0.presentation.isHidden},
+                        "opacity":frozen.map{Double($0.presentation.opacity)},"surface":digest(surface),
+                        "projection":projection(),"slots":floats(binding),"hash":hash,"time":ts,
+                        "flag":flag ?? -1,"thermal":thermal]
+                    records.append(row)
+                    if ["same","restore","final"].contains(stage) && hash != hashes["original-"+String(frame.id)] {
+                        save("images",["frames":records,"hashes":hashes])
+                        throw problem("control drift "+key)
+                    }
+                }
+            }
+            save("images",["frames":records,"hashes":hashes])
+        }
+        save("scene21",["mode":x.mode,"keys":order.map{x.keys[$0]},"fov":Double(camera.fieldOfView),
+             "gpu":device.name,"w":w,"h":h,"format":dest.pixelFormat.rawValue,"samples":ms.sampleCount,
+             "sha":digest(shader),"fragment":digest(fragment),"geometry":digest(geometry),
+             "lights":try JSONSerialization.jsonObject(with:lampKey),"source":x.source,"projection":fixedProjection,
+             "exposure":Double(camera.exposureOffset),"hdr":camera.wantsHDR,
+             "battery":UIDevice.current.batteryState.rawValue,"brightness":Double(UIScreen.main.brightness)])
+        try capture("O","original")
+        try capture("N","same")
+        try capture("B","candidate")
+        try capture("O","restore")
+        try capture("M","off",flag:0)
+        try capture("M","paths",flag:1)
+        try capture("O","final")
+        try apply(x.frames[0],"O")
+        let after23=try original23()
+        guard before23==after23,before23==hashes["original-"+String(x.frames[0].id)],
+              try lighting()==lampKey else {throw problem("W30 restore")}
+        save("result",["hashes":hashes,"restored":after23,"unique":saved.count])
+    }
+}
+#endif

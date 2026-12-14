@@ -1,0 +1,163 @@
+// Diagnostic-only integration. The only writer is armed before an immobile third-person block.
+// No display link waits on the GPU. The write is encoded before the real table in its first command.
+import CryptoKit
+private final class Sheet62: @unchecked Sendable {
+    static let shared=Sheet62()
+    private let lock=NSLock()
+    private var pending:((MTLCommandBuffer)->Void)?
+    private var first=[Double]()
+    func arm(_ job:((MTLCommandBuffer)->Void)?) {
+        lock.withLock {pending=job; first=[]}
+    }
+    func render(_ cmd:MTLCommandBuffer) {
+        let job=lock.withLock { () -> ((MTLCommandBuffer)->Void)? in
+            defer {pending=nil}
+            return pending
+        }
+        if let job {
+            let t=CACurrentMediaTime()
+            job(cmd)
+            lock.withLock {first=[t,CACurrentMediaTime()]}
+        }
+    }
+    func times()->[Double]{lock.withLock {first}}
+}
+extension Follow51 {
+    __MATERIALS__
+    __LIGHTS__
+    private func trial62(_ model:PositionPlayViewModel,_ c:AngleSceneView.Coordinator,_ v:TableSceneViewport) async throws {
+        func problem(_ name:String)->NSError { NSError(domain:name,code:1) }
+        let scene=model.scene
+        let moving = !ProcessInfo.processInfo.arguments.contains("-fixed62")
+        let label=moving ? "first":"third"
+        guard let direct=v.activeDirectTable,let device=direct.metal.device,
+              let cam=scene.cameraNode,scene.cameraRig?.playerView == (moving ? .firstPerson:.thirdPerson),
+              v.antialiasingMode == .multisampling4X,model.aimMode == .free,
+              scene.tablePreferences?.enabled(.closeup)==false else {throw problem("host62")}
+        let w=Int(direct.metal.drawableSize.width),h=Int(direct.metal.drawableSize.height)
+        guard w>0,h>0 else {throw problem("size62")}
+        let mats=materials(scene)
+        guard let material=mats.first,mats.count==1,scene.declaredRenderRecipe == .liveReference,lights(scene).count==2,
+              let a=material.shaderModifiers?[.surface],
+              let balls=material.value(forKey:"contactUniforms") as? NSData,balls.length==256 else {throw problem("bindings62")}
+        meta["recipe62"]=["sha":digest(a),"size":[w,h],"hdr":cam.camera?.wantsHDR ?? false,"view":label,
+                          "scale":v.contentScaleFactor,"lights":lights(scene),"geometry":material.shaderModifiers?[.geometry] != nil] as [String:Any]
+        guard digest(a)=="__W30__" else {throw problem("unexpected W30")}
+        guard let payload=Data(base64Encoded:"__DATA__"),
+              let programs=try JSONSerialization.jsonObject(with:payload) as? [String:String],
+              let q=programs["Q"],let d=programs["D"],let pre=programs["pre"],let mark=programs["mark"] else {throw problem("blob62")}
+        meta["hash62"]=["A":digest(a),"Q":digest(q),"D":digest(d),"pre":digest(pre),"mark":digest(mark)]
+        let old=material.shaderModifiers
+        let cache=Sheet62.shared
+        var prop:SCNMaterialProperty?
+        var bake:((MTLCommandBuffer)->Void)?
+        if !moving {
+            __WRITER__
+            prop=SCNMaterialProperty(contents:sheet)
+            bake=encode
+            meta["sheet62"]=["bytes":sheet.allocatedSize,"depth":z.allocatedSize,"nodes":nodes,"geometry":writerMods[.geometry] != nil] as [String:Any]
+        }
+        func select(_ arm:String) {
+            SCNTransaction.begin()
+            SCNTransaction.disableActions=true
+            var mods=old ?? [:]
+            mods[.surface] = arm=="Q" ? q:(arm=="D" ? d:(arm=="mark" ? mark:a))
+            if let prop { material.setValue(prop,forKey:"base17") }
+            material.shaderModifiers=mods
+            SCNTransaction.commit()
+            SCNTransaction.flush()
+        }
+        defer {
+            cache.arm(nil)
+            material.shaderModifiers=old
+            if prop != nil {material.setValue(nil,forKey:"base17")}
+            SCNTransaction.flush()
+            frames.tag(0)
+            if model.isAimTableDragging {c.end47(cancelled:true)}
+        }
+        let original:[UInt32]=__SEED__
+        let candidate=moving ? "Q":"D"
+        let arms=["A",candidate,candidate,"A","A",candidate,candidate,"A"]
+        let pose0=bits51(cam)
+        func projection()->[UInt32] {
+            var p=cam.camera!.projectionTransform
+            return withUnsafeBytes(of:&p){ Array($0.bindMemory(to:UInt32.self)) }
+        }
+        let proj0=projection()
+        let fixture=model.currentSnapshot()
+        let positions=fixture.onTable.mapValues { [$0.x.bitPattern,$0.y.bitPattern] }
+        meta["positions62"]=positions
+        meta["start62"]=conditions()
+        meta["camera62"]=pose0
+        meta["projection62"]=proj0
+        if moving {model.board61=fixture}
+        scene.setCueBallHomeOrientation(simd_quatf(angle:0.7,axis:simd_normalize(SIMD3<Float>(1,2,3))))
+        for arm in ["A",candidate] {
+            select(arm)
+            cache.arm(arm=="D" ? bake:nil)
+            c.requestInteractiveFrames()
+            await settle(model)
+        }
+        save("warm")
+        let startID=moving ? 0:10
+        for (ix,arm) in arms.enumerated() {
+            guard ProcessInfo.processInfo.thermalState.rawValue<2 else {throw problem("thermal62")}
+            guard v.activeDirectTable === direct, !model.isPlaying, !model.isComputing, !model.cameraTransitionBusy,
+                  !v.isPlaying, !model.isAimTableDragging else {throw problem("busy62")}
+            guard moving || (bits51(cam)==pose0 && projection()==proj0 && direct.metal.drawableSize == CGSize(width:w,height:h)) else {throw problem("camera62")}
+            if moving {model.seed61(original)}
+            let n=ix+1+startID
+            changes.removeAll(keepingCapacity:true)
+            invalid=false
+            let env=conditions()
+            let wall=CACurrentMediaTime()
+            select(arm)
+            cache.arm(arm=="D" ? bake:nil)
+            let begin=CACurrentMediaTime()
+            let bodyStart=page55
+            frames.tag(n)
+            if moving {
+                await burst(n,model,c)
+                await pause(40)
+            } else {
+                for _ in 0..<4 {
+                    c.requestInteractiveFrames(wakeOnly:true)
+                    await pause(275)
+                }
+            }
+            let release=CACurrentMediaTime()
+            let pages=page55-bodyStart
+            if moving { c.end47(cancelled:false) }
+            await pause(280)
+            frames.tag(0)
+            await settle(model)
+            let end=record55(model)
+            let writes=cache.times()
+            let result:[String:Any]=["n":n,"arm":arm,"wall":wall,"begin":begin,"release":release,"env":env,
+                "pages":pages,"inputs":changes,"invalid":invalid,"write":writes,"rest":!v.isPlaying,
+                "last":end,"end":conditions(),"same":bits51(cam)==pose0 && projection()==proj0,
+                "active":v.activeDirectTable === direct,"source":digest(material.shaderModifiers?[.surface] ?? "")]
+            samples.append(result)
+            guard !invalid && (moving || (bits51(cam)==pose0 && projection()==proj0)) && (writes.count==2)==(arm=="D") else {throw problem("integrity62")}
+            if ix==0 || ix==1 || ix==7 {
+                try capture55(model,ix==0 ? "A":(ix==1 ? candidate:"restore"))
+            }
+            if ix==3 { save("half") }
+        }
+        if !moving {
+            guard bits51(cam)==pose0 && projection()==proj0 else {throw problem("changed62")}
+            select("mark")
+            cache.arm(bake)
+            c.requestInteractiveFrames()
+            await settle(model)
+            try capture55(model,"mark")
+            select("A")
+            c.requestInteractiveFrames()
+            await settle(model)
+        }
+        meta["end62"]=conditions()
+        meta["final62"]=record55(model)
+        meta["boards62"]=model.used61
+        model.board61=nil
+    }
+}

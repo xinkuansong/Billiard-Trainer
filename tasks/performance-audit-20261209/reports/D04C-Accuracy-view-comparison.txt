@@ -1,0 +1,189 @@
+Base CuePhys/Features/BankPractice/BankPracticeView.swift target CuePhys/Features/AccuracyPractice/AccuracyPracticeView.swift ; common normalized blocks elided.
+1: import SwiftUI
+2: import SwiftData
+3–10: normalized same as Bank 4–11
+11:     @Environment(\.scenePhase) private var scenePhase
+12:     @EnvironmentObject private var subscriptionManager: SubscriptionManager
+13:     @State private var showSubscription = false
+14:     @State private var pendingRestart = false
+15:     @State private var pocketOrientation: PocketDisplay.Orientation = .landscape
+16–21: normalized same as Bank 14–19
+22:         practiceContent
+23:         #if DEBUG
+24:         .overlay(alignment: .topLeading) {
+25:             if ProcessInfo.processInfo.arguments.contains("-trainingMerge.probe") {
+26:                 Color.clear.frame(width: 1, height: 1).accessibilityElement()
+27:                     .accessibilityIdentifier("accuracy.mergeState").accessibilityValue(mergeState)
+28:                     .allowsHitTesting(false)
+29:             }
+30:         }
+31:         #endif
+32:         .onAppear { vm.applicationActivityChanged(scenePhase == .active); vm.attach(context: context) }
+33:         // The shared table suppresses scene callbacks during layout editing;
+34:         // the timer must still observe background/foreground transitions.
+35:         .onChange(of: scenePhase) { _, phase in vm.applicationActivityChanged(phase == .active) }
+36:         .onReceive(subscriptionManager.$isPremium) { vm.limiter.isPremium = $0 }
+37:         .onChange(of: owner.ownerKey) { _, _ in vm.ownerChanged() }
+38:         .onChange(of: vm.temporaryTopDownActive) { _, active in if active { vm.markObservation("topDown") } }
+39:         .onChange(of: vm.record?.current?.id, initial: true) { _, questionID in
+40:             guard questionID != nil else { questionNotices.clear(); return }
+41:             questionNotices.show(questionPrompt, tone: .info, priority: .selection)
+42:         }
+43–52: normalized same as Bank 56–65
+53:         .sheet(isPresented: $showSubscription, onDismiss: {
+54:             if pendingRestart && subscriptionManager.isPremium { vm.openSettings() }
+55:             pendingRestart = false
+56:         }) { SubscriptionView() }
+57–60: normalized same as Bank 76–79
+61:     private var practiceContent: some View {
+62:         Group {
+63:             switch vm.phase {
+64:             case .loading:
+65:                 ProgressView("正在读取练习…")
+66:             case .settings:
+67:                 SceneTrainingSettings(route: vm.route, configuration: vm.record?.configuration ?? .init(),
+68:                     restarting: vm.record != nil, showsSpinOptions: true,
+69:                     recoveryIssue: vm.recoveryIssue, onRetryRecovery: vm.retryRecovery,
+70:                     prepareBatch: AccuracyPreparedRound.prepare,
+71:                     onStart: { vm.start($0, prepared: $1) },
+72:                     onCancel: { if !vm.cancelSettings() { dismiss() } })
+73:             default:
+74:                 tablePage.overlay {
+75:                     if vm.phase == .summary {
+76:                     Button { vm.reviewLastQuestion() } label: {
+77:                         Color.black.opacity(0.45).ignoresSafeArea()
+78:                     }.buttonStyle(.plain).accessibilityLabel("返回最后一题")
+79:                         .accessibilityIdentifier("accuracy.reviewLast")
+80:                     if let record = vm.record {
+81:                         TrainingFinishContent(metrics: accuracyMetrics(record), onRestart: {
+82:                             limiter.refreshDay()
+83:                             if !subscriptionManager.isPremium && limiter.isLimitReached { pendingRestart = true; showSubscription = true }
+84:                             else { vm.openSettings() }
+85:                         }, onComplete: { dismiss() })
+86:                         .accessibilityElement(children: .contain)
+87:                         .accessibilityIdentifier("accuracy.summary")
+88:                     }
+89:                     }
+90:                 }
+91:             }
+92:         }
+93:     }
+94:     #if DEBUG
+95:     private var mergeState: String {
+96:         var values: [String: Any] = ["session": vm.record?.id.uuidString ?? "", "question": vm.record?.current?.id.uuidString ?? "",
+97:             "phase": String(describing: vm.phase), "view": vm.is3D ? "3D" : "2D", "used": limiter.questionsUsedToday,
+98:             "attempts": vm.record?.attempts.count ?? 0, "velocity": vm.velocity,
+99:             "aimX": vm.record?.draftDirection.x ?? 0, "aimZ": vm.record?.draftDirection.z ?? 0,
+100:             "spinX": vm.tip.x, "spinY": vm.tip.y, "pocket": vm.selectedPocketIndex]
+101:         values["standardAnswer"] = vm.showsStandardAnswer
+102:         values["outcome"] = vm.outcomeText
+103:         values["ghostVisible"] = vm.scene.ghostBallNode?.isHidden == false
+104:         values["answerAimVisible"] = vm.scene.strikeLineNode?.isHidden == false
+105:         values["answerPocketVisible"] = vm.scene.pocketLineNode?.isHidden == false
+106:         values["playerAimVisible"] = vm.scene.rootNode.childNode(withName: "accuracy.aimLine", recursively: false) != nil
+107:         guard let data = try? JSONSerialization.data(withJSONObject: values, options: .sortedKeys) else { return "" }
+108:         return String(data: data, encoding: .utf8) ?? ""
+109:     }
+110:     #endif
+111:     private var questionPrompt: String {
+112:         "第\((vm.record?.cursor ?? 0) + 1)题 · \(vm.tipInstruction) · \(PocketDisplay.name(index: vm.selectedPocketIndex, orientation: pocketOrientation))"
+113:     }
+114:     private var resultNoticeID: String? {
+115:         guard vm.phase == .result, let attempt = vm.record?.currentAttempt else { return nil }
+116:         return attempt.id.uuidString
+117:     }
+118:     private var resultNoticeText: String { vm.outcomeText }
+119–124: normalized same as Bank 92–97
+125:             // Derive the label from the current orientation without restarting its timer.
+126:             result.append(.init(text: questionPrompt, kind: .notice, identifier: "accuracy.question"))
+127:         }
+128:         if resultNotices.message != nil, vm.phase == .result {
+129:             result.append(.init(text: vm.outcomeText, kind: .readout, symbol: "info.circle", identifier: "accuracy.result"))
+130–133: normalized same as Bank 102–105
+134:         .init(spinX: Binding(get: { Double(vm.tip.x) }, set: { vm.updateSpin($0, Double(vm.tip.y)) }),
+135:             spinY: Binding(get: { Double(vm.tip.y) }, set: { vm.updateSpin(Double(vm.tip.x), $0) }),
+136:             transparency: Binding(get: { tablePreferences.snapshot(for: vm.preferencePage)[.transparency] },
+137:                 set: { tablePreferences.apply(.transparency, value: $0, to: vm.preferencePage) }), instrumentsEnabled: vm.canAim, assessmentMode: true,
+138:             allowsAssessmentAimCloseup: true,
+139:             allowsAssessmentSpinEditing: vm.allowsVerticalSpinEditing || vm.allowsSideSpinEditing,
+140:             allowsVerticalSpinEditing: vm.allowsVerticalSpinEditing,
+141:             allowsSideSpinEditing: vm.allowsSideSpinEditing,
+142:             isAnimating: vm.phase == .playing || vm.phase == .computing, allowsObservationWhileAnimating: vm.isTeachingShotRolling, paletteEnabled: false,
+143:             allowsPocketSelection: false, primaryTitle: vm.primaryTitle,
+144:             primaryEnabled: (vm.isReplaying || (vm.phase != .computing && vm.phase != .playing)) && !vm.cameraTransitionBusy,
+145:             onPrimary: {
+146:                 if vm.isReplaying { vm.stopPlayback() }
+147:                 else if vm.phase == .saveFailed { vm.retrySave() }
+148:                 else if vm.phase == .result && vm.record?.currentAttempt?.result?.countsAsAttempt == true { vm.next() }
+149:                 else { vm.strike() }
+150:             }, onPaletteTap: { _ in },
+151:             menuItems: [
+152:                 .init(id: "accuracy.aimLine", group: .diagram, title: "瞄准线", selected: reviewLines.aim,
+153:                     action: { setReviewLines(aim: !reviewLines.aim) }),
+154:                 .init(id: "accuracy.pocketLine", group: .diagram, title: "进球线", selected: reviewLines.pocket,
+155:                     action: { setReviewLines(pocket: !reviewLines.pocket) }),
+156:                 .init(id: "accuracy.trainingSettings", group: .practice, title: "训练设置", disclosure: true, disabled: vm.isBusy, action: { vm.openSettings() }),
+157:                 .init(id: "accuracy.finish", group: .practice, title: "结束练习", disabled: vm.isBusy, action: { vm.finish() })
+158:             ], refreshTrajectory: {},
+159:             applyPreferences: { preferences in
+160:                 vm.applyReviewPreferences(preferences)
+161:                 if preferences.enabled(.grid) { vm.markObservation("grid") }
+162:                 if preferences.enabled(.closeup) { vm.markObservation("closeup") }
+163:             },
+164:             onLayoutEditingChanged: { vm.layoutEditingChanged($0) },
+165–169: normalized same as Bank 129–133
+170:             onObservation: { vm.markObservation($0) },
+171:             closeupSnapshot: vm.canAim ? vm.closeupSnapshot : nil,
+172:             onSpinChange: { vm.updateSpin($0, $1) }, paletteKeys: vm.record?.current.map { ["_\($0.ballNumber)"] } ?? [], maximumPaletteCount: 1)
+173:     }
+174:     private var reviewLines: AccuracyReviewLines {
+175:         tablePreferences.snapshot(for: vm.preferencePage).accuracyReviewLines ?? .init()
+176:     }
+177:     private func setReviewLines(aim: Bool? = nil, pocket: Bool? = nil) {
+178:         var lines = reviewLines
+179:         if let aim { lines.aim = aim }
+180:         if let pocket { lines.pocket = pocket }
+181:         tablePreferences.setAccuracyReviewLines(lines, for: vm.preferencePage)
+182:     }
+183:     private var tablePage: some View {
+184:         BTTeachingTablePage(vm: vm, titleLabel: vm.title, identifier: "accuracy", preferencePage: vm.preferencePage,
+185:             onTrainingViewChange: { vm.switchTrainingView(to: $0) }, velocity: Binding(get: { vm.velocity }, set: { vm.velocity = $0 }),
+186:             planning: controls, information: information, usesStandardTitle: true,
+187:             onPocketOrientationChange: { pocketOrientation = $0 },
+188–192: normalized same as Bank 145–149
+193:                              ? "\((vm.record?.cursor ?? 0) + 1)" : "\((vm.record?.cursor ?? 0) + 1)/15")
+194:                         Text("进球率").foregroundStyle(HUDStyle.labelColor)
+195:                         Text(vm.potRate)
+196:                     }.font(.btCaption2).monospacedDigit().foregroundStyle(.white)
+197:                         .frame(height: layout.topDiameter + 14)
+198:                         .accessibilityElement(children: .combine)
+199:                         .accessibilityIdentifier("accuracy.questionInfo")
+200:                     BTTeachingAimRuler(layout: layout, enabled: vm.canAim, onNudge: { vm.nudgeAim($0) },
+201–206: normalized same as Bank 157–162
+207:                         BTHUDCompactAction(title: "重打", symbol: "arrow.uturn.backward", size: layout.auxiliarySize) { vm.retry() }
+208:                             .disabled(!vm.canRetry)
+209:                             .accessibilityIdentifier("accuracy.retry")
+210:                             .freeControlItem("shot.undo", name: "重打")
+211:                         BTHUDCompactAction(title: "回放", symbol: "play.rectangle", size: layout.auxiliarySize) { vm.replayLastShot() }
+212:                             .disabled(!vm.canPlayback)
+213:                             .accessibilityIdentifier("accuracy.playback")
+214:                             .freeControlItem("shot.replay", name: "回放")
+215–218: normalized same as Bank 176–179
+219:     }
+220:     private var cueDistance: Float {
+221:         guard let board = vm.record?.current?.board else { return 1 }
+222:         return hypot(board.cue.x - board.target.x, board.cue.z - board.target.z)
+223:     }
+224: }
+225: 
+226: func accuracyMetrics(_ record: AccuracyPracticeRecord) -> [(String, String)] {
+227:     [("题数", "\(record.validAttempts.count)"), ("进球数量", "\(record.successCount)"),
+228:      ("进球率", SceneTrainingMetrics.percentage(record.successCount, of: record.validAttempts.count))]
+229: }
+230: 
+231: struct AccuracyPracticeSummary: View {
+232:     let record: AccuracyPracticeRecord
+233:     var body: some View {
+234:         TrainingFinishContent(metrics: accuracyMetrics(record), onRestart: nil, onComplete: nil)
+235:     }
+236: }

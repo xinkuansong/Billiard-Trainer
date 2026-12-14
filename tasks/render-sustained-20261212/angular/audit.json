@@ -1,0 +1,1182 @@
+{
+ "job": "60dd8fdd57774ff1a02561f2ed72ddbd",
+ "poses": {
+  "low": {
+   "W": {
+    "full": 1004161,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 0.0,
+     "over": 0
+    }
+   },
+   "A": {
+    "full": 1004161,
+    "miss": 0,
+    "negative": 0,
+    "affected": 15730,
+    "saved": 671904,
+    "E": {
+     "peak": 2.4267578125000002e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 4.69921875e-05,
+     "over": 0
+    }
+   },
+   "B": {
+    "full": 1004161,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 1.1167526245117189e-08,
+     "over": 0
+    }
+   },
+   "F": {
+    "full": 1004161,
+    "miss": 0,
+    "negative": 0,
+    "affected": 2628,
+    "saved": 42048,
+    "E": {
+     "peak": 1.9067382812500002e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.5546875e-05,
+     "over": 0
+    }
+   },
+   "I": {
+    "full": 1004161,
+    "miss": 0,
+    "negative": 0,
+    "affected": 53392,
+    "saved": 639450,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 4.390625000000001e-05,
+     "over": 0
+    }
+   },
+   "E": {
+    "full": 1004161,
+    "miss": 0,
+    "negative": 0,
+    "affected": 78385,
+    "saved": 315095,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 1.1167526245117189e-08,
+     "over": 0
+    }
+   },
+   "Q": {
+    "full": 1004161,
+    "miss": 0,
+    "negative": 0,
+    "affected": 57041,
+    "saved": 668644,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 4.390625000000001e-05,
+     "over": 0
+    }
+   }
+  },
+  "fp": {
+   "W": {
+    "full": 1098997,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 0.0,
+     "over": 0
+    }
+   },
+   "A": {
+    "full": 1098997,
+    "miss": 0,
+    "negative": 0,
+    "affected": 21867,
+    "saved": 927656,
+    "E": {
+     "peak": 2.64892578125e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 5.0234375000000006e-05,
+     "over": 0
+    }
+   },
+   "B": {
+    "full": 1098997,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 7.4481964111328134e-09,
+     "over": 0
+    }
+   },
+   "F": {
+    "full": 1098997,
+    "miss": 0,
+    "negative": 0,
+    "affected": 7363,
+    "saved": 117808,
+    "E": {
+     "peak": 1.9067382812500002e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 2.0898437500000002e-05,
+     "over": 0
+    }
+   },
+   "I": {
+    "full": 1098997,
+    "miss": 0,
+    "negative": 0,
+    "affected": 15929,
+    "saved": 127340,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 2.234375e-05,
+     "over": 0
+    }
+   },
+   "E": {
+    "full": 1098997,
+    "miss": 0,
+    "negative": 0,
+    "affected": 77681,
+    "saved": 312089,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 7.4481964111328134e-09,
+     "over": 0
+    }
+   },
+   "Q": {
+    "full": 1098997,
+    "miss": 0,
+    "negative": 0,
+    "affected": 16083,
+    "saved": 128658,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 2.234375e-05,
+     "over": 0
+    }
+   }
+  },
+  "rack": {
+   "W": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 0.0,
+     "over": 0
+    }
+   },
+   "A": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 189902,
+    "saved": 7902840,
+    "E": {
+     "peak": 2.8686523437500004e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 2.6464843750000002e-05,
+     "over": 0
+    }
+   },
+   "B": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 78515,
+    "saved": 2512480,
+    "E": {
+     "peak": 2.3840332031250003e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 1.537109375e-05,
+     "over": 0
+    }
+   },
+   "F": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 208054,
+    "saved": 3317852,
+    "E": {
+     "peak": 1.9067382812500002e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 6.376953125e-06,
+     "over": 0
+    }
+   },
+   "I": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   },
+   "E": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 61847,
+    "saved": 245634,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   },
+   "Q": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   }
+  },
+  "crowd": {
+   "W": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 0.0,
+     "over": 0
+    }
+   },
+   "A": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 24925,
+    "saved": 966496,
+    "E": {
+     "peak": 2.8588867187500004e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 2.568359375e-05,
+     "over": 0
+    }
+   },
+   "B": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   },
+   "F": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 49536,
+    "saved": 792576,
+    "E": {
+     "peak": 1.9067382812500002e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 4.40185546875e-06,
+     "over": 0
+    }
+   },
+   "I": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   },
+   "E": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 61847,
+    "saved": 245634,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   },
+   "Q": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   }
+  },
+  "base": {
+   "W": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 0.0,
+     "over": 0
+    }
+   },
+   "A": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 47588,
+    "saved": 2018048,
+    "E": {
+     "peak": 3.0883789062500004e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 2.4062500000000002e-05,
+     "over": 0
+    }
+   },
+   "B": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 326,
+    "saved": 10432,
+    "E": {
+     "peak": 1.4294433593750002e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 9.306640625e-06,
+     "over": 0
+    }
+   },
+   "F": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 51030,
+    "saved": 816480,
+    "E": {
+     "peak": 2.3840332031250003e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 5.60546875e-06,
+     "over": 0
+    }
+   },
+   "I": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   },
+   "E": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 61847,
+    "saved": 245634,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   },
+   "Q": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   }
+  },
+  "soft": {
+   "W": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 0.0,
+     "over": 0
+    }
+   },
+   "A": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 24925,
+    "saved": 966496,
+    "E": {
+     "peak": 2.3840332031250003e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 2.568359375e-05,
+     "over": 0
+    }
+   },
+   "B": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   },
+   "F": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 49536,
+    "saved": 792576,
+    "E": {
+     "peak": 2.3840332031250003e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 4.3798828125e-06,
+     "over": 0
+    }
+   },
+   "I": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   },
+   "E": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 61847,
+    "saved": 245634,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   },
+   "Q": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   }
+  },
+  "lift": {
+   "W": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 0.0,
+     "over": 0
+    }
+   },
+   "A": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 75650,
+    "saved": 3490232,
+    "E": {
+     "peak": 2.4133300781250003e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 2.568359375e-05,
+     "over": 0
+    }
+   },
+   "B": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 326,
+    "saved": 10432,
+    "E": {
+     "peak": 1.4294433593750002e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 9.306640625e-06,
+     "over": 0
+    }
+   },
+   "F": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 77761,
+    "saved": 1244176,
+    "E": {
+     "peak": 2.3840332031250003e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 5.60546875e-06,
+     "over": 0
+    }
+   },
+   "I": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   },
+   "E": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 61847,
+    "saved": 245634,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   },
+   "Q": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   }
+  },
+  "tilt": {
+   "W": {
+    "full": 1487856,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 0.0,
+     "over": 0
+    }
+   },
+   "A": {
+    "full": 1487856,
+    "miss": 0,
+    "negative": 0,
+    "affected": 15967,
+    "saved": 674188,
+    "E": {
+     "peak": 2.63671875e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 5.46875e-05,
+     "over": 0
+    }
+   },
+   "B": {
+    "full": 1487856,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 7.4481964111328134e-09,
+     "over": 0
+    }
+   },
+   "F": {
+    "full": 1487856,
+    "miss": 0,
+    "negative": 0,
+    "affected": 2406,
+    "saved": 38444,
+    "E": {
+     "peak": 1.9067382812500002e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 1.904296875e-05,
+     "over": 0
+    }
+   },
+   "I": {
+    "full": 1487856,
+    "miss": 0,
+    "negative": 0,
+    "affected": 54916,
+    "saved": 600310,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 4.4648437500000004e-05,
+     "over": 0
+    }
+   },
+   "E": {
+    "full": 1487856,
+    "miss": 0,
+    "negative": 0,
+    "affected": 141487,
+    "saved": 640380,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 7.4481964111328134e-09,
+     "over": 0
+    }
+   },
+   "Q": {
+    "full": 1487856,
+    "miss": 0,
+    "negative": 0,
+    "affected": 56724,
+    "saved": 614730,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 4.4648437500000004e-05,
+     "over": 0
+    }
+   }
+  },
+  "rail": {
+   "W": {
+    "full": 1498222,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 0.0,
+     "over": 0
+    }
+   },
+   "A": {
+    "full": 1498222,
+    "miss": 0,
+    "negative": 0,
+    "affected": 20689,
+    "saved": 875178,
+    "E": {
+     "peak": 2.5610351562500003e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 4.7812500000000003e-05,
+     "over": 0
+    }
+   },
+   "B": {
+    "full": 1498222,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 7.4481964111328134e-09,
+     "over": 0
+    }
+   },
+   "F": {
+    "full": 1498222,
+    "miss": 0,
+    "negative": 0,
+    "affected": 16537,
+    "saved": 264084,
+    "E": {
+     "peak": 1.9067382812500002e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 2.2265625e-05,
+     "over": 0
+    }
+   },
+   "I": {
+    "full": 1498222,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 7.4481964111328134e-09,
+     "over": 0
+    }
+   },
+   "E": {
+    "full": 1498222,
+    "miss": 0,
+    "negative": 0,
+    "affected": 117393,
+    "saved": 499800,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 7.4481964111328134e-09,
+     "over": 0
+    }
+   },
+   "Q": {
+    "full": 1498222,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 7.4481964111328134e-09,
+     "over": 0
+    }
+   }
+  },
+  "move": {
+   "W": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 0.0,
+     "over": 0
+    }
+   },
+   "A": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 197521,
+    "saved": 8344184,
+    "E": {
+     "peak": 2.97119140625e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 2.583984375e-05,
+     "over": 0
+    }
+   },
+   "B": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 93651,
+    "saved": 2996832,
+    "E": {
+     "peak": 2.3840332031250003e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 1.3847656250000002e-05,
+     "over": 0
+    }
+   },
+   "F": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 213987,
+    "saved": 3417676,
+    "E": {
+     "peak": 2.3840332031250003e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 6.323242187500001e-06,
+     "over": 0
+    }
+   },
+   "I": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   },
+   "E": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 61847,
+    "saved": 245634,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   },
+   "Q": {
+    "full": 2147881,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.7240982055664067e-09,
+     "over": 0
+    }
+   }
+  },
+  "deep": {
+   "W": {
+    "full": 339664,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 0.0,
+     "over": 0
+    }
+   },
+   "A": {
+    "full": 339664,
+    "miss": 0,
+    "negative": 0,
+    "affected": 8652,
+    "saved": 367224,
+    "E": {
+     "peak": 1.7431640625000001e-06,
+     "over": 0
+    },
+    "S": {
+     "peak": 4e-05,
+     "over": 0
+    }
+   },
+   "B": {
+    "full": 339664,
+    "miss": 0,
+    "negative": 0,
+    "affected": 0,
+    "saved": 0,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 7.4481964111328134e-09,
+     "over": 0
+    }
+   },
+   "F": {
+    "full": 339664,
+    "miss": 0,
+    "negative": 0,
+    "affected": 7,
+    "saved": 112,
+    "E": {
+     "peak": 0.0,
+     "over": 0
+    },
+    "S": {
+     "peak": 3.3935546875000002e-06,
+     "over": 0
+    }
+   },
+   "I": {
+    "full": 339664,
+    "miss": 0,
+    "negative": 0,
+    "affected": 42227,
+    "saved": 469604,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 4.7617187500000005e-05,
+     "over": 0
+    }
+   },
+   "E": {
+    "full": 339664,
+    "miss": 0,
+    "negative": 0,
+    "affected": 85281,
+    "saved": 351215,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 7.4481964111328134e-09,
+     "over": 0
+    }
+   },
+   "Q": {
+    "full": 339664,
+    "miss": 0,
+    "negative": 0,
+    "affected": 42237,
+    "saved": 469690,
+    "E": {
+     "peak": 4.7668457031250006e-07,
+     "over": 0
+    },
+    "S": {
+     "peak": 4.7617187500000005e-05,
+     "over": 0
+    }
+   }
+  }
+ }
+}

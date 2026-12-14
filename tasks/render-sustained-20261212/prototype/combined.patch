@@ -1,0 +1,96 @@
+--- B3.surface
++++ combined.surface
+@@ -1,4 +1,5 @@
+ #pragma arguments
++texture2d<float> staticGeometryAtlas;
+ texture2d<float> h18Table0;
+ texture2d<float> h18Table1;
+ texture3d<float> temporalField0;
+@@ -232,6 +233,54 @@
+ }
+ 
+ return {E,unoccludedE,S};
++}
++float4 readBakedResponse(float3 p,int phi,int polar,int panel,texture2d<float> atlas){
++ float2 grid=float2(atlas.get_width()/16,atlas.get_height()/35);
++ float2 g=(p.xz+float2(1.27,0.635))/float2(2.54,1.27);
++ float2 uv=(float2(phi,polar+panel*17)*grid+0.5+g*(grid-1))/float2(atlas.get_width(),atlas.get_height());
++ constexpr sampler sam(coord::normalized,address::clamp_to_edge,filter::linear);
++ return atlas.sample(sam,uv,level(0));
++}
++float4 bakedLampResponse(float3 p,float3 v,int panel,texture2d<float> atlas){
++ float phi=atan2(v.z,v.x)*(16.0/6.28318530718);phi=phi<0?phi+16:phi;
++ int a=int(floor(phi))%16,b=(a+1)%16;
++ float polar=sqrt(1-clamp(v.y,0.001,1.0))*16;
++ int c=min(15,int(floor(polar))),d=c+1;
++ return mix(mix(readBakedResponse(p,a,c,panel,atlas),readBakedResponse(p,b,c,panel,atlas),fract(phi)),
++  mix(readBakedResponse(p,a,d,panel,atlas),readBakedResponse(p,b,d,panel,atlas),fract(phi)),polar-float(c));
++}
++__attribute__((noinline)) ClothIntegral clothBakedResponse(float3 p,float3 v,float roughness,bool shadowPossible,uint2 masks,constant QiuJiContactUniforms &contactUniforms,texture2d<float> atlas){
++ float3 E=0,S=0;float2 fixedDiffuse=readBakedResponse(p,0,0,2,atlas).xy;
++ float r=clamp((roughness-0.4)/0.2,0.0,3.0);int ri=min(2,int(floor(r)));
++ for(int panel=0;panel<2;++panel){
++  float visibility=1;
++  if(masks[panel]!=0u){
++   float total=0,visible=0;
++   int nx=shadowPossible?8:2,nz=shadowPossible?4:2;
++   float cellArea=v62EmitterArea(panel)/float(nx*nz),radius=sqrt(cellArea/3.14159265);
++   for(int ix=0;ix<nx;++ix)for(int iz=0;iz<nz;++iz){
++    float3 lp=v62EmitterCenter(panel)+v62EmitterU(panel)*(2*(float(ix)+0.5)/float(nx)-1)+v62EmitterV(panel)*(2*(float(iz)+0.5)/float(nz)-1);
++    float3 delta=lp-p;float r2=dot(delta,delta);float3 l=delta/sqrt(r2);float vis=1;
++    uint remaining=masks[panel];while(remaining!=0u){uint index=ctz(remaining);remaining&=remaining-1u;
++     float4 ball=contactUniforms.contactBalls[index];
++     if(ball.w>0){float3 center=float3(ball.x,0.8+ball.z,ball.y),offset=center-p;float t=dot(offset,l);
++      if(t>0 && t*t<r2){float dist=sqrt(max(0.0,dot(offset,offset)-t*t)),filterRadius=max(0.000001,radius*t/sqrt(r2));
++       float blocked=1-smoothstep(0.028575-filterRadius,0.028575+filterRadius,dist);
++       vis*=1-min(1.0,ball.w/0.85)*blocked;
++      }
++     }
++    }
++    float weight=max(0.0,l.y)*max(0.0,dot(v62EmitterNormal(panel),-l))/r2*cellArea;
++    total+=weight;visible+=weight*vis;
++   }
++   visibility=visible/max(total,1e-6);
++  }
++  float4 response=bakedLampResponse(p,v,panel,atlas);
++  float spec=mix(response[ri],response[ri+1],r-float(ri));
++  E+=float3(1,0.985,0.96)*(12.96944123374527/3.14159265)*fixedDiffuse[panel]*visibility;
++  S+=float3(1,0.985,0.96)*(12.96944123374527/3.14159265)*max(0.0,spec)*visibility;
++ }
++ return {E,float3(1),S};
+ }
+ #pragma arguments
+ texture2d<float> bedRailVisibility;
+@@ -569,6 +618,15 @@
+ float clothLTCDown=scn_frame.inverseViewTransform[2].y;
+ float clothLTCHeight=clothLTCEye.y-0.8;
+ bool clothLTCCloseView=clothLTCHeight>=0.25 && clothLTCHeight<=0.50 && clothLTCDown>=0.5 && clothLTCDown<=0.9063078 && dot(clothLTCEye-p,clothLTCEye-p)<=1.0;
++float distH=max(0.25-clothLTCHeight,clothLTCHeight-0.50);
++float distD=max(0.5-clothLTCDown,clothLTCDown-0.9063078);
++float atlasWeight=smoothstep(0.0,1.0,max(distH/0.02,distD/0.02));
++float3 receiverNormal=normalize((scn_frame.inverseViewTransform*float4(_surface.geometryNormal,0.0)).xyz);
++bool bakedEligible=all(isfinite(p)) && abs(p.y-0.8)<0.0005 && abs(p.x)<=1.27 && abs(p.z)<=0.635 && v.y>0.001 && _surface.roughness>=0.4 && _surface.roughness<=1.0 && receiverNormal.y>0.9999 && atlasWeight>0.0;
++float3 clothStaticIrradiance=float3(0);
++if(bakedEligible){ClothIntegral result=clothBakedResponse(p,v,_surface.roughness,shadowPossible,nearLampMasks,contactUniforms,staticGeometryAtlas);E=result.E;unoccludedE=result.unoccludedE;S=result.S;}
++if(!bakedEligible || atlasWeight<1.0) {
++float3 bakedE=E,bakedS=S;
+ if(clothLTCCloseView && _surface.roughness>=0.4 && shadowPossible){
+ ClothIntegral result=clothLTCIntegral(p,n,v,nv,_surface.roughness,nearLampMasks,contactUniforms,h18Table0,h18Table1);
+ E=result.E;unoccludedE=result.unoccludedE;S=result.S;
+@@ -576,10 +634,15 @@
+ ClothIntegral result=clothReferenceIntegral(p,n,v,nv,a2,shadowPossible,nearLampMasks,contactUniforms);
+ E=result.E;unoccludedE=result.unoccludedE;S=result.S;
+ }// S: fixed-light field evaluated with current M normal.
+-    float3 clothStaticIrradiance=temporalFieldDiffuse(p,n,temporalField0,temporalField1);
++    clothStaticIrradiance=temporalFieldDiffuse(p,n,temporalField0,temporalField1);
+     // D: two lamps retain their original directional weights and normalization.
+     float3 clothDiffuseVisibility=E/max(unoccludedE,float3(0.000001));
+     E=clothStaticIrradiance*clothDiffuseVisibility;
++    if(bakedEligible) {
++        E=mix(E,bakedE,atlasWeight);
++        S=mix(S,bakedS,atlasWeight);
++    }
++}
+ // v64ClothNap: weak albedo-coloured grazing response; shadow/AO stay multiplicative.
+ if(abs(p.y-0.8)<0.0005) { constexpr sampler bedShadowSampler(coord::normalized,address::clamp_to_edge,filter::linear); float2 bedShadowUV=(p.xz+float2(1.27,0.635))/float2(2.54,1.27); E*=bedRailVisibility.sample(bedShadowSampler,bedShadowUV).r; }
+ // M: current filtered texture colour; V: nap and S remain view-dependent.

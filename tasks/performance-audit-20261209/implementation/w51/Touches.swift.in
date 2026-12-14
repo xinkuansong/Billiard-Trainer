@@ -1,0 +1,50 @@
+    private weak var liveModel: PositionPlayViewModel?
+    private var touchLog = [[String:Any]]()
+    private var armed = false
+    private func armGesture(_ model:PositionPlayViewModel) {
+        liveModel=model
+        meta["before"]=reading(model)
+        meta["environment"]=conditions()
+        armed=true
+        save("ready")
+    }
+    func touched(_ touch:UITouch) {
+        guard armed else {return}
+        meta["touch"]=touch.timestamp
+        meta["received"]=CACurrentMediaTime()
+        frames.tag(1)
+    }
+    func pan(_ gesture:UIPanGestureRecognizer) {
+        guard armed,let model=liveModel else {return}
+        let point=gesture.location(in:gesture.view)
+        let now=CACurrentMediaTime()
+        touchLog.append(["type":"pan","t":now,"state":gesture.state.rawValue,"xy":[point.x,point.y]])
+        if gesture.state == .ended || gesture.state == .cancelled || gesture.state == .failed {
+            armed=false
+            meta["release"]=now
+            Task { @MainActor in
+                await pause(315)
+                frames.tag(0)
+                await settle(model)
+                meta["after"]=reading(model)
+                meta["rest"]=model.scene.closeupViewport?.isPlaying == false
+                if let solved=model.solvedShot,let aim=model.currentPlayerAim {
+                    let expected=PositionPlayShotSolver.canvasDirection(fromScene:aim)
+                    meta["current"]=solved.shot.freeAim?.x==expected.x && solved.shot.freeAim?.y==expected.y &&
+                        solved.prediction.hasFinalTableState
+                }
+                meta["end"]=conditions()
+                meta["events"]=touchLog
+                save("gesture")
+            }
+        }
+    }
+    func accepted(_ model:PositionPlayViewModel,delta:Float) {
+        guard armed,model === liveModel else {return}
+        let stamp=CACurrentMediaTime()
+        var row=reading(model)
+        row["t"]=stamp
+        row["type"]="aim"
+        row["delta"]=delta
+        touchLog.append(row)
+    }

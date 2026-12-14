@@ -1,0 +1,338 @@
+{
+  "baseline": "c9a35029451b7648a63532272dfed29173fceeea",
+  "anchors": [
+    {
+      "path": "CuePhys/Core/Scene/TrajectoryRenderer.swift",
+      "start": 18,
+      "end": 77,
+      "symbol": "ShotPrediction firstCueImpact / cueRouteBoundary / cueRouteSections",
+      "sha256": "4258dc35ee3ead9b71b33bea286ad9a03c55b693624a41014be54e308dc9921b",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Core/Scene/TrajectoryRenderer.swift",
+      "start": 190,
+      "end": 222,
+      "symbol": "drawPostContactPair / drawCueRoute",
+      "sha256": "4258dc35ee3ead9b71b33bea286ad9a03c55b693624a41014be54e308dc9921b",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+      "start": 90,
+      "end": 157,
+      "symbol": "ShotPrediction mutable value and recorder reference",
+      "sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Core/Physics/TrajectoryRecorder.swift",
+      "start": 305,
+      "end": 328,
+      "symbol": "recordFrame / stateAt compatibility",
+      "sha256": "511525e2805f60f09c1fe0fd34ae5946cad39ff62b30f5676d5197b63bde3a9a",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "start": 725,
+      "end": 774,
+      "symbol": "currentSolvedShotForDisplay / matchesPreviewContext / displayedPreviewShot / opacity",
+      "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "start": 916,
+      "end": 922,
+      "symbol": "SolvedShot publication value",
+      "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "start": 1973,
+      "end": 2109,
+      "symbol": "nudgeFreeAim / refreshFreeAimOverlay / refreshFreeAimPrediction",
+      "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "start": 2396,
+      "end": 2503,
+      "symbol": "recompute / live preview scheduling",
+      "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "start": 2657,
+      "end": 2745,
+      "symbol": "worker dispatch / identity guards / delivery",
+      "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+      "start": 623,
+      "end": 637,
+      "symbol": "usesCoreTemplate continuous preview wiring",
+      "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/Views/PositionPlayComposerView.swift",
+      "start": 25,
+      "end": 90,
+      "symbol": "Composer / tryout FreePlay host",
+      "sha256": "88384082583f7715bca8b4278d844431a8e8a5048955af499c0c5d450a1ea0ad",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/AngleTraining/ViewModels/TeachingTableHost.swift",
+      "start": 143,
+      "end": 162,
+      "symbol": "solvedContactCloseup",
+      "sha256": "48487fcb4f9cd0ede9cd67287b0b2cfb2eb95fa7beeb02b51987f68fb6ce78e5",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/AngleTraining/ViewModels/BankShotViewModel.swift",
+      "start": 926,
+      "end": 944,
+      "symbol": "closeup physical route material",
+      "sha256": "7dd933ec849d6745cb3a64ffb49cbec630d8db1427fb83740be648fcc4d8da95",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/AngleTraining/ViewModels/DiamondSystemViewModel.swift",
+      "start": 843,
+      "end": 865,
+      "symbol": "closeup physical route material",
+      "sha256": "3806a0b201b7e16ee9c88efd2346ab362a70206bda6a42942c146e5f7087be17",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "start": 163,
+      "end": 211,
+      "symbol": "V80PredictionDisplayTests no-hit / contact / cushion tests",
+      "sha256": "048d9ba535919973058616a10516b152061b53c9226f89ca0ebe7a373db50f01",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhysTests/PositionPlayFreeAimTests.swift",
+      "start": 3298,
+      "end": 3338,
+      "symbol": "ContinuousTrajectoryPreviewTests slow work and late delivery",
+      "sha256": "f395c33e010fdcdc1814a2a8f11e0a3772d33833ebc30c87c1dc404e42824523",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Core/Components/BTHoldRepeatButton.swift",
+      "start": 39,
+      "end": 68,
+      "symbol": "step / scheduleNext / feedback semantics",
+      "sha256": "9594dc0ba138c1b9ac497f445f95a5a8d2355e86914cd72357589aa6869c16e2",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "docs/06-技术架构.md",
+      "start": 185,
+      "end": 198,
+      "symbol": "current performance targets",
+      "sha256": "95f67c1db884602193c4103168a6ae6aea0bd493785969abe9d29fe111842053",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "docs/design/table-pages/球桌页面统一规范.md",
+      "start": 243,
+      "end": 265,
+      "symbol": "TP15 / TP16 current behavior",
+      "sha256": "ace06996aa62b2170c6c54734366883e2d5d828bbaf1ad29e70df34e159aba54",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "docs/design/table-pages/球桌页面统一规范.md",
+      "start": 521,
+      "end": 529,
+      "symbol": "TP26 records and recovery",
+      "sha256": "ace06996aa62b2170c6c54734366883e2d5d828bbaf1ad29e70df34e159aba54",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "docs/design/table-pages/球桌页面统一规范.md",
+      "start": 551,
+      "end": 578,
+      "symbol": "TP29 / TP30 / TP31 rendering and lifecycle",
+      "sha256": "ace06996aa62b2170c6c54734366883e2d5d828bbaf1ad29e70df34e159aba54",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "docs/design/table-pages/球桌页面统一规范.md",
+      "start": 621,
+      "end": 635,
+      "symbol": "TP35 / TP36 acceptance",
+      "sha256": "ace06996aa62b2170c6c54734366883e2d5d828bbaf1ad29e70df34e159aba54",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys.xcodeproj/xcshareddata/xcschemes/CuePhys.xcscheme",
+      "start": 58,
+      "end": 90,
+      "symbol": "real test targets",
+      "sha256": "df9eecdc3c3be340f5a80d9583cf093150f6efcefc27c361061282255dc90500",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Core/Media/VideoWriter.swift",
+      "start": 62,
+      "end": 104,
+      "symbol": "append / readiness / finish",
+      "sha256": "eef94b403e7bbef4ac256ff0fc6e4e9e89cc263d47e17f1b27679b6c3073b56f",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Core/Media/SequenceVideoExporter.swift",
+      "start": 289,
+      "end": 306,
+      "symbol": "exportVideo consumer",
+      "sha256": "ec1e1be0b17b120c75793bd94f6ecb7dfc96fda6003738c2d091f847f60bd925",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/Training/Views/DailyClearanceAnimatedLabel.swift",
+      "start": 91,
+      "end": 126,
+      "symbol": "layoutSubviews bounds invalidation",
+      "sha256": "905873c4b078349726f64210b56fdfb04294b815375c4d6eb92ab1fb3993dfe4",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/Training/Views/DailyClearanceButtonMotion.swift",
+      "start": 67,
+      "end": 126,
+      "symbol": "simulate bounded decoration",
+      "sha256": "ba506df6f9f0992e75569e0467a231e5a2b299f51a32827539489f5d202444ad",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Core/Physics/PerformanceProfiler.swift",
+      "start": 55,
+      "end": 118,
+      "symbol": "begin / end / recordSample concurrency",
+      "sha256": "f116b264eece1333911250827491fadd07132cb84421c2038d507b13e5cc691d",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/AngleTraining/Views/AimPointSceneTrainingView.swift",
+      "start": 456,
+      "end": 518,
+      "symbol": "redrawLines",
+      "sha256": "8215854c93f84b3e5b0e25778cdb070d1ec460437930ffe8746c2719089ab2d2",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/AngleTraining/Views/AimPointSceneTrainingView.swift",
+      "start": 604,
+      "end": 607,
+      "symbol": "clearLines",
+      "sha256": "8215854c93f84b3e5b0e25778cdb070d1ec460437930ffe8746c2719089ab2d2",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/CustomFormationPractice/CustomFormationSession.swift",
+      "start": 717,
+      "end": 805,
+      "symbol": "editorDragMoved / refreshDrawing",
+      "sha256": "2f4268394d03c0861e102fbff582208199ca4bd8f8bdcba88df50e204f44b060",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/CustomFormationPractice/CustomFormationSession.swift",
+      "start": 484,
+      "end": 501,
+      "symbol": "record / undoEdit / redoEdit",
+      "sha256": "2f4268394d03c0861e102fbff582208199ca4bd8f8bdcba88df50e204f44b060",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/CustomFormationPractice/CustomFormationSession.swift",
+      "start": 585,
+      "end": 603,
+      "symbol": "measurement input",
+      "sha256": "2f4268394d03c0861e102fbff582208199ca4bd8f8bdcba88df50e204f44b060",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/CustomFormationPractice/CustomFormationPracticeView.swift",
+      "start": 407,
+      "end": 450,
+      "symbol": "FormationMeasurementOverlay",
+      "sha256": "463dc12c8db10711d699ce5608f83e64e73dad66a72a565a60590608304a6934",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+      "start": 1044,
+      "end": 1053,
+      "symbol": "formation overlay actual host",
+      "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Core/Training/TrainingCheckpointStore.swift",
+      "start": 7,
+      "end": 68,
+      "symbol": "Envelope updatedAt / save / latest",
+      "sha256": "64fa1deced83b4dc76e24e400b5c0c674a01b372178035d6102bf55955cbb30e",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    },
+    {
+      "path": "CuePhys/Core/Physics/TrajectoryPlayback.swift",
+      "start": 368,
+      "end": 386,
+      "symbol": "initializer rail side effects",
+      "sha256": "e59625d0cfd62b9a9be9266a8b1f47b4e74639c4259dbef78a4bd46a19421fee",
+      "reviewer": "root",
+      "verified_date": "2026-12-09"
+    }
+  ]
+}

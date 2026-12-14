@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>W54 · 为什么恢复 60 帧后还晚一拍</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.5 -apple-system,"PingFang SC",sans-serif;color:#173639;background:#f4f7f6;margin:0 auto;padding:24px 16px;max-width:1020px}
+h1{font-size:clamp(22px,4vw,30px);margin:4px 0}p{margin:6px 0 12px;color:#45615f}small{color:#4a6c69;font-weight:600}section{background:white;border:1px solid #dae5e1;border-radius:14px;margin:12px 0;padding:14px 20px 8px}h2{font-size:17px;margin:0}b{color:#007563}svg{display:block;width:100%;font-size:12px;touch-action:pan-y}svg:focus{outline:2px solid #3177bb}output{display:block;font-size:14px;font-variant-numeric:tabular-nums;padding:5px 0 8px}span{white-space:nowrap;margin-right:16px}button{font:inherit;cursor:pointer;background:white;border:1px solid #cfdfdd;border-radius:8px;padding:5px 10px;color:inherit}button[aria-pressed=true]{background:#173639;color:white}
+</style>
+<small>W54　/　A16 iPad　/　每日清台 3D · 第一人称　/　自动化拖动</small>
+<h1>恢复 60 帧时，画面可能依然晚一拍</h1>
+<p>每个点代表一帧。纵轴从该帧取景起算，毫秒数越小，画面越新。横轴为各次手势自己的帧号。移动指针、轻点或按方向键查看。</p>
+<div><span style="color:#07705f">━ 实际交换</span><span style="color:#456cc5">┄ 目标刷新</span><span style="color:#ab6b00">━ 球桌 GPU 结束</span><span style="color:#bc4052">● 正值回执间隔超过 25 ms</span><span>○ 仅系统记录</span></div>
+<main></main><button type="button" aria-pressed="false" id="extra">查看三字段中间版本</button>
+<p>每种条件各一次，输入不同。前两帧的系统交换单列，应用回执仍为零。截图条件下比较页面改动，录像用于定位采集影响。候选松手后尾段标记缺失，未通过全段检查。</p>
+<script>
+const sets=DATA_HERE
+const main=document.querySelector('main')
+const spec=[['system','自动录像 · 原隔离版','持续段取景到交换中位 49.51 ms，62 帧全部赶上已排定的刷新。',6],['stills','截图 · 原隔离版','第 46 帧球桌早已画好，合成 GPU 晚 0.55 ms，合成命令完成晚 0.82 ms。',46],['feedback','截图 · 三字段候选','母球落袋预测变化仍会带动页面更新。',61],['core','截图 · 新版布局候选','持续段中位 32.88 ms，正值间隔没有超过 25 ms。起手第二帧依然延迟。',2]]
+for(const [key,title,note,focus] of spec){
+ const a=sets[key],s=document.createElement('section');s.id=key;s.hidden=key==='feedback';main.append(s)
+ const x=i=>48+i*840/(a.length-1),y=v=>135-v*1.43
+ const line=(j,c,d='')=>'<polyline fill="none" stroke="'+c+'" stroke-width="2.3" stroke-dasharray="'+d+'" points="'+a.map((r,i)=>x(i)+','+y(r[j])).join(' ')+'"/>'
+ let grid=[0,16.67,33.33,50,66.67].map(t=>'<path d="M48 '+y(t)+'H888" stroke="#dae5e1"/><text x="0" y="'+(y(t)+4)+'" fill="#56716f">'+t+'</text>').join('')
+ for(let i=0;i<a.length;i+=10)grid+='<text fill="#56716f" text-anchor="middle" x="'+x(i)+'" y="152">'+(i+1)+'</text>'
+ s.innerHTML='<h2>'+title+'</h2><p>'+note+'</p><svg viewBox="0 0 906 160" role="slider" tabindex="0" aria-label="'+title+'，帧号" aria-valuemin="1" aria-valuemax="'+a.length+'">'+grid+line(2,'#b37818')+line(4,'#008471')+line(1,'#456cc5','4,5')+a.map((r,i)=>r[6]||!r[5]?'<circle cx="'+x(i)+'" cy="'+y(r[4])+'" r="4" fill="'+(r[6]?'#bc4052':'white')+'" stroke="'+(r[6]?'#bc4052':'#007563')+'"/>':'').join('')+'<g><path stroke="#20382e" stroke-dasharray="3 3" d="M0 12V135"/><circle r="6.5" stroke="#173639" stroke-width="2" fill="none"/></g></svg><output></output>'
+ const svg=s.querySelector('svg'),g=svg.querySelector('g');let i
+ function select(n){i=Math.max(0,Math.min(a.length-1,n));let r=a[i];g.setAttribute('transform','translate('+x(i)+' 0)');g.querySelector('circle').setAttribute('cy',y(r[4]));svg.setAttribute('aria-valuenow',r[0]);s.querySelector('output').innerHTML='<b>第 '+r[0]+' 帧</b>　'+['目标刷新','球桌完成','合成 GPU 结束','实际交换'].map((n,j)=>'<span>'+n+' '+r[j+1].toFixed(2)+'</span>').join('')+(r[5]?'':'仅系统记录')}
+ select(focus-1)
+ svg.onpointerdown=svg.onpointermove=e=>select(Math.round(((e.clientX-svg.getBoundingClientRect().left)*906/svg.getBoundingClientRect().width-48)*(a.length-1)/840))
+ svg.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();select(i+(e.key==='ArrowRight'?1:-1))}}
+}
+document.querySelector('button').onclick=function(){const s=document.getElementById('feedback');s.hidden=!s.hidden;this.setAttribute('aria-pressed',!s.hidden);this.textContent=s.hidden?'查看三字段中间版本':'收起三字段中间版本'}
+</script></html>

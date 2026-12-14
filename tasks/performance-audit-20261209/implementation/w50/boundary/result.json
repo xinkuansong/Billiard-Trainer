@@ -1,0 +1,253 @@
+{
+ "run": "81713a7eee294f428247d47bf96a9ca6",
+ "input": "257be64a2fed4389771aa611ec9e60a3813435ce08517b94f4936d9cb29070ba",
+ "kit": {
+  "CFBundleIdentifier": "com.youbilliards.w50checks",
+  "digest": "221d54e1eed30eaa30fff418ec93b7a78534a829a71e356fd233e77ea1149c0a"
+ },
+ "probe": "441288ecc09e32d0d080c137a60a67941a7619f9b0f8879c788be9886ede97fb",
+ "build": "7d111bc54923355f3bc5cfd5c8bf7a80066e82c4c3e5741560f6d66cc5fdacb2",
+ "native": {
+  "pid": 2033,
+  "raw": "93706019ef6787868b14b0ea85d052728f06a8a9d4c6c86be9d714423092c977",
+  "solvedCurrent": true,
+  "finalState": true,
+  "matchesInput": [
+   true,
+   true
+  ],
+  "originalPoses": {
+   "initial": "start",
+   "first": "first",
+   "second": "second",
+   "held": "held",
+   "releaseReturned": "second",
+   "settled": "held"
+  },
+  "sameAimAfterRelease": true,
+  "postReleaseChanges": [
+   {
+    "name": "previewOut",
+    "t": 6.016,
+    "pose": "second"
+   },
+   {
+    "name": "resultOut",
+    "t": 71.959,
+    "pose": "held"
+   }
+  ],
+  "writeSequence": [
+   [
+    "held",
+    "held",
+    0.0
+   ],
+   [
+    "dragIn",
+    "held",
+    0.121
+   ],
+   [
+    "liveIn",
+    "held",
+    0.338
+   ],
+   [
+    "previewIn",
+    "held",
+    0.461
+   ],
+   [
+    "previewOut",
+    "second",
+    6.016
+   ],
+   [
+    "liveOut",
+    "second",
+    6.256
+   ],
+   [
+    "dragOut",
+    "second",
+    6.271
+   ],
+   [
+    "releaseReturned",
+    "second",
+    6.338
+   ],
+   [
+    "resultIn",
+    "second",
+    34.969
+   ],
+   [
+    "resultOut",
+    "held",
+    71.959
+   ],
+   [
+    "settled",
+    "held",
+    918.386
+   ]
+  ],
+  "renderedModelCounts": {
+   "second": 5,
+   "held": 27
+  },
+  "renderedOtherThanHeld": [
+   [
+    5.255,
+    "second"
+   ],
+   [
+    20.73,
+    "second"
+   ],
+   [
+    35.368,
+    "second"
+   ],
+   [
+    53.327,
+    "second"
+   ],
+   [
+    69.636,
+    "second"
+   ]
+  ]
+ },
+ "direct": {
+  "pid": 2037,
+  "raw": "4c49a47aa0a771211d32debc130f785a90222ebe88d905f04f3f880e9c7ac8c0",
+  "solvedCurrent": true,
+  "finalState": true,
+  "matchesInput": [
+   true,
+   true
+  ],
+  "originalPoses": {
+   "initial": "start",
+   "first": "first",
+   "second": "second",
+   "held": "held",
+   "releaseReturned": "second",
+   "settled": "held"
+  },
+  "sameAimAfterRelease": true,
+  "postReleaseChanges": [
+   {
+    "name": "previewOut",
+    "t": 3.365,
+    "pose": "second"
+   },
+   {
+    "name": "resultOut",
+    "t": 34.508,
+    "pose": "held"
+   }
+  ],
+  "writeSequence": [
+   [
+    "held",
+    "held",
+    0.0
+   ],
+   [
+    "dragIn",
+    "held",
+    0.11
+   ],
+   [
+    "liveIn",
+    "held",
+    0.283
+   ],
+   [
+    "previewIn",
+    "held",
+    0.385
+   ],
+   [
+    "previewOut",
+    "second",
+    3.365
+   ],
+   [
+    "liveOut",
+    "second",
+    3.527
+   ],
+   [
+    "dragOut",
+    "second",
+    3.541
+   ],
+   [
+    "releaseReturned",
+    "second",
+    3.599
+   ],
+   [
+    "resultIn",
+    "second",
+    32.142
+   ],
+   [
+    "resultOut",
+    "held",
+    34.508
+   ],
+   [
+    "settled",
+    "held",
+    923.904
+   ]
+  ],
+  "renderedModelCounts": {
+   "second": 2,
+   "held": 28
+  },
+  "renderedOtherThanHeld": [
+   [
+    13.7,
+    "second"
+   ],
+   [
+    29.72,
+    "second"
+   ]
+  ]
+ },
+ "inFlight": {
+  "checks": {
+   "nativeDuringHold": true,
+   "detachedWhileHeld": true,
+   "reattachedWhileHeld": true,
+   "resumed": true
+  },
+  "events": [
+   "hold",
+   "to2D",
+   "to3D",
+   "resume",
+   "discard",
+   "newRender"
+  ],
+  "orderVerified": true,
+  "timeout": false,
+  "oldReachedEncoder": false
+ },
+ "crossPath": {
+  "initial": true,
+  "first": true,
+  "second": true,
+  "held": true,
+  "releaseReturned": true,
+  "settled": true
+ }
+}

@@ -1,0 +1,26 @@
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -899,11 +899,21 @@
+     var showsShotComputationStatus: Bool { isComputing && !isAdjustingShot }
+ 
+     @Published private(set) var isComputing = false {
+-        willSet { dailyAimUpdatePending = isComputing == newValue }
++        willSet {
++            // While the table is being adjusted, shotControlsBusy is already true
++            // and showsShotComputationStatus is false. consumeDailyAimUpdate()
++            // still checks the complete page, camera and closeup scope.
++            dailyAimUpdatePending = isComputing == newValue || isAimTableDragging
++        }
+         didSet { dailyAimUpdatePending = false }
+     }
+     @Published private(set) var isFeasible = false {
+-        willSet { dailyAimUpdatePending = isFeasible == newValue }
++        willSet {
++            // While the table is being adjusted, shotControlsBusy is already true
++            // and showsShotComputationStatus is false. consumeDailyAimUpdate()
++            // still checks the complete page, camera and closeup scope.
++            dailyAimUpdatePending = isFeasible == newValue || isAimTableDragging
++        }
+         didSet { dailyAimUpdatePending = false }
+     }
+     @Published private(set) var objectPocketed = false

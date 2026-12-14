@@ -1,0 +1,111 @@
+import Foundation
+import os.signpost
+
+private func bits51(_ node:SCNNode?) -> [UInt32] {
+    guard let node else {return []}
+    var m=node.simdWorldTransform
+    return withUnsafeBytes(of:&m) {Array($0.bindMemory(to:UInt32.self))}
+}
+private final class NativeLayer66:CAMetalLayer {
+    override func nextDrawable()->CAMetalDrawable? {
+        let start=CACurrentMediaTime()
+        guard let output=super.nextDrawable() else {return nil}
+        Frames66.shared.track(output,start)
+        return output
+    }
+}
+
+private final class Frames66:@unchecked Sendable {
+    static let shared=Frames66()
+    private let lock=NSLock()
+    private let log=OSLog(subsystem:"com.youbilliards.w67native",category:.pointsOfInterest)
+    private var nodes=[SCNNode]()
+    private var serial=0
+    private var events=[[String:Any]]()
+    func watch65(_ n:[SCNNode]) {lock.withLock {nodes=n}}
+    func drain()->[[String:Any]] {lock.withLock {events}}
+    func track(_ d:CAMetalDrawable,_ start:Double) {
+        let got=CACurrentMediaTime()
+        let id:Int=lock.withLock {
+            guard !nodes.isEmpty else {return 0}
+            serial+=1
+            return serial
+        }
+        guard id>0 else {return}
+        d.addPresentedHandler { [self] out in
+            let cb=CACurrentMediaTime()
+            let time=out.presentedTime
+            lock.withLock { events.append(["event":"shown","id":id,"time":time,"cb":cb]) }
+        }
+        var e:[String:Any]=["event":"get","id":id,"start":start,"time":got,"drawable":d.drawableID,
+            "width":d.texture.width,"height":d.texture.height,"thread":pthread_mach_thread_np(pthread_self())]
+        e["end"]=CACurrentMediaTime()
+        lock.withLock {events.append(e)}
+    }
+    func observe(_ renderer:SCNSceneRenderer,_ phase:String) {
+        let t=CACurrentMediaTime()
+        guard renderer is LayoutAwareSceneView else {return}
+        let local=lock.withLock {nodes}
+        guard !local.isEmpty else {return}
+        let link=UInt64(t*1_000_000_000)
+        let before=CACurrentMediaTime()
+        os_signpost(.event,log:log,name:"Render67", "id %{public}llu", link)
+        let after=CACurrentMediaTime()
+        let camera=renderer.pointOfView
+        var row:[String:Any]=["event":phase,"start":t,"serial":link,"before":before,"after":after,"thread":pthread_mach_thread_np(pthread_self()),
+            "m":bits51(camera),"p":bits51(camera?.presentation)]
+        if phase=="will" {
+            row["poses"]=local.map {bits51($0.presentation)}
+            row["hidden"]=local[16].presentation.isHidden
+        }
+        row["end"]=CACurrentMediaTime()
+        lock.withLock {events.append(row)}
+    }
+}
+
+@MainActor final class Native66 {
+    static let shared=Native66()
+    var started=false
+    private let frames=Frames66.shared
+    private var samples=[[String:Any]]()
+    private var meta=[String:Any]()
+    private var marks63=[[String:Any]]()
+    private var logging63=false
+    func mark(_ name:String) {
+        if logging63 {marks63.append(["action":name,"t":CACurrentMediaTime()])}
+    }
+    private func save(_ status:String) {
+        meta["pid"]=ProcessInfo.processInfo.processIdentifier
+        meta["samples"]=samples
+        meta["status"]=status
+        meta["stamp"]=Date().timeIntervalSince1970
+        meta["tick"]=CACurrentMediaTime()
+        let dir=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
+        do {
+            try JSONSerialization.data(withJSONObject:meta,options:.sortedKeys).write(to:dir.appendingPathComponent("state66.json"),options:.atomic)
+        } catch {NSLog("W66 %@",String(describing:error))}
+    }
+__HELPERS__
+    func run(_ model:PositionPlayViewModel,_ daily63:DailyClearanceController?,toggle:()->Void) async {
+        UIDevice.current.isBatteryMonitoringEnabled=true
+        save("entered")
+        await pause(3500)
+        if model.cameraMode != .perspective3D {toggle()}
+        await pause(1950)
+        if model.aimMode != .free {model.setPreferredAimMode(.free)}
+        await settle(model)
+        guard let v=model.scene.closeupViewport, let layer=v.layer as? NativeLayer66 else {save("no native");return}
+        meta["native"]=String(describing:type(of:v))
+        meta["rate"]=v.preferredFramesPerSecond
+        meta["maxRate"]=v.window?.screen.maximumFramesPerSecond ?? 0
+        meta["msaa"]=v.antialiasingMode == .multisampling4X
+        meta["size"]=[layer.drawableSize.width,layer.drawableSize.height]
+        meta["closeup"]=model.scene.tablePreferences?.enabled(.closeup) == true
+        let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
+        func liveKeys64()->[String] {
+            model.scene.allBallNodes.filter {!$0.value.isHidden && $0.value.parent != nil}.map { $0.key }.sorted()
+        }
+        let storage63=Storage63()
+__SHOT__
+    }
+}

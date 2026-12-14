@@ -1,0 +1,164 @@
+{
+  "0.004": {
+    "total": {
+      "axis": 438786,
+      "unknown": 228138,
+      "rays": 270876,
+      "overlap": 12225,
+      "partialOverlap": 3668,
+      "shadowed": 16175,
+      "p99": 0.013975305055028395,
+      "peak": 0.032456646064748296
+    },
+    "scenes": {
+      "single-low": {
+        "axis": 66308,
+        "unknown": 32228,
+        "rays": 42016,
+        "overlap": 2723,
+        "partialOverlap": 698,
+        "shadowed": 2188
+      },
+      "single-near": {
+        "axis": 252521,
+        "unknown": 133976,
+        "rays": 151518,
+        "overlap": 6841,
+        "partialOverlap": 2388,
+        "shadowed": 9755
+      },
+      "edge-low": {
+        "axis": 59131,
+        "unknown": 29173,
+        "rays": 39435,
+        "overlap": 2057,
+        "partialOverlap": 357,
+        "shadowed": 1557
+      },
+      "rack-overview": {
+        "axis": 15490,
+        "unknown": 7973,
+        "rays": 8878,
+        "overlap": 604,
+        "partialOverlap": 225,
+        "shadowed": 534
+      },
+      "scatter-overview": {
+        "axis": 45336,
+        "unknown": 24788,
+        "rays": 29029,
+        "overlap": 0,
+        "partialOverlap": 0,
+        "shadowed": 2141
+      }
+    }
+  },
+  "0.008": {
+    "total": {
+      "axis": 497353,
+      "unknown": 341339,
+      "rays": 270876,
+      "overlap": 12225,
+      "partialOverlap": 3668,
+      "shadowed": 16175,
+      "p99": 0.037753803582716336,
+      "peak": 0.08025643731145533
+    },
+    "scenes": {
+      "single-low": {
+        "axis": 74574,
+        "unknown": 48944,
+        "rays": 42016,
+        "overlap": 2723,
+        "partialOverlap": 698,
+        "shadowed": 2188
+      },
+      "single-near": {
+        "axis": 290176,
+        "unknown": 201507,
+        "rays": 151518,
+        "overlap": 6841,
+        "partialOverlap": 2388,
+        "shadowed": 9755
+      },
+      "edge-low": {
+        "axis": 65048,
+        "unknown": 42807,
+        "rays": 39435,
+        "overlap": 2057,
+        "partialOverlap": 357,
+        "shadowed": 1557
+      },
+      "rack-overview": {
+        "axis": 17141,
+        "unknown": 11644,
+        "rays": 8878,
+        "overlap": 604,
+        "partialOverlap": 225,
+        "shadowed": 534
+      },
+      "scatter-overview": {
+        "axis": 50414,
+        "unknown": 36437,
+        "rays": 29029,
+        "overlap": 0,
+        "partialOverlap": 0,
+        "shadowed": 2141
+      }
+    }
+  },
+  "0.001": {
+    "total": {
+      "axis": 398384,
+      "unknown": 146461,
+      "rays": 270876,
+      "overlap": 12225,
+      "partialOverlap": 3668,
+      "shadowed": 16175,
+      "p99": 0.0011913933517950915,
+      "peak": 0.0033573542584766775
+    },
+    "scenes": {
+      "single-low": {
+        "axis": 60796,
+        "unknown": 20189,
+        "rays": 42016,
+        "overlap": 2723,
+        "partialOverlap": 698,
+        "shadowed": 2188
+      },
+      "single-near": {
+        "axis": 227927,
+        "unknown": 86666,
+        "rays": 151518,
+        "overlap": 6841,
+        "partialOverlap": 2388,
+        "shadowed": 9755
+      },
+      "edge-low": {
+        "axis": 54908,
+        "unknown": 18472,
+        "rays": 39435,
+        "overlap": 2057,
+        "partialOverlap": 357,
+        "shadowed": 1557
+      },
+      "rack-overview": {
+        "axis": 13547,
+        "unknown": 5022,
+        "rays": 8878,
+        "overlap": 604,
+        "partialOverlap": 225,
+        "shadowed": 534
+      },
+      "scatter-overview": {
+        "axis": 41206,
+        "unknown": 16112,
+        "rays": 29029,
+        "overlap": 0,
+        "partialOverlap": 0,
+        "shadowed": 2141
+      }
+    }
+  }
+}

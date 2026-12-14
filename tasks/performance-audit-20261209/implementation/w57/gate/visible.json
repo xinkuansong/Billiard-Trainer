@@ -1,0 +1,259 @@
+{
+ "timing": "943fc3707e23a7e2ff1da052b63925bacdf24e32fcd514ee95188747c4563aa4",
+ "source": "955372bc85580a28458f8cda33f47792728db66716a7c570e55b820799881066",
+ "modes": {
+  "1": {
+   "inputs": [
+    {
+     "i": 1,
+     "planned": -2.4047,
+     "sent": -0.0583,
+     "arrival": 0.0,
+     "end": 9.091,
+     "wait": 0.0583,
+     "exact": {
+      "frame": 1,
+      "swap": 52.79517,
+      "fromSent": 52.8535,
+      "fromArrival": 52.7952
+     },
+     "newer": {
+      "input": 1,
+      "swap": 52.79517,
+      "fromSent": 52.8535
+     }
+    },
+    {
+     "i": 2,
+     "planned": 17.2692,
+     "sent": 19.1255,
+     "arrival": 21.8219,
+     "end": 24.1441,
+     "wait": 2.6964,
+     "exact": {
+      "frame": 2,
+      "swap": 86.12592,
+      "fromSent": 67.0004,
+      "fromArrival": 64.304
+     },
+     "newer": {
+      "input": 2,
+      "swap": 86.12592,
+      "fromSent": 67.0004
+     }
+    },
+    {
+     "i": 3,
+     "planned": 23.7566,
+     "sent": 27.3462,
+     "arrival": 28.091,
+     "end": 30.1225,
+     "wait": 0.7448,
+     "exact": null,
+     "newer": {
+      "input": 4,
+      "swap": 102.79125,
+      "fromSent": 75.4451
+     }
+    },
+    {
+     "i": 4,
+     "planned": 40.3822,
+     "sent": 44.8118,
+     "arrival": 44.8262,
+     "end": 46.1678,
+     "wait": 0.0143,
+     "exact": {
+      "frame": 3,
+      "swap": 102.79125,
+      "fromSent": 57.9795,
+      "fromArrival": 57.9651
+     },
+     "newer": {
+      "input": 4,
+      "swap": 102.79125,
+      "fromSent": 57.9795
+     }
+    },
+    {
+     "i": 5,
+     "planned": 57.2013,
+     "sent": 58.9169,
+     "arrival": 58.9252,
+     "end": 59.556,
+     "wait": 0.0083,
+     "exact": null,
+     "newer": {
+      "input": 6,
+      "swap": 119.45658,
+      "fromSent": 60.5397
+     }
+    },
+    {
+     "i": 6,
+     "planned": 73.3196,
+     "sent": 79.4682,
+     "arrival": 79.526,
+     "end": 80.5823,
+     "wait": 0.0577,
+     "exact": {
+      "frame": 4,
+      "swap": 119.45658,
+      "fromSent": 39.9884,
+      "fromArrival": 39.9306
+     },
+     "newer": {
+      "input": 6,
+      "swap": 119.45658,
+      "fromSent": 39.9884
+     }
+    }
+   ],
+   "unique": [
+    1,
+    2,
+    4,
+    6
+   ],
+   "frames": 19,
+   "matched": 19,
+   "unconfirmed": [],
+   "misses": [
+    1,
+    2
+   ]
+  },
+  "0": {
+   "inputs": [
+    {
+     "i": 1,
+     "planned": -2.4151,
+     "sent": -0.057,
+     "arrival": 0.0,
+     "end": 8.1397,
+     "wait": 0.057,
+     "exact": {
+      "frame": 1,
+      "swap": 54.66313,
+      "fromSent": 54.7201,
+      "fromArrival": 54.6631
+     },
+     "newer": {
+      "input": 1,
+      "swap": 54.66313,
+      "fromSent": 54.7201
+     }
+    },
+    {
+     "i": 2,
+     "planned": 17.2588,
+     "sent": 17.5143,
+     "arrival": 40.65,
+     "end": 42.1861,
+     "wait": 23.1357,
+     "exact": {
+      "frame": 2,
+      "swap": 71.3285,
+      "fromSent": 53.8142,
+      "fromArrival": 30.6785
+     },
+     "newer": {
+      "input": 2,
+      "swap": 71.3285,
+      "fromSent": 53.8142
+     }
+    },
+    {
+     "i": 3,
+     "planned": 23.7462,
+     "sent": 24.4145,
+     "arrival": 42.2005,
+     "end": 43.9886,
+     "wait": 17.786,
+     "exact": null,
+     "newer": {
+      "input": 4,
+      "swap": 87.99388,
+      "fromSent": 63.5794
+     }
+    },
+    {
+     "i": 4,
+     "planned": 40.3717,
+     "sent": 44.7976,
+     "arrival": 46.1427,
+     "end": 47.3147,
+     "wait": 1.3451,
+     "exact": {
+      "frame": 3,
+      "swap": 87.99388,
+      "fromSent": 43.1963,
+      "fromArrival": 41.8512
+     },
+     "newer": {
+      "input": 4,
+      "swap": 87.99388,
+      "fromSent": 43.1963
+     }
+    },
+    {
+     "i": 5,
+     "planned": 57.1909,
+     "sent": 58.5557,
+     "arrival": 59.2882,
+     "end": 59.9266,
+     "wait": 0.7325,
+     "exact": {
+      "frame": 4,
+      "swap": 104.65921,
+      "fromSent": 46.1035,
+      "fromArrival": 45.371
+     },
+     "newer": {
+      "input": 5,
+      "swap": 104.65921,
+      "fromSent": 46.1035
+     }
+    },
+    {
+     "i": 6,
+     "planned": 73.3092,
+     "sent": 73.4403,
+     "arrival": 73.4635,
+     "end": 74.0866,
+     "wait": 0.0232,
+     "exact": {
+      "frame": 5,
+      "swap": 121.32454,
+      "fromSent": 47.8842,
+      "fromArrival": 47.861
+     },
+     "newer": {
+      "input": 6,
+      "swap": 121.32454,
+      "fromSent": 47.8842
+     }
+    }
+   ],
+   "unique": [
+    1,
+    2,
+    4,
+    5,
+    6
+   ],
+   "frames": 18,
+   "matched": 18,
+   "unconfirmed": [],
+   "misses": [
+    1
+   ]
+  }
+ },
+ "deltaByInputMS": {
+  "1": -1.8666,
+  "2": 13.1862,
+  "4": 14.7832,
+  "6": -7.8958
+ }
+}

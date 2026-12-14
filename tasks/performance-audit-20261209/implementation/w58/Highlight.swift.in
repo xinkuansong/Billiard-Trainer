@@ -1,0 +1,68 @@
+// W58, diagnostic app only. Instrument actual mounted hosts rather than the number of requested balls.
+@MainActor final class HighlightTrial58: ObservableObject {
+    static let shared = HighlightTrial58()
+    @Published var mode = 0
+    let hosts = NSHashTable<UIView>.weakObjects()
+    var made = 0
+    var updates = 0
+    var elapsed = 0.0
+    func snapshot() -> [String:Any] {
+        let views = hosts.allObjects.filter { $0.window != nil }
+        return ["mode": mode, "made": made, "updates": updates, "makeMS": elapsed*1000,
+                "visible": views.count,"cached": views.filter { $0.layer.shouldRasterize }.count,
+                "hosts": views.map { view -> [CGFloat] in
+                    let r = view.convert(view.bounds, to: view.window)
+                    return [r.minX, r.minY, r.width, r.height, view.layer.rasterizationScale]
+                }.sorted { $0[0] < $1[0] }]
+    }
+}
+private struct IsolatedGlint58: View {
+    let diameter: CGFloat
+    var body: some View {
+        Ellipse()
+            .fill(Color.white.opacity(0.9))
+            .frame(width: diameter * 0.2, height: diameter * 0.14)
+            .blur(radius: diameter * 0.015)
+            .offset(x: -diameter * 0.17, y: -diameter * 0.20)
+    }
+}
+
+private struct GlintHost58: UIViewControllerRepresentable {
+    let diameter: CGFloat
+    let cached: Bool
+    func makeUIViewController(context:Context) -> UIHostingController<IsolatedGlint58> {
+        let start = CACurrentMediaTime()
+        let host = UIHostingController(rootView: IsolatedGlint58(diameter: diameter))
+        host.safeAreaRegions = []
+        host.view.backgroundColor = .clear
+        host.view.isOpaque = false
+        host.view.isUserInteractionEnabled = false
+        host.view.accessibilityElementsHidden = true
+        let probe = HighlightTrial58.shared
+        probe.hosts.add(host.view)
+        probe.made += 1
+        probe.elapsed += CACurrentMediaTime() - start
+        return host
+    }
+    func updateUIViewController(_ host:UIHostingController<IsolatedGlint58>,context:Context) {
+        if host.rootView.diameter != diameter { host.rootView = IsolatedGlint58(diameter: diameter) }
+        host.view.layer.rasterizationScale = context.environment.displayScale
+        host.view.layer.shouldRasterize = cached
+        HighlightTrial58.shared.updates += 1
+    }
+}
+
+private struct SwitchGlint58: View {
+    let diameter: CGFloat
+    @ObservedObject var trial = HighlightTrial58.shared
+    var body: some View {
+        if trial.mode == 0 {
+            IsolatedGlint58(diameter: diameter)
+        } else {
+            GlintHost58(diameter: diameter, cached: trial.mode == 1)
+                .frame(width: diameter, height: diameter)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+}

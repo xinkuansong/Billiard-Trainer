@@ -1,0 +1,83 @@
+--- Display32.swift
++++ Display32.swift
+@@ -110,7 +110,7 @@
+         vm.nudgeP01TableFreeAim(byDegrees:0.14)
+         guard let seed=vm.currentPlayerAim else {finish("no initial aim");return}
+         origin=seed
+-        DispatchQueue.main.asyncAfter(deadline:.now()+0.65){self.arm(vm,0)}
++        DispatchQueue.main.asyncAfter(deadline:.now()+0.65){self.arm(vm,1)}
+     }
+     @MainActor private func arm(_ vm:PositionPlayViewModel,_ n:Int) {
+         guard let v=view, let seed=origin, v.window != nil else {finish("window lost");return}
+@@ -175,10 +175,11 @@
+         let now=CACurrentMediaTime()
+         let target=link.targetTimestamp
+         let read=capture
+-        guard let slot=w.reserve() else {log(["k":"busy","seq":seq,"t":now]);return}
++        guard w.admit() else {log(["k":"busy","seq":seq,"t":now]);return}
+         capture=false
+         work.async {
+             autoreleasepool {
++                let slot=w.reserve()
+                 w.submit(slot,seq,now,target,read)
+             }
+         }
+@@ -259,7 +260,7 @@
+                 v.pointOfView=vm.scene.cameraNode
+                 v.isHidden=false
+                 v.isPlaying=true
+-                self.arm(vm,3)
++                DispatchQueue.main.asyncAfter(deadline:.now()+0.35){self.finish("complete")}
+             }
+         }
+     }
+@@ -295,7 +296,8 @@
+     private let lock=NSLock()
+     private let pending=DispatchGroup()
+     private var free=[0,1]
+-    private var encoding=false
++    private var queued=false
++    private let available=DispatchSemaphore(value:2)
+     private let rec=Display32.shared
+     init?(layer:CAMetalLayer,dev:MTLDevice) {
+         self.layer=layer
+@@ -316,18 +318,27 @@
+         guard let z=dev.makeTexture(descriptor:td) else {return nil}
+         depth=z
+     }
+-    func reserve() -> Int? {
++    // At most one display tick may queue behind a draw that is obtaining a drawable.
++    // No scene access, resource acquisition or semaphore waits on the main thread.
++    func admit() -> Bool {
+         lock.lock();defer{lock.unlock()}
+-        guard !encoding,let i=free.popLast() else {return nil}
+-        encoding=true
++        guard !queued else {return false}
++        queued=true
++        return true
++    }
++    func reserve() -> Int {
++        available.wait()
++        lock.lock();defer{lock.unlock()}
++        queued=false
+         pending.enter()
+-        return i
++        return free.removeLast()
+     }
+     func drain(){pending.wait()}
+     private func release(_ slot:Int) {
+         lock.lock()
+         free.insert(slot,at:0)
+         lock.unlock()
++        available.signal()
+         pending.leave()
+     }
+     private func gpu(_ cmd:MTLCommandBuffer,_ seq:Int,_ kind:String) {
+@@ -335,7 +346,6 @@
+                  "status":cmd.status.rawValue,"error":cmd.error?.localizedDescription ?? ""])
+     }
+     func submit(_ slot:Int,_ seq:Int,_ tick:Double,_ target:Double,_ read:Bool) {
+-        defer {lock.lock();encoding=false;lock.unlock()}
+         var handed=false
+         defer {
+             if !handed {

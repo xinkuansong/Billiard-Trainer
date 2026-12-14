@@ -1,0 +1,221 @@
+{
+ "all": {
+  "n": 79,
+  "first": 1,
+  "last": 79,
+  "sights": 1422,
+  "segments": 4476,
+  "counts": [
+   0,
+   606,
+   0,
+   816
+  ],
+  "moveMs": 505.39299991942244,
+  "sightMs": 466.3157916875207,
+  "segmentMs": 465.8595001383219,
+  "fixed2": {
+   "net": 606,
+   "oldMs": 55.66183348855702,
+   "perMoveMinMedianP95Max": [
+    0.2620416780700907,
+    0.6954166601644829,
+    0.9507500217296183,
+    2.4079583381535485
+   ],
+   "msFirstSlot": 55.66183348855702,
+   "msSecondSlot": 46.798999966995325,
+   "removedLengthsMinMedianP95Max": [
+    0.0842916633700952,
+    0.08595833060098812,
+    0.11079166870331392,
+    0.9702500028652139
+   ],
+   "perMoveNet": [
+    3,
+    8,
+    10,
+    11
+   ],
+   "savingsPct": 13.53887399463807
+  },
+  "persist": [
+   [
+    -19,
+    22.57354166067671,
+    0,
+    254
+   ],
+   [
+    2501,
+    316.87083353608614,
+    527,
+    3028
+   ]
+  ],
+  "reset": [
+   [
+    -19,
+    22.57354166067671,
+    0,
+    254
+   ],
+   [
+    2501,
+    316.87083353608614,
+    527,
+    3028
+   ]
+  ]
+ },
+ "steady": {
+  "n": 59,
+  "first": 21,
+  "last": 79,
+  "sights": 1062,
+  "segments": 3314,
+  "counts": [
+   0,
+   467,
+   0,
+   595
+  ],
+  "moveMs": 350.6049166098819,
+  "sightMs": 326.08062496001367,
+  "segmentMs": 325.7793750890414,
+  "fixed2": {
+   "net": 467,
+   "oldMs": 40.708708453166764,
+   "perMoveMinMedianP95Max": [
+    0.2620416780700907,
+    0.6962916813790798,
+    0.9491666642134078,
+    0.9723333423607983
+   ],
+   "msFirstSlot": 40.708708453166764,
+   "msSecondSlot": 34.34683323575882,
+   "removedLengthsMinMedianP95Max": [
+    0.08433334005530924,
+    0.08595833787694573,
+    0.09287500142818317,
+    0.11870833259308711
+   ],
+   "perMoveNet": [
+    3,
+    8,
+    11,
+    11
+   ],
+   "savingsPct": 14.091732045866022
+  },
+  "persist": [
+   [
+    12,
+    18.162791660870425,
+    0,
+    210
+   ],
+   [
+    1839,
+    223.01175007305574,
+    408,
+    2247
+   ]
+  ],
+  "reset": [
+   [
+    12,
+    18.162791660870425,
+    0,
+    210
+   ],
+   [
+    1839,
+    223.01175007305574,
+    408,
+    2247
+   ]
+  ]
+ },
+ "early": {
+  "n": 20,
+  "first": 1,
+  "last": 20,
+  "sights": 360,
+  "segments": 1162,
+  "counts": [
+   0,
+   139,
+   0,
+   221
+  ],
+  "moveMs": 154.78808330954053,
+  "sightMs": 140.23516672750702,
+  "segmentMs": 140.08012504928047,
+  "fixed2": {
+   "net": 139,
+   "oldMs": 14.953125035390258,
+   "perMoveMinMedianP95Max": [
+    0.4307083218009211,
+    0.626354172709398,
+    0.9608333348296583,
+    2.4079583381535485
+   ],
+   "msFirstSlot": 14.953125035390258,
+   "msSecondSlot": 12.452166731236503,
+   "removedLengthsMinMedianP95Max": [
+    0.0842916633700952,
+    0.0857499981066212,
+    0.20629166829166934,
+    0.9702500028652139
+   ],
+   "perMoveNet": [
+    4,
+    7.0,
+    9,
+    9
+   ],
+   "savingsPct": 11.962134251290879
+  },
+  "persist": [
+   [
+    -31,
+    4.410749999806285,
+    0,
+    44
+   ],
+   [
+    662,
+    93.8590834630304,
+    119,
+    781
+   ]
+  ],
+  "reset": [
+   [
+    -31,
+    4.410749999806285,
+    0,
+    44
+   ],
+   [
+    662,
+    93.8590834630304,
+    119,
+    781
+   ]
+  ]
+ },
+ "source": {
+  "output/performance-daily-wave74-20261214/device/direct/state.json": "288ef40abb4618e636f974a8901d2ab133718801901f99cabfe6ea77cc8c30c9",
+  "output/performance-daily-wave74-20261214/ledger.json": "871f2c86e1cc4de1eaf370628e7df8cf65f1fa097f1aed7a231d2b7c3cc76b0c",
+  "output/performance-daily-wave74-20261214/detail.json": "73673e56a5509ffcd00ad40f81d64b6310778c86715fe3bc32a635d345782888",
+  "output/local-test-runs/d396e8825f06478fb880f2c1e38cd847/evidence/before.json": "ede891a57d7e1bcae05750a5ceba415c36dc13201856bad0dfe9a5487e2ff5d8",
+  "output/local-test-runs/d396e8825f06478fb880f2c1e38cd847/evidence/candidate.patch": "0bdeb944844bfe5c8e77b30805070b35df0a3ea227a6a6fad6e9f7baeb5ce787"
+ },
+ "legend": {
+  "persist/reset": "[minima, maxima] per column, not generally co-attainable. [net segments saved, measured skipped ms, unmeasured extra segments, measured skipped segments]",
+  "second": "[net segments saved, measured skipped ms]",
+  "segmentsMs": "actual elapsed ms in original point order, nested per sight per nudge"
+ }
+}

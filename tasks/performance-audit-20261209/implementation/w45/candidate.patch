@@ -1,0 +1,17 @@
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -90,7 +90,13 @@
+     }
+     @Published var selectedPocketIndex: Int = -1 { didSet { updatePocketHighlights() } }
+     /// v23 W3：近区 ∧ 正在改瞄准时非 nil → 显示瞄准特写（自由模式）。
+-    @Published private(set) var closeupSnapshot: AimCloseupSnapshot?
++    // Keep the current snapshot even while the user's daily 3D loupe preference is off.
++    private(set) var closeupSnapshot: AimCloseupSnapshot? {
++        willSet {
++            guard !(scene.tablePreferencePage == .dailyClearance && cameraMode == .perspective3D && scene.tablePreferences?.enabled(.closeup) == false) else { return }
++            objectWillChange.send()
++        }
++    }
+ 
+     /// 球库展示序（#1/#2）：在库球按固定顺序（母球、1…15）排列；
+     /// 球上桌即从中消失、后续球补位（向上/向左流动），回库时按号序插回。

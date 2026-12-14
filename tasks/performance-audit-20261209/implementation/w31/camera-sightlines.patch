@@ -1,0 +1,358 @@
+--- a/CuePhys/Core/Scene/AngleTrainingScene.swift
++++ b/CuePhys/Core/Scene/AngleTrainingScene.swift
+@@ -23,6 +23,7 @@
+     }
+ 
+     let frameReceipt = TableFrameReceipt()
++    private(set) var tableSightlineGeometry: TableSightlineGeometry?
+     #if DEBUG
+     // Installed by the spatial host before a renderer is created; nil elsewhere.
+     var interactionTimingProbe: TableInteractionTimingProbe?
+@@ -1092,7 +1093,22 @@
+ 
+     // MARK: - Camera
+ 
++    /// Only overlapping first-person queries need a second SceneKit traversal.
++    /// The first request primes the next draw. Outside a certified draw, the
++    /// original live query is faster and remains authoritative.
++    private func sightlineQuery(_ table: SCNNode) -> (TableSightlineGeometry, UInt64)? {
++        guard Thread.isMainThread, tablePreferencePage == .dailyClearance, usesDailyPerspective else { return nil }
++        if tableSightlineGeometry == nil {
++            tableSightlineGeometry = TableSightlineGeometry(table: table)
++        }
++        guard let geometry = tableSightlineGeometry,
++              let frame = frameReceipt.requestSightlines(geometry) else { return nil }
++        guard geometry.matchesModel(table), geometry.isReady(table, surfaceY: surfaceY) else { return nil }
++        return (geometry, frame)
++    }
++
+     private func setupCamera() {
++        tableSightlineGeometry = nil
+         let camera = SCNCamera()
+         camera.zNear = 0.01
+         camera.zFar = 50
+@@ -1148,10 +1164,13 @@
+         cameraRig?.usesShotAwareCamera = usesDailyPerspective
+         cameraRig?.avoidsRedundantPerspectiveWrites = avoidsDailyRedundantCameraWrites
+         cameraRig?.twoViewTableSightlinesClear = { [weak self] eye, points in
+-            guard let table = self?.tableNode else { return false }
++            guard let self, let table = self.tableNode else { return false }
++            let query = self.sightlineQuery(table)
+             let origin = table.convertPosition(SCNVector3(eye.x, eye.y, eye.z), from: nil)
+             return points.allSatisfy { point in
+                 let end = table.convertPosition(SCNVector3(point.x, point.y, point.z), from: nil)
++                if let (geometry, frame) = query, geometry.empty(from: origin, to: end),
++                   self.frameReceipt.isCurrentSightlineFrame(frame) { return true }
+                 let hits = table.hitTestWithSegment(from: origin, to: end,
+                     options: [SCNHitTestOption.backFaceCulling.rawValue: false,
+                               SCNHitTestOption.ignoreHiddenNodes.rawValue: true])
+--- a/CuePhys/Core/Scene/TableFrameReceipt.swift
++++ b/CuePhys/Core/Scene/TableFrameReceipt.swift
+@@ -1,4 +1,5 @@
+ import Foundation
++import SceneKit
+ 
+ /// One-shot acknowledgment of a frame that began after a table mutation.
+ /// A render already in flight cannot consume a newly armed receipt.
+@@ -15,12 +16,44 @@
+         lock.lock(); defer { lock.unlock() }
+         revision = UUID(); callback = nil
+     }
++    // A query asks for just the next draw. Do not read SceneKit objects under
++    // this lock or dispatch back to the main thread from the renderer.
++    private weak var requested: TableSightlineGeometry?
++    private weak var certified: TableSightlineGeometry?
++    private var draw: UInt64 = 0
++    private var concurrentDraws = 0
++
++    func requestSightlines(_ geometry: TableSightlineGeometry) -> UInt64? {
++        lock.lock(); defer { lock.unlock() }
++        requested = geometry
++        return certified === geometry ? draw : nil
++    }
++
++    func isCurrentSightlineFrame(_ frame: UInt64) -> Bool {
++        lock.lock(); defer { lock.unlock() }
++        return draw == frame && certified != nil
++    }
++
+     func willRender() {
+-        lock.lock(); defer { lock.unlock() }
++        lock.lock()
+         rendering = revision
++        draw &+= 1
++        concurrentDraws += 1
++        certified = nil
++        let frame = draw
++        let geometry = requested
++        requested = nil
++        lock.unlock()
++
++        guard let geometry, geometry.matchesPresentation() else { return }
++        lock.lock()
++        if concurrentDraws == 1 && draw == frame { certified = geometry }
++        lock.unlock()
+     }
+     func didRender() {
+         lock.lock()
++        certified = nil
++        concurrentDraws = max(0, concurrentDraws - 1)
+         let action = rendering == revision ? callback : nil
+         if action != nil { callback = nil }
+         lock.unlock()
+@@ -28,9 +61,110 @@
+     }
+ }
+ 
++/// The offscreen scene has no renderer. It can certify only empty segments:
++/// every mesh is included even when a marker is hidden or transparent.
++/// Any potential hit still goes through the live table's visibility rules.
++final class TableSightlineGeometry {
++    private struct Entry {
++        let node: SCNNode
++        let copy: SCNNode
++        let geometry: SCNGeometry?
++        let transform: simd_float4x4
++        let pivot: simd_float4x4
++        let children: [SCNNode]
++
++        init(_ node: SCNNode, copy: SCNNode) {
++            self.copy = copy
++            self.node = node
++            geometry = node.geometry
++            transform = node.simdTransform
++            pivot = node.simdPivot
++            children = node.childNodes
++        }
++
++        func matches(_ current: SCNNode) -> Bool {
++            current.simdTransform == transform &&
++                current.simdPivot == pivot && current.skinner == nil && current.morpher == nil &&
++                (current.constraints?.isEmpty ?? true)
++        }
++    }
++
++    private let scene = SCNScene()
++    private let root = SCNNode()
++    private var entries = [Entry]()
++    private var ready = false
++
++    init(table: SCNNode) {
++        func append(_ original: SCNNode, to copy: SCNNode) {
++            let entry = Entry(original, copy: copy)
++            entries.append(entry)
++            // TableModelLoader instantiates the authored table before it adds
++            // runtime marker nodes. Preserve that instance's matrix directly.
++            copy.simdTransform = entry.transform
++            copy.simdPivot = entry.pivot
++            copy.geometry = entry.geometry
++            for child in entry.children {
++                let n = SCNNode()
++                append(child, to: n)
++                copy.addChildNode(n)
++            }
++        }
++        SCNTransaction.begin()
++        SCNTransaction.disableActions = true
++        append(table, to: root)
++        scene.rootNode.addChildNode(root)
++        SCNTransaction.commit()
++    }
++
++    func matchesModel(_ table: SCNNode) -> Bool {
++        guard entries.first?.node === table else { return false }
++        for entry in entries {
++            let node = entry.node
++            guard node.geometry === entry.geometry, entry.matches(node),
++                  entry.copy.simdTransform == entry.transform,
++                  node.childNodes.elementsEqual(entry.children, by: { $0 === $1 }),
++                  node.physicsBody == nil, !node.hasActions, node.animationKeys.isEmpty else { return false }
++        }
++        return true
++    }
++
++    func matchesPresentation() -> Bool {
++        for entry in entries {
++            let presented = entry.node.presentation
++            // Model and presentation can legitimately round the same USDZ
++            // rotation differently. Compare each to the same representation.
++            let other = entry.copy.presentation
++            guard presented.simdTransform == other.simdTransform,
++                  presented.simdPivot == other.simdPivot, presented.skinner == nil,
++                  presented.morpher == nil, (presented.constraints?.isEmpty ?? true) else { return false }
++            // Presentation geometry can be a distinct wrapper around the same mesh.
++            if presented.geometry !== entry.geometry {
++                guard let model = entry.geometry, let actual = presented.geometry,
++                      model.sources.elementsEqual(actual.sources, by: { $0 === $1 }),
++                      model.elements.elementsEqual(actual.elements, by: { $0 === $1 }) else { return false }
++            }
++        }
++        return true
++    }
++
++    func isReady(_ table: SCNNode, surfaceY: Float) -> Bool {
++        if !ready {
++            let a = table.convertPosition(SCNVector3(0, surfaceY + 0.1, 0), from: nil)
++            let b = table.convertPosition(SCNVector3(0, surfaceY - 0.1, 0), from: nil)
++            ready = !empty(from: a, to: b)
++        }
++        return ready
++    }
++
++    func empty(from: SCNVector3, to: SCNVector3) -> Bool {
++        root.hitTestWithSegment(from: from, to: to, options: [
++            SCNHitTestOption.backFaceCulling.rawValue: false,
++            SCNHitTestOption.ignoreHiddenNodes.rawValue: true
++        ]).isEmpty
++    }
++}
++
+ #if DEBUG
+-import SceneKit
+-
+ /// Opt-in measurement of renderer acknowledgments, separate from the production
+ /// first-frame receipt. Timestamps are captured on the producing thread, not
+ /// when an asynchronous UI observer happens to receive them.
+--- a/CuePhysTests/DailyComfortRecommendationTests.swift
++++ b/CuePhysTests/DailyComfortRecommendationTests.swift
+@@ -7,6 +7,140 @@
+ final class DailyComfortRecommendationTests: XCTestCase {
+     private let y = BTTablePhysics.surfaceY
+     private func p(_ x: Float, _ z: Float) -> SCNVector3 { .init(x, y + AngleSceneCalculator.ballRadius, z) }
++
++    @MainActor
++    func testDailySightlineGeometryPreservesLiveOccluders() throws {
++        let scene = SCNScene()
++        let table = SCNNode(), group = SCNNode()
++        scene.rootNode.addChildNode(table)
++        table.addChildNode(group)
++        func obstacle(_ x: Float) -> SCNNode {
++            let n = SCNNode(geometry: SCNBox(width: 0.2, height: 0.05, length: 0.15, chamferRadius: 0))
++            n.position = SCNVector3(x, y, 0)
++            group.addChildNode(n)
++            return n
++        }
++        let box = obstacle(0)
++        let geometry = TableSightlineGeometry(table: table)
++        SCNTransaction.flush()
++        func check(_ x: Float, clear: Bool, canUse: Bool, file: StaticString = #filePath, line: UInt = #line) {
++            SCNTransaction.flush()
++            let a = SCNVector3(x, y + 0.2, 0), b = SCNVector3(x, y - 0.2, 0)
++            let hits = table.hitTestWithSegment(from: a, to: b, options: [
++                SCNHitTestOption.backFaceCulling.rawValue: false,
++                SCNHitTestOption.ignoreHiddenNodes.rawValue: true
++            ])
++            let actual = !hits.contains { $0.node.opacity > 0.001 && !$0.node.isHidden }
++            XCTAssertEqual(actual, clear, file: file, line: line)
++            let usable = geometry.matchesModel(table) && geometry.matchesPresentation() && geometry.isReady(table, surfaceY: y)
++            XCTAssertEqual(usable, canUse, file: file, line: line)
++            if usable {
++                XCTAssertEqual(geometry.empty(from: a, to: b), x != 0, file: file, line: line)
++                XCTAssertEqual(geometry.empty(from: a, to: b) || actual, actual, file: file, line: line)
++            }
++        }
++        check(0, clear: false, canUse: true)
++        check(0.4, clear: true, canUse: true)
++        group.isHidden = true
++        check(0, clear: true, canUse: true)
++        group.isHidden = false
++        box.opacity = 0.0005
++        check(0, clear: true, canUse: true)
++        box.opacity = 1
++        box.position.x = 0.4
++        check(0.4, clear: false, canUse: false)
++        box.position.x = 0
++        box.pivot = SCNMatrix4MakeTranslation(-0.4, 0, 0)
++        check(0.4, clear: false, canUse: false)
++        box.pivot = SCNMatrix4Identity
++        let original = box.geometry
++        box.geometry = SCNBox(width: 1, height: 0.05, length: 0.15, chamferRadius: 0)
++        check(0.4, clear: false, canUse: false)
++        box.geometry = original
++        let extra = obstacle(0.4)
++        check(0.4, clear: false, canUse: false)
++        extra.removeFromParentNode()
++        box.removeFromParentNode()
++        check(0, clear: true, canUse: false)
++        XCTAssertFalse(geometry.matchesModel(SCNNode()))
++        withExtendedLifetime(scene) {}
++    }
++
++    @MainActor
++    func testDailySightlineFirstPersonMatchesLiveTable() throws {
++        let scene = AngleTrainingScene()
++        scene.tablePreferencePage = .dailyClearance
++        scene.configureDailyClearanceRendering()
++        scene.setupScene()
++        XCTAssertEqual(scene.addPocketMarkers().count, 6)
++        let table = try XCTUnwrap(scene.tableNode)
++        let rig = try XCTUnwrap(scene.cameraRig)
++        let clear = try XCTUnwrap(rig.twoViewTableSightlinesClear)
++        let y = scene.surfaceY
++        let r = AngleSceneCalculator.ballRadius
++        let layout = P01CameraMotion.Layout(viewport: .init(1180, 820), insets: .zero,
++            surfaceY: y, tableHalfExtents: .init(1.4, 0.76), roomHalfExtents: .init(4, 3),
++            ceilingY: 3, ballRadius: r)
++        var state = P01CameraMotion.State()
++        state.view = .firstPerson
++        state.anchoredTransitions = true
++        state.firstPersonSetback = CueClearance.tipOffset + CueStroke.addressPull + CueClearance.shaftLength
++        SCNTransaction.flush()
++        let a = SIMD3<Float>(0, y + 0.3, 0), b = SIMD3<Float>(0, y - 0.1, 0)
++        XCTAssertFalse(clear(a, [b]))
++        SCNTransaction.flush()
++        XCTAssertFalse(clear(a, [b]))
++        let receipt = scene.frameReceipt
++        let activeGeometry = try XCTUnwrap(scene.tableSightlineGeometry)
++        XCTAssertNil(receipt.requestSightlines(activeGeometry))
++        receipt.willRender()
++        let frame = try XCTUnwrap(receipt.requestSightlines(activeGeometry))
++        XCTAssertTrue(receipt.isCurrentSightlineFrame(frame))
++        var accepted = 0, occluded = 0, tested = 0
++        let reference: (SIMD3<Float>, [SIMD3<Float>]) -> Bool = { eye, points in
++            let origin = table.convertPosition(SCNVector3(eye), from: nil)
++            return points.allSatisfy { point in
++                let end = table.convertPosition(SCNVector3(point), from: nil)
++                let hits = table.hitTestWithSegment(from: origin, to: end, options: [
++                    SCNHitTestOption.backFaceCulling.rawValue: false,
++                    SCNHitTestOption.ignoreHiddenNodes.rawValue: true
++                ])
++                if !hits.isEmpty { occluded += 1 }
++                return !hits.contains { $0.node.opacity > 0.001 && !$0.node.isHidden }
++            }
++        }
++        for z: Float in [0, AngleSceneCalculator.innerWidth / 2 - r, -AngleSceneCalculator.innerWidth / 2 + r] {
++            let cue = SIMD3<Float>(0, y + r, z)
++            for index in 0..<32 {
++                let angle = Float(index) * .pi / 16
++                let aim = SIMD3<Float>(cos(angle), 0, sin(angle))
++                let shot = P01CameraMotion.Shot(cue: cue, strike: cue - aim * r, aim: aim,
++                    elevation: index.isMultiple(of: 3) ? 0.12 : 0,
++                    observationOnlyAddress: index.isMultiple(of: 5))
++                let expected = P01CameraMotion.evaluate(state: state, shot: shot, layout: layout, clear: reference)
++                let actual = P01CameraMotion.evaluate(state: state, shot: shot, layout: layout, clear: clear)
++                XCTAssertEqual(actual, expected, "z=\(z) angle=\(angle)")
++                if actual != nil { accepted += 1 }
++                tested += 1
++            }
++        }
++        XCTAssertGreaterThan(accepted, 0)
++        XCTAssertGreaterThan(occluded, 0)
++        XCTAssertEqual(tested, 96)
++        receipt.didRender()
++        XCTAssertFalse(receipt.isCurrentSightlineFrame(frame))
++        receipt.willRender()
++        XCTAssertFalse(receipt.isCurrentSightlineFrame(frame))
++        receipt.willRender()
++        XCTAssertNil(receipt.requestSightlines(activeGeometry))
++        receipt.didRender()
++        receipt.didRender()
++        let geometry = try XCTUnwrap(scene.tableSightlineGeometry)
++        XCTAssertTrue(geometry.matchesModel(table) && geometry.matchesPresentation() && geometry.isReady(table, surfaceY: y))
++        XCTAssertTrue(geometry.empty(from: table.convertPosition(SCNVector3(a), from: nil),
++                                     to: table.convertPosition(SCNVector3(0, y + r, 0), from: nil)))
++        print("Daily sightlines: poses=\(tested), accepted=\(accepted), reference intersections=\(occluded)")
++    }
+ 
+     @MainActor
+     func testDailyNearRailSideObservationCanEnterFirstPerson() throws {

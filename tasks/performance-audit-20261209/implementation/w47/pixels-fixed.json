@@ -1,0 +1,53 @@
+{
+  "before" : {
+    "centerColors" : 28980,
+    "changed" : 0,
+    "h" : 1640,
+    "peak" : 0,
+    "rect" : [
+      2360,
+      1640,
+      -1,
+      -1
+    ],
+    "tiles128" : {
+
+    },
+    "total" : 3870400,
+    "w" : 2360
+  },
+  "loupe" : {
+    "centerColors" : 34160,
+    "changed" : 0,
+    "h" : 1640,
+    "peak" : 0,
+    "rect" : [
+      2360,
+      1640,
+      -1,
+      -1
+    ],
+    "tiles128" : {
+
+    },
+    "total" : 3870400,
+    "w" : 2360
+  },
+  "release" : {
+    "centerColors" : 30327,
+    "changed" : 0,
+    "h" : 1640,
+    "peak" : 0,
+    "rect" : [
+      2360,
+      1640,
+      -1,
+      -1
+    ],
+    "tiles128" : {
+
+    },
+    "total" : 3870400,
+    "w" : 2360
+  }
+}

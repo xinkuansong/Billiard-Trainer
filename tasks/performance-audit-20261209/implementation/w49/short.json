@@ -1,0 +1,689 @@
+{
+ "A": {
+  "sha": "463ab4dcdadb34563975eb8f91d03225538852fa07dc3cc9cde9c69fd8a67180",
+  "info": {
+   "battery": [
+    0.75,
+    1
+   ],
+   "batteryEnd": [
+    0.75,
+    1
+   ],
+   "brightness": 0.800000011920929,
+   "captures": {},
+   "control": false,
+   "dimensions": [
+    1180,
+    820,
+    2
+   ],
+   "elapsed": 6.610555750012281,
+   "foreground": true,
+   "fps": 30,
+   "legacy": true,
+   "mode": "full",
+   "pid": 2001,
+   "samples": 4,
+   "status": "done",
+   "thermalEnd": 0,
+   "thermalStart": 0,
+   "view": "LayoutAwareSceneView"
+  },
+  "rows": [
+   {
+    "n": 0,
+    "tokens": 175,
+    "added": 0,
+    "removed": 0,
+    "wakeMs": 1.704416674328968,
+    "sleepMs": 3.6929166672052816,
+    "beginMs": 3.047833335585892,
+    "firstMoveMs": 5.303708327119239,
+    "f1Ms": 8.317708343383856,
+    "secondMs": 40.20687499723863,
+    "f1PresentMs": null,
+    "secondPresentMs": null,
+    "laterTotalMs": 6.558416658663191,
+    "idleDuring": 0,
+    "idleTotal": 0,
+    "restFrames": 0,
+    "renders": 45
+   },
+   {
+    "n": 1,
+    "tokens": 175,
+    "added": 0,
+    "removed": 0,
+    "wakeMs": 1.4678750012535602,
+    "sleepMs": 2.905000001192093,
+    "beginMs": 2.19312499393709,
+    "firstMoveMs": 5.204000000958331,
+    "f1Ms": 7.362624994129874,
+    "secondMs": 31.52566666540224,
+    "f1PresentMs": 46.03820832562633,
+    "secondPresentMs": 62.703583331312984,
+    "laterTotalMs": 6.468916675657965,
+    "idleDuring": 0,
+    "idleTotal": 0,
+    "restFrames": 0,
+    "renders": 46
+   },
+   {
+    "n": 2,
+    "tokens": 175,
+    "added": 0,
+    "removed": 0,
+    "wakeMs": 1.5749583253636956,
+    "sleepMs": 2.9840416682418436,
+    "beginMs": 2.362999992328696,
+    "firstMoveMs": 4.8167916684178635,
+    "f1Ms": 7.151958328904584,
+    "secondMs": 39.67941665905528,
+    "f1PresentMs": 60.21133332978934,
+    "secondPresentMs": 93.54208332661074,
+    "laterTotalMs": 6.995208328589797,
+    "idleDuring": 0,
+    "idleTotal": 0,
+    "restFrames": 0,
+    "renders": 46
+   },
+   {
+    "n": 3,
+    "tokens": 175,
+    "added": 0,
+    "removed": 0,
+    "wakeMs": 1.9774583342950791,
+    "sleepMs": 2.8152499871794134,
+    "beginMs": 2.811416663462296,
+    "firstMoveMs": 5.267124986858107,
+    "f1Ms": 8.042541667236947,
+    "secondMs": 8.335083330166526,
+    "f1PresentMs": 55.91258333879523,
+    "secondPresentMs": 89.24324999679811,
+    "laterTotalMs": 6.972999981371686,
+    "idleDuring": 0,
+    "idleTotal": 0,
+    "restFrames": 0,
+    "renders": 48
+   },
+   {
+    "n": 4,
+    "tokens": 175,
+    "added": 0,
+    "removed": 0,
+    "wakeMs": 1.9598333310568705,
+    "sleepMs": 2.880916668800637,
+    "beginMs": 2.806500007864088,
+    "firstMoveMs": 5.0069999997504056,
+    "f1Ms": 7.786500005749986,
+    "secondMs": 39.905291676404886,
+    "f1PresentMs": 60.42475000140257,
+    "secondPresentMs": 93.75545833609067,
+    "laterTotalMs": 6.061958338250406,
+    "idleDuring": 0,
+    "idleTotal": 0,
+    "restFrames": 0,
+    "renders": 44
+   },
+   {
+    "n": 5,
+    "tokens": 175,
+    "added": 0,
+    "removed": 0,
+    "wakeMs": 1.5452499937964603,
+    "sleepMs": 2.933666663011536,
+    "beginMs": 2.6050416636280715,
+    "firstMoveMs": 5.1768749981420115,
+    "f1Ms": 7.742499990854412,
+    "secondMs": 35.114749989588745,
+    "f1PresentMs": 48.455749987624586,
+    "secondPresentMs": 65.12104165449273,
+    "laterTotalMs": 6.170208347612061,
+    "idleDuring": 0,
+    "idleTotal": 0,
+    "restFrames": 0,
+    "renders": 46
+   }
+  ],
+  "summary": {
+   "wakeMs": {
+    "n": 6,
+    "median": 1.639687,
+    "max": 1.977458,
+    "sum": 10.229792
+   },
+   "sleepMs": {
+    "n": 6,
+    "median": 2.919333,
+    "max": 3.692917,
+    "sum": 18.211792
+   },
+   "beginMs": {
+    "n": 6,
+    "median": 2.705771,
+    "max": 3.047833,
+    "sum": 15.826917
+   },
+   "firstMoveMs": {
+    "n": 6,
+    "median": 5.190437,
+    "max": 5.303708,
+    "sum": 30.7755
+   },
+   "f1Ms": {
+    "n": 6,
+    "median": 7.7645,
+    "max": 8.317708,
+    "sum": 46.403833
+   },
+   "secondMs": {
+    "n": 6,
+    "median": 37.397083,
+    "max": 40.206875,
+    "sum": 194.767083
+   },
+   "f1PresentMs": {
+    "n": 5,
+    "median": 55.912583,
+    "max": 60.42475,
+    "sum": 271.042625
+   },
+   "secondPresentMs": {
+    "n": 5,
+    "median": 89.24325,
+    "max": 93.755458,
+    "sum": 404.365417
+   },
+   "laterTotalMs": {
+    "n": 6,
+    "median": 6.513667,
+    "max": 6.995208,
+    "sum": 39.227708
+   },
+   "laterMs": {
+    "n": 42,
+    "median": 0.81375,
+    "max": 1.744833,
+    "sum": 39.227708
+   }
+  }
+ },
+ "C": {
+  "sha": "7ade8f0bd7ec10c2454836de0400656a770794c252e4ad2a2c86ce80e582cc06",
+  "info": {
+   "battery": [
+    0.75,
+    1
+   ],
+   "batteryEnd": [
+    0.75,
+    1
+   ],
+   "brightness": 0.800000011920929,
+   "cameraBound": true,
+   "captures": {},
+   "control": false,
+   "dimensions": [
+    1180,
+    820,
+    2
+   ],
+   "elapsed": 6.609084875002736,
+   "finalQuiet": true,
+   "foreground": true,
+   "fps": 30,
+   "inserted": true,
+   "legacy": false,
+   "mode": "full",
+   "ownership": [
+    {
+     "add": 1910,
+     "idle": 0,
+     "remove": 1735,
+     "serial": 373,
+     "tokens": 175,
+     "transitions": 25
+    },
+    {
+     "add": 2090,
+     "idle": 1,
+     "remove": 1910,
+     "serial": 374,
+     "tokens": 180,
+     "transitions": 26
+    },
+    {
+     "add": 2270,
+     "idle": 1,
+     "remove": 2090,
+     "serial": 404,
+     "tokens": 180,
+     "transitions": 28
+    },
+    {
+     "add": 2270,
+     "idle": 2,
+     "remove": 2090,
+     "serial": 405,
+     "tokens": 180,
+     "transitions": 28
+    },
+    {
+     "add": 2445,
+     "idle": 3,
+     "remove": 2270,
+     "serial": 406,
+     "tokens": 175,
+     "transitions": 29
+    },
+    {
+     "add": 2445,
+     "idle": 3,
+     "remove": 2270,
+     "serial": 406,
+     "tokens": 175,
+     "transitions": 29
+    },
+    {
+     "add": 2620,
+     "idle": 4,
+     "remove": 2445,
+     "serial": 407,
+     "tokens": 175,
+     "transitions": 31
+    }
+   ],
+   "pid": 2010,
+   "reattach": [
+    {
+     "add": 2620,
+     "idle": 4,
+     "remove": 2445,
+     "serial": 407,
+     "tokens": 0,
+     "transitions": 32
+    },
+    {
+     "add": 2795,
+     "idle": 4,
+     "remove": 2445,
+     "serial": 407,
+     "tokens": 175,
+     "transitions": 33
+    },
+    {
+     "add": 2795,
+     "idle": 5,
+     "remove": 2445,
+     "serial": 408,
+     "tokens": 175,
+     "transitions": 33
+    }
+   ],
+   "released": true,
+   "releases": [
+    [
+     1,
+     160,
+     0.09712501196190715
+    ],
+    [
+     3,
+     175,
+     0.20087500161025673
+    ],
+    [
+     33,
+     175,
+     0.6031250086380169
+    ],
+    [
+     60,
+     175,
+     0.7025416562100872
+    ],
+    [
+     90,
+     175,
+     0.6769583415007219
+    ],
+    [
+     137,
+     175,
+     0.7964583346620202
+    ],
+    [
+     186,
+     175,
+     0.7345000049099326
+    ],
+    [
+     233,
+     175,
+     0.8965000015450642
+    ],
+    [
+     279,
+     175,
+     0.673958333209157
+    ],
+    [
+     327,
+     175,
+     0.8557083347113803
+    ]
+   ],
+   "removed": true,
+   "samples": 4,
+   "status": "done",
+   "thermalEnd": 0,
+   "thermalStart": 0,
+   "view": "LayoutAwareSceneView"
+  },
+  "rows": [
+   {
+    "n": 0,
+    "tokens": 175,
+    "added": 175,
+    "removed": 175,
+    "wakeMs": 0.0011666706996038556,
+    "sleepMs": 0.9745416755322367,
+    "beginMs": 1.6976666665868834,
+    "firstMoveMs": 6.3447916763834655,
+    "f1Ms": 7.326124992687255,
+    "secondMs": 42.81387499941047,
+    "f1PresentMs": null,
+    "secondPresentMs": null,
+    "laterTotalMs": 6.943916669115424,
+    "idleDuring": 0,
+    "idleTotal": 0,
+    "restFrames": 0,
+    "renders": 47,
+    "retireMs": 0.6769583415007219,
+    "totalGateMs": 0.6781250122003257
+   },
+   {
+    "n": 1,
+    "tokens": 175,
+    "added": 175,
+    "removed": 175,
+    "wakeMs": 0.0014583347365260124,
+    "sleepMs": 0.8930000039981678,
+    "beginMs": 1.1225416674278677,
+    "firstMoveMs": 5.915375004406087,
+    "f1Ms": 6.208458333276212,
+    "secondMs": 7.268958332133479,
+    "f1PresentMs": 54.107999996631406,
+    "secondPresentMs": 104.10416667582467,
+    "laterTotalMs": 6.310666693025269,
+    "idleDuring": 0,
+    "idleTotal": 0,
+    "restFrames": 0,
+    "renders": 49,
+    "retireMs": 0.7964583346620202,
+    "totalGateMs": 0.7979166693985462
+   },
+   {
+    "n": 2,
+    "tokens": 175,
+    "added": 175,
+    "removed": 175,
+    "wakeMs": 0.0017083220882341266,
+    "sleepMs": 0.8833333413349465,
+    "beginMs": 1.1625833285506815,
+    "firstMoveMs": 6.344708337564953,
+    "f1Ms": 6.739791671861894,
+    "secondMs": 7.766916663968004,
+    "f1PresentMs": 68.79912500153296,
+    "secondPresentMs": 102.12987499835435,
+    "laterTotalMs": 6.1490833322750404,
+    "idleDuring": 0,
+    "idleTotal": 0,
+    "restFrames": 0,
+    "renders": 47,
+    "retireMs": 0.7345000049099326,
+    "totalGateMs": 0.7362083269981667
+   },
+   {
+    "n": 3,
+    "tokens": 175,
+    "added": 175,
+    "removed": 175,
+    "wakeMs": 0.0013749959180131555,
+    "sleepMs": 0.9947083308361471,
+    "beginMs": 1.1869583395309746,
+    "firstMoveMs": 6.691583330393769,
+    "f1Ms": 6.938624996109866,
+    "secondMs": 35.21920833736658,
+    "f1PresentMs": 66.9015833263984,
+    "secondPresentMs": 100.23229166108649,
+    "laterTotalMs": 5.997291678795591,
+    "idleDuring": 0,
+    "idleTotal": 0,
+    "restFrames": 0,
+    "renders": 46,
+    "retireMs": 0.8965000015450642,
+    "totalGateMs": 0.8978749974630773
+   },
+   {
+    "n": 4,
+    "tokens": 175,
+    "added": 175,
+    "removed": 175,
+    "wakeMs": 0.0007499911589547992,
+    "sleepMs": 0.8490416657878086,
+    "beginMs": 1.1513750068843365,
+    "firstMoveMs": 7.7286666637519374,
+    "f1Ms": 8.1695416738512,
+    "secondMs": 9.102500000153668,
+    "f1PresentMs": 69.16791667754296,
+    "secondPresentMs": 102.49862501223106,
+    "laterTotalMs": 6.584374976227991,
+    "idleDuring": 0,
+    "idleTotal": 0,
+    "restFrames": 0,
+    "renders": 48,
+    "retireMs": 0.673958333209157,
+    "totalGateMs": 0.6747083243681118
+   },
+   {
+    "n": 5,
+    "tokens": 175,
+    "added": 175,
+    "removed": 175,
+    "wakeMs": 0.001500011421740055,
+    "sleepMs": 0.841208326164633,
+    "beginMs": 1.1978333350270987,
+    "firstMoveMs": 6.637500002398156,
+    "f1Ms": 6.941791667486541,
+    "secondMs": 8.12466666684486,
+    "f1PresentMs": 58.968291676137596,
+    "secondPresentMs": 92.29891667200718,
+    "laterTotalMs": 7.013750015175901,
+    "idleDuring": 0,
+    "idleTotal": 0,
+    "restFrames": 0,
+    "renders": 47,
+    "retireMs": 0.8557083347113803,
+    "totalGateMs": 0.8572083461331204
+   }
+  ],
+  "summary": {
+   "wakeMs": {
+    "n": 6,
+    "median": 0.001417,
+    "max": 0.001708,
+    "sum": 0.007958
+   },
+   "sleepMs": {
+    "n": 6,
+    "median": 0.888167,
+    "max": 0.994708,
+    "sum": 5.435833
+   },
+   "beginMs": {
+    "n": 6,
+    "median": 1.174771,
+    "max": 1.697667,
+    "sum": 7.518958
+   },
+   "firstMoveMs": {
+    "n": 6,
+    "median": 6.491146,
+    "max": 7.728667,
+    "sum": 39.662625
+   },
+   "f1Ms": {
+    "n": 6,
+    "median": 6.940208,
+    "max": 8.169542,
+    "sum": 42.324333
+   },
+   "secondMs": {
+    "n": 6,
+    "median": 8.613583,
+    "max": 42.813875,
+    "sum": 110.296125
+   },
+   "f1PresentMs": {
+    "n": 5,
+    "median": 66.901583,
+    "max": 69.167917,
+    "sum": 317.944917
+   },
+   "secondPresentMs": {
+    "n": 5,
+    "median": 102.129875,
+    "max": 104.104167,
+    "sum": 501.263875
+   },
+   "laterTotalMs": {
+    "n": 6,
+    "median": 6.447521,
+    "max": 7.01375,
+    "sum": 38.999083
+   },
+   "retireMs": {
+    "n": 6,
+    "median": 0.765479,
+    "max": 0.8965,
+    "sum": 4.634083
+   },
+   "totalGateMs": {
+    "n": 6,
+    "median": 0.767062,
+    "max": 0.897875,
+    "sum": 4.642042
+   },
+   "laterMs": {
+    "n": 42,
+    "median": 0.826021,
+    "max": 1.878083,
+    "sum": 38.999083
+   }
+  }
+ },
+ "betterPairs": {
+  "wakeMs": 6,
+  "sleepMs": 6,
+  "beginMs": 6,
+  "firstMoveMs": 0,
+  "f1Ms": 5,
+  "secondMs": 4,
+  "f1PresentMs": 0,
+  "secondPresentMs": 0,
+  "laterTotalMs": 3
+ },
+ "checks": {
+  "CSettings": true,
+  "C0Transitions": true,
+  "C0Awake": true,
+  "C0NoExtra": true,
+  "C0Forward": true,
+  "C0Inputs": true,
+  "C0Settled": true,
+  "C0TearDown": true,
+  "C0AfterFirst": true,
+  "C0F1": true,
+  "C1Transitions": true,
+  "C1Awake": true,
+  "C1NoExtra": true,
+  "C1Forward": true,
+  "C1Inputs": true,
+  "C1Settled": true,
+  "C1TearDown": true,
+  "C1AfterFirst": true,
+  "C1F1": true,
+  "C2Transitions": true,
+  "C2Awake": true,
+  "C2NoExtra": true,
+  "C2Forward": true,
+  "C2Inputs": true,
+  "C2Settled": true,
+  "C2TearDown": true,
+  "C2AfterFirst": true,
+  "C2F1": true,
+  "C3Transitions": true,
+  "C3Awake": true,
+  "C3NoExtra": true,
+  "C3Forward": true,
+  "C3Inputs": true,
+  "C3Settled": true,
+  "C3TearDown": true,
+  "C3AfterFirst": true,
+  "C3F1": true,
+  "C4Transitions": true,
+  "C4Awake": true,
+  "C4NoExtra": true,
+  "C4Forward": true,
+  "C4Inputs": true,
+  "C4Settled": true,
+  "C4TearDown": true,
+  "C4AfterFirst": true,
+  "C4F1": true,
+  "C5Transitions": true,
+  "C5Awake": true,
+  "C5NoExtra": true,
+  "C5Forward": true,
+  "C5Inputs": true,
+  "C5Settled": true,
+  "C5TearDown": true,
+  "C5AfterFirst": true,
+  "C5F1": true,
+  "dimensions": true,
+  "mode": true,
+  "visibleBalls": true,
+  "rotation": true,
+  "view": true,
+  "samples": true,
+  "fps": true,
+  "pair0before": true,
+  "pair0inputs": true,
+  "pair0result": true,
+  "pair1before": true,
+  "pair1inputs": true,
+  "pair1result": true,
+  "pair2before": true,
+  "pair2inputs": true,
+  "pair2result": true,
+  "pair3before": true,
+  "pair3inputs": true,
+  "pair3result": true,
+  "pair4before": true,
+  "pair4inputs": true,
+  "pair4result": true,
+  "pair5before": true,
+  "pair5inputs": true,
+  "pair5result": true,
+  "insert": true,
+  "takeover": true,
+  "newEdit": true,
+  "remove": true,
+  "retiredSilent": true,
+  "lastChange": true,
+  "release": true,
+  "reattach": true
+ },
+ "failed": []
+}

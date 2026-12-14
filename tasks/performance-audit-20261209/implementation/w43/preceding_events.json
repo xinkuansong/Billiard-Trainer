@@ -1,0 +1,1136 @@
+{
+  "run": "e31b14c725de4528b5cbc0610c88a097",
+  "motion": "752d1a7fc04338286df63a193cadec677353e87e5d41ecdb9f33b2efa1901738",
+  "blocked": "7a8c18b9f7c60b997944203c747d1f6dfb4d229ad063e54bec0abe71e826b0c5",
+  "alignment": "5f5be1edcbb5d2fdcf6d24ba909edc6131d2b35990e7e785dc5d6e07896b633c",
+  "interval": "previous UI root end (or first pan) inclusive to current root start exclusive, ms",
+  "all": {
+    "roots": 81,
+    "sleeping": 76,
+    "queueMs": 417.572414,
+    "totals": {
+      "input": 79,
+      "delivery": 27,
+      "updateUIView": 128,
+      "tick": 79
+    }
+  },
+  "byInputAndDelivery": {
+    "inputOnly": {
+      "roots": 53,
+      "sleeping": 50,
+      "queueMs": 304.754043,
+      "totals": {
+        "input": 53,
+        "delivery": 0,
+        "updateUIView": 79,
+        "tick": 51
+      }
+    },
+    "both": {
+      "roots": 26,
+      "sleeping": 24,
+      "queueMs": 94.594579,
+      "totals": {
+        "input": 26,
+        "delivery": 26,
+        "updateUIView": 47,
+        "tick": 26
+      }
+    },
+    "deliveryOnly": {
+      "roots": 1,
+      "sleeping": 1,
+      "queueMs": 7.982626,
+      "totals": {
+        "input": 0,
+        "delivery": 1,
+        "updateUIView": 1,
+        "tick": 1
+      }
+    },
+    "neither": {
+      "roots": 1,
+      "sleeping": 1,
+      "queueMs": 10.241166,
+      "totals": {
+        "input": 0,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      }
+    }
+  },
+  "noDelivery": {
+    "roots": 54,
+    "sleeping": 51,
+    "queueMs": 314.995209,
+    "totals": {
+      "input": 53,
+      "delivery": 0,
+      "updateUIView": 80,
+      "tick": 52
+    }
+  },
+  "afterLastRoot": {
+    "input": 0,
+    "delivery": 0,
+    "updateUIView": 0,
+    "tick": 3
+  },
+  "rows": [
+    {
+      "previousEnd": 0,
+      "currentStart": 31.898917,
+      "currentEnd": 32.024708,
+      "cmd": "0x34206cf6",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 0
+      },
+      "queueMs": 0
+    },
+    {
+      "previousEnd": 32.024708,
+      "currentStart": 50.803,
+      "currentEnd": 50.906375,
+      "cmd": "0x34206cfa",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 0
+      },
+      "queueMs": 0
+    },
+    {
+      "previousEnd": 50.906375,
+      "currentStart": 60.184875,
+      "currentEnd": 60.3055,
+      "cmd": "0x34206d04",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 0
+    },
+    {
+      "previousEnd": 60.3055,
+      "currentStart": 72.7725,
+      "currentEnd": 87.563375,
+      "cmd": "0x34206d0e",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 14.59946
+    },
+    {
+      "previousEnd": 87.563375,
+      "currentStart": 106.360625,
+      "currentEnd": 106.438583,
+      "cmd": "0x34206d18",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 0
+    },
+    {
+      "previousEnd": 106.438583,
+      "currentStart": 120.309792,
+      "currentEnd": 120.378833,
+      "cmd": "0x34206d20",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 0
+    },
+    {
+      "previousEnd": 120.378833,
+      "currentStart": 128.956208,
+      "currentEnd": 137.210208,
+      "cmd": "0x34206d26",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.991458
+    },
+    {
+      "previousEnd": 137.210208,
+      "currentStart": 149.035292,
+      "currentEnd": 152.737667,
+      "cmd": "0x34206d30",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.502251
+    },
+    {
+      "previousEnd": 152.737667,
+      "currentStart": 166.0245,
+      "currentEnd": 169.752125,
+      "cmd": "0x34206d3a",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.487125
+    },
+    {
+      "previousEnd": 169.752125,
+      "currentStart": 177.529917,
+      "currentEnd": 185.772125,
+      "cmd": "0x34206d44",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.988458
+    },
+    {
+      "previousEnd": 185.772125,
+      "currentStart": 201.240958,
+      "currentEnd": 203.189167,
+      "cmd": "0x34206d4e",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 1.685583
+    },
+    {
+      "previousEnd": 203.189167,
+      "currentStart": 212.029917,
+      "currentEnd": 220.23875,
+      "cmd": "0x34206d58",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.989749
+    },
+    {
+      "previousEnd": 220.23875,
+      "currentStart": 233.717875,
+      "currentEnd": 235.56025,
+      "cmd": "0x34206d62",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 1.689082
+    },
+    {
+      "previousEnd": 235.56025,
+      "currentStart": 249.308917,
+      "currentEnd": 252.9745,
+      "cmd": "0x34206d6c",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.486041
+    },
+    {
+      "previousEnd": 252.9745,
+      "currentStart": 261.431417,
+      "currentEnd": 269.724,
+      "cmd": "0x34206d76",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.991209
+    },
+    {
+      "previousEnd": 269.724,
+      "currentStart": 282.733833,
+      "currentEnd": 286.4705,
+      "cmd": "0x34206d80",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.486582
+    },
+    {
+      "previousEnd": 286.4705,
+      "currentStart": 299.41325,
+      "currentEnd": 303.070542,
+      "cmd": "0x34206d8a",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.493042
+    },
+    {
+      "previousEnd": 303.070542,
+      "currentStart": 315.986208,
+      "currentEnd": 319.73725,
+      "cmd": "0x34206d94",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.498209
+    },
+    {
+      "previousEnd": 319.73725,
+      "currentStart": 328.02825,
+      "currentEnd": 336.247667,
+      "cmd": "0x34206d9e",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.994041
+    },
+    {
+      "previousEnd": 336.247667,
+      "currentStart": 348.437083,
+      "currentEnd": 354.387667,
+      "cmd": "0x34206da8",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 5.742333
+    },
+    {
+      "previousEnd": 354.387667,
+      "currentStart": 367.287542,
+      "currentEnd": 369.116125,
+      "cmd": "0x34206db2",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 1.688499
+    },
+    {
+      "previousEnd": 369.116125,
+      "currentStart": 377.884542,
+      "currentEnd": 386.141333,
+      "cmd": "0x34206dbc",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.991918
+    },
+    {
+      "previousEnd": 386.141333,
+      "currentStart": 400.553625,
+      "currentEnd": 402.502542,
+      "cmd": "0x34206dc6",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 1.686917
+    },
+    {
+      "previousEnd": 402.502542,
+      "currentStart": 415.622042,
+      "currentEnd": 419.389958,
+      "cmd": "0x34206dd0",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.4965
+    },
+    {
+      "previousEnd": 419.389958,
+      "currentStart": 427.826542,
+      "currentEnd": 436.025208,
+      "cmd": "0x34206dda",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.989164
+    },
+    {
+      "previousEnd": 436.025208,
+      "currentStart": 448.990792,
+      "currentEnd": 452.690167,
+      "cmd": "0x34206de4",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.497583
+    },
+    {
+      "previousEnd": 452.690167,
+      "currentStart": 466.211458,
+      "currentEnd": 470.050667,
+      "cmd": "0x34206def",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.504874
+    },
+    {
+      "previousEnd": 470.050667,
+      "currentStart": 478.089083,
+      "currentEnd": 486.344708,
+      "cmd": "0x34206df9",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 6.199334
+    },
+    {
+      "previousEnd": 486.344708,
+      "currentStart": 498.618833,
+      "currentEnd": 504.586042,
+      "cmd": "0x34206e03",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 5.737125
+    },
+    {
+      "previousEnd": 504.586042,
+      "currentStart": 516.779042,
+      "currentEnd": 520.390958,
+      "cmd": "0x34206e0d",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.490335
+    },
+    {
+      "previousEnd": 520.390958,
+      "currentStart": 528.275833,
+      "currentEnd": 536.538,
+      "cmd": "0x34206e17",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 8.001251
+    },
+    {
+      "previousEnd": 536.538,
+      "currentStart": 549.020208,
+      "currentEnd": 552.727333,
+      "cmd": "0x34206e21",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.490625
+    },
+    {
+      "previousEnd": 552.727333,
+      "currentStart": 565.807667,
+      "currentEnd": 569.556958,
+      "cmd": "0x34206e2b",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.489541
+    },
+    {
+      "previousEnd": 569.556958,
+      "currentStart": 577.374792,
+      "currentEnd": 587.685917,
+      "cmd": "0x34206e35",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 10.055041
+    },
+    {
+      "previousEnd": 587.685917,
+      "currentStart": 600.520917,
+      "currentEnd": 602.390542,
+      "cmd": "0x34206e3f",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 1.693374
+    },
+    {
+      "previousEnd": 602.390542,
+      "currentStart": 615.415042,
+      "currentEnd": 619.135708,
+      "cmd": "0x34206e49",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.491416
+    },
+    {
+      "previousEnd": 619.135708,
+      "currentStart": 628.046875,
+      "currentEnd": 636.484333,
+      "cmd": "0x34206e53",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.990084
+    },
+    {
+      "previousEnd": 636.484333,
+      "currentStart": 648.751833,
+      "currentEnd": 652.495458,
+      "cmd": "0x34206e5d",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.497625
+    },
+    {
+      "previousEnd": 652.495458,
+      "currentStart": 666.12575,
+      "currentEnd": 669.827125,
+      "cmd": "0x34206e67",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.48875
+    },
+    {
+      "previousEnd": 669.827125,
+      "currentStart": 677.753917,
+      "currentEnd": 686.06225,
+      "cmd": "0x34206e71",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.986749
+    },
+    {
+      "previousEnd": 686.06225,
+      "currentStart": 701.109708,
+      "currentEnd": 703.057958,
+      "cmd": "0x34206e7b",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 1.684751
+    },
+    {
+      "previousEnd": 703.057958,
+      "currentStart": 716.216,
+      "currentEnd": 719.843125,
+      "cmd": "0x34206e85",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.492707
+    },
+    {
+      "previousEnd": 719.843125,
+      "currentStart": 728.411417,
+      "currentEnd": 736.639417,
+      "cmd": "0x34206e8f",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.982541
+    },
+    {
+      "previousEnd": 736.639417,
+      "currentStart": 748.853917,
+      "currentEnd": 752.646083,
+      "cmd": "0x34206e99",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.492916
+    },
+    {
+      "previousEnd": 752.646083,
+      "currentStart": 766.310958,
+      "currentEnd": 769.949333,
+      "cmd": "0x34206ea3",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.484418
+    },
+    {
+      "previousEnd": 769.949333,
+      "currentStart": 778.898333,
+      "currentEnd": 787.143792,
+      "cmd": "0x34206ead",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.990125
+    },
+    {
+      "previousEnd": 787.143792,
+      "currentStart": 799.092167,
+      "currentEnd": 802.852458,
+      "cmd": "0x34206eb7",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.489667
+    },
+    {
+      "previousEnd": 802.852458,
+      "currentStart": 811.390292,
+      "currentEnd": 819.788333,
+      "cmd": "0x34206ec1",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.999625
+    },
+    {
+      "previousEnd": 819.788333,
+      "currentStart": 827.90675,
+      "currentEnd": 836.1575,
+      "cmd": "0x34206ecb",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.994543
+    },
+    {
+      "previousEnd": 836.1575,
+      "currentStart": 849.201333,
+      "currentEnd": 852.920625,
+      "cmd": "0x34206ed5",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.495833
+    },
+    {
+      "previousEnd": 852.920625,
+      "currentStart": 862.127958,
+      "currentEnd": 870.371667,
+      "cmd": "0x34206edf",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.994917
+    },
+    {
+      "previousEnd": 870.371667,
+      "currentStart": 878.339,
+      "currentEnd": 886.510208,
+      "cmd": "0x34206ee9",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 8.002376
+    },
+    {
+      "previousEnd": 886.510208,
+      "currentStart": 899.00275,
+      "currentEnd": 902.779417,
+      "cmd": "0x34206ef3",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.487918
+    },
+    {
+      "previousEnd": 902.779417,
+      "currentStart": 911.133375,
+      "currentEnd": 919.467458,
+      "cmd": "0x34206efd",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.992958
+    },
+    {
+      "previousEnd": 919.467458,
+      "currentStart": 928.042583,
+      "currentEnd": 936.53275,
+      "cmd": "0x34206f07",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.998708
+    },
+    {
+      "previousEnd": 936.53275,
+      "currentStart": 948.712083,
+      "currentEnd": 952.472083,
+      "cmd": "0x34206f11",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.491459
+    },
+    {
+      "previousEnd": 952.472083,
+      "currentStart": 966.146917,
+      "currentEnd": 969.875625,
+      "cmd": "0x34206f1b",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.489251
+    },
+    {
+      "previousEnd": 969.875625,
+      "currentStart": 977.520583,
+      "currentEnd": 985.832083,
+      "cmd": "0x34206f25",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.993375
+    },
+    {
+      "previousEnd": 985.832083,
+      "currentStart": 998.645958,
+      "currentEnd": 1002.355583,
+      "cmd": "0x34206f2f",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.488916
+    },
+    {
+      "previousEnd": 1002.355583,
+      "currentStart": 1010.681583,
+      "currentEnd": 1018.93675,
+      "cmd": "0x34206f39",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.993751
+    },
+    {
+      "previousEnd": 1018.93675,
+      "currentStart": 1029.080875,
+      "currentEnd": 1037.38625,
+      "cmd": "0x34206f43",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.984835
+    },
+    {
+      "previousEnd": 1037.38625,
+      "currentStart": 1049.358292,
+      "currentEnd": 1052.992875,
+      "cmd": "0x34206f4d",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.4905
+    },
+    {
+      "previousEnd": 1052.992875,
+      "currentStart": 1065.938292,
+      "currentEnd": 1069.679125,
+      "cmd": "0x34206f57",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.494333
+    },
+    {
+      "previousEnd": 1069.679125,
+      "currentStart": 1077.433292,
+      "currentEnd": 1085.719375,
+      "cmd": "0x34206f61",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.992709
+    },
+    {
+      "previousEnd": 1085.719375,
+      "currentStart": 1097.707167,
+      "currentEnd": 1103.612542,
+      "cmd": "0x34206f6b",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 5.742876
+    },
+    {
+      "previousEnd": 1103.612542,
+      "currentStart": 1115.77,
+      "currentEnd": 1119.495208,
+      "cmd": "0x34206f75",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.48929
+    },
+    {
+      "previousEnd": 1119.495208,
+      "currentStart": 1127.622042,
+      "currentEnd": 1135.876375,
+      "cmd": "0x34206f7f",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.992831
+    },
+    {
+      "previousEnd": 1135.876375,
+      "currentStart": 1147.97725,
+      "currentEnd": 1154.021083,
+      "cmd": "0x34206f89",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 5.74225
+    },
+    {
+      "previousEnd": 1154.021083,
+      "currentStart": 1166.397667,
+      "currentEnd": 1170.029958,
+      "cmd": "0x34206f93",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.487458
+    },
+    {
+      "previousEnd": 1170.029958,
+      "currentStart": 1177.376375,
+      "currentEnd": 1185.629167,
+      "cmd": "0x34206f9d",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.986793
+    },
+    {
+      "previousEnd": 1185.629167,
+      "currentStart": 1198.612333,
+      "currentEnd": 1204.555625,
+      "cmd": "0x34206fa7",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 5.736751
+    },
+    {
+      "previousEnd": 1204.555625,
+      "currentStart": 1217.2235,
+      "currentEnd": 1219.153208,
+      "cmd": "0x34206fb1",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 1.688333
+    },
+    {
+      "previousEnd": 1219.153208,
+      "currentStart": 1228.24275,
+      "currentEnd": 1236.500208,
+      "cmd": "0x34206fbb",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.982249
+    },
+    {
+      "previousEnd": 1236.500208,
+      "currentStart": 1249.546958,
+      "currentEnd": 1253.178792,
+      "cmd": "0x34206fc5",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.486501
+    },
+    {
+      "previousEnd": 1253.178792,
+      "currentStart": 1267.363417,
+      "currentEnd": 1269.300708,
+      "cmd": "0x34206fcf",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 1.683792
+    },
+    {
+      "previousEnd": 1269.300708,
+      "currentStart": 1277.271667,
+      "currentEnd": 1285.529542,
+      "cmd": "0x34206fd9",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.998248
+    },
+    {
+      "previousEnd": 1285.529542,
+      "currentStart": 1297.972625,
+      "currentEnd": 1303.908875,
+      "cmd": "0x34206fe3",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 5.747083
+    },
+    {
+      "previousEnd": 1303.908875,
+      "currentStart": 1315.810417,
+      "currentEnd": 1319.53925,
+      "cmd": "0x34206fed",
+      "preceding": {
+        "input": 1,
+        "delivery": 1,
+        "updateUIView": 2,
+        "tick": 1
+      },
+      "queueMs": 3.492833
+    },
+    {
+      "previousEnd": 1319.53925,
+      "currentStart": 1327.897708,
+      "currentEnd": 1336.216375,
+      "cmd": "0x34206ff7",
+      "preceding": {
+        "input": 1,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.996874
+    },
+    {
+      "previousEnd": 1336.216375,
+      "currentStart": 1343.469333,
+      "currentEnd": 1353.998167,
+      "cmd": "0x34207001",
+      "preceding": {
+        "input": 0,
+        "delivery": 0,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 10.241166
+    },
+    {
+      "previousEnd": 1353.998167,
+      "currentStart": 1362.216167,
+      "currentEnd": 1370.458625,
+      "cmd": "0x3420700a",
+      "preceding": {
+        "input": 0,
+        "delivery": 1,
+        "updateUIView": 1,
+        "tick": 1
+      },
+      "queueMs": 7.982626
+    }
+  ]
+}

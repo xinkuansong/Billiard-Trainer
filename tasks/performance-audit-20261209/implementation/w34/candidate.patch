@@ -1,0 +1,109 @@
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -737,28 +737,32 @@
+ 
+     private var currentSolvedShotForDisplay: SolvedShot? {
+         guard let solved = solvedShot, let intent = currentShotIntent(),
+-              matchesCurrentBoard(solved.before),
+               solved.shot.targetKey == intent.targetKey, solved.shot.pocket == intent.pocket,
+               solved.shot.velocity == intent.velocity,
+               solved.shot.spinX == intent.spinX, solved.shot.spinY == intent.spinY,
+               solved.shot.freeAim?.x == intent.freeAim?.x,
+-              solved.shot.freeAim?.y == intent.freeAim?.y else { return nil }
++              solved.shot.freeAim?.y == intent.freeAim?.y,
++              matchesCurrentBoard(solved.before) else { return nil }
+         return solved
+     }
+ 
+     /// Parameter edits may display the last completed physics result from this board.
+     /// Selection changes and lifecycle transitions still invalidate that reference.
+     private func matchesPreviewContext(_ solved: SolvedShot) -> Bool {
+-        guard let intent = currentShotIntent(), matchesCurrentBoard(solved.before) else { return false }
+-        return solved.shot.isFree == intent.isFree
+-            && solved.shot.targetKey == intent.targetKey && solved.shot.pocket == intent.pocket
+-            && solved.shot.selectionContext?.requestedTargetKey == intent.selectionContext?.requestedTargetKey
+-            && solved.shot.selectionContext?.requestedPocketIndex == intent.selectionContext?.requestedPocketIndex
+-            && solved.shot.selectionContext?.prefersPocketAssist == intent.selectionContext?.prefersPocketAssist
+-            && solved.shot.selectionContext?.isManual == intent.selectionContext?.isManual
+-            && solved.shot.selectionContext?.temporaryFreeReason == intent.selectionContext?.temporaryFreeReason
+-            && solved.shot.selectionContext?.selectionSource == intent.selectionContext?.selectionSource
+-            && solved.shot.pocketAim?.x == intent.pocketAim?.x && solved.shot.pocketAim?.y == intent.pocketAim?.y
++        matchesPreviewSelection(solved.shot) && matchesCurrentBoard(solved.before)
++    }
++
++    private func matchesPreviewSelection(_ shot: PlannedShot) -> Bool {
++        guard let intent = currentShotIntent() else { return false }
++        return shot.isFree == intent.isFree
++            && shot.targetKey == intent.targetKey && shot.pocket == intent.pocket
++            && shot.selectionContext?.requestedTargetKey == intent.selectionContext?.requestedTargetKey
++            && shot.selectionContext?.requestedPocketIndex == intent.selectionContext?.requestedPocketIndex
++            && shot.selectionContext?.prefersPocketAssist == intent.selectionContext?.prefersPocketAssist
++            && shot.selectionContext?.isManual == intent.selectionContext?.isManual
++            && shot.selectionContext?.temporaryFreeReason == intent.selectionContext?.temporaryFreeReason
++            && shot.selectionContext?.selectionSource == intent.selectionContext?.selectionSource
++            && shot.pocketAim?.x == intent.pocketAim?.x && shot.pocketAim?.y == intent.pocketAim?.y
+     }
+ 
+     private var displayedPreviewShot: SolvedShot? {
+@@ -1417,13 +1421,17 @@
+ 
+     // MARK: - Board queries
+ 
++    private func visibleBoardPoint(for key: String) -> CanvasPoint? {
++        guard let node = scene.allBallNodes[key], !node.isHidden else { return nil }
++        let n = AngleSceneCalculator.sceneToNormalized(position: node.position)
++        return CanvasPoint(x: Double(n.x), y: Double(n.y))
++    }
++
+     /// 当前桌面快照（从场景节点读取，单一真相）。
+     func currentSnapshot() -> BoardSnapshot {
+         var dict: [String: CanvasPoint] = [:]
+         for key in onTableKeys {
+-            guard let node = scene.allBallNodes[key], !node.isHidden else { continue }
+-            let n = AngleSceneCalculator.sceneToNormalized(position: node.position)
+-            dict[key] = CanvasPoint(x: Double(n.x), y: Double(n.y))
++            if let point = visibleBoardPoint(for: key) { dict[key] = point }
+         }
+         return BoardSnapshot(onTable: dict)
+     }
+@@ -2634,11 +2642,25 @@
+     }
+ 
+     private func matchesCurrentBoard(_ snapshot: BoardSnapshot) -> Bool {
+-        let current = currentSnapshot().onTable
+-        return current.count == snapshot.onTable.count && snapshot.onTable.allSatisfy { key, point in
+-            guard let actual = current[key] else { return false }
+-            return actual.x == point.x && actual.y == point.y
+-        }
++        // Custom layouts may repeat a key. Preserve the snapshot's last-write semantics.
++        if customBallKeys != nil {
++            let current = currentSnapshot().onTable
++            return current.count == snapshot.onTable.count && snapshot.onTable.allSatisfy { key, point in
++                guard let actual = current[key] else { return false }
++                return actual.x == point.x && actual.y == point.y
++            }
++        }
++
++        // Standard onTableKeys is a subset of the unique PositionPlayBall.allKeys.
++        // Matching each visible key and the total count establishes exact equality.
++        var count = 0
++        for key in onTableKeys {
++            guard let actual = visibleBoardPoint(for: key) else { continue }
++            guard let expected = snapshot.onTable[key],
++                  actual.x == expected.x, actual.y == expected.y else { return false }
++            count += 1
++        }
++        return count == snapshot.onTable.count
+     }
+ 
+     /// Update the current shaft direction independently of asynchronous physical routes.
+@@ -2731,7 +2753,8 @@
+                    self.livePreviewEpoch == previewEpoch, !cancellation.isCancelled,
+                    !self.isPlaying, self.matchesCurrentBoard(before),
+                    let preview = completed, preview.prediction.feasible, preview.prediction.hasFinalTableState {
+-                    guard self.matchesPreviewContext(preview) else { return }
++                    // The branch above already checked the same immutable before snapshot.
++                    guard self.matchesPreviewSelection(preview.shot) else { return }
+                     self.livePreviewShot = preview
+                     #if DEBUG
+                     self.entryTiming["livePreviewDeliveries", default: 0] += 1

@@ -1,0 +1,236 @@
+[
+  {
+    "path": "CuePhys/Features/History/ViewModels/HistoryCognitiveDetailLoader.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "53e593b4d714933068d1ae0389fabb7bc771d07a467992dfcbfee42ce0c7e080",
+    "evidence": "1–16 全读；MainActor 按 owner+session ID/ kind 取一会话 fetchLimit=1，再取该会话答案排序组装；非全用户历史。",
+    "remaining": "运行验证0；单个可点击认知会话的答案数量、fetch/fault/metadata处理主线程成本；取消只能在同步加载返回后检查。",
+    "snapshot": "c9a35029451b7648a63532272dfed29173fceeea",
+    "reviewed_full_file": true,
+    "lines": 16,
+    "runtime_validated": false
+  },
+  {
+    "path": "CuePhys/Features/History/ViewModels/HistoryViewModel.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "0a81f862f94add2a8d6c6275bd14fde0385a9e3f428977cd630a11fa0322619b",
+    "evidence": "1–1060 全读；新月/日 summary 请求和门控、每日64分页/写后cursor重置；旧loadSessions无正式页消费者；旧inferAngleSessions用于回填；42格计算与日期/快照口径。",
+    "remaining": "运行验证0；冷cursor候选扫描量而非64；backend缓存/取消尾延迟、恢复/时区/写入后的分页一致性；遗留helpers不计现行首页负载。",
+    "snapshot": "c9a35029451b7648a63532272dfed29173fceeea",
+    "reviewed_full_file": true,
+    "lines": 1060,
+    "runtime_validated": false,
+    "supporting_sources": [
+      {
+        "path": "CuePhys/Data/Services/TrainingReadService.swift",
+        "sha256": "938281f2f3bf46d7e145bbe99102722b227d878499bba884048c360a8bb71f47",
+        "read_scope": "279–353",
+        "whole_file_coverage_claimed": false
+      },
+      {
+        "path": "CuePhys/Data/Services/TrainingHistoryRead.swift",
+        "sha256": "50959fbb894e47364b3d4b3bb3dde76e3a977259276b338726193006063eac89",
+        "read_scope": "1–134",
+        "whole_file_coverage_claimed": false
+      },
+      {
+        "path": "CuePhys/Data/Services/TrainingReadStore.swift",
+        "sha256": "5a9d0eef54a31685da3aa46337265f193a7901c247a37ca76e59b8103b2bcc24",
+        "read_scope": "30–62,134–165",
+        "whole_file_coverage_claimed": false
+      },
+      {
+        "path": "CuePhys/Data/Services/CognitiveSessionBackfill.swift",
+        "sha256": "02efa38267e394f716cfca33165bccc93903ad3c35bce75612c0feca4e7605a7",
+        "read_scope": "inferAngleSessions caller search:46",
+        "whole_file_coverage_claimed": false
+      },
+      {
+        "path": "CuePhys/Features/Profile/Views/TrainingGoalView.swift",
+        "sha256": "c88a0c8df455b9263eeadb4191ba0538ee30dd4a8fbcebeaa13c38e894c4e884",
+        "read_scope": "36–55 only, legacy helper",
+        "whole_file_coverage_claimed": false
+      }
+    ]
+  },
+  {
+    "path": "CuePhys/Features/History/ViewModels/StatisticsViewModel.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "840cb5bd622563100a49b6de9b360805eb39288369cc14a56167ffccee365b80",
+    "evidence": "1–469 全读；周/月/年当前及上一期间 request；readSummary 快路；旧fetchAll loadSessions仅定义/测试；少量bar映射/格式化与UUID每次派生。",
+    "remaining": "运行验证0；不同年份历史规模下后台汇总与首屏/UI派生成本；摘要不存在时的显示门控与chart身份实际更新次数。",
+    "snapshot": "c9a35029451b7648a63532272dfed29173fceeea",
+    "reviewed_full_file": true,
+    "lines": 469,
+    "runtime_validated": false,
+    "supporting_sources": [
+      {
+        "path": "CuePhys/Data/Services/TrainingAnalyticsRead.swift",
+        "sha256": "da781c665eceb6b2ede735bf223b2683fcb02af4cf3c554b8f5d823e960b7d38",
+        "read_scope": "9–33",
+        "whole_file_coverage_claimed": false
+      }
+    ]
+  },
+  {
+    "path": "CuePhys/Features/History/ViewModels/TrainingAnalyticsPageState.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "7403efc207923fe5a77f1c2dc5cf59dc6372bffe385b55f61d99005e6b776e96",
+    "evidence": "1–61 全读；页面只保留 Cached 值；同request/version复用、scope/local/memory保留校验；Task cancellation和ticket/generation阻止旧发布。",
+    "remaining": "运行验证0；快速换筛选/账号/恢复时后台停止与最后可见状态；不能以gate证明worker瞬停。",
+    "snapshot": "c9a35029451b7648a63532272dfed29173fceeea",
+    "reviewed_full_file": true,
+    "lines": 61,
+    "runtime_validated": false
+  },
+  {
+    "path": "CuePhys/Features/History/Views/HistoryAccessController.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "3d87a46ad8eeebb4827976dbc430c16120d960aef3f5b11a7c9687f1e433cdea",
+    "evidence": "1–20 全读；免费可访问从今日起前59本地日，premium短路；无存储遍历/自主时钟。",
+    "remaining": "运行验证0；DST/时区/跨日边界与访问一致性；60天是权限不是fetch或内存上限。",
+    "snapshot": "c9a35029451b7648a63532272dfed29173fceeea",
+    "reviewed_full_file": true,
+    "lines": 20,
+    "runtime_validated": false
+  },
+  {
+    "path": "CuePhys/Features/History/Views/HistoryCalendarView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "3e4817ab1660f15a7dcefdd40817ec5c9dea9c8e12c8980324f185c303571aa3",
+    "evidence": "1–410 全读；正式MainTab入口；history+active gating；统计初访才创建、随后保活；month/day任务与通知；每页summary列表及上一/下一页；详情按ID按需打开。",
+    "remaining": "运行验证0；月/日冷读耗时、64项实际布局、快速换月取消、保活/恢复对象数量；当前无搜索框。",
+    "snapshot": "c9a35029451b7648a63532272dfed29173fceeea",
+    "reviewed_full_file": true,
+    "lines": 410,
+    "runtime_validated": false,
+    "supporting_sources": [
+      {
+        "path": "CuePhys/App/MainTabView.swift",
+        "sha256": "dc2b44d6e9a6f11fbf25e08b6d71221d84a584a7165fd8790c582c24d66b59c2",
+        "read_scope": "caller search:60,355",
+        "whole_file_coverage_claimed": false
+      },
+      {
+        "path": "CuePhys/Features/Training/Views/TrainingHomeView.swift",
+        "sha256": "60474ea5a5545c39c8eca4ff7cfa30499146a31ce09945dc42318ce0952b8c1c",
+        "read_scope": "caller search:245",
+        "whole_file_coverage_claimed": false
+      },
+      {
+        "path": "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift",
+        "sha256": "6515adc31667668b22fc9d6af6a37b014cc6064daf208b10a1be1c464e1aaacc",
+        "read_scope": "caller search:184",
+        "whole_file_coverage_claimed": false
+      }
+    ]
+  },
+  {
+    "path": "CuePhys/Features/History/Views/HistoryCognitiveDetailView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "13bfeb28423747675eaf71fa19f4c0912cbb418236ba75e35438ac55d573de1c",
+    "evidence": "1–33 全读；task id绑定id/owner/sourceRevision/retry，单会话同步loader后检查取消；值/失败/不存在状态分离；scene类卡无此详情按钮。",
+    "remaining": "运行验证0；真实答案长会话首开、失效/取消后状态；非普通每日页面成本。",
+    "snapshot": "c9a35029451b7648a63532272dfed29173fceeea",
+    "reviewed_full_file": true,
+    "lines": 33,
+    "runtime_validated": false
+  },
+  {
+    "path": "CuePhys/Features/History/Views/HistorySummaryRow.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "087759f243d9aee2400bd426adeaef02eaa3f6c25f5ccff868aab1e3dfb84c01",
+    "evidence": "1–157 全读；仅TrainingRecordSummary值，无原模型或回放加载；类型分流、权限、格式化；scene认知卡非点击详情；formal title按本row drills排序。",
+    "remaining": "运行验证0；页内64行派生/格式化开销、真实SwiftUI评估频率；不能把所有卡当全payload解码。",
+    "snapshot": "c9a35029451b7648a63532272dfed29173fceeea",
+    "reviewed_full_file": true,
+    "lines": 157,
+    "runtime_validated": false
+  },
+  {
+    "path": "CuePhys/Features/History/Views/StatisticsView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "9e7e998f9d53d1619140cf22d9de2280d6c1f1b6a39dc888ae53d81b56ad01a0",
+    "evidence": "1–694 全读；Pro/可见门控，TrainingAnalyticsPageState与readSummary发布；AngleHistorySection委托；有界图表/分类UI、无timer；旧filteredDrillSessions引用不等于全表加载。",
+    "remaining": "运行验证0；首访/冷热缓存/周月年切换、current request与chart状态、格式化多次派生及保活不可见行为。",
+    "snapshot": "c9a35029451b7648a63532272dfed29173fceeea",
+    "reviewed_full_file": true,
+    "lines": 694,
+    "runtime_validated": false
+  },
+  {
+    "path": "CuePhys/Features/History/Views/TrainingDataEditorView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "8bf3a99115c8d2df72aadcbf792b6a9ab4a6e5b89d586f6785d991ecf5ff355a",
+    "evidence": "1–386 全读；HIST-02：init同步全记录draft及formations；普通VStack全entries/sets，每组3个原生TextField；本地输入，显式保存/单飞/失败保留；后台writer消费不可变draft。",
+    "remaining": "运行验证0；1/10/30动作×1/10/50组冷暖首开、Bundle/cache锁、控件分配、输入与保存时间；取消不写与重试一致性。",
+    "snapshot": "c9a35029451b7648a63532272dfed29173fceeea",
+    "reviewed_full_file": true,
+    "lines": 386,
+    "runtime_validated": false,
+    "supporting_sources": [
+      {
+        "path": "CuePhys/Core/PositionPlay/DrillTryoutBoardStore.swift",
+        "sha256": "7a879847580706797cfbcedd0bc89f68b89e7de107b840824e990286077ef333",
+        "read_scope": "42–110",
+        "whole_file_coverage_claimed": false
+      }
+    ]
+  },
+  {
+    "path": "CuePhys/Features/History/Views/TrainingDetailView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "684497f4766301193bc93e0fdd478088d40c8da09fb54c602b914e4679ebc1f7",
+    "evidence": "1–611 全读；按owner+id读取记录，全部单记录详情排序/聚合；HIST-01：body sourceStillExists同步Bundle decode或fetchCount；编辑/心得/删除显式异步事务，单飞；分享委托。",
+    "remaining": "运行验证0；来源类型冷热正文更新重复读次数；单记录规模的详情/草稿/分享峰值；保存/删除失败与owner切换。",
+    "snapshot": "c9a35029451b7648a63532272dfed29173fceeea",
+    "reviewed_full_file": true,
+    "lines": 611,
+    "runtime_validated": false,
+    "supporting_sources": [
+      {
+        "path": "CuePhys/Data/Services/TrainingUtilityStore.swift",
+        "sha256": "edd193937f47a0e450ffeee07d97b5ad22ddd1b90daf4cd4f0169112bd6c3502",
+        "read_scope": "85–144",
+        "whole_file_coverage_claimed": false
+      },
+      {
+        "path": "CuePhys/Data/Services/TrainingForegroundWriter.swift",
+        "sha256": "3c7ad825adec50e207821905a18b754b466dabbf3d0d596f89fb9428a5e032aa",
+        "read_scope": "1–41",
+        "whole_file_coverage_claimed": false
+      },
+      {
+        "path": "CuePhys/Data/Services/PlanContentService.swift",
+        "sha256": "cb06e7380c05294f033290ebb268d62c73ddf8ba72e52fefb9be9b74049821c6",
+        "read_scope": "323–350",
+        "whole_file_coverage_claimed": false
+      },
+      {
+        "path": "CuePhys/Data/Services/DrillContentService.swift",
+        "sha256": "4b77ded4a3f445d4fa0468d2d104cb1cdbfec135e8c79fcf1da11192613e50de",
+        "read_scope": "532–572",
+        "whole_file_coverage_claimed": false
+      }
+    ]
+  },
+  {
+    "path": "CuePhys/Features/History/Views/TrainingReadPreview.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "2ead296ef2f291f74cda60a0b06751386776302667cf5c554743d2668e5a47f8",
+    "evidence": "1–91 全读；DEBUG preview in-memory环境；AccountDataUIFixture restoreTask单次restore；App消费者另有simulator和三flag门，不计iPad正式恢复路径。",
+    "remaining": "运行验证0；不做真实数据restore；正式恢复性能交D05。仅隔离夹具使用时的独立验证。",
+    "snapshot": "c9a35029451b7648a63532272dfed29173fceeea",
+    "reviewed_full_file": true,
+    "lines": 91,
+    "runtime_validated": false,
+    "supporting_sources": [
+      {
+        "path": "CuePhys/App/CuePhysApp.swift",
+        "sha256": "1065076fcc412b7c88677ec06cf030e27e9606a96806764b32ebe3a9c7863e54",
+        "read_scope": "123–150",
+        "whole_file_coverage_claimed": false
+      }
+    ]
+  }
+]

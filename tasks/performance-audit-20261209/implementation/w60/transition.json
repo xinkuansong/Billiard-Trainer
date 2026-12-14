@@ -1,0 +1,176 @@
+{
+ "59 native": {
+  "pid": 915,
+  "shaderSource": "3f2a4b49f6b5781fc88c4d257e796f997cca36280d5d2a1180df8438c5c11c37",
+  "fromRequest": 7545.80567,
+  "largeEvents": [
+   {
+    "start": -7479.02994,
+    "afterRequest": 66.7757,
+    "duration": 59.53058,
+    "frame": [
+     -7479.90508,
+     -7416.56146
+    ],
+    "prepId": 160,
+    "shaders": [
+     {
+      "time": -7419.38415,
+      "name": "commonprofile_frag (171)",
+      "pcSpan": 94
+     },
+     {
+      "time": -7416.77998,
+      "name": "commonprofile_vert (172)",
+      "pcSpan": 140
+     }
+    ]
+   }
+  ]
+ },
+ "59 cached": {
+  "pid": 923,
+  "shaderSource": "29568dfd5873fa71a16b03d47884e0877fb05e48530a6dda9c97ea55e2ba7fde",
+  "fromRequest": 7885.04458,
+  "largeEvents": [
+   {
+    "start": -7829.38717,
+    "afterRequest": 55.6574,
+    "duration": 58.28717,
+    "frame": [
+     -7830.203,
+     -7768.16163
+    ],
+    "prepId": 148,
+    "shaders": [
+     {
+      "time": -7770.98537,
+      "name": "commonprofile_frag (171)",
+      "pcSpan": 94
+     },
+     {
+      "time": -7768.38258,
+      "name": "commonprofile_vert (172)",
+      "pcSpan": 140
+     }
+    ]
+   }
+  ]
+ },
+ "59 fixed": {
+  "pid": 933,
+  "shaderSource": "60b5f564e991ec0141ff4b0a00eb124bf1b2e3a6f53b5aed0fc6a1418cda303d",
+  "fromRequest": null,
+  "largeEvents": [
+   {
+    "start": -2662.24565,
+    "afterRequest": null,
+    "duration": 59.64783,
+    "frame": [
+     -2662.95567,
+     -2599.69629
+    ],
+    "prepId": 166,
+    "shaders": [
+     {
+      "time": -2602.48581,
+      "name": "commonprofile_frag (168)",
+      "pcSpan": 94
+     },
+     {
+      "time": -2599.90535,
+      "name": "commonprofile_vert (169)",
+      "pcSpan": 140
+     }
+    ]
+   }
+  ]
+ },
+ "60 fixed": {
+  "pid": 941,
+  "shaderSource": "91316ff8b9af222a4bcc323c53622ef82dcd05caf024f11db725b62a8906e3f1",
+  "fromRequest": null,
+  "largeEvents": [
+   {
+    "start": -2664.12015,
+    "afterRequest": null,
+    "duration": 65.45129,
+    "frame": [
+     -2665.02083,
+     -2595.62867
+    ],
+    "prepId": 166,
+    "shaders": [
+     {
+      "time": -2598.53481,
+      "name": "commonprofile_frag (169)",
+      "pcSpan": 94
+     },
+     {
+      "time": -2595.84856,
+      "name": "commonprofile_vert (170)",
+      "pcSpan": 140
+     }
+    ]
+   }
+  ]
+ },
+ "60 combined": {
+  "pid": 956,
+  "shaderSource": "23217743e1cf0cc15a8c6d8303e46b47877445b0bd6a15c337fc52b8cdfe283a",
+  "fromRequest": 7915.91771,
+  "largeEvents": [
+   {
+    "start": 22.76223,
+    "afterRequest": 7938.6799,
+    "duration": 77.30979,
+    "frame": [
+     20.00775,
+     102.98354
+    ],
+    "prepId": null,
+    "shaders": [
+     {
+      "time": 100.18427,
+      "name": "commonprofile_frag (180)",
+      "pcSpan": 94
+     },
+     {
+      "time": 102.75835,
+      "name": "commonprofile_vert (181)",
+      "pcSpan": 140
+     }
+    ]
+   }
+  ]
+ },
+ "60 wake": {
+  "pid": 965,
+  "shaderSource": "3c5240c644ff91a0794f2792ac8fc080200499bbae1485cc42f1d1ebafba17f5",
+  "fromRequest": 7866.92508,
+  "largeEvents": [
+   {
+    "start": 22.12696,
+    "afterRequest": 7889.052,
+    "duration": 80.42687,
+    "frame": [
+     19.68787,
+     106.8785
+    ],
+    "prepId": null,
+    "shaders": [
+     {
+      "time": 102.68246,
+      "name": "commonprofile_frag (180)",
+      "pcSpan": 94
+     },
+     {
+      "time": 106.63133,
+      "name": "commonprofile_vert (181)",
+      "pcSpan": 140
+     }
+    ]
+   }
+  ]
+ }
+}

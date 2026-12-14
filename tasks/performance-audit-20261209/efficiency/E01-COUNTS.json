@@ -1,0 +1,2519 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "frozen_commit": "c9a35029451b7648a63532272dfed29173fceeea",
+  "worktree": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d01",
+  "scope": "Static only; 11 models deepen existing PERF, not new defects. No production/test edits, builds, devices, databases or runtime measurements.",
+  "models": [
+    {
+      "id": "E01-01",
+      "title": "长按到边界仍重复回调，预测链有独立去重",
+      "original_findings": [
+        "PERF-D01-001",
+        "PERF-D04B-001"
+      ],
+      "source_anchors": [
+        {
+          "id": "hold",
+          "path": "CuePhys/Core/Components/BTHoldRepeatButton.swift",
+          "sha256": "9594dc0ba138c1b9ac497f445f95a5a8d2355e86914cd72357589aa6869c16e2",
+          "ranges": [
+            {
+              "start": 31,
+              "end": 70,
+              "start_text": "                DragGesture(minimumDistance: 0)"
+            }
+          ]
+        },
+        {
+          "id": "spin",
+          "path": "CuePhys/Core/Components/BTSpinPad.swift",
+          "sha256": "dbd7a344384536409c2f98757a5a847b30dbb42a73159638e519e16e114f2dfe",
+          "ranges": [
+            {
+              "start": 64,
+              "end": 94,
+              "start_text": "                if !isReadOnly, let access = strikeAccess {"
+            },
+            {
+              "start": 132,
+              "end": 140,
+              "start_text": "            .onChange(of:strikeAccess?.geometryKey,initial:true) { _,_ in"
+            },
+            {
+              "start": 526,
+              "end": 553,
+              "start_text": "    private func commitSpin(_ x: Double, _ y: Double) {"
+            },
+            {
+              "start": 633,
+              "end": 640,
+              "start_text": "            let width = SpinPadRailAnchor.panelWidth(polygon: polygon, stageSize: geo.size)"
+            }
+          ]
+        },
+        {
+          "id": "vm",
+          "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+          "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+          "ranges": [
+            {
+              "start": 636,
+              "end": 645,
+              "start_text": "    func updateSpin(x: Double, y: Double) {"
+            },
+            {
+              "start": 4728,
+              "end": 4775,
+              "start_text": "    func submit(compute: @escaping () -> Result, receive: @escaping (Result, Bool) -> Void) {"
+            }
+          ]
+        }
+      ],
+      "trigger_and_frequency": "按住BTHoldRepeatButton未onEnded/onDisappear；nudge算moved后仍commit。单位每按住周期onStep，理想Timer不是实际到达。",
+      "variables_and_units": {
+        "duration_ms": "按住ms",
+        "prefix_ms": "前14次重复理想时刻ms；另t0初始step"
+      },
+      "work_complexity_thread": "主线程回调O(1)，constrained见03。step(false)只invalidate当前timer，不清isPressing，外层随后继续scheduleNext。间隔下限50ms。",
+      "examples": [
+        {
+          "label": "理想10秒无调度延迟",
+          "inputs": {
+            "duration_ms": 10000,
+            "prefix_ms": [
+              400,
+              515,
+              625,
+              730,
+              830,
+              925,
+              1015,
+              1100,
+              1180,
+              1255,
+              1325,
+              1390,
+              1450,
+              1505
+            ]
+          },
+          "formula_python": "1+sum(t<=duration_ms for t in prefix_ms)+max(0,(duration_ms-1505)//50)",
+          "expected_output": 184,
+          "output_unit": "onStep calls",
+          "claim_kind": "ideal_timer_schedule"
+        }
+      ],
+      "counterevidence": "onEnded/onDisappear停止。daily VM双轴相等guard阻止重复预测；LatestPredictionScheduler已有single-flight/latest pending/15Hz最小启动间隔，不能推无限并发。",
+      "avoidance_and_correctness": "边界hold停止或等值commit前短路；保留反向立即恢复、首次按下、haptic及无障碍。与D04B-001同链不重复计数。",
+      "runtime_gaps": "实际Timer/haptic/各页消费者与access分支；184不是184次solve。"
+    },
+    {
+      "id": "E01-02",
+      "title": "P01首人称遮挡、dolly和构图分支",
+      "original_findings": [
+        "PERF-D01-002"
+      ],
+      "source_anchors": [
+        {
+          "id": "motion",
+          "path": "CuePhys/Core/Scene/P01CameraMotion.swift",
+          "sha256": "6745cbfaea93086a5382715ec7ebac7d42abd50299fca5aff81e20ebc6d50041",
+          "ranges": [
+            {
+              "start": 313,
+              "end": 317,
+              "start_text": "    static func observationSightlineTargets(shot: Shot, radius: Float) -> [SIMD3<Float>] {"
+            },
+            {
+              "start": 347,
+              "end": 425,
+              "start_text": "    private static func boundedFirstPersonDolly(state: State, shot: Shot, layout: Layout,"
+            },
+            {
+              "start": 486,
+              "end": 529,
+              "start_text": "    /// Fit the full heading envelope once for this H/scale/layout, never once per orbit frame."
+            },
+            {
+              "start": 740,
+              "end": 817,
+              "start_text": "        guard delta.x.isFinite && delta.y.isFinite else { return }"
+            },
+            {
+              "start": 883,
+              "end": 933,
+              "start_text": "                                 clear: ((SIMD3<Float>, [SIMD3<Float>]) -> Bool)? = nil, targetOverride: Pose? = nil,"
+            },
+            {
+              "start": 998,
+              "end": 1055,
+              "start_text": "    /// Independent channels preserve the accepted orbit speed. In particular,"
+            },
+            {
+              "start": 1058,
+              "end": 1082,
+              "start_text": "    mutating func advance(to now: Double, clear: ((SIMD3<Float>, [SIMD3<Float>]) -> Bool)? = nil) {"
+            }
+          ]
+        },
+        {
+          "id": "rig",
+          "path": "CuePhys/Core/Scene/CameraRig.swift",
+          "sha256": "6a58239bc1eb291bfbda426dad89fc3759638271ca1804e589708af1d0b7fa9d",
+          "ranges": [
+            {
+              "start": 55,
+              "end": 92,
+              "start_text": "    private func prepareP01(cue: SCNVector3, aim: SCNVector3) {"
+            },
+            {
+              "start": 94,
+              "end": 111,
+              "start_text": "    @discardableResult"
+            },
+            {
+              "start": 138,
+              "end": 163,
+              "start_text": "    private func applyP01Pose() {"
+            },
+            {
+              "start": 245,
+              "end": 271,
+              "start_text": "        cameraPolicy = policy"
+            },
+            {
+              "start": 1477,
+              "end": 1488,
+              "start_text": "    private func commitP01Target(_ shot: P01CameraMotion.Shot, preserving preservesVisiblePose: Bool,"
+            },
+            {
+              "start": 1933,
+              "end": 1938,
+              "start_text": "            guard p01Camera?.restore(snapshot, requireSameContext: false) == true else { return }"
+            },
+            {
+              "start": 1999,
+              "end": 2006,
+              "start_text": "        if usesP01Camera {"
+            },
+            {
+              "start": 2892,
+              "end": 2908,
+              "start_text": "    func update(deltaTime: Float) {"
+            }
+          ]
+        },
+        {
+          "id": "scene",
+          "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+          "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+          "ranges": [
+            {
+              "start": 120,
+              "end": 159,
+              "start_text": "    /// Configure before setup; this does not attach any page's rules controller."
+            },
+            {
+              "start": 185,
+              "end": 196,
+              "start_text": "    @discardableResult"
+            },
+            {
+              "start": 269,
+              "end": 282,
+              "start_text": "    @Published private(set) var cueAccessSnapshot: CueStrikeAccess?"
+            },
+            {
+              "start": 1147,
+              "end": 1158,
+              "start_text": "        cameraRig?.twoViewTableSightlinesClear = { [weak self] eye, points in"
+            },
+            {
+              "start": 1403,
+              "end": 1427,
+              "start_text": "    private func refreshRoomReflectionProbe() {"
+            },
+            {
+              "start": 1597,
+              "end": 1710,
+              "start_text": "    /// One-shot render tree. Mesh caches are independent, materials stay shared; all node"
+            }
+          ]
+        },
+        {
+          "id": "daily",
+          "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+          "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+          "ranges": [
+            {
+              "start": 227,
+              "end": 229,
+              "start_text": "    private var playerCameraPolicy: ShotCameraPolicy {"
+            },
+            {
+              "start": 593,
+              "end": 613,
+              "start_text": "            if isDailyClearance, Daily3DRenderDiagnostics.isEnabled, daily3DDiagnostics == nil {"
+            },
+            {
+              "start": 2040,
+              "end": 2048,
+              "start_text": "                                let playingRect = dailySpinPadRect(in: stage.size)"
+            }
+          ]
+        }
+      ],
+      "trigger_and_frequency": "FreePlay默认p01Replayable。首人称evaluate且clear非nil才查mesh；pinch边界才18轮dolly；全景选择/layout拟合及新transition独立触发，非每帧。",
+      "variables_and_units": {
+        "fits": "完整fixedAxis overview拟合数",
+        "transitions": "新generalTiming完整transition数"
+      },
+      "work_complexity_thread": "UI同步。full成功最多18clear×4点；full失败最多2clear后fallback18×2。dolly当前非法1evaluate返回、target合法2返回、边界2+18，改变后reproject/accept最多再2。overview360×8投影；general96pose样本。",
+      "examples": [
+        {
+          "label": "full成功结构射线上界",
+          "inputs": {},
+          "formula_python": "(2+16)*4",
+          "expected_output": 72,
+          "output_unit": "segment hitTest calls",
+          "claim_kind": "conditional_structural_upper_bound"
+        },
+        {
+          "label": "full失败后fallback结构上界",
+          "inputs": {},
+          "formula_python": "2*4+(2+16)*2",
+          "expected_output": 44,
+          "output_unit": "segment hitTest calls",
+          "claim_kind": "conditional_structural_upper_bound"
+        },
+        {
+          "label": "边界且改变的pinch evaluate上界",
+          "inputs": {},
+          "formula_python": "2+18+2",
+          "expected_output": 22,
+          "output_unit": "evaluate calls",
+          "claim_kind": "conditional_structural_upper_bound"
+        },
+        {
+          "label": "3次完整overview拟合",
+          "inputs": {
+            "fits": 3
+          },
+          "formula_python": "fits*360*8",
+          "expected_output": 8640,
+          "output_unit": "corner projections",
+          "claim_kind": "conditional_exact_loop_count"
+        },
+        {
+          "label": "2次新general transition",
+          "inputs": {
+            "transitions": 2
+          },
+          "formula_python": "transitions*96",
+          "expected_output": 192,
+          "output_unit": "pose samples",
+          "claim_kind": "conditional_exact_loop_count"
+        }
+      ],
+      "counterevidence": "allSatisfy遮挡早退；full成功不fallback，不能相加两套16轮成功搜索。fixedAxis默认true，只1次lens拟合，旧非fixed最多41高度非当前默认。overview pan固定lens。相同destination/pose早退；turnPace绕过96/48分支，两者互斥。anchored首人称advance clear=nil复用lift，无transition返回。",
+      "avoidance_and_correctness": "可复用相同输入pose/visibility，保留球杆姿态、球冠可见性、房间安全、构图与速度；不能将22×72称常态或推全部每日3D拖动走首人称。",
+      "runtime_gaps": "实际evaluate/射线分布、mesh加速结构代价、layout/transition频率。"
+    },
+    {
+      "id": "E01-03",
+      "title": "SpinPad灰区的可达性和B×S配对",
+      "original_findings": [
+        "PERF-D01-004"
+      ],
+      "source_anchors": [
+        {
+          "id": "spin",
+          "path": "CuePhys/Core/Components/BTSpinPad.swift",
+          "sha256": "dbd7a344384536409c2f98757a5a847b30dbb42a73159638e519e16e114f2dfe",
+          "ranges": [
+            {
+              "start": 64,
+              "end": 94,
+              "start_text": "                if !isReadOnly, let access = strikeAccess {"
+            },
+            {
+              "start": 132,
+              "end": 140,
+              "start_text": "            .onChange(of:strikeAccess?.geometryKey,initial:true) { _,_ in"
+            },
+            {
+              "start": 526,
+              "end": 553,
+              "start_text": "    private func commitSpin(_ x: Double, _ y: Double) {"
+            },
+            {
+              "start": 633,
+              "end": 640,
+              "start_text": "            let width = SpinPadRailAnchor.panelWidth(polygon: polygon, stageSize: geo.size)"
+            }
+          ]
+        },
+        {
+          "id": "access",
+          "path": "CuePhys/Core/Scene/CueStick.swift",
+          "sha256": "eea453654784613c71f94978c99a6ba74351dba2f95f8984b9f2d272de99cff7",
+          "ranges": [
+            {
+              "start": 181,
+              "end": 220,
+              "start_text": "    /// The upper radial hull contains every triangle (norm is convex), including"
+            },
+            {
+              "start": 637,
+              "end": 674,
+              "start_text": "/// A finite radial slice. Capsule endpoints conservatively enclose its flat caps."
+            },
+            {
+              "start": 700,
+              "end": 765,
+              "start_text": "    func isAvailable(spinX: Double, spinY: Double) -> Bool {"
+            },
+            {
+              "start": 816,
+              "end": 850,
+              "start_text": "    func constrained(spinX: Double, spinY: Double, allowSideAdjustment: Bool = true) -> (x: Double, y: Double)? {"
+            }
+          ]
+        },
+        {
+          "id": "forward",
+          "path": "CuePhys/Core/Scene/CueClearance.swift",
+          "sha256": "e7bd4810719150e6c744a6fb5039239b73f04166283acbf03cb9edd0bb60640e",
+          "ranges": [
+            {
+              "start": 176,
+              "end": 209,
+              "start_text": "    static func forwardSurfaceGap("
+            }
+          ]
+        },
+        {
+          "id": "stroke",
+          "path": "CuePhys/Core/Scene/CueStroke.swift",
+          "sha256": "d17fb094954e21e6680a9d54f6d8f64a3f42120465f81e258ddc62cd5e1c543a",
+          "ranges": [
+            {
+              "start": 64,
+              "end": 86,
+              "start_text": "    static func clampedFollowThroughPull("
+            }
+          ]
+        },
+        {
+          "id": "scene",
+          "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+          "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+          "ranges": [
+            {
+              "start": 120,
+              "end": 159,
+              "start_text": "    /// Configure before setup; this does not attach any page's rules controller."
+            },
+            {
+              "start": 185,
+              "end": 196,
+              "start_text": "    @discardableResult"
+            },
+            {
+              "start": 269,
+              "end": 282,
+              "start_text": "    @Published private(set) var cueAccessSnapshot: CueStrikeAccess?"
+            },
+            {
+              "start": 1147,
+              "end": 1158,
+              "start_text": "        cameraRig?.twoViewTableSightlinesClear = { [weak self] eye, points in"
+            },
+            {
+              "start": 1403,
+              "end": 1427,
+              "start_text": "    private func refreshRoomReflectionProbe() {"
+            },
+            {
+              "start": 1597,
+              "end": 1710,
+              "start_text": "    /// One-shot render tree. Mesh caches are independent, materials stay shared; all node"
+            }
+          ]
+        },
+        {
+          "id": "daily",
+          "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+          "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+          "ranges": [
+            {
+              "start": 227,
+              "end": 229,
+              "start_text": "    private var playerCameraPolicy: ShotCameraPolicy {"
+            },
+            {
+              "start": 593,
+              "end": 613,
+              "start_text": "            if isDailyClearance, Daily3DRenderDiagnostics.isEnabled, daily3DDiagnostics == nil {"
+            },
+            {
+              "start": 2040,
+              "end": 2048,
+              "start_text": "                                let playingRect = dailySpinPadRect(in: stage.size)"
+            }
+          ]
+        }
+      ],
+      "trigger_and_frequency": "可编辑且有access；自动杆高Path每执行48列；固定角度geometryKey变更缓存32²blockedCells。单位Path执行/缓存失效，非帧。",
+      "variables_and_units": {
+        "C": "实际clears总数",
+        "B": "障碍球数",
+        "S": "实际mesh轮廓段数；fallback292"
+      },
+      "work_complexity_thread": "主线程Path/交互。每clears前向forwardSurfaceGap必访问B*S配对guard；随后最多S*(4+B) rail/ball访问，collision早退/height剔除，每rail distance最多4次非固定4。总O(C*S*(B+4))。",
+      "examples": [
+        {
+          "label": "32²固定网格圆内点",
+          "inputs": {},
+          "formula_python": "sum((-1+(x+0.5)/16)**2+(-1+(y+0.5)/16)**2<=1 for x in range(32) for y in range(32))",
+          "expected_output": 812,
+          "output_unit": "isAvailable calls per grid invalidation",
+          "claim_kind": "exact_source_geometry_count"
+        },
+        {
+          "label": "假设48列底点第一角度均可达；B8及fallback292非当前实况",
+          "inputs": {
+            "C": 48,
+            "B": 8,
+            "S": 292
+          },
+          "formula_python": "C*B*S",
+          "expected_output": 112128,
+          "output_unit": "forward ball-section guard visits",
+          "claim_kind": "hypothetical_scale"
+        },
+        {
+          "label": "同例后半循环结构上界",
+          "inputs": {
+            "C": 48,
+            "B": 8,
+            "S": 292
+          },
+          "formula_python": "C*S*(4+B)",
+          "expected_output": 168192,
+          "output_unit": "rail/ball visits",
+          "claim_kind": "conditional_structural_upper_bound"
+        }
+      ],
+      "counterevidence": "每列先底点1次；失败后column重复底点/顶点/22二分，共最多25isAvailable；每次最多min/max+15=17clears，无效圆域/crown可0。未把48*25*17说成实际。固定网格仅812点且缓存。automaticPoint/resolvedPose搜索不是mask路径。geometryKey等值发布，mesh profile lazy；实际S不默认292。",
+      "avoidance_and_correctness": "自动灰区按完整几何/profile/规则缓存、消除重复底点、前向宽相筛选；须保留真实球杆包络、球库cloth边界，不随意削S/二分精度。",
+      "runtime_gaps": "Path次数、真实S/B、早退分布、页面fixedElevation。"
+    },
+    {
+      "id": "E01-04",
+      "title": "等色台呢仍遍历球材质写uniform",
+      "original_findings": [
+        "PERF-D02-004"
+      ],
+      "source_anchors": [
+        {
+          "id": "host",
+          "path": "CuePhys/Core/Scene/AngleSceneView.swift",
+          "sha256": "878e1bab35b8d3f12074ca70282a3b6f11e3bcd16d7199d3d557a82208214a5d",
+          "ranges": [
+            {
+              "start": 156,
+              "end": 184,
+              "start_text": "    static func requestedFPS(maximum: Int, selected: RenderFrameRate = .fps60, active: Bool, thermal: ProcessInfo.ThermalState, lowPower: Bool) -> Int {"
+            },
+            {
+              "start": 274,
+              "end": 280,
+              "start_text": "            context.coordinator.requestInteractiveFrames()"
+            },
+            {
+              "start": 469,
+              "end": 526,
+              "start_text": "        private func updateMergedOverlay(view: SCNView, rig: CameraRig, frame: CameraRig.TemporaryTopDownFrame) {"
+            },
+            {
+              "start": 706,
+              "end": 720,
+              "start_text": "        /// No renderer is retained: one immutable table image per hold/layout."
+            },
+            {
+              "start": 1265,
+              "end": 1327,
+              "start_text": "        private func updateFramePacing() {"
+            }
+          ]
+        },
+        {
+          "id": "scene",
+          "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+          "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+          "ranges": [
+            {
+              "start": 120,
+              "end": 159,
+              "start_text": "    /// Configure before setup; this does not attach any page's rules controller."
+            },
+            {
+              "start": 185,
+              "end": 196,
+              "start_text": "    @discardableResult"
+            },
+            {
+              "start": 269,
+              "end": 282,
+              "start_text": "    @Published private(set) var cueAccessSnapshot: CueStrikeAccess?"
+            },
+            {
+              "start": 1147,
+              "end": 1158,
+              "start_text": "        cameraRig?.twoViewTableSightlinesClear = { [weak self] eye, points in"
+            },
+            {
+              "start": 1403,
+              "end": 1427,
+              "start_text": "    private func refreshRoomReflectionProbe() {"
+            },
+            {
+              "start": 1597,
+              "end": 1710,
+              "start_text": "    /// One-shot render tree. Mesh caches are independent, materials stay shared; all node"
+            }
+          ]
+        },
+        {
+          "id": "cloth",
+          "path": "CuePhys/Core/Scene/ClothAppearance.swift",
+          "sha256": "864c7bb78d8c337bb16a3324d50aa3f1a1dded49a80e9221e9305fd624186d59",
+          "ranges": [
+            {
+              "start": 70,
+              "end": 84,
+              "start_text": "    @discardableResult"
+            }
+          ]
+        },
+        {
+          "id": "lighting",
+          "path": "CuePhys/Core/Scene/MobileReferenceLighting.swift",
+          "sha256": "1eabe842ab0a1a0034d7c80e50dec9fb837734ef5e461a890792058ad53ee1ab",
+          "ranges": [
+            {
+              "start": 34,
+              "end": 44,
+              "start_text": "        var panelOffset: Double { panelDepth / 2 }"
+            },
+            {
+              "start": 142,
+              "end": 183,
+              "start_text": "    enum SamplingProfile {"
+            },
+            {
+              "start": 300,
+              "end": 307,
+              "start_text": "    static func applyClothBounce(_ color: ClothColor, to node: SCNNode) {"
+            },
+            {
+              "start": 413,
+              "end": 498,
+              "start_text": "    static func refreshClothLighting(in scene: AngleTrainingScene, ballCount: Int) {"
+            },
+            {
+              "start": 559,
+              "end": 645,
+              "start_text": "    /// avoids keeping one live branch predicate per ball across every light sample."
+            },
+            {
+              "start": 1090,
+              "end": 1121,
+              "start_text": "    float nv=max(0.001,dot(n,v));"
+            }
+          ]
+        }
+      ],
+      "trigger_and_frequency": "updateUIView每次applyClothColor，slots非空且mobile/requested；等色ClothAppearance返回true后所有球根/后代材质contains/setValue。单位host U。",
+      "variables_and_units": {
+        "U": "host更新数",
+        "N": "球层级节点",
+        "M": "材质slots",
+        "K": "含目标uniform材质",
+        "L": "shader字符串搜索长度"
+      },
+      "work_complexity_thread": "主线程O(U*(N+M*L))；U*N节点、U*M contains、U*K NSValue/setValue。不是每帧/GPU invocation。",
+      "examples": [
+        {
+          "label": "U120/K16假设",
+          "inputs": {
+            "U": 120,
+            "K": 16
+          },
+          "formula_python": "U*K",
+          "expected_output": 1920,
+          "output_unit": "NSValue/setValue pairs",
+          "claim_kind": "hypothetical_scale"
+        }
+      ],
+      "counterevidence": "台呢自身color已短路；probe有installedInputs不会每次烘焙；SceneKit内部可能再次去重uniform但host访问存在。",
+      "avoidance_and_correctness": "按color+球/材质revision去重；仅color会漏新增或替换材质球的反弹光。",
+      "runtime_gaps": "U、N/M/K、contains/setValue真实成本。"
+    },
+    {
+      "id": "E01-05",
+      "title": "当前P01临时俯视的克隆树协调",
+      "original_findings": [
+        "PERF-D02-003"
+      ],
+      "source_anchors": [
+        {
+          "id": "host",
+          "path": "CuePhys/Core/Scene/AngleSceneView.swift",
+          "sha256": "878e1bab35b8d3f12074ca70282a3b6f11e3bcd16d7199d3d557a82208214a5d",
+          "ranges": [
+            {
+              "start": 156,
+              "end": 184,
+              "start_text": "    static func requestedFPS(maximum: Int, selected: RenderFrameRate = .fps60, active: Bool, thermal: ProcessInfo.ThermalState, lowPower: Bool) -> Int {"
+            },
+            {
+              "start": 274,
+              "end": 280,
+              "start_text": "            context.coordinator.requestInteractiveFrames()"
+            },
+            {
+              "start": 469,
+              "end": 526,
+              "start_text": "        private func updateMergedOverlay(view: SCNView, rig: CameraRig, frame: CameraRig.TemporaryTopDownFrame) {"
+            },
+            {
+              "start": 706,
+              "end": 720,
+              "start_text": "        /// No renderer is retained: one immutable table image per hold/layout."
+            },
+            {
+              "start": 1265,
+              "end": 1327,
+              "start_text": "        private func updateFramePacing() {"
+            }
+          ]
+        },
+        {
+          "id": "scene",
+          "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+          "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+          "ranges": [
+            {
+              "start": 120,
+              "end": 159,
+              "start_text": "    /// Configure before setup; this does not attach any page's rules controller."
+            },
+            {
+              "start": 185,
+              "end": 196,
+              "start_text": "    @discardableResult"
+            },
+            {
+              "start": 269,
+              "end": 282,
+              "start_text": "    @Published private(set) var cueAccessSnapshot: CueStrikeAccess?"
+            },
+            {
+              "start": 1147,
+              "end": 1158,
+              "start_text": "        cameraRig?.twoViewTableSightlinesClear = { [weak self] eye, points in"
+            },
+            {
+              "start": 1403,
+              "end": 1427,
+              "start_text": "    private func refreshRoomReflectionProbe() {"
+            },
+            {
+              "start": 1597,
+              "end": 1710,
+              "start_text": "    /// One-shot render tree. Mesh caches are independent, materials stay shared; all node"
+            }
+          ]
+        },
+        {
+          "id": "rig",
+          "path": "CuePhys/Core/Scene/CameraRig.swift",
+          "sha256": "6a58239bc1eb291bfbda426dad89fc3759638271ca1804e589708af1d0b7fa9d",
+          "ranges": [
+            {
+              "start": 55,
+              "end": 92,
+              "start_text": "    private func prepareP01(cue: SCNVector3, aim: SCNVector3) {"
+            },
+            {
+              "start": 94,
+              "end": 111,
+              "start_text": "    @discardableResult"
+            },
+            {
+              "start": 138,
+              "end": 163,
+              "start_text": "    private func applyP01Pose() {"
+            },
+            {
+              "start": 245,
+              "end": 271,
+              "start_text": "        cameraPolicy = policy"
+            },
+            {
+              "start": 1477,
+              "end": 1488,
+              "start_text": "    private func commitP01Target(_ shot: P01CameraMotion.Shot, preserving preservesVisiblePose: Bool,"
+            },
+            {
+              "start": 1933,
+              "end": 1938,
+              "start_text": "            guard p01Camera?.restore(snapshot, requireSameContext: false) == true else { return }"
+            },
+            {
+              "start": 1999,
+              "end": 2006,
+              "start_text": "        if usesP01Camera {"
+            },
+            {
+              "start": 2892,
+              "end": 2908,
+              "start_text": "    func update(deltaTime: Float) {"
+            }
+          ]
+        },
+        {
+          "id": "daily",
+          "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+          "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+          "ranges": [
+            {
+              "start": 227,
+              "end": 229,
+              "start_text": "    private var playerCameraPolicy: ShotCameraPolicy {"
+            },
+            {
+              "start": 593,
+              "end": 613,
+              "start_text": "            if isDailyClearance, Daily3DRenderDiagnostics.isEnabled, daily3DDiagnostics == nil {"
+            },
+            {
+              "start": 2040,
+              "end": 2048,
+              "start_text": "                                let playingRect = dailySpinPadRect(in: stage.size)"
+            }
+          ]
+        }
+      ],
+      "trigger_and_frequency": "temporary active+有效window/size+merged。P01 policy早return置merged；新activation建树内同步一次，同次updateMergedOverlay再同步，单位有效更新K/重建A。",
+      "variables_and_units": {
+        "K": "有效更新",
+        "A": "重建",
+        "N": "mirror节点",
+        "X": "excluded子树找light扫描",
+        "C": "copies keys",
+        "G": "新增/identity变更geometry"
+      },
+      "work_complexity_thread": "主线程SCNTransaction；K+A次协调，O((K+A)*(N+X+C)+G复制+light祖先检查)。seen Set和Array(keys)每次分配，geometry.copy bytes未知。",
+      "examples": [
+        {
+          "label": "K60/A1/N200/X300假设",
+          "inputs": {
+            "K": 60,
+            "A": 1,
+            "N": 200,
+            "X": 300
+          },
+          "formula_python": "(K+A)*(N+X)",
+          "expected_output": 30500,
+          "output_unit": "tree-node visits",
+          "claim_kind": "hypothetical_scale"
+        },
+        {
+          "label": "同例C200键检查",
+          "inputs": {
+            "K": 60,
+            "A": 1,
+            "C": 200
+          },
+          "formula_python": "(K+A)*C",
+          "expected_output": 12200,
+          "output_unit": "membership checks",
+          "claim_kind": "hypothetical_scale"
+        }
+      ],
+      "counterevidence": "节点常驻、transform/opacity/hidden等值短路、geometry identity才copy、materials默认共享。excluded room仅找灯不全复制。overlay isPlaying/rendersContinuously均false，非双树持续60/120FPS；main temporary冻结。旧snapshot有key缓存；旧UI flags被P01早return忽略，不能证明当前覆盖。",
+      "avoidance_and_correctness": "以board/animation/layout revision缩小协调或首次双同步；保留presentation帧、增删节点/灯、透明cutout、独立geometry缓存，不共享mutable geometry冒险。",
+      "runtime_gaps": "K/N/X/C/G、overlay实际pass次数/面积及copy分配。"
+    },
+    {
+      "id": "E01-06",
+      "title": "反射冷烘焙、重采样和预过滤分段计量",
+      "original_findings": [
+        "PERF-D02-002"
+      ],
+      "source_anchors": [
+        {
+          "id": "probe",
+          "path": "CuePhys/Core/Scene/RoomReflectionProbe.swift",
+          "sha256": "a5ecd4e133da185c2e2f45111d796ef304401ba7915cdc2899da5d6eddf1bcb4",
+          "ranges": [
+            {
+              "start": 20,
+              "end": 22,
+              "start_text": "    static let width = 512"
+            },
+            {
+              "start": 35,
+              "end": 51,
+              "start_text": "    private let prefilterLock = NSLock()"
+            },
+            {
+              "start": 90,
+              "end": 162,
+              "start_text": "    static func equirect(faces: [Face], width: Int = width, height: Int = height) -> [SIMD3<Float>] {"
+            },
+            {
+              "start": 182,
+              "end": 203,
+              "start_text": "    init?(linear: [SIMD3<Float>], width: Int = width, height: Int = height,"
+            },
+            {
+              "start": 291,
+              "end": 397,
+              "start_text": "    struct Inputs: Hashable {"
+            },
+            {
+              "start": 424,
+              "end": 488,
+              "start_text": "    static func prepareBake(scene: AngleTrainingScene, style: RoomStyle) -> BakeInput? {"
+            },
+            {
+              "start": 498,
+              "end": 544,
+              "start_text": "    private static func bake(input: BakeInput,"
+            },
+            {
+              "start": 557,
+              "end": 574,
+              "start_text": "    static func linearPixels(of image: UIImage, size: Int) -> [SIMD3<Float>]? {"
+            }
+          ]
+        },
+        {
+          "id": "prefilter",
+          "path": "CuePhys/Core/Scene/PrefilteredReflection.swift",
+          "sha256": "84aea4aa5284cc684cdc7aed506844552ee07e4d01fbdffac999ce634bba9cda",
+          "ranges": [
+            {
+              "start": 25,
+              "end": 51,
+              "start_text": "    private static let lock = NSLock()"
+            },
+            {
+              "start": 56,
+              "end": 83,
+              "start_text": "    init(source: MTLTexture) throws {"
+            },
+            {
+              "start": 108,
+              "end": 145,
+              "start_text": "    kernel void prefilterRoom(texture2d<float> source [[texture(0)]], texture2d<half,access::write> output [[texture(1)]],"
+            }
+          ]
+        },
+        {
+          "id": "scene",
+          "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+          "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+          "ranges": [
+            {
+              "start": 120,
+              "end": 159,
+              "start_text": "    /// Configure before setup; this does not attach any page's rules controller."
+            },
+            {
+              "start": 185,
+              "end": 196,
+              "start_text": "    @discardableResult"
+            },
+            {
+              "start": 269,
+              "end": 282,
+              "start_text": "    @Published private(set) var cueAccessSnapshot: CueStrikeAccess?"
+            },
+            {
+              "start": 1147,
+              "end": 1158,
+              "start_text": "        cameraRig?.twoViewTableSightlinesClear = { [weak self] eye, points in"
+            },
+            {
+              "start": 1403,
+              "end": 1427,
+              "start_text": "    private func refreshRoomReflectionProbe() {"
+            },
+            {
+              "start": 1597,
+              "end": 1710,
+              "start_text": "    /// One-shot render tree. Mesh caches are independent, materials stay shared; all node"
+            }
+          ]
+        },
+        {
+          "id": "daily",
+          "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+          "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+          "ranges": [
+            {
+              "start": 227,
+              "end": 229,
+              "start_text": "    private var playerCameraPolicy: ShotCameraPolicy {"
+            },
+            {
+              "start": 593,
+              "end": 613,
+              "start_text": "            if isDailyClearance, Daily3DRenderDiagnostics.isEnabled, daily3DDiagnostics == nil {"
+            },
+            {
+              "start": 2040,
+              "end": 2048,
+              "start_text": "                                let playingRect = dailySpinPadRect(in: stage.size)"
+            }
+          ]
+        }
+      ],
+      "trigger_and_frequency": "probe key miss且device有效；R/RS每probe首次prefilter；每device首次LUT/pipelines。daily主scene显式async但prepareBake副本main；其它入口另核。",
+      "variables_and_units": {
+        "W": "512map宽",
+        "H": "256高",
+        "levels": "10mip",
+        "samples": "256候选",
+        "face": "128面边长",
+        "lut": "128LUT边长"
+      },
+      "work_complexity_thread": "7次无MSAA snapshot/linearPixels；CPU equirect WH*6 dot；SH4×4降采样只上半球4096cells；half转换4WH。GPU mipgen wait、prefilter10层dispatch+wait、首次device编译/LUT+wait。",
+      "examples": [
+        {
+          "label": "7面输出像素",
+          "inputs": {
+            "face": 128
+          },
+          "formula_python": "7*face**2",
+          "expected_output": 114688,
+          "output_unit": "snapshot output pixels",
+          "claim_kind": "exact_source_count"
+        },
+        {
+          "label": "equirect面选择",
+          "inputs": {
+            "W": 512,
+            "H": 256
+          },
+          "formula_python": "W*H*6",
+          "expected_output": 786432,
+          "output_unit": "dot products",
+          "claim_kind": "exact_source_count"
+        },
+        {
+          "label": "SH上半球盒源累加",
+          "inputs": {
+            "W": 512,
+            "H": 256
+          },
+          "formula_python": "(W//4)*(H//8)*16",
+          "expected_output": 65536,
+          "output_unit": "SIMD3 source additions",
+          "claim_kind": "exact_source_count"
+        },
+        {
+          "label": "SH9系数累加",
+          "inputs": {
+            "W": 512,
+            "H": 256
+          },
+          "formula_python": "(W//4)*(H//8)*9",
+          "expected_output": 36864,
+          "output_unit": "SIMD3 coefficient additions",
+          "claim_kind": "exact_source_count"
+        },
+        {
+          "label": "half编码",
+          "inputs": {
+            "W": 512,
+            "H": 256
+          },
+          "formula_python": "W*H*4",
+          "expected_output": 524288,
+          "output_unit": "half conversions",
+          "claim_kind": "exact_source_count"
+        },
+        {
+          "label": "mip逻辑texel",
+          "inputs": {
+            "W": 512,
+            "H": 256,
+            "levels": 10
+          },
+          "formula_python": "sum(max(1,W>>i)*max(1,H>>i) for i in range(levels))",
+          "expected_output": 174763,
+          "output_unit": "texels",
+          "claim_kind": "exact_source_count"
+        },
+        {
+          "label": "每probe高mip候选",
+          "inputs": {
+            "W": 512,
+            "H": 256,
+            "levels": 10,
+            "samples": 256
+          },
+          "formula_python": "(sum(max(1,W>>i)*max(1,H>>i) for i in range(levels))-W*H)*samples",
+          "expected_output": 11184896,
+          "output_unit": "GGX iterations",
+          "claim_kind": "conditional_exact_loop_count"
+        },
+        {
+          "label": "首次device LUT",
+          "inputs": {
+            "lut": 128,
+            "samples": 256
+          },
+          "formula_python": "lut**2*samples",
+          "expected_output": 4194304,
+          "output_unit": "GGX iterations",
+          "claim_kind": "conditional_exact_loop_count"
+        },
+        {
+          "label": "rgba16Float完整mip逻辑payload",
+          "inputs": {
+            "W": 512,
+            "H": 256,
+            "levels": 10
+          },
+          "formula_python": "sum(max(1,W>>i)*max(1,H>>i) for i in range(levels))*8",
+          "expected_output": 1398104,
+          "output_unit": "logical texture bytes",
+          "claim_kind": "exact_source_count"
+        }
+      ],
+      "counterevidence": "LRU完整appearance key不含ball/camera；installed/pending保护、串行queue再查cache。generation防过期发布不终止已开bake，不能称无界队列。prefilterAttempted一次、device LUT缓存。mip0直接sample，越界thread return；nl>0才fetch，11184896不是texture fetch数。SH注释under-a-frame非实测。",
+      "avoidance_and_correctness": "减少重复key/main副本、复用warmup；预制/异步需匹配布景材质灯光代次及回退。不要把冷资源改成逐帧重建。",
+      "runtime_gaps": "冷阶段时间/cache命中/GPUwait竞争/allocatedSize峰值；逻辑字节不是包体/堆。"
+    },
+    {
+      "id": "E01-07",
+      "title": "特写台呢：整scene准备与384²单次snapshot",
+      "original_findings": [
+        "PERF-D02-005"
+      ],
+      "source_anchors": [
+        {
+          "id": "figure",
+          "path": "CuePhys/Core/Scene/TableFigureRenderer.swift",
+          "sha256": "61c9e46564b102fa50784fccd2ecf4651ec594087a3cae73a4fa7b4a1815f7d7",
+          "ranges": [
+            {
+              "start": 17,
+              "end": 18,
+              "start_text": "@MainActor"
+            },
+            {
+              "start": 62,
+              "end": 74,
+              "start_text": "    static let cacheCapacity = 8"
+            },
+            {
+              "start": 85,
+              "end": 161,
+              "start_text": "                         aspect: CGFloat,"
+            }
+          ]
+        },
+        {
+          "id": "loupe",
+          "path": "CuePhys/Core/Components/BTAimCloseupHUD.swift",
+          "sha256": "6d28ef696a512469d8e9b1fb20c87493cb26861d89822c4dfb3baf73583be219",
+          "ranges": [
+            {
+              "start": 50,
+              "end": 52,
+              "start_text": "    static let defaultDiameter: CGFloat = 128"
+            },
+            {
+              "start": 296,
+              "end": 305,
+              "start_text": "            #endif"
+            }
+          ]
+        },
+        {
+          "id": "probe",
+          "path": "CuePhys/Core/Scene/RoomReflectionProbe.swift",
+          "sha256": "a5ecd4e133da185c2e2f45111d796ef304401ba7915cdc2899da5d6eddf1bcb4",
+          "ranges": [
+            {
+              "start": 20,
+              "end": 22,
+              "start_text": "    static let width = 512"
+            },
+            {
+              "start": 35,
+              "end": 51,
+              "start_text": "    private let prefilterLock = NSLock()"
+            },
+            {
+              "start": 90,
+              "end": 162,
+              "start_text": "    static func equirect(faces: [Face], width: Int = width, height: Int = height) -> [SIMD3<Float>] {"
+            },
+            {
+              "start": 182,
+              "end": 203,
+              "start_text": "    init?(linear: [SIMD3<Float>], width: Int = width, height: Int = height,"
+            },
+            {
+              "start": 291,
+              "end": 397,
+              "start_text": "    struct Inputs: Hashable {"
+            },
+            {
+              "start": 424,
+              "end": 488,
+              "start_text": "    static func prepareBake(scene: AngleTrainingScene, style: RoomStyle) -> BakeInput? {"
+            },
+            {
+              "start": 498,
+              "end": 544,
+              "start_text": "    private static func bake(input: BakeInput,"
+            },
+            {
+              "start": 557,
+              "end": 574,
+              "start_text": "    static func linearPixels(of image: UIImage, size: Int) -> [SIMD3<Float>]? {"
+            }
+          ]
+        }
+      ],
+      "trigger_and_frequency": "HUD enabled且task未取消，id随enabled/cloth/room改变；backdrop cache miss时@MainActor整scene setup/applycloth/hideballs再4X snapshot。",
+      "variables_and_units": {
+        "d": "128pt默认直径",
+        "s": "3pixel/pt",
+        "bpp": "紧密RGBA8示例4",
+        "entries": "8同尺寸图"
+      },
+      "work_complexity_thread": "384²=147456输出像素；冷成本=scene准备+可能子probe(06)+snapshot，子probe不重复计收益；命中取缓存LRU，非每次瞄准。",
+      "examples": [
+        {
+          "label": "默认分辨率",
+          "inputs": {
+            "d": 128,
+            "s": 3
+          },
+          "formula_python": "(d*s)**2",
+          "expected_output": 147456,
+          "output_unit": "output pixels",
+          "claim_kind": "exact_source_count"
+        },
+        {
+          "label": "AA4覆盖/存储槽非fragment数",
+          "inputs": {
+            "d": 128,
+            "s": 3
+          },
+          "formula_python": "(d*s)**2*4",
+          "expected_output": 589824,
+          "output_unit": "sample slots",
+          "claim_kind": "exact_source_count"
+        },
+        {
+          "label": "8张紧密RGBA8假设",
+          "inputs": {
+            "d": 128,
+            "s": 3,
+            "bpp": 4,
+            "entries": 8
+          },
+          "formula_python": "(d*s)**2*bpp*entries",
+          "expected_output": 4718592,
+          "output_unit": "hypothetical decoded bytes",
+          "claim_kind": "hypothetical_image_layout"
+        }
+      ],
+      "counterevidence": "key含orientation/量化aspect/closeup/尺寸/scale/recipe/cloth/room；8项及24MiB按真实bytesPerRow*height，超额不缓存。提前task、无常驻第二liveSCNView；取消仅前后检查，不能中断同步方法。",
+      "avoidance_and_correctness": "避免fabric swatch整scene或异步化须保证物理尺度、room lighting、cloth shader与资源线程边界。",
+      "runtime_gaps": "实际格式/bytesPerRow/setup子依赖/峰值/cache命中；AA4非fragment四倍。"
+    },
+    {
+      "id": "E01-08",
+      "title": "GPU按像素/pass/灯光与可达shader分支",
+      "original_findings": [
+        "PERF-D02-001",
+        "PERF-D02-003"
+      ],
+      "source_anchors": [
+        {
+          "id": "host",
+          "path": "CuePhys/Core/Scene/AngleSceneView.swift",
+          "sha256": "878e1bab35b8d3f12074ca70282a3b6f11e3bcd16d7199d3d557a82208214a5d",
+          "ranges": [
+            {
+              "start": 156,
+              "end": 184,
+              "start_text": "    static func requestedFPS(maximum: Int, selected: RenderFrameRate = .fps60, active: Bool, thermal: ProcessInfo.ThermalState, lowPower: Bool) -> Int {"
+            },
+            {
+              "start": 274,
+              "end": 280,
+              "start_text": "            context.coordinator.requestInteractiveFrames()"
+            },
+            {
+              "start": 469,
+              "end": 526,
+              "start_text": "        private func updateMergedOverlay(view: SCNView, rig: CameraRig, frame: CameraRig.TemporaryTopDownFrame) {"
+            },
+            {
+              "start": 706,
+              "end": 720,
+              "start_text": "        /// No renderer is retained: one immutable table image per hold/layout."
+            },
+            {
+              "start": 1265,
+              "end": 1327,
+              "start_text": "        private func updateFramePacing() {"
+            }
+          ]
+        },
+        {
+          "id": "lighting",
+          "path": "CuePhys/Core/Scene/MobileReferenceLighting.swift",
+          "sha256": "1eabe842ab0a1a0034d7c80e50dec9fb837734ef5e461a890792058ad53ee1ab",
+          "ranges": [
+            {
+              "start": 34,
+              "end": 44,
+              "start_text": "        var panelOffset: Double { panelDepth / 2 }"
+            },
+            {
+              "start": 142,
+              "end": 183,
+              "start_text": "    enum SamplingProfile {"
+            },
+            {
+              "start": 300,
+              "end": 307,
+              "start_text": "    static func applyClothBounce(_ color: ClothColor, to node: SCNNode) {"
+            },
+            {
+              "start": 413,
+              "end": 498,
+              "start_text": "    static func refreshClothLighting(in scene: AngleTrainingScene, ballCount: Int) {"
+            },
+            {
+              "start": 559,
+              "end": 645,
+              "start_text": "    /// avoids keeping one live branch predicate per ball across every light sample."
+            },
+            {
+              "start": 1090,
+              "end": 1121,
+              "start_text": "    float nv=max(0.001,dot(n,v));"
+            }
+          ]
+        },
+        {
+          "id": "field",
+          "path": "CuePhys/Core/Scene/StaticClothIrradiance.swift",
+          "sha256": "d5da3e35434c19cc25d6df544f911ccba2c852d0533ae11727c7aca5658913a3",
+          "ranges": [
+            {
+              "start": 11,
+              "end": 81,
+              "start_text": "    static let disableArgument = \"-rendering.noStaticClothField\""
+            },
+            {
+              "start": 84,
+              "end": 119,
+              "start_text": "    /// The original shader is retained by the caller if its known anchor drifts."
+            },
+            {
+              "start": 145,
+              "end": 199,
+              "start_text": "enum ClothShadowProgram {"
+            }
+          ]
+        },
+        {
+          "id": "ltc",
+          "path": "CuePhys/Core/Scene/ClothSpecularLTC.swift",
+          "sha256": "012e4f12ae804a8a17850a31a39e751f68f0c1dc1181623dfc1b85a7757e1ac4",
+          "ranges": [
+            {
+              "start": 82,
+              "end": 145,
+              "start_text": "    static func replacingSpecular(in source: String) -> String? {"
+            }
+          ]
+        },
+        {
+          "id": "scene",
+          "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+          "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+          "ranges": [
+            {
+              "start": 120,
+              "end": 159,
+              "start_text": "    /// Configure before setup; this does not attach any page's rules controller."
+            },
+            {
+              "start": 185,
+              "end": 196,
+              "start_text": "    @discardableResult"
+            },
+            {
+              "start": 269,
+              "end": 282,
+              "start_text": "    @Published private(set) var cueAccessSnapshot: CueStrikeAccess?"
+            },
+            {
+              "start": 1147,
+              "end": 1158,
+              "start_text": "        cameraRig?.twoViewTableSightlinesClear = { [weak self] eye, points in"
+            },
+            {
+              "start": 1403,
+              "end": 1427,
+              "start_text": "    private func refreshRoomReflectionProbe() {"
+            },
+            {
+              "start": 1597,
+              "end": 1710,
+              "start_text": "    /// One-shot render tree. Mesh caches are independent, materials stay shared; all node"
+            }
+          ]
+        }
+      ],
+      "trigger_and_frequency": "先核profile/safeSupport/C1/H9/LTC安装态；reference cloth near8×4/灯、far2×2/灯，灯2盏。preferredFPS是请求，不是输出。",
+      "variables_and_units": {
+        "wp": "viewport宽pt",
+        "hp": "高pt",
+        "s": "pixel/pt",
+        "r": "额外缩放假设，host未设置动态r",
+        "Fc": "独立给定cloth invocations",
+        "q": "near比例",
+        "L": "2灯",
+        "k": "near每灯mask popcount"
+      },
+      "work_complexity_thread": "P=wp*hp*s²*r²；sum_pass(Fc*cell/遮挡/BRDF+Fb*ballShader+其它材料)+raster/resolve/带宽。Fc不等于P；MSAA4不乘fragment次数。reference64或8cells/invocation；mask按popcount非固定16球。",
+      "examples": [
+        {
+          "label": "假设1024×768pt@2x",
+          "inputs": {
+            "wp": 1024,
+            "hp": 768,
+            "s": 2,
+            "r": 1
+          },
+          "formula_python": "wp*hp*s**2*r**2",
+          "expected_output": 3145728,
+          "output_unit": "viewport pixels",
+          "claim_kind": "hypothetical_scale"
+        },
+        {
+          "label": "同例AA4覆盖存储",
+          "inputs": {
+            "wp": 1024,
+            "hp": 768,
+            "s": 2,
+            "r": 1
+          },
+          "formula_python": "wp*hp*s**2*r**2*4",
+          "expected_output": 12582912,
+          "output_unit": "sample slots",
+          "claim_kind": "hypothetical_scale"
+        },
+        {
+          "label": "独立Fc100000/q10%/L2，不由像素推Fc",
+          "inputs": {
+            "Fc": 100000,
+            "q": 0.1,
+            "L": 2
+          },
+          "formula_python": "Fc*L*(q*32+(1-q)*4)",
+          "expected_output": 1360000,
+          "output_unit": "light-cell iterations",
+          "claim_kind": "hypothetical_reference_mix"
+        },
+        {
+          "label": "同reference例每灯mask2球",
+          "inputs": {
+            "Fc": 100000,
+            "q": 0.1,
+            "L": 2,
+            "k": 2
+          },
+          "formula_python": "Fc*q*L*32*k",
+          "expected_output": 1280000,
+          "output_unit": "shadow-ball visits",
+          "claim_kind": "hypothetical_reference_mix"
+        },
+        {
+          "label": "C1两份rgba32Float3D field",
+          "inputs": {},
+          "formula_python": "2*64*32*16*16",
+          "expected_output": 1048576,
+          "output_unit": "logical texture bytes",
+          "claim_kind": "exact_source_count"
+        }
+      ],
+      "counterevidence": "C1需32bit filter/hashes/program guard，仅替diffuse积分，shadow/specular loop仍在；eligible最多8个normal dot和2texture3d sample，越域回退。H9源SHA/per-lamp mask/constant buffer；LTC需H9源SHA及height .25–.50/down/distance/roughness等，可合灯polygon快路或保留visibility cell loop，不能64概括全程序。main link无window/idle暂停，动作手势相机content/tail gate；critical30、serious/lowpower60、严重退出30s<=60，非实测FPS。overlay非continuous。",
+      "avoidance_and_correctness": "先确认路径/像素占比再考虑pass冗余/宽相/field；分辨率AA光照近似有清晰度/阴影稳定边界。iPad/iPhone同场景仍须各自像素预算。",
+      "runtime_gaps": "drawable/pass/Fc/Fb/q/k/路径/overdraw/带宽；设备名不能推速度比，payload不等allocatedSize/IPA/heap。"
+    },
+    {
+      "id": "E01-09",
+      "title": "浮动训练条层级与祖先可见性扫描",
+      "original_findings": [
+        "PERF-D06-001"
+      ],
+      "source_anchors": [
+        {
+          "id": "floating",
+          "path": "CuePhys/Core/Components/BTFloatingIndicator.swift",
+          "sha256": "87ed8b4299afeda7234702de32dd1225df102b4e2ff053db6892c1531322f7ec",
+          "ranges": [
+            {
+              "start": 97,
+              "end": 106,
+              "start_text": "            .background {"
+            },
+            {
+              "start": 230,
+              "end": 309,
+              "start_text": "        private var displayLink: CADisplayLink?"
+            }
+          ]
+        }
+      ],
+      "trigger_and_frequency": "isPresented才装reader；window且includesTabBar才link preferred30/min15/max30；另layout/safeArea report。main async回读window递归navigation。",
+      "variables_and_units": {
+        "R": "report次数",
+        "N": "实际访问节点",
+        "H": "平均祖先检查"
+      },
+      "work_complexity_thread": "主线程O(R*N*H)，tab首次find O(N)后weak缓存；map数组/closure；字段等值保护只截断发布，前扫描仍做。",
+      "examples": [
+        {
+          "label": "假设600reports/N200/平均H8，非20秒实测",
+          "inputs": {
+            "R": 600,
+            "N": 200,
+            "H": 8
+          },
+          "formula_python": "R*N*H",
+          "expected_output": 960000,
+          "output_unit": "visibility conditions",
+          "claim_kind": "hypothetical_scale"
+        }
+      ],
+      "counterevidence": "weak target/closure、移窗先invalidate旧link、deinit清理；无window return。hidden剪枝/navBar命中停止，不用全树最大深度乘全部节点。未证background30Hz或泄漏。",
+      "avoidance_and_correctness": "可事件驱动加保底，但保留UIKit延迟TabBar恢复、键盘/交互返回/transient布局，不能仅SwiftUI onChange。",
+      "runtime_gaps": "R/N/H/async合并与当前pill显示；preferred30非必达。"
+    },
+    {
+      "id": "E01-10",
+      "title": "驻球watcher稳定扫描与批量释放分别计",
+      "original_findings": [
+        "PERF-D06-006"
+      ],
+      "source_anchors": [
+        {
+          "id": "rail",
+          "path": "CuePhys/Core/Scene/PocketRailInventory.swift",
+          "sha256": "18b6ccbdacaf636bd1f4bc9e5ea4b7d302c697a7d1c7ee8ae99d5a5e5ed0c380",
+          "ranges": [
+            {
+              "start": 375,
+              "end": 402,
+              "start_text": "    func commit(_ clone: SCNNode, source: SCNNode, ballName: String, pocketID: String, slot: Int, slots: [SIMD3<Double>]) {"
+            },
+            {
+              "start": 431,
+              "end": 451,
+              "start_text": "        watchTimer = nil"
+            },
+            {
+              "start": 458,
+              "end": 505,
+              "start_text": "    /// A board ball counts as \"on the table\" when it is attached, not hidden (itself or via an"
+            }
+          ]
+        },
+        {
+          "id": "drill",
+          "path": "CuePhys/Core/Scene/DrillSceneView.swift",
+          "sha256": "d3510b3b4a1e5dfb997bb491d6632befdb56588f40c93f8acab7118178bab2d8",
+          "ranges": [
+            {
+              "start": 296,
+              "end": 302,
+              "start_text": "    func suspendPlayback() {"
+            },
+            {
+              "start": 1041,
+              "end": 1048,
+              "start_text": "        }"
+            }
+          ]
+        },
+        {
+          "id": "scene",
+          "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+          "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+          "ranges": [
+            {
+              "start": 120,
+              "end": 159,
+              "start_text": "    /// Configure before setup; this does not attach any page's rules controller."
+            },
+            {
+              "start": 185,
+              "end": 196,
+              "start_text": "    @discardableResult"
+            },
+            {
+              "start": 269,
+              "end": 282,
+              "start_text": "    @Published private(set) var cueAccessSnapshot: CueStrikeAccess?"
+            },
+            {
+              "start": 1147,
+              "end": 1158,
+              "start_text": "        cameraRig?.twoViewTableSightlinesClear = { [weak self] eye, points in"
+            },
+            {
+              "start": 1403,
+              "end": 1427,
+              "start_text": "    private func refreshRoomReflectionProbe() {"
+            },
+            {
+              "start": 1597,
+              "end": 1710,
+              "start_text": "    /// One-shot render tree. Mesh caches are independent, materials stay shared; all node"
+            }
+          ]
+        }
+      ],
+      "trigger_and_frequency": "watchesBoard且resident启动单0.1s timer；activeID有值reconcile早退。scene.pause不停止Timer，但离屏仍需对象retained且有resident。",
+      "variables_and_units": {
+        "T": "tick数",
+        "R": "resident",
+        "H": "平均返台祖先检查",
+        "Q": "同袋按队列顺序恢复球数"
+      },
+      "work_complexity_thread": "main/递归锁；稳定O(T*R*H)+Array(joined)；release queue search/remove、ownedClones.filter和rollForward，批量可O(R²)，非稳态必做。",
+      "examples": [
+        {
+          "label": "假设600tick/10球/H3",
+          "inputs": {
+            "T": 600,
+            "R": 10,
+            "H": 3
+          },
+          "formula_python": "T*R*H",
+          "expected_output": 18000,
+          "output_unit": "hidden checks",
+          "claim_kind": "hypothetical_scale"
+        },
+        {
+          "label": "独立一次同袋10球按队列全部恢复",
+          "inputs": {
+            "Q": 10
+          },
+          "formula_python": "Q*(Q-1)//2",
+          "expected_output": 45,
+          "output_unit": "rollForward visits",
+          "claim_kind": "conditional_batch_order"
+        }
+      ],
+      "counterevidence": "单timer/watchesBoard/非空保护；clear/deinit/empty tick停止，activeID早退。parent/opacity guard可零祖先。未证普通离页retained或实际background10Hz。注释costs-nothing非测量。",
+      "avoidance_and_correctness": "若证实retained离屏可生命周期暂停/恢复reconcile；批量压缩需保留FIFO/slots/淡出/返台。",
+      "runtime_gaps": "R/retention/T/祖先深度/释放顺序，非昨日根因证明。"
+    },
+    {
+      "id": "E01-11",
+      "title": "P01录制有界，不能推无限增长",
+      "original_findings": [
+        "PERF-D01-003"
+      ],
+      "source_anchors": [
+        {
+          "id": "rig",
+          "path": "CuePhys/Core/Scene/CameraRig.swift",
+          "sha256": "6a58239bc1eb291bfbda426dad89fc3759638271ca1804e589708af1d0b7fa9d",
+          "ranges": [
+            {
+              "start": 55,
+              "end": 92,
+              "start_text": "    private func prepareP01(cue: SCNVector3, aim: SCNVector3) {"
+            },
+            {
+              "start": 94,
+              "end": 111,
+              "start_text": "    @discardableResult"
+            },
+            {
+              "start": 138,
+              "end": 163,
+              "start_text": "    private func applyP01Pose() {"
+            },
+            {
+              "start": 245,
+              "end": 271,
+              "start_text": "        cameraPolicy = policy"
+            },
+            {
+              "start": 1477,
+              "end": 1488,
+              "start_text": "    private func commitP01Target(_ shot: P01CameraMotion.Shot, preserving preservesVisiblePose: Bool,"
+            },
+            {
+              "start": 1933,
+              "end": 1938,
+              "start_text": "            guard p01Camera?.restore(snapshot, requireSameContext: false) == true else { return }"
+            },
+            {
+              "start": 1999,
+              "end": 2006,
+              "start_text": "        if usesP01Camera {"
+            },
+            {
+              "start": 2892,
+              "end": 2908,
+              "start_text": "    func update(deltaTime: Float) {"
+            }
+          ]
+        },
+        {
+          "id": "motion",
+          "path": "CuePhys/Core/Scene/P01CameraMotion.swift",
+          "sha256": "6745cbfaea93086a5382715ec7ebac7d42abd50299fca5aff81e20ebc6d50041",
+          "ranges": [
+            {
+              "start": 313,
+              "end": 317,
+              "start_text": "    static func observationSightlineTargets(shot: Shot, radius: Float) -> [SIMD3<Float>] {"
+            },
+            {
+              "start": 347,
+              "end": 425,
+              "start_text": "    private static func boundedFirstPersonDolly(state: State, shot: Shot, layout: Layout,"
+            },
+            {
+              "start": 486,
+              "end": 529,
+              "start_text": "    /// Fit the full heading envelope once for this H/scale/layout, never once per orbit frame."
+            },
+            {
+              "start": 740,
+              "end": 817,
+              "start_text": "        guard delta.x.isFinite && delta.y.isFinite else { return }"
+            },
+            {
+              "start": 883,
+              "end": 933,
+              "start_text": "                                 clear: ((SIMD3<Float>, [SIMD3<Float>]) -> Bool)? = nil, targetOverride: Pose? = nil,"
+            },
+            {
+              "start": 998,
+              "end": 1055,
+              "start_text": "    /// Independent channels preserve the accepted orbit speed. In particular,"
+            },
+            {
+              "start": 1058,
+              "end": 1082,
+              "start_text": "    mutating func advance(to now: Double, clear: ((SIMD3<Float>, [SIMD3<Float>]) -> Bool)? = nil) {"
+            }
+          ]
+        }
+      ],
+      "trigger_and_frequency": "P01创建recording，送入P01的input（包括姿态拒绝）及成功view/target/restore追加；满4096下次滚动。camera.update此前pending且samples<8192才append pose。",
+      "variables_and_units": {
+        "updates": "单recording pending更新",
+        "remaining": "剩余sample容量",
+        "I": "从空开始recorded input总数"
+      },
+      "work_complexity_thread": "同步append/偶尔Recording替换；Array摊销不默认每次深copy。只有JSON导出p01ReplayData仅DEBUG，容器与append并非仅DEBUG。",
+      "examples": [
+        {
+          "label": "独立单recording10000pending更新",
+          "inputs": {
+            "updates": 10000,
+            "remaining": 8192
+          },
+          "formula_python": "min(updates,remaining)",
+          "expected_output": 8192,
+          "output_unit": "pose appends",
+          "claim_kind": "hypothetical_scale"
+        },
+        {
+          "label": "独立10000条recorded输入",
+          "inputs": {
+            "I": 10000
+          },
+          "formula_python": "(I-1)//4096 if I>0 else 0",
+          "expected_output": 2,
+          "output_unit": "recording rollovers",
+          "claim_kind": "hypothetical_scale"
+        },
+        {
+          "label": "同输入例当前记录数",
+          "inputs": {
+            "I": 10000
+          },
+          "formula_python": "((I-1)%4096)+1 if I>0 else 0",
+          "expected_output": 1808,
+          "output_unit": "current retained inputs",
+          "claim_kind": "hypothetical_scale"
+        }
+      ],
+      "counterevidence": "已核所有append入口prepareP01Recording；samples满停，无pending不采样。滚动清旧samples，两例不能混为同窗口永久累积。applyP01Pose transform/lens完整等值保护。",
+      "avoidance_and_correctness": "评估Release诊断必要性，未经授权不删恢复/复现，保留滚动初始快照与输入一致性。",
+      "runtime_gaps": "Input/Pose/Snapshot/Array真实retained bytes/CoW/epoch频率；不按字段估heap。"
+    }
+  ],
+  "source_catalog": {
+    "hold": {
+      "path": "CuePhys/Core/Components/BTHoldRepeatButton.swift",
+      "sha256": "9594dc0ba138c1b9ac497f445f95a5a8d2355e86914cd72357589aa6869c16e2",
+      "ranges": [
+        {
+          "start": 31,
+          "end": 70,
+          "start_text": "                DragGesture(minimumDistance: 0)"
+        }
+      ]
+    },
+    "spin": {
+      "path": "CuePhys/Core/Components/BTSpinPad.swift",
+      "sha256": "dbd7a344384536409c2f98757a5a847b30dbb42a73159638e519e16e114f2dfe",
+      "ranges": [
+        {
+          "start": 64,
+          "end": 94,
+          "start_text": "                if !isReadOnly, let access = strikeAccess {"
+        },
+        {
+          "start": 132,
+          "end": 140,
+          "start_text": "            .onChange(of:strikeAccess?.geometryKey,initial:true) { _,_ in"
+        },
+        {
+          "start": 526,
+          "end": 553,
+          "start_text": "    private func commitSpin(_ x: Double, _ y: Double) {"
+        },
+        {
+          "start": 633,
+          "end": 640,
+          "start_text": "            let width = SpinPadRailAnchor.panelWidth(polygon: polygon, stageSize: geo.size)"
+        }
+      ]
+    },
+    "access": {
+      "path": "CuePhys/Core/Scene/CueStick.swift",
+      "sha256": "eea453654784613c71f94978c99a6ba74351dba2f95f8984b9f2d272de99cff7",
+      "ranges": [
+        {
+          "start": 181,
+          "end": 220,
+          "start_text": "    /// The upper radial hull contains every triangle (norm is convex), including"
+        },
+        {
+          "start": 637,
+          "end": 674,
+          "start_text": "/// A finite radial slice. Capsule endpoints conservatively enclose its flat caps."
+        },
+        {
+          "start": 700,
+          "end": 765,
+          "start_text": "    func isAvailable(spinX: Double, spinY: Double) -> Bool {"
+        },
+        {
+          "start": 816,
+          "end": 850,
+          "start_text": "    func constrained(spinX: Double, spinY: Double, allowSideAdjustment: Bool = true) -> (x: Double, y: Double)? {"
+        }
+      ]
+    },
+    "forward": {
+      "path": "CuePhys/Core/Scene/CueClearance.swift",
+      "sha256": "e7bd4810719150e6c744a6fb5039239b73f04166283acbf03cb9edd0bb60640e",
+      "ranges": [
+        {
+          "start": 176,
+          "end": 209,
+          "start_text": "    static func forwardSurfaceGap("
+        }
+      ]
+    },
+    "stroke": {
+      "path": "CuePhys/Core/Scene/CueStroke.swift",
+      "sha256": "d17fb094954e21e6680a9d54f6d8f64a3f42120465f81e258ddc62cd5e1c543a",
+      "ranges": [
+        {
+          "start": 64,
+          "end": 86,
+          "start_text": "    static func clampedFollowThroughPull("
+        }
+      ]
+    },
+    "motion": {
+      "path": "CuePhys/Core/Scene/P01CameraMotion.swift",
+      "sha256": "6745cbfaea93086a5382715ec7ebac7d42abd50299fca5aff81e20ebc6d50041",
+      "ranges": [
+        {
+          "start": 313,
+          "end": 317,
+          "start_text": "    static func observationSightlineTargets(shot: Shot, radius: Float) -> [SIMD3<Float>] {"
+        },
+        {
+          "start": 347,
+          "end": 425,
+          "start_text": "    private static func boundedFirstPersonDolly(state: State, shot: Shot, layout: Layout,"
+        },
+        {
+          "start": 486,
+          "end": 529,
+          "start_text": "    /// Fit the full heading envelope once for this H/scale/layout, never once per orbit frame."
+        },
+        {
+          "start": 740,
+          "end": 817,
+          "start_text": "        guard delta.x.isFinite && delta.y.isFinite else { return }"
+        },
+        {
+          "start": 883,
+          "end": 933,
+          "start_text": "                                 clear: ((SIMD3<Float>, [SIMD3<Float>]) -> Bool)? = nil, targetOverride: Pose? = nil,"
+        },
+        {
+          "start": 998,
+          "end": 1055,
+          "start_text": "    /// Independent channels preserve the accepted orbit speed. In particular,"
+        },
+        {
+          "start": 1058,
+          "end": 1082,
+          "start_text": "    mutating func advance(to now: Double, clear: ((SIMD3<Float>, [SIMD3<Float>]) -> Bool)? = nil) {"
+        }
+      ]
+    },
+    "rig": {
+      "path": "CuePhys/Core/Scene/CameraRig.swift",
+      "sha256": "6a58239bc1eb291bfbda426dad89fc3759638271ca1804e589708af1d0b7fa9d",
+      "ranges": [
+        {
+          "start": 55,
+          "end": 92,
+          "start_text": "    private func prepareP01(cue: SCNVector3, aim: SCNVector3) {"
+        },
+        {
+          "start": 94,
+          "end": 111,
+          "start_text": "    @discardableResult"
+        },
+        {
+          "start": 138,
+          "end": 163,
+          "start_text": "    private func applyP01Pose() {"
+        },
+        {
+          "start": 245,
+          "end": 271,
+          "start_text": "        cameraPolicy = policy"
+        },
+        {
+          "start": 1477,
+          "end": 1488,
+          "start_text": "    private func commitP01Target(_ shot: P01CameraMotion.Shot, preserving preservesVisiblePose: Bool,"
+        },
+        {
+          "start": 1933,
+          "end": 1938,
+          "start_text": "            guard p01Camera?.restore(snapshot, requireSameContext: false) == true else { return }"
+        },
+        {
+          "start": 1999,
+          "end": 2006,
+          "start_text": "        if usesP01Camera {"
+        },
+        {
+          "start": 2892,
+          "end": 2908,
+          "start_text": "    func update(deltaTime: Float) {"
+        }
+      ]
+    },
+    "scene": {
+      "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+      "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+      "ranges": [
+        {
+          "start": 120,
+          "end": 159,
+          "start_text": "    /// Configure before setup; this does not attach any page's rules controller."
+        },
+        {
+          "start": 185,
+          "end": 196,
+          "start_text": "    @discardableResult"
+        },
+        {
+          "start": 269,
+          "end": 282,
+          "start_text": "    @Published private(set) var cueAccessSnapshot: CueStrikeAccess?"
+        },
+        {
+          "start": 1147,
+          "end": 1158,
+          "start_text": "        cameraRig?.twoViewTableSightlinesClear = { [weak self] eye, points in"
+        },
+        {
+          "start": 1403,
+          "end": 1427,
+          "start_text": "    private func refreshRoomReflectionProbe() {"
+        },
+        {
+          "start": 1597,
+          "end": 1710,
+          "start_text": "    /// One-shot render tree. Mesh caches are independent, materials stay shared; all node"
+        }
+      ]
+    },
+    "host": {
+      "path": "CuePhys/Core/Scene/AngleSceneView.swift",
+      "sha256": "878e1bab35b8d3f12074ca70282a3b6f11e3bcd16d7199d3d557a82208214a5d",
+      "ranges": [
+        {
+          "start": 156,
+          "end": 184,
+          "start_text": "    static func requestedFPS(maximum: Int, selected: RenderFrameRate = .fps60, active: Bool, thermal: ProcessInfo.ThermalState, lowPower: Bool) -> Int {"
+        },
+        {
+          "start": 274,
+          "end": 280,
+          "start_text": "            context.coordinator.requestInteractiveFrames()"
+        },
+        {
+          "start": 469,
+          "end": 526,
+          "start_text": "        private func updateMergedOverlay(view: SCNView, rig: CameraRig, frame: CameraRig.TemporaryTopDownFrame) {"
+        },
+        {
+          "start": 706,
+          "end": 720,
+          "start_text": "        /// No renderer is retained: one immutable table image per hold/layout."
+        },
+        {
+          "start": 1265,
+          "end": 1327,
+          "start_text": "        private func updateFramePacing() {"
+        }
+      ]
+    },
+    "cloth": {
+      "path": "CuePhys/Core/Scene/ClothAppearance.swift",
+      "sha256": "864c7bb78d8c337bb16a3324d50aa3f1a1dded49a80e9221e9305fd624186d59",
+      "ranges": [
+        {
+          "start": 70,
+          "end": 84,
+          "start_text": "    @discardableResult"
+        }
+      ]
+    },
+    "lighting": {
+      "path": "CuePhys/Core/Scene/MobileReferenceLighting.swift",
+      "sha256": "1eabe842ab0a1a0034d7c80e50dec9fb837734ef5e461a890792058ad53ee1ab",
+      "ranges": [
+        {
+          "start": 34,
+          "end": 44,
+          "start_text": "        var panelOffset: Double { panelDepth / 2 }"
+        },
+        {
+          "start": 142,
+          "end": 183,
+          "start_text": "    enum SamplingProfile {"
+        },
+        {
+          "start": 300,
+          "end": 307,
+          "start_text": "    static func applyClothBounce(_ color: ClothColor, to node: SCNNode) {"
+        },
+        {
+          "start": 413,
+          "end": 498,
+          "start_text": "    static func refreshClothLighting(in scene: AngleTrainingScene, ballCount: Int) {"
+        },
+        {
+          "start": 559,
+          "end": 645,
+          "start_text": "    /// avoids keeping one live branch predicate per ball across every light sample."
+        },
+        {
+          "start": 1090,
+          "end": 1121,
+          "start_text": "    float nv=max(0.001,dot(n,v));"
+        }
+      ]
+    },
+    "field": {
+      "path": "CuePhys/Core/Scene/StaticClothIrradiance.swift",
+      "sha256": "d5da3e35434c19cc25d6df544f911ccba2c852d0533ae11727c7aca5658913a3",
+      "ranges": [
+        {
+          "start": 11,
+          "end": 81,
+          "start_text": "    static let disableArgument = \"-rendering.noStaticClothField\""
+        },
+        {
+          "start": 84,
+          "end": 119,
+          "start_text": "    /// The original shader is retained by the caller if its known anchor drifts."
+        },
+        {
+          "start": 145,
+          "end": 199,
+          "start_text": "enum ClothShadowProgram {"
+        }
+      ]
+    },
+    "ltc": {
+      "path": "CuePhys/Core/Scene/ClothSpecularLTC.swift",
+      "sha256": "012e4f12ae804a8a17850a31a39e751f68f0c1dc1181623dfc1b85a7757e1ac4",
+      "ranges": [
+        {
+          "start": 82,
+          "end": 145,
+          "start_text": "    static func replacingSpecular(in source: String) -> String? {"
+        }
+      ]
+    },
+    "probe": {
+      "path": "CuePhys/Core/Scene/RoomReflectionProbe.swift",
+      "sha256": "a5ecd4e133da185c2e2f45111d796ef304401ba7915cdc2899da5d6eddf1bcb4",
+      "ranges": [
+        {
+          "start": 20,
+          "end": 22,
+          "start_text": "    static let width = 512"
+        },
+        {
+          "start": 35,
+          "end": 51,
+          "start_text": "    private let prefilterLock = NSLock()"
+        },
+        {
+          "start": 90,
+          "end": 162,
+          "start_text": "    static func equirect(faces: [Face], width: Int = width, height: Int = height) -> [SIMD3<Float>] {"
+        },
+        {
+          "start": 182,
+          "end": 203,
+          "start_text": "    init?(linear: [SIMD3<Float>], width: Int = width, height: Int = height,"
+        },
+        {
+          "start": 291,
+          "end": 397,
+          "start_text": "    struct Inputs: Hashable {"
+        },
+        {
+          "start": 424,
+          "end": 488,
+          "start_text": "    static func prepareBake(scene: AngleTrainingScene, style: RoomStyle) -> BakeInput? {"
+        },
+        {
+          "start": 498,
+          "end": 544,
+          "start_text": "    private static func bake(input: BakeInput,"
+        },
+        {
+          "start": 557,
+          "end": 574,
+          "start_text": "    static func linearPixels(of image: UIImage, size: Int) -> [SIMD3<Float>]? {"
+        }
+      ]
+    },
+    "prefilter": {
+      "path": "CuePhys/Core/Scene/PrefilteredReflection.swift",
+      "sha256": "84aea4aa5284cc684cdc7aed506844552ee07e4d01fbdffac999ce634bba9cda",
+      "ranges": [
+        {
+          "start": 25,
+          "end": 51,
+          "start_text": "    private static let lock = NSLock()"
+        },
+        {
+          "start": 56,
+          "end": 83,
+          "start_text": "    init(source: MTLTexture) throws {"
+        },
+        {
+          "start": 108,
+          "end": 145,
+          "start_text": "    kernel void prefilterRoom(texture2d<float> source [[texture(0)]], texture2d<half,access::write> output [[texture(1)]],"
+        }
+      ]
+    },
+    "figure": {
+      "path": "CuePhys/Core/Scene/TableFigureRenderer.swift",
+      "sha256": "61c9e46564b102fa50784fccd2ecf4651ec594087a3cae73a4fa7b4a1815f7d7",
+      "ranges": [
+        {
+          "start": 17,
+          "end": 18,
+          "start_text": "@MainActor"
+        },
+        {
+          "start": 62,
+          "end": 74,
+          "start_text": "    static let cacheCapacity = 8"
+        },
+        {
+          "start": 85,
+          "end": 161,
+          "start_text": "                         aspect: CGFloat,"
+        }
+      ]
+    },
+    "loupe": {
+      "path": "CuePhys/Core/Components/BTAimCloseupHUD.swift",
+      "sha256": "6d28ef696a512469d8e9b1fb20c87493cb26861d89822c4dfb3baf73583be219",
+      "ranges": [
+        {
+          "start": 50,
+          "end": 52,
+          "start_text": "    static let defaultDiameter: CGFloat = 128"
+        },
+        {
+          "start": 296,
+          "end": 305,
+          "start_text": "            #endif"
+        }
+      ]
+    },
+    "daily": {
+      "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+      "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+      "ranges": [
+        {
+          "start": 227,
+          "end": 229,
+          "start_text": "    private var playerCameraPolicy: ShotCameraPolicy {"
+        },
+        {
+          "start": 593,
+          "end": 613,
+          "start_text": "            if isDailyClearance, Daily3DRenderDiagnostics.isEnabled, daily3DDiagnostics == nil {"
+        },
+        {
+          "start": 2040,
+          "end": 2048,
+          "start_text": "                                let playingRect = dailySpinPadRect(in: stage.size)"
+        }
+      ]
+    },
+    "vm": {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+      "ranges": [
+        {
+          "start": 636,
+          "end": 645,
+          "start_text": "    func updateSpin(x: Double, y: Double) {"
+        },
+        {
+          "start": 4728,
+          "end": 4775,
+          "start_text": "    func submit(compute: @escaping () -> Result, receive: @escaping (Result, Bool) -> Void) {"
+        }
+      ]
+    },
+    "floating": {
+      "path": "CuePhys/Core/Components/BTFloatingIndicator.swift",
+      "sha256": "87ed8b4299afeda7234702de32dd1225df102b4e2ff053db6892c1531322f7ec",
+      "ranges": [
+        {
+          "start": 97,
+          "end": 106,
+          "start_text": "            .background {"
+        },
+        {
+          "start": 230,
+          "end": 309,
+          "start_text": "        private var displayLink: CADisplayLink?"
+        }
+      ]
+    },
+    "rail": {
+      "path": "CuePhys/Core/Scene/PocketRailInventory.swift",
+      "sha256": "18b6ccbdacaf636bd1f4bc9e5ea4b7d302c697a7d1c7ee8ae99d5a5e5ed0c380",
+      "ranges": [
+        {
+          "start": 375,
+          "end": 402,
+          "start_text": "    func commit(_ clone: SCNNode, source: SCNNode, ballName: String, pocketID: String, slot: Int, slots: [SIMD3<Double>]) {"
+        },
+        {
+          "start": 431,
+          "end": 451,
+          "start_text": "        watchTimer = nil"
+        },
+        {
+          "start": 458,
+          "end": 505,
+          "start_text": "    /// A board ball counts as \"on the table\" when it is attached, not hidden (itself or via an"
+        }
+      ]
+    },
+    "drill": {
+      "path": "CuePhys/Core/Scene/DrillSceneView.swift",
+      "sha256": "d3510b3b4a1e5dfb997bb491d6632befdb56588f40c93f8acab7118178bab2d8",
+      "ranges": [
+        {
+          "start": 296,
+          "end": 302,
+          "start_text": "    func suspendPlayback() {"
+        },
+        {
+          "start": 1041,
+          "end": 1048,
+          "start_text": "        }"
+        }
+      ]
+    }
+  },
+  "validation": {
+    "source_files_compared_to_git_blob": 22,
+    "formula_examples_checked": 35,
+    "checks": [
+      {
+        "model": "E01-01",
+        "example": 0,
+        "actual": 184,
+        "expected": 184
+      },
+      {
+        "model": "E01-02",
+        "example": 0,
+        "actual": 72,
+        "expected": 72
+      },
+      {
+        "model": "E01-02",
+        "example": 1,
+        "actual": 44,
+        "expected": 44
+      },
+      {
+        "model": "E01-02",
+        "example": 2,
+        "actual": 22,
+        "expected": 22
+      },
+      {
+        "model": "E01-02",
+        "example": 3,
+        "actual": 8640,
+        "expected": 8640
+      },
+      {
+        "model": "E01-02",
+        "example": 4,
+        "actual": 192,
+        "expected": 192
+      },
+      {
+        "model": "E01-03",
+        "example": 0,
+        "actual": 812,
+        "expected": 812
+      },
+      {
+        "model": "E01-03",
+        "example": 1,
+        "actual": 112128,
+        "expected": 112128
+      },
+      {
+        "model": "E01-03",
+        "example": 2,
+        "actual": 168192,
+        "expected": 168192
+      },
+      {
+        "model": "E01-04",
+        "example": 0,
+        "actual": 1920,
+        "expected": 1920
+      },
+      {
+        "model": "E01-05",
+        "example": 0,
+        "actual": 30500,
+        "expected": 30500
+      },
+      {
+        "model": "E01-05",
+        "example": 1,
+        "actual": 12200,
+        "expected": 12200
+      },
+      {
+        "model": "E01-06",
+        "example": 0,
+        "actual": 114688,
+        "expected": 114688
+      },
+      {
+        "model": "E01-06",
+        "example": 1,
+        "actual": 786432,
+        "expected": 786432
+      },
+      {
+        "model": "E01-06",
+        "example": 2,
+        "actual": 65536,
+        "expected": 65536
+      },
+      {
+        "model": "E01-06",
+        "example": 3,
+        "actual": 36864,
+        "expected": 36864
+      },
+      {
+        "model": "E01-06",
+        "example": 4,
+        "actual": 524288,
+        "expected": 524288
+      },
+      {
+        "model": "E01-06",
+        "example": 5,
+        "actual": 174763,
+        "expected": 174763
+      },
+      {
+        "model": "E01-06",
+        "example": 6,
+        "actual": 11184896,
+        "expected": 11184896
+      },
+      {
+        "model": "E01-06",
+        "example": 7,
+        "actual": 4194304,
+        "expected": 4194304
+      },
+      {
+        "model": "E01-06",
+        "example": 8,
+        "actual": 1398104,
+        "expected": 1398104
+      },
+      {
+        "model": "E01-07",
+        "example": 0,
+        "actual": 147456,
+        "expected": 147456
+      },
+      {
+        "model": "E01-07",
+        "example": 1,
+        "actual": 589824,
+        "expected": 589824
+      },
+      {
+        "model": "E01-07",
+        "example": 2,
+        "actual": 4718592,
+        "expected": 4718592
+      },
+      {
+        "model": "E01-08",
+        "example": 0,
+        "actual": 3145728,
+        "expected": 3145728
+      },
+      {
+        "model": "E01-08",
+        "example": 1,
+        "actual": 12582912,
+        "expected": 12582912
+      },
+      {
+        "model": "E01-08",
+        "example": 2,
+        "actual": 1360000.0000000002,
+        "expected": 1360000
+      },
+      {
+        "model": "E01-08",
+        "example": 3,
+        "actual": 1280000.0,
+        "expected": 1280000
+      },
+      {
+        "model": "E01-08",
+        "example": 4,
+        "actual": 1048576,
+        "expected": 1048576
+      },
+      {
+        "model": "E01-09",
+        "example": 0,
+        "actual": 960000,
+        "expected": 960000
+      },
+      {
+        "model": "E01-10",
+        "example": 0,
+        "actual": 18000,
+        "expected": 18000
+      },
+      {
+        "model": "E01-10",
+        "example": 1,
+        "actual": 45,
+        "expected": 45
+      },
+      {
+        "model": "E01-11",
+        "example": 0,
+        "actual": 8192,
+        "expected": 8192
+      },
+      {
+        "model": "E01-11",
+        "example": 1,
+        "actual": 2,
+        "expected": 2
+      },
+      {
+        "model": "E01-11",
+        "example": 2,
+        "actual": 1808,
+        "expected": 1808
+      }
+    ],
+    "comparison": "math.isclose rel_tol=1e-12 abs_tol=1e-9 accommodates IEEE rounding",
+    "runtime_measurements": 0
+  }
+}

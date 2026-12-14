@@ -1,0 +1,61 @@
+{
+  "archive": {
+    "run": "32d7feb66fe0440f83a80b69aeb91c5c",
+    "sha256": {
+      "input.json": "407b34aee928264376c4ffdfc254c72fa571ac5819813082cc55dd5d30277d7d",
+      "main.swift": "db72a2cbe23b29955949f2bba183a847e26b2338d967717a810e80f113c7b0d7",
+      "raw.json": "25c2eb7c844eb8d0898bf81bf55881421629750bf5ddb1b4d256c19b997d7231",
+      "score.json": "fc2d16b352fbda18040d948c045b6e8e67c47a67b642f7ee77dcf960c6175c4a"
+    },
+    "counts": {
+      "avoided": 58593,
+      "boundaryHits": 5530,
+      "calls": 65536,
+      "checked": 123136,
+      "hits": 9702
+    },
+    "functionMedianPct": 77.21350339150226
+  },
+  "source": {
+    "base": "c9a35029451b7648a63532272dfed29173fceeea",
+    "baseDetector": "3cc684c24121c775dc93bbb12b3402f96c9535b1658e777bcc3abc82fc5876aa",
+    "liveDetector": "1c74f104f71adaadb23381f25a7289cabd6f9285e5e739631da477a72b2cc9b5",
+    "solver": "f2adc4bf3e6e98f7f2532076b877b2ce4230bdba3a329affcfe9ed7820d81cf2",
+    "guard": "5c03ed6124d76b6249b288a41d0bd549532fc3428b210b5f15f323a20e0beef6",
+    "ball": "4df56f1f3076bde344577bc6758781700b780cb0d1593155479395321b2bf2b3",
+    "helpers": "04bd6797613b3cb2f0ca44f5f4fd2f020b5feec7bb4d5bce99673e45b8088384",
+    "liveSectionsEqualArchive": true,
+    "references": {
+      "EventDrivenEngine.swift": "a00e5bd8f0dfc5223d2a6589e6ddc20747b5b6fa72f746e6d541947a70a02ef9",
+      "EngineNumerics.swift": "d466720c8e6350d30775052aa6df93f0edc6fec23d5a54ed07c47d1c885f7495",
+      "EventCache.swift": "874d2cd5aaf16dc3c9092aa51ef21b4d90a236d618a6b5086d76c2e343c71fc7",
+      "BTPhysicsConstants.swift": "5815b68e578ff2c8e3c4de1fd3156f0ce6bc821510c3c5089429b3788ae67cdb",
+      "AnalyticAimModel.swift": "67c4bf060da19ab11e160247e9dec25e70a19e27fdbb15ddf8aa1bbf21602467",
+      "KickPracticeRecord.swift": "0eabd2fb19e19fd10c4db851e588d079650afa2a75b907850d9022f3078b22cd",
+      "positive.md": "21cfb2ff4d26b1d5981d184b691db5099b717b4f007088561e13709bfbcca526",
+      "positivebench.swift.in": "2a23e4b51b7d1b10644f856c7c7b52984f43f9308f577e028080ea3b5cab2861"
+    }
+  },
+  "constants": {
+    "Smax": 17043521000001,
+    "padMaxBound": 1721.395621000101,
+    "controlErrorOverST": 1.1368683772161603e-13,
+    "slackOverST": 9.888631316227838e-11,
+    "forcedRatioLowerApprox": 0.00010999999999999958,
+    "oldCutoff": 0.0001
+  },
+  "nearMiss": {
+    "minP": 0.0005035400390625,
+    "x": 1.5,
+    "scale": 13.5,
+    "residualRatio": 3.729926215277778e-05,
+    "endpointQ": -0.003566519050392151
+  },
+  "separateFallback": {
+    "minControl": 0.00752864669926999,
+    "gaps18and19": [
+      0.0003748315625,
+      -0.000872332734375
+    ]
+  }
+}

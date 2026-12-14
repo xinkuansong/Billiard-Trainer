@@ -1,0 +1,153 @@
+{
+ "arm": "control",
+ "pid": 1909,
+ "sha": "5f79e5f0228c5ab9adbe34839e5544a96d505c9fe85a5c3f481ff611702c00b5",
+ "appSha": "cc2b4b844c5a71b31a4977e63adf0490eb65631b6a1a9db86a899e627db89e3c",
+ "accessSha": "f0f3df86035fd3e02599e0aa51976e8db565b3e936ef2eb169f6fe55c46fd5a7",
+ "frames": [
+  {
+   "seq": 92,
+   "issue": 3.347083,
+   "eye": [
+    1
+   ],
+   "on": null,
+   "draw": "0x3a2822cd",
+   "write": 21.259166,
+   "surface": 492,
+   "nextWrite": 104.517791,
+   "reads": [
+    {
+     "t": 38.78025,
+     "pairKey": [
+      72,
+      "0x116025",
+      992517588,
+      992517587
+     ],
+     "root": 1,
+     "uiWrite": 33.935541,
+     "uiSurface": 487
+    },
+    {
+     "t": 42.431626,
+     "pairKey": [
+      72,
+      "0x11605a",
+      992517733,
+      992517732
+     ],
+     "root": 1,
+     "uiWrite": 33.935541,
+     "uiSurface": 487
+    }
+   ],
+   "firstRead": 38.78025
+  },
+  {
+   "seq": 93,
+   "issue": 22.121833,
+   "eye": [
+    2
+   ],
+   "on": null,
+   "draw": "0x3a2822d3",
+   "write": 23.76,
+   "surface": 490,
+   "nextWrite": 120.220667,
+   "reads": [
+    {
+     "t": 89.766666,
+     "pairKey": [
+      72,
+      "0x116090",
+      992517908,
+      992517907
+     ],
+     "root": 2,
+     "uiWrite": 50.908,
+     "uiSurface": 484
+    },
+    {
+     "t": 93.550876,
+     "pairKey": [
+      72,
+      "0x1160c5",
+      992518053,
+      992518052
+     ],
+     "root": 2,
+     "uiWrite": 50.908,
+     "uiSurface": 484
+    }
+   ],
+   "firstRead": 89.766666
+  },
+  {
+   "seq": 94,
+   "issue": 42.375125,
+   "eye": [
+    4
+   ],
+   "on": 118.936625,
+   "draw": "0x3a2822e4",
+   "write": 89.219667,
+   "surface": 491,
+   "nextWrite": 137.992834,
+   "reads": [
+    {
+     "t": 105.821458,
+     "pairKey": [
+      72,
+      "0x1160fb",
+      992518215,
+      992518214
+     ],
+     "root": 3,
+     "uiWrite": 87.882417,
+     "uiSurface": 481
+    }
+   ],
+   "firstRead": 105.821458
+  },
+  {
+   "seq": 95,
+   "issue": 58.592333,
+   "eye": [
+    5
+   ],
+   "on": 152.2675,
+   "draw": "0x3a2822ed",
+   "write": 104.517791,
+   "surface": 492,
+   "nextWrite": 155.040958,
+   "reads": [
+    {
+     "t": 122.257,
+     "pairKey": [
+      72,
+      "0x116130",
+      992518381,
+      992518380
+     ],
+     "root": 4,
+     "uiWrite": 106.738458,
+     "uiSurface": 487
+    },
+    {
+     "t": 125.733708,
+     "pairKey": [
+      72,
+      "0x116165",
+      992518525,
+      992518524
+     ],
+     "root": 4,
+     "uiWrite": 106.738458,
+     "uiSurface": 487
+    }
+   ],
+   "firstRead": 122.257
+  }
+ ]
+}

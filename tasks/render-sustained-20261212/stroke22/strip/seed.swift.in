@@ -1,0 +1,60 @@
+        let setupStart=CACurrentMediaTime()
+        let row22=768, height22=1216
+        guard w==1640,h==2360,row22+height22<=h else {throw problem("projection size")}
+        let beforeBytes=device.currentAllocatedSize
+        let stripDesc=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba16Float,width:w,height:height22,mipmapped:false)
+        stripDesc.usage = .shaderRead
+        stripDesc.storageMode = .private
+        guard let sheet=device.makeTexture(descriptor:stripDesc) else {throw problem("strip allocation")}
+        let afterBytes=device.currentAllocatedSize
+        save("allocation",["persistent":sheet.allocatedSize,"before":beforeBytes,"after":afterBytes,
+             "width":sheet.width,"height":sheet.height,"originY":row22])
+        guard sheet.storageMode == .private,sheet.width==w,sheet.height==height22,
+              sheet.allocatedSize>0,sheet.allocatedSize<=16*1024*1024 else {throw problem("strip exceeds 16 MiB or unknown")}
+        guard let lens=camera.copy() as? SCNCamera,lens !== camera else {throw problem("camera copy")}
+        let eye=SCNNode()
+        lens.wantsHDR=false;eye.camera=lens;eye.simdTransform=cam.simdWorldTransform
+        let producer=SCNRenderer(device:device,options:nil)
+        producer.scene=scene;producer.pointOfView=eye;producer.delegate=contact
+        producer.autoenablesDefaultLighting=false;producer.isPlaying=false
+        for tag in ["M","C"] {variants[tag]!.setValue(SCNMaterialProperty(contents:sheet),forKey:"heldLight")}
+        let setupMS=(CACurrentMediaTime()-setupStart)*1000
+        var resources=[[String:Int]]()
+        func buildSheet() throws ->[Double] {
+            ready=false
+            let start=CACurrentMediaTime()
+            try allowed()
+            try apply(startPose)
+            select("P")
+            let prior=device.currentAllocatedSize
+            // No durable reference to a full resolve. The scope ends after completion and the pool drains.
+            let td22=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba16Float,width:w,height:h,mipmapped:false)
+            td22.storageMode = .private;td22.usage = .renderTarget
+            guard let resolved=device.makeTexture(descriptor:td22),resolved.allocatedSize>0,
+                  resolved.storageMode == .private else {throw problem("transient resolve")}
+            td22.textureType = .type2DMultisample;td22.sampleCount=4
+            td22.storageMode = .memoryless
+            guard let samples=device.makeTexture(descriptor:td22) else {throw problem("memoryless MSAA unsupported")}
+            td22.pixelFormat = .depth32Float_stencil8
+            guard let depth22=device.makeTexture(descriptor:td22),depth22.storageMode == .memoryless,
+                  samples.storageMode == .memoryless else {throw problem("memoryless attachments unsupported")}
+            let during=device.currentAllocatedSize
+            guard let cb=q.makeCommandBuffer() else {throw problem("seed command")}
+            let pass=MTLRenderPassDescriptor()
+            pass.colorAttachments[0].texture=samples;pass.colorAttachments[0].resolveTexture=resolved
+            pass.colorAttachments[0].loadAction = .clear;pass.colorAttachments[0].storeAction = .multisampleResolve
+            pass.colorAttachments[0].clearColor=MTLClearColorMake(0,0,0,1)
+            pass.depthAttachment.texture=depth22;pass.depthAttachment.loadAction = .clear;pass.depthAttachment.storeAction = .dontCare
+            pass.stencilAttachment.texture=depth22;pass.stencilAttachment.loadAction = .clear;pass.stencilAttachment.storeAction = .dontCare
+            let encode=CACurrentMediaTime()
+            producer.render(atTime:1,viewport:CGRect(x:0,y:0,width:w,height:h),commandBuffer:cb,passDescriptor:pass)
+            guard let copy=cb.makeBlitCommandEncoder() else {throw problem("strip blit")}
+            copy.copy(from:resolved,sourceSlice:0,sourceLevel:0,sourceOrigin:MTLOrigin(x:0,y:row22,z:0),
+                      sourceSize:MTLSize(width:w,height:height22,depth:1),to:sheet,destinationSlice:0,
+                      destinationLevel:0,destinationOrigin:MTLOrigin(x:0,y:0,z:0))
+            copy.endEncoding()
+            let submit=CACurrentMediaTime()
+            cb.commit();cb.waitUntilCompleted()
+            let end=CACurrentMediaTime()
+            resources.append(["resolve":resolved.allocatedSize,"strip":sheet.allocatedSize,"msaa":samples.allocatedSize,
+                              "depth":depth22.allocatedSize,"prior":prior,"during":during,"completed":device.currentAllocatedSize])

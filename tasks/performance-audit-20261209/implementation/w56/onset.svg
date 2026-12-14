@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 522" width="1120" height="522" role="img" aria-label="W56 第二笔等待和实际交换，不同输入可能合并上屏">
+<rect width="1120" height="522" fill="#f8fafb"/>
+<g font-family="PingFang SC, system-ui, sans-serif">
+<text x="30" y="40" fill="#16446b" font-size="24" font-weight="650" text-anchor="start">第二笔输入在主线程排队，第二帧未必显示第二笔</text>
+<text x="30" y="69" fill="#526b79" font-size="15" font-weight="400" text-anchor="start">A16 iPad  ·  每日清台第一人称  ·  以首笔回调进入主线程为零点，单位 ms</text>
+<rect x="33" y="91" width="20" height="8" rx="3" fill="#b55713"/>
+<text x="62" y="101" fill="#152c3d" font-size="14" font-weight="400" text-anchor="start">第二笔从发出到主线程接收</text>
+<circle cx="350" cy="95" r="5.4" fill="#16446b" stroke="white" stroke-width="1.4"/>
+<text x="362" y="101" fill="#152c3d" font-size="14" font-weight="400" text-anchor="start">第一帧交换</text>
+<circle cx="492" cy="95" r="5.4" fill="#007565" stroke="white" stroke-width="1.4"/>
+<text x="504" y="101" fill="#152c3d" font-size="14" font-weight="400" text-anchor="start">第二帧交换及对应输入</text>
+<rect x="188.0" y="142" width="1" height="284" rx="0" fill="#dde6eb"/>
+<text x="188.0" y="132" fill="#526b79" font-size="12" font-weight="400" text-anchor="middle">0</text>
+<rect x="264.0" y="142" width="1" height="284" rx="0" fill="#dde6eb"/>
+<text x="264.0" y="132" fill="#526b79" font-size="12" font-weight="400" text-anchor="middle">10</text>
+<rect x="340.0" y="142" width="1" height="284" rx="0" fill="#dde6eb"/>
+<text x="340.0" y="132" fill="#526b79" font-size="12" font-weight="400" text-anchor="middle">20</text>
+<rect x="416.0" y="142" width="1" height="284" rx="0" fill="#dde6eb"/>
+<text x="416.0" y="132" fill="#526b79" font-size="12" font-weight="400" text-anchor="middle">30</text>
+<rect x="492.0" y="142" width="1" height="284" rx="0" fill="#dde6eb"/>
+<text x="492.0" y="132" fill="#526b79" font-size="12" font-weight="400" text-anchor="middle">40</text>
+<rect x="568.0" y="142" width="1" height="284" rx="0" fill="#dde6eb"/>
+<text x="568.0" y="132" fill="#526b79" font-size="12" font-weight="400" text-anchor="middle">50</text>
+<rect x="644.0" y="142" width="1" height="284" rx="0" fill="#dde6eb"/>
+<text x="644.0" y="132" fill="#526b79" font-size="12" font-weight="400" text-anchor="middle">60</text>
+<rect x="720.0" y="142" width="1" height="284" rx="0" fill="#dde6eb"/>
+<text x="720.0" y="132" fill="#526b79" font-size="12" font-weight="400" text-anchor="middle">70</text>
+<rect x="796.0" y="142" width="1" height="284" rx="0" fill="#dde6eb"/>
+<text x="796.0" y="132" fill="#526b79" font-size="12" font-weight="400" text-anchor="middle">80</text>
+<rect x="872.0" y="142" width="1" height="284" rx="0" fill="#dde6eb"/>
+<text x="872.0" y="132" fill="#526b79" font-size="12" font-weight="400" text-anchor="middle">90</text>
+<rect x="948.0" y="142" width="1" height="284" rx="0" fill="#dde6eb"/>
+<text x="948.0" y="132" fill="#526b79" font-size="12" font-weight="400" text-anchor="middle">100</text>
+<rect x="1024.0" y="142" width="1" height="284" rx="0" fill="#dde6eb"/>
+<text x="1024.0" y="132" fill="#526b79" font-size="12" font-weight="400" text-anchor="middle">110</text>
+<text x="30" y="174" fill="#16446b" font-size="15" font-weight="550" text-anchor="start">原 D</text>
+<rect x="188.0" y="168" width="505.36534400000005" height="2" rx="3" fill="#b5c8d3"/>
+<rect x="347.15236" y="164" width="107.2398" height="10" rx="3" fill="#b55713"/>
+<text x="400.77225999999996" y="158" fill="#b55713" font-size="13" font-weight="600" text-anchor="middle">14.11</text>
+<circle cx="566.7084560000001" cy="169" r="5.4" fill="#16446b" stroke="white" stroke-width="1.4"/>
+<circle cx="693.365344" cy="169" r="5.4" fill="#007565" stroke="white" stroke-width="1.4"/>
+<text x="566.7084560000001" y="158" fill="#16446b" font-size="13" font-weight="600" text-anchor="middle">49.83</text>
+<text x="704.365344" y="174" fill="#007565" font-size="14" font-weight="600" text-anchor="start">66.50 · 第 3 笔</text>
+<text x="30" y="231" fill="#16446b" font-size="15" font-weight="550" text-anchor="start">白色渐变改覆盖</text>
+<rect x="188.0" y="225" width="772.04144" height="2" rx="3" fill="#b5c8d3"/>
+<rect x="336.92351999999994" y="221" width="129.90756000000005" height="10" rx="3" fill="#b55713"/>
+<text x="401.8773" y="215" fill="#b55713" font-size="13" font-weight="600" text-anchor="middle">17.09</text>
+<circle cx="706.7280440000001" cy="226" r="5.4" fill="#16446b" stroke="white" stroke-width="1.4"/>
+<circle cx="960.04144" cy="226" r="5.4" fill="#007565" stroke="white" stroke-width="1.4"/>
+<text x="706.7280440000001" y="215" fill="#16446b" font-size="13" font-weight="600" text-anchor="middle">68.25</text>
+<text x="971.04144" y="231" fill="#007565" font-size="14" font-weight="600" text-anchor="start">101.58 · 第 2 笔</text>
+<text x="30" y="288" fill="#16446b" font-size="15" font-weight="550" text-anchor="start">光斑单独绘制</text>
+<rect x="188.0" y="282" width="609.555948" height="2" rx="3" fill="#b5c8d3"/>
+<rect x="344.08196" y="278" width="102.72616" height="10" rx="3" fill="#b55713"/>
+<text x="395.44504" y="272" fill="#b55713" font-size="13" font-weight="600" text-anchor="middle">13.52</text>
+<circle cx="670.899744" cy="283" r="5.4" fill="#16446b" stroke="white" stroke-width="1.4"/>
+<circle cx="797.555948" cy="283" r="5.4" fill="#007565" stroke="white" stroke-width="1.4"/>
+<text x="670.899744" y="272" fill="#16446b" font-size="13" font-weight="600" text-anchor="middle">63.54</text>
+<text x="808.555948" y="288" fill="#007565" font-size="14" font-weight="600" text-anchor="start">80.20 · 第 3 笔</text>
+<text x="30" y="345" fill="#16446b" font-size="15" font-weight="550" text-anchor="start">球号栏独立</text>
+<rect x="188.0" y="339" width="653.9320439999999" height="2" rx="3" fill="#b5c8d3"/>
+<rect x="336.38239999999996" y="335" width="115.39004" height="10" rx="3" fill="#b55713"/>
+<text x="394.07741999999996" y="329" fill="#b55713" font-size="13" font-weight="600" text-anchor="middle">15.18</text>
+<circle cx="588.618648" cy="340" r="5.4" fill="#16446b" stroke="white" stroke-width="1.4"/>
+<circle cx="841.9320439999999" cy="340" r="5.4" fill="#007565" stroke="white" stroke-width="1.4"/>
+<text x="588.618648" y="329" fill="#16446b" font-size="13" font-weight="600" text-anchor="middle">52.71</text>
+<text x="852.9320439999999" y="345" fill="#007565" font-size="14" font-weight="600" text-anchor="start">86.04 · 第 2 笔</text>
+<text x="30" y="402" fill="#16446b" font-size="15" font-weight="550" text-anchor="start">球号栏独立并缓存</text>
+<rect x="188.0" y="396" width="645.122352" height="2" rx="3" fill="#b5c8d3"/>
+<rect x="327.9312" y="392" width="132.9126" height="10" rx="3" fill="#b55713"/>
+<text x="394.3875" y="386" fill="#b55713" font-size="13" font-weight="600" text-anchor="middle">17.49</text>
+<circle cx="706.4655399999999" cy="397" r="5.4" fill="#16446b" stroke="white" stroke-width="1.4"/>
+<circle cx="833.122352" cy="397" r="5.4" fill="#007565" stroke="white" stroke-width="1.4"/>
+<text x="706.4655399999999" y="386" fill="#16446b" font-size="13" font-weight="600" text-anchor="middle">68.22</text>
+<text x="844.122352" y="402" fill="#007565" font-size="14" font-weight="600" text-anchor="start">84.88 · 第 2 笔</text>
+<rect x="26" y="444" width="1068" height="56" rx="6" fill="#e9f1f4"/>
+<text x="40" y="466" fill="#526b79" font-size="14" font-weight="400" text-anchor="start">五段各一次。前三段与后两段分别来自两个进程。只有球号栏独立且不开缓存时，两张对照图逐像素相同。</text>
+<text x="40" y="488" fill="#526b79" font-size="14" font-weight="400" text-anchor="start">计时从调瞄回调算起，不包括真实触控识别。同一组计划输入的实际调度时刻会变化，不能据此排定方案快慢。</text>
+</g></svg>

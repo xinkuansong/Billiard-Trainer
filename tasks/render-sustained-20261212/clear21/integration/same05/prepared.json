@@ -1,0 +1,15 @@
+{
+  "host": "d61dfc03c057bd23e0026f5735893d325ff01367d2f2e9623f97c67313fcd517",
+  "delta": "3c8fbf8c9a2221796cfb978f6856c19eb555cb87b92b1e175c0574293ff711aa",
+  "sources": {
+    "Hook.swift.in": "a42de7bd0d0412d5358a28c091c09f614a475802e174b5a8ed45d6007443b590",
+    "Quality.swift.in": "cd4d34219d90ccc275a39467319a1e6ecee5e50879640ea15830a38ce6007e0d",
+    "Fixture.swift.in": "bb27fcaa6a2e7d93d7e334e3cfb77638160f16df5a21362e799dbbde2a26c2de",
+    "Receipt.swift.in": "a18350e1ed9430aba238397ee8a0e7088fe18f8cbe80ee1b0c7b84e039d5a32c",
+    "Origin.swift.in": "59d56da55cab52a73cc04ca96a69c7b6868db052b228c79c9a231002fab97741"
+  },
+  "output": {
+    "CuePhys/Core/Scene/AngleSceneView.swift": "82d48007901d1e43849253ec9e25a3dacaaefca187087d3aae789d07075db6cc",
+    "CuePhys/Core/Scene/MobileReferenceLighting.swift": "e63ffb60be4554432b2afcf543d7a3c7f5b92079a1c8ce868bfdf5fcb837aa9e"
+  }
+}

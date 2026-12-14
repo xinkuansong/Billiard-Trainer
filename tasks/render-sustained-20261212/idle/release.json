@@ -1,0 +1,146 @@
+{
+  "frames.json": {
+    "1": {
+      "lastAim": -83.29,
+      "prevGen": 204,
+      "prevApplied": -53.8693,
+      "prevDrawsBeforeRelease": [
+        [
+          -49.9947,
+          -49.238
+        ],
+        [
+          -32.9881,
+          -32.5926
+        ],
+        [
+          -16.7131,
+          -16.6284
+        ]
+      ],
+      "prevQueue": -61.4088,
+      "gen": 205,
+      "previewEpoch": 4,
+      "ballCount": 5,
+      "releaseToQueue": 13.8795,
+      "queueWait": 0.0108,
+      "solve": 6.5463,
+      "mainDeliveryGap": 9.9661,
+      "application": 0.8797,
+      "delivery": 30.4028,
+      "applied": 31.2825,
+      "firstNewDraw": [
+        33.6719,
+        34.5219
+      ],
+      "lastWillBeforeApply": 16.7104,
+      "newDrawsBeforeIdle": 29
+    },
+    "3": {
+      "lastAim": -83.3652,
+      "prevGen": 415,
+      "prevApplied": -59.3997,
+      "prevDrawsBeforeRelease": [
+        [
+          -49.7314,
+          -48.4803
+        ],
+        [
+          -33.3666,
+          -33.2701
+        ],
+        [
+          -16.7249,
+          -16.6256
+        ]
+      ],
+      "prevQueue": -65.2418,
+      "gen": 416,
+      "previewEpoch": 4,
+      "ballCount": 5,
+      "releaseToQueue": 11.738,
+      "queueWait": 0.0111,
+      "solve": 4.1838,
+      "mainDeliveryGap": 5.3777,
+      "application": 0.6225,
+      "delivery": 21.3107,
+      "applied": 21.9331,
+      "firstNewDraw": [
+        33.6044,
+        34.1242
+      ],
+      "lastWillBeforeApply": 16.5563,
+      "newDrawsBeforeIdle": 29
+    }
+  },
+  "trial.json": {
+    "1": {
+      "lastAim": -83.3047,
+      "prevGen": 184,
+      "prevApplied": -53.6818,
+      "prevDrawsBeforeRelease": [
+        [
+          -50.04,
+          -49.3729
+        ],
+        [
+          -32.9553,
+          -32.5689
+        ],
+        [
+          -16.6903,
+          -16.6096
+        ]
+      ],
+      "prevQueue": -61.3885,
+      "gen": 185,
+      "previewEpoch": 4,
+      "ballCount": 5,
+      "releaseToQueue": 14.4423,
+      "queueWait": 0.014,
+      "solve": 6.901,
+      "mainDeliveryGap": 8.2809,
+      "application": 0.727,
+      "delivery": 29.6382,
+      "applied": 30.3652,
+      "firstNewDraw": [
+        33.7255,
+        34.5445
+      ],
+      "lastWillBeforeApply": 16.5673,
+      "newDrawsBeforeIdle": 2
+    },
+    "3": {
+      "lastAim": -80.809,
+      "prevGen": 381,
+      "prevApplied": -35.5719,
+      "prevDrawsBeforeRelease": [
+        [
+          -33.2341,
+          -32.4876
+        ],
+        [
+          -16.2687,
+          -15.8325
+        ]
+      ],
+      "prevQueue": -43.5187,
+      "gen": 382,
+      "previewEpoch": 4,
+      "ballCount": 5,
+      "releaseToQueue": 14.8307,
+      "queueWait": 0.0121,
+      "solve": 4.1623,
+      "mainDeliveryGap": 14.387,
+      "application": 0.9825,
+      "delivery": 33.392,
+      "applied": 34.3745,
+      "firstNewDraw": [
+        49.9849,
+        50.7239
+      ],
+      "lastWillBeforeApply": 33.5852,
+      "newDrawsBeforeIdle": 1
+    }
+  }
+}

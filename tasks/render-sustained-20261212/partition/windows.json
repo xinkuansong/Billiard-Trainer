@@ -1,0 +1,66 @@
+{
+ "mesh-ab-r1": {
+  "hashes": {
+   "camera-frames": "f97a669d2d871fcdde59236d204a5c4bacfcb4241c12a9f5d2059ee479496107",
+   "timeline": "96b0521f9e3766e09ffde3036e01acc2c1e1467f37169fc6df0e5735b01b96e7"
+  },
+  "fps": 60,
+  "runs": [
+   {
+    "length": 235,
+    "unchanged": [
+     27,
+     146
+    ]
+   },
+   {
+    "length": 282,
+    "unchanged": [
+     20,
+     200
+    ]
+   },
+   {
+    "length": 148,
+    "unchanged": [
+     49,
+     38
+    ]
+   }
+  ],
+  "pairs": 474,
+  "total": 662
+ },
+ "r1": {
+  "hashes": {
+   "camera-frames": "f8d2ff8ac9c57cd0d76b9645f5d680faeded1cf2a47befcc42765f4345ff7e9c",
+   "timeline": "ae201746788370fed12dc6c20d6d8e9637bc73956240d9c9c61231b667cea56b"
+  },
+  "fps": 120,
+  "runs": [
+   {
+    "length": 469,
+    "unchanged": [
+     54,
+     292
+    ]
+   },
+   {
+    "length": 564,
+    "unchanged": [
+     40,
+     401
+    ]
+   },
+   {
+    "length": 295,
+    "unchanged": [
+     97,
+     75
+    ]
+   }
+  ],
+  "pairs": 953,
+  "total": 1325
+ }
+}

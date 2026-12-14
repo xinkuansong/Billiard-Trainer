@@ -1,0 +1,1352 @@
+{
+ "role": "isolated",
+ "pid": 1844,
+ "motion": "bec82d9258d60d91236431b8b817bb0517b25b3a30f06f5cfe822f3bc7d990e9",
+ "byThirdPage": {
+  "count": 18,
+  "sent": 0,
+  "different": 12,
+  "wallMs": 0.067416,
+  "maxWall": 0.009208
+ },
+ "early": {
+  "count": 25,
+  "sent": 0,
+  "different": 17,
+  "wallMs": 0.081833,
+  "maxWall": 0.009208
+ },
+ "full": {
+  "count": 332,
+  "sent": 0,
+  "different": 160,
+  "wallMs": 0.830542,
+  "maxWall": 0.016292
+ },
+ "byBucket": {
+  "other groups": {
+   "commands": 80,
+   "body": 105,
+   "snapshots": 330,
+   "notified": 0,
+   "asleep": 73,
+   "queue": 420.822491
+  }
+ },
+ "allRoots": {
+  "commands": 80,
+  "body": 105,
+  "snapshots": 330,
+  "notified": 0,
+  "asleep": 73,
+  "queue": 420.822491
+ },
+ "otherPages": 0,
+ "roots": [
+  {
+   "start": 29.946812,
+   "end": 30.156395,
+   "queue": 0,
+   "pages": 1,
+   "pageTimes": [
+    6.153333
+   ],
+   "only": 0,
+   "writes": 8,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 42.411895,
+   "end": 42.57527,
+   "queue": 0,
+   "pages": 1,
+   "pageTimes": [
+    34.026958
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 52.502187,
+   "end": 52.982895,
+   "queue": 0.337875,
+   "pages": 1,
+   "pageTimes": [
+    44.756083
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 62.68573,
+   "end": 86.731563,
+   "queue": 23.751787,
+   "pages": 1,
+   "pageTimes": [
+    55.294417
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 105.90052,
+   "end": 105.977729,
+   "queue": 0,
+   "pages": 2,
+   "pageTimes": [
+    87.487792,
+    94.43425
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 114.632895,
+   "end": 120.590937,
+   "queue": 5.743248,
+   "pages": 1,
+   "pageTimes": [
+    107.505583
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 133.642354,
+   "end": 135.470604,
+   "queue": 1.687876,
+   "pages": 1,
+   "pageTimes": [
+    125.096417
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 148.664979,
+   "end": 152.269229,
+   "queue": 3.486876,
+   "pages": 2,
+   "pageTimes": [
+    136.141625,
+    142.67275
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 163.494687,
+   "end": 169.484354,
+   "queue": 5.733251,
+   "pages": 1,
+   "pageTimes": [
+    154.862167
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 180.017563,
+   "end": 186.120355,
+   "queue": 5.731003,
+   "pages": 1,
+   "pageTimes": [
+    172.595833
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 205.675104,
+   "end": 205.74777,
+   "queue": 0,
+   "pages": 2,
+   "pageTimes": [
+    187.484958,
+    195.480042
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 213.95152,
+   "end": 219.83027,
+   "queue": 5.735668,
+   "pages": 1,
+   "pageTimes": [
+    207.346292
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 231.382312,
+   "end": 237.12227,
+   "queue": 5.511497,
+   "pages": 1,
+   "pageTimes": [
+    222.712667
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 249.916396,
+   "end": 253.524188,
+   "queue": 3.485416,
+   "pages": 2,
+   "pageTimes": [
+    237.80325,
+    243.897417
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 263.37927,
+   "end": 269.316145,
+   "queue": 5.731416,
+   "pages": 1,
+   "pageTimes": [
+    255.413042
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 279.202979,
+   "end": 287.347229,
+   "queue": 7.985749,
+   "pages": 1,
+   "pageTimes": [
+    272.222958
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 305.403105,
+   "end": 305.488521,
+   "queue": 0,
+   "pages": 2,
+   "pageTimes": [
+    288.123,
+    295.709417
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 313.448479,
+   "end": 319.411104,
+   "queue": 5.733749,
+   "pages": 1,
+   "pageTimes": [
+    306.881917
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 330.231687,
+   "end": 336.120854,
+   "queue": 5.745833,
+   "pages": 1,
+   "pageTimes": [
+    321.958458
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 349.346604,
+   "end": 353.023062,
+   "queue": 3.497331,
+   "pages": 2,
+   "pageTimes": [
+    337.227208,
+    343.5595
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 363.190188,
+   "end": 369.070855,
+   "queue": 5.747001,
+   "pages": 1,
+   "pageTimes": [
+    355.396042
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 377.340271,
+   "end": 385.514438,
+   "queue": 7.963834,
+   "pages": 1,
+   "pageTimes": [
+    370.55875
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 399.024562,
+   "end": 402.700729,
+   "queue": 3.481585,
+   "pages": 2,
+   "pageTimes": [
+    386.139667,
+    393.094708
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 411.793604,
+   "end": 420.045979,
+   "queue": 6.203085,
+   "pages": 1,
+   "pageTimes": [
+    405.193083
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 428.62552,
+   "end": 436.838312,
+   "queue": 8.000124,
+   "pages": 1,
+   "pageTimes": [
+    421.66225
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 449.241354,
+   "end": 452.927854,
+   "queue": 3.487623,
+   "pages": 2,
+   "pageTimes": [
+    437.575,
+    443.59
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 463.035812,
+   "end": 468.92952,
+   "queue": 5.742955,
+   "pages": 1,
+   "pageTimes": [
+    455.300833
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 477.037895,
+   "end": 487.583854,
+   "queue": 10.244792,
+   "pages": 1,
+   "pageTimes": [
+    470.383458
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 500.998812,
+   "end": 502.834437,
+   "queue": 1.688169,
+   "pages": 2,
+   "pageTimes": [
+    488.256708,
+    494.885958
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 511.635105,
+   "end": 519.896855,
+   "queue": 5.745918,
+   "pages": 1,
+   "pageTimes": [
+    504.975417
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 528.601813,
+   "end": 536.850396,
+   "queue": 7.996171,
+   "pages": 1,
+   "pageTimes": [
+    521.562042
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 549.225354,
+   "end": 552.843645,
+   "queue": 3.491499,
+   "pages": 2,
+   "pageTimes": [
+    537.512375,
+    543.633458
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 562.926563,
+   "end": 568.843813,
+   "queue": 5.739289,
+   "pages": 1,
+   "pageTimes": [
+    554.932458
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 577.042438,
+   "end": 587.592938,
+   "queue": 7.99575,
+   "pages": 1,
+   "pageTimes": [
+    570.3095
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 600.812813,
+   "end": 602.693063,
+   "queue": 1.688459,
+   "pages": 2,
+   "pageTimes": [
+    588.180083,
+    594.767958
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 611.500646,
+   "end": 619.745021,
+   "queue": 7.983833,
+   "pages": 1,
+   "pageTimes": [
+    604.961375
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 628.849187,
+   "end": 637.14502,
+   "queue": 7.986957,
+   "pages": 1,
+   "pageTimes": [
+    621.45775
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 650.182021,
+   "end": 652.002271,
+   "queue": 1.68604,
+   "pages": 2,
+   "pageTimes": [
+    637.956333,
+    644.118542
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 662.362854,
+   "end": 670.52827,
+   "queue": 7.98446,
+   "pages": 1,
+   "pageTimes": [
+    654.422667
+   ],
+   "only": 0,
+   "writes": 10,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 679.65823,
+   "end": 685.565896,
+   "queue": 5.734169,
+   "pages": 1,
+   "pageTimes": [
+    672.5845
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 700.867438,
+   "end": 702.658896,
+   "queue": 1.686793,
+   "pages": 2,
+   "pageTimes": [
+    686.652125,
+    694.349833
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 711.77802,
+   "end": 719.910395,
+   "queue": 7.985123,
+   "pages": 1,
+   "pageTimes": [
+    704.882542
+   ],
+   "only": 0,
+   "writes": 10,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 730.718979,
+   "end": 736.633979,
+   "queue": 5.737501,
+   "pages": 1,
+   "pageTimes": [
+    722.167125
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 750.763729,
+   "end": 752.555145,
+   "queue": 1.685125,
+   "pages": 2,
+   "pageTimes": [
+    737.904542,
+    744.42925
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 763.456645,
+   "end": 769.431979,
+   "queue": 5.735666,
+   "pages": 1,
+   "pageTimes": [
+    754.977417
+   ],
+   "only": 0,
+   "writes": 3,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 778.312063,
+   "end": 786.510646,
+   "queue": 7.984835,
+   "pages": 1,
+   "pageTimes": [
+    770.957667
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 799.466729,
+   "end": 803.080604,
+   "queue": 3.491002,
+   "pages": 2,
+   "pageTimes": [
+    787.196583,
+    793.603
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 811.813687,
+   "end": 820.032979,
+   "queue": 8.004877,
+   "pages": 1,
+   "pageTimes": [
+    805.32375
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 828.471187,
+   "end": 836.660104,
+   "queue": 7.999207,
+   "pages": 1,
+   "pageTimes": [
+    821.548333
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 849.343145,
+   "end": 852.96177,
+   "queue": 3.492041,
+   "pages": 2,
+   "pageTimes": [
+    837.291125,
+    843.687542
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 863.151645,
+   "end": 869.049145,
+   "queue": 5.740044,
+   "pages": 1,
+   "pageTimes": [
+    855.39325
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 876.952105,
+   "end": 887.50598,
+   "queue": 10.198165,
+   "pages": 1,
+   "pageTimes": [
+    870.451083
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 901.051896,
+   "end": 902.903146,
+   "queue": 1.690918,
+   "pages": 2,
+   "pageTimes": [
+    888.243917,
+    894.984208
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 911.453687,
+   "end": 919.64277,
+   "queue": 7.995834,
+   "pages": 1,
+   "pageTimes": [
+    904.977125
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 928.16852,
+   "end": 936.385187,
+   "queue": 7.995081,
+   "pages": 1,
+   "pageTimes": [
+    921.353458
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 948.574895,
+   "end": 952.257687,
+   "queue": 2.595001,
+   "pages": 2,
+   "pageTimes": [
+    937.235875,
+    943.047333
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 961.535145,
+   "end": 969.742479,
+   "queue": 7.996747,
+   "pages": 1,
+   "pageTimes": [
+    954.273625
+   ],
+   "only": 0,
+   "writes": 4,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 978.088645,
+   "end": 986.273645,
+   "queue": 7.936041,
+   "pages": 1,
+   "pageTimes": [
+    971.576875
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 999.595396,
+   "end": 1003.396688,
+   "queue": 3.489292,
+   "pages": 2,
+   "pageTimes": [
+    986.887708,
+    993.754875
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 1011.818312,
+   "end": 1020.000479,
+   "queue": 7.993375,
+   "pages": 1,
+   "pageTimes": [
+    1005.278667
+   ],
+   "only": 0,
+   "writes": 4,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1033.651771,
+   "end": 1035.479313,
+   "queue": 1.68496,
+   "pages": 1,
+   "pageTimes": [
+    1025.866833
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1047.683396,
+   "end": 1053.61023,
+   "queue": 5.744166,
+   "pages": 2,
+   "pageTimes": [
+    1036.268875,
+    1041.726167
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 1063.064062,
+   "end": 1068.980812,
+   "queue": 5.746335,
+   "pages": 1,
+   "pageTimes": [
+    1055.838208
+   ],
+   "only": 0,
+   "writes": 4,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1076.922729,
+   "end": 1087.362604,
+   "queue": 10.241833,
+   "pages": 1,
+   "pageTimes": [
+    1070.438583
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1101.387146,
+   "end": 1102.283896,
+   "queue": 0.786248,
+   "pages": 2,
+   "pageTimes": [
+    1088.153417,
+    1095.254208
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 1111.272562,
+   "end": 1119.457312,
+   "queue": 7.98479,
+   "pages": 1,
+   "pageTimes": [
+    1104.27075
+   ],
+   "only": 0,
+   "writes": 4,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1130.140854,
+   "end": 1136.318354,
+   "queue": 3.483875,
+   "pages": 1,
+   "pageTimes": [
+    1122.294542
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1149.876812,
+   "end": 1153.523895,
+   "queue": 3.485624,
+   "pages": 2,
+   "pageTimes": [
+    1137.2715,
+    1144.028292
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 1164.722396,
+   "end": 1170.600105,
+   "queue": 5.730581,
+   "pages": 1,
+   "pageTimes": [
+    1155.796833
+   ],
+   "only": 0,
+   "writes": 4,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1179.261146,
+   "end": 1187.403896,
+   "queue": 7.982791,
+   "pages": 1,
+   "pageTimes": [
+    1172.284875
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1202.90252,
+   "end": 1202.974729,
+   "queue": 0,
+   "pages": 2,
+   "pageTimes": [
+    1188.570958,
+    1196.159125
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 1211.668645,
+   "end": 1219.792854,
+   "queue": 7.985626,
+   "pages": 1,
+   "pageTimes": [
+    1204.717083
+   ],
+   "only": 0,
+   "writes": 4,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1230.420937,
+   "end": 1236.475479,
+   "queue": 5.734582,
+   "pages": 1,
+   "pageTimes": [
+    1222.233583
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1250.082562,
+   "end": 1253.709479,
+   "queue": 3.385501,
+   "pages": 2,
+   "pageTimes": [
+    1237.88875,
+    1244.337417
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 1263.55777,
+   "end": 1269.600687,
+   "queue": 5.742833,
+   "pages": 1,
+   "pageTimes": [
+    1255.64425
+   ],
+   "only": 0,
+   "writes": 4,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1277.978395,
+   "end": 1286.135979,
+   "queue": 7.999001,
+   "pages": 1,
+   "pageTimes": [
+    1271.144917
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1299.197812,
+   "end": 1302.929604,
+   "queue": 3.497749,
+   "pages": 2,
+   "pageTimes": [
+    1286.711917,
+    1292.998167
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 1311.323895,
+   "end": 1319.52777,
+   "queue": 7.996793,
+   "pages": 1,
+   "pageTimes": [
+    1304.703625
+   ],
+   "only": 0,
+   "writes": 4,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1339.124729,
+   "end": 1339.191145,
+   "queue": 0,
+   "pages": 1,
+   "pageTimes": [
+    1329.378667
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 0,
+   "busy": 1,
+   "total": 1,
+   "kind": "other groups"
+  },
+  {
+   "start": 1350.288937,
+   "end": 1352.208354,
+   "queue": 1.686247,
+   "pages": 1,
+   "pageTimes": [
+    1340.491458
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 0,
+   "aim": 0,
+   "busy": 0,
+   "total": 8,
+   "kind": "other groups"
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "actions": [
+  {
+   "action": "strike",
+   "t": 41513.69792066667
+  },
+  {
+   "t": 41514.66760795834,
+   "action": "contact"
+  },
+  {
+   "action": "stop",
+   "t": 41521.65028883334
+  },
+  {
+   "action": "toThird",
+   "t": 41521.65914162501
+  }
+ ],
+ "actual": {
+  "shot": {
+   "seconds": 7.952368166668748,
+   "fps": 57.08991214753842,
+   "count": 454,
+   "over25": 19,
+   "p95": 16.670916666043922,
+   "maximum": 33.33587499946589,
+   "firstMs": 85.56904167198809
+  },
+  "stroke": {
+   "seconds": 0.9696872916683787,
+   "fps": 55.68805579280227,
+   "count": 54,
+   "over25": 0,
+   "p95": 16.670541663188487,
+   "maximum": 16.670916666043922,
+   "firstMs": 85.56904167198809
+  },
+  "roll": {
+   "seconds": 6.982680875000369,
+   "fps": 57.28458842105953,
+   "count": 400,
+   "over25": 19,
+   "p95": 16.67095833545318,
+   "maximum": 33.33587499946589,
+   "firstMs": 15.81166666437639
+  }
+ },
+ "crashes": [
+  {
+   "id": 1128,
+   "stamp": "2026-12-14 05:58:09.8974 +0800",
+   "queue": "daily38",
+   "signal": "SIGABRT",
+   "symbols": [
+    "objc_exception_throw",
+    "-[NSObject(NSObject) doesNotRecognizeSelector:]",
+    "___forwarding___",
+    "_CF_forwarding_prep_0",
+    "__invoking___",
+    "-[NSInvocation invoke]",
+    "NSKVOForwardInvocation",
+    "___forwarding___",
+    "_CF_forwarding_prep_0",
+    "CueStick.update(cueBallPosition:aimDirection:pullBack:elevation:tipInset:)",
+    "closure #1 in closure #5 in AngleTrainingScene.runCueStroke(strikePosition:aim:onCueHidden:velocity:rehearsalEnabled:switchesPlayerCameraOnContact:elevationOverride:tipInsetOverride:clearanceProbe:onContact:)",
+    "partial apply for closure #1 in closure #5 in AngleTrainingScene.runCueStroke(strikePosition:aim:onCueHidden:velocity:rehearsalEnabled:switchesPlayerCameraOnContact:elevationOverride:tipInsetOverride:clearanceProbe:onContact:)",
+    "CueAnimationLifetime.perform(ifCurrent:_:)",
+    "partial apply for closure #5 in AngleTrainingScene.runCueStroke(strikePosition:aim:onCueHidden:velocity:rehearsalEnabled:switchesPlayerCameraOnContact:elevationOverride:tipInsetOverride:clearanceProbe:onContact:)"
+   ]
+  },
+  {
+   "id": 1146,
+   "stamp": "2026-12-14 06:03:28.7331 +0800",
+   "queue": "daily38",
+   "signal": "SIGABRT",
+   "symbols": [
+    "objc_exception_throw",
+    "-[NSObject(NSObject) doesNotRecognizeSelector:]",
+    "___forwarding___",
+    "_CF_forwarding_prep_0",
+    "__invoking___",
+    "-[NSInvocation invoke]",
+    "NSKVOForwardInvocation",
+    "___forwarding___",
+    "_CF_forwarding_prep_0",
+    "CueStick.update(cueBallPosition:aimDirection:pullBack:elevation:tipInset:)",
+    "closure #1 in closure #5 in AngleTrainingScene.runCueStroke(strikePosition:aim:onCueHidden:velocity:rehearsalEnabled:switchesPlayerCameraOnContact:elevationOverride:tipInsetOverride:clearanceProbe:onContact:)",
+    "partial apply for closure #1 in closure #5 in AngleTrainingScene.runCueStroke(strikePosition:aim:onCueHidden:velocity:rehearsalEnabled:switchesPlayerCameraOnContact:elevationOverride:tipInsetOverride:clearanceProbe:onContact:)",
+    "CueAnimationLifetime.perform(ifCurrent:_:)",
+    "partial apply for closure #5 in AngleTrainingScene.runCueStroke(strikePosition:aim:onCueHidden:velocity:rehearsalEnabled:switchesPlayerCameraOnContact:elevationOverride:tipInsetOverride:clearanceProbe:onContact:)"
+   ]
+  }
+ ]
+}

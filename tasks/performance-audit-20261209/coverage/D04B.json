@@ -1,0 +1,268 @@
+[
+  {
+    "path": "CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift",
+    "reviewed_sha256": "a86b2106607e18b1456e608980fd280f75a0d3a46225e35da4bb648f529447e1",
+    "status": "reviewed_static",
+    "evidence": "1–181、340–425、1244–1319：simulator 条件、后台反解/代次、离页suspend、30Hz落点投影与显式归档；存档续编不重放旧序列。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift",
+    "reviewed_sha256": "39264ff0aca77406ead4d47de81726d014917875b08249eac9b99ddd7b3e71c3",
+    "status": "reviewed_static",
+    "evidence": "1–132、291–430、610–738：simulator条件，缩略图同步图片读取、旋转、存档/克隆、状态转移、确认SCNView按需；通用提取引擎由D04C审。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/BatchDrillStudio/BatchDrillStudioCore.swift",
+    "reviewed_sha256": "bddb1db5f3d2606e3179cf932fedc789a7063da1d97a8910b019ec723db0c2b6",
+    "status": "reviewed_static",
+    "evidence": "1–483：simulator条件、目录/内容/序列同步扫描与JSON，context主Actor reload/refresh，原子归档和备份。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/Services/PositionPlayDrillExporter.swift",
+    "reviewed_sha256": "48f033cfdf896ef81b17f5593bc54b6c3157a7c0d1853846cfb5b6e07bbd5d8a",
+    "status": "reviewed_static",
+    "evidence": "1–90 全文：逐步转换 ShotIntent/障碍球，显式导出纯值转换，随步骤数增长。",
+    "remaining": "设备耗时/帧时间/热态与真实调用频率未运行验证；见报告验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/Services/PositionPlaySequenceArchive.swift",
+    "reviewed_sha256": "79efc8a727844ad87cf56e2bed52f8660a178fdcb80af69aba124a5336af78ef",
+    "status": "reviewed_static",
+    "evidence": "1–40 全文：仅 simulator 编译、显式归档时 enumerate/remove/write，无真机每帧路径。",
+    "remaining": "设备耗时/帧时间/热态与真实调用频率未运行验证；见报告验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/ViewModels/DailyClearanceController.swift",
+    "reviewed_sha256": "f4faa45fb51d91f53706d25c5a06223017c9eadedddc21f3a0d53f2cad347c29",
+    "status": "reviewed_static",
+    "evidence": "1–777 全文：MainActor 生命周期/代次/计划/结算/草稿保存；elapsed getter 无 tick；未见逐瞄准保存。",
+    "remaining": "设备耗时/帧时间/热态与真实调用频率未运行验证；见报告验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/ViewModels/DailyPositionScoring.swift",
+    "reviewed_sha256": "66d564f5fbc6c737815ff56a5545e41d7ac1dacb53307ac0ae27e2ccf499ff8e",
+    "status": "reviewed_static",
+    "evidence": "1–169 全文：合法目标/袋口与三球计划，实际由 controller 编辑/结算调用。",
+    "remaining": "设备耗时/帧时间/热态与真实调用频率未运行验证；见报告验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/ViewModels/PlanThreeViewModel.swift",
+    "reviewed_sha256": "98bfe9d7bcc36dedfc04616fe2cd5607bee78028ad4f73386c4f8a8433140991",
+    "status": "reviewed_static",
+    "evidence": "1–140、255–385、540–630、1040–1256、1645–1728：几何/区域缓存，输入→清理→调度→后台搜索→主线程交付，微调单飞/等值遗漏、离页取消；共享求解深审见D03。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+    "reviewed_sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+    "status": "reviewed_static",
+    "evidence": "1–220、550–790、1239–1328、1887–2148、2149–2268、2370–2754、2772–2906、2952–3354、3877–4023、4108–4410、4426–4592、4630–4827：实际每日输入/预测/上屏/回放、同步序列、保存入口、取消/缓存与调度；摄像机底层见D01。；2192/2228自动推荐主Actor几何窗口采样由支持E09闭环。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/ViewModels/SiluTrainerViewModel.swift",
+    "reviewed_sha256": "498358a92370ef059d3adc9622e1583fd17af55c3b77a8ec00c084ef15ef545b",
+    "status": "reviewed_static",
+    "evidence": "79–142、342–393、490–530、630–810、843–947、1020–1200：setup、拖球/约束→后台反解、微调、主线程节点与离页恢复；共享引擎见D03。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift",
+    "reviewed_sha256": "14de2c906d5f53a5da926e77d97f66753b6536fcf126dbc8facbfcdcbe795464",
+    "status": "reviewed_static",
+    "evidence": "1–625：完整阅读测量/布局反馈、菜单多个测量副本、状态/电量分钟级Timeline，FPS观察隔离；无每帧业务求解。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/Views/DailyLayoutMetrics.swift",
+    "reviewed_sha256": "4cb3be534cf051c7322f340199522ca5379931757d7ed130e9a85b0e8cc90aee",
+    "status": "reviewed_static",
+    "evidence": "1–500：完整阅读纯尺寸容量计算，固定3–4档选择/有界障碍遍历，无IO/任务或数据历史维度。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/Views/DailySpinTransparencyPanel.swift",
+    "reviewed_sha256": "171a5505469776ca1ec6e164f174a6e6b66da30b573ef93b3be81cdb0b872ec9",
+    "status": "reviewed_static",
+    "evidence": "1–162 全文：隐藏测量副本+可见内容，偏好尺寸等值防护。",
+    "remaining": "设备耗时/帧时间/热态与真实调用频率未运行验证；见报告验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/Views/DailyTemplateHeader.swift",
+    "reviewed_sha256": "467409da0c5cb0fe488d9d6310b0bf2cd99a9c91e8bf6d09f197ead015e0d0fc",
+    "status": "reviewed_static",
+    "evidence": "1–170 全文：固定球组、FPS 叶节点、Canvas 按视口铺纹理；本体无 timer。",
+    "remaining": "设备耗时/帧时间/热态与真实调用频率未运行验证；见报告验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/Views/DrillTryoutBrief.swift",
+    "reviewed_sha256": "082c026c0b43b590eaa6b3a92e7e8afa5b301cf15cc155f138cbf63a3b50668b",
+    "status": "reviewed_static",
+    "evidence": "1–183 全文：至多三项 brief/formation 选择，仅展示时计算。",
+    "remaining": "设备耗时/帧时间/热态与真实调用频率未运行验证；见报告验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+    "reviewed_sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+    "status": "reviewed_static",
+    "evidence": "1–95、330–410、515–758、929–1056、1342–1386、1973–2075、2437–2600、3414–3455、3518–3591：每日/编辑真实入口、StateObject订阅、SCNView配置、控件回调、closeup互斥、生命周期/保存。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/Views/PlanThreeView.swift",
+    "reviewed_sha256": "e7882a3327cf90d3e8f505cea17b01e8082c0fa8e445bf877dcd649d00adab01",
+    "status": "reviewed_static",
+    "evidence": "1–209 全文：统一球桌页、双轴 spin 单回调、busy 门控与离页 stop。",
+    "remaining": "设备耗时/帧时间/热态与真实调用频率未运行验证；见报告验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/Views/PositionPlayComposerView.swift",
+    "reviewed_sha256": "88384082583f7715bca8b4278d844431a8e8a5048955af499c0c5d450a1ea0ad",
+    "status": "reviewed_static",
+    "evidence": "1–208 全文：FreePlay editor 宿主，setup/owner 改变时恢复与保存，无每帧 IO。",
+    "remaining": "设备耗时/帧时间/热态与真实调用频率未运行验证；见报告验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/PositionPlay/Views/SiluTrainerView.swift",
+    "reviewed_sha256": "05c6f613d91253473db3eb22f6b809be50e5c12c1369a29bbb2cd5279b75aa6d",
+    "status": "reviewed_static",
+    "evidence": "1–354：统一宿主/参数绑定/SpinPad双轴单回调、setup/stop和popover复用；不把UI闭包当求解成本。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/ViewModels/ActiveTrainingViewModel.swift",
+    "reviewed_sha256": "24649c00023e5a75bce024deb914e6fc21719ac1ed85f67fe81c236819b24f1c",
+    "status": "reviewed_static",
+    "evidence": "1–200、310–449、544–678、817–828、955–982、991–1066、1108–1154、1179–1308：真实训练加载、1Hz计时、输入绑定、addSetChoices、休息停止与显式异步保存。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/ViewModels/CustomPlanBuilderViewModel.swift",
+    "reviewed_sha256": "6d5a06c17ddf6dbad776bdbda43b157058e16a8cda733a47163cfa30d452c177",
+    "status": "reviewed_static",
+    "evidence": "1–260：全文，编辑读取主线程decode，轮数上限20，仅完成时更新/保存，删除重建模型及owner防护。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/ViewModels/TrainingHomeViewModel.swift",
+    "reviewed_sha256": "ddf959471f0883c4661fb596244365be60b7fca259904a77afc03bdf1a331ab9",
+    "status": "reviewed_static",
+    "evidence": "250–468、473–583：load/主线程当日fetch、异步内容、官方计划解析、历史计数；实际TrainingHome调用已核。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/ActiveTrainingView.swift",
+    "reviewed_sha256": "1cfddfa7eb44d3a6f74aacf77ade6400b61272e0ee4beb408eddc35143563be5",
+    "status": "reviewed_static",
+    "evidence": "1–215、520–620：根StateObject计时消费、ForEach页中构造菜单、DrillRecord真实入口、最小化保留与离页cleanup、summary/保存链。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/CustomPlanBuilderView.swift",
+    "reviewed_sha256": "a410598a3ac0f5a29a17080330ef43c104e3b3d20dcceb6b2eafea74f3c84484",
+    "status": "reviewed_static",
+    "evidence": "1–130、350–409：task加载、表单状态、sheet完成才更新剂量、显式保存绑定；无持续计时。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/DailyClearanceAnimatedLabel.swift",
+    "reviewed_sha256": "905873c4b078349726f64210b56fdfb04294b815375c4d6eb92ab1fb3993dfe4",
+    "status": "reviewed_static",
+    "evidence": "1–176：全文，bounds变化主线程预计算；CA关键帧循环，可见/scene/reduceMotion门控和stop。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/DailyClearanceButtonMotion.swift",
+    "reviewed_sha256": "ba506df6f9f0992e75569e0467a231e5a2b299f51a32827539489f5d202444ad",
+    "status": "reviewed_static",
+    "evidence": "1–130：全文，6球624×4×8碰撞循环，轨迹缓存并查表插值，非逐帧运行物理。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/DrillRecordView.swift",
+    "reviewed_sha256": "36efeac851b5e44b43ad5759b5bfe4584cf2c95e73e71e8590d86096e7085296",
+    "status": "reviewed_static",
+    "evidence": "1–250、300–475：默认展开真实SceneKit球台（controller初值2D；3D另受偏好/切换）、按drillId异步读、表单/统计计算、DrillSceneView正式消费者；其绘制生命周期归D03。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/PlanDetailView.swift",
+    "reviewed_sha256": "e8cb17a0e78f05869ed4370f05c811b074932468d0792f919fb644bb25aa7bd0",
+    "status": "reviewed_static",
+    "evidence": "868–969及入口/加载调用导航定位：loadPlan异步内容、owner全史fetch后plan过滤、逐内容预加载与默认展开；无连续输入求解。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/PlanListView.swift",
+    "reviewed_sha256": "d74f11e1e3835e819b32c981a3f49e1a8b48e46e2e177d9a8db19ce9f7b23ca2",
+    "status": "reviewed_static",
+    "evidence": "1–110、204–390：owner全史@Query，每模板card再次全史计数、状态判断、显式写入门控及加载缓存。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/TrainingHomeView.swift",
+    "reviewed_sha256": "60474ea5a5545c39c8eca4ff7cfa30499146a31ce09945dc42318ce0952b8c1c",
+    "status": "reviewed_static",
+    "evidence": "1–380：真实入口、owner查询、task键/epoch和visible防护、当日有界读、通知刷新/无合并load、缓存投影；另核首页模板消费者。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/TrainingNoteView.swift",
+    "reviewed_sha256": "5ce1ca67ca295e17ef4e688c36c6dfb5b11d725b47aa52cd7dd4d320e47390b5",
+    "status": "reviewed_static",
+    "evidence": "1–206：全文，Binding文字统计与编辑器、草稿隔离，显式保存；无逐字持久化。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/TrainingReadStatus.swift",
+    "reviewed_sha256": "f9af098c3669739374e99b63d598dd433713b59ba4477d8343ee831e1133229f",
+    "status": "reviewed_static",
+    "evidence": "1–50：全文，纯状态组件/重试，未自建轮询。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/TrainingShareView.swift",
+    "reviewed_sha256": "a7f219d20bb55a5ec9044f8c866128e611527629537726eeee44bf4a6995f4c2",
+    "status": "reviewed_static",
+    "evidence": "1–180、210–334：显式分享主Actor渲染，一次操作guard、选项冻结、Task取消/照片异步授权，未调用任何导出。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/TrainingSummaryView.swift",
+    "reviewed_sha256": "4a52c8ac88b59a9be4f3b8cd709bb50ef67e685c9d86343743658afbbf6c0a74",
+    "status": "reviewed_static",
+    "evidence": "1–95、160–275、320–420：输入快照、全量组行展示、一次入场动画，save/share共用持久化幂等保护。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/Utilities/ManualTrainingView.swift",
+    "reviewed_sha256": "5cbcc209037edb2efa3cb0647bf24f6eed36f24a64da326d6622de52e2310335",
+    "status": "reviewed_static",
+    "evidence": "1–126 全文：显式保存 MainActor Task、saving 门控；键盘只滚动。",
+    "remaining": "设备耗时/帧时间/热态与真实调用频率未运行验证；见报告验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/Utilities/TrainingHelpView.swift",
+    "reviewed_sha256": "6d037e241dc2699748cb7902e87580637c07eaf98adc8cec1a305d80ae6fbd81",
+    "status": "reviewed_static",
+    "evidence": "1–67：全文，静态帮助与NavigationLink，无后台循环。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift",
+    "reviewed_sha256": "6515adc31667668b22fc9d6af6a37b014cc6064daf208b10a1be1c464e1aaacc",
+    "status": "reviewed_static",
+    "evidence": "1–372：全文，全史Query/每字搜索/单日筛选、按需卡片、文本regex、显式draft保存和Canvas纹理。",
+    "remaining": "运行验证0；已核主执行/触发路径，非全部UI分支验收。真实耗时、帧率、长时内存/热态及全用户数据规模见报告待验证矩阵。"
+  },
+  {
+    "path": "CuePhys/Features/Training/Views/Utilities/TrainingReminderView.swift",
+    "reviewed_sha256": "9e93b198af5c5eb6169daab3002732f5e3126b5adf6fe72ab8349bcf286a2bf9",
+    "status": "reviewed_static",
+    "evidence": "1–122 全文：授权/场景激活刷新，日期搜索至多七天；显式保存。",
+    "remaining": "设备耗时/帧时间/热态与真实调用频率未运行验证；见报告验证矩阵。"
+  }
+]

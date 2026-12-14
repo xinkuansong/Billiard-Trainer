@@ -1,0 +1,12 @@
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -3402,6 +3402,9 @@
+     }
+     override func didMoveToWindow() {
+         super.didMoveToWindow()
++        // UIView defaults to 1x without custom draw(_:). Keep overlays on the
++        // same pixel grid as the mounted renderer, including on reattachment.
++        if let window { contentScaleFactor = window.screen.scale }
+         onWindowChange?()
+     }
+ 

@@ -1,0 +1,22 @@
+        let qualityFlags=ProcessInfo.processInfo.arguments.filter{$0.hasPrefix("-r21quality")}
+        if !qualityFlags.isEmpty {
+            guard qualityFlags.count==1, qualityFlags[0].hasPrefix("-r21quality="), Surface69.arm=="A",
+                  permitted65(),daily.phase == .playing else {save("quality scope rejected");return}
+            let mode=String(qualityFlags[0].dropFirst("-r21quality=".count))
+            guard ["low","third","sparse"].contains(mode) else {save("unknown mode");return}
+            let visible=liveKeys64().count
+            guard mode=="sparse" ? (2...5).contains(visible):visible==16 else {save("layout unavailable");return}
+            if mode=="low" && rig.playerView != .firstPerson {
+                guard model.requestPlayerView(.firstPerson) else {save("low unavailable");return}
+            } else if mode != "low" && rig.playerView != .thirdPerson {
+                guard model.requestPlayerView(.thirdPerson,resetThirdPerson:rig.p01AnchoredTransitions)
+                else {save("third unavailable");return}
+            }
+            await settle(model)
+            await pause(1200)
+            do {
+                try await quality21(model,v,mode:mode)
+                save("quality captured")
+            } catch { save("quality failed "+error.localizedDescription) }
+            return
+        }

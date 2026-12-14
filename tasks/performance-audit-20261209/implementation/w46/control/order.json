@@ -1,0 +1,3910 @@
+{
+  "lastPoseDiff": [
+    {
+      "element": 12,
+      "input": 3220185811,
+      "settled": 3220185810
+    },
+    {
+      "element": 14,
+      "input": 3207899998,
+      "settled": 3207899997
+    }
+  ],
+  "poseCheck": "FAIL",
+  "run": "7040ab1637ba44d1921815642424e682",
+  "sha": "5f79e5f0228c5ab9adbe34839e5544a96d505c9fe85a5c3f481ff611702c00b5",
+  "sourceChanged": [],
+  "same": [
+    "args.json",
+    "Surface.swift",
+    "projection.swift",
+    "T1/rig.json"
+  ],
+  "config": {
+    "aa": 2,
+    "fps": 30,
+    "profile": "R",
+    "height": 1640,
+    "thermal": 0,
+    "width": 2360,
+    "charging": 1,
+    "power": false,
+    "format": 81,
+    "brightness": 0.20000000298023224,
+    "delegate": "Optional(<CuePhys.FrameDelegate: 0x15b063300>)",
+    "lighting": "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|16|R|reference|applied",
+    "app": 0,
+    "level": 0.8999999761581421,
+    "scale": 2,
+    "layers": [
+      "CAMetalLayer",
+      "CALayer"
+    ]
+  },
+  "before": {
+    "inWindow": true,
+    "detail": "full",
+    "complete": true,
+    "stick": true,
+    "free": true,
+    "playing": false,
+    "t": 84241.26242533335,
+    "k": "before",
+    "lines": 3,
+    "n": 0,
+    "finalMatch": true,
+    "viewport": true,
+    "ortho": false,
+    "thermal": 0,
+    "balls": 5,
+    "mem": 557367296,
+    "visible": true,
+    "fps": 30,
+    "candidate": true,
+    "surface38": true,
+    "first": true,
+    "fov": 27.485248565673828,
+    "pending": false,
+    "pointOfView": true,
+    "direction": [
+      1064908421,
+      1047149101
+    ],
+    "pose": [
+      3194632755,
+      806464518,
+      1064908419,
+      0,
+      3160369116,
+      1065351569,
+      3142711504,
+      0,
+      3212390465,
+      3160767851,
+      3194631245,
+      0,
+      3220840094,
+      1064563161,
+      3203333448,
+      1065353216
+    ],
+    "gestures": 5,
+    "paths": 25,
+    "foreground": true,
+    "paused": true,
+    "layerCount": 3
+  },
+  "after": {
+    "k": "after",
+    "pending": false,
+    "finalMatch": true,
+    "t": 84246.44388450001,
+    "ortho": false,
+    "inWindow": true,
+    "direction": [
+      1064027494,
+      1053260470
+    ],
+    "free": true,
+    "viewport": true,
+    "balls": 5,
+    "thermal": 0,
+    "detail": "full",
+    "paths": 16,
+    "pose": [
+      3200744119,
+      2947744246,
+      1064027493,
+      0,
+      3159579414,
+      1065351570,
+      3149058688,
+      0,
+      3211509625,
+      3160767852,
+      3200742835,
+      0,
+      3220185810,
+      1064563161,
+      3207899997,
+      1065353216
+    ],
+    "fov": 27.485248565673828,
+    "gestures": 5,
+    "foreground": true,
+    "first": true,
+    "fps": 30,
+    "mem": 537100288,
+    "playing": false,
+    "visible": true,
+    "n": 0,
+    "paused": true,
+    "pointOfView": true,
+    "stick": true,
+    "complete": true,
+    "surface38": true,
+    "lines": 1,
+    "candidate": true,
+    "layerCount": 3
+  },
+  "start": -305.094042,
+  "touch": -329.414833,
+  "release": 1400.55,
+  "counts": {
+    "solve": 30,
+    "ui44": 2762,
+    "span": 4272,
+    "arm": 1,
+    "state45": 137,
+    "gain46": 345,
+    "check": 2,
+    "before": 1,
+    "armed41": 1,
+    "loop": 938,
+    "hud45": 61,
+    "down41": 1,
+    "pan41": 79,
+    "active36": 2,
+    "mark": 113,
+    "issued": 113,
+    "wakeAim39": 1,
+    "input": 78,
+    "return41": 79,
+    "get": 113,
+    "will": 113,
+    "submit": 113,
+    "scheduled39": 4,
+    "tick41": 113,
+    "on": 113,
+    "completed39": 4,
+    "gpu": 113,
+    "release": 1,
+    "after": 1
+  },
+  "frames": [
+    {
+      "seq": 92,
+      "issue": 3.347083,
+      "drawable": 3.777375,
+      "will": 5.737125,
+      "eye": [
+        1
+      ],
+      "exact": [],
+      "gpu": [
+        21.046708,
+        60.625917
+      ],
+      "on": null,
+      "enterAtIssue": 1,
+      "enterAtSample": 1,
+      "commitAtIssue": 1,
+      "commitAtSample": 1,
+      "stampAtIssue": 1,
+      "stampAtSample": 1
+    },
+    {
+      "seq": 93,
+      "issue": 22.121833,
+      "drawable": 22.150208,
+      "will": 22.3175,
+      "eye": [
+        2
+      ],
+      "exact": [],
+      "gpu": [
+        24.632583,
+        76.127833
+      ],
+      "on": null,
+      "enterAtIssue": 2,
+      "enterAtSample": 2,
+      "commitAtIssue": 2,
+      "commitAtSample": 2,
+      "stampAtIssue": 2,
+      "stampAtSample": 2
+    },
+    {
+      "seq": 94,
+      "issue": 42.375125,
+      "drawable": 86.508542,
+      "will": 87.022,
+      "eye": [
+        4
+      ],
+      "exact": [],
+      "gpu": [
+        89.238042,
+        104.607542
+      ],
+      "on": 118.936625,
+      "enterAtIssue": 3,
+      "enterAtSample": 4,
+      "commitAtIssue": 3,
+      "commitAtSample": 4,
+      "stampAtIssue": 3,
+      "stampAtSample": 5
+    },
+    {
+      "seq": 95,
+      "issue": 58.592333,
+      "drawable": 102.643833,
+      "will": 102.928875,
+      "eye": [
+        5
+      ],
+      "exact": [],
+      "gpu": [
+        104.498167,
+        118.434042
+      ],
+      "on": 152.2675,
+      "enterAtIssue": 4,
+      "enterAtSample": 5,
+      "commitAtIssue": 4,
+      "commitAtSample": 5,
+      "stampAtIssue": 4,
+      "stampAtSample": 6
+    },
+    {
+      "seq": 96,
+      "issue": 96.62425,
+      "drawable": 119.262042,
+      "will": 119.445792,
+      "eye": [
+        6
+      ],
+      "exact": [],
+      "gpu": [
+        120.397542,
+        135.541208
+      ],
+      "on": 168.932917,
+      "enterAtIssue": 5,
+      "enterAtSample": 6,
+      "commitAtIssue": 5,
+      "commitAtSample": 6,
+      "stampAtIssue": 6,
+      "stampAtSample": 7
+    },
+    {
+      "seq": 97,
+      "issue": 129.441792,
+      "drawable": 136.816417,
+      "will": 136.991542,
+      "eye": [
+        7
+      ],
+      "exact": [],
+      "gpu": [
+        138.130167,
+        151.928917
+      ],
+      "on": 185.598083,
+      "enterAtIssue": 7,
+      "enterAtSample": 7,
+      "commitAtIssue": 7,
+      "commitAtSample": 7,
+      "stampAtIssue": 8,
+      "stampAtSample": 8
+    },
+    {
+      "seq": 98,
+      "issue": 146.453542,
+      "drawable": 152.61975,
+      "will": 153.047792,
+      "eye": [
+        8
+      ],
+      "exact": [],
+      "gpu": [
+        155.067208,
+        170.470542
+      ],
+      "on": 202.2635,
+      "enterAtIssue": 8,
+      "enterAtSample": 8,
+      "commitAtIssue": 8,
+      "commitAtSample": 8,
+      "stampAtIssue": 9,
+      "stampAtSample": 9
+    },
+    {
+      "seq": 99,
+      "issue": 156.053125,
+      "drawable": 169.327792,
+      "will": 169.486875,
+      "eye": [
+        9
+      ],
+      "exact": [],
+      "gpu": [
+        170.628917,
+        184.356333
+      ],
+      "on": 218.929,
+      "enterAtIssue": 9,
+      "enterAtSample": 9,
+      "commitAtIssue": 9,
+      "commitAtSample": 9,
+      "stampAtIssue": 9,
+      "stampAtSample": 10
+    },
+    {
+      "seq": 100,
+      "issue": 178.14475,
+      "drawable": 185.982875,
+      "will": 186.123042,
+      "eye": [
+        10
+      ],
+      "exact": [],
+      "gpu": [
+        187.011167,
+        202.126458
+      ],
+      "on": 235.594625,
+      "enterAtIssue": 10,
+      "enterAtSample": 10,
+      "commitAtIssue": 10,
+      "commitAtSample": 10,
+      "stampAtIssue": 10,
+      "stampAtSample": 11
+    },
+    {
+      "seq": 101,
+      "issue": 189.746958,
+      "drawable": 202.697583,
+      "will": 202.871875,
+      "eye": [
+        11
+      ],
+      "exact": [],
+      "gpu": [
+        203.812542,
+        217.501417
+      ],
+      "on": 252.259833,
+      "enterAtIssue": 11,
+      "enterAtSample": 11,
+      "commitAtIssue": 11,
+      "commitAtSample": 11,
+      "stampAtIssue": 11,
+      "stampAtSample": 12
+    },
+    {
+      "seq": 102,
+      "issue": 212.234417,
+      "drawable": 219.309542,
+      "will": 219.578,
+      "eye": [
+        12
+      ],
+      "exact": [],
+      "gpu": [
+        221.644042,
+        236.538667
+      ],
+      "on": 268.925167,
+      "enterAtIssue": 12,
+      "enterAtSample": 12,
+      "commitAtIssue": 12,
+      "commitAtSample": 12,
+      "stampAtIssue": 12,
+      "stampAtSample": 13
+    },
+    {
+      "seq": 103,
+      "issue": 229.057125,
+      "drawable": 236.031542,
+      "will": 236.333708,
+      "eye": [
+        13
+      ],
+      "exact": [],
+      "gpu": [
+        237.601208,
+        251.437167
+      ],
+      "on": 285.590542,
+      "enterAtIssue": 13,
+      "enterAtSample": 13,
+      "commitAtIssue": 13,
+      "commitAtSample": 13,
+      "stampAtIssue": 14,
+      "stampAtSample": 14
+    },
+    {
+      "seq": 104,
+      "issue": 247.442125,
+      "drawable": 252.669667,
+      "will": 253.069333,
+      "eye": [
+        14
+      ],
+      "exact": [],
+      "gpu": [
+        257.142042,
+        272.099667
+      ],
+      "on": 302.255917,
+      "enterAtIssue": 14,
+      "enterAtSample": 14,
+      "commitAtIssue": 14,
+      "commitAtSample": 14,
+      "stampAtIssue": 15,
+      "stampAtSample": 15
+    },
+    {
+      "seq": 105,
+      "issue": 256.826833,
+      "drawable": 269.397833,
+      "will": 269.9565,
+      "eye": [
+        15
+      ],
+      "exact": [],
+      "gpu": [
+        270.833917,
+        284.862542
+      ],
+      "on": 318.926208,
+      "enterAtIssue": 15,
+      "enterAtSample": 15,
+      "commitAtIssue": 15,
+      "commitAtSample": 15,
+      "stampAtIssue": 15,
+      "stampAtSample": 16
+    },
+    {
+      "seq": 106,
+      "issue": 277.662625,
+      "drawable": 285.954167,
+      "will": 286.088167,
+      "eye": [
+        16
+      ],
+      "exact": [],
+      "gpu": [
+        287.010208,
+        301.808833
+      ],
+      "on": 335.586625,
+      "enterAtIssue": 16,
+      "enterAtSample": 16,
+      "commitAtIssue": 16,
+      "commitAtSample": 16,
+      "stampAtIssue": 16,
+      "stampAtSample": 17
+    },
+    {
+      "seq": 107,
+      "issue": 295.173083,
+      "drawable": 302.699708,
+      "will": 302.933792,
+      "eye": [
+        17
+      ],
+      "exact": [],
+      "gpu": [
+        304.519792,
+        317.876792
+      ],
+      "on": 352.252,
+      "enterAtIssue": 17,
+      "enterAtSample": 17,
+      "commitAtIssue": 17,
+      "commitAtSample": 17,
+      "stampAtIssue": 17,
+      "stampAtSample": 18
+    },
+    {
+      "seq": 108,
+      "issue": 305.820417,
+      "drawable": 319.337667,
+      "will": 319.474917,
+      "eye": [
+        18
+      ],
+      "exact": [],
+      "gpu": [
+        320.597417,
+        335.696042
+      ],
+      "on": 368.9175,
+      "enterAtIssue": 18,
+      "enterAtSample": 18,
+      "commitAtIssue": 18,
+      "commitAtSample": 18,
+      "stampAtIssue": 18,
+      "stampAtSample": 19
+    },
+    {
+      "seq": 109,
+      "issue": 326.895792,
+      "drawable": 336.116042,
+      "will": 336.268292,
+      "eye": [
+        19
+      ],
+      "exact": [],
+      "gpu": [
+        337.122458,
+        351.101917
+      ],
+      "on": 385.583083,
+      "enterAtIssue": 19,
+      "enterAtSample": 19,
+      "commitAtIssue": 19,
+      "commitAtSample": 19,
+      "stampAtIssue": 19,
+      "stampAtSample": 20
+    },
+    {
+      "seq": 110,
+      "issue": 344.649667,
+      "drawable": 352.653708,
+      "will": 352.864625,
+      "eye": [
+        20
+      ],
+      "exact": [],
+      "gpu": [
+        354.334417,
+        369.868708
+      ],
+      "on": 402.250208,
+      "enterAtIssue": 20,
+      "enterAtSample": 20,
+      "commitAtIssue": 20,
+      "commitAtSample": 20,
+      "stampAtIssue": 20,
+      "stampAtSample": 21
+    },
+    {
+      "seq": 111,
+      "issue": 356.251417,
+      "drawable": 369.353958,
+      "will": 369.6785,
+      "eye": [
+        21
+      ],
+      "exact": [],
+      "gpu": [
+        370.535042,
+        384.515583
+      ],
+      "on": 418.913625,
+      "enterAtIssue": 21,
+      "enterAtSample": 21,
+      "commitAtIssue": 21,
+      "commitAtSample": 21,
+      "stampAtIssue": 21,
+      "stampAtSample": 22
+    },
+    {
+      "seq": 112,
+      "issue": 377.961417,
+      "drawable": 386.034875,
+      "will": 386.17125,
+      "eye": [
+        22
+      ],
+      "exact": [],
+      "gpu": [
+        386.949667,
+        402.366667
+      ],
+      "on": 435.579125,
+      "enterAtIssue": 22,
+      "enterAtSample": 22,
+      "commitAtIssue": 22,
+      "commitAtSample": 22,
+      "stampAtIssue": 22,
+      "stampAtSample": 23
+    },
+    {
+      "seq": 113,
+      "issue": 395.191167,
+      "drawable": 402.689167,
+      "will": 402.908625,
+      "eye": [
+        23
+      ],
+      "exact": [],
+      "gpu": [
+        404.546417,
+        418.328542
+      ],
+      "on": 452.246542,
+      "enterAtIssue": 23,
+      "enterAtSample": 23,
+      "commitAtIssue": 23,
+      "commitAtSample": 23,
+      "stampAtIssue": 23,
+      "stampAtSample": 24
+    },
+    {
+      "seq": 114,
+      "issue": 405.980792,
+      "drawable": 419.329333,
+      "will": 419.444667,
+      "eye": [
+        24
+      ],
+      "exact": [],
+      "gpu": [
+        420.240167,
+        435.857792
+      ],
+      "on": 468.909958,
+      "enterAtIssue": 24,
+      "enterAtSample": 24,
+      "commitAtIssue": 24,
+      "commitAtSample": 24,
+      "stampAtIssue": 24,
+      "stampAtSample": 25
+    },
+    {
+      "seq": 115,
+      "issue": 429.204833,
+      "drawable": 436.114542,
+      "will": 436.294917,
+      "eye": [
+        25
+      ],
+      "exact": [],
+      "gpu": [
+        437.806167,
+        451.812208
+      ],
+      "on": 485.579875,
+      "enterAtIssue": 25,
+      "enterAtSample": 25,
+      "commitAtIssue": 25,
+      "commitAtSample": 25,
+      "stampAtIssue": 26,
+      "stampAtSample": 26
+    },
+    {
+      "seq": 116,
+      "issue": 444.448667,
+      "drawable": 452.645958,
+      "will": 452.843167,
+      "eye": [
+        26
+      ],
+      "exact": [],
+      "gpu": [
+        454.280917,
+        469.101458
+      ],
+      "on": 502.242917,
+      "enterAtIssue": 26,
+      "enterAtSample": 26,
+      "commitAtIssue": 26,
+      "commitAtSample": 26,
+      "stampAtIssue": 26,
+      "stampAtSample": 27
+    },
+    {
+      "seq": 117,
+      "issue": 456.1535,
+      "drawable": 469.365417,
+      "will": 469.518667,
+      "eye": [
+        27
+      ],
+      "exact": [],
+      "gpu": [
+        470.809042,
+        485.047417
+      ],
+      "on": 518.906125,
+      "enterAtIssue": 27,
+      "enterAtSample": 27,
+      "commitAtIssue": 27,
+      "commitAtSample": 27,
+      "stampAtIssue": 27,
+      "stampAtSample": 28
+    },
+    {
+      "seq": 118,
+      "issue": 478.129708,
+      "drawable": 485.992417,
+      "will": 486.13675,
+      "eye": [
+        28
+      ],
+      "exact": [],
+      "gpu": [
+        487.091083,
+        501.931583
+      ],
+      "on": 535.571625,
+      "enterAtIssue": 28,
+      "enterAtSample": 28,
+      "commitAtIssue": 28,
+      "commitAtSample": 28,
+      "stampAtIssue": 28,
+      "stampAtSample": 29
+    },
+    {
+      "seq": 119,
+      "issue": 494.659,
+      "drawable": 502.636958,
+      "will": 502.972708,
+      "eye": [
+        29
+      ],
+      "exact": [],
+      "gpu": [
+        506.748917,
+        519.235542
+      ],
+      "on": 552.237042,
+      "enterAtIssue": 29,
+      "enterAtSample": 29,
+      "commitAtIssue": 29,
+      "commitAtSample": 29,
+      "stampAtIssue": 29,
+      "stampAtSample": 30
+    },
+    {
+      "seq": 120,
+      "issue": 505.554958,
+      "drawable": 519.406833,
+      "will": 519.53375,
+      "eye": [
+        30
+      ],
+      "exact": [],
+      "gpu": [
+        520.253042,
+        535.550792
+      ],
+      "on": 568.902333,
+      "enterAtIssue": 30,
+      "enterAtSample": 30,
+      "commitAtIssue": 30,
+      "commitAtSample": 30,
+      "stampAtIssue": 30,
+      "stampAtSample": 31
+    },
+    {
+      "seq": 121,
+      "issue": 527.406833,
+      "drawable": 535.984,
+      "will": 536.128,
+      "eye": [
+        31
+      ],
+      "exact": [],
+      "gpu": [
+        536.968792,
+        550.903792
+      ],
+      "on": 585.57125,
+      "enterAtIssue": 31,
+      "enterAtSample": 31,
+      "commitAtIssue": 31,
+      "commitAtSample": 31,
+      "stampAtIssue": 31,
+      "stampAtSample": 32
+    },
+    {
+      "seq": 122,
+      "issue": 545.065292,
+      "drawable": 552.647,
+      "will": 552.852542,
+      "eye": [
+        32
+      ],
+      "exact": [],
+      "gpu": [
+        554.538958,
+        570.004458
+      ],
+      "on": 602.233208,
+      "enterAtIssue": 32,
+      "enterAtSample": 32,
+      "commitAtIssue": 32,
+      "commitAtSample": 32,
+      "stampAtIssue": 32,
+      "stampAtSample": 33
+    },
+    {
+      "seq": 123,
+      "issue": 555.668083,
+      "drawable": 569.277167,
+      "will": 569.516417,
+      "eye": [
+        33
+      ],
+      "exact": [],
+      "gpu": [
+        570.524292,
+        584.837333
+      ],
+      "on": 618.898583,
+      "enterAtIssue": 33,
+      "enterAtSample": 33,
+      "commitAtIssue": 33,
+      "commitAtSample": 33,
+      "stampAtIssue": 33,
+      "stampAtSample": 34
+    },
+    {
+      "seq": 124,
+      "issue": 577.569083,
+      "drawable": 586.023458,
+      "will": 586.25475,
+      "eye": [
+        34
+      ],
+      "exact": [],
+      "gpu": [
+        587.119083,
+        602.914667
+      ],
+      "on": 635.564042,
+      "enterAtIssue": 34,
+      "enterAtSample": 34,
+      "commitAtIssue": 34,
+      "commitAtSample": 34,
+      "stampAtIssue": 34,
+      "stampAtSample": 35
+    },
+    {
+      "seq": 125,
+      "issue": 596.413333,
+      "drawable": 602.745458,
+      "will": 603.048833,
+      "eye": [
+        35
+      ],
+      "exact": [],
+      "gpu": [
+        607.051667,
+        620.456417
+      ],
+      "on": 652.234167,
+      "enterAtIssue": 35,
+      "enterAtSample": 35,
+      "commitAtIssue": 35,
+      "commitAtSample": 35,
+      "stampAtIssue": 36,
+      "stampAtSample": 36
+    },
+    {
+      "seq": 126,
+      "issue": 607.012,
+      "drawable": 619.344,
+      "will": 619.573583,
+      "eye": [
+        36
+      ],
+      "exact": [],
+      "gpu": [
+        620.778792,
+        636.732917
+      ],
+      "on": 668.894833,
+      "enterAtIssue": 36,
+      "enterAtSample": 36,
+      "commitAtIssue": 36,
+      "commitAtSample": 36,
+      "stampAtIssue": 36,
+      "stampAtSample": 37
+    },
+    {
+      "seq": 127,
+      "issue": 630.283292,
+      "drawable": 636.016292,
+      "will": 636.318042,
+      "eye": [
+        37
+      ],
+      "exact": [],
+      "gpu": [
+        637.732792,
+        651.767792
+      ],
+      "on": 685.560417,
+      "enterAtIssue": 37,
+      "enterAtSample": 37,
+      "commitAtIssue": 37,
+      "commitAtSample": 37,
+      "stampAtIssue": 38,
+      "stampAtSample": 38
+    },
+    {
+      "seq": 128,
+      "issue": 647.440292,
+      "drawable": 652.5605,
+      "will": 652.840792,
+      "eye": [
+        38
+      ],
+      "exact": [],
+      "gpu": [
+        654.987667,
+        670.707792
+      ],
+      "on": 702.226708,
+      "enterAtIssue": 38,
+      "enterAtSample": 38,
+      "commitAtIssue": 38,
+      "commitAtSample": 38,
+      "stampAtIssue": 39,
+      "stampAtSample": 39
+    },
+    {
+      "seq": 129,
+      "issue": 656.66375,
+      "drawable": 669.279875,
+      "will": 669.446458,
+      "eye": [
+        39
+      ],
+      "exact": [],
+      "gpu": [
+        670.350542,
+        684.748792
+      ],
+      "on": 718.891833,
+      "enterAtIssue": 39,
+      "enterAtSample": 39,
+      "commitAtIssue": 39,
+      "commitAtSample": 39,
+      "stampAtIssue": 39,
+      "stampAtSample": 40
+    },
+    {
+      "seq": 130,
+      "issue": 678.042917,
+      "drawable": 685.882917,
+      "will": 686.01875,
+      "eye": [
+        40
+      ],
+      "exact": [],
+      "gpu": [
+        687.244083,
+        700.557667
+      ],
+      "on": 735.556583,
+      "enterAtIssue": 40,
+      "enterAtSample": 40,
+      "commitAtIssue": 40,
+      "commitAtSample": 40,
+      "stampAtIssue": 41,
+      "stampAtSample": 41
+    },
+    {
+      "seq": 131,
+      "issue": 694.894875,
+      "drawable": 702.62475,
+      "will": 702.794958,
+      "eye": [
+        41
+      ],
+      "exact": [],
+      "gpu": [
+        704.450542,
+        718.394417
+      ],
+      "on": 752.222083,
+      "enterAtIssue": 41,
+      "enterAtSample": 41,
+      "commitAtIssue": 41,
+      "commitAtSample": 41,
+      "stampAtIssue": 41,
+      "stampAtSample": 42
+    },
+    {
+      "seq": 132,
+      "issue": 706.412958,
+      "drawable": 719.321875,
+      "will": 719.591125,
+      "eye": [
+        42
+      ],
+      "exact": [],
+      "gpu": [
+        720.530958,
+        736.070667
+      ],
+      "on": 768.889042,
+      "enterAtIssue": 42,
+      "enterAtSample": 42,
+      "commitAtIssue": 42,
+      "commitAtSample": 42,
+      "stampAtIssue": 42,
+      "stampAtSample": 43
+    },
+    {
+      "seq": 133,
+      "issue": 730.967958,
+      "drawable": 736.166875,
+      "will": 736.320708,
+      "eye": [
+        43
+      ],
+      "exact": [],
+      "gpu": [
+        737.112083,
+        751.101708
+      ],
+      "on": 785.552958,
+      "enterAtIssue": 43,
+      "enterAtSample": 43,
+      "commitAtIssue": 43,
+      "commitAtSample": 43,
+      "stampAtIssue": 44,
+      "stampAtSample": 44
+    },
+    {
+      "seq": 134,
+      "issue": 746.067083,
+      "drawable": 752.635542,
+      "will": 752.976083,
+      "eye": [
+        44
+      ],
+      "exact": [],
+      "gpu": [
+        754.830583,
+        769.919542
+      ],
+      "on": 802.222,
+      "enterAtIssue": 44,
+      "enterAtSample": 44,
+      "commitAtIssue": 44,
+      "commitAtSample": 44,
+      "stampAtIssue": 45,
+      "stampAtSample": 45
+    },
+    {
+      "seq": 135,
+      "issue": 755.078458,
+      "drawable": 769.225875,
+      "will": 769.48425,
+      "eye": [
+        45
+      ],
+      "exact": [],
+      "gpu": [
+        770.521042,
+        784.408792
+      ],
+      "on": 818.88375,
+      "enterAtIssue": 45,
+      "enterAtSample": 45,
+      "commitAtIssue": 45,
+      "commitAtSample": 45,
+      "stampAtIssue": 45,
+      "stampAtSample": 46
+    },
+    {
+      "seq": 136,
+      "issue": 778.18025,
+      "drawable": 785.965292,
+      "will": 786.119708,
+      "eye": [
+        46
+      ],
+      "exact": [],
+      "gpu": [
+        787.553792,
+        802.646292
+      ],
+      "on": 835.549292,
+      "enterAtIssue": 46,
+      "enterAtSample": 46,
+      "commitAtIssue": 46,
+      "commitAtSample": 46,
+      "stampAtIssue": 46,
+      "stampAtSample": 47
+    },
+    {
+      "seq": 137,
+      "issue": 788.798708,
+      "drawable": 802.725583,
+      "will": 802.949042,
+      "eye": [
+        47
+      ],
+      "exact": [],
+      "gpu": [
+        804.603958,
+        818.406542
+      ],
+      "on": 852.214708,
+      "enterAtIssue": 47,
+      "enterAtSample": 47,
+      "commitAtIssue": 47,
+      "commitAtSample": 47,
+      "stampAtIssue": 47,
+      "stampAtSample": 48
+    },
+    {
+      "seq": 138,
+      "issue": 805.91425,
+      "drawable": 819.312083,
+      "will": 819.436333,
+      "eye": [
+        48
+      ],
+      "exact": [],
+      "gpu": [
+        820.214417,
+        835.908333
+      ],
+      "on": 868.880083,
+      "enterAtIssue": 48,
+      "enterAtSample": 48,
+      "commitAtIssue": 48,
+      "commitAtSample": 48,
+      "stampAtIssue": 48,
+      "stampAtSample": 49
+    },
+    {
+      "seq": 139,
+      "issue": 827.678625,
+      "drawable": 836.023208,
+      "will": 836.188958,
+      "eye": [
+        49
+      ],
+      "exact": [],
+      "gpu": [
+        837.005417,
+        851.280417
+      ],
+      "on": 885.5455,
+      "enterAtIssue": 49,
+      "enterAtSample": 49,
+      "commitAtIssue": 49,
+      "commitAtSample": 49,
+      "stampAtIssue": 49,
+      "stampAtSample": 50
+    },
+    {
+      "seq": 140,
+      "issue": 839.945167,
+      "drawable": 852.565958,
+      "will": 852.764083,
+      "eye": [
+        50
+      ],
+      "exact": [],
+      "gpu": [
+        854.522042,
+        870.394417
+      ],
+      "on": 902.210917,
+      "enterAtIssue": 50,
+      "enterAtSample": 50,
+      "commitAtIssue": 50,
+      "commitAtSample": 50,
+      "stampAtIssue": 50,
+      "stampAtSample": 51
+    },
+    {
+      "seq": 141,
+      "issue": 856.159208,
+      "drawable": 869.189417,
+      "will": 869.327792,
+      "eye": [
+        51
+      ],
+      "exact": [],
+      "gpu": [
+        870.159417,
+        884.840583
+      ],
+      "on": 918.879542,
+      "enterAtIssue": 51,
+      "enterAtSample": 51,
+      "commitAtIssue": 51,
+      "commitAtSample": 51,
+      "stampAtIssue": 51,
+      "stampAtSample": 52
+    },
+    {
+      "seq": 142,
+      "issue": 877.52325,
+      "drawable": 886.005083,
+      "will": 886.13725,
+      "eye": [
+        52
+      ],
+      "exact": [],
+      "gpu": [
+        886.949208,
+        902.904458
+      ],
+      "on": 935.541917,
+      "enterAtIssue": 52,
+      "enterAtSample": 52,
+      "commitAtIssue": 52,
+      "commitAtSample": 52,
+      "stampAtIssue": 52,
+      "stampAtSample": 53
+    },
+    {
+      "seq": 143,
+      "issue": 889.711708,
+      "drawable": 902.704042,
+      "will": 903.033,
+      "eye": [
+        53
+      ],
+      "exact": [],
+      "gpu": [
+        905.111917,
+        919.934042
+      ],
+      "on": 952.207333,
+      "enterAtIssue": 53,
+      "enterAtSample": 53,
+      "commitAtIssue": 53,
+      "commitAtSample": 53,
+      "stampAtIssue": 53,
+      "stampAtSample": 54
+    },
+    {
+      "seq": 144,
+      "issue": 906.630083,
+      "drawable": 919.255292,
+      "will": 919.375958,
+      "eye": [
+        54
+      ],
+      "exact": [],
+      "gpu": [
+        920.252208,
+        936.579667
+      ],
+      "on": 968.872833,
+      "enterAtIssue": 54,
+      "enterAtSample": 54,
+      "commitAtIssue": 54,
+      "commitAtSample": 54,
+      "stampAtIssue": 54,
+      "stampAtSample": 55
+    },
+    {
+      "seq": 145,
+      "issue": 928.170458,
+      "drawable": 935.994583,
+      "will": 936.170458,
+      "eye": [
+        55
+      ],
+      "exact": [],
+      "gpu": [
+        937.805333,
+        951.723417
+      ],
+      "on": 985.54325,
+      "enterAtIssue": 55,
+      "enterAtSample": 55,
+      "commitAtIssue": 55,
+      "commitAtSample": 55,
+      "stampAtIssue": 56,
+      "stampAtSample": 56
+    },
+    {
+      "seq": 146,
+      "issue": 944.123417,
+      "drawable": 952.586333,
+      "will": 952.7425,
+      "eye": [
+        56
+      ],
+      "exact": [],
+      "gpu": [
+        953.901333,
+        969.640833
+      ],
+      "on": 1002.203583,
+      "enterAtIssue": 56,
+      "enterAtSample": 56,
+      "commitAtIssue": 56,
+      "commitAtSample": 56,
+      "stampAtIssue": 56,
+      "stampAtSample": 57
+    },
+    {
+      "seq": 147,
+      "issue": 955.713167,
+      "drawable": 969.357208,
+      "will": 969.595042,
+      "eye": [
+        57
+      ],
+      "exact": [],
+      "gpu": [
+        970.440042,
+        984.937917
+      ],
+      "on": 1018.868958,
+      "enterAtIssue": 57,
+      "enterAtSample": 57,
+      "commitAtIssue": 57,
+      "commitAtSample": 57,
+      "stampAtIssue": 57,
+      "stampAtSample": 58
+    },
+    {
+      "seq": 148,
+      "issue": 977.734792,
+      "drawable": 985.895292,
+      "will": 986.0275,
+      "eye": [
+        58
+      ],
+      "exact": [],
+      "gpu": [
+        986.814417,
+        1002.717208
+      ],
+      "on": 1035.535333,
+      "enterAtIssue": 58,
+      "enterAtSample": 58,
+      "commitAtIssue": 58,
+      "commitAtSample": 58,
+      "stampAtIssue": 58,
+      "stampAtSample": 59
+    },
+    {
+      "seq": 149,
+      "issue": 989.727583,
+      "drawable": 1002.5835,
+      "will": 1002.910708,
+      "eye": [
+        59
+      ],
+      "exact": [],
+      "gpu": [
+        1004.307167,
+        1018.773333
+      ],
+      "on": 1052.199875,
+      "enterAtIssue": 59,
+      "enterAtSample": 59,
+      "commitAtIssue": 59,
+      "commitAtSample": 59,
+      "stampAtIssue": 59,
+      "stampAtSample": 60
+    },
+    {
+      "seq": 150,
+      "issue": 1006.537292,
+      "drawable": 1019.268042,
+      "will": 1019.399792,
+      "eye": [
+        60
+      ],
+      "exact": [],
+      "gpu": [
+        1020.201792,
+        1036.357292
+      ],
+      "on": 1068.865417,
+      "enterAtIssue": 60,
+      "enterAtSample": 60,
+      "commitAtIssue": 60,
+      "commitAtSample": 60,
+      "stampAtIssue": 60,
+      "stampAtSample": 61
+    },
+    {
+      "seq": 151,
+      "issue": 1030.930708,
+      "drawable": 1035.921417,
+      "will": 1036.218875,
+      "eye": [
+        61
+      ],
+      "exact": [],
+      "gpu": [
+        1037.068417,
+        1052.094708
+      ],
+      "on": 1085.530708,
+      "enterAtIssue": 61,
+      "enterAtSample": 61,
+      "commitAtIssue": 61,
+      "commitAtSample": 61,
+      "stampAtIssue": 62,
+      "stampAtSample": 62
+    },
+    {
+      "seq": 152,
+      "issue": 1042.11825,
+      "drawable": 1052.583458,
+      "will": 1052.834833,
+      "eye": [
+        62
+      ],
+      "exact": [],
+      "gpu": [
+        1054.303667,
+        1070.896417
+      ],
+      "on": 1102.197292,
+      "enterAtIssue": 62,
+      "enterAtSample": 62,
+      "commitAtIssue": 62,
+      "commitAtSample": 62,
+      "stampAtIssue": 62,
+      "stampAtSample": 63
+    },
+    {
+      "seq": 153,
+      "issue": 1056.761292,
+      "drawable": 1069.301625,
+      "will": 1069.457833,
+      "eye": [
+        63
+      ],
+      "exact": [],
+      "gpu": [
+        1070.469958,
+        1085.696167
+      ],
+      "on": 1118.863625,
+      "enterAtIssue": 63,
+      "enterAtSample": 63,
+      "commitAtIssue": 63,
+      "commitAtSample": 63,
+      "stampAtIssue": 63,
+      "stampAtSample": 64
+    },
+    {
+      "seq": 154,
+      "issue": 1078.271,
+      "drawable": 1085.948458,
+      "will": 1086.102333,
+      "eye": [
+        64
+      ],
+      "exact": [],
+      "gpu": [
+        1086.908542,
+        1102.475333
+      ],
+      "on": 1135.5275,
+      "enterAtIssue": 64,
+      "enterAtSample": 64,
+      "commitAtIssue": 64,
+      "commitAtSample": 64,
+      "stampAtIssue": 64,
+      "stampAtSample": 65
+    },
+    {
+      "seq": 155,
+      "issue": 1095.233333,
+      "drawable": 1102.568417,
+      "will": 1102.748,
+      "eye": [
+        65
+      ],
+      "exact": [],
+      "gpu": [
+        1104.354917,
+        1118.179167
+      ],
+      "on": 1152.192583,
+      "enterAtIssue": 65,
+      "enterAtSample": 65,
+      "commitAtIssue": 65,
+      "commitAtSample": 65,
+      "stampAtIssue": 65,
+      "stampAtSample": 66
+    },
+    {
+      "seq": 156,
+      "issue": 1105.62675,
+      "drawable": 1119.270417,
+      "will": 1119.510167,
+      "eye": [
+        66
+      ],
+      "exact": [],
+      "gpu": [
+        1120.344792,
+        1135.991208
+      ],
+      "on": 1168.861542,
+      "enterAtIssue": 66,
+      "enterAtSample": 66,
+      "commitAtIssue": 66,
+      "commitAtSample": 66,
+      "stampAtIssue": 66,
+      "stampAtSample": 67
+    },
+    {
+      "seq": 157,
+      "issue": 1130.733083,
+      "drawable": 1136.088875,
+      "will": 1136.289917,
+      "eye": [
+        67
+      ],
+      "exact": [],
+      "gpu": [
+        1137.183667,
+        1151.574417
+      ],
+      "on": 1185.523958,
+      "enterAtIssue": 67,
+      "enterAtSample": 67,
+      "commitAtIssue": 67,
+      "commitAtSample": 67,
+      "stampAtIssue": 68,
+      "stampAtSample": 68
+    },
+    {
+      "seq": 158,
+      "issue": 1145.917125,
+      "drawable": 1152.565583,
+      "will": 1152.716917,
+      "eye": [
+        68
+      ],
+      "exact": [],
+      "gpu": [
+        1154.793333,
+        1170.407583
+      ],
+      "on": 1202.188917,
+      "enterAtIssue": 68,
+      "enterAtSample": 68,
+      "commitAtIssue": 68,
+      "commitAtSample": 68,
+      "stampAtIssue": 69,
+      "stampAtSample": 69
+    },
+    {
+      "seq": 159,
+      "issue": 1155.527167,
+      "drawable": 1169.291667,
+      "will": 1169.4805,
+      "eye": [
+        69
+      ],
+      "exact": [],
+      "gpu": [
+        1170.538917,
+        1184.873083
+      ],
+      "on": 1218.85425,
+      "enterAtIssue": 69,
+      "enterAtSample": 69,
+      "commitAtIssue": 69,
+      "commitAtSample": 69,
+      "stampAtIssue": 69,
+      "stampAtSample": 70
+    },
+    {
+      "seq": 160,
+      "issue": 1178.594208,
+      "drawable": 1185.840667,
+      "will": 1186.046833,
+      "eye": [
+        70
+      ],
+      "exact": [],
+      "gpu": [
+        1186.873417,
+        1202.106917
+      ],
+      "on": 1235.51975,
+      "enterAtIssue": 70,
+      "enterAtSample": 70,
+      "commitAtIssue": 70,
+      "commitAtSample": 70,
+      "stampAtIssue": 70,
+      "stampAtSample": 71
+    },
+    {
+      "seq": 161,
+      "issue": 1195.263625,
+      "drawable": 1202.748833,
+      "will": 1202.92775,
+      "eye": [
+        71
+      ],
+      "exact": [],
+      "gpu": [
+        1204.025958,
+        1218.009042
+      ],
+      "on": 1252.185708,
+      "enterAtIssue": 71,
+      "enterAtSample": 71,
+      "commitAtIssue": 71,
+      "commitAtSample": 71,
+      "stampAtIssue": 72,
+      "stampAtSample": 72
+    },
+    {
+      "seq": 162,
+      "issue": 1205.838167,
+      "drawable": 1219.3015,
+      "will": 1219.426042,
+      "eye": [
+        72
+      ],
+      "exact": [],
+      "gpu": [
+        1220.191542,
+        1235.413667
+      ],
+      "on": 1268.850542,
+      "enterAtIssue": 72,
+      "enterAtSample": 72,
+      "commitAtIssue": 72,
+      "commitAtSample": 72,
+      "stampAtIssue": 72,
+      "stampAtSample": 73
+    },
+    {
+      "seq": 163,
+      "issue": 1228.197167,
+      "drawable": 1235.918917,
+      "will": 1236.086958,
+      "eye": [
+        73
+      ],
+      "exact": [],
+      "gpu": [
+        1237.380583,
+        1251.171167
+      ],
+      "on": 1285.517583,
+      "enterAtIssue": 73,
+      "enterAtSample": 73,
+      "commitAtIssue": 73,
+      "commitAtSample": 73,
+      "stampAtIssue": 73,
+      "stampAtSample": 74
+    },
+    {
+      "seq": 164,
+      "issue": 1239.2045,
+      "drawable": 1252.62275,
+      "will": 1252.738542,
+      "eye": [
+        74
+      ],
+      "exact": [],
+      "gpu": [
+        1253.469167,
+        1269.169167
+      ],
+      "on": 1302.185167,
+      "enterAtIssue": 74,
+      "enterAtSample": 74,
+      "commitAtIssue": 74,
+      "commitAtSample": 74,
+      "stampAtIssue": 74,
+      "stampAtSample": 75
+    },
+    {
+      "seq": 165,
+      "issue": 1254.902333,
+      "drawable": 1269.260875,
+      "will": 1269.445167,
+      "eye": [
+        75
+      ],
+      "exact": [],
+      "gpu": [
+        1270.220292,
+        1284.677167
+      ],
+      "on": 1318.8475,
+      "enterAtIssue": 75,
+      "enterAtSample": 75,
+      "commitAtIssue": 75,
+      "commitAtSample": 75,
+      "stampAtIssue": 75,
+      "stampAtSample": 76
+    },
+    {
+      "seq": 166,
+      "issue": 1272.787708,
+      "drawable": 1285.913417,
+      "will": 1286.028833,
+      "eye": [
+        76
+      ],
+      "exact": [],
+      "gpu": [
+        1286.807792,
+        1302.779958
+      ],
+      "on": 1335.512375,
+      "enterAtIssue": 76,
+      "enterAtSample": 76,
+      "commitAtIssue": 76,
+      "commitAtSample": 76,
+      "stampAtIssue": 76,
+      "stampAtSample": 77
+    },
+    {
+      "seq": 167,
+      "issue": 1295.632667,
+      "drawable": 1302.676417,
+      "will": 1303.015375,
+      "eye": [
+        77
+      ],
+      "exact": [],
+      "gpu": [
+        1305.244042,
+        1319.641208
+      ],
+      "on": 1352.17775,
+      "enterAtIssue": 77,
+      "enterAtSample": 77,
+      "commitAtIssue": 77,
+      "commitAtSample": 77,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 168,
+      "issue": 1306.478583,
+      "drawable": 1319.380292,
+      "will": 1319.728,
+      "eye": [
+        78
+      ],
+      "exact": [],
+      "gpu": [
+        1320.889292,
+        1337.069417
+      ],
+      "on": 1368.843208,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 169,
+      "issue": 1329.151875,
+      "drawable": 1335.972083,
+      "will": 1336.127333,
+      "eye": [
+        78
+      ],
+      "exact": [],
+      "gpu": [
+        1337.088042,
+        1351.849542
+      ],
+      "on": 1385.513708,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 170,
+      "issue": 1344.591833,
+      "drawable": 1352.535542,
+      "will": 1352.671292,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1353.772917,
+        1368.980042
+      ],
+      "on": 1402.174083,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 171,
+      "issue": 1355.182958,
+      "drawable": 1369.337167,
+      "will": 1369.456875,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1370.043708,
+        1383.632292
+      ],
+      "on": 1418.839958,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 172,
+      "issue": 1365.007417,
+      "drawable": 1385.941792,
+      "will": 1386.020292,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1386.625667,
+        1401.819917
+      ],
+      "on": 1435.505042,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 173,
+      "issue": 1381.723208,
+      "drawable": 1402.556792,
+      "will": 1402.68275,
+      "eye": [
+        78
+      ],
+      "exact": [],
+      "gpu": [
+        1403.421042,
+        1417.665417
+      ],
+      "on": 1452.170333,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 174,
+      "issue": 1400.924,
+      "drawable": 1419.229042,
+      "will": 1419.604542,
+      "eye": [
+        78
+      ],
+      "exact": [],
+      "gpu": [
+        1420.306667,
+        1435.654292
+      ],
+      "on": 1468.835875,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 175,
+      "issue": 1416.771208,
+      "drawable": 1435.955083,
+      "will": 1436.1035,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1436.689042,
+        1450.825417
+      ],
+      "on": 1485.50125,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 176,
+      "issue": 1432.450458,
+      "drawable": 1452.4455,
+      "will": 1452.540667,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1453.160917,
+        1468.588667
+      ],
+      "on": 1502.166708,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 177,
+      "issue": 1449.174792,
+      "drawable": 1469.244083,
+      "will": 1469.351,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1469.909917,
+        1484.134792
+      ],
+      "on": 1518.832167,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 178,
+      "issue": 1465.770875,
+      "drawable": 1485.912375,
+      "will": 1485.974333,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1486.595917,
+        1502.398667
+      ],
+      "on": 1535.502208,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 179,
+      "issue": 1482.44325,
+      "drawable": 1502.5505,
+      "will": 1502.660375,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1503.419417,
+        1517.734542
+      ],
+      "on": 1552.163042,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 180,
+      "issue": 1499.08325,
+      "drawable": 1519.231458,
+      "will": 1519.325042,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1519.969917,
+        1535.998333
+      ],
+      "on": 1568.832292,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 181,
+      "issue": 1515.755375,
+      "drawable": 1535.922542,
+      "will": 1536.080917,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1536.729833,
+        1551.439417
+      ],
+      "on": 1585.493917,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 182,
+      "issue": 1532.456167,
+      "drawable": 1552.581208,
+      "will": 1552.703083,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1553.447542,
+        1569.809583
+      ],
+      "on": 1602.159333,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 183,
+      "issue": 1549.126875,
+      "drawable": 1569.351167,
+      "will": 1569.525417,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1570.252833,
+        1585.163417
+      ],
+      "on": 1618.82475,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 184,
+      "issue": 1565.745792,
+      "drawable": 1585.898917,
+      "will": 1586.028125,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1586.838792,
+        1602.597167
+      ],
+      "on": 1635.490167,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 185,
+      "issue": 1582.4995,
+      "drawable": 1602.666375,
+      "will": 1602.812083,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1603.614542,
+        1618.074583
+      ],
+      "on": 1652.155625,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 186,
+      "issue": 1599.040167,
+      "drawable": 1619.294917,
+      "will": 1619.587125,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1621.113333,
+        1637.046667
+      ],
+      "on": 1668.821708,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 187,
+      "issue": 1615.797958,
+      "drawable": 1636.012083,
+      "will": 1636.310833,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1637.829792,
+        1652.347917
+      ],
+      "on": 1685.491667,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 188,
+      "issue": 1632.462083,
+      "drawable": 1652.633,
+      "will": 1652.957875,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1654.512792,
+        1670.189792
+      ],
+      "on": 1702.151833,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 189,
+      "issue": 1649.146125,
+      "drawable": 1669.404375,
+      "will": 1669.804583,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1672.261792,
+        1686.537458
+      ],
+      "on": 1718.817333,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 190,
+      "issue": 1665.947667,
+      "drawable": 1686.058875,
+      "will": 1686.595417,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1688.871917,
+        1705.036917
+      ],
+      "on": 1735.482708,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 191,
+      "issue": 1682.716875,
+      "drawable": 1702.607,
+      "will": 1703.054333,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1705.646292,
+        1719.898708
+      ],
+      "on": 1752.149208,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 192,
+      "issue": 1699.308125,
+      "drawable": 1719.291875,
+      "will": 1719.735042,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1722.000208,
+        1737.740417
+      ],
+      "on": 1768.813625,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 193,
+      "issue": 1716.024625,
+      "drawable": 1735.995667,
+      "will": 1736.482708,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1739.722167,
+        1753.938583
+      ],
+      "on": 1785.479,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 194,
+      "issue": 1732.595333,
+      "drawable": 1752.776708,
+      "will": 1753.238208,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1755.648417,
+        1771.656667
+      ],
+      "on": 1802.144375,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 195,
+      "issue": 1749.304792,
+      "drawable": 1769.345083,
+      "will": 1769.770042,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1772.638583,
+        1787.143083
+      ],
+      "on": 1818.809833,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 196,
+      "issue": 1765.974583,
+      "drawable": 1785.964333,
+      "will": 1786.442708,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1788.607083,
+        1804.286542
+      ],
+      "on": 1835.475167,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 197,
+      "issue": 1782.605708,
+      "drawable": 1802.641875,
+      "will": 1803.108708,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1805.092917,
+        1819.168083
+      ],
+      "on": 1852.140625,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 198,
+      "issue": 1799.289292,
+      "drawable": 1819.315083,
+      "will": 1819.837292,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1822.251958,
+        1837.589208
+      ],
+      "on": 1868.806083,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 199,
+      "issue": 1816.052333,
+      "drawable": 1835.871917,
+      "will": 1836.217708,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1837.744292,
+        1851.678208
+      ],
+      "on": 1885.4715,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 200,
+      "issue": 1832.607792,
+      "drawable": 1852.586833,
+      "will": 1853.114,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1855.189792,
+        1870.644583
+      ],
+      "on": 1902.142417,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 201,
+      "issue": 1849.136208,
+      "drawable": 1869.403458,
+      "will": 1869.890417,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1871.658833,
+        1885.567833
+      ],
+      "on": 1918.802333,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 202,
+      "issue": 1865.946958,
+      "drawable": 1885.851,
+      "will": 1886.094792,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1887.377167,
+        1902.925708
+      ],
+      "on": 1935.468625,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 203,
+      "issue": 1882.508792,
+      "drawable": 1902.719958,
+      "will": 1903.492833,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1907.542417,
+        1920.243208
+      ],
+      "on": 1952.137,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    },
+    {
+      "seq": 204,
+      "issue": 1899.323667,
+      "drawable": 1919.266458,
+      "will": 1919.507375,
+      "eye": [],
+      "exact": [],
+      "gpu": [
+        1920.751083,
+        1935.886292
+      ],
+      "on": 1968.798542,
+      "enterAtIssue": 78,
+      "enterAtSample": 78,
+      "commitAtIssue": 78,
+      "commitAtSample": 78,
+      "stampAtIssue": 78,
+      "stampAtSample": 78
+    }
+  ],
+  "inputs": [
+    {
+      "i": 1,
+      "pan": 1,
+      "stamp": -5.3125,
+      "enter": 0.0,
+      "begin": 0.730708,
+      "preview": 0.921,
+      "commit": 3.289333,
+      "aimRecorded": 3.67025,
+      "returned": 3.728458,
+      "delta": 0.9668663740158081
+    },
+    {
+      "i": 2,
+      "pan": 2,
+      "stamp": 12.251833,
+      "enter": 20.096792,
+      "begin": 20.174042,
+      "preview": 20.3315,
+      "commit": 21.990417,
+      "aimRecorded": 22.010667,
+      "returned": 22.034208,
+      "delta": 0.07734930515289307
+    },
+    {
+      "i": 3,
+      "pan": 3,
+      "stamp": 28.901333,
+      "enter": 41.470083,
+      "begin": 41.497458,
+      "preview": 41.555458,
+      "commit": 42.269833,
+      "aimRecorded": 42.281708,
+      "returned": 42.297542,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 4,
+      "pan": 4,
+      "stamp": 44.646375,
+      "enter": 57.432625,
+      "begin": 57.469833,
+      "preview": 57.549667,
+      "commit": 58.487167,
+      "aimRecorded": 58.502458,
+      "returned": 58.523667,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 5,
+      "pan": 5,
+      "stamp": 78.9185,
+      "enter": 95.470292,
+      "begin": 95.500958,
+      "preview": 95.561125,
+      "commit": 96.523542,
+      "aimRecorded": 96.536208,
+      "returned": 96.552625,
+      "delta": 0.2320479303598404
+    },
+    {
+      "i": 6,
+      "pan": 6,
+      "stamp": 95.378125,
+      "enter": 107.000333,
+      "begin": 107.031958,
+      "preview": 107.103542,
+      "commit": 107.8265,
+      "aimRecorded": 107.839875,
+      "returned": 107.858375,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 7,
+      "pan": 7,
+      "stamp": 112.251833,
+      "enter": 128.125125,
+      "begin": 128.158833,
+      "preview": 128.226542,
+      "commit": 129.341083,
+      "aimRecorded": 129.357,
+      "returned": 129.373375,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 8,
+      "pan": 8,
+      "stamp": 128.528167,
+      "enter": 145.553583,
+      "begin": 145.581583,
+      "preview": 145.643375,
+      "commit": 146.362125,
+      "aimRecorded": 146.373375,
+      "returned": 146.390375,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 9,
+      "pan": 9,
+      "stamp": 145.585167,
+      "enter": 153.840792,
+      "begin": 153.924208,
+      "preview": 154.116125,
+      "commit": 155.863708,
+      "aimRecorded": 155.882792,
+      "returned": 155.91275,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 10,
+      "pan": 10,
+      "stamp": 162.108958,
+      "enter": 177.215917,
+      "begin": 177.242708,
+      "preview": 177.303417,
+      "commit": 178.032583,
+      "aimRecorded": 178.049667,
+      "returned": 178.065708,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 11,
+      "pan": 11,
+      "stamp": 178.9185,
+      "enter": 187.64825,
+      "begin": 187.762792,
+      "preview": 187.944083,
+      "commit": 189.645125,
+      "aimRecorded": 189.65975,
+      "returned": 189.679458,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 12,
+      "pan": 12,
+      "stamp": 195.585167,
+      "enter": 211.357292,
+      "begin": 211.385292,
+      "preview": 211.442417,
+      "commit": 212.140917,
+      "aimRecorded": 212.15275,
+      "returned": 212.168,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 13,
+      "pan": 13,
+      "stamp": 212.251833,
+      "enter": 228.18175,
+      "begin": 228.207625,
+      "preview": 228.264708,
+      "commit": 228.957375,
+      "aimRecorded": 228.971875,
+      "returned": 228.987792,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 14,
+      "pan": 14,
+      "stamp": 228.9185,
+      "enter": 246.277458,
+      "begin": 246.305417,
+      "preview": 246.362333,
+      "commit": 247.342167,
+      "aimRecorded": 247.354292,
+      "returned": 247.369542,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 15,
+      "pan": 15,
+      "stamp": 245.585167,
+      "enter": 255.260708,
+      "begin": 255.341208,
+      "preview": 255.499792,
+      "commit": 256.559875,
+      "aimRecorded": 256.594125,
+      "returned": 256.64075,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 16,
+      "pan": 16,
+      "stamp": 262.251833,
+      "enter": 276.789167,
+      "begin": 276.818292,
+      "preview": 276.872625,
+      "commit": 277.572625,
+      "aimRecorded": 277.583833,
+      "returned": 277.598833,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 17,
+      "pan": 17,
+      "stamp": 278.9185,
+      "enter": 294.2975,
+      "begin": 294.337917,
+      "preview": 294.396667,
+      "commit": 295.087875,
+      "aimRecorded": 295.098958,
+      "returned": 295.114042,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 18,
+      "pan": 18,
+      "stamp": 295.585167,
+      "enter": 304.310458,
+      "begin": 304.339083,
+      "preview": 304.403083,
+      "commit": 305.705417,
+      "aimRecorded": 305.720042,
+      "returned": 305.745708,
+      "delta": 0.15469861030578613
+    },
+    {
+      "i": 19,
+      "pan": 19,
+      "stamp": 312.251833,
+      "enter": 326.014458,
+      "begin": 326.041,
+      "preview": 326.096958,
+      "commit": 326.800833,
+      "aimRecorded": 326.812125,
+      "returned": 326.827458,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 20,
+      "pan": 20,
+      "stamp": 328.9185,
+      "enter": 343.802875,
+      "begin": 343.826833,
+      "preview": 343.879375,
+      "commit": 344.562083,
+      "aimRecorded": 344.579625,
+      "returned": 344.595333,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 21,
+      "pan": 21,
+      "stamp": 345.238083,
+      "enter": 355.02975,
+      "begin": 355.072,
+      "preview": 355.152625,
+      "commit": 356.153375,
+      "aimRecorded": 356.165,
+      "returned": 356.185167,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 22,
+      "pan": 22,
+      "stamp": 362.251833,
+      "enter": 377.115917,
+      "begin": 377.140833,
+      "preview": 377.196208,
+      "commit": 377.8775,
+      "aimRecorded": 377.888958,
+      "returned": 377.903833,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 23,
+      "pan": 23,
+      "stamp": 378.9185,
+      "enter": 394.3565,
+      "begin": 394.383417,
+      "preview": 394.439958,
+      "commit": 395.104083,
+      "aimRecorded": 395.117958,
+      "returned": 395.133542,
+      "delta": 0.15469861030578613
+    },
+    {
+      "i": 24,
+      "pan": 24,
+      "stamp": 395.585167,
+      "enter": 404.189833,
+      "begin": 404.271083,
+      "preview": 404.431167,
+      "commit": 405.838042,
+      "aimRecorded": 405.878875,
+      "returned": 405.901,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 25,
+      "pan": 25,
+      "stamp": 412.251833,
+      "enter": 428.098833,
+      "begin": 428.12975,
+      "preview": 428.1885,
+      "commit": 429.023083,
+      "aimRecorded": 429.03575,
+      "returned": 429.05325,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 26,
+      "pan": 26,
+      "stamp": 428.304083,
+      "enter": 443.627917,
+      "begin": 443.655167,
+      "preview": 443.711417,
+      "commit": 444.360583,
+      "aimRecorded": 444.374833,
+      "returned": 444.39025,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 27,
+      "pan": 27,
+      "stamp": 445.585167,
+      "enter": 455.124542,
+      "begin": 455.175917,
+      "preview": 455.268667,
+      "commit": 456.063708,
+      "aimRecorded": 456.076792,
+      "returned": 456.094583,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 28,
+      "pan": 28,
+      "stamp": 461.731333,
+      "enter": 477.2995,
+      "begin": 477.324958,
+      "preview": 477.379667,
+      "commit": 478.048333,
+      "aimRecorded": 478.059792,
+      "returned": 478.075167,
+      "delta": 0.15469861030578613
+    },
+    {
+      "i": 29,
+      "pan": 29,
+      "stamp": 478.9185,
+      "enter": 493.785083,
+      "begin": 493.815625,
+      "preview": 493.875292,
+      "commit": 494.55875,
+      "aimRecorded": 494.576375,
+      "returned": 494.591792,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 30,
+      "pan": 30,
+      "stamp": 495.585167,
+      "enter": 503.521042,
+      "begin": 503.908042,
+      "preview": 503.989875,
+      "commit": 505.446333,
+      "aimRecorded": 505.463542,
+      "returned": 505.482667,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 31,
+      "pan": 31,
+      "stamp": 512.251833,
+      "enter": 526.512625,
+      "begin": 526.543583,
+      "preview": 526.606625,
+      "commit": 527.307333,
+      "aimRecorded": 527.318958,
+      "returned": 527.334583,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 32,
+      "pan": 32,
+      "stamp": 528.9185,
+      "enter": 544.242458,
+      "begin": 544.26775,
+      "preview": 544.320458,
+      "commit": 544.980208,
+      "aimRecorded": 544.991208,
+      "returned": 545.0065,
+      "delta": 0.15469861030578613
+    },
+    {
+      "i": 33,
+      "pan": 33,
+      "stamp": 545.585167,
+      "enter": 553.840458,
+      "begin": 553.867083,
+      "preview": 554.029833,
+      "commit": 555.37825,
+      "aimRecorded": 555.392917,
+      "returned": 555.455375,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 34,
+      "pan": 34,
+      "stamp": 562.251833,
+      "enter": 576.712,
+      "begin": 576.738292,
+      "preview": 576.801,
+      "commit": 577.48425,
+      "aimRecorded": 577.495917,
+      "returned": 577.51125,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 35,
+      "pan": 35,
+      "stamp": 578.9185,
+      "enter": 595.526833,
+      "begin": 595.554958,
+      "preview": 595.612792,
+      "commit": 596.299583,
+      "aimRecorded": 596.312292,
+      "returned": 596.329583,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 36,
+      "pan": 36,
+      "stamp": 595.585167,
+      "enter": 605.542833,
+      "begin": 605.6345,
+      "preview": 605.86575,
+      "commit": 606.908167,
+      "aimRecorded": 606.921208,
+      "returned": 606.940583,
+      "delta": 0.15469861030578613
+    },
+    {
+      "i": 37,
+      "pan": 37,
+      "stamp": 612.251833,
+      "enter": 629.276208,
+      "begin": 629.305,
+      "preview": 629.375667,
+      "commit": 630.074458,
+      "aimRecorded": 630.19475,
+      "returned": 630.214583,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 38,
+      "pan": 38,
+      "stamp": 628.9185,
+      "enter": 646.272333,
+      "begin": 646.298583,
+      "preview": 646.353625,
+      "commit": 647.341583,
+      "aimRecorded": 647.356958,
+      "returned": 647.373292,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 39,
+      "pan": 39,
+      "stamp": 645.585167,
+      "enter": 654.98225,
+      "begin": 655.078125,
+      "preview": 655.334458,
+      "commit": 656.550417,
+      "aimRecorded": 656.563708,
+      "returned": 656.583417,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 40,
+      "pan": 40,
+      "stamp": 662.251833,
+      "enter": 677.156208,
+      "begin": 677.182125,
+      "preview": 677.238833,
+      "commit": 677.952875,
+      "aimRecorded": 677.967708,
+      "returned": 677.983417,
+      "delta": 0.15469861030578613
+    },
+    {
+      "i": 41,
+      "pan": 41,
+      "stamp": 677.953042,
+      "enter": 694.011958,
+      "begin": 694.039708,
+      "preview": 694.101125,
+      "commit": 694.802792,
+      "aimRecorded": 694.814167,
+      "returned": 694.829833,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 42,
+      "pan": 42,
+      "stamp": 695.585167,
+      "enter": 704.437792,
+      "begin": 704.532167,
+      "preview": 704.678167,
+      "commit": 706.279042,
+      "aimRecorded": 706.294083,
+      "returned": 706.335667,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 43,
+      "pan": 43,
+      "stamp": 712.251833,
+      "enter": 730.060958,
+      "begin": 730.088125,
+      "preview": 730.153667,
+      "commit": 730.871917,
+      "aimRecorded": 730.883958,
+      "returned": 730.900625,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 44,
+      "pan": 44,
+      "stamp": 727.877625,
+      "enter": 744.852833,
+      "begin": 744.877958,
+      "preview": 744.934625,
+      "commit": 745.974375,
+      "aimRecorded": 745.992375,
+      "returned": 746.008125,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 45,
+      "pan": 45,
+      "stamp": 745.066333,
+      "enter": 753.242375,
+      "begin": 753.271875,
+      "preview": 753.341667,
+      "commit": 754.97525,
+      "aimRecorded": 754.992292,
+      "returned": 755.011292,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 46,
+      "pan": 46,
+      "stamp": 761.388375,
+      "enter": 777.409667,
+      "begin": 777.435542,
+      "preview": 777.492083,
+      "commit": 778.086833,
+      "aimRecorded": 778.098042,
+      "returned": 778.113583,
+      "delta": 0.15469861030578613
+    },
+    {
+      "i": 47,
+      "pan": 47,
+      "stamp": 778.9185,
+      "enter": 787.486625,
+      "begin": 787.511542,
+      "preview": 787.572333,
+      "commit": 788.535917,
+      "aimRecorded": 788.55,
+      "returned": 788.572208,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 48,
+      "pan": 48,
+      "stamp": 795.002375,
+      "enter": 804.248125,
+      "begin": 804.33125,
+      "preview": 804.507375,
+      "commit": 805.667875,
+      "aimRecorded": 805.687292,
+      "returned": 805.727292,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 49,
+      "pan": 49,
+      "stamp": 812.251792,
+      "enter": 826.885375,
+      "begin": 826.912542,
+      "preview": 826.973083,
+      "commit": 827.578542,
+      "aimRecorded": 827.589708,
+      "returned": 827.605417,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 50,
+      "pan": 50,
+      "stamp": 828.9185,
+      "enter": 839.094667,
+      "begin": 839.124375,
+      "preview": 839.244208,
+      "commit": 839.857042,
+      "aimRecorded": 839.868292,
+      "returned": 839.884625,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 51,
+      "pan": 51,
+      "stamp": 845.010375,
+      "enter": 855.235417,
+      "begin": 855.277292,
+      "preview": 855.360167,
+      "commit": 856.0615,
+      "aimRecorded": 856.078292,
+      "returned": 856.101375,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 52,
+      "pan": 52,
+      "stamp": 862.251833,
+      "enter": 876.768,
+      "begin": 876.7925,
+      "preview": 876.853375,
+      "commit": 877.437583,
+      "aimRecorded": 877.448958,
+      "returned": 877.464125,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 53,
+      "pan": 53,
+      "stamp": 878.9185,
+      "enter": 888.773958,
+      "begin": 888.857958,
+      "preview": 888.93925,
+      "commit": 889.601875,
+      "aimRecorded": 889.615042,
+      "returned": 889.632708,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 54,
+      "pan": 54,
+      "stamp": 895.585125,
+      "enter": 905.530208,
+      "begin": 905.583083,
+      "preview": 905.69625,
+      "commit": 906.510125,
+      "aimRecorded": 906.527542,
+      "returned": 906.549833,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 55,
+      "pan": 55,
+      "stamp": 912.251792,
+      "enter": 927.365,
+      "begin": 927.393375,
+      "preview": 927.455125,
+      "commit": 928.086542,
+      "aimRecorded": 928.098042,
+      "returned": 928.11375,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 56,
+      "pan": 56,
+      "stamp": 927.891542,
+      "enter": 943.353292,
+      "begin": 943.3775,
+      "preview": 943.440333,
+      "commit": 944.04125,
+      "aimRecorded": 944.052417,
+      "returned": 944.067667,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 57,
+      "pan": 57,
+      "stamp": 944.767583,
+      "enter": 954.333875,
+      "begin": 954.375167,
+      "preview": 954.453875,
+      "commit": 955.591625,
+      "aimRecorded": 955.603542,
+      "returned": 955.620208,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 58,
+      "pan": 58,
+      "stamp": 961.423667,
+      "enter": 976.888125,
+      "begin": 976.91325,
+      "preview": 976.970042,
+      "commit": 977.621125,
+      "aimRecorded": 977.641833,
+      "returned": 977.658583,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 59,
+      "pan": 59,
+      "stamp": 978.918458,
+      "enter": 988.8505,
+      "begin": 988.87925,
+      "preview": 988.940792,
+      "commit": 989.630125,
+      "aimRecorded": 989.642042,
+      "returned": 989.663042,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 60,
+      "pan": 60,
+      "stamp": 995.585167,
+      "enter": 1005.621042,
+      "begin": 1005.657417,
+      "preview": 1005.7335,
+      "commit": 1006.414917,
+      "aimRecorded": 1006.426417,
+      "returned": 1006.443833,
+      "delta": 0.07734930515289307
+    },
+    {
+      "i": 61,
+      "pan": 61,
+      "stamp": 1012.251792,
+      "enter": 1030.123042,
+      "begin": 1030.156292,
+      "preview": 1030.2245,
+      "commit": 1030.833417,
+      "aimRecorded": 1030.845292,
+      "returned": 1030.861583,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 62,
+      "pan": 62,
+      "stamp": 1028.698917,
+      "enter": 1041.375875,
+      "begin": 1041.406875,
+      "preview": 1041.466792,
+      "commit": 1042.035917,
+      "aimRecorded": 1042.047083,
+      "returned": 1042.063542,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 63,
+      "pan": 63,
+      "stamp": 1045.585167,
+      "enter": 1055.5065,
+      "begin": 1055.6005,
+      "preview": 1055.794625,
+      "commit": 1056.661,
+      "aimRecorded": 1056.674083,
+      "returned": 1056.69475,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 64,
+      "pan": 64,
+      "stamp": 1062.251792,
+      "enter": 1077.471417,
+      "begin": 1077.497792,
+      "preview": 1077.560708,
+      "commit": 1078.176167,
+      "aimRecorded": 1078.187542,
+      "returned": 1078.202875,
+      "delta": 0.07734930515289307
+    },
+    {
+      "i": 65,
+      "pan": 65,
+      "stamp": 1078.9185,
+      "enter": 1094.369,
+      "begin": 1094.408917,
+      "preview": 1094.479917,
+      "commit": 1095.135917,
+      "aimRecorded": 1095.147708,
+      "returned": 1095.163542,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 66,
+      "pan": 66,
+      "stamp": 1095.585125,
+      "enter": 1103.878375,
+      "begin": 1103.907708,
+      "preview": 1103.9735,
+      "commit": 1105.505917,
+      "aimRecorded": 1105.52075,
+      "returned": 1105.543125,
+      "delta": 0.07734930515289307
+    },
+    {
+      "i": 67,
+      "pan": 67,
+      "stamp": 1111.793583,
+      "enter": 1129.612875,
+      "begin": 1129.641167,
+      "preview": 1129.714042,
+      "commit": 1130.631625,
+      "aimRecorded": 1130.644042,
+      "returned": 1130.6605,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 68,
+      "pan": 68,
+      "stamp": 1128.9185,
+      "enter": 1145.123167,
+      "begin": 1145.148958,
+      "preview": 1145.203167,
+      "commit": 1145.829,
+      "aimRecorded": 1145.840333,
+      "returned": 1145.855875,
+      "delta": 0.07734930515289307
+    },
+    {
+      "i": 69,
+      "pan": 69,
+      "stamp": 1145.585167,
+      "enter": 1153.957917,
+      "begin": 1154.065917,
+      "preview": 1154.129375,
+      "commit": 1155.396083,
+      "aimRecorded": 1155.410167,
+      "returned": 1155.431042,
+      "delta": 0.1160239651799202
+    },
+    {
+      "i": 70,
+      "pan": 70,
+      "stamp": 1162.251833,
+      "enter": 1177.778625,
+      "begin": 1177.805583,
+      "preview": 1177.865542,
+      "commit": 1178.500458,
+      "aimRecorded": 1178.511917,
+      "returned": 1178.527125,
+      "delta": 0.07734930515289307
+    },
+    {
+      "i": 71,
+      "pan": 71,
+      "stamp": 1178.9185,
+      "enter": 1194.439333,
+      "begin": 1194.466458,
+      "preview": 1194.525833,
+      "commit": 1195.164625,
+      "aimRecorded": 1195.176042,
+      "returned": 1195.191917,
+      "delta": 0.07734930515289307
+    },
+    {
+      "i": 72,
+      "pan": 72,
+      "stamp": 1194.993542,
+      "enter": 1204.927167,
+      "begin": 1204.967583,
+      "preview": 1205.057875,
+      "commit": 1205.733833,
+      "aimRecorded": 1205.749708,
+      "returned": 1205.76675,
+      "delta": 0.07734930515289307
+    },
+    {
+      "i": 73,
+      "pan": 73,
+      "stamp": 1212.251833,
+      "enter": 1227.492375,
+      "begin": 1227.517875,
+      "preview": 1227.561,
+      "commit": 1228.109833,
+      "aimRecorded": 1228.120583,
+      "returned": 1228.135875,
+      "delta": 0.07734930515289307
+    },
+    {
+      "i": 74,
+      "pan": 74,
+      "stamp": 1228.918458,
+      "enter": 1237.650625,
+      "begin": 1237.688375,
+      "preview": 1237.773042,
+      "commit": 1239.0415,
+      "aimRecorded": 1239.07825,
+      "returned": 1239.096917,
+      "delta": 0.07734930515289307
+    },
+    {
+      "i": 75,
+      "pan": 75,
+      "stamp": 1244.680375,
+      "enter": 1254.029958,
+      "begin": 1254.068125,
+      "preview": 1254.143667,
+      "commit": 1254.81525,
+      "aimRecorded": 1254.83,
+      "returned": 1254.846625,
+      "delta": 0.07734930515289307
+    },
+    {
+      "i": 76,
+      "pan": 76,
+      "stamp": 1262.251833,
+      "enter": 1271.559875,
+      "begin": 1271.593333,
+      "preview": 1271.648917,
+      "commit": 1272.683917,
+      "aimRecorded": 1272.698667,
+      "returned": 1272.719333,
+      "delta": 0.07734930515289307
+    },
+    {
+      "i": 77,
+      "pan": 77,
+      "stamp": 1278.368667,
+      "enter": 1294.82825,
+      "begin": 1294.855667,
+      "preview": 1294.913333,
+      "commit": 1295.540083,
+      "aimRecorded": 1295.552125,
+      "returned": 1295.568167,
+      "delta": 0.03867465257644653
+    },
+    {
+      "i": 78,
+      "pan": 78,
+      "stamp": 1295.585167,
+      "enter": 1303.788667,
+      "begin": 1303.870792,
+      "preview": 1304.041042,
+      "commit": 1306.262167,
+      "aimRecorded": 1306.311292,
+      "returned": 1306.337333,
+      "delta": 0.07734930515289307
+    }
+  ],
+  "pulses": [],
+  "main": null,
+  "pan": [
+    {
+      "pan": 1,
+      "t": 0.0,
+      "stamp": -5.3125,
+      "state": 1
+    },
+    {
+      "pan": 2,
+      "t": 20.096792,
+      "stamp": 12.251833,
+      "state": 2
+    },
+    {
+      "pan": 3,
+      "t": 41.470083,
+      "stamp": 28.901333,
+      "state": 2
+    },
+    {
+      "pan": 4,
+      "t": 57.432625,
+      "stamp": 44.646375,
+      "state": 2
+    },
+    {
+      "pan": 5,
+      "t": 95.470292,
+      "stamp": 78.9185,
+      "state": 2
+    },
+    {
+      "pan": 6,
+      "t": 107.000333,
+      "stamp": 95.378125,
+      "state": 2
+    },
+    {
+      "pan": 7,
+      "t": 128.125125,
+      "stamp": 112.251833,
+      "state": 2
+    },
+    {
+      "pan": 8,
+      "t": 145.553583,
+      "stamp": 128.528167,
+      "state": 2
+    },
+    {
+      "pan": 9,
+      "t": 153.840792,
+      "stamp": 145.585167,
+      "state": 2
+    },
+    {
+      "pan": 10,
+      "t": 177.215917,
+      "stamp": 162.108958,
+      "state": 2
+    },
+    {
+      "pan": 11,
+      "t": 187.64825,
+      "stamp": 178.9185,
+      "state": 2
+    },
+    {
+      "pan": 12,
+      "t": 211.357292,
+      "stamp": 195.585167,
+      "state": 2
+    },
+    {
+      "pan": 13,
+      "t": 228.18175,
+      "stamp": 212.251833,
+      "state": 2
+    },
+    {
+      "pan": 14,
+      "t": 246.277458,
+      "stamp": 228.9185,
+      "state": 2
+    },
+    {
+      "pan": 15,
+      "t": 255.260708,
+      "stamp": 245.585167,
+      "state": 2
+    },
+    {
+      "pan": 16,
+      "t": 276.789167,
+      "stamp": 262.251833,
+      "state": 2
+    },
+    {
+      "pan": 17,
+      "t": 294.2975,
+      "stamp": 278.9185,
+      "state": 2
+    },
+    {
+      "pan": 18,
+      "t": 304.310458,
+      "stamp": 295.585167,
+      "state": 2
+    },
+    {
+      "pan": 19,
+      "t": 326.014458,
+      "stamp": 312.251833,
+      "state": 2
+    },
+    {
+      "pan": 20,
+      "t": 343.802875,
+      "stamp": 328.9185,
+      "state": 2
+    },
+    {
+      "pan": 21,
+      "t": 355.02975,
+      "stamp": 345.238083,
+      "state": 2
+    },
+    {
+      "pan": 22,
+      "t": 377.115917,
+      "stamp": 362.251833,
+      "state": 2
+    },
+    {
+      "pan": 23,
+      "t": 394.3565,
+      "stamp": 378.9185,
+      "state": 2
+    },
+    {
+      "pan": 24,
+      "t": 404.189833,
+      "stamp": 395.585167,
+      "state": 2
+    },
+    {
+      "pan": 25,
+      "t": 428.098833,
+      "stamp": 412.251833,
+      "state": 2
+    },
+    {
+      "pan": 26,
+      "t": 443.627917,
+      "stamp": 428.304083,
+      "state": 2
+    },
+    {
+      "pan": 27,
+      "t": 455.124542,
+      "stamp": 445.585167,
+      "state": 2
+    },
+    {
+      "pan": 28,
+      "t": 477.2995,
+      "stamp": 461.731333,
+      "state": 2
+    },
+    {
+      "pan": 29,
+      "t": 493.785083,
+      "stamp": 478.9185,
+      "state": 2
+    },
+    {
+      "pan": 30,
+      "t": 503.521042,
+      "stamp": 495.585167,
+      "state": 2
+    },
+    {
+      "pan": 31,
+      "t": 526.512625,
+      "stamp": 512.251833,
+      "state": 2
+    },
+    {
+      "pan": 32,
+      "t": 544.242458,
+      "stamp": 528.9185,
+      "state": 2
+    },
+    {
+      "pan": 33,
+      "t": 553.840458,
+      "stamp": 545.585167,
+      "state": 2
+    },
+    {
+      "pan": 34,
+      "t": 576.712,
+      "stamp": 562.251833,
+      "state": 2
+    },
+    {
+      "pan": 35,
+      "t": 595.526833,
+      "stamp": 578.9185,
+      "state": 2
+    },
+    {
+      "pan": 36,
+      "t": 605.542833,
+      "stamp": 595.585167,
+      "state": 2
+    },
+    {
+      "pan": 37,
+      "t": 629.276208,
+      "stamp": 612.251833,
+      "state": 2
+    },
+    {
+      "pan": 38,
+      "t": 646.272333,
+      "stamp": 628.9185,
+      "state": 2
+    },
+    {
+      "pan": 39,
+      "t": 654.98225,
+      "stamp": 645.585167,
+      "state": 2
+    },
+    {
+      "pan": 40,
+      "t": 677.156208,
+      "stamp": 662.251833,
+      "state": 2
+    },
+    {
+      "pan": 41,
+      "t": 694.011958,
+      "stamp": 677.953042,
+      "state": 2
+    },
+    {
+      "pan": 42,
+      "t": 704.437792,
+      "stamp": 695.585167,
+      "state": 2
+    },
+    {
+      "pan": 43,
+      "t": 730.060958,
+      "stamp": 712.251833,
+      "state": 2
+    },
+    {
+      "pan": 44,
+      "t": 744.852833,
+      "stamp": 727.877625,
+      "state": 2
+    },
+    {
+      "pan": 45,
+      "t": 753.242375,
+      "stamp": 745.066333,
+      "state": 2
+    },
+    {
+      "pan": 46,
+      "t": 777.409667,
+      "stamp": 761.388375,
+      "state": 2
+    },
+    {
+      "pan": 47,
+      "t": 787.486625,
+      "stamp": 778.9185,
+      "state": 2
+    },
+    {
+      "pan": 48,
+      "t": 804.248125,
+      "stamp": 795.002375,
+      "state": 2
+    },
+    {
+      "pan": 49,
+      "t": 826.885375,
+      "stamp": 812.251792,
+      "state": 2
+    },
+    {
+      "pan": 50,
+      "t": 839.094667,
+      "stamp": 828.9185,
+      "state": 2
+    },
+    {
+      "pan": 51,
+      "t": 855.235417,
+      "stamp": 845.010375,
+      "state": 2
+    },
+    {
+      "pan": 52,
+      "t": 876.768,
+      "stamp": 862.251833,
+      "state": 2
+    },
+    {
+      "pan": 53,
+      "t": 888.773958,
+      "stamp": 878.9185,
+      "state": 2
+    },
+    {
+      "pan": 54,
+      "t": 905.530208,
+      "stamp": 895.585125,
+      "state": 2
+    },
+    {
+      "pan": 55,
+      "t": 927.365,
+      "stamp": 912.251792,
+      "state": 2
+    },
+    {
+      "pan": 56,
+      "t": 943.353292,
+      "stamp": 927.891542,
+      "state": 2
+    },
+    {
+      "pan": 57,
+      "t": 954.333875,
+      "stamp": 944.767583,
+      "state": 2
+    },
+    {
+      "pan": 58,
+      "t": 976.888125,
+      "stamp": 961.423667,
+      "state": 2
+    },
+    {
+      "pan": 59,
+      "t": 988.8505,
+      "stamp": 978.918458,
+      "state": 2
+    },
+    {
+      "pan": 60,
+      "t": 1005.621042,
+      "stamp": 995.585167,
+      "state": 2
+    },
+    {
+      "pan": 61,
+      "t": 1030.123042,
+      "stamp": 1012.251792,
+      "state": 2
+    },
+    {
+      "pan": 62,
+      "t": 1041.375875,
+      "stamp": 1028.698917,
+      "state": 2
+    },
+    {
+      "pan": 63,
+      "t": 1055.5065,
+      "stamp": 1045.585167,
+      "state": 2
+    },
+    {
+      "pan": 64,
+      "t": 1077.471417,
+      "stamp": 1062.251792,
+      "state": 2
+    },
+    {
+      "pan": 65,
+      "t": 1094.369,
+      "stamp": 1078.9185,
+      "state": 2
+    },
+    {
+      "pan": 66,
+      "t": 1103.878375,
+      "stamp": 1095.585125,
+      "state": 2
+    },
+    {
+      "pan": 67,
+      "t": 1129.612875,
+      "stamp": 1111.793583,
+      "state": 2
+    },
+    {
+      "pan": 68,
+      "t": 1145.123167,
+      "stamp": 1128.9185,
+      "state": 2
+    },
+    {
+      "pan": 69,
+      "t": 1153.957917,
+      "stamp": 1145.585167,
+      "state": 2
+    },
+    {
+      "pan": 70,
+      "t": 1177.778625,
+      "stamp": 1162.251833,
+      "state": 2
+    },
+    {
+      "pan": 71,
+      "t": 1194.439333,
+      "stamp": 1178.9185,
+      "state": 2
+    },
+    {
+      "pan": 72,
+      "t": 1204.927167,
+      "stamp": 1194.993542,
+      "state": 2
+    },
+    {
+      "pan": 73,
+      "t": 1227.492375,
+      "stamp": 1212.251833,
+      "state": 2
+    },
+    {
+      "pan": 74,
+      "t": 1237.650625,
+      "stamp": 1228.918458,
+      "state": 2
+    },
+    {
+      "pan": 75,
+      "t": 1254.029958,
+      "stamp": 1244.680375,
+      "state": 2
+    },
+    {
+      "pan": 76,
+      "t": 1271.559875,
+      "stamp": 1262.251833,
+      "state": 2
+    },
+    {
+      "pan": 77,
+      "t": 1294.82825,
+      "stamp": 1278.368667,
+      "state": 2
+    },
+    {
+      "pan": 78,
+      "t": 1303.788667,
+      "stamp": 1295.585167,
+      "state": 2
+    },
+    {
+      "pan": 79,
+      "t": 1399.690667,
+      "stamp": 1386.876708,
+      "state": 3
+    }
+  ]
+}

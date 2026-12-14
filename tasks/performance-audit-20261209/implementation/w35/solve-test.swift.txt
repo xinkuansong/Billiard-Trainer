@@ -1,0 +1,194 @@
+
+#if DEBUG
+final class ContinuousAimWorker35Tests: XCTestCase {
+    func testWholeSolveForHeldAim() throws {
+        struct Fixture {
+            let name: String
+            let cue: SCNVector3
+            let aim: SCNVector3
+            let obstacles: [SCNVector3]
+            let spinX: Double
+            let spinY: Double
+            let speed: Double
+        }
+        func vector(_ bits: [UInt32]) -> SCNVector3 {
+            SCNVector3(Float(bitPattern: bits[0]), Float(bitPattern: bits[1]), Float(bitPattern: bits[2]))
+        }
+        // W16 INPUTS.json raw positions/order, not a newly generated grid.
+        let obstacleBits: [[UInt32]] = [[3204448256, 1062477182, 1043878380], [3184315597, 1062477182, 1051260355], [1050253722, 1062477182, 1056293519], [3204448256, 1062477182, 1056293519], [1050253722, 1062477182, 1051260355], [3211159142, 1062477182, 1056293519], [1060320051, 1062477182, 1056293519], [3211159142, 1062477182, 1043878380], [1060320051, 1062477182, 1051260355], [3184315597, 1062477182, 1043878380], [3211159142, 1062477182, 1051260355], [1050253722, 1062477182, 1043878380], [3184315597, 1062477182, 1056293519], [3204448256, 1062477182, 1051260355], [1060320051, 1062477182, 1043878380]]
+        let fixtures: [Fixture] = [
+            .init(name: "ordinary-many-ball", cue: vector([0, 1062477182, 0]), aim: vector([1065353216, 0, 0]),
+                  obstacles: obstacleBits.map(vector), spinX: Double(bitPattern: 0),
+                  spinY: Double(bitPattern: 0), speed: 1.5),
+            .init(name: "near-short-rail-low-many-ball", cue: vector([3214190995, 1062477182, 1036831949]), aim: vector([1065353216, 0, 0]),
+                  obstacles: obstacleBits.map(vector), spinX: Double(bitPattern: 0),
+                  spinY: Double(bitPattern: 13821547256400052224), speed: 1.5),
+            .init(name: "middle-capture", cue: SCNVector3(0, BTTablePhysics.surfaceY + BallPhysics.radius, 0.30),
+                  aim: SCNVector3(0, 0, -1), obstacles: [], spinX: 0, spinY: 0, speed: 1.2)
+        ]
+        let fixture = fixtures[0]
+
+        let y = BTTablePhysics.surfaceY
+        func point(_ v:SCNVector3) -> CanvasPoint {
+            let n = AngleSceneCalculator.sceneToNormalized(position:v)
+            return .init(x:Double(n.x),y:Double(n.y))
+        }
+        var positions = [PositionPlayBall.cueKey: point(fixture.cue)]
+        for (i,p) in fixture.obstacles.enumerated() { positions["_\(i+1)"] = point(p) }
+        let board = BoardSnapshot(onTable:positions)
+        XCTAssertEqual(board.onTable.count,16)
+        let deltas: [Float] = [0.1,0.1,-0.1,-0.1,0.1,0.1,-0.1,-0.1]
+        var dir = fixture.aim
+        let inputs = deltas.map { delta -> PlannedShot in
+            dir = AngleSceneCalculator.rotatedAim(dir,byDegrees:delta)
+            return PlannedShot(targetKey:"",pocket:"",velocity:fixture.speed,spinX:fixture.spinX,spinY:fixture.spinY,
+                               freeAim:PositionPlayShotSolver.canvasDirection(fromScene:dir))
+        }
+        print("Solve35 board",board.onTable.keys.map{$0})
+        struct Arm { let cpu,wall:UInt64; let n:Int; let pred:ShotPrediction }
+        func run(_ old:Bool,_ input:PlannedShot) throws ->Arm {
+            EventDrivenEngine.oldSolve35 = old
+            EventDrivenEngine.calls35 = 0
+            let token = PredictionCancellation()
+            let t = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
+            let c = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+            let result = PositionPlayShotSolver.solve(before:board,shot:input,surfaceY:y,cancellation:token)
+            let cpu = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)-c
+            let wall = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)-t
+            let pred = try XCTUnwrap(result)
+            XCTAssertTrue(pred.hasFinalTableState)
+            XCTAssertTrue(pred.feasible)
+            XCTAssertNotNil(pred.recorder)
+            XCTAssertEqual(token.workCounts["shotPrediction"],1)
+            XCTAssertGreaterThan(EventDrivenEngine.calls35,0)
+            return Arm(cpu:cpu,wall:wall,n:EventDrivenEngine.calls35,pred:pred)
+        }
+        defer { EventDrivenEngine.oldSolve35 = false }
+        _ = try run(true,inputs[0]); _ = try run(false,inputs[0])
+        for j in 0..<32 {
+            let input = inputs[j%8]
+            let oldFirst = ((j + j/8) % 2 == 0)
+            let first = try run(oldFirst,input), second = try run(!oldFirst,input)
+            let a = oldFirst ? first : second, b = oldFirst ? second : first
+            XCTAssertEqual(a.n,b.n)
+            let aBytes = try JSONSerialization.data(withJSONObject:w12Prediction(a.pred),options:.sortedKeys)
+            let bBytes = try JSONSerialization.data(withJSONObject:w12Prediction(b.pred),options:.sortedKeys)
+            XCTAssertTrue(aBytes==bBytes,"prediction or trajectory mismatch at "+String(j))
+            print("Solve35 pair",j,oldFirst,a.cpu,b.cpu,a.wall,b.wall,a.n,aBytes.count,aBytes==bBytes)
+        }
+    }
+    private func w12Optional<T>(_ value: T?) -> Any { value.map { $0 as Any } ?? NSNull() }
+    private func w12V(_ v: SCNVector3) -> [String] { [String(v.x.bitPattern), String(v.y.bitPattern), String(v.z.bitPattern)] }
+    private func w12D(_ v: SIMD3<Double>) -> [String] { [String(v.x.bitPattern), String(v.y.bitPattern), String(v.z.bitPattern)] }
+    private func w12Point(_ p: CanvasPoint) -> [String] { [String(p.x.bitPattern), String(p.y.bitPattern)] }
+    private func w12Board(_ board: BoardSnapshot) -> [[String: Any]] {
+        board.onTable.keys.sorted().map { ["key": $0, "position": w12Point(board.onTable[$0]!)] }
+    }
+    private func w12Intent(_ p: PlannedShot) -> [String: Any] {
+        ["targetKey": p.targetKey, "pocket": p.pocket, "velocity": String(p.velocity.bitPattern),
+         "spinX": String(p.spinX.bitPattern), "spinY": String(p.spinY.bitPattern),
+         "freeAim": w12Optional(p.freeAim.map(w12Point)), "pocketAim": w12Optional(p.pocketAim.map(w12Point)),
+         "selectionContext": w12Optional(p.selectionContext.map { c -> [String: Any] in
+            ["prefersPocketAssist": c.prefersPocketAssist, "isManual": c.isManual,
+             "requestedTargetKey": w12Optional(c.requestedTargetKey), "requestedPocketIndex": w12Optional(c.requestedPocketIndex),
+             "temporaryFreeReason": w12Optional(c.temporaryFreeReason), "selectionSource": w12Optional(c.selectionSource?.rawValue)] })]
+    }
+    private func w12Ball(_ p: BallState) -> [String: Any] {
+        ["name": p.name, "position": w12V(p.position), "velocity": w12V(p.velocity),
+         "angularVelocity": w12V(p.angularVelocity), "state": p.state.rawValue]
+    }
+    private func w12Sound(_ p: ContactSoundEvent) -> [String: Any] {
+        ["time": String(p.time.bitPattern), "ball": p.ball, "other": p.other,
+         "surface": p.surface.rawValue, "approachSpeed": String(p.approachSpeed.bitPattern)]
+    }
+    private func w12LocalState(_ p: LocalPocketSimulation.State) -> [String: Any] {
+        ["time": String(p.time.bitPattern), "position": w12D(p.position), "velocity": w12D(p.velocity), "omega": w12D(p.omega)]
+    }
+    private func w12Geometry(_ g: TableGeometry) -> [String: Any] {
+        ["linearCushions": g.linearCushions.map { p -> [String: Any] in
+            ["soundSurface": p.soundSurface.rawValue, "start": w12V(p.start), "end": w12V(p.end),
+             "normal": w12V(p.normal), "restitution": w12Optional(p.restitution.map { String($0.bitPattern) })] },
+         "circularCushions": g.circularCushions.map { p -> [String: Any] in
+            ["center": w12V(p.center), "radius": String(p.radius.bitPattern), "startAngle": String(p.startAngle.bitPattern),
+             "endAngle": String(p.endAngle.bitPattern), "restitution": w12Optional(p.restitution.map { String($0.bitPattern) })] },
+         "pockets": g.pockets.map { p -> [String: Any] in
+            ["id": p.id, "center": w12V(p.center), "radius": String(p.radius.bitPattern), "isCorner": p.isCorner,
+             "captureLip": p.captureLip.map { [String($0.x.bitPattern), String($0.y.bitPattern)] }] }]
+    }
+    private func w12Recorder(_ r: TrajectoryRecorder) -> [String: Any] {
+        // Spatial-only collections must be empty for the appDefault planar branch;
+        // their real cardinalities remain exported and are asserted before acceptance.
+        var result: [String: Any] = ["duration": String(r.duration.bitPattern), "framesByBallName": r.framesByBallName.mapValues { frames in
+            frames.map { f -> [String: Any] in ["time": String(f.time.bitPattern), "position": w12V(f.position),
+                "velocity": w12V(f.velocity), "angularVelocity": [String(f.angularVelocity.x.bitPattern),
+                    String(f.angularVelocity.y.bitPattern), String(f.angularVelocity.z.bitPattern), String(f.angularVelocity.w.bitPattern)],
+                "state": f.state.rawValue] } },
+         "firstBallContacts": r.firstBallContacts.mapValues { ["time": String($0.time.bitPattern), "incoming": w12Ball($0.incoming), "other": w12Ball($0.other)] },
+         "hasPlanarAnalysisFacts": r.hasPlanarAnalysisFacts, "contactSounds": r.contactSounds.map(w12Sound),
+         "pocketContactSounds": r.pocketContactSounds.mapValues { $0.map(w12Sound) },
+         "hasContactSoundFacts": r.hasContactSoundFacts, "cueStrikeSpeed": w12Optional(r.cueStrikeSpeed.map { String($0.bitPattern) }),
+         "confirmedCaptures": r.confirmedCaptures.map { ["ballName": $0.ballName, "pocketID": $0.pocketID,
+             "geometryVersion": $0.geometryVersion, "state": w12LocalState($0.state)] },
+         "collectionTailsByBallName": r.collectionTailsByBallName.mapValues { p -> [String: Any] in
+             ["start": w12LocalState(p.start), "end": w12LocalState(p.end), "gravity": String(p.gravity.bitPattern),
+              "samples": w12Optional(p.samples.map { $0.map(w12LocalState) }), "fadeStart": w12Optional(p.fadeStart.map { String($0.bitPattern) })] },
+         "planarTailOccupancy": w12Optional(r.planarTailOccupancy),
+         "spatialDomainExits": r.spatialDomainExits.mapValues(w12LocalState),
+         "localStaticContactCount": r.localStaticContacts.count, "localHandoffCount": r.localHandoffs.count,
+         "localIntervalsCounts": r.localIntervalsByBallName.mapValues { $0.count },
+         "pocketEntries": r.pocketEntries.map { p -> [String: Any] in
+             ["time": String(p.time.bitPattern), "ball": w12Ball(p.ball), "pocketID": p.pocketID,
+              "source": String(describing: p.source), "geometry": w12Geometry(p.geometry)] }]
+        let stored = Dictionary(uniqueKeysWithValues: Mirror(reflecting: r).children.compactMap { item in
+            item.label.map { ($0, item.value) }
+        })
+        let indexes = stored["indexedLocalCounts"] as? [String: Int]
+        let linear = stored["linearQueryBallNames"] as? Set<String>
+        XCTAssertNotNil(indexes); XCTAssertNotNil(linear)
+        result["indexedLocalCounts"] = w12Optional(indexes)
+        result["linearQueryBallNames"] = w12Optional(linear.map { $0.sorted() })
+        XCTAssertEqual(Set(stored.keys), Set(["firstBallContacts", "hasPlanarAnalysisFacts", "contactSounds",
+            "pocketContactSounds", "hasContactSoundFacts", "cueStrikeSpeed", "capturesByBall", "collectionTailsByBallName",
+            "planarTailOccupancy", "indexedLocalCounts", "spatialDomainExits", "localStaticContacts", "localHandoffs",
+            "localIntervalsByBallName", "framesByBallName", "linearQueryBallNames", "duration", "pocketEntries"]),
+            "Recorder field additions must be explicitly reviewed, not silently omitted")
+        return result
+    }
+    private func w12Prediction(_ p: ShotPrediction) -> [String: Any] {
+        var result: [String: Any] = [
+            "termination": w12Optional(p.termination.map { String(describing: $0) }),
+            "ordinaryShotCameraPlan": w12Optional(p.ordinaryShotCameraPlan.map { ["reason": $0.reason.rawValue,
+                "time": String($0.time.bitPattern), "targets": $0.targets.sorted(), "requiredBallNames": $0.requiredBallNames.sorted()] }),
+            "feasible": p.feasible, "infeasibleReason": p.infeasibleReason,
+            "cuePath": p.cuePath.map(w12V), "objectPath": p.objectPath.map(w12V),
+            "separationAngleDeg": w12Optional(p.separationAngleDeg.map { String($0.bitPattern) }),
+            "cutAngleDeg": w12Optional(p.cutAngleDeg.map { String($0.bitPattern) }),
+            "pocketAimPoint": w12V(p.pocketAimPoint), "tangentDir": w12Optional(p.tangentDir.map(w12V)),
+            "aimDirection": w12V(p.aimDirection), "strikeDirection": w12Optional(p.strikeDirection.map(w12V)),
+            "ghost": w12V(p.ghost), "firstContact": w12Optional(p.firstContact.map(w12V)),
+            "cuePocketed": p.cuePocketed, "objectPocketed": p.objectPocketed, "simObjectPotted": p.simObjectPotted,
+            "cueCushionCount": p.cueCushionCount, "objectCushionCount": p.objectCushionCount,
+            "cueCushionsBeforeContact": p.cueCushionsBeforeContact, "recorder": w12Optional(p.recorder.map(w12Recorder)),
+            "duration": String(p.duration.bitPattern), "finalPositions": p.finalPositions.mapValues(w12V),
+            "cueFinalSpeed": String(p.cueFinalSpeed.bitPattern), "extraBallPaths": p.extraBallPaths.mapValues { $0.map(w12V) },
+            "pocketedBalls": p.pocketedBalls,
+            "aimOffsetUsed": w12Optional(p.aimOffsetUsed.map { String($0.bitPattern) }),
+            "kickContactMade": p.kickContactMade, "bankFrozenRailSeed": p.bankFrozenRailSeed,
+            "bankFrozenRailSeedRail": w12Optional(p.bankFrozenRailSeedRail.map { String(describing: $0) }),
+            "objectRailContacts": p.objectRailContacts.map { String(describing: $0) },
+            "objectDepartureDir": w12Optional(p.objectDepartureDir.map(w12V))]
+        result["events"] = p.events.map { e -> [String: Any] in
+            let kind: [String]
+            switch e.kind {
+            case let .ballBall(a, b): kind = ["ballBall", a, b]
+            case let .ballCushion(ball): kind = ["ballCushion", ball]
+            case let .pocket(ball, pocketID): kind = ["pocket", ball, pocketID]
+            }
+            return ["time": String(e.time.bitPattern), "kind": kind, "contactNormal": w12Optional(e.contactNormal.map(w12V)),
+                    "cushionIndex": w12Optional(e.cushionIndex)]
+        }
+        return result
+    }
+
+}
+#endif

@@ -1,0 +1,1458 @@
+{
+  "summary": {
+    "archive": {
+      "points": 20823,
+      "guarded_points": 19587,
+      "original_pairs": 224793,
+      "all_candidate_pairs": 126913,
+      "guarded_candidate_pairs": 131127,
+      "peaks": {
+        "diffuse": 1.1466634193268987e-06,
+        "baseline": 2.9725752401107974e-05,
+        "full_column": 0.001170713884826046,
+        "two_loss": 9.119797419469833e-05,
+        "two": 0.00010050485890973973,
+        "three": 4.151325677140879e-05
+      },
+      "guarded_peaks": {
+        "diffuse": 1.1466634193268987e-06,
+        "baseline": 2.9725752401107974e-05,
+        "full_column": 0.001170713884826046,
+        "two_loss": 9.119797419469833e-05,
+        "two": 0.00010050485890973973,
+        "three": 4.151325677140879e-05
+      },
+      "over": {
+        "diffuse": 0,
+        "baseline": 0,
+        "full_column": 3567,
+        "two_loss": 0,
+        "two": 1,
+        "three": 0
+      }
+    },
+    "stress": {
+      "points": 27793,
+      "guarded_points": 9745,
+      "original_pairs": 426454,
+      "all_candidate_pairs": 233163,
+      "guarded_candidate_pairs": 357912,
+      "peaks": {
+        "diffuse": 4.151064249852815e-07,
+        "baseline": 3.905337502103923e-05,
+        "full_column": 0.0017155832295003906,
+        "two_loss": 9.359684297705062e-05,
+        "two": 0.00010783294678146788,
+        "three": 8.355647837497877e-05
+      },
+      "guarded_peaks": {
+        "diffuse": 3.888735206625249e-07,
+        "baseline": 3.905337502103923e-05,
+        "full_column": 0.0011670386727801307,
+        "two_loss": 5.714493918507202e-05,
+        "two": 6.921045765966461e-05,
+        "three": 5.967194325035485e-05
+      },
+      "over": {
+        "diffuse": 0,
+        "baseline": 0,
+        "full_column": 5655,
+        "two_loss": 0,
+        "two": 5,
+        "three": 0
+      }
+    }
+  },
+  "inputs": {
+    "geometry": "output/local-test-runs/f2025482c6d0468f94606321e285454f/evidence",
+    "frames13_sha256": "10cc0a841165f3a2b389b097da6b2637573e422432251c8cb4cae96a2f35c7b3",
+    "cards_sha256": "b05a7fe72b5508987a99edf51bf426e3e919e2c92e45d2b474634ed3ddd532a1"
+  },
+  "caveats": [
+    "Old B3 and every 41st full half-precision geometry sample at frozen low/fp views.",
+    "Sparse positions are reused or recombined at these views. No motion capture or depth rejection.",
+    "Old third-order field rebuilt in double with half nodes. Not GPU precision or timings.",
+    "Pair counts ignore SIMD divergence and added work. Outside the guarded subset keep R."
+  ],
+  "archive": {
+    "low_archive": {
+      "all": {
+        "points": 411,
+        "original_pairs": 3189,
+        "candidate_pairs": 1867,
+        "peaks": {
+          "diffuse": 4.175447365639684e-07,
+          "baseline": 1.956461388201783e-05,
+          "full_column": 0.0006871453355628558,
+          "two_loss": 4.515966808162769e-05,
+          "two": 5.724352032220433e-05,
+          "three": 3.5254924066660184e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 51,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 224,
+        "original_pairs": 1755,
+        "candidate_pairs": 1026,
+        "peaks": {
+          "diffuse": 4.175447365639684e-07,
+          "baseline": 1.4886403143066218e-05,
+          "full_column": 0.0006871453355628558,
+          "two_loss": 4.515966808162769e-05,
+          "two": 4.635767934744442e-05,
+          "three": 2.374155431019223e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 30,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "low_five13": {
+      "all": {
+        "points": 422,
+        "original_pairs": 3333,
+        "candidate_pairs": 1952,
+        "peaks": {
+          "diffuse": 4.394432088217215e-07,
+          "baseline": 1.956461388201783e-05,
+          "full_column": 0.0008276629989489581,
+          "two_loss": 4.4617360046947385e-05,
+          "two": 5.626210544502214e-05,
+          "three": 3.453963723342238e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 57,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 282,
+        "original_pairs": 2193,
+        "candidate_pairs": 1288,
+        "peaks": {
+          "diffuse": 3.7776358041696767e-07,
+          "baseline": 1.9549605584881502e-05,
+          "full_column": 0.0008276629989489581,
+          "two_loss": 4.4617360046947385e-05,
+          "two": 4.6565293338816927e-05,
+          "three": 2.9624784363919965e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 38,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "low_three13": {
+      "points": 0
+    },
+    "low_four_moment": {
+      "all": {
+        "points": 1304,
+        "original_pairs": 12810,
+        "candidate_pairs": 7525,
+        "peaks": {
+          "diffuse": 4.5791847853859924e-07,
+          "baseline": 1.9549605584881502e-05,
+          "full_column": 0.0010905690960856824,
+          "two_loss": 4.578238133615131e-05,
+          "two": 5.6099168300975796e-05,
+          "three": 3.1133539267428484e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 236,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 1298,
+        "original_pairs": 12761,
+        "candidate_pairs": 7497,
+        "peaks": {
+          "diffuse": 4.5791847853859924e-07,
+          "baseline": 1.9549605584881502e-05,
+          "full_column": 0.0010905690960856824,
+          "two_loss": 4.578238133615131e-05,
+          "two": 5.6099168300975796e-05,
+          "three": 3.1133539267428484e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 234,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "low_sixteen_moment": {
+      "all": {
+        "points": 2763,
+        "original_pairs": 50141,
+        "candidate_pairs": 26957,
+        "peaks": {
+          "diffuse": 5.863084655555184e-07,
+          "baseline": 2.774267056003532e-05,
+          "full_column": 0.001170713884826046,
+          "two_loss": 9.119797419469833e-05,
+          "two": 0.00010050485890973973,
+          "three": 4.151325677140879e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 1318,
+          "two_loss": 0,
+          "two": 1,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 2746,
+        "original_pairs": 49935,
+        "candidate_pairs": 26844,
+        "peaks": {
+          "diffuse": 5.863084655555184e-07,
+          "baseline": 2.774267056003532e-05,
+          "full_column": 0.001170713884826046,
+          "two_loss": 9.119797419469833e-05,
+          "two": 0.00010050485890973973,
+          "three": 4.151325677140879e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 1312,
+          "two_loss": 0,
+          "two": 1,
+          "three": 0
+        }
+      }
+    },
+    "low_entry": {
+      "all": {
+        "points": 574,
+        "original_pairs": 3497,
+        "candidate_pairs": 2071,
+        "peaks": {
+          "diffuse": 5.720851730117715e-07,
+          "baseline": 2.014765882372288e-05,
+          "full_column": 0.0010098729538600946,
+          "two_loss": 4.5147248909305215e-05,
+          "two": 5.213540243295385e-05,
+          "three": 2.286453625455903e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 58,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 471,
+        "original_pairs": 2553,
+        "candidate_pairs": 1522,
+        "peaks": {
+          "diffuse": 5.720851730117715e-07,
+          "baseline": 2.014765882372288e-05,
+          "full_column": 0.0010098729538600946,
+          "two_loss": 4.5147248909305215e-05,
+          "two": 5.213540243295385e-05,
+          "three": 2.286453625455903e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 44,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "low_rolling": {
+      "all": {
+        "points": 670,
+        "original_pairs": 5423,
+        "candidate_pairs": 3144,
+        "peaks": {
+          "diffuse": 5.78292142616732e-07,
+          "baseline": 2.9725752401107974e-05,
+          "full_column": 0.0008239762562693406,
+          "two_loss": 4.091705796445064e-05,
+          "two": 5.065025924595214e-05,
+          "three": 2.975015649457624e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 79,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 350,
+        "original_pairs": 2681,
+        "candidate_pairs": 1567,
+        "peaks": {
+          "diffuse": 3.507502484012548e-07,
+          "baseline": 2.9725752401107974e-05,
+          "full_column": 0.0006074596721644208,
+          "two_loss": 3.5062865334098414e-05,
+          "two": 5.065025924595214e-05,
+          "three": 2.975015649457624e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 42,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "fp_archive": {
+      "all": {
+        "points": 574,
+        "original_pairs": 4463,
+        "candidate_pairs": 2625,
+        "peaks": {
+          "diffuse": 4.2815060918854897e-07,
+          "baseline": 2.2839878559947208e-05,
+          "full_column": 0.0004396267759112747,
+          "two_loss": 4.3232926561106305e-05,
+          "two": 5.869504081076459e-05,
+          "three": 3.589257884810225e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 48,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 340,
+        "original_pairs": 2769,
+        "candidate_pairs": 1623,
+        "peaks": {
+          "diffuse": 4.2693038526664395e-07,
+          "baseline": 2.2839878559947208e-05,
+          "full_column": 0.000339207999887999,
+          "two_loss": 4.3232926561106305e-05,
+          "two": 5.869504081076459e-05,
+          "three": 3.589257884810225e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 33,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "fp_five13": {
+      "all": {
+        "points": 538,
+        "original_pairs": 4161,
+        "candidate_pairs": 2436,
+        "peaks": {
+          "diffuse": 4.234921000545455e-07,
+          "baseline": 2.2839878559943738e-05,
+          "full_column": 0.00048767295327643216,
+          "two_loss": 4.286312019593716e-05,
+          "two": 5.600341480952505e-05,
+          "three": 3.715118209830087e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 55,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 387,
+        "original_pairs": 3089,
+        "candidate_pairs": 1807,
+        "peaks": {
+          "diffuse": 3.777224737433471e-07,
+          "baseline": 2.2839878559943738e-05,
+          "full_column": 0.0003655109675805143,
+          "two_loss": 4.286312019593716e-05,
+          "two": 5.600341480952505e-05,
+          "three": 3.715118209830087e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 45,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "fp_three13": {
+      "points": 0
+    },
+    "fp_four_moment": {
+      "all": {
+        "points": 1270,
+        "original_pairs": 12546,
+        "candidate_pairs": 7374,
+        "peaks": {
+          "diffuse": 6.028188607606032e-07,
+          "baseline": 1.7997683640490203e-05,
+          "full_column": 0.00059831326521029,
+          "two_loss": 4.7170964248631486e-05,
+          "two": 5.0265025474262315e-05,
+          "three": 2.9667373123121524e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 183,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 1268,
+        "original_pairs": 12535,
+        "candidate_pairs": 7367,
+        "peaks": {
+          "diffuse": 6.028188607606032e-07,
+          "baseline": 1.7997683640490203e-05,
+          "full_column": 0.00059831326521029,
+          "two_loss": 4.7170964248631486e-05,
+          "two": 5.0265025474262315e-05,
+          "three": 2.9667373123121524e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 183,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "fp_sixteen_moment": {
+      "all": {
+        "points": 2580,
+        "original_pairs": 47416,
+        "candidate_pairs": 25496,
+        "peaks": {
+          "diffuse": 5.821460378752086e-07,
+          "baseline": 2.526979921243372e-05,
+          "full_column": 0.0010407110886772961,
+          "two_loss": 7.089440168581151e-05,
+          "two": 8.539708579010513e-05,
+          "three": 3.2314778652099696e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 1169,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 2572,
+        "original_pairs": 47318,
+        "candidate_pairs": 25444,
+        "peaks": {
+          "diffuse": 5.821460378752086e-07,
+          "baseline": 2.526979921243372e-05,
+          "full_column": 0.0010407110886772961,
+          "two_loss": 7.089440168581151e-05,
+          "two": 8.539708579010513e-05,
+          "three": 3.2314778652099696e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 1167,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "fp_entry": {
+      "all": {
+        "points": 654,
+        "original_pairs": 4139,
+        "candidate_pairs": 2443,
+        "peaks": {
+          "diffuse": 5.123262886708169e-07,
+          "baseline": 1.9526058464575807e-05,
+          "full_column": 0.0008607409676933443,
+          "two_loss": 3.722876565302388e-05,
+          "two": 3.9151747381261336e-05,
+          "three": 3.5797209398395063e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 61,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 652,
+        "original_pairs": 4125,
+        "candidate_pairs": 2436,
+        "peaks": {
+          "diffuse": 5.123262886708169e-07,
+          "baseline": 1.9526058464575807e-05,
+          "full_column": 0.0008607409676933443,
+          "two_loss": 3.722876565302388e-05,
+          "two": 3.9151747381261336e-05,
+          "three": 3.5797209398395063e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 61,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "fp_rolling": {
+      "all": {
+        "points": 780,
+        "original_pairs": 6161,
+        "candidate_pairs": 3608,
+        "peaks": {
+          "diffuse": 4.671993703020405e-07,
+          "baseline": 2.4243760142107426e-05,
+          "full_column": 0.0007226348731533808,
+          "two_loss": 3.946793419963568e-05,
+          "two": 5.020810588730277e-05,
+          "three": 3.798770723488498e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 93,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 714,
+        "original_pairs": 5507,
+        "candidate_pairs": 3233,
+        "peaks": {
+          "diffuse": 4.671993703020405e-07,
+          "baseline": 2.4243760142107426e-05,
+          "full_column": 0.0007226348731533808,
+          "two_loss": 3.946793419963568e-05,
+          "two": 5.020810588730277e-05,
+          "three": 3.798770723488498e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 85,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "single-low": {
+      "all": {
+        "points": 2429,
+        "original_pairs": 22850,
+        "candidate_pairs": 13334,
+        "peaks": {
+          "diffuse": 3.1029191990133986e-07,
+          "baseline": 1.9949289614806104e-05,
+          "full_column": 0.00013759906717778552,
+          "two_loss": 1.526952931469802e-05,
+          "two": 3.2871301659240506e-05,
+          "three": 2.2308554304586894e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 147,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 2429,
+        "original_pairs": 22850,
+        "candidate_pairs": 13334,
+        "peaks": {
+          "diffuse": 3.1029191990133986e-07,
+          "baseline": 1.9949289614806104e-05,
+          "full_column": 0.00013759906717778552,
+          "two_loss": 1.526952931469802e-05,
+          "two": 3.2871301659240506e-05,
+          "three": 2.2308554304586894e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 147,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "single-near": {
+      "all": {
+        "points": 1529,
+        "original_pairs": 5194,
+        "candidate_pairs": 3210,
+        "peaks": {
+          "diffuse": 3.2422883489147125e-07,
+          "baseline": 7.572255635612465e-06,
+          "full_column": 7.572255635612465e-06,
+          "two_loss": 1.1794029254261207e-07,
+          "two": 7.572255635612465e-06,
+          "three": 7.572255635612465e-06
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 0,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 1529,
+        "original_pairs": 5194,
+        "candidate_pairs": 3210,
+        "peaks": {
+          "diffuse": 3.2422883489147125e-07,
+          "baseline": 7.572255635612465e-06,
+          "full_column": 7.572255635612465e-06,
+          "two_loss": 1.1794029254261207e-07,
+          "two": 7.572255635612465e-06,
+          "three": 7.572255635612465e-06
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 0,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "edge-low": {
+      "all": {
+        "points": 1287,
+        "original_pairs": 18540,
+        "candidate_pairs": 10428,
+        "peaks": {
+          "diffuse": 3.0713823825911923e-07,
+          "baseline": 9.656288513458164e-06,
+          "full_column": 0.00011145972285249927,
+          "two_loss": 1.3507178879062012e-05,
+          "two": 1.5965192010645014e-05,
+          "three": 1.0083954822175459e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 12,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 1287,
+        "original_pairs": 18540,
+        "candidate_pairs": 10428,
+        "peaks": {
+          "diffuse": 3.0713823825911923e-07,
+          "baseline": 9.656288513458164e-06,
+          "full_column": 0.00011145972285249927,
+          "two_loss": 1.3507178879062012e-05,
+          "two": 1.5965192010645014e-05,
+          "three": 1.0083954822175459e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 12,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "rack-overview": {
+      "all": {
+        "points": 589,
+        "original_pairs": 4853,
+        "candidate_pairs": 2807,
+        "peaks": {
+          "diffuse": 9.338178790230245e-07,
+          "baseline": 5.470783230571152e-06,
+          "full_column": 2.6161662811226283e-05,
+          "two_loss": 2.0902797023747074e-06,
+          "two": 5.439318021242465e-06,
+          "three": 5.47080269851577e-06
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 0,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 589,
+        "original_pairs": 4853,
+        "candidate_pairs": 2807,
+        "peaks": {
+          "diffuse": 9.338178790230245e-07,
+          "baseline": 5.470783230571152e-06,
+          "full_column": 2.6161662811226283e-05,
+          "two_loss": 2.0902797023747074e-06,
+          "two": 5.439318021242465e-06,
+          "three": 5.47080269851577e-06
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 0,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "scatter-overview": {
+      "all": {
+        "points": 2449,
+        "original_pairs": 16077,
+        "candidate_pairs": 9636,
+        "peaks": {
+          "diffuse": 1.1466634193268987e-06,
+          "baseline": 5.637136061369813e-06,
+          "full_column": 2.3001999200775863e-05,
+          "two_loss": 2.090474328421757e-06,
+          "two": 6.800158015707672e-06,
+          "three": 5.73701677714436e-06
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 0,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 2449,
+        "original_pairs": 16077,
+        "candidate_pairs": 9636,
+        "peaks": {
+          "diffuse": 1.1466634193268987e-06,
+          "baseline": 5.637136061369813e-06,
+          "full_column": 2.3001999200775863e-05,
+          "two_loss": 2.090474328421757e-06,
+          "two": 6.800158015707672e-06,
+          "three": 5.73701677714436e-06
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 0,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    }
+  },
+  "stress": {
+    "low3": {
+      "all": {
+        "points": 2895,
+        "original_pairs": 56080,
+        "candidate_pairs": 29911,
+        "peaks": {
+          "diffuse": 3.9074380449310997e-07,
+          "baseline": 3.365055234718674e-05,
+          "full_column": 0.001559077503802529,
+          "two_loss": 8.465991932548461e-05,
+          "two": 0.00010220246403939721,
+          "three": 7.585036575698777e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 815,
+          "two_loss": 0,
+          "two": 1,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 1096,
+        "original_pairs": 21347,
+        "candidate_pairs": 11391,
+        "peaks": {
+          "diffuse": 3.888735206625249e-07,
+          "baseline": 3.182269486327535e-05,
+          "full_column": 0.0010795615987429672,
+          "two_loss": 5.40890513566622e-05,
+          "two": 6.408973804689772e-05,
+          "three": 4.638293773847582e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 270,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "low6": {
+      "all": {
+        "points": 2929,
+        "original_pairs": 56521,
+        "candidate_pairs": 30175,
+        "peaks": {
+          "diffuse": 3.892077414455186e-07,
+          "baseline": 3.672475789948809e-05,
+          "full_column": 0.0016271632460184266,
+          "two_loss": 8.185080336511191e-05,
+          "two": 8.404382322945401e-05,
+          "three": 7.041024277918339e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 827,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 1054,
+        "original_pairs": 20486,
+        "candidate_pairs": 10988,
+        "peaks": {
+          "diffuse": 3.8318904585499247e-07,
+          "baseline": 3.093993559745087e-05,
+          "full_column": 0.0010246047763354383,
+          "two_loss": 4.873051378442156e-05,
+          "two": 6.07604680177634e-05,
+          "three": 5.3402172519159685e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 283,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "low991": {
+      "all": {
+        "points": 2845,
+        "original_pairs": 20333,
+        "candidate_pairs": 12584,
+        "peaks": {
+          "diffuse": 3.5291147476579354e-07,
+          "baseline": 3.3737570423936214e-05,
+          "full_column": 0.0011787479872818235,
+          "two_loss": 6.89685261630775e-05,
+          "two": 6.74421527287472e-05,
+          "three": 6.245320117526793e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 121,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 1030,
+        "original_pairs": 7552,
+        "candidate_pairs": 4645,
+        "peaks": {
+          "diffuse": 3.5291147476579354e-07,
+          "baseline": 3.350370342369499e-05,
+          "full_column": 0.0006559401121514225,
+          "two_loss": 5.714493918507202e-05,
+          "two": 6.398223047833843e-05,
+          "three": 4.1915275576134836e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 40,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "fp3": {
+      "all": {
+        "points": 3967,
+        "original_pairs": 77215,
+        "candidate_pairs": 41169,
+        "peaks": {
+          "diffuse": 4.151064249852815e-07,
+          "baseline": 3.803875786329361e-05,
+          "full_column": 0.0013215323157668999,
+          "two_loss": 7.882631499041282e-05,
+          "two": 9.778879179484293e-05,
+          "three": 7.482289368078779e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 1093,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 1496,
+        "original_pairs": 29142,
+        "candidate_pairs": 15527,
+        "peaks": {
+          "diffuse": 3.888735206625249e-07,
+          "baseline": 3.803875786329361e-05,
+          "full_column": 0.0009537767808799505,
+          "two_loss": 4.985173052677802e-05,
+          "two": 6.59482643004623e-05,
+          "three": 5.093277155013764e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 408,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "fp6": {
+      "all": {
+        "points": 4027,
+        "original_pairs": 77493,
+        "candidate_pairs": 41404,
+        "peaks": {
+          "diffuse": 3.985004342088751e-07,
+          "baseline": 3.905337502103923e-05,
+          "full_column": 0.0013878784694592832,
+          "two_loss": 7.583401132960077e-05,
+          "two": 0.00010054624565697737,
+          "three": 6.432001471851643e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 1064,
+          "two_loss": 0,
+          "two": 1,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 1492,
+        "original_pairs": 28911,
+        "candidate_pairs": 15472,
+        "peaks": {
+          "diffuse": 3.8318904585499247e-07,
+          "baseline": 3.905337502103923e-05,
+          "full_column": 0.0010295315747935003,
+          "two_loss": 4.9459271940922866e-05,
+          "two": 6.921045765966461e-05,
+          "three": 4.757320027665504e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 417,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "fp991": {
+      "all": {
+        "points": 3962,
+        "original_pairs": 28239,
+        "candidate_pairs": 17479,
+        "peaks": {
+          "diffuse": 3.5291147476579354e-07,
+          "baseline": 3.389420400237708e-05,
+          "full_column": 0.0014514200114104348,
+          "two_loss": 5.507457148319628e-05,
+          "two": 6.896464070323908e-05,
+          "three": 5.7065698209211174e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 142,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 1419,
+        "original_pairs": 10265,
+        "candidate_pairs": 6340,
+        "peaks": {
+          "diffuse": 3.5291147476579354e-07,
+          "baseline": 3.0424052454422132e-05,
+          "full_column": 0.0009364645906125768,
+          "two_loss": 4.988136168503077e-05,
+          "two": 6.896464070323908e-05,
+          "three": 4.213019786733583e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 57,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "oblique3": {
+      "all": {
+        "points": 2401,
+        "original_pairs": 46917,
+        "candidate_pairs": 25012,
+        "peaks": {
+          "diffuse": 3.9074380449310997e-07,
+          "baseline": 3.6532433699710404e-05,
+          "full_column": 0.00164144316732396,
+          "two_loss": 9.359684297705062e-05,
+          "two": 0.00010437450997664594,
+          "three": 8.355647837497877e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 746,
+          "two_loss": 0,
+          "two": 1,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 740,
+        "original_pairs": 14463,
+        "candidate_pairs": 7708,
+        "peaks": {
+          "diffuse": 3.888735206625249e-07,
+          "baseline": 2.8841465115281295e-05,
+          "full_column": 0.0010268424663114552,
+          "two_loss": 5.5036448939227434e-05,
+          "two": 5.9924990041632705e-05,
+          "three": 5.967194325035485e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 210,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "oblique6": {
+      "all": {
+        "points": 2389,
+        "original_pairs": 46514,
+        "candidate_pairs": 24834,
+        "peaks": {
+          "diffuse": 3.892077414455186e-07,
+          "baseline": 3.840009351872842e-05,
+          "full_column": 0.0017155832295003906,
+          "two_loss": 8.64566987557984e-05,
+          "two": 0.00010783294678146788,
+          "three": 8.042679129946322e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 735,
+          "two_loss": 0,
+          "two": 2,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 707,
+        "original_pairs": 13795,
+        "candidate_pairs": 7403,
+        "peaks": {
+          "diffuse": 3.8318904585499247e-07,
+          "baseline": 2.551293570319385e-05,
+          "full_column": 0.0009423948276953966,
+          "two_loss": 5.2583963089089525e-05,
+          "two": 6.171882723042532e-05,
+          "three": 5.574022440411365e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 209,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    },
+    "oblique991": {
+      "all": {
+        "points": 2378,
+        "original_pairs": 17142,
+        "candidate_pairs": 10595,
+        "peaks": {
+          "diffuse": 3.5291147476579354e-07,
+          "baseline": 3.289679246381433e-05,
+          "full_column": 0.0016940706606319276,
+          "two_loss": 6.71232513183434e-05,
+          "two": 7.41043569262266e-05,
+          "three": 7.02446530870867e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 112,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      },
+      "guarded": {
+        "points": 711,
+        "original_pairs": 5346,
+        "candidate_pairs": 3291,
+        "peaks": {
+          "diffuse": 3.5291147476579354e-07,
+          "baseline": 2.813994390790664e-05,
+          "full_column": 0.0011670386727801307,
+          "two_loss": 4.428058979450561e-05,
+          "two": 5.948595338602092e-05,
+          "three": 4.3727112123692624e-05
+        },
+        "over": {
+          "diffuse": 0,
+          "baseline": 0,
+          "full_column": 27,
+          "two_loss": 0,
+          "two": 0,
+          "three": 0
+        }
+      }
+    }
+  },
+  "counterexamples": [
+    {
+      "error": 0.00010220246403939721,
+      "eye": [
+        -1.72,
+        0.909,
+        -0.31
+      ],
+      "p": [
+        -0.7655387120590185,
+        0.8,
+        0.14524530425045032
+      ],
+      "n": [
+        -0.09487156181967399,
+        0.99439716114762,
+        -0.04662266250923473
+      ],
+      "rough": 0.7515305221102496,
+      "ball": [
+        -0.7483398283911099,
+        0.8285750000000001,
+        0.12958577976137828
+      ],
+      "three": 4.860758210375755e-05
+    },
+    {
+      "error": 8.404382322945401e-05,
+      "eye": [
+        -1.72,
+        0.909,
+        -0.31
+      ],
+      "p": [
+        -0.258688991628195,
+        0.8,
+        0.33902552155604365
+      ],
+      "n": [
+        -0.08202620587669396,
+        0.9910235100567556,
+        -0.10556563865321815
+      ],
+      "rough": 0.7611943623401328,
+      "ball": [
+        -0.24057959446412594,
+        0.8285750000000001,
+        0.32028650196107217
+      ],
+      "three": 3.0837195727736674e-05
+    },
+    {
+      "error": 6.74421527287472e-05,
+      "eye": [
+        -1.72,
+        0.909,
+        -0.31
+      ],
+      "p": [
+        -0.5379691439056016,
+        0.8,
+        -0.3050386351112518
+      ],
+      "n": [
+        -0.02963954338411479,
+        0.9884541234656227,
+        -0.14859321408391687
+      ],
+      "rough": 0.7706141042946506,
+      "ball": [
+        -0.48641582123092636,
+        0.8448380823339776,
+        -0.2966065789507759
+      ],
+      "three": 5.607781787010657e-05
+    },
+    {
+      "error": 9.778879179484293e-05,
+      "eye": [
+        -1.9557025,
+        0.95290905,
+        -0.4597053
+      ],
+      "p": [
+        -0.5819288634206388,
+        0.8,
+        0.2894535131282299
+      ],
+      "n": [
+        -0.010351033920210178,
+        0.9941736965079598,
+        -0.10729173905050482
+      ],
+      "rough": 0.752110292055704,
+      "ball": [
+        -0.5650351320103846,
+        0.8285750000000001,
+        0.3046694731117198
+      ],
+      "three": 6.122064526948093e-05
+    },
+    {
+      "error": 0.00010054624565697737,
+      "eye": [
+        -1.9557025,
+        0.95290905,
+        -0.4597053
+      ],
+      "p": [
+        -0.5813777949469352,
+        0.8,
+        0.22862558853618448
+      ],
+      "n": [
+        -0.03815492275147177,
+        0.9926092286540088,
+        -0.11520035182551683
+      ],
+      "rough": 0.756384553613402,
+      "ball": [
+        -0.5442125846684985,
+        0.8285750000000001,
+        0.2351462965347822
+      ],
+      "three": 5.7178159514212346e-05
+    },
+    {
+      "error": 6.896464070323908e-05,
+      "eye": [
+        -1.9557025,
+        0.95290905,
+        -0.4597053
+      ],
+      "p": [
+        -0.2548221944806661,
+        0.8,
+        0.3610153124410757
+      ],
+      "n": [
+        0.09299009272263305,
+        0.9854667608272272,
+        -0.14215521784348542
+      ],
+      "rough": 0.7891976758608721,
+      "ball": [
+        -0.2385549771855463,
+        0.8360922485174158,
+        0.3468989846716848
+      ],
+      "three": 4.213019786733583e-05
+    },
+    {
+      "error": 0.00010437450997664594,
+      "eye": [
+        -1.885,
+        0.907,
+        -0.41
+      ],
+      "p": [
+        -0.5819288634206388,
+        0.8,
+        0.2894535131282299
+      ],
+      "n": [
+        -0.010351033920210178,
+        0.9941736965079598,
+        -0.10729173905050482
+      ],
+      "rough": 0.752110292055704,
+      "ball": [
+        -0.5650351320103846,
+        0.8285750000000001,
+        0.3046694731117198
+      ],
+      "three": 6.230433647223203e-05
+    },
+    {
+      "error": 0.00010783294678146788,
+      "eye": [
+        -1.885,
+        0.907,
+        -0.41
+      ],
+      "p": [
+        -0.5813777949469352,
+        0.8,
+        0.22862558853618448
+      ],
+      "n": [
+        -0.03815492275147177,
+        0.9926092286540088,
+        -0.11520035182551683
+      ],
+      "rough": 0.756384553613402,
+      "ball": [
+        -0.5442125846684985,
+        0.8285750000000001,
+        0.2351462965347822
+      ],
+      "three": 5.720474208954773e-05
+    },
+    {
+      "error": 7.41043569262266e-05,
+      "eye": [
+        -1.885,
+        0.907,
+        -0.41
+      ],
+      "p": [
+        -0.05626057812084573,
+        0.8,
+        -0.17910761311497803
+      ],
+      "n": [
+        -0.02507115092064097,
+        0.9858817187250374,
+        -0.16555565250175142
+      ],
+      "rough": 0.7851531255390454,
+      "ball": [
+        -0.03112075143586933,
+        0.8561917764682392,
+        -0.1747842035172685
+      ],
+      "three": 6.186457622986419e-07
+    }
+  ]
+}

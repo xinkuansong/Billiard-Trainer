@@ -1,0 +1,27 @@
+{
+ "B": "029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0",
+ "N": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+ "inputs": {
+  "output/local-test-runs/1efc32fbb17f49d9aac2a8a581c5ab4b/evidence/ResponseProbe.bin": "e29841f98f74adede9ac41446409a36366d0c946d97ebe386c30d9b981f59a11",
+  "output/local-test-runs/1efc32fbb17f49d9aac2a8a581c5ab4b/evidence/before.json": "e3e305528b912ae37d87860085dfadfaa8241a4dc2078a7e87cfae7805a05aaa",
+  "output/local-test-runs/6737efb660024ecbaf6ff8bb91a67887/evidence/args.json": "caae2fa19c339db0735da7ef99a3fcc37f962aa8e91dcf25c61c9b0416c9eb2e",
+  "output/local-test-runs/6737efb660024ecbaf6ff8bb91a67887/evidence/delta.json": "850972962aa7a91f24a90001683a0b73cba7249fc1db624d557a1b8c6cafe6b6",
+  "output/local-test-runs/6737efb660024ecbaf6ff8bb91a67887/evidence/probe.patch": "806eacb1d338f6d94086273476978fab1d52baeb692686a7f078b1a546800cf7",
+  "output/performance-daily-wave66-20261214/device/shot/state.json": "7956f4a835972a9a35be54dd86c1003430606b5fe84aeb4d0b3715cd55c40a85",
+  "tasks/performance-audit-20261209/implementation/w55/device.py": "a9c6c425749e72f1b6de07810d699d6d66cb89d2bf3dd027ae944ba38807ad6a",
+  "tasks/performance-audit-20261209/implementation/w66/measure.py": "c37cb6777fa8467fb4ced11eb5e89d561a182c40c752b78d8461e2fcf5f9126c",
+  "tasks/performance-audit-20261209/implementation/w69/PLAN.md": "411671213801981f8bf6a656bb50a139517d126d5f58a491d7984456a6c7d128",
+  "tasks/performance-audit-20261209/implementation/w69/Read69.swift.in": "db980664f219de8aee2481ba5143c1cbc18c708ba5da6fe67476c4a7f250b08b",
+  "tasks/performance-audit-20261209/implementation/w69/Surface69.swift.in": "39f6937a643af3351e5b064eee91d0e3bd8de3f24fa3673810b236b3a99ac606",
+  "tasks/performance-audit-20261209/implementation/w69/analysis.py": "b443a2824d468da101cb44cefbbd64e3f2a9e8d81d7c14aeb32d38ce4a59bf11",
+  "tasks/performance-audit-20261209/implementation/w69/build.py": "4fee329e32b5f067ee8f65be5bf4a234f20dd4850241d54e6d55b8ec56f4a0dd",
+  "tasks/performance-audit-20261209/implementation/w69/device.py": "f67790fa019b3453d12c554663695898f5b2863fc3e694cb2f0be0fe27b09f0c"
+ },
+ "order": [
+  "A1",
+  "B1",
+  "B2",
+  "A2"
+ ],
+ "overlaySHA": "46dc188b2fdab174d7e19d02484266f76c46cca9b9aa72ea1f316494455ed40f"
+}

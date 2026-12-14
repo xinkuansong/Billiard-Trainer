@@ -1,0 +1,42 @@
+{
+  "created_beijing": "2026-12-09T10:38:21.955166+08:00",
+  "head": "c9a35029451b7648a63532272dfed29173fceeea",
+  "branch": "main",
+  "tracked_worktree_clean_before_setup": true,
+  "files": 582,
+  "domains": {
+    "D06": 95,
+    "D01": 19,
+    "D03": 68,
+    "D02": 49,
+    "D05": 136,
+    "D04": 215
+  },
+  "main_app_swift": 542,
+  "feature_directories": [
+    "AccuracyPractice",
+    "AngleTraining",
+    "BallExtraction",
+    "BankPractice",
+    "BatchDrillStudio",
+    "CustomFormationPractice",
+    "DefensePractice",
+    "DrillLibrary",
+    "History",
+    "KBallPractice",
+    "KickPractice",
+    "MultiBallPractice",
+    "PocketTolerance",
+    "PositionPlay",
+    "Profile",
+    "SeparationPractice",
+    "SnakePractice",
+    "SpatialPractice",
+    "SpatialQuiz",
+    "ThreeBallPractice",
+    "Training",
+    "TwoBallPractice"
+  ],
+  "scope_note": "初始源码/工程文件登记，不等于审查；生成资产、资源清单、生产者工具、配置和现有测试需在P0补充。尚未创建完整不可变源码/资源快照。",
+  "files_manifest": "COVERAGE.csv"
+}

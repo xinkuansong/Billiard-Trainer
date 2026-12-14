@@ -1,0 +1,402 @@
+{
+ "run": "7040ab1637ba44d1921815642424e682",
+ "onset": [
+  {
+   "pan": 1,
+   "enter": 0.0,
+   "commit": 3.289333,
+   "stamp": -5.3125
+  },
+  {
+   "pan": 2,
+   "enter": 20.096792,
+   "commit": 21.990417,
+   "stamp": 12.251833
+  },
+  {
+   "pan": 3,
+   "enter": 41.470083,
+   "commit": 42.269833,
+   "stamp": 28.901333
+  },
+  {
+   "pan": 4,
+   "enter": 57.432625,
+   "commit": 58.487167,
+   "stamp": 44.646375
+  },
+  {
+   "pan": 5,
+   "enter": 95.470292,
+   "commit": 96.523542,
+   "stamp": 78.9185
+  }
+ ],
+ "firstRefresh": [
+  22.077958,
+  42.341375,
+  58.554333,
+  96.585875
+ ],
+ "gap1": {
+  "a": 3.347083,
+  "b": 22.121833,
+  "ms": 18.77475,
+  "states": {
+   "Running": 17.730573,
+   "Blocked": 0.46375,
+   "Runnable": 0.014125,
+   "Interrupted": 0.11184,
+   "Preempted": 0.454462
+  },
+  "queueMs": 0,
+  "sleeps": 0,
+  "cpu": {
+   "samples": 19,
+   "GraphHost.flushTransactions": 16,
+   "FreePlayView.": 6,
+   "dailyPaletteBall": 1,
+   "updateUIView": 1,
+   "AngleSceneView.": 4,
+   "RB::": 0,
+   "CA::Transaction": 0,
+   "MobileTableRendering.isEnabled": 1,
+   "handlePan": 3,
+   "requestLiveTrajectoryPreview": 1,
+   "DailyTemplateHeader": 1,
+   "PositionPlayViewModel.": 4,
+   "SwiftUI": 0,
+   "AG::Graph": 15
+  }
+ },
+ "gap1Samples": [
+  {
+   "t": 3.701417,
+   "flush": false,
+   "ca": false,
+   "app": [
+    "PositionPlayViewModel.freeAimDir.getter",
+    "PositionPlayViewModel.nudgeP01TableFreeAim(byDegrees:)",
+    "partial apply for closure #12 in FreePlayView.sceneContainer(fpsTrailingInset:)"
+   ],
+   "leaf": [
+    "swift::MetadataResponse performOnMetadataCache<swift::MetadataResponse, swift_checkMetadataState::CheckStateCallbacks>(swift::TargetMetadata<swift::InProcess> const*, swift_checkMetadataState::CheckStateCallbacks&&)",
+    "swift_checkMetadataState"
+   ]
+  },
+  {
+   "t": 4.702625,
+   "flush": true,
+   "ca": false,
+   "app": [],
+   "leaf": [
+    "AG::Graph::propagate_dirty(AG::AttributeID)",
+    "StoredLocationBase.beginUpdate()"
+   ]
+  },
+  {
+   "t": 5.704916,
+   "flush": true,
+   "ca": false,
+   "app": [],
+   "leaf": [
+    "swift_getCanonicalPrespecializedGenericMetadata",
+    "__swift_instantiateCanonicalPrespecializedGenericMetadata"
+   ]
+  },
+  {
+   "t": 6.702376,
+   "flush": true,
+   "ca": false,
+   "app": [
+    "FreePlayView.coreBody.getter",
+    "closure #1 in FreePlayView.body.getter"
+   ],
+   "leaf": [
+    "swift_release_x8",
+    "destroy for SheetPresentationModifier"
+   ]
+  },
+  {
+   "t": 7.702417,
+   "flush": true,
+   "ca": false,
+   "app": [
+    "PositionPlayViewModel.isAimTableDragging.getter",
+    "FreePlayView.templateStrikeDisabled.getter",
+    "closure #1 in closure #5 in closure #1 in FreePlayView.dailyRightControls(rulerHeight:space:pageWidth:trailingSafeArea:)"
+   ],
+   "leaf": [
+    "swift_retain",
+    "handleRefCountsInitWithCopy(swift::TargetMetadata<swift::InProcess> const*, swift::LayoutStringReader1&, unsigned long&, unsigned char*, unsigned char*)"
+   ]
+  },
+  {
+   "t": 8.702667,
+   "flush": true,
+   "ca": false,
+   "app": [],
+   "leaf": [
+    "<deduplicated_symbol>",
+    "<deduplicated_symbol>"
+   ]
+  },
+  {
+   "t": 9.702334,
+   "flush": true,
+   "ca": false,
+   "app": [],
+   "leaf": [
+    "AG::Graph::UpdateStack::update()",
+    "AG::Subgraph::update(unsigned int)"
+   ]
+  },
+  {
+   "t": 10.702001,
+   "flush": true,
+   "ca": false,
+   "app": [
+    "FreePlayView.dailyPaletteBall(_:diameter:slotWidth:slotHeight:)",
+    "partial apply for closure #3 in FreePlayView.dailyFoundationHeader(size:safe:foundation:plan:)",
+    "closure #1 in closure #1 in closure #1 in DailyTemplateHeader.targetRow(_:plan:)"
+   ],
+   "leaf": [
+    "_platform_memmove",
+    "<deduplicated_symbol>"
+   ]
+  },
+  {
+   "t": 11.701875,
+   "flush": true,
+   "ca": false,
+   "app": [],
+   "leaf": [
+    "0x1901944d1",
+    "outlined init with copy of AccessibilityProperties.Entry"
+   ]
+  },
+  {
+   "t": 12.701958,
+   "flush": true,
+   "ca": false,
+   "app": [],
+   "leaf": [
+    "AG::Graph::UpdateStack::update()",
+    "AG::Subgraph::update(unsigned int)"
+   ]
+  },
+  {
+   "t": 13.704833,
+   "flush": true,
+   "ca": false,
+   "app": [],
+   "leaf": [
+    "destroy for Button",
+    "<deduplicated_symbol>"
+   ]
+  },
+  {
+   "t": 14.701667,
+   "flush": true,
+   "ca": false,
+   "app": [],
+   "leaf": [
+    "_CFRelease",
+    "<deduplicated_symbol>"
+   ]
+  },
+  {
+   "t": 15.701376,
+   "flush": true,
+   "ca": false,
+   "app": [],
+   "leaf": [
+    "dyld4::APIs::_dyld_find_protocol_conformance(void const*, void const*, void const*) const",
+    "swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)"
+   ]
+  },
+  {
+   "t": 16.701334,
+   "flush": true,
+   "ca": false,
+   "app": [
+    "static MobileTableRendering.isEnabled.getter",
+    "AngleTrainingScene.refreshRoomReflectionProbe()",
+    "AngleTrainingScene.installReferenceRoom(style:)"
+   ],
+   "leaf": [
+    "_StringGuts.validateCharacterIndex(_:)",
+    "specialized Collection<>.firstIndex(of:)"
+   ]
+  },
+  {
+   "t": 17.701709,
+   "flush": true,
+   "ca": false,
+   "app": [],
+   "leaf": [
+    "AG::Graph::UpdateStack::update()",
+    "AG::Subgraph::update(unsigned int)"
+   ]
+  },
+  {
+   "t": 18.701709,
+   "flush": true,
+   "ca": false,
+   "app": [],
+   "leaf": [
+    "-[NSStringDrawingContext setActualScaleFactor:]",
+    "__NSStringDrawingEngine"
+   ]
+  },
+  {
+   "t": 19.701417,
+   "flush": true,
+   "ca": false,
+   "app": [],
+   "leaf": [
+    "AG::Subgraph::update(unsigned int)",
+    "GraphHost.flushTransactions()"
+   ]
+  },
+  {
+   "t": 20.701875,
+   "flush": false,
+   "ca": false,
+   "app": [
+    "static AimCloseupBuilder.freeAim(cue:direction:balls:ballRadius:railEnd:halfLength:halfWidth:previouslyNear:)",
+    "PositionPlayViewModel.updateCloseup(cue:dir:balls:ballRadius:)",
+    "specialized PositionPlayViewModel.refreshFreeAimOverlay(showsIdealDirection:)"
+   ],
+   "leaf": [
+    "xzm_malloc_zone_size",
+    "malloc_size"
+   ]
+  },
+  {
+   "t": 21.701042,
+   "flush": false,
+   "ca": false,
+   "app": [
+    "partial apply for closure #1 in AngleTrainingScene.setupCamera()",
+    "CameraRig.p01Input(_:)",
+    "CameraRig.followP01TableAim(cue:aim:preservingObservation:fallbackStrike:updateCue:)"
+   ],
+   "leaf": [
+    "C3DIndicesContentEnumeratePrimitivesByEvaluatingPrimitiveRanges",
+    "__ProcessPrimitiveRange_Generic"
+   ]
+  }
+ ],
+ "peak": {
+  "a": 65.851126,
+  "b": 87.758792,
+  "ms": 21.907666,
+  "states": {
+   "Running": 0.49875,
+   "Blocked": 21.35192,
+   "Runnable": 0.05237,
+   "Interrupted": 0.004626
+  },
+  "queueMs": 21.35192,
+  "sleeps": 13,
+  "cmd": "0x3a2822e3",
+  "write": {
+   "t": 87.882417,
+   "surface": 481,
+   "size": [
+    2368,
+    1664
+   ]
+  },
+  "inner": 87.643626,
+  "innerEnd": 87.737251
+ },
+ "queueStack": [
+  "0x243f55819",
+  "usleep",
+  "RB::SurfacePool::wait_image_queue(_CAImageQueue*)",
+  "RB::SurfacePool::alloc(RB::Device*, int vector[2], MTLPixelFormat, RB::ColorSpace, float, RB::SurfaceUsage, NSString*, RB::OptionSet<RB::IOSurfaceOption, unsigned char>, int vector[2], _CAImageQueue*)",
+  "__38-[RBLayer displayWithBounds:callback:]_block_invoke_2.cold.1",
+  "__38-[RBLayer displayWithBounds:callback:]_block_invoke_2",
+  "RB::DisplayList::RenderState::RootTexture::make_texture()",
+  "RB::DisplayList::RenderState::RootTexture::render(void*, unsigned int)",
+  "RB::DisplayList::RenderState::~RenderState()",
+  "RB::DisplayList::render_many(RB::RenderParams const&, id<MTLTexture> () block_pointer, std::__1::span<RB::DisplayList::Renderable const, 18446744073709551615ul>)",
+  "RB::DisplayList::render(RB::DisplayList::Contents const&, RB::RenderParams const&, id<MTLTexture> () block_pointer, RB::Bounds, float, RB::RenderPass::InitialState, float vector[4], void*)",
+  "__38-[RBLayer displayWithBounds:callback:]_block_invoke.30",
+  "_dispatch_client_callout",
+  "_dispatch_lane_barrier_sync_invoke_and_complete",
+  "-[RBLayer displayWithBounds:callback:]",
+  "-[RBLayer display]",
+  "CA::Layer::layout_and_display_if_needed(CA::Transaction*)",
+  "CA::Context::commit_transaction(CA::Transaction*, double, double*)",
+  "CA::Transaction::commit()",
+  "CA::Transaction::flush()",
+  "CA::Transaction::flush_as_runloop_observer(bool)",
+  "_UIApplicationFlushCATransaction",
+  "__setupUpdateSequence_block_invoke_2",
+  "_UIUpdateSequenceRunNext",
+  "schedulerStepScheduledMainSectionContinue",
+  "UC::DriverCore::continueProcessing()",
+  "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+  "__CFRunLoopDoSource0",
+  "__CFRunLoopDoSources0",
+  "__CFRunLoopRun",
+  "_CFRunLoopRunSpecificWithOptions",
+  "GSEventRunModal",
+  "UIApplicationMain",
+  "closure #1 in KitRendererCommon(_:)",
+  "runApp<A>(_:)",
+  "static App.main()",
+  "main",
+  "start"
+ ],
+ "peakSleeps": [
+  0.108,
+  0.225875,
+  0.448874,
+  0.902083,
+  1.800793,
+  2.246292,
+  2.248792,
+  2.122292,
+  2.249084,
+  2.248126,
+  2.252458,
+  2.250709,
+  2.248542
+ ],
+ "totalSleeps": 371,
+ "totalMs": 336.593641,
+ "withSleep": 67,
+ "roots": 79,
+ "surfaces": {
+  "487": 27,
+  "484": 26,
+  "481": 26
+ },
+ "solveDeliveryMs": 201.690833,
+ "solveOverlapMs": 76.943422,
+ "aim": [
+  1064027494,
+  0,
+  1053260470
+ ],
+ "settled": [
+  1064027494,
+  1053260470
+ ],
+ "diff": [
+  [
+   12,
+   3220185811,
+   3220185810
+  ],
+  [
+   14,
+   3207899998,
+   3207899997
+  ]
+ ]
+}

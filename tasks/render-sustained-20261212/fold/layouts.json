@@ -1,0 +1,282 @@
+[
+  {
+    "allocated" : 5062656,
+    "blocks" : [
+      1,
+      1,
+      18
+    ],
+    "d" : 306,
+    "delta" : 5455872,
+    "device" : "Apple M5 Pro",
+    "h" : 17,
+    "logical" : 1373328,
+    "w" : 33
+  },
+  {
+    "allocated" : 5046272,
+    "blocks" : [
+      1,
+      2,
+      9
+    ],
+    "d" : 153,
+    "delta" : 5046272,
+    "device" : "Apple M5 Pro",
+    "h" : 34,
+    "logical" : 1373328,
+    "w" : 33
+  },
+  {
+    "allocated" : 3358720,
+    "blocks" : [
+      1,
+      3,
+      6
+    ],
+    "d" : 102,
+    "delta" : 3358720,
+    "device" : "Apple M5 Pro",
+    "h" : 51,
+    "logical" : 1373328,
+    "w" : 33
+  },
+  {
+    "allocated" : 3358720,
+    "blocks" : [
+      1,
+      6,
+      3
+    ],
+    "d" : 51,
+    "delta" : 3358720,
+    "device" : "Apple M5 Pro",
+    "h" : 102,
+    "logical" : 1373328,
+    "w" : 33
+  },
+  {
+    "allocated" : 4489216,
+    "blocks" : [
+      1,
+      9,
+      2
+    ],
+    "d" : 34,
+    "delta" : 4489216,
+    "device" : "Apple M5 Pro",
+    "h" : 153,
+    "logical" : 1373328,
+    "w" : 33
+  },
+  {
+    "allocated" : 4489216,
+    "blocks" : [
+      1,
+      18,
+      1
+    ],
+    "d" : 17,
+    "delta" : 4489216,
+    "device" : "Apple M5 Pro",
+    "h" : 306,
+    "logical" : 1373328,
+    "w" : 33
+  },
+  {
+    "allocated" : 5046272,
+    "blocks" : [
+      2,
+      1,
+      9
+    ],
+    "d" : 153,
+    "delta" : 5046272,
+    "device" : "Apple M5 Pro",
+    "h" : 17,
+    "logical" : 1373328,
+    "w" : 66
+  },
+  {
+    "allocated" : 3358720,
+    "blocks" : [
+      2,
+      3,
+      3
+    ],
+    "d" : 51,
+    "delta" : 3358720,
+    "device" : "Apple M5 Pro",
+    "h" : 51,
+    "logical" : 1373328,
+    "w" : 66
+  },
+  {
+    "allocated" : 2818048,
+    "blocks" : [
+      2,
+      9,
+      1
+    ],
+    "d" : 17,
+    "delta" : 2818048,
+    "device" : "Apple M5 Pro",
+    "h" : 153,
+    "logical" : 1373328,
+    "w" : 66
+  },
+  {
+    "allocated" : 3358720,
+    "blocks" : [
+      3,
+      1,
+      6
+    ],
+    "d" : 102,
+    "delta" : 3358720,
+    "device" : "Apple M5 Pro",
+    "h" : 17,
+    "logical" : 1373328,
+    "w" : 99
+  },
+  {
+    "allocated" : 3358720,
+    "blocks" : [
+      3,
+      2,
+      3
+    ],
+    "d" : 51,
+    "delta" : 3358720,
+    "device" : "Apple M5 Pro",
+    "h" : 34,
+    "logical" : 1373328,
+    "w" : 99
+  },
+  {
+    "allocated" : 2244608,
+    "blocks" : [
+      3,
+      3,
+      2
+    ],
+    "d" : 34,
+    "delta" : 2244608,
+    "device" : "Apple M5 Pro",
+    "h" : 51,
+    "logical" : 1373328,
+    "w" : 99
+  },
+  {
+    "allocated" : 2244608,
+    "blocks" : [
+      3,
+      6,
+      1
+    ],
+    "d" : 17,
+    "delta" : 2244608,
+    "device" : "Apple M5 Pro",
+    "h" : 102,
+    "logical" : 1373328,
+    "w" : 99
+  },
+  {
+    "allocated" : 3358720,
+    "blocks" : [
+      6,
+      1,
+      3
+    ],
+    "d" : 51,
+    "delta" : 3358720,
+    "device" : "Apple M5 Pro",
+    "h" : 17,
+    "logical" : 1373328,
+    "w" : 198
+  },
+  {
+    "allocated" : 2244608,
+    "blocks" : [
+      6,
+      3,
+      1
+    ],
+    "d" : 17,
+    "delta" : 2244608,
+    "device" : "Apple M5 Pro",
+    "h" : 51,
+    "logical" : 1373328,
+    "w" : 198
+  },
+  {
+    "allocated" : 4489216,
+    "blocks" : [
+      9,
+      1,
+      2
+    ],
+    "d" : 34,
+    "delta" : 4489216,
+    "device" : "Apple M5 Pro",
+    "h" : 17,
+    "logical" : 1373328,
+    "w" : 297
+  },
+  {
+    "allocated" : 2818048,
+    "blocks" : [
+      9,
+      2,
+      1
+    ],
+    "d" : 17,
+    "delta" : 2818048,
+    "device" : "Apple M5 Pro",
+    "h" : 34,
+    "logical" : 1373328,
+    "w" : 297
+  },
+  {
+    "allocated" : 4489216,
+    "blocks" : [
+      18,
+      1,
+      1
+    ],
+    "d" : 17,
+    "delta" : 4489216,
+    "device" : "Apple M5 Pro",
+    "h" : 17,
+    "logical" : 1373328,
+    "w" : 594
+  },
+  {
+    "allocated" : 1572864,
+    "blocks" : [
+      9,
+      34,
+      1
+    ],
+    "d" : 1,
+    "delta" : 1572864,
+    "device" : "Apple M5 Pro",
+    "h" : 578,
+    "logical" : 1373328,
+    "w" : 297
+  },
+  {
+    "allocated" : 5357568,
+    "blocks" : [
+      32,
+      34,
+      1
+    ],
+    "d" : 1,
+    "delta" : 5357568,
+    "device" : "Apple M5 Pro",
+    "h" : 578,
+    "logical" : 4882944,
+    "w" : 1056
+  }
+]

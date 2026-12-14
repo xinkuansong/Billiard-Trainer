@@ -1,0 +1,241 @@
+{
+  "run": "output/local-test-runs/9b01e0b4f1ee49debe609abe56a8e748/evidence",
+  "base": "47708c509e05bdc60e4cee48c7029f4397c4411162ae0c8bde4128f1759fd39f",
+  "hashes": {
+    "summary.json": "d32ff7efb91b4ca369c97ff2a35c2bf9ea4208cfe377fe6943c3247ae062e0ec",
+    "identity.json": "752eb6fe0f14cb94abc0bb0bf63964a3900cbbe75e4579a5674b260abac42a9f",
+    "task-install-cleanup.json": "eb0ff6cbcbfbb9ec5188279b34ee1b7f8b40581b2d4367ad5d33fa431607aff1",
+    "manifest.json": "0a426594d5de016cf76ffc13ab1cf8a41a9c343a625556e7edefe39fdbde2199",
+    "d24-4.json": "cdf375544dcbac74ad4f00da2e3632a544a9b02414c8ed4fcdfee6412ae075fe",
+    "d24-match-203.json": "c7a9b5c68596bc80afbbd643718e4353e1f9e5076041153c13d38d4530ec0c36",
+    "d24-match-275.json": "8486a1877527323dd7b2806d352a7695af2a4583865e90e5a524a4a031aeb5dd",
+    "d24-match-485.json": "d1805499ed73d743368ecfaa657355f694d0477c45fc085a1a0032a59d1a07cd",
+    "d24-match-556.json": "84e1df9c1d651b406477d9410299b3c01e29559cc06cc4bcc624b323309314d3"
+  },
+  "events": 30045,
+  "gestures": {
+    "first-held": {
+      "during": {
+        "aim": 200,
+        "queued": 72,
+        "solved": 72,
+        "delivery": 72,
+        "current": 64,
+        "trajectoryBegin": 72,
+        "will": 212
+      },
+      "lastAimBeforeReleaseMs": 83.3634,
+      "dragTrajectoryMs": 82.668,
+      "finalTrajectoryMs": 0.5394,
+      "totalTrajectoryCalls": 73,
+      "allTrajectoryMs": 83.2074,
+      "generations": [
+        203,
+        203,
+        204
+      ],
+      "preconditions": [],
+      "finalStateIssues": [],
+      "inputChangesAcrossRelease": [],
+      "previousShotDifferences": [],
+      "oldAndNewBallOrderEqual": false,
+      "changedPredictionFields": [
+        "cue",
+        "events",
+        "extra",
+        "final",
+        "solutionTime",
+        "cameraPlan"
+      ],
+      "oldAndNewNodes": [
+        3,
+        3
+      ],
+      "sameNodeIDs": false,
+      "priorFrames": 3,
+      "priorLastDidMs": -15.2034,
+      "predictionCounts": {
+        "points": 50,
+        "events": 5,
+        "final": 5
+      },
+      "appliedMs": 21.9605,
+      "firstNewDidMs": 36.4066,
+      "renderComparisonCandidate": false,
+      "strictIncludingOrder": false
+    },
+    "first-fast": {
+      "during": {
+        "aim": 71,
+        "queued": 24,
+        "solved": 24,
+        "delivery": 24,
+        "current": 20,
+        "trajectoryBegin": 24,
+        "will": 71
+      },
+      "lastAimBeforeReleaseMs": 0.4693,
+      "dragTrajectoryMs": 10.8865,
+      "finalTrajectoryMs": 0.402,
+      "totalTrajectoryCalls": 25,
+      "allTrajectoryMs": 11.2885,
+      "generations": [
+        274,
+        275,
+        276
+      ],
+      "preconditions": [
+        "computing",
+        "displayMatch",
+        "feasible",
+        "hasWork",
+        "version",
+        "intent"
+      ],
+      "finalStateIssues": [],
+      "inputChangesAcrossRelease": [],
+      "previousShotDifferences": [
+        "freeAim"
+      ],
+      "oldAndNewBallOrderEqual": false,
+      "changedPredictionFields": [
+        "aim",
+        "contact",
+        "cue",
+        "events",
+        "extra",
+        "final",
+        "objectPocketed",
+        "potted",
+        "strike",
+        "solutionTime",
+        "cameraPlan"
+      ],
+      "oldAndNewNodes": [
+        3,
+        3
+      ],
+      "sameNodeIDs": false,
+      "priorFrames": 1,
+      "priorLastDidMs": -1.9179,
+      "predictionCounts": {
+        "points": 37,
+        "events": 5,
+        "final": 5
+      },
+      "appliedMs": 36.5953,
+      "firstNewDidMs": 49.2487,
+      "renderComparisonCandidate": false,
+      "strictIncludingOrder": false
+    },
+    "third-held": {
+      "during": {
+        "aim": 209,
+        "queued": 71,
+        "solved": 71,
+        "delivery": 71,
+        "current": 44,
+        "trajectoryBegin": 71,
+        "will": 213
+      },
+      "lastAimBeforeReleaseMs": 83.2946,
+      "dragTrajectoryMs": 34.5764,
+      "finalTrajectoryMs": 0.3662,
+      "totalTrajectoryCalls": 72,
+      "allTrajectoryMs": 34.9426,
+      "generations": [
+        485,
+        485,
+        486
+      ],
+      "preconditions": [],
+      "finalStateIssues": [],
+      "inputChangesAcrossRelease": [],
+      "previousShotDifferences": [],
+      "oldAndNewBallOrderEqual": false,
+      "changedPredictionFields": [],
+      "oldAndNewNodes": [
+        2,
+        2
+      ],
+      "sameNodeIDs": false,
+      "priorFrames": 3,
+      "priorLastDidMs": -15.334,
+      "predictionCounts": {
+        "points": 44,
+        "events": 3,
+        "final": 5
+      },
+      "appliedMs": 22.1429,
+      "firstNewDidMs": 35.8432,
+      "renderComparisonCandidate": true,
+      "strictIncludingOrder": false
+    },
+    "third-fast": {
+      "during": {
+        "aim": 70,
+        "queued": 24,
+        "solved": 24,
+        "delivery": 24,
+        "current": 15,
+        "trajectoryBegin": 24,
+        "will": 70
+      },
+      "lastAimBeforeReleaseMs": 0.2771,
+      "dragTrajectoryMs": 12.4751,
+      "finalTrajectoryMs": 0.4255,
+      "totalTrajectoryCalls": 25,
+      "allTrajectoryMs": 12.9005,
+      "generations": [
+        548,
+        556,
+        557
+      ],
+      "preconditions": [
+        "feasible",
+        "hasWork",
+        "displayMatch",
+        "computing",
+        "version",
+        "nodes",
+        "intent",
+        "noPreviousReceipt"
+      ],
+      "finalStateIssues": [],
+      "inputChangesAcrossRelease": [],
+      "previousShotDifferences": [
+        "freeAim"
+      ],
+      "oldAndNewBallOrderEqual": false,
+      "changedPredictionFields": [
+        "aim",
+        "contact",
+        "cue",
+        "events",
+        "extra",
+        "final",
+        "objectPocketed",
+        "potted",
+        "strike",
+        "solutionTime",
+        "cameraPlan"
+      ],
+      "oldAndNewNodes": [
+        3,
+        3
+      ],
+      "sameNodeIDs": false,
+      "priorFrames": 0,
+      "priorLastDidMs": null,
+      "predictionCounts": {
+        "points": 37,
+        "events": 5,
+        "final": 5
+      },
+      "appliedMs": 23.3697,
+      "firstNewDidMs": 35.8363,
+      "renderComparisonCandidate": false,
+      "strictIncludingOrder": false
+    }
+  }
+}

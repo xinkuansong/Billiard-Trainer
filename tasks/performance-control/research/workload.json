@@ -1,0 +1,149 @@
+{
+  "seconds": 273.028938250005,
+  "sampleSHA": "a77501c6d1f1a4a4c0c3951245395acf7512cd3b7a0ca728f0fe6d94024ac478",
+  "phases": {
+    "stroke": {
+      "seconds": 12.912225083331577,
+      "display": 602,
+      "commandsIssued": 763,
+      "span": 11.68163991667825,
+      "issuedPhase": {
+        "before": 0,
+        "stroke": 250,
+        "roll": 41,
+        "outside": 311,
+        "after": 0
+      },
+      "delayedOver100ms": 415,
+      "delayedOver1s": 352
+    },
+    "roll": {
+      "seconds": 64.07952895834023,
+      "display": 3379,
+      "commandsIssued": 3826,
+      "span": 60.54506754153408,
+      "issuedPhase": {
+        "before": 0,
+        "stroke": 396,
+        "roll": 2452,
+        "outside": 531,
+        "after": 0
+      },
+      "delayedOver100ms": 2877,
+      "delayedOver1s": 2062
+    },
+    "outside": {
+      "seconds": 196.0371842083332,
+      "display": 5377,
+      "commandsIssued": 4777,
+      "span": 112.17837383336882,
+      "issuedPhase": {
+        "before": 20,
+        "stroke": 113,
+        "roll": 1333,
+        "outside": 3911,
+        "after": 0
+      },
+      "delayedOver100ms": 3977,
+      "delayedOver1s": 2788
+    }
+  },
+  "unionSeconds": 184.40508129158115,
+  "aimSpan": [
+    54.40781966666691,
+    56.7216946250046
+  ],
+  "perShot": [
+    {
+      "number": 1,
+      "balls": 16,
+      "stroke": 0.9856554583311663,
+      "roll": 3.999355708336225,
+      "toNext": 3.2336800416669575
+    },
+    {
+      "number": 2,
+      "balls": 15,
+      "stroke": 0.9819809999971767,
+      "roll": 4.899963541669422,
+      "toNext": 5.896610541662085
+    },
+    {
+      "number": 3,
+      "balls": 14,
+      "stroke": 1.002508833335014,
+      "roll": 5.41647283333441,
+      "toNext": 2.1485412916663336
+    },
+    {
+      "number": 4,
+      "balls": 13,
+      "stroke": 1.0007962500021677,
+      "roll": 6.116108291666023,
+      "toNext": 19.546421083330642
+    },
+    {
+      "number": 5,
+      "balls": 12,
+      "stroke": 1.0016285000019707,
+      "roll": 8.532742791663622,
+      "toNext": 1.9134574166673701
+    },
+    {
+      "number": 6,
+      "balls": 12,
+      "stroke": 0.9861543750012061,
+      "roll": 5.849634041667741,
+      "toNext": 8.632985124997504
+    },
+    {
+      "number": 7,
+      "balls": 11,
+      "stroke": 0.9826881666667759,
+      "roll": 1.7669570833313628,
+      "toNext": 8.546833416672598
+    },
+    {
+      "number": 8,
+      "balls": 10,
+      "stroke": 0.9851794999995036,
+      "roll": 6.382960083334183,
+      "toNext": 8.350311458329088
+    },
+    {
+      "number": 9,
+      "balls": 9,
+      "stroke": 0.9987959583304473,
+      "roll": 2.3997164583342965,
+      "toNext": 44.79485879166896
+    },
+    {
+      "number": 10,
+      "balls": 8,
+      "stroke": 1.0012917499989271,
+      "roll": 7.316065250000975,
+      "toNext": 30.86304454166384
+    },
+    {
+      "number": 11,
+      "balls": 7,
+      "stroke": 1.0007632500055479,
+      "roll": 4.699911291667377,
+      "toNext": 11.297118041664362
+    },
+    {
+      "number": 12,
+      "balls": 6,
+      "stroke": 1.0017535416627652,
+      "roll": 3.199771708335902,
+      "toNext": 3.366432208335027
+    },
+    {
+      "number": 13,
+      "balls": 5,
+      "stroke": 0.983028499998909,
+      "roll": 3.4998698749986943,
+      "toNext": null
+    }
+  ]
+}

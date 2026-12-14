@@ -1,0 +1,44 @@
+--- a/CuePhys/Core/Scene/StaticClothIrradiance.swift
++++ b/CuePhys/Core/Scene/StaticClothIrradiance.swift
+@@ -240,7 +240,7 @@
+ /// Only the two endpoints survive across iterations, instead of a dynamically
+ /// indexed array of eight clipped vertices in every fragment.
+ enum StreamingClothIrradiance {
+-    static let outputSHA256 = "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
++    static let outputSHA256 = "6251d388b03c2f1df088abde9d764f52d2fdd5ca4ead4605599e8053138800c6"
+ 
+     static func isEnabled(for page: TablePreferencePage?, supportsFloatFiltering: Bool?) -> Bool {
+         page == .dailyClearance && supportsFloatFiltering == false
+@@ -260,9 +260,10 @@
+             if(lengthC>0.0000001) integral+=atan2(lengthC,dot(a,b))*dot(c,n)/lengthC;
+     """
+ 
++    // Consecutive edges share the same normalized direction.
+     private static let appendPoint = """
+                 if(count) {
+-                    float3 a=normalize(prevPoint),b=normalize(nextPoint);
++                    float3 a=prevPoint,b=nextPoint;
+     \(edge)
+                 }else{firstPoint=nextPoint;}
+                 prevPoint=nextPoint;++count;
+@@ -275,17 +276,17 @@
+         for(int i=0;i<4;++i) {
+             float3 a=v[i],b=v[(i+1)%4];float da=dot(a,n),db=dot(b,n);
+             if(da>=0.0) {
+-                float3 nextPoint=a;
++                float3 nextPoint=normalize(a);
+     \(appendPoint)
+             }
+             if((da>=0.0)!=(db>=0.0)) {
+-                float3 nextPoint=a+(b-a)*(da/(da-db));
++                float3 nextPoint=normalize(a+(b-a)*(da/(da-db)));
+     \(appendPoint)
+             }
+         }
+         if(count<3) return 0.0;
+         {
+-            float3 a=normalize(prevPoint),b=normalize(firstPoint);
++            float3 a=prevPoint,b=firstPoint;
+     \(edge)
+         }
+     """

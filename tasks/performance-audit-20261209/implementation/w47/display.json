@@ -1,0 +1,71 @@
+{
+ "pid": 1963,
+ "foreground": true,
+ "hasSnapshot": true,
+ "wasPlaying": false,
+ "pausedAgain": true,
+ "rotation": [
+  1035710330,
+  1044098938,
+  1049412507,
+  1064336059
+ ],
+ "newRotation": [
+  1062100574,
+  3196687423,
+  1049203775,
+  1055407551
+ ],
+ "unassistedFrames": 0,
+ "explicitFrames": 30,
+ "counts": {
+  "loupe": {
+   "draws": 14,
+   "filtered": 0,
+   "forwarded": 114,
+   "intents": 6,
+   "pages": 14,
+   "published": 114,
+   "visible": 16
+  },
+  "release": {
+   "draws": 15,
+   "filtered": 57,
+   "forwarded": 81,
+   "intents": 7,
+   "pages": 15,
+   "published": 138,
+   "visible": 0
+  }
+ },
+ "sha": "c1182903f3e72878a809110d09f31ac71484ed47f7b70e08a45c048f466e6b65",
+ "images": {
+  "awake": "2787baf3f4861c95aa4e710744fd6641ced461f06a4c950aa423773eee255161",
+  "before": "0b0b1f66e7abd99492d3891c0f2a162e5933f9f86a6df4db570dfcadc085e3ab",
+  "changed": "c7751d169b173fad6697be6429160385c756999d1725636859be74d30e0d132d",
+  "idle": "c7751d169b173fad6697be6429160385c756999d1725636859be74d30e0d132d",
+  "loupe": "b76d5b2a946c6d0e8e2ae066ee054ef092e88401dda6d061e24b3c649922028e",
+  "release": "a1d1423124fd6be2015301dbbdb9e92dfc230f6b6ab55c9db3277f0fe6f4e39f"
+ },
+ "checks": {
+  "matchingBoard": true,
+  "loupe": true,
+  "changedOrientation": true,
+  "stableCamera": true,
+  "idleEnds": true,
+  "positive": true,
+  "automatic": false,
+  "beforeState": true,
+  "beforeRGBA": false,
+  "releaseState": true,
+  "releaseRGBA": false,
+  "loupeState": true,
+  "loupeRGBA": false
+ },
+ "failed": [
+  "automatic",
+  "beforeRGBA",
+  "releaseRGBA",
+  "loupeRGBA"
+ ]
+}

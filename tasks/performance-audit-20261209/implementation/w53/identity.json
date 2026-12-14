@@ -1,0 +1,28 @@
+{
+ "run": "6aaf3de7394b4f60a786ebf8a62df3ed",
+ "parent": "58da6d721cce4c88b0e382ffc1f7db84",
+ "prodCount": 3558,
+ "bundle": "com.youbilliards.w53checks",
+ "uuid": "12FDFF6A-46D4-38F2-BCD3-946AE972C608",
+ "binary": "7f6593810530e101b7c989ba9b8948284d4e3203c0a7880d3cce04a16890c0da",
+ "pid": 485,
+ "patch": {
+  "route.patch": "f345e35b21687cb1792b1e7123963be702cf1c3be01db377cf7a7e2605b4c0d6",
+  "handoff.patch": "483e8e95d02706ede26975c07616186e4d7854b6e9c30d360af7801e66d411c5",
+  "equal.patch": "cd780b0ad65aa67603e84ff9104b8ca23c04fa4e999fc2409ee142361f794755",
+  "measurement.patch": "82b5a67d8402e78e19ad24a61bc7a5b991e47c321db1ea87d2386589dea43b81"
+ },
+ "gesture": "3024acc2232c3586277d865df66e043cc156c07b1de88c94c0e5e91cba247f6c",
+ "timing": "9558d1772e9342e6c98c56084d0b4b8d53ea34d228ce07334a1d747c4bf7b47d",
+ "buildInputs": "34fdae649cc90f0c35c7f169d65b46d96cf6ff581e9ec8184a3ea94066da69c3",
+ "gestureInputs": "4725cc5ec817f87f9e582544c44c750b8e0dafc15ac08f05c007e2cd26d1ff3d",
+ "w51Match": "fa1c519e236717faf0d039bdaf73c0e10f1e9e6c40bfcf4c7ad88ae8d2900526",
+ "results": {
+  "direct.json": "7e8c6fb30a60c92600e9dbcebf749a51f9d0c88013ad942617f151fad872851a",
+  "summary.json": "5cf80d8d004f1fc8ee32355c2fd480a1138f0fc971e99ca25c4165ff9c7c213c",
+  "device.log": "f6f8a5a8ce78dda812ed993fa90af41af4a62b0136eb9001cf8b9905ef68126a",
+  "tests.json": "bcc9f60ed4a4405d4c82ff1128584e9d88a540555d03f4269cf25bade2278b39",
+  "build.log": "7e3d911ba08195f1934709fcce3def0514c683fee4d66df39f7ef856fbd97112",
+  "build-type.log": "a0113f866cf50c7584aa0e5db61220e4f3b618ff59b29b3ed3fb3708edd96e75"
+ }
+}

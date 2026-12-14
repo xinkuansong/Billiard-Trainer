@@ -1,0 +1,231 @@
+{
+ "B": "029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0",
+ "N": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+ "args": [
+  "-AppleLanguages",
+  "(zh-Hans)",
+  "-AppleLocale",
+  "zh_CN",
+  "-hasCompletedOnboarding",
+  "YES",
+  "-firstRun.profileFlow.v1",
+  "completed",
+  "-resetDebugPremium",
+  "-deeplink.dailyClearance",
+  "-dailyClearance.resetState",
+  "-dailyClearance.preferredGame.v1",
+  "chineseEightBall",
+  "-forcePremium",
+  "-dailyClearance.fixture=recommendationFullTable",
+  "-dailyClearance.fixtureSettled",
+  "-trajectoryDetail",
+  "0",
+  "-dailyClearance.3DTrajectoryHidden",
+  "NO",
+  "-renderFrameRate",
+  "60",
+  "-v50.inMemoryStore",
+  "-v53.authenticatedProfileFixture",
+  "-freeLayout.ephemeral",
+  "-native66",
+  "-w74Arm=B",
+  "-daily.directRenderingTrial"
+ ],
+ "board": {
+  "_1": [
+   4594572340594999296,
+   4591870180174331904
+  ],
+  "_10": [
+   4604930618986332160,
+   4598175219545276416
+  ],
+  "_11": [
+   4594572340594999296,
+   4600877379429072896
+  ],
+  "_12": [
+   4599075939685498880,
+   4600877379429072896
+  ],
+  "_13": [
+   4601778099569295360,
+   4600877379429072896
+  ],
+  "_14": [
+   4603579539312869376,
+   4600877379429072896
+  ],
+  "_15": [
+   4604930618986332160,
+   4600877379429072896
+  ],
+  "_2": [
+   4599075939685498880,
+   4591870180174331904
+  ],
+  "_3": [
+   4601778099569295360,
+   4591870180174331904
+  ],
+  "_4": [
+   4603579539312869376,
+   4591870180174331904
+  ],
+  "_5": [
+   4604930618986332160,
+   4591870180174331904
+  ],
+  "_6": [
+   4594572340594999296,
+   4598175219545276416
+  ],
+  "_7": [
+   4599075939685498880,
+   4598175219545276416
+  ],
+  "_8": [
+   4601778099569295360,
+   4598175219545276416
+  ],
+  "_9": [
+   4603579539312869376,
+   4598175219545276416
+  ],
+  "cueBall": [
+   4606281699196665856,
+   4599075939685498880
+  ]
+ },
+ "diagnostic": "com.youbilliards.w74direct",
+ "fixture": [
+  1064797326,
+  1033791824,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1042180432,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1042180432,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1042180432,
+  1038982649,
+  1038982649,
+  1038982649,
+  1042180432,
+  1038982649,
+  1038982649,
+  1038982649,
+  1042180432,
+  1038982649,
+  1038982649,
+  1038982649,
+  1042180432,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1042180432,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1033791824,
+  1038982649,
+  1038982649,
+  1038982649,
+  1033791824,
+  1038982649,
+  1033791824,
+  1038982649,
+  1033791824,
+  1038982649,
+  1033791824,
+  1033791824,
+  1033791824,
+  1033791824,
+  1033791824,
+  1033791824,
+  1033791824,
+  1025403216,
+  1033791824
+ ],
+ "inputs": {
+  "output/local-test-runs/145853ca6f7d4ec4a2422a556bf71e45/evidence/rack.py": "dcda85e08fd791c258a8ad2518b490734ae7e7c281faebd27c37af7de670033a",
+  "output/local-test-runs/67bd817f619d433c9db97b7d20332e1e/evidence/before.json": "ede891a57d7e1bcae05750a5ceba415c36dc13201856bad0dfe9a5487e2ff5d8",
+  "output/local-test-runs/67bd817f619d433c9db97b7d20332e1e/evidence/delta.json": "56761777cd3ff5bed351768c083052df068989f22c011f4cdf1a5e24f15ee509",
+  "output/local-test-runs/67bd817f619d433c9db97b7d20332e1e/evidence/frozen.json": "985cacd86cc4586e0c86c74e894e2f2cdafc4446c6406b35a3c9bf93616d9679",
+  "output/local-test-runs/67bd817f619d433c9db97b7d20332e1e/evidence/probe.patch": "d61dfc03c057bd23e0026f5735893d325ff01367d2f2e9623f97c67313fcd517",
+  "output/performance-daily-wave71-20261214/device/B1/args.json": "862ddda3814e37a72a40dad69471f4e8eea6ce8229347d7d4907f55f730ce349",
+  "output/performance-daily-wave71-20261214/device/B2/args.json": "862ddda3814e37a72a40dad69471f4e8eea6ce8229347d7d4907f55f730ce349",
+  "tasks/performance-audit-20261209/implementation/DAILY-3D-WAVE74-20261214.md": "261bfb5941e007ef99475b4b44f5a04067a4512d0537646358f1f4745985d8c3",
+  "tasks/performance-audit-20261209/implementation/w61/linked/candidate.patch": "8c9226b52118503a8977fa61e52cc88cd63a705a82e196f13d560203ac70cb7d",
+  "tasks/performance-audit-20261209/implementation/w74/Intervals.swift.in": "0e53105f521c9443bcf7987e8d3594e40d4a537d7d4e7d50b05191d2fafc1d5a",
+  "tasks/performance-audit-20261209/implementation/w74/compose.py": "7ac3a1093e7c99107a02944f50833a4cfbcf5b40f1cd8531b450c204b519c4ca",
+  "tasks/performance-audit-20261209/implementation/w74/instrument.py": "3d0bbdd10ebff06403a1ce60aed55e93e3e5ea5086e87dd4cfde714047266ea9",
+  "tasks/performance-audit-20261209/implementation/w74/preview.py": "56ded520c30dc5a1ffad47fe3b54036f1957455be5fd681402e96af450acdba1"
+ },
+ "merged": {
+  "CuePhys/Core/Geometry/AimCloseupCoords.swift": "bf876e1d5ff92577269aeea18b31bb92fcdcfbcbe014ebd916c5442209e1fbb6",
+  "CuePhys/Core/Scene/AngleSceneView.swift": "34dc6c797617d4fa504927557ab88c6cd76505fe3bfab5b3ebfcc36171ef24f3",
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": "cd8dbb3e997a5229f47c2ae7a76d9b948a35eaf470edae63158a78a36b4851ec",
+  "CuePhys/Core/Scene/CameraRig.swift": "ffefe0a82d7fb7699cdca9dfd61ea1835e848020e722bc6cc3ba1fe95c58177f",
+  "CuePhys/Core/Scene/CueStick.swift": "32ad4ec2db387decf59eaafbe38a20f76c47529373c73e7237f50a8702e21253",
+  "CuePhys/Core/Scene/MobileReferenceLighting.swift": "9aa5cb0789ab91abf51809be9ff4029a6eb184ee33aebdb4c54f1003ed3062c2",
+  "CuePhys/Core/Scene/PocketLeatherMarker.swift": "82b5d9f8f9b5aad348a2d6b9df1fb11926de138c04f734c6be71d0c0c3a2929e",
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "b37f4f97300d660b7379a0e58662503512d3f5e06b8d652c70f4e5739ea9d16b",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "e5502eda5fd01540c9bf167f586c30b0e3d15ce38884c8d14a6daa0a3fd367f4"
+ },
+ "overlaySHA": "0bdeb944844bfe5c8e77b30805070b35df0a3ea227a6a6fad6e9f7baeb5ce787",
+ "source": {
+  "CuePhys/Core/Geometry/AimCloseupCoords.swift": "03417acaac4d7cb2fb66b415806445b5a98fc58cb66e9047af745e97272d17d5",
+  "CuePhys/Core/Scene/AngleSceneView.swift": "ca3f46b89ff0a9ef8e1f429d4ed0178989acfb17ac69bf8a9adb374bf5949e2c",
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": "c74d868c6aa86089cec68cf714cb3c84b25a345c2b994c3c23eee02f364ee74c",
+  "CuePhys/Core/Scene/CameraRig.swift": "ffefe0a82d7fb7699cdca9dfd61ea1835e848020e722bc6cc3ba1fe95c58177f",
+  "CuePhys/Core/Scene/CueStick.swift": "bddeeabad5ed639bedf9be29ad10eeb21c36995711367d3ccc9c1fa90673d922",
+  "CuePhys/Core/Scene/MobileReferenceLighting.swift": "c822c920af955ba2a9a47cb4bc4c037623c08d4d61938735540053debf872e92",
+  "CuePhys/Core/Scene/PocketLeatherMarker.swift": "18f7ad56a5dd89e12533f1771d1724217e65357350a05b9120cb589bfef01590",
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "12900e134c5022cd789dbb856439269425895017a5f34bf4ac368faf69e7b174",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "4d632aa3fda382a77bef6dba72f860e6991d634df4251aa636bcaae48ecdbfd0"
+ },
+ "target": {
+  "CuePhys/Core/Geometry/AimCloseupCoords.swift": "bf876e1d5ff92577269aeea18b31bb92fcdcfbcbe014ebd916c5442209e1fbb6",
+  "CuePhys/Core/Scene/AngleSceneView.swift": "c099be8a241d244c92fd098ca8564baeb04a60da6c7c9999b5e3c15b8814ef23",
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": "81336a0cce8489f8a3537619b50ead9e2226b7cc8f472918e1fd5a49f7106ee1",
+  "CuePhys/Core/Scene/CameraRig.swift": "21bbdbed1f34fcfcc3cf58fed38a830ce2af15cbf9b2eebf083cae6e196a6e29",
+  "CuePhys/Core/Scene/CueStick.swift": "32ad4ec2db387decf59eaafbe38a20f76c47529373c73e7237f50a8702e21253",
+  "CuePhys/Core/Scene/MobileReferenceLighting.swift": "9aa5cb0789ab91abf51809be9ff4029a6eb184ee33aebdb4c54f1003ed3062c2",
+  "CuePhys/Core/Scene/PocketLeatherMarker.swift": "82b5d9f8f9b5aad348a2d6b9df1fb11926de138c04f734c6be71d0c0c3a2929e",
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "7e7b592bce38b412f6a3c533f4e1ad5f0f40c1d99768ab708bb1c58edaeabcea",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "905c10dc5305ca15bf608434343c4331502b01622fd5e944af514341fb9014e9"
+ }
+}

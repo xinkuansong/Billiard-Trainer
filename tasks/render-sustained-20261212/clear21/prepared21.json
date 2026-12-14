@@ -1,0 +1,16 @@
+{
+  "roll": {
+    "LampBench.swift": "dd38bba9995b3a57fecb035405ec8914e9f7ea8042edb07d99196a3aa1bed90f",
+    "run.py": "ce33b6aab5acbf208d2b1ab53d3825955356c70b9f1dc60b6ef0c1ecf8e250d2",
+    "device.py": "b8bb2b3e22f52a78762064fdad3439195354da0cb0cadd8f383448b8e094c0c2",
+    "ResponseProbe.bin": "e29841f98f74adede9ac41446409a36366d0c946d97ebe386c30d9b981f59a11",
+    "args.json": "30f811359dd9fb917e846ff8130941f69b54fecfcae5b68fcb77fc3f714a4810"
+  },
+  "turn": {
+    "LampBench.swift": "597d835d6e8e291654cc36b4b10180198ad1a28a5ea437de43c801a938ead912",
+    "run.py": "ce33b6aab5acbf208d2b1ab53d3825955356c70b9f1dc60b6ef0c1ecf8e250d2",
+    "device.py": "4ef7f8650ec3f56dbc470e6d6a467a744b1abfb962b77ae3b9356f7542d02d0b",
+    "ResponseProbe.bin": "6f2de92545b6b8e0fe82d00de4caa6683ed308f2e555ec45a54087b728cc4c64",
+    "args.json": "30f811359dd9fb917e846ff8130941f69b54fecfcae5b68fcb77fc3f714a4810"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "base": "029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0",
+  "seedSurface": "029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0",
+  "consumerSurface": "94ab03964b17dda1d5dfff01d3af41169c0791d2530a21d4d8bfb405c07750f3",
+  "inverse": "029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0",
+  "insertions": 3,
+  "isolatedSyntax": true,
+  "screenTested": false
+}

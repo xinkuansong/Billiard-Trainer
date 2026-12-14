@@ -1,0 +1,137 @@
+Comparison base: BankPracticeViewModel.swift; shared normalized blocks verified through this base.
+1: import SwiftUI
+[lines 2-24 = Bank VM after domain-name normalization]
+25:     lazy var geometryReference = GeometricReferenceTool(scene: scene) { [weak self] in
+26:         self?.objectWillChange.send(); self?.scheduleSave()
+27:     }
+[lines 28-44 = Bank VM after domain-name normalization]
+45:     }
+48:     var shouldShowReference: Bool { false }
+49:     typealias QuestionPreparer = @Sendable (KickConfiguration, Set<String>) throws -> KickQuestionPreparer.Prepared
+50:     private let prepareQuestion: QuestionPreparer
+[lines 51-101 = Bank VM after domain-name normalization]
+102:             "railColors": record?.configuration.showsRailColors ?? false, "geometry": geometryReference.diagnostic, "segments": record?.current?.railSegments ?? [],
+103:             "referenceVisible": !referenceNodes.isEmpty, "actualVisible": !actualNodes.isEmpty,
+104:             "view": is3D ? "3D" : "2D", "input": [input.spinX, input.spinY, input.velocity],
+[lines 105-130 = Bank VM after domain-name normalization]
+131:     init(is3D: Bool, limiter: AngleUsageLimiter = .kickTraining, defaults: UserDefaults = .standard,
+132:          prepareQuestion: @escaping QuestionPreparer = { configuration, excluding in
+133:              try KickQuestionPreparer.prepare(configuration, excluding: excluding)
+134:          }) {
+[lines 135-145 = Bank VM after domain-name normalization]
+146:     var route: String { is3D ? "kickPractice3D" : "kickPractice2D" }
+147:     var title: String { "解球练习" }
+148:     var preferencePage: TablePreferencePage { is3D ? .kickPractice3D : .kickPractice2D }
+[lines 149-150 = Bank VM after domain-name normalization]
+151:         guard let question = record?.current else { return [:] }
+152:         return ["_\(question.ballNumber)": .current]
+153:     }
+155:     var selectedPocketIndex: Int { -1 }
+156:     var selectedTargetKey: String? { record?.current.map { "_\($0.ballNumber)" } }
+157:     var onTableKeys: [String] { [PositionPlayBall.cueKey] + [selectedTargetKey].compactMap { $0 } }
+158:     var draggableBalls: [SCNNode] { canAdjust ? geometryReference.draggableNodes : [] }
+[lines 159-314 = Bank VM after domain-name normalization]
+315:         _ = save()
+316:         scene.setPracticePocketRoles(current: nil, next: nil)
+317:         topDownContentRevision += 1
+[lines 318-324 = Bank VM after domain-name normalization]
+325:     }
+326:     private var aimLine: SCNNode?
+[lines 327-336 = Bank VM after domain-name normalization]
+337:         aimLine?.removeFromParentNode(); aimLine = nil
+338:         scene.hideAllVisualization()
+339:         guard phase == .aiming, let cue = scene.cueBallNode, let aim = currentPlayerAim else { return }
+340:         let rail = AngleSceneCalculator.rayToInnerRail(from: cue.position, dir: aim)
+[lines 341-343 = Bank VM after domain-name normalization]
+344:             target: point(target.position), ballRadius: CGFloat(BallPhysics.radius), railEnd: point(rail))
+345:         aimLine = scene.addLine(from: cue.position,
+[lines 346-351 = Bank VM after domain-name normalization]
+352:     private func prepareReference() {
+353:         guard shouldShowReference else { clearReference(); return }
+354:         guard builtScene, teachingActive, phase == .aiming,
+[lines 355-365 = Bank VM after domain-name normalization]
+366:                         direction: direction.vector, surfaceY: surface, profile: profile)
+367:                     return try SeparationTrajectory.extractCue(prediction)
+368:                 }
+[lines 369-404 = Bank VM after domain-name normalization]
+405:         topDownContentRevision += 1
+407:         guard record?.latestShot != nil else { return }
+408:         scene.addDashedPolyline(points(record?.latestShot?.trajectory ?? []), color: presentation.color(SeparationRouteStyle.actual),
+409:             placement: .table, into: &actualNodes)
+410:         actualNodes.forEach { $0.name = "kick.actual" }
+411:         guard showsObjectRoute else { return }
+412:         scene.pocketLineNode?.isHidden = true
+413:         scene.addDashedPolyline(points(record?.latestShot?.objectTrajectory ?? []),
+414:             color: presentation.color(TrajectoryStyle.potColor(forNumber: record?.current?.ballNumber ?? 1)),
+415:             placement: .table, into: &objectNodes)
+[lines 416-417 = Bank VM after domain-name normalization]
+418:     func prepareGeometryReference() {
+419:         guard let question = record?.current, let cue = scene.cueBallNode, let aim = currentPlayerAim else { return }
+420:         geometryReference.updateForKick(identity: question.id.uuidString, cue: cue.position, direction: aim)
+421:     }
+[lines 422-429 = Bank VM after domain-name normalization]
+430:         guard canAdjust, let question = record?.current, let direction = currentPlayerAim else { return }
+431:         guard !question.aimsDirectlyAtTarget(direction) else {
+432:             notice = .init(text: "请先碰库，再碰目标球")
+433:             return
+434:         }
+435:         guard permitted() else { return }
+[lines 436-497 = Bank VM after domain-name normalization]
+498:             scene.cameraRig?.finishOrdinaryShotCamera()
+499:             scene.hideCueStick(); drawActual(); phase = .result; activeSince = Date()
+500:             refreshObservationCameraContext()
+[lines 501-515 = Bank VM after domain-name normalization]
+516:         phase = .playing
+517:         if !isReplaying { record?.showingResult = true; _ = save() }
+[lines 518-580 = Bank VM after domain-name normalization]
+581:         scene.railInventory.finishPlayback()
+582:         scene.hideCueStick(); phase = .result; activeSince = Date(); refreshObservationCameraContext()
+583:         record?.finalPoses = encodePoses(scene.captureBallPoses())
+[lines 584-635 = Bank VM after domain-name normalization]
+636:         if phase == .aiming { drawActual(showsObjectRoute: false, presentation: .historical); redrawCue() }
+637:     }
+[lines 638-671 = Bank VM after domain-name normalization]
+672:         discardNextQuestion()
+673:         let configuration = record.configuration, excluded = record.seenContentIDs
+674:         let prepare = prepareQuestion
+675:         let worker = Task.detached(priority: .utility) { try prepare(configuration, excluded) }
+676:         let request = NextQuestionRequest(key: key, task: worker)
+[lines 677-683 = Bank VM after domain-name normalization]
+684:                 }
+685:                 guard prepared.fingerprint == self.record?.bankFingerprint,
+686:                       !excluded.contains(prepared.question.contentID) else {
+687:                     self.discardNextQuestion(); return
+[lines 688-697 = Bank VM after domain-name normalization]
+698:         guard !writes.isWaiting else { return }
+699:         guard phase == .result else { return }
+700:         limiter.refreshDay()
+[lines 701-706 = Bank VM after domain-name normalization]
+707:         if let prepared = request.prepared {
+709:             submitWrite { [weak self] in guard let self else { return };
+[lines 710-749 = Bank VM after domain-name normalization]
+750:         guard var next = record, let repository else { return }
+751:         guard prepared.fingerprint == next.bankFingerprint,
+752:               !next.seenContentIDs.contains(prepared.question.contentID) else {
+753:             discardNextQuestion(); throw SeparationQuestionGenerator.Failure.incompatible
+[lines 754-895 = Bank VM after domain-name normalization]
+896:     }
+897:     private func accountForSavedAttempts() {
+[lines 898-906 = Bank VM after domain-name normalization]
+907:                 if self.switchTrainingView(to: is3D) {
+908:                     TablePreferencesStore.shared.apply(.view3D, value: is3D ? 1 : 0, to: page)
+[lines 909-935 = Bank VM after domain-name normalization]
+936:         scene.cameraRig?.endP01RollingShot()
+937:         if writes.isWaiting { writes.cancel() }
+938:         else { writes.cancelCheckpoints() }
+939:         demonstrationInput = nil
+940:         clearReference()
+[lines 941-961 = Bank VM after domain-name normalization]
+962:         invalidate()
+963:         if wasPlaying { phase = .result; record?.showingResult = true; showFinal() }
+964:         else if phase == .preparing {
+[lines 965-976 = Bank VM after domain-name normalization]
+977:         scene.isPaused = false
+978:         if phase == .aiming { redrawCue() }
+979:     }
+[lines 980-1003 = Bank VM after domain-name normalization]
+1004: }

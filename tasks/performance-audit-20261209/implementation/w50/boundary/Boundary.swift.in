@@ -1,0 +1,160 @@
+private func matrix50(_ camera:SCNNode?) -> [UInt32] {
+    guard let camera else { return [] }
+    var m = camera.simdWorldTransform
+    return withUnsafeBytes(of: &m) { Array($0.bindMemory(to: UInt32.self)) }
+}
+
+// Trial only: stop one worker after nextDrawable, without touching the main thread,
+// the scene, the command buffer or a camera lock. Timeout is a failed observation.
+private final class Boundary50: @unchecked Sendable {
+    static let shared = Boundary50()
+    private let lock = NSLock()
+    private let gate = DispatchSemaphore(value:0)
+    private var armed = false
+    private var stopped = false
+    private var marks = [String:Double]()
+    private var recording = false
+    private var samples = [[String:Any]]()
+    private var native = 0
+    func record(_ enabled: Bool) { lock.withLock { recording = enabled } }
+    func arm() { lock.withLock { armed = true } }
+    func pauseAfterDrawable() -> Bool {
+        let hold:Bool = lock.withLock {
+            guard armed else { return false }
+            armed = false
+            marks["hold"]=CACurrentMediaTime()
+            stopped = true
+            return true
+        }
+        if hold && gate.wait(timeout:.now()+3) == .timedOut { mark("timeout") }
+        return hold
+    }
+    func mark(_ name:String) { lock.withLock { marks[name]=CACurrentMediaTime() } }
+    func blocked() -> Bool { lock.withLock { stopped } }
+    func resume() { mark("resume"); gate.signal() }
+    func snapshot() -> [String:Double] { lock.withLock { marks } }
+    func rendered(_ renderer: SCNSceneRenderer) {
+        let enabled=lock.withLock {
+            if renderer is SCNView { native+=1 }
+            else if marks["resume"] != nil, marks["newRender"] == nil { marks["newRender"]=CACurrentMediaTime() }
+            return recording
+        }
+        guard enabled else { return }
+        let time=CACurrentMediaTime()
+        let m=matrix50(renderer.pointOfView)
+        let p=matrix50(renderer.pointOfView?.presentation)
+        lock.withLock { samples.append(["t":time,"model":m,"presentation":p,"native":renderer is SCNView]) }
+    }
+    func frameCount() -> Int { lock.withLock { native } }
+    func frames() -> [[String:Any]] { lock.withLock { samples } }
+}
+
+private extension DirectTableView {
+    var boundaryToken:TableDrawToken? { token }
+    var detached:Bool { scene == nil && pointOfView == nil && delegate == nil && idleObservers == nil && window == nil && !isPlaying }
+}
+
+@MainActor final class Release50 {
+    static let shared = Release50()
+    weak var bridge:AngleSceneView.Coordinator?
+    var started = false
+    private var modelEvents = [[String:Any]]()
+    private var output = [String:Any]()
+    private var recording = false
+    private let boundary = Boundary50.shared
+    func note(_ model:PositionPlayViewModel,_ label:String) {
+        guard recording else { return }
+        let aim = model.currentPlayerAim.map { [$0.x.bitPattern,$0.y.bitPattern,$0.z.bitPattern] } ?? []
+        modelEvents.append(["name":label,"time":CACurrentMediaTime(),"model":matrix50(model.scene.cameraNode),
+            "aim":aim,"drag":model.isAimTableDragging])
+    }
+    private func save(_ status:String) {
+        output["pid"]=ProcessInfo.processInfo.processIdentifier
+        output["status"]=status
+        output["steps"]=modelEvents
+        output["rendered"]=boundary.frames()
+        output["marks"]=boundary.snapshot()
+        let dir=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("W50Boundary")
+        do {
+            try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
+            try JSONSerialization.data(withJSONObject:output,options:.sortedKeys).write(to:dir.appendingPathComponent("state.json"),options:.atomic)
+        } catch { NSLog("W50 boundary %@",String(describing:error)) }
+    }
+    private func pause(_ ms:UInt64) async { try? await Task.sleep(nanoseconds:ms*1_000_000) }
+    private func settle(_ model:PositionPlayViewModel) async {
+        await pause(800)
+        for _ in 0..<150 {
+            if model.scene.closeupViewport?.isPlaying == false && !model.isComputing && !model.cameraTransitionBusy && !model.shotControlsBusy { break }
+            await pause(20)
+        }
+        await pause(100)
+    }
+    func run(_ model:PositionPlayViewModel,toggle:()->Void) async {
+        save("entered")
+        await pause(3500)
+        if model.cameraMode != .perspective3D { toggle() }
+        await pause(1900)
+        if model.aimMode != .free { model.setPreferredAimMode(.free) }
+        _ = model.requestPlayerView(.firstPerson)
+        await settle(model)
+        guard let c=bridge, let surface=model.scene.closeupViewport, c.scnView === surface else {save("no bridge");return}
+        output["native"]=surface is SCNView
+        output["direct"]=surface.activeDirectTable != nil
+        // Establish only the starting direction from segment 2. Do not collect onset timing again.
+        guard c.begin47(),c.move47(0.625) else {save("setup");return}
+        await pause(32)
+        guard c.move47(0.625) else {save("setup2");return}
+        await pause(255)
+        c.end47(cancelled:false)
+        await settle(model)
+        recording = true
+        note(model,"initial")
+        guard c.begin47(),c.move47(-0.625) else {save("begin");return}
+        note(model,"first")
+        await pause(32)
+        guard c.move47(-0.625) else {save("move");return}
+        note(model,"second")
+        await pause(255)
+        boundary.record(true)
+        note(model,"held")
+        c.end47(cancelled:false)
+        note(model,"releaseReturned")
+        await settle(model)
+        note(model,"settled")
+        boundary.record(false)
+        recording = false
+        if let solved=model.solvedShot,let aim=model.currentPlayerAim {
+            let expected=PositionPlayShotSolver.canvasDirection(fromScene:aim)
+            output["solvedCurrent"]=solved.shot.freeAim?.x==expected.x && solved.shot.freeAim?.y==expected.y
+            output["finalState"]=solved.prediction.hasFinalTableState
+        }
+        if let host=surface as? DailyTableSurface,let view=host.activeDirectTable,let old=view.boundaryToken {
+            save("entered")
+            boundary.arm()
+            view.requestTableDraw()
+            for _ in 0..<150 { if boundary.blocked() {break}; await pause(4) }
+            guard boundary.blocked() else {boundary.resume(); save("never held");return}
+            let count=boundary.frameCount()
+            boundary.mark("to2D")
+            toggle()
+            for _ in 0..<150 {
+                if host.mounted === host.native && boundary.frameCount()>count {break}
+                await pause(4)
+            }
+            output["nativeDuringHold"]=host.mounted === host.native && host.native.scene === model.scene && boundary.frameCount()>count
+            output["detachedWhileHeld"]=view.detached && !old.current
+            boundary.mark("to3D")
+            toggle()
+            for _ in 0..<150 {
+                if host.activeDirectTable === view && view.boundaryToken?.current == true {break}
+                await pause(4)
+            }
+            output["reattachedWhileHeld"]=host.activeDirectTable === view && view.boundaryToken?.current == true && !old.current
+            boundary.resume()
+            await settle(model)
+            output["resumed"]=host.activeDirectTable === view && !view.isPlaying && view.pointOfView === model.scene.cameraNode &&
+                view.scene === model.scene && view.delegate === c.frameDelegate && model.cameraMode == .perspective3D
+        }
+        save("done")
+    }
+}

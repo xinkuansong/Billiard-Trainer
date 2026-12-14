@@ -1,0 +1,148 @@
+{
+  "source": {
+    "output/local-test-runs/f566ea69528e40d6bd0fd440454778f3/evidence/W29/third-start.json": "3f4929f02f35e9f60c540fc8479444f441db4577b520bc85b2f1fc3c69f3c9d2",
+    "output/local-test-runs/f566ea69528e40d6bd0fd440454778f3/evidence/W29/third.json": "9df28bb164ac783359e925cbb81df118dc0de31da503468e73d99cf0b2c4ab5d",
+    "output/local-test-runs/f566ea69528e40d6bd0fd440454778f3/evidence/W29/first-start.json": "a0e70888cb232d294dd9e3219478eee3a197b8a58ec3bc8da1741dab3cbde2c6",
+    "output/local-test-runs/f566ea69528e40d6bd0fd440454778f3/evidence/W29/first.json": "314e3ac213c8d0bc772d04f07db6c4e20c8f00b367d91a6ccb59e8aa7f0bf5dc",
+    "output/local-test-runs/f566ea69528e40d6bd0fd440454778f3/evidence/W29/done.json": "42c3434c1b7097d2dee18f997fb00c2c06f2763a000b0a51321abc3e75a41584",
+    "output/local-test-runs/8a51b7e76e294236a7cdaafc5fcc48f6/evidence/W27/TaiNi-0.surface": "8576121e91a43a17cc4268ff5af826eda4721fa38aa513507b88cc126e7b1b49",
+    "output/local-test-runs/f566ea69528e40d6bd0fd440454778f3/evidence/stream.surface": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
+  },
+  "views": {
+    "third": {
+      "baselineMs": 24.978791666569578,
+      "candidateMs": 20.917187500060663,
+      "ABpct": 11.509658299010383,
+      "BApct": 19.529015189433018,
+      "filter": false,
+      "sampledSpeed": 30,
+      "selected": 60,
+      "recordedDigests": [
+        "428d790ca5c7599a76277188cf5aaac2159e42bed68d484686cdaa9f407387ab"
+      ],
+      "sameAB": true,
+      "pairs": [
+        19.330242029731092,
+        19.67824419260188,
+        7.981259721492484,
+        19.529015189433018,
+        11.509658299010383,
+        13.10680522715364
+      ],
+      "pairedMedianPct": 16.218523628442366,
+      "sameVersionMaxAbsPct": 9.95164128452275,
+      "faster": 6,
+      "controlReductionPct": null,
+      "meetsImprovement": true
+    },
+    "first": {
+      "baselineMs": 22.364874999993845,
+      "candidateMs": 20.911218749972704,
+      "ABpct": 8.985709919305174,
+      "BApct": 14.501775032699626,
+      "filter": false,
+      "sampledSpeed": 30,
+      "selected": 60,
+      "recordedDigests": [
+        "25c9a85bc8256fbc8457c417ca5cc372ae8bc9c4a2ab399d3b8858ec15ca36c7"
+      ],
+      "sameAB": true,
+      "pairs": [
+        11.395125325395593,
+        14.501775032699626,
+        6.2259742066431585,
+        25.24650160603983,
+        8.985709919305174,
+        -2.83645959391845
+      ],
+      "pairedMedianPct": 10.190417622350385,
+      "sameVersionMaxAbsPct": 8.817845070718256,
+      "faster": 5,
+      "controlReductionPct": null,
+      "meetsImprovement": true
+    }
+  },
+  "sync": [
+    {
+      "requested": 0,
+      "target": "live",
+      "same": true,
+      "cpu": 0.794291,
+      "elapsed": 3.078250000044136,
+      "hits": 0
+    },
+    {
+      "requested": 0,
+      "target": "clone",
+      "same": true,
+      "cpu": 0.031208,
+      "elapsed": 0.03300000003036985,
+      "hits": 0
+    },
+    {
+      "requested": 24,
+      "target": "live",
+      "same": true,
+      "cpu": 0.769667,
+      "elapsed": 28.31162500001483,
+      "hits": 0
+    },
+    {
+      "requested": 24,
+      "target": "clone",
+      "same": true,
+      "cpu": 0.027167,
+      "elapsed": 0.02820833333316841,
+      "hits": 0
+    },
+    {
+      "requested": 48,
+      "target": "clone",
+      "same": true,
+      "cpu": 0.025958,
+      "elapsed": 0.027041666726290714,
+      "hits": 0
+    },
+    {
+      "requested": 48,
+      "target": "live",
+      "same": true,
+      "cpu": 0.797041,
+      "elapsed": 52.33079166669086,
+      "hits": 0
+    },
+    {
+      "requested": 24,
+      "target": "live",
+      "same": true,
+      "cpu": 0.844875,
+      "elapsed": 28.469708333204835,
+      "hits": 0
+    },
+    {
+      "requested": 24,
+      "target": "clone",
+      "same": true,
+      "cpu": 0.030583,
+      "elapsed": 0.03174999983457383,
+      "hits": 0
+    },
+    {
+      "requested": 0,
+      "target": "clone",
+      "same": true,
+      "cpu": 0.027125,
+      "elapsed": 0.02916666676355817,
+      "hits": 0
+    },
+    {
+      "requested": 0,
+      "target": "live",
+      "same": true,
+      "cpu": 0.805375,
+      "elapsed": 3.250833333368064,
+      "hits": 0
+    }
+  ],
+  "syncDone": true
+}

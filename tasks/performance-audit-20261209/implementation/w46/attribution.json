@@ -1,0 +1,1810 @@
+{
+ "control": {
+  "pid": 1909,
+  "sha": "5f79e5f0228c5ab9adbe34839e5544a96d505c9fe85a5c3f481ff611702c00b5",
+  "stats": {
+   "allRoots": {
+    "roots": 79,
+    "waits": 67,
+    "queueMs": 336.593641,
+    "aim": 78,
+    "pages": 124,
+    "wheels": 248,
+    "ruler": 1
+   },
+   "withPage": {
+    "roots": 79,
+    "waits": 67,
+    "queueMs": 336.593641,
+    "aim": 78,
+    "pages": 124,
+    "wheels": 248,
+    "ruler": 1
+   },
+   "noPage": {
+    "roots": 0,
+    "waits": 0,
+    "queueMs": 0,
+    "aim": 0,
+    "pages": 0,
+    "wheels": 0,
+    "ruler": 0
+   },
+   "withWheelOnly": {
+    "roots": 0,
+    "waits": 0,
+    "queueMs": 0,
+    "aim": 0,
+    "pages": 0,
+    "wheels": 0,
+    "ruler": 0
+   },
+   "withRulerNoPage": {
+    "roots": 0,
+    "waits": 0,
+    "queueMs": 0,
+    "aim": 0,
+    "pages": 0,
+    "wheels": 0,
+    "ruler": 0
+   },
+   "withoutAim": {
+    "roots": 2,
+    "waits": 2,
+    "queueMs": 13.678124,
+    "aim": 0,
+    "pages": 2,
+    "wheels": 4,
+    "ruler": 0
+   },
+   "exactGainChanges": 1,
+   "bySecond": 55.692,
+   "cpu": {
+    "samples": 961,
+    "GraphHost.flushTransactions": 628,
+    "FreePlayView.": 205,
+    "dailyPaletteBall": 23,
+    "updateUIView": 63,
+    "AngleSceneView.": 144,
+    "RB::": 44,
+    "CA::Transaction": 195,
+    "MobileTableRendering.isEnabled": 50,
+    "handlePan": 76,
+    "requestLiveTrajectoryPreview": 22,
+    "DailyTemplateHeader": 39,
+    "PositionPlayViewModel.": 111,
+    "SwiftUI": 0,
+    "AG::Graph": 689
+   }
+  },
+  "intervals": [
+   {
+    "start": 32.747209,
+    "end": 33.003667,
+    "queue": 0,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 2,
+    "ruler": 0,
+    "notifications": 23,
+    "forward": 23
+   },
+   {
+    "start": 50.051083,
+    "end": 50.150333,
+    "queue": 0,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 65.851126,
+    "end": 87.758792,
+    "queue": 21.35192,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 10,
+    "forward": 10
+   },
+   {
+    "start": 106.631208,
+    "end": 106.705958,
+    "queue": 0,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 114.979542,
+    "end": 120.892417,
+    "queue": 5.735668,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 9,
+    "forward": 9
+   },
+   {
+    "start": 135.897709,
+    "end": 137.890001,
+    "queue": 1.660207,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 10,
+    "forward": 10
+   },
+   {
+    "start": 153.095166,
+    "end": 153.166666,
+    "queue": 0,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 163.656083,
+    "end": 169.671541,
+    "queue": 5.730334,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 9,
+    "forward": 9
+   },
+   {
+    "start": 184.784666,
+    "end": 186.736458,
+    "queue": 1.686375,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 10,
+    "forward": 10
+   },
+   {
+    "start": 197.520001,
+    "end": 203.408042,
+    "queue": 5.735629,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 9,
+    "forward": 9
+   },
+   {
+    "start": 218.849666,
+    "end": 219.972041,
+    "queue": 0.787333,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 239.929584,
+    "end": 239.996126,
+    "queue": 0,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 10,
+    "forward": 10
+   },
+   {
+    "start": 254.19075,
+    "end": 254.264583,
+    "queue": 0,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 264.452958,
+    "end": 270.469916,
+    "queue": 5.741373,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 9,
+    "forward": 9
+   },
+   {
+    "start": 283.824416,
+    "end": 287.458375,
+    "queue": 3.49421,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 10,
+    "forward": 10
+   },
+   {
+    "start": 301.46275,
+    "end": 303.377083,
+    "queue": 1.692042,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 311.950833,
+    "end": 320.231041,
+    "queue": 7.995375,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 9,
+    "forward": 9
+   },
+   {
+    "start": 333.321458,
+    "end": 337.037791,
+    "queue": 3.484084,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 10,
+    "forward": 10
+   },
+   {
+    "start": 350.673416,
+    "end": 354.288333,
+    "queue": 3.49471,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 362.986541,
+    "end": 371.308833,
+    "queue": 7.986669,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 9,
+    "forward": 9
+   },
+   {
+    "start": 384.153041,
+    "end": 387.69625,
+    "queue": 3.404248,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 10,
+    "forward": 10
+   },
+   {
+    "start": 401.422083,
+    "end": 403.334041,
+    "queue": 1.696334,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 412.107416,
+    "end": 420.309875,
+    "queue": 7.999334,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 9,
+    "forward": 9
+   },
+   {
+    "start": 435.312958,
+    "end": 436.311625,
+    "queue": 0.786541,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 10,
+    "forward": 10
+   },
+   {
+    "start": 450.585251,
+    "end": 454.414959,
+    "queue": 3.422086,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 1,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 463.866042,
+    "end": 469.884792,
+    "queue": 5.737711,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 9,
+    "forward": 9
+   },
+   {
+    "start": 484.262542,
+    "end": 486.200167,
+    "queue": 1.688583,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 10,
+    "forward": 10
+   },
+   {
+    "start": 500.935541,
+    "end": 502.812916,
+    "queue": 1.69325,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 511.842416,
+    "end": 520.143958,
+    "queue": 8.000543,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 9,
+    "forward": 9
+   },
+   {
+    "start": 533.859166,
+    "end": 537.609083,
+    "queue": 3.490539,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 10,
+    "forward": 10
+   },
+   {
+    "start": 551.214166,
+    "end": 553.103416,
+    "queue": 1.68908,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 562.2155,
+    "end": 570.319708,
+    "queue": 7.912253,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 9,
+    "forward": 9
+   },
+   {
+    "start": 583.827458,
+    "end": 587.467291,
+    "queue": 3.483999,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 10,
+    "forward": 10
+   },
+   {
+    "start": 604.475876,
+    "end": 604.549667,
+    "queue": 0,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 614.143334,
+    "end": 620.413376,
+    "queue": 5.734914,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 9,
+    "forward": 9
+   },
+   {
+    "start": 640.201376,
+    "end": 640.273876,
+    "queue": 0,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 10,
+    "forward": 10
+   },
+   {
+    "start": 653.639625,
+    "end": 653.711916,
+    "queue": 0,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 14,
+    "forward": 14
+   },
+   {
+    "start": 664.182541,
+    "end": 670.355625,
+    "queue": 5.732874,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 684.482875,
+    "end": 686.454375,
+    "queue": 1.686875,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 12,
+    "forward": 12
+   },
+   {
+    "start": 701.516626,
+    "end": 703.429459,
+    "queue": 1.688962,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 14,
+    "forward": 14
+   },
+   {
+    "start": 712.869,
+    "end": 721.158916,
+    "queue": 7.990666,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 738.806041,
+    "end": 738.887541,
+    "queue": 0,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 12,
+    "forward": 12
+   },
+   {
+    "start": 751.871083,
+    "end": 752.795916,
+    "queue": 0.777918,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 11,
+    "forward": 11
+   },
+   {
+    "start": 762.951667,
+    "end": 771.339334,
+    "queue": 7.993673,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 5,
+    "forward": 5
+   },
+   {
+    "start": 784.293751,
+    "end": 786.132834,
+    "queue": 1.695914,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 5,
+    "forward": 5
+   },
+   {
+    "start": 795.087584,
+    "end": 803.369501,
+    "queue": 7.988663,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 4,
+    "forward": 4
+   },
+   {
+    "start": 812.245333,
+    "end": 820.414375,
+    "queue": 7.99079,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 4,
+    "forward": 4
+   },
+   {
+    "start": 834.087708,
+    "end": 837.828958,
+    "queue": 3.395249,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 5,
+    "forward": 5
+   },
+   {
+    "start": 846.221833,
+    "end": 854.346958,
+    "queue": 7.998082,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 4,
+    "forward": 4
+   },
+   {
+    "start": 863.049876,
+    "end": 871.386626,
+    "queue": 7.996999,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 4,
+    "forward": 4
+   },
+   {
+    "start": 883.541042,
+    "end": 887.186834,
+    "queue": 3.493542,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 5,
+    "forward": 5
+   },
+   {
+    "start": 896.492916,
+    "end": 904.779416,
+    "queue": 7.954334,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 4,
+    "forward": 4
+   },
+   {
+    "start": 912.773166,
+    "end": 920.981125,
+    "queue": 7.99837,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 4,
+    "forward": 4
+   },
+   {
+    "start": 934.2925,
+    "end": 936.340958,
+    "queue": 1.698754,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 5,
+    "forward": 5
+   },
+   {
+    "start": 950.050584,
+    "end": 953.830459,
+    "queue": 3.481959,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 8,
+    "forward": 8
+   },
+   {
+    "start": 962.356584,
+    "end": 970.561334,
+    "queue": 7.990626,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 6,
+    "forward": 6
+   },
+   {
+    "start": 983.855416,
+    "end": 987.5205,
+    "queue": 3.494334,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 7,
+    "forward": 7
+   },
+   {
+    "start": 996.443791,
+    "end": 1004.699,
+    "queue": 7.990542,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 4,
+    "forward": 4
+   },
+   {
+    "start": 1012.642791,
+    "end": 1020.972791,
+    "queue": 7.995583,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 4,
+    "forward": 4
+   },
+   {
+    "start": 1040.332041,
+    "end": 1040.400916,
+    "queue": 0,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 5,
+    "forward": 5
+   },
+   {
+    "start": 1048.497959,
+    "end": 1054.372501,
+    "queue": 5.740081,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 4,
+    "forward": 4
+   },
+   {
+    "start": 1063.969751,
+    "end": 1070.005584,
+    "queue": 5.734002,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 4,
+    "forward": 4
+   },
+   {
+    "start": 1084.724916,
+    "end": 1086.712833,
+    "queue": 1.682459,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 5,
+    "forward": 5
+   },
+   {
+    "start": 1101.914166,
+    "end": 1102.931291,
+    "queue": 0.785666,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 8,
+    "forward": 8
+   },
+   {
+    "start": 1112.362833,
+    "end": 1120.524375,
+    "queue": 7.982209,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 6,
+    "forward": 6
+   },
+   {
+    "start": 1139.205958,
+    "end": 1139.396083,
+    "queue": 0,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 7,
+    "forward": 7
+   },
+   {
+    "start": 1152.312166,
+    "end": 1152.901833,
+    "queue": 0.336833,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 8,
+    "forward": 8
+   },
+   {
+    "start": 1162.665833,
+    "end": 1171.102333,
+    "queue": 7.986961,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 6,
+    "forward": 6
+   },
+   {
+    "start": 1185.084708,
+    "end": 1185.998416,
+    "queue": 0.785375,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 7,
+    "forward": 7
+   },
+   {
+    "start": 1201.869708,
+    "end": 1203.823583,
+    "queue": 1.68221,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 8,
+    "forward": 8
+   },
+   {
+    "start": 1212.037626,
+    "end": 1220.256626,
+    "queue": 7.994,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 6,
+    "forward": 6
+   },
+   {
+    "start": 1234.812333,
+    "end": 1236.871416,
+    "queue": 1.664166,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 17,
+    "forward": 17
+   },
+   {
+    "start": 1245.246416,
+    "end": 1253.524583,
+    "queue": 8.001709,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 6,
+    "forward": 6
+   },
+   {
+    "start": 1262.082916,
+    "end": 1270.341333,
+    "queue": 7.980293,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 6,
+    "forward": 6
+   },
+   {
+    "start": 1279.700541,
+    "end": 1288.0235,
+    "queue": 7.976253,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 7,
+    "forward": 7
+   },
+   {
+    "start": 1302.312,
+    "end": 1302.955041,
+    "queue": 0.334749,
+    "wheel": 4,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 8,
+    "forward": 8
+   },
+   {
+    "start": 1313.302626,
+    "end": 1321.419667,
+    "queue": 7.898498,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 6,
+    "forward": 6
+   },
+   {
+    "start": 1331.176,
+    "end": 1337.141708,
+    "queue": 5.733332,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 0,
+    "ruler": 0,
+    "notifications": 1,
+    "forward": 1
+   },
+   {
+    "start": 1346.509834,
+    "end": 1354.719584,
+    "queue": 7.944792,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877
+    ],
+    "aim": 0,
+    "ruler": 0,
+    "notifications": 10,
+    "forward": 10
+   }
+  ]
+ },
+ "isolated": {
+  "pid": 1928,
+  "sha": "6890a8f2df513154445659b131ad6753651fee698beec480b7f982ceb70fcc2f",
+  "stats": {
+   "allRoots": {
+    "roots": 16,
+    "waits": 0,
+    "queueMs": 0,
+    "aim": 78,
+    "pages": 29,
+    "wheels": 163,
+    "ruler": 1
+   },
+   "withPage": {
+    "roots": 16,
+    "waits": 0,
+    "queueMs": 0,
+    "aim": 78,
+    "pages": 29,
+    "wheels": 163,
+    "ruler": 1
+   },
+   "noPage": {
+    "roots": 0,
+    "waits": 0,
+    "queueMs": 0,
+    "aim": 0,
+    "pages": 0,
+    "wheels": 0,
+    "ruler": 0
+   },
+   "withWheelOnly": {
+    "roots": 0,
+    "waits": 0,
+    "queueMs": 0,
+    "aim": 0,
+    "pages": 0,
+    "wheels": 0,
+    "ruler": 0
+   },
+   "withRulerNoPage": {
+    "roots": 0,
+    "waits": 0,
+    "queueMs": 0,
+    "aim": 0,
+    "pages": 0,
+    "wheels": 0,
+    "ruler": 0
+   },
+   "withoutAim": {
+    "roots": 0,
+    "waits": 0,
+    "queueMs": 0,
+    "aim": 0,
+    "pages": 0,
+    "wheels": 0,
+    "ruler": 0
+   },
+   "exactGainChanges": 1,
+   "bySecond": 55.765,
+   "cpu": {
+    "samples": 382,
+    "GraphHost.flushTransactions": 203,
+    "FreePlayView.": 105,
+    "dailyPaletteBall": 6,
+    "updateUIView": 15,
+    "AngleSceneView.": 89,
+    "RB::": 7,
+    "CA::Transaction": 52,
+    "MobileTableRendering.isEnabled": 8,
+    "handlePan": 72,
+    "requestLiveTrajectoryPreview": 25,
+    "DailyTemplateHeader": 7,
+    "PositionPlayViewModel.": 105,
+    "SwiftUI": 2,
+    "AG::Graph": 215
+   }
+  },
+  "intervals": [
+   {
+    "start": 31.58475,
+    "end": 31.814125,
+    "queue": 0,
+    "wheel": 2,
+    "page": 1,
+    "gainValues": [
+     1018381782,
+     1018381782
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 13,
+    "forward": 6
+   },
+   {
+    "start": 142.770792,
+    "end": 142.896709,
+    "queue": 0,
+    "wheel": 11,
+    "page": 1,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 7,
+    "ruler": 0,
+    "notifications": 80,
+    "forward": 10
+   },
+   {
+    "start": 361.341917,
+    "end": 361.420625,
+    "queue": 0,
+    "wheel": 25,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782
+    ],
+    "aim": 13,
+    "ruler": 0,
+    "notifications": 140,
+    "forward": 10
+   },
+   {
+    "start": 444.103209,
+    "end": 444.192334,
+    "queue": 0,
+    "wheel": 11,
+    "page": 2,
+    "gainValues": [
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1018381782,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 5,
+    "ruler": 1,
+    "notifications": 62,
+    "forward": 10
+   },
+   {
+    "start": 531.730834,
+    "end": 531.845625,
+    "queue": 0,
+    "wheel": 11,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 5,
+    "ruler": 0,
+    "notifications": 63,
+    "forward": 10
+   },
+   {
+    "start": 656.809042,
+    "end": 656.885959,
+    "queue": 0,
+    "wheel": 16,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 8,
+    "ruler": 0,
+    "notifications": 92,
+    "forward": 10
+   },
+   {
+    "start": 744.321209,
+    "end": 744.416334,
+    "queue": 0,
+    "wheel": 11,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 5,
+    "ruler": 0,
+    "notifications": 64,
+    "forward": 10
+   },
+   {
+    "start": 874.089459,
+    "end": 874.166125,
+    "queue": 0,
+    "wheel": 14,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 8,
+    "ruler": 0,
+    "notifications": 43,
+    "forward": 10
+   },
+   {
+    "start": 961.54825,
+    "end": 961.635167,
+    "queue": 0,
+    "wheel": 10,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 5,
+    "ruler": 0,
+    "notifications": 30,
+    "forward": 10
+   },
+   {
+    "start": 1045.388209,
+    "end": 1045.488042,
+    "queue": 0,
+    "wheel": 11,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 5,
+    "ruler": 0,
+    "notifications": 40,
+    "forward": 10
+   },
+   {
+    "start": 1124.833375,
+    "end": 1124.925875,
+    "queue": 0,
+    "wheel": 11,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 5,
+    "ruler": 0,
+    "notifications": 44,
+    "forward": 10
+   },
+   {
+    "start": 1174.062917,
+    "end": 1174.151542,
+    "queue": 0,
+    "wheel": 7,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 3,
+    "ruler": 0,
+    "notifications": 29,
+    "forward": 10
+   },
+   {
+    "start": 1209.020167,
+    "end": 1209.105625,
+    "queue": 0,
+    "wheel": 6,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 2,
+    "ruler": 0,
+    "notifications": 23,
+    "forward": 10
+   },
+   {
+    "start": 1257.998917,
+    "end": 1258.104542,
+    "queue": 0,
+    "wheel": 7,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 3,
+    "ruler": 0,
+    "notifications": 29,
+    "forward": 10
+   },
+   {
+    "start": 1294.41575,
+    "end": 1294.492167,
+    "queue": 0,
+    "wheel": 6,
+    "page": 2,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 2,
+    "ruler": 0,
+    "notifications": 23,
+    "forward": 10
+   },
+   {
+    "start": 1333.693292,
+    "end": 1333.764542,
+    "queue": 0,
+    "wheel": 4,
+    "page": 1,
+    "gainValues": [
+     1027071877,
+     1027071877,
+     1027071877,
+     1027071877
+    ],
+    "aim": 1,
+    "ruler": 0,
+    "notifications": 17,
+    "forward": 8
+   }
+  ]
+ }
+}

@@ -1,0 +1,32 @@
+// Only the UI owner builds or releases observations. Keep the node weak to
+// avoid extending the lifetime of a removed trajectory or a replaced ball.
+@MainActor private final class IdleBindings49 {
+    private struct Entry {
+        weak var node: SCNNode?
+        let tokens: [NSKeyValueObservation]
+    }
+    private var entries: [ObjectIdentifier:Entry] = [:]
+    private(set) var additions = 0
+    private(set) var removals = 0
+    var nodeCount: Int { entries.count }
+
+    func contains(_ node: SCNNode) -> Bool {
+        entries[ObjectIdentifier(node)]?.node === node
+    }
+
+    func reconcile(_ nodes: [SCNNode], signal: IdleSignal48) {
+        var wanted = Set<ObjectIdentifier>()
+        wanted.reserveCapacity(nodes.count)
+        for node in nodes {
+            let id = ObjectIdentifier(node)
+            guard wanted.insert(id).inserted, entries[id]?.node !== node else { continue }
+            let tokens = signal.observe([node])
+            let old = entries.updateValue(Entry(node: node, tokens: tokens), forKey: id)
+            additions += tokens.count
+            removals += old?.tokens.count ?? 0
+        }
+        for id in entries.keys where !wanted.contains(id) {
+            removals += entries.removeValue(forKey: id)?.tokens.count ?? 0
+        }
+    }
+}

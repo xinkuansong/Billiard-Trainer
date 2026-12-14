@@ -1,0 +1,41 @@
+{
+  "scope": "offline only, no app build or GPU execution",
+  "inputSHA256": "99dde81c3ba906237bee7ad3c201a0075678ea1fa94f21147b8562452094ab17",
+  "probes": {
+    "_1": [
+      819.9990150237682,
+      702.0615473186542
+    ],
+    "_13": [
+      21.748040367816202,
+      969.7488790899148
+    ],
+    "_9": [
+      700.0407078339213,
+      1082.4549883640423
+    ],
+    "cueBall": [
+      626.0693737484575,
+      1272.3168960793241
+    ]
+  },
+  "generatedSHA256": {
+    "LampBench.swift": "47776af79c2544f3ff7a791808ba9968eeb32386cc488b9d089cff3a99e4a489",
+    "run.py": "ce33b6aab5acbf208d2b1ab53d3825955356c70b9f1dc60b6ef0c1ecf8e250d2",
+    "device.py": "ac2988265c0bb99130a2fa4f411fd17ca37cb7057eed8d1d3b179cbecd6535e3",
+    "ResponseProbe.bin": "de1ffc2025b1b296228eb6586462ceec93c6d09a590db1a2906386cb40924c6e",
+    "args.json": "30f811359dd9fb917e846ff8130941f69b54fecfcae5b68fcb77fc3f714a4810"
+  },
+  "shaderSHA256": {
+    "B": "536459b594d327237bdeccd60366e4502f41c1bbb01dec2ef13081859d17b36f",
+    "K": "fc54b99091f9320a246d6f2eab9409c41a43bbd2f30bccbb9471c9f754246a63",
+    "M": "d626c5865086f1eaf49be77214c5e6a0f695758eb2f92148d9899cec2012d049",
+    "N": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
+  },
+  "localSHA256": {
+    "typecheck20.py": "ac032573158bed3de46d85e0e29d19461d145c7f8b031d57dc4b5efa4d19540a",
+    "prepare20.py": "6a0fc081e336442e1331b29b2cce915ecdd6ceeed949343665044ed73f3b2bd0",
+    "probe20.swift.in": "154dc815a603dcc4063c0560b51925bb74c57de4f00547abfb841030346d46a8",
+    "reduce20.py": "f72d3794a0514120e845a8ea403eafe9c7fdb857a1f79802ef7abc5467cf16f3"
+  }
+}

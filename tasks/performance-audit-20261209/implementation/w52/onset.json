@@ -1,0 +1,778 @@
+{
+ "direct": [
+  {
+   "n": 1,
+   "inputs": [
+    {
+     "sent": 0.0,
+     "arrival": 0.037,
+     "begin": 0.96,
+     "end": 6.19
+    },
+    {
+     "sent": 30.569,
+     "arrival": 35.801,
+     "begin": 35.801,
+     "end": 37.57
+    }
+   ],
+   "frames": [
+    {
+     "get": 6.267,
+     "ready": 6.329,
+     "will": 6.877,
+     "did": 10.516,
+     "commit": 11.187,
+     "gpuStart": 12.094,
+     "gpuEnd": 50.874,
+     "swapTime": 67.864,
+     "input": 1,
+     "wait": 0.062,
+     "target": 32.35183,
+     "system": 55.19075,
+     "intervals": 3
+    },
+    {
+     "get": 11.223,
+     "ready": 11.242,
+     "will": 11.602,
+     "did": 12.42,
+     "commit": 12.855,
+     "gpuStart": 15.942,
+     "gpuEnd": 75.377,
+     "swapTime": 101.195,
+     "input": 1,
+     "wait": 0.02,
+     "target": 82.34788,
+     "system": 91.30579,
+     "intervals": 39
+    },
+    {
+     "get": 37.692,
+     "ready": 69.065,
+     "will": 69.357,
+     "did": 70.748,
+     "commit": 70.905,
+     "gpuStart": 71.155,
+     "gpuEnd": 95.546,
+     "swapTime": 117.861,
+     "input": 2,
+     "wait": 31.374,
+     "target": 115.67821,
+     "system": 96.41842,
+     "intervals": 39
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "inputs": [
+    {
+     "sent": 0.0,
+     "arrival": 0.036,
+     "begin": 0.819,
+     "end": 4.401
+    },
+    {
+     "sent": 29.935,
+     "arrival": 29.946,
+     "begin": 29.946,
+     "end": 31.094
+    }
+   ],
+   "frames": [
+    {
+     "get": 4.473,
+     "ready": 4.514,
+     "will": 4.887,
+     "did": 6.153,
+     "commit": 6.548,
+     "gpuStart": 7.117,
+     "gpuEnd": 29.839,
+     "swapTime": 44.465,
+     "input": 1,
+     "wait": 0.041,
+     "target": 25.61154,
+     "system": 32.37425,
+     "intervals": 35
+    },
+    {
+     "get": 21.961,
+     "ready": 21.974,
+     "will": 22.146,
+     "did": 22.574,
+     "commit": 22.694,
+     "gpuStart": 24.205,
+     "gpuEnd": 48.468,
+     "swapTime": 61.131,
+     "input": 1,
+     "wait": 0.013,
+     "target": 58.94196,
+     "system": 51.03246,
+     "intervals": 35
+    },
+    {
+     "get": 23.96,
+     "ready": 44.948,
+     "will": 45.282,
+     "did": 46.486,
+     "commit": 46.634,
+     "gpuStart": 46.894,
+     "gpuEnd": 64.83,
+     "swapTime": 94.461,
+     "input": 2,
+     "wait": 20.988,
+     "target": 92.27263,
+     "system": 79.87379,
+     "intervals": 35
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "inputs": [
+    {
+     "sent": 0.0,
+     "arrival": 0.094,
+     "begin": 1.333,
+     "end": 6.507
+    },
+    {
+     "sent": 31.834,
+     "arrival": 32.507,
+     "begin": 32.507,
+     "end": 34.043
+    }
+   ],
+   "frames": [
+    {
+     "get": 6.582,
+     "ready": 6.627,
+     "will": 7.087,
+     "did": 8.807,
+     "commit": 9.355,
+     "gpuStart": 9.981,
+     "gpuEnd": 49.384,
+     "swapTime": 69.462,
+     "input": 1,
+     "wait": 0.045,
+     "target": 33.937,
+     "system": 53.06279,
+     "intervals": 5
+    },
+    {
+     "get": 9.38,
+     "ready": 9.393,
+     "will": 9.645,
+     "did": 10.433,
+     "commit": 10.795,
+     "gpuStart": 13.732,
+     "gpuEnd": 73.165,
+     "swapTime": 102.793,
+     "input": 1,
+     "wait": 0.013,
+     "target": 83.93296,
+     "system": 93.54221,
+     "intervals": 35
+    },
+    {
+     "get": 34.137,
+     "ready": 70.617,
+     "will": 70.881,
+     "did": 72.287,
+     "commit": 72.458,
+     "gpuStart": 72.827,
+     "gpuEnd": 94.891,
+     "swapTime": 119.458,
+     "input": 2,
+     "wait": 36.48,
+     "target": 117.26333,
+     "system": 95.93267,
+     "intervals": 35
+    }
+   ]
+  }
+ ],
+ "trial": [
+  {
+   "n": 1,
+   "inputs": [
+    {
+     "sent": 0.0,
+     "arrival": 0.068,
+     "begin": 2.642,
+     "end": 10.023
+    },
+    {
+     "sent": 33.723,
+     "arrival": 38.11,
+     "begin": 38.11,
+     "end": 39.807
+    }
+   ],
+   "frames": [
+    {
+     "get": 10.102,
+     "ready": 10.169,
+     "will": 10.682,
+     "did": 12.354,
+     "commit": 12.984,
+     "gpuStart": 13.866,
+     "gpuEnd": 50.796,
+     "swapTime": 69.331,
+     "input": 1,
+     "wait": 0.067,
+     "target": 33.91704,
+     "system": 53.87608,
+     "intervals": 39
+    },
+    {
+     "get": 13.021,
+     "ready": 13.037,
+     "will": 13.343,
+     "did": 14.397,
+     "commit": 14.76,
+     "gpuStart": 17.617,
+     "gpuEnd": 71.256,
+     "swapTime": 102.662,
+     "input": 1,
+     "wait": 0.016,
+     "target": 83.91308,
+     "system": 93.77575,
+     "intervals": 39
+    },
+    {
+     "get": 39.919,
+     "ready": 70.231,
+     "will": 70.543,
+     "did": 72.068,
+     "commit": 72.218,
+     "gpuStart": 72.684,
+     "gpuEnd": 93.042,
+     "swapTime": 119.327,
+     "input": 2,
+     "wait": 30.312,
+     "target": 117.24358,
+     "system": 94.95904,
+     "intervals": 39
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "inputs": [
+    {
+     "sent": 0.0,
+     "arrival": 0.052,
+     "begin": 0.832,
+     "end": 4.076
+    },
+    {
+     "sent": 31.504,
+     "arrival": 31.514,
+     "begin": 31.514,
+     "end": 32.64
+    }
+   ],
+   "frames": [
+    {
+     "get": 4.147,
+     "ready": 4.182,
+     "will": 4.604,
+     "did": 5.852,
+     "commit": 6.241,
+     "gpuStart": 6.898,
+     "gpuEnd": 26.551,
+     "swapTime": 46.042,
+     "input": 1,
+     "wait": 0.035,
+     "target": 27.29292,
+     "system": 39.99771,
+     "intervals": 35
+    },
+    {
+     "get": 22.894,
+     "ready": 22.906,
+     "will": 23.046,
+     "did": 23.329,
+     "commit": 23.483,
+     "gpuStart": 26.198,
+     "gpuEnd": 45.372,
+     "swapTime": 79.373,
+     "input": 1,
+     "wait": 0.011,
+     "target": 60.62375,
+     "system": 65.08888,
+     "intervals": 35
+    },
+    {
+     "get": 25.45,
+     "ready": 46.731,
+     "will": 46.872,
+     "did": 47.798,
+     "commit": 47.883,
+     "gpuStart": 48.323,
+     "gpuEnd": 66.952,
+     "swapTime": 96.038,
+     "input": 2,
+     "wait": 21.28,
+     "target": 93.95413,
+     "system": 69.57892,
+     "intervals": 35
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "inputs": [
+    {
+     "sent": 0.0,
+     "arrival": 0.094,
+     "begin": 1.314,
+     "end": 6.235
+    },
+    {
+     "sent": 30.969,
+     "arrival": 31.354,
+     "begin": 31.354,
+     "end": 32.989
+    }
+   ],
+   "frames": [
+    {
+     "get": 6.309,
+     "ready": 6.359,
+     "will": 6.856,
+     "did": 8.777,
+     "commit": 9.321,
+     "gpuStart": 10.278,
+     "gpuEnd": 29.273,
+     "swapTime": 43.414,
+     "input": 1,
+     "wait": 0.05,
+     "target": 41.33,
+     "system": 31.3585,
+     "intervals": 5
+    },
+    {
+     "get": 39.573,
+     "ready": 39.587,
+     "will": 39.723,
+     "did": 40.264,
+     "commit": 40.443,
+     "gpuStart": 40.939,
+     "gpuEnd": 60.526,
+     "swapTime": 76.744,
+     "input": 2,
+     "wait": 0.013,
+     "target": 57.99529,
+     "system": 62.87204,
+     "intervals": 35
+    },
+    {
+     "get": 56.143,
+     "ready": 56.173,
+     "will": 56.425,
+     "did": 57.452,
+     "commit": 57.546,
+     "gpuStart": 59.603,
+     "gpuEnd": 77.579,
+     "swapTime": 93.41,
+     "input": 2,
+     "wait": 0.029,
+     "target": 91.32575,
+     "system": 78.20925,
+     "intervals": 35
+    }
+   ]
+  }
+ ],
+ "handoff": [
+  {
+   "n": 1,
+   "inputs": [
+    {
+     "sent": 0.0,
+     "arrival": 0.05,
+     "begin": 2.141,
+     "end": 8.918
+    },
+    {
+     "sent": 30.547,
+     "arrival": 34.49,
+     "begin": 34.49,
+     "end": 36.141
+    }
+   ],
+   "frames": [
+    {
+     "get": 8.994,
+     "ready": 9.042,
+     "will": 9.555,
+     "did": 11.313,
+     "commit": 11.919,
+     "gpuStart": 12.654,
+     "gpuEnd": 40.306,
+     "swapTime": 59.646,
+     "input": 1,
+     "wait": 0.048,
+     "target": 40.77133,
+     "system": 42.32263,
+     "intervals": 3
+    },
+    {
+     "get": 11.948,
+     "ready": 11.96,
+     "will": 36.331,
+     "did": 36.842,
+     "commit": 37.03,
+     "gpuStart": 37.314,
+     "gpuEnd": 52.133,
+     "swapTime": 92.977,
+     "input": 2,
+     "wait": 0.012,
+     "target": 74.10204,
+     "system": 76.28379,
+     "intervals": 39
+    },
+    {
+     "get": 37.043,
+     "ready": 60.814,
+     "will": 61.038,
+     "did": 62.303,
+     "commit": 62.445,
+     "gpuStart": 63.056,
+     "gpuEnd": 76.326,
+     "swapTime": 109.644,
+     "input": 2,
+     "wait": 23.772,
+     "target": 107.43242,
+     "system": 84.32033,
+     "intervals": 39
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "inputs": [
+    {
+     "sent": 0.0,
+     "arrival": 0.037,
+     "begin": 0.734,
+     "end": 3.617
+    },
+    {
+     "sent": 30.631,
+     "arrival": 30.642,
+     "begin": 30.642,
+     "end": 31.855
+    }
+   ],
+   "frames": [
+    {
+     "get": 3.69,
+     "ready": 3.727,
+     "will": 4.097,
+     "did": 5.31,
+     "commit": 5.72,
+     "gpuStart": 6.43,
+     "gpuEnd": 36.065,
+     "swapTime": 45.173,
+     "input": 1,
+     "wait": 0.037,
+     "target": 26.43546,
+     "system": 39.39558,
+     "intervals": 35
+    },
+    {
+     "get": 21.709,
+     "ready": 21.738,
+     "will": 31.99,
+     "did": 32.508,
+     "commit": 32.653,
+     "gpuStart": 32.927,
+     "gpuEnd": 60.378,
+     "swapTime": 78.504,
+     "input": 2,
+     "wait": 0.029,
+     "target": 76.43142,
+     "system": 70.51733,
+     "intervals": 35
+    },
+    {
+     "get": 32.663,
+     "ready": 45.506,
+     "will": 45.734,
+     "did": 46.726,
+     "commit": 46.881,
+     "gpuStart": 47.192,
+     "gpuEnd": 80.278,
+     "swapTime": 95.17,
+     "input": 2,
+     "wait": 12.843,
+     "target": 93.09687,
+     "system": 81.03079,
+     "intervals": 35
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "inputs": [
+    {
+     "sent": 0.0,
+     "arrival": 0.063,
+     "begin": 1.069,
+     "end": 5.73
+    },
+    {
+     "sent": 31.314,
+     "arrival": 32.759,
+     "begin": 32.759,
+     "end": 34.2
+    }
+   ],
+   "frames": [
+    {
+     "get": 5.809,
+     "ready": 5.861,
+     "will": 6.3,
+     "did": 7.741,
+     "commit": 8.247,
+     "gpuStart": 8.993,
+     "gpuEnd": 28.279,
+     "swapTime": 43.712,
+     "input": 1,
+     "wait": 0.052,
+     "target": 24.98396,
+     "system": 28.70071,
+     "intervals": 3
+    },
+    {
+     "get": 30.36,
+     "ready": 30.384,
+     "will": 30.574,
+     "did": 30.855,
+     "commit": 31.02,
+     "gpuStart": 31.503,
+     "gpuEnd": 43.903,
+     "swapTime": 60.377,
+     "input": 1,
+     "wait": 0.024,
+     "target": 58.315,
+     "system": 58.76096,
+     "intervals": 35
+    },
+    {
+     "get": 39.829,
+     "ready": 44.598,
+     "will": 44.705,
+     "did": 45.119,
+     "commit": 45.266,
+     "gpuStart": 45.784,
+     "gpuEnd": 58.982,
+     "swapTime": 77.042,
+     "input": 2,
+     "wait": 4.769,
+     "target": 74.98042,
+     "system": 75.41892,
+     "intervals": 35
+    }
+   ]
+  }
+ ],
+ "equal": [
+  {
+   "n": 1,
+   "inputs": [
+    {
+     "sent": 0.0,
+     "arrival": 0.086,
+     "begin": 3.443,
+     "end": 11.147
+    },
+    {
+     "sent": 30.911,
+     "arrival": 34.994,
+     "begin": 34.994,
+     "end": 36.68
+    }
+   ],
+   "frames": [
+    {
+     "get": 11.234,
+     "ready": 11.299,
+     "will": 11.736,
+     "did": 13.037,
+     "commit": 13.518,
+     "gpuStart": 14.214,
+     "gpuEnd": 36.586,
+     "swapTime": 52.032,
+     "input": 1,
+     "wait": 0.065,
+     "target": 33.2831,
+     "system": 36.8276,
+     "intervals": 39
+    },
+    {
+     "get": 34.898,
+     "ready": 34.925,
+     "will": 36.858,
+     "did": 37.355,
+     "commit": 37.535,
+     "gpuStart": 38.094,
+     "gpuEnd": 50.708,
+     "swapTime": 85.363,
+     "input": 2,
+     "wait": 0.026,
+     "target": 66.61398,
+     "system": 67.9509,
+     "intervals": 39
+    },
+    {
+     "get": 48.236,
+     "ready": 53.214,
+     "will": 53.314,
+     "did": 53.491,
+     "commit": 53.611,
+     "gpuStart": 54.22,
+     "gpuEnd": 67.449,
+     "swapTime": 102.028,
+     "input": 2,
+     "wait": 4.979,
+     "target": 99.94431,
+     "system": 81.18502,
+     "intervals": 39
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "inputs": [
+    {
+     "sent": 0.0,
+     "arrival": 0.06,
+     "begin": 0.817,
+     "end": 4.146
+    },
+    {
+     "sent": 30.005,
+     "arrival": 30.018,
+     "begin": 30.018,
+     "end": 31.442
+    }
+   ],
+   "frames": [
+    {
+     "get": 4.222,
+     "ready": 4.265,
+     "will": 4.676,
+     "did": 6.109,
+     "commit": 6.648,
+     "gpuStart": 7.493,
+     "gpuEnd": 34.562,
+     "swapTime": 42.419,
+     "input": 1,
+     "wait": 0.043,
+     "target": 23.66985,
+     "system": 37.4156,
+     "intervals": 35
+    },
+    {
+     "get": 25.787,
+     "ready": 25.797,
+     "will": 31.572,
+     "did": 32.194,
+     "commit": 32.354,
+     "gpuStart": 32.808,
+     "gpuEnd": 54.776,
+     "swapTime": 59.085,
+     "input": 2,
+     "wait": 0.01,
+     "target": 57.00065,
+     "system": 57.91165,
+     "intervals": 35
+    },
+    {
+     "get": 38.691,
+     "ready": 43.264,
+     "will": 43.47,
+     "did": 44.442,
+     "commit": 44.563,
+     "gpuStart": 44.837,
+     "gpuEnd": 73.208,
+     "swapTime": 92.415,
+     "input": 2,
+     "wait": 4.574,
+     "target": 73.66602,
+     "system": 75.14098,
+     "intervals": 35
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "inputs": [
+    {
+     "sent": 0.0,
+     "arrival": 0.075,
+     "begin": 1.022,
+     "end": 6.264
+    },
+    {
+     "sent": 32.945,
+     "arrival": 32.959,
+     "begin": 32.959,
+     "end": 34.472
+    }
+   ],
+   "frames": [
+    {
+     "get": 6.339,
+     "ready": 6.38,
+     "will": 6.79,
+     "did": 8.199,
+     "commit": 8.694,
+     "gpuStart": 9.547,
+     "gpuEnd": 39.689,
+     "swapTime": 43.183,
+     "input": 1,
+     "wait": 0.042,
+     "target": 24.43315,
+     "system": 41.8106,
+     "intervals": 3
+    },
+    {
+     "get": 30.591,
+     "ready": 30.6,
+     "will": 34.567,
+     "did": 34.992,
+     "commit": 35.16,
+     "gpuStart": 35.425,
+     "gpuEnd": 52.532,
+     "swapTime": 59.848,
+     "input": 2,
+     "wait": 0.009,
+     "target": 57.76394,
+     "system": 55.9774,
+     "intervals": 35
+    },
+    {
+     "get": 39.282,
+     "ready": 43.962,
+     "will": 44.036,
+     "did": 44.219,
+     "commit": 44.331,
+     "gpuStart": 44.518,
+     "gpuEnd": 63.825,
+     "swapTime": 76.513,
+     "input": 2,
+     "wait": 4.68,
+     "target": 74.42927,
+     "system": 72.9486,
+     "intervals": 35
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,237 @@
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -3507,65 +3507,123 @@
+ // there or render under the notifying setter. Merge until the next main turn.
+ final class IdleSignal48: @unchecked Sendable {
+     private let lock = NSLock()
+-    private var pending = false
+-    private var rebuild = false
+     private let deliver: @MainActor @Sendable (IdleSignal48, Bool) -> Void
+ 
+     init(_ deliver: @escaping @MainActor @Sendable (IdleSignal48, Bool) -> Void) {
+         self.deliver = deliver
+     }
+ 
+-    func observe(_ nodes: [SCNNode]) -> [NSKeyValueObservation] {
+-        var result = [NSKeyValueObservation]()
+-        for node in nodes {
+-            result.append(node.observe(\.transform, options: []) { [weak self] _,_ in self?.send() })
+-            result.append(node.observe(\.isHidden, options: []) { [weak self] _,_ in self?.send() })
+-            result.append(node.observe(\.opacity, options: []) { [weak self] _,_ in self?.send() })
+-            result.append(node.observe(\.geometry, options: []) { [weak self] _,_ in self?.send() })
+-            result.append(node.observe(\.childNodes, options: []) { [weak self] _,_ in self?.send(rebind: true) })
+-        }
+-        return result
+-    }
+-
+-    func send(rebind: Bool = false) {
++    // State is shared with SceneKit notifications. No graph access under lock.
++    private var active = false
++    private var dirty = false
++    private var topologyChanged = false
++    private var posted = false
++
++    func setActive(_ value: Bool) {
+         lock.lock()
+-        rebuild = rebuild || rebind
+-        let post = !pending
+-        pending = true
++        active = value
++        let enqueue = prepareLocked()
+         lock.unlock()
+-        guard post else { return }
++        if enqueue { post() }
++    }
++
++    // The queued frame reads the current scene. Changes after this boundary
++    // remain dirty, including an update racing the last tick before sleep.
++    func willSubmitActiveFrame() {
++        lock.lock()
++        dirty = false
++        topologyChanged = false
++        lock.unlock()
++    }
++
++    private func prepareLocked() -> Bool {
++        guard dirty, !active, !posted else { return false }
++        posted = true
++        return true
++    }
++
++    private func post() {
+         DispatchQueue.main.async { [weak self] in
+             guard let self else { return }
+             lock.lock()
+-            let changed = rebuild
+-            rebuild = false
+-            pending = false
++            posted = false
++            guard !active, dirty else { lock.unlock(); return }
++            let changed = topologyChanged
++            topologyChanged = false
++            dirty = false
+             lock.unlock()
+             deliver(self, changed)
+         }
+     }
++
++    func send(rebind: Bool = false) {
++        lock.lock()
++        topologyChanged = topologyChanged || rebind
++        dirty = true
++        let enqueue = prepareLocked()
++        lock.unlock()
++        if enqueue { post() }
++    }
++}
++
++// One observer for a single idle interval. It owns the nodes just until
++// deregistration, and the signal never owns this observer or its nodes.
++private final class IdleObservation49: NSObject {
++    private static let topology = #keyPath(SCNNode.childNodes)
++    private static let keys = [#keyPath(SCNNode.transform), #keyPath(SCNNode.isHidden),
++                               #keyPath(SCNNode.opacity), #keyPath(SCNNode.geometry), topology]
++    private let signal: IdleSignal48
++    private let nodes: [SCNNode]
++    var count: Int { nodes.count * Self.keys.count }
++
++    init(nodes: [SCNNode], signal: IdleSignal48) {
++        self.nodes = nodes
++        self.signal = signal
++        super.init()
++        for node in nodes {
++            for key in Self.keys {
++                node.addObserver(self, forKeyPath: key, options: [], context: nil)
++            }
++        }
++    }
++    deinit {
++        for node in nodes {
++            for key in Self.keys {
++                node.removeObserver(self, forKeyPath: key, context: nil)
++            }
++        }
++    }
++    override func observeValue(forKeyPath keyPath: String?, of object: Any?,
++                               change: [NSKeyValueChangeKey:Any]?, context: UnsafeMutableRawPointer?) {
++        signal.send(rebind: keyPath == Self.topology)
++    }
++    func contains(_ node: SCNNode) -> Bool { nodes.contains { $0 === node } }
+ }
+ 
+ class Host38:UIView, Projection38 {
+     private var idleSignal48: IdleSignal48?
+-    private var idleTokens48: [NSKeyValueObservation] = []
+     private(set) var idleDraws48 = 0
+-    private(set) var idleTimes48: [[Double]] = []
++    private var idleBatch49: IdleObservation49?
++
++    private func resetIdle49() {
++        idleSignal48 = nil
++        idleBatch49 = nil
++        if !isPlaying { bindIdle48() }
++    }
+ 
+     private func bindIdle48() {
+-        let t = CACurrentMediaTime()
+-        defer {
+-            if idleTimes48.count < 64 {
+-                idleTimes48.append([isPlaying ? 1 : 0, Double(idleTokens48.count), (CACurrentMediaTime()-t)*1000])
+-            }
+-        }
+-        idleSignal48 = nil
+-        idleTokens48.removeAll()
+-        guard !isPlaying, window != nil,
+-              let table = scene as? AngleTrainingScene,
++        if isPlaying {
++            idleSignal48?.setActive(true)
++            return
++        }
++        guard window != nil, let table = scene as? AngleTrainingScene,
+               table.tablePreferencePage == .dailyClearance,
+-              pointOfView === table.cameraNode, pointOfView != nil else { return }
+-        let signal = IdleSignal48 { [weak self, weak table] source, rebind in
++              pointOfView === table.cameraNode, pointOfView != nil else {
++            idleSignal48 = nil
++            idleBatch49 = nil
++            return
++        }
++        let signal = idleSignal48 ?? IdleSignal48 { [weak self, weak table] source, rebind in
+             guard let self, let table, self.idleSignal48 === source,
+                   !self.isPlaying, self.scene === table, self.pointOfView === table.cameraNode,
+                   self.window?.windowScene?.activationState == .foregroundActive, !self.isHidden else { return }
+@@ -3582,7 +3640,24 @@
+         if let camera = table.cameraNode { nodes.append(camera) }
+         if let cue = table.cueStick?.rootNode { nodes.append(cue) }
+         var seen = Set<ObjectIdentifier>()
+-        idleTokens48 = signal.observe(nodes.filter { seen.insert(ObjectIdentifier($0)).inserted })
++        idleBatch49 = IdleObservation49(nodes: nodes.filter { seen.insert(ObjectIdentifier($0)).inserted },
++                                        signal: signal)
++        signal.setActive(false)
++    }
++
++    func prepareFirstAim49(_ table: AngleTrainingScene) {
++        // Only an accepted free-aim nudge can retire before the first draw.
++        guard isPlaying, sinceWake == 0, idleBatch49 != nil, serial > 0,
++              window != nil, !isHidden, scene === table, pointOfView === table.cameraNode,
++              table.currentCameraMode == .perspective3D, table.cameraRig?.temporaryTopDownActive == false
++              else { return }
++        retireIdle49(early: true)
++    }
++
++    private func retireIdle49(early: Bool) {
++        guard idleBatch49 != nil else { return }
++        idleSignal48 = nil
++        idleBatch49 = nil
+     }
+ 
+     override class var layerClass:AnyClass { CAMetalLayer.self }
+@@ -3595,7 +3670,7 @@
+         set {
+             let changed = core.renderer.scene !== newValue
+             core.renderer.scene=newValue
+-            if changed { bindIdle48() }
++            if changed { resetIdle49() }
+         }
+     }
+     var pointOfView:SCNNode? {
+@@ -3603,7 +3678,7 @@
+         set {
+             let changed = core.renderer.pointOfView !== newValue
+             core.renderer.pointOfView=newValue
+-            if changed { bindIdle48() }
++            if changed { resetIdle49() }
+         }
+     }
+     var delegate:SCNSceneRendererDelegate? {
+@@ -3641,7 +3716,7 @@
+     override func didMoveToWindow() {
+         super.didMoveToWindow()
+         if let window {contentScaleFactor=window.screen.scale}
+-        bindIdle48()
++        resetIdle49()
+         resize38()
+     }
+     private(set) var opaqueAdjustments48 = 0
+@@ -3669,9 +3744,11 @@
+     func issue38(_ target:Double) {
+         guard window != nil, bounds.width>0, bounds.height>0, scene != nil, pointOfView != nil else {return}
+         resize38()
++        if isPlaying { idleSignal48?.willSubmitActiveFrame() }
+         sinceWake+=1
+         serial+=1
+         core.issue(metal,serial,CACurrentMediaTime(),target,false,sinceWake)
++        if isPlaying, sinceWake == 1 { retireIdle49(early: false) }
+     }
+     func projectPoint(_ point:SCNVector3)->SCNVector3 {
+         let p=core.renderer.projectPoint(point)
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -2097,6 +2097,7 @@
+             }
+             return
+         }
++        scene.closeupViewport?.prepareFirstAim49(scene)
+         nudgeFreeAim(byDegrees: delta, tableAimCamera: rig)
+         scene.closeupViewport?.requestFirstAim39(scene)
+     }

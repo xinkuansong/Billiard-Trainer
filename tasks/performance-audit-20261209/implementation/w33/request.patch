@@ -1,0 +1,62 @@
+--- Wake33.swift
++++ Wake33.swift
+@@ -26,6 +26,18 @@
+     @MainActor var selected = false
+     @MainActor var armNumber = -1
+     @MainActor func applies(_ v: SCNView) -> Bool {selected && v === view}
++    @MainActor var manual = false
++    @MainActor private var activeNow = false
++    @MainActor func mode(_ use:Bool,_ awake:Bool) {
++        if use != manual || awake != activeNow {
++            log(["k":"mode","n":armNumber,"manual":use,"active":awake,"t":CACurrentMediaTime()])
++        }
++        manual=use
++        activeNow=awake
++    }
++    @MainActor func tick(_ v:SCNView,_ target:Double) {
++        log(["k":"tick","t":CACurrentMediaTime(),"target":target,"manual":manual,"playing":v.isPlaying])
++    }
+     private var buffer = [[String:Any]]()
+     private var layerIDs = Set<ObjectIdentifier>()
+     private var nextID = 0
+@@ -48,7 +60,7 @@
+         guard tracked else {return}
+         let t=CACurrentMediaTime()
+         let m=renderer.pointOfView?.presentation.simdTransform ?? matrix_identity_float4x4
+-        log(["k":"will","custom":custom,"t":t,"pose":bits32(m)])
++        log(["k":"will","main":Thread.isMainThread,"custom":custom,"t":t,"pose":bits32(m)])
+     }
+     func observe(_ layer:CAMetalLayer,_ d:CAMetalDrawable,_ begin:Double,_ end:Double) {
+         guardLock.lock()
+@@ -61,7 +73,7 @@
+         d.addPresentedHandler { [self] item in
+             log(["k":"on","custom":own,"j":id,"t":item.presentedTime,"callback":CACurrentMediaTime()])
+         }
+-        log(["k":"get","custom":own,"j":id,"t":begin,"end":end,"w":d.texture.width,"h":d.texture.height,
++        log(["k":"get","main":Thread.isMainThread,"custom":own,"j":id,"t":begin,"end":end,"w":d.texture.width,"h":d.texture.height,
+              "format":d.texture.pixelFormat.rawValue,"drawable":d.drawableID,"texture":String(describing:ObjectIdentifier(d.texture))])
+     }
+     @MainActor func start(_ vm: PositionPlayViewModel) {
+@@ -99,7 +111,7 @@
+         vm.setAimTableDragging(false)
+         guard let seed=vm.currentPlayerAim else {finish("no initial aim");return}
+         origin=seed
+-        arm(vm,0)
++        arm(vm,1)
+     }
+     @MainActor private func arm(_ vm: PositionPlayViewModel,_ n:Int) {
+         guard let seed=origin, let v=view,v.window != nil else {finish("window lost");return}
+@@ -157,11 +169,12 @@
+         guard let c=coordinator,let v=view,c.scnView === v else {finish("lost coordinator");return}
+         if i==72 {
+             log(["k":"release","t":CACurrentMediaTime(),"n":n])
++            selected=false
+             vm.setAimTableDragging(false)
+             DispatchQueue.main.asyncAfter(deadline:.now()+1.15) {
+                 self.state(vm,"after",n)
+                 self.save("phase"+String(n))
+-                if n==3 {self.finish("complete")} else {self.arm(vm,n+1)}
++                if n==2 {self.finish("complete")} else {self.arm(vm,n+1)}
+             }
+             return
+         }

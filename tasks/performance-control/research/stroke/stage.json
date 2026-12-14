@@ -1,0 +1,318 @@
+{
+  "willBeforeImpact": 43,
+  "cueChildPoses": 35,
+  "lockedCameraAndBalls": true,
+  "verticalDegrees": 32.070499420166016,
+  "stride4": [
+    {
+      "timeFromImpactS": -0.5898,
+      "willIndex": 18,
+      "medianOfSevenWillIntervalsMs": 23.6478,
+      "cueHidden": false,
+      "screenBedPct": 49.5325,
+      "ballsOverBedPct": 2.3931,
+      "clear64Pct": 7.9566,
+      "check64Pct": 4.21,
+      "far8Pct": 34.9727
+    },
+    {
+      "timeFromImpactS": 0.0002,
+      "willIndex": 43,
+      "medianOfSevenWillIntervalsMs": 23.7462,
+      "cueHidden": false,
+      "screenBedPct": 49.5325,
+      "ballsOverBedPct": 2.3931,
+      "clear64Pct": 7.9566,
+      "check64Pct": 4.21,
+      "far8Pct": 34.9727
+    },
+    {
+      "timeFromImpactS": 0.097,
+      "willIndex": 47,
+      "medianOfSevenWillIntervalsMs": 23.7736,
+      "cueHidden": false,
+      "screenBedPct": 49.5325,
+      "ballsOverBedPct": 2.3444,
+      "clear64Pct": 7.3439,
+      "check64Pct": 3.9938,
+      "far8Pct": 35.8504
+    },
+    {
+      "timeFromImpactS": 0.2585,
+      "willIndex": 54,
+      "medianOfSevenWillIntervalsMs": 22.5158,
+      "cueHidden": false,
+      "screenBedPct": 49.5325,
+      "ballsOverBedPct": 2.2427,
+      "clear64Pct": 6.489,
+      "check64Pct": 3.6441,
+      "far8Pct": 37.1567
+    },
+    {
+      "timeFromImpactS": 0.5023,
+      "willIndex": 65,
+      "medianOfSevenWillIntervalsMs": 21.8095,
+      "cueHidden": false,
+      "screenBedPct": 49.5325,
+      "ballsOverBedPct": 2.1621,
+      "clear64Pct": 5.8429,
+      "check64Pct": 3.3638,
+      "far8Pct": 38.1637
+    },
+    {
+      "timeFromImpactS": 0.7435,
+      "willIndex": 76,
+      "medianOfSevenWillIntervalsMs": 21.6894,
+      "cueHidden": false,
+      "screenBedPct": 49.5325,
+      "ballsOverBedPct": 2.0996,
+      "clear64Pct": 5.1583,
+      "check64Pct": 3.0484,
+      "far8Pct": 39.2261
+    },
+    {
+      "timeFromImpactS": 0.9985,
+      "willIndex": 88,
+      "medianOfSevenWillIntervalsMs": 20.8042,
+      "cueHidden": false,
+      "screenBedPct": 49.5325,
+      "ballsOverBedPct": 1.8607,
+      "clear64Pct": 5.069,
+      "check64Pct": 2.7792,
+      "far8Pct": 39.8235
+    },
+    {
+      "timeFromImpactS": 1.4911,
+      "willIndex": 112,
+      "medianOfSevenWillIntervalsMs": 20.238,
+      "cueHidden": false,
+      "screenBedPct": 49.5325,
+      "ballsOverBedPct": 1.6949,
+      "clear64Pct": 4.7954,
+      "check64Pct": 2.5903,
+      "far8Pct": 40.4518
+    },
+    {
+      "timeFromImpactS": 1.7539,
+      "willIndex": 125,
+      "medianOfSevenWillIntervalsMs": 20.161,
+      "cueHidden": false,
+      "screenBedPct": 49.5325,
+      "ballsOverBedPct": 1.6445,
+      "clear64Pct": 4.7255,
+      "check64Pct": 2.5515,
+      "far8Pct": 40.611
+    },
+    {
+      "timeFromImpactS": 1.9961,
+      "willIndex": 137,
+      "medianOfSevenWillIntervalsMs": 19.6162,
+      "cueHidden": true,
+      "screenBedPct": 49.5325,
+      "ballsOverBedPct": 1.616,
+      "clear64Pct": 4.647,
+      "check64Pct": 2.5465,
+      "far8Pct": 40.723
+    },
+    {
+      "timeFromImpactS": 2.5012,
+      "willIndex": 163,
+      "medianOfSevenWillIntervalsMs": 19.2497,
+      "cueHidden": true,
+      "screenBedPct": 49.5325,
+      "ballsOverBedPct": 1.6755,
+      "clear64Pct": 4.5432,
+      "check64Pct": 2.5688,
+      "far8Pct": 40.7449
+    },
+    {
+      "timeFromImpactS": 3.0016,
+      "willIndex": 189,
+      "medianOfSevenWillIntervalsMs": 19.3068,
+      "cueHidden": true,
+      "screenBedPct": 49.5325,
+      "ballsOverBedPct": 1.6908,
+      "clear64Pct": 4.5097,
+      "check64Pct": 2.5891,
+      "far8Pct": 40.7429
+    },
+    {
+      "timeFromImpactS": 4.006,
+      "willIndex": 241,
+      "medianOfSevenWillIntervalsMs": 19.2955,
+      "cueHidden": true,
+      "screenBedPct": 49.5325,
+      "ballsOverBedPct": 1.7048,
+      "clear64Pct": 4.463,
+      "check64Pct": 2.5878,
+      "far8Pct": 40.7768
+    },
+    {
+      "timeFromImpactS": 5.5042,
+      "willIndex": 319,
+      "medianOfSevenWillIntervalsMs": 19.2269,
+      "cueHidden": true,
+      "screenBedPct": 49.5325,
+      "ballsOverBedPct": 1.685,
+      "clear64Pct": 4.4651,
+      "check64Pct": 2.5593,
+      "far8Pct": 40.8231
+    }
+  ],
+  "stride8": [
+    {
+      "timeFromImpactS": -0.5898,
+      "willIndex": 18,
+      "medianOfSevenWillIntervalsMs": 23.6478,
+      "cueHidden": false,
+      "screenBedPct": 49.5312,
+      "ballsOverBedPct": 2.3894,
+      "clear64Pct": 7.9702,
+      "check64Pct": 4.2166,
+      "far8Pct": 34.9549
+    },
+    {
+      "timeFromImpactS": 0.0002,
+      "willIndex": 43,
+      "medianOfSevenWillIntervalsMs": 23.7462,
+      "cueHidden": false,
+      "screenBedPct": 49.5312,
+      "ballsOverBedPct": 2.3894,
+      "clear64Pct": 7.9702,
+      "check64Pct": 4.2166,
+      "far8Pct": 34.9549
+    },
+    {
+      "timeFromImpactS": 0.097,
+      "willIndex": 47,
+      "medianOfSevenWillIntervalsMs": 23.7736,
+      "cueHidden": false,
+      "screenBedPct": 49.5312,
+      "ballsOverBedPct": 2.3332,
+      "clear64Pct": 7.3617,
+      "check64Pct": 3.9934,
+      "far8Pct": 35.8429
+    },
+    {
+      "timeFromImpactS": 0.2585,
+      "willIndex": 54,
+      "medianOfSevenWillIntervalsMs": 22.5158,
+      "cueHidden": false,
+      "screenBedPct": 49.5312,
+      "ballsOverBedPct": 2.2274,
+      "clear64Pct": 6.5052,
+      "check64Pct": 3.6511,
+      "far8Pct": 37.1476
+    },
+    {
+      "timeFromImpactS": 0.5023,
+      "willIndex": 65,
+      "medianOfSevenWillIntervalsMs": 21.8095,
+      "cueHidden": false,
+      "screenBedPct": 49.5312,
+      "ballsOverBedPct": 2.1447,
+      "clear64Pct": 5.8404,
+      "check64Pct": 3.3733,
+      "far8Pct": 38.1728
+    },
+    {
+      "timeFromImpactS": 0.7435,
+      "willIndex": 76,
+      "medianOfSevenWillIntervalsMs": 21.6894,
+      "cueHidden": false,
+      "screenBedPct": 49.5312,
+      "ballsOverBedPct": 2.0769,
+      "clear64Pct": 5.1476,
+      "check64Pct": 3.0707,
+      "far8Pct": 39.236
+    },
+    {
+      "timeFromImpactS": 0.9985,
+      "willIndex": 88,
+      "medianOfSevenWillIntervalsMs": 20.8042,
+      "cueHidden": false,
+      "screenBedPct": 49.5312,
+      "ballsOverBedPct": 1.8421,
+      "clear64Pct": 5.0649,
+      "check64Pct": 2.7879,
+      "far8Pct": 39.8363
+    },
+    {
+      "timeFromImpactS": 1.4911,
+      "willIndex": 112,
+      "medianOfSevenWillIntervalsMs": 20.238,
+      "cueHidden": false,
+      "screenBedPct": 49.5312,
+      "ballsOverBedPct": 1.6817,
+      "clear64Pct": 4.7805,
+      "check64Pct": 2.5978,
+      "far8Pct": 40.4713
+    },
+    {
+      "timeFromImpactS": 1.7539,
+      "willIndex": 125,
+      "medianOfSevenWillIntervalsMs": 20.161,
+      "cueHidden": false,
+      "screenBedPct": 49.5312,
+      "ballsOverBedPct": 1.6304,
+      "clear64Pct": 4.7061,
+      "check64Pct": 2.5597,
+      "far8Pct": 40.635
+    },
+    {
+      "timeFromImpactS": 1.9961,
+      "willIndex": 137,
+      "medianOfSevenWillIntervalsMs": 19.6162,
+      "cueHidden": true,
+      "screenBedPct": 49.5312,
+      "ballsOverBedPct": 1.6056,
+      "clear64Pct": 4.6383,
+      "check64Pct": 2.5515,
+      "far8Pct": 40.7358
+    },
+    {
+      "timeFromImpactS": 2.5012,
+      "willIndex": 163,
+      "medianOfSevenWillIntervalsMs": 19.2497,
+      "cueHidden": true,
+      "screenBedPct": 49.5312,
+      "ballsOverBedPct": 1.6602,
+      "clear64Pct": 4.5275,
+      "check64Pct": 2.5713,
+      "far8Pct": 40.7722
+    },
+    {
+      "timeFromImpactS": 3.0016,
+      "willIndex": 189,
+      "medianOfSevenWillIntervalsMs": 19.3068,
+      "cueHidden": true,
+      "screenBedPct": 49.5312,
+      "ballsOverBedPct": 1.68,
+      "clear64Pct": 4.506,
+      "check64Pct": 2.5845,
+      "far8Pct": 40.7606
+    },
+    {
+      "timeFromImpactS": 4.006,
+      "willIndex": 241,
+      "medianOfSevenWillIntervalsMs": 19.2955,
+      "cueHidden": true,
+      "screenBedPct": 49.5312,
+      "ballsOverBedPct": 1.685,
+      "clear64Pct": 4.463,
+      "check64Pct": 2.5912,
+      "far8Pct": 40.7921
+    },
+    {
+      "timeFromImpactS": 5.5042,
+      "willIndex": 319,
+      "medianOfSevenWillIntervalsMs": 19.2269,
+      "cueHidden": true,
+      "screenBedPct": 49.5312,
+      "ballsOverBedPct": 1.6701,
+      "clear64Pct": 4.4531,
+      "check64Pct": 2.5647,
+      "far8Pct": 40.8433
+    }
+  ]
+}

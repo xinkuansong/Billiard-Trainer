@@ -1,0 +1,87 @@
+{
+ "build": "c65d8254004c4efc828dfdcb0385f952",
+ "candidate": {
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "553f5d9b9e11bcc4e2f32a554f5f07dd57d8324c39a0f660ed48fc46beaaa0d7",
+  "CuePhys/Core/Components/PoolBallFace.swift": "50d3eec0f998ba1334a42223a12d9aafab4f93a5e7926b0d77e98069f90d8bf6"
+ },
+ "instrumented": {
+  "CuePhys.xcodeproj/project.pbxproj": {
+   "sha256": "db17b931f69e40118a781da789307480d9dbc4a7ca2ac114b41c24ccc8525194",
+   "executable": false
+  },
+  "CuePhys/Core/Components/PoolBallFace.swift": {
+   "sha256": "6ef3531a94dfc700dfaddf952f46b7bfcfe455067af3d4c8b8a3f731739b9719",
+   "executable": false
+  },
+  "CuePhys/Core/Scene/AngleSceneView.swift": {
+   "sha256": "e57ee276d2e9215856a13fc8a25f69dff51689157c4e1ff6e3165051b126f622",
+   "executable": false
+  },
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": {
+   "sha256": "e9a291e7ad64fa8052a7c505d1fc7e79ba4e4f9c7d767df4ee29a3bf23ef5c76",
+   "executable": false
+  },
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": {
+   "sha256": "1308bfe94d90de127b170cc6aeb5621204e85f2e9691ca4f3242a311a1127db4",
+   "executable": false
+  },
+  "CuePhys/Resources/Info.plist": {
+   "sha256": "9142d88969fa57708ccaf65339ca8cbea0b6e1ef21016a942070acc47fae58f1",
+   "executable": false
+  },
+  "CuePhysUITests/V52DailyClearanceUITests.swift": {
+   "sha256": "8a414cd62abcd0991f1c07c17390125a7a6dc036302170b14a0baf8097949ff4",
+   "executable": false
+  }
+ },
+ "patch": "20b5c8d875d025cb970db8b7db9fdc0c56ce176c0b4243e07da50a65dc50305c",
+ "manifest": "713ef8ec97ca59086d934313fc7e0c1540644235334d143b02fc5cfe48ac6169",
+ "from58": [
+  "CuePhys/Core/Localization/CueLanguage.swift",
+  "CuePhys/Core/Localization/CueLanguagePilot.json",
+  "CuePhys/Data/Services/AuthService.swift",
+  "CuePhys/Data/Services/CueDrillText.swift",
+  "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+  "CuePhys/Features/DrillLibrary/Views/DrillTutorialView.swift",
+  "CuePhys/Features/Profile/Views/LoginView.swift",
+  "CuePhys/Features/Profile/Views/ProfileView.swift",
+  "CuePhys/Features/Profile/Views/SettingsView.swift",
+  "Packages/CuePhysWeChat/Sources/CuePhysWeChat/WeChatAuthorization.swift"
+ ],
+ "tests": {
+  "baseline": {
+   "binary": "2AC9B8BB-7234-3500-B61A-7392E42619A5",
+   "pid": 915,
+   "state": "97c85ed8f00b6f57c0502052d5c7641dbba1c6b261e951d67bbeefb7f08a3edf",
+   "args": "86152f8ece2d933ed5aa542d34b35c3d681c523484dafe067ebef63e02139880",
+   "record.json": "6fcce6d5f5d208d50fa044ca61c718bbf6c44168a35d00e41b8b7c8d8cf497bf",
+   "summary.json": "07f3b49e1cd5d0480b43dc43af771f82922ee1666053835849993a8af2f155ab",
+   "idle.png": "e412607203bfc3ac6c1c7c27df98db7070c2404ec0cd708f0cd0c26fa6e5f3fe"
+  },
+  "cached": {
+   "binary": "2AC9B8BB-7234-3500-B61A-7392E42619A5",
+   "pid": 923,
+   "state": "bbfdf66a2375deaf97a001c45ada4762be8b0b490d7af375a1fdc93eaca3077c",
+   "args": "7177a9a70ff5cae3c1d44a5db377113c507ab052a9ee2160aafa59907a6482dd",
+   "record.json": "4e023c63da7a2b5f9b1f0b26938d4d5645d41c78694c0e1b6a5bae3f5e5bba99",
+   "summary.json": "272d705bdaf1486dabdd1901d07c10ea0bb880bdb80eaf66466a646746a0c81b",
+   "idle.png": "693354ecc19e30ebc8dcc1e7758dfa652a608fa3193afd557d3ac2f4872f99fd"
+  },
+  "reuse": {
+   "binary": "E0ECCFA4-3FD3-36AC-A4AD-E166A8DF22D7",
+   "pid": 927,
+   "state": "850fe79e0adbc0ed8a8312573b561d9bc21d00e5672ea4afb6ca50d79bf6a276",
+   "args": "86152f8ece2d933ed5aa542d34b35c3d681c523484dafe067ebef63e02139880",
+   "diagnostic.patch": "a48fb0c4fa9d918616a136040ca0a5c8030bda611dbd06a7deb3ec457a1181a6"
+  },
+  "matched": {
+   "binary": "0B8F4A3B-E842-3404-BCCB-B6B46FD28F82",
+   "pid": 933,
+   "state": "74e3b8c86e6cc164f40b1bcf9b25b0e61576fe9f0beb15e24d8e32b7433193d0",
+   "args": "86152f8ece2d933ed5aa542d34b35c3d681c523484dafe067ebef63e02139880",
+   "fixed.patch": "5a3905d3fb567d76a5cd5e463bf454556034a041afd3b5b433621c1ae2f9cbe3",
+   "record.json": "fc60d5eeb41e9490deb420550e85848477bb24fab09d2089378ddeacedeca159"
+  }
+ },
+ "matchingOriginal": 51
+}

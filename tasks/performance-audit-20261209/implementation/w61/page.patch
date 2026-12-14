@@ -1,0 +1,112 @@
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -22,9 +22,12 @@
+     // Tag just this synchronous @Published emission. A second, nested change
+     // must still reach the page. All ordinary model subscriptions remain intact.
+     private var dailyAimUpdatePending = false
+-
+-    func consumeDailyAimUpdate() -> Bool {
+-        guard dailyAimUpdatePending else { return false }
++    private var dailyLegacyResultPending = false
++
++    func consumeDailyAimUpdate(coreTemplate: Bool = false) -> Bool {
++        let legacyOnly = dailyLegacyResultPending
++        dailyLegacyResultPending = false
++        guard dailyAimUpdatePending || (coreTemplate && legacyOnly) else { return false }
+         dailyAimUpdatePending = false
+         guard isAimTableDragging, !isAimWheelDragging, !isPowerDragging,
+               aimMode == .free, cameraMode == .perspective3D,
+@@ -899,24 +902,64 @@
+     var showsShotComputationStatus: Bool { isComputing && !isAdjustingShot }
+ 
+     @Published private(set) var isComputing = false {
+-        willSet { dailyAimUpdatePending = isComputing == newValue }
++        willSet {
++            // While the table is being adjusted, shotControlsBusy is already true
++            // and showsShotComputationStatus is false. consumeDailyAimUpdate()
++            // still checks the complete page, camera and closeup scope.
++            dailyAimUpdatePending = isComputing == newValue || isAimTableDragging
++        }
+         didSet { dailyAimUpdatePending = false }
+     }
+     @Published private(set) var isFeasible = false {
+-        willSet { dailyAimUpdatePending = isFeasible == newValue }
++        willSet {
++            // While the table is being adjusted, shotControlsBusy is already true
++            // and showsShotComputationStatus is false. consumeDailyAimUpdate()
++            // still checks the complete page, camera and closeup scope.
++            dailyAimUpdatePending = isFeasible == newValue || isAimTableDragging
++        }
+         didSet { dailyAimUpdatePending = false }
+     }
+-    @Published private(set) var objectPocketed = false
+-    @Published private(set) var cuePocketed = false
+-    @Published private(set) var cutAngleDeg: Double?
+-    @Published private(set) var statusText: String = "从下方球库摆球，点选目标球与袋口"
++    @Published private(set) var objectPocketed = false {
++        willSet {
++            dailyAimUpdatePending = isAimTableDragging && objectPocketed == newValue
++            dailyLegacyResultPending = isAimTableDragging && !dailyAimUpdatePending
++        }
++        didSet { dailyAimUpdatePending = false; dailyLegacyResultPending = false }
++    }
++    @Published private(set) var cuePocketed = false {
++        willSet {
++            dailyAimUpdatePending = isAimTableDragging && cuePocketed == newValue
++            dailyLegacyResultPending = isAimTableDragging && !dailyAimUpdatePending
++        }
++        didSet { dailyAimUpdatePending = false; dailyLegacyResultPending = false }
++    }
++    @Published private(set) var cutAngleDeg: Double? {
++        willSet {
++            dailyAimUpdatePending = isAimTableDragging && cutAngleDeg?.bitPattern == newValue?.bitPattern
++            dailyLegacyResultPending = isAimTableDragging && !dailyAimUpdatePending
++        }
++        didSet { dailyAimUpdatePending = false; dailyLegacyResultPending = false }
++    }
++    @Published private(set) var statusText: String = "从下方球库摆球，点选目标球与袋口" {
++        willSet {
++            dailyAimUpdatePending = isAimTableDragging && statusText.utf8.elementsEqual(newValue.utf8)
++            dailyLegacyResultPending = isAimTableDragging && !dailyAimUpdatePending
++        }
++        didSet { dailyAimUpdatePending = false; dailyLegacyResultPending = false }
++    }
+     /// 录制开关（#11）：开启后每次击球自动记为序列一杆。
+     @Published private(set) var isRecording = false
+     /// 是否存在可「重打」回退的上一杆。
+     @Published private(set) var canReplay = false
+     /// 直击几何失败后的翻袋备选目录（复用 `BankKickSolvePipeline.solveBank`）。
+-    @Published private(set) var bankAlternatives: [BankEngineSolution] = []
+-    @Published private(set) var bankAlternativeIndex: Int = 0
++    @Published private(set) var bankAlternatives: [BankEngineSolution] = [] {
++        willSet { dailyAimUpdatePending = isAimTableDragging && bankAlternatives.isEmpty && newValue.isEmpty }
++        didSet { dailyAimUpdatePending = false }
++    }
++    @Published private(set) var bankAlternativeIndex: Int = 0 {
++        willSet { dailyAimUpdatePending = isAimTableDragging && bankAlternativeIndex == newValue }
++        didSet { dailyAimUpdatePending = false }
++    }
+     /// 翻袋备选 ≥2 时可「下一解」循环。
+     var canCycleBankAlternatives: Bool {
+         !isPlaying && !isComputing && bankAlternatives.count >= 2
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -17,7 +17,7 @@
+         objectWillChange = ObservableObjectPublisher()
+         observation = model.objectWillChange.sink { [weak self] _ in
+             guard let self else { return }
+-            if self.model.consumeDailyAimUpdate() { return }
++            if self.model.consumeDailyAimUpdate(coreTemplate: FreePlayView.coreTemplateEnabled) { return }
+             self.objectWillChange.send()
+         }
+     }
+@@ -275,7 +275,8 @@
+     private var editablePalette: Bool { isShotSimulation || isEditor }
+     private var isTryoutPage: Bool { editor?.isTryout == true }
+     private var sequenceReadOnly: Bool { isEditor && vm.isSequenceMode }
+-    private var usesCoreTemplate: Bool { true }
++    fileprivate static var coreTemplateEnabled: Bool { true }
++    private var usesCoreTemplate: Bool { Self.coreTemplateEnabled }
+     private var isDailyResult: Bool {
+         isDailyClearance && (dailyController.isCompleted || dailyController.phase == .failed)
+     }

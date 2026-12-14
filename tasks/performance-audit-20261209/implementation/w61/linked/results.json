@@ -1,0 +1,267 @@
+{
+ "checks": {
+  "native.target": true,
+  "native.inputs": true,
+  "native.order": true,
+  "native.start": true,
+  "native.active": true,
+  "native.solved": true,
+  "native.release": true,
+  "native.changed": true,
+  "native.scope": true,
+  "native.captures": true,
+  "linked.target": true,
+  "linked.inputs": true,
+  "linked.order": true,
+  "linked.start": true,
+  "linked.active": true,
+  "linked.solved": true,
+  "linked.release": true,
+  "linked.changed": true,
+  "linked.scope": true,
+  "linked.captures": true,
+  "arguments": true,
+  "settings": true,
+  "identicalFields": true,
+  "changedForwarding": true,
+  "pixels.before": false,
+  "pixels.cold": false,
+  "pixels.idle": false,
+  "pixels.move-1": false,
+  "pixels.move-5": false,
+  "pixels.move-6": false,
+  "pixels.pressed": false,
+  "pixels.release": false,
+  "sameCaptureNames": true
+ },
+ "runs": {
+  "native": {
+   "sha": "b5ab37fda81b88da9ebdfc6bf56fac8131ff0ed90146e512c032ecc9cb36bde2",
+   "pid": 1029,
+   "pages": 17,
+   "flips": [
+    "move-5"
+   ],
+   "solves": 7,
+   "filtered": 0,
+   "forwarded": 61,
+   "environment": {
+    "brightness": 0.75,
+    "charging": 3,
+    "level": 1,
+    "lowPower": false,
+    "thermal": 0
+   },
+   "images": {
+    "before": "6bae7ac4cc63e642934151605cd8bb9c663bb1029170ae5d5146245817c7e490",
+    "cold": "1ef13d3e6c09d721dfbda51d93865cd7d6019f90f57ab39d2593ef6e42c202ba",
+    "idle": "7f8c78530050b3b742578f393182dfb5c8987ede51c9d1624110c2aff357e7de",
+    "move-1": "3b27e20cdf8ec6614926dd786971d5d7546cc965d6ee0325087bc6b8f29e08f1",
+    "move-5": "d8c711efa70a9d5d842405c9d6cca61fb0afe3f8ae1f871f3a0d510388c03aec",
+    "move-6": "451fc7ee1572f5b8f17ae1a2dac5a6522e0f1a715042c6d9e302538f2f53266a",
+    "pressed": "c66b0c915178b53ce0d63688a653e5cbd35a8e0ccef616ecd36d3558ca880d50",
+    "release": "7f8c78530050b3b742578f393182dfb5c8987ede51c9d1624110c2aff357e7de"
+   }
+  },
+  "linked": {
+   "sha": "3c6716866e2d4ab87a7bba4b41cde9fd8768fd7766c4a1e66b24817ecb568c51",
+   "pid": 1033,
+   "pages": 5,
+   "flips": [
+    "move-5"
+   ],
+   "solves": 7,
+   "filtered": 60,
+   "forwarded": 1,
+   "environment": {
+    "brightness": 0.75,
+    "charging": 3,
+    "level": 1,
+    "lowPower": false,
+    "thermal": 0
+   },
+   "images": {
+    "before": "3a349ff21fe4681fcfd60af58e82b80733a5785b0a38eeb4b8a68fff0aa70cab",
+    "cold": "d434b97f5d84f1ecdb0bfcdccc04149e9f7c3a7b3ccd6d25325d72d47ef0953b",
+    "idle": "5de543462ecba18b8e5be3c434ed3d2a1af8edd124234640a1646e10e7d7f616",
+    "move-1": "3dfa4dda5da08b39cadf86d50e17bb26566114083c90bb4b230f3be474fb992f",
+    "move-5": "d6a6ffbdbf68fc5d668212324a35919a5b8bccaec61d63341c512f10382cef3f",
+    "move-6": "8582ba3b628b2899beb49b4190a7a890c14572afb4e1ca735030e198fd295546",
+    "pressed": "7461bf24ee5c14daddd229ac7ec48a1ce49e1468aea65a63050da17f278ca070",
+    "release": "5de543462ecba18b8e5be3c434ed3d2a1af8edd124234640a1646e10e7d7f616"
+   }
+  }
+ },
+ "package": {
+  "id": "com.youbilliards.w61linked",
+  "sha": "63c0c1393af9dad690e03f80376a66377cd1362b9f282c606da21c362ac1560b"
+ },
+ "fixed": "f6d2b93072bcdab5625b2d6bc8f53e53b8efcbee4c5f1c7db402eda48a574b35",
+ "ids": [
+  3,
+  7,
+  12,
+  13,
+  73,
+  79
+ ],
+ "stepDifferences": {},
+ "checkpointDifferences": {},
+ "pixels": {
+  "before": {
+   "centerColors": 29009,
+   "changed": 5,
+   "h": 1640,
+   "peak": 2,
+   "rect": [
+    1547,
+    980,
+    2207,
+    1046
+   ],
+   "tiles128": {
+    "12,7": 2,
+    "17,8": 3
+   },
+   "total": 3870400,
+   "w": 2360
+  },
+  "cold": {
+   "centerColors": 28980,
+   "changed": 5,
+   "h": 1640,
+   "peak": 2,
+   "rect": [
+    1547,
+    980,
+    2207,
+    1046
+   ],
+   "tiles128": {
+    "12,7": 2,
+    "17,8": 3
+   },
+   "total": 3870400,
+   "w": 2360
+  },
+  "idle": {
+   "centerColors": 30411,
+   "changed": 4,
+   "h": 1640,
+   "peak": 1,
+   "rect": [
+    1173,
+    1013,
+    2207,
+    1046
+   ],
+   "tiles128": {
+    "9,7": 1,
+    "17,8": 3
+   },
+   "total": 3870400,
+   "w": 2360
+  },
+  "move-1": {
+   "centerColors": 29250,
+   "changed": 524,
+   "h": 1640,
+   "peak": 79,
+   "rect": [
+    2198,
+    99,
+    2246,
+    115
+   ],
+   "tiles128": {
+    "17,0": 524
+   },
+   "total": 3870400,
+   "w": 2360
+  },
+  "move-5": {
+   "centerColors": 30514,
+   "changed": 187,
+   "h": 1640,
+   "peak": 87,
+   "rect": [
+    2192,
+    102,
+    2212,
+    1046
+   ],
+   "tiles128": {
+    "17,0": 186,
+    "17,8": 1
+   },
+   "total": 3870400,
+   "w": 2360
+  },
+  "move-6": {
+   "centerColors": 30411,
+   "changed": 613,
+   "h": 1640,
+   "peak": 87,
+   "rect": [
+    1173,
+    99,
+    2251,
+    1046
+   ],
+   "tiles128": {
+    "9,7": 1,
+    "17,0": 611,
+    "17,8": 1
+   },
+   "total": 3870400,
+   "w": 2360
+  },
+  "pressed": {
+   "centerColors": 29009,
+   "changed": 118,
+   "h": 1640,
+   "peak": 104,
+   "rect": [
+    1547,
+    100,
+    2206,
+    1046
+   ],
+   "tiles128": {
+    "12,7": 2,
+    "17,0": 115,
+    "17,8": 1
+   },
+   "total": 3870400,
+   "w": 2360
+  },
+  "release": {
+   "centerColors": 30411,
+   "changed": 4,
+   "h": 1640,
+   "peak": 1,
+   "rect": [
+    1173,
+    1013,
+    2207,
+    1046
+   ],
+   "tiles128": {
+    "9,7": 1,
+    "17,8": 3
+   },
+   "total": 3870400,
+   "w": 2360
+  }
+ },
+ "failed": [
+  "pixels.before",
+  "pixels.cold",
+  "pixels.idle",
+  "pixels.move-1",
+  "pixels.move-5",
+  "pixels.move-6",
+  "pixels.pressed",
+  "pixels.release"
+ ]
+}

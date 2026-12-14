@@ -1,0 +1,34 @@
+// Quantify spatial and signed color agreement with a prior failed cross-time pair.
+// The source RGBA, all pixels, and the independent strict comparison remain intact.
+let argv=CommandLine.arguments
+let a=Pixels(path:argv[1]), b=Pixels(path:argv[2])
+let c=Pixels(path:argv[3]), d=Pixels(path:argv[4])
+precondition([a,b,c,d].allSatisfy{$0.w==2360 && $0.h==1640})
+var counts=[String:Int](),examples=[[Int]]()
+func inc(_ key:String) {counts[key,default:0]+=1}
+for i in 0..<(a.w*a.h) {
+    var ab=false,cd=false,plus=true,minus=true,same=true,reverse=true
+    for j in (i*4)..<(i*4+4) {
+        let x=Int(b.rgba[j])-Int(a.rgba[j]), y=Int(d.rgba[j])-Int(c.rgba[j])
+        ab = ab || x != 0
+        cd = cd || y != 0
+        plus = plus && x==y
+        minus = minus && x == -y
+        same = same && a.rgba[j]==c.rgba[j] && b.rgba[j]==d.rgba[j]
+        reverse = reverse && b.rgba[j]==c.rgba[j] && a.rgba[j]==d.rgba[j]
+    }
+    if ab { inc("old") }
+    if cd { inc("new") }
+    if ab && cd {
+        inc("both")
+        if plus {inc("sameDelta")}
+        if minus {inc("oppositeDelta")}
+        if same {inc("sameColors")}
+        if reverse {inc("reverseColors")}
+    } else if ab || cd {
+        inc(ab ? "oldOnly":"newOnly")
+        if examples.count<8 {examples.append([i%a.w,i/a.w,ab ? 1:0])}
+    }
+}
+let result:[String:Any]=["counts":counts,"examples":examples]
+print(String(data:try JSONSerialization.data(withJSONObject:result,options:[.sortedKeys]),encoding:.utf8)!)

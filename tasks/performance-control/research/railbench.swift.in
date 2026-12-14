@@ -1,0 +1,87 @@
+typealias V = SIMD3<Double>
+struct Input {
+    let p,v,a,n: V
+    let offset,r,h,eps: Double
+}
+func query(_ x: Input, _ b: Bool) -> UInt64 {
+    let value = b ?
+        New.ballLinearCushionTime(p:x.p,v:x.v,a:x.a,lineNormal:x.n,lineOffset:x.offset,
+                                    R:x.r,maxTime:x.h,positionUncertainty:x.eps) :
+        Stock.ballLinearCushionTime(p:x.p,v:x.v,a:x.a,lineNormal:x.n,lineOffset:x.offset,
+                                      R:x.r,maxTime:x.h,positionUncertainty:x.eps)
+    return value.map { UInt64($0.bitPattern) } ?? 0x1_0000_0000
+}
+var seed:UInt64 = 0x9248f67284b289fb
+func draw() -> Double {
+    seed = seed &* 6364136223846793005 &+ 1442695040888963407
+    return Double(seed >> 11) * 0x1p-53
+}
+let radius = Double(Float(0.05715)/2)
+let py = Double(Float(0.80)+Float(radius))
+let axes:[V] = [V(1,0,0),V(0,0,1),V(-1,0,0),V(0,0,-1)]
+var nChecked = 0, hits = 0, negativeZeros = 0
+func check(_ x:Input, expected:UInt64? = nil) {
+    let old=query(x,false), new=query(x,true)
+    precondition(old==new,"differ at \(nChecked) \(old) \(new) \(x)")
+    if let expect=expected { precondition(old==expect,"reference \(x) \(old) \(expect)") }
+    nChecked += 1
+    if old <= 0xffff_ffff { hits += 1 }
+    if old == 0x8000_0000 { negativeZeros += 1 }
+}
+let limits:[Double] = [0,Double.leastNonzeroMagnitude,0.25.nextDown,0.25,0.25.nextUp,1,10,-1,.nan,.infinity]
+let critical:[Double] = [0,-0.0,1e-12.nextDown,1e-12,1e-12.nextUp,-1e-12,2e-12.nextDown,2e-12,2e-12.nextUp,-2e-12,1,-1,2,-2,.nan,.infinity]
+for n in axes {
+    let w = n.x == 0 ? 0.635 : 1.270
+    let p = n * (w-radius-0.5) + V(0,py,0)
+    for sign in [1.0,-1.0] {
+        check(Input(p:p,v:n*2,a:.zero,n:n*sign,offset:w*sign,r:radius,h:1,eps:0),expected:UInt64(Float(0.25).bitPattern))
+        check(Input(p:p,v:V(n.z,0,-n.x),a:.zero,n:n*sign,offset:w*sign,r:radius,h:1,eps:0),expected:0x1_0000_0000)
+    }
+}
+for side in [1.0,-1.0] {
+    for h in limits {
+        for v in critical {
+            for a in critical {
+                for off in [radius.nextDown,radius,radius.nextUp,0,0.5,1.0] {
+                    check(Input(p:V(off*side,py,0),v:V(v,0,0),a:V(a,0,0),n:axes[0],offset:0,r:radius,h:h,eps:0))
+                }
+            }
+        }
+    }
+}
+var inputs=[Input]()
+for i in 0..<131072 {
+    let angle = draw() * 2 * Double.pi
+    let n = i % 3 == 0 ? V(cos(angle),0,sin(angle)) : axes[(i>>1)&3]
+    let w = n.x==0 ? 0.635 : 1.270
+    let px=Float((draw()*2-1)*(1.27-radius)), pz=Float((draw()*2-1)*(0.635-radius))
+    let p=V(Double(px),py,Double(pz))
+    let v=V(Double(Float(draw()*6-3)),0,Double(Float(draw()*6-3)))
+    let a=i%5==0 ? V.zero : v * (-draw())
+    let eps=Double(px.ulp)*abs(n.x)+Double(pz.ulp)*abs(n.z)+Double(Float(w).ulp)+Double(Float(radius).ulp)
+    let x=Input(p:p,v:v,a:a,n:n,offset:w,r:radius,h:draw()*10,eps:eps)
+    check(x)
+    inputs.append(x)
+}
+@inline(never) func batch(_ b:Bool,_ xs:[Input],_ count:Int) -> UInt64 {
+    var sum:UInt64=0
+    for _ in 0..<count {
+        for x in xs { sum = (sum &* 33) &+ query(x,b) }
+    }
+    return sum
+}
+let golden=batch(false,inputs,2)
+precondition(golden==batch(true,inputs,2))
+var records=[[String:Any]]()
+for i in 0..<12 {
+    for tag in (i%2==0 ? ["A","B","N","A"] : ["B","A","A","N"]) {
+        let b=tag=="B",start=DispatchTime.now().uptimeNanoseconds
+        let value=batch(b,inputs,2)
+        let end=DispatchTime.now().uptimeNanoseconds
+        precondition(value==golden)
+        records.append(["tag":tag,"ms":Double(end-start)*1e-6])
+    }
+}
+let result:[String:Any]=["checked":nChecked,"hits":hits,"negativeZeros":negativeZeros,
+    "hash":String(golden),"calls":inputs.count*2,"records":records]
+print(String(data:try! JSONSerialization.data(withJSONObject:result, options:[.sortedKeys]),encoding:.utf8)!)

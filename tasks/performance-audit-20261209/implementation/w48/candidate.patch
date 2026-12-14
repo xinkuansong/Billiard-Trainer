@@ -1,0 +1,172 @@
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -14,7 +14,88 @@
+ extension SCNView: Projection38 {}
+ typealias Plane38 = UIView & Projection38
+ 
++// SceneKit may post changes from an arbitrary thread. Never inspect its graph
++// there or render under the notifying setter. Merge until the next main turn.
++final class IdleSignal48: @unchecked Sendable {
++    private let lock = NSLock()
++    private var pending = false
++    private var rebuild = false
++    private let deliver: @MainActor @Sendable (IdleSignal48, Bool) -> Void
++
++    init(_ deliver: @escaping @MainActor @Sendable (IdleSignal48, Bool) -> Void) {
++        self.deliver = deliver
++    }
++
++    func observe(_ nodes: [SCNNode]) -> [NSKeyValueObservation] {
++        var result = [NSKeyValueObservation]()
++        for node in nodes {
++            result.append(node.observe(\.transform, options: []) { [weak self] _,_ in self?.send() })
++            result.append(node.observe(\.isHidden, options: []) { [weak self] _,_ in self?.send() })
++            result.append(node.observe(\.opacity, options: []) { [weak self] _,_ in self?.send() })
++            result.append(node.observe(\.geometry, options: []) { [weak self] _,_ in self?.send() })
++            result.append(node.observe(\.childNodes, options: []) { [weak self] _,_ in self?.send(rebind: true) })
++        }
++        return result
++    }
++
++    func send(rebind: Bool = false) {
++        lock.lock()
++        rebuild = rebuild || rebind
++        let post = !pending
++        pending = true
++        lock.unlock()
++        guard post else { return }
++        DispatchQueue.main.async { [weak self] in
++            guard let self else { return }
++            lock.lock()
++            let changed = rebuild
++            rebuild = false
++            pending = false
++            lock.unlock()
++            deliver(self, changed)
++        }
++    }
++}
++
+ class Host38:UIView, Projection38 {
++    private var idleSignal48: IdleSignal48?
++    private var idleTokens48: [NSKeyValueObservation] = []
++    private(set) var idleDraws48 = 0
++    private(set) var idleTimes48: [[Double]] = []
++
++    private func bindIdle48() {
++        let t = CACurrentMediaTime()
++        defer {
++            if idleTimes48.count < 64 {
++                idleTimes48.append([isPlaying ? 1 : 0, Double(idleTokens48.count), (CACurrentMediaTime()-t)*1000])
++            }
++        }
++        idleSignal48 = nil
++        idleTokens48.removeAll()
++        guard !isPlaying, window != nil,
++              let table = scene as? AngleTrainingScene,
++              table.tablePreferencePage == .dailyClearance,
++              pointOfView === table.cameraNode, pointOfView != nil else { return }
++        let signal = IdleSignal48 { [weak self, weak table] source, rebind in
++            guard let self, let table, self.idleSignal48 === source,
++                  !self.isPlaying, self.scene === table, self.pointOfView === table.cameraNode,
++                  self.window?.windowScene?.activationState == .foregroundActive, !self.isHidden else { return }
++            if rebind { self.bindIdle48() }
++            self.idleDraws48 += 1
++            self.issue38(-1)
++        }
++        idleSignal48 = signal
++        for case let marker as PocketLeatherMarker in table.closeupPocketNodes {
++            marker.idleDisplay48 = signal
++        }
++        var nodes = [table.rootNode] + table.rootNode.childNodes
++        nodes.append(contentsOf: table.allBallNodes.values)
++        if let camera = table.cameraNode { nodes.append(camera) }
++        if let cue = table.cueStick?.rootNode { nodes.append(cue) }
++        var seen = Set<ObjectIdentifier>()
++        idleTokens48 = signal.observe(nodes.filter { seen.insert(ObjectIdentifier($0)).inserted })
++    }
++
+     override class var layerClass:AnyClass { CAMetalLayer.self }
+     let device:MTLDevice? = MTLCreateSystemDefaultDevice()
+     private(set) lazy var core = Draw38(device!)
+@@ -22,11 +103,19 @@
+     var colorPixelFormat:MTLPixelFormat { metal.pixelFormat }
+     var scene:SCNScene? {
+         get {core.renderer.scene}
+-        set {core.renderer.scene=newValue}
++        set {
++            let changed = core.renderer.scene !== newValue
++            core.renderer.scene=newValue
++            if changed { bindIdle48() }
++        }
+     }
+     var pointOfView:SCNNode? {
+         get {core.renderer.pointOfView}
+-        set {core.renderer.pointOfView=newValue}
++        set {
++            let changed = core.renderer.pointOfView !== newValue
++            core.renderer.pointOfView=newValue
++            if changed { bindIdle48() }
++        }
+     }
+     var delegate:SCNSceneRendererDelegate? {
+         get {core.renderer.delegate}
+@@ -46,6 +135,7 @@
+             guard isPlaying != oldValue else {return}
+             core.renderer.isPlaying=isPlaying
+             if isPlaying { sinceWake=0 }
++            bindIdle48()
+         }
+     }
+     private var sinceWake=0
+@@ -62,9 +152,17 @@
+     override func didMoveToWindow() {
+         super.didMoveToWindow()
+         if let window {contentScaleFactor=window.screen.scale}
++        bindIdle48()
+         resize38()
+     }
++    private(set) var opaqueAdjustments48 = 0
+     private func resize38() {
++        if !metal.isOpaque, isOpaque, backgroundColor?.cgColor.alpha == 1,
++           let table=scene as? AngleTrainingScene, table.tablePreferencePage == .dailyClearance,
++           table.currentCameraMode == .perspective3D {
++            metal.isOpaque = true
++            opaqueAdjustments48 += 1
++        }
+         let size=CGSize(width:(bounds.width*contentScaleFactor).rounded(),height:(bounds.height*contentScaleFactor).rounded())
+         if size.width>0 && size.height>0 && size != metal.drawableSize {metal.drawableSize=size}
+     }
+--- a/CuePhys/Core/Scene/PocketLeatherMarker.swift
++++ b/CuePhys/Core/Scene/PocketLeatherMarker.swift
+@@ -4,6 +4,7 @@
+ /// Prepare before attachment to SCNView: iOS 17 must not mutate live materials.
+ final class PocketLeatherMarker: SCNNode {
+     enum Style: Int, CaseIterable { case original, target, firstRole, secondRole, bothRoles, continuationTarget, practiceCurrent, practiceBoth }
++    weak var idleDisplay48: IdleSignal48?
+     let pocketIndex: Int
+     private(set) var style: Style = .original
+     private var originalMaterials: [SCNMaterial] = []
+@@ -82,12 +83,14 @@
+         style = newStyle
+         TableBranding.refreshPocketInk(for: self, tableStyle: tableStyle)
+         SCNTransaction.commit()
++        idleDisplay48?.send()
+         if newStyle == .target, confirmsSelection { confirmSelection() }
+     }
+ 
+     /// An accepted click is an event, independent of the persistent target style.
+     /// It can acknowledge an unavailable pocket while the actual mode is free.
+     func confirmSelection(delay: TimeInterval = 0) {
++        defer { idleDisplay48?.send() }
+         cancelSelectionFeedback()
+         if delay <= 0 {
+             // Automatic selection is visible immediately, before the next render/solve.
+@@ -108,6 +111,7 @@
+     }
+ 
+     func cancelSelectionFeedback() {
++        if idleDisplay48 != nil, !selectionPulse.isHidden { idleDisplay48?.send() }
+         selectionPulse.removeAction(forKey: Self.pulseActionKey)
+         selectionPulse.opacity = 0
+         selectionPulse.isHidden = true

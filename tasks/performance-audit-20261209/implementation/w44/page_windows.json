@@ -1,0 +1,3815 @@
+{
+ "control": {
+  "motion": "e7742508491d2a04c7c03297c17093a06e5dc530ba9ac6e94f1a46f0a92935e2",
+  "focus": {
+   "launchSolveIfIdle": {
+    "pages": 25,
+    "onlyPage": 1,
+    "onlyOneTrueToTrue": 25,
+    "first": [
+     136.924667,
+     187.566167,
+     237.004
+    ]
+   },
+   "refreshFreeAimPrediction": {
+    "pages": 20,
+    "onlyPage": 0,
+    "onlyOneTrueToTrue": 0,
+    "first": [
+     121.005875,
+     154.176417,
+     204.760042
+    ]
+   }
+  },
+  "pages": [
+   {
+    "t": 8.368042,
+    "causesObserved": {
+     "other": 2,
+     "refreshFreeAimPrediction": 6,
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2
+    },
+    "busyStates": [
+     [
+      false,
+      true
+     ]
+    ],
+    "nextCommand": 1,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 34.306792,
+    "causesObserved": {
+     "launchSolveIfIdle": 1,
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ],
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 2,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 47.887792,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 3,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 90.679,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2,
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 4,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 98.8395,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 4,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 107.813125,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 5,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 121.005875,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 6,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 127.908333,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 6,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 136.924667,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 7,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 143.115625,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 7,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 154.176417,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 8,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 160.88075,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 8,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 172.559458,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 9,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 187.566167,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 10,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 193.675208,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 10,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 204.760042,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 11,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 210.40875,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 11,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 221.167042,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 12,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 237.004,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 13,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 243.026458,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 13,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 256.365917,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 14,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 262.584458,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 14,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 271.024792,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 15,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 288.636,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 16,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 295.350083,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 16,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 304.585833,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 17,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 320.756375,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 18,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 327.270167,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 18,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 337.709958,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 19,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 343.188,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 19,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 356.422542,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 20,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 362.525292,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 20,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 370.825292,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 21,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 388.169667,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 22,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 395.08,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 22,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 404.337625,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 23,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 410.047167,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 23,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 420.79775,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 24,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 436.869917,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 25,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 443.202833,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 25,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 454.442917,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 26,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 460.65825,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 26,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 472.924583,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 27,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 488.825667,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 28,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 495.033417,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 28,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 504.0175,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 29,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 509.858542,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 29,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 520.684875,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 30,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 538.685417,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 31,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 544.847958,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 31,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 555.566833,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 32,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 563.197875,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 32,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 572.229625,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 33,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 587.891583,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 34,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 595.523,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 34,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 604.096792,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 35,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 610.225208,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 35,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 621.68675,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 36,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 639.125292,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 37,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 645.500583,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 37,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 654.432792,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 38,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 673.049292,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 3
+    },
+    "busyStates": [],
+    "nextCommand": 39,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 679.261417,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 6
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 39,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 686.651625,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 40,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 692.874792,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 6
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 40,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 705.635208,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 3
+    },
+    "busyStates": [],
+    "nextCommand": 41,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 711.735833,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 6
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 41,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 721.476667,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 6
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 42,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 739.038167,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 43,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 744.785958,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 6
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 43,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 755.445875,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 44,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 761.800292,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 44,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 771.18675,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 45,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 789.314625,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 46,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 795.224583,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 46,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 805.283292,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 47,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 821.678875,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 48,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 837.749458,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 49,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 843.611708,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 49,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 855.051417,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 50,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 872.573042,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 51,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 887.800875,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 52,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 895.0055,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 52,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 904.967792,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 53,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 921.451292,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 54,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 937.804458,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 55,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 943.854875,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 55,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 954.403792,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 56,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 961.024292,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 56,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 972.355458,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 57,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 987.474583,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 58,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 994.004667,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 58,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1006.070167,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 59,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1023.992833,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 60,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1037.658417,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 61,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1043.865542,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 61,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1054.872042,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 62,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1062.110125,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 62,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1070.886958,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 63,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1086.969333,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 64,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1095.962792,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 64,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1107.2955,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 65,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1113.021125,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 65,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1122.0505,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 66,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1136.663125,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 67,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1144.119375,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 67,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1155.947917,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 68,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1163.202667,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 68,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1174.287667,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 69,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1186.952542,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 70,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1195.693375,
+    "causesObserved": {
+     "delivery": 3,
+     "applySolvedShot": 5,
+     "refreshFreeAimPrediction": 4,
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      false
+     ],
+     [
+      false,
+      true
+     ]
+    ],
+    "nextCommand": 70,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1207.561083,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 71,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1221.028125,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 72,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1237.064792,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 73,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1243.109833,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 73,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1253.489917,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 74,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1259.933625,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 74,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1271.495042,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 75,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1287.044833,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 76,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1293.274875,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 76,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1304.1105,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 77,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1309.967833,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 77,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1320.824625,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 78,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1337.088292,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 79,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1356.136167,
+    "causesObserved": {
+     "delivery": 3,
+     "applySolvedShot": 5,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      false
+     ]
+    ],
+    "nextCommand": 80,
+    "pagesBeforeCommand": 1
+   }
+  ],
+  "afterLastPage": [
+   "other",
+   "requestLiveTrajectoryPreview",
+   "requestLiveTrajectoryPreview",
+   "refreshFreeAimPrediction",
+   "refreshFreeAimPrediction"
+  ]
+ },
+ "isolated": {
+  "motion": "d35928224ae76a06fbe3561a8ed603967fa2be1008441086c0ed37c141000482",
+  "focus": {
+   "launchSolveIfIdle": {
+    "pages": 25,
+    "onlyPage": 1,
+    "onlyOneTrueToTrue": 25,
+    "first": [
+     136.464375,
+     187.273958,
+     237.161458
+    ]
+   },
+   "refreshFreeAimPrediction": {
+    "pages": 19,
+    "onlyPage": 0,
+    "onlyOneTrueToTrue": 0,
+    "first": [
+     154.482833,
+     203.411292,
+     253.666042
+    ]
+   }
+  },
+  "pages": [
+   {
+    "t": 7.224708,
+    "causesObserved": {
+     "other": 2,
+     "refreshFreeAimPrediction": 6,
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2
+    },
+    "busyStates": [
+     [
+      false,
+      true
+     ]
+    ],
+    "nextCommand": 1,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 34.729458,
+    "causesObserved": {
+     "launchSolveIfIdle": 1,
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ],
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 2,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 45.821625,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 3,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 87.517833,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2,
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 4,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 93.595208,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 4,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 103.454875,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 5,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 120.617708,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 6,
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 6,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 136.464375,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 7,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 143.203125,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 7,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 154.482833,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 8,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 160.350083,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 8,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 170.286083,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 9,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 187.273958,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 10,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 194.123542,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 10,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 203.411292,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 11,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 208.868458,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 11,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 221.736917,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 12,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 237.161458,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 13,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 243.208208,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 13,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 253.666042,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 14,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 260.323417,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 14,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 271.222125,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 15,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 285.977792,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 16,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 292.254958,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 16,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 303.491833,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 17,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 308.956583,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 17,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 319.932917,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 18,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 337.581417,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 19,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 343.238542,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 19,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 354.04675,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 20,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 360.016958,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 20,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 369.912958,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 21,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 386.760875,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 22,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 392.448792,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 22,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 403.59475,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 23,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 409.044333,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 23,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 420.188208,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 24,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 435.842,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 25,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 441.871167,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 25,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 453.101292,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 3
+    },
+    "busyStates": [],
+    "nextCommand": 26,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 459.895917,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 6
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 26,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 470.063333,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 6
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 27,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 487.058458,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 28,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 493.2775,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 6
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 28,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 503.370417,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 29,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 509.388875,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 29,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 520.967542,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 30,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 538.088167,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 31,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 544.192292,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 31,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 553.381917,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 32,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 560.694542,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 32,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 571.634083,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 33,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 587.668417,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 34,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 594.12675,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 34,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 603.53875,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 35,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 609.379667,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 35,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 621.81375,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 36,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 636.357333,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 37,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 642.825917,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 4
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 37,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 653.540708,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 3
+    },
+    "busyStates": [],
+    "nextCommand": 38,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 660.216583,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 6
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 38,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 671.0365,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 6
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 39,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 686.249167,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 40,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 692.51575,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 6
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 40,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 703.648042,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 3
+    },
+    "busyStates": [],
+    "nextCommand": 41,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 708.984208,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 6
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 41,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 719.781417,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 6
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 42,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 737.301708,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 43,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 743.164625,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 2,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 43,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 753.804542,
+    "causesObserved": {
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [],
+    "nextCommand": 44,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 759.811958,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 44,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 771.001375,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 45,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 785.751917,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 46,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 792.011667,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 46,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 804.534167,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 47,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 820.66625,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 48,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 836.597375,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 49,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 842.35175,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 49,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 854.0695,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 50,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 871.6875,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 51,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 886.61825,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 52,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 892.596083,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 52,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 904.314083,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 53,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 920.403125,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 54,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 936.304958,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 55,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 942.558625,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 55,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 954.972833,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 56,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 972.448208,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 57,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 985.66175,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 58,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 993.115708,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 58,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1003.328333,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 59,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1009.385833,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 59,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1022.977125,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 60,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1037.477083,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 61,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1043.724833,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 61,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1052.952083,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 62,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1059.339417,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 62,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1071.791167,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 63,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1087.916708,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 64,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1096.458042,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 64,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1104.394208,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 65,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1110.414167,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 65,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1121.700583,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 66,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1137.247125,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 67,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1144.4985,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 67,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1153.195792,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 68,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1159.039833,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 68,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1170.693208,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 69,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1186.131708,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 70,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1192.403167,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 70,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1202.942375,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 71,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1208.201375,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 71,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1221.447708,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 72,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1235.785833,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 73,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1241.7815,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 73,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1254.272917,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 74,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1260.451667,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 74,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1269.76225,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 75,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1286.569625,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 76,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1292.308083,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 76,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1302.958583,
+    "causesObserved": {
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [],
+    "nextCommand": 77,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1308.380542,
+    "causesObserved": {
+     "nudgeP01TableFreeAim": 1,
+     "requestLiveTrajectoryPreview": 2,
+     "refreshFreeAimOverlay": 1,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 77,
+    "pagesBeforeCommand": 2
+   },
+   {
+    "t": 1329.671208,
+    "causesObserved": {
+     "launchSolveIfIdle": 1
+    },
+    "busyStates": [
+     [
+      true,
+      true
+     ]
+    ],
+    "nextCommand": 78,
+    "pagesBeforeCommand": 1
+   },
+   {
+    "t": 1338.391417,
+    "causesObserved": {
+     "delivery": 3,
+     "applySolvedShot": 5,
+     "refreshFreeAimPrediction": 2
+    },
+    "busyStates": [
+     [
+      true,
+      false
+     ]
+    ],
+    "nextCommand": 79,
+    "pagesBeforeCommand": 1
+   }
+  ],
+  "afterLastPage": [
+   "other",
+   "requestLiveTrajectoryPreview",
+   "requestLiveTrajectoryPreview",
+   "refreshFreeAimPrediction",
+   "refreshFreeAimPrediction"
+  ]
+ }
+}

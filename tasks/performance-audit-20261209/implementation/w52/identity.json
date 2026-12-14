@@ -1,0 +1,96 @@
+{
+ "parent": {
+  "W50": "929a8ee1168e10213da8518eb9fc06200eb5d1bf8b4c489616bc0808190d965b",
+  "W51": "9a2aadd687b782e00f5495fb561fd9ccc1149cf7436fbb96d217f1085d19560e",
+  "follow": "60fe737c130cb7b22b06cb1e5b9e7e7e212b23a41c36fc4cf484bfd1062a9364"
+ },
+ "runs": {
+  "trial": {
+   "build": {
+    "CFBundleIdentifier": "com.youbilliards.w52checks",
+    "digest": "4b8ce4eb2437b229540b5bcc2d6db53fb2777bb1c7184640fce09964de397b80"
+   },
+   "run": "f31ce82bc888478180e089b2fa8160a2",
+   "appInputs": 3558,
+   "pid": 2075,
+   "raw": {
+    "args.json": "892ef523421f2c0305328fee68188795cc78bf901e961fc8bbbe5b7bb36bcaf7",
+    "ca-client-present-request.xml": "fae7368574a29780151a8ef50f15284a387f16716d46d87c9e983f6c3dcd48f7",
+    "display-surface-queue.xml": "0a20e4ccdbffa675b6b800a5e15ddca07d17c0531c2d9e9c26333c4a33b6e7f4",
+    "display-surface-swap.xml": "ba90b8244bae9ffce4ea8c768481548bdb8a81d09ffcf9ee0d7ed8e2895833b1",
+    "display-vsyncs-interval.xml": "386022ba70ef128b65383d5cd855cf4013599a471afb84296a69361ffb82bca0",
+    "display.json": "9e2afa5a496420b1140fdaec62d56cd9013aa53578eb37a7f015d7506c3f2a2f",
+    "displayed-surfaces-interval.xml": "7ff1d1fd50caac6913e56f55de6a6779e97c2c12da686a8087ccfaf5789c0577",
+    "joined.json": "cd62321323c9a3a29b3d4a7962fb270a6aaddf4ab38c7787423996d0ab4c5c17",
+    "metal-application-command-buffer-submissions.xml": "68b7ec3bfb346319ea737ad74bc7f0868ffb7768e7183cfdd975ab42d22ffe61",
+    "metal-command-buffer-completed.xml": "ffab2cf09508035db6f07ab590f65e8e87087e2a29105ee217662c76402be7ce",
+    "metal-gpu-intervals.xml": "a8af1201b3272b0257d137cb0a1c1cb61a650ea547908c28202ecdfd997ae852",
+    "metal-io-surface-access.xml": "5857d305cc48535484432d6fc590ab4c80b8a2fd1745a5d0d181a74a5851da89",
+    "metal-object-dependency-chain-display.xml": "ac12414b54ed18e6dba46accf57323de12b4df757e3c67a34802d81dc9efdceb",
+    "os-signpost.xml": "b7a6a6e38a3e84f58634f05cae6b87232cf19ffe417d4cf09ae68a218631190f",
+    "record.json": "3234eaae58d3826d14229a1106175dc37073369a03284412acad2948a7a0c521",
+    "state.json": "a6127a0a00c608a849d761967c964c8e09df79734055a01b89e637afcd5ca430",
+    "toc.xml": "989b63b2b928057b5d4470ba12f1f9dac9edb33802d6030606abb6af8bb74998"
+   },
+   "probe": "88a475e4d92acf6924a51d44642b2da7347a750fa157206d8f398e273bb09a23"
+  },
+  "handoff": {
+   "build": {
+    "CFBundleIdentifier": "com.youbilliards.w52bchecks",
+    "digest": "4551999d7d326e7cc0cb00d7917ca55394edd3cc90609f10e748d1b48e23b271"
+   },
+   "run": "e07b1192027f49b79d80892507cff63d",
+   "appInputs": 3558,
+   "pid": 2084,
+   "raw": {
+    "args.json": "892ef523421f2c0305328fee68188795cc78bf901e961fc8bbbe5b7bb36bcaf7",
+    "ca-client-present-request.xml": "3cdf7d94e3037da2fecc6d86652d9598ed252c345c91bd7ac44699ecde51510a",
+    "display-surface-queue.xml": "a0557fd9f252acafbad5f3cdaf0e5208314cbbfe5847e33a4203aff25a8530f0",
+    "display-surface-swap.xml": "22d3906438c134bb32131952490f834a9bc11a7d66f2747c3392bd0f7c66b6f4",
+    "display-vsyncs-interval.xml": "b7426c52430c187724196d441c4ac127ecf0c6722016e47250f03c51f509d727",
+    "display.json": "5e913c08b988d6c37c9194803d6920fcfd1ab3048fb0ed60f8e7fcdf82e918b5",
+    "displayed-surfaces-interval.xml": "d71387f3f36a11441ced5593089b3ce01a7138f29a0a9bfcf0eda1f45207ec06",
+    "joined.json": "b76d53466a0cf8e61e1db475dd6a30bf7f916fee7c92f4a1e6d62bc110c9d068",
+    "metal-application-command-buffer-submissions.xml": "9bced8fee86ff8df88a4ff8770d56dd3ead1b8543d4d06936c2922b99a5e0b01",
+    "metal-command-buffer-completed.xml": "639dc1e3d2940761e82fab017e768b096ecc5fc98f604736854b7b58c8621020",
+    "metal-gpu-intervals.xml": "dc1342dcbcfbecbecc0c7f6e68071f8e101600039ec6df6affdc30b0aa54cef4",
+    "metal-io-surface-access.xml": "0717a02fe3b2886282a26015d231622976d0923736540ba931e7f744910fb56f",
+    "metal-object-dependency-chain-display.xml": "8e1cfece1193bd626222f7cd9a17c161b91a3f8d722cd916f3f4fc583aa66f23",
+    "os-signpost.xml": "99a7e0d2488272201e91a7e46ece01c85483f186afd5392412e86d41c1a67795",
+    "record.json": "5f66b477cca3c3ba6ec82c4bd2724b37918b5b790f6b5836131a37adf2f91a21",
+    "state.json": "9e7f34fd4cf84ec8f933706594d7086d18c5262af481566a6e2adb7ed2683fdd",
+    "toc.xml": "8e9090f885da11caffcf5461358aad4dfd33a76eadd432f1bf5b9205dfa467d5"
+   },
+   "probe": "8714455961de299a3ce9844faa923fa4bb2953419ca00243f68382a8880fa926"
+  },
+  "equal": {
+   "build": {
+    "CFBundleIdentifier": "com.youbilliards.w52cchecks",
+    "digest": "72e540d776bbeedf4e0a68fb929533e20dfde5f8f9df945781ddd3fde52f1cfe"
+   },
+   "run": "58da6d721cce4c88b0e382ffc1f7db84",
+   "appInputs": 3558,
+   "pid": 2092,
+   "raw": {
+    "args.json": "892ef523421f2c0305328fee68188795cc78bf901e961fc8bbbe5b7bb36bcaf7",
+    "ca-client-present-request.xml": "3dddef658ad676969b99f0cc941908a9229a2805e7da46c9f12dcfd880d2427e",
+    "display-surface-queue.xml": "947535c875ac831c8dfb71b4d5f4c41aecf34fe377a234fb12f3acb31fc24ed6",
+    "display-surface-swap.xml": "cdfd669584635f6117acbeca1f33c66b9611df46f9f2365c1895733e25a21cc9",
+    "display-vsyncs-interval.xml": "be13f31259a528cc6dce81e749ce2113777a3a8762b79280ad36d22c6cbc798e",
+    "display.json": "fcde2dc200d1cc8f5e3c3dac6d42fe3477df461f69fe45e8ee5c78938d4abe11",
+    "displayed-surfaces-interval.xml": "fe748c264f1890f53ede236b31a264bc350b89382796725ed7aa5f49081f6d95",
+    "joined.json": "0fc927dfc03fc4b82553cfd74fe9e707fa5054932f7260c485775e5d620d3c5b",
+    "metal-application-command-buffer-submissions.xml": "4d9b2cd52f6dc4243bea10b06e4a2a71d86aa1f3a185e91e75becb50d4c3e638",
+    "metal-command-buffer-completed.xml": "8b7db17e363b5c5853e38a8792c3fb25cf318485b805c52acc49a04c13307602",
+    "metal-gpu-intervals.xml": "7c7983aaf700bd244f6047aea9ff950fdcc20343498fe0490fc8c96d6a5d17b2",
+    "metal-io-surface-access.xml": "037c8544b3a8cacc98c5e9eff11c4640ef5b597a911c4b7913ce12f4e1f65af7",
+    "metal-object-dependency-chain-display.xml": "8cd4badad78b24ed49b06748c1a99daead542dfb17ae40aa6c40404a212355e7",
+    "os-signpost.xml": "0dc0923bfa34a9b7b1fa3c92574873add830996833444d3e5b749b9fdbcd777c",
+    "record.json": "6c06023e5753221d9821d1cdb9601be935deac32ba0567b80fd8086c567dd489",
+    "state.json": "84cc5e9774d26673ca8b76e03b78e8c218eb9040b0775a0e185e13f323fdff43",
+    "toc.xml": "5ca7213b0ef67bf612fdd4ab4ef7b5d970dc657dcbbe1a780f9e2a7a38c9ec7f"
+   },
+   "probe": "82b5a67d8402e78e19ad24a61bc7a5b991e47c321db1ea87d2386589dea43b81"
+  }
+ }
+}

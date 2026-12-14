@@ -1,0 +1,69 @@
+    static let cached = ProcessInfo.processInfo.arguments.contains("-cache59")
+    var creation = [[Double]]()
+    var updates = [[Double]]()
+    var removed = 0
+    func observed(_ creating: Bool, _ start:Double, _ diameter: CGFloat, _ scale:CGFloat) {
+        let row = [start,CACurrentMediaTime(),Double(diameter),Double(scale)]
+        if creating { creation.append(row) } else { updates.append(row) }
+    }
+    private func footprint() -> UInt64 {
+        var vm = task_vm_info_data_t()
+        var size = mach_msg_type_number_t(MemoryLayout.size(ofValue: vm)/MemoryLayout<integer_t>.size)
+        let status = withUnsafeMutablePointer(to: &vm) { p in
+            p.withMemoryRebound(to: integer_t.self, capacity: Int(size)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &size)
+            }
+        }
+        return status == KERN_SUCCESS ? vm.phys_footprint : 0
+    }
+    func enter() {
+        started = true
+        meta["entry"] = CACurrentMediaTime()
+        frames.tag(9)
+        meta["cached"] = Self.cached
+        meta["memoryEntry"] = footprint()
+    }
+    func run(_ model:PositionPlayViewModel,toggle:()->Void) async {
+        UIDevice.current.isBatteryMonitoringEnabled=true
+        await pause(3500)
+        meta["memoryPre"] = footprint()
+        meta["toggle"] = model.cameraMode != .perspective3D
+        meta["start3D"] = CACurrentMediaTime()
+        if model.cameraMode != .perspective3D { toggle() }
+        meta["end3D"] = CACurrentMediaTime()
+        await pause(1950)
+        meta["memory3D"] = footprint()
+        if model.aimMode != .free {model.setPreferredAimMode(.free)}
+        meta["request"] = CACurrentMediaTime()
+        _ = model.requestPlayerView(.firstPerson)
+        await settle(model)
+        guard let v=model.scene.closeupViewport, let c=bridge, c.scnView === v,
+              v.window != nil, model.scene.cameraRig?.playerView == .firstPerson else {save("missing host");return}
+        meta["native"]=v is SCNView
+        meta["direct"]=false
+        meta["msaa"]=v.antialiasingMode == .multisampling4X
+        meta["rate"]=UserPreferences.shared.renderFrameRate.rawValue
+        meta["scale"]=v.contentScaleFactor
+        meta["bounds"]=[v.bounds.width,v.bounds.height]
+        meta["closeup"]=model.scene.tablePreferences?.enabled(.closeup) == true
+        model.scene.setCueBallHomeOrientation(simd_quatf(angle:0.7,axis:simd_normalize(SIMD3<Float>(1,2,3))))
+        c.requestInteractiveFrames()
+        await settle(model)
+        await pause(500)
+        frames.tag(0)
+        meta["memoryIdle"] = footprint()
+        meta["idle"] = CACurrentMediaTime()
+        if let window=v.window {
+            var ok = false
+            let image = UIGraphicsImageRenderer(bounds:window.bounds).image { _ in
+                ok = window.drawHierarchy(in:window.bounds,afterScreenUpdates:true)
+            }
+            guard ok, let data=image.pngData() else {save("pixels");return}
+            let file = FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("idle.png")
+            do { try data.write(to:file,options:.atomic) } catch {save("capture");return}
+        }
+        await pause(420)
+        meta["sleeping"] = !v.isPlaying
+        meta["armed"] = CACurrentMediaTime()
+        armGesture(model)
+    }

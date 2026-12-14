@@ -1,0 +1,380 @@
+[
+ {
+  "group": "effects",
+  "sha": "0262b5bb2cb5ce9f97782ddc609268349a089a82cb25be9a008137aab7762eb4",
+  "pid": 857,
+  "mode": 0,
+  "frames": [
+   {
+    "k": 1,
+    "pose": 1,
+    "passes": 39,
+    "tableMargin": -0.74533,
+    "compositeGPUMargin": -1.03246,
+    "completionMargin": -1.9437,
+    "leadAtRead": -0.94783,
+    "generationLead": 15.66121,
+    "compositorStartLead": 7.70996,
+    "startToRead": 8.65779,
+    "startToFirstSurface": 5.22875,
+    "firstSurfaceToTable": 3.42904,
+    "readToEnd": 0.08463,
+    "elapsedBeforeRead": 0.2025,
+    "miss": 1
+   },
+   {
+    "k": 2,
+    "pose": 3,
+    "passes": 39,
+    "tableMargin": 13.76954,
+    "compositeGPUMargin": 1.88875,
+    "completionMargin": 1.3035,
+    "leadAtRead": 1.97296,
+    "generationLead": 15.17742,
+    "compositorStartLead": 9.28554,
+    "startToRead": 7.31258,
+    "startToFirstSurface": 3.46708,
+    "firstSurfaceToTable": 3.8455,
+    "readToEnd": 0.08421,
+    "elapsedBeforeRead": 11.79658,
+    "miss": 0
+   }
+  ]
+ },
+ {
+  "group": "effects",
+  "sha": "0262b5bb2cb5ce9f97782ddc609268349a089a82cb25be9a008137aab7762eb4",
+  "pid": 857,
+  "mode": 1,
+  "frames": [
+   {
+    "k": 1,
+    "pose": 1,
+    "passes": 35,
+    "tableMargin": -15.87616,
+    "compositeGPUMargin": -19.11333,
+    "completionMargin": -19.3845,
+    "leadAtRead": -16.06191,
+    "generationLead": 15.5598,
+    "compositorStartLead": 7.70363,
+    "startToRead": 23.76554,
+    "startToFirstSurface": 7.68075,
+    "firstSurfaceToTable": 16.08479,
+    "readToEnd": 3.05142,
+    "elapsedBeforeRead": 0.18575,
+    "miss": 2
+   },
+   {
+    "k": 2,
+    "pose": 2,
+    "passes": 35,
+    "tableMargin": 10.29371,
+    "compositeGPUMargin": -6.10667,
+    "completionMargin": -6.8766,
+    "leadAtRead": -5.78417,
+    "generationLead": 14.86367,
+    "compositorStartLead": 10.75342,
+    "startToRead": 16.53759,
+    "startToFirstSurface": 8.76146,
+    "firstSurfaceToTable": 7.77613,
+    "readToEnd": 0.3225,
+    "elapsedBeforeRead": 16.07788,
+    "miss": 1
+   }
+  ]
+ },
+ {
+  "group": "effects",
+  "sha": "0262b5bb2cb5ce9f97782ddc609268349a089a82cb25be9a008137aab7762eb4",
+  "pid": 857,
+  "mode": 2,
+  "frames": [
+   {
+    "k": 1,
+    "pose": 1,
+    "passes": 5,
+    "tableMargin": -19.02621,
+    "compositeGPUMargin": -21.88487,
+    "completionMargin": -22.2898,
+    "leadAtRead": -19.21991,
+    "generationLead": 15.609,
+    "compositorStartLead": 13.55421,
+    "startToRead": 32.77412,
+    "startToFirstSurface": 3.83858,
+    "firstSurfaceToTable": 28.93554,
+    "readToEnd": 2.66496,
+    "elapsedBeforeRead": 0.1937,
+    "miss": 2
+   },
+   {
+    "k": 2,
+    "pose": 3,
+    "passes": 5,
+    "tableMargin": 6.6105,
+    "compositeGPUMargin": 4.35929,
+    "completionMargin": 4.0847,
+    "leadAtRead": 6.42138,
+    "generationLead": 14.73992,
+    "compositorStartLead": 11.69854,
+    "startToRead": 5.27716,
+    "startToFirstSurface": 0.49504,
+    "firstSurfaceToTable": 4.78212,
+    "readToEnd": 2.06209,
+    "elapsedBeforeRead": 0.18912,
+    "miss": 0
+   }
+  ]
+ },
+ {
+  "group": "header",
+  "sha": "17851e606e9469cfc138a8e245a15c97a1bdcf3176950834d10b79f8c7f061c7",
+  "pid": 864,
+  "mode": 3,
+  "frames": [
+   {
+    "k": 1,
+    "pose": 1,
+    "passes": 39,
+    "tableMargin": -0.03687,
+    "compositeGPUMargin": -0.51066,
+    "completionMargin": -1.018,
+    "leadAtRead": -0.44187,
+    "generationLead": 15.7975,
+    "compositorStartLead": 8.22,
+    "startToRead": 8.66187,
+    "startToFirstSurface": 5.51579,
+    "firstSurfaceToTable": 3.14608,
+    "readToEnd": 0.06879,
+    "elapsedBeforeRead": 0.405,
+    "miss": 1
+   },
+   {
+    "k": 2,
+    "pose": 2,
+    "passes": 39,
+    "tableMargin": 18.81216,
+    "compositeGPUMargin": 1.05991,
+    "completionMargin": 0.5455,
+    "leadAtRead": 1.13866,
+    "generationLead": 14.49658,
+    "compositorStartLead": 8.17233,
+    "startToRead": 7.03367,
+    "startToFirstSurface": 3.55333,
+    "firstSurfaceToTable": 3.48034,
+    "readToEnd": 0.07875,
+    "elapsedBeforeRead": 17.6735,
+    "miss": 1
+   }
+  ]
+ },
+ {
+  "group": "header",
+  "sha": "17851e606e9469cfc138a8e245a15c97a1bdcf3176950834d10b79f8c7f061c7",
+  "pid": 864,
+  "mode": 4,
+  "frames": [
+   {
+    "k": 1,
+    "pose": 1,
+    "passes": 5,
+    "tableMargin": -16.50141,
+    "compositeGPUMargin": -20.55,
+    "completionMargin": -20.8524,
+    "leadAtRead": -16.78975,
+    "generationLead": 15.78792,
+    "compositorStartLead": 13.24984,
+    "startToRead": 30.03959,
+    "startToFirstSurface": 3.0243,
+    "firstSurfaceToTable": 27.01529,
+    "readToEnd": 3.76025,
+    "elapsedBeforeRead": 0.28834,
+    "miss": 2
+   },
+   {
+    "k": 2,
+    "pose": 2,
+    "passes": 5,
+    "tableMargin": 7.97,
+    "compositeGPUMargin": 6.06637,
+    "completionMargin": 5.7812,
+    "leadAtRead": 7.84312,
+    "generationLead": 14.35054,
+    "compositorStartLead": 13.51637,
+    "startToRead": 5.67325,
+    "startToFirstSurface": 0.55404,
+    "firstSurfaceToTable": 5.11921,
+    "readToEnd": 1.77675,
+    "elapsedBeforeRead": 0.12688,
+    "miss": 0
+   }
+  ]
+ },
+ {
+  "group": "press",
+  "sha": "e9c914e145717325d555900effed78dbdc547fb07df3fc78d7b1f63b37c8fe79",
+  "pid": 873,
+  "mode": 1,
+  "frames": [
+   {
+    "k": 1,
+    "pose": 1,
+    "passes": 39,
+    "tableMargin": -19.44204,
+    "compositeGPUMargin": -22.54413,
+    "completionMargin": -22.8535,
+    "leadAtRead": -19.63371,
+    "generationLead": 15.67529,
+    "compositorStartLead": 7.69104,
+    "startToRead": 27.32475,
+    "startToFirstSurface": 12.93583,
+    "firstSurfaceToTable": 14.38892,
+    "readToEnd": 2.91042,
+    "elapsedBeforeRead": 0.19167,
+    "miss": 2
+   },
+   {
+    "k": 2,
+    "pose": 3,
+    "passes": 39,
+    "tableMargin": 6.31955,
+    "compositeGPUMargin": -2.64545,
+    "completionMargin": -2.8559,
+    "leadAtRead": -2.17566,
+    "generationLead": 14.84834,
+    "compositorStartLead": 11.20642,
+    "startToRead": 13.38208,
+    "startToFirstSurface": 3.91254,
+    "firstSurfaceToTable": 9.46954,
+    "readToEnd": 0.46979,
+    "elapsedBeforeRead": 8.49521,
+    "miss": 1
+   }
+  ]
+ },
+ {
+  "group": "press",
+  "sha": "e9c914e145717325d555900effed78dbdc547fb07df3fc78d7b1f63b37c8fe79",
+  "pid": 873,
+  "mode": 0,
+  "frames": [
+   {
+    "k": 1,
+    "pose": 1,
+    "passes": 35,
+    "tableMargin": -15.37729,
+    "compositeGPUMargin": -18.09029,
+    "completionMargin": -18.4002,
+    "leadAtRead": -15.50737,
+    "generationLead": 15.61479,
+    "compositorStartLead": 7.93671,
+    "startToRead": 23.44408,
+    "startToFirstSurface": 7.72492,
+    "firstSurfaceToTable": 15.71916,
+    "readToEnd": 2.58292,
+    "elapsedBeforeRead": 0.13008,
+    "miss": 2
+   },
+   {
+    "k": 2,
+    "pose": 2,
+    "passes": 35,
+    "tableMargin": 10.78217,
+    "compositeGPUMargin": -7.30046,
+    "completionMargin": -7.4737,
+    "leadAtRead": -6.62863,
+    "generationLead": 13.78991,
+    "compositorStartLead": 9.00675,
+    "startToRead": 15.63538,
+    "startToFirstSurface": 7.74867,
+    "firstSurfaceToTable": 7.88671,
+    "readToEnd": 0.67183,
+    "elapsedBeforeRead": 17.4108,
+    "miss": 1
+   }
+  ]
+ },
+ {
+  "group": "gate",
+  "sha": "943fc3707e23a7e2ff1da052b63925bacdf24e32fcd514ee95188747c4563aa4",
+  "pid": 882,
+  "mode": 1,
+  "frames": [
+   {
+    "k": 1,
+    "pose": 1,
+    "passes": 5,
+    "tableMargin": 0.40804,
+    "compositeGPUMargin": -1.03742,
+    "completionMargin": -1.271,
+    "leadAtRead": 0.24291,
+    "generationLead": 15.65754,
+    "compositorStartLead": 13.90442,
+    "startToRead": 13.66151,
+    "startToFirstSurface": 0.76155,
+    "firstSurfaceToTable": 12.89996,
+    "readToEnd": 1.28033,
+    "elapsedBeforeRead": 0.16513,
+    "miss": 1
+   },
+   {
+    "k": 2,
+    "pose": 2,
+    "passes": 39,
+    "tableMargin": 22.59321,
+    "compositeGPUMargin": 0.08867,
+    "completionMargin": -0.1649,
+    "leadAtRead": 0.15662,
+    "generationLead": 14.49629,
+    "compositorStartLead": 10.47137,
+    "startToRead": 10.31475,
+    "startToFirstSurface": 5.68908,
+    "firstSurfaceToTable": 4.62567,
+    "readToEnd": 0.06795,
+    "elapsedBeforeRead": 22.43659,
+    "miss": 1
+   }
+  ]
+ },
+ {
+  "group": "gate",
+  "sha": "943fc3707e23a7e2ff1da052b63925bacdf24e32fcd514ee95188747c4563aa4",
+  "pid": 882,
+  "mode": 0,
+  "frames": [
+   {
+    "k": 1,
+    "pose": 1,
+    "passes": 5,
+    "tableMargin": -9.45042,
+    "compositeGPUMargin": -9.68717,
+    "completionMargin": -9.8777,
+    "leadAtRead": -9.59475,
+    "generationLead": 15.40883,
+    "compositorStartLead": 13.5415,
+    "startToRead": 23.13625,
+    "startToFirstSurface": 1.88425,
+    "firstSurfaceToTable": 21.252,
+    "readToEnd": 0.09242,
+    "elapsedBeforeRead": 0.14433,
+    "miss": 1
+   },
+   {
+    "k": 2,
+    "pose": 2,
+    "passes": 35,
+    "tableMargin": 10.11008,
+    "compositeGPUMargin": 2.26213,
+    "completionMargin": 2.0632,
+    "leadAtRead": 2.58896,
+    "generationLead": 15.40762,
+    "compositorStartLead": 12.98792,
+    "startToRead": 10.39896,
+    "startToFirstSurface": 2.97121,
+    "firstSurfaceToTable": 7.42775,
+    "readToEnd": 0.32683,
+    "elapsedBeforeRead": 7.52112,
+    "miss": 0
+   }
+  ]
+ }
+]

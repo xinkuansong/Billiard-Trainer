@@ -1,0 +1,439 @@
+Comparison base: KBallPracticeViewModel.swift; shared normalized blocks verified through this base.
+1: import SwiftUI
+[lines 2-28 = KBall VM after domain-name normalization]
+29:     @Published private(set) var notice: TrainingPracticeNotice?
+30:     @Published private(set) var pocketRequestID: UUID?
+31:     @Published var cameraMode: AngleTrainingScene.CameraMode
+[lines 32-37 = KBall VM after domain-name normalization]
+38:     @Published private(set) var playsStroke: Bool
+39:     @Published private(set) var showsReference: Bool
+40:     private let defaults: UserDefaults
+41:     private var strokePreferenceKey: String { "threeBallPractice.project.playsStroke" }
+42:     func setPlaysStroke(_ enabled: Bool) {
+[lines 43-45 = KBall VM after domain-name normalization]
+46:     }
+48:     private var referencePreferenceKey: String { "threeBallPractice.project.keepsReferenceAfterSubmission" }
+49:     var shouldShowReference: Bool { false }
+50:     func setShowsReference(_ enabled: Bool) {
+51:         guard !isBusy else { return }
+52:         showsReference = enabled
+53:         defaults.set(enabled, forKey: referencePreferenceKey)
+54:         if phase != .settings { prepareReference() }
+55:     }
+56:     typealias QuestionPreparer = @Sendable (SceneTrainingConfiguration, Set<String>) throws -> ThreeBallQuestionPreparer.Prepared
+57:     private let prepareQuestion: QuestionPreparer
+[lines 58-82 = KBall VM after domain-name normalization]
+83:     private var builtScene = false
+84:     private var targetNodes: [SCNNode] = []
+85:     private var actualNodes: [SCNNode] = []
+[lines 86-91 = KBall VM after domain-name normalization]
+92:     private var markers: [SCNNode] = []
+93:     private var highlightedQuestionID: UUID?
+94:     private var solvedAim: SCNVector3?
+[lines 95-104 = KBall VM after domain-name normalization]
+105:     var diagnostic: String {
+106:         let data: [String: Any] = ["view": is3D ? "3D" : "2D", "session": record?.id.uuidString ?? "", "pocketStyles": Dictionary(uniqueKeysWithValues: markers.compactMap { $0 as? PocketLeatherMarker }.map { (String($0.pocketIndex), String(describing: $0.style)) }), "phase": String(describing: phase), "stage": record?.current?.stage ?? -1,
+107:             "plannedPocket": record?.current?.plannedPocket ?? -1, "currentPocket": selectedPocketIndex,
+108:             "question": record?.current?.id.uuidString ?? "", "quota": limiter.questionsUsedToday,
+109:             "score": record?.latestShot?.freeScore ?? -1, "average": record?.questionAverage ?? -1,
+110:             "locked": record?.plannedPocketLocked ?? false, "attempts": record?.attempts.count ?? 0,
+111:             "isReplaying": isReplaying, "geometry": geometryReference.diagnostic, "playsStroke": playsStroke, "cameraBusy": cameraTransitionBusy,
+112:             "temporaryTopDown": temporaryTopDownActive,
+113:             "ballNumber": record?.current?.ballNumber ?? -1, "nextBallNumber": record?.current?.secondBallNumber ?? -1,
+114:             "thirdBallNumber": record?.current?.thirdBallNumber ?? -1, "onTableKeys": onTableKeys,
+115:             "firstScore": record?.firstStageScore ?? -1, "paletteKeys": paletteKeys,
+116:             "paletteRoles": paletteRoles.mapValues(\.rawValue), "bankCount": ThreeBallBank.loadedCount,
+117:             "positions": scene.allBallNodes.mapValues { [$0.position.x, $0.position.z] }]
+118:         do { return String(decoding: try JSONSerialization.data(withJSONObject: data, options: .sortedKeys), as: UTF8.self) }
+119:         catch { return "diagnostic encoding failed" }
+120:     }
+[lines 121-136 = KBall VM after domain-name normalization]
+137:     }
+138:     private var replayReturn: (Phase, [String: BallDisplay], PocketRailSnapshot)?
+139:     private var replayStageReturn: (ThreeBallPracticeRecord, BallPoseSnapshot?, CameraRig.PerspectiveState?, SCNVector3?)?
+140:     init(is3D: Bool, limiter: AngleUsageLimiter = .threeBallTraining, defaults: UserDefaults = .standard,
+141:          prepareQuestion: @escaping QuestionPreparer = { configuration, excluding in
+[lines 142-144 = KBall VM after domain-name normalization]
+145:         self.prepareQuestion = prepareQuestion
+146:         playsStroke = true
+147:         showsReference = false
+148:         cameraMode = is3D ? .perspective3D : .topDown2D
+[lines 149-153 = KBall VM after domain-name normalization]
+154:     }
+155:     var route: String { is3D ? "threeBallPractice3D" : "threeBallPractice2D" }
+156:     var title: String { "三球走位" }
+157:     var preferencePage: TablePreferencePage { is3D ? .threeBallPractice3D : .threeBallPractice2D }
+158:     var targetNode: SCNNode? { scene.targetBallNodes.first }
+159:     var secondNode: SCNNode? { record?.current.flatMap { scene.allBallNodes[$0.secondKey] } }
+160:     var thirdNode: SCNNode? { record?.current.flatMap { $0.third == nil ? nil : scene.allBallNodes[$0.thirdKey] } }
+161:     private var playbackNodes: [(SCNNode?, String)] {
+162:         [(scene.cueBallNode, ShotInput.cueBallName), (targetNode, ShotInput.targetBallName),
+163:          (secondNode, ThreeBallQuestionPreparer.secondBallName), (thirdNode, ThreeBallQuestionPreparer.thirdBallName)]
+164:     }
+165:     var canSelectPocket: Bool { phase == .aiming && !cameraTransitionBusy && record?.plannedPocketLocked == false }
+166:     var needsPocket: Bool { phase == .aiming && record?.current?.plannedPocket == nil }
+167:     var canSubmit: Bool { canAdjust && record?.current?.plannedPocket != nil }
+168:     var paletteKeys: [String] { record?.current?.paletteKeys ?? [] }
+169:     var paletteRoles: [String: BTTeachingBallRole] {
+170:         guard let q = record?.current else { return [:] }
+171:         var result: [String: BTTeachingBallRole] = Dictionary(uniqueKeysWithValues: q.paletteKeys.map { ($0, .upcoming) })
+172:         if q.stage == 1, let first = q.paletteKeys.first { result[first] = .completed }
+173:         result["_\(q.ballNumber)"] = .current
+174:         result[q.secondKey] = .next
+175:         return result
+176:     }
+177:     var feedbackShot: ThreeBallShot? {
+178:         if phase == .result { return record?.latestShot }
+179:         if phase == .aiming, record?.canRetryPreviousStage == true { return record?.firstStageCheckpoint?.shot }
+180:         return nil
+181:     }
+[lines 182-183 = KBall VM after domain-name normalization]
+184:     var selectedTargetKey: String? { record?.current.map { "_\($0.ballNumber)" } }
+185:     var onTableKeys: [String] { [PositionPlayBall.cueKey] + [selectedTargetKey, record?.current?.secondKey, record?.current?.third == nil ? nil : record?.current?.thirdKey].compactMap { $0 } }
+186:     var draggableBalls: [SCNNode] { canAdjust ? geometryReference.draggableNodes : [] }
+[lines 187-188 = KBall VM after domain-name normalization]
+189:     var currentPlayerAim: SCNVector3? { solvedAim ?? record?.current.map { AccuracyTipSelector.referenceDirection($0.board) } }
+190:     private let cameraDecision = TeachingCameraDecisionState()
+191:     var teachingCameraDecision: TeachingCameraDecisionState? { cameraDecision }
+192:     var teachingCameraDecisionInput: TeachingCameraDecisionInput? {
+193:         guard let question = record?.current else { return nil }
+194:         return .init(scene: scene, choices: [question.id.uuidString, String(question.stage),
+195:                                             String(question.plannedPocket ?? -1)])
+196:     }
+197:     var teachingCameraDecisionReady: Bool { record?.current?.plannedPocket != nil && currentPlayerAim != nil }
+198:     var teachingCameraDecisionEnabled: Bool { phase == .aiming && !isReplaying }
+199:     var teachingCameraDecisionResolvedAim: SCNVector3? { currentPlayerAim }
+200:     var input: SeparationInput { record?.draftInput ?? .init() }
+[lines 201-217 = KBall VM after domain-name normalization]
+218:     var canAdjust: Bool { !writes.isWaiting && phase == .aiming && !temporaryTopDownActive && !cameraTransitionBusy }
+219:     var canRetry: Bool { !writes.isWaiting && ((phase == .result && record?.latestShot != nil) || (phase == .aiming && record?.canRetryPreviousStage == true)) && !temporaryTopDownActive && !cameraTransitionBusy }
+220:     var canPlayback: Bool { !writes.isWaiting && (phase == .result || phase == .aiming) && (record?.latestShot != nil || record?.canRetryPreviousStage == true) && !temporaryTopDownActive && !cameraTransitionBusy }
+221:     var shouldFinish: Bool {
+[lines 222-227 = KBall VM after domain-name normalization]
+228:         case .saveFailed: return "重试保存"
+229:         case .result: return record?.canAdvanceStage == true ? "下一杆" : shouldFinish ? "查看总结" : "下一题"
+230:         case .playing: return "击球中"
+[lines 231-261 = KBall VM after domain-name normalization]
+262:         do {
+263:             let fingerprint = try ThreeBallBank.currentFingerprint()
+264:             let result = try repository.recovery(is3D: initialView3D, compatible: { $0.bankFingerprint == fingerprint })
+265:             recoveryIssue = nil; message = nil; record = result.candidate
+[lines 266-269 = KBall VM after domain-name normalization]
+270:             }
+271:             let preferred = (defaults === UserDefaults.standard ? TablePreferencesStore.shared : TablePreferencesStore(defaults: defaults)).beginTraining(.threeBall, source3D: record?.is3D ?? initialView3D)
+272:             if record?.presentation == nil, record != nil {
+[lines 273-274 = KBall VM after domain-name normalization]
+275:             cameraMode = (record?.presentation?.current.is3D ?? preferred) ? .perspective3D : .topDown2D
+276:             if let id = record?.current?.id, record?.presentation?.receipts[id] == nil,
+277:                record?.presentation?.legacyConsumed.contains(id) != true { _ = limiter.reserve(questionID: id, admitted: true) }
+279:             shotPoses = record.map { decodePoses($0.initialPoses) }
+[lines 280-281 = KBall VM after domain-name normalization]
+282:             }
+283:             phase = record == nil ? .settings : (record?.showingResult == true ? .result : .aiming)
+284:             accountForSavedAttempts(); activeSince = Date()
+285:         } catch {
+286:             PracticeRecoveryDiagnostics.record(error, stage: "threeBall.restore")
+287:             recoveryIssue = .readFailed; phase = .settings
+288:         }
+289:     }
+290:     func start(_ configuration: SceneTrainingConfiguration, prepared: ThreeBallQuestionPreparer.Prepared) {
+291:         if let repository, !repository.hasTrainingWriteAccess {
+[lines 292-314 = KBall VM after domain-name normalization]
+315:             if let oldID = record?.current?.id { limiter.release(questionID: oldID) }
+316:             invalidate(); record = next; phase = .aiming; solvedAim = nil; recoveryIssue = nil; message = nil
+317:             shotPoses = nil; shotCamera = nil; activeSince = Date(); settingsReturnPhase = nil
+318:             if builtScene { installQuestion() }
+319:         } catch {
+320:             PracticeRecoveryDiagnostics.record(error, stage: "threeBall.start")
+321:             message = "未能开始练习，请重试。"
+[lines 322-335 = KBall VM after domain-name normalization]
+336:             targetBallNumber: question.ballNumber, targetPosition: .init(question.board.target.x, y, question.board.target.z))
+337:         scene.showBall(key: question.secondKey, scenePosition: .init(question.second.x, y, question.second.z))
+338:         if let third = question.third { scene.showBall(key: question.thirdKey, scenePosition: .init(third.x, y, third.z)) }
+339:         scene.configureBallInstances(["_\(question.ballNumber)", question.secondKey] + (question.third == nil ? [] : [question.thirdKey]))
+340:         scene.railInventory.clear()
+[lines 341-342 = KBall VM after domain-name normalization]
+343:     private func installQuestion() {
+346:         if let repository, !repository.hasTrainingWriteAccess {
+347:             submitWrite { [weak self] in guard let self else { return }; self.installQuestion() }; return
+348:         }
+349:         guard let question = record?.current else { return }
+[lines 350-355 = KBall VM after domain-name normalization]
+356:         _ = save()
+357:         scene.setPracticePocketRoles(current: question.board.pocketIndex, next: question.plannedPocket)
+358:         highlightedQuestionID = question.id
+359:         topDownContentRevision += 1
+[lines 360-364 = KBall VM after domain-name normalization]
+365:         scheduleTeachingQuestionCameraEntry()
+366:         resetTeachingCameraDecision()
+367:         activeSince = Date(); refreshNextQuestion()
+368:         if record?.canAdvanceStage == true { advanceStage() }
+369:     }
+[lines 370-378 = KBall VM after domain-name normalization]
+379:         return AngleSceneCalculator.cutAngle(cueBall: cue, targetBall: target, pocket: pocket)
+380:     }
+381:     var latestScoreTitle: String {
+382:         record?.latestShot != nil && record?.showingResult == false && !isBusy ? "上杆得分" : "本杆得分"
+383:     }
+[lines 384-411 = KBall VM after domain-name normalization]
+412:             let worker = Task.detached(priority: .userInitiated) {
+413:                 let prediction = try ThreeBallQuestionPreparer.solve(question: question, input: SeparationInput(), surfaceY: surface, profile: profile)
+415:                 return try SeparationTrajectory.extract(prediction)
+[lines 416-423 = KBall VM after domain-name normalization]
+424:                 self.referenceNodes.forEach {
+425:                     $0.name = "threeBall.reference"
+[lines 427-437 = KBall VM after domain-name normalization]
+438:                 if let feedback = TrainingPracticeNotice.recoverable(error, reference: true) {
+440:                     if case SeparationQuestionGenerator.Failure.noDirectRoute = error,
+441:                        self.record?.canRetryPreviousStage == true,
+442:                        self.record?.firstStageScore == 0 {
+443:                         self.notice = .init(text: TrainingPracticeNotice.cannotPot)
+444:                     } else { self.notice = feedback }
+445:                 } else {
+446:                     PracticeRecoveryDiagnostics.record(error, stage: "threeBall.reference")
+447:                     self.message = "参考轨迹暂时无法生成，可重试或继续练习。"
+448:                 }
+[lines 449-468 = KBall VM after domain-name normalization]
+469:             placement: .table, into: &actualNodes)
+470:         actualNodes.forEach { $0.name = "threeBall.actual" }
+471:         guard showsObjectRoute else { return }
+[lines 472-474 = KBall VM after domain-name normalization]
+475:             placement: .table, into: &objectNodes)
+476:         objectNodes.forEach { $0.name = "threeBall.objectActual" }
+477:     }
+[lines 478-479 = KBall VM after domain-name normalization]
+480:         let y = scene.surfaceY + BallPhysics.radius
+481:         geometryReference.update(identity: "\(question.id):\(question.stage)",
+482:             cue: .init(question.board.cue.x, y, question.board.cue.z),
+[lines 483-491 = KBall VM after domain-name normalization]
+492:     func strike() {
+493:         guard canAdjust, let question = record?.current else { return }
+494:         guard question.plannedPocket != nil else { pocketRequestID = UUID(); return }
+495:         guard permitted() else { return }
+496:         pocketRequestID = nil
+497:         pendingPremium = limiter.isPremium
+[lines 498-505 = KBall VM after domain-name normalization]
+506:             let worker = Task.detached(priority: .userInitiated) { () throws -> (ThreeBallShot, ShotCameraTransitionPlan?) in
+507:                 let prediction = try ThreeBallQuestionPreparer.solve(question: question, input: frozen,
+508:                     surfaceY: surface, profile: AccuracyTipSelector.renderedProfile())
+[lines 509-524 = KBall VM after domain-name normalization]
+525:                 if let feedback = TrainingPracticeNotice.recoverable(error) { notice = feedback }
+526:                 else {
+527:                     PracticeRecoveryDiagnostics.record(error, stage: "threeBall.strike")
+528:                     message = "本杆未能完成，请重试。"
+529:                 }
+530:                 redrawCue()
+[lines 531-559 = KBall VM after domain-name normalization]
+560:         if pendingShot.isTrajectoryOnly {
+561:             beginTeachingRollingCamera(aim: pendingShot.direction.vector, replaying: false, automaticPlan: cameraPlan, waitsForSettlement: true)
+562:             let settlement = scene.cameraRig?.takeOrdinaryShotCameraSettlement()
+563:             defer { scene.cameraRig?.completeOrdinaryShotCameraSettlement(settlement) }
+564:             scene.hideCueStick(); drawActual(); phase = .result; activeSince = Date()
+565:             refreshObservationCameraContext()
+566:             if record?.canAdvanceStage == true { advanceStage() }
+567:             return
+[lines 568-582 = KBall VM after domain-name normalization]
+583:         if isReplaying { seatBalls() }
+584:         solvedAim = shot.direction.vector
+585:         if isReplaying {
+[lines 586-595 = KBall VM after domain-name normalization]
+596:             var terminal = shotPoses ?? [:]
+597:             for (key, name) in playbackNodes.compactMap({ node, name in node.map { ($0.name ?? "", name) } }) {
+598:                 let node = SCNNode()
+[lines 599-620 = KBall VM after domain-name normalization]
+621:             self.beginTeachingRollingCamera(aim: shot.direction.vector, replaying: self.isReplaying,
+622:                                              automaticPlan: automaticPlan,
+623:                                              waitsForSettlement: automaticPlan.map { $0.time >= shot.duration } == true)
+624:             var actions: [(SCNNode, SCNAction)] = []
+625:             for (node, name) in self.playbackNodes {
+626:                 if let node, let action = playback.action(for: node, ballName: name, removeOnPocket: false,
+[lines 627-631 = KBall VM after domain-name normalization]
+632:             for (node, action) in actions {
+633:                 node.runAction(action, forKey: "threeBall.play") { [weak self] in
+634:                     Task { @MainActor in
+[lines 635-643 = KBall VM after domain-name normalization]
+644:     private func completedPlayback(_ token: UUID) {
+645:         if let repository, !repository.hasTrainingWriteAccess {
+646:             submitWrite { [weak self] in guard let self else { return }; self.completedPlayback(token) }; return
+647:         }
+648:         guard token == generation else { return }
+649:         if isReplaying { stopPlayback(); return }
+650:         let settlement = scene.cameraRig?.takeOrdinaryShotCameraSettlement()
+651:         defer { scene.cameraRig?.completeOrdinaryShotCameraSettlement(settlement) }
+652:         scene.railInventory.finishPlayback()
+653:         scene.hideCueStick(); phase = .result; activeSince = Date(); refreshObservationCameraContext()
+654:         record?.finalPoses = encodePoses(scene.captureBallPoses())
+655:         if save(), record?.canAdvanceStage == true { advanceStage() }
+656:     }
+657:     func retry() {
+658:         if let repository, !repository.hasTrainingWriteAccess {
+659:             submitWrite { [weak self] in guard let self else { return }; self.retry() }; return
+660:         }
+661:         guard canRetry, permitted(), var next = record, let repository else { return }
+662:         checkpointTime(); next.activeSeconds = record?.activeSeconds ?? next.activeSeconds
+663:         next.retryLastStroke()
+664:         guard let shot = next.latestShot else { return }
+665:         do { try repository.save(next) }
+666:         catch { message = "未能恢复本杆，请重试。"; return }
+667:         invalidate(); clearReference(); record = next; pocketRequestID = nil
+668:         shotPoses = decodePoses(next.initialPoses); shotCamera = nil
+669:         solvedAim = shot.direction.vector; phase = .aiming
+670:         installQuestion()
+671:         if let saved = record?.shotBookmark, let cue = scene.cueBallNode?.position {
+672:             scene.cameraRig?.restoreTrainingBookmark(saved, cue: cue, aim: shot.direction.vector)
+[lines 673-674 = KBall VM after domain-name normalization]
+675:     }
+676:     func replayLastShot() {
+677:         if let repository, !repository.hasTrainingWriteAccess {
+678:             submitWrite { [weak self] in guard let self else { return }; self.replayLastShot() }; return
+679:         }
+680:         guard canPlayback, save(), var replayRecord = record else { return }
+681:         let state = (phase, scene.allBallNodes.mapValues(BallDisplay.init), scene.railInventory.snapshot())
+682:         invalidate(); replayReturn = state; replayCamera.begin(in: scene)
+683:         if replayRecord.canRetryPreviousStage {
+684:             clearReference()
+685:             replayStageReturn = (replayRecord, shotPoses, shotCamera, solvedAim)
+686:             replayRecord.retryLastStroke(); record = replayRecord
+687:             shotPoses = decodePoses(replayRecord.initialPoses); shotCamera = nil
+688:             seatBalls()
+689:             scene.setPracticePocketRoles(current: selectedPocketIndex, next: replayRecord.current?.plannedPocket)
+690:         }
+691:         guard let shot = replayRecord.latestShot else { return }
+692:         isReplaying = true
+693:         drawActual(); play(shot)
+694:     }
+695:     func stopPlayback() {
+696:         guard isReplaying else { return }
+697:         invalidate()
+698:         if phase == .aiming { drawActual(showsObjectRoute: false, presentation: .historical); redrawCue() }
+[lines 699-700 = KBall VM after domain-name normalization]
+701:         guard let state = replayReturn else { return }
+702:         if let stage = replayStageReturn {
+703:             clearReference()
+704:             record = stage.0; shotPoses = stage.1; shotCamera = stage.2; replayStageReturn = nil
+705:             seatBalls()
+706:             solvedAim = stage.3
+707:             scene.setPracticePocketRoles(current: selectedPocketIndex, next: record?.current?.plannedPocket)
+708:         }
+709:         for (key, display) in state.1 { display.restore(scene.allBallNodes[key]) }
+710:         replayCamera.finish(in: scene); phase = state.0; activeSince = Date(); record?.showingResult = state.0 == .result
+[lines 711-752 = KBall VM after domain-name normalization]
+753:                 }
+754:                 guard prepared.fingerprint == self.record?.bankFingerprint,
+755:                       !excluded.contains(prepared.question.contentID) else {
+[lines 756-764 = KBall VM after domain-name normalization]
+765:     }
+766:     private func advanceStage() {
+767:         if let repository, !repository.hasTrainingWriteAccess {
+768:             submitWrite { [weak self] in guard let self else { return }; self.advanceStage() }; return
+769:         }
+770:         checkpointTime()
+771:         guard var next = record, let repository else { return }
+772:         do {
+773:             try next.advanceStage()
+774:             try repository.save(next)
+775:             invalidate(); clearReference(); record = next
+776:             shotPoses = decodePoses(next.initialPoses); shotCamera = nil; solvedAim = nil; highlightedQuestionID = nil
+777:             installQuestion()
+778:         } catch {
+779:             PracticeRecoveryDiagnostics.record(error, stage: "threeBall.saveAction")
+780:             message = "操作尚未保存，请重试。"
+781:         }
+782:     }
+783:     func next() {
+784:         guard !writes.isWaiting else { return }
+785:         guard phase == .result else { return }
+786:         if record?.canAdvanceStage == true { advanceStage(); return }
+787:         limiter.refreshDay()
+[lines 788-818 = KBall VM after domain-name normalization]
+819:     private func handleNextFailure(_ error: Error) {
+820:         PracticeRecoveryDiagnostics.record(error, stage: "threeBall.next")
+821:         if let failure = error as? SeparationQuestionGenerator.Failure, case .incompatible = failure {
+[lines 822-836 = KBall VM after domain-name normalization]
+837:         guard var next = record, let repository else { return }
+838:         guard prepared.fingerprint == next.bankFingerprint,
+839:               !next.seenContentIDs.contains(prepared.question.contentID) else {
+[lines 840-853 = KBall VM after domain-name normalization]
+854:         } else { next.questions.append(prepared.question); next.cursor += 1 }
+855:         next.resetInput(); next.firstStageScore = nil; next.firstStageCheckpoint = nil; next.seenContentIDs.insert(prepared.question.contentID)
+856:         next.draftInput = .init()
+[lines 857-866 = KBall VM after domain-name normalization]
+867:         discardNextQuestion()
+868:         record = next; shotPoses = nil; shotCamera = nil; solvedAim = nil; installQuestion()
+869:     }
+[lines 870-879 = KBall VM after domain-name normalization]
+880:         do { try repository?.save(next); record = next; if let id = next.current?.id { limiter.release(questionID: id) }; invalidate(); phase = .summary; activeSince = nil }
+881:         catch {
+882:             PracticeRecoveryDiagnostics.record(error, stage: "threeBall.finish")
+883:             message = "练习尚未保存，请重试。"
+884:         }
+885:     }
+[lines 886-920 = KBall VM after domain-name normalization]
+921:         }
+922:         for (node, name) in playbackNodes {
+923:             if let position = shot.finalPositions[name] { node?.position = position.value }
+[lines 924-930 = KBall VM after domain-name normalization]
+931:         if let recorder = shot.prediction().recorder, let railShot = scene.railInventory.beginShot(recorder: recorder) {
+932:             for (node, name) in playbackNodes {
+933:                 if let node, shot.pocketedBalls.contains(name) {
+[lines 934-952 = KBall VM after domain-name normalization]
+953:     @discardableResult private func save(blocksInteraction: Bool = true) -> Bool {
+955:         guard !(phase == .settings && recoveryIssue != nil && settingsReturnPhase == nil) else { return false }
+[lines 956-972 = KBall VM after domain-name normalization]
+973:         do { try repository.save(record); return true }
+974:         catch {
+975:             PracticeRecoveryDiagnostics.record(error, stage: "threeBall.save")
+976:             message = "练习尚未保存，请重试。"; return false
+977:         }
+978:     }
+[lines 979-1017 = KBall VM after domain-name normalization]
+1018:         next.updatedAt = Date()
+1019:         do { try repository?.save(next) } catch {
+1020:             PracticeRecoveryDiagnostics.record(error, stage: "threeBall.switchView")
+1021:             message = "视图选择尚未保存，请重试。"; return false
+1022:         }
+1023:         record = next
+[lines 1024-1033 = KBall VM after domain-name normalization]
+1034:         questionCameraEntry.cancel()
+1035:         cameraDecision.cancel()
+1036:         pendingShotCameraPlan = nil
+[lines 1037-1038 = KBall VM after domain-name normalization]
+1039:         else { writes.cancelCheckpoints() }
+1040:         notice = nil
+[lines 1041-1042 = KBall VM after domain-name normalization]
+1044:         if let state = replayReturn { scene.railInventory.restore(state.2) }
+[lines 1046-1049 = KBall VM after domain-name normalization]
+1050:         defer { SCNTransaction.commit() }
+1051:         for (node, _) in playbackNodes { node?.removeAllActions() }
+1052:         if preservingCue { scene.cueStick?.cancelAnimations() }
+[lines 1053-1076 = KBall VM after domain-name normalization]
+1077:         scene.isPaused = false
+1078:         if phase == .result, record?.canAdvanceStage == true { advanceStage(); return }
+1079:         prepareReference()
+[lines 1080-1093 = KBall VM after domain-name normalization]
+1094:         upgradeIntent = nil; shotPoses = nil; shotCamera = nil; solvedAim = nil
+1095:         targetNodes.forEach { $0.removeFromParentNode() }; targetNodes = []; clearActual()
+1096:         scene.hideAllVisualization()
+1097:         message = "账号已切换，请重新开始练习。"
+1098:     }
+1099:     func selectPocket(at index: Int) {
+1100:         if let repository, !repository.hasTrainingWriteAccess {
+1101:             submitWrite { [weak self] in guard let self else { return }; self.selectPocket(at: index) }; return
+1102:         }
+1103:         guard canSelectPocket, (0..<6).contains(index), var next = record else { return }
+1104:         next.selectPocket(index)
+1105:         do {
+1106:             try repository?.save(next); record = next
+1107:             pocketRequestID = nil
+1108:             scene.setPracticePocketRoles(current: selectedPocketIndex, next: index)
+1109:             scene.confirmRolePocketSelection(at: index)
+1110:             topDownContentRevision += 1
+1111:             commitTeachingCameraDecision()
+1112:         } catch {
+1113:             PracticeRecoveryDiagnostics.record(error, stage: "threeBall.saveAction")
+1114:             message = "操作尚未保存，请重试。"
+1115:         }
+1116:     }
+1117:     func selectTarget(key: String) {}
+[lines 1118-1125 = KBall VM after domain-name normalization]
+1126: }

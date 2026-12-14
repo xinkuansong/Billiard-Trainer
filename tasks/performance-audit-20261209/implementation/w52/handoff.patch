@@ -1,0 +1,150 @@
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -3512,7 +3512,39 @@
+     private let fallback: @MainActor @Sendable () -> Void
+     init(_ fallback: @escaping @MainActor @Sendable () -> Void) { self.fallback = fallback }
+     var current: Bool { lock.withLock { valid } }
+-    func retire() { lock.withLock { valid = false } }
++    private var updates = 0
++    private var generation: UInt64 = 0
++    private var waking: UInt64?
++    private var pending: (@Sendable () -> Void)?
++    func startUpdate() { lock.withLock { updates += 1 } }
++    var revision: UInt64 { lock.withLock { generation } }
++    func finishUpdate() {
++        change { updates -= 1; generation &+= 1; waking = nil }
++    }
++    func markWake(_ id: UInt64) {
++        lock.withLock { if valid && generation == id { waking = id } }
++    }
++    func gpuFinished(_ id: UInt64) {
++        change { if waking == id { waking = nil } }
++    }
++    func retire() { change { valid = false; waking = nil } }
++    private func change(_ edit: () -> Void) {
++        let resume: (@Sendable () -> Void)? = lock.withLock {
++            edit()
++            guard !valid || (updates == 0 && waking == nil) else { return nil }
++            defer { pending = nil }
++            return pending
++        }
++        resume?()
++    }
++    func parkIfNeeded(_ resume: @escaping @Sendable () -> Void) -> Bool {
++        lock.withLock {
++            guard valid && (updates > 0 || waking != nil) else { return false }
++            precondition(pending == nil)
++            pending = resume
++            return true
++        }
++    }
+     func fail() {
+         DispatchQueue.main.async { [weak self] in
+             guard let self, self.current else { return }
+@@ -3760,14 +3792,19 @@
+         updateDrawableSize()
+         onLayout?()
+     }
++    func beginLiveCameraUpdate() -> (() -> Void)? {
++        guard let token else { return nil }
++        token.startUpdate()
++        return { token.finishUpdate() }
++    }
+     func requestFirstAimFrame(_ table:AngleTrainingScene) {
+         guard isPlaying, sinceWake==0, serial>0, window != nil, !isHidden,
+               scene === table, pointOfView === table.cameraNode,
+               table.currentCameraMode == .perspective3D, table.cameraRig?.temporaryTopDownActive == false
+               else {return}
+-        requestTableDraw()
+-    }
+-    func requestTableDraw() {
++        requestTableDraw(firstAim: table.cameraRig?.playerView == .firstPerson)
++    }
++    func requestTableDraw(firstAim: Bool = false) {
+         guard window != nil, bounds.width>0, bounds.height>0, scene != nil, pointOfView != nil else {return}
+         updateDrawableSize()
+         if isPlaying { idleSignal?.willSubmitActiveFrame() }
+@@ -3776,7 +3813,7 @@
+         if token == nil {
+             token = TableDrawToken { [weak self] in self?.onDrawFailure?() }
+         }
+-        if let token { core.issue(metal, token: token) }
++        if let token { core.issue(metal, token: token, wake: firstAim ? token.revision : nil) }
+         if isPlaying, sinceWake == 1 { retireIdleObservers() }
+     }
+     func projectPoint(_ point:SCNVector3)->SCNVector3 {
+@@ -3812,9 +3849,37 @@
+         renderer=SCNRenderer(device:d,options:nil)
+         self.commands=commands
+     }
+-    func issue(_ layer: CAMetalLayer, token: TableDrawToken) {
++    // Only the serial queue reads requests. Hold at most one drawable before
++    // encoding. The main thread never waits for the queue or renderer.
++    private struct Request {
++        let layer: CAMetalLayer
++        let token: TableDrawToken
++        let wake: UInt64?
++    }
++    private var requests: [Request] = []
++    private var acquired: CAMetalDrawable?
++    func issue(_ layer: CAMetalLayer, token: TableDrawToken, wake: UInt64?) {
+         queue.async { [self] in
+-            autoreleasepool { draw(layer, token: token) }
++            requests.append(Request(layer: layer, token: token, wake: wake))
++            if requests.count == 1 { drain() }
++        }
++    }
++    private func drain() {
++        while let request = requests.first {
++            let done = autoreleasepool { () -> Bool in
++                let token = request.token
++                guard token.current else { return true }
++                guard let d = acquired ?? request.layer.nextDrawable() else { token.fail(); return true }
++                acquired = d
++                if token.parkIfNeeded({ [weak self] in
++                    self?.queue.async { [weak self] in self?.drain() }
++                }) { return false }
++                draw(d, token: token, wake: request.wake)
++                return true
++            }
++            if !done { return }
++            acquired = nil
++            requests.removeFirst()
+         }
+     }
+     private func attachments(_ dest:MTLTexture)->(MTLTexture,MTLTexture)? {
+@@ -3830,9 +3895,7 @@
+         targets=(color,depth)
+         return targets
+     }
+-    private func draw(_ layer: CAMetalLayer, token: TableDrawToken) {
+-        guard token.current else { return }
+-        guard let d = layer.nextDrawable() else { token.fail(); return }
++    private func draw(_ d: CAMetalDrawable, token: TableDrawToken, wake: UInt64?) {
+         guard token.current else { return }
+         guard let (ms, depth) = attachments(d.texture),
+               let cmd = commands.makeCommandBuffer() else { token.fail(); return }
+@@ -3852,6 +3915,10 @@
+         let start=CACurrentMediaTime()
+         renderer.render(atTime:start,viewport:CGRect(x:0,y:0,width:ms.width,height:ms.height),commandBuffer:cmd,passDescriptor:pass)
+         guard token.current else { return }
++        if let wake {
++            token.markWake(wake)
++            cmd.addCompletedHandler { _ in token.gpuFinished(wake) }
++        }
+         cmd.addCompletedHandler { command in
+             if command.status == .error { token.fail() }
+         }
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -2109,7 +2109,10 @@
+         }
+         let direct = scene.closeupViewport?.activeDirectTable
+         direct?.prepareFirstAimFrame(scene)
++        let finish = rig.playerView == .firstPerson && isAimTableDragging && aimMode == .free
++            ? direct?.beginLiveCameraUpdate() : nil
+         nudgeFreeAim(byDegrees: delta, tableAimCamera: rig)
++        finish?()
+         direct?.requestFirstAimFrame(scene)
+     }
+ 

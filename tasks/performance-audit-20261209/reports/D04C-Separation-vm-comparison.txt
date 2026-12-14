@@ -1,0 +1,316 @@
+Comparison base: TwoBallPracticeViewModel.swift; shared normalized blocks verified through this base.
+1: import SwiftUI
+2: import SceneKit
+3: import SwiftData
+6: enum SeparationRouteStyle {
+7:     static let target = UIColor.systemOrange
+8:     static let actual = UIColor.white
+9:     static let reference = TrajectoryStyle.TrainingAssist.routeReference
+10:     static let legendDash = [CGFloat(TrajectoryStyle.mainDash * 200), CGFloat(TrajectoryStyle.mainGap * 200)]
+11: }
+[lines 13-45 = TwoBall VM after domain-name normalization]
+46:     @Published private(set) var showsReference: Bool
+47:     private let defaults: UserDefaults
+[lines 48-54 = TwoBall VM after domain-name normalization]
+55:     private var referencePreferenceKey: String { "separationPractice.project.keepsReferenceAfterSubmission" }
+56:     var shouldShowReference: Bool { record?.current != nil && record?.currentAttempt == nil }
+57:     func setShowsReference(_ enabled: Bool) {
+[lines 58-61 = TwoBall VM after domain-name normalization]
+62:     }
+63:     typealias QuestionPreparer = @Sendable (SceneTrainingConfiguration, Set<String>) throws -> SeparationQuestionGenerator.Prepared
+64:     private let prepareQuestion: QuestionPreparer
+[lines 65-69 = TwoBall VM after domain-name normalization]
+70:         let key: NextQuestionKey
+71:         let task: Task<SeparationQuestionGenerator.Prepared, Error>
+72:         var prepared: SeparationQuestionGenerator.Prepared?
+73:         init(key: NextQuestionKey, task: Task<SeparationQuestionGenerator.Prepared, Error>) {
+74:             self.key = key; self.task = task
+[lines 75-119 = TwoBall VM after domain-name normalization]
+120:             "demoShowing": demonstrationInput != nil,
+121:             "view": is3D ? "3D" : "2D", "session": record?.id.uuidString ?? "", "phase": String(describing: phase), "question": record?.current?.id.uuidString ?? "",
+122:             "input": [input.spinX, input.spinY, input.velocity], "attempts": record?.attempts.count ?? 0,
+123:             "inputAccessible": scene.cueAccessSnapshot?.isAvailable(spinX: Double(input.spinX), spinY: Double(input.spinY)) ?? false,
+[lines 124-125 = TwoBall VM after domain-name normalization]
+126:             "cuePosition": scene.cueBallNode.map { [$0.position.x, $0.position.y, $0.position.z] } ?? [],
+127:             "targetPosition": targetNode.map { [$0.position.x, $0.position.y, $0.position.z] } ?? [],
+[lines 128-166 = TwoBall VM after domain-name normalization]
+167:     }
+168:     private var replayReturn: (Phase, BallDisplay, BallDisplay, PocketRailSnapshot)?
+169:     init(is3D: Bool, limiter: AngleUsageLimiter = .separationTraining, defaults: UserDefaults = .standard,
+170:          prepareQuestion: @escaping QuestionPreparer = { configuration, excluding in
+171:              try SeparationQuestionGenerator.prepare(configuration, excluding: excluding)
+172:          }) {
+[lines 173-175 = TwoBall VM after domain-name normalization]
+176:         showsReference = defaults.object(forKey: "separationPractice.project.keepsReferenceAfterSubmission") as? Bool ?? defaults.object(forKey: "separationPractice.\(is3D ? "3D" : "2D").keepsReferenceAfterSubmission") as? Bool ?? SceneTrainingSettingsDefaults.showsReference
+177:         cameraMode = is3D ? .perspective3D : .topDown2D
+[lines 178-183 = TwoBall VM after domain-name normalization]
+184:     var route: String { is3D ? "separationPractice3D" : "separationPractice2D" }
+185:     var title: String { TrainingProject.separation.title }
+186:     var preferencePage: TablePreferencePage { is3D ? .separationPractice3D : .separationPractice2D }
+187:     var targetNode: SCNNode? { scene.targetBallNodes.first }
+188:     var selectedPocketIndex: Int { record?.current?.board.pocketIndex ?? 0 }
+189:     var selectedTargetKey: String? { record?.current.map { "_\($0.ballNumber)" } }
+190:     var onTableKeys: [String] { [PositionPlayBall.cueKey] + [selectedTargetKey].compactMap { $0 } }
+191:     var draggableBalls: [SCNNode] { canAdjust ? geometryReference.draggableNodes : [] }
+[lines 192-217 = TwoBall VM after domain-name normalization]
+218:     var shouldFinish: Bool {
+219:         record.map { $0.status != .active || (!$0.configuration.freePractice && $0.attempts.count >= 15) } == true
+220:             || limiter.isLimitReached
+[lines 221-224 = TwoBall VM after domain-name normalization]
+225:         case .saveFailed: return "重试保存"
+226:         case .result: return shouldFinish ? "查看总结" : "下一题"
+227:         case .playing: return "击球中"
+228:         default: return playsStroke ? "击球" : "提交"
+229:         }
+230:     }
+231:     var outcomeText: String { record?.latestShot?.resultText ?? "" }
+232:     private func permitted(newQuestion: Bool = false) -> Bool {
+[lines 233-258 = TwoBall VM after domain-name normalization]
+259:         do {
+260:             let fingerprint = try TrainingBankStore.load().sourceFingerprint
+261:             let result = try repository.recovery(is3D: initialView3D, compatible: {
+262:                 $0.bankFingerprint == fingerprint && $0.current != nil
+263:             })
+264:             recoveryIssue = nil; message = nil
+265:             record = result.candidate
+266:             if record == nil, let rejected = result.rejectedCandidate {
+267:                 record = rejected; recoveryIssue = .cannotContinue; phase = .settings
+268:                 cameraMode = (rejected.presentation?.current.is3D ?? rejected.is3D) ? .perspective3D : .topDown2D
+269:                 return
+[lines 270-271 = TwoBall VM after domain-name normalization]
+272:             if record?.presentation == nil, record != nil {
+273:                 record?.presentation = .init(is3D: record?.is3D ?? preferred, legacyConsumed: Set(record?.attempts.map(\.questionID) ?? []))
+274:             }
+[lines 275-276 = TwoBall VM after domain-name normalization]
+277:                record?.presentation?.legacyConsumed.contains(id) != true { _ = limiter.reserve(questionID: id, admitted: true) }
+278:             shotPoses = record.map { decodePoses($0.initialPoses) }
+279:             if let record, !record.isCompatible || record.bankFingerprint != fingerprint {
+280:                 throw SeparationQuestionGenerator.Failure.incompatible
+281:             }
+282:             phase = record == nil ? .settings : (record?.showingResult == true ? .result : .aiming)
+[lines 283-287 = TwoBall VM after domain-name normalization]
+288:     }
+289:     func start(_ configuration: SceneTrainingConfiguration, prepared: SeparationQuestionGenerator.Prepared) {
+290:         if let repository, !repository.hasTrainingWriteAccess {
+[lines 291-300 = TwoBall VM after domain-name normalization]
+301:             let next = SeparationPracticeRecord(ownerKey: repository.ownerKey, is3D: is3D,
+302:                 configuration: configuration, prepared: prepared)
+303:             guard let id = next.current?.id, limiter.reserve(questionID: id, replacing: record?.current?.id) else {
+[lines 304-313 = TwoBall VM after domain-name normalization]
+314:             if let oldID = record?.current?.id { limiter.release(questionID: oldID) }
+315:             invalidate(); record = next; phase = .aiming; solvedAim = nil; recoveryIssue = nil; message = nil
+[lines 316-334 = TwoBall VM after domain-name normalization]
+335:             targetBallNumber: question.ballNumber, targetPosition: .init(question.board.target.x, y, question.board.target.z))
+336:         scene.railInventory.clear()
+[lines 337-346 = TwoBall VM after domain-name normalization]
+347:         _ = save()
+348:         for (index, node) in markers.enumerated() {
+349:             scene.setPocketHighlight(node, style: index == question.board.pocketIndex ? .selected : .viable, confirmsSelection: false)
+350:         }
+351:         if highlightedQuestionID != question.id {
+352:             highlightedQuestionID = question.id
+353:             scene.confirmPocketSelection(at: question.board.pocketIndex)
+354:         }
+355:         topDownContentRevision += 1
+[lines 356-360 = TwoBall VM after domain-name normalization]
+361:         scheduleTeachingQuestionCameraEntry()
+362:         refreshNextQuestion()
+363:     }
+[lines 364-393 = TwoBall VM after domain-name normalization]
+394:         targetNodes.forEach { $0.removeFromParentNode() }; targetNodes = []
+395:         scene.addDashedPolyline(points(record?.current?.target ?? []), color: SeparationRouteStyle.target,
+[lines 396-411 = TwoBall VM after domain-name normalization]
+412:             let worker = Task.detached(priority: .userInitiated) {
+413:                 let prediction = try SeparationQuestionGenerator.solve(board: question.board,
+414:                     input: SeparationInput(), surfaceY: surface, profile: profile)
+[lines 415-440 = TwoBall VM after domain-name normalization]
+441:                 } else {
+442:                     PracticeRecoveryDiagnostics.record(error,stage:"separation.reference"); self.message = "参考轨迹暂时无法生成，请重试。"
+443:                 }
+[lines 444-474 = TwoBall VM after domain-name normalization]
+475:         let y = scene.surfaceY + BallPhysics.radius
+476:         geometryReference.update(identity: "\(question.id)",
+477:             cue: .init(question.board.cue.x, y, question.board.cue.z),
+[lines 478-487 = TwoBall VM after domain-name normalization]
+488:         guard canAdjust, permitted(), let question = record?.current else { return }
+489:         pendingPremium = limiter.isPremium
+[lines 490-496 = TwoBall VM after domain-name normalization]
+497:         #endif
+498:         phase = .preparing; message = nil
+499:         work = Task {
+500:             let worker = Task.detached(priority: .userInitiated) { () throws -> (SeparationShot, ShotCameraTransitionPlan?) in
+501:                 let prediction = try SeparationQuestionGenerator.solve(board: question.board, input: frozen,
+502:                     surfaceY: surface, profile: AccuracyTipSelector.renderedProfile())
+[lines 503-509 = TwoBall VM after domain-name normalization]
+510:                 submission.playsStroke = animate
+511:                 submission.presentation = .init(view: .init(is3D: is3D),
+512:                     observed: record?.presentation?.observed[question.id] ?? [], premium: pendingPremium)
+[lines 513-516 = TwoBall VM after domain-name normalization]
+517:                 guard token == generation, !Task.isCancelled else { return }
+518:                 phase = .aiming
+519:                 if let feedback = TrainingPracticeNotice.recoverable(error) { notice = feedback }
+520:                 else {
+521:                     PracticeRecoveryDiagnostics.record(error,stage:"separation.strike")
+522:                     if let failure=error as? SeparationQuestionGenerator.Failure,case .incompatible=failure {
+523:                         recoveryIssue = .cannotContinue;settingsReturnPhase = .aiming;phase = .settings;message=nil
+524:                     } else { message="本次击球未能完成，请重试。" }
+525:                 }
+[lines 526-536 = TwoBall VM after domain-name normalization]
+537:         next.presentation?.accept(questionID: pendingShot.questionID, at: pendingShot.submittedAt, premium: pendingPremium)
+538:         next.accept(pendingShot); next.showingResult = pendingShot.isTrajectoryOnly
+539:         next.finalPoses = [:]
+[lines 540-547 = TwoBall VM after domain-name normalization]
+548:         catch LocalSeparationPracticeRepository.Failure.oversizedRecord {
+549:             self.pendingShot = nil; pendingShotCameraPlan = nil; phase = .aiming
+550:             message = "本题的轨迹记录过大，请调整打点或力度后重试；尚未扣除题数。"; return
+[lines 551-557 = TwoBall VM after domain-name normalization]
+558:             scene.cameraRig?.finishOrdinaryShotCamera()
+559:             scene.hideCueStick(); drawActual(); phase = .result
+560:             refreshObservationCameraContext()
+[lines 561-576 = TwoBall VM after domain-name normalization]
+577:     private func play(_ shot: SeparationShot, automaticPlan: ShotCameraTransitionPlan? = nil) {
+578:         phase = .playing
+[lines 579-596 = TwoBall VM after domain-name normalization]
+597:             var terminal = shotPoses ?? [:]
+598:             for (key, name) in [(PositionPlayBall.cueKey, ShotInput.cueBallName), (selectedTargetKey ?? "", ShotInput.targetBallName)] {
+599:                 let node = SCNNode()
+[lines 600-623 = TwoBall VM after domain-name normalization]
+624:             var actions: [(SCNNode, SCNAction)] = []
+625:             for (node, name) in [(self.scene.cueBallNode, ShotInput.cueBallName), (self.targetNode, ShotInput.targetBallName)] {
+626:                 if let node, let action = playback.action(for: node, ballName: name, removeOnPocket: false,
+627:                                                           maxSimTime: playback.duration,
+628:                                                           onSimulationTimeApplied: self.scene.cameraRig?.ordinaryShotCameraTimeObserver(ballName: name)) { actions.append((node, action)) }
+629:             }
+[lines 630-647 = TwoBall VM after domain-name normalization]
+648:         scene.railInventory.finishPlayback()
+649:         scene.hideCueStick(); phase = .result; refreshObservationCameraContext()
+650:         record?.finalPoses = encodePoses(scene.captureBallPoses())
+[lines 651-653 = TwoBall VM after domain-name normalization]
+654:         guard canRetry, permitted(), let shot = record?.latestShot else { return }
+655:         invalidate(); record?.draftInput = shot.input; record?.showingResult = false
+656:         solvedAim = shot.direction.vector; phase = .aiming
+[lines 657-661 = TwoBall VM after domain-name normalization]
+662:         redrawCue(); geometryReference.restore(); _ = save()
+663:         scene.remindTargetPocket(at: selectedPocketIndex)
+664:     }
+665:     private func beginReplay() -> Bool {
+666:         guard canPlayback, let cue = scene.cueBallNode, let target = targetNode else { return false }
+667:         let state = (phase, BallDisplay(cue), BallDisplay(target), scene.railInventory.snapshot())
+668:         invalidate(); replayReturn = state; replayCamera.begin(in: scene); isReplaying = true
+[lines 669-676 = TwoBall VM after domain-name normalization]
+677:     var canReplayReference: Bool {
+678:         phase == .result && canPlayback && record?.demonstrationUnlocked == true
+679:     }
+[lines 680-693 = TwoBall VM after domain-name normalization]
+694:                 stopPlayback()
+695:                 PracticeRecoveryDiagnostics.record(error,stage:"separation.demonstration"); message = "示范暂时无法完成，请重试。"
+696:             }
+[lines 697-706 = TwoBall VM after domain-name normalization]
+707:         guard let state = replayReturn else { return }
+708:         state.1.restore(scene.cueBallNode); state.2.restore(targetNode)
+709:         replayCamera.finish(in: scene); phase = state.0; record?.showingResult = state.0 == .result
+710:         replayReturn = nil; isReplaying = false
+[lines 711-720 = TwoBall VM after domain-name normalization]
+722:         guard record.configuration.freePractice || (record.questionNumber < 15 && record.attempts.count < 15) else { return false }
+723:         if !limiter.isPremium {
+724:             guard !record.configuration.freePractice else { return false }
+725:             return limiter.remainingToday > (record.currentAttempt == nil ? 1 : 0)
+726:         }
+[lines 727-739 = TwoBall VM after domain-name normalization]
+740:         discardNextQuestion()
+741:         let configuration = record.configuration, excluded = Set(record.questions.map { $0.board.id })
+742:         let prepare = prepareQuestion
+[lines 743-751 = TwoBall VM after domain-name normalization]
+752:                 }
+753:                 guard prepared.fingerprint == self.record?.bankFingerprint,
+754:                       !excluded.contains(prepared.question.board.id) else {
+755:                     self.discardNextQuestion(); return
+[lines 756-763 = TwoBall VM after domain-name normalization]
+764:     }
+765:     func next() {
+766:         guard !writes.isWaiting else { return }
+767:         guard phase == .result else { return }
+768:         limiter.refreshDay()
+[lines 769-771 = TwoBall VM after domain-name normalization]
+772:         guard let request = nextQuestionRequest else { return }
+773:         invalidate(); let token = generation; phase = .preparing; message = nil
+[lines 774-776 = TwoBall VM after domain-name normalization]
+777:                 do { try self.installNextQuestion(prepared, request: request, token: token) }
+778:                 catch { self.handleNextFailure(error) }
+779:             }
+[lines 780-789 = TwoBall VM after domain-name normalization]
+790:                     guard !Task.isCancelled, let self, self.generation == token else { return }
+791:                     self.phase = .result
+792:                     if self.shouldFinish { self.finish(); return }
+[lines 793-801 = TwoBall VM after domain-name normalization]
+802:             recoveryIssue = .cannotContinue
+803:             settingsReturnPhase = .result; phase = .settings
+804:             message = nil
+805:         } else {
+806:             phase = .result
+807:             message = "暂时无法进入下一题，请重试。"
+808:         }
+809:     }
+810:     private func installNextQuestion(_ prepared: SeparationQuestionGenerator.Prepared,
+811:                                      request: NextQuestionRequest, token: UUID) throws {
+[lines 812-818 = TwoBall VM after domain-name normalization]
+819:         guard var next = record, let repository else { return }
+820:         guard prepared.fingerprint == next.bankFingerprint,
+821:               !next.questions.contains(where: { $0.board.id == prepared.question.board.id }) else {
+822:             discardNextQuestion(); throw SeparationQuestionGenerator.Failure.incompatible
+[lines 823-829 = TwoBall VM after domain-name normalization]
+830:         let payloadSize = try next.encodedPayload().count
+831:         let segmentFull = next.configuration.freePractice && (next.attempts.count >= 10 || payloadSize >= 512_000)
+832:         var archived: SeparationPracticeRecord?
+[lines 833-835 = TwoBall VM after domain-name normalization]
+836:         } else { next.questions.append(prepared.question); next.cursor += 1 }
+837:         next.draftInput = .init()
+838:         next.demonstrationProgress = nil
+839:         next.latestShot = nil; next.showingResult = false; next.updatedAt = Date()
+[lines 840-848 = TwoBall VM after domain-name normalization]
+849:         discardNextQuestion()
+850:         record = next.retainingRequiredReplays; shotPoses = nil; shotCamera = nil; solvedAim = nil; installQuestion()
+851:     }
+[lines 852-858 = TwoBall VM after domain-name normalization]
+859:         guard var next = record else { return }
+860:         next.status = !next.configuration.freePractice && next.attempts.count >= 15 ? .completed : .ended
+861:         next.updatedAt = Date()
+862:         do { try repository?.save(next); record = next; if let id = next.current?.id { limiter.release(questionID: id) }; invalidate(); phase = .summary; activeSince = nil }
+863:         catch { PracticeRecoveryDiagnostics.record(error,stage:"separation.finish"); message = "练习未能保存，请重试结束。" }
+864:     }
+[lines 865-886 = TwoBall VM after domain-name normalization]
+887:         discardNextQuestion()
+888:         settingsReturnPhase = record == nil ? nil : phase; phase = .settings
+[lines 889-890 = TwoBall VM after domain-name normalization]
+891:         guard let previous = settingsReturnPhase else { return false }
+892:         phase = previous; settingsReturnPhase = nil; refreshNextQuestion(); return true
+893:     }
+[lines 894-898 = TwoBall VM after domain-name normalization]
+899:         }
+900:         for (node, name) in [(scene.cueBallNode, ShotInput.cueBallName), (targetNode, ShotInput.targetBallName)] {
+901:             if let position = shot.finalPositions[name] { node?.position = position.value }
+[lines 902-908 = TwoBall VM after domain-name normalization]
+909:         if let recorder = shot.prediction().recorder, let railShot = scene.railInventory.beginShot(recorder: recorder) {
+910:             for (node, name) in [(scene.cueBallNode, ShotInput.cueBallName), (targetNode, ShotInput.targetBallName)] {
+911:                 if let node, shot.pocketedBalls.contains(name) {
+[lines 912-995 = TwoBall VM after domain-name normalization]
+996:         next.updatedAt = Date()
+997:         do { try repository?.save(next) } catch { PracticeRecoveryDiagnostics.record(error,stage:"separation.switchView"); message = "视角未能保存，请重试。"; return false }
+998:         record = next
+[lines 999-1024 = TwoBall VM after domain-name normalization]
+1025:         defer { SCNTransaction.commit() }
+1026:         scene.cueBallNode?.removeAllActions(); targetNode?.removeAllActions()
+1027:         if preservingCue { scene.cueStick?.cancelAnimations() }
+[lines 1028-1040 = TwoBall VM after domain-name normalization]
+1041:             if phase == .aiming { seatBalls(); drawActual(showsObjectRoute: false, presentation: .historical); record?.showingResult = false }
+1042:         }
+[lines 1043-1046 = TwoBall VM after domain-name normalization]
+1047:         refreshNextQuestion()
+1048:         if phase != .summary { activeSince = Date() }
+1049:         limiter.refreshDay()
+[lines 1050-1055 = TwoBall VM after domain-name normalization]
+1056:         if editing { _ = save(); activeSince = nil }
+1057:         else { activeSince = Date() }
+1058:     }
+[lines 1059-1081 = TwoBall VM after domain-name normalization]
+1082: }

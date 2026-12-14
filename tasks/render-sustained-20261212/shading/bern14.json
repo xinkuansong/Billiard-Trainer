@@ -1,0 +1,36 @@
+{
+  "cells": 8001,
+  "notes": [
+    "Centre-to-centre domain only. The field is (N - Q*(fit+bilinear))*[x,1,z]/Q in each cell.",
+    "Bidegree <= 9 for quadratic, <= 11 for quartic. In a common Bernstein basis, positive Q coefficients give a convex combination of corresponding vector/denominator coefficient ratios.",
+    "Computed in float64 via local interpolation on equidistant nodes. Degree elevation is a consistency check. No directed rounding or Metal error included."
+  ],
+  "residual2": [
+    {
+      "degree": 9,
+      "minDen": 0.947929898036637,
+      "l2BoundEstimate": 7.025080631113053e-05,
+      "condition": 1175.7767165083924
+    },
+    {
+      "degree": 10,
+      "minDen": 0.9479298980374186,
+      "l2BoundEstimate": 7.02377978278481e-05,
+      "condition": 3040.171538097355
+    }
+  ],
+  "residual4": [
+    {
+      "degree": 11,
+      "minDen": 0.9479301923247476,
+      "l2BoundEstimate": 5.634755352735835e-06,
+      "condition": 7899.264473841708
+    },
+    {
+      "degree": 12,
+      "minDen": 0.947930192331157,
+      "l2BoundEstimate": 5.6255576938107974e-06,
+      "condition": 20606.31836793542
+    }
+  ]
+}

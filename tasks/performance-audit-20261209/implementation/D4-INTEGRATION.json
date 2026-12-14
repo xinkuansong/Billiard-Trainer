@@ -1,0 +1,38 @@
+{
+  "batch": "D4",
+  "date": "2026-12-09",
+  "status": "integrated_pending_tests",
+  "review": "Full five-file production diff and six-test diff read. Parent adds only actual decoder-count attachment; no changed assertions.",
+  "files": [
+    {
+      "path": "CuePhys/Data/Services/DrillContentService.swift",
+      "child_sha256": "b960dc224df57afa943ad390921a26caa4b4369bc4d2bc98d5e8bf4de3d3ffd4",
+      "integrated_sha256": "b960dc224df57afa943ad390921a26caa4b4369bc4d2bc98d5e8bf4de3d3ffd4"
+    },
+    {
+      "path": "CuePhys/Data/Services/PlanContentService.swift",
+      "child_sha256": "7d9797e5a3da49a0bbc2d943fa9f78d4c35ef55f0a7743effedc3da13de3974c",
+      "integrated_sha256": "7d9797e5a3da49a0bbc2d943fa9f78d4c35ef55f0a7743effedc3da13de3974c"
+    },
+    {
+      "path": "CuePhys/Data/Services/DrillTrainingPlanService.swift",
+      "child_sha256": "f86a246c56495327b4d4b53acbcd8c88fa2e715cfb682ce23a4ac571bcabb330",
+      "integrated_sha256": "f86a246c56495327b4d4b53acbcd8c88fa2e715cfb682ce23a4ac571bcabb330"
+    },
+    {
+      "path": "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+      "child_sha256": "ed3a33fcf295811e4b845bda9455c045e40a3ac580e948af56c4d24bfbf4d084",
+      "integrated_sha256": "ed3a33fcf295811e4b845bda9455c045e40a3ac580e948af56c4d24bfbf4d084"
+    },
+    {
+      "path": "CuePhys/Features/History/Views/TrainingDetailView.swift",
+      "child_sha256": "314de6889d5f7720fb9750f78fcfb97a5910a85be0a1ef5719fdbab141e0d65c",
+      "integrated_sha256": "314de6889d5f7720fb9750f78fcfb97a5910a85be0a1ef5719fdbab141e0d65c"
+    },
+    {
+      "path": "CuePhysTests/V54ScheduleDomainTests.swift",
+      "child_sha256": "f9811a21653cfe8e7e2be0761de757183c4692be1e3cee2f4f736b07c0b97ac8",
+      "integrated_sha256": "167c904fd0919b5e633ff79d783156674bfcb519afd3864cd0867ac943184030"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+ "control": {
+  "sha": "5f79e5f0228c5ab9adbe34839e5544a96d505c9fe85a5c3f481ff611702c00b5",
+  "generationMatches": 2,
+  "deliveriesBeforeRelease": 27,
+  "solvesEnding": 27,
+  "flagTransitions": 4,
+  "pages": {
+   "other": 122,
+   "readyAndValid": 2
+  }
+ },
+ "isolated": {
+  "sha": "6890a8f2df513154445659b131ad6753651fee698beec480b7f982ceb70fcc2f",
+  "generationMatches": 15,
+  "deliveriesBeforeRelease": 31,
+  "solvesEnding": 31,
+  "flagTransitions": 30,
+  "pages": {
+   "other": 1,
+   "readyAndValid": 15,
+   "busyAndInvalidTwoForwards": 13
+  }
+ }
+}

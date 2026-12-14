@@ -1,0 +1,862 @@
+{
+  "uuid": "21F9C6A9-4E4B-4B21-8A03-7A37CCA032D7",
+  "run": "746ae1a97e974ec3b6a0b8d202fd5819",
+  "trace": "6f26a82634c1619f1b5552532f77a23017053943966c7c385b56b42846d1c2d1",
+  "scenes": {
+    "W30-installed": {
+      "depth": {
+        "target": [
+          1024,
+          1024,
+          1,
+          252
+        ],
+        "indices": [
+          58830,
+          31176,
+          73752,
+          56232,
+          15720,
+          17448,
+          197472,
+          14160,
+          48429,
+          300342
+        ],
+        "triangles": 271187,
+        "clothSource": "A684AA5884A9A9AA",
+        "clothSlot": 6,
+        "shadowBindings": 0
+      },
+      "main": {
+        "target": [
+          2360,
+          1640,
+          4,
+          115
+        ],
+        "indices": [
+          58830,
+          31176,
+          73752,
+          56232,
+          15720,
+          17448,
+          197472,
+          14160,
+          48429,
+          300342
+        ],
+        "triangles": 271187,
+        "clothSource": "7D9D0C39CCF9639A",
+        "clothSlot": 6,
+        "composition": {
+          "firstLines": [
+            4625,
+            4626,
+            1939,
+            1979,
+            1980,
+            2628,
+            2808,
+            4770,
+            4774
+          ],
+          "calls": [
+            [
+              "area_rectangle",
+              "0"
+            ],
+            [
+              "spot",
+              "1"
+            ],
+            [
+              "area_rectangle",
+              "2"
+            ],
+            [
+              "directional",
+              "3"
+            ]
+          ]
+        },
+        "textures": {
+          "u_areaLightBakedDataTexture": [
+            0,
+            [
+              64,
+              64,
+              1,
+              125
+            ]
+          ],
+          "u_normalTexture": [
+            3,
+            [
+              2048,
+              2048,
+              1,
+              70
+            ]
+          ],
+          "u_roughnessTexture": [
+            4,
+            [
+              2048,
+              2048,
+              1,
+              70
+            ]
+          ],
+          "u_radianceTexture": [
+            5,
+            [
+              256,
+              256,
+              1,
+              115
+            ]
+          ],
+          "u_specularDFGDiffuseHammonTexture": [
+            6,
+            [
+              128,
+              128,
+              1,
+              115
+            ]
+          ],
+          "u_irradianceTexture": [
+            7,
+            [
+              64,
+              64,
+              1,
+              115
+            ]
+          ],
+          "bakedRailAO": [
+            8,
+            [
+              128,
+              64,
+              1,
+              71
+            ]
+          ],
+          "u_shadowTexture1": [
+            9,
+            [
+              1024,
+              1024,
+              1,
+              252
+            ]
+          ]
+        },
+        "lights": [
+          [
+            "area_rectangle",
+            [
+              28.15936279296875,
+              28.15936279296875,
+              28.15936279296875,
+              1.0
+            ]
+          ],
+          [
+            "spot",
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.8500000238418579
+            ]
+          ],
+          [
+            "area_rectangle",
+            [
+              28.15936279296875,
+              28.15936279296875,
+              28.15936279296875,
+              1.0
+            ]
+          ],
+          [
+            "directional",
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        ],
+        "shadowBindings": 10
+      },
+      "output": [
+        2360,
+        1640,
+        1,
+        81
+      ]
+    },
+    "W30-detached": {
+      "main": {
+        "target": [
+          2360,
+          1640,
+          4,
+          115
+        ],
+        "indices": [
+          58830,
+          31176,
+          197472,
+          14160,
+          48429,
+          300342,
+          73752,
+          56232,
+          17448,
+          15720
+        ],
+        "triangles": 271187,
+        "clothSource": "1A4B574F2A33B886",
+        "clothSlot": 6,
+        "composition": {
+          "firstLines": [
+            4624,
+            4625,
+            1939,
+            1979,
+            1980,
+            2628,
+            2808,
+            4767,
+            4771
+          ],
+          "calls": [
+            [
+              "area_rectangle",
+              "0"
+            ],
+            [
+              "area_rectangle",
+              "1"
+            ]
+          ]
+        },
+        "textures": {
+          "u_areaLightBakedDataTexture": [
+            0,
+            [
+              64,
+              64,
+              1,
+              125
+            ]
+          ],
+          "u_normalTexture": [
+            3,
+            [
+              2048,
+              2048,
+              1,
+              70
+            ]
+          ],
+          "u_roughnessTexture": [
+            4,
+            [
+              2048,
+              2048,
+              1,
+              70
+            ]
+          ],
+          "u_radianceTexture": [
+            5,
+            [
+              256,
+              256,
+              1,
+              115
+            ]
+          ],
+          "u_specularDFGDiffuseHammonTexture": [
+            6,
+            [
+              128,
+              128,
+              1,
+              115
+            ]
+          ],
+          "u_irradianceTexture": [
+            7,
+            [
+              64,
+              64,
+              1,
+              115
+            ]
+          ],
+          "bakedRailAO": [
+            8,
+            [
+              128,
+              64,
+              1,
+              71
+            ]
+          ]
+        },
+        "lights": [
+          [
+            "area_rectangle",
+            [
+              28.15936279296875,
+              28.15936279296875,
+              28.15936279296875,
+              1.0
+            ]
+          ],
+          [
+            "area_rectangle",
+            [
+              28.15936279296875,
+              28.15936279296875,
+              28.15936279296875,
+              1.0
+            ]
+          ]
+        ],
+        "shadowBindings": 0
+      },
+      "output": [
+        2360,
+        1640,
+        1,
+        81
+      ]
+    },
+    "B3-installed": {
+      "depth": {
+        "target": [
+          1024,
+          1024,
+          1,
+          252
+        ],
+        "indices": [
+          58830,
+          31176,
+          73752,
+          56232,
+          15720,
+          17448,
+          197472,
+          14160,
+          48429,
+          300342
+        ],
+        "triangles": 271187,
+        "clothSource": "A8B30B6100238579",
+        "clothSlot": 6,
+        "shadowBindings": 0
+      },
+      "main": {
+        "target": [
+          2360,
+          1640,
+          4,
+          115
+        ],
+        "indices": [
+          58830,
+          31176,
+          73752,
+          56232,
+          15720,
+          17448,
+          197472,
+          14160,
+          48429,
+          300342
+        ],
+        "triangles": 271187,
+        "clothSource": "806B064CF40F8EEC",
+        "clothSlot": 6,
+        "composition": {
+          "firstLines": [
+            4768,
+            4769,
+            2077,
+            2117,
+            2118,
+            2766,
+            2946,
+            4913,
+            4917
+          ],
+          "calls": [
+            [
+              "area_rectangle",
+              "0"
+            ],
+            [
+              "area_rectangle",
+              "1"
+            ],
+            [
+              "directional",
+              "2"
+            ],
+            [
+              "spot",
+              "3"
+            ]
+          ]
+        },
+        "textures": {
+          "u_areaLightBakedDataTexture": [
+            0,
+            [
+              64,
+              64,
+              1,
+              125
+            ]
+          ],
+          "u_normalTexture": [
+            3,
+            [
+              2048,
+              2048,
+              1,
+              70
+            ]
+          ],
+          "u_roughnessTexture": [
+            4,
+            [
+              2048,
+              2048,
+              1,
+              70
+            ]
+          ],
+          "u_radianceTexture": [
+            5,
+            [
+              256,
+              256,
+              1,
+              115
+            ]
+          ],
+          "u_specularDFGDiffuseHammonTexture": [
+            6,
+            [
+              128,
+              128,
+              1,
+              115
+            ]
+          ],
+          "u_irradianceTexture": [
+            7,
+            [
+              64,
+              64,
+              1,
+              115
+            ]
+          ],
+          "h18Table1": [
+            8,
+            [
+              48,
+              64,
+              1,
+              125
+            ]
+          ],
+          "temporalField1": [
+            9,
+            [
+              64,
+              32,
+              1,
+              125
+            ]
+          ],
+          "bakedRailAO": [
+            10,
+            [
+              128,
+              64,
+              1,
+              71
+            ]
+          ],
+          "h18Table0": [
+            11,
+            [
+              48,
+              64,
+              1,
+              125
+            ]
+          ],
+          "temporalField0": [
+            12,
+            [
+              64,
+              32,
+              1,
+              125
+            ]
+          ],
+          "bedRailVisibility": [
+            13,
+            [
+              1024,
+              512,
+              1,
+              55
+            ]
+          ],
+          "u_shadowTexture3": [
+            14,
+            [
+              1024,
+              1024,
+              1,
+              252
+            ]
+          ]
+        },
+        "lights": [
+          [
+            "area_rectangle",
+            [
+              28.15936279296875,
+              28.15936279296875,
+              28.15936279296875,
+              1.0
+            ]
+          ],
+          [
+            "area_rectangle",
+            [
+              28.15936279296875,
+              28.15936279296875,
+              28.15936279296875,
+              1.0
+            ]
+          ],
+          [
+            "directional",
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          [
+            "spot",
+            [
+              0.0,
+              0.0,
+              0.0,
+              0.8500000238418579
+            ]
+          ]
+        ],
+        "shadowBindings": 10
+      },
+      "output": [
+        2360,
+        1640,
+        1,
+        81
+      ]
+    },
+    "B3-detached": {
+      "main": {
+        "target": [
+          2360,
+          1640,
+          4,
+          115
+        ],
+        "indices": [
+          58830,
+          31176,
+          197472,
+          14160,
+          48429,
+          300342,
+          73752,
+          56232,
+          17448,
+          15720
+        ],
+        "triangles": 271187,
+        "clothSource": "3E99276F767DA454",
+        "clothSlot": 6,
+        "composition": {
+          "firstLines": [
+            4767,
+            4768,
+            2077,
+            2117,
+            2118,
+            2766,
+            2946,
+            4910,
+            4914
+          ],
+          "calls": [
+            [
+              "area_rectangle",
+              "0"
+            ],
+            [
+              "area_rectangle",
+              "1"
+            ]
+          ]
+        },
+        "textures": {
+          "u_areaLightBakedDataTexture": [
+            0,
+            [
+              64,
+              64,
+              1,
+              125
+            ]
+          ],
+          "u_normalTexture": [
+            3,
+            [
+              2048,
+              2048,
+              1,
+              70
+            ]
+          ],
+          "u_roughnessTexture": [
+            4,
+            [
+              2048,
+              2048,
+              1,
+              70
+            ]
+          ],
+          "u_radianceTexture": [
+            5,
+            [
+              256,
+              256,
+              1,
+              115
+            ]
+          ],
+          "u_specularDFGDiffuseHammonTexture": [
+            6,
+            [
+              128,
+              128,
+              1,
+              115
+            ]
+          ],
+          "u_irradianceTexture": [
+            7,
+            [
+              64,
+              64,
+              1,
+              115
+            ]
+          ],
+          "h18Table1": [
+            8,
+            [
+              48,
+              64,
+              1,
+              125
+            ]
+          ],
+          "temporalField1": [
+            9,
+            [
+              64,
+              32,
+              1,
+              125
+            ]
+          ],
+          "bakedRailAO": [
+            10,
+            [
+              128,
+              64,
+              1,
+              71
+            ]
+          ],
+          "h18Table0": [
+            11,
+            [
+              48,
+              64,
+              1,
+              125
+            ]
+          ],
+          "temporalField0": [
+            12,
+            [
+              64,
+              32,
+              1,
+              125
+            ]
+          ],
+          "bedRailVisibility": [
+            13,
+            [
+              1024,
+              512,
+              1,
+              55
+            ]
+          ]
+        },
+        "lights": [
+          [
+            "area_rectangle",
+            [
+              28.15936279296875,
+              28.15936279296875,
+              28.15936279296875,
+              1.0
+            ]
+          ],
+          [
+            "area_rectangle",
+            [
+              28.15936279296875,
+              28.15936279296875,
+              28.15936279296875,
+              1.0
+            ]
+          ]
+        ],
+        "shadowBindings": 0
+      },
+      "output": [
+        2360,
+        1640,
+        1,
+        81
+      ]
+    }
+  },
+  "terms": [
+    "_surface.diffuse.rgb=float3(0.0);",
+    "_surface.metalness=1.0;",
+    "pbr.albedo = surface.diffuse.rgb;",
+    "pbr.reflectance = mix(PBR_F0_NON_METALLIC, pbr.albedo, surface.metalness);",
+    "pbr.probeReflectance = pbr.reflectance * specularDFG.r + specularDFG.g;",
+    "pbr.envSpecular += pbr.probeReflectance * LD * surface.ambientOcclusion * environmentIntensity;",
+    "specular += specularAmount * lightColor * pbr.reflectance;",
+    "color += _lightingContribution.pbr.envSpecular;",
+    "color += _surface.emission.rgb;"
+  ],
+  "olderW8": {
+    "firstLines": [
+      4608,
+      4609,
+      1922,
+      1962,
+      1963,
+      2611,
+      2791,
+      4753,
+      4757
+    ],
+    "calls": [
+      [
+        "spot",
+        "0"
+      ],
+      [
+        "area_rectangle",
+        "1"
+      ],
+      [
+        "directional",
+        "2"
+      ],
+      [
+        "area_rectangle",
+        "3"
+      ]
+    ]
+  },
+  "sameDifferencesXY_BGRA": [
+    [
+      29,
+      1020,
+      "b4c0f9ff",
+      "b4c0faff"
+    ],
+    [
+      24,
+      1021,
+      "b7c5ffff",
+      "b8c5ffff"
+    ],
+    [
+      5,
+      1025,
+      "a7b8faff",
+      "a7b8f9ff"
+    ],
+    [
+      9,
+      1026,
+      "aab7efff",
+      "a9b6efff"
+    ],
+    [
+      12,
+      1027,
+      "acbcfeff",
+      "abbcfdff"
+    ],
+    [
+      16,
+      1028,
+      "a5b4f2ff",
+      "a6b5f2ff"
+    ],
+    [
+      13,
+      1030,
+      "4a557dff",
+      "4b557dff"
+    ]
+  ],
+  "installedRouteDifferentPixels": 111883
+}

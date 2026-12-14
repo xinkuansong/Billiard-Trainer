@@ -1,0 +1,1081 @@
+{
+  "A1": {
+    "query": {
+      "n": 72,
+      "mean": 9.87111,
+      "median": 10.61427,
+      "p95": 16.681,
+      "max": 33.28708,
+      "over5": 51
+    },
+    "commit": {
+      "n": 72,
+      "mean": 15.62918,
+      "median": 16.32212,
+      "p95": 24.67317,
+      "max": 26.7345,
+      "over5": 64
+    },
+    "qWait": {
+      "n": 72,
+      "mean": 9.39625,
+      "median": 10.14017,
+      "p95": 16.24221,
+      "max": 32.61529,
+      "over5": 51
+    },
+    "cWait": {
+      "n": 72,
+      "mean": 15.55707,
+      "median": 16.23554,
+      "p95": 24.63158,
+      "max": 26.63625,
+      "over5": 64
+    },
+    "wait": {
+      "n": 72,
+      "mean": 24.95332,
+      "median": 26.33896,
+      "p95": 37.59625,
+      "max": 48.81392,
+      "over5": 65
+    },
+    "total": {
+      "n": 72,
+      "mean": 25.73827,
+      "median": 27.17581,
+      "p95": 38.31675,
+      "max": 49.78771,
+      "over5": 65
+    },
+    "cpu": {
+      "n": 72,
+      "mean": 0.78229,
+      "median": 0.75246,
+      "p95": 1.22604,
+      "max": 1.48542,
+      "over5": 0
+    },
+    "off": {
+      "n": 72,
+      "mean": 24.95599,
+      "median": 26.33981,
+      "p95": 37.59717,
+      "max": 48.81517,
+      "over5": 65
+    },
+    "queryCount": {
+      "1": 72
+    },
+    "commitCount": {
+      "1": 72
+    },
+    "durationMs": [
+      3596.471416665736
+    ],
+    "wrongHost": 0,
+    "renderCount": 215,
+    "unknownPose": 215,
+    "differentFromLast": 215,
+    "gets": 216,
+    "missing": 0,
+    "presentCount": 216,
+    "busy": 0,
+    "failures": 0,
+    "interval": {
+      "n": 215,
+      "mean": 16.66537,
+      "median": 16.66537,
+      "p95": 16.66771,
+      "max": 16.67004,
+      "over5": 215
+    },
+    "over25": 0,
+    "over50": 0,
+    "acquire": {
+      "n": 216,
+      "mean": 15.12854,
+      "median": 15.85783,
+      "p95": 23.13692,
+      "max": 26.25708,
+      "over5": 199
+    },
+    "acquireToScreen": {
+      "n": 216,
+      "mean": 49.58439,
+      "median": 49.36585,
+      "p95": 57.93479,
+      "max": 62.21229,
+      "over5": 216
+    }
+  },
+  "B1": {
+    "query": {
+      "n": 72,
+      "mean": 0.43023,
+      "median": 0.37121,
+      "p95": 0.70808,
+      "max": 2.2685,
+      "over5": 0
+    },
+    "commit": {
+      "n": 72,
+      "mean": 0.02558,
+      "median": 0.01508,
+      "p95": 0.09896,
+      "max": 0.10963,
+      "over5": 0
+    },
+    "qWait": {
+      "n": 72,
+      "mean": 0.01406,
+      "median": -8e-05,
+      "p95": 0.0775,
+      "max": 0.54429,
+      "over5": 0
+    },
+    "cWait": {
+      "n": 72,
+      "mean": -0.0003,
+      "median": -0.00025,
+      "p95": -0.00017,
+      "max": -0.00013,
+      "over5": 0
+    },
+    "wait": {
+      "n": 72,
+      "mean": 0.01376,
+      "median": -0.00033,
+      "p95": 0.07733,
+      "max": 0.54408,
+      "over5": 0
+    },
+    "total": {
+      "n": 72,
+      "mean": 0.6699,
+      "median": 0.57294,
+      "p95": 0.91596,
+      "max": 4.09917,
+      "over5": 0
+    },
+    "cpu": {
+      "n": 72,
+      "mean": 0.65436,
+      "median": 0.57277,
+      "p95": 0.80192,
+      "max": 4.02971,
+      "over5": 0
+    },
+    "off": {
+      "n": 72,
+      "mean": 0.01553,
+      "median": 0.00013,
+      "p95": 0.07783,
+      "max": 0.54462,
+      "over5": 0
+    },
+    "queryCount": {
+      "1": 72
+    },
+    "commitCount": {
+      "1": 72
+    },
+    "durationMs": [
+      1195.656208332366
+    ],
+    "wrongHost": 0,
+    "renderCount": 61,
+    "unknownPose": 61,
+    "differentFromLast": 61,
+    "gets": 61,
+    "missing": 0,
+    "presentCount": 61,
+    "busy": 10,
+    "failures": 0,
+    "interval": {
+      "n": 60,
+      "mean": 19.72066,
+      "median": 16.6654,
+      "p95": 33.33067,
+      "max": 49.99596,
+      "over5": 60
+    },
+    "over25": 10,
+    "over50": 0,
+    "acquire": {
+      "n": 61,
+      "mean": 5.00141,
+      "median": 3.35746,
+      "p95": 18.35475,
+      "max": 20.12275,
+      "over5": 10
+    },
+    "acquireToScreen": {
+      "n": 61,
+      "mean": 38.26933,
+      "median": 32.97292,
+      "p95": 49.643,
+      "max": 50.52704,
+      "over5": 61
+    },
+    "gpuDraw": {
+      "n": 61,
+      "mean": 15.72134,
+      "median": 15.21546,
+      "p95": 18.99421,
+      "max": 22.42708,
+      "over5": 61
+    },
+    "gpuCopy": {
+      "n": 61,
+      "mean": 0.891,
+      "median": 0.45738,
+      "p95": 1.99883,
+      "max": 15.16254,
+      "over5": 1
+    },
+    "tickToRender": {
+      "n": 61,
+      "mean": 0.02964,
+      "median": 0.01517,
+      "p95": 0.03121,
+      "max": 0.80733,
+      "over5": 0
+    },
+    "tickToScreen": {
+      "n": 61,
+      "mean": 44.42484,
+      "median": 37.28737,
+      "p95": 53.87067,
+      "max": 67.69963,
+      "over5": 61
+    },
+    "busyInsideGet": 10,
+    "frames": 61,
+    "copyCPU": {
+      "n": 61,
+      "mean": 0.02992,
+      "median": 0.0265,
+      "p95": 0.05354,
+      "max": 0.06558,
+      "over5": 0
+    },
+    "toScreen": {
+      "n": 61,
+      "mean": 44.3952,
+      "median": 37.27533,
+      "p95": 53.85617,
+      "max": 67.68888,
+      "over5": 61
+    },
+    "renderWall": {
+      "n": 61,
+      "mean": 1.12196,
+      "median": 0.76313,
+      "p95": 2.10513,
+      "max": 2.36004,
+      "over5": 0
+    },
+    "copyWall": {
+      "n": 61,
+      "mean": 0.02997,
+      "median": 0.0265,
+      "p95": 0.05363,
+      "max": 0.06554,
+      "over5": 0
+    },
+    "slots": {
+      "0": 31,
+      "1": 30
+    }
+  },
+  "B2": {
+    "query": {
+      "n": 72,
+      "mean": 0.44797,
+      "median": 0.36883,
+      "p95": 0.89542,
+      "max": 2.28454,
+      "over5": 0
+    },
+    "commit": {
+      "n": 72,
+      "mean": 0.0257,
+      "median": 0.01506,
+      "p95": 0.08829,
+      "max": 0.11775,
+      "over5": 0
+    },
+    "qWait": {
+      "n": 72,
+      "mean": 0.0351,
+      "median": -8e-05,
+      "p95": 0.45583,
+      "max": 0.5775,
+      "over5": 0
+    },
+    "cWait": {
+      "n": 72,
+      "mean": -0.00031,
+      "median": -0.00025,
+      "p95": -0.00017,
+      "max": -0.00012,
+      "over5": 0
+    },
+    "wait": {
+      "n": 72,
+      "mean": 0.03478,
+      "median": -0.00033,
+      "p95": 0.45412,
+      "max": 0.57717,
+      "over5": 0
+    },
+    "total": {
+      "n": 72,
+      "mean": 0.68077,
+      "median": 0.57519,
+      "p95": 1.08271,
+      "max": 3.87225,
+      "over5": 0
+    },
+    "cpu": {
+      "n": 72,
+      "mean": 0.64416,
+      "median": 0.56865,
+      "p95": 0.75208,
+      "max": 3.75221,
+      "over5": 0
+    },
+    "off": {
+      "n": 72,
+      "mean": 0.03661,
+      "median": 0.00015,
+      "p95": 0.45625,
+      "max": 0.578,
+      "over5": 0
+    },
+    "queryCount": {
+      "1": 72
+    },
+    "commitCount": {
+      "1": 72
+    },
+    "durationMs": [
+      1200.5642916665238
+    ],
+    "wrongHost": 0,
+    "renderCount": 63,
+    "unknownPose": 63,
+    "differentFromLast": 63,
+    "gets": 63,
+    "missing": 0,
+    "presentCount": 63,
+    "busy": 9,
+    "failures": 0,
+    "interval": {
+      "n": 62,
+      "mean": 19.08449,
+      "median": 16.66537,
+      "p95": 33.33058,
+      "max": 33.33071,
+      "over5": 62
+    },
+    "over25": 9,
+    "over50": 0,
+    "acquire": {
+      "n": 63,
+      "mean": 4.83011,
+      "median": 3.41154,
+      "p95": 18.68842,
+      "max": 20.51442,
+      "over5": 9
+    },
+    "acquireToScreen": {
+      "n": 63,
+      "mean": 37.62179,
+      "median": 32.96363,
+      "p95": 49.58863,
+      "max": 49.70096,
+      "over5": 63
+    },
+    "gpuDraw": {
+      "n": 63,
+      "mean": 15.67196,
+      "median": 15.00654,
+      "p95": 18.53917,
+      "max": 29.34537,
+      "over5": 63
+    },
+    "gpuCopy": {
+      "n": 63,
+      "mean": 0.66928,
+      "median": 0.44171,
+      "p95": 1.82625,
+      "max": 2.49746,
+      "over5": 0
+    },
+    "tickToRender": {
+      "n": 63,
+      "mean": 0.01631,
+      "median": 0.01492,
+      "p95": 0.02646,
+      "max": 0.06567,
+      "over5": 0
+    },
+    "tickToScreen": {
+      "n": 63,
+      "mean": 43.55587,
+      "median": 37.28042,
+      "p95": 53.86708,
+      "max": 68.34908,
+      "over5": 63
+    },
+    "busyInsideGet": 9,
+    "frames": 63,
+    "copyCPU": {
+      "n": 63,
+      "mean": 0.02763,
+      "median": 0.02708,
+      "p95": 0.03817,
+      "max": 0.04063,
+      "over5": 0
+    },
+    "toScreen": {
+      "n": 63,
+      "mean": 43.53957,
+      "median": 37.26692,
+      "p95": 53.85217,
+      "max": 68.33896,
+      "over5": 63
+    },
+    "renderWall": {
+      "n": 63,
+      "mean": 1.08527,
+      "median": 0.74821,
+      "p95": 1.94171,
+      "max": 2.41663,
+      "over5": 0
+    },
+    "copyWall": {
+      "n": 63,
+      "mean": 0.02767,
+      "median": 0.02708,
+      "p95": 0.03817,
+      "max": 0.04046,
+      "over5": 0
+    },
+    "slots": {
+      "0": 32,
+      "1": 31
+    }
+  },
+  "A2": {
+    "query": {
+      "n": 72,
+      "mean": 0.62078,
+      "median": 0.37792,
+      "p95": 1.47404,
+      "max": 2.34379,
+      "over5": 0
+    },
+    "commit": {
+      "n": 72,
+      "mean": 0.01922,
+      "median": 0.017,
+      "p95": 0.03175,
+      "max": 0.04771,
+      "over5": 0
+    },
+    "qWait": {
+      "n": 72,
+      "mean": 0.22269,
+      "median": -8e-05,
+      "p95": 1.10354,
+      "max": 1.63787,
+      "over5": 0
+    },
+    "cWait": {
+      "n": 72,
+      "mean": -0.00026,
+      "median": -0.00025,
+      "p95": -0.00021,
+      "max": -0.00013,
+      "over5": 0
+    },
+    "wait": {
+      "n": 72,
+      "mean": 0.22243,
+      "median": -0.00029,
+      "p95": 1.10342,
+      "max": 1.63758,
+      "over5": 0
+    },
+    "total": {
+      "n": 72,
+      "mean": 0.88263,
+      "median": 0.594,
+      "p95": 1.69525,
+      "max": 4.52621,
+      "over5": 0
+    },
+    "cpu": {
+      "n": 72,
+      "mean": 0.65144,
+      "median": 0.58133,
+      "p95": 0.94033,
+      "max": 2.47842,
+      "over5": 0
+    },
+    "off": {
+      "n": 72,
+      "mean": 0.23119,
+      "median": 0.00021,
+      "p95": 1.10392,
+      "max": 2.04779,
+      "over5": 0
+    },
+    "queryCount": {
+      "1": 72
+    },
+    "commitCount": {
+      "1": 72
+    },
+    "durationMs": [
+      1186.556708333228
+    ],
+    "wrongHost": 0,
+    "renderCount": 72,
+    "unknownPose": 72,
+    "differentFromLast": 71,
+    "gets": 72,
+    "missing": 0,
+    "presentCount": 70,
+    "busy": 0,
+    "failures": 0,
+    "interval": {
+      "n": 69,
+      "mean": 16.90683,
+      "median": 16.66529,
+      "p95": 16.66933,
+      "max": 33.33062,
+      "over5": 69
+    },
+    "over25": 1,
+    "over50": 0,
+    "acquire": {
+      "n": 72,
+      "mean": 0.21392,
+      "median": 0.07375,
+      "p95": 0.51792,
+      "max": 5.39554,
+      "over5": 1
+    },
+    "acquireToScreen": {
+      "n": 72,
+      "mean": 45.18898,
+      "median": 48.84002,
+      "p95": 49.43421,
+      "max": 49.46354,
+      "over5": 72
+    }
+  },
+  "A": {
+    "query": {
+      "n": 144,
+      "mean": 5.24595,
+      "median": 1.42058,
+      "p95": 16.50363,
+      "max": 33.28708,
+      "over5": 51
+    },
+    "commit": {
+      "n": 144,
+      "mean": 7.8242,
+      "median": 0.02702,
+      "p95": 23.02862,
+      "max": 26.7345,
+      "over5": 64
+    },
+    "qWait": {
+      "n": 144,
+      "mean": 4.80947,
+      "median": 1.03381,
+      "p95": 16.07042,
+      "max": 32.61529,
+      "over5": 51
+    },
+    "cWait": {
+      "n": 144,
+      "mean": 7.77841,
+      "median": -0.00021,
+      "p95": 22.9005,
+      "max": 26.63625,
+      "over5": 64
+    },
+    "wait": {
+      "n": 144,
+      "mean": 12.58787,
+      "median": 1.04467,
+      "p95": 33.56813,
+      "max": 48.81392,
+      "over5": 65
+    },
+    "total": {
+      "n": 144,
+      "mean": 13.31045,
+      "median": 1.64944,
+      "p95": 34.29771,
+      "max": 49.78771,
+      "over5": 65
+    },
+    "cpu": {
+      "n": 144,
+      "mean": 0.71686,
+      "median": 0.68033,
+      "p95": 0.97254,
+      "max": 2.47842,
+      "over5": 0
+    },
+    "off": {
+      "n": 144,
+      "mean": 12.59359,
+      "median": 1.04765,
+      "p95": 33.56896,
+      "max": 48.81517,
+      "over5": 65
+    },
+    "queryCount": {
+      "1": 144
+    },
+    "commitCount": {
+      "1": 144
+    },
+    "durationMs": [
+      3596.471416665736,
+      1186.556708333228
+    ],
+    "wrongHost": 0,
+    "renderCount": 287,
+    "unknownPose": 287,
+    "differentFromLast": 286,
+    "gets": 288,
+    "missing": 0,
+    "presentCount": 286,
+    "busy": 0,
+    "failures": 0,
+    "interval": {
+      "n": 284,
+      "mean": 16.72404,
+      "median": 16.66537,
+      "p95": 16.66779,
+      "max": 33.33062,
+      "over5": 284
+    },
+    "over25": 1,
+    "over50": 0,
+    "acquire": {
+      "n": 288,
+      "mean": 11.39989,
+      "median": 15.779,
+      "p95": 16.85029,
+      "max": 26.25708,
+      "over5": 200
+    },
+    "acquireToScreen": {
+      "n": 288,
+      "mean": 48.48554,
+      "median": 49.3496,
+      "p95": 56.70229,
+      "max": 62.21229,
+      "over5": 288
+    }
+  },
+  "B": {
+    "query": {
+      "n": 144,
+      "mean": 0.4391,
+      "median": 0.36973,
+      "p95": 0.86179,
+      "max": 2.28454,
+      "over5": 0
+    },
+    "commit": {
+      "n": 144,
+      "mean": 0.02564,
+      "median": 0.01508,
+      "p95": 0.0895,
+      "max": 0.11775,
+      "over5": 0
+    },
+    "qWait": {
+      "n": 144,
+      "mean": 0.02458,
+      "median": -8e-05,
+      "p95": 0.13017,
+      "max": 0.5775,
+      "over5": 0
+    },
+    "cWait": {
+      "n": 144,
+      "mean": -0.00031,
+      "median": -0.00025,
+      "p95": -0.00017,
+      "max": -0.00012,
+      "over5": 0
+    },
+    "wait": {
+      "n": 144,
+      "mean": 0.02427,
+      "median": -0.00033,
+      "p95": 0.13004,
+      "max": 0.57717,
+      "over5": 0
+    },
+    "total": {
+      "n": 144,
+      "mean": 0.67533,
+      "median": 0.57475,
+      "p95": 1.05321,
+      "max": 4.09917,
+      "over5": 0
+    },
+    "cpu": {
+      "n": 144,
+      "mean": 0.64926,
+      "median": 0.57246,
+      "p95": 0.78708,
+      "max": 4.02971,
+      "over5": 0
+    },
+    "off": {
+      "n": 144,
+      "mean": 0.02607,
+      "median": 0.00013,
+      "p95": 0.13058,
+      "max": 0.578,
+      "over5": 0
+    },
+    "queryCount": {
+      "1": 144
+    },
+    "commitCount": {
+      "1": 144
+    },
+    "durationMs": [
+      1195.656208332366,
+      1200.5642916665238
+    ],
+    "wrongHost": 0,
+    "renderCount": 124,
+    "unknownPose": 124,
+    "differentFromLast": 124,
+    "gets": 124,
+    "missing": 0,
+    "presentCount": 124,
+    "busy": 19,
+    "failures": 0,
+    "interval": {
+      "n": 122,
+      "mean": 19.39736,
+      "median": 16.66538,
+      "p95": 33.33067,
+      "max": 49.99596,
+      "over5": 122
+    },
+    "over25": 19,
+    "over50": 0,
+    "acquire": {
+      "n": 124,
+      "mean": 4.91438,
+      "median": 3.3845,
+      "p95": 18.46592,
+      "max": 20.51442,
+      "over5": 19
+    },
+    "acquireToScreen": {
+      "n": 124,
+      "mean": 37.94034,
+      "median": 32.96823,
+      "p95": 49.60754,
+      "max": 50.52704,
+      "over5": 124
+    },
+    "gpuDraw": {
+      "n": 124,
+      "mean": 15.69625,
+      "median": 15.15492,
+      "p95": 18.74625,
+      "max": 29.34537,
+      "over5": 124
+    },
+    "gpuCopy": {
+      "n": 124,
+      "mean": 0.77835,
+      "median": 0.44738,
+      "p95": 1.99883,
+      "max": 15.16254,
+      "over5": 1
+    },
+    "tickToRender": {
+      "n": 124,
+      "mean": 0.02287,
+      "median": 0.01504,
+      "p95": 0.02692,
+      "max": 0.80733,
+      "over5": 0
+    },
+    "tickToScreen": {
+      "n": 124,
+      "mean": 43.98335,
+      "median": 37.28417,
+      "p95": 53.86992,
+      "max": 68.34908,
+      "over5": 124
+    },
+    "busyInsideGet": 19,
+    "frames": 124,
+    "copyCPU": {
+      "n": 124,
+      "mean": 0.02876,
+      "median": 0.02692,
+      "p95": 0.04063,
+      "max": 0.06558,
+      "over5": 0
+    },
+    "toScreen": {
+      "n": 124,
+      "mean": 43.96048,
+      "median": 37.27129,
+      "p95": 53.85471,
+      "max": 68.33896,
+      "over5": 124
+    },
+    "renderWall": {
+      "n": 124,
+      "mean": 1.10332,
+      "median": 0.75325,
+      "p95": 1.94525,
+      "max": 2.41663,
+      "over5": 0
+    },
+    "copyWall": {
+      "n": 124,
+      "mean": 0.0288,
+      "median": 0.02696,
+      "p95": 0.04058,
+      "max": 0.06554,
+      "over5": 0
+    },
+    "slots": {
+      "0": 63,
+      "1": 61
+    }
+  },
+  "audit": {
+    "renderedDistinct": [
+      33,
+      31,
+      31,
+      33
+    ],
+    "outsideA1": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "eventCounts": {
+      "will": 991,
+      "get": 993,
+      "on": 990,
+      "arm": 4,
+      "before": 4,
+      "after": 4,
+      "frame": 411,
+      "busy": 27,
+      "gpuDraw": 411,
+      "gpuCopy": 411,
+      "failed": 0
+    },
+    "sizes": {
+      "(2360, 1640, 81, False)": 582,
+      "(2360, 1640, 81, True)": 411
+    },
+    "poses": [
+      72,
+      72,
+      72,
+      72
+    ],
+    "aims": [
+      72,
+      72,
+      72,
+      72
+    ],
+    "states": [
+      {
+        "balls": 5,
+        "detail": "full",
+        "first": true,
+        "foreground": true,
+        "fps": 60,
+        "free": true,
+        "k": "before",
+        "lines": 3,
+        "mem": 541147136,
+        "n": 0,
+        "paths": 25,
+        "pending": false,
+        "playing": true,
+        "stick": true,
+        "t": 30597.219250416674,
+        "thermal": 0,
+        "visible": true
+      },
+      {
+        "balls": 5,
+        "detail": "full",
+        "first": true,
+        "foreground": true,
+        "fps": 60,
+        "free": true,
+        "k": "after",
+        "lines": 3,
+        "mem": 541622272,
+        "n": 0,
+        "paths": 25,
+        "pending": false,
+        "playing": true,
+        "stick": true,
+        "t": 30601.451959541675,
+        "thermal": 0,
+        "visible": true
+      },
+      {
+        "balls": 5,
+        "detail": "full",
+        "first": true,
+        "foreground": true,
+        "fps": 60,
+        "free": true,
+        "k": "before",
+        "lines": 3,
+        "mem": 804274176,
+        "n": 1,
+        "paths": 25,
+        "pending": false,
+        "playing": false,
+        "stick": true,
+        "t": 30603.539670250007,
+        "thermal": 0,
+        "visible": true
+      },
+      {
+        "balls": 5,
+        "detail": "full",
+        "first": true,
+        "foreground": true,
+        "fps": 60,
+        "free": true,
+        "k": "after",
+        "lines": 3,
+        "mem": 804274176,
+        "n": 1,
+        "paths": 25,
+        "pending": false,
+        "playing": false,
+        "stick": true,
+        "t": 30605.380700500005,
+        "thermal": 0,
+        "visible": true
+      },
+      {
+        "balls": 5,
+        "detail": "full",
+        "first": true,
+        "foreground": true,
+        "fps": 60,
+        "free": true,
+        "k": "before",
+        "lines": 3,
+        "mem": 804274176,
+        "n": 2,
+        "paths": 25,
+        "pending": false,
+        "playing": false,
+        "stick": true,
+        "t": 30606.467930625007,
+        "thermal": 0,
+        "visible": true
+      },
+      {
+        "balls": 5,
+        "detail": "full",
+        "first": true,
+        "foreground": true,
+        "fps": 60,
+        "free": true,
+        "k": "after",
+        "lines": 3,
+        "mem": 804274176,
+        "n": 2,
+        "paths": 25,
+        "pending": false,
+        "playing": false,
+        "stick": true,
+        "t": 30608.31373695834,
+        "thermal": 0,
+        "visible": true
+      },
+      {
+        "balls": 5,
+        "detail": "full",
+        "first": true,
+        "foreground": true,
+        "fps": 60,
+        "free": true,
+        "k": "before",
+        "lines": 3,
+        "mem": 541622272,
+        "n": 3,
+        "paths": 25,
+        "pending": false,
+        "playing": true,
+        "stick": true,
+        "t": 30610.850997750007,
+        "thermal": 0,
+        "visible": true
+      },
+      {
+        "balls": 5,
+        "detail": "full",
+        "first": true,
+        "foreground": true,
+        "fps": 60,
+        "free": true,
+        "k": "after",
+        "lines": 3,
+        "mem": 541622272,
+        "n": 3,
+        "paths": 25,
+        "pending": false,
+        "playing": true,
+        "stick": true,
+        "t": 30612.667770875007,
+        "thermal": 0,
+        "visible": true
+      }
+    ],
+    "errors": [],
+    "readback": {
+      "bytes": 15534080,
+      "colors": 3975,
+      "j": 724,
+      "row": 9472,
+      "same": true,
+      "seq": 399,
+      "status": 4
+    }
+  }
+}

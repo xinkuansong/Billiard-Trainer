@@ -1,0 +1,248 @@
+{
+  "(1589, 1239)": [
+    {
+      "index": 57,
+      "get": 58,
+      "shown": 44548.87539275001,
+      "branch": "fallback",
+      "coneMM": -7.8325244620837395,
+      "filterMM": -5.227442296318652,
+      "clearanceMM": 3.971705176265567,
+      "nearest": "_5"
+    },
+    {
+      "index": 58,
+      "get": 59,
+      "shown": 44548.89205766668,
+      "branch": "fallback",
+      "coneMM": -7.8325244620837395,
+      "filterMM": -5.227442296318652,
+      "clearanceMM": 3.971705176265567,
+      "nearest": "_5"
+    },
+    {
+      "index": 59,
+      "get": 60,
+      "shown": 44548.90872308335,
+      "branch": "fallback",
+      "coneMM": -7.8325244620837395,
+      "filterMM": -5.227442296318652,
+      "clearanceMM": 3.971705176265567,
+      "nearest": "_5"
+    },
+    {
+      "index": 60,
+      "get": 61,
+      "shown": 44548.925388458345,
+      "branch": "fallback",
+      "coneMM": -7.8325244620837395,
+      "filterMM": -5.227442296318652,
+      "clearanceMM": 3.971705176265567,
+      "nearest": "_5"
+    },
+    {
+      "index": 61,
+      "get": 62,
+      "shown": 44548.958723458345,
+      "branch": "fallback",
+      "coneMM": -7.8325244620837395,
+      "filterMM": -5.227442296318652,
+      "clearanceMM": 3.971705176265567,
+      "nearest": "_5"
+    },
+    {
+      "index": 62,
+      "get": 63,
+      "shown": 44548.97538462501,
+      "branch": "fallback",
+      "coneMM": -7.8325244620837395,
+      "filterMM": -5.227442296318652,
+      "clearanceMM": 3.971705176265567,
+      "nearest": "_5"
+    },
+    {
+      "index": 63,
+      "get": 64,
+      "shown": 44548.99205004168,
+      "branch": "fallback",
+      "coneMM": -7.8325244620837395,
+      "filterMM": -5.227442296318652,
+      "clearanceMM": 3.971705176265567,
+      "nearest": "_5"
+    },
+    {
+      "index": 64,
+      "get": 65,
+      "shown": 44549.025380791674,
+      "branch": "fallback",
+      "coneMM": -7.8325244620837395,
+      "filterMM": -5.227442296318652,
+      "clearanceMM": 3.971705176265567,
+      "nearest": "_5"
+    }
+  ],
+  "(1225, 1048)": [
+    {
+      "index": 57,
+      "get": 58,
+      "shown": 44548.87539275001,
+      "branch": "64",
+      "coneMM": 4.849846277483021,
+      "filterMM": 6.0073699954913495,
+      "clearanceMM": 8.13036713633426,
+      "nearest": "_4"
+    },
+    {
+      "index": 58,
+      "get": 59,
+      "shown": 44548.89205766668,
+      "branch": "64",
+      "coneMM": 4.849846277483021,
+      "filterMM": 6.0073699954913495,
+      "clearanceMM": 8.13036713633426,
+      "nearest": "_4"
+    },
+    {
+      "index": 59,
+      "get": 60,
+      "shown": 44548.90872308335,
+      "branch": "64",
+      "coneMM": 2.4276172813562575,
+      "filterMM": 6.0073699954913495,
+      "clearanceMM": 5.630771460979945,
+      "nearest": "_10"
+    },
+    {
+      "index": 60,
+      "get": 61,
+      "shown": 44548.925388458345,
+      "branch": "fallback",
+      "coneMM": -15.370384606063984,
+      "filterMM": -10.90054048204515,
+      "clearanceMM": -2.6852732123745677,
+      "nearest": "_10"
+    },
+    {
+      "index": 61,
+      "get": 62,
+      "shown": 44548.958723458345,
+      "branch": "fallback",
+      "coneMM": -36.53145370598197,
+      "filterMM": -28.33750246842787,
+      "clearanceMM": -0.40156443159547817,
+      "nearest": "_10"
+    },
+    {
+      "index": 62,
+      "get": 63,
+      "shown": 44548.97538462501,
+      "branch": "fallback",
+      "coneMM": -27.902638451443426,
+      "filterMM": -23.721401509961275,
+      "clearanceMM": 8.13036713633426,
+      "nearest": "_4"
+    },
+    {
+      "index": 63,
+      "get": 64,
+      "shown": 44548.99205004168,
+      "branch": "fallback",
+      "coneMM": -8.8321099292316,
+      "filterMM": -4.851018743639182,
+      "clearanceMM": 8.13036713633426,
+      "nearest": "_4"
+    },
+    {
+      "index": 64,
+      "get": 65,
+      "shown": 44549.025380791674,
+      "branch": "64",
+      "coneMM": 4.849846277483021,
+      "filterMM": 6.0073699954913495,
+      "clearanceMM": 8.13036713633426,
+      "nearest": "_4"
+    }
+  ],
+  "(1201, 1084)": [
+    {
+      "index": 57,
+      "get": 58,
+      "shown": 44548.87539275001,
+      "branch": "64",
+      "coneMM": 2.5430105811103667,
+      "filterMM": 5.733180890144859,
+      "clearanceMM": 24.380601825663646,
+      "nearest": "_10"
+    },
+    {
+      "index": 58,
+      "get": 59,
+      "shown": 44548.89205766668,
+      "branch": "fallback",
+      "coneMM": -15.226014864222947,
+      "filterMM": -12.095434300557622,
+      "clearanceMM": 5.6632015835697995,
+      "nearest": "_10"
+    },
+    {
+      "index": 59,
+      "get": 60,
+      "shown": 44548.90872308335,
+      "branch": "fallback",
+      "coneMM": -33.47295022493154,
+      "filterMM": -29.28269412801258,
+      "clearanceMM": 3.0796641479826117,
+      "nearest": "_10"
+    },
+    {
+      "index": 60,
+      "get": 61,
+      "shown": 44548.925388458345,
+      "branch": "fallback",
+      "coneMM": -37.94400936959167,
+      "filterMM": -29.765310821178034,
+      "clearanceMM": 9.396628936909273,
+      "nearest": "_10"
+    },
+    {
+      "index": 61,
+      "get": 62,
+      "shown": 44548.958723458345,
+      "branch": "fallback",
+      "coneMM": -5.708739279649398,
+      "filterMM": 3.0675409846594865,
+      "clearanceMM": 30.472393088548902,
+      "nearest": "_4"
+    },
+    {
+      "index": 62,
+      "get": 63,
+      "shown": 44548.97538462501,
+      "branch": "64",
+      "coneMM": 2.5430105811103667,
+      "filterMM": 5.733180890144859,
+      "clearanceMM": 30.472393088548902,
+      "nearest": "_4"
+    },
+    {
+      "index": 63,
+      "get": 64,
+      "shown": 44548.99205004168,
+      "branch": "64",
+      "coneMM": 2.5430105811103667,
+      "filterMM": 5.733180890144859,
+      "clearanceMM": 30.472393088548902,
+      "nearest": "_4"
+    },
+    {
+      "index": 64,
+      "get": 65,
+      "shown": 44549.025380791674,
+      "branch": "64",
+      "coneMM": 2.5430105811103667,
+      "filterMM": 5.733180890144859,
+      "clearanceMM": 30.472393088548902,
+      "nearest": "_4"
+    }
+  ]
+}

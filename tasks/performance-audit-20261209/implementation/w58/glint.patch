@@ -1,0 +1,166 @@
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -3412,7 +3412,7 @@
+                 else if let node = vm.scene.allBallNodes[actionKey] { handleTargetTap(node) }
+             } else if !isRackPractice { flash("这颗球已进袋", tone: .warning) }
+         } label: {
+-            PoolBallFace(key: key, diameter: diameter)
++            PoolBallFace(key: key, diameter: diameter, trial58: isDailyClearance && is3D)
+                 .opacity(selected ? 1 : formation != nil ? (formation?.toolsActive == true || onTable ? 1 : 0.25) : (editablePalette ? (onTable ? 0.3 : 1) : (onTable ? 1 : 0.25)))
+                 .overlay(Circle().stroke(BallRoleStyle.current.color, lineWidth: 2)
+                     .padding(-1).opacity(selected ? 1 : 0))
+--- a/CuePhys/Core/Components/PoolBallFace.swift
++++ b/CuePhys/Core/Components/PoolBallFace.swift
+@@ -14,6 +14,7 @@
+     let key: String
+     /// 球直径（点）。
+     let diameter: CGFloat
++    var trial58 = false
+ 
+     var body: some View {
+         let style = PoolBallStyle.style(for: key)
+@@ -58,11 +59,15 @@
+             }
+ 
+             // 镜面高光斑。
+-            Ellipse()
+-                .fill(Color.white.opacity(0.9))
+-                .frame(width: diameter * 0.2, height: diameter * 0.14)
+-                .blur(radius: diameter * 0.015)
+-                .offset(x: -diameter * 0.17, y: -diameter * 0.20)
++            if trial58 {
++                SwitchGlint58(diameter: diameter)
++            } else {
++                Ellipse()
++                    .fill(Color.white.opacity(0.9))
++                    .frame(width: diameter * 0.2, height: diameter * 0.14)
++                    .blur(radius: diameter * 0.015)
++                    .offset(x: -diameter * 0.17, y: -diameter * 0.20)
++            }
+ 
+             Circle().strokeBorder(Color.black.opacity(0.18), lineWidth: max(0.5, diameter * 0.012))
+         }
+@@ -323,3 +328,72 @@
+     }
+     .background(Color.btTableFelt)
+ }
++
++// W58, diagnostic app only. Instrument actual mounted hosts rather than the number of requested balls.
++@MainActor final class HighlightTrial58: ObservableObject {
++    static let shared = HighlightTrial58()
++    @Published var mode = 0
++    let hosts = NSHashTable<UIView>.weakObjects()
++    var made = 0
++    var updates = 0
++    var elapsed = 0.0
++    func snapshot() -> [String:Any] {
++        let views = hosts.allObjects.filter { $0.window != nil }
++        return ["mode": mode, "made": made, "updates": updates, "makeMS": elapsed*1000,
++                "visible": views.count,"cached": views.filter { $0.layer.shouldRasterize }.count,
++                "hosts": views.map { view -> [CGFloat] in
++                    let r = view.convert(view.bounds, to: view.window)
++                    return [r.minX, r.minY, r.width, r.height, view.layer.rasterizationScale]
++                }.sorted { $0[0] < $1[0] }]
++    }
++}
++private struct IsolatedGlint58: View {
++    let diameter: CGFloat
++    var body: some View {
++        Ellipse()
++            .fill(Color.white.opacity(0.9))
++            .frame(width: diameter * 0.2, height: diameter * 0.14)
++            .blur(radius: diameter * 0.015)
++            .offset(x: -diameter * 0.17, y: -diameter * 0.20)
++    }
++}
++
++private struct GlintHost58: UIViewControllerRepresentable {
++    let diameter: CGFloat
++    let cached: Bool
++    func makeUIViewController(context:Context) -> UIHostingController<IsolatedGlint58> {
++        let start = CACurrentMediaTime()
++        let host = UIHostingController(rootView: IsolatedGlint58(diameter: diameter))
++        host.safeAreaRegions = []
++        host.view.backgroundColor = .clear
++        host.view.isOpaque = false
++        host.view.isUserInteractionEnabled = false
++        host.view.accessibilityElementsHidden = true
++        let probe = HighlightTrial58.shared
++        probe.hosts.add(host.view)
++        probe.made += 1
++        probe.elapsed += CACurrentMediaTime() - start
++        return host
++    }
++    func updateUIViewController(_ host:UIHostingController<IsolatedGlint58>,context:Context) {
++        if host.rootView.diameter != diameter { host.rootView = IsolatedGlint58(diameter: diameter) }
++        host.view.layer.rasterizationScale = context.environment.displayScale
++        host.view.layer.shouldRasterize = cached
++        HighlightTrial58.shared.updates += 1
++    }
++}
++
++private struct SwitchGlint58: View {
++    let diameter: CGFloat
++    @ObservedObject var trial = HighlightTrial58.shared
++    var body: some View {
++        if trial.mode == 0 {
++            IsolatedGlint58(diameter: diameter)
++        } else {
++            GlintHost58(diameter: diameter, cached: trial.mode == 1)
++                .frame(width: diameter, height: diameter)
++                .allowsHitTesting(false)
++                .accessibilityHidden(true)
++        }
++    }
++}
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -4149,7 +4149,8 @@
+         meta["sourceDeltas"]=deltas
+         meta["sourceOffsets"]=times
+         func select(_ mode:Int) {
+-            route57 = mode == 1
++            route57 = true
++            HighlightTrial58.shared.mode = mode
+         }
+         func rest() -> Bool {
+             model.scene.closeupViewport?.isPlaying == false && !model.isComputing &&
+@@ -4164,6 +4165,7 @@
+             if ProcessInfo.processInfo.thermalState.rawValue>=2 {save("thermal");return}
+             let n=2-mode
+             var sample:[String:Any]=["n":n,"mode":mode,"before":record55(model),"environment":conditions()]
++            sample["glintBefore"]=HighlightTrial58.shared.snapshot()
+             sample["baseline57"]=counters57()
+             changes.removeAll()
+             accepted55.removeAll()
+@@ -4185,6 +4187,7 @@
+             await pause(240)
+             sample["release"]=CACurrentMediaTime()
+             sample["pressed"]=record55(model)
++            sample["glintHeld"]=HighlightTrial58.shared.snapshot()
+             sample["held57"]=counters57()
+             c.end47(cancelled:false)
+             await pause(200)
+@@ -4206,7 +4209,9 @@
+             var checks=[[String:Any]]()
+             for mode in [0,1] {
+                 select(mode)
++                await pause(525)
+                 var check:[String:Any]=["mode":mode,"start":counters57()]
++                check["mounted"]=HighlightTrial58.shared.snapshot()
+                 let idle="idle-"+String(mode)
+                 shots[idle]=record55(model)
+                 try capture55(model,idle)
+@@ -4224,6 +4229,12 @@
+                 check["rest"]=rest()
+                 checks.append(check)
+             }
++            // Same mounted hosts, disable only native caching for a visual attribution control.
++            select(2)
++            await pause(525)
++            meta["bare"]=HighlightTrial58.shared.snapshot()
++            shots["bare"]=record55(model)
++            try capture55(model,"bare")
+             meta["checks57"]=checks
+             meta["shots"]=shots
+             meta["rest"]=rest()

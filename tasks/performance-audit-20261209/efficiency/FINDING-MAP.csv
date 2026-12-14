@@ -1,0 +1,52 @@
+finding_id,title,efficiency_owner,source_report,detail_status,efficiency_models
+PERF-D01-001,长按触边后仍继续排程,E01,reports/D01.md,cost_model_with_explicit_conditions,E01-01
+PERF-D01-002,第一人称边界搜索嵌套球桌网格射线,E01,reports/D01.md,cost_model_with_explicit_conditions,E01-02
+PERF-D01-003,P01 诊断录制在 Release 源码路径仍存在,E00-工具边界,reports/D01.md,cost_model_with_explicit_conditions,E01-11
+PERF-D01-004,打点盘灰区在 UI 路径同步重复求可用边界,E01,reports/D01.md,cost_model_with_explicit_conditions,E01-03
+PERF-D02-001,硬件能力或精确契约失败会连带退出多个台呢优化阶段,E01,reports/D02.md,cost_model_with_explicit_conditions,E01-08
+PERF-D02-002,非每日清台入口的冷反射准备仍可同步烘焙和等待GPU,E01,reports/D02.md,cost_model_with_explicit_conditions,E01-06
+PERF-D02-003,当前P01临时俯视是按需第二渲染视图；旧截图分支不能替代它的预算,E01,reports/D02.md,cost_model_with_explicit_conditions,E01-05;E01-08
+PERF-D02-004,每次UIView更新在台呢颜色未变时仍遍历球材质并重复写同一uniform,E01,reports/D02.md,cost_model_with_explicit_conditions,E01-04
+PERF-D02-005,特写底图冷缓存仍在MainActor建立完整liveReference场景并同步snapshot,E01,reports/D02.md,cost_model_with_explicit_conditions,E01-07
+PERF-D03-001,部分反解、开球失效后没有合作取消在途计算,E02,reports/D03.md,cost_model_with_explicit_conditions,E02-M01;E02-M04;E02-M05
+PERF-D03-002,单杆失败分支会扩展候选，并可能为落选候选构建呈现数据,E02,reports/D03.md,cost_model_with_explicit_conditions,E02-M01;E02-M03;E02-M05;E02-M07
+PERF-D03-003,空间局部求解的取消检查位于外层，内层自适应/接触迭代需测量尾延迟与分配,E02,reports/D03.md,cost_model_with_explicit_conditions,E02-M02
+PERF-D03-004,并发调用下部分分段计时会互相覆盖，不能据此排序热点,E00-工具边界,reports/D03.md,root_boundary_review,
+PERF-D04A-001,连续瞄准、键入与重复观察意图同步重写恢复档,E03,reports/D04A.md,cost_model_with_explicit_conditions,E03-03
+PERF-D04A-002,场景瞄准连续输入反复移除并新建线节点,E01,reports/D04A.md,parameterized_in_remaining_costs,
+PERF-D04A-003,图谱离屏后保留一个在途八轨批次，取消只挡提交与下一批,E02,reports/D04A.md,cost_model_with_explicit_conditions,E02-M09
+PERF-D04A-004,图谱八轨计算后为全部库数预制轨迹，多次全样本扫描随事件数扩大,E02,reports/D04A.md,cost_model_with_explicit_conditions,E02-M09
+PERF-D04A-005,假想球练习每次答题后在主 Actor 拉取全部角度历史再聚合,E03,reports/D04A.md,parameterized_in_remaining_costs,
+PERF-D04A-006,球感教学 body 在缓存未命中时同步创建真场景和离屏快照,E01,reports/D04A.md,parameterized_in_remaining_costs,
+PERF-D04B-001,思路/打三触边等值微调仍提交预测,E01,reports/D04B.md,cost_model_with_explicit_conditions,E01-01
+PERF-D04B-002,序列冷预览与引导杆间同步真实求解占用主Actor,E02,reports/D04B.md,parameterized_in_remaining_costs,
+PERF-D04B-003,计划列表每模板卡片重复汇总整用户历史,E03,reports/D04B.md,cost_model_with_explicit_conditions,E03-01
+PERF-D04B-004,心得搜索和单日编辑反复在UI路径扫描全史,E03,reports/D04B.md,cost_model_with_explicit_conditions,E03-02;E03-11
+PERF-D04B-005,训练1Hz计时会进入非时钟数据派生链,E03,reports/D04B.md,cost_model_with_explicit_conditions,E03-10
+PERF-D04B-006,首页按钮几何变更时在主线程预计算装饰物理,E00-有界装饰,reports/D04B.md,root_boundary_review,
+PERF-D04B-007,每日自动推荐在盘面边界同步扫描角度窗口,E02,reports/D04B.md,cost_model_with_explicit_conditions,E02-M06
+PERF-D04C-001,七类评分练习杆前在主线程按240Hz预积分终态朝向,E02,reports/D04C.md,cost_model_with_explicit_conditions,E02-M10
+PERF-D04C-002,准度自由练习同步续题且原记录持续增长,E02,reports/D04C.md,cost_model_with_explicit_conditions,E02-M07
+PERF-D04C-003,部分首入或切分类仍同步读解题库,E03,reports/D04C.md,cost_model_with_explicit_conditions,E02-M07
+PERF-D04C-004,当前轨迹评分按两条路径厘米数乘积增长,E02,reports/D04C.md,cost_model_with_explicit_conditions,E02-M07;E02-M08
+PERF-D04C-005,球形编辑重建整套辅助线，撤销与静止测量存在额外增长/刷新,E01/E03,reports/D04C.md,parameterized_in_remaining_costs,
+PERF-D04C-006,空间预览完成后仍构造完整快照、声音事实与显示路线,E02,reports/D04C.md,cost_model_with_explicit_conditions,E02-M11;E02-M12
+PERF-D04C-007,空间练习重入仍同步读取并验证完整历史轨迹,E03,reports/D04C.md,parameterized_in_remaining_costs,
+PERF-D04C-008,照片入口使用完整源图，输出上限不限制解码/归一化工作集,E03,reports/D04C.md,cost_model_with_explicit_conditions,E03-13
+PERF-D04C-009,精讲保留已访问球形全部section与图片，图集一次收集当前图片,E03,reports/D04C.md,cost_model_with_explicit_conditions,E03-14
+PERF-D04C-010,训练目标页仍全历史Query并重复聚合,E03,reports/D04C.md,parameterized_in_remaining_costs,
+PERF-D04C-011,大型单条记录编辑同步生成完整草稿和输入行,E03,reports/D04C.md,parameterized_in_remaining_costs,
+PERF-D05-001,恢复练习在主线程扫描并解码同类全历史,E03,reports/D05.md,cost_model_with_explicit_conditions,E03-04;E03-11
+PERF-D05-002,同步意图不合并，重复上传同一实体的最新快照,E03,reports/D05.md,cost_model_with_explicit_conditions,E03-05
+PERF-D05-003,自定义球形同步逐操作主线程整档读写，验证含二重扫描,E03,reports/D05.md,cost_model_with_explicit_conditions,E03-06
+PERF-D05-004,显式 owner 合并/保留在主线程一次处理完整数据图,E03,reports/D05.md,parameterized_in_remaining_costs,
+PERF-D05-005,云恢复分页限制行数，完整响应字节仍可能很大,E03,reports/D05.md,cost_model_with_explicit_conditions,E03-12
+PERF-D05-006,读取“今天”先 fetch owner 全部日程,E03,reports/D05.md,cost_model_with_explicit_conditions,E03-07
+PERF-D05-007,排课、权益与详情来源检查重复同步解码 Bundle 内容,E03,reports/D05.md,cost_model_with_explicit_conditions,E03-08
+PERF-D06-001,共享浮窗边界检测在挂载期间周期性扫描 UIWindow,E01,reports/D06.md,cost_model_with_explicit_conditions,E01-09
+PERF-D06-002,音效开启后的冷准备包含 MainActor 文件读取、转换及重复样本准备,E03,reports/D06.md,parameterized_in_remaining_costs,
+PERF-D06-003,大量未完成组数放大输入控件数量与 activeIndex 重扫,E03,reports/D06.md,cost_model_with_explicit_conditions,E03-09
+PERF-D06-004,预热取消以阶段为粒度，失活/清缓存会同步等待当前阶段,E03,reports/D06.md,parameterized_in_remaining_costs,
+PERF-D06-005,离线视频写入背压等待缺少失败/取消出口,E00-离线工具,reports/D06.md,root_boundary_review,
+PERF-D06-006,隐藏但保留页面的恢复与库存 timer 需要运行态闭环,E01,reports/D06.md,cost_model_with_explicit_conditions,E01-10
+PERF-D06-007,分享卡首次渲染和微信编码串行占用 MainActor,E03,reports/D06.md,parameterized_in_remaining_costs,

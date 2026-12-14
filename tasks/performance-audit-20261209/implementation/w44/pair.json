@@ -1,0 +1,196 @@
+{
+  "run": "17353ad7b05b485cb8ccee69fe72b4b8",
+  "control": {
+    "pid": 1776,
+    "duration": 1417.044125,
+    "inputs": 78,
+    "activeDraws": 81,
+    "allDraws": 112,
+    "markDraws": 80,
+    "markCPU": 1.181371,
+    "page": 125,
+    "updateUIView": 125,
+    "publish": 678,
+    "roots": 80,
+    "rootRate": 56.455546,
+    "sleeping": 71,
+    "queueMs": 382.501209,
+    "queuePct": 26.992893,
+    "running": 922.282134,
+    "runningPct": 65.084927,
+    "blocked": 449.705246,
+    "gaps": [
+      27.048416,
+      65.65925
+    ],
+    "request": [
+      5.946792,
+      32.995208,
+      98.654458
+    ],
+    "reqFromSample": [
+      9.610042,
+      36.658458,
+      102.317708
+    ],
+    "eyes": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        4
+      ]
+    ],
+    "latest": [
+      1,
+      2,
+      4
+    ],
+    "shown": [
+      null,
+      null,
+      118.710792
+    ],
+    "cpuStart": [
+      26.00083,
+      34.02129
+    ],
+    "queueStart": [
+      0,
+      30.483209
+    ],
+    "firstWait": 37.5095,
+    "wait": {
+      "n": 27,
+      "ms": 238.692127,
+      "median": 6.879083,
+      "p95": 19.471417,
+      "maximum": 37.5095
+    },
+    "waitOverlap": 117.798667,
+    "lag": {
+      "n": 78,
+      "ms": 913.653168,
+      "median": 12.788396,
+      "p95": 15.906042,
+      "maximum": 18.853542
+    },
+    "p95": 24.88925,
+    "peak": 65.65925,
+    "pose": "FAIL",
+    "poseDiff": [
+      {
+        "element": 12,
+        "input": 3220185811,
+        "settled": 3220185810
+      }
+    ]
+  },
+  "isolated": {
+    "pid": 1784,
+    "duration": 1398.740542,
+    "inputs": 77,
+    "activeDraws": 80,
+    "allDraws": 111,
+    "markDraws": 0,
+    "markCPU": 0,
+    "page": 124,
+    "updateUIView": 124,
+    "publish": 667,
+    "roots": 79,
+    "rootRate": 56.479381,
+    "sleeping": 74,
+    "queueMs": 391.455588,
+    "queuePct": 27.98629,
+    "running": 897.54394,
+    "runningPct": 64.168008,
+    "blocked": 457.542465,
+    "gaps": [
+      28.459917,
+      60.398625
+    ],
+    "request": [
+      4.515583,
+      32.9755,
+      93.374125
+    ],
+    "reqFromSample": [
+      11.979,
+      40.438917,
+      100.837542
+    ],
+    "eyes": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        4
+      ]
+    ],
+    "latest": [
+      1,
+      2,
+      4
+    ],
+    "shown": [
+      null,
+      null,
+      117.7035
+    ],
+    "cpuStart": [
+      27.220126,
+      29.073547
+    ],
+    "queueStart": [
+      0,
+      30.494959
+    ],
+    "firstWait": 34.935,
+    "wait": {
+      "n": 27,
+      "ms": 194.57071,
+      "median": 5.225375,
+      "p95": 15.686042,
+      "maximum": 34.935
+    },
+    "waitOverlap": 93.935054,
+    "lag": {
+      "n": 77,
+      "ms": 478.918918,
+      "median": 7.223292,
+      "p95": 10.134375,
+      "maximum": 14.543
+    },
+    "p95": 24.74675,
+    "peak": 60.398625,
+    "pose": "FAIL",
+    "poseDiff": [
+      {
+        "element": 12,
+        "input": 3220185811,
+        "settled": 3220185810
+      }
+    ]
+  },
+  "pixelCount": 16,
+  "configDiff": {
+    "delegate": [
+      "Optional(<CuePhys.FrameDelegate: 0x159021740>)",
+      "Optional(<CuePhys.FrameDelegate: 0x1124774c0>)"
+    ],
+    "level": [
+      0.949999988079071,
+      0.8999999761581421
+    ]
+  },
+  "beforeDiff": {},
+  "afterDiff": {},
+  "inputMatch": false,
+  "lastMatch": true
+}

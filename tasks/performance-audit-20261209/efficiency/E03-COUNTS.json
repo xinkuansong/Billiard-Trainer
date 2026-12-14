@@ -1,0 +1,1344 @@
+{
+  "status": "complete_static_pending_orchestrator_acceptance",
+  "baseline": "c9a35029451b7648a63532272dfed29173fceeea",
+  "scope": "14条静态工作次数及假设规模算术；非运行计时，不新增PERF缺陷计数",
+  "runtime_validated": 0,
+  "models": [
+    {
+      "id": "E03-01",
+      "title": "计划列表每张卡重算整用户历史",
+      "related_perf": [
+        "PERF-D04B-003"
+      ],
+      "trigger": "一次列表更新实际计算 V 张模板卡；K 次这样的更新",
+      "variables": {
+        "S": "owner历史会话条数",
+        "V": "本次实际求值卡数，不等于所有模板数",
+        "K": "完整更新次数"
+      },
+      "formulas": {
+        "current_session_visits": "K*V*S",
+        "avoidable_session_visits": "K*(V-1)*S",
+        "once_per_update_visits": "K*S"
+      },
+      "examples": [
+        {
+          "label": "假设规模算术，非运行结果",
+          "inputs": {
+            "S": 10000,
+            "V": 8,
+            "K": 5
+          },
+          "outputs": {
+            "current_session_visits": 400000,
+            "avoidable_session_visits": 350000,
+            "once_per_update_visits": 50000
+          }
+        }
+      ],
+      "execution": "MainActor/UI；只计显式会话检查，不假定每次都是SQL/关系fault。",
+      "avoidable_work": "同一次列表更新复用一份计数快照，去掉 V-1 份相同全史遍历；K*S是保守的一次/更新计数。如果K次更新仍是同一数据revision，还可跨更新复用，但本例未算该额外收益。",
+      "effective_guards": "LazyVStack限制本次创建数量；首页已有后台overview。",
+      "semantic_constraints": "必须保留owner、kind、非空drillEntries、旧sourceKind=nil、会话ID去重与模板关联口径。",
+      "anchors": [
+        {
+          "path": "CuePhys/Features/Training/Views/PlanListView.swift",
+          "sha256": "d74f11e1e3835e819b32c981a3f49e1a8b48e46e2e177d9a8db19ce9f7b23ca2",
+          "line_ranges": [
+            [
+              31,
+              43
+            ],
+            [
+              231,
+              242
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Features/Training/ViewModels/TrainingHomeViewModel.swift",
+          "sha256": "ddf959471f0883c4661fb596244365be60b7fca259904a77afc03bdf1a331ab9",
+          "line_ranges": [
+            [
+              568,
+              582
+            ]
+          ]
+        }
+      ],
+      "conditions": "所有V卡都执行customPlanCard；每次更新内历史不变。K是完整更新次数，不假定K个不同revision，也不按显示FPS猜。",
+      "complexity": "显式会话检查 O(KVS)；同次快照 O(KS+KV)。entries筛选与集合/字符串成本另计。",
+      "unknown_coefficients": "真实SwiftUI求值次数、关系fault、每session entries数",
+      "classification": "明确重复工作与条件规模",
+      "input_constraints": "S>=0,V>=1,K>=1；同一次更新中S固定。"
+    },
+    {
+      "id": "E03-02",
+      "title": "心得列表及单日详情的重复全史过滤",
+      "related_perf": [
+        "PERF-D04B-004"
+      ],
+      "trigger": "搜索更新列表；单日详情状态变化后重算",
+      "variables": {
+        "S": "owner drill会话条数",
+        "K": "列表完整表达式求值次数",
+        "R": "详情该日可见记录数",
+        "G": "详情完整内容求值次数"
+      },
+      "formulas": {
+        "list_filter_visits": "2*K*S",
+        "list_once_visits": "K*S",
+        "list_avoidable_visits": "K*S",
+        "detail_content_filter_visits": "G*(R+3)*S",
+        "detail_once_visits": "G*S",
+        "detail_content_avoidable_visits": "G*(R+2)*S"
+      },
+      "examples": [
+        {
+          "label": "假设规模算术，非运行结果",
+          "inputs": {
+            "S": 10000,
+            "K": 10,
+            "R": 5,
+            "G": 1
+          },
+          "outputs": {
+            "list_filter_visits": 200000,
+            "list_once_visits": 100000,
+            "list_avoidable_visits": 100000,
+            "detail_content_filter_visits": 80000,
+            "detail_once_visits": 10000,
+            "detail_content_avoidable_visits": 70000
+          }
+        }
+      ],
+      "execution": "MainActor/UI；每次过滤还可能做字符串拆行/regex/关系检查与排序，其系数随文本长度和entries数量变化。",
+      "avoidable_work": "列表visible.isEmpty与days(visible)合为一次快照；详情records复用同次快照，再收敛数据范围。",
+      "effective_guards": "搜索结果有LazyVStack；免费日期过滤、短路逻辑；编辑只是draft，显式保存才写库。",
+      "semantic_constraints": "reportingDate含手动补记/时区，保留权限、空编号去除、原文不变与显示排序。",
+      "anchors": [
+        {
+          "path": "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift",
+          "sha256": "6515adc31667668b22fc9d6af6a37b014cc6064daf208b10a1be1c464e1aaacc",
+          "line_ranges": [
+            [
+              5,
+              28
+            ],
+            [
+              41,
+              53
+            ],
+            [
+              65,
+              100
+            ],
+            [
+              139,
+              158
+            ],
+            [
+              193,
+              215
+            ],
+            [
+              237,
+              260
+            ]
+          ]
+        }
+      ],
+      "conditions": "详情核心内容含count+ForEach+逐R行records.first+isEmpty，共R+3；不含toolbar的额外records.isEmpty、onAppear和beginEditing。K不是键数必然值，SwiftUI合并待计数。",
+      "complexity": "列表显式过滤 O(KS)但每次两遍；详情核心内容 O(G(R+3)S)，另有结果排序/文本处理。",
+      "unknown_coefficients": "SwiftUI失效次数、字符串长度/regex、结果排序",
+      "classification": "明确重复工作与条件规模",
+      "input_constraints": "S>=0,K>=1,R>=0,G>=1；detail求值次数包括每行records.first。"
+    },
+    {
+      "id": "E03-03",
+      "title": "连续草稿输入整档序列化与atomic写请求",
+      "related_perf": [
+        "PERF-D04A-001"
+      ],
+      "trigger": "有效aim/nudge、userInput didSet、观察开始；必须通过saveDraft guards且未进入finished可退休分支",
+      "variables": {
+        "E": "成功经过guard的保存调用次数",
+        "A": "本例每次完整envelope编码字节",
+        "C": "假设可保留的必要持久边界数"
+      },
+      "formulas": {
+        "encode_calls": "E",
+        "atomic_write_calls": "E",
+        "logical_encoded_bytes": "E*A",
+        "conditional_coalesced_bytes": "C*A",
+        "conditional_avoided_bytes": "(E-C)*A"
+      },
+      "examples": [
+        {
+          "label": "假设规模算术，非运行结果",
+          "inputs": {
+            "E": 600,
+            "A": 65536,
+            "C": 20
+          },
+          "outputs": {
+            "encode_calls": 600,
+            "atomic_write_calls": 600,
+            "logical_encoded_bytes": 39321600,
+            "conditional_coalesced_bytes": 1310720,
+            "conditional_avoided_bytes": 38010880
+          }
+        }
+      ],
+      "execution": "MainActor同步encode/createDirectory/write；逻辑写字节非物理闪存刷盘量；等待OS IO和CPU编码须分开。",
+      "avoidable_work": "去掉等值观察/多次赋值中间态可减少确定冗余；跨输入合并到C仅为候选，需要先证明恢复耐久语义，非已允许删除580次提交。",
+      "effective_guards": "restoring/checkpointRetry/run/owner守卫；每日清台保存是离散边界，不能套用600次；普通题数/额度可能有界。",
+      "semantic_constraints": "提交前落档、receipt、pending确认、owner隔离、异常退出恢复不可丢；Swift数组/字典CoW赋值不等于每次深拷贝，JSON编码才明确遍历持久内容。",
+      "anchors": [
+        {
+          "path": "CuePhys/Core/Training/TrainingCheckpointStore.swift",
+          "sha256": "64fa1deced83b4dc76e24e400b5c0c674a01b372178035d6102bf55955cbb30e",
+          "line_ranges": [
+            [
+              29,
+              32
+            ],
+            [
+              131,
+              174
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Features/AngleTraining/Views/AimPointSceneTrainingView.swift",
+          "sha256": "8215854c93f84b3e5b0e25778cdb070d1ec460437930ffe8746c2719089ab2d2",
+          "line_ranges": [
+            [
+              226,
+              242
+            ],
+            [
+              403,
+              407
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Features/AngleTraining/ViewModels/AimingQuizViewModel.swift",
+          "sha256": "d408bb975ee7c1ea6ba94997bf9318747a13042c29759a597d19bcbbb24a50fd",
+          "line_ranges": [
+            [
+              21,
+              21
+            ],
+            [
+              400,
+              414
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Features/AngleTraining/Views/NumericKeypadHUD.swift",
+          "sha256": "8eb069e8d909af76d253973a9a5a7296545b91b673e31227f7a7c35979f57983",
+          "line_ranges": [
+            [
+              163,
+              171
+            ]
+          ]
+        }
+      ],
+      "conditions": "A固定是便于算术，真实字节是sum(A_i)，答案增长时A_i增加；输入0替换可能清空再append产生两次didSet。",
+      "complexity": "编码总工作 O(sum(A_i))、E次文件调用；A是编码输出规模代理，不是逐字节CPU系数。",
+      "unknown_coefficients": "每事件是否触发、envelope增长、编码/OS IO时间",
+      "classification": "条件规模风险",
+      "input_constraints": "0<=C<=E；A示例固定，真实用sum(A_i)。C只是条件方案输入。"
+    },
+    {
+      "id": "E03-04",
+      "title": "练习恢复按同类全历史解码",
+      "related_perf": [
+        "PERF-D05-001"
+      ],
+      "trigger": "attach首次恢复或读失败重试；非每帧",
+      "variables": {
+        "N": "owner+kind且sourceID匹配的记录数",
+        "B": "本例每条存储payload字节",
+        "A": "有效active候选数"
+      },
+      "formulas": {
+        "payload_decode_calls": "N",
+        "stored_payload_bytes_visited": "N*B",
+        "conditional_indexed_candidate_decodes": "A",
+        "conditional_non_candidate_decodes_avoided": "N-A"
+      },
+      "examples": [
+        {
+          "label": "假设规模算术，非运行结果",
+          "inputs": {
+            "N": 1000,
+            "B": 32768,
+            "A": 1
+          },
+          "outputs": {
+            "payload_decode_calls": 1000,
+            "stored_payload_bytes_visited": 32768000,
+            "conditional_indexed_candidate_decodes": 1,
+            "conditional_non_candidate_decodes_avoided": 999
+          }
+        }
+      ],
+      "execution": "MainActor fetch/date排序→每条解压/解码→active检查；排序复杂度取决于存储执行计划，不能断言SQLite全排序；访问总字节非RSS。",
+      "avoidable_work": "如果恢复投影可直接给候选，可避免ended载荷解码；不兼容/损坏记录诊断须另有完整策略，不能简单fetchLimit=1。",
+      "effective_guards": "VM attach有首次guard；新普通历史读取后台summary，不走此recovery；载荷版本/owner校验保护。",
+      "semantic_constraints": "仍按payload.updatedAt选最新兼容active，跨2D/3D恢复、不兼容候选/错误提示、活动回放保护必须保留。",
+      "anchors": [
+        {
+          "path": "CuePhys/Data/Repositories/Local/LocalBankPracticeRepository.swift",
+          "sha256": "f2f9e901aa2f2bd922beaa43dcd1ce0c8587ab3ec0030bffd3c632b8ca18a972",
+          "line_ranges": [
+            [
+              29,
+              30
+            ],
+            [
+              107,
+              131
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Features/BankPractice/BankPracticeViewModel.swift",
+          "sha256": "b3b0acffc546348bcf4c1051bdcf81ea4e71e2d6196df57e8e7dd882c512a887",
+          "line_ranges": [
+            [
+              222,
+              262
+            ]
+          ]
+        }
+      ],
+      "conditions": "N条均匹配sourceID且有payload；解压后的字节另记R_i，不能用B推出真实内存。",
+      "complexity": "N次payload decode，总解码工作由sum(R_i)及对象结构决定；返回记录集合 O(N)。",
+      "unknown_coefficients": "真实N、压缩比R_i/B_i、数据库执行计划",
+      "classification": "条件规模风险",
+      "input_constraints": "0<=A<=N；N为匹配后且含payload的候选。"
+    },
+    {
+      "id": "E03-05",
+      "title": "同步排队Q与唯一实体U的放大",
+      "related_perf": [
+        "PERF-D05-002"
+      ],
+      "trigger": "已明确同意云同步后的一轮积压处理",
+      "variables": {
+        "Q": "排队意图条数",
+        "U": "唯一可合并实体数",
+        "B": "每次上传最新payload的原始Data字节，不含DTO/JSON/base64"
+      },
+      "formulas": {
+        "current_upload_requests": "Q",
+        "conditional_coalesced_requests": "U",
+        "conditional_avoidable_requests": "Q-U",
+        "current_payload_bytes": "Q*B",
+        "conditional_coalesced_payload_bytes": "U*B",
+        "conditional_avoidable_payload_bytes": "(Q-U)*B",
+        "success_ack_batches": "ceil(Q/64)"
+      },
+      "examples": [
+        {
+          "label": "假设规模算术，非运行结果",
+          "inputs": {
+            "Q": 200,
+            "U": 10,
+            "B": 131072
+          },
+          "outputs": {
+            "current_upload_requests": 200,
+            "conditional_coalesced_requests": 10,
+            "conditional_avoidable_requests": 190,
+            "current_payload_bytes": 26214400,
+            "conditional_coalesced_payload_bytes": 1310720,
+            "conditional_avoidable_payload_bytes": 24903680,
+            "success_ack_batches": 4
+          }
+        }
+      ],
+      "execution": "MainActor读取整个意图队列/按ID取最新记录/转DTO；await网络让出主线程。请求数、主线程准备、网络等待、服务端事务是不同成本。",
+      "avoidable_work": "仅同owner、同entity的可交换状态update组，且没有inflight新编辑/删除时，Q→U才成立；生成安全coalescing可减少重复快照。",
+      "effective_guards": "同意/owner/session代次、single-flight、5–300s失败退避；成功才删除，最终分64个确认。",
+      "semantic_constraints": "create/update/delete顺序、上传中编辑代次、pending delete禁止恢复复活；永久失败需可恢复保留而非丢弃。中断确认前已成功项会重发，不能为去重丢意图。",
+      "anchors": [
+        {
+          "path": "CuePhys/Data/Repositories/Local/LocalBankPracticeRepository.swift",
+          "sha256": "f2f9e901aa2f2bd922beaa43dcd1ce0c8587ab3ec0030bffd3c632b8ca18a972",
+          "line_ranges": [
+            [
+              90,
+              98
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Data/Services/SyncQueueManager.swift",
+          "sha256": "2afacbe81eecd5e09a53c6987643486dff36e6c4eb23602ed5cb34cf9f241e82",
+          "line_ranges": [
+            [
+              119,
+              179
+            ],
+            [
+              211,
+              255
+            ],
+            [
+              271,
+              285
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Data/Services/AccountDataCoordinator.swift",
+          "sha256": "a1be6c75c31d15dcfbbb3772f6d3767b67d4a11d305348143bbaf864552fb399",
+          "line_ranges": [
+            [
+              239,
+              271
+            ]
+          ]
+        }
+      ],
+      "conditions": "示例所有Q条是已存在的U实体的update，均上传成功且快照保持不变。混有delete/create或在途新generation时重新分组，禁止机械Q/U加速比。",
+      "complexity": "Q次请求/DTO准备；有效状态合并后条件性U次，队列与网络总量 O(QB)。",
+      "unknown_coefficients": "真实Q/U分布、同实体编辑代次、网络延迟和DTO字节",
+      "classification": "条件规模风险",
+      "input_constraints": "1<=U<=Q；示例全部是稳定的update，不含create/delete/inflight变化。"
+    },
+    {
+      "id": "E03-06",
+      "title": "自定义球形整档事务次数与metadata×templates验证",
+      "related_perf": [
+        "PERF-D05-003"
+      ],
+      "trigger": "非full同步，D个脏操作成功、P个下载页；无旧版本迁移/冲突新增",
+      "variables": {
+        "T": "存活模板数",
+        "M": "metadata数含tombstone且M>=T",
+        "D": "本轮dirty操作数",
+        "P": "下载页面数",
+        "A": "示例近似固定的整档字节"
+      },
+      "formulas": {
+        "archive_loads": "2*D+2*P+4",
+        "archive_writes": "2*D+P+1",
+        "archive_validations": "4*D+3*P+5",
+        "membership_comparisons_per_validation": "T*(T+1)//2+(M-T)*T",
+        "membership_comparisons_total": "(4*D+3*P+5)*(T*(T+1)//2+(M-T)*T)",
+        "logical_read_bytes": "(2*D+2*P+4)*A",
+        "logical_write_bytes": "(2*D+P+1)*A",
+        "candidate_index_ops": "(4*D+3*P+5)*(T+M)"
+      },
+      "examples": [
+        {
+          "label": "假设规模算术，非运行结果",
+          "inputs": {
+            "T": 100,
+            "M": 150,
+            "D": 20,
+            "P": 1,
+            "A": 2097152
+          },
+          "outputs": {
+            "archive_loads": 46,
+            "archive_writes": 42,
+            "archive_validations": 88,
+            "membership_comparisons_per_validation": 10050,
+            "membership_comparisons_total": 884400,
+            "logical_read_bytes": 96468992,
+            "logical_write_bytes": 88080384,
+            "candidate_index_ops": 22000
+          }
+        }
+      ],
+      "execution": "MainActor每次load→validate→save再validate；网络await之外同步工作。比较数只计templates.contains的ID谓词，不含模板几何/JSON/其他校验。",
+      "avoidable_work": "每次验证建ID Set可把嵌套线性成员比较换为T次插入+M次查询（期望）；整档A可改分记录/日志粒度、跳过无变化状态写，但不能未经协议设计把42次耐久操作压成1次。",
+      "effective_guards": "单模板结构与256KiB传输限制；immutable operationId、generation、cursor原子性，多实例不拿过期archive覆写。",
+      "semantic_constraints": "保留pending/ack耐久、tombstone、冲突副本、转移receipts和坏分页原子性。CoW archive局部赋值不直接算A次深拷贝。",
+      "anchors": [
+        {
+          "path": "CuePhys/Data/Services/CustomFormationStore.swift",
+          "sha256": "020b70c884737682fd42e935a33f058bc8cbde4849f147f81a321e849437d968",
+          "line_ranges": [
+            [
+              151,
+              200
+            ],
+            [
+              233,
+              297
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Data/Services/CustomFormationSyncService.swift",
+          "sha256": "79398b1a621e21ab74e700032ad363f11c6bec674694d5e7a301a63aadc95a43",
+          "line_ranges": [
+            [
+              39,
+              84
+            ]
+          ]
+        }
+      ],
+      "conditions": "version2有效档案且T/M不变。live模板contains命中位置和为T(T+1)/2；M-T个tombstone各扫T。full模式初始cursor免一次load，失败/冲突路径另算。",
+      "complexity": "整档IO O((D+P)A)；成员验证 O((D+P)MT)上界，可换为期望O((D+P)(M+T))集合操作。",
+      "unknown_coefficients": "真实T/M/D/P/A、JSON结构与文件IO时间",
+      "classification": "条件规模风险",
+      "input_constraints": "M>=T>=0,D>=0,P>=1；有效version2、成功、无新增冲突，T/M固定。"
+    },
+    {
+      "id": "E03-07",
+      "title": "今日安排与延续操作的全日程重复读取",
+      "related_perf": [
+        "PERF-D05-006"
+      ],
+      "trigger": "首页task today或显式carryForwardLatestUnfinished",
+      "variables": {
+        "S": "owner全部日程数",
+        "H": "延续分支是否有activePlan与officialPlan，0/1"
+      },
+      "formulas": {
+        "today_query_calls": "1",
+        "today_rows_returned": "S",
+        "carry_query_calls": "3+H",
+        "carry_rows_returned": "(3+H)*S"
+      },
+      "examples": [
+        {
+          "label": "假设规模算术，非运行结果",
+          "inputs": {
+            "S": 3650,
+            "H": 1
+          },
+          "outputs": {
+            "today_query_calls": 1,
+            "today_rows_returned": 3650,
+            "carry_query_calls": 4,
+            "carry_rows_returned": 14600
+          }
+        }
+      ],
+      "execution": "MainActor同步fetch与筛选；返回model数量/数组遍历计数不等同物理磁盘行读或关系fault数量。",
+      "avoidable_work": "查询当前日/需要归档旧日，复用一次操作的日程快照，减少重复全S；可避免量依保留的归档/未完成索引策略，未填不成立的常量目标。",
+      "effective_guards": "首页只在task触发，不是每body；new TrainingTodayRead摘要另有日期/ID范围。",
+      "semantic_constraints": "localDayKey/时区、同日确定选取、latest archived unfinished、课程推进role、旧日归档不可改变，不删日程。",
+      "anchors": [
+        {
+          "path": "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+          "sha256": "a44855e009a93acac0738e0188a301acf198263a670a284c391f748e8e1ad16b",
+          "line_ranges": [
+            [
+              202,
+              227
+            ],
+            [
+              411,
+              414
+            ],
+            [
+              435,
+              476
+            ],
+            [
+              498,
+              501
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Features/Training/Views/TrainingHomeView.swift",
+          "sha256": "60474ea5a5545c39c8eca4ff7cfa30499146a31ce09945dc42318ce0952b8c1c",
+          "line_ranges": [
+            [
+              169,
+              185
+            ],
+            [
+              1242,
+              1255
+            ]
+          ]
+        }
+      ],
+      "conditions": "找到previous才继续；current查询1、latest查询1、最终requiredToday1；H=1的addOfficialLessons再requiredToday1，即使所选official ids为空也会进入。",
+      "complexity": "有限调用次数×全部S日程，O(S)每次；旧日筛选/归档遍历与保存另计。",
+      "unknown_coefficients": "真实S、归档状态分布、modelContext对象复用",
+      "classification": "条件规模风险",
+      "input_constraints": "H∈{0,1},S>=1；carry已找到previous。"
+    },
+    {
+      "id": "E03-08",
+      "title": "Bundle内容在授权与快照、历史来源中重复解码",
+      "related_perf": [
+        "PERF-D05-007"
+      ],
+      "trigger": "课程批量加入今日安排；另一个独立场景为历史详情body来源检查与点击",
+      "variables": {
+        "R": "新加入课程中drill引用次数，可重复ID",
+        "U": "R次引用中的不同有效drill ID数",
+        "C": "Bundle类别数，当前8",
+        "H": "同一历史详情来源检查实际body求值次数",
+        "J": "来源跳转点击数"
+      },
+      "formulas": {
+        "course_explicit_decodes": "2*R",
+        "course_version_cache_decodes": "U",
+        "course_avoidable_decodes": "2*R-U",
+        "course_category_probe_upper": "2*R*C",
+        "history_source_decodes": "H+J",
+        "history_version_cache_decodes": "1",
+        "history_avoidable_decodes": "H+J-1"
+      },
+      "examples": [
+        {
+          "label": "假设规模算术，非运行结果",
+          "inputs": {
+            "R": 60,
+            "U": 12,
+            "C": 8,
+            "H": 10,
+            "J": 1
+          },
+          "outputs": {
+            "course_explicit_decodes": 120,
+            "course_version_cache_decodes": 12,
+            "course_avoidable_decodes": 108,
+            "course_category_probe_upper": 960,
+            "history_source_decodes": 11,
+            "history_version_cache_decodes": 1,
+            "history_avoidable_decodes": 10
+          }
+        }
+      ],
+      "execution": "这两个消费者在UI/MainActor同步调用nonisolated静态函数；nonisolated不自动迁出主线程。每次有效decode含Bundle查找、Data(contentsOf:)和JSONDecoder；字节/结构复杂度随资源变化。",
+      "avoidable_work": "授权与快照共享同一内容版本的已解析值；历史来源的存在性结果按内容版本/ID失效。两场景分别是120→12次、11→1次，不把它们相加成单次操作。",
+      "effective_guards": "DrillContentService主目录加载及DrillTryoutBoardStore已有缓存；本模型只计不经过这些缓存的明确静态decode。缺失/损坏短路，已存在日程不再制作快照。",
+      "semantic_constraints": "不得把未知内容默认为免费；保持旧记录冻结快照、权益当下判断、OTA/版本失效、错误诊断。缓存内容不能缓存用户权益许可。",
+      "anchors": [
+        {
+          "path": "CuePhys/Data/Services/DrillContentService.swift",
+          "sha256": "4b77ded4a3f445d4fa0468d2d104cb1cdbfec135e8c79fcf1da11192613e50de",
+          "line_ranges": [
+            [
+              399,
+              408
+            ],
+            [
+              544,
+              560
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Data/Services/DrillTrainingPlanService.swift",
+          "sha256": "eaadba341871622d24c9852d184f7977b1ffa19b6c3351d5d859ee22d9e702ae",
+          "line_ranges": [
+            [
+              21,
+              23
+            ],
+            [
+              35,
+              40
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+          "sha256": "a44855e009a93acac0738e0188a301acf198263a670a284c391f748e8e1ad16b",
+          "line_ranges": [
+            [
+              240,
+              280
+            ],
+            [
+              532,
+              558
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Features/Training/Views/PlanDetailView.swift",
+          "sha256": "e8cb17a0e78f05869ed4370f05c811b074932468d0792f919fb644bb25aa7bd0",
+          "line_ranges": [
+            [
+              819,
+              835
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Features/History/Views/TrainingDetailView.swift",
+          "sha256": "684497f4766301193bc93e0fdd478088d40c8da09fb54c602b914e4679ebc1f7",
+          "line_ranges": [
+            [
+              233,
+              242
+            ],
+            [
+              279,
+              301
+            ]
+          ]
+        }
+      ],
+      "conditions": "课程场景R引用均有效、权限通过且所选课尚未加入。2R仅授权与snapshot的两遍，不是整个操作所有内容工作的上限。每次命中类别只探测1至C处；2RC为上界。历史场景为有效且稳定的同一official/library来源，template走fetchCount不适用。",
+      "complexity": "所计两遍为2R次decode，成本 O(sum(resource_bytes_at_each_call))；版本cache降低至U次冷decode。",
+      "unknown_coefficients": "各内容字节/类别命中位置、调用次数/版本",
+      "classification": "明确重复工作与条件规模",
+      "input_constraints": "1<=U<=R,C=8；H+J>=1，课程与历史是独立场景。"
+    },
+    {
+      "id": "E03-09",
+      "title": "录入网格重复firstIndex与每字段预建数字键盘",
+      "related_perf": [
+        "PERF-D06-003"
+      ],
+      "trigger": "一次网格行状态求值；另计实际makeUIView创建的未完成行字段",
+      "variables": {
+        "k": "已完成前缀行数",
+        "m": "其后未完成行数",
+        "E": "两个数字字段均实际makeUIView的未完成行数",
+        "A": "候选按需保留的键盘数，例1个焦点字段"
+      },
+      "formulas": {
+        "row_local_completed_checks": "k+m",
+        "first_index_checks": "m*(k+1)",
+        "once_first_index_checks": "k+1",
+        "avoidable_first_index_checks": "(m-1)*(k+1)",
+        "created_fields": "2*E",
+        "created_keyboards": "2*E",
+        "created_buttons": "24*E",
+        "created_stacks": "10*E",
+        "conditional_deferred_buttons": "12*(2*E-A)"
+      },
+      "examples": [
+        {
+          "label": "假设规模算术，非运行结果",
+          "inputs": {
+            "k": 100,
+            "m": 100,
+            "E": 100,
+            "A": 1
+          },
+          "outputs": {
+            "row_local_completed_checks": 200,
+            "first_index_checks": 10100,
+            "once_first_index_checks": 101,
+            "avoidable_first_index_checks": 9999,
+            "created_fields": 200,
+            "created_keyboards": 200,
+            "created_buttons": 2400,
+            "created_stacks": 1000,
+            "conditional_deferred_buttons": 2388
+          }
+        }
+      ],
+      "execution": "UI/MainActor同步firstIndex及UIKit构造。每字段一套UIInputView、4行+1容器UIStackView、12个UIButton；布局约束/配置/闭包另计。对象数不是字节或峰值RSS。",
+      "avoidable_work": "一次求值先算activeIndex，保持行状态不变即可少9999次ID位置前的完成标志检查。键盘可探索首次聚焦再构造/安全复用；2388是例中可后移的按钮构造，不是已证明总生命周期免分配。",
+      "effective_guards": "已完成行使用Text；UIKit representable稳定更新走updateUIView，不是每个SwiftUI body都创建键盘；声明200行不等于已创建200套。",
+      "semantic_constraints": "保留组顺序、第一未完成组、完成/删除/输入焦点、可访问性、最小触控区和字段绑定。共享键盘须避免旧field/coordinator与焦点生命周期错误。",
+      "anchors": [
+        {
+          "path": "CuePhys/Core/Components/BTSetInputGrid.swift",
+          "sha256": "2b8e1e73b752a03a51f89b44132e5d3b03d60d0dc2a4740c22ce01de12ccc1c3",
+          "line_ranges": [
+            [
+              120,
+              122
+            ],
+            [
+              184,
+              207
+            ],
+            [
+              382,
+              386
+            ],
+            [
+              516,
+              551
+            ],
+            [
+              819,
+              832
+            ],
+            [
+              878,
+              935
+            ]
+          ]
+        }
+      ],
+      "conditions": "firstIndex公式要求m>=1且k完成前缀后全未完成，N=k+m行都实际求rowState；全完成m=0时firstIndex调用为0。E只计本轮真实makeUIView创建数，不能直接取总历史组数。",
+      "complexity": "行状态 O(N+m(k+1))，最坏O(N²)；实际字段创建对象数 O(E)，不是所有状态更新都O(E)重建。",
+      "unknown_coefficients": "实际makeUIView次数/存活数、布局与焦点成本",
+      "classification": "明确重复工作与条件规模",
+      "input_constraints": "k>=0,m>=1,E>=1,0<=A<=2E；全完成m=0另见conditions。"
+    },
+    {
+      "id": "E03-10",
+      "title": "1Hz计时更新携带菜单计划组重复聚合",
+      "related_perf": [
+        "PERF-D04B-005"
+      ],
+      "trigger": "计时运行期间每秒发布elapsedSeconds；实际重求值的drill菜单才计入B与D",
+      "variables": {
+        "B": "观察到或假设的菜单求值轮数",
+        "D": "每轮实际调用addSetChoices的drill数",
+        "P": "每个drill plannedSets数",
+        "F": "每个drill不同formation token数",
+        "O": "每个drill formation options数"
+      },
+      "formulas": {
+        "inner_planned_filter_visits": "B*D*F*P",
+        "outer_planned_visits": "B*D*P",
+        "option_search_upper_checks": "B*D*F*O",
+        "once_per_content_aggregate_visits": "D*P",
+        "conditional_filter_visits_replaced": "B*D*F*P-D*P"
+      },
+      "examples": [
+        {
+          "label": "假设规模算术，非运行结果",
+          "inputs": {
+            "B": 60,
+            "D": 10,
+            "P": 30,
+            "F": 6,
+            "O": 6
+          },
+          "outputs": {
+            "inner_planned_filter_visits": 108000,
+            "outer_planned_visits": 18000,
+            "option_search_upper_checks": 21600,
+            "once_per_content_aggregate_visits": 300,
+            "conditional_filter_visits_replaced": 107700
+          }
+        }
+      ],
+      "execution": "MainActor派生：每个独立token重新filter全部P，再first匹配option；另有sequenceStepCounts与formationOptions组织。1Hz是已知发布频率，不保证每秒所有Tab子树求值；网络/物理无此乘数。",
+      "avoidable_work": "按不可变plannedSets/content revision组织一次聚合，并让计时展示与非时钟派生解耦。本例108000次filter谓词可换为300次planned扫描及字典操作；两种操作的CPU成本不同，不推加速比。",
+      "effective_guards": "无mode的旧自由记录在contains guard后返回；formations资源已有cache，未声称每秒重解JSON；暂停/取消结束timer。",
+      "semantic_constraints": "新增组、球形/模式/剂量改变时必须失效；保持token首次出现顺序、自由记录行为与displayName映射。",
+      "anchors": [
+        {
+          "path": "CuePhys/Features/Training/ViewModels/ActiveTrainingViewModel.swift",
+          "sha256": "24649c00023e5a75bce024deb914e6fc21719ac1ed85f67fe81c236819b24f1c",
+          "line_ranges": [
+            [
+              329,
+              331
+            ],
+            [
+              615,
+              641
+            ],
+            [
+              817,
+              823
+            ],
+            [
+              955,
+              979
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Features/Training/Views/ActiveTrainingView.swift",
+          "sha256": "1cfddfa7eb44d3a6f74aacf77ade6400b61272e0ee4beb408eddc35143563be5",
+          "line_ranges": [
+            [
+              4,
+              9
+            ],
+            [
+              543,
+              568
+            ]
+          ]
+        }
+      ],
+      "conditions": "本例B轮期间D组plannedSets/内容版本不变，所有drill通过mode guard。B=60仅假设一分钟内60次实际重算，不等于已测。D不是Tab总数的无条件替代。",
+      "complexity": "明确planned.filter谓词 O(BDFP)，option最坏O(BDFO)；首次token聚合可期望O(DP)。",
+      "unknown_coefficients": "实际每tick哪些子视图求值、内容revision频率",
+      "classification": "明确重复工作与条件规模",
+      "input_constraints": "B>=1,D>=1,1<=F<=P；plannedSets/内容在B轮内不变。"
+    },
+    {
+      "id": "E03-11",
+      "title": "新历史摘要路径的冷cursor扫描与有界保留",
+      "related_perf": [
+        "PERF-D05-001",
+        "PERF-D04B-004"
+      ],
+      "trigger": "普通历史页逐页请求未缓存cursor；这是与全载荷恢复/心得全史的对照及剩余成本，不是新增同因缺陷",
+      "variables": {
+        "N": "某日符合历史精确谓词的summary数",
+        "Nc": "每次scan取到的日期候选summary数，含邻日候选",
+        "L": "单页返回上限，当前默认64",
+        "C": "完整翻阅所需冷cursor数，例ceil(N/L)"
+      },
+      "formulas": {
+        "candidate_summary_visits": "C*Nc",
+        "eligible_append_sort_calls": "C*N-L*C*(C-1)//2",
+        "retained_after_step_upper": "L+1",
+        "transient_sort_items_upper": "L+2",
+        "conditional_one_scan_visits": "Nc",
+        "conditional_repeated_candidate_visits": "(C-1)*Nc"
+      },
+      "examples": [
+        {
+          "label": "假设规模算术，非运行结果",
+          "inputs": {
+            "N": 640,
+            "Nc": 640,
+            "L": 64,
+            "C": 10
+          },
+          "outputs": {
+            "candidate_summary_visits": 6400,
+            "eligible_append_sort_calls": 3520,
+            "retained_after_step_upper": 65,
+            "transient_sort_items_upper": 66,
+            "conditional_one_scan_visits": 640,
+            "conditional_repeated_candidate_visits": 5760
+          }
+        }
+      ],
+      "execution": "summary读取与cache工作经过后台read/cache/ModelActor；残余扫描影响总CPU和响应等待，不能全记MainActor阻塞。每个eligible append后sort有界数组，count>L+1才removeLast，瞬时排序最多L+2。",
+      "avoidable_work": "如证明索引排序能保持civil/instant混合语义，可把整轮10个冷cursor的6400次候选访问降为一次扫描；或带版本缓存有序日集合。后者会增加O(N)保留，不能同时声称维持原有O(L)空间。",
+      "effective_guards": "16条/4MiB historyCache、revision/owner/cursor/limit键；命中不重扫。底层按128分批、有取消、summary而非完整回放；date范围±1天再按用户时区精确过滤。",
+      "semantic_constraints": "保留混合civil/instant日期、同日排序tie-break、不可读诊断、owner lease与generation。分页输出64不等于工作量64；不删除成绩来控制N。",
+      "anchors": [
+        {
+          "path": "CuePhys/Data/Services/TrainingHistoryRead.swift",
+          "sha256": "50959fbb894e47364b3d4b3bb3dde76e3a977259276b338726193006063eac89",
+          "line_ranges": [
+            [
+              66,
+              89
+            ],
+            [
+              110,
+              132
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Data/Services/TrainingReadService.swift",
+          "sha256": "938281f2f3bf46d7e145bbe99102722b227d878499bba884048c360a8bb71f47",
+          "line_ranges": [
+            [
+              46,
+              51
+            ],
+            [
+              304,
+              325
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Data/Services/TrainingReadCache.swift",
+          "sha256": "9f0298b534c8ee05494badb2f151f610209e8e8bbc203c3fe2aee3527d9c40e2",
+          "line_ranges": [
+            [
+              8,
+              8
+            ],
+            [
+              102,
+              114
+            ],
+            [
+              161,
+              175
+            ]
+          ]
+        }
+      ],
+      "conditions": "N稳定、0错误、所有C页均cache miss且完整翻阅，C=ceil(N/L)。每页cursor之前的记录仍扫描但不append。Σ(N-jL)是append/sort调用数，不是排序比较数；真实底层SQL/物理IO另测。",
+      "complexity": "候选扫描 O(CNc)；最多sum(N-jL)次有界排序，每次≤L+2元素，保留O(L)，排序精确比较次数未知。",
+      "unknown_coefficients": "真实Nc/N分布、cache命中、每次sort比较、后台排队",
+      "classification": "优化反证与条件成本",
+      "input_constraints": "1<=N<=Nc,1<=L<=128,C=ceil(N/L)；完整冷分页。"
+    },
+    {
+      "id": "E03-12",
+      "title": "同步网络页的行数上限与响应字节规模",
+      "related_perf": [
+        "PERF-D05-005"
+      ],
+      "trigger": "恢复用户训练数据的一个200条网络页；worker分批发生在整页Data与DTO解码以后",
+      "variables": {
+        "n": "当前例网络页记录数，<=200",
+        "b": "每记录sourcePayloadSnapshot原始Data字节",
+        "p": "候选网络页行上限"
+      },
+      "formulas": {
+        "base64_payload_bytes_per_row": "4*ceil(b/3)",
+        "current_json_payload_bytes_lower": "n*4*ceil(b/3)",
+        "decoded_payload_data_bytes": "n*b",
+        "candidate_page_payload_bytes_lower": "min(n,p)*4*ceil(b/3)",
+        "candidate_requests_for_same_rows": "ceil(n/p)",
+        "same_records_raw_payload_bytes": "n*b"
+      },
+      "examples": [
+        {
+          "label": "假设规模算术，非运行结果",
+          "inputs": {
+            "n": 200,
+            "b": 1048576,
+            "p": 16
+          },
+          "outputs": {
+            "base64_payload_bytes_per_row": 1398104,
+            "current_json_payload_bytes_lower": 279620800,
+            "decoded_payload_data_bytes": 209715200,
+            "candidate_page_payload_bytes_lower": 22369664,
+            "candidate_requests_for_same_rows": 13,
+            "same_records_raw_payload_bytes": 209715200
+          }
+        }
+      ],
+      "execution": "session.data(for:)收完整响应Data，JSONDecoder随后产整页DTO；APIClient未标MainActor，不把await网络等待及全部decode武断算成UI阻塞。restore worker明确off-main，32条/2MiB是worker批目标；页响应仍可大。",
+      "avoidable_work": "服务端同时限制响应字节/分页并客户端流式或更细页可约束单次工作集。本例200→16条使单页base64载荷部分从266.667MiB到21.333MiB，但同样200条需13请求且总载荷约不变，不能称总量节省。",
+      "effective_guards": "新restore已逐页，不使用旧fetchAllPages；server复合cursor、through/owner绑定，worker32条/2MiB/8ms自适应及generation授权。8ms不是硬实时保证；单大合法记录可单独运行。",
+      "semantic_constraints": "不截断opaque成绩载荷；同时间戳不漏行、完整页验证、失败不前移watermark、pending delete保护。base64字节与DTO原始Data不能直接相加成RSS；gzip/HTTP传输压缩另算。",
+      "anchors": [
+        {
+          "path": "backend/src/services/syncPage.js",
+          "sha256": "ca61784784626b83f51b76012ef422d6bdb4bf12981563c49b4409eb1db280fa",
+          "line_ranges": [
+            [
+              3,
+              3
+            ],
+            [
+              28,
+              41
+            ]
+          ]
+        },
+        {
+          "path": "backend/src/models/TrainingSession.js",
+          "sha256": "3291f3f3b22858dc0e4aac66d7d40914f54836411f215b124cf0a7972e9359c9",
+          "line_ranges": [
+            [
+              58,
+              59
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Data/Services/BackendSyncService.swift",
+          "sha256": "6bfa8b6b911bb53678ef7b5d1a45be924d599fdc2cd1602c24d9c02582e56d5d",
+          "line_ranges": [
+            [
+              6,
+              25
+            ],
+            [
+              357,
+              368
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Data/Services/APIClient.swift",
+          "sha256": "359753976660b3ee28994e17fec799a315a58e650e5835e1877c2c5968af4c31",
+          "line_ranges": [
+            [
+              78,
+              96
+            ],
+            [
+              114,
+              119
+            ],
+            [
+              240,
+              248
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Data/Services/SyncRestoreService.swift",
+          "sha256": "3a90642a17f1c38a32d5902a6e0cccb0429e0636a3c5eb563d0fc3467e8ae315",
+          "line_ranges": [
+            [
+              159,
+              178
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Data/Services/SyncRestoreWorker.swift",
+          "sha256": "e97ab4bd0ad46965e7685d794d2a56db0936e9e3b8da246a28972b469cb74274",
+          "line_ranges": [
+            [
+              10,
+              13
+            ],
+            [
+              191,
+              199
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Data/Repositories/Local/LocalBankPracticeRepository.swift",
+          "sha256": "f2f9e901aa2f2bd922beaa43dcd1ce0c8587ab3ec0030bffd3c632b8ca18a972",
+          "line_ranges": [
+            [
+              60,
+              67
+            ]
+          ]
+        }
+      ],
+      "conditions": "每行1MiB raw Data符合客户端<1450000字节门槛；是否已有这种真实页未知。公式仅base64字段字符字节，不含JSONmetadata/DTO其余字段，非实际在线传输量。p16是比较输入，不是已批准配置。",
+      "complexity": "单页JSON和DTO工作随sum(payload_bytes)增长 O(nb)，200行界只控制n；分小页不消除全量恢复总字节。",
+      "unknown_coefficients": "真实每行字节、传输压缩、decoder分配/对象生命周期",
+      "classification": "条件规模风险",
+      "input_constraints": "1<=n<=200,b>=0,p>=1；b为Data字节。"
+    },
+    {
+      "id": "E03-13",
+      "title": "头像完整源图处理与输出像素/编码尝试",
+      "related_perf": [
+        "PERF-D04C-008"
+      ],
+      "trigger": "选照片→裁剪→保存头像；球形提取也load完整Data但不套用头像JPEG循环",
+      "variables": {
+        "W": "归一化image.size宽，单位point",
+        "H": "归一化image.size高，单位point",
+        "s": "假设renderer实际scale",
+        "T": "目标renderer边长point，当前512",
+        "q0": "初始JPEG quality，0.88",
+        "qstop": "循环条件quality阈值，0.35",
+        "dq": "每轮quality减量，0.1"
+      },
+      "formulas": {
+        "normalization_pixels": "W*H*s*s",
+        "nominal_four_byte_normalization_surface": "4*W*H*s*s",
+        "output_pixels": "T*T*s*s",
+        "nominal_four_byte_output_surface": "4*T*T*s*s",
+        "maximum_encoding_attempts": "1+ceil((q0-qstop)/dq)"
+      },
+      "examples": [
+        {
+          "label": "假设规模算术，非运行结果",
+          "inputs": {
+            "W": 2000,
+            "H": 1500,
+            "s": 2,
+            "T": 512,
+            "q0": 0.88,
+            "qstop": 0.35,
+            "dq": 0.1
+          },
+          "outputs": {
+            "normalization_pixels": 12000000,
+            "nominal_four_byte_normalization_surface": 48000000,
+            "output_pixels": 1048576,
+            "nominal_four_byte_output_surface": 4194304,
+            "maximum_encoding_attempts": 7
+          }
+        }
+      ],
+      "execution": "AvatarStore为MainActor，save内jpegData在首次网络await前同步执行。异步loadTransferable不等于随后图像工作后台化；UIImage(data:)创建不证明像素解码当时全部完成。normalize只有orientation非up才画完整尺寸。",
+      "avoidable_work": "先按用途downsample到足够裁剪/输出精度可减少进入完整raster的像素面积，仍需保留裁剪可用精度。512是renderer point，未显式scale=1，不能说固定512×512px或1MiB。可用具体编码预算避免最多7次重试，但需保留画质/服务端约束。",
+      "effective_guards": "orientation为up时直接返回输入；头像只有当前loadedKey/单image缓存和owner generation，不是无限image集合；输出512point、质量循环已存在。",
+      "semantic_constraints": "正确旋转、裁剪、owner切换与旧头像失败恢复不能改变。crop的CGImage可能共享backing，不能按每次crop算全深拷贝。四字节像素只是名义模型，实际bitmap格式/解码器/颜色空间/RSS待测。",
+      "anchors": [
+        {
+          "path": "CuePhys/Features/Profile/Views/PersonalInfoView.swift",
+          "sha256": "0de8a4815e3154da774c3a754299247788d4f55d867b533ea1d95233652ec83b",
+          "line_ranges": [
+            [
+              402,
+              411
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Data/Services/AvatarStore.swift",
+          "sha256": "33be6be98a5a5141d8852c3f7cc1f07a4ca3a7889e67f93e02c026ae9e21c1ae",
+          "line_ranges": [
+            [
+              12,
+              45
+            ],
+            [
+              63,
+              74
+            ],
+            [
+              275,
+              305
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Features/BallExtraction/Views/BallExtractionView.swift",
+          "sha256": "0849650ad400c9bfd8fc4764750316fcbf33d9f5258c603bca1a9d57970a50f0",
+          "line_ranges": [
+            [
+              763,
+              789
+            ]
+          ]
+        }
+      ],
+      "conditions": "示例只在非up归一化、实际scale=2且按4B/pixel模型时为12MP/48MB名义surface；输出1,048,576像素/4MiB。每次JPEG仍>1000000bytes且非nil才到7次；quality最终约0.28仍可能>1MB，所以不是硬输出字节上限。",
+      "complexity": "归一化名义像素 O(WHs²)，输出 O(T²s²)，JPEG最多7次同尺寸编码；图片压缩字节与像素数不是同一量。",
+      "unknown_coefficients": "图片orientation/scale/像素格式、lazy decode触发、JPEG质量大小曲线",
+      "classification": "条件规模风险",
+      "input_constraints": "W,H,s,T>0,q0>qstop,dq>0；最多编码次数假定每轮仍超限且非nil。"
+    },
+    {
+      "id": "E03-14",
+      "title": "精讲已访问内容保留与图片缓存所有权",
+      "related_perf": [
+        "PERF-D04C-009"
+      ],
+      "trigger": "同一次精讲会话先后访问Z个球形；另在当前图集一次收集该球形海报",
+      "variables": {
+        "Z": "已访问球形数",
+        "I": "每球形不同图片数，例彼此不重复",
+        "B": "每图bytesPerRow*height计价字节，例4MiB",
+        "L": "图片cache计价上限，当前64MiB"
+      },
+      "formulas": {
+        "first_visit_image_lookups": "Z*I",
+        "current_formation_images": "I",
+        "equal_cost_cache_capacity": "L//B",
+        "equal_cost_cache_owned_bytes_upper": "min(Z*I,L//B)*B",
+        "conditional_all_consumer_surface_cost": "Z*I*B",
+        "conditional_visible_only_surface_cost": "I*B",
+        "conditional_offscreen_surface_cost": "(Z-1)*I*B"
+      },
+      "examples": [
+        {
+          "label": "假设规模算术，非运行结果",
+          "inputs": {
+            "Z": 8,
+            "I": 5,
+            "B": 4194304,
+            "L": 67108864
+          },
+          "outputs": {
+            "first_visit_image_lookups": 40,
+            "current_formation_images": 5,
+            "equal_cost_cache_capacity": 16,
+            "equal_cost_cache_owned_bytes_upper": 67108864,
+            "conditional_all_consumer_surface_cost": 167772160,
+            "conditional_visible_only_surface_cost": 20971520,
+            "conditional_offscreen_surface_cost": 146800640
+          }
+        }
+      ],
+      "execution": "UI同步遍历sections并查cache；cache的NSLock内做load闭包，hit也recent.removeAll线性走LRU。每次插入/淘汰的costs.values.reduce遍历当前K项。UIImage文件初始化不保证全部像素已解码。",
+      "avoidable_work": "可让不活跃球形仅保留轻量阅读状态，按需重建重量图片/子树；需先验证不回顶与深滚动锚点。O(K) LRU维护可替换结构，但64MiB使K受图片尺寸约束，优先级不能仅看大O。",
+      "effective_guards": "未访问球形不建；全局cache按cgImage字节计价严格限64MiB，zero-cost/超额图不缓存；视频仅isActive播放，非活动和dismantle会pause。缓存淘汰不影响借用图像。",
+      "semantic_constraints": "图片可以被SwiftUI Image和图集poster继续引用，cache上限不是页面/全App RSS上限；共享UIImage引用不等于复制像素，cache与消费者不能简单相加。独立滚动状态与非lazy深滚动稳定是现有明确设计要求。",
+      "anchors": [
+        {
+          "path": "CuePhys/Features/DrillLibrary/Views/DrillTutorialView.swift",
+          "sha256": "6272cd91104cbf14fa799df73b31e4cbd25c75b9203723a87f24c283598a8bd1",
+          "line_ranges": [
+            [
+              7,
+              18
+            ],
+            [
+              28,
+              32
+            ],
+            [
+              99,
+              138
+            ],
+            [
+              313,
+              327
+            ],
+            [
+              482,
+              498
+            ],
+            [
+              539,
+              551
+            ],
+            [
+              841,
+              855
+            ]
+          ]
+        },
+        {
+          "path": "CuePhys/Core/Scene/TableModelLoader.swift",
+          "sha256": "3a2f04403d9540dd825c3c5b909ef0f905db4a6d18609d5475eabbddc4451739",
+          "line_ranges": [
+            [
+              663,
+              696
+            ]
+          ]
+        }
+      ],
+      "conditions": "示例40个不同图片、每图只有一个实际实例且消费者继续持有才是160MiB名义surface；并非已证明160MiB RSS或全局硬上限。重复构造/解码触发、层纹理和释放时刻需要后续测量。首次访问lookup40也不含后续body/图集复查。",
+      "complexity": "保留的内容规模随已访问Z×I增长；cache hit O(K)，insert/淘汰逐次O(K)，其中K按非零图片计价受L约束。",
+      "unknown_coefficients": "UIImage实例身份/借用寿命、CGImage计价、实际解码/纹理/RSS",
+      "classification": "条件规模风险",
+      "input_constraints": "Z>=1,I>=1,0<B<=L；相同图片计价、一图单实例是算术假设。"
+    }
+  ],
+  "formula_environment": {
+    "operators": "Python integer/float arithmetic; // integer division",
+    "functions": [
+      "ceil",
+      "min",
+      "max"
+    ],
+    "output_units": "*_bytes为字节；*_pixels为像素；visits/checks/decodes/calls/requests/loads/writes/validations/objects为次数或个数；不同基本操作不可直接作时间比例。",
+    "examples": "各model中一组inputs同时支持其formulas，但同一model内独立场景输出不相加。"
+  },
+  "validation": {
+    "date": "2026-12-09",
+    "formula_outputs_recomputed": 82,
+    "formula_mismatches": 0,
+    "source_anchor_entries": 39,
+    "unique_source_anchor_files": 36,
+    "anchor_sha_matched_worktree_manifest_and_main": true,
+    "line_ranges_valid": true,
+    "full_manifest_sources_checked": 582,
+    "full_manifest_sha_mismatches": 0,
+    "tracked_git_diff_paths": [],
+    "head": "c9a35029451b7648a63532272dfed29173fceeea",
+    "builds": 0,
+    "tests_executed": 0,
+    "runtime_validated": 0,
+    "device_simulator_actions": 0,
+    "database_or_service_access": 0,
+    "only_authored_paths": [
+      "tasks/performance-audit-20261209/efficiency/E03-DATA-UI.md",
+      "tasks/performance-audit-20261209/efficiency/E03-COUNTS.json"
+    ],
+    "markdown_formula_rows_checked": 82,
+    "markdown_formula_mismatches": 0,
+    "markdown_model_sections_checked": 14
+  }
+}

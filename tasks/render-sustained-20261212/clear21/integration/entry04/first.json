@@ -1,0 +1,82 @@
+{
+  "cueBoxInclusive": [
+    726,
+    913,
+    1558,
+    1736
+  ],
+  "posesEqual": true,
+  "metadataEqual": true,
+  "pairs": {
+    "A1B1": {
+      "full": 51209,
+      "peak": 188,
+      "outside": 46366,
+      "outsidePeak": 5
+    },
+    "A1B2": {
+      "full": 52261,
+      "peak": 178,
+      "outside": 46366,
+      "outsidePeak": 5
+    },
+    "A1A2": {
+      "full": 52016,
+      "peak": 205,
+      "outside": 46359,
+      "outsidePeak": 5
+    },
+    "B1B2": {
+      "full": 5521,
+      "peak": 188,
+      "outside": 0,
+      "outsidePeak": 0
+    },
+    "B1A2": {
+      "full": 5294,
+      "peak": 205,
+      "outside": 7,
+      "outsidePeak": 3
+    },
+    "B2A2": {
+      "full": 5575,
+      "peak": 205,
+      "outside": 7,
+      "outsidePeak": 3
+    }
+  },
+  "onlyA1Outside": 46359,
+  "bounds": [
+    0,
+    1639,
+    0,
+    2359
+  ],
+  "byPeak": [
+    0,
+    36638,
+    9023,
+    336,
+    358,
+    4
+  ],
+  "positiveRGBA": [
+    3689,
+    2745,
+    17815,
+    0
+  ],
+  "negativeRGBA": [
+    23491,
+    28,
+    490,
+    0
+  ],
+  "singleChannel": 44527,
+  "verticalQuarters": [
+    12611,
+    17338,
+    8562,
+    7848
+  ]
+}

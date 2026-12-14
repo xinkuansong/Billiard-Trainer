@@ -1,0 +1,55 @@
+{
+  "A": {
+    "stopTo7": {
+      "calls": 31,
+      "encoded": 114,
+      "shown": 116,
+      "unmatchedPoseVsLast": 22
+    },
+    "oneToSeven": {
+      "calls": 1,
+      "encoded": 70,
+      "shown": 72,
+      "unmatchedPoseVsLast": 0
+    },
+    "lastOrdinary": 0.5284052083297865,
+    "finalExplicit": 3.05031762499857,
+    "finalGPU": 3.120605499992962,
+    "finalShown": 3.1321016249930835,
+    "finalPoseDiff": [],
+    "zeroReceiptsAtEncodeSecondsAfterStop": [
+      -6.727729458340036,
+      -6.721015791670652
+    ],
+    "afterLastMotion": 0.5323051666637184,
+    "positiveWithFinalPoseAfterOne": 72,
+    "motionCameraOrNodesVsPrevious": 23
+  },
+  "B": {
+    "stopTo7": {
+      "calls": 32,
+      "encoded": 25,
+      "shown": 26,
+      "unmatchedPoseVsLast": 20
+    },
+    "oneToSeven": {
+      "calls": 1,
+      "encoded": 1,
+      "shown": 0,
+      "unmatchedPoseVsLast": 0
+    },
+    "lastOrdinary": 0.5284609166628798,
+    "finalExplicit": 3.098946124999202,
+    "finalGPU": 3.1448025416539167,
+    "finalShown": null,
+    "finalPoseDiff": [],
+    "zeroReceiptsAtEncodeSecondsAfterStop": [
+      -6.731244125003286,
+      -6.720848625001963,
+      3.0990402499955962
+    ],
+    "afterLastMotion": 0.515593791664287,
+    "positiveWithFinalPoseAfterOne": 0,
+    "motionCameraOrNodesVsPrevious": 21
+  }
+}

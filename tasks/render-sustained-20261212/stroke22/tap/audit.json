@@ -1,0 +1,456 @@
+{
+  "reveal": {
+    "unguarded": {
+      "covered": 96980,
+      "marked": 1370771,
+      "revealedMarked": 1,
+      "mixed": 2103,
+      "mixedMarked": 0,
+      "markedOutside": 0,
+      "readChanged": 1,
+      "inReveal": 1,
+      "closedControl": 0,
+      "restore": 0,
+      "cancel": 0
+    },
+    "guarded": {
+      "covered": 96980,
+      "marked": 1359830,
+      "revealedMarked": 0,
+      "mixed": 2103,
+      "mixedMarked": 0,
+      "markedOutside": 0,
+      "readChanged": 0,
+      "inReveal": 0,
+      "closedControl": 0,
+      "restore": 0,
+      "cancel": 0
+    },
+    "retained": 0.9920183604701296,
+    "mismatchWithPriorMask": 0,
+    "oldOverlapXY": [
+      1328,
+      978
+    ],
+    "controls": [
+      "1ca2f81e2ae4dbf47bab9e1389bd0f2cd514b4973d92c527937b9942ca6c02ae",
+      "1ca2f81e2ae4dbf47bab9e1389bd0f2cd514b4973d92c527937b9942ca6c02ae"
+    ],
+    "firstUseMS": {
+      "open": [
+        103.3200416713953,
+        41.88812500797212,
+        173.02008328260854
+      ],
+      "closed": [
+        3.407499985769391,
+        1.7515000072307885,
+        9.878958342596889
+      ],
+      "closedControl": [
+        941.3567499723285,
+        8.275958301965147,
+        951.321916654706
+      ],
+      "blockedBuild": [
+        2.211583312600851,
+        4.344291693996638,
+        7.499250001274049
+      ],
+      "revealed": [
+        0.4017500323243439,
+        5.833500006701797,
+        7.586291641928256
+      ],
+      "mark": [
+        0.36037503741681576,
+        5.777458369266242,
+        7.2822917136363685
+      ],
+      "cancel": [
+        0.4308749921619892,
+        7.969249971210957,
+        9.692249994259328
+      ],
+      "openAgain": [
+        12.004250020254403,
+        6.443124962970614,
+        19.36395833035931
+      ]
+    }
+  },
+  "controlSHA": [
+    "1ca2f81e2ae4dbf47bab9e1389bd0f2cd514b4973d92c527937b9942ca6c02ae",
+    "1ca2f81e2ae4dbf47bab9e1389bd0f2cd514b4973d92c527937b9942ca6c02ae",
+    "245ebad0e109aa607515120f654b953000260493b9a22d8b48cbe882ac41fc3f"
+  ],
+  "verifiedFiles": 157,
+  "jobs": [
+    "818e5cc273de4d0b9bac84ee2f7a5b8f",
+    "b33d3805aade4f7d8081cab377a60ae5",
+    "91c82a4a3c89436289b0a21c37d5fc6d",
+    "ba643ef011064cf8acbe19cbb8f2f578",
+    "92c897b687964a99a7abe0aed5617340",
+    "66f9cebe57ff4216a70e11005b9eb5db",
+    "cabc3cfbce16457c8350ab8945f12f4e",
+    "1645d4adfffa4f569cb4a71219ff09b6",
+    "9a6015abf6ed4543873ea8d2cba2ded7"
+  ],
+  "atomicOrders": 320,
+  "touched": 1538517,
+  "multiple": 1537489,
+  "agree": 1533546,
+  "conflicts": 4971,
+  "source": "029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0",
+  "fragment": "8449d0ddec2486902b2df5cb8be079ff03832aeec8235754b4ba834cfe0c9b4e",
+  "single": {
+    "hit": 1028,
+    "collide": 1537489,
+    "afterRead": true,
+    "afterOverlap": 0,
+    "rejected": 1538517,
+    "diff": {
+      "same": {
+        "points": 0,
+        "inMask": 0,
+        "hole": 0,
+        "alpha": 0,
+        "examples": []
+      },
+      "normal": {
+        "points": 18569,
+        "inMask": 0,
+        "hole": 0,
+        "alpha": 0,
+        "examples": [
+          [
+            930,
+            592
+          ],
+          [
+            938,
+            597
+          ],
+          [
+            939,
+            597
+          ]
+        ]
+      },
+      "seed": {
+        "points": 18569,
+        "inMask": 0,
+        "hole": 0,
+        "alpha": 0,
+        "examples": [
+          [
+            930,
+            592
+          ],
+          [
+            938,
+            597
+          ],
+          [
+            939,
+            597
+          ]
+        ]
+      },
+      "first": {
+        "points": 18569,
+        "inMask": 0,
+        "hole": 0,
+        "alpha": 0,
+        "examples": [
+          [
+            930,
+            592
+          ],
+          [
+            938,
+            597
+          ],
+          [
+            939,
+            597
+          ]
+        ]
+      },
+      "mark": {
+        "points": 19528,
+        "inMask": 959,
+        "hole": 0,
+        "alpha": 0,
+        "examples": [
+          [
+            930,
+            592
+          ],
+          [
+            938,
+            597
+          ],
+          [
+            939,
+            597
+          ]
+        ]
+      },
+      "disable": {
+        "points": 18569,
+        "inMask": 0,
+        "hole": 0,
+        "alpha": 0,
+        "examples": [
+          [
+            930,
+            592
+          ],
+          [
+            938,
+            597
+          ],
+          [
+            939,
+            597
+          ]
+        ]
+      },
+      "overlap": {
+        "points": 18569,
+        "inMask": 0,
+        "hole": 0,
+        "alpha": 0,
+        "examples": [
+          [
+            930,
+            592
+          ],
+          [
+            938,
+            597
+          ],
+          [
+            939,
+            597
+          ]
+        ]
+      },
+      "reject": {
+        "points": 18569,
+        "inMask": 0,
+        "hole": 0,
+        "alpha": 0,
+        "examples": [
+          [
+            930,
+            592
+          ],
+          [
+            938,
+            597
+          ],
+          [
+            939,
+            597
+          ]
+        ]
+      },
+      "restore": {
+        "points": 0,
+        "inMask": 0,
+        "hole": 0,
+        "alpha": 0,
+        "examples": []
+      }
+    },
+    "readMinusSeed": 0
+  },
+  "unanimous": {
+    "valid": 1533546,
+    "conflict": 4971,
+    "rejectRemaining": 0,
+    "poison": 1538517,
+    "noWrite": true,
+    "diff": {
+      "same-original": {
+        "changed": 0,
+        "inside": 0,
+        "alpha": 0,
+        "hole": 0,
+        "peak": 0.0,
+        "over255": 0
+      },
+      "language-original": {
+        "changed": 0,
+        "inside": 0,
+        "alpha": 0,
+        "hole": 0,
+        "peak": 0.0,
+        "over255": 0
+      },
+      "normal-original": {
+        "changed": 18569,
+        "inside": 804,
+        "alpha": 0,
+        "hole": 0,
+        "peak": 0.02685546875,
+        "over255": 58
+      },
+      "seed-original": {
+        "changed": 18569,
+        "inside": 804,
+        "alpha": 0,
+        "hole": 0,
+        "peak": 0.02685546875,
+        "over255": 58
+      },
+      "first-original": {
+        "changed": 1200908,
+        "inside": 1183143,
+        "alpha": 0,
+        "hole": 0,
+        "peak": 0.02685546875,
+        "over255": 65
+      },
+      "first-seed": {
+        "changed": 1183084,
+        "inside": 1183084,
+        "alpha": 0,
+        "hole": 0,
+        "peak": 0.015625,
+        "over255": 7
+      },
+      "mark-seed": {
+        "changed": 1456631,
+        "inside": 1456631,
+        "alpha": 0,
+        "hole": 0,
+        "peak": 3.7295989990234375,
+        "over255": 1456526
+      },
+      "disable-normal": {
+        "changed": 0,
+        "inside": 0,
+        "alpha": 0,
+        "hole": 0,
+        "peak": 0.0,
+        "over255": 0
+      },
+      "reject-normal": {
+        "changed": 0,
+        "inside": 0,
+        "alpha": 0,
+        "hole": 0,
+        "peak": 0.0,
+        "over255": 0
+      },
+      "restore-original": {
+        "changed": 0,
+        "inside": 0,
+        "alpha": 0,
+        "hole": 0,
+        "peak": 0.0,
+        "over255": 0
+      }
+    }
+  },
+  "shared": {
+    "markedAlpha": 1637016,
+    "preheat": {
+      "changed": 0,
+      "outside": 0,
+      "alpha": 0,
+      "peak": 0.0,
+      "over255": 0
+    },
+    "normal": {
+      "changed": 0,
+      "outside": 0,
+      "alpha": 0,
+      "peak": 0.0,
+      "over255": 0
+    },
+    "read": {
+      "changed": 0,
+      "outside": 0,
+      "alpha": 0,
+      "peak": 0.0,
+      "over255": 0
+    },
+    "mark": {
+      "changed": 1458047,
+      "outside": 0,
+      "alpha": 0,
+      "peak": 3.7295989990234375,
+      "over255": 1458047
+    },
+    "cancel": {
+      "changed": 0,
+      "outside": 0,
+      "alpha": 0,
+      "peak": 0.0,
+      "over255": 0
+    },
+    "restore": {
+      "changed": 0,
+      "outside": 0,
+      "alpha": 0,
+      "peak": 0.0,
+      "over255": 0
+    }
+  },
+  "sharedMiB": 13.9375,
+  "peakIfExtraResolveMiB": 44.25,
+  "ms": {
+    "original": [
+      86.22512500733137,
+      51.731750019825995,
+      148.8060416886583
+    ],
+    "preheat": [
+      698.9340833388269,
+      8.400541672017425,
+      708.9980416349135
+    ],
+    "normal": [
+      0.40941667975857854,
+      2.1995416609570384,
+      4.104125022422522
+    ],
+    "build": [
+      3.0706250108778477,
+      4.109208297450095,
+      8.388500020373613
+    ],
+    "read": [
+      0.39558333810418844,
+      3.628333332017064,
+      5.242875020485371
+    ],
+    "mark": [
+      0.4058749764226377,
+      1.5257082995958626,
+      3.0864583095535636
+    ],
+    "cancel": [
+      0.4034999874420464,
+      7.3336666682735085,
+      8.939499966800213
+    ],
+    "restore": [
+      664.4789582933299,
+      8.483249985147268,
+      674.3067083298229
+    ]
+  },
+  "referenceW30Only": {
+    "allA": 1128.8442499862867,
+    "warm": 715.1683125157433,
+    "idealFreeTap": 690.2833541826112,
+    "idealPct": 38.850434487220284,
+    "additionalPoints": 2.20446339992735,
+    "perFrame": 0.57871996123563
+  }
+}

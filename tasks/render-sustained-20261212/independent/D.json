@@ -1,0 +1,761 @@
+{
+  "coverage": [
+    {
+      "absent": [
+        1627634,
+        1628246,
+        1628175,
+        1628817
+      ],
+      "archived": true,
+      "base": "d1b12a31fbfdb4f9349bd1e23cd9ddb1c2e5d51ca35658bb9bcf790317d0c92a",
+      "before": [
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 1,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 2,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 4,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 6,
+            "changedPixels": 2,
+            "maximumChannelDifference": 99
+          },
+          "mask": 8,
+          "xy": [
+            [
+              1120,
+              653
+            ],
+            [
+              819,
+              691
+            ]
+          ]
+        }
+      ],
+      "category": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "categoryBit": 1,
+      "control": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "full": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "hide": {
+        "changedChannels": 6430215,
+        "changedPixels": 2144474,
+        "maximumChannelDifference": 247
+      },
+      "i": 0,
+      "input": "0aab2c0c769df727fae2e76a795cf2c0311ede000273088542f67d2f93d39fd2",
+      "key": "yaw",
+      "mask": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "old": [
+        -1,
+        -1
+      ],
+      "split": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      }
+    },
+    {
+      "absent": [
+        1713147,
+        1713768,
+        1713933,
+        1714611
+      ],
+      "archived": true,
+      "base": "c520fda8ce3227daedef262304d2c64d71fcd22f758eb74abd0070432c92f927",
+      "before": [
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 1,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 2,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 4,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 8,
+          "xy": []
+        }
+      ],
+      "category": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "categoryBit": 1,
+      "control": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "full": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "hide": {
+        "changedChannels": 6732943,
+        "changedPixels": 2246304,
+        "maximumChannelDifference": 246
+      },
+      "i": 9,
+      "input": "63e5aea67fc1300e32b77d77cc9d31afda958170d14dc95d15b30a0209572db1",
+      "key": "yaw",
+      "mask": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "old": [
+        -1,
+        -1
+      ],
+      "split": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      }
+    },
+    {
+      "absent": [
+        1617815,
+        1618414,
+        1618421,
+        1618952
+      ],
+      "archived": true,
+      "base": "a3e7c40bed386c3f521ffead77c20b302a2b5e4dc6d71173c6dc7af168855d99",
+      "before": [
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 1,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 2,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 4,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 8,
+          "xy": []
+        }
+      ],
+      "category": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "categoryBit": 1,
+      "control": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "full": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "hide": {
+        "changedChannels": 6378441,
+        "changedPixels": 2127202,
+        "maximumChannelDifference": 247
+      },
+      "i": 6,
+      "input": "6a9358ff8a8c6d2408e72182191537f5062ecd110bc8324762758d8c5665b0c8",
+      "key": "roll",
+      "mask": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "old": [
+        -1,
+        -1
+      ],
+      "split": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      }
+    },
+    {
+      "absent": [
+        1566919,
+        1567415,
+        1567517,
+        1567970
+      ],
+      "archived": true,
+      "base": "6e83f96f0cfcf5ecabf2178c937c8e049fc4efccc8abdfe5790c6cbbfe33f349",
+      "before": [
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 1,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 2,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 4,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 8,
+          "xy": []
+        }
+      ],
+      "category": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "categoryBit": 1,
+      "control": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "full": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "hide": {
+        "changedChannels": 6196749,
+        "changedPixels": 2066986,
+        "maximumChannelDifference": 247
+      },
+      "i": 4,
+      "input": "345bd7b474c4e3f06fcaabb159c73e41485a6bfeac52567ce700efaf88652af8",
+      "key": "spread",
+      "mask": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "old": [
+        -1,
+        -1
+      ],
+      "split": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      }
+    },
+    {
+      "absent": [
+        1617451,
+        1618036,
+        1618060,
+        1618587
+      ],
+      "archived": true,
+      "base": "b1831f4069edb81f54d721153d309eb8d1af345a7b98b787a002231e49958e8c",
+      "before": [
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 1,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 2,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 4,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 8,
+          "xy": []
+        }
+      ],
+      "category": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "categoryBit": 1,
+      "control": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "full": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "hide": {
+        "changedChannels": 6385288,
+        "changedPixels": 2129488,
+        "maximumChannelDifference": 247
+      },
+      "i": 8,
+      "input": "7081e65752a236c58a03297cb54321f1c18c954bd0b543a103c765cd3f176c0c",
+      "key": "fade",
+      "mask": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "old": [
+        -1,
+        -1
+      ],
+      "split": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      }
+    },
+    {
+      "absent": [
+        763704,
+        763801,
+        764011,
+        764718
+      ],
+      "archived": true,
+      "base": "1933736527aecec1f927fe2c828913bbf2531e7eb5e50bfa4202e2a97de2347c",
+      "before": [
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 1,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 2,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 4,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 8,
+          "xy": []
+        }
+      ],
+      "category": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "categoryBit": 1,
+      "control": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "full": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "hide": {
+        "changedChannels": 2910531,
+        "changedPixels": 972630,
+        "maximumChannelDifference": 248
+      },
+      "i": 0,
+      "input": "1517b98d8626e38608246323ad8b0797f7120a2b3841878f59ba1e9011f65648",
+      "key": "edge",
+      "mask": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "old": [
+        -1,
+        -1
+      ],
+      "split": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      }
+    },
+    {
+      "absent": [
+        1390358,
+        1390667,
+        1390647,
+        1390385
+      ],
+      "archived": true,
+      "base": "76d53dcb78daafb41838aef775acb0d20c90570f77df1b4fd33b605f89be4755",
+      "before": [
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 1,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 2,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 4,
+          "xy": []
+        },
+        {
+          "diff": {
+            "changedChannels": 0,
+            "changedPixels": 0,
+            "maximumChannelDifference": 0
+          },
+          "mask": 8,
+          "xy": []
+        }
+      ],
+      "category": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "categoryBit": 1,
+      "control": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "full": {
+        "changedChannels": 5,
+        "changedPixels": 3,
+        "maximumChannelDifference": 1
+      },
+      "hide": {
+        "changedChannels": 5515223,
+        "changedPixels": 1839013,
+        "maximumChannelDifference": 234
+      },
+      "i": 0,
+      "input": "012d46677096eee74d0edb74fc8181cfa4a007a40acbbcfd76942fa4502f200f",
+      "key": "high",
+      "mask": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "old": [
+        -1,
+        -1
+      ],
+      "split": {
+        "changedChannels": 5,
+        "changedPixels": 3,
+        "maximumChannelDifference": 1
+      }
+    }
+  ],
+  "lights": [
+    {
+      "allOut": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "key": "yaw",
+      "mask": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "maskVsOff": {
+        "changedChannels": 647841,
+        "changedPixels": 216349,
+        "maximumChannelDifference": 236
+      },
+      "material": "W30",
+      "off": {
+        "changedChannels": 647841,
+        "changedPixels": 216349,
+        "maximumChannelDifference": 236
+      }
+    },
+    {
+      "allOut": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "key": "yaw",
+      "mask": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "maskVsOff": {
+        "changedChannels": 647857,
+        "changedPixels": 216353,
+        "maximumChannelDifference": 236
+      },
+      "material": "lambert",
+      "off": {
+        "changedChannels": 647857,
+        "changedPixels": 216353,
+        "maximumChannelDifference": 236
+      }
+    },
+    {
+      "allOut": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "key": "yaw",
+      "mask": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "maskVsOff": {
+        "changedChannels": 7072688,
+        "changedPixels": 2357967,
+        "maximumChannelDifference": 236
+      },
+      "material": "pbr",
+      "off": {
+        "changedChannels": 7072688,
+        "changedPixels": 2357967,
+        "maximumChannelDifference": 236
+      }
+    },
+    {
+      "allOut": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "key": "edge",
+      "mask": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "maskVsOff": {
+        "changedChannels": 1388341,
+        "changedPixels": 486614,
+        "maximumChannelDifference": 245
+      },
+      "material": "W30",
+      "off": {
+        "changedChannels": 1388341,
+        "changedPixels": 486614,
+        "maximumChannelDifference": 245
+      }
+    },
+    {
+      "allOut": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "key": "edge",
+      "mask": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "maskVsOff": {
+        "changedChannels": 1388342,
+        "changedPixels": 486614,
+        "maximumChannelDifference": 245
+      },
+      "material": "lambert",
+      "off": {
+        "changedChannels": 1388342,
+        "changedPixels": 486614,
+        "maximumChannelDifference": 245
+      }
+    },
+    {
+      "allOut": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "key": "edge",
+      "mask": {
+        "changedChannels": 0,
+        "changedPixels": 0,
+        "maximumChannelDifference": 0
+      },
+      "maskVsOff": {
+        "changedChannels": 4290530,
+        "changedPixels": 1454011,
+        "maximumChannelDifference": 245
+      },
+      "material": "pbr",
+      "off": {
+        "changedChannels": 4290530,
+        "changedPixels": 1454011,
+        "maximumChannelDifference": 245
+      }
+    }
+  ]
+}

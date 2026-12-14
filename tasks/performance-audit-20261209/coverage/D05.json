@@ -1,0 +1,954 @@
+[
+  {
+    "path": "CuePhys/Data/Models/ActiveVisitClock.swift",
+    "reviewed_sha256": "40aeabe196aada3e68fb44bf5a622ac7ee3f911bf5a50b16c6eae1916a1e0194",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/AngleTestResult.swift",
+    "reviewed_sha256": "bc1bb7d037f0c837b181148fe832de652f4c72ce9dce7256a4406a05f016fa7d",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/ControlLayout.swift",
+    "reviewed_sha256": "9baaab29193797e8be55abb391bbdd45456b3e7046a6434453318bb144c7ad88",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/ControlLayoutDraft.swift",
+    "reviewed_sha256": "6e15f07ba29b37575a5ebf6cbb9011812a59658f8b6467c74cbfe7c2f53baab4",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/CustomPlan.swift",
+    "reviewed_sha256": "0d536f327401f42981eb6a6e1da69a6ddd4ec75ac7c816fc866552f8fdf6192d",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/DrillEntry.swift",
+    "reviewed_sha256": "7bd1567ee96e1447d89154d378cb3f6b4e01f4d754ac717afc5509aae6d9c803",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/DrillFavorite.swift",
+    "reviewed_sha256": "6c38976ec7ce78842d2cba1d670f3428597e04e23485f3643e520d6e227f1942",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/DrillSet.swift",
+    "reviewed_sha256": "31627217c28a3eb9c7abd493fd703ab176c130ed4eb284fdfc244f1febd3441d",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/ModelContainerFactory.swift",
+    "reviewed_sha256": "7e7205ef105f834e84e6c18e021028178e135692690645bac4e1e494a339b092",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/OwnerIdentity.swift",
+    "reviewed_sha256": "e4063c9ebd0f8516cf4e544e19f92466be63fc1f0a1dbc1c900d65b63a0ffe30",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/QiuJiSchemaV1.swift",
+    "reviewed_sha256": "f7fc9f9ae199bc72dfff73243151c15102014aae47164dae14d68b991a13a33c",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/QiuJiSchemaV2.swift",
+    "reviewed_sha256": "9c125c38e35f4a6da5b9a683a0a0be6d7380bf7f047b55aea0e72ba5efe86c11",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/QiuJiSchemaV3.swift",
+    "reviewed_sha256": "619839d9970788408573d0c975c12500185f88bab2cb9cec5cb8d8aab3124f1a",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/QiuJiSchemaV4.swift",
+    "reviewed_sha256": "7f52b91b6f148163710505a6636a074eeb2962f43158033b932fc6e8644b4432",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/QiuJiSchemaV5.swift",
+    "reviewed_sha256": "242d503b05949d232fd2d182807d0d50db378622b7602d91a90b13ca44f0dcc1",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/QiuJiSchemaV6.swift",
+    "reviewed_sha256": "940f087eeadeb915d32db88f20cb902ea568cb8292dba7d66a7d532b4ab5f12e",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/QiuJiSchemaV7.swift",
+    "reviewed_sha256": "cb96a7760b9de15c37ee101a718704a918de8c2683394a29b29f223e681fdef4",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/SyncPendingItem.swift",
+    "reviewed_sha256": "8453ac29da8257571cfa7e995f643df84ff67ea84382df0ba19754b917ad7896",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/TablePreferencePage.swift",
+    "reviewed_sha256": "751dcf75ba71d3ec086f063a9c377f15577bf35587be85227903b473b902a7bc",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/TodayTrainingSchedule.swift",
+    "reviewed_sha256": "f3805ea6e93bc81c05a0d7061c577a0999e49220efb1ff648b30aaace8b7fa8a",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/TrainingReadRecord.swift",
+    "reviewed_sha256": "dcd06b4b59459c6d9522523013121bd157d0358096b9fd5cdd183b97f7d57018",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/TrainingSession.swift",
+    "reviewed_sha256": "a9bf867541ead402e0347be0e2f1094a6d5388cf9d0f7db63ac6ad263d6996bd",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/TrainingSessionKind.swift",
+    "reviewed_sha256": "af2ddee4bcb57889d937ac86e5e2e87361e308417620ea4968a5c7a65c13def2",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Models/UserActivePlan.swift",
+    "reviewed_sha256": "9bc73b1c90e22d3fe7ebb3452595b1028fecd79d37524e6047642fa1533bdb85",
+    "status": "reviewed_static",
+    "evidence": "D05-MODELS：已读模型/字段/关系/迁移/布局值操作；owner隔离和事实载荷分层，迁移启动同步路径待实测。",
+    "remaining": "未运行：数据库索引/实际fetch SQL与迁移耗时；模型宏生成实现不在源码范围。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Local/LocalAccuracyPracticeRepository.swift",
+    "reviewed_sha256": "ed6d5f472bc27e6c2ccd3b21b61db2ce97cc8a45ed1c0e7052e46965cc2e2fea",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Local/LocalAngleTestRepository.swift",
+    "reviewed_sha256": "29050b6df60635f0fe06231d10336566477fd29a33ff52be04bb3b5ad2b0e0e9",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Local/LocalBankPracticeRepository.swift",
+    "reviewed_sha256": "f2f9e901aa2f2bd922beaa43dcd1ce0c8587ab3ec0030bffd3c632b8ca18a972",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Local/LocalDefensePracticeRepository.swift",
+    "reviewed_sha256": "211162da146115d4087bc931f49cf6825b63ef621fd2d9fc521d81fdfaae5f3e",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Local/LocalDrillFavoriteRepository.swift",
+    "reviewed_sha256": "690271d87ee9fb2679def83631255b3266628523751078c6d3dd507077de5b41",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Local/LocalKBallPracticeRepository.swift",
+    "reviewed_sha256": "28bd38dc7c761b5b7b3a07a104424927b487fa63a6637438dce02f8b2d8dcabc",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Local/LocalKickPracticeRepository.swift",
+    "reviewed_sha256": "74213ac5b693499804d1a92a617718bb6ce5eaf5575e29e923c07070175b7712",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Local/LocalSeparationPracticeRepository.swift",
+    "reviewed_sha256": "fdc5af15bdd73b1fdca127ff171321f3802377fd72c9207de9c2caeb4a9fce20",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Local/LocalSpatialQuizRepository.swift",
+    "reviewed_sha256": "951b5250e16d88e90aeb2621ca0ae067487d4b17759e213d5ad821e50028466c",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Local/LocalThreeBallPracticeRepository.swift",
+    "reviewed_sha256": "342747ca55c2ec112200d380ec1a41a50f8d46982fa39fe80fd27b2dd648b974",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Local/LocalTrainingSessionRepository.swift",
+    "reviewed_sha256": "1cf59c2a7a9116595b0f00f0557628895713a8c0e744afb42b7b0425ab1b65ed",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Local/LocalTwoBallPracticeRepository.swift",
+    "reviewed_sha256": "0d854e58d319b9173c1b57429fbc38017b8f2c06378806e0a8651c002943c431",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/PracticeRecoveryResult.swift",
+    "reviewed_sha256": "b5f636877db9e886dabf049a957671b2309f3bc81373bde42702871b9327cc0d",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Protocols/AngleTestRepositoryProtocol.swift",
+    "reviewed_sha256": "b23d31a1caf828cd0f25143e6ec0790aae190982ce70b8aa237cd3c456fc8e8d",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Protocols/DrillFavoriteRepositoryProtocol.swift",
+    "reviewed_sha256": "8a96e12503180620d2cd9a1a8d6fe5e4c12d678de77168992005d6ecb439e824",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Repositories/Protocols/TrainingSessionRepositoryProtocol.swift",
+    "reviewed_sha256": "a082fc8a740b8c2d71fa99f2b55c1f0c9f0cf20b3268df316f1ce60971f32546",
+    "status": "reviewed_static",
+    "evidence": "D05-REPOSITORIES：已读保存/undo/同步intent、恢复全历史payload解码、owner校验、旧fetchAll与后台删除路径。",
+    "remaining": "未运行；恢复实际数据量/解码耗时需测；旧UI消费者交叉D04A-005/D04B-003/004。"
+  },
+  {
+    "path": "CuePhys/Data/Services/APIClient.swift",
+    "reviewed_sha256": "359753976660b3ee28994e17fec799a315a58e650e5835e1877c2c5968af4c31",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/AccountDataCoordinator.swift",
+    "reviewed_sha256": "a1be6c75c31d15dcfbbb3772f6d3767b67d4a11d305348143bbaf864552fb399",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/AuthService.swift",
+    "reviewed_sha256": "33effd93b9e29d4fb0b4cce4c5ad3f57f59f4ad293aaafae974a730911c3a680",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/AuthState.swift",
+    "reviewed_sha256": "c696239a02999577e45b1fef258c321d56f56157bca30f517c7fd2ab53e8b9f2",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/AvatarStore.swift",
+    "reviewed_sha256": "33be6be98a5a5141d8852c3f7cc1f07a4ca3a7889e67f93e02c026ae9e21c1ae",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/BackendSyncService.swift",
+    "reviewed_sha256": "6bfa8b6b911bb53678ef7b5d1a45be924d599fdc2cd1602c24d9c02582e56d5d",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/BallStickerStyle.swift",
+    "reviewed_sha256": "6a0fbe82da733a325c2af19ab833c333924eca8a7f454ad10ec0125bf211ed72",
+    "status": "reviewed_static",
+    "evidence": "常量枚举/固定键UserDefaults选择/资源名构造，无动态缓存或循环。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/CognitiveSessionBackfill.swift",
+    "reviewed_sha256": "02efa38267e394f716cfca33165bccc93903ad3c35bce75612c0feca4e7605a7",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/CognitiveSessionRecorder.swift",
+    "reviewed_sha256": "312cade776709062c29a629a30462622444bc9af7f6b310ab0fa78452389d73b",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/ControlLayoutStore.swift",
+    "reviewed_sha256": "3422a0d80ac33c8d88499c6310edec3cc868762e238bde4ca2e1bbb9fcb53cbb",
+    "status": "reviewed_static",
+    "evidence": "布局有内存 archive 缓存；显式编辑和 measured migration 读最新版冲突校验/原子写，普通 values 无文件读取。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/CueStyle.swift",
+    "reviewed_sha256": "f88c6e29782fec0f749b4ff8cc5681b1a1c2ecfabf8b21e6ffeb8ba15071173b",
+    "status": "reviewed_static",
+    "evidence": "常量枚举/固定键UserDefaults选择/资源名构造，无动态缓存或循环。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/CustomFormationStore.swift",
+    "reviewed_sha256": "020b70c884737682fd42e935a33f058bc8cbde4849f147f81a321e849437d968",
+    "status": "reviewed_static",
+    "evidence": "PERF-D05-003：全 owner 档案每次 load/transaction 同步读写；metadata×templates 验证；每个脏操作及确认重复整档。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/CustomFormationSyncService.swift",
+    "reviewed_sha256": "79398b1a621e21ab74e700032ad363f11c6bec674694d5e7a301a63aadc95a43",
+    "status": "reviewed_static",
+    "evidence": "PERF-D05-003：单次同步 nextOperation/ack/page 均重入整档事务，取消检查/owner隔离存在。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/DailyClearanceStore.swift",
+    "reviewed_sha256": "02fd87c444618e0ca33c8697a87e80263562b767883b45ca0661b70a802f42d2",
+    "status": "reviewed_static",
+    "evidence": "单草稿 UserDefaults 同步编码读写；完成与每日使用状态分离，损坏保留；消费者为离散保存边界，未发现持续每帧写。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/DrillContentService.swift",
+    "reviewed_sha256": "4b77ded4a3f445d4fa0468d2d104cb1cdbfec135e8c79fcf1da11192613e50de",
+    "status": "reviewed_static",
+    "evidence": "actor 入口读 Bundle；nonisolated 同步 decode 无共享内容缓存，8分类探测；与权限/排课消费者组合有重复解码。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/DrillCoverAnnotation.swift",
+    "reviewed_sha256": "9eb9f1474404dee0b6d379844f6c1183a9d15c1708c903600f828bc4c8c076cb",
+    "status": "reviewed_static",
+    "evidence": "当前内容 sections/formation 扫描标签；数组规模为单drill，不触及数据库。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/DrillTrainingPlanService.swift",
+    "reviewed_sha256": "eaadba341871622d24c9852d184f7977b1ffa19b6c3351d5d859ee22d9e702ae",
+    "status": "reviewed_static",
+    "evidence": "ProContentAccess 主线程逐 ID 同步读内容；自定义计划 owner 查询与显式添加/激活事务。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/DrillTutorialKindResolver.swift",
+    "reviewed_sha256": "a3298b9ec1273ded59bb836604997092ce0129a860c0acf0106a981605129ab6",
+    "status": "reviewed_static",
+    "evidence": "纯字段选择，无IO/任务/循环。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/FirstRunProfileFlow.swift",
+    "reviewed_sha256": "4b1017258d91e6f5c77f3dbb3941a9c1f911315e7396b3bd2ec4ac1f4ed97c23",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/KeychainService.swift",
+    "reviewed_sha256": "e539134eb3d512b67956a73aa8d09cf673e9a639f60b8d92fa313e1deedc36db",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/OwnerProfileStore.swift",
+    "reviewed_sha256": "afbf672e14700341df17aedb52346ed385871d805487796b05f5fb012b4a2e7c",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/OwnerTransferService.swift",
+    "reviewed_sha256": "4deedd82c6189997d0569a48e890c9043f0b64c1e0d41769990017a1b9e98d42",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/PlanContentService.swift",
+    "reviewed_sha256": "cb06e7380c05294f033290ebb268d62c73ddf8ba72e52fefb9be9b74049821c6",
+    "status": "reviewed_static",
+    "evidence": "actor 与 nonisolated 同步 Bundle decode；课程排序/验证；无服务层缓存，固定包内规模。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/PlanProgressService.swift",
+    "reviewed_sha256": "d5f0a5bf55c38d2b9af46b3aa25ac59872203d173d6adcd997b46303acee6670",
+    "status": "reviewed_static",
+    "evidence": "官方主线记录过滤排序；结算按本日课程推进，Bundle 同步读取；不改变成绩统计。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/PracticeReplayMaintenance.swift",
+    "reviewed_sha256": "36f31dbc0d4d0c97974e3dd4e5bb6768ad1f5ec97a3b075e37092410f6614fa9",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/PracticeReplayMigration.swift",
+    "reviewed_sha256": "00b7f17d5418e61052468b29d69118b67b5d0e2d67f08d64c9e491004f2a9218",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/PracticeReplayRetention.swift",
+    "reviewed_sha256": "92a6c04f966a1c685af473f97747f6cdf444b13210bc441684b4d0bdc3734254",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/StoreKitService.swift",
+    "reviewed_sha256": "320a5016a40b41ac574b2cd3b1ba5770175dbf419a000f6ee974feda356bdf15",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/SubscriptionManager.swift",
+    "reviewed_sha256": "766306ee9d85ff9b21cf67e2ee5e1cc77237c310f4a4380bfa0adda573114c20",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/SyncQueueManager.swift",
+    "reviewed_sha256": "2afacbe81eecd5e09a53c6987643486dff36e6c4eb23602ed5cb34cf9f241e82",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/SyncRestoreService.swift",
+    "reviewed_sha256": "3a90642a17f1c38a32d5902a6e0cccb0429e0636a3c5eb563d0fc3467e8ae315",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/SyncRestoreWorker.swift",
+    "reviewed_sha256": "e97ab4bd0ad46965e7685d794d2a56db0936e9e3b8da246a28972b469cb74274",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TablePreferencesStore.swift",
+    "reviewed_sha256": "9537feea5ebf4c584f856bfa14b0def65b46314add47d478fa4976dd501b4905",
+    "status": "reviewed_static",
+    "evidence": "固定页面/字段集内存 archive，snapshot无磁盘读；apply整档编码UserDefaults仅显式设置操作。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+    "reviewed_sha256": "a44855e009a93acac0738e0188a301acf198263a670a284c391f748e8e1ad16b",
+    "status": "reviewed_static",
+    "evidence": "today/归档恢复主线程读取 owner 全日程；课程权限+snapshot重复 decode；当前日程/角色/原子提交语义须保留。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/ToolUsageTracker.swift",
+    "reviewed_sha256": "cfb2d20b827bd3378049c8da27ac84b9504568df14e3ed743cb566971b118f15",
+    "status": "reviewed_static",
+    "evidence": "前后台/离开 flush，5s最小活动段；main writer admission/owner检查；无持续计时写盘。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingAnalyticsRead.swift",
+    "reviewed_sha256": "da781c665eceb6b2ede735bf223b2683fcb02af4cf3c554b8f5d823e960b7d38",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingCognitiveProjection.swift",
+    "reviewed_sha256": "14eff4462a5807ecbd93afdea806039ca8cadda81b72c7b06a50865997dea79f",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingCompletionDraft.swift",
+    "reviewed_sha256": "4af2f950d6d6ac993d6efe650c26f01ec57cac6a49cc26244c7673f9e15ae27b",
+    "status": "reviewed_static",
+    "evidence": "后台 writer 消费 Sendable 值快照；目标ID限1读取，原子完成/进度/同步 intent；主线程仅受控发布。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingDoseResolver.swift",
+    "reviewed_sha256": "7e058bc0757ac1ac99389c0fea0a7432263a736499b0141cbd564478c2893ccc",
+    "status": "reviewed_static",
+    "evidence": "按球形构造训练量/组数组；受内容或输入训练量规模影响；球形入口共享 DrillTryoutBoardStore 缓存，非全史扫描。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingForegroundAction.swift",
+    "reviewed_sha256": "00588a09148a5959faedb6bd88c11baaf6aaeccedc97b98a85aa102fa7d0c93c",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingForegroundWriter.swift",
+    "reviewed_sha256": "3c7ad825adec50e207821905a18b754b466dabbf3d0d596f89fb9428a5e032aa",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingHistoryRead.swift",
+    "reviewed_sha256": "50959fbb894e47364b3d4b3bb3dde76e3a977259276b338726193006063eac89",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingOverviewRead.swift",
+    "reviewed_sha256": "1b9183b63d60e9464e84a73d1ee9304839eb399e067d71255db03b23fd7ff17e",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingPracticeWriteAccess.swift",
+    "reviewed_sha256": "3f200f0ae6e95748130044d25a2c8e6a88df7419f7aaa7d3e4fea57df09ffff6",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingReadCache.swift",
+    "reviewed_sha256": "9f0298b534c8ee05494badb2f151f610209e8e8bbc203c3fe2aee3527d9c40e2",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingReadCommit.swift",
+    "reviewed_sha256": "e7c3236b6f6d6beb4a437a71000004ce1fa383c4429d91a37dadc7d1fa70e01c",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingReadContract.swift",
+    "reviewed_sha256": "c34fd9f693e443c741beb226c518bd5d9ba5c0eee148dc2b702745545f536511",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingReadService.swift",
+    "reviewed_sha256": "938281f2f3bf46d7e145bbe99102722b227d878499bba884048c360a8bb71f47",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingReadSnapshot.swift",
+    "reviewed_sha256": "cd94588feb22cd45b54baf5534e5bc7a6ded985faa9ccd03ca18cde36c1b6a4e",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingReadStore.swift",
+    "reviewed_sha256": "5a9d0eef54a31685da3aa46337265f193a7901c247a37ca76e59b8103b2bcc24",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingReminderNavigation.swift",
+    "reviewed_sha256": "dc52a4f02f8f7d4c76fef8fbf8b62f83d3bc5a190c3c80d3782033a1af8882b5",
+    "status": "reviewed_static",
+    "evidence": "通知回调一次main dispatch，pending消费导航；无循环。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingReminderScheduler.swift",
+    "reviewed_sha256": "fc7f0a8bef5e11d33f583b26d6e54733a6e54724827b632c3b2a07659945ff4d",
+    "status": "reviewed_static",
+    "evidence": "7天集合上界，异步系统通知操作及单次 updating guard；无轮询计时器。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingSimulationReadInput.swift",
+    "reviewed_sha256": "4593adac872be0816dddc71efc8e52d449d35b20bc7f64f6463f1951e3a1c6b7",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingStatisticsProjection.swift",
+    "reviewed_sha256": "871b9b6dbd17c311553fe217f44ef670877b35e232e2f84cd8d0aac2da4e0e6f",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingSummaryBuilder.swift",
+    "reviewed_sha256": "e1c16ccb98d0a94993b5ff2f5a5bb5441a3ab510c2f1c8ec7b1addb7ac3b295e",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingTodayRead.swift",
+    "reviewed_sha256": "d2fe7d3b880631bf3f03cd49244205bced7fddf189f21ec0437b8b0e2d2f5150",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingUtilityStore.swift",
+    "reviewed_sha256": "edd193937f47a0e450ffeee07d97b5ad22ddd1b90daf4cd4f0169112bd6c3502",
+    "status": "reviewed_static",
+    "evidence": "手工/评分/笔记后台 foreground writer；目标ID限1读取，日记按变更添加同步意图；无每字数据库保存证据。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/TrainingWriteAdmission.swift",
+    "reviewed_sha256": "a955c726c74e2e7881dcb538be7a06bc202e73362f10a1fb948bbf140636d561",
+    "status": "reviewed_static",
+    "evidence": "D05-READMODEL：已读后台worker创建、分页/字段投影、提交generation/lease/写入优先级、取消与缓存；回放维护有字节/时间软预算和摘要相等保护。",
+    "remaining": "未运行；SQL查询计划、首轮全量summary就绪及CPU/峰值内存需基准。"
+  },
+  {
+    "path": "CuePhys/Data/Services/UserPreferences.swift",
+    "reviewed_sha256": "4af60b193cd345d61b4140bc53b41711d2acc4f335c2ddad451c6444b847e5d3",
+    "status": "reviewed_static",
+    "evidence": "固定键 UserDefaults/Published，初始化迁移/提醒；fps默认为60并允许30/60/120，硬件实际呈现属D01。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "CuePhys/Data/Services/V54DataMigration.swift",
+    "reviewed_sha256": "e3fab4c4c05726f9169131b0d4539b6ebf8480f557f69e05deea62d5baf6f4e1",
+    "status": "reviewed_static",
+    "evidence": "D05-SYNC/AUTH：已读当前live逐页恢复/后台批写、全队列逐项上传、归属转换原子边界、启动迁移、鉴权/订阅生命周期、头像同步处理。",
+    "remaining": "未运行网络/迁移/用户数据；单flight和代次已有保护，闭源StoreKit内部不在审查范围。"
+  },
+  {
+    "path": "Packages/CuePhysWeChat/Package.swift",
+    "reviewed_sha256": "5dc57f1fa325498d42519b1fc011a8b375a76a760b663269ddebebe961d0e8ec",
+    "status": "reviewed_static",
+    "evidence": "SPM微信二进制target引用及包装目标；闭源SDK内部未审。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "Packages/CuePhysWeChat/Sources/CuePhysWeChat/WeChatAuthorization.swift",
+    "reviewed_sha256": "94785da50aab386ed60ee533f65773d676bf5414e6b095cd5b91bd393d3b87df",
+    "status": "reviewed_static",
+    "evidence": "包装请求/continuation/取消/超时/回调与单请求互斥；SDK内部不在可读源码。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "Packages/CuePhysWeChat/Sources/CuePhysWeChat/WeChatSharing.swift",
+    "reviewed_sha256": "a54f44ea18b8c14441bf4ae248871226ff472dbf88435b18e8f305d5b0021688",
+    "status": "reviewed_static",
+    "evidence": "分享包装、120s超时与取消；主线程PNG/JPEG缩图编码，编码字节限制不能代表原图像素峰值；闭源SDK未审。",
+    "remaining": "未执行运行时采样、数据库/设备/API操作；需按 D05 报告中的规模与消费者验证。"
+  },
+  {
+    "path": "backend/package.json",
+    "reviewed_sha256": "288ce3e92013738fc414da19c92ca634b1f0b18ab909492d5fd402af7d7ab3d5",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/server.js",
+    "reviewed_sha256": "d539e77ff119006e2f9b1e68ac5ef521ec0da129306bfaba57d888fa15a2e71e",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/app.js",
+    "reviewed_sha256": "3633e7b47b7d15c9310d7131b3d2a339bc688306bccd14fb56a332445ea952aa",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/config/index.js",
+    "reviewed_sha256": "8e35a2cc0d87f2dab3b5057a526c2fdbb18e44b479d56173a27509083f99431a",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/config/productionPreflight.js",
+    "reviewed_sha256": "70f1654a2596c3b960e14240c8dbed66e539b17ec899eba938b0cea0a50bff77",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/middleware/auth.js",
+    "reviewed_sha256": "6a0a24f723b590a81211d7d4b2284b0fe2958fd50eac126cd8b9dcd694ea1bc7",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/models/AngleTest.js",
+    "reviewed_sha256": "23195af04b0b3160718c007d4da4300b9c55ff51b827f02e1ae101ecf1a709e9",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/models/CustomFormation.js",
+    "reviewed_sha256": "3c6a3324dc3edf67c853575fc66aba57a0e286406683d7128b56eea7d2862414",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/models/Drill.js",
+    "reviewed_sha256": "c3e9b8e0232e6208c5555a8695731acf4ef4bb7629a13262fadf72ccbd600efe",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/models/TrainingSession.js",
+    "reviewed_sha256": "3291f3f3b22858dc0e4aac66d7d40914f54836411f215b124cf0a7972e9359c9",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/models/User.js",
+    "reviewed_sha256": "96eccbbfaf47f7a330ba59f16207d41fe6e9f74f5ca31a3fb345c4991d6ed33d",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/routes/angleTest.js",
+    "reviewed_sha256": "647bf125f88b2fd59719e9130daa58489d295f16db9b29d38f72c6fa49366499",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/routes/auth.js",
+    "reviewed_sha256": "abb5ed79abba5e266beadb2715774f21880c70064df68e281fcb094088e7eb6d",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/routes/customFormation.js",
+    "reviewed_sha256": "ed3126764fbe01e7565d5d1c1fc74b2363b2e67a65a3ea81d0e397384e83e293",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/routes/drills.js",
+    "reviewed_sha256": "5aa174226424fc97cbfcd32b1a7cde8bfa8960858d294629cb3008eebe074da5",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/routes/trainingSession.js",
+    "reviewed_sha256": "0477d8934061aea367c6550ab5b10de63dd3a8c011739fcdd29a94385eb0a7f2",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/routes/user.js",
+    "reviewed_sha256": "9dfb9343d02e5d6ae2d2dbd7009ea2ecf1cccd7c2c8c1c98ec3a63d008315190",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/scripts/ageDistribution.js",
+    "reviewed_sha256": "5aa0f687affc07584942fb31fc9e7e158f49331323ff2d7dffa30cb0935e916d",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/scripts/initDeletionLedger.js",
+    "reviewed_sha256": "e7cf40c769d253f87b10690dabedadf33e8dc973bd1b664344dc6e72a3a41dc4",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/scripts/seedDrills.js",
+    "reviewed_sha256": "5150f08c56ad603b1de0309126b51b85ae6155addf8248334c5c4abb9edaeaab",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/services/accountAge.js",
+    "reviewed_sha256": "9b5221aacfa9e3f63120ebae846bf34abc7420a54dd5ed221a75c26c7feb0897",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/services/accountDeletion.js",
+    "reviewed_sha256": "e624c6ca81fb55ac7c6ea0e628afecdc281d1c84283c039b0ea0e0244b36c37d",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/services/accountWrite.js",
+    "reviewed_sha256": "21dd91edfb9d36bc46b63fa3d7b80f30f39b05a7c93533cd3984c20f3bd29df4",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/services/appleGrant.js",
+    "reviewed_sha256": "e8e87c612599538537ceae0d29eb5d1219f3cb6924046149bcf713b53babf01e",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/services/avatarStorage.js",
+    "reviewed_sha256": "935e3efca9287f47cc43e6376cc8f26e6173bd55852dd41ec0771d7a5cadac65",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/services/customFormation.js",
+    "reviewed_sha256": "6eb351c736b4cd86720d2e3e85d32d8eea239ac81efca3ea089d973f2e573943",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/services/deletionLedger.js",
+    "reviewed_sha256": "f3c02d9fb18812d67fdb0e6345746cea12064da3b0aa2f3ee37e50a31de97743",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/services/legalDocuments.js",
+    "reviewed_sha256": "bb72c9aa8ee772148ab89844258dab5d1f88309bcf7579270162789b0891ebd9",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/services/syncPage.js",
+    "reviewed_sha256": "ca61784784626b83f51b76012ef422d6bdb4bf12981563c49b4409eb1db280fa",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/services/syncRecord.js",
+    "reviewed_sha256": "43deffdba4a831670f95665af3c74e74711834d565c84432ceedfba7e96436b5",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/services/userProfile.js",
+    "reviewed_sha256": "ac42988ce9d1a0e749c50d75cb5bc6a2828a124d059fb247184ce3d9be5cb485",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/services/wechatLogin.js",
+    "reviewed_sha256": "31dad8ed5d0abe3cc57b6d9900302c5582b80131571075b90053082c7dd2a6b3",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  },
+  {
+    "path": "backend/src/utils/jwt.js",
+    "reviewed_sha256": "b9c8f2ce130ebcc8f5ab19d8a5a6c91bc514047f97d0d8b4ef206c8060ddde7c",
+    "status": "reviewed_static",
+    "evidence": "D05-BACKEND：已读全部路由/模型索引/事务/分页/身份恢复/删除台账和离线脚本。200条同步页无响应字节预算；query plan和在线规模未验证。",
+    "remaining": "未访问数据库/网络/运行脚本；依赖库实现和生产部署索引/反向代理配置未验证。"
+  }
+]

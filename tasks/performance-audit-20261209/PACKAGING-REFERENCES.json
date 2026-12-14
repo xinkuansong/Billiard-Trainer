@@ -1,0 +1,510 @@
+{
+  "target": "CuePhys",
+  "basis": "current generated pbxproj, not installed app verification",
+  "references": [
+    {
+      "path": "CuePhys/Resources/ArmOptimizedRoutines-LICENSE.txt",
+      "fileType": "text",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/Assets.xcassets",
+      "fileType": "folder.assetcatalog",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/Audio",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/Resources/BallStickers",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/Carpet_eastern.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/Carpet_tournament.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/Carpet_walnut.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/ClothColors/ClothPreview_blueGray.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/ClothColors/ClothPreview_burgundy.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/ClothColors/ClothPreview_camel.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/ClothColors/ClothPreview_green.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/ClothColors/ClothPreview_mistGray.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/ClothColors/ClothPreview_tournamentBlue.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/ClothSpecularLTC-v1.bin",
+      "fileType": "archive.macbinary",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/btPathCue.colorset/Contents.json",
+      "fileType": "text.json",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/CueStyles",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/Resources/DrillBoards",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/Resources/DrillThumbnails",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/Resources/Drills",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/Resources/KBallBank",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/Resources/TableMaterials/LeatherMicro_normal.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableMaterials/LeatherMicro_roughness.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/MobilePocketOcclusion.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/MobilePocketOcclusionBounds.json",
+      "fileType": "text.json",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/MobileRailDirectVisibility-v1.bin",
+      "fileType": "archive.macbinary",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/MobileRailOcclusion.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/MobileTableSoftbox.hdr",
+      "fileType": null,
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/ModelTrial20261010_CueUV.usdz",
+      "fileType": "file.usdz",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/ModelTrial20261010_TaiQiuZhuo.usdz",
+      "fileType": "file.usdz",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/MultiBallBank",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/Resources/Plans",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/Resources/PocketPipe",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/PrivacyInfo.xcprivacy",
+      "fileType": null,
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/Products.storekit",
+      "fileType": null,
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/README.md",
+      "fileType": "net.daringfireball.markdown",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/RoomStyle_eastern.jpg",
+      "fileType": "image.jpeg",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/RoomStyle_tournament.jpg",
+      "fileType": "image.jpeg",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/RoomStyle_walnut.jpg",
+      "fileType": "image.jpeg",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/Room_eastern_floor.usdz",
+      "fileType": "file.usdz",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/Room_eastern_perimeter.usdz",
+      "fileType": "file.usdz",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/Room_tournament_floor.usdz",
+      "fileType": "file.usdz",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/Room_tournament_perimeter.usdz",
+      "fileType": "file.usdz",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/Room_walnut_floor.usdz",
+      "fileType": "file.usdz",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/Room_walnut_perimeter.usdz",
+      "fileType": "file.usdz",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/SpatialQuizBank",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/Resources/StaticClothIrradiance-v1.bin",
+      "fileType": "archive.macbinary",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableBranding/TableBrandingMask.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableBranding/TableBrandingMesh.json",
+      "fileType": "text.json",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableStyles/TableStylePreview_blossom.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableStyles/TableStylePreview_blossom_noSights.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableStyles/TableStylePreview_charcoal.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableStyles/TableStylePreview_charcoal_noSights.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableStyles/TableStylePreview_ivory.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableStyles/TableStylePreview_ivory_noSights.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableStyles/TableStylePreview_standard.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableStyles/TableStylePreview_standard_noSights.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableStyles/TableStylePreview_walnut.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableStyles/TableStylePreview_walnut_noSights.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableStyles/TableWood_blossom.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableStyles/TableWood_charcoal.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableStyles/TableWood_ivory.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TableStyles/TableWood_walnut.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/Theory",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/Resources/ThreeBallBank",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/TrainingCarpet.jpg",
+      "fileType": "image.jpeg",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/TrainingPlaster.jpg",
+      "fileType": "image.jpeg",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/TrainingWalnut.jpg",
+      "fileType": "image.jpeg",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TutorialFigures",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/Resources/TwoBallBank",
+      "fileType": "folder",
+      "exists": true,
+      "sourceTree": "SOURCE_ROOT"
+    },
+    {
+      "path": "CuePhys/Resources/TableMaterials/WoodCoat_Wood.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/bank-practice-bank.json",
+      "fileType": "text.json",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/Audio/RestTimer/complete.wav",
+      "fileType": "audio.wav",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/Audio/RestTimer/countdown.wav",
+      "fileType": "audio.wav",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/defense-free-bank.json.gz",
+      "fileType": "archive.gzip",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/defense-trajectories.bank",
+      "fileType": null,
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/eastern_floor.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/eastern_perimeter.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/kick-practice-bank.json",
+      "fileType": "text.json",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/tournament_floor.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/tournament_perimeter.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/training-grid-bank-manifest.json",
+      "fileType": "text.json",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/training-grid-bank.json",
+      "fileType": "text.json",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/walnut_floor.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    },
+    {
+      "path": "CuePhys/Resources/TrainingRoom/walnut_perimeter.png",
+      "fileType": "image.png",
+      "exists": true,
+      "sourceTree": "<group>"
+    }
+  ]
+}

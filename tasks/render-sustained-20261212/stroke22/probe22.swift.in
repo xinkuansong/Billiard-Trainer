@@ -1,0 +1,330 @@
+        guard residuals.min()!<1,points.values.allSatisfy({$0[2]>0 && $0[2]<1}),
+              !stick.presentation.isHidden,!shaft.presentation.isHidden else {throw problem("projection/shaft")}
+        let originalBinding=binding
+        let startPose=x.frames[0]
+        var records=[[String:Any]]()
+        var timings=[[String:Any]]()
+        var states=[[String:Any]]()
+        func sampleState(_ phase:String) {
+            states.append(["time":CACurrentMediaTime(),"phase":phase,"thermal":thermal,
+                "active":UIApplication.shared.applicationState == .active,
+                "brightness":Double(UIScreen.main.brightness),
+                "lowPower":ProcessInfo.processInfo.isLowPowerModeEnabled])
+        }
+        sampleState("entered")
+        var ready=false
+        var cold=[Double](),hot=[[Double]]()
+        func info(_ name:String) {
+            save(name,["states":states,"frames":records,"samples":timings,"cold":cold,"hot":hot])
+        }
+        func store(_ name:String,_ data:Data) throws {
+            let packed=try (data as NSData).compressed(using:.zlib)
+            try packed.write(to:folder.appendingPathComponent(name+".deflate"),options:.atomic)
+        }
+        func hash(_ data:Data)->String {SHA256.hash(data:data).map{String(format:"%02x",$0)}.joined()}
+        func lighting() throws ->Data {
+            var list=[[String:Any]]()
+            scene.rootNode.enumerateChildNodes { node,_ in
+                if let light=node.light {
+                    let size=light.areaExtents
+                    list.append(["pose":bits(node.presentation),"kind":light.type.rawValue,
+                        "intensity":Double(light.intensity),"shadow":light.castsShadow,"hidden":node.presentation.isHidden,
+                        "color":String(describing:light.color),"size":[size.x,size.y,size.z],
+                        "two":light.doubleSided,"range":Double(light.attenuationEndDistance)])
+                }
+            }
+            guard list.count==2,list.allSatisfy({($0["kind"] as? String)=="area" && ($0["shadow"] as? Bool)==false &&
+                ($0["hidden"] as? Bool)==false && abs(($0["intensity"] as? Double ?? 0)-28159.363705094336)<0.1})
+                else {throw problem("light eligibility")}
+            return try JSONSerialization.data(withJSONObject:list,options:.sortedKeys)
+        }
+        // Immutable assets in the standalone single-threaded scene. No UI input or texture writes during replay.
+        let lampKey=try lighting()
+        let environment=scene.lightingEnvironment
+        guard let rail=mat.value(forKey:"bakedRailAO") as? SCNMaterialProperty else {throw problem("rail AO")}
+        let properties=[mat.diffuse,mat.normal,mat.roughness,mat.multiply,mat.ambientOcclusion,mat.emission,rail,environment]
+        func attributes()->[String] {
+            properties.map { p in
+                var t=p.contentsTransform
+                let m=withUnsafeBytes(of:&t){Data($0).base64EncodedString()}
+                return [String(describing:p.contents),String(describing:p.intensity),m,
+                    String(p.mappingChannel),String(p.wrapS.rawValue),String(p.wrapT.rawValue),
+                    String(p.minificationFilter.rawValue),String(p.magnificationFilter.rawValue),
+                    String(p.mipFilter.rawValue),String(describing:p.maxAnisotropy)].joined(separator:"|")
+            }
+        }
+        let key=attributes(), fixed=frozen.map{bits($0)},exposure=camera.exposureOffset
+        let tablePose=bits(table), near=camera.zNear, far=camera.zFar
+        let fixedPresentation=frozen.map{bits($0.presentation)}
+        func eligible(_ frame:Frame22) throws ->Bool {
+            guard ready,frame.dt<0,frame.index<43,frame.cam==startPose.cam,
+                  frame.nodes.prefix(16).elementsEqual(startPose.nodes.prefix(16)),
+                  camera.projectionDirection == .vertical,!camera.usesOrthographicProjection,
+                  camera.wantsHDR,!camera.wantsExposureAdaptation,camera.screenSpaceAmbientOcclusionIntensity==0,
+                  camera.exposureOffset==exposure,camera.zNear==near,camera.zFar==far,projection()==fixedProjection,
+                  abs(Double(camera.fieldOfView)-x.fov)<0.0001,r.pointOfView===cam,
+                  bits(cam)==fixed.last,bits(table)==tablePose,
+                  bits(cam.presentation)==fixedPresentation.last,
+                  attributes()==key,mat.shaderModifiers?[.geometry]==geometry,mat.shaderModifiers?[.surface]==shader,
+                  mat.shaderModifiers?[.fragment]==fragment,mat.program==nil,
+                  (mat.value(forKey:"contactUniforms") as? Data)==originalBinding else {return false}
+            for (i,n) in ballNodes.enumerated() {
+                guard n.parent != nil,!n.isHidden,n.opacity==1,!n.presentation.isHidden,n.presentation.opacity==1,
+                      bits(n)==fixed[i],bits(n.presentation)==fixedPresentation[i] else {return false}
+            }
+            return try lighting()==lampKey
+        }
+        func apply(_ frame:Frame22,_ hidden:Bool=false) throws {
+            poses=frame.nodes+[frame.cam]
+            transaction {
+                if frame.index>=43 || frame.index==0 {
+                    for (node,pose) in zip(frozen,poses) {node.simdWorldTransform=world(pose)}
+                } else {
+                    shaft.simdWorldTransform=world(frame.nodes[17])
+                }
+                stick.isHidden=frame.hidden || hidden
+            }
+            contact.updateClonedPositions()
+            guard let d=mat.value(forKey:"contactUniforms") as? Data,d.count==256 else {throw problem("slots")}
+            let values=floats(d)
+            for j in 0..<16 {
+                guard matches(Array(values[j*4..<(j*4+4)]),frame.slots[order[j]]) else {throw problem("stale slots")}
+            }
+            binding=d
+        }
+        func one(_ frame:Frame22,_ requested:String,_ hidden:Bool=false) throws ->[Double] {
+            let begin=CACurrentMediaTime()
+            try apply(frame,hidden)
+            var actual=requested
+            if requested=="C" || requested=="M" {
+                if try !eligible(frame) {actual="A"}
+            }
+            let t=try render(actual,1)[0]
+            guard stick.presentation.isHidden==(frame.hidden || hidden) else {throw problem("cue visibility")}
+            if actual=="C" || actual=="M" {
+                guard try eligible(frame) else {throw problem("state drift in flight")}
+            }
+            return t+[begin,actual=="A" ? 0.0:1.0,CACurrentMediaTime()]
+        }
+        let first=try one(startPose,"C")
+        guard first[5]==0 else {throw problem("read before ready")}
+        let initial=try pixels()
+        try store("unready",initial)
+        let setupStart=CACurrentMediaTime()
+        let td22=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba16Float,width:w,height:h,mipmapped:false)
+        td22.usage=[.renderTarget,.shaderRead];td22.storageMode = .private
+        guard let sheet=device.makeTexture(descriptor:td22) else {throw problem("sheet")}
+        td22.textureType = .type2DMultisample;td22.sampleCount=4
+        td22.storageMode = .memoryless;td22.usage = .renderTarget
+        guard let samples=device.makeTexture(descriptor:td22),let lens=camera.copy() as? SCNCamera,
+              lens !== camera else {throw problem("seed MSAA/camera")}
+        let eye=SCNNode()
+        lens.wantsHDR=false;eye.camera=lens;eye.simdTransform=cam.simdWorldTransform
+        let producer=SCNRenderer(device:device,options:nil)
+        producer.scene=scene;producer.pointOfView=eye;producer.delegate=contact
+        producer.autoenablesDefaultLighting=false;producer.isPlaying=false
+        let setupMS=(CACurrentMediaTime()-setupStart)*1000
+        for tag in ["M","C"] {variants[tag]!.setValue(SCNMaterialProperty(contents:sheet),forKey:"heldLight")}
+        func buildSheet() throws ->[Double] {
+            ready=false
+            let start=CACurrentMediaTime()
+            try allowed()
+            try apply(startPose)
+            select("P")
+            guard let cb=q.makeCommandBuffer() else {throw problem("seed command")}
+            let pass=MTLRenderPassDescriptor()
+            pass.colorAttachments[0].texture=samples;pass.colorAttachments[0].resolveTexture=sheet
+            pass.colorAttachments[0].loadAction = .clear;pass.colorAttachments[0].storeAction = .multisampleResolve
+            pass.colorAttachments[0].clearColor=MTLClearColorMake(0,0,0,1)
+            pass.depthAttachment.texture=depth;pass.depthAttachment.loadAction = .clear;pass.depthAttachment.storeAction = .dontCare
+            pass.stencilAttachment.texture=depth;pass.stencilAttachment.loadAction = .clear;pass.stencilAttachment.storeAction = .dontCare
+            let encode=CACurrentMediaTime()
+            producer.render(atTime:1,viewport:CGRect(x:0,y:0,width:w,height:h),commandBuffer:cb,passDescriptor:pass)
+            let submit=CACurrentMediaTime()
+            cb.commit();cb.waitUntilCompleted()
+            let end=CACurrentMediaTime()
+            guard cb.status == .completed,cb.gpuStartTime>0,cb.gpuEndTime>cb.gpuStartTime else {throw problem("seed GPU")}
+            try inspect("P")
+            var errors=[0.0,0.0]
+            for (k,p) in x.pixels {
+                let v=producer.projectPoint(scene.allBallNodes[k]!.presentation.worldPosition)
+                for j in 0...1 {
+                    let y=j==0 ? Double(v.y):Double(h)-Double(v.y)
+                    errors[j]=max(errors[j],abs(Double(v.x)-p[0]),abs(y-p[1]))
+                }
+            }
+            guard errors.min()!<1 else {throw problem("seed projection")}
+            ready=true
+            guard try eligible(startPose) else {throw problem("seed state mismatch")}
+            return [cb.gpuStartTime,cb.gpuEndTime,start,encode,submit,end]
+        }
+        sampleState("beforeCold")
+        cold=try buildSheet()
+        sampleState("afterCold")
+        var validSeedPixels=0
+        func sheetHash() throws ->String {
+            let stride=((w*8+255)/256)*256, n=((w*8+255)/256)*256*h
+            guard let data=device.makeBuffer(length:n,options:.storageModeShared),
+                let cb=q.makeCommandBuffer(),let blit=cb.makeBlitCommandEncoder() else {throw problem("sheet copy")}
+            memset(data.contents(),0,n)
+            blit.copy(from:sheet,sourceSlice:0,sourceLevel:0,sourceOrigin:MTLOrigin(x:0,y:0,z:0),
+                sourceSize:MTLSize(width:w,height:h,depth:1),to:data,destinationOffset:0,
+                destinationBytesPerRow:stride,destinationBytesPerImage:n)
+            blit.endEncoding();cb.commit();cb.waitUntilCompleted()
+            guard cb.status == .completed else {throw problem("sheet read")}
+            validSeedPixels=Self.validCount(data.contents(),w,h,stride)
+            let bytes=Data(bytesNoCopy:data.contents(),count:n,deallocator:.none)
+            return withExtendedLifetime(data){hash(bytes)}
+        }
+        let seedHash=try sheetHash()
+        save("seed",["cold":cold,"hash":seedHash,"valid":validSeedPixels,"first":first,"states":states])
+        guard validSeedPixels>100000 else {throw problem("insufficient .625 coverage")}
+        let readFirst=try one(startPose,"C")
+        guard readFirst[5]==1 else {throw problem("no valid first read")}
+        let setup:[String:Any]=["input":x.source,"sha":digest(shader),"fragment":fragment,"geometry":digest(geometry),
+            "gpu":device.name,"w":w,"h":h,"format":dest.pixelFormat.rawValue,"samples":ms.sampleCount,
+            "camera":bits(cam.presentation),"projection":fixedProjection,"errors":residuals,
+            "fov":Double(camera.fieldOfView),"keys":order.map{x.keys[$0]},"slots":floats(originalBinding),
+            "hdr":camera.wantsHDR,"exposure":Double(exposure),"battery":UIDevice.current.batteryState.rawValue,
+            "brightness":Double(UIScreen.main.brightness),"sheetBytes":sheet.allocatedSize,
+            "lights":try JSONSerialization.jsonObject(with:lampKey),"setupMS":setupMS,"firstA":first,
+            "cold":cold,"firstC":readFirst,"seedHash":seedHash,"initial":hash(initial)]
+        save("setup",setup)
+        func trialImage(_ frame:Frame22,_ tag:String,_ hidden:Bool=false) throws ->Data {
+            let time=try one(frame,tag,hidden)
+            let shouldRead=tag=="C" || tag=="M"
+            guard !shouldRead || time[5]==(frame.dt<0 ? 1.0:0.0) else {throw problem("unexpected route")}
+            return try pixels()
+        }
+        let special=[0,x.peak,42]
+        var marks=[Int]()
+        var imageHashes=Set<String>()
+        func qualify(_ f:Frame22) throws {
+            sampleState("qualify-"+String(f.index))
+            let a=try trialImage(f,"A")
+            let id=String(f.index)
+            let keep=special.contains(f.index)
+            let expected=hash(a)
+            imageHashes.insert(expected)
+            if keep {try store(id+"-A",a)}
+            for tag in ["N","C","A"] {
+                let image=try trialImage(f,tag)
+                let actual=hash(image)
+                let ok=a==image
+                records.append(["index":f.index,"stage":tag,"sha":actual,"ref":expected,
+                                "ok":ok,"child":bits(shaft.presentation)])
+                if !ok {
+                    try store("reject-A",a);try store(tag=="A" ? "reject-restore":"reject-"+tag,image)
+                    info("qualification")
+                    if tag=="C" {try store("reject-M",try trialImage(f,"M"))}
+                    throw problem("pixel mismatch "+id+tag)
+                }
+            }
+            if keep {
+                let m=try trialImage(f,"M")
+                let n=Self.marked(a,m)
+                try store(id+"-M",m)
+                marks.append(n)
+                save("marks",["counts":marks,"indices":special,"distinct":imageHashes.count])
+                guard n>100000 else {throw problem("no marker")}
+            }
+        }
+        guard try pixels()==initial else {
+            try store("reject-A",initial);try store("reject-C",try pixels())
+            records.append(["index":0,"stage":"firstC","ok":false])
+            info("qualification")
+            try store("reject-M",try trialImage(startPose,"M"))
+            throw problem("first read mismatch")
+        }
+        try autoreleasepool {
+            let empty=try trialImage(startPose,"A",true)
+            let read=try trialImage(startPose,"C",true)
+            try store("uncovered-A",empty)
+            guard empty==read && empty != initial else {
+                try store("reject-A",empty);try store("reject-C",read)
+                records.append(["index":0,"stage":"uncovered","ok":false])
+                info("qualification")
+                throw problem("uncovered mismatch or no shaft")
+            }
+        }
+        for f in x.frames.prefix(43) {try autoreleasepool{try qualify(f)}}
+        guard imageHashes.count>=2 else {throw problem("shaft did not move visibly")}
+        info("qualification")
+        // Post-contact events, then independent negative controls with phase artificially held in stroke.
+        for (caseName,f) in [("contact",x.frames[43]),("ball",x.frames[44]),("camera",x.frames[45])] {
+            try autoreleasepool {
+                let a=try trialImage(f,"A")
+                let b=try trialImage(f,"C")
+                guard a==b else {throw problem("stale fallback "+caseName)}
+                records.append(["index":f.index,"stage":caseName,"ref":hash(a),"sha":hash(b),"ok":true])
+            }
+        }
+        for cameraOnly in [false,true] {
+            let current=x.frames[cameraOnly ? 45:44]
+            let forced=Frame22(index:0,dt:-1,cam:cameraOnly ? current.cam:startPose.cam,
+                nodes:cameraOnly ? startPose.nodes:current.nodes,hidden:false,
+                slots:cameraOnly ? startPose.slots:current.slots)
+            try autoreleasepool {
+                let a=try one(forced,"A")
+                let baseline=try pixels()
+                let b=try one(forced,"C")
+                let fallback=try pixels()
+                guard a[5]==0,b[5]==0,baseline==fallback else {throw problem("independent invalidation failed")}
+                records.append(["index":current.index,"stage":cameraOnly ? "onlyCamera":"onlyBalls",
+                    "ref":hash(baseline),"sha":hash(fallback),"ok":true])
+            }
+        }
+        info("qualification")
+        for round in 0..<8 {
+            sampleState("round-"+String(round))
+            hot.append(try buildSheet())
+            let lo=round*43/8,hi=(round+1)*43/8
+            let firstA=[0,2,5,7].contains(round)
+            for tag in (round%4<2 ? ["C","N"]:["N","C"]) {
+                let codes=firstA ? ["A",tag,tag,"A"]:[tag,"A","A",tag]
+                for (side,code) in codes.enumerated() {
+                    var times=[[Double]]()
+                    for f in x.frames[lo..<hi] {
+                        let t=try autoreleasepool{try one(f,code)}
+                        guard code != "C" || t[5]==1 else {throw problem("cache miss during measurement")}
+                        times.append(t)
+                    }
+                    sampleState("end-"+String(round)+tag+String(side))
+                    timings.append(["round":round,"tag":tag,"arm":code,"side":side,"lo":lo,"hi":hi,
+                                    "times":times,"thermal":thermal])
+                }
+            }
+            info("progress")
+        }
+        guard try sheetHash()==seedHash else {throw problem("seed changed")}
+        let base=try trialImage(startPose,"A")
+        guard base==initial else {throw problem("restore A")}
+        let check=try trialImage(startPose,"C")
+        guard check==initial else {throw problem("restore C")}
+        _=try one(startPose,"A")
+        sampleState("finish")
+        info("result")
+    }
+    @_optimize(speed) private static func validCount(_ ptr:UnsafeMutableRawPointer,_ w:Int,_ h:Int,_ stride:Int)->Int {
+        var n=0
+        for y in 0..<h {
+            let row=ptr.advanced(by:stride*y).assumingMemoryBound(to:UInt16.self)
+            for x in 0..<w where row[x*4+3]==0x3900 {n+=1}
+        }
+        return n
+    }
+    @_optimize(speed) private static func marked(_ a:Data,_ m:Data)->Int {
+        a.withUnsafeBytes { (p:UnsafeRawBufferPointer) in
+            m.withUnsafeBytes { (q:UnsafeRawBufferPointer) in
+                var count=0
+                for i in stride(from:0,to:q.count,by:4) {
+                    let blue=Int(q[i]), green=Int(q[i+1]), red=Int(q[i+2])
+                    if blue-green>64 && red-green>64 &&
+                        max(abs(blue-Int(p[i])),abs(green-Int(p[i+1])),abs(red-Int(p[i+2])))>32 {count+=1}
+                }
+                return count
+            }
+        }
+    }
+}
+#endif

@@ -1,0 +1,17 @@
+    let legacy49=ProcessInfo.processInfo.arguments.contains("-w49Baseline")
+    private(set) var transitions49=[[Double]]()
+    private(set) var frames49=[[Double]]()
+    var currentSignal49:IdleSignal48? { idleSignal48 }
+    func contains49(_ node:SCNNode)->Bool { bindings49?.contains(node) == true }
+    func check49()->[String:Int] {
+        ["tokens":legacy49 ? idleTokens48.count : (bindings49?.nodeCount ?? 0)*5,
+         "add":bindings49?.additions ?? 0, "remove":bindings49?.removals ?? 0,
+         "transitions":transitions49.count, "serial":serial,"idle":idleDraws48]
+    }
+
+    private func bindIdle48() {
+        let start=CACurrentMediaTime()
+        if legacy49 { originalBind49() } else { candidateBind49() }
+        let end=CACurrentMediaTime()
+        transitions49.append([isPlaying ? 1 : 0,start,(end-start)*1000])
+    }

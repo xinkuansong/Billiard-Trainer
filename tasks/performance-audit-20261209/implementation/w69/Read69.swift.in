@@ -1,0 +1,40 @@
+    private func surface69(_ scene:AngleTrainingScene,_ key:String) -> Bool {
+        var mats=[SCNMaterial]()
+        scene.tableNode?.enumerateChildNodes { node,_ in
+            for m in node.geometry?.materials ?? [] where m.name=="TaiNi" {
+                if !mats.contains(where:{$0===m}) { mats.append(m) }
+            }
+        }
+        let requested=Surface69.arm ?? "invalid"
+        var check:[String:Any]=["arm":requested,"shas":mats.map{Surface69.sha($0.shaderModifiers?[.surface] ?? "")},
+            "capacity":scene.contactOcclusion?.capacity ?? 0,"lights":scene.recipeLightNodes.count]
+        defer {meta[key]=check}
+        guard let mat=mats.first,mats.count==1,scene.declaredRenderRecipe == .liveReference,
+              scene.recipeLightNodes.count==2,scene.contactOcclusion?.capacity==16,
+              let shader=mat.shaderModifiers?[.surface],shader.contains("contactBalls[16]"),
+              let geo=mat.shaderModifiers?[.geometry],geo.contains("bedWorld"),
+              let data=mat.value(forKey:"contactUniforms") as? Data,data.count==256 else {return false}
+        let words=data.withUnsafeBytes {raw in (0..<64).map {raw.loadUnaligned(fromByteOffset:$0*4,as:UInt32.self)}}
+        check["slotBits"]=words
+        check["geometry"]=Surface69.sha(geo)
+        check["fragment"]=Surface69.sha(mat.shaderModifiers?[.fragment] ?? "")
+        guard words.allSatisfy({Float(bitPattern:$0).isFinite}),
+              let arm=Surface69.arm,Surface69.sha(shader)==(arm=="B" ? Surface69.alternate:Surface69.original) else {return false}
+        // Do not reorder or write the 16 uniform slots. Match the initial rack by position.
+        if key=="ready69" {
+            var unused=Array(0..<16)
+            var map=[String:Int]()
+            for (name,node) in scene.allBallNodes {
+                let p=node.presentation.worldPosition
+                guard let j=unused.firstIndex(where:{ i in
+                    abs(Float(bitPattern:words[i*4])-p.x)<0.000005 &&
+                    abs(Float(bitPattern:words[i*4+1])-p.z)<0.000005 &&
+                    Float(bitPattern:words[i*4+2])>0 && Float(bitPattern:words[i*4+3])>0
+                }) else {return false}
+                map[name]=unused.remove(at:j)
+            }
+            guard unused.isEmpty else {return false}
+            check["byBall"]=map
+        }
+        return true
+    }

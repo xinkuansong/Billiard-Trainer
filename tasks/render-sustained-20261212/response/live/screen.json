@@ -1,0 +1,110 @@
+{
+  "first": {
+    "allPixels": {
+      "changed": 116364,
+      "peak": 195,
+      "overOne": 5148,
+      "boundsOverOne": [
+        94,
+        19,
+        1244,
+        1207
+      ]
+    },
+    "greenA": {
+      "changed": 110173,
+      "peak": 38,
+      "overOne": 93,
+      "boundsOverOne": [
+        1115,
+        1083,
+        1244,
+        1207
+      ]
+    },
+    "status": {
+      "changed": 3434,
+      "peak": 123,
+      "overOne": 3319,
+      "boundsOverOne": [
+        94,
+        19,
+        491,
+        44
+      ]
+    },
+    "cue": {
+      "changed": 3855,
+      "peak": 195,
+      "overOne": 1829,
+      "boundsOverOne": [
+        1115,
+        1082,
+        1244,
+        1207
+      ]
+    },
+    "rest": {
+      "changed": 109075,
+      "peak": 1,
+      "overOne": 0,
+      "boundsOverOne": null
+    },
+    "greenCount": 1058625,
+    "over3": 4472
+  },
+  "third": {
+    "allPixels": {
+      "changed": 128407,
+      "peak": 249,
+      "overOne": 4586,
+      "boundsOverOne": [
+        94,
+        19,
+        1225,
+        1144
+      ]
+    },
+    "greenA": {
+      "changed": 122918,
+      "peak": 39,
+      "overOne": 43,
+      "boundsOverOne": [
+        1134,
+        1052,
+        1225,
+        1128
+      ]
+    },
+    "status": {
+      "changed": 3451,
+      "peak": 249,
+      "overOne": 3376,
+      "boundsOverOne": [
+        94,
+        19,
+        491,
+        44
+      ]
+    },
+    "cue": {
+      "changed": 2518,
+      "peak": 216,
+      "overOne": 1210,
+      "boundsOverOne": [
+        1134,
+        1052,
+        1225,
+        1144
+      ]
+    },
+    "rest": {
+      "changed": 122438,
+      "peak": 1,
+      "overOne": 0,
+      "boundsOverOne": null
+    },
+    "greenCount": 2079772,
+    "over3": 4108
+  }
+}

@@ -1,0 +1,116 @@
+{
+ "control": {
+  "sha": "657a844ef762019697839e5c5180d42b3c0579013db820089a633a03e74b1afc",
+  "all": {
+   "groups": 79,
+   "queueMs": 342.559219,
+   "pctOfQueue": 100.0
+  },
+  "withAim": {
+   "groups": 77,
+   "queueMs": 339.065386,
+   "pctOfQueue": 98.98
+  },
+  "repeatedBusyPageGroups": {
+   "groups": 24,
+   "queueMs": 47.999502,
+   "pctOfQueue": 14.012
+  },
+  "onlyRepeatedBusy": {
+   "groups": 1,
+   "queueMs": 0,
+   "pctOfQueue": 0.0
+  },
+  "withoutAim": [
+   {
+    "start": 1338.816396,
+    "end": 1338.876354,
+    "queue": 0,
+    "pages": 1,
+    "pageTimes": [
+     1329.77125
+    ],
+    "only": 0,
+    "writes": 0,
+    "notified": 0,
+    "aim": 0,
+    "busy": 1,
+    "total": 1,
+    "kind": "other groups"
+   },
+   {
+    "start": 1348.894437,
+    "end": 1352.734729,
+    "queue": 3.493833,
+    "pages": 1,
+    "pageTimes": [
+     1340.194917
+    ],
+    "only": 0,
+    "writes": 2,
+    "notified": 2,
+    "aim": 0,
+    "busy": 0,
+    "total": 10,
+    "kind": "other groups"
+   }
+  ]
+ },
+ "isolated": {
+  "sha": "bec82d9258d60d91236431b8b817bb0517b25b3a30f06f5cfe822f3bc7d990e9",
+  "all": {
+   "groups": 80,
+   "queueMs": 420.822491,
+   "pctOfQueue": 100.0
+  },
+  "withAim": {
+   "groups": 78,
+   "queueMs": 419.136244,
+   "pctOfQueue": 99.599
+  },
+  "repeatedBusyPageGroups": {
+   "groups": 26,
+   "queueMs": 61.022458,
+   "pctOfQueue": 14.501
+  },
+  "onlyRepeatedBusy": {
+   "groups": 1,
+   "queueMs": 0,
+   "pctOfQueue": 0.0
+  },
+  "withoutAim": [
+   {
+    "start": 1339.124729,
+    "end": 1339.191145,
+    "queue": 0,
+    "pages": 1,
+    "pageTimes": [
+     1329.378667
+    ],
+    "only": 0,
+    "writes": 0,
+    "notified": 0,
+    "aim": 0,
+    "busy": 1,
+    "total": 1,
+    "kind": "other groups"
+   },
+   {
+    "start": 1350.288937,
+    "end": 1352.208354,
+    "queue": 1.686247,
+    "pages": 1,
+    "pageTimes": [
+     1340.491458
+    ],
+    "only": 0,
+    "writes": 2,
+    "notified": 0,
+    "aim": 0,
+    "busy": 0,
+    "total": 8,
+    "kind": "other groups"
+   }
+  ]
+ }
+}

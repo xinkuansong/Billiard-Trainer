@@ -1,0 +1,102 @@
+    // This fixture measures equivalence. Do not use this clock for frame pacing.
+    static let routeD = ProcessInfo.processInfo.arguments.contains("-w55UseD")
+    private let fixed55: [UInt32] = DELTAS55
+    var button55: Bool?
+    var contact55: Bool?
+    var page55 = 0
+    var filtered55 = [Int]()
+    var forwarded55 = [Int]()
+    var accepted55 = [UInt32]()
+    private func record55(_ model:PositionPlayViewModel) -> [String:Any] {
+        var row = settled55(model)
+        row["worldPose"] = bits51(model.scene.cameraNode)
+        row["cuePocketed"] = model.cuePocketed
+        row["objectPocketed"] = model.objectPocketed
+        row["status"] = model.statusText
+        row["cut"] = model.cutAngleDeg?.bitPattern.description ?? "nil"
+        row["strikeDisabled"] = button55
+        row["clothObservation"] = contact55
+        row["statusBusy"] = model.showsShotComputationStatus
+        return row
+    }
+    private func capture55(_ model:PositionPlayViewModel,_ name:String) throws {
+        guard let window=model.scene.closeupViewport?.window else { throw NSError(domain:"MissingWindow",code:1) }
+        var ok = false
+        let image = UIGraphicsImageRenderer(bounds:window.bounds).image { _ in
+            ok = window.drawHierarchy(in:window.bounds,afterScreenUpdates:true)
+        }
+        guard ok, let data=image.pngData() else { throw NSError(domain:"MissingPixels",code:2) }
+        let home=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
+        let folder=home.appendingPathComponent(Self.routeD ? "D" : "W52C")
+        try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+        try data.write(to:folder.appendingPathComponent(name+".png"),options:.atomic)
+    }
+    private func replay55(_ model:PositionPlayViewModel,_ c:AngleSceneView.Coordinator) async {
+        meta["routeD"]=Self.routeD
+        meta["environment"]=conditions()
+        var shots = [String:[String:Any]]()
+        var steps = [[String:Any]]()
+        func finish55(_ result:String) {
+            meta["checkpoints"]=shots
+            meta["steps"]=steps
+            meta["pages"]=page55
+            meta["forwarded"]=forwarded55
+            meta["filtered"]=filtered55
+            meta["accepted"]=accepted55
+            meta["end"]=conditions()
+            save(result)
+        }
+        do {
+            guard model.scene.closeupViewport?.activeDirectTable != nil,
+                  model.scene.tablePreferences?.enabled(.closeup) == false,
+                  model.aimMode == .free else { finish55("scope"); return }
+            let fixed=simd_quatf(angle:0.7,axis:simd_normalize(SIMD3<Float>(1,2,3)))
+            model.scene.setCueBallHomeOrientation(fixed)
+            c.requestInteractiveFrames()
+            await settle(model)
+            await pause(1300)
+            if let q=model.scene.cueBallNode?.simdOrientation.vector {
+                meta["rotation"]=[q.x.bitPattern,q.y.bitPattern,q.z.bitPattern,q.w.bitPattern]
+            }
+            shots["before"]=record55(model)
+            try capture55(model,"before")
+            page55=0
+            forwarded55.removeAll()
+            filtered55.removeAll()
+            accepted55.removeAll()
+            guard c.begin47() else {finish55("begin");return}
+            await pause(260)
+            shots["pressed"]=record55(model)
+            try capture55(model,"pressed")
+            var last=model.cuePocketed
+            for (index,bits) in fixed55.enumerated() {
+                let completed=model.entryTiming["completedSolves",default:0]
+                guard c.move47(Float(bitPattern:bits)) else {finish55("move");return}
+                for _ in 0..<150 {
+                    await pause(10)
+                    if model.entryTiming["completedSolves",default:0]>completed && !model.isComputing { break }
+                }
+                guard !model.isComputing && model.entryTiming["completedSolves",default:0]>completed else {
+                    finish55("unsettled at \(index+1)");return
+                }
+                let changed=last != model.cuePocketed
+                last=model.cuePocketed
+                if changed || index == 0 || index == fixed55.count-1 {
+                    await pause(250)
+                    let id="move-\(index+1)"
+                    shots[id]=record55(model)
+                    try capture55(model,id)
+                }
+                steps.append(record55(model))
+            }
+            c.end47(cancelled:false)
+            await settle(model)
+            shots["release"]=record55(model)
+            try capture55(model,"release")
+            await pause(900)
+            shots["idle"]=record55(model)
+            meta["rest"] = model.scene.closeupViewport?.isPlaying == false
+            try capture55(model,"idle")
+            finish55("fixed")
+        } catch { finish55("capture \(error)") }
+    }

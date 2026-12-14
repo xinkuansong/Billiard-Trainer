@@ -1,0 +1,14 @@
+private final class Receipts49: @unchecked Sendable {
+    private let lock=NSLock()
+    private var items=[[Double]]()
+    func record(_ number:Int, _ stamp:Double) {
+        lock.lock()
+        items.append([Double(number),stamp])
+        lock.unlock()
+    }
+    func snapshot()->[[Double]] {
+        lock.lock()
+        defer {lock.unlock()}
+        return items
+    }
+}

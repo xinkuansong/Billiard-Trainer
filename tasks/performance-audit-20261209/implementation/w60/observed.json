@@ -1,0 +1,285 @@
+{
+ "pid": 941,
+ "source": "a0c6d0b95c47466f54d8cb3b04ccd52a437c203481f0c4118f9d2748de105ff7",
+ "before": {
+  "brightness": 0.75,
+  "charging": 3,
+  "level": 1,
+  "lowPower": false,
+  "thermal": 0
+ },
+ "end": {
+  "brightness": 0.75,
+  "charging": 3,
+  "level": 1,
+  "lowPower": false,
+  "thermal": 0
+ },
+ "rate": 60,
+ "msaa": true,
+ "wake": {
+  "hosts": 0,
+  "cached": false,
+  "rest": true,
+  "thermal": 0,
+  "events": [
+   {
+    "stage": "pan",
+    "after": true,
+    "at": 2.75792
+   },
+   {
+    "stage": "wake",
+    "after": true,
+    "at": 10.01767
+   }
+  ],
+  "firstEnd": 10.25521,
+  "wakeToWill": 8.24421,
+  "firstReads": [
+   {
+    "will": 18.26188,
+    "old": false,
+    "new": [
+     1
+    ],
+    "present": true
+   },
+   {
+    "will": 34.66254,
+    "old": false,
+    "new": [
+     1
+    ],
+    "present": true
+   },
+   {
+    "will": 51.35646,
+    "old": false,
+    "new": [
+     2
+    ],
+    "present": true
+   },
+   {
+    "will": 86.20529,
+    "old": false,
+    "new": [
+     2
+    ],
+    "present": true
+   }
+  ],
+  "count": 51,
+  "deltaEqual": true,
+  "differingInputs": [],
+  "controlFields": {
+   "before": [],
+   "pressed": [],
+   "after": []
+  },
+  "vs59": {
+   "before": [],
+   "pressed": [],
+   "after": []
+  },
+  "activeAll": true,
+  "current": true,
+  "complete": true,
+  "released": true,
+  "queue": {
+   "n": 51,
+   "med": 9.3078,
+   "p95": 46.21783,
+   "max": 56.2195
+  },
+  "elapsed": {
+   "n": 51,
+   "med": 1.0875,
+   "p95": 39.44121,
+   "max": 40.60692
+  },
+  "sent": {
+   "n": 51,
+   "med": 3.4317,
+   "p95": 14.93812,
+   "max": 15.00771
+  }
+ },
+ "original": {
+  "hosts": 0,
+  "cached": false,
+  "rest": true,
+  "thermal": 0,
+  "events": [
+   {
+    "stage": "pan",
+    "after": false,
+    "at": 2.423
+   },
+   {
+    "stage": "wake",
+    "after": false,
+    "at": 2.43417
+   }
+  ],
+  "firstEnd": 6.13354,
+  "wakeToWill": 0.85229,
+  "firstReads": [
+   {
+    "will": 3.28646,
+    "old": true,
+    "new": [],
+    "present": true
+   },
+   {
+    "will": 20.11988,
+    "old": false,
+    "new": [
+     1
+    ],
+    "present": true
+   },
+   {
+    "will": 36.54454,
+    "old": false,
+    "new": [
+     1
+    ],
+    "present": true
+   },
+   {
+    "will": 71.74392,
+    "old": false,
+    "new": [
+     2
+    ],
+    "present": false
+   }
+  ],
+  "count": 51,
+  "deltaEqual": true,
+  "differingInputs": [],
+  "controlFields": {
+   "before": [],
+   "pressed": [],
+   "after": []
+  },
+  "vs59": {
+   "before": [],
+   "pressed": [],
+   "after": []
+  },
+  "activeAll": true,
+  "current": true,
+  "complete": true,
+  "released": true,
+  "queue": {
+   "n": 51,
+   "med": 14.5689,
+   "p95": 63.39788,
+   "max": 78.07512
+  },
+  "elapsed": {
+   "n": 51,
+   "med": 1.5948,
+   "p95": 43.06883,
+   "max": 50.34521
+  },
+  "sent": {
+   "n": 51,
+   "med": 5.0715,
+   "p95": 15.36737,
+   "max": 16.61788
+  }
+ },
+ "both": {
+  "hosts": 15,
+  "cached": true,
+  "rest": true,
+  "thermal": 0,
+  "events": [
+   {
+    "stage": "pan",
+    "after": true,
+    "at": 0.62767
+   },
+   {
+    "stage": "wake",
+    "after": true,
+    "at": 6.19879
+   }
+  ],
+  "firstEnd": 6.47033,
+  "wakeToWill": 1.67988,
+  "firstReads": [
+   {
+    "will": 7.87867,
+    "old": false,
+    "new": [
+     1
+    ],
+    "present": true
+   },
+   {
+    "will": 24.27117,
+    "old": false,
+    "new": [
+     1
+    ],
+    "present": true
+   },
+   {
+    "will": 40.83129,
+    "old": false,
+    "new": [
+     2
+    ],
+    "present": true
+   },
+   {
+    "will": 57.732,
+    "old": false,
+    "new": [
+     2
+    ],
+    "present": true
+   }
+  ],
+  "count": 51,
+  "deltaEqual": true,
+  "differingInputs": [],
+  "controlFields": {
+   "before": [],
+   "pressed": [],
+   "after": []
+  },
+  "vs59": {
+   "before": [],
+   "pressed": [],
+   "after": []
+  },
+  "activeAll": true,
+  "current": true,
+  "complete": true,
+  "released": true,
+  "queue": {
+   "n": 51,
+   "med": 4.375,
+   "p95": 46.92525,
+   "max": 67.08567
+  },
+  "elapsed": {
+   "n": 51,
+   "med": 2.5548,
+   "p95": 33.20454,
+   "max": 33.71621
+  },
+  "sent": {
+   "n": 51,
+   "med": 4.3644,
+   "p95": 9.64446,
+   "max": 15.29517
+  }
+ }
+}

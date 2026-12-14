@@ -1,0 +1,299 @@
+{
+  "source": "CuePhys/Resources/ModelTrial20261010_TaiQiuZhuo.usdz",
+  "sha256": "73e43df002f07637656b767fdc105033d10f0d764f6d91aa7a5276cf1c885fb6",
+  "scope": "read ZIP directory and PNG header only; no scene loading/rendering or memory estimate",
+  "entries": [
+    {
+      "entry": "final.usdc",
+      "bytes": 61759452,
+      "compressed_bytes": 61759452
+    },
+    {
+      "entry": "textures/1.png",
+      "bytes": 15164,
+      "compressed_bytes": 15164,
+      "width": 649,
+      "height": 325
+    },
+    {
+      "entry": "textures/13.png",
+      "bytes": 16226,
+      "compressed_bytes": 16226,
+      "width": 649,
+      "height": 325
+    },
+    {
+      "entry": "textures/2.png",
+      "bytes": 14401,
+      "compressed_bytes": 14401,
+      "width": 649,
+      "height": 325
+    },
+    {
+      "entry": "textures/4.png",
+      "bytes": 14700,
+      "compressed_bytes": 14700,
+      "width": 649,
+      "height": 325
+    },
+    {
+      "entry": "textures/14.png",
+      "bytes": 15500,
+      "compressed_bytes": 15500,
+      "width": 649,
+      "height": 325
+    },
+    {
+      "entry": "textures/5.png",
+      "bytes": 14749,
+      "compressed_bytes": 14749,
+      "width": 649,
+      "height": 325
+    },
+    {
+      "entry": "textures/11.png",
+      "bytes": 15556,
+      "compressed_bytes": 15556,
+      "width": 649,
+      "height": 325
+    },
+    {
+      "entry": "textures/PiTou_normal.png",
+      "bytes": 177,
+      "compressed_bytes": 177,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "entry": "textures/PiTou_roughness.png",
+      "bytes": 4966142,
+      "compressed_bytes": 4966142,
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "entry": "textures/PiTou_metallic.png",
+      "bytes": 177,
+      "compressed_bytes": 177,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "entry": "textures/PiTou_basecolor.png",
+      "bytes": 9126801,
+      "compressed_bytes": 9126801,
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "entry": "textures/White_Wood_normal.png",
+      "bytes": 177,
+      "compressed_bytes": 177,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "entry": "textures/White_Wood_roughness.png",
+      "bytes": 2186920,
+      "compressed_bytes": 2186920,
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "entry": "textures/White_Wood_metallic.png",
+      "bytes": 177,
+      "compressed_bytes": 177,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "entry": "textures/White_Wood_basecolor.png",
+      "bytes": 6335550,
+      "compressed_bytes": 6335550,
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "entry": "textures/3.png",
+      "bytes": 14924,
+      "compressed_bytes": 14924,
+      "width": 649,
+      "height": 325
+    },
+    {
+      "entry": "textures/6.png",
+      "bytes": 15289,
+      "compressed_bytes": 15289,
+      "width": 649,
+      "height": 325
+    },
+    {
+      "entry": "textures/7.png",
+      "bytes": 14134,
+      "compressed_bytes": 14134,
+      "width": 649,
+      "height": 325
+    },
+    {
+      "entry": "textures/15.png",
+      "bytes": 15235,
+      "compressed_bytes": 15235,
+      "width": 649,
+      "height": 325
+    },
+    {
+      "entry": "textures/BaiQiu.png",
+      "bytes": 31942,
+      "compressed_bytes": 31942,
+      "width": 1025,
+      "height": 1025
+    },
+    {
+      "entry": "textures/10.png",
+      "bytes": 15163,
+      "compressed_bytes": 15163,
+      "width": 649,
+      "height": 325
+    },
+    {
+      "entry": "textures/Wood_normal.png",
+      "bytes": 266696,
+      "compressed_bytes": 266696,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "entry": "textures/Wood_roughness.png",
+      "bytes": 597180,
+      "compressed_bytes": 597180,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "entry": "textures/Wood_metallic.png",
+      "bytes": 177,
+      "compressed_bytes": 177,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "entry": "textures/Wood_basecolor.png",
+      "bytes": 1398777,
+      "compressed_bytes": 1398777,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "entry": "textures/WeiBian.png",
+      "bytes": 13045,
+      "compressed_bytes": 13045,
+      "width": 710,
+      "height": 710
+    },
+    {
+      "entry": "textures/BlackWood_normal.png",
+      "bytes": 177,
+      "compressed_bytes": 177,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "entry": "textures/BlackWood_roughness.png",
+      "bytes": 710958,
+      "compressed_bytes": 710958,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "entry": "textures/BlackWood_metallic.png",
+      "bytes": 177,
+      "compressed_bytes": 177,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "entry": "textures/BlackWood_basecolor.png",
+      "bytes": 1194619,
+      "compressed_bytes": 1194619,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "entry": "textures/Leather_normal.png",
+      "bytes": 5020615,
+      "compressed_bytes": 5020615,
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "entry": "textures/Leather_roughness.png",
+      "bytes": 4599821,
+      "compressed_bytes": 4599821,
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "entry": "textures/Leather_metallic.png",
+      "bytes": 177,
+      "compressed_bytes": 177,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "entry": "textures/Leather_basecolor.png",
+      "bytes": 6014276,
+      "compressed_bytes": 6014276,
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "entry": "textures/TaiNi_normal.png",
+      "bytes": 10304228,
+      "compressed_bytes": 10304228,
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "entry": "textures/TaiNi_roughness.png",
+      "bytes": 4796602,
+      "compressed_bytes": 4796602,
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "entry": "textures/TaiNi_metallic.png",
+      "bytes": 177,
+      "compressed_bytes": 177,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "entry": "textures/TaiNi_basecolor.png",
+      "bytes": 178,
+      "compressed_bytes": 178,
+      "width": 1,
+      "height": 1
+    },
+    {
+      "entry": "textures/12.png",
+      "bytes": 16099,
+      "compressed_bytes": 16099,
+      "width": 649,
+      "height": 325
+    },
+    {
+      "entry": "textures/8.png",
+      "bytes": 12376,
+      "compressed_bytes": 12376,
+      "width": 649,
+      "height": 325
+    },
+    {
+      "entry": "textures/9.png",
+      "bytes": 16195,
+      "compressed_bytes": 16195,
+      "width": 649,
+      "height": 325
+    }
+  ]
+}

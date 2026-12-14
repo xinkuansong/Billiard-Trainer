@@ -1,0 +1,274 @@
+Base CuePhys/Features/DefensePractice/DefensePracticeRecord.swift target CuePhys/Features/SeparationPractice/SeparationPracticeRecord.swift ; exact normalized common blocks elided, all differences shown.
+1: import Foundation
+2: import SceneKit
+3: 
+4: /// Versioned, immutable physical recording. Presentation tails are rebuilt from the capture facts.
+5: struct SeparationShot: Codable, Identifiable {
+6:     struct Vector: Codable {
+7:         let x: Float, y: Float, z: Float
+8:         init(_ v: SCNVector3) { x = v.x; y = v.y; z = v.z }
+9:         var value: SCNVector3 { .init(x, y, z) }
+10:     }
+11:     struct Frame: Codable {
+12:         let time: Float
+13:         let position: Vector
+14:         let velocity: Vector
+15:         let omega: Vector
+16:         let state: String
+17:         init(_ f: BallFrame) {
+18:             time = f.time; position = .init(f.position); velocity = .init(f.velocity)
+19:             omega = .init(.init(f.angularVelocity.x, f.angularVelocity.y, f.angularVelocity.z))
+20:             state = f.state.rawValue
+21:         }
+22:         var value: BallFrame {
+23:             .init(time: time, position: position.value, velocity: velocity.value,
+24:                   angularVelocity: .init(omega.x, omega.y, omega.z, 0), state: BallMotionState(rawValue: state) ?? .stationary)
+25:         }
+26:     }
+27:     struct Capture: Codable {
+28:         let name: String, pocket: String
+29:         let frame: Frame
+30:     }
+31:     struct Sound: Codable {
+32:         let time: Float, speed: Float
+33:         let ball: String, other: String, surface: String
+34:     }
+35:     let id: UUID
+36:     let questionID: UUID
+37:     let submittedAt: Date
+38:     let input: SeparationInput
+39:     let direction: TrainingBankPoint
+40:     var trajectory: [SeparationTrajectory.Point]
+41:     var frames: [String: [Frame]]
+42:     var captures: [Capture]
+43:     var sounds: [Sound]
+44:     let events: [TrainingProofEvent]
+45:     let finalPositions: [String: Vector]
+46:     let pocketedBalls: [String]
+47:     let duration: Float
+48:     let surfaceY: Float
+49:     let specifiedPocket: Bool
+50:     var score: SeparationTrajectoryScore?
+51:     /// Nil preserves animated results from older records.
+52:     var presentation: TrainingShotPresentation?
+53:     /// True only for an archived result whose playback buffers have been released.
+54:     var replayDiscarded: Bool?
+55:     var playsStroke: Bool?
+56:     var isTrajectoryOnly: Bool { playsStroke == false }
+57: 
+58:     init(question: SeparationQuestion, input: SeparationInput, prediction: ShotPrediction,
+59:          surfaceY: Float, now: Date = Date(), scoresTrajectory: Bool = true) throws {
+60:         guard prediction.hasFinalTableState, let recorder = prediction.recorder,
+61:               let direction = prediction.strikeDirection else { throw SeparationQuestionGenerator.Failure.incomplete }
+62:         id = UUID(); questionID = question.id; submittedAt = now; self.input = input
+63:         self.direction = .init(direction); self.surfaceY = surfaceY
+64:         trajectory = try SeparationTrajectory.extract(prediction)
+65:         specifiedPocket = SeparationQuestionGenerator.potsSpecifiedPocket(prediction, pocket: question.board.pocketIndex)
+66:         score = scoresTrajectory ? try SeparationTrajectoryScore.evaluate(target: question.target, actual: trajectory,
+67:             cuePocketed: prediction.cuePocketed || prediction.pocketedBalls.contains(ShotInput.cueBallName),
+68:             targetPotted: specifiedPocket) : nil
+69:         frames = recorder.framesByBallName.mapValues { $0.map(Frame.init) }
+70:         captures = recorder.pocketEntries.map {
+71:             .init(name: $0.ball.name, pocket: $0.pocketID,
+72:                   frame: .init(.init(time: $0.time, position: $0.ball.position, velocity: $0.ball.velocity,
+73:                       angularVelocity: .init($0.ball.angularVelocity.x, $0.ball.angularVelocity.y, $0.ball.angularVelocity.z, 0),
+74:                       state: $0.ball.state)))
+75:         }
+76:         sounds = recorder.contactSounds.map { .init(time: $0.time, speed: $0.approachSpeed,
+77:             ball: $0.ball, other: $0.other, surface: $0.surface.rawValue) }
+78:         events = prediction.events.map(TrainingProofEvent.init)
+79:         finalPositions = prediction.finalPositions.mapValues(Vector.init)
+80:         pocketedBalls = prediction.pocketedBalls; duration = prediction.duration
+81:     }
+82:     /// Derived from the durable raw recording, including legacy shots without a stored object path.
+83:     var objectTrajectory: [SeparationTrajectory.Point] {
+84:         (try? SeparationTrajectory.extractObject(prediction())) ?? []
+85:     }
+86:     /// No solver or new simulation on replay or process restoration.
+87:     func prediction() -> ShotPrediction {
+88:         let recorder = TrajectoryRecorder()
+89:         for (name, list) in frames { for frame in list { recorder.recordFrame(ballName: name, frame: frame.value) } }
+90:         let geometry = TableGeometry.chineseEightBallCuePhys(surfaceY: surfaceY)
+91:         for capture in captures {
+92:             let f = capture.frame
+93:             recorder.recordPocketEntry(ball: .init(position: f.position.value, velocity: f.velocity.value,
+94:                 angularVelocity: f.omega.value, state: BallMotionState(rawValue: f.state) ?? .rolling, name: capture.name),
+95:                 pocketID: capture.pocket, time: f.time, source: .event, geometry: geometry)
+96:         }
+97:         recorder.hasContactSoundFacts = true; recorder.cueStrikeSpeed = input.velocity
+98:         for sound in sounds {
+99:             if let surface = ContactSoundEvent.Surface(rawValue: sound.surface) {
+100:                 recorder.recordContactSound(.init(time: sound.time, ball: sound.ball, other: sound.other,
+101:                                                   surface: surface, approachSpeed: sound.speed))
+102:             }
+103:         }
+104:         var result = ShotPrediction()
+105:         result.termination = .settled; result.aimDirection = direction.vector; result.strikeDirection = direction.vector
+106:         result.recorder = recorder; result.duration = duration; result.pocketedBalls = pocketedBalls
+107:         result.finalPositions = finalPositions.mapValues(\.value)
+108:         result.cuePocketed = pocketedBalls.contains(ShotInput.cueBallName)
+109:         result.objectPocketed = pocketedBalls.contains(ShotInput.targetBallName)
+110:         result.events = events.compactMap { e in
+111:             let kind: ShotEvent.Kind
+112:             switch e.kind {
+113:             case "ballBall": guard let other = e.otherBall else { return nil }; kind = .ballBall(ballA: e.ball, ballB: other)
+114:             case "ballCushion": kind = .ballCushion(ball: e.ball)
+115:             case "pocket": guard let id = e.pocketID else { return nil }; kind = .pocket(ball: e.ball, pocketId: id)
+116:             default: return nil
+117:             }
+118:             return .init(time: e.time, kind: kind, cushionIndex: e.cushionIndex)
+119:         }
+120:         return result
+121:     }
+122:     var scoreText: String {
+123:         if let score { return "本杆得分 \(score.formatted)分" }
+124:         return trajectory.isEmpty ? "未碰到目标球 · 无法评分" : "未评分"
+125:     }
+126:     var resultText: String {
+127:         if pocketedBalls.contains(ShotInput.cueBallName) || score?.zeroReason == .cuePocketed {
+128:             return scoreText + " · 母球落袋"
+129:         }
+130:         if score?.zeroReason == .targetNotPotted { return TrainingPracticeNotice.cannotPot }
+131:         guard !trajectory.isEmpty else { return scoreText }
+132:         return specifiedPocket ? scoreText : scoreText + " · 目标球未进指定袋"
+133:     }
+134:     var outcomeText: String {
+135:         if pocketedBalls.contains(ShotInput.cueBallName) || score?.zeroReason == .cuePocketed {
+136:             return "母球落袋 · 可重打比较轨迹"
+137:         }
+138:         if trajectory.isEmpty { return "未碰到目标球，没有分离后轨迹" }
+139:         return specifiedPocket ? "目标球进指定袋 · 对照两条完整轨迹" : "目标球未进指定袋 · 可调整打点和力度重打"
+140:     }
+141: }
+142: 
+143: struct SeparationPracticeRecord: Codable, Identifiable {
+144:     enum Status: String, Codable { case active, completed, ended }
+145:     static let payloadVersion = 1
+146:     var version = Self.payloadVersion
+147:     var physicsVersion = SeparationQuestionGenerator.version
+148:     let id: UUID
+149:     var ownerKey: String
+150:     let is3D: Bool
+151:     var presentation: TrainingPresentation?
+152:     var geometricReference: GeometricReferenceTool.Snapshot?
+153:     let configuration: SceneTrainingConfiguration
+154–157: normalized same as Defense 138–141
+158:     // Optional for compatibility with recordings created before segmented free practice.
+159:     var completedQuestionOffset: Int?
+160:     var completedScoreSum: Double?
+161:     var completedScoreCount: Int?
+162:     var scoredAttempts: [SeparationTrajectoryScore] { attempts.compactMap(\.score) }
+163:     var segmentAverageScore: Double? {
+164:         let scores = scoredAttempts
+165:         return scores.isEmpty ? nil : scores.reduce(0) { $0 + $1.value } / Double(scores.count)
+166:     }
+167:     var totalScoredCount: Int { (completedScoreCount ?? 0) + scoredAttempts.count }
+168:     var totalScoreSum: Double { (completedScoreSum ?? 0) + scoredAttempts.reduce(0) { $0 + $1.value } }
+169:     var averageScore: Double? { totalScoredCount == 0 ? nil : totalScoreSum / Double(totalScoredCount) }
+170:     var finishMetrics: [(String, String)] {
+171:         var result = [("已练题数", "\(totalAttemptCount)"),
+172:                       ("首杆均分", averageScore.map { String(format: "%.1f", $0) } ?? "—")]
+173:         if totalScoredCount != totalAttemptCount { result.append(("已评分题数", "\(totalScoredCount)")) }
+174:         return result
+175:     }
+176:     var historyDetail: String {
+177:         let score = segmentAverageScore.map { "首杆均分 " + String(format: "%.1f", $0) } ?? "未评分"
+178:         let coverage = scoredAttempts.count == attempts.count ? "" : " · 已评分 \(scoredAttempts.count)题"
+179:         return "已练 \(attempts.count) 题 · " + score + coverage
+180:     }
+181:     var totalAttemptCount: Int { (completedQuestionOffset ?? 0) + attempts.count }
+182:     var questionNumber: Int { (completedQuestionOffset ?? 0) + cursor + 1 }
+183:     var activeSeconds: Double = 0
+184:     var questions: [SeparationQuestion]
+185:     var cursor = 0
+186:     var attempts: [SeparationShot] = []
+187:     var demonstrationProgress: PracticeDemonstrationProgress?
+188:     var demonstrationUnlocked: Bool { currentDemonstrationProgress.unlocked }
+189: 
+190:     private var currentDemonstrationProgress: PracticeDemonstrationProgress {
+191:         if let demonstrationProgress { return demonstrationProgress }
+192:         var progress = PracticeDemonstrationProgress()
+193:         for (id, score) in currentQuestionScoreValues {
+194:             progress.accept(id: id, qualified: PracticeDemonstrationProgress.qualifies(score: score))
+195:         }
+196:         if let first = currentAttempt {
+197:             progress.accept(id: first.id, qualified: PracticeDemonstrationProgress.qualifies(score: first.score?.value))
+198:         }
+199:         if let last = latestShot, last.questionID == current?.id {
+200:             progress.accept(id: last.id, qualified: PracticeDemonstrationProgress.qualifies(score: last.score?.value))
+201–204: normalized same as Defense 157–160
+205:     /// Only scores are needed for repeat-practice statistics; retain no duplicate
+206:     /// physical recordings. Optional so older payloads remain readable.
+207:     struct QuestionScores: Codable {
+208:         let questionID: UUID
+209:         var values: [UUID: Double]
+210:     }
+211:     var currentQuestionScores: QuestionScores?
+212:     private var currentQuestionScoreValues: [UUID: Double] {
+213:         if let stored = currentQuestionScores, stored.questionID == current?.id { return stored.values }
+214:         // Legacy recordings kept the first and latest shots only. Use those known
+215:         // facts without inventing scores for overwritten intermediate retries.
+216:         var values: [UUID: Double] = [:]
+217:         for shot in [currentAttempt, latestShot].compactMap({ $0 }) where shot.questionID == current?.id {
+218:             if let score = shot.score, values[shot.id] == nil { values[shot.id] = score.value }
+219:         }
+220:         return values
+221:     }
+222:     func currentQuestionAverage(excluding shotID: UUID? = nil) -> Double? {
+223:         let values = currentQuestionScoreValues.filter { $0.key != shotID }.values
+224:         return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
+225:     }
+226:     var draftInput = SeparationInput()
+227:     /// A suspended reveal needs a fresh explicit strike, even if already accounted.
+228–232: normalized same as Defense 163–167
+233:     var current: SeparationQuestion? { questions.indices.contains(cursor) ? questions[cursor] : nil }
+234:     var currentAttempt: SeparationShot? { attempts.first { $0.questionID == current?.id } }
+235:     var displayName: String {
+236:         TrainingProject.separation.historyTitle(presentation: presentation, is3D: is3D)
+237:     }
+238:     init(ownerKey: String, is3D: Bool, configuration: SceneTrainingConfiguration,
+239:          prepared: SeparationQuestionGenerator.Prepared, now: Date = Date()) {
+240:         id = UUID(); self.ownerKey = ownerKey; self.is3D = is3D; self.configuration = configuration
+241:         presentation = .init(is3D: is3D)
+242:         presentation?.observe(.init(is3D: is3D), questionID: prepared.question.id)
+243:         bankFingerprint = prepared.fingerprint; startedAt = now; updatedAt = now; questions = [prepared.question]
+244:     }
+245:     mutating func accept(_ shot: SeparationShot) {
+246:         guard shot.questionID == current?.id else { return }
+247:         var progress = currentDemonstrationProgress
+248:         progress.accept(id: shot.id, qualified: PracticeDemonstrationProgress.qualifies(score: shot.score?.value))
+249:         demonstrationProgress = progress
+250:         var values = currentQuestionScoreValues
+251:         if let score = shot.score, values[shot.id] == nil { values[shot.id] = score.value }
+252:         currentQuestionScores = .init(questionID: shot.questionID, values: values)
+253:         if currentAttempt == nil { attempts.append(shot) }
+254:         latestShot = shot; draftInput = shot.input; updatedAt = Date()
+255:     }
+256:     /// Free practice remains continuous; each durable segment has its own history row.
+257:     func continuation(prepared: SeparationQuestionGenerator.Prepared) -> Self {
+258:         var next = Self(ownerKey: ownerKey, is3D: is3D, configuration: configuration, prepared: prepared)
+259:         next.presentation = presentation
+260:         next.completedQuestionOffset = totalAttemptCount
+261:         next.completedScoreSum = totalScoreSum; next.completedScoreCount = totalScoredCount
+262:         return next
+263:     }
+264:     var isCompatible: Bool {
+265:         version == Self.payloadVersion && physicsVersion == SeparationQuestionGenerator.version
+266:             && (status != .active || (latestShot?.replayDiscarded != true && currentAttempt?.replayDiscarded != true))
+267:     }
+268: 
+269:     // Preserve active replay; archive only frozen result facts after its lifetime.
+270:     // Compression retains the existing session transport envelope.
+271:     private static let payloadMagic = Data([0x53, 0x50, 0x30, 0x31]) // SP01 / LZFSE
+272:     func encodedPayload() throws -> Data {
+273:         let raw = try JSONEncoder().encode(retainingRequiredReplays)
+274:         return Self.payloadMagic + (try (raw as NSData).compressed(using: .lzfse) as Data)
+275:     }
+276:     static func decodePayload(_ payload: Data) throws -> Self {
+277:         let raw: Data
+278:         if payload.starts(with: payloadMagic) {
+279:             raw = try (Data(payload.dropFirst(payloadMagic.count)) as NSData).decompressed(using: .lzfse) as Data
+280:         } else { raw = payload }
+281:         return try JSONDecoder().decode(Self.self, from: raw)
+282:     }
+283: }

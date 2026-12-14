@@ -1,0 +1,123 @@
+{
+  "options": {
+    "BA0871DC07C7EAEE": "51DDDF610587064A",
+    "7D9D0C39CCF9639A": "5C697E040AC04D0A",
+    "1A4B574F2A33B886": "5C697E040AC04D0A",
+    "806B064CF40F8EEC": "5C697E040AC04D0A",
+    "3E99276F767DA454": "5C697E040AC04D0A"
+  },
+  "masks": [
+    14,
+    8
+  ],
+  "mips": [
+    {
+      "mip": 0,
+      "count": 4194304,
+      "zAbsMax": 0.00955123203884023,
+      "zAbsOverOneStep": 1545,
+      "angleDegMedian": 0.01553718926333777,
+      "angleDegP99": 0.1066678721514075,
+      "angleDegMax": 0.20694031678716396
+    },
+    {
+      "mip": 1,
+      "count": 1048576,
+      "zAbsMax": 0.263732777524218,
+      "zAbsOverOneStep": 954631,
+      "angleDegMedian": 0.19707177290917197,
+      "angleDegP99": 1.016218860660317,
+      "angleDegMax": 2.263623496620115
+    },
+    {
+      "mip": 2,
+      "count": 262144,
+      "zAbsMax": 0.264434263281758,
+      "zAbsOverOneStep": 262114,
+      "angleDegMedian": 0.31794165283806264,
+      "angleDegP99": 1.1898189766563594,
+      "angleDegMax": 2.1457202994619697
+    },
+    {
+      "mip": 3,
+      "count": 65536,
+      "zAbsMax": 0.21199718271481693,
+      "zAbsOverOneStep": 65536,
+      "angleDegMedian": 0.21087493799348322,
+      "angleDegP99": 0.6978156216904422,
+      "angleDegMax": 1.2079910616767449
+    },
+    {
+      "mip": 4,
+      "count": 16384,
+      "zAbsMax": 0.1645059392578231,
+      "zAbsOverOneStep": 16384,
+      "angleDegMedian": 0.10585181001443975,
+      "angleDegP99": 0.3256687864345755,
+      "angleDegMax": 0.6075218671910109
+    },
+    {
+      "mip": 5,
+      "count": 4096,
+      "zAbsMax": 0.1333179545145794,
+      "zAbsOverOneStep": 4096,
+      "angleDegMedian": 0.07301705477965319,
+      "angleDegP99": 0.1759284876611725,
+      "angleDegMax": 0.26505654734675776
+    },
+    {
+      "mip": 6,
+      "count": 1024,
+      "zAbsMax": 0.11757016236449769,
+      "zAbsOverOneStep": 1024,
+      "angleDegMedian": 0.060286257563662175,
+      "angleDegP99": 0.09765817775877662,
+      "angleDegMax": 0.132474507991455
+    },
+    {
+      "mip": 7,
+      "count": 256,
+      "zAbsMax": 0.10966550368437389,
+      "zAbsOverOneStep": 256,
+      "angleDegMedian": 0.060286257563662175,
+      "angleDegP99": 0.07908666160320386,
+      "angleDegMax": 0.08512966616937685
+    },
+    {
+      "mip": 8,
+      "count": 64,
+      "zAbsMax": 0.10966550368437389,
+      "zAbsOverOneStep": 64,
+      "angleDegMedian": 0.047561792709524306,
+      "angleDegP99": 0.06529198352053434,
+      "angleDegMax": 0.06529198352053434
+    },
+    {
+      "mip": 9,
+      "count": 16,
+      "zAbsMax": 0.10966550368437389,
+      "zAbsOverOneStep": 16,
+      "angleDegMedian": 0.047561792709524306,
+      "angleDegP99": 0.06263245489888282,
+      "angleDegMax": 0.06529198352053434
+    },
+    {
+      "mip": 10,
+      "count": 4,
+      "zAbsMax": 0.10966550368437389,
+      "zAbsOverOneStep": 4,
+      "angleDegMedian": 0.047561792709524306,
+      "angleDegP99": 0.047561792709524306,
+      "angleDegMax": 0.047561792709524306
+    },
+    {
+      "mip": 11,
+      "count": 1,
+      "zAbsMax": 0.10966550368437389,
+      "zAbsOverOneStep": 1,
+      "angleDegMedian": 0.047561792709524306,
+      "angleDegP99": 0.047561792709524306,
+      "angleDegMax": 0.047561792709524306
+    }
+  ]
+}

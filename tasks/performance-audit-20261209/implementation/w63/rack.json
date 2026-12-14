@@ -1,0 +1,76 @@
+{
+ "state": {
+  "afterBreak": [
+   "_1",
+   "_10",
+   "_11",
+   "_12",
+   "_13",
+   "_14",
+   "_15",
+   "_2",
+   "_3",
+   "_4",
+   "_5",
+   "_6",
+   "_7",
+   "_8",
+   "_9",
+   "cueBall"
+  ],
+  "afterPhase": "Optional(CuePhys.DailyClearancePhase.playing)",
+  "breakMode": true,
+  "closeup": false,
+  "direct": true,
+  "msaa": true,
+  "pid": 1157,
+  "postBreak": {
+   "brightness": 0.75,
+   "charging": 1,
+   "level": 0.949999988079071,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "rate": 60,
+  "runner": "breaking",
+  "samples": [],
+  "size": [
+   1640,
+   2360
+  ],
+  "stamp": 1797199744.613344,
+  "startRack": [
+   "_1",
+   "_10",
+   "_11",
+   "_12",
+   "_13",
+   "_14",
+   "_15",
+   "_2",
+   "_3",
+   "_4",
+   "_5",
+   "_6",
+   "_7",
+   "_8",
+   "_9",
+   "cueBall"
+  ],
+  "status": "rack-result",
+  "tick": 41860.064920291676
+ },
+ "events": {
+  "get": 691,
+  "will": 691,
+  "did": 690,
+  "gpu53": 689,
+  "shown": 689
+ },
+ "receipts": 689,
+ "median": 16.66533332900144,
+ "largest": 83.32508333114674,
+ "elapsed": 12.348997250002867,
+ "over25": 50,
+ "gpuFail": 0
+}

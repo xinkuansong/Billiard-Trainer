@@ -1,0 +1,413 @@
+{
+  "capture": "E610B16A-9CC3-46E2-AFC9-144BCA8DC850",
+  "scene": {
+    "aa": 2,
+    "camera": "simd_float4x4([[-0.4870588, 1.745242e-08, 0.8733692, 0.0], [0.25964656, 0.9547863, 0.14479916, 0.0], [-0.8338809, 0.297293, -0.46503702, 0.0], [-1.9482741, 1.524379, -0.9302091, 1.0]])",
+    "device": "Apple A16 GPU",
+    "format": 81,
+    "fps": 30,
+    "height": 1640,
+    "ltc": "unsupported-source",
+    "materials": [
+      {
+        "length": 27266,
+        "lighting": "SCNLightingModelPhysicallyBased",
+        "name": "TaiNi",
+        "sha": "8576121e91a43a17cc4268ff5af826eda4721fa38aa513507b88cc126e7b1b49"
+      }
+    ],
+    "profile": "R",
+    "scale": 2,
+    "support": "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|16|R|reference|applied",
+    "width": 2360
+  },
+  "passes": [
+    {
+      "offset": 110968,
+      "attachments": [
+        [
+          1024,
+          1024,
+          1,
+          252
+        ]
+      ],
+      "draws": 24,
+      "primitives": 299217,
+      "identified": [
+        {
+          "draw": 1,
+          "offset": 113988,
+          "indices": 48429,
+          "indexResource": "MTLBuffer-77-0",
+          "source": "60C1D5750ACBA203",
+          "pipeline": "E2DA69203DF6BF1F",
+          "material": "MG_Gold"
+        },
+        {
+          "draw": 2,
+          "offset": 117856,
+          "indices": 58830,
+          "indexResource": "MTLBuffer-404-0",
+          "source": "2324FF521D8B311C",
+          "pipeline": "A2FB06E11A1B64C",
+          "material": "TaiNi"
+        },
+        {
+          "draw": 7,
+          "offset": 121112,
+          "indices": 197472,
+          "indexResource": "MTLBuffer-410-0",
+          "source": "60C1D5750ACBA203",
+          "pipeline": "A36BF3BE7E55C767",
+          "material": "MG_Gold"
+        },
+        {
+          "draw": 19,
+          "offset": 134032,
+          "indices": 300342,
+          "indexResource": "MTLBuffer-406-0",
+          "source": "5752F49575C15E5",
+          "pipeline": "50028543F1010F96",
+          "material": "White"
+        }
+      ],
+      "xcode": {
+        "Encoder Label": "MTLRenderCommandEncoder 3",
+        "CommandBuffer Label": "MTLCommandBuffer 4",
+        "GPU Time": "876554.5213125654",
+        "Primitives": "299217",
+        "Fragment Stage Time": "5.87%",
+        "Vertex Stage Time": "94.13%",
+        "ALU Limiter": "4.25%",
+        "Texture Read Limiter": "0.00%",
+        "FS Invocations": "64",
+        "FS ALU Instructions": "60160",
+        "Average Pixel Overdraw": "6.103515625e-05"
+      }
+    },
+    {
+      "offset": 148984,
+      "attachments": [
+        [
+          2360,
+          1640,
+          4,
+          115
+        ],
+        [
+          2360,
+          1640,
+          1,
+          115
+        ],
+        [
+          2360,
+          1640,
+          4,
+          252
+        ]
+      ],
+      "draws": 83,
+      "primitives": 315293,
+      "identified": [
+        {
+          "draw": 2,
+          "offset": 154940,
+          "indices": 48429,
+          "indexResource": "MTLBuffer-77-0",
+          "source": "BC5D2229F339D405",
+          "pipeline": "24A671501CEF88C9",
+          "material": "MG_Gold"
+        },
+        {
+          "draw": 3,
+          "offset": 159236,
+          "indices": 58830,
+          "indexResource": "MTLBuffer-404-0",
+          "source": "BA0871DC07C7EAEE",
+          "pipeline": "48EBD3D57DFBCFC0",
+          "material": "TaiNi"
+        },
+        {
+          "draw": 8,
+          "offset": 167028,
+          "indices": 197472,
+          "indexResource": "MTLBuffer-410-0",
+          "source": "BC5D2229F339D405",
+          "pipeline": "7C6F32C599AC4DF5",
+          "material": "MG_Gold"
+        },
+        {
+          "draw": 17,
+          "offset": 195428,
+          "indices": 300342,
+          "indexResource": "MTLBuffer-406-0",
+          "source": "D91096335F936334",
+          "pipeline": "6D5B525747E5B99B",
+          "material": "White"
+        }
+      ],
+      "xcode": {
+        "Encoder Label": "MTLRenderCommandEncoder 4",
+        "CommandBuffer Label": "MTLCommandBuffer 4",
+        "GPU Time": "28849251.57700608",
+        "Primitives": "315293",
+        "Fragment Stage Time": "95.14%",
+        "Vertex Stage Time": "4.86%",
+        "ALU Limiter": "82.83%",
+        "Texture Read Limiter": "6.33%",
+        "FS Invocations": "4120864",
+        "FS ALU Instructions": "9478001920",
+        "Average Pixel Overdraw": "1.045811135654886"
+      },
+      "balls": {
+        "0": [
+          0.0,
+          -0.07620000839233398,
+          0.028575003147125244,
+          0.8500000238418579
+        ],
+        "7": [
+          0.5080000162124634,
+          0.12700003385543823,
+          0.028575003147125244,
+          0.8500000238418579
+        ],
+        "13": [
+          -0.2539999485015869,
+          0.3301999568939209,
+          0.028575003147125244,
+          0.8500000238418579
+        ],
+        "14": [
+          0.5080000162124634,
+          -0.3302000164985657,
+          0.028575003147125244,
+          0.8500000238418579
+        ],
+        "15": [
+          -0.5079999566078186,
+          -0.12699997425079346,
+          0.028575003147125244,
+          0.8500000238418579
+        ]
+      },
+      "eye": [
+        -1.9467194080352783,
+        1.524379014968872,
+        -0.9329904317855835
+      ],
+      "gridEstimate": {
+        "step": 4,
+        "onRectangle": 122397,
+        "possibleShadow": 8121,
+        "possiblePct": 6.6349665432976295,
+        "shareOfLampSamplesPct": 36.24556470509473
+      }
+    },
+    {
+      "offset": 280944,
+      "attachments": [
+        [
+          1024,
+          1024,
+          1,
+          252
+        ]
+      ],
+      "draws": 24,
+      "primitives": 299217,
+      "identified": [
+        {
+          "draw": 1,
+          "offset": 283964,
+          "indices": 48429,
+          "indexResource": "MTLBuffer-77-0",
+          "source": "60C1D5750ACBA203",
+          "pipeline": "E2DA69203DF6BF1F",
+          "material": "MG_Gold"
+        },
+        {
+          "draw": 2,
+          "offset": 287832,
+          "indices": 58830,
+          "indexResource": "MTLBuffer-404-0",
+          "source": "2324FF521D8B311C",
+          "pipeline": "A2FB06E11A1B64C",
+          "material": "TaiNi"
+        },
+        {
+          "draw": 7,
+          "offset": 291088,
+          "indices": 197472,
+          "indexResource": "MTLBuffer-410-0",
+          "source": "60C1D5750ACBA203",
+          "pipeline": "A36BF3BE7E55C767",
+          "material": "MG_Gold"
+        },
+        {
+          "draw": 19,
+          "offset": 304008,
+          "indices": 300342,
+          "indexResource": "MTLBuffer-406-0",
+          "source": "5752F49575C15E5",
+          "pipeline": "50028543F1010F96",
+          "material": "White"
+        }
+      ],
+      "xcode": {
+        "Encoder Label": "MTLRenderCommandEncoder 6",
+        "CommandBuffer Label": "MTLCommandBuffer 6",
+        "GPU Time": "805375.211154029",
+        "Primitives": "299217",
+        "Fragment Stage Time": "1.48%",
+        "Vertex Stage Time": "98.52%",
+        "ALU Limiter": "4.33%",
+        "Texture Read Limiter": "0.00%",
+        "FS Invocations": "64",
+        "FS ALU Instructions": "49152",
+        "Average Pixel Overdraw": "6.103515625e-05"
+      }
+    },
+    {
+      "offset": 318960,
+      "attachments": [
+        [
+          2360,
+          1640,
+          4,
+          115
+        ],
+        [
+          2360,
+          1640,
+          1,
+          115
+        ],
+        [
+          2360,
+          1640,
+          4,
+          252
+        ]
+      ],
+      "draws": 83,
+      "primitives": 315293,
+      "identified": [
+        {
+          "draw": 2,
+          "offset": 324916,
+          "indices": 48429,
+          "indexResource": "MTLBuffer-77-0",
+          "source": "BC5D2229F339D405",
+          "pipeline": "24A671501CEF88C9",
+          "material": "MG_Gold"
+        },
+        {
+          "draw": 3,
+          "offset": 329212,
+          "indices": 58830,
+          "indexResource": "MTLBuffer-404-0",
+          "source": "BA0871DC07C7EAEE",
+          "pipeline": "48EBD3D57DFBCFC0",
+          "material": "TaiNi"
+        },
+        {
+          "draw": 8,
+          "offset": 337004,
+          "indices": 197472,
+          "indexResource": "MTLBuffer-410-0",
+          "source": "BC5D2229F339D405",
+          "pipeline": "7C6F32C599AC4DF5",
+          "material": "MG_Gold"
+        },
+        {
+          "draw": 17,
+          "offset": 365404,
+          "indices": 300342,
+          "indexResource": "MTLBuffer-406-0",
+          "source": "D91096335F936334",
+          "pipeline": "6D5B525747E5B99B",
+          "material": "White"
+        }
+      ],
+      "xcode": {
+        "Encoder Label": "MTLRenderCommandEncoder 7",
+        "CommandBuffer Label": "MTLCommandBuffer 6",
+        "GPU Time": "28701614.4186013",
+        "Primitives": "315293",
+        "Fragment Stage Time": "95.16%",
+        "Vertex Stage Time": "4.84%",
+        "ALU Limiter": "82.67%",
+        "Texture Read Limiter": "6.33%",
+        "FS Invocations": "4120864",
+        "FS ALU Instructions": "9478001664",
+        "Average Pixel Overdraw": "1.045811135654886"
+      },
+      "balls": {
+        "0": [
+          0.0,
+          -0.07620000839233398,
+          0.028575003147125244,
+          0.8500000238418579
+        ],
+        "7": [
+          0.5080000162124634,
+          0.12700003385543823,
+          0.028575003147125244,
+          0.8500000238418579
+        ],
+        "13": [
+          -0.2539999485015869,
+          0.3301999568939209,
+          0.028575003147125244,
+          0.8500000238418579
+        ],
+        "14": [
+          0.5080000162124634,
+          -0.3302000164985657,
+          0.028575003147125244,
+          0.8500000238418579
+        ],
+        "15": [
+          -0.5079999566078186,
+          -0.12699997425079346,
+          0.028575003147125244,
+          0.8500000238418579
+        ]
+      },
+      "eye": [
+        -1.9467194080352783,
+        1.524379014968872,
+        -0.9329904317855835
+      ],
+      "gridEstimate": {
+        "step": 4,
+        "onRectangle": 122397,
+        "possibleShadow": 8121,
+        "possiblePct": 6.6349665432976295,
+        "shareOfLampSamplesPct": 36.24556470509473
+      }
+    }
+  ],
+  "inputs": {
+    "output/performance-daily-wave27-20261212/third.gputrace/index": "78235d23612d38bac1ad697c03f4bc1e6338b9cd01d6ae8ee65067f6cfd121d8",
+    "output/performance-daily-wave27-20261212/third.gputrace/store0": "db38cc7f1e0a6540a758e15f8ac0dce343034bd90b53d95148014d366c31d39e",
+    "output/performance-daily-wave27-20261212/third.gputrace/capture": "44abacbfbe058e6b7a275f7fddf198709df1ef43f5896ac83a1b81af3c810e20",
+    "output/performance-daily-wave27-20261212/third.gputrace/device-resources-0x108bd6700": "f949ee197ae6b8549776f9e6c02eb435495b8a0fd3d6d593faaef7b6de359f1e",
+    "output/local-test-runs/8a51b7e76e294236a7cdaafc5fcc48f6/evidence/W27/TaiNi-0.surface": "8576121e91a43a17cc4268ff5af826eda4721fa38aa513507b88cc126e7b1b49",
+    "output/local-test-runs/8a51b7e76e294236a7cdaafc5fcc48f6/evidence/W27/scene.json": "5e1682a64c10cf1b7d90180ba546a983a1cf084a7690ce454b82ab5f85f7041b",
+    "output/local-test-runs/8a51b7e76e294236a7cdaafc5fcc48f6/evidence/W27/ab-error.json": "b1614a0e722c85dc58c034d88161d48846eb73c00d57756f316742f22e12d98c",
+    "output/performance-daily-wave27-20261212/A16-counters.csv": "23d4a2db96efecce082d9e44f22203b07c3737d20fe6dd4368a013fedb359f01",
+    "output/local-test-runs/d2f8b17a13d74432937e2abf56dc44de/evidence/geometry.json": "a832a2a641d6ade008868cb13669482d05de2e580cfb4e270d0a82e5aac25018",
+    "output/performance-daily-wave27-20261212/third.gputrace/60C1D5750ACBA203": "cfde71bd812e7448bd5aef1aaa6fc225a1ef7c83a8d831e64c3b1f2ef834807b",
+    "output/performance-daily-wave27-20261212/third.gputrace/2324FF521D8B311C": "65704a5b51ce07f1bf845252bfaa633e24e72fca90f2c35d462de5cc2158fb38",
+    "output/performance-daily-wave27-20261212/third.gputrace/5752F49575C15E5": "f8857962c98a668bfa071cf62d42a118ee994e3d3c4ed57bbd3b74d8722f11f6",
+    "output/performance-daily-wave27-20261212/third.gputrace/BC5D2229F339D405": "c2370ed12e6f95c834d5b27974fb5b8468d1804ee18db9e362d9591463cd9fa5",
+    "output/performance-daily-wave27-20261212/third.gputrace/BA0871DC07C7EAEE": "1a1a0c897bb1175cd9963d7ebc8fd613cde610f9ae253fe3afefb46d37833ed3",
+    "/Users/song/projects/13.billiard_trainer/output/performance-daily-wave27-20261212/third.gputrace/MTLBuffer-675-0": "be42af112793a78eebe8b512da724c36c1bb9109a28ffef21f1caf4eab46a2a7",
+    "output/performance-daily-wave27-20261212/third.gputrace/D91096335F936334": "57e267f1e30ac024daebc93ec0558d32fe82c16cf10ac89d4a536057659ffb34",
+    "/Users/song/projects/13.billiard_trainer/output/performance-daily-wave27-20261212/third.gputrace/MTLBuffer-747-0": "068e9c04dcb8f5c4b1b25b3bb36fec694719d905609d315e0b1a7299b2b0108e"
+  }
+}

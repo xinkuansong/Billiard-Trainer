@@ -1,0 +1,196 @@
+{
+ "summary": {
+  "uniquePairs": 11,
+  "ambiguous": 0,
+  "samePose": 11,
+  "sameGain": 11,
+  "sameDelta": 9,
+  "controlChanges": [
+   {
+    "i": 1,
+    "t": 3.697292,
+    "bits": 1018381782,
+    "direction": [
+     1064841340,
+     1048249302
+    ]
+   },
+   {
+    "i": 26,
+    "t": 444.38275,
+    "bits": 1027071877,
+    "direction": [
+     1064599016,
+     1050134839
+    ]
+   }
+  ],
+  "isolatedChanges": [
+   {
+    "i": 1,
+    "t": 6.571167,
+    "bits": 1018381782,
+    "direction": [
+     1064841340,
+     1048249302
+    ]
+   },
+   {
+    "i": 25,
+    "t": 415.335875,
+    "bits": 1027071877,
+    "direction": [
+     1064602370,
+     1050113205
+    ]
+   }
+  ]
+ },
+ "control": "5f79e5f0228c5ab9adbe34839e5544a96d505c9fe85a5c3f481ff611702c00b5",
+ "isolated": "6890a8f2df513154445659b131ad6753651fee698beec480b7f982ceb70fcc2f",
+ "pairs": [
+  {
+   "aim": [
+    1064841340,
+    0,
+    1048249302
+   ],
+   "a": 1,
+   "b": 1,
+   "samePose": true,
+   "sameGain": true,
+   "sameDelta": true,
+   "diff": []
+  },
+  {
+   "aim": [
+    1064739649,
+    0,
+    1049178822
+   ],
+   "a": 12,
+   "b": 12,
+   "samePose": true,
+   "sameGain": true,
+   "sameDelta": true,
+   "diff": []
+  },
+  {
+   "aim": [
+    1064702703,
+    0,
+    1049440376
+   ],
+   "a": 16,
+   "b": 16,
+   "samePose": true,
+   "sameGain": true,
+   "sameDelta": false,
+   "diff": []
+  },
+  {
+   "aim": [
+    1064693302,
+    0,
+    1049505671
+   ],
+   "a": 17,
+   "b": 17,
+   "samePose": true,
+   "sameGain": true,
+   "sameDelta": true,
+   "diff": []
+  },
+  {
+   "aim": [
+    1064680663,
+    0,
+    1049592670
+   ],
+   "a": 18,
+   "b": 18,
+   "samePose": true,
+   "sameGain": true,
+   "sameDelta": true,
+   "diff": []
+  },
+  {
+   "aim": [
+    1064671107,
+    0,
+    1049657875
+   ],
+   "a": 19,
+   "b": 19,
+   "samePose": true,
+   "sameGain": true,
+   "sameDelta": true,
+   "diff": []
+  },
+  {
+   "aim": [
+    1064661485,
+    0,
+    1049723041
+   ],
+   "a": 20,
+   "b": 20,
+   "samePose": true,
+   "sameGain": true,
+   "sameDelta": true,
+   "diff": []
+  },
+  {
+   "aim": [
+    1064530414,
+    0,
+    1050566542
+   ],
+   "a": 32,
+   "b": 32,
+   "samePose": true,
+   "sameGain": true,
+   "sameDelta": false,
+   "diff": []
+  },
+  {
+   "aim": [
+    1064519871,
+    0,
+    1050631135
+   ],
+   "a": 33,
+   "b": 33,
+   "samePose": true,
+   "sameGain": true,
+   "sameDelta": true,
+   "diff": []
+  },
+  {
+   "aim": [
+    1064509265,
+    0,
+    1050695687
+   ],
+   "a": 34,
+   "b": 34,
+   "samePose": true,
+   "sameGain": true,
+   "sameDelta": true,
+   "diff": []
+  },
+  {
+   "aim": [
+    1064498593,
+    0,
+    1050760196
+   ],
+   "a": 35,
+   "b": 35,
+   "samePose": true,
+   "sameGain": true,
+   "sameDelta": true,
+   "diff": []
+  }
+ ]
+}

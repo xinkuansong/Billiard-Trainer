@@ -1,0 +1,1124 @@
+{
+  "schema_version": 1,
+  "version": "P1-v1.2",
+  "date": "2026-12-09",
+  "status": "planning draft; not implementation authorization",
+  "frozen_commit": "c9a35029451b7648a63532272dfed29173fceeea",
+  "source_worktree": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d01",
+  "anchors": [
+    {
+      "id": "I01",
+      "path": "CuePhys/Core/Components/BTHoldRepeatButton.swift",
+      "start": 31,
+      "end": 70,
+      "symbol": "body / step / scheduleNext / stop",
+      "sha256": "9594dc0ba138c1b9ac497f445f95a5a8d2355e86914cd72357589aa6869c16e2",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1",
+        "RR4"
+      ]
+    },
+    {
+      "id": "I02",
+      "path": "CuePhys/Core/Components/BTSpinPad.swift",
+      "start": 526,
+      "end": 553,
+      "symbol": "commitSpin / nudge",
+      "sha256": "dbd7a344384536409c2f98757a5a847b30dbb42a73159638e519e16e114f2dfe",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "I03",
+      "path": "CuePhys/Features/PositionPlay/ViewModels/SiluTrainerViewModel.swift",
+      "start": 843,
+      "end": 883,
+      "symbol": "adjustCurrentSolution / adjustmentScheduler.submit / failure",
+      "sha256": "498358a92370ef059d3adc9622e1583fd17af55c3b77a8ec00c084ef15ef545b",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "I04",
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PlanThreeViewModel.swift",
+      "start": 1645,
+      "end": 1687,
+      "symbol": "adjustCurrentSolution / adjustmentScheduler.submit / failure",
+      "sha256": "98bfe9d7bcc36dedfc04616fe2cd5607bee78028ad4f73386c4f8a8433140991",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "I05",
+      "path": "CuePhys/Features/PositionPlay/ViewModels/SiluTrainerViewModel.swift",
+      "start": 88,
+      "end": 110,
+      "symbol": "resumeTeachingActivity / stopForDismissal",
+      "sha256": "498358a92370ef059d3adc9622e1583fd17af55c3b77a8ec00c084ef15ef545b",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "I06",
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PlanThreeViewModel.swift",
+      "start": 330,
+      "end": 353,
+      "symbol": "resumeTeachingActivity / stopForDismissal",
+      "sha256": "98bfe9d7bcc36dedfc04616fe2cd5607bee78028ad4f73386c4f8a8433140991",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "I07",
+      "path": "CuePhys/Features/PositionPlay/Views/SiluTrainerView.swift",
+      "start": 93,
+      "end": 109,
+      "symbol": "velocity / spin bindings",
+      "sha256": "05c6f613d91253473db3eb22f6b809be50e5c12c1369a29bbb2cd5279b75aa6d",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "I08",
+      "path": "CuePhys/Features/PositionPlay/Views/SiluTrainerView.swift",
+      "start": 138,
+      "end": 144,
+      "symbol": "onSpinChange: runner vs adjustment",
+      "sha256": "05c6f613d91253473db3eb22f6b809be50e5c12c1369a29bbb2cd5279b75aa6d",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "id": "I09",
+      "path": "CuePhys/Features/PositionPlay/Views/PlanThreeView.swift",
+      "start": 79,
+      "end": 95,
+      "symbol": "velocity / spin bindings",
+      "sha256": "e7882a3327cf90d3e8f505cea17b01e8082c0fa8e445bf877dcd649d00adab01",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "I10",
+      "path": "CuePhys/Features/PositionPlay/Views/PlanThreeView.swift",
+      "start": 126,
+      "end": 130,
+      "symbol": "onSpinChange: runner vs adjustment",
+      "sha256": "e7882a3327cf90d3e8f505cea17b01e8082c0fa8e445bf877dcd649d00adab01",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "id": "I11",
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "start": 636,
+      "end": 645,
+      "symbol": "updateSpin existing equality guard",
+      "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "I12",
+      "path": "CuePhys/Core/PositionPlay/PositionPlayModels.swift",
+      "start": 52,
+      "end": 58,
+      "symbol": "BoardSnapshot.onTable",
+      "sha256": "7e3149d93d0ca9d592a2db5cef8559071d27009ae1fdec1fe3864bddd93abbad",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "I13",
+      "path": "CuePhys/Core/PositionPlay/PositionPlayModels.swift",
+      "start": 90,
+      "end": 130,
+      "symbol": "PlannedShot / SelectionContext",
+      "sha256": "7e3149d93d0ca9d592a2db5cef8559071d27009ae1fdec1fe3864bddd93abbad",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "I14",
+      "path": "CuePhys/Core/PositionPlay/PositionPlaySolverModels.swift",
+      "start": 88,
+      "end": 118,
+      "symbol": "SolveConstraint / SolveRegion",
+      "sha256": "83e34542a37c97fb8a688fbb5dc095e508e659823698295f93e5324ee037d7be",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "I15",
+      "path": "CuePhys/Features/PositionPlay/ViewModels/SiluTrainerViewModel.swift",
+      "start": 404,
+      "end": 412,
+      "symbol": "currentSnapshot",
+      "sha256": "498358a92370ef059d3adc9622e1583fd17af55c3b77a8ec00c084ef15ef545b",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "I16",
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PlanThreeViewModel.swift",
+      "start": 1112,
+      "end": 1124,
+      "symbol": "currentConstraint including recommendedRegion / potOnly",
+      "sha256": "98bfe9d7bcc36dedfc04616fe2cd5607bee78028ad4f73386c4f8a8433140991",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "M01",
+      "path": "CuePhys/Core/Scene/AngleSceneView.swift",
+      "start": 274,
+      "end": 283,
+      "symbol": "updateUIView appearance calls",
+      "sha256": "878e1bab35b8d3f12074ca70282a3b6f11e3bcd16d7199d3d557a82208214a5d",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "M02",
+      "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+      "start": 185,
+      "end": 196,
+      "symbol": "applyClothColor",
+      "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "M03",
+      "path": "CuePhys/Core/Scene/MobileReferenceLighting.swift",
+      "start": 283,
+      "end": 307,
+      "symbol": "applyBall / applyClothBounce",
+      "sha256": "1eabe842ab0a1a0034d7c80e50dec9fb837734ef5e461a890792058ad53ee1ab",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "M04",
+      "path": "CuePhys/Core/Scene/ClothAppearance.swift",
+      "start": 70,
+      "end": 84,
+      "symbol": "apply equal-color return",
+      "sha256": "864c7bb78d8c337bb16a3324d50aa3f1a1dded49a80e9221e9305fd624186d59",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "M05",
+      "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+      "start": 912,
+      "end": 933,
+      "symbol": "enhanceBallMaterials / applyBallStickerStyle",
+      "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1"
+      ]
+    },
+    {
+      "id": "S01",
+      "path": "CuePhys/Core/Components/BTSpinPad.swift",
+      "start": 64,
+      "end": 94,
+      "symbol": "Path automatic 48 columns and fixed cells",
+      "sha256": "dbd7a344384536409c2f98757a5a847b30dbb42a73159638e519e16e114f2dfe",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R2"
+      ]
+    },
+    {
+      "id": "S02",
+      "path": "CuePhys/Core/Components/BTSpinPad.swift",
+      "start": 132,
+      "end": 140,
+      "symbol": "geometryKey onChange fixed grid cache",
+      "sha256": "dbd7a344384536409c2f98757a5a847b30dbb42a73159638e519e16e114f2dfe",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R2"
+      ]
+    },
+    {
+      "id": "S03",
+      "path": "CuePhys/Core/Scene/CueStick.swift",
+      "start": 666,
+      "end": 674,
+      "symbol": "CueStrikeAccess.geometryKey",
+      "sha256": "eea453654784613c71f94978c99a6ba74351dba2f95f8984b9f2d272de99cff7",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R2"
+      ]
+    },
+    {
+      "id": "S04",
+      "path": "CuePhys/Core/Scene/CueStick.swift",
+      "start": 816,
+      "end": 839,
+      "symbol": "constrained automatic column",
+      "sha256": "eea453654784613c71f94978c99a6ba74351dba2f95f8984b9f2d272de99cff7",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R2"
+      ]
+    },
+    {
+      "id": "S05",
+      "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+      "start": 269,
+      "end": 282,
+      "symbol": "refreshCueAccess / cueStrikeAccess",
+      "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R2"
+      ]
+    },
+    {
+      "id": "S06",
+      "path": "CuePhys/Core/Components/BTSpinPad.swift",
+      "start": 829,
+      "end": 841,
+      "symbol": "BTSceneSpinPadOverlay deferred access",
+      "sha256": "dbd7a344384536409c2f98757a5a847b30dbb42a73159638e519e16e114f2dfe",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R2"
+      ]
+    },
+    {
+      "id": "S07",
+      "path": "CuePhys/Core/Components/BTTeachingTablePage.swift",
+      "start": 1074,
+      "end": 1097,
+      "symbol": "teachingSpinPad planning gates",
+      "sha256": "60e77fb7b06c46cad9ec643d368e7f5b920433cb76fa6c241df4bb06df729e0f",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R2"
+      ]
+    },
+    {
+      "id": "O01",
+      "path": "CuePhys/Core/Scene/AngleSceneView.swift",
+      "start": 469,
+      "end": 526,
+      "symbol": "updateMergedOverlay",
+      "sha256": "878e1bab35b8d3f12074ca70282a3b6f11e3bcd16d7199d3d557a82208214a5d",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R3"
+      ]
+    },
+    {
+      "id": "O02",
+      "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+      "start": 1597,
+      "end": 1630,
+      "symbol": "makeTemporaryTopDownRenderScene / topDownGeometry",
+      "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R3"
+      ]
+    },
+    {
+      "id": "O03",
+      "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+      "start": 1631,
+      "end": 1710,
+      "symbol": "synchronizeTemporaryTopDownScene",
+      "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R3"
+      ]
+    },
+    {
+      "id": "F01",
+      "path": "CuePhys/Core/Components/BTFloatingIndicator.swift",
+      "start": 230,
+      "end": 300,
+      "symbol": "Probe didMoveToWindow / report / isVisible / visibleNavigationBottom",
+      "sha256": "87ed8b4299afeda7234702de32dd1225df102b4e2ff053db6892c1531322f7ec",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R4"
+      ]
+    },
+    {
+      "id": "F02",
+      "path": "CuePhys/Core/Components/BTFloatingIndicator.swift",
+      "start": 97,
+      "end": 106,
+      "symbol": "isPresented and field equality publishing",
+      "sha256": "87ed8b4299afeda7234702de32dd1225df102b4e2ff053db6892c1531322f7ec",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R4"
+      ]
+    },
+    {
+      "id": "F03",
+      "path": "CuePhys/App/MainTabView.swift",
+      "start": 78,
+      "end": 86,
+      "symbol": "minimized training pill with TabBar",
+      "sha256": "dc2b44d6e9a6f11fbf25e08b6d71221d84a584a7165fd8790c582c24d66b59c2",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R4"
+      ]
+    },
+    {
+      "id": "F04",
+      "path": "CuePhys/Features/Training/Views/TrainingHomeView.swift",
+      "start": 164,
+      "end": 169,
+      "symbol": "home training CTA boundary reader",
+      "sha256": "60474ea5a5545c39c8eca4ff7cfa30499146a31ce09945dc42318ce0952b8c1c",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R4"
+      ]
+    },
+    {
+      "id": "F05",
+      "path": "CuePhys/Features/Training/Views/ActiveTrainingView.swift",
+      "start": 67,
+      "end": 71,
+      "symbol": "rest pill without includesTabBar override",
+      "sha256": "1cfddfa7eb44d3a6f74aacf77ade6400b61272e0ee4beb408eddc35143563be5",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R4"
+      ]
+    },
+    {
+      "id": "C01",
+      "path": "CuePhys/Core/Scene/P01CameraMotion.swift",
+      "start": 347,
+      "end": 374,
+      "symbol": "boundedFirstPersonDolly",
+      "sha256": "6745cbfaea93086a5382715ec7ebac7d42abd50299fca5aff81e20ebc6d50041",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR1"
+      ]
+    },
+    {
+      "id": "C02",
+      "path": "CuePhys/Core/Scene/P01CameraMotion.swift",
+      "start": 398,
+      "end": 425,
+      "symbol": "evaluate firstPerson / clearHeight",
+      "sha256": "6745cbfaea93086a5382715ec7ebac7d42abd50299fca5aff81e20ebc6d50041",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR1"
+      ]
+    },
+    {
+      "id": "C03",
+      "path": "CuePhys/Core/Scene/P01CameraMotion.swift",
+      "start": 796,
+      "end": 817,
+      "symbol": "pinch reproject and accept",
+      "sha256": "6745cbfaea93086a5382715ec7ebac7d42abd50299fca5aff81e20ebc6d50041",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR1"
+      ]
+    },
+    {
+      "id": "C04",
+      "path": "CuePhys/Core/Scene/P01CameraMotion.swift",
+      "start": 488,
+      "end": 529,
+      "symbol": "overviewLens / fittedOverview",
+      "sha256": "6745cbfaea93086a5382715ec7ebac7d42abd50299fca5aff81e20ebc6d50041",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR1"
+      ]
+    },
+    {
+      "id": "C05",
+      "path": "CuePhys/Core/Scene/P01CameraMotion.swift",
+      "start": 1058,
+      "end": 1067,
+      "symbol": "advance clear=nil for anchored firstPerson",
+      "sha256": "6745cbfaea93086a5382715ec7ebac7d42abd50299fca5aff81e20ebc6d50041",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR1"
+      ]
+    },
+    {
+      "id": "C06",
+      "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+      "start": 1147,
+      "end": 1158,
+      "symbol": "twoViewTableSightlinesClear actual hitTest",
+      "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR1"
+      ]
+    },
+    {
+      "id": "P01",
+      "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+      "start": 1403,
+      "end": 1427,
+      "symbol": "refreshRoomReflectionProbe async/sync gates",
+      "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR2"
+      ]
+    },
+    {
+      "id": "P02",
+      "path": "CuePhys/Core/Scene/RoomReflectionProbe.swift",
+      "start": 291,
+      "end": 344,
+      "symbol": "Inputs / synchronous cached probe",
+      "sha256": "a5ecd4e133da185c2e2f45111d796ef304401ba7915cdc2899da5d6eddf1bcb4",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR2"
+      ]
+    },
+    {
+      "id": "P03",
+      "path": "CuePhys/Core/Scene/RoomReflectionProbe.swift",
+      "start": 358,
+      "end": 397,
+      "symbol": "cached / prepareAsync / generation",
+      "sha256": "a5ecd4e133da185c2e2f45111d796ef304401ba7915cdc2899da5d6eddf1bcb4",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR2"
+      ]
+    },
+    {
+      "id": "P04",
+      "path": "CuePhys/Core/Scene/TableFigureRenderer.swift",
+      "start": 62,
+      "end": 74,
+      "symbol": "cache bounds / closeupFelt",
+      "sha256": "61c9e46564b102fa50784fccd2ecf4651ec594087a3cae73a4fa7b4a1815f7d7",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR2"
+      ]
+    },
+    {
+      "id": "P05",
+      "path": "CuePhys/Core/Scene/TableFigureRenderer.swift",
+      "start": 85,
+      "end": 113,
+      "symbol": "backdrop key / main scene preparation",
+      "sha256": "61c9e46564b102fa50784fccd2ecf4651ec594087a3cae73a4fa7b4a1815f7d7",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR2"
+      ]
+    },
+    {
+      "id": "P06",
+      "path": "CuePhys/Core/Scene/TableFigureRenderer.swift",
+      "start": 140,
+      "end": 161,
+      "symbol": "snapshot resolution/AA and cache byte accounting",
+      "sha256": "61c9e46564b102fa50784fccd2ecf4651ec594087a3cae73a4fa7b4a1815f7d7",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR2"
+      ]
+    },
+    {
+      "id": "P07",
+      "path": "CuePhys/Core/Components/BTAimCloseupHUD.swift",
+      "start": 296,
+      "end": 305,
+      "symbol": "preference task and cancellation guards",
+      "sha256": "6d28ef696a512469d8e9b1fb20c87493cb26861d89822c4dfb3baf73583be219",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR2"
+      ]
+    },
+    {
+      "id": "P08",
+      "path": "CuePhys/Core/Scene/TableModelLoader.swift",
+      "start": 609,
+      "end": 646,
+      "symbol": "resignActive / purge cancellation and drain",
+      "sha256": "3a2f04403d9540dd825c3c5b909ef0f905db4a6d18609d5475eabbddc4451739",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR2"
+      ]
+    },
+    {
+      "id": "G01",
+      "path": "CuePhys/Core/Scene/StaticClothIrradiance.swift",
+      "start": 43,
+      "end": 64,
+      "symbol": "acquire capability / identity / weak cache",
+      "sha256": "d5da3e35434c19cc25d6df544f911ccba2c852d0533ae11727c7aca5658913a3",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR3"
+      ]
+    },
+    {
+      "id": "G02",
+      "path": "CuePhys/Core/Scene/MobileReferenceLighting.swift",
+      "start": 428,
+      "end": 440,
+      "symbol": "C1 useStaticField guards",
+      "sha256": "1eabe842ab0a1a0034d7c80e50dec9fb837734ef5e461a890792058ad53ee1ab",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR3"
+      ]
+    },
+    {
+      "id": "G03",
+      "path": "CuePhys/Core/Scene/MobileReferenceLighting.swift",
+      "start": 458,
+      "end": 495,
+      "symbol": "C1 then H9 then LTC preparation",
+      "sha256": "1eabe842ab0a1a0034d7c80e50dec9fb837734ef5e461a890792058ad53ee1ab",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR3"
+      ]
+    },
+    {
+      "id": "G04",
+      "path": "CuePhys/Core/Scene/ClothSpecularLTC.swift",
+      "start": 82,
+      "end": 92,
+      "symbol": "replacingSpecular exact source contract",
+      "sha256": "012e4f12ae804a8a17850a31a39e751f68f0c1dc1181623dfc1b85a7757e1ac4",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR3"
+      ]
+    },
+    {
+      "id": "G05",
+      "path": "CuePhys/Core/Scene/ClothSpecularLTC.swift",
+      "start": 123,
+      "end": 138,
+      "symbol": "LTC per-fragment domain and reference fallback",
+      "sha256": "012e4f12ae804a8a17850a31a39e751f68f0c1dc1181623dfc1b85a7757e1ac4",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR3"
+      ]
+    },
+    {
+      "id": "D01",
+      "path": "CuePhys/Core/Scene/CameraRig.swift",
+      "start": 55,
+      "end": 92,
+      "symbol": "P01 recording / rolling input window",
+      "sha256": "6a58239bc1eb291bfbda426dad89fc3759638271ca1804e589708af1d0b7fa9d",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR4"
+      ]
+    },
+    {
+      "id": "D02",
+      "path": "CuePhys/Core/Scene/CameraRig.swift",
+      "start": 138,
+      "end": 164,
+      "symbol": "applyP01Pose / replayData DEBUG",
+      "sha256": "6a58239bc1eb291bfbda426dad89fc3759638271ca1804e589708af1d0b7fa9d",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR4"
+      ]
+    },
+    {
+      "id": "D03",
+      "path": "CuePhys/Core/Scene/CameraRig.swift",
+      "start": 2892,
+      "end": 2908,
+      "symbol": "pending-only bounded sample append",
+      "sha256": "6a58239bc1eb291bfbda426dad89fc3759638271ca1804e589708af1d0b7fa9d",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR4"
+      ]
+    },
+    {
+      "id": "D04",
+      "path": "CuePhys/Core/Scene/PocketRailInventory.swift",
+      "start": 375,
+      "end": 402,
+      "symbol": "single resident timer",
+      "sha256": "18b6ccbdacaf636bd1f4bc9e5ea4b7d302c697a7d1c7ee8ae99d5a5e5ed0c380",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR4"
+      ]
+    },
+    {
+      "id": "D05",
+      "path": "CuePhys/Core/Scene/PocketRailInventory.swift",
+      "start": 431,
+      "end": 451,
+      "symbol": "clear / reconcile",
+      "sha256": "18b6ccbdacaf636bd1f4bc9e5ea4b7d302c697a7d1c7ee8ae99d5a5e5ed0c380",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR4"
+      ]
+    },
+    {
+      "id": "D06",
+      "path": "CuePhys/Core/Scene/DrillSceneView.swift",
+      "start": 296,
+      "end": 302,
+      "symbol": "suspendPlayback",
+      "sha256": "d3510b3b4a1e5dfb997bb491d6632befdb56588f40c93f8acab7118178bab2d8",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR4"
+      ]
+    },
+    {
+      "id": "D07",
+      "path": "CuePhys/Core/Scene/DrillSceneView.swift",
+      "start": 1041,
+      "end": 1048,
+      "symbol": "onDisappear / nonactive suspension",
+      "sha256": "d3510b3b4a1e5dfb997bb491d6632befdb56588f40c93f8acab7118178bab2d8",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR4"
+      ]
+    },
+    {
+      "id": "U01",
+      "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+      "start": 593,
+      "end": 614,
+      "symbol": "daily async reflection / non-daily reference setup",
+      "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1",
+        "R2",
+        "R3",
+        "RR1",
+        "RR2",
+        "RR3",
+        "RR4"
+      ]
+    },
+    {
+      "id": "U02",
+      "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+      "start": 930,
+      "end": 949,
+      "symbol": "direct AngleSceneView host",
+      "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1",
+        "R3"
+      ]
+    },
+    {
+      "id": "U03",
+      "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+      "start": 2030,
+      "end": 2056,
+      "symbol": "closeup and daily spin-pad visibility",
+      "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R2",
+        "RR2"
+      ]
+    },
+    {
+      "id": "U04",
+      "path": "CuePhys/Core/Components/BTTeachingTablePage.swift",
+      "start": 952,
+      "end": 970,
+      "symbol": "shared AngleSceneView host",
+      "sha256": "60e77fb7b06c46cad9ec643d368e7f5b920433cb76fa6c241df4bb06df729e0f",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1",
+        "R3"
+      ]
+    },
+    {
+      "id": "U05",
+      "path": "CuePhys/Features/AngleTraining/Views/SceneAimingView.swift",
+      "start": 156,
+      "end": 168,
+      "symbol": "prepareScene reference rendering",
+      "sha256": "b6f6e9f91bfa2a28bcd844f19e4c5f534214f190f5c38146f79b4170dd7fc099",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR2",
+        "RR3"
+      ]
+    },
+    {
+      "id": "U06",
+      "path": "CuePhys/Features/AngleTraining/Views/SceneAimingView.swift",
+      "start": 409,
+      "end": 426,
+      "symbol": "direct SceneAiming host",
+      "sha256": "b6f6e9f91bfa2a28bcd844f19e4c5f534214f190f5c38146f79b4170dd7fc099",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1",
+        "R3"
+      ]
+    },
+    {
+      "id": "U07",
+      "path": "CuePhys/Features/AngleTraining/Views/AimPointSceneTrainingView.swift",
+      "start": 143,
+      "end": 151,
+      "symbol": "setupScene reference/P01",
+      "sha256": "8215854c93f84b3e5b0e25778cdb070d1ec460437930ffe8746c2719089ab2d2",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR1",
+        "RR2",
+        "RR3"
+      ]
+    },
+    {
+      "id": "U08",
+      "path": "CuePhys/Features/AngleTraining/Views/AimPointSceneTrainingView.swift",
+      "start": 1067,
+      "end": 1083,
+      "symbol": "direct AimPoint host",
+      "sha256": "8215854c93f84b3e5b0e25778cdb070d1ec460437930ffe8746c2719089ab2d2",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1",
+        "R3"
+      ]
+    },
+    {
+      "id": "U09",
+      "path": "CuePhys/Core/Scene/DrillSceneView.swift",
+      "start": 111,
+      "end": 119,
+      "symbol": "DrillSceneController.setup liveReference/P01",
+      "sha256": "d3510b3b4a1e5dfb997bb491d6632befdb56588f40c93f8acab7118178bab2d8",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "RR1",
+        "RR2",
+        "RR3"
+      ]
+    },
+    {
+      "id": "U10",
+      "path": "CuePhys/Core/Scene/DrillSceneView.swift",
+      "start": 929,
+      "end": 946,
+      "symbol": "direct DrillSceneView AngleSceneView",
+      "sha256": "d3510b3b4a1e5dfb997bb491d6632befdb56588f40c93f8acab7118178bab2d8",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1",
+        "R3"
+      ]
+    },
+    {
+      "id": "U11",
+      "path": "CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift",
+      "start": 552,
+      "end": 574,
+      "symbol": "composer closeup and editable spin consumer",
+      "sha256": "a86b2106607e18b1456e608980fd280f75a0d3a46225e35da4bb648f529447e1",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R2",
+        "RR2"
+      ]
+    },
+    {
+      "id": "U12",
+      "path": "CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift",
+      "start": 925,
+      "end": 940,
+      "symbol": "composer direct AngleSceneView",
+      "sha256": "a86b2106607e18b1456e608980fd280f75a0d3a46225e35da4bb648f529447e1",
+      "read_date": "2026-12-09",
+      "source_location": "frozen",
+      "cards": [
+        "R1",
+        "R3"
+      ]
+    },
+    {
+      "id": "N01",
+      "path": "docs/design/table-pages/球桌页面统一规范.md",
+      "start": 243,
+      "end": 273,
+      "symbol": "TP15 / TP16 / TP17 current contract",
+      "sha256": "ace06996aa62b2170c6c54734366883e2d5d828bbaf1ad29e70df34e159aba54",
+      "read_date": "2026-12-09",
+      "source_location": "current_main",
+      "cards": [
+        "R1",
+        "R2",
+        "R3",
+        "RR1",
+        "RR2",
+        "RR3"
+      ]
+    },
+    {
+      "id": "K01",
+      "path": ".cursor/skills/issue-collection-restructure/SKILL.md",
+      "start": 1,
+      "end": 58,
+      "symbol": "full skill planning contract",
+      "sha256": "722bc6b1e73f55eccc0b0d65decdeaa93f54da634d02f2effe8b2c04bf76fa04",
+      "read_date": "2026-12-09",
+      "source_location": "current_main",
+      "cards": [
+        "ALL"
+      ]
+    },
+    {
+      "id": "N02",
+      "path": "tasks/performance-audit-20261209/planning/RR5-NODE-SUPPLEMENT.md",
+      "start": 1,
+      "end": 25,
+      "symbol": "Parent-reviewed RR5 leaf supplement; child read attachment only",
+      "sha256": "bf6d35e8860cc973e94196e88faf7aa3789606024b419c6353e1973dd1f1e757",
+      "read_date": "2026-12-09",
+      "source_location": "current_main",
+      "cards": [
+        "RR5"
+      ]
+    }
+  ],
+  "model_routes": [
+    {
+      "model": "E01-01",
+      "findings": "PERF-D01-001 / PERF-D04B-001",
+      "destination": "R1；触边停timer不实施，RR4保留触感约束"
+    },
+    {
+      "model": "E01-02",
+      "findings": "PERF-D01-002",
+      "destination": "RR1相机等价复用研究"
+    },
+    {
+      "model": "E01-03",
+      "findings": "PERF-D01-004",
+      "destination": "R2灰区缓存；碰撞算法宽相另待证明"
+    },
+    {
+      "model": "E01-04",
+      "findings": "PERF-D02-004",
+      "destination": "R1材质最后值去重"
+    },
+    {
+      "model": "E01-05",
+      "findings": "PERF-D02-003",
+      "destination": "R3首次协调去重；后续dirty-tree为条件项"
+    },
+    {
+      "model": "E01-06",
+      "findings": "PERF-D02-002",
+      "destination": "RR2冷反射"
+    },
+    {
+      "model": "E01-07",
+      "findings": "PERF-D02-005",
+      "destination": "RR2特写子任务，父子成本去重"
+    },
+    {
+      "model": "E01-08",
+      "findings": "PERF-D02-001 / PERF-D02-003",
+      "destination": "RR3 GPU路径；R3只改CPU协调"
+    },
+    {
+      "model": "E01-09",
+      "findings": "PERF-D06-001",
+      "destination": "R4同次测量单遍可见性"
+    },
+    {
+      "model": "E01-10",
+      "findings": "PERF-D06-006",
+      "destination": "RR4保留页timer生命周期"
+    },
+    {
+      "model": "E01-11",
+      "findings": "PERF-D01-003",
+      "destination": "RR4诊断容器"
+    },
+    {
+      "model": "cross-domain",
+      "findings": "PERF-D06-004",
+      "destination": "RR2不得删除warm drain"
+    },
+    {
+      "model": "cross-domain",
+      "findings": "PERF-D04A-002 / PERF-D04C-005",
+      "destination": "RR5主控补定位附件；本域未独立重读叶实现"
+    }
+  ],
+  "source_read_policy": "Anchors record critical ranges actually re-read in this planning pass. Production bytes matched frozen blob and current main. Current contract/skill read from main. No build/App/device execution.",
+  "memory_basis": "Only planning-vs-execution and same-model preference consulted; current source facts independently verified.",
+  "batch_ids": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+  ],
+  "independent_subbatches": {
+    "R1a": "同一完整微调意图去重",
+    "R1b": "相同球材质uniform写入去重"
+  },
+  "research_ids": [
+    "RR1",
+    "RR2",
+    "RR3",
+    "RR4",
+    "RR5"
+  ]
+}

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 604" width="1000" height="604" role="img"><title>W59 原生 3D 第二帧</title><rect width="1000" height="604" rx="15" fill="#112238"/>
+<text x="36" y="46" font-size="28" fill="#e7eff9" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">真实手势快一帧，固定输入却慢一帧</text>
+<text x="36" y="80" font-size="17" fill="#b2c7df" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">每日清台 3D  ·  A16 iPad  ·  手势识别为零点  ·  每组一次，实际角度序列不同</text>
+<rect x="38" y="111" width="14" height="14" rx="2" fill="#4a91eb"/>
+<text x="62" y="124" font-size="16" fill="#e7eff9" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">到球桌 GPU 完成</text>
+<rect x="290" y="111" width="14" height="14" rx="2" fill="#38c3ac"/>
+<text x="314" y="124" font-size="16" fill="#e7eff9" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">到合成完成</text>
+<rect x="496" y="111" width="14" height="14" rx="2" fill="#f4bc5e"/>
+<text x="520" y="124" font-size="16" fill="#e7eff9" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">等待屏幕显示</text>
+<rect x="130.0" y="172" width="1" height="151" rx="2" fill="#334b63"/>
+<text x="130.0" y="162" font-size="14" fill="#b2c7df" text-anchor="middle" font-family="PingFang SC, system-ui, sans-serif">0</text>
+<rect x="275.0" y="172" width="1" height="151" rx="2" fill="#334b63"/>
+<text x="275.0" y="162" font-size="14" fill="#b2c7df" text-anchor="middle" font-family="PingFang SC, system-ui, sans-serif">20</text>
+<rect x="420.0" y="172" width="1" height="151" rx="2" fill="#334b63"/>
+<text x="420.0" y="162" font-size="14" fill="#b2c7df" text-anchor="middle" font-family="PingFang SC, system-ui, sans-serif">40</text>
+<rect x="565.0" y="172" width="1" height="151" rx="2" fill="#334b63"/>
+<text x="565.0" y="162" font-size="14" fill="#b2c7df" text-anchor="middle" font-family="PingFang SC, system-ui, sans-serif">60</text>
+<rect x="710.0" y="172" width="1" height="151" rx="2" fill="#334b63"/>
+<text x="710.0" y="162" font-size="14" fill="#b2c7df" text-anchor="middle" font-family="PingFang SC, system-ui, sans-serif">80</text>
+<rect x="855.0" y="172" width="1" height="151" rx="2" fill="#334b63"/>
+<text x="855.0" y="162" font-size="14" fill="#b2c7df" text-anchor="middle" font-family="PingFang SC, system-ui, sans-serif">100</text>
+<text x="936" y="162" font-size="14" fill="#b2c7df" text-anchor="end" font-family="PingFang SC, system-ui, sans-serif">毫秒</text>
+<text x="35" y="207" font-size="18" fill="#e7eff9" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">原版</text>
+<rect x="130.0" y="188" width="466.46354999999994" height="26" rx="2" fill="#4a91eb"/>
+<rect x="596.4635499999999" y="188" width="139.39647500000012" height="26" rx="2" fill="#38c3ac"/>
+<rect x="735.8600250000001" y="188" width="131.38667499999997" height="26" rx="2" fill="#f4bc5e"/>
+<rect x="745.42255" y="180" width="2" height="42" rx="2" fill="#fff"/>
+<text x="879.2467" y="207" font-size="18" fill="#e7eff9" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">101.69</text>
+<text x="746.42255" y="243" font-size="15" fill="#b2c7df" text-anchor="middle" font-family="PingFang SC, system-ui, sans-serif">目标刷新 85.02</text>
+<text x="35" y="298" font-size="18" fill="#e7eff9" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">高光缓存</text>
+<rect x="130.0" y="279" width="455.72775" height="26" rx="2" fill="#4a91eb"/>
+<rect x="585.72775" y="279" width="98.88999999999999" height="26" rx="2" fill="#38c3ac"/>
+<rect x="684.61775" y="279" width="65.88582499999995" height="26" rx="2" fill="#f4bc5e"/>
+<rect x="749.503575" y="271" width="2" height="42" rx="2" fill="#fff"/>
+<text x="762.503575" y="298" font-size="18" fill="#e7eff9" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">85.59</text>
+<text x="750.503575" y="334" font-size="15" fill="#b2c7df" text-anchor="middle" font-family="PingFang SC, system-ui, sans-serif">目标刷新 85.59</text>
+<rect x="36" y="355" width="926" height="1" rx="2" fill="#3c526c"/>
+<text x="36" y="388" font-size="19" fill="#e7eff9" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">原版合成后余量 1.46 ms，晚一拍。缓存后余量 9.09 ms，赶上目标刷新。</text>
+<text x="36" y="425" font-size="16" fill="#b2c7df" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">按系统交换确认。两组前两帧应用回执均为零，应用首次确认分别为 118.35 和 102.25 ms。</text>
+<text x="36" y="455" font-size="16" fill="#b2c7df" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">松手前能严格对应的新方向均为 30 个。缓存组在松手后出现了一次 33.33 ms 间隔。</text>
+<rect x="36" y="482" width="926" height="1" rx="2" fill="#3c526c"/>
+<text x="36" y="517" font-size="19" fill="#e7eff9" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">同进程固定输入  ·  首笔实际显示</text>
+<text x="36" y="554" font-size="18" fill="#e7eff9" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">原版  69.61 ms</text>
+<rect x="36" y="568" width="278.4416" height="9" rx="2" fill="#4a91eb"/>
+<text x="486" y="554" font-size="18" fill="#e7eff9" text-anchor="start" font-family="PingFang SC, system-ui, sans-serif">高光缓存  86.56 ms</text>
+<rect x="486" y="568" width="346.238" height="9" rx="2" fill="#38c3ac"/>
+</svg>

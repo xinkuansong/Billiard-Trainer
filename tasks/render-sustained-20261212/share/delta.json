@@ -1,0 +1,90 @@
+{
+  "buffers" : [
+    15548416,
+    15548416
+  ],
+  "counters" : 132,
+  "device" : "Apple M5 Pro",
+  "h" : 1640,
+  "results" : [
+    {
+      "changed" : 0,
+      "compared" : false,
+      "id" : 1,
+      "peak" : 0,
+      "pixels" : 0
+    },
+    {
+      "changed" : 0,
+      "compared" : true,
+      "id" : 2,
+      "peak" : 0,
+      "pixels" : 3870400
+    },
+    {
+      "changed" : 18,
+      "compared" : true,
+      "id" : 3,
+      "peak" : 1,
+      "pixels" : 3870400
+    },
+    {
+      "changed" : 3869116,
+      "compared" : true,
+      "id" : 4,
+      "peak" : 246,
+      "pixels" : 3870400
+    },
+    {
+      "changed" : 6,
+      "compared" : true,
+      "id" : 5,
+      "peak" : 1,
+      "pixels" : 3870400
+    },
+    {
+      "changed" : 6,
+      "compared" : true,
+      "id" : 6,
+      "peak" : 1,
+      "pixels" : 3870400
+    },
+    {
+      "changed" : 0,
+      "compared" : false,
+      "id" : 8,
+      "peak" : 0,
+      "pixels" : 0
+    },
+    {
+      "changed" : 1,
+      "compared" : true,
+      "id" : 9,
+      "peak" : 1,
+      "pixels" : 3870400
+    },
+    {
+      "changed" : 1,
+      "compared" : true,
+      "id" : 10,
+      "peak" : 255,
+      "pixels" : 3870400
+    },
+    {
+      "changed" : 1,
+      "compared" : true,
+      "id" : 11,
+      "peak" : 1,
+      "pixels" : 3870400
+    },
+    {
+      "changed" : 0,
+      "compared" : true,
+      "id" : 12,
+      "peak" : 0,
+      "pixels" : 3870400
+    }
+  ],
+  "stride" : 9472,
+  "w" : 2360
+}

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="692" viewBox="0 0 1180 692" role="img" aria-labelledby="title desc">
+<title id="title">第一人称启动的首四帧</title><desc id="desc">第一个系统显示交换在 83 毫秒，首个 App 正值呈现时间在 116 毫秒。两次零回执都有对应的屏幕交换。</desc>
+<rect width="1180" height="692" fill="#f8faf8"/><g font-family="PingFang SC,Helvetica,sans-serif">
+<text x="30" y="41" font-size="26" fill="#173830" font-weight="650" text-anchor="start">首次调瞄后，球桌画面什么时候出现？</text>
+<text x="1146" y="39" font-size="16" fill="#516e66" font-weight="500" text-anchor="end">T1    /    A16 iPad    ·    第一人称    ·    单次采集</text>
+<text x="31" y="76" font-size="17" fill="#173830" font-weight="400" text-anchor="start">系统在 83.05 ms 交换了带有首笔机位的合成画面。App 首个正值时间出现在 116.38 ms，对应第 4 笔机位。</text>
+<path d="M32 115L48 115" stroke="#b8761b" stroke-width="7" />
+<text x="56" y="120" font-size="15" fill="#516e66" font-weight="400" text-anchor="start">等待纹理</text>
+<path d="M253 115L269 115" stroke="#765abb" stroke-width="7" />
+<text x="277" y="120" font-size="15" fill="#516e66" font-weight="400" text-anchor="start">驱动处理</text>
+<path d="M474 115L490 115" stroke="#235989" stroke-width="7" />
+<text x="498" y="120" font-size="15" fill="#516e66" font-weight="400" text-anchor="start">GPU 执行跨度</text>
+<circle cx="703" cy="115" r="5" fill="#007463" stroke="white" stroke-width="1.4"/>
+<text x="719" y="120" font-size="15" fill="#516e66" font-weight="400" text-anchor="start">系统屏幕交换</text>
+<path d="M919 120L929 110" stroke="#b9462f" stroke-width="2" />
+<path d="M919 110L929 120" stroke="#b9462f" stroke-width="2" />
+<text x="940" y="120" font-size="15" fill="#516e66" font-weight="400" text-anchor="start">App 时间为零</text>
+<text x="31" y="160" font-size="14" fill="#516e66" font-weight="400" text-anchor="start">首笔投递后 / ms</text>
+<text x="200.0" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">0</text>
+<path d="M200.0 170L200.0 550" stroke="#d8e2de" stroke-width="1" />
+<text x="263.5" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">10</text>
+<path d="M263.5 170L263.5 550" stroke="#d8e2de" stroke-width="1" />
+<text x="327.0" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">20</text>
+<path d="M327.0 170L327.0 550" stroke="#d8e2de" stroke-width="1" />
+<text x="390.5" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">30</text>
+<path d="M390.5 170L390.5 550" stroke="#d8e2de" stroke-width="1" />
+<text x="454.0" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">40</text>
+<path d="M454.0 170L454.0 550" stroke="#d8e2de" stroke-width="1" />
+<text x="517.5" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">50</text>
+<path d="M517.5 170L517.5 550" stroke="#d8e2de" stroke-width="1" />
+<text x="581.0" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">60</text>
+<path d="M581.0 170L581.0 550" stroke="#d8e2de" stroke-width="1" />
+<text x="644.5" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">70</text>
+<path d="M644.5 170L644.5 550" stroke="#d8e2de" stroke-width="1" />
+<text x="708.0" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">80</text>
+<path d="M708.0 170L708.0 550" stroke="#d8e2de" stroke-width="1" />
+<text x="771.5" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">90</text>
+<path d="M771.5 170L771.5 550" stroke="#d8e2de" stroke-width="1" />
+<text x="835.0" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">100</text>
+<path d="M835.0 170L835.0 550" stroke="#d8e2de" stroke-width="1" />
+<text x="898.5" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">110</text>
+<path d="M898.5 170L898.5 550" stroke="#d8e2de" stroke-width="1" />
+<text x="962.0" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">120</text>
+<path d="M962.0 170L962.0 550" stroke="#d8e2de" stroke-width="1" />
+<text x="1025.5" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">130</text>
+<path d="M1025.5 170L1025.5 550" stroke="#d8e2de" stroke-width="1" />
+<text x="1089.0" y="160" font-size="13" fill="#516e66" font-weight="400" text-anchor="middle">140</text>
+<path d="M1089.0 170L1089.0 550" stroke="#d8e2de" stroke-width="1" />
+<text x="30" y="210" font-size="17" fill="#173830" font-weight="600" text-anchor="start">绘制 1    ·    第 1 笔</text>
+<text x="30" y="235" font-size="14" fill="#516e66" font-weight="400" text-anchor="start">纹理 437  →  屏幕 125</text>
+<path d="M238.0603125 215L727.33588335 215" stroke="#829c92" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M281.37987914999997 211L383.6680604 211" stroke="#765abb" stroke-width="7" />
+<path d="M378.24238545 220L589.2330417000001 220" stroke="#235989" stroke-width="8" />
+<path d="M492.4146833 240L502.4146833 230" stroke="#b9462f" stroke-width="2" />
+<path d="M492.4146833 230L502.4146833 240" stroke="#b9462f" stroke-width="2" />
+<text x="508.4146833" y="240" font-size="13" fill="#b9462f" font-weight="400" text-anchor="start">零回执</text>
+<circle cx="727.33588335" cy="215" r="5" fill="#007463" stroke="white" stroke-width="1.4"/>
+<text x="735.33588335" y="206" font-size="15" fill="#007463" font-weight="600" text-anchor="start">83.05</text>
+<text x="30" y="304" font-size="17" fill="#173830" font-weight="600" text-anchor="start">绘制 2    ·    第 1 笔</text>
+<text x="30" y="329" font-size="14" fill="#516e66" font-weight="400" text-anchor="start">纹理 438  →  屏幕 124</text>
+<path d="M26 264L1154 264" stroke="#c3d1cb" stroke-width="1" />
+<path d="M411.15919795 309L833.1604811999999 309" stroke="#829c92" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M418.12422085 305L423.66618335 305" stroke="#765abb" stroke-width="7" />
+<path d="M420.1738167 314L672.55323955 314" stroke="#235989" stroke-width="8" />
+<path d="M759.1848 334L769.1848 324" stroke="#b9462f" stroke-width="2" />
+<path d="M759.1848 324L769.1848 334" stroke="#b9462f" stroke-width="2" />
+<text x="775.1848" y="334" font-size="13" fill="#b9462f" font-weight="400" text-anchor="start">零回执</text>
+<circle cx="833.1604811999999" cy="309" r="5" fill="#007463" stroke="white" stroke-width="1.4"/>
+<text x="841.1604811999999" y="300" font-size="15" fill="#007463" font-weight="600" text-anchor="start">99.71</text>
+<text x="30" y="398" font-size="17" fill="#173830" font-weight="600" text-anchor="start">绘制 3    ·    第 4 笔</text>
+<text x="30" y="423" font-size="14" fill="#516e66" font-weight="400" text-anchor="start">纹理 436  →  屏幕 125</text>
+<path d="M26 358L1154 358" stroke="#c3d1cb" stroke-width="1" />
+<path d="M495.86555 403L938.9850853999999 403" stroke="#829c92" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M495.94889374999997 390L735.6746208 390" stroke="#b8761b" stroke-width="7" />
+<path d="M745.9260354 399L746.56659165 399" stroke="#765abb" stroke-width="7" />
+<path d="M748.1648104499999 408L831.9792542 408" stroke="#235989" stroke-width="8" />
+<circle cx="938.9850853999999" cy="403" r="5" fill="#007463" stroke="white" stroke-width="1.4"/>
+<text x="946.9850853999999" y="394" font-size="15" fill="#007463" font-weight="600" text-anchor="start">116.38</text>
+<text x="946.9850853999999" y="422" font-size="13" fill="#516e66" font-weight="400" text-anchor="start">回执吻合</text>
+<text x="30" y="492" font-size="17" fill="#173830" font-weight="600" text-anchor="start">绘制 4    ·    第 6 笔</text>
+<text x="30" y="517" font-size="14" fill="#516e66" font-weight="400" text-anchor="start">纹理 437  →  屏幕 124</text>
+<path d="M26 452L1154 452" stroke="#c3d1cb" stroke-width="1" />
+<path d="M624.1797333 497L1044.8096896 497" stroke="#829c92" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M745.2890542 484L835.60695205 484" stroke="#b8761b" stroke-width="7" />
+<path d="M839.3175999499999 493L839.8483583499999 493" stroke="#765abb" stroke-width="7" />
+<path d="M840.88433545 502L924.84244795 502" stroke="#235989" stroke-width="8" />
+<circle cx="1044.8096896" cy="497" r="5" fill="#007463" stroke="white" stroke-width="1.4"/>
+<text x="1052.8096896" y="488" font-size="15" fill="#007463" font-weight="600" text-anchor="start">133.04</text>
+<text x="1052.8096896" y="516" font-size="13" fill="#516e66" font-weight="400" text-anchor="start">回执吻合</text>
+<text x="30" y="586" font-size="15" fill="#173830" font-weight="400" text-anchor="start">首帧驱动处理 16.11 ms，包含 397 次 Wire Memory，合计 7.59 ms。首帧 GPU 跨度 33.23 ms，其中片元执行合计 28.59 ms。</text>
+<text x="30" y="620" font-size="15" fill="#516e66" font-weight="400" text-anchor="start">系统交换按每笔命令的纹理写入、合成依赖与内建屏幕记录匹配。红叉标在 App 回调到达时刻，无法单独判断是否丢帧。</text>
+<text x="30" y="652" font-size="15" fill="#516e66" font-weight="400" text-anchor="start">时间段可重叠。该次采集只含 6 笔脚本输入，不代表手指触屏到发光的延迟。</text>
+</g></svg>

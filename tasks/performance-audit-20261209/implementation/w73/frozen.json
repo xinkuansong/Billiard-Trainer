@@ -1,0 +1,234 @@
+{
+ "B": "029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0",
+ "N": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+ "fragment": "8449d0ddec2486902b2df5cb8be079ff03832aeec8235754b4ba834cfe0c9b4e",
+ "full": {
+  "_1": [
+   4594572340594999296,
+   4591870180174331904
+  ],
+  "_10": [
+   4604930618986332160,
+   4598175219545276416
+  ],
+  "_11": [
+   4594572340594999296,
+   4600877379429072896
+  ],
+  "_12": [
+   4599075939685498880,
+   4600877379429072896
+  ],
+  "_13": [
+   4601778099569295360,
+   4600877379429072896
+  ],
+  "_14": [
+   4603579539312869376,
+   4600877379429072896
+  ],
+  "_15": [
+   4604930618986332160,
+   4600877379429072896
+  ],
+  "_2": [
+   4599075939685498880,
+   4591870180174331904
+  ],
+  "_3": [
+   4601778099569295360,
+   4591870180174331904
+  ],
+  "_4": [
+   4603579539312869376,
+   4591870180174331904
+  ],
+  "_5": [
+   4604930618986332160,
+   4591870180174331904
+  ],
+  "_6": [
+   4594572340594999296,
+   4598175219545276416
+  ],
+  "_7": [
+   4599075939685498880,
+   4598175219545276416
+  ],
+  "_8": [
+   4601778099569295360,
+   4598175219545276416
+  ],
+  "_9": [
+   4603579539312869376,
+   4598175219545276416
+  ],
+  "cueBall": [
+   4606281699196665856,
+   4599075939685498880
+  ]
+ },
+ "geometry": "ce4f149a18fe91d8bb3c56319cedf79428fbf0d0016501d9ca71392c9b7f229b",
+ "id": "com.youbilliards.w73native",
+ "inputs": {
+  "output/local-test-runs/67bd817f619d433c9db97b7d20332e1e/evidence/args.json": "caae2fa19c339db0735da7ef99a3fcc37f962aa8e91dcf25c61c9b0416c9eb2e",
+  "output/local-test-runs/67bd817f619d433c9db97b7d20332e1e/evidence/before.json": "ede891a57d7e1bcae05750a5ceba415c36dc13201856bad0dfe9a5487e2ff5d8",
+  "output/local-test-runs/67bd817f619d433c9db97b7d20332e1e/evidence/delta.json": "56761777cd3ff5bed351768c083052df068989f22c011f4cdf1a5e24f15ee509",
+  "output/local-test-runs/67bd817f619d433c9db97b7d20332e1e/evidence/frozen.json": "985cacd86cc4586e0c86c74e894e2f2cdafc4446c6406b35a3c9bf93616d9679",
+  "output/local-test-runs/67bd817f619d433c9db97b7d20332e1e/evidence/probe.patch": "d61dfc03c057bd23e0026f5735893d325ff01367d2f2e9623f97c67313fcd517",
+  "output/performance-daily-wave62-20261214/device/first/state.json": "72b8fcf3b6c0b4d784d31308c960a1d7bd2871c70537edd89e29f91e364a8ad8",
+  "tasks/performance-audit-20261209/implementation/DAILY-3D-WAVE73-20261214.md": "04bfd0097b1d7f09d675d8fa54bfc5ea4ae714f671fc52b06fda8e6ef9485155",
+  "tasks/performance-audit-20261209/implementation/w55/device.py": "a9c6c425749e72f1b6de07810d699d6d66cb89d2bf3dd027ae944ba38807ad6a",
+  "tasks/performance-audit-20261209/implementation/w62/first.json": "95170a9382678a57e63c4ddcc0faf668aac7b7ab625969c5ca79d43c652c2489",
+  "tasks/performance-audit-20261209/implementation/w73/Host.swift.in": "f53a3649f683631ce6e1d7bbf43f69dd36bb450e1a4104a48a292b4a6bd31e4b",
+  "tasks/performance-audit-20261209/implementation/w73/device.py": "7b22b7f0f20c6a6d46f72f062957789abe578f34c44ae01594966cef344572bf",
+  "tasks/performance-audit-20261209/implementation/w73/prepare.py": "3f54eeaaeed2ec497eebc19fb86e9616c34ad9d494ad53bfbed943c2180489ea",
+  "tasks/performance-audit-20261209/implementation/w73/reduce.py": "dcd87ec2280e496713b77c372a947a7bf0cf41b846f21471827535be5b000fcb",
+  "tasks/performance-audit-20261209/implementation/w73/source.py": "c41d57fc8c981fe539db8cda5c18aca7e312daca97d9a8c7bace9126c7cde377",
+  "tasks/render-sustained-20261212/clear21/integration/check.py": "d0f8e481a3d9655877bec5a8d1bd558d045bbe7788095bafc8c87489a1941d77",
+  "tasks/render-sustained-20261212/clear21/integration/entry04/Entry.swift": "b64684851c43d0eef8f8dc646cc00c37a4d2697324e5b530b69aa8e4751af79b",
+  "tasks/render-sustained-20261212/clear21/integration/entry04/audit.py": "4a7c286742c8da0d846ff67edfd6fe687667743756ca64ac2f3f58880d4d8f61",
+  "tasks/render-sustained-20261212/clear21/integration/same05/Fixture.swift.in": "bb27fcaa6a2e7d93d7e334e3cfb77638160f16df5a21362e799dbbde2a26c2de",
+  "tasks/render-sustained-20261212/clear21/integration/same05/Hook.swift.in": "a42de7bd0d0412d5358a28c091c09f614a475802e174b5a8ed45d6007443b590",
+  "tasks/render-sustained-20261212/clear21/integration/same05/Origin.swift.in": "59d56da55cab52a73cc04ca96a69c7b6868db052b228c79c9a231002fab97741",
+  "tasks/render-sustained-20261212/clear21/integration/same05/Quality.swift.in": "cd4d34219d90ccc275a39467319a1e6ecee5e50879640ea15830a38ce6007e0d",
+  "tasks/render-sustained-20261212/clear21/integration/same05/Receipt.swift.in": "a18350e1ed9430aba238397ee8a0e7088fe18f8cbe80ee1b0c7b84e039d5a32c",
+  "tasks/render-sustained-20261212/clear21/integration/same05/prepare.py": "3bd1d46ee78feb1297cd7532d47ff3a37cb46941e55633e78036e4f0ca015f5d",
+  "tasks/render-sustained-20261212/clear21/integration/same05/prepared.json": "69c2d5993295fd64b2c32756f49e2824bb8bdb04d60d1ecfe9cdac44df63e071"
+ },
+ "launch": {
+  "low": [
+   "-AppleLanguages",
+   "(zh-Hans)",
+   "-AppleLocale",
+   "zh_CN",
+   "-hasCompletedOnboarding",
+   "YES",
+   "-firstRun.profileFlow.v1",
+   "completed",
+   "-resetDebugPremium",
+   "-deeplink.dailyClearance",
+   "-dailyClearance.resetState",
+   "-dailyClearance.preferredGame.v1",
+   "chineseEightBall",
+   "-forcePremium",
+   "-dailyClearance.fixture=recommendationFullTable",
+   "-dailyClearance.fixtureSettled",
+   "-trajectoryDetail",
+   "0",
+   "-dailyClearance.3DTrajectoryHidden",
+   "NO",
+   "-renderFrameRate",
+   "60",
+   "-v50.inMemoryStore",
+   "-v53.authenticatedProfileFixture",
+   "-freeLayout.ephemeral",
+   "-native66",
+   "-w73Arm=A",
+   "-r21quality=low"
+  ],
+  "sparse": [
+   "-AppleLanguages",
+   "(zh-Hans)",
+   "-AppleLocale",
+   "zh_CN",
+   "-hasCompletedOnboarding",
+   "YES",
+   "-firstRun.profileFlow.v1",
+   "completed",
+   "-resetDebugPremium",
+   "-deeplink.dailyClearance",
+   "-dailyClearance.resetState",
+   "-dailyClearance.preferredGame.v1",
+   "chineseEightBall",
+   "-forcePremium",
+   "-dailyClearance.fixture=selection",
+   "-dailyClearance.fixtureSettled",
+   "-trajectoryDetail",
+   "0",
+   "-dailyClearance.3DTrajectoryHidden",
+   "NO",
+   "-renderFrameRate",
+   "60",
+   "-v50.inMemoryStore",
+   "-v53.authenticatedProfileFixture",
+   "-freeLayout.ephemeral",
+   "-native66",
+   "-w73Arm=A",
+   "-r21quality=sparse"
+  ],
+  "third": [
+   "-AppleLanguages",
+   "(zh-Hans)",
+   "-AppleLocale",
+   "zh_CN",
+   "-hasCompletedOnboarding",
+   "YES",
+   "-firstRun.profileFlow.v1",
+   "completed",
+   "-resetDebugPremium",
+   "-deeplink.dailyClearance",
+   "-dailyClearance.resetState",
+   "-dailyClearance.preferredGame.v1",
+   "chineseEightBall",
+   "-forcePremium",
+   "-dailyClearance.fixture=recommendationFullTable",
+   "-dailyClearance.fixtureSettled",
+   "-trajectoryDetail",
+   "0",
+   "-dailyClearance.3DTrajectoryHidden",
+   "NO",
+   "-renderFrameRate",
+   "60",
+   "-v50.inMemoryStore",
+   "-v53.authenticatedProfileFixture",
+   "-freeLayout.ephemeral",
+   "-native66",
+   "-w73Arm=A",
+   "-r21quality=third"
+  ]
+ },
+ "order": [
+  "low",
+  "third",
+  "sparse"
+ ],
+ "overlaySHA": "4d673ed7054be7426af5c48c207951c0abca315fa107112a9588d929b306d59a",
+ "production": {
+  "CuePhys/Core/Scene/AngleSceneView.swift": "ca3f46b89ff0a9ef8e1f429d4ed0178989acfb17ac69bf8a9adb374bf5949e2c",
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": "c74d868c6aa86089cec68cf714cb3c84b25a345c2b994c3c23eee02f364ee74c",
+  "CuePhys/Core/Scene/CameraRig.swift": "ffefe0a82d7fb7699cdca9dfd61ea1835e848020e722bc6cc3ba1fe95c58177f",
+  "CuePhys/Core/Scene/MobileReferenceLighting.swift": "c822c920af955ba2a9a47cb4bc4c037623c08d4d61938735540053debf872e92",
+  "CuePhys/Core/Scene/RoomReflectionProbe.swift": "62afbd4038ad30420ce46008f0817266e7caed10f63972ca41894c90c056462e",
+  "CuePhys/Features/PositionPlay/ViewModels/DailyClearanceController.swift": "f4faa45fb51d91f53706d25c5a06223017c9eadedddc21f3a0d53f2cad347c29",
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "12900e134c5022cd789dbb856439269425895017a5f34bf4ac368faf69e7b174",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "4d632aa3fda382a77bef6dba72f860e6991d634df4251aa636bcaae48ecdbfd0"
+ },
+ "sparse": {
+  "_1": [
+   4602678819172646912,
+   4597094355591757824
+  ],
+  "_2": [
+   4604480258916220928,
+   4599075939685498880
+  ],
+  "_8": [
+   4600877379429072896,
+   4600517091265609728
+  ],
+  "_9": [
+   4604480258916220928,
+   4593311331217571840
+  ],
+  "cueBall": [
+   4599075939685498880,
+   4596373779801702400
+  ]
+ },
+ "target": {
+  "CuePhys/Core/Scene/AngleSceneView.swift": "f66913e4aff979ea51e7bd7da0c447bef7bddc7a8b6ae04e39a3148dfca48cab",
+  "CuePhys/Core/Scene/MobileReferenceLighting.swift": "e63ffb60be4554432b2afcf543d7a3c7f5b92079a1c8ce868bfdf5fcb837aa9e",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "c839e11a9d065fea2b5662b5d8eb801a43ef93fbc28d881c6c54d1d427ea591f"
+ }
+}

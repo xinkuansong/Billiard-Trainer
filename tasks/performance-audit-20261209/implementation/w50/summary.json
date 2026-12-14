@@ -1,0 +1,616 @@
+{
+ "status": "done",
+ "pid": 2026,
+ "rawSHA": "257be64a2fed4389771aa611ec9e60a3813435ce08517b94f4936d9cb29070ba",
+ "switchIssues": {
+  "entry": [],
+  "direct": [],
+  "back2D": [],
+  "return3D": [],
+  "staleFailure": [],
+  "beforeFailure": [],
+  "fallback3D": [],
+  "fallback2D": [],
+  "fallbackReturn": []
+ },
+ "samples": [
+  {
+   "n": 1,
+   "count": 18,
+   "zero": 0,
+   "missing": 0,
+   "interval": 37.278,
+   "move2": 1.405,
+   "req2input": 1,
+   "req2pose": -1,
+   "distinct": true,
+   "held": true,
+   "drag": true,
+   "released": true,
+   "rest": true,
+   "solvedCurrent": true,
+   "firstReceipt": null,
+   "secondReceipt": null,
+   "receiptGap": null,
+   "fromBegin": null,
+   "firstRequestAfterSecond": 3,
+   "firstRenderSecond": null,
+   "firstPositiveSecond": null,
+   "firstSecondRequestMS": 5.725,
+   "inputAtIssue": null,
+   "ordinal": null,
+   "validSecond": 0,
+   "earlierUnknown": [],
+   "beforePositive": [
+    [
+     1,
+     1,
+     -1,
+     -1,
+     -32.466,
+     26.318
+    ],
+    [
+     2,
+     1,
+     -1,
+     -1,
+     -9.553,
+     59.648
+    ],
+    [
+     3,
+     2,
+     -1,
+     -1,
+     5.725,
+     76.314
+    ],
+    [
+     4,
+     2,
+     -1,
+     -1,
+     22.435,
+     109.644
+    ],
+    [
+     5,
+     2,
+     -1,
+     -1,
+     39.075,
+     126.312
+    ],
+    [
+     6,
+     2,
+     -1,
+     -1,
+     57.107,
+     142.975
+    ],
+    [
+     7,
+     2,
+     -1,
+     -1,
+     72.462,
+     159.641
+    ],
+    [
+     8,
+     2,
+     -1,
+     -1,
+     89.102,
+     176.306
+    ],
+    [
+     9,
+     2,
+     -1,
+     -1,
+     105.794,
+     192.971
+    ],
+    [
+     10,
+     2,
+     -1,
+     -1,
+     122.484,
+     226.302
+    ],
+    [
+     11,
+     2,
+     -1,
+     -1,
+     139.274,
+     242.967
+    ],
+    [
+     12,
+     2,
+     -1,
+     -1,
+     155.763,
+     276.298
+    ],
+    [
+     13,
+     2,
+     -1,
+     -1,
+     172.613,
+     292.963
+    ],
+    [
+     14,
+     2,
+     -1,
+     -1,
+     189.099,
+     326.294
+    ],
+    [
+     15,
+     2,
+     -1,
+     -1,
+     205.794,
+     342.96
+    ],
+    [
+     16,
+     2,
+     -1,
+     -1,
+     222.641,
+     376.29
+    ],
+    [
+     17,
+     2,
+     -1,
+     -1,
+     239.191,
+     392.956
+    ],
+    [
+     18,
+     2,
+     -1,
+     -1,
+     255.98,
+     409.621
+    ]
+   ],
+   "segments": {
+    "toIssue": null,
+    "queueAndDrawable": null,
+    "toWill": null,
+    "willToDid": null,
+    "didToSubmit": null,
+    "submitToGPU": null,
+    "gpuSpan": null,
+    "gpuEndToPresent": null
+   }
+  },
+  {
+   "n": 2,
+   "count": 20,
+   "zero": 0,
+   "missing": 0,
+   "interval": 35.934,
+   "move2": 1.14,
+   "req2input": 1,
+   "req2pose": -1,
+   "distinct": true,
+   "held": false,
+   "drag": true,
+   "released": true,
+   "rest": true,
+   "solvedCurrent": true,
+   "firstReceipt": null,
+   "secondReceipt": null,
+   "receiptGap": null,
+   "fromBegin": null,
+   "firstRequestAfterSecond": 22,
+   "firstRenderSecond": null,
+   "firstPositiveSecond": null,
+   "firstSecondRequestMS": 7.223,
+   "inputAtIssue": null,
+   "ordinal": null,
+   "validSecond": 0,
+   "earlierUnknown": [],
+   "beforePositive": [
+    [
+     19,
+     1,
+     -1,
+     -1,
+     -32.624,
+     9.874
+    ],
+    [
+     20,
+     1,
+     -1,
+     -1,
+     -13.419,
+     43.205
+    ],
+    [
+     21,
+     1,
+     -1,
+     -1,
+     -10.669,
+     59.871
+    ],
+    [
+     22,
+     2,
+     -1,
+     -1,
+     7.223,
+     76.536
+    ],
+    [
+     23,
+     2,
+     -1,
+     -1,
+     22.604,
+     93.201
+    ],
+    [
+     24,
+     2,
+     -1,
+     -1,
+     47.819,
+     109.867
+    ],
+    [
+     25,
+     2,
+     -1,
+     -1,
+     56.006,
+     126.532
+    ],
+    [
+     26,
+     2,
+     -1,
+     -1,
+     72.652,
+     143.197
+    ],
+    [
+     27,
+     2,
+     -1,
+     -1,
+     89.307,
+     159.863
+    ],
+    [
+     28,
+     2,
+     -1,
+     -1,
+     105.98,
+     176.528
+    ],
+    [
+     29,
+     2,
+     -1,
+     -1,
+     122.633,
+     193.193
+    ],
+    [
+     30,
+     2,
+     -1,
+     -1,
+     139.42,
+     209.859
+    ],
+    [
+     31,
+     2,
+     -1,
+     -1,
+     156.073,
+     226.524
+    ],
+    [
+     32,
+     2,
+     -1,
+     -1,
+     172.903,
+     243.19
+    ],
+    [
+     33,
+     2,
+     -1,
+     -1,
+     189.615,
+     259.855
+    ],
+    [
+     34,
+     2,
+     -1,
+     -1,
+     206.12,
+     276.52
+    ],
+    [
+     35,
+     2,
+     -1,
+     -1,
+     222.792,
+     293.186
+    ],
+    [
+     36,
+     2,
+     -1,
+     -1,
+     239.53,
+     309.851
+    ],
+    [
+     37,
+     2,
+     -1,
+     -1,
+     256.18,
+     326.516
+    ],
+    [
+     38,
+     2,
+     -1,
+     -1,
+     272.966,
+     359.847
+    ]
+   ],
+   "segments": {
+    "toIssue": null,
+    "queueAndDrawable": null,
+    "toWill": null,
+    "willToDid": null,
+    "didToSubmit": null,
+    "submitToGPU": null,
+    "gpuSpan": null,
+    "gpuEndToPresent": null
+   }
+  },
+  {
+   "n": 3,
+   "count": 20,
+   "zero": 0,
+   "missing": 0,
+   "interval": 37.785,
+   "move2": 1.213,
+   "req2input": 1,
+   "req2pose": -1,
+   "distinct": true,
+   "held": true,
+   "drag": true,
+   "released": true,
+   "rest": true,
+   "solvedCurrent": true,
+   "firstReceipt": null,
+   "secondReceipt": null,
+   "receiptGap": null,
+   "fromBegin": null,
+   "firstRequestAfterSecond": 42,
+   "firstRenderSecond": null,
+   "firstPositiveSecond": null,
+   "firstSecondRequestMS": 3.414,
+   "inputAtIssue": null,
+   "ordinal": null,
+   "validSecond": 0,
+   "earlierUnknown": [],
+   "beforePositive": [
+    [
+     39,
+     1,
+     -1,
+     -1,
+     -34.406,
+     23.994
+    ],
+    [
+     40,
+     1,
+     -1,
+     -1,
+     -15.367,
+     57.324
+    ],
+    [
+     41,
+     1,
+     -1,
+     -1,
+     -13.198,
+     73.99
+    ],
+    [
+     42,
+     2,
+     -1,
+     -1,
+     3.414,
+     107.32
+    ],
+    [
+     43,
+     2,
+     -1,
+     -1,
+     20.113,
+     123.986
+    ],
+    [
+     44,
+     2,
+     -1,
+     -1,
+     36.906,
+     140.651
+    ],
+    [
+     45,
+     2,
+     -1,
+     -1,
+     53.614,
+     157.316
+    ],
+    [
+     46,
+     2,
+     -1,
+     -1,
+     70.312,
+     173.982
+    ],
+    [
+     47,
+     2,
+     -1,
+     -1,
+     86.843,
+     190.647
+    ],
+    [
+     48,
+     2,
+     -1,
+     -1,
+     103.444,
+     207.313
+    ],
+    [
+     49,
+     2,
+     -1,
+     -1,
+     120.182,
+     223.978
+    ],
+    [
+     50,
+     2,
+     -1,
+     -1,
+     136.951,
+     240.643
+    ],
+    [
+     51,
+     2,
+     -1,
+     -1,
+     153.614,
+     257.309
+    ],
+    [
+     52,
+     2,
+     -1,
+     -1,
+     170.389,
+     273.974
+    ],
+    [
+     53,
+     2,
+     -1,
+     -1,
+     186.862,
+     290.639
+    ],
+    [
+     54,
+     2,
+     -1,
+     -1,
+     203.512,
+     307.305
+    ],
+    [
+     55,
+     2,
+     -1,
+     -1,
+     220.208,
+     340.635
+    ],
+    [
+     56,
+     2,
+     -1,
+     -1,
+     236.951,
+     357.301
+    ],
+    [
+     57,
+     2,
+     -1,
+     -1,
+     253.576,
+     390.632
+    ],
+    [
+     58,
+     2,
+     -1,
+     -1,
+     270.313,
+     407.297
+    ]
+   ],
+   "segments": {
+    "toIssue": null,
+    "queueAndDrawable": null,
+    "toWill": null,
+    "willToDid": null,
+    "didToSubmit": null,
+    "submitToGPU": null,
+    "gpuSpan": null,
+    "gpuEndToPresent": null
+   }
+  }
+ ],
+ "median": {
+  "interval": [
+   37.278,
+   3
+  ],
+  "move2": [
+   1.213,
+   3
+  ],
+  "firstSecondRequestMS": [
+   5.725,
+   3
+  ]
+ }
+}

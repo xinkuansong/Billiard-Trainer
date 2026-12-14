@@ -1,0 +1,40 @@
+
+#if DEBUG
+// All mutable state is main-thread confined. Hot callbacks only append struct values.
+// Nested spans are elapsed time and must not be added as exclusive CPU time.
+final class Intervals74: @unchecked Sendable {
+    static let shared = Intervals74()
+    private struct Sample {
+        let name: String
+        let n: Int
+        let start: Double
+        let end: Double
+    }
+    private var samples: [Sample] = []
+    private var active = false
+    private var input = 0
+    func begin() {
+        precondition(Thread.isMainThread && !active)
+        samples.reserveCapacity(4096)
+        active = true
+    }
+    func step(_ index: Int) {
+        precondition(Thread.isMainThread)
+        input = index
+    }
+    func tick() -> Double {
+        guard Thread.isMainThread && active else { return 0 }
+        return CACurrentMediaTime()
+    }
+    func end(_ name: String, _ start: Double) {
+        guard start > 0 else { return }
+        let now = CACurrentMediaTime()
+        samples.append(.init(name: name, n: input, start: start, end: now))
+    }
+    func finish() -> [[String:Any]] {
+        precondition(Thread.isMainThread && active)
+        active = false
+        return samples.map { ["name":$0.name, "n":$0.n, "start":$0.start, "end":$0.end] }
+    }
+}
+#endif

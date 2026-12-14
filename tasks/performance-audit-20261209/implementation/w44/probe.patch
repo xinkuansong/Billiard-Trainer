@@ -1,0 +1,275 @@
+--- a/CuePhys/Core/Components/BTShotInstrumentColumn.swift
++++ b/CuePhys/Core/Components/BTShotInstrumentColumn.swift
+@@ -69,6 +69,7 @@
+     }
+ 
+     var body: some View {
++        let _ = Draw44.note("powerBody")
+         // 顺序（G5）：打点迷你图 + 两行读数在**顶部固定区**，力度条本体在**底部**填充——
+         // 使力度条本体底部与左侧刻度轮底部齐平、且两者等长（顶部固定区不计入条长）。
+         VStack(spacing: compact ? compactGroupSpacing : 6) {
+@@ -142,6 +143,7 @@
+         GeometryReader { geo in
+             let h = geo.size.height
+             let w = compact ? min(compactPowerBarWidth, geo.size.width) : geo.size.width
++            let _ = Draw44.note("powerGeometry")
+             let levelY = h * (1 - fraction)
+             ZStack {
+                 RoundedRectangle(cornerRadius: HUDStyle.rulerCornerRadius, style: .continuous)
+@@ -158,21 +160,30 @@
+ 
+                 // 三级刻度（同瞄准轮家族）：major = 整 m/s，mid = 0.5，minor = step。
+                 // 位置走同一非线性映射——低速区刻度更疏（细调），高速区更密。
+-                Canvas { ctx, size in
+-                    var v = range.lowerBound
+-                    while v <= range.upperBound + 1e-6 {
+-                        let y = size.height * CGFloat(1 - ShotTuning.fraction(forVelocity: v, in: range))
+-                        let r = (v * 10).rounded() / 10
+-                        let isMajor = abs(r - r.rounded()) < 0.001
+-                        let isMed = abs(r * 2 - (r * 2).rounded()) < 0.001
+-                        if compact && !isMajor && !isMed { v += step; continue }
+-                        let len: CGFloat = isMajor ? size.width * 0.62 : (isMed ? size.width * 0.42 : size.width * 0.26)
+-                        var p = Path()
+-                        p.move(to: CGPoint(x: (size.width - len) / 2, y: y))
+-                        p.addLine(to: CGPoint(x: (size.width + len) / 2, y: y))
+-                        ctx.stroke(p, with: .color(HUDStyle.tickColor(major: isMajor, mid: isMed)),
+-                                   lineWidth: isMajor ? 1.4 : 0.8)
+-                        v += step
++                Group {
++                    if TickProbe44.isolated {
++                        BTPowerScaleMarks(range: range, step: step, compact: compact).equatable()
++                    } else {
++                        Canvas { ctx, size in
++                    let stamp44=Mark36()
++                    defer {Draw44.drawn(stamp44,"marks",size,[range.lowerBound,range.upperBound,step,compact ? 1 : 0])}
++
++                            var v = range.lowerBound
++                            while v <= range.upperBound + 1e-6 {
++                                let y = size.height * CGFloat(1 - ShotTuning.fraction(forVelocity: v, in: range))
++                                let r = (v * 10).rounded() / 10
++                                let isMajor = abs(r - r.rounded()) < 0.001
++                                let isMed = abs(r * 2 - (r * 2).rounded()) < 0.001
++                                if compact && !isMajor && !isMed { v += step; continue }
++                                let len: CGFloat = isMajor ? size.width * 0.62 : (isMed ? size.width * 0.42 : size.width * 0.26)
++                                var p = Path()
++                                p.move(to: CGPoint(x: (size.width - len) / 2, y: y))
++                                p.addLine(to: CGPoint(x: (size.width + len) / 2, y: y))
++                                ctx.stroke(p, with: .color(HUDStyle.tickColor(major: isMajor, mid: isMed)),
++                                           lineWidth: isMajor ? 1.4 : 0.8)
++                                v += step
++                            }
++                        }
+                     }
+                 }
+                 .padding(.vertical, 4)
+@@ -449,6 +460,9 @@
+     let pose: Pose
+     var body: some View {
+         Canvas { context, size in
++            let stamp44=Mark36()
++            defer {Draw44.drawn(stamp44,"camera",size,[])}
++
+             var path = Path()
+             switch pose {
+                 case .standing:
+@@ -529,3 +543,124 @@
+         .accessibilityHidden(true)
+     }
+ }
++
++// Tick positions depend on the current Canvas size. Keep the moving fill and gesture in the column.
++private struct BTPowerScaleMarks: View, Equatable {
++    let range: ClosedRange<Double>
++    let step: Double
++    let compact: Bool
++
++    var body: some View {
++        Canvas { ctx, size in
++            let stamp44=Mark36()
++            defer {Draw44.drawn(stamp44,"marks",size,[range.lowerBound,range.upperBound,step,compact ? 1 : 0])}
++
++            var v = range.lowerBound
++            while v <= range.upperBound + 1e-6 {
++                let y = size.height * CGFloat(1 - ShotTuning.fraction(forVelocity: v, in: range))
++                let r = (v * 10).rounded() / 10
++                let isMajor = abs(r - r.rounded()) < 0.001
++                let isMed = abs(r * 2 - (r * 2).rounded()) < 0.001
++                if compact && !isMajor && !isMed { v += step; continue }
++                let len: CGFloat = isMajor ? size.width * 0.62 : (isMed ? size.width * 0.42 : size.width * 0.26)
++                var p = Path()
++                p.move(to: CGPoint(x: (size.width - len) / 2, y: y))
++                p.addLine(to: CGPoint(x: (size.width + len) / 2, y: y))
++                ctx.stroke(p, with: .color(HUDStyle.tickColor(major: isMajor, mid: isMed)),
++                           lineWidth: isMajor ? 1.4 : 0.8)
++                v += step
++            }
++        }
++    }
++}
++import CryptoKit
++import Combine
++
++private enum TickProbe44 {
++    static let isolated = ProcessInfo.processInfo.arguments.contains("-w44Marks")
++    @MainActor static func pixels() -> [[String:Any]] {
++        func render<V: View>(_ view: V, _ size: CGSize, _ scheme: ColorScheme, _ scale: CGFloat) -> (Int,Int,Data)? {
++            let r = ImageRenderer(content: view.padding(.vertical,4).frame(width:size.width,height:size.height)
++                .environment(\.colorScheme,scheme).environment(\.displayScale,scale))
++            r.scale = scale
++            guard let image = r.cgImage else {return nil}
++            let w=image.width,h=image.height
++            var data=Data(count:w*h*4)
++            let ok=data.withUnsafeMutableBytes { buf -> Bool in
++                guard let ctx=CGContext(data:buf.baseAddress,width:w,height:h,bitsPerComponent:8,bytesPerRow:w*4,
++                      space:CGColorSpace(name:CGColorSpace.sRGB)!,bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue) else{return false}
++                ctx.draw(image,in:CGRect(x:0,y:0,width:w,height:h))
++                return true
++            }
++            guard ok && data.contains(where:{$0 != 0}) else {return nil}
++            return (w,h,data)
++        }
++        func original(_ range: ClosedRange<Double>,_ step: Double,_ compact: Bool) -> some View {
++        Canvas { ctx, size in
++            var v = range.lowerBound
++            while v <= range.upperBound + 1e-6 {
++                let y = size.height * CGFloat(1 - ShotTuning.fraction(forVelocity: v, in: range))
++                let r = (v * 10).rounded() / 10
++                let isMajor = abs(r - r.rounded()) < 0.001
++                let isMed = abs(r * 2 - (r * 2).rounded()) < 0.001
++                if compact && !isMajor && !isMed { v += step; continue }
++                let len: CGFloat = isMajor ? size.width * 0.62 : (isMed ? size.width * 0.42 : size.width * 0.26)
++                var p = Path()
++                p.move(to: CGPoint(x: (size.width - len) / 2, y: y))
++                p.addLine(to: CGPoint(x: (size.width + len) / 2, y: y))
++                ctx.stroke(p, with: .color(HUDStyle.tickColor(major: isMajor, mid: isMed)),
++                           lineWidth: isMajor ? 1.4 : 0.8)
++                v += step
++            }
++        }
++
++        }
++        var cases=[[String:Any]]()
++        for (i,size) in [CGSize(width:28,height:152),CGSize(width:30,height:195.5),CGSize(width:44,height:250),CGSize(width:24,height:108)].enumerated() {
++            for scheme in [ColorScheme.light,.dark] {
++                for scale:CGFloat in [2,3] {
++                    let compact = i != 2
++                    let step:Double = i == 3 ? 0.2 : 0.1
++                    let range:ClosedRange<Double> = i==1 ? BreakFlowRunner.breakVelocityRange : ShotTuning.velocityRange
++                    let a=render(original(range,step,compact),size,scheme,scale)
++                    let b=render(BTPowerScaleMarks(range:range, step:step, compact:compact).equatable(),size,scheme,scale)
++                    var row:[String:Any]=["i":i,"dark":scheme == .dark,"scale":scale,"same":false]
++                    if let a,let b {
++                        row["old"]=[a.0,a.1];row["new"]=[b.0,b.1]
++                        row["oldSHA"]=Data(SHA256.hash(data:a.2)).base64EncodedString()
++                        row["newSHA"]=Data(SHA256.hash(data:b.2)).base64EncodedString()
++                        row["same"] = a.0 == b.0 && a.1 == b.1 && a.2 == b.2
++                    }
++                    cases.append(row)
++                }
++            }
++        }
++        return cases
++    }
++}
++
++enum Draw44 {
++    @MainActor static var observers = Set<AnyCancellable>()
++    @MainActor static func listen(_ vm: PositionPlayViewModel) {
++        vm.objectWillChange.sink { _ in note("publish") }.store(in:&observers)
++        vm.$freeAimDir.dropFirst().sink { _ in note("aim") }.store(in:&observers)
++        vm.$isComputing.dropFirst().sink { v in note(v ? "busy" : "ready") }.store(in:&observers)
++        vm.$isFeasible.dropFirst().sink { v in note(v ? "valid" : "invalid") }.store(in:&observers)
++    }
++    static func note(_ name:String){
++        let mark=Mark36()
++        guard mark.started>0 else{return}
++        LampMotion.shared.log(["k":"ui44","name":name,"t":mark.started,"main":Thread.isMainThread])
++    }
++    static func drawn(_ mark:Mark36,_ name:String,_ size:CGSize,_ parameters:[Double]){
++        guard mark.started>0 else{return}
++        let end=CACurrentMediaTime()
++        let cost=Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)-mark.cpu)/1e6
++        LampMotion.shared.log(["k":"canvas44","name":name,"t":mark.started,"end":end,"cpu":cost,
++            "main":Thread.isMainThread,"size":[size.width,size.height],"values":parameters])
++    }
++    @MainActor static func done() {
++        observers.removeAll()
++        LampMotion.shared.write("marks44",["isolated":TickProbe44.isolated,"cases":TickProbe44.isolated ? [] : TickProbe44.pixels()])
++    }
++}
+--- a/CuePhys/Core/Components/BTAimWheel.swift
++++ b/CuePhys/Core/Components/BTAimWheel.swift
+@@ -52,6 +52,7 @@
+ 
+     var body: some View {
+         GeometryReader { geo in
++            let _ = Draw44.note("aimGeometry")
+             let h = max(1, geo.size.height - (showsDirectionLabel ? 24 : 0))
+             VStack(spacing: 4) {
+               ZStack {
+@@ -226,6 +227,9 @@
+ 
+     var body: some View {
+         Canvas { context, size in
++            let stamp44=Mark36()
++            defer {Draw44.drawn(stamp44,"aimScale",size,[value,pointsPerDegree,magnification])}
++
+             let fineStep = 0.8 / pointsPerDegree
+             let pixelsPerDegree = pointsPerDegree * magnification
+             let halfSpan = Double(size.height) / pixelsPerDegree / 2
+--- a/CuePhys/Features/PositionPlay/Views/DailyTemplateHeader.swift
++++ b/CuePhys/Features/PositionPlay/Views/DailyTemplateHeader.swift
+@@ -24,6 +24,7 @@
+     @ViewBuilder var paletteMarker: () -> Marker
+ 
+     var body: some View {
++        let _ = Draw44.note("header")
+         let scrollingFallback = keepsPaletteVisible && !plan.fits
+         let visiblePalette = showsPalette && (plan.fits || scrollingFallback)
+         let paletteWidth = scrollingFallback ? max(44, min(plan.targetWidth, size.width - 2 * max(4, safe))) : plan.targetWidth
+@@ -135,6 +136,9 @@
+ 
+     var body: some View {
+         Canvas { context, size in
++            let stamp44=Mark36()
++            defer {Draw44.drawn(stamp44,"carpet",size,[])}
++
+             guard let texture = UIImage(named: "Carpet_\(style.rawValue).png") else {
+                 assertionFailure("Missing daily carpet atlas: \(style.rawValue)")
+                 return
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -328,6 +328,7 @@
+     }
+ 
+     var body: some View {
++        let _ = Draw44.note("page")
+         Group {
+             if isMultiBall {
+                 ProAccessGate(requiresPremium: !vm.isPlaying && !vm.shotControlsBusy && multiBallController.configuration.freePractice) { coreBody }
+@@ -438,6 +439,7 @@
+ 
+     private var tablePageBody: some View {
+         GeometryReader { geo in
++            let _ = Draw44.note("geometry")
+             if usesCoreTemplate {
+                 // iPadOS may retain the floating host's SwiftUI insets after maximizing.
+                 // Account only for the part of the live window safe area not already consumed.
+--- a/LampMotion.swift
++++ b/LampMotion.swift
+@@ -320,6 +320,7 @@
+         }
+         loop36=obs
+         CFRunLoopAddObserver(CFRunLoopGetMain(),obs,.commonModes)
++        Draw44.listen(vm)
+         model41=vm
+         log(["k":"armed41","t":CACurrentMediaTime()])
+     }
+@@ -357,6 +358,7 @@
+         DispatchQueue.main.asyncAfter(deadline:.now()+1.15) {
+             self.state(vm,"after",0)
+             self.finish("complete")
++            Draw44.done()
+         }
+     }
+     static let shared = LampMotion()

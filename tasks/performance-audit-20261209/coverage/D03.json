@@ -1,0 +1,478 @@
+[
+  {
+    "path": "CuePhys/Core/Geometry/AimCloseupBuilder.swift",
+    "reviewed_sha256": "d6b5e951b61d78bcba126ea3d6c2f650e17332266870f5e4e65fc10dffdd3625",
+    "status": "reviewed_static",
+    "evidence": "全读构建与最近轨迹点选择：freeAim 有限球扫描、IdealObjectDirection 缓存几何，DailyCloseupTrajectory 扫描轨迹/帧；消费者频率交 D01/D04B。",
+    "remaining": "未做动态采样；运行耗时/分配/帧节奏/温升及产品状态组合仍待验证；静态阅读不等于物理数学正确性证明。"
+  },
+  {
+    "path": "CuePhys/Core/Geometry/AimCloseupCoords.swift",
+    "reviewed_sha256": "03417acaac4d7cb2fb66b415806445b5a98fc58cb66e9047af745e97272d17d5",
+    "status": "reviewed_static",
+    "evidence": "全读投影与观察：request 合并、无 observer 跳过；refresh 先取 Inputs 再相等去重，SCNTransaction 锁内投影和球节点排序，逐轨迹段构障碍；调用频率待测。",
+    "remaining": "未做动态采样；运行耗时/分配/帧节奏/温升及产品状态组合仍待验证；静态阅读不等于物理数学正确性证明。"
+  },
+  {
+    "path": "CuePhys/Core/Geometry/AimCloseupPlacement.swift",
+    "reviewed_sha256": "000a7568208522ed9d22b9d0f9f69d0d7066b2641e69105962cabf7772779ea0",
+    "status": "reviewed_static",
+    "evidence": "全读普通/受保护放置：旧位置可用即返回；否则 3 尺寸×128 径向点加24pt网格，候选逐段/多边形碰撞与距球评分；未据循环直接判瓶颈。",
+    "remaining": "未做动态采样；运行耗时/分配/帧节奏/温升及产品状态组合仍待验证；静态阅读不等于物理数学正确性证明。"
+  },
+  {
+    "path": "CuePhys/Core/Geometry/AimLineGeometry.swift",
+    "reviewed_sha256": "9af9ab487d8500b31165f0ad04e7b92af6949a0846a278d704802c39bc984378",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体：固定规模纯数学，调用成本随输入事件频率；不对其几何正确性作本轮新验收。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Geometry/AimPointGeometry.swift",
+    "reviewed_sha256": "eb4cd34bc0f0e1d4eab1af0ff72a62cbfd2715b6d5f32f9ff49986a57780f08c",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体：固定规模纯数学，调用成本随输入事件频率；不对其几何正确性作本轮新验收。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Geometry/AimProximityMath.swift",
+    "reviewed_sha256": "26800051c3b9177e1ee8305988f1bccdc261c98c4a26b79d4ff8a2209813ead3",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体：固定规模纯数学，调用成本随输入事件频率；不对其几何正确性作本轮新验收。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Geometry/AimWheelGain.swift",
+    "reviewed_sha256": "5d8d67f5cbe0a5addc8e81ab252f9c3d12f1d3727d1c39322275307846e07d3f",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体：固定规模纯数学，调用成本随输入事件频率；不对其几何正确性作本轮新验收。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Geometry/AnglePredictionGeometry.swift",
+    "reviewed_sha256": "7f6bbfc9cfe929fe3208e4d40ef324d9d6a1ce5f0c8aae9387bc2316cb33f530",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体：固定规模纯数学，调用成本随输入事件频率；不对其几何正确性作本轮新验收。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Geometry/Homography.swift",
+    "reviewed_sha256": "58ac9ac987a5b1493dcdb1012a01eb52aba6d396cbd771bf53ec06881c2b340b",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体：固定规模纯数学，调用成本随输入事件频率；不对其几何正确性作本轮新验收。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Physics/AnalyticAimModel.swift",
+    "reviewed_sha256": "67c4bf060da19ab11e160247e9dec25e70a19e27fdbb15ddf8aa1bbf21602467",
+    "status": "reviewed_static",
+    "evidence": "Two-phase analytic contact/rail/pocket query, reach pruning, optional trace segments.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Physics/AnalyticShotRollout.swift",
+    "reviewed_sha256": "60933473e306ed40dca2265db5483375a6332ba0f78cc727495e17586b12f5b3",
+    "status": "reviewed_static",
+    "evidence": "Bounded analytic rollout, full-engine fallback and sampled kiss-risk scans.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Physics/AnalyticalMotion.swift",
+    "reviewed_sha256": "b37a23057863982585511641e6d096e40df6c34600e751f05480534dfa48bb48",
+    "status": "reviewed_static",
+    "evidence": "Closed-form sliding/rolling/spinning and transitions; no unbounded simulation loop.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Physics/BTPhysicsConstants.swift",
+    "reviewed_sha256": "5815b68e578ff2c8e3c4de1fd3156f0ce6bc821510c3c5089429b3788ae67cdb",
+    "status": "reviewed_static",
+    "evidence": "Static material/table/ball constants and bounded value helpers.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Physics/BallMotionState.swift",
+    "reviewed_sha256": "70c0c53caa1108a31e6fbce551a6ea69af64a5ed2e481235d429849b16902ce8",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体：值类型/常量数学与一次构建适配，无持续任务或逐帧物理循环；ShotBaker活动入口另列，不凭文件存在归因。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Physics/CollisionDetector.swift",
+    "reviewed_sha256": "3cc684c24121c775dc93bbb12b3402f96c9535b1658e777bcc3abc82fc5876aa",
+    "status": "reviewed_static",
+    "evidence": "Polynomial CCD, broad reach bounds, phase-limited horizons, linear/arc handling.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Physics/CollisionResolver.swift",
+    "reviewed_sha256": "bd76dc53a411c02ba03d3ce8c385f81fe96cdf14b5bf34e0c9a18f4378f9c375",
+    "status": "reviewed_static",
+    "evidence": "全读 planar 闭式碰撞及 SpatialBallContact：接触簇最多128轮、耦合/支持迭代4096上限与残差早退、Anderson加速、约束重分配；局部迭代无取消钩子。",
+    "remaining": "未做动态采样；运行耗时/分配/帧节奏/温升及产品状态组合仍待验证；静态阅读不等于物理数学正确性证明。"
+  },
+  {
+    "path": "CuePhys/Core/Physics/CueBallStrike.swift",
+    "reviewed_sha256": "8441ddfeb1af4b2fc8bcfae94d161a6923396bd3e7aa6650c92ab2a8bb5d7217",
+    "status": "reviewed_static",
+    "evidence": "Planar/spatial strike, validated inputs and deterministic trigonometry.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Physics/DrillBoardBuilder.swift",
+    "reviewed_sha256": "782652520f49220c538d515a979ff5013d357cc78bf5561469b2d6089bc85863",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体：值类型/常量数学与一次构建适配，无持续任务或逐帧物理循环；ShotBaker活动入口另列，不凭文件存在归因。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Physics/DrillShotResolver.swift",
+    "reviewed_sha256": "35b59cb7abb646255dc3918ff4a4fb17509684b3396014ec0fbdec65635a0137",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体：值类型/常量数学与一次构建适配，无持续任务或逐帧物理循环；ShotBaker活动入口另列，不凭文件存在归因。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Physics/EngineNumerics.swift",
+    "reviewed_sha256": "d466720c8e6350d30775052aa6df93f0edc6fec23d5a54ed07c47d1c885f7495",
+    "status": "reviewed_static",
+    "evidence": "全读事件排序、容差、流状态、CCD辅助与分段多项式数值入口；纯数值边界，不构造独立任务。",
+    "remaining": "未做动态采样；运行耗时/分配/帧节奏/温升及产品状态组合仍待验证；静态阅读不等于物理数学正确性证明。"
+  },
+  {
+    "path": "CuePhys/Core/Physics/EventCache.swift",
+    "reviewed_sha256": "6576996bdbacc91c7a24f035e1478b741431e275f8e21f70a54646ea4a2f04dd",
+    "status": "reviewed_static",
+    "evidence": "全读整数key与正/负事件缓存、局部invalidate/filter、clear、状态/TTL限制；禁止牺牲碰撞正确性扩大复用。",
+    "remaining": "未运行当前二进制/设备性能；详见D03报告和跨域验证"
+  },
+  {
+    "path": "CuePhys/Core/Physics/EventDrivenEngine.swift",
+    "reviewed_sha256": "f1ee4ab0ef3d09ec5ebcad1de7c68dee460035294b3e26850ad8b65db57652fe",
+    "status": "reviewed_static",
+    "evidence": "全读平面/混合空间事件循环、停机/预算/取消、缓存、接触候选剪枝及轨迹写入；appDefault planarReference，空间显式选择；复杂度与内层取消见 PERF-D03-003。",
+    "remaining": "未做动态采样；运行耗时/分配/帧节奏/温升及产品状态组合仍待验证；静态阅读不等于物理数学正确性证明。"
+  },
+  {
+    "path": "CuePhys/Core/Physics/Han2005CushionModel.swift",
+    "reviewed_sha256": "71836dcc7e91fe244dc5b4a84102edc239e6d94537d08d61a2d5bbfea9fed210",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体：值类型/常量数学与一次构建适配，无持续任务或逐帧物理循环；ShotBaker活动入口另列，不凭文件存在归因。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Physics/PerformanceProfiler.swift",
+    "reviewed_sha256": "f116b264eece1333911250827491fadd07132cb84421c2038d507b13e5cc691d",
+    "status": "reviewed_static",
+    "evidence": "DEBUG-only aggregation/locks, per-label begin/end collision behavior and concurrency-safe local measureSample.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Physics/PhysicsEvent.swift",
+    "reviewed_sha256": "090c8cae8705c11e351e29329cfcd401816587708a5d48edfb54a4026943ba0c",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体：值类型/常量数学与一次构建适配，无持续任务或逐帧物理循环；ShotBaker活动入口另列，不凭文件存在归因。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Physics/PocketNetPresentation.swift",
+    "reviewed_sha256": "c6be33391d8675ce5efaf86696281a34f95802c67bca5b3e1c9cd2375744cdcb",
+    "status": "reviewed_static",
+    "evidence": "Attach skips existing unchanged tails; descent 1/240 step <=1.5s plus settle, per-pocket queue bounded by slots.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Physics/QuarticSolver.swift",
+    "reviewed_sha256": "a957699de3bda954b2f2a695dbcd73e85e5e208f5d0cea15a8b15f2428c426b5",
+    "status": "reviewed_static",
+    "evidence": "Ferrari/degenerate paths, bounded derivative subdivision and fixed refinement budgets; no runtime timing.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Physics/SCNVector3+Physics.swift",
+    "reviewed_sha256": "dce1b6b8bfa41fd75e5593f87b9ef03455b307087748d985035d53ecd95b9552",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体：值类型/常量数学与一次构建适配，无持续任务或逐帧物理循环；ShotBaker活动入口另列，不凭文件存在归因。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Physics/ShotBaker.swift",
+    "reviewed_sha256": "32e0e5ce22536843dcd67ef99e295cb42f44db887a082838477c7d2a4850bf38",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体：值类型/常量数学与一次构建适配，无持续任务或逐帧物理循环；ShotBaker活动入口另列，不凭文件存在归因。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Physics/ShotIntent.swift",
+    "reviewed_sha256": "a33feb9ce9917d3ab419d0a5cf91badc69082e1c542c4b7c78ddbed24df8b1aa",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体：值类型/常量数学与一次构建适配，无持续任务或逐帧物理循环；ShotBaker活动入口另列，不凭文件存在归因。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Physics/ShotPredictor.swift",
+    "reviewed_sha256": "26cf951ac696cb9e4a521c16902cfdd137851c7cd1b815ae502163024bd76836",
+    "status": "reviewed_static",
+    "evidence": "全读普通/自由/翻袋/解球/反解预测、瞄准优化、距离统计与呈现后处理；取消贯穿外层/引擎；PERF-D03-002 为失败分支候选膨胀；bank/kick 已延后呈现。",
+    "remaining": "未做动态采样；运行耗时/分配/帧节奏/温升及产品状态组合仍待验证；静态阅读不等于物理数学正确性证明。"
+  },
+  {
+    "path": "CuePhys/Core/Physics/SimulationWorker.swift",
+    "reviewed_sha256": "40c14438c933570e8a22f0a9c8b3cb023744e56aeecfebb1018e2c37bc4c5497",
+    "status": "reviewed_static",
+    "evidence": "submit全读：后台串行、前后取消令牌但未传入simulate；全CuePhys未找到构造消费者，不能归因活动页面。",
+    "remaining": "未运行当前二进制/设备性能；详见D03报告和跨域验证"
+  },
+  {
+    "path": "CuePhys/Core/Physics/TableGeometry+CuePhys.swift",
+    "reviewed_sha256": "b1321b08504d0db59b19b124226283373d2487a0a9acb9cdcffdf57ff329036a",
+    "status": "reviewed_static",
+    "evidence": "Finite planar geometry factory; fixed measured lip and cushion data assembled per call.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Physics/TableGeometry.swift",
+    "reviewed_sha256": "a237f75e3cfbd83613b951a2a8c2cf4ac2de2321dbbcf35e9bb3f9674626b3b1",
+    "status": "reviewed_static",
+    "evidence": "全读有限主库/袋口CCD、Triangle、BVH、包络与捕获边界；BVH leaf8、候选排序、固定根求解；缓存消费者 PocketGeometryAsset 另作跨域读取。",
+    "remaining": "未做动态采样；运行耗时/分配/帧节奏/温升及产品状态组合仍待验证；静态阅读不等于物理数学正确性证明。"
+  },
+  {
+    "path": "CuePhys/Core/Physics/TrajectoryPlayback.swift",
+    "reviewed_sha256": "e59625d0cfd62b9a9be9266a8b1f47b4e74639c4259dbef78a4bd46a19421fee",
+    "status": "reviewed_static",
+    "evidence": "Sort once, binary-search stateAt, analytic/local interpolation; per-ball SCNAction cursors/frame-write cancellation barrier.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Physics/TrajectoryRecorder.swift",
+    "reviewed_sha256": "511525e2805f60f09c1fe0fd34ae5946cad39ff62b30f5676d5197b63bde3a9a",
+    "status": "reviewed_static",
+    "evidence": "全读记录/冻结/局部区间、LocalPocketSimulation 自适应推进、接触与摩擦迭代；已有 BVH/静止/单体快捷路径；PERF-D03-003 只证明取消检查粒度和工作量机制。",
+    "remaining": "未做动态采样；运行耗时/分配/帧节奏/温升及产品状态组合仍待验证；静态阅读不等于物理数学正确性证明。"
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/BallArrangementTools.swift",
+    "reviewed_sha256": "7d78fbf5ab741905b6506671e27885809c34af14b615dde1bb572d3e182c969b",
+    "status": "reviewed_static",
+    "evidence": "Repeat timer lifecycle, bounded ball sort/layout and drag guide node recreation.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/BallNudgeMath.swift",
+    "reviewed_sha256": "0cec13ed87a0f5b7b5921bddca7911d02c9518924589370fdb85ca7c8956c134",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体；小规模评分/桥接，ShotAnalysis.travelDistance逐记录区间8点积分，DirectPotBankFallback支持取消但由调用者选择传入。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/BoardMemory.swift",
+    "reviewed_sha256": "0ae4fe6499cb8c30ecc1dfcf19df8c1b38c2d91ae53cc1ca351394ff75ff4777",
+    "status": "reviewed_static",
+    "evidence": "MainActor writer lease, 250ms debounce, sorted-key encode before payload dedup, atomic persistence.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/DailyShotRecommendation.swift",
+    "reviewed_sha256": "6ef81bfff19b6c7819d19c2598c36ef2eb08f65c3bb0e26ec76b692cb041fef2",
+    "status": "reviewed_static",
+    "evidence": "全读候选口沿采样、几何筛选、attackCandidates评分适配、静态主库缓存；每日选目标消费者需与持续预测区分，不是每次拖动都做全场物理推荐。",
+    "remaining": "未运行当前二进制/设备性能；详见D03报告和跨域验证"
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/DifficultyModel.swift",
+    "reviewed_sha256": "9250f2013fd463ceaec1af9377960282da35a688c5021008ee72adfa4e5e7dc8",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体；小规模评分/桥接，ShotAnalysis.travelDistance逐记录区间8点积分，DirectPotBankFallback支持取消但由调用者选择传入。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/DirectPotBankFallback.swift",
+    "reviewed_sha256": "13d15844faea01625579f4cb42fc44fcf233effb8518d5eafa0d2d1dc9f24a72",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体；小规模评分/桥接，ShotAnalysis.travelDistance逐记录区间8点积分，DirectPotBankFallback支持取消但由调用者选择传入。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/DrillTryoutBoardStore.swift",
+    "reviewed_sha256": "7a879847580706797cfbcedd0bc89f68b89e7de107b840824e990286077ef333",
+    "status": "reviewed_static",
+    "evidence": "Global cache lock spans Bundle decode; LRU 16 entries/4MiB encoded-data budget, non-main-bundle bypass.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/MiddlePocketRegion.swift",
+    "reviewed_sha256": "0520709a8e4ba8f1ae2a589575e6914a120c972106736bc4697127cb7f0f8131",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体；小规模评分/桥接，ShotAnalysis.travelDistance逐记录区间8点积分，DirectPotBankFallback支持取消但由调用者选择传入。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/PositionPlayModels.swift",
+    "reviewed_sha256": "7e3149d93d0ca9d592a2db5cef8559071d27009ae1fdec1fe3864bddd93abbad",
+    "status": "reviewed_static",
+    "evidence": "Codable board/shot/sequence values; bounded palette sorting, no own scheduling.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/PositionPlayShotSolver.swift",
+    "reviewed_sha256": "888ee2db7cbcbfd7e46ad2d16b8aeb1189259bc78b257a1c8f80079c62624b6c",
+    "status": "reviewed_static",
+    "evidence": "全读solve/solveDailyDirectRecommendation；实际PositionPlayVM launchSolveIfIdle只调用solve；当前CuePhys未见solveDailyDirectRecommendation调用；cameraPlan在调用线程构建。",
+    "remaining": "未运行当前二进制/设备性能；详见D03报告和跨域验证"
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/PositionPlaySolver.swift",
+    "reviewed_sha256": "0e45bf89c87954274a01331e875b3927af217554c73ec399b181b9b93c3141a9",
+    "status": "reviewed_static",
+    "evidence": "全读停区/穿越反解、扫描/精修/鲁棒性、解析筛选与引擎终验；并行矩阵、瞄准缓存、零横塞先行；无合作取消输入，见 PERF-D03-001。",
+    "remaining": "未做动态采样；运行耗时/分配/帧节奏/温升及产品状态组合仍待验证；静态阅读不等于物理数学正确性证明。"
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/PositionPlaySolverModels.swift",
+    "reviewed_sha256": "83e34542a37c97fb8a688fbb5dc095e508e659823698295f93e5324ee037d7be",
+    "status": "reviewed_static",
+    "evidence": "Region protocols, sampled boundary-edge construction and linear signedDistance, result payload ownership.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/SequenceReplayResolver.swift",
+    "reviewed_sha256": "adec16004e11e87eb60dcc9002392a008336f208d217423b1b7b8e5868c52ae3",
+    "status": "reviewed_static",
+    "evidence": "全读保存方向回放入口、未接取消、每杆一次simulateFree/buildPrediction，不重搜意图；消费者生命周期D04另验。",
+    "remaining": "未运行当前二进制/设备性能；详见D03报告和跨域验证"
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/ShotAnalysis.swift",
+    "reviewed_sha256": "4c2502476d536cd826bbe105d1a15e6e9b318bca854c8443fe0a510c381a54eb",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体；小规模评分/桥接，ShotAnalysis.travelDistance逐记录区间8点积分，DirectPotBankFallback支持取消但由调用者选择传入。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/ShotComfortScore.swift",
+    "reviewed_sha256": "9703bc8d73051fd7aa9597dcb96a3c6cd023e8afe1a72568599e105c38172622",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体；小规模评分/桥接，ShotAnalysis.travelDistance逐记录区间8点积分，DirectPotBankFallback支持取消但由调用者选择传入。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/PositionPlay/ShotSpinLabel.swift",
+    "reviewed_sha256": "c9351002d62a451089546823e0d7e1a79b7b9f76cb8984785b29f421bc78ed8c",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体；小规模评分/桥接，ShotAnalysis.travelDistance逐记录区间8点积分，DirectPotBankFallback支持取消但由调用者选择传入。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Rack/BreakFlowRunner.swift",
+    "reviewed_sha256": "e886af930cfb3619b0cef9cf3b2dde378e06a2ee5f175cb1868fabef093568b3",
+    "status": "reviewed_static",
+    "evidence": "全读配置/开球/回放/收尾/挂起：串行 breakQueue，代次与phase提交守卫、动作/音频/完成任务取消；计算未传取消，见 PERF-D03-001。",
+    "remaining": "未做动态采样；运行耗时/分配/帧节奏/温升及产品状态组合仍待验证；静态阅读不等于物理数学正确性证明。"
+  },
+  {
+    "path": "CuePhys/Core/Rack/BreakSimulator.swift",
+    "reviewed_sha256": "8f7c136f22dc06855e86b159d9b9e1b2188e5f1190b73ada08b4a49f5941547f",
+    "status": "reviewed_static",
+    "evidence": "breakShot全读，值快照引擎后台由BreakFlowRunner调用，只有settled可交付；无cancel参数。",
+    "remaining": "未运行当前二进制/设备性能；详见D03报告和跨域验证"
+  },
+  {
+    "path": "CuePhys/Core/Rack/RackLayout.swift",
+    "reviewed_sha256": "a34947a36e6193faf61a6517bf78da88716c4c631b12796f2de74cf151865c9b",
+    "status": "reviewed_static",
+    "evidence": "Seeded bounded 4...15-ball rack construction and finite placement correction.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Rules/BilliardRulesEngine.swift",
+    "reviewed_sha256": "910451072d4c86f97f7f9110d0e6511f4ecbb43beed0b5106120a9550fa7b808",
+    "status": "reviewed_static",
+    "evidence": "ShotFacts event sort once per ruling and bounded ball-key set rules; MainActor is not a bottleneck proof.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Rules/DailyClearanceRulesEngine.swift",
+    "reviewed_sha256": "8fd6d4cdf340352032df53aa2e62da26783170581e0696a29e56e71304cd9c85",
+    "status": "reviewed_static",
+    "evidence": "Finite rule branching/set operations, decoded version compatibility and no own worker/timer.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Training/GeometricRailReference.swift",
+    "reviewed_sha256": "ccddfd14f8951f474fb0690220e433d1ecd28f1a6fc0e4b4ae1029c57bcaaf09",
+    "status": "reviewed_static",
+    "evidence": "Static rails, bounded 1...5 reflections and finite rail projection.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Training/SpatialQuizJudgement.swift",
+    "reviewed_sha256": "beb438ce3e263ecee9d040c196673433f46fc821ac54f8264a71ba58b214b19b",
+    "status": "reviewed_static",
+    "evidence": "Finite event passes and at-most-three-role connectivity; physical facts validation.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Training/SpatialQuizPhysics.swift",
+    "reviewed_sha256": "c7e2ee095ec7b80a805bfeb0a834151ab224c776bf02ff621d24983770d56e4c",
+    "status": "reviewed_static",
+    "evidence": "Spatial simulateFree with token/buildPolylines false; event mapping and local interval technique proof postprocessing.",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Training/TrainingBankSampling.swift",
+    "reviewed_sha256": "263e4261274e37285b73710240080406fc6f0960e942549e94009826206a9493",
+    "status": "reviewed_static",
+    "evidence": "全读遗留TrainingQuestionBank扩展baseBatch：全库筛选/分池shuffle/20题贪心/取消；实际同名调用静态类型为TrainingGridBank，未找到本扩展活动消费者。",
+    "remaining": "未运行当前二进制/设备性能；详见D03报告和跨域验证"
+  },
+  {
+    "path": "CuePhys/Core/Training/TrainingBankStore.swift",
+    "reviewed_sha256": "206ea1be7e38e8877b4707ba56052491b6d1f467385b48d14586f92e3ca837f0",
+    "status": "reviewed_static",
+    "evidence": "load全读，锁内完整Data读取/SHA256/JSON解码/校验，main bundle静态缓存；首载线程及资源大小待核。",
+    "remaining": "未运行当前二进制/设备性能；详见D03报告和跨域验证"
+  },
+  {
+    "path": "CuePhys/Core/Training/TrainingCheckpointStore.swift",
+    "reviewed_sha256": "64fa1deced83b4dc76e24e400b5c0c674a01b372178035d6102bf55955cbb30e",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体；持久化同步边界、全量读写与退役、题目消费幂等及页面枚举。见D03→D04/D05交叉线索。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Training/TrainingCombination.swift",
+    "reviewed_sha256": "da9a145d26e1818940f766904592fbc8ffa11e8bedf5594bca9e565bcabf5fcf",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体；持久化同步边界、全量读写与退役、题目消费幂等及页面枚举。见D03→D04/D05交叉线索。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Training/TrainingGridBank.swift",
+    "reviewed_sha256": "dc28fd8d0eb642d11666fa1be99a795bb1d3b6c85e771daea9f30d3d22551c4b",
+    "status": "reviewed_static",
+    "evidence": "已读init/draw/board/excludedRanks/runtimeAim完整体；完整payload验证+270池UInt32索引，按rank抽样仅恢复选题，runtimeAim按target缓存；冷解码、接受回调成本待测。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Training/TrainingProject.swift",
+    "reviewed_sha256": "cb4f4fd7fc34c3b4f68e62d3d0f315ab9292871ea494cea71ab6e5650c327409",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体；持久化同步边界、全量读写与退役、题目消费幂等及页面枚举。见D03→D04/D05交叉线索。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  },
+  {
+    "path": "CuePhys/Core/Training/TrainingQuestionBank.swift",
+    "reviewed_sha256": "5331de36de5c4258397388be7be28c1f5c460a1513400fc45af64e9fbc15a49f",
+    "status": "reviewed_static",
+    "evidence": "全读ID/证据验证、20槽/2000回溯预算×64重试及取消；全CuePhys搜索未见accuracyBatch调用，现行库为TrainingGridBank；不把旧算法归因活动页。",
+    "remaining": "No device/runtime sample; current performance impact and allocation cost unmeasured."
+  },
+  {
+    "path": "CuePhys/Core/Training/TrainingQuotaLedger.swift",
+    "reviewed_sha256": "89d9075163b71f28b4790299ebb0f4a89c3c1d9e4e9d96317d2fc64c60d70595",
+    "status": "reviewed_static",
+    "evidence": "已读完整可执行体；持久化同步边界、全量读写与退役、题目消费幂等及页面枚举。见D03→D04/D05交叉线索。",
+    "remaining": "当前设备耗时/内存/温升未采样；高频与生命周期由跨域消费者补验"
+  }
+]

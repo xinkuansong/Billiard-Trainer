@@ -1,0 +1,53 @@
+            // Static case only. No gesture, idle mutation or repeat replay.
+            let first48 = c.frameDelegate.completedFrameNumber
+            let oldView=view.isOpaque, oldMetal=view.metal.isOpaque
+            func sceneImage(_ v:UIView, _ name:String) {
+                let image=UIGraphicsImageRenderer(bounds:v.bounds).image { _ in
+                    images[name]=v.drawHierarchy(in:v.bounds,afterScreenUpdates:true)
+                }
+                if let data=image.pngData(){write(name+".png",data)}
+            }
+            results["opacity"]=[oldView,oldMetal]
+            sceneImage(view,"directTable")
+            view.isOpaque=true
+            view.metal.isOpaque=true
+            try await pause(360)
+            capture(model,"opaque")
+            sceneImage(view,"opaqueTable")
+            view.isOpaque=oldView
+            view.metal.isOpaque=oldMetal
+            try await pause(360)
+            capture(model,"restore")
+            results["extraDraws"]=c.frameDelegate.completedFrameNumber-first48
+            final["restore"]=settled(model)
+            // Mount an unmodified SCNView over the live table, under the unchanged SwiftUI controls.
+            // Same model, scene, camera and parent origin. E1 remains asleep and F1 has no input.
+            let ref48=SCNView(frame:view.bounds)
+            ref48.contentScaleFactor=view.contentScaleFactor
+            ref48.backgroundColor=view.backgroundColor
+            ref48.antialiasingMode = .multisampling4X
+            ref48.rendersContinuously=false
+            ref48.isPlaying=false
+            ref48.scene=model.scene
+            ref48.pointOfView=model.scene.cameraNode
+            view.addSubview(ref48)
+            ref48.setNeedsLayout()
+            ref48.layoutIfNeeded()
+            ref48.setNeedsDisplay()
+            try await pause(1350)
+            results["nativeOpacity"]=[ref48.isOpaque,ref48.layer.isOpaque]
+            results["nativeFormats"]=[ref48.colorPixelFormat.rawValue,ref48.depthPixelFormat.rawValue,ref48.stencilPixelFormat.rawValue]
+            results["nativeScale"]=ref48.contentScaleFactor
+            results["nativePose"]=ref48.pointOfView === model.scene.cameraNode
+            results["directFramesUnderReference"]=c.frameDelegate.completedFrameNumber-first48
+            sceneImage(ref48,"nativeTable")
+            capture(model,"native")
+            final["native"]=settled(model)
+            ref48.pointOfView=nil
+            ref48.scene=nil
+            ref48.removeFromSuperview()
+            try await pause(380)
+            capture(model,"return")
+            final["return"]=settled(model)
+            results["foreground"]=UIApplication.shared.applicationState == .active
+            save("done")

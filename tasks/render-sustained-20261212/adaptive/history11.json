@@ -1,0 +1,1856 @@
+{
+  "notes": [
+    "No cross-job absolute comparisons. Fractions are unitless gains; positive is faster. GPU and encode values in ms, never added together.",
+    "All repeated #0..11 forward/reverse states remain paired. W is linearly interpolated between the same-round adjacent baseline groups at the same tick. Aggregate via ratio of sums per round, then median across 12 rounds.",
+    "L comparison divides the alternative/W ratio by L/W using each arm\u2019s own adjacent anchors. Extra sensitivity bar max(original,2*median(abs(1-L/W))). Stable requires positive both orders and minimum median after deleting any entire forward/reverse round pair above this bar against both W and L. Not a confidence interval.",
+    "Ceiling exhausts 4096 masks selecting W or one alternative from current state only, no transition cost. Sum differences per round at matched ticks, divide by sum W, then maximize median. Observed arithmetic model only. M and J never ran together. L is a same-shader placebo.",
+    "Held-out score uses the best mask on the other five pairs to predict the sixth; testIncrement subtracts the analogously trained best constant. Folds reuse inputs, not independent scenes. Clairvoyant takes the faster individual tick, including noise, not deployable.",
+    "mixed sums all 48 ticks in the job, one policy per 24-tick segment. Numbers reconstructed from fixed arms, except recordedT. Unknown real user distribution, scheduling and switching costs.",
+    "boundary switch = first tick after a T switch. Mirror maps the same input in reverse, where T did not just switch. W,L,M are non-switch controls at the same ticks. W95 comes from all W frames of this 24-tick segment. Same test cutoff across arms within that segment only.",
+    "All repeated GPU times and outliers kept. Baseline drift or capture mismatch precludes claiming exact restoration. No inference to whole-scene or on-device speed."
+  ],
+  "jobs": {
+    "motion": {
+      "job": "3cbc0dbec2e24d59b303b04f14aee2ac",
+      "sha256": {
+        "orders.json": "72d87e2d9652a92a49696288f9cf7d2fbcbb05aeeaac720b8ef7b279bb66a6a6",
+        "sweep-time.json": "0209aa6ff1213445f80e889db43ab58f107e219b0248dd3c926716d82bc41593",
+        "main.swift": "d18d1d36a590b020c282f372a2c92c5cd42b68c5a8a98ea99801ed1213e3d6f1",
+        "L.metal": "e5947bae499bca6724cfff2cd12f8455d0fb4080fa28cc1b9997db29315c16a1",
+        "M.metal": "dabe3ef4850dfa26d6799146efb00623a0c5501f6b7b4dc6b418f78678c232c0",
+        "P.metal": "b8ca88426b87a045d470bac53374dea6358e6ae017af00c8aede4b4e3435d3db",
+        "Q.metal": "5770e587d59390f9ecf3c2431cfa065f64486556f4964efeb2414f402d40268d",
+        "W.metal": "e5947bae499bca6724cfff2cd12f8455d0fb4080fa28cc1b9997db29315c16a1",
+        "X.metal": "e374e11d3a822fec92454a1f8626712d619e4c9ea8eb2fefa85dea988a1f5be5"
+      },
+      "frames": 5184,
+      "drift": 0,
+      "duplicatePixels": {},
+      "segments": {
+        "low": {
+          "limit": 0.05,
+          "sensitivityBar": 0.05,
+          "sameShader": {
+            "median": 0.008772555111274116,
+            "madFromZero": 0.016665833831312538,
+            "extremes": [
+              -0.07492934819263697,
+              0.1328965963378913
+            ]
+          },
+          "gpuP95": {
+            "W": 0.7965000026160852,
+            "L": 0.7857271149987349,
+            "M": 0.7812375231878828
+          },
+          "fixed": {
+            "M": {
+              "W": {
+                "median": -0.033155045201222144,
+                "sides": [
+                  -0.026570257045933077,
+                  -0.03731634169857301
+                ],
+                "faster": 2,
+                "leavePairMin": -0.03731634169857301
+              },
+              "L": {
+                "median": -0.0462111276188063,
+                "sides": [
+                  -0.030851736986919454,
+                  -0.06387982815959659
+                ],
+                "faster": 1,
+                "leavePairMin": -0.053688047331600375
+              },
+              "stable": false
+            }
+          },
+          "ceiling": {
+            "L": {
+              "fixed": 0.008772555111274248,
+              "ceiling": 0.03487951798942354,
+              "extra": 0.026106962878149294,
+              "states": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                8,
+                9,
+                10,
+                11
+              ],
+              "testMedian": 0.03046850977625591,
+              "testIncrement": 0.021695954664981663,
+              "testFixed": 0.008772555111274248,
+              "distinctFoldChoices": 3,
+              "medianFirst6": 0.007151051247677119,
+              "clairvoyant": 0.06340563883265204
+            },
+            "M": {
+              "fixed": 0.0,
+              "ceiling": 0.010694020237891374,
+              "extra": 0.010694020237891374,
+              "states": [
+                4,
+                9,
+                11
+              ],
+              "testMedian": -0.0055211503619554785,
+              "testIncrement": -0.0055211503619554785,
+              "testFixed": 0.0,
+              "distinctFoldChoices": 5,
+              "medianFirst6": -0.01601357836942524,
+              "clairvoyant": 0.043749852925084556
+            }
+          }
+        },
+        "moving": {
+          "limit": 0.05,
+          "sensitivityBar": 0.05,
+          "sameShader": {
+            "median": 0.00389863265340179,
+            "madFromZero": 0.006755269412880127,
+            "extremes": [
+              -0.02169061244254822,
+              0.029370253208376385
+            ]
+          },
+          "gpuP95": {
+            "W": 1.3761374750174584,
+            "L": 1.3456729036988688,
+            "M": 1.2896041764179242
+          },
+          "fixed": {
+            "M": {
+              "W": {
+                "median": 0.08848780108553661,
+                "sides": [
+                  0.08755836669369887,
+                  0.09004196952683868
+                ],
+                "faster": 11,
+                "leavePairMin": 0.08730049805429435
+              },
+              "L": {
+                "median": 0.0842142229945923,
+                "sides": [
+                  0.07994720788387194,
+                  0.086806728499081
+                ],
+                "faster": 11,
+                "leavePairMin": 0.08160731448205033
+              },
+              "stable": true
+            }
+          },
+          "ceiling": {
+            "L": {
+              "fixed": 0.0038986326534017966,
+              "ceiling": 0.016957164993321054,
+              "extra": 0.013058532339919257,
+              "states": [
+                1,
+                4,
+                5,
+                6,
+                10,
+                11
+              ],
+              "testMedian": 0.004489210935419992,
+              "testIncrement": 0.0005905782820181953,
+              "testFixed": 0.0038986326534017966,
+              "distinctFoldChoices": 3,
+              "medianFirst6": 0.005290158544489709,
+              "clairvoyant": 0.03668117535531905
+            },
+            "M": {
+              "fixed": 0.08848780108553664,
+              "ceiling": 0.08848780108553664,
+              "extra": 0.0,
+              "states": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "testMedian": 0.08848780108553664,
+              "testIncrement": 0.0,
+              "testFixed": 0.08848780108553664,
+              "distinctFoldChoices": 1,
+              "medianFirst6": 0.036179432804385764,
+              "clairvoyant": 0.10683968296593817
+            }
+          }
+        }
+      },
+      "mixed": {
+        "arm": "M",
+        "first": "low",
+        "second": "moving",
+        "L": {
+          "median": 0.007455475797446209,
+          "madFromZero": 0.011884291473923392,
+          "extremes": [
+            -0.03898219387234847,
+            0.04740707818121226
+          ]
+        },
+        "sensitivityBar": 0.05,
+        "firstOnly": {
+          "W": {
+            "median": -0.011208522421801259,
+            "sides": [
+              -0.009041183237044503,
+              -0.012603063529763259
+            ],
+            "faster": 2,
+            "leavePairMin": -0.012603063529763259
+          },
+          "L": {
+            "median": -0.01754427079779164,
+            "sides": [
+              -0.016760442676891696,
+              -0.018163519621233415
+            ],
+            "faster": 1,
+            "leavePairMin": -0.019504948014776202
+          },
+          "stable": false
+        },
+        "secondOnly": {
+          "W": {
+            "median": 0.05836783743580465,
+            "sides": [
+              0.05767521189310143,
+              0.05954262990157633
+            ],
+            "faster": 11,
+            "leavePairMin": 0.05759554837126524
+          },
+          "L": {
+            "median": 0.048990221986489946,
+            "sides": [
+              0.050043134099602926,
+              0.04609349224179343
+            ],
+            "faster": 11,
+            "leavePairMin": 0.04324575011548465
+          },
+          "stable": false
+        },
+        "always": {
+          "W": {
+            "median": 0.04554359412943837,
+            "sides": [
+              0.04561920367681965,
+              0.04525946378575807
+            ],
+            "faster": 11,
+            "leavePairMin": 0.043006701014917326
+          },
+          "L": {
+            "median": 0.03730375864477464,
+            "sides": [
+              0.039839719571218346,
+              0.03637010226147519
+            ],
+            "faster": 11,
+            "leavePairMin": 0.03440361770621503
+          },
+          "stable": false
+        }
+      }
+    },
+    "cross": {
+      "job": "562a78c8d5864af0bc18244b2c3dbdbf",
+      "sha256": {
+        "orders.json": "cb73553bb7a9b21cf198da8a75fe549f1fe48178fdb222f6e19b46c2ad813f03",
+        "sweep-time.json": "bc2ab1dc3292f99c1b1bcc53d8290dc27bc9dea468b72fc4e785cd874b06f9c4",
+        "main.swift": "af2cea0fae49db7c3eb71bb2ffc6f092801353ea1fcbb02e45a4757d38634a28",
+        "C.metal": "27fddf7e14acaeeaed105779646bc5dc30bab92b2e2060c42a12aa8e7b454144",
+        "L.metal": "e5947bae499bca6724cfff2cd12f8455d0fb4080fa28cc1b9997db29315c16a1",
+        "M.metal": "dabe3ef4850dfa26d6799146efb00623a0c5501f6b7b4dc6b418f78678c232c0",
+        "P.metal": "b8ca88426b87a045d470bac53374dea6358e6ae017af00c8aede4b4e3435d3db",
+        "W.metal": "e5947bae499bca6724cfff2cd12f8455d0fb4080fa28cc1b9997db29315c16a1"
+      },
+      "frames": 4608,
+      "drift": 48,
+      "duplicatePixels": {
+        "12": 3
+      },
+      "segments": {
+        "low16": {
+          "limit": 0.05,
+          "sensitivityBar": 0.05,
+          "sameShader": {
+            "median": -0.010977147728276182,
+            "madFromZero": 0.023064370151985536,
+            "extremes": [
+              -0.060453578433808275,
+              0.1042799341422661
+            ]
+          },
+          "gpuP95": {
+            "W": 0.9864187391940504,
+            "L": 0.9825499873841179,
+            "M": 0.9677666763309387
+          },
+          "fixed": {
+            "M": {
+              "W": {
+                "median": 0.05520275853581086,
+                "sides": [
+                  0.05520275853581086,
+                  0.04657050156006842
+                ],
+                "faster": 11,
+                "leavePairMin": 0.04522420057207205
+              },
+              "L": {
+                "median": 0.05546179999637246,
+                "sides": [
+                  0.05546179999637246,
+                  0.05622823681556638
+                ],
+                "faster": 12,
+                "leavePairMin": 0.052725754666825164
+              },
+              "stable": false
+            }
+          },
+          "ceiling": {
+            "L": {
+              "fixed": 0.0,
+              "ceiling": 0.017708868712097918,
+              "extra": 0.017708868712097918,
+              "states": [
+                0,
+                1,
+                4,
+                5,
+                10,
+                11
+              ],
+              "testMedian": 0.004890473346166232,
+              "testIncrement": 0.004890473346166232,
+              "testFixed": 0.0,
+              "distinctFoldChoices": 6,
+              "medianFirst6": 0.007390514748048409,
+              "clairvoyant": 0.04633863910002628
+            },
+            "M": {
+              "fixed": 0.055202758535810886,
+              "ceiling": 0.055202758535810886,
+              "extra": 0.0,
+              "states": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "testMedian": 0.03410187169401731,
+              "testIncrement": -0.02110088684179358,
+              "testFixed": 0.055202758535810886,
+              "distinctFoldChoices": 4,
+              "medianFirst6": 0.03177318748879433,
+              "clairvoyant": 0.08857882697196331
+            }
+          }
+        },
+        "normal5": {
+          "limit": 0.05,
+          "sensitivityBar": 0.05772292798000178,
+          "sameShader": {
+            "median": -0.014069797372038395,
+            "madFromZero": 0.02886146399000089,
+            "extremes": [
+              -0.07547834522564911,
+              0.13433579027184173
+            ]
+          },
+          "gpuP95": {
+            "W": 1.0094541648868474,
+            "L": 1.0358854022342712,
+            "M": 0.9774979087524116
+          },
+          "fixed": {
+            "M": {
+              "W": {
+                "median": 0.014825774223297672,
+                "sides": [
+                  0.026299121548966076,
+                  0.00617689952728151
+                ],
+                "faster": 8,
+                "leavePairMin": 0.00617689952728151
+              },
+              "L": {
+                "median": 0.025216452973780112,
+                "sides": [
+                  0.006230954543982814,
+                  0.025216452973780112
+                ],
+                "faster": 7,
+                "leavePairMin": 0.008618830688895296
+              },
+              "stable": false
+            }
+          },
+          "ceiling": {
+            "L": {
+              "fixed": 0.0,
+              "ceiling": 0.01783829775385637,
+              "extra": 0.01783829775385637,
+              "states": [
+                0,
+                5,
+                7,
+                8,
+                9
+              ],
+              "testMedian": -0.014727100209751206,
+              "testIncrement": -0.014727100209751206,
+              "testFixed": 0.0,
+              "distinctFoldChoices": 6,
+              "medianFirst6": -0.006240454882629363,
+              "clairvoyant": 0.05253844082362712
+            },
+            "M": {
+              "fixed": 0.01482577422329761,
+              "ceiling": 0.028300169014021707,
+              "extra": 0.013474394790724098,
+              "states": [
+                0,
+                1,
+                5,
+                7,
+                8,
+                9
+              ],
+              "testMedian": 0.007464473253345157,
+              "testIncrement": -0.007361300969952453,
+              "testFixed": 0.01482577422329761,
+              "distinctFoldChoices": 5,
+              "medianFirst6": -0.0012364408669226414,
+              "clairvoyant": 0.06050980136100714
+            }
+          }
+        }
+      },
+      "mixed": {
+        "arm": "M",
+        "first": "low16",
+        "second": "normal5",
+        "L": {
+          "median": -0.01507003698955145,
+          "madFromZero": 0.022359677235517794,
+          "extremes": [
+            -0.06619155472606408,
+            0.11949199631829754
+          ]
+        },
+        "sensitivityBar": 0.05,
+        "firstOnly": {
+          "W": {
+            "median": 0.027344849845639452,
+            "sides": [
+              0.027344849845639452,
+              0.023037731451352794
+            ],
+            "faster": 11,
+            "leavePairMin": 0.022412744225410064
+          },
+          "L": {
+            "median": 0.031181762160250925,
+            "sides": [
+              0.028949708920876727,
+              0.03459216678405136
+            ],
+            "faster": 10,
+            "leavePairMin": 0.029961136034799385
+          },
+          "stable": false
+        },
+        "secondOnly": {
+          "W": {
+            "median": 0.0074916880968808885,
+            "sides": [
+              0.01327151208477928,
+              0.0031202742624461544
+            ],
+            "faster": 8,
+            "leavePairMin": 0.0031202742624461544
+          },
+          "L": {
+            "median": 0.013233597376914097,
+            "sides": [
+              0.00929129841962928,
+              0.016830700958317235
+            ],
+            "faster": 9,
+            "leavePairMin": 0.011444523911425752
+          },
+          "stable": false
+        },
+        "always": {
+          "W": {
+            "median": 0.035569198072366415,
+            "sides": [
+              0.040616361930418676,
+              0.02875806345172477
+            ],
+            "faster": 11,
+            "leavePairMin": 0.02875806345172477
+          },
+          "L": {
+            "median": 0.03735757002253731,
+            "sides": [
+              0.030687633332163122,
+              0.03735757002253731
+            ],
+            "faster": 10,
+            "leavePairMin": 0.03208947922605565
+          },
+          "stable": false
+        }
+      }
+    },
+    "holdout": {
+      "job": "2a2bfb3ae18a40f1b8fdd532852c4283",
+      "sha256": {
+        "orders.json": "404db6a97f09ac2f6a3f407d7515f85178c40f12360ce536837b786c2da56f58",
+        "sweep-time.json": "c0ec0c4d7e95d168d735387540f78cd6b47b25353abafba027cf2b8c104376c6",
+        "main.swift": "04abd1f64edb429fd60666543eb0194d799212c7a7e0d1c552cc8465258499d8",
+        "L.metal": "e5947bae499bca6724cfff2cd12f8455d0fb4080fa28cc1b9997db29315c16a1",
+        "M.metal": "dabe3ef4850dfa26d6799146efb00623a0c5501f6b7b4dc6b418f78678c232c0",
+        "T.metal": "e5947bae499bca6724cfff2cd12f8455d0fb4080fa28cc1b9997db29315c16a1",
+        "W.metal": "e5947bae499bca6724cfff2cd12f8455d0fb4080fa28cc1b9997db29315c16a1"
+      },
+      "frames": 4032,
+      "drift": 0,
+      "duplicatePixels": {},
+      "segments": {
+        "near": {
+          "limit": 0.05,
+          "sensitivityBar": 0.05,
+          "sameShader": {
+            "median": 0.004236530887106904,
+            "madFromZero": 0.009124607172826205,
+            "extremes": [
+              -0.04258799752273057,
+              0.05955241485906315
+            ]
+          },
+          "gpuP95": {
+            "W": 0.9108083031605929,
+            "L": 0.8988666755612938,
+            "M": 0.8324770722538232,
+            "T": 0.8706583583261813
+          },
+          "fixed": {
+            "M": {
+              "W": {
+                "median": 0.09611480173338494,
+                "sides": [
+                  0.09565634532523193,
+                  0.09611480173338494
+                ],
+                "faster": 12,
+                "leavePairMin": 0.09475248136684955
+              },
+              "L": {
+                "median": 0.09216667796287137,
+                "sides": [
+                  0.09216667796287137,
+                  0.08760108074805456
+                ],
+                "faster": 12,
+                "leavePairMin": 0.08641306297253887
+              },
+              "stable": true
+            },
+            "T": {
+              "W": {
+                "median": 0.09459843276836344,
+                "sides": [
+                  0.09334503415763917,
+                  0.09601616707246852
+                ],
+                "faster": 12,
+                "leavePairMin": 0.09277854149910714
+              },
+              "L": {
+                "median": 0.0875587765839404,
+                "sides": [
+                  0.0875587765839404,
+                  0.07951839769966712
+                ],
+                "faster": 12,
+                "leavePairMin": 0.08605223357509706
+              },
+              "stable": true
+            }
+          },
+          "ceiling": {
+            "L": {
+              "fixed": 0.004236530887106923,
+              "ceiling": 0.009041389702602829,
+              "extra": 0.004804858815495906,
+              "states": [
+                0,
+                1,
+                3,
+                6,
+                7,
+                8,
+                11
+              ],
+              "testMedian": 0.0017761343598380233,
+              "testIncrement": -0.0024603965272688997,
+              "testFixed": 0.004236530887106923,
+              "distinctFoldChoices": 5,
+              "medianFirst6": 0.0007066167679194112,
+              "clairvoyant": 0.02315668750118323
+            },
+            "M": {
+              "fixed": 0.0961148017333849,
+              "ceiling": 0.0961148017333849,
+              "extra": 0.0,
+              "states": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "testMedian": 0.0961148017333849,
+              "testIncrement": 0.0,
+              "testFixed": 0.0961148017333849,
+              "distinctFoldChoices": 1,
+              "medianFirst6": 0.03824195279586182,
+              "clairvoyant": 0.10119316365818667
+            }
+          }
+        },
+        "far": {
+          "limit": 0.05,
+          "sensitivityBar": 0.05,
+          "sameShader": {
+            "median": 0.01364362520212209,
+            "madFromZero": 0.014692434879489735,
+            "extremes": [
+              -0.09558548676660772,
+              0.12301190079807689
+            ]
+          },
+          "gpuP95": {
+            "W": 0.6217916699824857,
+            "L": 0.5813125026179478,
+            "M": 0.6308458308922127,
+            "T": 0.5903541547013447
+          },
+          "fixed": {
+            "M": {
+              "W": {
+                "median": -0.06775064620168791,
+                "sides": [
+                  -0.06297499462518341,
+                  -0.08116113189224727
+                ],
+                "faster": 1,
+                "leavePairMin": -0.072556640405256
+              },
+              "L": {
+                "median": -0.08356381916053213,
+                "sides": [
+                  -0.0812316688913417,
+                  -0.08577918644010463
+                ],
+                "faster": 0,
+                "leavePairMin": -0.08770779890185054
+              },
+              "stable": false
+            },
+            "T": {
+              "W": {
+                "median": -3.8748656359499645e-05,
+                "sides": [
+                  0.0028423479125126994,
+                  -0.00848270858407485
+                ],
+                "faster": 6,
+                "leavePairMin": -0.0009635780742607847
+              },
+              "L": {
+                "median": -0.006882794059305142,
+                "sides": [
+                  -0.009819657168701368,
+                  -0.002723775840934417
+                ],
+                "faster": 4,
+                "leavePairMin": -0.00864466544788356
+              },
+              "stable": false
+            }
+          },
+          "ceiling": {
+            "L": {
+              "fixed": 0.01364362520212217,
+              "ceiling": 0.020142114667230468,
+              "extra": 0.006498489465108299,
+              "states": [
+                1,
+                2,
+                4,
+                5,
+                7,
+                8
+              ],
+              "testMedian": 0.01087206998118649,
+              "testIncrement": -0.0027715552209356797,
+              "testFixed": 0.01364362520212217,
+              "distinctFoldChoices": 5,
+              "medianFirst6": 0.011556488380196003,
+              "clairvoyant": 0.035596461784944244
+            },
+            "M": {
+              "fixed": 0.0,
+              "ceiling": 0.0,
+              "extra": 0.0,
+              "states": [],
+              "testMedian": 0.0,
+              "testIncrement": 0.0,
+              "testFixed": 0.0,
+              "distinctFoldChoices": 1,
+              "medianFirst6": -0.037785392592702347,
+              "clairvoyant": 0.014476541046174057
+            }
+          }
+        }
+      },
+      "mixed": {
+        "arm": "M",
+        "first": "near",
+        "second": "far",
+        "L": {
+          "median": 0.0087704238149382,
+          "madFromZero": 0.009591716411229467,
+          "extremes": [
+            -0.06330251030688783,
+            0.08549628553547928
+          ]
+        },
+        "sensitivityBar": 0.05,
+        "firstOnly": {
+          "W": {
+            "median": 0.057865787242038,
+            "sides": [
+              0.05756413472566729,
+              0.057865787242038
+            ],
+            "faster": 12,
+            "leavePairMin": 0.05729565622235805
+          },
+          "L": {
+            "median": 0.04950754145092018,
+            "sides": [
+              0.04934362241870549,
+              0.05466801607545041
+            ],
+            "faster": 11,
+            "leavePairMin": 0.04934362241870549
+          },
+          "stable": false
+        },
+        "secondOnly": {
+          "W": {
+            "median": -0.027207600674122645,
+            "sides": [
+              -0.02560492897736255,
+              -0.03210800901567501
+            ],
+            "faster": 1,
+            "leavePairMin": -0.028648895894887838
+          },
+          "L": {
+            "median": -0.03611283280364541,
+            "sides": [
+              -0.036029162622578825,
+              -0.03869199624664743
+            ],
+            "faster": 1,
+            "leavePairMin": -0.03850519706323563
+          },
+          "stable": false
+        },
+        "always": {
+          "W": {
+            "median": 0.029099409583110525,
+            "sides": [
+              0.029983192833285266,
+              0.025491580566984084
+            ],
+            "faster": 12,
+            "leavePairMin": 0.02744968681116139
+          },
+          "L": {
+            "median": 0.02267190334296032,
+            "sides": [
+              0.02267190334296032,
+              0.01770728875315042
+            ],
+            "faster": 11,
+            "leavePairMin": 0.0211814539617729
+          },
+          "stable": false
+        },
+        "recordedT": {
+          "W": {
+            "median": 0.056595647867952126,
+            "sides": [
+              0.058285966203603656,
+              0.05475055398310602
+            ],
+            "faster": 11,
+            "leavePairMin": 0.05623826166462842
+          },
+          "L": {
+            "median": 0.050593306943851446,
+            "sides": [
+              0.05057338368500697,
+              0.053424769338001665
+            ],
+            "faster": 11,
+            "leavePairMin": 0.05034413246620473
+          },
+          "stable": true
+        }
+      }
+    },
+    "boundary": {
+      "job": "a54be5f281b74a75a0301201f0073fc0",
+      "sha256": {
+        "orders.json": "404db6a97f09ac2f6a3f407d7515f85178c40f12360ce536837b786c2da56f58",
+        "sweep-time.json": "243c557dcdd37196d75cfb2237889dae0a449fb244c12be5081ba07ee8a3424d",
+        "main.swift": "51334e9a7c0bfc438bf6ac79e3a0d5246208d6875409fd4a62310d7c9567cca8",
+        "L.metal": "e5947bae499bca6724cfff2cd12f8455d0fb4080fa28cc1b9997db29315c16a1",
+        "M.metal": "dabe3ef4850dfa26d6799146efb00623a0c5501f6b7b4dc6b418f78678c232c0",
+        "T.metal": "e5947bae499bca6724cfff2cd12f8455d0fb4080fa28cc1b9997db29315c16a1",
+        "W.metal": "e5947bae499bca6724cfff2cd12f8455d0fb4080fa28cc1b9997db29315c16a1"
+      },
+      "frames": 4032,
+      "drift": 0,
+      "duplicatePixels": {},
+      "segments": {
+        "open": {
+          "limit": 0.05,
+          "sensitivityBar": 0.11073093005141887,
+          "sameShader": {
+            "median": 0.023312336675281764,
+            "madFromZero": 0.05536546502570944,
+            "extremes": [
+              -0.6012154180771323,
+              0.07063964768737852
+            ]
+          },
+          "gpuP95": {
+            "W": 0.9581521007930862,
+            "L": 1.1627270694589242,
+            "M": 1.0062312590889628,
+            "T": 0.9841145743848755
+          },
+          "fixed": {
+            "M": {
+              "W": {
+                "median": 0.06689809262158941,
+                "sides": [
+                  0.05866913049181349,
+                  0.06689809262158941
+                ],
+                "faster": 10,
+                "leavePairMin": 0.05764735296424167
+              },
+              "L": {
+                "median": 0.05746985645686076,
+                "sides": [
+                  0.0656434964226777,
+                  0.04368300624305327
+                ],
+                "faster": 10,
+                "leavePairMin": 0.049642977702025415
+              },
+              "stable": false
+            },
+            "T": {
+              "W": {
+                "median": 0.04388739797753127,
+                "sides": [
+                  0.01368426668641115,
+                  0.049368474799925954
+                ],
+                "faster": 8,
+                "leavePairMin": 0.03344960151814458
+              },
+              "L": {
+                "median": 0.0416782788188339,
+                "sides": [
+                  0.037266926097283104,
+                  0.046351705614445016
+                ],
+                "faster": 9,
+                "leavePairMin": 0.031773194292323725
+              },
+              "stable": false
+            }
+          },
+          "ceiling": {
+            "L": {
+              "fixed": 0.02331233667528179,
+              "ceiling": 0.03621810992895691,
+              "extra": 0.012905773253675121,
+              "states": [
+                1,
+                2,
+                3,
+                5,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "testMedian": 0.010593454228205497,
+              "testIncrement": 0.010593454228205497,
+              "testFixed": 0.0,
+              "distinctFoldChoices": 5,
+              "medianFirst6": 0.0018379843703540673,
+              "clairvoyant": 0.051999732841847876
+            },
+            "M": {
+              "fixed": 0.06689809262158936,
+              "ceiling": 0.07087126347492584,
+              "extra": 0.003973170853336483,
+              "states": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                10,
+                11
+              ],
+              "testMedian": 0.06457180668132934,
+              "testIncrement": -0.00232628594026002,
+              "testFixed": 0.06689809262158936,
+              "distinctFoldChoices": 4,
+              "medianFirst6": 0.04589197795302839,
+              "clairvoyant": 0.07968938520069557
+            }
+          },
+          "arrival": {
+            "W": {
+              "switch": {
+                "n": 96,
+                "overW95": 3,
+                "ms": [
+                  0.5935416265856475,
+                  0.8974062366178259,
+                  1.50058331200853
+                ],
+                "encodeMs": [
+                  0.020541687263175845,
+                  0.13094792666379362
+                ]
+              },
+              "mirror": {
+                "n": 96,
+                "overW95": 4,
+                "ms": [
+                  0.5922499985899776,
+                  0.9466145857004449,
+                  1.2706666602753103
+                ],
+                "encodeMs": [
+                  0.0222083181142807,
+                  0.09269789734389633
+                ]
+              },
+              "rest": {
+                "n": 960,
+                "overW95": 51,
+                "ms": [
+                  0.6389791669789702,
+                  0.9632812783820554,
+                  1.846041646786034
+                ],
+                "encodeMs": [
+                  0.023229164071381092,
+                  0.09339165117125957
+                ]
+              },
+              "switchToMirror": 0.9990729344830565,
+              "overall": {
+                "n": 1152,
+                "overW95": 58,
+                "ms": [
+                  0.6278125219978392,
+                  0.9581521007930862,
+                  1.846041646786034
+                ]
+              }
+            },
+            "L": {
+              "switch": {
+                "n": 24,
+                "overW95": 3,
+                "ms": [
+                  0.60702083283104,
+                  0.9935374750057235,
+                  1.0471666464582086
+                ],
+                "encodeMs": [
+                  0.028020847821608186,
+                  0.09554169082548465
+                ]
+              },
+              "mirror": {
+                "n": 24,
+                "overW95": 5,
+                "ms": [
+                  0.5967500037513673,
+                  1.0222333337878808,
+                  1.406583352945745
+                ],
+                "encodeMs": [
+                  0.028104172088205814,
+                  0.07450623961631209
+                ]
+              },
+              "rest": {
+                "n": 240,
+                "overW95": 38,
+                "ms": [
+                  0.6503333279397339,
+                  1.1756166990380732,
+                  1.7328750109300017
+                ],
+                "encodeMs": [
+                  0.02495833905413747,
+                  0.1036291680065915
+                ]
+              },
+              "switchToMirror": 1.0034171837806967,
+              "overall": {
+                "n": 288,
+                "overW95": 46,
+                "ms": [
+                  0.6434166280087084,
+                  1.1627270694589242,
+                  1.7328750109300017
+                ]
+              }
+            },
+            "M": {
+              "switch": {
+                "n": 24,
+                "overW95": 1,
+                "ms": [
+                  0.5560416611842811,
+                  0.8602937596151603,
+                  1.7628750065341592
+                ],
+                "encodeMs": [
+                  0.026333349524065852,
+                  0.1029250066494569
+                ]
+              },
+              "mirror": {
+                "n": 24,
+                "overW95": 1,
+                "ms": [
+                  0.567895796848461,
+                  0.8749937376705926,
+                  0.9737500222399831
+                ],
+                "encodeMs": [
+                  0.01902083749882877,
+                  0.06408957706298676
+                ]
+              },
+              "rest": {
+                "n": 240,
+                "overW95": 20,
+                "ms": [
+                  0.6162499776110053,
+                  1.017889578361064,
+                  1.6009999671950936
+                ],
+                "encodeMs": [
+                  0.02708335523493588,
+                  0.10284374002367258
+                ]
+              },
+              "switchToMirror": 0.9970900889741006,
+              "overall": {
+                "n": 288,
+                "overW95": 22,
+                "ms": [
+                  0.601583335082978,
+                  1.0062312590889628,
+                  1.7628750065341592
+                ]
+              }
+            },
+            "T": {
+              "switch": {
+                "n": 24,
+                "overW95": 2,
+                "ms": [
+                  0.5743541405536234,
+                  0.9744562878040596,
+                  1.0177500080317259
+                ],
+                "encodeMs": [
+                  0.018000020645558834,
+                  0.05993542145006356
+                ]
+              },
+              "mirror": {
+                "n": 24,
+                "overW95": 2,
+                "ms": [
+                  0.5678750167135149,
+                  0.9745624673087149,
+                  1.1912083718925714
+                ],
+                "encodeMs": [
+                  0.017624988686293364,
+                  0.05216667486820369
+                ]
+              },
+              "rest": {
+                "n": 240,
+                "overW95": 14,
+                "ms": [
+                  0.6206041725818068,
+                  0.9862375067314132,
+                  1.1927083251066506
+                ],
+                "encodeMs": [
+                  0.01979165244847536,
+                  0.0778020737925544
+                ]
+              },
+              "switchToMirror": 1.0000761644233243,
+              "overall": {
+                "n": 288,
+                "overW95": 18,
+                "ms": [
+                  0.613499985774979,
+                  0.9841145743848755,
+                  1.1927083251066506
+                ]
+              }
+            }
+          }
+        },
+        "tight": {
+          "limit": 0.06580758361473249,
+          "sensitivityBar": 0.08324956310121268,
+          "sameShader": {
+            "median": -0.0011782104484039935,
+            "madFromZero": 0.04162478155060634,
+            "extremes": [
+              -0.600428984013955,
+              0.08650710441739995
+            ]
+          },
+          "gpuP95": {
+            "W": 0.959250019514002,
+            "L": 1.148733333684504,
+            "M": 1.096060435520485,
+            "T": 1.0222374839941037
+          },
+          "fixed": {
+            "M": {
+              "W": {
+                "median": -0.021470752904055534,
+                "sides": [
+                  -0.010399243541349745,
+                  -0.021983546763345796
+                ],
+                "faster": 5,
+                "leavePairMin": -0.027801767095102847
+              },
+              "L": {
+                "median": -0.01763309654062395,
+                "sides": [
+                  0.00719740943760383,
+                  -0.021322005246577347
+                ],
+                "faster": 5,
+                "leavePairMin": -0.02588050389789076
+              },
+              "stable": false
+            },
+            "T": {
+              "W": {
+                "median": 0.015866895628598887,
+                "sides": [
+                  0.03451771089883454,
+                  0.00254095478283356
+                ],
+                "faster": 7,
+                "leavePairMin": 0.00254095478283356
+              },
+              "L": {
+                "median": 0.02697034565689066,
+                "sides": [
+                  0.04479163880493381,
+                  0.01981993254598058
+                ],
+                "faster": 8,
+                "leavePairMin": 0.01981993254598058
+              },
+              "stable": false
+            }
+          },
+          "ceiling": {
+            "L": {
+              "fixed": 0.0,
+              "ceiling": 0.019230017358172584,
+              "extra": 0.019230017358172584,
+              "states": [
+                0,
+                1,
+                3,
+                4,
+                6,
+                8,
+                9,
+                10
+              ],
+              "testMedian": -0.0023316321592414917,
+              "testIncrement": -0.0023316321592414917,
+              "testFixed": 0.0,
+              "distinctFoldChoices": 5,
+              "medianFirst6": -0.0013440447260486565,
+              "clairvoyant": 0.04013342190135185
+            },
+            "M": {
+              "fixed": 0.0,
+              "ceiling": 0.01312918479008145,
+              "extra": 0.01312918479008145,
+              "states": [
+                1,
+                3,
+                4,
+                5,
+                9,
+                10
+              ],
+              "testMedian": 0.00022726183993776938,
+              "testIncrement": 0.00022726183993776938,
+              "testFixed": 0.0,
+              "distinctFoldChoices": 5,
+              "medianFirst6": 0.0009220085396590796,
+              "clairvoyant": 0.037474338226067654
+            }
+          },
+          "arrival": {
+            "W": {
+              "switch": {
+                "n": 96,
+                "overW95": 4,
+                "ms": [
+                  0.6230416474863887,
+                  0.9403125004610047,
+                  1.6117499908432364
+                ],
+                "encodeMs": [
+                  0.028750015189871192,
+                  0.10154166375286877
+                ]
+              },
+              "mirror": {
+                "n": 96,
+                "overW95": 4,
+                "ms": [
+                  0.6258958310354501,
+                  0.9339375101262704,
+                  1.1531250202096999
+                ],
+                "encodeMs": [
+                  0.027645815862342715,
+                  0.1513750321464613
+                ]
+              },
+              "rest": {
+                "n": 960,
+                "overW95": 50,
+                "ms": [
+                  0.6529374804813415,
+                  0.985343768843449,
+                  1.9472083658911288
+                ],
+                "encodeMs": [
+                  0.023916654754430056,
+                  0.09747706062626092
+                ]
+              },
+              "switchToMirror": 0.9991843395389688,
+              "overall": {
+                "n": 1152,
+                "overW95": 58,
+                "ms": [
+                  0.645729131065309,
+                  0.959250019514002,
+                  1.9472083658911288
+                ]
+              }
+            },
+            "L": {
+              "switch": {
+                "n": 24,
+                "overW95": 3,
+                "ms": [
+                  0.6046874914318323,
+                  1.1557749938219781,
+                  1.9379999721422791
+                ],
+                "encodeMs": [
+                  0.01716666156426072,
+                  0.07807498914189634
+                ]
+              },
+              "mirror": {
+                "n": 24,
+                "overW95": 4,
+                "ms": [
+                  0.6496666464954615,
+                  1.0924458387307823,
+                  1.376916654407978
+                ],
+                "encodeMs": [
+                  0.02168750506825745,
+                  0.08736045274417847
+                ]
+              },
+              "rest": {
+                "n": 240,
+                "overW95": 38,
+                "ms": [
+                  0.6713541515637189,
+                  1.1476333485916257,
+                  1.9367500208318233
+                ],
+                "encodeMs": [
+                  0.019520841306075454,
+                  0.0879333325428888
+                ]
+              },
+              "switchToMirror": 0.9469861630675372,
+              "overall": {
+                "n": 288,
+                "overW95": 45,
+                "ms": [
+                  0.6610833515878767,
+                  1.148733333684504,
+                  1.9379999721422791
+                ]
+              }
+            },
+            "M": {
+              "switch": {
+                "n": 24,
+                "overW95": 2,
+                "ms": [
+                  0.6576250016223639,
+                  1.0384041554061694,
+                  1.0998333455063403
+                ],
+                "encodeMs": [
+                  0.018791673937812448,
+                  0.11424164404161265
+                ]
+              },
+              "mirror": {
+                "n": 24,
+                "overW95": 3,
+                "ms": [
+                  0.6107916706241667,
+                  1.038610382238403,
+                  1.0413749841973186
+                ],
+                "encodeMs": [
+                  0.022312509827315807,
+                  0.07376246212515979
+                ]
+              },
+              "rest": {
+                "n": 240,
+                "overW95": 28,
+                "ms": [
+                  0.6680208316538483,
+                  1.1004604020854456,
+                  1.547750027384609
+                ],
+                "encodeMs": [
+                  0.020312494598329067,
+                  0.10075414029415691
+                ]
+              },
+              "switchToMirror": 1.0170415090866158,
+              "overall": {
+                "n": 288,
+                "overW95": 33,
+                "ms": [
+                  0.6631875003222376,
+                  1.096060435520485,
+                  1.547750027384609
+                ]
+              }
+            },
+            "T": {
+              "switch": {
+                "n": 24,
+                "overW95": 1,
+                "ms": [
+                  0.6061874737497419,
+                  0.9123979456489901,
+                  1.440583379007876
+                ],
+                "encodeMs": [
+                  0.025124987587332726,
+                  0.054983361042104655
+                ]
+              },
+              "mirror": {
+                "n": 24,
+                "overW95": 3,
+                "ms": [
+                  0.5978541739750654,
+                  1.043033302994445,
+                  1.078625035006553
+                ],
+                "encodeMs": [
+                  0.02924998989328742,
+                  0.1015416492009535
+                ]
+              },
+              "rest": {
+                "n": 240,
+                "overW95": 17,
+                "ms": [
+                  0.6434791430365294,
+                  1.0187874577241018,
+                  1.2347499723546207
+                ],
+                "encodeMs": [
+                  0.018979160813614726,
+                  0.09012082882691172
+                ]
+              },
+              "switchToMirror": 1.0009832517347288,
+              "overall": {
+                "n": 288,
+                "overW95": 21,
+                "ms": [
+                  0.6328125309664756,
+                  1.0222374839941037,
+                  1.440583379007876
+                ]
+              }
+            }
+          }
+        }
+      },
+      "mixed": {
+        "arm": "M",
+        "first": "open",
+        "second": "tight",
+        "L": {
+          "median": 0.010987112389545028,
+          "madFromZero": 0.04431705140971326,
+          "extremes": [
+            -0.6008058207111406,
+            0.07882066164384405
+          ]
+        },
+        "sensitivityBar": 0.08863410281942652,
+        "firstOnly": {
+          "W": {
+            "median": 0.03205503809463095,
+            "sides": [
+              0.029013842225721564,
+              0.03205503809463095
+            ],
+            "faster": 10,
+            "leavePairMin": 0.027814115078427792
+          },
+          "L": {
+            "median": 0.030122541994072827,
+            "sides": [
+              0.030122541994072827,
+              0.02894686501787197
+            ],
+            "faster": 8,
+            "leavePairMin": 0.012332589479087164
+          },
+          "stable": false
+        },
+        "secondOnly": {
+          "W": {
+            "median": -0.010825307749674606,
+            "sides": [
+              -0.005201295526576555,
+              -0.011067531679052833
+            ],
+            "faster": 5,
+            "leavePairMin": -0.013956031434743554
+          },
+          "L": {
+            "median": -0.0027043314653212858,
+            "sides": [
+              -0.0021526842813591185,
+              -0.0030625896216346926
+            ],
+            "faster": 6,
+            "leavePairMin": -0.021492128331127902
+          },
+          "stable": false
+        },
+        "always": {
+          "W": {
+            "median": 0.027447253468564192,
+            "sides": [
+              0.02780452670456024,
+              0.027190137537922043
+            ],
+            "faster": 10,
+            "leavePairMin": 0.02511470235690727
+          },
+          "L": {
+            "median": 0.022417655747244247,
+            "sides": [
+              0.03876581617561564,
+              0.003425353619648297
+            ],
+            "faster": 8,
+            "leavePairMin": 0.012970362425672843
+          },
+          "stable": false
+        },
+        "recordedT": {
+          "W": {
+            "median": 0.036511098681343945,
+            "sides": [
+              0.0110195160372763,
+              0.036511098681343945
+            ],
+            "faster": 8,
+            "leavePairMin": 0.024202463498645854
+          },
+          "L": {
+            "median": 0.043137364547992496,
+            "sides": [
+              0.0465106514743327,
+              0.020569026433002624
+            ],
+            "faster": 7,
+            "leavePairMin": 0.020569026433002624
+          },
+          "stable": false
+        }
+      }
+    },
+    "incidence": {
+      "job": "a358bed46d1b4dd79bb27b7d8811ecc4",
+      "sha256": {
+        "orders.json": "86172390b708434ca9350efb898f6c1ce1eb6f4b6aeb82d4737b130665776448",
+        "sweep-time.json": "f29f0fca1f629ddf90f121ec0aaadaa7138a29701636bf92d253fde44086f65f",
+        "main.swift": "3a9581446b528590e677f281113ade2f2d00d0d64dee9c67202203b23619d853",
+        "J.metal": "dd66f8447f53b64229accbdb131ab1a288369737a12467aaa2157c8b6e32d3a8",
+        "L.metal": "e5947bae499bca6724cfff2cd12f8455d0fb4080fa28cc1b9997db29315c16a1",
+        "U.metal": "534dced42fcd8fa0b90f5277886f18b518a0b5dafda89a5a79d5dbc529727b42",
+        "W.metal": "e5947bae499bca6724cfff2cd12f8455d0fb4080fa28cc1b9997db29315c16a1"
+      },
+      "frames": 4032,
+      "drift": 0,
+      "duplicatePixels": {
+        "0": 7
+      },
+      "segments": {
+        "open": {
+          "limit": 0.06781096683142018,
+          "sensitivityBar": 0.12858815606280394,
+          "sameShader": {
+            "median": -0.05588633347971572,
+            "madFromZero": 0.06429407803140197,
+            "extremes": [
+              -0.1167456029897811,
+              0.10260507495394477
+            ]
+          },
+          "gpuP95": {
+            "W": 0.9200874745147304,
+            "J": 0.9245937602827319,
+            "L": 1.4765250292839482
+          },
+          "fixed": {
+            "J": {
+              "W": {
+                "median": 0.04401004875565734,
+                "sides": [
+                  0.04063494254822114,
+                  0.047829156477505685
+                ],
+                "faster": 9,
+                "leavePairMin": 0.03686566908073907
+              },
+              "L": {
+                "median": 0.059405918486017284,
+                "sides": [
+                  0.09437841934344826,
+                  0.046951078858550654
+                ],
+                "faster": 10,
+                "leavePairMin": 0.046951078858550654
+              },
+              "stable": false
+            }
+          },
+          "ceiling": {
+            "L": {
+              "fixed": 0.0,
+              "ceiling": 0.0492252176349966,
+              "extra": 0.0492252176349966,
+              "states": [
+                2,
+                9,
+                10,
+                11
+              ],
+              "testMedian": 0.003685986445168996,
+              "testIncrement": 0.003685986445168996,
+              "testFixed": 0.0,
+              "distinctFoldChoices": 5,
+              "medianFirst6": -0.02876316557418195,
+              "clairvoyant": 0.10108761204011363
+            },
+            "J": {
+              "fixed": 0.04401004875565737,
+              "ceiling": 0.06141242830317536,
+              "extra": 0.017402379547517985,
+              "states": [
+                0,
+                1,
+                5,
+                7,
+                9,
+                10,
+                11
+              ],
+              "testMedian": 0.017922260908547774,
+              "testIncrement": -0.0260877878471096,
+              "testFixed": 0.04401004875565737,
+              "distinctFoldChoices": 5,
+              "medianFirst6": 0.01660320783930666,
+              "clairvoyant": 0.12531847655412978
+            }
+          }
+        },
+        "tight": {
+          "limit": 0.06257807868028786,
+          "sensitivityBar": 0.06257807868028786,
+          "sameShader": {
+            "median": 0.013666892957798438,
+            "madFromZero": 0.024111798013660035,
+            "extremes": [
+              -0.08327490954922867,
+              0.08245433238708888
+            ]
+          },
+          "gpuP95": {
+            "W": 0.9813312877668071,
+            "J": 0.8378395868930959,
+            "L": 0.9228333219652995
+          },
+          "fixed": {
+            "J": {
+              "W": {
+                "median": 0.11218598581516559,
+                "sides": [
+                  0.12194625489207495,
+                  0.10453722119025788
+                ],
+                "faster": 12,
+                "leavePairMin": 0.10731764452783327
+              },
+              "L": {
+                "median": 0.09822258263578004,
+                "sides": [
+                  0.10535303542476193,
+                  0.09097294229066244
+                ],
+                "faster": 12,
+                "leavePairMin": 0.09237241048088396
+              },
+              "stable": true
+            }
+          },
+          "ceiling": {
+            "L": {
+              "fixed": 0.013666892957798483,
+              "ceiling": 0.06805822655207502,
+              "extra": 0.054391333594276545,
+              "states": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "testMedian": 0.015442607478832563,
+              "testIncrement": 0.0017757145210340799,
+              "testFixed": 0.013666892957798483,
+              "distinctFoldChoices": 5,
+              "medianFirst6": 0.031633374936977335,
+              "clairvoyant": 0.11598529699801069
+            },
+            "J": {
+              "fixed": 0.11218598581516549,
+              "ceiling": 0.13184678414408707,
+              "extra": 0.019660798328921578,
+              "states": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                10
+              ],
+              "testMedian": 0.08181607919353101,
+              "testIncrement": -0.030369906621634482,
+              "testFixed": 0.11218598581516549,
+              "distinctFoldChoices": 6,
+              "medianFirst6": 0.08478786176272024,
+              "clairvoyant": 0.1802731545604775
+            }
+          }
+        }
+      },
+      "mixed": {
+        "arm": "J",
+        "first": "open",
+        "second": "tight",
+        "L": {
+          "median": -0.00021333697325698342,
+          "madFromZero": 0.013406830583390483,
+          "extremes": [
+            -0.0999687679300969,
+            0.06643938432131058
+          ]
+        },
+        "sensitivityBar": 0.05,
+        "firstOnly": {
+          "W": {
+            "median": 0.02220052493497554,
+            "sides": [
+              0.01980098486683629,
+              0.024124541860802706
+            ],
+            "faster": 9,
+            "leavePairMin": 0.018307963057119125
+          },
+          "L": {
+            "median": 0.029134684056388527,
+            "sides": [
+              0.03359419812486025,
+              0.005811105341046174
+            ],
+            "faster": 8,
+            "leavePairMin": 0.025868111164345786
+          },
+          "stable": false
+        },
+        "secondOnly": {
+          "W": {
+            "median": 0.056767328326607025,
+            "sides": [
+              0.06300045174739527,
+              0.0535077720730921
+            ],
+            "faster": 12,
+            "leavePairMin": 0.05429268279594357
+          },
+          "L": {
+            "median": 0.07154891878168501,
+            "sides": [
+              0.0848334423542575,
+              0.050971623334885585
+            ],
+            "faster": 11,
+            "leavePairMin": 0.0660993869462424
+          },
+          "stable": true
+        },
+        "always": {
+          "W": {
+            "median": 0.07797872927544686,
+            "sides": [
+              0.0794540103293454,
+              0.07797872927544686
+            ],
+            "faster": 12,
+            "leavePairMin": 0.0725021356112287
+          },
+          "L": {
+            "median": 0.07736169525903763,
+            "sides": [
+              0.09672975065599893,
+              0.07270894663603533
+            ],
+            "faster": 11,
+            "leavePairMin": 0.07270894663603533
+          },
+          "stable": true
+        }
+      }
+    }
+  },
+  "frames": 21888
+}

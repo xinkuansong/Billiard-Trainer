@@ -1,0 +1,394 @@
+{
+  "domain": "D04B",
+  "baseline": "c9a35029451b7648a63532272dfed29173fceeea",
+  "runtime_validated": 0,
+  "source_lines": 28912,
+  "primary_file_count": 38,
+  "evidence": {
+    "E01": [
+      {
+        "path": "CuePhys/Core/Components/BTSpinPad.swift",
+        "sha256": "dbd7a344384536409c2f98757a5a847b30dbb42a73159638e519e16e114f2dfe",
+        "excerpts": [
+          {
+            "start": 526,
+            "end": 554,
+            "text": "526:     private func commitSpin(_ x: Double, _ y: Double) {\n527:         guard !editingDisabled else { return }\n528:         if let onSpinChange { onSpinChange(x, y) }\n529:         else { spinX = x; spinY = y }\n530:     }\n531: \n532:     private func resetSpin() {\n533:         if let access = strikeAccess {\n534:             guard let point = access.automaticPoint(spinX:0,spinY:0,allowSideAdjustment:!locksSideSpin) else { return }\n535:             commitSpin(point.x, point.y)\n536:         } else { commitSpin(0, 0) }\n537:     }\n538: \n539:     /// Returns whether the constrained point actually moved.\n540:     private func nudge(_ dir: SpinNudgeDirection) -> Bool {\n541:         guard !editingDisabled else { return false }\n542:         if !allowsVerticalAdjustment, dir == .up || dir == .down { return false }\n543:         if !allowsSideAdjustment, dir == .left || dir == .right { return false }\n544:         if locksSideSpin, dir == .left || dir == .right { return false }\n545:         let r = SpinPadMath.nudge(spinX: locksSideSpin ? 0 : spinX, spinY: spinY, dir)\n546:         let point: (x: Double, y: Double)\n547:         if let access = strikeAccess {\n548:             guard let corrected = access.constrained(spinX:r.x,spinY:r.y,allowSideAdjustment:!locksSideSpin) else { return false }\n549:             point = corrected\n550:         } else { point = (r.x,r.y) }\n551:         let moved = abs(point.x-spinX)+abs(point.y-spinY) > 1e-7\n552:         commitSpin(point.x, point.y)\n553:         return moved\n554:     }"
+          }
+        ]
+      },
+      {
+        "path": "CuePhys/Features/PositionPlay/ViewModels/SiluTrainerViewModel.swift",
+        "sha256": "498358a92370ef059d3adc9622e1583fd17af55c3b77a8ec00c084ef15ef545b",
+        "excerpts": [
+          {
+            "start": 843,
+            "end": 872,
+            "text": "843:     func adjustCurrentSolution(velocity v: Double? = nil,\n844:                                spinX sx: Double? = nil, spinY sy: Double? = nil) {\n845:         guard !activitySuspended, !isPlaying, (!isComputing || isAdjustingSolution) else { return }\n846:         guard solutions.indices.contains(currentIndex) else { return }\n847:         let catalog = solutions[currentIndex]\n848:         let base = adjustmentDraft ?? catalog\n849:         var shot = base.shot\n850:         shot.velocity = v ?? velocity\n851:         shot.spinX = sx ?? spinX\n852:         shot.spinY = sy ?? spinY\n853:         velocity = shot.velocity\n854:         spinX = shot.spinX\n855:         spinY = shot.spinY\n856:         let before = currentSnapshot()\n857:         let y = surfaceY\n858:         let idx = currentIndex\n859:         let constraint = currentConstraint()\n860:         let beyondCushion = catalog.beyondCushionBudget\n861:         let beyondSpin = catalog.beyondSpinBudget\n862:         let gen = solveGeneration\n863:         isComputing = true\n864:         isAdjustingSolution = true\n865:         adjustmentIsValid = false\n866:         // The displayed reference remains valid for this board and selected solution.\n867: \n868:         adjustmentScheduler.submit(compute: {\n869:             PositionPlayShotSolver.solve(before: before, shot: shot, surfaceY: y)\n870:         }, receive: { [weak self] pred, isLatest in\n871:                 guard let self, self.solveGeneration == gen, !self.isPlaying else { return }\n872:                 guard self.solutions.indices.contains(idx), self.currentIndex == idx else { return }"
+          }
+        ]
+      },
+      {
+        "path": "CuePhys/Features/PositionPlay/ViewModels/PlanThreeViewModel.swift",
+        "sha256": "98bfe9d7bcc36dedfc04616fe2cd5607bee78028ad4f73386c4f8a8433140991",
+        "excerpts": [
+          {
+            "start": 1645,
+            "end": 1675,
+            "text": "1645:     func adjustCurrentSolution(velocity v: Double? = nil,\n1646:                                spinX sx: Double? = nil, spinY sy: Double? = nil) {\n1647:         guard !activitySuspended, !isPlaying, (!isComputing || isAdjustingSolution) else { return }\n1648:         guard solutions.indices.contains(currentIndex) else { return }\n1649:         let catalog = solutions[currentIndex]\n1650:         let base = adjustmentDraft ?? catalog\n1651:         var shot = base.shot\n1652:         shot.velocity = v ?? velocity\n1653:         shot.spinX = sx ?? spinX\n1654:         shot.spinY = sy ?? spinY\n1655:         velocity = shot.velocity\n1656:         spinX = shot.spinX\n1657:         spinY = shot.spinY\n1658:         let before = currentSnapshot()\n1659:         let y = surfaceY\n1660:         let idx = currentIndex\n1661:         let constraint = currentConstraint()\n1662:         let assessmentParams = constraint.map { searchParams(for: $0) }\n1663:         let beyondCushion = catalog.beyondCushionBudget\n1664:         let beyondSpin = catalog.beyondSpinBudget\n1665:         let gen = solveGeneration\n1666:         isComputing = true\n1667:         isAdjustingSolution = true\n1668:         adjustmentIsValid = false\n1669:         // The displayed reference remains valid for this board and selected solution.\n1670: \n1671:         adjustmentScheduler.submit(compute: {\n1672:             PositionPlayShotSolver.solve(before: before, shot: shot, surfaceY: y)\n1673:         }, receive: { [weak self] pred, isLatest in\n1674:                 guard let self, self.solveGeneration == gen, !self.isPlaying else { return }\n1675:                 guard self.solutions.indices.contains(idx), self.currentIndex == idx else { return }"
+          }
+        ]
+      },
+      {
+        "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+        "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+        "excerpts": [
+          {
+            "start": 4728,
+            "end": 4772,
+            "text": "4728:     func submit(compute: @escaping () -> Result, receive: @escaping (Result, Bool) -> Void) {\n4729:         revision += 1\n4730:         pending = Job(epoch: epoch, revision: revision, compute: compute, receive: receive)\n4731:         drain()\n4732:     }\n4733: \n4734:     func invalidate() {\n4735:         epoch += 1\n4736:         pending = nil\n4737:         scheduled?.cancel()\n4738:         scheduled = nil\n4739:     }\n4740: \n4741:     private func drain() {\n4742:         guard !isRunning, pending != nil, scheduled == nil else { return }\n4743:         let delay = max(0, 1.0 / 15 - (ProcessInfo.processInfo.systemUptime - lastStart))\n4744:         if delay > 0 {\n4745:             let item = DispatchWorkItem { [weak self] in\n4746:                 self?.scheduled = nil\n4747:                 self?.startLatest()\n4748:             }\n4749:             scheduled = item\n4750:             DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: item)\n4751:         } else { startLatest() }\n4752:     }\n4753: \n4754:     private func startLatest() {\n4755:         guard !isRunning, let job = pending else { return }\n4756:         pending = nil\n4757:         isRunning = true\n4758:         lastStart = ProcessInfo.processInfo.systemUptime\n4759:         #if DEBUG\n4760:         let testDelay = delayForTesting\n4761:         #endif\n4762:         queue.async { [weak self] in\n4763:             #if DEBUG\n4764:             if testDelay > 0 { Thread.sleep(forTimeInterval: testDelay) }\n4765:             #endif\n4766:             let result = job.compute()\n4767:             DispatchQueue.main.async {\n4768:                 guard let self else { return }\n4769:                 self.isRunning = false\n4770:                 if self.epoch == job.epoch { job.receive(result, self.revision == job.revision) }\n4771:                 self.drain()\n4772:             }"
+          }
+        ]
+      }
+    ],
+    "E02": [
+      {
+        "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+        "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+        "excerpts": [
+          {
+            "start": 3957,
+            "end": 3976,
+            "text": "3957:     private func solveGuidedSequenceStep(_ i: Int) {\n3958:         var step = sequenceSteps[i]\n3959:         // Live positions and orientations remain authoritative for continuous shots.\n3960:         step.before = currentSnapshot()\n3961:         restoreShotParams(step.shot)\n3962:         guard step.before.onTable[PositionPlayBall.cueKey] != nil,\n3963:               step.shot.isFree || step.before.onTable[step.shot.targetKey] != nil,\n3964:               let pred = SequenceReplayResolver.solve(step: sequenceSteps[i], before: step.before, surfaceY: surfaceY),\n3965:               pred.feasible, pred.hasFinalTableState, let recorder = pred.recorder, pred.duration > 0.05,\n3966:               let cue = scene.cueBallNode, !cue.isHidden else {\n3967:             solvedShot = nil\n3968:             clearTrajectory(); scene.hideCueStick()\n3969:             isPlaying = false\n3970:             sequencePlayState = .paused\n3971:             pauseRequested = false\n3972:             sequenceStepUnavailable = true\n3973:             guidedSequencePhase = .idle\n3974:             statusText = sequenceStatusText(i) + \" · 当前球位无法接续，请选择其他杆\"\n3975:             return\n3976:         }"
+          },
+          {
+            "start": 4173,
+            "end": 4197,
+            "text": "4173:     /// 取第 i 杆的可行解（命中缓存即返回；未命中同步求解并回填）。\n4174:     /// 只做懒缓存、不做后台预解：求解链路未验证可重入，与主线程求解并发会打崩 App\n4175:     /// （实测：整条序列后台预解 + 播放期间主线程求解 ⇒ Lost connection）。\n4176:     /// Used for static authored previews and export playback; guided continuation solves the live board.\n4177:     private func prediction(forStep i: Int) -> ShotPrediction? {\n4178:         if let cached = sequencePredictionCache[i] { return cached }\n4179:         guard i >= 0, i < sequenceSteps.count else { return nil }\n4180:         let step = sequenceSteps[i]\n4181:         guard let pred = SequenceReplayResolver.solve(\n4182:             step: step, surfaceY: surfaceY\n4183:         ), pred.feasible, pred.hasFinalTableState else { return nil }\n4184:         sequencePredictionCache[i] = pred\n4185:         return pred\n4186:     }\n4187: \n4188:     /// 进入序列模式：复位到第 0 杆击打前并预览该杆轨迹。\n4189:     func enterSequenceMode() {\n4190:         guard hasSequence, !isPlaying, !isSequencePlaying else { return }\n4191:         resetTryoutCameraContext()\n4192:         invalidatePendingPredict()\n4193:         isSequenceMode = true\n4194:         resetSequenceProgress()\n4195:         presentSequenceStep(0)\n4196:     }\n4197: "
+          },
+          {
+            "start": 4247,
+            "end": 4262,
+            "text": "4247:     private func presentSequenceStep(_ i: Int) {\n4248:         guard i >= 0, i < sequenceSteps.count else { return }\n4249:         sequenceStepIndex = i\n4250:         let step = sequenceSteps[i]\n4251:         placeSequenceBoard(step.before)\n4252:         if let rails = sequenceRailsBefore[i] { scene.railInventory.restore(rails) }\n4253:         else if isGuidedTryout { scene.railInventory.restore(PocketRailSnapshot()) }\n4254:         // 恢复该杆参数供假想球/瞄准线绘制（didSet 的 recompute 已被 isSequenceMode 拦截）。\n4255:         restoreShotParams(step.shot)\n4256:         sequenceStepUnavailable = false\n4257:         if let pred = prediction(forStep: i) {\n4258:             applySolvedShot(SolvedShot(before: step.before, shot: step.shot, prediction: pred))\n4259:             if isGuidedTryout, let cue = scene.cueBallNode {\n4260:                 guidedShotView = .init(cue: cue.position, aim: pred.cueStrikeDirection, shot: step.shot)\n4261:                 enterGuidedSequenceCamera(animated: false)\n4262:             }"
+          }
+        ]
+      },
+      {
+        "path": "CuePhys/Features/Training/Views/DrillRecordView.swift",
+        "sha256": "36efeac851b5e44b43ad5759b5bfe4584cf2c95e73e71e8590d86096e7085296",
+        "excerpts": [
+          {
+            "start": 365,
+            "end": 378,
+            "text": "365:                     // Live detail preview: true-size balls (ballScale 1.0), full table — not baked 1.8× thumbnails.\n366:                     if let content = tableDrillContent {\n367:                         DrillSceneView(drill: content, preferencePage: .drillRecordPreview)\n368:                     } else {\n369:                         BTBakedDrillTable(drillId: drill.drillId, contentMode: .fit)\n370:                             .clipShape(RoundedRectangle(cornerRadius: BTRadius.sm))\n371:                     }\n372: \n373:                     if !drill.description.isEmpty {\n374:                         Text(DrillCopyDisplay.text(drill.description, drillID: drill.drillId,\n375:                             field: \"description\", orientation: .landscape))\n376:                             .font(.btCaption)\n377:                             .foregroundStyle(.btTextSecondary)\n378:                     }"
+          }
+        ]
+      },
+      {
+        "path": "CuePhys/Core/Scene/DrillSceneView.swift",
+        "sha256": "d3510b3b4a1e5dfb997bb491d6632befdb56588f40c93f8acab7118178bab2d8",
+        "excerpts": [
+          {
+            "start": 179,
+            "end": 233,
+            "text": "179:     /// Seating the saved formation does not depend on a physics result.\n180:     /// It must also exist before play() can restore its opening board.\n181:     private func preparePreviewBoard(_ source: DrillStaticPreview.Source) {\n182:         placeStepBoard(source.board)\n183:         homePositions = source.board.onTable.mapValues { point($0) }\n184:         didPlaceBoard = true\n185:         scene.discardSavedPerspectiveView()\n186:         if cameraMode == .perspective3D {\n187:             prepareOpeningShotView()\n188:             _ = enterShotView(animated: false)\n189:         }\n190:     }\n191: \n192:     private func prepareOpeningShotView() {\n193:         guard let source = previewSource,\n194:               let pred = prediction ?? Self.openingPrediction(for: source, step: steps.first, surfaceY: surfaceY),\n195:               pred.feasible, let cue = scene.cueBallNode else { return }\n196:         shotView = .init(cue: cue.position, aim: pred.aimDirection, shot: steps.first?.shot ?? source.shot)\n197:     }\n198: \n199:     @discardableResult\n200:     private func enterShotView(animated: Bool) -> Bool {\n201:         guard let shotView, scene.cameraRig != nil else { return false }\n202:         // A positive request selects the shared surface speed clock (not a fixed duration).\n203:         return SequenceSceneTransition.enterThirdPerson(in: scene, address: shotView, animated: animated)\n204:     }\n205: \n206:     private func freezeCamera() {\n207:         guard cameraMode == .perspective3D, let rig = scene.cameraRig else { return }\n208:         rig.restorePerspectiveState(rig.capturePerspectiveState())\n209:     }\n210: \n211:     nonisolated private static func openingPrediction(for source: DrillStaticPreview.Source,\n212:                                                       step: SequenceStep?, surfaceY: Float) -> ShotPrediction? {\n213:         if let step { return SequenceReplayResolver.solve(step: step, surfaceY: surfaceY) }\n214:         return PositionPlayShotSolver.solve(before: source.board, shot: source.shot, surfaceY: surfaceY)\n215:     }\n216: \n217:     /// 后台解算静帧首杆；完成时若球形已被切走则丢弃结果（防在途结果串台）。\n218:     private func solvePreviewShot(for source: DrillStaticPreview.Source) {\n219:         let solveSurfaceY = surfaceY\n220:         let openingStep = steps.first\n221:         DispatchQueue.global(qos: .userInitiated).async { [weak self] in\n222:             let pred = Self.openingPrediction(for: source, step: openingStep, surfaceY: solveSurfaceY)\n223:             DispatchQueue.main.async {\n224:                 guard let self, self.previewSource?.token == source.token else { return }\n225:                 self.prediction = pred\n226:                 // A late preview result must not redraw decorations or reset cue\n227:                 // orientation during an already started or paused demonstration.\n228:                 if self.playbackState == .idle, !self.completed, self.playbackMessage == nil {\n229:                     self.applyPreviewFrame()\n230:                 }\n231:             }\n232:         }\n233:     }"
+          }
+        ]
+      },
+      {
+        "path": "CuePhys/Core/Scene/DrillSceneView.swift",
+        "sha256": "d3510b3b4a1e5dfb997bb491d6632befdb56588f40c93f8acab7118178bab2d8",
+        "excerpts": [
+          {
+            "start": 10,
+            "end": 14,
+            "text": "10: /// ⚠️ 仅用于单个全屏/横幅场景。列表缩略图请用离线烘焙 PNG（`BTBakedDrillTable`）。\n11: @MainActor\n12: final class DrillSceneController: ObservableObject {\n13:     let scene = AngleTrainingScene()\n14:     @Published private(set) var cameraMode: AngleTrainingScene.CameraMode = .topDown2D"
+          },
+          {
+            "start": 34,
+            "end": 44,
+            "text": "34: \n35:     func setCameraMode(_ mode: AngleTrainingScene.CameraMode) {\n36:         guard mode != cameraMode else { return }\n37:         if mode == .perspective3D, shotView == nil { prepareOpeningShotView() }\n38:         cameraMode = mode\n39:         scene.setCameraMode(mode, animated: false) { [weak self] in\n40:             self?.enterShotView(animated: false) ?? false\n41:         }\n42:         if mode == .perspective3D, playbackPhase == .transitioning, isPlaying {\n43:             _ = enterShotView(animated: true)\n44:         }"
+          }
+        ]
+      }
+    ],
+    "E03": [
+      {
+        "path": "CuePhys/Features/Training/Views/PlanListView.swift",
+        "sha256": "d74f11e1e3835e819b32c981a3f49e1a8b48e46e2e177d9a8db19ce9f7b23ca2",
+        "excerpts": [
+          {
+            "start": 31,
+            "end": 43,
+            "text": "31:     @Query private var schedules: [TodayTrainingSchedule]\n32:     @Query private var trainingSessions: [TrainingSession]\n33: \n34:     init(ownerKey: String = DeviceGuestIdentity.ownerKey()) {\n35:         self.ownerKey = ownerKey\n36:         _customPlans = Query(\n37:             filter: #Predicate { $0.ownerKey == ownerKey },\n38:             sort: \\CustomPlan.createdAt,\n39:             order: .reverse\n40:         )\n41:         _activePlans = Query(filter: #Predicate { $0.ownerKey == ownerKey })\n42:         _schedules = Query(filter: #Predicate { $0.ownerKey == ownerKey })\n43:         _trainingSessions = Query(filter: #Predicate { $0.ownerKey == ownerKey })"
+          },
+          {
+            "start": 229,
+            "end": 240,
+            "text": "229:     }\n230: \n231:     private var templatePracticeCounts: [UUID: Int] {\n232:         TemplatePracticeCounts.make(sessions: trainingSessions, ownerKey: ownerKey)\n233:     }\n234: \n235:     private func customPlanCard(_ plan: CustomPlan, issueNumber: Int) -> some View {\n236:         let isActive = isUsedToday(plan)\n237:         let practiceCount = templatePracticeCounts[plan.id, default: 0]\n238: \n239:         return BTTemplateCard(\n240:             planID: plan.id, issueNumber: issueNumber, title: plan.name,"
+          }
+        ]
+      },
+      {
+        "path": "CuePhys/Features/Training/ViewModels/TrainingHomeViewModel.swift",
+        "sha256": "ddf959471f0883c4661fb596244365be60b7fca259904a77afc03bdf1a331ab9",
+        "excerpts": [
+          {
+            "start": 570,
+            "end": 583,
+            "text": "570:     static func make(sessions: [TrainingSession], ownerKey: String) -> [UUID: Int] {\n571:         var seen = Set<UUID>()\n572:         var counts: [UUID: Int] = [:]\n573:         for session in sessions where session.ownerKey == ownerKey\n574:             && session.kind == TrainingSessionKind.drill && !session.drillEntries.isEmpty {\n575:             guard session.sourceKind == TodayScheduleSourceKind.template || session.sourceKind == nil,\n576:                   let rawID = session.sourceKind == TodayScheduleSourceKind.template\n577:                     ? (session.sourceId ?? session.planId) : session.planId,\n578:                   let id = UUID(uuidString: rawID), seen.insert(session.id).inserted else { continue }\n579:             counts[id, default: 0] += 1\n580:         }\n581:         return counts\n582:     }\n583: }"
+          }
+        ]
+      },
+      {
+        "path": "CuePhys/Features/Training/Views/PlanDetailView.swift",
+        "sha256": "e8cb17a0e78f05869ed4370f05c811b074932468d0792f919fb644bb25aa7bd0",
+        "excerpts": [
+          {
+            "start": 940,
+            "end": 951,
+            "text": "940:         // 默认全展开：周章节与多球形明细一次性可见，收起交给用户手动操作。\n941:         let sessionDescriptor = FetchDescriptor<TrainingSession>(\n942:             predicate: #Predicate { $0.ownerKey == ownerKey }\n943:         )\n944:         do {\n945:             completedLessonIDs = Set(try modelContext.fetch(sessionDescriptor).compactMap {\n946:                 $0.planId == planId ? $0.lessonId : nil\n947:             })\n948:         } catch {\n949:             BTToast.present(\"读取已完成课程失败，请重试\", tone: .error) { toast = $0 }\n950:             return\n951:         }"
+          }
+        ]
+      }
+    ],
+    "E04": [
+      {
+        "path": "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift",
+        "sha256": "6515adc31667668b22fc9d6af6a37b014cc6064daf208b10a1be1c464e1aaacc",
+        "excerpts": [
+          {
+            "start": 5,
+            "end": 30,
+            "text": "5: enum TrainingJournalText {\n6:     static func readable(_ text: String) -> String {\n7:         text.components(separatedBy: .newlines).filter {\n8:             $0.trimmingCharacters(in: .whitespaces).range(of: #\"^\\d+[.．、)]\\s*$\"#, options: .regularExpression) == nil\n9:         }.joined(separator: \"\\n\").trimmingCharacters(in: .whitespacesAndNewlines)\n10:     }\n11:     static func hasNotes(_ session: TrainingSession) -> Bool {\n12:         !readable(session.note).isEmpty || session.drillEntries.contains { !readable($0.note).isEmpty }\n13:     }\n14:     static func title(_ session: TrainingSession) -> String {\n15:         let title = session.sourceTitleSnapshot?.trimmingCharacters(in: .whitespacesAndNewlines) ?? \"\"\n16:         if !title.isEmpty { return title }\n17:         let names = entries(session).map(\\.drillNameZh).joined(separator: \"、\")\n18:         return names.isEmpty ? \"训练心得\" : names\n19:     }\n20:     static func entries(_ session: TrainingSession) -> [DrillEntry] {\n21:         session.drillEntries.enumerated().sorted {\n22:             $0.element.orderIndex == $1.element.orderIndex ? $0.offset < $1.offset : $0.element.orderIndex < $1.element.orderIndex\n23:         }.map(\\.element)\n24:     }\n25:     static func days(_ sessions: [TrainingSession], calendar: Calendar = .current) -> [(date: Date, sessions: [TrainingSession])] {\n26:         Dictionary(grouping: sessions, by: { calendar.startOfDay(for: $0.reportingDate) })\n27:             .map { (date: $0.key, sessions: $0.value.sorted { $0.reportingDate > $1.reportingDate }) }\n28:             .sorted { $0.date > $1.date }\n29:     }\n30: }"
+          },
+          {
+            "start": 41,
+            "end": 53,
+            "text": "41:     init(ownerKey: String) {\n42:         self.ownerKey = ownerKey\n43:         _sessions = Query(filter: #Predicate<TrainingSession> { $0.ownerKey == ownerKey && $0.kind == \"drill\" }, sort: \\TrainingSession.date, order: .reverse)\n44:     }\n45:     private var visible: [TrainingSession] {\n46:         sessions.filter { session in\n47:             HistoryAccessController.isAccessible(session, isPremium: subscription.isPremium)\n48:             && TrainingJournalText.hasNotes(session)\n49:             && (search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||\n50:                 ([session.note, TrainingJournalText.title(session)] + session.drillEntries.flatMap { [$0.note, $0.drillNameZh] })\n51:                 .contains { $0.localizedCaseInsensitiveContains(search.trimmingCharacters(in: .whitespacesAndNewlines)) })\n52:         }\n53:     }"
+          },
+          {
+            "start": 69,
+            "end": 81,
+            "text": "69:                     historyAccessSummary\n70:                 } else {\n71:                     Button { showSubscription = true } label: { historyAccessSummary }\n72:                         .buttonStyle(.plain)\n73:                 }\n74:                 if visible.isEmpty {\n75:                     BTEmptyState(icon: \"book.closed\", title: search.isEmpty ? \"还没有训练心得\" : \"没有找到相关心得\",\n76:                                  subtitle: \"训练结束后记下收获，也可以在补记训练时添加心得。\")\n77:                 }\n78:                 ForEach(TrainingJournalText.days(visible), id: \\.date) { day in\n79:                     Button { selectedDay = day.date } label: {\n80:                         VStack(alignment: .leading, spacing: Spacing.xl) {\n81:                             JournalDateHeader(date: day.date, count: day.sessions.count)"
+          },
+          {
+            "start": 142,
+            "end": 166,
+            "text": "142:         _sessions = Query(filter: #Predicate<TrainingSession> { $0.ownerKey == ownerKey && $0.kind == \"drill\" }, sort: \\TrainingSession.date, order: .reverse)\n143:     }\n144:     private var records: [TrainingSession] {\n145:         sessions.filter {\n146:             Calendar.current.isDate($0.reportingDate, inSameDayAs: day)\n147:             && HistoryAccessController.isAccessible($0, isPremium: subscription.isPremium)\n148:             && (TrainingJournalText.hasNotes($0) || retainedIDs.contains($0.id))\n149:         }.sorted { $0.reportingDate > $1.reportingDate }\n150:     }\n151:     var body: some View {\n152:         ScrollViewReader { proxy in\n153:             ScrollView {\n154:                 VStack(alignment: .leading, spacing: Spacing.xxl) {\n155:                     JournalDateHeader(date: day, count: records.count)\n156:                     ForEach(records) { session in\n157:                         if session.id != records.first?.id { Divider() }\n158:                         VStack(alignment: .leading, spacing: Spacing.xl) {\n159:                             JournalSessionHeading(session: session)\n160:                             VStack(alignment: .leading, spacing: Spacing.md) {\n161:                                 sectionTitle(\"整次训练心得\")\n162:                                 if editing {\n163:                                     noteEditor(session: session, entry: nil)\n164:                                 } else {\n165:                                     let text = TrainingJournalText.readable(session.note)\n166:                                     Text(text.isEmpty ? \"暂无整次心得\" : text).foregroundStyle(text.isEmpty ? Color.btTextSecondary : Color.btText)"
+          }
+        ]
+      }
+    ],
+    "E05": [
+      {
+        "path": "CuePhys/Features/Training/ViewModels/ActiveTrainingViewModel.swift",
+        "sha256": "24649c00023e5a75bce024deb914e6fc21719ac1ed85f67fe81c236819b24f1c",
+        "excerpts": [
+          {
+            "start": 615,
+            "end": 641,
+            "text": "615:     func startTimer() {\n616:         guard !isTimerSkipped, !isTimerRunning else { return }\n617:         hasStartedTimer = true\n618:         isTimerRunning = true\n619:         timerStartDate = Date()\n620:         timerTask = Task { [weak self] in\n621:             while !Task.isCancelled {\n622:                 try? await Task.sleep(for: .seconds(1))\n623:                 guard !Task.isCancelled else { break }\n624:                 self?.recalculateElapsed()\n625:             }\n626:         }\n627:     }\n628: \n629:     func pauseTimer() {\n630:         isTimerRunning = false\n631:         timerTask?.cancel()\n632:         timerTask = nil\n633:         recalculateElapsed()\n634:         accumulatedBeforePause = elapsedSeconds\n635:         timerStartDate = nil\n636:     }\n637: \n638:     private func recalculateElapsed() {\n639:         guard let start = timerStartDate else { return }\n640:         elapsedSeconds = accumulatedBeforePause + Int(Date().timeIntervalSince(start))\n641:     }"
+          },
+          {
+            "start": 817,
+            "end": 823,
+            "text": "817:     private static func sequenceStepCounts(for drillId: String) -> [String: Int] {\n818:         var counts: [String: Int] = [:]\n819:         for formation in DrillTryoutBoardStore.formations(for: drillId) {\n820:             counts[formation.token] = formation.stepCount\n821:         }\n822:         return counts\n823:     }"
+          },
+          {
+            "start": 955,
+            "end": 979,
+            "text": "955:     func addSetChoices(at index: Int) -> [DrillAddSetChoice] {\n956:         guard index < drills.count else { return [] }\n957:         let drill = drills[index]\n958:         let planned = drill.plannedSets\n959:         guard planned.contains(where: { $0.mode != nil }) else { return [] }\n960:         let stepCounts = Self.sequenceStepCounts(for: drill.drillId)\n961:         let options = formationOptions(at: index)\n962:         var choices: [DrillAddSetChoice] = []\n963:         var seen: Set<String> = []\n964:         for set in planned {\n965:             let key = set.formationToken ?? \"\"\n966:             guard !seen.contains(key) else { continue }\n967:             seen.insert(key)\n968:             let plannedCount = planned.filter { ($0.formationToken ?? \"\") == key }.count\n969:             choices.append(DrillAddSetChoice(\n970:                 token: set.formationToken,\n971:                 name: set.formationName,\n972:                 mode: set.mode,\n973:                 shotCount: stepCounts[key] ?? plannedCount,\n974:                 targetBalls: set.targetBalls,\n975:                 // 菜单展示名走序号制映射（「球形N」），与录入表格同一口径。\n976:                 displayName: options.first(where: { $0.token == set.formationToken })?.displayName\n977:             ))\n978:         }\n979:         return choices"
+          }
+        ]
+      },
+      {
+        "path": "CuePhys/Features/Training/Views/ActiveTrainingView.swift",
+        "sha256": "1cfddfa7eb44d3a6f74aacf77ade6400b61272e0ee4beb408eddc35143563be5",
+        "excerpts": [
+          {
+            "start": 543,
+            "end": 569,
+            "text": "543:         VStack(spacing: 0) {\n544:             frostedTopBar.btTrainingPillObstacle(edge: .top)\n545: \n546:             TabView(selection: $viewModel.currentDrillIndex) {\n547:                 ForEach(Array(viewModel.drills.enumerated()), id: \\.element.id) { index, drill in\n548:                     ProAccessGate(requiresPremium: !viewModel.hasStartedDrill(at: index) && viewModel.drillRequiresPremium(at: index)) {\n549:                     DrillRecordView(\n550:                         drill: drill,\n551:                         setsData: viewModel.setsBinding(for: index),\n552:                         note: viewModel.noteBinding(for: index),\n553:                         onAddSet: { viewModel.addSet(drillIndex: index) },\n554:                         onCompleteSet: { setIndex in viewModel.completeSet(drillIndex: index, setIndex: setIndex) },\n555:                         onDeleteSet: { setIndex in viewModel.deleteSet(drillIndex: index, setIndex: setIndex) },\n556:                         restDuration: $viewModel.restDuration,\n557:                         formationOptions: viewModel.formationOptions(at: index),\n558:                         addSetChoices: viewModel.addSetChoices(at: index),\n559:                         onAddSetChoice: { choice, shotIndex in\n560:                             viewModel.addSet(drillIndex: index, choice: choice, shotIndex: shotIndex)\n561:                         }\n562:                     )\n563:                     }\n564:                     .tag(index)\n565:                 }\n566:             }\n567:             .tabViewStyle(.page(indexDisplayMode: .never))\n568:             .frame(maxHeight: .infinity)\n569:             .simultaneousGesture("
+          }
+        ]
+      }
+    ],
+    "E06": [
+      {
+        "path": "CuePhys/Features/Training/Views/DailyClearanceAnimatedLabel.swift",
+        "sha256": "905873c4b078349726f64210b56fdfb04294b815375c4d6eb92ab1fb3993dfe4",
+        "excerpts": [
+          {
+            "start": 91,
+            "end": 103,
+            "text": "91: \n92:     override func layoutSubviews() {\n93:         super.layoutSubviews()\n94:         guard bounds.width > bounds.height, bounds.height >= 28 else { return }\n95:         let changed = renderedBounds != bounds\n96:         if changed {\n97:             stop()\n98:             renderedBounds = bounds\n99:             motion = DailyClearanceButtonMotion(size: bounds.size)\n100:         }\n101:         guard let motion else { return }\n102:         CATransaction.begin()\n103:         CATransaction.setDisableActions(true)"
+          },
+          {
+            "start": 139,
+            "end": 163,
+            "text": "139:             motion.frame(at: Double($0) / Double(DailyClearanceButtonMotion.sampleRate))\n140:         }\n141:         let begin = layer.convertTime(CACurrentMediaTime(), from: nil) + 0.8\n142:         func animation(_ keyPath: String, values: [Any]) -> CAKeyframeAnimation {\n143:             let a = CAKeyframeAnimation(keyPath: keyPath)\n144:             a.values = values\n145:             a.duration = DailyClearanceButtonMotion.duration\n146:             a.repeatCount = .greatestFiniteMagnitude\n147:             a.calculationMode = .linear\n148:             a.beginTime = begin\n149:             a.isRemovedOnCompletion = true\n150:             return a\n151:         }\n152:         for (index, ball) in balls.enumerated() {\n153:             ball.add(animation(\"position\", values: frames.map { NSValue(cgPoint: $0.balls[index]) }),\n154:                      forKey: \"ballLoop\")\n155:         }\n156:         rack.add(animation(\"opacity\", values: frames.map { NSNumber(value: Double($0.rackOpacity)) }),\n157:                  forKey: \"rackOpacity\")\n158:         rack.add(animation(\"transform.translation.y\", values: frames.map { NSNumber(value: Double($0.rackLift)) }),\n159:                  forKey: \"rackLift\")\n160:     }\n161: }\n162: \n163: #Preview(\"Light\") {"
+          }
+        ]
+      },
+      {
+        "path": "CuePhys/Features/Training/Views/DailyClearanceButtonMotion.swift",
+        "sha256": "ba506df6f9f0992e75569e0467a231e5a2b299f51a32827539489f5d202444ad",
+        "excerpts": [
+          {
+            "start": 6,
+            "end": 13,
+            "text": "6:     static let rackSize: CGFloat = 28\n7:     static let sampleRate = 120\n8:     static let rollDuration = 5.2\n9:     static let gatherStart = 0.65 + rollDuration + 0.65\n10:     static let gatherEnd = gatherStart + rollDuration\n11:     static let duration = gatherEnd + 3.5\n12:     let size: CGSize\n13:     let radius: CGFloat"
+          },
+          {
+            "start": 67,
+            "end": 126,
+            "text": "67:     }\n68: \n69:     private static func simulate(home: [CGPoint], radius: CGFloat, size: CGSize) -> [[CGPoint]] {\n70:         var points = home\n71:         var velocities: [CGPoint] = [\n72:             CGPoint(x: 72, y: -65), CGPoint(x: -45, y: -50), CGPoint(x: 95, y: -40),\n73:             CGPoint(x: -60, y: 40), CGPoint(x: 82, y: 72), CGPoint(x: 100, y: 60)\n74:         ]\n75:         var result = [points]\n76:         let dt: CGFloat = 1 / CGFloat(sampleRate * 4)\n77:         // Only the capsule edge is a static obstacle; balls may cross the title and arrow.\n78:         let cap = size.height / 2\n79:         let limit = cap - radius - 1.5\n80:         guard size.width > size.height, limit > 0 else { return [home] }\n81: \n82:         func constrain(_ p: inout CGPoint, _ v: inout CGPoint) {\n83:             let nearest = CGPoint(x: min(size.width - cap, max(cap, p.x)), y: cap)\n84:             let dx = p.x - nearest.x, dy = p.y - nearest.y\n85:             let distance = hypot(dx, dy)\n86:             if distance > limit {\n87:                 let nx = dx / distance, ny = dy / distance\n88:                 p = CGPoint(x: nearest.x + nx * limit, y: nearest.y + ny * limit)\n89:                 let outward = v.x * nx + v.y * ny\n90:                 if outward > 0 { v.x -= 2 * outward * nx; v.y -= 2 * outward * ny }\n91:             }\n92:         }\n93: \n94:         for tick in 1...Int(rollDuration * Double(sampleRate)) {\n95:             let time = Double(tick) / Double(sampleRate)\n96:             for _ in 0..<4 {\n97:                 // Nearly elastic early motion, followed by a visible natural slowdown.\n98:                 let drag = CGFloat(time < 2.6 ? 0.08 : 1.6 + (time - 2.6) * 0.9)\n99:                 for i in points.indices {\n100:                     velocities[i].x *= exp(-drag * dt)\n101:                     velocities[i].y *= exp(-drag * dt)\n102:                     points[i].x += velocities[i].x * dt\n103:                     points[i].y += velocities[i].y * dt\n104:                 }\n105:                 for _ in 0..<8 {\n106:                     for i in points.indices { constrain(&points[i], &velocities[i]) }\n107:                     for i in 0..<points.count {\n108:                         for j in (i + 1)..<points.count {\n109:                             let dx = points[j].x - points[i].x, dy = points[j].y - points[i].y\n110:                             let distance = hypot(dx, dy)\n111:                             guard distance < 2 * radius, distance > 0.000001 else { continue }\n112:                             let nx = dx / distance, ny = dy / distance\n113:                             let correction = (2 * radius - distance) / 2\n114:                             points[i].x -= nx * correction; points[i].y -= ny * correction\n115:                             points[j].x += nx * correction; points[j].y += ny * correction\n116:                             let relative = (velocities[j].x - velocities[i].x) * nx\n117:                                 + (velocities[j].y - velocities[i].y) * ny\n118:                             if relative < 0 {\n119:                                 velocities[i].x += relative * nx; velocities[i].y += relative * ny\n120:                                 velocities[j].x -= relative * nx; velocities[j].y -= relative * ny\n121:                             }\n122:                         }\n123:                     }\n124:                 }\n125:             }\n126:             result.append(points)"
+          }
+        ]
+      }
+    ],
+    "E07": [
+      {
+        "path": "CuePhysTests/PositionPlayFreeAimTests.swift",
+        "sha256": "f395c33e010fdcdc1814a2a8f11e0a3772d33833ebc30c87c1dc404e42824523",
+        "excerpts": [
+          {
+            "start": 3203,
+            "end": 3267,
+            "text": "3203:     func testSpinSampleInvalidatesTrajectoryAndCommitsBothAxesOnce() async throws {\n3204:         let vm = try await makeVM()\n3205:         defer { vm.clearTable() }\n3206:         let routes = vm.scene.rootNode.childNodes.filter { $0.name == \"tableProjectedAssist\" }\n3207:         XCTAssertFalse(routes.isEmpty)\n3208:         let requests = vm.entryTiming[\"solveRequests\", default: 0]\n3209:         vm.updateSpin(x: 0.12, y: 0.18)\n3210:         XCTAssertEqual(vm.entryTiming[\"solveRequests\", default: 0], requests + 1)\n3211:         XCTAssertEqual(vm.spinX, 0.12)\n3212:         XCTAssertEqual(vm.spinY, 0.18)\n3213:         XCTAssertTrue(routes.allSatisfy { $0.parent != nil && $0.opacity > 0 }, \"The pending input retains its physical reference\")\n3214:         XCTAssertFalse(vm.isFeasible, \"The displayed reference has no execution authority\")\n3215:         vm.play()\n3216:         XCTAssertFalse(vm.isPlaying, \"The retained preview must not authorize the old spin\")\n3217:         try await ready { !vm.isComputing }\n3218:         XCTAssertNotNil(vm.livePreviewShot, \"The first completed preview is cached after delivery\")\n3219:         XCTAssertEqual(vm.solvedShot?.shot.spinX, 0.12)\n3220:         XCTAssertEqual(vm.solvedShot?.shot.spinY, 0.18)\n3221:     }\n3222: \n3223:     func testContinuousSpinDeliversAndFinalResetMatchesPhysics() async throws {\n3224:         let vm = try await makeVM()\n3225:         defer { vm.clearTable() }\n3226:         let before = vm.currentSnapshot()\n3227:         for i in 1...70 {\n3228:             vm.updateSpin(x: Double(i) / 500, y: Double(i) / 400)\n3229:             assertSteadyPreviewOpacity(vm)\n3230:             XCTAssertTrue(vm.scene.rootNode.childNodes.contains { $0.name == \"tableProjectedAssist\" && !$0.isHidden })\n3231:             XCTAssertFalse(try XCTUnwrap(vm.scene.ghostBallNode).isHidden)\n3232:             XCTAssertFalse(vm.isFeasible)\n3233:             vm.play()\n3234:             XCTAssertFalse(vm.isPlaying)\n3235:             try await Task.sleep(for: .milliseconds(10))\n3236:         }\n3237:         try await ready { !vm.isComputing }\n3238:         XCTAssertGreaterThan(vm.entryTiming[\"livePreviewDeliveries\", default: 0], 0)\n3239:         XCTAssertEqual(vm.solvedShot?.shot.spinX, vm.spinX)\n3240:         XCTAssertEqual(vm.solvedShot?.shot.spinY, vm.spinY)\n3241:         vm.updateSpin(x: 0, y: 0)\n3242:         XCTAssertNotNil(vm.livePreviewShot)\n3243:         try await ready { !vm.isComputing }\n3244:         let final = try XCTUnwrap(vm.solvedShot)\n3245:         XCTAssertEqual(final.shot.spinX, 0)\n3246:         XCTAssertEqual(final.shot.spinY, 0)\n3247:         let independent = try XCTUnwrap(PositionPlayShotSolver.solve(before: before, shot: final.shot, surfaceY: vm.scene.surfaceY))\n3248:         XCTAssertEqual(final.prediction.cuePath.map { [$0.x, $0.y, $0.z] }, independent.cuePath.map { [$0.x, $0.y, $0.z] })\n3249:         XCTAssertFalse(vm.isPlaying)\n3250:     }\n3251: \n3252:     func testSpinPreviewInvalidatesOnLeavingAndOtherHostsStayDiscrete() async throws {\n3253:         let vm = try await makeVM()\n3254:         defer { vm.clearTable() }\n3255:         vm.updateSpin(x: 0.1, y: 0.2)\n3256:         vm.cancelInteractiveTrajectoryPreview()\n3257:         let deliveries = vm.entryTiming[\"livePreviewDeliveries\", default: 0]\n3258:         try await Task.sleep(for: .milliseconds(250))\n3259:         XCTAssertNil(vm.livePreviewShot)\n3260:         XCTAssertEqual(vm.entryTiming[\"livePreviewDeliveries\", default: 0], deliveries)\n3261:         vm.play()\n3262:         XCTAssertFalse(vm.isPlaying)\n3263:         vm.usesContinuousTrajectoryPreview = false\n3264:         vm.updateSpin(x: 0.2, y: 0.1)\n3265:         XCTAssertNil(vm.livePreviewShot)\n3266:         try await ready { !vm.isComputing }\n3267:         XCTAssertEqual(vm.solvedShot?.shot.spinX, 0.2)"
+          }
+        ]
+      },
+      {
+        "path": "CuePhysTests/DailyClearanceControllerTests.swift",
+        "sha256": "8213fb1ba45e122b76cef9bb316c6123296fda88fe3fe6626271980b2040b4ff",
+        "excerpts": [
+          {
+            "start": 490,
+            "end": 512,
+            "text": "490:     func test_timerFlushIsIdempotentAndDoesNotCountBackgroundTime() {\n491:         let controller = makeController()\n492:         controller.start(host: host, defaultGame: .nineBall)\n493:         clock = clock.addingTimeInterval(10)\n494:         controller.flushActivity()\n495:         XCTAssertEqual(controller.elapsedSeconds, 10, accuracy: 0.001)\n496: \n497:         clock = clock.addingTimeInterval(100)\n498:         controller.flushActivity()\n499:         XCTAssertEqual(controller.elapsedSeconds, 10, accuracy: 0.001)\n500: \n501:         controller.resumeActivity()\n502:         clock = clock.addingTimeInterval(5)\n503:         XCTAssertEqual(controller.elapsedSeconds, 15, accuracy: 0.001)\n504:     }\n505: \n506:     func test_layoutEditingAndBackgroundKeepBoardAndExcludePausedTime() {\n507:         let controller = makeController()\n508:         controller.start(host: host, defaultGame: .nineBall)\n509:         host.deliverLast()\n510:         let phase = controller.phase, shots = controller.shotCount\n511:         clock = clock.addingTimeInterval(10)\n512:         controller.flushActivity() // Enter editor."
+          }
+        ]
+      },
+      {
+        "path": "CuePhysTests/ActiveTrainingViewModelTests.swift",
+        "sha256": "d0ccffce98a6b07218b440779047c923638416131e5691302a606f5c894f5e35",
+        "excerpts": [
+          {
+            "start": 185,
+            "end": 229,
+            "text": "185:     func testRestCountdownForegroundReturnDoesNotReplaySystemSecond() throws {\n186:         let recorder = RestActivityRecorder()\n187:         var cues = 0\n188:         let vm = ActiveTrainingViewModel(mode: .free, liveActivityManager: recorder,\n189:             playRestCountdownFeedback: { cues += 1 })\n190:         defer { vm.stopRestTimer() }\n191:         vm.startRestTimer()\n192:         let end = try XCTUnwrap(recorder.starts.first?.endDate)\n193:         vm.refreshTimers(now: end.addingTimeInterval(-10))\n194:         vm.restAppActivityChanged(active: false)\n195:         vm.refreshTimers(now: end.addingTimeInterval(-9))\n196:         XCTAssertEqual(cues, 1)\n197:         vm.restAppActivityChanged(active: true, now: end.addingTimeInterval(-7))\n198:         vm.restAppActivityChanged(active: true, now: end.addingTimeInterval(-7))\n199:         vm.refreshTimers(now: end.addingTimeInterval(-7))\n200:         XCTAssertEqual(cues, 1)\n201:         vm.refreshTimers(now: end.addingTimeInterval(-6))\n202:         XCTAssertEqual(cues, 2)\n203:     }\n204: \n205:     func testRestCountdownExtensionSkipAndRestartInvalidateOldCues() throws {\n206:         let recorder = RestActivityRecorder()\n207:         var cues = 0\n208:         var completions = 0\n209:         let vm = ActiveTrainingViewModel(mode: .free, liveActivityManager: recorder,\n210:             playRestCompletionFeedback: { completions += 1 },\n211:             playRestCountdownFeedback: { cues += 1 })\n212:         defer { vm.stopRestTimer() }\n213:         vm.startRestTimer()\n214:         let end = try XCTUnwrap(recorder.starts.first?.endDate)\n215:         vm.refreshTimers(now: end.addingTimeInterval(-10))\n216:         vm.addRestTime(30, now: end.addingTimeInterval(-10))\n217:         vm.refreshTimers(now: end)\n218:         XCTAssertEqual(cues, 1)\n219:         XCTAssertEqual(completions, 0)\n220:         vm.refreshTimers(now: end.addingTimeInterval(20))\n221:         XCTAssertEqual(cues, 2)\n222:         vm.skipRestTimer()\n223:         vm.refreshTimers(now: end.addingTimeInterval(30))\n224:         XCTAssertEqual(completions, 0)\n225:         vm.restDuration = 10\n226:         vm.startRestTimer()\n227:         XCTAssertEqual(cues, 3, \"A new interval must not inherit the previous ten-second cue\")\n228:     }\n229: "
+          }
+        ]
+      },
+      {
+        "path": "CuePhysTests/DailyClearanceButtonMotionTests.swift",
+        "sha256": "1b524fbba33cf815a119f7fd664bc118c32e798b978a5f335c2012dcc0da706f",
+        "excerpts": [
+          {
+            "start": 1,
+            "end": 75,
+            "text": "1: import XCTest\n2: @testable import CuePhys\n3: \n4: final class DailyClearanceButtonMotionTests: XCTestCase {\n5:     func testEntireLoopKeepsWholeBallsInsideCapsuleWithoutOverlappingEachOther() {\n6:         for width in [118.0, 124, 132, 148, 180, 240] {\n7:             for height in [44.0, 48, 56] {\n8:                 let motion = DailyClearanceButtonMotion(size: CGSize(width: width, height: height))\n9:                 for tick in 0...Int(ceil(DailyClearanceButtonMotion.duration * 120)) {\n10:                     let points = motion.frame(at: Double(tick) / 120).balls\n11:                     XCTAssertEqual(points.count, 6)\n12:                     for (index, p) in points.enumerated() {\n13:                         let cap = height / 2\n14:                         let capX = min(width - cap, max(cap, p.x))\n15:                         XCTAssertGreaterThanOrEqual(cap - hypot(p.x - capX, p.y - cap) - motion.radius, 1.4)\n16:                         for other in points.dropFirst(index + 1) {\n17:                             XCTAssertGreaterThanOrEqual(hypot(p.x - other.x, p.y - other.y), 2 * motion.radius - 0.04)\n18:                         }\n19:                     }\n20:                 }\n21:             }\n22:         }\n23:     }\n24: \n25:     func testPhaseSequenceRestAndSeamlessLoop() {\n26:         let motion = DailyClearanceButtonMotion(size: CGSize(width: 124, height: 44))\n27:         XCTAssertEqual(motion.frame(at: 0).balls, motion.home)\n28:         XCTAssertEqual(motion.frame(at: 0).rackOpacity, 0.7)\n29:         XCTAssertEqual(motion.frame(at: 1).rackOpacity, 0)\n30:         XCTAssertNotEqual(motion.frame(at: 2).balls, motion.home)\n31:         XCTAssertTrue(motion.rolling.contains { $0.contains { $0.x > 90 } }, \"Balls must explore the button, not just the icon slot\")\n32:         let titleRect = CGRect(x: 42, y: 13, width: 74, height: 18)\n33:         XCTAssertTrue(motion.rolling.contains { $0.contains { titleRect.contains($0) } },\n34:                       \"Balls must travel through the title area rather than treating it as an obstacle\")\n35:         XCTAssertEqual(motion.frame(at: 6).balls, motion.frame(at: 6.4).balls)\n36:         let settled = DailyClearanceButtonMotion.gatherEnd + 1\n37:         let duration = DailyClearanceButtonMotion.duration\n38:         XCTAssertEqual(motion.frame(at: settled).balls, motion.home)\n39:         XCTAssertEqual(motion.frame(at: settled).rackOpacity, 0.7)\n40:         XCTAssertEqual(motion.frame(at: duration - 0.01).balls, motion.frame(at: duration).balls)\n41:         for t in stride(from: 0.0, through: duration, by: 0.125) {\n42:             for (a, b) in zip(motion.frame(at: t).balls, motion.frame(at: t + duration).balls) {\n43:                 XCTAssertEqual(a.x, b.x, accuracy: 1e-9)\n44:                 XCTAssertEqual(a.y, b.y, accuracy: 1e-9)\n45:             }\n46:         }\n47:         // Equal intervals in either direction must cover the same path at the same speed.\n48:         for tick in 0...624 {\n49:             let t = Double(tick) / 120\n50:             let outward = motion.frame(at: 0.65 + t).balls\n51:             let returning = motion.frame(at: DailyClearanceButtonMotion.gatherEnd - t).balls\n52:             for (a, b) in zip(outward, returning) {\n53:                 XCTAssertEqual(a.x, b.x, accuracy: 1e-9)\n54:                 XCTAssertEqual(a.y, b.y, accuracy: 1e-9)\n55:             }\n56:         }\n57:     }\n58: }"
+          }
+        ]
+      }
+    ],
+    "E08": [
+      {
+        "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+        "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+        "excerpts": [
+          {
+            "start": 1973,
+            "end": 2004,
+            "text": "1973:     private func nudgeFreeAim(byDegrees delta: Float, tableAimCamera: CameraRig?) {\n1974:         guard !isPlaying, delta.isFinite, delta != 0 else { return }\n1975:         p01TargetCameraSelection = nil\n1976:         if scene.cameraRig?.usesSimpleCueCamera == true || scene.cameraRig?.usesP01Camera == true { cancelPendingSelectionCamera() }\n1977:         let previousSelection = selectionSnapshot\n1978:         defer { invalidateTwoViewContextForSelection(from: previousSelection) }\n1979:         scene.cancelPocketSelectionFeedback()\n1980:         selectionChangeDepth += 1\n1981:         defer {\n1982:             selectionChangeDepth -= 1\n1983:             if let tableAimCamera, let cue = scene.cueBallNode, !cue.isHidden, let aim = currentPlayerAim {\n1984:                 let cuePosition = cue.position\n1985:                 tableAimCamera.followP01TableAim(cue: cuePosition, aim: aim, fallbackStrike: {\n1986:                     CueStroke.strikePosition(cue: cuePosition, aim: aim, spinX: spinX, spinY: spinY)\n1987:                 }) {\n1988:                     recompute(interactive: true, continuousPreview: usesContinuousTrajectoryPreview, adjustingAim: true)\n1989:                 }\n1990:             } else {\n1991:                 recompute(interactive: true, continuousPreview: usesContinuousTrajectoryPreview, adjustingAim: true)\n1992:             }\n1993:         }\n1994:         if usesShotComfortRanking { dailyManualSelection = true }\n1995:         if usesAutomaticPocketFallback && aimMode == .pocket {\n1996:             enterTemporaryFree(\"已调整方向，暂用自由模式\", preservesSolvedDirection: true, automatic: false)\n1997:         }\n1998:         guard aimMode == .free else { return }\n1999:         let base = freeAimDir ?? defaultFreeAim() ?? SCNVector3(1, 0, 0)\n2000:         freeAimDir = AngleSceneCalculator.rotatedAim(base, byDegrees: delta)\n2001:         closeupGate.noteAimChanged()\n2002:         if tableAimCamera == nil { followManualCameraAim() }\n2003:     }\n2004: "
+          },
+          {
+            "start": 2772,
+            "end": 2797,
+            "text": "2772:     private func currentShotIntent() -> PlannedShot? {\n2773:         guard let cueNode = scene.allBallNodes[PositionPlayBall.cueKey], !cueNode.isHidden else { return nil }\n2774:         let context = PlannedShot.SelectionContext(prefersPocketAssist: preferredAimMode == .pocket,\n2775:             isManual: dailyManualSelection, requestedTargetKey: selectedTargetKey,\n2776:             requestedPocketIndex: selectedPocketIndex >= 0 ? selectedPocketIndex : nil,\n2777:             temporaryFreeReason: temporaryFreeReason, selectionSource: selectionSource)\n2778:         switch aimMode {\n2779:         case .pocket:\n2780:             guard let targetKey = selectedTargetKey,\n2781:                   let targetNode = scene.allBallNodes[targetKey], !targetNode.isHidden,\n2782:                   selectedPocketIndex >= 0,\n2783:                   let pocketId = ShotIntent.pocketId(for: selectedPocketIndex) else { return nil }\n2784:             let candidate = usesShotComfortRanking ? dailyCandidates(keys: [targetKey])\n2785:                 .first(where: { $0.pocketIndex == selectedPocketIndex }) : nil\n2786:             return PlannedShot(targetKey: targetKey, pocket: pocketId,\n2787:                                velocity: velocity, spinX: spinX, spinY: spinY, selectionContext: context,\n2788:                                pocketAim: candidate.map { AngleSceneCalculator.sceneToNormalized(position: $0.aim) }\n2789:                                    .map { CanvasPoint(x: Double($0.x), y: Double($0.y)) })\n2790:         case .free:\n2791:             guard let dir = freeAimDir else { return nil }\n2792:             return PlannedShot(targetKey: \"\", pocket: \"\",\n2793:                                velocity: velocity, spinX: spinX, spinY: spinY,\n2794:                                freeAim: PositionPlayShotSolver.canvasDirection(fromScene: dir), selectionContext: context)\n2795:         }\n2796:     }\n2797: "
+          }
+        ]
+      },
+      {
+        "path": "CuePhys/Core/PositionPlay/PositionPlayShotSolver.swift",
+        "sha256": "888ee2db7cbcbfd7e46ad2d16b8aeb1189259bc78b257a1c8f80079c62624b6c",
+        "excerpts": [
+          {
+            "start": 63,
+            "end": 115,
+            "text": "63:     /// 求解一杆。袋口模式走 `ShotPredictor.predict`（闭环瞄准），自由模式走 `simulateFree`（直瞄）。\n64:     /// 返回 nil = 快照/意图不完整（缺母球、缺目标球、袋口非法）。\n65:     static func solve(before: BoardSnapshot, shot: PlannedShot, surfaceY: Float,\n66:                       cancellation: PredictionCancellation? = nil) -> ShotPrediction? {\n67:         #if DEBUG\n68:         cancellation?.recordWork(\"shotPrediction\")\n69:         #endif\n70:         guard cancellation?.isCancelled != true else { return nil }\n71:         guard let cuePt = before.onTable[PositionPlayBall.cueKey] else { return nil }\n72:         let cue = scenePoint(cuePt, surfaceY: surfaceY)\n73: \n74:         if let aim = shot.freeAim {\n75:             let balls: [ObstacleBall] = before.onTable.compactMap { key, pt in\n76:                 guard key != PositionPlayBall.cueKey else { return nil }\n77:                 return ObstacleBall(name: key, position: scenePoint(pt, surfaceY: surfaceY))\n78:             }\n79:             var prediction = ShotPredictor.simulateFree(\n80:                 cueBall: cue,\n81:                 aimDir: sceneDirection(fromCanvas: aim),\n82:                 velocity: Float(shot.velocity),\n83:                 spinX: Float(shot.spinX), spinY: Float(shot.spinY),\n84:                 surfaceY: surfaceY, balls: balls, cancellation: cancellation\n85:             )\n86:             guard cancellation?.isCancelled != true else { return nil }\n87:             prediction.ordinaryShotCameraPlan = ShotCameraTransitionPlan.make(prediction: prediction, target: .firstContact)\n88:             return prediction\n89:         }\n90: \n91:         guard let targetPt = before.onTable[shot.targetKey],\n92:               let pocketIndex = ShotIntent.pocketIndex(for: shot.pocket) else { return nil }\n93:         let target = scenePoint(targetPt, surfaceY: surfaceY)\n94:         let obstacles: [ObstacleBall] = before.onTable.compactMap { key, pt in\n95:             guard key != PositionPlayBall.cueKey, key != shot.targetKey else { return nil }\n96:             return ObstacleBall(name: key, position: scenePoint(pt, surfaceY: surfaceY))\n97:         }\n98:         var input = ShotInput(\n99:             cueBall: cue, targetBall: target, pocketIndex: pocketIndex,\n100:             velocity: Float(shot.velocity), spinX: Float(shot.spinX), spinY: Float(shot.spinY),\n101:             surfaceY: surfaceY, obstacles: obstacles\n102:         )\n103:         if let aim = shot.pocketAim {\n104:             guard aim.x.isFinite, aim.y.isFinite else { return nil }\n105:             input.pocketAimOverride = scenePoint(aim, surfaceY: surfaceY)\n106:         }\n107:         // 快路径（瞄准预测性能优化 P1）：黄金分割 + 解析瞄准评分（~15 次闭式评估）+ 1 次全保真模拟，\n108:         // 替代 `predict` 的三级网格 75 次模拟。对拍保证：`AnalyticAimParityTests`（Δoffset 全量 0°、零丢解）\n109:         // + `PositionPlaySolverTests.test_fastPath_matchesPredict_potOutcome`（进袋判定一致）\n110:         // + `BatchSequenceReplayRegressionTests`（171 杆重放 dump 对拍）。\n111:         var prediction = ShotPredictor.predictForPositionSolve(input, includePresentation: true, cancellation: cancellation)\n112:         guard cancellation?.isCancelled != true else { return nil }\n113:         prediction.ordinaryShotCameraPlan = ShotCameraTransitionPlan.make(prediction: prediction,\n114:                                                                         target: .nominated(ShotInput.targetBallName))\n115:         return prediction"
+          }
+        ]
+      }
+    ],
+    "E09": [
+      {
+        "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+        "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+        "excerpts": [
+          {
+            "start": 3523,
+            "end": 3536,
+            "text": "3523: \n3524:     static func connect(vm: PositionPlayViewModel, rules: FreePlayRulesSession,\n3525:                         daily: DailyClearanceController, notices: BTRuleNoticeCenter,\n3526:                         mode: FreePlayEntryMode, isEditor: Bool, isTryout: Bool,\n3527:                         usesEditorAttackRecommendations: Bool = false) {\n3528:         // Install before setup/loadBoard so the first recommendation uses the page policy.\n3529:         // Editors and guided tryouts retain authored targets and archived shot parameters.\n3530:         vm.resetsVelocityAfterShot = !isEditor && !isTryout\n3531:         vm.usesAttackRecommendations = !isTryout\n3532:             && (usesEditorAttackRecommendations || (!isEditor && (mode == .shotSimulation || mode == .dailyClearance)))\n3533:         vm.usesShotComfortRanking = !isTryout && (!isEditor || vm.usesAttackRecommendations)\n3534:         vm.usesAutomaticPocketFallback = true\n3535:         vm.hasRuleDefinedTargets = mode == .dailyClearance || mode == .multiBallPractice\n3536:         vm.legalAimTargets = { [weak rules, weak daily] keys in"
+          }
+        ]
+      },
+      {
+        "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+        "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+        "excerpts": [
+          {
+            "start": 2149,
+            "end": 2205,
+            "text": "2149:     private func autoSelectTarget(keepingCameraContext: Bool = false) {\n2150:         guard !practiceRequiresExplicitAim else { return }\n2151:         guard automaticRecommendationEnabled else { retainManualAim(); return }\n2152:         selectionSource = .automatic\n2153:         let previousSelection = selectionSnapshot\n2154:         selectionChangeDepth += 1\n2155:         defer {\n2156:             selectionChangeDepth -= 1\n2157:             let changed = previousSelection.target != selectedTargetKey || previousSelection.pocket != selectedPocketIndex\n2158:             pendingAutomaticPocketFeedback = aimMode == .pocket && selectedTargetKey != nil && selectedPocketIndex >= 0\n2159:                 && (!usesAttackRecommendations || changed)\n2160:             if changed {\n2161:                 if !keepingCameraContext {\n2162:                     invalidateTwoViewContextForSelection(from: previousSelection)\n2163:                     queueSelectionCamera()\n2164:                 }\n2165:             }\n2166:         }\n2167:         scene.cancelPocketSelectionFeedback()\n2168:         guard let cue = scene.allBallNodes[PositionPlayBall.cueKey], !cue.isHidden else {\n2169:             selectedTargetKey = nil\n2170:             selectedPocketIndex = -1\n2171:             return\n2172:         }\n2173:         let tableTargets = Set(onTableKeys.filter { !PositionPlayBall.isCue($0) })\n2174:         let candidates = (legalAimTargets?(tableTargets) ?? tableTargets).intersection(tableTargets)\n2175:         if let target = practiceLockedTarget, candidates.contains(target), let pocket = practiceLockedPocket {\n2176:             selectedTargetKey = target\n2177:             applyDailyPocket(pocket, available: directPocketAssessment(pocket) != .unavailable)\n2178:             return\n2179:         }\n2180:         dailyManualSelection = false\n2181:         if preferredAimMode == .free {\n2182:             selectedTargetKey = candidates.sorted().min { distanceToCue($0, cue: cue.position) < distanceToCue($1, cue: cue.position) }\n2183:             selectedPocketIndex = -1\n2184:             if keepingCameraContext, p01SelectionCamera?.p01Snapshot?.state.view == .thirdPerson,\n2185:                let key = selectedTargetKey, let node = scene.allBallNodes[key] {\n2186:                 setFreeAim(toward: node.position)\n2187:             }\n2188:             return\n2189:         }\n2190:         if usesShotComfortRanking {\n2191:             let preferred = previousSelection.target.map { (target: $0, pocket: previousSelection.pocket) }\n2192:             let best = DailyShotRecommendation.best(dailyCandidates(keys: candidates, forSelection: true),\n2193:                                                      preferred: preferred)\n2194:             selectedTargetKey = best?.targetKey ?? candidates.sorted().min {\n2195:                 distanceToCue($0, cue: cue.position) < distanceToCue($1, cue: cue.position)\n2196:             }\n2197:             applyDailyPocket(best?.pocketIndex ?? -1, available: best != nil)\n2198:             return\n2199:         }\n2200:         selectedTargetKey = candidates.sorted().min { a, b in\n2201:             distanceToCue(a, cue: cue.position) < distanceToCue(b, cue: cue.position)\n2202:         }\n2203:         if selectedTargetKey != nil { selectBestPocket() }\n2204:         else { selectedPocketIndex = -1 }\n2205:     }"
+          },
+          {
+            "start": 2213,
+            "end": 2247,
+            "text": "2213:     private func dailyCandidates(keys: Set<String>, forSelection: Bool = false) -> [DailyShotRecommendation.Candidate] {\n2214:         guard let cue = scene.allBallNodes[PositionPlayBall.cueKey], !cue.isHidden else { return [] }\n2215:         let balls = onTableKeys.compactMap { key -> (String, SCNVector3)? in\n2216:             guard !PositionPlayBall.isCue(key), let node = scene.allBallNodes[key], !node.isHidden else { return nil }\n2217:             return (key, node.position)\n2218:         }\n2219:         var board = Dictionary(uniqueKeysWithValues: balls.map { ($0.0, SIMD3($0.1.x, $0.1.y, $0.1.z)) })\n2220:         board[PositionPlayBall.cueKey] = SIMD3(cue.position.x, cue.position.y, cue.position.z)\n2221:         if board != recommendationBoard || recommendationUsesComfort != usesShotComfortRanking {\n2222:             recommendationBoard = board; recommendationUsesComfort = usesShotComfortRanking\n2223:             recommendationCache.removeAll()\n2224:             attackRecommendationCache.removeAll()\n2225:         }\n2226:         let targets = balls.filter { keys.contains($0.0) }\n2227:         if usesAttackRecommendations, forSelection, preferredAimMode == .pocket {\n2228:             var assessment = DefenseAttackAssessment()\n2229:             assessment.usePrecomputedWindows = true\n2230:             return targets.flatMap { key, target -> [DailyShotRecommendation.Candidate] in\n2231:                 if let cached = attackRecommendationCache[key] { return cached }\n2232:                 do {\n2233:                     let routes = try DailyShotRecommendation.attackCandidates(cue: cue.position, target: target,\n2234:                         targetKey: key, obstacles: balls.filter { $0.0 != key }.map { $0.1 },\n2235:                         surfaceY: surfaceY, assessment: &assessment)\n2236:                     attackRecommendationCache[key] = routes\n2237:                     return routes\n2238:                 } catch {\n2239:                     // An interrupted search must not cache an incomplete recommendation.\n2240:                     return []\n2241:                 }\n2242:             }\n2243:         }\n2244:         return targets.flatMap { key, target in\n2245:             if usesAttackRecommendations, let attack = attackRecommendationCache[key],\n2246:                let candidate = DailyShotRecommendation.best(attack.filter { $0.pocketIndex == selectedPocketIndex }) {\n2247:                 return [candidate]"
+          },
+          {
+            "start": 3317,
+            "end": 3331,
+            "text": "3317:         recommendTargetAfterShot()\n3318:     }\n3319: \n3320:     /// The host has settled the balls and updated its legal target set.\n3321:     func recommendTargetAfterShot() {\n3322:         let rig = scene.cameraRig\n3323:         selectionSource = .automatic\n3324:         selectedTargetKey = nil\n3325:         let keepContext = rig?.p01AnchoredTransitions == true\n3326:         autoSelectTarget(keepingCameraContext: keepContext)\n3327:         if keepContext { frameP01AutomaticSelection(returnToThirdPerson: automaticRecommendationEnabled || observedRollingShot) }\n3328:         recompute()\n3329:     }\n3330: \n3331:     private func frameP01AutomaticSelection(returnToThirdPerson: Bool = false) {"
+          }
+        ]
+      },
+      {
+        "path": "CuePhys/Core/PositionPlay/DailyShotRecommendation.swift",
+        "sha256": "6ef81bfff19b6c7819d19c2598c36ef2eb08f65c3bb0e26ec76b692cb041fef2",
+        "excerpts": [
+          {
+            "start": 19,
+            "end": 38,
+            "text": "19:     /// The attacker's ranking is the inverse of the v9 defensive grade.\n20:     static func attackCandidates(cue: SCNVector3, target: SCNVector3, targetKey: String,\n21:                                  obstacles: [SCNVector3], surfaceY: Float,\n22:                                  assessment: inout DefenseAttackAssessment) throws -> [Candidate] {\n23:         func point(_ position: SCNVector3) -> DefenseAttackAssessment.P {\n24:             .init(Double(position.x), Double(position.z))\n25:         }\n26:         let routes = try assessment.pipeAttack(point(cue), point(target), obstacles.map(point),\n27:                                                confirmingBlocks: false)\n28:         return routes.routes.compactMap { route in\n29:             guard let cut = route.cutDegrees, cut < AngleSceneCalculator.maxCutAngle,\n30:                   MiddlePocketRegion.assess(target: target, pocket: route.pocket,\n31:                                             calibration: MiddlePocketRegion.production) != .outside else { return nil }\n32:             let aim = SCNVector3(Float(route.aim[0]), surfaceY, Float(route.aim[1]))\n33:             return Candidate(targetKey: targetKey, pocketIndex: route.pocket, aim: aim, cutDegrees: cut,\n34:                              cueTargetDistance: (point(cue) - point(target)).length,\n35:                              targetPocketDistance: (point(aim) - point(target)).length,\n36:                              comfortScore: route.comfort, attackScore: 100 - route.score,\n37:                              targetToleranceDegrees: route.tolerance)\n38:         }"
+          }
+        ]
+      },
+      {
+        "path": "CuePhys/Features/DefensePractice/DefenseAttackAssessment.swift",
+        "sha256": "ffc21f6bdfc3745309e6abbaf03e8aacac18c1d6300498fee0155ac075c2e30c",
+        "excerpts": [
+          {
+            "start": 73,
+            "end": 145,
+            "text": "73: mutating func pipeAttack(_ cue:P,_ ball:P,_ others:[P], confirmingBlocks: Bool = true) throws -> PipeResult {\n74:  var result = PipeResult()\n75:  for pocket in 0..<6 {\n76:   try Task.checkCancellation()\n77:   let w = window(ball,pocket), base = w[\"baseRadians\"] as! Double\n78:   let ranges = w[\"intervals\"] as! [[String:Any]]\n79:   let reachability = PipeReachability(cue:cue,ball:ball,obstacles:others,pocket:table.pockets[pocket],rails:mainRails)\n80:   var closed = true\n81:   func route(_ angle:Double, left:Double, right:Double, estimated:Bool = false) -> PipeRoute? {\n82:    guard let end = reachability.reachableEnd(angle) else { return nil }\n83:    guard let comfort = ShotComfortScore.evaluate(cue:(cue.x,cue.z),ball:(ball.x,ball.z),aim:(end.x,end.z)) else {\n84:     incompleteComfort = true; return nil\n85:    }\n86:    return .init(pocket:pocket,leftDegrees:left,rightDegrees:right,comfort:comfort.total,aim:end.json,\n87:        zeroWidthEstimate:estimated ? true:nil,cutDegrees:Self.cutDegrees(cue:cue,ball:ball,aim:end))\n88:   }\n89:   // A zero-width route still participates in the score. If the clean scan has\n90:   // no positive window, use a reachable geometric opening candidate and label\n91:   // the zero-angle estimate; this is not a physical pot-success guarantee.\n92:   if ranges.isEmpty,\n93:      let candidate = AngleSceneCalculator.dailyPocketCandidate(cue:cue.scn,target:ball.scn,\n94:          targetKey:\"target\",pocketIndex:pocket,obstacles:others.map(\\.scn),surfaceY:0),\n95:      zeroWidthPathsClear(cue:cue,ball:ball,aim:P(Double(candidate.aim.x),Double(candidate.aim.z)),obstacles:others),\n96:      let comfort = ShotComfortScore.evaluate(cue:(cue.x,cue.z),ball:(ball.x,ball.z),\n97:          aim:(Double(candidate.aim.x),Double(candidate.aim.z))) {\n98:    let angle = atan2(Double(candidate.aim.z)-ball.z,Double(candidate.aim.x)-ball.x)-base\n99:    let offset = atan2(sin(angle),cos(angle))*180/Double.pi\n100:    var route = PipeRoute(pocket:pocket,leftDegrees:offset,rightDegrees:offset,\n101:        comfort:comfort.total,aim:[Double(candidate.aim.x),Double(candidate.aim.z)],\n102:        cutDegrees:Self.cutDegrees(cue:cue,ball:ball,aim:P(Double(candidate.aim.x),Double(candidate.aim.z))))\n103:    route.zeroWidthEstimate = true\n104:    result.routes.append(route)\n105:   }\n106:   // Exactly tangent directions are not represented by a positive-width interval.\n107:   for offset in w[\"isolatedDirections\"] as? [Double] ?? [] {\n108:    if let candidate = route(base+offset*Double.pi/180,left:offset,right:offset) {\n109:     result.routes.append(candidate)\n110:    }\n111:   }\n112:   for range in ranges {\n113:    let left = range[\"leftDegrees\"] as! Double, right = range[\"rightDegrees\"] as! Double\n114:    guard right>left else { continue }\n115:    let count = max(2,Int(ceil((right-left)/0.01)))\n116:    var best: PipeRoute?\n117:    for i in 0...count {\n118:     let angle = base+(left+(right-left)*Double(i)/Double(count))*Double.pi/180\n119:     if let candidate = route(angle,left:left,right:right), best == nil || candidate.score<best!.score {\n120:      best = candidate\n121:     }\n122:    }\n123:    if best == nil {\n124:     // Missing grid samples are NOT proof of blocking. Cover the entire closed\n125:     // interval, including both limits, or find a narrower reachable witness.\n126:     switch try reachability.search((base+left*Double.pi/180)...(base+right*Double.pi/180)) {\n127:     case .reachable(let angle): best = route(angle,left:left,right:right); closed = false\n128:     case .blocked: break\n129:     case .unresolved: closed = false\n130:     }\n131:    }\n132:    if let best { result.routes.append(best) }\n133:   }\n134:   if confirmingBlocks, !result.routes.contains(where: { $0.pocket == pocket }) {\n135:    // With no positive window, absence of a preferred aiming candidate is not\n136:    // evidence. Use a conservative envelope of the ENTIRE capture opening.\n137:    // It may include jaw-invalid directions; failing to close it stays unknown.\n138:    if ranges.isEmpty || !(w[\"isolatedDirections\"] as? [Double] ?? []).isEmpty {\n139:     if let envelope = reachability.captureEnvelope,\n140:        case .blocked = try reachability.search(envelope) {} else { closed = false }\n141:    }\n142:    if closed { result.confirmedClosedPockets.insert(pocket) }\n143:   }\n144:  }\n145:  return result"
+          },
+          {
+            "start": 300,
+            "end": 314,
+            "text": "300: mutating func window(_ b:P,_ p:Int)->[String:Any]{\n301:  let key=\"\\(b.x),\\(b.z),\\(p)\";if let v=cache[key]{return v}\n302:  if usePrecomputedWindows, let w = DefensePipeTable.shared?.window(b.scn, pocket: p) {\n303:   cache[key] = w; tableHits += 1; return w\n304:  }\n305:  var a=AngleSceneCalculator.defenseCleanWindow(b.scn,pocketIndex:p,stepDegrees:0.05)\n306:  var w=AngleSceneCalculator.defenseCleanWindow(b.scn,pocketIndex:p,stepDegrees:0.025)\n307:  func width(_ v:[String:Any])->Double{(v[\"intervals\"] as! [[String:Any]]).map{$0[\"widthDegrees\"] as! Double}.max() ?? 0}\n308:  if abs(width(a)-width(w))>0.001 {a=AngleSceneCalculator.defenseCleanWindow(b.scn,pocketIndex:p,stepDegrees:0.005);w=AngleSceneCalculator.defenseCleanWindow(b.scn,pocketIndex:p,stepDegrees:0.0025)}\n309:  windowDiff=max(windowDiff,abs(width(a)-width(w)));if (w[\"edgeStates\"] as! [Bool]).contains(true){edges+=1}\n310:  if (w[\"edgeStates\"] as! [Bool]).contains(true) { w[\"intervals\"] = [[String:Any]]() }\n311:  if geometries[p]==nil {geometries[p]=w[\"geometry\"] as? [String:Any]}\n312:  w.removeValue(forKey:\"geometry\");cache[key]=w;windowCalls+=1;return w\n313: }\n314: mutating func attack(_ cue:P,_ ball:P,_ others:[P],step:Double,early:Bool=false,preferred:Int?=nil)->[String:Any]{"
+          }
+        ]
+      }
+    ]
+  },
+  "integrity_check": {
+    "primary_paths_match_partition": true,
+    "primary_sha256_matches_current_and_baseline": 38,
+    "tracked_production_test_diff": [],
+    "runtime_validated": 0
+  }
+}

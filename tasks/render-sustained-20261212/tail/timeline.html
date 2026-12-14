@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>松手后 850 毫秒 · 每日清台 3D</title>
+<style>
+body{color:#14332e;background:#f3f6f4;font:15px/1.6 system-ui,sans-serif;margin:0}
+main{max-width:1120px;margin:28px auto;padding:0 20px 18px}h1{font-size:29px;margin:4px 0 6px;letter-spacing:-.4px}
+p{margin:4px 0;color:#44645a}small{font-weight:640;letter-spacing:1.3px;color:#237057}
+section{background:white;border:1px solid #d9e6e0;border-radius:16px;margin-top:20px;padding:20px}
+h2{margin:0;font-size:20px} .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.grid{min-width:845px;margin:0 14px 0 0}.scroll{overflow:auto;padding:0 0 8px}.scale,.line{display:grid;grid-template-columns:116px 1fr;align-items:center}
+.line{border-top:1px solid #e3ebe8;min-height:91px}.line strong{font-size:15px}.line span{font-size:13px;color:#50736c}
+.track{height:90px;position:relative;background:repeating-linear-gradient(90deg,#e7efec 0 1px,transparent 1px 11.76470588%)}
+.budget{position:absolute;height:26px;top:32px;left:0;background:#e0f4e9;border-right:2px solid #0c7053}
+.evt{position:absolute;transform:translateX(-50%);padding:0;cursor:pointer;border:none}
+.draw{top:36px;height:18px;width:6px;background:#175f53;border-radius:2px}.pending{background:#97aba5}
+.update{top:68px;background:#bc721d;width:8px;height:8px;border-radius:99px}
+.receipt{top:13px;width:10px;height:10px;transform:translateX(-50%) rotate(45deg);background:#6258ae}
+.idle{top:25px;bottom:20px;width:2px;background:#155f4c}
+.evt:focus,.evt:hover{outline:3px solid #0b211d;z-index:3}
+.scale{margin-top:12px;font-size:12px;color:#57766e}.numbers{height:24px;position:relative}.numbers b{position:absolute;transform:translateX(-50%);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0 0;font-size:13px}
+output{display:block;background:#edf3f0;min-height:25px;padding:8px 12px;border-radius:9px;font-variant-numeric:tabular-nums}
+footer{padding:14px 0;font-size:13px;color:#506760}
+</style>
+<main><small>球迹　 /　每日清台 3D　 /　2026.12.12</small>
+<h1>松手后 850 毫秒</h1>
+<p>横轴以拖瞄结束事件为零点。浅绿底止于首次退出连续调度。候选版在此后仍有绘制，持续到约 317 ms。</p>
+<p>每个版本每个机位各一次模拟器手势。最终相机矩阵未严格配对，只对照过程。第三人称候选的最终轨迹晚一个绘制周期。</p>
+<div class="legend"><span style="color:#175f53">┃ 有最终轨迹节点的绘制</span><span style="color:#758482">┃ 其余绘制</span><span style="color:#6258ae">◆ 最终解应用结束</span><span style="color:#a86412">● 视图更新结束</span></div>
+<section><div class="bar"><h2>第一人称</h2><b>绘制回调　31 → 11 次</b></div>
+<div class="scroll"><div class="grid"><div class="scale">松手后 / ms<div class="numbers">
+<b style="left:0.0%">0</b>
+<b style="left:11.764705882352942%">100</b>
+<b style="left:23.529411764705884%">200</b>
+<b style="left:35.294117647058826%">300</b>
+<b style="left:47.05882352941177%">400</b>
+<b style="left:58.8235294117647%">500</b>
+<b style="left:70.58823529411765%">600</b>
+<b style="left:82.3529411764706%">700</b>
+<b style="left:94.11764705882354%">800</b>
+</div></div>
+<div class="line"><div><strong>原版</strong><br><span>516.49 ms 退出<br>之后 1 次绘制</span></div><div class="track">
+<div class="budget" style="width:60.763270588235294%"></div>
+<button class="evt idle" style="left:60.763271%" title="516.49 ms · 原版首次退出连续调度" aria-label="516.49 ms · 原版首次退出连续调度"></button>
+<button class="evt receipt" style="left:3.680294%" title="31.28 ms · 原版最终解应用结束" aria-label="31.28 ms · 原版最终解应用结束"></button>
+<button class="evt update" style="left:0.714188%" title="6.07 ms · 原版视图更新结束" aria-label="6.07 ms · 原版视图更新结束"></button>
+<button class="evt update" style="left:2.139929%" title="18.19 ms · 原版视图更新结束" aria-label="18.19 ms · 原版视图更新结束"></button>
+<button class="evt update" style="left:4.228082%" title="35.94 ms · 原版视图更新结束" aria-label="35.94 ms · 原版视图更新结束"></button>
+<button class="evt update" style="left:5.117753%" title="43.50 ms · 原版视图更新结束" aria-label="43.50 ms · 原版视图更新结束"></button>
+<button class="evt draw pending" style="left:1.965929%" title="16.71 ms · 原版绘制 1 开始，16.91 ms 回调结束，尚未确认最终节点" aria-label="16.71 ms · 原版绘制 1 开始，16.91 ms 回调结束，尚未确认最终节点"></button>
+<button class="evt draw" style="left:3.960906%" title="33.67 ms · 原版绘制 2 开始，34.52 ms 回调结束，有最终轨迹节点" aria-label="33.67 ms · 原版绘制 2 开始，34.52 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:5.909153%" title="50.23 ms · 原版绘制 3 开始，50.60 ms 回调结束，有最终轨迹节点" aria-label="50.23 ms · 原版绘制 3 开始，50.60 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:7.839400%" title="66.63 ms · 原版绘制 4 开始，66.71 ms 回调结束，有最终轨迹节点" aria-label="66.63 ms · 原版绘制 4 开始，66.71 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:9.796718%" title="83.27 ms · 原版绘制 5 开始，83.35 ms 回调结束，有最终轨迹节点" aria-label="83.27 ms · 原版绘制 5 开始，83.35 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:11.756659%" title="99.93 ms · 原版绘制 6 开始，100.01 ms 回调结束，有最终轨迹节点" aria-label="99.93 ms · 原版绘制 6 开始，100.01 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:13.718671%" title="116.61 ms · 原版绘制 7 开始，116.69 ms 回调结束，有最终轨迹节点" aria-label="116.61 ms · 原版绘制 7 开始，116.69 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:15.677565%" title="133.26 ms · 原版绘制 8 开始，133.34 ms 回调结束，有最终轨迹节点" aria-label="133.26 ms · 原版绘制 8 开始，133.34 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:17.640765%" title="149.95 ms · 原版绘制 9 开始，150.02 ms 回调结束，有最终轨迹节点" aria-label="149.95 ms · 原版绘制 9 开始，150.02 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:19.600176%" title="166.60 ms · 原版绘制 10 开始，166.68 ms 回调结束，有最终轨迹节点" aria-label="166.60 ms · 原版绘制 10 开始，166.68 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:21.562659%" title="183.28 ms · 原版绘制 11 开始，183.36 ms 回调结束，有最终轨迹节点" aria-label="183.28 ms · 原版绘制 11 开始，183.36 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:23.523047%" title="199.95 ms · 原版绘制 12 开始，200.02 ms 回调结束，有最终轨迹节点" aria-label="199.95 ms · 原版绘制 12 开始，200.02 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:25.484859%" title="216.62 ms · 原版绘制 13 开始，216.70 ms 回调结束，有最终轨迹节点" aria-label="216.62 ms · 原版绘制 13 开始，216.70 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:27.443224%" title="233.27 ms · 原版绘制 14 开始，233.34 ms 回调结束，有最终轨迹节点" aria-label="233.27 ms · 原版绘制 14 开始，233.34 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:29.404871%" title="249.94 ms · 原版绘制 15 开始，250.02 ms 回调结束，有最终轨迹节点" aria-label="249.94 ms · 原版绘制 15 开始，250.02 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:31.364447%" title="266.60 ms · 原版绘制 16 开始，266.68 ms 回调结束，有最终轨迹节点" aria-label="266.60 ms · 原版绘制 16 开始，266.68 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:33.326059%" title="283.27 ms · 原版绘制 17 开始，283.35 ms 回调结束，有最终轨迹节点" aria-label="283.27 ms · 原版绘制 17 开始，283.35 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:35.300647%" title="300.06 ms · 原版绘制 18 开始，300.19 ms 回调结束，有最终轨迹节点" aria-label="300.06 ms · 原版绘制 18 开始，300.19 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:37.265565%" title="316.76 ms · 原版绘制 19 开始，316.89 ms 回调结束，有最终轨迹节点" aria-label="316.76 ms · 原版绘制 19 开始，316.89 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:39.225318%" title="333.42 ms · 原版绘制 20 开始，333.56 ms 回调结束，有最终轨迹节点" aria-label="333.42 ms · 原版绘制 20 开始，333.56 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:41.182247%" title="350.05 ms · 原版绘制 21 开始，350.19 ms 回调结束，有最终轨迹节点" aria-label="350.05 ms · 原版绘制 21 开始，350.19 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:43.142929%" title="366.71 ms · 原版绘制 22 开始，366.86 ms 回调结束，有最终轨迹节点" aria-label="366.71 ms · 原版绘制 22 开始，366.86 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:45.101035%" title="383.36 ms · 原版绘制 23 开始，383.49 ms 回调结束，有最终轨迹节点" aria-label="383.36 ms · 原版绘制 23 开始，383.49 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:47.071329%" title="400.11 ms · 原版绘制 24 开始，400.31 ms 回调结束，有最终轨迹节点" aria-label="400.11 ms · 原版绘制 24 开始，400.31 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:49.026647%" title="416.73 ms · 原版绘制 25 开始，416.86 ms 回调结束，有最终轨迹节点" aria-label="416.73 ms · 原版绘制 25 开始，416.86 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:50.983482%" title="433.36 ms · 原版绘制 26 开始，433.49 ms 回调结束，有最终轨迹节点" aria-label="433.36 ms · 原版绘制 26 开始，433.49 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:52.953635%" title="450.11 ms · 原版绘制 27 开始，450.25 ms 回调结束，有最终轨迹节点" aria-label="450.11 ms · 原版绘制 27 开始，450.25 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:54.923647%" title="466.85 ms · 原版绘制 28 开始，466.99 ms 回调结束，有最终轨迹节点" aria-label="466.85 ms · 原版绘制 28 开始，466.99 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:56.867624%" title="483.37 ms · 原版绘制 29 开始，483.50 ms 回调结束，有最终轨迹节点" aria-label="483.37 ms · 原版绘制 29 开始，483.50 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:58.831788%" title="500.07 ms · 原版绘制 30 开始，500.21 ms 回调结束，有最终轨迹节点" aria-label="500.07 ms · 原版绘制 30 开始，500.21 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:60.793624%" title="516.75 ms · 原版绘制 31 开始，516.89 ms 回调结束，有最终轨迹节点" aria-label="516.75 ms · 原版绘制 31 开始，516.89 ms 回调结束，有最终轨迹节点"></button>
+</div></div>
+<div class="line"><div><strong>候选版</strong><br><span>51.49 ms 退出<br>之后 8 次绘制</span></div><div class="track">
+<div class="budget" style="width:6.057329411764705%"></div>
+<button class="evt idle" style="left:6.057329%" title="51.49 ms · 候选版首次退出连续调度" aria-label="51.49 ms · 候选版首次退出连续调度"></button>
+<button class="evt receipt" style="left:3.572376%" title="30.37 ms · 候选版最终解应用结束" aria-label="30.37 ms · 候选版最终解应用结束"></button>
+<button class="evt update" style="left:0.725376%" title="6.17 ms · 候选版视图更新结束" aria-label="6.17 ms · 候选版视图更新结束"></button>
+<button class="evt update" style="left:2.268259%" title="19.28 ms · 候选版视图更新结束" aria-label="19.28 ms · 候选版视图更新结束"></button>
+<button class="evt update" style="left:4.176306%" title="35.50 ms · 候选版视图更新结束" aria-label="35.50 ms · 候选版视图更新结束"></button>
+<button class="evt update" style="left:5.213353%" title="44.31 ms · 候选版视图更新结束" aria-label="44.31 ms · 候选版视图更新结束"></button>
+<button class="evt draw pending" style="left:1.949094%" title="16.57 ms · 候选版绘制 1 开始，16.65 ms 回调结束，尚未确认最终节点" aria-label="16.57 ms · 候选版绘制 1 开始，16.65 ms 回调结束，尚未确认最终节点"></button>
+<button class="evt draw" style="left:3.967141%" title="33.72 ms · 候选版绘制 2 开始，34.54 ms 回调结束，有最终轨迹节点" aria-label="33.72 ms · 候选版绘制 2 开始，34.54 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:5.925953%" title="50.37 ms · 候选版绘制 3 开始，50.78 ms 回调结束，有最终轨迹节点" aria-label="50.37 ms · 候选版绘制 3 开始，50.78 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:9.799353%" title="83.29 ms · 候选版绘制 4 开始，83.39 ms 回调结束，有最终轨迹节点" aria-label="83.29 ms · 候选版绘制 4 开始，83.39 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:13.719447%" title="116.62 ms · 候选版绘制 5 开始，116.71 ms 回调结束，有最终轨迹节点" aria-label="116.62 ms · 候选版绘制 5 开始，116.71 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:17.642306%" title="149.96 ms · 候选版绘制 6 开始，150.06 ms 回调结束，有最终轨迹节点" aria-label="149.96 ms · 候选版绘制 6 开始，150.06 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:21.563200%" title="183.29 ms · 候选版绘制 7 开始，183.38 ms 回调结束，有最终轨迹节点" aria-label="183.29 ms · 候选版绘制 7 开始，183.38 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:25.483600%" title="216.61 ms · 候选版绘制 8 开始，216.70 ms 回调结束，有最终轨迹节点" aria-label="216.61 ms · 候选版绘制 8 开始，216.70 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:29.406118%" title="249.95 ms · 候选版绘制 9 开始，250.04 ms 回调结束，有最终轨迹节点" aria-label="249.95 ms · 候选版绘制 9 开始，250.04 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:33.334318%" title="283.34 ms · 候选版绘制 10 开始，283.45 ms 回调结束，有最终轨迹节点" aria-label="283.34 ms · 候选版绘制 10 开始，283.45 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:37.250812%" title="316.63 ms · 候选版绘制 11 开始，316.73 ms 回调结束，有最终轨迹节点" aria-label="316.63 ms · 候选版绘制 11 开始，316.73 ms 回调结束，有最终轨迹节点"></button>
+</div></div>
+</div></div><output>可点选标记或用 Tab 键查看每次绘制和更新的时间。</output></section>
+<section><div class="bar"><h2>第三人称</h2><b>绘制回调　31 → 12 次</b></div>
+<div class="scroll"><div class="grid"><div class="scale">松手后 / ms<div class="numbers">
+<b style="left:0.0%">0</b>
+<b style="left:11.764705882352942%">100</b>
+<b style="left:23.529411764705884%">200</b>
+<b style="left:35.294117647058826%">300</b>
+<b style="left:47.05882352941177%">400</b>
+<b style="left:58.8235294117647%">500</b>
+<b style="left:70.58823529411765%">600</b>
+<b style="left:82.3529411764706%">700</b>
+<b style="left:94.11764705882354%">800</b>
+</div></div>
+<div class="line"><div><strong>原版</strong><br><span>516.42 ms 退出<br>之后 1 次绘制</span></div><div class="track">
+<div class="budget" style="width:60.75565882352941%"></div>
+<button class="evt idle" style="left:60.755659%" title="516.42 ms · 原版首次退出连续调度" aria-label="516.42 ms · 原版首次退出连续调度"></button>
+<button class="evt receipt" style="left:2.580365%" title="21.93 ms · 原版最终解应用结束" aria-label="21.93 ms · 原版最终解应用结束"></button>
+<button class="evt update" style="left:0.577812%" title="4.91 ms · 原版视图更新结束" aria-label="4.91 ms · 原版视图更新结束"></button>
+<button class="evt update" style="left:1.845859%" title="15.69 ms · 原版视图更新结束" aria-label="15.69 ms · 原版视图更新结束"></button>
+<button class="evt update" style="left:3.080212%" title="26.18 ms · 原版视图更新结束" aria-label="26.18 ms · 原版视图更新结束"></button>
+<button class="evt update" style="left:3.771424%" title="32.06 ms · 原版视图更新结束" aria-label="32.06 ms · 原版视图更新结束"></button>
+<button class="evt update" style="left:35.779341%" title="304.12 ms · 原版视图更新结束" aria-label="304.12 ms · 原版视图更新结束"></button>
+<button class="evt draw pending" style="left:1.947800%" title="16.56 ms · 原版绘制 1 开始，16.66 ms 回调结束，尚未确认最终节点" aria-label="16.56 ms · 原版绘制 1 开始，16.66 ms 回调结束，尚未确认最终节点"></button>
+<button class="evt draw" style="left:3.953118%" title="33.60 ms · 原版绘制 2 开始，34.12 ms 回调结束，有最终轨迹节点" aria-label="33.60 ms · 原版绘制 2 开始，34.12 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:5.910165%" title="50.24 ms · 原版绘制 3 开始，50.55 ms 回调结束，有最终轨迹节点" aria-label="50.24 ms · 原版绘制 3 开始，50.55 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:7.841329%" title="66.65 ms · 原版绘制 4 开始，66.76 ms 回调结束，有最终轨迹节点" aria-label="66.65 ms · 原版绘制 4 开始，66.76 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:9.795788%" title="83.26 ms · 原版绘制 5 开始，83.38 ms 回调结束，有最终轨迹节点" aria-label="83.26 ms · 原版绘制 5 开始，83.38 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:11.770941%" title="100.05 ms · 原版绘制 6 开始，100.16 ms 回调结束，有最终轨迹节点" aria-label="100.05 ms · 原版绘制 6 开始，100.16 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:13.731094%" title="116.71 ms · 原版绘制 7 开始，116.83 ms 回调结束，有最终轨迹节点" aria-label="116.71 ms · 原版绘制 7 开始，116.83 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:15.675671%" title="133.24 ms · 原版绘制 8 开始，133.34 ms 回调结束，有最终轨迹节点" aria-label="133.24 ms · 原版绘制 8 开始，133.34 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:17.652247%" title="150.04 ms · 原版绘制 9 开始，150.15 ms 回调结束，有最终轨迹节点" aria-label="150.04 ms · 原版绘制 9 开始，150.15 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:19.611882%" title="166.70 ms · 原版绘制 10 开始，166.81 ms 回调结束，有最终轨迹节点" aria-label="166.70 ms · 原版绘制 10 开始，166.81 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:21.572788%" title="183.37 ms · 原版绘制 11 开始，183.47 ms 回调结束，有最终轨迹节点" aria-label="183.37 ms · 原版绘制 11 开始，183.47 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:23.532882%" title="200.03 ms · 原版绘制 12 开始，200.13 ms 回调结束，有最终轨迹节点" aria-label="200.03 ms · 原版绘制 12 开始，200.13 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:25.479824%" title="216.58 ms · 原版绘制 13 开始，216.68 ms 回调结束，有最终轨迹节点" aria-label="216.58 ms · 原版绘制 13 开始，216.68 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:27.442824%" title="233.26 ms · 原版绘制 14 开始，233.37 ms 回调结束，有最终轨迹节点" aria-label="233.26 ms · 原版绘制 14 开始，233.37 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:29.416388%" title="250.04 ms · 原版绘制 15 开始，250.14 ms 回调结束，有最终轨迹节点" aria-label="250.04 ms · 原版绘制 15 开始，250.14 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:31.362906%" title="266.58 ms · 原版绘制 16 开始，266.69 ms 回调结束，有最终轨迹节点" aria-label="266.58 ms · 原版绘制 16 开始，266.69 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:33.325976%" title="283.27 ms · 原版绘制 17 开始，283.37 ms 回调结束，有最终轨迹节点" aria-label="283.27 ms · 原版绘制 17 开始，283.37 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:35.307988%" title="300.12 ms · 原版绘制 18 开始，300.22 ms 回调结束，有最终轨迹节点" aria-label="300.12 ms · 原版绘制 18 开始，300.22 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:37.249247%" title="316.62 ms · 原版绘制 19 开始，316.73 ms 回调结束，有最终轨迹节点" aria-label="316.62 ms · 原版绘制 19 开始，316.73 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:39.221941%" title="333.39 ms · 原版绘制 20 开始，333.50 ms 回调结束，有最终轨迹节点" aria-label="333.39 ms · 原版绘制 20 开始，333.50 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:41.200106%" title="350.20 ms · 原版绘制 21 开始，350.31 ms 回调结束，有最终轨迹节点" aria-label="350.20 ms · 原版绘制 21 开始，350.31 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:43.135188%" title="366.65 ms · 原版绘制 22 开始，366.77 ms 回调结束，有最终轨迹节点" aria-label="366.65 ms · 原版绘制 22 开始，366.77 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:45.089435%" title="383.26 ms · 原版绘制 23 开始，383.37 ms 回调结束，有最终轨迹节点" aria-label="383.26 ms · 原版绘制 23 开始，383.37 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:47.055965%" title="399.98 ms · 原版绘制 24 开始，400.09 ms 回调结束，有最终轨迹节点" aria-label="399.98 ms · 原版绘制 24 开始，400.09 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:49.008353%" title="416.57 ms · 原版绘制 25 开始，416.67 ms 回调结束，有最终轨迹节点" aria-label="416.57 ms · 原版绘制 25 开始，416.67 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:50.983012%" title="433.36 ms · 原版绘制 26 开始，433.49 ms 回调结束，有最终轨迹节点" aria-label="433.36 ms · 原版绘制 26 开始，433.49 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:52.928412%" title="449.89 ms · 原版绘制 27 开始，449.99 ms 回调结束，有最终轨迹节点" aria-label="449.89 ms · 原版绘制 27 开始，449.99 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:54.892082%" title="466.58 ms · 原版绘制 28 开始，466.69 ms 回调结束，有最终轨迹节点" aria-label="466.58 ms · 原版绘制 28 开始，466.69 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:56.849482%" title="483.22 ms · 原版绘制 29 开始，483.32 ms 回调结束，有最终轨迹节点" aria-label="483.22 ms · 原版绘制 29 开始，483.32 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:58.824718%" title="500.01 ms · 原版绘制 30 开始，500.18 ms 回调结束，有最终轨迹节点" aria-label="500.01 ms · 原版绘制 30 开始，500.18 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:60.773388%" title="516.57 ms · 原版绘制 31 开始，516.68 ms 回调结束，有最终轨迹节点" aria-label="516.57 ms · 原版绘制 31 开始，516.68 ms 回调结束，有最终轨迹节点"></button>
+</div></div>
+<div class="line"><div><strong>候选版</strong><br><span>66.39 ms 退出<br>之后 9 次绘制</span></div><div class="track">
+<div class="budget" style="width:7.8111411764705885%"></div>
+<button class="evt idle" style="left:7.811141%" title="66.39 ms · 候选版首次退出连续调度" aria-label="66.39 ms · 候选版首次退出连续调度"></button>
+<button class="evt receipt" style="left:4.044059%" title="34.37 ms · 候选版最终解应用结束" aria-label="34.37 ms · 候选版最终解应用结束"></button>
+<button class="evt update" style="left:0.729906%" title="6.20 ms · 候选版视图更新结束" aria-label="6.20 ms · 候选版视图更新结束"></button>
+<button class="evt update" style="left:2.325529%" title="19.77 ms · 候选版视图更新结束" aria-label="19.77 ms · 候选版视图更新结束"></button>
+<button class="evt update" style="left:4.656059%" title="39.58 ms · 候选版视图更新结束" aria-label="39.58 ms · 候选版视图更新结束"></button>
+<button class="evt update" style="left:5.590318%" title="47.52 ms · 候选版视图更新结束" aria-label="47.52 ms · 候选版视图更新结束"></button>
+<button class="evt update" style="left:35.552282%" title="302.19 ms · 候选版视图更新结束" aria-label="302.19 ms · 候选版视图更新结束"></button>
+<button class="evt draw pending" style="left:1.946035%" title="16.54 ms · 候选版绘制 1 开始，16.66 ms 回调结束，尚未确认最终节点" aria-label="16.54 ms · 候选版绘制 1 开始，16.66 ms 回调结束，尚未确认最终节点"></button>
+<button class="evt draw pending" style="left:3.951200%" title="33.59 ms · 候选版绘制 2 开始，34.01 ms 回调结束，尚未确认最终节点" aria-label="33.59 ms · 候选版绘制 2 开始，34.01 ms 回调结束，尚未确认最终节点"></button>
+<button class="evt draw" style="left:5.880188%" title="49.98 ms · 候选版绘制 3 开始，50.72 ms 回调结束，有最终轨迹节点" aria-label="49.98 ms · 候选版绘制 3 开始，50.72 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:7.885565%" title="67.03 ms · 候选版绘制 4 开始，67.44 ms 回调结束，有最终轨迹节点" aria-label="67.03 ms · 候选版绘制 4 开始，67.44 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:9.796447%" title="83.27 ms · 候选版绘制 5 开始，83.39 ms 回调结束，有最终轨迹节点" aria-label="83.27 ms · 候选版绘制 5 开始，83.39 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:13.716859%" title="116.59 ms · 候选版绘制 6 开始，116.71 ms 回调结束，有最终轨迹节点" aria-label="116.59 ms · 候选版绘制 6 开始，116.71 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:17.641400%" title="149.95 ms · 候选版绘制 7 开始，150.08 ms 回调结束，有最终轨迹节点" aria-label="149.95 ms · 候选版绘制 7 开始，150.08 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:21.562706%" title="183.28 ms · 候选版绘制 8 开始，183.41 ms 回调结束，有最终轨迹节点" aria-label="183.28 ms · 候选版绘制 8 开始，183.41 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:25.483635%" title="216.61 ms · 候选版绘制 9 开始，216.73 ms 回调结束，有最终轨迹节点" aria-label="216.61 ms · 候选版绘制 9 开始，216.73 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:29.407718%" title="249.97 ms · 候选版绘制 10 开始，250.10 ms 回调结束，有最终轨迹节点" aria-label="249.97 ms · 候选版绘制 10 开始，250.10 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:33.325306%" title="283.27 ms · 候选版绘制 11 开始，283.39 ms 回调结束，有最终轨迹节点" aria-label="283.27 ms · 候选版绘制 11 开始，283.39 ms 回调结束，有最终轨迹节点"></button>
+<button class="evt draw" style="left:37.248753%" title="316.61 ms · 候选版绘制 12 开始，316.75 ms 回调结束，有最终轨迹节点" aria-label="316.61 ms · 候选版绘制 12 开始，316.75 ms 回调结束，有最终轨迹节点"></button>
+</div></div>
+</div></div><output>可点选标记或用 Tab 键查看每次绘制和更新的时间。</output></section>
+<footer>冻结版本含已撤回的 W31 相机试接。时间来自应用回调，竖线宽度只为便于选择。回调次数不能换算为上屏帧率、GPU 耗时或耗电。<br>
+<a href="frames.json">原版记录</a> · <a href="trial.json">候选记录</a> · <a href="comparison.json">逐项核验</a></footer></main>
+<script>
+for(const button of document.querySelectorAll('button')) {
+ const reveal=()=>{button.closest('section').querySelector('output').textContent=button.title}
+ for (const event of ['click','focus','pointerenter']) button.addEventListener(event,reveal)
+}
+</script></html>

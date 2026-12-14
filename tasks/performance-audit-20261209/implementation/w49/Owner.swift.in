@@ -1,0 +1,42 @@
+    private var bindings49: IdleBindings49?
+
+    // Owner changes bypass the fast path even if the renderer is playing.
+    private func resetIdle49() {
+        idleSignal48 = nil
+        bindings49 = nil
+        if !isPlaying { bindIdle48() }
+    }
+
+    private func bindIdle48() {
+        if isPlaying {
+            idleSignal48?.setActive(true)
+            return
+        }
+        guard window != nil, let table = scene as? AngleTrainingScene,
+              table.tablePreferencePage == .dailyClearance,
+              pointOfView === table.cameraNode, pointOfView != nil else {
+            idleSignal48 = nil
+            bindings49 = nil
+            return
+        }
+        let signal = idleSignal48 ?? IdleSignal48 { [weak self, weak table] source, rebind in
+            guard let self, let table, self.idleSignal48 === source,
+                  !self.isPlaying, self.scene === table, self.pointOfView === table.cameraNode,
+                  self.window?.windowScene?.activationState == .foregroundActive, !self.isHidden else { return }
+            if rebind { self.bindIdle48() }
+            self.idleDraws48 += 1
+            self.issue38(-1)
+        }
+        idleSignal48 = signal
+        for case let marker as PocketLeatherMarker in table.closeupPocketNodes {
+            if marker.idleDisplay48 !== signal { marker.idleDisplay48 = signal }
+        }
+        let bindings = bindings49 ?? IdleBindings49()
+        bindings49 = bindings
+        var nodes = [table.rootNode] + table.rootNode.childNodes
+        nodes.append(contentsOf: table.allBallNodes.values)
+        if let camera = table.cameraNode { nodes.append(camera) }
+        if let cue = table.cueStick?.rootNode { nodes.append(cue) }
+        bindings.reconcile(nodes, signal: signal)
+        signal.setActive(false)
+    }

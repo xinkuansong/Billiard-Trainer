@@ -1,0 +1,218 @@
+[
+  {
+    "path": "CuePhys/Features/Profile/Views/AboutView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "ec87b32cb5e807f1d29933f81ad0f58eafa52970e1082fb6a20dee8f9ede9c1d",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — 静态信息与显式feedback/review/link事件，无周期任务"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/AppearanceCombinationPreview.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "ccb7cc2cecd7b65a3054a918e41af9df7a5951d4428e00e46d50b3f39c1b3f4c",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — liveReference创建、按需SCNView、偏好更新/拆除；D02消费者扩展"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/AvatarCropView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "d96ffd2e6169255103482909b4128b687ed79022c14d11e726de15353267ce91",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — Slider仅预览；确认同步裁切；交D05头像链"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/BallStickerSettingsView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "df9a08c32034d8bdd35c2cc069eb9e7a48ac3d6ef7e22d91256582c792cc9fe2",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — 有限style集合，图像经BallStickerAppearance缓存"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/ClothColorSelectionView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "07ec35fbc2a8f2c65bd8a32d3732b488ec0a5c2acaf09ccfe88ca23c5cf1139c",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — 单个AppearanceCombinationPreview，有限枚举选择"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/CueStyleSettingsView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "5f1cc7bc330860931780e7b83e65ccfc1a84779aaa3a827b731f5453d9d5d76b",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — LazyVStack按kind分组，preview图像缓存"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/FavoriteDrillsView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "905c89a37a57194a07df488d70c60b59a1ef8735f1aa73d2c37384058205bf7a",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — owner Query；缓存内容加载后Set过滤；pending ID写保护"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/FirstRunProfileView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "059fd028ba9a46f3af380dac75a9697b054e755bc14ce8fb75e8caedd27ab14f",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — 4页有限选项，结束显式saveInitialProfile"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/IntroLabCinematicComposition.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "9763f4b77cca5fd6af6f9bc08cc8ea882859bfeb4b01e2a801e01345dd814e62",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — DEBUG实验页有限布局/静态文案，父Lab持有唯一渲染器"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/IntroLabEditorialComposition.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "f5b86e1d0c83ee997fff8c23eab1d1419c9aaaada584352a4e9e08229166fdda",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — DEBUG实验页有限布局/静态文案，父Lab持有唯一渲染器"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/IntroLabMinimalComposition.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "7516ade58c18c689f5be777bc48cd3953f6560365ee925705417bb322ed18ff0",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — DEBUG实验页有限布局/静态文案，父Lab持有唯一渲染器"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/IntroLabPrecisionComposition.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "1aa51cf6982512f28a9d935bedc0d857b9c4fcb8e9b3d17e258780be31cd7081",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — DEBUG实验页有限布局/静态文案，父Lab持有唯一渲染器"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/IntroLabTrainingComposition.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "cc26cbda61f7eaca0e39c0a66bf026a4565b471661d270e6fa9063352ba9d833",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — DEBUG实验页有限布局/静态文案，父Lab持有唯一渲染器"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/IntroPresentation.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "343e3623a59061304ef2dd9b7c2a598821afc2800cb7d340ee506413bfec61bd",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — 正式静态6页图/有限HStack；欢迎一次淡入Reduce Motion"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/LoginView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "77c33963693f12742bc896ce14b0457ec918890978e7a458bfdf9f03a7e33d9d",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — activeMethod单操作Task；onDisappear取消；品牌静态构图"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/OnboardingStyleLab.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "39fbcb90c7079cc1cb72a47fbf934b4238666e1a7b9f6ff98eb863e175b9bc6e",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — DEBUG显式入口；单按需SCNView；MainActor冷准备/预测"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/OnboardingView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "b38c0087ebd815825b7e3998d957939b0f58343387adf0a2692eef644942dc65",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — 6页静态图；有限索引与Reduce Motion"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/PersonalInfoView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "0de8a4815e3154da774c3a754299247788d4f55d867b533ea1d95233652ec83b",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — 字段显式保存；选图Data→UIImage；crop确认后save"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/PhoneLoginView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "e97091d9b96e81ae966f468a76e8aeb2bd5b82646101e81ff87c0d3e1ebad7a5",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — launch预览专用；60秒Task倒计时缺离页取消，不正式可达"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/ProfileAvatarView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "f321a23e816ed0efe1395320bd0003f861e592bd37efb7e220068acbffec8335",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — 观察AvatarStore图像与phase，有限UI无自建Timer"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/ProfileView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "6964866667c9b9f37f95261825b1dec1492143ec0731d6473862ddd5bc8ac432",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — 真实导航；月概览有visible/active gate与TrainingReadService"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/RoomStyleSelectionView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "f782671d10cb0ec99fccc1de6f5f46de8399bd0f5e5b825bf18833f819cc3041",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — 单个AppearanceCombinationPreview，有限枚举选择"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/SettingsView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "073473bca4c0718a74835d59f4cd78a323cb8cca60f8f7ddecf0426ddbebff19",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — 数据页首次统计缓存；绑定单操作/取消；清除和删除显式事件"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/SubscriptionStatusView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "b44b057bae58edd0664817a4bc128b3c0f8b2c4479ab041ef0269340210e31bd",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — coalescing权益检查；loading保护；生命周期通知"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/SubscriptionView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "6c99bfe9e1deecd02867b8400a1207d7bc531f5de74d1180d485145f500e5b21",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — loadProducts任务与显式购买/恢复，manager busy保护"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/TableStyleSelectionView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "0f5eb1b4113e76b86b91bd08b5753b57299986c8e1e1920d4523b32a780489a4",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — 单个AppearanceCombinationPreview，有限枚举选择"
+  },
+  {
+    "path": "CuePhys/Features/Profile/Views/TrainingGoalView.swift",
+    "status": "reviewed_static",
+    "reviewed_sha256": "c88a0c8df455b9263eeadb4191ba0538ee30dd4a8fbcebeaa13c38e894c4e884",
+    "reviewer": "root/profile-supplement",
+    "review_method": "performance execution path review; full or targeted depending on file size; side effects and consumers checked",
+    "evidence": "reports/D04C-PROFILE-SUPPLEMENT.md — PROFILE-P01：全owner Query与每body多次周/月过滤聚合"
+  }
+]

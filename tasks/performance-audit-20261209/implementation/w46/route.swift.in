@@ -1,0 +1,79 @@
+import Foundation
+import Combine
+typealias SCNVector3 = Int
+typealias AimCloseupSnapshot = Int
+enum AngleSceneCalculator { typealias FreeAimContact = Int }
+enum Page { case dailyClearance, other }
+enum Mode { case free, pocket }
+enum Camera { case perspective3D, topDown }
+enum Key { case closeup }
+struct Pref { var active: Bool; func enabled(_ key:Key)->Bool { active } }
+struct Scene {
+    var tablePreferencePage: Page? = .dailyClearance
+    var tablePreferences: Pref? = Pref(active:false)
+}
+/*owner*/
+@MainActor final class PositionPlayViewModel: ObservableObject {
+    var scene=Scene()
+    var isAimWheelDragging=false, isPowerDragging=false, isPlaying=false, isBreakMode=false
+    var isSequenceMode=false, temporaryTopDownActive=false, practiceUsesPlanningRoles=false
+    var aimMode=Mode.free, cameraMode=Camera.perspective3D
+    @Published var isAimTableDragging=false
+    @Published var other=0
+    /*scope*/
+    /*fields*/
+    func aim() { freeAimDir=1; freeAimContact=2; closeupSnapshot=3 }
+    func flags(_ b:Bool) { isComputing=b; isFeasible = !b }
+    func writeBusy() { isComputing=true; isFeasible=false }
+    func probe() { freeAimDir=2 }
+}
+@main struct Test {
+    @MainActor static func main() {
+        typealias VM=PositionPlayViewModel
+        let changes:[(VM)->Void] = [
+            { $0.isAimTableDragging=false },{ $0.isAimWheelDragging=true },{ $0.isPowerDragging=true },
+            { $0.aimMode = .pocket },{ $0.cameraMode = .topDown },{ $0.isPlaying=true },
+            { $0.isBreakMode=true },{ $0.isSequenceMode=true },{ $0.temporaryTopDownActive=true },
+            { $0.practiceUsesPlanningRoles=true },{ $0.scene.tablePreferencePage = .other },
+            { $0.scene.tablePreferencePage = nil },{ $0.scene.tablePreferences = nil },
+            { $0.scene.tablePreferences=Pref(active:true) }
+        ]
+        var cases=0
+        let debugFallback=CommandLine.arguments.count>1
+        for id in -2..<changes.count {
+            let vm=VM()
+            weak var released:FreePlayPageUpdates?
+            do {
+                let owner=FreePlayPageUpdates(vm,daily:id != -2)
+                released=owner
+                var raw=0,page=0,aim=0
+                let a=vm.objectWillChange.sink {raw+=1}
+                let b=owner.objectWillChange.sink {page+=1}
+                let c=vm.$freeAimDir.dropFirst().sink{_ in aim+=1}
+                withExtendedLifetime((a,b,c,owner)) {
+                    vm.flags(false) // Establish false/true outside the drag.
+                    vm.isAimTableDragging=true
+                    vm.flags(true)
+                    precondition(raw==5 && page==5)
+                    if id>=0 {changes[id](vm)}
+                    let p=page,r=raw
+                    vm.aim()
+                    vm.writeBusy()
+                    let local=id == -1 && !debugFallback
+                    precondition(aim==1 && raw-r==5 && page-p==(local ? 0:5))
+                    precondition(vm.freeAimDir==1 && vm.freeAimContact==2 && vm.closeupSnapshot==3)
+                    let before=page
+                    vm.other=42
+                    vm.flags(false)
+                    vm.isAimTableDragging=false
+                    vm.probe()
+                    precondition(page-before==5 && aim==2 && page==raw-(local ? 5:0))
+                    precondition(!vm.isComputing && vm.isFeasible)
+                    cases+=1
+                }
+            }
+            precondition(released==nil)
+        }
+        print("{\"configurations\":\(cases),\"diagnosticFallback\":\(debugFallback),\"released\":true}")
+    }
+}

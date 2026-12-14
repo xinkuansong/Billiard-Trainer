@@ -1,0 +1,193 @@
+{
+ "B": "029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0",
+ "N": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+ "fragment": "8449d0ddec2486902b2df5cb8be079ff03832aeec8235754b4ba834cfe0c9b4e",
+ "geometry": "ce4f149a18fe91d8bb3c56319cedf79428fbf0d0016501d9ca71392c9b7f229b",
+ "inputBits": [
+  1064797326,
+  1033791824,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1042180432,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1042180432,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1042180432,
+  1038982649,
+  1038982649,
+  1038982649,
+  1042180432,
+  1038982649,
+  1038982649,
+  1038982649,
+  1042180432,
+  1038982649,
+  1038982649,
+  1038982649,
+  1042180432,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1042180432,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1033791824,
+  1038982649,
+  1038982649,
+  1038982649,
+  1033791824,
+  1038982649,
+  1033791824,
+  1038982649,
+  1033791824,
+  1038982649,
+  1033791824,
+  1033791824,
+  1033791824,
+  1033791824,
+  1033791824,
+  1033791824,
+  1033791824,
+  1025403216,
+  1033791824
+ ],
+ "inputs": {
+  "output/local-test-runs/6737efb660024ecbaf6ff8bb91a67887/evidence/args.json": "caae2fa19c339db0735da7ef99a3fcc37f962aa8e91dcf25c61c9b0416c9eb2e",
+  "output/local-test-runs/6737efb660024ecbaf6ff8bb91a67887/evidence/before.json": "fa3c0c297beaa7485c206a83a46e0061e31ebdbd45b7f7d4a10e38de77074200",
+  "output/local-test-runs/6737efb660024ecbaf6ff8bb91a67887/evidence/delta.json": "850972962aa7a91f24a90001683a0b73cba7249fc1db624d557a1b8c6cafe6b6",
+  "output/local-test-runs/6737efb660024ecbaf6ff8bb91a67887/evidence/probe.patch": "806eacb1d338f6d94086273476978fab1d52baeb692686a7f078b1a546800cf7",
+  "output/performance-daily-wave54-20261213/core/gesture/direct.json": "6258e7cfc44839028125181c4cb811f2a7e5df3f64db40f8cf4a0b7e12f7518c",
+  "tasks/performance-audit-20261209/implementation/DAILY-3D-WAVE71-20261214.md": "ef97f0c0ef1d0d7542da07da8780f5a04907cbc10cf6b1ac75bcfda599564ffe",
+  "tasks/performance-audit-20261209/implementation/w55/device.py": "a9c6c425749e72f1b6de07810d699d6d66cb89d2bf3dd027ae944ba38807ad6a",
+  "tasks/performance-audit-20261209/implementation/w55/fixed.json": "71b28ca318ec77ecc6c27a1ff7db12388e338cda2f8aea7dd8b164512ca88adb",
+  "tasks/performance-audit-20261209/implementation/w62/joint.patch": "dc051fa73408ae48416de710235dd0461426f8b01eeaaa5603601b5919048bd4",
+  "tasks/performance-audit-20261209/implementation/w69/Read69.swift.in": "db980664f219de8aee2481ba5143c1cbc18c708ba5da6fe67476c4a7f250b08b",
+  "tasks/performance-audit-20261209/implementation/w69/Surface69.swift.in": "39f6937a643af3351e5b064eee91d0e3bd8de3f24fa3673810b236b3a99ac606",
+  "tasks/performance-audit-20261209/implementation/w71/Drag.swift.in": "49e987f4d11ace9ade4ee726145f6c3f71bd83511475e1e0335cb1e714d5f78d",
+  "tasks/performance-audit-20261209/implementation/w71/Hooks.swift.in": "a9febc85ad23ddc1b5bbe24228c15b12aa75ea42cebc828fe41ba71f4a45db4b",
+  "tasks/performance-audit-20261209/implementation/w71/device.py": "2035eee139f713cb3fdb621bd324c73d68507783e0b6673c18e778dd381dc86f",
+  "tasks/performance-audit-20261209/implementation/w71/prepare.py": "5c67687c42a4063b5d502a4bf1f4c9ac3ea765c583606e81014be7ad4ddee8fc",
+  "tasks/performance-audit-20261209/implementation/w71/reduce.py": "236771aee23c1104337905831421656a8fe284579ccc9f7987d3ea419b904c9e",
+  "tasks/render-sustained-20261212/clear21/integration/R21Cloth.swift": "e21765d504dc4fd9b1fce265432011424ec2cb1d15953f28042074ee50e474b5",
+  "tasks/render-sustained-20261212/clear21/integration/R21Material.swift": "de1234adff4d8eb5027519a8c691740920d7a8f72e49b5c0a09fbc1e97fd8feb",
+  "tasks/render-sustained-20261212/clear21/integration/SceneFixture.swift.in": "fcaabd81e2e50e3e390afa68efd07c56802bef66d57652c1cdba3caa934e0bd7",
+  "tasks/render-sustained-20261212/clear21/integration/attach.swift.in": "f548594439aab0e8ce4ae356ba925a08c814864fa66ca839ed3b28bbf9fa1d4e",
+  "tasks/render-sustained-20261212/clear21/integration/check.py": "d0f8e481a3d9655877bec5a8d1bd558d045bbe7788095bafc8c87489a1941d77",
+  "tasks/render-sustained-20261212/clear21/integration/main.swift": "406d3361480f9e99737fa17a62e6d835b80ed670068ec84797877c191c09c13e",
+  "tasks/render-sustained-20261212/clear21/integration/verified.json": "9a2eb937b5dbb303949f76eb930e26e31c1f8ef59bdf012022b8a5327144fed0"
+ },
+ "lightingOverlaySHA": "effff6e74679ca6e1244578ecd831a645d066a5e10cbdd38c1c5c7c040ef668a",
+ "order": [
+  "A1",
+  "B1",
+  "B2",
+  "A2"
+ ],
+ "overlaySHA": "d61dfc03c057bd23e0026f5735893d325ff01367d2f2e9623f97c67313fcd517",
+ "production": {
+  "CuePhys/Core/Scene/AngleSceneView.swift": "ca3f46b89ff0a9ef8e1f429d4ed0178989acfb17ac69bf8a9adb374bf5949e2c",
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": "c74d868c6aa86089cec68cf714cb3c84b25a345c2b994c3c23eee02f364ee74c",
+  "CuePhys/Core/Scene/MobileReferenceLighting.swift": "c822c920af955ba2a9a47cb4bc4c037623c08d4d61938735540053debf872e92",
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "12900e134c5022cd789dbb856439269425895017a5f34bf4ac368faf69e7b174",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "4d632aa3fda382a77bef6dba72f860e6991d634df4251aa636bcaae48ecdbfd0"
+ },
+ "referenceBoard": {
+  "_1": [
+   4594572340594999296,
+   4591870180174331904
+  ],
+  "_10": [
+   4604930618986332160,
+   4598175219545276416
+  ],
+  "_11": [
+   4594572340594999296,
+   4600877379429072896
+  ],
+  "_12": [
+   4599075939685498880,
+   4600877379429072896
+  ],
+  "_13": [
+   4601778099569295360,
+   4600877379429072896
+  ],
+  "_14": [
+   4603579539312869376,
+   4600877379429072896
+  ],
+  "_15": [
+   4604930618986332160,
+   4600877379429072896
+  ],
+  "_2": [
+   4599075939685498880,
+   4591870180174331904
+  ],
+  "_3": [
+   4601778099569295360,
+   4591870180174331904
+  ],
+  "_4": [
+   4603579539312869376,
+   4591870180174331904
+  ],
+  "_5": [
+   4604930618986332160,
+   4591870180174331904
+  ],
+  "_6": [
+   4594572340594999296,
+   4598175219545276416
+  ],
+  "_7": [
+   4599075939685498880,
+   4598175219545276416
+  ],
+  "_8": [
+   4601778099569295360,
+   4598175219545276416
+  ],
+  "_9": [
+   4603579539312869376,
+   4598175219545276416
+  ],
+  "cueBall": [
+   4606281699196665856,
+   4599075939685498880
+  ]
+ }
+}

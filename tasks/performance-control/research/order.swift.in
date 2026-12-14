@@ -1,0 +1,39 @@
+// Deliberately ordered obstacles for the W71/W74 last input. Separate from timings.
+        func asVector(_ v:SCNVector3)->[UInt32] { [v.x.bitPattern,v.y.bitPattern,v.z.bitPattern] }
+        let last = try XCTUnwrap(shots.last?.freeAim)
+        let cue = try XCTUnwrap(board.onTable[PositionPlayBall.cueKey])
+        let cuePoint = PositionPlayShotSolver.scenePoint(cue,surfaceY:y)
+        let direction = PositionPlayShotSolver.sceneDirection(fromCanvas:last)
+        func predict(_ balls:[ObstacleBall],_ old:Bool) -> ShotPrediction {
+            DetectorProbe.active = DetectorProbe(old)
+            defer { DetectorProbe.active = nil }
+            var result = ShotPredictor.simulateFree(cueBall:cuePoint,aimDir:direction,velocity:2,
+                spinX:0,spinY:0,surfaceY:y,balls:balls,cancellation:PredictionCancellation())
+            result.ordinaryShotCameraPlan = ShotCameraTransitionPlan.make(prediction: result,target: .firstContact)
+            return result
+        }
+        var orders = [[String:Any]]()
+        for index in 0..<4 {
+            var keys=(1...15).map { "_\($0)" }
+            if index & 1 != 0 { keys.swapAt(9,12) } // _10, _13
+            if index & 2 != 0 { keys.swapAt(3,11) } // _4, _12
+            let balls = try keys.map { key -> ObstacleBall in
+                let pt = try XCTUnwrap(board.onTable[key])
+                return ObstacleBall(name:key,position:PositionPlayShotSolver.scenePoint(pt,surfaceY:y))
+            }
+            let old=predict(balls,true), pred=predict(balls,false)
+            let a=try JSONSerialization.data(withJSONObject:w12Prediction(old),options:.sortedKeys)
+            let b=try JSONSerialization.data(withJSONObject:w12Prediction(pred),options:.sortedKeys)
+            XCTAssertEqual(a,b)
+            XCTAssertTrue(pred.hasFinalTableState)
+            var r:[String:Any]=["feasible":pred.feasible,"full":pred.hasFinalTableState]
+            r["free"]=[last.x.bitPattern,last.y.bitPattern]
+            r["cue"]=pred.cuePath.map(asVector)
+            r["object"]=pred.objectPath.map(asVector)
+            r["extra"]=pred.extraBallPaths.mapValues{$0.map(asVector)}
+            r["final"]=pred.finalPositions.mapValues(asVector)
+            r["time"]=pred.duration.bitPattern
+            r["events"]=pred.events.map{[$0.time.bitPattern.description,String(describing:$0.kind)]}
+            r["pocketed"]=pred.pocketedBalls
+            orders.append(["index":index,"order":keys,"same":a==b,"prediction":r])
+        }

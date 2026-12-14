@@ -1,0 +1,2484 @@
+{
+ "59 native": {
+  "pid": 915,
+  "source": "f724615122cafd1d6e29ea8c9af4ea711648bb2ce7e16c86c629c1cfa34601c9",
+  "state": "c20d7e8023ade354787f13d83d6d64c30a9bcfc0df2f0299536f8cb706564ea4",
+  "samples": [
+   {
+    "n": 1,
+    "firstWill": 2.90029,
+    "firstDid": 3.72508,
+    "during": [],
+    "longLibraries": [
+     {
+      "at": -16326.58948,
+      "duration": 25.78667,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16323.1351,
+      "duration": 182.77417,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16140.02335,
+      "duration": 13.07033,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14894.77398,
+      "duration": 81.28592,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14801.27823,
+      "duration": 64.92958,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14736.22715,
+      "duration": 13.28208,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14717.67485,
+      "duration": 54.28667,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14645.98302,
+      "duration": 57.08304,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14579.63881,
+      "duration": 55.35137,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14514.66619,
+      "duration": 56.49658,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14451.04031,
+      "duration": 142.0995,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14308.8306,
+      "duration": 430.06275,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13831.02781,
+      "duration": 92.43275,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13738.50198,
+      "duration": 26.69504,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13707.63119,
+      "duration": 98.62275,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13608.90385,
+      "duration": 30.94042,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13573.42235,
+      "duration": 67.32287,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13506.02677,
+      "duration": 19.1955,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13474.8501,
+      "duration": 66.026,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13408.73806,
+      "duration": 16.81742,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13391.39506,
+      "duration": 92.34462,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13298.97556,
+      "duration": 25.86662,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13265.47577,
+      "duration": 17.06754,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12962.27377,
+      "duration": 13.47012,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12934.77656,
+      "duration": 11.23979,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12613.50098,
+      "duration": 13.65633,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12589.82123,
+      "duration": 133.55292,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12456.14848,
+      "duration": 435.03963,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12020.5344,
+      "duration": 26.01371,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11994.0666,
+      "duration": 30.45967,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11963.2729,
+      "duration": 16.25408,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11946.7351,
+      "duration": 24.85025,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11921.19281,
+      "duration": 81.26963,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11839.8091,
+      "duration": 31.20304,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11802.20165,
+      "duration": 18.68212,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11782.68606,
+      "duration": 54.25921,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11724.5644,
+      "duration": 72.698,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11651.7721,
+      "duration": 32.20525,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11617.71065,
+      "duration": 64.80375,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11552.8079,
+      "duration": 17.38742,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11533.8699,
+      "duration": 99.64804,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11434.1094,
+      "duration": 26.46992,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11399.7201,
+      "duration": 66.89721,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11332.70952,
+      "duration": 17.59779,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11314.49094,
+      "duration": 58.73046,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11255.6686,
+      "duration": 12.63142,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11237.87935,
+      "duration": 51.15696,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11157.78698,
+      "duration": 19.94746,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9527.50148,
+      "duration": 13.17587,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9492.5509,
+      "duration": 72.44679,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9420.00731,
+      "duration": 12.59892,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8895.51694,
+      "duration": 13.82092,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7479.02994,
+      "duration": 59.53058,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -4851.77535,
+      "duration": 10.39062,
+      "activity": "Create MTLibrary"
+     }
+    ]
+   }
+  ]
+ },
+ "59 cached": {
+  "pid": 923,
+  "source": "3aed4866b0117d9ed622dd8e6f403d3b725027a246f7078ebc4e23546fef4c00",
+  "state": "30f5a461e48a30a6c802886572e2e35d478948c87472bca59b00ffc736bf79cf",
+  "samples": [
+   {
+    "n": 1,
+    "firstWill": 3.29375,
+    "firstDid": 5.54829,
+    "during": [],
+    "longLibraries": [
+     {
+      "at": -16637.53083,
+      "duration": 20.08912,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16634.32675,
+      "duration": 179.666,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16454.34983,
+      "duration": 12.22712,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15215.67067,
+      "duration": 83.44775,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15119.24346,
+      "duration": 67.43792,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15051.70346,
+      "duration": 13.37033,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15033.38192,
+      "duration": 54.769,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14960.85629,
+      "duration": 56.74392,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14895.10167,
+      "duration": 56.03621,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14830.96662,
+      "duration": 59.09525,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14765.3935,
+      "duration": 144.31246,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14620.9625,
+      "duration": 435.99021,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14139.2615,
+      "duration": 92.43383,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14046.73317,
+      "duration": 26.23871,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14016.29792,
+      "duration": 98.89421,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13917.29992,
+      "duration": 30.93479,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13881.70754,
+      "duration": 67.26554,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13814.36275,
+      "duration": 19.12283,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13787.51854,
+      "duration": 65.26867,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13722.1505,
+      "duration": 16.73046,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13704.90183,
+      "duration": 92.28958,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13612.50929,
+      "duration": 25.87596,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13305.67071,
+      "duration": 11.1475,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12940.42825,
+      "duration": 13.85221,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12918.91658,
+      "duration": 133.57408,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12785.21708,
+      "duration": 439.55025,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12345.13387,
+      "duration": 26.88658,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12317.74754,
+      "duration": 30.20979,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12287.24883,
+      "duration": 16.17146,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12270.83775,
+      "duration": 24.85121,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12245.23542,
+      "duration": 70.51321,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12174.61371,
+      "duration": 30.81154,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12137.58021,
+      "duration": 18.69221,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12118.07579,
+      "duration": 50.98883,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12063.46817,
+      "duration": 70.46921,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11992.8935,
+      "duration": 32.45687,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11958.7075,
+      "duration": 63.28879,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11895.31358,
+      "duration": 17.26213,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11876.48675,
+      "duration": 95.02962,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11781.33817,
+      "duration": 26.61721,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11747.32404,
+      "duration": 64.27192,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11682.93558,
+      "duration": 17.44208,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11664.93279,
+      "duration": 59.38133,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11605.46821,
+      "duration": 12.60354,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11587.86712,
+      "duration": 50.61762,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11512.59954,
+      "duration": 18.2955,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9910.68175,
+      "duration": 12.07917,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9878.61729,
+      "duration": 71.34071,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9807.19021,
+      "duration": 12.50175,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9263.1775,
+      "duration": 10.19942,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7829.38717,
+      "duration": 58.28717,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -5198.08008,
+      "duration": 11.44275,
+      "activity": "Create MTLibrary"
+     }
+    ]
+   }
+  ]
+ },
+ "59 fixed": {
+  "pid": 933,
+  "source": "2e2ce9c532c2349ed0d60c788b22fee5275dfa75db55ef340edc37ed445fad68",
+  "state": "74e3b8c86e6cc164f40b1bcf9b25b0e61576fe9f0beb15e24d8e32b7433193d0",
+  "samples": [
+   {
+    "n": 1,
+    "firstWill": 3.95783,
+    "firstDid": 5.69813,
+    "during": [],
+    "longLibraries": [
+     {
+      "at": -11478.34806,
+      "duration": 25.6985,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11475.13631,
+      "duration": 181.93062,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11292.88381,
+      "duration": 12.37875,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -10075.27706,
+      "duration": 77.86625,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9986.32615,
+      "duration": 65.95879,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9920.22477,
+      "duration": 13.453,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9901.17223,
+      "duration": 53.8465,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9835.96835,
+      "duration": 60.76038,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9765.84027,
+      "duration": 55.35771,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9702.68165,
+      "duration": 55.64533,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9641.72277,
+      "duration": 141.18004,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9500.42752,
+      "duration": 439.88621,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9013.60856,
+      "duration": 92.7645,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8920.74731,
+      "duration": 25.84846,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8890.5399,
+      "duration": 94.38971,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8796.07327,
+      "duration": 31.16896,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8760.05131,
+      "duration": 64.92692,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8695.04435,
+      "duration": 19.21358,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8668.33765,
+      "duration": 62.82554,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8605.43102,
+      "duration": 16.79183,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8588.10031,
+      "duration": 87.85333,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8500.15156,
+      "duration": 25.94467,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7987.84294,
+      "duration": 11.90708,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7968.76244,
+      "duration": 129.89704,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7838.74665,
+      "duration": 428.17354,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7410.01385,
+      "duration": 26.08908,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7383.50931,
+      "duration": 30.23688,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7352.92635,
+      "duration": 16.4645,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7336.1876,
+      "duration": 24.95954,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7310.45852,
+      "duration": 70.50233,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7239.85556,
+      "duration": 31.08054,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7202.80177,
+      "duration": 18.86004,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7182.99573,
+      "duration": 70.54108,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7112.35619,
+      "duration": 32.39642,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7078.4266,
+      "duration": 62.51404,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7015.81723,
+      "duration": 17.39071,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6997.2704,
+      "duration": 88.83692,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6908.3229,
+      "duration": 26.83154,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6874.03135,
+      "duration": 63.6825,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6810.22665,
+      "duration": 18.24854,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6791.36569,
+      "duration": 60.99429,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6730.27123,
+      "duration": 12.80175,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6709.26323,
+      "duration": 61.69867,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6635.19456,
+      "duration": 53.11521,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6578.58544,
+      "duration": 14.05225,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6510.25465,
+      "duration": 11.92421,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -4741.59115,
+      "duration": 13.62233,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -4705.1666,
+      "duration": 76.45637,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -4628.61752,
+      "duration": 12.55888,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -2662.24565,
+      "duration": 59.64783,
+      "activity": "Create MTLibrary"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "firstWill": 20.00738,
+    "firstDid": 21.18738,
+    "during": [
+     {
+      "at": 1017.19881,
+      "duration": 5.82858,
+      "activity": "Create MTLibrary"
+     }
+    ],
+    "longLibraries": [
+     {
+      "at": -16061.60648,
+      "duration": 25.6985,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16058.39473,
+      "duration": 181.93062,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15876.14223,
+      "duration": 12.37875,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14658.53548,
+      "duration": 77.86625,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14569.58456,
+      "duration": 65.95879,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14503.48319,
+      "duration": 13.453,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14484.43065,
+      "duration": 53.8465,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14419.22677,
+      "duration": 60.76038,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14349.09869,
+      "duration": 55.35771,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14285.94006,
+      "duration": 55.64533,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14224.98119,
+      "duration": 141.18004,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14083.68594,
+      "duration": 439.88621,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13596.86698,
+      "duration": 92.7645,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13504.00573,
+      "duration": 25.84846,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13473.79831,
+      "duration": 94.38971,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13379.33169,
+      "duration": 31.16896,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13343.30973,
+      "duration": 64.92692,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13278.30277,
+      "duration": 19.21358,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13251.59606,
+      "duration": 62.82554,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13188.68944,
+      "duration": 16.79183,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13171.35873,
+      "duration": 87.85333,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13083.40998,
+      "duration": 25.94467,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12571.10135,
+      "duration": 11.90708,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12552.02085,
+      "duration": 129.89704,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12422.00506,
+      "duration": 428.17354,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11993.27227,
+      "duration": 26.08908,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11966.76773,
+      "duration": 30.23688,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11936.18477,
+      "duration": 16.4645,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11919.44602,
+      "duration": 24.95954,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11893.71694,
+      "duration": 70.50233,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11823.11398,
+      "duration": 31.08054,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11786.06019,
+      "duration": 18.86004,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11766.25415,
+      "duration": 70.54108,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11695.6146,
+      "duration": 32.39642,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11661.68502,
+      "duration": 62.51404,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11599.07565,
+      "duration": 17.39071,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11580.52881,
+      "duration": 88.83692,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11491.58131,
+      "duration": 26.83154,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11457.28977,
+      "duration": 63.6825,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11393.48506,
+      "duration": 18.24854,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11374.6241,
+      "duration": 60.99429,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11313.52965,
+      "duration": 12.80175,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11292.52165,
+      "duration": 61.69867,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11218.45298,
+      "duration": 53.11521,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11161.84385,
+      "duration": 14.05225,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11093.51306,
+      "duration": 11.92421,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9324.84956,
+      "duration": 13.62233,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9288.42502,
+      "duration": 76.45637,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9211.87594,
+      "duration": 12.55888,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7245.50406,
+      "duration": 59.64783,
+      "activity": "Create MTLibrary"
+     }
+    ]
+   }
+  ]
+ },
+ "60 fixed": {
+  "pid": 941,
+  "source": "be7200d350a4fb89fb6d25d0efdd080e73bba37dd5eebb97519e32b40016ce8e",
+  "state": "a0c6d0b95c47466f54d8cb3b04ccd52a437c203481f0c4118f9d2748de105ff7",
+  "samples": [
+   {
+    "n": 1,
+    "firstWill": 18.26188,
+    "firstDid": 19.68738,
+    "during": [],
+    "longLibraries": [
+     {
+      "at": -11371.3856,
+      "duration": 25.76625,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11368.1144,
+      "duration": 182.59058,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11185.23331,
+      "duration": 12.60554,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9979.67769,
+      "duration": 79.62592,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9888.74094,
+      "duration": 64.61983,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9823.99302,
+      "duration": 13.32725,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9805.41985,
+      "duration": 56.98617,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9731.26656,
+      "duration": 55.645,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9666.41394,
+      "duration": 54.82588,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9603.77044,
+      "duration": 57.70562,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9540.30315,
+      "duration": 141.62725,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9398.55177,
+      "duration": 441.27025,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8932.29852,
+      "duration": 10.00812,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8910.21431,
+      "duration": 92.889,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8817.23227,
+      "duration": 25.70179,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8787.34877,
+      "duration": 97.71579,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8689.53698,
+      "duration": 30.92754,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8654.03419,
+      "duration": 67.81317,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8586.14494,
+      "duration": 19.12738,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8559.69648,
+      "duration": 65.00487,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8494.62398,
+      "duration": 16.62138,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8477.4874,
+      "duration": 92.17188,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -8385.22773,
+      "duration": 25.90675,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7868.54648,
+      "duration": 13.16762,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7848.35665,
+      "duration": 129.36021,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7718.88044,
+      "duration": 421.06204,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7297.30498,
+      "duration": 25.39388,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7271.51431,
+      "duration": 29.868,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7241.34652,
+      "duration": 16.30717,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7224.74844,
+      "duration": 24.62629,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7199.31244,
+      "duration": 73.09888,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7126.10669,
+      "duration": 30.79821,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7089.2284,
+      "duration": 18.80425,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7069.48485,
+      "duration": 73.58667,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6995.7996,
+      "duration": 31.92371,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6962.36869,
+      "duration": 65.05083,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6897.21956,
+      "duration": 17.30121,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6878.65223,
+      "duration": 93.79054,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6784.7524,
+      "duration": 26.55467,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6750.69806,
+      "duration": 65.86442,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6684.7099,
+      "duration": 17.39254,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6666.74773,
+      "duration": 61.08842,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6605.55844,
+      "duration": 12.60063,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6585.37231,
+      "duration": 55.15933,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6519.66215,
+      "duration": 52.95154,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -6463.35469,
+      "duration": 13.71758,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -5914.48298,
+      "duration": 20.09079,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -4710.65056,
+      "duration": 13.95225,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -4673.09402,
+      "duration": 75.91567,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -4597.08185,
+      "duration": 12.69754,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -2664.12015,
+      "duration": 65.45129,
+      "activity": "Create MTLibrary"
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "firstWill": 3.28646,
+    "firstDid": 4.13833,
+    "during": [],
+    "longLibraries": [
+     {
+      "at": -16035.88919,
+      "duration": 25.76625,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16032.61798,
+      "duration": 182.59058,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15849.7369,
+      "duration": 12.60554,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14644.18127,
+      "duration": 79.62592,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14553.24452,
+      "duration": 64.61983,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14488.4966,
+      "duration": 13.32725,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14469.92344,
+      "duration": 56.98617,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14395.77015,
+      "duration": 55.645,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14330.91752,
+      "duration": 54.82588,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14268.27402,
+      "duration": 57.70562,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14204.80673,
+      "duration": 141.62725,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14063.05535,
+      "duration": 441.27025,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13596.8021,
+      "duration": 10.00812,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13574.7179,
+      "duration": 92.889,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13481.73585,
+      "duration": 25.70179,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13451.85235,
+      "duration": 97.71579,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13354.04056,
+      "duration": 30.92754,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13318.53777,
+      "duration": 67.81317,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13250.64852,
+      "duration": 19.12738,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13224.20006,
+      "duration": 65.00487,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13159.12756,
+      "duration": 16.62138,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13141.99098,
+      "duration": 92.17188,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13049.73131,
+      "duration": 25.90675,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12533.05006,
+      "duration": 13.16762,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12512.86023,
+      "duration": 129.36021,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12383.38402,
+      "duration": 421.06204,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11961.80856,
+      "duration": 25.39388,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11936.0179,
+      "duration": 29.868,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11905.8501,
+      "duration": 16.30717,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11889.25202,
+      "duration": 24.62629,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11863.81602,
+      "duration": 73.09888,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11790.61027,
+      "duration": 30.79821,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11753.73198,
+      "duration": 18.80425,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11733.98844,
+      "duration": 73.58667,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11660.30319,
+      "duration": 31.92371,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11626.87227,
+      "duration": 65.05083,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11561.72315,
+      "duration": 17.30121,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11543.15581,
+      "duration": 93.79054,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11449.25598,
+      "duration": 26.55467,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11415.20165,
+      "duration": 65.86442,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11349.21348,
+      "duration": 17.39254,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11331.25131,
+      "duration": 61.08842,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11270.06202,
+      "duration": 12.60063,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11249.8759,
+      "duration": 55.15933,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11184.16573,
+      "duration": 52.95154,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11127.85827,
+      "duration": 13.71758,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -10578.98656,
+      "duration": 20.09079,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9375.15415,
+      "duration": 13.95225,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9337.5976,
+      "duration": 75.91567,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9261.58544,
+      "duration": 12.69754,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -7328.62373,
+      "duration": 65.45129,
+      "activity": "Create MTLibrary"
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "firstWill": 7.87867,
+    "firstDid": 9.79017,
+    "during": [],
+    "longLibraries": [
+     {
+      "at": -20597.75827,
+      "duration": 25.76625,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -20594.48706,
+      "duration": 182.59058,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -20411.60598,
+      "duration": 12.60554,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -19206.05035,
+      "duration": 79.62592,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -19115.1136,
+      "duration": 64.61983,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -19050.36569,
+      "duration": 13.32725,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -19031.79252,
+      "duration": 56.98617,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -18957.63923,
+      "duration": 55.645,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -18892.7866,
+      "duration": 54.82588,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -18830.1431,
+      "duration": 57.70562,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -18766.67581,
+      "duration": 141.62725,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -18624.92444,
+      "duration": 441.27025,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -18158.67119,
+      "duration": 10.00812,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -18136.58698,
+      "duration": 92.889,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -18043.60494,
+      "duration": 25.70179,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -18013.72144,
+      "duration": 97.71579,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -17915.90965,
+      "duration": 30.92754,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -17880.40685,
+      "duration": 67.81317,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -17812.5176,
+      "duration": 19.12738,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -17786.06915,
+      "duration": 65.00487,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -17720.99665,
+      "duration": 16.62138,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -17703.86006,
+      "duration": 92.17188,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -17611.6004,
+      "duration": 25.90675,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -17094.91915,
+      "duration": 13.16762,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -17074.72931,
+      "duration": 129.36021,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16945.2531,
+      "duration": 421.06204,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16523.67765,
+      "duration": 25.39388,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16497.88698,
+      "duration": 29.868,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16467.71919,
+      "duration": 16.30717,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16451.1211,
+      "duration": 24.62629,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16425.6851,
+      "duration": 73.09888,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16352.47935,
+      "duration": 30.79821,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16315.60106,
+      "duration": 18.80425,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16295.85752,
+      "duration": 73.58667,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16222.17227,
+      "duration": 31.92371,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16188.74135,
+      "duration": 65.05083,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16123.59223,
+      "duration": 17.30121,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16105.0249,
+      "duration": 93.79054,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16011.12506,
+      "duration": 26.55467,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15977.07073,
+      "duration": 65.86442,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15911.08256,
+      "duration": 17.39254,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15893.1204,
+      "duration": 61.08842,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15831.9311,
+      "duration": 12.60063,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15811.74498,
+      "duration": 55.15933,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15746.03481,
+      "duration": 52.95154,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15689.72735,
+      "duration": 13.71758,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15140.85565,
+      "duration": 20.09079,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13937.02323,
+      "duration": 13.95225,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13899.46669,
+      "duration": 75.91567,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13823.45452,
+      "duration": 12.69754,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11890.49281,
+      "duration": 65.45129,
+      "activity": "Create MTLibrary"
+     }
+    ]
+   }
+  ]
+ },
+ "60 combined": {
+  "pid": 956,
+  "source": "8a4fbf63e236d657d450deeab660048f51fb9031668272da7bf00c3211e5739e",
+  "state": "26a491e0bdac7917fc5221d024afccd6769aefc78cc664c708fdf524d7c07bff",
+  "samples": [
+   {
+    "n": 1,
+    "firstWill": 20.00775,
+    "firstDid": 102.98354,
+    "during": [
+     {
+      "at": 22.76223,
+      "duration": 77.30979,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": 100.13265,
+      "duration": 0.04642,
+      "activity": "Compile Fragment shader"
+     },
+     {
+      "at": 100.20598,
+      "duration": 2.54758,
+      "activity": "Compile Vertex shader"
+     },
+     {
+      "at": 100.25085,
+      "duration": 2.51725,
+      "activity": "Create MTLibrary"
+     }
+    ],
+    "longLibraries": [
+     {
+      "at": -16577.79452,
+      "duration": 23.25729,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16574.24869,
+      "duration": 177.64429,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16396.28294,
+      "duration": 12.14342,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15172.59498,
+      "duration": 80.50275,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15082.1071,
+      "duration": 10.41479,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15079.96869,
+      "duration": 67.95846,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15011.8634,
+      "duration": 13.37392,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14993.24885,
+      "duration": 54.99783,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14922.7549,
+      "duration": 57.54346,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14857.38273,
+      "duration": 55.94833,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14792.99494,
+      "duration": 57.26821,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14729.3664,
+      "duration": 143.91333,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14585.33048,
+      "duration": 433.78508,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14105.57281,
+      "duration": 92.66625,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14012.81298,
+      "duration": 26.79988,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13981.80685,
+      "duration": 98.82083,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13882.8936,
+      "duration": 30.90283,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13847.40915,
+      "duration": 67.9445,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13779.38319,
+      "duration": 19.12862,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13753.65969,
+      "duration": 65.41233,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13688.17398,
+      "duration": 16.86792,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13670.81481,
+      "duration": 93.32979,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13577.39819,
+      "duration": 25.72825,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13255.01165,
+      "duration": 12.28433,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12893.13135,
+      "duration": 12.09758,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12874.15681,
+      "duration": 130.24254,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12743.79635,
+      "duration": 445.01858,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12298.20585,
+      "duration": 26.08704,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12271.62894,
+      "duration": 30.26571,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12241.05902,
+      "duration": 16.22842,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12224.53627,
+      "duration": 24.80671,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12198.9886,
+      "duration": 70.23333,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12128.65523,
+      "duration": 30.825,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12091.7926,
+      "duration": 18.79587,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12072.18165,
+      "duration": 51.18942,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12017.18252,
+      "duration": 70.105,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11946.97531,
+      "duration": 32.1055,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11912.86752,
+      "duration": 62.40921,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11850.35577,
+      "duration": 17.27467,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11831.75777,
+      "duration": 97.19075,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11734.45656,
+      "duration": 26.55558,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11700.73369,
+      "duration": 63.93471,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11636.6849,
+      "duration": 17.42779,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11618.65635,
+      "duration": 58.66633,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11559.89356,
+      "duration": 12.51554,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11542.39019,
+      "duration": 50.48296,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11463.34681,
+      "duration": 21.40146,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9893.41248,
+      "duration": 12.21154,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9860.89665,
+      "duration": 71.62592,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9789.17831,
+      "duration": 12.64658,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -5247.39469,
+      "duration": 10.45858,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": 22.76223,
+      "duration": 77.30979,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": 1802.30969,
+      "duration": 11.26254,
+      "activity": "Create MTLibrary"
+     }
+    ]
+   }
+  ]
+ },
+ "60 wake": {
+  "pid": 965,
+  "source": "f6bf8428675ec16621875c8d2f3427f59e53d16b30ae106a0bf2b82e92469418",
+  "state": "43326fbabd9b807fcc47f0bfeafd65900628b2cbfc27e322ae5c54a373bd0b9a",
+  "samples": [
+   {
+    "n": 1,
+    "firstWill": 19.68787,
+    "firstDid": 106.8785,
+    "during": [
+     {
+      "at": 22.12696,
+      "duration": 80.42687,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": 102.61746,
+      "duration": 0.05904,
+      "activity": "Compile Fragment shader"
+     },
+     {
+      "at": 102.70504,
+      "duration": 3.92142,
+      "activity": "Compile Vertex shader"
+     },
+     {
+      "at": 102.74996,
+      "duration": 3.89142,
+      "activity": "Create MTLibrary"
+     }
+    ],
+    "longLibraries": [
+     {
+      "at": -16578.761,
+      "duration": 19.55275,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16575.29962,
+      "duration": 181.18529,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -16393.79879,
+      "duration": 12.41542,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15167.431,
+      "duration": 77.79454,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15077.69662,
+      "duration": 61.62042,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -15015.94262,
+      "duration": 13.77608,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14997.10921,
+      "duration": 54.14567,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14930.55625,
+      "duration": 60.94679,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14860.21017,
+      "duration": 55.29029,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14796.86196,
+      "duration": 56.55788,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14733.89371,
+      "duration": 143.55263,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14590.22208,
+      "duration": 429.28617,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14115.68383,
+      "duration": 92.5085,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -14023.08075,
+      "duration": 26.60908,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13992.24312,
+      "duration": 98.36379,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13893.78546,
+      "duration": 31.04883,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13858.09396,
+      "duration": 67.47971,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13790.53154,
+      "duration": 19.19108,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13764.92217,
+      "duration": 65.371,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13699.47354,
+      "duration": 16.52983,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13682.47075,
+      "duration": 93.2765,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13589.10112,
+      "duration": 25.54188,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13298.71817,
+      "duration": 11.11317,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -13273.30562,
+      "duration": 11.21358,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12940.97129,
+      "duration": 13.62337,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12919.65854,
+      "duration": 130.64354,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12788.89262,
+      "duration": 435.47121,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12352.84942,
+      "duration": 25.82067,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12326.59483,
+      "duration": 30.16458,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12295.81958,
+      "duration": 16.07908,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12279.47267,
+      "duration": 25.14467,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12253.55112,
+      "duration": 73.02008,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12180.43496,
+      "duration": 30.77658,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12142.83712,
+      "duration": 18.85471,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12123.15512,
+      "duration": 52.96683,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -12066.32846,
+      "duration": 75.74921,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11990.47525,
+      "duration": 32.55042,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11956.35975,
+      "duration": 64.76758,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11891.51267,
+      "duration": 17.38521,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11872.83012,
+      "duration": 99.09596,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11773.61525,
+      "duration": 26.67942,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11739.017,
+      "duration": 66.33567,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11672.56454,
+      "duration": 17.42054,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11654.53358,
+      "duration": 61.02408,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11593.41062,
+      "duration": 12.76979,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11575.47279,
+      "duration": 52.588,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -11501.63308,
+      "duration": 21.54158,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9810.28583,
+      "duration": 12.18429,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9777.96287,
+      "duration": 76.93692,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -9700.92562,
+      "duration": 12.72658,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": -5231.92175,
+      "duration": 12.33242,
+      "activity": "Create MTLibrary"
+     },
+     {
+      "at": 22.12696,
+      "duration": 80.42687,
+      "activity": "Create MTLibrary"
+     }
+    ]
+   }
+  ]
+ }
+}

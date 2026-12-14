@@ -1,0 +1,1187 @@
+{
+ "54-system": {
+  "sources": {
+   "output/performance-daily-wave54-20261213/system/gesture/direct.json": "48280a015bfc3a331d910e434940c23341e174e1c86c384fc652391980a59f40",
+   "output/performance-daily-wave54-20261213/system/gesture/display.json": "dc7c23084b57d10d69ad8787c1414611bbedca3a33934a6bdd3484f3a482dc4c",
+   "output/performance-daily-wave54-20261213/system/gesture/pipeline.json": "e2bda94a95ff80ef3f26b06f6180f2cb885fbe080f7398b41f2f144e7903589a"
+  },
+  "age": {
+   "n": 62,
+   "med": 49.5103,
+   "p95": 49.6127,
+   "max": 49.6227
+  },
+  "get": {
+   "n": 62,
+   "med": 15.9596,
+   "p95": 16.2862,
+   "max": 16.3808
+  },
+  "postRead": {
+   "n": 62,
+   "med": 0.0,
+   "p95": 0,
+   "max": 0
+  },
+  "toSubmit": {
+   "n": 62,
+   "med": 0.5307,
+   "p95": 1.1313,
+   "max": 1.281
+  },
+  "gpuQueue": {
+   "n": 62,
+   "med": 0.4018,
+   "p95": 0.4595,
+   "max": 0.6422
+  },
+  "gpu": {
+   "n": 62,
+   "med": 14.7117,
+   "p95": 16.0953,
+   "max": 16.6323
+  },
+  "after": {
+   "n": 62,
+   "med": 33.7104,
+   "p95": 35.5775,
+   "max": 35.9066
+  },
+  "comp": {
+   "n": 62,
+   "med": 15.6326,
+   "p95": 18.4534,
+   "max": 18.709
+  },
+  "afterComp": {
+   "n": 62,
+   "med": 17.8631,
+   "p95": 19.7843,
+   "max": 20.1479
+  },
+  "planned": {
+   "n": 62,
+   "med": 49.5103,
+   "p95": 49.6127,
+   "max": 49.6227
+  },
+  "gap": {
+   "n": 62,
+   "med": 16.6653,
+   "p95": 16.6695,
+   "max": 16.6707
+  },
+  "fromEnd": {
+   "n": 60,
+   "med": 52.3414,
+   "p95": 52.5112,
+   "max": 52.5796
+  },
+  "fromPan": {
+   "n": 60,
+   "med": 53.0348,
+   "p95": 53.1468,
+   "max": 53.2634
+  },
+  "near2": {
+   "n": 62,
+   "med": -16.3352,
+   "p95": -16.2257,
+   "max": -15.9381
+  },
+  "pid": 706,
+  "direct": true,
+  "unresolved": [],
+  "unmatchedFull": [
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100,
+   101,
+   102
+  ],
+  "rate": 60,
+  "msaa": true,
+  "env": {
+   "brightness": 0.75,
+   "charging": 2,
+   "level": 0.5,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "prior": {
+   "2": 62
+  },
+  "cost": {
+   "n": 60,
+   "med": 0.6826,
+   "p95": 1.0082,
+   "max": 1.1774
+  },
+  "longInputs": 0,
+  "longInside": 0,
+  "costTotal": 43.23862,
+  "overlap": 43.23862,
+  "late": 0,
+  "long": 0,
+  "newInputs": 60,
+  "extra": 62,
+  "alreadyLate": 62,
+  "extraRead": 0,
+  "newAfterRelease": 99.45608,
+  "solved": true,
+  "rest": true,
+  "last": true
+ },
+ "54-stills": {
+  "sources": {
+   "output/performance-daily-wave54-20261213/stills/gesture/direct.json": "d5fb51b699dc33d5f8337b1e611de3b69f829ee24f654b0809312ecd5dec5392",
+   "output/performance-daily-wave54-20261213/stills/gesture/display.json": "b8dfb1ffd9274e3c72a03e3111fd85268a074f17df9c17b91d0ecde54e39dd63",
+   "output/performance-daily-wave54-20261213/stills/gesture/pipeline.json": "5fad2d04e24c2ff3d50a037b78281dc00238e26e98a8ad067a591e54db706665"
+  },
+  "age": {
+   "n": 57,
+   "med": 32.9334,
+   "p95": 49.5926,
+   "max": 49.6059
+  },
+  "get": {
+   "n": 57,
+   "med": 16.0983,
+   "p95": 32.9787,
+   "max": 33.1289
+  },
+  "postRead": {
+   "n": 57,
+   "med": 0,
+   "p95": 0,
+   "max": 0
+  },
+  "toSubmit": {
+   "n": 57,
+   "med": 0.4231,
+   "p95": 1.1498,
+   "max": 1.1865
+  },
+  "gpuQueue": {
+   "n": 57,
+   "med": 0.3681,
+   "p95": 0.6908,
+   "max": 0.943
+  },
+  "gpu": {
+   "n": 57,
+   "med": 15.2992,
+   "p95": 17.7333,
+   "max": 18.2624
+  },
+  "after": {
+   "n": 57,
+   "med": 17.0889,
+   "p95": 33.1629,
+   "max": 33.4135
+  },
+  "comp": {
+   "n": 57,
+   "med": 3.0036,
+   "p95": 16.407,
+   "max": 16.8557
+  },
+  "afterComp": {
+   "n": 57,
+   "med": 14.5089,
+   "p95": 25.8544,
+   "max": 29.8244
+  },
+  "planned": {
+   "n": 57,
+   "med": 32.9275,
+   "p95": 49.5926,
+   "max": 49.6059
+  },
+  "gap": {
+   "n": 57,
+   "med": 16.6653,
+   "p95": 33.3305,
+   "max": 33.3305
+  },
+  "fromEnd": {
+   "n": 53,
+   "med": 36.533,
+   "p95": 53.2497,
+   "max": 53.3082
+  },
+  "fromPan": {
+   "n": 53,
+   "med": 37.1687,
+   "p95": 53.8219,
+   "max": 53.9153
+  },
+  "near2": {
+   "n": 57,
+   "med": 0.3283,
+   "p95": 0.4776,
+   "max": 0.981
+  },
+  "pid": 718,
+  "direct": true,
+  "unresolved": [],
+  "unmatchedFull": [
+   77,
+   78,
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93
+  ],
+  "rate": 60,
+  "msaa": true,
+  "env": {
+   "brightness": 0.75,
+   "charging": 2,
+   "level": 0.550000011920929,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "prior": {
+   "1": 57
+  },
+  "cost": {
+   "n": 61,
+   "med": 0.6337,
+   "p95": 0.8877,
+   "max": 0.9717
+  },
+  "longInputs": 0,
+  "longInside": 0,
+  "costTotal": 41.0499,
+  "overlap": 40.42298,
+  "late": 4,
+  "long": 6,
+  "newInputs": 53,
+  "extra": 12,
+  "alreadyLate": 8,
+  "extraRead": 0,
+  "newAfterRelease": 82.65529,
+  "solved": true,
+  "rest": true,
+  "last": true
+ },
+ "54-feedback": {
+  "sources": {
+   "output/performance-daily-wave54-20261213/feedback/gesture/direct.json": "a36b7e8f9f42adce212e1963ef6f1ca9ba2f16cc2242f7169e9278edd1de1266",
+   "output/performance-daily-wave54-20261213/feedback/gesture/display.json": "f7c269fd38ff40c50e8798b3acfa0dec375abd8fe42f04d70589ba35032f4f7f",
+   "output/performance-daily-wave54-20261213/feedback/gesture/pipeline.json": "3cc68f2496cf8e0776c1d00c6855cfe49dc809479591cde28f5346292c12f61c"
+  },
+  "age": {
+   "n": 59,
+   "med": 32.8572,
+   "p95": 49.5334,
+   "max": 49.637
+  },
+  "get": {
+   "n": 59,
+   "med": 16.1331,
+   "p95": 32.9085,
+   "max": 33.0971
+  },
+  "postRead": {
+   "n": 59,
+   "med": 0,
+   "p95": 0,
+   "max": 0
+  },
+  "toSubmit": {
+   "n": 59,
+   "med": 0.3807,
+   "p95": 0.9845,
+   "max": 1.095
+  },
+  "gpuQueue": {
+   "n": 59,
+   "med": 0.365,
+   "p95": 0.6719,
+   "max": 0.9092
+  },
+  "gpu": {
+   "n": 59,
+   "med": 15.319,
+   "p95": 16.807,
+   "max": 17.4568
+  },
+  "after": {
+   "n": 59,
+   "med": 16.7545,
+   "p95": 33.2517,
+   "max": 34.285
+  },
+  "comp": {
+   "n": 59,
+   "med": 3.7495,
+   "p95": 17.282,
+   "max": 21.3244
+  },
+  "afterComp": {
+   "n": 59,
+   "med": 12.5476,
+   "p95": 21.2482,
+   "max": 28.7686
+  },
+  "planned": {
+   "n": 59,
+   "med": 32.8395,
+   "p95": 49.5334,
+   "max": 49.637
+  },
+  "gap": {
+   "n": 59,
+   "med": 16.6653,
+   "p95": 33.3305,
+   "max": 33.3329
+  },
+  "fromEnd": {
+   "n": 55,
+   "med": 35.6367,
+   "p95": 52.3142,
+   "max": 52.3638
+  },
+  "fromPan": {
+   "n": 55,
+   "med": 36.3628,
+   "p95": 53.001,
+   "max": 53.0522
+  },
+  "near2": {
+   "n": 59,
+   "med": 0.3844,
+   "p95": 0.8201,
+   "max": 0.9689
+  },
+  "pid": 731,
+  "direct": true,
+  "unresolved": [],
+  "unmatchedFull": [
+   79,
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97
+  ],
+  "rate": 60,
+  "msaa": true,
+  "env": {
+   "brightness": 0.75,
+   "charging": 2,
+   "level": 0.6000000238418579,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "prior": {
+   "1": 59
+  },
+  "cost": {
+   "n": 61,
+   "med": 0.7176,
+   "p95": 0.9538,
+   "max": 1.5488
+  },
+  "longInputs": 0,
+  "longInside": 0,
+  "costTotal": 45.92218,
+  "overlap": 44.37335,
+  "late": 3,
+  "long": 4,
+  "newInputs": 55,
+  "extra": 8,
+  "alreadyLate": 5,
+  "extraRead": 0,
+  "newAfterRelease": 82.56633,
+  "solved": true,
+  "rest": true,
+  "last": true
+ },
+ "54-core": {
+  "sources": {
+   "output/performance-daily-wave54-20261213/core/gesture/direct.json": "6258e7cfc44839028125181c4cb811f2a7e5df3f64db40f8cf4a0b7e12f7518c",
+   "output/performance-daily-wave54-20261213/core/gesture/display.json": "4ab94ee2427d8d3194f807d6d177d77b3860cbd0be841256af855ca80417a8d1",
+   "output/performance-daily-wave54-20261213/core/gesture/pipeline.json": "51349766f34fd52db231268966f322d68338bf6d625341fc3b3fd3c2099ebc41"
+  },
+  "age": {
+   "n": 63,
+   "med": 32.8842,
+   "p95": 32.9768,
+   "max": 32.9943
+  },
+  "get": {
+   "n": 63,
+   "med": 16.1521,
+   "p95": 16.3365,
+   "max": 16.4019
+  },
+  "postRead": {
+   "n": 63,
+   "med": 0,
+   "p95": 0,
+   "max": 0
+  },
+  "toSubmit": {
+   "n": 63,
+   "med": 0.4278,
+   "p95": 1.1135,
+   "max": 1.938
+  },
+  "gpuQueue": {
+   "n": 63,
+   "med": 0.3975,
+   "p95": 1.0189,
+   "max": 1.0911
+  },
+  "gpu": {
+   "n": 63,
+   "med": 15.0841,
+   "p95": 15.9202,
+   "max": 18.0582
+  },
+  "after": {
+   "n": 63,
+   "med": 16.782,
+   "p95": 17.5045,
+   "max": 17.6401
+  },
+  "comp": {
+   "n": 63,
+   "med": 2.9566,
+   "p95": 5.9425,
+   "max": 6.9067
+  },
+  "afterComp": {
+   "n": 63,
+   "med": 13.7682,
+   "p95": 14.7619,
+   "max": 15.4745
+  },
+  "planned": {
+   "n": 63,
+   "med": 32.8842,
+   "p95": 32.9768,
+   "max": 32.9943
+  },
+  "gap": {
+   "n": 63,
+   "med": 16.6653,
+   "p95": 16.6689,
+   "max": 16.6704
+  },
+  "fromEnd": {
+   "n": 60,
+   "med": 36.4592,
+   "p95": 36.5537,
+   "max": 36.6262
+  },
+  "fromPan": {
+   "n": 60,
+   "med": 37.1848,
+   "p95": 37.2551,
+   "max": 37.2598
+  },
+  "near2": {
+   "n": 63,
+   "med": 0.3417,
+   "p95": 0.4559,
+   "max": 0.5076
+  },
+  "pid": 744,
+  "direct": true,
+  "unresolved": [],
+  "unmatchedFull": [
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99
+  ],
+  "rate": 60,
+  "msaa": true,
+  "env": {
+   "brightness": 0.75,
+   "charging": 2,
+   "level": 0.6499999761581421,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "prior": {
+   "1": 63
+  },
+  "cost": {
+   "n": 60,
+   "med": 0.7204,
+   "p95": 1.5266,
+   "max": 1.9336
+  },
+  "longInputs": 0,
+  "longInside": 0,
+  "costTotal": 50.29885,
+  "overlap": 50.29885,
+  "late": 0,
+  "long": 0,
+  "newInputs": 60,
+  "extra": 0,
+  "alreadyLate": 0,
+  "extraRead": 0,
+  "newAfterRelease": 99.34633,
+  "solved": true,
+  "rest": true,
+  "last": true
+ },
+ "59-baseline": {
+  "sources": {
+   "output/performance-daily-wave59-20261214/baseline/state.json": "97c85ed8f00b6f57c0502052d5c7641dbba1c6b261e951d67bbeefb7f08a3edf",
+   "output/performance-daily-wave59-20261214/baseline/timing/display.json": "5904d1b8a4907994644e20dfdb7f861656b48d7dfcfe5b42229d3a6c31746ba3",
+   "output/performance-daily-wave59-20261214/baseline/timing/pipeline.json": "bc15bc27c641173934380dba904fdcc5b2ae951701572a4a7db7d23b598b4d32"
+  },
+  "age": {
+   "n": 62,
+   "med": 65.3258,
+   "p95": 66.5184,
+   "max": 66.5337
+  },
+  "get": {
+   "n": 62,
+   "med": 15.623,
+   "p95": 16.8868,
+   "max": 17.4642
+  },
+  "postRead": {
+   "n": 62,
+   "med": 15.623,
+   "p95": 16.8868,
+   "max": 17.4642
+  },
+  "toSubmit": {
+   "n": 62,
+   "med": 16.1284,
+   "p95": 17.4053,
+   "max": 18.0891
+  },
+  "gpuQueue": {
+   "n": 62,
+   "med": 0.3037,
+   "p95": 14.2112,
+   "max": 14.7907
+  },
+  "gpu": {
+   "n": 62,
+   "med": 17.4409,
+   "p95": 17.9362,
+   "max": 18.2194
+  },
+  "after": {
+   "n": 62,
+   "med": 31.4869,
+   "p95": 32.0998,
+   "max": 32.4431
+  },
+  "comp": {
+   "n": 62,
+   "med": 2.6292,
+   "p95": 6.8383,
+   "max": 16.2512
+  },
+  "afterComp": {
+   "n": 62,
+   "med": 28.8309,
+   "p95": 30.423,
+   "max": 30.5604
+  },
+  "planned": {
+   "n": 62,
+   "med": 65.3258,
+   "p95": 66.5184,
+   "max": 66.5337
+  },
+  "gap": {
+   "n": 62,
+   "med": 16.6654,
+   "p95": 16.668,
+   "max": 16.6692
+  },
+  "fromEnd": {
+   "n": 24,
+   "med": 65.9327,
+   "p95": 69.4961,
+   "max": 79.9013
+  },
+  "fromPan": {
+   "n": 24,
+   "med": 87.1957,
+   "p95": 98.9153,
+   "max": 115.3654
+  },
+  "near2": {
+   "n": 62,
+   "med": -15.9708,
+   "p95": -15.4297,
+   "max": -14.3665
+  },
+  "pid": 915,
+  "direct": false,
+  "unresolved": [],
+  "unmatchedFull": [
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100,
+   101,
+   102,
+   103
+  ],
+  "rate": 60,
+  "msaa": true,
+  "env": {
+   "brightness": 0.75,
+   "charging": 3,
+   "level": 1,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "prior": {
+   "3": 62
+  },
+  "cost": {
+   "n": 40,
+   "med": 17.7029,
+   "p95": 33.305,
+   "max": 50.5459
+  },
+  "longInputs": 22,
+  "longInside": 22,
+  "costTotal": 591.70933,
+  "overlap": 530.06356,
+  "late": 0,
+  "long": 0,
+  "newInputs": 24,
+  "extra": 62,
+  "alreadyLate": 62,
+  "extraRead": 62,
+  "newAfterRelease": 34.06146,
+  "solved": true,
+  "rest": true,
+  "last": true
+ },
+ "59-cached": {
+  "sources": {
+   "output/performance-daily-wave59-20261214/cached/state.json": "bbfdf66a2375deaf97a001c45ada4762be8b0b490d7af375a1fdc93eaca3077c",
+   "output/performance-daily-wave59-20261214/cached/timing/display.json": "d9582abb3ca1279a6c2e33500a564848499575baf69ba38f56851745146a90cb",
+   "output/performance-daily-wave59-20261214/cached/timing/pipeline.json": "f32d087786f38dc3c2275fca268068e11aa49b096874c0c7767dc0f888f25639"
+  },
+  "age": {
+   "n": 63,
+   "med": 49.175,
+   "p95": 49.7835,
+   "max": 49.8758
+  },
+  "get": {
+   "n": 63,
+   "med": 15.6516,
+   "p95": 16.2563,
+   "max": 16.5778
+  },
+  "postRead": {
+   "n": 63,
+   "med": 15.6516,
+   "p95": 16.2563,
+   "max": 16.5778
+  },
+  "toSubmit": {
+   "n": 63,
+   "med": 16.2519,
+   "p95": 16.9949,
+   "max": 17.1622
+  },
+  "gpuQueue": {
+   "n": 63,
+   "med": 0.5482,
+   "p95": 0.6432,
+   "max": 1.2292
+  },
+  "gpu": {
+   "n": 63,
+   "med": 15.4908,
+   "p95": 27.5643,
+   "max": 28.3546
+  },
+  "after": {
+   "n": 63,
+   "med": 17.0916,
+   "p95": 19.5531,
+   "max": 23.4649
+  },
+  "comp": {
+   "n": 63,
+   "med": 4.86,
+   "p95": 8.9557,
+   "max": 11.097
+  },
+  "afterComp": {
+   "n": 63,
+   "med": 12.3362,
+   "p95": 14.3928,
+   "max": 14.687
+  },
+  "planned": {
+   "n": 63,
+   "med": 49.175,
+   "p95": 49.7835,
+   "max": 49.8758
+  },
+  "gap": {
+   "n": 63,
+   "med": 16.6654,
+   "p95": 16.6679,
+   "max": 16.6705
+  },
+  "fromEnd": {
+   "n": 24,
+   "med": 49.5632,
+   "p95": 53.007,
+   "max": 58.4571
+  },
+  "fromPan": {
+   "n": 24,
+   "med": 70.5275,
+   "p95": 82.6432,
+   "max": 82.7464
+  },
+  "near2": {
+   "n": 63,
+   "med": 0.3771,
+   "p95": 0.5138,
+   "max": 0.5623
+  },
+  "pid": 923,
+  "direct": false,
+  "unresolved": [],
+  "unmatchedFull": [
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100,
+   101,
+   102,
+   103,
+   104
+  ],
+  "rate": 60,
+  "msaa": true,
+  "env": {
+   "brightness": 0.75,
+   "charging": 3,
+   "level": 1,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "prior": {
+   "2": 63
+  },
+  "cost": {
+   "n": 38,
+   "med": 17.2036,
+   "p95": 33.1924,
+   "max": 36.1236
+  },
+  "longInputs": 20,
+  "longInside": 19,
+  "costTotal": 555.50591,
+  "overlap": 497.44041,
+  "late": 0,
+  "long": 0,
+  "newInputs": 24,
+  "extra": 63,
+  "alreadyLate": 63,
+  "extraRead": 0,
+  "newAfterRelease": 92.74304,
+  "solved": true,
+  "rest": true,
+  "last": true
+ },
+ "60-baseline": {
+  "sources": {
+   "output/performance-daily-wave60-20261214/baseline/state.json": "5aa1a57046ca7034fb2eff4be7ff75765eefb875c0e2b329a986795685c1da97",
+   "output/performance-daily-wave60-20261214/baseline/timing/display.json": "e0cd51354f0d6eef752958b47976edbf07317b42a320816764323cf37c913477",
+   "output/performance-daily-wave60-20261214/baseline/timing/pipeline.json": "36ad69bd3201cf8bd74ea4e42f1e3459e632a524c365416ebff49db8e683205e"
+  },
+  "age": {
+   "n": 61,
+   "med": 49.2522,
+   "p95": 61.2484,
+   "max": 66.3829
+  },
+  "get": {
+   "n": 61,
+   "med": 15.6807,
+   "p95": 16.2339,
+   "max": 19.7826
+  },
+  "postRead": {
+   "n": 61,
+   "med": 15.6807,
+   "p95": 16.2339,
+   "max": 19.7826
+  },
+  "toSubmit": {
+   "n": 61,
+   "med": 16.3022,
+   "p95": 17.045,
+   "max": 20.1644
+  },
+  "gpuQueue": {
+   "n": 61,
+   "med": 0.5037,
+   "p95": 0.6559,
+   "max": 1.3827
+  },
+  "gpu": {
+   "n": 61,
+   "med": 15.3872,
+   "p95": 27.4631,
+   "max": 28.4434
+  },
+  "after": {
+   "n": 61,
+   "med": 17.3406,
+   "p95": 27.635,
+   "max": 35.3682
+  },
+  "comp": {
+   "n": 61,
+   "med": 5.3974,
+   "p95": 10.4159,
+   "max": 21.6623
+  },
+  "afterComp": {
+   "n": 61,
+   "med": 12.5495,
+   "p95": 14.6271,
+   "max": 27.2319
+  },
+  "planned": {
+   "n": 61,
+   "med": 49.2345,
+   "p95": 49.8705,
+   "max": 66.3829
+  },
+  "gap": {
+   "n": 61,
+   "med": 16.6654,
+   "p95": 16.6685,
+   "max": 33.3307
+  },
+  "fromEnd": {
+   "n": 27,
+   "med": 49.6108,
+   "p95": 61.4597,
+   "max": 78.4089
+  },
+  "fromPan": {
+   "n": 27,
+   "med": 81.4899,
+   "p95": 87.137,
+   "max": 94.2061
+  },
+  "near2": {
+   "n": 61,
+   "med": 0.368,
+   "p95": 0.5217,
+   "max": 0.5822
+  },
+  "pid": 965,
+  "direct": false,
+  "unresolved": [],
+  "unmatchedFull": [
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100,
+   101,
+   102
+  ],
+  "rate": 60,
+  "msaa": true,
+  "env": {
+   "brightness": 0.75,
+   "charging": 3,
+   "level": 1,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "prior": {
+   "2": 60,
+   "3": 1
+  },
+  "cost": {
+   "n": 37,
+   "med": 8.3305,
+   "p95": 34.626,
+   "max": 37.8815
+  },
+  "longInputs": 20,
+  "longInside": 19,
+  "costTotal": 599.26675,
+  "overlap": 543.29917,
+  "late": 1,
+  "long": 1,
+  "newInputs": 27,
+  "extra": 61,
+  "alreadyLate": 61,
+  "extraRead": 4,
+  "newAfterRelease": 62.87308,
+  "solved": true,
+  "rest": true,
+  "last": true
+ },
+ "60-cached": {
+  "sources": {
+   "output/performance-daily-wave60-20261214/cached/state.json": "460ca3157c8b735b556c166cbec8506d83e0fb3dae7c5c66f267e914dc55c034",
+   "output/performance-daily-wave60-20261214/cached/timing/display.json": "362848398324ddb6fd6e540fab7819070e62b414c27aea7c29f5033170581732",
+   "output/performance-daily-wave60-20261214/cached/timing/pipeline.json": "0ce69f635ae452e25b57b5e3581193cadee60fd2c42a0405ff40cde7337a5d1b"
+  },
+  "age": {
+   "n": 61,
+   "med": 49.1714,
+   "p95": 65.0469,
+   "max": 66.0569
+  },
+  "get": {
+   "n": 61,
+   "med": 15.6847,
+   "p95": 16.5453,
+   "max": 17.7802
+  },
+  "postRead": {
+   "n": 61,
+   "med": 15.6847,
+   "p95": 16.5453,
+   "max": 17.7802
+  },
+  "toSubmit": {
+   "n": 61,
+   "med": 16.2638,
+   "p95": 17.0173,
+   "max": 18.1326
+  },
+  "gpuQueue": {
+   "n": 61,
+   "med": 0.5206,
+   "p95": 0.6292,
+   "max": 1.7243
+  },
+  "gpu": {
+   "n": 61,
+   "med": 15.6075,
+   "p95": 28.0218,
+   "max": 29.3461
+  },
+  "after": {
+   "n": 61,
+   "med": 17.0089,
+   "p95": 31.3212,
+   "max": 33.6002
+  },
+  "comp": {
+   "n": 61,
+   "med": 4.8562,
+   "p95": 8.4756,
+   "max": 18.6003
+  },
+  "afterComp": {
+   "n": 61,
+   "med": 12.4923,
+   "p95": 23.7441,
+   "max": 29.5087
+  },
+  "planned": {
+   "n": 61,
+   "med": 49.1714,
+   "p95": 63.4049,
+   "max": 66.0569
+  },
+  "gap": {
+   "n": 61,
+   "med": 16.6654,
+   "p95": 16.6705,
+   "max": 33.3256
+  },
+  "fromEnd": {
+   "n": 20,
+   "med": 51.8744,
+   "p95": 63.6614,
+   "max": 66.1058
+  },
+  "fromPan": {
+   "n": 20,
+   "med": 80.8706,
+   "p95": 98.292,
+   "max": 98.6609
+  },
+  "near2": {
+   "n": 61,
+   "med": 0.373,
+   "p95": 0.4919,
+   "max": 0.628
+  },
+  "pid": 956,
+  "direct": false,
+  "unresolved": [],
+  "unmatchedFull": [
+   80,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94,
+   95,
+   96,
+   97,
+   98,
+   99,
+   100
+  ],
+  "rate": 60,
+  "msaa": true,
+  "env": {
+   "brightness": 0.75,
+   "charging": 3,
+   "level": 1,
+   "lowPower": false,
+   "thermal": 0
+  },
+  "prior": {
+   "2": 59,
+   "3": 2
+  },
+  "cost": {
+   "n": 37,
+   "med": 17.8063,
+   "p95": 34.5401,
+   "max": 49.5959
+  },
+  "longInputs": 20,
+  "longInside": 19,
+  "costTotal": 567.55609,
+  "overlap": 506.8014,
+  "late": 1,
+  "long": 1,
+  "newInputs": 20,
+  "extra": 61,
+  "alreadyLate": 61,
+  "extraRead": 5,
+  "newAfterRelease": 55.68171,
+  "solved": true,
+  "rest": true,
+  "last": true
+ }
+}

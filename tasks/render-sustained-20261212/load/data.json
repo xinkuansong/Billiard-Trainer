@@ -1,0 +1,306 @@
+{
+  "source": {
+    "checked": {
+      "CuePhys/Core/Scene/StaticClothIrradiance.swift": "6ff4da33b5d8a243095cd283ee752789e4f437b7f07b2c585787b3c8b6c3c4ee",
+      "CuePhys/Core/Scene/MobileReferenceLighting.swift": "ee253a9f8f0f4897202d7707ef628ede093e8177bea96367f9ca5267ed8377f2",
+      "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "069adfb39b3bb24bfd77a5999217f235d1d681ec20c54ab35d68c90d4cae3194",
+      "CuePhys/Core/Physics/EventDrivenEngine.swift": "a00e5bd8f0dfc5223d2a6589e6ddc20747b5b6fa72f746e6d541947a70a02ef9",
+      "CuePhys/Core/Physics/EventCache.swift": "874d2cd5aaf16dc3c9092aa51ef21b4d90a236d618a6b5086d76c2e343c71fc7"
+    },
+    "matchingW22": {
+      "EventDrivenEngine": false,
+      "QuarticSolver": true,
+      "EventCache": false,
+      "CollisionDetector": true
+    }
+  },
+  "windows": {
+    "full-game-01": {
+      "session": {
+        "n": 321,
+        "gpu": 38.36,
+        "renderer": 37.97,
+        "tiler": 26.27,
+        "updates": 28.83,
+        "updatesGE58": 136,
+        "tilerGE50": 105,
+        "bounds": [
+          0,
+          324.19625186920166
+        ],
+        "cpuOneCore": 14.22,
+        "cpuSpan": 323.299,
+        "ge90": {
+          "n": 78,
+          "gpu": 93.28,
+          "renderer": 92.21,
+          "tiler": 65.72,
+          "updates": 57.83,
+          "updatesGE58": 60,
+          "tilerGE50": 65
+        },
+        "longestRun": {
+          "80": {
+            "n": 89,
+            "first": 78.7,
+            "last": 167.216,
+            "maxHostGap": 1.329
+          },
+          "85": {
+            "n": 86,
+            "first": 80.659,
+            "last": 166.167,
+            "maxHostGap": 1.329
+          },
+          "90": {
+            "n": 49,
+            "first": 81.682,
+            "last": 129.926,
+            "maxHostGap": 1.329
+          }
+        }
+      },
+      "first180": {
+        "n": 178,
+        "gpu": 67.99,
+        "renderer": 67.28,
+        "tiler": 46.49,
+        "updates": 51.15,
+        "updatesGE58": 135,
+        "tilerGE50": 104,
+        "bounds": [
+          0,
+          180
+        ],
+        "cpuOneCore": 25.07,
+        "cpuSpan": 179.444,
+        "ge90": {
+          "n": 78,
+          "gpu": 93.28,
+          "renderer": 92.21,
+          "tiler": 65.72,
+          "updates": 57.83,
+          "updatesGE58": 60,
+          "tilerGE50": 65
+        },
+        "longestRun": {
+          "80": {
+            "n": 89,
+            "first": 78.7,
+            "last": 167.216,
+            "maxHostGap": 1.329
+          },
+          "85": {
+            "n": 86,
+            "first": 80.659,
+            "last": 166.167,
+            "maxHostGap": 1.329
+          },
+          "90": {
+            "n": 49,
+            "first": 81.682,
+            "last": 129.926,
+            "maxHostGap": 1.329
+          }
+        }
+      },
+      "middle": {
+        "n": 89,
+        "gpu": 86.01,
+        "renderer": 84.98,
+        "tiler": 63.81,
+        "updates": 58.19,
+        "updatesGE58": 74,
+        "tilerGE50": 77,
+        "bounds": [
+          60,
+          150
+        ],
+        "cpuOneCore": 29.62,
+        "cpuSpan": 89.966,
+        "ge90": {
+          "n": 66,
+          "gpu": 93.26,
+          "renderer": 92.15,
+          "tiler": 65.2,
+          "updates": 57.77,
+          "updatesGE58": 51,
+          "tilerGE50": 55
+        },
+        "longestRun": {
+          "80": {
+            "n": 71,
+            "first": 78.7,
+            "last": 149.024,
+            "maxHostGap": 1.329
+          },
+          "85": {
+            "n": 69,
+            "first": 80.659,
+            "last": 149.024,
+            "maxHostGap": 1.329
+          },
+          "90": {
+            "n": 49,
+            "first": 81.682,
+            "last": 129.926,
+            "maxHostGap": 1.329
+          }
+        }
+      },
+      "tail": {
+        "n": 109,
+        "gpu": 0.97,
+        "renderer": 0.97,
+        "tiler": 0.53,
+        "updates": 1.1,
+        "updatesGE58": 1,
+        "tilerGE50": 0,
+        "bounds": [
+          210,
+          320
+        ],
+        "cpuOneCore": 0.58,
+        "cpuSpan": 110.086,
+        "longestRun": {}
+      }
+    },
+    "aim-02": {
+      "selected": {
+        "n": 41,
+        "gpu": 75.46,
+        "renderer": 74.05,
+        "tiler": 26.41,
+        "updates": 55.76,
+        "updatesGE58": 22,
+        "tilerGE50": 0,
+        "bounds": [
+          19,
+          59.8
+        ],
+        "cpuOneCore": 57.61,
+        "cpuSpan": 40.245,
+        "ge90": {
+          "n": 18,
+          "gpu": 93.56,
+          "renderer": 92.67,
+          "tiler": 22.5,
+          "updates": 51.44,
+          "updatesGE58": 2,
+          "tilerGE50": 0
+        },
+        "longestRun": {
+          "80": {
+            "n": 19,
+            "first": 38.341,
+            "last": 56.412,
+            "maxHostGap": 1.021
+          },
+          "85": {
+            "n": 19,
+            "first": 38.341,
+            "last": 56.412,
+            "maxHostGap": 1.021
+          },
+          "90": {
+            "n": 18,
+            "first": 39.339,
+            "last": 56.412,
+            "maxHostGap": 1.021
+          }
+        }
+      },
+      "before": {
+        "n": 20,
+        "gpu": 61.05,
+        "renderer": 59.1,
+        "tiler": 28.85,
+        "updates": 59.2,
+        "updatesGE58": 18,
+        "tilerGE50": 0,
+        "bounds": [
+          19,
+          39
+        ],
+        "cpuOneCore": 66.06,
+        "cpuSpan": 19.647,
+        "longestRun": {
+          "80": {
+            "n": 1,
+            "first": 38.341,
+            "last": 38.341,
+            "maxHostGap": 0
+          },
+          "85": {
+            "n": 1,
+            "first": 38.341,
+            "last": 38.341,
+            "maxHostGap": 0
+          }
+        }
+      },
+      "sustained": {
+        "n": 18,
+        "gpu": 93.56,
+        "renderer": 92.67,
+        "tiler": 22.5,
+        "updates": 51.44,
+        "updatesGE58": 2,
+        "tilerGE50": 0,
+        "bounds": [
+          39,
+          57
+        ],
+        "cpuOneCore": 49.16,
+        "cpuSpan": 17.403,
+        "ge90": {
+          "n": 18,
+          "gpu": 93.56,
+          "renderer": 92.67,
+          "tiler": 22.5,
+          "updates": 51.44,
+          "updatesGE58": 2,
+          "tilerGE50": 0
+        },
+        "longestRun": {
+          "80": {
+            "n": 18,
+            "first": 39.339,
+            "last": 56.412,
+            "maxHostGap": 1.021
+          },
+          "85": {
+            "n": 18,
+            "first": 39.339,
+            "last": 56.412,
+            "maxHostGap": 1.021
+          },
+          "90": {
+            "n": 18,
+            "first": 39.339,
+            "last": 56.412,
+            "maxHostGap": 1.021
+          }
+        }
+      }
+    },
+    "shots-01": {
+      "selected": {
+        "n": 46,
+        "gpu": 57.02,
+        "renderer": 56.59,
+        "tiler": 49,
+        "updates": 56.04,
+        "updatesGE58": 39,
+        "tilerGE50": 35,
+        "bounds": [
+          2,
+          47.8
+        ],
+        "cpuOneCore": 24.35,
+        "cpuSpan": 45.472,
+        "longestRun": {}
+      }
+    }
+  }
+}

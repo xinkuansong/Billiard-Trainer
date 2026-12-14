@@ -1,0 +1,125 @@
+        guard let daily=daily63,let rig=scene.cameraRig else {throw problem("daily63")}
+        let clock=ProcessInfo.processInfo
+        let origin=CACurrentMediaTime()
+        var index=0
+        func mark(_ stage:String) {
+            var item=conditions()
+            item["t"]=CACurrentMediaTime()
+            item["wall"]=Date().timeIntervalSince1970
+            item["pid"]=clock.processIdentifier
+            item["phase"]=stage
+            item["second"]=Int(CACurrentMediaTime()-origin)
+            item["shot"]=index
+            item["shotCount"]=daily.draft?.shotCount ?? daily.completion?.shotCount ?? -1
+            item["fouls"]=daily.draft?.foulCount ?? daily.completion?.foulCount ?? -1
+            item["ruling"]=daily.statusText
+            item["state"]=model.statusText
+            item["board"]=model.currentSnapshot().onTable.mapValues {[$0.x.bitPattern,$0.y.bitPattern]}
+            item["first"]=rig.playerView == .firstPerson
+            item["direct"]=v.activeDirectTable === direct
+            item["playing"]=model.isPlaying
+            item["rotating"]=rig.isTransitioning
+            item["pose"]=bits51(cam)
+            item["pages"]=page55
+            item["target"]=model.selectedTargetKey ?? ""
+            item["velocity"]=model.velocity
+            item["active"]=UIApplication.shared.applicationState == .active
+            item["moving"]=v.isPlaying
+            item["eligible"]=button55 == false
+            item["events"]=ticks63
+            samples.append(item)
+        }
+        func alarm() -> String? {
+            if clock.thermalState.rawValue>=2 {return "thermal"}
+            if UIDevice.current.batteryState != .unplugged {return "power"}
+            if UIApplication.shared.applicationState != .active || v.window == nil {return "background"}
+            if v.activeDirectTable !== direct {return "fallback"}
+            if storage63.error() != nil {return "storage"}
+            return nil
+        }
+        func stable() async -> Bool {
+            await pause(90)
+            for _ in 0..<300 {
+                if !model.shotControlsBusy && !model.cameraTransitionBusy && !rig.isTransitioning && !model.isPlaying {return true}
+                await pause(20)
+            }
+            return false
+        }
+        var reason:String?
+        frames.tag(1)
+        mark("idle")
+        save("ready")
+        for _ in 0..<18 {
+            await pause(1000)
+            if let alert=alarm(){throw problem(alert)}
+        }
+        mark("idleEnd")
+        save("idle")
+        for round in 1...22 {
+            if CACurrentMediaTime()-origin>213 {break}
+            if let alert=alarm(){reason=alert;break}
+            if daily.phase != .playing {mark("gameEnd");break}
+            index=round
+            frames.tag(round+1)
+            ticks63=[:]
+            let targets=daily.legalTargetKeys(tableKeys:Set(model.onTableKeys)).sorted()
+            mark("select")
+            guard !targets.isEmpty else {reason="empty target";break}
+            var selected=false
+            for k in 0..<targets.count {
+                let key=targets[(round-1+k)%targets.count]
+                if model.selectTarget(key:key) {
+                    await pause(450)
+                    if await stable(),model.isFeasible {selected=true;break}
+                }
+            }
+            guard selected else {reason="selection";break}
+            mark("selected")
+            await pause(430)
+            for _ in 0..<(round.isMultiple(of:2) ? 2:1) {
+                guard model.playerCameraButtonsEnabled else {reason="camera disabled";break}
+                let view:CameraRig.PlayerView=rig.playerView == .firstPerson ? .thirdPerson:.firstPerson
+                mark(view == .thirdPerson ? "toThird":"toFirst")
+                guard model.requestPlayerView(view,resetThirdPerson:view == .thirdPerson && rig.p01AnchoredTransitions) else {reason="camera declined";break}
+                guard await stable(),rig.playerView==view else {reason="camera timeout";break}
+                mark("cameraDone")
+                await pause(620)
+            }
+            if reason != nil {break}
+            if let alert=alarm(){reason=alert;break}
+            guard button55 == false, daily.canStartShot(), !model.isPlaying, !model.shotControlsBusy, model.isFeasible else {reason="strike disabled";break}
+            model.cancelPowerRelease()
+            mark("strike")
+            model.play()
+            guard model.isPlaying else {reason="strike refused";break}
+            mark("stroke")
+            var sawContact=false
+            var lastSample=CACurrentMediaTime()
+            let deadline=lastSample+24
+            while model.isPlaying && CACurrentMediaTime()<deadline {
+                await pause(35)
+                if !sawContact && ticks63["contact"] != nil {mark("contact");sawContact=true}
+                if CACurrentMediaTime()-lastSample>=1 {
+                    mark("running")
+                    lastSample=CACurrentMediaTime()
+                    if let alert=alarm(){reason=alert;break}
+                }
+            }
+            if reason != nil {break}
+            guard !model.isPlaying && sawContact && ticks63["stop"] != nil else {reason="no stop";break}
+            mark("settled")
+            guard await stable() else {reason="next timeout";break}
+            mark("next")
+            await pause(850)
+            storage63.write(sandbox,index,frames.drain(),[])
+            if round%3==1 {save("match")}
+        }
+        mark("end")
+        await pause(2000)
+        frames.tag(0)
+        storage63.write(sandbox,999,frames.drain(),[])
+        while !storage63.empty() {await pause(50)}
+        meta["records"]=storage63.count()
+        meta["storageError"]=storage63.error() ?? ""
+        if let reason {throw problem(reason)}
+        if storage63.error() != nil {throw problem("storage")}

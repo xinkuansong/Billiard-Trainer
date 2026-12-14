@@ -1,0 +1,7 @@
+{
+ "source": "b2ea8fc3bc6b137179d38a2f76084846112e6e8b6eab3c3186355af478923a89",
+ "parent": "7612406e8485df845157fb4e60532b2d6a38acd4ff2ee828ec82f338df982829",
+ "patch": "39252245aa62c24de5c7ca2b950d132df7273fedb09b4c830d2f62afe2510b35",
+ "normal": "23 contexts with 8 changed result publishes, unrelated change, end and 4 post-end publishes",
+ "debug": "23 contexts with 8 changed result publishes, unrelated change, end and 4 post-end publishes"
+}

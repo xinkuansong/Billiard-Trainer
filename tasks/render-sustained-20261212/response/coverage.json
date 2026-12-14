@@ -1,0 +1,46 @@
+{
+  "third": {
+    "30": {
+      "count": 2108394,
+      "fraction": 0.5447483464241422,
+      "fractionOfChanged": 0.9997321689445833
+    },
+    "50": {
+      "count": 2090968,
+      "fraction": 0.5402459694088466,
+      "fractionOfChanged": 0.9996510080186994
+    },
+    "70": {
+      "count": 2065067,
+      "fraction": 0.5335538962381149,
+      "fractionOfChanged": 0.9995536149076388
+    },
+    "90": {
+      "count": 2051841,
+      "fraction": 0.5301366783794956,
+      "fractionOfChanged": 0.9994968022595202
+    }
+  },
+  "first": {
+    "30": {
+      "count": 1082768,
+      "fraction": 0.27975609756097564,
+      "fractionOfChanged": 0.9998370436089409
+    },
+    "50": {
+      "count": 1059760,
+      "fraction": 0.27381149235221164,
+      "fractionOfChanged": 0.999737459147738
+    },
+    "70": {
+      "count": 1009852,
+      "fraction": 0.2609167011161637,
+      "fractionOfChanged": 0.9985696050118144
+    },
+    "90": {
+      "count": 948819,
+      "fraction": 0.24514752997106243,
+      "fractionOfChanged": 0.9983975954879186
+    }
+  }
+}

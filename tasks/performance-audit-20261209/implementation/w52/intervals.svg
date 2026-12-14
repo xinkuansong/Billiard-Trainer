@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="836" viewBox="0 0 1100 836" role="img" aria-label="A16 的 17 次长间隔，球桌、系统合成和实际显示时刻"><rect width="1100" height="836" fill="#fafbfc"/>
+<g font-family="PingFang SC, sans-serif" fill="#122134">
+<text x="34" y="44" font-size="26" font-weight="650" fill="#122134" text-anchor="start">球桌已经画完，为什么还要多等一次刷新？</text>
+<text x="35" y="76" font-size="15" font-weight="400" fill="#496075" text-anchor="start">每日清台 · 第一人称  /  A16 iPad  /  W51 直绘  /  每行对应一次 33.33 ms 的显示间隔</text>
+<circle cx="40" cy="112" r="5" fill="#00695c"/>
+<text x="55" y="117" font-size="15" font-weight="400" fill="#122134" text-anchor="start">球桌 GPU 结束</text>
+<rect x="251" y="107" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<text x="271" y="117" font-size="15" font-weight="400" fill="#122134" text-anchor="start">系统期望呈现</text>
+<circle cx="475" cy="112" r="5" fill="#c44e15"/>
+<text x="490" y="117" font-size="15" font-weight="400" fill="#122134" text-anchor="start">合成命令全部完成</text>
+<circle cx="722" cy="112" r="5" fill="#162b42"/>
+<text x="737" y="117" font-size="15" font-weight="400" fill="#122134" text-anchor="start">实际显示交换</text>
+<text x="212" y="157" font-size="13" font-weight="400" fill="#44576a" text-anchor="middle">-15 ms</text>
+<path d="M212 167 L212 740" stroke="#dfe6ec" stroke-width="1" />
+<text x="312" y="157" font-size="13" font-weight="400" fill="#44576a" text-anchor="middle">-10 ms</text>
+<path d="M312 167 L312 740" stroke="#dfe6ec" stroke-width="1" />
+<text x="412" y="157" font-size="13" font-weight="400" fill="#44576a" text-anchor="middle">-5 ms</text>
+<path d="M412 167 L412 740" stroke="#dfe6ec" stroke-width="1" />
+<text x="512" y="157" font-size="13" font-weight="400" fill="#44576a" text-anchor="middle">中间刷新 0</text>
+<path d="M512 167 L512 740" stroke="#768aa0" stroke-width="1.8" />
+<text x="612" y="157" font-size="13" font-weight="400" fill="#44576a" text-anchor="middle">+5 ms</text>
+<path d="M612 167 L612 740" stroke="#dfe6ec" stroke-width="1" />
+<text x="712" y="157" font-size="13" font-weight="400" fill="#44576a" text-anchor="middle">+10 ms</text>
+<path d="M712 167 L712 740" stroke="#dfe6ec" stroke-width="1" />
+<text x="812" y="157" font-size="13" font-weight="400" fill="#44576a" text-anchor="middle">+15 ms</text>
+<path d="M812 167 L812 740" stroke="#dfe6ec" stroke-width="1" />
+<text x="35" y="157" font-size="13" font-weight="400" fill="#122134" text-anchor="start">段 / 帧</text>
+<text x="970" y="157" font-size="13" font-weight="400" fill="#122134" text-anchor="middle">合成完成时间</text>
+<text x="36" y="193" font-size="14" font-weight="400" fill="#122134" text-anchor="start">1 / 08</text>
+<path d="M236.26 188 L845.31 188" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="236.26" cy="188" r="5" fill="#00695c"/>
+<rect x="463.35" y="183" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="524.45" cy="188" r="5" fill="#c44e15"/>
+<circle cx="845.31" cy="188" r="5" fill="#162b42"/>
+<text x="970" y="193" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">+0.62 ms</text>
+<text x="36" y="224" font-size="14" font-weight="400" fill="#122134" text-anchor="start">1 / 10</text>
+<path d="M182.47 219 L845.31 219" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="182.47" cy="219" r="5" fill="#00695c"/>
+<rect x="463.35" y="214" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="516.95" cy="219" r="5" fill="#c44e15"/>
+<circle cx="845.31" cy="219" r="5" fill="#162b42"/>
+<text x="970" y="224" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">+0.25 ms</text>
+<text x="36" y="255" font-size="14" font-weight="400" fill="#122134" text-anchor="start">1 / 12</text>
+<path d="M204.03 250 L845.31 250" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="204.03" cy="250" r="5" fill="#00695c"/>
+<rect x="463.35" y="245" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="527.13" cy="250" r="5" fill="#c44e15"/>
+<circle cx="845.31" cy="250" r="5" fill="#162b42"/>
+<text x="970" y="255" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">+0.76 ms</text>
+<text x="36" y="286" font-size="14" font-weight="400" fill="#122134" text-anchor="start">1 / 16</text>
+<path d="M177.92 281 L845.31 281" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="177.92" cy="281" r="5" fill="#00695c"/>
+<rect x="463.35" y="276" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="500.01" cy="281" r="5" fill="#c44e15"/>
+<circle cx="845.31" cy="281" r="5" fill="#162b42"/>
+<text x="970" y="286" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">-0.60 ms</text>
+<text x="36" y="317" font-size="14" font-weight="400" fill="#122134" text-anchor="start">1 / 24</text>
+<path d="M159.58 312 L845.31 312" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="159.58" cy="312" r="5" fill="#00695c"/>
+<rect x="463.34" y="307" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="497.5" cy="312" r="5" fill="#c44e15"/>
+<circle cx="845.31" cy="312" r="5" fill="#162b42"/>
+<text x="970" y="317" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">-0.72 ms</text>
+<text x="36" y="348" font-size="14" font-weight="400" fill="#122134" text-anchor="start">2 / 09</text>
+<path d="M179.1 343 L845.3 343" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="179.1" cy="343" r="5" fill="#00695c"/>
+<rect x="463.22" y="338" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="521.92" cy="343" r="5" fill="#c44e15"/>
+<circle cx="845.3" cy="343" r="5" fill="#162b42"/>
+<text x="970" y="348" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">+0.50 ms</text>
+<text x="36" y="379" font-size="14" font-weight="400" fill="#122134" text-anchor="start">2 / 16</text>
+<path d="M165.06 374 L845.31 374" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="165.06" cy="374" r="5" fill="#00695c"/>
+<rect x="463.22" y="369" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="499.14" cy="374" r="5" fill="#c44e15"/>
+<circle cx="845.31" cy="374" r="5" fill="#162b42"/>
+<text x="970" y="379" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">-0.64 ms</text>
+<text x="36" y="410" font-size="14" font-weight="400" fill="#122134" text-anchor="start">2 / 18</text>
+<path d="M206.17 405 L845.21 405" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="206.17" cy="405" r="5" fill="#00695c"/>
+<rect x="463.12" y="400" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="530.39" cy="405" r="5" fill="#c44e15"/>
+<circle cx="845.21" cy="405" r="5" fill="#162b42"/>
+<text x="970" y="410" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">+0.92 ms</text>
+<text x="36" y="441" font-size="14" font-weight="400" fill="#122134" text-anchor="start">2 / 22</text>
+<path d="M178.72 436 L845.31 436" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="178.72" cy="436" r="5" fill="#00695c"/>
+<rect x="463.22" y="431" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="488.78" cy="436" r="5" fill="#c44e15"/>
+<circle cx="845.31" cy="436" r="5" fill="#162b42"/>
+<text x="970" y="441" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">-1.16 ms</text>
+<text x="36" y="472" font-size="14" font-weight="400" fill="#122134" text-anchor="start">2 / 24</text>
+<path d="M208.01 467 L845.31 467" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="208.01" cy="467" r="5" fill="#00695c"/>
+<rect x="463.21" y="462" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="532.34" cy="467" r="5" fill="#c44e15"/>
+<circle cx="845.31" cy="467" r="5" fill="#162b42"/>
+<text x="970" y="472" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">+1.02 ms</text>
+<text x="36" y="503" font-size="14" font-weight="400" fill="#122134" text-anchor="start">3 / 08</text>
+<path d="M219.92 498 L845.31 498" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="219.92" cy="498" r="5" fill="#00695c"/>
+<rect x="463.11" y="493" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="518.48" cy="498" r="5" fill="#c44e15"/>
+<circle cx="845.31" cy="498" r="5" fill="#162b42"/>
+<text x="970" y="503" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">+0.32 ms</text>
+<text x="36" y="534" font-size="14" font-weight="400" fill="#122134" text-anchor="start">3 / 10</text>
+<path d="M185.87 529 L845.26 529" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="185.87" cy="529" r="5" fill="#00695c"/>
+<rect x="463.05" y="524" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="521.68" cy="529" r="5" fill="#c44e15"/>
+<circle cx="845.26" cy="529" r="5" fill="#162b42"/>
+<text x="970" y="534" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">+0.48 ms</text>
+<text x="36" y="565" font-size="14" font-weight="400" fill="#122134" text-anchor="start">3 / 12</text>
+<path d="M222.06 560 L845.31 560" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="222.06" cy="560" r="5" fill="#00695c"/>
+<rect x="463.1" y="555" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="543.05" cy="560" r="5" fill="#c44e15"/>
+<circle cx="845.31" cy="560" r="5" fill="#162b42"/>
+<text x="970" y="565" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">+1.55 ms</text>
+<text x="36" y="596" font-size="14" font-weight="400" fill="#122134" text-anchor="start">3 / 24</text>
+<path d="M158.27 591 L845.31 591" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="158.27" cy="591" r="5" fill="#00695c"/>
+<rect x="463.09" y="586" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="517.36" cy="591" r="5" fill="#c44e15"/>
+<circle cx="845.31" cy="591" r="5" fill="#162b42"/>
+<text x="970" y="596" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">+0.27 ms</text>
+<path d="M35 618 L1060 618" stroke="#bdc7d2" stroke-width="1" />
+<text x="35" y="635" font-size="13" font-weight="400" fill="#225bb1" text-anchor="start">以下 3 次的期望时刻已经在下一拍</text>
+<text x="36" y="653" font-size="14" font-weight="400" fill="#122134" text-anchor="start">1 / 18</text>
+<path d="M232.99 648 L845.34 648" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="232.99" cy="648" r="5" fill="#00695c"/>
+<rect x="796.64" y="643" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="539.93" cy="648" r="5" fill="#c44e15"/>
+<circle cx="845.34" cy="648" r="5" fill="#162b42"/>
+<text x="970" y="653" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">+1.40 ms</text>
+<text x="36" y="684" font-size="14" font-weight="400" fill="#122134" text-anchor="start">2 / 26</text>
+<path d="M233.98 679 L845.31 679" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="233.98" cy="679" r="5" fill="#00695c"/>
+<rect x="796.51" y="674" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="518.79" cy="679" r="5" fill="#c44e15"/>
+<circle cx="845.31" cy="679" r="5" fill="#162b42"/>
+<text x="970" y="684" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">+0.34 ms</text>
+<text x="36" y="715" font-size="14" font-weight="400" fill="#122134" text-anchor="start">3 / 26</text>
+<path d="M232.21 710 L845.31 710" stroke="#b2c1d1" stroke-width="1.3" />
+<circle cx="232.21" cy="710" r="5" fill="#00695c"/>
+<rect x="796.39" y="705" width="10" height="10" rx="1.6" fill="#2563c2"/>
+<circle cx="281.08" cy="710" r="5" fill="#c44e15"/>
+<circle cx="845.31" cy="710" r="5" fill="#162b42"/>
+<text x="970" y="715" font-size="14" font-weight="400" fill="#c44e15" text-anchor="middle">-11.55 ms</text>
+<text x="35" y="778" font-size="15" font-weight="550" fill="#122134" text-anchor="start">14 次合成晚于系统期望时刻，其中 10 次也晚于中间刷新。下方 3 次的调度原因仍需区分。</text>
+<text x="35" y="807" font-size="14" font-weight="400" fill="#486176" text-anchor="start">时间均相对中间刷新点。期望呈现字段不等于硬件截止线。圆点是记录的事件，连线仅用于阅读。</text>
+</g></svg>

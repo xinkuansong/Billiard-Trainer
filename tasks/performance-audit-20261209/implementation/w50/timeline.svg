@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 560" width="1080" height="560" role="img" aria-label="第二笔前后 3 次调瞄的绘制与呈现时序">
+<rect width="1080" height="560" rx="16" fill="#f7fafc"/>
+<g font-family="PingFang SC, sans-serif" fill="#17344d">
+<text x="32" y="42" font-size="25" font-weight="600" fill="#17344d" text-anchor="start">第二笔方向在第 3 个绘制请求中首次出现</text>
+<text x="32" y="73" font-size="16" font-weight="400" fill="#17344d" text-anchor="start">A16 iPad  ·  每日清台 3D 第一人称  ·  以第二笔移动回调开始为 0 ms</text>
+<line x1="35" y1="103" x2="56" y2="103" stroke="#b66b19" stroke-width="6" stroke-linecap="round"/>
+<text x="67" y="109" font-size="15" font-weight="400" fill="#17344d" text-anchor="start">第 3 个请求到编码前</text>
+<line x1="285" y1="103" x2="306" y2="103" stroke="#735bb0" stroke-width="6" stroke-linecap="round"/>
+<text x="317" y="109" font-size="15" font-weight="400" fill="#17344d" text-anchor="start">编码到提交前</text>
+<line x1="493" y1="103" x2="514" y2="103" stroke="#087864" stroke-width="6" stroke-linecap="round"/>
+<text x="525" y="109" font-size="15" font-weight="400" fill="#17344d" text-anchor="start">提交前到呈现</text>
+<line x1="720" y1="103" x2="741" y2="103" stroke="#8194a6" stroke-width="6" stroke-linecap="round"/>
+<text x="752" y="109" font-size="15" font-weight="400" fill="#17344d" text-anchor="start">第一笔机位的前两次呈现</text>
+<line x1="153.0" y1="151" x2="153.0" y2="478" stroke="#dee6ec" stroke-width="1" stroke-linecap="round"/>
+<text x="153.0" y="140" font-size="14" font-weight="400" fill="#17344d" text-anchor="middle">-20</text>
+<line x1="229.0" y1="151" x2="229.0" y2="478" stroke="#dee6ec" stroke-width="1" stroke-linecap="round"/>
+<text x="229.0" y="140" font-size="14" font-weight="400" fill="#17344d" text-anchor="middle">-10</text>
+<line x1="305.0" y1="151" x2="305.0" y2="478" stroke="#9aadc0" stroke-width="2" stroke-linecap="round"/>
+<text x="305.0" y="140" font-size="14" font-weight="400" fill="#17344d" text-anchor="middle">0</text>
+<line x1="381.0" y1="151" x2="381.0" y2="478" stroke="#dee6ec" stroke-width="1" stroke-linecap="round"/>
+<text x="381.0" y="140" font-size="14" font-weight="400" fill="#17344d" text-anchor="middle">10</text>
+<line x1="457.0" y1="151" x2="457.0" y2="478" stroke="#dee6ec" stroke-width="1" stroke-linecap="round"/>
+<text x="457.0" y="140" font-size="14" font-weight="400" fill="#17344d" text-anchor="middle">20</text>
+<line x1="533.0" y1="151" x2="533.0" y2="478" stroke="#dee6ec" stroke-width="1" stroke-linecap="round"/>
+<text x="533.0" y="140" font-size="14" font-weight="400" fill="#17344d" text-anchor="middle">30</text>
+<line x1="609.0" y1="151" x2="609.0" y2="478" stroke="#dee6ec" stroke-width="1" stroke-linecap="round"/>
+<text x="609.0" y="140" font-size="14" font-weight="400" fill="#17344d" text-anchor="middle">40</text>
+<line x1="685.0" y1="151" x2="685.0" y2="478" stroke="#dee6ec" stroke-width="1" stroke-linecap="round"/>
+<text x="685.0" y="140" font-size="14" font-weight="400" fill="#17344d" text-anchor="middle">50</text>
+<line x1="761.0" y1="151" x2="761.0" y2="478" stroke="#dee6ec" stroke-width="1" stroke-linecap="round"/>
+<text x="761.0" y="140" font-size="14" font-weight="400" fill="#17344d" text-anchor="middle">60</text>
+<line x1="837.0" y1="151" x2="837.0" y2="478" stroke="#dee6ec" stroke-width="1" stroke-linecap="round"/>
+<text x="837.0" y="140" font-size="14" font-weight="400" fill="#17344d" text-anchor="middle">70</text>
+<line x1="913.0" y1="151" x2="913.0" y2="478" stroke="#dee6ec" stroke-width="1" stroke-linecap="round"/>
+<text x="913.0" y="140" font-size="14" font-weight="400" fill="#17344d" text-anchor="middle">80</text>
+<line x1="989.0" y1="151" x2="989.0" y2="478" stroke="#dee6ec" stroke-width="1" stroke-linecap="round"/>
+<text x="989.0" y="140" font-size="14" font-weight="400" fill="#17344d" text-anchor="middle">90</text>
+<text x="1028" y="140" font-size="14" font-weight="400" fill="#17344d" text-anchor="start">ms</text>
+<text x="32" y="206" font-size="18" font-weight="600" fill="#17344d" text-anchor="start">第1段</text>
+<text x="897.99" y="206" font-size="17" font-weight="600" fill="#087864" text-anchor="start">76.31 ms</text>
+<line x1="348.51" y1="200" x2="511.88" y2="200" stroke="#b66b19" stroke-width="9" stroke-linecap="round"/>
+<line x1="511.88" y1="200" x2="524.03" y2="200" stroke="#735bb0" stroke-width="9" stroke-linecap="round"/>
+<line x1="524.03" y1="200" x2="884.98" y2="200" stroke="#087864" stroke-width="9" stroke-linecap="round"/>
+<text x="348.51" y="185" font-size="14" font-weight="500" fill="#95591a" text-anchor="middle">请求 +5.7</text>
+<text x="524.03" y="185" font-size="14" font-weight="500" fill="#624599" text-anchor="middle">提交 28.8</text>
+<line x1="505.01" y1="214" x2="505.01" y2="223" stroke="#8194a6" stroke-width="5" stroke-linecap="round"/>
+<text x="505.01" y="244" font-size="14" font-weight="400" fill="#465e72" text-anchor="middle">26.3</text>
+<line x1="758.33" y1="214" x2="758.33" y2="223" stroke="#8194a6" stroke-width="5" stroke-linecap="round"/>
+<text x="758.33" y="244" font-size="14" font-weight="400" fill="#465e72" text-anchor="middle">59.6</text>
+<text x="32" y="317" font-size="18" font-weight="600" fill="#17344d" text-anchor="start">第2段</text>
+<text x="773.02" y="317" font-size="17" font-weight="600" fill="#087864" text-anchor="start">59.87 ms</text>
+<line x1="223.91" y1="311" x2="388.66" y2="311" stroke="#b66b19" stroke-width="9" stroke-linecap="round"/>
+<line x1="388.66" y1="311" x2="400.89" y2="311" stroke="#735bb0" stroke-width="9" stroke-linecap="round"/>
+<line x1="400.89" y1="311" x2="760.02" y2="311" stroke="#087864" stroke-width="9" stroke-linecap="round"/>
+<text x="223.91" y="296" font-size="14" font-weight="500" fill="#95591a" text-anchor="middle">请求 -10.7</text>
+<text x="400.89" y="296" font-size="14" font-weight="500" fill="#624599" text-anchor="middle">提交 12.6</text>
+<line x1="380.04" y1="325" x2="380.04" y2="334" stroke="#8194a6" stroke-width="5" stroke-linecap="round"/>
+<text x="380.04" y="355" font-size="14" font-weight="400" fill="#465e72" text-anchor="middle">9.9</text>
+<line x1="633.36" y1="325" x2="633.36" y2="334" stroke="#8194a6" stroke-width="5" stroke-linecap="round"/>
+<text x="633.36" y="355" font-size="14" font-weight="400" fill="#465e72" text-anchor="middle">43.2</text>
+<text x="32" y="428" font-size="18" font-weight="600" fill="#17344d" text-anchor="start">第3段</text>
+<text x="880.32" y="428" font-size="17" font-weight="600" fill="#087864" text-anchor="start">73.99 ms</text>
+<line x1="204.7" y1="422" x2="496.04" y2="422" stroke="#b66b19" stroke-width="9" stroke-linecap="round"/>
+<line x1="496.04" y1="422" x2="508.04" y2="422" stroke="#735bb0" stroke-width="9" stroke-linecap="round"/>
+<line x1="508.04" y1="422" x2="867.32" y2="422" stroke="#087864" stroke-width="9" stroke-linecap="round"/>
+<text x="204.7" y="407" font-size="14" font-weight="500" fill="#95591a" text-anchor="middle">请求 -13.2</text>
+<text x="508.04" y="407" font-size="14" font-weight="500" fill="#624599" text-anchor="middle">提交 26.7</text>
+<line x1="487.35" y1="436" x2="487.35" y2="445" stroke="#8194a6" stroke-width="5" stroke-linecap="round"/>
+<text x="487.35" y="466" font-size="14" font-weight="400" fill="#465e72" text-anchor="middle">24.0</text>
+<line x1="740.66" y1="436" x2="740.66" y2="445" stroke="#8194a6" stroke-width="5" stroke-linecap="round"/>
+<text x="740.66" y="466" font-size="14" font-weight="400" fill="#465e72" text-anchor="middle">57.3</text>
+<text x="32" y="509" font-size="16" font-weight="500" fill="#17344d" text-anchor="start">第 2、3 段的请求早于输入。SceneKit 在输入后才读取相机，两段都显示了第二笔方向。</text>
+<text x="32" y="536" font-size="15" font-weight="400" fill="#465e72" text-anchor="start">按同帧模型、呈现姿态和 drawable 正值回执对应。未测手指按下或整页合成完成时间。</text>
+</g></svg>

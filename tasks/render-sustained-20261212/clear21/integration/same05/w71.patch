@@ -1,0 +1,331 @@
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -3636,6 +3636,28 @@
+             safety71() && UIApplication.shared.applicationState == .active &&
+                 v.window != nil && model.scene.closeupViewport === v
+         }
++        let qualityFlags=ProcessInfo.processInfo.arguments.filter{$0.hasPrefix("-r21quality")}
++        if !qualityFlags.isEmpty {
++            guard qualityFlags.count==1, qualityFlags[0].hasPrefix("-r21quality="), Surface69.arm=="A",
++                  permitted65(),daily.phase == .playing else {save("quality scope rejected");return}
++            let mode=String(qualityFlags[0].dropFirst("-r21quality=".count))
++            guard ["low","third","sparse"].contains(mode) else {save("unknown mode");return}
++            let visible=liveKeys64().count
++            guard mode=="sparse" ? (2...5).contains(visible):visible==16 else {save("layout unavailable");return}
++            if mode=="low" && rig.playerView != .firstPerson {
++                guard model.requestPlayerView(.firstPerson) else {save("low unavailable");return}
++            } else if mode != "low" && rig.playerView != .thirdPerson {
++                guard model.requestPlayerView(.thirdPerson,resetThirdPerson:rig.p01AnchoredTransitions)
++                else {save("third unavailable");return}
++            }
++            await settle(model)
++            await pause(1200)
++            do {
++                try await quality21(model,v,mode:mode)
++                save("quality captured")
++            } catch { save("quality failed "+error.localizedDescription) }
++            return
++        }
+         guard liveKeys64().count==16, daily.phase == .playing, permitted65() else {save("invalid start");return}
+         let legal=daily.legalTargetKeys(tableKeys:Set(model.onTableKeys)).sorted()
+         var choice=""
+@@ -3808,3 +3830,229 @@
+ }
+ 
+ #endif
++
++#if DEBUG
++import CryptoKit
++
++extension Native66 {
++    private static func receipt21(_ rows:[[String:Any]], _ start:Double, _ model:[UInt32],
++                                  _ eye:[UInt32], _ poses:[[UInt32]], _ size:CGSize) throws -> Int? {
++        let scoped=rows.filter{ ($0["start"] as? Double ?? 0) >= start }
++        let wills=scoped.filter{ $0["event"] as? String=="will" }
++        let shown=rows.filter{ $0["event"] as? String=="shown" }
++        var result:Int?
++        for (i,w) in wills.enumerated() {
++            guard let t=w["start"] as? Double, let thread=w["thread"] as? UInt32,
++                  w["m"] as? [UInt32]==model, w["p"] as? [UInt32]==eye,
++                  w["poses"] as? [[UInt32]]==poses else {throw NSError(domain:"unstable will",code:3)}
++            let next=i+1<wills.count ? (wills[i+1]["start"] as? Double ?? t):Double.infinity
++            let group=scoped.filter { row in
++                let x=row["start"] as? Double ?? 0
++                return x>=t && x<next
++            }
++            let gets=group.filter{$0["event"] as? String=="get"}
++            let dids=group.filter{$0["event"] as? String=="did"}
++            if (gets.isEmpty || dids.isEmpty) && i+1==wills.count { continue }
++            guard gets.count==1,dids.count==1,let g=gets.first,let d=dids.first,
++                  d["thread"] as? UInt32==thread,g["thread"] as? UInt32==thread,
++                  d["m"] as? [UInt32]==model,d["p"] as? [UInt32]==eye,
++                  g["width"] as? Int==Int(size.width),g["height"] as? Int==Int(size.height),
++                  let id=g["id"] as? Int,let end=d["end"] as? Double,let got=g["time"] as? Double
++            else {throw NSError(domain:"ambiguous frame",code:4)}
++            let matches=shown.filter{$0["id"] as? Int==id}
++            guard matches.count<=1 else {throw NSError(domain:"duplicate",code:5)}
++            if let time=matches.first?["time"] as? Double, time>max(got,end) { result=id }
++        }
++        return result
++    }
++
++    // The host selects a stationary board and camera. Do not move the camera,
++    // re-rack balls, touch material bindings, or start the timed input replay.
++    func quality21(_ model: PositionPlayViewModel, _ view: SCNView, mode: String) async throws {
++        let app = ProcessInfo.processInfo
++        let flags = app.arguments.filter { $0.hasPrefix("-r21quality") }
++        func require(_ value: Bool, _ reason: String) throws {
++            if !value { throw NSError(domain: "Quality21",code: 1,userInfo:[NSLocalizedDescriptionKey:reason]) }
++        }
++        try require(Bundle.main.bundleIdentifier == "com.youbilliards.w71native" && Surface69.arm == "A" &&
++            flags == ["-r21quality="+mode] && ["low","third","sparse"].contains(mode), "scope")
++        let scene = model.scene
++        guard let window=view.window, let layer=view.layer as? NativeLayer66, let table=scene.tableNode,
++              let camera=scene.cameraNode, let lens=camera.camera, let rig=scene.cameraRig,
++              let stick=scene.cueStick?.rootNode, !stick.childNodes.isEmpty,
++              let reflection=scene.roomReflectionProbe else {try require(false,"incomplete scene");return}
++        let folder = FileManager.default.urls(for: .documentDirectory,in: .userDomainMask)[0]
++            .appendingPathComponent("quality21-\(mode)-\(app.processIdentifier)")
++        try require(!FileManager.default.fileExists(atPath:folder.path), "duplicate output")
++        try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:false)
++        let sha = GuardComboContactArrayShader.sha256
++        let keys=scene.allBallNodes.keys.sorted()
++        let balls=keys.compactMap{scene.allBallNodes[$0]}
++        let watched=balls+[stick]+stick.childNodes
++        func cloth() throws -> SCNMaterial {
++            var found=[SCNMaterial]()
++            table.enumerateChildNodes { node,_ in
++                for m in node.geometry?.materials ?? [] where m.name=="TaiNi" && !found.contains(where:{$0===m}) {
++                    found.append(m)
++                }
++            }
++            try require(found.count==1,"ambiguous TaiNi")
++            return found[0]
++        }
++        let m=try cloth()
++        let original=m.shaderModifiers ?? [:]
++        let n=original[.surface] ?? ""
++        let geometry=sha(original[.geometry] ?? ""), fragment=sha(original[.fragment] ?? "")
++        func context() -> R21Cloth.Context {
++            R21Cloth.Context(enabled: Origin21.matches(m,scene) && ClothShadowProgram.requested(),
++                page:scene.tablePreferencePage, recipe:scene.declaredRenderRecipe,
++                supportsFloatFiltering:MTLCreateSystemDefaultDevice()?.supports32BitFloatFiltering,
++                origin:.streamedW30, state:scene.safeClothSupportState,
++                generatedSlots:scene.safeClothSupportState.capacity,boundSlots:scene.contactOcclusion?.capacity,
++                uniformBytes:(m.value(forKey:"contactUniforms") as? Data)?.count,
++                hasStaticField:scene.staticClothIrradiance != nil, hasLTC:scene.clothSpecularLTC != nil,
++                prototype:scene.usesClothLightingPrototype,hasOtherProgram:m.program != nil || original[.lightingModel] != nil,
++                twoReferencePanels:R21Entry.matches(scene.rootNode,scene.recipeLightNodes),
++                geometrySHA:geometry,fragmentSHA:fragment)
++        }
++        try require(keys.count==16 && balls.count==16 && keys.contains("cueBall") &&
++                    sha(n)==R21Cloth.original && context().eligible,"not eligible W30")
++        let b=R21Cloth.resolve(n,context:context()) ?? ""
++        try require(sha(b)==R21Cloth.candidate && R21Cloth.resolve(b,context:nil)==n,"generator or reversal")
++        func serialize(_ obj:Any) throws -> Data {
++            try JSONSerialization.data(withJSONObject:obj,options:.sortedKeys)
++        }
++        func ident(_ x:AnyObject) -> String { String(describing:ObjectIdentifier(x)) }
++        func property(_ p:SCNMaterialProperty) -> [String] {
++            [ident(p),String(describing:p.contents),String(describing:p.contentsTransform),
++             String(describing:p.intensity),String(describing:p.mappingChannel)]
++        }
++        func poses() -> [[UInt32]] { watched.map{bits51($0.presentation)} }
++        let frozenPoses=poses(), eye=bits51(camera.presentation), modelEye=bits51(camera)
++        let size=layer.drawableSize
++        func state(_ expected:String) throws -> Data {
++            try require(!Task.isCancelled && safety71() && view.scene === scene && view.window === window &&
++                view.pointOfView === camera && camera.camera === lens && !view.isPlaying && !model.isPlaying &&
++                !model.isComputing && !model.cameraTransitionBusy && !model.isAimTableDragging && !model.shotControlsBusy &&
++                !model.isBreakMode && !rig.observesCloth && !rig.overviewControlSelected &&
++                model.cameraMode == .perspective3D && !lens.usesOrthographicProjection && lens.wantsHDR &&
++                !lens.wantsExposureAdaptation && view.antialiasingMode == .multisampling4X &&
++                scene.tablePreferences?.enabled(.closeup) != true && scene.tableNode === table &&
++                scene.cameraNode === camera && scene.cameraRig === rig && scene.roomReflectionProbe === reflection &&
++                scene.cueStick?.rootNode === stick && layer.drawableSize==size && size.width>0 && size.height>0,"host drift")
++            let visible=balls.indices.filter{!balls[$0].presentation.isHidden && balls[$0].parent != nil}
++            try require((mode=="sparse" ? (2...5).contains(visible.count) : visible.count==16) &&
++                rig.playerView == (mode=="low" ? .firstPerson : .thirdPerson) &&
++                visible.contains(where:{keys[$0]=="cueBall"}) && scene.allBallNodes.keys.sorted()==keys &&
++                zip(keys,balls).allSatisfy({scene.allBallNodes[$0.0] === $0.1}) &&
++                stick.childNodes.elementsEqual(watched.dropFirst(17),by:{$0 === $1}),"case mismatch")
++            let current=try cloth(), mods=current.shaderModifiers ?? [:]
++            var wanted=original
++            wanted[.surface]=expected
++            try require(current === m && mods==wanted && context().eligible && m.lightingModel == .physicallyBased &&
++                bits51(camera)==modelEye && bits51(camera.presentation)==eye && poses()==frozenPoses,"material or pose drift")
++            guard let slots=m.value(forKey:"contactUniforms") as? Data, slots.count==256,
++                  let rail=m.value(forKey:"bakedRailAO") as? SCNMaterialProperty else {try require(false,"bindings");return Data()}
++            let words=slots.withUnsafeBytes{raw in (0..<64).map{raw.loadUnaligned(fromByteOffset:4*$0,as:UInt32.self)}}
++            let values=words.map{Float(bitPattern:$0)}
++            var used=Set<Int>()
++            try require(values.allSatisfy{$0.isFinite},"nonfinite slots")
++            for index in visible {
++                let p=balls[index].presentation.worldPosition
++                let match=(0..<16).filter { j in
++                    abs(values[4*j]-p.x)<0.000005 && abs(values[4*j+1]-p.z)<0.000005 &&
++                    values[4*j+2]>0 && values[4*j+3]>0
++                }
++                try require(match.count==1 && used.insert(match[0]).inserted,"slot position")
++            }
++            try require((0..<16).allSatisfy{used.contains($0) || values[4*$0+3]==0},"stale shadow slot")
++            let lamps:[[String:Any]]=scene.recipeLightNodes.map{node in
++                ["id":ident(node),"m":bits51(node),"p":bits51(node.presentation),
++                 "intensity":node.light?.intensity ?? 0,"hidden":node.presentation.isHidden,
++                 "extent":String(describing:node.light?.areaExtents),"color":String(describing:node.light?.color)]
++            }
++            let fields:[String:Any]=["eye":eye,"modelEye":modelEye,"projection":String(describing:lens.projectionTransform),
++                "fov":lens.fieldOfView,"exposure":lens.exposureOffset,"size":[size.width,size.height],
++                "material":ident(m),"geometry":geometry,"fragment":fragment,"lights":lamps,"reflection":ident(reflection),
++                "keys":keys,"visible":visible.map{keys[$0]},"slots":words,"poses":poses(),"models":watched.map{bits51($0)},
++                "opacity":watched.map{$0.presentation.opacity},"hidden":watched.map{$0.presentation.isHidden},
++                "table":bits51(table.presentation),"properties":[m.diffuse,m.normal,m.roughness,m.multiply,m.ambientOcclusion,
++                    m.metalness,m.emission,rail,scene.lightingEnvironment].map(property)]
++            return try serialize(fields)
++        }
++        let frozen=try state(n)
++        try frozen.write(to:folder.appendingPathComponent("frozen.json"),options:.atomic)
++        await pause(150)
++        try require(try state(n)==frozen,"unstable before entry")
++        func set(_ text:String) {
++            var next=original
++            next[.surface]=text
++            SCNTransaction.begin()
++            SCNTransaction.disableActions=true
++            m.shaderModifiers=next
++            SCNTransaction.commit()
++            SCNTransaction.flush()
++        }
++        frames.watch65(watched)
++        defer {
++            frames.watch65([])
++            if m.shaderModifiers?[.surface]==b { set(n); view.setNeedsDisplay() }
++        }
++        var records=[[String:Any]]()
++        var referencePixels: Data?
++        let steps=[("N",n),("same",String(decoding:Array(n.utf8),as:UTF8.self)),("B",b),("restore",n)]
++        for (tag,text) in steps {
++            if tag != "N" { set(text) }
++            let before=try state(text)
++            try require(before==frozen,"pre-capture drift")
++            let offset=frames.drain().count
++            let start=CACurrentMediaTime()
++            var receipt:Int?
++            for tick in 0..<90 {
++                if tick%8==0 { view.setNeedsDisplay() }
++                await pause(20)
++                try require(!Task.isCancelled && safety71(),"interrupted")
++                let events=frames.drain().dropFirst(offset)
++                if let id=try Self.receipt21(Array(events),start,modelEye,eye,frozenPoses,size) {
++                    receipt=id
++                    break
++                }
++            }
++            try require(receipt != nil,"no new positive presentation")
++            try require(try state(text)==frozen,"pre-image drift")
++            let (image,pixelDigest)=try autoreleasepool { () throws -> (Data,Data) in
++                let format=UIGraphicsImageRendererFormat()
++                format.scale=window.screen.scale
++                format.preferredRange = .standard
++                var ok=false
++                let shot=UIGraphicsImageRenderer(bounds:window.bounds,format:format).image { _ in
++                    ok=window.drawHierarchy(in:window.bounds,afterScreenUpdates:true)
++                }
++                guard ok,let png=shot.pngData(),let cg=shot.cgImage,cg.bitsPerPixel==32,
++                      let data=cg.dataProvider?.data,let bytes=CFDataGetBytePtr(data),
++                      CFDataGetLength(data)>=cg.bytesPerRow*cg.height else {throw NSError(domain:"window capture",code:2)}
++                var digest=SHA256()
++                for y in 0..<cg.height {
++                    digest.update(bufferPointer: UnsafeRawBufferPointer(start:bytes.advanced(by:y*cg.bytesPerRow),count:cg.width*4))
++                }
++                return (png,Data(digest.finalize()))
++            }
++            let after=try state(text)
++            let file=folder.appendingPathComponent(tag+".png")
++            try image.write(to:file,options:.atomic)
++            try require(after==frozen,"post-image drift")
++            let framesNow=Array(frames.drain().dropFirst(offset))
++            _=try Self.receipt21(framesNow,start,modelEye,eye,frozenPoses,size)
++            let row:[String:Any]=["tag":tag,"surface":sha(m.shaderModifiers?[.surface] ?? ""),"receipt":receipt!,
++                "pid":app.processIdentifier,"mode":mode,"events":framesNow,"start":start,
++                "state":sha(String(decoding:after,as:UTF8.self)),
++                "png":SHA256.hash(data:image).map{String(format:"%02x",$0)}.joined()]
++            records.append(row)
++            try serialize(records).write(to:folder.appendingPathComponent("records.json"),options:.atomic)
++            if tag=="N" { referencePixels=pixelDigest }
++            if tag=="same" || tag=="restore" { try require(pixelDigest==referencePixels,"control pixels changed") }
++        }
++        try require(try state(n)==frozen && records.count==4,"restore failed")
++    }
++}
++#endif
+--- a/CuePhys/Core/Scene/MobileReferenceLighting.swift
++++ b/CuePhys/Core/Scene/MobileReferenceLighting.swift
+@@ -599,6 +599,11 @@
+                     applyHighlightHeadroom(to: m, exposureOffset: scene.cameraNode.camera?.exposureOffset ?? 0)
+                     applyTrainingBrightness(to: m)
+                 }
++                #if DEBUG
++                if ProcessInfo.processInfo.arguments.contains(where:{$0.hasPrefix("-r21quality=")}) {
++                    Origin21.record(m, scene:scene, streamed:streamedR21 && filterR21==false && ballCount==16)
++                }
++                #endif
+                 R21Cloth.prepare(m, in: scene, enabled: enableR21, origin: streamedR21 ? .streamedW30 : .other,
+                                  filtering: filterR21, slots: ballCount, support: program.state,
+                                  prototype: clothPrototype, ltc: installedLTC != nil)
+@@ -1454,3 +1459,55 @@
+                 slots: state.capacity, support: state, prototype: prototype, ltc: scene.clothSpecularLTC != nil)
+     }
+ }
++
++#if DEBUG
++import Metal
++enum R21Entry {
++    static func matches(_ root: SCNNode, _ nodes: [SCNNode]) -> Bool {
++        let rig = MobileReferenceLighting.rig
++        let panels = rig.panels
++        guard nodes.count == 2, panels.count == 2, nodes[0] !== nodes[1], root.light == nil else { return false }
++        var found = 0
++        root.enumerateChildNodes { node, _ in
++            if node.light != nil { found += 1 }
++        }
++        guard found == 2 else { return false }
++        for (node, panel) in zip(nodes, panels) {
++            let expected = SCNNode()
++            expected.transform = panel.transform
++            let size = SIMD3<Float>(Float(2 * simd_length(panel.u)), Float(2 * simd_length(panel.v)), 0)
++            let intensity = 15000 * CGFloat(rig.radiance / 44.5714854 * panel.area * panel.gain)
++            guard node.parent === root, node.name == "S267AreaPanel", !node.isHidden,
++                  node.opacity == 1, node.animationKeys.isEmpty, !node.hasActions,
++                  node.constraints?.isEmpty != false, node.simdPivot == matrix_identity_float4x4,
++                  node.simdTransform == expected.simdTransform, let light = node.light,
++                  light.type == .area, light.areaType == .rectangle, light.areaExtents == size,
++                  light.doubleSided, !light.drawsArea, !light.castsShadow,
++                  light.intensity == intensity, light.attenuationEndDistance == 10,
++                  light.animationKeys.isEmpty, light.temperature == SCNLight().temperature,
++                  (light.color as? NSObject)?.isEqual(SCNLight().color) == true else { return false }
++        }
++        return true
++    }
++
++}
++#if DEBUG
++// This slot is populated only by the real W30 preparation site. No synthetic surface.
++enum Origin21 {
++    private static let lock = NSLock()
++    private static let entries = NSMapTable<SCNMaterial, AngleTrainingScene>.weakToWeakObjects()
++    static func record(_ m: SCNMaterial, scene: AngleTrainingScene, streamed: Bool) {
++        lock.lock()
++        defer { lock.unlock() }
++        if streamed { entries.setObject(scene, forKey: m) }
++        else { entries.removeObject(forKey: m) }
++    }
++    static func matches(_ m: SCNMaterial, _ scene: AngleTrainingScene) -> Bool {
++        lock.lock()
++        defer { lock.unlock() }
++        return entries.object(forKey: m) === scene
++    }
++}
++#endif
++
++#endif

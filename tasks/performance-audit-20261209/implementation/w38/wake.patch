@@ -1,0 +1,95 @@
+diff --git a/Surface.swift b/Surface.swift
+index 6cc1fc6bd..4269d978e 100644
+--- a/Surface.swift
++++ b/Surface.swift
+@@ -45,7 +45,18 @@ class Host38:UIView, Projection38 {
+             guard isPlaying != oldValue else {return}
+             core.renderer.isPlaying=isPlaying
+             if trace { LampMotion.shared.log(["k":"active36","t":CACurrentMediaTime(),"value":isPlaying]) }
+-            if isPlaying { sinceWake=0 }
++            if isPlaying {
++                sinceWake=0
++                // Let the current main-actor input finish. Only kick if the display
++                // link has not started rendering and this view was already live.
++                if serial>0 {
++                    DispatchQueue.main.async { [weak self] in
++                        guard let self, self.isPlaying,self.sinceWake==0 else {return}
++                        if self.trace {LampMotion.shared.log(["k":"kick","t":CACurrentMediaTime()])}
++                        self.issue38(0)
++                    }
++                }
++            }
+         }
+     }
+     var trace=false
+@@ -110,6 +121,22 @@ final class Draw38:@unchecked Sendable {
+     let device:MTLDevice
+     let commands:MTLCommandQueue
+     let queue=DispatchQueue(label:"daily38",qos:.userInteractive)
++    private let presentation=DispatchQueue(label:"daily38.present",qos:.userInteractive)
++    private var ready=[Int:(CAMetalDrawable?,Bool)]()
++    private var nextSerial=1
++    private func completed(_ serial:Int,_ drawable:CAMetalDrawable?,_ trace:Bool) {
++        presentation.async { [self] in
++            ready[serial]=(drawable,trace)
++            while let (d,record)=ready.removeValue(forKey:nextSerial) {
++                if let d {
++                    let t=CACurrentMediaTime()
++                    d.present()
++                    if record { LampMotion.shared.log(["k":"handoff","seq":nextSerial,"t":t,"end":CACurrentMediaTime()]) }
++                }
++                nextSerial+=1
++            }
++        }
++    }
+     var targets:(MTLTexture,MTLTexture)?
+     init(_ d:MTLDevice) {
+         device=d
+@@ -137,10 +164,10 @@ final class Draw38:@unchecked Sendable {
+     private func draw(_ layer:CAMetalLayer,_ id:Int,_ issued:Double,_ target:Double,_ trace:Bool,_ index:Int) {
+         let rec=LampMotion.shared
+         let t=CACurrentMediaTime()
+-        guard let d=layer.nextDrawable() else {rec.log(["k":"failed","t":t,"seq":id,"why":"drawable"]);return}
++        guard let d=layer.nextDrawable() else {rec.log(["k":"failed","t":t,"seq":id,"why":"drawable"]);completed(id,nil,trace);return}
+         let end=CACurrentMediaTime()
+         guard let (ms,depth)=attachments(d.texture),let cmd=commands.makeCommandBuffer() else {
+-            rec.log(["k":"failed","t":t,"seq":id,"why":"resources"]);return
++            rec.log(["k":"failed","t":t,"seq":id,"why":"resources"]);completed(id,nil,trace);return
+         }
+         if trace {
+             d.addPresentedHandler { obj in
+@@ -167,13 +194,13 @@ final class Draw38:@unchecked Sendable {
+         let start=CACurrentMediaTime()
+         renderer.render(atTime:start,viewport:CGRect(x:0,y:0,width:ms.width,height:ms.height),commandBuffer:cmd,passDescriptor:pass)
+         let encoded=CACurrentMediaTime()
+-        cmd.addCompletedHandler { buf in
++        cmd.addCompletedHandler { [self] buf in
++            completed(id,buf.status == .completed ? d : nil,trace)
+             if trace || buf.status != .completed {
+                 rec.log(["k":trace ? "gpu":"failed","seq":id,"t":buf.gpuStartTime,"end":buf.gpuEndTime,
+                          "status":buf.status.rawValue,"error":buf.error?.localizedDescription ?? ""])
+             }
+         }
+-        cmd.present(d)
+         cmd.commit()
+         if trace {
+             rec.log(["k":"submit","t":t,"seq":id,"target":target,"issued":issued,"start":start,"encoded":encoded,"end":CACurrentMediaTime()])
+diff --git a/device.py b/device.py
+index 11a745e7d..fa112561e 100644
+--- a/device.py
++++ b/device.py
+@@ -44,7 +44,7 @@ unlocked()
+ args=json.loads((ev/'args.json').read_text())
+ device('install.txt','install app',[str(app)],180)
+ try:
+-    for key in ['E1']:
++    for key in ['E2']:
+         unlocked()
+         legacy=key.startswith('A')
+         launches=ev/(key+'-launch.json')
+@@ -73,4 +73,4 @@ try:
+ finally:
+     device('remove.txt','uninstall app',[bid],40)
+     original('after.txt')
+-assert all((ev/key/'motion.json').exists() for key in ('E1',))
++assert all((ev/key/'motion.json').exists() for key in ('E2',))

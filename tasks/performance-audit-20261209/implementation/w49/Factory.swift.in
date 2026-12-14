@@ -1,0 +1,20 @@
+@MainActor private protocol LayoutReportingSurface: TableSceneSurface {
+    var onLayout: (() -> Void)? { get set }
+    var onWindowChange: (() -> Void)? { get set }
+}
+extension LayoutAwareSceneView: LayoutReportingSurface {}
+private typealias LayoutReportingViewport = UIView & LayoutReportingSurface
+
+@MainActor private enum TableViewportFactory {
+    static func make(scene: AngleTrainingScene, perspective: Bool, color: UIColor) -> LayoutReportingViewport {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-daily.directRenderingTrial"),
+           scene.tablePreferencePage == .dailyClearance, perspective, color.isEqual(UIColor.black),
+           let gpu = MTLCreateSystemDefaultDevice(), gpu.supportsTextureSampleCount(4),
+           let commands = gpu.makeCommandQueue() {
+            return DirectTableView(device: gpu, commands: commands)
+        }
+        #endif
+        return LayoutAwareSceneView()
+    }
+}

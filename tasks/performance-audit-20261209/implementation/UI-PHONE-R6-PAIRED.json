@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "status": "review_complete_p36_unresolved",
+  "role": "UI Reviewer / data evidence review",
+  "scope": {
+    "stages": 9,
+    "paired_samples": 45,
+    "valid_before": 24,
+    "valid_after": 24,
+    "images_opened_individually": 90
+  },
+  "before_snapshot": "8ee60e62a4d093ec781693e8887273aeda4f5ff295c3dba80ea41f7a90039058",
+  "after_snapshot": "e430bc7ff9985e0a3ec4e6278af6483d8bc9d0d75c2eee1b9ecdb7404267c19f",
+  "both_diagnostic_methods_passed": true,
+  "visual_gate_passed": false,
+  "hud_observations": {
+    "matching_stages": 8,
+    "different_stages": [
+      "r3-first-person"
+    ],
+    "matching_image_pairs": 41,
+    "different_image_pairs": [
+      41,
+      42,
+      43,
+      44
+    ],
+    "difference_after_minus_before_points": [
+      46.33333333333337,
+      -23.33333333333333,
+      0,
+      0
+    ],
+    "whole_image_equivalence_claimed": false
+  },
+  "full_current_scene_differences_excluding_identity": 0,
+  "controls_non_identity_differences": 0,
+  "space_differences": 0,
+  "historical_non_identity_non_clock_cross_side_differences": 0,
+  "all_original_images_sha256_reverified": true,
+  "original_before_report_prefix_sha256": "7172cb74968156b6b1e6bf053649f3b8607eca7a62a3159dd4aadee503f02849",
+  "unresolved": [
+    "P36 HUD first-placement focus/safeRect/previous/result and historical event sequence absent",
+    "Explicit camera presentation transform/full projection absent",
+    "Ball model/presentation rotation/orientation and texture transform absent; cue red-dot difference remains unassigned"
+  ],
+  "boundaries": [
+    "No production or test changes",
+    "No build/device/remote/browser operations",
+    "45 corresponding screenshots per side opened individually; no montage/hash substitute",
+    "Sequential image and AX reads are not atomic; 2D sample1 image absent while later HUD AX present",
+    "Screenshot FPS and total diagnostic duration are not app performance metrics",
+    "Old failed runs retained; Passed does not close P36"
+  ],
+  "preservation": [
+    {
+      "side": "before",
+      "manifest": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r6-review/original-preservation.json",
+      "original": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-before-r6-evidence/evidence/tests.xcresult",
+      "file_count": 122,
+      "all_original_sha256_unchanged": true
+    },
+    {
+      "side": "after",
+      "manifest": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r6-review/original-preservation.json",
+      "original": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r6-evidence/evidence/tests.xcresult",
+      "file_count": 126,
+      "all_original_sha256_unchanged": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/tasks/performance-audit-20261209/implementation/UI-PHONE-R6-PAIRED.md",
+      "sha256": "5f64a7388f4f2374bc4ff3a5e988c4ae56d7ddf77327a07778a230376028712e",
+      "bytes": 20145
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r6-review/summary.json",
+      "sha256": "f65fabea5d7a5459470debc9f3e9286b14b1868c5c8f5c382d20f7b66324fc4e",
+      "bytes": 1008
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r6-review/test-details.json",
+      "sha256": "92f9e23c2db6e193b4acd651eeeb01e7e3b937e65cef6f1207b16be29d24a9e8",
+      "bytes": 1787
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r6-review/activities.json",
+      "sha256": "a84d77cd8e7f196f008dc5833cf44290b26ff29c72a7fc8370796003dd38c21d",
+      "bytes": 479991
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r6-review/original-preservation.json",
+      "sha256": "005b4944803b71bbc153a7a286513f6cf5e792a43df48107628442954d66aab5",
+      "bytes": 22340
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r6-review/image-index.json",
+      "sha256": "758cc285f5fc70fc3db4deee7e550ff2942ce1a563fdc55357eaa3bd35bbd8a6",
+      "bytes": 32829
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r6-review/paired-image-index.json",
+      "sha256": "74d321c4c5136ecb357adaf0c68a89764762335e4b1626b158187c8cf310ed16",
+      "bytes": 62809
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r6-review/analysis.json",
+      "sha256": "8815d6948afe58f0da79700e002538490ab65282c128a0b1177f6f712ceb0ff5",
+      "bytes": 1260145
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r6-review/paired-diff.json",
+      "sha256": "787f2022ecd4d40f88a00c6e354e4398d5ab984bde1545dd730a1f147bb2ff35",
+      "bytes": 2465849
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r6-review/analyze.py",
+      "sha256": "369bd4265c1d5cddf5e10f5072a40572b9d29d147adf814bab25da4749636875",
+      "bytes": 9852
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/phone-after-r6-review/compare-paired.py",
+      "sha256": "46c7c8b66edc1b32c28a33058986a8fd56a27ce1ddc46921ae0b793333099324",
+      "bytes": 5904
+    }
+  ]
+}

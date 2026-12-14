@@ -1,0 +1,437 @@
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -217,6 +217,7 @@
+         scnView.addGestureRecognizer(doubleTap)
+ 
+         context.coordinator.scnView = scnView
++        if scnView is DailyTableSurface { Daily50.shared.bridge = context.coordinator }
+         context.coordinator.twoViewReadableFrameInWindow = twoViewReadableFrameInWindow
+         context.coordinator.onCameraObservationBegan = onCameraObservationBegan
+         context.coordinator.onCameraObservationEnded = onCameraObservationEnded
+@@ -2826,6 +2827,7 @@
+ /// target are protected together. UI updates remain on the coordinator's main loop.
+ class FrameDelegate: NSObject, SCNSceneRendererDelegate {
+     func renderer(_ renderer: SCNSceneRenderer, willRenderScene scene: SCNScene, atTime time: TimeInterval) {
++        Frames50.shared.capture(renderer,"will")
+         (scene as? AngleTrainingScene)?.frameReceipt.willRender()
+         #if DEBUG
+         (scene as? AngleTrainingScene)?.interactionTimingProbe?.willRender()
+@@ -2868,6 +2870,7 @@
+         contact?.renderer(renderer, didApplyAnimationsAtTime: time)
+     }
+     func renderer(_ renderer: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {
++        Frames50.shared.capture(renderer,"did")
+         (scene as? AngleTrainingScene)?.frameReceipt.didRender()
+         #if DEBUG
+         if let table=scene as? AngleTrainingScene {
+@@ -3813,8 +3816,9 @@
+         self.commands=commands
+     }
+     func issue(_ layer: CAMetalLayer, token: TableDrawToken) {
++        let trace = Frames50.shared.issue()
+         queue.async { [self] in
+-            autoreleasepool { draw(layer, token: token) }
++            autoreleasepool { draw(layer, token: token, trace: trace) }
+         }
+     }
+     private func attachments(_ dest:MTLTexture)->(MTLTexture,MTLTexture)? {
+@@ -3830,10 +3834,11 @@
+         targets=(color,depth)
+         return targets
+     }
+-    private func draw(_ layer: CAMetalLayer, token: TableDrawToken) {
++    private func draw(_ layer: CAMetalLayer, token: TableDrawToken, trace: Int) {
+         guard token.current else { return }
+         guard let d = layer.nextDrawable() else { token.fail(); return }
+         guard token.current else { return }
++        if Frames50.shared.failOnce() { token.fail(); return }
+         guard let (ms, depth) = attachments(d.texture),
+               let cmd = commands.makeCommandBuffer() else { token.fail(); return }
+         guard token.current else { return }
+@@ -3850,12 +3855,250 @@
+         pass.stencilAttachment.loadAction = .clear
+         pass.stencilAttachment.storeAction = .dontCare
+         let start=CACurrentMediaTime()
++        Frames50.shared.begin(trace, renderer)
+         renderer.render(atTime:start,viewport:CGRect(x:0,y:0,width:ms.width,height:ms.height),commandBuffer:cmd,passDescriptor:pass)
+         guard token.current else { return }
+         cmd.addCompletedHandler { command in
+             if command.status == .error { token.fail() }
+         }
++        if trace > 0 {
++            Frames50.shared.mark(trace,"submit")
++            d.addPresentedHandler { output in Frames50.shared.mark(trace,"present",output.presentedTime) }
++            cmd.addCompletedHandler { output in
++                Frames50.shared.mark(trace,"gpuStart",output.gpuStartTime)
++                Frames50.shared.mark(trace,"gpuEnd",output.gpuEndTime)
++            }
++        }
+         cmd.present(d)
+         cmd.commit()
+     }
+ }
++
++#if DEBUG
++import UIKit
++import SceneKit
++import Combine
++
++// Only compiled into the disposable snapshot. Inject at the page callback boundary,
++// after the physical recognizer's point-to-angle conversion. Do not synthesize touches.
++extension AngleSceneView.Coordinator {
++    func begin47() -> Bool {
++        guard let rig = scene.cameraRig, let context = currentP01PanContext(rig),
++              resolveP01AimPan?() != nil, !p01AimPanActive else { return false }
++        requestInteractiveFrames()
++        p01PanContext = context
++        p01AimPanActive = true
++        onAimDragActiveChanged?(true)
++        return true
++    }
++
++    func move47(_ delta: Float) -> Bool {
++        validateP01Pan()
++        guard p01AimPanActive, let handler = resolveP01AimPan?() else { return false }
++        requestInteractiveFrames(wakeOnly: true)
++        handler(delta)
++        return true
++    }
++
++    func end47(cancelled: Bool) {
++        if cancelled { discardP01Pan() } else { finishP01Pan() }
++    }
++}
++
++private func pose50(_ node: SCNNode?) -> [UInt32] {
++    guard let node else { return [] }
++    var m = node.simdWorldTransform
++    return withUnsafeBytes(of: &m) { Array($0.bindMemory(to: UInt32.self)) }
++}
++
++// Trial only. Join by the exact SCNRenderer on its serial queue, never by the
++// latest input when the delayed presentation callback happens.
++private final class Frames50: @unchecked Sendable {
++    static let shared = Frames50()
++    private let lock = NSLock()
++    private var rows = [[String:Any]]()
++    private var active = [ObjectIdentifier:Int]()
++    private var sample = 0, input = 0
++    private var fault = false
++    private var native = 0
++    func arm() { lock.withLock { fault = true } }
++    func failOnce() -> Bool {
++        lock.withLock { let flag = fault; fault = false; return flag }
++    }
++    func tag(_ n:Int,_ index:Int) { lock.withLock { sample = n; input = index } }
++    func issue() -> Int {
++        lock.withLock {
++            guard sample > 0 else { return 0 }
++            rows.append(["sample":sample,"input":input,"issue":CACurrentMediaTime(),"id":rows.count+1])
++            return rows.count
++        }
++    }
++    func begin(_ id:Int,_ renderer:SCNRenderer) {
++        lock.withLock { active[ObjectIdentifier(renderer)] = id }
++        if id > 0 { mark(id,"encode") }
++    }
++    func capture(_ renderer: SCNSceneRenderer, _ key:String) {
++        let id:Int = lock.withLock {
++            if key == "did", renderer is SCNView { native += 1 }
++            return active[ObjectIdentifier(renderer)] ?? 0
++        }
++        guard id > 0 else { return }
++        let t = CACurrentMediaTime()
++        let pose = pose50(renderer.pointOfView?.presentation)
++        let model = pose50(renderer.pointOfView)
++        lock.withLock {
++            rows[id-1][key] = pose
++            rows[id-1][key+"Model"] = model
++            rows[id-1][key+"At"] = t
++        }
++    }
++    func mark(_ id:Int,_ key:String,_ stamp:Double = CACurrentMediaTime()) {
++        lock.withLock { rows[id-1][key] = stamp }
++    }
++    func snapshot() -> [[String:Any]] { lock.withLock { rows } }
++    func nativeFrames() -> Int { lock.withLock { native } }
++}
++
++private extension DirectTableView {
++    var observed50: Bool { idleSignal != nil || idleObservers != nil }
++    var token50: TableDrawToken? { token }
++    var count50: Int { serial }
++}
++
++@MainActor final class Daily50 {
++    static let shared = Daily50()
++    var started = false
++    weak var bridge: AngleSceneView.Coordinator?
++    private var stages = [[String:Any]]()
++    private var samples = [[String:Any]]()
++    private let trace = Frames50.shared
++    private func save(_ state:String) {
++        let doc:[String:Any] = ["pid":ProcessInfo.processInfo.processIdentifier,"status":state,
++            "stages":stages,"samples":samples,"frames":trace.snapshot()]
++        let dir = FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("W50")
++        do {
++            try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
++            try JSONSerialization.data(withJSONObject:doc,options:.sortedKeys).write(to:dir.appendingPathComponent("state.json"),options:.atomic)
++        } catch { NSLog("W50 %@", String(describing:error)) }
++    }
++    private func pause(_ ms:UInt64) async { try? await Task.sleep(nanoseconds:ms*1_000_000) }
++    private func rest(_ model:PositionPlayViewModel) async {
++        await pause(760)
++        for _ in 0..<130 {
++            if model.scene.closeupViewport?.isPlaying == false && !model.isComputing &&
++               !model.cameraTransitionBusy && !model.shotControlsBusy { break }
++            await pause(20)
++        }
++        await pause(100)
++    }
++    func run(_ model:PositionPlayViewModel, toggle: () -> Void) async {
++        save("entered")
++        await pause(3500)
++        guard let host = model.scene.closeupViewport as? DailyTableSurface, let c = bridge else {
++            save("no daily host"); return
++        }
++        let table = model.scene
++        let gestures = host.gestureRecognizers ?? []
++        var previous: DirectTableView?
++        func stage(_ name:String) {
++            let view = host.mounted
++            let direct = host.activeDirectTable
++            let other: TableSceneViewport? = direct == nil ? previous : host.native
++            let current = host.gestureRecognizers ?? []
++            var row:[String:Any] = ["name":name,"time":CACurrentMediaTime(),"perspective":model.cameraMode == .perspective3D,
++                "mode":String(describing:table.currentCameraMode),"direct":direct != nil,
++                "sameHost":table.closeupViewport === host && c.scnView === host && c === bridge,
++                "sameScene":view.scene === table,"sameCamera":view.pointOfView === table.cameraNode && table.cameraNode != nil,
++                "delegate":view.delegate === c.frameDelegate,"playing":view.isPlaying,
++                "sameGestures":gestures.count == current.count && zip(gestures,current).allSatisfy { $0 === $1 },
++                "gestures":current.count,"nativeFrames":trace.nativeFrames()]
++            row["mounted"] = view.window != nil && view.superview === host && host.subviews.first === view
++            row["aligned"] = view.bounds.size == host.bounds.size && view.bounds.width > 0
++            row["clear"] = view.backgroundColor?.cgColor.alpha == 0 && host.backgroundColor?.cgColor.alpha == 0
++            row["black"] = view.backgroundColor?.isEqual(UIColor.black) == true && host.backgroundColor?.isEqual(UIColor.black) == true
++            row["samples4"] = view.antialiasingMode == .multisampling4X
++            row["rate"] = view.preferredFramesPerSecond
++            row["directCount"] = (direct ?? previous)?.count50 ?? 0
++            row["directObserved"] = (direct ?? previous)?.observed50 ?? false
++            row["activeToken"] = (direct ?? previous)?.token50?.current ?? false
++            row["reused"] = direct != nil && direct === previous
++            row["native"] = view === host.native
++            if let other {
++                row["retired"] = other.window == nil && other.superview == nil && !other.isPlaying &&
++                    other.scene == nil && other.pointOfView == nil && other.delegate == nil
++            }
++            let p = host.projectPoint(SCNVector3(0,0,0))
++            row["center"] = [p.x,p.y,p.z].map { String($0) }
++            row["onscreen"] = p.z >= 0 && p.z <= 1 && host.bounds.contains(CGPoint(x:CGFloat(p.x),y:CGFloat(p.y)))
++            row["pose"] = pose50(table.cameraNode)
++            row["first"] = table.cameraRig?.playerView == .firstPerson
++            stages.append(row)
++            save("entered")
++        }
++        stage("entry")
++        if model.cameraMode != .perspective3D { toggle(); await rest(model) }
++        if model.aimMode != .free { model.setPreferredAimMode(.free) }
++        _ = model.requestPlayerView(.firstPerson)
++        await rest(model)
++        stage("direct")
++        guard let first = host.activeDirectTable, let stale = first.token50 else { save("no initial direct"); return }
++        previous = first
++        toggle()
++        await rest(model)
++        stage("back2D")
++        toggle()
++        await rest(model)
++        stage("return3D")
++        stale.fail()
++        await pause(120)
++        stage("staleFailure")
++        if table.cameraRig?.playerView != .firstPerson { _ = model.requestPlayerView(.firstPerson); await rest(model) }
++        for n in 1...3 {
++            guard host.activeDirectTable != nil, !host.isPlaying, !model.isAimTableDragging else { save("not ready"); return }
++            var changes = [[String:Any]]()
++            let delta:Float = n == 2 ? -0.625 : 0.625
++            let prior = pose50(table.cameraNode)
++            let start = CACurrentMediaTime()
++            trace.tag(n,0)
++            guard c.begin47() else { save("no start"); return }
++            for k in 1...2 {
++                trace.tag(n,k)
++                let t = CACurrentMediaTime()
++                guard c.move47(delta) else { save("no move"); return }
++                let end = CACurrentMediaTime()
++                let aim = model.currentPlayerAim.map { [$0.x.bitPattern,$0.y.bitPattern,$0.z.bitPattern] } ?? []
++                changes.append(["input":k,"time":t,"end":end,"pose":pose50(table.cameraNode),"aim":aim,
++                    "first":table.cameraRig?.playerView == .firstPerson,"dragging":model.isAimTableDragging])
++                if k == 1 { await pause(32) }
++            }
++            await pause(255)
++            trace.tag(0,0)
++            let release = CACurrentMediaTime()
++            let finalPose = pose50(table.cameraNode)
++            c.end47(cancelled:false)
++            await rest(model)
++            var match = false
++            if let aim=model.currentPlayerAim, let solved=model.solvedShot {
++                let expected = PositionPlayShotSolver.canvasDirection(fromScene:aim)
++                match = solved.shot.freeAim?.x == expected.x && solved.shot.freeAim?.y == expected.y
++            }
++            samples.append(["n":n,"begin":start,"before":prior,"changes":changes,"release":release,
++                "held":finalPose,"solvedCurrent":match,"rest":!host.isPlaying,"released":!model.isAimTableDragging])
++            save("entered")
++        }
++        stage("beforeFailure")
++        trace.arm()
++        c.requestInteractiveFrames()
++        await rest(model)
++        stage("fallback3D")
++        toggle()
++        await rest(model)
++        stage("fallback2D")
++        toggle()
++        await rest(model)
++        stage("fallbackReturn")
++        save("done")
++    }
++}
++
++#endif
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -711,6 +711,12 @@
+                 } else {
+                     vm.cameraMode = entryMode
+                     vm.scene.setCameraMode(entryMode, animated: false)
++                }
++            }
++            if isDailyClearance && !Daily50.shared.started {
++                Daily50.shared.started = true
++                Task { @MainActor in
++                    await Daily50.shared.run(vm) { toggleDailyCamera() }
+                 }
+             }
+             applyPagePreferences()
+--- a/CuePhys.xcodeproj/project.pbxproj
++++ b/CuePhys.xcodeproj/project.pbxproj
+@@ -5396,7 +5396,7 @@
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+ 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+-				CODE_SIGN_ENTITLEMENTS = "$(CUEPHYS_ENTITLEMENTS)";
++				CODE_SIGN_ENTITLEMENTS = "";
+ 				CODE_SIGN_IDENTITY = "iPhone Developer";
+ 				INFOPLIST_FILE = "$(DERIVED_FILE_DIR)/CuePhys-Info.plist";
+ 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+@@ -5405,7 +5405,7 @@
+ 					"@executable_path/Frameworks",
+ 				);
+ 				OTHER_LDFLAGS = "$(inherited) -ObjC";
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.cuephys;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w50checks;
+ 				PRODUCT_MODULE_NAME = CuePhys;
+ 				PRODUCT_NAME = CuePhys;
+ 				SDKROOT = iphoneos;
+@@ -5422,7 +5422,7 @@
+ 					"@executable_path/Frameworks",
+ 					"@loader_path/Frameworks",
+ 				);
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.cuephys.tests;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w50checks.tests;
+ 				SDKROOT = iphoneos;
+ 				TARGETED_DEVICE_FAMILY = "1,2";
+ 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CuePhys.app/CuePhys";
+@@ -5438,7 +5438,7 @@
+ 					"@executable_path/Frameworks",
+ 					"@loader_path/Frameworks",
+ 				);
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.cuephys.uitests;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w50checks.uitests;
+ 				SDKROOT = iphoneos;
+ 				TARGETED_DEVICE_FAMILY = "1,2";
+ 				TEST_TARGET_NAME = CuePhys;
+@@ -5454,7 +5454,7 @@
+ 					"@executable_path/Frameworks",
+ 					"@loader_path/Frameworks",
+ 				);
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.cuephys.uitests;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w50checks.uitests;
+ 				SDKROOT = iphoneos;
+ 				TARGETED_DEVICE_FAMILY = "1,2";
+ 				TEST_TARGET_NAME = CuePhys;
+@@ -5532,7 +5532,7 @@
+ 				INFOPLIST_FILE = CuePhysLiveActivity/Info.plist;
+ 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+ 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../../Frameworks";
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.cuephys.liveactivity;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w50checks.liveactivity;
+ 				PRODUCT_NAME = CuePhysLiveActivityExtension;
+ 				SDKROOT = iphoneos;
+ 				SKIP_INSTALL = YES;
+@@ -5547,7 +5547,7 @@
+ 				INFOPLIST_FILE = CuePhysLiveActivity/Info.plist;
+ 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+ 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../../Frameworks";
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.cuephys.liveactivity;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w50checks.liveactivity;
+ 				PRODUCT_NAME = CuePhysLiveActivityExtension;
+ 				SDKROOT = iphoneos;
+ 				SKIP_INSTALL = YES;
+@@ -5559,7 +5559,7 @@
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+ 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+-				CODE_SIGN_ENTITLEMENTS = "$(CUEPHYS_ENTITLEMENTS)";
++				CODE_SIGN_ENTITLEMENTS = "";
+ 				CODE_SIGN_IDENTITY = "iPhone Developer";
+ 				INFOPLIST_FILE = "$(DERIVED_FILE_DIR)/CuePhys-Info.plist";
+ 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+@@ -5568,7 +5568,7 @@
+ 					"@executable_path/Frameworks",
+ 				);
+ 				OTHER_LDFLAGS = "$(inherited) -ObjC";
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.cuephys;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w50checks;
+ 				PRODUCT_MODULE_NAME = CuePhys;
+ 				PRODUCT_NAME = CuePhys;
+ 				SDKROOT = iphoneos;
+@@ -5656,7 +5656,7 @@
+ 					"@executable_path/Frameworks",
+ 					"@loader_path/Frameworks",
+ 				);
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.cuephys.tests;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w50checks.tests;
+ 				SDKROOT = iphoneos;
+ 				TARGETED_DEVICE_FAMILY = "1,2";
+ 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CuePhys.app/CuePhys";
+--- a/CuePhys/Resources/Info.plist
++++ b/CuePhys/Resources/Info.plist
+@@ -9,7 +9,7 @@
+ 	<key>CFBundleDevelopmentRegion</key>
+ 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+ 	<key>CFBundleDisplayName</key>
+-	<string>CuePhys</string>
++	<string>球迹 W50 接入</string>
+ 	<key>CFBundleExecutable</key>
+ 	<string>$(EXECUTABLE_NAME)</string>
+ 	<key>CFBundleIdentifier</key>
+@@ -29,7 +29,7 @@
+ 			<string>Editor</string>
+ 			<key>CFBundleURLSchemes</key>
+ 			<array>
+-				<string>$(WECHAT_APP_ID)</string>
++				<string>w50checks</string>
+ 			</array>
+ 		</dict>
+ 	</array>
+@@ -68,7 +68,7 @@
+ 		<string>UIInterfaceOrientationLandscapeRight</string>
+ 	</array>
+ 	<key>WECHAT_APP_ID</key>
+-	<string>$(WECHAT_APP_ID)</string>
++	<string>w50checks</string>
+ 	<key>WECHAT_LINK_HOST</key>
+ 	<string>$(WECHAT_LINK_HOST)</string>
+ 	<key>WECHAT_UNIVERSAL_LINK</key>

@@ -1,0 +1,16 @@
+            // Read the native default profile without assigning the live scene twice.
+            func describe48(_ layer:CALayer) -> [String:Any] {
+                var row:[String:Any]=["type":String(describing:type(of:layer)),"opaque":layer.isOpaque,
+                                       "scale":layer.contentsScale,"format":layer.contentsFormat.rawValue]
+                if let metal=layer as? CAMetalLayer {
+                    row["space"]=metal.colorspace?.name as String? ?? "nil"
+                    row["pixel"]=metal.pixelFormat.rawValue
+                    row["framebufferOnly"]=metal.framebufferOnly
+                }
+                row["children"]=(layer.sublayers ?? []).map {describe48($0)}
+                return row
+            }
+            results["layers"]=[describe48(native48.layer),describe48(view.layer)]
+            if let camera48=view.pointOfView?.camera {
+                results["effects"]=[camera48.wantsHDR ? 1.0 : 0.0,Double(camera48.screenSpaceAmbientOcclusionIntensity),Double(camera48.bloomIntensity)]
+            }

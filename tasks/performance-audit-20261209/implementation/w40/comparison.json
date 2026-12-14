@@ -1,0 +1,216 @@
+{
+  "run": "8f7385da0e5641fbb2598c228a6ca81f",
+  "setup": {
+    "status": "ready",
+    "other": {
+      "UIDeviceWhiteColor": 24,
+      "__NSCFNumber": 52,
+      "UICachedDeviceWhiteColor": 1,
+      "UIDeviceRGBColor": 228,
+      "UIImage": 29,
+      "NSURL": 9,
+      "UICGColor": 25
+    },
+    "setupMS": 73.88070833258098,
+    "resources": [
+      {
+        "width": 1024,
+        "format": 10,
+        "bytes": 1458176,
+        "role": "BlackWood.woodCoatRoughness",
+        "height": 1024,
+        "name": "WoodCoat_Wood"
+      },
+      {
+        "format": 80,
+        "bytes": 5652480,
+        "role": "Leather.leatherMicroNormal",
+        "name": "LeatherMicro_normal",
+        "width": 1024,
+        "height": 1024
+      },
+      {
+        "width": 1024,
+        "bytes": 1458176,
+        "height": 1024,
+        "role": "Leather.leatherMicroRoughness",
+        "format": 10,
+        "name": "LeatherMicro_roughness"
+      },
+      {
+        "name": "GGX room v1",
+        "role": "Lime__q6038_6_001.filteredRoom",
+        "width": 512,
+        "format": 115,
+        "height": 256,
+        "bytes": 1409024
+      },
+      {
+        "name": "",
+        "bytes": 1409024,
+        "height": 256,
+        "role": "Lime__q6038_6_001.roomReflection",
+        "width": 512,
+        "format": 115
+      },
+      {
+        "height": 128,
+        "role": "Lime__q6038_6_001.reflectionResponse",
+        "width": 128,
+        "bytes": 65536,
+        "name": "GGX response v1",
+        "format": 65
+      }
+    ]
+  },
+  "sourceChanges": [],
+  "inputs": {
+    "i": 6,
+    "enabled": 6,
+    "delta": 6,
+    "aim": 6,
+    "pose": 6,
+    "playing": 6,
+    "fps": 6
+  },
+  "states": {
+    "before": {},
+    "after": {}
+  },
+  "settings": {
+    "6d57fb20ea834bb29c0589660d2e598c": {
+      "charging": 2,
+      "delegate": "Optional(<CuePhys.FrameDelegate: 0x10e301d80>)",
+      "profile": "R",
+      "fps": 30,
+      "lighting": "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|16|R|reference|applied",
+      "format": 81,
+      "aa": 2,
+      "layers": [
+        "CAMetalLayer",
+        "CALayer"
+      ],
+      "thermal": 0,
+      "app": 0,
+      "power": false,
+      "level": 0.3499999940395355,
+      "brightness": 0.20000000298023224,
+      "height": 1640,
+      "scale": 2,
+      "width": 2360
+    },
+    "8f7385da0e5641fbb2598c228a6ca81f": {
+      "height": 1640,
+      "brightness": 0.20000000298023224,
+      "thermal": 0,
+      "power": false,
+      "level": 1,
+      "format": 81,
+      "charging": 3,
+      "width": 2360,
+      "scale": 2,
+      "layers": [
+        "CAMetalLayer",
+        "CALayer"
+      ],
+      "lighting": "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|16|R|reference|applied",
+      "app": 0,
+      "delegate": "Optional(<CuePhys.FrameDelegate: 0x10e6e1e80>)",
+      "fps": 30,
+      "aa": 2,
+      "profile": "R"
+    }
+  },
+  "timing": {
+    "6d57fb20ea834bb29c0589660d2e598c": {
+      "inputs": [
+        [
+          0.0,
+          0.091208,
+          6.106667
+        ],
+        [
+          20.718625,
+          33.381792,
+          35.283708
+        ],
+        [
+          32.697333,
+          35.29425,
+          36.552083
+        ],
+        [
+          51.872167,
+          51.884167,
+          52.916792
+        ],
+        [
+          66.345625,
+          89.660125,
+          90.287792
+        ],
+        [
+          83.1275,
+          90.308375,
+          91.075667
+        ]
+      ],
+      "requests": 6,
+      "lastCommit": 618.174958,
+      "after": 1295.497333,
+      "lease": []
+    },
+    "8f7385da0e5641fbb2598c228a6ca81f": {
+      "inputs": [
+        [
+          0.0,
+          0.066583,
+          6.052417
+        ],
+        [
+          14.304833,
+          33.875708,
+          35.356167
+        ],
+        [
+          30.129,
+          35.369917,
+          36.628042
+        ],
+        [
+          46.743958,
+          49.876208,
+          50.903042
+        ],
+        [
+          63.397375,
+          83.937208,
+          84.587167
+        ],
+        [
+          80.117542,
+          84.606542,
+          85.131625
+        ]
+      ],
+      "requests": 6,
+      "lastCommit": 615.13425,
+      "after": 1280.091458,
+      "lease": [
+        {
+          "offered": 0.420875,
+          "t": 0.46725,
+          "end": 1.591583,
+          "k": "begin40"
+        },
+        {
+          "k": "end40",
+          "reason": "completed",
+          "t": 60.313167,
+          "end": 60.323
+        }
+      ]
+    }
+  },
+  "bindingOK": true
+}

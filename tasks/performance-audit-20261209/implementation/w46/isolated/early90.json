@@ -1,0 +1,78 @@
+{
+ "arm": "isolated",
+ "pid": 1928,
+ "motion": "6890a8f2df513154445659b131ad6753651fee698beec480b7f982ceb70fcc2f",
+ "window": [
+  0,
+  90
+ ],
+ "threadStateSha": "91a0ee4512016cb03f9ca019ee815ced226e680b03f1f34035aa44f5c71caae3",
+ "states": {
+  "Running": 44.098755,
+  "Interrupted": 0.18366,
+  "Blocked": 43.873041,
+  "Runnable": 0.29246,
+  "Preempted": 1.552084
+ },
+ "queue": 0,
+ "roots": [
+  {
+   "start": 31.58475,
+   "end": 31.814125,
+   "within": 0.229375,
+   "queueWithin": 0,
+   "queueFull": 0
+  }
+ ],
+ "app": {
+  "ui": {
+   "publish": 53,
+   "forward": 6,
+   "eligible": 47,
+   "local": 47,
+   "aim": 5,
+   "busy": 7,
+   "invalid": 5,
+   "page": 1,
+   "geometry": 1,
+   "header": 1
+  },
+  "inputs": 5,
+  "sampledPages": 1,
+  "wheel": 7,
+  "visible": 0,
+  "hudEvaluations": 1,
+  "canvas": 0,
+  "projections": 0,
+  "placements": 0,
+  "callbacks": 0,
+  "updateUIView": 1,
+  "camera": 5,
+  "preview": 5
+ },
+ "pages": [
+  {
+   "t": 9.083583,
+   "calls": {
+    "publish": 13,
+    "forward": 6,
+    "eligible": 7,
+    "local": 7,
+    "aim": 1,
+    "busy": 1,
+    "invalid": 1
+   }
+  }
+ ],
+ "firstSolve": {
+  "gen": 7,
+  "current": 8,
+  "start": 33.247917,
+  "end": 47.378875,
+  "received": 47.403,
+  "wait": 0.024125
+ },
+ "firstWaitWithin": 0.024125,
+ "firstQueueOverlapWithin": 0,
+ "firstQueueOverlapFull": 0
+}

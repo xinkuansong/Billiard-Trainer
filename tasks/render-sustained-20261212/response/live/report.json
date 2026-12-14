@@ -1,0 +1,2004 @@
+{
+  "runs": {
+    "A1": {
+      "config": {
+        "fps": 30,
+        "thermal": 0,
+        "height": 1640,
+        "aa": 2,
+        "power": false,
+        "lighting": "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|16|R|reference|applied",
+        "format": 81,
+        "profile": "R",
+        "delegate": "Optional(<CuePhys.FrameDelegate: 0x112bf5e40>)",
+        "app": 0,
+        "width": 2360,
+        "brightness": 1,
+        "layers": [
+          "CAMetalLayer",
+          "CALayer"
+        ],
+        "charging": 1,
+        "scale": 2,
+        "level": 0.3499999940395355
+      },
+      "rig": {
+        "lights": [
+          {
+            "type": "area",
+            "intensity": 28159.363705094336,
+            "shadow": false
+          },
+          {
+            "type": "area",
+            "shadow": false,
+            "intensity": 28159.363705094336
+          }
+        ],
+        "baseline": true
+      },
+      "pid": 1394,
+      "receipts": 482,
+      "draws": 487,
+      "missingIDs": [
+        1,
+        2,
+        3,
+        288,
+        289
+      ],
+      "shader": {
+        "B": "8e6a82f2ddc9b56a809d252ab9b1bb902daa1ee6a5d1ccc463684a645a233d3b",
+        "data": "c4b07558ace9d661747685d9e7cbbfce9159df9e3703b6b0fbe29103fc0bd9c7",
+        "lowPower": false,
+        "A": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+        "allocation": 5783552,
+        "brightness": 1
+      },
+      "first": {
+        "before": {
+          "foreground": true,
+          "thermal": 0,
+          "paths": 25,
+          "fps": 30,
+          "t": 46133.67219758334,
+          "exposure": -0.10000000149011612,
+          "lines": 3,
+          "paused": true,
+          "candidate": false,
+          "layerCount": 3,
+          "mem": 537018368,
+          "playing": false,
+          "pose": [
+            3194632755,
+            806464518,
+            1064908419,
+            0,
+            3160369116,
+            1065351569,
+            3142711504,
+            0,
+            3212390465,
+            3160767851,
+            3194631245,
+            0,
+            3220840094,
+            1064563161,
+            3203333448,
+            1065353216
+          ],
+          "visible": true,
+          "stick": true,
+          "pending": false,
+          "free": true,
+          "detail": "full",
+          "k": "before",
+          "hdr": true,
+          "first": true,
+          "n": 0,
+          "inWindow": true,
+          "surfaces": [
+            "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
+          ],
+          "shaderOK": true,
+          "balls": 5,
+          "pathDigest": "05aff26b261b56d234c9fa57c25af5e15988366b331a114c11ba084941258a78"
+        },
+        "after": {
+          "playing": false,
+          "detail": "full",
+          "shaderOK": true,
+          "fps": 30,
+          "paused": true,
+          "foreground": true,
+          "candidate": false,
+          "layerCount": 3,
+          "visible": true,
+          "pending": false,
+          "k": "after",
+          "pose": [
+            3194632754,
+            2951926028,
+            1064908422,
+            0,
+            3160369127,
+            1065351573,
+            3142711509,
+            0,
+            3212390468,
+            3160767862,
+            3194631247,
+            0,
+            3220840094,
+            1064563161,
+            3203333448,
+            1065353216
+          ],
+          "stick": true,
+          "t": 46138.43596900001,
+          "free": true,
+          "mem": 537149440,
+          "exposure": -0.10000000149011612,
+          "thermal": 0,
+          "inWindow": true,
+          "surfaces": [
+            "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
+          ],
+          "hdr": true,
+          "paths": 25,
+          "n": 0,
+          "balls": 5,
+          "first": true,
+          "lines": 3,
+          "pathDigest": "05aff26b261b56d234c9fa57c25af5e15988366b331a114c11ba084941258a78"
+        },
+        "enabled": 72,
+        "fps": [
+          60
+        ],
+        "activeMs": 3555.8929166654707,
+        "draws": 211,
+        "presented": 207,
+        "observedHz": 59.143351617377135,
+        "intervalMs": {
+          "n": 206,
+          "mean": 16.908071197408876,
+          "median": 16.665374998410698,
+          "p95": 16.66812500479864,
+          "maximum": 33.330750004097354
+        },
+        "long": 3,
+        "longPercent": 1.4563106796116505,
+        "getMs": {
+          "n": 211,
+          "mean": 14.82319648497461,
+          "median": 16.028416670451406,
+          "p95": 22.655791668512393,
+          "maximum": 32.698000002710614
+        },
+        "unconfirmed": 0,
+        "getToScreenMs": {
+          "n": 211,
+          "mean": 65.33954601091558,
+          "median": 65.36083333048737,
+          "p95": 66.41541666613193,
+          "maximum": 82.82812499965075
+        },
+        "wakeMs": {
+          "n": 72,
+          "mean": 0.004744212775323022,
+          "median": 0.00012500095181167126,
+          "p95": 0.0005416659405454993,
+          "maximum": 0.3297916628071107
+        },
+        "apiMs": {
+          "n": 72,
+          "mean": 26.65931770803177,
+          "median": 27.564354164496763,
+          "p95": 46.66266666754382,
+          "maximum": 49.838624996482395
+        },
+        "cpuMs": {
+          "n": 72,
+          "mean": 0.8467077222222222,
+          "median": 0.7872915,
+          "p95": 1.021833,
+          "maximum": 4.50175
+        },
+        "firstPresentedMs": 65.72237499494804,
+        "samePoseDraws": 138,
+        "newPoseDraws": 72,
+        "modelChanges": 71,
+        "inputGapMs": {
+          "n": 71,
+          "mean": 49.325758215916366,
+          "median": 46.7977083317237,
+          "p95": 90.24795833829558,
+          "maximum": 107.62599999725353
+        },
+        "budgetMs": {
+          "api": 1919.4708749782876,
+          "mainThreadCPUInAPI": 60.962956,
+          "otherInsideAPI": 1858.5079189782875,
+          "wake": 0.3415833198232576,
+          "lead": 0.6739167074556462,
+          "scheduledGap": 849.096,
+          "otherAfterAPI": 786.3105416599042
+        },
+        "visibleSize": [
+          [
+            2360,
+            1640,
+            81
+          ]
+        ],
+        "queueDelayMs": {
+          "n": 72,
+          "mean": 10.908521414219447,
+          "median": 5.545937499846332,
+          "p95": 51.43600000155857,
+          "maximum": 72.52616666664835
+        },
+        "totalDelayMs": 785.4135418238002,
+        "poseGapMs": {
+          "n": 71,
+          "mean": 49.29971654928522,
+          "median": 50.050208330503665,
+          "p95": 73.86479166598292,
+          "maximum": 91.96545833401615
+        },
+        "long50": 0,
+        "getIDs": 211,
+        "sumCPU": 60.962956,
+        "queueOver25": 6,
+        "lastToReleaseMs": 23.0844583347789,
+        "longAtMs": [
+          65.722,
+          132.384,
+          2565.528
+        ],
+        "after250ms": {
+          "hz": 59.70006580343737,
+          "count": 196,
+          "long": 1
+        },
+        "cameraRate": 20.24807880534204,
+        "frameByGap": {
+          "1": 203,
+          "2": 3
+        }
+      },
+      "third": {
+        "before": {
+          "balls": 5,
+          "surfaces": [
+            "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
+          ],
+          "foreground": true,
+          "detail": "full",
+          "t": 46141.57438079167,
+          "thermal": 0,
+          "inWindow": true,
+          "first": false,
+          "hdr": true,
+          "paths": 26,
+          "pose": [
+            3194792335,
+            832137016,
+            1064898995,
+            0,
+            1049892816,
+            1064594656,
+            1032632145,
+            0,
+            3211644619,
+            1050162890,
+            3194091070,
+            0,
+            3221697138,
+            1069752026,
+            3204584702,
+            1065353216
+          ],
+          "stick": true,
+          "playing": false,
+          "fps": 30,
+          "pending": false,
+          "n": 1,
+          "free": true,
+          "candidate": false,
+          "k": "before",
+          "lines": 3,
+          "exposure": -0.10000000149011612,
+          "visible": true,
+          "paused": true,
+          "shaderOK": true,
+          "layerCount": 3,
+          "mem": 537149440,
+          "pathDigest": "310c009d038d69a1c8a94d651165be16308ad8f0f8a33fd46b482cbd6140a43b"
+        },
+        "after": {
+          "stick": true,
+          "pose": [
+            3194792335,
+            832137016,
+            1064898995,
+            0,
+            1049892816,
+            1064594656,
+            1032632145,
+            0,
+            3211644619,
+            1050162890,
+            3194091070,
+            0,
+            3221697138,
+            1069752026,
+            3204584702,
+            1065353216
+          ],
+          "t": 46145.486709041674,
+          "thermal": 0,
+          "pending": false,
+          "paths": 26,
+          "free": true,
+          "paused": true,
+          "n": 1,
+          "first": false,
+          "candidate": false,
+          "exposure": -0.10000000149011612,
+          "shaderOK": true,
+          "visible": true,
+          "fps": 30,
+          "lines": 3,
+          "surfaces": [
+            "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
+          ],
+          "foreground": true,
+          "layerCount": 3,
+          "inWindow": true,
+          "detail": "full",
+          "balls": 5,
+          "playing": false,
+          "hdr": true,
+          "k": "after",
+          "mem": 537149440,
+          "pathDigest": "9ddb7f788266b3b4da1595cdf460024ef0a5289464c95b7569cb0dfd792f8cb7"
+        },
+        "enabled": 72,
+        "fps": [
+          60
+        ],
+        "activeMs": 2736.996541665576,
+        "draws": 162,
+        "presented": 158,
+        "observedHz": 59.24987302081971,
+        "intervalMs": {
+          "n": 157,
+          "mean": 16.877673301487274,
+          "median": 16.665374998410698,
+          "p95": 16.66891667264281,
+          "maximum": 33.33079166623065
+        },
+        "long": 2,
+        "longPercent": 1.2738853503184713,
+        "getMs": {
+          "n": 162,
+          "mean": 14.858374485575714,
+          "median": 16.185791668249294,
+          "p95": 22.62762500322424,
+          "maximum": 32.8020416709478
+        },
+        "unconfirmed": 0,
+        "getToScreenMs": {
+          "n": 162,
+          "mean": 65.2802680036715,
+          "median": 65.55327083333395,
+          "p95": 66.37041666544974,
+          "maximum": 82.70612500200514
+        },
+        "wakeMs": {
+          "n": 72,
+          "mean": 0.004586805920957381,
+          "median": 0.00012500095181167126,
+          "p95": 0.0004999965312890708,
+          "maximum": 0.3189583367202431
+        },
+        "apiMs": {
+          "n": 72,
+          "mean": 8.918001735259573,
+          "median": 10.841312498087063,
+          "p95": 16.46624999557389,
+          "maximum": 18.392624995613005
+        },
+        "cpuMs": {
+          "n": 72,
+          "mean": 0.27846347222222223,
+          "median": 0.2571255,
+          "p95": 0.316541,
+          "maximum": 1.658208
+        },
+        "firstPresentedMs": 81.22904166521039,
+        "samePoseDraws": 90,
+        "newPoseDraws": 71,
+        "modelChanges": 71,
+        "inputGapMs": {
+          "n": 71,
+          "mean": 37.85100762913099,
+          "median": 38.05875000398373,
+          "p95": 56.75770832749549,
+          "maximum": 67.26866666576825
+        },
+        "budgetMs": {
+          "api": 642.0961249386892,
+          "mainThreadCPUInAPI": 20.04937,
+          "otherInsideAPI": 622.0467549386892,
+          "wake": 0.3302500263089314,
+          "lead": 0.6708750515826978,
+          "scheduledGap": 849.096,
+          "otherAfterAPI": 1244.8032916489951
+        },
+        "visibleSize": [
+          [
+            2360,
+            1640,
+            81
+          ]
+        ],
+        "queueDelayMs": {
+          "n": 72,
+          "mean": 17.27742997940772,
+          "median": 14.076270836085314,
+          "p95": 35.31495833885856,
+          "maximum": 44.36479166906793
+        },
+        "totalDelayMs": 1243.9749585173558,
+        "poseGapMs": {
+          "n": 70,
+          "mean": 38.09937261903542,
+          "median": 33.52391666339827,
+          "p95": 51.35804166638991,
+          "maximum": 66.50941666885046
+        },
+        "long50": 0,
+        "getIDs": 162,
+        "sumCPU": 20.04937,
+        "queueOver25": 31,
+        "lastToReleaseMs": 38.5742083308287,
+        "longAtMs": [
+          81.229,
+          2447.712
+        ],
+        "after250ms": {
+          "hz": 59.59920648583917,
+          "count": 147,
+          "long": 1
+        },
+        "cameraRate": 25.940843884586553,
+        "frameByGap": {
+          "1": 155,
+          "2": 2
+        }
+      }
+    },
+    "B1": {
+      "config": {
+        "delegate": "Optional(<CuePhys.FrameDelegate: 0x10fff9dc0>)",
+        "thermal": 0,
+        "height": 1640,
+        "app": 0,
+        "fps": 30,
+        "layers": [
+          "CAMetalLayer",
+          "CALayer"
+        ],
+        "profile": "R",
+        "power": false,
+        "aa": 2,
+        "level": 0.3499999940395355,
+        "scale": 2,
+        "lighting": "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|16|R|reference|applied",
+        "format": 81,
+        "charging": 1,
+        "brightness": 1,
+        "width": 2360
+      },
+      "rig": {
+        "lights": [
+          {
+            "type": "area",
+            "intensity": 28159.363705094336,
+            "shadow": false
+          },
+          {
+            "intensity": 28159.363705094336,
+            "shadow": false,
+            "type": "area"
+          }
+        ],
+        "baseline": false
+      },
+      "pid": 1398,
+      "receipts": 517,
+      "draws": 519,
+      "missingIDs": [
+        1,
+        305
+      ],
+      "shader": {
+        "A": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+        "allocation": 5783552,
+        "B": "8e6a82f2ddc9b56a809d252ab9b1bb902daa1ee6a5d1ccc463684a645a233d3b",
+        "brightness": 1,
+        "lowPower": false,
+        "data": "c4b07558ace9d661747685d9e7cbbfce9159df9e3703b6b0fbe29103fc0bd9c7"
+      },
+      "first": {
+        "before": {
+          "playing": false,
+          "surfaces": [
+            "8e6a82f2ddc9b56a809d252ab9b1bb902daa1ee6a5d1ccc463684a645a233d3b"
+          ],
+          "layerCount": 3,
+          "exposure": -0.10000000149011612,
+          "pose": [
+            3194632755,
+            806464518,
+            1064908419,
+            0,
+            3160369116,
+            1065351569,
+            3142711504,
+            0,
+            3212390465,
+            3160767851,
+            3194631245,
+            0,
+            3220840094,
+            1064563161,
+            3203333448,
+            1065353216
+          ],
+          "detail": "full",
+          "pending": false,
+          "foreground": true,
+          "balls": 5,
+          "paused": true,
+          "visible": true,
+          "n": 0,
+          "paths": 25,
+          "stick": true,
+          "t": 46162.975004666674,
+          "shaderOK": true,
+          "fps": 30,
+          "candidate": true,
+          "inWindow": true,
+          "free": true,
+          "hdr": true,
+          "thermal": 0,
+          "first": true,
+          "mem": 541655040,
+          "k": "before",
+          "lines": 3,
+          "pathDigest": "05aff26b261b56d234c9fa57c25af5e15988366b331a114c11ba084941258a78"
+        },
+        "after": {
+          "surfaces": [
+            "8e6a82f2ddc9b56a809d252ab9b1bb902daa1ee6a5d1ccc463684a645a233d3b"
+          ],
+          "playing": false,
+          "pending": false,
+          "mem": 542130176,
+          "hdr": true,
+          "inWindow": true,
+          "foreground": true,
+          "balls": 5,
+          "visible": true,
+          "k": "after",
+          "n": 0,
+          "paths": 25,
+          "candidate": true,
+          "pose": [
+            3194632754,
+            2951926028,
+            1064908422,
+            0,
+            3160369127,
+            1065351573,
+            3142711509,
+            0,
+            3212390468,
+            3160767862,
+            3194631247,
+            0,
+            3220840094,
+            1064563161,
+            3203333448,
+            1065353216
+          ],
+          "exposure": -0.10000000149011612,
+          "first": true,
+          "detail": "full",
+          "free": true,
+          "thermal": 0,
+          "t": 46167.971323041675,
+          "shaderOK": true,
+          "stick": true,
+          "fps": 30,
+          "layerCount": 3,
+          "paused": true,
+          "lines": 3,
+          "pathDigest": "05aff26b261b56d234c9fa57c25af5e15988366b331a114c11ba084941258a78"
+        },
+        "enabled": 72,
+        "fps": [
+          60
+        ],
+        "activeMs": 3796.499041665811,
+        "draws": 227,
+        "presented": 224,
+        "observedHz": 59.73681179570044,
+        "intervalMs": {
+          "n": 223,
+          "mean": 16.740096599396605,
+          "median": 16.665374998410698,
+          "p95": 16.66750000003958,
+          "maximum": 33.330583333736286
+        },
+        "long": 1,
+        "longPercent": 0.4484304932735426,
+        "getMs": {
+          "n": 227,
+          "mean": 14.831295521637028,
+          "median": 15.9306249988731,
+          "p95": 22.33341666578781,
+          "maximum": 24.312791661941446
+        },
+        "unconfirmed": 0,
+        "getToScreenMs": {
+          "n": 227,
+          "mean": 64.55539629274378,
+          "median": 65.09725000069011,
+          "p95": 66.1983333338867,
+          "maximum": 66.42287500289967
+        },
+        "wakeMs": {
+          "n": 72,
+          "mean": 0.004967592556365869,
+          "median": 0.00027083297027274966,
+          "p95": 0.0010416624718345702,
+          "maximum": 0.33566666388651356
+        },
+        "apiMs": {
+          "n": 72,
+          "mean": 28.299629629550004,
+          "median": 29.801958335156087,
+          "p95": 49.6395833324641,
+          "maximum": 51.59520832967246
+        },
+        "cpuMs": {
+          "n": 72,
+          "mean": 1.0128495138888889,
+          "median": 0.963083,
+          "p95": 1.168875,
+          "maximum": 5.055208
+        },
+        "firstPresentedMs": 62.137875000189524,
+        "samePoseDraws": 152,
+        "newPoseDraws": 74,
+        "modelChanges": 71,
+        "inputGapMs": {
+          "n": 71,
+          "mean": 52.8098456572838,
+          "median": 47.16658333927626,
+          "p95": 95.58325000398327,
+          "maximum": 107.0049999980256
+        },
+        "budgetMs": {
+          "api": 2037.5733333276003,
+          "mainThreadCPUInAPI": 72.925165,
+          "otherInsideAPI": 1964.6481683276002,
+          "wake": 0.3576666640583426,
+          "lead": 0.6967500085011125,
+          "scheduledGap": 849.096,
+          "otherAfterAPI": 908.7752916656514
+        },
+        "visibleSize": [
+          [
+            2360,
+            1640,
+            81
+          ]
+        ],
+        "queueDelayMs": {
+          "n": 72,
+          "mean": 12.6030121550179,
+          "median": 10.389083334302995,
+          "p95": 51.933166665548924,
+          "maximum": 62.07137500314275
+        },
+        "totalDelayMs": 907.4168751612888,
+        "poseGapMs": {
+          "n": 73,
+          "mean": 51.1523070776068,
+          "median": 50.214708331623115,
+          "p95": 67.59316666284576,
+          "maximum": 92.33625000342727
+        },
+        "long50": 0,
+        "getIDs": 227,
+        "sumCPU": 72.925165,
+        "queueOver25": 9,
+        "lastToReleaseMs": 16.92137499776436,
+        "longAtMs": [
+          62.138
+        ],
+        "after250ms": {
+          "hz": 60.00468645086621,
+          "count": 212,
+          "long": 0
+        },
+        "cameraRate": 19.491641954301826,
+        "frameByGap": {
+          "1": 222,
+          "2": 1
+        }
+      },
+      "third": {
+        "before": {
+          "first": false,
+          "t": 46171.08063750001,
+          "playing": false,
+          "free": true,
+          "hdr": true,
+          "stick": true,
+          "thermal": 0,
+          "pending": false,
+          "exposure": -0.10000000149011612,
+          "paused": true,
+          "shaderOK": true,
+          "paths": 26,
+          "fps": 30,
+          "mem": 542130176,
+          "candidate": true,
+          "foreground": true,
+          "pose": [
+            3194792335,
+            832137016,
+            1064898995,
+            0,
+            1049892816,
+            1064594656,
+            1032632145,
+            0,
+            3211644619,
+            1050162890,
+            3194091070,
+            0,
+            3221697138,
+            1069752026,
+            3204584702,
+            1065353216
+          ],
+          "k": "before",
+          "inWindow": true,
+          "lines": 3,
+          "surfaces": [
+            "8e6a82f2ddc9b56a809d252ab9b1bb902daa1ee6a5d1ccc463684a645a233d3b"
+          ],
+          "visible": true,
+          "detail": "full",
+          "balls": 5,
+          "layerCount": 3,
+          "n": 1,
+          "pathDigest": "310c009d038d69a1c8a94d651165be16308ad8f0f8a33fd46b482cbd6140a43b"
+        },
+        "after": {
+          "playing": false,
+          "surfaces": [
+            "8e6a82f2ddc9b56a809d252ab9b1bb902daa1ee6a5d1ccc463684a645a233d3b"
+          ],
+          "visible": true,
+          "first": false,
+          "foreground": true,
+          "thermal": 0,
+          "paths": 26,
+          "balls": 5,
+          "lines": 3,
+          "candidate": true,
+          "exposure": -0.10000000149011612,
+          "paused": true,
+          "free": true,
+          "detail": "full",
+          "mem": 542130176,
+          "t": 46175.19264308334,
+          "n": 1,
+          "pending": false,
+          "shaderOK": true,
+          "pose": [
+            3194792335,
+            832137016,
+            1064898995,
+            0,
+            1049892816,
+            1064594656,
+            1032632145,
+            0,
+            3211644619,
+            1050162890,
+            3194091070,
+            0,
+            3221697138,
+            1069752026,
+            3204584702,
+            1065353216
+          ],
+          "stick": true,
+          "layerCount": 3,
+          "fps": 30,
+          "k": "after",
+          "inWindow": true,
+          "hdr": true,
+          "pathDigest": "9ddb7f788266b3b4da1595cdf460024ef0a5289464c95b7569cb0dfd792f8cb7"
+        },
+        "enabled": 72,
+        "fps": [
+          60
+        ],
+        "activeMs": 2950.9622500045225,
+        "draws": 177,
+        "presented": 173,
+        "observedHz": 59.657834570865994,
+        "intervalMs": {
+          "n": 172,
+          "mean": 16.762257751949175,
+          "median": 16.665374998410698,
+          "p95": 16.669125005137175,
+          "maximum": 33.33062500314554
+        },
+        "long": 1,
+        "longPercent": 0.5813953488372093,
+        "getMs": {
+          "n": 177,
+          "mean": 15.577465395353034,
+          "median": 16.013416672649328,
+          "p95": 21.954291667498183,
+          "maximum": 23.71395833324641
+        },
+        "unconfirmed": 0,
+        "getToScreenMs": {
+          "n": 177,
+          "mean": 64.5101617230086,
+          "median": 65.1047083301819,
+          "p95": 65.75375000102213,
+          "maximum": 66.34379167371662
+        },
+        "wakeMs": {
+          "n": 72,
+          "mean": 0.004975694537279196,
+          "median": 0.00020833249436691403,
+          "p95": 0.0005833353498019278,
+          "maximum": 0.34158333437517285
+        },
+        "apiMs": {
+          "n": 72,
+          "mean": 9.739061921613434,
+          "median": 10.838458332727896,
+          "p95": 15.027291665319353,
+          "maximum": 16.91545833455166
+        },
+        "cpuMs": {
+          "n": 72,
+          "mean": 0.33440805555555553,
+          "median": 0.306979,
+          "p95": 0.403334,
+          "maximum": 1.770625
+        },
+        "firstPresentedMs": 55.85116666770773,
+        "samePoseDraws": 104,
+        "newPoseDraws": 72,
+        "modelChanges": 71,
+        "inputGapMs": {
+          "n": 71,
+          "mean": 40.78636326295042,
+          "median": 41.717041669471655,
+          "p95": 56.554916671302635,
+          "maximum": 66.67387500056066
+        },
+        "budgetMs": {
+          "api": 701.2124583561672,
+          "mainThreadCPUInAPI": 24.07738,
+          "otherInsideAPI": 677.1350783561672,
+          "wake": 0.3582500066841021,
+          "lead": 0.7197499871836044,
+          "scheduledGap": 849.096,
+          "otherAfterAPI": 1399.5757916544876
+        },
+        "visibleSize": [
+          [
+            2360,
+            1640,
+            81
+          ]
+        ],
+        "queueDelayMs": {
+          "n": 72,
+          "mean": 19.424780673944042,
+          "median": 21.87445833988022,
+          "p95": 33.56387500389246,
+          "maximum": 44.13166666927282
+        },
+        "totalDelayMs": 1398.584208523971,
+        "poseGapMs": {
+          "n": 71,
+          "mean": 40.388396126730534,
+          "median": 34.93779166456079,
+          "p95": 50.21166666847421,
+          "maximum": 51.11745833710302
+        },
+        "long50": 0,
+        "getIDs": 177,
+        "sumCPU": 24.07738,
+        "queueOver25": 35,
+        "lastToReleaseMs": 44.26450000028126,
+        "longAtMs": [
+          72.517
+        ],
+        "after250ms": {
+          "hz": 60.00467831513672,
+          "count": 161,
+          "long": 0
+        },
+        "cameraRate": 24.39882109636938,
+        "frameByGap": {
+          "1": 171,
+          "2": 1
+        }
+      }
+    },
+    "B2": {
+      "config": {
+        "level": 0.3499999940395355,
+        "scale": 2,
+        "delegate": "Optional(<CuePhys.FrameDelegate: 0x15b3ede00>)",
+        "width": 2360,
+        "aa": 2,
+        "app": 0,
+        "format": 81,
+        "brightness": 1,
+        "profile": "R",
+        "lighting": "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|16|R|reference|applied",
+        "layers": [
+          "CAMetalLayer",
+          "CALayer"
+        ],
+        "thermal": 0,
+        "fps": 30,
+        "charging": 1,
+        "power": false,
+        "height": 1640
+      },
+      "rig": {
+        "lights": [
+          {
+            "shadow": false,
+            "type": "area",
+            "intensity": 28159.363705094336
+          },
+          {
+            "type": "area",
+            "shadow": false,
+            "intensity": 28159.363705094336
+          }
+        ],
+        "baseline": false
+      },
+      "pid": 1401,
+      "receipts": 516,
+      "draws": 520,
+      "missingIDs": [
+        1,
+        2,
+        303,
+        304
+      ],
+      "shader": {
+        "brightness": 1,
+        "A": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+        "B": "8e6a82f2ddc9b56a809d252ab9b1bb902daa1ee6a5d1ccc463684a645a233d3b",
+        "lowPower": false,
+        "data": "c4b07558ace9d661747685d9e7cbbfce9159df9e3703b6b0fbe29103fc0bd9c7",
+        "allocation": 5783552
+      },
+      "first": {
+        "before": {
+          "paused": true,
+          "thermal": 0,
+          "fps": 30,
+          "lines": 3,
+          "exposure": -0.10000000149011612,
+          "balls": 5,
+          "pending": false,
+          "detail": "full",
+          "t": 46192.35794366668,
+          "mem": 541655040,
+          "k": "before",
+          "inWindow": true,
+          "playing": false,
+          "n": 0,
+          "paths": 25,
+          "hdr": true,
+          "first": true,
+          "free": true,
+          "visible": true,
+          "layerCount": 3,
+          "surfaces": [
+            "8e6a82f2ddc9b56a809d252ab9b1bb902daa1ee6a5d1ccc463684a645a233d3b"
+          ],
+          "shaderOK": true,
+          "foreground": true,
+          "pose": [
+            3194632755,
+            806464518,
+            1064908419,
+            0,
+            3160369116,
+            1065351569,
+            3142711504,
+            0,
+            3212390465,
+            3160767851,
+            3194631245,
+            0,
+            3220840094,
+            1064563161,
+            3203333448,
+            1065353216
+          ],
+          "candidate": true,
+          "stick": true,
+          "pathDigest": "05aff26b261b56d234c9fa57c25af5e15988366b331a114c11ba084941258a78"
+        },
+        "after": {
+          "exposure": -0.10000000149011612,
+          "fps": 30,
+          "visible": true,
+          "pending": false,
+          "stick": true,
+          "foreground": true,
+          "n": 0,
+          "first": true,
+          "paths": 25,
+          "hdr": true,
+          "thermal": 0,
+          "k": "after",
+          "layerCount": 3,
+          "surfaces": [
+            "8e6a82f2ddc9b56a809d252ab9b1bb902daa1ee6a5d1ccc463684a645a233d3b"
+          ],
+          "playing": false,
+          "candidate": true,
+          "t": 46197.30130170834,
+          "detail": "full",
+          "paused": true,
+          "free": true,
+          "mem": 542130176,
+          "pose": [
+            3194632754,
+            2951926028,
+            1064908422,
+            0,
+            3160369127,
+            1065351573,
+            3142711509,
+            0,
+            3212390468,
+            3160767862,
+            3194631247,
+            0,
+            3220840094,
+            1064563161,
+            3203333448,
+            1065353216
+          ],
+          "shaderOK": true,
+          "balls": 5,
+          "inWindow": true,
+          "lines": 3,
+          "pathDigest": "05aff26b261b56d234c9fa57c25af5e15988366b331a114c11ba084941258a78"
+        },
+        "enabled": 72,
+        "fps": [
+          60
+        ],
+        "activeMs": 3781.53462499904,
+        "draws": 227,
+        "presented": 223,
+        "observedHz": 59.735595990903136,
+        "intervalMs": {
+          "n": 222,
+          "mean": 16.74043731232355,
+          "median": 16.665374998410698,
+          "p95": 16.667625000991393,
+          "maximum": 33.3306666725548
+        },
+        "long": 1,
+        "longPercent": 0.45045045045045046,
+        "getMs": {
+          "n": 227,
+          "mean": 14.893877569297308,
+          "median": 15.930499997921288,
+          "p95": 21.954208335955627,
+          "maximum": 24.369124999793712
+        },
+        "unconfirmed": 0,
+        "getToScreenMs": {
+          "n": 227,
+          "mean": 64.68482397162455,
+          "median": 65.16454166558105,
+          "p95": 66.21795833780197,
+          "maximum": 66.38025000574999
+        },
+        "wakeMs": {
+          "n": 72,
+          "mean": 0.004810764241685522,
+          "median": 0.00010416624718345702,
+          "p95": 0.00041667226469144225,
+          "maximum": 0.3355416629347019
+        },
+        "apiMs": {
+          "n": 72,
+          "mean": 29.496053819457302,
+          "median": 31.567104164423654,
+          "p95": 49.674416666675825,
+          "maximum": 49.963625002419576
+        },
+        "cpuMs": {
+          "n": 72,
+          "mean": 0.9901725138888888,
+          "median": 0.9661665,
+          "p95": 1.288375,
+          "maximum": 4.702667
+        },
+        "firstPresentedMs": 60.24691666243598,
+        "samePoseDraws": 155,
+        "newPoseDraws": 71,
+        "modelChanges": 71,
+        "inputGapMs": {
+          "n": 71,
+          "mean": 52.505452464815086,
+          "median": 53.337583332904615,
+          "p95": 85.12229166080942,
+          "maximum": 97.595833336527
+        },
+        "budgetMs": {
+          "api": 2123.7158750009257,
+          "mainThreadCPUInAPI": 71.292421,
+          "otherInsideAPI": 2052.4234540009256,
+          "wake": 0.34637502540135756,
+          "lead": 0.6469166037277319,
+          "scheduledGap": 849.096,
+          "otherAfterAPI": 807.729458368985
+        },
+        "visibleSize": [
+          [
+            2360,
+            1640,
+            81
+          ]
+        ],
+        "queueDelayMs": {
+          "n": 72,
+          "mean": 11.204212385867626,
+          "median": 11.11466667134664,
+          "p95": 27.752541667723563,
+          "maximum": 52.73608333664015
+        },
+        "totalDelayMs": 806.703291782469,
+        "poseGapMs": {
+          "n": 70,
+          "mean": 53.21409166665814,
+          "median": 55.23824999909266,
+          "p95": 73.28820833208738,
+          "maximum": 83.19020833732793
+        },
+        "long50": 0,
+        "getIDs": 227,
+        "sumCPU": 71.292421,
+        "queueOver25": 4,
+        "lastToReleaseMs": 12.909208337077871,
+        "longAtMs": [
+          60.247
+        ],
+        "after250ms": {
+          "hz": 60.00467097972216,
+          "count": 211,
+          "long": 0
+        },
+        "cameraRate": 18.775446225093873,
+        "frameByGap": {
+          "1": 221,
+          "2": 1
+        }
+      },
+      "third": {
+        "before": {
+          "playing": false,
+          "detail": "full",
+          "stick": true,
+          "n": 1,
+          "paths": 26,
+          "candidate": true,
+          "fps": 30,
+          "layerCount": 3,
+          "thermal": 0,
+          "surfaces": [
+            "8e6a82f2ddc9b56a809d252ab9b1bb902daa1ee6a5d1ccc463684a645a233d3b"
+          ],
+          "visible": true,
+          "balls": 5,
+          "free": true,
+          "foreground": true,
+          "mem": 542130176,
+          "inWindow": true,
+          "shaderOK": true,
+          "t": 46200.35062854167,
+          "hdr": true,
+          "pending": false,
+          "pose": [
+            3194792335,
+            832137016,
+            1064898995,
+            0,
+            1049892816,
+            1064594656,
+            1032632145,
+            0,
+            3211644619,
+            1050162890,
+            3194091070,
+            0,
+            3221697138,
+            1069752026,
+            3204584702,
+            1065353216
+          ],
+          "paused": true,
+          "k": "before",
+          "first": false,
+          "lines": 3,
+          "exposure": -0.10000000149011612,
+          "pathDigest": "310c009d038d69a1c8a94d651165be16308ad8f0f8a33fd46b482cbd6140a43b"
+        },
+        "after": {
+          "free": true,
+          "n": 1,
+          "exposure": -0.10000000149011612,
+          "shaderOK": true,
+          "first": false,
+          "fps": 30,
+          "paths": 26,
+          "thermal": 0,
+          "detail": "full",
+          "layerCount": 3,
+          "mem": 542130176,
+          "visible": true,
+          "candidate": true,
+          "foreground": true,
+          "surfaces": [
+            "8e6a82f2ddc9b56a809d252ab9b1bb902daa1ee6a5d1ccc463684a645a233d3b"
+          ],
+          "playing": false,
+          "t": 46204.569812541675,
+          "lines": 3,
+          "inWindow": true,
+          "stick": true,
+          "hdr": true,
+          "pending": false,
+          "pose": [
+            3194792335,
+            832137016,
+            1064898995,
+            0,
+            1049892816,
+            1064594656,
+            1032632145,
+            0,
+            3211644619,
+            1050162890,
+            3194091070,
+            0,
+            3221697138,
+            1069752026,
+            3204584702,
+            1065353216
+          ],
+          "k": "after",
+          "paused": true,
+          "balls": 5,
+          "pathDigest": "9ddb7f788266b3b4da1595cdf460024ef0a5289464c95b7569cb0dfd792f8cb7"
+        },
+        "enabled": 72,
+        "fps": [
+          60
+        ],
+        "activeMs": 3011.927708335861,
+        "draws": 180,
+        "presented": 176,
+        "observedHz": 59.66374196905112,
+        "intervalMs": {
+          "n": 175,
+          "mean": 16.760598095217055,
+          "median": 16.665374998410698,
+          "p95": 16.66812500479864,
+          "maximum": 33.33079166623065
+        },
+        "long": 1,
+        "longPercent": 0.5714285714285714,
+        "getMs": {
+          "n": 180,
+          "mean": 15.530564583362624,
+          "median": 15.997875001630746,
+          "p95": 21.379166668339167,
+          "maximum": 23.745041668007616
+        },
+        "unconfirmed": 0,
+        "getToScreenMs": {
+          "n": 180,
+          "mean": 64.76080879640196,
+          "median": 65.18072916151141,
+          "p95": 65.76245833275607,
+          "maximum": 66.35862500115763
+        },
+        "wakeMs": {
+          "n": 72,
+          "mean": 0.004675925588849673,
+          "median": 0.00012500095181167126,
+          "p95": 0.0006249974831007421,
+          "maximum": 0.32316667056875303
+        },
+        "apiMs": {
+          "n": 72,
+          "mean": 9.697973380146626,
+          "median": 10.962291664327495,
+          "p95": 14.913125000020955,
+          "maximum": 16.3936666722293
+        },
+        "cpuMs": {
+          "n": 72,
+          "mean": 0.32930444444444446,
+          "median": 0.2976045,
+          "p95": 0.41175,
+          "maximum": 1.830166
+        },
+        "firstPresentedMs": 66.92804166959831,
+        "samePoseDraws": 107,
+        "newPoseDraws": 72,
+        "modelChanges": 71,
+        "inputGapMs": {
+          "n": 71,
+          "mean": 41.6460269953462,
+          "median": 44.37941666401457,
+          "p95": 56.269291664648335,
+          "maximum": 66.87533333024476
+        },
+        "budgetMs": {
+          "api": 698.254083370557,
+          "mainThreadCPUInAPI": 23.70992,
+          "otherInsideAPI": 674.544163370557,
+          "wake": 0.3366666423971765,
+          "lead": 0.6925416601006873,
+          "scheduledGap": 849.096,
+          "otherAfterAPI": 1463.5484166628062
+        },
+        "visibleSize": [
+          [
+            2360,
+            1640,
+            81
+          ]
+        ],
+        "queueDelayMs": {
+          "n": 72,
+          "mean": 20.313901044068594,
+          "median": 26.869083332712762,
+          "p95": 33.30883333546808,
+          "maximum": 44.46504166844534
+        },
+        "totalDelayMs": 1462.6008751729387,
+        "poseGapMs": {
+          "n": 71,
+          "mean": 41.32583744136918,
+          "median": 49.34599999978673,
+          "p95": 51.06133333174512,
+          "maximum": 66.91033333481755
+        },
+        "long50": 0,
+        "getIDs": 180,
+        "sumCPU": 23.70992,
+        "queueOver25": 39,
+        "lastToReleaseMs": 44.20691666746279,
+        "longAtMs": [
+          66.928
+        ],
+        "after250ms": {
+          "hz": 60.0046730912812,
+          "count": 165,
+          "long": 0
+        },
+        "cameraRate": 23.90495621814946,
+        "frameByGap": {
+          "1": 174,
+          "2": 1
+        }
+      }
+    },
+    "A2": {
+      "config": {
+        "width": 2360,
+        "fps": 30,
+        "power": false,
+        "level": 0.3499999940395355,
+        "charging": 1,
+        "lighting": "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113|16|R|reference|applied",
+        "app": 0,
+        "scale": 2,
+        "format": 81,
+        "brightness": 1,
+        "layers": [
+          "CAMetalLayer",
+          "CALayer"
+        ],
+        "height": 1640,
+        "profile": "R",
+        "delegate": "Optional(<CuePhys.FrameDelegate: 0x111011e40>)",
+        "aa": 2,
+        "thermal": 0
+      },
+      "rig": {
+        "baseline": true,
+        "lights": [
+          {
+            "intensity": 28159.363705094336,
+            "type": "area",
+            "shadow": false
+          },
+          {
+            "type": "area",
+            "shadow": false,
+            "intensity": 28159.363705094336
+          }
+        ]
+      },
+      "pid": 1404,
+      "receipts": 485,
+      "draws": 489,
+      "missingIDs": [
+        1,
+        2,
+        301,
+        302
+      ],
+      "shader": {
+        "A": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+        "brightness": 1,
+        "lowPower": false,
+        "B": "8e6a82f2ddc9b56a809d252ab9b1bb902daa1ee6a5d1ccc463684a645a233d3b",
+        "data": "c4b07558ace9d661747685d9e7cbbfce9159df9e3703b6b0fbe29103fc0bd9c7",
+        "allocation": 5783552
+      },
+      "first": {
+        "before": {
+          "shaderOK": true,
+          "balls": 5,
+          "visible": true,
+          "mem": 535871488,
+          "pending": false,
+          "t": 46234.27547345834,
+          "first": true,
+          "detail": "full",
+          "foreground": true,
+          "paths": 25,
+          "stick": true,
+          "fps": 30,
+          "thermal": 0,
+          "pose": [
+            3194632755,
+            806464518,
+            1064908419,
+            0,
+            3160369116,
+            1065351569,
+            3142711504,
+            0,
+            3212390465,
+            3160767851,
+            3194631245,
+            0,
+            3220840094,
+            1064563161,
+            3203333448,
+            1065353216
+          ],
+          "playing": false,
+          "paused": true,
+          "hdr": true,
+          "exposure": -0.10000000149011612,
+          "free": true,
+          "n": 0,
+          "lines": 3,
+          "surfaces": [
+            "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
+          ],
+          "inWindow": true,
+          "layerCount": 3,
+          "candidate": false,
+          "k": "before",
+          "pathDigest": "05aff26b261b56d234c9fa57c25af5e15988366b331a114c11ba084941258a78"
+        },
+        "after": {
+          "pending": false,
+          "fps": 30,
+          "k": "after",
+          "n": 0,
+          "paused": true,
+          "free": true,
+          "balls": 5,
+          "surfaces": [
+            "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
+          ],
+          "lines": 3,
+          "layerCount": 3,
+          "paths": 25,
+          "foreground": true,
+          "candidate": false,
+          "stick": true,
+          "mem": 536346624,
+          "detail": "full",
+          "thermal": 0,
+          "first": true,
+          "visible": true,
+          "playing": false,
+          "exposure": -0.10000000149011612,
+          "shaderOK": true,
+          "inWindow": true,
+          "hdr": true,
+          "t": 46239.16656900001,
+          "pose": [
+            3194632754,
+            2951926028,
+            1064908422,
+            0,
+            3160369127,
+            1065351573,
+            3142711509,
+            0,
+            3212390468,
+            3160767862,
+            3194631247,
+            0,
+            3220840094,
+            1064563161,
+            3203333448,
+            1065353216
+          ],
+          "pathDigest": "05aff26b261b56d234c9fa57c25af5e15988366b331a114c11ba084941258a78"
+        },
+        "enabled": 72,
+        "fps": [
+          60
+        ],
+        "activeMs": 3723.1853749981383,
+        "draws": 223,
+        "presented": 220,
+        "observedHz": 59.73189516146624,
+        "intervalMs": {
+          "n": 219,
+          "mean": 16.741474505317754,
+          "median": 16.665374998410698,
+          "p95": 16.66829166788375,
+          "maximum": 33.33079166623065
+        },
+        "long": 1,
+        "longPercent": 0.45662100456621,
+        "getMs": {
+          "n": 223,
+          "mean": 14.837389013377873,
+          "median": 16.067166667198762,
+          "p95": 22.34241666883463,
+          "maximum": 24.91474999987986
+        },
+        "unconfirmed": 0,
+        "getToScreenMs": {
+          "n": 223,
+          "mean": 63.732127055314095,
+          "median": 65.35820833960315,
+          "p95": 66.1632500050473,
+          "maximum": 66.39041667222045
+        },
+        "wakeMs": {
+          "n": 72,
+          "mean": 0.004875000235592274,
+          "median": 0.00012500095181167126,
+          "p95": 0.0009583309292793274,
+          "maximum": 0.3255833362345584
+        },
+        "apiMs": {
+          "n": 72,
+          "mean": 26.86090162003691,
+          "median": 30.619979166658595,
+          "p95": 39.17474999616388,
+          "maximum": 49.86716667190194
+        },
+        "cpuMs": {
+          "n": 72,
+          "mean": 0.8603501388888889,
+          "median": 0.765667,
+          "p95": 1.002542,
+          "maximum": 6.472291
+        },
+        "firstPresentedMs": 56.00845833396306,
+        "samePoseDraws": 148,
+        "newPoseDraws": 74,
+        "modelChanges": 71,
+        "inputGapMs": {
+          "n": 71,
+          "mean": 51.58403051640383,
+          "median": 48.09229166858131,
+          "p95": 85.12166666332632,
+          "maximum": 100.9354166671983
+        },
+        "budgetMs": {
+          "api": 1933.9849166426575,
+          "mainThreadCPUInAPI": 61.94521,
+          "otherInsideAPI": 1872.0397066426574,
+          "wake": 0.3510000169626437,
+          "lead": 0.6948750087758526,
+          "scheduledGap": 849.096,
+          "otherAfterAPI": 939.0585833297423
+        },
+        "visibleSize": [
+          [
+            2360,
+            1640,
+            81
+          ]
+        ],
+        "queueDelayMs": {
+          "n": 72,
+          "mean": 13.030271992748668,
+          "median": 11.091083335486474,
+          "p95": 38.73454166750889,
+          "maximum": 61.138666671467945
+        },
+        "totalDelayMs": 938.1795834779041,
+        "poseGapMs": {
+          "n": 73,
+          "mean": 50.32178310508766,
+          "median": 50.05216666904744,
+          "p95": 76.00479166285368,
+          "maximum": 83.50145833537681
+        },
+        "long50": 0,
+        "getIDs": 223,
+        "sumCPU": 61.94521,
+        "queueOver25": 7,
+        "lastToReleaseMs": 26.682499999878928,
+        "longAtMs": [
+          322.654
+        ],
+        "after250ms": {
+          "hz": 59.716154979723925,
+          "count": 207,
+          "long": 1
+        },
+        "cameraRate": 19.8754540928645,
+        "frameByGap": {
+          "1": 218,
+          "2": 1
+        }
+      },
+      "third": {
+        "before": {
+          "hdr": true,
+          "playing": false,
+          "free": true,
+          "balls": 5,
+          "exposure": -0.10000000149011612,
+          "fps": 30,
+          "t": 46242.28883816668,
+          "paused": true,
+          "paths": 26,
+          "foreground": true,
+          "candidate": false,
+          "pose": [
+            3194792335,
+            832137016,
+            1064898995,
+            0,
+            1049892816,
+            1064594656,
+            1032632145,
+            0,
+            3211644619,
+            1050162890,
+            3194091070,
+            0,
+            3221697138,
+            1069752026,
+            3204584702,
+            1065353216
+          ],
+          "n": 1,
+          "pending": false,
+          "first": false,
+          "visible": true,
+          "surfaces": [
+            "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
+          ],
+          "lines": 3,
+          "k": "before",
+          "inWindow": true,
+          "stick": true,
+          "thermal": 0,
+          "layerCount": 3,
+          "detail": "full",
+          "shaderOK": true,
+          "mem": 536346624,
+          "pathDigest": "310c009d038d69a1c8a94d651165be16308ad8f0f8a33fd46b482cbd6140a43b"
+        },
+        "after": {
+          "first": false,
+          "visible": true,
+          "lines": 3,
+          "t": 46246.00551854168,
+          "shaderOK": true,
+          "inWindow": true,
+          "foreground": true,
+          "candidate": false,
+          "balls": 5,
+          "k": "after",
+          "playing": false,
+          "pose": [
+            3194792335,
+            832137016,
+            1064898995,
+            0,
+            1049892816,
+            1064594656,
+            1032632145,
+            0,
+            3211644619,
+            1050162890,
+            3194091070,
+            0,
+            3221697138,
+            1069752026,
+            3204584702,
+            1065353216
+          ],
+          "surfaces": [
+            "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
+          ],
+          "exposure": -0.10000000149011612,
+          "fps": 30,
+          "n": 1,
+          "thermal": 0,
+          "detail": "full",
+          "mem": 536346624,
+          "hdr": true,
+          "paths": 26,
+          "free": true,
+          "pending": false,
+          "layerCount": 3,
+          "paused": true,
+          "stick": true,
+          "pathDigest": "9ddb7f788266b3b4da1595cdf460024ef0a5289464c95b7569cb0dfd792f8cb7"
+        },
+        "enabled": 72,
+        "fps": [
+          60
+        ],
+        "activeMs": 2548.5985833365703,
+        "draws": 152,
+        "presented": 148,
+        "observedHz": 59.5992246087654,
+        "intervalMs": {
+          "n": 147,
+          "mean": 16.77874178002188,
+          "median": 16.665374998410698,
+          "p95": 16.669041666318662,
+          "maximum": 33.330583333736286
+        },
+        "long": 1,
+        "longPercent": 0.6802721088435374,
+        "getMs": {
+          "n": 152,
+          "mean": 14.666117324563139,
+          "median": 16.168312500667525,
+          "p95": 22.23591666552238,
+          "maximum": 30.13387499959208
+        },
+        "unconfirmed": 0,
+        "getToScreenMs": {
+          "n": 152,
+          "mean": 65.13720888147202,
+          "median": 65.56099999943399,
+          "p95": 66.3283333342406,
+          "maximum": 82.44154166459339
+        },
+        "wakeMs": {
+          "n": 72,
+          "mean": 0.0046649308084549075,
+          "median": 8.333881851285696e-05,
+          "p95": 0.0002916640369221568,
+          "maximum": 0.3274166665505618
+        },
+        "apiMs": {
+          "n": 72,
+          "mean": 8.506179398258004,
+          "median": 10.743854167230893,
+          "p95": 16.586249999818392,
+          "maximum": 24.921625001297798
+        },
+        "cpuMs": {
+          "n": 72,
+          "mean": 0.2834248472222222,
+          "median": 0.256563,
+          "p95": 0.334084,
+          "maximum": 1.871375
+        },
+        "firstPresentedMs": 75.43729167082347,
+        "samePoseDraws": 80,
+        "newPoseDraws": 71,
+        "modelChanges": 71,
+        "inputGapMs": {
+          "n": 71,
+          "mean": 35.37167488264484,
+          "median": 37.192083334957715,
+          "p95": 56.89962500036927,
+          "maximum": 66.63375000061933
+        },
+        "budgetMs": {
+          "api": 612.4449166745762,
+          "mainThreadCPUInAPI": 20.406589,
+          "otherInsideAPI": 592.0383276745762,
+          "wake": 0.3358750182087533,
+          "lead": 0.7359999872278422,
+          "scheduledGap": 849.096,
+          "otherAfterAPI": 1085.9857916565575
+        },
+        "visibleSize": [
+          [
+            2360,
+            1640,
+            81
+          ]
+        ],
+        "queueDelayMs": {
+          "n": 72,
+          "mean": 15.07228703960411,
+          "median": 11.033833336114185,
+          "p95": 34.34575000574114,
+          "maximum": 44.53158333490137
+        },
+        "totalDelayMs": 1085.2046668514959,
+        "poseGapMs": {
+          "n": 70,
+          "mean": 35.4825571427812,
+          "median": 33.39054166644928,
+          "p95": 50.22458333405666,
+          "maximum": 50.72658332937863
+        },
+        "long50": 0,
+        "getIDs": 152,
+        "sumCPU": 20.406589,
+        "queueOver25": 23,
+        "lastToReleaseMs": 22.63837499776855,
+        "longAtMs": [
+          75.437
+        ],
+        "after250ms": {
+          "hz": 60.00465255065334,
+          "count": 137,
+          "long": 0
+        },
+        "cameraRate": 27.858447565739574,
+        "frameByGap": {
+          "1": 146,
+          "2": 1
+        }
+      }
+    }
+  },
+  "pairs": {
+    "first": [
+      {
+        "delta": 72,
+        "aim": 72,
+        "pose": 72,
+        "enabled": 72,
+        "finalPose": true,
+        "states": {
+          "before": [],
+          "after": []
+        },
+        "timeSavedPercent": -6.766405250076213,
+        "rateChangePercent": 1.0034266947917425,
+        "queueDelayMsMeanSaved": -1.6944907407984537,
+        "poseGapMsMeanSaved": -1.8525905283215778,
+        "getToScreenMsMeanSaved": 0.784149718171804,
+        "inputGapMsMeanSaved": -3.4840874413674356,
+        "apiMsMeanSaved": -1.640311921518233,
+        "intervalMsMeanSaved": 0.16797459801227177,
+        "getMsMeanSaved": -0.008099036662418513,
+        "longChangePP": -1.007880186338108
+      },
+      {
+        "delta": 72,
+        "aim": 72,
+        "pose": 72,
+        "enabled": 72,
+        "finalPose": true,
+        "states": {
+          "before": [],
+          "after": []
+        },
+        "timeSavedPercent": -1.5671862699270234,
+        "rateChangePercent": 0.006195734166625222,
+        "queueDelayMsMeanSaved": 1.8260596068810422,
+        "poseGapMsMeanSaved": -2.8923085615704807,
+        "getToScreenMsMeanSaved": -0.9526969163104582,
+        "inputGapMsMeanSaved": -0.9214219484112576,
+        "apiMsMeanSaved": -2.635152199420393,
+        "intervalMsMeanSaved": 0.001037192994203906,
+        "getMsMeanSaved": -0.0564885559194348,
+        "longChangePP": -0.006170554115759563
+      }
+    ],
+    "third": [
+      {
+        "delta": 72,
+        "aim": 72,
+        "pose": 72,
+        "enabled": 72,
+        "finalPose": true,
+        "states": {
+          "before": [],
+          "after": []
+        },
+        "timeSavedPercent": -7.817536671374081,
+        "rateChangePercent": 0.6885441761249389,
+        "queueDelayMsMeanSaved": -2.147350694536321,
+        "poseGapMsMeanSaved": -2.289023507695113,
+        "getToScreenMsMeanSaved": 0.7701062806629011,
+        "inputGapMsMeanSaved": -2.9353556338194267,
+        "apiMsMeanSaved": -0.8210601863538614,
+        "intervalMsMeanSaved": 0.11541554953809907,
+        "getMsMeanSaved": -0.7190909097773197,
+        "longChangePP": -0.6924900014812619
+      },
+      {
+        "delta": 72,
+        "aim": 72,
+        "pose": 72,
+        "enabled": 72,
+        "finalPose": true,
+        "states": {
+          "before": [],
+          "after": []
+        },
+        "timeSavedPercent": -18.179760752778495,
+        "rateChangePercent": 0.10825201285626918,
+        "queueDelayMsMeanSaved": -5.241614004464484,
+        "poseGapMsMeanSaved": -5.843280298587985,
+        "getToScreenMsMeanSaved": 0.37640008507005973,
+        "inputGapMsMeanSaved": -6.274352112701358,
+        "apiMsMeanSaved": -1.1917939818886225,
+        "intervalMsMeanSaved": 0.01814368480482287,
+        "getMsMeanSaved": -0.8644472587994851,
+        "longChangePP": -0.108843537414966
+      }
+    ]
+  }
+}

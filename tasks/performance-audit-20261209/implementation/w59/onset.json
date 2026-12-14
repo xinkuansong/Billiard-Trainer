@@ -1,0 +1,160 @@
+{
+ "cached": {
+  "frames": [
+   {
+    "idx": 1,
+    "oldPose": true,
+    "pose": [],
+    "stable": true,
+    "will": 3.95783,
+    "passes": 5,
+    "swap": 69.8942,
+    "appMatch": null
+   },
+   {
+    "idx": 2,
+    "oldPose": false,
+    "pose": [
+     1
+    ],
+    "stable": true,
+    "will": 20.36904,
+    "passes": 9,
+    "swap": 86.5595,
+    "appMatch": null
+   },
+   {
+    "idx": 3,
+    "oldPose": false,
+    "pose": [
+     1
+    ],
+    "stable": true,
+    "will": 36.90463,
+    "passes": 9,
+    "swap": 103.2249,
+    "appMatch": true
+   },
+   {
+    "idx": 4,
+    "oldPose": false,
+    "pose": [
+     2
+    ],
+    "stable": false,
+    "will": 71.93483,
+    "passes": 5,
+    "swap": 119.8902,
+    "appMatch": true
+   },
+   {
+    "idx": 5,
+    "oldPose": false,
+    "pose": [
+     2
+    ],
+    "stable": true,
+    "will": 87.7535,
+    "passes": 5,
+    "swap": 136.5556,
+    "appMatch": true
+   }
+  ],
+  "inputs": [
+   {
+    "planned": 0.0,
+    "sent": 1.90379,
+    "arrival": 1.96371,
+    "begin": 3.47746,
+    "end": 10.51108
+   },
+   {
+    "planned": 36.33329,
+    "sent": 36.77275,
+    "arrival": 41.18225,
+    "begin": 41.18229,
+    "end": 87.40317
+   }
+  ]
+ },
+ "baseline": {
+  "frames": [
+   {
+    "idx": 1,
+    "oldPose": false,
+    "pose": [
+     1
+    ],
+    "stable": true,
+    "will": 20.00738,
+    "passes": 5,
+    "swap": 69.6104,
+    "appMatch": null
+   },
+   {
+    "idx": 2,
+    "oldPose": false,
+    "pose": [
+     1
+    ],
+    "stable": true,
+    "will": 36.62492,
+    "passes": 35,
+    "swap": 102.941,
+    "appMatch": null
+   },
+   {
+    "idx": 3,
+    "oldPose": false,
+    "pose": [
+     2
+    ],
+    "stable": true,
+    "will": 53.14154,
+    "passes": 35,
+    "swap": 119.6094,
+    "appMatch": null
+   },
+   {
+    "idx": 4,
+    "oldPose": false,
+    "pose": [
+     2
+    ],
+    "stable": true,
+    "will": 69.98712,
+    "passes": 35,
+    "swap": 136.2717,
+    "appMatch": true
+   },
+   {
+    "idx": 5,
+    "oldPose": false,
+    "pose": [
+     2
+    ],
+    "stable": true,
+    "will": 88.74725,
+    "passes": 35,
+    "swap": 152.9371,
+    "appMatch": true
+   }
+  ],
+  "inputs": [
+   {
+    "planned": 0.0,
+    "sent": 2.3835,
+    "arrival": 2.453,
+    "begin": 3.36487,
+    "end": 8.73271
+   },
+   {
+    "planned": 36.33329,
+    "sent": 36.49083,
+    "arrival": 37.59129,
+    "begin": 37.59129,
+    "end": 39.10296
+   }
+  ]
+ }
+}

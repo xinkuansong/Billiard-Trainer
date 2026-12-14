@@ -1,0 +1,93 @@
+{
+  "source_head": "c9a35029451b7648a63532272dfed29173fceeea",
+  "main_repository_read_only_inputs": [
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/CuePhys/Resources/ClothSpecularLTC-v1.bin",
+      "size_bytes": 98304,
+      "sha256": "5a94fd48682bdace13bd58911d843444c4ec1e03771ea959431b1e826eb0b463",
+      "read_only": true
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/CuePhys/Resources/StaticClothIrradiance-v1.bin",
+      "size_bytes": 1048576,
+      "sha256": "bc7509c3ebe99b0f823fd9722264f67503e006f976abc32ac54fdf050ad0b096",
+      "read_only": true
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/CuePhys/Resources/ModelTrial20261010_TaiQiuZhuo.usdz",
+      "size_bytes": 119558458,
+      "sha256": "73e43df002f07637656b767fdc105033d10f0d764f6d91aa7a5276cf1c885fb6",
+      "read_only": true
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/CuePhys/Resources/MobileRailDirectVisibility-v1.bin",
+      "size_bytes": 2097152,
+      "sha256": "38d7ee09f09888a38198c0e3e18e83331124cda76100987ff225c06c1c925375",
+      "read_only": true
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/ipad-performance-20261208/wired-diagnostic/RESULTS.json",
+      "size_bytes": 12441,
+      "sha256": "a6997049d1df6322f2a2894a988ff370eb7be432f45bc83bc519bcde72b702c2",
+      "read_only": true
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/tasks/render-static-cloth-20261126/PHONE.md",
+      "size_bytes": 5986,
+      "sha256": "b007ed7231e90b2f9557582f9f8c247a616ea150d5c5583a8b01f07fe7bf68fd",
+      "read_only": true
+    }
+  ],
+  "supporting_source_files": [
+    {
+      "path": "CuePhys/Core/Components/BTAimCloseupHUD.swift",
+      "sha256": "6d28ef696a512469d8e9b1fb20c87493cb26861d89822c4dfb3baf73583be219"
+    },
+    {
+      "path": "CuePhys/Core/Components/BTTableFigure.swift",
+      "sha256": "57ad1369cbb64793fd34dd0b62072949b53effac9c4e91e7062539d2b1088751"
+    },
+    {
+      "path": "CuePhysTests/Daily3DClothPerformanceTests.swift",
+      "sha256": "06f0ba12c7b81a777debcecd628aa7f6a824cb9993e239e4fa4e8b25431296ef"
+    },
+    {
+      "path": "CuePhysTests/Daily3DRenderDiagnosticsTests.swift",
+      "sha256": "71aa2e643bf9dc317434d9d021b2d906c087b1199cdbc22b5a35b88d48898849"
+    },
+    {
+      "path": "CuePhysTests/RenderQualityV62Tests.swift",
+      "sha256": "ea0c1f893521bdd7e3044668a9835c3e7582df7dff9e3e77b0d28e029c75d9c4"
+    },
+    {
+      "path": "CuePhysTests/ClothSupportPerformanceResearchTests.swift",
+      "sha256": "2a71327f0b51da328c590c98184c6920dd98e316a7e77bede6b67fb3debbb39f"
+    },
+    {
+      "path": "CuePhysTests/ModelAssetPerformanceTests.swift",
+      "sha256": "ffeb464f080b9f2329b825fc5b6fd849aa282f2bb5488b7e68d6b78cc0495654"
+    },
+    {
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "sha256": "048d9ba535919973058616a10516b152061b53c9226f89ca0ebe7a373db50f01"
+    },
+    {
+      "path": "CuePhysUITests/RenderQualityV62UITests.swift",
+      "sha256": "a97484f32e6dd4ab1a070dda284044cba02b72efef036655c5e691fc04fbc0ec"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+      "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67"
+    },
+    {
+      "path": "CuePhys/Core/Scene/CameraRig.swift",
+      "sha256": "6a58239bc1eb291bfbda426dad89fc3759638271ca1804e589708af1d0b7fa9d"
+    }
+  ],
+  "coverage_summary": {
+    "files": 49,
+    "reviewed_static": 49,
+    "runtime_validated": 0,
+    "scope": "Performance execution/resource paths; not every numerical/visual correctness invariant"
+  }
+}

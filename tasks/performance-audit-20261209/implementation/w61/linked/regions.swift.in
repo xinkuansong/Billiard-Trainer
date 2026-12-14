@@ -1,0 +1,35 @@
+// Classification only. Sum every tile from the strict comparison, including the live readout.
+let root=CommandLine.arguments[1]
+let summary=try! JSONSerialization.jsonObject(with:Data(contentsOf:URL(fileURLWithPath:CommandLine.arguments[2]))) as! [String:Any]
+let differences=summary["pixels"] as! [String:[String:Any]]
+var table=[String:Any]()
+for name in differences.keys.sorted() {
+    let a=Pixels(path:"\(root)/native/result/\(name).png")
+    let b=Pixels(path:"\(root)/linked/result/\(name).png")
+    let tiles=differences[name]!["tiles128"] as! [String:Int]
+    var outside=[[Int]](),fps=0,peak=0,fpsPeak=0,minX=a.w,minY=a.h,maxX=0,maxY=0
+    for (tile,count) in tiles {
+        let parts=tile.split(separator:",").map { Int($0)! }
+        var actual=0
+        for y in (128*parts[1])..<min(a.h,128*(parts[1]+1)) {
+            for x in (128*parts[0])..<min(a.w,128*(parts[0]+1)) {
+                let i=4*(y*a.w+x)
+                let delta=(0..<4).map {Int(b.rgba[i+$0])-Int(a.rgba[i+$0])}
+                let dist=delta.map { abs($0) }.max()!
+                if dist==0 {continue}
+                actual+=1
+                if (2176..<2264).contains(x) && (84..<132).contains(y) {
+                    fps+=1;fpsPeak=max(fpsPeak,dist)
+                    minX=min(minX,x);maxX=max(maxX,x);minY=min(minY,y);maxY=max(maxY,y)
+                } else {
+                    outside.append([x,y]+delta);peak=max(peak,dist)
+                }
+            }
+        }
+        precondition(actual==count)
+    }
+    precondition(fps+outside.count==differences[name]!["changed"] as! Int)
+    let rect = fps>0 ? [minX,minY,maxX,maxY] : []
+    table[name]=["readoutCount":fps,"readoutPeak":fpsPeak,"readoutRect":rect,"otherCount":outside.count,"otherPeak":peak,"otherPoints":outside] as [String:Any]
+}
+print(String(data:try JSONSerialization.data(withJSONObject:table,options:[.prettyPrinted,.sortedKeys]),encoding:.utf8)!)

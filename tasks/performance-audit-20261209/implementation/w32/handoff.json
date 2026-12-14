@@ -1,0 +1,44 @@
+[
+  {
+    "pid": 1104,
+    "count": 124,
+    "missingOrZero": 0,
+    "nonIncreasing": 0,
+    "unknownVsOriginalFullWindow": 0,
+    "busyInsideGet": 19,
+    "busyWhileTwoGPUSlotsOutstanding": 2,
+    "gpuDrawCompleteBeforeAcquire": 16,
+    "gpuDrawOverRefresh": 22,
+    "encodeToGPUMeanMs": 0.26975973991460295,
+    "encodeToAcquireBeginMeanMs": 0.002327621234965796,
+    "readbackPresentedTime": 30608.36723875001
+  },
+  {
+    "pid": 1112,
+    "count": 134,
+    "missingOrZero": 0,
+    "nonIncreasing": 0,
+    "unknownVsOriginalFullWindow": 0,
+    "busyInsideGet": 8,
+    "busyWhileTwoGPUSlotsOutstanding": 0,
+    "gpuDrawCompleteBeforeAcquire": 112,
+    "gpuDrawOverRefresh": 9,
+    "encodeToGPUMeanMs": 0.1922095722345976,
+    "encodeToAcquireBeginMeanMs": 0.002727612076368906,
+    "readbackPresentedTime": 30897.06124141667
+  },
+  {
+    "pid": 1118,
+    "count": 100,
+    "missingOrZero": 0,
+    "nonIncreasing": 0,
+    "unknownVsOriginalFullWindow": 0,
+    "busyInsideGet": 40,
+    "busyWhileTwoGPUSlotsOutstanding": 41,
+    "gpuDrawCompleteBeforeAcquire": 46,
+    "gpuDrawOverRefresh": 83,
+    "encodeToGPUMeanMs": 9.414349995131488,
+    "encodeToAcquireBeginMeanMs": 9.165919166734966,
+    "readbackPresentedTime": 31191.038208000005
+  }
+]

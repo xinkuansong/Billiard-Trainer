@@ -1,0 +1,1363 @@
+{
+ "role": "control",
+ "pid": 1835,
+ "motion": "657a844ef762019697839e5c5180d42b3c0579013db820089a633a03e74b1afc",
+ "byThirdPage": {
+  "count": 18,
+  "sent": 18,
+  "different": 12,
+  "wallMs": 0.427794,
+  "maxWall": 0.063292
+ },
+ "early": {
+  "count": 20,
+  "sent": 20,
+  "different": 14,
+  "wallMs": 0.455836,
+  "maxWall": 0.063292
+ },
+ "full": {
+  "count": 315,
+  "sent": 315,
+  "different": 158,
+  "wallMs": 2.461757,
+  "maxWall": 0.063292
+ },
+ "byBucket": {
+  "other groups": {
+   "commands": 60,
+   "body": 85,
+   "snapshots": 193,
+   "notified": 193,
+   "asleep": 51,
+   "queue": 295.459176
+  },
+  "mixed snapshot and other groups": {
+   "commands": 19,
+   "body": 38,
+   "snapshots": 120,
+   "notified": 120,
+   "asleep": 16,
+   "queue": 47.100043
+  }
+ },
+ "allRoots": {
+  "commands": 79,
+  "body": 123,
+  "snapshots": 313,
+  "notified": 313,
+  "asleep": 67,
+  "queue": 342.559219
+ },
+ "otherPages": 0,
+ "roots": [
+  {
+   "start": 25.195647,
+   "end": 25.35298,
+   "queue": 0,
+   "pages": 1,
+   "pageTimes": [
+    7.649583
+   ],
+   "only": 0,
+   "writes": 8,
+   "notified": 8,
+   "aim": 1,
+   "busy": 1,
+   "total": 13,
+   "kind": "other groups"
+  },
+  {
+   "start": 37.970229,
+   "end": 38.134729,
+   "queue": 0,
+   "pages": 1,
+   "pageTimes": [
+    28.939542
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 2,
+   "total": 10,
+   "kind": "other groups"
+  },
+  {
+   "start": 48.193146,
+   "end": 88.103604,
+   "queue": 39.337043,
+   "pages": 1,
+   "pageTimes": [
+    40.380042
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 1,
+   "total": 9,
+   "kind": "other groups"
+  },
+  {
+   "start": 109.344022,
+   "end": 109.426605,
+   "queue": 0,
+   "pages": 2,
+   "pageTimes": [
+    90.393292,
+    98.217458
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 2,
+   "total": 12,
+   "kind": "other groups"
+  },
+  {
+   "start": 118.181812,
+   "end": 118.642937,
+   "queue": 0.334751,
+   "pages": 1,
+   "pageTimes": [
+    111.742292
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 1,
+   "total": 9,
+   "kind": "other groups"
+  },
+  {
+   "start": 138.857396,
+   "end": 138.935312,
+   "queue": 0,
+   "pages": 2,
+   "pageTimes": [
+    121.429583,
+    128.805333
+   ],
+   "only": 1,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 1,
+   "total": 11,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 151.311063,
+   "end": 152.22248,
+   "queue": 0.784166,
+   "pages": 2,
+   "pageTimes": [
+    139.4935,
+    144.953375
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 2,
+   "total": 10,
+   "kind": "other groups"
+  },
+  {
+   "start": 163.374187,
+   "end": 171.352479,
+   "queue": 7.789792,
+   "pages": 1,
+   "pageTimes": [
+    154.63875
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 1,
+   "total": 9,
+   "kind": "other groups"
+  },
+  {
+   "start": 185.289562,
+   "end": 185.358521,
+   "queue": 0,
+   "pages": 2,
+   "pageTimes": [
+    172.971542,
+    179.32625
+   ],
+   "only": 1,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 1,
+   "total": 11,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 198.172813,
+   "end": 203.943188,
+   "queue": 5.541918,
+   "pages": 2,
+   "pageTimes": [
+    185.797208,
+    191.462208
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 2,
+   "total": 10,
+   "kind": "other groups"
+  },
+  {
+   "start": 216.890312,
+   "end": 220.626521,
+   "queue": 3.482962,
+   "pages": 2,
+   "pageTimes": [
+    205.53025,
+    211.34425
+   ],
+   "only": 1,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 1,
+   "total": 11,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 230.051146,
+   "end": 236.004687,
+   "queue": 5.739794,
+   "pages": 1,
+   "pageTimes": [
+    222.43875
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 1,
+   "total": 9,
+   "kind": "other groups"
+  },
+  {
+   "start": 248.403229,
+   "end": 252.071146,
+   "queue": 3.48875,
+   "pages": 2,
+   "pageTimes": [
+    236.666625,
+    242.532083
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 2,
+   "total": 10,
+   "kind": "other groups"
+  },
+  {
+   "start": 266.139188,
+   "end": 270.210522,
+   "queue": 1.701042,
+   "pages": 2,
+   "pageTimes": [
+    253.606583,
+    259.937042
+   ],
+   "only": 1,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 1,
+   "total": 11,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 278.273646,
+   "end": 286.514437,
+   "queue": 7.998418,
+   "pages": 1,
+   "pageTimes": [
+    271.995542
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 1,
+   "total": 9,
+   "kind": "other groups"
+  },
+  {
+   "start": 301.271271,
+   "end": 302.216937,
+   "queue": 0.792251,
+   "pages": 2,
+   "pageTimes": [
+    287.51925,
+    294.863833
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 2,
+   "total": 10,
+   "kind": "other groups"
+  },
+  {
+   "start": 315.800563,
+   "end": 319.452522,
+   "queue": 3.495041,
+   "pages": 2,
+   "pageTimes": [
+    303.83975,
+    309.570458
+   ],
+   "only": 1,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 1,
+   "total": 11,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 328.136979,
+   "end": 336.439646,
+   "queue": 7.993209,
+   "pages": 1,
+   "pageTimes": [
+    321.294375
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 1,
+   "total": 9,
+   "kind": "other groups"
+  },
+  {
+   "start": 349.481687,
+   "end": 353.230021,
+   "queue": 1.691875,
+   "pages": 2,
+   "pageTimes": [
+    337.404625,
+    343.617625
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 2,
+   "total": 10,
+   "kind": "other groups"
+  },
+  {
+   "start": 367.302062,
+   "end": 369.156146,
+   "queue": 1.691419,
+   "pages": 2,
+   "pageTimes": [
+    354.855125,
+    361.38975
+   ],
+   "only": 1,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 1,
+   "total": 11,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 376.903229,
+   "end": 387.367104,
+   "queue": 7.988709,
+   "pages": 1,
+   "pageTimes": [
+    371.010208
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 1,
+   "total": 9,
+   "kind": "other groups"
+  },
+  {
+   "start": 400.784021,
+   "end": 402.594812,
+   "queue": 1.682877,
+   "pages": 2,
+   "pageTimes": [
+    388.384625,
+    395.024917
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 2,
+   "total": 10,
+   "kind": "other groups"
+  },
+  {
+   "start": 410.354687,
+   "end": 418.506562,
+   "queue": 8.002289,
+   "pages": 1,
+   "pageTimes": [
+    404.036333
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 1,
+   "total": 9,
+   "kind": "other groups"
+  },
+  {
+   "start": 432.936271,
+   "end": 436.688479,
+   "queue": 3.507166,
+   "pages": 2,
+   "pageTimes": [
+    420.336958,
+    426.753583
+   ],
+   "only": 1,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 1,
+   "total": 11,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 448.77098,
+   "end": 452.407105,
+   "queue": 3.491416,
+   "pages": 2,
+   "pageTimes": [
+    437.422833,
+    442.8145
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 2,
+   "total": 10,
+   "kind": "other groups"
+  },
+  {
+   "start": 466.294187,
+   "end": 470.049521,
+   "queue": 3.49996,
+   "pages": 2,
+   "pageTimes": [
+    453.862833,
+    460.077375
+   ],
+   "only": 1,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 1,
+   "total": 11,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 477.944188,
+   "end": 486.20073,
+   "queue": 7.993498,
+   "pages": 1,
+   "pageTimes": [
+    471.794333
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 1,
+   "total": 9,
+   "kind": "other groups"
+  },
+  {
+   "start": 499.549563,
+   "end": 503.211022,
+   "queue": 3.493456,
+   "pages": 2,
+   "pageTimes": [
+    486.973958,
+    493.299333
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 2,
+   "total": 10,
+   "kind": "other groups"
+  },
+  {
+   "start": 515.922229,
+   "end": 519.646979,
+   "queue": 3.490375,
+   "pages": 2,
+   "pageTimes": [
+    504.42175,
+    510.055
+   ],
+   "only": 1,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 1,
+   "total": 11,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 528.717812,
+   "end": 537.096354,
+   "queue": 7.98821,
+   "pages": 1,
+   "pageTimes": [
+    521.483583
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 1,
+   "total": 9,
+   "kind": "other groups"
+  },
+  {
+   "start": 549.758397,
+   "end": 553.45148,
+   "queue": 1.689333,
+   "pages": 2,
+   "pageTimes": [
+    537.882458,
+    543.807542
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 2,
+   "total": 10,
+   "kind": "other groups"
+  },
+  {
+   "start": 567.902187,
+   "end": 568.885521,
+   "queue": 0.78246,
+   "pages": 2,
+   "pageTimes": [
+    554.734,
+    561.78125
+   ],
+   "only": 1,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 1,
+   "total": 11,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 577.083522,
+   "end": 585.271563,
+   "queue": 7.983667,
+   "pages": 1,
+   "pageTimes": [
+    570.702375
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 1,
+   "total": 9,
+   "kind": "other groups"
+  },
+  {
+   "start": 602.043646,
+   "end": 602.211812,
+   "queue": 0,
+   "pages": 2,
+   "pageTimes": [
+    585.904792,
+    595.462667
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 2,
+   "total": 10,
+   "kind": "other groups"
+  },
+  {
+   "start": 616.742147,
+   "end": 618.679272,
+   "queue": 1.682915,
+   "pages": 2,
+   "pageTimes": [
+    604.293833,
+    610.242958
+   ],
+   "only": 1,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 1,
+   "total": 11,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 629.282979,
+   "end": 635.235979,
+   "queue": 5.73854,
+   "pages": 1,
+   "pageTimes": [
+    621.075083
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 1,
+   "total": 9,
+   "kind": "other groups"
+  },
+  {
+   "start": 649.96023,
+   "end": 651.804105,
+   "queue": 1.694836,
+   "pages": 2,
+   "pageTimes": [
+    636.886542,
+    643.4795
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 2,
+   "total": 10,
+   "kind": "other groups"
+  },
+  {
+   "start": 662.723522,
+   "end": 668.757688,
+   "queue": 3.48746,
+   "pages": 1,
+   "pageTimes": [
+    653.98025
+   ],
+   "only": 0,
+   "writes": 5,
+   "notified": 5,
+   "aim": 1,
+   "busy": 1,
+   "total": 9,
+   "kind": "other groups"
+  },
+  {
+   "start": 684.583897,
+   "end": 685.142688,
+   "queue": 0.335749,
+   "pages": 2,
+   "pageTimes": [
+    671.553417,
+    678.276458
+   ],
+   "only": 1,
+   "writes": 10,
+   "notified": 10,
+   "aim": 1,
+   "busy": 1,
+   "total": 14,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 705.33248,
+   "end": 705.410938,
+   "queue": 0,
+   "pages": 2,
+   "pageTimes": [
+    686.739667,
+    694.706417
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 2,
+   "total": 12,
+   "kind": "other groups"
+  },
+  {
+   "start": 718.683562,
+   "end": 718.788437,
+   "queue": 0,
+   "pages": 2,
+   "pageTimes": [
+    706.553292,
+    712.785208
+   ],
+   "only": 1,
+   "writes": 10,
+   "notified": 10,
+   "aim": 1,
+   "busy": 1,
+   "total": 14,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 726.908354,
+   "end": 735.224854,
+   "queue": 7.092291,
+   "pages": 1,
+   "pageTimes": [
+    720.595833
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 1,
+   "total": 11,
+   "kind": "other groups"
+  },
+  {
+   "start": 748.404229,
+   "end": 752.040229,
+   "queue": 3.49525,
+   "pages": 2,
+   "pageTimes": [
+    735.793708,
+    742.37725
+   ],
+   "only": 0,
+   "writes": 7,
+   "notified": 7,
+   "aim": 1,
+   "busy": 2,
+   "total": 12,
+   "kind": "other groups"
+  },
+  {
+   "start": 766.126688,
+   "end": 769.783647,
+   "queue": 3.500669,
+   "pages": 2,
+   "pageTimes": [
+    753.304708,
+    759.807833
+   ],
+   "only": 1,
+   "writes": 3,
+   "notified": 3,
+   "aim": 1,
+   "busy": 1,
+   "total": 7,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 777.603021,
+   "end": 786.364354,
+   "queue": 7.99475,
+   "pages": 1,
+   "pageTimes": [
+    771.578833
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 800.468397,
+   "end": 802.258272,
+   "queue": 1.686622,
+   "pages": 2,
+   "pageTimes": [
+    787.571958,
+    794.391625
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 810.781771,
+   "end": 819.035146,
+   "queue": 7.989037,
+   "pages": 1,
+   "pageTimes": [
+    804.5765
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 827.815646,
+   "end": 836.091604,
+   "queue": 7.9945,
+   "pages": 1,
+   "pageTimes": [
+    821.130792
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 849.285313,
+   "end": 852.92498,
+   "queue": 3.495458,
+   "pages": 2,
+   "pageTimes": [
+    837.485958,
+    843.421542
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 863.023896,
+   "end": 868.946896,
+   "queue": 5.742876,
+   "pages": 1,
+   "pageTimes": [
+    855.656375
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 877.121979,
+   "end": 885.259354,
+   "queue": 7.89842,
+   "pages": 1,
+   "pageTimes": [
+    870.683833
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 899.247812,
+   "end": 902.958979,
+   "queue": 3.496376,
+   "pages": 2,
+   "pageTimes": [
+    885.945625,
+    892.777333
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 911.928396,
+   "end": 920.265812,
+   "queue": 7.999415,
+   "pages": 1,
+   "pageTimes": [
+    905.624375
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 928.731771,
+   "end": 937.171979,
+   "queue": 7.996671,
+   "pages": 1,
+   "pageTimes": [
+    921.893917
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 949.343271,
+   "end": 953.026646,
+   "queue": 3.487374,
+   "pages": 2,
+   "pageTimes": [
+    937.908333,
+    943.536292
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 966.506271,
+   "end": 970.339021,
+   "queue": 3.491039,
+   "pages": 2,
+   "pageTimes": [
+    954.130292,
+    960.370792
+   ],
+   "only": 1,
+   "writes": 4,
+   "notified": 4,
+   "aim": 1,
+   "busy": 1,
+   "total": 8,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 978.043896,
+   "end": 986.331562,
+   "queue": 7.994917,
+   "pages": 1,
+   "pageTimes": [
+    971.925375
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 2,
+   "aim": 1,
+   "busy": 1,
+   "total": 6,
+   "kind": "other groups"
+  },
+  {
+   "start": 999.932229,
+   "end": 1001.763646,
+   "queue": 1.696085,
+   "pages": 2,
+   "pageTimes": [
+    987.47075,
+    993.686083
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 2,
+   "aim": 1,
+   "busy": 2,
+   "total": 7,
+   "kind": "other groups"
+  },
+  {
+   "start": 1014.510855,
+   "end": 1020.437522,
+   "queue": 5.593791,
+   "pages": 2,
+   "pageTimes": [
+    1003.335792,
+    1008.783
+   ],
+   "only": 1,
+   "writes": 4,
+   "notified": 4,
+   "aim": 1,
+   "busy": 1,
+   "total": 8,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 1043.22723,
+   "end": 1043.321897,
+   "queue": 0,
+   "pages": 1,
+   "pageTimes": [
+    1031.289167
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 2,
+   "aim": 1,
+   "busy": 2,
+   "total": 7,
+   "kind": "other groups"
+  },
+  {
+   "start": 1052.195521,
+   "end": 1052.275979,
+   "queue": 0,
+   "pages": 1,
+   "pageTimes": [
+    1045.7395
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1062.03498,
+   "end": 1070.396688,
+   "queue": 7.979292,
+   "pages": 1,
+   "pageTimes": [
+    1054.017292
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1079.556896,
+   "end": 1085.513937,
+   "queue": 5.738876,
+   "pages": 1,
+   "pageTimes": [
+    1072.457042
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 1,
+   "total": 4,
+   "kind": "other groups"
+  },
+  {
+   "start": 1101.227354,
+   "end": 1102.333896,
+   "queue": 0.785791,
+   "pages": 2,
+   "pageTimes": [
+    1087.215917,
+    1094.587125
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 1,
+   "busy": 2,
+   "total": 5,
+   "kind": "other groups"
+  },
+  {
+   "start": 1115.598855,
+   "end": 1119.218063,
+   "queue": 3.488916,
+   "pages": 2,
+   "pageTimes": [
+    1103.723083,
+    1109.387625
+   ],
+   "only": 1,
+   "writes": 4,
+   "notified": 4,
+   "aim": 1,
+   "busy": 1,
+   "total": 8,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 1129.070647,
+   "end": 1137.092897,
+   "queue": 7.843961,
+   "pages": 1,
+   "pageTimes": [
+    1121.298208
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 2,
+   "aim": 1,
+   "busy": 1,
+   "total": 6,
+   "kind": "other groups"
+  },
+  {
+   "start": 1150.09373,
+   "end": 1151.906522,
+   "queue": 1.68896,
+   "pages": 2,
+   "pageTimes": [
+    1138.156375,
+    1143.814083
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 2,
+   "aim": 1,
+   "busy": 2,
+   "total": 7,
+   "kind": "other groups"
+  },
+  {
+   "start": 1166.861937,
+   "end": 1168.714729,
+   "queue": 1.686998,
+   "pages": 2,
+   "pageTimes": [
+    1153.620833,
+    1160.708083
+   ],
+   "only": 1,
+   "writes": 4,
+   "notified": 4,
+   "aim": 1,
+   "busy": 1,
+   "total": 8,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 1177.942479,
+   "end": 1185.954062,
+   "queue": 7.847251,
+   "pages": 1,
+   "pageTimes": [
+    1171.583833
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 2,
+   "aim": 1,
+   "busy": 1,
+   "total": 6,
+   "kind": "other groups"
+  },
+  {
+   "start": 1201.299146,
+   "end": 1202.032812,
+   "queue": 0.329625,
+   "pages": 2,
+   "pageTimes": [
+    1187.172417,
+    1195.067125
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 2,
+   "aim": 1,
+   "busy": 2,
+   "total": 7,
+   "kind": "other groups"
+  },
+  {
+   "start": 1214.419105,
+   "end": 1220.276772,
+   "queue": 5.669541,
+   "pages": 2,
+   "pageTimes": [
+    1203.106292,
+    1208.507542
+   ],
+   "only": 1,
+   "writes": 4,
+   "notified": 4,
+   "aim": 1,
+   "busy": 1,
+   "total": 8,
+   "kind": "mixed snapshot and other groups"
+  },
+  {
+   "start": 1229.131479,
+   "end": 1235.100771,
+   "queue": 5.739414,
+   "pages": 1,
+   "pageTimes": [
+    1221.888667
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 2,
+   "aim": 1,
+   "busy": 1,
+   "total": 6,
+   "kind": "other groups"
+  },
+  {
+   "start": 1248.914187,
+   "end": 1252.589437,
+   "queue": 3.487083,
+   "pages": 2,
+   "pageTimes": [
+    1235.738042,
+    1243.001542
+   ],
+   "only": 0,
+   "writes": 4,
+   "notified": 4,
+   "aim": 1,
+   "busy": 2,
+   "total": 17,
+   "kind": "other groups"
+  },
+  {
+   "start": 1261.067354,
+   "end": 1269.359646,
+   "queue": 7.989043,
+   "pages": 1,
+   "pageTimes": [
+    1254.378875
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 2,
+   "aim": 1,
+   "busy": 1,
+   "total": 6,
+   "kind": "other groups"
+  },
+  {
+   "start": 1277.285729,
+   "end": 1285.450812,
+   "queue": 7.998543,
+   "pages": 1,
+   "pageTimes": [
+    1271.155208
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 2,
+   "aim": 1,
+   "busy": 1,
+   "total": 6,
+   "kind": "other groups"
+  },
+  {
+   "start": 1305.537062,
+   "end": 1305.611854,
+   "queue": 0,
+   "pages": 3,
+   "pageTimes": [
+    1286.219333,
+    1291.5935,
+    1297.088417
+   ],
+   "only": 0,
+   "writes": 4,
+   "notified": 4,
+   "aim": 1,
+   "busy": 2,
+   "total": 17,
+   "kind": "other groups"
+  },
+  {
+   "start": 1313.089272,
+   "end": 1318.99098,
+   "queue": 5.751204,
+   "pages": 1,
+   "pageTimes": [
+    1306.89125
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 2,
+   "aim": 1,
+   "busy": 1,
+   "total": 6,
+   "kind": "other groups"
+  },
+  {
+   "start": 1338.816396,
+   "end": 1338.876354,
+   "queue": 0,
+   "pages": 1,
+   "pageTimes": [
+    1329.77125
+   ],
+   "only": 0,
+   "writes": 0,
+   "notified": 0,
+   "aim": 0,
+   "busy": 1,
+   "total": 1,
+   "kind": "other groups"
+  },
+  {
+   "start": 1348.894437,
+   "end": 1352.734729,
+   "queue": 3.493833,
+   "pages": 1,
+   "pageTimes": [
+    1340.194917
+   ],
+   "only": 0,
+   "writes": 2,
+   "notified": 2,
+   "aim": 0,
+   "busy": 0,
+   "total": 10,
+   "kind": "other groups"
+  }
+ ]
+}

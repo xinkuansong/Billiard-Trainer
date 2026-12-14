@@ -1,0 +1,228 @@
+{
+ "third": {
+  "materials": {
+   "oldGate": {
+    "False": 103
+   },
+   "alpha": {
+    "1": 102,
+    "0.8500000238418579": 1
+   },
+   "alphaDefault": {
+    "False": 103
+   },
+   "customProgram": {
+    "False": 103
+   },
+   "depth": {
+    "[True, True]": 95,
+    "[True, False]": 8
+   },
+   "blend": {
+    "0": 103
+   },
+   "opaque": {
+    "True": 94,
+    "False": 9
+   },
+   "wood": {
+    "False": 99,
+    "True": 4
+   },
+   "ball": {
+    "True": 16,
+    "False": 87
+   },
+   "cue": {
+    "False": 99,
+    "True": 4
+   }
+  },
+  "selectedX": {
+   "BlackWood": 1,
+   "Wood": 1,
+   "MG_Gold": 2
+  },
+  "changedAgt1": [
+   1016,
+   1051
+  ],
+  "all": {
+   "plane": 1878782,
+   "L": 1839047,
+   "V": 39610,
+   "both": 3,
+   "xorP": 300,
+   "D": 1835174,
+   "DandV": 2,
+   "DandL": 1835174,
+   "Donly": 0,
+   "Lmiss": 3873,
+   "L64marked": 72029,
+   "L8marked": 1763145,
+   "VofP": 0.021057791696961117,
+   "VofMiss": 0.9071959273527793
+  },
+  "stable": {
+   "plane": 1874914,
+   "L": 1836386,
+   "V": 38528,
+   "both": 0,
+   "xorP": 0,
+   "D": 1835124,
+   "DandV": 0,
+   "DandL": 1835124,
+   "Donly": 0,
+   "Lmiss": 1262,
+   "L64marked": 72005,
+   "L8marked": 1763119,
+   "VofP": 0.020549209190394865,
+   "VofMiss": 0.9682834883136466
+  },
+  "blocks": {
+   "4": {
+    "total": 118003,
+    "mixed": 422,
+    "onlyL": 115244,
+    "onlyV": 2337
+   },
+   "8": {
+    "total": 29702,
+    "mixed": 252,
+    "onlyL": 28905,
+    "onlyV": 545
+   },
+   "16": {
+    "total": 7598,
+    "mixed": 137,
+    "onlyL": 7343,
+    "onlyV": 118
+   },
+   "32": {
+    "total": 1977,
+    "mixed": 70,
+    "onlyL": 1889,
+    "onlyV": 18
+   },
+   "64": {
+    "total": 511,
+    "mixed": 34,
+    "onlyL": 476,
+    "onlyV": 1
+   }
+  }
+ },
+ "first": {
+  "materials": {
+   "oldGate": {
+    "False": 103
+   },
+   "alpha": {
+    "1": 102,
+    "0.8500000238418579": 1
+   },
+   "alphaDefault": {
+    "False": 103
+   },
+   "customProgram": {
+    "False": 103
+   },
+   "depth": {
+    "[True, True]": 95,
+    "[True, False]": 8
+   },
+   "blend": {
+    "0": 103
+   },
+   "opaque": {
+    "True": 94,
+    "False": 9
+   },
+   "wood": {
+    "False": 99,
+    "True": 4
+   },
+   "ball": {
+    "True": 16,
+    "False": 87
+   },
+   "cue": {
+    "False": 99,
+    "True": 4
+   }
+  },
+  "selectedX": {
+   "BlackWood": 1,
+   "Wood": 1,
+   "MG_Gold": 2
+  },
+  "changedAgt1": [
+   1765,
+   1868
+  ],
+  "all": {
+   "plane": 822856,
+   "L": 804101,
+   "V": 18527,
+   "both": 1,
+   "xorP": 777,
+   "D": 802158,
+   "DandV": 1,
+   "DandL": 802158,
+   "Donly": 0,
+   "Lmiss": 1943,
+   "L64marked": 31040,
+   "L8marked": 771118,
+   "VofP": 0.02243041309779597,
+   "VofMiss": 0.8916803555899121
+  },
+  "stable": {
+   "plane": 821416,
+   "L": 803641,
+   "V": 17775,
+   "both": 0,
+   "xorP": 0,
+   "D": 802053,
+   "DandV": 0,
+   "DandL": 802053,
+   "Donly": 0,
+   "Lmiss": 1588,
+   "L64marked": 31025,
+   "L8marked": 771028,
+   "VofP": 0.021639461612629897,
+   "VofMiss": 0.9179879150958012
+  },
+  "blocks": {
+   "4": {
+    "total": 52057,
+    "mixed": 396,
+    "onlyL": 50636,
+    "onlyV": 1025
+   },
+   "8": {
+    "total": 13236,
+    "mixed": 237,
+    "onlyL": 12779,
+    "onlyV": 220
+   },
+   "16": {
+    "total": 3411,
+    "mixed": 129,
+    "onlyL": 3245,
+    "onlyV": 37
+   },
+   "32": {
+    "total": 901,
+    "mixed": 60,
+    "onlyL": 837,
+    "onlyV": 4
+   },
+   "64": {
+    "total": 245,
+    "mixed": 34,
+    "onlyL": 210,
+    "onlyV": 1
+   }
+  }
+ }
+}

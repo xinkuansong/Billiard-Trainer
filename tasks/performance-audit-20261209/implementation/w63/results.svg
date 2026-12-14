@@ -1,0 +1,122 @@
+<svg width="1200" height="920" viewBox="0 0 1200 920" xmlns="http://www.w3.org/2000/svg">
+<rect width="1200" height="920" fill="#f4f8fa"/>
+<g font-family="PingFang SC, Helvetica Neue, sans-serif">
+<text x="48" y="58" font-size="34" fill="#142d40" text-anchor="start" font-weight="650">每日清台 3D   /   A16 iPad 持续负载</text>
+<text x="1152" y="53" font-size="19" fill="#526878" text-anchor="end" font-weight="400">2026.12.14     W62-A</text>
+<text x="48" y="96" font-size="21" fill="#526878" text-anchor="start" font-weight="400">真实上屏回执  ·  60 Hz 目标  ·  2360 × 1640  ·  HDR  ·  4× MSAA  ·  无线采样</text>
+<rect x="46" y="124" width="1108" height="304" rx="16" fill="white" stroke="#d8e3e6"/>
+<text x="78" y="170" font-size="25" fill="#142d40" text-anchor="start" font-weight="600">持续拖瞄  ·  前 8 个完整分钟</text>
+<circle cx="595" cy="162" r="5" fill="#007967"/>
+<text x="609" y="168" font-size="18" fill="#007967" text-anchor="start" font-weight="400">球桌上屏帧 / 秒</text>
+<circle cx="855" cy="162" r="5" fill="#2158a6"/>
+<text x="869" y="168" font-size="18" fill="#2158a6" text-anchor="start" font-weight="400">相机姿态变化次数 / 秒</text>
+<path d="M 119 367.0 L 1103 367.0" stroke="#d8e3e6" stroke-width="1"/>
+<text x="101" y="373.0" font-size="17" fill="#526878" text-anchor="end" font-weight="400">0</text>
+<path d="M 119 316.0 L 1103 316.0" stroke="#d8e3e6" stroke-width="1"/>
+<text x="101" y="322.0" font-size="17" fill="#526878" text-anchor="end" font-weight="400">20</text>
+<path d="M 119 265.0 L 1103 265.0" stroke="#d8e3e6" stroke-width="1"/>
+<text x="101" y="271.0" font-size="17" fill="#526878" text-anchor="end" font-weight="400">40</text>
+<path d="M 119 214.0 L 1103 214.0" stroke="#d8e3e6" stroke-width="1"/>
+<text x="101" y="220.0" font-size="17" fill="#526878" text-anchor="end" font-weight="400">60</text>
+<circle cx="165" cy="214.3825" r="5" fill="#007967"/>
+<text x="165" y="202.3825" font-size="17" fill="#007967" text-anchor="middle" font-weight="600">59.9</text>
+<path d="M 165 214.3825 L 291 214.042585" stroke="#007967" stroke-width="3"/>
+<circle cx="291" cy="214.042585" r="5" fill="#007967"/>
+<text x="291" y="202.042585" font-size="17" fill="#007967" text-anchor="middle" font-weight="600">60.0</text>
+<path d="M 291 214.042585 L 417 214.084915" stroke="#007967" stroke-width="3"/>
+<circle cx="417" cy="214.084915" r="5" fill="#007967"/>
+<text x="417" y="202.084915" font-size="17" fill="#007967" text-anchor="middle" font-weight="600">60.0</text>
+<path d="M 417 214.084915 L 543 214.042585" stroke="#007967" stroke-width="3"/>
+<circle cx="543" cy="214.042585" r="5" fill="#007967"/>
+<text x="543" y="202.042585" font-size="17" fill="#007967" text-anchor="middle" font-weight="600">60.0</text>
+<path d="M 543 214.042585 L 669 214.042585" stroke="#007967" stroke-width="3"/>
+<circle cx="669" cy="214.042585" r="5" fill="#007967"/>
+<text x="669" y="202.042585" font-size="17" fill="#007967" text-anchor="middle" font-weight="600">60.0</text>
+<path d="M 669 214.042585 L 795 214.084915" stroke="#007967" stroke-width="3"/>
+<circle cx="795" cy="214.084915" r="5" fill="#007967"/>
+<text x="795" y="202.084915" font-size="17" fill="#007967" text-anchor="middle" font-weight="600">60.0</text>
+<path d="M 795 214.084915 L 921 214.0" stroke="#007967" stroke-width="3"/>
+<circle cx="921" cy="214.0" r="5" fill="#007967"/>
+<text x="921" y="202.0" font-size="17" fill="#007967" text-anchor="middle" font-weight="600">60.0</text>
+<path d="M 921 214.0 L 1047 214.042585" stroke="#007967" stroke-width="3"/>
+<circle cx="1047" cy="214.042585" r="5" fill="#007967"/>
+<text x="1047" y="202.042585" font-size="17" fill="#007967" text-anchor="middle" font-weight="600">60.0</text>
+<circle cx="165" cy="249.19" r="5" fill="#2158a6"/>
+<text x="165" y="273.19" font-size="17" fill="#2158a6" text-anchor="middle" font-weight="600">46.2</text>
+<path d="M 165 249.19 L 291 254.54500000000002" stroke="#2158a6" stroke-width="3"/>
+<circle cx="291" cy="254.54500000000002" r="5" fill="#2158a6"/>
+<text x="291" y="278.545" font-size="17" fill="#2158a6" text-anchor="middle" font-weight="600">44.1</text>
+<path d="M 291 254.54500000000002 L 417 249.955" stroke="#2158a6" stroke-width="3"/>
+<circle cx="417" cy="249.955" r="5" fill="#2158a6"/>
+<text x="417" y="273.95500000000004" font-size="17" fill="#2158a6" text-anchor="middle" font-weight="600">45.9</text>
+<path d="M 417 249.955 L 543 244.897585" stroke="#2158a6" stroke-width="3"/>
+<circle cx="543" cy="244.897585" r="5" fill="#2158a6"/>
+<text x="543" y="268.897585" font-size="17" fill="#2158a6" text-anchor="middle" font-weight="600">47.9</text>
+<path d="M 543 244.897585 L 669 252.972415" stroke="#2158a6" stroke-width="3"/>
+<circle cx="669" cy="252.972415" r="5" fill="#2158a6"/>
+<text x="669" y="276.972415" font-size="17" fill="#2158a6" text-anchor="middle" font-weight="600">44.7</text>
+<path d="M 669 252.972415 L 795 252.58991500000002" stroke="#2158a6" stroke-width="3"/>
+<circle cx="795" cy="252.58991500000002" r="5" fill="#2158a6"/>
+<text x="795" y="276.589915" font-size="17" fill="#2158a6" text-anchor="middle" font-weight="600">44.9</text>
+<path d="M 795 252.58991500000002 L 921 243.877585" stroke="#2158a6" stroke-width="3"/>
+<circle cx="921" cy="243.877585" r="5" fill="#2158a6"/>
+<text x="921" y="267.877585" font-size="17" fill="#2158a6" text-anchor="middle" font-weight="600">48.3</text>
+<path d="M 921 243.877585 L 1047 251.6125" stroke="#2158a6" stroke-width="3"/>
+<circle cx="1047" cy="251.6125" r="5" fill="#2158a6"/>
+<text x="1047" y="275.6125" font-size="17" fill="#2158a6" text-anchor="middle" font-weight="600">45.2</text>
+<text x="165" y="401" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">1</text>
+<text x="291" y="401" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">2</text>
+<text x="417" y="401" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">3</text>
+<text x="543" y="401" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">4</text>
+<text x="669" y="401" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">5</text>
+<text x="795" y="401" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">6</text>
+<text x="921" y="401" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">7</text>
+<text x="1047" y="401" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">8</text>
+<text x="1120" y="401" font-size="16" fill="#526878" text-anchor="end" font-weight="400">分钟</text>
+<rect x="46" y="446" width="1108" height="203" rx="16" fill="white" stroke="#d8e3e6"/>
+<text x="78" y="489" font-size="24" fill="#142d40" text-anchor="start" font-weight="600">拖瞄期间整机耗电速率</text>
+<text x="1117" y="488" font-size="17" fill="#526878" text-anchor="end" font-weight="400">单位为每小时消耗满电的百分比</text>
+<rect x="140" y="530.7786779243552" width="50" height="73.22132207564488" rx="4" fill="#ffe0ab"/>
+<text x="165" y="522.7786779243552" font-size="17" fill="#a05d04" text-anchor="middle" font-weight="550">27.1%</text>
+<text x="165" y="630" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">1</text>
+<rect x="266" y="527.8887746208372" width="50" height="76.1112253791628" rx="4" fill="#ffe0ab"/>
+<text x="291" y="519.8887746208372" font-size="17" fill="#a05d04" text-anchor="middle" font-weight="550">28.2%</text>
+<text x="291" y="630" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">2</text>
+<rect x="392" y="528.3644410963906" width="50" height="75.63555890360946" rx="4" fill="#ffe0ab"/>
+<text x="417" y="520.3644410963906" font-size="17" fill="#a05d04" text-anchor="middle" font-weight="550">28.0%</text>
+<text x="417" y="630" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">3</text>
+<rect x="518" y="528.4664853232686" width="50" height="75.5335146767314" rx="4" fill="#ffe0ab"/>
+<text x="543" y="520.4664853232686" font-size="17" fill="#a05d04" text-anchor="middle" font-weight="550">28.0%</text>
+<text x="543" y="630" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">4</text>
+<rect x="644" y="528.2667162018671" width="50" height="75.73328379813292" rx="4" fill="#ffe0ab"/>
+<text x="669" y="520.2667162018671" font-size="17" fill="#a05d04" text-anchor="middle" font-weight="550">28.1%</text>
+<text x="669" y="630" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">5</text>
+<rect x="770" y="527.9875793484493" width="50" height="76.0124206515507" rx="4" fill="#ffe0ab"/>
+<text x="795" y="519.9875793484493" font-size="17" fill="#a05d04" text-anchor="middle" font-weight="550">28.2%</text>
+<text x="795" y="630" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">6</text>
+<rect x="896" y="527.7497461106726" width="50" height="76.2502538893274" rx="4" fill="#ffe0ab"/>
+<text x="921" y="519.7497461106726" font-size="17" fill="#a05d04" text-anchor="middle" font-weight="550">28.2%</text>
+<text x="921" y="630" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">7</text>
+<rect x="1022" y="527.6363636363636" width="50" height="76.36363636363636" rx="4" fill="#ffe0ab"/>
+<text x="1047" y="519.6363636363636" font-size="17" fill="#a05d04" text-anchor="middle" font-weight="550">28.3%</text>
+<text x="1047" y="630" font-size="17" fill="#526878" text-anchor="middle" font-weight="400">8</text>
+<text x="1120" y="630" font-size="16" fill="#526878" text-anchor="end" font-weight="400">分钟</text>
+<rect x="46" y="666" width="1108" height="185" rx="16" fill="white" stroke="#d8e3e6"/>
+<text x="192" y="713" font-size="20" fill="#526878" text-anchor="middle" font-weight="400">连续拖瞄</text>
+<text x="192" y="768" font-size="33" fill="#142d40" text-anchor="middle" font-weight="600">60.0 FPS</text>
+<text x="192" y="812" font-size="16" fill="#526878" text-anchor="middle" font-weight="400">相机姿态每秒变化 45.8 次</text>
+<path d="M 327 694 L 327 824" stroke="#d8e3e6" stroke-width="1"/>
+<text x="462" y="713" font-size="20" fill="#526878" text-anchor="middle" font-weight="400">超过 25 ms</text>
+<text x="462" y="768" font-size="33" fill="#142d40" text-anchor="middle" font-weight="600">12 次</text>
+<text x="462" y="812" font-size="16" fill="#526878" text-anchor="middle" font-weight="400">最长间隔 33.3 ms</text>
+<path d="M 597 694 L 597 824" stroke="#d8e3e6" stroke-width="1"/>
+<text x="732" y="713" font-size="20" fill="#526878" text-anchor="middle" font-weight="400">整机能耗</text>
+<text x="732" y="768" font-size="33" fill="#142d40" text-anchor="middle" font-weight="600">4.1%</text>
+<text x="732" y="812" font-size="16" fill="#526878" text-anchor="middle" font-weight="400">按满电容量估计</text>
+<path d="M 867 694 L 867 824" stroke="#d8e3e6" stroke-width="1"/>
+<text x="1002" y="713" font-size="20" fill="#526878" text-anchor="middle" font-weight="400">系统热状态</text>
+<text x="1002" y="768" font-size="33" fill="#142d40" text-anchor="middle" font-weight="600">正常</text>
+<text x="1002" y="812" font-size="16" fill="#526878" text-anchor="middle" font-weight="400">用户反馈背面有点温热</text>
+<text x="49" y="891" font-size="18" fill="#526878" text-anchor="start" font-weight="400">汇总取前 521 秒。第 523 秒拖瞄中断。功耗按整机估计，系统热状态无法换算成外壳温度。</text>
+</g>
+</svg>

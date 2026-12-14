@@ -1,0 +1,102 @@
+Base CuePhys/Features/DefensePractice/DefensePracticeRecord.swift target CuePhys/Features/BankPractice/BankPracticeRecord.swift ; exact normalized common blocks elided, all differences shown.
+1: import Foundation
+2: import SceneKit
+3: 
+4: enum BankPocketType: String, Codable, CaseIterable {
+5:     case middle, corner
+6:     var title: String { self == .middle ? "中袋" : "底袋" }
+7: }
+8: 
+9: struct BankConfiguration: Codable, Equatable {
+10:     static let availableRailCounts = 1...3
+11:     /// Normalize only a new settings draft; historical records retain their original configuration.
+12:     var forCurrentBank: Self {
+13:         var draft = self
+14:         if let count = draft.railCount, !Self.availableRailCounts.contains(count) { draft.railCount = nil }
+15:         return draft
+16:     }
+17:     var railCount: Int? = nil
+18:     var pocketType: BankPocketType? = nil
+19:     var freePractice = false
+20:     var playsStroke = true
+21:     // Optional storage preserves configurations saved before color hints existed.
+22:     var railColorHints: Bool? = nil
+23:     var showsRailColors: Bool {
+24:         get { railColorHints ?? true }
+25:         set { railColorHints = newValue }
+26:     }
+27: }
+28: 
+29: struct BankQuestion: Codable, Identifiable {
+30:     let id: UUID
+31:     let source: BankPracticeBankQuestion
+32:     var railSegments: [Int] { source.railSegments }
+33:     var board: TrainingBankBoard { source.board }
+34:     var contentID: String { source.id }
+35:     var ballNumber: Int { 1 }
+36:     var requirementText: String {
+37:         "\(label) · 目标球按指定库序进入标记袋"
+38:     }
+39:     var label: String { "\(source.walls.count)库翻\(source.pocketType.title)" }
+40:     var initialDirection: TrainingBankPoint {
+41:         let delta = source.target.vector - source.cue.vector
+42:         return .init(delta * (1 / hypot(delta.x, delta.z)))
+43:     }
+44:     var separation: SeparationQuestion {
+45:         .init(id: id, board: board, minimumCenterSpeed: 0, answer: .init(),
+46:               answerDirection: source.direction,
+47:               target: [], audit: .init())
+48:     }
+49: }
+50: 
+51: @dynamicMemberLookup
+52: struct BankShot: Codable, Identifiable {
+53:     var physical: SeparationShot
+54:     let judgement: BankJudgement.Result
+55:     var failure: BankJudgement.Failure? { judgement.failures.first }
+56–59: normalized same as Defense 79–82
+60:         physical = try .init(question: question.separation, input: input, prediction: prediction,
+61:                              surfaceY: surfaceY, scoresTrajectory: false)
+62:         judgement = BankJudgement.evaluate(prediction, question: question.source, surfaceY: surfaceY)
+63:     }
+64:     func prediction() -> ShotPrediction { physical.prediction() }
+65:     var trajectory: [SeparationTrajectory.Point] { (try? SeparationTrajectory.extractCue(prediction())) ?? [] }
+66:     var resultText: String {
+67:         if let failure { return failure.rawValue + " · 失败" }
+68:         return "按指定库序进袋 · 成功"
+69–77: normalized same as Defense 115–123
+78:         let failure: BankJudgement.Failure?
+79–82: normalized same as Defense 127–130
+83–98: normalized same as Defense 133–148
+99:     var demonstrationUnlocked: Bool { currentDemonstrationProgress.unlocked }
+100: 
+101:     private var currentDemonstrationProgress: PracticeDemonstrationProgress {
+102:         if let demonstrationProgress { return demonstrationProgress }
+103:         var progress = PracticeDemonstrationProgress()
+104:         if let first = currentAttempt {
+105:             progress.accept(id: first.id, qualified: first.failure == nil)
+106:         }
+107:         if let last = latestShot, last.questionID == current?.id {
+108:             progress.accept(id: last.id, qualified: last.failure == nil)
+109–122: normalized same as Defense 157–170
+123–129: normalized same as Defense 173–179
+130:     var successRate: String { SceneTrainingMetrics.percentage(successCount, of: totalProcessed) }
+131:     var finishMetrics: [(String, String)] { [("已练题数", "\(totalProcessed)"), ("成功率", successRate)] }
+132–135: normalized same as Defense 185–188
+136:         "已练\(attempts.count)题 · 成功率 " + SceneTrainingMetrics.percentage(attempts.filter { $0.failure == nil }.count, of: attempts.count)
+137–149: normalized same as Defense 190–202
+150:         var progress = currentDemonstrationProgress
+151:         progress.accept(id: shot.id, qualified: shot.failure == nil)
+152:         demonstrationProgress = progress
+153:         if currentAttempt == nil {
+154:             attempts.append(.init(id: shot.id, questionID: shot.questionID, submittedAt: shot.submittedAt, failure: shot.failure))
+155–167: normalized same as Defense 210–222
+168–171: normalized same as Defense 224–227
+172:         isCompatible && judgementVersion == 1 && BankPracticeBankStore.acceptsSession(bankFingerprint)
+173–184: normalized same as Defense 229–240
+185:     private static let magic = Data([0x42, 0x50, 0x30, 0x31])
+186–189: normalized same as Defense 242–245
+190:         guard data.starts(with: magic) else { throw BankPracticeBankStore.Failure.invalid("记录版本") }
+191:         return try JSONDecoder().decode(Self.self, from: (Data(data.dropFirst(4)) as NSData).decompressed(using: .lzfse) as Data)
+192:     }
+193: }

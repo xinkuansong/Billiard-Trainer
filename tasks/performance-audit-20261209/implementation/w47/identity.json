@@ -1,0 +1,56 @@
+{
+ "run": "014f00217c3146cfa94dec55ed0d8d6f",
+ "device": [
+  "• Device State: connected",
+  "    • Pairing State: paired",
+  "    • Transport Type: localNetwork",
+  "    • Device Reality: physical",
+  "    • Marketing Name: iPad (A16)",
+  "    • OS Version: 27.2.1"
+ ],
+ "builds": {
+  "native": {
+   "executable": "087b0ac11aeffc1bfcae6f7c3e6c50170b028e6d768b146d700309b800a52926",
+   "changes": "60855879866bd90bce2de09cce321a8ac29ef88969e9eb1f8511cc31399ee056",
+   "buildLog": "6763b78bb7fcfe9819a081f4aa24f85adbff20b85627addd8095f1dd0a8e2b79"
+  },
+  "combined": {
+   "executable": "befdab8b427e2eec22063f0bf44650c0fae0b0eaac31c29992a4947320bdd5b9",
+   "changes": "707c21ad8d7bb003adff2b744f79d502a2e7ffb0ca6820ed36d3d777017280e2",
+   "buildLog": "459ad6e5dadbc604cf7a54bb6b7c782be1e83d55efa59d561e8bedf8e45d67aa"
+  },
+  "visual": {
+   "executable": "601abfc6c296324e952629fd4a6676ecb63fd5597fa0c36d82cf388f1f8c3bfc",
+   "changes": "d2426e9a4de6e24db1d10bd2c914dd7e35c0d9a1720036461002a878c214a0d4",
+   "buildLog": "6777eaad1fea30a23e6676c3fd1d9b5783d9292d9e85b25b307efdc21b397645"
+  },
+  "display": {
+   "executable": "e2b8fc50fd1bb7cb8edc8ee640c7e4778062fb0912e499c0813da90ba7d73549",
+   "changes": "65c81302a1a2a4d27a9cefea24a4d0a5d78a149a9a0d7adbcf2391e1e3bf55f0",
+   "buildLog": "7a9547c5dd8af0605c02b7a33e150f856e9929cf4763844216a030bd3699782d"
+  },
+  "integrated": {
+   "bundle": "com.youbilliards.cuephys",
+   "executable": "800beaa8f92d9f593dbb7bb428990f109f1460587035368a11fdc3597c867758",
+   "inputs": "a32e15069414f12f6c72b01b722dcc9c32934be9d2473d8aae5f14afc150acb0",
+   "buildLog": "457cc252e03105565360ffbb533c77863dc68a819a37e1f74210d0f73a592973",
+   "installed": false
+  },
+  "idleNative": {
+   "executable": "c94aaef166e74368cddd4704c9f3d5b1eb3daf53b94686c7336bf0b15f987e20",
+   "changes": "91121e096fadb0b38e14991957cbe339a193216c8bff8ee935205f2e18b3cf2b",
+   "buildLog": "4089c9014ab731ccb13ba66b415bb664b1e35c18848976c80f71e91ccf49b8f3"
+  }
+ },
+ "source": {
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": {
+   "before": "1f24a8db93cbf9b8033a3841929d21d3a9719224301ac8fa06bb1e20c0487227",
+   "after": "48c5956ed618ae220a059f3bc24fc40c70d3bf7f1a9c90c645127ab96c593f08"
+  },
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": {
+   "before": "b779d723df730a2a74136fa1bd22b3bd49a290ea5436b03c3693b2c9c1f3735a",
+   "after": "12900e134c5022cd789dbb856439269425895017a5f34bf4ac368faf69e7b174"
+  }
+ },
+ "appliedPatch": "74a11acb69d2e511db56863135fd084e20487c519c4926bbec73ffcccaa48636"
+}

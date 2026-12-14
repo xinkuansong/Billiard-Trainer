@@ -1,0 +1,102 @@
+#if DEBUG
+import UIKit
+import ObjectiveC
+import QuartzCore
+
+// Only in the separately signed native probe. No touch coordinates or view text.
+@MainActor final class W76Origin {
+    static let shared = W76Origin()
+    private let enabled: Bool
+    private weak var target: UIWindow?
+    private var original: Method?
+    private var wrapper: Method?
+    private var previous: UInt = 0
+    private var replacement: UInt = 0
+    private var phase = "off"
+    private var log: [[String: Any]] = []
+    private var dropped = 0
+    private var counts = [String: Int]()
+    private var received = 0
+    private var nextSequence = 0
+    private var active: [ObjectIdentifier: Int] = [:]
+    private init() {
+        enabled = Bundle.main.bundleIdentifier == "com.youbilliards.r23native"
+            && Surface69.arm != nil && ProcessInfo.processInfo.arguments.contains("-w76Origin")
+        if enabled { log.reserveCapacity(128) }
+    }
+    private func address(_ method: Method) -> UInt {
+        unsafeBitCast(method_getImplementation(method), to: UInt.self)
+    }
+    func note(_ kind: String, time: Double = CACurrentMediaTime()) {
+        guard enabled else { return }
+        counts[kind, default: 0] += 1
+        guard log.count < 2048 else { dropped += 1; return }
+        log.append(["name": kind, "t": time])
+    }
+    func install(_ window: UIWindow?) {
+        guard enabled, phase == "off" else { return }
+        phase = "unavailable"
+        let key = #selector(UIWindow.sendEvent(_:))
+        let observer = #selector(UIWindow.w76ForwardEvent(_:))
+        guard let window, window.isKeyWindow,
+              let a = class_getInstanceMethod(UIWindow.self, key),
+              let b = class_getInstanceMethod(UIWindow.self, observer),
+              let real = class_getInstanceMethod(type(of: window), key),
+              address(real) == address(a), address(a) != address(b),
+              let first = method_getTypeEncoding(a), let second = method_getTypeEncoding(b),
+              strcmp(first, second) == 0 else { return }
+        target = window
+        original = a
+        wrapper = b
+        previous = address(a)
+        replacement = address(b)
+        method_exchangeImplementations(a, b)
+        phase = "attached"
+        note("attached")
+    }
+    func observe(_ window: UIWindow, _ event: UIEvent) {
+        guard phase == "attached", window === target, event.type == .touches else { return }
+        received += 1
+        let now = CACurrentMediaTime()
+        for touch in event.allTouches ?? [] where touch.window === window && touch.phase != .stationary {
+            let key = ObjectIdentifier(touch)
+            if active[key] == nil {
+                nextSequence += 1
+                active[key] = nextSequence
+            }
+            if log.count < 2048 {
+                log.append(["name": "touch", "t": now, "seq": active[key] ?? -1,
+                            "phase": touch.phase.rawValue, "type": touch.type.rawValue,
+                            "eventTime": event.timestamp, "touchTime": touch.timestamp])
+            } else { dropped += 1 }
+            if touch.phase == .ended || touch.phase == .cancelled { active[key] = nil }
+        }
+    }
+    func finish(_ window: UIWindow?) {
+        guard phase == "attached", let a = original, let b = wrapper else { return }
+        note("detach")
+        let same = window != nil && window === target && window?.isKeyWindow == true
+        guard address(a) == replacement, address(b) == previous else {
+            phase = "implementationChanged"
+            target = nil
+            return
+        }
+        method_exchangeImplementations(a, b)
+        phase = address(a) == previous && address(b) == replacement && same ? "restored" : "checkFailed"
+        target = nil
+    }
+    func result() -> [String: Any]? {
+        guard enabled else { return nil }
+        return ["phase": phase, "counts": counts, "received": received, "dropped": dropped,
+                "open": active.count, "events": log]
+    }
+}
+
+extension UIWindow {
+    @objc dynamic fileprivate func w76ForwardEvent(_ event: UIEvent) {
+        W76Origin.shared.observe(self, event)
+        // After exchange this selector invokes the original UIKit dispatch once.
+        w76ForwardEvent(event)
+    }
+}
+#endif

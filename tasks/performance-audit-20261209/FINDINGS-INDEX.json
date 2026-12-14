@@ -1,0 +1,314 @@
+{
+  "date": "2026-12-09",
+  "count": 51,
+  "count_is_independent_measured_bottlenecks": false,
+  "runtime_causal_confirmations": 0,
+  "findings": [
+    {
+      "id": "PERF-D01-001",
+      "title": "长按触边后仍继续排程",
+      "report": "reports/D01.md",
+      "grouping_note": "与D04B-001同一触发链"
+    },
+    {
+      "id": "PERF-D01-002",
+      "title": "第一人称边界搜索嵌套球桌网格射线",
+      "report": "reports/D01.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D01-003",
+      "title": "P01 诊断录制在 Release 源码路径仍存在",
+      "report": "reports/D01.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D01-004",
+      "title": "打点盘灰区在 UI 路径同步重复求可用边界",
+      "report": "reports/D01.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D02-001",
+      "title": "硬件能力或精确契约失败会连带退出多个台呢优化阶段",
+      "report": "reports/D02.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D02-002",
+      "title": "非每日清台入口的冷反射准备仍可同步烘焙和等待GPU",
+      "report": "reports/D02.md",
+      "grouping_note": "与005及页面冷准备按父子时间去重"
+    },
+    {
+      "id": "PERF-D02-003",
+      "title": "当前P01临时俯视是按需第二渲染视图；旧截图分支不能替代它的预算",
+      "report": "reports/D02.md",
+      "grouping_note": "当前P01按需第二视图；旧测试不能代替实际运行"
+    },
+    {
+      "id": "PERF-D02-004",
+      "title": "每次UIView更新在台呢颜色未变时仍遍历球材质并重复写同一uniform",
+      "report": "reports/D02.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D02-005",
+      "title": "特写底图冷缓存仍在MainActor建立完整liveReference场景并同步snapshot",
+      "report": "reports/D02.md",
+      "grouping_note": "与002及页面冷准备按父子时间去重"
+    },
+    {
+      "id": "PERF-D03-001",
+      "title": "部分反解、开球失效后没有合作取消在途计算",
+      "report": "reports/D03.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D03-002",
+      "title": "单杆失败分支会扩展候选，并可能为落选候选构建呈现数据",
+      "report": "reports/D03.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D03-003",
+      "title": "空间局部求解的取消检查位于外层，内层自适应/接触迭代需测量尾延迟与分配",
+      "report": "reports/D03.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D03-004",
+      "title": "并发调用下部分分段计时会互相覆盖，不能据此排序热点",
+      "report": "reports/D03.md",
+      "grouping_note": "DEBUG计时配对风险，非Release卡顿原因"
+    },
+    {
+      "id": "PERF-D04A-001",
+      "title": "连续瞄准、键入与重复观察意图同步重写恢复档",
+      "report": "reports/D04A.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04A-002",
+      "title": "场景瞄准连续输入反复移除并新建线节点",
+      "report": "reports/D04A.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04A-003",
+      "title": "图谱离屏后保留一个在途八轨批次，取消只挡提交与下一批",
+      "report": "reports/D04A.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04A-004",
+      "title": "图谱八轨计算后为全部库数预制轨迹，多次全样本扫描随事件数扩大",
+      "report": "reports/D04A.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04A-005",
+      "title": "假想球练习每次答题后在主 Actor 拉取全部角度历史再聚合",
+      "report": "reports/D04A.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04A-006",
+      "title": "球感教学 body 在缓存未命中时同步创建真场景和离屏快照",
+      "report": "reports/D04A.md",
+      "grouping_note": "球感冷快照消费者；非每帧"
+    },
+    {
+      "id": "PERF-D04B-001",
+      "title": "思路/打三触边等值微调仍提交预测",
+      "report": "reports/D04B.md",
+      "grouping_note": "与D01-001同一触发链"
+    },
+    {
+      "id": "PERF-D04B-002",
+      "title": "序列冷预览与引导杆间同步真实求解占用主Actor",
+      "report": "reports/D04B.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04B-003",
+      "title": "计划列表每模板卡片重复汇总整用户历史",
+      "report": "reports/D04B.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04B-004",
+      "title": "心得搜索和单日编辑反复在UI路径扫描全史",
+      "report": "reports/D04B.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04B-005",
+      "title": "训练1Hz计时会进入非时钟数据派生链",
+      "report": "reports/D04B.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04B-006",
+      "title": "首页按钮几何变更时在主线程预计算装饰物理",
+      "report": "reports/D04B.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04B-007",
+      "title": "每日自动推荐在盘面边界同步扫描角度窗口",
+      "report": "reports/D04B.md",
+      "grouping_note": "含D04C空间推荐消费者；非每日拖方向枚举"
+    },
+    {
+      "id": "PERF-D04C-001",
+      "title": "七类评分练习杆前在主线程按240Hz预积分终态朝向",
+      "report": "reports/D04C.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04C-002",
+      "title": "准度自由练习同步续题且原记录持续增长",
+      "report": "reports/D04C.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04C-003",
+      "title": "部分首入或切分类仍同步读解题库",
+      "report": "reports/D04C.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04C-004",
+      "title": "当前轨迹评分按两条路径厘米数乘积增长",
+      "report": "reports/D04C.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04C-005",
+      "title": "球形编辑重建整套辅助线，撤销与静止测量存在额外增长/刷新",
+      "report": "reports/D04C.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04C-006",
+      "title": "空间预览完成后仍构造完整快照、声音事实与显示路线",
+      "report": "reports/D04C.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04C-007",
+      "title": "空间练习重入仍同步读取并验证完整历史轨迹",
+      "report": "reports/D04C.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04C-008",
+      "title": "照片入口使用完整源图，输出上限不限制解码/归一化工作集",
+      "report": "reports/D04C.md",
+      "grouping_note": "含头像与拍照入口，D05不重复计"
+    },
+    {
+      "id": "PERF-D04C-009",
+      "title": "精讲保留已访问球形全部section与图片，图集一次收集当前图片",
+      "report": "reports/D04C.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04C-010",
+      "title": "训练目标页仍全历史Query并重复聚合",
+      "report": "reports/D04C.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D04C-011",
+      "title": "大型单条记录编辑同步生成完整草稿和输入行",
+      "report": "reports/D04C.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D05-001",
+      "title": "恢复练习在主线程扫描并解码同类全历史",
+      "report": "reports/D05.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D05-002",
+      "title": "同步意图不合并，重复上传同一实体的最新快照",
+      "report": "reports/D05.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D05-003",
+      "title": "自定义球形同步逐操作主线程整档读写，验证含二重扫描",
+      "report": "reports/D05.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D05-004",
+      "title": "显式 owner 合并/保留在主线程一次处理完整数据图",
+      "report": "reports/D05.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D05-005",
+      "title": "云恢复分页限制行数，完整响应字节仍可能很大",
+      "report": "reports/D05.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D05-006",
+      "title": "读取“今天”先 fetch owner 全部日程",
+      "report": "reports/D05.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D05-007",
+      "title": "排课、权益与详情来源检查重复同步解码 Bundle 内容",
+      "report": "reports/D05.md",
+      "grouping_note": "含History HIST-01，不重复列号"
+    },
+    {
+      "id": "PERF-D06-001",
+      "title": "共享浮窗边界检测在挂载期间周期性扫描 UIWindow",
+      "report": "reports/D06.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D06-002",
+      "title": "音效开启后的冷准备包含 MainActor 文件读取、转换及重复样本准备",
+      "report": "reports/D06.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D06-003",
+      "title": "大量未完成组数放大输入控件数量与 activeIndex 重扫",
+      "report": "reports/D06.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D06-004",
+      "title": "预热取消以阶段为粒度，失活/清缓存会同步等待当前阶段",
+      "report": "reports/D06.md",
+      "grouping_note": "跨D02预热同因；保留取消/drain安全语义"
+    },
+    {
+      "id": "PERF-D06-005",
+      "title": "离线视频写入背压等待缺少失败/取消出口",
+      "report": "reports/D06.md",
+      "grouping_note": "未接线离线工具，不能解释每日现场"
+    },
+    {
+      "id": "PERF-D06-006",
+      "title": "隐藏但保留页面的恢复与库存 timer 需要运行态闭环",
+      "report": "reports/D06.md",
+      "grouping_note": null
+    },
+    {
+      "id": "PERF-D06-007",
+      "title": "分享卡首次渲染和微信编码串行占用 MainActor",
+      "report": "reports/D06.md",
+      "grouping_note": null
+    }
+  ]
+}

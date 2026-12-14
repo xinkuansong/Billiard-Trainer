@@ -1,0 +1,22 @@
+            // After returning to idle, mutate one visible node without a gesture or model emission.
+            try await pause(1250)
+            let sequence = c.frameDelegate
+            capture(model,"idle")
+            let n=sequence.completedFrameNumber
+            results["wasPlaying"]=view.isPlaying
+            results["idlePose"]=camera(model)
+            let changed = simd_quatf(angle:2.2, axis:simd_normalize(SIMD3<Float>(3,-1,1)))
+            model.scene.setCueBallHomeOrientation(changed)
+            if let q=model.scene.cueBallNode?.simdOrientation.vector { results["newRotation"]=[q.x.bitPattern,q.y.bitPattern,q.z.bitPattern,q.w.bitPattern] }
+            try await pause(800)
+            let m=sequence.completedFrameNumber
+            results["unassistedFrames"]=m-n
+            results["changedPose"]=camera(model)
+            capture(model,"changed")
+            // Positive control. Identical node state, but explicitly request an interactive frame.
+            c.requestInteractiveFrames()
+            try await pause(1200)
+            results["explicitFrames"]=sequence.completedFrameNumber-m
+            results["awakePose"]=camera(model)
+            results["pausedAgain"]=(!view.isPlaying)
+            capture(model,"awake")

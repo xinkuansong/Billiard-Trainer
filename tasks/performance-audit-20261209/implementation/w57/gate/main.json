@@ -1,0 +1,953 @@
+{
+ "delivery": "d621184a4c32b47820b1aaa1dca8293916b73efca205295529a2958da0775bb0",
+ "press": {
+  "xml": {
+   "time-profile": "86873f4f3366f0e3d3eb4adb1e1d327cf8c6a3a18748af595ad0241673520846",
+   "runloop-events": "dc3284a93934ff3fcf853cf5b1685139eb6f7970a166b134ae09576ad468435d",
+   "ca-client-buffer-wait-interval": "c0e797f8bb493c00e30e4d0b596b98182f0e3e98c2c36a7ae539de8ec87bd066"
+  },
+  "runs": [
+   {
+    "mode": 1,
+    "gapMs": 12.7309,
+    "all": {
+     "n": 13,
+     "states": {
+      "Running": 13
+     },
+     "category": {
+      "other": 1,
+      "view": 9,
+      "commit": 3
+     },
+     "hits": {
+      "FreePlayView.": 1,
+      "LivePress57": 1,
+      "PositionPlayViewModel.": 1,
+      "AngleSceneView.": 2,
+      "MobileTableRendering.": 2,
+      "AngleTrainingScene.": 2
+     }
+    },
+    "queued": {
+     "n": 3,
+     "states": {
+      "Running": 3
+     },
+     "category": {
+      "commit": 3
+     },
+     "hits": {}
+    },
+    "mainBufferWait": [],
+    "events": [
+     {
+      "t": 9.17292,
+      "type": "individual_iteration",
+      "event": "END"
+     },
+     {
+      "t": 9.17463,
+      "type": "individual_iteration",
+      "event": "START"
+     },
+     {
+      "t": 9.20712,
+      "type": "waiting_for_events",
+      "event": "START"
+     },
+     {
+      "t": 9.21162,
+      "type": "waiting_for_events",
+      "event": "END"
+     },
+     {
+      "t": 9.22521,
+      "type": "individual_iteration",
+      "event": "END"
+     },
+     {
+      "t": 9.22612,
+      "type": "individual_iteration",
+      "event": "START"
+     }
+    ],
+    "samples": [
+     {
+      "t": 9.148,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "other",
+      "hits": [],
+      "top": "objc_msgSend",
+      "application": [],
+      "context": []
+     },
+     {
+      "t": 10.14821,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "AG::Graph::propagate_dirty(AG::AttributeID)",
+      "application": [],
+      "context": [
+       "AG::Graph::propagate_dirty(AG::AttributeID)",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 11.14775,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "AG::Graph::propagate_dirty(AG::AttributeID)",
+      "application": [],
+      "context": [
+       "AG::Graph::propagate_dirty(AG::AttributeID)",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)",
+       "ViewGraphRootValueUpdater._updateViewGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 12.14746,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "std::__1::pair<swift::GenericCacheEntry*, swift::MetadataResponse> swift::LockingConcurrentMap<swift::GenericCacheE",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 13.14713,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "FreePlayView.",
+       "LivePress57",
+       "PositionPlayViewModel."
+      ],
+      "top": "swift_retain",
+      "application": [
+       "PositionPlayViewModel.showsShotComputationStatus.getter",
+       "FreePlayView.templateStrikeTitle.getter",
+       "partial apply for closure #2 in closure #1 in closure #1 in closure #5 in closure #1 in FreePlayView.dailyRightControls(rulerHeight:space:pa",
+       "closure #1 in closure #1 in closure #5 in closure #1 in FreePlayView.dailyRightControls(rulerHeight:space:pageWidth:trailingSafeArea:)"
+      ],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 14.1475,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "AG::Graph::UpdateStack::update()",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 15.14687,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "AngleSceneView.",
+       "MobileTableRendering.",
+       "AngleTrainingScene."
+      ],
+      "top": "String._uncheckedIndex(after:)",
+      "application": [
+       "static MobileTableRendering.isEnabled.getter",
+       "AngleTrainingScene.refreshRoomReflectionProbe()",
+       "AngleTrainingScene.applyTableStyle(_:showsSights:)",
+       "AngleSceneView.updateUIView(_:context:)"
+      ],
+      "context": [
+       "ViewRendererHost.performExternalUpdate(_:)",
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()"
+      ]
+     },
+     {
+      "t": 16.14688,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "AngleSceneView.",
+       "MobileTableRendering.",
+       "AngleTrainingScene."
+      ],
+      "top": "_allASCII(_:)",
+      "application": [
+       "static MobileTableRendering.isEnabled.getter",
+       "AngleTrainingScene.refreshRoomReflectionProbe()",
+       "AngleTrainingScene.applyClothColor(_:)",
+       "AngleSceneView.updateUIView(_:context:)"
+      ],
+      "context": [
+       "ViewRendererHost.performExternalUpdate(_:)",
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()"
+      ]
+     },
+     {
+      "t": 17.14742,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "LayoutEngineBox.explicitAlignment(_:at:)",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 18.14763,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "AG::LayoutDescriptor::compare_heap_objects(void const*, void const*, unsigned int, bool)",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 19.147,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "commit",
+      "hits": [],
+      "top": "AG::Graph::UpdateStack::update()",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "AG::Graph::update_attribute(AG::data::ptr<AG::Node>, unsigned int)",
+       "AG::Graph::value_ref(AG::AttributeID, unsigned int, AGSwiftMetadata const*, unsigned char&)"
+      ]
+     },
+     {
+      "t": 20.14717,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "commit",
+      "hits": [],
+      "top": "protocol witness for ViewGraphDelegate.as<A>(_:) in conformance _UIHostingView<A>",
+      "application": [],
+      "context": [
+       "protocol witness for ViewGraphDelegate.as<A>(_:) in conformance _UIHostingView<A>",
+       "specialized update #1 () in ViewGraph.updateOutputs(async:)",
+       "ViewGraph.updateOutputs(at:)"
+      ]
+     },
+     {
+      "t": 21.14679,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "commit",
+      "hits": [],
+      "top": "Hasher._combine(_:)",
+      "application": [],
+      "context": [
+       "closure #1 in renderOnMainThread #1 () in ViewGraph.renderDisplayList(_:asynchronously:time:nextTime:targetTimestam",
+       "ViewGraph.renderDisplayList(_:asynchronously:time:nextTime:targetTimestamp:version:maxVersion:)",
+       "protocol witness for ViewGraphRenderHost.renderDisplayList(_:asynchronously:time:nextTime:targetTimestamp:version:m"
+      ]
+     }
+    ]
+   },
+   {
+    "mode": 0,
+    "gapMs": 32.5103,
+    "all": {
+     "n": 33,
+     "states": {
+      "Running": 33
+     },
+     "category": {
+      "other": 1,
+      "view": 29,
+      "commit": 3
+     },
+     "hits": {
+      "FreePlayView.": 8,
+      "LivePress57": 3,
+      "DailyClearanceController.": 1,
+      "AngleSceneView.": 4,
+      "MobileTableRendering.": 4,
+      "AngleTrainingScene.": 4,
+      "PositionPlayViewModel.": 1,
+      "DailyTemplateHeader": 2
+     }
+    },
+    "queued": {
+     "n": 23,
+     "states": {
+      "Running": 23
+     },
+     "category": {
+      "view": 20,
+      "commit": 3
+     },
+     "hits": {
+      "FreePlayView.": 6,
+      "LivePress57": 1,
+      "PositionPlayViewModel.": 1,
+      "DailyTemplateHeader": 2,
+      "AngleSceneView.": 1,
+      "MobileTableRendering.": 1,
+      "AngleTrainingScene.": 1
+     }
+    },
+    "mainBufferWait": [],
+    "events": [
+     {
+      "t": 8.22771,
+      "type": "individual_iteration",
+      "event": "END"
+     },
+     {
+      "t": 8.22963,
+      "type": "individual_iteration",
+      "event": "START"
+     },
+     {
+      "t": 8.26463,
+      "type": "waiting_for_events",
+      "event": "START"
+     },
+     {
+      "t": 8.26992,
+      "type": "waiting_for_events",
+      "event": "END"
+     },
+     {
+      "t": 8.28538,
+      "type": "individual_iteration",
+      "event": "END"
+     },
+     {
+      "t": 8.28663,
+      "type": "individual_iteration",
+      "event": "START"
+     }
+    ],
+    "samples": [
+     {
+      "t": 8.21954,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "other",
+      "hits": [],
+      "top": "_xzm_free_tc",
+      "application": [],
+      "context": []
+     },
+     {
+      "t": 9.22217,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "AG::Graph::propagate_dirty(AG::AttributeID)",
+      "application": [],
+      "context": [
+       "AG::Graph::propagate_dirty(AG::AttributeID)",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 10.21988,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "FreePlayView.",
+       "LivePress57"
+      ],
+      "top": "<deduplicated_symbol>",
+      "application": [
+       "partial apply for closure #3 in FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)",
+       "LivePress57.body.getter"
+      ],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 11.21896,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "std::__1::pair<swift::GenericCacheEntry*, swift::MetadataResponse> swift::LockingConcurrentMap<swift::GenericCacheE",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 12.21858,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "AG::Graph::UpdateStack::update()",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 13.21858,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "_platform_memcmp",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 14.21921,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "FreePlayView.",
+       "LivePress57",
+       "DailyClearanceController."
+      ],
+      "top": "swift_getObjectType",
+      "application": [
+       "DailyClearanceController.cuePlacement.getter",
+       "FreePlayView.sceneContainer(fpsTrailingInset:)",
+       "partial apply for closure #2 in closure #1 in closure #4 in FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)",
+       "LivePress57.body.getter"
+      ],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 15.21946,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "AngleSceneView.",
+       "MobileTableRendering.",
+       "AngleTrainingScene."
+      ],
+      "top": "swift_bridgeObjectRelease",
+      "application": [
+       "static MobileTableRendering.isEnabled.getter",
+       "AngleTrainingScene.refreshRoomReflectionProbe()",
+       "AngleTrainingScene.applyTableStyle(_:showsSights:)",
+       "AngleSceneView.updateUIView(_:context:)"
+      ],
+      "context": [
+       "ViewRendererHost.performExternalUpdate(_:)",
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()"
+      ]
+     },
+     {
+      "t": 16.21825,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "AngleSceneView.",
+       "MobileTableRendering.",
+       "AngleTrainingScene."
+      ],
+      "top": "swift_bridgeObjectRelease",
+      "application": [
+       "static MobileTableRendering.isEnabled.getter",
+       "AngleTrainingScene.applyClothColor(_:)",
+       "AngleSceneView.updateUIView(_:context:)"
+      ],
+      "context": [
+       "ViewRendererHost.performExternalUpdate(_:)",
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()"
+      ]
+     },
+     {
+      "t": 17.21796,
+      "afterSend": false,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "AngleSceneView.",
+       "MobileTableRendering.",
+       "AngleTrainingScene."
+      ],
+      "top": "String.subscript.getter",
+      "application": [
+       "static MobileTableRendering.isEnabled.getter",
+       "AngleTrainingScene.refreshRoomReflectionProbe()",
+       "AngleTrainingScene.installReferenceRoom(style:)",
+       "AngleSceneView.updateUIView(_:context:)"
+      ],
+      "context": [
+       "ViewRendererHost.performExternalUpdate(_:)",
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()"
+      ]
+     },
+     {
+      "t": 18.21838,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "_platform_memcmp",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 19.21967,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "AG::Subgraph::update(unsigned int)",
+      "application": [],
+      "context": [
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)",
+       "ViewGraphRootValueUpdater._updateViewGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 20.21783,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "0x197fd36b8",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 21.218,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "FreePlayView."
+      ],
+      "top": "swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::incrementSlow(swift::RefCountBitsT<(swift::R",
+      "application": [
+       "FreePlayView.coreBody.getter",
+       "closure #1 in FreePlayView.body.getter"
+      ],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 22.21838,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "FreePlayView."
+      ],
+      "top": "Substring.index(_:offsetBy:)",
+      "application": [
+       "FreePlayView.dailyHeaderTitleWidth(size:)",
+       "FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)",
+       "closure #1 in FreePlayView.tablePageBody.getter"
+      ],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 23.21808,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "FreePlayView.",
+       "LivePress57",
+       "PositionPlayViewModel."
+      ],
+      "top": "swift_retain",
+      "application": [
+       "PositionPlayViewModel.isSequencePlaying.getter",
+       "FreePlayView.controlLayoutBusy.getter",
+       "partial apply for closure #3 in FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)",
+       "LivePress57.body.getter"
+      ],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 24.21842,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "FreePlayView.",
+       "DailyTemplateHeader"
+      ],
+      "top": "specialized closure #1 in FixedWidthInteger.init<A>(_:radix:)",
+      "application": [
+       "FreePlayView.dailyPaletteBall(_:diameter:slotWidth:slotHeight:)",
+       "partial apply for closure #3 in FreePlayView.dailyFoundationHeader(size:safe:foundation:plan:)",
+       "closure #1 in closure #1 in closure #1 in DailyTemplateHeader.targetRow(_:plan:)",
+       "partial apply for closure #1 in closure #1 in DailyTemplateHeader.targetRow(_:plan:)"
+      ],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 25.2205,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "FreePlayView.",
+       "DailyTemplateHeader"
+      ],
+      "top": "<deduplicated_symbol>",
+      "application": [
+       "FreePlayView.dailyPaletteBall(_:diameter:slotWidth:slotHeight:)",
+       "partial apply for closure #3 in FreePlayView.dailyFoundationHeader(size:safe:foundation:plan:)",
+       "closure #1 in closure #1 in closure #1 in DailyTemplateHeader.targetRow(_:plan:)",
+       "partial apply for closure #1 in closure #1 in DailyTemplateHeader.targetRow(_:plan:)"
+      ],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 26.218,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "0x19fc990c1",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 27.21829,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "type metadata accessor for (Locale.Language, TypesettingLanguage.Flags)",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 28.21804,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "AGGraphSetOutputValue",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 29.21787,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "AG::LayoutDescriptor::Compare::operator()(unsigned char const*, unsigned char const*, unsigned char const*, unsigne",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 30.21779,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "swift::_checkGenericRequirements(__swift::__runtime::llvm::ArrayRef<swift::GenericParamDescriptor>, __swift::__runt",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 31.21758,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "FreePlayView."
+      ],
+      "top": "os_unfair_lock_lock",
+      "application": [
+       "closure #1 in closure #2 in FreePlayView.dailyRightControls(rulerHeight:space:pageWidth:trailingSafeArea:)"
+      ],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 32.22229,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "-[UIViewController preferredContentSize]",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 33.218,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [
+       "AngleSceneView.",
+       "MobileTableRendering.",
+       "AngleTrainingScene."
+      ],
+      "top": "swift_getGenericMetadata",
+      "application": [
+       "static MobileTableRendering.isEnabled.getter",
+       "AngleTrainingScene.applyClothColor(_:)",
+       "AngleSceneView.updateUIView(_:context:)"
+      ],
+      "context": [
+       "ViewRendererHost.performExternalUpdate(_:)",
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()"
+      ]
+     },
+     {
+      "t": 34.21783,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "AG::Graph::resolve_offset(AG::AttributeID, AGSwiftMetadata const*, unsigned int) const",
+      "application": [],
+      "context": [
+       "AG::Graph::resolve_offset(AG::AttributeID, AGSwiftMetadata const*, unsigned int) const",
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()"
+      ]
+     },
+     {
+      "t": 35.218,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "AG::LayoutDescriptor::Compare::operator()(unsigned char const*, unsigned char const*, unsigned char const*, unsigne",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 36.21775,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::doDecrementSlow<(swift::PerformDeinit)1",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 37.21775,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "view",
+      "hits": [],
+      "top": "AG::Graph::UpdateStack::update()",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "GraphHost.flushTransactions()",
+       "partial apply for closure #1 in ViewGraphRootValueUpdater.updateGraph<A>(body:)"
+      ]
+     },
+     {
+      "t": 38.21817,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "commit",
+      "hits": [],
+      "top": "getMultiPayloadExtraInhabitantTag(swift::OpaqueValue const*, unsigned int, swift::TargetMetadata<swift::InProcess> ",
+      "application": [],
+      "context": [
+       "CA::Transaction::commit()"
+      ]
+     },
+     {
+      "t": 39.21779,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "commit",
+      "hits": [],
+      "top": "swift::MetadataResponse performOnMetadataCache<swift::MetadataResponse, swift_checkMetadataState::CheckStateCallbac",
+      "application": [],
+      "context": [
+       "AG::Graph::UpdateStack::update()",
+       "AG::Graph::update_attribute(AG::data::ptr<AG::Node>, unsigned int)",
+       "AG::Graph::value_ref(AG::AttributeID, unsigned int, AGSwiftMetadata const*, unsigned char&)"
+      ]
+     },
+     {
+      "t": 40.21829,
+      "afterSend": true,
+      "state": "Running",
+      "weightNs": 1000000,
+      "tag": "commit",
+      "hits": [],
+      "top": "0x19ecc5f19",
+      "application": [],
+      "context": [
+       "CA::Transaction::commit()"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,125 @@
+{
+ "arm": "control",
+ "pid": 1835,
+ "motion": "657a844ef762019697839e5c5180d42b3c0579013db820089a633a03e74b1afc",
+ "window": [
+  0,
+  90
+ ],
+ "threadStateSha": "51e2b017bfb6261bd873e110296d7673243a5c50ef9390bafae889a240e30eed",
+ "states": {
+  "Running": 47.968817,
+  "Interrupted": 0.254167,
+  "Preempted": 1.691262,
+  "Blocked": 39.945923,
+  "Runnable": 0.139831
+ },
+ "queue": 39.337043,
+ "roots": [
+  {
+   "start": 25.195647,
+   "end": 25.35298,
+   "within": 0.157333,
+   "queueWithin": 0,
+   "queueFull": 0
+  },
+  {
+   "start": 37.970229,
+   "end": 38.134729,
+   "within": 0.1645,
+   "queueWithin": 0,
+   "queueFull": 0
+  },
+  {
+   "start": 48.193146,
+   "end": 88.103604,
+   "within": 39.910458,
+   "queueWithin": 39.337043,
+   "queueFull": 39.337043
+  }
+ ],
+ "app": {
+  "ui": {
+   "publish": 34,
+   "aim": 3,
+   "busy": 4,
+   "invalid": 3,
+   "page": 3,
+   "geometry": 3,
+   "header": 3
+  },
+  "inputs": 3,
+  "writes": 20,
+  "changed": 14,
+  "same": 6,
+  "published": 20,
+  "sampledPages": 3,
+  "off": 20,
+  "snapshotsAtPage": 3,
+  "statesEnabled": 0,
+  "observers": 0,
+  "hudEvaluations": 3,
+  "visible": 0,
+  "enabled": 0,
+  "hudPresent": 3,
+  "projections": 0,
+  "placements": 0,
+  "canvas": 0,
+  "callbacks": 0,
+  "predictionComputations": 8,
+  "predictionCpuMs": 0.799625,
+  "otherNotifications": 14
+ },
+ "pages": [
+  {
+   "t": 7.649583,
+   "writes": 8,
+   "published": 8,
+   "changed": 6,
+   "total": 13,
+   "aim": 1,
+   "busy": 1,
+   "valid": 0,
+   "ready": 0,
+   "hasSnapshot": true,
+   "observers": 0
+  },
+  {
+   "t": 28.939542,
+   "writes": 5,
+   "published": 5,
+   "changed": 3,
+   "total": 10,
+   "aim": 1,
+   "busy": 2,
+   "valid": 0,
+   "ready": 0,
+   "hasSnapshot": true,
+   "observers": 0
+  },
+  {
+   "t": 40.380042,
+   "writes": 5,
+   "published": 5,
+   "changed": 3,
+   "total": 9,
+   "aim": 1,
+   "busy": 1,
+   "valid": 0,
+   "ready": 0,
+   "hasSnapshot": true,
+   "observers": 0
+  }
+ ],
+ "firstSolve": {
+  "gen": 7,
+  "current": 9,
+  "start": 26.637,
+  "end": 45.319,
+  "received": 88.923708,
+  "wait": 43.604708
+ },
+ "firstWaitWithin": 43.604708,
+ "firstQueueOverlapWithin": 39.337043,
+ "firstQueueOverlapFull": 39.337043
+}

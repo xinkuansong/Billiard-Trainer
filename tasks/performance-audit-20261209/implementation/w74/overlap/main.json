@@ -1,0 +1,1541 @@
+{
+ "data": "364c391ee7b838e685d029dc56263f743d09f8a05a016eae36a28a71531ad893",
+ "script": "328cb2208f312b847759b5970baa70162b289a1630ac7f535663ae6ef79a4e7a",
+ "results": {
+  "dueNow": {
+   "will": {
+    "same": 0,
+    "better": [],
+    "lag": {
+     "2": 19,
+     "3": 22,
+     "4": 17,
+     "5": 1
+    }
+   },
+   "beforePresent": {
+    "same": 0,
+    "better": [],
+    "lag": {
+     "2": 19,
+     "3": 22,
+     "4": 17,
+     "5": 1
+    }
+   },
+   "shifted": [
+    69,
+    77
+   ],
+   "mainConflicts": [
+    69,
+    77
+   ],
+   "meanAllWrittenGainMS": 0.4160996376531725,
+   "totalMS": 9.570291666022968,
+   "medianMS": 4.785145833011484,
+   "beforeNextMove": [],
+   "cuts": {
+    "27": {
+     "input": 22,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 7.5367916651885025,
+     "reductionToNextBegin": 42.13106671187437,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -0.8073749995674007,
+     "endSlackAfterBusyMS": -0.5962116629234515,
+     "observedWriteMS": 0.6642916705459356,
+     "willMarginMS": -1.477375000831671,
+     "endMarginMS": -1.266211664187722
+    },
+    "29": {
+     "input": 24,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 15.346458334533963,
+     "reductionToNextBegin": 99.91880958307809,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -8.92987499537412,
+     "endSlackAfterBusyMS": -8.737834999919869,
+     "observedWriteMS": 0.6152083369670436,
+     "willMarginMS": -9.551916664349847,
+     "endMarginMS": -9.359876668895595
+    },
+    "32": {
+     "input": 27,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 8.595749997766688,
+     "reductionToNextBegin": 49.09171983144097,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -2.9805416634189896,
+     "endSlackAfterBusyMS": -2.759128328762017,
+     "observedWriteMS": 0.6662499945377931,
+     "willMarginMS": -3.652624996902887,
+     "endMarginMS": -3.4312116622459143
+    },
+    "34": {
+     "input": 29,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 14.964374997362029,
+     "reductionToNextBegin": 99.92926801992432,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -9.0262499943492,
+     "endSlackAfterBusyMS": -8.802874996035825,
+     "observedWriteMS": 0.6593333309865557,
+     "willMarginMS": -9.692249994259328,
+     "endMarginMS": -9.468874995945953
+    },
+    "37": {
+     "input": 32,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 10.989916670951061,
+     "reductionToNextBegin": 61.84992274667418,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -5.838750003022142,
+     "endSlackAfterBusyMS": -5.6284533347934484,
+     "observedWriteMS": 0.6633749944739975,
+     "willMarginMS": -6.508999998914078,
+     "endMarginMS": -6.298703330685385
+    },
+    "40": {
+     "input": 35,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 6.227625002793502,
+     "reductionToNextBegin": 36.877312944202586,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -1.0901666682912037,
+     "endSlackAfterBusyMS": -0.8855800042510964,
+     "observedWriteMS": 0.6749583335476927,
+     "willMarginMS": -1.7712916669552214,
+     "endMarginMS": -1.5667050029151142
+    },
+    "42": {
+     "input": 37,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 16.254541667876765,
+     "reductionToNextBegin": 99.93924139283081,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -10.352916666306555,
+     "endSlackAfterBusyMS": -10.124333333806135,
+     "observedWriteMS": 0.6499583323602565,
+     "willMarginMS": -11.00883333128877,
+     "endMarginMS": -10.78024999878835
+    },
+    "45": {
+     "input": 40,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 18.526291663874872,
+     "reductionToNextBegin": 70.43409614061993,
+     "busyMS": 4.223666670441162,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -17.041541665093973,
+     "endSlackAfterBusyMS": -16.842168333823793,
+     "observedWriteMS": 0.8988333356683142,
+     "willMarginMS": -17.95716666674707,
+     "endMarginMS": -17.75779333547689
+    },
+    "48": {
+     "input": 43,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 15.433874999871477,
+     "reductionToNextBegin": 58.0082088915276,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -9.31091667007422,
+     "endSlackAfterBusyMS": -9.103753334784415,
+     "observedWriteMS": 0.839416665257886,
+     "willMarginMS": -10.157416669244412,
+     "endMarginMS": -9.950253333954606
+    },
+    "50": {
+     "input": 45,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 16.76495833089575,
+     "reductionToNextBegin": 99.94108682148467,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -10.324833332560956,
+     "endSlackAfterBusyMS": -10.082581669848878,
+     "observedWriteMS": 0.6973333292989992,
+     "willMarginMS": -11.031708330847323,
+     "endMarginMS": -10.789456668135244
+    },
+    "53": {
+     "input": 48,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 12.39904166868655,
+     "reductionToNextBegin": 59.04470415781078,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -7.030875000054948,
+     "endSlackAfterBusyMS": -6.8159166621626355,
+     "observedWriteMS": 0.7632916676811874,
+     "willMarginMS": -7.8012083322391845,
+     "endMarginMS": -7.586249994346872
+    },
+    "55": {
+     "input": 50,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 19.419249998463783,
+     "reductionToNextBegin": 99.89306096276808,
+     "busyMS": 3.0919999990146607,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -16.575916662986856,
+     "endSlackAfterBusyMS": -16.365751667763107,
+     "observedWriteMS": 0.7349583320319653,
+     "willMarginMS": -17.326458328170702,
+     "endMarginMS": -17.116293332946952
+    },
+    "58": {
+     "input": 53,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 15.24516666540876,
+     "reductionToNextBegin": 68.72462954501117,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -9.251875002519228,
+     "endSlackAfterBusyMS": -9.045790000527631,
+     "observedWriteMS": 0.8160416691680439,
+     "willMarginMS": -10.074750003695954,
+     "endMarginMS": -9.868665001704358
+    },
+    "61": {
+     "input": 56,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 14.885249998769723,
+     "reductionToNextBegin": 57.989979361843794,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -8.185083330317866,
+     "endSlackAfterBusyMS": -7.9862033308018,
+     "observedWriteMS": 0.8885416682460345,
+     "willMarginMS": -9.08049999998184,
+     "endMarginMS": -8.881620000465773
+    },
+    "63": {
+     "input": 58,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 24.71591666835593,
+     "reductionToNextBegin": 99.96172827672895,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -18.807083331921604,
+     "endSlackAfterBusyMS": -18.608334998134524,
+     "observedWriteMS": 0.8471666660625488,
+     "willMarginMS": -19.6600833296543,
+     "endMarginMS": -19.46133499586722
+    },
+    "66": {
+     "input": 61,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 11.478083331894595,
+     "reductionToNextBegin": 58.06334521151011,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -5.2889166690874845,
+     "endSlackAfterBusyMS": -5.051914995419793,
+     "observedWriteMS": 0.7380833339993842,
+     "willMarginMS": -6.034041667589918,
+     "endMarginMS": -5.797039993922226
+    },
+    "69": {
+     "input": 64,
+     "lead": 5.58291666675359,
+     "dueVsNextBeginMS": 6.249791666050442,
+     "reductionToNextBegin": 27.768932561579675,
+     "busyMS": 0.2479999966453761,
+     "advanceWrittenMS": 5.416500003775582,
+     "willSlackAfterBusyMS": 0.036666664527729154,
+     "endSlackAfterBusyMS": 0.2614149998407811,
+     "observedWriteMS": 0.8271666665677913,
+     "willMarginMS": -0.7905000020400621,
+     "endMarginMS": -0.5657516667270102
+    },
+    "71": {
+     "input": 66,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 16.13316666043829,
+     "reductionToNextBegin": 99.93852381703616,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -9.386541663843673,
+     "endSlackAfterBusyMS": -9.183296664559748,
+     "observedWriteMS": 0.6579999972018413,
+     "willMarginMS": -10.050916665932164,
+     "endMarginMS": -9.847671666648239
+    },
+    "74": {
+     "input": 69,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 11.325375002343208,
+     "reductionToNextBegin": 58.95248477701065,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -5.944916672888212,
+     "endSlackAfterBusyMS": -5.737960003898479,
+     "observedWriteMS": 0.786333330324851,
+     "willMarginMS": -6.737958334269933,
+     "endMarginMS": -6.5310016652802005
+    },
+    "77": {
+     "input": 72,
+     "lead": 5.367041667341255,
+     "dueVsNextBeginMS": 4.381874998216517,
+     "reductionToNextBegin": 21.31655278164587,
+     "busyMS": 1.2546250072773546,
+     "advanceWrittenMS": 4.153791662247386,
+     "willSlackAfterBusyMS": 0.033041666029021144,
+     "endSlackAfterBusyMS": 0.25183500110870227,
+     "observedWriteMS": 0.7780833329888992,
+     "willMarginMS": -0.7450416669598781,
+     "endMarginMS": -0.5262483318801969
+    },
+    "79": {
+     "input": 74,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 21.162458331673406,
+     "reductionToNextBegin": 99.95431693432734,
+     "busyMS": 2.599708328489214,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -18.352916660660412,
+     "endSlackAfterBusyMS": -18.152584998460952,
+     "observedWriteMS": 0.7751666707918048,
+     "willMarginMS": -19.144333331496455,
+     "endMarginMS": -18.944001669296995
+    },
+    "82": {
+     "input": 77,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 9.374000001116656,
+     "reductionToNextBegin": 52.59402539256952,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -3.346416662679985,
+     "endSlackAfterBusyMS": -3.130129996861797,
+     "observedWriteMS": 0.7462499997927807,
+     "willMarginMS": -4.098291661648545,
+     "endMarginMS": -3.882004995830357
+    },
+    "84": {
+     "input": 79,
+     "lead": 0.0,
+     "dueVsNextBeginMS": null,
+     "reductionToNextBegin": null,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": null,
+     "endSlackAfterBusyMS": null,
+     "observedWriteMS": 1.0407916633994319,
+     "willMarginMS": null,
+     "endMarginMS": null
+    }
+   }
+  },
+  "fixed": {
+   "will": {
+    "same": 0,
+    "better": [],
+    "lag": {
+     "2": 19,
+     "3": 22,
+     "4": 17,
+     "5": 1
+    }
+   },
+   "beforePresent": {
+    "same": 0,
+    "better": [],
+    "lag": {
+     "2": 19,
+     "3": 22,
+     "4": 17,
+     "5": 1
+    }
+   },
+   "shifted": [
+    27,
+    40,
+    48,
+    61,
+    69,
+    77
+   ],
+   "mainConflicts": [
+    27,
+    40,
+    69,
+    77
+   ],
+   "meanAllWrittenGainMS": 0.9194456522337809,
+   "totalMS": 21.14725000137696,
+   "medianMS": 4.368666668597143,
+   "beforeNextMove": [],
+   "cuts": {
+    "27": {
+     "input": 22,
+     "lead": 5.147208335984033,
+     "dueVsNextBeginMS": 2.368499990552664,
+     "reductionToNextBegin": 13.27718250543538,
+     "busyMS": 4.328958340920508,
+     "advanceWrittenMS": 0.8450416644336656,
+     "willSlackAfterBusyMS": 0.031958334147930145,
+     "endSlackAfterBusyMS": 0.2431216707918793,
+     "observedWriteMS": 0.6642916705459356,
+     "willMarginMS": -0.6323333363980055,
+     "endMarginMS": -0.42116999975405633
+    },
+    "29": {
+     "input": 24,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 15.346458334533963,
+     "reductionToNextBegin": 99.91880958307809,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -8.92987499537412,
+     "endSlackAfterBusyMS": -8.737834999919869,
+     "observedWriteMS": 0.6152083369670436,
+     "willMarginMS": -9.551916664349847,
+     "endMarginMS": -9.359876668895595
+    },
+    "32": {
+     "input": 27,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 8.595749997766688,
+     "reductionToNextBegin": 49.09171983144097,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -2.9805416634189896,
+     "endSlackAfterBusyMS": -2.759128328762017,
+     "observedWriteMS": 0.6662499945377931,
+     "willMarginMS": -3.652624996902887,
+     "endMarginMS": -3.4312116622459143
+    },
+    "34": {
+     "input": 29,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 14.964374997362029,
+     "reductionToNextBegin": 99.92926801992432,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -9.0262499943492,
+     "endSlackAfterBusyMS": -8.802874996035825,
+     "observedWriteMS": 0.6593333309865557,
+     "willMarginMS": -9.692249994259328,
+     "endMarginMS": -9.468874995945953
+    },
+    "37": {
+     "input": 32,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 10.989916670951061,
+     "reductionToNextBegin": 61.84992274667418,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -5.838750003022142,
+     "endSlackAfterBusyMS": -5.6284533347934484,
+     "observedWriteMS": 0.6633749944739975,
+     "willMarginMS": -6.508999998914078,
+     "endMarginMS": -6.298703330685385
+    },
+    "40": {
+     "input": 35,
+     "lead": 4.49420834047487,
+     "dueVsNextBeginMS": 1.7007499991450459,
+     "reductionToNextBegin": 10.124214969647749,
+     "busyMS": 3.4079166725859977,
+     "advanceWrittenMS": 1.1251249961787835,
+     "willSlackAfterBusyMS": 0.028791662771254778,
+     "endSlackAfterBusyMS": 0.23337832681136206,
+     "observedWriteMS": 0.6749583335476927,
+     "willMarginMS": -0.646166670776438,
+     "endMarginMS": -0.4415800067363307
+    },
+    "42": {
+     "input": 37,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 16.254541667876765,
+     "reductionToNextBegin": 99.93924139283081,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -10.352916666306555,
+     "endSlackAfterBusyMS": -10.124333333806135,
+     "observedWriteMS": 0.6499583323602565,
+     "willMarginMS": -11.00883333128877,
+     "endMarginMS": -10.78024999878835
+    },
+    "45": {
+     "input": 40,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 18.526291663874872,
+     "reductionToNextBegin": 70.43409614061993,
+     "busyMS": 4.223666670441162,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -17.041541665093973,
+     "endSlackAfterBusyMS": -16.842168333823793,
+     "observedWriteMS": 0.8988333356683142,
+     "willMarginMS": -17.95716666674707,
+     "endMarginMS": -17.75779333547689
+    },
+    "48": {
+     "input": 43,
+     "lead": 4.981416670489125,
+     "dueVsNextBeginMS": 10.41770833398914,
+     "reductionToNextBegin": 39.24330772256918,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 5.023249999794643,
+     "willSlackAfterBusyMS": -4.294750004191883,
+     "endSlackAfterBusyMS": -4.087586668902077,
+     "observedWriteMS": 0.839416665257886,
+     "willMarginMS": -5.134166669449769,
+     "endMarginMS": -4.927003334159963
+    },
+    "50": {
+     "input": 45,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 16.76495833089575,
+     "reductionToNextBegin": 99.94108682148467,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -10.324833332560956,
+     "endSlackAfterBusyMS": -10.082581669848878,
+     "observedWriteMS": 0.6973333292989992,
+     "willMarginMS": -11.031708330847323,
+     "endMarginMS": -10.789456668135244
+    },
+    "53": {
+     "input": 48,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 12.39904166868655,
+     "reductionToNextBegin": 59.04470415781078,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -7.030875000054948,
+     "endSlackAfterBusyMS": -6.8159166621626355,
+     "observedWriteMS": 0.7632916676811874,
+     "willMarginMS": -7.8012083322391845,
+     "endMarginMS": -7.586249994346872
+    },
+    "55": {
+     "input": 50,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 19.419249998463783,
+     "reductionToNextBegin": 99.89306096276808,
+     "busyMS": 3.0919999990146607,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -16.575916662986856,
+     "endSlackAfterBusyMS": -16.365751667763107,
+     "observedWriteMS": 0.7349583320319653,
+     "willMarginMS": -17.326458328170702,
+     "endMarginMS": -17.116293332946952
+    },
+    "58": {
+     "input": 53,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 15.24516666540876,
+     "reductionToNextBegin": 68.72462954501117,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -9.251875002519228,
+     "endSlackAfterBusyMS": -9.045790000527631,
+     "observedWriteMS": 0.8160416691680439,
+     "willMarginMS": -10.074750003695954,
+     "endMarginMS": -9.868665001704358
+    },
+    "61": {
+     "input": 56,
+     "lead": 4.535208339802921,
+     "dueVsNextBeginMS": 10.308583325240761,
+     "reductionToNextBegin": 40.27236084755435,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 4.5835416749469005,
+     "willSlackAfterBusyMS": -3.608416656788904,
+     "endSlackAfterBusyMS": -3.409536657272838,
+     "observedWriteMS": 0.8885416682460345,
+     "willMarginMS": -4.496958325034939,
+     "endMarginMS": -4.298078325518873
+    },
+    "63": {
+     "input": 58,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 24.71591666835593,
+     "reductionToNextBegin": 99.96172827672895,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -18.807083331921604,
+     "endSlackAfterBusyMS": -18.608334998134524,
+     "observedWriteMS": 0.8471666660625488,
+     "willMarginMS": -19.6600833296543,
+     "endMarginMS": -19.46133499586722
+    },
+    "66": {
+     "input": 61,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 11.478083331894595,
+     "reductionToNextBegin": 58.06334521151011,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -5.2889166690874845,
+     "endSlackAfterBusyMS": -5.051914995419793,
+     "observedWriteMS": 0.7380833339993842,
+     "willMarginMS": -6.034041667589918,
+     "endMarginMS": -5.797039993922226
+    },
+    "69": {
+     "input": 64,
+     "lead": 5.58291666675359,
+     "dueVsNextBeginMS": 6.249791666050442,
+     "reductionToNextBegin": 27.768932561579675,
+     "busyMS": 0.2479999966453761,
+     "advanceWrittenMS": 5.416500003775582,
+     "willSlackAfterBusyMS": 0.036666664527729154,
+     "endSlackAfterBusyMS": 0.2614149998407811,
+     "observedWriteMS": 0.8271666665677913,
+     "willMarginMS": -0.7905000020400621,
+     "endMarginMS": -0.5657516667270102
+    },
+    "71": {
+     "input": 66,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 16.13316666043829,
+     "reductionToNextBegin": 99.93852381703616,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -9.386541663843673,
+     "endSlackAfterBusyMS": -9.183296664559748,
+     "observedWriteMS": 0.6579999972018413,
+     "willMarginMS": -10.050916665932164,
+     "endMarginMS": -9.847671666648239
+    },
+    "74": {
+     "input": 69,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 11.325375002343208,
+     "reductionToNextBegin": 58.95248477701065,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -5.944916672888212,
+     "endSlackAfterBusyMS": -5.737960003898479,
+     "observedWriteMS": 0.786333330324851,
+     "willMarginMS": -6.737958334269933,
+     "endMarginMS": -6.5310016652802005
+    },
+    "77": {
+     "input": 72,
+     "lead": 5.367041667341255,
+     "dueVsNextBeginMS": 4.381874998216517,
+     "reductionToNextBegin": 21.31655278164587,
+     "busyMS": 1.2546250072773546,
+     "advanceWrittenMS": 4.153791662247386,
+     "willSlackAfterBusyMS": 0.033041666029021144,
+     "endSlackAfterBusyMS": 0.25183500110870227,
+     "observedWriteMS": 0.7780833329888992,
+     "willMarginMS": -0.7450416669598781,
+     "endMarginMS": -0.5262483318801969
+    },
+    "79": {
+     "input": 74,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 21.162458331673406,
+     "reductionToNextBegin": 99.95431693432734,
+     "busyMS": 2.599708328489214,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -18.352916660660412,
+     "endSlackAfterBusyMS": -18.152584998460952,
+     "observedWriteMS": 0.7751666707918048,
+     "willMarginMS": -19.144333331496455,
+     "endMarginMS": -18.944001669296995
+    },
+    "82": {
+     "input": 77,
+     "lead": 0.0,
+     "dueVsNextBeginMS": 9.374000001116656,
+     "reductionToNextBegin": 52.59402539256952,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": -3.346416662679985,
+     "endSlackAfterBusyMS": -3.130129996861797,
+     "observedWriteMS": 0.7462499997927807,
+     "willMarginMS": -4.098291661648545,
+     "endMarginMS": -3.882004995830357
+    },
+    "84": {
+     "input": 79,
+     "lead": 0.0,
+     "dueVsNextBeginMS": null,
+     "reductionToNextBegin": null,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 0.0,
+     "willSlackAfterBusyMS": null,
+     "endSlackAfterBusyMS": null,
+     "observedWriteMS": 1.0407916633994319,
+     "willMarginMS": null,
+     "endMarginMS": null
+    }
+   },
+   "movedDeadlineAcrossRequests": []
+  },
+  "advancePeriod": {
+   "will": {
+    "same": 0,
+    "better": [
+     [
+      47,
+      42,
+      45
+     ],
+     [
+      57,
+      53,
+      55
+     ],
+     [
+      81,
+      77,
+      79
+     ]
+    ],
+    "lag": {
+     "2": 22,
+     "3": 22,
+     "4": 15
+    }
+   },
+   "beforePresent": {
+    "same": 0,
+    "better": [
+     [
+      47,
+      42,
+      45
+     ],
+     [
+      57,
+      53,
+      55
+     ],
+     [
+      81,
+      77,
+      79
+     ]
+    ],
+    "lag": {
+     "2": 22,
+     "3": 22,
+     "4": 15
+    }
+   },
+   "shifted": [
+    27,
+    29,
+    32,
+    34,
+    37,
+    40,
+    42,
+    45,
+    48,
+    50,
+    53,
+    55,
+    58,
+    61,
+    63,
+    66,
+    69,
+    71,
+    74,
+    77,
+    79,
+    82,
+    84
+   ],
+   "mainConflicts": [
+    27,
+    32,
+    37,
+    40,
+    53,
+    63,
+    66,
+    69,
+    74,
+    77,
+    82
+   ],
+   "meanAllWrittenGainMS": 6.039914856639529,
+   "totalMS": 138.91804170270916,
+   "medianMS": 5.980624999210704,
+   "beforeNextMove": [],
+   "cuts": {
+    "27": {
+     "input": 22,
+     "lead": 5.877708332263865,
+     "dueVsNextBeginMS": 1.6379999942728318,
+     "reductionToNextBegin": 9.182193352167944,
+     "busyMS": 5.05945833720034,
+     "advanceWrittenMS": 0.8450416644336656,
+     "willSlackAfterBusyMS": 0.031958334147930145,
+     "endSlackAfterBusyMS": 0.2431216707918793,
+     "observedWriteMS": 0.6642916705459356,
+     "willMarginMS": -0.6323333363980055,
+     "endMarginMS": -0.42116999975405633
+    },
+    "29": {
+     "input": 24,
+     "lead": 7.209000003058463,
+     "dueVsNextBeginMS": 8.123125000565778,
+     "reductionToNextBegin": 52.93806174677109,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 7.230166665976867,
+     "willSlackAfterBusyMS": -1.7065416614059359,
+     "endSlackAfterBusyMS": -1.5145016659516841,
+     "observedWriteMS": 0.6152083369670436,
+     "willMarginMS": -2.3217499983729795,
+     "endMarginMS": -2.1297100029187277
+    },
+    "32": {
+     "input": 27,
+     "lead": 7.300458339159377,
+     "dueVsNextBeginMS": 1.2775833238265477,
+     "reductionToNextBegin": 7.311547910200089,
+     "busyMS": 4.301916676922701,
+     "advanceWrittenMS": 3.0220833359635435,
+     "willSlackAfterBusyMS": 0.035708333598449826,
+     "endSlackAfterBusyMS": 0.25712166825542226,
+     "observedWriteMS": 0.6662499945377931,
+     "willMarginMS": -0.6305416609393433,
+     "endMarginMS": -0.40912832628237084
+    },
+    "34": {
+     "input": 29,
+     "lead": 7.945416677102912,
+     "dueVsNextBeginMS": 7.00658332061721,
+     "reductionToNextBegin": 46.827363741081406,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 7.96445834566839,
+     "willSlackAfterBusyMS": -1.0684583176043816,
+     "endSlackAfterBusyMS": -0.8450833192910068,
+     "observedWriteMS": 0.6593333309865557,
+     "willMarginMS": -1.7277916485909373,
+     "endMarginMS": -1.5044166502775624
+    },
+    "37": {
+     "input": 32,
+     "lead": 9.395000000949949,
+     "dueVsNextBeginMS": 1.579083334945608,
+     "reductionToNextBegin": 8.899712102375457,
+     "busyMS": 3.540333331329748,
+     "advanceWrittenMS": 5.877375006093644,
+     "willSlackAfterBusyMS": 0.03175000165356323,
+     "endSlackAfterBusyMS": 0.24204666988225654,
+     "observedWriteMS": 0.6633749944739975,
+     "willMarginMS": -0.6316249928204343,
+     "endMarginMS": -0.42132832459174097
+    },
+    "40": {
+     "input": 35,
+     "lead": 5.5677916679997,
+     "dueVsNextBeginMS": 0.6271666716202162,
+     "reductionToNextBegin": 3.7333942134196274,
+     "busyMS": 4.481500000110827,
+     "advanceWrittenMS": 1.1251249961787835,
+     "willSlackAfterBusyMS": 0.028791662771254778,
+     "endSlackAfterBusyMS": 0.23337832681136206,
+     "observedWriteMS": 0.6749583335476927,
+     "willMarginMS": -0.646166670776438,
+     "endMarginMS": -0.4415800067363307
+    },
+    "42": {
+     "input": 37,
+     "lead": 6.994125003984664,
+     "dueVsNextBeginMS": 9.248833332094364,
+     "reductionToNextBegin": 56.905975368115435,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 7.011666668404359,
+     "willSlackAfterBusyMS": -3.347208330524154,
+     "endSlackAfterBusyMS": -3.1186249980237335,
+     "observedWriteMS": 0.6499583323602565,
+     "willMarginMS": -3.9971666628844105,
+     "endMarginMS": -3.76858333038399
+    },
+    "45": {
+     "input": 40,
+     "lead": 8.397333338507451,
+     "dueVsNextBeginMS": 10.115916658833157,
+     "reductionToNextBegin": 38.48624345272188,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 12.65083334146766,
+     "willSlackAfterBusyMS": -4.407499989611097,
+     "endSlackAfterBusyMS": -4.208126658340916,
+     "observedWriteMS": 0.8988333356683142,
+     "willMarginMS": -5.306333325279411,
+     "endMarginMS": -5.10695999400923
+    },
+    "48": {
+     "input": 43,
+     "lead": 5.101083334011491,
+     "dueVsNextBeginMS": 10.298041670466773,
+     "reductionToNextBegin": 38.79252569352929,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 5.14291666331701,
+     "willSlackAfterBusyMS": -4.1750833406695165,
+     "endSlackAfterBusyMS": -3.9679200053797103,
+     "observedWriteMS": 0.839416665257886,
+     "willMarginMS": -5.0145000059274025,
+     "endMarginMS": -4.807336670637596
+    },
+    "50": {
+     "input": 45,
+     "lead": 6.236541667021811,
+     "dueVsNextBeginMS": 10.515541660424788,
+     "reductionToNextBegin": 62.73456509958988,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 6.2589583394583315,
+     "willSlackAfterBusyMS": -4.075416662089992,
+     "endSlackAfterBusyMS": -3.8331649993779138,
+     "observedWriteMS": 0.6973333292989992,
+     "willMarginMS": -4.7727499913889915,
+     "endMarginMS": -4.530498328676913
+    },
+    "53": {
+     "input": 48,
+     "lead": 7.522500003688037,
+     "dueVsNextBeginMS": 4.864291666308418,
+     "reductionToNextBegin": 23.18684854207831,
+     "busyMS": 0.47216667007887736,
+     "advanceWrittenMS": 7.069624996802304,
+     "willSlackAfterBusyMS": 0.0317083322443068,
+     "endSlackAfterBusyMS": 0.24666667013661936,
+     "observedWriteMS": 0.7632916676811874,
+     "willMarginMS": -0.7315833354368806,
+     "endMarginMS": -0.516624997544568
+    },
+    "55": {
+     "input": 50,
+     "lead": 7.8610416676383466,
+     "dueVsNextBeginMS": 11.521791660925373,
+     "reductionToNextBegin": 59.37971076132743,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 11.005041669704951,
+     "willSlackAfterBusyMS": -5.586458326433785,
+     "endSlackAfterBusyMS": -5.376293331210036,
+     "observedWriteMS": 0.7349583320319653,
+     "willMarginMS": -6.3214166584657505,
+     "endMarginMS": -6.111251663242001
+    },
+    "58": {
+     "input": 53,
+     "lead": 9.17870833654888,
+     "dueVsNextBeginMS": 6.051499993191101,
+     "reductionToNextBegin": 27.306723993498792,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 9.200500004226342,
+     "willSlackAfterBusyMS": -0.05820833030156791,
+     "endSlackAfterBusyMS": 0.14787667169002816,
+     "observedWriteMS": 0.8160416691680439,
+     "willMarginMS": -0.8742499994696118,
+     "endMarginMS": -0.6681649974780157
+    },
+    "61": {
+     "input": 56,
+     "lead": 5.436458333861083,
+     "dueVsNextBeginMS": 9.407333331182599,
+     "reductionToNextBegin": 36.7514633750863,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 5.484791669005062,
+     "willSlackAfterBusyMS": -2.7071666627307422,
+     "endSlackAfterBusyMS": -2.508286663214676,
+     "observedWriteMS": 0.8885416682460345,
+     "willMarginMS": -3.595708330976777,
+     "endMarginMS": -3.3968283314607106
+    },
+    "63": {
+     "input": 58,
+     "lead": 6.588541669771075,
+     "dueVsNextBeginMS": 18.11562499642605,
+     "reductionToNextBegin": 73.30217642733459,
+     "busyMS": 5.81787500414066,
+     "advanceWrittenMS": 0.7882499994593672,
+     "willSlackAfterBusyMS": -18.024666664132383,
+     "endSlackAfterBusyMS": -17.825918330345303,
+     "observedWriteMS": 0.8471666660625488,
+     "willMarginMS": -18.87183333019493,
+     "endMarginMS": -18.67308499640785
+    },
+    "66": {
+     "input": 61,
+     "lead": 7.902916673629079,
+     "dueVsNextBeginMS": 3.56091665889835,
+     "reductionToNextBegin": 18.035741382280545,
+     "busyMS": 2.592416676634457,
+     "advanceWrittenMS": 5.3317916608648375,
+     "willSlackAfterBusyMS": 0.03583332727430388,
+     "endSlackAfterBusyMS": 0.27283500094199553,
+     "observedWriteMS": 0.7380833339993842,
+     "willMarginMS": -0.7022500067250803,
+     "endMarginMS": -0.46524833305738866
+    },
+    "69": {
+     "input": 64,
+     "lead": 5.58291666675359,
+     "dueVsNextBeginMS": 6.249791666050442,
+     "reductionToNextBegin": 27.768932561579675,
+     "busyMS": 0.2479999966453761,
+     "advanceWrittenMS": 5.416500003775582,
+     "willSlackAfterBusyMS": 0.036666664527729154,
+     "endSlackAfterBusyMS": 0.2614149998407811,
+     "observedWriteMS": 0.8271666665677913,
+     "willMarginMS": -0.7905000020400621,
+     "endMarginMS": -0.5657516667270102
+    },
+    "71": {
+     "input": 66,
+     "lead": 6.743666664988268,
+     "dueVsNextBeginMS": 9.377333328302484,
+     "reductionToNextBegin": 58.13267480682782,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 6.762208337022457,
+     "willSlackAfterBusyMS": -2.630708331707865,
+     "endSlackAfterBusyMS": -2.4274633324239403,
+     "observedWriteMS": 0.6579999972018413,
+     "willMarginMS": -3.2887083289097063,
+     "endMarginMS": -3.0854633296257816
+    },
+    "74": {
+     "input": 69,
+     "lead": 8.278374996734783,
+     "dueVsNextBeginMS": 3.031708336493466,
+     "reductionToNextBegin": 15.80242464088487,
+     "busyMS": 2.319749997695908,
+     "advanceWrittenMS": 5.980624999210704,
+     "willSlackAfterBusyMS": 0.028999995265621692,
+     "endSlackAfterBusyMS": 0.23595666425535455,
+     "observedWriteMS": 0.786333330324851,
+     "willMarginMS": -0.7573333350592293,
+     "endMarginMS": -0.5503766660694964
+    },
+    "77": {
+     "input": 72,
+     "lead": 5.367041667341255,
+     "dueVsNextBeginMS": 4.381874998216517,
+     "reductionToNextBegin": 21.31655278164587,
+     "busyMS": 1.2546250072773546,
+     "advanceWrittenMS": 4.153791662247386,
+     "willSlackAfterBusyMS": 0.033041666029021144,
+     "endSlackAfterBusyMS": 0.25183500110870227,
+     "observedWriteMS": 0.7780833329888992,
+     "willMarginMS": -0.7450416669598781,
+     "endMarginMS": -0.5262483318801969
+    },
+    "79": {
+     "input": 74,
+     "lead": 6.607541668927297,
+     "dueVsNextBeginMS": 14.543083329044748,
+     "reductionToNextBegin": 68.72817991965007,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 9.23533333116211,
+     "willSlackAfterBusyMS": -9.13383332954254,
+     "endSlackAfterBusyMS": -8.93350166734308,
+     "observedWriteMS": 0.7751666707918048,
+     "willMarginMS": -9.909000000334345,
+     "endMarginMS": -9.708668338134885
+    },
+    "82": {
+     "input": 77,
+     "lead": 7.740208340692334,
+     "dueVsNextBeginMS": 1.6179999947780743,
+     "reductionToNextBegin": 9.093314634596428,
+     "busyMS": 4.376458338811062,
+     "advanceWrittenMS": 3.3851666667032987,
+     "willSlackAfterBusyMS": 0.033125004847534,
+     "endSlackAfterBusyMS": 0.24941167066572234,
+     "observedWriteMS": 0.7462499997927807,
+     "willMarginMS": -0.7131249949452467,
+     "endMarginMS": -0.4968383291270584
+    },
+    "84": {
+     "input": 79,
+     "lead": 7.945583340188023,
+     "dueVsNextBeginMS": null,
+     "reductionToNextBegin": null,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 7.975791675562505,
+     "willSlackAfterBusyMS": null,
+     "endSlackAfterBusyMS": null,
+     "observedWriteMS": 1.0407916633994319,
+     "willMarginMS": null,
+     "endMarginMS": null
+    }
+   },
+   "movedDeadlineAcrossRequests": [
+    {
+     "g": 37,
+     "changedWindow": [
+      40
+     ],
+     "originalNext": 40
+    },
+    {
+     "g": 45,
+     "changedWindow": [
+      48
+     ],
+     "originalNext": 48
+    },
+    {
+     "g": 58,
+     "changedWindow": [
+      61
+     ],
+     "originalNext": 61
+    },
+    {
+     "g": 74,
+     "changedWindow": [
+      77
+     ],
+     "originalNext": 77
+    }
+   ]
+  },
+  "noPeriod": {
+   "will": {
+    "same": 0,
+    "better": [
+     [
+      30,
+      27,
+      29
+     ],
+     [
+      35,
+      32,
+      34
+     ],
+     [
+      47,
+      42,
+      45
+     ],
+     [
+      57,
+      53,
+      55
+     ],
+     [
+      65,
+      61,
+      63
+     ],
+     [
+      81,
+      77,
+      79
+     ]
+    ],
+    "lag": {
+     "2": 23,
+     "3": 20,
+     "4": 14,
+     "1": 2
+    }
+   },
+   "beforePresent": {
+    "same": 0,
+    "better": [
+     [
+      30,
+      27,
+      29
+     ],
+     [
+      35,
+      32,
+      34
+     ],
+     [
+      47,
+      42,
+      45
+     ],
+     [
+      57,
+      53,
+      55
+     ],
+     [
+      65,
+      61,
+      63
+     ],
+     [
+      81,
+      77,
+      79
+     ]
+    ],
+    "lag": {
+     "2": 23,
+     "3": 20,
+     "4": 14,
+     "1": 2
+    }
+   },
+   "shifted": [
+    27,
+    29,
+    32,
+    34,
+    37,
+    40,
+    42,
+    45,
+    48,
+    50,
+    53,
+    55,
+    58,
+    61,
+    63,
+    66,
+    69,
+    71,
+    74,
+    77,
+    79,
+    82,
+    84
+   ],
+   "mainConflicts": [
+    27,
+    32,
+    37,
+    40,
+    42,
+    50,
+    53,
+    55,
+    66,
+    69,
+    71,
+    74,
+    77,
+    82
+   ],
+   "meanAllWrittenGainMS": 8.83770652138122,
+   "totalMS": 203.26724999176804,
+   "medianMS": 7.069624996802304,
+   "beforeNextMove": [
+    29,
+    34
+   ],
+   "cuts": {
+    "27": {
+     "input": 22,
+     "lead": 5.877708332263865,
+     "dueVsNextBeginMS": 1.6379999942728318,
+     "reductionToNextBegin": 9.182193352167944,
+     "busyMS": 5.05945833720034,
+     "advanceWrittenMS": 0.8450416644336656,
+     "willSlackAfterBusyMS": 0.031958334147930145,
+     "endSlackAfterBusyMS": 0.2431216707918793,
+     "observedWriteMS": 0.6642916705459356,
+     "willMarginMS": -0.6323333363980055,
+     "endMarginMS": -0.42116999975405633
+    },
+    "29": {
+     "input": 24,
+     "lead": 15.566958332783543,
+     "dueVsNextBeginMS": -0.23483332915930077,
+     "reductionToNextBegin": -1.5303988647680455,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 15.588124995701946,
+     "willSlackAfterBusyMS": 6.651416668319143,
+     "endSlackAfterBusyMS": 6.843456663773395,
+     "observedWriteMS": 0.6152083369670436,
+     "willMarginMS": 6.0362083313521,
+     "endMarginMS": 6.2282483268063515
+    },
+    "32": {
+     "input": 27,
+     "lead": 7.316999995964579,
+     "dueVsNextBeginMS": 1.2610416670213453,
+     "reductionToNextBegin": 7.216880803961512,
+     "busyMS": 4.318458333727904,
+     "advanceWrittenMS": 3.0220833359635435,
+     "willSlackAfterBusyMS": 0.035708333598449826,
+     "endSlackAfterBusyMS": 0.25712166825542226,
+     "observedWriteMS": 0.6662499945377931,
+     "willMarginMS": -0.6305416609393433,
+     "endMarginMS": -0.40912832628237084
+    },
+    "34": {
+     "input": 29,
+     "lead": 16.308666665281635,
+     "dueVsNextBeginMS": -1.3566666675615124,
+     "reductionToNextBegin": -9.067061734692604,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 16.327708333847113,
+     "willSlackAfterBusyMS": 7.294791670574341,
+     "endSlackAfterBusyMS": 7.518166668887716,
+     "observedWriteMS": 0.6593333309865557,
+     "willMarginMS": 6.635458339587785,
+     "endMarginMS": 6.85883333790116
+    },
+    "37": {
+     "input": 32,
+     "lead": 9.395000000949949,
+     "dueVsNextBeginMS": 1.579083334945608,
+     "reductionToNextBegin": 8.899712102375457,
+     "busyMS": 3.540333331329748,
+     "advanceWrittenMS": 5.877375006093644,
+     "willSlackAfterBusyMS": 0.03175000165356323,
+     "endSlackAfterBusyMS": 0.24204666988225654,
+     "observedWriteMS": 0.6633749944739975,
+     "willMarginMS": -0.6316249928204343,
+     "endMarginMS": -0.42132832459174097
+    },
+    "40": {
+     "input": 35,
+     "lead": 5.5677916679997,
+     "dueVsNextBeginMS": 0.6271666716202162,
+     "reductionToNextBegin": 3.7333942134196274,
+     "busyMS": 4.481500000110827,
+     "advanceWrittenMS": 1.1251249961787835,
+     "willSlackAfterBusyMS": 0.028791662771254778,
+     "endSlackAfterBusyMS": 0.23337832681136206,
+     "observedWriteMS": 0.6749583335476927,
+     "willMarginMS": -0.646166670776438,
+     "endMarginMS": -0.4415800067363307
+    },
+    "42": {
+     "input": 37,
+     "lead": 15.334291667386424,
+     "dueVsNextBeginMS": 0.9086666686926037,
+     "reductionToNextBegin": 5.590820075329395,
+     "busyMS": 4.961250000633299,
+     "advanceWrittenMS": 10.39058333117282,
+     "willSlackAfterBusyMS": 0.0317083322443068,
+     "endSlackAfterBusyMS": 0.2602916647447273,
+     "observedWriteMS": 0.6499583323602565,
+     "willMarginMS": -0.6182500001159497,
+     "endMarginMS": -0.38966666761552915
+    },
+    "45": {
+     "input": 40,
+     "lead": 8.410083333728835,
+     "dueVsNextBeginMS": 10.103166663611773,
+     "reductionToNextBegin": 38.437735795268736,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 12.663583336689044,
+     "willSlackAfterBusyMS": -4.394749994389713,
+     "endSlackAfterBusyMS": -4.195376663119532,
+     "observedWriteMS": 0.8988333356683142,
+     "willMarginMS": -5.293583330058027,
+     "endMarginMS": -5.094209998787846
+    },
+    "48": {
+     "input": 43,
+     "lead": 5.101083334011491,
+     "dueVsNextBeginMS": 10.298041670466773,
+     "reductionToNextBegin": 38.79252569352929,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 5.14291666331701,
+     "willSlackAfterBusyMS": -4.1750833406695165,
+     "endSlackAfterBusyMS": -3.9679200053797103,
+     "observedWriteMS": 0.839416665257886,
+     "willMarginMS": -5.0145000059274025,
+     "endMarginMS": -4.807336670637596
+    },
+    "50": {
+     "input": 45,
+     "lead": 14.939749999030028,
+     "dueVsNextBeginMS": 1.812333328416571,
+     "reductionToNextBegin": 10.812181326008163,
+     "busyMS": 4.564083334116731,
+     "advanceWrittenMS": 10.398083337349817,
+     "willSlackAfterBusyMS": 0.06370833580149338,
+     "endSlackAfterBusyMS": 0.3059599985135719,
+     "observedWriteMS": 0.6973333292989992,
+     "willMarginMS": -0.6336249934975058,
+     "endMarginMS": -0.39137333078542724
+    },
+    "53": {
+     "input": 48,
+     "lead": 7.522500003688037,
+     "dueVsNextBeginMS": 4.864291666308418,
+     "reductionToNextBegin": 23.18684854207831,
+     "busyMS": 0.47216667007887736,
+     "advanceWrittenMS": 7.069624996802304,
+     "willSlackAfterBusyMS": 0.0317083322443068,
+     "endSlackAfterBusyMS": 0.24666667013661936,
+     "observedWriteMS": 0.7632916676811874,
+     "willMarginMS": -0.7315833354368806,
+     "endMarginMS": -0.516624997544568
+    },
+    "55": {
+     "input": 50,
+     "lead": 16.267249993688893,
+     "dueVsNextBeginMS": 3.1155833348748274,
+     "reductionToNextBegin": 16.056742104189436,
+     "busyMS": 2.788374993542675,
+     "advanceWrittenMS": 16.622875002212822,
+     "willSlackAfterBusyMS": 0.03137500607408583,
+     "endSlackAfterBusyMS": 0.24154000129783526,
+     "observedWriteMS": 0.7349583320319653,
+     "willMarginMS": -0.7035833259578794,
+     "endMarginMS": -0.49341833073413
+    },
+    "58": {
+     "input": 53,
+     "lead": 9.234249999281019,
+     "dueVsNextBeginMS": 5.995958330458961,
+     "reductionToNextBegin": 27.056098387273398,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 9.256041666958481,
+     "willSlackAfterBusyMS": -0.0026666675694286823,
+     "endSlackAfterBusyMS": 0.2034183344221674,
+     "observedWriteMS": 0.8160416691680439,
+     "willMarginMS": -0.8187083367374726,
+     "endMarginMS": -0.6126233347458765
+    },
+    "61": {
+     "input": 56,
+     "lead": 5.436458333861083,
+     "dueVsNextBeginMS": 9.407333331182599,
+     "reductionToNextBegin": 36.7514633750863,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 5.484791669005062,
+     "willSlackAfterBusyMS": -2.7071666627307422,
+     "endSlackAfterBusyMS": -2.508286663214676,
+     "observedWriteMS": 0.8885416682460345,
+     "willMarginMS": -3.595708330976777,
+     "endMarginMS": -3.3968283314607106
+    },
+    "63": {
+     "input": 58,
+     "lead": 15.861333333305083,
+     "dueVsNextBeginMS": 8.842833332892042,
+     "reductionToNextBegin": 35.78120706368385,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 15.878916667134035,
+     "willSlackAfterBusyMS": -2.9339999964577146,
+     "endSlackAfterBusyMS": -2.7352516626706347,
+     "observedWriteMS": 0.8471666660625488,
+     "willMarginMS": -3.7811666625202633,
+     "endMarginMS": -3.5824183287331834
+    },
+    "66": {
+     "input": 61,
+     "lead": 7.927291670057457,
+     "dueVsNextBeginMS": 3.536541662469972,
+     "reductionToNextBegin": 17.912284089148546,
+     "busyMS": 2.616791673062835,
+     "advanceWrittenMS": 5.3317916608648375,
+     "willSlackAfterBusyMS": 0.03583332727430388,
+     "endSlackAfterBusyMS": 0.27283500094199553,
+     "observedWriteMS": 0.7380833339993842,
+     "willMarginMS": -0.7022500067250803,
+     "endMarginMS": -0.46524833305738866
+    },
+    "69": {
+     "input": 64,
+     "lead": 5.58291666675359,
+     "dueVsNextBeginMS": 6.249791666050442,
+     "reductionToNextBegin": 27.768932561579675,
+     "busyMS": 0.2479999966453761,
+     "advanceWrittenMS": 5.416500003775582,
+     "willSlackAfterBusyMS": 0.036666664527729154,
+     "endSlackAfterBusyMS": 0.2614149998407811,
+     "observedWriteMS": 0.8271666665677913,
+     "willMarginMS": -0.7905000020400621,
+     "endMarginMS": -0.5657516667270102
+    },
+    "71": {
+     "input": 66,
+     "lead": 15.019250000477768,
+     "dueVsNextBeginMS": 1.1017499928129837,
+     "reductionToNextBegin": 6.830051978350249,
+     "busyMS": 5.607833336398471,
+     "advanceWrittenMS": 9.429958336113486,
+     "willSlackAfterBusyMS": 0.03704166738316417,
+     "endSlackAfterBusyMS": 0.24028666666708887,
+     "observedWriteMS": 0.6579999972018413,
+     "willMarginMS": -0.6209583298186772,
+     "endMarginMS": -0.41771333053475246
+    },
+    "74": {
+     "input": 69,
+     "lead": 8.278374996734783,
+     "dueVsNextBeginMS": 3.031708336493466,
+     "reductionToNextBegin": 15.80242464088487,
+     "busyMS": 2.319749997695908,
+     "advanceWrittenMS": 5.980624999210704,
+     "willSlackAfterBusyMS": 0.028999995265621692,
+     "endSlackAfterBusyMS": 0.23595666425535455,
+     "observedWriteMS": 0.786333330324851,
+     "willMarginMS": -0.7573333350592293,
+     "endMarginMS": -0.5503766660694964
+    },
+    "77": {
+     "input": 72,
+     "lead": 5.367041667341255,
+     "dueVsNextBeginMS": 4.381874998216517,
+     "reductionToNextBegin": 21.31655278164587,
+     "busyMS": 1.2546250072773546,
+     "advanceWrittenMS": 4.153791662247386,
+     "willSlackAfterBusyMS": 0.033041666029021144,
+     "endSlackAfterBusyMS": 0.25183500110870227,
+     "observedWriteMS": 0.7780833329888992,
+     "willMarginMS": -0.7450416669598781,
+     "endMarginMS": -0.5262483318801969
+    },
+    "79": {
+     "input": 74,
+     "lead": 14.895499996782746,
+     "dueVsNextBeginMS": 6.255125001189299,
+     "reductionToNextBegin": 29.560674774038954,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 17.52329165901756,
+     "willSlackAfterBusyMS": -0.8458750016870908,
+     "endSlackAfterBusyMS": -0.6455433394876309,
+     "observedWriteMS": 0.7751666707918048,
+     "willMarginMS": -1.6210416724788956,
+     "endMarginMS": -1.4207100102794357
+    },
+    "82": {
+     "input": 77,
+     "lead": 7.759666666970588,
+     "dueVsNextBeginMS": 1.59854166849982,
+     "reductionToNextBegin": 8.983956980899366,
+     "busyMS": 4.395916665089317,
+     "advanceWrittenMS": 3.3851666667032987,
+     "willSlackAfterBusyMS": 0.033125004847534,
+     "endSlackAfterBusyMS": 0.24941167066572234,
+     "observedWriteMS": 0.7462499997927807,
+     "willMarginMS": -0.7131249949452467,
+     "endMarginMS": -0.4968383291270584
+    },
+    "84": {
+     "input": 79,
+     "lead": 16.323041665600613,
+     "dueVsNextBeginMS": null,
+     "reductionToNextBegin": null,
+     "busyMS": 0.0,
+     "advanceWrittenMS": 16.353250000975095,
+     "willSlackAfterBusyMS": null,
+     "endSlackAfterBusyMS": null,
+     "observedWriteMS": 1.0407916633994319,
+     "willMarginMS": null,
+     "endMarginMS": null
+    }
+   }
+  }
+ }
+}

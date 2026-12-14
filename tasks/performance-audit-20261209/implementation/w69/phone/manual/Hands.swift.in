@@ -1,0 +1,158 @@
+
+#if DEBUG
+// The only associated objects are drawable IDs. No pointer, position, touch or screen content is saved.
+final class HandsFrames: @unchecked Sendable {
+    static let shared = HandsFrames()
+    struct Event: Codable, Sendable {
+        let t: Double
+        let kind: String
+        let id: Int?
+        let value: Double?
+    }
+    private let mutex = NSLock()
+    private weak var owner: CAMetalLayer?
+    private var serial = 0
+    private var active = false
+    private var turning = false
+    private var events = [Event]()
+    func attach(_ target: CAMetalLayer) {
+        mutex.withLock {
+            if owner !== target { owner = target }
+            active = true
+        }
+    }
+    func mark(_ label: String) {
+        let time = CACurrentMediaTime()
+        mutex.withLock {
+            if active { events.append(.init(t: time, kind: label, id: nil, value: nil)) }
+        }
+    }
+    func turn(_ pending: Bool) {
+        mutex.withLock {
+            if active && pending != turning {
+                turning = pending
+                events.append(.init(t: CACurrentMediaTime(), kind: pending ? "turn+" : "turn-", id: nil, value: nil))
+            }
+        }
+    }
+    func track(_ output: CAMetalDrawable, layer: CAMetalLayer, began: Double) {
+        let id: Int = mutex.withLock {
+            guard active, owner === layer else { return 0 }
+            serial += 1
+            events.append(.init(t: began, kind: "get", id: serial, value: CACurrentMediaTime()))
+            return serial
+        }
+        guard id > 0 else { return }
+        output.addPresentedHandler { [self] d in
+            let when = d.presentedTime
+            let cb = CACurrentMediaTime()
+            mutex.withLock { events.append(.init(t: when, kind: "shown", id: id, value: cb)) }
+        }
+    }
+    func drain() -> [Event] {
+        mutex.withLock {
+            let chunk = events
+            events = []
+            return chunk
+        }
+    }
+}
+
+@MainActor private final class HandsJournal: NSObject {
+    static let shared = HandsJournal()
+    private let io = DispatchQueue(label: "phone.fixture.recorder", qos: .utility)
+    private weak var vm: PositionPlayViewModel?
+    private weak var daily: DailyClearanceController?
+    private var folder: URL?
+    private var index = 0
+    private var samples = [Reading]()
+    private let pid = Int(ProcessInfo.processInfo.processIdentifier)
+    private let mode = ProcessInfo.processInfo.arguments.contains("-hands69Verify") ? "verify" : "manual"
+    private struct Reading: Codable, Sendable {
+        let t, wall: Double
+        let cause: String
+        let level: Float
+        let power, thermal: Int
+        let lowPower, active, attached, playing, first, drag, wheel, moving, turning, mode3D: Bool
+        let brightness: Double
+        let shots, targetRate, selected: Int
+    }
+    private struct Block: Codable, Sendable {
+        let pid, seq: Int
+        let mode: String
+        let samples: [Reading]
+        let events: [HandsFrames.Event]
+    }
+    private struct Head: Codable, Sendable {
+        let pid, seq: Int
+        let mode, session: String
+        let stamp: Double
+    }
+    func start(_ model: PositionPlayViewModel, _ game: DailyClearanceController, layer: CAMetalLayer) -> Bool {
+        guard folder == nil, Phone69.manual, Bundle.main.bundleIdentifier == "com.youbilliards.w69native" else { return false }
+        let root = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Hands69")
+        let dir = root.appendingPathComponent(mode + "-" + String(pid) + "-" + UUID().uuidString)
+        do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) }
+        catch { return false }
+        folder = dir
+        vm = model
+        daily = game
+        HandsFrames.shared.attach(layer)
+        HandsFrames.shared.mark("ready")
+        let hub = NotificationCenter.default
+        for key in [UIApplication.willResignActiveNotification, UIApplication.didEnterBackgroundNotification,
+                    UIApplication.didBecomeActiveNotification, UIDevice.batteryLevelDidChangeNotification,
+                    UIDevice.batteryStateDidChangeNotification, ProcessInfo.thermalStateDidChangeNotification] {
+            hub.addObserver(self,selector:#selector(signal(_:)),name:key,object:nil)
+        }
+        sample("ready")
+        flush()
+        Task { @MainActor [weak self] in
+            while let self, self.vm != nil {
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                guard !Task.isCancelled else { return }
+                self.sample("tick")
+                self.flush()
+            }
+        }
+        return true
+    }
+    @objc private nonisolated func signal(_ note: Notification) {
+        let reason = note.name.rawValue
+        Task { @MainActor [weak self] in
+            self?.sample(reason)
+            self?.flush()
+        }
+    }
+    func sample(_ reason: String) {
+        guard let vm, folder != nil else { return }
+        let v = vm.scene.closeupViewport
+        if let layer = v?.layer as? NativeLayer66 { HandsFrames.shared.attach(layer) }
+        let p = ProcessInfo.processInfo
+        let u = UIDevice.current
+        samples.append(Reading(t: CACurrentMediaTime(), wall: Date().timeIntervalSince1970, cause: reason,
+            level: u.batteryLevel, power: u.batteryState.rawValue, thermal: p.thermalState.rawValue,
+            lowPower: p.isLowPowerModeEnabled, active: UIApplication.shared.applicationState == .active,
+            attached: v?.window != nil, playing: vm.isPlaying, first: vm.scene.cameraRig?.playerView == .firstPerson,
+            drag: vm.isAimTableDragging, wheel: vm.isAimWheelDragging, moving: v?.isPlaying ?? false,
+            turning: vm.scene.cameraRig?.isTransitioning == true, mode3D: vm.cameraMode == .perspective3D,
+            brightness: Double(UIScreen.main.brightness), shots: daily?.shotCount ?? -1,
+            targetRate: v?.preferredFramesPerSecond ?? 0, selected: UserPreferences.shared.renderFrameRate.rawValue))
+    }
+    func flush() {
+        guard let folder else {return}
+        let batch = Block(pid:pid,seq:index,mode:mode,samples:samples,events:HandsFrames.shared.drain())
+        let head = Head(pid:pid,seq:index,mode:mode,session:folder.lastPathComponent,stamp:CACurrentMediaTime())
+        samples=[]
+        index += 1
+        io.async {
+            do {
+                let encoder=JSONEncoder()
+                let file=folder.appendingPathComponent(String(format:"%06d.json",batch.seq))
+                try encoder.encode(batch).write(to:file,options:.atomic)
+                try encoder.encode(head).write(to:folder.deletingLastPathComponent().appendingPathComponent("latest.json"),options:.atomic)
+            } catch { NSLog("Hands69 write failed %@",String(describing:error)) }
+        }
+    }
+}
+#endif

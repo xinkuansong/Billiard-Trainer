@@ -1,0 +1,384 @@
+--- a/CuePhys/Core/Scene/MobileReferenceLighting.swift
++++ b/CuePhys/Core/Scene/MobileReferenceLighting.swift
+@@ -362,7 +362,7 @@
+     }
+     #endif
+ 
+-    static func apply(to scene:AngleTrainingScene) {
++    static func apply(to scene:AngleTrainingScene, enableR21: Bool = false) {
+         // Display mapping belongs to the current materials, independently of
+         // whether this scene already owns the reference light rig.
+         defer {
+@@ -394,13 +394,14 @@
+             var needsClothLighting = false
+             scene.tableNode?.enumerateChildNodes { node, _ in
+                 for material in node.geometry?.materials ?? [] where material.name == "TaiNi" {
++                    R21Cloth.recheck(material, in: scene, enabled: enableR21)
+                     if material.shaderModifiers?[.surface]?.contains("_surface.emission.rgb = ") != true {
+                         needsClothLighting = true
+                     }
+                 }
+             }
+             if needsClothLighting {
+-                refreshClothLighting(in: scene, ballCount: scene.contactOcclusion?.capacity ?? scene.allBallNodes.count)
++                refreshClothLighting(in: scene, ballCount: scene.contactOcclusion?.capacity ?? scene.allBallNodes.count, enableR21: enableR21)
+             }
+             return
+         }
+@@ -426,7 +427,7 @@
+                       probe: scene.roomReflectionProbe, profile: scene.renderingProfile,
+                       brightensTrainingMaterials: scene.declaredRenderRecipe == .liveReference)
+         }
+-        refreshClothLighting(in: scene, ballCount: scene.allBallNodes.count)
++        refreshClothLighting(in: scene, ballCount: scene.allBallNodes.count, enableR21: enableR21)
+         scene.tableNode?.enumerateChildNodes { node, _ in
+             for material in node.geometry?.materials ?? [] where material.name == "MG_Gold" {
+                 // Warm painted/cast leg body, not a polished conductor. Restrict
+@@ -468,7 +469,7 @@
+ 
+     /// Reapply only the cloth program after custom-ball uniform storage grows.
+     /// The contact program must have just been rebuilt, so lighting is appended once.
+-    static func refreshClothLighting(in scene: AngleTrainingScene, ballCount: Int,
++    static func refreshClothLighting(in scene: AngleTrainingScene, ballCount: Int, enableR21: Bool = false,
+                                      staticFieldRequested: Bool = StaticClothIrradiance.requested()) {
+         #if DEBUG
+         let clothPrototype = scene.usesClothLightingPrototype
+@@ -508,6 +509,8 @@
+         scene.tableNode?.enumerateChildNodes { node,_ in
+             for m in node.geometry?.materials ?? [] where m.name == "TaiNi" {
+                 var mods=m.shaderModifiers ?? [:]
++                var streamedR21 = false
++                var filterR21: Bool?
+                 var contactSource = mods[.surface] ?? "#pragma body"
+                 // The shared buffer carries legacy 85% artistic opacity. Decode
+                 // it for opaque sphere ambient visibility, as direct shadows do.
+@@ -539,10 +542,12 @@
+                     m.setValue(nil, forKey: "temporalField1")
+                     if ClothShadowProgram.requested(), let source = mods[.surface],
+                        let optimized = GuardComboContactArrayShader.replacingLocalBalls(in: source) {
++                        filterR21 = MTLCreateSystemDefaultDevice()?.supports32BitFloatFiltering
+                         if StreamingClothIrradiance.isEnabled(for: scene.tablePreferencePage,
+-                                supportsFloatFiltering: MTLCreateSystemDefaultDevice()?.supports32BitFloatFiltering),
++                                supportsFloatFiltering: filterR21),
+                            let streamed = StreamingClothIrradiance.replacingPolygon(in: optimized) {
+                             mods[.surface] = streamed
++                            streamedR21 = true
+                         } else {
+                             mods[.surface] = optimized
+                         }
+@@ -594,6 +599,9 @@
+                     applyHighlightHeadroom(to: m, exposureOffset: scene.cameraNode.camera?.exposureOffset ?? 0)
+                     applyTrainingBrightness(to: m)
+                 }
++                R21Cloth.prepare(m, in: scene, enabled: enableR21, origin: streamedR21 ? .streamedW30 : .other,
++                                 filtering: filterR21, slots: ballCount, support: program.state,
++                                 prototype: clothPrototype, ltc: installedLTC != nil)
+             }
+         }
+         #if DEBUG
+@@ -1254,3 +1262,249 @@
+     }
+ }
+ #endif
++
++import Foundation
++
++/// Apply only at TaiNi material preparation, after all other modifiers are final.
++/// Never called by the renderer delegate or the physics solver.
++enum R21Cloth {
++    static let original = "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
++    static let candidate = "029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0"
++    private static let hash = GuardComboContactArrayShader.sha256
++
++    // All fields must be supplied by this preparation pass. In particular, a
++    // missing static field alone does not imply that W30 was selected.
++    enum Origin { case streamedW30, revalidateOwned, other }
++    struct Context {
++        var enabled: Bool
++        var page: TablePreferencePage?
++        var recipe: TableRenderRecipe?
++        var supportsFloatFiltering: Bool?
++        var origin: Origin
++        var state: DailyClothSupportExperiment.State
++        var generatedSlots: Int
++        var boundSlots: Int?
++        var uniformBytes: Int?
++        var hasStaticField: Bool
++        var hasLTC: Bool
++        var prototype: Bool
++        var hasOtherProgram: Bool
++        var twoReferencePanels: Bool
++        var geometrySHA: String?
++        var fragmentSHA: String?
++
++        var eligible: Bool {
++            enabled && recipe == .liveReference && page == .dailyClearance &&
++            supportsFloatFiltering == false &&
++            StreamingClothIrradiance.isEnabled(for: page, supportsFloatFiltering: supportsFloatFiltering) &&
++            origin != .other && StreamingClothIrradiance.outputSHA256 == original &&
++            state.request == .guardCombo && state.requested && state.effective &&
++            state.fallbackReason == nil && state.profile == "R" && state.sampling == "reference" &&
++            state.variant == "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113" &&
++            state.capacity == 16 && generatedSlots == 16 && boundSlots == 16 && uniformBytes == 256 &&
++            !hasStaticField && !hasLTC && !prototype && !hasOtherProgram && twoReferencePanels &&
++            geometrySHA == "ce4f149a18fe91d8bb3c56319cedf79428fbf0d0016501d9ca71392c9b7f229b" &&
++            fragmentSHA == "8449d0ddec2486902b2df5cb8be079ff03832aeec8235754b4ba834cfe0c9b4e"
++        }
++    }
++
++    /// Preserve unknown input verbatim. Revoke only a verified, owned B.
++    static func resolve(_ source: String?, context: Context?) -> String? {
++        guard let source else { return nil }
++        let digest = hash(source)
++        if digest == candidate {
++            if context?.eligible == true { return source }
++            return rewrite(source, installing: false) ?? source
++        }
++        guard digest == original, context?.origin == .streamedW30, context?.eligible == true else { return source }
++        return rewrite(source, installing: true) ?? source
++    }
++
++    // Wrap the original sampled loop as the fallback. Only these three edits
++    // belong to R21. Their inverse reconstructs the original without caching it.
++    private static func rewrite(_ source: String, installing: Bool) -> String? {
++        let body = "#pragma body"
++        let loop = "for(int panel=0;panel<2;++panel) {\n // 64 samples"
++        let nap = "// v64ClothNap"
++        let edits = [(body, functions + "\n\n" + body),
++                     (loop, branch + "\n" + loop),
++                     (nap, "}\n" + nap)]
++        var result = source
++        for (plain, wrapped) in edits {
++            let (from, to) = installing ? (plain, wrapped) : (wrapped, plain)
++            guard let match = result.range(of: from, options: .literal),
++                  result.range(of: from, options: .literal, range: match.upperBound..<result.endIndex) == nil
++            else { return nil }
++            result.replaceSubrange(match, with: to)
++        }
++        return hash(result) == (installing ? candidate : original) ? result : nil
++    }
++
++    private static let branch = """
++    float vn21=dot(n,v);
++    bool clear21=!diagnosticGlobalQuality && abs(p.x)<=2.54f && abs(p.z)<=1.27f &&
++        p.y>=0.f && p.y<=.9f && v.y>=0.f && vn21>=0.f && a2>=.0625f && a2<=1.f &&
++        n.y*(3.f-p.y)-n.x*p.x-n.z*p.z-2.54f*abs(n.x)-1.27f*abs(n.z)>.05f;
++    if(clear21){E=front21(p,n);S=lit21(p,n,v,nv,a2,shadowPossible);}
++    else {
++    """
++
++    private static let functions = """
++    // W30 only. All four outer corners in front, both panels clear.
++    // Neither a material LUT nor a history buffer. Every operation uses this fragment.
++    inline float3 front21(float3 p,float3 n) {
++        float H=3.f-p.y;
++        float4 b=float4(2.54f+p.x,1.27f-p.z,2.54f-p.x,1.27f+p.z);
++        float4 m=float4(-p.z,-p.x,p.z,p.x);
++        float4 L=float4(1.27f,2.54f,1.27f,2.54f);
++        float4 r2=H*H+b*b, r=sqrt(r2);
++        float4 arc=atan2((2.f*L)*r,r2+(m-L)*(m+L));
++        float4 proj=H*float4(n.x,-n.z,-n.x,n.z)+n.y*b;
++        float total=.5f*abs(dot(proj/r,arc));
++        return float3(1.f,.985f,.96f)*(12.96944123374527f/3.14159265f)*total;
++    }
++
++    // X varies by column; each four-row packet shares its X/Y contractions.
++    // Build the three scalar products directly. Preserve panel, X, Z order.
++    inline float3 lit21(float3 p,float3 n,float3 v,float nv,float a2,bool near21) {
++        float H=3.f-p.y;
++        float vv=dot(v,v), vn=dot(n,v);
++        float viewD=nv+sqrt(a2+(1.f-a2)*nv*nv);
++        float sum=0.f;
++        int nx=near21?8:2, nz=near21?4:2;
++        float area=v62EmitterArea(0)/float(nx*nz);
++        for(int panel=0;panel<2;++panel) {
++            for(int ix=0;ix<nx;++ix) {
++                float x=v62EmitterU(panel).x*(2.f*(float(ix)+.5f)/float(nx)-1.f)-p.x;
++                float xxH=x*x+H*H, nxH=n.x*x+n.y*H, vxH=v.x*x+v.y*H;
++                for(int iz=0;iz<nz;++iz) {
++                    float z=(v62EmitterCenter(panel).z+v62EmitterV(panel).z*(2.f*(float(iz)+.5f)/float(nz)-1.f))-p.z;
++                    float rr=xxH+z*z;
++                    float inv=rsqrt(rr);
++                    float nl=(nxH+n.z*z)*inv;
++                    float vl=(vxH+v.z*z)*inv;
++                    float ih=rsqrt(1.f+vv+2.f*vl);
++                    float nh=max(0.f,(nl+vn)*ih),vh=max(0.f,(vl+vv)*ih);
++                    float denom=1.f+(a2-1.f)*nh*nh;
++                    float lightD=nl+sqrt(a2+(1.f-a2)*nl*nl);
++                    float u=1.f-vh, u2=u*u;
++                    float F=.012f+.988f*u2*u2*u;
++                    sum+=nl*inv*F/(rr*denom*denom*lightD);
++                }
++            }
++        }
++        float factor=(12.96944123374527f/3.14159265f)*area*H*a2/(3.14159265f*viewD);
++        return float3(1.f,.985f,.96f)*(factor*sum);
++    }
++    """
++}
++
++import SceneKit
++import Metal
++
++/// Called only from the two preparation sites in MobileReferenceLighting.
++/// A second visit to an already lit table cannot promote a new source.
++extension R21Cloth {
++    static func prepare(_ m: SCNMaterial, in scene: AngleTrainingScene, enabled: Bool,
++                        origin: Origin, filtering: Bool?, slots: Int,
++                        support: DailyClothSupportExperiment.State, prototype: Bool, ltc: Bool) {
++        guard m.name == "TaiNi", var final = m.shaderModifiers, let current = final[.surface] else { return }
++        if origin == .other || !enabled {
++            if let previous = resolve(current, context: nil), previous != current {
++                final[.surface] = previous
++                m.shaderModifiers = final
++            }
++            return
++        }
++        let context = Context(
++            enabled: enabled, page: scene.tablePreferencePage,
++            recipe: scene.declaredRenderRecipe, supportsFloatFiltering: filtering,
++            origin: origin, state: support,
++            generatedSlots: slots, boundSlots: scene.contactOcclusion?.capacity,
++            uniformBytes: (m.value(forKey: "contactUniforms") as? Data)?.count,
++            hasStaticField: scene.staticClothIrradiance != nil,
++            hasLTC: ltc, prototype: prototype,
++            hasOtherProgram: m.program != nil || final[.lightingModel] != nil,
++            twoReferencePanels: R21Entry.matches(scene.rootNode, scene.recipeLightNodes),
++            geometrySHA: final[.geometry].map(GuardComboContactArrayShader.sha256),
++            fragmentSHA: final[.fragment].map(GuardComboContactArrayShader.sha256))
++        if let next = resolve(current, context: context), next != current {
++            final[.surface] = next
++            m.shaderModifiers = final
++        }
++    }
++
++    static func recheck(_ m: SCNMaterial, in scene: AngleTrainingScene, enabled: Bool) {
++        guard let current = m.shaderModifiers?[.surface],
++              GuardComboContactArrayShader.sha256(current) == candidate else { return }
++        #if DEBUG
++        let prototype = scene.usesClothLightingPrototype
++        #else
++        let prototype = false
++        #endif
++        // Only the exact, already installed W69 B can take this path.
++        let state = scene.safeClothSupportState
++        prepare(m, in: scene, enabled: enabled && scene.clothSupportRequest == state.request &&
++                ClothShadowProgram.requested(), origin: .revalidateOwned,
++                filtering: MTLCreateSystemDefaultDevice()?.supports32BitFloatFiltering,
++                slots: state.capacity, support: state, prototype: prototype, ltc: scene.clothSpecularLTC != nil)
++    }
++}
++
++import SceneKit
++
++// Isolated interactive build only. No fixture, input playback or account changes.
++enum R21Entry {
++    static func requested(bundle: String?, arguments: [String]) -> Bool {
++        #if DEBUG
++        return bundle == "com.youbilliards.r21user" &&
++            arguments.filter { $0.hasPrefix("-r21.") } == ["-r21.enabled"] &&
++            !arguments.contains("-rendering.referenceCloth") &&
++            !arguments.contains(ClothShadowProgram.disableArgument)
++        #else
++        return false
++        #endif
++    }
++
++    static let enabled = requested(bundle: Bundle.main.bundleIdentifier,
++                                   arguments: ProcessInfo.processInfo.arguments)
++
++    // Compare model nodes in the material-preparation transaction. Presentation
++    // may still refer to the preceding generation. No per-frame traversal.
++    static func matches(_ root: SCNNode, _ nodes: [SCNNode]) -> Bool {
++        let rig = MobileReferenceLighting.rig
++        let panels = rig.panels
++        guard nodes.count == 2, panels.count == 2, nodes[0] !== nodes[1], root.light == nil else { return false }
++        var found = 0
++        root.enumerateChildNodes { node, _ in
++            if node.light != nil { found += 1 }
++        }
++        guard found == 2 else { return false }
++        for (node, panel) in zip(nodes, panels) {
++            let expected = SCNNode()
++            expected.transform = panel.transform
++            let size = SIMD3<Float>(Float(2 * simd_length(panel.u)), Float(2 * simd_length(panel.v)), 0)
++            let intensity = 15000 * CGFloat(rig.radiance / 44.5714854 * panel.area * panel.gain)
++            guard node.parent === root, node.name == "S267AreaPanel", !node.isHidden,
++                  node.opacity == 1, node.animationKeys.isEmpty, !node.hasActions,
++                  node.constraints?.isEmpty != false, node.simdPivot == matrix_identity_float4x4,
++                  node.simdTransform == expected.simdTransform, let light = node.light,
++                  light.type == .area, light.areaType == .rectangle, light.areaExtents == size,
++                  light.doubleSided, !light.drawsArea, !light.castsShadow,
++                  light.intensity == intensity, light.attenuationEndDistance == 10,
++                  light.animationKeys.isEmpty, light.temperature == SCNLight().temperature,
++                  (light.color as? NSObject)?.isEqual(SCNLight().color) == true else { return false }
++        }
++        return true
++    }
++
++    // Restore only the exact program we own. Never alter shared live material
++    // through a preview copy. Retain unrelated modifiers and uniform payloads.
++    static func restore(_ material: SCNMaterial) {
++        guard material.name == "TaiNi", var mods = material.shaderModifiers,
++              let surface = mods[.surface], GuardComboContactArrayShader.sha256(surface) == R21Cloth.candidate,
++              let original = R21Cloth.resolve(surface, context: nil), original != surface else { return }
++        mods[.surface] = original
++        material.shaderModifiers = mods
++    }
++}
+--- a/CuePhys/Core/Scene/AngleTrainingScene.swift
++++ b/CuePhys/Core/Scene/AngleTrainingScene.swift
+@@ -29,7 +29,14 @@
+     var inputPresentationTimingProbe: TableInteractionTimingProbe?
+     #endif
+     /// Nil for authoring/export scenes, which retain their explicit configuration.
+-    var tablePreferencePage: TablePreferencePage?
++    var tablePreferencePage: TablePreferencePage? {
++        didSet {
++            guard R21Entry.enabled, oldValue == .dailyClearance, tablePreferencePage != oldValue else { return }
++            tableNode?.enumerateChildNodes { node, _ in
++                node.geometry?.materials.forEach(R21Entry.restore)
++            }
++        }
++    }
+     /// Only the full-screen 2D phone view supplies its own carpet.
+     var usesScreenCarpet = false {
+         didSet {
+@@ -456,6 +463,9 @@
+         if safeClothSupportRequested {
+             key += "|safeClothSupport=\(DailyClothSupportExperiment.cacheIdentity(request: clothSupportRequest))"
+         }
++        if R21Entry.enabled, tablePreferencePage == .dailyClearance, declaredRenderRecipe == .liveReference {
++            key += "|cloth=" + R21Cloth.candidate
++        }
+         return key
+     }
+     private var reusableTable: ReusableTable?
+@@ -577,7 +587,7 @@
+                     marker.parent.map { (marker, $0) }
+                 } : []
+                 for (marker, _) in preparedMarkers { marker.removeFromParentNode() }
+-                MobileReferenceLighting.apply(to: self)
++                MobileReferenceLighting.apply(to: self, enableR21: R21Entry.enabled)
+                 for (marker, parent) in preparedMarkers { parent.addChildNode(marker) }
+             }
+             #if DEBUG
+@@ -735,7 +745,7 @@
+             let expanded = MobileContactOcclusion(scene: self, trackedBalls: tracked)
+             self.contactOcclusion = expanded
+             if MobileReferenceLighting.requested {
+-                MobileReferenceLighting.refreshClothLighting(in: self, ballCount: expanded.capacity)
++                MobileReferenceLighting.refreshClothLighting(in: self, ballCount: expanded.capacity, enableR21: R21Entry.enabled)
+             }
+         }
+     }
+--- a/CuePhys/Core/Scene/RoomReflectionProbe.swift
++++ b/CuePhys/Core/Scene/RoomReflectionProbe.swift
+@@ -466,6 +466,7 @@
+                     if material.name == "TaiNi" {
+                         // Match the approved rail preview, whose reflection probe
+                         // was baked before the local rail/bed finish was applied.
++                        if R21Entry.enabled { R21Entry.restore(result) }
+                         MobileRailAppearance.remove(from: result)
+                         // The approved brightness is a display mapping, not extra
+                         // emitted light. Preserve the original reflection bake.

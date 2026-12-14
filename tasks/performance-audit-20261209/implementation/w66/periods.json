@@ -1,0 +1,82 @@
+{
+ "stroke": {
+  "longest": [
+   {
+    "start": 138.875,
+    "stop": 172.207,
+    "n": 1
+   },
+   {
+    "start": 205.536,
+    "stop": 238.87,
+    "n": 1
+   },
+   {
+    "start": 255.532,
+    "stop": 288.867,
+    "n": 1
+   }
+  ],
+  "matchedPairs": 37,
+  "slowShown": 16,
+  "over20ByStage": {
+   "will": {
+    "total": 36,
+    "withSlowShown": 16
+   },
+   "get": {
+    "total": 36,
+    "withSlowShown": 16
+   },
+   "ready": {
+    "total": 34,
+    "withSlowShown": 15
+   },
+   "did": {
+    "total": 36,
+    "withSlowShown": 16
+   }
+  },
+  "slowWithLongAcquire": 0
+ },
+ "roll": {
+  "longest": [
+   {
+    "start": 1055.47,
+    "stop": 1088.806,
+    "n": 1
+   },
+   {
+    "start": 1105.466,
+    "stop": 1138.797,
+    "n": 1
+   },
+   {
+    "start": 1155.463,
+    "stop": 1188.793,
+    "n": 1
+   }
+  ],
+  "matchedPairs": 288,
+  "slowShown": 56,
+  "over20ByStage": {
+   "will": {
+    "total": 91,
+    "withSlowShown": 25
+   },
+   "get": {
+    "total": 84,
+    "withSlowShown": 24
+   },
+   "ready": {
+    "total": 96,
+    "withSlowShown": 24
+   },
+   "did": {
+    "total": 84,
+    "withSlowShown": 24
+   }
+  },
+  "slowWithLongAcquire": 0
+ }
+}

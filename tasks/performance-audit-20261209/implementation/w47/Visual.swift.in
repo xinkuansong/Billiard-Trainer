@@ -1,0 +1,40 @@
+            // Freeze the one randomized presentation input, via the existing scene API.
+            // No camera override, material changes, HUD hiding or renderer snapshot.
+            let fixed = simd_quatf(angle:0.7,axis:simd_normalize(SIMD3<Float>(1,2,3)))
+            model.scene.setCueBallHomeOrientation(fixed)
+            c.requestInteractiveFrames()
+            try await pause(2450)
+            if let q=model.scene.cueBallNode?.simdOrientation.vector { results["rotation"]=[q.x.bitPattern,q.y.bitPattern,q.z.bitPattern,q.w.bitPattern] }
+            final["before"]=settled(model)
+            capture(model,"before")
+            zero()
+            guard c.begin47() else {save("no start");return}
+            for _ in 0..<6 {
+                guard c.move47(1.5) else {save("no move");return}
+                try await pause(45)
+            }
+            c.end47(cancelled:false)
+            try await wait(model)
+            try await pause(680)
+            counts["release"]=report()
+            final["release"]=settled(model)
+            capture(model,"release")
+            setLoupe(true)
+            try await pause(530)
+            zero()
+            guard c.begin47() else {save("no reverse");return}
+            for _ in 0..<6 {
+                guard c.move47(-1.5) else {save("no reverse move");return}
+                try await pause(45)
+            }
+            try await pause(920)
+            results["hasSnapshot"]=model.closeupSnapshot != nil
+            final["loupe"]=settled(model)
+            counts["loupe"]=report()
+            capture(model,"loupe")
+            c.end47(cancelled:true)
+            try await wait(model)
+            setLoupe(false)
+            try await pause(350)
+            results["foreground"]=UIApplication.shared.applicationState == .active
+            save("done")

@@ -1,0 +1,21 @@
+    var enabled60 = true
+    var wake60 = [[String:Any]]()
+    private var trial60 = Positions60()
+    private let points60:[Double] = POINTS60
+    func mark60(_ stage:String,_ delayed:Bool) {
+        let time=CACurrentMediaTime()
+        wake60.append(["t":time,"stage":stage,"delayed":delayed])
+    }
+    private func move(_ model:PositionPlayViewModel,_ c:AngleSceneView.Coordinator,_ index:Int,_ delta:Float,_ planned:Double,_ sent:Double) {
+        let arrival=CACurrentMediaTime()
+        c.send60(trial60,index,points60[index-1])
+        let end=CACurrentMediaTime()
+        var row=reading(model)
+        row["index"]=index
+        row["planned"]=planned
+        row["sent"]=sent
+        row["arrival"]=arrival
+        row["begin"]=arrival
+        row["end"]=end
+        changes.append(row)
+    }

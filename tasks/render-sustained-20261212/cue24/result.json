@@ -1,0 +1,210 @@
+{
+  "shader": {
+    "original": "7be9ca7047010e3df2d9b7b51595594de9e255861bf3daa0e9264e0088aee438",
+    "trial": "11749dc2a98a6acaa30cd50939ca23cb18ffc09e4d4d32415442bbfb4b80ea35",
+    "production": "c822c920af955ba2a9a47cb4bc4c037623c08d4d61938735540053debf872e92"
+  },
+  "model": "73e43df002f07637656b767fdc105033d10f0d764f6d91aa7a5276cf1c885fb6",
+  "low": {
+    "poses": [
+      {
+        "will": 16,
+        "verticalFOV": 27.485248565673828,
+        "allCue": 116501,
+        "satin": 116450,
+        "byMaterial": [
+          72072,
+          44376,
+          2
+        ],
+        "samplePairs": 1863200,
+        "skips": 18236,
+        "skipShare": 0.009787462430227566,
+        "oneWholePanel": 0,
+        "grid": {
+          "2x2": 0.008182696436238729,
+          "8x4": 0.004143945899527694
+        },
+        "upperOneDegree": 0.012560648346930013,
+        "upperFiveDegrees": 0.022278875053671102,
+        "binary32": {
+          "pixelsPerRoughness": 3757,
+          "skippedPerRoughness": [
+            573,
+            573
+          ],
+          "bitMismatch": 0
+        }
+      },
+      {
+        "will": 46,
+        "verticalFOV": 27.485248565673828,
+        "allCue": 119781,
+        "satin": 119731,
+        "byMaterial": [
+          70000,
+          49728,
+          3
+        ],
+        "samplePairs": 1915696,
+        "skips": 21659,
+        "skipShare": 0.011306073615020337,
+        "oneWholePanel": 0,
+        "grid": {
+          "2x2": 0.009677422722603168,
+          "8x4": 0.005316605557457968
+        },
+        "upperOneDegree": 0.014124370463789662,
+        "upperFiveDegrees": 0.02423662209452857,
+        "binary32": {
+          "pixelsPerRoughness": 3863,
+          "skippedPerRoughness": [
+            694,
+            694
+          ],
+          "bitMismatch": 0
+        }
+      },
+      {
+        "will": 76,
+        "verticalFOV": 27.485248565673828,
+        "allCue": 123029,
+        "satin": 122985,
+        "byMaterial": [
+          67605,
+          55377,
+          3
+        ],
+        "samplePairs": 1967760,
+        "skips": 24999,
+        "skipShare": 0.012704293206488596,
+        "oneWholePanel": 0,
+        "grid": {
+          "2x2": 0.011047078912062447,
+          "8x4": 0.006510448428670163
+        },
+        "upperOneDegree": 0.015592348660405741,
+        "upperFiveDegrees": 0.026332987762735294,
+        "binary32": {
+          "pixelsPerRoughness": 3968,
+          "skippedPerRoughness": [
+            781,
+            781
+          ],
+          "bitMismatch": 0
+        }
+      }
+    ],
+    "priorU": {
+      "savedMs": 2.7067552091466496,
+      "gain": 0.14230311441995697,
+      "other": 0.13392808512957255,
+      "late": 0.10620706102609001,
+      "win": 8
+    },
+    "requiredFractionOfPriorUAt5Pct": 0.3513626543157925,
+    "maxSkippedFraction": 0.012704293206488596,
+    "maxFiveDegreeEnvelope": 0.026332987762735294
+  },
+  "stroke": {
+    "poses": [
+      {
+        "will": 2,
+        "verticalFOV": 32.070499420166016,
+        "allCue": 30185,
+        "satin": 29982,
+        "byMaterial": [
+          29901,
+          18,
+          63
+        ],
+        "samplePairs": 479712,
+        "skips": 10397,
+        "skipShare": 0.021673420719098127,
+        "oneWholePanel": 0,
+        "grid": {
+          "2x2": 0.01454831232072577,
+          "8x4": 0.0033978720565672736
+        },
+        "upperOneDegree": 0.02447093255953572,
+        "upperFiveDegrees": 0.03749749849909946,
+        "binary32": {
+          "pixelsPerRoughness": 968,
+          "skippedPerRoughness": [
+            339,
+            339
+          ],
+          "bitMismatch": 0
+        }
+      },
+      {
+        "will": 29,
+        "verticalFOV": 32.070499420166016,
+        "allCue": 24618,
+        "satin": 24368,
+        "byMaterial": [
+          24262,
+          26,
+          80
+        ],
+        "samplePairs": 389888,
+        "skips": 8651,
+        "skipShare": 0.022188423342087985,
+        "oneWholePanel": 0,
+        "grid": {
+          "2x2": 0.014965836342744582,
+          "8x4": 0.004262762639527249
+        },
+        "upperOneDegree": 0.02537138870650033,
+        "upperFiveDegrees": 0.03877010833880499,
+        "binary32": {
+          "pixelsPerRoughness": 787,
+          "skippedPerRoughness": [
+            268,
+            268
+          ],
+          "bitMismatch": 0
+        }
+      },
+      {
+        "will": 42,
+        "verticalFOV": 32.070499420166016,
+        "allCue": 29047,
+        "satin": 28839,
+        "byMaterial": [
+          28749,
+          20,
+          70
+        ],
+        "samplePairs": 461424,
+        "skips": 10055,
+        "skipShare": 0.021791237560248276,
+        "oneWholePanel": 0,
+        "grid": {
+          "2x2": 0.014717483269184092,
+          "8x4": 0.003543378757931967
+        },
+        "upperOneDegree": 0.024519747564062555,
+        "upperFiveDegrees": 0.03763566697874406,
+        "binary32": {
+          "pixelsPerRoughness": 931,
+          "skippedPerRoughness": [
+            343,
+            343
+          ],
+          "bitMismatch": 0
+        }
+      }
+    ],
+    "priorU": {
+      "savedMs": 0.767671876019449,
+      "gain": 0.04118975373403472,
+      "other": 0.03866736948083305,
+      "late": 0.028462255748795517,
+      "win": 8
+    },
+    "requiredFractionOfPriorUAt5Pct": 1.213894123350523,
+    "maxSkippedFraction": 0.022188423342087985,
+    "maxFiveDegreeEnvelope": 0.03877010833880499
+  }
+}

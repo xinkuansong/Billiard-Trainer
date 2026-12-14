@@ -1,0 +1,3239 @@
+{
+  "schema_version": 1,
+  "review": "UI-IPAD17-R5-R6-PAIRED",
+  "reviewer": "/root/audit_d05_data_services",
+  "model_policy": "current_session_model",
+  "review_date": "2026-12-09",
+  "scope": {
+    "production_modified": false,
+    "tests_modified": false,
+    "device_or_app_run_by_reviewer": false,
+    "comparison": "Frozen iPad mini 6 iOS 17.0 simulator before-r5 versus after-r6",
+    "pair_matching": "testIdentifier + attachment human name before _0_; actual image state overrides attachment name",
+    "original_pngs_opened_individually": 92,
+    "pairs_reviewed": 46,
+    "contact_sheet_used_as_substitute": false,
+    "visual_quality_acceptance": "not_complete"
+  },
+  "metadata": {
+    "ipad17-before-r5": {
+      "snapshot_id": "5086ade478d56c3e6aa739ff3537b10080873850b2ab3e8dd276daddeb083a80",
+      "origin": {
+        "commit": "c9a35029451b7648a63532272dfed29173fceeea",
+        "mode": "quiescent-working-tree"
+      },
+      "snapshot_manifest": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-evidence/evidence/snapshot-manifest.json",
+      "snapshot_manifest_sha256": "bb751575275a6efd64f46fa5320729be4bfe7e708171b9c91d8941a1b9706a5a",
+      "test_file_sha256": {
+        "CuePhysUITests/V52DailyClearanceUITests.swift": "a2d68a47725b2700675f60419d4a61921349c3bfe3050205656c431b8f1d2a9c",
+        "CuePhysUITests/V54ScheduleUITests.swift": "8c5b5a0a4eaf3620e5785c3f50d146fd1f4419c9070f9625786fccfc7b6c5046"
+      },
+      "summary": {
+        "devicesAndConfigurations": [
+          {
+            "device": {
+              "architecture": "arm64",
+              "deviceId": "E2A6222F-560F-4A35-9077-3BFE7C582697",
+              "deviceName": "QiuJi-Managed-Temp-9da04b52",
+              "modelName": "iPad mini (6th generation)",
+              "osBuildNumber": "21A328",
+              "osVersion": "17.0",
+              "platform": "iOS Simulator"
+            },
+            "expectedFailures": 0,
+            "failedTests": 2,
+            "passedTests": 9,
+            "skippedTests": 0,
+            "testPlanConfiguration": {
+              "configurationId": "1",
+              "configurationName": "Test Scheme Action"
+            }
+          }
+        ],
+        "environmentDescription": "CuePhys · Built with macOS 26.2",
+        "expectedFailures": 0,
+        "failedTests": 2,
+        "finishTime": 1796806187.426,
+        "passedTests": 9,
+        "result": "Failed",
+        "runtimeWarnings": [],
+        "skippedTests": 0,
+        "startTime": 1796805545.388,
+        "statistics": [],
+        "testFailures": [
+          {
+            "failureText": "XCTAssertTrue failed",
+            "targetName": "CuePhysUITests",
+            "testIdentifier": 9,
+            "testIdentifierString": "V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation()",
+            "testIdentifierURL": "test://com.apple.xcode/CuePhys/CuePhysUITests/V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation",
+            "testName": "testD1PlanListAndTrainingGoalThroughCurrentNavigation()"
+          },
+          {
+            "failureText": "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\")",
+            "targetName": "CuePhysUITests",
+            "testIdentifier": 11,
+            "testIdentifierString": "V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback()",
+            "testIdentifierURL": "test://com.apple.xcode/CuePhys/CuePhysUITests/V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback",
+            "testName": "testV79HistorySourceOpensActualLibraryPlayback()"
+          }
+        ],
+        "title": "Test - CuePhys",
+        "topInsights": [],
+        "totalTestCount": 11
+      },
+      "attachment_manifest": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/manifest.json"
+    },
+    "ipad17-after-r6": {
+      "snapshot_id": "0d1a60e131c6369bcae365729dd37e54751bc5c56f215d32c6732e5bb272ea3f",
+      "origin": {
+        "commit": "c9a35029451b7648a63532272dfed29173fceeea",
+        "mode": "quiescent-working-tree"
+      },
+      "snapshot_manifest": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-evidence/evidence/snapshot-manifest.json",
+      "snapshot_manifest_sha256": "3c585fff31b2d8df91b75864aaaf9aaca80edebeaa45b779946153f7fb5e878a",
+      "test_file_sha256": {
+        "CuePhysUITests/V52DailyClearanceUITests.swift": "a2d68a47725b2700675f60419d4a61921349c3bfe3050205656c431b8f1d2a9c",
+        "CuePhysUITests/V54ScheduleUITests.swift": "8c5b5a0a4eaf3620e5785c3f50d146fd1f4419c9070f9625786fccfc7b6c5046"
+      },
+      "summary": {
+        "devicesAndConfigurations": [
+          {
+            "device": {
+              "architecture": "arm64",
+              "deviceId": "395AA12F-1F08-41E7-B88C-3796BE4A06E3",
+              "deviceName": "QiuJi-Managed-Temp-ed7cf47f",
+              "modelName": "iPad mini (6th generation)",
+              "osBuildNumber": "21A328",
+              "osVersion": "17.0",
+              "platform": "iOS Simulator"
+            },
+            "expectedFailures": 0,
+            "failedTests": 2,
+            "passedTests": 17,
+            "skippedTests": 0,
+            "testPlanConfiguration": {
+              "configurationId": "1",
+              "configurationName": "Test Scheme Action"
+            }
+          }
+        ],
+        "environmentDescription": "CuePhys · Built with macOS 26.2",
+        "expectedFailures": 0,
+        "failedTests": 2,
+        "finishTime": 1796807844.602,
+        "passedTests": 17,
+        "result": "Failed",
+        "runtimeWarnings": [],
+        "skippedTests": 0,
+        "startTime": 1796807199.562,
+        "statistics": [],
+        "testFailures": [
+          {
+            "failureText": "XCTAssertTrue failed",
+            "targetName": "CuePhysUITests",
+            "testIdentifier": 17,
+            "testIdentifierString": "V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation()",
+            "testIdentifierURL": "test://com.apple.xcode/CuePhys/CuePhysUITests/V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation",
+            "testName": "testD1PlanListAndTrainingGoalThroughCurrentNavigation()"
+          },
+          {
+            "failureText": "XCTAssertEqual failed: (\"XCTWaiterResult(rawValue: 2)\") is not equal to (\"XCTWaiterResult(rawValue: 1)\")",
+            "targetName": "CuePhysUITests",
+            "testIdentifier": 19,
+            "testIdentifierString": "V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback()",
+            "testIdentifierURL": "test://com.apple.xcode/CuePhys/CuePhysUITests/V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback",
+            "testName": "testV79HistorySourceOpensActualLibraryPlayback()"
+          }
+        ],
+        "title": "Test - CuePhys",
+        "topInsights": [],
+        "totalTestCount": 19
+      },
+      "attachment_manifest": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/manifest.json"
+    }
+  },
+  "result_counts": {
+    "visually_comparable_no_new_difference": 42,
+    "same_existing_preview_mismatch_target_unvalidated": 1,
+    "state_time_not_comparable": 2,
+    "visible_difference_unresolved": 1
+  },
+  "unresolved": [
+    {
+      "id": "P19",
+      "kind": "same_existing_preview_mismatch",
+      "fact": "Both blue selected/text blue, rendered cloth green.",
+      "next": "On same cloth-page consumer capture before/after actual preview after ready; record applied scene cloth/resource identity and selection plus bounded time series. Do not change preview lifecycle in R1b."
+    },
+    {
+      "id": "P23",
+      "kind": "state_time_not_comparable",
+      "fact": "Before preview blank, after preview rendered blue/charcoal.",
+      "next": "Capture restored style-page consumer at same rendered-ready state on both sides; current success attachments contain no video."
+    },
+    {
+      "id": "P38",
+      "kind": "state_time_not_comparable",
+      "fact": "Before fixture0 2D original image has no HUD; after has HUD.",
+      "next": "Same fixture/gesture with in-hold HUD existence/frame and capture time, retain press/release assertions; collect enough actual valid in-hold samples."
+    },
+    {
+      "id": "P40",
+      "kind": "visible_difference_unresolved",
+      "fact": "fixture0 第一人称 HUD 两侧均完整，候选相对背景可见左/下平移；母球红点纹理朝向也不同。该组没有同步 scene/输入/placement JSON，不能确认同一相机与微拖输入，不能归因 A1a/R1b。保留未决；不把目测像素估计当 AX.frame。",
+      "next": "First capture exact current aim/gesture direction and timestamps, HUD.frame and placement focus/safeRect/previous/result, full camera/projection and viewport; correlate earliest placement and subsequent micro-drag frames on same device. Parent's queued Phone lifecycle data is supporting context, not substitute for this iPad state."
+    }
+  ],
+  "pairs": [
+    {
+      "id": "P01",
+      "state_name": "progress-delete-centered",
+      "selector": "CustomFormationUITests/testDeleteConfirmationIsCenteredAndCancelPreservesTemplate()",
+      "status": "visually_equivalent",
+      "observation": "居中删除确认文案、取消/删除及背景选中模板一致；仅状态栏时刻不同。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/8BE6355D-1185-4BC8-8B53-D75BC4E92121.png",
+        "sha256": "5d5c248df69b60b84d18c54b66953e6ad27fb8a1a4e20052bce482caf81a1c7a",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "progress-delete-centered_0_45F85CB7-84CC-4F34-B2E6-10C71EDB2057.png",
+        "attachment_timestamp": 1796805581.97,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/F6926E74-A390-4337-97DB-A71AC46E7254.png",
+        "sha256": "ffce454f9c09faf255a42a545d666e5dbc00b5b3d7296b4060e047cbb54e8c73",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "progress-delete-centered_0_5AB06DDA-96BF-40E4-BE50-DCCEF5EFFE15.png",
+        "attachment_timestamp": 1796807250.983,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P02",
+      "state_name": "progress-delete-finished",
+      "selector": "CustomFormationUITests/testDeleteConfirmationIsCenteredAndCancelPreservesTemplate()",
+      "status": "visually_equivalent",
+      "observation": "用户球形删除后为空，4443和L余项、禁用开始和新建入口一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/937B9026-320B-42EE-ACCC-64AAF447DF21.png",
+        "sha256": "3d73d571aaa3bd324620c5b55b9a1e77680ec52a7df22f6bb7308db610e969ae",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "progress-delete-finished_0_3DDA6397-D431-46F6-9CAE-D848D98B6D7F.png",
+        "attachment_timestamp": 1796805586.981,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/EB7C32DE-87A5-4F9F-BD1A-35644D3EA8F4.png",
+        "sha256": "6512ce66ed73717b9de56aa85912d327aaafb1224ab887e21fc0e69d1c61509b",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "progress-delete-finished_0_50FF90DD-ACE5-428E-85E8-E6DD18BD91C6.png",
+        "attachment_timestamp": 1796807255.759,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P03",
+      "state_name": "tryout-sequence-ready",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "status": "visually_equivalent",
+      "observation": "第1/6杆8号低杆小力度、六袋球桌、球位和轨迹/球杆与全部控件同态；状态栏时刻独立。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/1FFEE88E-DE52-4D37-A11C-FB34642ECEE7.png",
+        "sha256": "c745ee864dc0dd50245fce0b906a0bd5afa0abf11805f361b87c45fae4669d91",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-sequence-ready_0_C08617DD-E0A0-4F1F-86A3-DB4E403DCC93.png",
+        "attachment_timestamp": 1796805601.097,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/CA3944FF-BFD1-43C1-A2B4-CB50BDCBF860.png",
+        "sha256": "b564e5f66df889271468c608d94895a0b5c0ef1cd3d42a48416f31b0cb64c443",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-sequence-ready_0_E14C54B8-F27A-461C-A0E1-1B67D69864B0.png",
+        "attachment_timestamp": 1796807269.096,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P04",
+      "state_name": "tryout-sequence-settings",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "status": "visually_equivalent",
+      "observation": "序列菜单选中与灰化瞄准模式、完整菜单分组和位置一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/6235EE6D-9235-4D5D-89C8-5389BE852D21.png",
+        "sha256": "c237a09403fce1cbe653c1dfb663f07081df28f59e6d3fa1b0e9dcb0e5f31ea4",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-sequence-settings_0_0CAD32BD-C829-46EF-88BC-64A5B8C8C3B2.png",
+        "attachment_timestamp": 1796805602.794,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/8362298B-A544-4CFE-9AA1-53FA8EF5AE1E.png",
+        "sha256": "466a6390da29358f8a62c209c6673f2999d7b8a30348ac8e2e028bb76142e1ed",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-sequence-settings_0_F90EB88F-FE02-4F2A-A32F-23FC11994D1F.png",
+        "attachment_timestamp": 1796807270.693,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P05",
+      "state_name": "tryout-free-settings",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "status": "visually_equivalent",
+      "observation": "自由选中/进袋启用、序列到自由提示变更与菜单布局一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/AF3E2354-54FC-43B0-B938-498E0CDEC8C1.png",
+        "sha256": "b6bfdd0f4a252cf5585f3699e6d0f32fa6f7862d58ae92a7df916acff36dceca",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-free-settings_0_2D601211-743D-459B-969B-7964BBD3349A.png",
+        "attachment_timestamp": 1796805603.292,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/622F5613-8401-407D-BA0A-BE9941902DF7.png",
+        "sha256": "ae03eee1c83972daad86d9e933110dca4e02bfc55549b122d29c3439cb4e7d9a",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-free-settings_0_6327AAB6-0A2F-46A5-A746-65286367F2CC.png",
+        "attachment_timestamp": 1796807271.203,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P06",
+      "state_name": "tryout-aim-options",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "status": "visually_equivalent",
+      "observation": "瞄准模式子菜单进袋选中、自由未选和击球按钮一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/11F61217-F376-49F7-8C69-80D28614738E.png",
+        "sha256": "86418c8671e0af37ea5113c0573a1e08995cde2c6da3166041c1371ca5f2040e",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-aim-options_0_355D5970-B9DD-4164-A53A-991A2C71AA7F.png",
+        "attachment_timestamp": 1796805604.85,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/DDB3BAB9-5F10-4AEF-BC6D-C86BDC71D102.png",
+        "sha256": "32592c82cb1b69c23c97866645c9d41197656f7f8e6eb8678b04ece115694b34",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-aim-options_0_9A1E4405-7374-4627-A815-C69303894F34.png",
+        "attachment_timestamp": 1796807272.76,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P07",
+      "state_name": "tryout-free-shot-result",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "status": "visually_equivalent",
+      "observation": "自由击球结束母球及8号球位置、无轨迹/球杆和重打状态与原图相符。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/FB63A46F-E3EA-4D92-BD4C-BDB340C87C03.png",
+        "sha256": "f0fef6480eedfb9169f280cac6c65a73b4ea78f80afeb2fbc8f12208d6c691eb",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-free-shot-result_0_FD8D1966-0E38-48DC-8B32-79FB57A42927.png",
+        "attachment_timestamp": 1796805626.675,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/EA7FB984-03C4-4881-9563-BF257CB38A55.png",
+        "sha256": "6b55c4a633095fbdda64bd97108fbbef20de0308433727b9f85d096afda8aa1a",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-free-shot-result_0_43005904-0A5A-4979-BE23-0862588966B9.png",
+        "attachment_timestamp": 1796807294.613,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P08",
+      "state_name": "tryout-free-retry",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "status": "visually_equivalent",
+      "observation": "重打后母球/8号复位、黑色多库预测和白色方向线恢复，击球状态一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/0746A86A-8CA9-43ED-BDAC-AC6764690913.png",
+        "sha256": "445c6bbb4002ab24a4a2613c946365c3542cb33fe46727a88971258314af1c99",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-free-retry_0_43194DAD-8DD5-4A71-A2C7-8E9B9FF271BC.png",
+        "attachment_timestamp": 1796805629.312,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/A053037A-3603-4934-9060-3A870CD8F51B.png",
+        "sha256": "0e943b73db52e8e197acaa151d77955e951d5b6d11df16252248b875eb2fbcad",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-free-retry_0_45456FA7-E37E-4D10-BF07-FB2035443F70.png",
+        "attachment_timestamp": 1796807297.269,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P09",
+      "state_name": "tryout-sequence-paused",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "status": "visually_equivalent",
+      "observation": "2D序列第1杆暂停、母球最终位置、继续及上/下一杆启用状态一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/A037416E-66C2-405B-A1C5-46B9C32BB4D6.png",
+        "sha256": "e910c4732588876394fd7d06283fc6ad2ac8d3ca8dcff6707dc723d7dfa7a131",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-sequence-paused_0_56FFFC4C-9177-465C-BE35-8306B0465C92.png",
+        "attachment_timestamp": 1796805644.389,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/60DF1C0E-ACFD-4B54-A0A4-9F802F62E427.png",
+        "sha256": "b0ca60aeaf09b748761ee62078d88035845a085f59d27d0ef8f0fd0a6d771afa",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-sequence-paused_0_E77A8C21-2A0B-40DB-AB42-19B83E614226.png",
+        "attachment_timestamp": 1796807312.436,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P10",
+      "state_name": "tryout-sequence-3D-paused",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "status": "visually_equivalent_existing_overlap",
+      "observation": "3D第3/6杆暂停、球/袋/材质与控件一致；两侧继续按钮均覆盖5号球，保留既有布局问题而非认定无瑕疵。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/49EC8139-42D6-47C7-9AE6-557A912F6FD9.png",
+        "sha256": "448a1c19d04d49a13a6f04db1d51eeeba6634fb9119b3f18e5b80c091941dcd1",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-sequence-3D-paused_0_01354BB3-9B37-4402-AA52-824D08036AF4.png",
+        "attachment_timestamp": 1796805678.417,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/1C9CC6EC-DC20-48B0-9D54-1692D5DCFE6F.png",
+        "sha256": "427a9dbcbad90a4a0ab689a31b954052f7e6bc465f9f5ebc733d3fa765aaa39a",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-sequence-3D-paused_0_82882B54-21B6-493D-807C-F7D9AD2A514B.png",
+        "attachment_timestamp": 1796807346.611,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P11",
+      "state_name": "tryout-sequence-finished",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "status": "visually_equivalent",
+      "observation": "序列完成文案、重新开始和禁用下一杆一致；近景球桌视锥内无球，不能由截图推全场景球丢失。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/FD77777D-33C5-4255-9FF7-36C3140DFBD2.png",
+        "sha256": "68c696dbef972259a311ff008b9b22611e5dcd1ceb17fde15def22b08de376c9",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-sequence-finished_0_5934EAEB-768F-4C01-8159-B838DACFB318.png",
+        "attachment_timestamp": 1796805700.843,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/B4DCE40C-0657-485F-A554-92011BABAF38.png",
+        "sha256": "340b0342b7160c66e3c849c728129eea950cb8e23298ce2c30d8fec6196d8839",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-sequence-finished_0_51A5108A-774E-4F8A-96A0-9447460B8855.png",
+        "attachment_timestamp": 1796807369.12,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P12",
+      "state_name": "tryout-mode-reset-first",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "status": "visually_equivalent_existing_overlap",
+      "observation": "模式复位第1/6杆自由、母球8号与方向线恢复一致；3号与右侧击球/速度区域重叠、4号在右边缘部分出画均原版已有。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/00A51539-9BBB-4B90-B7CB-FADA9D6FDAC3.png",
+        "sha256": "9497035c05c8b71337b4534815f3beed41f734642cf68e0e32d1cca72bafa2cb",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-mode-reset-first_0_BA8109C7-C167-4756-8F53-F45E62882E9A.png",
+        "attachment_timestamp": 1796805715.256,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/8A9B2B57-B5B0-4608-B745-9BDBE5AB2348.png",
+        "sha256": "3c46742df4998283bb00894dd7dba43eea2d7c0f66972c301decbd6852804c2e",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "tryout-mode-reset-first_0_755A89C0-1CC3-4283-A333-92D91E1D4F30.png",
+        "attachment_timestamp": 1796807383.498,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P13",
+      "state_name": "trajectory-local-hidden-restored",
+      "selector": "TablePreferencesUITests/testLocalTrajectoryHiddenMemoryAndGlobalSameDetailUnhides()",
+      "status": "visually_equivalent",
+      "observation": "关闭轨迹线选中；无方向/预测线但假想球圈保留；相机、球位及背景一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/BEF495E9-9E91-4EC4-B150-AE4070E98635.png",
+        "sha256": "c5c98d911ec0cd2231ce5f53b9728c17764e9a18481e3d2c3ca2cd540119b18a",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "trajectory-local-hidden-restored_0_9E33E012-BE18-4190-BF62-295E78D847F8.png",
+        "attachment_timestamp": 1796805759.357,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/2332B083-8E6E-4D75-819F-E5404934FC2B.png",
+        "sha256": "f99f912b851b981c6e8fb337b310d6796193cddf9b6dff4f4eaae7a9f0777b83",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "trajectory-local-hidden-restored_0_B70F3AF9-2F32-4C90-BDE2-FD533A27641F.png",
+        "attachment_timestamp": 1796807427.086,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P14",
+      "state_name": "trajectory-global-full-unhides",
+      "selector": "TablePreferencesUITests/testLocalTrajectoryHiddenMemoryAndGlobalSameDetailUnhides()",
+      "status": "visually_equivalent",
+      "observation": "全轨迹选中、白线和黄色目标球轨迹恢复；球位/材质/控件一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/380532CB-EAA3-4E4E-AE46-87089B8E70F3.png",
+        "sha256": "cdf78774c83792e195f35f9454a4a3bb27141a44191cec834ee41a4f1d58614f",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "trajectory-global-full-unhides_0_281A51CF-F700-4A42-97B7-4383F677CDE9.png",
+        "attachment_timestamp": 1796805800.016,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/694EDBBA-AF3B-433B-9CF4-F6428DF8525E.png",
+        "sha256": "c13f26e464fe5877d20781e037c3abc8f611018cd2fcc9d327c488edd1f0f8ca",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "trajectory-global-full-unhides_0_46ED019F-6A37-4531-9394-819C247E17F6.png",
+        "attachment_timestamp": 1796807467.741,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P15",
+      "state_name": "settings-general-top",
+      "selector": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "status": "visually_equivalent",
+      "observation": "通用设置布局/跟随系统/60帧选中/声音关闭/球房装备值一致；60是偏好不是实测帧率。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/1F802DE5-CB9C-4DC1-B997-0C8C8F4F6F51.png",
+        "sha256": "4fb84e24fef584a8f6df839aabf22b9e716e5e92b894b69f67796b755e92c58f",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "settings-general-top_0_15421538-E818-4707-9956-07122CB18E3E.png",
+        "attachment_timestamp": 1796805807.691,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/4171A358-AA0D-4C2C-9D07-DB7E4A434DE9.png",
+        "sha256": "d1f32c5bfdff736e190c7e95572d0abcec80cbc811d39194e80095ce309ba2fc",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "settings-general-top_0_2AA309D0-22C4-41F1-9CE2-4EB493AD575F.png",
+        "attachment_timestamp": 1796807475.389,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P16",
+      "state_name": "appearance-settings",
+      "selector": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "status": "visually_equivalent",
+      "observation": "原名appearance-settings，两侧实际仍通用设置，不能当独立外观详情覆盖。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/872B8FFC-86F9-4CD6-BF5F-DCA316530FC8.png",
+        "sha256": "4fb84e24fef584a8f6df839aabf22b9e716e5e92b894b69f67796b755e92c58f",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "appearance-settings_0_F32B4E47-749F-4B6E-B530-4ABC210C1FD6.png",
+        "attachment_timestamp": 1796805807.994,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/E29F1039-9452-45A8-90B5-4B470B89A3E9.png",
+        "sha256": "d1f32c5bfdff736e190c7e95572d0abcec80cbc811d39194e80095ce309ba2fc",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "appearance-settings_0_DE7ADABC-A4D9-4202-8EE5-597311F40314.png",
+        "attachment_timestamp": 1796807475.689,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P17",
+      "state_name": "table-charcoal",
+      "selector": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "status": "visually_equivalent",
+      "observation": "标准炭灰木纹选中，完整绿台呢桌体/六袋/桌腿、阴影和文案同态。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/8972C463-5A84-4C76-89E9-780ACDB73800.png",
+        "sha256": "92897a40bce3b7e5b26606abbaa74de0319b1eb70687f4d056f5eb4527629520",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "table-charcoal_0_D301AD3A-032B-4920-A726-09922BA28233.png",
+        "attachment_timestamp": 1796805815.024,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/09A2F873-BD28-48BE-9D14-3A5A894AC2F6.png",
+        "sha256": "255716e41a094c9f49c8da69c7ba7bb998744ae4f6a764ef797e3fc925ec213d",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "table-charcoal_0_2A766BEB-4A1B-4B7A-BC21-699465919665.png",
+        "attachment_timestamp": 1796807482.759,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P18",
+      "state_name": "cloth-inherits-charcoal",
+      "selector": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "status": "visually_equivalent",
+      "observation": "台呢页经典绿选中、组合文字与绿台呢标准桌预览同态。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/BADD3B8A-E3B6-4B37-B3E0-4DED3A789406.png",
+        "sha256": "c744414f75fe677abf91d7dd692d0544220b1a7c056dfa8993cd620e6c63f320",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "cloth-inherits-charcoal_0_FE8514C2-E64B-45A3-A7A0-4084DF8E6489.png",
+        "attachment_timestamp": 1796805821.181,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/98988B19-5700-46E4-BE40-3E6E5D600558.png",
+        "sha256": "156ac38ce45c80ba9126ad6a57a1d35d5eb4f7e7e05537ea794ca5dc21d47641",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "cloth-inherits-charcoal_0_1D88EB07-4682-48D7-A30D-FC8EE50CEED6.png",
+        "attachment_timestamp": 1796807488.806,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P19",
+      "state_name": "cloth-blue-charcoal",
+      "selector": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "status": "same_visible_old_mismatch; target_ready_unvalidated",
+      "observation": "两侧均赛事蓝选中且组合文字蓝，实际预览台呢绿；可见旧未同步现象相同，不能据此验收最终蓝色预览。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/37112238-21A6-4818-844A-0E0D5A53DC50.png",
+        "sha256": "ed10c243506841b791ff090edc3e41f1152edc0d682843760111ad1e7e89203f",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "cloth-blue-charcoal_0_526D6758-CF31-4E2D-A383-B099730EF343.png",
+        "attachment_timestamp": 1796805826.103,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/C5878920-F360-4265-B67F-EC43F25A8CD0.png",
+        "sha256": "ef1d4bb89026e41ef9d73b2c91b4c4ea0b6456cf44990342416be6e1e767f20e",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "cloth-blue-charcoal_0_C6F91D88-484F-4FDE-A1A0-171AD04BB572.png",
+        "attachment_timestamp": 1796807491.638,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P20",
+      "state_name": "room-combination-walnut",
+      "selector": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "status": "visually_equivalent",
+      "observation": "温润木质球房、壁灯/球杆架/沙发/地毯与蓝台呢标准桌可见一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/152C8AAC-6DB2-4BE3-9CAB-E458256E2A39.png",
+        "sha256": "49871b3e80f8d255b313cc1c14084c1abebf7a0e8a1e40e90d2b056bf5483ec4",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "room-combination-walnut_0_18156A9E-CAF0-4FA7-BF35-CB324093D787.png",
+        "attachment_timestamp": 1796805832.886,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/369F6EEE-531B-4A63-ABA3-DEC4AD922557.png",
+        "sha256": "b64f6ff6183ce65548fa5a3fd1d6abc907844e0230a57298689bb1c86392ab94",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "room-combination-walnut_0_6E274827-E249-41B5-BECF-CD2E11E3C314.png",
+        "attachment_timestamp": 1796807497.136,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P21",
+      "state_name": "room-combination-eastern",
+      "selector": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "status": "visually_equivalent",
+      "observation": "当代东方格栅/顶棚/地毯、蓝台呢标准桌与文字/选中状态一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/943B96CA-C0CC-4C7D-BFB8-4FAFFD08D3CC.png",
+        "sha256": "9b2b2764f60851c3061d06e0de2838f01a04291240011ceafdfd126c1ef704f1",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "room-combination-eastern_0_E0CE8669-8126-4B65-8CB4-4B2B19AEB62C.png",
+        "attachment_timestamp": 1796805840.244,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/282274AB-3B6B-4D19-9595-09157AC4F384.png",
+        "sha256": "1edf7b3e8d6e0af85b624c3192c1719375c6e0ce084b0f82d4b72d1c0cc59e74",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "room-combination-eastern_0_828B6A25-BF7B-416C-8966-772ED565FC5A.png",
+        "attachment_timestamp": 1796807504.359,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P22",
+      "state_name": "room-combination-tournament",
+      "selector": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "status": "visually_equivalent",
+      "observation": "极简赛事灰墙/炭灰地毯及蓝台呢标准桌同态，六袋和桌体未见新缺失。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/79D06D7D-6F8E-4641-AF7B-74B064D90B43.png",
+        "sha256": "e8772964e75877976996da72d0f3f68c7204d71480d799819365b0950faeb9cb",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "room-combination-tournament_0_9FBB5D41-EEAD-4CB6-92DD-6969D5C53684.png",
+        "attachment_timestamp": 1796805843.045,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/4192E114-19F0-44FB-AA4F-64B5C9A9449A.png",
+        "sha256": "600e97bb935d71b9c47bc783bc3d17eeb91cb1e7884f63e661db19dc0f36c418",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "room-combination-tournament_0_C80BB3D6-4A19-4F58-9AD3-B4987E800A23.png",
+        "attachment_timestamp": 1796807507.145,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P23",
+      "state_name": "combination-restored-after-launch",
+      "selector": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "status": "state_unmatched; baseline_preview_blank",
+      "observation": "候选已渲染标准炭灰球桌/赛事蓝，原版对应帧为空白。组合文字/标准选中一致；不是同渲染状态，不直接判画质回归或等价。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/2C25E908-5295-48C0-9E98-4781B0877BB0.png",
+        "sha256": "649e8d93a131ea5f0b05e1ee474b0e6d1d1b690bf9243c6a31ef3a8817b955c4",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "combination-restored-after-launch_0_1F0E6917-AC3E-49BE-8374-D9723A77F7D9.png",
+        "attachment_timestamp": 1796805856.481,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/B1A51878-BCA0-4943-BA89-FA6193596AFF.png",
+        "sha256": "2e2cb4a0fcfe3ba86da577ead5532051ceace705912fac67374786187ba214f6",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "combination-restored-after-launch_0_A2DD8A87-0BCB-466C-A4F6-8E3E354A5D88.png",
+        "attachment_timestamp": 1796807520.626,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P24",
+      "state_name": "table-standard-keeps-blue",
+      "selector": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "status": "visually_equivalent",
+      "observation": "截图名含standard，实际两侧经典原木选中，棕木桌边/桌腿与蓝台呢一致；不误算标准桌消费者。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/40BCDB7E-EB1B-41AF-A4E6-E66F1819C6D3.png",
+        "sha256": "b22522041b738e13357cfb8a8dd88bcd692668009f04a4aed4b7cef4990d3f6a",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "table-standard-keeps-blue_0_999F7652-88D2-4D53-B20D-4D43A3C72C3C.png",
+        "attachment_timestamp": 1796805861.866,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/380A5C5F-6B2B-4F45-AF91-046608113C93.png",
+        "sha256": "6486ac5c7f3a2b18bcb1290d89b451ec32d27b14e27f12b58f22c7e384de766b",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "table-standard-keeps-blue_0_1A890DCA-45B1-40E9-B6EE-F0AAA77B1A10.png",
+        "attachment_timestamp": 1796807523.668,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P25",
+      "state_name": "utilities-journal-list",
+      "selector": "TrainingUtilitiesUITests/testJournalPagesDark()",
+      "status": "visually_equivalent",
+      "observation": "深色心得列表两日1/2次、标题/心得文本、搜索与60天PRO提示一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/0F2EF392-8619-4717-B11E-1221C9FA94CD.png",
+        "sha256": "1eba11709611275f13d6f223b94a5c1dcc8d615376c55f312f5d65fe4ebafb84",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-list_0_56837B0A-43B7-4EFF-BF75-2D72A7A1464B.png",
+        "attachment_timestamp": 1796805871.252,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/438AC4A2-345C-4D47-9AF9-A6BD74CB6D71.png",
+        "sha256": "8578437feac15a29c061e21b8145d49f4813d33399e5735baefa117fb8ba1c75",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-list_0_2224E200-888C-4D7C-AA87-616E284A3543.png",
+        "attachment_timestamp": 1796807532.907,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P26",
+      "state_name": "utilities-journal-detail",
+      "selector": "TrainingUtilitiesUITests/testJournalPagesDark()",
+      "status": "visually_equivalent",
+      "observation": "深色心得详情日期、整次/两动作心得、记录链接及编辑入口完整一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/A2BC6585-D57C-4E1D-B655-E3A9494EF357.png",
+        "sha256": "94c2a3bd128dc092d9d7a536fb2249817774919b062f11a7d4e73d0623334af5",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-detail_0_547F111A-3BEA-4B50-94F8-E33F461AE668.png",
+        "attachment_timestamp": 1796805873.123,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/8523D071-3ACB-4994-8EC3-AAA68EE64EA4.png",
+        "sha256": "d41cacea2e0ebc0e21f947a391eae6f6dd96399f246f8be90152f996a64234f1",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-detail_0_A4917305-1C2B-4DDD-A08D-039FDFFC46C1.png",
+        "attachment_timestamp": 1796807534.739,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P27",
+      "state_name": "utilities-journal-keyboard",
+      "selector": "TrainingUtilitiesUITests/testJournalPagesDark()",
+      "status": "visually_equivalent",
+      "observation": "深色编辑未保存文本/插入点、键盘与收起键、取消保存位置一致；动作正文被键盘覆盖的状态也一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/C8ACBD34-F887-4C37-9659-AC720A637976.png",
+        "sha256": "33b77885d6af8f33d56ab91a1cd2915d6d8fae78064a8e3b11172cc0e8a9fdd3",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-keyboard_0_7688C2CF-13D6-472C-B64B-C1C9D9911CD1.png",
+        "attachment_timestamp": 1796805875.967,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/2CCDB4E3-A7BC-4736-B3B3-2348DCAF963B.png",
+        "sha256": "2bfb4af66b41416501b784aad9013510979419cf66e2805366c1877b8c9ca66c",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-keyboard_0_C3F446AA-630C-4676-B0C2-64C8BA612B33.png",
+        "attachment_timestamp": 1796807537.572,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P28",
+      "state_name": "utilities-journal-edit",
+      "selector": "TrainingUtilitiesUITests/testJournalPagesDark()",
+      "status": "visually_equivalent",
+      "observation": "深色无键盘编辑三字段，新增下次保持停顿/注意送杆文本和日期一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/09F1F42D-7790-460F-8B2E-501FD2BE8819.png",
+        "sha256": "c5e786966823764fba03d8150210fcaba3cb12d0da77a562b1739c139efd63dc",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-edit_0_E0159AB1-1A00-42A0-BACB-26012C7A03D6.png",
+        "attachment_timestamp": 1796805881.008,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/B7BADC7B-315B-48D1-B892-3E2D2B7755B4.png",
+        "sha256": "6feea38fbd2bb6b091cc1b931dd9447ad65b331945b5c61703bde3fb03b7e655",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-edit_0_D82462F7-6F5B-4945-A80E-72C4E5A9DB6A.png",
+        "attachment_timestamp": 1796807542.628,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P29",
+      "state_name": "utilities-journal-day-multiple",
+      "selector": "TrainingUtilitiesUITests/testJournalPagesDark()",
+      "status": "visually_equivalent",
+      "observation": "深色12/6两次训练16:30/10:30顺序、心得及记录链接/日期完整一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/66BFEE16-20AB-4626-AA6E-CFC0B942852E.png",
+        "sha256": "122461454d74f3da3a27eda94c7614f13802007b9aef069918d18007f3df43b8",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-day-multiple_0_1967514E-57E3-4CF6-AEB4-ABD2D04ACD84.png",
+        "attachment_timestamp": 1796805887.029,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/CD5A93A3-96F2-4982-A5BC-9DE76C1BAA9B.png",
+        "sha256": "ca3547ecf57f018d30ea33799810e0847044b0476647a8a8ed49a7cfe676a192",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-day-multiple_0_2CAE090E-F60E-4D95-8B5F-CB7678223DDE.png",
+        "attachment_timestamp": 1796807548.748,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P30",
+      "state_name": "utilities-journal-list",
+      "selector": "TrainingUtilitiesUITests/testJournalPagesLight()",
+      "status": "visually_equivalent",
+      "observation": "浅色列表两日/3记录、白卡黑字、搜索/60天PRO提示一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/BA745AB3-1F9A-4EA9-9D5D-C09FC61D2C51.png",
+        "sha256": "cba785ca37f6ac93302013a7804e37fe92963d8ce6e1b9e76e803f4cfcc860de",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-list_0_75C80BDF-ABB5-4BF0-BDE4-E1A8625D0544.png",
+        "attachment_timestamp": 1796805896.209,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/108D369C-95AC-4A08-9A89-99AB707BDD3F.png",
+        "sha256": "21bfdcb11cc3763848a2d09d41b5e30ed2b8554e53d10d090c691b9e14c27253",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-list_0_4C31A2AA-DCC7-4C37-8C30-5AC34118077C.png",
+        "attachment_timestamp": 1796807557.627,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P31",
+      "state_name": "utilities-journal-detail",
+      "selector": "TrainingUtilitiesUITests/testJournalPagesLight()",
+      "status": "visually_equivalent",
+      "observation": "浅色详情文字、层级/间距、整次和动作心得/日期/链接一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/E5770FC4-9460-4F0A-B59A-4BE070CC36D3.png",
+        "sha256": "3c4724e70739772eee86f4727af465f066144b986c17b9fe863e80bb6decea17",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-detail_0_98DEAA2C-2C4A-4EC8-AB54-41809BBCE278.png",
+        "attachment_timestamp": 1796805898.039,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/20CD04C9-8BB4-464C-8F09-2C53986ED5DA.png",
+        "sha256": "ee9bd5ba621b43ad1c4b4776ac7ecc1b9b5a176557c36fcbe12734912ac25152",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-detail_0_D1BA7AB2-A2B1-49E2-8927-74B4CA6B471D.png",
+        "attachment_timestamp": 1796807559.419,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P32",
+      "state_name": "utilities-journal-keyboard",
+      "selector": "TrainingUtilitiesUITests/testJournalPagesLight()",
+      "status": "visually_equivalent",
+      "observation": "浅色未保存文本和输入光标、键盘/收起键与保存取消位置一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/19D00290-58FF-4012-8D55-EE4D49D62D11.png",
+        "sha256": "17922b14bb3956c7a9261e9a5b817c82b598120fc8fe89e691f8afdba2732507",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-keyboard_0_08F447C1-5E03-4FEC-97D1-E249C3DFB71E.png",
+        "attachment_timestamp": 1796805900.756,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/BF05EAEA-A110-4AA9-AEC0-8505F90B74C9.png",
+        "sha256": "1a0f0e7ea595ec66902bfe2479453764088c085b259cec67f4c5d11493884649",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-keyboard_0_CE67AA41-F23D-47BF-B53C-533088A033BC.png",
+        "attachment_timestamp": 1796807562.217,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P33",
+      "state_name": "utilities-journal-edit",
+      "selector": "TrainingUtilitiesUITests/testJournalPagesLight()",
+      "status": "visually_equivalent",
+      "observation": "浅色编辑三字段全文、修改字串、日期和操作按钮位置一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/2622D72D-9F52-48FE-BD6F-D735E64305B8.png",
+        "sha256": "651e1badf59de3a2642392932c978d8ad471d402eef278d5a28ef2d278cc5fa2",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-edit_0_42062BC3-B9CA-48EC-BE49-A33C941C9AA8.png",
+        "attachment_timestamp": 1796805905.654,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/56CC92AE-2211-45BD-89A2-793E5356BE9E.png",
+        "sha256": "5317ce504b2acc207a2b824a12797e2140365cde7e26f58a55b1c7eb4fe81a86",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-edit_0_710CF225-F100-470C-AD7E-404AA242C5B3.png",
+        "attachment_timestamp": 1796807567.11,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P34",
+      "state_name": "utilities-journal-day-multiple",
+      "selector": "TrainingUtilitiesUITests/testJournalPagesLight()",
+      "status": "visually_equivalent",
+      "observation": "浅色12/6双记录16:30/10:30、心得/记录链接及2次训练数量一致。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/9C168A7E-0EE7-4C8C-B4B0-378E8EFB3E10.png",
+        "sha256": "d2e971e41df77bc6c848d01d9c5bdbf59eb44782446b218423fc857069d872b9",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-day-multiple_0_7821A542-25FE-41F6-8284-75EBEC9547E9.png",
+        "attachment_timestamp": 1796805911.69,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/C5D7DD2B-9A4A-43E8-9480-AA4424337086.png",
+        "sha256": "cf657d4963684652b03a1f9bbc20eb3be6ae2f404a513ee42364492bfb121cc3",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "utilities-journal-day-multiple_0_B76FC38B-0DA4-4875-99AF-3AB459A053B2.png",
+        "attachment_timestamp": 1796807573.146,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P35",
+      "state_name": "completed-shot-top-down-before",
+      "selector": "V52DailyClearanceUITests/testCompletedShotTemporaryTopDownReturnsWithoutChangingAimOrLayout()",
+      "status": "visually_equivalent",
+      "observation": "临时俯视前蓝台呢原木3D构图、球/轨迹和站姿选中一致；无HUD。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/3E6A87D6-0E48-408F-8213-987D10BAA672.png",
+        "sha256": "5a3279f3f832bc00b4c389885c786d936a5fa2fe6ff5bd0c043db2eb425fee74",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "completed-shot-top-down-before_0_2EAE8891-7B0E-48BB-9918-FDD80BD9E8F9.png",
+        "attachment_timestamp": 1796805933.061,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/806F0F5B-AF2A-419B-9457-C3E5FF0E136F.png",
+        "sha256": "6ee8f997f1f40e96d96fac92919d349d50c86194959a9a8a4ed2bfa2c9ac1e76",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "completed-shot-top-down-before_0_DF6830BD-D8EC-42F5-BD58-E9C959AEDDAD.png",
+        "attachment_timestamp": 1796807593.999,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P36",
+      "state_name": "completed-shot-top-down-temporary",
+      "selector": "V52DailyClearanceUITests/testCompletedShotTemporaryTopDownReturnsWithoutChangingAimOrLayout()",
+      "status": "visually_equivalent",
+      "observation": "临时俯视完整六袋/6球、球杆/预测线、3D保留背景与控件灰化一致，眼睛高亮；本P36为iPad临时俯视，不等于Phone未决P36。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/A1E9A05C-5863-4D13-9031-8BB5E654E667.png",
+        "sha256": "3db0fd0421418daa30f85be82104f2726dcb168a7f854e7f0fc168cad055e62f",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "completed-shot-top-down-temporary_0_666AAA6C-91C3-4BF7-89B0-8DC97FF47978.png",
+        "attachment_timestamp": 1796805934.857,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/61BB11D5-2677-4865-8BDF-5692134C677D.png",
+        "sha256": "10b90100e3b459e642df650d363676935c6e16d31d47693a9322cdd95a36fc7b",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "completed-shot-top-down-temporary_0_44D5D2B7-F5B9-4F3B-AAF3-5EB577F83A22.png",
+        "attachment_timestamp": 1796807595.86,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P37",
+      "state_name": "completed-shot-top-down-return",
+      "selector": "V52DailyClearanceUITests/testCompletedShotTemporaryTopDownReturnsWithoutChangingAimOrLayout()",
+      "status": "visually_equivalent",
+      "observation": "返回后与P35相同3D视图/球/轨迹与可用控件，跨侧未见可见变化。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/CDACE830-D019-487F-B279-B8DC46BEEF08.png",
+        "sha256": "5a3279f3f832bc00b4c389885c786d936a5fa2fe6ff5bd0c043db2eb425fee74",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "completed-shot-top-down-return_0_3779264A-F796-4063-AF58-A63A77E32346.png",
+        "attachment_timestamp": 1796805936.776,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/3D805FDA-ABE0-4337-8FAF-6CFD74705B74.png",
+        "sha256": "6ee8f997f1f40e96d96fac92919d349d50c86194959a9a8a4ed2bfa2c9ac1e76",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "completed-shot-top-down-return_0_E3565275-BAA0-409F-9B01-B6CFA57F75FA.png",
+        "attachment_timestamp": 1796807597.814,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P38",
+      "state_name": "shot-closeup-0-2d-held",
+      "selector": "V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes()",
+      "status": "state_unmatched; baseline_HUD_absent",
+      "observation": "候选fixture0 2D完整圆盘出现在目标右下；原版该截图无圆盘且有暂用自由模式提示。球桌/原球位置及侧控件一致，但不能比较HUD或把缺口归因生产。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/1DE8E592-F347-4204-BCF5-4619B1EDB1A5.png",
+        "sha256": "c2bd1555264cdc38b2f5a49058e6d95d8826e0e22ace6d8d34b6b562c710f7b7",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "shot-closeup-0-2d-held_0_6408A119-509E-4A8E-8CBB-4EB55492C112.png",
+        "attachment_timestamp": 1796805965.5,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/E31E0784-DCD6-4502-8357-E61B44E1F0F9.png",
+        "sha256": "ab236c784e9f6205de391ab512bca4246d1a7524767c6c9e0a6329cf72e5d88c",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "shot-closeup-0-2d-held_0_A28B0440-49AA-4C7E-8CEB-8909612DA9EC.png",
+        "attachment_timestamp": 1796807624.435,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P39",
+      "state_name": "shot-closeup-0-third-person-held",
+      "selector": "V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes()",
+      "status": "visually_equivalent",
+      "observation": "fixture0第三人称HUD在目标右下，完整边界/内圆/1号/假想球/线条、位置大小与原图一致；FPS即时值不计画质。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/ACB2AA0B-7C41-4663-8561-22AA24D9C0EC.png",
+        "sha256": "36d583e23d9ce74a3777adea7e6e9b954d340878f541f3ede7a5a99681277fbd",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "shot-closeup-0-third-person-held_0_33AB1341-A180-4351-A616-7820D030BC9D.png",
+        "attachment_timestamp": 1796805977.286,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/04E36A28-6E0E-4B9C-ABED-DB845B0C6ACD.png",
+        "sha256": "e6211e7e5797f9943631b788efbc590681d80e87aefc53ecbf671b6dcfd2c6aa",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "shot-closeup-0-third-person-held_0_D1B6C59D-493A-43C9-B532-929CB87435AD.png",
+        "attachment_timestamp": 1796807636.303,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P40",
+      "state_name": "shot-closeup-0-first-person-held",
+      "selector": "V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes()",
+      "status": "visible_difference_unresolved",
+      "observation": "fixture0 第一人称 HUD 两侧均完整，候选相对背景可见左/下平移；母球红点纹理朝向也不同。该组没有同步 scene/输入/placement JSON，不能确认同一相机与微拖输入，不能归因 A1a/R1b。保留未决；不把目测像素估计当 AX.frame。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/C562A992-276B-41E3-B2B9-EF6C384EF8C8.png",
+        "sha256": "b0088604b23573ceb3ef1ba79e054c0d9d21e7bf411b30288fbc0ef7c49f9bc7",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "shot-closeup-0-first-person-held_0_C94FB2A5-FAC2-465C-B2AA-3AC6D71DFAD4.png",
+        "attachment_timestamp": 1796806002.893,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/ACB7550E-A84D-4169-B6B9-562BFA38753E.png",
+        "sha256": "8f36f792e477ed6abd1e6123f14df27824535f2ca26c6b52096d03d17a9ad215",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "shot-closeup-0-first-person-held_0_DDFE9AFF-7965-45AA-B15E-34D203C22F05.png",
+        "attachment_timestamp": 1796807660.68,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P41",
+      "state_name": "shot-closeup-1-2d-held",
+      "selector": "V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes()",
+      "status": "visually_equivalent",
+      "observation": "fixture1 2D完整HUD位于2号右上，球位/杆/轨迹与UI同态；不以图像等价冒称完整camera数据等价。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/0B4257A7-4BB5-44D4-ACD3-56A9AA7D6425.png",
+        "sha256": "1770daa751613512021d0858ce089b98cdd01849e6ab82ce10dc4776f49b5327",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "shot-closeup-1-2d-held_0_A8CA1AB8-E909-49E7-B14A-D0FC08A41B13.png",
+        "attachment_timestamp": 1796806014.824,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/1FA4A145-96B5-4B01-802D-89368345310E.png",
+        "sha256": "91f2737647114ec92c75b4e8df7f5c8de8dda85db97a2c666dc84e126b7842e1",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "shot-closeup-1-2d-held_0_BCAC74F7-16F9-4EA6-951B-9E56ED963096.png",
+        "attachment_timestamp": 1796807672.408,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P42",
+      "state_name": "shot-closeup-1-third-person-held",
+      "selector": "V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes()",
+      "status": "visually_equivalent",
+      "observation": "fixture1第三人称HUD位于2号左上，完整内外圆与竖直瞄准/目标线、背景球形及控件同态。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/AEF6531B-349C-4464-AE11-2D61394EACF8.png",
+        "sha256": "9e2e3b6154dd76fb14071a0261ba55497f2559baef0d11f276407bb683d441af",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "shot-closeup-1-third-person-held_0_24B2D9E5-0A10-4386-9CD8-25A41CA534CE.png",
+        "attachment_timestamp": 1796806026.654,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/29B3DAA2-0C05-4B59-82BC-B8270B39876F.png",
+        "sha256": "fea5df5c5b7295a1969034d98f35a1714e6506a297566e103be5b81a16eb659c",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "shot-closeup-1-third-person-held_0_6FCD99F7-5C05-46FE-A017-02A6DE26DC96.png",
+        "attachment_timestamp": 1796807684.199,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P43",
+      "state_name": "shot-closeup-1-first-person-held",
+      "selector": "V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes()",
+      "status": "visually_equivalent",
+      "observation": "fixture1第一人称HUD目标左上完整可见，球/球杆投影与边袋和背景同态；没有P40式可见位置变化。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/10EFAB2C-0FA0-4482-84B2-4530467FFB26.png",
+        "sha256": "b216f5a8413b250225436425aa3c95a26d07a59e7ba297732cdf98066ee3efb1",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "shot-closeup-1-first-person-held_0_B32CF555-3147-40D2-8152-40B762DEB013.png",
+        "attachment_timestamp": 1796806038.105,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/12799501-BEDC-4A65-9997-B3CA9EAC9491.png",
+        "sha256": "3a0ce4ecc0492ad8a14c4d3271ff619374bd4f690360d3d3cebb3f2f8f4794ce",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "shot-closeup-1-first-person-held_0_11EF290B-FE63-45B4-9D8D-491A698A146C.png",
+        "attachment_timestamp": 1796807695.604,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P44",
+      "state_name": "history-source-existing",
+      "selector": "V54ScheduleUITests/testHistoryKeepsFrozenSourceWhenLiveSourceDisappears()",
+      "status": "visually_equivalent_except_clock_fixture",
+      "observation": "官方来源箭头/冻结动作标题、7/10、70%、38分钟及编辑数据一致；训练时段按两轮Date.now不同，诊断时钟单列。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/38905828-2130-4C22-939F-91EF7B98BBC0.png",
+        "sha256": "60fd877250f3ba99b868dd511e46e58e7bf8fdc64b7315fb69eb8c57ca8e700c",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "history-source-existing_0_538B60B5-EE2E-4E09-B1A7-921E9849CA7D.png",
+        "attachment_timestamp": 1796806061.089,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/A8F72303-CF4C-4C1B-94B1-888EF70C1F66.png",
+        "sha256": "aa069e8d8bc04901824329fd3f4033ce5646f27e6ffaf825abd1c522a33c8f24",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "history-source-existing_0_17A98787-B235-4AB0-B712-359A07DDC5B4.png",
+        "attachment_timestamp": 1796807719.084,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P45",
+      "state_name": "history-source-deleted",
+      "selector": "V54ScheduleUITests/testHistoryKeepsFrozenSourceWhenLiveSourceDisappears()",
+      "status": "visually_equivalent_except_clock_fixture",
+      "observation": "删除来源模板变灰/无箭头，7/10/70%/38分钟及编辑入口保留一致；时段按启动时间不同。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/7DE9CD9C-AA49-410F-B6CC-71267534BEB8.png",
+        "sha256": "6ae02cd5db1f5460674fa9aef333a401273c9571549d408584811931b826bf11",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "history-source-deleted_0_69A3E602-1FF3-4426-98FF-7A06C0438B97.png",
+        "attachment_timestamp": 1796806068.001,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/D5E11023-F784-4180-A7B9-AC8794C8D4C0.png",
+        "sha256": "c95a6ca1048508d97a05f17a27fff44ecb0c3f384fdcf7cd0575a7000c37d0a4",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "history-source-deleted_0_C33D1692-7D43-4D70-AB4C-3DA427356021.png",
+        "attachment_timestamp": 1796807726.03,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    },
+    {
+      "id": "P46",
+      "state_name": "v79-history-source",
+      "selector": "V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback()",
+      "status": "visually_equivalent_except_clock_fixture",
+      "observation": "历史详情sheet动作库半台直线球来源、8/10/80%/8分钟及背景记录一致；时段随启动不同。这不是动作回放画面。",
+      "before": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/FE4B87ED-DFDC-4093-92BE-B476F38B53E9.png",
+        "sha256": "522dcc233cc938f31d1a7b2c09a5e7e9b621488af2fd12153f10de51b43496e3",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "v79-history-source_0_D10CE4BF-4263-48BA-A273-8692AE4B04B8.png",
+        "attachment_timestamp": 1796806081.463,
+        "visual_review": "opened_original_full_png"
+      },
+      "after": {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/208F3906-9E02-4C1D-A75E-8B7FBE97A1C4.png",
+        "sha256": "1bd1a94cee06f652e060af5229e5946a441aea5467d3d288b9dad9efe1771138",
+        "width_px": 1488,
+        "height_px": 2266,
+        "attachment_name": "v79-history-source_0_52660468-1321-4374-832A-C155419329D7.png",
+        "attachment_timestamp": 1796807739.576,
+        "visual_review": "opened_original_full_png"
+      },
+      "evidence_boundary": "Visible native state only; screenshot labels and XCT pass alone do not establish hidden state, timing, FPS, or complete camera equivalence."
+    }
+  ],
+  "temporary_top_down": {
+    "sources_and_recursive_differences": {
+      "ipad17-before-r5": {
+        "return": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/A12871DC-CEC5-4A32-81E9-6DD365E66691.json",
+          "sha256": "831a0cbf1fedfa7b0822ea08ee25ebd5d7d5a508869590f8e5a012fb57736578",
+          "attachment_meta": {
+            "configurationName": "Test Scheme Action",
+            "deviceId": "E2A6222F-560F-4A35-9077-3BFE7C582697",
+            "deviceName": "QiuJi-Managed-Temp-9da04b52",
+            "exportedFileName": "A12871DC-CEC5-4A32-81E9-6DD365E66691.json",
+            "isAssociatedWithFailure": false,
+            "suggestedHumanReadableName": "completed-shot-top-down-return-state_0_CE013216-5599-47D3-A6AD-76CF3A5ED91C.json",
+            "timestamp": 1796805936.673
+          },
+          "intent": {
+            "aimX": "0.46347913",
+            "aimZ": "-0.88610786",
+            "cuePlacement": "none",
+            "dailyShotCount": "0",
+            "game": "chineseEightBall",
+            "phase": "playing",
+            "spinX": "0.0",
+            "spinY": "0.0",
+            "velocity": "2.0"
+          },
+          "scene_keys": [
+            "accuracyAimVisible",
+            "addressAxis",
+            "balls",
+            "camera",
+            "cameraMode",
+            "clothSupport",
+            "cueElevation",
+            "cueHitChain",
+            "cueOpacity",
+            "cueStyle",
+            "cueVisible",
+            "dailyLayout",
+            "diagram",
+            "diagramSurface",
+            "displayedCloth",
+            "displayedTable",
+            "displayedViewport",
+            "formationHandles",
+            "gesturesEnabled",
+            "grabCount",
+            "hasAddedCrown",
+            "hasMeasuredStage",
+            "moveCount",
+            "multiTargetDiagrams",
+            "ordinary2DAimSamples",
+            "overlayDrag",
+            "panCount",
+            "panEnabled",
+            "playfieldCorners",
+            "pockets",
+            "readableViewport",
+            "referenceGrid",
+            "rendererActive",
+            "rendererID",
+            "selectionFeedback",
+            "standardTemporaryTable",
+            "temporaryTopDownActive",
+            "topDownZoom",
+            "verticalFOV"
+          ],
+          "strikeEnabled": true
+        },
+        "temporary": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/D520A455-19AA-4099-A518-D90DAD8650D5.json",
+          "sha256": "0c2adf6cbceb30ec125c0539c78f1b071673ded7a3efdfbd85720aa04db53a97",
+          "attachment_meta": {
+            "configurationName": "Test Scheme Action",
+            "deviceId": "E2A6222F-560F-4A35-9077-3BFE7C582697",
+            "deviceName": "QiuJi-Managed-Temp-9da04b52",
+            "exportedFileName": "D520A455-19AA-4099-A518-D90DAD8650D5.json",
+            "isAssociatedWithFailure": false,
+            "suggestedHumanReadableName": "completed-shot-top-down-temporary-state_0_6B4F6197-66AD-4AB0-8083-F18E7E63305A.json",
+            "timestamp": 1796805934.736
+          },
+          "intent": {
+            "aimX": "0.46347913",
+            "aimZ": "-0.88610786",
+            "cuePlacement": "none",
+            "dailyShotCount": "0",
+            "game": "chineseEightBall",
+            "phase": "playing",
+            "spinX": "0.0",
+            "spinY": "0.0",
+            "velocity": "2.0"
+          },
+          "scene_keys": [
+            "accuracyAimVisible",
+            "addressAxis",
+            "balls",
+            "camera",
+            "cameraMode",
+            "clothSupport",
+            "cueElevation",
+            "cueHitChain",
+            "cueOpacity",
+            "cueStyle",
+            "cueVisible",
+            "dailyLayout",
+            "diagram",
+            "diagramSurface",
+            "displayedCloth",
+            "displayedTable",
+            "displayedViewport",
+            "formationHandles",
+            "gesturesEnabled",
+            "grabCount",
+            "hasAddedCrown",
+            "hasMeasuredStage",
+            "moveCount",
+            "multiTargetDiagrams",
+            "ordinary2DAimSamples",
+            "overlayDrag",
+            "panCount",
+            "panEnabled",
+            "playfieldCorners",
+            "pockets",
+            "readableViewport",
+            "referenceGrid",
+            "rendererActive",
+            "rendererID",
+            "selectionFeedback",
+            "standardTemporaryTable",
+            "temporaryTopDownActive",
+            "topDownZoom",
+            "verticalFOV"
+          ],
+          "strikeEnabled": false
+        },
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/0514D848-2194-4673-A6E8-9BAB3D969B06.json",
+          "sha256": "cd0a742da435e8313cca538f8a76f19e73603bd81e9d0945d25e65729e024f43",
+          "attachment_meta": {
+            "configurationName": "Test Scheme Action",
+            "deviceId": "E2A6222F-560F-4A35-9077-3BFE7C582697",
+            "deviceName": "QiuJi-Managed-Temp-9da04b52",
+            "exportedFileName": "0514D848-2194-4673-A6E8-9BAB3D969B06.json",
+            "isAssociatedWithFailure": false,
+            "suggestedHumanReadableName": "completed-shot-top-down-before-state_0_830D0F74-DA71-4FDB-B1D1-6EAC6392570E.json",
+            "timestamp": 1796805932.952
+          },
+          "intent": {
+            "aimX": "0.46347913",
+            "aimZ": "-0.88610786",
+            "cuePlacement": "none",
+            "dailyShotCount": "0",
+            "game": "chineseEightBall",
+            "phase": "playing",
+            "spinX": "0.0",
+            "spinY": "0.0",
+            "velocity": "2.0"
+          },
+          "scene_keys": [
+            "accuracyAimVisible",
+            "addressAxis",
+            "balls",
+            "camera",
+            "cameraMode",
+            "clothSupport",
+            "cueElevation",
+            "cueHitChain",
+            "cueOpacity",
+            "cueStyle",
+            "cueVisible",
+            "dailyLayout",
+            "diagram",
+            "diagramSurface",
+            "displayedCloth",
+            "displayedTable",
+            "displayedViewport",
+            "formationHandles",
+            "gesturesEnabled",
+            "grabCount",
+            "hasAddedCrown",
+            "hasMeasuredStage",
+            "moveCount",
+            "multiTargetDiagrams",
+            "ordinary2DAimSamples",
+            "overlayDrag",
+            "panCount",
+            "panEnabled",
+            "playfieldCorners",
+            "pockets",
+            "readableViewport",
+            "referenceGrid",
+            "rendererActive",
+            "rendererID",
+            "selectionFeedback",
+            "standardTemporaryTable",
+            "temporaryTopDownActive",
+            "topDownZoom",
+            "verticalFOV"
+          ],
+          "strikeEnabled": true
+        }
+      },
+      "ipad17-after-r6": {
+        "return": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/CBC52CB0-AE14-4275-B513-AA7191858298.json",
+          "sha256": "3e60bcb95076d50a71bded0afbb21cd597cd2e748546434ed892a323308c8f96",
+          "attachment_meta": {
+            "configurationName": "Test Scheme Action",
+            "deviceId": "395AA12F-1F08-41E7-B88C-3796BE4A06E3",
+            "deviceName": "QiuJi-Managed-Temp-ed7cf47f",
+            "exportedFileName": "CBC52CB0-AE14-4275-B513-AA7191858298.json",
+            "isAssociatedWithFailure": false,
+            "suggestedHumanReadableName": "completed-shot-top-down-return-state_0_2D11F00F-7735-4D6F-A817-CF024ABA2D7B.json",
+            "timestamp": 1796807597.704
+          },
+          "intent": {
+            "aimX": "0.46347913",
+            "aimZ": "-0.88610786",
+            "cuePlacement": "none",
+            "dailyShotCount": "0",
+            "game": "chineseEightBall",
+            "phase": "playing",
+            "spinX": "0.0",
+            "spinY": "0.0",
+            "velocity": "2.0"
+          },
+          "scene_keys": [
+            "accuracyAimVisible",
+            "addressAxis",
+            "balls",
+            "camera",
+            "cameraMode",
+            "clothSupport",
+            "cueElevation",
+            "cueHitChain",
+            "cueOpacity",
+            "cueStyle",
+            "cueVisible",
+            "dailyLayout",
+            "diagram",
+            "diagramSurface",
+            "displayedCloth",
+            "displayedTable",
+            "displayedViewport",
+            "formationHandles",
+            "gesturesEnabled",
+            "grabCount",
+            "hasAddedCrown",
+            "hasMeasuredStage",
+            "moveCount",
+            "multiTargetDiagrams",
+            "ordinary2DAimSamples",
+            "overlayDrag",
+            "panCount",
+            "panEnabled",
+            "playfieldCorners",
+            "pockets",
+            "readableViewport",
+            "referenceGrid",
+            "rendererActive",
+            "rendererID",
+            "selectionFeedback",
+            "standardTemporaryTable",
+            "temporaryTopDownActive",
+            "topDownZoom",
+            "verticalFOV"
+          ],
+          "strikeEnabled": true
+        },
+        "temporary": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/51DFA317-A34C-4C81-A387-2DC31B483B07.json",
+          "sha256": "ded31e315e8cd29d6092e2b87c11a9fe0d267d0cfdd7a37e69273e73d7cb533b",
+          "attachment_meta": {
+            "configurationName": "Test Scheme Action",
+            "deviceId": "395AA12F-1F08-41E7-B88C-3796BE4A06E3",
+            "deviceName": "QiuJi-Managed-Temp-ed7cf47f",
+            "exportedFileName": "51DFA317-A34C-4C81-A387-2DC31B483B07.json",
+            "isAssociatedWithFailure": false,
+            "suggestedHumanReadableName": "completed-shot-top-down-temporary-state_0_26C88D91-688F-4D20-B885-4DE91306202E.json",
+            "timestamp": 1796807595.74
+          },
+          "intent": {
+            "aimX": "0.46347913",
+            "aimZ": "-0.88610786",
+            "cuePlacement": "none",
+            "dailyShotCount": "0",
+            "game": "chineseEightBall",
+            "phase": "playing",
+            "spinX": "0.0",
+            "spinY": "0.0",
+            "velocity": "2.0"
+          },
+          "scene_keys": [
+            "accuracyAimVisible",
+            "addressAxis",
+            "balls",
+            "camera",
+            "cameraMode",
+            "clothSupport",
+            "cueElevation",
+            "cueHitChain",
+            "cueOpacity",
+            "cueStyle",
+            "cueVisible",
+            "dailyLayout",
+            "diagram",
+            "diagramSurface",
+            "displayedCloth",
+            "displayedTable",
+            "displayedViewport",
+            "formationHandles",
+            "gesturesEnabled",
+            "grabCount",
+            "hasAddedCrown",
+            "hasMeasuredStage",
+            "moveCount",
+            "multiTargetDiagrams",
+            "ordinary2DAimSamples",
+            "overlayDrag",
+            "panCount",
+            "panEnabled",
+            "playfieldCorners",
+            "pockets",
+            "readableViewport",
+            "referenceGrid",
+            "rendererActive",
+            "rendererID",
+            "selectionFeedback",
+            "standardTemporaryTable",
+            "temporaryTopDownActive",
+            "topDownZoom",
+            "verticalFOV"
+          ],
+          "strikeEnabled": false
+        },
+        "before": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/6353737A-CE04-41F2-BB4F-CAB109DD8527.json",
+          "sha256": "f9871e2c118a25c3d94daa2dcf93c2d6ac421b6b4ee4abe54cd5dd6d71e7a015",
+          "attachment_meta": {
+            "configurationName": "Test Scheme Action",
+            "deviceId": "395AA12F-1F08-41E7-B88C-3796BE4A06E3",
+            "deviceName": "QiuJi-Managed-Temp-ed7cf47f",
+            "exportedFileName": "6353737A-CE04-41F2-BB4F-CAB109DD8527.json",
+            "isAssociatedWithFailure": false,
+            "suggestedHumanReadableName": "completed-shot-top-down-before-state_0_8DCD8F05-9A07-40B3-9FA4-2EC844E6A6EE.json",
+            "timestamp": 1796807593.888
+          },
+          "intent": {
+            "aimX": "0.46347913",
+            "aimZ": "-0.88610786",
+            "cuePlacement": "none",
+            "dailyShotCount": "0",
+            "game": "chineseEightBall",
+            "phase": "playing",
+            "spinX": "0.0",
+            "spinY": "0.0",
+            "velocity": "2.0"
+          },
+          "scene_keys": [
+            "accuracyAimVisible",
+            "addressAxis",
+            "balls",
+            "camera",
+            "cameraMode",
+            "clothSupport",
+            "cueElevation",
+            "cueHitChain",
+            "cueOpacity",
+            "cueStyle",
+            "cueVisible",
+            "dailyLayout",
+            "diagram",
+            "diagramSurface",
+            "displayedCloth",
+            "displayedTable",
+            "displayedViewport",
+            "formationHandles",
+            "gesturesEnabled",
+            "grabCount",
+            "hasAddedCrown",
+            "hasMeasuredStage",
+            "moveCount",
+            "multiTargetDiagrams",
+            "ordinary2DAimSamples",
+            "overlayDrag",
+            "panCount",
+            "panEnabled",
+            "playfieldCorners",
+            "pockets",
+            "readableViewport",
+            "referenceGrid",
+            "rendererActive",
+            "rendererID",
+            "selectionFeedback",
+            "standardTemporaryTable",
+            "temporaryTopDownActive",
+            "topDownZoom",
+            "verticalFOV"
+          ],
+          "strikeEnabled": true
+        }
+      },
+      "differences": {
+        "within_before": [
+          {
+            "path": ".camera.overlayBuilds",
+            "before": "0",
+            "after": "1"
+          },
+          {
+            "path": ".camera.twoView2DActivationCount",
+            "before": "0",
+            "after": "1"
+          },
+          {
+            "path": ".camera.twoView2DHeldSamples",
+            "before": "0",
+            "after": "13"
+          },
+          {
+            "path": ".camera.twoView2DReferenceYaw",
+            "before": "0.0",
+            "after": "2.0527139"
+          },
+          {
+            "path": ".camera.twoView2DScreenRightX",
+            "before": "-0.0",
+            "after": "1.0"
+          },
+          {
+            "path": ".camera.twoView2DScreenRightZ",
+            "before": "1.0",
+            "after": "0.0"
+          },
+          {
+            "path": ".camera.twoView2DUpX",
+            "before": "1.0",
+            "after": "0.0"
+          },
+          {
+            "path": ".camera.twoView2DUpZ",
+            "before": "0.0",
+            "after": "-1.0"
+          },
+          {
+            "path": ".stage",
+            "before": "before",
+            "after": "return"
+          }
+        ],
+        "within_after": [
+          {
+            "path": ".camera.overlayBuilds",
+            "before": "0",
+            "after": "1"
+          },
+          {
+            "path": ".camera.twoView2DActivationCount",
+            "before": "0",
+            "after": "1"
+          },
+          {
+            "path": ".camera.twoView2DHeldSamples",
+            "before": "0",
+            "after": "20"
+          },
+          {
+            "path": ".camera.twoView2DReferenceYaw",
+            "before": "0.0",
+            "after": "2.0527139"
+          },
+          {
+            "path": ".camera.twoView2DScreenRightX",
+            "before": "-0.0",
+            "after": "1.0"
+          },
+          {
+            "path": ".camera.twoView2DScreenRightZ",
+            "before": "1.0",
+            "after": "0.0"
+          },
+          {
+            "path": ".camera.twoView2DUpX",
+            "before": "1.0",
+            "after": "0.0"
+          },
+          {
+            "path": ".camera.twoView2DUpZ",
+            "before": "0.0",
+            "after": "-1.0"
+          },
+          {
+            "path": ".stage",
+            "before": "before",
+            "after": "return"
+          }
+        ],
+        "cross_stage": {
+          "before": [
+            {
+              "path": ".scene.dailyLayout.orientation.failure.owner",
+              "before": "8D92990C-E327-4AFB-847F-F32ABF654A50",
+              "after": "C6A3FE90-F515-4640-BF32-23E4E3CC160A",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.failure.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.failure.time",
+              "before": 4505913.589524917,
+              "after": 4507574.465190418,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.owner",
+              "before": "8D92990C-E327-4AFB-847F-F32ABF654A50",
+              "after": "C6A3FE90-F515-4640-BF32-23E4E3CC160A",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.sceneID",
+              "before": "ObjectIdentifier(0x000000011b805690)",
+              "after": "ObjectIdentifier(0x000000011be10da0)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.time",
+              "before": 4505913.370154668,
+              "after": 4507574.267100001,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.viewID",
+              "before": "ObjectIdentifier(0x000000011b960a70)",
+              "after": "ObjectIdentifier(0x0000000106c2fd50)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.windowID",
+              "before": "ObjectIdentifier(0x000000010686fbb0)",
+              "after": "ObjectIdentifier(0x000000011be15880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.owner",
+              "before": "8D92990C-E327-4AFB-847F-F32ABF654A50",
+              "after": "C6A3FE90-F515-4640-BF32-23E4E3CC160A",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.sceneID",
+              "before": "ObjectIdentifier(0x000000011b805690)",
+              "after": "ObjectIdentifier(0x000000011be10da0)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.time",
+              "before": 4505913.588515251,
+              "after": 4507574.464180584,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.viewID",
+              "before": "ObjectIdentifier(0x000000011b960a70)",
+              "after": "ObjectIdentifier(0x0000000106c2fd50)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.windowID",
+              "before": "ObjectIdentifier(0x000000010686fbb0)",
+              "after": "ObjectIdentifier(0x000000011be15880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.reflection.ready.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.reflection.ready.scene",
+              "before": "ObjectIdentifier(0x0000000120087000)",
+              "after": "ObjectIdentifier(0x000000011f07e200)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.reflection.ready.time",
+              "before": 4505913.48912071,
+              "after": 4507574.3773535425,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.acquire.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.acquire.time",
+              "before": 4505913.4595770845,
+              "after": 4507574.353426917,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.preparing.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.preparing.time",
+              "before": 4505913.504160668,
+              "after": 4507574.424167209,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.tableMiss.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.tableMiss.time",
+              "before": 4505910.441965292,
+              "after": 4507571.4926619595,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.warm.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.warm.time",
+              "before": 4505913.576547209,
+              "after": 4507574.469212626,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableScene.configuration.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableScene.configuration.time",
+              "before": 4505912.622416876,
+              "after": 4507573.526273043,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.coordinator",
+              "before": "ObjectIdentifier(0x000000011e8ed200)",
+              "after": "ObjectIdentifier(0x000000011f01f800)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.scene",
+              "before": "ObjectIdentifier(0x0000000120087000)",
+              "after": "ObjectIdentifier(0x000000011f07e200)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.sceneID",
+              "before": "ObjectIdentifier(0x000000011b805690)",
+              "after": "ObjectIdentifier(0x000000011be10da0)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.time",
+              "before": 4505913.369872126,
+              "after": 4507574.2668205425,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.viewID",
+              "before": "ObjectIdentifier(0x000000011b92fdc0)",
+              "after": "ObjectIdentifier(0x000000011beb6880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.windowID",
+              "before": "ObjectIdentifier(0x000000010686fbb0)",
+              "after": "ObjectIdentifier(0x000000011be15880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.make.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.make.renderer",
+              "before": "ObjectIdentifier(0x000000011b92fdc0)",
+              "after": "ObjectIdentifier(0x000000011beb6880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.make.scene",
+              "before": "ObjectIdentifier(0x0000000120087000)",
+              "after": "ObjectIdentifier(0x000000011f07e200)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.make.time",
+              "before": 4505910.332325501,
+              "after": 4507571.396463542,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.coordinator",
+              "before": "ObjectIdentifier(0x000000011e8ed200)",
+              "after": "ObjectIdentifier(0x000000011f01f800)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.scene",
+              "before": "ObjectIdentifier(0x0000000120087000)",
+              "after": "ObjectIdentifier(0x000000011f07e200)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.sceneID",
+              "before": "ObjectIdentifier(0x000000011b805690)",
+              "after": "ObjectIdentifier(0x000000011be10da0)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.time",
+              "before": 4505913.369540335,
+              "after": 4507574.266574793,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.viewID",
+              "before": "ObjectIdentifier(0x000000011b92fdc0)",
+              "after": "ObjectIdentifier(0x000000011beb6880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.windowID",
+              "before": "ObjectIdentifier(0x000000010686fbb0)",
+              "after": "ObjectIdentifier(0x000000011be15880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.window.chrome.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.window.chrome.time",
+              "before": 4505913.369049334,
+              "after": 4507574.266078668,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.window.safeArea.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.window.safeArea.time",
+              "before": 4505913.369291501,
+              "after": 4507574.266321626,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.rendererID",
+              "before": "F58A58E7-8291-461C-AD18-6C2E05EC14F9",
+              "after": "5B757F63-C99A-4253-B9B9-95EFA2222F1B",
+              "classification": "instance_identity"
+            }
+          ],
+          "temporary": [
+            {
+              "path": ".camera.twoView2DHeldSamples",
+              "before": "13",
+              "after": "20",
+              "classification": "diagnostic_sample_count_difference_13_vs_20_not_geometric_state"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.failure.owner",
+              "before": "8D92990C-E327-4AFB-847F-F32ABF654A50",
+              "after": "C6A3FE90-F515-4640-BF32-23E4E3CC160A",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.failure.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.failure.time",
+              "before": 4505913.589524917,
+              "after": 4507574.465190418,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.owner",
+              "before": "8D92990C-E327-4AFB-847F-F32ABF654A50",
+              "after": "C6A3FE90-F515-4640-BF32-23E4E3CC160A",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.sceneID",
+              "before": "ObjectIdentifier(0x000000011b805690)",
+              "after": "ObjectIdentifier(0x000000011be10da0)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.time",
+              "before": 4505913.370154668,
+              "after": 4507574.267100001,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.viewID",
+              "before": "ObjectIdentifier(0x000000011b960a70)",
+              "after": "ObjectIdentifier(0x0000000106c2fd50)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.windowID",
+              "before": "ObjectIdentifier(0x000000010686fbb0)",
+              "after": "ObjectIdentifier(0x000000011be15880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.owner",
+              "before": "8D92990C-E327-4AFB-847F-F32ABF654A50",
+              "after": "C6A3FE90-F515-4640-BF32-23E4E3CC160A",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.sceneID",
+              "before": "ObjectIdentifier(0x000000011b805690)",
+              "after": "ObjectIdentifier(0x000000011be10da0)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.time",
+              "before": 4505913.588515251,
+              "after": 4507574.464180584,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.viewID",
+              "before": "ObjectIdentifier(0x000000011b960a70)",
+              "after": "ObjectIdentifier(0x0000000106c2fd50)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.windowID",
+              "before": "ObjectIdentifier(0x000000010686fbb0)",
+              "after": "ObjectIdentifier(0x000000011be15880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.reflection.ready.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.reflection.ready.scene",
+              "before": "ObjectIdentifier(0x0000000120087000)",
+              "after": "ObjectIdentifier(0x000000011f07e200)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.reflection.ready.time",
+              "before": 4505913.48912071,
+              "after": 4507574.3773535425,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.acquire.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.acquire.time",
+              "before": 4505913.4595770845,
+              "after": 4507574.353426917,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.preparing.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.preparing.time",
+              "before": 4505913.504160668,
+              "after": 4507574.424167209,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.tableMiss.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.tableMiss.time",
+              "before": 4505910.441965292,
+              "after": 4507571.4926619595,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.warm.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.warm.time",
+              "before": 4505913.576547209,
+              "after": 4507574.469212626,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableScene.configuration.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableScene.configuration.time",
+              "before": 4505912.622416876,
+              "after": 4507573.526273043,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.coordinator",
+              "before": "ObjectIdentifier(0x000000011e8ed200)",
+              "after": "ObjectIdentifier(0x000000011f01f800)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.scene",
+              "before": "ObjectIdentifier(0x0000000120087000)",
+              "after": "ObjectIdentifier(0x000000011f07e200)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.sceneID",
+              "before": "ObjectIdentifier(0x000000011b805690)",
+              "after": "ObjectIdentifier(0x000000011be10da0)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.time",
+              "before": 4505913.369872126,
+              "after": 4507574.2668205425,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.viewID",
+              "before": "ObjectIdentifier(0x000000011b92fdc0)",
+              "after": "ObjectIdentifier(0x000000011beb6880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.windowID",
+              "before": "ObjectIdentifier(0x000000010686fbb0)",
+              "after": "ObjectIdentifier(0x000000011be15880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.make.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.make.renderer",
+              "before": "ObjectIdentifier(0x000000011b92fdc0)",
+              "after": "ObjectIdentifier(0x000000011beb6880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.make.scene",
+              "before": "ObjectIdentifier(0x0000000120087000)",
+              "after": "ObjectIdentifier(0x000000011f07e200)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.make.time",
+              "before": 4505910.332325501,
+              "after": 4507571.396463542,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.coordinator",
+              "before": "ObjectIdentifier(0x000000011e8ed200)",
+              "after": "ObjectIdentifier(0x000000011f01f800)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.scene",
+              "before": "ObjectIdentifier(0x0000000120087000)",
+              "after": "ObjectIdentifier(0x000000011f07e200)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.sceneID",
+              "before": "ObjectIdentifier(0x000000011b805690)",
+              "after": "ObjectIdentifier(0x000000011be10da0)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.time",
+              "before": 4505913.369540335,
+              "after": 4507574.266574793,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.viewID",
+              "before": "ObjectIdentifier(0x000000011b92fdc0)",
+              "after": "ObjectIdentifier(0x000000011beb6880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.windowID",
+              "before": "ObjectIdentifier(0x000000010686fbb0)",
+              "after": "ObjectIdentifier(0x000000011be15880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.window.chrome.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.window.chrome.time",
+              "before": 4505913.369049334,
+              "after": 4507574.266078668,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.window.safeArea.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.window.safeArea.time",
+              "before": 4505913.369291501,
+              "after": 4507574.266321626,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.rendererID",
+              "before": "F58A58E7-8291-461C-AD18-6C2E05EC14F9",
+              "after": "5B757F63-C99A-4253-B9B9-95EFA2222F1B",
+              "classification": "instance_identity"
+            }
+          ],
+          "return": [
+            {
+              "path": ".camera.twoView2DHeldSamples",
+              "before": "13",
+              "after": "20",
+              "classification": "diagnostic_sample_count_difference_13_vs_20_not_geometric_state"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.failure.owner",
+              "before": "8D92990C-E327-4AFB-847F-F32ABF654A50",
+              "after": "C6A3FE90-F515-4640-BF32-23E4E3CC160A",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.failure.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.failure.time",
+              "before": 4505913.589524917,
+              "after": 4507574.465190418,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.owner",
+              "before": "8D92990C-E327-4AFB-847F-F32ABF654A50",
+              "after": "C6A3FE90-F515-4640-BF32-23E4E3CC160A",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.sceneID",
+              "before": "ObjectIdentifier(0x000000011b805690)",
+              "after": "ObjectIdentifier(0x000000011be10da0)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.time",
+              "before": 4505913.370154668,
+              "after": 4507574.267100001,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.viewID",
+              "before": "ObjectIdentifier(0x000000011b960a70)",
+              "after": "ObjectIdentifier(0x0000000106c2fd50)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.layout.windowID",
+              "before": "ObjectIdentifier(0x000000010686fbb0)",
+              "after": "ObjectIdentifier(0x000000011be15880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.owner",
+              "before": "8D92990C-E327-4AFB-847F-F32ABF654A50",
+              "after": "C6A3FE90-F515-4640-BF32-23E4E3CC160A",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.sceneID",
+              "before": "ObjectIdentifier(0x000000011b805690)",
+              "after": "ObjectIdentifier(0x000000011be10da0)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.time",
+              "before": 4505913.588515251,
+              "after": 4507574.464180584,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.viewID",
+              "before": "ObjectIdentifier(0x000000011b960a70)",
+              "after": "ObjectIdentifier(0x0000000106c2fd50)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.orientation.request.windowID",
+              "before": "ObjectIdentifier(0x000000010686fbb0)",
+              "after": "ObjectIdentifier(0x000000011be15880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.reflection.ready.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.reflection.ready.scene",
+              "before": "ObjectIdentifier(0x0000000120087000)",
+              "after": "ObjectIdentifier(0x000000011f07e200)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.reflection.ready.time",
+              "before": 4505913.48912071,
+              "after": 4507574.3773535425,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.acquire.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.acquire.time",
+              "before": 4505913.4595770845,
+              "after": 4507574.353426917,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.preparing.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.preparing.time",
+              "before": 4505913.504160668,
+              "after": 4507574.424167209,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.tableMiss.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.tableMiss.time",
+              "before": 4505910.441965292,
+              "after": 4507571.4926619595,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.warm.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableCache.warm.time",
+              "before": 4505913.576547209,
+              "after": 4507574.469212626,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.tableScene.configuration.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.tableScene.configuration.time",
+              "before": 4505912.622416876,
+              "after": 4507573.526273043,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.coordinator",
+              "before": "ObjectIdentifier(0x000000011e8ed200)",
+              "after": "ObjectIdentifier(0x000000011f01f800)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.scene",
+              "before": "ObjectIdentifier(0x0000000120087000)",
+              "after": "ObjectIdentifier(0x000000011f07e200)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.sceneID",
+              "before": "ObjectIdentifier(0x000000011b805690)",
+              "after": "ObjectIdentifier(0x000000011be10da0)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.time",
+              "before": 4505913.369872126,
+              "after": 4507574.2668205425,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.viewID",
+              "before": "ObjectIdentifier(0x000000011b92fdc0)",
+              "after": "ObjectIdentifier(0x000000011beb6880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.firstValid.windowID",
+              "before": "ObjectIdentifier(0x000000010686fbb0)",
+              "after": "ObjectIdentifier(0x000000011be15880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.make.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.make.renderer",
+              "before": "ObjectIdentifier(0x000000011b92fdc0)",
+              "after": "ObjectIdentifier(0x000000011beb6880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.make.scene",
+              "before": "ObjectIdentifier(0x0000000120087000)",
+              "after": "ObjectIdentifier(0x000000011f07e200)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.make.time",
+              "before": 4505910.332325501,
+              "after": 4507571.396463542,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.coordinator",
+              "before": "ObjectIdentifier(0x000000011e8ed200)",
+              "after": "ObjectIdentifier(0x000000011f01f800)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.scene",
+              "before": "ObjectIdentifier(0x0000000120087000)",
+              "after": "ObjectIdentifier(0x000000011f07e200)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.sceneID",
+              "before": "ObjectIdentifier(0x000000011b805690)",
+              "after": "ObjectIdentifier(0x000000011be10da0)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.time",
+              "before": 4505913.369540335,
+              "after": 4507574.266574793,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.viewID",
+              "before": "ObjectIdentifier(0x000000011b92fdc0)",
+              "after": "ObjectIdentifier(0x000000011beb6880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.viewport.update.windowID",
+              "before": "ObjectIdentifier(0x000000010686fbb0)",
+              "after": "ObjectIdentifier(0x000000011be15880)",
+              "classification": "instance_identity"
+            },
+            {
+              "path": ".scene.dailyLayout.window.chrome.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.window.chrome.time",
+              "before": 4505913.369049334,
+              "after": 4507574.266078668,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.dailyLayout.window.safeArea.pid",
+              "before": 12641,
+              "after": 16741,
+              "classification": "process_id"
+            },
+            {
+              "path": ".scene.dailyLayout.window.safeArea.time",
+              "before": 4505913.369291501,
+              "after": 4507574.266321626,
+              "classification": "monotonic_clock"
+            },
+            {
+              "path": ".scene.rendererID",
+              "before": "F58A58E7-8291-461C-AD18-6C2E05EC14F9",
+              "after": "5B757F63-C99A-4253-B9B9-95EFA2222F1B",
+              "classification": "instance_identity"
+            }
+          ]
+        }
+      },
+      "transitions": {
+        "ipad17-before-r5": {
+          "return": {
+            "strikeEnabled": true,
+            "surface": "main",
+            "temp": false
+          },
+          "temporary": {
+            "strikeEnabled": false,
+            "surface": "temporaryTopDown",
+            "temp": true
+          },
+          "before": {
+            "strikeEnabled": true,
+            "surface": "main",
+            "temp": false
+          }
+        },
+        "ipad17-after-r6": {
+          "return": {
+            "strikeEnabled": true,
+            "surface": "main",
+            "temp": false
+          },
+          "temporary": {
+            "strikeEnabled": false,
+            "surface": "temporaryTopDown",
+            "temp": true
+          },
+          "before": {
+            "strikeEnabled": true,
+            "surface": "main",
+            "temp": false
+          }
+        }
+      }
+    },
+    "checks": {
+      "ipad17-before-r5": {
+        "intent_all_three_equal": true,
+        "scene_return_exact_equal": true,
+        "main_camera_all_three_exact_equal": true,
+        "ball_key_world_all_three_exact_equal": true,
+        "main_to_temporary_changed_scene_top_keys": [
+          "balls",
+          "diagramSurface",
+          "displayedCloth",
+          "displayedTable",
+          "pockets",
+          "temporaryTopDownActive"
+        ],
+        "strikeEnabled": [
+          true,
+          false,
+          true
+        ],
+        "surface": [
+          "main",
+          "temporaryTopDown",
+          "main"
+        ]
+      },
+      "ipad17-after-r6": {
+        "intent_all_three_equal": true,
+        "scene_return_exact_equal": true,
+        "main_camera_all_three_exact_equal": true,
+        "ball_key_world_all_three_exact_equal": true,
+        "main_to_temporary_changed_scene_top_keys": [
+          "balls",
+          "diagramSurface",
+          "displayedCloth",
+          "displayedTable",
+          "pockets",
+          "temporaryTopDownActive"
+        ],
+        "strikeEnabled": [
+          true,
+          false,
+          true
+        ],
+        "surface": [
+          "main",
+          "temporaryTopDown",
+          "main"
+        ]
+      }
+    },
+    "cross_side_semantic_result": "At each corresponding stage all differences enumerated are instance/clock IDs plus held sample count 13 vs 20 for temporary/return. Intent, all numeric scene camera/geometry/layout state and world ball positions match exactly. No whole dailyLayout dictionary was discarded.",
+    "root_camera_parser_limit": "Text-tokenized SCNVector3 values are incomplete; use full scene.camera numeric array for camera comparison.",
+    "scope_limit": "This is P35-P37 temporary top-down, not P38-P43 six-pose synchronized state nor Phone P36."
+  },
+  "failures": {
+    "anchors": {
+      "ipad17-before-r5": {
+        "D1": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/1F04A1C4-6D3B-4642-9E34-2782E47C705D.txt",
+          "sha256": "7efa1076193c0eedda298226266e3a47baaa278c9a317fad13465475009fd5e7",
+          "lines": [
+            {
+              "line": 37,
+              "text": "                                              StaticText, 0x104958410, {{16.0, 117.5}, {1101.0, 44.0}}, label: '怎样安排今天的训练？' <AX element pid: 12844, elementOrHash.elementID: 105553170108960.237>"
+            },
+            {
+              "line": 38,
+              "text": "                                              Button, 0x104958530, {{1090.5, 133.0}, {10.5, 13.5}}, identifier: 'collapsed' <AX element pid: 12844, elementOrHash.elementID: 105553170109440.238>"
+            },
+            {
+              "line": 47,
+              "text": "                                              Button, 0x104959430, {{1090.5, 177.0}, {10.5, 13.5}}, identifier: 'collapsed' <AX element pid: 12844, elementOrHash.elementID: 105553170109120.241>"
+            },
+            {
+              "line": 64,
+              "text": "                                              Button, 0x104969890, {{1090.5, 282.0}, {10.5, 13.5}}, identifier: 'collapsed' <AX element pid: 12844, elementOrHash.elementID: 105553170110400.245>"
+            },
+            {
+              "line": 73,
+              "text": "                                              Button, 0x104948ea0, {{1090.5, 326.0}, {10.5, 13.5}}, identifier: 'collapsed' <AX element pid: 12844, elementOrHash.elementID: 105553170104640.248>"
+            },
+            {
+              "line": 90,
+              "text": "                                              Button, 0x104950c70, {{1090.5, 431.0}, {10.5, 13.5}}, identifier: 'collapsed' <AX element pid: 12844, elementOrHash.elementID: 105553170110880.252>"
+            }
+          ]
+        },
+        "V79_first": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/8E363125-1B7C-4D7E-ABC2-45959CE2A9E1.txt",
+          "sha256": "f5fb4f13d3df9645a1737b2bff7b2a66ad8edbc9bfcf70563bd7eacbcdd62247",
+          "lines": [
+            {
+              "line": 1,
+              "text": "Attributes: StaticText, 0x102eee110, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 3,
+              "text": " →StaticText, 0x102eee110, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 25,
+              "text": "                     ↳StaticText, 0x102eee110, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 33,
+              "text": "      StaticText, 0x102e776e0, {{532.0, 62.0}, {69.5, 20.5}}, label: '加入训练'"
+            },
+            {
+              "line": 36,
+              "text": "      StaticText, 0x102e97ed0, {{263.5, 675.8}, {69.5, 20.5}}, label: '加入训练'"
+            },
+            {
+              "line": 38,
+              "text": "      StaticText, 0x102e94a00, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 82,
+              "text": "    ↪︎Find: Elements matching predicate '\"drillScene.step\" IN identifiers'"
+            },
+            {
+              "line": 84,
+              "text": "        StaticText, 0x104c83ce0, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            }
+          ]
+        },
+        "V79_last": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/611B1589-7CA4-4F27-8481-B815FE0F9AB6.txt",
+          "sha256": "4f580f13fcc70ddf515d1f67923a8a09e23a42db5d5f4151f410c144ee79ec32",
+          "lines": [
+            {
+              "line": 1,
+              "text": "Attributes: StaticText, 0x1049392a0, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 3,
+              "text": " →StaticText, 0x1049392a0, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 25,
+              "text": "                     ↳StaticText, 0x1049392a0, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 33,
+              "text": "      StaticText, 0x10478f7b0, {{532.0, 62.0}, {69.5, 20.5}}, label: '加入训练'"
+            },
+            {
+              "line": 36,
+              "text": "      StaticText, 0x10478e130, {{263.5, 675.8}, {69.5, 20.5}}, label: '加入训练'"
+            },
+            {
+              "line": 38,
+              "text": "      StaticText, 0x104778bf0, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 82,
+              "text": "    ↪︎Find: Elements matching predicate '\"drillScene.step\" IN identifiers'"
+            },
+            {
+              "line": 84,
+              "text": "        StaticText, 0x102ef46b0, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            }
+          ]
+        },
+        "V79_query_text_counts": {
+          "total_txt": 90,
+          "waiting_playback": 90,
+          "join_training": 90
+        }
+      },
+      "ipad17-after-r6": {
+        "D1": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/4136F042-0968-494F-B028-A71CE5807C46.txt",
+          "sha256": "189a726713dc2282ecdf811091efbcf7abd2c1dbebdf3f6c28e1be69fc10feb2",
+          "lines": [
+            {
+              "line": 37,
+              "text": "                                              StaticText, 0x102a68a80, {{16.0, 117.5}, {1101.0, 44.0}}, label: '怎样安排今天的训练？' <AX element pid: 17129, elementOrHash.elementID: 105553170057408.237>"
+            },
+            {
+              "line": 38,
+              "text": "                                              Button, 0x102a66910, {{1090.5, 133.0}, {10.5, 13.5}}, identifier: 'collapsed' <AX element pid: 17129, elementOrHash.elementID: 105553170063008.238>"
+            },
+            {
+              "line": 47,
+              "text": "                                              Button, 0x102a5e550, {{1090.5, 177.0}, {10.5, 13.5}}, identifier: 'collapsed' <AX element pid: 17129, elementOrHash.elementID: 105553170057728.241>"
+            },
+            {
+              "line": 64,
+              "text": "                                              Button, 0x102aac2d0, {{1090.5, 282.0}, {10.5, 13.5}}, identifier: 'collapsed' <AX element pid: 17129, elementOrHash.elementID: 105553170063648.245>"
+            },
+            {
+              "line": 73,
+              "text": "                                              Button, 0x102aaccf0, {{1090.5, 326.0}, {10.5, 13.5}}, identifier: 'collapsed' <AX element pid: 17129, elementOrHash.elementID: 105553170058368.248>"
+            },
+            {
+              "line": 90,
+              "text": "                                              Button, 0x102a84460, {{1090.5, 431.0}, {10.5, 13.5}}, identifier: 'collapsed' <AX element pid: 17129, elementOrHash.elementID: 105553170062048.252>"
+            }
+          ]
+        },
+        "V79_first": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/67ED2D44-FCA9-41B7-A392-12314886E3B9.txt",
+          "sha256": "0caa44948fa84727157dcc0b9616a4736f33a41a02f7824b634d0f16907afe0b",
+          "lines": [
+            {
+              "line": 1,
+              "text": "Attributes: StaticText, 0x102ab7a80, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 3,
+              "text": " →StaticText, 0x102ab7a80, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 25,
+              "text": "                     ↳StaticText, 0x102ab7a80, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 33,
+              "text": "      StaticText, 0x102d92a10, {{532.0, 62.0}, {69.5, 20.5}}, label: '加入训练'"
+            },
+            {
+              "line": 36,
+              "text": "      StaticText, 0x102d91390, {{263.5, 675.8}, {69.5, 20.5}}, label: '加入训练'"
+            },
+            {
+              "line": 38,
+              "text": "      StaticText, 0x102d8dec0, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 82,
+              "text": "    ↪︎Find: Elements matching predicate '\"drillScene.step\" IN identifiers'"
+            },
+            {
+              "line": 84,
+              "text": "        StaticText, 0x102ad69e0, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            }
+          ]
+        },
+        "V79_last": {
+          "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/8B71463B-D6A7-46CA-A4CA-D0D66B99F0CD.txt",
+          "sha256": "a70c969d560e347c5d65027703abed8273fec0d82ab1b78533fa7d8baaed488c",
+          "lines": [
+            {
+              "line": 1,
+              "text": "Attributes: StaticText, 0x102acfc80, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 3,
+              "text": " →StaticText, 0x102acfc80, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 25,
+              "text": "                     ↳StaticText, 0x102acfc80, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 33,
+              "text": "      StaticText, 0x102afa010, {{532.0, 62.0}, {69.5, 20.5}}, label: '加入训练'"
+            },
+            {
+              "line": 36,
+              "text": "      StaticText, 0x102af8990, {{263.5, 675.8}, {69.5, 20.5}}, label: '加入训练'"
+            },
+            {
+              "line": 38,
+              "text": "      StaticText, 0x102af54c0, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            },
+            {
+              "line": 82,
+              "text": "    ↪︎Find: Elements matching predicate '\"drillScene.step\" IN identifiers'"
+            },
+            {
+              "line": 84,
+              "text": "        StaticText, 0x102ae6870, {{1065.5, 88.0}, {51.5, 16.0}}, identifier: 'drillScene.step', label: '第 1/5 杆', value: 等待回放"
+            }
+          ]
+        },
+        "V79_query_text_counts": {
+          "total_txt": 90,
+          "waiting_playback": 90,
+          "join_training": 90
+        }
+      }
+    },
+    "d1": {
+      "selector": "V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation()",
+      "observed": "Both AX trees show help question StaticText in Cell and separate collapsed button; named-button query fails before plan/goal page.",
+      "coverage": "Plan/goal UI not reached in these iPad runs.",
+      "minimal_next": "Use observed owning Cell/disclosure geometry and unique hittable target in test only, same frozen test on both sides; parent handles."
+    },
+    "v79": {
+      "selector": "V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback()",
+      "observed": "Both 90 query TXT show waiting playback plus join-training UI; both videos at 16s and 25s show join-training sheet. At 16s before underlying 3D blank, after rendered; both rendered at 25s.",
+      "boundary": "Does not prove 90s engine latency or a unique cause of navigation/tap failure. Historical-source P46 is visible history sheet, not a playback screen.",
+      "minimal_next": "Verify actual play control scope/hittable frame and current layout readiness, assert action enters playback rather than join-training, preserve progression checks on both sides; parent handles."
+    }
+  },
+  "video_review": {
+    "method": "Bounded local MP4 extraction with ffmpeg -ss offset -frames:v 1, no scaling/cropping/rotation; frames individually opened. Offsets are MP4 timeline, not automatically XCTest operation offsets.",
+    "frames": [
+      {
+        "side": "ipad17-before-r5",
+        "selector": "V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation()",
+        "video": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/E9EC6E14-2439-40E5-ADF5-C2B1AA7868E3.mp4",
+        "video_sha256": "8e013cfaa961d6726e3a30c767619fa839b66d861e8fd1989a77d7037d7bc93b",
+        "offset_seconds": 9,
+        "frame": "/tmp/ipad17-paired-review-20261209/ipad17-before-r5-D1-9s.png",
+        "transform": "none; direct decoded MP4 frame",
+        "frame_sha256": "ae6a427dcb60f32c91ccfca7d641f8d6f49070aeefa2bab04dd698390c5cb96e",
+        "visual_review": "opened_full_decoded_frame",
+        "observation": "At MP4 9s both show training home with four template rows; this sample does not show help failure state and is not used as proof of its time sequence."
+      },
+      {
+        "side": "ipad17-before-r5",
+        "selector": "V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback()",
+        "video": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/F0FBEDE4-3260-4C96-A7ED-49F07E6F4B23.mp4",
+        "video_sha256": "4d65c54617b28036e468a51bbf656a80594d3c107d013f4dfe9d95a4e7d53976",
+        "offset_seconds": 16,
+        "frame": "/tmp/ipad17-paired-review-20261209/ipad17-before-r5-V79-16s.png",
+        "transform": "none; direct decoded MP4 frame",
+        "frame_sha256": "3ce24bedf15deb2350a8f0dd88192958155309de7b0186be287011e3462b00a7",
+        "visual_review": "opened_full_decoded_frame",
+        "observation": "Join-training sheet visible on both; before underlying 3D blank/0FPS, after underlying 3D rendered/FPS static."
+      },
+      {
+        "side": "ipad17-before-r5",
+        "selector": "V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback()",
+        "video": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/F0FBEDE4-3260-4C96-A7ED-49F07E6F4B23.mp4",
+        "video_sha256": "4d65c54617b28036e468a51bbf656a80594d3c107d013f4dfe9d95a4e7d53976",
+        "offset_seconds": 25,
+        "frame": "/tmp/ipad17-paired-review-20261209/ipad17-before-r5-V79-25s.png",
+        "transform": "none; direct decoded MP4 frame",
+        "frame_sha256": "1dad5b374dfce330284a66d94030e16d5fda3e161055b5ef91e775f82a962814",
+        "visual_review": "opened_full_decoded_frame",
+        "observation": "Both show join-training sheet with rendered 3D behind; no actual playback progression visible."
+      },
+      {
+        "side": "ipad17-after-r6",
+        "selector": "V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation()",
+        "video": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/7AD5D6F6-DC07-4E3E-A12C-7349F43CEFF9.mp4",
+        "video_sha256": "63b87b24c00b934737d1eba31296206bc805266181b003b131f15a166cf11c9c",
+        "offset_seconds": 9,
+        "frame": "/tmp/ipad17-paired-review-20261209/ipad17-after-r6-D1-9s.png",
+        "transform": "none; direct decoded MP4 frame",
+        "frame_sha256": "7058f5a4a242641dbbbbc40df88010bdf87192968532c35cf354077baa46d9bf",
+        "visual_review": "opened_full_decoded_frame",
+        "observation": "At MP4 9s both show training home with four template rows; this sample does not show help failure state and is not used as proof of its time sequence."
+      },
+      {
+        "side": "ipad17-after-r6",
+        "selector": "V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback()",
+        "video": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/32A9B008-43C1-4041-98EE-1D0225B774A5.mp4",
+        "video_sha256": "cf9ccc77089ec34a080f1bf28404a7ea6b177e91226c4e5f6ab1c5fc49ef5c68",
+        "offset_seconds": 16,
+        "frame": "/tmp/ipad17-paired-review-20261209/ipad17-after-r6-V79-16s.png",
+        "transform": "none; direct decoded MP4 frame",
+        "frame_sha256": "e076e9cdb2a8e73273a33f62ec86afc8c8933e6928072fe7a165dd6a0c0eecb9",
+        "visual_review": "opened_full_decoded_frame",
+        "observation": "Join-training sheet visible on both; before underlying 3D blank/0FPS, after underlying 3D rendered/FPS static."
+      },
+      {
+        "side": "ipad17-after-r6",
+        "selector": "V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback()",
+        "video": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-after-r6-attachments/32A9B008-43C1-4041-98EE-1D0225B774A5.mp4",
+        "video_sha256": "cf9ccc77089ec34a080f1bf28404a7ea6b177e91226c4e5f6ab1c5fc49ef5c68",
+        "offset_seconds": 25,
+        "frame": "/tmp/ipad17-paired-review-20261209/ipad17-after-r6-V79-25s.png",
+        "transform": "none; direct decoded MP4 frame",
+        "frame_sha256": "7cdbdf5eb138db44275befe4dfe8678dddfb2c99cbacfbee3206f15f500a52c8",
+        "visual_review": "opened_full_decoded_frame",
+        "observation": "Both show join-training sheet with rendered 3D behind; no actual playback progression visible."
+      }
+    ],
+    "success_test_recordings": "Manifests contain MP4 only for two failed methods; no existing TableStyle/six-pose video to resolve P19/P23/P38/P40."
+  },
+  "boundaries": [
+    "A1a UI acceptance remains blocked by unresolved P40 and earlier Phone P36; passing logic gates does not resolve visible placement.",
+    "P19/P23 leave corresponding R1b preview consumers incompletely validated; other visible material views compare without new difference.",
+    "No new production defect attributed from snapshot timing alone; no FPS or thermal benefit inferred.",
+    "Before-only report and image index preserved unchanged; no new device matrix."
+  ]
+}

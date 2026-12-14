@@ -1,0 +1,66 @@
+    let f = try Fixture("W30",crop:true)
+    try place(f,true)
+    let mat=f.scene.mats[0]
+    let tail=try variant("W30","tail")
+    let joined=try variant("W30","join")
+    let finish=try variant("W30","finish")
+    let td=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba16Float,width:1640,height:1088,mipmapped:false)
+    td.usage=[.shaderRead,.shaderWrite];td.storageMode = .private
+    let light=try unwrap(device.makeTexture(descriptor:td),"light")
+    td.pixelFormat = .r32Uint;td.width=103;td.usage=[.shaderAtomic,.shaderWrite,.shaderRead];td.storageMode = .shared
+    let claim=try unwrap(device.makeTexture(descriptor:td),"flags")
+    let extent=MTLRegionMake2D(0,0,103,1088)
+    var claims=[UInt32](repeating:0,count:103*1088)
+    claims.withUnsafeBytes{claim.replace(region:extent,mipmapLevel:0,withBytes:$0.baseAddress!,bytesPerRow:412)}
+    func flags(_ name:String) throws {
+        claims.withUnsafeMutableBytes{claim.getBytes($0.baseAddress!,bytesPerRow:412,from:extent,mipmapLevel:0)}
+        try claims.withUnsafeBytes{try Data($0).write(to:output.appendingPathComponent(name+".mask"))}
+    }
+    let mods=mat.shaderModifiers ?? [:]
+    var results=[[String:Any]]()
+    func program(_ merged:Bool){
+        var current=mods
+        current[.surface]=merged ? joined : source
+        current[.fragment]=merged ? finish : tail
+        mat.minimumLanguageVersion=merged ? NSNumber(value:MTLLanguageVersion.version3_1.rawValue) : nil
+        mat.shaderModifiers=current
+        if merged {
+            mat.setValue(SCNMaterialProperty(contents:light),forKey:"tapLight")
+            mat.setValue(SCNMaterialProperty(contents:claim),forKey:"tapState")
+        }
+        SCNTransaction.flush()
+    }
+    func draw(_ key:String,_ role:Float) throws {
+        if role>=0 {
+            SCNTransaction.begin();SCNTransaction.disableActions=true
+            mat.setValue(NSValue(scnVector3:SCNVector3(CGFloat(role),0,0)),forKey:"tapControl")
+            SCNTransaction.commit();SCNTransaction.flush()
+        }
+        frameLabel=key
+        let t=try f.target.frame()
+        let data=try f.target.read()
+        try data.write(to:workDir.appendingPathComponent(key+".raw"))
+        var item=t.json
+        item["role"]=role;item["tag"]=key;item["sha"]=sha(data)
+        results.append(item)
+        try write(["gpu":device.name,"state":claim.allocatedSize,"table":light.allocatedSize,"target":f.target.bytes,
+                   "frames":results,"pose":sha(poses.withUnsafeBytes{Data($0)}),"slots":sha(payload(values,false))],"tap.json")
+        print(key,sha(data),t.encode,t.gpu)
+    }
+    program(false)
+    try draw("original",-1)
+    try draw("same",-1)
+    program(true)
+    try draw("normal",0)
+    try draw("seed",1)
+    try flags("filled")
+    try draw("first",2)
+    try draw("mark",3)
+    try flags("read")
+    try draw("disable",0)
+    // Stress the collision guard without racing two unsynchronised command buffers.
+    try draw("overlap",1)
+    try flags("poisoned")
+    try draw("reject",3)
+    program(false)
+    try draw("restore",-1)

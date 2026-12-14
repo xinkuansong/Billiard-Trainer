@@ -1,0 +1,307 @@
+{
+  "status": "26_methods_have_pass_evidence_across_two_runs_not_single_green_suite",
+  "production_unchanged_since": "integrated-r2",
+  "unresolved": [
+    "G3 P36 visual position",
+    "G4 Release CPU allocation peak and continuous trials",
+    "G5 deferred device"
+  ],
+  "methods": [
+    {
+      "selector": "CuePhysTests/PredictionDerivedBaselineTests/testCompletedDerivedFactsMatchRawBitPatternsAndPlanarPoints",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.044479966163635254
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/PredictionDerivedBaselineTests/testCompletedDerivedWorkCountsActualLoopsAndCachesNil",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.01973593235015869
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/PredictionDerivedBaselineTests/testCompletedResultIdentityPurgeAndReleaseKeepRawMutationLive",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.0004990100860595703
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/PredictionDerivedBaselineTests/testPlaybackRelayoutDoesNotMutateCompletedFrameDependencies",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.0034879446029663086
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/CompletedPredictionRendererTests/testRawAndCompletedRendererProduceIdenticalGeometryAndGhosts",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.20435094833374023
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/CompletedPredictionRendererTests/testRendererLazinessAndRepeatedDrawHaveNoDerivedWork",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.17083394527435303
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testCompletedMemoIsSharedByDeliveryRepaintAndContinuousInput",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Failed",
+          "seconds": 0.8028960227966309
+        },
+        {
+          "run": "ipad17-after-r6",
+          "result": "Passed",
+          "seconds": 1.6168850660324097
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testCompletedMemoMemoryWarningClearAndLateDeliveryLifetimes",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Failed",
+          "seconds": 0.6298819780349731
+        },
+        {
+          "run": "ipad17-after-r6",
+          "result": "Passed",
+          "seconds": 0.651089072227478
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/V80AimBaselineTests/testStrikeAndFirstContactEvidence",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.03203606605529785
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/V80PredictionDisplayTests/testActualFirstBallAndCushionBoundaryAreIndependent",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.006708025932312012
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/V80PredictionDisplayTests/testPositionPlayUsesRecordedDirectionAndStyleNeverResolvesAgain",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.5540239810943604
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/V80PredictionDisplayTests/testPhysicalContactAndDirectionRemainDistinctAcrossSpinAndDetails",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.1826000213623047
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/V80PredictionDisplayTests/testNoHitStillDrawsCueAndNeverPlacesGeometricGhost",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.1597059965133667
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/V80PredictionDisplayTests/testLoupeRingChoiceDoesNotRemoveTargetReferenceOrContactMarker",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.00048100948333740234
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/BankKickSolverOptimizationTests/test_recorderLookupPreservesInsertionOrderBoundariesAndSnapshots",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.005517005920410156
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/PredictionDerivedBaselineTests/testOriginalDerivedFactsRepeatExactlyForFixedFixtures",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.02624499797821045
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/PredictionDerivedBaselineTests/testDerivedComparatorRejectsControlledDifferences",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.0005780458450317383
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/PredictionDerivedBaselineTests/testConcurrentSampleAccountingHasExactCountsAndDetectsExtraWork",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.0007460117340087891
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testSlowPhysicsRetainsVisiblePreviewAndDeliversDuringInput",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 1.087345004081726
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testSlowPreviewCancellationRejectsLateDelivery",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.6121289730072021
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testMinimalAimLineKeepsLatestInputAcrossLatePhysicsDelivery",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.6217739582061768
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testFullTrajectoryDoesNotAlternateWithInputDirectionLine",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.2270979881286621
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testContinuousPreviewReplacesHitWithNoHitAndKeepsFinalRoute",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.3387080430984497
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testSlowPreviewModeChangeRejectsEarlierFreeShot",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.46538007259368896
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testContinuousDirectionDeliversAndClearRejectsLateResults",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 3.4611459970474243
+        }
+      ],
+      "has_pass": true
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testSelectionAndLeavingInvalidatePreview",
+      "results": [
+        {
+          "run": "integrated-r2",
+          "result": "Passed",
+          "seconds": 0.487699031829834
+        }
+      ],
+      "has_pass": true
+    }
+  ]
+}

@@ -1,0 +1,410 @@
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -735,7 +735,65 @@
+         updatePreviewOpacity()
+     }
+ 
++    var old34 = false
++    var trace34 = false
++    var dictionaries34 = 0, points34 = 0, checks34 = 0, displays34 = 0, delivered34 = 0
++    func clear34() { dictionaries34 = 0; points34 = 0; checks34 = 0; displays34 = 0; delivered34 = 0 }
++    var stats34: [Int] { [displays34, checks34, dictionaries34, points34, delivered34] }
++    var current34: SolvedShot? { currentSolvedShotForDisplay }
++    var display34: SolvedShot? { displayedPreviewShot }
++    func board34(_ x: BoardSnapshot) -> Bool { matchesCurrentBoard(x) }
++    func refresh34() { refreshOnTableKeys() }
++    func seed34(_ x: SCNVector3) { freeAimDir = x }
++
++    private var originalCurrent34: SolvedShot? {
++        guard let solved = solvedShot, let intent = currentShotIntent(),
++              matchesCurrentBoard(solved.before),
++              solved.shot.targetKey == intent.targetKey, solved.shot.pocket == intent.pocket,
++              solved.shot.velocity == intent.velocity,
++              solved.shot.spinX == intent.spinX, solved.shot.spinY == intent.spinY,
++              solved.shot.freeAim?.x == intent.freeAim?.x,
++              solved.shot.freeAim?.y == intent.freeAim?.y else { return nil }
++        return solved
++    }
++
++    /// Parameter edits may display the last completed physics result from this board.
++    /// Selection changes and lifecycle transitions still invalidate that reference.
++    private func originalPreview34(_ solved: SolvedShot) -> Bool {
++        guard let intent = currentShotIntent(), matchesCurrentBoard(solved.before) else { return false }
++        return solved.shot.isFree == intent.isFree
++            && solved.shot.targetKey == intent.targetKey && solved.shot.pocket == intent.pocket
++            && solved.shot.selectionContext?.requestedTargetKey == intent.selectionContext?.requestedTargetKey
++            && solved.shot.selectionContext?.requestedPocketIndex == intent.selectionContext?.requestedPocketIndex
++            && solved.shot.selectionContext?.prefersPocketAssist == intent.selectionContext?.prefersPocketAssist
++            && solved.shot.selectionContext?.isManual == intent.selectionContext?.isManual
++            && solved.shot.selectionContext?.temporaryFreeReason == intent.selectionContext?.temporaryFreeReason
++            && solved.shot.selectionContext?.selectionSource == intent.selectionContext?.selectionSource
++            && solved.shot.pocketAim?.x == intent.pocketAim?.x && solved.shot.pocketAim?.y == intent.pocketAim?.y
++    }
++
++    private func originalBoard34(_ snapshot: BoardSnapshot) -> Bool {
++        let current = originalSnapshot34().onTable
++        return current.count == snapshot.onTable.count && snapshot.onTable.allSatisfy { key, point in
++            guard let actual = current[key] else { return false }
++            return actual.x == point.x && actual.y == point.y
++        }
++    }
++
++    private func originalSnapshot34() -> BoardSnapshot {
++        if trace34 { dictionaries34 += 1 }
++        var dict: [String: CanvasPoint] = [:]
++        for key in onTableKeys {
++            guard let node = scene.allBallNodes[key], !node.isHidden else { continue }
++            if trace34 { points34 += 1 }
++            let n = AngleSceneCalculator.sceneToNormalized(position: node.position)
++            dict[key] = CanvasPoint(x: Double(n.x), y: Double(n.y))
++        }
++        return BoardSnapshot(onTable: dict)
++    }
++
+     private var currentSolvedShotForDisplay: SolvedShot? {
++        if old34 { return originalCurrent34 }
+         guard let solved = solvedShot, let intent = currentShotIntent(),
+               solved.shot.targetKey == intent.targetKey, solved.shot.pocket == intent.pocket,
+               solved.shot.velocity == intent.velocity,
+@@ -749,7 +807,8 @@
+     /// Parameter edits may display the last completed physics result from this board.
+     /// Selection changes and lifecycle transitions still invalidate that reference.
+     private func matchesPreviewContext(_ solved: SolvedShot) -> Bool {
+-        matchesPreviewSelection(solved.shot) && matchesCurrentBoard(solved.before)
++        if old34 { return originalPreview34(solved) }
++        return matchesPreviewSelection(solved.shot) && matchesCurrentBoard(solved.before)
+     }
+ 
+     private func matchesPreviewSelection(_ shot: PlannedShot) -> Bool {
+@@ -766,6 +825,7 @@
+     }
+ 
+     private var displayedPreviewShot: SolvedShot? {
++        if trace34 { displays34 += 1 }
+         if let current = currentSolvedShotForDisplay,
+            current.prediction.feasible, current.prediction.hasFinalTableState { return current }
+         guard livePreviewActive, let preview = livePreviewShot, matchesPreviewContext(preview) else { return nil }
+@@ -1424,11 +1484,14 @@
+     private func visibleBoardPoint(for key: String) -> CanvasPoint? {
+         guard let node = scene.allBallNodes[key], !node.isHidden else { return nil }
+         let n = AngleSceneCalculator.sceneToNormalized(position: node.position)
++        if trace34 { points34 += 1 }
+         return CanvasPoint(x: Double(n.x), y: Double(n.y))
+     }
+ 
+     /// 当前桌面快照（从场景节点读取，单一真相）。
+     func currentSnapshot() -> BoardSnapshot {
++        if old34 { return originalSnapshot34() }
++        if trace34 { dictionaries34 += 1 }
+         var dict: [String: CanvasPoint] = [:]
+         for key in onTableKeys {
+             if let point = visibleBoardPoint(for: key) { dict[key] = point }
+@@ -2642,6 +2705,8 @@
+     }
+ 
+     private func matchesCurrentBoard(_ snapshot: BoardSnapshot) -> Bool {
++        if trace34 { checks34 += 1 }
++        if old34 { return originalBoard34(snapshot) }
+         // Custom layouts may repeat a key. Preserve the snapshot's last-write semantics.
+         if customBallKeys != nil {
+             let current = currentSnapshot().onTable
+@@ -2754,7 +2819,8 @@
+                    !self.isPlaying, self.matchesCurrentBoard(before),
+                    let preview = completed, preview.prediction.feasible, preview.prediction.hasFinalTableState {
+                     // The branch above already checked the same immutable before snapshot.
+-                    guard self.matchesPreviewSelection(preview.shot) else { return }
++                    guard (self.old34 ? self.matchesPreviewContext(preview) : self.matchesPreviewSelection(preview.shot)) else { return }
++                    if self.trace34 { self.delivered34 += 1 }
+                     self.livePreviewShot = preview
+                     #if DEBUG
+                     self.entryTiming["livePreviewDeliveries", default: 0] += 1
+--- a/CuePhysTests/DailyClearanceControllerTests.swift
++++ b/CuePhysTests/DailyClearanceControllerTests.swift
+@@ -1,4 +1,5 @@
+ import XCTest
++import SceneKit
+ @testable import CuePhys
+ 
+ @MainActor
+@@ -250,6 +251,281 @@
+         XCTAssertEqual(controller.shotCount, 0, "开球不增加散局后的击球次数")
+     }
+ 
++    func testW34DailyDrag() async throws {
++        struct Fixture {
++            let name: String
++            let cue: SCNVector3
++            let aim: SCNVector3
++            let obstacles: [SCNVector3]
++            let spinX: Double
++            let spinY: Double
++            let speed: Double
++        }
++        func vector(_ bits: [UInt32]) -> SCNVector3 {
++            SCNVector3(Float(bitPattern: bits[0]), Float(bitPattern: bits[1]), Float(bitPattern: bits[2]))
++        }
++        // W16 INPUTS.json raw positions/order, not a newly generated grid.
++        let obstacleBits: [[UInt32]] = [[3204448256, 1062477182, 1043878380], [3184315597, 1062477182, 1051260355], [1050253722, 1062477182, 1056293519], [3204448256, 1062477182, 1056293519], [1050253722, 1062477182, 1051260355], [3211159142, 1062477182, 1056293519], [1060320051, 1062477182, 1056293519], [3211159142, 1062477182, 1043878380], [1060320051, 1062477182, 1051260355], [3184315597, 1062477182, 1043878380], [3211159142, 1062477182, 1051260355], [1050253722, 1062477182, 1043878380], [3184315597, 1062477182, 1056293519], [3204448256, 1062477182, 1051260355], [1060320051, 1062477182, 1043878380]]
++        let fixtures: [Fixture] = [
++            .init(name: "ordinary-many-ball", cue: vector([0, 1062477182, 0]), aim: vector([1065353216, 0, 0]),
++                  obstacles: obstacleBits.map(vector), spinX: Double(bitPattern: 0),
++                  spinY: Double(bitPattern: 0), speed: 1.5),
++            .init(name: "near-short-rail-low-many-ball", cue: vector([3214190995, 1062477182, 1036831949]), aim: vector([1065353216, 0, 0]),
++                  obstacles: obstacleBits.map(vector), spinX: Double(bitPattern: 0),
++                  spinY: Double(bitPattern: 13821547256400052224), speed: 1.5),
++            .init(name: "middle-capture", cue: SCNVector3(0, BTTablePhysics.surfaceY + BallPhysics.radius, 0.30),
++                  aim: SCNVector3(0, 0, -1), obstacles: [], spinX: 0, spinY: 0, speed: 1.2)
++        ]
++        let fixture = fixtures[0]
++        let vm = PositionPlayViewModel(trajectoryWidths: .interactiveTable)
++        vm.scene.configureDailyClearanceRendering(asynchronousReflection: true)
++        vm.usesAutomaticPocketFallback = true
++        vm.usesContinuousTrajectoryPreview = true
++        vm.scene.tablePreferencePage = .dailyClearance
++        vm.setupScene(loadsDefaultLayout: false)
++        vm.enablePlayerCameraControls(policy: .p01Replayable)
++        vm.cameraMode = .perspective3D
++        vm.scene.setCameraMode(.perspective3D, animated: false)
++        XCTAssertNotNil(vm.scene.modelCueStickNode)
++        // Explicit full-detail diagnostic scenario; no persisted preference or quality setting is changed.
++        vm.scene.tablePreferences = .init(values: [.trajectory: Double(TrajectoryDetail.full.rawValue)])
++        vm.hides3DShotAssists = false
++        vm.setPreferredAimMode(.free)
++        var positions: [String: CanvasPoint] = [:]
++        func place(_ name: String, _ point: SCNVector3) {
++            let normalized = AngleSceneCalculator.sceneToNormalized(position: point)
++            positions[name] = CanvasPoint(x: Double(normalized.x), y: Double(normalized.y))
++        }
++        place(PositionPlayBall.cueKey, fixture.cue)
++        for (index, obstacle) in fixture.obstacles.enumerated() { place("_\(index + 1)", obstacle) }
++        vm.loadBoard(BoardSnapshot(onTable: positions))
++        vm.velocity = fixture.speed
++        let cue = try XCTUnwrap(vm.scene.cueBallNode)
++        vm.handleTableTap(world: cue.position + fixture.aim)
++        vm.updateSpin(x: fixture.spinX, y: fixture.spinY)
++        defer { vm.suspendAuthoringActivity(); vm.clearTable() }
++        let rig = try XCTUnwrap(vm.scene.cameraRig)
++        rig.viewportSize = CGSize(width: 704, height: 400)
++        func settle() async throws {
++            for _ in 0..<480 {rig.update(deltaTime:1/120)}
++            try await Task.sleep(for:.milliseconds(220))
++            for _ in 0..<150 where vm.isComputing {try await Task.sleep(for:.milliseconds(20))}
++            XCTAssertFalse(vm.isComputing)
++            SCNTransaction.flush()
++        }
++        try await settle()
++        XCTAssertTrue(vm.requestPlayerView(.firstPerson, animated:false))
++        try await settle()
++        XCTAssertTrue(vm.canNudgeP01TableAim)
++        let camera = try XCTUnwrap(vm.scene.cameraNode)
++        XCTAssertNil(vm.customBallKeys)
++        XCTAssertTrue(vm.showsShotAssists)
++        print("W34 fixture",vm.onTableKeys.count,vm.scene.effectiveTrajectoryDetail.rawValue)
++        vm.setAimTableDragging(true)
++        vm.nudgeP01TableFreeAim(byDegrees: 0.1)
++        try await settle()
++        print("W34 setup",vm.statusText,vm.isComputing,vm.solvedShot != nil,vm.livePreviewShot != nil,vm.current34 != nil,vm.velocity,vm.spinX,vm.spinY)
++        let initial = try XCTUnwrap(vm.current34)
++        XCTAssertTrue(initial.prediction.hasFinalTableState)
++        XCTAssertNotNil(vm.livePreviewShot)
++        let base = try XCTUnwrap(vm.freeAimDir)
++        func cpu() -> UInt64 { clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) }
++        func bits(_ v: SCNVector3) -> [UInt32] { [v.x.bitPattern, v.y.bitPattern, v.z.bitPattern] }
++        func check(_ isCurrent: Bool) {
++            let prev = vm.old34
++            vm.old34 = true
++            let a = vm.current34
++            let b = vm.display34
++            vm.old34 = false
++            XCTAssertEqual(a != nil, isCurrent)
++            XCTAssertTrue(vm.current34?.presentation === a?.presentation)
++            XCTAssertNotNil(b)
++            XCTAssertTrue(vm.display34?.presentation === b?.presentation)
++            vm.old34 = prev
++        }
++        check(true)
++        func sample(_ old: Bool, _ reps: Int) -> UInt64 {
++            vm.old34 = old
++            var hits = 0
++            let start = cpu()
++            for _ in 0..<reps {
++                if let x = vm.display34, x.prediction.hasFinalTableState { hits += 1 }
++            }
++            let delta = cpu() - start
++            XCTAssertEqual(hits,reps)
++            return delta
++        }
++        func pair(_ label: String, _ reps: Int, _ n: Int) {
++            _ = sample(true, 12); _ = sample(false, 12)
++            for j in 0..<n {
++                let even = j.isMultiple(of: 2)
++                let a = sample(even, reps), b = sample(!even, reps)
++                print("W34",label,j,reps,even ? a : b,even ? b : a)
++            }
++        }
++        pair("current",128,36)
++        for old in [true,false] {
++            vm.old34 = old
++            vm.seed34(base)
++            vm.clear34()
++            vm.trace34 = true
++            vm.nudgeP01TableFreeAim(byDegrees: 0.12)
++            vm.trace34 = false
++            print("W34 nudge",old,vm.stats34)
++            XCTAssertGreaterThan(vm.checks34,0)
++            XCTAssertTrue(vm.isComputing)
++            XCTAssertFalse(vm.isFeasible)
++            check(false)
++        }
++        let moved = try XCTUnwrap(vm.scene.allBallNodes["_8"])
++        let saved = moved.position
++        moved.position.x += 0.001
++        for old in [true,false] {
++            vm.old34 = old
++            XCTAssertNil(vm.display34)
++            XCTAssertNil(vm.current34)
++        }
++        moved.position = saved
++        check(false)
++        pair("stale",128,36)
++
++        // Each timed call has the same preceding direction and camera path on both arms.
++        var digest: [UInt32]?
++        for wave in 0..<3 {
++            let seed = try XCTUnwrap(vm.freeAimDir)
++            for j in -2..<12 {
++                let even = j.isMultiple(of: 2)
++                let sign: Float = wave == 1 ? -1 : 1
++                let x = sign * (0.15 + Float(j + 2) * 0.008)
++                var directions = [[UInt32]]()
++                var cameras = [simd_float4x4]()
++                var elapsed = [UInt64]()
++                for old in [even,!even] {
++                    vm.old34 = old
++                    vm.seed34(seed)
++                    vm.nudgeP01TableFreeAim(byDegrees: -x)
++                    let start = cpu()
++                    vm.nudgeP01TableFreeAim(byDegrees: 2 * x)
++                    elapsed.append(cpu() - start)
++                    directions.append(bits(try XCTUnwrap(vm.currentPlayerAim)))
++                    cameras.append(camera.simdTransform)
++                    XCTAssertTrue(vm.isComputing)
++                    XCTAssertFalse(vm.isFeasible)
++                    check(false)
++                }
++                XCTAssertEqual(directions[0], directions[1])
++                XCTAssertTrue(cameras[0] == cameras[1])
++                if j >= 0 {
++                    print("W34 drag",12*wave+j,1,elapsed[even ? 0 : 1],elapsed[even ? 1 : 0])
++                }
++            }
++            let end = try XCTUnwrap(vm.freeAimDir)
++            for old in [true,false] {
++                vm.old34 = old
++                vm.seed34(seed)
++                vm.nudgeP01TableFreeAim(byDegrees: 0.18)
++                vm.clear34()
++                vm.trace34 = true
++                try await settle()
++                vm.trace34 = false
++                print("W34 delivery",wave,old,vm.stats34)
++                XCTAssertGreaterThan(vm.delivered34,0)
++                check(true)
++                let solved = try XCTUnwrap(vm.current34)
++                let p = solved.prediction
++                let route = [p.aimDirection, p.ghost] + p.cuePath + p.objectPath
++                let data = route.flatMap(bits)
++                if old { digest = data } else { XCTAssertEqual(data,digest) }
++                XCTAssertTrue(p.hasFinalTableState)
++                XCTAssertTrue(vm.shotControlsBusy)
++            }
++            vm.seed34(end)
++            vm.nudgeP01TableFreeAim(byDegrees: -0.05)
++            let last = try XCTUnwrap(vm.freeAimDir)
++            let expected = PositionPlayShotSolver.canvasDirection(fromScene:last)
++            vm.setAimTableDragging(false)
++            try await settle()
++            check(true)
++            let final = try XCTUnwrap(vm.current34?.shot.freeAim)
++            XCTAssertEqual(final.x,expected.x)
++            XCTAssertEqual(final.y,expected.y)
++            XCTAssertFalse(vm.shotControlsBusy)
++            print("W34 final",wave,final.x,final.y)
++            if wave != 2 { vm.setAimTableDragging(true) }
++        }
++    }
++
++    func testW34BoardEdges() throws {
++        let vm = PositionPlayViewModel()
++        vm.setupScene(loadsDefaultLayout: false)
++        defer { vm.suspendAuthoringActivity() }
++        var count = 0
++        func verify(_ s:BoardSnapshot, _ expected:Bool, line:UInt = #line) {
++            vm.old34 = true
++            let old = vm.board34(s)
++            vm.old34 = false
++            XCTAssertEqual(vm.board34(s),old,line:line)
++            XCTAssertEqual(old,expected,line:line)
++            count += 1
++        }
++        XCTAssertEqual(Set(PositionPlayBall.allKeys).count,PositionPlayBall.allKeys.count)
++        verify(.init(),true)
++        for (i,key) in PositionPlayBall.allKeys.enumerated() {
++            let n = try XCTUnwrap(vm.scene.allBallNodes[key])
++            n.isHidden = false
++            n.position = SCNVector3(Float(i % 4) * 0.11,0,Float(i / 4) * 0.12)
++            vm.refresh34()
++            let exact = vm.currentSnapshot()
++            verify(exact,true)
++            var missing = exact
++            let v = try XCTUnwrap(missing.onTable.removeValue(forKey:key))
++            verify(missing,false)
++            var extra = exact
++            extra.onTable["unknown"] = v
++            verify(extra,false)
++            var swap = missing
++            swap.onTable["unknown"] = v
++            verify(swap,false)
++            var delta = exact
++            delta.onTable[key] = .init(x:v.x.nextUp,y:v.y)
++            verify(delta,false)
++            delta.onTable[key] = .init(x:v.x,y:v.y.nextDown)
++            verify(delta,false)
++            n.isHidden = true
++            verify(missing,true)
++            verify(exact,false)
++            n.isHidden = false
++        }
++        let full = vm.currentSnapshot()
++        XCTAssertEqual(full.onTable.count,16)
++        func run(_ old:Bool) -> UInt64 {
++            vm.old34 = old
++            var matches = 0
++            let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
++            for _ in 0..<128 { if vm.board34(full) { matches += 1 } }
++            let delta = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start
++            XCTAssertEqual(matches,128)
++            return delta
++        }
++        for j in -2..<36 {
++            let even = j.isMultiple(of: 2)
++            let a = run(even), b = run(!even)
++            if j >= 0 { print("W34 full",j,128,even ? a : b,even ? b : a) }
++        }
++        let key = PositionPlayBall.instanceKey(number: 1)
++        vm.configureCustomBalls([key,key])
++        let node = try XCTUnwrap(vm.scene.allBallNodes[key])
++        node.isHidden = false
++        vm.refresh34()
++        XCTAssertEqual(vm.onTableKeys.filter { $0 == key }.count,2)
++        let custom = vm.currentSnapshot()
++        verify(custom,true)
++        node.position.x += 0.1
++        verify(custom,false)
++        verify(vm.currentSnapshot(),true)
++        print("W34 cases",count)
++    }
++
+     func testRestoredDailyProgressCanEnterFirstPersonAfterTablePan() async throws {
+         var draft = store.makeDraft(game: .chineseEightBall, seed: 52)
+         draft.phase = .playing

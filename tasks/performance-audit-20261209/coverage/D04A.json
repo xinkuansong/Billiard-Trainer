@@ -1,0 +1,717 @@
+[
+  {
+    "path": "CuePhys/Features/AngleTraining/AdaptiveQuestionEngine.swift",
+    "reviewed_sha256": "de663aa7a0e53fdcc515647321829e3065895a9e86f131861ae1eb0345c507ff",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-107: UserDefaults decode at init, bounded 10-error windows per angle, weighted selection constant zone domain; AimingQuizVM constructs engine but active next is SceneTrainingRun→TrainingGridBank, not legacy random loop."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/AimingCorrectionMath.swift",
+    "reviewed_sha256": "e064251761e0f5e9e63bc382e486baf7d52ef534918138c215e6487b699250b2",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-459: analytic prepareAim/offset/outcome for snapshot and 3-tier/2-profile; no IO/global workers; samplePreContactPath16 per segment, body consumers scale by segment count; VM background executes compute."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/AimingMethodsGeometry.swift",
+    "reviewed_sha256": "4c61757b953e7eb00a4102a9fe68fd13af04c4486335aca44c3710b11abc4486",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-188: fixed arithmetic intersections/vectors per interactive figure; no searches, IO, retained cache or task."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/AngleCalculator.swift",
+    "reviewed_sha256": "5d7d9e216a0e0e3c67d67aec9bf024501563f4534bc3b8ecbf868006e630aba9",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-226: capped200 random attempts plus deterministic fallback, six-pocket checks; no task/IO; current merged training uses bank instead."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/AngleUsageLimiter.swift",
+    "reviewed_sha256": "e3e239d8f9323a3b29605cb6896be15aaf03855bb95c63f5a65dad4de8aebeff",
+    "status": "reviewed_static",
+    "evidence": [
+      "全文：namespaced computed read调用quota.used同步全档；premium短路isLimitReached；观察订阅weak self，reserve/reconcile同步且quotaRevision发布。"
+    ],
+    "remaining": [
+      "未运行本轮真机/性能测试；运行频率和时延待测。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/AtlasSpinTrackSelection.swift",
+    "reviewed_sha256": "c61fd69993da61a382e3cd7959fa342633c3177f4f57152fca8080177ca59870",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-148: eight fixed tracks, simulateFree fallback2000events/60s,120Hz sample set plus event break scans across9 path variants; PERF-D04A-004."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/BankKickDifficulty.swift",
+    "reviewed_sha256": "87792e1188a0801dc5ec26a702a255383d63f89aff4455901b8ebe5af3971db3",
+    "status": "reviewed_static",
+    "evidence": [
+      "308-395/456-528/546-700/739-906/1042-1107: active Bank/Kick pipeline3spin search, cancellation, 4worker budget, request single-flight failed/success memo,6robustness probes, LRU8 exact identity; retain full predictions size needs measurement."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/BankShotCalculator.swift",
+    "reviewed_sha256": "3d86c5390da7b4a1dedb8c17d24e49687fc33da7b645c74e05a6c3bb04570c3a",
+    "status": "reviewed_static",
+    "evidence": [
+      "144-452/475-537: active candidateRailSequences/bankSeedPath, bounded3 refinement and geometry rejects; historical solveAll/realMode not current VM; no async inside helpers."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/CushionEnglishAtlasGeometry.swift",
+    "reviewed_sha256": "9419907f778dc90cfc9a6a89ecea08d4be69c3f7a2a3d9c4ccde5bc8f26975fc",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-305: fixed eight levels, pure squirt/vector geometry and linear event/path utilities; old shortArc helpers not active VM track builder."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/DiamondSystemCalculator.swift",
+    "reviewed_sha256": "4f5ad74f6c054c90b62bf2f5c37494c8f174a54e0160f81ecda1cf79455ebf23",
+    "status": "reviewed_static",
+    "evidence": [
+      "132-246/273-360: active candidateRailSequences/kickSeedPath, bounded page1-3rails; historical solveAll default5 not actual page1-3 cap; fixed tick loops."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/LearnControlStrip.swift",
+    "reviewed_sha256": "716922e04e8663db59280c9901863f5f697017e367ecbcc5ae5e92928b0532bd",
+    "status": "reviewed_static",
+    "evidence": [
+      "交互控件实现：Theta slider 默认5...75步长1，LiveAxes固定力度/杆头/旋转维度；仅Binding回传，由消费者调度计算，无自主Task/Timer/IO。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/LearnDocChrome.swift",
+    "reviewed_sha256": "6836e963af4029546e7ef3e6a7f59ae20c3ddebe4b83687061f84eb067a462ec",
+    "status": "reviewed_static",
+    "evidence": [
+      "文档宽度/导航/卡片/文本及PracticeCTA实现；有限布局与导航路由，无数据加载、持续计算或异步所有权。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/ReflectionSolverCore.swift",
+    "reviewed_sha256": "4dcdf032001577752629c80cdc2960d5fc23d0ba8e18baf2b38edf294565cf60",
+    "status": "reviewed_static",
+    "evidence": [
+      "17-224/244-508: old360angle coarse solver, EngineCushionTracer12secant/18scan/22bisect and400events30s bounds; settings active UserDefaults scalar; no current VM direct old shooter."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/SceneTrainingRules.swift",
+    "reviewed_sha256": "9a05ce7214b2d67651d8c0188f17195519cf04d230f7680d7abb894009f78933",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-586: bounded setting serialization; generator600 attempts cancellation per attempt; actual SceneTrainingRun.next→TrainingBankStore.load/baseBatch synchronous caller; run samples/usedID retained for freePractice."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/SeparationAngleAtlasGeometry.swift",
+    "reviewed_sha256": "c19ba8b028f3bf517f780cd23e8b781ab771f265c94c0c403741824a20ffa23c",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-181: eight fixed spin/color levels; linear event/path slicing helpers, finitepath guard, no independent scheduling; active VM uses AtlasCushionTrack not old slice helper."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/SpinAndEnglishGeometry.swift",
+    "reviewed_sha256": "a41352418cb1e6becc3fa8558a412a9725c93ff9897d35cb5e7d85625eb144c3",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-157: closedform teaching geometry on state changes; three fixed spin states, no physics worker/timer/IO."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryCatalog.swift",
+    "reviewed_sha256": "4cae0941615578581f9279708da748a47ec5fd2e623c03a15d932c875de901e2",
+    "status": "reviewed_static",
+    "evidence": [
+      "枚举与静态12条目录，groupedEntries对固定四组筛选；有界纯内存元数据，不随训练历史增长。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryFlowView.swift",
+    "reviewed_sha256": "afa63be7d7c536c80ea6afbedd89a66ab7211f69efe14b1d1251c1b6f0fde9a0",
+    "status": "reviewed_static",
+    "evidence": [
+      "逐段执行布局及图元读取（不审教材事实）：固定5步/3×5时间条，map/reduce常量规模，无计时器；流程用时是展示数据。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryIndexView.swift",
+    "reviewed_sha256": "f278cbf1acf2a2378146cff9cbc2dbddf8bbf0dbacfde403c9cf88e287740e3d",
+    "status": "reviewed_static",
+    "evidence": [
+      "固定目录分组与导航链接，非数据库历史列表；无Task/定时刷新。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryPageChrome.swift",
+    "reviewed_sha256": "11fd5f32b7c2a9d4aa478b2c8a044cc7b169e602e101fe8cd1ff0b1142d0eaf6",
+    "status": "reviewed_static",
+    "evidence": [
+      "header/mistakes/steps/matrix有限数组布局；行UUID构造可随父body重建但数量小，无自主业务计算/IO；未夸大为帧率根因。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryQuickRefView.swift",
+    "reviewed_sha256": "bdf45cf9f46ffcb8f71abc467de7056fa31498ad24ecdd4944281083d08f9e97",
+    "status": "reviewed_static",
+    "evidence": [
+      "静态11条跳转及有限矩阵、五通道GeometryReader；无持续工作/物理引擎，页面长度固定。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryT01View.swift",
+    "reviewed_sha256": "676812e85100988291381b1dc44def9974990d65fed6e7f88b216d682d1c742f",
+    "status": "reviewed_static",
+    "evidence": [
+      "cutAngle状态联动闭式rolling deflection与有限弧线/线段；BTTableFigure冷felt共用D02-005；无物理求解Task。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryT02View.swift",
+    "reviewed_sha256": "690ed65a63684bc4d298106f9579c528ed8909b8ae6e58ea78d4705046f38532",
+    "status": "reviewed_static",
+    "evidence": [
+      "cutAngle状态与StunNinetyFigure固定几何，BTTableFigure消费者；全文执行布局已读，无后台引擎/增长集合。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryT03View.swift",
+    "reviewed_sha256": "0f39bc25eca02724f550ea1f8e6fc2c103f0e4c3e9c2cb10c023e83e90ec772a",
+    "status": "reviewed_static",
+    "evidence": [
+      "角度联动TangentPerpendicularFigure及SeparationPathsFigure三旋转闭式图；无引擎模拟、定时器或IO。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryT04View.swift",
+    "reviewed_sha256": "93ef2f9405ab49e362ca78d608b90ed89f0d0d81131bed92076ca4e201b82c16",
+    "status": "reviewed_static",
+    "evidence": [
+      "固定StrokePhysics速度档映射/max和五条GeometryReader柱，未调用ShotPredictor；无自主异步。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryT05View.swift",
+    "reviewed_sha256": "b89935d8b6431539fc971caaed6c0ee0c6d4c9d6a8787a18a5b903bc48d93656",
+    "status": "reviewed_static",
+    "evidence": [
+      "静态反向规划四节点三连接图与有限教学卡，无状态/任务/IO。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryT06View.swift",
+    "reviewed_sha256": "cc1bc4a34374f0d315bde047a00fbc30003a5ac6b76a024aad43c5e7328c641e",
+    "status": "reviewed_static",
+    "evidence": [
+      "静态三层关键球示意与有限矩阵，无训练数据或持续刷新。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryT07View.swift",
+    "reviewed_sha256": "2dc096ad80b634373bf42428203a76909d30d9bba2099acf65c2dbf746f57e53",
+    "status": "reviewed_static",
+    "evidence": [
+      "静态三阶段球团图与有限教学卡，无异步求解/IO。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryT08View.swift",
+    "reviewed_sha256": "711b668a3fcf415e77931ff6c4ce3a0eb4b609d1563a140748f8ff6ddd9e2731",
+    "status": "reviewed_static",
+    "evidence": [
+      "固定三问流程、有限风险矩阵与GeometryReader分区；Path/ForEach数量常量，无Task/计时/用户历史依赖。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryT09View.swift",
+    "reviewed_sha256": "9acdc1fae19727387f3f7025d3bb7ae54eef18199642b65ff3364e55f147a66f",
+    "status": "reviewed_static",
+    "evidence": [
+      "固定三项误差、四级阶梯及链接；无旋转模拟、任务、IO或可增长缓存。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Theory/TheoryT10View.swift",
+    "reviewed_sha256": "19b71a24dd447af0d22eb8697a004c29f5d43f001eee86fa76270c34941cab01",
+    "status": "reviewed_static",
+    "evidence": [
+      "固定三维卡片与三层降级图、有限步骤矩阵；无防守搜索、任务或IO。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/ViewModels/AimingCorrectionViewModel.swift",
+    "reviewed_sha256": "0ed8c644677dab96cdafcf0abeef6696028dd6c770a4390d8db72ed19a415e95",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-134: serial background single-flight+rerun, fixed setup, triple key and comparison cache, no lifecycle cancellation, PERF-D04A-003 extension."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/ViewModels/AimingQuizViewModel.swift",
+    "reviewed_sha256": "d408bb975ee7c1ea6ba94997bf9318747a13042c29759a597d19bcbbb24a50fd",
+    "status": "reviewed_static",
+    "evidence": [
+      "全文：MainActor字串didSet/观察开始同步saveDraft，恢复逐receipt reconcile；判题本地、提交checkpoint与repository先后及重试/owner守卫。"
+    ],
+    "remaining": [
+      "未运行本轮真机/性能测试；运行频率和时延待测。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/ViewModels/AngleDynamicAssistOverlay.swift",
+    "reviewed_sha256": "1ec2dd06e15d9997d56a05011b52fb67d8a11d8648e7009170a2780502612a8e",
+    "status": "reviewed_static",
+    "evidence": [
+      "全文：input/renderedInput去重，稳定pipe节点、按变化替换mesh；GhostBallAppearance初始化96段球及256px影图，不是每帧创建。"
+    ],
+    "remaining": [
+      "未运行本轮真机/性能测试；运行频率和时延待测。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/ViewModels/AngleDynamicViewModel.swift",
+    "reviewed_sha256": "26984540877a3d963bcba9ebda81fdae32a9a9eeeb5b26a977167a60f49b105b",
+    "status": "reviewed_static",
+    "evidence": [
+      "全文：每次dragMoved同步updateCalculations→全部目标几何/辅助，六轮球间夹取，已缓存图层/网格、TargetReading等值与生命周期代次。"
+    ],
+    "remaining": [
+      "未运行本轮真机/性能测试；运行频率和时延待测。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/ViewModels/AngleHistoryViewModel.swift",
+    "reviewed_sha256": "aa1cb57df70f2dba1ce3cbecb93e65f3b67b5491d2cfec6830c56bec7d7db3bf",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-222: summary/readRequest active route; old fetchAll/applyFilters returns early after enableSummaryReads. No claimed current all-history main-thread fetch."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/ViewModels/BankShotViewModel.swift",
+    "reviewed_sha256": "7dd933ec849d6745cb3a64ffb49cbec630d8db1427fb83740be648fcc4d8da95",
+    "status": "reviewed_static",
+    "evidence": [
+      "Lifecycle/setup/edit 1-430; replay 497-860/1300-1390; free preview 900-1160; solve/adjust 1403-1645; rendering/restore 1720-1842: 150ms debounce, LRU, shared token cancellation, latest scheduler, bounded board/actions. Same-key preview skips physics but redraws geometry."
+    ],
+    "remaining": [
+      "真机耗时、帧率、温升及离屏在途计算待测；本轮未运行测试。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/ViewModels/CushionEnglishAtlasViewModel.swift",
+    "reviewed_sha256": "9daee042f45161bbe71d47fb4624ad5d1115495914fc957226dc91a9c4446923",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-607: 15Hz single-flight eight predictions; epoch+generation discard, no compute token on current batch at suspend; toggle only visibility; MainActor track rebuild. PERF-D04A-003."
+    ],
+    "remaining": [
+      "真机耗时、帧率、温升及离屏在途计算待测；本轮未运行测试。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/ViewModels/DiamondSystemViewModel.swift",
+    "reviewed_sha256": "3806a0b201b7e16ee9c88efd2346ab362a70206bda6a42942c146e5f7087be17",
+    "status": "reviewed_static",
+    "evidence": [
+      "Lifecycle/setup 1-343; playback646-736; free preview894-1065; solve/adjust1301-1463; same Bank pipeline protections; original current key/cache/cancel inspected. Renderer/restore architecture shared; no runtime claims."
+    ],
+    "remaining": [
+      "真机耗时、帧率、温升及离屏在途计算待测；本轮未运行测试。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/ViewModels/GeometricAngleViewModel.swift",
+    "reviewed_sha256": "ddb756f51cbb58200d20e151fae24364dcf3c113f83c0897701afeece413a385",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-140: MainActor random generation/simple grading; async repository save per accepted answer, retained failures; computed metrics scale with sessionResults; no continuous renderer/worker."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/ViewModels/SeparationAngleAtlasViewModel.swift",
+    "reviewed_sha256": "41567b67f2fdbeb2ce558e38c73ff0c00715efd692cbb5ed770aad242dee667c",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-170/240-567: setup, input, 15Hz single-flight eight predictions, epoch+generation discard but in-flight batch continues on suspend; bounded visible tracks; PERF-D04A-003."
+    ],
+    "remaining": [
+      "真机耗时、帧率、温升及离屏在途计算待测；本轮未运行测试。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/ViewModels/TeachingTableHost.swift",
+    "reviewed_sha256": "48487fcb4f9cd0ede9cd67287b0b2cfb2eb95fa7beeb02b51987f68fb6ce78e5",
+    "status": "reviewed_static",
+    "evidence": [
+      "全文执行路径：相机意图/代次所有权、观察、临时俯视和恢复；使用P01且选择提交等值保护；同host不代表同消费者生命周期。"
+    ],
+    "remaining": [
+      "未运行本轮真机/性能测试；运行频率和时延待测。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/AimPointSceneTrainingView.swift",
+    "reviewed_sha256": "8215854c93f84b3e5b0e25778cdb070d1ec460437930ffe8746c2719089ab2d2",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-1230: MainActor input→redrawLines→sync saveDraft; restore receipts; body limiter/metrics; stopTraining/scenePhase; stable scenePrepared; PERF-D04A-001/002."
+    ],
+    "remaining": [
+      "真机耗时、帧率、温升及离屏在途计算待测；本轮未运行测试。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/AimPointTrainingView.swift",
+    "reviewed_sha256": "13308605e5389c7fdefdbd1a9848d48c9744dade69f2c394a4844c07cabec8f1",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-471：真实路由仍接入；@MainActor VM configure/submit/retry后fetchAll并过滤平均，PERF-D04A-005；拖图闭式几何，sessionMean随本局题数增长，.shared旧quota非ledger全档。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/AimingCorrectionView.swift",
+    "reviewed_sha256": "888bfc523e4c898f80e5e2fdb7db7edb8eb7ddd9ff7ec711cf7b853bda1bcde5",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-230/310-836: ScrollView+VStack invokes fixed figures; onAppear compute, no disappear/background stop; geometry snapshots and per-segment path sampling in body, D02-005 cold felt reuse scope."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/AimingMethodsView.swift",
+    "reviewed_sha256": "9d834ee325a5203d709898c10632defc742c7af8e447f90610a48152231b91ba",
+    "status": "reviewed_static",
+    "evidence": [
+      "全文件执行布局：父角度联动5幅BTTableFigure、pipe试瞄onChange、contact按钮1.2秒有限动画；固定闭式几何，无模拟引擎/持续Task；共用felt冷缓存D02-005。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/AimingPrincipleView.swift",
+    "reviewed_sha256": "756fdb8cf137ab6dce6c52c38d8c2c3e5dd9c38e7cb86eb3b081f575aca7b7e7",
+    "status": "reviewed_static",
+    "evidence": [
+      "全文件执行布局/图元：固定32度讲解、有限厚度卡与BTTableFigure投影，几何常量规模，无状态/异步计算；冷felt引用D02-005。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/AngleDynamicView.swift",
+    "reviewed_sha256": "f092f7ee5c3c3ead76605512c7b0816f0e9682a9e51114c9b122075ccc78d00b",
+    "status": "reviewed_static",
+    "evidence": [
+      "全文：BTTeachingTablePage宿主，静态菜单与数值格式化；DEBUG额外诊断隔离。"
+    ],
+    "remaining": [
+      "未运行本轮真机/性能测试；运行频率和时延待测。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/AngleHistorySection.swift",
+    "reviewed_sha256": "560310acb721da101bca13396435dbcf0d3b3732214c35fe26d062108a192e51",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-391: actual authorized content uses cancellable task(readKey), visible owner/generation guard; summary rangeStats only; old trend implementation not inserted in active body."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift",
+    "reviewed_sha256": "e26df001579ef1571ae6b31f0f7c31f073474e888bcc8c6ecf71be8c567c0953",
+    "status": "reviewed_static",
+    "evidence": [
+      "枚举路由/静态卡信息、search/topic固定集合筛选、lazygrid/lazyvstack及选择onChange滚首；Silu/PlanThree只是路由，实际VM属D04B。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/AngleSaveErrorBanner.swift",
+    "reviewed_sha256": "2838ed4af4c154989d3cc1a16d717f3c9fbc88d6435431b07a2b7c6381880a94",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-75: conditional error-only overlay + value-scoped animation; explicit retry, no loop/timer/IO except error diagnostic."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/AngleSessionDetailView.swift",
+    "reviewed_sha256": "7078df28d45e2f23df2fa096146583dab13699762ff82f730effa1196019d451",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-262: read-only session value; perbody full sort/enumerated/VStack for results, metadata metrics; large freePractice session scale to validate."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/BallFeelView.swift",
+    "reviewed_sha256": "9d76493211db536980c4d760ddd0e1b03ccc0c139602bb1e54f54e2fec1b3015",
+    "status": "reviewed_static",
+    "evidence": [
+      "全文：静态厚度/俯视图；body:218直接MainActor snapshot:255-297冷创建完整plainLegacy scene、1200x400/MSAA4x，单UIImage缓存受TableAssetSession清理，PERF-D04A-006。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/BankShotView.swift",
+    "reviewed_sha256": "4fb78b3d109f997f717e2d288904be5a1654e5a919a7a3c1227acec3c2cbeb84",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-59: StateObject ownership + SolverStageChrome; fixed PrincipleBlock literals, no per-frame algorithm or IO."
+    ],
+    "remaining": [
+      "真机耗时、帧率、温升及离屏在途计算待测；本轮未运行测试。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/ContactPointTableView.swift",
+    "reviewed_sha256": "28b6c0297717d49c06a7f2619df82745878fbc7be5ae7939e6dcd20b5ba900da",
+    "status": "reviewed_static",
+    "evidence": [
+      "全文件执行布局：两个Slider闭式几何，20固定角度行与Canvas181点/12轴刻度；finite redraw非历史增长，无引擎/自主Task。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/CushionEnglishAtlasView.swift",
+    "reviewed_sha256": "fa0cceadc56a1bd2901842741577ff3cb47e5574aec5ef6e70f3cd11886dab6e",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-143: shared teaching host, velocity/spin onChange→schedule; eight fixed legend items; runtime-flag UIHooks, DEBUG layout diagnostics; no independent timer."
+    ],
+    "remaining": [
+      "真机耗时、帧率、温升及离屏在途计算待测；本轮未运行测试。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/DiamondSystemView.swift",
+    "reviewed_sha256": "38ded858763cb55791424ba1c094fad18513a3a985a0082acb1d48f37b782308",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-56: StateObject ownership + SolverStageChrome; fixed PrincipleBlock literals, no per-frame algorithm or IO."
+    ],
+    "remaining": [
+      "真机耗时、帧率、温升及离屏在途计算待测；本轮未运行测试。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift",
+    "reviewed_sha256": "1cf7e70a67f0311724b7d40d2e17d4774aac3c72119217d77fca778336faca63",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-556: StateObject, legacy shared limiter, constant bounded reference grid and <=90 arc samples; last5 rows only, hidden keypad kept measured, body aggregate session metrics."
+    ],
+    "remaining": [
+      "仅静态性能执行路径；真机耗时/内存/帧率未验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/NumericKeypadHUD.swift",
+    "reviewed_sha256": "8eb069e8d909af76d253973a9a5a7296545b91b673e31227f7a7c35979f57983",
+    "status": "reviewed_static",
+    "evidence": [
+      "固定12键、最多3字符；0替换可两次Binding赋值，应在001计写次数；新haptic反馈，无重复Timer。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/SceneAimingView.swift",
+    "reviewed_sha256": "b6f6e9f91bfa2a28bcd844f19e4c5f534214f190f5c38146f79b4170dd7fc099",
+    "status": "reviewed_static",
+    "evidence": [
+      "页面入口/布局/全部生命周期与交互路径：prepareScene同步reference，观察begin→markObservation/saveDraft，onDisappear/后台保存；显式contentIsAnimating与单renderer。"
+    ],
+    "remaining": [
+      "未运行本轮真机/性能测试；运行频率和时延待测。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/SceneTrainingSettings.swift",
+    "reviewed_sha256": "81afe848ac4746d1906545ad7d44e29b6c5c3578fea8f9b9177a6c13b19a3174",
+    "status": "reviewed_static",
+    "evidence": [
+      "准备按钮generation Task→detached buildBatch，cancel handler取消worker、await后提交保护；onDisappear取消，后台取消仅空间练习prefix分支；首次bank预填后台执行、成功才保存有限设置。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/SeparationAngleAtlasView.swift",
+    "reviewed_sha256": "ebbd60e25d506e1f2b6c3f41f182b55f3dcaba4b4026ee80924b6276d91dc462",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-130: shared teaching host, velocity onChange→schedule; eight fixed legend items; no independent timer."
+    ],
+    "remaining": [
+      "真机耗时、帧率、温升及离屏在途计算待测；本轮未运行测试。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/ShotSimulationView.swift",
+    "reviewed_sha256": "44c587e50a26020c336836c28c2b8b5c6762b319006c692847ac7408444a4ace",
+    "status": "reviewed_static",
+    "evidence": [
+      "全文：20行适配壳直接使用FreePlayView(.shotSimulation)；真实VM链归D04B。"
+    ],
+    "remaining": [
+      "未运行本轮真机/性能测试；运行频率和时延待测。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/SolverStageChrome.swift",
+    "reviewed_sha256": "e4840bf4cbe6f677064bdc89544f123d65b1adb243e3f80657289797e3a73467",
+    "status": "reviewed_static",
+    "evidence": [
+      "1-554: actual host/control wiring, BTTeachingTablePage onDisappear→stopForDismissal; spin grouped callback, independent bindings; bounded palette; notice task(id) cancels on changed identity/disappearance."
+    ],
+    "remaining": [
+      "真机耗时、帧率、温升及离屏在途计算待测；本轮未运行测试。"
+    ]
+  },
+  {
+    "path": "CuePhys/Features/AngleTraining/Views/SpinAndEnglishView.swift",
+    "reviewed_sha256": "87851c4ed0e5b26f2a301bc8627b3cf68ea97f61015fabd9956f18ab68dc4f95",
+    "status": "reviewed_static",
+    "evidence": [
+      "全文件执行布局：角度/3旋转状态→闭式几何；三条轨道、固定tip4点及吃库示意；共用BTTableFigure冷felt，不是Atlas八路物理。"
+    ],
+    "remaining": [
+      "仅静态性能执行路径；本轮未构建或运行测试，真机帧率/耗时/内存/温升及可见性需动态验证。"
+    ]
+  }
+]

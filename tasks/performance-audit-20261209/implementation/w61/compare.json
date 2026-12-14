@@ -1,0 +1,656 @@
+{
+ "results": {
+  "59-native": {
+   "pid": 915,
+   "start": {
+    "brightness": 0.75,
+    "charging": 3,
+    "level": 1,
+    "lowPower": false,
+    "thermal": 0
+   },
+   "end": {
+    "brightness": 0.75,
+    "charging": 3,
+    "level": 1,
+    "lowPower": false,
+    "thermal": 0
+   },
+   "dragMS": 1403.75233,
+   "panPoints": [
+    [
+     434,
+     366
+    ],
+    [
+     548,
+     366
+    ]
+   ],
+   "startAim": [
+    1064926980,
+    0,
+    1046829657
+   ],
+   "lastAim": [
+    1064059254,
+    0,
+    1053109288
+   ],
+   "inputs": 51,
+   "seenBeforeRelease": 30,
+   "strictFirst": 24,
+   "bodyCount": null,
+   "rest": true,
+   "solved": true,
+   "released": true,
+   "sameLast": true,
+   "steadyMissingReceipt": [],
+   "beforeReleaseMissingLink": [],
+   "afterReleaseUnassessed": [
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100,
+    101,
+    102,
+    103
+   ],
+   "lastReceiptFrame": 82,
+   "lastReceiptVsRelease": 31.16729,
+   "newDirectionsPerSecond": 21.8,
+   "windowMS": 1100.852,
+   "inputsWithinAndDisplayed": 23,
+   "stableKeys": 24,
+   "values": {
+    "age": {
+     "n": 62,
+     "med": 65.3258,
+     "p95": 66.5184,
+     "max": 66.5337
+    },
+    "get": {
+     "n": 62,
+     "med": 15.623,
+     "p95": 16.8868,
+     "max": 17.4642
+    },
+    "postRead": {
+     "n": 62,
+     "med": 15.623,
+     "p95": 16.8868,
+     "max": 17.4642
+    },
+    "toSubmit": {
+     "n": 62,
+     "med": 16.1284,
+     "p95": 17.4053,
+     "max": 18.0891
+    },
+    "gpu": {
+     "n": 62,
+     "med": 17.4409,
+     "p95": 17.9362,
+     "max": 18.2194
+    },
+    "after": {
+     "n": 62,
+     "med": 31.4869,
+     "p95": 32.0998,
+     "max": 32.4431
+    },
+    "cost": {
+     "n": 40,
+     "med": 17.7029,
+     "p95": 33.305,
+     "max": 50.5459
+    },
+    "prior": {
+     "3": 62
+    },
+    "fromPan": {
+     "n": 24,
+     "med": 87.1957,
+     "p95": 98.9153,
+     "max": 115.3654
+    },
+    "gap": {
+     "n": 62,
+     "med": 16.6654,
+     "p95": 16.668,
+     "max": 16.6692
+    },
+    "longInputs": 22,
+    "longInside": 22,
+    "late": 0,
+    "long": 0
+   },
+   "receiptAndTrace": "bc15bc27c641173934380dba904fdcc5b2ae951701572a4a7db7d23b598b4d32",
+   "raw": "97c85ed8f00b6f57c0502052d5c7641dbba1c6b261e951d67bbeefb7f08a3edf"
+  },
+  "54-core": {
+   "pid": 744,
+   "start": {
+    "brightness": 0.75,
+    "charging": 2,
+    "level": 0.6499999761581421,
+    "lowPower": false,
+    "thermal": 0
+   },
+   "end": {
+    "brightness": 0.75,
+    "charging": 2,
+    "level": 0.6499999761581421,
+    "lowPower": false,
+    "thermal": 0
+   },
+   "dragMS": 1399.99467,
+   "panPoints": [
+    [
+     435,
+     366
+    ],
+    [
+     548,
+     366
+    ]
+   ],
+   "startAim": [
+    1064926980,
+    0,
+    1046829657
+   ],
+   "lastAim": [
+    1064059253,
+    0,
+    1053109292
+   ],
+   "inputs": 79,
+   "seenBeforeRelease": 74,
+   "strictFirst": 60,
+   "bodyCount": 0,
+   "rest": true,
+   "solved": true,
+   "released": true,
+   "sameLast": true,
+   "steadyMissingReceipt": [],
+   "beforeReleaseMissingLink": [],
+   "afterReleaseUnassessed": [
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99
+   ],
+   "lastReceiptFrame": 76,
+   "lastReceiptVsRelease": -64.03996,
+   "newDirectionsPerSecond": 54.95,
+   "windowMS": 1091.987,
+   "inputsWithinAndDisplayed": 60,
+   "stableKeys": 60,
+   "values": {
+    "age": {
+     "n": 63,
+     "med": 32.8842,
+     "p95": 32.9768,
+     "max": 32.9943
+    },
+    "get": {
+     "n": 63,
+     "med": 16.1521,
+     "p95": 16.3365,
+     "max": 16.4019
+    },
+    "postRead": {
+     "n": 63,
+     "med": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "toSubmit": {
+     "n": 63,
+     "med": 0.4278,
+     "p95": 1.1135,
+     "max": 1.938
+    },
+    "gpu": {
+     "n": 63,
+     "med": 15.0841,
+     "p95": 15.9202,
+     "max": 18.0582
+    },
+    "after": {
+     "n": 63,
+     "med": 16.782,
+     "p95": 17.5045,
+     "max": 17.6401
+    },
+    "cost": {
+     "n": 60,
+     "med": 0.7204,
+     "p95": 1.5266,
+     "max": 1.9336
+    },
+    "prior": {
+     "1": 63
+    },
+    "fromPan": {
+     "n": 60,
+     "med": 37.1848,
+     "p95": 37.2551,
+     "max": 37.2598
+    },
+    "gap": {
+     "n": 63,
+     "med": 16.6653,
+     "p95": 16.6689,
+     "max": 16.6704
+    },
+    "longInputs": 0,
+    "longInside": 0,
+    "late": 0,
+    "long": 0
+   },
+   "receiptAndTrace": "51349766f34fd52db231268966f322d68338bf6d625341fc3b3fd3c2099ebc41",
+   "raw": "6258e7cfc44839028125181c4cb811f2a7e5df3f64db40f8cf4a0b7e12f7518c"
+  },
+  "surface": {
+   "pid": 1000,
+   "start": {
+    "brightness": 0.75,
+    "charging": 3,
+    "level": 1,
+    "lowPower": false,
+    "thermal": 0
+   },
+   "end": {
+    "brightness": 0.75,
+    "charging": 3,
+    "level": 1,
+    "lowPower": false,
+    "thermal": 0
+   },
+   "dragMS": 1397.79558,
+   "panPoints": [
+    [
+     435,
+     366
+    ],
+    [
+     548,
+     366
+    ]
+   ],
+   "startAim": [
+    1064926980,
+    0,
+    1046829657
+   ],
+   "lastAim": [
+    1064059253,
+    0,
+    1053109289
+   ],
+   "inputs": 78,
+   "seenBeforeRelease": 60,
+   "strictFirst": 45,
+   "bodyCount": 27,
+   "rest": true,
+   "solved": true,
+   "released": true,
+   "sameLast": true,
+   "steadyMissingReceipt": [],
+   "beforeReleaseMissingLink": [],
+   "afterReleaseUnassessed": [
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87
+   ],
+   "lastReceiptFrame": 65,
+   "lastReceiptVsRelease": -47.05687,
+   "newDirectionsPerSecond": 41.27,
+   "windowMS": 1090.32,
+   "inputsWithinAndDisplayed": 45,
+   "stableKeys": 45,
+   "values": {
+    "age": {
+     "n": 49,
+     "med": 49.3656,
+     "p95": 49.6348,
+     "max": 49.6628
+    },
+    "get": {
+     "n": 49,
+     "med": 16.2701,
+     "p95": 32.9942,
+     "max": 33.0276
+    },
+    "postRead": {
+     "n": 49,
+     "med": 0,
+     "p95": 0,
+     "max": 0
+    },
+    "toSubmit": {
+     "n": 49,
+     "med": 0.5131,
+     "p95": 1.0217,
+     "max": 1.2136
+    },
+    "gpu": {
+     "n": 49,
+     "med": 16.0922,
+     "p95": 18.7576,
+     "max": 19.1846
+    },
+    "after": {
+     "n": 49,
+     "med": 30.0263,
+     "p95": 33.1473,
+     "max": 33.5345
+    },
+    "cost": {
+     "n": 60,
+     "med": 0.5848,
+     "p95": 0.6816,
+     "max": 0.9397
+    },
+    "prior": {
+     "1": 49
+    },
+    "fromPan": {
+     "n": 45,
+     "med": 50.0639,
+     "p95": 53.1261,
+     "max": 53.1402
+    },
+    "gap": {
+     "n": 49,
+     "med": 16.6655,
+     "p95": 33.3317,
+     "max": 33.3339
+    },
+    "longInputs": 0,
+    "longInside": 0,
+    "late": 12,
+    "long": 14
+   },
+   "receiptAndTrace": "ed766eff83fffe452824782015f33d2fcfc7702ed71ef12afe6757c23085ba04",
+   "raw": "8c72ceebf00d887c64fb3820ce9b9944b4f186971209957bad253a0ad2e99cb8"
+  },
+  "page": {
+   "pid": 1008,
+   "start": {
+    "brightness": 0.75,
+    "charging": 3,
+    "level": 1,
+    "lowPower": false,
+    "thermal": 0
+   },
+   "end": {
+    "brightness": 0.75,
+    "charging": 3,
+    "level": 1,
+    "lowPower": false,
+    "thermal": 0
+   },
+   "dragMS": 1398.3645,
+   "panPoints": [
+    [
+     434,
+     366
+    ],
+    [
+     548,
+     366
+    ]
+   ],
+   "startAim": [
+    1064926980,
+    0,
+    1046829657
+   ],
+   "lastAim": [
+    1064059254,
+    0,
+    1053109284
+   ],
+   "inputs": 58,
+   "seenBeforeRelease": 31,
+   "strictFirst": 23,
+   "bodyCount": 0,
+   "rest": true,
+   "solved": true,
+   "released": true,
+   "sameLast": true,
+   "steadyMissingReceipt": [],
+   "beforeReleaseMissingLink": [],
+   "afterReleaseUnassessed": [
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100
+   ],
+   "lastReceiptFrame": 77,
+   "lastReceiptVsRelease": -13.98725,
+   "newDirectionsPerSecond": 20.98,
+   "windowMS": 1096.306,
+   "inputsWithinAndDisplayed": 23,
+   "stableKeys": 23,
+   "values": {
+    "age": {
+     "n": 62,
+     "med": 49.208,
+     "p95": 49.8215,
+     "max": 49.847
+    },
+    "get": {
+     "n": 62,
+     "med": 15.8629,
+     "p95": 16.4724,
+     "max": 16.5609
+    },
+    "postRead": {
+     "n": 62,
+     "med": 15.8629,
+     "p95": 16.4724,
+     "max": 16.5609
+    },
+    "toSubmit": {
+     "n": 62,
+     "med": 16.3001,
+     "p95": 16.9846,
+     "max": 17.0668
+    },
+    "gpu": {
+     "n": 62,
+     "med": 15.7512,
+     "p95": 28.1254,
+     "max": 28.7856
+    },
+    "after": {
+     "n": 62,
+     "med": 16.9587,
+     "p95": 19.7066,
+     "max": 25.0521
+    },
+    "cost": {
+     "n": 44,
+     "med": 2.1926,
+     "p95": 33.2163,
+     "max": 35.301
+    },
+    "prior": {
+     "2": 62
+    },
+    "fromPan": {
+     "n": 23,
+     "med": 53.1563,
+     "p95": 82.7592,
+     "max": 82.7648
+    },
+    "gap": {
+     "n": 62,
+     "med": 16.6654,
+     "p95": 16.6674,
+     "max": 16.6683
+    },
+    "longInputs": 19,
+    "longInside": 17,
+    "late": 0,
+    "long": 0
+   },
+   "receiptAndTrace": "9e36d58cf3ccf29fd33880e97a7545044ce5780884536e12fabbffb17aa51a43",
+   "raw": "96e77ae5cc4f36bbe74b1ac9dabe6d9110e767c280e7895e2cf575da9e182c3d"
+  }
+ },
+ "intersections": {
+  "59-native vs surface": {
+   "n": 0,
+   "events": [],
+   "deltaBminusA": {
+    "fromPan": {
+     "n": 0
+    },
+    "fromEnd": {
+     "n": 0
+    },
+    "age": {
+     "n": 0
+    }
+   }
+  },
+  "59-native vs page": {
+   "n": 0,
+   "events": [],
+   "deltaBminusA": {
+    "fromPan": {
+     "n": 0
+    },
+    "fromEnd": {
+     "n": 0
+    },
+    "age": {
+     "n": 0
+    }
+   }
+  },
+  "54-core vs 59-native": {
+   "n": 0,
+   "events": [],
+   "deltaBminusA": {
+    "fromPan": {
+     "n": 0
+    },
+    "fromEnd": {
+     "n": 0
+    },
+    "age": {
+     "n": 0
+    }
+   }
+  },
+  "54-core vs surface": {
+   "n": 0,
+   "events": [],
+   "deltaBminusA": {
+    "fromPan": {
+     "n": 0
+    },
+    "fromEnd": {
+     "n": 0
+    },
+    "age": {
+     "n": 0
+    }
+   }
+  },
+  "54-core vs page": {
+   "n": 0,
+   "events": [],
+   "deltaBminusA": {
+    "fromPan": {
+     "n": 0
+    },
+    "fromEnd": {
+     "n": 0
+    },
+    "age": {
+     "n": 0
+    }
+   }
+  },
+  "page vs surface": {
+   "n": 0,
+   "events": [],
+   "deltaBminusA": {
+    "fromPan": {
+     "n": 0
+    },
+    "fromEnd": {
+     "n": 0
+    },
+    "age": {
+     "n": 0
+    }
+   }
+  }
+ }
+}

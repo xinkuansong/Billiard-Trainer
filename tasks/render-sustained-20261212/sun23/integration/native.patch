@@ -1,0 +1,920 @@
+--- a/CuePhys/Core/Scene/MobileReferenceLighting.swift
++++ b/CuePhys/Core/Scene/MobileReferenceLighting.swift
+@@ -362,7 +362,7 @@
+     }
+     #endif
+ 
+-    static func apply(to scene:AngleTrainingScene) {
++    static func apply(to scene:AngleTrainingScene, enableR21: Bool = false) {
+         // Display mapping belongs to the current materials, independently of
+         // whether this scene already owns the reference light rig.
+         defer {
+@@ -394,13 +394,14 @@
+             var needsClothLighting = false
+             scene.tableNode?.enumerateChildNodes { node, _ in
+                 for material in node.geometry?.materials ?? [] where material.name == "TaiNi" {
++                    R21Cloth.recheck(material, in: scene, enabled: enableR21)
+                     if material.shaderModifiers?[.surface]?.contains("_surface.emission.rgb = ") != true {
+                         needsClothLighting = true
+                     }
+                 }
+             }
+             if needsClothLighting {
+-                refreshClothLighting(in: scene, ballCount: scene.contactOcclusion?.capacity ?? scene.allBallNodes.count)
++                refreshClothLighting(in: scene, ballCount: scene.contactOcclusion?.capacity ?? scene.allBallNodes.count, enableR21: enableR21)
+             }
+             return
+         }
+@@ -426,7 +427,7 @@
+                       probe: scene.roomReflectionProbe, profile: scene.renderingProfile,
+                       brightensTrainingMaterials: scene.declaredRenderRecipe == .liveReference)
+         }
+-        refreshClothLighting(in: scene, ballCount: scene.allBallNodes.count)
++        refreshClothLighting(in: scene, ballCount: scene.allBallNodes.count, enableR21: enableR21)
+         scene.tableNode?.enumerateChildNodes { node, _ in
+             for material in node.geometry?.materials ?? [] where material.name == "MG_Gold" {
+                 // Warm painted/cast leg body, not a polished conductor. Restrict
+@@ -468,7 +469,7 @@
+ 
+     /// Reapply only the cloth program after custom-ball uniform storage grows.
+     /// The contact program must have just been rebuilt, so lighting is appended once.
+-    static func refreshClothLighting(in scene: AngleTrainingScene, ballCount: Int,
++    static func refreshClothLighting(in scene: AngleTrainingScene, ballCount: Int, enableR21: Bool = false,
+                                      staticFieldRequested: Bool = StaticClothIrradiance.requested()) {
+         #if DEBUG
+         let clothPrototype = scene.usesClothLightingPrototype
+@@ -508,6 +509,8 @@
+         scene.tableNode?.enumerateChildNodes { node,_ in
+             for m in node.geometry?.materials ?? [] where m.name == "TaiNi" {
+                 var mods=m.shaderModifiers ?? [:]
++                var streamedR21 = false
++                var filterR21: Bool?
+                 var contactSource = mods[.surface] ?? "#pragma body"
+                 // The shared buffer carries legacy 85% artistic opacity. Decode
+                 // it for opaque sphere ambient visibility, as direct shadows do.
+@@ -539,10 +542,12 @@
+                     m.setValue(nil, forKey: "temporalField1")
+                     if ClothShadowProgram.requested(), let source = mods[.surface],
+                        let optimized = GuardComboContactArrayShader.replacingLocalBalls(in: source) {
++                        filterR21 = MTLCreateSystemDefaultDevice()?.supports32BitFloatFiltering
+                         if StreamingClothIrradiance.isEnabled(for: scene.tablePreferencePage,
+-                                supportsFloatFiltering: MTLCreateSystemDefaultDevice()?.supports32BitFloatFiltering),
++                                supportsFloatFiltering: filterR21),
+                            let streamed = StreamingClothIrradiance.replacingPolygon(in: optimized) {
+                             mods[.surface] = streamed
++                            streamedR21 = true
+                         } else {
+                             mods[.surface] = optimized
+                         }
+@@ -594,6 +599,9 @@
+                     applyHighlightHeadroom(to: m, exposureOffset: scene.cameraNode.camera?.exposureOffset ?? 0)
+                     applyTrainingBrightness(to: m)
+                 }
++                R21Cloth.prepare(m, in: scene, enabled: enableR21, origin: streamedR21 ? .streamedW30 : .other,
++                                 filtering: filterR21, slots: ballCount, support: program.state,
++                                 prototype: clothPrototype, ltc: installedLTC != nil)
+             }
+         }
+         #if DEBUG
+@@ -1254,3 +1262,360 @@
+     }
+ }
+ #endif
++
++import Foundation
++
++/// Apply only at TaiNi material preparation, after all other modifiers are final.
++/// Never called by the renderer delegate or the physics solver.
++enum R21Cloth {
++    static let original = "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
++    static let candidate = "029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0"
++    private static let hash = GuardComboContactArrayShader.sha256
++
++    // All fields must be supplied by this preparation pass. In particular, a
++    // missing static field alone does not imply that W30 was selected.
++    enum Origin { case streamedW30, revalidateOwned, other }
++    struct Context {
++        var enabled: Bool
++        var page: TablePreferencePage?
++        var recipe: TableRenderRecipe?
++        var supportsFloatFiltering: Bool?
++        var origin: Origin
++        var state: DailyClothSupportExperiment.State
++        var generatedSlots: Int
++        var boundSlots: Int?
++        var uniformBytes: Int?
++        var hasStaticField: Bool
++        var hasLTC: Bool
++        var prototype: Bool
++        var hasOtherProgram: Bool
++        var twoReferencePanels: Bool
++        var geometrySHA: String?
++        var fragmentSHA: String?
++
++        var eligible: Bool {
++            enabled && recipe == .liveReference && page == .dailyClearance &&
++            supportsFloatFiltering == false &&
++            StreamingClothIrradiance.isEnabled(for: page, supportsFloatFiltering: supportsFloatFiltering) &&
++            origin != .other && StreamingClothIrradiance.outputSHA256 == original &&
++            state.request == .guardCombo && state.requested && state.effective &&
++            state.fallbackReason == nil && state.profile == "R" && state.sampling == "reference" &&
++            state.variant == "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113" &&
++            state.capacity == 16 && generatedSlots == 16 && boundSlots == 16 && uniformBytes == 256 &&
++            !hasStaticField && !hasLTC && !prototype && !hasOtherProgram && twoReferencePanels &&
++            geometrySHA == "ce4f149a18fe91d8bb3c56319cedf79428fbf0d0016501d9ca71392c9b7f229b" &&
++            fragmentSHA == "8449d0ddec2486902b2df5cb8be079ff03832aeec8235754b4ba834cfe0c9b4e"
++        }
++    }
++
++    /// Preserve unknown input verbatim. Revoke only a verified, owned B.
++    static func resolve(_ source: String?, context: Context?) -> String? {
++        guard let source else { return nil }
++        let digest = hash(source)
++        if digest == candidate {
++            if context?.eligible == true { return source }
++            return rewrite(source, installing: false) ?? source
++        }
++        guard digest == original, context?.origin == .streamedW30, context?.eligible == true else { return source }
++        return rewrite(source, installing: true) ?? source
++    }
++
++    // Wrap the original sampled loop as the fallback. Only these three edits
++    // belong to R21. Their inverse reconstructs the original without caching it.
++    private static func rewrite(_ source: String, installing: Bool) -> String? {
++        let body = "#pragma body"
++        let loop = "for(int panel=0;panel<2;++panel) {\n // 64 samples"
++        let nap = "// v64ClothNap"
++        let edits = [(body, functions + "\n\n" + body),
++                     (loop, branch + "\n" + loop),
++                     (nap, "}\n" + nap)]
++        var result = source
++        for (plain, wrapped) in edits {
++            let (from, to) = installing ? (plain, wrapped) : (wrapped, plain)
++            guard let match = result.range(of: from, options: .literal),
++                  result.range(of: from, options: .literal, range: match.upperBound..<result.endIndex) == nil
++            else { return nil }
++            result.replaceSubrange(match, with: to)
++        }
++        return hash(result) == (installing ? candidate : original) ? result : nil
++    }
++
++    private static let branch = """
++    float vn21=dot(n,v);
++    bool clear21=!diagnosticGlobalQuality && abs(p.x)<=2.54f && abs(p.z)<=1.27f &&
++        p.y>=0.f && p.y<=.9f && v.y>=0.f && vn21>=0.f && a2>=.0625f && a2<=1.f &&
++        n.y*(3.f-p.y)-n.x*p.x-n.z*p.z-2.54f*abs(n.x)-1.27f*abs(n.z)>.05f;
++    if(clear21){E=front21(p,n);S=lit21(p,n,v,nv,a2,shadowPossible);}
++    else {
++    """
++
++    private static let functions = """
++    // W30 only. All four outer corners in front, both panels clear.
++    // Neither a material LUT nor a history buffer. Every operation uses this fragment.
++    inline float3 front21(float3 p,float3 n) {
++        float H=3.f-p.y;
++        float4 b=float4(2.54f+p.x,1.27f-p.z,2.54f-p.x,1.27f+p.z);
++        float4 m=float4(-p.z,-p.x,p.z,p.x);
++        float4 L=float4(1.27f,2.54f,1.27f,2.54f);
++        float4 r2=H*H+b*b, r=sqrt(r2);
++        float4 arc=atan2((2.f*L)*r,r2+(m-L)*(m+L));
++        float4 proj=H*float4(n.x,-n.z,-n.x,n.z)+n.y*b;
++        float total=.5f*abs(dot(proj/r,arc));
++        return float3(1.f,.985f,.96f)*(12.96944123374527f/3.14159265f)*total;
++    }
++
++    // X varies by column; each four-row packet shares its X/Y contractions.
++    // Build the three scalar products directly. Preserve panel, X, Z order.
++    inline float3 lit21(float3 p,float3 n,float3 v,float nv,float a2,bool near21) {
++        float H=3.f-p.y;
++        float vv=dot(v,v), vn=dot(n,v);
++        float viewD=nv+sqrt(a2+(1.f-a2)*nv*nv);
++        float sum=0.f;
++        int nx=near21?8:2, nz=near21?4:2;
++        float area=v62EmitterArea(0)/float(nx*nz);
++        for(int panel=0;panel<2;++panel) {
++            for(int ix=0;ix<nx;++ix) {
++                float x=v62EmitterU(panel).x*(2.f*(float(ix)+.5f)/float(nx)-1.f)-p.x;
++                float xxH=x*x+H*H, nxH=n.x*x+n.y*H, vxH=v.x*x+v.y*H;
++                for(int iz=0;iz<nz;++iz) {
++                    float z=(v62EmitterCenter(panel).z+v62EmitterV(panel).z*(2.f*(float(iz)+.5f)/float(nz)-1.f))-p.z;
++                    float rr=xxH+z*z;
++                    float inv=rsqrt(rr);
++                    float nl=(nxH+n.z*z)*inv;
++                    float vl=(vxH+v.z*z)*inv;
++                    float ih=rsqrt(1.f+vv+2.f*vl);
++                    float nh=max(0.f,(nl+vn)*ih),vh=max(0.f,(vl+vv)*ih);
++                    float denom=1.f+(a2-1.f)*nh*nh;
++                    float lightD=nl+sqrt(a2+(1.f-a2)*nl*nl);
++                    float u=1.f-vh, u2=u*u;
++                    float F=.012f+.988f*u2*u2*u;
++                    sum+=nl*inv*F/(rr*denom*denom*lightD);
++                }
++            }
++        }
++        float factor=(12.96944123374527f/3.14159265f)*area*H*a2/(3.14159265f*viewD);
++        return float3(1.f,.985f,.96f)*(factor*sum);
++    }
++    """
++}
++
++import SceneKit
++import Metal
++
++/// Called only from the two preparation sites in MobileReferenceLighting.
++/// A second visit to an already lit table cannot promote a new source.
++extension R21Cloth {
++    static func prepare(_ m: SCNMaterial, in scene: AngleTrainingScene, enabled: Bool,
++                        origin: Origin, filtering: Bool?, slots: Int,
++                        support: DailyClothSupportExperiment.State, prototype: Bool, ltc: Bool) {
++        guard m.name == "TaiNi", var final = m.shaderModifiers, let current = final[.surface] else { return }
++        if origin == .other || !enabled {
++            let previous = Surface69.resolve(current, nil, nil)
++            if previous != current {
++                final[.surface] = previous
++                m.shaderModifiers = final
++            }
++            return
++        }
++        let context = Context(
++            enabled: enabled, page: scene.tablePreferencePage,
++            recipe: scene.declaredRenderRecipe, supportsFloatFiltering: filtering,
++            origin: origin, state: support,
++            generatedSlots: slots, boundSlots: scene.contactOcclusion?.capacity,
++            uniformBytes: (m.value(forKey: "contactUniforms") as? Data)?.count,
++            hasStaticField: scene.staticClothIrradiance != nil,
++            hasLTC: ltc, prototype: prototype,
++            hasOtherProgram: m.program != nil || final[.lightingModel] != nil,
++            twoReferencePanels: R21Entry.matches(scene.rootNode, scene.recipeLightNodes),
++            geometrySHA: final[.geometry].map(GuardComboContactArrayShader.sha256),
++            fragmentSHA: final[.fragment].map(GuardComboContactArrayShader.sha256))
++        let next = Surface69.resolve(current, context, Surface69.arm)
++        if next != current {
++            final[.surface] = next
++            m.shaderModifiers = final
++        }
++    }
++
++    static func recheck(_ m: SCNMaterial, in scene: AngleTrainingScene, enabled: Bool) {
++        guard let current = m.shaderModifiers?[.surface],
++              Surface69.owns(current) else { return }
++        #if DEBUG
++        let prototype = scene.usesClothLightingPrototype
++        #else
++        let prototype = false
++        #endif
++        // Only an exact, already installed A or B can take this path.
++        let state = scene.safeClothSupportState
++        prepare(m, in: scene, enabled: enabled && scene.clothSupportRequest == state.request &&
++                ClothShadowProgram.requested(), origin: .revalidateOwned,
++                filtering: MTLCreateSystemDefaultDevice()?.supports32BitFloatFiltering,
++                slots: state.capacity, support: state, prototype: prototype, ltc: scene.clothSpecularLTC != nil)
++    }
++}
++
++import SceneKit
++enum R21Entry {
++    static let enabled = Surface69.arm != nil
++    // Compare model nodes in the material-preparation transaction. Presentation
++    // may still refer to the preceding generation. No per-frame traversal.
++    static func matches(_ root: SCNNode, _ nodes: [SCNNode]) -> Bool {
++        let rig = MobileReferenceLighting.rig
++        let panels = rig.panels
++        guard nodes.count == 2, panels.count == 2, nodes[0] !== nodes[1], root.light == nil else { return false }
++        var found = 0
++        root.enumerateChildNodes { node, _ in
++            if node.light != nil { found += 1 }
++        }
++        guard found == 2 else { return false }
++        for (node, panel) in zip(nodes, panels) {
++            let expected = SCNNode()
++            expected.transform = panel.transform
++            let size = SIMD3<Float>(Float(2 * simd_length(panel.u)), Float(2 * simd_length(panel.v)), 0)
++            let intensity = 15000 * CGFloat(rig.radiance / 44.5714854 * panel.area * panel.gain)
++            guard node.parent === root, node.name == "S267AreaPanel", !node.isHidden,
++                  node.opacity == 1, node.animationKeys.isEmpty, !node.hasActions,
++                  node.constraints?.isEmpty != false, node.simdPivot == matrix_identity_float4x4,
++                  node.simdTransform == expected.simdTransform, let light = node.light,
++                  light.type == .area, light.areaType == .rectangle, light.areaExtents == size,
++                  light.doubleSided, !light.drawsArea, !light.castsShadow,
++                  light.intensity == intensity, light.attenuationEndDistance == 10,
++                  light.animationKeys.isEmpty, light.temperature == SCNLight().temperature,
++                  (light.color as? NSObject)?.isEqual(SCNLight().color) == true else { return false }
++        }
++        return true
++    }
++
++    // Restore only the exact program we own. Never alter shared live material
++    // through a preview copy. Retain unrelated modifiers and uniform payloads.
++    static func restore(_ material: SCNMaterial) {
++        guard material.name == "TaiNi", var mods = material.shaderModifiers,
++              let surface = mods[.surface], Surface69.owns(surface) else { return }
++        let original = Surface69.resolve(surface, nil, nil)
++        guard Surface69.sha(original) == R21Cloth.original else { return }
++        mods[.surface] = original
++        material.shaderModifiers = mods
++    }
++}
++
++import Foundation
++
++// Private W69 replay host only. A is the measured R21, B includes one more branch.
++enum Surface69 {
++    static let original = R21Cloth.candidate
++    static let alternate = "896f7ba6348c18b5d8cd0f31737137829f7916bfc607b73dad99bb5c07296cb7"
++    static let sha = GuardComboContactArrayShader.sha256
++    static let arm = request(Bundle.main.bundleIdentifier, ProcessInfo.processInfo.arguments)
++    static func request(_ bundle: String?, _ args: [String]) -> String? {
++        #if DEBUG
++        let flags = args.filter { $0.hasPrefix("-w69Arm") }
++        guard bundle == "com.youbilliards.r23native",
++              flags.count == 1, ["-native66", "-dailyClearance.fixture=recommendationFullTable",
++              "-v50.inMemoryStore", "-freeLayout.ephemeral", "-v53.authenticatedProfileFixture",
++              "-dailyClearance.resetState"].allSatisfy(args.contains),
++              !args.contains(where: { $0.hasPrefix("-daily.directRenderingTrial") ||
++                  $0.hasPrefix("-r21.") || $0.hasPrefix("-r21quality") ||
++                  $0.hasPrefix("-rendering.referenceCloth") || $0 == ClothShadowProgram.disableArgument })
++        else { return nil }
++        switch flags[0] {
++        case "-w69Arm=A": return "A"
++        case "-w69Arm=B": return "B"
++        default: return nil
++        }
++        #else
++        return nil
++        #endif
++    }
++    static func owns(_ source: String) -> Bool {
++        let h = sha(source)
++        return h == original || h == alternate
++    }
++    static func resolve(_ source: String, _ context: R21Cloth.Context?, _ selection: String?) -> String {
++        let hash = sha(source)
++        if hash == alternate || hash == original {
++            if let context, context.eligible,
++               (hash == original && selection == "A") || (hash == alternate && selection == "B") {
++                return source
++            }
++            // An existing table of another arm must be restored, never promoted.
++            let base = hash == original ? source : edit(source, install: false)
++            guard let base, sha(base) == original,
++                  let w30 = R21Cloth.resolve(base, context: nil), sha(w30) == R21Cloth.original
++            else { return source }
++            return w30
++        }
++        guard hash == R21Cloth.original, selection == "A" || selection == "B",
++              let context, context.eligible, context.origin == .streamedW30,
++              let b = R21Cloth.resolve(source, context: context), sha(b) == original else { return source }
++        if selection == "A" { return b }
++        // Validate the inverse before exposing this variant even once.
++        guard let c = edit(b, install: true), edit(c, install: false) == b,
++              R21Cloth.resolve(b, context: nil) == source else { return source }
++        return c
++    }
++
++    private static func edit(_ s: String, install: Bool) -> String? {
++        let plain = "else {\nfor(int panel=0;panel<2;++panel) {\n // 64 samples"
++        let wrapped = branch + "\n" + plain
++        let (from,to) = install ? (plain,wrapped) : (wrapped,plain)
++        guard let index = s.range(of: from, options: .literal),
++              s.range(of: from, options: .literal, range: index.upperBound..<s.endIndex) == nil else { return nil }
++        let output = s.replacingCharacters(in: index, with: to)
++        return sha(output) == (install ? alternate : original) ? output : nil
++    }
++    private static let branch = """
++else if(diagnosticGlobalQuality && shadowPossible && shadowMask!=0u && (shadowMask&(shadowMask-1u))==0u && abs(p.x)<=2.54f && abs(p.z)<=1.27f &&
++    p.y>=0.f && p.y<=.9f && v.y>=0.f && vn21>=0.f && a2>=.0625f && a2<=1.f &&
++    n.y*(3.f-p.y)-n.x*p.x-n.z*p.z-2.54f*abs(n.x)-1.27f*abs(n.z)>.05f) {
++// Both panels face the entire receiver lobe. Use the same filtered visibility
++// for the original 64 directions. The normalization stays inside this branch.
++float Hc=3.f-p.y;
++float vvc=dot(v,v);
++float viewDc=nv+sqrt(a2+(1.f-a2)*nv*nv);
++float fullC=0.f, litC=0.f, specC=0.f;
++float cellArea=v62EmitterArea(0)/32.f;
++float lightCellRadius=sqrt(cellArea/3.14159265);
++float4 shadowBall=contactUniforms.contactBalls[ctz(shadowMask)];
++float3 center=float3(shadowBall.x,0.8+shadowBall.z,shadowBall.y);
++float3 toCenter=center-p;
++for(int panel=0; panel<2; ++panel) {
++    for(int ix=0; ix<8; ++ix) {
++        float x=v62EmitterU(panel).x*(2.f*(float(ix)+.5f)/8.f-1.f)-p.x;
++        float nxH=n.x*x+n.y*Hc, vxH=v.x*x+v.y*Hc;
++        for(int iz=0; iz<4; ++iz) {
++            float z=(v62EmitterCenter(panel).z+v62EmitterV(panel).z*(2.f*(float(iz)+.5f)/4.f-1.f))-p.z;
++            float3 delta=float3(x,Hc,z);
++            float r2=dot(delta,delta);float3 l=delta/sqrt(r2);
++            float visibility=1.f;
++            float t=dot(toCenter,l);
++    float perpendicular2=dot(toCenter,toCenter)-t*t;
++    if(t>0.0 && t*t<r2) {
++        // Project the equal-area light-sample disk onto the blocker.
++        // Deterministic footprint filtering replaces binary sample jumps.
++        float filterRadius=max(0.000001,lightCellRadius*t/sqrt(r2));
++        float distanceToRay=sqrt(max(0.0,perpendicular2));
++        float blocked=1.0-smoothstep(0.028575-filterRadius,0.028575+filterRadius,distanceToRay);
++        visibility *= 1.0-min(1.0,shadowBall.w/0.85)*blocked;
++    }
++            float inv=rsqrt(r2);
++            float nl=(nxH+n.z*z)*inv;
++            float vl=(vxH+v.z*z)*inv;
++            float ih=rsqrt(1.f+vvc+2.f*vl);
++            float nh=max(0.f,(nl+vn21)*ih),vh=max(0.f,(vl+vvc)*ih);
++            float denom=1.f+(a2-1.f)*nh*nh;
++            float lightD=nl+sqrt(a2+(1.f-a2)*nl*nl);
++            float u=1.f-vh, u2=u*u;
++            float F=.012f+.988f*u2*u2*u;
++            float weight=nl*inv/r2;
++            fullC+=weight;
++            litC+=weight*visibility;
++            specC+=weight*visibility*F/(denom*denom*lightD);
++        }
++    }
++}
++E=front21(p,n)*(litC/fullC);
++float factorC=(12.96944123374527f/3.14159265f)*cellArea*Hc*a2/(3.14159265f*viewDc);
++S=float3(1.f,.985f,.96f)*(factorC*specC);
++
++}
++"""
++}
+--- a/CuePhys/Core/Scene/AngleTrainingScene.swift
++++ b/CuePhys/Core/Scene/AngleTrainingScene.swift
+@@ -29,7 +29,14 @@
+     var inputPresentationTimingProbe: TableInteractionTimingProbe?
+     #endif
+     /// Nil for authoring/export scenes, which retain their explicit configuration.
+-    var tablePreferencePage: TablePreferencePage?
++    var tablePreferencePage: TablePreferencePage? {
++        didSet {
++            guard R21Entry.enabled, oldValue == .dailyClearance, tablePreferencePage != oldValue else { return }
++            tableNode?.enumerateChildNodes { node, _ in
++                node.geometry?.materials.forEach(R21Entry.restore)
++            }
++        }
++    }
+     /// Only the full-screen 2D phone view supplies its own carpet.
+     var usesScreenCarpet = false {
+         didSet {
+@@ -456,6 +463,9 @@
+         if safeClothSupportRequested {
+             key += "|safeClothSupport=\(DailyClothSupportExperiment.cacheIdentity(request: clothSupportRequest))"
+         }
++        if R21Entry.enabled, tablePreferencePage == .dailyClearance, declaredRenderRecipe == .liveReference {
++            key += "|cloth=" + (Surface69.arm == "B" ? Surface69.alternate : Surface69.original)
++        }
+         return key
+     }
+     private var reusableTable: ReusableTable?
+@@ -577,7 +587,7 @@
+                     marker.parent.map { (marker, $0) }
+                 } : []
+                 for (marker, _) in preparedMarkers { marker.removeFromParentNode() }
+-                MobileReferenceLighting.apply(to: self)
++                MobileReferenceLighting.apply(to: self, enableR21: R21Entry.enabled)
+                 for (marker, parent) in preparedMarkers { parent.addChildNode(marker) }
+             }
+             #if DEBUG
+@@ -735,7 +745,7 @@
+             let expanded = MobileContactOcclusion(scene: self, trackedBalls: tracked)
+             self.contactOcclusion = expanded
+             if MobileReferenceLighting.requested {
+-                MobileReferenceLighting.refreshClothLighting(in: self, ballCount: expanded.capacity)
++                MobileReferenceLighting.refreshClothLighting(in: self, ballCount: expanded.capacity, enableR21: R21Entry.enabled)
+             }
+         }
+     }
+--- a/CuePhys/Core/Scene/RoomReflectionProbe.swift
++++ b/CuePhys/Core/Scene/RoomReflectionProbe.swift
+@@ -466,6 +466,7 @@
+                     if material.name == "TaiNi" {
+                         // Match the approved rail preview, whose reflection probe
+                         // was baked before the local rail/bed finish was applied.
++                        if R21Entry.enabled { R21Entry.restore(result) }
+                         MobileRailAppearance.remove(from: result)
+                         // The approved brightness is a display mapping, not extra
+                         // emitted light. Preserve the original reflection bake.
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -1,3 +1,4 @@
++import Metal
+ import Combine
+ import SwiftUI
+ import SceneKit
+@@ -2649,6 +2650,7 @@
+ 
+ /// Layout callback is only consumed for the daily page's measured readable viewport.
+ private final class LayoutAwareSceneView: SCNView {
++    override class var layerClass:AnyClass {NativeLayer66.self}
+     var onLayout: (() -> Void)?
+     var onWindowChange: (() -> Void)?
+     override func didMoveToWindow() {
+@@ -2814,6 +2816,7 @@
+ /// target are protected together. UI updates remain on the coordinator's main loop.
+ class FrameDelegate: NSObject, SCNSceneRendererDelegate {
+     func renderer(_ renderer: SCNSceneRenderer, willRenderScene scene: SCNScene, atTime time: TimeInterval) {
++        Frames66.shared.observe(renderer,"will")
+         (scene as? AngleTrainingScene)?.frameReceipt.willRender()
+         #if DEBUG
+         (scene as? AngleTrainingScene)?.interactionTimingProbe?.willRender()
+@@ -2856,6 +2859,7 @@
+         contact?.renderer(renderer, didApplyAnimationsAtTime: time)
+     }
+     func renderer(_ renderer: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {
++        Frames66.shared.observe(renderer,"did")
+         (scene as? AngleTrainingScene)?.frameReceipt.didRender()
+         #if DEBUG
+         if let table=scene as? AngleTrainingScene {
+@@ -3304,3 +3308,346 @@
+         return true
+     }
+ }
++
++#if DEBUG
++import Foundation
++
++private func bits51(_ node:SCNNode?) -> [UInt32] {
++    guard let node else {return []}
++    var m=node.simdWorldTransform
++    return withUnsafeBytes(of:&m) {Array($0.bindMemory(to:UInt32.self))}
++}
++private final class NativeLayer66:CAMetalLayer {
++    override func nextDrawable()->CAMetalDrawable? {
++        let start=CACurrentMediaTime()
++        guard let output=super.nextDrawable() else {return nil}
++        Frames66.shared.track(output,start)
++        return output
++    }
++}
++
++private final class Frames66:@unchecked Sendable {
++    static let shared=Frames66()
++    private let lock=NSLock()
++    private var nodes=[SCNNode]()
++    private var serial=0
++    private var events=[[String:Any]]()
++    func watch65(_ n:[SCNNode]) {lock.withLock {nodes=n}}
++    func drain()->[[String:Any]] {lock.withLock {events}}
++    func track(_ d:CAMetalDrawable,_ start:Double) {
++        let got=CACurrentMediaTime()
++        let id:Int=lock.withLock {
++            guard !nodes.isEmpty else {return 0}
++            serial+=1
++            return serial
++        }
++        guard id>0 else {return}
++        d.addPresentedHandler { [self] out in
++            let cb=CACurrentMediaTime()
++            let time=out.presentedTime
++            lock.withLock { events.append(["event":"shown","id":id,"time":time,"cb":cb]) }
++        }
++        var e:[String:Any]=["event":"get","id":id,"start":start,"time":got,"drawable":d.drawableID,
++            "width":d.texture.width,"height":d.texture.height,"thread":pthread_mach_thread_np(pthread_self())]
++        e["end"]=CACurrentMediaTime()
++        lock.withLock {events.append(e)}
++    }
++    func observe(_ renderer:SCNSceneRenderer,_ phase:String) {
++        let t=CACurrentMediaTime()
++        guard renderer is LayoutAwareSceneView else {return}
++        let local=lock.withLock {nodes}
++        guard !local.isEmpty else {return}
++        let camera=renderer.pointOfView
++        var row:[String:Any]=["event":phase,"start":t,"thread":pthread_mach_thread_np(pthread_self()),
++            "m":bits51(camera),"p":bits51(camera?.presentation)]
++        if phase=="will" {
++            row["poses"]=local.map {bits51($0.presentation)}
++            row["hidden"]=local[16].presentation.isHidden
++        }
++        row["end"]=CACurrentMediaTime()
++        lock.withLock {events.append(row)}
++    }
++}
++
++@MainActor final class Native66 {
++    static let shared=Native66()
++    var started=false
++    private let frames=Frames66.shared
++    private var samples=[[String:Any]]()
++    private var meta=[String:Any]()
++    private var marks63=[[String:Any]]()
++    private var logging63=false
++    private func surface69(_ scene:AngleTrainingScene,_ key:String) -> Bool {
++        var mats=[SCNMaterial]()
++        scene.tableNode?.enumerateChildNodes { node,_ in
++            for m in node.geometry?.materials ?? [] where m.name=="TaiNi" {
++                if !mats.contains(where:{$0===m}) { mats.append(m) }
++            }
++        }
++        let requested=Surface69.arm ?? "invalid"
++        var check:[String:Any]=["arm":requested,"shas":mats.map{Surface69.sha($0.shaderModifiers?[.surface] ?? "")},
++            "capacity":scene.contactOcclusion?.capacity ?? 0,"lights":scene.recipeLightNodes.count]
++        defer {meta[key]=check}
++        guard let mat=mats.first,mats.count==1,scene.declaredRenderRecipe == .liveReference,
++              scene.recipeLightNodes.count==2,scene.contactOcclusion?.capacity==16,
++              let shader=mat.shaderModifiers?[.surface],shader.contains("contactBalls[16]"),
++              let geo=mat.shaderModifiers?[.geometry],geo.contains("bedWorld"),
++              let data=mat.value(forKey:"contactUniforms") as? Data,data.count==256 else {return false}
++        let words=data.withUnsafeBytes {raw in (0..<64).map {raw.loadUnaligned(fromByteOffset:$0*4,as:UInt32.self)}}
++        check["slotBits"]=words
++        check["geometry"]=Surface69.sha(geo)
++        check["fragment"]=Surface69.sha(mat.shaderModifiers?[.fragment] ?? "")
++        let state23=scene.safeClothSupportState
++        let context23=R21Cloth.Context(enabled:R21Entry.enabled,page:scene.tablePreferencePage,
++            recipe:scene.declaredRenderRecipe,supportsFloatFiltering:MTLCreateSystemDefaultDevice()?.supports32BitFloatFiltering,
++            origin:.revalidateOwned,state:state23,generatedSlots:state23.capacity,boundSlots:scene.contactOcclusion?.capacity,
++            uniformBytes:data.count,hasStaticField:scene.staticClothIrradiance != nil,hasLTC:scene.clothSpecularLTC != nil,
++            prototype:scene.usesClothLightingPrototype,hasOtherProgram:mat.program != nil || mat.shaderModifiers?[.lightingModel] != nil,
++            twoReferencePanels:R21Entry.matches(scene.rootNode,scene.recipeLightNodes),
++            geometrySHA:Surface69.sha(geo),fragmentSHA:Surface69.sha(mat.shaderModifiers?[.fragment] ?? ""))
++        check["eligible23"]=context23.eligible
++        guard context23.eligible,scene.clothSupportRequest==state23.request,ClothShadowProgram.requested(),
++              mat.value(forKey:"bakedRailAO") != nil,mat.lightingModel == .physicallyBased,
++              words.allSatisfy({Float(bitPattern:$0).isFinite}),
++              let arm=Surface69.arm,Surface69.sha(shader)==(arm=="B" ? Surface69.alternate:Surface69.original) else {return false}
++        // Do not reorder or write the 16 uniform slots. Match the initial rack by position.
++        if key=="ready69" {
++            var unused=Array(0..<16)
++            var map=[String:Int]()
++            for (name,node) in scene.allBallNodes {
++                let p=node.presentation.worldPosition
++                guard let j=unused.firstIndex(where:{ i in
++                    abs(Float(bitPattern:words[i*4])-p.x)<0.000005 &&
++                    abs(Float(bitPattern:words[i*4+1])-p.z)<0.000005 &&
++                    abs(Float(bitPattern:words[i*4+2])-0.028575)<0.000005 && Float(bitPattern:words[i*4+3])==0.85
++                }) else {return false}
++                map[name]=unused.remove(at:j)
++            }
++            guard unused.isEmpty else {return false}
++            check["byBall"]=map
++        }
++        return true
++    }
++    func mark(_ name:String) {
++        if logging63 {marks63.append(["action":name,"t":CACurrentMediaTime()])}
++    }
++    private func save(_ status:String) {
++        meta["pid"]=ProcessInfo.processInfo.processIdentifier
++        meta["samples"]=samples
++        meta["status"]=status
++        meta["stamp"]=Date().timeIntervalSince1970
++        meta["tick"]=CACurrentMediaTime()
++        let dir=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
++        do {
++            try JSONSerialization.data(withJSONObject:meta,options:.sortedKeys).write(to:dir.appendingPathComponent("state66.json"),options:.atomic)
++        } catch {NSLog("W66 %@",String(describing:error))}
++    }
++    private func vector(_ v:SCNVector3) -> [UInt32] { [v.x.bitPattern,v.y.bitPattern,v.z.bitPattern] }
++    private func camera(_ model:PositionPlayViewModel) -> [UInt32] {
++        var matrix = model.scene.cameraNode.simdTransform
++        return withUnsafeBytes(of:&matrix) { Array($0.bindMemory(to:UInt32.self)) }
++    }
++    private func state55(_ model:PositionPlayViewModel) -> [String:Any] {
++        var result:[String:Any] = ["direction": model.currentPlayerAim.map(vector) ?? [],
++            "gain":model.aimWheelDegreesPerPoint.bitPattern, "camera":camera(model),
++            "wheel":model.isAimWheelDragging, "table":model.isAimTableDragging,
++            "closeupEnabled":model.scene.tablePreferences?.enabled(.closeup) == true,
++            "first":model.scene.cameraRig?.playerView == .firstPerson,
++            "free":model.aimMode == .free, "focus":model.freeAimContact?.targetKey ?? ""]
++        if let hit=model.freeAimContact {
++            result["ghost"]=vector(hit.ghost)
++            result["angle"]=hit.cutAngleDeg.bitPattern
++        }
++        return result
++    }
++    private func settled55(_ model:PositionPlayViewModel) -> [String:Any] {
++        var row=state55(model)
++        row["computing"]=model.isComputing
++        row["feasible"]=model.isFeasible
++        row["busy"]=model.shotControlsBusy
++        row["hudCue"]=model.scene.closeupCuePath.map(vector)
++        row["hudObject"]=model.scene.closeupObjectPaths.mapValues { $0.map(vector) }
++        row["fov"]=Double(model.scene.cameraNode.camera!.fieldOfView).bitPattern
++        if let solved=model.solvedShot, let aim=model.currentPlayerAim {
++            let pred=solved.prediction
++            let expected=PositionPlayShotSolver.canvasDirection(fromScene:aim)
++            row["current"]=solved.shot.freeAim?.x==expected.x && solved.shot.freeAim?.y==expected.y
++            row["complete"]=pred.hasFinalTableState
++            row["cue"]=pred.cuePath.map(vector)
++            row["object"]=pred.objectPath.map(vector)
++            row["extra"]=pred.extraBallPaths.mapValues { $0.map(vector) }
++            row["final"]=pred.finalPositions.mapValues(vector)
++            row["pocketed"]=pred.pocketedBalls
++            row["firstContact"]=pred.firstContact.map(vector) ?? []
++            row["strike"]=pred.strikeDirection.map(vector) ?? []
++            row["time"]=pred.duration.bitPattern
++            row["events"]=pred.events.map { [$0.time.bitPattern.description,String(describing:$0.kind)] }
++        }
++        return row
++    }
++    private func pause(_ ms:UInt64) async { try? await Task.sleep(nanoseconds:ms*1_000_000) }
++    private func settle(_ model:PositionPlayViewModel) async {
++        await pause(850)
++        for _ in 0..<115 {
++            if model.scene.closeupViewport?.isPlaying == false && !model.isComputing && !model.cameraTransitionBusy && !model.shotControlsBusy {break}
++            await pause(20)
++        }
++        await pause(125)
++    }
++    private func conditions() -> [String:Any] {
++        ["thermal":ProcessInfo.processInfo.thermalState.rawValue,
++         "lowPower":ProcessInfo.processInfo.isLowPowerModeEnabled,
++         "level":UIDevice.current.batteryLevel,"charging":UIDevice.current.batteryState.rawValue,
++         "brightness":UIScreen.main.brightness]
++    }
++    private func reading(_ model:PositionPlayViewModel)->[String:Any] {
++        let aim=model.currentPlayerAim.map { [$0.x.bitPattern,$0.y.bitPattern,$0.z.bitPattern] } ?? []
++        return ["aim":aim,"pose":bits51(model.scene.cameraNode),"first":model.scene.cameraRig?.playerView == .firstPerson,
++                "drag":model.isAimTableDragging,"free":model.aimMode == .free]
++    }
++
++    func run(_ model:PositionPlayViewModel,_ daily63:DailyClearanceController?,toggle:()->Void) async {
++        UIDevice.current.isBatteryMonitoringEnabled=true
++        save("entered")
++        await pause(3500)
++        if model.cameraMode != .perspective3D {toggle()}
++        await pause(1950)
++        if model.aimMode != .free {model.setPreferredAimMode(.free)}
++        await settle(model)
++        guard let v=model.scene.closeupViewport, let layer=v.layer as? NativeLayer66 else {save("no native");return}
++        meta["native"]=String(describing:type(of:v))
++        meta["rate"]=v.preferredFramesPerSecond
++        meta["maxRate"]=v.window?.screen.maximumFramesPerSecond ?? 0
++        meta["msaa"]=v.antialiasingMode == .multisampling4X
++        meta["size"]=[layer.drawableSize.width,layer.drawableSize.height]
++        meta["closeup"]=model.scene.tablePreferences?.enabled(.closeup) == true
++        let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
++        func liveKeys64()->[String] {
++            model.scene.allBallNodes.filter {!$0.value.isHidden && $0.value.parent != nil}.map { $0.key }.sorted()
++        }
++        let storage63=Storage63()
++        guard let daily=daily63, let rig=model.scene.cameraRig else {save("no daily");return}
++        let proc=ProcessInfo.processInfo
++        let arm=Int(proc.processIdentifier)
++        meta["arm"]=arm
++        func sample65(_ phase:String) {
++            var row=conditions()
++            row["t"]=CACurrentMediaTime()
++            row["phase"]=phase
++            row["board"]=model.currentSnapshot().onTable.mapValues { [$0.x.bitPattern,$0.y.bitPattern] }
++            row["nodes"]=model.scene.allBallNodes.mapValues { bits51($0) }
++            row["pose"]=bits51(model.scene.cameraNode)
++            row["aim"]=reading(model)
++            row["velocity"]=model.velocity
++            row["first"]=rig.playerView == .firstPerson
++            row["active"]=UIApplication.shared.applicationState == .active
++            row["attached"]=model.scene.closeupViewport === v && v.window != nil
++            row["playing"]=model.isPlaying
++            row["moving"]=v.isPlaying
++            row["shot"]=daily.shotCount
++            row["target"]=model.selectedTargetKey ?? ""
++            row["rule"]=daily.statusText
++            row["rate"]=v.preferredFramesPerSecond
++            samples.append(row)
++        }
++        func permitted65() -> Bool {
++            proc.thermalState.rawValue==0 && !proc.isLowPowerModeEnabled && UIDevice.current.batteryState == .unplugged && UIApplication.shared.applicationState == .active &&
++                v.window != nil && model.scene.closeupViewport === v
++        }
++        guard liveKeys64().count==16, daily.phase == .playing, permitted65() else {save("invalid start");return}
++        let legal=daily.legalTargetKeys(tableKeys:Set(model.onTableKeys)).sorted()
++        var choice=""
++        for key in legal {
++            if model.selectTarget(key:key) {
++                await settle(model)
++                if model.isFeasible {choice=key;break}
++            }
++        }
++        guard !choice.isEmpty else {save("no target");return}
++        meta["choice"]=choice
++        if rig.playerView != .thirdPerson {
++            guard model.requestPlayerView(.thirdPerson,resetThirdPerson:rig.p01AnchoredTransitions) else {save("no turn");return}
++        }
++        await settle(model)
++        await pause(1200)
++        sample65("ready")
++        guard surface69(model.scene,"ready69") else {save("unqualified surface");return}
++        let originalBoard:[String:[UInt64]]=["_1": [4594572340594999296, 4591870180174331904], "_10": [4604930618986332160, 4598175219545276416], "_11": [4594572340594999296, 4600877379429072896], "_12": [4599075939685498880, 4600877379429072896], "_13": [4601778099569295360, 4600877379429072896], "_14": [4603579539312869376, 4600877379429072896], "_15": [4604930618986332160, 4600877379429072896], "_2": [4599075939685498880, 4591870180174331904], "_3": [4601778099569295360, 4591870180174331904], "_4": [4603579539312869376, 4591870180174331904], "_5": [4604930618986332160, 4591870180174331904], "_6": [4594572340594999296, 4598175219545276416], "_7": [4599075939685498880, 4598175219545276416], "_8": [4601778099569295360, 4598175219545276416], "_9": [4603579539312869376, 4598175219545276416], "cueBall": [4606281699196665856, 4599075939685498880]]
++        let currentBoard=model.currentSnapshot().onTable.mapValues { [UInt64($0.x.bitPattern),UInt64($0.y.bitPattern)] }
++        guard currentBoard==originalBoard,bits51(model.scene.cameraNode)==[1048833116, 2976202072, 3212270379, 0, 3197559892, 1064553770, 3181441936, 0, 1064014279, 1050421810, 1048266289, 0, 1076297916, 1069884355, 1057835548, 1065353216],
++              choice=="_1",liveKeys64().count==16,model.velocity==2,
++              layer.drawableSize==CGSize(width:1640,height:2360),v.antialiasingMode == .multisampling4X,
++              v.window?.screen.maximumFramesPerSecond==60 else {save("unqualified rack");return}
++        guard permitted65(), rig.playerView == .thirdPerson, model.isFeasible,
++              !model.isComputing, !model.shotControlsBusy, daily.canStartShot() else {save("busy");return}
++        save("prepared")
++        let solved65=settled55(model)
++        let keys=model.scene.allBallNodes.keys.sorted()
++        var probes=keys.compactMap {model.scene.allBallNodes[$0]}
++        guard probes.count==16, let stick=model.scene.cueStick?.rootNode, !stick.childNodes.isEmpty else {save("missing nodes");return}
++        probes.append(stick)
++        probes.append(contentsOf:stick.childNodes)
++        meta["children"]=stick.childNodes.map { $0.name ?? "" }
++        meta["initial"]=probes.map {bits51($0.presentation)}
++        meta["lights"]=model.scene.recipeLightNodes.map { n -> [String:Any] in
++            ["name":n.name ?? "", "kind":n.light?.type.rawValue ?? "", "intensity":n.light?.intensity ?? 0,
++             "shadow":n.light?.castsShadow ?? false, "hidden":n.isHidden]
++        }
++        meta["lightState"]=String(describing:model.scene.safeClothSupportState)
++        meta["cameraFOV"]=model.scene.cameraNode.camera?.fieldOfView ?? 0
++        meta["keys65"]=keys
++        frames.watch65(probes)
++        logging63=true
++
++
++        model.cancelPowerRelease()
++        model.play()
++        let deadline=CACurrentMediaTime()+18
++        var ok=model.isPlaying
++        while model.isPlaying && CACurrentMediaTime()<deadline && permitted65() {await pause(25)}
++        ok = ok && !model.isPlaying && permitted65()
++        sample65("stopped")
++        for k in 1...7 {
++            if !permitted65() {ok=false;break}
++            await pause(1000)
++            sample65("tail"+String(k))
++        }
++        meta["final"]=probes.map {bits51($0.presentation)}
++        if !surface69(model.scene,"final69") {ok=false}
++        logging63=false
++        frames.watch65([])
++        meta["next"]=settled55(model)
++
++        meta["solved"]=solved65
++        storage63.write(folder,arm,frames.drain(),marks63)
++        while !storage63.empty() {await pause(50)}
++        save(ok && storage63.error()==nil ? "done":"aborted")
++
++    }
++}
++
++private final class Storage63: @unchecked Sendable {
++    private struct Batch: @unchecked Sendable {let events:[[String:Any]];let inputs:[[String:Any]]}
++    private let queue=DispatchQueue(label:"follow63.persistence",qos:.utility)
++    private let lock=NSLock()
++    private var pending=0
++    private var written=0
++    private var issue:String?
++    func error()->String? {lock.withLock {issue}}
++    func empty()->Bool {lock.withLock {pending==0}}
++    func count()->Int {lock.withLock {written}}
++    func write(_ dir:URL,_ n:Int,_ events:[[String:Any]],_ inputs:[[String:Any]]) {
++        lock.withLock {pending+=1}
++        let batch=Batch(events:events,inputs:inputs)
++        queue.async { [self] in
++            defer {lock.withLock {pending-=1}}
++            do {
++                let data=try JSONSerialization.data(withJSONObject:["events":batch.events,"inputs":batch.inputs])
++                try data.write(to:dir.appendingPathComponent("block-\(n).json"),options:.atomic)
++                lock.withLock {written+=1}
++            } catch {lock.withLock {issue=String(describing:error)}}
++        }
++    }
++}
++
++#endif
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -712,6 +712,10 @@
+                     vm.cameraMode = entryMode
+                     vm.scene.setCameraMode(entryMode, animated: false)
+                 }
++            }
++            if isDailyClearance && !Native66.shared.started && ProcessInfo.processInfo.arguments.contains("-native66") {
++                Native66.shared.started=true
++                Task { @MainActor in await Native66.shared.run(vm,dailyController) {toggleDailyCamera()} }
+             }
+             applyPagePreferences()
+             if isShotSimulation || editor?.savesBoardMemory == true { vm.resumeAuthoringActivity(); vm.breakRunner?.resumeActivity() }
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -491,6 +491,7 @@
+     func requestPlayerView(_ view: CameraRig.PlayerView, focusTarget: Bool = false,
+                            aimOverride: SCNVector3? = nil, animated: Bool = true, resetThirdPerson: Bool = false,
+                            turnPace: P01CameraMotion.TurnPace? = nil) -> Bool {
++        Native66.shared.mark(view == .thirdPerson ? "toThird":"toFirst")
+         if canObserveRollingShot, let rig = scene.cameraRig {
+             let accepted = rig.selectP01RollingView(view == .firstPerson ? .firstPerson : .thirdPerson,
+                 animated: animated && !UIAccessibility.isReduceMotionEnabled, resetThirdPerson: resetThirdPerson)
+@@ -3262,6 +3263,7 @@
+         boardMemory.save()
+         onShotWillStart?()
+         let generation = UUID()
++        Native66.shared.mark("strike")
+         strokeGeneration = generation
+         lastShotBeforeRails = scene.railInventory.snapshot()
+         lastShot = (solved.before, solved.shot)
+@@ -3294,6 +3296,7 @@
+ 
+     /// 触球瞬间：收杆、清线，按真实轨迹回放全部球体。
+     private func launchBalls(solved: SolvedShot, recorder: TrajectoryRecorder) {
++        Native66.shared.mark("contact")
+         let generation = strokeGeneration
+         shotCameraRequestRevision = scene.cameraRig?.twoViewRequestRevision
+         let cameraRevision = shotCameraRequestRevision
+@@ -3381,6 +3384,7 @@
+     /// 击球动画结束（ADR-P11-04）：桌面**前进为新真相**——进袋球离场回库、母球停在走位终点；
+     /// 录制中则自动把这一杆记入序列；随后自动选中下一杆（距母球最近目标球 + 最近可进袋袋口）。
+     private func finishStrike() {
++        Native66.shared.mark("stop")
+         let settlement = scene.cameraRig?.takeOrdinaryShotCameraSettlement()
+         defer { scene.cameraRig?.completeOrdinaryShotCameraSettlement(settlement) }
+         scene.railInventory.finishPlayback()

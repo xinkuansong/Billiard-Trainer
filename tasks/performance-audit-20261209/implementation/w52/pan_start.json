@@ -1,0 +1,152 @@
+{
+ "W51": {
+  "raw": "a28db4b7147f361d01ae653a020952bc76f05fc6256f38b5fa264b4619243ca7",
+  "n": 79,
+  "start": [
+   434,
+   366
+  ],
+  "end": [
+   548,
+   366
+  ],
+  "last": [
+   1064059252,
+   0,
+   1053109292
+  ],
+  "firstFrames": [
+   {
+    "frame": 1,
+    "model": [
+     1
+    ],
+    "presentationTranslation": [
+     1
+    ],
+    "stable": true,
+    "acquireStart": 3.2664,
+    "acquired": 3.294,
+    "will": 3.8154,
+    "receipt": 0
+   },
+   {
+    "frame": 2,
+    "model": [
+     2
+    ],
+    "presentationTranslation": [
+     2
+    ],
+    "stable": true,
+    "acquireStart": 38.4442,
+    "acquired": 38.4667,
+    "will": 38.8812,
+    "receipt": 0
+   },
+   {
+    "frame": 3,
+    "model": [
+     4
+    ],
+    "presentationTranslation": [
+     4
+    ],
+    "stable": true,
+    "acquireStart": 50.3768,
+    "acquired": 70.6789,
+    "will": 70.8473,
+    "receipt": 103.3503
+   },
+   {
+    "frame": 4,
+    "model": [
+     5
+    ],
+    "presentationTranslation": [
+     5
+    ],
+    "stable": true,
+    "acquireStart": 71.7332,
+    "acquired": 86.9992,
+    "will": 87.0686,
+    "receipt": 120.0156
+   }
+  ]
+ },
+ "W52C": {
+  "raw": "27150789c7bd30ccd084aa17af6a0153da63d6de550eb6512d575ce6bf1682fd",
+  "n": 78,
+  "start": [
+   435,
+   366
+  ],
+  "end": [
+   548,
+   366
+  ],
+  "last": [
+   1064059253,
+   0,
+   1053109290
+  ],
+  "firstFrames": [
+   {
+    "frame": 1,
+    "model": [
+     1
+    ],
+    "presentationTranslation": [
+     1
+    ],
+    "stable": true,
+    "acquireStart": 7.1354,
+    "acquired": 7.1643,
+    "will": 7.6527,
+    "receipt": 0
+   },
+   {
+    "frame": 2,
+    "model": [
+     2
+    ],
+    "presentationTranslation": [
+     2
+    ],
+    "stable": true,
+    "acquireStart": 38.0773,
+    "acquired": 38.1,
+    "will": 38.6682,
+    "receipt": 0
+   },
+   {
+    "frame": 3,
+    "model": [
+     5
+    ],
+    "presentationTranslation": [
+     5
+    ],
+    "stable": true,
+    "acquireStart": 50.4227,
+    "acquired": 86.9952,
+    "will": 87.2258,
+    "receipt": 119.6659
+   },
+   {
+    "frame": 4,
+    "model": [
+     6
+    ],
+    "presentationTranslation": [
+     6
+    ],
+    "stable": true,
+    "acquireStart": 88.21,
+    "acquired": 103.3434,
+    "will": 103.6401,
+    "receipt": 136.3313
+   }
+  ]
+ }
+}

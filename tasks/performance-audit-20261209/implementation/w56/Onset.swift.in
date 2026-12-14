@@ -1,0 +1,88 @@
+    private func replay55(_ model:PositionPlayViewModel,_ c:AngleSceneView.Coordinator) async {
+        guard Self.routeD,model.aimMode == .free,let initial = model.freeAimDir,
+              model.scene.closeupViewport?.activeDirectTable != nil else {save("scope");return}
+        let fixed=simd_quatf(angle:0.7,axis:simd_normalize(SIMD3<Float>(1,2,3)))
+        model.scene.setCueBallHomeOrientation(fixed)
+        let deltas:[UInt32]=Array(fixed55.prefix(6))
+        let times:[Double]=OFFSETS56
+        let panel=Palette56.shared
+        meta["routeD"]=Self.routeD
+        meta["environment"]=conditions()
+        meta["sourceDeltas"]=deltas
+        meta["sourceOffsets"]=times
+        func select(_ mode:Int) {
+            if panel.mode != mode {panel.mode=mode}
+        }
+        func rest() -> Bool {
+            model.scene.closeupViewport?.isPlaying == false && !model.isComputing &&
+            !model.cameraTransitionBusy && !model.shotControlsBusy && !model.isAimTableDragging
+        }
+        for mode in 0...2 {
+            select(mode)
+            model.resetFixture56(initial)
+            c.requestInteractiveFrames()
+            await settle(model)
+            guard rest() else {save("busy");return}
+            if ProcessInfo.processInfo.thermalState.rawValue>=2 {save("thermal");return}
+            let n=mode+1
+            var sample:[String:Any]=["n":n,"mode":mode,"before":record55(model),"environment":conditions()]
+            changes.removeAll()
+            accepted55.removeAll()
+            frames.tag(n)
+            let start=DispatchTime.now()+0.045
+            let zero=CACurrentMediaTime()+0.045
+            let input=DispatchQueue(label:"w56.inputs",qos:.userInteractive)
+            await withCheckedContinuation { (done:CheckedContinuation<Void,Never>) in
+                for i in deltas.indices {
+                    input.asyncAfter(deadline:start+times[i]) {
+                        let sent=CACurrentMediaTime()
+                        DispatchQueue.main.async {
+                            self.move(model,c,i+1,Float(bitPattern:deltas[i]),zero+times[i],sent)
+                            if i == deltas.count-1 {done.resume()}
+                        }
+                    }
+                }
+            }
+            await pause(240)
+            sample["release"]=CACurrentMediaTime()
+            sample["pressed"]=record55(model)
+            c.end47(cancelled:false)
+            await pause(200)
+            frames.tag(0)
+            await settle(model)
+            sample["after"]=record55(model)
+            sample["rest"]=rest()
+            sample["accepted"]=accepted55
+            sample["inputs"]=changes
+            samples.append(sample)
+            if invalid || accepted55 != deltas || !rest() {save("input");return}
+        }
+        // Screenshots come after timing. Never use drawHierarchy to estimate presentation.
+        var shots=[String:[String:Any]]()
+        do {
+            select(0)
+            await settle(model)
+            for phase in ["idle","down"] {
+                if phase=="down" {
+                    guard c.begin47() else {save("press");return}
+                    await pause(520)
+                }
+                for mode in 0...2 {
+                    select(mode)
+                    await pause(525)
+                    let name=phase+"-"+String(mode)
+                    shots[name]=record55(model)
+                    try capture55(model,name)
+                }
+                select(0)
+                await pause(380)
+            }
+            c.end47(cancelled:false)
+            await settle(model)
+            meta["shots"]=shots
+            meta["rest"]=rest()
+            meta["environmentEnd"]=conditions()
+            meta["renders"]=panel.seen.map { Array($0).sorted() }
+            save("done")
+        } catch {meta["captureError"]=String(describing:error);save("capture")}
+    }

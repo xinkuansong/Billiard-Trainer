@@ -1,0 +1,1116 @@
+{
+  "schema": 1,
+  "review_status": "before-only; awaiting candidate pairing",
+  "review_date": "2026-12-09",
+  "reviewer": "audit_d05_data_services; current session model",
+  "evidence_root": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-evidence",
+  "attachment_root": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments",
+  "snapshot_id": "5086ade478d56c3e6aa739ff3537b10080873850b2ab3e8dd276daddeb083a80",
+  "origin": {
+    "commit": "c9a35029451b7648a63532272dfed29173fceeea",
+    "mode": "quiescent-working-tree"
+  },
+  "frozen_test_sha": {
+    "CuePhysUITests/V52DailyClearanceUITests.swift": {
+      "executable": false,
+      "sha256": "a2d68a47725b2700675f60419d4a61921349c3bfe3050205656c431b8f1d2a9c"
+    },
+    "CuePhysUITests/V54ScheduleUITests.swift": {
+      "executable": false,
+      "sha256": "8c5b5a0a4eaf3620e5785c3f50d146fd1f4419c9070f9625786fccfc7b6c5046"
+    }
+  },
+  "device": {
+    "model": "iPad mini (6th generation)",
+    "runtime": "iOS 17.0",
+    "build": "21A328",
+    "platform": "iOS Simulator",
+    "uuid": "E2A6222F-560F-4A35-9077-3BFE7C582697"
+  },
+  "scope": {
+    "original_attachment_pngs": 46,
+    "original_attachment_pngs_opened": 46,
+    "additional_launch_pngs_opened": 1,
+    "derived_movie_frames_opened": 5,
+    "paired_pngs": 0,
+    "all_reviewed_via": "view_image of full original file, one file at a time; SHA only binds artifacts, not a visual comparison",
+    "no_device_or_build_executed": true,
+    "production_or_tests_modified": false
+  },
+  "tests": [
+    {
+      "nodeIdentifier": "CustomFormationUITests/testDeleteConfirmationIsCenteredAndCancelPreservesTemplate()",
+      "result": "Passed",
+      "durationInSeconds": 35.87575602531433
+    },
+    {
+      "nodeIdentifier": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "result": "Passed",
+      "durationInSeconds": 128.37238800525665
+    },
+    {
+      "nodeIdentifier": "TablePreferencesUITests/testLocalTrajectoryHiddenMemoryAndGlobalSameDetailUnhides()",
+      "result": "Passed",
+      "durationInSeconds": 83.83964192867279
+    },
+    {
+      "nodeIdentifier": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "result": "Passed",
+      "durationInSeconds": 61.87922704219818
+    },
+    {
+      "nodeIdentifier": "TrainingUtilitiesUITests/testJournalPagesDark()",
+      "result": "Passed",
+      "durationInSeconds": 25.138002038002014
+    },
+    {
+      "nodeIdentifier": "TrainingUtilitiesUITests/testJournalPagesLight()",
+      "result": "Passed",
+      "durationInSeconds": 24.657514929771423
+    },
+    {
+      "nodeIdentifier": "V52DailyClearanceUITests/testCompletedShotTemporaryTopDownReturnsWithoutChangingAimOrLayout()",
+      "result": "Passed",
+      "durationInSeconds": 25.979380011558533
+    },
+    {
+      "nodeIdentifier": "V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes()",
+      "result": "Passed",
+      "durationInSeconds": 100.2402880191803
+    },
+    {
+      "nodeIdentifier": "V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation()",
+      "result": "Failed",
+      "durationInSeconds": 16.105397939682007
+    },
+    {
+      "nodeIdentifier": "V54ScheduleUITests/testHistoryKeepsFrozenSourceWhenLiveSourceDisappears()",
+      "result": "Passed",
+      "durationInSeconds": 13.994607090950012
+    },
+    {
+      "nodeIdentifier": "V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback()",
+      "result": "Failed",
+      "durationInSeconds": 107.27547097206116
+    }
+  ],
+  "temporary_top_down": {
+    "files": [
+      {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/A12871DC-CEC5-4A32-81E9-6DD365E66691.json",
+        "sha256": "831a0cbf1fedfa7b0822ea08ee25ebd5d7d5a508869590f8e5a012fb57736578",
+        "bytes": 19754
+      },
+      {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/0514D848-2194-4673-A6E8-9BAB3D969B06.json",
+        "sha256": "cd0a742da435e8313cca538f8a76f19e73603bd81e9d0945d25e65729e024f43",
+        "bytes": 19747
+      },
+      {
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/D520A455-19AA-4099-A518-D90DAD8650D5.json",
+        "sha256": "0c2adf6cbceb30ec125c0539c78f1b071673ded7a3efdfbd85720aa04db53a97",
+        "bytes": 20764
+      }
+    ],
+    "intent_all_equal": true,
+    "intent": {
+      "aimX": "0.46347913",
+      "aimZ": "-0.88610786",
+      "cuePlacement": "none",
+      "dailyShotCount": "0",
+      "game": "chineseEightBall",
+      "phase": "playing",
+      "spinX": "0.0",
+      "spinY": "0.0",
+      "velocity": "2.0"
+    },
+    "main_camera_all_equal": true,
+    "before_return_scene_all_fields_equal": true,
+    "stages": [
+      {
+        "stage": "return",
+        "strikeEnabled": true,
+        "temporaryTopDownActive": false,
+        "diagramSurface": "main",
+        "rendererActive": false,
+        "ball_worlds": {
+          "_1": [
+            0.9398000240325928,
+            0.8285750150680542,
+            -0.3302000164985657
+          ],
+          "_10": [
+            -0.7619999647140503,
+            0.8285750150680542,
+            0.3301999568939209
+          ],
+          "_2": [
+            -0.5079999566078186,
+            0.8285750150680542,
+            0.12700003385543823
+          ],
+          "_8": [
+            0.38099992275238037,
+            0.8285750150680542,
+            0
+          ],
+          "_9": [
+            0.5080000162124634,
+            0.8285750150680542,
+            -0.2539999783039093
+          ],
+          "cueBall": [
+            0.8508999347686768,
+            0.8285750150680542,
+            -0.20319998264312744
+          ]
+        },
+        "clothSupport": {
+          "capacity": 16,
+          "effective": true,
+          "fallbackReason": "none",
+          "profile": "R",
+          "requested": true,
+          "requestedVariant": "guard-combo",
+          "sampling": "reference",
+          "variant": "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113"
+        }
+      },
+      {
+        "stage": "before",
+        "strikeEnabled": true,
+        "temporaryTopDownActive": false,
+        "diagramSurface": "main",
+        "rendererActive": false,
+        "ball_worlds": {
+          "_1": [
+            0.9398000240325928,
+            0.8285750150680542,
+            -0.3302000164985657
+          ],
+          "_10": [
+            -0.7619999647140503,
+            0.8285750150680542,
+            0.3301999568939209
+          ],
+          "_2": [
+            -0.5079999566078186,
+            0.8285750150680542,
+            0.12700003385543823
+          ],
+          "_8": [
+            0.38099992275238037,
+            0.8285750150680542,
+            0
+          ],
+          "_9": [
+            0.5080000162124634,
+            0.8285750150680542,
+            -0.2539999783039093
+          ],
+          "cueBall": [
+            0.8508999347686768,
+            0.8285750150680542,
+            -0.20319998264312744
+          ]
+        },
+        "clothSupport": {
+          "capacity": 16,
+          "effective": true,
+          "fallbackReason": "none",
+          "profile": "R",
+          "requested": true,
+          "requestedVariant": "guard-combo",
+          "sampling": "reference",
+          "variant": "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113"
+        }
+      },
+      {
+        "stage": "temporary",
+        "strikeEnabled": false,
+        "temporaryTopDownActive": true,
+        "diagramSurface": "temporaryTopDown",
+        "rendererActive": false,
+        "ball_worlds": {
+          "_1": [
+            0.9398000240325928,
+            0.8285750150680542,
+            -0.3302000164985657
+          ],
+          "_10": [
+            -0.7619999647140503,
+            0.8285750150680542,
+            0.3301999568939209
+          ],
+          "_2": [
+            -0.5079999566078186,
+            0.8285750150680542,
+            0.12700003385543823
+          ],
+          "_8": [
+            0.38099992275238037,
+            0.8285750150680542,
+            0
+          ],
+          "_9": [
+            0.5080000162124634,
+            0.8285750150680542,
+            -0.2539999783039093
+          ],
+          "cueBall": [
+            0.8508999347686768,
+            0.8285750150680542,
+            -0.20319998264312744
+          ]
+        },
+        "clothSupport": {
+          "capacity": 16,
+          "effective": true,
+          "fallbackReason": "none",
+          "profile": "R",
+          "requested": true,
+          "requestedVariant": "guard-combo",
+          "sampling": "reference",
+          "variant": "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113"
+        }
+      }
+    ]
+  },
+  "v79_ax": {
+    "txt_count": 90,
+    "wait_and_join_counts": [
+      {
+        "waiting": true,
+        "join": true,
+        "count": 90
+      }
+    ],
+    "first": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "E2A6222F-560F-4A35-9077-3BFE7C582697",
+      "deviceName": "QiuJi-Managed-Temp-9da04b52",
+      "exportedFileName": "8E363125-1B7C-4D7E-ABC2-45959CE2A9E1.txt",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "Debug description for `\"drillScene.step\" StaticText`_0_B2094936-0D55-48DF-8712-F43A131E7B17.txt",
+      "timestamp": 1796806086.335
+    },
+    "last": {
+      "configurationName": "Test Scheme Action",
+      "deviceId": "E2A6222F-560F-4A35-9077-3BFE7C582697",
+      "deviceName": "QiuJi-Managed-Temp-9da04b52",
+      "exportedFileName": "611B1589-7CA4-4F27-8481-B815FE0F9AB6.txt",
+      "isAssociatedWithFailure": false,
+      "suggestedHumanReadableName": "Debug description for `\"drillScene.step\" StaticText`_0_D7EFC027-1665-4E04-BB05-82CC3DBE64DA.txt",
+      "timestamp": 1796806175.261
+    }
+  },
+  "images": [
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/8BE6355D-1185-4BC8-8B53-D75BC4E92121.png",
+      "sha256": "5d5c248df69b60b84d18c54b66953e6ad27fb8a1a4e20052bce482caf81a1c7a",
+      "bytes": 245470,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "progress-delete-centered_0_45F85CB7-84CC-4F34-B2E6-10C71EDB2057.png",
+      "test": "CustomFormationUITests/testDeleteConfirmationIsCenteredAndCancelPreservesTemplate()",
+      "timestamp": 1796805581.97,
+      "id": "P01",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "竖屏选择球形，系统删除确认框居中；标题、说明及取消/删除按钮完整；背景保留已选2球模板。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/937B9026-320B-42EE-ACCC-64AAF447DF21.png",
+      "sha256": "3d73d571aaa3bd324620c5b55b9a1e77680ec52a7df22f6bb7308db610e969ae",
+      "bytes": 149335,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "progress-delete-finished_0_3DDA6397-D431-46F6-9CAE-D848D98B6D7F.png",
+      "test": "CustomFormationUITests/testDeleteConfirmationIsCenteredAndCancelPreservesTemplate()",
+      "timestamp": 1796805586.981,
+      "id": "P02",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "删除后练习模板显示空态，内置4443/L型仍在；开始练习灰显，未见裁切。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/1FFEE88E-DE52-4D37-A11C-FB34642ECEE7.png",
+      "sha256": "c745ee864dc0dd50245fce0b906a0bd5afa0abf11805f361b87c45fae4669d91",
+      "bytes": 3482371,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "tryout-sequence-ready_0_C08617DD-E0A0-4F1F-86A3-DB4E403DCC93.png",
+      "test": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "timestamp": 1796805601.097,
+      "id": "P03",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "竖屏序列第1/6杆：球槽、方向/杆速、上下杆与开始均可见；台面及预测线完整。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/6235EE6D-9235-4D5D-89C8-5389BE852D21.png",
+      "sha256": "c237a09403fce1cbe653c1dfb663f07081df28f59e6d3fa1b0e9dcb0e5f31ea4",
+      "bytes": 3191235,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "tryout-sequence-settings_0_0CAD32BD-C829-46EF-88BC-64A5B8C8C3B2.png",
+      "test": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "timestamp": 1796805602.794,
+      "id": "P04",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "序列菜单完整落在右侧窗口，序列选中、瞄准模式灰显；底部试打说明可见。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/AF3E2354-54FC-43B0-B938-498E0CDEC8C1.png",
+      "sha256": "b6bfdd0f4a252cf5585f3699e6d0f32fa6f7862d58ae92a7df916acff36dceca",
+      "bytes": 3196332,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "tryout-free-settings_0_2D601211-743D-459B-969B-7964BBD3349A.png",
+      "test": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "timestamp": 1796805603.292,
+      "id": "P05",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "自由模式选中，进袋瞄准入口恢复正常亮度；右侧菜单完整。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/11F61217-F376-49F7-8C69-80D28614738E.png",
+      "sha256": "86418c8671e0af37ea5113c0573a1e08995cde2c6da3166041c1371ca5f2040e",
+      "bytes": 3472512,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "tryout-aim-options_0_355D5970-B9DD-4164-A53A-991A2C71AA7F.png",
+      "test": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "timestamp": 1796805604.85,
+      "id": "P06",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "瞄准子菜单显示进袋选中/自由未选及返回关闭；主操作为击球。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/FB63A46F-E3EA-4D92-BD4C-BDB340C87C03.png",
+      "sha256": "f0fef6480eedfb9169f280cac6c65a73b4ea78f80afeb2fbc8f12208d6c691eb",
+      "bytes": 3465073,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "tryout-free-shot-result_0_FD8D1966-0E38-48DC-8B32-79FB57A42927.png",
+      "test": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "timestamp": 1796805626.675,
+      "id": "P07",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "自由击球结果，母球与8号已换位，右侧重打；台面无遮挡。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/0746A86A-8CA9-43ED-BDAC-AC6764690913.png",
+      "sha256": "445c6bbb4002ab24a4a2613c946365c3542cb33fe46727a88971258314af1c99",
+      "bytes": 3488022,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "tryout-free-retry_0_43194DAD-8DD5-4A71-A2C7-8E9B9FF271BC.png",
+      "test": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "timestamp": 1796805629.312,
+      "id": "P08",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "重打后母球/目标球回到准备位，白色瞄准线与黑色多库预测可见，右侧击球。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/A037416E-66C2-405B-A1C5-46B9C32BB4D6.png",
+      "sha256": "e910c4732588876394fd7d06283fc6ad2ac8d3ca8dcff6707dc723d7dfa7a131",
+      "bytes": 3468350,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "tryout-sequence-paused_0_56FFFC4C-9177-465C-BE35-8306B0465C92.png",
+      "test": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "timestamp": 1796805644.389,
+      "id": "P09",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "2D序列第1/6杆暂停，右侧继续，上杆灰显/下杆正常；无瞄准预测线。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/49EC8139-42D6-47C7-9AE6-557A912F6FD9.png",
+      "sha256": "448a1c19d04d49a13a6f04db1d51eeeba6634fb9119b3f18e5b80c091941dcd1",
+      "bytes": 2379867,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "tryout-sequence-3D-paused_0_01354BB3-9B37-4402-AA52-824D08036AF4.png",
+      "test": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "timestamp": 1796805678.417,
+      "id": "P10",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "3D序列第3/6杆暂停，母球与3/4/5目标球可见；右侧继续圆钮与5号球画面相叠（原版可见事实，未证明交互受阻）。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/FD77777D-33C5-4255-9FF7-36C3140DFBD2.png",
+      "sha256": "68c696dbef972259a311ff008b9b22611e5dcd1ceb17fde15def22b08de376c9",
+      "bytes": 2540591,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "tryout-sequence-finished_0_5934EAEB-768F-4C01-8159-B838DACFB318.png",
+      "test": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "timestamp": 1796805700.843,
+      "id": "P11",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "3D序列演示完成，重新开始按钮/上一杆可见、下一杆灰显；截图视锥内无球，不以此推断数据丢失。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/00A51539-9BBB-4B90-B7CB-FADA9D6FDAC3.png",
+      "sha256": "9497035c05c8b71337b4534815f3beed41f734642cf68e0e32d1cca72bafa2cb",
+      "bytes": 2560208,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "tryout-mode-reset-first_0_BA8109C7-C167-4756-8F53-F45E62882E9A.png",
+      "test": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "timestamp": 1796805715.256,
+      "id": "P12",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "切自由后第1/6杆重置，母球/8号与白色瞄准线恢复；右侧3号球与杆速/击球控件重叠，4号部分出视口（原版构图）。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/BEF495E9-9E91-4EC4-B150-AE4070E98635.png",
+      "sha256": "c5c98d911ec0cd2231ce5f53b9728c17764e9a18481e3d2c3ca2cd540119b18a",
+      "bytes": 2702608,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "trajectory-local-hidden-restored_0_9E33E012-BE18-4190-BF62-295E78D847F8.png",
+      "test": "TablePreferencesUITests/testLocalTrajectoryHiddenMemoryAndGlobalSameDetailUnhides()",
+      "timestamp": 1796805759.357,
+      "id": "P13",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "横屏自由击球，轨迹菜单关闭轨迹线选中；台面未见预测路径，保留假想球圈。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/380532CB-EAA3-4E4E-AE46-87089B8E70F3.png",
+      "sha256": "cdf78774c83792e195f35f9454a4a3bb27141a44191cec834ee41a4f1d58614f",
+      "bytes": 2707411,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "trajectory-global-full-unhides_0_281A51CF-F700-4A42-97B7-4383F677CDE9.png",
+      "test": "TablePreferencesUITests/testLocalTrajectoryHiddenMemoryAndGlobalSameDetailUnhides()",
+      "timestamp": 1796805800.016,
+      "id": "P14",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "同横屏场景全部轨迹选中，母球白实线/白虚线及目标球黄虚线可见；菜单文字完整。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/1F802DE5-CB9C-4DC1-B997-0C8C8F4F6F51.png",
+      "sha256": "4fb84e24fef584a8f6df839aabf22b9e716e5e92b894b69f67796b755e92c58f",
+      "bytes": 497952,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "settings-general-top_0_15421538-E818-4707-9956-07122CB18E3E.png",
+      "test": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "timestamp": 1796805807.691,
+      "id": "P15",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "横屏通用设置居中栏：跟随系统/60帧选中，声音关，外观入口完整；截图不证明实际60FPS。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/872B8FFC-86F9-4CD6-BF5F-DCA316530FC8.png",
+      "sha256": "4fb84e24fef584a8f6df839aabf22b9e716e5e92b894b69f67796b755e92c58f",
+      "bytes": 497952,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "appearance-settings_0_F32B4E47-749F-4B6E-B530-4ABC210C1FD6.png",
+      "test": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "timestamp": 1796805807.994,
+      "id": "P16",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "实际仍为通用设置首屏，非另一个外观详情；跟随系统/60帧和球房/球桌/台呢入口可见。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/8972C463-5A84-4C76-89E9-780ACDB73800.png",
+      "sha256": "92897a40bce3b7e5b26606abbaa74de0319b1eb70687f4d056f5eb4527629520",
+      "bytes": 1578891,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "table-charcoal_0_D301AD3A-032B-4920-A726-09922BA28233.png",
+      "test": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "timestamp": 1796805815.024,
+      "id": "P17",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "球桌风格标准/炭灰木纹选中，绿呢预览球桌六袋和桌腿完整；列表继续向下。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/BADD3B8A-E3B6-4B37-B3E0-4DED3A789406.png",
+      "sha256": "c744414f75fe677abf91d7dd692d0544220b1a7c056dfa8993cd620e6c63f320",
+      "bytes": 1662457,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "cloth-inherits-charcoal_0_FE8514C2-E64B-45A3-A7A0-4084DF8E6489.png",
+      "test": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "timestamp": 1796805821.181,
+      "id": "P18",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "台呢颜色经典绿选中，预览保持标准炭灰桌与赛事房；颜色列表和说明完整。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/37112238-21A6-4818-844A-0E0D5A53DC50.png",
+      "sha256": "ed10c243506841b791ff090edc3e41f1152edc0d682843760111ad1e7e89203f",
+      "bytes": 1662088,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "cloth-blue-charcoal_0_526D6758-CF31-4E2D-A383-B099730EF343.png",
+      "test": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "timestamp": 1796805826.103,
+      "id": "P19",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "赛事蓝选中且搭配文字为赛事蓝，但当前预览仍呈绿呢；只记录此截图的文字/画面不同步，不能称蓝呢视觉已确认。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/152C8AAC-6DB2-4BE3-9CAB-E458256E2A39.png",
+      "sha256": "49871b3e80f8d255b313cc1c14084c1abebf7a0e8a1e40e90d2b056bf5483ec4",
+      "bytes": 1458975,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "room-combination-walnut_0_18156A9E-CAF0-4FA7-BF35-CB324093D787.png",
+      "test": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "timestamp": 1796805832.886,
+      "id": "P20",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "温润木质房间选中，预览木墙/木地毯及蓝呢标准桌实际可见。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/943B96CA-C0CC-4C7D-BFB8-4FAFFD08D3CC.png",
+      "sha256": "9b2b2764f60851c3061d06e0de2838f01a04291240011ceafdfd126c1ef704f1",
+      "bytes": 1445811,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "room-combination-eastern_0_E0CE8669-8126-4B65-8CB4-4B2B19AEB62C.png",
+      "test": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "timestamp": 1796805840.244,
+      "id": "P21",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "当代东方房间格栅/顶线与地毯预览，蓝呢标准桌；当前搭配文字与实际房间对应。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/79D06D7D-6F8E-4641-AF7B-74B064D90B43.png",
+      "sha256": "e8772964e75877976996da72d0f3f68c7204d71480d799819365b0950faeb9cb",
+      "bytes": 1366105,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "room-combination-tournament_0_9FBB5D41-EEAD-4CB6-92DD-6969D5C53684.png",
+      "test": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "timestamp": 1796805843.045,
+      "id": "P22",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "极简赛事灰墙/灰地毯预览，蓝呢标准桌；选择与画面对应。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/2C25E908-5295-48C0-9E98-4781B0877BB0.png",
+      "sha256": "649e8d93a131ea5f0b05e1ee474b0e6d1d1b690bf9243c6a31ef3a8817b955c4",
+      "bytes": 439915,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "combination-restored-after-launch_0_1F0E6917-AC3E-49BE-8374-D9723A77F7D9.png",
+      "test": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "timestamp": 1796805856.481,
+      "id": "P23",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "组合重启后的球桌风格页：预览区域为空白背景；组合文字为极简赛事·标准·赛事蓝，标准选中。该帧不能证明恢复后的实际材质/台呢已渲染，不推测空白原因。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/40BCDB7E-EB1B-41AF-A4E6-E66F1819C6D3.png",
+      "sha256": "b22522041b738e13357cfb8a8dd88bcd692668009f04a4aed4b7cef4990d3f6a",
+      "bytes": 1605323,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "table-standard-keeps-blue_0_999F7652-88D2-4D53-B20D-4D43A3C72C3C.png",
+      "test": "TableStyleUITests/testAppearanceCombinationAcrossSettingsPages()",
+      "timestamp": 1796805861.866,
+      "id": "P24",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "实际画面为经典原木棕色球桌与赛事蓝台呢，经典原木行选中，组合文字对应；附件名table-standard-keeps-blue不能代替实际状态。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/0F2EF392-8619-4717-B11E-1221C9FA94CD.png",
+      "sha256": "1eba11709611275f13d6f223b94a5c1dcc8d615376c55f312f5d65fe4ebafb84",
+      "bytes": 561401,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "utilities-journal-list_0_56837B0A-43B7-4EFF-BF75-2D72A7A1464B.png",
+      "test": "TrainingUtilitiesUITests/testJournalPagesDark()",
+      "timestamp": 1796805871.252,
+      "id": "P25",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "Dark心得列表横屏：12/09一条、12/06两条，搜索、最近60天与PRO标记可见，深色卡片/正文/日期层级清楚；第二张日卡下部随滚动延续。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/A2BC6585-D57C-4E1D-B655-E3A9494EF357.png",
+      "sha256": "94c2a3bd128dc092d9d7a536fb2249817774919b062f11a7d4e73d0623334af5",
+      "bytes": 484076,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "utilities-journal-detail_0_547F111A-3BEA-4B50-94F8-E33F461AE668.png",
+      "test": "TrainingUtilitiesUITests/testJournalPagesDark()",
+      "timestamp": 1796805873.123,
+      "id": "P26",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "Dark心得详情：整次与两个动作心得、训练记录链接、日期完整可见，编辑在右上，无弹层遮挡。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/C8ACBD34-F887-4C37-9659-AC720A637976.png",
+      "sha256": "33b77885d6af8f33d56ab91a1cd2915d6d8fae78064a8e3b11172cc0e8a9fdd3",
+      "bytes": 882383,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "utilities-journal-keyboard_0_7688C2CF-13D6-472C-B64B-C1C9D9911CD1.png",
+      "test": "TrainingUtilitiesUITests/testJournalPagesDark()",
+      "timestamp": 1796805875.967,
+      "id": "P27",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "Dark编辑有系统键盘：整次心得新增“未保存的修改”与光标可见；取消/保存未被遮挡，动作区仅标题在键盘上沿，键盘收起控件可见。不能由截图证明取消语义。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/09F1F42D-7790-460F-8B2E-501FD2BE8819.png",
+      "sha256": "c5e786966823764fba03d8150210fcaba3cb12d0da77a562b1739c139efd63dc",
+      "bytes": 534776,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "utilities-journal-edit_0_E0159AB1-1A00-42A0-BACB-26012C7A03D6.png",
+      "test": "TrainingUtilitiesUITests/testJournalPagesDark()",
+      "timestamp": 1796805881.008,
+      "id": "P28",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "Dark无键盘编辑：整次末尾“下次保持停顿。”、五分点末尾“注意送杆。”，两动作文本域与取消/保存完整可见。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/66BFEE16-20AB-4626-AA6E-CFC0B942852E.png",
+      "sha256": "122461454d74f3da3a27eda94c7614f13802007b9aef069918d18007f3df43b8",
+      "bytes": 463203,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "utilities-journal-day-multiple_0_1967514E-57E3-4CF6-AEB4-ABD2D04ACD84.png",
+      "test": "TrainingUtilitiesUITests/testJournalPagesDark()",
+      "timestamp": 1796805887.029,
+      "id": "P29",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "Dark同日多条详情：12/06两次训练，16:30和10:30分段、各自心得与训练记录链接可见，分割清楚无覆盖。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/BA745AB3-1F9A-4EA9-9D5D-C09FC61D2C51.png",
+      "sha256": "cba785ca37f6ac93302013a7804e37fe92963d8ce6e1b9e76e803f4cfcc860de",
+      "bytes": 599756,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "utilities-journal-list_0_75C80BDF-ABB5-4BF0-BDE4-E1A8625D0544.png",
+      "test": "TrainingUtilitiesUITests/testJournalPagesLight()",
+      "timestamp": 1796805896.209,
+      "id": "P30",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "Light心得列表：12/09一条、12/06两条，白卡浅底、绿色日期/导航、黑色正文，实际浅色外观；下方内容随滚动延续。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/E5770FC4-9460-4F0A-B59A-4BE070CC36D3.png",
+      "sha256": "3c4724e70739772eee86f4727af465f066144b986c17b9fe863e80bb6decea17",
+      "bytes": 548315,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "utilities-journal-detail_0_98DEAA2C-2C4A-4EC8-AB54-41809BBCE278.png",
+      "test": "TrainingUtilitiesUITests/testJournalPagesLight()",
+      "timestamp": 1796805898.039,
+      "id": "P31",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "Light详情：1次训练整次与两个动作心得完整可见，白卡、绿色分段标题和记录链接，编辑未遮挡。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/19D00290-58FF-4012-8D55-EE4D49D62D11.png",
+      "sha256": "17922b14bb3956c7a9261e9a5b817c82b598120fc8fe89e691f8afdba2732507",
+      "bytes": 759636,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "utilities-journal-keyboard_0_08F447C1-5E03-4FEC-97D1-E249C3DFB71E.png",
+      "test": "TrainingUtilitiesUITests/testJournalPagesLight()",
+      "timestamp": 1796805900.756,
+      "id": "P32",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "Light编辑有系统键盘：整次心得含未保存修改及光标，取消/保存和收起键盘控件可见；动作正文被系统键盘占用视口而未展示。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/2622D72D-9F52-48FE-BD6F-D735E64305B8.png",
+      "sha256": "651e1badf59de3a2642392932c978d8ad471d402eef278d5a28ef2d278cc5fa2",
+      "bytes": 534639,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "utilities-journal-edit_0_42062BC3-B9CA-48EC-BE49-A33C941C9AA8.png",
+      "test": "TrainingUtilitiesUITests/testJournalPagesLight()",
+      "timestamp": 1796805905.654,
+      "id": "P33",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "Light无键盘编辑：整次末尾下次保持停顿、五分点注意送杆与第二动作全文可见，文字框无重叠，顶栏取消/保存可见。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/9C168A7E-0EE7-4C8C-B4B0-378E8EFB3E10.png",
+      "sha256": "d2e971e41df77bc6c848d01d9c5bdbf59eb44782446b218423fc857069d872b9",
+      "bytes": 525991,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "utilities-journal-day-multiple_0_7821A542-25FE-41F6-8284-75EBEC9547E9.png",
+      "test": "TrainingUtilitiesUITests/testJournalPagesLight()",
+      "timestamp": 1796805911.69,
+      "id": "P34",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "Light同日多条详情：12/06两次训练及各自心得/记录链接完整，分隔与页头可读。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/3E6A87D6-0E48-408F-8213-987D10BAA672.png",
+      "sha256": "5a3279f3f832bc00b4c389885c786d936a5fa2fe6ff5bd0c043db2eb425fee74",
+      "bytes": 2570109,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "completed-shot-top-down-before_0_2EAE8891-7B0E-48BB-9918-FDD80BD9E8F9.png",
+      "test": "V52DailyClearanceUITests/testCompletedShotTemporaryTopDownReturnsWithoutChangingAimOrLayout()",
+      "timestamp": 1796805933.061,
+      "id": "P35",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "临时俯视前：实际3D、蓝台呢木库边，站姿按钮绿色，杆速2.00，1号选中；母球/1号及9/8可见，白色/黄色预测线，未显示特写圆盘。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/A1E9A05C-5863-4D13-9031-8BB5E654E667.png",
+      "sha256": "3db0fd0421418daa30f85be82104f2726dcb168a7f854e7f0fc168cad055e62f",
+      "bytes": 3442247,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "completed-shot-top-down-temporary_0_666AAA6C-91C3-4BF7-89B0-8DC97FF47978.png",
+      "test": "V52DailyClearanceUITests/testCompletedShotTemporaryTopDownReturnsWithoutChangingAimOrLayout()",
+      "timestamp": 1796805934.857,
+      "id": "P36",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "临时俯视实际出现整桌俯视覆盖层（六袋、6颗可见球、蓝台呢），背景3D仍可见；右侧眼睛按钮绿色，周边动作灰化，预测线与球杆在俯视层可见。不是普通3D截图。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/CDACE830-D019-487F-B279-B8DC46BEEF08.png",
+      "sha256": "5a3279f3f832bc00b4c389885c786d936a5fa2fe6ff5bd0c043db2eb425fee74",
+      "bytes": 2570109,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "completed-shot-top-down-return_0_3779264A-F796-4063-AF58-A63A77E32346.png",
+      "test": "V52DailyClearanceUITests/testCompletedShotTemporaryTopDownReturnsWithoutChangingAimOrLayout()",
+      "timestamp": 1796805936.776,
+      "id": "P37",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "退出临时俯视后恢复3D站姿，球/瞄准线/蓝台呢/房间构图与P35肉眼一致，俯视覆盖层消失，杆速2.00与1号选中保留；精确状态另核JSON。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/1DE8E592-F347-4204-BCF5-4619B1EDB1A5.png",
+      "sha256": "c2bd1555264cdc38b2f5a49058e6d95d8826e0e22ace6d8d34b6b562c710f7b7",
+      "bytes": 3784694,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "shot-closeup-0-2d-held_0_6408A119-509E-4A8E-8CBB-4EB55492C112.png",
+      "test": "V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes()",
+      "timestamp": 1796805965.5,
+      "id": "P38",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "fixture0 2D held：整桌俯视、1号选中、已调整方向暂用自由模式提示，白/黄预测与球杆可见；本原PNG未见独立圆形瞄准特写HUD，不能由held文件名推定已显现。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/ACB2AA0B-7C41-4663-8561-22AA24D9C0EC.png",
+      "sha256": "36d583e23d9ce74a3777adea7e6e9b954d340878f541f3ede7a5a99681277fbd",
+      "bytes": 2616437,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "shot-closeup-0-third-person-held_0_33AB1341-A180-4351-A616-7820D030BC9D.png",
+      "test": "V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes()",
+      "timestamp": 1796805977.286,
+      "id": "P39",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "fixture0第三人称held：圆形特写位于目标球右下（约像素1241,873至1498,1130），完整圆边、1号与虚线/假想球可见，不盖住原目标球、右控件或球槽。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/C562A992-276B-41E3-B2B9-EF6C384EF8C8.png",
+      "sha256": "b0088604b23573ceb3ef1ba79e054c0d9d21e7bf411b30288fbc0ef7c49f9bc7",
+      "bytes": 1812294,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "shot-closeup-0-first-person-held_0_C94FB2A5-FAC2-465C-B2AA-3AC6D71DFAD4.png",
+      "test": "V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes()",
+      "timestamp": 1796806002.893,
+      "id": "P40",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "fixture0第一人称held：目标前方偏上圆形HUD（约像素1051,633至1309,891）完整，1号/假想球/虚线可辨；原球杆/母球/目标球在下方，控件灰化，未见圆盘遮挡球槽/侧控件。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/0B4257A7-4BB5-44D4-ACD3-56A9AA7D6425.png",
+      "sha256": "1770daa751613512021d0858ce089b98cdd01849e6ab82ce10dc4776f49b5327",
+      "bytes": 3800114,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "shot-closeup-1-2d-held_0_A8CA1AB8-E909-49E7-B14A-D0FC08A41B13.png",
+      "test": "V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes()",
+      "timestamp": 1796806014.824,
+      "id": "P41",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "fixture1 2D held：2号选中、圆盘在实际2号右上（约像素815,729至1074,988），完整圆边/2号与假想球/切线可见；台面6球、白/蓝预测，未盖住目标球。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/AEF6531B-349C-4464-AE11-2D61394EACF8.png",
+      "sha256": "9e2e3b6154dd76fb14071a0261ba55497f2559baef0d11f276407bb683d441af",
+      "bytes": 3100233,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "shot-closeup-1-third-person-held_0_24B2D9E5-0A10-4386-9CD8-25A41CA534CE.png",
+      "test": "V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes()",
+      "timestamp": 1796806026.654,
+      "id": "P42",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "fixture1第三人称held：圆盘在实际2号左上（约像素815,538至1073,797），完整2号/假想球与线可辨，母球和目标球未被HUD遮挡。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/10EFAB2C-0FA0-4482-84B2-4530467FFB26.png",
+      "sha256": "b216f5a8413b250225436425aa3c95a26d07a59e7ba297732cdf98066ee3efb1",
+      "bytes": 2182718,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "shot-closeup-1-first-person-held_0_B32CF555-3147-40D2-8152-40B762DEB013.png",
+      "test": "V52DailyClearanceUITests/testShotAlignedCloseupAcrossCameraModes()",
+      "timestamp": 1796806038.105,
+      "id": "P43",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "fixture1第一人称held：圆盘位于目标左上（约像素773,741至1032,1000），完整2号与假想球/虚线可读；目标/母球/球杆仍可见，不与右控件或球槽重叠。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/38905828-2130-4C22-939F-91EF7B98BBC0.png",
+      "sha256": "60fd877250f3ba99b868dd511e46e58e7bf8fdc64b7315fb69eb8c57ca8e700c",
+      "bytes": 489522,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "history-source-existing_0_538B60B5-EE2E-4E09-B1A7-921E9849CA7D.png",
+      "test": "V54ScheduleUITests/testHistoryKeepsFrozenSourceWhenLiveSourceDisappears()",
+      "timestamp": 1796806061.089,
+      "id": "P44",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "历史来源存在：基础功训练，官方计划›基本功·第1阶段›中袋直线出杆与底袋直线出杆，来源行有箭头；7进球/1组/70%/38分钟和中袋直线球7/10卡完整，底部编辑可见。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/7DE9CD9C-AA49-410F-B6CC-71267534BEB8.png",
+      "sha256": "6ae02cd5db1f5460674fa9aef333a401273c9571549d408584811931b826bf11",
+      "bytes": 477772,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "history-source-deleted_0_69A3E602-1FF3-4426-98FF-7A06C0438B97.png",
+      "test": "V54ScheduleUITests/testHistoryKeepsFrozenSourceWhenLiveSourceDisappears()",
+      "timestamp": 1796806068.001,
+      "id": "P45",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "已删模板来源：我的模板›赛前热身模板一行整体灰化且无箭头；历史成绩7/10、70%、38分钟与编辑入口仍可见。图片只能证明外观，点击禁用由测试核。",
+      "pair_status": "before-only",
+      "after": null
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-attachments/FE4B87ED-DFDC-4093-92BE-B476F38B53E9.png",
+      "sha256": "522dcc233cc938f31d1a7b2c09a5e7e9b621488af2fd12153f10de51b43496e3",
+      "bytes": 658377,
+      "width_px": 1488,
+      "height_px": 2266,
+      "name": "v79-history-source_0_D10CE4BF-4263-48BA-A273-8692AE4B04B8.png",
+      "test": "V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback()",
+      "timestamp": 1796806081.463,
+      "id": "P46",
+      "visual_review": "opened_original_full_png",
+      "visual_observation": "V79历史来源前态：记录页上居中训练详情sheet，动作库›半台直线球来源行有箭头；8/10、80%、8分钟与底部编辑完整可见。图像未进入回放，不能证明后续目的地。",
+      "pair_status": "before-only",
+      "after": null
+    }
+  ],
+  "supplemental": [
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-review/help-3s-landscape.png",
+      "sha256": "d9af1eecd251cfaeb6957d7a4c9d229e3ad4774d0c16b8e6257c4637724f9d20",
+      "bytes": 602968,
+      "width_px": 2266,
+      "height_px": 1488,
+      "id": "S1",
+      "visual_review": "opened_full_png",
+      "kind": "parent_exported_movie_frame",
+      "visual_observation": "录屏3秒抽帧：真实训练首页，4条模板安排，12/16动作完成；未进入计划列表/目标页。"
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-review/help-8s-landscape.png",
+      "sha256": "882824cc26fa515887a6414aad7bd883544467ccd0635f9fef3e118fd348caed",
+      "bytes": 746646,
+      "width_px": 2266,
+      "height_px": 1488,
+      "id": "S2",
+      "visual_review": "opened_full_png",
+      "kind": "parent_exported_movie_frame",
+      "visual_observation": "录屏8秒抽帧：首页更多菜单，训练心得/补记训练/训练提醒/使用帮助可见；不是帮助内容页。"
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-review/playback-14s-landscape.png",
+      "sha256": "66431ce1200325e654f0727fbbc94d14f2c9b5bf41b42c88aff10fd34c295835",
+      "bytes": 55964,
+      "width_px": 2266,
+      "height_px": 1488,
+      "id": "S3",
+      "visual_review": "opened_full_png",
+      "kind": "parent_exported_movie_frame",
+      "visual_observation": "录屏14秒抽帧：动作详情正在加载，中央spinner，尚无场景。"
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-review/playback-16s.png",
+      "sha256": "3ce24bedf15deb2350a8f0dd88192958155309de7b0186be287011e3462b00a7",
+      "bytes": 265076,
+      "width_px": 1488,
+      "height_px": 2266,
+      "id": "S4",
+      "visual_review": "opened_full_png",
+      "kind": "parent_exported_movie_frame",
+      "visual_observation": "录屏16秒原方向抽帧：加入训练sheet已呈现，后层第1/5杆，场景区尚空；仅记录此帧。"
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-review/playback-25s-landscape.png",
+      "sha256": "72d20b7b37cffec2abc1b4d8cc1444509813eed71d1cca37e445e6e87e6e7d26",
+      "bytes": 617483,
+      "width_px": 2266,
+      "height_px": 1488,
+      "id": "S5",
+      "visual_review": "opened_full_png",
+      "kind": "parent_exported_movie_frame",
+      "visual_observation": "录屏25秒横向抽帧：加入训练sheet仍呈现，后层真实3D已出现、FPS静止、第1/5杆；未开始回放。"
+    },
+    {
+      "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/ipad17-before-r5-evidence/evidence/launch.png",
+      "sha256": "37ff0672c02f15d4489f951e3a88eadee5017db0036f38eaf89b08720a67daae",
+      "bytes": 1639321,
+      "width_px": 1488,
+      "height_px": 2266,
+      "id": "S6",
+      "visual_review": "opened_full_png",
+      "kind": "original_launch",
+      "visual_observation": "单独launch截图：竖屏首页处于品牌启动覆盖层，未作稳态页面通过证据。"
+    }
+  ],
+  "unresolved": [
+    {
+      "id": "PAD-B01",
+      "images": [
+        "P19"
+      ],
+      "fact": "blue selection/text, green rendered preview",
+      "status": "baseline observation; candidate/stable-ready evidence pending"
+    },
+    {
+      "id": "PAD-B02",
+      "images": [
+        "P23"
+      ],
+      "fact": "relaunch preview blank",
+      "status": "baseline observation; candidate/stable-ready evidence pending"
+    },
+    {
+      "id": "PAD-B03",
+      "images": [
+        "P38"
+      ],
+      "fact": "fixture0 2D held named screenshot contains no visible circular HUD",
+      "status": "incomplete held visual coverage; no onset-synchronized scene JSON"
+    },
+    {
+      "id": "PAD-B04",
+      "images": [
+        "P10",
+        "P12"
+      ],
+      "fact": "3D table objects visually intersect right controls/current viewport edges",
+      "status": "baseline composition; not evidence of blocked interaction"
+    },
+    {
+      "id": "PAD-F01",
+      "selector": "V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation",
+      "status": "failed before reaching plan list/goal; title exists as StaticText not Button"
+    },
+    {
+      "id": "PAD-F02",
+      "selector": "V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback",
+      "status": "tap followed by join-training sheet; 90 step AX values waiting; actual playback not validated"
+    },
+    {
+      "id": "PHONE-P36",
+      "status": "existing iPhone offset investigation remains independent; no resolution from this iPad baseline"
+    }
+  ]
+}

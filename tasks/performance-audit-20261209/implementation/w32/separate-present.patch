@@ -1,0 +1,94 @@
+--- Display32.swift
++++ Display32.swift
+@@ -110,7 +110,7 @@
+         vm.nudgeP01TableFreeAim(byDegrees:0.14)
+         guard let seed=vm.currentPlayerAim else {finish("no initial aim");return}
+         origin=seed
+-        DispatchQueue.main.asyncAfter(deadline:.now()+0.65){self.arm(vm,0)}
++        DispatchQueue.main.asyncAfter(deadline:.now()+0.65){self.arm(vm,1)}
+     }
+     @MainActor private func arm(_ vm:PositionPlayViewModel,_ n:Int) {
+         guard let v=view, let seed=origin, v.window != nil else {finish("window lost");return}
+@@ -259,7 +259,7 @@
+                 v.pointOfView=vm.scene.cameraNode
+                 v.isHidden=false
+                 v.isPlaying=true
+-                self.arm(vm,3)
++                DispatchQueue.main.asyncAfter(deadline:.now()+0.35){self.finish("complete")}
+             }
+         }
+     }
+@@ -295,7 +295,7 @@
+     private let lock=NSLock()
+     private let pending=DispatchGroup()
+     private var free=[0,1]
+-    private var encoding=false
++    private let displayQueue=DispatchQueue(label:"display32.present",qos:.userInteractive)
+     private let rec=Display32.shared
+     init?(layer:CAMetalLayer,dev:MTLDevice) {
+         self.layer=layer
+@@ -318,8 +318,7 @@
+     }
+     func reserve() -> Int? {
+         lock.lock();defer{lock.unlock()}
+-        guard !encoding,let i=free.popLast() else {return nil}
+-        encoding=true
++        guard let i=free.popLast() else {return nil}
+         pending.enter()
+         return i
+     }
+@@ -335,7 +334,6 @@
+                  "status":cmd.status.rawValue,"error":cmd.error?.localizedDescription ?? ""])
+     }
+     func submit(_ slot:Int,_ seq:Int,_ tick:Double,_ target:Double,_ read:Bool) {
+-        defer {lock.lock();encoding=false;lock.unlock()}
+         var handed=false
+         defer {
+             if !handed {
+@@ -361,14 +359,36 @@
+         renderer.render(atTime:target,viewport:CGRect(x:0,y:0,width:ms.width,height:ms.height),commandBuffer:draw,passDescriptor:pass)
+         let encoded=CACurrentMediaTime()
+         draw.addCompletedHandler{[self] cmd in gpu(cmd,seq,"gpuDraw")}
++        guard let copy=q.makeCommandBuffer() else {return}
+         draw.commit()
++        // Order draw N -> copy N -> draw N+1 on one GPU queue. Even a missing
++        // drawable must commit the enqueued command buffer and retire its slot.
++        copy.enqueue()
++        handed=true
++        displayQueue.async { [self] in
++            autoreleasepool {
++                present(copy,slot,seq,tick,target,read,start,encoded)
++            }
++        }
++    }
++    private func present(_ copy:MTLCommandBuffer,_ slot:Int,_ seq:Int,_ tick:Double,_ target:Double,
++                         _ read:Bool,_ start:Double,_ encoded:Double) {
++        let dest=outputs[slot]
++        var ready=false
++        defer {
++            if !ready {
++                rec.log(["k":"failed","seq":seq,"t":CACurrentMediaTime()])
++                copy.addCompletedHandler{[self] _ in release(slot)}
++                copy.commit()
++            }
++        }
+         let get=CACurrentMediaTime()
+         guard let d=layer.nextDrawable(), d.texture.width==dest.width,d.texture.height==dest.height,
+               d.texture.pixelFormat==dest.pixelFormat else {return}
+         let acquired=CACurrentMediaTime()
+         let j=rec.resourceID()
+         let c0=clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+-        guard let copy=q.makeCommandBuffer(),let blit=copy.makeBlitCommandEncoder() else {return}
++        guard let blit=copy.makeBlitCommandEncoder() else {return}
+         blit.copy(from:dest,to:d.texture)
+         if read {
+             let row=((dest.width*4+255)/256)*256
+@@ -401,7 +421,7 @@
+             release(slot)
+         }
+         copy.present(d)
+-        handed=true
++        ready=true
+         copy.commit()
+         let submitted=CACurrentMediaTime()
+         let cpu=Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)-c0)/1e6

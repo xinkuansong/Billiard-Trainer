@@ -1,0 +1,330 @@
+--- T1/LampMotion.swift
++++ native/LampMotion.swift
+@@ -320,22 +320,45 @@
+         }
+         loop36=obs
+         CFRunLoopAddObserver(CFRunLoopGetMain(),obs,.commonModes)
+-        let offset = CACurrentMediaTime()+0.08
+-        let base = DispatchTime.now()+0.08
+-        for i in 0...6 {
+-            let interval = Double(i)/60.0
+-            independentInput36.asyncAfter(deadline:base+interval) { [self] in
+-                let src = CACurrentMediaTime()
+-                DispatchQueue.main.async {
+-                    let entry = CACurrentMediaTime()
+-                    guard self.running,self.armNumber==n else { return }
+-                    self.log(["k":"arrival","n":n,"i":72*n+i,"t":entry,"due":offset+interval,"src":src])
+-                    self.step(vm,n,i)
+-                }
+-            }
+-        }
+-    }
+-
++        model41=vm
++        log(["k":"armed41","t":CACurrentMediaTime()])
++    }
++    @MainActor private weak var touch41:UITouch?
++    @MainActor private weak var model41:PositionPlayViewModel?
++    @MainActor private var counter41=0
++    @MainActor private var panIndex41=0
++    @MainActor func down41(_ touch:UITouch) {
++        touch41=touch
++        log(["k":"down41","t":CACurrentMediaTime(),"stamp":touch.timestamp])
++    }
++    @MainActor func pan41(_ g:UIPanGestureRecognizer) {
++        let now=CACurrentMediaTime()
++        panIndex41+=1
++        log(["k":"pan41","t":now,"pan":panIndex41,"state":g.state.rawValue,
++             "stamp":touch41?.timestamp ?? -1,"touches":g.numberOfTouches])
++    }
++    @MainActor func aim41(_ vm:PositionPlayViewModel,_ delta:Float) {
++        let now=CACurrentMediaTime()
++        guard vm === model41, let aim=vm.currentPlayerAim,let v=view else {
++            log(["k":"failed","t":now,"why":"invalid input host"])
++            return
++        }
++        log(["k":"input","t":now,"pan":panIndex41,"i":counter41,"delta":delta,
++             "fps":v.preferredFramesPerSecond,"playing":v.isPlaying,"enabled":vm.canNudgeP01TableAim,
++             "pose":bits32(vm.scene.cameraNode.simdTransform),"aim":[aim.x.bitPattern,aim.y.bitPattern,aim.z.bitPattern]])
++        counter41+=1
++    }
++    @MainActor func return41(_ g:UIPanGestureRecognizer) {
++        let now=CACurrentMediaTime()
++        log(["k":"return41","pan":panIndex41,"t":now,"state":g.state.rawValue])
++        guard [.ended,.failed,.cancelled].contains(g.state),let vm=model41 else {return}
++        log(["k":"release","t":now,"n":0])
++        if let obs=loop36 {CFRunLoopRemoveObserver(CFRunLoopGetMain(),obs,.commonModes);loop36=nil}
++        DispatchQueue.main.asyncAfter(deadline:.now()+1.15) {
++            self.state(vm,"after",0)
++            self.finish("complete")
++        }
++    }
+     static let shared = LampMotion()
+     private let legacy = ProcessInfo.processInfo.arguments.contains("-oldRig")
+     private let folder = FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("WakeTrace39")
+@@ -497,40 +520,6 @@
+         row["layerCount"]=(view?.layer as? CAMetalLayer)?.maximumDrawableCount ?? -1
+         log(row)
+     }
+-    @MainActor private func step(_ vm:PositionPlayViewModel,_ n:Int,_ i:Int) {
+-        guard ProcessInfo.processInfo.thermalState.rawValue < 2,UIApplication.shared.applicationState == .active else {finish("thermal or inactive");return}
+-        guard let c=coordinator,let v=view,c.scnView === v else {finish("lost coordinator");return}
+-        if i==6 {
+-            if let observer=loop36 { CFRunLoopRemoveObserver(CFRunLoopGetMain(),observer,.commonModes);loop36=nil }
+-            log(["k":"release","t":CACurrentMediaTime(),"n":n])
+-            vm.setAimTableDragging(false)
+-            DispatchQueue.main.asyncAfter(deadline:.now()+1.15) {
+-                self.state(vm,"after",n)
+-                self.setTrace(v,false)
+-                self.save("phase"+String(n))
+-                self.finish("complete")
+-            }
+-            return
+-        }
+-        let wake=CACurrentMediaTime()
+-        c.requestInteractiveFrames(wakeOnly:i>0)
+-        let woke=CACurrentMediaTime()
+-        if i==0 {vm.setAimTableDragging(true)}
+-        let id=72*n+i
+-        let delta:Float=i%36<18 ? 0.14 : -0.14
+-        let enabled=vm.canNudgeP01TableAim
+-
+-        let begin=CACurrentMediaTime()
+-        let c0=clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+-        vm.nudgeP01TableFreeAim(byDegrees:delta)
+-        let end=CACurrentMediaTime()
+-        let cpu=Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)-c0)/1e6
+-
+-        let aim=vm.currentPlayerAim ?? SCNVector3Zero
+-        log(["k":"input","n":n,"i":id,"wake":wake,"woke":woke,"fps":v.preferredFramesPerSecond,"playing":v.isPlaying,"delta":delta,"enabled":enabled,"start":begin,"end":end,"cpu":cpu,
+-            "pose":bits32(vm.scene.cameraNode.simdTransform),"aim":[aim.x.bitPattern,aim.y.bitPattern,aim.z.bitPattern]])
+-        log(["k":"post","n":n,"i":id,"t":CACurrentMediaTime()])
+-    }
+     @MainActor private func save(_ file:String) {
+         guardLock.lock();let events=buffer;guardLock.unlock()
+         write(file,["events":events])
+--- T1/probe.py
++++ native/probe.py
+@@ -59,3 +59,20 @@
+ # A successful free-aim update leaves its camera transaction in nudgeFreeAim's defer.
+ line39='        nudgeFreeAim(byDegrees: delta, tableAimCamera: rig)'
+ patch(vm,line39,line39+'\n        scene.closeupViewport?.requestFirstAim39(scene)')
++
++# Patch only the copy in the managed workspace. Keep the actual recognizer and coordinator.
++patch(view,'            panTouchOrigin = origin','''            panTouchOrigin = origin
++            if scnView.trace { LampMotion.shared.down41(touch) }''')
++p='        @objc func handlePan(_ gesture: UIPanGestureRecognizer) {'
++patch(view,p,p+'''
++            let trace41 = scnView?.trace == true
++            if trace41 { LampMotion.shared.pan41(gesture) }
++            defer { if trace41 { LampMotion.shared.return41(gesture) } }''')
++p='        scene.closeupViewport?.requestFirstAim39(scene)'
++patch(vm,p,p+'''
++        if scene.closeupViewport?.trace == true {LampMotion.shared.aim41(self,delta)}''')
++p='            displayLinkCallbackCount += 1'
++patch(view,p,p+'''
++            if scnView?.trace == true {
++                LampMotion.shared.log(["k":"tick41","t":CACurrentMediaTime(),"stamp":link.timestamp,"target":link.targetTimestamp])
++            }''')
+--- T1/run.py
++++ native/run.py
+@@ -63,21 +63,23 @@
+ vm="CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift"
+ rig="CuePhys/Core/Scene/CameraRig.swift"
+ close="CuePhys/Core/Geometry/AimCloseupCoords.swift"
++ui='CuePhysUITests/V52DailyClearanceUITests.swift'
++(src/ui).write_text((src/ui).read_text()+(base/'gesture.swift').read_text())
+ pristine={f:(src/f).read_text() for f in (view,vm,rig,scene,close)}
+ def probe():
+     for rel,s in pristine.items():(src/rel).write_text(s)
+     exec(compile((base/'probe.py').read_text(),'probe.py','exec'),globals())
+     (src/view).write_text((src/view).read_text()+(base/'LampMotion.swift').read_text())
+ 
+-for i in range(4):
++for i in range(2):
+     probe()
+     after=q.working_files(src,q.ROOTS)
+     changed={k:v for k,v in after.items() if before[k]!=v}
+-    assert set(changed)=={proj,plist,page,scene,view,ref,rig,vm,close} and after.keys()==before.keys()
++    assert set(changed)=={proj,plist,page,scene,view,ref,rig,vm,close,ui} and after.keys()==before.keys()
+     (ev/f'identity{i}.json').write_text(json.dumps(dict(base=q.digest(ev/'before.json'),changes=changed,inputs=len(before)),indent=2))
+-    for f in ['LampMotion.swift','run.py','args.json','probe.py','setup.py','Surface.swift','projection.swift']:
++    for f in ['LampMotion.swift','run.py','args.json','probe.py','gesture.swift','records.swift','gesture.py','setup.py','Surface.swift','projection.swift']:
+         shutil.copyfile(base/f,ev/f)
+-    cmd=['make','-f',str(Path('scripts/Makefile').resolve()),'_test','PROJECT_FLAG=-project '+str(src/'CuePhys.xcodeproj'),'SCHEME=CuePhys','BUILD_DIR='+str(work/'build'),'DERIVED_DATA='+str(work/'DerivedData'),'TEST_DESTINATION=generic/platform=iOS','TEST_CODE_COVERAGE=NO','TEST_ACTION=build','TEST_BUILD_SETTINGS=-jobs 7 ARCHS=arm64 CODE_SIGN_STYLE=Automatic','TEST_LOG='+str(ev/f'build{i}.log'),'TEST_JUNIT='+str(ev/f'build{i}.xml')]
++    cmd=['make','-f',str(Path('scripts/Makefile').resolve()),'_test','PROJECT_FLAG=-project '+str(src/'CuePhys.xcodeproj'),'SCHEME=CuePhys','BUILD_DIR='+str(work/'build'),'DERIVED_DATA='+str(work/'DerivedData'),'TEST_DESTINATION=platform=iOS,id='+uid,'ONLY_TESTING=CuePhysUITests/V52DailyClearanceUITests/testWave41Onset','TEST_CODE_COVERAGE=NO','TEST_ACTION=build-for-testing','TEST_BUILD_SETTINGS=-jobs 7 ARCHS=arm64 CODE_SIGN_STYLE=Automatic','TEST_LOG='+str(ev/f'build{i}.log'),'TEST_JUNIT='+str(ev/f'build{i}.xml')]
+     (ev/f'cmd{i}.json').write_text(json.dumps(cmd))
+     parse=subprocess.run(['xcrun','swiftc','-frontend','-parse','-D','DEBUG',*[str(src/k) for k in pristine]])
+     print('build',i,flush=True)
+@@ -85,12 +87,13 @@
+         code=parse.returncode or subprocess.run(cmd,cwd=src,stdout=log,stderr=subprocess.STDOUT).returncode
+     print('build result',code,flush=True)
+     if not code:
++        (ev/'buildcmd.json').write_text(json.dumps(cmd))
+         for _ in range(300):
+             if (base/'device.py').exists():break
+             time.sleep(1)
+         shutil.copyfile(base/'device.py',ev/'device.py')
+         raise SystemExit(subprocess.call([sys.executable,str(ev/'device.py'),uid,bid]))
+-    for _ in range(300):
++    for _ in range(180):
+         if (ev/'rebuild').exists():
+             (ev/'rebuild').unlink()
+             break
+--- T1/device.py
++++ native/device.py
+@@ -1,71 +1,93 @@
+-"""Install a fresh, independent diagnostic bundle. Never replace a preexisting app."""
++"""Drive one native gesture only after the UI test runner starts. Profile the diagnostic bundle only."""
++import json, os, sys, subprocess, time, plistlib, shutil
+ from pathlib import Path
+-import json,os,sys,time,subprocess,plistlib
+-
+ ev=Path(os.environ['QIUJI_TEST_EVIDENCE']).resolve()
+-app=Path(os.environ['QIUJI_TEST_WORK']).resolve()/'DerivedData/Build/Products/Debug-iphoneos/CuePhys.app'
++work=Path(os.environ['QIUJI_TEST_WORK']).resolve()
+ uid,bid=sys.argv[1:]
+ assert bid=='com.youbilliards.lampmotion1212'
+-for package in [app,*app.glob('PlugIns/*.appex')]:
+-    bundle=plistlib.loads((package/'Info.plist').read_bytes())['CFBundleIdentifier']
+-    assert (bundle==bid if package==app else bundle.startswith(bid+'.'))
+-    info=plistlib.loads(subprocess.check_output(['codesign','-d','--entitlements',':-',str(package)],stderr=subprocess.DEVNULL))
+-    assert info['application-identifier'].endswith('.'+bundle)
+-    assert not any(k in info for k in ['com.apple.security.application-groups','com.apple.developer.associated-domains'])
+-    assert all(g.endswith('.'+bundle) for g in info.get('keychain-access-groups',[]))
+-    raw=(package/'embedded.mobileprovision').read_bytes()
+-    profile=plistlib.loads(raw[raw.index(b'<?xml'):raw.index(b'</plist>')+8])
+-    assert uid in profile['ProvisionedDevices']
+-def run(name,cmd,must=True):
+-    print(name,flush=True)
+-    p=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
++runner=bid+'.uitests.xctrunner'
++prod=work/'DerivedData/Build/Products/Debug-iphoneos'
++def run(name,cmd,required=True):
++    p=subprocess.run(cmd,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+     (ev/name).write_text(p.stdout)
+-    if must:p.check_returncode()
+-    return p
+-def device(name,sub,args=(),timeout=20,must=True):
+-    return run(name,['xcrun','devicectl','device',*sub.split(),'--device',uid,'--timeout',str(timeout),*args],must)
+-domain=['--domain-type','appDataContainer','--domain-identifier',bid]
+-run('codesign.txt',['codesign','--verify','--deep',str(app)])
+-run('uuid.txt',['xcrun','dwarfdump','--uuid',str(app/'CuePhys')])
+-def original(name):
+-    pre=device(name,'info apps',['--search','com.youbilliards']).stdout
+-    assert bid not in pre and 'com.youbilliards.cuephys ' in pre
+-original('pre.txt')
+-details=device('connection.txt','info details').stdout
++    if required:p.check_returncode()
++    return p.stdout
++def device(name,cmd,t=20,must=True):
++    return run(name,['xcrun','devicectl','device',*cmd,'--device',uid,'--timeout',str(t)],must)
++def apps(name):return device(name,['info','apps','--search','com.youbilliards'])
++for target,ident in [('CuePhys',bid),('CuePhysUITests-Runner',runner)]:
++    app=prod/(target+'.app')
++    info=plistlib.loads((app/'Info.plist').read_bytes())
++    assert info['CFBundleIdentifier']==ident,info['CFBundleIdentifier']
++    run(target+'.signature',['codesign','--verify','--deep',str(app)])
++    run(target+'.uuid',['xcrun','dwarfdump','--uuid',str(app/info['CFBundleExecutable'])])
++    for package in [app,*app.glob('PlugIns/*.appex')]:
++        bundle=plistlib.loads((package/'Info.plist').read_bytes())['CFBundleIdentifier']
++        assert bundle==ident or bundle.startswith(ident+'.')
++        keys=plistlib.loads(subprocess.check_output(['codesign','-d','--entitlements',':-',str(package)],stderr=subprocess.DEVNULL))
++        assert keys['application-identifier'].endswith('.'+bundle)
++        assert not any(k in keys for k in ['com.apple.security.application-groups','com.apple.developer.associated-domains'])
++        assert all(k.endswith('.'+bundle) for k in keys.get('keychain-access-groups',[]))
++        raw=(package/'embedded.mobileprovision').read_bytes()
++        assert uid in plistlib.loads(raw[raw.index(b'<?xml'):raw.index(b'</plist>')+8])['ProvisionedDevices']
++details=device('connection.txt',['info','details'])
+ assert 'Transport Type: localNetwork' in details and 'Pairing State: paired' in details
+-def unlocked():
+-    for j in range(45):
+-        test=device(f'lock{time.time_ns()}.txt','info lockState',[],10,False)
+-        if test.returncode==0 and 'passcodeRequired: false' in test.stdout:return
+-        if j==0:print("Waiting for device unlock",flush=True)
+-        time.sleep(3)
+-    raise RuntimeError('locked')
+-unlocked()
++before=apps('before.txt')
++assert bid not in before and 'com.youbilliards.cuephys ' in before
++for n in range(45):
++    if 'passcodeRequired: false' in device(f'lock{n}.txt',['info','lockState'],10,False):break
++    if not n: print('Waiting for device unlock',flush=True)
++    time.sleep(3)
++else:raise RuntimeError('locked')
++cmd=[x for x in json.loads((ev/'buildcmd.json').read_text()) if not x.startswith(('TEST_ACTION=','TEST_LOG=','TEST_JUNIT='))]
++cmd+=['TEST_ACTION=test-without-building','TEST_LOG='+str(ev/'device.log'),'TEST_JUNIT='+str(ev/'device.xml'),'TEST_RESULT_BUNDLE='+str(ev/'device.xcresult')]
++(ev/'devicecmd.json').write_text(json.dumps(cmd))
+ args=json.loads((ev/'args.json').read_text())
+-device('install.txt','install app',[str(app)],180)
++trace=work/'first.trace'
++prof=['xcrun','xctrace','record','--device',uid,'--template','Metal System Trace','--instrument','Points of Interest','--time-limit','34s','--output',str(trace),'--launch','--',bid,*args]
++(ev/'trace-cmd.json').write_text(json.dumps(prof))
++print('Start selected test',flush=True)
++code=tr=None
+ try:
+-    import shutil
+-    unlocked()
+-    trace=Path(os.environ['QIUJI_TEST_WORK']).resolve()/'first.trace'
+-    cmd=['xcrun','xctrace','record','--device',uid,'--template','Metal System Trace','--instrument','Points of Interest','--time-limit','22s','--output',str(trace),'--launch','--',bid,*args]
+-    (ev/'trace-cmd.json').write_text(json.dumps(cmd))
+-    print("trace once",flush=True)
++    with (ev/'make-device.log').open('w') as log:
++        ui=subprocess.Popen(cmd,cwd=work/'source',stdout=log,stderr=subprocess.STDOUT)
++        try:
++            start=time.monotonic()
++            while ui.poll() is None and time.monotonic()-start<200:
++                path=ev/'device.log'
++                logtext=path.read_text(errors='replace') if path.exists() else ''
++                if 'W41 awaiting isolated app' in logtext or "testWave41Onset]' started." in logtext:
++                    assert bid in apps('installed.txt').split()
++                    print('Test started. Launch isolated app via Metal System Trace',flush=True)
++                    with (ev/'trace.log').open('w') as out:
++                        tr=subprocess.run(prof,stdout=out,stderr=subprocess.STDOUT,timeout=170).returncode
++                    print('trace exit',tr,flush=True)
++                    break
++                time.sleep(.5)
++        finally:
++            code=ui.wait(timeout=240)
++            print('test exit',code,flush=True)
++finally:
++    if trace.exists():shutil.move(str(trace),ev/trace.name)
++    installed=apps('tested.txt')
+     try:
+-        with (ev/'trace.log').open('w') as log:
+-            res=subprocess.run(cmd,stdout=log,stderr=subprocess.STDOUT,timeout=160)
+-        print('trace exit',res.returncode,flush=True)
+-        if trace.exists():shutil.move(str(trace),ev/trace.name)
++        if bid in installed.split():
++            device('pull.txt',['copy','from','--domain-type','appDataContainer','--domain-identifier',bid,
++                '--source','Documents/WakeTrace39','--destination',str(ev/'T1')],80,False)
+     finally:
+-        dest=ev/'T1'
+-        device('pull.txt','copy from',domain+['--source','Documents/WakeTrace39','--destination',str(dest)],70,False)
+-    res.check_returncode()
+-    started=json.loads((dest/'started.json').read_text())
+-    done=json.loads((dest/'done.json').read_text())
+-    print(started,done,flush=True)
+-    assert done['pid']==started['pid'] and not started['legacy'] and done['status']=='complete'
+-    data=json.loads((dest/'motion.json').read_text())['events']
+-    print('inputs, markers, drawables, receipts',*[sum(x['k']==k for x in data) for k in ['input','mark','get','on']],flush=True)
+-    assert sum(x['k']=='input' for x in data)==6
+-finally:
+-    device('remove.txt','uninstall app',[bid],40)
+-    original('after.txt')
++        for ident in [runner,bid]:
++            if ident in installed.split() and ident not in before.split():
++                device('remove-'+ident+'.txt',['uninstall','app',ident],45,False)
++        after=apps('after.txt')
++        assert bid not in after and 'com.youbilliards.cuephys ' in after
++    if (ev/'device.xcresult').exists():
++        clone=work/'inspect.xcresult'
++        subprocess.run(['cp','-cR',str(ev/'device.xcresult'),str(clone)],check=True)
++        for mode in ('summary','tests'):
++            run(mode+'.json',['xcrun','xcresulttool','get','test-results',mode,'--path',str(clone)],False)
++s=json.loads((ev/'summary.json').read_text())
++assert code==0 and s['passedTests']==1 and s['failedTests']==s['skippedTests']==0 and 'testWave41Onset' in (ev/'tests.json').read_text()
++e=json.loads((ev/'T1/motion.json').read_text())['events']
++print('counts', {k:sum(r['k']==k for r in e) for k in ['input','issued','will','on','pan41','failed']})
++assert tr==0 and json.loads((ev/'T1/done.json').read_text())['status']=='complete'
++assert any(r['k']=='input' for r in e) and not any(r['k']=='failed' for r in e)

@@ -1,0 +1,381 @@
+{
+ "59-baseline": {
+  "pid": 915,
+  "state": "97c85ed8f00b6f57c0502052d5c7641dbba1c6b261e951d67bbeefb7f08a3edf",
+  "display": "5904d1b8a4907994644e20dfdb7f861656b48d7dfcfe5b42229d3a6c31746ba3",
+  "pipeline": "bc15bc27c641173934380dba904fdcc5b2ae951701572a4a7db7d23b598b4d32",
+  "first": {
+   "idx": 1,
+   "old": true,
+   "model": [],
+   "position": [],
+   "shown": 68.3584,
+   "accepted": null,
+   "agreement": null,
+   "will": 2.90029,
+   "did": 3.72508,
+   "commit": 4.41515,
+   "gpuStart": 29.8999,
+   "gpuEnd": 52.95794
+  },
+  "second": {
+   "idx": 2,
+   "old": false,
+   "model": [
+    1
+   ],
+   "position": [
+    1
+   ],
+   "shown": 101.6892,
+   "accepted": 1,
+   "agreement": null,
+   "will": 20.37296,
+   "did": 22.07292,
+   "commit": 22.65594,
+   "gpuStart": 33.65006,
+   "gpuEnd": 64.33981
+  },
+  "firstShown": {
+   "idx": 2,
+   "old": false,
+   "model": [
+    1
+   ],
+   "position": [
+    1
+   ],
+   "shown": 101.6892,
+   "accepted": 1,
+   "agreement": null,
+   "will": 20.37296,
+   "did": 22.07292,
+   "commit": 22.65594,
+   "gpuStart": 33.65006,
+   "gpuEnd": 64.33981
+  },
+  "firstTwo": [
+   0.889517068862915,
+   0.2320479303598404
+  ],
+  "firstCallback": 7.236,
+  "sameBeforeAs59": true,
+  "samePrefixAs59": 51,
+  "accepted": 51,
+  "directions": 30,
+  "dual": 30,
+  "over25": [
+   [
+    1,
+    33.3308
+   ]
+  ],
+  "steadyLag": {
+   "n": 24,
+   "med": 65.9327,
+   "p95": 69.4961,
+   "max": 79.9013
+  },
+  "noApp": [
+   1,
+   2
+  ],
+  "conflicts": [],
+  "joined": 84,
+  "dualFirst": [
+   3,
+   1,
+   118.3546,
+   111.1186
+  ],
+  "lastShown": false,
+  "lastKept": true,
+  "solved": true,
+  "rest": true
+ },
+ "59-cached": {
+  "pid": 923,
+  "state": "bbfdf66a2375deaf97a001c45ada4762be8b0b490d7af375a1fdc93eaca3077c",
+  "display": "d9582abb3ca1279a6c2e33500a564848499575baf69ba38f56851745146a90cb",
+  "pipeline": "f32d087786f38dc3c2275fca268068e11aa49b096874c0c7767dc0f888f25639",
+  "first": {
+   "idx": 1,
+   "old": true,
+   "model": [],
+   "position": [],
+   "shown": 68.9214,
+   "accepted": null,
+   "agreement": null,
+   "will": 3.29375,
+   "did": 5.54829,
+   "commit": 6.16458,
+   "gpuStart": 24.7965,
+   "gpuEnd": 51.38742
+  },
+  "second": {
+   "idx": 2,
+   "old": false,
+   "model": [
+    1
+   ],
+   "position": [
+    1
+   ],
+   "shown": 85.5867,
+   "accepted": 1,
+   "agreement": null,
+   "will": 19.47704,
+   "did": 20.68558,
+   "commit": 21.04754,
+   "gpuStart": 28.56808,
+   "gpuEnd": 62.859
+  },
+  "firstShown": {
+   "idx": 2,
+   "old": false,
+   "model": [
+    1
+   ],
+   "position": [
+    1
+   ],
+   "shown": 85.5867,
+   "accepted": 1,
+   "agreement": null,
+   "will": 19.47704,
+   "did": 20.68558,
+   "commit": 21.04754,
+   "gpuStart": 28.56808,
+   "gpuEnd": 62.859
+  },
+  "firstTwo": [
+   0.9668663740158081,
+   0.19337327778339386
+  ],
+  "firstCallback": 8.64421,
+  "sameBeforeAs59": true,
+  "samePrefixAs59": 47,
+  "accepted": 47,
+  "directions": 30,
+  "dual": 30,
+  "over25": [],
+  "steadyLag": {
+   "n": 24,
+   "med": 49.5632,
+   "p95": 53.007,
+   "max": 58.4571
+  },
+  "noApp": [
+   1,
+   2
+  ],
+  "conflicts": [],
+  "joined": 83,
+  "dualFirst": [
+   3,
+   1,
+   102.2521,
+   93.6079
+  ],
+  "lastShown": true,
+  "lastKept": true,
+  "solved": true,
+  "rest": true
+ },
+ "60-baseline": {
+  "pid": 965,
+  "state": "5aa1a57046ca7034fb2eff4be7ff75765eefb875c0e2b329a986795685c1da97",
+  "display": "e0cd51354f0d6eef752958b47976edbf07317b42a320816764323cf37c913477",
+  "pipeline": "36ad69bd3201cf8bd74ea4e42f1e3459e632a524c365416ebff49db8e683205e",
+  "first": {
+   "idx": 1,
+   "old": false,
+   "model": [
+    1
+   ],
+   "position": [
+    1
+   ],
+   "shown": 152.2752,
+   "accepted": 1,
+   "agreement": null,
+   "will": 19.68787,
+   "did": 106.8785,
+   "commit": 107.03796,
+   "gpuStart": 112.017,
+   "gpuEnd": 135.05508
+  },
+  "second": {
+   "idx": 2,
+   "old": false,
+   "model": [
+    2
+   ],
+   "position": [
+    1
+   ],
+   "shown": 168.9405,
+   "accepted": null,
+   "agreement": null,
+   "will": 107.56879,
+   "did": 107.74358,
+   "commit": 107.88954,
+   "gpuStart": 113.50821,
+   "gpuEnd": 154.71146
+  },
+  "firstShown": {
+   "idx": 1,
+   "old": false,
+   "model": [
+    1
+   ],
+   "position": [
+    1
+   ],
+   "shown": 152.2752,
+   "accepted": 1,
+   "agreement": null,
+   "will": 19.68787,
+   "did": 106.8785,
+   "commit": 107.03796,
+   "gpuStart": 112.017,
+   "gpuEnd": 135.05508
+  },
+  "firstTwo": [
+   0.9668663740158081,
+   0.19337327778339386
+  ],
+  "firstCallback": 5.64433,
+  "sameBeforeAs59": true,
+  "samePrefixAs59": 0,
+  "accepted": 52,
+  "directions": 36,
+  "dual": 35,
+  "over25": [
+   [
+    71,
+    33.3307
+   ]
+  ],
+  "steadyLag": {
+   "n": 28,
+   "med": 49.6146,
+   "p95": 61.4597,
+   "max": 78.4089
+  },
+  "noApp": [
+   1,
+   2
+  ],
+  "conflicts": [],
+  "joined": 79,
+  "dualFirst": [
+   3,
+   4,
+   185.611,
+   69.9806
+  ],
+  "lastShown": true,
+  "lastKept": true,
+  "solved": true,
+  "rest": true
+ },
+ "60-cached": {
+  "pid": 956,
+  "state": "460ca3157c8b735b556c166cbec8506d83e0fb3dae7c5c66f267e914dc55c034",
+  "display": "362848398324ddb6fd6e540fab7819070e62b414c27aea7c29f5033170581732",
+  "pipeline": "0ce69f635ae452e25b57b5e3581193cadee60fd2c42a0405ff40cde7337a5d1b",
+  "first": {
+   "idx": 1,
+   "old": false,
+   "model": [
+    1
+   ],
+   "position": [
+    1
+   ],
+   "shown": 152.5153,
+   "accepted": 1,
+   "agreement": null,
+   "will": 20.00775,
+   "did": 102.98354,
+   "commit": 103.13781,
+   "gpuStart": 107.92352,
+   "gpuEnd": 144.32765
+  },
+  "second": {
+   "idx": 2,
+   "old": false,
+   "model": [
+    2
+   ],
+   "position": [
+    1
+   ],
+   "shown": 169.1806,
+   "accepted": null,
+   "agreement": null,
+   "will": 103.64917,
+   "did": 103.81396,
+   "commit": 103.91306,
+   "gpuStart": 111.39798,
+   "gpuEnd": 158.33298
+  },
+  "firstShown": {
+   "idx": 1,
+   "old": false,
+   "model": [
+    1
+   ],
+   "position": [
+    1
+   ],
+   "shown": 152.5153,
+   "accepted": 1,
+   "agreement": null,
+   "will": 20.00775,
+   "did": 102.98354,
+   "commit": 103.13781,
+   "gpuStart": 107.92352,
+   "gpuEnd": 144.32765
+  },
+  "firstTwo": [
+   0.9668663740158081,
+   0.19337327778339386
+  ],
+  "firstCallback": 6.92771,
+  "sameBeforeAs59": true,
+  "samePrefixAs59": 2,
+  "accepted": 47,
+  "directions": 27,
+  "dual": 26,
+  "over25": [
+   [
+    70,
+    33.3256
+   ]
+  ],
+  "steadyLag": {
+   "n": 21,
+   "med": 51.714,
+   "p95": 63.6614,
+   "max": 66.1058
+  },
+  "noApp": [
+   1,
+   2
+  ],
+  "conflicts": [],
+  "joined": 79,
+  "dualFirst": [
+   3,
+   4,
+   185.846,
+   69.9367
+  ],
+  "lastShown": false,
+  "lastKept": true,
+  "solved": true,
+  "rest": true
+ }
+}

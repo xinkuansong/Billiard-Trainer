@@ -1,0 +1,49 @@
+{
+  "run": "c201f46181ab41ae872831bd86feaa61",
+  "sha": "9d7bb34b0696fb952b2ccfe279ae2334b646916b3eabf67820f9afb77004064d",
+  "inputs": 78,
+  "releaseTime": 77490.85035800001,
+  "finalSolveReceiptMs": 14.850333333015442,
+  "all": {
+    "frames": 111,
+    "poseCount": 77,
+    "positiveReceiptCount": 109,
+    "gpuSpanSumMs": 1534.2930832557613,
+    "firstIssuedMs": -1393.553374990006,
+    "lastIssuedMs": 499.5172500057379
+  },
+  "beforeRelease": {
+    "frames": 80,
+    "poseCount": 77,
+    "positiveReceiptCount": 78,
+    "gpuSpanSumMs": 1092.9167082795175,
+    "firstIssuedMs": -1393.553374990006,
+    "lastIssuedMs": -17.945749990758486
+  },
+  "afterRelease": {
+    "frames": 31,
+    "poseCount": 2,
+    "positiveReceiptCount": 31,
+    "gpuSpanSumMs": 441.3763749762438,
+    "firstIssuedMs": 0.3700833331095055,
+    "lastIssuedMs": 499.5172500057379
+  },
+  "afterSolveReceipt": {
+    "frames": 30,
+    "poseCount": 1,
+    "positiveReceiptCount": 30,
+    "gpuSpanSumMs": 428.02774997835513,
+    "firstIssuedMs": 26.031458342913538,
+    "lastIssuedMs": 499.5172500057379
+  },
+  "afterFirstPostSolveFrame": {
+    "frames": 29,
+    "poseCount": 1,
+    "positiveReceiptCount": 29,
+    "gpuSpanSumMs": 415.64974997891113,
+    "firstIssuedMs": 32.7639583410928,
+    "lastIssuedMs": 499.5172500057379
+  },
+  "lastInputExact": false,
+  "tailPoseMatchesSettled": 0
+}

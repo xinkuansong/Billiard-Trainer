@@ -1,0 +1,52 @@
+        guard let c=bridges71.allObjects.first(where:{$0.scnView === v && $0.scene === model.scene}),rig.playerView == .firstPerson,
+              !rig.observesCloth,!rig.overviewControlSelected,model.canNudgeP01TableAim,
+              !model.isBreakMode,model.usesContinuousTrajectoryPreview,model.aimMode == .free,
+              model.scene.tablePreferences?.enabled(.closeup) != true,permitted65(),safety71(),
+              let cam=model.scene.cameraNode, let lens=cam.camera,!lens.usesOrthographicProjection,
+              let cue=model.scene.cueBallNode else {save("invalid host");return}
+        meta["eye"]=vector(cam.presentation.worldPosition)
+        meta["forward"]=vector(cam.presentation.worldFront)
+        meta["cue"]=vector(cue.presentation.worldPosition)
+        meta["surfY"]=model.scene.surfaceY
+        meta["normal"]=(!model.isBreakMode)
+        meta["buttonStart"]=button71
+        meta["fullPreview"]=model.usesContinuousTrajectoryPreview
+        guard image71(v,"start") else {save("no start pixels");return}
+        await settle(model)
+        guard permitted65(),safety71(),!v.isPlaying,!model.isAimTableDragging,
+              !model.isComputing,!model.cameraTransitionBusy,
+              !model.shotControlsBusy,rig.playerView == .firstPerson,
+              surface69(model.scene,"ready69") else {save("unsettled");return}
+        sample65("preInput")
+        frames.watch65(probes)
+        active71=model
+        meta["begin"]=CACurrentMediaTime()
+        await burst(1,model,c)
+        await pause(40)
+        meta["lift"]=CACurrentMediaTime()
+        lifted71=true
+        c.end47(cancelled:invalid)
+        meta["released"]=CACurrentMediaTime()
+        await pause(280)
+        sample65("post280")
+        await settle(model)
+        sample65("rest")
+        active71=nil
+        frames.watch65([])
+        meta["final"]=probes.map {bits51($0.presentation)}
+        meta["solved"]=solved65
+        meta["next"]=settled55(model)
+        meta["buttonEnd"]=button71
+        meta["steps"]=changes
+        meta["events71"]=solves71
+        meta["invalid"]=invalid
+        meta["rest"]=(!v.isPlaying && !model.isAimTableDragging && !model.isComputing && !model.shotControlsBusy && !model.cameraTransitionBusy)
+        meta["results71"]=unpack71()
+        meta["lastPose"]=bits51(cam.presentation)
+        meta["readyPose"]=bits51(cam)
+        let ok = !invalid && permitted65() && safety71() && surface69(model.scene,"final69")
+        await pause(100)
+        storage63.write(folder,arm,frames.drain(),marks63)
+        while !storage63.empty() {await pause(50)}
+        guard ok && image71(v,"end") else {save("aborted");return}
+        save(storage63.error()==nil ? "done":"aborted")

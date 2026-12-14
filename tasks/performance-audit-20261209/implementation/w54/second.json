@@ -1,0 +1,53 @@
+{
+ "stills": {
+  "sha": "5fad2d04e24c2ff3d50a037b78281dc00238e26e98a8ad067a591e54db706665",
+  "root": 375,
+  "writer": 167973655,
+  "rootReady": 43.15079,
+  "rootRead": 68.34671,
+  "firstComposite": 66.58521,
+  "rootReadyBeforeCompositing": 23.43442,
+  "tableDone": 69.04071,
+  "tableRead": 74.45146,
+  "fragmentCount": 35,
+  "fragmentUnion": 5.26875,
+  "thirdOverlap": 3.69192,
+  "complete": 75.25696,
+  "remaining": 2.03596,
+  "swap": 77.29292
+ },
+ "feedback": {
+  "sha": "3cc68f2496cf8e0776c1d00c6855cfe49dc809479591cde28f5346292c12f61c",
+  "root": 375,
+  "writer": 184774850,
+  "rootReady": 38.28262,
+  "rootRead": 69.09333,
+  "firstComposite": 66.68742,
+  "rootReadyBeforeCompositing": 28.40479,
+  "tableDone": 70.13875,
+  "tableRead": 73.536,
+  "fragmentCount": 35,
+  "fragmentUnion": 5.34225,
+  "thirdOverlap": 2.75367,
+  "complete": 74.63733,
+  "remaining": 4.31863,
+  "swap": 78.95596
+ },
+ "core": {
+  "sha": "51349766f34fd52db231268966f322d68338bf6d625341fc3b3fd3c2099ebc41",
+  "root": 375,
+  "writer": 201574193,
+  "rootReady": 29.54429,
+  "rootRead": 71.92092,
+  "firstComposite": 66.81179,
+  "rootReadyBeforeCompositing": 37.2675,
+  "tableDone": 66.52263,
+  "tableRead": 76.917,
+  "fragmentCount": 35,
+  "fragmentUnion": 7.989,
+  "thirdOverlap": 7.989,
+  "complete": 77.88746,
+  "remaining": 0.1575,
+  "swap": 94.71025
+ }
+}

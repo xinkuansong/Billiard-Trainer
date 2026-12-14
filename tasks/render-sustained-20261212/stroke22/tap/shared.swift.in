@@ -1,0 +1,52 @@
+    let f=try Fixture("W30",crop:true)
+    try place(f,true)
+    let mat=f.scene.mats[0]
+    let tail=try variant("W30","tail")
+    let joined=try variant("W30","join")
+    let finish=try variant("W30","finish")
+    let td=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:.rgba16Float,width:1640,height:1088,mipmapped:false)
+    td.usage = .shaderRead; td.storageMode = .private
+    let sheet=try unwrap(device.makeTexture(descriptor:td),"sheet")
+    let original=mat.shaderModifiers ?? [:]
+    var rows=[[String:Any]]()
+    func program(_ useShared:Bool) {
+        var mods=original
+        mods[.surface]=useShared ? joined : source
+        mods[.fragment]=useShared ? finish : tail
+        mat.shaderModifiers=mods
+        if useShared {mat.setValue(SCNMaterialProperty(contents:sheet),forKey:"heldLight")}
+        SCNTransaction.flush()
+    }
+    func draw(_ name:String,_ role:Int) throws {
+        let start=CACurrentMediaTime()
+        SCNTransaction.begin();SCNTransaction.disableActions=true
+        f.scene.camera.wantsHDR=role != 1
+        f.target.strip=role==1 ? sheet : nil
+        if role>=0 {mat.setValue(NSValue(scnVector3:SCNVector3(CGFloat(role),0,0)),forKey:"holdMode")}
+        SCNTransaction.commit();SCNTransaction.flush()
+        let pre=CACurrentMediaTime()
+        try need(mat.shaderModifiers?[.surface]==(role<0 ? source:joined) && mat.shaderModifiers?[.fragment]==(role<0 ? tail:finish),"source drift")
+        frameLabel=name
+        let t=try f.target.frame()
+        let end=CACurrentMediaTime()
+        let bytes=try f.target.read()
+        try bytes.write(to:workDir.appendingPathComponent(name+".raw"))
+        var record=t.json
+        record["tag"]=name;record["role"]=role;record["sha"]=sha(bytes)
+        record["changeMS"]=(pre-start)*1000;record["wallMS"]=(end-start)*1000
+        record["hdr"]=f.scene.camera.wantsHDR
+        rows.append(record)
+        try write(["gpu":device.name,"sheet":sheet.allocatedSize,"target":f.target.bytes,"frames":rows,
+            "pose":sha(poses.withUnsafeBytes{Data($0)}),"slots":sha(payload(values,false))],"shared.json")
+    }
+    program(false)
+    try draw("original",-1)
+    program(true)
+    try draw("preheat",0)
+    try draw("normal",0)
+    try draw("build",1)
+    try draw("read",2)
+    try draw("mark",3)
+    try draw("cancel",0)
+    program(false)
+    try draw("restore",-1)

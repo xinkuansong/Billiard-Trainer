@@ -1,0 +1,161 @@
+{
+  "source_sha256": {
+    "output/render-sustained-20261212/metal-application-encoders-list.xml": "6dca6999a24c02d850b07bfecdc7aea3d10e58296539c9a3156f82a1a7d35f5f",
+    "output/ipad-performance-20261208/wired-diagnostic/motion-r2-metal-gpu-intervals.xml": "3c80dbe04925390ff60204a25a29dd9aaebb8b784ed8c106629b103bc2186431"
+  },
+  "filter": "CuePhys (721), Active, depth 0",
+  "app_union_ms": 2415.1602,
+  "simultaneous_groups_ms": 787.6102,
+  "groups": {
+    "Blit Command 0/Compute": {
+      "rows": 15,
+      "distinct_keys": 15,
+      "over_60Hz": 0,
+      "union_ms": 3.7794,
+      "exclusive_ms": 1.32,
+      "overlap_ms": 2.4595,
+      "exclusive_pct": 0.05
+    },
+    "root-layer/Vertex": {
+      "rows": 25,
+      "distinct_keys": 25,
+      "over_60Hz": 0,
+      "union_ms": 1.8818,
+      "exclusive_ms": 0.6761,
+      "overlap_ms": 1.2056,
+      "exclusive_pct": 0.03
+    },
+    "root-layer/Fragment": {
+      "rows": 18,
+      "distinct_keys": 18,
+      "over_60Hz": 0,
+      "union_ms": 3.142,
+      "exclusive_ms": 2.4717,
+      "overlap_ms": 0.6703,
+      "exclusive_pct": 0.1
+    },
+    "Render Command 0/Vertex": {
+      "rows": 127,
+      "distinct_keys": 120,
+      "over_60Hz": 3,
+      "union_ms": 1024.8778,
+      "exclusive_ms": 418.9323,
+      "overlap_ms": 605.9455,
+      "exclusive_pct": 17.35
+    },
+    "Compute Command 1/Compute": {
+      "rows": 121,
+      "distinct_keys": 120,
+      "over_60Hz": 4,
+      "union_ms": 338.3035,
+      "exclusive_ms": 79.4928,
+      "overlap_ms": 258.8107,
+      "exclusive_pct": 3.29
+    },
+    "Render Command 0/Fragment": {
+      "rows": 73,
+      "distinct_keys": 73,
+      "over_60Hz": 0,
+      "union_ms": 10.2344,
+      "exclusive_ms": 8.3135,
+      "overlap_ms": 1.9209,
+      "exclusive_pct": 0.34
+    },
+    "Render Command 2/Vertex": {
+      "rows": 63,
+      "distinct_keys": 45,
+      "over_60Hz": 4,
+      "union_ms": 213.7871,
+      "exclusive_ms": 87.6765,
+      "overlap_ms": 126.1106,
+      "exclusive_pct": 3.63
+    },
+    "Render Command 2/Fragment": {
+      "rows": 82,
+      "distinct_keys": 73,
+      "over_60Hz": 66,
+      "union_ms": 1661.8305,
+      "exclusive_ms": 1000.1133,
+      "overlap_ms": 661.7172,
+      "exclusive_pct": 41.41
+    },
+    "Render Command 3/Vertex": {
+      "rows": 82,
+      "distinct_keys": 82,
+      "over_60Hz": 0,
+      "union_ms": 2.7345,
+      "exclusive_ms": 1.0291,
+      "overlap_ms": 1.7054,
+      "exclusive_pct": 0.04
+    },
+    "Render Command 3/Fragment": {
+      "rows": 58,
+      "distinct_keys": 58,
+      "over_60Hz": 0,
+      "union_ms": 31.9566,
+      "exclusive_ms": 26.9308,
+      "overlap_ms": 5.0258,
+      "exclusive_pct": 1.12
+    },
+    "unmatched/Vertex": {
+      "rows": 2,
+      "distinct_keys": 2,
+      "over_60Hz": 0,
+      "union_ms": 2.9063,
+      "exclusive_ms": 0.0,
+      "overlap_ms": 2.9063,
+      "exclusive_pct": 0.0
+    },
+    "unmatched/Fragment": {
+      "rows": 2,
+      "distinct_keys": 2,
+      "over_60Hz": 0,
+      "union_ms": 0.5968,
+      "exclusive_ms": 0.594,
+      "overlap_ms": 0.0027,
+      "exclusive_pct": 0.02
+    },
+    "unmatched/Compute": {
+      "rows": 1,
+      "distinct_keys": 1,
+      "over_60Hz": 0,
+      "union_ms": 0.0027,
+      "exclusive_ms": 0.0,
+      "overlap_ms": 0.0027,
+      "exclusive_pct": 0.0
+    }
+  },
+  "overlap_sets_ms": {
+    "Render Command 0/Vertex + Render Command 2/Fragment": 447.2278,
+    "Compute Command 1/Compute + Render Command 0/Vertex": 97.1609,
+    "Render Command 2/Fragment + Render Command 2/Vertex": 68.7456,
+    "Compute Command 1/Compute + Render Command 0/Vertex + Render Command 2/Fragment": 60.7832,
+    "Compute Command 1/Compute + Render Command 2/Fragment": 48.5258,
+    "Compute Command 1/Compute + Render Command 2/Fragment + Render Command 2/Vertex": 30.8005,
+    "Compute Command 1/Compute + Render Command 2/Vertex": 20.3343,
+    "Render Command 2/Vertex + Render Command 3/Fragment": 3.5566,
+    "Render Command 2/Fragment + unmatched/Vertex": 2.9063,
+    "Render Command 2/Fragment + Render Command 3/Vertex": 1.5108,
+    "Render Command 2/Fragment + root-layer/Vertex": 1.0984,
+    "Blit Command 0/Compute + Render Command 2/Vertex + Render Command 3/Fragment": 1.0853,
+    "Render Command 0/Fragment + Render Command 2/Vertex": 0.6602,
+    "Compute Command 1/Compute + Render Command 0/Fragment": 0.527,
+    "Blit Command 0/Compute + Render Command 0/Vertex": 0.5101,
+    "Render Command 2/Vertex + root-layer/Fragment": 0.387,
+    "Blit Command 0/Compute + Render Command 3/Fragment": 0.3839,
+    "Compute Command 1/Compute + Render Command 0/Fragment + Render Command 2/Vertex": 0.3533,
+    "Blit Command 0/Compute + Render Command 0/Fragment": 0.2923,
+    "Blit Command 0/Compute + Render Command 2/Vertex": 0.1878,
+    "Render Command 0/Vertex + root-layer/Fragment": 0.1421,
+    "Compute Command 1/Compute + Render Command 0/Vertex + root-layer/Fragment": 0.1215,
+    "Compute Command 1/Compute + Render Command 3/Vertex": 0.0802,
+    "Compute Command 1/Compute + Render Command 2/Fragment + Render Command 3/Vertex": 0.0653,
+    "Compute Command 1/Compute + Render Command 2/Fragment + root-layer/Vertex": 0.0535,
+    "Render Command 0/Fragment + Render Command 3/Vertex": 0.0487,
+    "Render Command 0/Fragment + root-layer/Vertex": 0.039,
+    "root-layer/Fragment + root-layer/Vertex": 0.0147,
+    "Compute Command 1/Compute + root-layer/Fragment": 0.005,
+    "unmatched/Compute + unmatched/Fragment": 0.0027,
+    "Compute Command 1/Compute + Render Command 0/Fragment + Render Command 3/Vertex": 0.0004
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "exactFallback": false,
+  "device": "existing raw output, GPU name not persisted",
+  "rawOutputs": {
+    "base.bin": "d86b936f3a8edc7e3c7f849d7fab6b02a5a647bba4bc7cddbe5e49d9a56e5a7e",
+    "field.bin": "c0cdc89a99575d0ab37b1d84f87c554627bf928dcac7fbab92981c5ed97460d0",
+    "points.bin": "3830ae4a4c1d3b617429b4c7624999668d0f3c3b281acfcef11de39afdaf6513"
+  },
+  "sourceSHA256": "8576121e91a43a17cc4268ff5af826eda4721fa38aa513507b88cc126e7b1b49",
+  "trialSHA256": "a5cfc5394ae05e8cc346812f1ff5daea9074070cd8383f70dc12bb210131a0cf",
+  "summary": {
+    "projected": {
+      "points": 122397,
+      "fast": 122397,
+      "possible": 8121,
+      "quality": 3186,
+      "differing": 112712,
+      "max": 3.5762786865234375e-07,
+      "p95": 1.1920928955078125e-07,
+      "halfRGBChanged": 48,
+      "halfRGBMax": 0.00048828125
+    },
+    "inclined": {
+      "points": 861,
+      "fast": 861,
+      "possible": 47,
+      "quality": 24,
+      "differing": 798,
+      "max": 1.7881393432617188e-07,
+      "p95": 1.1920928955078125e-07,
+      "halfRGBChanged": 0,
+      "halfRGBMax": 0.0
+    },
+    "horizon": {
+      "points": 861,
+      "fast": 0,
+      "possible": 47,
+      "quality": 24,
+      "differing": 464,
+      "max": 2.9802322387695312e-08,
+      "p95": 2.9802322387695312e-08,
+      "halfRGBChanged": 0,
+      "halfRGBMax": 0.0
+    },
+    "rail": {
+      "points": 861,
+      "fast": 0,
+      "possible": 47,
+      "quality": 9,
+      "differing": 585,
+      "max": 1.1920928955078125e-07,
+      "p95": 1.1920928955078125e-07,
+      "halfRGBChanged": 0,
+      "halfRGBMax": 0.0
+    },
+    "below": {
+      "points": 861,
+      "fast": 0,
+      "possible": 47,
+      "quality": 24,
+      "differing": 576,
+      "max": 1.1920928955078125e-07,
+      "p95": 1.1920928955078125e-07,
+      "halfRGBChanged": 0,
+      "halfRGBMax": 0.0
+    }
+  }
+}

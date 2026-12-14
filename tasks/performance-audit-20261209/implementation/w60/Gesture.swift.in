@@ -1,0 +1,26 @@
+// No UITouches are manufactured. Use recorded locations at the recognizer callback boundary.
+@MainActor private final class Positions60: UIPanGestureRecognizer {
+    var phase60: UIGestureRecognizer.State = .possible
+    var point60 = CGPoint.zero
+    let first60 = CGPoint(x:422.5, y:366)
+    override var state: UIGestureRecognizer.State {
+        get { phase60 }
+        set { phase60 = newValue }
+    }
+    override func location(in view: UIView?) -> CGPoint { point60 }
+    override func translation(in view: UIView?) -> CGPoint { CGPoint(x:point60.x-first60.x, y:point60.y-first60.y) }
+}
+extension AngleSceneView.Coordinator {
+    fileprivate func send60(_ event:Positions60,_ index:Int,_ x:Double) {
+        if index==1 {
+            scene.cancelPocketSelectionFeedback()
+            panTouchOrigin=event.first60
+            surfaceTouchOrigin=event.first60
+            surfacePanLastLocation=nil
+            surfaceAxisLock=SurfacePanAxisLock()
+        }
+        event.point60=CGPoint(x:x,y:366)
+        event.phase60=index==1 ? .began : index==0 ? .ended : .changed
+        handlePan(event)
+    }
+}

@@ -1,0 +1,30 @@
+    private static func receipt21(_ rows:[[String:Any]], _ start:Double, _ model:[UInt32],
+                                  _ eye:[UInt32], _ poses:[[UInt32]], _ size:CGSize) throws -> Int? {
+        let scoped=rows.filter{ ($0["start"] as? Double ?? 0) >= start }
+        let wills=scoped.filter{ $0["event"] as? String=="will" }
+        let shown=rows.filter{ $0["event"] as? String=="shown" }
+        var result:Int?
+        for (i,w) in wills.enumerated() {
+            guard let t=w["start"] as? Double, let thread=w["thread"] as? UInt32,
+                  w["m"] as? [UInt32]==model, w["p"] as? [UInt32]==eye,
+                  w["poses"] as? [[UInt32]]==poses else {throw NSError(domain:"unstable will",code:3)}
+            let next=i+1<wills.count ? (wills[i+1]["start"] as? Double ?? t):Double.infinity
+            let group=scoped.filter { row in
+                let x=row["start"] as? Double ?? 0
+                return x>=t && x<next
+            }
+            let gets=group.filter{$0["event"] as? String=="get"}
+            let dids=group.filter{$0["event"] as? String=="did"}
+            if (gets.isEmpty || dids.isEmpty) && i+1==wills.count { continue }
+            guard gets.count==1,dids.count==1,let g=gets.first,let d=dids.first,
+                  d["thread"] as? UInt32==thread,g["thread"] as? UInt32==thread,
+                  d["m"] as? [UInt32]==model,d["p"] as? [UInt32]==eye,
+                  g["width"] as? Int==Int(size.width),g["height"] as? Int==Int(size.height),
+                  let id=g["id"] as? Int,let end=d["end"] as? Double,let got=g["time"] as? Double
+            else {throw NSError(domain:"ambiguous frame",code:4)}
+            let matches=shown.filter{$0["id"] as? Int==id}
+            guard matches.count<=1 else {throw NSError(domain:"duplicate",code:5)}
+            if let time=matches.first?["time"] as? Double, time>max(got,end) { result=id }
+        }
+        return result
+    }

@@ -1,0 +1,120 @@
+Base CuePhys/Features/BankPractice/BankPracticeView.swift target CuePhys/Features/KBallPractice/KBallPracticeView.swift ; common normalized blocks elided.
+1: import SwiftUI
+2: import SwiftData
+3–15: normalized same as Bank 4–16
+16:     @State private var pocketOrientation: PocketDisplay.Orientation = .landscape
+17–69: normalized same as Bank 17–69
+70:                     .accessibilityLabel("K球练习测试状态").accessibilityValue(vm.diagnostic)
+71–80: normalized same as Bank 71–80
+81:         (vm.record?.current?.requirementText ?? "") + " · ①进\(PocketDisplay.name(index: vm.selectedPocketIndex, orientation: pocketOrientation)) · 母球K到②"
+82–99: normalized same as Bank 82–99
+100:         if resultNotices.message != nil, !hidesPendingScore, vm.record?.latestShot != nil {
+101–111: normalized same as Bank 101–111
+112:             assessmentMode: true, allowsAssessmentSpinEditing: true,
+113–128: normalized same as Bank 113–128
+129:             layoutEditingBlocked: vm.isBusy,
+130:             onSpinChange: { vm.setSpin($0, $1) }, paletteKeys: vm.record?.current.map { ["_\($0.ballNumber)", "_\($0.secondBallNumber)"] } ?? [], maximumPaletteCount: 2, paletteRoles: vm.paletteRoles, showsPaletteRoleNumbers: true,
+131:             headerTrailing: vm.record?.configuration.showsRailColors == true
+132:                 ? { diameter in AnyView(PracticeRailSequence(segments: vm.record?.current?.railHintSegments ?? [], cueDiameter: diameter, identifier: "kBall.railSequence", lastRailOptional: true)) } : nil)
+133:     }
+134:     private var tablePage: some View {
+135:         BTTeachingTablePage(vm: vm, titleLabel: vm.title, identifier: "kBall", preferencePage: vm.preferencePage,
+136:             onTrainingViewChange: { vm.switchTrainingView(to: $0) }, velocity: Binding(get: { Double(vm.instrumentInput.velocity) }, set: { vm.velocity = $0 }),
+137:             planning: controls, information: information, usesStandardTitle: true, fitsLongTitle: true, showsPalette: true,
+138:             onPocketOrientationChange: { pocketOrientation = $0 },
+139:             pairedLeftContent: { layout in
+140:                 AnyView(VStack(spacing: layout.groupSpacing) {
+141:                     // Use the full vacant direction lane without shifting the action slots.
+142:                     VStack(spacing: layout.groupSpacing) {
+143:                         Color.clear.frame(height: layout.topDiameter + 14)
+144:                         BTTeachingAimRulerSpace(layout: layout)
+145:                     }.overlay(alignment: .top) {
+146:                         GeometryReader { geometry in
+147:                             ScrollView(.vertical) {
+148:                                 sidebarInformation
+149:                                     .frame(minHeight: geometry.size.height, alignment: .top)
+150:                             }.scrollBounceBehavior(.basedOnSize)
+151:                         }.padding(.bottom, Spacing.sm)
+152:                         .frame(width: layout.columnWidth)
+153:                     }
+154–166: normalized same as Bank 159–171
+167:                                 enabled: vm.canAdjust && !vm.cameraTransitionBusy,
+168:                                 size: layout.auxiliarySize, identifier: "kBall.geometry",
+169:                                 prepare: { vm.prepareGeometryReference() })
+170–184: normalized same as Bank 174–188
+185:     private var sidebarInformation: some View {
+186:         KBallSidebarLayout {
+187:             sidebarMetric("题目", value: (vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
+188:                 ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15",
+189:                 identifier: "kBall.questionInfo", compact: false)
+190:             sidebarMetric("成功率", value: hidesPendingScore ? "—" : vm.record?.successRate ?? "—",
+191:                           identifier: "kBall.successRate", compact: false)
+192:             VStack(spacing: Spacing.xs) {
+193:                 if let question = vm.record?.current {
+194:                     Text(question.requirementText)
+195:                         .font(.btCaption2).lineLimit(1).minimumScaleFactor(0.85)
+196:                         .accessibilityIdentifier("kBall.requirement")
+197:                 }
+198:                 Text(vm.cutAngleDegrees.map { "切角 \(Int($0.rounded()))°" } ?? "切角 —").font(.btCaption2)
+199:                 ThicknessOverlapIcon(cutAngle: vm.cutAngleDegrees ?? 0).accessibilityHidden(true)
+200:             }.foregroundStyle(HUDStyle.valueMeasured)
+201:             VStack(spacing: Spacing.xs) {
+202:                 if vm.shouldShowReference {
+203:                     routeLegend("参考", color: Color(SeparationRouteStyle.reference), dash: SeparationRouteStyle.legendDash)
+204:                         .accessibilityIdentifier("kBall.referenceLegend")
+205:                         .accessibilityValue("中杆中力，无高低杆、无左右塞，杆速2.0")
+206:                 }
+207:                 if vm.record?.latestShot != nil {
+208:                     routeLegend("实际", color: Color(vm.actualRoutePresentation.color(SeparationRouteStyle.actual)), dash: SeparationRouteStyle.legendDash)
+209:                 }
+210:             }
+211:             sidebarMetric(vm.record?.latestShot != nil && vm.record?.showingResult == false ? "上杆结果" : "本杆结果",
+212:                           value: hidesPendingScore || vm.record?.latestShot == nil ? "—" : (vm.record?.latestShot?.failure == nil ? "成功" : "未成功"),
+213:                           identifier: "kBall.resultValue", compact: false)
+214:         }
+215:     }
+216:     private var hidesPendingScore: Bool { !vm.isReplaying && vm.phase == .playing }
+217: 
+218:     private func sidebarMetric(_ title: String, value: String, identifier: String, compact: Bool) -> some View {
+219:         VStack(spacing: compact ? 0 : 2) {
+220:             Text(title).font(.btCaption2).foregroundStyle(HUDStyle.labelColor)
+221:             Text(value).font(.btCaption.weight(.semibold)).monospacedDigit().foregroundStyle(.white).lineLimit(1)
+222:         }
+223:         .accessibilityElement(children: .combine)
+224:         .accessibilityIdentifier(identifier)
+225:     }
+226: 
+227:     private func routeLegend(_ label: String, color: Color, dash: [CGFloat]) -> some View {
+228:         HStack(spacing: Spacing.xs) {
+229:             Path { path in path.move(to: .init(x: 0, y: 1)); path.addLine(to: .init(x: 14, y: 1)) }
+230:                 .stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: dash))
+231:                 .frame(width: 14, height: 2).accessibilityHidden(true)
+232:             Text(label).font(.btCaption2).foregroundStyle(.white)
+233:         }.accessibilityElement(children: .combine)
+234:     }
+235: }
+236: 
+237: /// Measures uncompressed groups first, then spends spare lane height between them.
+238: /// A short window scrolls the information without moving or obscuring the action slots.
+239: private struct KBallSidebarLayout: Layout {
+240:     private func sizes(_ subviews: Subviews, width: CGFloat?) -> [CGSize] {
+241:         subviews.map { $0.sizeThatFits(.init(width: width, height: nil)) }
+242:     }
+243:     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+244:         let sizes = sizes(subviews, width: proposal.width)
+245:         let minimum = sizes.reduce(CGFloat.zero) { $0 + $1.height } + CGFloat(max(0, sizes.count-1))*2
+246:         return .init(width: proposal.width ?? sizes.map(\.width).max() ?? 0,
+247:                      height: max(minimum, proposal.height ?? minimum))
+248:     }
+249:     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+250:         let sizes = sizes(subviews, width: bounds.width)
+251:         let extra = bounds.height-sizes.reduce(CGFloat.zero) { $0+$1.height }
+252:         let gap = min(Spacing.md, max(2, extra/CGFloat(max(1, sizes.count-1))))
+253:         var y = bounds.minY
+254:         for (index, view) in subviews.enumerated() {
+255:             view.place(at: .init(x: bounds.midX, y: y), anchor: .top,
+256:                        proposal: .init(width: bounds.width, height: sizes[index].height))
+257:             y += sizes[index].height+gap
+258:         }
+259:     }
+260: }

@@ -1,0 +1,2563 @@
+{
+ "src": "9e36d58cf3ccf29fd33880e97a7545044ce5780884536e12fabbffb17aa51a43",
+ "pid": 1008,
+ "groups": [
+  {
+   "passes": 3,
+   "long": false,
+   "n": 58,
+   "slip": 0,
+   "newWrite": 0,
+   "recentBody": 0,
+   "completedLate": 0,
+   "sampledLate": 0,
+   "lateAgainstGoal": 0,
+   "tableLate": 0,
+   "sampleAfterTable": {
+    "n": 58,
+    "med": 3.3049,
+    "p95": 6.3209,
+    "max": 10.3133
+   },
+   "targetAfterTable": {
+    "n": 58,
+    "med": 16.9333,
+    "p95": 20.3034,
+    "max": 25.0521
+   },
+   "margin": {
+    "n": 58,
+    "med": 12.4314,
+    "p95": 14.5319,
+    "max": 15.4412
+   },
+   "tableSampleMargin": {
+    "n": 58,
+    "med": 13.9501,
+    "p95": 14.8849,
+    "max": 15.7802
+   },
+   "deadline": {
+    "n": 58,
+    "med": 10.424,
+    "p95": 12.5264,
+    "max": 13.4331
+   }
+  },
+  {
+   "passes": 5,
+   "long": false,
+   "n": 4,
+   "slip": 0,
+   "newWrite": 2,
+   "recentBody": 0,
+   "completedLate": 0,
+   "sampledLate": 0,
+   "lateAgainstGoal": 0,
+   "tableLate": 0,
+   "sampleAfterTable": {
+    "n": 4,
+    "med": 5.3602,
+    "p95": 7.479,
+    "max": 7.479
+   },
+   "targetAfterTable": {
+    "n": 4,
+    "med": 17.3119,
+    "p95": 19.5503,
+    "max": 19.5503
+   },
+   "margin": {
+    "n": 4,
+    "med": 10.4841,
+    "p95": 10.6598,
+    "max": 10.6598
+   },
+   "tableSampleMargin": {
+    "n": 4,
+    "med": 11.9518,
+    "p95": 12.0713,
+    "max": 12.0713
+   },
+   "deadline": {
+    "n": 4,
+    "med": 8.4786,
+    "p95": 8.6529,
+    "max": 8.6529
+   }
+  }
+ ],
+ "body": [
+  7.10271
+ ],
+ "rows": [
+  {
+   "k": 16,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.7724,
+   "gap": 16.6681,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 349.92383,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 4.523249999999962,
+   "targetAfterTable": 20.30341999999996,
+   "margin": 15.441249999999968,
+   "tableSampleMargin": 15.780169999999998,
+   "deadline": 13.433119999999974,
+   "will": 315.95908,
+   "end": 345.42808,
+   "sampled": 349.95133,
+   "compComplete": 350.29025,
+   "targetRefresh": 365.7315,
+   "swap": 365.7315
+  },
+  {
+   "k": 17,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.2226,
+   "gap": 16.6647,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 367.31046,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 4.809630000000027,
+   "targetAfterTable": 19.70663000000002,
+   "margin": 14.398379999999975,
+   "tableSampleMargin": 14.896999999999991,
+   "deadline": 12.390879999999981,
+   "will": 333.17358,
+   "end": 362.68958,
+   "sampled": 367.49921,
+   "compComplete": 367.99783,
+   "targetRefresh": 382.39621,
+   "swap": 382.39621
+  },
+  {
+   "k": 18,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.4259,
+   "gap": 16.6634,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 384.28833,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 10.313289999999995,
+   "targetAfterTable": 25.052120000000002,
+   "margin": 14.409619999999961,
+   "tableSampleMargin": 14.738830000000007,
+   "deadline": 12.404329999999959,
+   "will": 349.63371,
+   "end": 374.00746,
+   "sampled": 384.32075,
+   "compComplete": 384.64996,
+   "targetRefresh": 399.05958,
+   "swap": 399.05958
+  },
+  {
+   "k": 19,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.7577,
+   "gap": 16.6653,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 400.92779,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 4.395989999999983,
+   "targetAfterTable": 19.161789999999996,
+   "margin": 14.509250000000009,
+   "tableSampleMargin": 14.765800000000013,
+   "deadline": 12.503960000000006,
+   "will": 365.96717,
+   "end": 396.56313,
+   "sampled": 400.95912,
+   "compComplete": 401.21567,
+   "targetRefresh": 415.72492,
+   "swap": 415.72492
+  },
+  {
+   "k": 20,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.2619,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 417.70875,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 4.549080000000004,
+   "targetAfterTable": 18.837080000000014,
+   "margin": 12.90161999999998,
+   "tableSampleMargin": 14.288000000000011,
+   "deadline": 10.896169999999984,
+   "will": 383.12846,
+   "end": 413.55325,
+   "sampled": 418.10233,
+   "compComplete": 419.48871,
+   "targetRefresh": 432.39033,
+   "swap": 432.39033
+  },
+  {
+   "k": 21,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.5983,
+   "gap": 16.6665,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 434.38958,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 4.3465400000000045,
+   "targetAfterTable": 18.63620000000003,
+   "margin": 12.939200000000028,
+   "tableSampleMargin": 14.289660000000026,
+   "deadline": 10.93258000000003,
+   "will": 399.45858,
+   "end": 430.42067,
+   "sampled": 434.76721,
+   "compComplete": 436.11767,
+   "targetRefresh": 449.05687,
+   "swap": 449.05687
+  },
+  {
+   "k": 22,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.1281,
+   "gap": 16.6642,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 451.07642,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 4.37570999999997,
+   "targetAfterTable": 18.63286999999997,
+   "margin": 12.673959999999965,
+   "tableSampleMargin": 14.257159999999999,
+   "deadline": 10.668499999999995,
+   "will": 416.59296,
+   "end": 447.08821,
+   "sampled": 451.46392,
+   "compComplete": 453.04712,
+   "targetRefresh": 465.72108,
+   "swap": 465.72108
+  },
+  {
+   "k": 23,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.4297,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 467.46862,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.7818699999999694,
+   "targetAfterTable": 18.666789999999992,
+   "margin": 14.605290000000025,
+   "tableSampleMargin": 14.884920000000022,
+   "deadline": 12.59987000000001,
+   "will": 432.95675,
+   "end": 463.71967,
+   "sampled": 467.50154,
+   "compComplete": 467.78117,
+   "targetRefresh": 482.38646,
+   "swap": 482.38646
+  },
+  {
+   "k": 24,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.1635,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 484.18983,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.54070999999999,
+   "targetAfterTable": 18.360079999999982,
+   "margin": 14.53186999999997,
+   "tableSampleMargin": 14.819369999999992,
+   "deadline": 12.526369999999986,
+   "will": 449.88833,
+   "end": 480.69175,
+   "sampled": 484.23246,
+   "compComplete": 484.51996,
+   "targetRefresh": 499.05183,
+   "swap": 499.05183
+  },
+  {
+   "k": 25,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.495,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 501.09567,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.816289999999981,
+   "targetAfterTable": 18.061210000000017,
+   "margin": 12.513040000000046,
+   "tableSampleMargin": 14.244920000000036,
+   "deadline": 10.507540000000063,
+   "will": 466.22225,
+   "end": 497.656,
+   "sampled": 501.47229,
+   "compComplete": 503.20417,
+   "targetRefresh": 515.71721,
+   "swap": 515.71721
+  },
+  {
+   "k": 26,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.3381,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 517.77483,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.7642999999999347,
+   "targetAfterTable": 17.934249999999906,
+   "margin": 12.542370000000005,
+   "tableSampleMargin": 14.169949999999972,
+   "deadline": 10.536870000000022,
+   "will": 483.0445,
+   "end": 514.44833,
+   "sampled": 518.21263,
+   "compComplete": 519.84021,
+   "targetRefresh": 532.38258,
+   "swap": 532.38258
+  },
+  {
+   "k": 27,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.4205,
+   "gap": 16.667,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 534.43163,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.60469999999998,
+   "targetAfterTable": 17.714740000000006,
+   "margin": 12.457369999999969,
+   "tableSampleMargin": 14.110040000000026,
+   "deadline": 10.450249999999983,
+   "will": 499.62917,
+   "end": 531.33488,
+   "sampled": 534.93958,
+   "compComplete": 536.59225,
+   "targetRefresh": 549.04962,
+   "swap": 549.04962
+  },
+  {
+   "k": 28,
+   "passes": 5,
+   "long": false,
+   "slip": 0,
+   "age": 49.1044,
+   "gap": 16.6652,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 552.9055,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    },
+    {
+     "surface": 376,
+     "size": [
+      704,
+      256
+     ],
+     "read": 552.9055,
+     "writer": 520787417,
+     "tag": "RBLayer.shared:Blit",
+     "written": 532.58671,
+     "gpuEnd": 532.99671,
+     "completed": 533.18946,
+     "completionBeforeRead": true
+    },
+    {
+     "surface": 378,
+     "size": [
+      320,
+      256
+     ],
+     "read": 552.9055,
+     "writer": 520787425,
+     "tag": "RBLayer.shared:root-layer",
+     "written": 534.09421,
+     "gpuEnd": 536.30654,
+     "completed": 536.55933,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": true,
+   "sampleAfterTable": 5.487210000000005,
+   "targetAfterTable": 17.504500000000007,
+   "margin": 10.659829999999943,
+   "tableSampleMargin": 12.017290000000003,
+   "deadline": 8.652909999999906,
+   "will": 516.61042,
+   "end": 548.21029,
+   "sampled": 553.6975,
+   "compComplete": 555.05496,
+   "targetRefresh": 565.71479,
+   "swap": 565.71479
+  },
+  {
+   "k": 29,
+   "passes": 5,
+   "long": false,
+   "slip": 0,
+   "age": 49.4552,
+   "gap": 16.6639,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 569.56517,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    },
+    {
+     "surface": 376,
+     "size": [
+      704,
+      256
+     ],
+     "read": 569.56517,
+     "writer": 520787417,
+     "tag": "RBLayer.shared:Blit",
+     "written": 532.58671,
+     "gpuEnd": 532.99671,
+     "completed": 533.18946,
+     "completionBeforeRead": true
+    },
+    {
+     "surface": 378,
+     "size": [
+      320,
+      256
+     ],
+     "read": 569.56517,
+     "writer": 520787425,
+     "tag": "RBLayer.shared:root-layer",
+     "written": 534.09421,
+     "gpuEnd": 536.30654,
+     "completed": 536.55933,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 5.233090000000061,
+   "targetAfterTable": 17.119339999999966,
+   "margin": 10.552709999999934,
+   "tableSampleMargin": 11.886249999999905,
+   "deadline": 8.547329999999988,
+   "will": 532.92346,
+   "end": 565.25937,
+   "sampled": 570.49246,
+   "compComplete": 571.826,
+   "targetRefresh": 582.37871,
+   "swap": 582.37871
+  },
+  {
+   "k": 30,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.3951,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 584.26367,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.162119999999959,
+   "targetAfterTable": 16.35820000000001,
+   "margin": 12.479659999999967,
+   "tableSampleMargin": 14.196080000000052,
+   "deadline": 10.474249999999984,
+   "will": 549.649,
+   "end": 582.68588,
+   "sampled": 584.848,
+   "compComplete": 586.56442,
+   "targetRefresh": 599.04408,
+   "swap": 599.04408
+  },
+  {
+   "k": 31,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 48.9559,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 601.25492,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.8082500000000437,
+   "targetAfterTable": 16.82400000000007,
+   "margin": 12.375290000000064,
+   "tableSampleMargin": 14.015750000000025,
+   "deadline": 10.369829999999979,
+   "will": 566.75363,
+   "end": 598.8855,
+   "sampled": 601.69375,
+   "compComplete": 603.33421,
+   "targetRefresh": 615.7095,
+   "swap": 615.7095
+  },
+  {
+   "k": 32,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.4379,
+   "gap": 16.6653,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 617.69412,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.3294599999999264,
+   "targetAfterTable": 16.978539999999953,
+   "margin": 14.40865999999994,
+   "tableSampleMargin": 14.649080000000026,
+   "deadline": 12.40319999999997,
+   "will": 582.93692,
+   "end": 615.39629,
+   "sampled": 617.72575,
+   "compComplete": 617.96617,
+   "targetRefresh": 632.37483,
+   "swap": 632.37483
+  },
+  {
+   "k": 33,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.0466,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 634.15837,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 1.951379999999972,
+   "targetAfterTable": 16.38874999999996,
+   "margin": 12.824790000000007,
+   "tableSampleMargin": 14.437369999999987,
+   "deadline": 10.819330000000036,
+   "will": 599.99362,
+   "end": 632.6515,
+   "sampled": 634.60288,
+   "compComplete": 636.21546,
+   "targetRefresh": 649.04025,
+   "swap": 649.04025
+  },
+  {
+   "k": 34,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.3822,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 651.27108,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.8652100000000473,
+   "targetAfterTable": 16.849050000000034,
+   "margin": 12.354170000000067,
+   "tableSampleMargin": 13.983839999999987,
+   "deadline": 10.348709999999983,
+   "will": 616.32346,
+   "end": 648.85658,
+   "sampled": 651.72179,
+   "compComplete": 653.35146,
+   "targetRefresh": 665.70563,
+   "swap": 665.70563
+  },
+  {
+   "k": 35,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.2974,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 668.40712,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.6365899999999556,
+   "targetAfterTable": 17.15145999999993,
+   "margin": 11.901960000000031,
+   "tableSampleMargin": 13.514869999999974,
+   "deadline": 9.89650000000006,
+   "will": 633.07358,
+   "end": 665.21954,
+   "sampled": 668.85613,
+   "compComplete": 670.46904,
+   "targetRefresh": 682.371,
+   "swap": 682.371
+  },
+  {
+   "k": 36,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.4123,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 684.65433,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.746250000000032,
+   "targetAfterTable": 16.68288000000007,
+   "margin": 12.305709999999976,
+   "tableSampleMargin": 13.936630000000036,
+   "deadline": 10.300039999999967,
+   "will": 649.62413,
+   "end": 682.35354,
+   "sampled": 685.09979,
+   "compComplete": 686.73071,
+   "targetRefresh": 699.03642,
+   "swap": 699.03642
+  },
+  {
+   "k": 37,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 48.7084,
+   "gap": 16.6653,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 701.65758,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.447999999999979,
+   "targetAfterTable": 17.051459999999906,
+   "margin": 11.989419999999996,
+   "tableSampleMargin": 13.603459999999927,
+   "deadline": 9.983960000000025,
+   "will": 666.99338,
+   "end": 698.65029,
+   "sampled": 702.09829,
+   "compComplete": 703.71233,
+   "targetRefresh": 715.70175,
+   "swap": 715.70175
+  },
+  {
+   "k": 38,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.3008,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 718.11496,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.9344200000000455,
+   "targetAfterTable": 16.74734000000001,
+   "margin": 12.223299999999995,
+   "tableSampleMargin": 13.812919999999963,
+   "deadline": 10.217800000000011,
+   "will": 683.06633,
+   "end": 715.61983,
+   "sampled": 718.55425,
+   "compComplete": 720.14387,
+   "targetRefresh": 732.36717,
+   "swap": 732.36717
+  },
+  {
+   "k": 39,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.1113,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 734.17213,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.5560799999999517,
+   "targetAfterTable": 16.718830000000025,
+   "margin": 12.736580000000004,
+   "tableSampleMargin": 14.162750000000074,
+   "deadline": 10.731040000000007,
+   "will": 699.92129,
+   "end": 732.31371,
+   "sampled": 734.86979,
+   "compComplete": 736.29596,
+   "targetRefresh": 749.03254,
+   "swap": 749.03254
+  },
+  {
+   "k": 40,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 48.4588,
+   "gap": 16.6658,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 751.71367,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 5.594339999999988,
+   "targetAfterTable": 19.123500000000035,
+   "margin": 11.95983000000001,
+   "tableSampleMargin": 13.529160000000047,
+   "deadline": 9.953959999999938,
+   "will": 717.2395,
+   "end": 746.57479,
+   "sampled": 752.16913,
+   "compComplete": 753.73846,
+   "targetRefresh": 765.69829,
+   "swap": 765.69829
+  },
+  {
+   "k": 41,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.8342,
+   "gap": 16.665,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 768.18,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.7184199999999237,
+   "targetAfterTable": 16.469079999999963,
+   "margin": 12.140160000000037,
+   "tableSampleMargin": 13.750660000000039,
+   "deadline": 10.134580000000028,
+   "will": 732.52913,
+   "end": 765.89425,
+   "sampled": 768.61267,
+   "compComplete": 770.22317,
+   "targetRefresh": 782.36333,
+   "swap": 782.36333
+  },
+  {
+   "k": 42,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.1029,
+   "gap": 16.6653,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 784.22742,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.6379200000000083,
+   "targetAfterTable": 16.40791999999999,
+   "margin": 12.49387999999999,
+   "tableSampleMargin": 13.769999999999982,
+   "deadline": 10.488339999999994,
+   "will": 749.92575,
+   "end": 782.62075,
+   "sampled": 785.25867,
+   "compComplete": 786.53479,
+   "targetRefresh": 799.02867,
+   "swap": 799.02867
+  },
+  {
+   "k": 43,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 48.392,
+   "gap": 16.6655,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 801.73463,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 5.389330000000086,
+   "targetAfterTable": 18.876750000000015,
+   "margin": 11.841879999999946,
+   "tableSampleMargin": 13.48741999999993,
+   "deadline": 9.836209999999937,
+   "will": 767.30221,
+   "end": 796.81742,
+   "sampled": 802.20675,
+   "compComplete": 803.85229,
+   "targetRefresh": 815.69417,
+   "swap": 815.69417
+  },
+  {
+   "k": 44,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.7816,
+   "gap": 16.6653,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 817.85792,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.469699999999989,
+   "targetAfterTable": 16.492539999999963,
+   "margin": 12.495499999999993,
+   "tableSampleMargin": 14.022839999999974,
+   "deadline": 10.489959999999996,
+   "will": 782.57787,
+   "end": 815.86688,
+   "sampled": 818.33658,
+   "compComplete": 819.86392,
+   "targetRefresh": 832.35942,
+   "swap": 832.35942
+  },
+  {
+   "k": 45,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.1431,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 834.79379,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.163499999999999,
+   "targetAfterTable": 16.927830000000085,
+   "margin": 11.923830000000066,
+   "tableSampleMargin": 13.764330000000086,
+   "deadline": 9.91829000000007,
+   "will": 799.88167,
+   "end": 832.09696,
+   "sampled": 835.26046,
+   "compComplete": 837.10096,
+   "targetRefresh": 849.02479,
+   "swap": 849.02479
+  },
+  {
+   "k": 46,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.2556,
+   "gap": 16.6655,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 850.8075,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.649909999999977,
+   "targetAfterTable": 16.811789999999974,
+   "margin": 13.010580000000004,
+   "tableSampleMargin": 14.161879999999996,
+   "deadline": 11.004999999999995,
+   "will": 816.43467,
+   "end": 848.87846,
+   "sampled": 851.52837,
+   "compComplete": 852.67967,
+   "targetRefresh": 865.69025,
+   "swap": 865.69025
+  },
+  {
+   "k": 47,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 48.3975,
+   "gap": 16.6653,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 868.41729,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 5.830040000000054,
+   "targetAfterTable": 19.289660000000026,
+   "margin": 11.871620000000007,
+   "tableSampleMargin": 13.459619999999973,
+   "deadline": 9.86608000000001,
+   "will": 833.958,
+   "end": 863.06588,
+   "sampled": 868.89592,
+   "compComplete": 870.48392,
+   "targetRefresh": 882.35554,
+   "swap": 882.35554
+  },
+  {
+   "k": 48,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.8244,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 884.5335,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.4078399999999647,
+   "targetAfterTable": 16.4309199999999,
+   "margin": 12.583879999999908,
+   "tableSampleMargin": 14.023079999999936,
+   "deadline": 10.578339999999912,
+   "will": 849.19654,
+   "end": 882.59004,
+   "sampled": 884.99788,
+   "compComplete": 886.43708,
+   "targetRefresh": 899.02096,
+   "swap": 899.02096
+  },
+  {
+   "k": 49,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.0581,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 901.54933,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.2359199999999646,
+   "targetAfterTable": 16.908329999999978,
+   "margin": 12.127749999999992,
+   "tableSampleMargin": 13.672410000000013,
+   "deadline": 10.122209999999995,
+   "will": 866.62821,
+   "end": 898.778,
+   "sampled": 902.01392,
+   "compComplete": 903.55858,
+   "targetRefresh": 915.68633,
+   "swap": 915.68633
+  },
+  {
+   "k": 50,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.4927,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 917.8565,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.73766999999998,
+   "targetAfterTable": 16.6635,
+   "margin": 12.675040000000081,
+   "tableSampleMargin": 13.925830000000019,
+   "deadline": 10.669500000000085,
+   "will": 882.859,
+   "end": 915.68821,
+   "sampled": 918.42588,
+   "compComplete": 919.67667,
+   "targetRefresh": 932.35171,
+   "swap": 932.35171
+  },
+  {
+   "k": 51,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 48.5242,
+   "gap": 16.6661,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 934.95713,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 5.521290000000022,
+   "targetAfterTable": 19.10396000000003,
+   "margin": 9.972710000000006,
+   "tableSampleMargin": 13.582670000000007,
+   "deadline": 7.966419999999971,
+   "will": 900.49358,
+   "end": 929.91383,
+   "sampled": 935.43512,
+   "compComplete": 939.04508,
+   "targetRefresh": 949.01779,
+   "swap": 949.01779
+  },
+  {
+   "k": 52,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.847,
+   "gap": 16.6657,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 951.374,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.730130000000031,
+   "targetAfterTable": 16.58141999999998,
+   "margin": 12.378579999999943,
+   "tableSampleMargin": 13.851289999999949,
+   "deadline": 10.37194999999997,
+   "will": 915.83654,
+   "end": 949.10208,
+   "sampled": 951.83221,
+   "compComplete": 953.30492,
+   "targetRefresh": 965.6835,
+   "swap": 965.6835
+  },
+  {
+   "k": 53,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.1622,
+   "gap": 16.6667,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 968.45421,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.373870000000011,
+   "targetAfterTable": 16.798459999999977,
+   "margin": 11.782749999999965,
+   "tableSampleMargin": 13.424589999999966,
+   "deadline": 9.774830000000065,
+   "will": 933.188,
+   "end": 965.55175,
+   "sampled": 968.92562,
+   "compComplete": 970.56746,
+   "targetRefresh": 982.35021,
+   "swap": 982.35021
+  },
+  {
+   "k": 54,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.1729,
+   "gap": 16.663,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 983.99846,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 1.732499999999959,
+   "targetAfterTable": 16.171499999999924,
+   "margin": 12.605209999999943,
+   "tableSampleMargin": 14.438999999999965,
+   "deadline": 10.599709999999959,
+   "will": 949.84029,
+   "end": 982.84171,
+   "sampled": 984.57421,
+   "compComplete": 986.408,
+   "targetRefresh": 999.01321,
+   "swap": 999.01321
+  },
+  {
+   "k": 55,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 48.41,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1001.65479,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 4.832120000000032,
+   "targetAfterTable": 18.396330000000034,
+   "margin": 12.017749999999978,
+   "tableSampleMargin": 13.564210000000003,
+   "deadline": 10.012249999999995,
+   "will": 967.26858,
+   "end": 997.28225,
+   "sampled": 1002.11437,
+   "compComplete": 1003.66083,
+   "targetRefresh": 1015.67858,
+   "swap": 1015.67858
+  },
+  {
+   "k": 56,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.8137,
+   "gap": 16.6655,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1017.65029,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.006750000000011,
+   "targetAfterTable": 16.25536999999997,
+   "margin": 12.589369999999917,
+   "tableSampleMargin": 14.24861999999996,
+   "deadline": 10.583709999999883,
+   "will": 982.53033,
+   "end": 1016.08867,
+   "sampled": 1018.09542,
+   "compComplete": 1019.75467,
+   "targetRefresh": 1032.34404,
+   "swap": 1032.34404
+  },
+  {
+   "k": 57,
+   "passes": 5,
+   "long": false,
+   "slip": 0,
+   "age": 49.1185,
+   "gap": 16.6653,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1036.724,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    },
+    {
+     "surface": 376,
+     "size": [
+      704,
+      256
+     ],
+     "read": 1036.724,
+     "writer": 520787417,
+     "tag": "RBLayer.shared:Blit",
+     "written": 532.58671,
+     "gpuEnd": 532.99671,
+     "completed": 533.18946,
+     "completionBeforeRead": true
+    },
+    {
+     "surface": 378,
+     "size": [
+      320,
+      256
+     ],
+     "read": 1036.724,
+     "writer": 520787425,
+     "tag": "RBLayer.shared:root-layer",
+     "written": 534.09421,
+     "gpuEnd": 536.30654,
+     "completed": 536.55933,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": true,
+   "sampleAfterTable": 4.9122899999999845,
+   "targetAfterTable": 16.644630000000006,
+   "margin": 10.415500000000065,
+   "tableSampleMargin": 11.732340000000022,
+   "deadline": 8.409830000000056,
+   "will": 999.89088,
+   "end": 1032.36475,
+   "sampled": 1037.27704,
+   "compComplete": 1038.59388,
+   "targetRefresh": 1049.00938,
+   "swap": 1049.00938
+  },
+  {
+   "k": 58,
+   "passes": 5,
+   "long": false,
+   "slip": 0,
+   "age": 48.6246,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1053.08158,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    },
+    {
+     "surface": 376,
+     "size": [
+      704,
+      256
+     ],
+     "read": 1053.08158,
+     "writer": 520787417,
+     "tag": "RBLayer.shared:Blit",
+     "written": 532.58671,
+     "gpuEnd": 532.99671,
+     "completed": 533.18946,
+     "completionBeforeRead": true
+    },
+    {
+     "surface": 378,
+     "size": [
+      320,
+      256
+     ],
+     "read": 1053.08158,
+     "writer": 520787425,
+     "tag": "RBLayer.shared:root-layer",
+     "written": 534.09421,
+     "gpuEnd": 536.30654,
+     "completed": 536.55933,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 7.479039999999941,
+   "targetAfterTable": 19.55033000000003,
+   "margin": 9.198460000000068,
+   "tableSampleMargin": 12.07129000000009,
+   "deadline": 7.192790000000059,
+   "will": 1017.05017,
+   "end": 1046.12446,
+   "sampled": 1053.6035,
+   "compComplete": 1056.47633,
+   "targetRefresh": 1065.67479,
+   "swap": 1065.67479
+  },
+  {
+   "k": 59,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.8199,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1068.43296,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.387580000000071,
+   "targetAfterTable": 16.831210000000056,
+   "margin": 12.017709999999852,
+   "tableSampleMargin": 13.443629999999985,
+   "deadline": 10.012039999999843,
+   "will": 1032.52025,
+   "end": 1065.50896,
+   "sampled": 1068.89654,
+   "compComplete": 1070.32246,
+   "targetRefresh": 1082.34017,
+   "swap": 1082.34017
+  },
+  {
+   "k": 60,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 48.9616,
+   "gap": 16.6674,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1084.77771,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.1375900000000456,
+   "targetAfterTable": 16.894790000000057,
+   "margin": 12.405369999999948,
+   "tableSampleMargin": 13.757200000000012,
+   "deadline": 10.397660000000087,
+   "will": 1050.04596,
+   "end": 1082.11279,
+   "sampled": 1085.25038,
+   "compComplete": 1086.60221,
+   "targetRefresh": 1099.00758,
+   "swap": 1099.00758
+  },
+  {
+   "k": 61,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.1268,
+   "gap": 16.6633,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1101.08246,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.016460000000052,
+   "targetAfterTable": 16.9387999999999,
+   "margin": 12.85425999999984,
+   "tableSampleMargin": 13.92233999999985,
+   "deadline": 10.848589999999831,
+   "will": 1066.54404,
+   "end": 1098.73208,
+   "sampled": 1101.74854,
+   "compComplete": 1102.81662,
+   "targetRefresh": 1115.67088,
+   "swap": 1115.67088
+  },
+  {
+   "k": 62,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 48.4456,
+   "gap": 16.6683,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1118.34596,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 6.0635899999999765,
+   "targetAfterTable": 19.5613800000001,
+   "margin": 11.826090000000022,
+   "tableSampleMargin": 13.497790000000123,
+   "deadline": 9.817549999999983,
+   "will": 1083.89362,
+   "end": 1112.77783,
+   "sampled": 1118.84142,
+   "compComplete": 1120.51312,
+   "targetRefresh": 1132.33921,
+   "swap": 1132.33921
+  },
+  {
+   "k": 63,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.8215,
+   "gap": 16.6657,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1134.59996,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.7063399999999547,
+   "targetAfterTable": 16.60588000000007,
+   "margin": 12.205960000000005,
+   "tableSampleMargin": 13.899540000000115,
+   "deadline": 10.197079999999914,
+   "will": 1099.18346,
+   "end": 1132.39904,
+   "sampled": 1135.10538,
+   "compComplete": 1136.79896,
+   "targetRefresh": 1149.00492,
+   "swap": 1149.00492
+  },
+  {
+   "k": 64,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.1902,
+   "gap": 16.6621,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1150.72488,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 1.95670999999993,
+   "targetAfterTable": 16.25866999999994,
+   "margin": 12.730080000000044,
+   "tableSampleMargin": 14.301960000000008,
+   "deadline": 10.724500000000035,
+   "will": 1116.47688,
+   "end": 1149.40837,
+   "sampled": 1151.36508,
+   "compComplete": 1152.93696,
+   "targetRefresh": 1165.66704,
+   "swap": 1165.66704
+  },
+  {
+   "k": 65,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 47.9599,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1168.61092,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 5.32549999999992,
+   "targetAfterTable": 18.56641999999988,
+   "margin": 11.792629999999917,
+   "tableSampleMargin": 13.24091999999996,
+   "deadline": 9.786959999999908,
+   "will": 1134.37254,
+   "end": 1163.766,
+   "sampled": 1169.0915,
+   "compComplete": 1170.53979,
+   "targetRefresh": 1182.33242,
+   "swap": 1182.33242
+  },
+  {
+   "k": 66,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.7304,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1184.29921,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 1.8930900000000292,
+   "targetAfterTable": 16.082709999999906,
+   "margin": 12.851919999999836,
+   "tableSampleMargin": 14.189619999999877,
+   "deadline": 10.846209999999928,
+   "will": 1149.26742,
+   "end": 1182.91508,
+   "sampled": 1184.80817,
+   "compComplete": 1186.14587,
+   "targetRefresh": 1198.99779,
+   "swap": 1198.99779
+  },
+  {
+   "k": 67,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 48.4071,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1201.55267,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.229919999999993,
+   "targetAfterTable": 16.834589999999935,
+   "margin": 12.234960000000001,
+   "tableSampleMargin": 13.604669999999942,
+   "deadline": 10.229289999999992,
+   "will": 1167.25608,
+   "end": 1198.82858,
+   "sampled": 1202.0585,
+   "compComplete": 1203.42821,
+   "targetRefresh": 1215.66317,
+   "swap": 1215.66317
+  },
+  {
+   "k": 68,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.1934,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1218.82783,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 4.507830000000013,
+   "targetAfterTable": 17.504830000000084,
+   "margin": 11.438120000000026,
+   "tableSampleMargin": 12.997000000000071,
+   "deadline": 9.432369999999992,
+   "will": 1183.13517,
+   "end": 1214.82371,
+   "sampled": 1219.33154,
+   "compComplete": 1220.89042,
+   "targetRefresh": 1232.32854,
+   "swap": 1232.32854
+  },
+  {
+   "k": 69,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 48.7293,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1234.30579,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.7326700000000983,
+   "targetAfterTable": 16.69616999999994,
+   "margin": 12.688130000000001,
+   "tableSampleMargin": 13.96349999999984,
+   "deadline": 10.68246000000022,
+   "will": 1200.26458,
+   "end": 1232.29775,
+   "sampled": 1235.03042,
+   "compComplete": 1236.30579,
+   "targetRefresh": 1248.99392,
+   "swap": 1248.99392
+  },
+  {
+   "k": 70,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 48.2468,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1251.8355,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 6.320879999999988,
+   "targetAfterTable": 19.641250000000127,
+   "margin": 11.73515999999995,
+   "tableSampleMargin": 13.320370000000139,
+   "deadline": 9.729489999999942,
+   "will": 1217.41254,
+   "end": 1246.01804,
+   "sampled": 1252.33892,
+   "compComplete": 1253.92413,
+   "targetRefresh": 1265.65929,
+   "swap": 1265.65929
+  },
+  {
+   "k": 71,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.7725,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1267.33317,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.5051699999999073,
+   "targetAfterTable": 16.61837999999989,
+   "margin": 12.701379999999972,
+   "tableSampleMargin": 14.113209999999981,
+   "deadline": 10.695670000000064,
+   "will": 1232.55212,
+   "end": 1265.70629,
+   "sampled": 1268.21146,
+   "compComplete": 1269.62329,
+   "targetRefresh": 1282.32467,
+   "swap": 1282.32467
+  },
+  {
+   "k": 72,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 48.4203,
+   "gap": 16.6657,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1285.50325,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 6.210410000000138,
+   "targetAfterTable": 19.19721000000004,
+   "margin": 11.410840000000007,
+   "tableSampleMargin": 12.986799999999903,
+   "deadline": 9.40475000000015,
+   "will": 1250.57008,
+   "end": 1279.79317,
+   "sampled": 1286.00358,
+   "compComplete": 1287.57954,
+   "targetRefresh": 1298.99038,
+   "swap": 1298.99038
+  },
+  {
+   "k": 73,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.5357,
+   "gap": 16.6651,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1301.00704,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 1.7576300000000629,
+   "targetAfterTable": 15.988129999999956,
+   "margin": 12.381290000000035,
+   "tableSampleMargin": 14.230499999999893,
+   "deadline": 10.375620000000026,
+   "will": 1266.11979,
+   "end": 1299.66733,
+   "sampled": 1301.42496,
+   "compComplete": 1303.27417,
+   "targetRefresh": 1315.65546,
+   "swap": 1315.65546
+  },
+  {
+   "k": 74,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 48.3192,
+   "gap": 16.6683,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1318.10142,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 4.891499999999951,
+   "targetAfterTable": 18.416619999999966,
+   "margin": 11.931079999999838,
+   "tableSampleMargin": 13.525120000000015,
+   "deadline": 9.922460000000001,
+   "will": 1284.00463,
+   "end": 1313.90717,
+   "sampled": 1318.79867,
+   "compComplete": 1320.39271,
+   "targetRefresh": 1332.32379,
+   "swap": 1332.32379
+  },
+  {
+   "k": 75,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.5648,
+   "gap": 16.6624,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1334.93592,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 2.76520000000005,
+   "targetAfterTable": 15.834330000000136,
+   "margin": 12.296960000000126,
+   "tableSampleMargin": 13.069130000000087,
+   "deadline": 10.291290000000117,
+   "will": 1299.42142,
+   "end": 1333.15188,
+   "sampled": 1335.91708,
+   "compComplete": 1336.68925,
+   "targetRefresh": 1348.98621,
+   "swap": 1348.98621
+  },
+  {
+   "k": 76,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 47.9484,
+   "gap": 16.6654,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1351.07129,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 3.5988300000001345,
+   "targetAfterTable": 17.834370000000035,
+   "margin": 12.822750000000042,
+   "tableSampleMargin": 14.2355399999999,
+   "deadline": 10.817090000000007,
+   "will": 1317.70317,
+   "end": 1347.81721,
+   "sampled": 1351.41604,
+   "compComplete": 1352.82883,
+   "targetRefresh": 1365.65158,
+   "swap": 1365.65158
+  },
+  {
+   "k": 77,
+   "passes": 3,
+   "long": false,
+   "slip": 0,
+   "age": 49.4722,
+   "gap": 16.6671,
+   "layers": [
+    {
+     "surface": 375,
+     "size": [
+      2368,
+      1664
+     ],
+     "read": 1368.65704,
+     "writer": 520787265,
+     "tag": "RBLayer:root-layer",
+     "written": 35.68212,
+     "gpuEnd": 41.23104,
+     "completed": 41.50158,
+     "completionBeforeRead": true
+    }
+   ],
+   "bodyBeforeRead": [],
+   "recentBody": [],
+   "newWrite": false,
+   "sampleAfterTable": 8.180169999999862,
+   "targetAfterTable": 21.347420000000056,
+   "margin": 11.485460000000103,
+   "tableSampleMargin": 13.167250000000195,
+   "deadline": 9.478000000000065,
+   "will": 1332.84646,
+   "end": 1360.97125,
+   "sampled": 1369.15142,
+   "compComplete": 1370.83321,
+   "targetRefresh": 1382.31867,
+   "swap": 1382.31867
+  }
+ ]
+}

@@ -1,0 +1,349 @@
+{
+ "ledger": {
+  "A1": {
+   "sha": "a4743d9c705184453f631e1b7a5f1911e2c5f14a0af222c36dbf7a79b5cb6d29",
+   "unstableMsPastStop": [
+    324.8195033309512
+   ],
+   "terminalSlowRun": 5,
+   "terminalAllSame": true,
+   "terminalFromMs": 658.1271233309508,
+   "terminalThroughMs": 824.7808733309512,
+   "changedTailPairs": 24,
+   "changedTailSlow": 8,
+   "cameraPairs": 21,
+   "cameraSlow": 7,
+   "terminalStable": true,
+   "endState": {
+    "rule": "犯规：先碰到花色球。轮到花色，自由球",
+    "shot": 1,
+    "playing": false,
+    "moving": false,
+    "first": false,
+    "target": "_13",
+    "aim": {
+     "aim": [
+      3209254703,
+      0,
+      3206421380
+     ],
+     "drag": false,
+     "first": false,
+     "free": true,
+     "pose": [
+      1058937732,
+      2987793784,
+      3209254704,
+      0,
+      3198071996,
+      1063995228,
+      3195617629,
+      0,
+      1060703016,
+      1053411973,
+      1058099028,
+      0,
+      1068984448,
+      1071518039,
+      1070436130,
+      1065353216
+     ]
+    }
+   },
+   "initialTranslationDifferences": [],
+   "seconds": 6.764197416669049,
+   "firstPositiveAfterLaunchBallMs": 10.9645050036886
+  },
+  "B1": {
+   "sha": "a078ca63a5b14f7cafd1c3d03dfbfa5cc3092c77682cf98ff55ffa8f8d6c6573",
+   "unstableMsPastStop": [],
+   "terminalSlowRun": 6,
+   "terminalAllSame": true,
+   "terminalFromMs": 616.484245004006,
+   "terminalThroughMs": 816.4687950040052,
+   "changedTailPairs": 28,
+   "changedTailSlow": 2,
+   "cameraPairs": 24,
+   "cameraSlow": 2,
+   "terminalStable": true,
+   "endState": {
+    "rule": "犯规：先碰到花色球。轮到花色，自由球",
+    "shot": 1,
+    "playing": false,
+    "moving": false,
+    "first": false,
+    "target": "_13",
+    "aim": {
+     "aim": [
+      3209254703,
+      0,
+      3206421380
+     ],
+     "drag": false,
+     "first": false,
+     "free": true,
+     "pose": [
+      1058937732,
+      2987793784,
+      3209254704,
+      0,
+      3198071996,
+      1063995228,
+      3195617629,
+      0,
+      1060703016,
+      1053411973,
+      1058099028,
+      0,
+      1068984448,
+      1071518039,
+      1070436130,
+      1065353216
+     ]
+    }
+   },
+   "initialTranslationDifferences": [],
+   "seconds": 6.757389624995994,
+   "firstPositiveAfterLaunchBallMs": 4.134203338819816
+  },
+  "B2": {
+   "sha": "b5caa864ae0f84e9738c221d8fe535230e510a29fa6a24cf55c6bf8eb8db9903",
+   "unstableMsPastStop": [
+    499.6248716660648
+   ],
+   "terminalSlowRun": 6,
+   "terminalAllSame": true,
+   "terminalFromMs": 616.2880816660645,
+   "terminalThroughMs": 816.2669616660651,
+   "changedTailPairs": 28,
+   "changedTailSlow": 2,
+   "cameraPairs": 24,
+   "cameraSlow": 2,
+   "terminalStable": true,
+   "endState": {
+    "rule": "犯规：先碰到花色球。轮到花色，自由球",
+    "shot": 1,
+    "playing": false,
+    "moving": false,
+    "first": false,
+    "target": "_13",
+    "aim": {
+     "aim": [
+      3209254703,
+      0,
+      3206421380
+     ],
+     "drag": false,
+     "first": false,
+     "free": true,
+     "pose": [
+      1058937732,
+      2987793784,
+      3209254704,
+      0,
+      3198071996,
+      1063995228,
+      3195617629,
+      0,
+      1060703016,
+      1053411973,
+      1058099028,
+      0,
+      1068984448,
+      1071518039,
+      1070436130,
+      1065353216
+     ]
+    }
+   },
+   "initialTranslationDifferences": [],
+   "seconds": 6.745759708333935,
+   "firstPositiveAfterLaunchBallMs": 3.9472049996330725
+  },
+  "A2": {
+   "sha": "1d3d3814727365a2b7131efefd458811cde759d46964bfed0d16ff93cfe93b50",
+   "unstableMsPastStop": [],
+   "terminalSlowRun": 5,
+   "terminalAllSame": true,
+   "terminalFromMs": 680.1297883368325,
+   "terminalThroughMs": 846.7835383368329,
+   "changedTailPairs": 26,
+   "changedTailSlow": 7,
+   "cameraPairs": 23,
+   "cameraSlow": 7,
+   "terminalStable": true,
+   "endState": {
+    "rule": "犯规：先碰到花色球。轮到花色，自由球",
+    "shot": 1,
+    "playing": false,
+    "moving": false,
+    "first": false,
+    "target": "_13",
+    "aim": {
+     "aim": [
+      3209254703,
+      0,
+      3206421380
+     ],
+     "drag": false,
+     "first": false,
+     "free": true,
+     "pose": [
+      1058937732,
+      2987793784,
+      3209254704,
+      0,
+      3198071996,
+      1063995228,
+      3195617629,
+      0,
+      1060703016,
+      1053411973,
+      1058099028,
+      0,
+      1068984448,
+      1071518039,
+      1070436130,
+      1065353216
+     ]
+    }
+   },
+   "initialTranslationDifferences": [],
+   "seconds": 6.7888667916631675,
+   "firstPositiveAfterLaunchBallMs": 14.798461666441654
+  }
+ },
+ "controls": {
+  "A1B1": {
+   "durationDiffUs": -11.444091796875,
+   "endBoardDelta": {
+    "_10": [
+     0.0,
+     -7.450580596923828e-08
+    ],
+    "_12": [
+     1.7881393432617188e-07,
+     8.940696716308594e-08
+    ],
+    "_2": [
+     -6.258487701416016e-07,
+     -5.960464477539063e-08
+    ]
+   },
+   "endMax": 6.258487701416016e-07,
+   "initialBindingDifferences": [],
+   "nextAimAtStop": [
+    "pose"
+   ],
+   "endControlsEqual": true
+  },
+  "A2B2": {
+   "durationDiffUs": 11.920928955078125,
+   "endBoardDelta": {
+    "_10": [
+     0.0,
+     7.450580596923828e-08
+    ],
+    "_12": [
+     -1.7881393432617188e-07,
+     -8.940696716308594e-08
+    ],
+    "_2": [
+     6.258487701416016e-07,
+     5.960464477539063e-08
+    ]
+   },
+   "endMax": 6.258487701416016e-07,
+   "initialBindingDifferences": [],
+   "nextAimAtStop": [
+    "pose"
+   ],
+   "endControlsEqual": true
+  },
+  "A1A2": {
+   "durationDiffUs": -11.920928955078125,
+   "endBoardDelta": {
+    "_10": [
+     0.0,
+     -7.450580596923828e-08
+    ],
+    "_12": [
+     1.7881393432617188e-07,
+     8.940696716308594e-08
+    ],
+    "_2": [
+     -6.258487701416016e-07,
+     -5.960464477539063e-08
+    ]
+   },
+   "endMax": 6.258487701416016e-07,
+   "initialBindingDifferences": [],
+   "nextAimAtStop": [],
+   "endControlsEqual": true
+  },
+  "B1B2": {
+   "durationDiffUs": 11.444091796875,
+   "endBoardDelta": {
+    "_10": [
+     0.0,
+     7.450580596923828e-08
+    ],
+    "_12": [
+     -1.7881393432617188e-07,
+     -8.940696716308594e-08
+    ],
+    "_2": [
+     6.258487701416016e-07,
+     5.960464477539063e-08
+    ]
+   },
+   "endMax": 6.258487701416016e-07,
+   "initialBindingDifferences": [],
+   "nextAimAtStop": [
+    "pose"
+   ],
+   "endControlsEqual": true
+  }
+ },
+ "mean": {
+  "A": {
+   "shot": {
+    "fps": 48.03344296532521,
+    "within20Pct": 77.812,
+    "over20": 72
+   },
+   "steadyStroke": {
+    "fps": 42.428149818721906,
+    "within20Pct": 57.352999999999994,
+    "over20": 14.5
+   },
+   "steadyRoll": {
+    "fps": 50.34606917555212,
+    "within20Pct": 81.1495,
+    "over20": 52.5
+   },
+   "allSlow": 144
+  },
+  "B": {
+   "shot": {
+    "fps": 56.357201156912176,
+    "within20Pct": 95.52000000000001,
+    "over20": 17
+   },
+   "steadyStroke": {
+    "fps": 49.72757857527287,
+    "within20Pct": 79.7435,
+    "over20": 8
+   },
+   "steadyRoll": {
+    "fps": 58.965165755746256,
+    "within20Pct": 98.003,
+    "over20": 6.5
+   },
+   "allSlow": 34
+  }
+ },
+ "source": "0dd33c8e117f9d7cfbde14fa6227632ace9a712a66ce3ea431108a1a11cfadde",
+ "fpsPct": 17.329089229759752,
+ "slowCountReductionPct": 76.38888888888889
+}

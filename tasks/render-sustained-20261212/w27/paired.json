@@ -1,0 +1,64 @@
+{
+  "source": {
+    "output/local-test-runs/bf958646a27a4707838f98107f5c1760/evidence/W28/third-start.json": "3f4929f02f35e9f60c540fc8479444f441db4577b520bc85b2f1fc3c69f3c9d2",
+    "output/local-test-runs/bf958646a27a4707838f98107f5c1760/evidence/W28/third.json": "0ce48f8ee49641fffb594c146e5fa3169a5bf6c598a3b5a34e7f15062e2d4465",
+    "output/local-test-runs/bf958646a27a4707838f98107f5c1760/evidence/W28/first-start.json": "a0e70888cb232d294dd9e3219478eee3a197b8a58ec3bc8da1741dab3cbde2c6",
+    "output/local-test-runs/bf958646a27a4707838f98107f5c1760/evidence/W28/first.json": "c96a61be6f9eed5904c2c114061c2192629bc3a57ccfe216a9bd0c5cb6b53303"
+  },
+  "views": {
+    "third": {
+      "baselineMs": 23.480124999935015,
+      "candidateMs": 22.788447916639143,
+      "ABpct": 5.42782755244019,
+      "BApct": 3.7705035093552497,
+      "filter": false,
+      "sampledSpeed": 30,
+      "selected": 60,
+      "recordedDigests": [
+        "cfecd0354391e537c126a9821ed8a15b5e2f6fa37c765f196428068d76c3001c"
+      ],
+      "sameAB": true,
+      "pairs": [
+        13.201594713166532,
+        3.7705035093552497,
+        -1.432112748077241,
+        -0.6774842784586399,
+        5.42782755244019,
+        14.436845510842266
+      ],
+      "pairedMedianPct": 4.59916553089772,
+      "sameVersionMaxAbsPct": 7.667417255867881,
+      "faster": 4,
+      "controlReductionPct": 62.576219512074104,
+      "meetsImprovement": false
+    },
+    "first": {
+      "baselineMs": 21.895906250051667,
+      "candidateMs": 23.09281249989681,
+      "ABpct": -9.42429243224221,
+      "BApct": -2.055590402561158,
+      "filter": false,
+      "sampledSpeed": 30,
+      "selected": 60,
+      "recordedDigests": [
+        "b58fd35e2d7a9414c2207993ad41cbfa2779b732d97f3cd7a5597437d6de0c0c"
+      ],
+      "sameAB": true,
+      "pairs": [
+        -9.42429243224221,
+        3.9982901338532217,
+        -12.065278495455756,
+        -26.004195319778866,
+        -6.1529004417514965,
+        -2.055590402561158
+      ],
+      "pairedMedianPct": -7.788596436996853,
+      "sameVersionMaxAbsPct": 9.03125517834047,
+      "faster": 1,
+      "controlReductionPct": 55.208149894640066,
+      "meetsImprovement": false
+    }
+  },
+  "sync": [],
+  "syncDone": false
+}

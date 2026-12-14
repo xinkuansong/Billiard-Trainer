@@ -1,0 +1,42 @@
+// SceneKit may post changes from an arbitrary thread. Never inspect its graph
+// there or render under the notifying setter. Merge until the next main turn.
+private final class IdleSignal48: @unchecked Sendable {
+    private let lock = NSLock()
+    private var pending = false
+    private var rebuild = false
+    private let deliver: @MainActor @Sendable (IdleSignal48, Bool) -> Void
+
+    init(_ deliver: @escaping @MainActor @Sendable (IdleSignal48, Bool) -> Void) {
+        self.deliver = deliver
+    }
+
+    func observe(_ nodes: [SCNNode]) -> [NSKeyValueObservation] {
+        var result = [NSKeyValueObservation]()
+        for node in nodes {
+            result.append(node.observe(\.transform, options: []) { [weak self] _,_ in self?.send() })
+            result.append(node.observe(\.isHidden, options: []) { [weak self] _,_ in self?.send() })
+            result.append(node.observe(\.opacity, options: []) { [weak self] _,_ in self?.send() })
+            result.append(node.observe(\.geometry, options: []) { [weak self] _,_ in self?.send() })
+            result.append(node.observe(\.childNodes, options: []) { [weak self] _,_ in self?.send(rebind: true) })
+        }
+        return result
+    }
+
+    func send(rebind: Bool = false) {
+        lock.lock()
+        rebuild = rebuild || rebind
+        let post = !pending
+        pending = true
+        lock.unlock()
+        guard post else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            lock.lock()
+            let changed = rebuild
+            rebuild = false
+            pending = false
+            lock.unlock()
+            deliver(self, changed)
+        }
+    }
+}

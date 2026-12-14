@@ -1,0 +1,10 @@
+{
+  "run": "0ef68fc0fd6549ce905f7796259477e7",
+  "pid": 1835,
+  "observedMs": 342.559219,
+  "blockedInsideMs": 353.155007,
+  "unresolved": 15,
+  "unresolvedInsideMs": 10.595788,
+  "unresolvedActiveMs": 19.699251,
+  "firstSolveOverlap": 39.337043
+}

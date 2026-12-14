@@ -1,0 +1,1878 @@
+{
+  "stride8": [
+    {
+      "seconds": -0.5986,
+      "sampleCount": 60475,
+      "check64": 2550,
+      "near64": 7370,
+      "before": 163200,
+      "after": 127808,
+      "reduction": 21.69,
+      "perBall": {
+        "_1": {
+          "near": 212,
+          "check": 55
+        },
+        "_10": {
+          "near": 866,
+          "check": 298
+        },
+        "_11": {
+          "near": 83,
+          "check": 5
+        },
+        "_12": {
+          "near": 132,
+          "check": 33
+        },
+        "_13": {
+          "near": 200,
+          "check": 68
+        },
+        "_14": {
+          "near": 387,
+          "check": 161
+        },
+        "_15": {
+          "near": 827,
+          "check": 343
+        },
+        "_2": {
+          "near": 248,
+          "check": 77
+        },
+        "_3": {
+          "near": 310,
+          "check": 113
+        },
+        "_4": {
+          "near": 455,
+          "check": 164
+        },
+        "_5": {
+          "near": 596,
+          "check": 224
+        },
+        "_6": {
+          "near": 222,
+          "check": 58
+        },
+        "_7": {
+          "near": 246,
+          "check": 80
+        },
+        "_8": {
+          "near": 295,
+          "check": 120
+        },
+        "_9": {
+          "near": 460,
+          "check": 185
+        },
+        "cueBall": {
+          "near": 1831,
+          "check": 566
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.585,
+      "maxOld": 1,
+      "maxNew": 1
+    },
+    {
+      "seconds": 0.1025,
+      "sampleCount": 60475,
+      "check64": 2347,
+      "near64": 6609,
+      "before": 151424,
+      "after": 117888,
+      "reduction": 22.15,
+      "perBall": {
+        "_1": {
+          "near": 212,
+          "check": 55
+        },
+        "_10": {
+          "near": 782,
+          "check": 254
+        },
+        "_11": {
+          "near": 83,
+          "check": 5
+        },
+        "_12": {
+          "near": 132,
+          "check": 33
+        },
+        "_13": {
+          "near": 200,
+          "check": 68
+        },
+        "_14": {
+          "near": 387,
+          "check": 161
+        },
+        "_15": {
+          "near": 827,
+          "check": 343
+        },
+        "_2": {
+          "near": 248,
+          "check": 77
+        },
+        "_3": {
+          "near": 310,
+          "check": 113
+        },
+        "_4": {
+          "near": 455,
+          "check": 164
+        },
+        "_5": {
+          "near": 596,
+          "check": 224
+        },
+        "_6": {
+          "near": 222,
+          "check": 58
+        },
+        "_7": {
+          "near": 246,
+          "check": 80
+        },
+        "_8": {
+          "near": 295,
+          "check": 120
+        },
+        "_9": {
+          "near": 460,
+          "check": 185
+        },
+        "cueBall": {
+          "near": 1235,
+          "check": 407
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.555,
+      "maxOld": 2,
+      "maxNew": 1
+    },
+    {
+      "seconds": 0.2576,
+      "sampleCount": 60475,
+      "check64": 2208,
+      "near64": 6142,
+      "before": 141312,
+      "after": 110784,
+      "reduction": 21.6,
+      "perBall": {
+        "_1": {
+          "near": 212,
+          "check": 55
+        },
+        "_10": {
+          "near": 612,
+          "check": 222
+        },
+        "_11": {
+          "near": 83,
+          "check": 5
+        },
+        "_12": {
+          "near": 132,
+          "check": 33
+        },
+        "_13": {
+          "near": 200,
+          "check": 68
+        },
+        "_14": {
+          "near": 387,
+          "check": 161
+        },
+        "_15": {
+          "near": 827,
+          "check": 343
+        },
+        "_2": {
+          "near": 248,
+          "check": 77
+        },
+        "_3": {
+          "near": 310,
+          "check": 113
+        },
+        "_4": {
+          "near": 455,
+          "check": 164
+        },
+        "_5": {
+          "near": 596,
+          "check": 224
+        },
+        "_6": {
+          "near": 222,
+          "check": 58
+        },
+        "_7": {
+          "near": 246,
+          "check": 80
+        },
+        "_8": {
+          "near": 295,
+          "check": 120
+        },
+        "_9": {
+          "near": 460,
+          "check": 185
+        },
+        "cueBall": {
+          "near": 857,
+          "check": 300
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.505,
+      "maxOld": 1,
+      "maxNew": 1
+    },
+    {
+      "seconds": 0.5021,
+      "sampleCount": 60475,
+      "check64": 2026,
+      "near64": 5588,
+      "before": 129664,
+      "after": 101248,
+      "reduction": 21.92,
+      "perBall": {
+        "_1": {
+          "near": 212,
+          "check": 55
+        },
+        "_10": {
+          "near": 312,
+          "check": 89
+        },
+        "_11": {
+          "near": 83,
+          "check": 5
+        },
+        "_12": {
+          "near": 132,
+          "check": 33
+        },
+        "_13": {
+          "near": 200,
+          "check": 68
+        },
+        "_14": {
+          "near": 387,
+          "check": 161
+        },
+        "_15": {
+          "near": 827,
+          "check": 343
+        },
+        "_2": {
+          "near": 248,
+          "check": 77
+        },
+        "_3": {
+          "near": 305,
+          "check": 113
+        },
+        "_4": {
+          "near": 455,
+          "check": 164
+        },
+        "_5": {
+          "near": 596,
+          "check": 224
+        },
+        "_6": {
+          "near": 222,
+          "check": 58
+        },
+        "_7": {
+          "near": 246,
+          "check": 80
+        },
+        "_8": {
+          "near": 295,
+          "check": 120
+        },
+        "_9": {
+          "near": 460,
+          "check": 185
+        },
+        "cueBall": {
+          "near": 686,
+          "check": 251
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.47,
+      "maxOld": 1,
+      "maxNew": 1
+    },
+    {
+      "seconds": 0.744,
+      "sampleCount": 60475,
+      "check64": 1857,
+      "near64": 4970,
+      "before": 128064,
+      "after": 95584,
+      "reduction": 25.36,
+      "perBall": {
+        "_1": {
+          "near": 212,
+          "check": 55
+        },
+        "_10": {
+          "near": 222,
+          "check": 98
+        },
+        "_11": {
+          "near": 83,
+          "check": 5
+        },
+        "_12": {
+          "near": 132,
+          "check": 33
+        },
+        "_13": {
+          "near": 200,
+          "check": 68
+        },
+        "_14": {
+          "near": 193,
+          "check": 62
+        },
+        "_15": {
+          "near": 827,
+          "check": 343
+        },
+        "_2": {
+          "near": 248,
+          "check": 77
+        },
+        "_3": {
+          "near": 310,
+          "check": 113
+        },
+        "_4": {
+          "near": 455,
+          "check": 164
+        },
+        "_5": {
+          "near": 596,
+          "check": 224
+        },
+        "_6": {
+          "near": 222,
+          "check": 58
+        },
+        "_7": {
+          "near": 246,
+          "check": 80
+        },
+        "_8": {
+          "near": 295,
+          "check": 120
+        },
+        "_9": {
+          "near": 460,
+          "check": 185
+        },
+        "cueBall": {
+          "near": 472,
+          "check": 222
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.537,
+      "maxOld": 2,
+      "maxNew": 2
+    },
+    {
+      "seconds": 0.9951,
+      "sampleCount": 60475,
+      "check64": 1686,
+      "near64": 4749,
+      "before": 111168,
+      "after": 84576,
+      "reduction": 23.92,
+      "perBall": {
+        "_1": {
+          "near": 196,
+          "check": 55
+        },
+        "_10": {
+          "near": 249,
+          "check": 76
+        },
+        "_11": {
+          "near": 83,
+          "check": 5
+        },
+        "_12": {
+          "near": 132,
+          "check": 33
+        },
+        "_13": {
+          "near": 200,
+          "check": 68
+        },
+        "_14": {
+          "near": 50,
+          "check": 0
+        },
+        "_15": {
+          "near": 827,
+          "check": 343
+        },
+        "_2": {
+          "near": 193,
+          "check": 67
+        },
+        "_3": {
+          "near": 310,
+          "check": 113
+        },
+        "_4": {
+          "near": 455,
+          "check": 164
+        },
+        "_5": {
+          "near": 596,
+          "check": 224
+        },
+        "_6": {
+          "near": 222,
+          "check": 58
+        },
+        "_7": {
+          "near": 246,
+          "check": 80
+        },
+        "_8": {
+          "near": 295,
+          "check": 120
+        },
+        "_9": {
+          "near": 460,
+          "check": 185
+        },
+        "cueBall": {
+          "near": 316,
+          "check": 103
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.44,
+      "maxOld": 2,
+      "maxNew": 2
+    },
+    {
+      "seconds": 1.4918,
+      "sampleCount": 60475,
+      "check64": 1569,
+      "near64": 4453,
+      "before": 100672,
+      "after": 77888,
+      "reduction": 22.63,
+      "perBall": {
+        "_1": {
+          "near": 188,
+          "check": 51
+        },
+        "_10": {
+          "near": 235,
+          "check": 72
+        },
+        "_11": {
+          "near": 83,
+          "check": 5
+        },
+        "_12": {
+          "near": 132,
+          "check": 33
+        },
+        "_13": {
+          "near": 200,
+          "check": 68
+        },
+        "_14": {
+          "near": 0,
+          "check": 0
+        },
+        "_15": {
+          "near": 827,
+          "check": 343
+        },
+        "_2": {
+          "near": 204,
+          "check": 53
+        },
+        "_3": {
+          "near": 310,
+          "check": 113
+        },
+        "_4": {
+          "near": 455,
+          "check": 164
+        },
+        "_5": {
+          "near": 596,
+          "check": 224
+        },
+        "_6": {
+          "near": 222,
+          "check": 58
+        },
+        "_7": {
+          "near": 246,
+          "check": 80
+        },
+        "_8": {
+          "near": 295,
+          "check": 120
+        },
+        "_9": {
+          "near": 460,
+          "check": 185
+        },
+        "cueBall": {
+          "near": 75,
+          "check": 0
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.377,
+      "maxOld": 2,
+      "maxNew": 1
+    },
+    {
+      "seconds": 1.9994,
+      "sampleCount": 60475,
+      "check64": 1543,
+      "near64": 4348,
+      "before": 98880,
+      "after": 76672,
+      "reduction": 22.46,
+      "perBall": {
+        "_1": {
+          "near": 174,
+          "check": 55
+        },
+        "_10": {
+          "near": 225,
+          "check": 63
+        },
+        "_11": {
+          "near": 83,
+          "check": 5
+        },
+        "_12": {
+          "near": 132,
+          "check": 33
+        },
+        "_13": {
+          "near": 200,
+          "check": 68
+        },
+        "_14": {
+          "near": 0,
+          "check": 0
+        },
+        "_15": {
+          "near": 827,
+          "check": 343
+        },
+        "_2": {
+          "near": 141,
+          "check": 32
+        },
+        "_3": {
+          "near": 310,
+          "check": 113
+        },
+        "_4": {
+          "near": 455,
+          "check": 164
+        },
+        "_5": {
+          "near": 596,
+          "check": 224
+        },
+        "_6": {
+          "near": 222,
+          "check": 58
+        },
+        "_7": {
+          "near": 246,
+          "check": 80
+        },
+        "_8": {
+          "near": 295,
+          "check": 120
+        },
+        "_9": {
+          "near": 460,
+          "check": 185
+        },
+        "cueBall": {
+          "near": 0,
+          "check": 0
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.367,
+      "maxOld": 2,
+      "maxNew": 1
+    },
+    {
+      "seconds": 2.5053,
+      "sampleCount": 60475,
+      "check64": 1556,
+      "near64": 4294,
+      "before": 102208,
+      "after": 77568,
+      "reduction": 24.11,
+      "perBall": {
+        "_1": {
+          "near": 212,
+          "check": 55
+        },
+        "_10": {
+          "near": 214,
+          "check": 60
+        },
+        "_11": {
+          "near": 83,
+          "check": 5
+        },
+        "_12": {
+          "near": 132,
+          "check": 33
+        },
+        "_13": {
+          "near": 200,
+          "check": 68
+        },
+        "_14": {
+          "near": 1,
+          "check": 0
+        },
+        "_15": {
+          "near": 827,
+          "check": 343
+        },
+        "_2": {
+          "near": 171,
+          "check": 54
+        },
+        "_3": {
+          "near": 310,
+          "check": 113
+        },
+        "_4": {
+          "near": 455,
+          "check": 164
+        },
+        "_5": {
+          "near": 596,
+          "check": 224
+        },
+        "_6": {
+          "near": 222,
+          "check": 58
+        },
+        "_7": {
+          "near": 246,
+          "check": 80
+        },
+        "_8": {
+          "near": 295,
+          "check": 120
+        },
+        "_9": {
+          "near": 460,
+          "check": 185
+        },
+        "cueBall": {
+          "near": 0,
+          "check": 0
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.407,
+      "maxOld": 2,
+      "maxNew": 2
+    },
+    {
+      "seconds": 3.0055,
+      "sampleCount": 60475,
+      "check64": 1570,
+      "near64": 4289,
+      "before": 105920,
+      "after": 77984,
+      "reduction": 26.37,
+      "perBall": {
+        "_1": {
+          "near": 212,
+          "check": 55
+        },
+        "_10": {
+          "near": 207,
+          "check": 57
+        },
+        "_11": {
+          "near": 83,
+          "check": 5
+        },
+        "_12": {
+          "near": 132,
+          "check": 33
+        },
+        "_13": {
+          "near": 200,
+          "check": 68
+        },
+        "_14": {
+          "near": 17,
+          "check": 0
+        },
+        "_15": {
+          "near": 827,
+          "check": 343
+        },
+        "_2": {
+          "near": 229,
+          "check": 65
+        },
+        "_3": {
+          "near": 310,
+          "check": 113
+        },
+        "_4": {
+          "near": 455,
+          "check": 164
+        },
+        "_5": {
+          "near": 596,
+          "check": 224
+        },
+        "_6": {
+          "near": 219,
+          "check": 58
+        },
+        "_7": {
+          "near": 246,
+          "check": 80
+        },
+        "_8": {
+          "near": 295,
+          "check": 120
+        },
+        "_9": {
+          "near": 460,
+          "check": 185
+        },
+        "cueBall": {
+          "near": 0,
+          "check": 0
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.462,
+      "maxOld": 2,
+      "maxNew": 1
+    },
+    {
+      "seconds": 4.0046,
+      "sampleCount": 60475,
+      "check64": 1566,
+      "near64": 4258,
+      "before": 106816,
+      "after": 78464,
+      "reduction": 26.54,
+      "perBall": {
+        "_1": {
+          "near": 212,
+          "check": 55
+        },
+        "_10": {
+          "near": 164,
+          "check": 50
+        },
+        "_11": {
+          "near": 71,
+          "check": 5
+        },
+        "_12": {
+          "near": 132,
+          "check": 33
+        },
+        "_13": {
+          "near": 200,
+          "check": 68
+        },
+        "_14": {
+          "near": 44,
+          "check": 0
+        },
+        "_15": {
+          "near": 827,
+          "check": 343
+        },
+        "_2": {
+          "near": 203,
+          "check": 79
+        },
+        "_3": {
+          "near": 310,
+          "check": 113
+        },
+        "_4": {
+          "near": 455,
+          "check": 164
+        },
+        "_5": {
+          "near": 596,
+          "check": 224
+        },
+        "_6": {
+          "near": 222,
+          "check": 58
+        },
+        "_7": {
+          "near": 246,
+          "check": 80
+        },
+        "_8": {
+          "near": 295,
+          "check": 120
+        },
+        "_9": {
+          "near": 460,
+          "check": 185
+        },
+        "cueBall": {
+          "near": 0,
+          "check": 0
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.469,
+      "maxOld": 2,
+      "maxNew": 2
+    },
+    {
+      "seconds": 5.5053,
+      "sampleCount": 60475,
+      "check64": 1551,
+      "near64": 4241,
+      "before": 105088,
+      "after": 77664,
+      "reduction": 26.1,
+      "perBall": {
+        "_1": {
+          "near": 212,
+          "check": 55
+        },
+        "_10": {
+          "near": 163,
+          "check": 47
+        },
+        "_11": {
+          "near": 83,
+          "check": 5
+        },
+        "_12": {
+          "near": 50,
+          "check": 0
+        },
+        "_13": {
+          "near": 200,
+          "check": 68
+        },
+        "_14": {
+          "near": 93,
+          "check": 9
+        },
+        "_15": {
+          "near": 827,
+          "check": 343
+        },
+        "_2": {
+          "near": 200,
+          "check": 87
+        },
+        "_3": {
+          "near": 310,
+          "check": 113
+        },
+        "_4": {
+          "near": 455,
+          "check": 164
+        },
+        "_5": {
+          "near": 596,
+          "check": 224
+        },
+        "_6": {
+          "near": 222,
+          "check": 58
+        },
+        "_7": {
+          "near": 246,
+          "check": 80
+        },
+        "_8": {
+          "near": 295,
+          "check": 120
+        },
+        "_9": {
+          "near": 460,
+          "check": 185
+        },
+        "cueBall": {
+          "near": 0,
+          "check": 0
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.453,
+      "maxOld": 2,
+      "maxNew": 2
+    }
+  ],
+  "stride4": [
+    {
+      "seconds": -0.5986,
+      "sampleCount": 241900,
+      "check64": 10184,
+      "near64": 29431,
+      "before": 651776,
+      "after": 511200,
+      "reduction": 21.57,
+      "perBall": {
+        "_1": {
+          "near": 832,
+          "check": 221
+        },
+        "_10": {
+          "near": 3444,
+          "check": 1196
+        },
+        "_11": {
+          "near": 345,
+          "check": 23
+        },
+        "_12": {
+          "near": 536,
+          "check": 125
+        },
+        "_13": {
+          "near": 815,
+          "check": 267
+        },
+        "_14": {
+          "near": 1540,
+          "check": 654
+        },
+        "_15": {
+          "near": 3313,
+          "check": 1393
+        },
+        "_2": {
+          "near": 972,
+          "check": 303
+        },
+        "_3": {
+          "near": 1218,
+          "check": 432
+        },
+        "_4": {
+          "near": 1827,
+          "check": 652
+        },
+        "_5": {
+          "near": 2385,
+          "check": 894
+        },
+        "_6": {
+          "near": 861,
+          "check": 234
+        },
+        "_7": {
+          "near": 1007,
+          "check": 328
+        },
+        "_8": {
+          "near": 1178,
+          "check": 478
+        },
+        "_9": {
+          "near": 1840,
+          "check": 733
+        },
+        "cueBall": {
+          "near": 7318,
+          "check": 2251
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.581,
+      "maxOld": 1,
+      "maxNew": 1
+    },
+    {
+      "seconds": 0.1025,
+      "sampleCount": 241900,
+      "check64": 9360,
+      "near64": 26401,
+      "before": 603584,
+      "after": 470848,
+      "reduction": 21.99,
+      "perBall": {
+        "_1": {
+          "near": 832,
+          "check": 221
+        },
+        "_10": {
+          "near": 3106,
+          "check": 1010
+        },
+        "_11": {
+          "near": 345,
+          "check": 23
+        },
+        "_12": {
+          "near": 536,
+          "check": 125
+        },
+        "_13": {
+          "near": 815,
+          "check": 267
+        },
+        "_14": {
+          "near": 1540,
+          "check": 654
+        },
+        "_15": {
+          "near": 3313,
+          "check": 1393
+        },
+        "_2": {
+          "near": 972,
+          "check": 303
+        },
+        "_3": {
+          "near": 1218,
+          "check": 432
+        },
+        "_4": {
+          "near": 1827,
+          "check": 652
+        },
+        "_5": {
+          "near": 2385,
+          "check": 894
+        },
+        "_6": {
+          "near": 861,
+          "check": 234
+        },
+        "_7": {
+          "near": 1007,
+          "check": 328
+        },
+        "_8": {
+          "near": 1178,
+          "check": 478
+        },
+        "_9": {
+          "near": 1840,
+          "check": 733
+        },
+        "cueBall": {
+          "near": 4940,
+          "check": 1613
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.549,
+      "maxOld": 2,
+      "maxNew": 1
+    },
+    {
+      "seconds": 0.2576,
+      "sampleCount": 241900,
+      "check64": 8815,
+      "near64": 24512,
+      "before": 564160,
+      "after": 442240,
+      "reduction": 21.61,
+      "perBall": {
+        "_1": {
+          "near": 832,
+          "check": 221
+        },
+        "_10": {
+          "near": 2438,
+          "check": 887
+        },
+        "_11": {
+          "near": 345,
+          "check": 23
+        },
+        "_12": {
+          "near": 536,
+          "check": 125
+        },
+        "_13": {
+          "near": 815,
+          "check": 267
+        },
+        "_14": {
+          "near": 1540,
+          "check": 654
+        },
+        "_15": {
+          "near": 3313,
+          "check": 1393
+        },
+        "_2": {
+          "near": 972,
+          "check": 303
+        },
+        "_3": {
+          "near": 1218,
+          "check": 432
+        },
+        "_4": {
+          "near": 1827,
+          "check": 652
+        },
+        "_5": {
+          "near": 2385,
+          "check": 894
+        },
+        "_6": {
+          "near": 861,
+          "check": 234
+        },
+        "_7": {
+          "near": 1007,
+          "check": 328
+        },
+        "_8": {
+          "near": 1178,
+          "check": 478
+        },
+        "_9": {
+          "near": 1840,
+          "check": 733
+        },
+        "cueBall": {
+          "near": 3405,
+          "check": 1191
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.504,
+      "maxOld": 1,
+      "maxNew": 1
+    },
+    {
+      "seconds": 0.5021,
+      "sampleCount": 241900,
+      "check64": 8107,
+      "near64": 22323,
+      "before": 519232,
+      "after": 405824,
+      "reduction": 21.84,
+      "perBall": {
+        "_1": {
+          "near": 832,
+          "check": 221
+        },
+        "_10": {
+          "near": 1237,
+          "check": 364
+        },
+        "_11": {
+          "near": 345,
+          "check": 23
+        },
+        "_12": {
+          "near": 536,
+          "check": 125
+        },
+        "_13": {
+          "near": 815,
+          "check": 267
+        },
+        "_14": {
+          "near": 1540,
+          "check": 654
+        },
+        "_15": {
+          "near": 3313,
+          "check": 1393
+        },
+        "_2": {
+          "near": 972,
+          "check": 303
+        },
+        "_3": {
+          "near": 1194,
+          "check": 432
+        },
+        "_4": {
+          "near": 1827,
+          "check": 652
+        },
+        "_5": {
+          "near": 2385,
+          "check": 894
+        },
+        "_6": {
+          "near": 861,
+          "check": 234
+        },
+        "_7": {
+          "near": 1007,
+          "check": 328
+        },
+        "_8": {
+          "near": 1178,
+          "check": 478
+        },
+        "_9": {
+          "near": 1840,
+          "check": 733
+        },
+        "cueBall": {
+          "near": 2742,
+          "check": 1006
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.469,
+      "maxOld": 2,
+      "maxNew": 1
+    },
+    {
+      "seconds": 0.744,
+      "sampleCount": 241900,
+      "check64": 7374,
+      "near64": 19852,
+      "before": 507456,
+      "after": 380928,
+      "reduction": 24.93,
+      "perBall": {
+        "_1": {
+          "near": 832,
+          "check": 221
+        },
+        "_10": {
+          "near": 890,
+          "check": 373
+        },
+        "_11": {
+          "near": 345,
+          "check": 23
+        },
+        "_12": {
+          "near": 536,
+          "check": 125
+        },
+        "_13": {
+          "near": 815,
+          "check": 267
+        },
+        "_14": {
+          "near": 778,
+          "check": 242
+        },
+        "_15": {
+          "near": 3313,
+          "check": 1393
+        },
+        "_2": {
+          "near": 972,
+          "check": 303
+        },
+        "_3": {
+          "near": 1218,
+          "check": 432
+        },
+        "_4": {
+          "near": 1827,
+          "check": 652
+        },
+        "_5": {
+          "near": 2385,
+          "check": 894
+        },
+        "_6": {
+          "near": 861,
+          "check": 234
+        },
+        "_7": {
+          "near": 1007,
+          "check": 328
+        },
+        "_8": {
+          "near": 1178,
+          "check": 478
+        },
+        "_9": {
+          "near": 1840,
+          "check": 733
+        },
+        "cueBall": {
+          "near": 1890,
+          "check": 876
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.523,
+      "maxOld": 2,
+      "maxNew": 2
+    },
+    {
+      "seconds": 0.9951,
+      "sampleCount": 241900,
+      "check64": 6723,
+      "near64": 18985,
+      "before": 443264,
+      "after": 338624,
+      "reduction": 23.61,
+      "perBall": {
+        "_1": {
+          "near": 764,
+          "check": 215
+        },
+        "_10": {
+          "near": 987,
+          "check": 316
+        },
+        "_11": {
+          "near": 345,
+          "check": 23
+        },
+        "_12": {
+          "near": 536,
+          "check": 125
+        },
+        "_13": {
+          "near": 815,
+          "check": 267
+        },
+        "_14": {
+          "near": 198,
+          "check": 0
+        },
+        "_15": {
+          "near": 3313,
+          "check": 1393
+        },
+        "_2": {
+          "near": 753,
+          "check": 263
+        },
+        "_3": {
+          "near": 1218,
+          "check": 432
+        },
+        "_4": {
+          "near": 1827,
+          "check": 652
+        },
+        "_5": {
+          "near": 2385,
+          "check": 894
+        },
+        "_6": {
+          "near": 861,
+          "check": 234
+        },
+        "_7": {
+          "near": 1007,
+          "check": 328
+        },
+        "_8": {
+          "near": 1178,
+          "check": 478
+        },
+        "_9": {
+          "near": 1840,
+          "check": 733
+        },
+        "cueBall": {
+          "near": 1265,
+          "check": 411
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.433,
+      "maxOld": 2,
+      "maxNew": 2
+    },
+    {
+      "seconds": 1.4918,
+      "sampleCount": 241900,
+      "check64": 6260,
+      "near64": 17845,
+      "before": 401728,
+      "after": 311680,
+      "reduction": 22.42,
+      "perBall": {
+        "_1": {
+          "near": 750,
+          "check": 202
+        },
+        "_10": {
+          "near": 934,
+          "check": 280
+        },
+        "_11": {
+          "near": 345,
+          "check": 23
+        },
+        "_12": {
+          "near": 536,
+          "check": 125
+        },
+        "_13": {
+          "near": 815,
+          "check": 267
+        },
+        "_14": {
+          "near": 0,
+          "check": 0
+        },
+        "_15": {
+          "near": 3313,
+          "check": 1393
+        },
+        "_2": {
+          "near": 832,
+          "check": 219
+        },
+        "_3": {
+          "near": 1218,
+          "check": 432
+        },
+        "_4": {
+          "near": 1827,
+          "check": 652
+        },
+        "_5": {
+          "near": 2385,
+          "check": 894
+        },
+        "_6": {
+          "near": 861,
+          "check": 234
+        },
+        "_7": {
+          "near": 1007,
+          "check": 328
+        },
+        "_8": {
+          "near": 1178,
+          "check": 478
+        },
+        "_9": {
+          "near": 1840,
+          "check": 733
+        },
+        "cueBall": {
+          "near": 296,
+          "check": 0
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.372,
+      "maxOld": 2,
+      "maxNew": 1
+    },
+    {
+      "seconds": 1.9994,
+      "sampleCount": 241900,
+      "check64": 6160,
+      "near64": 17401,
+      "before": 394816,
+      "after": 307072,
+      "reduction": 22.22,
+      "perBall": {
+        "_1": {
+          "near": 680,
+          "check": 221
+        },
+        "_10": {
+          "near": 902,
+          "check": 257
+        },
+        "_11": {
+          "near": 345,
+          "check": 23
+        },
+        "_12": {
+          "near": 536,
+          "check": 125
+        },
+        "_13": {
+          "near": 815,
+          "check": 267
+        },
+        "_14": {
+          "near": 0,
+          "check": 0
+        },
+        "_15": {
+          "near": 3313,
+          "check": 1393
+        },
+        "_2": {
+          "near": 547,
+          "check": 123
+        },
+        "_3": {
+          "near": 1218,
+          "check": 432
+        },
+        "_4": {
+          "near": 1827,
+          "check": 652
+        },
+        "_5": {
+          "near": 2385,
+          "check": 894
+        },
+        "_6": {
+          "near": 861,
+          "check": 234
+        },
+        "_7": {
+          "near": 1007,
+          "check": 328
+        },
+        "_8": {
+          "near": 1178,
+          "check": 478
+        },
+        "_9": {
+          "near": 1840,
+          "check": 733
+        },
+        "cueBall": {
+          "near": 0,
+          "check": 0
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.363,
+      "maxOld": 2,
+      "maxNew": 1
+    },
+    {
+      "seconds": 2.5053,
+      "sampleCount": 241900,
+      "check64": 6201,
+      "near64": 17192,
+      "before": 407168,
+      "after": 310304,
+      "reduction": 23.79,
+      "perBall": {
+        "_1": {
+          "near": 832,
+          "check": 221
+        },
+        "_10": {
+          "near": 873,
+          "check": 234
+        },
+        "_11": {
+          "near": 345,
+          "check": 23
+        },
+        "_12": {
+          "near": 536,
+          "check": 125
+        },
+        "_13": {
+          "near": 815,
+          "check": 267
+        },
+        "_14": {
+          "near": 5,
+          "check": 0
+        },
+        "_15": {
+          "near": 3313,
+          "check": 1393
+        },
+        "_2": {
+          "near": 678,
+          "check": 213
+        },
+        "_3": {
+          "near": 1218,
+          "check": 432
+        },
+        "_4": {
+          "near": 1827,
+          "check": 652
+        },
+        "_5": {
+          "near": 2385,
+          "check": 894
+        },
+        "_6": {
+          "near": 861,
+          "check": 234
+        },
+        "_7": {
+          "near": 1007,
+          "check": 328
+        },
+        "_8": {
+          "near": 1178,
+          "check": 478
+        },
+        "_9": {
+          "near": 1840,
+          "check": 733
+        },
+        "cueBall": {
+          "near": 0,
+          "check": 0
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.4,
+      "maxOld": 2,
+      "maxNew": 2
+    },
+    {
+      "seconds": 3.0055,
+      "sampleCount": 241900,
+      "check64": 6260,
+      "near64": 17177,
+      "before": 421504,
+      "after": 311904,
+      "reduction": 26.0,
+      "perBall": {
+        "_1": {
+          "near": 832,
+          "check": 221
+        },
+        "_10": {
+          "near": 848,
+          "check": 230
+        },
+        "_11": {
+          "near": 345,
+          "check": 23
+        },
+        "_12": {
+          "near": 536,
+          "check": 125
+        },
+        "_13": {
+          "near": 815,
+          "check": 267
+        },
+        "_14": {
+          "near": 67,
+          "check": 0
+        },
+        "_15": {
+          "near": 3313,
+          "check": 1393
+        },
+        "_2": {
+          "near": 915,
+          "check": 250
+        },
+        "_3": {
+          "near": 1218,
+          "check": 432
+        },
+        "_4": {
+          "near": 1827,
+          "check": 652
+        },
+        "_5": {
+          "near": 2385,
+          "check": 894
+        },
+        "_6": {
+          "near": 850,
+          "check": 234
+        },
+        "_7": {
+          "near": 1007,
+          "check": 328
+        },
+        "_8": {
+          "near": 1178,
+          "check": 478
+        },
+        "_9": {
+          "near": 1840,
+          "check": 733
+        },
+        "cueBall": {
+          "near": 0,
+          "check": 0
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.453,
+      "maxOld": 2,
+      "maxNew": 1
+    },
+    {
+      "seconds": 4.0046,
+      "sampleCount": 241900,
+      "check64": 6261,
+      "near64": 17043,
+      "before": 427200,
+      "after": 314240,
+      "reduction": 26.44,
+      "perBall": {
+        "_1": {
+          "near": 832,
+          "check": 221
+        },
+        "_10": {
+          "near": 663,
+          "check": 212
+        },
+        "_11": {
+          "near": 299,
+          "check": 23
+        },
+        "_12": {
+          "near": 536,
+          "check": 125
+        },
+        "_13": {
+          "near": 815,
+          "check": 267
+        },
+        "_14": {
+          "near": 172,
+          "check": 0
+        },
+        "_15": {
+          "near": 3313,
+          "check": 1393
+        },
+        "_2": {
+          "near": 819,
+          "check": 311
+        },
+        "_3": {
+          "near": 1218,
+          "check": 432
+        },
+        "_4": {
+          "near": 1827,
+          "check": 652
+        },
+        "_5": {
+          "near": 2385,
+          "check": 894
+        },
+        "_6": {
+          "near": 860,
+          "check": 234
+        },
+        "_7": {
+          "near": 1007,
+          "check": 328
+        },
+        "_8": {
+          "near": 1178,
+          "check": 478
+        },
+        "_9": {
+          "near": 1840,
+          "check": 733
+        },
+        "cueBall": {
+          "near": 0,
+          "check": 0
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.467,
+      "maxOld": 3,
+      "maxNew": 2
+    },
+    {
+      "seconds": 5.5053,
+      "sampleCount": 241900,
+      "check64": 6190,
+      "near64": 16992,
+      "before": 418496,
+      "after": 310784,
+      "reduction": 25.74,
+      "perBall": {
+        "_1": {
+          "near": 832,
+          "check": 221
+        },
+        "_10": {
+          "near": 653,
+          "check": 192
+        },
+        "_11": {
+          "near": 345,
+          "check": 23
+        },
+        "_12": {
+          "near": 188,
+          "check": 0
+        },
+        "_13": {
+          "near": 815,
+          "check": 267
+        },
+        "_14": {
+          "near": 378,
+          "check": 43
+        },
+        "_15": {
+          "near": 3313,
+          "check": 1393
+        },
+        "_2": {
+          "near": 819,
+          "check": 334
+        },
+        "_3": {
+          "near": 1218,
+          "check": 432
+        },
+        "_4": {
+          "near": 1827,
+          "check": 652
+        },
+        "_5": {
+          "near": 2385,
+          "check": 894
+        },
+        "_6": {
+          "near": 861,
+          "check": 234
+        },
+        "_7": {
+          "near": 1007,
+          "check": 328
+        },
+        "_8": {
+          "near": 1178,
+          "check": 478
+        },
+        "_9": {
+          "near": 1840,
+          "check": 733
+        },
+        "cueBall": {
+          "near": 0,
+          "check": 0
+        }
+      },
+      "testsPerScreenPixelAvoided": 0.445,
+      "maxOld": 2,
+      "maxNew": 2
+    }
+  ]
+}

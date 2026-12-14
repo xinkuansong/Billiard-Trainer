@@ -1,0 +1,295 @@
+{
+  "before" : {
+    "otherCount" : 5,
+    "otherPeak" : 2,
+    "otherPoints" : [
+      [
+        2193,
+        1046,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        2197,
+        1046,
+        -1,
+        -1,
+        0,
+        0
+      ],
+      [
+        2207,
+        1046,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        1547,
+        980,
+        -1,
+        -1,
+        0,
+        0
+      ],
+      [
+        1563,
+        981,
+        1,
+        0,
+        0,
+        0
+      ]
+    ],
+    "readoutCount" : 0,
+    "readoutPeak" : 0,
+    "readoutRect" : [
+
+    ]
+  },
+  "cold" : {
+    "otherCount" : 5,
+    "otherPeak" : 2,
+    "otherPoints" : [
+      [
+        2193,
+        1046,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        2197,
+        1046,
+        -1,
+        -1,
+        0,
+        0
+      ],
+      [
+        2207,
+        1046,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        1547,
+        980,
+        -1,
+        -1,
+        0,
+        0
+      ],
+      [
+        1563,
+        981,
+        1,
+        0,
+        0,
+        0
+      ]
+    ],
+    "readoutCount" : 0,
+    "readoutPeak" : 0,
+    "readoutRect" : [
+
+    ]
+  },
+  "idle" : {
+    "otherCount" : 4,
+    "otherPeak" : 1,
+    "otherPoints" : [
+      [
+        2193,
+        1046,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        2197,
+        1046,
+        -1,
+        -1,
+        -1,
+        0
+      ],
+      [
+        2207,
+        1046,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1173,
+        1013,
+        1,
+        0,
+        0,
+        0
+      ]
+    ],
+    "readoutCount" : 0,
+    "readoutPeak" : 0,
+    "readoutRect" : [
+
+    ]
+  },
+  "move-1" : {
+    "otherCount" : 0,
+    "otherPeak" : 0,
+    "otherPoints" : [
+
+    ],
+    "readoutCount" : 524,
+    "readoutPeak" : 79,
+    "readoutRect" : [
+      2198,
+      99,
+      2246,
+      115
+    ]
+  },
+  "move-5" : {
+    "otherCount" : 1,
+    "otherPeak" : 2,
+    "otherPoints" : [
+      [
+        2197,
+        1046,
+        0,
+        0,
+        -2,
+        0
+      ]
+    ],
+    "readoutCount" : 186,
+    "readoutPeak" : 87,
+    "readoutRect" : [
+      2192,
+      102,
+      2212,
+      115
+    ]
+  },
+  "move-6" : {
+    "otherCount" : 2,
+    "otherPeak" : 1,
+    "otherPoints" : [
+      [
+        2193,
+        1046,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        1173,
+        1013,
+        1,
+        0,
+        0,
+        0
+      ]
+    ],
+    "readoutCount" : 611,
+    "readoutPeak" : 87,
+    "readoutRect" : [
+      2192,
+      99,
+      2251,
+      115
+    ]
+  },
+  "pressed" : {
+    "otherCount" : 3,
+    "otherPeak" : 2,
+    "otherPoints" : [
+      [
+        2197,
+        1046,
+        0,
+        0,
+        -2,
+        0
+      ],
+      [
+        1547,
+        980,
+        -1,
+        -1,
+        0,
+        0
+      ],
+      [
+        1563,
+        981,
+        1,
+        0,
+        0,
+        0
+      ]
+    ],
+    "readoutCount" : 115,
+    "readoutPeak" : 104,
+    "readoutRect" : [
+      2197,
+      100,
+      2206,
+      114
+    ]
+  },
+  "release" : {
+    "otherCount" : 4,
+    "otherPeak" : 1,
+    "otherPoints" : [
+      [
+        2193,
+        1046,
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        2197,
+        1046,
+        -1,
+        -1,
+        -1,
+        0
+      ],
+      [
+        2207,
+        1046,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1173,
+        1013,
+        1,
+        0,
+        0,
+        0
+      ]
+    ],
+    "readoutCount" : 0,
+    "readoutPeak" : 0,
+    "readoutRect" : [
+
+    ]
+  }
+}

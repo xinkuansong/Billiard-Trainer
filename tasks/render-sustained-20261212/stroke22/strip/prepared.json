@@ -1,0 +1,31 @@
+{
+  "hashes": {
+    "LampBench.swift": "5af611912cebd7a3d802b83edf8c62db946373b366e96ca9f6ecebddcde7f3c2",
+    "run.py": "ce33b6aab5acbf208d2b1ab53d3825955356c70b9f1dc60b6ef0c1ecf8e250d2",
+    "device.py": "df14c74d2cdb35f8b69136617cd7ce89a256342c873a948b73f35816c9efc7ea",
+    "ResponseProbe.bin": "704bfc033d520c0ed5bb8b83fbefebb0f04e7b4bea2e729cb739cf8b8764d909",
+    "args.json": "30f811359dd9fb917e846ff8130941f69b54fecfcae5b68fcb77fc3f714a4810"
+  },
+  "checks": {
+    "macRetained": {
+      "base-check": 0.9120534803914823,
+      "holdout-check": 0.9294437077809147,
+      "third-check": 0.8400226646813108
+    },
+    "macJob": "4f9c3a1898244c7ca9af1f27c8c92991",
+    "shaderSHA": {
+      "C": "d2b98bcf7a3e3899786eb03e533e322fca0a2b38d265d725a6b12b19b8008783",
+      "M": "89f8d1fb2632caf9ec8b69cd16723a3d57ff703af259b9e07b23d66dd05c93ca",
+      "N": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+      "P": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+      "U": "4ed197829964d6a654b23bdb4df2773570c3c7e1c09fc840f564e7edb5e433f1"
+    },
+    "checked": 3870400,
+    "interior": 1779968,
+    "edgeFallback": 2090432,
+    "alphaCombinations": 15,
+    "persistentLogicalBytes": 15953920,
+    "resolveLogicalBytes": 30963200,
+    "diagnosticReadback": 16187392
+  }
+}

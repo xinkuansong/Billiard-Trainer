@@ -1,0 +1,15 @@
+// Only project-owned types missing from the isolated iOS SDK type check.
+import SceneKit
+struct MobileContactOcclusion { let capacity: Int }
+struct AngleTrainingScene {
+    let rootNode: SCNNode
+    let recipeLightNodes: [SCNNode]
+    let declaredRenderRecipe: TableRenderRecipe?
+    let tablePreferencePage: TablePreferencePage?
+    let contactOcclusion: MobileContactOcclusion?
+    let staticClothIrradiance: AnyObject?
+    let clothSpecularLTC: AnyObject?
+    let safeClothSupportState: DailyClothSupportExperiment.State
+    let clothSupportRequest: DailyClothSupportExperiment.Request
+    let usesClothLightingPrototype: Bool
+}

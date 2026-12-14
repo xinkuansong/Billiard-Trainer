@@ -1,0 +1,177 @@
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -55,7 +55,8 @@
+ @MainActor final class Palette56: ObservableObject {
+     static let shared = Palette56()
+     @Published var mode = 0
+-    var seen = [Set<String>(),Set<String>(),Set<String>()]
++    weak var host:UIView?
++    var counts = [0,0]
+ }
+ struct FreePlayView: View {
+     @ObservedObject private var palette56 = Palette56.shared
+@@ -3036,6 +3037,7 @@
+             windowControlInsets: dailyWindowControlInsets, fps: dailyFPSReadout,
+             showsDeviceStatus: !dailySystemStatusVisible, scrollsTargets: formation != nil && templatePaletteKeys.count > 15,
+             keepsPaletteVisible: preservesPersonalControlLayout,
++            rowMode56: isDailyClearance ? palette56.mode : 0,
+             title: { dailyHeaderTitle(compact: false, capacityWidth: titleWidth) },
+             actions: { dailyHeaderActions(compact: false).disabled(isTemporaryTopDown) },
+             ball: { key, diameter, height in dailyPaletteBall(key, diameter: diameter, slotHeight: height) },
+@@ -3394,7 +3396,7 @@
+                 else if let node = vm.scene.allBallNodes[actionKey] { handleTargetTap(node) }
+             } else if !isRackPractice { flash("这颗球已进袋", tone: .warning) }
+         } label: {
+-            PoolBallFace(key: key, diameter: diameter, mode56: isDailyClearance ? palette56.mode : 0)
++            PoolBallFace(key: key, diameter: diameter)
+                 .opacity(selected ? 1 : formation != nil ? (formation?.toolsActive == true || onTable ? 1 : 0.25) : (editablePalette ? (onTable ? 0.3 : 1) : (onTable ? 1 : 0.25)))
+                 .overlay(Circle().stroke(BallRoleStyle.current.color, lineWidth: 2)
+                     .padding(-1).opacity(selected ? 1 : 0))
+--- a/CuePhys/Core/Components/PoolBallFace.swift
++++ b/CuePhys/Core/Components/PoolBallFace.swift
+@@ -14,10 +14,8 @@
+     let key: String
+     /// 球直径（点）。
+     let diameter: CGFloat
+-    var mode56: Int = 0
+ 
+     var body: some View {
+-        let _ = Palette56.shared.seen[mode56].insert(key)
+         let style = PoolBallStyle.style(for: key)
+         ZStack {
+             // 底：单色球填满，花色球以白为底、彩带居中横贯。
+@@ -46,7 +44,7 @@
+                     endRadius: diameter * 0.55
+                 )
+             )
+-            .blendMode(mode56 == 1 ? .normal : .screen)
++            .blendMode(.screen)
+ 
+             if let number = style.number {
+                 numberBadge(number)
+@@ -60,21 +58,11 @@
+             }
+ 
+             // 镜面高光斑。
+-            if mode56 == 2 {
+-            Ellipse()
+-                .fill(Color.white.opacity(0.9))
+-                .frame(width: diameter * 0.2, height: diameter * 0.14)
+-                .blur(radius: diameter * 0.015)
+-                .frame(width: diameter,height: diameter)
+-                .drawingGroup(opaque: false, colorMode: .nonLinear)
+-                .offset(x: -diameter * 0.17, y: -diameter * 0.20)
+-            } else {
+             Ellipse()
+                 .fill(Color.white.opacity(0.9))
+                 .frame(width: diameter * 0.2, height: diameter * 0.14)
+                 .blur(radius: diameter * 0.015)
+                 .offset(x: -diameter * 0.17, y: -diameter * 0.20)
+-            }
+ 
+             Circle().strokeBorder(Color.black.opacity(0.18), lineWidth: max(0.5, diameter * 0.012))
+         }
+--- a/CuePhys/Features/PositionPlay/Views/DailyTemplateHeader.swift
++++ b/CuePhys/Features/PositionPlay/Views/DailyTemplateHeader.swift
+@@ -16,6 +16,7 @@
+     let showsDeviceStatus: Bool
+     var scrollsTargets = false
+     var keepsPaletteVisible = false
++    var rowMode56 = 0
+     var showsPalette = true
+     var trailingContent: AnyView? = nil
+     @ViewBuilder var title: () -> Title
+@@ -70,7 +71,13 @@
+                     }
+                     .background(Color.clear.accessibilityElement().accessibilityLabel("球库区域").accessibilityIdentifier("dailyClearance.twoRowPalette"))
+                 } else {
+-                    targetRow(targets, plan: plan)
++                    Group {
++                        if rowMode56 == 3 || rowMode56 == 4 {
++                            Row56(row:targetRow(targets,plan:plan),cached:rowMode56 == 4)
++                        } else {
++                            targetRow(targets, plan: plan)
++                        }
++                    }
+                         .background(Color.clear.accessibilityElement().accessibilityLabel("球库区域").accessibilityIdentifier("dailyClearance.singleRowPalette"))
+                 }
+             }
+@@ -168,3 +175,23 @@
+         .accessibilityHidden(true)
+     }
+ }
++
++// Disposable single-row experiment. No offscreen copy of the buttons or table.
++private struct Row56<C:View>: UIViewControllerRepresentable {
++    let row:C
++    let cached:Bool
++    func makeUIViewController(context:Context) -> UIHostingController<C> {
++        let host=UIHostingController(rootView:row)
++        host.safeAreaRegions=[]
++        host.view.backgroundColor = .clear
++        host.view.isOpaque=false
++        return host
++    }
++    func updateUIViewController(_ host:UIHostingController<C>,context:Context) {
++        host.rootView=row
++        host.view.layer.rasterizationScale=context.environment.displayScale
++        host.view.layer.shouldRasterize=cached
++        Palette56.shared.host=host.view
++        Palette56.shared.counts[cached ? 1:0]+=1
++    }
++}
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -4143,7 +4143,7 @@
+             model.scene.closeupViewport?.isPlaying == false && !model.isComputing &&
+             !model.cameraTransitionBusy && !model.shotControlsBusy && !model.isAimTableDragging
+         }
+-        for mode in 0...2 {
++        for mode in [3,4] {
+             select(mode)
+             model.resetFixture56(initial)
+             c.requestInteractiveFrames()
+@@ -4152,6 +4152,11 @@
+             if ProcessInfo.processInfo.thermalState.rawValue>=2 {save("thermal");return}
+             let n=mode+1
+             var sample:[String:Any]=["n":n,"mode":mode,"before":record55(model),"environment":conditions()]
++            guard let view=panel.host,view.window != nil,view.bounds.width>0,
++                  view.layer.shouldRasterize==(mode==4) else {save("missing row");return}
++            sample["row"]=[view.bounds.width,view.bounds.height,view.layer.rasterizationScale]
++            sample["cached"]=view.layer.shouldRasterize
++            sample["rowUpdatesBefore"]=panel.counts
+             changes.removeAll()
+             accepted55.removeAll()
+             frames.tag(n)
+@@ -4171,6 +4176,7 @@
+             }
+             await pause(240)
+             sample["release"]=CACurrentMediaTime()
++            sample["rowUpdatesPressed"]=panel.counts
+             sample["pressed"]=record55(model)
+             c.end47(cancelled:false)
+             await pause(200)
+@@ -4188,12 +4194,13 @@
+         do {
+             select(0)
+             await settle(model)
++            try capture55(model,"first")
+             for phase in ["idle","down"] {
+                 if phase=="down" {
+                     guard c.begin47() else {save("press");return}
+                     await pause(520)
+                 }
+-                for mode in 0...2 {
++                for mode in [0,3,4] {
+                     select(mode)
+                     await pause(525)
+                     let name=phase+"-"+String(mode)
+@@ -4208,7 +4215,7 @@
+             meta["shots"]=shots
+             meta["rest"]=rest()
+             meta["environmentEnd"]=conditions()
+-            meta["renders"]=panel.seen.map { Array($0).sorted() }
++            meta["rowUpdates"]=panel.counts
+             save("done")
+         } catch {meta["captureError"]=String(describing:error);save("capture")}
+     }

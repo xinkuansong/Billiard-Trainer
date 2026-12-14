@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 474" width="1050" height="474" role="img" aria-labelledby="title desc">
+<title id="title">每日清台第一笔方向的真机显示时间</title>
+<desc id="desc">W59 原始与高光组第一帧为旧方向。W60 两次第一帧方向正确，提交之前却有约八十毫秒建库时间。</desc>
+<rect width="1050" height="474" fill="#f7fafc" rx="12"/>
+<g font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#142f44">
+<text x="28" y="40" text-anchor="start" font-size="25" font-weight="650" fill="#142f44">第一笔瞄准方向，何时真正显示？</text>
+<text x="28" y="68" text-anchor="start" font-size="15" font-weight="400" fill="#4b6275">A16 iPad · 每日清台 3D 第一人称 · 从手势识别回调开始计时 · 每个条件一次</text>
+<rect x="28" y="90" width="15" height="15" fill="#cadee8"/>
+<text x="51" y="103" text-anchor="start" font-size="14" font-weight="400" fill="#142f44">等到绘制新方向</text>
+<rect x="225" y="90" width="15" height="15" fill="#45749c"/>
+<text x="248" y="103" text-anchor="start" font-size="14" font-weight="400" fill="#142f44">绘制与提交等待¹</text>
+<rect x="430" y="90" width="15" height="15" fill="#098278"/>
+<text x="453" y="103" text-anchor="start" font-size="14" font-weight="400" fill="#142f44">GPU 绘制</text>
+<rect x="592" y="90" width="15" height="15" fill="#8262a6"/>
+<text x="615" y="103" text-anchor="start" font-size="14" font-weight="400" fill="#142f44">合成与呈现</text>
+<rect x="757" y="90" width="15" height="15" fill="#cb491e"/>
+<text x="780" y="103" text-anchor="start" font-size="14" font-weight="400" fill="#142f44">其中创建着色器库</text>
+<rect x="220.0" y="144" width="1" height="218" fill="#d8e2eb"/>
+<text x="220.0" y="135" text-anchor="middle" font-size="13" font-weight="400" fill="#4b6275">0</text>
+<rect x="308.0" y="144" width="1" height="218" fill="#d8e2eb"/>
+<text x="308.0" y="135" text-anchor="middle" font-size="13" font-weight="400" fill="#4b6275">20</text>
+<rect x="396.0" y="144" width="1" height="218" fill="#d8e2eb"/>
+<text x="396.0" y="135" text-anchor="middle" font-size="13" font-weight="400" fill="#4b6275">40</text>
+<rect x="484.0" y="144" width="1" height="218" fill="#d8e2eb"/>
+<text x="484.0" y="135" text-anchor="middle" font-size="13" font-weight="400" fill="#4b6275">60</text>
+<rect x="572.0" y="144" width="1" height="218" fill="#d8e2eb"/>
+<text x="572.0" y="135" text-anchor="middle" font-size="13" font-weight="400" fill="#4b6275">80</text>
+<rect x="660.0" y="144" width="1" height="218" fill="#d8e2eb"/>
+<text x="660.0" y="135" text-anchor="middle" font-size="13" font-weight="400" fill="#4b6275">100</text>
+<rect x="748.0" y="144" width="1" height="218" fill="#d8e2eb"/>
+<text x="748.0" y="135" text-anchor="middle" font-size="13" font-weight="400" fill="#4b6275">120</text>
+<rect x="836.0" y="144" width="1" height="218" fill="#d8e2eb"/>
+<text x="836.0" y="135" text-anchor="middle" font-size="13" font-weight="400" fill="#4b6275">140</text>
+<rect x="924.0" y="144" width="1" height="218" fill="#d8e2eb"/>
+<text x="924.0" y="135" text-anchor="middle" font-size="13" font-weight="400" fill="#4b6275">160</text>
+<text x="961" y="135" text-anchor="start" font-size="13" font-weight="400" fill="#4b6275">毫秒</text>
+<text x="28" y="166" text-anchor="start" font-size="16" font-weight="600" fill="#142f44">W59  原始</text>
+<text x="28" y="185" text-anchor="start" font-size="13" font-weight="400" fill="#4b6275">首绘旧方向，第二帧更新</text>
+<rect x="220.0" y="157" width="89.64102400000002" height="26" fill="#cadee8"/>
+<rect x="309.641024" y="157" width="58.41924" height="26" fill="#45749c"/>
+<rect x="368.060264" y="157" width="135.0349" height="26" fill="#098278"/>
+<rect x="503.095164" y="157" width="164.33731600000004" height="26" fill="#8262a6"/>
+<text x="677.43248" y="176" text-anchor="start" font-size="16" font-weight="650" fill="#142f44">101.69 ms</text>
+<text x="28" y="221" text-anchor="start" font-size="16" font-weight="600" fill="#142f44">W59  仅高光缓存</text>
+<text x="28" y="240" text-anchor="start" font-size="13" font-weight="400" fill="#4b6275">首绘旧方向，第二帧更新</text>
+<rect x="220.0" y="212" width="85.69897600000002" height="26" fill="#cadee8"/>
+<rect x="305.698976" y="212" width="40.00057599999997" height="26" fill="#45749c"/>
+<rect x="345.699552" y="212" width="150.88004800000004" height="26" fill="#098278"/>
+<rect x="496.5796" y="212" width="100.00188000000003" height="26" fill="#8262a6"/>
+<text x="606.58148" y="231" text-anchor="start" font-size="16" font-weight="650" fill="#142f44">85.59 ms</text>
+<text x="28" y="276" text-anchor="start" font-size="16" font-weight="600" fill="#142f44">W60  仅调唤醒</text>
+<text x="28" y="295" text-anchor="start" font-size="13" font-weight="400" fill="#4b6275">首绘已读到新方向</text>
+<rect x="220.0" y="267" width="86.62662799999998" height="26" fill="#cadee8"/>
+<rect x="306.626628" y="267" width="406.24817200000007" height="26" fill="#45749c"/>
+<rect x="712.8748" y="267" width="101.36755200000005" height="26" fill="#098278"/>
+<rect x="814.2423520000001" y="267" width="75.76852800000006" height="26" fill="#8262a6"/>
+<rect x="317.358624" y="267" width="353.878228" height="26" fill="#cb491e"/>
+<text x="494.297738" y="285" text-anchor="middle" font-size="14" font-weight="600" fill="white">建库 80.43 ms</text>
+<text x="900.0108800000002" y="286" text-anchor="start" font-size="16" font-weight="650" fill="#142f44">152.28 ms</text>
+<text x="28" y="331" text-anchor="start" font-size="16" font-weight="600" fill="#142f44">W60  唤醒＋高光</text>
+<text x="28" y="350" text-anchor="start" font-size="13" font-weight="400" fill="#4b6275">首绘已读到新方向</text>
+<rect x="220.0" y="322" width="88.03410000000002" height="26" fill="#cadee8"/>
+<rect x="308.0341" y="322" width="386.82938799999994" height="26" fill="#45749c"/>
+<rect x="694.863488" y="322" width="160.17817200000013" height="26" fill="#098278"/>
+<rect x="855.0416600000001" y="322" width="36.0256599999999" height="26" fill="#8262a6"/>
+<rect x="320.153812" y="322" width="340.16307600000005" height="26" fill="#cb491e"/>
+<text x="490.23535000000004" y="340" text-anchor="middle" font-size="14" font-weight="600" fill="white">建库 77.31 ms</text>
+<text x="901.06732" y="341" text-anchor="start" font-size="16" font-weight="650" fill="#142f44">152.52 ms</text>
+<rect x="28" y="379" width="988" height="1" fill="#ccd8e1"/>
+<text x="28" y="405" text-anchor="start" font-size="14" font-weight="400" fill="#142f44">¹ 蓝色与橙色合计从读取第 1 笔的绘制入口至 GPU 开始，包含提交和排队。W59 的首个旧方向帧不单独绘制。</text>
+<text x="28" y="430" text-anchor="start" font-size="14" font-weight="400" fill="#142f44">四段手势后续输入不同，不能按柱长推算稳定收益。W59 在切换镜头时另有 58–60 ms 建库，未计入此图。</text>
+<text x="28" y="454" text-anchor="start" font-size="14" font-weight="400" fill="#142f44">显示按同一表面、绘制命令、合成依赖和内屏交换判定。四段首笔均缺少同帧非零应用回执。</text>
+</g></svg>

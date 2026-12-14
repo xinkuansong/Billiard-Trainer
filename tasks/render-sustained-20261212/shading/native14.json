@@ -1,0 +1,279 @@
+{
+  "uuids": [
+    "E610B16A-9CC3-46E2-AFC9-144BCA8DC850",
+    "21F9C6A9-4E4B-4B21-8A03-7A37CCA032D7"
+  ],
+  "zipSHA": "6f26a82634c1619f1b5552532f77a23017053943966c7c385b56b42846d1c2d1",
+  "draws": [
+    {
+      "host": "W27",
+      "offset": 159236,
+      "shader": "BA0871DC07C7EAEE",
+      "bindings": {
+        "u_normalTexture": 4,
+        "u_roughnessTexture": 5,
+        "u_radianceTexture": 6,
+        "u_irradianceTexture": 8,
+        "u_specularDFGDiffuseHammonTexture": 7,
+        "bakedRailAO": 9
+      },
+      "samplerSlots": [
+        0,
+        1
+      ],
+      "shared": "20D650B56A80605F",
+      "descriptor": [
+        225,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1
+      ],
+      "intensity": [
+        0.6499999761581421,
+        1.0
+      ],
+      "uvScale": [
+        2,
+        2
+      ],
+      "lines": [
+        4113,
+        4162,
+        4182,
+        4349,
+        4640,
+        4673
+      ]
+    },
+    {
+      "host": "W27",
+      "offset": 329212,
+      "shader": "BA0871DC07C7EAEE",
+      "bindings": {
+        "u_normalTexture": 4,
+        "u_roughnessTexture": 5,
+        "u_radianceTexture": 6,
+        "u_irradianceTexture": 8,
+        "u_specularDFGDiffuseHammonTexture": 7,
+        "bakedRailAO": 9
+      },
+      "samplerSlots": [
+        0,
+        1
+      ],
+      "shared": "20D650B56A80605F",
+      "descriptor": [
+        225,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1
+      ],
+      "intensity": [
+        0.6499999761581421,
+        1.0
+      ],
+      "uvScale": [
+        2,
+        2
+      ],
+      "lines": [
+        4113,
+        4162,
+        4182,
+        4349,
+        4640,
+        4673
+      ]
+    },
+    {
+      "host": "Mac",
+      "offset": 16460,
+      "shader": "7D9D0C39CCF9639A",
+      "bindings": {
+        "u_normalTexture": 3,
+        "u_roughnessTexture": 4,
+        "u_radianceTexture": 5,
+        "u_irradianceTexture": 7,
+        "u_specularDFGDiffuseHammonTexture": 6,
+        "bakedRailAO": 8
+      },
+      "samplerSlots": [
+        0,
+        1
+      ],
+      "shared": "B05B1EC4A766DE2E",
+      "descriptor": [
+        225,
+        1,
+        1,
+        2,
+        16,
+        2,
+        2,
+        2,
+        1
+      ],
+      "intensity": [
+        0.6499999761581421,
+        1.0
+      ],
+      "uvScale": [
+        2,
+        2
+      ],
+      "lines": [
+        4130,
+        4179,
+        4199,
+        4366,
+        4657,
+        4690
+      ]
+    },
+    {
+      "host": "Mac",
+      "offset": 34880,
+      "shader": "1A4B574F2A33B886",
+      "bindings": {
+        "u_normalTexture": 3,
+        "u_roughnessTexture": 4,
+        "u_radianceTexture": 5,
+        "u_irradianceTexture": 7,
+        "u_specularDFGDiffuseHammonTexture": 6,
+        "bakedRailAO": 8
+      },
+      "samplerSlots": [
+        0,
+        1
+      ],
+      "shared": "B05B1EC4A766DE2E",
+      "descriptor": [
+        225,
+        1,
+        1,
+        2,
+        16,
+        2,
+        2,
+        2,
+        1
+      ],
+      "intensity": [
+        0.6499999761581421,
+        1.0
+      ],
+      "uvScale": [
+        2,
+        2
+      ],
+      "lines": [
+        4129,
+        4178,
+        4198,
+        4365,
+        4656,
+        4689
+      ]
+    },
+    {
+      "host": "Mac",
+      "offset": 63480,
+      "shader": "806B064CF40F8EEC",
+      "bindings": {
+        "u_normalTexture": 3,
+        "u_roughnessTexture": 4,
+        "u_radianceTexture": 5,
+        "u_irradianceTexture": 7,
+        "u_specularDFGDiffuseHammonTexture": 6,
+        "bakedRailAO": 10
+      },
+      "samplerSlots": [
+        0,
+        1
+      ],
+      "shared": "B05B1EC4A766DE2E",
+      "descriptor": [
+        225,
+        1,
+        1,
+        2,
+        16,
+        2,
+        2,
+        2,
+        1
+      ],
+      "intensity": [
+        0.6499999761581421,
+        1.0
+      ],
+      "uvScale": [
+        2,
+        2
+      ],
+      "lines": [
+        4278,
+        4327,
+        4347,
+        4514,
+        4800,
+        4833
+      ]
+    },
+    {
+      "host": "Mac",
+      "offset": 81940,
+      "shader": "3E99276F767DA454",
+      "bindings": {
+        "u_normalTexture": 3,
+        "u_roughnessTexture": 4,
+        "u_radianceTexture": 5,
+        "u_irradianceTexture": 7,
+        "u_specularDFGDiffuseHammonTexture": 6,
+        "bakedRailAO": 10
+      },
+      "samplerSlots": [
+        0,
+        1
+      ],
+      "shared": "B05B1EC4A766DE2E",
+      "descriptor": [
+        225,
+        1,
+        1,
+        2,
+        16,
+        2,
+        2,
+        2,
+        1
+      ],
+      "intensity": [
+        0.6499999761581421,
+        1.0
+      ],
+      "uvScale": [
+        2,
+        2
+      ],
+      "lines": [
+        4277,
+        4326,
+        4346,
+        4513,
+        4799,
+        4832
+      ]
+    }
+  ]
+}

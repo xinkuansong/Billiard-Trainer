@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>静止后为什么还在画</title>
+<style>
+body{background:#f2f6f4;color:#193e37;font:15px/1.6 system-ui;margin:0}
+main{max-width:1120px;margin:24px auto;padding:0 16px}h1{margin:6px 0;font-size:28px}
+section{background:white;border:1px solid #d6e3dc;border-radius:16px;margin:16px 0;padding:18px}
+h2{font-size:18px;margin:0 0 10px}p{margin:4px 0}small{color:#35705e}
+.scroll{overflow-x:auto}.grid{min-width:880px}.row{display:grid;grid-template-columns:220px 1fr 96px;align-items:center;
+height:40px;border-top:1px solid #ebf0ec;font-size:14px}.row b{text-align:right}.row:first-child{border:0;color:#527067;font-size:12px}
+.bar{position:relative;height:40px;background:repeating-linear-gradient(to right,#e6eeea 0 1px,transparent 1px 11.764706%)}
+.bar span,.bar button{position:absolute;transform:translateX(-50%)}.bar span{top:10px}.bar button{border:0;cursor:pointer;padding:0;border-radius:2px}
+.bar button:focus,.bar button:hover{z-index:5;outline:2px solid #111}
+.draw{height:14px;top:15px;width:6px;background:#166e57}.early{background:#afbfba}
+.edit{height:8px;top:4px;width:8px;background:#d97d26}.idle{background:#7164ad;height:26px;width:2px;top:9px}
+output{display:block;padding:8px 12px;background:#eef5f2;border-radius:8px;margin-top:8px;font-size:14px}
+footer{padding-bottom:24px;color:#516b65;font-size:13px}
+</style><main><small>球迹　/　独立 SceneKit 场景　/　2026.12.12</small>
+<h1>静止后为什么还在画</h1>
+<p>约 317 ms 时，单独请求重绘后画了 1 次，单独改变节点位置后画了 8 次。两者在操作前都已多画 1 次。</p>
+<p>横轴从手势结束或程序设定的等效时刻开始。每个条件只测一次，右侧统计紫线之后的全部绘制回调。</p>
+<p><span style="color:#7164ad">┃ 空闲设置完成</span>　<span style="color:#be671b">■ 操作</span>　<span style="color:#166e57">┃ 之后的绘制</span>　<span style="color:#73867d">┃ 之前的绘制</span></p>
+<section><h2>先看空闲后的两次独立操作</h2><div class="scroll"><div class="grid"><div class="row">操作<div class="bar">
+<span style="left:0.0%">0</span>
+<span style="left:11.764705882352942%">100</span>
+<span style="left:23.529411764705884%">200</span>
+<span style="left:35.294117647058826%">300</span>
+<span style="left:47.05882352941177%">400</span>
+<span style="left:58.8235294117647%">500</span>
+<span style="left:70.58823529411765%">600</span>
+<span style="left:82.3529411764706%">700</span>
+<span style="left:94.11764705882354%">800</span>
+</div><b>空闲后次数</b></div>
+<div class="row">空闲后仅请求重绘<div class="bar">
+<button class="idle" style="left:6.492588%" title="55.19 ms · 空闲后仅请求重绘 · 确认空闲设置，帧率偏好 30" aria-label="55.19 ms · 空闲后仅请求重绘 · 确认空闲设置，帧率偏好 30"></button>
+<button class="edit" style="left:37.246282%" title="316.59 ms · 空闲后仅请求重绘 · 操作结束" aria-label="316.59 ms · 空闲后仅请求重绘 · 操作结束"></button>
+<button class="draw early" style="left:0.030541%" title="0.26 ms · 空闲后仅请求重绘 · 绘制开始，0.33 ms 回调结束" aria-label="0.26 ms · 空闲后仅请求重绘 · 绘制开始，0.33 ms 回调结束"></button>
+<button class="draw early" style="left:1.961741%" title="16.67 ms · 空闲后仅请求重绘 · 绘制开始，16.71 ms 回调结束" aria-label="16.67 ms · 空闲后仅请求重绘 · 绘制开始，16.71 ms 回调结束"></button>
+<button class="draw early" style="left:3.924082%" title="33.35 ms · 空闲后仅请求重绘 · 绘制开始，33.39 ms 回调结束" aria-label="33.35 ms · 空闲后仅请求重绘 · 绘制开始，33.39 ms 回调结束"></button>
+<button class="draw early" style="left:5.881929%" title="50.00 ms · 空闲后仅请求重绘 · 绘制开始，50.03 ms 回调结束" aria-label="50.00 ms · 空闲后仅请求重绘 · 绘制开始，50.03 ms 回调结束"></button>
+<button class="draw" style="left:7.845153%" title="66.68 ms · 空闲后仅请求重绘 · 绘制开始，66.71 ms 回调结束" aria-label="66.68 ms · 空闲后仅请求重绘 · 绘制开始，66.71 ms 回调结束"></button>
+<button class="draw" style="left:39.233341%" title="333.48 ms · 空闲后仅请求重绘 · 绘制开始，333.53 ms 回调结束" aria-label="333.48 ms · 空闲后仅请求重绘 · 绘制开始，333.53 ms 回调结束"></button>
+</div><b>2</b></div>
+<div class="row">空闲后仅改位置<div class="bar">
+<button class="idle" style="left:6.623235%" title="56.30 ms · 空闲后仅改位置 · 确认空闲设置，帧率偏好 30" aria-label="56.30 ms · 空闲后仅改位置 · 确认空闲设置，帧率偏好 30"></button>
+<button class="edit" style="left:37.263729%" title="316.74 ms · 空闲后仅改位置 · 操作结束" aria-label="316.74 ms · 空闲后仅改位置 · 操作结束"></button>
+<button class="draw early" style="left:0.016659%" title="0.14 ms · 空闲后仅改位置 · 绘制开始，0.17 ms 回调结束" aria-label="0.14 ms · 空闲后仅改位置 · 绘制开始，0.17 ms 回调结束"></button>
+<button class="draw early" style="left:1.986694%" title="16.89 ms · 空闲后仅改位置 · 绘制开始，16.93 ms 回调结束" aria-label="16.89 ms · 空闲后仅改位置 · 绘制开始，16.93 ms 回调结束"></button>
+<button class="draw early" style="left:3.946682%" title="33.55 ms · 空闲后仅改位置 · 绘制开始，33.60 ms 回调结束" aria-label="33.55 ms · 空闲后仅改位置 · 绘制开始，33.60 ms 回调结束"></button>
+<button class="draw early" style="left:5.917459%" title="50.30 ms · 空闲后仅改位置 · 绘制开始，50.34 ms 回调结束" aria-label="50.30 ms · 空闲后仅改位置 · 绘制开始，50.34 ms 回调结束"></button>
+<button class="draw" style="left:9.841000%" title="83.65 ms · 空闲后仅改位置 · 绘制开始，83.70 ms 回调结束" aria-label="83.65 ms · 空闲后仅改位置 · 绘制开始，83.70 ms 回调结束"></button>
+<button class="draw" style="left:41.201518%" title="350.21 ms · 空闲后仅改位置 · 绘制开始，350.26 ms 回调结束" aria-label="350.21 ms · 空闲后仅改位置 · 绘制开始，350.26 ms 回调结束"></button>
+<button class="draw" style="left:45.127894%" title="383.59 ms · 空闲后仅改位置 · 绘制开始，383.63 ms 回调结束" aria-label="383.59 ms · 空闲后仅改位置 · 绘制开始，383.63 ms 回调结束"></button>
+<button class="draw" style="left:49.042965%" title="416.87 ms · 空闲后仅改位置 · 绘制开始，416.89 ms 回调结束" aria-label="416.87 ms · 空闲后仅改位置 · 绘制开始，416.89 ms 回调结束"></button>
+<button class="draw" style="left:52.947353%" title="450.05 ms · 空闲后仅改位置 · 绘制开始，450.08 ms 回调结束" aria-label="450.05 ms · 空闲后仅改位置 · 绘制开始，450.08 ms 回调结束"></button>
+<button class="draw" style="left:56.885918%" title="483.53 ms · 空闲后仅改位置 · 绘制开始，483.55 ms 回调结束" aria-label="483.53 ms · 空闲后仅改位置 · 绘制开始，483.55 ms 回调结束"></button>
+<button class="draw" style="left:60.792247%" title="516.73 ms · 空闲后仅改位置 · 绘制开始，516.76 ms 回调结束" aria-label="516.73 ms · 空闲后仅改位置 · 绘制开始，516.76 ms 回调结束"></button>
+<button class="draw" style="left:64.708388%" title="550.02 ms · 空闲后仅改位置 · 绘制开始，550.04 ms 回调结束" aria-label="550.02 ms · 空闲后仅改位置 · 绘制开始，550.04 ms 回调结束"></button>
+<button class="draw" style="left:68.629188%" title="583.35 ms · 空闲后仅改位置 · 绘制开始，583.37 ms 回调结束" aria-label="583.35 ms · 空闲后仅改位置 · 绘制开始，583.37 ms 回调结束"></button>
+</div><b>9</b></div>
+</div></div><output>点选标记或用 Tab 键查看实际时间。</output></section>
+<section><h2>触摸和播放设置</h2><div class="scroll"><div class="grid"><div class="row">操作<div class="bar">
+<span style="left:0.0%">0</span>
+<span style="left:11.764705882352942%">100</span>
+<span style="left:23.529411764705884%">200</span>
+<span style="left:35.294117647058826%">300</span>
+<span style="left:47.05882352941177%">400</span>
+<span style="left:58.8235294117647%">500</span>
+<span style="left:70.58823529411765%">600</span>
+<span style="left:82.3529411764706%">700</span>
+<span style="left:94.11764705882354%">800</span>
+</div><b>空闲后次数</b></div>
+<div class="row">程序控制，无触摸<div class="bar">
+<button class="idle" style="left:6.584471%" title="55.97 ms · 程序控制，无触摸 · 确认空闲设置，帧率偏好 30" aria-label="55.97 ms · 程序控制，无触摸 · 确认空闲设置，帧率偏好 30"></button>
+<button class="draw early" style="left:0.007894%" title="0.07 ms · 程序控制，无触摸 · 绘制开始，0.08 ms 回调结束" aria-label="0.07 ms · 程序控制，无触摸 · 绘制开始，0.08 ms 回调结束"></button>
+<button class="draw early" style="left:1.969176%" title="16.74 ms · 程序控制，无触摸 · 绘制开始，16.76 ms 回调结束" aria-label="16.74 ms · 程序控制，无触摸 · 绘制开始，16.76 ms 回调结束"></button>
+<button class="draw early" style="left:3.934941%" title="33.45 ms · 程序控制，无触摸 · 绘制开始，33.46 ms 回调结束" aria-label="33.45 ms · 程序控制，无触摸 · 绘制开始，33.46 ms 回调结束"></button>
+<button class="draw early" style="left:5.895671%" title="50.11 ms · 程序控制，无触摸 · 绘制开始，50.13 ms 回调结束" aria-label="50.11 ms · 程序控制，无触摸 · 绘制开始，50.13 ms 回调结束"></button>
+<button class="draw" style="left:7.844953%" title="66.68 ms · 程序控制，无触摸 · 绘制开始，66.69 ms 回调结束" aria-label="66.68 ms · 程序控制，无触摸 · 绘制开始，66.69 ms 回调结束"></button>
+</div><b>1</b></div>
+<div class="row">直接拖动<div class="bar">
+<button class="idle" style="left:6.514588%" title="55.37 ms · 直接拖动 · 确认空闲设置，帧率偏好 30" aria-label="55.37 ms · 直接拖动 · 确认空闲设置，帧率偏好 30"></button>
+<button class="draw early" style="left:1.911729%" title="16.25 ms · 直接拖动 · 绘制开始，16.29 ms 回调结束" aria-label="16.25 ms · 直接拖动 · 绘制开始，16.29 ms 回调结束"></button>
+<button class="draw early" style="left:3.880365%" title="32.98 ms · 直接拖动 · 绘制开始，33.04 ms 回调结束" aria-label="32.98 ms · 直接拖动 · 绘制开始，33.04 ms 回调结束"></button>
+<button class="draw early" style="left:5.835153%" title="49.60 ms · 直接拖动 · 绘制开始，49.65 ms 回调结束" aria-label="49.60 ms · 直接拖动 · 绘制开始，49.65 ms 回调结束"></button>
+<button class="draw" style="left:9.754659%" title="82.91 ms · 直接拖动 · 绘制开始，82.95 ms 回调结束" aria-label="82.91 ms · 直接拖动 · 绘制开始，82.95 ms 回调结束"></button>
+</div><b>1</b></div>
+<div class="row">透明同级视图接收拖动<div class="bar">
+<button class="idle" style="left:6.741212%" title="57.30 ms · 透明同级视图接收拖动 · 确认空闲设置，帧率偏好 30" aria-label="57.30 ms · 透明同级视图接收拖动 · 确认空闲设置，帧率偏好 30"></button>
+<button class="draw early" style="left:1.948765%" title="16.56 ms · 透明同级视图接收拖动 · 绘制开始，16.58 ms 回调结束" aria-label="16.56 ms · 透明同级视图接收拖动 · 绘制开始，16.58 ms 回调结束"></button>
+<button class="draw early" style="left:3.910788%" title="33.24 ms · 透明同级视图接收拖动 · 绘制开始，33.27 ms 回调结束" aria-label="33.24 ms · 透明同级视图接收拖动 · 绘制开始，33.27 ms 回调结束"></button>
+<button class="draw early" style="left:5.868741%" title="49.88 ms · 透明同级视图接收拖动 · 绘制开始，49.90 ms 回调结束" aria-label="49.88 ms · 透明同级视图接收拖动 · 绘制开始，49.90 ms 回调结束"></button>
+<button class="draw" style="left:9.789153%" title="83.21 ms · 透明同级视图接收拖动 · 绘制开始，83.23 ms 回调结束" aria-label="83.21 ms · 透明同级视图接收拖动 · 绘制开始，83.23 ms 回调结束"></button>
+</div><b>1</b></div>
+<div class="row">停播放，保留 60 偏好<div class="bar">
+<button class="idle" style="left:6.542153%" title="55.61 ms · 停播放，保留 60 偏好 · 确认空闲设置，帧率偏好 60" aria-label="55.61 ms · 停播放，保留 60 偏好 · 确认空闲设置，帧率偏好 60"></button>
+<button class="draw early" style="left:1.937906%" title="16.47 ms · 停播放，保留 60 偏好 · 绘制开始，16.50 ms 回调结束" aria-label="16.47 ms · 停播放，保留 60 偏好 · 绘制开始，16.50 ms 回调结束"></button>
+<button class="draw early" style="left:3.918129%" title="33.30 ms · 停播放，保留 60 偏好 · 绘制开始，33.36 ms 回调结束" aria-label="33.30 ms · 停播放，保留 60 偏好 · 绘制开始，33.36 ms 回调结束"></button>
+<button class="draw early" style="left:5.880094%" title="49.98 ms · 停播放，保留 60 偏好 · 绘制开始，50.03 ms 回调结束" aria-label="49.98 ms · 停播放，保留 60 偏好 · 绘制开始，50.03 ms 回调结束"></button>
+<button class="draw" style="left:7.841400%" title="66.65 ms · 停播放，保留 60 偏好 · 绘制开始，66.70 ms 回调结束" aria-label="66.65 ms · 停播放，保留 60 偏好 · 绘制开始，66.70 ms 回调结束"></button>
+</div><b>1</b></div>
+<div class="row">全程空闲，直接拖动<div class="bar">
+<button class="idle" style="left:6.518741%" title="55.41 ms · 全程空闲，直接拖动 · 确认空闲设置，帧率偏好 30" aria-label="55.41 ms · 全程空闲，直接拖动 · 确认空闲设置，帧率偏好 30"></button>
+</div><b>0</b></div>
+<div class="row">拖动后改位置<div class="bar">
+<button class="idle" style="left:6.711953%" title="57.05 ms · 拖动后改位置 · 确认空闲设置，帧率偏好 30" aria-label="57.05 ms · 拖动后改位置 · 确认空闲设置，帧率偏好 30"></button>
+<button class="edit" style="left:3.600212%" title="30.60 ms · 拖动后改位置 · 操作结束" aria-label="30.60 ms · 拖动后改位置 · 操作结束"></button>
+<button class="draw early" style="left:1.936824%" title="16.46 ms · 拖动后改位置 · 绘制开始，16.51 ms 回调结束" aria-label="16.46 ms · 拖动后改位置 · 绘制开始，16.51 ms 回调结束"></button>
+<button class="draw early" style="left:3.883353%" title="33.01 ms · 拖动后改位置 · 绘制开始，33.04 ms 回调结束" aria-label="33.01 ms · 拖动后改位置 · 绘制开始，33.04 ms 回调结束"></button>
+<button class="draw early" style="left:5.861212%" title="49.82 ms · 拖动后改位置 · 绘制开始，49.86 ms 回调结束" aria-label="49.82 ms · 拖动后改位置 · 绘制开始，49.86 ms 回调结束"></button>
+<button class="draw" style="left:9.788482%" title="83.20 ms · 拖动后改位置 · 绘制开始，83.24 ms 回调结束" aria-label="83.20 ms · 拖动后改位置 · 绘制开始，83.24 ms 回调结束"></button>
+<button class="draw" style="left:13.696729%" title="116.42 ms · 拖动后改位置 · 绘制开始，116.46 ms 回调结束" aria-label="116.42 ms · 拖动后改位置 · 绘制开始，116.46 ms 回调结束"></button>
+<button class="draw" style="left:17.619482%" title="149.77 ms · 拖动后改位置 · 绘制开始，149.81 ms 回调结束" aria-label="149.77 ms · 拖动后改位置 · 绘制开始，149.81 ms 回调结束"></button>
+<button class="draw" style="left:21.547718%" title="183.16 ms · 拖动后改位置 · 绘制开始，183.20 ms 回调结束" aria-label="183.16 ms · 拖动后改位置 · 绘制开始，183.20 ms 回调结束"></button>
+<button class="draw" style="left:25.458918%" title="216.40 ms · 拖动后改位置 · 绘制开始，216.44 ms 回调结束" aria-label="216.40 ms · 拖动后改位置 · 绘制开始，216.44 ms 回调结束"></button>
+<button class="draw" style="left:29.391447%" title="249.83 ms · 拖动后改位置 · 绘制开始，249.87 ms 回调结束" aria-label="249.83 ms · 拖动后改位置 · 绘制开始，249.87 ms 回调结束"></button>
+<button class="draw" style="left:33.307929%" title="283.12 ms · 拖动后改位置 · 绘制开始，283.18 ms 回调结束" aria-label="283.12 ms · 拖动后改位置 · 绘制开始，283.18 ms 回调结束"></button>
+</div><b>7</b></div>
+<div class="row">先后改位置，再请求重绘<div class="bar">
+<button class="idle" style="left:6.751424%" title="57.39 ms · 先后改位置，再请求重绘 · 确认空闲设置，帧率偏好 30" aria-label="57.39 ms · 先后改位置，再请求重绘 · 确认空闲设置，帧率偏好 30"></button>
+<button class="edit" style="left:3.590318%" title="30.52 ms · 先后改位置，再请求重绘 · 操作结束" aria-label="30.52 ms · 先后改位置，再请求重绘 · 操作结束"></button>
+<button class="edit" style="left:37.212588%" title="316.31 ms · 先后改位置，再请求重绘 · 操作结束" aria-label="316.31 ms · 先后改位置，再请求重绘 · 操作结束"></button>
+<button class="draw early" style="left:1.941106%" title="16.50 ms · 先后改位置，再请求重绘 · 绘制开始，16.55 ms 回调结束" aria-label="16.50 ms · 先后改位置，再请求重绘 · 绘制开始，16.55 ms 回调结束"></button>
+<button class="draw early" style="left:3.890306%" title="33.07 ms · 先后改位置，再请求重绘 · 绘制开始，33.11 ms 回调结束" aria-label="33.07 ms · 先后改位置，再请求重绘 · 绘制开始，33.11 ms 回调结束"></button>
+<button class="draw early" style="left:5.854165%" title="49.76 ms · 先后改位置，再请求重绘 · 绘制开始，49.80 ms 回调结束" aria-label="49.76 ms · 先后改位置，再请求重绘 · 绘制开始，49.80 ms 回调结束"></button>
+<button class="draw" style="left:9.771600%" title="83.06 ms · 先后改位置，再请求重绘 · 绘制开始，83.09 ms 回调结束" aria-label="83.06 ms · 先后改位置，再请求重绘 · 绘制开始，83.09 ms 回调结束"></button>
+<button class="draw" style="left:13.697412%" title="116.43 ms · 先后改位置，再请求重绘 · 绘制开始，116.47 ms 回调结束" aria-label="116.43 ms · 先后改位置，再请求重绘 · 绘制开始，116.47 ms 回调结束"></button>
+<button class="draw" style="left:17.623776%" title="149.80 ms · 先后改位置，再请求重绘 · 绘制开始，149.85 ms 回调结束" aria-label="149.80 ms · 先后改位置，再请求重绘 · 绘制开始，149.85 ms 回调结束"></button>
+<button class="draw" style="left:21.539000%" title="183.08 ms · 先后改位置，再请求重绘 · 绘制开始，183.12 ms 回调结束" aria-label="183.08 ms · 先后改位置，再请求重绘 · 绘制开始，183.12 ms 回调结束"></button>
+<button class="draw" style="left:25.459576%" title="216.41 ms · 先后改位置，再请求重绘 · 绘制开始，216.44 ms 回调结束" aria-label="216.41 ms · 先后改位置，再请求重绘 · 绘制开始，216.44 ms 回调结束"></button>
+<button class="draw" style="left:29.379353%" title="249.72 ms · 先后改位置，再请求重绘 · 绘制开始，249.76 ms 回调结束" aria-label="249.72 ms · 先后改位置，再请求重绘 · 绘制开始，249.76 ms 回调结束"></button>
+<button class="draw" style="left:33.308482%" title="283.12 ms · 先后改位置，再请求重绘 · 绘制开始，283.17 ms 回调结束" aria-label="283.12 ms · 先后改位置，再请求重绘 · 绘制开始，283.17 ms 回调结束"></button>
+<button class="draw" style="left:41.157376%" title="349.84 ms · 先后改位置，再请求重绘 · 绘制开始，349.88 ms 回调结束" aria-label="349.84 ms · 先后改位置，再请求重绘 · 绘制开始，349.88 ms 回调结束"></button>
+<button class="draw" style="left:45.071447%" title="383.11 ms · 先后改位置，再请求重绘 · 绘制开始，383.15 ms 回调结束" aria-label="383.11 ms · 先后改位置，再请求重绘 · 绘制开始，383.15 ms 回调结束"></button>
+<button class="draw" style="left:49.012741%" title="416.61 ms · 先后改位置，再请求重绘 · 绘制开始，416.67 ms 回调结束" aria-label="416.61 ms · 先后改位置，再请求重绘 · 绘制开始，416.67 ms 回调结束"></button>
+<button class="draw" style="left:52.911647%" title="449.75 ms · 先后改位置，再请求重绘 · 绘制开始，449.79 ms 回调结束" aria-label="449.75 ms · 先后改位置，再请求重绘 · 绘制开始，449.79 ms 回调结束"></button>
+<button class="draw" style="left:56.835247%" title="483.10 ms · 先后改位置，再请求重绘 · 绘制开始，483.14 ms 回调结束" aria-label="483.10 ms · 先后改位置，再请求重绘 · 绘制开始，483.14 ms 回调结束"></button>
+<button class="draw" style="left:60.756847%" title="516.43 ms · 先后改位置，再请求重绘 · 绘制开始，516.48 ms 回调结束" aria-label="516.43 ms · 先后改位置，再请求重绘 · 绘制开始，516.48 ms 回调结束"></button>
+<button class="draw" style="left:64.678976%" title="549.77 ms · 先后改位置，再请求重绘 · 绘制开始，549.81 ms 回调结束" aria-label="549.77 ms · 先后改位置，再请求重绘 · 绘制开始，549.81 ms 回调结束"></button>
+<button class="draw" style="left:68.600294%" title="583.10 ms · 先后改位置，再请求重绘 · 绘制开始，583.15 ms 回调结束" aria-label="583.10 ms · 先后改位置，再请求重绘 · 绘制开始，583.15 ms 回调结束"></button>
+</div><b>15</b></div>
+<div class="row">无触摸，先后改位置再重绘<div class="bar">
+<button class="idle" style="left:6.799247%" title="57.79 ms · 无触摸，先后改位置再重绘 · 确认空闲设置，帧率偏好 30" aria-label="57.79 ms · 无触摸，先后改位置再重绘 · 确认空闲设置，帧率偏好 30"></button>
+<button class="edit" style="left:3.639553%" title="30.94 ms · 无触摸，先后改位置再重绘 · 操作结束" aria-label="30.94 ms · 无触摸，先后改位置再重绘 · 操作结束"></button>
+<button class="edit" style="left:37.261071%" title="316.72 ms · 无触摸，先后改位置再重绘 · 操作结束" aria-label="316.72 ms · 无触摸，先后改位置再重绘 · 操作结束"></button>
+<button class="draw early" style="left:0.011871%" title="0.10 ms · 无触摸，先后改位置再重绘 · 绘制开始，0.12 ms 回调结束" aria-label="0.10 ms · 无触摸，先后改位置再重绘 · 绘制开始，0.12 ms 回调结束"></button>
+<button class="draw early" style="left:1.971424%" title="16.76 ms · 无触摸，先后改位置再重绘 · 绘制开始，16.78 ms 回调结束" aria-label="16.76 ms · 无触摸，先后改位置再重绘 · 绘制开始，16.78 ms 回调结束"></button>
+<button class="draw early" style="left:3.931729%" title="33.42 ms · 无触摸，先后改位置再重绘 · 绘制开始，33.45 ms 回调结束" aria-label="33.42 ms · 无触摸，先后改位置再重绘 · 绘制开始，33.45 ms 回调结束"></button>
+<button class="draw early" style="left:5.894718%" title="50.11 ms · 无触摸，先后改位置再重绘 · 绘制开始，50.13 ms 回调结束" aria-label="50.11 ms · 无触摸，先后改位置再重绘 · 绘制开始，50.13 ms 回调结束"></button>
+<button class="draw" style="left:9.815965%" title="83.44 ms · 无触摸，先后改位置再重绘 · 绘制开始，83.46 ms 回调结束" aria-label="83.44 ms · 无触摸，先后改位置再重绘 · 绘制开始，83.46 ms 回调结束"></button>
+<button class="draw" style="left:13.750800%" title="116.88 ms · 无触摸，先后改位置再重绘 · 绘制开始，116.94 ms 回调结束" aria-label="116.88 ms · 无触摸，先后改位置再重绘 · 绘制开始，116.94 ms 回调结束"></button>
+<button class="draw" style="left:17.669376%" title="150.19 ms · 无触摸，先后改位置再重绘 · 绘制开始，150.24 ms 回调结束" aria-label="150.19 ms · 无触摸，先后改位置再重绘 · 绘制开始，150.24 ms 回调结束"></button>
+<button class="draw" style="left:21.594588%" title="183.55 ms · 无触摸，先后改位置再重绘 · 绘制开始，183.60 ms 回调结束" aria-label="183.55 ms · 无触摸，先后改位置再重绘 · 绘制开始，183.60 ms 回调结束"></button>
+<button class="draw" style="left:25.520071%" title="216.92 ms · 无触摸，先后改位置再重绘 · 绘制开始，216.97 ms 回调结束" aria-label="216.92 ms · 无触摸，先后改位置再重绘 · 绘制开始，216.97 ms 回调结束"></button>
+<button class="draw" style="left:29.433729%" title="250.19 ms · 无触摸，先后改位置再重绘 · 绘制开始，250.23 ms 回调结束" aria-label="250.19 ms · 无触摸，先后改位置再重绘 · 绘制开始，250.23 ms 回调结束"></button>
+<button class="draw" style="left:33.360647%" title="283.57 ms · 无触摸，先后改位置再重绘 · 绘制开始，283.61 ms 回调结束" aria-label="283.57 ms · 无触摸，先后改位置再重绘 · 绘制开始，283.61 ms 回调结束"></button>
+<button class="draw" style="left:41.206706%" title="350.26 ms · 无触摸，先后改位置再重绘 · 绘制开始，350.31 ms 回调结束" aria-label="350.26 ms · 无触摸，先后改位置再重绘 · 绘制开始，350.31 ms 回调结束"></button>
+<button class="draw" style="left:45.121894%" title="383.54 ms · 无触摸，先后改位置再重绘 · 绘制开始，383.59 ms 回调结束" aria-label="383.54 ms · 无触摸，先后改位置再重绘 · 绘制开始，383.59 ms 回调结束"></button>
+<button class="draw" style="left:49.044341%" title="416.88 ms · 无触摸，先后改位置再重绘 · 绘制开始，416.93 ms 回调结束" aria-label="416.88 ms · 无触摸，先后改位置再重绘 · 绘制开始，416.93 ms 回调结束"></button>
+<button class="draw" style="left:52.975082%" title="450.29 ms · 无触摸，先后改位置再重绘 · 绘制开始，450.34 ms 回调结束" aria-label="450.29 ms · 无触摸，先后改位置再重绘 · 绘制开始，450.34 ms 回调结束"></button>
+<button class="draw" style="left:56.886753%" title="483.54 ms · 无触摸，先后改位置再重绘 · 绘制开始，483.58 ms 回调结束" aria-label="483.54 ms · 无触摸，先后改位置再重绘 · 绘制开始，483.58 ms 回调结束"></button>
+<button class="draw" style="left:60.807341%" title="516.86 ms · 无触摸，先后改位置再重绘 · 绘制开始，516.91 ms 回调结束" aria-label="516.86 ms · 无触摸，先后改位置再重绘 · 绘制开始，516.91 ms 回调结束"></button>
+<button class="draw" style="left:64.730929%" title="550.21 ms · 无触摸，先后改位置再重绘 · 绘制开始，550.26 ms 回调结束" aria-label="550.21 ms · 无触摸，先后改位置再重绘 · 绘制开始，550.26 ms 回调结束"></button>
+<button class="draw" style="left:68.649376%" title="583.52 ms · 无触摸，先后改位置再重绘 · 绘制开始，583.56 ms 回调结束" aria-label="583.52 ms · 无触摸，先后改位置再重绘 · 绘制开始，583.56 ms 回调结束"></button>
+</div><b>15</b></div>
+</div></div><output>点选标记或用 Tab 键查看实际时间。</output></section>
+<section><h2>把场景变化逐项拆开</h2><div class="scroll"><div class="grid"><div class="row">操作<div class="bar">
+<span style="left:0.0%">0</span>
+<span style="left:11.764705882352942%">100</span>
+<span style="left:23.529411764705884%">200</span>
+<span style="left:35.294117647058826%">300</span>
+<span style="left:47.05882352941177%">400</span>
+<span style="left:58.8235294117647%">500</span>
+<span style="left:70.58823529411765%">600</span>
+<span style="left:82.3529411764706%">700</span>
+<span style="left:94.11764705882354%">800</span>
+</div><b>空闲后次数</b></div>
+<div class="row">仅请求重绘<div class="bar">
+<button class="idle" style="left:6.791024%" title="57.72 ms · 仅请求重绘 · 确认空闲设置，帧率偏好 30" aria-label="57.72 ms · 仅请求重绘 · 确认空闲设置，帧率偏好 30"></button>
+<button class="edit" style="left:3.574859%" title="30.39 ms · 仅请求重绘 · 操作结束" aria-label="30.39 ms · 仅请求重绘 · 操作结束"></button>
+<button class="draw early" style="left:0.008729%" title="0.07 ms · 仅请求重绘 · 绘制开始，0.09 ms 回调结束" aria-label="0.07 ms · 仅请求重绘 · 绘制开始，0.09 ms 回调结束"></button>
+<button class="draw early" style="left:1.971000%" title="16.75 ms · 仅请求重绘 · 绘制开始，16.77 ms 回调结束" aria-label="16.75 ms · 仅请求重绘 · 绘制开始，16.77 ms 回调结束"></button>
+<button class="draw early" style="left:3.929282%" title="33.40 ms · 仅请求重绘 · 绘制开始，33.42 ms 回调结束" aria-label="33.40 ms · 仅请求重绘 · 绘制开始，33.42 ms 回调结束"></button>
+<button class="draw early" style="left:5.891553%" title="50.08 ms · 仅请求重绘 · 绘制开始，50.10 ms 回调结束" aria-label="50.08 ms · 仅请求重绘 · 绘制开始，50.10 ms 回调结束"></button>
+<button class="draw" style="left:9.815306%" title="83.43 ms · 仅请求重绘 · 绘制开始，83.45 ms 回调结束" aria-label="83.43 ms · 仅请求重绘 · 绘制开始，83.45 ms 回调结束"></button>
+</div><b>1</b></div>
+<div class="row">位置赋原值<div class="bar">
+<button class="idle" style="left:6.814200%" title="57.92 ms · 位置赋原值 · 确认空闲设置，帧率偏好 30" aria-label="57.92 ms · 位置赋原值 · 确认空闲设置，帧率偏好 30"></button>
+<button class="edit" style="left:3.573965%" title="30.38 ms · 位置赋原值 · 操作结束" aria-label="30.38 ms · 位置赋原值 · 操作结束"></button>
+<button class="draw early" style="left:0.023224%" title="0.20 ms · 位置赋原值 · 绘制开始，0.26 ms 回调结束" aria-label="0.20 ms · 位置赋原值 · 绘制开始，0.26 ms 回调结束"></button>
+<button class="draw early" style="left:1.980024%" title="16.83 ms · 位置赋原值 · 绘制开始，16.88 ms 回调结束" aria-label="16.83 ms · 位置赋原值 · 绘制开始，16.88 ms 回调结束"></button>
+<button class="draw early" style="left:3.936529%" title="33.46 ms · 位置赋原值 · 绘制开始，33.51 ms 回调结束" aria-label="33.46 ms · 位置赋原值 · 绘制开始，33.51 ms 回调结束"></button>
+<button class="draw early" style="left:5.896271%" title="50.12 ms · 位置赋原值 · 绘制开始，50.16 ms 回调结束" aria-label="50.12 ms · 位置赋原值 · 绘制开始，50.16 ms 回调结束"></button>
+<button class="draw" style="left:7.844918%" title="66.68 ms · 位置赋原值 · 绘制开始，66.71 ms 回调结束" aria-label="66.68 ms · 位置赋原值 · 绘制开始，66.71 ms 回调结束"></button>
+</div><b>1</b></div>
+<div class="row">改位置，时长显式设为零<div class="bar">
+<button class="idle" style="left:6.513271%" title="55.36 ms · 改位置，时长显式设为零 · 确认空闲设置，帧率偏好 30" aria-label="55.36 ms · 改位置，时长显式设为零 · 确认空闲设置，帧率偏好 30"></button>
+<button class="edit" style="left:3.576706%" title="30.40 ms · 改位置，时长显式设为零 · 操作结束" aria-label="30.40 ms · 改位置，时长显式设为零 · 操作结束"></button>
+<button class="draw early" style="left:0.009624%" title="0.08 ms · 改位置，时长显式设为零 · 绘制开始，0.10 ms 回调结束" aria-label="0.08 ms · 改位置，时长显式设为零 · 绘制开始，0.10 ms 回调结束"></button>
+<button class="draw early" style="left:1.971624%" title="16.76 ms · 改位置，时长显式设为零 · 绘制开始，16.78 ms 回调结束" aria-label="16.76 ms · 改位置，时长显式设为零 · 绘制开始，16.78 ms 回调结束"></button>
+<button class="draw early" style="left:3.929518%" title="33.40 ms · 改位置，时长显式设为零 · 绘制开始，33.42 ms 回调结束" aria-label="33.40 ms · 改位置，时长显式设为零 · 绘制开始，33.42 ms 回调结束"></button>
+<button class="draw early" style="left:5.892447%" title="50.09 ms · 改位置，时长显式设为零 · 绘制开始，50.11 ms 回调结束" aria-label="50.09 ms · 改位置，时长显式设为零 · 绘制开始，50.11 ms 回调结束"></button>
+<button class="draw" style="left:9.813918%" title="83.42 ms · 改位置，时长显式设为零 · 绘制开始，83.44 ms 回调结束" aria-label="83.42 ms · 改位置，时长显式设为零 · 绘制开始，83.44 ms 回调结束"></button>
+<button class="draw" style="left:13.736671%" title="116.76 ms · 改位置，时长显式设为零 · 绘制开始，116.78 ms 回调结束" aria-label="116.76 ms · 改位置，时长显式设为零 · 绘制开始，116.78 ms 回调结束"></button>
+<button class="draw" style="left:17.656776%" title="150.08 ms · 改位置，时长显式设为零 · 绘制开始，150.10 ms 回调结束" aria-label="150.08 ms · 改位置，时长显式设为零 · 绘制开始，150.10 ms 回调结束"></button>
+<button class="draw" style="left:21.582318%" title="183.45 ms · 改位置，时长显式设为零 · 绘制开始，183.47 ms 回调结束" aria-label="183.45 ms · 改位置，时长显式设为零 · 绘制开始，183.47 ms 回调结束"></button>
+<button class="draw" style="left:25.498965%" title="216.74 ms · 改位置，时长显式设为零 · 绘制开始，216.76 ms 回调结束" aria-label="216.74 ms · 改位置，时长显式设为零 · 绘制开始，216.76 ms 回调结束"></button>
+<button class="draw" style="left:29.423800%" title="250.10 ms · 改位置，时长显式设为零 · 绘制开始，250.12 ms 回调结束" aria-label="250.10 ms · 改位置，时长显式设为零 · 绘制开始，250.12 ms 回调结束"></button>
+<button class="draw" style="left:33.351471%" title="283.49 ms · 改位置，时长显式设为零 · 绘制开始，283.51 ms 回调结束" aria-label="283.49 ms · 改位置，时长显式设为零 · 绘制开始，283.51 ms 回调结束"></button>
+</div><b>7</b></div>
+<div class="row">改位置，无显式事务<div class="bar">
+<button class="idle" style="left:6.509529%" title="55.33 ms · 改位置，无显式事务 · 确认空闲设置，帧率偏好 30" aria-label="55.33 ms · 改位置，无显式事务 · 确认空闲设置，帧率偏好 30"></button>
+<button class="edit" style="left:3.680176%" title="31.28 ms · 改位置，无显式事务 · 操作结束" aria-label="31.28 ms · 改位置，无显式事务 · 操作结束"></button>
+<button class="draw early" style="left:0.020894%" title="0.18 ms · 改位置，无显式事务 · 绘制开始，0.22 ms 回调结束" aria-label="0.18 ms · 改位置，无显式事务 · 绘制开始，0.22 ms 回调结束"></button>
+<button class="draw early" style="left:1.966529%" title="16.72 ms · 改位置，无显式事务 · 绘制开始，16.75 ms 回调结束" aria-label="16.72 ms · 改位置，无显式事务 · 绘制开始，16.75 ms 回调结束"></button>
+<button class="draw early" style="left:3.925000%" title="33.36 ms · 改位置，无显式事务 · 绘制开始，33.39 ms 回调结束" aria-label="33.36 ms · 改位置，无显式事务 · 绘制开始，33.39 ms 回调结束"></button>
+<button class="draw early" style="left:5.895882%" title="50.12 ms · 改位置，无显式事务 · 绘制开始，50.16 ms 回调结束" aria-label="50.12 ms · 改位置，无显式事务 · 绘制开始，50.16 ms 回调结束"></button>
+<button class="draw" style="left:7.859118%" title="66.80 ms · 改位置，无显式事务 · 绘制开始，66.85 ms 回调结束" aria-label="66.80 ms · 改位置，无显式事务 · 绘制开始，66.85 ms 回调结束"></button>
+<button class="draw" style="left:11.789176%" title="100.21 ms · 改位置，无显式事务 · 绘制开始，100.26 ms 回调结束" aria-label="100.21 ms · 改位置，无显式事务 · 绘制开始，100.26 ms 回调结束"></button>
+<button class="draw" style="left:15.705047%" title="133.49 ms · 改位置，无显式事务 · 绘制开始，133.54 ms 回调结束" aria-label="133.49 ms · 改位置，无显式事务 · 绘制开始，133.54 ms 回调结束"></button>
+<button class="draw" style="left:19.633000%" title="166.88 ms · 改位置，无显式事务 · 绘制开始，166.94 ms 回调结束" aria-label="166.88 ms · 改位置，无显式事务 · 绘制开始，166.94 ms 回调结束"></button>
+<button class="draw" style="left:23.554247%" title="200.21 ms · 改位置，无显式事务 · 绘制开始，200.26 ms 回调结束" aria-label="200.21 ms · 改位置，无显式事务 · 绘制开始，200.26 ms 回调结束"></button>
+<button class="draw" style="left:27.464741%" title="233.45 ms · 改位置，无显式事务 · 绘制开始，233.50 ms 回调结束" aria-label="233.45 ms · 改位置，无显式事务 · 绘制开始，233.50 ms 回调结束"></button>
+<button class="draw" style="left:31.394588%" title="266.85 ms · 改位置，无显式事务 · 绘制开始，266.89 ms 回调结束" aria-label="266.85 ms · 改位置，无显式事务 · 绘制开始，266.89 ms 回调结束"></button>
+<button class="draw" style="left:35.317388%" title="300.20 ms · 改位置，无显式事务 · 绘制开始，300.25 ms 回调结束" aria-label="300.20 ms · 改位置，无显式事务 · 绘制开始，300.25 ms 回调结束"></button>
+</div><b>8</b></div>
+<div class="row">换成等价子节点<div class="bar">
+<button class="idle" style="left:6.510965%" title="55.34 ms · 换成等价子节点 · 确认空闲设置，帧率偏好 30" aria-label="55.34 ms · 换成等价子节点 · 确认空闲设置，帧率偏好 30"></button>
+<button class="edit" style="left:3.579741%" title="30.43 ms · 换成等价子节点 · 操作结束" aria-label="30.43 ms · 换成等价子节点 · 操作结束"></button>
+<button class="draw early" style="left:0.005741%" title="0.05 ms · 换成等价子节点 · 绘制开始，0.06 ms 回调结束" aria-label="0.05 ms · 换成等价子节点 · 绘制开始，0.06 ms 回调结束"></button>
+<button class="draw early" style="left:1.981918%" title="16.85 ms · 换成等价子节点 · 绘制开始，16.88 ms 回调结束" aria-label="16.85 ms · 换成等价子节点 · 绘制开始，16.88 ms 回调结束"></button>
+<button class="draw early" style="left:3.941353%" title="33.50 ms · 换成等价子节点 · 绘制开始，33.53 ms 回调结束" aria-label="33.50 ms · 换成等价子节点 · 绘制开始，33.53 ms 回调结束"></button>
+<button class="draw early" style="left:5.910565%" title="50.24 ms · 换成等价子节点 · 绘制开始，50.27 ms 回调结束" aria-label="50.24 ms · 换成等价子节点 · 绘制开始，50.27 ms 回调结束"></button>
+<button class="draw" style="left:9.811671%" title="83.40 ms · 换成等价子节点 · 绘制开始，83.42 ms 回调结束" aria-label="83.40 ms · 换成等价子节点 · 绘制开始，83.42 ms 回调结束"></button>
+<button class="draw" style="left:13.735859%" title="116.75 ms · 换成等价子节点 · 绘制开始，116.77 ms 回调结束" aria-label="116.75 ms · 换成等价子节点 · 绘制开始，116.77 ms 回调结束"></button>
+<button class="draw" style="left:17.677271%" title="150.26 ms · 换成等价子节点 · 绘制开始，150.28 ms 回调结束" aria-label="150.26 ms · 换成等价子节点 · 绘制开始，150.28 ms 回调结束"></button>
+<button class="draw" style="left:21.590176%" title="183.52 ms · 换成等价子节点 · 绘制开始，183.55 ms 回调结束" aria-label="183.52 ms · 换成等价子节点 · 绘制开始，183.55 ms 回调结束"></button>
+<button class="draw" style="left:25.509447%" title="216.83 ms · 换成等价子节点 · 绘制开始，216.86 ms 回调结束" aria-label="216.83 ms · 换成等价子节点 · 绘制开始，216.86 ms 回调结束"></button>
+<button class="draw" style="left:29.428176%" title="250.14 ms · 换成等价子节点 · 绘制开始，250.16 ms 回调结束" aria-label="250.14 ms · 换成等价子节点 · 绘制开始，250.16 ms 回调结束"></button>
+<button class="draw" style="left:33.363800%" title="283.59 ms · 换成等价子节点 · 绘制开始，283.64 ms 回调结束" aria-label="283.59 ms · 换成等价子节点 · 绘制开始，283.64 ms 回调结束"></button>
+</div><b>7</b></div>
+<div class="row">隐藏再恢复<div class="bar">
+<button class="idle" style="left:6.507918%" title="55.32 ms · 隐藏再恢复 · 确认空闲设置，帧率偏好 30" aria-label="55.32 ms · 隐藏再恢复 · 确认空闲设置，帧率偏好 30"></button>
+<button class="edit" style="left:3.577753%" title="30.41 ms · 隐藏再恢复 · 操作结束" aria-label="30.41 ms · 隐藏再恢复 · 操作结束"></button>
+<button class="draw early" style="left:0.009247%" title="0.08 ms · 隐藏再恢复 · 绘制开始，0.09 ms 回调结束" aria-label="0.08 ms · 隐藏再恢复 · 绘制开始，0.09 ms 回调结束"></button>
+<button class="draw early" style="left:1.970118%" title="16.75 ms · 隐藏再恢复 · 绘制开始，16.76 ms 回调结束" aria-label="16.75 ms · 隐藏再恢复 · 绘制开始，16.76 ms 回调结束"></button>
+<button class="draw early" style="left:3.937224%" title="33.47 ms · 隐藏再恢复 · 绘制开始，33.49 ms 回调结束" aria-label="33.47 ms · 隐藏再恢复 · 绘制开始，33.49 ms 回调结束"></button>
+<button class="draw early" style="left:5.893753%" title="50.10 ms · 隐藏再恢复 · 绘制开始，50.12 ms 回调结束" aria-label="50.10 ms · 隐藏再恢复 · 绘制开始，50.12 ms 回调结束"></button>
+<button class="draw" style="left:9.813776%" title="83.42 ms · 隐藏再恢复 · 绘制开始，83.44 ms 回调结束" aria-label="83.42 ms · 隐藏再恢复 · 绘制开始，83.44 ms 回调结束"></button>
+<button class="draw" style="left:13.731153%" title="116.71 ms · 隐藏再恢复 · 绘制开始，116.73 ms 回调结束" aria-label="116.71 ms · 隐藏再恢复 · 绘制开始，116.73 ms 回调结束"></button>
+<button class="draw" style="left:17.660235%" title="150.11 ms · 隐藏再恢复 · 绘制开始，150.14 ms 回调结束" aria-label="150.11 ms · 隐藏再恢复 · 绘制开始，150.14 ms 回调结束"></button>
+<button class="draw" style="left:21.584059%" title="183.46 ms · 隐藏再恢复 · 绘制开始，183.50 ms 回调结束" aria-label="183.46 ms · 隐藏再恢复 · 绘制开始，183.50 ms 回调结束"></button>
+<button class="draw" style="left:25.508024%" title="216.82 ms · 隐藏再恢复 · 绘制开始，216.85 ms 回调结束" aria-label="216.82 ms · 隐藏再恢复 · 绘制开始，216.85 ms 回调结束"></button>
+<button class="draw" style="left:29.426812%" title="250.13 ms · 隐藏再恢复 · 绘制开始，250.16 ms 回调结束" aria-label="250.13 ms · 隐藏再恢复 · 绘制开始，250.16 ms 回调结束"></button>
+<button class="draw" style="left:33.361871%" title="283.58 ms · 隐藏再恢复 · 绘制开始，283.62 ms 回调结束" aria-label="283.58 ms · 隐藏再恢复 · 绘制开始，283.62 ms 回调结束"></button>
+</div><b>7</b></div>
+<div class="row">透明度赋原值<div class="bar">
+<button class="idle" style="left:6.503294%" title="55.28 ms · 透明度赋原值 · 确认空闲设置，帧率偏好 30" aria-label="55.28 ms · 透明度赋原值 · 确认空闲设置，帧率偏好 30"></button>
+<button class="edit" style="left:3.555459%" title="30.22 ms · 透明度赋原值 · 操作结束" aria-label="30.22 ms · 透明度赋原值 · 操作结束"></button>
+<button class="draw early" style="left:0.026153%" title="0.22 ms · 透明度赋原值 · 绘制开始，0.35 ms 回调结束" aria-label="0.22 ms · 透明度赋原值 · 绘制开始，0.35 ms 回调结束"></button>
+<button class="draw early" style="left:1.961518%" title="16.67 ms · 透明度赋原值 · 绘制开始，16.71 ms 回调结束" aria-label="16.67 ms · 透明度赋原值 · 绘制开始，16.71 ms 回调结束"></button>
+<button class="draw early" style="left:3.932412%" title="33.43 ms · 透明度赋原值 · 绘制开始，33.46 ms 回调结束" aria-label="33.43 ms · 透明度赋原值 · 绘制开始，33.46 ms 回调结束"></button>
+<button class="draw early" style="left:5.900659%" title="50.16 ms · 透明度赋原值 · 绘制开始，50.19 ms 回调结束" aria-label="50.16 ms · 透明度赋原值 · 绘制开始，50.19 ms 回调结束"></button>
+<button class="draw" style="left:7.834576%" title="66.59 ms · 透明度赋原值 · 绘制开始，66.62 ms 回调结束" aria-label="66.59 ms · 透明度赋原值 · 绘制开始，66.62 ms 回调结束"></button>
+</div><b>1</b></div>
+<div class="row">改变透明度<div class="bar">
+<button class="idle" style="left:6.716600%" title="57.09 ms · 改变透明度 · 确认空闲设置，帧率偏好 30" aria-label="57.09 ms · 改变透明度 · 确认空闲设置，帧率偏好 30"></button>
+<button class="edit" style="left:3.588188%" title="30.50 ms · 改变透明度 · 操作结束" aria-label="30.50 ms · 改变透明度 · 操作结束"></button>
+<button class="draw early" style="left:0.025329%" title="0.22 ms · 改变透明度 · 绘制开始，0.26 ms 回调结束" aria-label="0.22 ms · 改变透明度 · 绘制开始，0.26 ms 回调结束"></button>
+<button class="draw early" style="left:1.969435%" title="16.74 ms · 改变透明度 · 绘制开始，16.77 ms 回调结束" aria-label="16.74 ms · 改变透明度 · 绘制开始，16.77 ms 回调结束"></button>
+<button class="draw early" style="left:3.934706%" title="33.45 ms · 改变透明度 · 绘制开始，85.47 ms 回调结束" aria-label="33.45 ms · 改变透明度 · 绘制开始，85.47 ms 回调结束"></button>
+<button class="draw" style="left:10.072718%" title="85.62 ms · 改变透明度 · 绘制开始，85.64 ms 回调结束" aria-label="85.62 ms · 改变透明度 · 绘制开始，85.64 ms 回调结束"></button>
+<button class="draw" style="left:13.735094%" title="116.75 ms · 改变透明度 · 绘制开始，116.78 ms 回调结束" aria-label="116.75 ms · 改变透明度 · 绘制开始，116.78 ms 回调结束"></button>
+<button class="draw" style="left:17.654059%" title="150.06 ms · 改变透明度 · 绘制开始，150.09 ms 回调结束" aria-label="150.06 ms · 改变透明度 · 绘制开始，150.09 ms 回调结束"></button>
+<button class="draw" style="left:21.582824%" title="183.45 ms · 改变透明度 · 绘制开始，183.48 ms 回调结束" aria-label="183.45 ms · 改变透明度 · 绘制开始，183.48 ms 回调结束"></button>
+<button class="draw" style="left:25.498965%" title="216.74 ms · 改变透明度 · 绘制开始，216.77 ms 回调结束" aria-label="216.74 ms · 改变透明度 · 绘制开始，216.77 ms 回调结束"></button>
+<button class="draw" style="left:29.413153%" title="250.01 ms · 改变透明度 · 绘制开始，250.03 ms 回调结束" aria-label="250.01 ms · 改变透明度 · 绘制开始，250.03 ms 回调结束"></button>
+<button class="draw" style="left:33.336518%" title="283.36 ms · 改变透明度 · 绘制开始，283.38 ms 回调结束" aria-label="283.36 ms · 改变透明度 · 绘制开始，283.38 ms 回调结束"></button>
+</div><b>7</b></div>
+</div></div><output>点选标记或用 Tab 键查看实际时间。</output></section>
+<footer>iOS 26.3.1 模拟器 · 850 ms 窗口 · 未测真实呈现、温度或能耗。<a href="results.json">逐次记录</a></footer></main>
+<script>for(const b of document.querySelectorAll("button")){
+const show=()=>{b.closest("section").querySelector("output").textContent=b.title}
+for(const e of ["click","focus","pointerenter"]) b.addEventListener(e,show)
+}</script></html>

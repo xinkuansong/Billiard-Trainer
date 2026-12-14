@@ -1,0 +1,663 @@
+{
+  "passed": true,
+  "checks": 82,
+  "scope": "static_arithmetic_only",
+  "results": [
+    {
+      "model": "E03-01",
+      "metric": "current_session_visits",
+      "expression": "K*V*S",
+      "actual": 400000,
+      "expected": 400000,
+      "passed": true
+    },
+    {
+      "model": "E03-01",
+      "metric": "avoidable_session_visits",
+      "expression": "K*(V-1)*S",
+      "actual": 350000,
+      "expected": 350000,
+      "passed": true
+    },
+    {
+      "model": "E03-01",
+      "metric": "once_per_update_visits",
+      "expression": "K*S",
+      "actual": 50000,
+      "expected": 50000,
+      "passed": true
+    },
+    {
+      "model": "E03-02",
+      "metric": "list_filter_visits",
+      "expression": "2*K*S",
+      "actual": 200000,
+      "expected": 200000,
+      "passed": true
+    },
+    {
+      "model": "E03-02",
+      "metric": "list_once_visits",
+      "expression": "K*S",
+      "actual": 100000,
+      "expected": 100000,
+      "passed": true
+    },
+    {
+      "model": "E03-02",
+      "metric": "list_avoidable_visits",
+      "expression": "K*S",
+      "actual": 100000,
+      "expected": 100000,
+      "passed": true
+    },
+    {
+      "model": "E03-02",
+      "metric": "detail_content_filter_visits",
+      "expression": "G*(R+3)*S",
+      "actual": 80000,
+      "expected": 80000,
+      "passed": true
+    },
+    {
+      "model": "E03-02",
+      "metric": "detail_once_visits",
+      "expression": "G*S",
+      "actual": 10000,
+      "expected": 10000,
+      "passed": true
+    },
+    {
+      "model": "E03-02",
+      "metric": "detail_content_avoidable_visits",
+      "expression": "G*(R+2)*S",
+      "actual": 70000,
+      "expected": 70000,
+      "passed": true
+    },
+    {
+      "model": "E03-03",
+      "metric": "encode_calls",
+      "expression": "E",
+      "actual": 600,
+      "expected": 600,
+      "passed": true
+    },
+    {
+      "model": "E03-03",
+      "metric": "atomic_write_calls",
+      "expression": "E",
+      "actual": 600,
+      "expected": 600,
+      "passed": true
+    },
+    {
+      "model": "E03-03",
+      "metric": "logical_encoded_bytes",
+      "expression": "E*A",
+      "actual": 39321600,
+      "expected": 39321600,
+      "passed": true
+    },
+    {
+      "model": "E03-03",
+      "metric": "conditional_coalesced_bytes",
+      "expression": "C*A",
+      "actual": 1310720,
+      "expected": 1310720,
+      "passed": true
+    },
+    {
+      "model": "E03-03",
+      "metric": "conditional_avoided_bytes",
+      "expression": "(E-C)*A",
+      "actual": 38010880,
+      "expected": 38010880,
+      "passed": true
+    },
+    {
+      "model": "E03-04",
+      "metric": "payload_decode_calls",
+      "expression": "N",
+      "actual": 1000,
+      "expected": 1000,
+      "passed": true
+    },
+    {
+      "model": "E03-04",
+      "metric": "stored_payload_bytes_visited",
+      "expression": "N*B",
+      "actual": 32768000,
+      "expected": 32768000,
+      "passed": true
+    },
+    {
+      "model": "E03-04",
+      "metric": "conditional_indexed_candidate_decodes",
+      "expression": "A",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "model": "E03-04",
+      "metric": "conditional_non_candidate_decodes_avoided",
+      "expression": "N-A",
+      "actual": 999,
+      "expected": 999,
+      "passed": true
+    },
+    {
+      "model": "E03-05",
+      "metric": "current_upload_requests",
+      "expression": "Q",
+      "actual": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "model": "E03-05",
+      "metric": "conditional_coalesced_requests",
+      "expression": "U",
+      "actual": 10,
+      "expected": 10,
+      "passed": true
+    },
+    {
+      "model": "E03-05",
+      "metric": "conditional_avoidable_requests",
+      "expression": "Q-U",
+      "actual": 190,
+      "expected": 190,
+      "passed": true
+    },
+    {
+      "model": "E03-05",
+      "metric": "current_payload_bytes",
+      "expression": "Q*B",
+      "actual": 26214400,
+      "expected": 26214400,
+      "passed": true
+    },
+    {
+      "model": "E03-05",
+      "metric": "conditional_coalesced_payload_bytes",
+      "expression": "U*B",
+      "actual": 1310720,
+      "expected": 1310720,
+      "passed": true
+    },
+    {
+      "model": "E03-05",
+      "metric": "conditional_avoidable_payload_bytes",
+      "expression": "(Q-U)*B",
+      "actual": 24903680,
+      "expected": 24903680,
+      "passed": true
+    },
+    {
+      "model": "E03-05",
+      "metric": "success_ack_batches",
+      "expression": "ceil(Q/64)",
+      "actual": 4,
+      "expected": 4,
+      "passed": true
+    },
+    {
+      "model": "E03-06",
+      "metric": "archive_loads",
+      "expression": "2*D+2*P+4",
+      "actual": 46,
+      "expected": 46,
+      "passed": true
+    },
+    {
+      "model": "E03-06",
+      "metric": "archive_writes",
+      "expression": "2*D+P+1",
+      "actual": 42,
+      "expected": 42,
+      "passed": true
+    },
+    {
+      "model": "E03-06",
+      "metric": "archive_validations",
+      "expression": "4*D+3*P+5",
+      "actual": 88,
+      "expected": 88,
+      "passed": true
+    },
+    {
+      "model": "E03-06",
+      "metric": "membership_comparisons_per_validation",
+      "expression": "T*(T+1)//2+(M-T)*T",
+      "actual": 10050,
+      "expected": 10050,
+      "passed": true
+    },
+    {
+      "model": "E03-06",
+      "metric": "membership_comparisons_total",
+      "expression": "(4*D+3*P+5)*(T*(T+1)//2+(M-T)*T)",
+      "actual": 884400,
+      "expected": 884400,
+      "passed": true
+    },
+    {
+      "model": "E03-06",
+      "metric": "logical_read_bytes",
+      "expression": "(2*D+2*P+4)*A",
+      "actual": 96468992,
+      "expected": 96468992,
+      "passed": true
+    },
+    {
+      "model": "E03-06",
+      "metric": "logical_write_bytes",
+      "expression": "(2*D+P+1)*A",
+      "actual": 88080384,
+      "expected": 88080384,
+      "passed": true
+    },
+    {
+      "model": "E03-06",
+      "metric": "candidate_index_ops",
+      "expression": "(4*D+3*P+5)*(T+M)",
+      "actual": 22000,
+      "expected": 22000,
+      "passed": true
+    },
+    {
+      "model": "E03-07",
+      "metric": "today_query_calls",
+      "expression": "1",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "model": "E03-07",
+      "metric": "today_rows_returned",
+      "expression": "S",
+      "actual": 3650,
+      "expected": 3650,
+      "passed": true
+    },
+    {
+      "model": "E03-07",
+      "metric": "carry_query_calls",
+      "expression": "3+H",
+      "actual": 4,
+      "expected": 4,
+      "passed": true
+    },
+    {
+      "model": "E03-07",
+      "metric": "carry_rows_returned",
+      "expression": "(3+H)*S",
+      "actual": 14600,
+      "expected": 14600,
+      "passed": true
+    },
+    {
+      "model": "E03-08",
+      "metric": "course_explicit_decodes",
+      "expression": "2*R",
+      "actual": 120,
+      "expected": 120,
+      "passed": true
+    },
+    {
+      "model": "E03-08",
+      "metric": "course_version_cache_decodes",
+      "expression": "U",
+      "actual": 12,
+      "expected": 12,
+      "passed": true
+    },
+    {
+      "model": "E03-08",
+      "metric": "course_avoidable_decodes",
+      "expression": "2*R-U",
+      "actual": 108,
+      "expected": 108,
+      "passed": true
+    },
+    {
+      "model": "E03-08",
+      "metric": "course_category_probe_upper",
+      "expression": "2*R*C",
+      "actual": 960,
+      "expected": 960,
+      "passed": true
+    },
+    {
+      "model": "E03-08",
+      "metric": "history_source_decodes",
+      "expression": "H+J",
+      "actual": 11,
+      "expected": 11,
+      "passed": true
+    },
+    {
+      "model": "E03-08",
+      "metric": "history_version_cache_decodes",
+      "expression": "1",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "model": "E03-08",
+      "metric": "history_avoidable_decodes",
+      "expression": "H+J-1",
+      "actual": 10,
+      "expected": 10,
+      "passed": true
+    },
+    {
+      "model": "E03-09",
+      "metric": "row_local_completed_checks",
+      "expression": "k+m",
+      "actual": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "model": "E03-09",
+      "metric": "first_index_checks",
+      "expression": "m*(k+1)",
+      "actual": 10100,
+      "expected": 10100,
+      "passed": true
+    },
+    {
+      "model": "E03-09",
+      "metric": "once_first_index_checks",
+      "expression": "k+1",
+      "actual": 101,
+      "expected": 101,
+      "passed": true
+    },
+    {
+      "model": "E03-09",
+      "metric": "avoidable_first_index_checks",
+      "expression": "(m-1)*(k+1)",
+      "actual": 9999,
+      "expected": 9999,
+      "passed": true
+    },
+    {
+      "model": "E03-09",
+      "metric": "created_fields",
+      "expression": "2*E",
+      "actual": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "model": "E03-09",
+      "metric": "created_keyboards",
+      "expression": "2*E",
+      "actual": 200,
+      "expected": 200,
+      "passed": true
+    },
+    {
+      "model": "E03-09",
+      "metric": "created_buttons",
+      "expression": "24*E",
+      "actual": 2400,
+      "expected": 2400,
+      "passed": true
+    },
+    {
+      "model": "E03-09",
+      "metric": "created_stacks",
+      "expression": "10*E",
+      "actual": 1000,
+      "expected": 1000,
+      "passed": true
+    },
+    {
+      "model": "E03-09",
+      "metric": "conditional_deferred_buttons",
+      "expression": "12*(2*E-A)",
+      "actual": 2388,
+      "expected": 2388,
+      "passed": true
+    },
+    {
+      "model": "E03-10",
+      "metric": "inner_planned_filter_visits",
+      "expression": "B*D*F*P",
+      "actual": 108000,
+      "expected": 108000,
+      "passed": true
+    },
+    {
+      "model": "E03-10",
+      "metric": "outer_planned_visits",
+      "expression": "B*D*P",
+      "actual": 18000,
+      "expected": 18000,
+      "passed": true
+    },
+    {
+      "model": "E03-10",
+      "metric": "option_search_upper_checks",
+      "expression": "B*D*F*O",
+      "actual": 21600,
+      "expected": 21600,
+      "passed": true
+    },
+    {
+      "model": "E03-10",
+      "metric": "once_per_content_aggregate_visits",
+      "expression": "D*P",
+      "actual": 300,
+      "expected": 300,
+      "passed": true
+    },
+    {
+      "model": "E03-10",
+      "metric": "conditional_filter_visits_replaced",
+      "expression": "B*D*F*P-D*P",
+      "actual": 107700,
+      "expected": 107700,
+      "passed": true
+    },
+    {
+      "model": "E03-11",
+      "metric": "candidate_summary_visits",
+      "expression": "C*Nc",
+      "actual": 6400,
+      "expected": 6400,
+      "passed": true
+    },
+    {
+      "model": "E03-11",
+      "metric": "eligible_append_sort_calls",
+      "expression": "C*N-L*C*(C-1)//2",
+      "actual": 3520,
+      "expected": 3520,
+      "passed": true
+    },
+    {
+      "model": "E03-11",
+      "metric": "retained_after_step_upper",
+      "expression": "L+1",
+      "actual": 65,
+      "expected": 65,
+      "passed": true
+    },
+    {
+      "model": "E03-11",
+      "metric": "transient_sort_items_upper",
+      "expression": "L+2",
+      "actual": 66,
+      "expected": 66,
+      "passed": true
+    },
+    {
+      "model": "E03-11",
+      "metric": "conditional_one_scan_visits",
+      "expression": "Nc",
+      "actual": 640,
+      "expected": 640,
+      "passed": true
+    },
+    {
+      "model": "E03-11",
+      "metric": "conditional_repeated_candidate_visits",
+      "expression": "(C-1)*Nc",
+      "actual": 5760,
+      "expected": 5760,
+      "passed": true
+    },
+    {
+      "model": "E03-12",
+      "metric": "base64_payload_bytes_per_row",
+      "expression": "4*ceil(b/3)",
+      "actual": 1398104,
+      "expected": 1398104,
+      "passed": true
+    },
+    {
+      "model": "E03-12",
+      "metric": "current_json_payload_bytes_lower",
+      "expression": "n*4*ceil(b/3)",
+      "actual": 279620800,
+      "expected": 279620800,
+      "passed": true
+    },
+    {
+      "model": "E03-12",
+      "metric": "decoded_payload_data_bytes",
+      "expression": "n*b",
+      "actual": 209715200,
+      "expected": 209715200,
+      "passed": true
+    },
+    {
+      "model": "E03-12",
+      "metric": "candidate_page_payload_bytes_lower",
+      "expression": "min(n,p)*4*ceil(b/3)",
+      "actual": 22369664,
+      "expected": 22369664,
+      "passed": true
+    },
+    {
+      "model": "E03-12",
+      "metric": "candidate_requests_for_same_rows",
+      "expression": "ceil(n/p)",
+      "actual": 13,
+      "expected": 13,
+      "passed": true
+    },
+    {
+      "model": "E03-12",
+      "metric": "same_records_raw_payload_bytes",
+      "expression": "n*b",
+      "actual": 209715200,
+      "expected": 209715200,
+      "passed": true
+    },
+    {
+      "model": "E03-13",
+      "metric": "normalization_pixels",
+      "expression": "W*H*s*s",
+      "actual": 12000000,
+      "expected": 12000000,
+      "passed": true
+    },
+    {
+      "model": "E03-13",
+      "metric": "nominal_four_byte_normalization_surface",
+      "expression": "4*W*H*s*s",
+      "actual": 48000000,
+      "expected": 48000000,
+      "passed": true
+    },
+    {
+      "model": "E03-13",
+      "metric": "output_pixels",
+      "expression": "T*T*s*s",
+      "actual": 1048576,
+      "expected": 1048576,
+      "passed": true
+    },
+    {
+      "model": "E03-13",
+      "metric": "nominal_four_byte_output_surface",
+      "expression": "4*T*T*s*s",
+      "actual": 4194304,
+      "expected": 4194304,
+      "passed": true
+    },
+    {
+      "model": "E03-13",
+      "metric": "maximum_encoding_attempts",
+      "expression": "1+ceil((q0-qstop)/dq)",
+      "actual": 7,
+      "expected": 7,
+      "passed": true
+    },
+    {
+      "model": "E03-14",
+      "metric": "first_visit_image_lookups",
+      "expression": "Z*I",
+      "actual": 40,
+      "expected": 40,
+      "passed": true
+    },
+    {
+      "model": "E03-14",
+      "metric": "current_formation_images",
+      "expression": "I",
+      "actual": 5,
+      "expected": 5,
+      "passed": true
+    },
+    {
+      "model": "E03-14",
+      "metric": "equal_cost_cache_capacity",
+      "expression": "L//B",
+      "actual": 16,
+      "expected": 16,
+      "passed": true
+    },
+    {
+      "model": "E03-14",
+      "metric": "equal_cost_cache_owned_bytes_upper",
+      "expression": "min(Z*I,L//B)*B",
+      "actual": 67108864,
+      "expected": 67108864,
+      "passed": true
+    },
+    {
+      "model": "E03-14",
+      "metric": "conditional_all_consumer_surface_cost",
+      "expression": "Z*I*B",
+      "actual": 167772160,
+      "expected": 167772160,
+      "passed": true
+    },
+    {
+      "model": "E03-14",
+      "metric": "conditional_visible_only_surface_cost",
+      "expression": "I*B",
+      "actual": 20971520,
+      "expected": 20971520,
+      "passed": true
+    },
+    {
+      "model": "E03-14",
+      "metric": "conditional_offscreen_surface_cost",
+      "expression": "(Z-1)*I*B",
+      "actual": 146800640,
+      "expected": 146800640,
+      "passed": true
+    }
+  ]
+}

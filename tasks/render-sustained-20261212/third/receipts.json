@@ -1,0 +1,62 @@
+{
+  "sourcePath": {
+    "id": "09ee3fc818694397ab54b8724a6c1903",
+    "success": false,
+    "files": 1
+  },
+  "controlSetup": {
+    "id": "eec7ef2561c748379bd81fe0ad81ccba",
+    "success": false,
+    "files": 1
+  },
+  "clip": {
+    "id": "21e14ef676bc4b48946afa97c1ff11ff",
+    "success": true,
+    "files": 24
+  },
+  "material": {
+    "id": "e54a881b5ae14e6a87a0d1737569edfc",
+    "success": true,
+    "files": 23
+  },
+  "isolated": {
+    "id": "d4588a93cbb9436f9b4248524b03a7cd",
+    "success": true,
+    "files": 16
+  },
+  "full": {
+    "id": "a6429212450a4235baf3830faba038fd",
+    "success": true,
+    "files": 27
+  },
+  "quadrature": {
+    "id": "865c3d3ef0ab4c1dbf7489d0969c636d",
+    "success": true,
+    "files": 200
+  },
+  "uniform": {
+    "id": "f324751b05534eabbc4822cc928f1d76",
+    "success": true,
+    "files": 25
+  },
+  "width": {
+    "id": "e1212e4851b142b5a94f4ac420139f42",
+    "success": true,
+    "files": 25
+  },
+  "stencil": {
+    "id": "b5d648e2c9f64f0c80b1ba28f78278ab",
+    "success": false,
+    "files": 23
+  },
+  "direct": {
+    "id": "2abf29c5926d49dda7a91b733d30e4a4",
+    "success": true,
+    "files": 31
+  },
+  "repeat": {
+    "id": "b886ef8ad47a422f8e0054a40915b481",
+    "success": true,
+    "files": 33
+  }
+}

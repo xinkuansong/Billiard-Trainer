@@ -1,0 +1,261 @@
+{
+  "nodes": {
+    "four": [
+      0,
+      2,
+      5,
+      7
+    ],
+    "six": [
+      0,
+      1,
+      3,
+      4,
+      6,
+      7
+    ],
+    "failed_four": [
+      0,
+      3,
+      4,
+      7
+    ]
+  },
+  "limits": {
+    "four": 0.55,
+    "six": 0.2,
+    "failed_four": 0.55
+  },
+  "archive": {
+    "four": {
+      "reference_max": 3.91155481338501e-08,
+      "all_64": {
+        "points": 47488,
+        "max": 2.532079815864563e-05,
+        "p99": 1.3238870451459661e-05,
+        "above": 0,
+        "envelope_max": 8.566971506627984e-05,
+        "envelope_above": 0
+      },
+      "estimated_fallback": {
+        "points": 31553,
+        "max": 2.532079815864563e-05,
+        "p99": 1.4057393855182454e-05,
+        "above": 0,
+        "envelope_max": 8.566971506627984e-05,
+        "envelope_above": 0
+      },
+      "worst_scene_pixel": [
+        "edge-low",
+        128094
+      ],
+      "guarded_fallback": {
+        "points": 25190,
+        "max": 4.612840712070465e-06,
+        "p99": 2.1168962121009827e-06,
+        "above": 0,
+        "envelope_max": 2.1556852328044326e-05,
+        "envelope_above": 0
+      },
+      "guarded_per_scene": {
+        "single-low": 0,
+        "single-near": 22171,
+        "edge-low": 12,
+        "rack-overview": 589,
+        "scatter-overview": 2418
+      },
+      "guarded_negative": 0,
+      "removed_ggx_evaluations": 806080
+    },
+    "six": {
+      "reference_max": 3.91155481338501e-08,
+      "all_64": {
+        "points": 47488,
+        "max": 2.200400922447443e-05,
+        "p99": 3.7646459531970322e-06,
+        "above": 0,
+        "envelope_max": 2.200399969629424e-05,
+        "envelope_above": 0
+      },
+      "estimated_fallback": {
+        "points": 31553,
+        "max": 2.200400922447443e-05,
+        "p99": 4.1376843000762165e-06,
+        "above": 0,
+        "envelope_max": 2.200399969629424e-05,
+        "envelope_above": 0
+      },
+      "worst_scene_pixel": [
+        "edge-low",
+        131017
+      ],
+      "guarded_fallback": {
+        "points": 31234,
+        "max": 5.95487654209137e-06,
+        "p99": 4.00593489757739e-06,
+        "above": 0,
+        "envelope_max": 6.197235106372205e-06,
+        "envelope_above": 0
+      },
+      "guarded_per_scene": {
+        "single-low": 2429,
+        "single-near": 22171,
+        "edge-low": 3596,
+        "rack-overview": 589,
+        "scatter-overview": 2449
+      },
+      "guarded_negative": 0,
+      "removed_ggx_evaluations": 499744
+    },
+    "failed_four": {
+      "reference_max": 3.91155481338501e-08,
+      "all_64": {
+        "points": 47488,
+        "max": 0.00017352215945720673,
+        "p99": 0.00013663854042533785,
+        "above": 1577,
+        "envelope_max": 0.00017850640765733257,
+        "envelope_above": 1687
+      },
+      "estimated_fallback": {
+        "points": 31553,
+        "max": 0.00017352215945720673,
+        "p99": 0.00013424913049675524,
+        "above": 1029,
+        "envelope_max": 0.00017850640765733257,
+        "envelope_above": 1139
+      },
+      "worst_scene_pixel": [
+        "edge-low",
+        122616
+      ],
+      "guarded_fallback": {
+        "points": 25190,
+        "max": 4.416517913341522e-05,
+        "p99": 1.1070733307860792e-05,
+        "above": 0,
+        "envelope_max": 4.53671926339738e-05,
+        "envelope_above": 0
+      },
+      "guarded_per_scene": {
+        "single-low": 0,
+        "single-near": 22171,
+        "edge-low": 12,
+        "rack-overview": 589,
+        "scatter-overview": 2418
+      },
+      "guarded_negative": 0,
+      "removed_ggx_evaluations": 806080
+    }
+  },
+  "synthetic": {
+    "four": {
+      "no_guard": {
+        "points": 32768,
+        "max": 0.0005050897598266602,
+        "p99": 5.6832184782251716e-05,
+        "above": 90,
+        "envelope_max": 0.0013595998569183572,
+        "envelope_above": 1919
+      },
+      "counterexample": [
+        0.7847602367401123,
+        0.8817802667617798,
+        -0.32935643196105957,
+        0.0,
+        0.029603345319628716,
+        0.9925092458724976,
+        -0.1185288354754448,
+        0.0,
+        0.9829565286636353,
+        0.006370059680193663,
+        -0.1837279051542282,
+        0.754136860370636
+      ],
+      "guarded": {
+        "points": 4218,
+        "max": 1.2720003724098206e-05,
+        "p99": 7.107184501364827e-06,
+        "above": 0,
+        "envelope_max": 4.94745294273173e-05,
+        "envelope_above": 0
+      },
+      "boundary": {
+        "points": 32768,
+        "max": 2.54213809967041e-05,
+        "p99": 1.6699210391379893e-05,
+        "above": 0,
+        "envelope_max": 7.812593224843955e-05,
+        "envelope_above": 0
+      },
+      "worst_boundary_envelope": [
+        -1.0120092630386353,
+        0.8999999761581421,
+        -0.07473188638687134,
+        0.0,
+        -0.1713288277387619,
+        0.9850010275840759,
+        0.020480802282691002,
+        0.0,
+        -0.8346894383430481,
+        0.5500100255012512,
+        -0.027974188327789307,
+        0.75
+      ]
+    },
+    "six": {
+      "no_guard": {
+        "points": 32768,
+        "max": 0.00021421164274215698,
+        "p99": 2.140226206392981e-05,
+        "above": 6,
+        "envelope_max": 0.00021422436874206336,
+        "envelope_above": 6
+      },
+      "counterexample": [
+        0.7847602367401123,
+        0.8817802667617798,
+        -0.32935643196105957,
+        0.0,
+        0.029603345319628716,
+        0.9925092458724976,
+        -0.1185288354754448,
+        0.0,
+        0.9829565286636353,
+        0.006370059680193663,
+        -0.1837279051542282,
+        0.754136860370636
+      ],
+      "guarded": {
+        "points": 14229,
+        "max": 4.719570279121399e-05,
+        "p99": 1.5276371414074674e-05,
+        "above": 0,
+        "envelope_max": 4.718850334131106e-05,
+        "envelope_above": 0
+      },
+      "boundary": {
+        "points": 32768,
+        "max": 7.239729166030884e-05,
+        "p99": 4.165840073255822e-05,
+        "above": 0,
+        "envelope_max": 7.239267254236623e-05,
+        "envelope_above": 0
+      },
+      "worst_boundary_envelope": [
+        1.2347853183746338,
+        0.8999999761581421,
+        -0.24572880566120148,
+        0.0,
+        0.1479564756155014,
+        0.9850010275840759,
+        0.08878012001514435,
+        0.0,
+        0.9797359108924866,
+        0.2000100016593933,
+        -0.010654379613697529,
+        0.75
+      ]
+    }
+  }
+}

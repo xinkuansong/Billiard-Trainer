@@ -1,0 +1,135 @@
+{
+  "build": "arm64 iPad Pro 13-inch (M4) iOS Simulator 26.3.1 Debug -O",
+  "before": "45f10ef4834e4221ba19fec49deb5cf7e73419611d53ca4d8601dee6000cb1d1",
+  "production": "069adfb39b3bb24bfd77a5999217f235d1d681ec20c54ab35d68c90d4cae3194",
+  "source": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+  "runs": [
+    {
+      "result": "Failed",
+      "passedTests": 8,
+      "failedTests": 1,
+      "skippedTests": 0,
+      "paths": "output/local-test-runs/aaf0a3de5d2b4d7792d87ad90a006294/evidence/0",
+      "files": {
+        "test.log": "b67db105ae6390f77bbd67cf038eda64081379ee5856ad7208a36f562eefbf40",
+        "summary.json": "a6b805308bef1d867a9f042a73a1542e32679788f345f7cbedd8cc8b473629be",
+        "tests.json": "9a2ef1d616c5ae5060386022c9a7636b30c9942e7cb84d00c918f6463c01e199",
+        "cmd.json": "b9f2a5173776ccc783e3eabe9da7a1a8cf1a4a0ae7939cb36df4ecb586c98bdf",
+        "test.txt": "a226d793fa04bf4bae372e9b13a3c3bc7a4316214ef755ffe923232ec974feb9"
+      },
+      "selectors": [
+        "DailyClearanceControllerTests/testW34BoardEdges",
+        "DailyClearanceControllerTests/testW34DailyDrag",
+        "ContinuousTrajectoryPreviewTests/testTableAimControlsStayBusyAcrossCompletedPreviews",
+        "ContinuousTrajectoryPreviewTests/testSlowPreviewCancellationRejectsLateDelivery",
+        "ContinuousTrajectoryPreviewTests/testContinuousPreviewReplacesHitWithNoHitAndKeepsFinalRoute",
+        "ContinuousTrajectoryPreviewTests/testSlowPreviewModeChangeRejectsEarlierFreeShot",
+        "ContinuousTrajectoryPreviewTests/testWheelSwitchFromPocketStartsANewPreviewContext",
+        "ContinuousTrajectoryPreviewTests/testSelectionAndLeavingInvalidatePreview",
+        "DailyPowerReleaseTests/testPocketPowerPreviewRejectsChangedBoardAndMissingCue"
+      ],
+      "evidence": [
+        "W34 cases 132",
+        "W34 fixture 3 0"
+      ]
+    },
+    {
+      "result": "Failed",
+      "passedTests": 0,
+      "failedTests": 1,
+      "skippedTests": 0,
+      "paths": "output/local-test-runs/aaf0a3de5d2b4d7792d87ad90a006294/evidence/1",
+      "files": {
+        "test.log": "b7d659c1de393e27106cc095f64eb40e0ddba648fb963f00b86675aaa60e3d82",
+        "summary.json": "9a7f57f88a0f5adc5b180878e7e0cf323c0ead4ab0e65518421a211e7acfc658",
+        "tests.json": "76aec01b50d30fe2a8f50dc72e0eb38ef2657f28a2a69395209ef54199f5bfff",
+        "cmd.json": "1d77d414db903e6b3075d7978cc500191e10a8c756dfefb3e3442b93c3ba6415",
+        "test.txt": "aed81a1adae77d1311a49ab7d1b657ddc6e93a5545b9429f7366f5751a0f3e62"
+      },
+      "selectors": [
+        "DailyClearanceControllerTests/testW34DailyDrag"
+      ],
+      "evidence": [
+        "W34 fixture 3 0",
+        "W34 state first2 true 本次模拟未完成，请调整击球参数后重试 free false false false false nil 2.0 0.0 0.3688607231140137",
+        "W34 state first2 false 本次模拟未完成，请调整击球参数后重试 free false false false false nil 2.0 0.0 0.3688607231140137",
+        "W34 state controlled true 本次模拟未完成，请调整击球参数后重试 free false false false false nil 1.5 0.0 0.36623537693023683",
+        "W34 state controlled false 本次模拟未完成，请调整击球参数后重试 free false false false false nil 1.5 0.0 0.36623537693023683"
+      ]
+    },
+    {
+      "result": "Passed",
+      "passedTests": 1,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "paths": "output/local-test-runs/aaf0a3de5d2b4d7792d87ad90a006294/evidence/2",
+      "files": {
+        "test.log": "7408e770ae9b825660e4ce60afc8cb4f5a672381811b0323a30df37b45e1dc63",
+        "summary.json": "df42d14e69a4a6db3f85c0e7e81cef452e24db0d61ef3dc97644bf6e7ece0fab",
+        "tests.json": "68e5a95b28cf5ad7f6d91fbf046012578ced02a2e297fbbe7b1a67ac481c320f",
+        "cmd.json": "99c62c105f8d72b292bf0378c9ee1e832bd5168c5f3279c626f6e0e75e169ef4",
+        "test.txt": "0b5bc35313e251b999f55f01d02d940e2dc82248f00bfff8d01423fbc14584d3"
+      },
+      "selectors": [
+        "DailyClearanceControllerTests/testW34DailyDrag"
+      ],
+      "evidence": [
+        "W34 fixture 16 0",
+        "W34 setup 自由球轨迹已就绪 false true true true 1.5 0.0 0.0",
+        "W34 nudge true [2, 4, 4, 64, 0]",
+        "W34 nudge false [2, 2, 0, 32, 0]",
+        "W34 delivery 0 true [1, 3, 4, 64, 1]",
+        "W34 delivery 0 false [1, 2, 1, 48, 1]",
+        "W34 final 0 0.9999727010726929 0.007400128524750471",
+        "W34 delivery 1 true [1, 3, 4, 64, 1]",
+        "W34 delivery 1 false [1, 2, 1, 48, 1]",
+        "W34 final 1 0.9999977946281433 0.0020943940617144108",
+        "W34 delivery 2 true [1, 3, 4, 64, 1]",
+        "W34 delivery 2 false [1, 2, 1, 48, 1]",
+        "W34 final 2 0.999984085559845 0.005654837004840374"
+      ]
+    }
+  ],
+  "timingUS": {
+    "full": {
+      "pairs": 36,
+      "callsPerArm": 128,
+      "oldMedian": 1.3484687499999999,
+      "newMedian": 0.6795234375,
+      "oldP95": 1.448890625,
+      "newP95": 0.7360078125,
+      "pairedPercentMedian": -50.00626708526818,
+      "newFaster": 36
+    },
+    "current": {
+      "pairs": 36,
+      "callsPerArm": 128,
+      "oldMedian": 3.0288125,
+      "newMedian": 2.3465156250000003,
+      "oldP95": 3.347,
+      "newP95": 2.56803125,
+      "pairedPercentMedian": -23.700400764969427,
+      "newFaster": 36
+    },
+    "stale": {
+      "pairs": 36,
+      "callsPerArm": 128,
+      "oldMedian": 5.36262890625,
+      "newMedian": 3.34569921875,
+      "oldP95": 5.845703125,
+      "newP95": 3.587890625,
+      "pairedPercentMedian": -37.78996714252914,
+      "newFaster": 36
+    },
+    "drag": {
+      "pairs": 36,
+      "callsPerArm": 1,
+      "oldMedian": 256.1045,
+      "newMedian": 252.10399999999998,
+      "oldP95": 539.375,
+      "newP95": 479.166,
+      "pairedPercentMedian": -1.432691499199129,
+      "newFaster": 27
+    }
+  }
+}

@@ -1,0 +1,628 @@
+{
+ "pid": 989,
+ "resources": [
+  "strikeLine",
+  "contactDot"
+ ],
+ "prepareSuccess": true,
+ "environment": {
+  "brightness": 0.75,
+  "charging": 3,
+  "level": 1,
+  "lowPower": false,
+  "thermal": 0
+ },
+ "end": {
+  "brightness": 0.75,
+  "charging": 3,
+  "level": 1,
+  "lowPower": false,
+  "thermal": 0
+ },
+ "wake60": [
+  {
+   "delayed": true,
+   "stage": "pan",
+   "t": 28574.052204666674
+  },
+  {
+   "delayed": true,
+   "stage": "wake",
+   "t": 28574.058932000007
+  }
+ ],
+ "source": "329e075908842f3b94c173a524cc90a6d62803881449807f5fe5908ec4997330",
+ "milestones": {
+  "entry": -13510.11712,
+  "start3D": -9759.16062,
+  "resourceStart": -8251.10392,
+  "prepareStart": -8250.24567,
+  "prepareReturn": -8250.16221,
+  "prepareDone": -8246.54746,
+  "request": -7692.20471,
+  "idle": -5100.83154,
+  "armed": -4327.70442,
+  "received": -315.62471
+ },
+ "mainMS": 0.94171,
+ "apiToDone": 3.69821,
+ "business": {
+  "accepted": 57,
+  "lastKept": true,
+  "lastShown": false,
+  "rest": true,
+  "firstPerson": true,
+  "released": true,
+  "solved": true,
+  "sameStartState": true,
+  "sameAngleSequence": false,
+  "firstWakeAfterPan": 6.88171
+ },
+ "inputs": [
+  {
+   "at": 6.83433,
+   "xy": [
+    435,
+    366
+   ],
+   "delta": 0.9668663740158081,
+   "aim": [
+    1064861244,
+    0,
+    1047931156
+   ],
+   "panToAccepted": 6.83433
+  },
+  {
+   "at": 43.99842,
+   "xy": [
+    437.5,
+    366
+   ],
+   "delta": 0.19337327778339386,
+   "aim": [
+    1064847539,
+    0,
+    1048150914
+   ],
+   "panToAccepted": 1.49471
+  }
+ ],
+ "display": {
+  "systemFirst": [
+   [
+    1,
+    1,
+    85.7284,
+    78.8941
+   ],
+   [
+    3,
+    3,
+    119.0619,
+    68.8534
+   ],
+   [
+    6,
+    6,
+    169.0553,
+    52.116
+   ],
+   [
+    8,
+    8,
+    202.3861,
+    51.7452
+   ]
+  ],
+  "dualFirst": [
+   [
+    3,
+    3,
+    119.0619,
+    68.8534
+   ],
+   [
+    6,
+    6,
+    169.0553,
+    52.116
+   ],
+   [
+    8,
+    8,
+    202.3861,
+    51.7452
+   ],
+   [
+    9,
+    9,
+    219.0514,
+    52.2826
+   ]
+  ],
+  "conflicts": [],
+  "noApp": [
+   1
+  ],
+  "joined": 81,
+  "over25": [
+   [
+    1,
+    33.3335
+   ],
+   [
+    72,
+    49.9962
+   ]
+  ],
+  "directions": 31,
+  "dualDirections": 30,
+  "steadyLag": {
+   "n": 21,
+   "med": 51.8107,
+   "p95": 66.6853,
+   "max": 82.7398
+  },
+  "releaseToFinal": 31.61225
+ },
+ "unresolved": [
+  2
+ ],
+ "firstFrames": [
+  {
+   "model": [
+    1
+   ],
+   "presentedPosition": [
+    1
+   ],
+   "possible": 1,
+   "receipt": 0,
+   "will": 19.71346,
+   "did": 21.17104,
+   "commit": 21.66231,
+   "gpuStart": 40.83948,
+   "gpuEnd": 66.85902,
+   "system": 85.72844
+  },
+  {
+   "model": [
+    1
+   ],
+   "presentedPosition": [
+    1
+   ],
+   "possible": 0,
+   "receipt": 0,
+   "will": 36.465,
+   "did": 36.87742,
+   "commit": null,
+   "gpuStart": null,
+   "gpuEnd": null,
+   "system": null
+  },
+  {
+   "model": [
+    3
+   ],
+   "presentedPosition": [
+    3
+   ],
+   "possible": 1,
+   "receipt": 28574.17111229167,
+   "will": 52.80121,
+   "did": 53.28729,
+   "commit": 86.88615,
+   "gpuStart": 87.52073,
+   "gpuEnd": 100.96206,
+   "system": 119.06185
+  }
+ ],
+ "graphics-compiler-activity-intervals": "37ca95b03cd36e9e21d4f6dba98df33835380feb82f86eb1d320a2aaff431f7c",
+ "compiler": [
+  {
+   "start": -7629.31815,
+   "duration": 57.399,
+   "activity": "Create MTLibrary"
+  },
+  {
+   "start": -7571.86044,
+   "duration": 0.0494,
+   "activity": "Compile Fragment shader"
+  },
+  {
+   "start": -7571.78569,
+   "duration": 2.6412,
+   "activity": "Compile Vertex shader"
+  },
+  {
+   "start": -7571.74194,
+   "duration": 2.6145,
+   "activity": "Create MTLibrary"
+  },
+  {
+   "start": -4991.01844,
+   "duration": 4.295,
+   "activity": "Create MTLibrary"
+  },
+  {
+   "start": -4990.93098,
+   "duration": 4.0882,
+   "activity": "Create MTLibrary"
+  },
+  {
+   "start": -4990.9024,
+   "duration": 4.0841,
+   "activity": "Create MTLibrary"
+  },
+  {
+   "start": -4990.87202,
+   "duration": 3.9423,
+   "activity": "Create MTLibrary"
+  },
+  {
+   "start": -4986.92119,
+   "duration": 13.6451,
+   "activity": "Create MTLibrary"
+  },
+  {
+   "start": -4973.21144,
+   "duration": 1.003,
+   "activity": "Create MTLibrary"
+  },
+  {
+   "start": -4972.16427,
+   "duration": 1.8847,
+   "activity": "Compile Fragment shader"
+  },
+  {
+   "start": -4972.12698,
+   "duration": 1.8715,
+   "activity": "Create MTLibrary"
+  },
+  {
+   "start": -4970.24094,
+   "duration": 2.0191,
+   "activity": "Compile Vertex shader"
+  },
+  {
+   "start": -4970.21106,
+   "duration": 2.008,
+   "activity": "Create MTLibrary"
+  },
+  {
+   "start": -4968.04385,
+   "duration": 0.0313,
+   "activity": "Compile Fragment shader"
+  },
+  {
+   "start": -4967.96494,
+   "duration": 0.0173,
+   "activity": "Compile Vertex shader"
+  },
+  {
+   "start": -4967.63177,
+   "duration": 13.6206,
+   "activity": "Create MTLibrary"
+  },
+  {
+   "start": -4953.9566,
+   "duration": 1.0618,
+   "activity": "Create MTLibrary"
+  },
+  {
+   "start": -4952.8544,
+   "duration": 5.1974,
+   "activity": "Compile Fragment shader"
+  },
+  {
+   "start": -4952.82294,
+   "duration": 5.214,
+   "activity": "Create MTLibrary"
+  },
+  {
+   "start": -4947.5939,
+   "duration": 2.2048,
+   "activity": "Compile Vertex shader"
+  },
+  {
+   "start": -4947.56469,
+   "duration": 2.1872,
+   "activity": "Create MTLibrary"
+  }
+ ],
+ "metal-shader-profiler-shader-list": "27f91813ace1ed8b19b984ee5794574b74a781a121db5be094413d4828c2d9cf",
+ "shaders": [
+  {
+   "start": -7571.80506,
+   "name": "commonprofile_frag (171)",
+   "pcSpan": 94
+  },
+  {
+   "start": -7569.13902,
+   "name": "commonprofile_vert (172)",
+   "pcSpan": 140
+  },
+  {
+   "start": -3739.19185,
+   "name": "commonprofile_vert (143)",
+   "pcSpan": 140
+  },
+  {
+   "start": -3739.12435,
+   "name": "commonprofile_frag (140)",
+   "pcSpan": 94
+  }
+ ],
+ "switchFrames": [
+  {
+   "start": 28.89771,
+   "elapsed": 0.44279
+  },
+  {
+   "start": 45.55917,
+   "elapsed": 0.36758
+  },
+  {
+   "start": 62.16121,
+   "elapsed": 61.14062
+  },
+  {
+   "start": 123.81313,
+   "elapsed": 0.93754
+  },
+  {
+   "start": 128.70854,
+   "elapsed": 0.14775
+  },
+  {
+   "start": 145.55513,
+   "elapsed": 0.25417
+  },
+  {
+   "start": 162.47342,
+   "elapsed": 0.15517
+  },
+  {
+   "start": 179.33012,
+   "elapsed": 0.6165
+  },
+  {
+   "start": 195.90538,
+   "elapsed": 0.14471
+  },
+  {
+   "start": 212.50129,
+   "elapsed": 0.29963
+  },
+  {
+   "start": 229.30092,
+   "elapsed": 0.15875
+  },
+  {
+   "start": 245.91275,
+   "elapsed": 0.18838
+  },
+  {
+   "start": 262.565,
+   "elapsed": 0.32988
+  },
+  {
+   "start": 279.34933,
+   "elapsed": 0.23533
+  },
+  {
+   "start": 296.04192,
+   "elapsed": 0.31179
+  },
+  {
+   "start": 313.25208,
+   "elapsed": 0.57354
+  },
+  {
+   "start": 328.98183,
+   "elapsed": 0.98
+  },
+  {
+   "start": 347.32204,
+   "elapsed": 1.04588
+  },
+  {
+   "start": 362.41492,
+   "elapsed": 1.02758
+  },
+  {
+   "start": 380.31438,
+   "elapsed": 1.07521
+  },
+  {
+   "start": 395.72013,
+   "elapsed": 1.39408
+  },
+  {
+   "start": 413.74517,
+   "elapsed": 1.05121
+  },
+  {
+   "start": 429.03329,
+   "elapsed": 1.08183
+  },
+  {
+   "start": 447.08875,
+   "elapsed": 0.94496
+  },
+  {
+   "start": 462.42971,
+   "elapsed": 1.18333
+  },
+  {
+   "start": 480.35842,
+   "elapsed": 1.11408
+  },
+  {
+   "start": 496.01129,
+   "elapsed": 1.75275
+  },
+  {
+   "start": 512.80846,
+   "elapsed": 0.28621
+  },
+  {
+   "start": 529.73779,
+   "elapsed": 0.78496
+  },
+  {
+   "start": 562.94442,
+   "elapsed": 1.40942
+  },
+  {
+   "start": 595.63033,
+   "elapsed": 0.89883
+  },
+  {
+   "start": 628.98975,
+   "elapsed": 0.806
+  },
+  {
+   "start": 662.32758,
+   "elapsed": 0.77738
+  },
+  {
+   "start": 695.63721,
+   "elapsed": 0.74221
+  },
+  {
+   "start": 728.92338,
+   "elapsed": 0.85258
+  },
+  {
+   "start": 762.28979,
+   "elapsed": 0.95
+  },
+  {
+   "start": 1045.88496,
+   "elapsed": 0.94708
+  },
+  {
+   "start": 1062.45167,
+   "elapsed": 1.24817
+  },
+  {
+   "start": 1079.11567,
+   "elapsed": 1.22088
+  },
+  {
+   "start": 1095.8085,
+   "elapsed": 1.56142
+  },
+  {
+   "start": 1112.69479,
+   "elapsed": 0.8265
+  },
+  {
+   "start": 1128.94688,
+   "elapsed": 0.71792
+  },
+  {
+   "start": 1146.31292,
+   "elapsed": 1.10375
+  },
+  {
+   "start": 1162.36042,
+   "elapsed": 0.95104
+  },
+  {
+   "start": 1179.61621,
+   "elapsed": 1.59417
+  },
+  {
+   "start": 1195.72804,
+   "elapsed": 0.98979
+  },
+  {
+   "start": 1213.08029,
+   "elapsed": 1.33367
+  },
+  {
+   "start": 1229.10721,
+   "elapsed": 1.08879
+  },
+  {
+   "start": 1246.51433,
+   "elapsed": 1.44825
+  },
+  {
+   "start": 1262.48017,
+   "elapsed": 1.20158
+  },
+  {
+   "start": 1279.91304,
+   "elapsed": 1.43963
+  },
+  {
+   "start": 1295.93217,
+   "elapsed": 1.50158
+  },
+  {
+   "start": 1313.18046,
+   "elapsed": 1.47242
+  },
+  {
+   "start": 1329.50404,
+   "elapsed": 1.53117
+  },
+  {
+   "start": 1345.99767,
+   "elapsed": 0.79608
+  },
+  {
+   "start": 1362.6575,
+   "elapsed": 1.32992
+  },
+  {
+   "start": 1379.81921,
+   "elapsed": 1.44838
+  },
+  {
+   "start": 1395.94917,
+   "elapsed": 1.51029
+  },
+  {
+   "start": 1413.20138,
+   "elapsed": 2.12763
+  },
+  {
+   "start": 1429.18125,
+   "elapsed": 1.36979
+  },
+  {
+   "start": 1446.55042,
+   "elapsed": 1.50796
+  },
+  {
+   "start": 1462.569,
+   "elapsed": 1.19158
+  },
+  {
+   "start": 1480.01508,
+   "elapsed": 1.58775
+  },
+  {
+   "start": 1495.36625,
+   "elapsed": 0.29292
+  },
+  {
+   "start": 1512.34333,
+   "elapsed": 0.31054
+  },
+  {
+   "start": 1529.79833,
+   "elapsed": 1.55437
+  },
+  {
+   "start": 1562.47675,
+   "elapsed": 1.80854
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+// One observer for a single idle interval. It owns the nodes just until
+// deregistration, and the signal never owns this observer or its nodes.
+private final class IdleObservation49: NSObject {
+    private static let topology = #keyPath(SCNNode.childNodes)
+    private static let keys = [#keyPath(SCNNode.transform), #keyPath(SCNNode.isHidden),
+                               #keyPath(SCNNode.opacity), #keyPath(SCNNode.geometry), topology]
+    private let signal: IdleSignal48
+    private let nodes: [SCNNode]
+    var count: Int { nodes.count * Self.keys.count }
+
+    init(nodes: [SCNNode], signal: IdleSignal48) {
+        self.nodes = nodes
+        self.signal = signal
+        super.init()
+        for node in nodes {
+            for key in Self.keys {
+                node.addObserver(self, forKeyPath: key, options: [], context: nil)
+            }
+        }
+    }
+    deinit {
+        for node in nodes {
+            for key in Self.keys {
+                node.removeObserver(self, forKeyPath: key, context: nil)
+            }
+        }
+    }
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?,
+                               change: [NSKeyValueChangeKey:Any]?, context: UnsafeMutableRawPointer?) {
+        signal.send(rebind: keyPath == Self.topology)
+    }
+    func contains(_ node: SCNNode) -> Bool { nodes.contains { $0 === node } }
+}

@@ -1,0 +1,4823 @@
+{
+  "run": "c201f46181ab41ae872831bd86feaa61",
+  "links": [
+    {
+      "seq": 93,
+      "stamp": 31.65725,
+      "tick": 32.685917,
+      "target": 48.322583,
+      "issue": 32.741792
+    },
+    {
+      "seq": 94,
+      "stamp": 95.028083,
+      "tick": 95.940083,
+      "target": 111.693458,
+      "issue": 95.965083
+    },
+    {
+      "seq": 95,
+      "stamp": 118.444542,
+      "tick": 127.074208,
+      "target": 135.109875,
+      "issue": 127.098458
+    },
+    {
+      "seq": 96,
+      "stamp": 135.109875,
+      "tick": 141.812542,
+      "target": 151.775208,
+      "issue": 141.842833
+    },
+    {
+      "seq": 97,
+      "stamp": 151.775208,
+      "tick": 161.396875,
+      "target": 168.440583,
+      "issue": 161.424083
+    },
+    {
+      "seq": 98,
+      "stamp": 168.440542,
+      "tick": 170.650333,
+      "target": 185.105917,
+      "issue": 170.67325
+    },
+    {
+      "seq": 99,
+      "stamp": 185.105875,
+      "tick": 193.56875,
+      "target": 201.77125,
+      "issue": 193.594375
+    },
+    {
+      "seq": 100,
+      "stamp": 201.771208,
+      "tick": 204.389375,
+      "target": 218.436542,
+      "issue": 204.407792
+    },
+    {
+      "seq": 101,
+      "stamp": 218.436542,
+      "tick": 227.801625,
+      "target": 235.101875,
+      "issue": 227.826542
+    },
+    {
+      "seq": 102,
+      "stamp": 235.101875,
+      "tick": 241.681333,
+      "target": 251.767583,
+      "issue": 241.701208
+    },
+    {
+      "seq": 103,
+      "stamp": 251.767208,
+      "tick": 260.6735,
+      "target": 268.432583,
+      "issue": 260.69575
+    },
+    {
+      "seq": 104,
+      "stamp": 268.432542,
+      "tick": 271.410708,
+      "target": 285.098125,
+      "issue": 271.4295
+    },
+    {
+      "seq": 105,
+      "stamp": 285.097875,
+      "tick": 291.56625,
+      "target": 301.763333,
+      "issue": 291.587833
+    },
+    {
+      "seq": 106,
+      "stamp": 301.763208,
+      "tick": 309.833417,
+      "target": 318.428542,
+      "issue": 309.85325
+    },
+    {
+      "seq": 107,
+      "stamp": 318.428542,
+      "tick": 320.098292,
+      "target": 335.093917,
+      "issue": 320.135625
+    },
+    {
+      "seq": 108,
+      "stamp": 335.093875,
+      "tick": 344.129917,
+      "target": 351.75925,
+      "issue": 344.155625
+    },
+    {
+      "seq": 109,
+      "stamp": 351.759208,
+      "tick": 354.862333,
+      "target": 368.424583,
+      "issue": 354.8825
+    },
+    {
+      "seq": 110,
+      "stamp": 368.424542,
+      "tick": 376.759833,
+      "target": 385.090042,
+      "issue": 376.783458
+    },
+    {
+      "seq": 111,
+      "stamp": 385.089875,
+      "tick": 393.366792,
+      "target": 401.75525,
+      "issue": 393.39675
+    },
+    {
+      "seq": 112,
+      "stamp": 401.755208,
+      "tick": 410.666292,
+      "target": 418.420583,
+      "issue": 410.691958
+    },
+    {
+      "seq": 113,
+      "stamp": 418.420542,
+      "tick": 422.325333,
+      "target": 435.085917,
+      "issue": 422.353167
+    },
+    {
+      "seq": 114,
+      "stamp": 435.085875,
+      "tick": 443.733833,
+      "target": 451.75125,
+      "issue": 443.754583
+    },
+    {
+      "seq": 115,
+      "stamp": 451.751208,
+      "tick": 460.121708,
+      "target": 468.416583,
+      "issue": 460.159208
+    },
+    {
+      "seq": 116,
+      "stamp": 468.416542,
+      "tick": 471.21275,
+      "target": 485.082083,
+      "issue": 471.233125
+    },
+    {
+      "seq": 117,
+      "stamp": 485.081875,
+      "tick": 494.478125,
+      "target": 501.74725,
+      "issue": 494.500708
+    },
+    {
+      "seq": 118,
+      "stamp": 501.747208,
+      "tick": 510.383958,
+      "target": 518.412583,
+      "issue": 510.404083
+    },
+    {
+      "seq": 119,
+      "stamp": 518.412542,
+      "tick": 520.843083,
+      "target": 535.077917,
+      "issue": 520.864458
+    },
+    {
+      "seq": 120,
+      "stamp": 535.077875,
+      "tick": 541.689833,
+      "target": 551.74325,
+      "issue": 541.711458
+    },
+    {
+      "seq": 121,
+      "stamp": 551.743208,
+      "tick": 560.50425,
+      "target": 568.408583,
+      "issue": 560.526167
+    },
+    {
+      "seq": 122,
+      "stamp": 568.408542,
+      "tick": 571.380042,
+      "target": 585.073917,
+      "issue": 571.399333
+    },
+    {
+      "seq": 123,
+      "stamp": 585.073875,
+      "tick": 592.666875,
+      "target": 601.73925,
+      "issue": 592.695083
+    },
+    {
+      "seq": 124,
+      "stamp": 601.739208,
+      "tick": 608.91125,
+      "target": 618.404667,
+      "issue": 608.935917
+    },
+    {
+      "seq": 125,
+      "stamp": 618.404542,
+      "tick": 621.626167,
+      "target": 635.069917,
+      "issue": 621.645667
+    },
+    {
+      "seq": 126,
+      "stamp": 635.069875,
+      "tick": 643.107417,
+      "target": 651.73525,
+      "issue": 643.131833
+    },
+    {
+      "seq": 127,
+      "stamp": 651.735208,
+      "tick": 658.978042,
+      "target": 668.400583,
+      "issue": 659.017708
+    },
+    {
+      "seq": 128,
+      "stamp": 668.400542,
+      "tick": 670.179583,
+      "target": 685.065917,
+      "issue": 670.198333
+    },
+    {
+      "seq": 129,
+      "stamp": 685.065875,
+      "tick": 693.7695,
+      "target": 701.73125,
+      "issue": 693.791125
+    },
+    {
+      "seq": 130,
+      "stamp": 701.731208,
+      "tick": 709.742583,
+      "target": 718.396583,
+      "issue": 709.763542
+    },
+    {
+      "seq": 131,
+      "stamp": 718.396542,
+      "tick": 720.165667,
+      "target": 735.062,
+      "issue": 720.184667
+    },
+    {
+      "seq": 132,
+      "stamp": 735.061875,
+      "tick": 743.234417,
+      "target": 751.727292,
+      "issue": 743.25575
+    },
+    {
+      "seq": 133,
+      "stamp": 751.727208,
+      "tick": 759.346833,
+      "target": 768.392583,
+      "issue": 759.375667
+    },
+    {
+      "seq": 134,
+      "stamp": 768.392542,
+      "tick": 770.355417,
+      "target": 785.057917,
+      "issue": 770.379667
+    },
+    {
+      "seq": 135,
+      "stamp": 785.057875,
+      "tick": 793.4895,
+      "target": 801.72325,
+      "issue": 793.511833
+    },
+    {
+      "seq": 136,
+      "stamp": 801.723208,
+      "tick": 805.06225,
+      "target": 818.388708,
+      "issue": 805.082417
+    },
+    {
+      "seq": 137,
+      "stamp": 818.388542,
+      "tick": 821.069083,
+      "target": 835.053958,
+      "issue": 821.092
+    },
+    {
+      "seq": 138,
+      "stamp": 835.053875,
+      "tick": 841.94875,
+      "target": 851.719375,
+      "issue": 841.969667
+    },
+    {
+      "seq": 139,
+      "stamp": 851.719208,
+      "tick": 855.797917,
+      "target": 868.384583,
+      "issue": 855.819417
+    },
+    {
+      "seq": 140,
+      "stamp": 868.384542,
+      "tick": 872.2955,
+      "target": 885.049958,
+      "issue": 872.323208
+    },
+    {
+      "seq": 141,
+      "stamp": 885.049875,
+      "tick": 893.1565,
+      "target": 901.715333,
+      "issue": 893.17975
+    },
+    {
+      "seq": 142,
+      "stamp": 901.715208,
+      "tick": 904.607792,
+      "target": 918.380667,
+      "issue": 904.626875
+    },
+    {
+      "seq": 143,
+      "stamp": 918.380542,
+      "tick": 920.592833,
+      "target": 935.045917,
+      "issue": 920.612458
+    },
+    {
+      "seq": 144,
+      "stamp": 935.045875,
+      "tick": 941.735583,
+      "target": 951.71125,
+      "issue": 941.756333
+    },
+    {
+      "seq": 145,
+      "stamp": 951.711208,
+      "tick": 960.46175,
+      "target": 968.376583,
+      "issue": 960.484333
+    },
+    {
+      "seq": 146,
+      "stamp": 968.376542,
+      "tick": 971.269375,
+      "target": 985.041917,
+      "issue": 971.293
+    },
+    {
+      "seq": 147,
+      "stamp": 985.041875,
+      "tick": 991.436667,
+      "target": 1001.70725,
+      "issue": 991.459292
+    },
+    {
+      "seq": 148,
+      "stamp": 1001.707208,
+      "tick": 1005.517292,
+      "target": 1018.372583,
+      "issue": 1005.56275
+    },
+    {
+      "seq": 149,
+      "stamp": 1018.372542,
+      "tick": 1022.19925,
+      "target": 1035.037958,
+      "issue": 1022.2225
+    },
+    {
+      "seq": 150,
+      "stamp": 1035.037875,
+      "tick": 1043.892333,
+      "target": 1051.70325,
+      "issue": 1043.91425
+    },
+    {
+      "seq": 151,
+      "stamp": 1051.703208,
+      "tick": 1060.018375,
+      "target": 1068.368583,
+      "issue": 1060.041958
+    },
+    {
+      "seq": 152,
+      "stamp": 1068.368542,
+      "tick": 1071.040792,
+      "target": 1085.033917,
+      "issue": 1071.064958
+    },
+    {
+      "seq": 153,
+      "stamp": 1085.033875,
+      "tick": 1094.158583,
+      "target": 1101.69925,
+      "issue": 1094.182792
+    },
+    {
+      "seq": 154,
+      "stamp": 1101.699208,
+      "tick": 1108.822917,
+      "target": 1118.364625,
+      "issue": 1108.84675
+    },
+    {
+      "seq": 155,
+      "stamp": 1118.364542,
+      "tick": 1122.705583,
+      "target": 1135.03,
+      "issue": 1122.753208
+    },
+    {
+      "seq": 156,
+      "stamp": 1135.029875,
+      "tick": 1143.595125,
+      "target": 1151.69525,
+      "issue": 1143.618417
+    },
+    {
+      "seq": 157,
+      "stamp": 1151.695208,
+      "tick": 1160.118042,
+      "target": 1168.360667,
+      "issue": 1160.154
+    },
+    {
+      "seq": 158,
+      "stamp": 1168.360542,
+      "tick": 1171.405042,
+      "target": 1185.025917,
+      "issue": 1171.427375
+    },
+    {
+      "seq": 159,
+      "stamp": 1185.025875,
+      "tick": 1192.991625,
+      "target": 1201.69125,
+      "issue": 1193.022625
+    },
+    {
+      "seq": 160,
+      "stamp": 1201.691208,
+      "tick": 1209.692708,
+      "target": 1218.356667,
+      "issue": 1209.7185
+    },
+    {
+      "seq": 161,
+      "stamp": 1218.356542,
+      "tick": 1220.570875,
+      "target": 1235.021917,
+      "issue": 1220.593458
+    },
+    {
+      "seq": 162,
+      "stamp": 1235.021875,
+      "tick": 1243.126667,
+      "target": 1251.687333,
+      "issue": 1243.154208
+    },
+    {
+      "seq": 163,
+      "stamp": 1251.687208,
+      "tick": 1258.785083,
+      "target": 1268.352583,
+      "issue": 1258.81425
+    },
+    {
+      "seq": 164,
+      "stamp": 1268.352542,
+      "tick": 1272.259542,
+      "target": 1285.017917,
+      "issue": 1272.289417
+    },
+    {
+      "seq": 165,
+      "stamp": 1285.017875,
+      "tick": 1293.365208,
+      "target": 1301.68325,
+      "issue": 1293.38825
+    },
+    {
+      "seq": 166,
+      "stamp": 1301.683208,
+      "tick": 1308.742167,
+      "target": 1318.348667,
+      "issue": 1308.762958
+    },
+    {
+      "seq": 167,
+      "stamp": 1318.348542,
+      "tick": 1321.320958,
+      "target": 1335.013917,
+      "issue": 1321.34075
+    },
+    {
+      "seq": 168,
+      "stamp": 1335.013875,
+      "tick": 1341.615958,
+      "target": 1351.679333,
+      "issue": 1341.646708
+    },
+    {
+      "seq": 169,
+      "stamp": 1351.679208,
+      "tick": 1360.228167,
+      "target": 1368.344583,
+      "issue": 1360.267375
+    },
+    {
+      "seq": 170,
+      "stamp": 1368.344542,
+      "tick": 1370.649583,
+      "target": 1385.009958,
+      "issue": 1370.672167
+    },
+    {
+      "seq": 171,
+      "stamp": 1385.009875,
+      "tick": 1381.168458,
+      "target": 1401.675292,
+      "issue": 1381.189667
+    },
+    {
+      "seq": 172,
+      "stamp": 1401.675208,
+      "tick": 1399.487333,
+      "target": 1418.340583,
+      "issue": 1399.5055
+    },
+    {
+      "seq": 173,
+      "stamp": 1418.340542,
+      "tick": 1425.136292,
+      "target": 1435.005917,
+      "issue": 1425.166875
+    },
+    {
+      "seq": 174,
+      "stamp": 1435.005875,
+      "tick": 1431.876667,
+      "target": 1451.67125,
+      "issue": 1431.899375
+    },
+    {
+      "seq": 175,
+      "stamp": 1451.671208,
+      "tick": 1448.526458,
+      "target": 1468.336583,
+      "issue": 1448.55625
+    },
+    {
+      "seq": 176,
+      "stamp": 1468.336542,
+      "tick": 1465.150833,
+      "target": 1485.002,
+      "issue": 1465.17925
+    },
+    {
+      "seq": 177,
+      "stamp": 1485.001875,
+      "tick": 1481.813,
+      "target": 1501.66725,
+      "issue": 1481.843583
+    },
+    {
+      "seq": 178,
+      "stamp": 1501.667208,
+      "tick": 1498.510583,
+      "target": 1518.332583,
+      "issue": 1498.549875
+    },
+    {
+      "seq": 179,
+      "stamp": 1518.332542,
+      "tick": 1515.193542,
+      "target": 1534.997917,
+      "issue": 1515.2275
+    },
+    {
+      "seq": 180,
+      "stamp": 1534.997875,
+      "tick": 1531.889958,
+      "target": 1551.66325,
+      "issue": 1531.9435
+    },
+    {
+      "seq": 181,
+      "stamp": 1551.663208,
+      "tick": 1548.512708,
+      "target": 1568.328625,
+      "issue": 1548.549417
+    },
+    {
+      "seq": 182,
+      "stamp": 1568.328542,
+      "tick": 1565.295875,
+      "target": 1584.993917,
+      "issue": 1565.3465
+    },
+    {
+      "seq": 183,
+      "stamp": 1584.993875,
+      "tick": 1581.845625,
+      "target": 1601.65925,
+      "issue": 1581.896458
+    },
+    {
+      "seq": 184,
+      "stamp": 1601.659208,
+      "tick": 1598.476833,
+      "target": 1618.324625,
+      "issue": 1598.522292
+    },
+    {
+      "seq": 185,
+      "stamp": 1618.324542,
+      "tick": 1615.137833,
+      "target": 1634.989917,
+      "issue": 1615.254167
+    },
+    {
+      "seq": 186,
+      "stamp": 1634.989875,
+      "tick": 1631.798625,
+      "target": 1651.65525,
+      "issue": 1631.888375
+    },
+    {
+      "seq": 187,
+      "stamp": 1651.655208,
+      "tick": 1648.501958,
+      "target": 1668.320583,
+      "issue": 1648.698375
+    },
+    {
+      "seq": 188,
+      "stamp": 1668.320542,
+      "tick": 1665.136333,
+      "target": 1684.985917,
+      "issue": 1665.25575
+    },
+    {
+      "seq": 189,
+      "stamp": 1684.985875,
+      "tick": 1681.878375,
+      "target": 1701.65125,
+      "issue": 1682.059833
+    },
+    {
+      "seq": 190,
+      "stamp": 1701.651208,
+      "tick": 1698.455375,
+      "target": 1718.316583,
+      "issue": 1698.525375
+    },
+    {
+      "seq": 191,
+      "stamp": 1718.316542,
+      "tick": 1715.157417,
+      "target": 1734.981917,
+      "issue": 1715.330458
+    },
+    {
+      "seq": 192,
+      "stamp": 1734.981875,
+      "tick": 1731.835375,
+      "target": 1751.64725,
+      "issue": 1732.020125
+    },
+    {
+      "seq": 193,
+      "stamp": 1751.647208,
+      "tick": 1748.493708,
+      "target": 1768.312583,
+      "issue": 1748.697958
+    },
+    {
+      "seq": 194,
+      "stamp": 1768.312542,
+      "tick": 1765.192917,
+      "target": 1784.977917,
+      "issue": 1765.463708
+    },
+    {
+      "seq": 195,
+      "stamp": 1784.977875,
+      "tick": 1781.825792,
+      "target": 1801.64325,
+      "issue": 1782.00975
+    },
+    {
+      "seq": 196,
+      "stamp": 1801.643208,
+      "tick": 1798.490917,
+      "target": 1818.308583,
+      "issue": 1798.700917
+    },
+    {
+      "seq": 197,
+      "stamp": 1818.308542,
+      "tick": 1815.188625,
+      "target": 1834.974,
+      "issue": 1815.443333
+    },
+    {
+      "seq": 198,
+      "stamp": 1834.973875,
+      "tick": 1831.849958,
+      "target": 1851.63925,
+      "issue": 1832.078667
+    },
+    {
+      "seq": 199,
+      "stamp": 1851.639208,
+      "tick": 1848.485292,
+      "target": 1868.304583,
+      "issue": 1848.69075
+    },
+    {
+      "seq": 200,
+      "stamp": 1868.304542,
+      "tick": 1865.169333,
+      "target": 1884.969917,
+      "issue": 1865.342458
+    },
+    {
+      "seq": 201,
+      "stamp": 1884.969875,
+      "tick": 1881.836417,
+      "target": 1901.63525,
+      "issue": 1882.111833
+    },
+    {
+      "seq": 202,
+      "stamp": 1901.635208,
+      "tick": 1898.496875,
+      "target": 1918.300583,
+      "issue": 1898.652667
+    }
+  ],
+  "unissuedLastTick": 1915.200083,
+  "solve": [
+    {
+      "gen": 7,
+      "current": 9,
+      "t": 31.621958,
+      "start": 31.6395,
+      "end": 49.310917,
+      "received": 87.921917,
+      "overlap": 35.474541
+    },
+    {
+      "gen": 9,
+      "current": 11,
+      "t": 88.911208,
+      "start": 88.951542,
+      "end": 98.891625,
+      "received": 120.492917,
+      "overlap": 5.971958
+    },
+    {
+      "gen": 12,
+      "current": 13,
+      "t": 136.201042,
+      "start": 136.21925,
+      "end": 149.628583,
+      "received": 154.467667,
+      "overlap": 4.548542
+    },
+    {
+      "gen": 15,
+      "current": 17,
+      "t": 187.594375,
+      "start": 187.61125,
+      "end": 204.774,
+      "received": 221.19275,
+      "overlap": 10.255125
+    },
+    {
+      "gen": 18,
+      "current": 19,
+      "t": 236.623167,
+      "start": 236.637375,
+      "end": 248.625417,
+      "received": 253.716667,
+      "overlap": 4.761207
+    },
+    {
+      "gen": 21,
+      "current": 22,
+      "t": 286.064708,
+      "start": 286.092083,
+      "end": 301.573958,
+      "received": 303.738583,
+      "overlap": 1.842459
+    },
+    {
+      "gen": 24,
+      "current": 26,
+      "t": 338.11075,
+      "start": 338.130708,
+      "end": 358.399875,
+      "received": 369.664875,
+      "overlap": 5.905708
+    },
+    {
+      "gen": 27,
+      "current": 28,
+      "t": 386.831292,
+      "start": 386.856333,
+      "end": 402.346917,
+      "received": 403.996292,
+      "overlap": 1.293874
+    },
+    {
+      "gen": 30,
+      "current": 31,
+      "t": 437.848292,
+      "start": 437.862625,
+      "end": 443.397208,
+      "received": 453.626833,
+      "overlap": 3.647833
+    },
+    {
+      "gen": 33,
+      "current": 34,
+      "t": 487.939833,
+      "start": 488.005875,
+      "end": 500.374208,
+      "received": 504.282458,
+      "overlap": 3.534167
+    },
+    {
+      "gen": 36,
+      "current": 37,
+      "t": 536.024208,
+      "start": 536.054125,
+      "end": 546.438083,
+      "received": 553.773583,
+      "overlap": 5.938708
+    },
+    {
+      "gen": 39,
+      "current": 40,
+      "t": 586.463417,
+      "start": 586.500083,
+      "end": 597.68525,
+      "received": 602.724792,
+      "overlap": 3.682375
+    },
+    {
+      "gen": 42,
+      "current": 43,
+      "t": 637.437708,
+      "start": 637.456375,
+      "end": 647.204708,
+      "received": 652.697333,
+      "overlap": 3.619333
+    },
+    {
+      "gen": 45,
+      "current": 46,
+      "t": 687.212458,
+      "start": 687.230833,
+      "end": 697.889417,
+      "received": 703.734667,
+      "overlap": 3.677167
+    },
+    {
+      "gen": 48,
+      "current": 49,
+      "t": 737.686833,
+      "start": 737.705125,
+      "end": 745.911917,
+      "received": 752.814917,
+      "overlap": 3.611458
+    },
+    {
+      "gen": 51,
+      "current": 52,
+      "t": 787.429292,
+      "start": 787.445958,
+      "end": 801.247125,
+      "received": 803.557375,
+      "overlap": 1.99175
+    },
+    {
+      "gen": 54,
+      "current": 55,
+      "t": 836.462375,
+      "start": 836.479875,
+      "end": 847.647167,
+      "received": 854.06025,
+      "overlap": 5.899875
+    },
+    {
+      "gen": 57,
+      "current": 58,
+      "t": 887.497458,
+      "start": 887.513792,
+      "end": 898.113833,
+      "received": 903.214333,
+      "overlap": 3.652583
+    },
+    {
+      "gen": 60,
+      "current": 61,
+      "t": 936.198708,
+      "start": 936.212042,
+      "end": 945.835708,
+      "received": 953.745042,
+      "overlap": 5.939417
+    },
+    {
+      "gen": 63,
+      "current": 64,
+      "t": 985.933,
+      "start": 985.957292,
+      "end": 996.251667,
+      "received": 1004.019542,
+      "overlap": 5.915375
+    },
+    {
+      "gen": 66,
+      "current": 67,
+      "t": 1038.150958,
+      "start": 1038.1865,
+      "end": 1043.90375,
+      "received": 1053.659208,
+      "overlap": 3.658167
+    },
+    {
+      "gen": 69,
+      "current": 70,
+      "t": 1087.930958,
+      "start": 1087.9545,
+      "end": 1097.673125,
+      "received": 1102.616833,
+      "overlap": 1.811458
+    },
+    {
+      "gen": 72,
+      "current": 73,
+      "t": 1137.00375,
+      "start": 1137.035958,
+      "end": 1141.9445,
+      "received": 1153.471625,
+      "overlap": 3.617458
+    },
+    {
+      "gen": 75,
+      "current": 76,
+      "t": 1186.529,
+      "start": 1186.546792,
+      "end": 1190.268167,
+      "received": 1203.458292,
+      "overlap": 3.656792
+    },
+    {
+      "gen": 78,
+      "current": 79,
+      "t": 1236.788208,
+      "start": 1236.837208,
+      "end": 1239.734458,
+      "received": 1252.697,
+      "overlap": 3.608459
+    },
+    {
+      "gen": 81,
+      "current": 82,
+      "t": 1287.10425,
+      "start": 1287.133792,
+      "end": 1289.251583,
+      "received": 1303.128458,
+      "overlap": 3.640625
+    },
+    {
+      "gen": 84,
+      "current": 84,
+      "t": 1336.886,
+      "start": 1336.902958,
+      "end": 1339.430292,
+      "received": 1354.132792,
+      "overlap": 10.4495
+    },
+    {
+      "gen": 85,
+      "current": 85,
+      "t": 1409.38425,
+      "start": 1409.407583,
+      "end": 1410.668792,
+      "received": 1413.98575,
+      "overlap": 0
+    }
+  ],
+  "main": {
+    "sha": "34852f605fbfc7ea151b61163ca3d5ac113445671b381ccb4b1832728595d354",
+    "interval": [
+      0,
+      160
+    ],
+    "counts": {
+      "other": 33,
+      "flush": 74
+    },
+    "palette": 5,
+    "samples": [
+      {
+        "t": 0.723125,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "swift_retain",
+          "handleRefCountsInitWithCopy(swift::TargetMetadata<swift::InProcess> const*, swift::LayoutStringReader1&, unsigned long&, unsigned char*, unsigned char*)"
+        ],
+        "app": [
+          "PositionPlayViewModel.currentShotIntent()",
+          "PositionPlayViewModel.currentSolvedShotForDisplay.getter",
+          "PositionPlayViewModel.displayedPreviewShot.getter"
+        ]
+      },
+      {
+        "t": 1.722833,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "list_array_tt<property_t, property_list_t, RawPtr>::iteratorImpl<false>::operator++()",
+          "class_getProperty"
+        ],
+        "app": [
+          "PositionPlayViewModel.presentTargetCue(strike:aim:resolvingSelection:preservingObservation:)",
+          "PositionPlayViewModel.drawFreeAimPreviewLine(preservingObservation:)",
+          "PositionPlayViewModel.requestLiveTrajectoryPreview(preservingObservation:)"
+        ]
+      },
+      {
+        "t": 2.7225,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "C3DIndicesContentEnumeratePrimitivesByEvaluatingPrimitiveRanges",
+          "__ProcessPrimitiveRange_Generic"
+        ],
+        "app": [
+          "$defer #2 () in PositionPlayViewModel.nudgeFreeAim(byDegrees:tableAimCamera:)",
+          "PositionPlayViewModel.nudgeFreeAim(byDegrees:tableAimCamera:)",
+          "PositionPlayViewModel.nudgeP01TableFreeAim(byDegrees:)"
+        ]
+      },
+      {
+        "t": 3.721417,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "C3DIndicesContentEnumeratePrimitivesByEvaluatingPrimitiveRanges",
+          "__ProcessPrimitiveRange_Generic"
+        ],
+        "app": [
+          "$defer #2 () in PositionPlayViewModel.nudgeFreeAim(byDegrees:tableAimCamera:)",
+          "PositionPlayViewModel.nudgeFreeAim(byDegrees:tableAimCamera:)",
+          "PositionPlayViewModel.nudgeP01TableFreeAim(byDegrees:)"
+        ]
+      },
+      {
+        "t": 4.721292,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "C3DIndicesContentEnumeratePrimitivesByEvaluatingPrimitiveRanges",
+          "__ProcessPrimitiveRange_Generic"
+        ],
+        "app": [
+          "$defer #2 () in PositionPlayViewModel.nudgeFreeAim(byDegrees:tableAimCamera:)",
+          "PositionPlayViewModel.nudgeFreeAim(byDegrees:tableAimCamera:)",
+          "PositionPlayViewModel.nudgeP01TableFreeAim(byDegrees:)"
+        ]
+      },
+      {
+        "t": 6.722417,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::Graph::propagate_dirty(AG::AttributeID)",
+          "StoredLocationBase.beginUpdate()"
+        ],
+        "app": []
+      },
+      {
+        "t": 7.72175,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_getCanonicalPrespecializedGenericMetadata",
+          "__swift_instantiateCanonicalPrespecializedGenericMetadata"
+        ],
+        "app": []
+      },
+      {
+        "t": 8.721959,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_bridgeObjectRelease",
+          "destroy for AlertModifier"
+        ],
+        "app": [
+          "FreePlayView.coreBody.getter",
+          "closure #1 in FreePlayView.body.getter"
+        ]
+      },
+      {
+        "t": 9.721167,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)",
+          "swift_conformsToProtocolWithExecutionContext"
+        ],
+        "app": [
+          "FreePlayView.dailyPaletteKeys.getter",
+          "FreePlayView.templatePaletteKeys.getter",
+          "FreePlayView.maximumPaletteCount.getter"
+        ]
+      },
+      {
+        "t": 10.721042,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_release_x8",
+          "destroy for FreeControlHost"
+        ],
+        "app": [
+          "FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)",
+          "closure #1 in FreePlayView.tablePageBody.getter"
+        ]
+      },
+      {
+        "t": 11.721084,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_conformsToProtocolMaybeInstantiateSuperclasses(swift::TargetMetadata<swift::InProcess> const*, swift::TargetProtocolDescriptor<swift::InProcess> const*, bool)",
+          "swift_conformsToProtocolWithExecutionContext"
+        ],
+        "app": [
+          "DailyTemplateHeader.body.getter",
+          "protocol witness for View.body.getter in conformance DailyTemplateHeader<A, B, C, D>"
+        ]
+      },
+      {
+        "t": 12.720667,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_bridgeObjectRelease",
+          "specialized static PositionPlayBall.number(for:)"
+        ],
+        "app": [
+          "FreePlayView.dailyPaletteBall(_:diameter:slotWidth:slotHeight:)",
+          "partial apply for closure #3 in FreePlayView.dailyFoundationHeader(size:safe:foundation:plan:)",
+          "closure #1 in closure #1 in closure #1 in DailyTemplateHeader.targetRow(_:plan:)"
+        ]
+      },
+      {
+        "t": 13.720458,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_retain_x20",
+          "_swift_getKeyPath(pattern:arguments:)"
+        ],
+        "app": [
+          "FreePlayView.dailyPaletteBall(_:diameter:slotWidth:slotHeight:)",
+          "partial apply for closure #3 in FreePlayView.dailyFoundationHeader(size:safe:foundation:plan:)",
+          "closure #1 in closure #1 in closure #1 in DailyTemplateHeader.targetRow(_:plan:)"
+        ]
+      },
+      {
+        "t": 14.721167,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "protocol witness for static Equatable.== infix(_:_:) in conformance Font",
+          "protocol witness for static Equatable.== infix(_:_:) in conformance <A> A?"
+        ],
+        "app": []
+      },
+      {
+        "t": 15.72125,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "find(_:key:filter:)",
+          "specialized TrackedDefaultValue.hasMatchingValue(in:)"
+        ],
+        "app": []
+      },
+      {
+        "t": 16.721084,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AGGraphSetOutputValue",
+          "closure #1 in ViewBodyAccessor.updateBody(of:changed:)"
+        ],
+        "app": []
+      },
+      {
+        "t": 17.720625,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "type metadata accessor for Button",
+          "Button.init(action:label:)"
+        ],
+        "app": []
+      },
+      {
+        "t": 18.721,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "_platform_memmove",
+          "GeometryReader.Child.updateValue()"
+        ],
+        "app": []
+      },
+      {
+        "t": 19.722709,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "<deduplicated_symbol>",
+          "<deduplicated_symbol>"
+        ],
+        "app": []
+      },
+      {
+        "t": 20.723875,
+        "cpu": "CPU 1 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "_xzm_xzone_malloc_tiny",
+          "swift::swift_slowAllocTyped(unsigned long, unsigned long, unsigned long long)"
+        ],
+        "app": [
+          "AngleSceneView.updateUIView(_:context:)"
+        ]
+      },
+      {
+        "t": 21.720625,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "_xzm_malloc_tc",
+          "swift::swift_slowAllocTyped(unsigned long, unsigned long, unsigned long long)"
+        ],
+        "app": [
+          "AngleSceneView.updateUIView(_:context:)"
+        ]
+      },
+      {
+        "t": 22.720917,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::Graph::UpdateStack::update()",
+          "AG::Subgraph::update(unsigned int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 23.720709,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "objc_msgSend",
+          "0x18dfd9e3c"
+        ],
+        "app": []
+      },
+      {
+        "t": 24.720791,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::Graph::propagate_dirty(AG::AttributeID)",
+          "AG::Graph::value_set(AG::data::ptr<AG::Node>, AGSwiftMetadata const*, void const*)"
+        ],
+        "app": []
+      },
+      {
+        "t": 25.720667,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "AG::Graph::UpdateStack::update()",
+          "AG::Graph::update_attribute(AG::data::ptr<AG::Node>, unsigned int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 26.723959,
+        "cpu": "CPU 0 (E Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "0x106670179",
+          "-[UIWindowScene _safeAreaInsetsForInterfaceOrientation:statusBarHidden:]"
+        ],
+        "app": []
+      },
+      {
+        "t": 27.72125,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "swift_bridgeObjectRelease",
+          "PropertiesTransform.updateValue()"
+        ],
+        "app": []
+      },
+      {
+        "t": 28.720584,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "ViewLayoutEngine.sizeThatFits(_:)",
+          "LayoutEngineBox.sizeThatFits(_:)"
+        ],
+        "app": []
+      },
+      {
+        "t": 29.720667,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "AG::Graph::UpdateStack::update()",
+          "AG::Graph::update_attribute(AG::data::ptr<AG::Node>, unsigned int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 30.720167,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "0x197155f19",
+          "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]"
+        ],
+        "app": []
+      },
+      {
+        "t": 31.724709,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "object_getMethodImplementation",
+          "_NSIsNSArray"
+        ],
+        "app": []
+      },
+      {
+        "t": 32.720791,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "-[UIView(Rendering) setHidden:]",
+          "-[UIViewAccessibility setHidden:]"
+        ],
+        "app": [
+          "AngleSceneView.Coordinator.updateFPSReadout(force:)",
+          "AngleSceneView.Coordinator.renderUpdate(_:)",
+          "@objc AngleSceneView.Coordinator.renderUpdate(_:)"
+        ]
+      },
+      {
+        "t": 33.720709,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::Graph::UpdateStack::update()",
+          "AG::Subgraph::update(unsigned int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 34.721084,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::incrementSlow(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)",
+          "swift::metadataimpl::ValueWitnesses<swift::metadataimpl::SwiftRetainableBox>::initializeWithCopy(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)"
+        ],
+        "app": [
+          "closure #18 in FreePlayView.pageBody.getter",
+          "FreePlayView.pageBody.getter",
+          "FreePlayView.coreBody.getter"
+        ]
+      },
+      {
+        "t": 35.720084,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)",
+          "__swift_closure_destructor.98Tm"
+        ],
+        "app": []
+      },
+      {
+        "t": 36.720667,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AGGraphSetOutputValue",
+          "specialized implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)"
+        ],
+        "app": []
+      },
+      {
+        "t": 37.720625,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_release_x8",
+          "<deduplicated_symbol>"
+        ],
+        "app": []
+      },
+      {
+        "t": 38.719875,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "String._uncheckedIndex(after:)",
+          "specialized Collection<>.firstIndex(of:)"
+        ],
+        "app": [
+          "AngleSceneView.updateUIView(_:context:)"
+        ]
+      },
+      {
+        "t": 39.720042,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)",
+          "__swift_closure_destructor.98Tm"
+        ],
+        "app": []
+      },
+      {
+        "t": 40.720209,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "__xzm_xzone_free_to_freelist_chunk",
+          "_swift_release_dealloc"
+        ],
+        "app": []
+      },
+      {
+        "t": 41.719917,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "swift_unknownObjectRetain",
+          "initializeWithCopy for DisplayList.ViewUpdater.ViewInfo"
+        ],
+        "app": []
+      },
+      {
+        "t": 42.720875,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "-[__NSCFConstantString copy]",
+          "-[_MTLObjectWithLabel setLabel:]"
+        ],
+        "app": []
+      },
+      {
+        "t": 43.722125,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "_CFRelease",
+          "C3DTransactionFlush"
+        ],
+        "app": [
+          "$defer #2 () in PositionPlayViewModel.nudgeFreeAim(byDegrees:tableAimCamera:)",
+          "PositionPlayViewModel.nudgeFreeAim(byDegrees:tableAimCamera:)",
+          "PositionPlayViewModel.nudgeP01TableFreeAim(byDegrees:)"
+        ]
+      },
+      {
+        "t": 44.720167,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::LayoutDescriptor::Compare::operator()(unsigned char const*, unsigned char const*, unsigned char const*, unsigned long, unsigned long, unsigned int)",
+          "AG::LayoutDescriptor::Compare::operator()(unsigned char const*, unsigned char const*, unsigned char const*, unsigned long, unsigned long, unsigned int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 45.720209,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "util::UntypedTable::lookup(void*, void**) const",
+          "AG::(anonymous namespace)::TypeDescriptorCache::fetch(AG::swift::metadata const*, unsigned int, AG::LayoutDescriptor::HeapMode, int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 46.720167,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_getGenericMetadata",
+          "__swift_instantiateGenericMetadata"
+        ],
+        "app": []
+      },
+      {
+        "t": 47.720209,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "<deduplicated_symbol>",
+          "LayoutEngineBox.sizeThatFits(_:)"
+        ],
+        "app": []
+      },
+      {
+        "t": 48.720209,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "String._uncheckedIndex(after:)",
+          "specialized Collection<>.firstIndex(of:)"
+        ],
+        "app": [
+          "AngleSceneView.updateUIView(_:context:)"
+        ]
+      },
+      {
+        "t": 49.720417,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift::metadataimpl::FixedSizeBufferValueWitnesses<swift::metadataimpl::ValueWitnesses<swift::metadataimpl::SwiftRetainableBox>, true, 8ul, 8ul, true>::getEnumTagSinglePayload(swift::OpaqueValue const*, unsigned int, swift::TargetMetadata<swift::InProcess> const*)",
+          "AG::LayoutDescriptor::Compare::operator()(unsigned char const*, unsigned char const*, unsigned char const*, unsigned long, unsigned long, unsigned int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 50.72,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "Namespace.wrappedValue.getter",
+          "closure #1 in CoreSheetPresentationModifier.resolve(in:)"
+        ],
+        "app": []
+      },
+      {
+        "t": 51.720042,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "GraphicsContext.draw(_:with:style:)",
+          "GraphicsContext.stroke(_:with:lineWidth:)"
+        ],
+        "app": []
+      },
+      {
+        "t": 87.723709,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "AGX::RenderContext<AGX::G15_AGX2::Encoders, AGX::G15_AGX2::Classes, AGX::G15_AGX2::ObjClasses, AGX::G15_AGX2::CommandEncoding>::setRenderPipelineStateCommon(AGX::G15_AGX2::RenderPipeline const*)",
+          "-[AGXG15FamilyRenderContext setRenderPipelineState:]"
+        ],
+        "app": []
+      },
+      {
+        "t": 88.720334,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "CFEqual",
+          "___CFBasicHashFindBucket_Linear"
+        ],
+        "app": [
+          "PositionPlayViewModel.drawTrajectory(_:)",
+          "partial apply for closure #1 in closure #1 in PositionPlayViewModel.launchSolveIfIdle()"
+        ]
+      },
+      {
+        "t": 89.720125,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "type metadata accessor for FreeControlLayoutStore",
+          "FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)"
+        ],
+        "app": [
+          "FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)",
+          "closure #1 in FreePlayView.tablePageBody.getter"
+        ]
+      },
+      {
+        "t": 90.720417,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::incrementSlow(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)",
+          "initializeWithCopy for FreePlayView"
+        ],
+        "app": [
+          "FreePlayView.simulationPaletteDrag(_:diameter:)",
+          "FreePlayView.dailyPaletteBall(_:diameter:slotWidth:slotHeight:)",
+          "partial apply for closure #3 in FreePlayView.dailyFoundationHeader(size:safe:foundation:plan:)"
+        ]
+      },
+      {
+        "t": 91.719959,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "find(_:key:filter:)",
+          "specialized TrackedDefaultValue.hasMatchingValue(in:)"
+        ],
+        "app": []
+      },
+      {
+        "t": 92.721042,
+        "cpu": "CPU 2 (E Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "type metadata accessor for ModifiedContent<ToolbarButtonStyle.ResolvedBody, StaticIf<StyleContextAcceptsPredicate<ToolbarStyleContext>, ToolbarButtonContentModifier, EmptyModifier>>",
+          "closure #2 in ToolbarButtonStyle.iosBody(configuration:)"
+        ],
+        "app": []
+      },
+      {
+        "t": 93.720125,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "MutableBox.__deallocating_deinit",
+          "_swift_release_dealloc"
+        ],
+        "app": []
+      },
+      {
+        "t": 95.720042,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "C3DIndicesContentEnumeratePrimitivesByEvaluatingPrimitiveRanges",
+          "__ProcessPrimitiveRange_Generic"
+        ],
+        "app": [
+          "$defer #2 () in PositionPlayViewModel.nudgeFreeAim(byDegrees:tableAimCamera:)",
+          "PositionPlayViewModel.nudgeFreeAim(byDegrees:tableAimCamera:)",
+          "PositionPlayViewModel.nudgeP01TableFreeAim(byDegrees:)"
+        ]
+      },
+      {
+        "t": 96.720209,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "<deduplicated_symbol>",
+          "<deduplicated_symbol>"
+        ],
+        "app": [
+          "FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)",
+          "closure #1 in FreePlayView.tablePageBody.getter"
+        ]
+      },
+      {
+        "t": 97.721124,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_getCanonicalPrespecializedGenericMetadata",
+          "__swift_instantiateCanonicalPrespecializedGenericMetadata"
+        ],
+        "app": []
+      },
+      {
+        "t": 98.720458,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "<deduplicated_symbol>",
+          "static AGAttribute.syncMainIfReferences<A>(flags:disqualifyAttribute:do:)"
+        ],
+        "app": []
+      },
+      {
+        "t": 99.720375,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "_allocateStringStorage(codeUnitCapacity:precalculatedUTF16Count:)",
+          "specialized static __StringStorage.create(codeUnitCapacity:countAndFlags:precalculatedUTF16Count:)"
+        ],
+        "app": [
+          "AngleSceneView.updateUIView(_:context:)"
+        ]
+      },
+      {
+        "t": 100.723542,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "Dictionary<>.compareValues(to:)",
+          "TrackerData.hasDifferentUsedValues(_:)"
+        ],
+        "app": []
+      },
+      {
+        "t": 101.720334,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::Graph::UpdateStack::update()",
+          "AG::Subgraph::update(unsigned int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 102.72,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "swift_dynamicCastClassUnconditionalImpl(void const*, swift::TargetClassMetadata<swift::InProcess, swift::TargetAnyClassMetadataObjCInterop<swift::InProcess>> const*, char const*, unsigned int, unsigned int)",
+          "PropertiesTransform.updateValue()"
+        ],
+        "app": []
+      },
+      {
+        "t": 105.720167,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "0x197155f19",
+          "-[IOGPUMetalCommandQueue _submitCommandBuffers:count:]"
+        ],
+        "app": []
+      },
+      {
+        "t": 106.720209,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::Graph::propagate_dirty(AG::AttributeID)",
+          "GraphHost.flushTransactions()"
+        ],
+        "app": []
+      },
+      {
+        "t": 107.723417,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_getGenericMetadata",
+          "__swift_instantiateGenericMetadata"
+        ],
+        "app": [
+          "FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)",
+          "closure #1 in FreePlayView.tablePageBody.getter"
+        ]
+      },
+      {
+        "t": 108.720167,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "DYLD-STUB$$View.simultaneousGesture<A>(_:including:)",
+          "partial apply for closure #3 in FreePlayView.dailyFoundationHeader(size:safe:foundation:plan:)"
+        ],
+        "app": [
+          "partial apply for closure #3 in FreePlayView.dailyFoundationHeader(size:safe:foundation:plan:)",
+          "closure #1 in closure #1 in closure #1 in DailyTemplateHeader.targetRow(_:plan:)",
+          "partial apply for closure #1 in closure #1 in DailyTemplateHeader.targetRow(_:plan:)"
+        ]
+      },
+      {
+        "t": 109.721417,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::LayoutDescriptor::Compare::operator()(unsigned char const*, unsigned char const*, unsigned char const*, unsigned long, unsigned long, unsigned int)",
+          "AG::LayoutDescriptor::compare(unsigned char const*, unsigned char const*, unsigned char const*, unsigned long, unsigned int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 110.72025,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::Graph::UpdateStack::update()",
+          "AG::Subgraph::update(unsigned int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 111.723667,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_retain",
+          "swift::metadataimpl::ValueWitnesses<swift::metadataimpl::SwiftRetainableBox>::initializeWithCopy(swift::OpaqueValue*, swift::OpaqueValue*, swift::TargetMetadata<swift::InProcess> const*)"
+        ],
+        "app": []
+      },
+      {
+        "t": 112.723292,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::Subgraph::update(unsigned int)",
+          "GraphHost.flushTransactions()"
+        ],
+        "app": []
+      },
+      {
+        "t": 113.720292,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "swift_getCanonicalPrespecializedGenericMetadata",
+          "0x18c981f64"
+        ],
+        "app": []
+      },
+      {
+        "t": 120.723709,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "swift_allocObject",
+          "specialized _ArrayBuffer._consumeAndCreateNew(bufferIsUnique:minimumCapacity:growForAppend:)"
+        ],
+        "app": [
+          "PositionPlayViewModel.drawTrajectory(_:)",
+          "partial apply for closure #1 in closure #1 in PositionPlayViewModel.launchSolveIfIdle()"
+        ]
+      },
+      {
+        "t": 121.72,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "std::__1::pair<swift::GenericCacheEntry*, swift::MetadataResponse> swift::LockingConcurrentMap<swift::GenericCacheEntry, swift::LockingConcurrentMapStorage<swift::GenericCacheEntry, (unsigned short)14>>::getOrInsert<swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)",
+          "swift_getGenericMetadata"
+        ],
+        "app": []
+      },
+      {
+        "t": 122.720084,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "std::__1::__function::__func<__swift::__runtime::llvm::function_ref<void const* (unsigned int, unsigned int)>, void const* (unsigned int, unsigned int)>::__clone(std::__1::__function::__base<void const* (unsigned int, unsigned int)>*) const",
+          "swift_getTypeByMangledName"
+        ],
+        "app": []
+      },
+      {
+        "t": 123.720125,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "objc::lookup8(unsigned char const*, unsigned long, unsigned long long)",
+          "<deduplicated_symbol>"
+        ],
+        "app": []
+      },
+      {
+        "t": 124.720791,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "0x19019a081",
+          "@objc _NSSwiftProcessInfo.environment.getter"
+        ],
+        "app": [
+          "AngleSceneView.updateUIView(_:context:)"
+        ]
+      },
+      {
+        "t": 125.722584,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_getCanonicalPrespecializedGenericMetadata",
+          "__swift_instantiateCanonicalPrespecializedGenericMetadata"
+        ],
+        "app": []
+      },
+      {
+        "t": 126.723542,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "C3DIndicesContentEnumeratePrimitivesByEvaluatingPrimitiveRanges",
+          "__ProcessPrimitiveRange_Generic"
+        ],
+        "app": [
+          "$defer #2 () in PositionPlayViewModel.nudgeFreeAim(byDegrees:tableAimCamera:)",
+          "PositionPlayViewModel.nudgeFreeAim(byDegrees:tableAimCamera:)",
+          "PositionPlayViewModel.nudgeP01TableFreeAim(byDegrees:)"
+        ]
+      },
+      {
+        "t": 127.7225,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_unknownObjectRelease",
+          "static Published.subscript.getter"
+        ],
+        "app": [
+          "FreePlayView.templateRerackDisabled.getter",
+          "closure #1 in closure #1 in FreePlayView.dailyLeftControls(rulerHeight:space:)",
+          "FreePlayView.dailyLeftControls(rulerHeight:space:)"
+        ]
+      },
+      {
+        "t": 128.72025,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)",
+          "swift_dynamicCast"
+        ],
+        "app": [
+          "FreePlayView.dailyPaletteBall(_:diameter:slotWidth:slotHeight:)",
+          "partial apply for closure #3 in FreePlayView.dailyFoundationHeader(size:safe:foundation:plan:)",
+          "closure #1 in closure #1 in closure #1 in DailyTemplateHeader.targetRow(_:plan:)"
+        ]
+      },
+      {
+        "t": 129.720417,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "std::__1::pair<swift::GenericCacheEntry*, swift::MetadataResponse> swift::LockingConcurrentMap<swift::GenericCacheEntry, swift::LockingConcurrentMapStorage<swift::GenericCacheEntry, (unsigned short)14>>::getOrInsert<swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&>(swift::MetadataCacheKey, swift::MetadataRequest&, swift::TargetTypeContextDescriptor<swift::InProcess> const*&, void const* const*&)",
+          "swift_getCanonicalPrespecializedGenericMetadata"
+        ],
+        "app": []
+      },
+      {
+        "t": 130.723834,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "Hasher.combine(bytes:)",
+          "String.hash(into:)"
+        ],
+        "app": [
+          "AngleSceneView.updateUIView(_:context:)"
+        ]
+      },
+      {
+        "t": 131.723292,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::Graph::propagate_dirty(AG::AttributeID)",
+          "AG::Graph::value_set(AG::data::ptr<AG::Node>, AGSwiftMetadata const*, void const*)"
+        ],
+        "app": []
+      },
+      {
+        "t": 132.720209,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "specialized Set.init<A>(_:)",
+          "PropertiesTransform.updateValue()"
+        ],
+        "app": []
+      },
+      {
+        "t": 133.721417,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "0x190194521",
+          "outlined init with copy of DisplayList.ViewUpdater.ViewInfo"
+        ],
+        "app": []
+      },
+      {
+        "t": 136.720042,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_release",
+          "static Published.subscript.getter"
+        ],
+        "app": [
+          "FreePlayView.preservesPersonalControlLayout.getter",
+          "FreePlayView.dailyFoundationHeader(size:safe:foundation:plan:)",
+          "closure #2 in FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)"
+        ]
+      },
+      {
+        "t": 137.720125,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "___chkstk_darwin",
+          "static BoxVTable.update(elt:property:phase:)"
+        ],
+        "app": []
+      },
+      {
+        "t": 138.720084,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)",
+          "static Published.subscript.getter"
+        ],
+        "app": [
+          "PositionPlayViewModel.playerCameraButtonsEnabled.getter",
+          "closure #1 in closure #2 in FreePlayView.dailyRightControls(rulerHeight:space:pageWidth:trailingSafeArea:)"
+        ]
+      },
+      {
+        "t": 139.723625,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_release_x20",
+          "<deduplicated_symbol>"
+        ],
+        "app": []
+      },
+      {
+        "t": 140.720125,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::Graph::UpdateStack::update()",
+          "AG::Subgraph::update(unsigned int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 141.723709,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "-[__NSArrayM dealloc]",
+          "-[SCNNode hitTestWithSegmentFromPoint:toPoint:options:]"
+        ],
+        "app": [
+          "$defer #2 () in PositionPlayViewModel.nudgeFreeAim(byDegrees:tableAimCamera:)",
+          "PositionPlayViewModel.nudgeFreeAim(byDegrees:tableAimCamera:)",
+          "PositionPlayViewModel.nudgeP01TableFreeAim(byDegrees:)"
+        ]
+      },
+      {
+        "t": 142.720375,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)",
+          "<deduplicated_symbol>"
+        ],
+        "app": [
+          "partial apply for closure #11 in FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)",
+          "FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)",
+          "closure #1 in FreePlayView.tablePageBody.getter"
+        ]
+      },
+      {
+        "t": 143.720959,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "_os_feature_enabled_impl",
+          "0x26d4af778"
+        ],
+        "app": []
+      },
+      {
+        "t": 144.720584,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "closure #1 in FreePlayView.dailyFeedbackOverlay.getter",
+          "FreePlayView.dailyFeedbackOverlay.getter"
+        ],
+        "app": [
+          "closure #1 in FreePlayView.dailyFeedbackOverlay.getter",
+          "FreePlayView.dailyFeedbackOverlay.getter",
+          "closure #1 in closure #3 in closure #2 in closure #2 in FreePlayView.dailyLandscapeBody(size:leadingSafeArea:trailingSafeArea:)"
+        ]
+      },
+      {
+        "t": 145.720084,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "util::UntypedTable::lookup(void*, void**) const",
+          "AG::(anonymous namespace)::TypeDescriptorCache::fetch(AG::swift::metadata const*, unsigned int, AG::LayoutDescriptor::HeapMode, int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 146.721124,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "_UIHostingView.colorScheme.getter",
+          "UIHostingController._childForStatusBarStyle.getter"
+        ],
+        "app": []
+      },
+      {
+        "t": 147.723334,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "destroy for ToolbarStorage.Entry",
+          "outlined destroy of (Toolbar.BarLocation, Toolbar.BarLocation)"
+        ],
+        "app": []
+      },
+      {
+        "t": 154.722833,
+        "cpu": "CPU 4 (S Core)",
+        "state": "Running",
+        "group": "other",
+        "leaf": [
+          "bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)",
+          "TableAssistSurface.clippedConvexPolygon(_:at:)"
+        ],
+        "app": [
+          "PositionPlayViewModel.drawTrajectory(_:)",
+          "partial apply for closure #1 in closure #1 in PositionPlayViewModel.launchSolveIfIdle()"
+        ]
+      },
+      {
+        "t": 155.72,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::incrementSlow(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)",
+          "initializeWithCopy for FreePlayView"
+        ],
+        "app": [
+          "FreePlayView.coreBody.getter",
+          "closure #1 in FreePlayView.body.getter"
+        ]
+      },
+      {
+        "t": 156.723709,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "bool swift::RefCounts<swift::RefCountBitsT<(swift::RefCountInlinedness)1>>::doDecrementSlow<(swift::PerformDeinit)1>(swift::RefCountBitsT<(swift::RefCountInlinedness)1>, unsigned int)",
+          "static Published.subscript.getter"
+        ],
+        "app": [
+          "PositionPlayViewModel.isBreakMode.getter",
+          "FreePlayView.dailyPaletteBall(_:diameter:slotWidth:slotHeight:)",
+          "partial apply for closure #3 in FreePlayView.dailyFoundationHeader(size:safe:foundation:plan:)"
+        ]
+      },
+      {
+        "t": 157.72025,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "getEnumTag for ClosedRange<>.Index",
+          "AG::LayoutDescriptor::Compare::operator()(unsigned char const*, unsigned char const*, unsigned char const*, unsigned long, unsigned long, unsigned int)"
+        ],
+        "app": []
+      },
+      {
+        "t": 158.720084,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "swift_bridgeObjectRelease",
+          "specialized Collection<>.firstIndex(of:)"
+        ],
+        "app": [
+          "AngleSceneView.updateUIView(_:context:)"
+        ]
+      },
+      {
+        "t": 159.720458,
+        "cpu": "CPU 3 (S Core)",
+        "state": "Running",
+        "group": "flush",
+        "leaf": [
+          "AG::Subgraph::update(unsigned int)",
+          "GraphHost.flushTransactions()"
+        ],
+        "app": []
+      }
+    ]
+  },
+  "loop": [
+    [
+      -2.787875,
+      "r1_i884_w1",
+      "waiting_for_events",
+      "END"
+    ],
+    [
+      -2.783,
+      "r1_i884",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      -2.7825,
+      "r1_i885",
+      "individual_iteration",
+      "START"
+    ],
+    [
+      -2.774,
+      "r1_i885_w1",
+      "waiting_for_events",
+      "START"
+    ],
+    [
+      -2.772875,
+      "r1_i885_w1",
+      "waiting_for_events",
+      "END"
+    ],
+    [
+      -2.771916,
+      "r1_i885",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      -2.771375,
+      "r1_i886",
+      "individual_iteration",
+      "START"
+    ],
+    [
+      -2.765458,
+      "r1_i886_w1",
+      "waiting_for_events",
+      "START"
+    ],
+    [
+      -2.764708,
+      "r1_i886_w1",
+      "waiting_for_events",
+      "END"
+    ],
+    [
+      -2.76375,
+      "r1_i886",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      -2.763291,
+      "r1_i887",
+      "individual_iteration",
+      "START"
+    ],
+    [
+      -2.751541,
+      "r1_i887_w1",
+      "waiting_for_events",
+      "START"
+    ],
+    [
+      -2.19825,
+      "r1_i887_w1",
+      "waiting_for_events",
+      "END"
+    ],
+    [
+      31.559834,
+      "r1_i887",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      31.56,
+      "r1_i888",
+      "individual_iteration",
+      "START"
+    ],
+    [
+      31.642709,
+      "r1_i888",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      31.642959,
+      "r1_i889",
+      "individual_iteration",
+      "START"
+    ],
+    [
+      31.654834,
+      "r1_i889_w1",
+      "waiting_for_events",
+      "START"
+    ],
+    [
+      31.655792,
+      "r1_i889_w1",
+      "waiting_for_events",
+      "END"
+    ],
+    [
+      31.659959,
+      "r1_i889",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      31.660209,
+      "r1_i890",
+      "individual_iteration",
+      "START"
+    ],
+    [
+      88.817417,
+      "r1_i890",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      88.817625,
+      "r1_i891",
+      "individual_iteration",
+      "START"
+    ],
+    [
+      88.838084,
+      "r1_i891_w1",
+      "waiting_for_events",
+      "START"
+    ],
+    [
+      88.839084,
+      "r1_i891_w1",
+      "waiting_for_events",
+      "END"
+    ],
+    [
+      88.839625,
+      "r1_i891",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      88.839792,
+      "r1_i892",
+      "individual_iteration",
+      "START"
+    ],
+    [
+      88.918167,
+      "r1_i892",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      88.918375,
+      "r1_i893",
+      "individual_iteration",
+      "START"
+    ],
+    [
+      95.024709,
+      "r1_i893_w1",
+      "waiting_for_events",
+      "START"
+    ],
+    [
+      95.02575,
+      "r1_i893_w1",
+      "waiting_for_events",
+      "END"
+    ],
+    [
+      95.031917,
+      "r1_i893",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      95.032084,
+      "r1_i894",
+      "individual_iteration",
+      "START"
+    ],
+    [
+      121.198917,
+      "r1_i894",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      121.199125,
+      "r1_i895",
+      "individual_iteration",
+      "START"
+    ],
+    [
+      121.208667,
+      "r1_i895_w1",
+      "waiting_for_events",
+      "START"
+    ],
+    [
+      121.209417,
+      "r1_i895_w1",
+      "waiting_for_events",
+      "END"
+    ],
+    [
+      121.21125,
+      "r1_i895",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      121.211417,
+      "r1_i896",
+      "individual_iteration",
+      "START"
+    ],
+    [
+      126.032084,
+      "r1_i896_w1",
+      "waiting_for_events",
+      "START"
+    ],
+    [
+      126.033291,
+      "r1_i896_w1",
+      "waiting_for_events",
+      "END"
+    ],
+    [
+      126.035,
+      "r1_i896",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      126.035209,
+      "r1_i897",
+      "individual_iteration",
+      "START"
+    ],
+    [
+      126.224709,
+      "r1_i897",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      126.224959,
+      "r1_i898",
+      "individual_iteration",
+      "START"
+    ],
+    [
+      126.229042,
+      "r1_i898_w1",
+      "waiting_for_events",
+      "START"
+    ],
+    [
+      126.230084,
+      "r1_i898_w1",
+      "waiting_for_events",
+      "END"
+    ],
+    [
+      126.235167,
+      "r1_i898",
+      "individual_iteration",
+      "END"
+    ],
+    [
+      126.235334,
+      "r1_i899",
+      "individual_iteration",
+      "START"
+    ]
+  ],
+  "caWait": [],
+  "native": {
+    "pid": 1733,
+    "until": 1399.135417,
+    "run": "c201f46181ab41ae872831bd86feaa61",
+    "sha": {
+      "metal-application-intervals": "163ae37487074c21412544f64d80f164241726338b582a2d3a66102db8954906",
+      "metal-io-surface-access": "2ea87d509c0242020fac5578a73356a049e3556689d50165ede9de9c11cf9e3f",
+      "metal-gpu-intervals": "7af423efdc41d05ef6ce3c0602266ffc44e19fd7a82a5effc376e20c798cb443",
+      "display-vsyncs-interval": "bd071edff7dfb5d3627c74550749b76fb708065119fdb12a99bc6f63708d6138",
+      "display-surface-swap": "40a49f1689823340a10ec6845b99c94146e3e0e948a4a5b17f77d0f2890ec5db"
+    },
+    "layer": [
+      {
+        "start": 30.579334,
+        "end": 30.689292,
+        "ms": 0.109958,
+        "cmd": "0x321f4260",
+        "rootStart": 30.645041,
+        "rootMs": 0.037125,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 31.0585,
+        "previousWrite": null,
+        "previousRead": null,
+        "vsync": 18.45225,
+        "sinceVsync": 12.237042,
+        "swap": -48.209166,
+        "sinceSwap": 78.898458
+      },
+      {
+        "start": 42.034042,
+        "end": 42.172334,
+        "ms": 0.138292,
+        "cmd": "0x321f426a",
+        "rootStart": 42.092375,
+        "rootMs": 0.073167,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 42.649292,
+        "previousWrite": null,
+        "previousRead": null,
+        "vsync": 35.117625,
+        "sinceVsync": 7.054709,
+        "swap": -48.209166,
+        "sinceSwap": 90.3815
+      },
+      {
+        "start": 52.032834,
+        "end": 87.507375,
+        "ms": 35.474541,
+        "cmd": "0x321f426e",
+        "rootStart": 87.466917,
+        "rootMs": 0.033625,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 87.565209,
+        "previousWrite": -730.773084,
+        "previousRead": -56.117916,
+        "vsync": 85.11375,
+        "sinceVsync": 2.393625,
+        "swap": 85.11375,
+        "sinceSwap": 2.393625
+      },
+      {
+        "start": 105.597833,
+        "end": 105.671958,
+        "ms": 0.074125,
+        "cmd": "0x321f4278",
+        "rootStart": 105.629667,
+        "rootMs": 0.036042,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 105.710292,
+        "previousWrite": 31.0585,
+        "previousRead": 63.380667,
+        "vsync": 101.779125,
+        "sinceVsync": 3.892833,
+        "swap": 101.779125,
+        "sinceSwap": 3.892833
+      },
+      {
+        "start": 114.270667,
+        "end": 120.1685,
+        "ms": 5.897833,
+        "cmd": "0x321f427c",
+        "rootStart": 120.133375,
+        "rootMs": 0.029834,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 120.2125,
+        "previousWrite": 42.649292,
+        "previousRead": 94.104209,
+        "vsync": 118.444459,
+        "sinceVsync": 1.724041,
+        "swap": 118.444459,
+        "sinceSwap": 1.724041
+      },
+      {
+        "start": 134.101625,
+        "end": 135.8815,
+        "ms": 1.779875,
+        "cmd": "0x321f4286",
+        "rootStart": 135.841209,
+        "rootMs": 0.033666,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 135.93325,
+        "previousWrite": 87.565209,
+        "previousRead": 110.615209,
+        "vsync": 135.109834,
+        "sinceVsync": 0.771666,
+        "swap": 135.109834,
+        "sinceSwap": 0.771666
+      },
+      {
+        "start": 148.323,
+        "end": 154.177125,
+        "ms": 5.854125,
+        "cmd": "0x321f4290",
+        "rootStart": 154.138625,
+        "rootMs": 0.032459,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 154.211125,
+        "previousWrite": 105.710292,
+        "previousRead": 126.400959,
+        "vsync": 151.77525,
+        "sinceVsync": 2.401875,
+        "swap": 151.77525,
+        "sinceSwap": 2.401875
+      },
+      {
+        "start": 167.793209,
+        "end": 169.571375,
+        "ms": 1.778166,
+        "cmd": "0x321f429a",
+        "rootStart": 169.532084,
+        "rootMs": 0.032583,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 169.605959,
+        "previousWrite": 120.2125,
+        "previousRead": 142.86825,
+        "vsync": 168.440625,
+        "sinceVsync": 1.13075,
+        "swap": 168.440625,
+        "sinceSwap": 1.13075
+      },
+      {
+        "start": 176.776417,
+        "end": 187.191625,
+        "ms": 10.415208,
+        "cmd": "0x321f42a4",
+        "rootStart": 187.148209,
+        "rootMs": 0.037083,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 187.235334,
+        "previousWrite": 135.93325,
+        "previousRead": 159.852167,
+        "vsync": 185.106,
+        "sinceVsync": 2.085625,
+        "swap": 168.440625,
+        "sinceSwap": 18.751
+      },
+      {
+        "start": 199.525625,
+        "end": 203.142792,
+        "ms": 3.617167,
+        "cmd": "0x321f42ae",
+        "rootStart": 203.099125,
+        "rootMs": 0.036,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 203.186459,
+        "previousWrite": 154.211125,
+        "previousRead": 187.040167,
+        "vsync": 201.771375,
+        "sinceVsync": 1.371417,
+        "swap": 201.771375,
+        "sinceSwap": 1.371417
+      },
+      {
+        "start": 210.561417,
+        "end": 220.816542,
+        "ms": 10.255125,
+        "cmd": "0x321f42b8",
+        "rootStart": 220.76225,
+        "rootMs": 0.047,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 220.868667,
+        "previousWrite": 169.605959,
+        "previousRead": 193.266667,
+        "vsync": 218.436709,
+        "sinceVsync": 2.379833,
+        "swap": 218.436709,
+        "sinceSwap": 2.379833
+      },
+      {
+        "start": 234.509042,
+        "end": 236.298167,
+        "ms": 1.789125,
+        "cmd": "0x321f42c2",
+        "rootStart": 236.257792,
+        "rootMs": 0.033625,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 236.335625,
+        "previousWrite": 187.235334,
+        "previousRead": 208.059334,
+        "vsync": 235.105292,
+        "sinceVsync": 1.192875,
+        "swap": 235.105292,
+        "sinceSwap": 1.192875
+      },
+      {
+        "start": 247.493874,
+        "end": 253.386624,
+        "ms": 5.89275,
+        "cmd": "0x321f42cc",
+        "rootStart": 253.334125,
+        "rootMs": 0.04625,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 253.425417,
+        "previousWrite": 203.186459,
+        "previousRead": 228.562709,
+        "vsync": 251.7675,
+        "sinceVsync": 1.619124,
+        "swap": 251.7675,
+        "sinceSwap": 1.619124
+      },
+      {
+        "start": 266.702292,
+        "end": 270.327292,
+        "ms": 3.625,
+        "cmd": "0x321f42d6",
+        "rootStart": 270.271125,
+        "rootMs": 0.049375,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 270.358917,
+        "previousWrite": 220.868667,
+        "previousRead": 243.52575,
+        "vsync": 268.435542,
+        "sinceVsync": 1.89175,
+        "swap": 268.435542,
+        "sinceSwap": 1.89175
+      },
+      {
+        "start": 277.613417,
+        "end": 285.765875,
+        "ms": 8.152458,
+        "cmd": "0x321f42e0",
+        "rootStart": 285.723792,
+        "rootMs": 0.035458,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 285.800417,
+        "previousWrite": 236.335625,
+        "previousRead": 259.147834,
+        "vsync": 285.099292,
+        "sinceVsync": 0.666583,
+        "swap": 285.099292,
+        "sinceSwap": 0.666583
+      },
+      {
+        "start": 297.512625,
+        "end": 303.416417,
+        "ms": 5.903792,
+        "cmd": "0x321f42ea",
+        "rootStart": 303.35825,
+        "rootMs": 0.051209,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 303.4645,
+        "previousWrite": 253.425417,
+        "previousRead": 275.782125,
+        "vsync": 301.763625,
+        "sinceVsync": 1.652792,
+        "swap": 301.763625,
+        "sinceSwap": 1.652792
+      },
+      {
+        "start": 315.424417,
+        "end": 319.068167,
+        "ms": 3.64375,
+        "cmd": "0x321f42f4",
+        "rootStart": 319.025209,
+        "rootMs": 0.036166,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 319.106834,
+        "previousWrite": 270.358917,
+        "previousRead": 292.362625,
+        "vsync": 318.428999,
+        "sinceVsync": 0.639168,
+        "swap": 318.428999,
+        "sinceSwap": 0.639168
+      },
+      {
+        "start": 326.726542,
+        "end": 337.346125,
+        "ms": 10.619583,
+        "cmd": "0x321f42fe",
+        "rootStart": 337.221209,
+        "rootMs": 0.111916,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 337.389792,
+        "previousWrite": 285.800417,
+        "previousRead": 305.996667,
+        "vsync": 335.094417,
+        "sinceVsync": 2.251708,
+        "swap": 318.428999,
+        "sinceSwap": 18.917126
+      },
+      {
+        "start": 350.288709,
+        "end": 353.782875,
+        "ms": 3.494166,
+        "cmd": "0x321f4308",
+        "rootStart": 353.722792,
+        "rootMs": 0.052125,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 353.829792,
+        "previousWrite": 303.4645,
+        "previousRead": 334.446666,
+        "vsync": 351.759792,
+        "sinceVsync": 2.023083,
+        "swap": 351.759792,
+        "sinceSwap": 2.023083
+      },
+      {
+        "start": 363.416334,
+        "end": 369.322042,
+        "ms": 5.905708,
+        "cmd": "0x321f4312",
+        "rootStart": 369.25575,
+        "rootMs": 0.059334,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 369.363791,
+        "previousWrite": 319.106834,
+        "previousRead": 339.554125,
+        "vsync": 368.427792,
+        "sinceVsync": 0.89425,
+        "swap": 368.427792,
+        "sinceSwap": 0.89425
+      },
+      {
+        "start": 382.802875,
+        "end": 386.408542,
+        "ms": 3.605667,
+        "cmd": "0x321f431c",
+        "rootStart": 386.358625,
+        "rootMs": 0.042417,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 386.448542,
+        "previousWrite": 337.389792,
+        "previousRead": 368.419584,
+        "vsync": 385.090542,
+        "sinceVsync": 1.318,
+        "swap": 385.090542,
+        "sinceSwap": 1.318
+      },
+      {
+        "start": 400.048916,
+        "end": 403.640791,
+        "ms": 3.591875,
+        "cmd": "0x321f4326",
+        "rootStart": 403.596209,
+        "rootMs": 0.037291,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 403.686209,
+        "previousWrite": 353.829792,
+        "previousRead": 373.23425,
+        "vsync": 401.755959,
+        "sinceVsync": 1.884832,
+        "swap": 401.755959,
+        "sinceSwap": 1.884832
+      },
+      {
+        "start": 416.808584,
+        "end": 420.416792,
+        "ms": 3.608208,
+        "cmd": "0x321f4330",
+        "rootStart": 420.375334,
+        "rootMs": 0.034458,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 420.463917,
+        "previousWrite": 369.363791,
+        "previousRead": 393.874042,
+        "vsync": 418.421334,
+        "sinceVsync": 1.995458,
+        "swap": 418.421334,
+        "sinceSwap": 1.995458
+      },
+      {
+        "start": 429.050042,
+        "end": 437.394292,
+        "ms": 8.34425,
+        "cmd": "0x321f433a",
+        "rootStart": 437.33675,
+        "rootMs": 0.050334,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 437.431,
+        "previousWrite": 386.448542,
+        "previousRead": 407.249292,
+        "vsync": 435.08675,
+        "sinceVsync": 2.307542,
+        "swap": 435.08675,
+        "sinceSwap": 2.307542
+      },
+      {
+        "start": 449.537959,
+        "end": 453.185792,
+        "ms": 3.647833,
+        "cmd": "0x321f4344",
+        "rootStart": 453.1235,
+        "rootMs": 0.0555,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 453.221625,
+        "previousWrite": 403.686209,
+        "previousRead": 435.565834,
+        "vsync": 451.752125,
+        "sinceVsync": 1.433667,
+        "swap": 451.752125,
+        "sinceSwap": 1.433667
+      },
+      {
+        "start": 466.351542,
+        "end": 470.010709,
+        "ms": 3.659167,
+        "cmd": "0x321f434f",
+        "rootStart": 469.948041,
+        "rootMs": 0.0555,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 470.046167,
+        "previousWrite": 420.463917,
+        "previousRead": 439.966125,
+        "vsync": 468.421584,
+        "sinceVsync": 1.589125,
+        "swap": 468.421584,
+        "sinceSwap": 1.589125
+      },
+      {
+        "start": 477.351334,
+        "end": 487.568417,
+        "ms": 10.217083,
+        "cmd": "0x321f4359",
+        "rootStart": 487.521,
+        "rootMs": 0.041209,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 487.622584,
+        "previousWrite": 437.431,
+        "previousRead": 459.826042,
+        "vsync": 485.082917,
+        "sinceVsync": 2.4855,
+        "swap": 485.082917,
+        "sinceSwap": 2.4855
+      },
+      {
+        "start": 500.467125,
+        "end": 504.001292,
+        "ms": 3.534167,
+        "cmd": "0x321f4363",
+        "rootStart": 503.942042,
+        "rootMs": 0.052667,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 504.035292,
+        "previousWrite": 453.221625,
+        "previousRead": 474.951542,
+        "vsync": 501.748459,
+        "sinceVsync": 2.252833,
+        "swap": 501.748459,
+        "sinceSwap": 2.252833
+      },
+      {
+        "start": 516.127459,
+        "end": 519.776959,
+        "ms": 3.6495,
+        "cmd": "0x321f436d",
+        "rootStart": 519.715167,
+        "rootMs": 0.0555,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 519.810834,
+        "previousWrite": 470.046167,
+        "previousRead": 492.714042,
+        "vsync": 518.41375,
+        "sinceVsync": 1.363209,
+        "swap": 518.41375,
+        "sinceSwap": 1.363209
+      },
+      {
+        "start": 527.440917,
+        "end": 535.6325,
+        "ms": 8.191583,
+        "cmd": "0x321f4377",
+        "rootStart": 535.580499,
+        "rootMs": 0.045292,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 535.705625,
+        "previousWrite": 487.622584,
+        "previousRead": 507.865542,
+        "vsync": 535.079084,
+        "sinceVsync": 0.553416,
+        "swap": 535.079084,
+        "sinceSwap": 0.553416
+      },
+      {
+        "start": 547.464209,
+        "end": 553.402917,
+        "ms": 5.938708,
+        "cmd": "0x321f4381",
+        "rootStart": 553.336959,
+        "rootMs": 0.058958,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 553.496792,
+        "previousWrite": 504.035292,
+        "previousRead": 534.806041,
+        "vsync": 551.7445,
+        "sinceVsync": 1.658417,
+        "swap": 551.7445,
+        "sinceSwap": 1.658417
+      },
+      {
+        "start": 566.698125,
+        "end": 570.35625,
+        "ms": 3.658125,
+        "cmd": "0x321f438b",
+        "rootStart": 570.298042,
+        "rootMs": 0.051417,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 570.392625,
+        "previousWrite": 519.810834,
+        "previousRead": 539.502084,
+        "vsync": 568.409959,
+        "sinceVsync": 1.946291,
+        "swap": 568.409959,
+        "sinceSwap": 1.946291
+      },
+      {
+        "start": 577.88075,
+        "end": 586.027,
+        "ms": 8.14625,
+        "cmd": "0x321f4395",
+        "rootStart": 585.986375,
+        "rootMs": 0.033959,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 586.065625,
+        "previousWrite": 535.705625,
+        "previousRead": 559.264167,
+        "vsync": 585.075292,
+        "sinceVsync": 0.951708,
+        "swap": 585.075292,
+        "sinceSwap": 0.951708
+      },
+      {
+        "start": 598.739542,
+        "end": 602.421917,
+        "ms": 3.682375,
+        "cmd": "0x321f439f",
+        "rootStart": 602.352334,
+        "rootMs": 0.060375,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 602.462959,
+        "previousWrite": 553.496792,
+        "previousRead": 575.200917,
+        "vsync": 601.743375,
+        "sinceVsync": 0.678542,
+        "swap": 601.743375,
+        "sinceSwap": 0.678542
+      },
+      {
+        "start": 614.633292,
+        "end": 620.562709,
+        "ms": 5.929417,
+        "cmd": "0x321f43a9",
+        "rootStart": 620.505292,
+        "rootMs": 0.050333,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 620.609542,
+        "previousWrite": 570.392625,
+        "previousRead": 592.349959,
+        "vsync": 618.406167,
+        "sinceVsync": 2.156542,
+        "swap": 618.406167,
+        "sinceSwap": 2.156542
+      },
+      {
+        "start": 628.891334,
+        "end": 637.087875,
+        "ms": 8.196541,
+        "cmd": "0x321f43b3",
+        "rootStart": 637.039709,
+        "rootMs": 0.041958,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 637.121625,
+        "previousWrite": 586.065625,
+        "previousRead": 606.429084,
+        "vsync": 635.071542,
+        "sinceVsync": 2.016333,
+        "swap": 635.071542,
+        "sinceSwap": 2.016333
+      },
+      {
+        "start": 648.795459,
+        "end": 652.414792,
+        "ms": 3.619333,
+        "cmd": "0x321f43bd",
+        "rootStart": 652.373417,
+        "rootMs": 0.034667,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 652.45325,
+        "previousWrite": 602.462959,
+        "previousRead": 631.175084,
+        "vsync": 651.737,
+        "sinceVsync": 0.677792,
+        "swap": 651.737,
+        "sinceSwap": 0.677792
+      },
+      {
+        "start": 665.364459,
+        "end": 668.977209,
+        "ms": 3.61275,
+        "cmd": "0x321f43c7",
+        "rootStart": 668.932834,
+        "rootMs": 0.037875,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 669.055125,
+        "previousWrite": 620.609542,
+        "previousRead": 639.596459,
+        "vsync": 668.402375,
+        "sinceVsync": 0.574834,
+        "swap": 668.402375,
+        "sinceSwap": 0.574834
+      },
+      {
+        "start": 676.364959,
+        "end": 686.827625,
+        "ms": 10.462666,
+        "cmd": "0x321f43d1",
+        "rootStart": 686.748459,
+        "rootMs": 0.056833,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 686.880417,
+        "previousWrite": 637.121625,
+        "previousRead": 659.5375,
+        "vsync": 685.067792,
+        "sinceVsync": 1.759833,
+        "swap": 685.067792,
+        "sinceSwap": 1.759833
+      },
+      {
+        "start": 699.753292,
+        "end": 703.430459,
+        "ms": 3.677167,
+        "cmd": "0x321f43db",
+        "rootStart": 703.35375,
+        "rootMs": 0.069125,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 703.467084,
+        "previousWrite": 652.45325,
+        "previousRead": 674.283959,
+        "vsync": 701.733209,
+        "sinceVsync": 1.69725,
+        "swap": 701.733209,
+        "sinceSwap": 1.69725
+      },
+      {
+        "start": 715.384709,
+        "end": 718.996667,
+        "ms": 3.611958,
+        "cmd": "0x321f43e5",
+        "rootStart": 718.954625,
+        "rootMs": 0.035042,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 719.0685,
+        "previousWrite": 669.055125,
+        "previousRead": 692.365625,
+        "vsync": 718.402084,
+        "sinceVsync": 0.594583,
+        "swap": 718.402084,
+        "sinceSwap": 0.594583
+      },
+      {
+        "start": 726.804084,
+        "end": 737.31775,
+        "ms": 10.513666,
+        "cmd": "0x321f43ef",
+        "rootStart": 737.232459,
+        "rootMs": 0.07825,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 737.368917,
+        "previousWrite": 686.880417,
+        "previousRead": 707.760084,
+        "vsync": 735.065334,
+        "sinceVsync": 2.252416,
+        "swap": 735.065334,
+        "sinceSwap": 2.252416
+      },
+      {
+        "start": 748.902042,
+        "end": 752.5135,
+        "ms": 3.611458,
+        "cmd": "0x321f43f9",
+        "rootStart": 752.472625,
+        "rootMs": 0.034,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 752.553959,
+        "previousWrite": 703.467084,
+        "previousRead": 734.272542,
+        "vsync": 751.729417,
+        "sinceVsync": 0.784083,
+        "swap": 751.729417,
+        "sinceSwap": 0.784083
+      },
+      {
+        "start": 765.64325,
+        "end": 769.258084,
+        "ms": 3.614834,
+        "cmd": "0x321f4403",
+        "rootStart": 769.217542,
+        "rootMs": 0.033833,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 769.295834,
+        "previousWrite": 719.0685,
+        "previousRead": 739.712125,
+        "vsync": 768.394917,
+        "sinceVsync": 0.863167,
+        "swap": 768.394917,
+        "sinceSwap": 0.863167
+      },
+      {
+        "start": 776.662334,
+        "end": 787.099292,
+        "ms": 10.436958,
+        "cmd": "0x321f440d",
+        "rootStart": 787.041667,
+        "rootMs": 0.051333,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 787.1545,
+        "previousWrite": 737.368917,
+        "previousRead": 759.45475,
+        "vsync": 785.060292,
+        "sinceVsync": 2.039,
+        "swap": 785.060292,
+        "sinceSwap": 2.039
+      },
+      {
+        "start": 799.589667,
+        "end": 803.238875,
+        "ms": 3.649208,
+        "cmd": "0x321f4417",
+        "rootStart": 803.177917,
+        "rootMs": 0.054875,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 803.269959,
+        "previousWrite": 752.553959,
+        "previousRead": 774.280125,
+        "vsync": 801.731125,
+        "sinceVsync": 1.50775,
+        "swap": 801.731125,
+        "sinceSwap": 1.50775
+      },
+      {
+        "start": 811.69925,
+        "end": 819.856875,
+        "ms": 8.157625,
+        "cmd": "0x321f4421",
+        "rootStart": 819.819291,
+        "rootMs": 0.03125,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 819.90425,
+        "previousWrite": 769.295834,
+        "previousRead": 792.670792,
+        "vsync": 818.393292,
+        "sinceVsync": 1.463583,
+        "swap": 818.393292,
+        "sinceSwap": 1.463583
+      },
+      {
+        "start": 827.969542,
+        "end": 836.141584,
+        "ms": 8.172042,
+        "cmd": "0x321f442b",
+        "rootStart": 836.088792,
+        "rootMs": 0.04575,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 836.17375,
+        "previousWrite": 787.1545,
+        "previousRead": 806.73775,
+        "vsync": 835.061542,
+        "sinceVsync": 1.080042,
+        "swap": 835.061542,
+        "sinceSwap": 1.080042
+      },
+      {
+        "start": 847.792917,
+        "end": 853.692792,
+        "ms": 5.899875,
+        "cmd": "0x321f4435",
+        "rootStart": 853.636542,
+        "rootMs": 0.050042,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 853.736584,
+        "previousWrite": 803.269959,
+        "previousRead": 826.077917,
+        "vsync": 851.721959,
+        "sinceVsync": 1.970833,
+        "swap": 851.721959,
+        "sinceSwap": 1.970833
+      },
+      {
+        "start": 862.965834,
+        "end": 871.056709,
+        "ms": 8.090875,
+        "cmd": "0x321f443f",
+        "rootStart": 870.997709,
+        "rootMs": 0.0525,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 871.0925,
+        "previousWrite": 819.90425,
+        "previousRead": 839.138334,
+        "vsync": 868.3895,
+        "sinceVsync": 2.667209,
+        "swap": 868.3895,
+        "sinceSwap": 2.667209
+      },
+      {
+        "start": 878.894708,
+        "end": 887.106291,
+        "ms": 8.211583,
+        "cmd": "0x321f4449",
+        "rootStart": 887.049917,
+        "rootMs": 0.049833,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 887.152499,
+        "previousWrite": 836.17375,
+        "previousRead": 859.566417,
+        "vsync": 885.056084,
+        "sinceVsync": 2.050207,
+        "swap": 885.056084,
+        "sinceSwap": 2.050207
+      },
+      {
+        "start": 899.269167,
+        "end": 902.92175,
+        "ms": 3.652583,
+        "cmd": "0x321f4453",
+        "rootStart": 902.867042,
+        "rootMs": 0.048,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 902.956584,
+        "previousWrite": 853.736584,
+        "previousRead": 873.406417,
+        "vsync": 901.722,
+        "sinceVsync": 1.19975,
+        "swap": 901.722,
+        "sinceSwap": 1.19975
+      },
+      {
+        "start": 911.225959,
+        "end": 919.414167,
+        "ms": 8.188208,
+        "cmd": "0x321f445d",
+        "rootStart": 919.373584,
+        "rootMs": 0.034916,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 919.467417,
+        "previousWrite": 871.0925,
+        "previousRead": 892.434834,
+        "vsync": 918.383625,
+        "sinceVsync": 1.030542,
+        "swap": 918.383625,
+        "sinceSwap": 1.030542
+      },
+      {
+        "start": 927.455166,
+        "end": 935.707499,
+        "ms": 8.252333,
+        "cmd": "0x321f4467",
+        "rootStart": 935.59075,
+        "rootMs": 0.096667,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 935.805209,
+        "previousWrite": 887.152499,
+        "previousRead": 906.501875,
+        "vsync": 935.049042,
+        "sinceVsync": 0.658457,
+        "swap": 935.049042,
+        "sinceSwap": 0.658457
+      },
+      {
+        "start": 947.510667,
+        "end": 953.450084,
+        "ms": 5.939417,
+        "cmd": "0x321f4471",
+        "rootStart": 953.406292,
+        "rootMs": 0.037083,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 953.496292,
+        "previousWrite": 902.956584,
+        "previousRead": 926.113709,
+        "vsync": 951.714459,
+        "sinceVsync": 1.735625,
+        "swap": 951.714459,
+        "sinceSwap": 1.735625
+      },
+      {
+        "start": 966.49875,
+        "end": 970.206875,
+        "ms": 3.708125,
+        "cmd": "0x321f447b",
+        "rootStart": 970.152834,
+        "rootMs": 0.046541,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 970.242,
+        "previousWrite": 919.467417,
+        "previousRead": 939.051125,
+        "vsync": 968.379875,
+        "sinceVsync": 1.827,
+        "swap": 968.379875,
+        "sinceSwap": 1.827
+      },
+      {
+        "start": 977.428417,
+        "end": 985.59575,
+        "ms": 8.167333,
+        "cmd": "0x321f4485",
+        "rootStart": 985.5535,
+        "rootMs": 0.035,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 985.667375,
+        "previousWrite": 935.805209,
+        "previousRead": 959.331167,
+        "vsync": 985.045292,
+        "sinceVsync": 0.550458,
+        "swap": 985.045292,
+        "sinceSwap": 0.550458
+      },
+      {
+        "start": 997.790792,
+        "end": 1003.706167,
+        "ms": 5.915375,
+        "cmd": "0x321f448f",
+        "rootStart": 1003.651792,
+        "rootMs": 0.048083,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1003.740459,
+        "previousWrite": 953.496292,
+        "previousRead": 974.972833,
+        "vsync": 1001.71075,
+        "sinceVsync": 1.995417,
+        "swap": 1001.71075,
+        "sinceSwap": 1.995417
+      },
+      {
+        "start": 1011.691959,
+        "end": 1019.844917,
+        "ms": 8.152958,
+        "cmd": "0x321f4499",
+        "rootStart": 1019.806667,
+        "rootMs": 0.031458,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1019.891625,
+        "previousWrite": 970.242,
+        "previousRead": 992.332625,
+        "vsync": 1018.37875,
+        "sinceVsync": 1.466167,
+        "swap": 1018.37875,
+        "sinceSwap": 1.466167
+      },
+      {
+        "start": 1029.5775,
+        "end": 1037.656959,
+        "ms": 8.079459,
+        "cmd": "0x321f44a3",
+        "rootStart": 1037.589375,
+        "rootMs": 0.058459,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1037.708709,
+        "previousWrite": 985.667375,
+        "previousRead": 1006.067459,
+        "vsync": 1035.041542,
+        "sinceVsync": 2.615417,
+        "swap": 1035.041542,
+        "sinceSwap": 2.615417
+      },
+      {
+        "start": 1049.703875,
+        "end": 1053.362042,
+        "ms": 3.658167,
+        "cmd": "0x321f44ad",
+        "rootStart": 1053.304625,
+        "rootMs": 0.050709,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1053.419917,
+        "previousWrite": 1003.740459,
+        "previousRead": 1026.436292,
+        "vsync": 1051.706959,
+        "sinceVsync": 1.655083,
+        "swap": 1051.706959,
+        "sinceSwap": 1.655083
+      },
+      {
+        "start": 1066.107084,
+        "end": 1069.737542,
+        "ms": 3.630458,
+        "cmd": "0x321f44b7",
+        "rootStart": 1069.694667,
+        "rootMs": 0.035792,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1069.786125,
+        "previousWrite": 1019.891625,
+        "previousRead": 1039.81325,
+        "vsync": 1068.372417,
+        "sinceVsync": 1.365125,
+        "swap": 1068.372417,
+        "sinceSwap": 1.365125
+      },
+      {
+        "start": 1077.120125,
+        "end": 1087.501084,
+        "ms": 10.380959,
+        "cmd": "0x321f44c1",
+        "rootStart": 1087.460084,
+        "rootMs": 0.033875,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1087.553167,
+        "previousWrite": 1037.708709,
+        "previousRead": 1060.052,
+        "vsync": 1085.037834,
+        "sinceVsync": 2.46325,
+        "swap": 1085.037834,
+        "sinceSwap": 2.46325
+      },
+      {
+        "start": 1100.389709,
+        "end": 1102.201167,
+        "ms": 1.811458,
+        "cmd": "0x321f44cb",
+        "rootStart": 1102.14675,
+        "rootMs": 0.046084,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1102.250709,
+        "previousWrite": 1053.419917,
+        "previousRead": 1074.897334,
+        "vsync": 1101.705042,
+        "sinceVsync": 0.496125,
+        "swap": 1101.705042,
+        "sinceSwap": 0.496125
+      },
+      {
+        "start": 1114.706625,
+        "end": 1120.461792,
+        "ms": 5.755167,
+        "cmd": "0x321f44d5",
+        "rootStart": 1120.410875,
+        "rootMs": 0.044,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1120.498792,
+        "previousWrite": 1069.786125,
+        "previousRead": 1092.39375,
+        "vsync": 1118.372624,
+        "sinceVsync": 2.089168,
+        "swap": 1118.372624,
+        "sinceSwap": 2.089168
+      },
+      {
+        "start": 1130.708334,
+        "end": 1136.591584,
+        "ms": 5.88325,
+        "cmd": "0x321f44df",
+        "rootStart": 1136.542667,
+        "rootMs": 0.042125,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1136.691084,
+        "previousWrite": 1087.553167,
+        "previousRead": 1107.894209,
+        "vsync": 1135.034084,
+        "sinceVsync": 1.5575,
+        "swap": 1135.034084,
+        "sinceSwap": 1.5575
+      },
+      {
+        "start": 1149.530167,
+        "end": 1153.147625,
+        "ms": 3.617458,
+        "cmd": "0x321f44e9",
+        "rootStart": 1153.104334,
+        "rootMs": 0.036541,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1153.190417,
+        "previousWrite": 1102.250709,
+        "previousRead": 1133.341209,
+        "vsync": 1151.704,
+        "sinceVsync": 1.443625,
+        "swap": 1151.704,
+        "sinceSwap": 1.443625
+      },
+      {
+        "start": 1166.698374,
+        "end": 1170.309583,
+        "ms": 3.611209,
+        "cmd": "0x321f44f3",
+        "rootStart": 1170.256292,
+        "rootMs": 0.035167,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1170.350959,
+        "previousWrite": 1120.498792,
+        "previousRead": 1139.416458,
+        "vsync": 1168.364959,
+        "sinceVsync": 1.944624,
+        "swap": 1168.364959,
+        "sinceSwap": 1.944624
+      },
+      {
+        "start": 1178.077084,
+        "end": 1186.19025,
+        "ms": 8.113166,
+        "cmd": "0x321f44fd",
+        "rootStart": 1186.148834,
+        "rootMs": 0.034416,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1186.227084,
+        "previousWrite": 1136.691084,
+        "previousRead": 1160.214042,
+        "vsync": 1185.030375,
+        "sinceVsync": 1.159875,
+        "swap": 1185.030375,
+        "sinceSwap": 1.159875
+      },
+      {
+        "start": 1199.47725,
+        "end": 1203.134042,
+        "ms": 3.656792,
+        "cmd": "0x321f4507",
+        "rootStart": 1203.0395,
+        "rootMs": 0.086084,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1203.178625,
+        "previousWrite": 1153.190417,
+        "previousRead": 1175.4485,
+        "vsync": 1201.699959,
+        "sinceVsync": 1.434083,
+        "swap": 1201.699959,
+        "sinceSwap": 1.434083
+      },
+      {
+        "start": 1215.80675,
+        "end": 1219.405917,
+        "ms": 3.599167,
+        "cmd": "0x321f4511",
+        "rootStart": 1219.362917,
+        "rootMs": 0.036167,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1219.448917,
+        "previousWrite": 1170.350959,
+        "previousRead": 1192.705875,
+        "vsync": 1218.361209,
+        "sinceVsync": 1.044708,
+        "swap": 1218.361209,
+        "sinceSwap": 1.044708
+      },
+      {
+        "start": 1228.161667,
+        "end": 1236.274709,
+        "ms": 8.113042,
+        "cmd": "0x321f451b",
+        "rootStart": 1236.229459,
+        "rootMs": 0.038166,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1236.312459,
+        "previousWrite": 1186.227084,
+        "previousRead": 1207.149292,
+        "vsync": 1235.0315,
+        "sinceVsync": 1.243209,
+        "swap": 1235.0315,
+        "sinceSwap": 1.243209
+      },
+      {
+        "start": 1248.825749,
+        "end": 1252.434208,
+        "ms": 3.608459,
+        "cmd": "0x321f4525",
+        "rootStart": 1252.394209,
+        "rootMs": 0.033375,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1252.464125,
+        "previousWrite": 1203.178625,
+        "previousRead": 1235.044166,
+        "vsync": 1251.692084,
+        "sinceVsync": 0.742124,
+        "swap": 1251.692084,
+        "sinceSwap": 0.742124
+      },
+      {
+        "start": 1265.088959,
+        "end": 1271.056375,
+        "ms": 5.967416,
+        "cmd": "0x321f452f",
+        "rootStart": 1270.995667,
+        "rootMs": 0.05375,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1271.090125,
+        "previousWrite": 1219.448917,
+        "previousRead": 1239.5105,
+        "vsync": 1268.357542,
+        "sinceVsync": 2.698833,
+        "swap": 1268.357542,
+        "sinceSwap": 2.698833
+      },
+      {
+        "start": 1278.663917,
+        "end": 1286.787209,
+        "ms": 8.123292,
+        "cmd": "0x321f4539",
+        "rootStart": 1286.733792,
+        "rootMs": 0.047333,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1286.838333,
+        "previousWrite": 1236.312459,
+        "previousRead": 1259.710792,
+        "vsync": 1285.022917,
+        "sinceVsync": 1.764292,
+        "swap": 1285.022917,
+        "sinceSwap": 1.764292
+      },
+      {
+        "start": 1299.197667,
+        "end": 1302.838292,
+        "ms": 3.640625,
+        "cmd": "0x321f4543",
+        "rootStart": 1302.775667,
+        "rootMs": 0.056458,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1302.868625,
+        "previousWrite": 1252.464125,
+        "previousRead": 1273.486416,
+        "vsync": 1301.6925,
+        "sinceVsync": 1.145792,
+        "swap": 1301.6925,
+        "sinceSwap": 1.145792
+      },
+      {
+        "start": 1314.307667,
+        "end": 1320.248959,
+        "ms": 5.941292,
+        "cmd": "0x321f454d",
+        "rootStart": 1320.185042,
+        "rootMs": 0.0575,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1320.282958,
+        "previousWrite": 1271.090125,
+        "previousRead": 1292.427542,
+        "vsync": 1318.353792,
+        "sinceVsync": 1.895167,
+        "swap": 1318.353792,
+        "sinceSwap": 1.895167
+      },
+      {
+        "start": 1328.305834,
+        "end": 1336.541709,
+        "ms": 8.235875,
+        "cmd": "0x321f4557",
+        "rootStart": 1336.45475,
+        "rootMs": 0.049625,
+        "surface": 488,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1336.595542,
+        "previousWrite": 1286.838333,
+        "previousRead": 1306.8285,
+        "vsync": 1335.023334,
+        "sinceVsync": 1.518375,
+        "swap": 1335.023334,
+        "sinceSwap": 1.518375
+      },
+      {
+        "start": 1343.3195,
+        "end": 1353.769,
+        "ms": 10.4495,
+        "cmd": "0x321f4560",
+        "rootStart": 1353.708709,
+        "rootMs": 0.053541,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1353.799459,
+        "previousWrite": 1302.868625,
+        "previousRead": 1326.313875,
+        "vsync": 1351.684667,
+        "sinceVsync": 2.084333,
+        "swap": 1351.684667,
+        "sinceSwap": 2.084333
+      },
+      {
+        "start": 1362.090917,
+        "end": 1370.299584,
+        "ms": 8.208667,
+        "cmd": "0x321f456a",
+        "rootStart": 1370.23775,
+        "rootMs": 0.055042,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 1370.330125,
+        "previousWrite": 1320.282958,
+        "previousRead": 1339.091667,
+        "vsync": 1368.351375,
+        "sinceVsync": 1.948209,
+        "swap": 1368.351375,
+        "sinceSwap": 1.948209
+      }
+    ]
+  },
+  "script": {
+    "pid": 1453,
+    "until": 165,
+    "run": "6d57fb20ea834bb29c0589660d2e598c",
+    "sha": {
+      "metal-application-intervals": "67572cf5c49aaabb02e31d0f4a0d2ef5db9b1c3002f0f1c0f72ff8684eb42227",
+      "metal-io-surface-access": "53436a10b01c7e6b4dbdd7077ef5f3cbca1c2c979e3f6e3ff374f9a03fd54bb4",
+      "metal-gpu-intervals": "70a8aefacf0bb24b446048f277efd91248fb384fb07efee0ee539d26db2552e2",
+      "display-vsyncs-interval": "bdde096b0615137007f9af832de95f1adda2f95fea9746be6be46cdf3c94f2bb",
+      "display-surface-swap": "38ab76ccd68574eef296b853787aca9e87a22f0cd8f5e9f969859968acfc3d89"
+    },
+    "layer": [
+      {
+        "start": 31.767854,
+        "end": 31.952979,
+        "ms": 0.185125,
+        "cmd": "0x301bead4",
+        "rootStart": 31.860812,
+        "rootMs": 0.078667,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 32.587604,
+        "previousWrite": null,
+        "previousRead": null,
+        "vsync": 16.383812,
+        "sinceVsync": 15.569167,
+        "swap": -950.202938,
+        "sinceSwap": 982.155917
+      },
+      {
+        "start": 48.130146,
+        "end": 48.228687,
+        "ms": 0.098541,
+        "cmd": "0x301beadd",
+        "rootStart": 48.165021,
+        "rootMs": 0.054,
+        "surface": 435,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 48.736146,
+        "previousWrite": null,
+        "previousRead": null,
+        "vsync": 33.049104,
+        "sinceVsync": 15.179583,
+        "swap": -950.202938,
+        "sinceSwap": 998.431625
+      },
+      {
+        "start": 89.382271,
+        "end": 89.448354,
+        "ms": 0.066083,
+        "cmd": "0x301beae7",
+        "rootStart": 89.406104,
+        "rootMs": 0.036917,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 89.475854,
+        "previousWrite": 32.587604,
+        "previousRead": null,
+        "vsync": 83.045021,
+        "sinceVsync": 6.403333,
+        "swap": 83.045021,
+        "sinceSwap": 6.403333
+      },
+      {
+        "start": 97.704187,
+        "end": 101.314521,
+        "ms": 3.610334,
+        "cmd": "0x301beaeb",
+        "rootStart": 101.273812,
+        "rootMs": 0.034,
+        "surface": 434,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 101.353271,
+        "previousWrite": -997.643229,
+        "previousRead": 61.687771,
+        "vsync": 99.710312,
+        "sinceVsync": 1.604209,
+        "swap": 99.710312,
+        "sinceSwap": 1.604209
+      },
+      {
+        "start": 109.593854,
+        "end": 117.734729,
+        "ms": 8.140875,
+        "cmd": "0x301beaf5",
+        "rootStart": 117.698604,
+        "rootMs": 0.027958,
+        "surface": 435,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 117.757146,
+        "previousWrite": 48.736146,
+        "previousRead": 92.933604,
+        "vsync": 116.375604,
+        "sinceVsync": 1.359125,
+        "swap": 116.375604,
+        "sinceSwap": 1.359125
+      },
+      {
+        "start": 124.709896,
+        "end": 135.124937,
+        "ms": 10.415041,
+        "cmd": "0x301beaff",
+        "rootStart": 135.085062,
+        "rootMs": 0.033209,
+        "surface": 406,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 135.152146,
+        "previousWrite": 89.475854,
+        "previousRead": 107.145229,
+        "vsync": 133.040896,
+        "sinceVsync": 2.084041,
+        "swap": 133.040896,
+        "sinceSwap": 2.084041
+      },
+      {
+        "start": 141.334896,
+        "end": 151.707104,
+        "ms": 10.372208,
+        "cmd": "0x301beb09",
+        "rootStart": 151.668354,
+        "rootMs": 0.032,
+        "surface": 434,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 151.741562,
+        "previousWrite": 101.353271,
+        "previousRead": 124.472771,
+        "vsync": 149.706187,
+        "sinceVsync": 2.000917,
+        "swap": 149.706187,
+        "sinceSwap": 2.000917
+      },
+      {
+        "start": 163.865271,
+        "end": 167.546896,
+        "ms": 3.681625,
+        "cmd": "0x301beb12",
+        "rootStart": 167.469437,
+        "rootMs": 0.070292,
+        "surface": 435,
+        "size": [
+          2368,
+          1664
+        ],
+        "write": 167.582437,
+        "previousWrite": 117.757146,
+        "previousRead": 142.629687,
+        "vsync": 166.371479,
+        "sinceVsync": 1.175417,
+        "swap": 166.371479,
+        "sinceSwap": 1.175417
+      }
+    ]
+  },
+  "lastCommits": [
+    [
+      1321.263458,
+      1321.282375
+    ],
+    [
+      1355.161333,
+      1355.237292
+    ],
+    [
+      1399.063,
+      1399.09025
+    ],
+    [
+      1414.705833,
+      1414.746375
+    ]
+  ],
+  "tail": [
+    {
+      "seq": 167,
+      "will": 1321.592958,
+      "position": [
+        3220185811,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 168,
+      "will": 1341.780917,
+      "position": [
+        3220185811,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 169,
+      "will": 1360.433167,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 170,
+      "will": 1370.771583,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 171,
+      "will": 1385.433542,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 172,
+      "will": 1402.252458,
+      "position": [
+        3220185811,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 173,
+      "will": 1425.521,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 174,
+      "will": 1435.467292,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 175,
+      "will": 1452.259375,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 176,
+      "will": 1468.829417,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 177,
+      "will": 1485.58375,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 178,
+      "will": 1502.281125,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 179,
+      "will": 1518.882,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 180,
+      "will": 1535.553125,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 181,
+      "will": 1552.147417,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 182,
+      "will": 1568.932917,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 183,
+      "will": 1585.530333,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 184,
+      "will": 1602.252875,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 185,
+      "will": 1619.035625,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 186,
+      "will": 1635.714333,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 187,
+      "will": 1652.513667,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 188,
+      "will": 1669.454,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 189,
+      "will": 1686.0485,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 190,
+      "will": 1702.806667,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 191,
+      "will": 1719.555792,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 192,
+      "will": 1735.994292,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 193,
+      "will": 1752.762292,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 194,
+      "will": 1769.318542,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 195,
+      "will": 1785.888125,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 196,
+      "will": 1802.565542,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 197,
+      "will": 1819.350625,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 198,
+      "will": 1836.039583,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 199,
+      "will": 1852.589667,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 200,
+      "will": 1869.218292,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 201,
+      "will": 1885.781875,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    },
+    {
+      "seq": 202,
+      "will": 1902.437333,
+      "position": [
+        3220185810,
+        1064563161,
+        3207899996
+      ]
+    }
+  ],
+  "input": [
+    3200744119,
+    2947744246,
+    1064027493,
+    0,
+    3159579414,
+    1065351570,
+    3149058688,
+    0,
+    3211509625,
+    3160767852,
+    3200742835,
+    0,
+    3220185811,
+    1064563161,
+    3207899996,
+    1065353216
+  ],
+  "after": [
+    3200744119,
+    2947744246,
+    1064027493,
+    0,
+    3159579414,
+    1065351570,
+    3149058688,
+    0,
+    3211509625,
+    3160767852,
+    3200742835,
+    0,
+    3220185810,
+    1064563161,
+    3207899996,
+    1065353216
+  ]
+}

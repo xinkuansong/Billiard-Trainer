@@ -1,0 +1,71 @@
+import Foundation
+import CoreGraphics
+import Combine
+enum AimProximityMath { enum Band { case near } }
+enum AimCloseupPlacement { struct SightKeepout: Equatable {} }
+/*snapshot*/
+enum Page { case dailyClearance, other }
+enum Camera { case perspective3D, topDown }
+enum Field { case closeup }
+struct Pref {
+    let active: Bool
+    func enabled(_ field: Field) -> Bool { active }
+}
+struct Scene {
+    var tablePreferencePage: Page?
+    var tablePreferences: Pref?
+}
+final class A: ObservableObject {
+    @Published var busy = false
+    /*control*/
+    func set(_ s: AimCloseupSnapshot?) { closeupSnapshot = s }
+}
+final class B: ObservableObject {
+    @Published var busy = false
+    var cameraMode: Camera = .topDown
+    var scene = Scene()
+    /*isolated*/
+    func set(_ s: AimCloseupSnapshot?) { closeupSnapshot = s }
+}
+let a=A(), b=B()
+var aa=[AimCloseupSnapshot?](), bb=[AimCloseupSnapshot?]()
+let tokenA=a.objectWillChange.sink { aa.append(a.closeupSnapshot) }
+let tokenB=b.objectWillChange.sink { bb.append(b.closeupSnapshot) }
+var total=0, silent=0, configs=0
+func write(_ s: AimCloseupSnapshot?, notify: Bool) {
+    let old=a.closeupSnapshot, na=aa.count, nb=bb.count
+    a.set(s); b.set(s)
+    precondition(a.closeupSnapshot==s && b.closeupSnapshot==s)
+    precondition(aa.count==na+1 && aa[na]==old)
+    precondition(bb.count==nb+(notify ? 1 : 0))
+    if notify { precondition(bb[nb]==old) } else { silent+=1 }
+    total+=1
+}
+var near=AimCloseupSnapshot(band:.near,focus:CGPoint(x:1,y:2),ballRadius:0.03,halfWorld:0.09)
+var solved=near
+solved.ghost=CGPoint(x:2,y:0)
+solved.contactMarker=CGPoint(x:2,y:1)
+solved.cueSolidPath=[.zero,CGPoint(x:2,y:0)]
+solved.cueDashedPath=[CGPoint(x:2,y:0),CGPoint(x:3,y:1)]
+for page:Page? in [.dailyClearance,.other,nil] {
+    for mode:Camera in [.perspective3D,.topDown] {
+        for visible:Bool? in [false,true,nil] {
+            b.scene=Scene(tablePreferencePage:page,tablePreferences:visible.map(Pref.init(active:)))
+            b.cameraMode=mode
+            let notify=page != .dailyClearance || mode != .perspective3D || visible != false
+            for item:AimCloseupSnapshot? in [nil,near,solved,solved,nil,nil] { write(item,notify:notify) }
+            configs+=1
+        }
+    }
+}
+b.cameraMode = .perspective3D
+b.scene=Scene(tablePreferencePage:.dailyClearance,tablePreferences:Pref(active:false))
+write(near,notify:false)
+write(solved,notify:false)
+b.scene.tablePreferences=Pref(active:true)
+precondition(a.closeupSnapshot==b.closeupSnapshot && b.closeupSnapshot==solved)
+write(nil,notify:true)
+let na=aa.count, nb=bb.count
+a.busy=true; b.busy=true
+precondition(aa.count==na+1 && bb.count==nb+1)
+print("{\"configs\":\(configs),\"writes\":\(total),\"muted\":\(silent),\"notified\":\(total-silent),\"reopen\":true,\"otherPublished\":true}")

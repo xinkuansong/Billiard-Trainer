@@ -1,0 +1,118 @@
+{
+ "system": [
+  {
+   "k": 1,
+   "input": 1,
+   "appReceipt": null,
+   "fromPanToWill": 8.1484,
+   "fromPanToSwap": 83.713,
+   "fromAimToSwap": 76.3804,
+   "targetFromPan": 50.3821
+  },
+  {
+   "k": 2,
+   "input": 2,
+   "appReceipt": null,
+   "fromPanToWill": 38.7944,
+   "fromPanToSwap": 117.0477,
+   "fromAimToSwap": 78.849,
+   "targetFromPan": 100.3777
+  },
+  {
+   "k": 3,
+   "input": 5,
+   "appReceipt": true,
+   "fromPanToWill": 84.6924,
+   "fromPanToSwap": 133.7082,
+   "fromAimToSwap": 52.0975,
+   "targetFromPan": 133.7082
+  }
+ ],
+ "stills": [
+  {
+   "k": 1,
+   "input": 1,
+   "appReceipt": null,
+   "fromPanToWill": 8.1628,
+   "fromPanToSwap": 68.7905,
+   "fromAimToSwap": 61.5084,
+   "targetFromPan": 52.1252
+  },
+  {
+   "k": 2,
+   "input": 2,
+   "appReceipt": null,
+   "fromPanToWill": 39.8391,
+   "fromPanToSwap": 85.4557,
+   "fromAimToSwap": 46.2113,
+   "targetFromPan": 85.4557
+  },
+  {
+   "k": 3,
+   "input": 4,
+   "appReceipt": true,
+   "fromPanToWill": 69.7887,
+   "fromPanToSwap": 102.1248,
+   "fromAimToSwap": 36.1377,
+   "targetFromPan": 102.1248
+  }
+ ],
+ "feedback": [
+  {
+   "k": 1,
+   "input": 1,
+   "appReceipt": null,
+   "fromPanToWill": 5.8055,
+   "fromPanToSwap": 68.0961,
+   "fromAimToSwap": 63.1621,
+   "targetFromPan": 51.4309
+  },
+  {
+   "k": 2,
+   "input": 2,
+   "appReceipt": null,
+   "fromPanToWill": 37.021,
+   "fromPanToSwap": 84.7614,
+   "fromAimToSwap": 48.3678,
+   "targetFromPan": 84.7614
+  },
+  {
+   "k": 3,
+   "input": 4,
+   "appReceipt": true,
+   "fromPanToWill": 69.0939,
+   "fromPanToSwap": 101.4267,
+   "fromAimToSwap": 35.3215,
+   "targetFromPan": 101.4267
+  }
+ ],
+ "core": [
+  {
+   "k": 1,
+   "input": 1,
+   "appReceipt": null,
+   "fromPanToWill": 8.0075,
+   "fromPanToSwap": 69.3872,
+   "fromAimToSwap": 62.2393,
+   "targetFromPan": 52.7219
+  },
+  {
+   "k": 2,
+   "input": 2,
+   "appReceipt": null,
+   "fromPanToWill": 27.3445,
+   "fromPanToSwap": 102.7177,
+   "fromAimToSwap": 75.896,
+   "targetFromPan": 86.0524
+  },
+  {
+   "k": 3,
+   "input": 5,
+   "appReceipt": true,
+   "fromPanToWill": 70.449,
+   "fromPanToSwap": 119.383,
+   "fromAimToSwap": 52.6292,
+   "targetFromPan": 119.383
+  }
+ ]
+}

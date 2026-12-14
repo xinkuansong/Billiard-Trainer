@@ -1,0 +1,78 @@
+import SceneKit
+let path = URL(fileURLWithPath: CommandLine.arguments[1])
+func load(_ name: String) -> String {
+    try! String(contentsOf: path.appendingPathComponent(name), encoding: .utf8)
+}
+var passed = [String]()
+func test(_ name: String, _ ok: Bool) {
+    guard ok else { print("failed " + name);exit(1) }
+    passed.append(name)
+}
+let flags=try JSONDecoder().decode([String].self, from: Data(load("args").utf8))
+let bundle="com.youbilliards.r23native"
+for arm in ["A","B"] {
+    let args=flags+["-w69Arm="+arm]
+    test(arm+" request",Surface69.request(bundle,args)==arm)
+    test(arm+" wrong host",Surface69.request("com.youbilliards.cuephys",args)==nil)
+    for flag in ["-w69Arm=B","-daily.directRenderingTrial","-r21.enabled","-r21quality=third","-rendering.referenceCloth",ClothShadowProgram.disableArgument] {
+        test(arm+" conflict "+flag,Surface69.request(bundle,args+[flag])==nil)
+    }
+    test(arm+" no fixture",Surface69.request(bundle,args.filter{$0 != "-native66"})==nil)
+}
+test("no arm",Surface69.request(bundle,flags)==nil)
+let root=SCNNode(), nodes=MobileReferenceLighting.install(on:root)
+func matched()->Bool {R21Entry.matches(root,nodes)}
+let support=DailyClothSupportExperiment.State(request:.guardCombo, requested:true,
+    effective:true, variant:DailyClothSupportExperiment.guardAlgorithmVersion, fallbackReason:nil,
+    capacity:16,profile:"R",sampling:"reference")
+let context=R21Cloth.Context(enabled:true,page:.dailyClearance,recipe:.liveReference,
+    supportsFloatFiltering:false,origin:.streamedW30,state:support,generatedSlots:16,
+    boundSlots:16,uniformBytes:256,hasStaticField:false,hasLTC:false,prototype:false,
+    hasOtherProgram:false,twoReferencePanels:matched(),geometrySHA:"__G__",fragmentSHA:"__F__")
+let w=load("W"), a=load("A"), b=load("B")
+let select=Surface69.resolve
+test("R21 byte equality",select(w,context,"A").utf8.elementsEqual(a.utf8))
+test("R23 byte equality",select(w,context,"B").utf8.elementsEqual(b.utf8))
+let array=GuardComboContactArrayShader.replacingLocalBalls(in: load("guard"))
+test("actual W30 chain",array.flatMap { StreamingClothIrradiance.replacingPolygon(in:$0) }==w)
+for s in [w+" ",b+" ",a+" ",load("field"),load("M"),array!] {
+    test("foreign "+String(Surface69.sha(s).prefix(8)),select(s,context,"B")==s && select(s,nil,nil)==s)
+}
+func reject(_ key:String,_ edit:(inout R21Cloth.Context)->Void) {
+    var c=context;edit(&c)
+    test(key,!c.eligible && select(w,c,"B")==w && select(a,c,"A")==w && select(b,c,"B")==w)
+}
+reject("off"){$0.enabled=false}
+reject("page"){$0.page=nil}
+reject("recipe"){$0.recipe=nil}
+reject("unknown device"){$0.supportsFloatFiltering=nil}
+reject("filtering"){$0.supportsFloatFiltering=true}
+reject("origin"){$0.origin = .other}
+reject("slots"){$0.boundSlots=5}
+reject("shader slots"){$0.generatedSlots=8}
+reject("uniform"){$0.uniformBytes=240}
+reject("static"){$0.hasStaticField=true}
+reject("LTC"){$0.hasLTC=true}
+reject("prototype"){$0.prototype=true}
+reject("foreign program"){$0.hasOtherProgram=true}
+reject("fragment"){$0.fragmentSHA=nil}
+reject("geometry"){$0.geometrySHA=nil}
+let extra=SCNNode();extra.light=SCNLight();extra.light?.intensity=0;root.addChildNode(extra)
+reject("third light"){$0.twoReferencePanels=matched()}
+extra.removeFromParentNode()
+nodes[0].position.x+=0.05
+reject("shifted lamp"){$0.twoReferencePanels=matched()}
+var again=context;again.origin = .revalidateOwned
+test("fresh N never promoted by recheck",select(w,again,"B")==w)
+for (arm,live,other) in [("A",a,"B"),("B",b,"A")] {
+    test(arm+" idempotent",select(live,again,arm)==live)
+    test(arm+" withdraw",select(live,nil,nil)==w && select(live,again,other)==w)
+    let mat=SCNMaterial();mat.name="TaiNi";mat.shaderModifiers=[.surface:live,.fragment:"keep"]
+    let data=Data(count:256);mat.setValue(data as NSData,forKey:"contactUniforms")
+    let copy=mat.copy() as! SCNMaterial
+    R21Entry.restore(copy)
+    test(arm+" isolated reflection",copy.shaderModifiers?[.surface]==w && mat.shaderModifiers?[.surface]==live)
+    R21Entry.restore(mat)
+    test(arm+" original restored",mat.shaderModifiers?[.surface]==w && mat.shaderModifiers?[.fragment]=="keep" && mat.value(forKey:"contactUniforms") as? Data==data)
+}
+print(String(decoding: try JSONEncoder().encode(passed), as: UTF8.self))

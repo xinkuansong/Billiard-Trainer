@@ -1,0 +1,463 @@
+{
+  "schema": 1,
+  "reviewed_date": "2026-12-09",
+  "reviewer": "/root/audit_d05_data_services",
+  "method": "All 38 original PNGs were opened with view_image and visually compared; SHA identifies files only.",
+  "scope": "r4 local visible-state equivalence; not a whole-task approval; r2 P36 unresolved",
+  "before_snapshot_id": "aa6c19e1acadb9160ee07834c30e05ff52b1aa0a22dcfd562b813cc1555bb984",
+  "after_snapshot_id": "145d48766d7c4b35c2387411e40933a5800fff879b9be362b020e9337dc32ecf",
+  "device": {
+    "model": "iPhone 17 Pro",
+    "runtime": "iOS Simulator 26.2",
+    "os_build": "23C54",
+    "architecture": "arm64",
+    "before_udid": "380E804A-9DB7-43C8-8544-E18105A8908F",
+    "after_udid": "E8D94446-A69F-4AAF-B925-2EF6A043BDB7"
+  },
+  "source_anchors": [
+    {
+      "path": "CuePhysUITests/DailyStandardFreePlayUITests.swift",
+      "start": 55,
+      "end": 105,
+      "symbol": "TableMenuRetentionUITests.toggleTwice/selectTrajectory/testDailyTargetContactPointMenu/testDailySettingsStayOpenAcrossSelections",
+      "sha256": "ce56b54561232ddf8d87c61a001b097db41897e9e0b4dff0dc33fc9034686faf",
+      "same_before_after": true
+    },
+    {
+      "path": "CuePhysUITests/DailyStandardFreePlayUITests.swift",
+      "start": 240,
+      "end": 346,
+      "symbol": "DailyStandardFreePlayUITests.testTryoutModeAndManualSequenceControls",
+      "sha256": "ce56b54561232ddf8d87c61a001b097db41897e9e0b4dff0dc33fc9034686faf",
+      "same_before_after": true
+    },
+    {
+      "path": "CuePhysUITests/V54ScheduleUITests.swift",
+      "start": 12,
+      "end": 78,
+      "symbol": "V54ScheduleUITests.testD1PlanListAndTrainingGoalThroughCurrentNavigation",
+      "sha256": "8c5b5a0a4eaf3620e5785c3f50d146fd1f4419c9070f9625786fccfc7b6c5046",
+      "same_before_after": true
+    }
+  ],
+  "pairs": [
+    {
+      "pair_id": "R4-01",
+      "state": "tryout-mode-reset-first",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "before": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-mode-reset-first",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/E9B18560-CB44-469E-B3A1-D6592D000261.png",
+        "sha256": "1d85d8b42917f58e604ec61c10a0344dd687a765a5a4f3fd84905463040864b6"
+      },
+      "after": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-mode-reset-first",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/C3D1E47E-9EC8-431B-8BEB-1C20F23DD94E.png",
+        "sha256": "0a790e308a696730d85c027a79c6fdc6516d226e8789641f9a4184c7bc6f1533"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "passed_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "3D 自由模式回到第 1/6 杆；母球、8 号及 1–5 号恢复；上一杆灰态、下一杆与击球可用，杆速 2.00、低杆点、场景与相机可见构图同态。"
+    },
+    {
+      "pair_id": "R4-02",
+      "state": "tryout-sequence-finished",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "before": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-sequence-finished",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/B3675BAD-2CFD-4B7B-B903-7077A4951CFE.png",
+        "sha256": "64456bb2500013a62da20b3d0c5e779c743809e6f530116efc6ebd2546d9275b"
+      },
+      "after": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-sequence-finished",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/419933FB-E8E2-4DEB-A0AB-FC086EA335DF.png",
+        "sha256": "885dda64a44122f7dd411bc0bca88396fe6a37ab8a56bc153e0b07675476700f"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "passed_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "3D 序列演示完成，仅余母球；重新开始、上一杆可用及下一杆灰态一致；桌面、六袋可见部分及房间材质未见新增改变。"
+    },
+    {
+      "pair_id": "R4-03",
+      "state": "tryout-sequence-3D-paused",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "before": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-sequence-3D-paused",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/ED98F9A4-CE8D-4705-9881-F96A4D0A0D1D.png",
+        "sha256": "3c5858559ee6354bfc4365d11866a7962518d50b153bf1ed577c43a3dbf36ec9"
+      },
+      "after": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-sequence-3D-paused",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/3599D71D-7D45-4867-965C-607E95929B0A.png",
+        "sha256": "c1fc3fab3b0d8688c2586267d7be7cca17b509a32b3696aaeac6160630c7f9a4"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "passed_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "3D 第 3/6 杆暂停；母球与 3/4/5 号球的位置、继续和上下杆、视角控件与可见场景一致。"
+    },
+    {
+      "pair_id": "R4-04",
+      "state": "tryout-sequence-paused",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "before": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-sequence-paused",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/E277CF20-AB4E-49BA-91E3-68CD4F853480.png",
+        "sha256": "86dda9276d9920c63717c3c5cfeb85f5a95a8fe02238982db82ce5772474367c"
+      },
+      "after": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-sequence-paused",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/F2F36C64-F886-4A6C-8C11-FA1609CA44BF.png",
+        "sha256": "41aa457f3813000da3c2b88b55b499e0b8bb5f947cd87c83926ae72c6a26ead6"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "passed_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "2D 第 1/6 杆暂停；8 号已不在桌上、1–5 号与母球、继续、上灰下可用及全桌比例一致。"
+    },
+    {
+      "pair_id": "R4-05",
+      "state": "tryout-free-retry",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "before": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-free-retry",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/9ED779F2-BD59-4B42-A86E-4516F1DD9D10.png",
+        "sha256": "f52c3f0d365a6e4e80788b4f4b9298fefe63b8346d24e33ee61339fe671669fb"
+      },
+      "after": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-free-retry",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/3441B4EB-415B-463A-B0F0-DC9C04787679.png",
+        "sha256": "21776fadef76925c7dbb7e4f4a936ffe7012566d04f0a80c50f0eb9eeddae1f6"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "passed_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "自由模式重打后回到第 1/6 杆、击球；首杆球形、黑色反弹轨迹、假想球圈及白色瞄准线一致。"
+    },
+    {
+      "pair_id": "R4-06",
+      "state": "tryout-free-shot-result",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "before": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-free-shot-result",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/E74CDA24-ECC9-4E15-B9D6-B59A7CA98B92.png",
+        "sha256": "b671a57bc57648c08b6416b46f032a17de2b4f047f5122096be58a3e8e95e43d"
+      },
+      "after": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-free-shot-result",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/0559730E-C2C5-40F8-B793-9D22257F48F7.png",
+        "sha256": "d414c8f09f8807ac1a99184ed4b8b261e429ebc2df75137e99e48af480507e81"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "passed_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "自由模式击球结果：重打，母球下部中央、8 号左下，1–5 号未变；无杆及预测路径，同态。"
+    },
+    {
+      "pair_id": "R4-07",
+      "state": "tryout-aim-options",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "before": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-aim-options",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/2050A6D0-8F63-48EC-BE7C-0E52DF003BC5.png",
+        "sha256": "09fee1f15106b12b2c68aed1f5dd011007eeff66d9efee0dd1aa90181a707df9"
+      },
+      "after": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-aim-options",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/448D795D-BD48-4986-BCB0-1DCCD4E8A4DB.png",
+        "sha256": "97fc64d7061bc8ccba41bb57373c0c6430d09c51e51582faf73964541ee943c2"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "passed_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "瞄准模式子菜单：进袋勾选、自由未选；1/6 杆、8 号到下中袋、白/黑路径及菜单位置一致。"
+    },
+    {
+      "pair_id": "R4-08",
+      "state": "tryout-free-settings",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "before": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-free-settings",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/A8CFD2AD-B308-4D98-A4B2-BD63562B997C.png",
+        "sha256": "b18b79badcd39b4d3efea4a223b25d11948feba353f0713e2980ccf657944611"
+      },
+      "after": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-free-settings",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/1711653C-AF71-4DF7-8363-DED422D56123.png",
+        "sha256": "a7a88c95f11b46458a3f2f18161e925638800d1187b2aaadd9d6cf5bbaae61e3"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "passed_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "自由设置：自由分段、进袋、假想球 2D、分离角辅助线未选、打点盘透明度 50%；滚动裁切及桌面同态。"
+    },
+    {
+      "pair_id": "R4-09",
+      "state": "tryout-sequence-settings",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "before": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-sequence-settings",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/91140734-1FB8-492C-86F2-43DF88D26527.png",
+        "sha256": "9f53a3276346e757dccfa8b412f64003920aa8672a4fa943a59ad27448a9c2db"
+      },
+      "after": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-sequence-settings",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/07D815A4-ABDF-4807-9E33-76DAB25AD14A.png",
+        "sha256": "269c89a1c7874ca673e3bfec23457b3d3056a58b03aafb7cf45b3567dd11c137"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "passed_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "序列设置：2D、网格/特写/接触点未选、全部轨迹、假想球 2D，状态及视口裁切一致。"
+    },
+    {
+      "pair_id": "R4-10",
+      "state": "tryout-sequence-ready",
+      "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+      "before": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-sequence-ready",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/ADDE2F29-4FB5-4258-8598-1F63427AB603.png",
+        "sha256": "9bcd095370024c519b0be4505bfa6b13e4b646990b0500f2f325938ec4a53e1b"
+      },
+      "after": {
+        "selector": "DailyStandardFreePlayUITests/testTryoutModeAndManualSequenceControls()",
+        "state": "tryout-sequence-ready",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/FB7A4A8E-7A16-4D76-BA3D-9A8F00E8EB0E.png",
+        "sha256": "55ca03d5ed1c2447222f7c60a144edf02b27e23dd9ebdbde58c7264dcf814770"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "passed_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "序列就绪：第 1/6 杆、打 8 号、低杆/小力度；开始、上灰下可用、六袋球形、假想球与路径一致。"
+    },
+    {
+      "pair_id": "R4-11",
+      "state": "dailyClearance.trajectory-selected",
+      "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+      "before": {
+        "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+        "state": "dailyClearance.trajectory-selected",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/0F1A9950-3196-4C47-880F-7B68CDEAAF93.png",
+        "sha256": "a1e80e001cad77684b00a3455622ddf75e7dbcf7500eff855709533521c6a32b"
+      },
+      "after": {
+        "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+        "state": "dailyClearance.trajectory-selected",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/00262366-BDB4-409D-9785-B86A6C02A330.png",
+        "sha256": "7044e932f7910257c4fbc6b6a01a65bc66d3cf8af185072655a0bfe9713839ec"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "failed_later_same_reveal_boundary_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "轨迹子菜单全部轨迹勾选；瞄准线/两球轨迹未选、白色与黄色路径同态。仅证明失败测试到达的中间状态。"
+    },
+    {
+      "pair_id": "R4-12",
+      "state": "menu.tableGrid-after-toggle",
+      "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+      "before": {
+        "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+        "state": "menu.tableGrid-after-toggle",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/E2C88CE4-B62A-4F35-95D6-FDAD69815EA7.png",
+        "sha256": "b3ac638d1edb7b72fb66830dad4df2491314fe8289df8fed04ba5008e0873ad0"
+      },
+      "after": {
+        "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+        "state": "menu.tableGrid-after-toggle",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/7C86E9B5-0435-45ED-953E-4415E5B79007.png",
+        "sha256": "6a2d5d99858a0955ce689af98714da2090344db4d8b3bbfb2b40d66d9bdb0088"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "failed_later_same_reveal_boundary_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "4×8 网格勾选且台面网格出现；菜单、球形、路径同态。瞬时 FPS 文本不同，不能据此比较性能。"
+    },
+    {
+      "pair_id": "R4-13",
+      "state": "menu.tableGrid-before",
+      "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+      "before": {
+        "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+        "state": "menu.tableGrid-before",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/C371920E-188C-47F6-9CA1-71D9027A87E0.png",
+        "sha256": "6c878ef66963e658e855a571ce6d6717091a124c4dc25b3b04d9aa6c6948e359"
+      },
+      "after": {
+        "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+        "state": "menu.tableGrid-before",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/4DCC492A-A052-4C6F-AB79-F3884926A429.png",
+        "sha256": "2ec57d72b5f259defb4b47e2676b6f89df5a341e08f4c002c3cdbe2197cce538"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "failed_later_same_reveal_boundary_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "网格切换前未选、台面无网格；菜单、球形与路径同态。"
+    },
+    {
+      "pair_id": "R4-14",
+      "state": "menu.aimCloseup-after-toggle",
+      "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+      "before": {
+        "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+        "state": "menu.aimCloseup-after-toggle",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/8BC34C7B-B15E-4B7B-AC12-360668FC0847.png",
+        "sha256": "c13d7ad64dbb9e9aecaafc148e5d079f38a5081192c7406dcabc169a815931b4"
+      },
+      "after": {
+        "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+        "state": "menu.aimCloseup-after-toggle",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/ECFC26BB-B716-4189-9EC2-CFA31DC6B83F.png",
+        "sha256": "f787c6a68e893ded446775fc68b77ac82f2638ad1354513b76a62a76f03f9be7"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "failed_later_same_reveal_boundary_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "名为 after-toggle 的特写截图，两侧均未选且灰字；不能仅凭名字当成功可见勾选，菜单和几何同态。AX 断言与截图时刻区别见报告。"
+    },
+    {
+      "pair_id": "R4-15",
+      "state": "menu.aimCloseup-before",
+      "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+      "before": {
+        "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+        "state": "menu.aimCloseup-before",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/6E80AF96-51F9-492B-8614-8D15012792C6.png",
+        "sha256": "6c878ef66963e658e855a571ce6d6717091a124c4dc25b3b04d9aa6c6948e359"
+      },
+      "after": {
+        "selector": "TableMenuRetentionUITests/testDailySettingsStayOpenAcrossSelections()",
+        "state": "menu.aimCloseup-before",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/007F835A-B543-482B-A842-73498673D0FA.png",
+        "sha256": "2ec57d72b5f259defb4b47e2676b6f89df5a341e08f4c002c3cdbe2197cce538"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "failed_later_same_reveal_boundary_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "特写切换前两侧均未选，普通白字；菜单和桌面同态。"
+    },
+    {
+      "pair_id": "R4-16",
+      "state": "menu.targetContactPoint-after-toggle",
+      "selector": "TableMenuRetentionUITests/testDailyTargetContactPointMenu()",
+      "before": {
+        "selector": "TableMenuRetentionUITests/testDailyTargetContactPointMenu()",
+        "state": "menu.targetContactPoint-after-toggle",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/A40E4C79-F62F-45E6-AB8B-80C61107CAD3.png",
+        "sha256": "40bb804cba12dbeff4f4031b50251ad62463adf6df22ce39093a1928190cd97a"
+      },
+      "after": {
+        "selector": "TableMenuRetentionUITests/testDailyTargetContactPointMenu()",
+        "state": "menu.targetContactPoint-after-toggle",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/935EA92C-1999-4FB2-9735-2CFDC019ED59.png",
+        "sha256": "6cc53b707f3c6ee112102b5a327854c6c10d6c8ec6fe643002be741fc2a7242d"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "passed_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "目标球接触点勾选，菜单保持、球形和路径同态；静态图不单独证明任意接触点绘制。"
+    },
+    {
+      "pair_id": "R4-17",
+      "state": "menu.targetContactPoint-before",
+      "selector": "TableMenuRetentionUITests/testDailyTargetContactPointMenu()",
+      "before": {
+        "selector": "TableMenuRetentionUITests/testDailyTargetContactPointMenu()",
+        "state": "menu.targetContactPoint-before",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/EEFE2038-7B8E-4DC8-B237-1F0C449A0D22.png",
+        "sha256": "2f7c8aa40278aaf2481cf43d350b0de9e80c644ee34456e352a2749b1c02f474"
+      },
+      "after": {
+        "selector": "TableMenuRetentionUITests/testDailyTargetContactPointMenu()",
+        "state": "menu.targetContactPoint-before",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/37300C6F-19E4-447F-95F3-A9E4018063A0.png",
+        "sha256": "7fc2d6a2c43479b4005a136533d0fe9aaab75c0e639f5938b07bc8e2f4f8dfd2"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "passed_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "目标球接触点切换前未选，菜单保持、球形和路径同态。"
+    },
+    {
+      "pair_id": "R4-18",
+      "state": "d1-training-goal-one-day-of-four",
+      "selector": "V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation()",
+      "before": {
+        "selector": "V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation()",
+        "state": "d1-training-goal-one-day-of-four",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/4D34F6BE-A4DE-4C62-B0D5-0D5667C59690.png",
+        "sha256": "e4513028c59e3d2f8b1400cdb19d6bcb2ba2c4fdd87afd55340d7e3bf04b6bce"
+      },
+      "after": {
+        "selector": "V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation()",
+        "state": "d1-training-goal-one-day-of-four",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/4F93B8B8-1BAD-4144-B47C-DC8E0BACBB3A.png",
+        "sha256": "721388de51a7dcb53818ec7b6ff1c1d9e0c4e7c8637db63fd566b6bddcd37b37"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "passed_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "训练目标四分之一绿环、1/4 天、本周 1/4、本月 25%、4 天勾选及训练提醒未开启一致。"
+    },
+    {
+      "pair_id": "R4-19",
+      "state": "d1-plan-list-count-and-order",
+      "selector": "V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation()",
+      "before": {
+        "selector": "V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation()",
+        "state": "d1-plan-list-count-and-order",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/native-before-r4-attachments/D89CACB9-0178-4111-A703-4141CE1EE716.png",
+        "sha256": "64469672e2e72ecadef3fffcac0b9b237e5329297c57bfa53c77cdb5bf9dcae1"
+      },
+      "after": {
+        "selector": "V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation()",
+        "state": "d1-plan-list-count-and-order",
+        "path": "/Users/song/projects/13.billiard_trainer/output/performance-wave1-20261209/integrated-r4-attachments/825452F0-A265-48B3-A9F8-3AD9DEB9F139.png",
+        "sha256": "d51568525ae1a9b8ca14ead31f269c46cccc027db1f41c052ab5e5df9397b17f"
+      },
+      "before_original_opened": true,
+      "after_original_opened": true,
+      "test_terminal_status": "passed_both_sides",
+      "visual_status": "no_new_visible_regression_in_compared_state",
+      "observation": "训练计划列表同序、同卡图与 PRO 标志；我的模版 1、测试名字四动作顺序、已在今日安排、已练 3 次一致。"
+    }
+  ]
+}

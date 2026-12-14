@@ -1,0 +1,35 @@
+{
+ "W55": {
+  "changed": 47376,
+  "unique": 7476,
+  "source": {
+   "before": "7c1e414e39a36525f1045234a5c4cce91dbb674ef25518b4cd81f49d854bde37",
+   "still": "4cab1580f1ee5296e2e6ec11e79180fea2e537433edf7ec242681e954a5c2539",
+   "wake": "4cab1580f1ee5296e2e6ec11e79180fea2e537433edf7ec242681e954a5c2539"
+  }
+ },
+ "W71": {
+  "start": {
+   "A1": "c86430dc3addb3c90a7dff5353624363187bb693721c513bffd0b1a919116718",
+   "B1": "47bb5f60ad473c2fdd4b984e1865cd2b851d7f6203a308e73049b53ec146823b",
+   "B2": "9f0792db7038dbe66627039fa45771cf580e1e1ea8ab63591f735cd7835fb474",
+   "A2": "7824f6af5224ca591ab9f24a87074fa6a901c3ac4012774b96e0dcee0dd5ab85"
+  },
+  "fullSameArm": {
+   "n": 52016,
+   "same": 56,
+   "reverse": 35022,
+   "reverseDistinct": 2815,
+   "unique": 13708,
+   "alsoBothB": 47885
+  },
+  "diagnosticOutside": {
+   "n": 46359,
+   "same": 38,
+   "reverse": 34720,
+   "reverseDistinct": 2763,
+   "unique": 8593,
+   "alsoBothB": 46359
+  }
+ }
+}

@@ -1,0 +1,292 @@
+{
+ "baseline": {
+  "pid": 915,
+  "state": "97c85ed8f00b6f57c0502052d5c7641dbba1c6b261e951d67bbeefb7f08a3edf",
+  "source": {
+   "metal-driver-intervals.xml": "c464ead2c261bdd9af9075ecf6ca18f99fcc3fbe5ad8c4e1fe797c70e4e03da5",
+   "metal-object-dependency-chain-driver.xml": "1a3abbccb4048b48f83f3280caf88be787981b5683402c73b97557248ad09b6c",
+   "metal-gpu-intervals.xml": "2d9009a8dc60428c94f0902d603df3f470e7d1429cc761a40c6aa2385b827f89"
+  },
+  "unmatched": {},
+  "entry": {
+   "rangeMS": [
+    -9541.74017,
+    -9041.74017
+   ],
+   "count": 26,
+   "stages": {
+    "coreanimation.offscreen-encoder": 137,
+    "coreanimation.assembly-encoder": 145,
+    "Compute": 143
+   },
+   "fragmentCount": 282,
+   "fragmentMS": 43.81611,
+   "driverMS": 10.30333,
+   "mismatch": [],
+   "offscreen": 137
+  },
+  "before": {
+   "rangeMS": [
+    -1200.0,
+    0.0
+   ],
+   "count": 15,
+   "stages": {
+    "coreanimation.offscreen-encoder": 255,
+    "coreanimation.assembly-encoder": 240,
+    "Compute": 225
+   },
+   "fragmentCount": 495,
+   "fragmentMS": 39.43792,
+   "driverMS": 11.1175,
+   "mismatch": [],
+   "offscreen": 255
+  },
+  "press": {
+   "rangeMS": [
+    -322.73888,
+    0.0
+   ],
+   "count": 15,
+   "stages": {
+    "coreanimation.offscreen-encoder": 255,
+    "coreanimation.assembly-encoder": 240,
+    "Compute": 225
+   },
+   "fragmentCount": 495,
+   "fragmentMS": 39.43792,
+   "driverMS": 11.1175,
+   "mismatch": [],
+   "offscreen": 255
+  },
+  "first120": {
+   "rangeMS": [
+    0.0,
+    120.0
+   ],
+   "count": 8,
+   "stages": {
+    "coreanimation.offscreen-encoder": 72,
+    "coreanimation.assembly-encoder": 68,
+    "Compute": 68
+   },
+   "fragmentCount": 140,
+   "fragmentMS": 26.34904,
+   "driverMS": 4.36033,
+   "mismatch": [],
+   "offscreen": 72
+  },
+  "first300": {
+   "rangeMS": [
+    0.0,
+    300.0
+   ],
+   "count": 19,
+   "stages": {
+    "coreanimation.offscreen-encoder": 89,
+    "coreanimation.assembly-encoder": 90,
+    "Compute": 90
+   },
+   "fragmentCount": 179,
+   "fragmentMS": 40.74995,
+   "driverMS": 7.31192,
+   "mismatch": [],
+   "offscreen": 89
+  },
+  "steady": {
+   "rangeMS": [
+    300.0,
+    1300.0
+   ],
+   "count": 60,
+   "stages": {
+    "coreanimation.assembly-encoder": 120,
+    "coreanimation.offscreen-encoder": 76,
+    "Compute": 120
+   },
+   "fragmentCount": 196,
+   "fragmentMS": 81.89683,
+   "driverMS": 17.07771,
+   "mismatch": [],
+   "offscreen": 76
+  },
+  "gesture": {
+   "rangeMS": [
+    0.0,
+    1403.75233
+   ],
+   "count": 88,
+   "stages": {
+    "coreanimation.offscreen-encoder": 222,
+    "coreanimation.assembly-encoder": 267,
+    "Compute": 267
+   },
+   "fragmentCount": 489,
+   "fragmentMS": 140.79249,
+   "driverMS": 31.34109,
+   "mismatch": [],
+   "offscreen": 222
+  },
+  "end": {
+   "rangeMS": [
+    1403.75233,
+    1703.75233
+   ],
+   "count": 25,
+   "stages": {
+    "coreanimation.assembly-encoder": 141,
+    "coreanimation.offscreen-encoder": 137,
+    "Compute": 141
+   },
+   "fragmentCount": 278,
+   "fragmentMS": 52.69921,
+   "driverMS": 10.18187,
+   "mismatch": [],
+   "offscreen": 137
+  }
+ },
+ "cached": {
+  "pid": 923,
+  "state": "bbfdf66a2375deaf97a001c45ada4762be8b0b490d7af375a1fdc93eaca3077c",
+  "source": {
+   "metal-driver-intervals.xml": "eb72035ab9e2c14c66cf50f34041835de864b3026539a69b07851cb5e2bf2e37",
+   "metal-object-dependency-chain-driver.xml": "e8ae35bebe1025bf0ef4166dccb7c3e8aa67dd0e8c19fd80a6daeebd75459de3",
+   "metal-gpu-intervals.xml": "ef49c0a80bad32ce450194ce56cee9cf9fd099f8f9cc60769fcc8fe9ba78521d"
+  },
+  "unmatched": {},
+  "entry": {
+   "rangeMS": [
+    -9930.57438,
+    -9430.57438
+   ],
+   "count": 20,
+   "stages": {
+    "coreanimation.offscreen-encoder": 77,
+    "coreanimation.assembly-encoder": 51,
+    "Compute": 64
+   },
+   "fragmentCount": 128,
+   "fragmentMS": 27.24667,
+   "driverMS": 13.73896,
+   "mismatch": [],
+   "offscreen": 77
+  },
+  "before": {
+   "rangeMS": [
+    -1200.0,
+    0.0
+   ],
+   "count": 15,
+   "stages": {
+    "coreanimation.offscreen-encoder": 30,
+    "coreanimation.assembly-encoder": 15
+   },
+   "fragmentCount": 45,
+   "fragmentMS": 29.01521,
+   "driverMS": 6.96166,
+   "mismatch": [],
+   "offscreen": 30
+  },
+  "press": {
+   "rangeMS": [
+    -329.69908,
+    0.0
+   ],
+   "count": 15,
+   "stages": {
+    "coreanimation.offscreen-encoder": 30,
+    "coreanimation.assembly-encoder": 15
+   },
+   "fragmentCount": 45,
+   "fragmentMS": 29.01521,
+   "driverMS": 6.96166,
+   "mismatch": [],
+   "offscreen": 30
+  },
+  "first120": {
+   "rangeMS": [
+    0.0,
+    120.0
+   ],
+   "count": 4,
+   "stages": {
+    "coreanimation.offscreen-encoder": 12,
+    "coreanimation.assembly-encoder": 8,
+    "Compute": 8
+   },
+   "fragmentCount": 20,
+   "fragmentMS": 9.85921,
+   "driverMS": 1.1105,
+   "mismatch": [],
+   "offscreen": 12
+  },
+  "first300": {
+   "rangeMS": [
+    0.0,
+    300.0
+   ],
+   "count": 15,
+   "stages": {
+    "coreanimation.offscreen-encoder": 25,
+    "coreanimation.assembly-encoder": 30,
+    "Compute": 30
+   },
+   "fragmentCount": 55,
+   "fragmentMS": 23.71346,
+   "driverMS": 3.84229,
+   "mismatch": [],
+   "offscreen": 25
+  },
+  "steady": {
+   "rangeMS": [
+    300.0,
+    1300.0
+   ],
+   "count": 60,
+   "stages": {
+    "coreanimation.assembly-encoder": 120,
+    "coreanimation.offscreen-encoder": 76,
+    "Compute": 120
+   },
+   "fragmentCount": 196,
+   "fragmentMS": 76.47037,
+   "driverMS": 19.92916,
+   "mismatch": [],
+   "offscreen": 76
+  },
+  "gesture": {
+   "rangeMS": [
+    0.0,
+    1403.10654
+   ],
+   "count": 81,
+   "stages": {
+    "coreanimation.offscreen-encoder": 107,
+    "coreanimation.assembly-encoder": 162,
+    "Compute": 162
+   },
+   "fragmentCount": 269,
+   "fragmentMS": 105.3443,
+   "driverMS": 27.15754,
+   "mismatch": [],
+   "offscreen": 107
+  },
+  "end": {
+   "rangeMS": [
+    1403.10654,
+    1703.10654
+   ],
+   "count": 19,
+   "stages": {
+    "coreanimation.offscreen-encoder": 64,
+    "Compute": 51,
+    "coreanimation.assembly-encoder": 36
+   },
+   "fragmentCount": 100,
+   "fragmentMS": 26.23008,
+   "driverMS": 8.82516,
+   "mismatch": [],
+   "offscreen": 64
+  }
+ }
+}

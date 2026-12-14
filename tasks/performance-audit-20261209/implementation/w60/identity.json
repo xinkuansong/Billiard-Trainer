@@ -1,0 +1,74 @@
+{
+ "build": "76cbba408a0547e6bb1766c1ee056365",
+ "production": {
+  "CuePhys/Core/Scene/AngleSceneView.swift": "ca3f46b89ff0a9ef8e1f429d4ed0178989acfb17ac69bf8a9adb374bf5949e2c",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "4d632aa3fda382a77bef6dba72f860e6991d634df4251aa636bcaae48ecdbfd0",
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "12900e134c5022cd789dbb856439269425895017a5f34bf4ac368faf69e7b174",
+  "CuePhys/Core/Components/PoolBallFace.swift": "3ecaeda43b7df002d7f46cbc53d015bf87aa3930d9c84299c802515fe0289fbe",
+  "CuePhys/Core/Scene/CameraRig.swift": "ffefe0a82d7fb7699cdca9dfd61ea1835e848020e722bc6cc3ba1fe95c58177f",
+  "CuePhys/Core/Scene/P01CameraMotion.swift": "d3545c35f376aa3e038328eacf9c654cca0eda417bcd5dfb168f3af20789702c"
+ },
+ "patches": {
+  "early-wake.patch": "5fa2b0a57be0c9d80567319f0a1585ca1e8f1ba98b121a0dff96cff0ea9c3321",
+  "native-candidate.patch": "7af4e3b71687197320a15be277af53039c6294bb7fafc94b50427d382b68617a",
+  "diagnostic.patch": "f88ecc804f27472cf1b16c55e246fa49aff98a48ffcc4e26bc3a1e1c3125ffa0"
+ },
+ "instrumented": {
+  "CuePhys.xcodeproj/project.pbxproj": {
+   "sha256": "3a4d11664b15b41de799b2a8cec1e78bebd6e5db934f3e5a74e1736270e30742",
+   "executable": false
+  },
+  "CuePhys/Core/Components/PoolBallFace.swift": {
+   "sha256": "6ef3531a94dfc700dfaddf952f46b7bfcfe455067af3d4c8b8a3f731739b9719",
+   "executable": false
+  },
+  "CuePhys/Core/Scene/AngleSceneView.swift": {
+   "sha256": "1dba9278f842cc767fa72ef00d63d233443842b1d7764946c67aacea5ccb4f07",
+   "executable": false
+  },
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": {
+   "sha256": "5ec25eecdf312ee00eac0c2725d6b45a9f15aadc6406917dea13293cb008177d",
+   "executable": false
+  },
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": {
+   "sha256": "bc3505307a86d0cbea8471c82a4d5e4829186926bb85107f3637cd1622224c25",
+   "executable": false
+  },
+  "CuePhys/Resources/Info.plist": {
+   "sha256": "4ea016fa69642c6ad2ac99b06082ba20a61c81b1571db6e7b9cc47d3550e38af",
+   "executable": false
+  },
+  "CuePhysUITests/V52DailyClearanceUITests.swift": {
+   "sha256": "39e9ed18b5e8e9fd70f6a01f3f7827970637e53e7a71a782d70ee3d64f1cca82",
+   "executable": false
+  }
+ },
+ "matched": {
+  "pid": 941,
+  "uuid": "65D5B45D-5724-3B5C-97E0-90EB361FCA24",
+  "raw": "a0c6d0b95c47466f54d8cb3b04ccd52a437c203481f0c4118f9d2748de105ff7"
+ },
+ "cached": {
+  "pid": 956,
+  "uuid": "65D5B45D-5724-3B5C-97E0-90EB361FCA24",
+  "raw": "460ca3157c8b735b556c166cbec8506d83e0fb3dae7c5c66f267e914dc55c034"
+ },
+ "baseline": {
+  "pid": 965,
+  "uuid": "65D5B45D-5724-3B5C-97E0-90EB361FCA24",
+  "raw": "5aa1a57046ca7034fb2eff4be7ff75765eefb875c0e2b329a986795685c1da97"
+ },
+ "guideProbe": {
+  "build": "6de0ac468fb54a1094596c49bc90fedf",
+  "pid": 989,
+  "source": "329e075908842f3b94c173a524cc90a6d62803881449807f5fe5908ec4997330",
+  "uuid": "AEE552BB-22ED-36B0-B55D-0DC3556E6193",
+  "patch": "27eb2198de9f8c8cf4aa78ade31a891cf23923b341800a3784384d0853377426",
+  "productionSnapshot": "49f2776447b29bac0cfd873a452be4ca9763832aa24f6502fe3041a170c28132"
+ },
+ "program": {
+  "pid": 979,
+  "request": "3965e81e7e627c1ff5ad73a94c3757a0ee2418e59780c09987d2c00cfd2771ad",
+  "uuid": "65D5B45D-5724-3B5C-97E0-90EB361FCA24"
+ }
+}

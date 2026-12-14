@@ -1,0 +1,237 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-09",
+  "timezone": "Asia/Shanghai",
+  "stage": "P_planning",
+  "status": "planning_complete_not_implemented",
+  "plan": "PLAN-v1.0.md",
+  "baseline": "c9a35029451b7648a63532272dfed29173fceeea",
+  "skill": "/Users/song/projects/13.billiard_trainer/.cursor/skills/issue-collection-restructure/SKILL.md",
+  "validation": {
+    "source_manifest_entries": 582,
+    "source_sha_mismatches": 0,
+    "anchor_entries": 290,
+    "unique_anchor_files": 133,
+    "anchor_sha_and_ranges_match": true,
+    "original_findings_mapped": 51,
+    "finding_ids_and_titles_match": true,
+    "models_mapped": 37,
+    "model_ids_match_E_stage": true,
+    "batch_and_research_cards": 41,
+    "csv_json_routes_identical": true,
+    "broken_local_links": 0,
+    "local_links_checked": 361,
+    "pending_master_placeholders": 0,
+    "progress_bytes": 102332,
+    "tracked_diff_paths": [
+      "tasks/PROGRESS.md"
+    ],
+    "production_and_test_code_changes": 0,
+    "app_builds": 0,
+    "runtime_tests": 0,
+    "device_or_simulator_runs": 0,
+    "database_or_service_calls": 0
+  },
+  "commands": [
+    {
+      "argv": [
+        "make",
+        "-f",
+        "scripts/Makefile",
+        "verify-doc-size"
+      ],
+      "exit_code": 0,
+      "stdout": "✓ S1 PROGRESS: 100 KB / 「当前状态」7 条\n  ✓ S2 hub状态卡: 58 KB / 「最近完成」11 条\n✅ 进度文档体积门禁通过",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "source_worktrees": [
+    {
+      "path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d01",
+      "tracked_diff_paths": []
+    },
+    {
+      "path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d04c",
+      "tracked_diff_paths": []
+    },
+    {
+      "path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d05",
+      "tracked_diff_paths": []
+    }
+  ],
+  "review": {
+    "independent_plan_issue_count": 1,
+    "independent_handoff_issue_count": 2,
+    "all_adopted_and_resolved": true,
+    "notes": [
+      "R2 cache optimization separated from possible preexisting profile-publication behavior defect",
+      "D04C-003 cold bank has CR4 ownership and P3 evidence contract",
+      "D04B-004 notes aggregation routed only to D1"
+    ]
+  },
+  "limits": [
+    "Document and static-source verification only; G1-G5 implementation validations remain future work",
+    "No FPS, timing, thermal or runtime speedup is established by these checks",
+    "Source manifest is 582 main source/config files; 290 anchors include tests/specs/evidence and must not be added to that coverage",
+    "Existing untracked workspace materials were preserved; no cleanup or git staging performed"
+  ],
+  "historical_verifications": [
+    {
+      "path": "tasks/performance-audit-20261209/VERIFICATION.json",
+      "sha256": "1a700a69f7533265cd13071150e28297234f358b0b7758721183e392355f4e92",
+      "unchanged_historical_snapshot": true
+    },
+    {
+      "path": "tasks/performance-audit-20261209/efficiency/VERIFICATION.json",
+      "sha256": "69ea3e5eb9e111228426255ec030331648b337d1e5a4343234344b9ec63b1568",
+      "unchanged_historical_snapshot": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "tasks/PROGRESS.md",
+      "bytes": 102332,
+      "sha256": "e40e8db18564a6a4cbb6e9b40f82dcf67e59f8dd5dbf8374594c89a43b99b1f8"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/CURRENT.md",
+      "bytes": 3526,
+      "sha256": "d70ab1eafeeac26160cd8dee37ecfb5dfd96a19c86ccd9024ae1fccf0983c49b"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/EVIDENCE.md",
+      "bytes": 4990,
+      "sha256": "aaa18ac1832853e8f8d6917c1e066636f1304a938fd2bc568b6e095d217e0e23"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/JOURNAL.md",
+      "bytes": 9992,
+      "sha256": "d4b5c3d2076cc1dbbc47204addd6b6788913c6146cc9519bfdf7efa42ffa0ec8"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/PENDING-HANDOFF.md",
+      "bytes": 1922,
+      "sha256": "141d8540644630e3566a0f9468037880e7f604e17e87c0fa5999a79ead9f880e"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/PLAN.md",
+      "bytes": 11800,
+      "sha256": "039412a07590bd9ff2d5758d2a8834b2d7cf00b960febfb49602edbe91417697"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/PRIORITIES.md",
+      "bytes": 8630,
+      "sha256": "cf178f8cefadf6083ceb66c42b5fa97785ec9ae7e43dc0299e5ae55a59fc1020"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/REPORT.md",
+      "bytes": 9842,
+      "sha256": "174b7a7b364e72fefd24610d7475ef595c6cdcf1df029d61a90de6b5ad40ae6d"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/efficiency/REPORT.md",
+      "bytes": 9068,
+      "sha256": "3444c660ef3001020fdc5f3e73542154d5c1f5f57f2e45d1e9f1118e026cd19a"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/ANCHORS.md",
+      "bytes": 28827,
+      "sha256": "9aa8f90acd566017da588534ba0ba4043084af1c36bd862b164691d9b26aa569"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/BATCH-INDEX.json",
+      "bytes": 32268,
+      "sha256": "323d2849b55143675273574e74685508baa4d2f1c71b1695154a8b9ca813e3d2"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/BATCH-RESULT-TEMPLATE.md",
+      "bytes": 1761,
+      "sha256": "807a4a8fbbcbd20fb06899bd882e10cbd078427072d0c4e90ac7cfe89da56147"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/FINDING-BATCH-MAP.csv",
+      "bytes": 9637,
+      "sha256": "37e49229a5ef761edab611089f3cee215e2504fb2bac04857c1ac5a88ea58518"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/INTEGRATION-SOURCES.json",
+      "bytes": 1103,
+      "sha256": "b60ce8d7e1ae1f58e1404f0084e7c7b2aec04a174719819e49f095d549930bfb"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/INVARIANTS-AND-VALIDATION.md",
+      "bytes": 9469,
+      "sha256": "33afb145170ca292ba88884b7a100256c018c7edd1342206efff082ea1a1b96a"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/P0-ANCHORS.json",
+      "bytes": 12119,
+      "sha256": "32ac6e30701112dc56d2bf5f3d118da2fba1a00067db83004c8f04ddefa16209"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/P0-BASELINE-PREDICTION.md",
+      "bytes": 6040,
+      "sha256": "33691d23568b73944d6986408915d170d6c456f5c0c06e8933ff50481a56e5bd"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/P1-ANCHORS.json",
+      "bytes": 32402,
+      "sha256": "3c39b95f618b8890bcbbc5e8035d7cba8d43683bdd56d07082a76757aa8c210d"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/P1-RENDER.md",
+      "bytes": 29664,
+      "sha256": "9a89d1fe8886310b52b23b53bac340ff9ab8d9bfae1055854c4a29ed2166861b"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/P2-ANCHORS.json",
+      "bytes": 33136,
+      "sha256": "e83d019420b8cb17ed2db4e69ef3db99dbd68144f8c22dbe0ee33200c2bf5bdd"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/P2-COMPUTE.md",
+      "bytes": 31317,
+      "sha256": "7940ff31379295a8fda5a2567375387823e48410cc4646e997b1acb84f956737"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/P3-ANCHORS.json",
+      "bytes": 45059,
+      "sha256": "7d3811d5697baacdad51f8cfdb11ad7ad4a635ae32d2474461e199b9d9217daa"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/P3-DATA-UI.md",
+      "bytes": 71582,
+      "sha256": "5401c170b3668850e25014ae6105e5480866cc687bb76b3fcf720ec221dd8444"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/PLAN-v1.0.md",
+      "bytes": 15401,
+      "sha256": "d9743f03af0394b25eea006e860901369ec2aec3c3c879d1f4811cc52e9c925c"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/REVIEW.md",
+      "bytes": 2377,
+      "sha256": "1f86eeca269c3439da5965c16e84ae022eef45d52fe6d7fae323501d1c7f6ef3"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/RR5-NODE-SUPPLEMENT.md",
+      "bytes": 3853,
+      "sha256": "bf6d35e8860cc973e94196e88faf7aa3789606024b419c6353e1973dd1f1e757"
+    },
+    {
+      "path": "tasks/performance-audit-20261209/planning/TOOLS-AND-DECORATION.md",
+      "bytes": 2760,
+      "sha256": "ef6d446bdeb9837f59517e0f114ce51b7863547b0aafed1c70a780e4e591ff30"
+    }
+  ]
+}

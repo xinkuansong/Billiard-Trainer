@@ -1,0 +1,12 @@
+{
+  "run": "isolated",
+  "pid": 1784,
+  "observedMs": 391.455588,
+  "blockedInsideMs": 398.121379,
+  "unresolved": 8,
+  "unresolvedInsideMs": 6.665791,
+  "unresolvedActiveMs": 6.913917,
+  "rootsWithOneScale": 0,
+  "startToRootMs": null,
+  "firstSolveOverlap": 30.494959
+}

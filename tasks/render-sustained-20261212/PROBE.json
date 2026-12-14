@@ -1,0 +1,146 @@
+{
+  "device": "Apple M5 Pro",
+  "points": 3653,
+  "source": {
+    "output/render-regression-20261126/phone.surface": "ca7cae37f1722967d73caa13f64676f8fe8ce3109303934cae22e8fa03878b04",
+    "output/static-cloth-20261126/B3.surface": "8f4324d0bc1fc7f93e2aea3b0ecf94b4e2488cffce7d309cb5eb115f6767a3a1",
+    "output/static-cloth-20261126/response-bake/response.surface": "62d7e706077355425e91687b9729995302764d43089f83f5f0ab1191bda8c1b7",
+    "output/local-test-runs/34fda6e3b3254892be8b866e7745a303/evidence/attachments/468D39C9-4CA5-4EB4-AABC-C34EB83806F7": "140614b710df85b73ec89e88de949d1e181a1bec7d25ce51af437b595551f9de",
+    "CuePhys/Core/Scene/MobileRailAppearance.swift": "14e87e251009d392d96e5bf145e950830e26f89147c4db794e88bc1d24848507",
+    "CuePhys/Resources/MobileRailOcclusion.png": "4e776017dc78a08312489ef6c53f38eef5aac5c12131ee28bcf208e347311df1",
+    "CuePhys/Resources/ClothSpecularLTC-v1.bin": "5a94fd48682bdace13bd58911d843444c4ec1e03771ea959431b1e826eb0b463",
+    "CuePhys/Resources/StaticClothIrradiance-v1.bin": "bc7509c3ebe99b0f823fd9722264f67503e006f976abc32ac54fdf050ad0b096",
+    "CuePhys/Resources/MobileRailDirectVisibility-v1.bin": "38d7ee09f09888a38198c0e3e18e83331124cda76100987ff225c06c1c925375",
+    "/Users/song/projects/13.billiard_trainer/tasks/render-sustained-20261212/prototype/run.py": "c73b16b4ffae918515e9b27c2f17d63319167321f5cebf637ae0415beb6c294d",
+    "/Users/song/projects/13.billiard_trainer/tasks/render-sustained-20261212/prototype/probe.swift": "c7662dc1f2e2546feb77fae1bbfbb1c613623b08af3ec97b08f257b228451e74",
+    "/Users/song/projects/13.billiard_trainer/tasks/render-sustained-20261212/prototype/wrapper.metal": "b863cae36d7dfa64a726555079bad5a7a915c71c6587f4b7e56d7904a02f4a34"
+  },
+  "combinedSHA256": "0fce5086acdcab59a7d17207fe455ada3692247ceb1884d455e19e3c39aad2fb",
+  "emitterSHA256": "65c4665f3e1221ee507eefe9fd4e3e6513de2581fa9818a253e67e190ef3db42",
+  "poseStepMaxRGB": {
+    "b3": 3.5762786865234375e-07,
+    "combined": 0.0005721449851989746
+  },
+  "groups": {
+    "flat": {
+      "n": 1300,
+      "atlas": 1300,
+      "lampMask": 0,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.0017612874507904053,
+      "maxVsB3": 0.0041120946407318115
+    },
+    "fiber": {
+      "n": 1300,
+      "atlas": 1300,
+      "lampMask": 0,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.006598234176635742,
+      "maxVsB3": 0.01019597053527832
+    },
+    "rolling": {
+      "n": 81,
+      "atlas": 81,
+      "lampMask": 41,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.0005669593811035156,
+      "maxVsB3": 0.0005669593811035156
+    },
+    "raised": {
+      "n": 81,
+      "atlas": 81,
+      "lampMask": 59,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.00032842159271240234,
+      "maxVsB3": 0.00032848119735717773
+    },
+    "fade": {
+      "n": 81,
+      "atlas": 81,
+      "lampMask": 41,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.0005669593811035156,
+      "maxVsB3": 0.0005669593811035156
+    },
+    "close": {
+      "n": 81,
+      "atlas": 0,
+      "lampMask": 41,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.0,
+      "maxVsB3": 0.0
+    },
+    "grazing": {
+      "n": 81,
+      "atlas": 81,
+      "lampMask": 0,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.001515030860900879,
+      "maxVsB3": 0.0015324652194976807
+    },
+    "rail": {
+      "n": 81,
+      "atlas": 0,
+      "lampMask": 0,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.0,
+      "maxVsB3": 0.0
+    },
+    "below": {
+      "n": 81,
+      "atlas": 0,
+      "lampMask": 0,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.0,
+      "maxVsB3": 0.0
+    },
+    "lowRoughness": {
+      "n": 81,
+      "atlas": 0,
+      "lampMask": 0,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.0,
+      "maxVsB3": 0.0
+    },
+    "tilted": {
+      "n": 81,
+      "atlas": 0,
+      "lampMask": 0,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.0,
+      "maxVsB3": 0.0
+    },
+    "outside": {
+      "n": 81,
+      "atlas": 0,
+      "lampMask": 0,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.0,
+      "maxVsB3": 0.0
+    },
+    "edge": {
+      "n": 81,
+      "atlas": 81,
+      "lampMask": 0,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.0003057718276977539,
+      "maxVsB3": 0.0003058910369873047
+    },
+    "poseInside": {
+      "n": 81,
+      "atlas": 0,
+      "lampMask": 0,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.0,
+      "maxVsB3": 0.0
+    },
+    "poseOutside": {
+      "n": 81,
+      "atlas": 81,
+      "lampMask": 0,
+      "maxVsBranch": 0.0,
+      "p95VsB3": 0.0005472898483276367,
+      "maxVsB3": 0.0005724430084228516
+    }
+  }
+}

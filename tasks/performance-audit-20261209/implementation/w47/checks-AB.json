@@ -1,0 +1,277 @@
+{
+ "run": "014f00217c3146cfa94dec55ed0d8d6f",
+ "pagePatch": "74a11acb69d2e511db56863135fd084e20487c519c4926bbec73ffcccaa48636",
+ "models": {
+  "A": {
+   "pid": 1940,
+   "stateSHA256": "bf809d33df181f5c5c83136a00bce2c444bb75d42ed2a513840fad9e66262643",
+   "elapsed": 4.954981791670434,
+   "counts": {
+    "cancel": {
+     "draws": 115,
+     "filtered": 0,
+     "forwarded": 842,
+     "intents": 79,
+     "pages": 115,
+     "published": 842,
+     "visible": 85
+    },
+    "loupe": {
+     "draws": 110,
+     "filtered": 0,
+     "forwarded": 824,
+     "intents": 78,
+     "pages": 110,
+     "published": 824,
+     "visible": 84
+    },
+    "pan": {
+     "draws": 138,
+     "filtered": 0,
+     "forwarded": 888,
+     "intents": 78,
+     "pages": 138,
+     "published": 888,
+     "visible": 0
+    },
+    "release": {
+     "draws": 142,
+     "filtered": 0,
+     "forwarded": 905,
+     "intents": 79,
+     "pages": 142,
+     "published": 905,
+     "visible": 0
+    },
+    "restart": {
+     "draws": 5,
+     "filtered": 0,
+     "forwarded": 31,
+     "intents": 2,
+     "pages": 5,
+     "published": 31,
+     "visible": 0
+    },
+    "wheel": {
+     "draws": 6,
+     "filtered": 0,
+     "forwarded": 43,
+     "intents": 3,
+     "pages": 6,
+     "published": 43,
+     "visible": 0
+    }
+   },
+   "gains": [
+    1018381782,
+    1027071877
+   ],
+   "snap": true,
+   "paths": {
+    "before": [
+     37,
+     0,
+     23,
+     5,
+     5,
+     24
+    ],
+    "cancel": [
+     38,
+     0,
+     18,
+     5,
+     4,
+     23
+    ],
+    "release": [
+     17,
+     0,
+     0,
+     5,
+     2,
+     17
+    ],
+    "restart": [
+     35,
+     0,
+     23,
+     5,
+     8,
+     23
+    ],
+    "wheel": [
+     17,
+     0,
+     0,
+     5,
+     2,
+     17
+    ]
+   },
+   "images": {
+    "before": "ffc60d888c33edd4ddc77a423edff45687c2385a6a13bb07fb4d9df67116c72b",
+    "loupe": "c28138fb74e7bf8ab67eefd30cbd5947744b7e9c7dd807246c1a3f178e72a2fe",
+    "release": "9e918a20b9867f818b4d4636f6e33ac6416d6518d09b959af978ca0d1c47f543"
+   }
+  },
+  "B": {
+   "pid": 1944,
+   "stateSHA256": "48315708f593f8f3d48fbddf6cd6e22d659b3d91d678374aa64339cab36c7743",
+   "elapsed": 4.6739130833302625,
+   "counts": {
+    "cancel": {
+     "draws": 105,
+     "filtered": 0,
+     "forwarded": 825,
+     "intents": 79,
+     "pages": 105,
+     "published": 825,
+     "visible": 84
+    },
+    "loupe": {
+     "draws": 101,
+     "filtered": 0,
+     "forwarded": 807,
+     "intents": 78,
+     "pages": 101,
+     "published": 807,
+     "visible": 83
+    },
+    "pan": {
+     "draws": 29,
+     "filtered": 740,
+     "forwarded": 184,
+     "intents": 78,
+     "pages": 29,
+     "published": 924,
+     "visible": 0
+    },
+    "release": {
+     "draws": 33,
+     "filtered": 740,
+     "forwarded": 201,
+     "intents": 79,
+     "pages": 33,
+     "published": 941,
+     "visible": 0
+    },
+    "restart": {
+     "draws": 5,
+     "filtered": 7,
+     "forwarded": 24,
+     "intents": 2,
+     "pages": 5,
+     "published": 31,
+     "visible": 0
+    },
+    "wheel": {
+     "draws": 7,
+     "filtered": 0,
+     "forwarded": 43,
+     "intents": 3,
+     "pages": 7,
+     "published": 43,
+     "visible": 0
+    }
+   },
+   "gains": [
+    1018381782,
+    1027071877
+   ],
+   "snap": true,
+   "paths": {
+    "before": [
+     37,
+     0,
+     23,
+     5,
+     5,
+     24
+    ],
+    "cancel": [
+     38,
+     0,
+     18,
+     5,
+     4,
+     23
+    ],
+    "release": [
+     17,
+     0,
+     0,
+     5,
+     2,
+     17
+    ],
+    "restart": [
+     35,
+     0,
+     23,
+     5,
+     8,
+     23
+    ],
+    "wheel": [
+     17,
+     0,
+     0,
+     5,
+     2,
+     17
+    ]
+   },
+   "images": {
+    "before": "7c74137c3f2938f21c590826f7947cc61d9dfcd4b6a06546009ee8cc854b2408",
+    "loupe": "8cf6c1df9fd08615088ed63b94ca7b928081e04814f2216c0c5feecf67d0c049",
+    "release": "dc12330746cb2237f6093192454ed933b5add360e5d52444b566c92efba29d13"
+   }
+  }
+ },
+ "fixed": "75b4ad8f01e25ba15819b92895d3e12bb66aff97818ac35fa595285be647b0e5",
+ "checks": {
+  "A.inputs": true,
+  "A.requestPerStep": true,
+  "A.held": true,
+  "A.wheelInput": true,
+  "A.wheelHandoff": true,
+  "A.on": true,
+  "A.off": true,
+  "A.scope": true,
+  "A.idle": true,
+  "A.release": true,
+  "A.cancel": true,
+  "A.complete": true,
+  "A.immediateCamera": true,
+  "A.immediateDirection": true,
+  "B.inputs": true,
+  "B.requestPerStep": true,
+  "B.held": true,
+  "B.wheelInput": true,
+  "B.wheelHandoff": true,
+  "B.on": true,
+  "B.off": true,
+  "B.scope": true,
+  "B.idle": true,
+  "B.release": true,
+  "B.cancel": true,
+  "B.complete": true,
+  "B.immediateCamera": true,
+  "B.immediateDirection": true,
+  "paired.visibleBalls": true,
+  "paired.dimensions": true,
+  "paired.mode": true,
+  "paired.pan": true,
+  "paired.wheel": true,
+  "paired.loupe": true,
+  "paired.restart": true,
+  "settled.before": true,
+  "settled.cancel": true,
+  "settled.release": true,
+  "settled.restart": true,
+  "settled.wheel": true,
+  "benefit.page": true
+ },
+ "failed": []
+}

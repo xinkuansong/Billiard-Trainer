@@ -1,0 +1,83 @@
+let y = BTTablePhysics.surfaceY
+        let archive: [String:[UInt64]] = ARCHIVE_MAP
+        let directions: [[UInt64]] = ARCHIVE_FREE
+        func canvas(_ bits:[UInt64]) -> CanvasPoint {
+            CanvasPoint(x: Double(bitPattern:bits[0]), y:Double(bitPattern:bits[1]))
+        }
+        let board = BoardSnapshot(onTable:archive.mapValues(canvas))
+        XCTAssertEqual(board.onTable.count,16)
+        let shots = directions.map { PlannedShot(targetKey:"",pocket:"",velocity:2,spinX:0,spinY:0,freeAim:canvas($0)) }
+        var rows=[[String:Any]]()
+        struct Arm { let cpu,wall:UInt64; let n:Int; let pred:ShotPrediction }
+        func run(_ old:Bool,_ layout:BoardSnapshot,_ input:PlannedShot) throws -> Arm {
+            CollisionDetector.railTrial = !old
+            CollisionDetector.railCalls = 0
+            let token=PredictionCancellation()
+            let start=clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
+            let begin=clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+            let result=PositionPlayShotSolver.solve(before:layout,shot:input,surfaceY:y,cancellation:token)
+            let cpu=clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)-begin
+            let wall=clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)-start
+            let pred=try XCTUnwrap(result)
+            XCTAssertTrue(pred.hasFinalTableState)
+            XCTAssertTrue(pred.feasible)
+            XCTAssertNotNil(pred.recorder)
+            XCTAssertEqual(token.workCounts["shotPrediction"],1)
+            XCTAssertGreaterThan(CollisionDetector.railCalls,0)
+            return Arm(cpu:cpu,wall:wall,n:CollisionDetector.railCalls,pred:pred)
+        }
+        defer { CollisionDetector.railTrial = false }
+        func pair(_ label:String,_ layout:BoardSnapshot,_ input:PlannedShot,_ j:Int,_ oldFirst:Bool,_ null:Bool) throws {
+            let first = try run(null || oldFirst,layout,input)
+            let second = try run(null || !oldFirst,layout,input)
+            let a = oldFirst ? first : second, b = oldFirst ? second : first
+            XCTAssertEqual(a.n,b.n)
+            let raw = try JSONSerialization.data(withJSONObject:w12Prediction(a.pred),options:.sortedKeys)
+            let cmp = try JSONSerialization.data(withJSONObject:w12Prediction(b.pred),options:.sortedKeys)
+            if raw != cmp {
+                for (tag,val) in [("a",raw),("b",cmp)] {
+                    let e=XCTAttachment(data:val,uniformTypeIdentifier:"public.json")
+                    e.name="difference-\(label)-\(j)-\(tag)"
+                    e.lifetime = .keepAlways
+                    add(e)
+                }
+                XCTFail("Prediction or trajectory mismatch at \(label) \(j)")
+                throw NSError(domain:"changed prediction",code:j)
+            }
+            rows.append(["group":label,"index":j,"oldFirst":oldFirst,"null":null,
+                         "cpuA":a.cpu,"cpuB":b.cpu,"wallA":a.wall,"wallB":b.wall,
+                         "calls":a.n,"bytes":raw.count,"events":a.pred.events.count,"equal":true])
+        }
+        _ = try run(true,board,shots[0])
+        _ = try run(false,board,shots[0])
+        for phase in 0..<2 {
+            for j in shots.indices {
+                let originalFirst=(j+phase)%2==0
+                if phase==0 && j%2==0 { try pair("rack",board,shots[j],j,j%4==0,true) }
+                try pair("rack",board,shots[j],j,originalFirst,false)
+                if phase==1 && j%2==1 { try pair("rack",board,shots[j],j,j%4==1,true) }
+            }
+        }
+        func point(_ v:SCNVector3) -> CanvasPoint {
+            let n = AngleSceneCalculator.sceneToNormalized(position:v)
+            return .init(x:Double(n.x),y:Double(n.y))
+        }
+        for fixture in fixtures {
+            var positions = [PositionPlayBall.cueKey: point(fixture.cue)]
+            for (i,p) in fixture.obstacles.enumerated() { positions["_\(i+1)"] = point(p) }
+            let layout = BoardSnapshot(onTable:positions)
+            var dir=fixture.aim
+            let changes:[Float] = [0.1,0.1,-0.1,-0.1]
+            for j in 0..<16 {
+                dir = AngleSceneCalculator.rotatedAim(dir,byDegrees:changes[j%4])
+                let shot=PlannedShot(targetKey:"",pocket:"",velocity:fixture.speed,
+                    spinX:fixture.spinX,spinY:fixture.spinY,freeAim:PositionPlayShotSolver.canvasDirection(fromScene:dir))
+                try pair(fixture.name,layout,shot,j,(j+j/4)%2==0,false)
+            }
+        }
+        let report:[String:Any]=["rows":rows,"order":board.onTable.keys.map{$0},"aims":directions.map { $0.map {String($0)} }]
+        let file=XCTAttachment(data:try JSONSerialization.data(withJSONObject:report,options:.sortedKeys),uniformTypeIdentifier:"public.json")
+        file.name="whole-rail"
+        file.lifetime = .keepAlways
+        add(file)
+    }

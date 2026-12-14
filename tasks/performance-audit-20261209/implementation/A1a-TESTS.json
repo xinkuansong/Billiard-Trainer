@@ -1,0 +1,230 @@
+{
+  "batch": "A1a",
+  "status": "implemented_not_built_or_run",
+  "baseline_head": "c9a35029451b7648a63532272dfed29173fceeea",
+  "source_worktree": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d01",
+  "files": [
+    {
+      "path": "CuePhys/Core/Scene/TrajectoryRenderer.swift",
+      "sha256": "d5fb1270784c3e74001d7b9652960800eacc6e38ca4ffeffddcafdd58491e04c"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "sha256": "45f10ef4834e4221ba19fec49deb5cf7e73419611d53ca4d8601dee6000cb1d1"
+    },
+    {
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "sha256": "63c89bf10a0aa8ff627f248812a9a932d60cf8dae861110924e4b7703f0b0e96"
+    },
+    {
+      "path": "CuePhysTests/PositionPlayFreeAimTests.swift",
+      "sha256": "9ceae0daa40f9560289006bd742634847ec1cad319164e78fcb85ebc19121ad7"
+    }
+  ],
+  "static_checks": {
+    "raw_algorithm_equal_after_removing_debug_probes": true,
+    "B00_main_test_is_exact_byte_prefix": true,
+    "existing_vm_tests_are_exact_byte_prefix": true
+  },
+  "new_count": 8,
+  "regression_count": 18,
+  "recommended_expected_total": 26,
+  "selectors": [
+    {
+      "selector": "CuePhysTests/PredictionDerivedBaselineTests/testCompletedDerivedFactsMatchRawBitPatternsAndPlanarPoints",
+      "kind": "new",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 5656,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/PredictionDerivedBaselineTests/testCompletedDerivedWorkCountsActualLoopsAndCachesNil",
+      "kind": "new",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 5675,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/PredictionDerivedBaselineTests/testCompletedResultIdentityPurgeAndReleaseKeepRawMutationLive",
+      "kind": "new",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 5720,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/PredictionDerivedBaselineTests/testPlaybackRelayoutDoesNotMutateCompletedFrameDependencies",
+      "kind": "new",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 5883,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/CompletedPredictionRendererTests/testRawAndCompletedRendererProduceIdenticalGeometryAndGhosts",
+      "kind": "new",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 5794,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/CompletedPredictionRendererTests/testRendererLazinessAndRepeatedDrawHaveNoDerivedWork",
+      "kind": "new",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 5840,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testCompletedMemoIsSharedByDeliveryRepaintAndContinuousInput",
+      "kind": "new",
+      "path": "CuePhysTests/PositionPlayFreeAimTests.swift",
+      "line": 4713,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testCompletedMemoMemoryWarningClearAndLateDeliveryLifetimes",
+      "kind": "new",
+      "path": "CuePhysTests/PositionPlayFreeAimTests.swift",
+      "line": 4766,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/V80AimBaselineTests/testStrikeAndFirstContactEvidence",
+      "kind": "regression",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 6,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/V80PredictionDisplayTests/testActualFirstBallAndCushionBoundaryAreIndependent",
+      "kind": "regression",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 197,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/V80PredictionDisplayTests/testPositionPlayUsesRecordedDirectionAndStyleNeverResolvesAgain",
+      "kind": "regression",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 68,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/V80PredictionDisplayTests/testPhysicalContactAndDirectionRemainDistinctAcrossSpinAndDetails",
+      "kind": "regression",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 121,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/V80PredictionDisplayTests/testNoHitStillDrawsCueAndNeverPlacesGeometricGhost",
+      "kind": "regression",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 163,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/V80PredictionDisplayTests/testLoupeRingChoiceDoesNotRemoveTargetReferenceOrContactMarker",
+      "kind": "regression",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 182,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/BankKickSolverOptimizationTests/test_recorderLookupPreservesInsertionOrderBoundariesAndSnapshots",
+      "kind": "regression",
+      "path": "CuePhysTests/BankKickSolverOptimizationTests.swift",
+      "line": 397,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/PredictionDerivedBaselineTests/testOriginalDerivedFactsRepeatExactlyForFixedFixtures",
+      "kind": "regression",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 5525,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/PredictionDerivedBaselineTests/testDerivedComparatorRejectsControlledDifferences",
+      "kind": "regression",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 5573,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/PredictionDerivedBaselineTests/testConcurrentSampleAccountingHasExactCountsAndDetectsExtraWork",
+      "kind": "regression",
+      "path": "CuePhysTests/TrajectoryRendererTests.swift",
+      "line": 5614,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testSlowPhysicsRetainsVisiblePreviewAndDeliversDuringInput",
+      "kind": "regression",
+      "path": "CuePhysTests/PositionPlayFreeAimTests.swift",
+      "line": 3298,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testSlowPreviewCancellationRejectsLateDelivery",
+      "kind": "regression",
+      "path": "CuePhysTests/PositionPlayFreeAimTests.swift",
+      "line": 3325,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testMinimalAimLineKeepsLatestInputAcrossLatePhysicsDelivery",
+      "kind": "regression",
+      "path": "CuePhysTests/PositionPlayFreeAimTests.swift",
+      "line": 3341,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testFullTrajectoryDoesNotAlternateWithInputDirectionLine",
+      "kind": "regression",
+      "path": "CuePhysTests/PositionPlayFreeAimTests.swift",
+      "line": 3372,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testContinuousPreviewReplacesHitWithNoHitAndKeepsFinalRoute",
+      "kind": "regression",
+      "path": "CuePhysTests/PositionPlayFreeAimTests.swift",
+      "line": 3386,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testSlowPreviewModeChangeRejectsEarlierFreeShot",
+      "kind": "regression",
+      "path": "CuePhysTests/PositionPlayFreeAimTests.swift",
+      "line": 3401,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testContinuousDirectionDeliversAndClearRejectsLateResults",
+      "kind": "regression",
+      "path": "CuePhysTests/PositionPlayFreeAimTests.swift",
+      "line": 3435,
+      "status": "not_run"
+    },
+    {
+      "selector": "CuePhysTests/ContinuousTrajectoryPreviewTests/testSelectionAndLeavingInvalidatePreview",
+      "kind": "regression",
+      "path": "CuePhysTests/PositionPlayFreeAimTests.swift",
+      "line": 3460,
+      "status": "not_run"
+    }
+  ],
+  "count_attachment": "A1a-actual-derived-work-counts",
+  "expected_not_measured": {
+    "consumptions": 240,
+    "points": 201,
+    "raw_route_segments": 48000,
+    "memo_route_segments": 200,
+    "raw_projected_points": 48720,
+    "memo_projected_points": 203,
+    "raw_impact_sorts": 240,
+    "memo_impact_sorts": 1,
+    "raw_boundary_sorts": 240,
+    "memo_boundary_sorts": 1
+  },
+  "runtime_boundary": "No child build, parse, simulator, device or test execution. Parent owns integration/build/run. Source-only node geometry equivalence is not a pixel or FPS result."
+}

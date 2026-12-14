@@ -1,0 +1,24 @@
+import UIKit
+import SceneKit
+import Metal
+import QuartzCore
+
+@MainActor protocol TableSceneSurface: AnyObject {
+    var scene: SCNScene? { get set }
+    var pointOfView: SCNNode? { get set }
+    var delegate: SCNSceneRendererDelegate? { get set }
+    var isPlaying: Bool { get set }
+    var isJitteringEnabled: Bool { get }
+    var autoenablesDefaultLighting: Bool { get }
+    var sceneTime: TimeInterval { get }
+    var allowsCameraControl: Bool { get set }
+    var antialiasingMode: SCNAntialiasingMode { get set }
+    var preferredFramesPerSecond: Int { get set }
+    var rendersContinuously: Bool { get set }
+    var device: MTLDevice? { get }
+    func projectPoint(_ point: SCNVector3) -> SCNVector3
+    func unprojectPoint(_ point: SCNVector3) -> SCNVector3
+    func hitTest(_ point: CGPoint, options: [SCNHitTestOption:Any]?) -> [SCNHitTestResult]
+}
+extension SCNView: TableSceneSurface {}
+typealias TableSceneViewport = UIView & TableSceneSurface

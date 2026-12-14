@@ -1,0 +1,8 @@
+{
+ "tasks/performance-audit-20261209/implementation/w76/analysis.py": "f55e779f77967c77299946a63846fcf4cb00896645efd9adebbd8b1ff79e2001",
+ "tasks/performance-audit-20261209/implementation/w76/build.py": "33af2f83a15e4f4111ce78a5470726bd9dd65838449abf4bb51e8a786e896a09",
+ "tasks/performance-audit-20261209/implementation/w76/device.py": "ab87aa818db66b20b9f156d96eb6ee14349aaa36b091419631da6ef7fc794d77",
+ "tasks/performance-audit-20261209/implementation/w76/freeze.py": "5588879f4cc4302ba6cb774a3c7e1548f8877ad3c59af062c295263de4bf60e6",
+ "tasks/performance-audit-20261209/implementation/w76/frozen.json": "c177c03b6e59425d80131dbbd22b79a5c53d4d842eb5c28e70ae75c2051c44e3",
+ "tasks/performance-audit-20261209/implementation/w76/window.py": "aac7b37281fc75e011480462e98351f17c2a9217a5439b9400dbce2e3adb1eaa"
+}

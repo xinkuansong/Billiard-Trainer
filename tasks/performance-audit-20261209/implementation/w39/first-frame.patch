@@ -1,0 +1,86 @@
+--- a/Surface.swift
++++ b/Surface.swift
+@@ -72,6 +72,19 @@
+     override func layoutSubviews() {
+         super.layoutSubviews()
+         resize38()
++    }
++    func requestFirstAim39(_ table:AngleTrainingScene) {
++        guard isPlaying, sinceWake==0, serial>0, window != nil, !isHidden,
++              scene === table, pointOfView === table.cameraNode,
++              table.currentCameraMode == .perspective3D, table.cameraRig?.temporaryTopDownActive == false
++              else {return}
++        let t=CACurrentMediaTime()
++        let previous=serial
++        issue38(0)
++        if trace {
++            LampMotion.shared.log(["k":"wakeAim39","t":t,"seq":serial,"sent":previous+1==serial,
++                                   "returned":CACurrentMediaTime()])
++        }
+     }
+     func issue38(_ target:Double) {
+         guard window != nil, bounds.width>0, bounds.height>0, scene != nil, pointOfView != nil else {return}
+@@ -167,7 +180,15 @@
+         let start=CACurrentMediaTime()
+         renderer.render(atTime:start,viewport:CGRect(x:0,y:0,width:ms.width,height:ms.height),commandBuffer:cmd,passDescriptor:pass)
+         let encoded=CACurrentMediaTime()
++        if trace && index<=4 {
++            cmd.addScheduledHandler { buf in
++                rec.log(["k":"scheduled39","seq":id,"t":CACurrentMediaTime(),"status":buf.status.rawValue])
++            }
++        }
+         cmd.addCompletedHandler { buf in
++            if trace && index<=4 {
++                rec.log(["k":"completed39","seq":id,"t":CACurrentMediaTime()])
++            }
+             if trace || buf.status != .completed {
+                 rec.log(["k":trace ? "gpu":"failed","seq":id,"t":buf.gpuStartTime,"end":buf.gpuEndTime,
+                          "status":buf.status.rawValue,"error":buf.error?.localizedDescription ?? ""])
+--- a/probe.py
++++ b/probe.py
+@@ -55,3 +55,7 @@
+ patch(view,'    static func world(at point: CGPoint, in renderer: Plane38','    @MainActor static func world(at point: CGPoint, in renderer: Plane38')
+ patch(scene,'    func lockCueBallScreenAnchor(', '    @MainActor func lockCueBallScreenAnchor(')
+ patch(view,'let displayed = mergedOverlay ?? view','let displayed:Plane38 = (mergedOverlay as Plane38?) ?? view')
++
++# A successful free-aim update leaves its camera transaction in nudgeFreeAim's defer.
++line39='        nudgeFreeAim(byDegrees: delta, tableAimCamera: rig)'
++patch(vm,line39,line39+'\n        scene.closeupViewport?.requestFirstAim39(scene)')
+--- a/projection.swift
++++ b/projection.swift
+@@ -59,6 +59,18 @@
+             LampMotion.shared.log(row)
+         }
+     }
++    // Only after all measured samples. Inspect the previously unexplained count.
++    ref.allowsCameraControl=false
++    func recognizers(_ view:UIView)->[[String:Any]] {
++        (view.gestureRecognizers ?? []).map {g in
++            ["type":String(describing:type(of:g)),"enabled":g.isEnabled,
++             "touches":(g as? UITapGestureRecognizer)?.numberOfTouchesRequired ?? 0,
++             "taps":(g as? UITapGestureRecognizer)?.numberOfTapsRequired ?? 0,
++             "min":(g as? UIPanGestureRecognizer)?.minimumNumberOfTouches ?? 0,
++             "max":(g as? UIPanGestureRecognizer)?.maximumNumberOfTouches ?? 0]
++        }
++    }
++    LampMotion.shared.log(["k":"gestures39","reference":recognizers(ref),"host":recognizers(host)])
+     ref.scene=nil
+ }
+ @MainActor private func check38(_ v:Host38,_ n:Int,_ name:String) {
+--- a/device.py
++++ b/device.py
+@@ -44,7 +44,7 @@
+ args=json.loads((ev/'args.json').read_text())
+ device('install.txt','install app',[str(app)],180)
+ try:
+-    for key in ['E1']:
++    for key in ['F1']:
+         unlocked()
+         legacy=key.startswith('A')
+         launches=ev/(key+'-launch.json')
+@@ -73,4 +73,4 @@
+ finally:
+     device('remove.txt','uninstall app',[bid],40)
+     original('after.txt')
+-assert all((ev/key/'motion.json').exists() for key in ('E1',))
++assert all((ev/key/'motion.json').exists() for key in ('F1',))

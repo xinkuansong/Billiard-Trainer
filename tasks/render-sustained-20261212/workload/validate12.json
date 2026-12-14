@@ -1,0 +1,3336 @@
+{
+  "notes": [
+    "Fractions are unitless gains vs within-job W. No absolute times compared across jobs. W is the research shader, not the production view.",
+    "Target is the 12-round median paired R-W gain. Accepted additionally requires both orders positive and dropping any matched order pair leaves both R/W and normalized R/L above the archived stress threshold. Not a significance test.",
+    "One physical-shot leave-out fold holds all windows, rotations and its sparse manipulation together. Three source shots, ten windows. Also exclude the artificial sparse window entirely. Some jobs contain one window from each of two shots so baseline noise may be shared.",
+    "One linear fit with intercept per feature on training segment means. Equal weighting per segment. EqualShotMAE averages absolute errors per held-out shot then averages the three shots. No calibration on held-out rows.",
+    "Separate classification cut at midpoint of largest rejected and smallest accepted training means. Overlap flags a nonseparable training set. Segment decisions see an entire 12-state window and are diagnostic only.",
+    "Splice applies the training cut to current-state values individually, including reverse playback. At a W decision use the same-tick W anchor interpolated at R. Sum paired deltas, divide by anchor sum within round, then take median. No rule search or actual switching. No estimate of selector overhead, sequence dependence or transition cost.",
+    "Planar cost11 omits occlusion, material gates and SIMD. The largest observed losses are sample extrema only. Three related, non-random shots cannot bound future risk. Even for three independent random shots and a frozen zero-error rule the exact one-sided 95% upper bound would be 1-.05^(1/3)."
+  ],
+  "illustrativeUpperIfIID": 0.6315968501359612,
+  "segments": {
+    "first-first": {
+      "physicalShot": "d_g_t-10_b-2_s1_production_repeat1",
+      "job": "c86c1904780a4ae3b7eeca96938e1235",
+      "rotated": false,
+      "sparseControl": false,
+      "low": true,
+      "gain": 0.2110422811010229,
+      "gainL": 0.20589922026704904,
+      "worstRound": 0.1974717359288206,
+      "P95ratio": 0.7669113383710748,
+      "stress": 0.05,
+      "minSide": 0.20550230211041348,
+      "minDeletedPair": 0.2054420303936929,
+      "accepted": true
+    },
+    "first-second": {
+      "physicalShot": "d_g_t-10_b-2_s1_production_repeat1",
+      "job": "c86c1904780a4ae3b7eeca96938e1235",
+      "rotated": false,
+      "sparseControl": false,
+      "low": false,
+      "gain": 0.19286058750937424,
+      "gainL": 0.19251679062263044,
+      "worstRound": 0.17594322773602755,
+      "P95ratio": 0.815540599310374,
+      "stress": 0.05,
+      "minSide": 0.1878821463679165,
+      "minDeletedPair": 0.19116135752517038,
+      "accepted": true
+    },
+    "second-first": {
+      "physicalShot": "d_g_t10_b2_s1_production_repeat1",
+      "job": "932f88ebbcab4e70bd79ddb8241e8e42",
+      "rotated": false,
+      "sparseControl": false,
+      "low": false,
+      "gain": 0.23964024364811004,
+      "gainL": 0.236929850662575,
+      "worstRound": 0.22973070719423405,
+      "P95ratio": 0.7142801296223179,
+      "stress": 0.05,
+      "minSide": 0.23647723912897112,
+      "minDeletedPair": 0.23647723912897112,
+      "accepted": true
+    },
+    "second-second": {
+      "physicalShot": "d_g_t10_b2_s1_production_repeat1",
+      "job": "932f88ebbcab4e70bd79ddb8241e8e42",
+      "rotated": false,
+      "sparseControl": true,
+      "low": true,
+      "gain": -0.013977517309459841,
+      "gainL": -0.0014760077985338516,
+      "worstRound": -0.04455455566843458,
+      "P95ratio": 0.9888159330447345,
+      "stress": 0.05,
+      "minSide": -0.02470141499710632,
+      "minDeletedPair": -0.01877326843695648,
+      "accepted": false
+    },
+    "continuous-first": {
+      "physicalShot": "d_g_t-10_b-2_s1_production_repeat1",
+      "job": "be7ce7fc67f94b948d1d426e197e3450",
+      "rotated": true,
+      "sparseControl": false,
+      "low": true,
+      "gain": 0.03722922258431377,
+      "gainL": 0.008127755234757117,
+      "worstRound": 0.0021080804001939457,
+      "P95ratio": 0.9166371462946528,
+      "stress": 0.05186175317277253,
+      "minSide": 0.006514251402878701,
+      "minDeletedPair": 0.002601807394217337,
+      "accepted": false
+    },
+    "continuous-second": {
+      "physicalShot": "d_g_t10_b2_s1_production_repeat1",
+      "job": "be7ce7fc67f94b948d1d426e197e3450",
+      "rotated": true,
+      "sparseControl": false,
+      "low": true,
+      "gain": -0.05420344750044559,
+      "gainL": -0.0037314549813393105,
+      "worstRound": -0.13881861231606352,
+      "P95ratio": 1.0258207376997301,
+      "stress": 0.08513183083076747,
+      "minSide": -0.05420344750044559,
+      "minDeletedPair": -0.07111829140257431,
+      "accepted": false
+    },
+    "edge-first": {
+      "physicalShot": "d_g_t-10_b-2_s1_production_repeat1",
+      "job": "aa218682a61e44d1bbf7ecb4af602ba3",
+      "rotated": true,
+      "sparseControl": false,
+      "low": true,
+      "gain": -0.018852987966241908,
+      "gainL": -0.010599054190287616,
+      "worstRound": -0.1538717709678339,
+      "P95ratio": 1.030595389119895,
+      "stress": 0.060201233702207646,
+      "minSide": -0.03887901444764019,
+      "minDeletedPair": -0.03670975297219303,
+      "accepted": false
+    },
+    "edge-second": {
+      "physicalShot": "d_g_t-10_b-2_s1_production_repeat1",
+      "job": "aa218682a61e44d1bbf7ecb4af602ba3",
+      "rotated": true,
+      "sparseControl": false,
+      "low": true,
+      "gain": 0.06316546882129298,
+      "gainL": 0.07455924065003533,
+      "worstRound": -0.04203004117219322,
+      "P95ratio": 0.9297864985242544,
+      "stress": 0.05,
+      "minSide": 0.0592179238888117,
+      "minDeletedPair": 0.0592179238888117,
+      "accepted": true
+    },
+    "straight-time-first": {
+      "physicalShot": "d_g_t0_b2_s1_production_repeat1",
+      "job": "02dcb03c9ef741c9add6a9d121bd8b5d",
+      "rotated": false,
+      "sparseControl": false,
+      "low": true,
+      "gain": 0.21534284086347594,
+      "gainL": 0.20035151385920574,
+      "worstRound": 0.14906875818386123,
+      "P95ratio": 0.8263113845748827,
+      "stress": 0.05,
+      "minSide": 0.19410305102632192,
+      "minDeletedPair": 0.19410305102632192,
+      "accepted": true
+    },
+    "straight-time-second": {
+      "physicalShot": "d_g_t0_b2_s1_production_repeat1",
+      "job": "02dcb03c9ef741c9add6a9d121bd8b5d",
+      "rotated": false,
+      "sparseControl": false,
+      "low": true,
+      "gain": 0.16503124218787474,
+      "gainL": 0.16716043562210375,
+      "worstRound": 0.11383388112297876,
+      "P95ratio": 0.8677663985082618,
+      "stress": 0.05,
+      "minSide": 0.16144924335917388,
+      "minDeletedPair": 0.16241881249550894,
+      "accepted": true
+    }
+  },
+  "grouped": {
+    "0.003": {
+      "slotReduction": {
+        "segmentErrors": [
+          "edge-first"
+        ],
+        "shotsWithError": 1,
+        "regressionMAE": 0.04582134604803083,
+        "equalShotMAE": 0.05099606286619121,
+        "worstRegression": {
+          "key": "straight-time-second",
+          "loss": 0.1118808737715537
+        },
+        "maxSegmentLossVsW": {
+          "key": "edge-first",
+          "loss": 0.018852987966241908
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.016095969234850186
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "continuous-first",
+          "loss": 0.03722922258431377
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.11232783656048319
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.006043815540302997,
+            "posMin": 0.04281201026064885,
+            "cut": 0.024427912900475923,
+            "overlap": false,
+            "slope": 1.6112081593427414,
+            "intercept": -0.00187514378322579
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 0.030679088668930526,
+            "posMin": 0.03611812849854975,
+            "cut": 0.033398608583740136,
+            "overlap": false,
+            "slope": 1.7858946524038002,
+            "intercept": -0.023307371766828358
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 0.030679088668930526,
+            "posMin": 0.03611812849854975,
+            "cut": 0.033398608583740136,
+            "overlap": false,
+            "slope": 1.835605503563371,
+            "intercept": 0.003483125731775398
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 0.11368007122041857,
+            "predicted": 0.18128711452177657,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2110422811010229,
+            "spliceWorstRound": 0.19747173592882059
+          },
+          "first-second": {
+            "value": 0.09654251175478228,
+            "predicted": 0.15367493887952194,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.014138792841791675,
+            "predicted": 0.020905394606725705,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "edge-first": {
+            "value": 0.030679088668930526,
+            "predicted": 0.047555254201354515,
+            "segmentR": true,
+            "stateMask": "WRRRRRRRRRRR",
+            "statesR": 11,
+            "spliceGain": -0.016095969234850186,
+            "spliceWorstRound": -0.11232783656048319
+          },
+          "edge-second": {
+            "value": 0.03611812849854975,
+            "predicted": 0.05631867955382716,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.063165468821293,
+            "spliceWorstRound": -0.04203004117219333
+          },
+          "straight-time-first": {
+            "value": 0.12442678843040189,
+            "predicted": 0.1989057643068054,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.215342840863476,
+            "spliceWorstRound": 0.14906875818386123
+          },
+          "straight-time-second": {
+            "value": 0.04281201026064885,
+            "predicted": 0.05315036841632104,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRWW",
+            "statesR": 10,
+            "spliceGain": 0.14711719215942398,
+            "spliceWorstRound": 0.08503109434962633
+          },
+          "second-first": {
+            "value": 0.17137481339364238,
+            "predicted": 0.31805967636929106,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2396402436481101,
+            "spliceWorstRound": 0.22973070719423408
+          },
+          "second-second": {
+            "value": 0.006043815540302997,
+            "predicted": 0.014577186800077406,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.0036582617857487086,
+            "predicted": 0.010198251199171292,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "skipped": {
+        "segmentErrors": [
+          "edge-first"
+        ],
+        "shotsWithError": 1,
+        "regressionMAE": 0.08397262538449975,
+        "equalShotMAE": 0.07776922226480353,
+        "worstRegression": {
+          "key": "first-second",
+          "loss": 0.18917147060685724
+        },
+        "maxSegmentLossVsW": {
+          "key": "edge-first",
+          "loss": 0.018852987966241908
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.01885298796624197
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "second-first",
+          "loss": 0.06472448572721787
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.15387177096783392
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.005564349103519734,
+            "posMin": 0.027687334797768446,
+            "cut": 0.01662584195064409,
+            "overlap": false,
+            "slope": 9.18174970045388,
+            "intercept": -0.07784823654083278
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 0.025520040243123317,
+            "posMin": 0.024596731983182924,
+            "cut": 0.02505838611315312,
+            "overlap": true,
+            "slope": 5.7694813884757,
+            "intercept": -0.0537106399557826
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 0.025520040243123317,
+            "posMin": 0.024596731983182924,
+            "cut": 0.02505838611315312,
+            "overlap": true,
+            "slope": 5.008707066928182,
+            "intercept": -0.022411122083422587
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 0.03639971688379534,
+            "predicted": 0.2563648530535611,
+            "segmentR": true,
+            "stateMask": "WWRRRRRRRRRR",
+            "statesR": 10,
+            "spliceGain": 0.17702992516130872,
+            "spliceWorstRound": 0.16362829580963706
+          },
+          "first-second": {
+            "value": 0.05008634624774525,
+            "predicted": 0.3820320581162315,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.008408969069195233,
+            "predicted": -0.000639187308623515,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "edge-first": {
+            "value": 0.025520040243123317,
+            "predicted": 0.1564703853170357,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": -0.01885298796624197,
+            "spliceWorstRound": -0.15387177096783392
+          },
+          "edge-second": {
+            "value": 0.024596731983182924,
+            "predicted": 0.1479927999779014,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.063165468821293,
+            "spliceWorstRound": -0.04203004117219333
+          },
+          "straight-time-first": {
+            "value": 0.03148459442529614,
+            "predicted": 0.1279391416046693,
+            "segmentR": true,
+            "stateMask": "WWWWRRRRRRRR",
+            "statesR": 8,
+            "spliceGain": 0.15228420313799415,
+            "spliceWorstRound": 0.10033586333128541
+          },
+          "straight-time-second": {
+            "value": 0.027687334797768446,
+            "predicted": 0.10603092285643806,
+            "segmentR": true,
+            "stateMask": "RRRRRRRWWWWW",
+            "statesR": 7,
+            "spliceGain": 0.11251146477349273,
+            "spliceWorstRound": 0.041979946010956365
+          },
+          "second-first": {
+            "value": 0.03409949155868931,
+            "predicted": 0.1483832422652425,
+            "segmentR": true,
+            "stateMask": "WWWRRRRRRRRR",
+            "statesR": 9,
+            "spliceGain": 0.17491575792089217,
+            "spliceWorstRound": 0.16650364969365664
+          },
+          "second-second": {
+            "value": 0.005564349103519734,
+            "predicted": 0.0054590725942322005,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.0036582617857487086,
+            "predicted": -0.004087960424469718,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "multi": {
+        "segmentErrors": [],
+        "shotsWithError": 0,
+        "regressionMAE": 0.030755492950791396,
+        "equalShotMAE": 0.036337210371040686,
+        "worstRegression": {
+          "key": "straight-time-second",
+          "loss": 0.10172487079129958
+        },
+        "maxSegmentLossVsW": {
+          "key": "second-second",
+          "loss": 0.0
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.0043038443066013895
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "edge-second",
+          "loss": 0.04054080972970189
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.03654744997500921
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.00048431591320280843,
+            "posMin": 0.014298590636055188,
+            "cut": 0.007391453274628998,
+            "overlap": false,
+            "slope": 5.610255331975672,
+            "intercept": -0.004514868894891096
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 0.0055508966808099185,
+            "posMin": 0.01083873032605464,
+            "cut": 0.008194813503432279,
+            "overlap": false,
+            "slope": 6.057421955589297,
+            "intercept": -0.023306225456249073
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 0.0055508966808099185,
+            "posMin": 0.01083873032605464,
+            "cut": 0.008194813503432279,
+            "overlap": false,
+            "slope": 5.651406218576874,
+            "intercept": 0.006239127794608526
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 0.03754274950351614,
+            "predicted": 0.20610954168423737,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2110422811010229,
+            "spliceWorstRound": 0.19747173592882059
+          },
+          "first-second": {
+            "value": 0.03206724186110218,
+            "predicted": 0.1753905457381109,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.0055508966808099185,
+            "predicted": 0.02662707880586881,
+            "segmentR": false,
+            "stateMask": "RRRRWWWWWWWW",
+            "statesR": 4,
+            "spliceGain": 0.027023882216187244,
+            "spliceWorstRound": -0.030748419377227394
+          },
+          "edge-first": {
+            "value": 0.005159048425807213,
+            "predicted": 0.024428710043914517,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWRRR",
+            "statesR": 3,
+            "spliceGain": -0.0043038443066013895,
+            "spliceWorstRound": -0.03654744997500921
+          },
+          "edge-second": {
+            "value": 0.01083873032605464,
+            "predicted": 0.05629317570870336,
+            "segmentR": true,
+            "stateMask": "WWWWWWWRRRRR",
+            "statesR": 5,
+            "spliceGain": 0.022624659091591087,
+            "spliceWorstRound": -0.018469169536302822
+          },
+          "straight-time-first": {
+            "value": 0.040018882263773016,
+            "predicted": 0.2191050306064727,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.215342840863476,
+            "spliceWorstRound": 0.14906875818386123
+          },
+          "straight-time-second": {
+            "value": 0.014298590636055188,
+            "predicted": 0.06330637139657516,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.1650312421878748,
+            "spliceWorstRound": 0.11383388112297872
+          },
+          "second-first": {
+            "value": 0.04758351673450295,
+            "predicted": 0.2751529101697352,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2396402436481101,
+            "spliceWorstRound": 0.22973070719423408
+          },
+          "second-second": {
+            "value": 0.00048431591320280843,
+            "predicted": 0.008976193758238615,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.0,
+            "predicted": 0.006239127794608526,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "allSlots": {
+        "segmentErrors": [
+          "edge-first"
+        ],
+        "shotsWithError": 1,
+        "regressionMAE": 0.04146298714073147,
+        "equalShotMAE": 0.04679728265193046,
+        "worstRegression": {
+          "key": "straight-time-second",
+          "loss": 0.10771098346917272
+        },
+        "maxSegmentLossVsW": {
+          "key": "edge-first",
+          "loss": 0.018852987966241908
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.01885298796624197
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "continuous-first",
+          "loss": 0.03722922258431377
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.15387177096783392
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.009645613282392154,
+            "posMin": 0.06147812880586431,
+            "cut": 0.03556187104412823,
+            "overlap": false,
+            "slope": 1.345430992540331,
+            "intercept": -0.009480246695871962
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 0.0486144360180375,
+            "posMin": 0.05276993428586968,
+            "cut": 0.05069218515195359,
+            "overlap": false,
+            "slope": 1.454031891890816,
+            "intercept": -0.03207090121879615
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 0.0486144360180375,
+            "posMin": 0.05276993428586968,
+            "cut": 0.05069218515195359,
+            "overlap": false,
+            "slope": 1.4806119358101235,
+            "intercept": -0.0071762975202146135
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 0.14579314430026455,
+            "predicted": 0.18667436814560864,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2110422811010229,
+            "spliceWorstRound": 0.19747173592882059
+          },
+          "first-second": {
+            "value": 0.13372880095906803,
+            "predicted": 0.1704426267097153,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.019867207153597948,
+            "predicted": 0.01724970954379769,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "edge-first": {
+            "value": 0.0486144360180375,
+            "predicted": 0.05592712220766464,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": -0.01885298796624197,
+            "spliceWorstRound": -0.15387177096783392
+          },
+          "edge-second": {
+            "value": 0.05276993428586968,
+            "predicted": 0.061518058366653715,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.063165468821293,
+            "spliceWorstRound": -0.04203004117219333
+          },
+          "straight-time-first": {
+            "value": 0.1564470875506074,
+            "predicted": 0.19540815347322166,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.215342840863476,
+            "spliceWorstRound": 0.14906875818386123
+          },
+          "straight-time-second": {
+            "value": 0.06147812880586431,
+            "predicted": 0.057320258718702014,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRWWWW",
+            "statesR": 8,
+            "spliceGain": 0.12935248658730839,
+            "spliceWorstRound": 0.06187752879686145
+          },
+          "second-first": {
+            "value": 0.21105781558076953,
+            "predicted": 0.3053184233746846,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2396402436481101,
+            "spliceWorstRound": 0.22973070719423408
+          },
+          "second-second": {
+            "value": 0.009645613282392154,
+            "predicted": 0.007105112633903873,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.006756215610344868,
+            "predicted": 0.002827035953368677,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "skipSlots": {
+        "segmentErrors": [
+          "edge-first"
+        ],
+        "shotsWithError": 1,
+        "regressionMAE": 0.036495701623860476,
+        "equalShotMAE": 0.03859189292140595,
+        "worstRegression": {
+          "key": "edge-first",
+          "loss": 0.09287173348887426
+        },
+        "maxSegmentLossVsW": {
+          "key": "edge-first",
+          "loss": 0.018852987966241908
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.01885298796624197
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "continuous-first",
+          "loss": 0.03722922258431377
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.15387177096783392
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.0057825988363101495,
+            "posMin": 0.03700622988142838,
+            "cut": 0.021394414358869268,
+            "overlap": false,
+            "slope": 3.718566962784529,
+            "intercept": -0.033875499148625664
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 0.029015006520271155,
+            "posMin": 0.031077285268711095,
+            "cut": 0.030046145894491123,
+            "overlap": false,
+            "slope": 3.4733687442425962,
+            "intercept": -0.05005504439362396
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 0.029015006520271155,
+            "posMin": 0.031077285268711095,
+            "cut": 0.030046145894491123,
+            "overlap": false,
+            "slope": 3.3813358338882384,
+            "intercept": -0.02943918243450922
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 0.06883078208499448,
+            "predicted": 0.222076373135256,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2110422811010229,
+            "spliceWorstRound": 0.19747173592882059
+          },
+          "first-second": {
+            "value": 0.07326731248610348,
+            "predicted": 0.23857390851420915,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.01154402129642295,
+            "predicted": 0.00905171706193375,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "edge-first": {
+            "value": 0.029015006520271155,
+            "predicted": 0.07401874552263235,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": -0.01885298796624197,
+            "spliceWorstRound": -0.15387177096783392
+          },
+          "edge-second": {
+            "value": 0.031077285268711095,
+            "predicted": 0.08168746714463374,
+            "segmentR": true,
+            "stateMask": "WRRRRRRRRRRR",
+            "statesR": 11,
+            "spliceGain": 0.06731505465539969,
+            "spliceWorstRound": -0.007169174402739665
+          },
+          "straight-time-first": {
+            "value": 0.0662621639584507,
+            "predicted": 0.18009788482553699,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.215342840863476,
+            "spliceWorstRound": 0.14906875818386123
+          },
+          "straight-time-second": {
+            "value": 0.03700622988142838,
+            "predicted": 0.0784812378187858,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRWW",
+            "statesR": 10,
+            "spliceGain": 0.14711719215942398,
+            "spliceWorstRound": 0.08503109434962633
+          },
+          "second-first": {
+            "value": 0.08123934585925355,
+            "predicted": 0.2452583288410249,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2396402436481101,
+            "spliceWorstRound": 0.22973070719423408
+          },
+          "second-second": {
+            "value": 0.0057825988363101495,
+            "predicted": -0.009886273776293284,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.0036582617857487086,
+            "predicted": -0.017069370768613135,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "area": {
+        "segmentErrors": [
+          "edge-first"
+        ],
+        "shotsWithError": 1,
+        "regressionMAE": 0.06957778215766651,
+        "equalShotMAE": 0.06591234997729432,
+        "worstRegression": {
+          "key": "edge-first",
+          "loss": 0.15370809390705736
+        },
+        "maxSegmentLossVsW": {
+          "key": "edge-first",
+          "loss": 0.018852987966241908
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.01885298796624197
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "straight-time-second",
+          "loss": 0.0811194550163668
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.15387177096783392
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.009161297369189346,
+            "posMin": 0.04612654406347499,
+            "cut": 0.027643920716332166,
+            "overlap": false,
+            "slope": 4.678248349604524,
+            "intercept": -0.06843998934396077
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 0.043455387592230284,
+            "posMin": 0.04121397087325804,
+            "cut": 0.04233467923274416,
+            "overlap": true,
+            "slope": 3.326677027519468,
+            "intercept": -0.05768063570334758
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 0.043455387592230284,
+            "posMin": 0.04121397087325804,
+            "cut": 0.04233467923274416,
+            "overlap": true,
+            "slope": 2.9603557264036935,
+            "intercept": -0.028176236170688426
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 0.06618260357486226,
+            "predicted": 0.24117866660266907,
+            "segmentR": true,
+            "stateMask": "WRRRRRRRRRRR",
+            "statesR": 11,
+            "spliceGain": 0.19587693037248674,
+            "spliceWorstRound": 0.1834834392417336
+          },
+          "first-second": {
+            "value": 0.08713340411844417,
+            "predicted": 0.3391917146685747,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.0140985540294219,
+            "predicted": -0.0024834522240075596,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "edge-first": {
+            "value": 0.043455387592230284,
+            "predicted": 0.13485510594081546,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": -0.01885298796624197,
+            "spliceWorstRound": -0.15387177096783392
+          },
+          "edge-second": {
+            "value": 0.04121397087325804,
+            "predicted": 0.12436920187450758,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.063165468821293,
+            "spliceWorstRound": -0.04203004117219333
+          },
+          "straight-time-first": {
+            "value": 0.060885673693646246,
+            "predicted": 0.1448663362783518,
+            "segmentR": true,
+            "stateMask": "WWWRRRRRRRRR",
+            "statesR": 9,
+            "spliceGain": 0.1710215438622013,
+            "spliceWorstRound": 0.12434347757740687
+          },
+          "straight-time-second": {
+            "value": 0.04612654406347499,
+            "predicted": 0.09576747879147915,
+            "segmentR": true,
+            "stateMask": "RRRRRRWWWWWW",
+            "statesR": 6,
+            "spliceGain": 0.08391178717150793,
+            "spliceWorstRound": 0.04642882951982907
+          },
+          "second-first": {
+            "value": 0.06817455484171404,
+            "predicted": 0.1736446976500024,
+            "segmentR": true,
+            "stateMask": "WRRRRRRRRRRR",
+            "statesR": 11,
+            "spliceGain": 0.2160994090931177,
+            "spliceWorstRound": 0.21064546329753026
+          },
+          "second-second": {
+            "value": 0.009161297369189346,
+            "predicted": -0.0010555370425216516,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.0067562156103448704,
+            "predicted": -0.008175434599785963,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "F": {
+        "segmentErrors": [
+          "edge-first"
+        ],
+        "shotsWithError": 1,
+        "regressionMAE": 0.045549254900556634,
+        "equalShotMAE": 0.046486983824747315,
+        "worstRegression": {
+          "key": "edge-first",
+          "loss": 0.12903660336156766
+        },
+        "maxSegmentLossVsW": {
+          "key": "edge-first",
+          "loss": 0.018852987966241908
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.01885298796624197
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "straight-time-second",
+          "loss": 0.09762716041859923
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.15387177096783392
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.5856338413396176,
+            "posMin": 2.716775392071261,
+            "cut": 1.6512046167054393,
+            "overlap": false,
+            "slope": 0.05887171498590064,
+            "intercept": -0.050439922568070415
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 2.7283651920428067,
+            "posMin": 2.211528561863958,
+            "cut": 2.469946876953382,
+            "overlap": true,
+            "slope": 0.05172363910291315,
+            "intercept": -0.058117513798415454
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 2.7283651920428067,
+            "posMin": 2.211528561863958,
+            "cut": 2.469946876953382,
+            "overlap": true,
+            "slope": 0.048775205481057404,
+            "intercept": -0.03046368234875404
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 4.19127052073667,
+            "predicted": 0.19630736095754617,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2110422811010229,
+            "spliceWorstRound": 0.19747173592882059
+          },
+          "first-second": {
+            "value": 5.124192094116949,
+            "predicted": 0.2512300539297879,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.8221615669196055,
+            "predicted": -0.0020378611280179246,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "edge-first": {
+            "value": 2.7283651920428067,
+            "predicted": 0.11018361539532576,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": -0.01885298796624197,
+            "spliceWorstRound": -0.15387177096783392
+          },
+          "edge-second": {
+            "value": 2.211528561863958,
+            "predicted": 0.07975655660916323,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.063165468821293,
+            "spliceWorstRound": -0.04203004117219333
+          },
+          "straight-time-first": {
+            "value": 4.328923189736557,
+            "predicted": 0.16579014697174985,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.215342840863476,
+            "spliceWorstRound": 0.14906875818386123
+          },
+          "straight-time-second": {
+            "value": 2.716775392071261,
+            "predicted": 0.08240399610475382,
+            "segmentR": true,
+            "stateMask": "RRRRWWWWWWWW",
+            "statesR": 4,
+            "spliceGain": 0.06740408176927551,
+            "spliceWorstRound": 0.01743082060985955
+          },
+          "second-first": {
+            "value": 5.479524431339332,
+            "predicted": 0.2368012477282961,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2396402436481101,
+            "spliceWorstRound": 0.22973070719423408
+          },
+          "second-second": {
+            "value": 0.5465162137594616,
+            "predicted": -0.003807241723906809,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.5856338413396176,
+            "predicted": -0.0018992714007532198,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "T": {
+        "segmentErrors": [
+          "edge-first"
+        ],
+        "shotsWithError": 1,
+        "regressionMAE": 0.05455597939263621,
+        "equalShotMAE": 0.05914210827231292,
+        "worstRegression": {
+          "key": "straight-time-second",
+          "loss": 0.11821090936195494
+        },
+        "maxSegmentLossVsW": {
+          "key": "edge-first",
+          "loss": 0.018852987966241908
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.027342750750866784
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "straight-time-second",
+          "loss": 0.09762716041859923
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.1476178933242785
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.5856338413396176,
+            "posMin": 3.5579213878217004,
+            "cut": 2.0717776145806592,
+            "overlap": false,
+            "slope": 0.015676438962501333,
+            "intercept": 0.003539917139179508
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 3.0033391595071186,
+            "posMin": 2.983809503402932,
+            "cut": 2.9935743314550254,
+            "overlap": true,
+            "slope": 0.017838991618825913,
+            "intercept": -0.016649396991872966
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 3.0033391595071186,
+            "posMin": 2.983809503402932,
+            "cut": 2.9935743314550254,
+            "overlap": true,
+            "slope": 0.01873022303776919,
+            "intercept": 0.01247944418711905
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 10.125913613508704,
+            "predicted": 0.16227818384091003,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2110422811010229,
+            "spliceWorstRound": 0.19747173592882059
+          },
+          "first-second": {
+            "value": 8.560994120916044,
+            "predicted": 0.13774581893405263,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 1.2159506085432594,
+            "predicted": 0.022601692635424265,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "edge-first": {
+            "value": 3.0033391595071186,
+            "predicted": 0.0506215801568829,
+            "segmentR": true,
+            "stateMask": "RRRRRRRWRRRR",
+            "statesR": 11,
+            "spliceGain": -0.027342750750866784,
+            "spliceWorstRound": -0.1476178933242785
+          },
+          "edge-second": {
+            "value": 2.983809503402932,
+            "predicted": 0.05031542469500699,
+            "segmentR": true,
+            "stateMask": "RRWWWWWWRRRR",
+            "statesR": 6,
+            "spliceGain": 0.018537601789859096,
+            "spliceWorstRound": -0.017175497637216496
+          },
+          "straight-time-first": {
+            "value": 12.113912286014658,
+            "predicted": 0.19945058274953478,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.215342840863476,
+            "spliceWorstRound": 0.14906875818386123
+          },
+          "straight-time-second": {
+            "value": 3.5579213878217004,
+            "predicted": 0.0468203328259198,
+            "segmentR": true,
+            "stateMask": "RRRRWWWWWWWW",
+            "statesR": 4,
+            "spliceGain": 0.06740408176927551,
+            "spliceWorstRound": 0.01743082060985955
+          },
+          "second-first": {
+            "value": 17.23267585086045,
+            "predicted": 0.33525130641131423,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2396402436481101,
+            "spliceWorstRound": 0.22973070719423408
+          },
+          "second-second": {
+            "value": 0.5822488061480063,
+            "predicted": 0.023385094189746047,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.5856338413396176,
+            "predicted": 0.023448496653875623,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "T-F": {
+        "segmentErrors": [],
+        "shotsWithError": 0,
+        "regressionMAE": 0.06637649480661506,
+        "equalShotMAE": 0.07144503941281673,
+        "worstRegression": {
+          "key": "straight-time-second",
+          "loss": 0.1305714864402687
+        },
+        "maxSegmentLossVsW": {
+          "key": "second-second",
+          "loss": 0.0
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.0043038443066013895
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "straight-time-second",
+          "loss": 0.07355211768883735
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.03654744997500921
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.03573259238854492,
+            "posMin": 0.8411459957504398,
+            "cut": 0.43843929406949234,
+            "overlap": false,
+            "slope": 0.020484176975608403,
+            "intercept": 0.026729699520811688
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 0.3937890416236541,
+            "posMin": 0.7722809415389742,
+            "cut": 0.5830349915813141,
+            "overlap": false,
+            "slope": 0.02401845251611071,
+            "intercept": 0.014256730589557447
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 0.3937890416236541,
+            "posMin": 0.7722809415389742,
+            "cut": 0.5830349915813141,
+            "overlap": false,
+            "slope": 0.025084445261229972,
+            "intercept": 0.05403022162144527
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 5.934643092772034,
+            "predicted": 0.14829597892022603,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2110422811010229,
+            "spliceWorstRound": 0.19747173592882059
+          },
+          "first-second": {
+            "value": 3.436802026799095,
+            "predicted": 0.09712976046789401,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.3937890416236541,
+            "predicted": 0.034796143940485844,
+            "segmentR": false,
+            "stateMask": "RRRRRWWWWWWW",
+            "statesR": 5,
+            "spliceGain": 0.0295295036188368,
+            "spliceWorstRound": -0.02317638427504654
+          },
+          "edge-first": {
+            "value": 0.27497396746431213,
+            "predicted": 0.032362314934035845,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWRRR",
+            "statesR": 3,
+            "spliceGain": -0.0043038443066013895,
+            "spliceWorstRound": -0.03654744997500921
+          },
+          "edge-second": {
+            "value": 0.7722809415389742,
+            "predicted": 0.04254923900218552,
+            "segmentR": true,
+            "stateMask": "RWWWWWWWRRRR",
+            "statesR": 5,
+            "spliceGain": 0.017753488359751407,
+            "spliceWorstRound": -0.028280206198539784
+          },
+          "straight-time-first": {
+            "value": 7.7849890962781,
+            "predicted": 0.20124012153695262,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.215342840863476,
+            "spliceWorstRound": 0.14906875818386123
+          },
+          "straight-time-second": {
+            "value": 0.8411459957504398,
+            "predicted": 0.03445975574760604,
+            "segmentR": true,
+            "stateMask": "RRRRRRWWWWWR",
+            "statesR": 7,
+            "spliceGain": 0.09147912449903739,
+            "spliceWorstRound": 0.06573344176200946
+          },
+          "second-first": {
+            "value": 11.753151419521117,
+            "predicted": 0.3488515050513701,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2396402436481101,
+            "spliceWorstRound": 0.22973070719423408
+          },
+          "second-second": {
+            "value": 0.03573259238854492,
+            "predicted": 0.054926553879257566,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": -1.850371707708594e-17,
+            "predicted": 0.05403022162144527,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      }
+    },
+    "0.006": {
+      "slotReduction": {
+        "segmentErrors": [
+          "edge-first"
+        ],
+        "shotsWithError": 1,
+        "regressionMAE": 0.045708974275188205,
+        "equalShotMAE": 0.050873565103792436,
+        "worstRegression": {
+          "key": "straight-time-second",
+          "loss": 0.11184778955907693
+        },
+        "maxSegmentLossVsW": {
+          "key": "edge-first",
+          "loss": 0.018852987966241908
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.016095969234850186
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "continuous-first",
+          "loss": 0.03722922258431377
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.11232783656048319
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.005988027182708282,
+            "posMin": 0.042937500031957086,
+            "cut": 0.024462763607332683,
+            "overlap": false,
+            "slope": 1.6098256079244884,
+            "intercept": -0.0019046073845578116
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 0.030996705664797314,
+            "posMin": 0.036205286496612504,
+            "cut": 0.03360099608070491,
+            "overlap": false,
+            "slope": 1.7837255505794694,
+            "intercept": -0.023405263256210822
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 0.030996705664797314,
+            "posMin": 0.036205286496612504,
+            "cut": 0.03360099608070491,
+            "overlap": false,
+            "slope": 1.8315441417690825,
+            "intercept": 0.003401506866998825
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 0.11386282992510731,
+            "predicted": 0.18139469201963068,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2110422811010229,
+            "spliceWorstRound": 0.19747173592882059
+          },
+          "first-second": {
+            "value": 0.09694106868748094,
+            "predicted": 0.1541536074481158,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.01412823590796454,
+            "predicted": 0.02083938857488179,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "edge-first": {
+            "value": 0.030996705664797314,
+            "predicted": 0.04799468315593096,
+            "segmentR": true,
+            "stateMask": "WRRRRRRRRRRR",
+            "statesR": 11,
+            "spliceGain": -0.016095969234850186,
+            "spliceWorstRound": -0.11232783656048319
+          },
+          "edge-second": {
+            "value": 0.036205286496612504,
+            "predicted": 0.056379589959931684,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.063165468821293,
+            "spliceWorstRound": -0.04203004117219333
+          },
+          "straight-time-first": {
+            "value": 0.12465417941315982,
+            "predicted": 0.19894358154955963,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.215342840863476,
+            "spliceWorstRound": 0.14906875818386123
+          },
+          "straight-time-second": {
+            "value": 0.042937500031957086,
+            "predicted": 0.05318345262879781,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRWW",
+            "statesR": 10,
+            "spliceGain": 0.14711719215942398,
+            "spliceWorstRound": 0.08503109434962633
+          },
+          "second-first": {
+            "value": 0.17150665090945819,
+            "predicted": 0.31752350861465206,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2396402436481101,
+            "spliceWorstRound": 0.22973070719423408
+          },
+          "second-second": {
+            "value": 0.005988027182708282,
+            "predicted": 0.014368842974242202,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.0036199843478407507,
+            "predicted": 0.010031667992582325,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "skipped": {
+        "segmentErrors": [
+          "edge-first"
+        ],
+        "shotsWithError": 1,
+        "regressionMAE": 0.08439145390977779,
+        "equalShotMAE": 0.07814230991402156,
+        "worstRegression": {
+          "key": "first-second",
+          "loss": 0.18954106033250456
+        },
+        "maxSegmentLossVsW": {
+          "key": "edge-first",
+          "loss": 0.018852987966241908
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.01885298796624197
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "second-first",
+          "loss": 0.06472448572721787
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.15387177096783392
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.005507186156347941,
+            "posMin": 0.02776210510733909,
+            "cut": 0.016634645631843515,
+            "overlap": false,
+            "slope": 9.124143247893322,
+            "intercept": -0.07714785427688793
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 0.02579023614156066,
+            "posMin": 0.02467811869526798,
+            "cut": 0.02523417741841432,
+            "overlap": true,
+            "slope": 5.71670707326468,
+            "intercept": -0.05308254276473766
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 0.02579023614156066,
+            "posMin": 0.02467811869526798,
+            "cut": 0.02523417741841432,
+            "overlap": true,
+            "slope": 4.955490864158372,
+            "intercept": -0.02162895405903751
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 0.03662415827414997,
+            "predicted": 0.2570162121499739,
+            "segmentR": true,
+            "stateMask": "WWRRRRRRRRRR",
+            "statesR": 10,
+            "spliceGain": 0.17702992516130872,
+            "spliceWorstRound": 0.16362829580963706
+          },
+          "first-second": {
+            "value": 0.05036631819923173,
+            "predicted": 0.3824016478418788,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.00839506376831634,
+            "predicted": -0.0005500898795705311,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "edge-first": {
+            "value": 0.02579023614156066,
+            "predicted": 0.1581659546757071,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": -0.01885298796624197,
+            "spliceWorstRound": -0.15387177096783392
+          },
+          "edge-second": {
+            "value": 0.02467811869526798,
+            "predicted": 0.1480188357872514,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.063165468821293,
+            "spliceWorstRound": -0.04203004117219333
+          },
+          "straight-time-first": {
+            "value": 0.03165555845459955,
+            "predicted": 0.12788301216081516,
+            "segmentR": true,
+            "stateMask": "WWWWRRRRRRRR",
+            "statesR": 8,
+            "spliceGain": 0.15228420313799415,
+            "spliceWorstRound": 0.10033586333128541
+          },
+          "straight-time-second": {
+            "value": 0.02776210510733909,
+            "predicted": 0.10562527987110522,
+            "segmentR": true,
+            "stateMask": "RRRRRRRWWWWW",
+            "statesR": 7,
+            "spliceGain": 0.11251146477349273,
+            "spliceWorstRound": 0.041979946010956365
+          },
+          "second-first": {
+            "value": 0.03421249972414079,
+            "predicted": 0.147910775763963,
+            "segmentR": true,
+            "stateMask": "WWWRRRRRRRRR",
+            "statesR": 9,
+            "spliceGain": 0.17491575792089217,
+            "spliceWorstRound": 0.16650364969365664
+          },
+          "second-second": {
+            "value": 0.005507186156347941,
+            "predicted": 0.005661856625964173,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.003619984347840751,
+            "predicted": -0.003690154694916365,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "multi": {
+        "segmentErrors": [],
+        "shotsWithError": 0,
+        "regressionMAE": 0.03074511076510328,
+        "equalShotMAE": 0.036297079293477114,
+        "worstRegression": {
+          "key": "straight-time-second",
+          "loss": 0.10147339061201126
+        },
+        "maxSegmentLossVsW": {
+          "key": "second-second",
+          "loss": 0.0
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.0043038443066013895
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "edge-second",
+          "loss": 0.04054080972970189
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.03654744997500921
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.0004858307476927652,
+            "posMin": 0.014356070483183108,
+            "cut": 0.007420950615437937,
+            "overlap": false,
+            "slope": 5.608997443307684,
+            "intercept": -0.004631850552726362
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 0.005552174916392364,
+            "posMin": 0.0108423249726709,
+            "cut": 0.008197249944531632,
+            "overlap": false,
+            "slope": 6.0549015641629005,
+            "intercept": -0.023366742047994767
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 0.005552174916392364,
+            "posMin": 0.0108423249726709,
+            "cut": 0.008197249944531632,
+            "overlap": false,
+            "slope": 5.652872869642978,
+            "intercept": 0.006048972924604165
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 0.03751627559895509,
+            "predicted": 0.2057968433642392,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2110422811010229,
+            "spliceWorstRound": 0.19747173592882059
+          },
+          "first-second": {
+            "value": 0.032145619668909595,
+            "predicted": 0.17567284798372876,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.005552174916392364,
+            "predicted": 0.026510284358115463,
+            "segmentR": false,
+            "stateMask": "RRRRWWWWWWWW",
+            "statesR": 4,
+            "spliceGain": 0.027023882216187244,
+            "spliceWorstRound": -0.030748419377227394
+          },
+          "edge-first": {
+            "value": 0.005206469523236653,
+            "predicted": 0.024571223691767403,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWRRR",
+            "statesR": 3,
+            "spliceGain": -0.0043038443066013895,
+            "spliceWorstRound": -0.03654744997500921
+          },
+          "edge-second": {
+            "value": 0.0108423249726709,
+            "predicted": 0.05618272249849578,
+            "segmentR": true,
+            "stateMask": "WWWWWWWRRRRR",
+            "statesR": 5,
+            "spliceGain": 0.022624659091591087,
+            "spliceWorstRound": -0.018469169536302822
+          },
+          "straight-time-first": {
+            "value": 0.04005493078384325,
+            "predicted": 0.21916192100753443,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.215342840863476,
+            "spliceWorstRound": 0.14906875818386123
+          },
+          "straight-time-second": {
+            "value": 0.014356070483183108,
+            "predicted": 0.06355785157586348,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.1650312421878748,
+            "spliceWorstRound": 0.11383388112297872
+          },
+          "second-first": {
+            "value": 0.047615715096393126,
+            "predicted": 0.2752145569616545,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2396402436481101,
+            "spliceWorstRound": 0.22973070719423408
+          },
+          "second-second": {
+            "value": 0.0004858307476927652,
+            "predicted": 0.00879531237747496,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.0,
+            "predicted": 0.006048972924604165,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "allSlots": {
+        "segmentErrors": [
+          "edge-first"
+        ],
+        "shotsWithError": 1,
+        "regressionMAE": 0.04137648592853549,
+        "equalShotMAE": 0.04670381839763891,
+        "worstRegression": {
+          "key": "straight-time-second",
+          "loss": 0.10766060501308954
+        },
+        "maxSegmentLossVsW": {
+          "key": "edge-first",
+          "loss": 0.018852987966241908
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.01885298796624197
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "continuous-first",
+          "loss": 0.03722922258431377
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.15387177096783392
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.009592212171435419,
+            "posMin": 0.061606647004941346,
+            "cut": 0.03559942958818838,
+            "overlap": false,
+            "slope": 1.344321724704207,
+            "intercept": -0.009476051614623593
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 0.04891533418594207,
+            "posMin": 0.05283081641388221,
+            "cut": 0.05087307529991214,
+            "overlap": false,
+            "slope": 1.4520674495249972,
+            "intercept": -0.03208636961546679
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 0.04891533418594207,
+            "posMin": 0.05283081641388221,
+            "cut": 0.05087307529991214,
+            "overlap": false,
+            "slope": 1.4774426777696235,
+            "intercept": -0.007167340385663529
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 0.1459724152325028,
+            "predicted": 0.1867578373899732,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2110422811010229,
+            "spliceWorstRound": 0.19747173592882059
+          },
+          "first-second": {
+            "value": 0.13414297166122727,
+            "predicted": 0.170855259405945,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.019845963384120317,
+            "predicted": 0.01720330811033357,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "edge-first": {
+            "value": 0.04891533418594207,
+            "predicted": 0.056281894802704714,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": -0.01885298796624197,
+            "spliceWorstRound": -0.15387177096783392
+          },
+          "edge-second": {
+            "value": 0.05283081641388221,
+            "predicted": 0.06154556262441787,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.063165468821293,
+            "spliceWorstRound": -0.04203004117219333
+          },
+          "straight-time-first": {
+            "value": 0.15666932192181235,
+            "predicted": 0.19540805308635,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.215342840863476,
+            "spliceWorstRound": 0.14906875818386123
+          },
+          "straight-time-second": {
+            "value": 0.061606647004941346,
+            "predicted": 0.0573706371747852,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRWWWW",
+            "statesR": 8,
+            "spliceGain": 0.12935248658730839,
+            "spliceWorstRound": 0.06187752879686145
+          },
+          "second-first": {
+            "value": 0.21119395500565954,
+            "predicted": 0.3048596220266555,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2396402436481101,
+            "spliceWorstRound": 0.22973070719423408
+          },
+          "second-second": {
+            "value": 0.009592212171435419,
+            "predicted": 0.007004603250636391,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.006674631331431209,
+            "predicted": 0.002694044801771223,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "skipSlots": {
+        "segmentErrors": [
+          "edge-first"
+        ],
+        "shotsWithError": 1,
+        "regressionMAE": 0.0366297747759877,
+        "equalShotMAE": 0.038660029372761986,
+        "worstRegression": {
+          "key": "edge-first",
+          "loss": 0.09389369738159331
+        },
+        "maxSegmentLossVsW": {
+          "key": "edge-first",
+          "loss": 0.018852987966241908
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.01885298796624197
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "continuous-first",
+          "loss": 0.03722922258431377
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.15387177096783392
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.005727359070719196,
+            "posMin": 0.037116582046628474,
+            "cut": 0.021421970558673835,
+            "overlap": false,
+            "slope": 3.707300476186501,
+            "intercept": -0.033740590332942556
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 0.029342455635047792,
+            "posMin": 0.031171164288943582,
+            "cut": 0.030256809961995687,
+            "overlap": false,
+            "slope": 3.4575887182991467,
+            "intercept": -0.04992383160287019
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 0.029342455635047792,
+            "posMin": 0.031171164288943582,
+            "cut": 0.030256809961995687,
+            "overlap": false,
+            "slope": 3.361124732265328,
+            "intercept": -0.02918240808548832
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 0.0690391675820411,
+            "predicted": 0.22220834851947804,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2110422811010229,
+            "spliceWorstRound": 0.19747173592882059
+          },
+          "first-second": {
+            "value": 0.07365887501303064,
+            "predicted": 0.23933499207822792,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.011547590805717664,
+            "predicted": 0.0090697985599014,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "edge-first": {
+            "value": 0.029342455635047792,
+            "predicted": 0.0750407094153514,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": -0.01885298796624197,
+            "spliceWorstRound": -0.15387177096783392
+          },
+          "edge-second": {
+            "value": 0.031171164288943582,
+            "predicted": 0.08182028187874563,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.063165468821293,
+            "spliceWorstRound": -0.04203004117219333
+          },
+          "straight-time-first": {
+            "value": 0.0664983985352001,
+            "predicted": 0.1800002809573982,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.215342840863476,
+            "spliceWorstRound": 0.14906875818386123
+          },
+          "straight-time-second": {
+            "value": 0.037116582046628474,
+            "predicted": 0.07841004374337707,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRWW",
+            "statesR": 10,
+            "spliceGain": 0.14711719215942398,
+            "spliceWorstRound": 0.08503109434962633
+          },
+          "second-first": {
+            "value": 0.08139373593663725,
+            "predicted": 0.24439209082261637,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2396402436481101,
+            "spliceWorstRound": 0.22973070719423408
+          },
+          "second-second": {
+            "value": 0.005727359070719196,
+            "predicted": -0.009932039862329867,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.003619984347840751,
+            "predicted": -0.017015189163547398,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "area": {
+        "segmentErrors": [
+          "edge-first"
+        ],
+        "shotsWithError": 1,
+        "regressionMAE": 0.06982931531199284,
+        "equalShotMAE": 0.06613627757845128,
+        "worstRegression": {
+          "key": "edge-first",
+          "loss": 0.15460147823087333
+        },
+        "maxSegmentLossVsW": {
+          "key": "edge-first",
+          "loss": 0.018852987966241908
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.01885298796624197
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "straight-time-second",
+          "loss": 0.0811194550163668
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.15387177096783392
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.009106381423742652,
+            "posMin": 0.04620473400192077,
+            "cut": 0.027655557712831715,
+            "overlap": false,
+            "slope": 4.661826235216622,
+            "intercept": -0.06801464173150144
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 0.043708864662705425,
+            "posMin": 0.041269589682493765,
+            "cut": 0.04248922717259959,
+            "overlap": true,
+            "slope": 3.3093144185534342,
+            "intercept": -0.05727020780031677
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 0.043708864662705425,
+            "posMin": 0.041269589682493765,
+            "cut": 0.04248922717259959,
+            "overlap": true,
+            "slope": 2.9419119722601366,
+            "intercept": -0.027668182389376295
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 0.0663979533888682,
+            "predicted": 0.2415210793414147,
+            "segmentR": true,
+            "stateMask": "WRRRRRRRRRRR",
+            "statesR": 11,
+            "spliceGain": 0.19587693037248674,
+            "spliceWorstRound": 0.1834834392417336
+          },
+          "first-second": {
+            "value": 0.08743059133431526,
+            "predicted": 0.33957158271131244,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.014075432753905048,
+            "predicted": -0.0023974200473195484,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "edge-first": {
+            "value": 0.043708864662705425,
+            "predicted": 0.13574849026463143,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": -0.01885298796624197,
+            "spliceWorstRound": -0.15387177096783392
+          },
+          "edge-second": {
+            "value": 0.041269589682493765,
+            "predicted": 0.12437701416697321,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.063165468821293,
+            "spliceWorstRound": -0.04203004117219333
+          },
+          "straight-time-first": {
+            "value": 0.061051390943274865,
+            "predicted": 0.14476804052100528,
+            "segmentR": true,
+            "stateMask": "WWWRRRRRRRRR",
+            "statesR": 9,
+            "spliceGain": 0.1710215438622013,
+            "spliceWorstRound": 0.12434347757740687
+          },
+          "straight-time-second": {
+            "value": 0.04620473400192077,
+            "predicted": 0.09563578463766575,
+            "segmentR": true,
+            "stateMask": "RRRRRRWWWWWW",
+            "statesR": 6,
+            "spliceGain": 0.08391178717150793,
+            "spliceWorstRound": 0.04642882951982907
+          },
+          "second-first": {
+            "value": 0.06828414403453807,
+            "predicted": 0.17321775846136683,
+            "segmentR": true,
+            "stateMask": "WRRRRRRRRRRR",
+            "statesR": 11,
+            "spliceGain": 0.2160994090931177,
+            "spliceWorstRound": 0.21064546329753026
+          },
+          "second-second": {
+            "value": 0.009106381423742652,
+            "predicted": -0.0008780098549004793,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.006674631331431209,
+            "predicted": -0.008032004565016206,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "F": {
+        "segmentErrors": [
+          "edge-first"
+        ],
+        "shotsWithError": 1,
+        "regressionMAE": 0.045549254900556634,
+        "equalShotMAE": 0.046486983824747315,
+        "worstRegression": {
+          "key": "edge-first",
+          "loss": 0.12903660336156766
+        },
+        "maxSegmentLossVsW": {
+          "key": "edge-first",
+          "loss": 0.018852987966241908
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.01885298796624197
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "straight-time-second",
+          "loss": 0.09762716041859923
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.15387177096783392
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.5856338413396176,
+            "posMin": 2.716775392071261,
+            "cut": 1.6512046167054393,
+            "overlap": false,
+            "slope": 0.05887171498590064,
+            "intercept": -0.050439922568070415
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 2.7283651920428067,
+            "posMin": 2.211528561863958,
+            "cut": 2.469946876953382,
+            "overlap": true,
+            "slope": 0.05172363910291315,
+            "intercept": -0.058117513798415454
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 2.7283651920428067,
+            "posMin": 2.211528561863958,
+            "cut": 2.469946876953382,
+            "overlap": true,
+            "slope": 0.048775205481057404,
+            "intercept": -0.03046368234875404
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 4.19127052073667,
+            "predicted": 0.19630736095754617,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2110422811010229,
+            "spliceWorstRound": 0.19747173592882059
+          },
+          "first-second": {
+            "value": 5.124192094116949,
+            "predicted": 0.2512300539297879,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.8221615669196055,
+            "predicted": -0.0020378611280179246,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "edge-first": {
+            "value": 2.7283651920428067,
+            "predicted": 0.11018361539532576,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": -0.01885298796624197,
+            "spliceWorstRound": -0.15387177096783392
+          },
+          "edge-second": {
+            "value": 2.211528561863958,
+            "predicted": 0.07975655660916323,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.063165468821293,
+            "spliceWorstRound": -0.04203004117219333
+          },
+          "straight-time-first": {
+            "value": 4.328923189736557,
+            "predicted": 0.16579014697174985,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.215342840863476,
+            "spliceWorstRound": 0.14906875818386123
+          },
+          "straight-time-second": {
+            "value": 2.716775392071261,
+            "predicted": 0.08240399610475382,
+            "segmentR": true,
+            "stateMask": "RRRRWWWWWWWW",
+            "statesR": 4,
+            "spliceGain": 0.06740408176927551,
+            "spliceWorstRound": 0.01743082060985955
+          },
+          "second-first": {
+            "value": 5.479524431339332,
+            "predicted": 0.2368012477282961,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2396402436481101,
+            "spliceWorstRound": 0.22973070719423408
+          },
+          "second-second": {
+            "value": 0.5465162137594616,
+            "predicted": -0.003807241723906809,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.5856338413396176,
+            "predicted": -0.0018992714007532198,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "T": {
+        "segmentErrors": [
+          "edge-first"
+        ],
+        "shotsWithError": 1,
+        "regressionMAE": 0.05455597939263621,
+        "equalShotMAE": 0.05914210827231292,
+        "worstRegression": {
+          "key": "straight-time-second",
+          "loss": 0.11821090936195494
+        },
+        "maxSegmentLossVsW": {
+          "key": "edge-first",
+          "loss": 0.018852987966241908
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.027342750750866784
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "straight-time-second",
+          "loss": 0.09762716041859923
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.1476178933242785
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.5856338413396176,
+            "posMin": 3.5579213878217004,
+            "cut": 2.0717776145806592,
+            "overlap": false,
+            "slope": 0.015676438962501333,
+            "intercept": 0.003539917139179508
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 3.0033391595071186,
+            "posMin": 2.983809503402932,
+            "cut": 2.9935743314550254,
+            "overlap": true,
+            "slope": 0.017838991618825913,
+            "intercept": -0.016649396991872966
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 3.0033391595071186,
+            "posMin": 2.983809503402932,
+            "cut": 2.9935743314550254,
+            "overlap": true,
+            "slope": 0.01873022303776919,
+            "intercept": 0.01247944418711905
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 10.125913613508704,
+            "predicted": 0.16227818384091003,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2110422811010229,
+            "spliceWorstRound": 0.19747173592882059
+          },
+          "first-second": {
+            "value": 8.560994120916044,
+            "predicted": 0.13774581893405263,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 1.2159506085432594,
+            "predicted": 0.022601692635424265,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "edge-first": {
+            "value": 3.0033391595071186,
+            "predicted": 0.0506215801568829,
+            "segmentR": true,
+            "stateMask": "RRRRRRRWRRRR",
+            "statesR": 11,
+            "spliceGain": -0.027342750750866784,
+            "spliceWorstRound": -0.1476178933242785
+          },
+          "edge-second": {
+            "value": 2.983809503402932,
+            "predicted": 0.05031542469500699,
+            "segmentR": true,
+            "stateMask": "RRWWWWWWRRRR",
+            "statesR": 6,
+            "spliceGain": 0.018537601789859096,
+            "spliceWorstRound": -0.017175497637216496
+          },
+          "straight-time-first": {
+            "value": 12.113912286014658,
+            "predicted": 0.19945058274953478,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.215342840863476,
+            "spliceWorstRound": 0.14906875818386123
+          },
+          "straight-time-second": {
+            "value": 3.5579213878217004,
+            "predicted": 0.0468203328259198,
+            "segmentR": true,
+            "stateMask": "RRRRWWWWWWWW",
+            "statesR": 4,
+            "spliceGain": 0.06740408176927551,
+            "spliceWorstRound": 0.01743082060985955
+          },
+          "second-first": {
+            "value": 17.23267585086045,
+            "predicted": 0.33525130641131423,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2396402436481101,
+            "spliceWorstRound": 0.22973070719423408
+          },
+          "second-second": {
+            "value": 0.5822488061480063,
+            "predicted": 0.023385094189746047,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": 0.5856338413396176,
+            "predicted": 0.023448496653875623,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      },
+      "T-F": {
+        "segmentErrors": [],
+        "shotsWithError": 0,
+        "regressionMAE": 0.06637649480661506,
+        "equalShotMAE": 0.07144503941281673,
+        "worstRegression": {
+          "key": "straight-time-second",
+          "loss": 0.1305714864402687
+        },
+        "maxSegmentLossVsW": {
+          "key": "second-second",
+          "loss": 0.0
+        },
+        "maxSpliceLossVsW": {
+          "key": "edge-first",
+          "loss": 0.0043038443066013895
+        },
+        "maxSpliceLossVsBetterFixed": {
+          "key": "straight-time-second",
+          "loss": 0.07355211768883735
+        },
+        "maxSingleRoundLossVsW": {
+          "key": "edge-first",
+          "loss": 0.03654744997500921
+        },
+        "cutByShot": {
+          "d_g_t-10_b-2_s1_production_repeat1": {
+            "negMax": 0.03573259238854492,
+            "posMin": 0.8411459957504398,
+            "cut": 0.43843929406949234,
+            "overlap": false,
+            "slope": 0.020484176975608403,
+            "intercept": 0.026729699520811688
+          },
+          "d_g_t0_b2_s1_production_repeat1": {
+            "negMax": 0.3937890416236541,
+            "posMin": 0.7722809415389742,
+            "cut": 0.5830349915813141,
+            "overlap": false,
+            "slope": 0.02401845251611071,
+            "intercept": 0.014256730589557447
+          },
+          "d_g_t10_b2_s1_production_repeat1": {
+            "negMax": 0.3937890416236541,
+            "posMin": 0.7722809415389742,
+            "cut": 0.5830349915813141,
+            "overlap": false,
+            "slope": 0.025084445261229972,
+            "intercept": 0.05403022162144527
+          }
+        },
+        "segments": {
+          "first-first": {
+            "value": 5.934643092772034,
+            "predicted": 0.14829597892022603,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2110422811010229,
+            "spliceWorstRound": 0.19747173592882059
+          },
+          "first-second": {
+            "value": 3.436802026799095,
+            "predicted": 0.09712976046789401,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.19286058750937418,
+            "spliceWorstRound": 0.17594322773602764
+          },
+          "continuous-first": {
+            "value": 0.3937890416236541,
+            "predicted": 0.034796143940485844,
+            "segmentR": false,
+            "stateMask": "RRRRRWWWWWWW",
+            "statesR": 5,
+            "spliceGain": 0.0295295036188368,
+            "spliceWorstRound": -0.02317638427504654
+          },
+          "edge-first": {
+            "value": 0.27497396746431213,
+            "predicted": 0.032362314934035845,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWRRR",
+            "statesR": 3,
+            "spliceGain": -0.0043038443066013895,
+            "spliceWorstRound": -0.03654744997500921
+          },
+          "edge-second": {
+            "value": 0.7722809415389742,
+            "predicted": 0.04254923900218552,
+            "segmentR": true,
+            "stateMask": "RWWWWWWWRRRR",
+            "statesR": 5,
+            "spliceGain": 0.017753488359751407,
+            "spliceWorstRound": -0.028280206198539784
+          },
+          "straight-time-first": {
+            "value": 7.7849890962781,
+            "predicted": 0.20124012153695262,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.215342840863476,
+            "spliceWorstRound": 0.14906875818386123
+          },
+          "straight-time-second": {
+            "value": 0.8411459957504398,
+            "predicted": 0.03445975574760604,
+            "segmentR": true,
+            "stateMask": "RRRRRRWWWWWR",
+            "statesR": 7,
+            "spliceGain": 0.09147912449903739,
+            "spliceWorstRound": 0.06573344176200946
+          },
+          "second-first": {
+            "value": 11.753151419521117,
+            "predicted": 0.3488515050513701,
+            "segmentR": true,
+            "stateMask": "RRRRRRRRRRRR",
+            "statesR": 12,
+            "spliceGain": 0.2396402436481101,
+            "spliceWorstRound": 0.22973070719423408
+          },
+          "second-second": {
+            "value": 0.03573259238854492,
+            "predicted": 0.054926553879257566,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          },
+          "continuous-second": {
+            "value": -1.850371707708594e-17,
+            "predicted": 0.05403022162144527,
+            "segmentR": false,
+            "stateMask": "WWWWWWWWWWWW",
+            "statesR": 0,
+            "spliceGain": 0.0,
+            "spliceWorstRound": 0.0
+          }
+        }
+      }
+    }
+  },
+  "withoutSparse": {
+    "slotReduction": {
+      "segmentErrors": [
+        "edge-first"
+      ],
+      "shotsWithError": 1,
+      "regressionMAE": 0.0463778078944627,
+      "equalShotMAE": 0.054911876248007634,
+      "worstRegression": {
+        "key": "straight-time-second",
+        "loss": 0.11158019047200876
+      },
+      "maxSegmentLossVsW": {
+        "key": "edge-first",
+        "loss": 0.018852987966241908
+      },
+      "maxSpliceLossVsW": {
+        "key": "edge-first",
+        "loss": 0.016095969234850186
+      },
+      "maxSpliceLossVsBetterFixed": {
+        "key": "continuous-first",
+        "loss": 0.03722922258431377
+      },
+      "maxSingleRoundLossVsW": {
+        "key": "edge-first",
+        "loss": 0.11232783656048319
+      },
+      "cutByShot": {
+        "d_g_t-10_b-2_s1_production_repeat1": {
+          "negMax": 0.0036582617857487086,
+          "posMin": 0.04281201026064885,
+          "cut": 0.02323513602319878,
+          "overlap": false,
+          "slope": 1.5114485131519682,
+          "intercept": 0.012121141085949513
+        },
+        "d_g_t0_b2_s1_production_repeat1": {
+          "negMax": 0.030679088668930526,
+          "posMin": 0.03611812849854975,
+          "cut": 0.033398608583740136,
+          "overlap": false,
+          "slope": 1.7820448598734038,
+          "intercept": -0.022841871109970727
+        },
+        "d_g_t10_b2_s1_production_repeat1": {
+          "negMax": 0.030679088668930526,
+          "posMin": 0.03611812849854975,
+          "cut": 0.033398608583740136,
+          "overlap": false,
+          "slope": 1.835605503563371,
+          "intercept": 0.003483125731775398
+        }
+      },
+      "segments": {
+        "first-first": {
+          "value": 0.11368007122041857,
+          "predicted": 0.183942715707061,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.2110422811010229,
+          "spliceWorstRound": 0.19747173592882059
+        },
+        "first-second": {
+          "value": 0.09654251175478228,
+          "predicted": 0.15804017693367162,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.19286058750937418,
+          "spliceWorstRound": 0.17594322773602764
+        },
+        "continuous-first": {
+          "value": 0.014138792841791675,
+          "predicted": 0.033491198504439226,
+          "segmentR": false,
+          "stateMask": "WWWWWWWWWWWW",
+          "statesR": 0,
+          "spliceGain": 0.0,
+          "spliceWorstRound": 0.0
+        },
+        "edge-first": {
+          "value": 0.030679088668930526,
+          "predicted": 0.05849100403946195,
+          "segmentR": true,
+          "stateMask": "WRRRRRRRRRRR",
+          "statesR": 11,
+          "spliceGain": -0.016095969234850186,
+          "spliceWorstRound": -0.11232783656048319
+        },
+        "edge-second": {
+          "value": 0.03611812849854975,
+          "predicted": 0.06671183270291425,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.063165468821293,
+          "spliceWorstRound": -0.04203004117219333
+        },
+        "straight-time-first": {
+          "value": 0.12442678843040189,
+          "predicted": 0.19889224764298247,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.215342840863476,
+          "spliceWorstRound": 0.14906875818386123
+        },
+        "straight-time-second": {
+          "value": 0.04281201026064885,
+          "predicted": 0.05345105171586598,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRWW",
+          "statesR": 10,
+          "spliceGain": 0.14711719215942398,
+          "spliceWorstRound": 0.08503109434962633
+        },
+        "second-first": {
+          "value": 0.17137481339364238,
+          "predicted": 0.31805967636929106,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.2396402436481101,
+          "spliceWorstRound": 0.22973070719423408
+        },
+        "continuous-second": {
+          "value": 0.0036582617857487086,
+          "predicted": 0.010198251199171292,
+          "segmentR": false,
+          "stateMask": "WWWWWWWWWWWW",
+          "statesR": 0,
+          "spliceGain": 0.0,
+          "spliceWorstRound": 0.0
+        }
+      }
+    },
+    "multi": {
+      "segmentErrors": [],
+      "shotsWithError": 0,
+      "regressionMAE": 0.03087480223064457,
+      "equalShotMAE": 0.038818640718026126,
+      "worstRegression": {
+        "key": "straight-time-second",
+        "loss": 0.10295945689546473
+      },
+      "maxSegmentLossVsW": {
+        "key": "continuous-first",
+        "loss": -0.0
+      },
+      "maxSpliceLossVsW": {
+        "key": "edge-first",
+        "loss": 0.0043038443066013895
+      },
+      "maxSpliceLossVsBetterFixed": {
+        "key": "edge-second",
+        "loss": 0.04054080972970189
+      },
+      "maxSingleRoundLossVsW": {
+        "key": "edge-first",
+        "loss": 0.03654744997500921
+      },
+      "cutByShot": {
+        "d_g_t-10_b-2_s1_production_repeat1": {
+          "negMax": 0.0,
+          "posMin": 0.014298590636055188,
+          "cut": 0.007149295318027594,
+          "overlap": false,
+          "slope": 5.403781034511124,
+          "intercept": 0.0037900610037754625
+        },
+        "d_g_t0_b2_s1_production_repeat1": {
+          "negMax": 0.0055508966808099185,
+          "posMin": 0.01083873032605464,
+          "cut": 0.008194813503432279,
+          "overlap": false,
+          "slope": 6.115558599880172,
+          "intercept": -0.025372083638083402
+        },
+        "d_g_t10_b2_s1_production_repeat1": {
+          "negMax": 0.0055508966808099185,
+          "posMin": 0.01083873032605464,
+          "cut": 0.008194813503432279,
+          "overlap": false,
+          "slope": 5.651406218576874,
+          "intercept": 0.006239127794608526
+        }
+      },
+      "segments": {
+        "first-first": {
+          "value": 0.03754274950351614,
+          "predicted": 0.2066628587542779,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.2110422811010229,
+          "spliceWorstRound": 0.19747173592882059
+        },
+        "first-second": {
+          "value": 0.03206724186110218,
+          "predicted": 0.17707441440188063,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.19286058750937418,
+          "spliceWorstRound": 0.17594322773602764
+        },
+        "continuous-first": {
+          "value": 0.0055508966808099185,
+          "predicted": 0.03378589121206685,
+          "segmentR": false,
+          "stateMask": "RRRRWWWWWWWW",
+          "statesR": 4,
+          "spliceGain": 0.027023882216187244,
+          "spliceWorstRound": -0.030748419377227394
+        },
+        "edge-first": {
+          "value": 0.005159048425807213,
+          "predicted": 0.03166842904327695,
+          "segmentR": false,
+          "stateMask": "WWWWWWWWWRRR",
+          "statesR": 3,
+          "spliceGain": -0.0043038443066013895,
+          "spliceWorstRound": -0.03654744997500921
+        },
+        "edge-second": {
+          "value": 0.01083873032605464,
+          "predicted": 0.0623601863778901,
+          "segmentR": true,
+          "stateMask": "WWWWWWWRRRRR",
+          "statesR": 5,
+          "spliceGain": 0.022624659091591087,
+          "spliceWorstRound": -0.018469169536302822
+        },
+        "straight-time-first": {
+          "value": 0.040018882263773016,
+          "predicted": 0.21936573594772577,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.215342840863476,
+          "spliceWorstRound": 0.14906875818386123
+        },
+        "straight-time-second": {
+          "value": 0.014298590636055188,
+          "predicted": 0.062071785292409996,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.1650312421878748,
+          "spliceWorstRound": 0.11383388112297872
+        },
+        "second-first": {
+          "value": 0.04758351673450295,
+          "predicted": 0.2751529101697352,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.2396402436481101,
+          "spliceWorstRound": 0.22973070719423408
+        },
+        "continuous-second": {
+          "value": 0.0,
+          "predicted": 0.006239127794608526,
+          "segmentR": false,
+          "stateMask": "WWWWWWWWWWWW",
+          "statesR": 0,
+          "spliceGain": 0.0,
+          "spliceWorstRound": 0.0
+        }
+      }
+    },
+    "skipped": {
+      "segmentErrors": [
+        "edge-first"
+      ],
+      "shotsWithError": 1,
+      "regressionMAE": 0.09275712081173008,
+      "equalShotMAE": 0.08458026342992901,
+      "worstRegression": {
+        "key": "first-second",
+        "loss": 0.19651716757485804
+      },
+      "maxSegmentLossVsW": {
+        "key": "edge-first",
+        "loss": 0.018852987966241908
+      },
+      "maxSpliceLossVsW": {
+        "key": "edge-first",
+        "loss": 0.01885298796624197
+      },
+      "maxSpliceLossVsBetterFixed": {
+        "key": "second-first",
+        "loss": 0.06472448572721787
+      },
+      "maxSingleRoundLossVsW": {
+        "key": "edge-first",
+        "loss": 0.15387177096783392
+      },
+      "cutByShot": {
+        "d_g_t-10_b-2_s1_production_repeat1": {
+          "negMax": 0.0036582617857487086,
+          "posMin": 0.027687334797768446,
+          "cut": 0.015672798291758577,
+          "overlap": false,
+          "slope": 9.589454192139874,
+          "intercept": -0.09092296791017768
+        },
+        "d_g_t0_b2_s1_production_repeat1": {
+          "negMax": 0.025520040243123317,
+          "posMin": 0.024596731983182924,
+          "cut": 0.02505838611315312,
+          "overlap": true,
+          "slope": 5.869669874322241,
+          "intercept": -0.05741651414243278
+        },
+        "d_g_t10_b2_s1_production_repeat1": {
+          "negMax": 0.025520040243123317,
+          "posMin": 0.024596731983182924,
+          "cut": 0.02505838611315312,
+          "overlap": true,
+          "slope": 5.008707066928182,
+          "intercept": -0.022411122083422587
+        }
+      },
+      "segments": {
+        "first-first": {
+          "value": 0.03639971688379534,
+          "predicted": 0.2581304497538381,
+          "segmentR": true,
+          "stateMask": "WWRRRRRRRRRR",
+          "statesR": 10,
+          "spliceGain": 0.17702992516130872,
+          "spliceWorstRound": 0.16362829580963706
+        },
+        "first-second": {
+          "value": 0.05008634624774525,
+          "predicted": 0.3893777550842323,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.19286058750937418,
+          "spliceWorstRound": 0.17594322773602764
+        },
+        "continuous-first": {
+          "value": 0.008408969069195233,
+          "predicted": -0.01028554421800891,
+          "segmentR": false,
+          "stateMask": "WWWWWWWWWWWW",
+          "statesR": 0,
+          "spliceGain": 0.0,
+          "spliceWorstRound": 0.0
+        },
+        "edge-first": {
+          "value": 0.025520040243123317,
+          "predicted": 0.1538002889828195,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": -0.01885298796624197,
+          "spliceWorstRound": -0.15387177096783392
+        },
+        "edge-second": {
+          "value": 0.024596731983182924,
+          "predicted": 0.14494626671889674,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.063165468821293,
+          "spliceWorstRound": -0.04203004117219333
+        },
+        "straight-time-first": {
+          "value": 0.03148459442529614,
+          "predicted": 0.12738766126098197,
+          "segmentR": true,
+          "stateMask": "WWWWRRRRRRRR",
+          "statesR": 8,
+          "spliceGain": 0.15228420313799415,
+          "spliceWorstRound": 0.10033586333128541
+        },
+        "straight-time-second": {
+          "value": 0.027687334797768446,
+          "predicted": 0.10509900082030255,
+          "segmentR": true,
+          "stateMask": "RRRRRRRWWWWW",
+          "statesR": 7,
+          "spliceGain": 0.11251146477349273,
+          "spliceWorstRound": 0.041979946010956365
+        },
+        "second-first": {
+          "value": 0.03409949155868931,
+          "predicted": 0.1483832422652425,
+          "segmentR": true,
+          "stateMask": "WWWRRRRRRRRR",
+          "statesR": 9,
+          "spliceGain": 0.17491575792089217,
+          "spliceWorstRound": 0.16650364969365664
+        },
+        "continuous-second": {
+          "value": 0.0036582617857487086,
+          "predicted": -0.004087960424469718,
+          "segmentR": false,
+          "stateMask": "WWWWWWWWWWWW",
+          "statesR": 0,
+          "spliceGain": 0.0,
+          "spliceWorstRound": 0.0
+        }
+      }
+    },
+    "T-F": {
+      "segmentErrors": [],
+      "shotsWithError": 0,
+      "regressionMAE": 0.0647455885346544,
+      "equalShotMAE": 0.0744064819665382,
+      "worstRegression": {
+        "key": "straight-time-second",
+        "loss": 0.12446430218123863
+      },
+      "maxSegmentLossVsW": {
+        "key": "continuous-first",
+        "loss": -0.0
+      },
+      "maxSpliceLossVsW": {
+        "key": "edge-first",
+        "loss": 0.0043038443066013895
+      },
+      "maxSpliceLossVsBetterFixed": {
+        "key": "straight-time-second",
+        "loss": 0.07355211768883735
+      },
+      "maxSingleRoundLossVsW": {
+        "key": "edge-first",
+        "loss": 0.03654744997500921
+      },
+      "cutByShot": {
+        "d_g_t-10_b-2_s1_production_repeat1": {
+          "negMax": -1.850371707708594e-17,
+          "posMin": 0.8411459957504398,
+          "cut": 0.4205729978752199,
+          "overlap": false,
+          "slope": 0.018291732366896744,
+          "intercept": 0.04825960612536002
+        },
+        "d_g_t0_b2_s1_production_repeat1": {
+          "negMax": 0.3937890416236541,
+          "posMin": 0.7722809415389742,
+          "cut": 0.5830349915813141,
+          "overlap": false,
+          "slope": 0.023199522623650933,
+          "intercept": 0.021052754448430376
+        },
+        "d_g_t10_b2_s1_production_repeat1": {
+          "negMax": 0.3937890416236541,
+          "posMin": 0.7722809415389742,
+          "cut": 0.5830349915813141,
+          "overlap": false,
+          "slope": 0.025084445261229972,
+          "intercept": 0.05403022162144527
+        }
+      },
+      "segments": {
+        "first-first": {
+          "value": 5.934643092772034,
+          "predicted": 0.15681450927139842,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.2110422811010229,
+          "spliceWorstRound": 0.19747173592882059
+        },
+        "first-second": {
+          "value": 3.436802026799095,
+          "predicted": 0.11112466899757736,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.19286058750937418,
+          "spliceWorstRound": 0.17594322773602764
+        },
+        "continuous-first": {
+          "value": 0.3937890416236541,
+          "predicted": 0.05546268988375666,
+          "segmentR": false,
+          "stateMask": "RRRRRWWWWWWW",
+          "statesR": 5,
+          "spliceGain": 0.0295295036188368,
+          "spliceWorstRound": -0.02317638427504654
+        },
+        "edge-first": {
+          "value": 0.27497396746431213,
+          "predicted": 0.053289356346080986,
+          "segmentR": false,
+          "stateMask": "WWWWWWWWWRRR",
+          "statesR": 3,
+          "spliceGain": -0.0043038443066013895,
+          "spliceWorstRound": -0.03654744997500921
+        },
+        "edge-second": {
+          "value": 0.7722809415389742,
+          "predicted": 0.06238596242004596,
+          "segmentR": true,
+          "stateMask": "RRWWWWWWRRRR",
+          "statesR": 6,
+          "spliceGain": 0.018537601789859096,
+          "spliceWorstRound": -0.017175497637216496
+        },
+        "straight-time-first": {
+          "value": 7.7849890962781,
+          "predicted": 0.20166078511240998,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.215342840863476,
+          "spliceWorstRound": 0.14906875818386123
+        },
+        "straight-time-second": {
+          "value": 0.8411459957504398,
+          "predicted": 0.0405669400066361,
+          "segmentR": true,
+          "stateMask": "RRRRRRWWWWWR",
+          "statesR": 7,
+          "spliceGain": 0.09147912449903739,
+          "spliceWorstRound": 0.06573344176200946
+        },
+        "second-first": {
+          "value": 11.753151419521117,
+          "predicted": 0.3488515050513701,
+          "segmentR": true,
+          "stateMask": "RRRRRRRRRRRR",
+          "statesR": 12,
+          "spliceGain": 0.2396402436481101,
+          "spliceWorstRound": 0.22973070719423408
+        },
+        "continuous-second": {
+          "value": -1.850371707708594e-17,
+          "predicted": 0.05403022162144527,
+          "segmentR": false,
+          "stateMask": "WWWWWWWWWWWW",
+          "statesR": 0,
+          "spliceGain": 0.0,
+          "spliceWorstRound": 0.0
+        }
+      }
+    }
+  }
+}

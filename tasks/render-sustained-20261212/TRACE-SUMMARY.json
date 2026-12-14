@@ -1,0 +1,133 @@
+{
+  "as_of": "2026-12-12",
+  "method": "offline reanalysis only",
+  "reference": "output/performance-daily-wave22-20261212/BASELINE.json",
+  "referenceSHA256": "d69daaf5237fbf15d0cb1028194477ad08b0db11aac85531e3975a7a695fc538",
+  "originalManifest": "output/performance-daily-wave21-20261212/candidate-nondefault/manifest.json",
+  "swift": {
+    "baseline": 542,
+    "current": 542,
+    "differences": [],
+    "matched": 542
+  },
+  "assets": {
+    "baseline": 15,
+    "current": 15,
+    "differences": [],
+    "matched": 15
+  },
+  "iPad": {
+    "motion-r2": {
+      "source": "output/ipad-performance-20261208/wired-diagnostic/motion-r2-metal-gpu-intervals.xml",
+      "sha256": "3c80dbe04925390ff60204a25a29dd9aaebb8b784ed8c106629b103bc2186431",
+      "appRows": 1069,
+      "markerRows": 96,
+      "markerChannels": {
+        "Vertex": 96
+      },
+      "depth0FragmentRows": 233,
+      "longFragmentRows": 66,
+      "longLabels": {
+        "Render Command 2": 66
+      },
+      "longUniqueEncoderKeys": 66,
+      "longKeysAlsoMarked": 45,
+      "longKeysWithoutMarker": 21,
+      "allCommand2FragmentKeys": 73,
+      "appEncoders": 560,
+      "presentRequests": 127,
+      "uniqueEncoderMatch": 66,
+      "uniqueRequestMatch": 66,
+      "distinctLongCommandBuffers": 66,
+      "requestSHA": "47b1ac550ee2bc0ed571b67aa56e90fcb79656b020073357332ed3929aa9ea26"
+    },
+    "motion-2d": {
+      "source": "output/ipad-performance-20261208/wired-diagnostic/motion-2d-metal-gpu-intervals.xml",
+      "sha256": "9f7a0e90524829f41eface473aca5c9ef7af0f76a51234044df7d92cc3f87b1d",
+      "appRows": 421,
+      "markerRows": 44,
+      "markerChannels": {
+        "Vertex": 44
+      },
+      "depth0FragmentRows": 95,
+      "longFragmentRows": 26,
+      "longLabels": {
+        "Render Command 2": 26
+      },
+      "longUniqueEncoderKeys": 26,
+      "longKeysAlsoMarked": 24,
+      "longKeysWithoutMarker": 2,
+      "allCommand2FragmentKeys": 28
+    },
+    "angle-3d": {
+      "source": "output/ipad-performance-20261208/wired-diagnostic/angle-3d-metal-gpu-intervals.xml",
+      "sha256": "b9d465f30ef0dc46f19d4873c3d345a9a2feff105619ecf9d1c8acc18b8cbff9",
+      "appRows": 303,
+      "markerRows": 11,
+      "markerChannels": {
+        "Vertex": 11
+      },
+      "depth0FragmentRows": 54,
+      "longFragmentRows": 14,
+      "longLabels": {
+        "Render Command 2": 14
+      },
+      "longUniqueEncoderKeys": 14,
+      "longKeysAlsoMarked": 3,
+      "longKeysWithoutMarker": 11,
+      "allCommand2FragmentKeys": 15
+    }
+  },
+  "reexport": {
+    "gpu-shader-profiler-sample.xml": {
+      "sha256": "94b5776a56416b35de74c85cffe45c3796a6cf4e3841cbedf7261fc0a0146b17",
+      "rows": 0
+    },
+    "metal-application-command-buffer-submissions.xml": {
+      "sha256": "2ffbef4b994cfc6cd58f9ec625fc98c5ce861962a7bb0370b6377136aaa53157",
+      "rows": 310
+    },
+    "metal-application-encoders-list.xml": {
+      "sha256": "6dca6999a24c02d850b07bfecdc7aea3d10e58296539c9a3156f82a1a7d35f5f",
+      "rows": 8720
+    },
+    "metal-gpu-counter-intervals.xml": {
+      "sha256": "4835aa8a070ac65a2f80b71ee1a53957921a85e55ba2f9925874df9092c36bb3",
+      "rows": 0
+    },
+    "metal-shader-profiler-intervals.xml": {
+      "sha256": "e433a3747ca91410655760e575d9f40b0af606e1a4304b34ec1e35e1fc04c859",
+      "rows": 0
+    },
+    "metal-shader-profiler-shader-list.xml": {
+      "sha256": "ff9c31a5933570d3cf82a09d2630913e9fa4ab68960f7b9414afd0f2bced7c66",
+      "rows": 686
+    }
+  },
+  "iPhone": {
+    "full-game-01": {
+      "sha256": "431353ba3b7bbf443b295edf8f9b7ce9a4e3d33ef99fe69f075374770a9fde02",
+      "origin": "beginInstructionHostUnix",
+      "seconds": [
+        60,
+        150
+      ],
+      "count": 89,
+      "gpuAtLeast90": 66,
+      "alsoScreenAtLeast58": 51,
+      "alsoScreenUnder55": 9
+    },
+    "aim-02": {
+      "sha256": "b9a195f56bfab8af1fd71ddb7b103f40f51ecf2c2c1fbf5e6d44fb6f0594eb0b",
+      "origin": "startHostUnix",
+      "seconds": [
+        19,
+        59.8
+      ],
+      "count": 41,
+      "gpuAtLeast90": 18,
+      "alsoScreenAtLeast58": 2,
+      "alsoScreenUnder55": 14
+    }
+  }
+}

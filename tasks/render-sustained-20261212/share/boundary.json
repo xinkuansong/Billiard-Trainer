@@ -1,0 +1,67 @@
+{
+  "run": "7978d9d46d3e45c4bb50afa57c27b3e0",
+  "safe": {
+    "fast": false,
+    "state": 4,
+    "sha": "b63a1cc846e456f6a334727dee366073be9411cddcacdad916c392e07e1760ed",
+    "classificationBitDifferences": 0,
+    "invalid": 0,
+    "ballRays": 511680,
+    "uncertain": 26843
+  },
+  "fast": {
+    "fast": true,
+    "state": 4,
+    "sha": "81e5e7c988e20233219759286fadd0be05eea02a2032f2fe787be869e8cb9d84",
+    "classificationBitDifferences": 4,
+    "invalid": 0,
+    "ballRays": 511680,
+    "uncertain": 26842
+  },
+  "changed": [
+    {
+      "slot": 5,
+      "row": 29,
+      "column": 37,
+      "direction": 62,
+      "mask": 0,
+      "original": 1,
+      "fast": 0,
+      "gap": 5.543294438921376e-10,
+      "residualWithoutGuard": 8.167921366948887e-05
+    },
+    {
+      "slot": 6,
+      "row": 46,
+      "column": 37,
+      "direction": 29,
+      "mask": 0,
+      "original": 1,
+      "fast": 0,
+      "gap": 5.543294438921376e-10,
+      "residualWithoutGuard": 8.167921366948887e-05
+    },
+    {
+      "slot": 9,
+      "row": 29,
+      "column": 38,
+      "direction": 34,
+      "mask": 0,
+      "original": 1,
+      "fast": 0,
+      "gap": 5.543294438921376e-10,
+      "residualWithoutGuard": 8.167921366948887e-05
+    },
+    {
+      "slot": 10,
+      "row": 46,
+      "column": 38,
+      "direction": 1,
+      "mask": 0,
+      "original": 1,
+      "fast": 0,
+      "gap": 5.543294438921376e-10,
+      "residualWithoutGuard": 8.167921366948887e-05
+    }
+  ]
+}

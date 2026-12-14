@@ -1,0 +1,4 @@
+{
+ "program": "d4f82ba8974035a90927dfc6def29b89c859d8455d30aeca409dd5570af13473",
+ "result": "6 contexts passed, including equal and changed values, nonempty list, signed zero, distinct UTF8 and release"
+}

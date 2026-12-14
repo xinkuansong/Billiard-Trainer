@@ -1,0 +1,71 @@
+{
+  "tableBytes": 2441472,
+  "sha": "2973ba49d6401abd898867e68c4297da3248fcf4942f85d145f76c07059310af",
+  "rows": [
+    {
+      "scene": "single-low",
+      "far": 150234,
+      "samples": 163153,
+      "normalPass": 150234,
+      "minimumU": 4.693075656890869,
+      "negative": 0,
+      "peak": 0.00020955919941360868,
+      "p99": 5.833259554431e-05,
+      "proxyPeak": 1.1737033552597276,
+      "proxyP99": 0.3267103677764823,
+      "overOne": 3
+    },
+    {
+      "scene": "single-near",
+      "far": 205562,
+      "samples": 235377,
+      "normalPass": 205562,
+      "minimumU": 4.678413391113281,
+      "negative": 0,
+      "peak": 0.00021795186103938614,
+      "p99": 4.551498668727649e-05,
+      "proxyPeak": 1.2207091423466145,
+      "proxyP99": 0.25492124773783187,
+      "overOne": 2
+    },
+    {
+      "scene": "edge-low",
+      "far": 28859,
+      "samples": 42952,
+      "normalPass": 28859,
+      "minimumU": 4.694995880126953,
+      "negative": 0,
+      "peak": 0.00021355647682112962,
+      "p99": 0.00015157556149106915,
+      "proxyPeak": 1.1960913865093192,
+      "proxyP99": 0.8489474363104098,
+      "overOne": 47
+    },
+    {
+      "scene": "rack-overview",
+      "far": 30476,
+      "samples": 37691,
+      "normalPass": 30476,
+      "minimumU": 4.694328308105469,
+      "negative": 0,
+      "peak": 0.00013274975322307737,
+      "p99": 5.796082290335518e-05,
+      "proxyPeak": 0.7435074728468761,
+      "proxyP99": 0.3246281361335698,
+      "overOne": 0
+    },
+    {
+      "scene": "scatter-overview",
+      "far": 23698,
+      "samples": 37426,
+      "normalPass": 23698,
+      "minimumU": 4.694829940795898,
+      "negative": 0,
+      "peak": 0.00013275070085024248,
+      "p99": 6.725765902867803e-05,
+      "proxyPeak": 0.7435127803360551,
+      "proxyP99": 0.3766980418410005,
+      "overOne": 0
+    }
+  ]
+}

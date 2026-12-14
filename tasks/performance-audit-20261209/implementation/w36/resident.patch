@@ -1,0 +1,128 @@
+--- Paced36.swift
++++ Resident36.swift
+@@ -165,6 +165,10 @@
+     @MainActor private func arm(_ vm: PositionPlayViewModel,_ n:Int) {
+         guard let seed=origin, let v=view,v.window != nil else {finish("window lost");return}
+         armNumber = -1
++        if direct && n==0 {
++            guard prepare36(vm,v,n), let w=worker else { finish("direct setup");return }
++            w.start36()
++        }
+         selected=false
+         guard let aim=vm.currentPlayerAim, aim.x.isFinite, seed.x.isFinite else {finish("aim");return}
+         vm.nudgeP01TableFreeAim(byDegrees:0.14)
+@@ -180,7 +184,7 @@
+         selected = !legacy
+         armNumber=n
+         state(vm,"before",n)
+-        if direct && !prepare36(vm,v,n) { finish("direct setup");return }
++        guard !direct || worker != nil else { finish("lost worker");return }
+         schedule36(vm,n)
+     }
+     @MainActor private func state(_ vm:PositionPlayViewModel,_ name:String,_ n:Int) {
+@@ -217,6 +221,9 @@
+         row["paused"]=coordinator?.paused33 ?? false
+         row["candidate"]=selected
+         row["inWindow"]=view?.scene === vm.scene
++        row["directVisible"]=canvas?.isHidden == false && canvas?.window != nil
++        row["directScene"]=worker?.renderer.scene === vm.scene
++        row["directActive"]=directActive36
+         row["layerCount"]=(view?.layer as? CAMetalLayer)?.maximumDrawableCount ?? -1
+         log(row)
+     }
+@@ -227,16 +234,11 @@
+             if let observer=loop36 { CFRunLoopRemoveObserver(CFRunLoopGetMain(),observer,.commonModes);loop36=nil }
+             log(["k":"release","t":CACurrentMediaTime(),"n":n])
+             vm.setAimTableDragging(false)
+-            if let w=worker {
+-                DispatchQueue.main.asyncAfter(deadline:.now()+0.42) {
+-                    w.stop36()
+-                }
+-            }
+             DispatchQueue.main.asyncAfter(deadline:.now()+1.15) {
+-                guard self.worker == nil else {self.finish("direct failed to stop");return}
++                guard self.worker != nil else {self.finish("early stop");return}
+                 self.state(vm,"after",n)
+                 self.save("phase"+String(n))
+-                if n==1 { self.finish("complete") }
++                if n==1 { self.worker?.stop36() }
+                 else {
+                     _=vm.requestPlayerView(.thirdPerson,resetThirdPerson:true)
+                     DispatchQueue.main.asyncAfter(deadline:.now()+1.75) {self.arm(vm,n+1)}
+@@ -247,7 +249,7 @@
+         let wake=CACurrentMediaTime()
+         c.requestInteractiveFrames(wakeOnly:i>0)
+         let woke=CACurrentMediaTime()
+-        if i==0 {worker?.start36(); vm.setAimTableDragging(true)}
++        if i==0 {vm.setAimTableDragging(true)}
+         let id=72*n+i
+         let delta:Float=i%36<18 ? 0.14 : -0.14
+         let enabled=vm.canNudgeP01TableAim
+@@ -262,6 +264,16 @@
+         log(["k":"input","n":n,"i":id,"wake":wake,"woke":woke,"fps":v.preferredFramesPerSecond,"playing":v.isPlaying,"delta":delta,"enabled":enabled,"start":begin,"end":end,"cpu":cpu,
+             "pose":bits32(vm.scene.cameraNode.simdTransform),"aim":[aim.x.bitPattern,aim.y.bitPattern,aim.z.bitPattern]])
+         log(["k":"post","n":n,"i":id,"t":CACurrentMediaTime()])
++    }
++    @MainActor private var directActive36=true
++    @MainActor func drive36(_ v:SCNView,_ active:Bool)->Bool {
++        guard v === view,let w=worker else { return false }
++        if v.isPlaying {v.isPlaying=false}
++        if directActive36 != active {
++            directActive36=active
++            w.request36(active)
++        }
++        return true
+     }
+     @MainActor private func prepare36(_ vm:PositionPlayViewModel,_ v:SCNView,_ n:Int)->Bool {
+         guard let l=v.layer as? CAMetalLayer,let parent=v.superview,let delegate=v.delegate,let pov=v.pointOfView,
+@@ -311,7 +323,8 @@
+         v.scene=scene
+         v.pointOfView=pov
+         v.isHidden=false
+-        log(["k":"restored","t":CACurrentMediaTime()])
++        log(["k":"restored","t":CACurrentMediaTime(),"visible":!v.isHidden && v.window != nil,"scene":v.scene === scene])
++        DispatchQueue.main.asyncAfter(deadline:.now()+0.18) {self.finish("complete")}
+     }
+     @MainActor private func save(_ file:String) {
+         guardLock.lock();let events=buffer;guardLock.unlock()
+@@ -386,24 +399,39 @@
+         depth=z
+         super.init()
+     }
++    private var runner:Thread?
++    private var paced:CAMetalDisplayLink?
++    func request36(_ active:Bool){
++        guard let thread=runner else {return}
++        perform(#selector(setActive36(_:)),on:thread,with:NSNumber(value:active),waitUntilDone:false)
++    }
++    @objc private func setActive36(_ flag:NSNumber) {
++        paced?.isPaused = !flag.boolValue
++        rec.log(["k":"active36","t":CACurrentMediaTime(),"value":flag.boolValue])
++    }
+     func start36(){
+         let thread=Thread { [self] in
+             let dl=CAMetalDisplayLink(metalLayer:layer)
++            paced=dl
+             dl.delegate=self
+             dl.preferredFrameRateRange = CAFrameRateRange(minimum:60,maximum:60,preferred:60)
+             dl.add(to:.current,forMode:.default)
+-            let deadline=CACurrentMediaTime()+6
++            let deadline=CACurrentMediaTime()+18
++            let timer=Timer.scheduledTimer(withTimeInterval:18,repeats:false) { _ in }
+             while !isStopped && CACurrentMediaTime()<deadline {
+                 autoreleasepool {
+                     _ = RunLoop.current.run(mode:.default,before:Date(timeIntervalSinceNow:0.05))
+                 }
+             }
++            timer.invalidate()
+             dl.invalidate()
++            paced=nil
+             rec.log(["k":"threadEnd","t":CACurrentMediaTime(),"stopped":isStopped])
+             DispatchQueue.main.async { LampMotion.shared.stopped36() }
+         }
+         thread.name="Direct36"
+         thread.qualityOfService = .userInteractive
++        runner=thread
+         thread.start()
+     }
+     private var isStopped: Bool { state.lock();defer{state.unlock()};return stopped }

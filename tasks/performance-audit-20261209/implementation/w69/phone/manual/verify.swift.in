@@ -1,0 +1,39 @@
+            guard HandsJournal.shared.start(model,daily,layer:layer) else {save("handsIO");return}
+            save(identity ? "manualR21":"manualStock")
+            if proc.arguments.contains("-hands69Verify") {
+                for _ in 0..<80 {
+                    if UIApplication.shared.applicationState == .active {break}
+                    await pause(200)
+                }
+                guard permitted65(), rig.playerView == .thirdPerson, model.isFeasible,
+                      !model.isComputing, !model.shotControlsBusy, daily.canStartShot(),
+                      UIDevice.current.batteryLevel > 0.2, daily.shotCount == 0 else {save("verifyBlocked");return}
+                HandsFrames.shared.mark("verifyBegin")
+                model.cancelPowerRelease()
+                model.play()
+                let end=CACurrentMediaTime()+18
+                while model.isPlaying && CACurrentMediaTime()<end && permitted65() {await pause(35)}
+                await pause(1200)
+                guard !model.isPlaying, daily.shotCount==1, permitted65() else {save("verifyStopped");return}
+                _=model.requestPlayerView(.firstPerson)
+                await pause(1700)
+                guard permitted65() else {save("verifyStopped");return}
+                if model.aimMode != .free {model.setPreferredAimMode(.free);await pause(500)}
+                if model.canNudgeP01TableAim {
+                    model.setAimTableDragging(true)
+                    for _ in 0..<24 {
+                        if !permitted65() {break}
+                        model.nudgeP01TableFreeAim(byDegrees:0.04)
+                        await pause(18)
+                    }
+                    model.setAimTableDragging(false)
+                }
+                await pause(500)
+                guard permitted65() else {save("verifyStopped");return}
+                _=model.requestPlayerView(.thirdPerson)
+                await pause(1800)
+                HandsFrames.shared.mark("verifyEnd")
+                HandsJournal.shared.sample("verified")
+                HandsJournal.shared.flush()
+                save("checked")
+            }

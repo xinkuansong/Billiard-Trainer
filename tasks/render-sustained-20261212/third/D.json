@@ -1,0 +1,152 @@
+{
+  "base": {
+    "pbr-area/pbr-none": [
+      2255571,
+      0.7550582885742188,
+      0.747833251953125
+    ],
+    "pbr-areaOut/pbr-none": [
+      0,
+      0.0,
+      0.0
+    ],
+    "pbr-area/pbr-areaOut": [
+      2255571,
+      0.7550582885742188,
+      0.747833251953125
+    ],
+    "pbr-point/pbr-none": [
+      2232462,
+      5.285652160644531,
+      5.230552673339844
+    ],
+    "pbr-pointOut/pbr-none": [
+      2232462,
+      5.285652160644531,
+      5.230552673339844
+    ],
+    "pbr-point/pbr-pointOut": [
+      0,
+      0.0,
+      0.0
+    ],
+    "w30-area/w30-areaOut": [
+      122,
+      0.000244140625,
+      0.0
+    ],
+    "w30-area/w30-none": [
+      122,
+      0.000244140625,
+      0.0
+    ],
+    "w30-none/w30-black": [
+      2256460,
+      0.0220947265625,
+      0.0060272216796875
+    ],
+    "w30-black/emission-black": [
+      359,
+      0.000244140625,
+      0.0
+    ],
+    "emission-none/emission-black": [
+      0,
+      0.0,
+      0.0
+    ],
+    "emission-area/emission-none": [
+      114,
+      0.000244140625,
+      0.0
+    ]
+  },
+  "sha": {
+    "pbr-area-base": "77804730b24de349d253ed5c4d0b0fce1cbe23d22f942e0ff131234fdc4f57b3",
+    "pbr-none-base": "acc27a26dd29a893c06d9b8d1814486a29cbcc25fd3fe3a2af026095a31c9696",
+    "pbr-areaOut-base": "acc27a26dd29a893c06d9b8d1814486a29cbcc25fd3fe3a2af026095a31c9696",
+    "pbr-point-base": "607f06a1fea4fbb0c2afd6b4f0686ff726340c2b8913a17d8194fbd92406bb60",
+    "pbr-pointOut-base": "607f06a1fea4fbb0c2afd6b4f0686ff726340c2b8913a17d8194fbd92406bb60",
+    "w30-area-base": "0f26e56cc433fd6b7602ff786f7095cf40fa9167e7616ae720b61979a6f984e6",
+    "w30-areaOut-base": "34b5d0b49203cfcfb47c95c4b6b1173857de1a37d75e22fa64601f092ae588d2",
+    "w30-none-base": "34b5d0b49203cfcfb47c95c4b6b1173857de1a37d75e22fa64601f092ae588d2",
+    "w30-black-base": "e851c9baa3a3d4e90b4d2871ed11517e0cd7e1b6f83121c19a8cb158fb69b835",
+    "emission-black-base": "c59180c0c2fd99a7b5e3ebc351ffc500c6cb7e29bff147c2ea84a893cdbd0bc9",
+    "emission-none-base": "c59180c0c2fd99a7b5e3ebc351ffc500c6cb7e29bff147c2ea84a893cdbd0bc9",
+    "emission-area-base": "1b20bf0d9d4cfe7097442c1f998008150846b18b6716ddafab00d443e40192d4",
+    "pbr-area-low": "48e10079ba59ca9f74105366f70e174404d5b38d441bc2ed187f7dbb66092d15",
+    "pbr-none-low": "530739871d7c31fe5e07cd2ddfb07d8c4da729c3ac6edd8dc87ec13129f7963e",
+    "pbr-areaOut-low": "530739871d7c31fe5e07cd2ddfb07d8c4da729c3ac6edd8dc87ec13129f7963e",
+    "pbr-point-low": "abbc07c134ff98f621d0df34dbd896ffac70d02fcb708a3fb6e510321b939096",
+    "pbr-pointOut-low": "abbc07c134ff98f621d0df34dbd896ffac70d02fcb708a3fb6e510321b939096",
+    "w30-area-low": "f44acf16f71f2d4aabab89d452e5f6e2acccb34e69020c544926e176c1721bfb",
+    "w30-areaOut-low": "fc520ab98d187ccf0596e2fb8a530e9d47b5ed3bd9f3aef8bb4d2cdc49d146a4",
+    "w30-none-low": "fc520ab98d187ccf0596e2fb8a530e9d47b5ed3bd9f3aef8bb4d2cdc49d146a4",
+    "w30-black-low": "86fe878c7d8af0629df846837ef0a111238dd817e8e8bbde8281359c268205c2",
+    "emission-black-low": "067047ad3be758be027556b8dfb9412cad9b272747bfcf284170aed3d3851d02",
+    "emission-none-low": "067047ad3be758be027556b8dfb9412cad9b272747bfcf284170aed3d3851d02",
+    "emission-area-low": "7cb57cd087a40505cf60f43e8659b3b82d9723cf2c79501e269b4caf5d948007"
+  },
+  "low": {
+    "pbr-area/pbr-none": [
+      1843784,
+      0.795135498046875,
+      0.7837982177734375
+    ],
+    "pbr-areaOut/pbr-none": [
+      0,
+      0.0,
+      0.0
+    ],
+    "pbr-area/pbr-areaOut": [
+      1843784,
+      0.795135498046875,
+      0.7837982177734375
+    ],
+    "pbr-point/pbr-none": [
+      1413328,
+      5.4149932861328125,
+      5.3484954833984375
+    ],
+    "pbr-pointOut/pbr-none": [
+      1413328,
+      5.4149932861328125,
+      5.3484954833984375
+    ],
+    "pbr-point/pbr-pointOut": [
+      0,
+      0.0,
+      0.0
+    ],
+    "w30-area/w30-areaOut": [
+      357,
+      0.000244140625,
+      0.0
+    ],
+    "w30-area/w30-none": [
+      357,
+      0.000244140625,
+      0.0
+    ],
+    "w30-none/w30-black": [
+      2161791,
+      0.045654296875,
+      0.0115966796875
+    ],
+    "w30-black/emission-black": [
+      324,
+      0.000244140625,
+      0.0
+    ],
+    "emission-none/emission-black": [
+      0,
+      0.0,
+      0.0
+    ],
+    "emission-area/emission-none": [
+      411,
+      0.000244140625,
+      0.0
+    ]
+  }
+}

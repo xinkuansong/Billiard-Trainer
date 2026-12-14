@@ -1,0 +1,6217 @@
+{
+ "stills": {
+  "source": "5fad2d04e24c2ff3d50a037b78281dc00238e26e98a8ad067a591e54db706665",
+  "pid": 718,
+  "groups": [
+   {
+    "widths": "2368+704+320",
+    "passes": 35,
+    "frames": 19
+   },
+   {
+    "widths": "2368",
+    "passes": 3,
+    "frames": 53
+   },
+   {
+    "widths": "2368+704+320",
+    "passes": 5,
+    "frames": 4
+   }
+  ],
+  "unresolved": 0,
+  "rows": [
+   {
+    "k": 1,
+    "passes": 35,
+    "miss": 1,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 42.26812,
+      "writer": 167973643,
+      "tag": "RBLayer:root-layer",
+      "written": -2768.70338,
+      "gpuEnd": -2767.53704,
+      "completed": -2767.31321,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 42.26812,
+      "writer": 167973647,
+      "tag": "RBLayer.shared:Blit",
+      "written": -2254.95096,
+      "gpuEnd": -2254.55062,
+      "completed": -2254.27858,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 42.26812,
+      "writer": 167973657,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 29.08837,
+      "gpuEnd": 41.75475,
+      "completed": 43.18088,
+      "completionBeforeRead": false
+     }
+    ]
+   },
+   {
+    "k": 2,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 68.34671,
+      "writer": 167973655,
+      "tag": "RBLayer:root-layer",
+      "written": 28.55008,
+      "gpuEnd": 41.73942,
+      "completed": 43.15079,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 68.34671,
+      "writer": 167973647,
+      "tag": "RBLayer.shared:Blit",
+      "written": -2254.95096,
+      "gpuEnd": -2254.55062,
+      "completed": -2254.27858,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 68.34671,
+      "writer": 167973657,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 29.08837,
+      "gpuEnd": 41.75475,
+      "completed": 43.18088,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 3,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 83.82313,
+      "writer": 167973655,
+      "tag": "RBLayer:root-layer",
+      "written": 28.55008,
+      "gpuEnd": 41.73942,
+      "completed": 43.15079,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 83.82313,
+      "writer": 167973647,
+      "tag": "RBLayer.shared:Blit",
+      "written": -2254.95096,
+      "gpuEnd": -2254.55062,
+      "completed": -2254.27858,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 83.82313,
+      "writer": 167973657,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 29.08837,
+      "gpuEnd": 41.75475,
+      "completed": 43.18088,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 4,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 95.05233,
+      "writer": 167973655,
+      "tag": "RBLayer:root-layer",
+      "written": 28.55008,
+      "gpuEnd": 41.73942,
+      "completed": 43.15079,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 5,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 111.79087,
+      "writer": 167973655,
+      "tag": "RBLayer:root-layer",
+      "written": 28.55008,
+      "gpuEnd": 41.73942,
+      "completed": 43.15079,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 6,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 128.64812,
+      "writer": 167973655,
+      "tag": "RBLayer:root-layer",
+      "written": 28.55008,
+      "gpuEnd": 41.73942,
+      "completed": 43.15079,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 7,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 145.23654,
+      "writer": 167973655,
+      "tag": "RBLayer:root-layer",
+      "written": 28.55008,
+      "gpuEnd": 41.73942,
+      "completed": 43.15079,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 8,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 161.9725,
+      "writer": 167973655,
+      "tag": "RBLayer:root-layer",
+      "written": 28.55008,
+      "gpuEnd": 41.73942,
+      "completed": 43.15079,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 9,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 178.53146,
+      "writer": 167973655,
+      "tag": "RBLayer:root-layer",
+      "written": 28.55008,
+      "gpuEnd": 41.73942,
+      "completed": 43.15079,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 10,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 202.41596,
+      "writer": 167973713,
+      "tag": "RBLayer:root-layer",
+      "written": 183.32262,
+      "gpuEnd": 191.678,
+      "completed": 191.83117,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 202.41596,
+      "writer": 167973715,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 183.4655,
+      "gpuEnd": 191.68558,
+      "completed": 191.85025,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 202.41596,
+      "writer": 167973657,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 29.08837,
+      "gpuEnd": 41.75475,
+      "completed": 43.18088,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 11,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 218.57533,
+      "writer": 167973713,
+      "tag": "RBLayer:root-layer",
+      "written": 183.32262,
+      "gpuEnd": 191.678,
+      "completed": 191.83117,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 218.57533,
+      "writer": 167973715,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 183.4655,
+      "gpuEnd": 191.68558,
+      "completed": 191.85025,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 218.57533,
+      "writer": 167973657,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 29.08837,
+      "gpuEnd": 41.75475,
+      "completed": 43.18088,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 12,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 228.33917,
+      "writer": 167973713,
+      "tag": "RBLayer:root-layer",
+      "written": 183.32262,
+      "gpuEnd": 191.678,
+      "completed": 191.83117,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 13,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 245.00113,
+      "writer": 167973713,
+      "tag": "RBLayer:root-layer",
+      "written": 183.32262,
+      "gpuEnd": 191.678,
+      "completed": 191.83117,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 14,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 261.72033,
+      "writer": 167973713,
+      "tag": "RBLayer:root-layer",
+      "written": 183.32262,
+      "gpuEnd": 191.678,
+      "completed": 191.83117,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 15,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 285.94313,
+      "writer": 167973747,
+      "tag": "RBLayer:root-layer",
+      "written": 264.71096,
+      "gpuEnd": 269.74267,
+      "completed": 269.90904,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 285.94313,
+      "writer": 167973715,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 183.4655,
+      "gpuEnd": 191.68558,
+      "completed": 191.85025,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 285.94313,
+      "writer": 167973749,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 264.82458,
+      "gpuEnd": 269.74733,
+      "completed": 269.93142,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 16,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 302.30558,
+      "writer": 167973747,
+      "tag": "RBLayer:root-layer",
+      "written": 264.71096,
+      "gpuEnd": 269.74267,
+      "completed": 269.90904,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 302.30558,
+      "writer": 167973715,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 183.4655,
+      "gpuEnd": 191.68558,
+      "completed": 191.85025,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 302.30558,
+      "writer": 167973749,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 264.82458,
+      "gpuEnd": 269.74733,
+      "completed": 269.93142,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 17,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 312.09429,
+      "writer": 167973747,
+      "tag": "RBLayer:root-layer",
+      "written": 264.71096,
+      "gpuEnd": 269.74267,
+      "completed": 269.90904,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 18,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 328.954,
+      "writer": 167973747,
+      "tag": "RBLayer:root-layer",
+      "written": 264.71096,
+      "gpuEnd": 269.74267,
+      "completed": 269.90904,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 19,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 345.00529,
+      "writer": 167973747,
+      "tag": "RBLayer:root-layer",
+      "written": 264.71096,
+      "gpuEnd": 269.74267,
+      "completed": 269.90904,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 20,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 369.45221,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 369.45221,
+      "writer": 167973783,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 349.81217,
+      "gpuEnd": 358.34587,
+      "completed": 358.55687,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 369.45221,
+      "writer": 167973749,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 264.82458,
+      "gpuEnd": 269.74733,
+      "completed": 269.93142,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 21,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 386.11221,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 386.11221,
+      "writer": 167973783,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 349.81217,
+      "gpuEnd": 358.34587,
+      "completed": 358.55687,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 386.11221,
+      "writer": 167973749,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 264.82458,
+      "gpuEnd": 269.74733,
+      "completed": 269.93142,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 22,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 394.91883,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 23,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 411.74671,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 24,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 428.33121,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 25,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 444.98742,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 26,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 461.69108,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 27,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 478.30429,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 28,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 497.97825,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 497.97825,
+      "writer": 167973783,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 349.81217,
+      "gpuEnd": 358.34587,
+      "completed": 358.55687,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 497.97825,
+      "writer": 167973827,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 475.37025,
+      "gpuEnd": 476.76575,
+      "completed": 476.99958,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 29,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 511.98858,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 511.98858,
+      "writer": 167973783,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 349.81217,
+      "gpuEnd": 358.34587,
+      "completed": 358.55687,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 511.98858,
+      "writer": 167973827,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 475.37025,
+      "gpuEnd": 476.76575,
+      "completed": 476.99958,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 30,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 528.27867,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 31,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 546.27375,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 32,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 563.30787,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 33,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 579.45004,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 34,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 596.23904,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 35,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 612.16729,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 36,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 629.21171,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 37,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 645.49892,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 38,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 662.92083,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 39,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 679.35017,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 40,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 696.33362,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 41,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 712.68529,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 42,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 729.61371,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 43,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 746.16179,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 44,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 763.02987,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 45,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 779.10542,
+      "writer": 167973781,
+      "tag": "RBLayer:root-layer",
+      "written": 349.70738,
+      "gpuEnd": 358.33837,
+      "completed": 358.50458,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 46,
+    "passes": 35,
+    "miss": 1,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 807.58542,
+      "writer": 167973941,
+      "tag": "RBLayer:root-layer",
+      "written": 778.48771,
+      "gpuEnd": 779.17479,
+      "completed": 779.31396,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 807.58542,
+      "writer": 167973943,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 778.6075,
+      "gpuEnd": 779.18,
+      "completed": 779.32517,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 807.58542,
+      "writer": 167973827,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 475.37025,
+      "gpuEnd": 476.76575,
+      "completed": 476.99958,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 47,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 819.49683,
+      "writer": 167973941,
+      "tag": "RBLayer:root-layer",
+      "written": 778.48771,
+      "gpuEnd": 779.17479,
+      "completed": 779.31396,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 819.49683,
+      "writer": 167973943,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 778.6075,
+      "gpuEnd": 779.18,
+      "completed": 779.32517,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 819.49683,
+      "writer": 167973827,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 475.37025,
+      "gpuEnd": 476.76575,
+      "completed": 476.99958,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 48,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 847.48946,
+      "writer": 167973941,
+      "tag": "RBLayer:root-layer",
+      "written": 778.48771,
+      "gpuEnd": 779.17479,
+      "completed": 779.31396,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 847.48946,
+      "writer": 167973953,
+      "tag": "RBLayer.shared:Blit",
+      "written": 820.3045,
+      "gpuEnd": 821.07004,
+      "completed": 821.216,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 847.48946,
+      "writer": 167973827,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 475.37025,
+      "gpuEnd": 476.76575,
+      "completed": 476.99958,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 49,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 863.47479,
+      "writer": 167973941,
+      "tag": "RBLayer:root-layer",
+      "written": 778.48771,
+      "gpuEnd": 779.17479,
+      "completed": 779.31396,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 863.47479,
+      "writer": 167973953,
+      "tag": "RBLayer.shared:Blit",
+      "written": 820.3045,
+      "gpuEnd": 821.07004,
+      "completed": 821.216,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 863.47479,
+      "writer": 167973827,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 475.37025,
+      "gpuEnd": 476.76575,
+      "completed": 476.99958,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 50,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 906.269,
+      "writer": 167973967,
+      "tag": "RBLayer:root-layer",
+      "written": 863.76204,
+      "gpuEnd": 864.31846,
+      "completed": 864.53817,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 906.269,
+      "writer": 167973953,
+      "tag": "RBLayer.shared:Blit",
+      "written": 820.3045,
+      "gpuEnd": 821.07004,
+      "completed": 821.216,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 906.269,
+      "writer": 167973969,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 863.8835,
+      "gpuEnd": 864.32692,
+      "completed": 864.59087,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 51,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 919.94412,
+      "writer": 167973967,
+      "tag": "RBLayer:root-layer",
+      "written": 863.76204,
+      "gpuEnd": 864.31846,
+      "completed": 864.53817,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 919.94412,
+      "writer": 167973953,
+      "tag": "RBLayer.shared:Blit",
+      "written": 820.3045,
+      "gpuEnd": 821.07004,
+      "completed": 821.216,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 919.94412,
+      "writer": 167973969,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 863.8835,
+      "gpuEnd": 864.32692,
+      "completed": 864.59087,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 52,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 947.00717,
+      "writer": 167973967,
+      "tag": "RBLayer:root-layer",
+      "written": 863.76204,
+      "gpuEnd": 864.31846,
+      "completed": 864.53817,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 53,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 962.96,
+      "writer": 167973967,
+      "tag": "RBLayer:root-layer",
+      "written": 863.76204,
+      "gpuEnd": 864.31846,
+      "completed": 864.53817,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 54,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 979.62325,
+      "writer": 167973967,
+      "tag": "RBLayer:root-layer",
+      "written": 863.76204,
+      "gpuEnd": 864.31846,
+      "completed": 864.53817,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 55,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 996.24029,
+      "writer": 167973967,
+      "tag": "RBLayer:root-layer",
+      "written": 863.76204,
+      "gpuEnd": 864.31846,
+      "completed": 864.53817,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 56,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1012.61125,
+      "writer": 167973967,
+      "tag": "RBLayer:root-layer",
+      "written": 863.76204,
+      "gpuEnd": 864.31846,
+      "completed": 864.53817,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 57,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1030.29767,
+      "writer": 167973967,
+      "tag": "RBLayer:root-layer",
+      "written": 863.76204,
+      "gpuEnd": 864.31846,
+      "completed": 864.53817,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 58,
+    "passes": 35,
+    "miss": 1,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1054.94996,
+      "writer": 167974025,
+      "tag": "RBLayer:root-layer",
+      "written": 1031.75096,
+      "gpuEnd": 1035.14104,
+      "completed": 1035.36479,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 1054.94996,
+      "writer": 167974027,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1031.88133,
+      "gpuEnd": 1035.14854,
+      "completed": 1035.41517,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 1054.94996,
+      "writer": 167973969,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 863.8835,
+      "gpuEnd": 864.32692,
+      "completed": 864.59087,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 59,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1066.34217,
+      "writer": 167974025,
+      "tag": "RBLayer:root-layer",
+      "written": 1031.75096,
+      "gpuEnd": 1035.14104,
+      "completed": 1035.36479,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 1066.34217,
+      "writer": 167974027,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1031.88133,
+      "gpuEnd": 1035.14854,
+      "completed": 1035.41517,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 1066.34217,
+      "writer": 167973969,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 863.8835,
+      "gpuEnd": 864.32692,
+      "completed": 864.59087,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 60,
+    "passes": 35,
+    "miss": 1,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1108.46375,
+      "writer": 167974035,
+      "tag": "RBLayer:root-layer",
+      "written": 1075.86725,
+      "gpuEnd": 1076.49633,
+      "completed": 1076.68821,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 1108.46375,
+      "writer": 167974027,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1031.88133,
+      "gpuEnd": 1035.14854,
+      "completed": 1035.41517,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 1108.46375,
+      "writer": 167974037,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1075.98075,
+      "gpuEnd": 1076.50437,
+      "completed": 1076.73813,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 61,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1117.88888,
+      "writer": 167974035,
+      "tag": "RBLayer:root-layer",
+      "written": 1075.86725,
+      "gpuEnd": 1076.49633,
+      "completed": 1076.68821,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 1117.88888,
+      "writer": 167974027,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1031.88133,
+      "gpuEnd": 1035.14854,
+      "completed": 1035.41517,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 1117.88888,
+      "writer": 167974037,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1075.98075,
+      "gpuEnd": 1076.50437,
+      "completed": 1076.73813,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 62,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1146.84725,
+      "writer": 167974035,
+      "tag": "RBLayer:root-layer",
+      "written": 1075.86725,
+      "gpuEnd": 1076.49633,
+      "completed": 1076.68821,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 63,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1161.69921,
+      "writer": 167974035,
+      "tag": "RBLayer:root-layer",
+      "written": 1075.86725,
+      "gpuEnd": 1076.49633,
+      "completed": 1076.68821,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 64,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1178.3945,
+      "writer": 167974035,
+      "tag": "RBLayer:root-layer",
+      "written": 1075.86725,
+      "gpuEnd": 1076.49633,
+      "completed": 1076.68821,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 65,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1196.89167,
+      "writer": 167974035,
+      "tag": "RBLayer:root-layer",
+      "written": 1075.86725,
+      "gpuEnd": 1076.49633,
+      "completed": 1076.68821,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 66,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1211.79317,
+      "writer": 167974035,
+      "tag": "RBLayer:root-layer",
+      "written": 1075.86725,
+      "gpuEnd": 1076.49633,
+      "completed": 1076.68821,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 67,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1229.44333,
+      "writer": 167974035,
+      "tag": "RBLayer:root-layer",
+      "written": 1075.86725,
+      "gpuEnd": 1076.49633,
+      "completed": 1076.68821,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 68,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 377,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1246.0275,
+      "writer": 167974035,
+      "tag": "RBLayer:root-layer",
+      "written": 1075.86725,
+      "gpuEnd": 1076.49633,
+      "completed": 1076.68821,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 69,
+    "passes": 35,
+    "miss": 1,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1272.01267,
+      "writer": 167974095,
+      "tag": "RBLayer:root-layer",
+      "written": 1244.57833,
+      "gpuEnd": 1245.47871,
+      "completed": 1245.79204,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 1272.01267,
+      "writer": 167974099,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1244.77112,
+      "gpuEnd": 1245.48417,
+      "completed": 1245.80829,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 1272.01267,
+      "writer": 167974037,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1075.98075,
+      "gpuEnd": 1076.50437,
+      "completed": 1076.73813,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 70,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1284.98821,
+      "writer": 167974095,
+      "tag": "RBLayer:root-layer",
+      "written": 1244.57833,
+      "gpuEnd": 1245.47871,
+      "completed": 1245.79204,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 1284.98821,
+      "writer": 167974099,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1244.77112,
+      "gpuEnd": 1245.48417,
+      "completed": 1245.80829,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 1284.98821,
+      "writer": 167974037,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1075.98075,
+      "gpuEnd": 1076.50437,
+      "completed": 1076.73813,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 71,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1313.40621,
+      "writer": 167974095,
+      "tag": "RBLayer:root-layer",
+      "written": 1244.57833,
+      "gpuEnd": 1245.47871,
+      "completed": 1245.79204,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 72,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1329.19563,
+      "writer": 167974095,
+      "tag": "RBLayer:root-layer",
+      "written": 1244.57833,
+      "gpuEnd": 1245.47871,
+      "completed": 1245.79204,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 73,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1346.17563,
+      "writer": 167974095,
+      "tag": "RBLayer:root-layer",
+      "written": 1244.57833,
+      "gpuEnd": 1245.47871,
+      "completed": 1245.79204,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 74,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1363.49379,
+      "writer": 167974095,
+      "tag": "RBLayer:root-layer",
+      "written": 1244.57833,
+      "gpuEnd": 1245.47871,
+      "completed": 1245.79204,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 75,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1379.999,
+      "writer": 167974095,
+      "tag": "RBLayer:root-layer",
+      "written": 1244.57833,
+      "gpuEnd": 1245.47871,
+      "completed": 1245.79204,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 76,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1396.90325,
+      "writer": 167974095,
+      "tag": "RBLayer:root-layer",
+      "written": 1244.57833,
+      "gpuEnd": 1245.47871,
+      "completed": 1245.79204,
+      "completionBeforeRead": true
+     }
+    ]
+   }
+  ]
+ },
+ "feedback": {
+  "source": "3cc68f2496cf8e0776c1d00c6855cfe49dc809479591cde28f5346292c12f61c",
+  "pid": 731,
+  "groups": [
+   {
+    "widths": "2368+704+320",
+    "passes": 35,
+    "frames": 8
+   },
+   {
+    "widths": "2368+320",
+    "passes": 5,
+    "frames": 1
+   },
+   {
+    "widths": "2368",
+    "passes": 3,
+    "frames": 64
+   },
+   {
+    "widths": "2368",
+    "passes": 4,
+    "frames": 1
+   },
+   {
+    "widths": "2368+704+320",
+    "passes": 5,
+    "frames": 2
+   },
+   {
+    "widths": "2368+704",
+    "passes": 5,
+    "frames": 2
+   }
+  ],
+  "unresolved": 1,
+  "rows": [
+   {
+    "k": 1,
+    "passes": 35,
+    "miss": 1,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 43.66212,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 43.66212,
+      "writer": 184774842,
+      "tag": "RBLayer.shared:Blit",
+      "written": -2203.21858,
+      "gpuEnd": -2202.85875,
+      "completed": -2202.60788,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 43.66212,
+      "writer": 184774852,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 28.78342,
+      "gpuEnd": 37.04237,
+      "completed": 38.31133,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 2,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 69.09333,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 69.09333,
+      "writer": 184774842,
+      "tag": "RBLayer.shared:Blit",
+      "written": -2203.21858,
+      "gpuEnd": -2202.85875,
+      "completed": -2202.60788,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 69.09333,
+      "writer": 184774852,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 28.78342,
+      "gpuEnd": 37.04237,
+      "completed": 38.31133,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 3,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 80.28192,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 80.28192,
+      "writer": 184774852,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 28.78342,
+      "gpuEnd": 37.04237,
+      "completed": 38.31133,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 4,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 96.88708,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 5,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 113.63342,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 6,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 130.27267,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 7,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 147.08737,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 8,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 163.56621,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 9,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 180.12287,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 10,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 196.87792,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 11,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 214.58696,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 12,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 230.98654,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 13,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 247.85483,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 14,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 263.87787,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 15,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 281.10967,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 16,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 297.82229,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 17,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 313.83542,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 18,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 331.2355,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 19,
+    "passes": 4,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 347.20725,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 20,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 364.53587,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 21,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 381.05054,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 22,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 397.22142,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 23,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 414.34092,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 24,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 430.5935,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 25,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 448.00779,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 26,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 464.738,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 27,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 480.65633,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 28,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 500.55683,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 500.55683,
+      "writer": 184775010,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 477.376,
+      "gpuEnd": 478.5335,
+      "completed": 478.80087,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 500.55683,
+      "writer": 184774852,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 28.78342,
+      "gpuEnd": 37.04237,
+      "completed": 38.31133,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 29,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 516.50617,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 516.50617,
+      "ambiguous": [
+       184775010,
+       184775030
+      ]
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 516.50617,
+      "writer": 184774852,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 28.78342,
+      "gpuEnd": 37.04237,
+      "completed": 38.31133,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 30,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 532.99637,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 532.99637,
+      "writer": 184775030,
+      "tag": "RBLayer.shared:Blit",
+      "written": 515.803,
+      "gpuEnd": 519.03254,
+      "completed": 519.21367,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 31,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 548.86267,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 548.86267,
+      "writer": 184775030,
+      "tag": "RBLayer.shared:Blit",
+      "written": 515.803,
+      "gpuEnd": 519.03254,
+      "completed": 519.21367,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 32,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 565.03892,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 33,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 581.0095,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 34,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 597.7285,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 35,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 613.95433,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 36,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 631.48229,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 37,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 648.60442,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 38,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 664.55346,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 39,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 681.34229,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 40,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 697.96233,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 41,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 714.33617,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 42,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 731.28787,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 43,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 748.79187,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 44,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 765.03746,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 45,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 782.01779,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 46,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 798.08921,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 47,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 815.05287,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 48,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 831.13667,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 49,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 848.11529,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 50,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 864.11583,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 51,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 881.32921,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 52,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 898.61021,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 53,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 915.41133,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 54,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 931.09583,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 55,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 948.39371,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 56,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 965.14958,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 57,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 981.35771,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 58,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 999.06296,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 59,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1014.61321,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 60,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1030.85492,
+      "writer": 184774850,
+      "tag": "RBLayer:root-layer",
+      "written": 28.34987,
+      "gpuEnd": 37.02675,
+      "completed": 38.28262,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 61,
+    "passes": 35,
+    "miss": 1,
+    "planes": [
+     {
+      "surface": 394,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1061.43467,
+      "writer": 184775218,
+      "tag": "RBLayer:root-layer",
+      "written": 1033.85721,
+      "gpuEnd": 1045.09108,
+      "completed": 1045.26096,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 1061.43467,
+      "writer": 184775030,
+      "tag": "RBLayer.shared:Blit",
+      "written": 515.803,
+      "gpuEnd": 519.03254,
+      "completed": 519.21367,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 1061.43467,
+      "writer": 184775220,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1034.02567,
+      "gpuEnd": 1045.09871,
+      "completed": 1045.27408,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 62,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 394,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1072.97887,
+      "writer": 184775218,
+      "tag": "RBLayer:root-layer",
+      "written": 1033.85721,
+      "gpuEnd": 1045.09108,
+      "completed": 1045.26096,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 1072.97887,
+      "writer": 184775030,
+      "tag": "RBLayer.shared:Blit",
+      "written": 515.803,
+      "gpuEnd": 519.03254,
+      "completed": 519.21367,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 1072.97887,
+      "writer": 184775220,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1034.02567,
+      "gpuEnd": 1045.09871,
+      "completed": 1045.27408,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 63,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 394,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1097.89287,
+      "writer": 184775218,
+      "tag": "RBLayer:root-layer",
+      "written": 1033.85721,
+      "gpuEnd": 1045.09108,
+      "completed": 1045.26096,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 64,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 394,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1114.75367,
+      "writer": 184775218,
+      "tag": "RBLayer:root-layer",
+      "written": 1033.85721,
+      "gpuEnd": 1045.09108,
+      "completed": 1045.26096,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 65,
+    "passes": 35,
+    "miss": 1,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1142.34529,
+      "writer": 184775246,
+      "tag": "RBLayer:root-layer",
+      "written": 1117.62604,
+      "gpuEnd": 1128.15846,
+      "completed": 1128.35129,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 1142.34529,
+      "writer": 184775248,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1117.77883,
+      "gpuEnd": 1128.16317,
+      "completed": 1128.36492,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 1142.34529,
+      "writer": 184775220,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1034.02567,
+      "gpuEnd": 1045.09871,
+      "completed": 1045.27408,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 66,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1155.90942,
+      "writer": 184775246,
+      "tag": "RBLayer:root-layer",
+      "written": 1117.62604,
+      "gpuEnd": 1128.15846,
+      "completed": 1128.35129,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 1155.90942,
+      "writer": 184775248,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1117.77883,
+      "gpuEnd": 1128.16317,
+      "completed": 1128.36492,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 1155.90942,
+      "writer": 184775220,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1034.02567,
+      "gpuEnd": 1045.09871,
+      "completed": 1045.27408,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 67,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1181.28617,
+      "writer": 184775246,
+      "tag": "RBLayer:root-layer",
+      "written": 1117.62604,
+      "gpuEnd": 1128.15846,
+      "completed": 1128.35129,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 68,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1215.49242,
+      "writer": 184775246,
+      "tag": "RBLayer:root-layer",
+      "written": 1117.62604,
+      "gpuEnd": 1128.15846,
+      "completed": 1128.35129,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 69,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1231.58479,
+      "writer": 184775246,
+      "tag": "RBLayer:root-layer",
+      "written": 1117.62604,
+      "gpuEnd": 1128.15846,
+      "completed": 1128.35129,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 70,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1248.44233,
+      "writer": 184775246,
+      "tag": "RBLayer:root-layer",
+      "written": 1117.62604,
+      "gpuEnd": 1128.15846,
+      "completed": 1128.35129,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 71,
+    "passes": 35,
+    "miss": 1,
+    "planes": [
+     {
+      "surface": 394,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1275.7405,
+      "writer": 184775280,
+      "tag": "RBLayer:root-layer",
+      "written": 1246.01437,
+      "gpuEnd": 1247.60221,
+      "completed": 1247.75283,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 1275.7405,
+      "writer": 184775248,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1117.77883,
+      "gpuEnd": 1128.16317,
+      "completed": 1128.36492,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 1275.7405,
+      "writer": 184775285,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1246.31133,
+      "gpuEnd": 1247.60817,
+      "completed": 1247.76658,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 72,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 394,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1288.51604,
+      "writer": 184775280,
+      "tag": "RBLayer:root-layer",
+      "written": 1246.01437,
+      "gpuEnd": 1247.60221,
+      "completed": 1247.75283,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 1288.51604,
+      "writer": 184775248,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1117.77883,
+      "gpuEnd": 1128.16317,
+      "completed": 1128.36492,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 1288.51604,
+      "writer": 184775285,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 1246.31133,
+      "gpuEnd": 1247.60817,
+      "completed": 1247.76658,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 73,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 394,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1315.03029,
+      "writer": 184775280,
+      "tag": "RBLayer:root-layer",
+      "written": 1246.01437,
+      "gpuEnd": 1247.60221,
+      "completed": 1247.75283,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 74,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 394,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1331.05787,
+      "writer": 184775280,
+      "tag": "RBLayer:root-layer",
+      "written": 1246.01437,
+      "gpuEnd": 1247.60221,
+      "completed": 1247.75283,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 75,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 394,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1347.9355,
+      "writer": 184775280,
+      "tag": "RBLayer:root-layer",
+      "written": 1246.01437,
+      "gpuEnd": 1247.60221,
+      "completed": 1247.75283,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 76,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 394,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1365.00679,
+      "writer": 184775280,
+      "tag": "RBLayer:root-layer",
+      "written": 1246.01437,
+      "gpuEnd": 1247.60221,
+      "completed": 1247.75283,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 77,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 394,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1381.49067,
+      "writer": 184775280,
+      "tag": "RBLayer:root-layer",
+      "written": 1246.01437,
+      "gpuEnd": 1247.60221,
+      "completed": 1247.75283,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 78,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 394,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1398.15392,
+      "writer": 184775280,
+      "tag": "RBLayer:root-layer",
+      "written": 1246.01437,
+      "gpuEnd": 1247.60221,
+      "completed": 1247.75283,
+      "completionBeforeRead": true
+     }
+    ]
+   }
+  ]
+ },
+ "core": {
+  "source": "51349766f34fd52db231268966f322d68338bf6d625341fc3b3fd3c2099ebc41",
+  "pid": 744,
+  "groups": [
+   {
+    "widths": "2368+704+320",
+    "passes": 35,
+    "frames": 3
+   },
+   {
+    "widths": "2368",
+    "passes": 3,
+    "frames": 72
+   },
+   {
+    "widths": "2368+704+320",
+    "passes": 5,
+    "frames": 4
+   },
+   {
+    "widths": "2368+704",
+    "passes": 5,
+    "frames": 2
+   }
+  ],
+  "unresolved": 0,
+  "rows": [
+   {
+    "k": 1,
+    "passes": 35,
+    "miss": 1,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 47.37454,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 47.37454,
+      "writer": 201574185,
+      "tag": "RBLayer.shared:Blit",
+      "written": -2304.1385,
+      "gpuEnd": -2303.74058,
+      "completed": -2303.43267,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 47.37454,
+      "writer": 201574195,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 17.43533,
+      "gpuEnd": 29.30862,
+      "completed": 29.5785,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 2,
+    "passes": 35,
+    "miss": 1,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 71.92092,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 71.92092,
+      "writer": 201574185,
+      "tag": "RBLayer.shared:Blit",
+      "written": -2304.1385,
+      "gpuEnd": -2303.74058,
+      "completed": -2303.43267,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 71.92092,
+      "writer": 201574195,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 17.43533,
+      "gpuEnd": 29.30862,
+      "completed": 29.5785,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 3,
+    "passes": 35,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 83.30517,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 83.30517,
+      "writer": 201574185,
+      "tag": "RBLayer.shared:Blit",
+      "written": -2304.1385,
+      "gpuEnd": -2303.74058,
+      "completed": -2303.43267,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 83.30517,
+      "writer": 201574195,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 17.43533,
+      "gpuEnd": 29.30862,
+      "completed": 29.5785,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 4,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 114.04708,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 5,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 129.47317,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 6,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 146.111,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 7,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 162.63046,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 8,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 179.28492,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 9,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 196.02425,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 10,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 212.66546,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 11,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 229.26125,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 12,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 245.82796,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 13,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 262.46158,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 14,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 279.27833,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 15,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 297.04625,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 16,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 313.93187,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 17,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 329.25183,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 18,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 345.74292,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 19,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 363.63471,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 20,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 379.6595,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 21,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 397.12692,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 22,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 413.63629,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 23,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 431.04217,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 24,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 447.1445,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 25,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 462.67933,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 26,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 481.86271,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 481.86271,
+      "writer": 201574341,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 458.80462,
+      "gpuEnd": 463.54388,
+      "completed": 463.76904,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 481.86271,
+      "writer": 201574195,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 17.43533,
+      "gpuEnd": 29.30862,
+      "completed": 29.5785,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 27,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 497.88775,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 497.88775,
+      "writer": 201574341,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 458.80462,
+      "gpuEnd": 463.54388,
+      "completed": 463.76904,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 497.88775,
+      "writer": 201574195,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 17.43533,
+      "gpuEnd": 29.30862,
+      "completed": 29.5785,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 28,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 514.137,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 514.137,
+      "writer": 201574361,
+      "tag": "RBLayer.shared:Blit",
+      "written": 498.68758,
+      "gpuEnd": 500.23496,
+      "completed": 500.345,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 29,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 531.45458,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 531.45458,
+      "writer": 201574361,
+      "tag": "RBLayer.shared:Blit",
+      "written": 498.68758,
+      "gpuEnd": 500.23496,
+      "completed": 500.345,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 30,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 547.67504,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 31,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 563.82629,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 32,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 580.17854,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 33,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 596.45062,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 34,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 613.47004,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 35,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 629.69004,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 36,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 647.03858,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 37,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 663.73192,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 38,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 680.73954,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 39,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 696.96017,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 40,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 713.77829,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 41,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 730.40233,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 42,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 747.00396,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 43,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 763.10063,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 44,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 780.10346,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 45,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 797.08808,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 46,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 813.22146,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 47,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 830.50867,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 48,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 846.41383,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 49,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 863.44854,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 50,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 880.12688,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 51,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 896.59121,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 52,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 913.71821,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 53,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 929.81246,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 54,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 946.74188,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 55,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 963.60587,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 56,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 979.89971,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 57,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 997.03504,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 58,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1013.22412,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 59,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1030.69338,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 60,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1048.34738,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 1048.34738,
+      "writer": 201574361,
+      "tag": "RBLayer.shared:Blit",
+      "written": 498.68758,
+      "gpuEnd": 500.23496,
+      "completed": 500.345,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 1048.34738,
+      "writer": 201574195,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 17.43533,
+      "gpuEnd": 29.30862,
+      "completed": 29.5785,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 61,
+    "passes": 5,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1065.22287,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 376,
+      "size": [
+       704,
+       256
+      ],
+      "read": 1065.22287,
+      "writer": 201574361,
+      "tag": "RBLayer.shared:Blit",
+      "written": 498.68758,
+      "gpuEnd": 500.23496,
+      "completed": 500.345,
+      "completionBeforeRead": true
+     },
+     {
+      "surface": 378,
+      "size": [
+       320,
+       256
+      ],
+      "read": 1065.22287,
+      "writer": 201574195,
+      "tag": "RBLayer.shared:root-layer",
+      "written": 17.43533,
+      "gpuEnd": 29.30862,
+      "completed": 29.5785,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 62,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1080.25329,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 63,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1097.17467,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 64,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1113.33908,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 65,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1130.34658,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 66,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1146.56633,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 67,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1163.84579,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 68,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1181.00346,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 69,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1196.78813,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 70,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1213.70279,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 71,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1230.19783,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 72,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1247.77392,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 73,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1263.743,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 74,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1280.12908,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 75,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1297.03408,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 76,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1314.36371,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 77,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1330.28104,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 78,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1346.80958,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 79,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1363.80283,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 80,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1380.50183,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   },
+   {
+    "k": 81,
+    "passes": 3,
+    "miss": 0,
+    "planes": [
+     {
+      "surface": 375,
+      "size": [
+       2368,
+       1664
+      ],
+      "read": 1397.86558,
+      "writer": 201574193,
+      "tag": "RBLayer:root-layer",
+      "written": 17.14313,
+      "gpuEnd": 29.29425,
+      "completed": 29.54429,
+      "completionBeforeRead": true
+     }
+    ]
+   }
+  ]
+ }
+}

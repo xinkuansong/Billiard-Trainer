@@ -1,0 +1,114 @@
+{
+  "A1": {
+    "first": {
+      "movingPoseCount": 73,
+      "meanPoseGapMs": 50.4653773148473,
+      "p95PoseGapMs": 84.13879166619154,
+      "maxPoseGapMs": 100.1140416628914,
+      "drawerOccupiedPct": 89.29505517157429,
+      "apiMs": 1896.53683333745,
+      "apiOverlapMs": 1819.122666696785,
+      "apiOverlapPct": 95.9181300737284,
+      "afterDeadlineMs": 951.3390001666266,
+      "afterDeadlineOverlapMs": 864.4390417975956,
+      "afterDeadlineOverlapPct": 90.86551078492414
+    },
+    "third": {
+      "movingPoseCount": 70,
+      "meanPoseGapMs": 23.864848429988395,
+      "p95PoseGapMs": 49.931249996006954,
+      "maxPoseGapMs": 52.502124999591615,
+      "drawerOccupiedPct": 47.144350707501914,
+      "apiMs": 279.2445416780538,
+      "apiOverlapMs": 261.2577916806913,
+      "apiOverlapPct": 93.55878188727507,
+      "afterDeadlineMs": 540.3481668108725,
+      "afterDeadlineOverlapMs": 284.8703750569257,
+      "afterDeadlineOverlapPct": 52.71978190251422
+    }
+  },
+  "B1": {
+    "first": {
+      "movingPoseCount": 70,
+      "meanPoseGapMs": 48.31447584539369,
+      "p95PoseGapMs": 66.78633333649486,
+      "maxPoseGapMs": 93.9524583372986,
+      "drawerOccupiedPct": 88.63051023205028,
+      "apiMs": 1856.3388333714101,
+      "apiOverlapMs": 1783.6890000326093,
+      "apiOverlapPct": 96.08639155563766,
+      "afterDeadlineMs": 692.8747918063891,
+      "afterDeadlineOverlapMs": 624.7799167758785,
+      "afterDeadlineOverlapPct": 90.1721240495731
+    },
+    "third": {
+      "movingPoseCount": 70,
+      "meanPoseGapMs": 38.89532729469162,
+      "p95PoseGapMs": 50.11379166535335,
+      "maxPoseGapMs": 50.74491666891845,
+      "drawerOccupiedPct": 90.34018076545668,
+      "apiMs": 664.5846666506259,
+      "apiOverlapMs": 651.8862083248678,
+      "apiOverlapPct": 98.08926402263299,
+      "afterDeadlineMs": 1255.403041788668,
+      "afterDeadlineOverlapMs": 1145.3797918147757,
+      "afterDeadlineOverlapPct": 91.23602171481649
+    }
+  },
+  "B2": {
+    "first": {
+      "movingPoseCount": 72,
+      "meanPoseGapMs": 49.30049413149032,
+      "p95PoseGapMs": 66.84441666584462,
+      "maxPoseGapMs": 99.95750000234693,
+      "drawerOccupiedPct": 91.1878720023815,
+      "apiMs": 1935.3602083210717,
+      "apiOverlapMs": 1861.905999998271,
+      "apiOverlapPct": 96.20462340772613,
+      "afterDeadlineMs": 775.0032501426176,
+      "afterDeadlineOverlapMs": 711.3330418142141,
+      "afterDeadlineOverlapPct": 91.78452370145715
+    },
+    "third": {
+      "movingPoseCount": 71,
+      "meanPoseGapMs": 39.05085297623633,
+      "p95PoseGapMs": 53.20824999944307,
+      "maxPoseGapMs": 72.35612499789568,
+      "drawerOccupiedPct": 90.4050550630731,
+      "apiMs": 680.3428333005286,
+      "apiOverlapMs": 666.9644166686339,
+      "apiOverlapPct": 98.03357719416367,
+      "afterDeadlineMs": 1259.6947085112333,
+      "afterDeadlineOverlapMs": 1143.1563751029898,
+      "afterDeadlineOverlapPct": 90.74868437401202
+    }
+  },
+  "A2": {
+    "first": {
+      "movingPoseCount": 74,
+      "meanPoseGapMs": 50.21276655256085,
+      "p95PoseGapMs": 83.26674999989336,
+      "maxPoseGapMs": 93.46016666677315,
+      "drawerOccupiedPct": 90.34603782851887,
+      "apiMs": 1922.2546249438892,
+      "apiOverlapMs": 1841.116333300306,
+      "apiOverlapPct": 95.77900395760777,
+      "afterDeadlineMs": 947.1067502017831,
+      "afterDeadlineOverlapMs": 874.252333494951,
+      "afterDeadlineOverlapPct": 92.30768689048934
+    },
+    "third": {
+      "movingPoseCount": 69,
+      "meanPoseGapMs": 28.37573039216616,
+      "p95PoseGapMs": 50.179458332422655,
+      "maxPoseGapMs": 76.70245833287481,
+      "drawerOccupiedPct": 56.95084255819047,
+      "apiMs": 330.80920830980176,
+      "apiOverlapMs": 314.8210416766233,
+      "apiOverlapPct": 95.16695236058676,
+      "afterDeadlineMs": 790.4775418428471,
+      "afterDeadlineOverlapMs": 489.07137505011633,
+      "afterDeadlineOverlapPct": 61.870369385819615
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "batch": "R1b",
+  "status": "implemented_pending_central_validation",
+  "worktree": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d04c",
+  "base_sha": "c9a35029451b7648a63532272dfed29173fceeea",
+  "files": [
+    {
+      "path": "CuePhys/Core/Scene/MobileReferenceLighting.swift",
+      "sha256": "49fe3110f9909741249e743e611819033dd05b4ab855286b4c902b26a3e11499"
+    },
+    {
+      "path": "CuePhysTests/ClothAppearanceTests.swift",
+      "sha256": "4f825e05f0ec7a06f988cf99a8f37664de7040a080f2046aa0a50f01e6cc2c03",
+      "prior_sha256": "6871e722c85b8a381514c15019e3e96562967457b5355bfba19958b4bc0d2b21"
+    }
+  ],
+  "selectors": [
+    "CuePhysTests/ClothAppearanceTests/testClothBounceSceneEntrySkipsRepeatedWritesAndHandlesNewMaterials",
+    "CuePhysTests/ClothAppearanceTests/testClothBounceMatchesOriginalWritesAcrossCopyAndShaderReinstallation",
+    "CuePhysTests/ClothAppearanceTests/testClothBounceSubmissionDoesNotRetainMaterial",
+    "CuePhysTests/ClothAppearanceTests/testRailAppearanceSurvivesMaterialLifecycles",
+    "CuePhysTests/ClothAppearanceTests/testApprovedBrightnessSurvivesAppearanceAndSceneRebuilds",
+    "CuePhysTests/ClothAppearanceTests/testIsolationRestorationAndShadowBindingsAcrossPipelines",
+    "CuePhysTests/ClothAppearanceTests/testRenderPaletteAndGreenRestoration",
+    "CuePhysTests/ClothAppearanceTests/testReferenceLightingPaletteAndBounce"
+  ],
+  "new_selectors": [
+    "testClothBounceSceneEntrySkipsRepeatedWritesAndHandlesNewMaterials",
+    "testClothBounceMatchesOriginalWritesAcrossCopyAndShaderReinstallation",
+    "testClothBounceSubmissionDoesNotRetainMaterial"
+  ],
+  "configuration": "Debug; per-material DEBUG writeCount, no shared reset",
+  "executed_here": false,
+  "static_checks": {
+    "git_diff_check": "passed"
+  },
+  "oracle": "Original direct NSValue/setValue on independent copied material for every ClothColor; existing renderer images/green restoration retained",
+  "workload": "Real AngleTrainingScene.applyClothColor 120 calls; per unique compatible material delta=1 for first camel then 0; real configureBallInstances and shared/isolated temporary scene branches",
+  "native_ui_pending": [
+    "Daily clearance 3D same-cloth repeated updates and new ball",
+    "Settings six cloth colors, persistence and training page",
+    "iPhone/iPad Light/Dark same frame visual comparison"
+  ],
+  "risks": [
+    "Not compiled or executed in child; central queue must verify SceneKit copy/weak-release behavior",
+    "Native UI old training navigation needs adaptation before invoking ClothColorUITests whole test"
+  ],
+  "rail_fixture_revision": {
+    "reason": "Verified baseline supports32BitFloatFiltering=false; keep strict supported/fallback contracts",
+    "changed_scope": "Only testRailAppearanceSurvivesMaterialLifecycles and CryptoKit import",
+    "parse_debug_exit": 0,
+    "parse_release_exit": 0,
+    "compiled_or_executed": false,
+    "attachment": "rail-lifecycle-capability-and-stages",
+    "must_compare_same_fixture_on_before_and_candidate": true,
+    "scope_integrity_check": "Restoring old function and removing new import exactly reproduces previous handoff SHA"
+  }
+}

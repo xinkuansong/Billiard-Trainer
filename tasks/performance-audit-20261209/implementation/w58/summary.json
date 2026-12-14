@@ -1,0 +1,80 @@
+{
+ "images": {
+  "idle": {
+   "W57": "771b104862fc1e220b3487622ceb6e3d468422c43a57ee28db2b8770df1ec684",
+   "reference": "771b104862fc1e220b3487622ceb6e3d468422c43a57ee28db2b8770df1ec684",
+   "candidate": "771b104862fc1e220b3487622ceb6e3d468422c43a57ee28db2b8770df1ec684"
+  },
+  "down": {
+   "W57": "28ce5ef791424b36fafd998a119efbf0167519ad4cf40dce5bfed267e1dd0158",
+   "reference": "28ce5ef791424b36fafd998a119efbf0167519ad4cf40dce5bfed267e1dd0158",
+   "candidate": "28ce5ef791424b36fafd998a119efbf0167519ad4cf40dce5bfed267e1dd0158"
+  }
+ },
+ "inputs": {
+  "layers.json": "fddd71596c6543bcaa8eecc25380b3f58bc3a9dbb575c3b81b19f405f4852946",
+  "timing.json": "495d4b3d84672ed08dd30d8dadece9a3b544d2253e25f9d3df2559f20f5dfa25",
+  "visible.json": "b3d0ea306bf7b28dc625fb2cd86ae891b16b1fc6382e44200479513d8c2fffd4",
+  "quality.json": "784a93dffaa8cad4fd230efe61e128b6c0bbc6819028150aabc5b6c21d339424"
+ },
+ "modes": {
+  "1": {
+   "poses": [
+    1,
+    2,
+    5,
+    6
+   ],
+   "counts": [
+    9,
+    9,
+    5,
+    3
+   ],
+   "fragmentIntervals": 26,
+   "sumPerFrameUnion": 18.00234,
+   "intervals": [
+    16.66537,
+    16.66538,
+    16.66529
+   ],
+   "coverage": [
+    1,
+    2,
+    5,
+    6
+   ],
+   "firstFrameMiss": 2,
+   "thirdFrameMargin": 4.1587
+  },
+  "0": {
+   "poses": [
+    1,
+    2,
+    5,
+    6
+   ],
+   "counts": [
+    35,
+    5,
+    35,
+    5
+   ],
+   "fragmentIntervals": 80,
+   "sumPerFrameUnion": 28.2302,
+   "intervals": [
+    16.66537,
+    33.33067,
+    16.66542
+   ],
+   "coverage": [
+    1,
+    2,
+    5,
+    6
+   ],
+   "firstFrameMiss": 2,
+   "thirdFrameMargin": -1.3324
+  }
+ }
+}

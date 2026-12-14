@@ -1,0 +1,814 @@
+{
+  "columns": [
+    "command",
+    "indexBuffer",
+    "indexCount",
+    "cull",
+    "uniformOffset"
+  ],
+  "draws": [
+    [
+      627,
+      404,
+      58830,
+      0,
+      4160
+    ],
+    [
+      632,
+      405,
+      31176,
+      0,
+      4288
+    ],
+    [
+      637,
+      407,
+      56232,
+      2,
+      4352
+    ],
+    [
+      644,
+      408,
+      15720,
+      0,
+      4416
+    ],
+    [
+      649,
+      409,
+      17448,
+      2,
+      4480
+    ],
+    [
+      653,
+      410,
+      197472,
+      2,
+      4544
+    ],
+    [
+      660,
+      411,
+      14160,
+      0,
+      4608
+    ],
+    [
+      746,
+      406,
+      300342,
+      0,
+      5120
+    ]
+  ],
+  "depthState": "D6AF88BB860A5E3D",
+  "depthWords": [
+    225,
+    6,
+    1,
+    0,
+    0,
+    7,
+    0,
+    0,
+    0,
+    4294967295,
+    4294967295,
+    0,
+    7,
+    0,
+    0,
+    0,
+    4294967295,
+    4294967295
+  ],
+  "cameraSHA256": "992f14220087a4b4c88c1d52bead001a35707130081f925709e695759e3f2255",
+  "assumptions": [
+    "Only #404 has cloth lift. Other shared-position subsets modeled opaque, depth-writing, no discard, displacement, stencil or bias. No balls or other draws.",
+    "W27 tags and state words empirically decoded. Words 6,1 consistent with greaterEqual/write. Same nearest positive optical-axis depth used for every pose.",
+    "Stride 4 centers at (4i+.5,4j+.5). low/base require archived standalone #404 coverage=4. first56 is reconstructed at same frame size with no MSAA gate.",
+    "Depth margin mm = 1000*(1/q404-1/qNearestOther), q=-1/viewZ. Front if qOther>q404+1e-5. Behind uses symmetric epsilon. Percentiles min,p1,p5,p50,p95,max.",
+    "Eligibility is geometry only. Singular-value ratio is not sampler taps. Zone counts refer to original #404, proxy direction-samples = 8*coverage+56*near, not GPU invocations or savings."
+  ],
+  "poses": {
+    "low": {
+      "centerCount": 134847,
+      "camera": [
+        [
+          -0.17737468169111784,
+          0.061259270744411884,
+          -0.982234963765207,
+          -1.72
+        ],
+        [
+          0.0,
+          0.9980608197610739,
+          0.062246285494422994,
+          0.909
+        ],
+        [
+          0.984143395189428,
+          0.011040915076027724,
+          -0.1770307202134966,
+          -0.31
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "projectionY": 3.4793341159820557,
+      "coverageConflicts": 0,
+      "frontBySubset": {
+        "405": 0,
+        "407": 68008,
+        "408": 6982,
+        "409": 0,
+        "410": 0,
+        "411": 0,
+        "406": 2494
+      },
+      "cases": {
+        "alone": {
+          "front": 0,
+          "behind": 0,
+          "absent": 134770,
+          "ties": 0,
+          "frontMM": [],
+          "behindMM": [],
+          "within1mm": 0,
+          "frontBeyondMM": {
+            "1": 0,
+            "5": 0,
+            "10": 0,
+            "20": 0,
+            "50": 0
+          },
+          "remaining": 134770,
+          "flat": 60621,
+          "bed": 48186,
+          "eligible": 44354,
+          "eligibleFraction": 0.329108852118424,
+          "ratio": [
+            1.001197,
+            1.055776,
+            1.092335,
+            3.70818,
+            18.092622,
+            81.013177
+          ],
+          "ratioAbove": {
+            "4": 60036,
+            "8": 38149,
+            "16": 9915
+          },
+          "coverage": 539080,
+          "near": 12484,
+          "tested": 4856,
+          "directionSamples": 5011744
+        },
+        "only407": {
+          "front": 68008,
+          "behind": 9213,
+          "absent": 57549,
+          "ties": 0,
+          "frontMM": [
+            0.475422,
+            6.427303,
+            20.406457,
+            56.744192,
+            91.145224,
+            96.231209
+          ],
+          "behindMM": [
+            0.231198,
+            12.267566,
+            36.763514,
+            116.631549,
+            1163.017347,
+            1275.930938
+          ],
+          "within1mm": 5,
+          "frontBeyondMM": {
+            "1": 68007,
+            "5": 67627,
+            "10": 66629,
+            "20": 64687,
+            "50": 38359
+          },
+          "remaining": 66762,
+          "flat": 48518,
+          "bed": 48186,
+          "eligible": 44354,
+          "eligibleFraction": 0.664359965249693,
+          "ratio": [
+            1.001197,
+            1.062643,
+            1.10795,
+            8.727805,
+            21.806788,
+            81.013177
+          ],
+          "ratioAbove": {
+            "4": 57289,
+            "8": 38125,
+            "16": 9902
+          },
+          "coverage": 267048,
+          "near": 12484,
+          "tested": 4856,
+          "directionSamples": 2835488
+        },
+        "without407": {
+          "front": 9476,
+          "behind": 78562,
+          "absent": 46723,
+          "ties": 9,
+          "frontMM": [
+            0.001712,
+            0.037805,
+            0.180653,
+            25.220863,
+            58.082391,
+            58.911911
+          ],
+          "behindMM": [
+            0.002008,
+            0.458263,
+            1.734763,
+            1266.112159,
+            2461.101962,
+            2689.670112
+          ],
+          "within1mm": 3871,
+          "frontBeyondMM": {
+            "1": 6406,
+            "5": 6402,
+            "10": 6402,
+            "20": 6402,
+            "50": 1597
+          },
+          "remaining": 125294,
+          "flat": 60621,
+          "bed": 48186,
+          "eligible": 44354,
+          "eligibleFraction": 0.3539993934266605,
+          "ratio": [
+            1.001197,
+            1.05419,
+            1.098637,
+            3.866867,
+            18.513384,
+            81.013177
+          ],
+          "ratioAbove": {
+            "4": 60036,
+            "8": 38149,
+            "16": 9915
+          },
+          "coverage": 501176,
+          "near": 12484,
+          "tested": 4856,
+          "directionSamples": 4708512
+        },
+        "all": {
+          "front": 71920,
+          "behind": 53671,
+          "absent": 9179,
+          "ties": 0,
+          "frontMM": [
+            0.475422,
+            6.608008,
+            21.351752,
+            53.215924,
+            90.984293,
+            96.231209
+          ],
+          "behindMM": [
+            0.231198,
+            37.015627,
+            49.895026,
+            1192.118209,
+            2193.40412,
+            2644.457094
+          ],
+          "within1mm": 5,
+          "frontBeyondMM": {
+            "1": 71919,
+            "5": 71535,
+            "10": 70537,
+            "20": 68595,
+            "50": 38362
+          },
+          "remaining": 62850,
+          "flat": 48518,
+          "bed": 48186,
+          "eligible": 44354,
+          "eligibleFraction": 0.7057120127287192,
+          "ratio": [
+            1.001197,
+            1.160645,
+            1.724138,
+            9.067753,
+            22.045702,
+            81.013177
+          ],
+          "ratioAbove": {
+            "4": 57289,
+            "8": 38125,
+            "16": 9902
+          },
+          "coverage": 251400,
+          "near": 12484,
+          "tested": 4856,
+          "directionSamples": 2710304
+        }
+      }
+    },
+    "base": {
+      "centerCount": 140738,
+      "camera": [
+        [
+          -0.4887453019618988,
+          0.2593662738800049,
+          -0.8329806923866272,
+          -1.9467194080352783
+        ],
+        [
+          1.4901161193847656e-08,
+          0.9547863006591797,
+          0.2972929775714874,
+          1.524379014968872
+        ],
+        [
+          0.8724263310432434,
+          0.14530056715011597,
+          -0.46664732694625854,
+          -0.9329904317855835
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "projectionY": 3.4793341159820557,
+      "coverageConflicts": 0,
+      "frontBySubset": {
+        "405": 0,
+        "407": 6617,
+        "408": 794,
+        "409": 0,
+        "410": 0,
+        "411": 0,
+        "406": 422
+      },
+      "cases": {
+        "alone": {
+          "front": 0,
+          "behind": 0,
+          "absent": 140672,
+          "ties": 0,
+          "frontMM": [],
+          "behindMM": [],
+          "within1mm": 0,
+          "frontBeyondMM": {
+            "1": 0,
+            "5": 0,
+            "10": 0,
+            "20": 0,
+            "50": 0
+          },
+          "remaining": 140672,
+          "flat": 125292,
+          "bed": 120689,
+          "eligible": 120689,
+          "eligibleFraction": 0.85794614422202,
+          "ratio": [
+            1.007327,
+            1.385147,
+            1.845357,
+            2.607065,
+            4.506038,
+            56.099102
+          ],
+          "ratioAbove": {
+            "4": 14832,
+            "8": 768,
+            "16": 47
+          },
+          "coverage": 562688,
+          "near": 32420,
+          "tested": 12788,
+          "directionSamples": 6317024
+        },
+        "only407": {
+          "front": 6617,
+          "behind": 8113,
+          "absent": 125942,
+          "ties": 0,
+          "frontMM": [
+            0.042251,
+            9.227834,
+            25.528898,
+            78.979729,
+            152.68547,
+            228.527379
+          ],
+          "behindMM": [
+            0.274789,
+            6.116649,
+            14.060521,
+            65.902279,
+            282.217365,
+            335.957115
+          ],
+          "within1mm": 5,
+          "frontBeyondMM": {
+            "1": 6615,
+            "5": 6595,
+            "10": 6537,
+            "20": 6381,
+            "50": 5838
+          },
+          "remaining": 134055,
+          "flat": 121616,
+          "bed": 120689,
+          "eligible": 120689,
+          "eligibleFraction": 0.9002946551788445,
+          "ratio": [
+            1.007327,
+            1.390788,
+            1.844619,
+            2.599399,
+            4.378331,
+            38.143897
+          ],
+          "ratioAbove": {
+            "4": 12776,
+            "8": 96,
+            "16": 28
+          },
+          "coverage": 536220,
+          "near": 32420,
+          "tested": 12788,
+          "directionSamples": 6105280
+        },
+        "without407": {
+          "front": 1199,
+          "behind": 72167,
+          "absent": 67306,
+          "ties": 0,
+          "frontMM": [
+            0.403601,
+            2.667681,
+            2.726402,
+            3.680805,
+            89.679204,
+            131.01502
+          ],
+          "behindMM": [
+            0.171553,
+            90.915145,
+            140.624311,
+            484.484312,
+            1236.939555,
+            1965.20667
+          ],
+          "within1mm": 4,
+          "frontBeyondMM": {
+            "1": 1198,
+            "5": 507,
+            "10": 426,
+            "20": 422,
+            "50": 406
+          },
+          "remaining": 139473,
+          "flat": 124983,
+          "bed": 120689,
+          "eligible": 120689,
+          "eligibleFraction": 0.8653216034644698,
+          "ratio": [
+            1.007327,
+            1.385463,
+            1.844804,
+            2.601411,
+            4.458206,
+            56.099102
+          ],
+          "ratioAbove": {
+            "4": 14126,
+            "8": 431,
+            "16": 46
+          },
+          "coverage": 557892,
+          "near": 32420,
+          "tested": 12788,
+          "directionSamples": 6278656
+        },
+        "all": {
+          "front": 6617,
+          "behind": 71802,
+          "absent": 62253,
+          "ties": 0,
+          "frontMM": [
+            0.042251,
+            9.227834,
+            25.528898,
+            78.979735,
+            152.68547,
+            228.527379
+          ],
+          "behindMM": [
+            0.274789,
+            20.960044,
+            57.753012,
+            437.648998,
+            1217.273899,
+            1965.20667
+          ],
+          "within1mm": 5,
+          "frontBeyondMM": {
+            "1": 6615,
+            "5": 6595,
+            "10": 6537,
+            "20": 6381,
+            "50": 5838
+          },
+          "remaining": 134055,
+          "flat": 121616,
+          "bed": 120689,
+          "eligible": 120689,
+          "eligibleFraction": 0.9002946551788445,
+          "ratio": [
+            1.007327,
+            1.390788,
+            1.844619,
+            2.599399,
+            4.378331,
+            38.143897
+          ],
+          "ratioAbove": {
+            "4": 12776,
+            "8": 96,
+            "16": 28
+          },
+          "coverage": 536220,
+          "near": 32420,
+          "tested": 12788,
+          "directionSamples": 6105280
+        }
+      }
+    },
+    "first56": {
+      "centerCount": 93755,
+      "camera": [
+        [
+          -0.22397739,
+          -0.013651105,
+          -0.9744988,
+          -1.9557025
+        ],
+        [
+          8.0128454e-10,
+          0.99990195,
+          -0.014006961,
+          0.95290905
+        ],
+        [
+          0.9745944,
+          -0.003137243,
+          -0.2239554,
+          -0.4597053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "projectionY": 4.0889426137131695,
+      "frontBySubset": {
+        "405": 0,
+        "407": 24907,
+        "408": 10,
+        "409": 0,
+        "410": 0,
+        "411": 0,
+        "406": 1117
+      },
+      "cases": {
+        "alone": {
+          "front": 0,
+          "behind": 0,
+          "absent": 93755,
+          "ties": 0,
+          "frontMM": [],
+          "behindMM": [],
+          "within1mm": 0,
+          "frontBeyondMM": {
+            "1": 0,
+            "5": 0,
+            "10": 0,
+            "20": 0,
+            "50": 0
+          },
+          "remaining": 93755,
+          "flat": 57051,
+          "bed": 55241,
+          "eligible": 54262,
+          "eligibleFraction": 0.5787637992640392,
+          "ratio": [
+            1.003374,
+            1.057768,
+            1.079557,
+            7.125099,
+            17.520485,
+            164.695185
+          ],
+          "ratioAbove": {
+            "4": 64330,
+            "8": 38940,
+            "16": 7069
+          }
+        },
+        "only407": {
+          "front": 24907,
+          "behind": 9476,
+          "absent": 59372,
+          "ties": 0,
+          "frontMM": [
+            0.26336,
+            4.604948,
+            11.369041,
+            78.138903,
+            92.711047,
+            95.984891
+          ],
+          "behindMM": [
+            0.120258,
+            11.401173,
+            34.758507,
+            100.705765,
+            1011.162817,
+            1116.504689
+          ],
+          "within1mm": 6,
+          "frontBeyondMM": {
+            "1": 24905,
+            "5": 24594,
+            "10": 23855,
+            "20": 22409,
+            "50": 17801
+          },
+          "remaining": 68848,
+          "flat": 55726,
+          "bed": 55241,
+          "eligible": 54262,
+          "eligibleFraction": 0.7881419939577039,
+          "ratio": [
+            1.003374,
+            1.153048,
+            1.762818,
+            8.599411,
+            18.560099,
+            164.695185
+          ],
+          "ratioAbove": {
+            "4": 62986,
+            "8": 38914,
+            "16": 7051
+          }
+        },
+        "without407": {
+          "front": 1125,
+          "behind": 62922,
+          "absent": 29708,
+          "ties": 0,
+          "frontMM": [
+            0.947695,
+            25.476752,
+            31.024902,
+            55.101021,
+            60.790752,
+            74.130003
+          ],
+          "behindMM": [
+            1.062105,
+            182.24146,
+            401.803919,
+            1313.753316,
+            2213.772616,
+            2654.424866
+          ],
+          "within1mm": 2,
+          "frontBeyondMM": {
+            "1": 1123,
+            "5": 1117,
+            "10": 1117,
+            "20": 1117,
+            "50": 764
+          },
+          "remaining": 92630,
+          "flat": 57051,
+          "bed": 55241,
+          "eligible": 54262,
+          "eligibleFraction": 0.5857929396523804,
+          "ratio": [
+            1.003374,
+            1.057754,
+            1.079257,
+            7.179909,
+            17.569494,
+            164.695185
+          ],
+          "ratioAbove": {
+            "4": 64330,
+            "8": 38940,
+            "16": 7069
+          }
+        },
+        "all": {
+          "front": 24917,
+          "behind": 58156,
+          "absent": 10682,
+          "ties": 0,
+          "frontMM": [
+            0.26336,
+            4.543483,
+            11.313695,
+            78.120747,
+            92.710443,
+            95.984891
+          ],
+          "behindMM": [
+            0.120258,
+            36.442635,
+            48.669738,
+            1149.859764,
+            2143.769515,
+            2632.768457
+          ],
+          "within1mm": 8,
+          "frontBeyondMM": {
+            "1": 24913,
+            "5": 24596,
+            "10": 23857,
+            "20": 22411,
+            "50": 17805
+          },
+          "remaining": 68838,
+          "flat": 55726,
+          "bed": 55241,
+          "eligible": 54262,
+          "eligibleFraction": 0.7882564862430634,
+          "ratio": [
+            1.003374,
+            1.157692,
+            1.776017,
+            8.600713,
+            18.560521,
+            164.695185
+          ],
+          "ratioAbove": {
+            "4": 62986,
+            "8": 38914,
+            "16": 7051
+          }
+        }
+      }
+    }
+  },
+  "provenance": {
+    "output/performance-daily-wave27-20261212/third.gputrace/index": "78235d23612d38bac1ad697c03f4bc1e6338b9cd01d6ae8ee65067f6cfd121d8",
+    "output/performance-daily-wave27-20261212/third.gputrace/store0": "db38cc7f1e0a6540a758e15f8ac0dce343034bd90b53d95148014d366c31d39e",
+    "output/performance-daily-wave27-20261212/third.gputrace/capture": "44abacbfbe058e6b7a275f7fddf198709df1ef43f5896ac83a1b81af3c810e20",
+    "output/performance-daily-wave27-20261212/third.gputrace/device-resources-0x108bd6700": "f949ee197ae6b8549776f9e6c02eb435495b8a0fd3d6d593faaef7b6de359f1e",
+    "output/local-test-runs/8a51b7e76e294236a7cdaafc5fcc48f6/evidence/W27/TaiNi-0.surface": "8576121e91a43a17cc4268ff5af826eda4721fa38aa513507b88cc126e7b1b49",
+    "output/local-test-runs/8a51b7e76e294236a7cdaafc5fcc48f6/evidence/W27/scene.json": "5e1682a64c10cf1b7d90180ba546a983a1cf084a7690ce454b82ab5f85f7041b",
+    "output/local-test-runs/8a51b7e76e294236a7cdaafc5fcc48f6/evidence/W27/ab-error.json": "b1614a0e722c85dc58c034d88161d48846eb73c00d57756f316742f22e12d98c",
+    "output/performance-daily-wave27-20261212/A16-counters.csv": "23d4a2db96efecce082d9e44f22203b07c3737d20fe6dd4368a013fedb359f01",
+    "output/local-test-runs/d2f8b17a13d74432937e2abf56dc44de/evidence/geometry.json": "a832a2a641d6ade008868cb13669482d05de2e580cfb4e270d0a82e5aac25018",
+    "/Users/song/projects/13.billiard_trainer/output/performance-daily-wave27-20261212/third.gputrace/MTLBuffer-675-0": "be42af112793a78eebe8b512da724c36c1bb9109a28ffef21f1caf4eab46a2a7",
+    "/Users/song/projects/13.billiard_trainer/output/performance-daily-wave27-20261212/third.gputrace/MTLBuffer-404-0": "0f448ef6899246367d1d77bd36b66c843a4d051cf01e5a00d73995aba9f81bea",
+    "/Users/song/projects/13.billiard_trainer/output/performance-daily-wave27-20261212/third.gputrace/MTLBuffer-405-0": "4e82bef59e3757528d11b5a930636dbc55ee46798d3895ed621bd674ec6c8c12",
+    "/Users/song/projects/13.billiard_trainer/output/performance-daily-wave27-20261212/third.gputrace/MTLBuffer-407-0": "93c47dd7ef674c9c44c65310437145cae77b2401ccfe0e9a003a81eb6274b7f8",
+    "/Users/song/projects/13.billiard_trainer/output/performance-daily-wave27-20261212/third.gputrace/MTLBuffer-408-0": "bc6eacbc7795782a36027ae3b23fd5c322267d53bb8ca2f2d06bddc3787ff8fc",
+    "/Users/song/projects/13.billiard_trainer/output/performance-daily-wave27-20261212/third.gputrace/MTLBuffer-409-0": "69d9c7bbcd09d3369af3fa948ee0be6bee891a0512368e84f6827772a28ea762",
+    "/Users/song/projects/13.billiard_trainer/output/performance-daily-wave27-20261212/third.gputrace/MTLBuffer-410-0": "ae8729196a55a97d21659f92101328699c3b014640b7c87b3ff17b1c3d71c439",
+    "/Users/song/projects/13.billiard_trainer/output/performance-daily-wave27-20261212/third.gputrace/MTLBuffer-411-0": "53393a654478534fdacb32f7743e06f8e1f4d8ac3dbf6ad6f840f0f47f5731ba",
+    "/Users/song/projects/13.billiard_trainer/output/performance-daily-wave27-20261212/third.gputrace/MTLBuffer-406-0": "8f6beb99b5ed1dd3d40fd27ce0d3656bcb7baf40ed26e23094a9c439f9cb7a83",
+    "/Users/song/projects/13.billiard_trainer/output/performance-daily-wave27-20261212/third.gputrace/MTLBuffer-400-0": "b1f3de41c5af8f59b1e575e532e7c8f67b1baa99a14d941d69bb2c13671f76dc",
+    "/Users/song/projects/13.billiard_trainer/output/performance-daily-wave27-20261212/third.gputrace/MTLBuffer-402-0": "a155fd792271cb63d84ab3bcbcfe0347de311f0344eff32a0107b2b0f8699753",
+    "tasks/render-sustained-20261212/response/device.json": "cda1eede227ba8587d87613f76a09d855fbee41f91f43e4b115b17ca8d13c067",
+    "output/local-test-runs/707ead91ecee49b39faefde255452623/evidence/low-zones.npz": "2d0bb664216e68e3611a8ee1e11c6c5d912bb0b6f90c44b556affd096a0e84ec",
+    "output/local-test-runs/707ead91ecee49b39faefde255452623/evidence/base-zones.npz": "57f6023d3888614f0c7b8ee0349b2e974be4cf0e3a81200f686f9502029b221f"
+  }
+}

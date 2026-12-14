@@ -1,0 +1,101 @@
+{
+ "pid": 2099,
+ "raw": "27150789c7bd30ccd084aa17af6a0153da63d6de550eb6512d575ce6bf1682fd",
+ "env": {
+  "brightness": 0.800000011920929,
+  "charging": 1,
+  "level": 0.5,
+  "lowPower": false,
+  "thermal": 0
+ },
+ "end": {
+  "brightness": 0.800000011920929,
+  "charging": 1,
+  "level": 0.5,
+  "lowPower": false,
+  "thermal": 0
+ },
+ "actualBegin": [
+  435,
+  366
+ ],
+ "actualEnd": [
+  548,
+  366
+ ],
+ "firstPerson": true,
+ "touchToRecognition": 327.1713,
+ "receiveToRecognition": 313.0125,
+ "duration": 1402.2203,
+ "accepted": 78,
+ "pans": 79,
+ "deltaTotal": 9.7073382884264,
+ "shownInPan": 76,
+ "positive": 100,
+ "zeros": 2,
+ "matched": 72,
+ "touchToFirst": null,
+ "panToFirst": null,
+ "second": null,
+ "firstMatched": [
+  [
+   5,
+   3,
+   119.6659
+  ],
+  [
+   6,
+   4,
+   136.3313
+  ],
+  [
+   7,
+   5,
+   152.9966
+  ],
+  [
+   8,
+   6,
+   169.662
+  ]
+ ],
+ "afterAimToReceipt": {
+  "n": 72,
+  "median": 53.003,
+  "p95": 53.2506,
+  "max": 53.2837
+ },
+ "changedGaps": {
+  "n": 71,
+  "median": 16.665,
+  "p95": 16.6707,
+  "max": 33.3333
+ },
+ "intervals": {
+  "n": 75,
+  "median": 16.665,
+  "p95": 16.6699,
+  "max": 33.3307
+ },
+ "long": 1,
+ "lastKept": true,
+ "solved": true,
+ "rest": true,
+ "released": true,
+ "matchCode": "fa1c519e236717faf0d039bdaf73c0e10f1e9e6c40bfcf4c7ad88ae8d2900526",
+ "originalReader": "2c050f87ff648d5a0a12b9291190a89998a64779e9f865c7169027b6f803a3f0",
+ "references": {
+  "native": {
+   "sameEndpoints": false,
+   "sameInputs": false,
+   "sameLast": false,
+   "angleDelta": 5.21540641784668e-08
+  },
+  "direct": {
+   "sameEndpoints": false,
+   "sameInputs": false,
+   "sameLast": false,
+   "angleDelta": 1.4901161193847656e-08
+  }
+ }
+}

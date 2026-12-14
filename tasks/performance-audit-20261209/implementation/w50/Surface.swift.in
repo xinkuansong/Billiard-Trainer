@@ -1,0 +1,171 @@
+@MainActor private enum TableViewportFactory {
+    static func make(daily: Bool, perspective: Bool, color: UIColor) -> LayoutReportingViewport {
+        #if DEBUG
+        if daily,
+           ProcessInfo.processInfo.arguments.contains("-daily.directRenderingTrial") {
+            let host = DailyTableSurface(frame: .zero)
+            host.select(perspective: perspective, color: color)
+            return host
+        }
+        #endif
+        return LayoutAwareSceneView()
+    }
+}
+
+extension TableSceneSurface {
+    @MainActor var activeDirectTable: DirectTableView? {
+        (self as? DailyTableSurface)?.mounted as? DirectTableView
+    }
+}
+
+// Only the renderer changes. The coordinator, recognizers, overlays, and coordinate
+// space stay on this view for its entire SwiftUI lifetime.
+@MainActor private final class DailyTableSurface: UIView, LayoutReportingSurface {
+    var onLayout: (() -> Void)?
+    var onWindowChange: (() -> Void)?
+    let native: LayoutAwareSceneView
+    private(set) var cached: DirectTableView?
+    private(set) var mounted: TableSceneViewport
+    private var failed = false
+
+    override init(frame: CGRect) {
+        let initial = LayoutAwareSceneView()
+        native = initial
+        mounted = initial
+        super.init(frame: frame)
+        isOpaque = false
+        install(native)
+    }
+    required init?(coder: NSCoder) { fatalError("No storyboard") }
+
+    private func install(_ child: TableSceneViewport) {
+        child.frame = bounds
+        child.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        child.isUserInteractionEnabled = false
+        insertSubview(child, at: 0)
+    }
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        mounted.frame = bounds
+        onLayout?()
+    }
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        onWindowChange?()
+    }
+
+    func select(perspective: Bool, color: UIColor) {
+        guard perspective, color.isEqual(UIColor.black), !failed else {
+            swap(to: native, color: color)
+            return
+        }
+        if cached == nil {
+            guard let gpu = MTLCreateSystemDefaultDevice(), gpu.supportsTextureSampleCount(4),
+                  let commands = gpu.makeCommandQueue() else {
+                failed = true
+                swap(to: native, color: color)
+                return
+            }
+            let view = DirectTableView(device: gpu, commands: commands)
+            view.onDrawFailure = { [weak self, weak view] in
+                guard let self, let view, self.mounted === view else { return }
+                // Fail closed for this host. A later SwiftUI update mustn't retry in a loop.
+                self.failed = true
+                self.swap(to: self.native, color: self.backgroundColor ?? .black)
+                self.cached = nil
+                self.onWindowChange?()
+            }
+            cached = view
+        }
+        if let cached { swap(to: cached, color: color) }
+    }
+
+    private func swap(to next: TableSceneViewport, color: UIColor) {
+        guard next !== mounted else { return }
+        let old = mounted
+        let table = old.scene, camera = old.pointOfView, callbacks = old.delegate
+        let playing = old.isPlaying, rate = old.preferredFramesPerSecond
+        if let previous = old as? DirectTableView {
+            previous.retireDraws()
+        }
+        old.removeFromSuperview()
+        old.isPlaying = false
+        old.delegate = nil
+        old.pointOfView = nil
+        old.scene = nil
+
+        mounted = next
+        next.allowsCameraControl = false
+        next.antialiasingMode = .multisampling4X
+        next.preferredFramesPerSecond = rate
+        next.backgroundColor = color
+        next.scene = table
+        next.pointOfView = camera
+        next.delegate = callbacks
+        install(next)
+        next.isPlaying = playing
+        next.setNeedsDisplay()
+    }
+
+    override var backgroundColor: UIColor? {
+        didSet { mounted.backgroundColor = backgroundColor }
+    }
+    var scene: SCNScene? {
+        get { mounted.scene }
+        set { mounted.scene = newValue }
+    }
+    var pointOfView: SCNNode? {
+        get { mounted.pointOfView }
+        set { mounted.pointOfView = newValue }
+    }
+    var delegate: SCNSceneRendererDelegate? {
+        get { mounted.delegate }
+        set { mounted.delegate = newValue }
+    }
+    var isPlaying: Bool {
+        get { mounted.isPlaying }
+        set { mounted.isPlaying = newValue }
+    }
+    var allowsCameraControl: Bool {
+        get { mounted.allowsCameraControl }
+        set { mounted.allowsCameraControl = newValue }
+    }
+    var antialiasingMode: SCNAntialiasingMode {
+        get { mounted.antialiasingMode }
+        set { mounted.antialiasingMode = newValue }
+    }
+    var preferredFramesPerSecond: Int {
+        get { mounted.preferredFramesPerSecond }
+        set { mounted.preferredFramesPerSecond = newValue }
+    }
+    var rendersContinuously: Bool {
+        get { mounted.rendersContinuously }
+        set { mounted.rendersContinuously = newValue }
+    }
+    var isJitteringEnabled: Bool { mounted.isJitteringEnabled }
+    var autoenablesDefaultLighting: Bool { mounted.autoenablesDefaultLighting }
+    var sceneTime: TimeInterval { mounted.sceneTime }
+    var device: MTLDevice? { mounted.device }
+    func projectPoint(_ point: SCNVector3) -> SCNVector3 { mounted.projectPoint(point) }
+    func unprojectPoint(_ point: SCNVector3) -> SCNVector3 { mounted.unprojectPoint(point) }
+    func hitTest(_ point: CGPoint, options: [SCNHitTestOption:Any]?) -> [SCNHitTestResult] {
+        mounted.hitTest(point, options: options)
+    }
+}
+
+// Each attachment owns its own token. A late failure, including one delivered by
+// Metal after a rapid 3D -> 2D -> 3D transition, cannot replace the new owner.
+private final class TableDrawToken: @unchecked Sendable {
+    private let lock = NSLock()
+    private var valid = true
+    private let fallback: @MainActor @Sendable () -> Void
+    init(_ fallback: @escaping @MainActor @Sendable () -> Void) { self.fallback = fallback }
+    var current: Bool { lock.withLock { valid } }
+    func retire() { lock.withLock { valid = false } }
+    func fail() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.current else { return }
+            self.fallback()
+        }
+    }
+}

@@ -1,0 +1,165 @@
+{
+ "source": "85b7575a49865ef6ac04c47ff5f5ad3bf89d63106362a6f4de5ae32727e725ed",
+ "code": "bc5c6cb7956f41f3658825f19ff7a99abb81daf54e64abfca020909cd3e2d819",
+ "case": [
+  {
+   "previous": 37,
+   "observedNext": 40,
+   "latestIfDueNow": 39,
+   "previousMoveFinishedBeforeTickMS": 3.1455416610697284,
+   "advanceBeforeActualSendMS": 7.904625002993271,
+   "nextPeriodWouldMissByMS": 17.11720832827268
+  },
+  {
+   "previous": 45,
+   "observedNext": 48,
+   "latestIfDueNow": 47,
+   "previousMoveFinishedBeforeTickMS": 2.7481249926495366,
+   "advanceBeforeActualSendMS": 7.8537916706409305,
+   "nextPeriodWouldMissByMS": 17.084541657823138
+  },
+  {
+   "previous": 58,
+   "observedNext": 61,
+   "latestIfDueNow": 60,
+   "previousMoveFinishedBeforeTickMS": 3.4610416551004164,
+   "advanceBeforeActualSendMS": 7.875166673329659,
+   "nextPeriodWouldMissByMS": 17.145208323199768
+  },
+  {
+   "previous": 74,
+   "observedNext": 77,
+   "latestIfDueNow": 76,
+   "previousMoveFinishedBeforeTickMS": 3.653666666650679,
+   "advanceBeforeActualSendMS": 7.836541670258157,
+   "nextPeriodWouldMissByMS": 17.13874999404652
+  }
+ ],
+ "thresholds": [
+  {
+   "g": 27,
+   "solveMS": 17.838874999142718,
+   "toMoveMS": 15.470375008590054,
+   "withWriteMS": 14.806083338044118,
+   "reductionAtMovePct": 13.27718250543538,
+   "reductionIncludingWritePct": 17.00102535190333
+  },
+  {
+   "g": 40,
+   "solveMS": 16.798833334178198,
+   "toMoveMS": 15.098083335033152,
+   "withWriteMS": 14.42312500148546,
+   "reductionAtMovePct": 10.124214969647749,
+   "reductionIncludingWritePct": 14.142103117716054
+  },
+  {
+   "g": 48,
+   "solveMS": 26.546458335360512,
+   "toMoveMS": 16.128750001371372,
+   "withWriteMS": 15.289333336113486,
+   "reductionAtMovePct": 39.24330772256918,
+   "reductionIncludingWritePct": 42.40537421992849
+  },
+  {
+   "g": 61,
+   "solveMS": 25.597166662919335,
+   "toMoveMS": 15.288583337678574,
+   "withWriteMS": 14.40004166943254,
+   "reductionAtMovePct": 40.27236084755435,
+   "reductionIncludingWritePct": 43.74361092748291
+  },
+  {
+   "g": 69,
+   "solveMS": 22.506416666146833,
+   "toMoveMS": 16.256625000096392,
+   "withWriteMS": 15.4294583335286,
+   "reductionAtMovePct": 27.768932561579675,
+   "reductionIncludingWritePct": 31.444180731191583
+  },
+  {
+   "g": 77,
+   "solveMS": 20.556208328343928,
+   "toMoveMS": 16.17433333012741,
+   "withWriteMS": 15.396249997138511,
+   "reductionAtMovePct": 21.31655278164587,
+   "reductionIncludingWritePct": 25.10170284706936
+  }
+ ],
+ "sameFramePct": [
+  57.706856415390654,
+  66.67750839752331,
+  77.93758427662854
+ ],
+ "sixBeforeNextPct": [
+  10.124214969647749,
+  24.54274267161277,
+  40.27236084755435
+ ],
+ "sixWithOriginalWritePct": [
+  14.142103117716054,
+  28.27294178913047,
+  43.74361092748291
+ ],
+ "lastTwo": [
+  [
+   84,
+   "request",
+   -0.04922616666590329
+  ],
+  [
+   84,
+   "queue",
+   -0.03260058333398774
+  ],
+  [
+   84,
+   "return",
+   -0.01261483333655633
+  ],
+  [
+   84,
+   "preview",
+   -0.01260408333473606
+  ],
+  [
+   84,
+   "applyEnd",
+   -0.011577333338209428
+  ],
+  [
+   84,
+   "apply",
+   -0.011575416669074912
+  ],
+  [
+   85,
+   "request",
+   3.949999518226832e-05
+  ],
+  [
+   85,
+   "queue",
+   0.01019816666666884
+  ],
+  [
+   85,
+   "return",
+   0.02991216666123364
+  ],
+  [
+   85,
+   "preview",
+   0.02992479166277917
+  ],
+  [
+   85,
+   "applyEnd",
+   0.03096358333277749
+  ],
+  [
+   85,
+   "apply",
+   0.03096558333345456
+  ]
+ ]
+}

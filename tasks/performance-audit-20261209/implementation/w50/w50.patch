@@ -1,0 +1,359 @@
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -81,6 +81,7 @@
+     @Environment(\.tableEntryFrameAction) private var entryFrameAction
+     let scene: AngleTrainingScene
+     @Binding var cameraMode: AngleTrainingScene.CameraMode
++    var isDailyViewport = false
+     /// Adaptive hosts supply the same 2D reference in both camera modes.
+     var pocketDisplayOrientation: PocketDisplay.Orientation? = nil
+     var interactionMode: InteractionMode = .cameraControl
+@@ -164,7 +165,7 @@
+ 
+     func makeUIView(context: Context) -> UIView {
+         if let pocketDisplayOrientation { scene.pocketDisplayOrientation = pocketDisplayOrientation }
+-        let scnView = TableViewportFactory.make(scene: scene, perspective: cameraMode == .perspective3D,
++        let scnView = TableViewportFactory.make(daily: isDailyViewport, perspective: cameraMode == .perspective3D,
+                                                  color: backgroundColor)
+         scnView.onLayout = { [weak coordinator = context.coordinator] in
+             coordinator?.synchronizeViewportAfterLayout()
+@@ -265,6 +266,9 @@
+ 
+     func updateUIView(_ surface: UIView, context: Context) {
+         guard let uiView = surface as? TableSceneViewport else { preconditionFailure("Unknown table surface") }
++        (uiView as? DailyTableSurface)?.select(
++            perspective: isDailyViewport && cameraMode == .perspective3D,
++            color: backgroundColor)
+         context.coordinator.bindP01ViewSelection()
+         if let pocketDisplayOrientation { scene.pocketDisplayOrientation = pocketDisplayOrientation }
+         #if DEBUG
+@@ -374,6 +378,8 @@
+         coordinator.endAimDrag()
+         coordinator.cancelClothDrag()
+         coordinator.stopRenderLoop()
++        uiView.activeDirectTable?.retireDraws()
++        if coordinator.scene.closeupViewport === uiView { coordinator.scene.closeupViewport = nil }
+         // 2D/3D layouts replace this child view while FreePlayView stays visible.
+         // The page owns visibility; teardown only detaches this renderer's target.
+         coordinator.setDaily3DDiagnostics(nil)
+@@ -555,7 +561,7 @@
+                 overlay.scene = renderScene
+                 overlay.pointOfView = overlayCamera
+             }
+-            if overlay.superview == nil { view.insertSubview(overlay, at: 0) }
++            if overlay.superview == nil { view.insertSubview(overlay, at: view is DailyTableSurface ? 1 : 0) }
+             mergedOverlay = overlay
+         }
+ 
+@@ -840,7 +846,7 @@
+             imageView.accessibilityIdentifier = "shotCamera.temporaryTopDownOverlay"
+             imageView.accessibilityLabel = "临时俯视球桌叠层"
+             imageView.image = image
+-            if imageView.superview == nil { view.insertSubview(imageView, at: 0) }
++            if imageView.superview == nil { view.insertSubview(imageView, at: view is DailyTableSurface ? 1 : 0) }
+             temporaryTopDownImageView = imageView
+             temporaryTopDownImageBounds = view.bounds
+             temporaryTopDownImageReadableRect = frame.readableRect
+@@ -1515,7 +1521,7 @@
+             bindP01ViewSelection()
+             displayLinkCallbackCount += 1
+             defer {
+-                if let direct = scnView as? DirectTableView, direct.isPlaying { direct.requestTableDraw() }
++                if let direct = scnView?.activeDirectTable, direct.isPlaying { direct.requestTableDraw() }
+             }
+             daily3DDiagnostics?.displayLinkCallback()
+             defer {
+@@ -3344,16 +3350,174 @@
+ private typealias LayoutReportingViewport = UIView & LayoutReportingSurface
+ 
+ @MainActor private enum TableViewportFactory {
+-    static func make(scene: AngleTrainingScene, perspective: Bool, color: UIColor) -> LayoutReportingViewport {
++    static func make(daily: Bool, perspective: Bool, color: UIColor) -> LayoutReportingViewport {
+         #if DEBUG
+-        if ProcessInfo.processInfo.arguments.contains("-daily.directRenderingTrial"),
+-           scene.tablePreferencePage == .dailyClearance, perspective, color.isEqual(UIColor.black),
+-           let gpu = MTLCreateSystemDefaultDevice(), gpu.supportsTextureSampleCount(4),
+-           let commands = gpu.makeCommandQueue() {
+-            return DirectTableView(device: gpu, commands: commands)
++        if daily,
++           ProcessInfo.processInfo.arguments.contains("-daily.directRenderingTrial") {
++            let host = DailyTableSurface(frame: .zero)
++            host.select(perspective: perspective, color: color)
++            return host
+         }
+         #endif
+         return LayoutAwareSceneView()
++    }
++}
++
++extension TableSceneSurface {
++    @MainActor var activeDirectTable: DirectTableView? {
++        (self as? DailyTableSurface)?.mounted as? DirectTableView
++    }
++}
++
++// Only the renderer changes. The coordinator, recognizers, overlays, and coordinate
++// space stay on this view for its entire SwiftUI lifetime.
++@MainActor private final class DailyTableSurface: UIView, LayoutReportingSurface {
++    var onLayout: (() -> Void)?
++    var onWindowChange: (() -> Void)?
++    let native: LayoutAwareSceneView
++    private(set) var cached: DirectTableView?
++    private(set) var mounted: TableSceneViewport
++    private var failed = false
++
++    override init(frame: CGRect) {
++        let initial = LayoutAwareSceneView()
++        native = initial
++        mounted = initial
++        super.init(frame: frame)
++        isOpaque = false
++        install(native)
++    }
++    required init?(coder: NSCoder) { fatalError("No storyboard") }
++
++    private func install(_ child: TableSceneViewport) {
++        child.frame = bounds
++        child.autoresizingMask = [.flexibleWidth, .flexibleHeight]
++        child.isUserInteractionEnabled = false
++        insertSubview(child, at: 0)
++    }
++    override func layoutSubviews() {
++        super.layoutSubviews()
++        mounted.frame = bounds
++        onLayout?()
++    }
++    override func didMoveToWindow() {
++        super.didMoveToWindow()
++        onWindowChange?()
++    }
++
++    func select(perspective: Bool, color: UIColor) {
++        guard perspective, color.isEqual(UIColor.black), !failed else {
++            swap(to: native, color: color)
++            return
++        }
++        if cached == nil {
++            guard let gpu = MTLCreateSystemDefaultDevice(), gpu.supportsTextureSampleCount(4),
++                  let commands = gpu.makeCommandQueue() else {
++                failed = true
++                swap(to: native, color: color)
++                return
++            }
++            let view = DirectTableView(device: gpu, commands: commands)
++            view.onDrawFailure = { [weak self, weak view] in
++                guard let self, let view, self.mounted === view else { return }
++                // Fail closed for this host. A later SwiftUI update mustn't retry in a loop.
++                self.failed = true
++                self.swap(to: self.native, color: self.backgroundColor ?? .black)
++                self.cached = nil
++                self.onWindowChange?()
++            }
++            cached = view
++        }
++        if let cached { swap(to: cached, color: color) }
++    }
++
++    private func swap(to next: TableSceneViewport, color: UIColor) {
++        guard next !== mounted else { return }
++        let old = mounted
++        let table = old.scene, camera = old.pointOfView, callbacks = old.delegate
++        let playing = old.isPlaying, rate = old.preferredFramesPerSecond
++        if let previous = old as? DirectTableView {
++            previous.retireDraws()
++        }
++        old.removeFromSuperview()
++        old.isPlaying = false
++        old.delegate = nil
++        old.pointOfView = nil
++        old.scene = nil
++
++        mounted = next
++        next.allowsCameraControl = false
++        next.antialiasingMode = .multisampling4X
++        next.preferredFramesPerSecond = rate
++        next.backgroundColor = color
++        next.scene = table
++        next.pointOfView = camera
++        next.delegate = callbacks
++        install(next)
++        next.isPlaying = playing
++        next.setNeedsDisplay()
++    }
++
++    override var backgroundColor: UIColor? {
++        didSet { mounted.backgroundColor = backgroundColor }
++    }
++    var scene: SCNScene? {
++        get { mounted.scene }
++        set { mounted.scene = newValue }
++    }
++    var pointOfView: SCNNode? {
++        get { mounted.pointOfView }
++        set { mounted.pointOfView = newValue }
++    }
++    var delegate: SCNSceneRendererDelegate? {
++        get { mounted.delegate }
++        set { mounted.delegate = newValue }
++    }
++    var isPlaying: Bool {
++        get { mounted.isPlaying }
++        set { mounted.isPlaying = newValue }
++    }
++    var allowsCameraControl: Bool {
++        get { mounted.allowsCameraControl }
++        set { mounted.allowsCameraControl = newValue }
++    }
++    var antialiasingMode: SCNAntialiasingMode {
++        get { mounted.antialiasingMode }
++        set { mounted.antialiasingMode = newValue }
++    }
++    var preferredFramesPerSecond: Int {
++        get { mounted.preferredFramesPerSecond }
++        set { mounted.preferredFramesPerSecond = newValue }
++    }
++    var rendersContinuously: Bool {
++        get { mounted.rendersContinuously }
++        set { mounted.rendersContinuously = newValue }
++    }
++    var isJitteringEnabled: Bool { mounted.isJitteringEnabled }
++    var autoenablesDefaultLighting: Bool { mounted.autoenablesDefaultLighting }
++    var sceneTime: TimeInterval { mounted.sceneTime }
++    var device: MTLDevice? { mounted.device }
++    func projectPoint(_ point: SCNVector3) -> SCNVector3 { mounted.projectPoint(point) }
++    func unprojectPoint(_ point: SCNVector3) -> SCNVector3 { mounted.unprojectPoint(point) }
++    func hitTest(_ point: CGPoint, options: [SCNHitTestOption:Any]?) -> [SCNHitTestResult] {
++        mounted.hitTest(point, options: options)
++    }
++}
++
++// Each attachment owns its own token. A late failure, including one delivered by
++// Metal after a rapid 3D -> 2D -> 3D transition, cannot replace the new owner.
++private final class TableDrawToken: @unchecked Sendable {
++    private let lock = NSLock()
++    private var valid = true
++    private let fallback: @MainActor @Sendable () -> Void
++    init(_ fallback: @escaping @MainActor @Sendable () -> Void) { self.fallback = fallback }
++    var current: Bool { lock.withLock { valid } }
++    func retire() { lock.withLock { valid = false } }
++    func fail() {
++        DispatchQueue.main.async { [weak self] in
++            guard let self, self.current else { return }
++            self.fallback()
++        }
+     }
+ }
+ 
+@@ -3515,6 +3679,13 @@
+     override class var layerClass:AnyClass { CAMetalLayer.self }
+     let device: MTLDevice?
+     private let core: TableDrawQueue
++    var onDrawFailure: (() -> Void)?
++    private var token: TableDrawToken?
++    func retireDraws() {
++        token?.retire()
++        token = nil
++    }
++    deinit { token?.retire() }
+     var metal:CAMetalLayer { layer as! CAMetalLayer }
+     var colorPixelFormat:MTLPixelFormat { metal.pixelFormat }
+     var scene:SCNScene? {
+@@ -3522,7 +3693,7 @@
+         set {
+             let changed = core.renderer.scene !== newValue
+             core.renderer.scene=newValue
+-            if changed { resetObserverOwner() }
++            if changed { retireDraws(); resetObserverOwner() }
+         }
+     }
+     var pointOfView:SCNNode? {
+@@ -3530,7 +3701,7 @@
+         set {
+             let changed = core.renderer.pointOfView !== newValue
+             core.renderer.pointOfView=newValue
+-            if changed { resetObserverOwner() }
++            if changed { retireDraws(); resetObserverOwner() }
+         }
+     }
+     var delegate:SCNSceneRendererDelegate? {
+@@ -3569,6 +3740,7 @@
+     required init?(coder:NSCoder) { fatalError("No storyboard") }
+     override func didMoveToWindow() {
+         super.didMoveToWindow()
++        retireDraws()
+         if let window {contentScaleFactor=window.screen.scale}
+         resetObserverOwner()
+         updateDrawableSize()
+@@ -3601,7 +3773,10 @@
+         if isPlaying { idleSignal?.willSubmitActiveFrame() }
+         sinceWake+=1
+         serial+=1
+-        core.issue(metal)
++        if token == nil {
++            token = TableDrawToken { [weak self] in self?.onDrawFailure?() }
++        }
++        if let token { core.issue(metal, token: token) }
+         if isPlaying, sinceWake == 1 { retireIdleObservers() }
+     }
+     func projectPoint(_ point:SCNVector3)->SCNVector3 {
+@@ -3637,9 +3812,9 @@
+         renderer=SCNRenderer(device:d,options:nil)
+         self.commands=commands
+     }
+-    func issue(_ layer: CAMetalLayer) {
++    func issue(_ layer: CAMetalLayer, token: TableDrawToken) {
+         queue.async { [self] in
+-            autoreleasepool { draw(layer) }
++            autoreleasepool { draw(layer, token: token) }
+         }
+     }
+     private func attachments(_ dest:MTLTexture)->(MTLTexture,MTLTexture)? {
+@@ -3655,9 +3830,13 @@
+         targets=(color,depth)
+         return targets
+     }
+-    private func draw(_ layer: CAMetalLayer) {
+-        guard let d=layer.nextDrawable(),
+-              let (ms,depth)=attachments(d.texture),let cmd=commands.makeCommandBuffer() else { return }
++    private func draw(_ layer: CAMetalLayer, token: TableDrawToken) {
++        guard token.current else { return }
++        guard let d = layer.nextDrawable() else { token.fail(); return }
++        guard token.current else { return }
++        guard let (ms, depth) = attachments(d.texture),
++              let cmd = commands.makeCommandBuffer() else { token.fail(); return }
++        guard token.current else { return }
+         let pass=MTLRenderPassDescriptor()
+         pass.colorAttachments[0].texture=ms
+         pass.colorAttachments[0].resolveTexture=d.texture
+@@ -3672,6 +3851,10 @@
+         pass.stencilAttachment.storeAction = .dontCare
+         let start=CACurrentMediaTime()
+         renderer.render(atTime:start,viewport:CGRect(x:0,y:0,width:ms.width,height:ms.height),commandBuffer:cmd,passDescriptor:pass)
++        guard token.current else { return }
++        cmd.addCompletedHandler { command in
++            if command.status == .error { token.fail() }
++        }
+         cmd.present(d)
+         cmd.commit()
+     }
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -2097,7 +2097,7 @@
+             }
+             return
+         }
+-        let direct = scene.closeupViewport as? DirectTableView
++        let direct = scene.closeupViewport?.activeDirectTable
+         direct?.prepareFirstAimFrame(scene)
+         nudgeFreeAim(byDegrees: delta, tableAimCamera: rig)
+         direct?.requestFirstAimFrame(scene)
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -965,6 +965,7 @@
+         AngleSceneView(
+             scene: vm.scene,
+             cameraMode: $pageUpdates[dynamicMember: \.model.cameraMode],
++            isDailyViewport: isDailyClearance,
+             pocketDisplayOrientation: pocketOrientation,
+             interactionMode: is3D ? .cameraControl : .tapsOnly,
+             autoFitsRotatedTable: !is3D && !isDaily2D,

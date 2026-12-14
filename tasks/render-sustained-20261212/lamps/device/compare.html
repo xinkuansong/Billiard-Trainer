@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每日清台 · 两种灯光配置原图对照</title>
+<style>
+*{box-sizing:border-box}
+body{background:#101614;color:#eff6f3;font:16px/1.55 system-ui;margin:0 auto;padding:3vw;max-width:1160px}
+header,nav,.grid{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header{justify-content:space-between}
+h1{font-size:clamp(22px,3vw,32px);font-weight:650;margin:0}
+h2{font-size:18px;margin:20px 0 8px}
+p,small{color:#adc1b8;margin:8px 0 16px}
+button{font:inherit;background:#27332f;color:inherit;border:1px solid #40554c;border-radius:10px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:#a6efcb;color:#082015;border-color:transparent}
+nav{margin:12px 0}
+#frame{width:100%;display:block}
+figure{margin:0;flex:1;min-width:min(100%,260px)}
+.zoom{position:relative;overflow:hidden;height:260px;border-radius:8px;isolation:isolate}
+.zoom img{position:absolute;width:28320px;height:19680px;max-width:none;image-rendering:pixelated}
+.zoom:after{position:absolute;content:"";left:50%;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);outline:2px solid #ff8850;box-shadow:0 0 0 3px #181916}
+figcaption{margin:6px 0;font-variant-numeric:tabular-nums}
+a{color:#a6efcb} #meta{margin-left:auto;font-size:14px;color:#bfd8cc}
+</style>
+<header><h1>每日清台 · 灯光对照</h1><small>A16 iPad　2360 × 1640　4× MSAA</small></header>
+<p>同一机位的真机离屏原图。原版保留两盏强度为零的旧灯，候选只解除这两盏灯的引用。</p>
+<nav id="pose"></nav>
+<nav id="version"></nav>
+<a id="full" target="_blank" rel="noopener"><img id="frame" alt="当前视角原图，点击打开原始尺寸"></a>
+<h2>逐点对照</h2>
+<p>点击位置查看两张原图的同一区域。下方按像素放大 12 倍，橙框内为发生变化的像素。</p>
+<nav id="points"></nav>
+<div class="grid">
+<figure><div class="zoom"><img alt="原版局部" id="a"></div><figcaption id="ca"></figcaption></figure>
+<figure><div class="zoom"><img alt="候选局部" id="b"></div><figcaption id="cb"></figcaption></figure>
+</div>
+<p id="detail"></p>
+<script>
+const data=DATA_HERE, get=id=>document.getElementById(id)
+let pose='third',version='before',index=0
+function buttons(group,opts,current,action){
+ const el=get(group);el.replaceChildren()
+ for(const [key,label] of opts){
+  const button=document.createElement('button')
+  button.textContent=label;button.setAttribute('aria-pressed',key===current)
+  button.onclick=()=>{action(key);render();get(group).children[opts.findIndex(p=>p[0]===key)].focus({preventScroll:true})}
+  el.append(button)
+ }
+}
+function render(){
+ const points=data[pose], [x,y,left,right]=points[index]
+ buttons('pose',[['third','第三人称 · 3 处'],['first','第一人称 · 2 处']],pose,k=>{pose=k;index=0})
+ buttons('version',[['before','原版'],['candidate','候选']],version,k=>version=k)
+ get('frame').src=get('full').href=pose+'-'+version+'.png'
+ buttons('points',points.map(([u,v],i)=>[i,'('+u+', '+v+')']),index,k=>index=k)
+ for(const [id,k,c,title] of [['a','before',left,'原版'],['b','candidate',right,'候选']]){
+  const im=get(id);im.src=pose+'-'+k+'.png'
+  im.style.left='calc(50% - '+(12*x+6)+'px)'
+  im.style.top='calc(50% - '+(12*y+6)+'px)'
+  get('c'+id).textContent=title+'　RGB ('+c.slice(0,3).reverse().join(', ')+')'
+ }
+ get('detail').textContent='此处最大通道差为 '+Math.max(...left.map((v,i)=>Math.abs(v-right[i])))+' 级。原图坐标从左上角 (0, 0) 起算。上方大图可点击打开。'
+}
+render()
+</script>
+</html>

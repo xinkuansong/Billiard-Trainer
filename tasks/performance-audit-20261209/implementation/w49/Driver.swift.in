@@ -1,0 +1,117 @@
+            let battery=UIDevice.current
+            battery.isBatteryMonitoringEnabled=true
+            results["legacy"]=view.legacy49
+            results["thermalStart"]=ProcessInfo.processInfo.thermalState.rawValue
+            results["fps"]=view.preferredFramesPerSecond
+            results["samples"]=view.antialiasingMode == .multisampling4X ? 4 : 0
+            results["battery"]=[Double(battery.batteryLevel),Double(battery.batteryState.rawValue)]
+            results["brightness"]=view.window?.screen.brightness ?? -1
+            let seq=c.frameDelegate
+            let epoch=CACurrentMediaTime()
+            func rest49() async throws {
+                for _ in 0..<180 {
+                    if !view.isPlaying && !model.isComputing && !model.cameraTransitionBusy && !model.shotControlsBusy { break }
+                    try await pause(20)
+                }
+                try await pause(170)
+            }
+            for i in 0..<6 {
+                guard !view.isPlaying, !model.isAimTableDragging else {save("not asleep");return}
+                zero()
+                let startPose=reading(model)
+                let delta:Float=i % 2 == 0 ? 0.625 : -0.625
+                let initial=view.check49()
+                let firstTick=seq.completedFrameNumber
+                let prior=view.idleDraws48
+                var times=[Double]()
+                var inputs=[[String:Any]]()
+                let start=CACurrentMediaTime()
+                guard c.begin47() else {save("no start");return}
+                let began=CACurrentMediaTime()
+                for _ in 0..<8 {
+                    let t=CACurrentMediaTime()
+                    guard c.move47(delta) else {save("no delta");return}
+                    times.append((CACurrentMediaTime()-t)*1000)
+                    inputs.append(reading(model))
+                    try await pause(32)
+                }
+                let active=view.check49()
+                let extra=view.idleDraws48-prior
+                c.end47(cancelled:false)
+                try await rest49()
+                let sleep=view.check49()
+                let count=seq.completedFrameNumber
+                try await pause(110)
+                let result=settled(model)
+                var row:[String:Any]=["n":i,"start":start,"initial":initial,"active":active,"rest":sleep]
+                row["beginMS"]=(began-start)*1000
+                row["moveMS"]=times
+                row["before"]=startPose
+                row["inputs"]=inputs
+                row["result"]=result
+                row["idleDuring"]=extra
+                row["idleTotal"]=view.idleDraws48-prior
+                row["rendered"]=count-firstTick
+                row["restFrames"]=seq.completedFrameNumber-count
+                row["counts"]=report()
+                row["asleep"]=(!view.isPlaying)
+                steps.append(row)
+            }
+            results["elapsed"]=CACurrentMediaTime()-epoch
+            results["thermalEnd"]=ProcessInfo.processInfo.thermalState.rawValue
+            results["batteryEnd"]=[Double(battery.batteryLevel),Double(battery.batteryState.rawValue)]
+            results["timings"]=view.transitions49
+            results["frames"]=view.frames49
+            results["presented"]=view.core.receipts49.snapshot()
+            if !view.legacy49 {
+                // Test ownership, newly inserted nodes, and a notification superseded by active delivery.
+                let root=model.scene.rootNode
+                let ephemeral=SCNNode()
+                let old=view.check49()
+                root.addChildNode(ephemeral)
+                try await pause(360)
+                let added=view.check49()
+                results["inserted"]=view.contains49(ephemeral)
+                ephemeral.opacity=0.25
+                c.requestInteractiveFrames()
+                try await rest49()
+                let taken=view.check49()
+                ephemeral.opacity=0.75
+                try await pause(370)
+                let edited=view.check49()
+                ephemeral.removeFromParentNode()
+                try await pause(370)
+                let removed=view.check49()
+                results["removed"]=(!view.contains49(ephemeral))
+                ephemeral.opacity=1.0
+                try await pause(300)
+                let ignored=view.check49()
+                // An update after the last submitted frame must be delivered on returning to idle.
+                view.isPlaying=true
+                model.scene.cameraNode.opacity=0.98
+                model.scene.cameraNode.opacity=1.0
+                view.isPlaying=false
+                try await pause(380)
+                let last=view.check49()
+                results["ownership"]=[old,added,taken,edited,removed,ignored,last]
+                let original=view.pointOfView
+                weak var oldSignal=view.currentSignal49
+                // Queue work under the old owner, then unbind before the main turn.
+                model.scene.cameraNode.opacity=0.95
+                model.scene.cameraNode.opacity=1.0
+                view.pointOfView=nil
+                let detached=view.check49()
+                view.pointOfView=original
+                try await pause(320)
+                let rebound=view.check49()
+                results["released"]=oldSignal == nil
+                results["cameraBound"]=view.pointOfView === model.scene.cameraNode
+                model.scene.cameraNode.opacity=0.99
+                model.scene.cameraNode.opacity=1.0
+                try await pause(350)
+                let refreshed=view.check49()
+                results["reattach"]=[detached,rebound,refreshed]
+                results["finalQuiet"]=(!view.isPlaying)
+            }
+            results["foreground"]=UIApplication.shared.applicationState == .active
+            save("done")

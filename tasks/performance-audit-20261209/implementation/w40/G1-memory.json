@@ -1,0 +1,854 @@
+{
+  "run": "8f7385da0e5641fbb2598c228a6ca81f",
+  "pid": 1595,
+  "liveAtWake": 277,
+  "alloc120": [
+    {
+      "kind": "Allocation",
+      "resource": "Buffer",
+      "bytes": 131072,
+      "count": 52
+    },
+    {
+      "kind": "Deallocation",
+      "resource": "Buffer",
+      "bytes": 131072,
+      "count": 51
+    }
+  ],
+  "wire120": {
+    "count": 464,
+    "sumMiB": 369.734375,
+    "ms": 9.085087
+  },
+  "frames": [
+    {
+      "seq": 95,
+      "start": 13.922229,
+      "stop": 30.007729,
+      "count": 395,
+      "sumMiB": 306.53125,
+      "ms": 7.880299
+    },
+    {
+      "seq": 96,
+      "start": 38.277729,
+      "stop": 39.064979,
+      "count": 25,
+      "sumMiB": 17.90625,
+      "ms": 0.217582
+    },
+    {
+      "seq": 97,
+      "start": 82.728354,
+      "stop": 82.850479,
+      "count": 1,
+      "sumMiB": 0.25,
+      "ms": 0.004041
+    },
+    {
+      "seq": 98,
+      "start": 97.813521,
+      "stop": 98.005771,
+      "count": 0,
+      "sumMiB": 0.0,
+      "ms": 0.0
+    }
+  ],
+  "levels": [
+    {
+      "t": -1500,
+      "app": 531.40625,
+      "device": 27.15625
+    },
+    {
+      "t": -500,
+      "app": 531.546875,
+      "device": 228.03125
+    },
+    {
+      "t": 0,
+      "app": 531.546875,
+      "device": 166.59375
+    },
+    {
+      "t": 13.922229,
+      "app": 531.671875,
+      "device": 177.921875
+    },
+    {
+      "t": 30.007729,
+      "app": 531.546875,
+      "device": 520.578125
+    },
+    {
+      "t": 120,
+      "app": 531.546875,
+      "device": 601.140625
+    },
+    {
+      "t": 500,
+      "app": 512.21875,
+      "device": 604.265625
+    },
+    {
+      "t": 1000,
+      "app": 512.21875,
+      "device": 604.3125
+    }
+  ],
+  "sizes": [
+    {
+      "bytes": 22560768,
+      "count": 4,
+      "sumMiB": 86.0625,
+      "ms": 1.874292,
+      "possible": {
+        "Texture": 4
+      },
+      "shapes": [
+        "21.52 MiB, 2D, 2,048 x 2,048, RGBA8Unorm)",
+        "21.52 MiB, 2D, 2,048 x 2,048, RGBA8Unorm_sRGB)"
+      ],
+      "names": [],
+      "candidateIDs": [
+        "840723025",
+        "840723115",
+        "840723117",
+        "840723123"
+      ]
+    },
+    {
+      "bytes": 131072,
+      "count": 293,
+      "sumMiB": 36.625,
+      "ms": 1.449215,
+      "possible": {
+        "Buffer": 132,
+        "Texture": 1
+      },
+      "shapes": [
+        "128.00 KiB, 2D, 128 x 128, RGBA16Float)"
+      ],
+      "names": [
+        "rb:index-buffer"
+      ],
+      "candidateIDs": []
+    },
+    {
+      "bytes": 31784960,
+      "count": 1,
+      "sumMiB": 30.3125,
+      "ms": 0.966584,
+      "possible": {
+        "Texture": 1
+      },
+      "shapes": [
+        "30.31 MiB, 2D, 2,360 x 1,640, RGBA16Float)"
+      ],
+      "names": [],
+      "candidateIDs": [
+        "840726251"
+      ]
+    },
+    {
+      "bytes": 5652480,
+      "count": 5,
+      "sumMiB": 26.953125,
+      "ms": 0.48425,
+      "possible": {
+        "Texture": 6
+      },
+      "shapes": [
+        "5.39 MiB, 2D, 1,024 x 1,024, BGRA8Unorm)",
+        "5.39 MiB, 2D, 1,024 x 1,024, RGBA8Unorm)",
+        "5.39 MiB, 2D, 1,024 x 1,024, RGBA8Unorm_sRGB)"
+      ],
+      "names": [
+        "LeatherMicro_normal"
+      ],
+      "candidateIDs": [
+        "840722949",
+        "840723014",
+        "840723015",
+        "840723020",
+        "840725376",
+        "840725389"
+      ]
+    },
+    {
+      "bytes": 9371648,
+      "count": 1,
+      "sumMiB": 8.9375,
+      "ms": 0.364792,
+      "possible": {
+        "Buffer": 1
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840725104"
+      ]
+    },
+    {
+      "bytes": 7028736,
+      "count": 2,
+      "sumMiB": 13.40625,
+      "ms": 0.336916,
+      "possible": {
+        "Buffer": 2
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840725101",
+        "840725102"
+      ]
+    },
+    {
+      "bytes": 2834432,
+      "count": 4,
+      "sumMiB": 10.8125,
+      "ms": 0.335833,
+      "possible": {
+        "Texture": 4
+      },
+      "shapes": [
+        "2.70 MiB, 2D, 1,024 x 512, RGBA8Unorm_sRGB)"
+      ],
+      "names": [],
+      "candidateIDs": [
+        "840725270",
+        "840725286",
+        "840725302",
+        "840725318"
+      ]
+    },
+    {
+      "bytes": 17006592,
+      "count": 1,
+      "sumMiB": 16.21875,
+      "ms": 0.273916,
+      "possible": {
+        "Texture": 7
+      },
+      "shapes": [
+        "16.22 MiB, 2D, 2,000 x 1,500, RGBA8Unorm_sRGB)"
+      ],
+      "names": [],
+      "candidateIDs": [
+        "840723061",
+        "840723063",
+        "840723067",
+        "840725449",
+        "840725489",
+        "840725493",
+        "840725844"
+      ]
+    },
+    {
+      "bytes": 15876096,
+      "count": 1,
+      "sumMiB": 15.140625,
+      "ms": 0.265917,
+      "possible": {
+        "Texture": 3
+      },
+      "shapes": [
+        "15.14 MiB, 2D, 2,360 x 1,640, BGRA8Unorm_sRGB)"
+      ],
+      "names": [
+        "CAMetalLayer Display Drawable",
+        "CAMetalLayer Display Drawable",
+        "CAMetalLayer Display Drawable"
+      ],
+      "candidateIDs": [
+        "840726250",
+        "840726405",
+        "840726554"
+      ]
+    },
+    {
+      "bytes": 9125888,
+      "count": 1,
+      "sumMiB": 8.703125,
+      "ms": 0.170708,
+      "possible": {
+        "Texture": 1
+      },
+      "shapes": [
+        "8.70 MiB, 2D, 1,402 x 1,122, RGBA8Unorm_sRGB)"
+      ],
+      "names": [],
+      "candidateIDs": [
+        "840723013"
+      ]
+    },
+    {
+      "bytes": 4685824,
+      "count": 1,
+      "sumMiB": 4.46875,
+      "ms": 0.163208,
+      "possible": {
+        "Buffer": 1
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840725103"
+      ]
+    },
+    {
+      "bytes": 11288576,
+      "count": 1,
+      "sumMiB": 10.765625,
+      "ms": 0.125375,
+      "possible": {
+        "Texture": 1
+      },
+      "shapes": [
+        "10.77 MiB, 2D, 512 x 4,096, RGBA8Unorm_sRGB)"
+      ],
+      "names": [],
+      "candidateIDs": [
+        "840725382"
+      ]
+    },
+    {
+      "bytes": 9060352,
+      "count": 1,
+      "sumMiB": 8.640625,
+      "ms": 0.11225,
+      "possible": {
+        "Texture": 1
+      },
+      "shapes": [
+        "8.64 MiB, 2D, 1,254 x 1,254, RGBA8Unorm_sRGB)"
+      ],
+      "names": [],
+      "candidateIDs": [
+        "840725379"
+      ]
+    },
+    {
+      "bytes": 7045120,
+      "count": 1,
+      "sumMiB": 6.71875,
+      "ms": 0.111708,
+      "possible": {
+        "Texture": 1
+      },
+      "shapes": [
+        "6.72 MiB, 2D, 1,025 x 1,025, RGBA8Unorm_sRGB)"
+      ],
+      "names": [],
+      "candidateIDs": [
+        "840725367"
+      ]
+    },
+    {
+      "bytes": 4227072,
+      "count": 1,
+      "sumMiB": 4.03125,
+      "ms": 0.099333,
+      "possible": {},
+      "shapes": [],
+      "names": [],
+      "candidateIDs": []
+    },
+    {
+      "bytes": 81920,
+      "count": 11,
+      "sumMiB": 0.859375,
+      "ms": 0.080666,
+      "possible": {
+        "Buffer": 15
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": []
+    },
+    {
+      "bytes": 114688,
+      "count": 14,
+      "sumMiB": 1.53125,
+      "ms": 0.078667,
+      "possible": {
+        "Buffer": 18
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": []
+    },
+    {
+      "bytes": 557056,
+      "count": 1,
+      "sumMiB": 0.53125,
+      "ms": 0.063041,
+      "possible": {},
+      "shapes": [],
+      "names": [],
+      "candidateIDs": []
+    },
+    {
+      "bytes": 3260416,
+      "count": 1,
+      "sumMiB": 3.109375,
+      "ms": 0.059542,
+      "possible": {
+        "Texture": 1
+      },
+      "shapes": [
+        "3.11 MiB, 2D, 710 x 710, RGBA8Unorm_sRGB)"
+      ],
+      "names": [],
+      "candidateIDs": [
+        "840723125"
+      ]
+    },
+    {
+      "bytes": 49152,
+      "count": 10,
+      "sumMiB": 0.46875,
+      "ms": 0.05321,
+      "possible": {
+        "Texture": 1,
+        "Buffer": 11
+      },
+      "shapes": [
+        "48.00 KiB, 2D, 128 x 64, RGBA8Unorm_sRGB)"
+      ],
+      "names": [],
+      "candidateIDs": [
+        "840723112",
+        "840725258",
+        "840725274",
+        "840725290",
+        "840725306",
+        "840725337",
+        "840725338",
+        "840725341",
+        "840725342",
+        "840725355",
+        "840725373",
+        "840736346"
+      ]
+    },
+    {
+      "bytes": 802816,
+      "count": 1,
+      "sumMiB": 0.765625,
+      "ms": 0.038708,
+      "possible": {
+        "Buffer": 2
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840723086",
+        "840725111"
+      ]
+    },
+    {
+      "bytes": 65536,
+      "count": 7,
+      "sumMiB": 0.4375,
+      "ms": 0.037332,
+      "possible": {
+        "Texture": 1,
+        "Buffer": 13
+      },
+      "shapes": [
+        "64.00 KiB, 2D, 128 x 128, RG16Float)"
+      ],
+      "names": [
+        "GGX response v1",
+        "rb:shared-buffer.2",
+        "rb:shared-buffer.3"
+      ],
+      "candidateIDs": []
+    },
+    {
+      "bytes": 2097152,
+      "count": 1,
+      "sumMiB": 2.0,
+      "ms": 0.034209,
+      "possible": {},
+      "shapes": [],
+      "names": [],
+      "candidateIDs": []
+    },
+    {
+      "bytes": 1114112,
+      "count": 1,
+      "sumMiB": 1.0625,
+      "ms": 0.029917,
+      "possible": {},
+      "shapes": [],
+      "names": [],
+      "candidateIDs": []
+    },
+    {
+      "bytes": 262144,
+      "count": 2,
+      "sumMiB": 0.5,
+      "ms": 0.028166,
+      "possible": {
+        "Buffer": 4
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840723031",
+        "840725099",
+        "840725427",
+        "840725479"
+      ]
+    },
+    {
+      "bytes": 32768,
+      "count": 7,
+      "sumMiB": 0.21875,
+      "ms": 0.028083,
+      "possible": {
+        "Texture": 1,
+        "Buffer": 1
+      },
+      "shapes": [
+        "32.00 KiB, 2D, 64 x 48, RGBA8Unorm_sRGB)"
+      ],
+      "names": [],
+      "candidateIDs": [
+        "840723122",
+        "840725374"
+      ]
+    },
+    {
+      "bytes": 16384,
+      "count": 3,
+      "sumMiB": 0.046875,
+      "ms": 0.023292,
+      "possible": {},
+      "shapes": [],
+      "names": [],
+      "candidateIDs": []
+    },
+    {
+      "bytes": 1212416,
+      "count": 1,
+      "sumMiB": 1.15625,
+      "ms": 0.02275,
+      "possible": {
+        "Buffer": 2
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840723081",
+        "840725107"
+      ]
+    },
+    {
+      "bytes": 933888,
+      "count": 1,
+      "sumMiB": 0.890625,
+      "ms": 0.022417,
+      "possible": {
+        "Buffer": 2
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840723021",
+        "840723022"
+      ]
+    },
+    {
+      "bytes": 327680,
+      "count": 2,
+      "sumMiB": 0.625,
+      "ms": 0.020999,
+      "possible": {
+        "Buffer": 2
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840725368",
+        "840725369"
+      ]
+    },
+    {
+      "bytes": 229376,
+      "count": 2,
+      "sumMiB": 0.4375,
+      "ms": 0.019667,
+      "possible": {
+        "Buffer": 3
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840723083",
+        "840725108",
+        "840725370"
+      ]
+    },
+    {
+      "bytes": 589824,
+      "count": 2,
+      "sumMiB": 1.125,
+      "ms": 0.018959,
+      "possible": {
+        "Buffer": 2
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840723016",
+        "840723017"
+      ]
+    },
+    {
+      "bytes": 212992,
+      "count": 2,
+      "sumMiB": 0.40625,
+      "ms": 0.018751,
+      "possible": {
+        "Texture": 2
+      },
+      "shapes": [
+        "208.00 KiB, 2DArray, 64 x 64, RGBA32Float)",
+        "208.00 KiB, Cube, 64 x 64, RGBA16Float)"
+      ],
+      "names": [],
+      "candidateIDs": [
+        "840723089",
+        "840723090"
+      ]
+    },
+    {
+      "bytes": 622592,
+      "count": 1,
+      "sumMiB": 0.59375,
+      "ms": 0.017542,
+      "possible": {
+        "Buffer": 1
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840723023"
+      ]
+    },
+    {
+      "bytes": 98304,
+      "count": 2,
+      "sumMiB": 0.1875,
+      "ms": 0.011875,
+      "possible": {
+        "Buffer": 3
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840725372",
+        "840736044",
+        "840736045"
+      ]
+    },
+    {
+      "bytes": 311296,
+      "count": 1,
+      "sumMiB": 0.296875,
+      "ms": 0.01025,
+      "possible": {
+        "Buffer": 2
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840723024",
+        "840723082"
+      ]
+    },
+    {
+      "bytes": 720896,
+      "count": 1,
+      "sumMiB": 0.6875,
+      "ms": 0.00925,
+      "possible": {
+        "Texture": 1
+      },
+      "shapes": [
+        "704.00 KiB, 2D, 256 x 512, RGBA8Unorm)"
+      ],
+      "names": [],
+      "candidateIDs": [
+        "840725380"
+      ]
+    },
+    {
+      "bytes": 393216,
+      "count": 1,
+      "sumMiB": 0.375,
+      "ms": 0.008125,
+      "possible": {
+        "Buffer": 1
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840723018"
+      ]
+    },
+    {
+      "bytes": 245760,
+      "count": 1,
+      "sumMiB": 0.234375,
+      "ms": 0.005917,
+      "possible": {
+        "Buffer": 2
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840723079",
+        "840725105"
+      ]
+    },
+    {
+      "bytes": 196608,
+      "count": 1,
+      "sumMiB": 0.1875,
+      "ms": 0.004667,
+      "possible": {
+        "Buffer": 1
+      },
+      "shapes": [],
+      "names": [],
+      "candidateIDs": [
+        "840723019"
+      ]
+    }
+  ],
+  "residency": [
+    {
+      "start": "16901977125",
+      "duration": "10625",
+      "residency-set-id": "823946236",
+      "label": "Wake40.bound",
+      "event-priority": "1",
+      "event-type": "Residency Set Activity",
+      "event-depth": "0",
+      "color": "0",
+      "process": "球迹输入诊断 (1595)",
+      "gpu": "A16",
+      "event-label": "Wake40.bound commit (6 allocations, committed 10.92 MiB)",
+      "ts": -1367.265812,
+      "stop": -1367.255187
+    }
+  ],
+  "setResources": [
+    {
+      "timestamp": "16901977125",
+      "residency-set-id": "823946236",
+      "label": "Wake40.bound",
+      "event-type": "Residency Set Activity",
+      "allocation-id": "840725857",
+      "allocation-type": "Texture",
+      "allocation-size": "1409024",
+      "allocation-label": "Texture 0x321c7561",
+      "process": "球迹输入诊断 (1595)",
+      "gpu": "A16",
+      "ts": -1367.265812
+    },
+    {
+      "timestamp": "16901977125",
+      "residency-set-id": "823946236",
+      "label": "Wake40.bound",
+      "event-type": "Residency Set Activity",
+      "allocation-id": "840725867",
+      "allocation-type": "Texture",
+      "allocation-size": "1409024",
+      "allocation-label": "GGX room v1",
+      "process": "球迹输入诊断 (1595)",
+      "gpu": "A16",
+      "ts": -1367.265812
+    },
+    {
+      "timestamp": "16901977125",
+      "residency-set-id": "823946236",
+      "label": "Wake40.bound",
+      "event-type": "Residency Set Activity",
+      "allocation-id": "840722965",
+      "allocation-type": "Texture",
+      "allocation-size": "1458176",
+      "allocation-label": "LeatherMicro_roughness",
+      "process": "球迹输入诊断 (1595)",
+      "gpu": "A16",
+      "ts": -1367.265812
+    },
+    {
+      "timestamp": "16901977125",
+      "residency-set-id": "823946236",
+      "label": "Wake40.bound",
+      "event-type": "Residency Set Activity",
+      "allocation-id": "840722949",
+      "allocation-type": "Texture",
+      "allocation-size": "5652480",
+      "allocation-label": "LeatherMicro_normal",
+      "process": "球迹输入诊断 (1595)",
+      "gpu": "A16",
+      "ts": -1367.265812
+    },
+    {
+      "timestamp": "16901977125",
+      "residency-set-id": "823946236",
+      "label": "Wake40.bound",
+      "event-type": "Residency Set Activity",
+      "allocation-id": "840722912",
+      "allocation-type": "Texture",
+      "allocation-size": "65536",
+      "allocation-label": "GGX response v1",
+      "process": "球迹输入诊断 (1595)",
+      "gpu": "A16",
+      "ts": -1367.265812
+    },
+    {
+      "timestamp": "16901977125",
+      "residency-set-id": "823946236",
+      "label": "Wake40.bound",
+      "event-type": "Residency Set Activity",
+      "allocation-id": "840722934",
+      "allocation-type": "Texture",
+      "allocation-size": "1458176",
+      "allocation-label": "WoodCoat_Wood",
+      "process": "球迹输入诊断 (1595)",
+      "gpu": "A16",
+      "ts": -1367.265812
+    }
+  ],
+  "allocBeforeFirstCommit": [
+    {
+      "kind": "Allocation",
+      "resource": "Buffer",
+      "bytes": 131072,
+      "count": 14
+    },
+    {
+      "kind": "Deallocation",
+      "resource": "Buffer",
+      "bytes": 131072,
+      "count": 4
+    }
+  ],
+  "wireBeforeDriver": {
+    "count": 9,
+    "sumMiB": 11.328125,
+    "ms": 0.489501
+  },
+  "wireIds": {
+    "18446744073709551615": 395
+  }
+}

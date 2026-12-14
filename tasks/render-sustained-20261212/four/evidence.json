@@ -1,0 +1,354 @@
+{
+  "cpu": {
+    "window": [
+      40,
+      80
+    ],
+    "sha256": {
+      "metadata.json": "e3d3d65512c261a00aed34f8a06a7df878ddac3edf8337be61892240ffd00fdb",
+      "stackshot.json": "0ae5271b0cb7a51d249a064dcbd81530473c42fe334557d33c3d72d39db9993d",
+      "app-samples.jsonl": "5859e313dd9925cd7ac1575d14fe54af80861a7cdf5bbf3cb51670ee966220f6"
+    },
+    "inclusiveSamples": {
+      "all": 5367,
+      "PositionPlayShotSolver.solve(": 1561,
+      "CollisionDetector.ballCircularCushionTime(": 420,
+      "EventDrivenEngine.findNextEvent(": 1226,
+      "QuarticSolver.boundedRealRoots(": 404,
+      "boundedInArcInSolve": 404,
+      "EventCache.getBallCushion(": 69
+    }
+  },
+  "lighting": [
+    {
+      "shadowPass": {
+        "Encoder Label": "MTLRenderCommandEncoder 3",
+        "CommandBuffer Label": "MTLCommandBuffer 4",
+        "GPU Time": "876554.5213125654",
+        "Primitives": "299217",
+        "Fragment Stage Time": "5.87%",
+        "Vertex Stage Time": "94.13%",
+        "ALU Limiter": "4.25%",
+        "Texture Read Limiter": "0.00%",
+        "FS Invocations": "64",
+        "FS ALU Instructions": "60160",
+        "Average Pixel Overdraw": "6.103515625e-05"
+      },
+      "mainPass": {
+        "Encoder Label": "MTLRenderCommandEncoder 4",
+        "CommandBuffer Label": "MTLCommandBuffer 4",
+        "GPU Time": "28849251.57700608",
+        "Primitives": "315293",
+        "Fragment Stage Time": "95.14%",
+        "Vertex Stage Time": "4.86%",
+        "ALU Limiter": "82.83%",
+        "Texture Read Limiter": "6.33%",
+        "FS Invocations": "4120864",
+        "FS ALU Instructions": "9478001920",
+        "Average Pixel Overdraw": "1.045811135654886"
+      },
+      "shadowReaders": [
+        {
+          "draw": 3,
+          "library": "BA0871DC07C7EAEE",
+          "buffer": "MTLBuffer-675-1",
+          "shadowSlot": 10
+        },
+        {
+          "draw": 4,
+          "library": "EE270BBD15E6227E",
+          "buffer": "MTLBuffer-675-1",
+          "shadowSlot": 7
+        },
+        {
+          "draw": 6,
+          "library": "7717DA61457AE67E",
+          "buffer": "MTLBuffer-675-1",
+          "shadowSlot": 8
+        },
+        {
+          "draw": 9,
+          "library": "EE270BBD15E6227E",
+          "buffer": "MTLBuffer-675-1",
+          "shadowSlot": 7
+        },
+        {
+          "draw": 17,
+          "library": "D91096335F936334",
+          "buffer": "MTLBuffer-675-1",
+          "shadowSlot": 8
+        },
+        {
+          "draw": 72,
+          "library": "6FF7D12368B4640C",
+          "buffer": "MTLBuffer-675-1",
+          "shadowSlot": 9
+        }
+      ],
+      "lightBuffers": {
+        "MTLBuffer-675-1": [
+          {
+            "rgba": [
+              0.0,
+              0.0,
+              0.0,
+              0.8500000238418579
+            ],
+            "typeAndFalloffAndSamples": [
+              3,
+              3,
+              8
+            ]
+          },
+          {
+            "rgba": [
+              28.15936279296875,
+              28.15936279296875,
+              28.15936279296875,
+              1.0
+            ],
+            "typeAndFalloffAndSamples": [
+              6,
+              0,
+              1
+            ]
+          },
+          {
+            "rgba": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "typeAndFalloffAndSamples": [
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "rgba": [
+              28.15936279296875,
+              28.15936279296875,
+              28.15936279296875,
+              1.0
+            ],
+            "typeAndFalloffAndSamples": [
+              6,
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      "filteredBallDraws": [
+        [
+          13,
+          "343AC5C391D2E2C5"
+        ],
+        [
+          14,
+          "343AC5C391D2E2C5"
+        ],
+        [
+          15,
+          "343AC5C391D2E2C5"
+        ],
+        [
+          16,
+          "343AC5C391D2E2C5"
+        ],
+        [
+          70,
+          "343AC5C391D2E2C5"
+        ]
+      ]
+    },
+    {
+      "shadowPass": {
+        "Encoder Label": "MTLRenderCommandEncoder 6",
+        "CommandBuffer Label": "MTLCommandBuffer 6",
+        "GPU Time": "805375.211154029",
+        "Primitives": "299217",
+        "Fragment Stage Time": "1.48%",
+        "Vertex Stage Time": "98.52%",
+        "ALU Limiter": "4.33%",
+        "Texture Read Limiter": "0.00%",
+        "FS Invocations": "64",
+        "FS ALU Instructions": "49152",
+        "Average Pixel Overdraw": "6.103515625e-05"
+      },
+      "mainPass": {
+        "Encoder Label": "MTLRenderCommandEncoder 7",
+        "CommandBuffer Label": "MTLCommandBuffer 6",
+        "GPU Time": "28701614.4186013",
+        "Primitives": "315293",
+        "Fragment Stage Time": "95.16%",
+        "Vertex Stage Time": "4.84%",
+        "ALU Limiter": "82.67%",
+        "Texture Read Limiter": "6.33%",
+        "FS Invocations": "4120864",
+        "FS ALU Instructions": "9478001664",
+        "Average Pixel Overdraw": "1.045811135654886"
+      },
+      "shadowReaders": [
+        {
+          "draw": 3,
+          "library": "BA0871DC07C7EAEE",
+          "buffer": "MTLBuffer-747-1",
+          "shadowSlot": 10
+        },
+        {
+          "draw": 4,
+          "library": "EE270BBD15E6227E",
+          "buffer": "MTLBuffer-747-1",
+          "shadowSlot": 7
+        },
+        {
+          "draw": 6,
+          "library": "7717DA61457AE67E",
+          "buffer": "MTLBuffer-747-1",
+          "shadowSlot": 8
+        },
+        {
+          "draw": 9,
+          "library": "EE270BBD15E6227E",
+          "buffer": "MTLBuffer-747-1",
+          "shadowSlot": 7
+        },
+        {
+          "draw": 17,
+          "library": "D91096335F936334",
+          "buffer": "MTLBuffer-747-1",
+          "shadowSlot": 8
+        },
+        {
+          "draw": 72,
+          "library": "6FF7D12368B4640C",
+          "buffer": "MTLBuffer-747-1",
+          "shadowSlot": 9
+        }
+      ],
+      "lightBuffers": {
+        "MTLBuffer-747-1": [
+          {
+            "rgba": [
+              0.0,
+              0.0,
+              0.0,
+              0.8500000238418579
+            ],
+            "typeAndFalloffAndSamples": [
+              3,
+              3,
+              8
+            ]
+          },
+          {
+            "rgba": [
+              28.15936279296875,
+              28.15936279296875,
+              28.15936279296875,
+              1.0
+            ],
+            "typeAndFalloffAndSamples": [
+              6,
+              0,
+              1
+            ]
+          },
+          {
+            "rgba": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "typeAndFalloffAndSamples": [
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "rgba": [
+              28.15936279296875,
+              28.15936279296875,
+              28.15936279296875,
+              1.0
+            ],
+            "typeAndFalloffAndSamples": [
+              6,
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      "filteredBallDraws": [
+        [
+          13,
+          "343AC5C391D2E2C5"
+        ],
+        [
+          14,
+          "343AC5C391D2E2C5"
+        ],
+        [
+          15,
+          "343AC5C391D2E2C5"
+        ],
+        [
+          16,
+          "343AC5C391D2E2C5"
+        ],
+        [
+          70,
+          "343AC5C391D2E2C5"
+        ]
+      ]
+    }
+  ],
+  "simulator": {
+    "source": "PID83920-TIMELINE.json",
+    "accepted": false,
+    "files": {
+      "EventDrivenEngine": {
+        "frozen": "9baf23f691122419403d73d43f12c880064e50468a268fd6de3400c2ba63f609",
+        "current": "9baf23f691122419403d73d43f12c880064e50468a268fd6de3400c2ba63f609"
+      },
+      "QuarticSolver": {
+        "frozen": "f2adc4bf3e6e98f7f2532076b877b2ce4230bdba3a329affcfe9ed7820d81cf2",
+        "current": "f2adc4bf3e6e98f7f2532076b877b2ce4230bdba3a329affcfe9ed7820d81cf2"
+      },
+      "EventCache": {
+        "frozen": "6576996bdbacc91c7a24f035e1478b741431e275f8e21f70a54646ea4a2f04dd",
+        "current": "6576996bdbacc91c7a24f035e1478b741431e275f8e21f70a54646ea4a2f04dd"
+      },
+      "CollisionDetector": {
+        "frozen": "3cc684c24121c775dc93bbb12b3402f96c9535b1658e777bcc3abc82fc5876aa",
+        "current": "3cc684c24121c775dc93bbb12b3402f96c9535b1658e777bcc3abc82fc5876aa"
+      }
+    },
+    "drag": [
+      {
+        "startNs": 28124232166,
+        "endNs": 28385275000,
+        "counts": {
+          "solving": 37,
+          "arcAndBounded": 7,
+          "cushionKeyAccess": 1
+        }
+      },
+      {
+        "startNs": 28443449916,
+        "endNs": 28583142500,
+        "counts": {
+          "solving": 32,
+          "arcAndBounded": 7,
+          "cushionKeyAccess": 0
+        }
+      }
+    ]
+  }
+}

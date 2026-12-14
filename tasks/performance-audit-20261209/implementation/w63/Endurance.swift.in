@@ -1,0 +1,132 @@
+        let sandbox=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0].appendingPathComponent("W63")
+        try FileManager.default.createDirectory(at:sandbox,withIntermediateDirectories:true)
+        let pilot=ProcessInfo.processInfo.arguments.contains("-preflight63")
+        let original:[UInt32]=__SEED__
+        let one:[UInt32]=__INPUT__
+        let loop=one.map{Float(bitPattern:$0)} + one.reversed().map{ -Float(bitPattern:$0) }
+        let fixture=model.currentSnapshot()
+        meta["positions62"]=fixture.onTable.mapValues { [$0.x.bitPattern,$0.y.bitPattern] }
+        let saved=UIApplication.shared.isIdleTimerDisabled
+        UIApplication.shared.isIdleTimerDisabled=true
+        defer {
+            UIApplication.shared.isIdleTimerDisabled=saved
+            frames.tag(0)
+            if model.isAimTableDragging {c.end47(cancelled:true)}
+            model.board61=nil
+        }
+        func note(_ phase:String,_ n:Int) {
+            var s=conditions()
+            s["phase"]=phase
+            s["second"]=n
+            s["t"]=CACurrentMediaTime()
+            s["wall"]=Date().timeIntervalSince1970
+            s["pid"]=ProcessInfo.processInfo.processIdentifier
+            s["pages"]=page55
+            s["solves"]=model.used61.count
+            s["drag"]=model.isAimTableDragging
+            s["active"]=UIApplication.shared.applicationState == .active
+            s["playing"]=v.isPlaying
+            s["direct"]=v.activeDirectTable === direct
+            samples.append(s)
+        }
+        func stop() -> String? {
+            if ProcessInfo.processInfo.thermalState.rawValue>=2 {return "thermal"}
+            if UIDevice.current.batteryState != .unplugged {return "power"}
+            if UIApplication.shared.applicationState != .active || v.window == nil {return "background"}
+            if model.scene.cameraRig?.playerView != .firstPerson || v.activeDirectTable !== direct || invalid {return "input"}
+            if storage63.error() != nil {return "storage"}
+            return nil
+        }
+        note("pre",0)
+        save("ready")
+        if pilot {
+            for n in 1...23 {
+                await pause(1000)
+                note("pilot",n)
+                if n%5==0 {save("pilot")}
+            }
+            return
+        }
+        guard moving,ProcessInfo.processInfo.thermalState == .nominal else {throw problem("warm")}
+        model.board61=fixture
+        model.seed61(original)
+        frames.tag(1)
+        for n in 1...50 {
+            await pause(1000)
+            note("idle",n)
+            if let err=stop() {throw problem(err)}
+            if n%10==0 {save("idle")}
+        }
+        storage63.write(sandbox,0,frames.drain(),[])
+        frames.tag(2)
+        let source=DispatchQueue(label:"follow63.inputs",qos:.userInteractive)
+        let base=DispatchTime.now()+0.100
+        let zero=CACurrentMediaTime()+0.100
+        meta["zero"]=zero
+        meta["zeroWall"]=Date().timeIntervalSince1970 + zero-CACurrentMediaTime()
+        var cause:String?
+        for n in 0..<600 {
+            await withCheckedContinuation { (done:CheckedContinuation<Void,Never>) in
+                for j in 0..<60 {
+                    let i=n*60+j
+                    let offset=Double(i)/60
+                    let delta=loop[i%loop.count]
+                    source.asyncAfter(deadline:base+offset) {
+                        let sent=CACurrentMediaTime()
+                        DispatchQueue.main.async {
+                            self.move(model,c,i+1,delta,zero+offset,sent)
+                            if j==59 {done.resume()}
+                        }
+                    }
+                }
+            }
+            note("drag",n+1)
+            cause=stop()
+            if (n+1)%15==0 || cause != nil {
+                storage63.write(sandbox,n+1,frames.drain(),changes)
+                changes=[]
+                if (n+1)%60==0 || n==14 {save("drag")}
+            }
+            if cause != nil {break}
+        }
+        meta["release"]=CACurrentMediaTime()
+        if model.isAimTableDragging { c.end47(cancelled:false) }
+        note("release",0)
+        for n in 1...(cause == nil ? 35:2) {
+            await pause(1000)
+            note("rest",n)
+            if n==1 {frames.tag(3);save("rest")}
+        }
+        frames.tag(0)
+        storage63.write(sandbox,999,frames.drain(),[])
+        while !storage63.empty() {await pause(50)}
+        meta["final"]=record55(model)
+        meta["records"]=storage63.count()
+        meta["storageError"]=storage63.error() ?? ""
+        if let cause {throw problem(cause)}
+        if storage63.error() != nil {throw problem("storage")}
+    }
+}
+
+// Serialize drained immutable batches off the main thread; avoid retaining an entire run in memory.
+private final class Storage63: @unchecked Sendable {
+    private struct Batch: @unchecked Sendable {let events:[[String:Any]];let inputs:[[String:Any]]}
+    private let queue=DispatchQueue(label:"follow63.persistence",qos:.utility)
+    private let lock=NSLock()
+    private var pending=0
+    private var written=0
+    private var issue:String?
+    func error()->String? {lock.withLock {issue}}
+    func empty()->Bool {lock.withLock {pending==0}}
+    func count()->Int {lock.withLock {written}}
+    func write(_ dir:URL,_ n:Int,_ events:[[String:Any]],_ inputs:[[String:Any]]) {
+        lock.withLock {pending+=1}
+        let batch=Batch(events:events,inputs:inputs)
+        queue.async { [self] in
+            defer {lock.withLock {pending-=1}}
+            do {
+                let data=try JSONSerialization.data(withJSONObject:["events":batch.events,"inputs":batch.inputs])
+                try data.write(to:dir.appendingPathComponent("block-\(n).json"),options:.atomic)
+                lock.withLock {written+=1}
+            } catch {lock.withLock {issue=String(describing:error)}}
+        }

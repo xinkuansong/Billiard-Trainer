@@ -1,0 +1,107 @@
+{
+  "batch": "D1",
+  "status": "implemented_pending_central_validation",
+  "worktree": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d04c",
+  "base_sha": "c9a35029451b7648a63532272dfed29173fceeea",
+  "files": [
+    {
+      "path": "CuePhys/Features/Training/Views/PlanListView.swift",
+      "sha256": "f0d6c5e277dd467155c17c68ac7a3b34babf7b32f60f59c043affc6a19d306a3"
+    },
+    {
+      "path": "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift",
+      "sha256": "0fd369f23c15a4ce819074f89bb26af2e6defbd1d82d0ab73f2cdef6c8a3e228"
+    },
+    {
+      "path": "CuePhys/Features/Profile/Views/TrainingGoalView.swift",
+      "sha256": "14a7bb6e3a8fa55369f9299fc0aa26cbaa7fb3a43d08d57dbede5b44dda3c29b"
+    },
+    {
+      "path": "CuePhysTests/TrainingUtilitiesTests.swift",
+      "sha256": "02f7aff7bdc696c91cfcc6a5dbffbb69a94468f0eaed626202c1e7a18bcddc63"
+    },
+    {
+      "path": "CuePhysTests/V29W6HistoryStatisticsKindTests.swift",
+      "sha256": "61a7fe492c877d67319edfc92f1e3996d13c4b96b583e539bb78f16c75959a59"
+    }
+  ],
+  "new_selectors": [
+    "CuePhysTests/TrainingUtilitiesTests/testLocalJournalSnapshotsMatchOriginalFiltersAndPreserveDirtyFields",
+    "CuePhysTests/TrainingUtilitiesTests/testTemplateCountsKeepInvalidIDsLegacyFallbackAndDirtyInputs",
+    "CuePhysTests/TrainingUtilitiesTests/testActualPageContentEvaluationsAggregateOncePerScope",
+    "CuePhysTests/V29W6HistoryStatisticsKindTests/testGoalProgressSnapshotMatchesOriginalFormulasAcrossCalendarBoundaries"
+  ],
+  "regression_selectors": [
+    "CuePhysTests/TrainingUtilitiesTests/testJournalGroupingAndPlaceholderNotes",
+    "CuePhysTests/TrainingUtilitiesTests/testJournalBatchFailureAndRetryPreserveWholeDay",
+    "CuePhysTests/TrainingUtilitiesTests/testJournalValidationPreventsPartialWrites",
+    "CuePhysTests/TrainingUtilitiesTests/testNoteFailureRestoresTextAndRetryQueuesUpdate",
+    "CuePhysTests/TrainingUtilitiesTests/testScoreFailureAndDeleteFailurePreserveUnrelatedDraftAndFrozenMetadata",
+    "CuePhysTests/V29W6HistoryStatisticsKindTests/test_weeklyGoal_excludesToolSessions",
+    "CuePhysTests/V54ScheduleDomainTests/testTemplateSessionCountsRemainSeparateFromDrillCounts",
+    "CuePhysUITests/TrainingUtilitiesUITests/testJournalPagesLight",
+    "CuePhysUITests/TrainingUtilitiesUITests/testJournalPagesDark"
+  ],
+  "executed_here": false,
+  "static_checks": {
+    "git_diff_check": "passed",
+    "selector_declarations": 13
+  },
+  "configuration": "Debug for injected per-host probe; helper/oracle tests available independently",
+  "workload": {
+    "real_host": "UIHostingController with actual production views and owner-filtered @Query",
+    "fixtures": "8 templates; 12 sessions total, 11 for selected owner; registered in-memory models",
+    "scopes": {
+      "planList.customPlans": [
+        "templateCounts"
+      ],
+      "journal.list": [
+        "journalVisible"
+      ],
+      "journal.detail": [
+        "journalRecords"
+      ],
+      "goal.progress": [
+        "goalWeekDays",
+        "goalMonthDays"
+      ]
+    },
+    "assertions": "Each nonempty actual content evaluation runs each corresponding aggregate once over 11 sessions; any repeated scan accumulates calls/inputs in that same scope",
+    "attachments": "D1-actual-content-<scope>.json via XCTAttachment (pending actual execution)",
+    "not_claimed": "Old operation counts are source-derived; no runtime speedup or whole-lifecycle single-scan claim"
+  },
+  "diagnostic_lifetime": "per injected host; at most 256 count-only scopes, no SwiftData/model references, no shared reset, no Published; default nil",
+  "native_ui_pending": [
+    "Plan list via Home more menu -> Help -> 怎样安排今天的训练？ -> 浏览训练计划",
+    "Journal list/day detail/edit/search/cancel/save, Light and Dark",
+    "Profile -> 训练目标, same owner/goal/calendar and data, iPhone/iPad",
+    "Late model change before Edit, typed draft retained across body update, failure/retry, owner/Pro changes"
+  ],
+  "scope_notes": [
+    "No V54ScheduleDomainTests edits; existing selector only reused",
+    "No project/pbx/production navigation/layout/Query/save service changes",
+    "No UI test edits; stale plan/cloth UI navigation is not marked validated"
+  ],
+  "additional_native_ui": {
+    "selector": "CuePhysUITests/V54ScheduleUITests/testD1PlanListAndTrainingGoalThroughCurrentNavigation",
+    "path": "CuePhysUITests/V54ScheduleUITests.swift",
+    "sha256": "5cfabc0d5f5d179f1e9a83e8bf0860d47eed38d86428388994a7d482a79024b5",
+    "fixture": "existing templateCard / templateCount=4 / authenticatedProfileFixture; launch() adds inMemoryStore/forcePremium and Light/Dark",
+    "data_contract": "one fixed-ID template, four ordered actions, three same-day sessions; account goal four days",
+    "assertions": [
+      "exact template accessibility label: four action names in order and 已练 3 次",
+      "profile summary 每周 4 天 before entering goal",
+      "goal 1 / 4 and / 4 天 visible"
+    ],
+    "attachments": [
+      "d1-plan-list-count-and-order",
+      "d1-training-goal-one-day-of-four"
+    ],
+    "parse_debug_exit": 0,
+    "parse_release_exit": 0,
+    "executed": false,
+    "mutated_existing_tests": false,
+    "compare": "same added method on before and candidate; phone and iPad central lanes",
+    "more_entry_fix": "Existing baseline hitPoint {-1,-1}: require hittable and nonempty frame fully inside app window, then tap dynamic element-relative center; no fixed screen coordinates"
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "control": {
+    "pid": 1909,
+    "motionSha": "5f79e5f0228c5ab9adbe34839e5544a96d505c9fe85a5c3f481ff611702c00b5",
+    "sameFullStack": true,
+    "stackPrefix": [
+      "0x243f55819",
+      "usleep",
+      "RB::SurfacePool::wait_image_queue(_CAImageQueue*)",
+      "RB::SurfacePool::alloc(RB::Device*, int vector[2], MTLPixelFormat, RB::ColorSpace, float, RB::SurfaceUsage, NSString*, RB::OptionSet<RB::IOSurfaceOption, unsigned char>, int vector[2], _CAImageQueue*)",
+      "__38-[RBLayer displayWithBounds:callback:]_block_invoke_2.cold.1",
+      "__38-[RBLayer displayWithBounds:callback:]_block_invoke_2",
+      "RB::DisplayList::RenderState::RootTexture::make_texture()",
+      "RB::DisplayList::RenderState::RootTexture::render(void*, unsigned int)",
+      "RB::DisplayList::RenderState::~RenderState()",
+      "RB::DisplayList::render_many(RB::RenderParams const&, id<MTLTexture> () block_pointer, std::__1::span<RB::DisplayList::Renderable const, 18446744073709551615ul>)",
+      "RB::DisplayList::render(RB::DisplayList::Contents const&, RB::RenderParams const&, id<MTLTexture> () block_pointer, RB::Bounds, float, RB::RenderPass::InitialState, float vector[4], void*)",
+      "__38-[RBLayer displayWithBounds:callback:]_block_invoke.30",
+      "_dispatch_client_callout",
+      "_dispatch_lane_barrier_sync_invoke_and_complete",
+      "-[RBLayer displayWithBounds:callback:]",
+      "-[RBLayer display]",
+      "CA::Layer::layout_and_display_if_needed(CA::Transaction*)",
+      "CA::Context::commit_transaction(CA::Transaction*, double, double*)",
+      "CA::Transaction::commit()",
+      "CA::Transaction::flush()",
+      "CA::Transaction::flush_as_runloop_observer(bool)",
+      "_UIApplicationFlushCATransaction",
+      "__setupUpdateSequence_block_invoke_2",
+      "_UIUpdateSequenceRunNext",
+      "schedulerStepScheduledMainSectionContinue",
+      "UC::DriverCore::continueProcessing()",
+      "__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__",
+      "__CFRunLoopDoSource0",
+      "__CFRunLoopDoSources0",
+      "__CFRunLoopRun",
+      "_CFRunLoopRunSpecificWithOptions",
+      "GSEventRunModal",
+      "UIApplicationMain",
+      "closure #1 in KitRendererCommon(_:)",
+      "runApp<A>(_:)",
+      "static App.main()",
+      "main",
+      "start"
+    ],
+    "stackDetails": {
+      "2": {
+        "sleeps": 371,
+        "ms": 336.593641,
+        "differingTail": []
+      }
+    },
+    "groups": [
+      {
+        "page": 1,
+        "aim": 0,
+        "roots": 2
+      },
+      {
+        "page": 1,
+        "aim": 1,
+        "roots": 32
+      },
+      {
+        "page": 2,
+        "aim": 1,
+        "roots": 44
+      },
+      {
+        "page": 2,
+        "aim": 2,
+        "roots": 1
+      }
+    ],
+    "perPage": {
+      "2": {
+        "roots": 45,
+        "queueMs": 87.690506
+      },
+      "1": {
+        "roots": 34,
+        "queueMs": 248.903135
+      }
+    },
+    "firstSurfaces": [
+      {
+        "t": 33.935541,
+        "surface": 487,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 50.908,
+        "surface": 484,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 87.882417,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 106.738458,
+        "surface": 487,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 120.933541,
+        "surface": 484,
+        "size": [
+          2368,
+          1664
+        ]
+      },
+      {
+        "t": 137.977333,
+        "surface": 481,
+        "size": [
+          2368,
+          1664
+        ]
+      }
+    ],
+    "surfaces": {
+      "487": 27,
+      "484": 26,
+      "481": 26
+    }
+  },
+  "isolated": {
+    "pid": 1928,
+    "motionSha": "6890a8f2df513154445659b131ad6753651fee698beec480b7f982ceb70fcc2f",
+    "sameFullStack": false,
+    "stackPrefix": [],
+    "stackDetails": {},
+    "groups": [
+      {
+        "page": 1,
+        "aim": 1,
+        "roots": 2
+      },
+      {
+        "page": 1,
+        "aim": 7,
+        "roots": 1
+      },
+      {
+        "page": 2,
+        "aim": 2,
+        "roots": 2
+      },
+      {
+        "page": 2,
+        "aim": 3,
+        "roots": 2
+      },
+      {
+        "page": 2,
+        "aim": 5,
+        "roots": 6
+      },
+      {
+        "page": 2,
+        "aim": 8,
+        "roots": 2
+      },
+      {
+        "page": 2,
+        "aim": 13,
+        "roots": 1
+      }
+    ],
+    "perPage": {
+      "1": {
+        "roots": 3,
+        "queueMs": 0
+      },
+      "2": {
+        "roots": 13,
+        "queueMs": 0
+      }
+    },
+    "firstSurfaces": [
+      {
+        "t": 32.601125,
+        "size": [
+          2368,
+          1664
+        ],
+        "surface": 489
+      },
+      {
+        "t": 142.959125,
+        "size": [
+          2368,
+          1664
+        ],
+        "surface": 484
+      },
+      {
+        "t": 361.457375,
+        "size": [
+          2368,
+          1664
+        ],
+        "surface": 489
+      },
+      {
+        "t": 444.2325,
+        "size": [
+          2368,
+          1664
+        ],
+        "surface": 484
+      },
+      {
+        "t": 531.905,
+        "size": [
+          2368,
+          1664
+        ],
+        "surface": 489
+      },
+      {
+        "t": 656.919334,
+        "size": [
+          2368,
+          1664
+        ],
+        "surface": 484
+      }
+    ],
+    "surfaces": {
+      "489": 8,
+      "484": 8
+    }
+  }
+}

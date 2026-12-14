@@ -1,0 +1,2164 @@
+{
+ "timing": "495d4b3d84672ed08dd30d8dadece9a3b544d2253e25f9d3df2559f20f5dfa25",
+ "layers": "fddd71596c6543bcaa8eecc25380b3f58bc3a9dbb575c3b81b19f405f4852946",
+ "runs": [
+  {
+   "mode": 1,
+   "lead": {
+    "rangeMS": [
+     -1200,
+     0
+    ],
+    "count": 30,
+    "stages": {
+     "coreanimation.offscreen-encoder": 84,
+     "Compute": 80,
+     "coreanimation.assembly-encoder": 57
+    },
+    "fragmentCount": 141,
+    "fragmentMS": 27.70754,
+    "driverMS": 10.40558,
+    "jobs": [
+     {
+      "id": 174975,
+      "matched": true,
+      "start": -975.12223,
+      "stages": {
+       "coreanimation.offscreen-encoder": 33,
+       "Compute": 16
+      },
+      "fragmentMS": 12.79455
+     },
+     {
+      "id": 175025,
+      "matched": true,
+      "start": -971.1416,
+      "stages": {
+       "Compute": 4,
+       "coreanimation.offscreen-encoder": 4,
+       "coreanimation.assembly-encoder": 2
+      },
+      "fragmentMS": 2.50792
+     },
+     {
+      "id": 175036,
+      "matched": true,
+      "start": -947.0391,
+      "stages": {
+       "coreanimation.offscreen-encoder": 7,
+       "Compute": 4,
+       "coreanimation.assembly-encoder": 2
+      },
+      "fragmentMS": 1.99133
+     },
+     {
+      "id": 175050,
+      "matched": true,
+      "start": -931.44681,
+      "stages": {
+       "coreanimation.offscreen-encoder": 7,
+       "Compute": 4,
+       "coreanimation.assembly-encoder": 2
+      },
+      "fragmentMS": 3.35875
+     },
+     {
+      "id": 175064,
+      "matched": true,
+      "start": -914.96373,
+      "stages": {
+       "coreanimation.offscreen-encoder": 7,
+       "Compute": 4,
+       "coreanimation.assembly-encoder": 2
+      },
+      "fragmentMS": 3.33992
+     },
+     {
+      "id": 175078,
+      "matched": true,
+      "start": -899.41973,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01213
+     },
+     {
+      "id": 175084,
+      "matched": true,
+      "start": -882.03152,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.89663
+     },
+     {
+      "id": 175090,
+      "matched": true,
+      "start": -865.5039,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.03012
+     },
+     {
+      "id": 175096,
+      "matched": true,
+      "start": -848.77927,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.06463
+     },
+     {
+      "id": 175102,
+      "matched": true,
+      "start": -832.00523,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.24346
+     },
+     {
+      "id": 175108,
+      "matched": true,
+      "start": -815.4721,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01429
+     },
+     {
+      "id": 175114,
+      "matched": true,
+      "start": -798.39469,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01858
+     },
+     {
+      "id": 175120,
+      "matched": true,
+      "start": -781.87006,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01933
+     },
+     {
+      "id": 175126,
+      "matched": true,
+      "start": -764.69373,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02612
+     },
+     {
+      "id": 175132,
+      "matched": true,
+      "start": -748.10635,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02179
+     },
+     {
+      "id": 175138,
+      "matched": true,
+      "start": -731.33335,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01708
+     },
+     {
+      "id": 175144,
+      "matched": true,
+      "start": -714.8639,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01967
+     },
+     {
+      "id": 175150,
+      "matched": true,
+      "start": -698.23315,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01967
+     },
+     {
+      "id": 175156,
+      "matched": true,
+      "start": -681.39277,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01679
+     },
+     {
+      "id": 175162,
+      "matched": true,
+      "start": -664.93935,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01721
+     },
+     {
+      "id": 175168,
+      "matched": true,
+      "start": -648.22594,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02767
+     },
+     {
+      "id": 175174,
+      "matched": true,
+      "start": -631.3189,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01733
+     },
+     {
+      "id": 175180,
+      "matched": true,
+      "start": -614.70252,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01675
+     },
+     {
+      "id": 175186,
+      "matched": true,
+      "start": -598.22402,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02333
+     },
+     {
+      "id": 175192,
+      "matched": true,
+      "start": -580.99465,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01671
+     },
+     {
+      "id": 175198,
+      "matched": true,
+      "start": -564.22169,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01783
+     },
+     {
+      "id": 175204,
+      "matched": true,
+      "start": -547.46544,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01575
+     },
+     {
+      "id": 175210,
+      "matched": true,
+      "start": -530.7029,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.03012
+     },
+     {
+      "id": 175216,
+      "matched": true,
+      "start": -514.4634,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.0165
+     },
+     {
+      "id": 175222,
+      "matched": true,
+      "start": -496.92977,
+      "stages": {
+       "coreanimation.offscreen-encoder": 2,
+       "coreanimation.assembly-encoder": 1
+      },
+      "fragmentMS": 0.09559
+     }
+    ]
+   },
+   "input": {
+    "rangeMS": [
+     0,
+     120
+    ],
+    "count": 5,
+    "stages": {
+     "coreanimation.offscreen-encoder": 19,
+     "Compute": 14,
+     "coreanimation.assembly-encoder": 10
+    },
+    "fragmentCount": 29,
+    "fragmentMS": 19.14125,
+    "driverMS": 1.40513,
+    "jobs": [
+     {
+      "id": 175226,
+      "matched": true,
+      "start": 22.15327,
+      "stages": {
+       "coreanimation.offscreen-encoder": 7,
+       "Compute": 4,
+       "coreanimation.assembly-encoder": 2
+      },
+      "fragmentMS": 10.64146
+     },
+     {
+      "id": 175240,
+      "matched": true,
+      "start": 69.9636,
+      "stages": {
+       "coreanimation.offscreen-encoder": 7,
+       "Compute": 4,
+       "coreanimation.assembly-encoder": 2
+      },
+      "fragmentMS": 3.64117
+     },
+     {
+      "id": 175254,
+      "matched": true,
+      "start": 84.33885,
+      "stages": {
+       "coreanimation.offscreen-encoder": 3,
+       "coreanimation.assembly-encoder": 2,
+       "Compute": 2
+      },
+      "fragmentMS": 2.4175
+     },
+     {
+      "id": 175262,
+      "matched": true,
+      "start": 100.46356,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.30221
+     },
+     {
+      "id": 175268,
+      "matched": true,
+      "start": 117.12894,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.13892
+     }
+    ]
+   },
+   "settle": {
+    "rangeMS": [
+     120,
+     300
+    ],
+    "count": 10,
+    "stages": {
+     "coreanimation.assembly-encoder": 20,
+     "coreanimation.offscreen-encoder": 10,
+     "Compute": 20
+    },
+    "fragmentCount": 30,
+    "fragmentMS": 2.55541,
+    "driverMS": 3.10146,
+    "jobs": [
+     {
+      "id": 175274,
+      "matched": true,
+      "start": 133.81498,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.24092
+     },
+     {
+      "id": 175280,
+      "matched": true,
+      "start": 150.74527,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.016
+     },
+     {
+      "id": 175286,
+      "matched": true,
+      "start": 168.67344,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.03983
+     },
+     {
+      "id": 175292,
+      "matched": true,
+      "start": 184.63152,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.1325
+     },
+     {
+      "id": 175298,
+      "matched": true,
+      "start": 201.69565,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01912
+     },
+     {
+      "id": 175304,
+      "matched": true,
+      "start": 218.48727,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01796
+     },
+     {
+      "id": 175310,
+      "matched": true,
+      "start": 235.79956,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01712
+     },
+     {
+      "id": 175316,
+      "matched": true,
+      "start": 252.18431,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02783
+     },
+     {
+      "id": 175322,
+      "matched": true,
+      "start": 269.15081,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01783
+     },
+     {
+      "id": 175328,
+      "matched": true,
+      "start": 285.57748,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02629
+     }
+    ]
+   },
+   "all": {
+    "rangeMS": [
+     -1200,
+     300
+    ],
+    "count": 45,
+    "stages": {
+     "coreanimation.offscreen-encoder": 113,
+     "Compute": 114,
+     "coreanimation.assembly-encoder": 87
+    },
+    "fragmentCount": 200,
+    "fragmentMS": 49.40421,
+    "driverMS": 14.91217,
+    "jobs": [
+     {
+      "id": 174975,
+      "matched": true,
+      "start": -975.12223,
+      "stages": {
+       "coreanimation.offscreen-encoder": 33,
+       "Compute": 16
+      },
+      "fragmentMS": 12.79455
+     },
+     {
+      "id": 175025,
+      "matched": true,
+      "start": -971.1416,
+      "stages": {
+       "Compute": 4,
+       "coreanimation.offscreen-encoder": 4,
+       "coreanimation.assembly-encoder": 2
+      },
+      "fragmentMS": 2.50792
+     },
+     {
+      "id": 175036,
+      "matched": true,
+      "start": -947.0391,
+      "stages": {
+       "coreanimation.offscreen-encoder": 7,
+       "Compute": 4,
+       "coreanimation.assembly-encoder": 2
+      },
+      "fragmentMS": 1.99133
+     },
+     {
+      "id": 175050,
+      "matched": true,
+      "start": -931.44681,
+      "stages": {
+       "coreanimation.offscreen-encoder": 7,
+       "Compute": 4,
+       "coreanimation.assembly-encoder": 2
+      },
+      "fragmentMS": 3.35875
+     },
+     {
+      "id": 175064,
+      "matched": true,
+      "start": -914.96373,
+      "stages": {
+       "coreanimation.offscreen-encoder": 7,
+       "Compute": 4,
+       "coreanimation.assembly-encoder": 2
+      },
+      "fragmentMS": 3.33992
+     },
+     {
+      "id": 175078,
+      "matched": true,
+      "start": -899.41973,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01213
+     },
+     {
+      "id": 175084,
+      "matched": true,
+      "start": -882.03152,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.89663
+     },
+     {
+      "id": 175090,
+      "matched": true,
+      "start": -865.5039,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.03012
+     },
+     {
+      "id": 175096,
+      "matched": true,
+      "start": -848.77927,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.06463
+     },
+     {
+      "id": 175102,
+      "matched": true,
+      "start": -832.00523,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.24346
+     },
+     {
+      "id": 175108,
+      "matched": true,
+      "start": -815.4721,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01429
+     },
+     {
+      "id": 175114,
+      "matched": true,
+      "start": -798.39469,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01858
+     },
+     {
+      "id": 175120,
+      "matched": true,
+      "start": -781.87006,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01933
+     },
+     {
+      "id": 175126,
+      "matched": true,
+      "start": -764.69373,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02612
+     },
+     {
+      "id": 175132,
+      "matched": true,
+      "start": -748.10635,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02179
+     },
+     {
+      "id": 175138,
+      "matched": true,
+      "start": -731.33335,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01708
+     },
+     {
+      "id": 175144,
+      "matched": true,
+      "start": -714.8639,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01967
+     },
+     {
+      "id": 175150,
+      "matched": true,
+      "start": -698.23315,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01967
+     },
+     {
+      "id": 175156,
+      "matched": true,
+      "start": -681.39277,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01679
+     },
+     {
+      "id": 175162,
+      "matched": true,
+      "start": -664.93935,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01721
+     },
+     {
+      "id": 175168,
+      "matched": true,
+      "start": -648.22594,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02767
+     },
+     {
+      "id": 175174,
+      "matched": true,
+      "start": -631.3189,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01733
+     },
+     {
+      "id": 175180,
+      "matched": true,
+      "start": -614.70252,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01675
+     },
+     {
+      "id": 175186,
+      "matched": true,
+      "start": -598.22402,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02333
+     },
+     {
+      "id": 175192,
+      "matched": true,
+      "start": -580.99465,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01671
+     },
+     {
+      "id": 175198,
+      "matched": true,
+      "start": -564.22169,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01783
+     },
+     {
+      "id": 175204,
+      "matched": true,
+      "start": -547.46544,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01575
+     },
+     {
+      "id": 175210,
+      "matched": true,
+      "start": -530.7029,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.03012
+     },
+     {
+      "id": 175216,
+      "matched": true,
+      "start": -514.4634,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.0165
+     },
+     {
+      "id": 175222,
+      "matched": true,
+      "start": -496.92977,
+      "stages": {
+       "coreanimation.offscreen-encoder": 2,
+       "coreanimation.assembly-encoder": 1
+      },
+      "fragmentMS": 0.09559
+     },
+     {
+      "id": 175226,
+      "matched": true,
+      "start": 22.15327,
+      "stages": {
+       "coreanimation.offscreen-encoder": 7,
+       "Compute": 4,
+       "coreanimation.assembly-encoder": 2
+      },
+      "fragmentMS": 10.64146
+     },
+     {
+      "id": 175240,
+      "matched": true,
+      "start": 69.9636,
+      "stages": {
+       "coreanimation.offscreen-encoder": 7,
+       "Compute": 4,
+       "coreanimation.assembly-encoder": 2
+      },
+      "fragmentMS": 3.64117
+     },
+     {
+      "id": 175254,
+      "matched": true,
+      "start": 84.33885,
+      "stages": {
+       "coreanimation.offscreen-encoder": 3,
+       "coreanimation.assembly-encoder": 2,
+       "Compute": 2
+      },
+      "fragmentMS": 2.4175
+     },
+     {
+      "id": 175262,
+      "matched": true,
+      "start": 100.46356,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.30221
+     },
+     {
+      "id": 175268,
+      "matched": true,
+      "start": 117.12894,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.13892
+     },
+     {
+      "id": 175274,
+      "matched": true,
+      "start": 133.81498,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.24092
+     },
+     {
+      "id": 175280,
+      "matched": true,
+      "start": 150.74527,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.016
+     },
+     {
+      "id": 175286,
+      "matched": true,
+      "start": 168.67344,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.03983
+     },
+     {
+      "id": 175292,
+      "matched": true,
+      "start": 184.63152,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.1325
+     },
+     {
+      "id": 175298,
+      "matched": true,
+      "start": 201.69565,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01912
+     },
+     {
+      "id": 175304,
+      "matched": true,
+      "start": 218.48727,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01796
+     },
+     {
+      "id": 175310,
+      "matched": true,
+      "start": 235.79956,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01712
+     },
+     {
+      "id": 175316,
+      "matched": true,
+      "start": 252.18431,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02783
+     },
+     {
+      "id": 175322,
+      "matched": true,
+      "start": 269.15081,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01783
+     },
+     {
+      "id": 175328,
+      "matched": true,
+      "start": 285.57748,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02629
+     }
+    ]
+   }
+  },
+  {
+   "mode": 0,
+   "lead": {
+    "rangeMS": [
+     -1200,
+     0
+    ],
+    "count": 31,
+    "stages": {
+     "coreanimation.offscreen-encoder": 80,
+     "coreanimation.assembly-encoder": 100,
+     "Compute": 99
+    },
+    "fragmentCount": 179,
+    "fragmentMS": 25.97891,
+    "driverMS": 11.91837,
+    "jobs": [
+     {
+      "id": 175584,
+      "matched": true,
+      "start": -970.83981,
+      "stages": {
+       "coreanimation.offscreen-encoder": 18,
+       "coreanimation.assembly-encoder": 16,
+       "Compute": 16
+      },
+      "fragmentMS": 11.5035
+     },
+     {
+      "id": 175635,
+      "matched": true,
+      "start": -968.21202,
+      "stages": {
+       "coreanimation.assembly-encoder": 1,
+       "Compute": 1
+      },
+      "fragmentMS": 1.20138
+     },
+     {
+      "id": 175638,
+      "matched": true,
+      "start": -943.94452,
+      "stages": {
+       "coreanimation.offscreen-encoder": 18,
+       "coreanimation.assembly-encoder": 16,
+       "Compute": 16
+      },
+      "fragmentMS": 4.77633
+     },
+     {
+      "id": 175689,
+      "matched": true,
+      "start": -943.28802,
+      "stages": {
+       "coreanimation.assembly-encoder": 1,
+       "Compute": 1
+      },
+      "fragmentMS": 0.12471
+     },
+     {
+      "id": 175692,
+      "matched": true,
+      "start": -927.67244,
+      "stages": {
+       "coreanimation.offscreen-encoder": 18,
+       "coreanimation.assembly-encoder": 16,
+       "Compute": 16
+      },
+      "fragmentMS": 6.81912
+     },
+     {
+      "id": 175743,
+      "matched": true,
+      "start": -926.9996,
+      "stages": {
+       "coreanimation.assembly-encoder": 1,
+       "Compute": 1
+      },
+      "fragmentMS": 0.01471
+     },
+     {
+      "id": 175746,
+      "matched": true,
+      "start": -913.98735,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01196
+     },
+     {
+      "id": 175752,
+      "matched": true,
+      "start": -897.09877,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01196
+     },
+     {
+      "id": 175758,
+      "matched": true,
+      "start": -879.85919,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.99646
+     },
+     {
+      "id": 175764,
+      "matched": true,
+      "start": -863.20985,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.016
+     },
+     {
+      "id": 175770,
+      "matched": true,
+      "start": -846.5451,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01342
+     },
+     {
+      "id": 175776,
+      "matched": false,
+      "start": -829.8249,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.00829
+     },
+     {
+      "id": 175782,
+      "matched": true,
+      "start": -812.75873,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02579
+     },
+     {
+      "id": 175788,
+      "matched": true,
+      "start": -796.09881,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01404
+     },
+     {
+      "id": 175794,
+      "matched": true,
+      "start": -779.24348,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01696
+     },
+     {
+      "id": 175800,
+      "matched": true,
+      "start": -762.7066,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01704
+     },
+     {
+      "id": 175806,
+      "matched": true,
+      "start": -746.0741,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01592
+     },
+     {
+      "id": 175812,
+      "matched": true,
+      "start": -729.4481,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01838
+     },
+     {
+      "id": 175818,
+      "matched": true,
+      "start": -712.6784,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.0175
+     },
+     {
+      "id": 175824,
+      "matched": true,
+      "start": -696.05127,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.024
+     },
+     {
+      "id": 175830,
+      "matched": true,
+      "start": -679.27506,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01633
+     },
+     {
+      "id": 175836,
+      "matched": true,
+      "start": -662.48594,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02833
+     },
+     {
+      "id": 175842,
+      "matched": true,
+      "start": -645.77023,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02683
+     },
+     {
+      "id": 175848,
+      "matched": true,
+      "start": -628.4286,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01908
+     },
+     {
+      "id": 175854,
+      "matched": true,
+      "start": -611.97031,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01675
+     },
+     {
+      "id": 175860,
+      "matched": true,
+      "start": -595.52123,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01696
+     },
+     {
+      "id": 175866,
+      "matched": true,
+      "start": -578.86465,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01663
+     },
+     {
+      "id": 175872,
+      "matched": true,
+      "start": -562.30235,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.022
+     },
+     {
+      "id": 175878,
+      "matched": true,
+      "start": -545.4489,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01692
+     },
+     {
+      "id": 175884,
+      "matched": true,
+      "start": -529.13285,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01758
+     },
+     {
+      "id": 175890,
+      "matched": true,
+      "start": -494.35748,
+      "stages": {
+       "coreanimation.offscreen-encoder": 2,
+       "coreanimation.assembly-encoder": 1
+      },
+      "fragmentMS": 0.13404
+     }
+    ]
+   },
+   "input": {
+    "rangeMS": [
+     0,
+     120
+    ],
+    "count": 6,
+    "stages": {
+     "coreanimation.offscreen-encoder": 42,
+     "coreanimation.assembly-encoder": 38,
+     "Compute": 38
+    },
+    "fragmentCount": 80,
+    "fragmentMS": 28.23021,
+    "driverMS": 2.70237,
+    "jobs": [
+     {
+      "id": 175894,
+      "matched": true,
+      "start": 26.83544,
+      "stages": {
+       "coreanimation.offscreen-encoder": 18,
+       "coreanimation.assembly-encoder": 16,
+       "Compute": 16
+      },
+      "fragmentMS": 15.84121
+     },
+     {
+      "id": 175945,
+      "matched": true,
+      "start": 28.56656,
+      "stages": {
+       "coreanimation.assembly-encoder": 1,
+       "Compute": 1
+      },
+      "fragmentMS": 1.03617
+     },
+     {
+      "id": 175948,
+      "matched": true,
+      "start": 72.45931,
+      "stages": {
+       "coreanimation.offscreen-encoder": 3,
+       "coreanimation.assembly-encoder": 2,
+       "Compute": 2
+      },
+      "fragmentMS": 2.51587
+     },
+     {
+      "id": 175956,
+      "matched": true,
+      "start": 90.11135,
+      "stages": {
+       "coreanimation.offscreen-encoder": 18,
+       "coreanimation.assembly-encoder": 16,
+       "Compute": 16
+      },
+      "fragmentMS": 7.92475
+     },
+     {
+      "id": 176007,
+      "matched": true,
+      "start": 91.05606,
+      "stages": {
+       "coreanimation.assembly-encoder": 1,
+       "Compute": 1
+      },
+      "fragmentMS": 0.19825
+     },
+     {
+      "id": 176010,
+      "matched": true,
+      "start": 104.02769,
+      "stages": {
+       "coreanimation.offscreen-encoder": 3,
+       "coreanimation.assembly-encoder": 2,
+       "Compute": 2
+      },
+      "fragmentMS": 0.71396
+     }
+    ]
+   },
+   "settle": {
+    "rangeMS": [
+     120,
+     300
+    ],
+    "count": 10,
+    "stages": {
+     "coreanimation.assembly-encoder": 20,
+     "coreanimation.offscreen-encoder": 10,
+     "Compute": 20
+    },
+    "fragmentCount": 30,
+    "fragmentMS": 3.50425,
+    "driverMS": 3.14667,
+    "jobs": [
+     {
+      "id": 176018,
+      "matched": true,
+      "start": 137.06281,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.75125
+     },
+     {
+      "id": 176024,
+      "matched": true,
+      "start": 153.25294,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.36242
+     },
+     {
+      "id": 176030,
+      "matched": true,
+      "start": 170.22552,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.26
+     },
+     {
+      "id": 176036,
+      "matched": true,
+      "start": 186.77069,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01754
+     },
+     {
+      "id": 176042,
+      "matched": true,
+      "start": 203.5469,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01758
+     },
+     {
+      "id": 176048,
+      "matched": true,
+      "start": 220.48277,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01667
+     },
+     {
+      "id": 176054,
+      "matched": true,
+      "start": 237.07985,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.018
+     },
+     {
+      "id": 176060,
+      "matched": true,
+      "start": 253.79194,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01929
+     },
+     {
+      "id": 176066,
+      "matched": true,
+      "start": 270.40785,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02204
+     },
+     {
+      "id": 176072,
+      "matched": true,
+      "start": 287.9769,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01946
+     }
+    ]
+   },
+   "all": {
+    "rangeMS": [
+     -1200,
+     300
+    ],
+    "count": 47,
+    "stages": {
+     "coreanimation.offscreen-encoder": 132,
+     "coreanimation.assembly-encoder": 158,
+     "Compute": 157
+    },
+    "fragmentCount": 289,
+    "fragmentMS": 57.71336,
+    "driverMS": 17.76741,
+    "jobs": [
+     {
+      "id": 175584,
+      "matched": true,
+      "start": -970.83981,
+      "stages": {
+       "coreanimation.offscreen-encoder": 18,
+       "coreanimation.assembly-encoder": 16,
+       "Compute": 16
+      },
+      "fragmentMS": 11.5035
+     },
+     {
+      "id": 175635,
+      "matched": true,
+      "start": -968.21202,
+      "stages": {
+       "coreanimation.assembly-encoder": 1,
+       "Compute": 1
+      },
+      "fragmentMS": 1.20138
+     },
+     {
+      "id": 175638,
+      "matched": true,
+      "start": -943.94452,
+      "stages": {
+       "coreanimation.offscreen-encoder": 18,
+       "coreanimation.assembly-encoder": 16,
+       "Compute": 16
+      },
+      "fragmentMS": 4.77633
+     },
+     {
+      "id": 175689,
+      "matched": true,
+      "start": -943.28802,
+      "stages": {
+       "coreanimation.assembly-encoder": 1,
+       "Compute": 1
+      },
+      "fragmentMS": 0.12471
+     },
+     {
+      "id": 175692,
+      "matched": true,
+      "start": -927.67244,
+      "stages": {
+       "coreanimation.offscreen-encoder": 18,
+       "coreanimation.assembly-encoder": 16,
+       "Compute": 16
+      },
+      "fragmentMS": 6.81912
+     },
+     {
+      "id": 175743,
+      "matched": true,
+      "start": -926.9996,
+      "stages": {
+       "coreanimation.assembly-encoder": 1,
+       "Compute": 1
+      },
+      "fragmentMS": 0.01471
+     },
+     {
+      "id": 175746,
+      "matched": true,
+      "start": -913.98735,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01196
+     },
+     {
+      "id": 175752,
+      "matched": true,
+      "start": -897.09877,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01196
+     },
+     {
+      "id": 175758,
+      "matched": true,
+      "start": -879.85919,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.99646
+     },
+     {
+      "id": 175764,
+      "matched": true,
+      "start": -863.20985,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.016
+     },
+     {
+      "id": 175770,
+      "matched": true,
+      "start": -846.5451,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01342
+     },
+     {
+      "id": 175776,
+      "matched": false,
+      "start": -829.8249,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.00829
+     },
+     {
+      "id": 175782,
+      "matched": true,
+      "start": -812.75873,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02579
+     },
+     {
+      "id": 175788,
+      "matched": true,
+      "start": -796.09881,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01404
+     },
+     {
+      "id": 175794,
+      "matched": true,
+      "start": -779.24348,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01696
+     },
+     {
+      "id": 175800,
+      "matched": true,
+      "start": -762.7066,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01704
+     },
+     {
+      "id": 175806,
+      "matched": true,
+      "start": -746.0741,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01592
+     },
+     {
+      "id": 175812,
+      "matched": true,
+      "start": -729.4481,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01838
+     },
+     {
+      "id": 175818,
+      "matched": true,
+      "start": -712.6784,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.0175
+     },
+     {
+      "id": 175824,
+      "matched": true,
+      "start": -696.05127,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.024
+     },
+     {
+      "id": 175830,
+      "matched": true,
+      "start": -679.27506,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01633
+     },
+     {
+      "id": 175836,
+      "matched": true,
+      "start": -662.48594,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02833
+     },
+     {
+      "id": 175842,
+      "matched": true,
+      "start": -645.77023,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02683
+     },
+     {
+      "id": 175848,
+      "matched": true,
+      "start": -628.4286,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01908
+     },
+     {
+      "id": 175854,
+      "matched": true,
+      "start": -611.97031,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01675
+     },
+     {
+      "id": 175860,
+      "matched": true,
+      "start": -595.52123,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01696
+     },
+     {
+      "id": 175866,
+      "matched": true,
+      "start": -578.86465,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01663
+     },
+     {
+      "id": 175872,
+      "matched": true,
+      "start": -562.30235,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.022
+     },
+     {
+      "id": 175878,
+      "matched": true,
+      "start": -545.4489,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01692
+     },
+     {
+      "id": 175884,
+      "matched": true,
+      "start": -529.13285,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01758
+     },
+     {
+      "id": 175890,
+      "matched": true,
+      "start": -494.35748,
+      "stages": {
+       "coreanimation.offscreen-encoder": 2,
+       "coreanimation.assembly-encoder": 1
+      },
+      "fragmentMS": 0.13404
+     },
+     {
+      "id": 175894,
+      "matched": true,
+      "start": 26.83544,
+      "stages": {
+       "coreanimation.offscreen-encoder": 18,
+       "coreanimation.assembly-encoder": 16,
+       "Compute": 16
+      },
+      "fragmentMS": 15.84121
+     },
+     {
+      "id": 175945,
+      "matched": true,
+      "start": 28.56656,
+      "stages": {
+       "coreanimation.assembly-encoder": 1,
+       "Compute": 1
+      },
+      "fragmentMS": 1.03617
+     },
+     {
+      "id": 175948,
+      "matched": true,
+      "start": 72.45931,
+      "stages": {
+       "coreanimation.offscreen-encoder": 3,
+       "coreanimation.assembly-encoder": 2,
+       "Compute": 2
+      },
+      "fragmentMS": 2.51587
+     },
+     {
+      "id": 175956,
+      "matched": true,
+      "start": 90.11135,
+      "stages": {
+       "coreanimation.offscreen-encoder": 18,
+       "coreanimation.assembly-encoder": 16,
+       "Compute": 16
+      },
+      "fragmentMS": 7.92475
+     },
+     {
+      "id": 176007,
+      "matched": true,
+      "start": 91.05606,
+      "stages": {
+       "coreanimation.assembly-encoder": 1,
+       "Compute": 1
+      },
+      "fragmentMS": 0.19825
+     },
+     {
+      "id": 176010,
+      "matched": true,
+      "start": 104.02769,
+      "stages": {
+       "coreanimation.offscreen-encoder": 3,
+       "coreanimation.assembly-encoder": 2,
+       "Compute": 2
+      },
+      "fragmentMS": 0.71396
+     },
+     {
+      "id": 176018,
+      "matched": true,
+      "start": 137.06281,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.75125
+     },
+     {
+      "id": 176024,
+      "matched": true,
+      "start": 153.25294,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.36242
+     },
+     {
+      "id": 176030,
+      "matched": true,
+      "start": 170.22552,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 1.26
+     },
+     {
+      "id": 176036,
+      "matched": true,
+      "start": 186.77069,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01754
+     },
+     {
+      "id": 176042,
+      "matched": true,
+      "start": 203.5469,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01758
+     },
+     {
+      "id": 176048,
+      "matched": true,
+      "start": 220.48277,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01667
+     },
+     {
+      "id": 176054,
+      "matched": true,
+      "start": 237.07985,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.018
+     },
+     {
+      "id": 176060,
+      "matched": true,
+      "start": 253.79194,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01929
+     },
+     {
+      "id": 176066,
+      "matched": true,
+      "start": 270.40785,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.02204
+     },
+     {
+      "id": 176072,
+      "matched": true,
+      "start": 287.9769,
+      "stages": {
+       "coreanimation.assembly-encoder": 2,
+       "coreanimation.offscreen-encoder": 1,
+       "Compute": 2
+      },
+      "fragmentMS": 0.01946
+     }
+    ]
+   }
+  }
+ ],
+ "unmatched": {
+  "175776": {
+   "mode": 0,
+   "start": -829.8249,
+   "fragmentCount": 2,
+   "encoders": 3
+  }
+ }
+}

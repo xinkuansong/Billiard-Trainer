@@ -1,0 +1,208 @@
+<svg width="1110" height="586" viewBox="0 0 1110 586" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC,sans-serif"><rect width="1110" height="586" fill="#f7fafc"/>
+<text x="40" y="50" text-anchor="start" font-size="27" font-weight="650" fill="#173247">持续拖瞄时，每帧是否显示了新方向？</text>
+<text x="40" y="82" text-anchor="start" font-size="16" font-weight="400" fill="#173247">A16 iPad　第一人称满桌　同一段 79 笔输入　每个点代表持续窗口中的一次正显示回执</text>
+<circle cx="762" cy="42" r="5" fill="#03796d"/>
+<text x="774" y="47" text-anchor="start" font-size="14" font-weight="400" fill="#173247">首次显示的方向</text>
+<circle cx="912" cy="42" r="5" fill="#d57128"/>
+<text x="924" y="47" text-anchor="start" font-size="14" font-weight="400" fill="#173247">已经显示过的方向</text>
+<text x="40" y="129" text-anchor="start" font-size="14" font-weight="400" fill="#526b7c">同材质对照</text>
+<text x="210" y="129" text-anchor="start" font-size="14" font-weight="400" fill="#526b7c">从首次取景后 300 毫秒起，按显示先后排列</text>
+<text x="900" y="129" text-anchor="middle" font-size="14" font-weight="400" fill="#526b7c">新方向 / 帧</text>
+<text x="1020" y="129" text-anchor="middle" font-size="14" font-weight="400" fill="#526b7c">中位延迟</text>
+<line x1="40" y1="143" x2="1070" y2="143" stroke="#d2e1e9"/>
+<text x="40" y="183" text-anchor="start" font-size="18" font-weight="600" fill="#173247">原生 B1</text>
+<circle cx="215.00" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 1 帧　对应输入 20</title></circle>
+<circle cx="225.40" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 2 帧　对应输入 21</title></circle>
+<circle cx="235.80" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 3 帧　对应输入 22</title></circle>
+<circle cx="246.20" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 4 帧　对应输入 22</title></circle>
+<circle cx="256.60" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 5 帧　对应输入 24</title></circle>
+<circle cx="267.00" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 6 帧　对应输入 25</title></circle>
+<circle cx="277.40" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 7 帧　对应输入 25</title></circle>
+<circle cx="287.80" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 8 帧　对应输入 27</title></circle>
+<circle cx="298.20" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 9 帧　对应输入 27</title></circle>
+<circle cx="308.60" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 10 帧　对应输入 29</title></circle>
+<circle cx="319.00" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 11 帧　对应输入 29</title></circle>
+<circle cx="329.40" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 12 帧　对应输入 31</title></circle>
+<circle cx="339.80" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 13 帧　对应输入 32</title></circle>
+<circle cx="350.20" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 14 帧　对应输入 32</title></circle>
+<circle cx="360.60" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 15 帧　对应输入 34</title></circle>
+<circle cx="371.00" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 16 帧　对应输入 34</title></circle>
+<circle cx="381.40" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 17 帧　对应输入 36</title></circle>
+<circle cx="391.80" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 18 帧　对应输入 36</title></circle>
+<circle cx="402.20" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 19 帧　对应输入 38</title></circle>
+<circle cx="412.60" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 20 帧　对应输入 38</title></circle>
+<circle cx="423.00" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 21 帧　对应输入 40</title></circle>
+<circle cx="433.40" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 22 帧　对应输入 41</title></circle>
+<circle cx="443.80" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 23 帧　对应输入 41</title></circle>
+<circle cx="454.20" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 24 帧　对应输入 43</title></circle>
+<circle cx="464.60" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 25 帧　对应输入 43</title></circle>
+<circle cx="475.00" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 26 帧　对应输入 45</title></circle>
+<circle cx="485.40" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 27 帧　对应输入 45</title></circle>
+<circle cx="495.80" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 28 帧　对应输入 47</title></circle>
+<circle cx="506.20" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 29 帧　对应输入 47</title></circle>
+<circle cx="516.60" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 30 帧　对应输入 49</title></circle>
+<circle cx="527.00" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 31 帧　对应输入 50</title></circle>
+<circle cx="537.40" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 32 帧　对应输入 50</title></circle>
+<circle cx="547.80" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 33 帧　对应输入 52</title></circle>
+<circle cx="558.20" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 34 帧　对应输入 52</title></circle>
+<circle cx="568.60" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 35 帧　对应输入 54</title></circle>
+<circle cx="579.00" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 36 帧　对应输入 54</title></circle>
+<circle cx="589.40" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 37 帧　对应输入 56</title></circle>
+<circle cx="599.80" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 38 帧　对应输入 56</title></circle>
+<circle cx="610.20" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 39 帧　对应输入 58</title></circle>
+<circle cx="620.60" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 40 帧　对应输入 58</title></circle>
+<circle cx="631.00" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 41 帧　对应输入 60</title></circle>
+<circle cx="641.40" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 42 帧　对应输入 60</title></circle>
+<circle cx="651.80" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 43 帧　对应输入 62</title></circle>
+<circle cx="662.20" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 44 帧　对应输入 63</title></circle>
+<circle cx="672.60" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 45 帧　对应输入 63</title></circle>
+<circle cx="683.00" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 46 帧　对应输入 65</title></circle>
+<circle cx="693.40" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 47 帧　对应输入 65</title></circle>
+<circle cx="703.80" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 48 帧　对应输入 67</title></circle>
+<circle cx="714.20" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 49 帧　对应输入 67</title></circle>
+<circle cx="724.60" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 50 帧　对应输入 69</title></circle>
+<circle cx="735.00" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 51 帧　对应输入 69</title></circle>
+<circle cx="745.40" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 52 帧　对应输入 71</title></circle>
+<circle cx="755.80" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 53 帧　对应输入 72</title></circle>
+<circle cx="766.20" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 54 帧　对应输入 72</title></circle>
+<circle cx="776.60" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 55 帧　对应输入 74</title></circle>
+<circle cx="787.00" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 56 帧　对应输入 74</title></circle>
+<circle cx="797.40" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 57 帧　对应输入 76</title></circle>
+<circle cx="807.80" cy="178" r="4.25" fill="#03796d"><title>原生 B1　第 58 帧　对应输入 77</title></circle>
+<circle cx="818.20" cy="178" r="4.25" fill="#d57128"><title>原生 B1　第 59 帧　对应输入 77</title></circle>
+<text x="900" y="184" text-anchor="middle" font-size="19" font-weight="650" fill="#16354c">34 / 59</text>
+<text x="1020" y="184" text-anchor="middle" font-size="18" font-weight="600" fill="#16354c">76.5 ms</text>
+<line x1="40" y1="220" x2="1070" y2="220" stroke="#d2e1e9"/>
+<text x="40" y="260" text-anchor="start" font-size="18" font-weight="600" fill="#173247">原生 B2</text>
+<circle cx="215.00" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 1 帧　对应输入 19</title></circle>
+<circle cx="225.40" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 2 帧　对应输入 21</title></circle>
+<circle cx="235.80" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 3 帧　对应输入 21</title></circle>
+<circle cx="246.20" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 4 帧　对应输入 23</title></circle>
+<circle cx="256.60" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 5 帧　对应输入 23</title></circle>
+<circle cx="267.00" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 6 帧　对应输入 25</title></circle>
+<circle cx="277.40" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 7 帧　对应输入 26</title></circle>
+<circle cx="287.80" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 8 帧　对应输入 26</title></circle>
+<circle cx="298.20" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 9 帧　对应输入 28</title></circle>
+<circle cx="308.60" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 10 帧　对应输入 29</title></circle>
+<circle cx="319.00" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 11 帧　对应输入 29</title></circle>
+<circle cx="329.40" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 12 帧　对应输入 29</title></circle>
+<circle cx="339.80" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 13 帧　对应输入 31</title></circle>
+<circle cx="350.20" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 14 帧　对应输入 33</title></circle>
+<circle cx="360.60" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 15 帧　对应输入 33</title></circle>
+<circle cx="371.00" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 16 帧　对应输入 35</title></circle>
+<circle cx="381.40" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 17 帧　对应输入 35</title></circle>
+<circle cx="391.80" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 18 帧　对应输入 37</title></circle>
+<circle cx="402.20" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 19 帧　对应输入 37</title></circle>
+<circle cx="412.60" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 20 帧　对应输入 39</title></circle>
+<circle cx="423.00" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 21 帧　对应输入 39</title></circle>
+<circle cx="433.40" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 22 帧　对应输入 41</title></circle>
+<circle cx="443.80" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 23 帧　对应输入 41</title></circle>
+<circle cx="454.20" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 24 帧　对应输入 43</title></circle>
+<circle cx="464.60" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 25 帧　对应输入 44</title></circle>
+<circle cx="475.00" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 26 帧　对应输入 44</title></circle>
+<circle cx="485.40" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 27 帧　对应输入 46</title></circle>
+<circle cx="495.80" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 28 帧　对应输入 46</title></circle>
+<circle cx="506.20" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 29 帧　对应输入 48</title></circle>
+<circle cx="516.60" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 30 帧　对应输入 48</title></circle>
+<circle cx="527.00" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 31 帧　对应输入 50</title></circle>
+<circle cx="537.40" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 32 帧　对应输入 50</title></circle>
+<circle cx="547.80" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 33 帧　对应输入 52</title></circle>
+<circle cx="558.20" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 34 帧　对应输入 53</title></circle>
+<circle cx="568.60" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 35 帧　对应输入 53</title></circle>
+<circle cx="579.00" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 36 帧　对应输入 55</title></circle>
+<circle cx="589.40" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 37 帧　对应输入 56</title></circle>
+<circle cx="599.80" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 38 帧　对应输入 56</title></circle>
+<circle cx="610.20" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 39 帧　对应输入 58</title></circle>
+<circle cx="620.60" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 40 帧　对应输入 58</title></circle>
+<circle cx="631.00" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 41 帧　对应输入 60</title></circle>
+<circle cx="641.40" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 42 帧　对应输入 61</title></circle>
+<circle cx="651.80" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 43 帧　对应输入 61</title></circle>
+<circle cx="662.20" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 44 帧　对应输入 63</title></circle>
+<circle cx="672.60" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 45 帧　对应输入 63</title></circle>
+<circle cx="683.00" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 46 帧　对应输入 65</title></circle>
+<circle cx="693.40" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 47 帧　对应输入 65</title></circle>
+<circle cx="703.80" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 48 帧　对应输入 67</title></circle>
+<circle cx="714.20" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 49 帧　对应输入 68</title></circle>
+<circle cx="724.60" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 50 帧　对应输入 68</title></circle>
+<circle cx="735.00" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 51 帧　对应输入 70</title></circle>
+<circle cx="745.40" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 52 帧　对应输入 70</title></circle>
+<circle cx="755.80" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 53 帧　对应输入 72</title></circle>
+<circle cx="766.20" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 54 帧　对应输入 72</title></circle>
+<circle cx="776.60" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 55 帧　对应输入 74</title></circle>
+<circle cx="787.00" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 56 帧　对应输入 74</title></circle>
+<circle cx="797.40" cy="255" r="4.25" fill="#03796d"><title>原生 B2　第 57 帧　对应输入 76</title></circle>
+<circle cx="807.80" cy="255" r="4.25" fill="#d57128"><title>原生 B2　第 58 帧　对应输入 76</title></circle>
+<text x="900" y="261" text-anchor="middle" font-size="19" font-weight="650" fill="#16354c">32 / 58</text>
+<text x="1020" y="261" text-anchor="middle" font-size="18" font-weight="600" fill="#16354c">76.5 ms</text>
+<line x1="40" y1="297" x2="1070" y2="297" stroke="#d2e1e9"/>
+<text x="40" y="337" text-anchor="start" font-size="18" font-weight="600" fill="#173247">直绘候选</text>
+<circle cx="215.00" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 1 帧　对应输入 21</title></circle>
+<circle cx="225.40" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 2 帧　对应输入 22</title></circle>
+<circle cx="235.80" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 3 帧　对应输入 23</title></circle>
+<circle cx="246.20" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 4 帧　对应输入 24</title></circle>
+<circle cx="256.60" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 5 帧　对应输入 25</title></circle>
+<circle cx="267.00" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 6 帧　对应输入 26</title></circle>
+<circle cx="277.40" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 7 帧　对应输入 27</title></circle>
+<circle cx="287.80" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 8 帧　对应输入 28</title></circle>
+<circle cx="298.20" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 9 帧　对应输入 29</title></circle>
+<circle cx="308.60" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 10 帧　对应输入 30</title></circle>
+<circle cx="319.00" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 11 帧　对应输入 31</title></circle>
+<circle cx="329.40" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 12 帧　对应输入 32</title></circle>
+<circle cx="339.80" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 13 帧　对应输入 33</title></circle>
+<circle cx="350.20" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 14 帧　对应输入 34</title></circle>
+<circle cx="360.60" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 15 帧　对应输入 35</title></circle>
+<circle cx="371.00" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 16 帧　对应输入 36</title></circle>
+<circle cx="381.40" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 17 帧　对应输入 37</title></circle>
+<circle cx="391.80" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 18 帧　对应输入 38</title></circle>
+<circle cx="402.20" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 19 帧　对应输入 39</title></circle>
+<circle cx="412.60" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 20 帧　对应输入 40</title></circle>
+<circle cx="423.00" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 21 帧　对应输入 41</title></circle>
+<circle cx="433.40" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 22 帧　对应输入 42</title></circle>
+<circle cx="443.80" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 23 帧　对应输入 43</title></circle>
+<circle cx="454.20" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 24 帧　对应输入 44</title></circle>
+<circle cx="464.60" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 25 帧　对应输入 45</title></circle>
+<circle cx="475.00" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 26 帧　对应输入 46</title></circle>
+<circle cx="485.40" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 27 帧　对应输入 47</title></circle>
+<circle cx="495.80" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 28 帧　对应输入 48</title></circle>
+<circle cx="506.20" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 29 帧　对应输入 49</title></circle>
+<circle cx="516.60" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 30 帧　对应输入 50</title></circle>
+<circle cx="527.00" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 31 帧　对应输入 51</title></circle>
+<circle cx="537.40" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 32 帧　对应输入 52</title></circle>
+<circle cx="547.80" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 33 帧　对应输入 53</title></circle>
+<circle cx="558.20" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 34 帧　对应输入 54</title></circle>
+<circle cx="568.60" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 35 帧　对应输入 55</title></circle>
+<circle cx="579.00" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 36 帧　对应输入 56</title></circle>
+<circle cx="589.40" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 37 帧　对应输入 57</title></circle>
+<circle cx="599.80" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 38 帧　对应输入 58</title></circle>
+<circle cx="610.20" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 39 帧　对应输入 59</title></circle>
+<circle cx="620.60" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 40 帧　对应输入 60</title></circle>
+<circle cx="631.00" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 41 帧　对应输入 61</title></circle>
+<circle cx="641.40" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 42 帧　对应输入 62</title></circle>
+<circle cx="651.80" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 43 帧　对应输入 63</title></circle>
+<circle cx="662.20" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 44 帧　对应输入 64</title></circle>
+<circle cx="672.60" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 45 帧　对应输入 65</title></circle>
+<circle cx="683.00" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 46 帧　对应输入 66</title></circle>
+<circle cx="693.40" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 47 帧　对应输入 67</title></circle>
+<circle cx="703.80" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 48 帧　对应输入 68</title></circle>
+<circle cx="714.20" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 49 帧　对应输入 69</title></circle>
+<circle cx="724.60" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 50 帧　对应输入 70</title></circle>
+<circle cx="735.00" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 51 帧　对应输入 71</title></circle>
+<circle cx="745.40" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 52 帧　对应输入 72</title></circle>
+<circle cx="755.80" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 53 帧　对应输入 73</title></circle>
+<circle cx="766.20" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 54 帧　对应输入 74</title></circle>
+<circle cx="776.60" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 55 帧　对应输入 75</title></circle>
+<circle cx="787.00" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 56 帧　对应输入 76</title></circle>
+<circle cx="797.40" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 57 帧　对应输入 77</title></circle>
+<circle cx="807.80" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 58 帧　对应输入 78</title></circle>
+<circle cx="818.20" cy="332" r="4.25" fill="#03796d"><title>直绘候选　第 59 帧　对应输入 79</title></circle>
+<text x="900" y="338" text-anchor="middle" font-size="19" font-weight="650" fill="#16354c">59 / 59</text>
+<text x="1020" y="338" text-anchor="middle" font-size="18" font-weight="600" fill="#03796d">33.2 ms</text>
+<line x1="40" y1="372" x2="1070" y2="372" stroke="#d2e1e9"/>
+<text x="40" y="407" text-anchor="start" font-size="17" font-weight="600" fill="#173247">起步仍有缺口</text>
+<text x="210" y="407" text-anchor="start" font-size="15" font-weight="400" fill="#173247">第一笔输入到首次正显示为 116.5 毫秒，直绘候选此时已经显示第 5 笔。松手后还有两次约 33 毫秒间隔。</text>
+<text x="40" y="445" text-anchor="start" font-size="17" font-weight="600" fill="#173247">求解仍会落后</text>
+<text x="210" y="445" text-anchor="start" font-size="15" font-weight="400" fill="#173247">拖动中 30 次完整求解里有 29 次完成时已有更新输入。不能由相机方向推断同一帧的轨迹。</text>
+<line x1="40" y1="474" x2="1070" y2="474" stroke="#d2e1e9"/>
+<text x="40" y="509" text-anchor="start" font-size="14" font-weight="400" fill="#526b7c">以取景时间划入持续段，呈现早于松手。中位延迟从主线程接收对应输入算到首次匹配的实际呈现。</text>
+<text x="40" y="539" text-anchor="start" font-size="14" font-weight="400" fill="#526b7c">两次原生来自历史 W71，直绘为 W74 单次隔离记录。尚未验收同条件实打、节电或温升。</text>
+</svg>

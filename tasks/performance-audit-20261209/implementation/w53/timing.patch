@@ -1,0 +1,184 @@
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -3861,6 +3861,8 @@
+     // Only the serial queue reads requests. Hold at most one drawable before
+     // encoding. The main thread never waits for the queue or renderer.
+     private struct Request {
++        let issued53, entered53: Double
++        let ahead53: Int
+         let layer: CAMetalLayer
+         let token: TableDrawToken
+         let wake: UInt64?
+@@ -3868,8 +3870,9 @@
+     private var requests: [Request] = []
+     private var acquired: CAMetalDrawable?
+     func issue(_ layer: CAMetalLayer, token: TableDrawToken, wake: UInt64?) {
++        let issueTime53 = CACurrentMediaTime()
+         queue.async { [self] in
+-            requests.append(Request(layer: layer, token: token, wake: wake))
++            requests.append(Request(issued53: issueTime53, entered53: CACurrentMediaTime(), ahead53: requests.count, layer: layer, token: token, wake: wake))
+             if requests.count == 1 { drain() }
+         }
+     }
+@@ -3883,7 +3886,7 @@
+                 if token.parkIfNeeded({ [weak self] in
+                     self?.queue.async { [weak self] in self?.drain() }
+                 }) { return false }
+-                draw(d, token: token, wake: request.wake)
++                draw(d, token: token, wake: request.wake, record: request)
+                 return true
+             }
+             if !done { return }
+@@ -3904,7 +3907,8 @@
+         targets=(color,depth)
+         return targets
+     }
+-    private func draw(_ d: CAMetalDrawable, token: TableDrawToken, wake: UInt64?) {
++    private func draw(_ d: CAMetalDrawable, token: TableDrawToken, wake: UInt64?, record: Request) {
++        let encode53 = CACurrentMediaTime()
+         guard token.current else { return }
+         guard let (ms, depth) = attachments(d.texture),
+               let cmd = commands.makeCommandBuffer() else { token.fail(); return }
+@@ -3932,7 +3936,11 @@
+             token.markWake(wake)
+             cmd.addCompletedHandler { _ in token.gpuFinished(wake) }
+         }
++        let issued53 = record.issued53, entered53 = record.entered53, ahead53 = record.ahead53
++        let drawable53 = d.drawableID
++        let submit53 = CACurrentMediaTime()
+         cmd.addCompletedHandler { command in
++            FollowFrames51.shared.gpu53(drawable53, issued53, entered53, ahead53, encode53, submit53, command)
+             if command.status == .error { token.fail() }
+         }
+         cmd.present(d)
+@@ -4008,6 +4016,16 @@
+     }
+     private func append(_ row:[String:Any]) { lock.withLock { events.append(row) } }
+     func snapshot()->[[String:Any]] { lock.withLock { events } }
++    func gpu53(_ drawable:Int, _ issue:Double, _ entered:Double, _ ahead:Int, _ encode:Double, _ submit:Double, _ cmd:MTLCommandBuffer) {
++        let callback = CACurrentMediaTime()
++        let (n,id) = next()
++        guard n>0 else {return}
++        let row:[String:Any] = ["n":n, "id":id, "event":"gpu53", "drawable":drawable,
++           "issued":issue,"entered":entered,"ahead":ahead,"encode":encode,"submit":submit,
++           "gpuStart":cmd.gpuStartTime,"gpuEnd":cmd.gpuEndTime,"callback":callback,
++           "ok":cmd.status == .completed]
++        append(row)
++    }
+     func drawable(_ d:CAMetalDrawable,_ start:Double,_ end:Double) {
+         let (n,id)=next()
+         guard n>0 else {return}
+--- a/CuePhys.xcodeproj/project.pbxproj
++++ b/CuePhys.xcodeproj/project.pbxproj
+@@ -5405,7 +5405,7 @@
+ 					"@executable_path/Frameworks",
+ 				);
+ 				OTHER_LDFLAGS = "$(inherited) -ObjC";
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w52cchecks;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w53checks;
+ 				PRODUCT_MODULE_NAME = CuePhys;
+ 				PRODUCT_NAME = CuePhys;
+ 				SDKROOT = iphoneos;
+@@ -5422,7 +5422,7 @@
+ 					"@executable_path/Frameworks",
+ 					"@loader_path/Frameworks",
+ 				);
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w52cchecks.tests;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w53checks.tests;
+ 				SDKROOT = iphoneos;
+ 				TARGETED_DEVICE_FAMILY = "1,2";
+ 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CuePhys.app/CuePhys";
+@@ -5438,7 +5438,7 @@
+ 					"@executable_path/Frameworks",
+ 					"@loader_path/Frameworks",
+ 				);
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w52cchecks.uitests;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w53checks.uitests;
+ 				SDKROOT = iphoneos;
+ 				TARGETED_DEVICE_FAMILY = "1,2";
+ 				TEST_TARGET_NAME = CuePhys;
+@@ -5454,7 +5454,7 @@
+ 					"@executable_path/Frameworks",
+ 					"@loader_path/Frameworks",
+ 				);
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w52cchecks.uitests;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w53checks.uitests;
+ 				SDKROOT = iphoneos;
+ 				TARGETED_DEVICE_FAMILY = "1,2";
+ 				TEST_TARGET_NAME = CuePhys;
+@@ -5532,7 +5532,7 @@
+ 				INFOPLIST_FILE = CuePhysLiveActivity/Info.plist;
+ 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+ 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../../Frameworks";
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w52cchecks.liveactivity;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w53checks.liveactivity;
+ 				PRODUCT_NAME = CuePhysLiveActivityExtension;
+ 				SDKROOT = iphoneos;
+ 				SKIP_INSTALL = YES;
+@@ -5547,7 +5547,7 @@
+ 				INFOPLIST_FILE = CuePhysLiveActivity/Info.plist;
+ 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+ 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../../Frameworks";
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w52cchecks.liveactivity;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w53checks.liveactivity;
+ 				PRODUCT_NAME = CuePhysLiveActivityExtension;
+ 				SDKROOT = iphoneos;
+ 				SKIP_INSTALL = YES;
+@@ -5568,7 +5568,7 @@
+ 					"@executable_path/Frameworks",
+ 				);
+ 				OTHER_LDFLAGS = "$(inherited) -ObjC";
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w52cchecks;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w53checks;
+ 				PRODUCT_MODULE_NAME = CuePhys;
+ 				PRODUCT_NAME = CuePhys;
+ 				SDKROOT = iphoneos;
+@@ -5656,7 +5656,7 @@
+ 					"@executable_path/Frameworks",
+ 					"@loader_path/Frameworks",
+ 				);
+-				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w52cchecks.tests;
++				PRODUCT_BUNDLE_IDENTIFIER = com.youbilliards.w53checks.tests;
+ 				SDKROOT = iphoneos;
+ 				TARGETED_DEVICE_FAMILY = "1,2";
+ 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CuePhys.app/CuePhys";
+--- a/CuePhys/Resources/Info.plist
++++ b/CuePhys/Resources/Info.plist
+@@ -9,7 +9,7 @@
+ 	<key>CFBundleDevelopmentRegion</key>
+ 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+ 	<key>CFBundleDisplayName</key>
+-	<string>球迹 W52C 通知</string>
++	<string>球迹 W53 通知</string>
+ 	<key>CFBundleExecutable</key>
+ 	<string>$(EXECUTABLE_NAME)</string>
+ 	<key>CFBundleIdentifier</key>
+@@ -29,7 +29,7 @@
+ 			<string>Editor</string>
+ 			<key>CFBundleURLSchemes</key>
+ 			<array>
+-				<string>w52cchecks</string>
++				<string>w53checks</string>
+ 			</array>
+ 		</dict>
+ 	</array>
+@@ -68,7 +68,7 @@
+ 		<string>UIInterfaceOrientationLandscapeRight</string>
+ 	</array>
+ 	<key>WECHAT_APP_ID</key>
+-	<string>w52cchecks</string>
++	<string>w53checks</string>
+ 	<key>WECHAT_LINK_HOST</key>
+ 	<string>$(WECHAT_LINK_HOST)</string>
+ 	<key>WECHAT_UNIVERSAL_LINK</key>
+--- a/CuePhysUITests/V52DailyClearanceUITests.swift
++++ b/CuePhysUITests/V52DailyClearanceUITests.swift
+@@ -3352,7 +3352,7 @@
+ extension V52DailyClearanceUITests {
+     func testW51PhysicalPan() throws {
+         XCUIDevice.shared.orientation = .landscapeRight
+-        let app=XCUIApplication(bundleIdentifier:"com.youbilliards.w52cchecks")
++        let app=XCUIApplication(bundleIdentifier:"com.youbilliards.w53checks")
+         for mode in ["direct"] {
+             print("W51 starting " + mode)
+             app.launchArguments = ["-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN", "-hasCompletedOnboarding", "YES", "-firstRun.profileFlow.v1", "completed", "-resetDebugPremium", "-deeplink.dailyClearance", "-dailyClearance.resetState", "-dailyClearance.preferredGame.v1", "chineseEightBall", "-forcePremium", "-dailyClearance.fixture=selection", "-dailyClearance.fixtureSettled", "-trajectoryDetail", "0", "-dailyClearance.3DTrajectoryHidden", "NO", "-renderFrameRate", "60", "-v50.inMemoryStore", "-v53.authenticatedProfileFixture", "-freeLayout.ephemeral", "-w51Gesture"] + (mode=="direct" ? ["-daily.directRenderingTrial"] : [])

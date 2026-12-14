@@ -1,0 +1,109 @@
+{
+  "path": "output/local-test-runs/5a5ee3927a3d462d86a538dc8161283e/evidence",
+  "digests": {
+    "inputs.json": "d9f702c69e4ee74630d8fc4cb15cb644ac0fa271a04ac041ae0a9f61a788c175",
+    "balls.bin": "5565135dca68c2d150795c7190c589d2cf629cf1d430572a162a7e2590bc9db0",
+    "camera.bin": "119c479b5d4ac6b0a64b161e5c03efe099fb222dde829a3cd98d22bbd7b98109",
+    "scene.json": "c1d92a28eea5276c94c843b02d4f9a63dfd50bbfa17ac1f8d8a9cffd26fae19e",
+    "W30-checks.json": "f343e56a64c3a538f06700244074928257b91dff92faaaed918da29401e8d6fa",
+    "W30-original.bgra8": "61e653237d8f793c214fae699c7d80cb20f64e67a293d69b934e0431d01d681d",
+    "B3-checks.json": "0960e8cfc9b290902fc79bca73eff66282737cceb0bc8f6e4c72fc8a96bd1837",
+    "B3-original.bgra8": "91278e1fab0245f32032725cae30b96bfe55f60c596cf1e2feb6d0a9c0620808"
+  },
+  "candidates": {
+    "W30": {
+      "gpu": "Apple M5 Pro",
+      "exact": true,
+      "changes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "marker": 2147537,
+      "timing": {
+        "pairs": {
+          "aa": [
+            6.930921750861252,
+            18.285242213948273,
+            0.487658367876298
+          ],
+          "ab": [
+            1.7734722441815287,
+            2.0770609291813513,
+            1.2832319395357117
+          ],
+          "ba": [
+            -1.7552175070584486,
+            -18.120463775145048,
+            -1.3169638005751994
+          ]
+        },
+        "medianSaving": -0.016865930519743833,
+        "threshold": 13.861843501722504,
+        "positive": 3,
+        "aboveNoise": false,
+        "diagnostic": false,
+        "thermalStates": [
+          0
+        ],
+        "gpuMedianMs": [
+          1.543750026030466,
+          1.5440416755154729
+        ],
+        "gpuP95Ms": [
+          1.6044166404753923,
+          2.2596250055357814
+        ]
+      }
+    },
+    "B3": {
+      "gpu": "Apple M5 Pro",
+      "exact": true,
+      "changes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "marker": 2147537,
+      "timing": {
+        "pairs": {
+          "aa": [
+            1.5523596909313375,
+            -0.8935924461696221,
+            -41.94215468948998
+          ],
+          "ab": [
+            5.101599195599471,
+            0.018035845749053703,
+            2.3237491640743735
+          ],
+          "ba": [
+            -2.117321676860051,
+            -0.3996058987258966,
+            -1.4083692826938554
+          ]
+        },
+        "medianSaving": -0.19078502648842144,
+        "threshold": 5,
+        "positive": 3,
+        "aboveNoise": false,
+        "diagnostic": false,
+        "thermalStates": [
+          0
+        ],
+        "gpuMedianMs": [
+          1.5015208336990327,
+          1.5038541750982404
+        ],
+        "gpuP95Ms": [
+          2.293291676323861,
+          2.0347083336673677
+        ]
+      }
+    }
+  }
+}

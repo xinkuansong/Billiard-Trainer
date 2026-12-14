@@ -1,0 +1,240 @@
+{
+  "snapshot": "c9a35029451b7648a63532272dfed29173fceeea",
+  "scope": "static only; no builds/tests/device operations",
+  "primary_full_read_count": 19,
+  "runtime_validated_count": 0,
+  "primary_files": [
+    {
+      "path": "CuePhys/Core/Components/AdaptiveShotDrag.swift",
+      "sha256": "97357e4e3f7f4ee609797934613f441bfacf8a032a32443a0c2fd2e5d74d593e",
+      "lines": 154
+    },
+    {
+      "path": "CuePhys/Core/Components/AimCloseupGate.swift",
+      "sha256": "957bb71972693bd8b1ee5873069898c0fceea8eb57b8578ae9ac82353ab915ad",
+      "lines": 90
+    },
+    {
+      "path": "CuePhys/Core/Components/BTAimCloseupHUD.swift",
+      "sha256": "6d28ef696a512469d8e9b1fb20c87493cb26861d89822c4dfb3baf73583be219",
+      "lines": 467
+    },
+    {
+      "path": "CuePhys/Core/Components/BTAimWheel.swift",
+      "sha256": "3c17b423f6972c2ec8c0b58edb9b3bf7bf445a5c9e0672a12fc3d01b410653b1",
+      "lines": 250
+    },
+    {
+      "path": "CuePhys/Core/Components/BTHoldRepeatButton.swift",
+      "sha256": "9594dc0ba138c1b9ac497f445f95a5a8d2355e86914cd72357589aa6869c16e2",
+      "lines": 72
+    },
+    {
+      "path": "CuePhys/Core/Components/BTSpatialElevationWheel.swift",
+      "sha256": "6be7027fb5e1287438ba60efe0e6b2421bb1f7c7de339707100ddd1447de1068",
+      "lines": 25
+    },
+    {
+      "path": "CuePhys/Core/Components/BTSpinPad.swift",
+      "sha256": "dbd7a344384536409c2f98757a5a847b30dbb42a73159638e519e16e114f2dfe",
+      "lines": 843
+    },
+    {
+      "path": "CuePhys/Core/Components/ControlLayoutEditor.swift",
+      "sha256": "cb06c10688ae9539525331c4c7cb4ac48b9a7ec2897d6a3fd0e6d79ef98a6833",
+      "lines": 22
+    },
+    {
+      "path": "CuePhys/Core/Components/ControlLayoutHost.swift",
+      "sha256": "4fc4ef72554c511eb87f91b2e7cdedf024a27c5d5653508b02127bead4033e52",
+      "lines": 947
+    },
+    {
+      "path": "CuePhys/Core/Components/ControlLayoutLibrary.swift",
+      "sha256": "bf44f68445a4378eaf2cf537a07d54e0a3cc8469f9d33db9ebc6d198e580a357",
+      "lines": 76
+    },
+    {
+      "path": "CuePhys/Core/Components/ControlLayoutPlacement.swift",
+      "sha256": "174ed7c9e80d80f9ef029bdbbfb8fe70d3431f9a71583b95c8443c377efeb1f4",
+      "lines": 205
+    },
+    {
+      "path": "CuePhys/Core/Components/ShotControlBar.swift",
+      "sha256": "feee992c0fa07e15b02a41cd0303350bce070964757a70f6fa1c3b6cb4be7491",
+      "lines": 83
+    },
+    {
+      "path": "CuePhys/Core/Components/ShotTableLayout.swift",
+      "sha256": "c11720e53abe58c0549d474943d5f34601324548374a5d18c35dbb9da4b603bb",
+      "lines": 390
+    },
+    {
+      "path": "CuePhys/Core/Scene/AimingCameraConfig.swift",
+      "sha256": "81bbef36a2205166324aafc7f8a2270d7234cba1ea44f243f42e978dee7fe84b",
+      "lines": 51
+    },
+    {
+      "path": "CuePhys/Core/Scene/CameraRig.swift",
+      "sha256": "6a58239bc1eb291bfbda426dad89fc3759638271ca1804e589708af1d0b7fa9d",
+      "lines": 3308
+    },
+    {
+      "path": "CuePhys/Core/Scene/CameraSurface.swift",
+      "sha256": "53427896da4f7959151d8f8d3548f89c180ee6fa0bbdfe546870766b54428fb2",
+      "lines": 242
+    },
+    {
+      "path": "CuePhys/Core/Scene/P01CameraMotion.swift",
+      "sha256": "6745cbfaea93086a5382715ec7ebac7d42abd50299fca5aff81e20ebc6d50041",
+      "lines": 1117
+    },
+    {
+      "path": "CuePhys/Core/Scene/ShotCameraTransitionPlan.swift",
+      "sha256": "ea2b6b44539381240a484de8418f8b7747c930e27111220a78c34cc74a9bc972",
+      "lines": 205
+    },
+    {
+      "path": "CuePhys/Core/Scene/TwoViewCamera.swift",
+      "sha256": "94f4125ce726356d2f8f7e18429009f6cfe83f16316b23447e0fd71dbdc4a9fc",
+      "lines": 1775
+    }
+  ],
+  "auxiliary_partial_reads": [
+    {
+      "path": "CuePhys/Core/Scene/CueStick.swift",
+      "sha256": "eea453654784613c71f94978c99a6ba74351dba2f95f8984b9f2d272de99cff7",
+      "read_ranges": [
+        "656–886: CueStrikeAccess geometryKey/isAvailable/clears/constrained/resolvedPose"
+      ],
+      "status": "partial_static_read_not_full_file_coverage"
+    },
+    {
+      "path": "CuePhys/Core/Scene/AngleTrainingScene.swift",
+      "sha256": "a179ae1acc3e3fc7acde119e72dccd10b5bf26301135d3ef49be0cae05dfee3d",
+      "read_ranges": [
+        "1140–1165: actual table sightline callback"
+      ],
+      "status": "partial_static_read_not_full_file_coverage"
+    },
+    {
+      "path": "CuePhys/Core/Scene/AngleSceneView.swift",
+      "sha256": "878e1bab35b8d3f12074ca70282a3b6f11e3bcd16d7199d3d557a82208214a5d",
+      "read_ranges": [
+        "1190–1320: viewport/frame pacing",
+        "2001–2068: delivery and P01 pan context"
+      ],
+      "status": "partial_static_read_not_full_file_coverage"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+      "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67",
+      "read_ranges": [
+        "227–228,613: policy",
+        "2030–2065: overlay",
+        "2485–2528: wheel",
+        "3410–3455: spin bindings"
+      ],
+      "status": "partial_static_read_not_full_file_coverage"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc",
+      "read_ranges": [
+        "219–285: config/host",
+        "615–660: spin equality/batch",
+        "1940–2032: aim call chain"
+      ],
+      "status": "partial_static_read_not_full_file_coverage"
+    },
+    {
+      "path": "CuePhys/Features/AngleTraining/ViewModels/TeachingTableHost.swift",
+      "sha256": "48487fcb4f9cd0ede9cd67287b0b2cfb2eb95fa7beeb02b51987f68fb6ce78e5",
+      "read_ranges": [
+        "275–299: shared P01 config"
+      ],
+      "status": "partial_static_read_not_full_file_coverage"
+    },
+    {
+      "path": "CuePhys/Core/Components/BTTeachingTablePage.swift",
+      "sha256": "60e77fb7b06c46cad9ec643d368e7f5b920433cb76fa6c241df4bb06df729e0f",
+      "read_ranges": [
+        "1060–1105: shared spin pad"
+      ],
+      "status": "partial_static_read_not_full_file_coverage"
+    },
+    {
+      "path": "CuePhys/Core/Rack/BreakFlowRunner.swift",
+      "sha256": "e886af930cfb3619b0cef9cf3b2dde378e06a2ee5f175cb1868fabef093568b3",
+      "read_ranges": [
+        "80–125: published spin and savedInput"
+      ],
+      "status": "partial_static_read_not_full_file_coverage"
+    },
+    {
+      "path": "CuePhysTests/Daily3DCameraPerformanceTests.swift",
+      "sha256": "b6a6bc1f7174ba904e231283b274ffb23e42f5e7bba8a1501cb870a214c991f8",
+      "read_ranges": [
+        "1–416: factor capture/preview, full CountingCameraNode test class"
+      ],
+      "status": "partial_static_read_not_full_file_coverage"
+    },
+    {
+      "path": "CuePhysTests/P01CameraMotionTests.swift",
+      "sha256": "0f9d5a727d81e01b7f9cbe67bf915897a0d7b7ef71af833709520e244f12246b",
+      "read_ranges": [
+        "174–213",
+        "363–435",
+        "883–981",
+        "1036–1134"
+      ],
+      "status": "partial_static_read_not_full_file_coverage"
+    },
+    {
+      "path": "CuePhysTests/CameraSurfaceTests.swift",
+      "sha256": "480dad19a4bfca33a11da418228fdf3f0d9ddff8ae58104889b951873ef03cb8",
+      "read_ranges": [
+        "1–100",
+        "1423–1496",
+        "2221–2252"
+      ],
+      "status": "partial_static_read_not_full_file_coverage"
+    },
+    {
+      "path": "CuePhysTests/TwoViewCameraTests.swift",
+      "sha256": "393d154d424efb32b602d981eafcba6eb9968156afd53f5aec20fe1559b70226",
+      "read_ranges": [
+        "1191–1229"
+      ],
+      "status": "partial_static_read_not_full_file_coverage"
+    },
+    {
+      "path": "CuePhysTests/X1_CameraAndAngleArcTests.swift",
+      "sha256": "54a70f2ca85cb6d4688ffb12f552e5c0f2f7421e1eea507443afd3f662302467",
+      "read_ranges": [
+        "5707–5774"
+      ],
+      "status": "partial_static_read_not_full_file_coverage"
+    },
+    {
+      "path": "CuePhysUITests/TwoViewCameraUITests.swift",
+      "sha256": "bc6ca929a38cd15cbd65c0e97516f5d8a42acc57a315b8bfd44069392feda092",
+      "read_ranges": [
+        "649–717",
+        "909–940"
+      ],
+      "status": "partial_static_read_not_full_file_coverage"
+    }
+  ],
+  "evidence_ids": {
+    "E01": "BTHoldRepeatButton step/scheduleNext and actual SpinPad consumer + VM equality guard",
+    "E02": "P01 evaluate/dolly -> live table.hitTestWithSegment; advance clearance reuse counterevidence",
+    "E03": "CameraRig Recording initialization/appends outside DEBUG and explicit count bounds",
+    "E04": "BTSpinPad Path -> CueStrikeAccess constrained/isAvailable/clears; fixedElevation cache counterevidence"
+  },
+  "peer_evidence_not_claimed_independently_full_read": [
+    "D02 confirms merged temporary view second demand SCNView/clone and nonmerged snapshot revision cache",
+    "D03 confirms ordinary predictQueue and spatial detached cameraPlan construction; DrillSceneView sync fallback deferred D04",
+    "D03 AimCloseupCoords projection/placement complexity with requestUpdate/equality/previous guards; page frequency deferred D04B"
+  ]
+}

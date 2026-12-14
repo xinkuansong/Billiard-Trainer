@@ -1,0 +1,207 @@
+{
+ "rawSHA": "257be64a2fed4389771aa611ec9e60a3813435ce08517b94f4936d9cb29070ba",
+ "switchPairEqual": {
+  "entry-back2D": {
+   "pose": true,
+   "center": true
+  },
+  "direct-return3D": {
+   "pose": true,
+   "center": true
+  },
+  "return3D-staleFailure": {
+   "pose": true,
+   "center": true
+  },
+  "beforeFailure-fallback3D": {
+   "pose": true,
+   "center": true
+  },
+  "fallback3D-fallbackReturn": {
+   "pose": true,
+   "center": true
+  }
+ },
+ "frames": 58,
+ "positive": 58,
+ "distinctModels": 4,
+ "distinctPresentations": 4,
+ "distinctPositions": 4,
+ "strictEqual": 0,
+ "differentIndices": [
+  0,
+  1,
+  2,
+  4,
+  5,
+  6,
+  8,
+  9,
+  10
+ ],
+ "maxComponentDifference": 1.1920928955078125e-07,
+ "rows": [
+  {
+   "n": 1,
+   "requestInputPose": [
+    [
+     1,
+     1,
+     1
+    ],
+    [
+     2,
+     1,
+     1
+    ],
+    [
+     3,
+     2,
+     2
+    ]
+   ],
+   "secondFrameOrdinal": 3,
+   "inputGap": 37.278,
+   "firstMS": 63.596,
+   "secondMS": 76.314,
+   "beginToSecond": 115.089,
+   "heldMS": 76.314,
+   "displayedGap": 49.996,
+   "issueRelativeToInput": 5.725,
+   "issueToEncode": 21.495,
+   "encodeAfterFirstDisplay": 0.903,
+   "encodeToSubmit": 1.599,
+   "gpuStartAfterSubmit": 0.221,
+   "gpuSpan": 24.253,
+   "presentAfterGpu": 23.019,
+   "inputToEncode": 27.22,
+   "inputToWill": 27.433,
+   "inputToSubmit": 28.82,
+   "submitToPresent": 47.494,
+   "prevPoseStillDisplayedAt": 59.648,
+   "heldMaxModelChange": 0.0,
+   "immediatePoseFrames": 16,
+   "heldUnchangedThroughAllQueuedFrames": true,
+   "heldMismatches": []
+  },
+  {
+   "n": 2,
+   "requestInputPose": [
+    [
+     19,
+     1,
+     1
+    ],
+    [
+     20,
+     1,
+     1
+    ],
+    [
+     21,
+     1,
+     2
+    ],
+    [
+     22,
+     2,
+     "held"
+    ]
+   ],
+   "secondFrameOrdinal": 3,
+   "inputGap": 35.934,
+   "firstMS": 45.809,
+   "secondMS": 59.871,
+   "beginToSecond": 96.565,
+   "heldMS": 76.536,
+   "displayedGap": 49.996,
+   "issueRelativeToInput": -10.669,
+   "issueToEncode": 21.677,
+   "encodeAfterFirstDisplay": 1.133,
+   "encodeToSubmit": 1.609,
+   "gpuStartAfterSubmit": 0.519,
+   "gpuSpan": 13.071,
+   "presentAfterGpu": 33.663,
+   "inputToEncode": 11.008,
+   "inputToWill": 11.196,
+   "inputToSubmit": 12.617,
+   "submitToPresent": 47.253,
+   "prevPoseStillDisplayedAt": 43.205,
+   "heldMaxModelChange": 2.384185791015625e-07,
+   "immediatePoseFrames": 2,
+   "heldUnchangedThroughAllQueuedFrames": false,
+   "heldMismatches": [
+    {
+     "id": 36,
+     "willFromRelease": 5.51,
+     "presentFromRelease": 36.523,
+     "matchesImmediate": true
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "requestInputPose": [
+    [
+     39,
+     1,
+     1
+    ],
+    [
+     40,
+     1,
+     1
+    ],
+    [
+     41,
+     1,
+     2
+    ]
+   ],
+   "secondFrameOrdinal": 3,
+   "inputGap": 37.785,
+   "firstMS": 61.779,
+   "secondMS": 73.99,
+   "beginToSecond": 112.511,
+   "heldMS": 73.99,
+   "displayedGap": 49.996,
+   "issueRelativeToInput": -13.198,
+   "issueToEncode": 38.334,
+   "encodeAfterFirstDisplay": 1.143,
+   "encodeToSubmit": 1.579,
+   "gpuStartAfterSubmit": 0.249,
+   "gpuSpan": 23.362,
+   "presentAfterGpu": 23.663,
+   "inputToEncode": 25.137,
+   "inputToWill": 25.336,
+   "inputToSubmit": 26.716,
+   "submitToPresent": 47.274,
+   "prevPoseStillDisplayedAt": 57.324,
+   "heldMaxModelChange": 0.0,
+   "immediatePoseFrames": 18,
+   "heldUnchangedThroughAllQueuedFrames": true,
+   "heldMismatches": []
+  }
+ ],
+ "medians": {
+  "secondFrameOrdinal": 3,
+  "inputGap": 37.278,
+  "firstMS": 61.779,
+  "secondMS": 73.99,
+  "beginToSecond": 112.511,
+  "heldMS": 76.314,
+  "displayedGap": 49.996,
+  "issueRelativeToInput": -10.669,
+  "issueToEncode": 21.677,
+  "encodeAfterFirstDisplay": 1.133,
+  "encodeToSubmit": 1.599,
+  "gpuStartAfterSubmit": 0.249,
+  "gpuSpan": 23.362,
+  "presentAfterGpu": 23.663,
+  "inputToEncode": 25.137,
+  "inputToWill": 25.336,
+  "inputToSubmit": 26.716,
+  "submitToPresent": 47.274,
+  "prevPoseStillDisplayedAt": 57.324
+ }
+}

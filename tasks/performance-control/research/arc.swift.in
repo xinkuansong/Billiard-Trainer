@@ -1,0 +1,12 @@
+// Projection perpendicular to the initial velocity is affine in t².
+            // Outside the same side at both ends implies no contact anywhere,
+            // including during a reversal. Leave borderline cases to the solver.
+            if speed > 0, speed.isFinite, D > 0, horizon <= 64 {
+                let slack = coordinateError + 1e-9 * max(1, distance, D, reach)
+                let limit = speed * (D + slack)
+                let start = dpx * dvz - dpz * dvx
+                let end = start + (hax * dvz - haz * dvx) * horizon * horizon
+                if (start > limit && end > limit) || (start < -limit && end < -limit) {
+                    return nil
+                }
+            }

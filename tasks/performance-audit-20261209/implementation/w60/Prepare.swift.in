@@ -1,0 +1,31 @@
+        // Probe two untextured, constant-color guides in the existing preparation window.
+        // Never attach the copies, mutate a live resource, or block user input on readiness.
+        DispatchQueue.main.asyncAfter(deadline: .now()+1.45) { [weak self, weak model] in
+            guard let self, let model, let view=model.scene.closeupViewport,
+                  view.window != nil, !model.isAimTableDragging, !model.isPlaying else { return }
+            self.meta["resourceStart"] = CACurrentMediaTime()
+            var nodes = [SCNNode]()
+            var names = [String]()
+            for node in [model.scene.strikeLineNode, model.scene.contactDotNode].compactMap({ $0 }) {
+                guard let geo=node.geometry, let material=geo.firstMaterial,
+                      material.lightingModel == .constant, material.diffuse.contents is UIColor,
+                      material.shaderModifiers?.isEmpty != false, material.program == nil,
+                      let geom=geo.copy() as? SCNGeometry, let m=material.copy() as? SCNMaterial else { continue }
+                geom.materials=[m]
+                let item=SCNNode(geometry:geom)
+                item.castsShadow=node.castsShadow
+                nodes.append(item)
+                names.append(node.name ?? "unnamed")
+            }
+            self.meta["resources"] = names
+            guard !nodes.isEmpty else {return}
+            self.meta["prepareStart"] = CACurrentMediaTime()
+            view.prepare(nodes) { [weak self] success in
+                let done=CACurrentMediaTime()
+                DispatchQueue.main.async {
+                    self?.meta["prepareSuccess"] = success
+                    self?.meta["prepareDone"] = done
+                }
+            }
+            self.meta["prepareReturn"] = CACurrentMediaTime()
+        }

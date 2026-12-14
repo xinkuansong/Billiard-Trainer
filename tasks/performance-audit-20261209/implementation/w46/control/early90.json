@@ -1,0 +1,155 @@
+{
+ "arm": "control",
+ "pid": 1909,
+ "motion": "5f79e5f0228c5ab9adbe34839e5544a96d505c9fe85a5c3f481ff611702c00b5",
+ "window": [
+  0,
+  90
+ ],
+ "threadStateSha": "0bbabd944771eeae6c624820cd3e1107cf0bc92003f84793a22fbc3a17f39ee1",
+ "states": {
+  "Running": 66.344038,
+  "Interrupted": 0.388723,
+  "Preempted": 1.272283,
+  "Blocked": 21.924586,
+  "Runnable": 0.07037
+ },
+ "queue": 21.35192,
+ "roots": [
+  {
+   "start": 32.747209,
+   "end": 33.003667,
+   "within": 0.256458,
+   "queueWithin": 0,
+   "queueFull": 0
+  },
+  {
+   "start": 50.051083,
+   "end": 50.150333,
+   "within": 0.09925,
+   "queueWithin": 0,
+   "queueFull": 0
+  },
+  {
+   "start": 65.851126,
+   "end": 87.758792,
+   "within": 21.907666,
+   "queueWithin": 21.35192,
+   "queueFull": 21.35192
+  }
+ ],
+ "app": {
+  "ui": {
+   "publish": 46,
+   "forward": 46,
+   "eligible": 40,
+   "aim": 4,
+   "busy": 6,
+   "invalid": 4,
+   "page": 6,
+   "geometry": 6,
+   "header": 6
+  },
+  "inputs": 4,
+  "sampledPages": 6,
+  "wheel": 12,
+  "visible": 0,
+  "hudEvaluations": 5,
+  "canvas": 0,
+  "projections": 0,
+  "placements": 0,
+  "callbacks": 0,
+  "updateUIView": 6,
+  "camera": 4,
+  "preview": 4
+ },
+ "pages": [
+  {
+   "t": 5.919625,
+   "calls": {
+    "publish": 14,
+    "forward": 14,
+    "eligible": 8,
+    "aim": 1,
+    "busy": 2,
+    "invalid": 1
+   }
+  },
+  {
+   "t": 22.428833,
+   "calls": {
+    "page": 1,
+    "geometry": 1,
+    "header": 1,
+    "publish": 9,
+    "eligible": 9,
+    "forward": 9,
+    "aim": 1,
+    "busy": 1,
+    "invalid": 1
+   }
+  },
+  {
+   "t": 35.761583,
+   "calls": {
+    "page": 1,
+    "geometry": 1,
+    "header": 1,
+    "publish": 2,
+    "eligible": 2,
+    "forward": 2
+   }
+  },
+  {
+   "t": 42.545583,
+   "calls": {
+    "page": 1,
+    "geometry": 1,
+    "header": 1,
+    "publish": 9,
+    "eligible": 9,
+    "forward": 9,
+    "aim": 1,
+    "busy": 1,
+    "invalid": 1
+   }
+  },
+  {
+   "t": 51.654458,
+   "calls": {
+    "page": 1,
+    "geometry": 1,
+    "header": 1,
+    "publish": 1,
+    "eligible": 1,
+    "forward": 1,
+    "busy": 1
+   }
+  },
+  {
+   "t": 58.799375,
+   "calls": {
+    "page": 1,
+    "geometry": 1,
+    "header": 1,
+    "publish": 9,
+    "eligible": 9,
+    "forward": 9,
+    "aim": 1,
+    "busy": 1,
+    "invalid": 1
+   }
+  }
+ ],
+ "firstSolve": {
+  "gen": 7,
+  "current": 8,
+  "start": 4.213083,
+  "end": 29.062417,
+  "received": 34.54625,
+  "wait": 5.483833
+ },
+ "firstWaitWithin": 5.483833,
+ "firstQueueOverlapWithin": 0,
+ "firstQueueOverlapFull": 0
+}

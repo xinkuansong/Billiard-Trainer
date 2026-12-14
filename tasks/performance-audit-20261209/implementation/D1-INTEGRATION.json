@@ -1,0 +1,31 @@
+{
+  "batch": "D1",
+  "status": "integrated_pending_tests",
+  "files": [
+    {
+      "path": "CuePhys/Features/Training/Views/PlanListView.swift",
+      "sha256": "f0d6c5e277dd467155c17c68ac7a3b34babf7b32f60f59c043affc6a19d306a3"
+    },
+    {
+      "path": "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift",
+      "sha256": "0fd369f23c15a4ce819074f89bb26af2e6defbd1d82d0ab73f2cdef6c8a3e228"
+    },
+    {
+      "path": "CuePhys/Features/Profile/Views/TrainingGoalView.swift",
+      "sha256": "14a7bb6e3a8fa55369f9299fc0aa26cbaa7fb3a43d08d57dbede5b44dda3c29b"
+    },
+    {
+      "path": "CuePhysTests/TrainingUtilitiesTests.swift",
+      "sha256": "02f7aff7bdc696c91cfcc6a5dbffbb69a94468f0eaed626202c1e7a18bcddc63"
+    },
+    {
+      "path": "CuePhysTests/V29W6HistoryStatisticsKindTests.swift",
+      "sha256": "61a7fe492c877d67319edfc92f1e3996d13c4b96b583e539bb78f16c75959a59"
+    }
+  ],
+  "checks": [
+    "parent independently read production and new test diffs",
+    "candidate SHA verified",
+    "destination equals original baseline before copy"
+  ]
+}

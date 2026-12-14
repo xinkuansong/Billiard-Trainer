@@ -1,0 +1,117 @@
+{
+  "changed": {
+    "CuePhys/Core/Components/BTPhaseTimeline.swift": {
+      "w68": {
+        "executable": false,
+        "sha256": "c796b8a001ef7cb814583e19aa19983ad83e1e0933e96aee2625c62797d7ae5f"
+      },
+      "actual": {
+        "sha256": "c9d1ddeab8330336138027bf279f0aa9e81457d38f088dee610efa6bee136155",
+        "executable": false
+      }
+    },
+    "CuePhys/Core/Components/BTPlanCover.swift": {
+      "w68": {
+        "executable": false,
+        "sha256": "17bb0325a001fccc07a2b611bab632a77ca995ebec07b93bad14c4762db6eade"
+      },
+      "actual": {
+        "sha256": "a2b6cd8805b650861b2206b9559b2fc92b485da1925377f562a5284fede0d321",
+        "executable": false
+      }
+    },
+    "CuePhys/Core/Localization/CueLanguage.swift": {
+      "w68": {
+        "executable": false,
+        "sha256": "255d644183d23039796cc3198cc71091a2636033d1beafaa50f0d1ad52740e0b"
+      },
+      "actual": {
+        "sha256": "3d29d08777b09a022881f2a33a7e7df4b44e88cf361f6e9f1120cc4066d752e4",
+        "executable": false
+      }
+    },
+    "CuePhys/Core/Localization/CueLanguagePilot.json": {
+      "w68": {
+        "executable": false,
+        "sha256": "3dc807599887dcab51d324e899aed3da69dea67a083ee9721dc54a603e185b36"
+      },
+      "actual": {
+        "sha256": "94f712578cec0e67c8958dc228ac9504b4c948f79edd0961b66bd2939208c2be",
+        "executable": false
+      }
+    },
+    "CuePhys/Features/DrillLibrary/Views/DrillTutorialView.swift": {
+      "w68": {
+        "executable": false,
+        "sha256": "5c34d20b9fc5fbbc581d21c3a744ab4128398f00c2d08eb6536cbf37a1fb35c4"
+      },
+      "actual": {
+        "sha256": "4c518692a927bbe6cc89152aa797227f9cb1fe9c2251e8f84be986a89d1066e4",
+        "executable": false
+      }
+    },
+    "CuePhys/Features/Training/Views/PlanDetailView.swift": {
+      "w68": {
+        "executable": false,
+        "sha256": "aeb500510e59d6cae7c9edfd58fe487b45f381a938d5b3d37a9ec36f7e933002"
+      },
+      "actual": {
+        "sha256": "100a14548bf177068fe630ea1fe553b00b3900b4624937c36f2eec1aafe5baa9",
+        "executable": false
+      }
+    },
+    "CuePhys/Features/Training/Views/TrainingHomeView.swift": {
+      "w68": {
+        "executable": false,
+        "sha256": "1db9ceb7c32b80cf7fff6cb6cd8a071403a83bdbb4e4ecfbe80c53d3a9574b33"
+      },
+      "actual": {
+        "sha256": "5b0a55686891e92031c9c181d0b73dfa3f96ba325377faa2fa28a45cfd973c97",
+        "executable": false
+      }
+    },
+    "CuePhys/Resources/LanguagePilot/CuePlan-en.json": {
+      "w68": {
+        "executable": false,
+        "sha256": "a8d4b6cc3211da652eb5e4c4d0014962cb6b0f4736c5b897037efa4b3dde6dce"
+      },
+      "actual": {
+        "sha256": "9bd74692659866dc1d2b3d20f476fb566b1c6675d227de547f797ed11c9b780b",
+        "executable": false
+      }
+    },
+    "CuePhys/Resources/LanguagePilot/CuePlan-zh-Hant.json": {
+      "w68": {
+        "executable": false,
+        "sha256": "11d6eefc5c9fe532988e3ba780e97fbef2285be34db8b9be09e4cd41b2867218"
+      },
+      "actual": {
+        "sha256": "e2970abf0819791b5137f70d866ef8663e549116c1b614fd9c206b68ff414e8b",
+        "executable": false
+      }
+    },
+    "CuePhysTests/TutorialFormationScrollIsolationTests.swift": {
+      "w68": {
+        "executable": false,
+        "sha256": "f65bde853bfda39ffbbf0658bea1c1febffe27a7d8d7546af57e7c3d192be5c0"
+      },
+      "actual": {
+        "sha256": "e447fa250941fb36297cfeba569625a3238b8b8582d7bf085dec51c1c76616b9",
+        "executable": false
+      }
+    },
+    "CuePhysUITests/CueLanguageUITests.swift": {
+      "w68": {
+        "executable": false,
+        "sha256": "aa0c7fbc9cbb6f3ff86d0a040fbc124aaf6b5502149b50d04c046effdc846ef5"
+      },
+      "actual": {
+        "sha256": "9bf2500da6287b3af8459a3de98b6b0d01e9eb342499ede055c5e077820673c2",
+        "executable": false
+      }
+    }
+  },
+  "w68": "e3e305528b912ae37d87860085dfadfaa8241a4dc2078a7e87cfae7805a05aaa",
+  "count": 4979,
+  "expected": "463558a578557fe146bfadceffdfa20d606d9b1aeb6968e24abe0a1dc3656619"
+}

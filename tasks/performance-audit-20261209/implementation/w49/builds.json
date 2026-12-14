@@ -1,0 +1,63 @@
+{
+ ".": {
+  "digest": "de744de931fdec4a0386fcec0e7dddc96c07568e498a3bbf599287346114596d",
+  "delta": "f590cbe5dbeb204be8b3c19101e639012aef5012891e07d2a2d11b8eb4ccbe22",
+  "build": "7de9358dab2957ef197aad54c3c7dc933b6d3acac7e9035243d2468d65061ed7",
+  "appsRestored": true
+ },
+ "short": {
+  "digest": "9a93500375f7ea70392133b50593864cee5a6fab2e4debf17d782d871b6e8587",
+  "delta": "2f05f64ef0ae157d64554bb520bbfb8d32b6eb7d2ef2755a89adecd756b9323e",
+  "build": "ea1c7793d8167be46942451acdaea3e2113f44958cbf224ec172455dd24487b4",
+  "appsRestored": true
+ },
+ "early": {
+  "digest": "cc9feec3523622edb24ec02965c920f8b47be092961812663e46580da96cb594",
+  "delta": "11f608144876c73d5e9e7e180466124c2b1443ddd6b33fefdf870c4f273fcde6",
+  "build": "e76bd107d9daf5dcf56952378a08a033e11abdfcbbd3a3690f880848bd22ee9b",
+  "appsRestored": true
+ },
+ "stage": {
+  "digest": "66e30811f4c9c75ac78c410e38fcaa830426898d34d848527d137e6b1d17aec1",
+  "delta": "7535cbc0793013f90b24918a2cec59ee6c8752e8c0a66314baabe7853ea9b7b6",
+  "build": "f364745ce5877474dcae29babf93bc7841d250b0535b176b8b2258ec5e3948c3",
+  "files": {
+   "CuePhys/Core/Scene/AngleSceneView.swift": {
+    "input": "ca3f46b89ff0a9ef8e1f429d4ed0178989acfb17ac69bf8a9adb374bf5949e2c",
+    "built": "b35a5fc70fef5d09fcdee4fbe0d2949e9a70555e5be4f67f9ab55938622917fa",
+    "currentWhenChecked": "ca3f46b89ff0a9ef8e1f429d4ed0178989acfb17ac69bf8a9adb374bf5949e2c"
+   },
+   "CuePhys/Core/Scene/AngleTrainingScene.swift": {
+    "input": "c74d868c6aa86089cec68cf714cb3c84b25a345c2b994c3c23eee02f364ee74c",
+    "built": "f2015103ee5f488ebb7b658ef3704b00c3c03cf4b5d5bc522ac860e74acdfb90",
+    "currentWhenChecked": "c74d868c6aa86089cec68cf714cb3c84b25a345c2b994c3c23eee02f364ee74c"
+   },
+   "CuePhys/Core/Scene/PocketLeatherMarker.swift": {
+    "input": "18f7ad56a5dd89e12533f1771d1724217e65357350a05b9120cb589bfef01590",
+    "built": "82b5d9f8f9b5aad348a2d6b9df1fb11926de138c04f734c6be71d0c0c3a2929e",
+    "currentWhenChecked": "18f7ad56a5dd89e12533f1771d1724217e65357350a05b9120cb589bfef01590"
+   },
+   "CuePhys/Core/Geometry/AimCloseupCoords.swift": {
+    "input": "03417acaac4d7cb2fb66b415806445b5a98fc58cb66e9047af745e97272d17d5",
+    "built": "bf876e1d5ff92577269aeea18b31bb92fcdcfbcbe014ebd916c5442209e1fbb6",
+    "currentWhenChecked": "03417acaac4d7cb2fb66b415806445b5a98fc58cb66e9047af745e97272d17d5"
+   },
+   "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": {
+    "input": "12900e134c5022cd789dbb856439269425895017a5f34bf4ac368faf69e7b174",
+    "built": "15aa293b4c9366c154e6692730c8074016c8fa8635624e9f4f93856fa4a3af28",
+    "currentWhenChecked": "12900e134c5022cd789dbb856439269425895017a5f34bf4ac368faf69e7b174"
+   },
+   "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": {
+    "input": "4d632aa3fda382a77bef6dba72f860e6991d634df4251aa636bcaae48ecdbfd0",
+    "built": "4d632aa3fda382a77bef6dba72f860e6991d634df4251aa636bcaae48ecdbfd0",
+    "currentWhenChecked": "4d632aa3fda382a77bef6dba72f860e6991d634df4251aa636bcaae48ecdbfd0"
+   },
+   "CuePhys/Core/Scene/P01CameraMotion.swift": {
+    "input": "d3545c35f376aa3e038328eacf9c654cca0eda417bcd5dfb168f3af20789702c",
+    "built": "d3545c35f376aa3e038328eacf9c654cca0eda417bcd5dfb168f3af20789702c",
+    "currentWhenChecked": "d3545c35f376aa3e038328eacf9c654cca0eda417bcd5dfb168f3af20789702c"
+   }
+  },
+  "patch": "90f81a6548a8521dbd7b35a907d0a72809dbcaa3dc441c7977da194ac5a2dc4e"
+ }
+}

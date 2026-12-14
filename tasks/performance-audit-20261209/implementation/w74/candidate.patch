@@ -1,0 +1,2175 @@
+--- a/CuePhys/Core/Geometry/AimCloseupCoords.swift
++++ b/CuePhys/Core/Geometry/AimCloseupCoords.swift
+@@ -248,7 +248,7 @@
+     }
+ 
+     @MainActor
+-    func projected(in view: SCNView, surfaceY: Float,
++    func projected(in view: TableSceneViewport, surfaceY: Float,
+                    destinationRect: CGRect? = nil) -> AimCloseupSnapshot? {
+         guard let camera = view.pointOfView, view.bounds.width > 1, view.bounds.height > 1,
+               let shot = unitShotDirection else { return nil }
+@@ -332,12 +332,12 @@
+         return (point(lower), point(upper))
+     }
+ 
+-    static func destinationRect(in view: SCNView, frameInWindow: CGRect?) -> CGRect {
++    static func destinationRect(in view: TableSceneViewport, frameInWindow: CGRect?) -> CGRect {
+         guard let frameInWindow, let window = view.window else { return view.bounds }
+         return view.convert(frameInWindow, from: window)
+     }
+ 
+-    static func topDownPlayingRect(scene: AngleTrainingScene, view: SCNView, destination: CGRect) -> CGRect {
++    static func topDownPlayingRect(scene: AngleTrainingScene, view: TableSceneViewport, destination: CGRect) -> CGRect {
+         let x = AngleSceneCalculator.innerLength/2, z = AngleSceneCalculator.innerWidth/2
+         let a = view.projectPoint(SCNVector3(-x,scene.surfaceY,-z))
+         let b = view.projectPoint(SCNVector3(x,scene.surfaceY,z))
+@@ -346,7 +346,7 @@
+     }
+ 
+     static func obstacles(snapshot: AimCloseupSnapshot, scene: AngleTrainingScene,
+-                          view: SCNView, destination: CGRect) -> AimCloseupObstacles {
++                          view: TableSceneViewport, destination: CGRect) -> AimCloseupObstacles {
+         var result = AimCloseupObstacles()
+         func project(_ p: SCNVector3) -> CGPoint? {
+             let value = view.projectPoint(p)
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -27,7 +27,7 @@
+     #if DEBUG
+     var palettePlacementDiagnostic: [String: Any]?
+     #endif
+-    static func world(at point: CGPoint, in renderer: SCNView, planeY: Float) -> SCNVector3? {
++    @MainActor static func world(at point: CGPoint, in renderer: TableSceneViewport, planeY: Float) -> SCNVector3? {
+         let near = renderer.unprojectPoint(SCNVector3(Float(point.x), Float(point.y), 0))
+         let far = renderer.unprojectPoint(SCNVector3(Float(point.x), Float(point.y), 1))
+         let direction = SCNVector3(far.x - near.x, far.y - near.y, far.z - near.z)
+@@ -81,6 +81,7 @@
+     @Environment(\.tableEntryFrameAction) private var entryFrameAction
+     let scene: AngleTrainingScene
+     @Binding var cameraMode: AngleTrainingScene.CameraMode
++    var isDailyViewport = false
+     /// Adaptive hosts supply the same 2D reference in both camera modes.
+     var pocketDisplayOrientation: PocketDisplay.Orientation? = nil
+     var interactionMode: InteractionMode = .cameraControl
+@@ -162,9 +163,10 @@
+         return max(1, min(maximum, min(ceiling, active ? selected.rawValue : min(selected.rawValue, 30))))
+     }
+ 
+-    func makeUIView(context: Context) -> SCNView {
++    func makeUIView(context: Context) -> UIView {
+         if let pocketDisplayOrientation { scene.pocketDisplayOrientation = pocketDisplayOrientation }
+-        let scnView = LayoutAwareSceneView()
++        let scnView = TableViewportFactory.make(daily: isDailyViewport, perspective: cameraMode == .perspective3D,
++                                                 color: backgroundColor)
+         scnView.onLayout = { [weak coordinator = context.coordinator] in
+             coordinator?.synchronizeViewportAfterLayout()
+         }
+@@ -215,6 +217,9 @@
+         scnView.addGestureRecognizer(doubleTap)
+ 
+         context.coordinator.scnView = scnView
++        #if DEBUG
++        Native66.shared.bridges71.add(context.coordinator)
++        #endif
+         context.coordinator.twoViewReadableFrameInWindow = twoViewReadableFrameInWindow
+         context.coordinator.onCameraObservationBegan = onCameraObservationBegan
+         context.coordinator.onCameraObservationEnded = onCameraObservationEnded
+@@ -246,7 +251,7 @@
+     }
+ 
+     /// 用捕获的 `SCNView` 填充坐标桥接闭包（台面平面 = surfaceY + 球半径）。
+-    private func bindProjector(to scnView: SCNView, coordinator: Coordinator) {
++    private func bindProjector(to scnView: TableSceneViewport, coordinator: Coordinator) {
+         guard let projector else { return }
+         coordinator.paletteProjector = projector
+         projector.makePaletteBallModel = { [weak coordinator] key in
+@@ -262,7 +267,11 @@
+         }
+     }
+ 
+-    func updateUIView(_ uiView: SCNView, context: Context) {
++    func updateUIView(_ surface: UIView, context: Context) {
++        guard let uiView = surface as? TableSceneViewport else { preconditionFailure("Unknown table surface") }
++        (uiView as? DailyTableSurface)?.select(
++            perspective: isDailyViewport && cameraMode == .perspective3D,
++            color: backgroundColor)
+         context.coordinator.bindP01ViewSelection()
+         if let pocketDisplayOrientation { scene.pocketDisplayOrientation = pocketDisplayOrientation }
+         #if DEBUG
+@@ -361,7 +370,8 @@
+         Coordinator(scene: scene, cameraMode: cameraMode, interactionMode: interactionMode)
+     }
+ 
+-    static func dismantleUIView(_ uiView: SCNView, coordinator: Coordinator) {
++    static func dismantleUIView(_ surface: UIView, coordinator: Coordinator) {
++        guard let uiView = surface as? TableSceneViewport else { preconditionFailure("Unknown table surface") }
+         DailyLayoutProbe.record("viewport.dismantle", ["renderer": String(describing: ObjectIdentifier(uiView))])
+         coordinator.removeTemporaryTopDownOverlay()
+         coordinator.discardP01Pan()
+@@ -371,6 +381,8 @@
+         coordinator.endAimDrag()
+         coordinator.cancelClothDrag()
+         coordinator.stopRenderLoop()
++        uiView.activeDirectTable?.retireDraws()
++        if coordinator.scene.closeupViewport === uiView { coordinator.scene.closeupViewport = nil }
+         // 2D/3D layouts replace this child view while FreePlayView stays visible.
+         // The page owns visibility; teardown only detaches this renderer's target.
+         coordinator.setDaily3DDiagnostics(nil)
+@@ -392,7 +404,7 @@
+         var autoFitsRotatedTable = false
+         var autoFitsLandscapeTable = false
+         var onPocketTapped: ((Int) -> Void)?
+-        weak var scnView: SCNView?
++        weak var scnView: TableSceneViewport?
+         /// Single-finger pan installed in `makeUIView`; identity check inside the delegate callbacks.
+         weak var panGesture: UIPanGestureRecognizer?
+         private var displayLink: CADisplayLink?
+@@ -482,7 +494,7 @@
+             temporaryTopDownImageContentRevision = -1
+         }
+ 
+-        private func updateMergedOverlay(view: SCNView, rig: CameraRig, frame: CameraRig.TemporaryTopDownFrame) {
++        private func updateMergedOverlay(view: TableSceneViewport, rig: CameraRig, frame: CameraRig.TemporaryTopDownFrame) {
+             let overlay = mergedOverlay ?? SCNView(frame: view.bounds, options: nil)
+             if mergedOverlay == nil { mergedDiagramLabels = DiagramLabelOverlay() }
+             let rebuild = mergedOverlay == nil || mergedOverlayActivation != rig.temporaryTopDownActivationCount
+@@ -552,12 +564,12 @@
+                 overlay.scene = renderScene
+                 overlay.pointOfView = overlayCamera
+             }
+-            if overlay.superview == nil { view.insertSubview(overlay, at: 0) }
++            if overlay.superview == nil { view.insertSubview(overlay, at: view is DailyTableSurface ? 1 : 0) }
+             mergedOverlay = overlay
+         }
+ 
+         /// Palette projection follows the visible renderer for both inset and full-frame temporary tables.
+-        private var editingRenderer: SCNView? {
++        private var editingRenderer: TableSceneViewport? {
+             if scene.cameraRig?.temporaryTopDownActive == true {
+                 return mergedOverlay
+             }
+@@ -837,7 +849,7 @@
+             imageView.accessibilityIdentifier = "shotCamera.temporaryTopDownOverlay"
+             imageView.accessibilityLabel = "临时俯视球桌叠层"
+             imageView.image = image
+-            if imageView.superview == nil { view.insertSubview(imageView, at: 0) }
++            if imageView.superview == nil { view.insertSubview(imageView, at: view is DailyTableSurface ? 1 : 0) }
+             temporaryTopDownImageView = imageView
+             temporaryTopDownImageBounds = view.bounds
+             temporaryTopDownImageReadableRect = frame.readableRect
+@@ -939,7 +951,7 @@
+         }
+         #endif
+ 
+-        func installFPSReadout(in view: SCNView, trailingInset: CGFloat? = nil) {
++        func installFPSReadout(in view: TableSceneViewport, trailingInset: CGFloat? = nil) {
+             let host = UIHostingController(rootView: FPSReadout(text: "— FPS", compact: trailingInset != nil, suppressed: fpsReadoutState != nil))
+             host.sizingOptions = .intrinsicContentSize
+             host.view.backgroundColor = .clear
+@@ -1511,6 +1523,9 @@
+         @objc private func renderUpdate(_ link: CADisplayLink) {
+             bindP01ViewSelection()
+             displayLinkCallbackCount += 1
++            defer {
++                if let direct = scnView?.activeDirectTable, direct.isPlaying { direct.requestTableDraw() }
++            }
+             daily3DDiagnostics?.displayLinkCallback()
+             defer {
+                 presentEntryIfReady()
+@@ -1703,7 +1718,7 @@
+         var panTouchOrigin: CGPoint?
+ 
+         /// Project a screen point onto the table surface plane (y = planeY).
+-        private func unprojectToTablePlane(screenPoint: CGPoint, in view: SCNView, planeY: Float) -> SCNVector3? {
++        private func unprojectToTablePlane(screenPoint: CGPoint, in view: TableSceneViewport, planeY: Float) -> SCNVector3? {
+             let nearPoint = view.unprojectPoint(SCNVector3(Float(screenPoint.x), Float(screenPoint.y), 0))
+             let farPoint = view.unprojectPoint(SCNVector3(Float(screenPoint.x), Float(screenPoint.y), 1))
+             let dir = SCNVector3(farPoint.x - nearPoint.x, farPoint.y - nearPoint.y, farPoint.z - nearPoint.z)
+@@ -1784,7 +1799,7 @@
+ 
+         // Use the rendered table mesh to reject holes, raised rails and obstructed rays.
+         // Trajectories and instruction markers are display-only.
+-        private func visibleCloth(at location: CGPoint, in view: SCNView) -> SCNVector3? {
++        private func visibleCloth(at location: CGPoint, in view: TableSceneViewport) -> SCNVector3? {
+             guard let table = scene.tableNode, view.bounds.contains(location),
+                   let world = unprojectToTablePlane(screenPoint: location, in: view, planeY: scene.surfaceY),
+                   abs(world.x) <= AngleSceneCalculator.innerLength / 2,
+@@ -2271,7 +2286,7 @@
+         /// Returns a screen-space touch radius that follows the displayed ball
+         /// scale while keeping a generous minimum for a fingertip. The region is
+         /// interaction-only and does not change pocket or physics geometry.
+-        private func pocketHitRadius(for position: SCNVector3, in view: SCNView) -> CGFloat {
++        private func pocketHitRadius(for position: SCNVector3, in view: TableSceneViewport) -> CGFloat {
+             let center = view.projectPoint(position)
+             let radius = AngleSceneCalculator.ballRadius
+             let samples = [
+@@ -2402,7 +2417,7 @@
+         private let dragProbeEnabled = ProcessInfo.processInfo.arguments.contains("-3dDrag.probe")
+         private var pocketProbeLastTap = "none"
+         private let pocketProbeEnabled = ProcessInfo.processInfo.arguments.contains("-pocketSelection.probe")
+-        private func dragProbeValue(in view: SCNView) -> String {
++        private func dragProbeValue(in view: TableSceneViewport) -> String {
+             let balls: [[String: Any]] = scene.allBallNodes.sorted { $0.key < $1.key }.compactMap { key, node in
+                 guard !node.isHidden else { return nil }
+                 let world = scene.visualCenter(of: node)
+@@ -2494,7 +2509,7 @@
+                 data["diagram"] = diagramLabels.diagnostic(in: view, scene: scene)
+                 data["diagramSurface"] = "main"
+             }
+-            let displayed = mergedOverlay ?? view
++            let displayed: TableSceneViewport = (mergedOverlay as TableSceneViewport?) ?? view
+             if let rig = scene.cameraRig {
+                 let corners = [-1.0, 1.0].flatMap { x in [-1.0, 1.0].map { z in
+                     displayed.projectPoint(SCNVector3(Float(x * rig.tableOuterHalfLength), scene.surfaceY,
+@@ -2814,6 +2829,7 @@
+ /// target are protected together. UI updates remain on the coordinator's main loop.
+ class FrameDelegate: NSObject, SCNSceneRendererDelegate {
+     func renderer(_ renderer: SCNSceneRenderer, willRenderScene scene: SCNScene, atTime time: TimeInterval) {
++        Frames66.shared.observe(renderer,"will")
+         (scene as? AngleTrainingScene)?.frameReceipt.willRender()
+         #if DEBUG
+         (scene as? AngleTrainingScene)?.interactionTimingProbe?.willRender()
+@@ -2856,6 +2872,7 @@
+         contact?.renderer(renderer, didApplyAnimationsAtTime: time)
+     }
+     func renderer(_ renderer: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {
++        Frames66.shared.observe(renderer,"did")
+         (scene as? AngleTrainingScene)?.frameReceipt.didRender()
+         #if DEBUG
+         if let table=scene as? AngleTrainingScene {
+@@ -2943,7 +2960,7 @@
+ 
+     private var visibleFrames: [CGRect] { labels.filter { !$0.isHidden }.map(\.frame) }
+ 
+-    private func updateAdditional(scene: AngleTrainingScene, in view: SCNView,
++    private func updateAdditional(scene: AngleTrainingScene, in view: TableSceneViewport,
+                                   projectionMode: AngleTrainingScene.CameraMode?) {
+         for key in Array(additionalOverlays.keys) where scene.additionalTargetDiagrams[key] == nil {
+             additionalOverlays.removeValue(forKey: key)?.detach()
+@@ -2959,7 +2976,7 @@
+         }
+     }
+ 
+-    func update(scene: AngleTrainingScene, in view: SCNView,
++    func update(scene: AngleTrainingScene, in view: TableSceneViewport,
+                 projectionMode: AngleTrainingScene.CameraMode? = nil,
+                 diagramScene: AngleTrainingScene? = nil, reservedFrames: [CGRect] = []) {
+         defer {
+@@ -3263,7 +3280,7 @@
+ 
+     #if DEBUG
+     /// Actual rendered path versus current SceneKit projection, for native regression checks.
+-    func diagnostic(in view: SCNView, scene: AngleTrainingScene) -> [String: Any] {
++    func diagnostic(in view: TableSceneViewport, scene: AngleTrainingScene) -> [String: Any] {
+         guard let g = scene.diagramLabelGeometry else { return [:] }
+         let cue = view.projectPoint(g.cue), ghost = view.projectPoint(g.ghost)
+         let angle = atan2(CGFloat(ghost.y - cue.y), CGFloat(ghost.x - cue.x))
+@@ -3304,3 +3321,1181 @@
+         return true
+     }
+ }
++
++import UIKit
++import SceneKit
++import Metal
++import QuartzCore
++
++@MainActor protocol TableSceneSurface: AnyObject {
++    var scene: SCNScene? { get set }
++    var pointOfView: SCNNode? { get set }
++    var delegate: SCNSceneRendererDelegate? { get set }
++    var isPlaying: Bool { get set }
++    var isJitteringEnabled: Bool { get }
++    var autoenablesDefaultLighting: Bool { get }
++    var sceneTime: TimeInterval { get }
++    var allowsCameraControl: Bool { get set }
++    var antialiasingMode: SCNAntialiasingMode { get set }
++    var preferredFramesPerSecond: Int { get set }
++    var rendersContinuously: Bool { get set }
++    var device: MTLDevice? { get }
++    func projectPoint(_ point: SCNVector3) -> SCNVector3
++    func unprojectPoint(_ point: SCNVector3) -> SCNVector3
++    func hitTest(_ point: CGPoint, options: [SCNHitTestOption:Any]?) -> [SCNHitTestResult]
++}
++extension SCNView: TableSceneSurface {}
++typealias TableSceneViewport = UIView & TableSceneSurface
++
++@MainActor private protocol LayoutReportingSurface: TableSceneSurface {
++    var onLayout: (() -> Void)? { get set }
++    var onWindowChange: (() -> Void)? { get set }
++}
++extension LayoutAwareSceneView: LayoutReportingSurface {}
++private typealias LayoutReportingViewport = UIView & LayoutReportingSurface
++
++@MainActor private enum TableViewportFactory {
++    static func make(daily: Bool, perspective: Bool, color: UIColor) -> LayoutReportingViewport {
++        #if DEBUG
++        if daily, Surface69.arm=="B",
++           ProcessInfo.processInfo.arguments.contains("-daily.directRenderingTrial") {
++            let host = DailyTableSurface(frame: .zero)
++            host.select(perspective: perspective, color: color)
++            return host
++        }
++        #endif
++        return LayoutAwareSceneView()
++    }
++}
++
++extension TableSceneSurface {
++    @MainActor var activeDirectTable: DirectTableView? {
++        (self as? DailyTableSurface)?.mounted as? DirectTableView
++    }
++}
++
++// Only the renderer changes. The coordinator, recognizers, overlays, and coordinate
++// space stay on this view for its entire SwiftUI lifetime.
++@MainActor private final class DailyTableSurface: UIView, LayoutReportingSurface {
++    var onLayout: (() -> Void)?
++    var onWindowChange: (() -> Void)?
++    let native: LayoutAwareSceneView
++    private(set) var cached: DirectTableView?
++    private(set) var mounted: TableSceneViewport
++    private var failed = false
++
++    override init(frame: CGRect) {
++        let initial = LayoutAwareSceneView()
++        native = initial
++        mounted = initial
++        super.init(frame: frame)
++        isOpaque = false
++        install(native)
++    }
++    required init?(coder: NSCoder) { fatalError("No storyboard") }
++
++    private func install(_ child: TableSceneViewport) {
++        child.frame = bounds
++        child.autoresizingMask = [.flexibleWidth, .flexibleHeight]
++        child.isUserInteractionEnabled = false
++        insertSubview(child, at: 0)
++    }
++    override func layoutSubviews() {
++        super.layoutSubviews()
++        mounted.frame = bounds
++        onLayout?()
++    }
++    override func didMoveToWindow() {
++        super.didMoveToWindow()
++        // UIView defaults to 1x without custom draw(_:). Keep overlays on the
++        // same pixel grid as the mounted renderer, including on reattachment.
++        if let window { contentScaleFactor = window.screen.scale }
++        onWindowChange?()
++    }
++
++    func select(perspective: Bool, color: UIColor) {
++        guard perspective, color.isEqual(UIColor.black), !failed else {
++            swap(to: native, color: color)
++            return
++        }
++        if cached == nil {
++            guard let gpu = MTLCreateSystemDefaultDevice(), gpu.supportsTextureSampleCount(4),
++                  let commands = gpu.makeCommandQueue() else {
++                failed = true
++                swap(to: native, color: color)
++                return
++            }
++            let view = DirectTableView(device: gpu, commands: commands)
++            view.onDrawFailure = { [weak self, weak view] in
++                guard let self, let view, self.mounted === view else { return }
++                // Fail closed for this host. A later SwiftUI update mustn't retry in a loop.
++                self.failed = true
++                self.swap(to: self.native, color: self.backgroundColor ?? .black)
++                self.cached = nil
++                self.onWindowChange?()
++            }
++            cached = view
++        }
++        if let cached { swap(to: cached, color: color) }
++    }
++
++    private func swap(to next: TableSceneViewport, color: UIColor) {
++        guard next !== mounted else { return }
++        let old = mounted
++        let table = old.scene, camera = old.pointOfView, callbacks = old.delegate
++        let playing = old.isPlaying, rate = old.preferredFramesPerSecond
++        if let previous = old as? DirectTableView {
++            previous.retireDraws()
++        }
++        old.removeFromSuperview()
++        old.isPlaying = false
++        old.delegate = nil
++        old.pointOfView = nil
++        old.scene = nil
++
++        mounted = next
++        next.allowsCameraControl = false
++        next.antialiasingMode = .multisampling4X
++        next.preferredFramesPerSecond = rate
++        next.backgroundColor = color
++        next.scene = table
++        next.pointOfView = camera
++        next.delegate = callbacks
++        install(next)
++        next.isPlaying = playing
++        next.setNeedsDisplay()
++    }
++
++    override var backgroundColor: UIColor? {
++        didSet { mounted.backgroundColor = backgroundColor }
++    }
++    var scene: SCNScene? {
++        get { mounted.scene }
++        set { mounted.scene = newValue }
++    }
++    var pointOfView: SCNNode? {
++        get { mounted.pointOfView }
++        set { mounted.pointOfView = newValue }
++    }
++    var delegate: SCNSceneRendererDelegate? {
++        get { mounted.delegate }
++        set { mounted.delegate = newValue }
++    }
++    var isPlaying: Bool {
++        get { mounted.isPlaying }
++        set { mounted.isPlaying = newValue }
++    }
++    var allowsCameraControl: Bool {
++        get { mounted.allowsCameraControl }
++        set { mounted.allowsCameraControl = newValue }
++    }
++    var antialiasingMode: SCNAntialiasingMode {
++        get { mounted.antialiasingMode }
++        set { mounted.antialiasingMode = newValue }
++    }
++    var preferredFramesPerSecond: Int {
++        get { mounted.preferredFramesPerSecond }
++        set { mounted.preferredFramesPerSecond = newValue }
++    }
++    var rendersContinuously: Bool {
++        get { mounted.rendersContinuously }
++        set { mounted.rendersContinuously = newValue }
++    }
++    var isJitteringEnabled: Bool { mounted.isJitteringEnabled }
++    var autoenablesDefaultLighting: Bool { mounted.autoenablesDefaultLighting }
++    var sceneTime: TimeInterval { mounted.sceneTime }
++    var device: MTLDevice? { mounted.device }
++    func projectPoint(_ point: SCNVector3) -> SCNVector3 { mounted.projectPoint(point) }
++    func unprojectPoint(_ point: SCNVector3) -> SCNVector3 { mounted.unprojectPoint(point) }
++    func hitTest(_ point: CGPoint, options: [SCNHitTestOption:Any]?) -> [SCNHitTestResult] {
++        mounted.hitTest(point, options: options)
++    }
++}
++
++// Each attachment owns its own token. A late failure, including one delivered by
++// Metal after a rapid 3D -> 2D -> 3D transition, cannot replace the new owner.
++private final class TableDrawToken: @unchecked Sendable {
++    private let lock = NSLock()
++    private var valid = true
++    private let fallback: @MainActor @Sendable () -> Void
++    init(_ fallback: @escaping @MainActor @Sendable () -> Void) { self.fallback = fallback }
++    var current: Bool { lock.withLock { valid } }
++    private var updates = 0
++    private var generation: UInt64 = 0
++    private var waking: UInt64?
++    private var pending: (@Sendable () -> Void)?
++    func startUpdate() { lock.withLock { updates += 1 } }
++    var revision: UInt64 { lock.withLock { generation } }
++    func finishUpdate() {
++        change { updates -= 1; generation &+= 1; waking = nil }
++    }
++    func markWake(_ id: UInt64) {
++        lock.withLock { if valid && generation == id { waking = id } }
++    }
++    func gpuFinished(_ id: UInt64) {
++        change { if waking == id { waking = nil } }
++    }
++    func retire() { change { valid = false; waking = nil } }
++    private func change(_ edit: () -> Void) {
++        let resume: (@Sendable () -> Void)? = lock.withLock {
++            edit()
++            guard !valid || (updates == 0 && waking == nil) else { return nil }
++            defer { pending = nil }
++            return pending
++        }
++        resume?()
++    }
++    func parkIfNeeded(_ resume: @escaping @Sendable () -> Void) -> Bool {
++        lock.withLock {
++            guard valid && (updates > 0 || waking != nil) else { return false }
++            precondition(pending == nil)
++            pending = resume
++            return true
++        }
++    }
++    func fail() {
++        DispatchQueue.main.async { [weak self] in
++            guard let self, self.current else { return }
++            self.fallback()
++        }
++    }
++}
++
++// SceneKit may post changes from an arbitrary thread. Never inspect its graph
++// there or render under the notifying setter. Merge until the next main turn.
++final class TableIdleSignal: @unchecked Sendable {
++    private let lock = NSLock()
++    private let deliver: @MainActor @Sendable (TableIdleSignal, Bool) -> Void
++
++    init(_ deliver: @escaping @MainActor @Sendable (TableIdleSignal, Bool) -> Void) {
++        self.deliver = deliver
++    }
++
++    // State is shared with SceneKit notifications. No graph access under lock.
++    private var active = false
++    private var dirty = false
++    private var topologyChanged = false
++    private var posted = false
++
++    func setActive(_ value: Bool) {
++        lock.lock()
++        active = value
++        let enqueue = prepareLocked()
++        lock.unlock()
++        if enqueue { post() }
++    }
++
++    // The queued frame reads the current scene. Changes after this boundary
++    // remain dirty, including an update racing the last tick before sleep.
++    func willSubmitActiveFrame() {
++        lock.lock()
++        dirty = false
++        topologyChanged = false
++        lock.unlock()
++    }
++
++    private func prepareLocked() -> Bool {
++        guard dirty, !active, !posted else { return false }
++        posted = true
++        return true
++    }
++
++    private func post() {
++        DispatchQueue.main.async { [weak self] in
++            guard let self else { return }
++            lock.lock()
++            posted = false
++            guard !active, dirty else { lock.unlock(); return }
++            let changed = topologyChanged
++            topologyChanged = false
++            dirty = false
++            lock.unlock()
++            deliver(self, changed)
++        }
++    }
++
++    func send(rebind: Bool = false) {
++        lock.lock()
++        topologyChanged = topologyChanged || rebind
++        dirty = true
++        let enqueue = prepareLocked()
++        lock.unlock()
++        if enqueue { post() }
++    }
++}
++
++// One observer for a single idle interval. It owns the nodes just until
++// deregistration, and the signal never owns this observer or its nodes.
++private final class TableIdleObservation: NSObject {
++    private static let topology = #keyPath(SCNNode.childNodes)
++    private static let keys = [#keyPath(SCNNode.transform), #keyPath(SCNNode.isHidden),
++                               #keyPath(SCNNode.opacity), #keyPath(SCNNode.geometry), topology]
++    private let signal: TableIdleSignal
++    private let nodes: [SCNNode]
++
++    init(nodes: [SCNNode], signal: TableIdleSignal) {
++        self.nodes = nodes
++        self.signal = signal
++        super.init()
++        for node in nodes {
++            for key in Self.keys {
++                node.addObserver(self, forKeyPath: key, options: [], context: nil)
++            }
++        }
++    }
++    deinit {
++        for node in nodes {
++            for key in Self.keys {
++                node.removeObserver(self, forKeyPath: key, context: nil)
++            }
++        }
++    }
++    override func observeValue(forKeyPath keyPath: String?, of object: Any?,
++                               change: [NSKeyValueChangeKey:Any]?, context: UnsafeMutableRawPointer?) {
++        signal.send(rebind: keyPath == Self.topology)
++    }
++}
++
++final class DirectTableView: UIView, LayoutReportingSurface {
++    var onLayout: (() -> Void)?
++    var onWindowChange: (() -> Void)?
++    private var idleSignal: TableIdleSignal?
++    private var idleObservers: TableIdleObservation?
++
++    private func resetObserverOwner() {
++        idleSignal = nil
++        idleObservers = nil
++        if !isPlaying { bindIdleObservers() }
++    }
++
++    private func bindIdleObservers() {
++        if isPlaying {
++            idleSignal?.setActive(true)
++            return
++        }
++        guard window != nil, let table = scene as? AngleTrainingScene,
++              table.tablePreferencePage == .dailyClearance,
++              pointOfView === table.cameraNode, pointOfView != nil else {
++            idleSignal = nil
++            idleObservers = nil
++            return
++        }
++        let signal = idleSignal ?? TableIdleSignal { [weak self, weak table] source, rebind in
++            guard let self, let table, self.idleSignal === source,
++                  !self.isPlaying, self.scene === table, self.pointOfView === table.cameraNode,
++                  self.window?.windowScene?.activationState == .foregroundActive, !self.isHidden else { return }
++            if rebind { self.bindIdleObservers() }
++            self.requestTableDraw()
++        }
++        idleSignal = signal
++        for case let marker as PocketLeatherMarker in table.closeupPocketNodes {
++            marker.idleDisplaySignal = signal
++        }
++        var nodes = [table.rootNode] + table.rootNode.childNodes
++        nodes.append(contentsOf: table.allBallNodes.values)
++        if let camera = table.cameraNode { nodes.append(camera) }
++        table.cueStick?.bindCueIdle(signal)
++        nodes.removeAll { $0 === table.cueStick?.rootNode || $0.name == "cueStick" }
++        var seen = Set<ObjectIdentifier>()
++        idleObservers = TableIdleObservation(nodes: nodes.filter { seen.insert(ObjectIdentifier($0)).inserted },
++                                        signal: signal)
++        signal.setActive(false)
++    }
++
++    func prepareFirstAimFrame(_ table: AngleTrainingScene) {
++        // Only an accepted free-aim nudge can retire before the first draw.
++        guard isPlaying, sinceWake == 0, idleObservers != nil, serial > 0,
++              window != nil, !isHidden, scene === table, pointOfView === table.cameraNode,
++              table.currentCameraMode == .perspective3D, table.cameraRig?.temporaryTopDownActive == false
++              else { return }
++        retireIdleObservers()
++    }
++
++    private func retireIdleObservers() {
++        guard idleObservers != nil else { return }
++        idleSignal = nil
++        idleObservers = nil
++    }
++
++    override class var layerClass:AnyClass { NativeLayer66.self }
++    let device: MTLDevice?
++    private let core: TableDrawQueue
++    var onDrawFailure: (() -> Void)?
++    private var token: TableDrawToken?
++    func retireDraws() {
++        token?.retire()
++        token = nil
++    }
++    deinit { token?.retire() }
++    var metal:CAMetalLayer { layer as! CAMetalLayer }
++    var colorPixelFormat:MTLPixelFormat { metal.pixelFormat }
++    var scene:SCNScene? {
++        get {core.renderer.scene}
++        set {
++            let changed = core.renderer.scene !== newValue
++            core.renderer.scene=newValue
++            if changed { retireDraws(); resetObserverOwner() }
++        }
++    }
++    var pointOfView:SCNNode? {
++        get {core.renderer.pointOfView}
++        set {
++            let changed = core.renderer.pointOfView !== newValue
++            core.renderer.pointOfView=newValue
++            if changed { retireDraws(); resetObserverOwner() }
++        }
++    }
++    var delegate:SCNSceneRendererDelegate? {
++        get {core.renderer.delegate}
++        set {core.renderer.delegate=newValue}
++    }
++    var isJitteringEnabled:Bool {core.renderer.isJitteringEnabled}
++    var sceneTime:TimeInterval {core.renderer.sceneTime}
++    var autoenablesDefaultLighting:Bool {core.renderer.autoenablesDefaultLighting}
++    var allowsCameraControl:Bool { get {false} set {precondition(!newValue)} }
++    var antialiasingMode:SCNAntialiasingMode = .multisampling4X {
++        didSet {precondition(antialiasingMode == .multisampling4X)}
++    }
++    var preferredFramesPerSecond=60
++    var rendersContinuously:Bool { get {false} set {precondition(!newValue)} }
++    var isPlaying=false {
++        didSet {
++            guard isPlaying != oldValue else {return}
++            core.renderer.isPlaying=isPlaying
++            if isPlaying { sinceWake=0 }
++            bindIdleObservers()
++        }
++    }
++    private var sinceWake=0
++    private var serial=0
++    init(device: MTLDevice, commands: MTLCommandQueue) {
++        self.device = device
++        core = TableDrawQueue(device, commands: commands)
++        super.init(frame: .zero)
++        metal.device=device
++        metal.pixelFormat = .bgra8Unorm_srgb
++        metal.colorspace=CGColorSpace(name:CGColorSpace.sRGB)
++        metal.framebufferOnly=true
++        isOpaque=true
++    }
++    required init?(coder:NSCoder) { fatalError("No storyboard") }
++    override func didMoveToWindow() {
++        super.didMoveToWindow()
++        retireDraws()
++        if let window {contentScaleFactor=window.screen.scale}
++        resetObserverOwner()
++        updateDrawableSize()
++        onWindowChange?()
++    }
++    private func updateDrawableSize() {
++        if !metal.isOpaque, isOpaque, backgroundColor?.cgColor.alpha == 1,
++           let table=scene as? AngleTrainingScene, table.tablePreferencePage == .dailyClearance,
++           table.currentCameraMode == .perspective3D {
++            metal.isOpaque = true
++        }
++        let size=CGSize(width:(bounds.width*contentScaleFactor).rounded(),height:(bounds.height*contentScaleFactor).rounded())
++        if size.width>0 && size.height>0 && size != metal.drawableSize {metal.drawableSize=size}
++    }
++    override func layoutSubviews() {
++        super.layoutSubviews()
++        updateDrawableSize()
++        onLayout?()
++    }
++    func beginLiveCameraUpdate() -> (() -> Void)? {
++        guard let token else { return nil }
++        token.startUpdate()
++        return { token.finishUpdate() }
++    }
++    func requestFirstAimFrame(_ table:AngleTrainingScene) {
++        guard isPlaying, sinceWake==0, serial>0, window != nil, !isHidden,
++              scene === table, pointOfView === table.cameraNode,
++              table.currentCameraMode == .perspective3D, table.cameraRig?.temporaryTopDownActive == false
++              else {return}
++        requestTableDraw(firstAim: table.cameraRig?.playerView == .firstPerson)
++    }
++    func requestTableDraw(firstAim: Bool = false) {
++        guard window != nil, bounds.width>0, bounds.height>0, scene != nil, pointOfView != nil else {return}
++        updateDrawableSize()
++        if isPlaying { idleSignal?.willSubmitActiveFrame() }
++        sinceWake+=1
++        serial+=1
++        if token == nil {
++            token = TableDrawToken { [weak self] in self?.onDrawFailure?() }
++        }
++        if isPlaying, sinceWake == 1 { retireIdleObservers() }
++        if let token { core.issue(metal, token: token, wake: firstAim ? token.revision : nil) }
++    }
++    func projectPoint(_ point:SCNVector3)->SCNVector3 {
++        let p=core.renderer.projectPoint(point)
++        return tableLocalPoint(p,Float(bounds.height),Float(contentScaleFactor))
++    }
++    private func pixels(_ p:CGPoint)->CGPoint {
++        CGPoint(x:p.x*contentScaleFactor,y:(bounds.height-p.y)*contentScaleFactor)
++    }
++    func unprojectPoint(_ point:SCNVector3)->SCNVector3 {
++        let px=pixels(CGPoint(x:CGFloat(point.x),y:CGFloat(point.y)))
++        return core.renderer.unprojectPoint(SCNVector3(Float(px.x),Float(px.y),point.z))
++    }
++    func hitTest(_ point:CGPoint,options:[SCNHitTestOption:Any]?)->[SCNHitTestResult] {
++        core.renderer.hitTest(pixels(point),options:options)
++    }
++}
++
++private func tableLocalPoint(_ p:SCNVector3,_ h:Float,_ scale:Float)->SCNVector3 {
++    SCNVector3(p.x/scale,h-p.y/scale,p.z)
++}
++
++// One serial command encoder. Each active page tick schedules exactly one draw.
++// The only blocking layer call precedes any renderer access on this queue.
++private final class TableDrawQueue:@unchecked Sendable {
++    let renderer:SCNRenderer
++    let device:MTLDevice
++    let commands:MTLCommandQueue
++    let queue=DispatchQueue(label:"daily38",qos:.userInteractive)
++    var targets:(MTLTexture,MTLTexture)?
++    init(_ d:MTLDevice, commands: MTLCommandQueue) {
++        device=d
++        renderer=SCNRenderer(device:d,options:nil)
++        self.commands=commands
++    }
++    // Only the serial queue reads requests. Hold at most one drawable before
++    // encoding. The main thread never waits for the queue or renderer.
++    private struct Request {
++        let layer: CAMetalLayer
++        let token: TableDrawToken
++        let wake: UInt64?
++        let issued: Double
++        let entered: Double
++        let depth: Int
++    }
++    private var requests: [Request] = []
++    private var acquired: CAMetalDrawable?
++    func issue(_ layer: CAMetalLayer, token: TableDrawToken, wake: UInt64?) {
++        let issued74=CACurrentMediaTime()
++        queue.async { [self] in
++            requests.append(Request(layer: layer, token: token, wake: wake, issued:issued74,
++                                    entered:CACurrentMediaTime(),depth:requests.count))
++            if requests.count == 1 { drain() }
++        }
++    }
++    private func drain() {
++        while let request = requests.first {
++            let done = autoreleasepool { () -> Bool in
++                let token = request.token
++                guard token.current else { return true }
++                guard let d = acquired ?? request.layer.nextDrawable() else { token.fail(); return true }
++                acquired = d
++                if token.parkIfNeeded({ [weak self] in
++                    self?.queue.async { [weak self] in self?.drain() }
++                }) { return false }
++                draw(d, token: token, wake: request.wake, request:request)
++                return true
++            }
++            if !done { return }
++            acquired = nil
++            requests.removeFirst()
++        }
++    }
++    private func attachments(_ dest:MTLTexture)->(MTLTexture,MTLTexture)? {
++        if let pair=targets, pair.0.width==dest.width,pair.0.height==dest.height,pair.0.pixelFormat==dest.pixelFormat {return pair}
++        let td=MTLTextureDescriptor.texture2DDescriptor(pixelFormat:dest.pixelFormat,width:dest.width,height:dest.height,mipmapped:false)
++        td.textureType = .type2DMultisample
++        td.sampleCount=4
++        td.usage = .renderTarget
++        td.storageMode = .memoryless
++        guard let color=device.makeTexture(descriptor:td) else {return nil}
++        td.pixelFormat = .depth32Float_stencil8
++        guard let depth=device.makeTexture(descriptor:td) else {return nil}
++        targets=(color,depth)
++        return targets
++    }
++    private func draw(_ d: CAMetalDrawable, token: TableDrawToken, wake: UInt64?, request:Request) {
++        guard token.current else { return }
++        guard let (ms, depth) = attachments(d.texture),
++              let cmd = commands.makeCommandBuffer() else { token.fail(); return }
++        guard token.current else { return }
++        let pass=MTLRenderPassDescriptor()
++        pass.colorAttachments[0].texture=ms
++        pass.colorAttachments[0].resolveTexture=d.texture
++        pass.colorAttachments[0].loadAction = .clear
++        pass.colorAttachments[0].storeAction = .multisampleResolve
++        pass.colorAttachments[0].clearColor=MTLClearColorMake(0,0,0,1)
++        pass.depthAttachment.texture=depth
++        pass.depthAttachment.loadAction = .clear
++        pass.depthAttachment.storeAction = .dontCare
++        pass.stencilAttachment.texture=depth
++        pass.stencilAttachment.loadAction = .clear
++        pass.stencilAttachment.storeAction = .dontCare
++        let start=CACurrentMediaTime()
++        renderer.render(atTime:start,viewport:CGRect(x:0,y:0,width:ms.width,height:ms.height),commandBuffer:cmd,passDescriptor:pass)
++        guard token.current else { return }
++        if let wake {
++            token.markWake(wake)
++            cmd.addCompletedHandler { _ in token.gpuFinished(wake) }
++        }
++        let handle74=Int(d.drawableID)
++        let issued74=request.issued, entered74=request.entered, depth74=request.depth
++        let prePresent74=CACurrentMediaTime()
++        cmd.addCompletedHandler { command in
++            if command.status == .error { token.fail() }
++            Frames66.shared.completion74(handle74,issued74,entered74,depth74,start,prePresent74,command)
++        }
++        cmd.present(d)
++        cmd.commit()
++    }
++}
++
++#if DEBUG
++import Foundation
++
++private func bits51(_ node:SCNNode?) -> [UInt32] {
++    guard let node else {return []}
++    var m=node.simdWorldTransform
++    return withUnsafeBytes(of:&m) {Array($0.bindMemory(to:UInt32.self))}
++}
++private final class NativeLayer66:CAMetalLayer {
++    override func nextDrawable()->CAMetalDrawable? {
++        let start=CACurrentMediaTime()
++        guard let output=super.nextDrawable() else {return nil}
++        Frames66.shared.track(output,start)
++        return output
++    }
++}
++
++private final class Frames66:@unchecked Sendable {
++    static let shared=Frames66()
++    private let lock=NSLock()
++    private var nodes=[SCNNode]()
++    private var serial=0
++    private var events=[[String:Any]]()
++    func completion74(_ handle:Int,_ issued:Double,_ entered:Double,_ depth:Int,_ encode:Double,
++                       _ prePresent:Double,_ cmd:MTLCommandBuffer) {
++        let cb=CACurrentMediaTime()
++        let row:[String:Any]=["event":"gpu74","drawable":handle,"issued":issued,"entered":entered,
++            "depthAtEnter":depth,"encode":encode,"beforePresent":prePresent,"gpuStart":cmd.gpuStartTime,
++            "gpuEnd":cmd.gpuEndTime,"completed":cmd.status == .completed,"callback":cb]
++        lock.withLock { if !nodes.isEmpty { events.append(row) } }
++    }
++    func watch65(_ n:[SCNNode]) {lock.withLock {nodes=n}}
++    func drain()->[[String:Any]] {lock.withLock {events}}
++    func track(_ d:CAMetalDrawable,_ start:Double) {
++        let got=CACurrentMediaTime()
++        let id:Int=lock.withLock {
++            guard !nodes.isEmpty else {return 0}
++            serial+=1
++            return serial
++        }
++        guard id>0 else {return}
++        d.addPresentedHandler { [self] out in
++            let cb=CACurrentMediaTime()
++            let time=out.presentedTime
++            lock.withLock { events.append(["event":"shown","id":id,"time":time,"cb":cb]) }
++        }
++        var e:[String:Any]=["event":"get","id":id,"start":start,"time":got,"drawable":d.drawableID,
++            "width":d.texture.width,"height":d.texture.height,"thread":pthread_mach_thread_np(pthread_self())]
++        e["end"]=CACurrentMediaTime()
++        lock.withLock {events.append(e)}
++    }
++    func observe(_ renderer:SCNSceneRenderer,_ phase:String) {
++        let t=CACurrentMediaTime()
++        guard renderer is SCNRenderer else {return}
++        let local=lock.withLock {nodes}
++        guard !local.isEmpty else {return}
++        let camera=renderer.pointOfView
++        var row:[String:Any]=["event":phase,"start":t,"thread":pthread_mach_thread_np(pthread_self()),
++            "m":bits51(camera),"p":bits51(camera?.presentation)]
++        if phase=="will" {
++            row["poses"]=local.map {bits51($0.presentation)}
++            row["hidden"]=local[16].presentation.isHidden
++        }
++        row["end"]=CACurrentMediaTime()
++        lock.withLock {events.append(row)}
++    }
++}
++
++@MainActor final class Native66 {
++    static let shared=Native66()
++    var started=false
++    private let frames=Frames66.shared
++    private var samples=[[String:Any]]()
++    private var meta=[String:Any]()
++    private var marks63=[[String:Any]]()
++    private var logging63=false
++    let bridges71=NSHashTable<AngleSceneView.Coordinator>.weakObjects()
++    var button71:Bool?
++    private weak var active71:PositionPlayViewModel?
++    private var changes=[[String:Any]]()
++    private var invalid=false
++    private var input71=0
++    private var lifted71=false
++    private var solves71=[[String:Any]]()
++    private var predictions71=[(Int,PositionPlayViewModel.SolvedShot)]()
++    func event71(_ model:PositionPlayViewModel,_ stage:String,_ generation:Int,
++                 fields:[String:Any]=[:],result:PositionPlayViewModel.SolvedShot?=nil) {
++        guard active71 === model else {return}
++        var row=fields
++        row["stage"]=stage
++        row["g"]=generation
++        row["n"]=input71
++        row["up"]=lifted71
++        row["t"]=CACurrentMediaTime()
++        row["aim"]=model.currentPlayerAim.map(vector) ?? []
++        if let result { predictions71.append((generation,result)) }
++        solves71.append(row)
++    }
++    private func unpack71()->[[String:Any]] {
++        predictions71.map { generation,solved in
++            let pred=solved.prediction
++            var r:[String:Any]=["g":generation,"feasible":pred.feasible,"full":pred.hasFinalTableState]
++            if let dir=solved.shot.freeAim {r["free"]=[dir.x.bitPattern,dir.y.bitPattern]}
++            r["cue"]=pred.cuePath.map(vector)
++            r["object"]=pred.objectPath.map(vector)
++            r["extra"]=pred.extraBallPaths.mapValues{$0.map(vector)}
++            r["final"]=pred.finalPositions.mapValues(vector)
++            r["time"]=pred.duration.bitPattern
++            r["events"]=pred.events.map{[$0.time.bitPattern.description,String(describing:$0.kind)]}
++            r["pocketed"]=pred.pocketedBalls
++            return r
++        }
++    }
++    private func image71(_ view:UIView,_ stage:String) -> Bool {
++        guard let win=view.window else {return false}
++        var drawn=false
++        let image=UIGraphicsImageRenderer(bounds:win.bounds).image { _ in
++            drawn=win.drawHierarchy(in:win.bounds,afterScreenUpdates:true)
++        }
++        guard drawn,let data=image.pngData() else {return false}
++        let dir=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
++        do {
++            try data.write(to:dir.appendingPathComponent(stage+"-"+String(ProcessInfo.processInfo.processIdentifier)+".png"),options:.atomic)
++            return true
++        } catch {return false}
++    }
++    private func safety71()->Bool {
++        ProcessInfo.processInfo.thermalState.rawValue==0 && UIApplication.shared.applicationState == .active &&
++        UIDevice.current.batteryState == .unplugged && !ProcessInfo.processInfo.isLowPowerModeEnabled
++    }
++    private func surface69(_ scene:AngleTrainingScene,_ key:String) -> Bool {
++        var mats=[SCNMaterial]()
++        scene.tableNode?.enumerateChildNodes { node,_ in
++            for m in node.geometry?.materials ?? [] where m.name=="TaiNi" {
++                if !mats.contains(where:{$0===m}) { mats.append(m) }
++            }
++        }
++        let requested=Surface69.arm ?? "invalid"
++        var check:[String:Any]=["arm":requested,"shas":mats.map{Surface69.sha($0.shaderModifiers?[.surface] ?? "")},
++            "capacity":scene.contactOcclusion?.capacity ?? 0,"lights":scene.recipeLightNodes.count]
++        defer {meta[key]=check}
++        guard let mat=mats.first,mats.count==1,scene.declaredRenderRecipe == .liveReference,
++              scene.recipeLightNodes.count==2,scene.contactOcclusion?.capacity==16,
++              let shader=mat.shaderModifiers?[.surface],shader.contains("contactBalls[16]"),
++              let geo=mat.shaderModifiers?[.geometry],geo.contains("bedWorld"),
++              let data=mat.value(forKey:"contactUniforms") as? Data,data.count==256 else {return false}
++        let words=data.withUnsafeBytes {raw in (0..<64).map {raw.loadUnaligned(fromByteOffset:$0*4,as:UInt32.self)}}
++        check["slotBits"]=words
++        check["geometry"]=Surface69.sha(geo)
++        check["fragment"]=Surface69.sha(mat.shaderModifiers?[.fragment] ?? "")
++        guard words.allSatisfy({Float(bitPattern:$0).isFinite}),
++              let arm=Surface69.arm,Surface69.sha(shader)==(arm=="B" ? Surface69.alternate:Surface69.original) else {return false}
++        // Do not reorder or write the 16 uniform slots. Match the initial rack by position.
++        if key=="ready69" {
++            var unused=Array(0..<16)
++            var map=[String:Int]()
++            for (name,node) in scene.allBallNodes {
++                let p=node.presentation.worldPosition
++                guard let j=unused.firstIndex(where:{ i in
++                    abs(Float(bitPattern:words[i*4])-p.x)<0.000005 &&
++                    abs(Float(bitPattern:words[i*4+1])-p.z)<0.000005 &&
++                    Float(bitPattern:words[i*4+2])>0 && Float(bitPattern:words[i*4+3])>0
++                }) else {return false}
++                map[name]=unused.remove(at:j)
++            }
++            guard unused.isEmpty else {return false}
++            check["byBall"]=map
++        }
++        return true
++    }
++    private func move(_ model:PositionPlayViewModel,_ c:AngleSceneView.Coordinator,_ index:Int,_ delta:Float,_ planned:Double,_ sent:Double) {
++        let arrival=CACurrentMediaTime()
++        guard !invalid,safety71(),c.scnView?.window != nil,c.scnView?.activeDirectTable != nil else {invalid=true;return}
++        input71=index
++        Intervals74.shared.step(index)
++        if index==1 && !c.begin47() { invalid=true; return }
++        let begin=CACurrentMediaTime()
++        if !c.move47(delta) {invalid=true;return}
++        let end=CACurrentMediaTime()
++        var row=reading(model)
++        row["delta"]=delta.bitPattern
++        row["index"]=index
++        row["planned"]=planned
++        row["sent"]=sent
++        row["arrival"]=arrival
++        row["begin"]=begin
++        row["end"]=end
++        changes.append(row)
++    }
++    private func burst(_ n:Int,_ model:PositionPlayViewModel,_ c:AngleSceneView.Coordinator) async {
++        let base=DispatchTime.now()+0.045
++        let zero=CACurrentMediaTime()+0.045
++        let source=DispatchQueue(label:"follow51.inputs",qos:.userInteractive)
++        let input:[UInt32]=[1064797326, 1033791824, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1042180432, 1038982649, 1038982649, 1038982649, 1038982649, 1042180432, 1038982649, 1038982649, 1038982649, 1038982649, 1042180432, 1038982649, 1038982649, 1038982649, 1042180432, 1038982649, 1038982649, 1038982649, 1042180432, 1038982649, 1038982649, 1038982649, 1042180432, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1042180432, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1038982649, 1033791824, 1038982649, 1038982649, 1038982649, 1033791824, 1038982649, 1033791824, 1038982649, 1033791824, 1038982649, 1033791824, 1033791824, 1033791824, 1033791824, 1033791824, 1033791824, 1033791824, 1025403216, 1033791824]
++        await withCheckedContinuation { (done:CheckedContinuation<Void,Never>) in
++            for i in 1...input.count {
++                let offset=Double(i-1)/60
++                let delta=Float(bitPattern:input[i-1])
++                source.asyncAfter(deadline:base+offset) {
++                    let sent=CACurrentMediaTime()
++                    DispatchQueue.main.async {
++                        self.move(model,c,i,delta,zero+offset,sent)
++                        if i==input.count {done.resume()}
++                    }
++                }
++            }
++        }
++    }
++    func mark(_ name:String) {
++        if logging63 {marks63.append(["action":name,"t":CACurrentMediaTime()])}
++    }
++    private func save(_ status:String) {
++        meta["pid"]=ProcessInfo.processInfo.processIdentifier
++        meta["samples"]=samples
++        meta["status"]=status
++        meta["stamp"]=Date().timeIntervalSince1970
++        meta["tick"]=CACurrentMediaTime()
++        let dir=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
++        do {
++            try JSONSerialization.data(withJSONObject:meta,options:.sortedKeys).write(to:dir.appendingPathComponent("state66.json"),options:.atomic)
++        } catch {NSLog("W66 %@",String(describing:error))}
++    }
++    private func vector(_ v:SCNVector3) -> [UInt32] { [v.x.bitPattern,v.y.bitPattern,v.z.bitPattern] }
++    private func camera(_ model:PositionPlayViewModel) -> [UInt32] {
++        var matrix = model.scene.cameraNode.simdTransform
++        return withUnsafeBytes(of:&matrix) { Array($0.bindMemory(to:UInt32.self)) }
++    }
++    private func state55(_ model:PositionPlayViewModel) -> [String:Any] {
++        var result:[String:Any] = ["direction": model.currentPlayerAim.map(vector) ?? [],
++            "gain":model.aimWheelDegreesPerPoint.bitPattern, "camera":camera(model),
++            "wheel":model.isAimWheelDragging, "table":model.isAimTableDragging,
++            "closeupEnabled":model.scene.tablePreferences?.enabled(.closeup) == true,
++            "first":model.scene.cameraRig?.playerView == .firstPerson,
++            "free":model.aimMode == .free, "focus":model.freeAimContact?.targetKey ?? ""]
++        if let hit=model.freeAimContact {
++            result["ghost"]=vector(hit.ghost)
++            result["angle"]=hit.cutAngleDeg.bitPattern
++        }
++        return result
++    }
++    private func settled55(_ model:PositionPlayViewModel) -> [String:Any] {
++        var row=state55(model)
++        row["computing"]=model.isComputing
++        row["feasible"]=model.isFeasible
++        row["busy"]=model.shotControlsBusy
++        row["hudCue"]=model.scene.closeupCuePath.map(vector)
++        row["hudObject"]=model.scene.closeupObjectPaths.mapValues { $0.map(vector) }
++        row["fov"]=Double(model.scene.cameraNode.camera!.fieldOfView).bitPattern
++        if let solved=model.solvedShot, let aim=model.currentPlayerAim {
++            let pred=solved.prediction
++            let expected=PositionPlayShotSolver.canvasDirection(fromScene:aim)
++            row["current"]=solved.shot.freeAim?.x==expected.x && solved.shot.freeAim?.y==expected.y
++            row["complete"]=pred.hasFinalTableState
++            row["cue"]=pred.cuePath.map(vector)
++            row["object"]=pred.objectPath.map(vector)
++            row["extra"]=pred.extraBallPaths.mapValues { $0.map(vector) }
++            row["final"]=pred.finalPositions.mapValues(vector)
++            row["pocketed"]=pred.pocketedBalls
++            row["firstContact"]=pred.firstContact.map(vector) ?? []
++            row["strike"]=pred.strikeDirection.map(vector) ?? []
++            row["time"]=pred.duration.bitPattern
++            row["events"]=pred.events.map { [$0.time.bitPattern.description,String(describing:$0.kind)] }
++        }
++        return row
++    }
++    private func pause(_ ms:UInt64) async { try? await Task.sleep(nanoseconds:ms*1_000_000) }
++    private func settle(_ model:PositionPlayViewModel) async {
++        await pause(850)
++        for _ in 0..<115 {
++            if model.scene.closeupViewport?.isPlaying == false && !model.isComputing && !model.cameraTransitionBusy && !model.shotControlsBusy {break}
++            await pause(20)
++        }
++        await pause(125)
++    }
++    private func conditions() -> [String:Any] {
++        ["thermal":ProcessInfo.processInfo.thermalState.rawValue,
++         "lowPower":ProcessInfo.processInfo.isLowPowerModeEnabled,
++         "level":UIDevice.current.batteryLevel,"charging":UIDevice.current.batteryState.rawValue,
++         "brightness":UIScreen.main.brightness]
++    }
++    private func reading(_ model:PositionPlayViewModel)->[String:Any] {
++        let aim=model.currentPlayerAim.map { [$0.x.bitPattern,$0.y.bitPattern,$0.z.bitPattern] } ?? []
++        return ["aim":aim,"pose":bits51(model.scene.cameraNode),"first":model.scene.cameraRig?.playerView == .firstPerson,
++                "drag":model.isAimTableDragging,"free":model.aimMode == .free]
++    }
++
++    func run(_ model:PositionPlayViewModel,_ daily63:DailyClearanceController?,toggle:()->Void) async {
++        UIDevice.current.isBatteryMonitoringEnabled=true
++        save("entered")
++        await pause(3500)
++        if model.cameraMode != .perspective3D {toggle()}
++        await pause(1950)
++        if model.aimMode != .free {model.setPreferredAimMode(.free)}
++        await settle(model)
++        guard let v=model.scene.closeupViewport,let direct=v.activeDirectTable,
++              let layer=direct.layer as? NativeLayer66,direct.window != nil,
++              direct.scene === model.scene,direct.pointOfView === model.scene.cameraNode,
++              layer.pixelFormat == .bgra8Unorm_srgb,model.scene.cameraNode?.camera?.wantsHDR == true,
++              Surface69.arm=="B" else {save("no direct");return}
++        meta["direct74"]=String(describing:type(of:direct))
++        meta["format74"]=layer.pixelFormat.rawValue
++        meta["hdr74"]=true
++        meta["native"]=String(describing:type(of:v))
++        meta["rate"]=v.preferredFramesPerSecond
++        meta["maxRate"]=v.window?.screen.maximumFramesPerSecond ?? 0
++        meta["msaa"]=v.antialiasingMode == .multisampling4X
++        meta["size"]=[layer.drawableSize.width,layer.drawableSize.height]
++        meta["closeup"]=model.scene.tablePreferences?.enabled(.closeup) == true
++        let folder=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
++        func liveKeys64()->[String] {
++            model.scene.allBallNodes.filter {!$0.value.isHidden && $0.value.parent != nil}.map { $0.key }.sorted()
++        }
++        let storage63=Storage63()
++        guard let daily=daily63, let rig=model.scene.cameraRig else {save("no daily");return}
++        let proc=ProcessInfo.processInfo
++        let arm=Int(proc.processIdentifier)
++        meta["arm"]=arm
++        func sample65(_ phase:String) {
++            var row=conditions()
++            row["t"]=CACurrentMediaTime()
++            row["phase"]=phase
++            row["board"]=model.currentSnapshot().onTable.mapValues { [$0.x.bitPattern,$0.y.bitPattern] }
++            row["nodes"]=model.scene.allBallNodes.mapValues { bits51($0) }
++            row["pose"]=bits51(model.scene.cameraNode)
++            row["aim"]=reading(model)
++            row["velocity"]=model.velocity
++            row["first"]=rig.playerView == .firstPerson
++            row["active"]=UIApplication.shared.applicationState == .active
++            row["attached"]=model.scene.closeupViewport === v && v.window != nil
++            row["playing"]=model.isPlaying
++            row["moving"]=v.isPlaying
++            row["shot"]=daily.shotCount
++            row["target"]=model.selectedTargetKey ?? ""
++            row["rule"]=daily.statusText
++            row["rate"]=v.preferredFramesPerSecond
++            samples.append(row)
++        }
++        func permitted65() -> Bool {
++            safety71() && UIApplication.shared.applicationState == .active &&
++                v.window != nil && model.scene.closeupViewport === v && v.activeDirectTable === direct && direct.window != nil
++        }
++        guard liveKeys64().count==16, daily.phase == .playing, permitted65() else {save("invalid start");return}
++        let legal=daily.legalTargetKeys(tableKeys:Set(model.onTableKeys)).sorted()
++        var choice=""
++        for key in legal {
++            if model.selectTarget(key:key) {
++                await settle(model)
++                if model.isFeasible {choice=key;break}
++            }
++        }
++        guard !choice.isEmpty else {save("no target");return}
++        meta["choice"]=choice
++        if rig.playerView != .firstPerson {
++            guard model.requestPlayerView(.firstPerson) else {save("no turn");return}
++        }
++        await settle(model)
++        await pause(1200)
++        sample65("ready")
++        let originalBoard:[String:[UInt64]]=["_1": [4594572340594999296, 4591870180174331904], "_10": [4604930618986332160, 4598175219545276416], "_11": [4594572340594999296, 4600877379429072896], "_12": [4599075939685498880, 4600877379429072896], "_13": [4601778099569295360, 4600877379429072896], "_14": [4603579539312869376, 4600877379429072896], "_15": [4604930618986332160, 4600877379429072896], "_2": [4599075939685498880, 4591870180174331904], "_3": [4601778099569295360, 4591870180174331904], "_4": [4603579539312869376, 4591870180174331904], "_5": [4604930618986332160, 4591870180174331904], "_6": [4594572340594999296, 4598175219545276416], "_7": [4599075939685498880, 4598175219545276416], "_8": [4601778099569295360, 4598175219545276416], "_9": [4603579539312869376, 4598175219545276416], "cueBall": [4606281699196665856, 4599075939685498880]]
++        let live=model.currentSnapshot().onTable.mapValues { [UInt64($0.x.bitPattern),UInt64($0.y.bitPattern)] }
++        guard choice=="_1",originalBoard==live,model.velocity==2,liveKeys64().count==16,
++              layer.drawableSize==CGSize(width:1640,height:2360),v.antialiasingMode == .multisampling4X,
++              v.window?.screen.maximumFramesPerSecond==60,surface69(model.scene,"start69") else {save("identity");return}
++        guard permitted65(), rig.playerView == .firstPerson, model.isFeasible,
++              !model.isComputing, !model.shotControlsBusy, daily.canStartShot() else {save("busy");return}
++        save("prepared")
++        let solved65=settled55(model)
++        let keys=model.scene.allBallNodes.keys.sorted()
++        var probes=keys.compactMap {model.scene.allBallNodes[$0]}
++        guard probes.count==16, let stick=model.scene.cueStick?.rootNode, !stick.childNodes.isEmpty else {save("missing nodes");return}
++        probes.append(stick)
++        probes.append(contentsOf:stick.childNodes)
++        meta["children"]=stick.childNodes.map { $0.name ?? "" }
++        meta["initial"]=probes.map {bits51($0.presentation)}
++        meta["lights"]=model.scene.recipeLightNodes.map { n -> [String:Any] in
++            ["name":n.name ?? "", "kind":n.light?.type.rawValue ?? "", "intensity":n.light?.intensity ?? 0,
++             "shadow":n.light?.castsShadow ?? false, "hidden":n.isHidden]
++        }
++        meta["lightState"]=String(describing:model.scene.safeClothSupportState)
++        meta["cameraFOV"]=model.scene.cameraNode.camera?.fieldOfView ?? 0
++        meta["keys65"]=keys
++        guard let c=bridges71.allObjects.first(where:{$0.scnView === v && $0.scene === model.scene}),rig.playerView == .firstPerson,
++              !rig.observesCloth,!rig.overviewControlSelected,model.canNudgeP01TableAim,
++              !model.isBreakMode,model.usesContinuousTrajectoryPreview,model.aimMode == .free,
++              model.scene.tablePreferences?.enabled(.closeup) != true,permitted65(),safety71(),
++              let cam=model.scene.cameraNode, let lens=cam.camera,!lens.usesOrthographicProjection,
++              let cue=model.scene.cueBallNode else {save("invalid host");return}
++        meta["eye"]=vector(cam.presentation.worldPosition)
++        meta["forward"]=vector(cam.presentation.worldFront)
++        meta["cue"]=vector(cue.presentation.worldPosition)
++        meta["surfY"]=model.scene.surfaceY
++        meta["normal"]=(!model.isBreakMode)
++        meta["buttonStart"]=button71
++        meta["fullPreview"]=model.usesContinuousTrajectoryPreview
++        guard image71(v,"start") else {save("no start pixels");return}
++        await settle(model)
++        guard permitted65(),safety71(),!v.isPlaying,!model.isAimTableDragging,
++              !model.isComputing,!model.cameraTransitionBusy,
++              !model.shotControlsBusy,rig.playerView == .firstPerson,
++              surface69(model.scene,"ready69") else {save("unsettled");return}
++        sample65("preInput")
++        Intervals74.shared.begin()
++        frames.watch65(probes)
++        active71=model
++        meta["begin"]=CACurrentMediaTime()
++        await burst(1,model,c)
++        await pause(40)
++        meta["lift"]=CACurrentMediaTime()
++        lifted71=true
++        c.end47(cancelled:invalid)
++        meta["released"]=CACurrentMediaTime()
++        await pause(280)
++        sample65("post280")
++        await settle(model)
++        sample65("rest")
++        active71=nil
++        frames.watch65([])
++        meta["intervals74"]=Intervals74.shared.finish()
++        meta["final"]=probes.map {bits51($0.presentation)}
++        meta["solved"]=solved65
++        meta["next"]=settled55(model)
++        meta["buttonEnd"]=button71
++        meta["steps"]=changes
++        meta["events71"]=solves71
++        meta["invalid"]=invalid
++        meta["rest"]=(!v.isPlaying && !model.isAimTableDragging && !model.isComputing && !model.shotControlsBusy && !model.cameraTransitionBusy)
++        meta["results71"]=unpack71()
++        meta["lastPose"]=bits51(cam.presentation)
++        meta["readyPose"]=bits51(cam)
++        let ok = !invalid && permitted65() && safety71() && surface69(model.scene,"final69")
++        await pause(100)
++        storage63.write(folder,arm,frames.drain(),marks63)
++        while !storage63.empty() {await pause(50)}
++        guard ok && image71(v,"end") else {save("aborted");return}
++        save(storage63.error()==nil ? "done":"aborted")
++
++    }
++}
++
++private final class Storage63: @unchecked Sendable {
++    private struct Batch: @unchecked Sendable {let events:[[String:Any]];let inputs:[[String:Any]]}
++    private let queue=DispatchQueue(label:"follow63.persistence",qos:.utility)
++    private let lock=NSLock()
++    private var pending=0
++    private var written=0
++    private var issue:String?
++    func error()->String? {lock.withLock {issue}}
++    func empty()->Bool {lock.withLock {pending==0}}
++    func count()->Int {lock.withLock {written}}
++    func write(_ dir:URL,_ n:Int,_ events:[[String:Any]],_ inputs:[[String:Any]]) {
++        lock.withLock {pending+=1}
++        let batch=Batch(events:events,inputs:inputs)
++        queue.async { [self] in
++            defer {lock.withLock {pending-=1}}
++            do {
++                let data=try JSONSerialization.data(withJSONObject:["events":batch.events,"inputs":batch.inputs])
++                try data.write(to:dir.appendingPathComponent("block-\(n).json"),options:.atomic)
++                lock.withLock {written+=1}
++            } catch {lock.withLock {issue=String(describing:error)}}
++        }
++    }
++}
++
++#endif
++
++#if DEBUG
++import CryptoKit
++enum Surface69 {
++    static let original="8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
++    static let alternate="029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0"
++    static var arm:String? {
++        let a=ProcessInfo.processInfo.arguments
++        let flags=a.filter { $0.hasPrefix("-w74Arm") || $0.hasPrefix("-w71Arm") }
++        guard Bundle.main.bundleIdentifier=="com.youbilliards.w74direct",
++              a.contains("-native66"),a.contains("-dailyClearance.fixture=recommendationFullTable"),
++              a.contains("-v50.inMemoryStore"),a.contains("-freeLayout.ephemeral"),
++              a.contains("-daily.directRenderingTrial"),flags.count==1 else {return nil}
++        switch flags[0] {
++        case "-w74Arm=B":return "B"
++        default:return nil
++        }
++    }
++    static func sha(_ s:String)->String {
++        SHA256.hash(data:Data(s.utf8)).map{String(format:"%02x",$0)}.joined()
++    }
++}
++#endif
++
++#if DEBUG
++extension AngleSceneView.Coordinator {
++    func begin47() -> Bool {
++        guard let rig = scene.cameraRig, let context = currentP01PanContext(rig),
++              resolveP01AimPan?() != nil, !p01AimPanActive else { return false }
++        requestInteractiveFrames()
++        p01PanContext = context
++        p01AimPanActive = true
++        onAimDragActiveChanged?(true)
++        return true
++    }
++
++    func move47(_ delta: Float) -> Bool {
++        validateP01Pan()
++        guard p01AimPanActive, let handler = resolveP01AimPan?() else { return false }
++        requestInteractiveFrames(wakeOnly: true)
++        handler(delta)
++        return true
++    }
++
++    func end47(cancelled: Bool) {
++        if cancelled { discardP01Pan() } else { finishP01Pan() }
++    }
++}
++
++#endif
++
++#if DEBUG
++// All mutable state is main-thread confined. Hot callbacks only append struct values.
++// Nested spans are elapsed time and must not be added as exclusive CPU time.
++final class Intervals74: @unchecked Sendable {
++    static let shared = Intervals74()
++    private struct Sample {
++        let name: String
++        let n: Int
++        let start: Double
++        let end: Double
++    }
++    private var samples: [Sample] = []
++    private var active = false
++    private var input = 0
++    func begin() {
++        precondition(Thread.isMainThread && !active)
++        samples.reserveCapacity(4096)
++        active = true
++    }
++    func step(_ index: Int) {
++        precondition(Thread.isMainThread)
++        input = index
++    }
++    func tick() -> Double {
++        guard Thread.isMainThread && active else { return 0 }
++        return CACurrentMediaTime()
++    }
++    func end(_ name: String, _ start: Double) {
++        guard start > 0 else { return }
++        let now = CACurrentMediaTime()
++        samples.append(.init(name: name, n: input, start: start, end: now))
++    }
++    func finish() -> [[String:Any]] {
++        precondition(Thread.isMainThread && active)
++        active = false
++        return samples.map { ["name":$0.name, "n":$0.n, "start":$0.start, "end":$0.end] }
++    }
++}
++#endif
+--- a/CuePhys/Core/Scene/AngleTrainingScene.swift
++++ b/CuePhys/Core/Scene/AngleTrainingScene.swift
+@@ -54,7 +54,7 @@
+ 
+     /// Weak bridge to the live viewport; used only while a closeup is visible.
+     let closeupRenderUpdates = AimCloseupRenderUpdates()
+-    weak var closeupViewport: SCNView? {
++    weak var closeupViewport: TableSceneViewport? {
+         didSet { closeupRenderUpdates.requestUpdate() }
+     }
+     private(set) var closeupPathsRevision: UInt64 = 0
+@@ -577,7 +577,7 @@
+                     marker.parent.map { (marker, $0) }
+                 } : []
+                 for (marker, _) in preparedMarkers { marker.removeFromParentNode() }
+-                MobileReferenceLighting.apply(to: self)
++                MobileReferenceLighting.apply(to: self, enableR21: Surface69.arm=="B")
+                 for (marker, parent) in preparedMarkers { parent.addChildNode(marker) }
+             }
+             #if DEBUG
+@@ -735,7 +735,7 @@
+             let expanded = MobileContactOcclusion(scene: self, trackedBalls: tracked)
+             self.contactOcclusion = expanded
+             if MobileReferenceLighting.requested {
+-                MobileReferenceLighting.refreshClothLighting(in: self, ballCount: expanded.capacity)
++                MobileReferenceLighting.refreshClothLighting(in: self, ballCount: expanded.capacity, enableR21: Surface69.arm=="B")
+             }
+         }
+     }
+@@ -1150,9 +1150,13 @@
+         cameraRig?.usesShotAwareCamera = usesDailyPerspective
+         cameraRig?.avoidsRedundantPerspectiveWrites = avoidsDailyRedundantCameraWrites
+         cameraRig?.twoViewTableSightlinesClear = { [weak self] eye, points in
++            let start74=Intervals74.shared.tick()
++            defer { Intervals74.shared.end("sight",start74) }
+             guard let table = self?.tableNode else { return false }
+             let origin = table.convertPosition(SCNVector3(eye.x, eye.y, eye.z), from: nil)
+             return points.allSatisfy { point in
++                let start74=Intervals74.shared.tick()
++                defer { Intervals74.shared.end("segment",start74) }
+                 let end = table.convertPosition(SCNVector3(point.x, point.y, point.z), from: nil)
+                 let hits = table.hitTestWithSegment(from: origin, to: end,
+                     options: [SCNHitTestOption.backFaceCulling.rawValue: false,
+@@ -2003,8 +2007,8 @@
+ 
+     /// Keep a world-space cue ball near a stable screen position by translating
+     /// the camera pivot in XZ, matching the legacy anchored-orbit behavior.
+-    func lockCueBallScreenAnchor(
+-        in view: SCNView,
++    @MainActor func lockCueBallScreenAnchor(
++        in view: TableSceneViewport,
+         cueBallWorld: SCNVector3,
+         anchorNormalized: CGPoint
+     ) {
+--- a/CuePhys/Core/Scene/CameraRig.swift
++++ b/CuePhys/Core/Scene/CameraRig.swift
+@@ -136,6 +136,8 @@
+         if !onlyPublishingChanges || keepsWholeTableFramed { keepsWholeTableFramed = false }
+     }
+     private func applyP01Pose() {
++        let start74=Intervals74.shared.tick()
++        defer { Intervals74.shared.end("pose",start74) }
+         guard !presentsTopDown, !temporaryTopDownActive, let pose = p01Camera?.pose else { return }
+         let transform = pose.transform
+         let camera = cameraNode.camera
+@@ -143,11 +145,13 @@
+            camera.map({ $0.projectionDirection == .vertical && !$0.usesOrthographicProjection
+                && $0.fieldOfView == CGFloat(pose.verticalFOV) }) ?? true { return }
+         SCNTransaction.begin(); SCNTransaction.disableActions = true
++        let tx74=Intervals74.shared.tick()
+         if cameraNode.simdTransform != transform { cameraNode.simdTransform = transform }
+         camera?.projectionDirection = .vertical
+         if camera?.fieldOfView != CGFloat(pose.verticalFOV) { camera?.fieldOfView = CGFloat(pose.verticalFOV) }
+         camera?.usesOrthographicProjection = false
+         SCNTransaction.commit()
++        Intervals74.shared.end("poseWriteThroughCommit",tx74)
+     }
+     /// Freeze at the presented frame; no old transition may resume after suspension.
+     func suspendP01Motion() {
+--- a/CuePhys/Core/Scene/CueStick.swift
++++ b/CuePhys/Core/Scene/CueStick.swift
+@@ -330,6 +330,15 @@
+     // MARK: - Nodes
+ 
+     let rootNode: SCNNode
++    private let cueIdleLock=NSLock()
++    private weak var cueIdleTarget:TableIdleSignal?
++    func bindCueIdle(_ signal:TableIdleSignal?) {
++        cueIdleLock.withLock {cueIdleTarget=signal}
++    }
++    private func cueChanged() {
++        let signal=cueIdleLock.withLock {cueIdleTarget}
++        signal?.send()
++    }
+     private let usesModelCueStick: Bool
+     private(set) var style: CueStyle = .original
+     private var styleMaterials: [SCNMaterial] = []
+@@ -424,6 +433,7 @@
+     /// Finish and UVs only: node identity, dimensions, pose and physics stay untouched.
+     @discardableResult
+     func applyStyle(_ selected: CueStyle) -> Bool {
++        defer { cueChanged() }
+         guard selected != style else { return true }
+         guard usesModelCueStick else { return false }
+         if finishGeometry.isEmpty {
+@@ -483,6 +493,7 @@
+     ///   off-centre strike point (`CueStroke.tipInset`); 0 = centre ball. Render-only.
+     func update(cueBallPosition: SCNVector3, aimDirection: SCNVector3, pullBack: Float = 0,
+                 elevation: Float = 0, tipInset: Float = 0) {
++        defer { cueChanged() }
+         addressTipInset = max(0, min(tipInset, Constants.tipOffset - 0.0005))
+         let pull = pullBack - addressTipInset
+         if usesModelCueStick {
+@@ -567,6 +578,7 @@
+ 
+     /// SceneKit's output is premultiplied: fade RGB and alpha together.
+     func setFadeOpacity(_ opacity: CGFloat) {
++        defer { cueChanged() }
+         let value = max(0, min(1, opacity))
+         fadeOpacity = value
+         if usesMaterialFade {
+--- a/CuePhys/Core/Scene/MobileReferenceLighting.swift
++++ b/CuePhys/Core/Scene/MobileReferenceLighting.swift
+@@ -362,7 +362,7 @@
+     }
+     #endif
+ 
+-    static func apply(to scene:AngleTrainingScene) {
++    static func apply(to scene:AngleTrainingScene, enableR21: Bool = false) {
+         // Display mapping belongs to the current materials, independently of
+         // whether this scene already owns the reference light rig.
+         defer {
+@@ -394,13 +394,14 @@
+             var needsClothLighting = false
+             scene.tableNode?.enumerateChildNodes { node, _ in
+                 for material in node.geometry?.materials ?? [] where material.name == "TaiNi" {
++                    R21Cloth.recheck(material, in: scene, enabled: enableR21)
+                     if material.shaderModifiers?[.surface]?.contains("_surface.emission.rgb = ") != true {
+                         needsClothLighting = true
+                     }
+                 }
+             }
+             if needsClothLighting {
+-                refreshClothLighting(in: scene, ballCount: scene.contactOcclusion?.capacity ?? scene.allBallNodes.count)
++                refreshClothLighting(in: scene, ballCount: scene.contactOcclusion?.capacity ?? scene.allBallNodes.count, enableR21: enableR21)
+             }
+             return
+         }
+@@ -426,7 +427,7 @@
+                       probe: scene.roomReflectionProbe, profile: scene.renderingProfile,
+                       brightensTrainingMaterials: scene.declaredRenderRecipe == .liveReference)
+         }
+-        refreshClothLighting(in: scene, ballCount: scene.allBallNodes.count)
++        refreshClothLighting(in: scene, ballCount: scene.allBallNodes.count, enableR21: enableR21)
+         scene.tableNode?.enumerateChildNodes { node, _ in
+             for material in node.geometry?.materials ?? [] where material.name == "MG_Gold" {
+                 // Warm painted/cast leg body, not a polished conductor. Restrict
+@@ -468,7 +469,7 @@
+ 
+     /// Reapply only the cloth program after custom-ball uniform storage grows.
+     /// The contact program must have just been rebuilt, so lighting is appended once.
+-    static func refreshClothLighting(in scene: AngleTrainingScene, ballCount: Int,
++    static func refreshClothLighting(in scene: AngleTrainingScene, ballCount: Int, enableR21: Bool = false,
+                                      staticFieldRequested: Bool = StaticClothIrradiance.requested()) {
+         #if DEBUG
+         let clothPrototype = scene.usesClothLightingPrototype
+@@ -508,6 +509,8 @@
+         scene.tableNode?.enumerateChildNodes { node,_ in
+             for m in node.geometry?.materials ?? [] where m.name == "TaiNi" {
+                 var mods=m.shaderModifiers ?? [:]
++                var streamedR21 = false
++                var filterR21: Bool?
+                 var contactSource = mods[.surface] ?? "#pragma body"
+                 // The shared buffer carries legacy 85% artistic opacity. Decode
+                 // it for opaque sphere ambient visibility, as direct shadows do.
+@@ -539,10 +542,12 @@
+                     m.setValue(nil, forKey: "temporalField1")
+                     if ClothShadowProgram.requested(), let source = mods[.surface],
+                        let optimized = GuardComboContactArrayShader.replacingLocalBalls(in: source) {
++                        filterR21 = MTLCreateSystemDefaultDevice()?.supports32BitFloatFiltering
+                         if StreamingClothIrradiance.isEnabled(for: scene.tablePreferencePage,
+-                                supportsFloatFiltering: MTLCreateSystemDefaultDevice()?.supports32BitFloatFiltering),
++                                supportsFloatFiltering: filterR21),
+                            let streamed = StreamingClothIrradiance.replacingPolygon(in: optimized) {
+                             mods[.surface] = streamed
++                            streamedR21 = true
+                         } else {
+                             mods[.surface] = optimized
+                         }
+@@ -594,6 +599,9 @@
+                     applyHighlightHeadroom(to: m, exposureOffset: scene.cameraNode.camera?.exposureOffset ?? 0)
+                     applyTrainingBrightness(to: m)
+                 }
++                R21Cloth.prepare(m, in: scene, enabled: enableR21, origin: streamedR21 ? .streamedW30 : .other,
++                                 filtering: filterR21, slots: ballCount, support: program.state,
++                                 prototype: clothPrototype, ltc: installedLTC != nil)
+             }
+         }
+         #if DEBUG
+@@ -1254,3 +1262,195 @@
+     }
+ }
+ #endif
++
++import Foundation
++
++/// Apply only at TaiNi material preparation, after all other modifiers are final.
++/// Never called by the renderer delegate or the physics solver.
++enum R21Cloth {
++    static let original = "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6"
++    static let candidate = "029ad2fb2a1e3866c1b30f747172a8bb9905183dd4d6d08cd34a8a92ffcc51c0"
++    private static let hash = GuardComboContactArrayShader.sha256
++
++    // All fields must be supplied by this preparation pass. In particular, a
++    // missing static field alone does not imply that W30 was selected.
++    enum Origin { case streamedW30, revalidateOwned, other }
++    struct Context {
++        var enabled: Bool
++        var page: TablePreferencePage?
++        var recipe: TableRenderRecipe?
++        var supportsFloatFiltering: Bool?
++        var origin: Origin
++        var state: DailyClothSupportExperiment.State
++        var generatedSlots: Int
++        var boundSlots: Int?
++        var uniformBytes: Int?
++        var hasStaticField: Bool
++        var hasLTC: Bool
++        var prototype: Bool
++        var hasOtherProgram: Bool
++        var twoReferencePanels: Bool
++        var geometrySHA: String?
++        var fragmentSHA: String?
++
++        var eligible: Bool {
++            enabled && recipe == .liveReference && page == .dailyClearance &&
++            supportsFloatFiltering == false &&
++            StreamingClothIrradiance.isEnabled(for: page, supportsFloatFiltering: supportsFloatFiltering) &&
++            origin != .other && StreamingClothIrradiance.outputSHA256 == original &&
++            state.request == .guardCombo && state.requested && state.effective &&
++            state.fallbackReason == nil && state.profile == "R" && state.sampling == "reference" &&
++            state.variant == "legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113" &&
++            state.capacity == 16 && generatedSlots == 16 && boundSlots == 16 && uniformBytes == 256 &&
++            !hasStaticField && !hasLTC && !prototype && !hasOtherProgram && twoReferencePanels &&
++            geometrySHA == "ce4f149a18fe91d8bb3c56319cedf79428fbf0d0016501d9ca71392c9b7f229b" &&
++            fragmentSHA == "8449d0ddec2486902b2df5cb8be079ff03832aeec8235754b4ba834cfe0c9b4e"
++        }
++    }
++
++    /// Preserve unknown input verbatim. Revoke only a verified, owned B.
++    static func resolve(_ source: String?, context: Context?) -> String? {
++        guard let source else { return nil }
++        let digest = hash(source)
++        if digest == candidate {
++            if context?.eligible == true { return source }
++            return rewrite(source, installing: false) ?? source
++        }
++        guard digest == original, context?.origin == .streamedW30, context?.eligible == true else { return source }
++        return rewrite(source, installing: true) ?? source
++    }
++
++    // Wrap the original sampled loop as the fallback. Only these three edits
++    // belong to R21. Their inverse reconstructs the original without caching it.
++    private static func rewrite(_ source: String, installing: Bool) -> String? {
++        let body = "#pragma body"
++        let loop = "for(int panel=0;panel<2;++panel) {\n // 64 samples"
++        let nap = "// v64ClothNap"
++        let edits = [(body, functions + "\n\n" + body),
++                     (loop, branch + "\n" + loop),
++                     (nap, "}\n" + nap)]
++        var result = source
++        for (plain, wrapped) in edits {
++            let (from, to) = installing ? (plain, wrapped) : (wrapped, plain)
++            guard let match = result.range(of: from, options: .literal),
++                  result.range(of: from, options: .literal, range: match.upperBound..<result.endIndex) == nil
++            else { return nil }
++            result.replaceSubrange(match, with: to)
++        }
++        return hash(result) == (installing ? candidate : original) ? result : nil
++    }
++
++    private static let branch = """
++    float vn21=dot(n,v);
++    bool clear21=!diagnosticGlobalQuality && abs(p.x)<=2.54f && abs(p.z)<=1.27f &&
++        p.y>=0.f && p.y<=.9f && v.y>=0.f && vn21>=0.f && a2>=.0625f && a2<=1.f &&
++        n.y*(3.f-p.y)-n.x*p.x-n.z*p.z-2.54f*abs(n.x)-1.27f*abs(n.z)>.05f;
++    if(clear21){E=front21(p,n);S=lit21(p,n,v,nv,a2,shadowPossible);}
++    else {
++    """
++
++    private static let functions = """
++    // W30 only. All four outer corners in front, both panels clear.
++    // Neither a material LUT nor a history buffer. Every operation uses this fragment.
++    inline float3 front21(float3 p,float3 n) {
++        float H=3.f-p.y;
++        float4 b=float4(2.54f+p.x,1.27f-p.z,2.54f-p.x,1.27f+p.z);
++        float4 m=float4(-p.z,-p.x,p.z,p.x);
++        float4 L=float4(1.27f,2.54f,1.27f,2.54f);
++        float4 r2=H*H+b*b, r=sqrt(r2);
++        float4 arc=atan2((2.f*L)*r,r2+(m-L)*(m+L));
++        float4 proj=H*float4(n.x,-n.z,-n.x,n.z)+n.y*b;
++        float total=.5f*abs(dot(proj/r,arc));
++        return float3(1.f,.985f,.96f)*(12.96944123374527f/3.14159265f)*total;
++    }
++
++    // X varies by column; each four-row packet shares its X/Y contractions.
++    // Build the three scalar products directly. Preserve panel, X, Z order.
++    inline float3 lit21(float3 p,float3 n,float3 v,float nv,float a2,bool near21) {
++        float H=3.f-p.y;
++        float vv=dot(v,v), vn=dot(n,v);
++        float viewD=nv+sqrt(a2+(1.f-a2)*nv*nv);
++        float sum=0.f;
++        int nx=near21?8:2, nz=near21?4:2;
++        float area=v62EmitterArea(0)/float(nx*nz);
++        for(int panel=0;panel<2;++panel) {
++            for(int ix=0;ix<nx;++ix) {
++                float x=v62EmitterU(panel).x*(2.f*(float(ix)+.5f)/float(nx)-1.f)-p.x;
++                float xxH=x*x+H*H, nxH=n.x*x+n.y*H, vxH=v.x*x+v.y*H;
++                for(int iz=0;iz<nz;++iz) {
++                    float z=(v62EmitterCenter(panel).z+v62EmitterV(panel).z*(2.f*(float(iz)+.5f)/float(nz)-1.f))-p.z;
++                    float rr=xxH+z*z;
++                    float inv=rsqrt(rr);
++                    float nl=(nxH+n.z*z)*inv;
++                    float vl=(vxH+v.z*z)*inv;
++                    float ih=rsqrt(1.f+vv+2.f*vl);
++                    float nh=max(0.f,(nl+vn)*ih),vh=max(0.f,(vl+vv)*ih);
++                    float denom=1.f+(a2-1.f)*nh*nh;
++                    float lightD=nl+sqrt(a2+(1.f-a2)*nl*nl);
++                    float u=1.f-vh, u2=u*u;
++                    float F=.012f+.988f*u2*u2*u;
++                    sum+=nl*inv*F/(rr*denom*denom*lightD);
++                }
++            }
++        }
++        float factor=(12.96944123374527f/3.14159265f)*area*H*a2/(3.14159265f*viewD);
++        return float3(1.f,.985f,.96f)*(factor*sum);
++    }
++    """
++}
++
++import SceneKit
++import Metal
++
++/// Called only from the two preparation sites in MobileReferenceLighting.
++/// A second visit to an already lit table cannot promote a new source.
++extension R21Cloth {
++    static func prepare(_ m: SCNMaterial, in scene: AngleTrainingScene, enabled: Bool,
++                        origin: Origin, filtering: Bool?, slots: Int,
++                        support: DailyClothSupportExperiment.State, prototype: Bool, ltc: Bool) {
++        guard m.name == "TaiNi", var final = m.shaderModifiers, let current = final[.surface] else { return }
++        if origin == .other || !enabled {
++            if let previous = resolve(current, context: nil), previous != current {
++                final[.surface] = previous
++                m.shaderModifiers = final
++            }
++            return
++        }
++        let panels = scene.recipeLightNodes
++        let context = Context(
++            enabled: enabled, page: scene.tablePreferencePage,
++            recipe: scene.declaredRenderRecipe, supportsFloatFiltering: filtering,
++            origin: origin, state: support,
++            generatedSlots: slots, boundSlots: scene.contactOcclusion?.capacity,
++            uniformBytes: (m.value(forKey: "contactUniforms") as? Data)?.count,
++            hasStaticField: scene.staticClothIrradiance != nil,
++            hasLTC: ltc, prototype: prototype,
++            hasOtherProgram: m.program != nil || final[.lightingModel] != nil,
++            twoReferencePanels: panels.count == 2 && panels.allSatisfy {
++                $0.parent === scene.rootNode && $0.name == "S267AreaPanel" &&
++                !$0.isHidden && $0.light?.type == .area && $0.light?.castsShadow == false
++            },
++            geometrySHA: final[.geometry].map(GuardComboContactArrayShader.sha256),
++            fragmentSHA: final[.fragment].map(GuardComboContactArrayShader.sha256))
++        if let next = resolve(current, context: context), next != current {
++            final[.surface] = next
++            m.shaderModifiers = final
++        }
++    }
++
++    static func recheck(_ m: SCNMaterial, in scene: AngleTrainingScene, enabled: Bool) {
++        guard let current = m.shaderModifiers?[.surface],
++              GuardComboContactArrayShader.sha256(current) == candidate else { return }
++        #if DEBUG
++        let prototype = scene.usesClothLightingPrototype
++        #else
++        let prototype = false
++        #endif
++        // Only the exact, already installed W69 B can take this path.
++        let state = scene.safeClothSupportState
++        prepare(m, in: scene, enabled: enabled && scene.clothSupportRequest == state.request &&
++                ClothShadowProgram.requested(), origin: .revalidateOwned,
++                filtering: MTLCreateSystemDefaultDevice()?.supports32BitFloatFiltering,
++                slots: state.capacity, support: state, prototype: prototype, ltc: scene.clothSpecularLTC != nil)
++    }
++}
+--- a/CuePhys/Core/Scene/PocketLeatherMarker.swift
++++ b/CuePhys/Core/Scene/PocketLeatherMarker.swift
+@@ -4,6 +4,7 @@
+ /// Prepare before attachment to SCNView: iOS 17 must not mutate live materials.
+ final class PocketLeatherMarker: SCNNode {
+     enum Style: Int, CaseIterable { case original, target, firstRole, secondRole, bothRoles, continuationTarget, practiceCurrent, practiceBoth }
++    weak var idleDisplaySignal: TableIdleSignal?
+     let pocketIndex: Int
+     private(set) var style: Style = .original
+     private var originalMaterials: [SCNMaterial] = []
+@@ -82,12 +83,14 @@
+         style = newStyle
+         TableBranding.refreshPocketInk(for: self, tableStyle: tableStyle)
+         SCNTransaction.commit()
++        idleDisplaySignal?.send()
+         if newStyle == .target, confirmsSelection { confirmSelection() }
+     }
+ 
+     /// An accepted click is an event, independent of the persistent target style.
+     /// It can acknowledge an unavailable pocket while the actual mode is free.
+     func confirmSelection(delay: TimeInterval = 0) {
++        defer { idleDisplaySignal?.send() }
+         cancelSelectionFeedback()
+         if delay <= 0 {
+             // Automatic selection is visible immediately, before the next render/solve.
+@@ -108,6 +111,7 @@
+     }
+ 
+     func cancelSelectionFeedback() {
++        if idleDisplaySignal != nil, !selectionPulse.isHidden { idleDisplaySignal?.send() }
+         selectionPulse.removeAction(forKey: Self.pulseActionKey)
+         selectionPulse.opacity = 0
+         selectionPulse.isHidden = true
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -23,9 +23,18 @@
+     // must still reach the page. All ordinary model subscriptions remain intact.
+     private var dailyAimUpdatePending = false
+ 
+-    func consumeDailyAimUpdate() -> Bool {
+-        guard dailyAimUpdatePending else { return false }
++    // Extra result publications are local only while the direct viewport owns
++    // this live drag. Native views and renderer fallback keep W47 forwarding.
++    private var directResultPending = false
++
++    func consumeDailyAimUpdate(coreTemplate: Bool = false) -> Bool {
++        let ordinary = dailyAimUpdatePending
++        let directResult = directResultPending
+         dailyAimUpdatePending = false
++        directResultPending = false
++        guard ordinary || (directResult && coreTemplate && scene.closeupViewport?.activeDirectTable != nil) else {
++            return false
++        }
+         guard isAimTableDragging, !isAimWheelDragging, !isPowerDragging,
+               aimMode == .free, cameraMode == .perspective3D,
+               !isPlaying, !isBreakMode, !isSequenceMode, !temporaryTopDownActive,
+@@ -491,6 +500,7 @@
+     func requestPlayerView(_ view: CameraRig.PlayerView, focusTarget: Bool = false,
+                            aimOverride: SCNVector3? = nil, animated: Bool = true, resetThirdPerson: Bool = false,
+                            turnPace: P01CameraMotion.TurnPace? = nil) -> Bool {
++        Native66.shared.mark(view == .thirdPerson ? "toThird":"toFirst")
+         if canObserveRollingShot, let rig = scene.cameraRig {
+             let accepted = rig.selectP01RollingView(view == .firstPerson ? .firstPerson : .thirdPerson,
+                 animated: animated && !UIAccessibility.isReduceMotionEnabled, resetThirdPerson: resetThirdPerson)
+@@ -898,25 +908,57 @@
+     var shotControlsBusy: Bool { isAdjustingShot || isComputing }
+     var showsShotComputationStatus: Bool { isComputing && !isAdjustingShot }
+ 
++    // During a table drag controls stay busy and computation status stays
++    // hidden. The four result fields below only feed the legacy result view.
+     @Published private(set) var isComputing = false {
+-        willSet { dailyAimUpdatePending = isComputing == newValue }
+-        didSet { dailyAimUpdatePending = false }
++        willSet {
++            dailyAimUpdatePending = isComputing == newValue
++            directResultPending = isAimTableDragging && !dailyAimUpdatePending
++        }
++        didSet {
++            dailyAimUpdatePending = false
++            directResultPending = false
++        }
+     }
+     @Published private(set) var isFeasible = false {
+-        willSet { dailyAimUpdatePending = isFeasible == newValue }
+-        didSet { dailyAimUpdatePending = false }
+-    }
+-    @Published private(set) var objectPocketed = false
+-    @Published private(set) var cuePocketed = false
+-    @Published private(set) var cutAngleDeg: Double?
+-    @Published private(set) var statusText: String = "从下方球库摆球，点选目标球与袋口"
++        willSet {
++            dailyAimUpdatePending = isFeasible == newValue
++            directResultPending = isAimTableDragging && !dailyAimUpdatePending
++        }
++        didSet {
++            dailyAimUpdatePending = false
++            directResultPending = false
++        }
++    }
++    @Published private(set) var objectPocketed = false {
++        willSet { directResultPending = isAimTableDragging }
++        didSet { directResultPending = false }
++    }
++    @Published private(set) var cuePocketed = false {
++        willSet { directResultPending = isAimTableDragging }
++        didSet { directResultPending = false }
++    }
++    @Published private(set) var cutAngleDeg: Double? {
++        willSet { directResultPending = isAimTableDragging }
++        didSet { directResultPending = false }
++    }
++    @Published private(set) var statusText: String = "从下方球库摆球，点选目标球与袋口" {
++        willSet { directResultPending = isAimTableDragging }
++        didSet { directResultPending = false }
++    }
+     /// 录制开关（#11）：开启后每次击球自动记为序列一杆。
+     @Published private(set) var isRecording = false
+     /// 是否存在可「重打」回退的上一杆。
+     @Published private(set) var canReplay = false
+     /// 直击几何失败后的翻袋备选目录（复用 `BankKickSolvePipeline.solveBank`）。
+-    @Published private(set) var bankAlternatives: [BankEngineSolution] = []
+-    @Published private(set) var bankAlternativeIndex: Int = 0
++    @Published private(set) var bankAlternatives: [BankEngineSolution] = [] {
++        willSet { directResultPending = isAimTableDragging && bankAlternatives.isEmpty && newValue.isEmpty }
++        didSet { directResultPending = false }
++    }
++    @Published private(set) var bankAlternativeIndex: Int = 0 {
++        willSet { directResultPending = isAimTableDragging && bankAlternativeIndex == newValue }
++        didSet { directResultPending = false }
++    }
+     /// 翻袋备选 ≥2 时可「下一解」循环。
+     var canCycleBankAlternatives: Bool {
+         !isPlaying && !isComputing && bankAlternatives.count >= 2
+@@ -2097,10 +2139,18 @@
+             }
+             return
+         }
++        let direct = scene.closeupViewport?.activeDirectTable
++        direct?.prepareFirstAimFrame(scene)
++        let finish = rig.playerView == .firstPerson && isAimTableDragging && aimMode == .free
++            ? direct?.beginLiveCameraUpdate() : nil
+         nudgeFreeAim(byDegrees: delta, tableAimCamera: rig)
++        finish?()
++        direct?.requestFirstAimFrame(scene)
+     }
+ 
+     private func nudgeFreeAim(byDegrees delta: Float, tableAimCamera: CameraRig?) {
++        let start74=Intervals74.shared.tick()
++        defer { Intervals74.shared.end("nudge",start74) }
+         guard !isPlaying, delta.isFinite, delta != 0 else { return }
+         p01TargetCameraSelection = nil
+         if scene.cameraRig?.usesSimpleCueCamera == true || scene.cameraRig?.usesP01Camera == true { cancelPendingSelectionCamera() }
+@@ -2159,6 +2209,8 @@
+     private var freeAimGeometryInput: FreeAimGeometryInput?
+ 
+     private func refreshFreeAimOverlay(showsIdealDirection: Bool = true) {
++        let start74=Intervals74.shared.tick()
++        defer { Intervals74.shared.end("overlay",start74) }
+         let r = AngleSceneCalculator.ballRadius
+         guard aimMode == .free, !isPlaying, !isBreakMode, !isSequenceMode,
+               let cue = scene.allBallNodes[PositionPlayBall.cueKey], !cue.isHidden,
+@@ -2590,6 +2642,8 @@
+     /// Keep one complete preview on screen while coalescing input into one pending intent.
+     /// Unlike discrete selection/board edits, new power/aim samples do not cancel in-flight work.
+     private func requestLiveTrajectoryPreview(preservingObservation: Bool) {
++        let start74=Intervals74.shared.tick()
++        defer { Intervals74.shared.end("previewRequest",start74) }
+         let context = cameraDecisionInput
+         if livePreviewActive, livePreviewContext != context {
+             endLiveTrajectoryPreview()
+@@ -2607,6 +2661,7 @@
+         predictGeneration += 1
+         isComputing = true
+         // Never let a preview (possibly one sample behind) become a playable shot.
++        Native66.shared.event71(self,"request",predictGeneration,fields:["flight":predictInFlight,"scheduled":livePreviewWork != nil])
+         isFeasible = false
+         if aimMode == .free { drawFreeAimPreviewLine(preservingObservation: preservingObservation) }
+         refreshFreeAimOverlay()
+@@ -2767,6 +2822,8 @@
+ 
+     /// Update the current shaft direction independently of asynchronous physical routes.
+     private func refreshFreeAimDirectionLine() {
++        let start74=Intervals74.shared.tick()
++        defer { Intervals74.shared.end("line",start74) }
+         guard aimMode == .free, showsShotAssists,
+               !usesContinuousTrajectoryPreview || scene.effectiveTrajectoryDetail == .minimal || displayedPreviewShot == nil,
+               let cue = scene.cueBallNode, !cue.isHidden, let dir = freeAimDir else {
+@@ -2781,6 +2838,8 @@
+ 
+     /// Current input drives the cue; a completed physical route owns the other detail modes.
+     private func drawFreeAimPreviewLine(preservingObservation: Bool = true) {
++        let start74=Intervals74.shared.tick()
++        defer { Intervals74.shared.end("lineAndCue",start74) }
+         guard aimMode == .free,
+               let cue = scene.allBallNodes[PositionPlayBall.cueKey], !cue.isHidden,
+               let dir = freeAimDir else {
+@@ -2789,6 +2848,8 @@
+         }
+         refreshFreeAimDirectionLine()
+         // C4 / D-v19-3：预览线同现杆，实时跟随 `freeAimDir`。
++        let cueStart74=Intervals74.shared.tick()
++        defer { Intervals74.shared.end("cue",cueStart74) }
+         lastAimDirection = dir
+         if correctCueSpinIfNeeded(aim: dir) { return }
+         presentTargetCue(strike: CueStroke.strikePosition(cue: cue.position, aim: dir, spinX: spinX, spinY: spinY),
+@@ -2814,6 +2875,7 @@
+         predictInFlight = true
+         isComputing = true   // 交互 idle 触发路径：求解真正开始时才亮出计算态（拖动预览期为 false）
+         let queuedAt = CACurrentMediaTime()
++        Native66.shared.event71(self,"queue",gen,fields:["queued":queuedAt])
+         #if DEBUG
+         let previewDelay = previewSolveDelayForTesting
+         #endif
+@@ -2851,6 +2913,7 @@
+                 }
+                 // Preview and current may both consume this completion. Keep one lazy memo.
+                 let completed = resolvedPred.map { SolvedShot(before: before, shot: shot, prediction: $0) }
++                Native66.shared.event71(self,"return",gen,fields:["start":solveStart,"end":solveEnd,"delivery":delivery,"cancel":cancellation.isCancelled,"currentGeneration":self.predictGeneration],result:completed)
+                 if let previewEpoch, self.livePreviewActive,
+                    self.livePreviewEpoch == previewEpoch, !cancellation.isCancelled,
+                    !self.isPlaying, self.matchesCurrentBoard(before),
+@@ -2858,6 +2921,7 @@
+                     // The branch above already checked the same immutable before snapshot.
+                     guard self.matchesPreviewSelection(preview.shot) else { return }
+                     self.livePreviewShot = preview
++                    Native66.shared.event71(self,"preview",gen)
+                     #if DEBUG
+                     self.entryTiming["livePreviewDeliveries", default: 0] += 1
+                     if self.isPowerDragging || self.isAimWheelDragging {
+@@ -2866,6 +2930,8 @@
+                     #endif
+                     if self.predictGeneration != gen {
+                         self.drawTrajectory(preview)
++                        Native66.shared.event71(self,"routeEnd",gen)
++                        Native66.shared.event71(self,"route",gen)
+                         self.refreshFreeAimOverlay(showsIdealDirection: false)
+                         self.updatePreviewOpacity()
+                         if self.temporaryTopDownActive { self.topDownContentRevision &+= 1 }
+@@ -2889,6 +2955,8 @@
+                 self.bankAlternatives = []
+                 self.bankAlternativeIndex = 0
+                 self.applySolvedShot(completed, bankCatalog: [], bankIndex: 0)
++                Native66.shared.event71(self,"applyEnd",gen)
++                Native66.shared.event71(self,"apply",gen)
+                 #if DEBUG
+                 self.entryTiming["applyMs"] = (CACurrentMediaTime() - delivery) * 1000
+                 #endif
+@@ -3096,6 +3164,8 @@
+     // MARK: - Trajectory drawing
+ 
+     private func drawTrajectory(_ solved: SolvedShot) {
++        let start74=Intervals74.shared.tick()
++        defer { Intervals74.shared.end("trajectory",start74) }
+         let p = solved.prediction
+         // Replace the completed snapshot as one scene transaction. Minimal free aim
+         // keeps its retained input node instead of alternating with an older solve.
+@@ -3262,6 +3332,7 @@
+         boardMemory.save()
+         onShotWillStart?()
+         let generation = UUID()
++        Native66.shared.mark("strike")
+         strokeGeneration = generation
+         lastShotBeforeRails = scene.railInventory.snapshot()
+         lastShot = (solved.before, solved.shot)
+@@ -3294,6 +3365,7 @@
+ 
+     /// 触球瞬间：收杆、清线，按真实轨迹回放全部球体。
+     private func launchBalls(solved: SolvedShot, recorder: TrajectoryRecorder) {
++        Native66.shared.mark("contact")
+         let generation = strokeGeneration
+         shotCameraRequestRevision = scene.cameraRig?.twoViewRequestRevision
+         let cameraRevision = shotCameraRequestRevision
+@@ -3381,6 +3453,7 @@
+     /// 击球动画结束（ADR-P11-04）：桌面**前进为新真相**——进袋球离场回库、母球停在走位终点；
+     /// 录制中则自动把这一杆记入序列；随后自动选中下一杆（距母球最近目标球 + 最近可进袋袋口）。
+     private func finishStrike() {
++        Native66.shared.mark("stop")
+         let settlement = scene.cameraRig?.takeOrdinaryShotCameraSettlement()
+         defer { scene.cameraRig?.completeOrdinaryShotCameraSettlement(settlement) }
+         scene.railInventory.finishPlayback()
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -17,7 +17,7 @@
+         objectWillChange = ObservableObjectPublisher()
+         observation = model.objectWillChange.sink { [weak self] _ in
+             guard let self else { return }
+-            if self.model.consumeDailyAimUpdate() { return }
++            if self.model.consumeDailyAimUpdate(coreTemplate: FreePlayView.coreTemplateEnabled) { return }
+             self.objectWillChange.send()
+         }
+     }
+@@ -275,7 +275,8 @@
+     private var editablePalette: Bool { isShotSimulation || isEditor }
+     private var isTryoutPage: Bool { editor?.isTryout == true }
+     private var sequenceReadOnly: Bool { isEditor && vm.isSequenceMode }
+-    private var usesCoreTemplate: Bool { true }
++    fileprivate static var coreTemplateEnabled: Bool { true }
++    private var usesCoreTemplate: Bool { Self.coreTemplateEnabled }
+     private var isDailyResult: Bool {
+         isDailyClearance && (dailyController.isCompleted || dailyController.phase == .failed)
+     }
+@@ -713,6 +714,10 @@
+                     vm.scene.setCameraMode(entryMode, animated: false)
+                 }
+             }
++            if isDailyClearance && Surface69.arm=="B" && !Native66.shared.started && ProcessInfo.processInfo.arguments.contains("-native66") {
++                Native66.shared.started=true
++                Task { @MainActor in await Native66.shared.run(vm,dailyController) {toggleDailyCamera()} }
++            }
+             applyPagePreferences()
+             if isShotSimulation || editor?.savesBoardMemory == true { vm.resumeAuthoringActivity(); vm.breakRunner?.resumeActivity() }
+             daily3DDiagnostics?.setPage(visible: true, foreground: scenePhase == .active, perspective: is3D)
+@@ -965,6 +970,7 @@
+         AngleSceneView(
+             scene: vm.scene,
+             cameraMode: $pageUpdates[dynamicMember: \.model.cameraMode],
++            isDailyViewport: isDailyClearance,
+             pocketDisplayOrientation: pocketOrientation,
+             interactionMode: is3D ? .cameraControl : .tapsOnly,
+             autoFitsRotatedTable: !is3D && !isDaily2D,
+@@ -2696,7 +2702,9 @@
+             return isTemporaryTopDown || dailyDecisionActive || runner.isBusy
+         }
+         if isTryoutPage, vm.canReplay { return vm.isPlaying || isTemporaryTopDown }
+-        return vm.isBreakMode ? dailyControlsDisabled : !strikeEnabled
++        let disabled71=vm.isBreakMode ? dailyControlsDisabled : !strikeEnabled
++        if isDailyClearance { Native66.shared.button71=disabled71 }
++        return disabled71
+     }
+ 
+     func dailyRightControls(rulerHeight: CGFloat, space: DailyLayoutMetrics.Space, pageWidth: CGFloat, trailingSafeArea: CGFloat) -> some View {

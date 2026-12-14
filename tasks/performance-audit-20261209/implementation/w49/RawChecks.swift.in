@@ -1,0 +1,46 @@
+@MainActor final class Notices {
+    var calls=[Bool]()
+}
+@main struct RawChecks {
+    static func flush() async {
+        await withCheckedContinuation { c in DispatchQueue.main.async { c.resume() } }
+    }
+    @MainActor static func main() async {
+        let owner=Notices()
+        let signal=IdleSignal48 { _,topology in owner.calls.append(topology) }
+        let group=SCNNode(), ball=SCNNode()
+        var batch:IdleObservation49?=IdleObservation49(nodes:[group],signal:signal)
+        precondition(batch?.count==5)
+        group.addChildNode(ball)
+        await flush()
+        batch=IdleObservation49(nodes:[group,ball],signal:signal)
+        precondition(batch?.count==10)
+        ball.simdOrientation=simd_quatf(angle:0.23,axis:SIMD3<Float>(1,0,0))
+        await flush()
+        ball.isHidden=true
+        await flush()
+        ball.opacity=0.8
+        await flush()
+        ball.geometry=SCNSphere(radius:0.1)
+        await flush()
+        ball.removeFromParentNode()
+        await flush()
+        precondition(owner.calls==[true,false,false,false,false,true])
+        signal.setActive(true)
+        group.isHidden=true
+        signal.setActive(false)
+        await flush()
+        precondition(owner.calls.count==7 && owner.calls.last==false)
+        weak var old=batch
+        signal.setActive(true)
+        signal.willSubmitActiveFrame()
+        batch=nil
+        precondition(old==nil)
+        signal.setActive(false)
+        group.isHidden=false
+        ball.opacity=0.5
+        await flush()
+        precondition(owner.calls.count==7)
+        print("PASS all five keys, replacement, short activation without submission, deregistration and release")
+    }
+}

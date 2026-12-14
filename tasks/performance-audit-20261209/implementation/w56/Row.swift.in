@@ -1,0 +1,19 @@
+// Disposable single-row experiment. No offscreen copy of the buttons or table.
+private struct Row56<C:View>: UIViewControllerRepresentable {
+    let row:C
+    let cached:Bool
+    func makeUIViewController(context:Context) -> UIHostingController<C> {
+        let host=UIHostingController(rootView:row)
+        host.safeAreaRegions=[]
+        host.view.backgroundColor = .clear
+        host.view.isOpaque=false
+        return host
+    }
+    func updateUIViewController(_ host:UIHostingController<C>,context:Context) {
+        host.rootView=row
+        host.view.layer.rasterizationScale=context.environment.displayScale
+        host.view.layer.shouldRasterize=cached
+        Palette56.shared.host=host.view
+        Palette56.shared.counts[cached ? 1:0]+=1
+    }
+}

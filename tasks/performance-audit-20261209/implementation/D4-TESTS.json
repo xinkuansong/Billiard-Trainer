@@ -1,0 +1,119 @@
+{
+  "batch": "D4",
+  "status": "implemented_pending_build_and_tests",
+  "worktree": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d05",
+  "baseline": "c9a35029451b7648a63532272dfed29173fceeea",
+  "scheme": "CuePhys",
+  "new_logic_selectors": [
+    "CuePhysTests/BundleContentReuseTests/testOfficialArrangementReusesActualDecodesAndPreservesEveryFrozenField",
+    "CuePhysTests/BundleContentReuseTests/testTemplateAndLibraryKeepDifferentDoseOrderAndExplicitAccess",
+    "CuePhysTests/BundleContentReuseTests/testEntitlementsAreRecheckedAndDenialDoesNotCreateSchedule",
+    "CuePhysTests/BundleContentReuseTests/testFailedRealDecodeIsNotMemoizedAndMissingContentNeverBecomesFree",
+    "CuePhysTests/BundleContentReuseTests/testHistoryMemoIncludesFullSourceIdentityAndContentVersion",
+    "CuePhysTests/BundleContentReuseTests/testHistoryFailureRetriesAndTemplatesAlwaysReadCurrentOwner"
+  ],
+  "existing_logic_selectors": [
+    "CuePhysTests/DrillContentServiceTests/test_loadDrillFromBundle_validId",
+    "CuePhysTests/DrillContentServiceTests/test_loadDrillFromBundle_invalidId_returnsNil",
+    "CuePhysTests/DrillContentServiceTests/test_drillContent_hasRequiredFields",
+    "CuePhysTests/V54PlanContentModelTests/testBundledStagePlanKeepsStableStagesAndLessons",
+    "CuePhysTests/V54PlanContentModelTests/testLegacyWeekPayloadStillDecodesIntoStableStagesAndLessons",
+    "CuePhysTests/V54PlanContentModelTests/testPlanRejectsAmbiguousNewAndLegacyStructures",
+    "CuePhysTests/V54ScheduleDomainTests/test_service_freezesRoles_deduplicatesUnfinished_andAllowsRepeatAfterCompletion",
+    "CuePhysTests/V54ScheduleDomainTests/test_crossDayArchivesWithoutAutoCarry_thenCopiesFreshItems",
+    "CuePhysTests/ProContentBoundaryTests/testDeniedLibraryInsertionLeavesNoEmptySchedule",
+    "CuePhysTests/ProContentBoundaryTests/testMixedTemplateDenialDoesNotPartiallyWrite",
+    "CuePhysTests/ProContentBoundaryTests/testExpiryKeepsStartedCourseButRejectsNextAndRelaunch",
+    "CuePhysTests/ProContentBoundaryTests/testAccountSwitchInvalidatesRunningSession",
+    "CuePhysTests/V54PresentationStateTests/test_sourceBreadcrumb_usesFrozenCopyAndDeletionOnlyChangesNavigation",
+    "CuePhysTests/V54PresentationStateTests/test_sourceBreadcrumb_supportsTemplateAndLibrary"
+  ],
+  "ui_selectors": [
+    "CuePhysUITests/V54ScheduleUITests/testHistoryKeepsFrozenSourceWhenLiveSourceDisappears",
+    "CuePhysUITests/V54ScheduleUITests/testV79HistorySourceOpensActualLibraryPlayback"
+  ],
+  "expected_logic_count": 20,
+  "expected_ui_count": 2,
+  "executed_count": 0,
+  "source_files": [
+    {
+      "path": "CuePhys/Data/Services/DrillContentService.swift",
+      "sha256": "b960dc224df57afa943ad390921a26caa4b4369bc4d2bc98d5e8bf4de3d3ffd4"
+    },
+    {
+      "path": "CuePhys/Data/Services/PlanContentService.swift",
+      "sha256": "7d9797e5a3da49a0bbc2d943fa9f78d4c35ef55f0a7743effedc3da13de3974c"
+    },
+    {
+      "path": "CuePhys/Data/Services/DrillTrainingPlanService.swift",
+      "sha256": "f86a246c56495327b4d4b53acbcd8c88fa2e715cfb682ce23a4ac571bcabb330"
+    },
+    {
+      "path": "CuePhys/Data/Services/TodayTrainingScheduleService.swift",
+      "sha256": "ed3a33fcf295811e4b845bda9455c045e40a3ac580e948af56c4d24bfbf4d084"
+    },
+    {
+      "path": "CuePhys/Features/History/Views/TrainingDetailView.swift",
+      "sha256": "314de6889d5f7720fb9750f78fcfb97a5910a85be0a1ef5719fdbab141e0d65c"
+    },
+    {
+      "path": "CuePhysTests/V54ScheduleDomainTests.swift",
+      "sha256": "f9811a21653cfe8e7e2be0761de757183c4692be1e3cee2f4f736b07c0b97ac8"
+    }
+  ],
+  "probe": {
+    "namespace": "per-test UUID; no shared reset",
+    "location": "actual Data(contentsOf:) and JSONDecoder.decode in DrillContentService/PlanContentService",
+    "unit": "calls; recordSample(ms:0) uses only callCount",
+    "disabled": "Release or CUE_SCRATCH_QUIET",
+    "comparison": "same service with successful memo bypassed versus enabled; not old-binary evidence"
+  },
+  "expected_count_cases": [
+    {
+      "entry": "addOfficialLessons",
+      "R": 60,
+      "U": 12,
+      "uncached_read_decode": 120,
+      "memoized_read_decode": 12
+    },
+    {
+      "entry": "same service next operation, unfinished item",
+      "uncached": 60,
+      "memoized": 12
+    },
+    {
+      "entry": "addTemplate two references/doses to same ID",
+      "uncached": 4,
+      "memoized": 1
+    },
+    {
+      "entry": "addLibraryDrill",
+      "uncached": 2,
+      "memoized": 1
+    },
+    {
+      "entry": "history 11 same-source resolutions",
+      "uncached": 11,
+      "memoized": 1
+    }
+  ],
+  "side_effects": [
+    "isolated in-memory SwiftData",
+    "test-owned temporary .bundle directory removed with defer",
+    "UserDefaults guest identity may initialize in test host",
+    "notifications and App startup services need B00 isolated host contract",
+    "UI screenshots xcresult; V54_SHOT_DIR only under this run output"
+  ],
+  "exclusions": [
+    "real account/API/database",
+    "CustomFormationSyncIntegrationTests",
+    "formationOptions/DrillTryoutBoardStore read counts",
+    "history categoryMapping fallback catalog loads"
+  ],
+  "remaining": [
+    "centralized build and actual xcresult execution",
+    "existing/native UI regressions",
+    "G4 raw decoder resource-identity overhead and memo memory",
+    "G5 device frame pacing and thermal"
+  ]
+}

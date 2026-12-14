@@ -1,0 +1,621 @@
+{
+ "pid": 1201,
+ "audit": {
+  "events": {
+   "will": 365,
+   "did": 365,
+   "get": 365,
+   "shown": 365
+  },
+  "positive": 363,
+  "zero": 2,
+  "missing": 0,
+  "duplicate": 0,
+  "unmatched": [],
+  "joined": 363,
+  "threadMismatch": 0,
+  "poseUnstable": 2,
+  "sizes": [
+   [
+    1640,
+    2360
+   ]
+  ],
+  "zeroAtGetMs": [
+   23.01667,
+   39.60213
+  ]
+ },
+ "windows": {
+  "shot": {
+   "seconds": 6.782414208333648,
+   "shown": 327,
+   "fps": 48.2129209387139,
+   "ms": {
+    "n": 326,
+    "p50": 16.66538,
+    "p95": 33.33258,
+    "max": 33.336
+   },
+   "over20": 72,
+   "over25": 72,
+   "within20Pct": 77.914,
+   "slowRunLengths": {
+    "1": 72
+   },
+   "maxSlowRun": 1,
+   "firstMs": 138.87467,
+   "lastMs": 6771.69621,
+   "joined": 327,
+   "posePairs": 326,
+   "ball": 283,
+   "root": 0,
+   "children": 41,
+   "camera": 0,
+   "hidden": 197,
+   "byBall": {
+    "_1": 0,
+    "_10": 221,
+    "_11": 0,
+    "_12": 56,
+    "_13": 0,
+    "_14": 237,
+    "_15": 0,
+    "_2": 244,
+    "_3": 0,
+    "_4": 0,
+    "_5": 0,
+    "_6": 0,
+    "_7": 0,
+    "_8": 0,
+    "_9": 0,
+    "cueBall": 144
+   },
+   "willToShownMs": {
+    "n": 327,
+    "p50": 70.38375,
+    "p95": 84.08291,
+    "max": 89.01316
+   },
+   "acquireMs": {
+    "n": 327,
+    "p50": 0.12304,
+    "p95": 0.60242,
+    "max": 33.64987
+   },
+   "willToDidMs": {
+    "n": 327,
+    "p50": 1.03659,
+    "p95": 1.3252,
+    "max": 1.59333
+   },
+   "didToShownMs": {
+    "n": 327,
+    "p50": 69.65496,
+    "p95": 82.95916,
+    "max": 87.95175
+   }
+  },
+  "stroke": {
+   "seconds": 1.0291458333376795,
+   "shown": 38,
+   "fps": 36.92382436875842,
+   "ms": {
+    "n": 37,
+    "p50": 16.66542,
+    "p95": 33.33379,
+    "max": 33.33529
+   },
+   "over20": 16,
+   "over25": 16,
+   "within20Pct": 56.757,
+   "slowRunLengths": {
+    "1": 16
+   },
+   "maxSlowRun": 1,
+   "firstMs": 138.87467,
+   "lastMs": 1022.14196,
+   "joined": 38,
+   "posePairs": 37,
+   "ball": 0,
+   "root": 0,
+   "children": 30,
+   "camera": 0,
+   "hidden": 0,
+   "byBall": {
+    "_1": 0,
+    "_10": 0,
+    "_11": 0,
+    "_12": 0,
+    "_13": 0,
+    "_14": 0,
+    "_15": 0,
+    "_2": 0,
+    "_3": 0,
+    "_4": 0,
+    "_5": 0,
+    "_6": 0,
+    "_7": 0,
+    "_8": 0,
+    "_9": 0,
+    "cueBall": 0
+   },
+   "willToShownMs": {
+    "n": 38,
+    "p50": 81.63671,
+    "p95": 88.55291,
+    "max": 89.01316
+   },
+   "acquireMs": {
+    "n": 38,
+    "p50": 0.12247,
+    "p95": 16.23975,
+    "max": 33.64987
+   },
+   "willToDidMs": {
+    "n": 38,
+    "p50": 1.08487,
+    "p95": 1.28863,
+    "max": 1.37812
+   },
+   "didToShownMs": {
+    "n": 38,
+    "p50": 80.75373,
+    "p95": 87.50758,
+    "max": 87.95175
+   }
+  },
+  "roll": {
+   "seconds": 5.753268374995969,
+   "shown": 289,
+   "fps": 50.232316861144604,
+   "ms": {
+    "n": 288,
+    "p50": 16.66538,
+    "p95": 33.3325,
+    "max": 33.336
+   },
+   "over20": 56,
+   "over25": 56,
+   "within20Pct": 80.556,
+   "slowRunLengths": {
+    "1": 56
+   },
+   "maxSlowRun": 1,
+   "firstMs": 9.65904,
+   "lastMs": 5742.55037,
+   "joined": 289,
+   "posePairs": 288,
+   "ball": 283,
+   "root": 0,
+   "children": 10,
+   "camera": 0,
+   "hidden": 197,
+   "byBall": {
+    "_1": 0,
+    "_10": 221,
+    "_11": 0,
+    "_12": 56,
+    "_13": 0,
+    "_14": 237,
+    "_15": 0,
+    "_2": 244,
+    "_3": 0,
+    "_4": 0,
+    "_5": 0,
+    "_6": 0,
+    "_7": 0,
+    "_8": 0,
+    "_9": 0,
+    "cueBall": 144
+   },
+   "willToShownMs": {
+    "n": 289,
+    "p50": 69.6617,
+    "p95": 79.27083,
+    "max": 87.43004
+   },
+   "acquireMs": {
+    "n": 289,
+    "p50": 0.12304,
+    "p95": 0.53196,
+    "max": 1.22146
+   },
+   "willToDidMs": {
+    "n": 289,
+    "p50": 1.02062,
+    "p95": 1.32729,
+    "max": 1.59333
+   },
+   "didToShownMs": {
+    "n": 289,
+    "p50": 68.66308,
+    "p95": 78.45071,
+    "max": 86.56309
+   }
+  },
+  "steadyStroke": {
+   "seconds": 0.8291458333405899,
+   "shown": 35,
+   "fps": 42.21211588193917,
+   "ms": {
+    "n": 34,
+    "p50": 16.66542,
+    "p95": 33.33379,
+    "max": 33.33529
+   },
+   "over20": 15,
+   "over25": 15,
+   "within20Pct": 55.882,
+   "slowRunLengths": {
+    "1": 15
+   },
+   "maxSlowRun": 1,
+   "firstMs": 5.53608,
+   "lastMs": 822.14196,
+   "joined": 35,
+   "posePairs": 34,
+   "ball": 0,
+   "root": 0,
+   "children": 27,
+   "camera": 0,
+   "hidden": 0,
+   "byBall": {
+    "_1": 0,
+    "_10": 0,
+    "_11": 0,
+    "_12": 0,
+    "_13": 0,
+    "_14": 0,
+    "_15": 0,
+    "_2": 0,
+    "_3": 0,
+    "_4": 0,
+    "_5": 0,
+    "_6": 0,
+    "_7": 0,
+    "_8": 0,
+    "_9": 0,
+    "cueBall": 0
+   },
+   "willToShownMs": {
+    "n": 35,
+    "p50": 81.38017,
+    "p95": 88.55291,
+    "max": 89.01316
+   },
+   "acquireMs": {
+    "n": 35,
+    "p50": 0.12137,
+    "p95": 0.95225,
+    "max": 1.08829
+   },
+   "willToDidMs": {
+    "n": 35,
+    "p50": 1.09316,
+    "p95": 1.28863,
+    "max": 1.37812
+   },
+   "didToShownMs": {
+    "n": 35,
+    "p50": 80.25921,
+    "p95": 87.50758,
+    "max": 87.95175
+   }
+  },
+  "steadyRoll": {
+   "seconds": 5.553268374998879,
+   "shown": 281,
+   "fps": 50.600831983031384,
+   "ms": {
+    "n": 280,
+    "p50": 16.66538,
+    "p95": 33.33229,
+    "max": 33.336
+   },
+   "over20": 52,
+   "over25": 52,
+   "within20Pct": 81.429,
+   "slowRunLengths": {
+    "1": 52
+   },
+   "maxSlowRun": 1,
+   "firstMs": 9.64496,
+   "lastMs": 5542.55038,
+   "joined": 281,
+   "posePairs": 280,
+   "ball": 280,
+   "root": 0,
+   "children": 2,
+   "camera": 0,
+   "hidden": 197,
+   "byBall": {
+    "_1": 0,
+    "_10": 221,
+    "_11": 0,
+    "_12": 56,
+    "_13": 0,
+    "_14": 237,
+    "_15": 0,
+    "_2": 244,
+    "_3": 0,
+    "_4": 0,
+    "_5": 0,
+    "_6": 0,
+    "_7": 0,
+    "_8": 0,
+    "_9": 0,
+    "cueBall": 141
+   },
+   "willToShownMs": {
+    "n": 281,
+    "p50": 69.33663,
+    "p95": 78.03192,
+    "max": 87.43004
+   },
+   "acquireMs": {
+    "n": 281,
+    "p50": 0.12367,
+    "p95": 0.53196,
+    "max": 1.22146
+   },
+   "willToDidMs": {
+    "n": 281,
+    "p50": 1.02062,
+    "p95": 1.3252,
+    "max": 1.59333
+   },
+   "didToShownMs": {
+    "n": 281,
+    "p50": 68.31629,
+    "p95": 76.97075,
+    "max": 86.44721
+   }
+  },
+  "tail": {
+   "seconds": 7.0,
+   "shown": 36,
+   "fps": 5.142857142857143,
+   "ms": {
+    "n": 35,
+    "p50": 16.66629,
+    "p95": 33.33333,
+    "max": 33.33367
+   },
+   "over20": 14,
+   "over25": 14,
+   "within20Pct": 60.0,
+   "slowRunLengths": {
+    "1": 9,
+    "5": 1
+   },
+   "maxSlowRun": 5,
+   "firstMs": 5.94742,
+   "lastMs": 822.55512,
+   "joined": 36,
+   "posePairs": 35,
+   "ball": 3,
+   "root": 2,
+   "children": 2,
+   "camera": 22,
+   "hidden": 4,
+   "byBall": {
+    "_1": 0,
+    "_10": 0,
+    "_11": 0,
+    "_12": 0,
+    "_13": 0,
+    "_14": 0,
+    "_15": 0,
+    "_2": 3,
+    "_3": 0,
+    "_4": 0,
+    "_5": 0,
+    "_6": 0,
+    "_7": 0,
+    "_8": 0,
+    "_9": 0,
+    "cueBall": 0
+   },
+   "willToShownMs": {
+    "n": 36,
+    "p50": 76.43685,
+    "p95": 98.98541,
+    "max": 99.25954
+   },
+   "acquireMs": {
+    "n": 36,
+    "p50": 0.12088,
+    "p95": 31.20408,
+    "max": 32.20842
+   },
+   "willToDidMs": {
+    "n": 36,
+    "p50": 0.82505,
+    "p95": 1.39654,
+    "max": 1.90613
+   },
+   "didToShownMs": {
+    "n": 36,
+    "p50": 75.96386,
+    "p95": 97.79812,
+    "max": 98.50609
+   }
+  },
+  "rest": {
+   "seconds": 6.0,
+   "shown": 0,
+   "fps": 0.0,
+   "ms": {
+    "n": 0
+   },
+   "over20": 0,
+   "over25": 0,
+   "within20Pct": null,
+   "slowRunLengths": {},
+   "maxSlowRun": 0,
+   "firstMs": null,
+   "lastMs": null,
+   "joined": 0,
+   "posePairs": 0,
+   "ball": 0,
+   "root": 0,
+   "children": 0,
+   "camera": 0,
+   "hidden": 0,
+   "byBall": {
+    "_1": 0,
+    "_10": 0,
+    "_11": 0,
+    "_12": 0,
+    "_13": 0,
+    "_14": 0,
+    "_15": 0,
+    "_2": 0,
+    "_3": 0,
+    "_4": 0,
+    "_5": 0,
+    "_6": 0,
+    "_7": 0,
+    "_8": 0,
+    "_9": 0,
+    "cueBall": 0
+   },
+   "willToShownMs": {
+    "n": 0
+   },
+   "acquireMs": {
+    "n": 0
+   },
+   "willToDidMs": {
+    "n": 0
+   },
+   "didToShownMs": {
+    "n": 0
+   }
+  }
+ },
+ "edge": {
+  "firstWillMs": 22.49775,
+  "firstDrawableMs": 23.01667,
+  "firstShownMs": 138.87467,
+  "firstChildChangeMs": 138.87467,
+  "firstBallChangeAfterContactMs": 159.64758,
+  "firstFinalBallsAfterContactMs": 5825.87725,
+  "lastAfterStopMs": 822.55512,
+  "lastGetAfterStopMs": 725.22175,
+  "lastGetHasFinalStamp": true,
+  "lastMatchesFinalNodes": true,
+  "lastCameraModelMatches": true,
+  "lastBallMismatch": []
+ },
+ "probeUs": {
+  "get": {
+   "n": 365,
+   "p50": 9.33333,
+   "p95": 35.625,
+   "max": 57.79167
+  },
+  "will": {
+   "n": 365,
+   "p50": 32.79166,
+   "p95": 86.33333,
+   "max": 183.375
+  },
+  "did": {
+   "n": 365,
+   "p50": 9.04167,
+   "p95": 16.75,
+   "max": 75.29167
+  }
+ },
+ "conditions": {
+  "attached": [
+   true
+  ],
+  "active": [
+   true
+  ],
+  "thermal": [
+   0
+  ],
+  "level": [
+   0.8500000238418579
+  ],
+  "charging": [
+   1
+  ],
+  "brightness": [
+   0.75
+  ],
+  "rate": [
+   60,
+   30
+  ],
+  "lowPower": [
+   false
+  ]
+ },
+ "setup": {
+  "lights": [
+   {
+    "hidden": false,
+    "intensity": 28159.363705094336,
+    "kind": "area",
+    "name": "S267AreaPanel",
+    "shadow": false
+   },
+   {
+    "hidden": false,
+    "intensity": 28159.363705094336,
+    "kind": "area",
+    "name": "S267AreaPanel",
+    "shadow": false
+   }
+  ],
+  "lightState": "State(request: CuePhys.DailyClothSupportExperiment.Request.guardCombo, requested: true, effective: true, variant: \"legacy-cone-plus-safe-hoisted-finite-domain-guard-r1-20261113\", fallbackReason: nil, capacity: 16, profile: \"R\", sampling: \"reference\")",
+  "choice": "_1",
+  "native": "LayoutAwareSceneView",
+  "size": [
+   1640,
+   2360
+  ],
+  "maxRate": 60,
+  "msaa": true,
+  "children": [
+   "cueStickModel"
+  ],
+  "closeup": false
+ },
+ "w65A": {
+  "start": [
+   "level",
+   "nodes",
+   "pending",
+   "rate",
+   "t"
+  ],
+  "finish": [
+   "level",
+   "nodes",
+   "pending",
+   "rate",
+   "t"
+  ],
+  "solved": [
+   "events",
+   "time"
+  ],
+  "next": [],
+  "keysMatch": true,
+  "sourceDiff": [
+   "CuePhysUITests/CueLanguageUITests.swift"
+  ]
+ },
+ "sha256": {
+  "state.json": "7956f4a835972a9a35be54dd86c1003430606b5fe84aeb4d0b3715cd55c40a85",
+  "args.json": "caae2fa19c339db0735da7ef99a3fcc37f962aa8e91dcf25c61c9b0416c9eb2e",
+  "launch.json": "49ca3795c877ede1764efde4649870fb14f7c37767addde57f9d2920a4989121",
+  "block.json": "52ce36245788dd80284e5e0cd06d247cd0b85cac3b8fb7b7399f6196fb3110e3"
+ }
+}

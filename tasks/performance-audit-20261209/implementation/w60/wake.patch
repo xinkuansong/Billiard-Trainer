@@ -1,0 +1,84 @@
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -148,6 +148,7 @@
+     var onThirdPersonAimNudged: ((Float) -> Void)? = nil
+     var resolveP01AimPan: (() -> ((Float) -> Void)?)? = nil
+     /// A host may let a tap enter observation while ordinary horizontal drags aim.
++    var wakesAfterFirstAim = false
+     var allowsClothTapWhileAiming = false
+     /// nil reserves empty taps for the host. Called only after a successful move.
+     var onClothObservation: (() -> Void)? = nil
+@@ -222,6 +223,7 @@
+         context.coordinator.twoViewSolverDiagnostics = twoViewSolverDiagnostics
+         context.coordinator.onThirdPersonAimNudged = onThirdPersonAimNudged
+         context.coordinator.resolveP01AimPan = resolveP01AimPan
++        context.coordinator.wakesAfterFirstAim = wakesAfterFirstAim
+         context.coordinator.allowsClothTapWhileAiming = allowsClothTapWhileAiming
+         context.coordinator.onClothObservation = onClothObservation
+         context.coordinator.onTemporaryTopDownDismiss = onTemporaryTopDownDismiss
+@@ -339,6 +341,7 @@
+         context.coordinator.twoViewSolverDiagnostics = twoViewSolverDiagnostics
+         context.coordinator.onThirdPersonAimNudged = onThirdPersonAimNudged
+         context.coordinator.resolveP01AimPan = resolveP01AimPan
++        context.coordinator.wakesAfterFirstAim = wakesAfterFirstAim
+         context.coordinator.allowsClothTapWhileAiming = allowsClothTapWhileAiming
+         context.coordinator.onClothObservation = onClothObservation
+         context.coordinator.onTemporaryTopDownDismiss = onTemporaryTopDownDismiss
+@@ -407,6 +410,7 @@
+         var twoViewSolverDiagnostics = ""
+         var onThirdPersonAimNudged: ((Float) -> Void)?
+         var resolveP01AimPan: (() -> ((Float) -> Void)?)?
++        var wakesAfterFirstAim = false
+         var allowsClothTapWhileAiming = false
+         var onClothObservation: (() -> Void)?
+         private weak var clothRing: SCNNode?
+@@ -1834,6 +1838,23 @@
+             }
+         }
+ 
++        // Check eligibility without mutating the live axis lock or consuming any motion.
++        private func shouldWakeAfterAim(_ gesture: UIPanGestureRecognizer) -> Bool {
++            guard gesture.state == .began, wakesAfterFirstAim, !p01AimPanActive, p01PanContext == nil,
++                  !cameraObservationActive, cameraMode == .perspective3D, interactionMode == .cameraControl,
++                  gesturesEnabled, draggableBallNodes.isEmpty, constraintInput == nil,
++                  let view = scnView, !view.isPlaying, view.window != nil,
++                  let rig = scene.cameraRig, rig.p01AnchoredTransitions, rig.playerView == .firstPerson,
++                  !rig.observesCloth, !rig.overviewControlSelected, rig.p01RollingShot == nil,
++                  !rig.temporaryTopDownActive, !rig.isTransitioning,
++                  let start = surfaceTouchOrigin ?? panTouchOrigin,
++                  resolveP01AimPan?() != nil else { return false }
++            let point = gesture.location(in: view)
++            var probe = P01PanInput(position: SIMD2(Float(start.x), Float(start.y)))
++            if case .aim = probe.move(to: SIMD2(Float(point.x), Float(point.y)), prefersAim: true) { return true }
++            return false
++        }
++
+         @objc func handlePan(_ gesture: UIPanGestureRecognizer) {
+             let terminal = [.ended, .cancelled, .failed].contains(gesture.state)
+             defer {
+@@ -1864,7 +1885,13 @@
+             } else if [.ended, .cancelled, .failed].contains(gesture.state) {
+                 daily3DDiagnostics?.setInteraction(.tablePan, stage: .orbit, active: false)
+             }
+-            requestInteractiveFrames(wakeOnly: directP01Pan && p01PanContext != nil && gesture.state != .began)
++            // Finish the synchronous camera write before waking a sleeping renderer.
++            // Keep every early return, terminal sample and fallback on its original path.
++            let wakeAfterAim = shouldWakeAfterAim(gesture)
++            defer { if wakeAfterAim { requestInteractiveFrames() } }
++            if !wakeAfterAim {
++                requestInteractiveFrames(wakeOnly: directP01Pan && p01PanContext != nil && gesture.state != .began)
++            }
+             if [.ended, .cancelled, .failed].contains(gesture.state), isAimFollowing {
+                 endAimDrag()
+                 return
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -1075,6 +1075,8 @@
+             twoViewSolverDiagnostics: dailyTwoViewSolverDiagnostics,
+             onThirdPersonAimNudged: usesDailyTwoViewControls && !sequenceReadOnly ? { vm.nudgeThirdPersonAim(byDegrees: $0) } : nil,
+             resolveP01AimPan: p01TableAimHandler,
++            wakesAfterFirstAim: isDailyClearance && is3D && !isTemporaryTopDown && !vm.isBreakMode
++                && vm.aimMode == .free && dailyController.cuePlacement == .none && !dailyControlsDisabled,
+             allowsClothTapWhileAiming: isDailyClearance && vm.aimMode == .free
+                 && dailyController.cuePlacement == .none && !dailyControlsDisabled,
+             onClothObservation: allowsClothObservation ? { vm.didObserveCloth() } : nil,

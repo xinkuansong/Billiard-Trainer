@@ -1,0 +1,78 @@
+        guard let daily=daily63, let rig=model.scene.cameraRig else {save("no daily");return}
+        let proc=ProcessInfo.processInfo
+        let arm=proc.arguments.contains("-bounded65") ? 2:1
+        meta["arm"]=arm
+        func sample65(_ phase:String) {
+            var row=conditions()
+            row["t"]=CACurrentMediaTime()
+            row["phase"]=phase
+            row["board"]=model.currentSnapshot().onTable.mapValues { [$0.x.bitPattern,$0.y.bitPattern] }
+            row["nodes"]=model.scene.allBallNodes.mapValues { bits51($0) }
+            row["pose"]=bits51(model.scene.cameraNode)
+            row["aim"]=reading(model)
+            row["velocity"]=model.velocity
+            row["first"]=rig.playerView == .firstPerson
+            row["active"]=UIApplication.shared.applicationState == .active
+            row["attached"]=v.activeDirectTable === direct && v.window != nil
+            row["playing"]=model.isPlaying
+            row["moving"]=v.isPlaying
+            row["shot"]=daily.shotCount
+            row["target"]=model.selectedTargetKey ?? ""
+            row["rule"]=daily.statusText
+            row["pending"]=direct.counts65
+            samples.append(row)
+        }
+        func permitted65() -> Bool {
+            proc.thermalState.rawValue<2 && UIApplication.shared.applicationState == .active &&
+                v.window != nil && v.activeDirectTable === direct
+        }
+        guard liveKeys64().count==16, daily.phase == .playing, permitted65() else {save("invalid start");return}
+        let legal=daily.legalTargetKeys(tableKeys:Set(model.onTableKeys)).sorted()
+        var choice=""
+        for key in legal {
+            if model.selectTarget(key:key) {
+                await settle(model)
+                if model.isFeasible {choice=key;break}
+            }
+        }
+        guard !choice.isEmpty else {save("no target");return}
+        meta["choice"]=choice
+        if rig.playerView != .thirdPerson {
+            guard model.requestPlayerView(.thirdPerson,resetThirdPerson:rig.p01AnchoredTransitions) else {save("no turn");return}
+        }
+        await settle(model)
+        await pause(1200)
+        sample65("ready")
+        guard permitted65(), rig.playerView == .thirdPerson, model.isFeasible,
+              !model.isComputing, !model.shotControlsBusy, daily.canStartShot() else {save("busy");return}
+        save("prepared")
+        let solved65=settled55(model)
+        let keys=model.scene.allBallNodes.keys.sorted()
+        var probes=keys.compactMap {model.scene.allBallNodes[$0]}
+        if let stick=model.scene.cueStick?.rootNode {probes.append(stick)}
+        meta["keys65"]=keys
+        frames.watch65(probes)
+        logging63=true
+        direct.calls65.removeAll()
+        frames.tag(arm)
+        model.cancelPowerRelease()
+        model.play()
+        let deadline=CACurrentMediaTime()+18
+        var ok=model.isPlaying
+        while model.isPlaying && CACurrentMediaTime()<deadline && permitted65() {await pause(25)}
+        ok = ok && !model.isPlaying && permitted65()
+        sample65("stopped")
+        for k in 1...7 {
+            if !permitted65() {ok=false;break}
+            await pause(1000)
+            sample65("tail"+String(k))
+        }
+        frames.tag(0)
+        logging63=false
+        frames.watch65([])
+        meta["next"]=settled55(model)
+        meta["calls"]=direct.calls65
+        meta["solved"]=solved65
+        storage63.write(folder,arm,frames.drain(),marks63)
+        while !storage63.empty() {await pause(50)}
+        save(ok && storage63.error()==nil ? "done":"aborted")

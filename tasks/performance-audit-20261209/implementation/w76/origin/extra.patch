@@ -1,0 +1,201 @@
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -3435,6 +3435,7 @@
+         meta["pid"]=ProcessInfo.processInfo.processIdentifier
+         meta["samples"]=samples
+         meta["status"]=status
++        meta["origin76"]=W76Origin.shared.result()
+         meta["stamp"]=Date().timeIntervalSince1970
+         meta["tick"]=CACurrentMediaTime()
+         let dir=FileManager.default.urls(for:.documentDirectory,in:.userDomainMask)[0]
+@@ -3508,6 +3509,7 @@
+ 
+     func run(_ model:PositionPlayViewModel,_ daily63:DailyClearanceController?,toggle:()->Void) async {
+         UIDevice.current.isBatteryMonitoringEnabled=true
++        W76Origin.shared.note("run")
+         save("entered")
+         await pause(3500)
+         if model.cameraMode != .perspective3D {toggle()}
+@@ -3516,6 +3518,8 @@
+         await settle(model)
+         guard let v=model.scene.closeupViewport, let layer=v.layer as? NativeLayer66 else {save("no native");return}
+         meta["native"]=String(describing:type(of:v))
++        W76Origin.shared.install(v.window)
++        defer { W76Origin.shared.finish(v.window) }
+         meta["rate"]=v.preferredFramesPerSecond
+         meta["maxRate"]=v.window?.screen.maximumFramesPerSecond ?? 0
+         meta["msaa"]=v.antialiasingMode == .multisampling4X
+@@ -3601,7 +3605,9 @@
+ 
+ 
+         model.cancelPowerRelease()
++        W76Origin.shared.note("scriptPlay")
+         model.play()
++        W76Origin.shared.note("scriptReturned")
+         let deadline=CACurrentMediaTime()+18
+         var ok=model.isPlaying
+         while model.isPlaying && CACurrentMediaTime()<deadline && permitted65() {await pause(25)}
+@@ -3615,6 +3621,7 @@
+         meta["final"]=probes.map {bits51($0.presentation)}
+         if !surface69(model.scene,"final69") {ok=false}
+         logging63=false
++        W76Origin.shared.finish(v.window)
+         frames.watch65([])
+         meta["next"]=settled55(model)
+ 
+@@ -3651,3 +3658,106 @@
+ }
+ 
+ #endif
++
++#if DEBUG
++import UIKit
++import ObjectiveC
++import QuartzCore
++
++// Only in the separately signed native probe. No touch coordinates or view text.
++@MainActor final class W76Origin {
++    static let shared = W76Origin()
++    private let enabled: Bool
++    private weak var target: UIWindow?
++    private var original: Method?
++    private var wrapper: Method?
++    private var previous: UInt = 0
++    private var replacement: UInt = 0
++    private var phase = "off"
++    private var log: [[String: Any]] = []
++    private var dropped = 0
++    private var counts = [String: Int]()
++    private var received = 0
++    private var nextSequence = 0
++    private var active: [ObjectIdentifier: Int] = [:]
++    private init() {
++        enabled = Bundle.main.bundleIdentifier == "com.youbilliards.r23native"
++            && Surface69.arm != nil && ProcessInfo.processInfo.arguments.contains("-w76Origin")
++        if enabled { log.reserveCapacity(128) }
++    }
++    private func address(_ method: Method) -> UInt {
++        unsafeBitCast(method_getImplementation(method), to: UInt.self)
++    }
++    func note(_ kind: String, time: Double = CACurrentMediaTime()) {
++        guard enabled else { return }
++        counts[kind, default: 0] += 1
++        guard log.count < 2048 else { dropped += 1; return }
++        log.append(["name": kind, "t": time])
++    }
++    func install(_ window: UIWindow?) {
++        guard enabled, phase == "off" else { return }
++        phase = "unavailable"
++        let key = #selector(UIWindow.sendEvent(_:))
++        let observer = #selector(UIWindow.w76ForwardEvent(_:))
++        guard let window, window.isKeyWindow,
++              let a = class_getInstanceMethod(UIWindow.self, key),
++              let b = class_getInstanceMethod(UIWindow.self, observer),
++              let real = class_getInstanceMethod(type(of: window), key),
++              address(real) == address(a), address(a) != address(b),
++              let first = method_getTypeEncoding(a), let second = method_getTypeEncoding(b),
++              strcmp(first, second) == 0 else { return }
++        target = window
++        original = a
++        wrapper = b
++        previous = address(a)
++        replacement = address(b)
++        method_exchangeImplementations(a, b)
++        phase = "attached"
++        note("attached")
++    }
++    func observe(_ window: UIWindow, _ event: UIEvent) {
++        guard phase == "attached", window === target, event.type == .touches else { return }
++        received += 1
++        let now = CACurrentMediaTime()
++        for touch in event.allTouches ?? [] where touch.window === window && touch.phase != .stationary {
++            let key = ObjectIdentifier(touch)
++            if active[key] == nil {
++                nextSequence += 1
++                active[key] = nextSequence
++            }
++            if log.count < 2048 {
++                log.append(["name": "touch", "t": now, "seq": active[key] ?? -1,
++                            "phase": touch.phase.rawValue, "type": touch.type.rawValue,
++                            "eventTime": event.timestamp, "touchTime": touch.timestamp])
++            } else { dropped += 1 }
++            if touch.phase == .ended || touch.phase == .cancelled { active[key] = nil }
++        }
++    }
++    func finish(_ window: UIWindow?) {
++        guard phase == "attached", let a = original, let b = wrapper else { return }
++        note("detach")
++        let same = window != nil && window === target && window?.isKeyWindow == true
++        guard address(a) == replacement, address(b) == previous else {
++            phase = "implementationChanged"
++            target = nil
++            return
++        }
++        method_exchangeImplementations(a, b)
++        phase = address(a) == previous && address(b) == replacement && same ? "restored" : "checkFailed"
++        target = nil
++    }
++    func result() -> [String: Any]? {
++        guard enabled else { return nil }
++        return ["phase": phase, "counts": counts, "received": received, "dropped": dropped,
++                "open": active.count, "events": log]
++    }
++}
++
++extension UIWindow {
++    @objc dynamic fileprivate func w76ForwardEvent(_ event: UIEvent) {
++        W76Origin.shared.observe(self, event)
++        // After exchange this selector invokes the original UIKit dispatch once.
++        w76ForwardEvent(event)
++    }
++}
++#endif
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -715,6 +715,7 @@
+             }
+             if isDailyClearance && !Native66.shared.started && ProcessInfo.processInfo.arguments.contains("-native66") {
+                 Native66.shared.started=true
++                W76Origin.shared.note("scriptScheduled")
+                 Task { @MainActor in await Native66.shared.run(vm,dailyController) {toggleDailyCamera()} }
+             }
+             applyPagePreferences()
+@@ -2752,6 +2753,7 @@
+                             .accessibilityHidden(true)
+                     } else {
+                         Button {
++                            W76Origin.shared.note("pageButton")
+                             daily3DDiagnostics?.input(.strike)
+                             vm.cancelPowerRelease()
+                             editor?.onInteraction()
+@@ -2762,7 +2764,11 @@
+                             else if let runner = vm.breakRunner {
+                                 if isManualBreakPage && runner.showsConfirm { runner.confirmSettled() }
+                                 else { runner.breakNow() }
+-                            } else if !isDailyClearance || dailyController.canStartShot() { vm.play() }
++                            } else if !isDailyClearance || dailyController.canStartShot() {
++                                W76Origin.shared.note("pagePlay")
++                                vm.play()
++                                W76Origin.shared.note("pageReturned")
++                            }
+                             if (vm.breakRunner?.statusText ?? vm.statusText) == CueStrikeAccess.unavailableMessage {
+                                 ruleNotices.show(CueStrikeAccess.unavailableMessage, tone: .warning, priority: .selection)
+                             }
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -3241,6 +3241,7 @@
+     // MARK: - Strike (#10 运杆 + 击球)
+ 
+     func play() {
++        W76Origin.shared.note("playCalled")
+         guard !isFormationEditing else { return }
+         guard !isViewingAuthoringInitial else { return }
+         guard !(isGuidedTryout && canReplay) else { return }
+@@ -3264,6 +3265,7 @@
+         onShotWillStart?()
+         let generation = UUID()
+         Native66.shared.mark("strike")
++        W76Origin.shared.note("playAccepted")
+         strokeGeneration = generation
+         lastShotBeforeRails = scene.railInventory.snapshot()
+         lastShot = (solved.before, solved.shot)

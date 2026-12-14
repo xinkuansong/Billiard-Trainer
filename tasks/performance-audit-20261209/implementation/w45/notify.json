@@ -1,0 +1,11 @@
+{
+ "configs": 18,
+ "writes": 111,
+ "muted": 8,
+ "notified": 103,
+ "reopen": true,
+ "otherPublished": true,
+ "patch": "77b604cfc62092fa5b3f2d284c95c88000e5ab853ecaf63c41990900ed5cc37d",
+ "test": "1de2e2c799b15939eb164f0e2e0f57b5326438854253cec2e01d719f7e4d726a",
+ "generated": "174554ad68ae2e90c2097fe5c31cb3403c7bf7c72d8156c75e48438e230c957b"
+}

@@ -1,0 +1,222 @@
+{
+ "fusion": {
+  "booleanCases": 128,
+  "requiresExtraSlot": 7,
+  "falseNearIfUnconditionallyMerged": 7
+ },
+ "inputs": {
+  "output/local-test-runs/0fd93f516fc5465eb24727bc8407c362/evidence/W30-W.surface": "8c41d7918fad9bff1a6a4c8d85fd4084bfd73035fca38c216dfcd9307060d2d6",
+  "output/local-test-runs/0fd93f516fc5465eb24727bc8407c362/evidence/balls.bin": "5565135dca68c2d150795c7190c589d2cf629cf1d430572a162a7e2590bc9db0",
+  "build/daily-clearance-interaction-v2/W9-standard/physical-games/chineseEightBall-steps.json": "39751353d84229dd303a766eb5085fac6e28de8fed0fc0c485f562e00a4b59bf",
+  "build/daily-clearance-interaction-v2/W9-standard/physical-games/nineBall-steps.json": "540d50e05875d63e748a3c3a91ad7990e859a212643cfb6ae0b424ea902133d9",
+  "tasks/render-sustained-20261212/workload/entry.json": "34502f8dbbc23cf48f48a151319523b3be180ea78cfae5952c169267ebb47b07",
+  "build/break-potting-research-20261002/diagnostics-results.json": "8b594b7402a5eba75a49a5ef7770045d4acbcae208015bd7ce12a5a95548be62",
+  "tasks/render-sustained-20261212/workload/rolling.json": "69cdd7d0860bce2168ca4c4765f0cd6ac1250e08e47a969b858a653a1f41762d"
+ },
+ "games": [
+  {
+   "before": [
+    15,
+    14,
+    13,
+    12,
+    11,
+    10,
+    9,
+    9,
+    8,
+    7,
+    6,
+    5
+   ],
+   "sparse": [
+    [
+     12,
+     [
+      4,
+      5,
+      6,
+      13,
+      15
+     ]
+    ]
+   ],
+   "betweenShots": []
+  },
+  {
+   "before": [
+    10,
+    9,
+    8,
+    7,
+    6,
+    6,
+    5,
+    5,
+    4,
+    3,
+    2
+   ],
+   "sparse": [
+    [
+     7,
+     [
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    [
+     8,
+     [
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    [
+     9,
+     [
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    [
+     10,
+     [
+      13,
+      14,
+      15
+     ]
+    ],
+    [
+     11,
+     [
+      14,
+      15
+     ]
+    ]
+   ],
+   "betweenShots": [
+    [
+     6,
+     [
+      "cueBall"
+     ]
+    ]
+   ]
+  }
+ ],
+ "streams": [
+  [
+   {
+    "slots": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "frames": 12,
+    "maskOnlyMissedChanges": 11
+   },
+   {
+    "slots": [
+     6,
+     7,
+     15
+    ],
+    "frames": 12,
+    "maskOnlyMissedChanges": 11
+   }
+  ],
+  [
+   {
+    "slots": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15
+    ],
+    "frames": 12,
+    "maskOnlyMissedChanges": 11
+   },
+   {
+    "slots": [
+     1,
+     2,
+     9,
+     11,
+     15
+    ],
+    "frames": 12,
+    "maskOnlyMissedChanges": 11
+   }
+  ]
+ ],
+ "frozenSlots": [
+  0,
+  7,
+  13,
+  14,
+  15
+ ],
+ "synthetic": {
+  "activeCounts": [
+   5,
+   5,
+   5,
+   4,
+   4,
+   5,
+   4,
+   5,
+   0,
+   16,
+   15,
+   5,
+   6,
+   5
+  ],
+  "staleMaskMissedSlot": 15,
+  "originalCueWeight": 0.8500000238418579,
+  "compactedSlot15Weight": 0.0,
+  "thresholdMissedWeight": 9.99999993922529e-09
+ },
+ "shots": 23,
+ "atMostFive": 6,
+ "oneSweep": {
+  "fixed": 368,
+  "active": 184,
+  "fiveOrFull": 302
+ }
+}

@@ -1,0 +1,330 @@
+{
+ "stills": {
+  "hashes": {
+   "pipeline.json": "5fad2d04e24c2ff3d50a037b78281dc00238e26e98a8ad067a591e54db706665",
+   "direct.json": "d5fb51b699dc33d5f8337b1e611de3b69f829ee24f654b0809312ecd5dec5392",
+   "gpu-performance-state-intervals.xml": "5a932786fcde31e70a7ef642b86339a84dd998cc249b711dd920a91c99f7d3a9",
+   "gpu-performance-state-info.xml": "6a24beb228186d0e39411a3732efa497c92a4a3bb19f8cfa7b49b17872d4667a",
+   "metal-gpu-state-intervals.xml": "ee82bedcb55a283d84a348fe5dc10e4d8688397cd4bf8ea5dee11f3387e0effb",
+   "metal-gpu-intervals.xml": "6c5a18cbe053bf206f48da95400c25bf6af9d902654c25aaefc0d5fc16cb4200",
+   "metal-application-command-buffer-submissions.xml": "d5ee09582d321875649617b9e5a6b0eaad735305e72c1b65d415f9575ce89522",
+   "metal-driver-intervals.xml": "8b0c8e4962ea10749cb4caa4b283891835281f3b9bc8a9234a7e4afd1cd0465a",
+   "metal-driver-event-intervals.xml": "168f0b32288ad9c5f879dfcd76babfa5c5a10ba057b98d9faa3a70b3bd9dc5b0"
+  },
+  "first": [
+   {
+    "k": 1,
+    "cmd": 167973649,
+    "submit": 2.49679,
+    "gpuStart": 20.54133,
+    "gpuEnd": 55.2485,
+    "submitToGPU": 18.04454,
+    "idle": 18.03758,
+    "span": 34.70717,
+    "fragmentFirst": 24.14671,
+    "mainFragment": 29.89313,
+    "states": {
+     "Minimum": 34.70717,
+     "Medium": 0.0,
+     "Maximum": 0.0
+    },
+    "driver": [
+     2.89583,
+     20.92975
+    ],
+    "draw0": [
+     2.89746,
+     20.19383
+    ],
+    "wireCount": 390,
+    "wire": 9.55021,
+    "wireIdle": 9.54704,
+    "target": 43.96238,
+    "compEnd": 57.2615,
+    "swap": 60.62771
+   },
+   {
+    "k": 2,
+    "cmd": 167973659,
+    "submit": 32.52575,
+    "gpuStart": 32.97821,
+    "gpuEnd": 69.04071,
+    "submitToGPU": 0.45246,
+    "idle": 0.0,
+    "span": 36.0625,
+    "fragmentFirst": 55.2485,
+    "mainFragment": 12.66458,
+    "states": {
+     "Minimum": 22.51704,
+     "Medium": 5.22104,
+     "Maximum": 8.32442
+    },
+    "driver": [
+     32.69779,
+     33.52213
+    ],
+    "draw0": [
+     32.69837,
+     32.8995
+    ],
+    "wireCount": 25,
+    "wire": 0.24996,
+    "wireIdle": 0.0,
+    "target": 77.29292,
+    "compEnd": 75.05079,
+    "swap": 77.29292
+   },
+   {
+    "k": 3,
+    "cmd": 167973665,
+    "submit": 63.05579,
+    "gpuStart": 63.31504,
+    "gpuEnd": 80.86421,
+    "submitToGPU": 0.25925,
+    "idle": 0.0,
+    "span": 17.54917,
+    "fragmentFirst": 69.09379,
+    "mainFragment": 11.36558,
+    "states": {
+     "Minimum": 0.0,
+     "Medium": 0.0,
+     "Maximum": 17.54917
+    },
+    "driver": [
+     63.13608,
+     63.28437
+    ],
+    "draw0": [
+     63.13646,
+     63.25325
+    ],
+    "wireCount": 4,
+    "wire": 0.00942,
+    "wireIdle": 0.0,
+    "target": 93.96204,
+    "compEnd": 89.89154,
+    "swap": 93.96204
+   }
+  ],
+  "steady": {
+   "submitToGPU": 0.36808,
+   "idle": 0.36808,
+   "mainFragment": 13.58583,
+   "span": 15.29921,
+   "n": 57,
+   "allMax": 0
+  },
+  "performance": [
+   [
+    "Minimum",
+    2.65621,
+    13.30529
+   ],
+   [
+    "Minimum",
+    20.24629,
+    20.37213
+   ],
+   [
+    "Minimum",
+    20.37213,
+    44.04092
+   ],
+   [
+    "Minimum",
+    44.04092,
+    55.49525
+   ],
+   [
+    "Medium",
+    55.49525,
+    60.71629
+   ],
+   [
+    "Maximum",
+    60.71629,
+    60.79571
+   ],
+   [
+    "Maximum",
+    60.79571,
+    92.80217
+   ],
+   [
+    "Maximum",
+    94.66025,
+    95.35783
+   ],
+   [
+    "Maximum",
+    95.43088,
+    95.57925
+   ],
+   [
+    "Maximum",
+    95.57925,
+    107.75883
+   ]
+  ],
+  "finalDegrees": 22.650112179985562
+ },
+ "core": {
+  "hashes": {
+   "pipeline.json": "51349766f34fd52db231268966f322d68338bf6d625341fc3b3fd3c2099ebc41",
+   "direct.json": "6258e7cfc44839028125181c4cb811f2a7e5df3f64db40f8cf4a0b7e12f7518c",
+   "gpu-performance-state-intervals.xml": "326a638825fbdbf2913e009009d714dfa2c0b82b45aaec398861f04dfdcff831",
+   "gpu-performance-state-info.xml": "cacc2f878569ece7e79a7e4a4a2504e21ed46c075fede0ce7e40524a258fd1c5",
+   "metal-gpu-state-intervals.xml": "3ad8d8796a44e674c05b9e7db5a990e855d86e3591dfac8e8e14c0dafda038c4",
+   "metal-gpu-intervals.xml": "74c184eb18f03b42cbfb7dde133cec219747387fb4f91b68dedaf7ff9606bd57",
+   "metal-application-command-buffer-submissions.xml": "45745681173d3fc158543f7c8d058c3742af5dc1bf698fd9af489e5cf00bfabc",
+   "metal-driver-intervals.xml": "4a72fa056e1b818fd0a4d5e56fa32be09c6ef822e663f56dd6a774ef396e0552",
+   "metal-driver-event-intervals.xml": "1f4e4a8a68f6baf35ea8d3d9441996508f83408d274cf1ec1b21806aa24593e7"
+  },
+  "first": [
+   {
+    "k": 1,
+    "cmd": 201574187,
+    "submit": 3.00267,
+    "gpuStart": 12.37104,
+    "gpuEnd": 51.99938,
+    "submitToGPU": 9.36838,
+    "idle": 9.36096,
+    "span": 39.62833,
+    "fragmentFirst": 15.88596,
+    "mainFragment": 35.10075,
+    "states": {
+     "Minimum": 39.62833,
+     "Medium": 0.0,
+     "Maximum": 0.0
+    },
+    "driver": [
+     3.54263,
+     12.74071
+    ],
+    "draw0": [
+     3.54408,
+     12.24433
+    ],
+    "wireCount": 388,
+    "wire": 4.46972,
+    "wireIdle": 4.39718,
+    "target": 44.71442,
+    "compEnd": 54.39392,
+    "swap": 61.37971
+   },
+   {
+    "k": 2,
+    "cmd": 201574197,
+    "submit": 20.26079,
+    "gpuStart": 20.71783,
+    "gpuEnd": 66.52263,
+    "submitToGPU": 0.45704,
+    "idle": 0.0,
+    "span": 45.80479,
+    "fragmentFirst": 51.99938,
+    "mainFragment": 14.20988,
+    "states": {
+     "Minimum": 35.58146,
+     "Medium": 5.30008,
+     "Maximum": 4.92325
+    },
+    "driver": [
+     20.40312,
+     21.05329
+    ],
+    "draw0": [
+     20.40379,
+     20.66783
+    ],
+    "wireCount": 25,
+    "wire": 0.12646,
+    "wireIdle": 0.0,
+    "target": 78.04496,
+    "compEnd": 77.71067,
+    "swap": 94.71025
+   },
+   {
+    "k": 3,
+    "cmd": 201574203,
+    "submit": 64.15833,
+    "gpuStart": 64.43529,
+    "gpuEnd": 78.39783,
+    "submitToGPU": 0.27696,
+    "idle": 0.0,
+    "span": 13.96254,
+    "fragmentFirst": 66.52263,
+    "mainFragment": 11.52225,
+    "states": {
+     "Minimum": 0.0,
+     "Medium": 0.0,
+     "Maximum": 13.96254
+    },
+    "driver": [
+     64.25113,
+     64.40367
+    ],
+    "draw0": [
+     64.2515,
+     64.36896
+    ],
+    "wireCount": 4,
+    "wire": 0.00912,
+    "wireIdle": 0.0,
+    "target": 111.37554,
+    "compEnd": 85.09196,
+    "swap": 111.37554
+   }
+  ],
+  "steady": {
+   "submitToGPU": 0.3975,
+   "idle": 0.3975,
+   "mainFragment": 13.23067,
+   "span": 15.08408,
+   "n": 63,
+   "allMax": 0
+  },
+  "performance": [
+   [
+    "Minimum",
+    3.17208,
+    3.30292
+   ],
+   [
+    "Minimum",
+    3.30292,
+    44.89954
+   ],
+   [
+    "Minimum",
+    44.89954,
+    44.94654
+   ],
+   [
+    "Minimum",
+    44.94654,
+    56.29929
+   ],
+   [
+    "Medium",
+    56.29929,
+    61.59938
+   ],
+   [
+    "Maximum",
+    61.59938,
+    78.54063
+   ],
+   [
+    "Maximum",
+    81.86354,
+    85.22638
+   ],
+   [
+    "Maximum",
+    97.13608,
+    109.86967
+   ]
+  ],
+  "finalDegrees": 22.650110864823684
+ }
+}

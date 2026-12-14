@@ -1,0 +1,258 @@
+{
+  "calls" : 19,
+  "frames" : [
+    {
+      "color" : {
+        "changedChannels" : 3307078,
+        "changedPixels" : 1653539,
+        "maximumChannelDifference" : 247
+      },
+      "first" : {
+        "changedChannels" : 4960580,
+        "changedPixels" : 1653539,
+        "maximumChannelDifference" : 255
+      },
+      "height" : 0.80099999904632568,
+      "pixels" : [
+
+      ]
+    },
+    {
+      "color" : {
+        "changedChannels" : 4,
+        "changedPixels" : 2,
+        "maximumChannelDifference" : 99
+      },
+      "first" : {
+        "changedChannels" : 6,
+        "changedPixels" : 2,
+        "maximumChannelDifference" : 99
+      },
+      "height" : 0.79989999532699585,
+      "pixels" : [
+        [
+          1120,
+          653,
+          38,
+          151,
+          45,
+          255,
+          136,
+          134,
+          138,
+          255,
+          136,
+          182,
+          39,
+          255
+        ],
+        [
+          819,
+          691,
+          37,
+          152,
+          45,
+          255,
+          136,
+          134,
+          138,
+          255,
+          136,
+          183,
+          39,
+          255
+        ]
+      ]
+    },
+    {
+      "color" : {
+        "changedChannels" : 4,
+        "changedPixels" : 2,
+        "maximumChannelDifference" : 99
+      },
+      "first" : {
+        "changedChannels" : 6,
+        "changedPixels" : 2,
+        "maximumChannelDifference" : 99
+      },
+      "height" : 0.79900002479553223,
+      "pixels" : [
+        [
+          1120,
+          653,
+          38,
+          151,
+          45,
+          255,
+          136,
+          134,
+          138,
+          255,
+          136,
+          182,
+          39,
+          255
+        ],
+        [
+          819,
+          691,
+          37,
+          152,
+          45,
+          255,
+          136,
+          134,
+          138,
+          255,
+          136,
+          183,
+          39,
+          255
+        ]
+      ]
+    },
+    {
+      "color" : {
+        "changedChannels" : 4,
+        "changedPixels" : 2,
+        "maximumChannelDifference" : 99
+      },
+      "first" : {
+        "changedChannels" : 6,
+        "changedPixels" : 2,
+        "maximumChannelDifference" : 99
+      },
+      "height" : 0.79799997806549072,
+      "pixels" : [
+        [
+          1120,
+          653,
+          38,
+          151,
+          45,
+          255,
+          136,
+          134,
+          138,
+          255,
+          136,
+          182,
+          39,
+          255
+        ],
+        [
+          819,
+          691,
+          37,
+          152,
+          45,
+          255,
+          136,
+          134,
+          138,
+          255,
+          136,
+          183,
+          39,
+          255
+        ]
+      ]
+    },
+    {
+      "color" : {
+        "changedChannels" : 4,
+        "changedPixels" : 2,
+        "maximumChannelDifference" : 99
+      },
+      "first" : {
+        "changedChannels" : 6,
+        "changedPixels" : 2,
+        "maximumChannelDifference" : 99
+      },
+      "height" : 0.79000002145767212,
+      "pixels" : [
+        [
+          1120,
+          653,
+          38,
+          151,
+          45,
+          255,
+          136,
+          134,
+          138,
+          255,
+          136,
+          182,
+          39,
+          255
+        ],
+        [
+          819,
+          691,
+          37,
+          152,
+          45,
+          255,
+          136,
+          134,
+          138,
+          255,
+          136,
+          183,
+          39,
+          255
+        ]
+      ]
+    },
+    {
+      "color" : {
+        "changedChannels" : 4,
+        "changedPixels" : 2,
+        "maximumChannelDifference" : 99
+      },
+      "first" : {
+        "changedChannels" : 6,
+        "changedPixels" : 2,
+        "maximumChannelDifference" : 99
+      },
+      "height" : 0.75,
+      "pixels" : [
+        [
+          1120,
+          653,
+          38,
+          151,
+          45,
+          255,
+          136,
+          134,
+          138,
+          255,
+          136,
+          182,
+          39,
+          255
+        ],
+        [
+          819,
+          691,
+          37,
+          152,
+          45,
+          255,
+          136,
+          134,
+          138,
+          255,
+          136,
+          183,
+          39,
+          255
+        ]
+      ]
+    }
+  ],
+  "input" : "0aab2c0c769df727fae2e76a795cf2c0311ede000273088542f67d2f93d39fd2",
+  "sha" : "d1b12a31fbfdb4f9349bd1e23cd9ddb1c2e5d51ca35658bb9bcf790317d0c92a"
+}

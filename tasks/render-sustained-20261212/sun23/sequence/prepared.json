@@ -1,0 +1,26 @@
+{
+  "r21": {
+    "LampBench.swift": "426f28fa881381fc3848b8d2042df2c0abe0f54b2600c42a6ecc56cdb91c66ac",
+    "run.py": "ce33b6aab5acbf208d2b1ab53d3825955356c70b9f1dc60b6ef0c1ecf8e250d2",
+    "device.py": "72f3344b55ae62b599c309ea26c700857c2e06b8697b62c2551c80d1a2905722",
+    "ResponseProbe.bin": "d9ed7a590f07c9e659d91694a941fc479a44bf1756a17105f04fa3873357b1d2",
+    "args.json": "30f811359dd9fb917e846ff8130941f69b54fecfcae5b68fcb77fc3f714a4810",
+    "prepare.py": "75fb2548ff7d1fb96c1986cd73f29c52fc9b704643c360a95b30d44bd7ef9e94",
+    "sequence.swift.in": "c9e4a30a96aebdc0bdcf4e4d29da149e21d49c4cf980c58eaaf2df67dd24eca6",
+    "reduce.py": "2b18d497592d658ade50e60e6cd0aa999217f2d67ef92b4df63a374a9d1706b0",
+    "test.py": "8929bae9b79355ecbb1316409638f1ffab9ed0f6845285713d447ed332a09575",
+    "motion.json": "ddb0c4f40e25dda2f587d444b7aa22b26851702dc0eaf8f381802ac583106dc5"
+  },
+  "r23": {
+    "LampBench.swift": "9c6a3a7f33fb02506b534dd3070360a6b9ac7d456fc80537141a34e534e0e445",
+    "run.py": "ce33b6aab5acbf208d2b1ab53d3825955356c70b9f1dc60b6ef0c1ecf8e250d2",
+    "device.py": "f474f650c5c07a1bdd979ff3f5380c538645edff7b88c4ef5d04f3cf4a6095d3",
+    "ResponseProbe.bin": "a5ef26873c770020dabbcf3ea5337bb60f64c7ec30f4c9fe8f46724fcf6b1a72",
+    "args.json": "30f811359dd9fb917e846ff8130941f69b54fecfcae5b68fcb77fc3f714a4810",
+    "prepare.py": "75fb2548ff7d1fb96c1986cd73f29c52fc9b704643c360a95b30d44bd7ef9e94",
+    "sequence.swift.in": "c9e4a30a96aebdc0bdcf4e4d29da149e21d49c4cf980c58eaaf2df67dd24eca6",
+    "reduce.py": "2b18d497592d658ade50e60e6cd0aa999217f2d67ef92b4df63a374a9d1706b0",
+    "test.py": "8929bae9b79355ecbb1316409638f1ffab9ed0f6845285713d447ed332a09575",
+    "motion.json": "ddb0c4f40e25dda2f587d444b7aa22b26851702dc0eaf8f381802ac583106dc5"
+  }
+}

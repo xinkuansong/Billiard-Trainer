@@ -1,0 +1,2017 @@
+{
+  "schema": 1,
+  "kind": "independent-read-only-release-r5-review",
+  "status": "discrete-hotspot-samples-confirmed-only",
+  "fullG4Accepted": false,
+  "sourceSnapshot": "22e4b0f1cfc726a7d60e348b1f5fa247288cbff8b6134839c783e31ace57aa23",
+  "tests": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "methods": [
+      {
+        "method": "G4ReleaseBenchmarks/testA1aRawMemoReleasePairs()",
+        "durationSeconds": 0.03175997734069824,
+        "result": "Passed"
+      },
+      {
+        "method": "G4ReleaseBenchmarks/testD1BodyLocalAggregatesReleasePairs()",
+        "durationSeconds": 13.664621949195862,
+        "result": "Passed"
+      },
+      {
+        "method": "G4ReleaseBenchmarks/testD4BundleAndArrangementReleasePairs()",
+        "durationSeconds": 2.8909080028533936,
+        "result": "Passed"
+      },
+      {
+        "method": "G4ReleaseBenchmarks/testD5ValidationAndIOReleasePairs()",
+        "durationSeconds": 1.7461289167404175,
+        "result": "Passed"
+      },
+      {
+        "method": "G4ReleaseBenchmarks/testR1bMaterialWriterReleasePairs()",
+        "durationSeconds": 1.32213294506073,
+        "result": "Passed"
+      }
+    ]
+  },
+  "device": {
+    "architecture": "arm64",
+    "deviceId": "617B954C-A1B7-42BD-A42E-F39D355905D6",
+    "deviceName": "QiuJi-Managed-Temp-13b4f195",
+    "modelName": "iPhone 17 Pro",
+    "osBuildNumber": "23C54",
+    "osVersion": "26.2",
+    "platform": "iOS Simulator"
+  },
+  "evidenceSHA256": {
+    "output/performance-wave1-20261209/release-r5-evidence/evidence/test-summary.json": "2a2bd41a01bc835a0e81349c8f096ac6a31d0abb453ad211282cb37a47299e31",
+    "output/performance-wave1-20261209/release-r5-evidence/evidence/test-details.json": "a380cd8555589a701f5dda39ecd71645e1c9d9ca87f8d150e21e56a8217f9797",
+    "output/performance-wave1-20261209/release-r5-evidence/evidence/snapshot-manifest.json": "5b33aac380708aec90c19676f9581a28d04f4e74edafb497b18b49e53d5a167e",
+    "output/performance-wave1-20261209/release-r5-evidence/evidence/build.command.json": "aae597db3e8971303a51a118e3544b9c4a10906eb5b08190786e24cc502143ab"
+  },
+  "attachments": [
+    {
+      "name": "G4-A1a_0_7B06CC17-25F0-4612-BC14-D62CAAC1C293.json",
+      "file": "output/performance-wave1-20261209/release-r5-attachments/0FD3A3DD-A815-4C92-83F9-7232407CC6A9.json",
+      "sha256": "abad8fb2aa5821b839c2497d23d2a1762306212fff5accffe6790ce91a462c24",
+      "method": "G4ReleaseBenchmarks/testA1aRawMemoReleasePairs()"
+    },
+    {
+      "name": "G4-D1_0_1008CD9D-94D8-4972-858F-ABDCA7EDAC31.json",
+      "file": "output/performance-wave1-20261209/release-r5-attachments/98757EEA-DA3F-44B9-8FB6-EF605CDBCD4C.json",
+      "sha256": "5bfe7f3e05d2f602b872d9db186e8ba6a8f7c5a66a0bb541d03094109a447db0",
+      "method": "G4ReleaseBenchmarks/testD1BodyLocalAggregatesReleasePairs()"
+    },
+    {
+      "name": "G4-D4_0_DEE2D1B8-7272-4236-996E-FD2AF9DCAB9C.json",
+      "file": "output/performance-wave1-20261209/release-r5-attachments/72C127FC-8BB1-471F-BEB1-A7B74737181C.json",
+      "sha256": "96dd312f0519819602fd211c3d7b9738273070be5d904c8e478493f6daca8543",
+      "method": "G4ReleaseBenchmarks/testD4BundleAndArrangementReleasePairs()"
+    },
+    {
+      "name": "G4-D5_0_7A85335A-D4AB-4C75-88D8-28BD2122451D.json",
+      "file": "output/performance-wave1-20261209/release-r5-attachments/62382BBD-759E-47E9-94BE-70CCE9E97A94.json",
+      "sha256": "251c1a55f370a75128749ebd323aa10a819eac3c9ba9d3c847a9cde9a23fa8e1",
+      "method": "G4ReleaseBenchmarks/testD5ValidationAndIOReleasePairs()"
+    },
+    {
+      "name": "G4-R1b_0_DF403B03-2BEC-4FDA-A8DA-23C32DDD4A4B.json",
+      "file": "output/performance-wave1-20261209/release-r5-attachments/3A0A5C0F-C235-4053-9844-E5726BED82DC.json",
+      "sha256": "3589e7ee5f2de9b83b264c0807af870716e65c3fb391f25b33426505632e2449",
+      "method": "G4ReleaseBenchmarks/testR1bMaterialWriterReleasePairs()"
+    },
+    {
+      "name": "G4-R1b-NATURAL-LIFETIMES_0_057430CE-5FCF-40D6-9393-B24CD6FE2E9D.json",
+      "file": "output/performance-wave1-20261209/release-r5-attachments/226F03A6-B38A-4AEA-A9E3-D69C50195A68.json",
+      "sha256": "57afc8bdc50da44cad6e14e1f3745536912f82df34d27ade0a54473b553b36d2",
+      "method": "G4ReleaseBenchmarks/testR1bMaterialWriterReleasePairs()"
+    },
+    {
+      "name": "G4-R1b-PRE-LIFETIME-SAMPLES_0_20806793-C8E5-4E81-A71E-0B752150D5A5.json",
+      "file": "output/performance-wave1-20261209/release-r5-attachments/7ADDA325-57B8-4D57-B559-B47849F97ECE.json",
+      "sha256": "0b73b581f445ab370e7a6e6fa003a0d2a21ba7c03900b1f01e15bd422c1fea45",
+      "method": "G4ReleaseBenchmarks/testR1bMaterialWriterReleasePairs()"
+    }
+  ],
+  "sampleIntegrity": {
+    "fullAttachments": 5,
+    "supplementalAttachments": 2,
+    "rows": 1200,
+    "pairs": 600,
+    "businessProfiles": 15,
+    "businessPairs": 450,
+    "floorProfiles": 5,
+    "floorPairs": 150,
+    "checkpointRows": 180,
+    "checkpointExactlyMatchesMainBusinessRows": true,
+    "checkpointCountedTwice": false,
+    "originalVariant": "A-frozen-source",
+    "candidateVariant": "B-candidate",
+    "allPairIndices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29
+    ],
+    "ABBAParityAndActualOrderVerified": true,
+    "mainThreadVerifiedRows": 1200,
+    "analysisQuantileCellsIndependentlyRecomputedAndEqual": 1080,
+    "analysisInputHashesVerified": 13
+  },
+  "quantileFormula": "sorted(x)[ceil(len(x)*p)-1]; p=.5/.95; no interpolation, no sample removal or floor subtraction",
+  "profiles": [
+    {
+      "group": "A1a",
+      "profile": "new-completion-first-use",
+      "iterationsPerRow": 1,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            0.00162515789270401,
+            0.002250075340270996
+          ],
+          "candidateP50P95": [
+            0.0017499551177024841,
+            0.0019585713744163513
+          ],
+          "pairedDeltaP50P95": [
+            0.00012479722499847412,
+            0.0002915039658546448
+          ],
+          "ABDeltaP50": 0.00012479722499847412,
+          "BADeltaP50": 0.0001257285475730896,
+          "candidateLowerPairs": 4,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -0.0017918646335601807,
+            0.0002915039658546448
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            0.002,
+            0.003
+          ],
+          "candidateP50P95": [
+            0.002,
+            0.003
+          ],
+          "pairedDeltaP50P95": [
+            0.0,
+            0.002
+          ],
+          "ABDeltaP50": 0.0,
+          "BADeltaP50": 0.0,
+          "candidateLowerPairs": 10,
+          "equalPairs": 9,
+          "deltaMinMax": [
+            -0.004,
+            0.002
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            0.0029999999999752447,
+            0.004000000000115023
+          ],
+          "candidateP50P95": [
+            0.0029999999999752447,
+            0.003999999999892978
+          ],
+          "pairedDeltaP50P95": [
+            0.0,
+            0.001000000000139778
+          ],
+          "ABDeltaP50": -2.220446049250313e-13,
+          "BADeltaP50": 0.0,
+          "candidateLowerPairs": 12,
+          "equalPairs": 8,
+          "deltaMinMax": [
+            -0.007000000000090267,
+            0.0019999999998354667
+          ]
+        }
+      },
+      "wallP50ChangePercent": 7.679083094555872,
+      "pair0WallMS": [
+        0.004041939973831177,
+        0.002250075340270996
+      ]
+    },
+    {
+      "group": "A1a",
+      "profile": "same-completion-240-reads",
+      "iterationsPerRow": 240,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            0.36512501537799835,
+            0.37241727113723755
+          ],
+          "candidateP50P95": [
+            0.0069998204708099365,
+            0.007249414920806885
+          ],
+          "pairedDeltaP50P95": [
+            -0.3581242635846138,
+            -0.35508256405591965
+          ],
+          "ABDeltaP50": -0.3565419465303421,
+          "BADeltaP50": -0.3581661731004715,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -0.36637578159570694,
+            -0.3550006076693535
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            0.365,
+            0.373
+          ],
+          "candidateP50P95": [
+            0.007,
+            0.008
+          ],
+          "pairedDeltaP50P95": [
+            -0.358,
+            -0.355
+          ],
+          "ABDeltaP50": -0.357,
+          "BADeltaP50": -0.358,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -0.366,
+            -0.355
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            0.36599999999986643,
+            0.37399999999987443
+          ],
+          "candidateP50P95": [
+            0.008000000000008,
+            0.009000000000147779
+          ],
+          "pairedDeltaP50P95": [
+            -0.35799999999985843,
+            -0.3549999999998832
+          ],
+          "ABDeltaP50": -0.35700000000016274,
+          "BADeltaP50": -0.35799999999985843,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -0.36500000000017074,
+            -0.3549999999998832
+          ]
+        }
+      },
+      "wallP50ChangePercent": -98.08289758959316,
+      "pair0WallMS": [
+        0.3665415570139885,
+        0.007249414920806885
+      ]
+    },
+    {
+      "group": "R1b",
+      "profile": "new-material-first-write",
+      "iterationsPerRow": 1,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            0.14137476682662964,
+            0.14975015074014664
+          ],
+          "candidateP50P95": [
+            0.0732913613319397,
+            0.07774960249662399
+          ],
+          "pairedDeltaP50P95": [
+            -0.06829202175140381,
+            -0.06304215639829636
+          ],
+          "ABDeltaP50": -0.07004104554653168,
+          "BADeltaP50": -0.0671660527586937,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -6.67987484484911,
+            -0.06274878978729248
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            0.142,
+            0.15
+          ],
+          "candidateP50P95": [
+            0.074,
+            0.079
+          ],
+          "pairedDeltaP50P95": [
+            -0.06899999999999999,
+            -0.06299999999999999
+          ],
+          "ABDeltaP50": -0.06999999999999999,
+          "BADeltaP50": -0.06699999999999999,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -6.123,
+            -0.06200000000000001
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            0.1430000000013365,
+            0.150999999998902
+          ],
+          "candidateP50P95": [
+            0.07499999999893703,
+            0.0800000000005241
+          ],
+          "pairedDeltaP50P95": [
+            -0.068999999996322,
+            -0.0630000000008124
+          ],
+          "ABDeltaP50": -0.07000000000090267,
+          "BADeltaP50": -0.0669999999978188,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -6.126000000005405,
+            -0.0630000000008124
+          ]
+        }
+      },
+      "wallP50ChangePercent": -48.158102766798415,
+      "pair0WallMS": [
+        7.22745805978775,
+        0.5475832149386406
+      ]
+    },
+    {
+      "group": "R1b",
+      "profile": "same-color-120-writes",
+      "iterationsPerRow": 120,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            15.55266696959734,
+            15.899750404059887
+          ],
+          "candidateP50P95": [
+            3.908291459083557,
+            4.028459079563618
+          ],
+          "pairedDeltaP50P95": [
+            -11.665250174701214,
+            -11.45891658961773
+          ],
+          "ABDeltaP50": -11.659791693091393,
+          "BADeltaP50": -11.67004182934761,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -11.978915892541409,
+            -11.444415897130966
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            15.554,
+            15.901
+          ],
+          "candidateP50P95": [
+            3.909,
+            4.028
+          ],
+          "pairedDeltaP50P95": [
+            -11.658999999999999,
+            -11.458
+          ],
+          "ABDeltaP50": -11.657,
+          "BADeltaP50": -11.669999999999998,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -11.979,
+            -11.443
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            15.554000000001622,
+            15.927999999998832
+          ],
+          "candidateP50P95": [
+            3.9130000000007215,
+            4.032999999999731
+          ],
+          "pairedDeltaP50P95": [
+            -11.658999999998088,
+            -11.459000000002106
+          ],
+          "ABDeltaP50": -11.658000000000612,
+          "BADeltaP50": -11.670999999999765,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -11.97999999999766,
+            -11.445000000001926
+          ]
+        }
+      },
+      "wallP50ChangePercent": -74.87060279292572,
+      "pair0WallMS": [
+        15.893375501036644,
+        4.0420424193143845
+      ]
+    },
+    {
+      "group": "R1b",
+      "profile": "alternating-color-120-writes",
+      "iterationsPerRow": 120,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            11.439374648034573,
+            11.846750043332577
+          ],
+          "candidateP50P95": [
+            7.582124322652817,
+            7.918749935925007
+          ],
+          "pairedDeltaP50P95": [
+            -3.865666687488556,
+            -3.808083012700081
+          ],
+          "ABDeltaP50": -3.8682501763105392,
+          "BADeltaP50": -3.8615409284830093,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -4.192125052213669,
+            -3.7796664983034134
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            11.44,
+            11.848
+          ],
+          "candidateP50P95": [
+            7.583,
+            7.914
+          ],
+          "pairedDeltaP50P95": [
+            -3.8649999999999993,
+            -3.8150000000000004
+          ],
+          "ABDeltaP50": -3.869999999999999,
+          "BADeltaP50": -3.8599999999999994,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -4.192000000000001,
+            -3.7810000000000006
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            11.44299999999987,
+            11.889999999997514
+          ],
+          "candidateP50P95": [
+            7.5830000000003395,
+            7.915999999998036
+          ],
+          "pairedDeltaP50P95": [
+            -3.86599999999504,
+            -3.8139999999984298
+          ],
+          "ABDeltaP50": -3.8920000000004507,
+          "BADeltaP50": -3.8620000000015864,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -4.193999999994702,
+            -3.780000000002559
+          ]
+        }
+      },
+      "wallP50ChangePercent": -33.71906633064492,
+      "pair0WallMS": [
+        11.347624473273754,
+        7.530041038990021
+      ]
+    },
+    {
+      "group": "D1",
+      "profile": "first-evaluation-new-fixture-template-8-cards",
+      "iterationsPerRow": 1,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            5.907749757170677,
+            6.19241688400507
+          ],
+          "candidateP50P95": [
+            1.2849168851971626,
+            1.364000141620636
+          ],
+          "pairedDeltaP50P95": [
+            -4.611209034919739,
+            -4.465209320187569
+          ],
+          "ABDeltaP50": -4.608334042131901,
+          "BADeltaP50": -4.611209034919739,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -6.614000536501408,
+            -4.449083469808102
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            5.91,
+            6.177
+          ],
+          "candidateP50P95": [
+            1.288,
+            1.364
+          ],
+          "pairedDeltaP50P95": [
+            -4.611,
+            -4.463
+          ],
+          "ABDeltaP50": -4.611,
+          "BADeltaP50": -4.611,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -4.885,
+            -4.4510000000000005
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            5.913000000000501,
+            6.179999999998742
+          ],
+          "candidateP50P95": [
+            1.2930000000004327,
+            1.3679999999993697
+          ],
+          "pairedDeltaP50P95": [
+            -4.61299999999909,
+            -4.4599999999999085
+          ],
+          "ABDeltaP50": -4.61299999999909,
+          "BADeltaP50": -4.609000000000307,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -4.883999999998778,
+            -4.456000000001126
+          ]
+        }
+      },
+      "wallP50ChangePercent": -78.25031631311799,
+      "pair0WallMS": [
+        7.9380422830581665,
+        1.3240417465567589
+      ]
+    },
+    {
+      "group": "D1",
+      "profile": "first-evaluation-new-fixture-journal-empty-and-days",
+      "iterationsPerRow": 1,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            20.839291624724865,
+            23.179124109447002
+          ],
+          "candidateP50P95": [
+            19.666709005832672,
+            20.455249585211277
+          ],
+          "pairedDeltaP50P95": [
+            -1.7369575798511505,
+            -0.09712483733892441
+          ],
+          "ABDeltaP50": -2.201584167778492,
+          "BADeltaP50": -1.1019585654139519,
+          "candidateLowerPairs": 29,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -5.028667859733105,
+            0.07045827805995941
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            20.842,
+            23.097
+          ],
+          "candidateP50P95": [
+            19.649,
+            20.448
+          ],
+          "pairedDeltaP50P95": [
+            -1.7379999999999995,
+            -0.13000000000000256
+          ],
+          "ABDeltaP50": -2.2029999999999994,
+          "BADeltaP50": -1.1000000000000014,
+          "candidateLowerPairs": 29,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -3.465,
+            0.054000000000002046
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            23.0579999999998,
+            25.68899999999985
+          ],
+          "candidateP50P95": [
+            21.94699999999994,
+            22.873000000000587
+          ],
+          "pairedDeltaP50P95": [
+            -1.6499999999997073,
+            0.37299999999973465
+          ],
+          "ABDeltaP50": -2.4239999999995376,
+          "BADeltaP50": -1.2249999999998096,
+          "candidateLowerPairs": 28,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -3.8399999999996233,
+            0.6839999999996849
+          ]
+        }
+      },
+      "wallP50ChangePercent": -5.626787320836646,
+      "pair0WallMS": [
+        24.951959028840065,
+        19.92329116910696
+      ]
+    },
+    {
+      "group": "D1",
+      "profile": "repeated-same-input-template-8-cards",
+      "iterationsPerRow": 10,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            50.88804196566343,
+            52.654458209872246
+          ],
+          "candidateP50P95": [
+            6.455541588366032,
+            6.670666858553886
+          ],
+          "pairedDeltaP50P95": [
+            -44.39474921673536,
+            -43.83733309805393
+          ],
+          "ABDeltaP50": -44.46849972009659,
+          "BADeltaP50": -44.380709528923035,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -46.136416494846344,
+            -43.82058326154947
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            50.89,
+            52.656
+          ],
+          "candidateP50P95": [
+            6.457,
+            6.673
+          ],
+          "pairedDeltaP50P95": [
+            -44.394,
+            -43.837
+          ],
+          "ABDeltaP50": -44.469,
+          "BADeltaP50": -44.373,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -46.137,
+            -43.821
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            50.8930000000003,
+            52.661999999999765
+          ],
+          "candidateP50P95": [
+            6.460000000000576,
+            6.675999999998794
+          ],
+          "pairedDeltaP50P95": [
+            -44.40100000000058,
+            -43.858000000000175
+          ],
+          "ABDeltaP50": -44.470000000000454,
+          "BADeltaP50": -44.39200000000021,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -46.14100000000043,
+            -43.83600000000065
+          ]
+        }
+      },
+      "wallP50ChangePercent": -87.31422680259168,
+      "pair0WallMS": [
+        52.654458209872246,
+        6.518041715025902
+      ]
+    },
+    {
+      "group": "D1",
+      "profile": "repeated-same-input-journal-empty-and-days",
+      "iterationsPerRow": 10,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            38.83466683328152,
+            41.07754211872816
+          ],
+          "candidateP50P95": [
+            24.341500364243984,
+            25.165041908621788
+          ],
+          "pairedDeltaP50P95": [
+            -14.500292018055916,
+            -13.729125261306763
+          ],
+          "ABDeltaP50": -14.311916194856167,
+          "BADeltaP50": -14.62333370000124,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -17.900915816426277,
+            -13.710999861359596
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            38.812,
+            41.078
+          ],
+          "candidateP50P95": [
+            24.343,
+            25.167
+          ],
+          "pairedDeltaP50P95": [
+            -14.500999999999998,
+            -13.731000000000002
+          ],
+          "ABDeltaP50": -14.312999999999995,
+          "BADeltaP50": -14.622999999999998,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -17.901,
+            -13.709
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            38.815000000001376,
+            41.083000000000425
+          ],
+          "candidateP50P95": [
+            24.43799999999996,
+            25.228999999999502
+          ],
+          "pairedDeltaP50P95": [
+            -14.503000000001265,
+            -13.724000000001624
+          ],
+          "ABDeltaP50": -14.312999999999576,
+          "BADeltaP50": -14.622000000001023,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -17.820999999999643,
+            -13.707000000001912
+          ]
+        }
+      },
+      "wallP50ChangePercent": -37.32017717895499,
+      "pair0WallMS": [
+        40.525833144783974,
+        25.165041908621788
+      ]
+    },
+    {
+      "group": "D4",
+      "profile": "uncached-raw-decode-12",
+      "iterationsPerRow": 12,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            1.2116245925426483,
+            1.338583417236805
+          ],
+          "candidateP50P95": [
+            1.242457889020443,
+            1.3146661221981049
+          ],
+          "pairedDeltaP50P95": [
+            0.030292198061943054,
+            0.12233387678861618
+          ],
+          "ABDeltaP50": -0.061083585023880005,
+          "BADeltaP50": 0.08595827966928482,
+          "candidateLowerPairs": 14,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -0.12120790779590607,
+            0.1382920891046524
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            1.214,
+            1.339
+          ],
+          "candidateP50P95": [
+            1.243,
+            1.315
+          ],
+          "pairedDeltaP50P95": [
+            0.029000000000000137,
+            0.121
+          ],
+          "ABDeltaP50": -0.062000000000000055,
+          "BADeltaP50": 0.08599999999999985,
+          "candidateLowerPairs": 14,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -0.121,
+            0.139
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            1.2289999999985923,
+            1.7270000000024766
+          ],
+          "candidateP50P95": [
+            1.2439999999998008,
+            1.6500000000014836
+          ],
+          "pairedDeltaP50P95": [
+            0.026999999999333113,
+            0.453999999997734
+          ],
+          "ABDeltaP50": -0.35000000000096065,
+          "BADeltaP50": 0.3619999999990853,
+          "candidateLowerPairs": 14,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -0.5510000000015225,
+            0.5489999999994666
+          ]
+        }
+      },
+      "wallP50ChangePercent": 2.5447895880925886,
+      "pair0WallMS": [
+        1.2116245925426483,
+        1.2419167906045914
+      ]
+    },
+    {
+      "group": "D4",
+      "profile": "new-operation-new-item-R60-U12",
+      "iterationsPerRow": 1,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            15.619750134646893,
+            16.252041794359684
+          ],
+          "candidateP50P95": [
+            9.94291715323925,
+            10.391583666205406
+          ],
+          "pairedDeltaP50P95": [
+            -5.69720845669508,
+            -5.308542400598526
+          ],
+          "ABDeltaP50": -5.698958411812782,
+          "BADeltaP50": -5.597665905952454,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -24.247124791145325,
+            -5.283624865114689
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            15.369,
+            15.747
+          ],
+          "candidateP50P95": [
+            9.694,
+            10.125
+          ],
+          "pairedDeltaP50P95": [
+            -5.642999999999999,
+            -5.348000000000001
+          ],
+          "ABDeltaP50": -5.696999999999999,
+          "BADeltaP50": -5.600999999999999,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -20.641999999999996,
+            -5.291
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            15.446000000000737,
+            15.858999999998957
+          ],
+          "candidateP50P95": [
+            9.774999999999423,
+            10.208000000000439
+          ],
+          "pairedDeltaP50P95": [
+            -5.651000000000295,
+            -5.334000000001282
+          ],
+          "ABDeltaP50": -5.723999999997176,
+          "BADeltaP50": -5.570000000002295,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -20.658000000000953,
+            -5.304000000002418
+          ]
+        }
+      },
+      "wallP50ChangePercent": -36.34394233244228,
+      "pair0WallMS": [
+        35.631416365504265,
+        11.38429157435894
+      ]
+    },
+    {
+      "group": "D4",
+      "profile": "next-operation-existing-item-R60-U12",
+      "iterationsPerRow": 1,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            6.162791512906551,
+            6.354166194796562
+          ],
+          "candidateP50P95": [
+            4.022333770990372,
+            4.174999892711639
+          ],
+          "pairedDeltaP50P95": [
+            -2.1539581939578056,
+            -1.996167004108429
+          ],
+          "ABDeltaP50": -2.217249944806099,
+          "BADeltaP50": -2.120416611433029,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -3.3453330397605896,
+            -1.933208666741848
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            6.165,
+            6.356
+          ],
+          "candidateP50P95": [
+            4.023,
+            4.173
+          ],
+          "pairedDeltaP50P95": [
+            -2.152,
+            -1.9939999999999998
+          ],
+          "ABDeltaP50": -2.25,
+          "BADeltaP50": -2.12,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -3.3469999999999995,
+            -1.9319999999999995
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            6.184999999998553,
+            6.377999999997996
+          ],
+          "candidateP50P95": [
+            4.03900000000057,
+            4.1919999999997515
+          ],
+          "pairedDeltaP50P95": [
+            -2.1559999999993806,
+            -1.9919999999977733
+          ],
+          "ABDeltaP50": -2.2540000000006444,
+          "BADeltaP50": -2.117999999999398,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -3.3509999999985496,
+            -1.9289999999987373
+          ]
+        }
+      },
+      "wallP50ChangePercent": -34.731951217779844,
+      "pair0WallMS": [
+        7.573000155389309,
+        4.227667115628719
+      ]
+    },
+    {
+      "group": "D5",
+      "profile": "pure-validation-T100-M150",
+      "iterationsPerRow": 10,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            7.626499980688095,
+            7.796499878168106
+          ],
+          "candidateP50P95": [
+            5.6824591010808945,
+            5.864500068128109
+          ],
+          "pairedDeltaP50P95": [
+            -1.9504157826304436,
+            -1.8533337861299515
+          ],
+          "ABDeltaP50": -1.9256668165326118,
+          "BADeltaP50": -1.9627083092927933,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -2.065165899693966,
+            -1.852123998105526
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            7.627,
+            7.798
+          ],
+          "candidateP50P95": [
+            5.683,
+            5.865
+          ],
+          "pairedDeltaP50P95": [
+            -1.9499999999999993,
+            -1.854
+          ],
+          "ABDeltaP50": -1.9249999999999998,
+          "BADeltaP50": -1.963,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -2.0650000000000004,
+            -1.8520000000000003
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            7.6279999999968595,
+            7.798999999998557
+          ],
+          "candidateP50P95": [
+            5.684999999999718,
+            5.866000000001037
+          ],
+          "pairedDeltaP50P95": [
+            -1.9489999999997565,
+            -1.8419999999963466
+          ],
+          "ABDeltaP50": -1.9260000000009825,
+          "BADeltaP50": -1.961999999998909,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -2.065999999999235,
+            -1.837000000001865
+          ]
+        }
+      },
+      "wallP50ChangePercent": -25.49060361279646,
+      "pair0WallMS": [
+        7.6879579573869705,
+        5.734791979193687
+      ]
+    },
+    {
+      "group": "D5",
+      "profile": "new-file-save-load-transaction",
+      "iterationsPerRow": 1,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            8.912249468266964,
+            9.27779171615839
+          ],
+          "candidateP50P95": [
+            8.025875315070152,
+            8.59262514859438
+          ],
+          "pairedDeltaP50P95": [
+            -0.9675417095422745,
+            -0.505874864757061
+          ],
+          "ABDeltaP50": -1.0905424132943153,
+          "BADeltaP50": -0.6813332438468933,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -2.0823339000344276,
+            -0.05708262324333191
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            8.696,
+            9.056
+          ],
+          "candidateP50P95": [
+            7.943,
+            8.409
+          ],
+          "pairedDeltaP50P95": [
+            -0.8440000000000003,
+            -0.4380000000000006
+          ],
+          "ABDeltaP50": -0.980999999999999,
+          "BADeltaP50": -0.5690000000000008,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -1.9629999999999992,
+            -0.38399999999999856
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            8.697000000001509,
+            9.057999999999566
+          ],
+          "candidateP50P95": [
+            7.943999999998397,
+            8.410999999998836
+          ],
+          "pairedDeltaP50P95": [
+            -0.8470000000002642,
+            -0.437000000001575
+          ],
+          "ABDeltaP50": -0.9830000000015104,
+          "BADeltaP50": -0.5700000000032901,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -1.962999999999937,
+            -0.3829999999993561
+          ]
+        }
+      },
+      "wallP50ChangePercent": -9.945571613012449,
+      "pair0WallMS": [
+        10.674959048628807,
+        8.59262514859438
+      ]
+    },
+    {
+      "group": "D5",
+      "profile": "existing-file-save-load-transaction",
+      "iterationsPerRow": 1,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            8.6537916213274,
+            22.807708010077477
+          ],
+          "candidateP50P95": [
+            7.968500256538391,
+            8.472500368952751
+          ],
+          "pairedDeltaP50P95": [
+            -0.6874576210975647,
+            -0.4013329744338989
+          ],
+          "ABDeltaP50": -0.653998926281929,
+          "BADeltaP50": -0.6874576210975647,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -16.31262432783842,
+            -0.32579153776168823
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            8.605,
+            8.77
+          ],
+          "candidateP50P95": [
+            7.827,
+            8.114
+          ],
+          "pairedDeltaP50P95": [
+            -0.7819999999999991,
+            -0.5640000000000001
+          ],
+          "ABDeltaP50": -0.8159999999999998,
+          "BADeltaP50": -0.7699999999999996,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -0.9329999999999998,
+            -0.5220000000000002
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            8.60699999999781,
+            8.774000000002502
+          ],
+          "candidateP50P95": [
+            7.82599999999789,
+            8.115000000000094
+          ],
+          "pairedDeltaP50P95": [
+            -0.7880000000000109,
+            -0.5649999999981503
+          ],
+          "ABDeltaP50": -0.8189999999999031,
+          "BADeltaP50": -0.7860000000015077,
+          "candidateLowerPairs": 30,
+          "equalPairs": 0,
+          "deltaMinMax": [
+            -0.9329999999998506,
+            -0.5240000000021894
+          ]
+        }
+      },
+      "wallP50ChangePercent": -7.91897233924721,
+      "pair0WallMS": [
+        8.724041283130646,
+        7.93249998241663
+      ]
+    }
+  ],
+  "instrumentationFloors": [
+    {
+      "group": "A1a",
+      "profile": "instrumentation-floor",
+      "iterationsPerRow": 1,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            0,
+            4.190951585769653e-05
+          ],
+          "candidateP50P95": [
+            0,
+            4.190951585769653e-05
+          ],
+          "pairedDeltaP50P95": [
+            0.0,
+            4.190951585769653e-05
+          ],
+          "ABDeltaP50": 0,
+          "BADeltaP50": 0,
+          "candidateLowerPairs": 4,
+          "equalPairs": 20,
+          "deltaMinMax": [
+            -8.288770914077759e-05,
+            4.190951585769653e-05
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            0,
+            0.001
+          ],
+          "candidateP50P95": [
+            0,
+            0.001
+          ],
+          "pairedDeltaP50P95": [
+            0.0,
+            0.001
+          ],
+          "ABDeltaP50": 0,
+          "BADeltaP50": 0.0,
+          "candidateLowerPairs": 8,
+          "equalPairs": 14,
+          "deltaMinMax": [
+            -0.002,
+            0.001
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            0.001000000000139778,
+            0.0020000000000575113
+          ],
+          "candidateP50P95": [
+            0.0009999999999177334,
+            0.0020000000000575113
+          ],
+          "pairedDeltaP50P95": [
+            -2.220446049250313e-13,
+            0.001000000000139778
+          ],
+          "ABDeltaP50": 0.0,
+          "BADeltaP50": -2.220446049250313e-13,
+          "candidateLowerPairs": 15,
+          "equalPairs": 8,
+          "deltaMinMax": [
+            -0.0020000000000575113,
+            0.0020000000000575113
+          ]
+        }
+      },
+      "wallP50ChangePercent": null,
+      "pair0WallMS": [
+        8.288770914077759e-05,
+        0
+      ]
+    },
+    {
+      "group": "R1b",
+      "profile": "instrumentation-floor",
+      "iterationsPerRow": 1,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            0,
+            4.0978193283081055e-05
+          ],
+          "candidateP50P95": [
+            0,
+            4.190951585769653e-05
+          ],
+          "pairedDeltaP50P95": [
+            0,
+            4.190951585769653e-05
+          ],
+          "ABDeltaP50": 0,
+          "BADeltaP50": 0,
+          "candidateLowerPairs": 2,
+          "equalPairs": 17,
+          "deltaMinMax": [
+            -4.0978193283081055e-05,
+            4.190951585769653e-05
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            0,
+            0.001
+          ],
+          "candidateP50P95": [
+            0,
+            0.002
+          ],
+          "pairedDeltaP50P95": [
+            0.0,
+            0.001
+          ],
+          "ABDeltaP50": 0,
+          "BADeltaP50": 0,
+          "candidateLowerPairs": 5,
+          "equalPairs": 14,
+          "deltaMinMax": [
+            -0.002,
+            0.002
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            0.0010000000010279564,
+            0.004000000000559112
+          ],
+          "candidateP50P95": [
+            0.0010000000010279564,
+            0.0029999999995311555
+          ],
+          "pairedDeltaP50P95": [
+            -3.552713678800501e-12,
+            0.0010000000010279564
+          ],
+          "ABDeltaP50": -3.552713678800501e-12,
+          "BADeltaP50": -3.552713678800501e-12,
+          "candidateLowerPairs": 16,
+          "equalPairs": 10,
+          "deltaMinMax": [
+            -0.0020000000020559128,
+            0.0020000000020559128
+          ]
+        }
+      },
+      "wallP50ChangePercent": null,
+      "pair0WallMS": [
+        0,
+        4.0978193283081055e-05
+      ]
+    },
+    {
+      "group": "D1",
+      "profile": "instrumentation-floor",
+      "iterationsPerRow": 1,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            0,
+            4.190951585769653e-05
+          ],
+          "candidateP50P95": [
+            0,
+            4.190951585769653e-05
+          ],
+          "pairedDeltaP50P95": [
+            0,
+            4.190951585769653e-05
+          ],
+          "ABDeltaP50": 0,
+          "BADeltaP50": 0,
+          "candidateLowerPairs": 8,
+          "equalPairs": 17,
+          "deltaMinMax": [
+            -4.190951585769653e-05,
+            4.190951585769653e-05
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            0,
+            0.002
+          ],
+          "candidateP50P95": [
+            0.001,
+            0.001
+          ],
+          "pairedDeltaP50P95": [
+            0,
+            0.001
+          ],
+          "ABDeltaP50": 0.0,
+          "BADeltaP50": 0.0,
+          "candidateLowerPairs": 8,
+          "equalPairs": 12,
+          "deltaMinMax": [
+            -0.002,
+            0.001
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            0.0010000000010279564,
+            0.006000000000838668
+          ],
+          "candidateP50P95": [
+            0.0010000000010279564,
+            0.002000000000279556
+          ],
+          "pairedDeltaP50P95": [
+            0.0,
+            0.0010000000010279564
+          ],
+          "ABDeltaP50": -1.7763568394002505e-12,
+          "BADeltaP50": 1.7763568394002505e-12,
+          "candidateLowerPairs": 14,
+          "equalPairs": 5,
+          "deltaMinMax": [
+            -0.02200000000129876,
+            0.0010000000010279564
+          ]
+        }
+      },
+      "wallP50ChangePercent": null,
+      "pair0WallMS": [
+        4.0978193283081055e-05,
+        0
+      ]
+    },
+    {
+      "group": "D4",
+      "profile": "instrumentation-floor",
+      "iterationsPerRow": 1,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            0,
+            4.190951585769653e-05
+          ],
+          "candidateP50P95": [
+            0,
+            4.190951585769653e-05
+          ],
+          "pairedDeltaP50P95": [
+            0,
+            4.190951585769653e-05
+          ],
+          "ABDeltaP50": 0,
+          "BADeltaP50": 0.0,
+          "candidateLowerPairs": 8,
+          "equalPairs": 17,
+          "deltaMinMax": [
+            -4.190951585769653e-05,
+            4.190951585769653e-05
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            0,
+            0.002
+          ],
+          "candidateP50P95": [
+            0,
+            0.001
+          ],
+          "pairedDeltaP50P95": [
+            0,
+            0.001
+          ],
+          "ABDeltaP50": 0,
+          "BADeltaP50": 0.0,
+          "candidateLowerPairs": 10,
+          "equalPairs": 13,
+          "deltaMinMax": [
+            -0.001,
+            0.002
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            0.0010000000010279564,
+            0.0020000000020559128
+          ],
+          "candidateP50P95": [
+            0.0010000000010279564,
+            0.0020000000020559128
+          ],
+          "pairedDeltaP50P95": [
+            0.0,
+            0.0020000000020559128
+          ],
+          "ABDeltaP50": 0.0,
+          "BADeltaP50": 0.0,
+          "candidateLowerPairs": 12,
+          "equalPairs": 9,
+          "deltaMinMax": [
+            -0.0020000000020559128,
+            0.0020000000020559128
+          ]
+        }
+      },
+      "wallP50ChangePercent": null,
+      "pair0WallMS": [
+        8.288770914077759e-05,
+        4.0978193283081055e-05
+      ]
+    },
+    {
+      "group": "D5",
+      "profile": "instrumentation-floor",
+      "iterationsPerRow": 1,
+      "pairs": 30,
+      "AB": 15,
+      "BA": 15,
+      "metrics": {
+        "wallMS": {
+          "originalP50P95": [
+            0,
+            4.190951585769653e-05
+          ],
+          "candidateP50P95": [
+            0,
+            4.190951585769653e-05
+          ],
+          "pairedDeltaP50P95": [
+            0,
+            4.190951585769653e-05
+          ],
+          "ABDeltaP50": 0,
+          "BADeltaP50": 0,
+          "candidateLowerPairs": 5,
+          "equalPairs": 20,
+          "deltaMinMax": [
+            -0.00012479722499847412,
+            4.190951585769653e-05
+          ]
+        },
+        "mainThreadCPUMS": {
+          "originalP50P95": [
+            0,
+            0.001
+          ],
+          "candidateP50P95": [
+            0,
+            0.002
+          ],
+          "pairedDeltaP50P95": [
+            0.0,
+            0.001
+          ],
+          "ABDeltaP50": 0.0,
+          "BADeltaP50": 0,
+          "candidateLowerPairs": 10,
+          "equalPairs": 12,
+          "deltaMinMax": [
+            -0.002,
+            0.001
+          ]
+        },
+        "processCPUMS": {
+          "originalP50P95": [
+            0.0010000000010279564,
+            0.0020000000020559128
+          ],
+          "candidateP50P95": [
+            0.0010000000010279564,
+            0.0020000000020559128
+          ],
+          "pairedDeltaP50P95": [
+            0.0,
+            0.0010000000010279564
+          ],
+          "ABDeltaP50": 0.0,
+          "BADeltaP50": 3.552713678800501e-12,
+          "candidateLowerPairs": 11,
+          "equalPairs": 9,
+          "deltaMinMax": [
+            -0.0020000000056086265,
+            0.0010000000010279564
+          ]
+        }
+      },
+      "wallP50ChangePercent": null,
+      "pair0WallMS": [
+        0.00012479722499847412,
+        0
+      ]
+    }
+  ],
+  "lifecycle": {
+    "weakSlots": 98,
+    "slotsPerLane": 49,
+    "materialCountPerLane": 16,
+    "stages": [
+      {
+        "stage": "candidate-inside-owner-scope",
+        "elapsedMS": 0.3883754834532738,
+        "polls": 0,
+        "candidate": {
+          "trackedMaterials": 16,
+          "rootAlive": true,
+          "nodeAlive": 16,
+          "geometryAlive": 16,
+          "materialAlive": 16
+        },
+        "original": {
+          "trackedMaterials": 0,
+          "rootAlive": false,
+          "nodeAlive": 0,
+          "geometryAlive": 0,
+          "materialAlive": 0
+        }
+      },
+      {
+        "stage": "after-candidate-committed-scope",
+        "elapsedMS": 52.1597508341074,
+        "polls": 0,
+        "candidate": {
+          "trackedMaterials": 16,
+          "rootAlive": false,
+          "nodeAlive": 0,
+          "geometryAlive": 0,
+          "materialAlive": 0
+        },
+        "original": {
+          "trackedMaterials": 0,
+          "rootAlive": false,
+          "nodeAlive": 0,
+          "geometryAlive": 0,
+          "materialAlive": 0
+        }
+      },
+      {
+        "stage": "original-inside-owner-scope",
+        "elapsedMS": 52.62433364987373,
+        "polls": 0,
+        "candidate": {
+          "trackedMaterials": 16,
+          "rootAlive": false,
+          "nodeAlive": 0,
+          "geometryAlive": 0,
+          "materialAlive": 0
+        },
+        "original": {
+          "trackedMaterials": 16,
+          "rootAlive": true,
+          "nodeAlive": 16,
+          "geometryAlive": 16,
+          "materialAlive": 16
+        }
+      },
+      {
+        "stage": "after-both-committed-scopes",
+        "elapsedMS": 59.57750044763088,
+        "polls": 0,
+        "candidate": {
+          "trackedMaterials": 16,
+          "rootAlive": false,
+          "nodeAlive": 0,
+          "geometryAlive": 0,
+          "materialAlive": 0
+        },
+        "original": {
+          "trackedMaterials": 16,
+          "rootAlive": false,
+          "nodeAlive": 0,
+          "geometryAlive": 0,
+          "materialAlive": 0
+        }
+      },
+      {
+        "stage": "after-flush",
+        "elapsedMS": 59.623667038977146,
+        "polls": 0,
+        "candidate": {
+          "trackedMaterials": 16,
+          "rootAlive": false,
+          "nodeAlive": 0,
+          "geometryAlive": 0,
+          "materialAlive": 0
+        },
+        "original": {
+          "trackedMaterials": 16,
+          "rootAlive": false,
+          "nodeAlive": 0,
+          "geometryAlive": 0,
+          "materialAlive": 0
+        }
+      },
+      {
+        "stage": "after-bounded-drain",
+        "elapsedMS": 59.63233392685652,
+        "polls": 0,
+        "candidate": {
+          "trackedMaterials": 16,
+          "rootAlive": false,
+          "nodeAlive": 0,
+          "geometryAlive": 0,
+          "materialAlive": 0
+        },
+        "original": {
+          "trackedMaterials": 16,
+          "rootAlive": false,
+          "nodeAlive": 0,
+          "geometryAlive": 0,
+          "materialAlive": 0
+        }
+      }
+    ],
+    "uniformBits": [
+      1023583592,
+      1049124803,
+      1055692122
+    ],
+    "all32SubmittedUniformsMatchExpectedBits": true,
+    "all32InitialUniformsNil": true,
+    "polls": 0,
+    "requestedPollIntervalMilliseconds": 20,
+    "zeroDetach": true,
+    "statusRecordedBeforeAssertions": true,
+    "finalStrongNilAssertionsPassed": true
+  },
+  "D4RawRestored": {
+    "CuePhys/Data/Services/DrillContentService.swift": {
+      "symbol": "static func decodeDrillFromBundle(",
+      "exactFunctionBytesEqual": true,
+      "functionSHA256": "4e3fd056db58201cbf4e3f2fc2ac1bf6ede90772b87b2ee18f22279fa4f607f3",
+      "sourceSHA256": "87f5456e8863fdab8e2a42111e9fa279f8385c2dbe9dac0447519ad550c006f6"
+    },
+    "CuePhys/Data/Services/PlanContentService.swift": {
+      "symbol": "static func decodePlanFromBundle(",
+      "exactFunctionBytesEqual": true,
+      "functionSHA256": "817becd712a2c904a81e7665c5332cab5f7f8f93054831781bfe3f1192b045b4",
+      "sourceSHA256": "fb1e40642631027328881063a8d70c94ad2e858265889f6d2a2121ed933772fe"
+    }
+  },
+  "sampledMemoryEvents": {
+    "A1a": [
+      {
+        "footprintBytes": "29461216",
+        "residentBytes": "264798208",
+        "state": "before-256-memos"
+      },
+      {
+        "footprintBytes": "31116000",
+        "residentBytes": "266452992",
+        "state": "held-256-memos-shared-prediction"
+      },
+      {
+        "footprintBytes": "31116000",
+        "residentBytes": "266452992",
+        "state": "after-explicit-derived-purge"
+      },
+      {
+        "footprintBytes": "31116000",
+        "residentBytes": "266452992",
+        "state": "after-owner-release-and-autoreleasepool"
+      }
+    ],
+    "D1": [
+      {
+        "footprintBytes": "31296224",
+        "residentBytes": "267419648",
+        "state": "before-D1-fixtures"
+      },
+      {
+        "footprintBytes": "42978016",
+        "residentBytes": "288636928",
+        "state": "after-D1-first-evaluation-new-fixture-fixture-pool-release"
+      },
+      {
+        "footprintBytes": "43420384",
+        "residentBytes": "290422784",
+        "state": "after-D1-repeated-same-input-fixture-pool-release"
+      }
+    ],
+    "D4": [
+      {
+        "footprintBytes": "43469536",
+        "residentBytes": "290652160",
+        "state": "before-D4-contexts"
+      },
+      {
+        "footprintBytes": "47254240",
+        "residentBytes": "299892736",
+        "state": "after-D4-context-autoreleasepools"
+      }
+    ],
+    "D5": [
+      {
+        "footprintBytes": "45861600",
+        "residentBytes": "299663360",
+        "state": "before-D5-archive"
+      },
+      {
+        "footprintBytes": "76073792",
+        "residentBytes": "330301440",
+        "state": "after-D5-pairs-before-local-values-release"
+      },
+      {
+        "footprintBytes": "46140224",
+        "residentBytes": "330137600",
+        "state": "after-D5-archive-autoreleasepool"
+      }
+    ],
+    "R1b": [
+      {
+        "footprintBytes": "85166912",
+        "residentBytes": "373440512",
+        "state": "before-materials"
+      },
+      {
+        "footprintBytes": "85117760",
+        "residentBytes": "373391360",
+        "state": "held-16-materials-with-submission-metadata"
+      },
+      {
+        "footprintBytes": "46566208",
+        "residentBytes": "364707840",
+        "state": "after-material-owner-release"
+      }
+    ]
+  },
+  "limitations": [
+    "same-process source-algorithm microbenchmarks, not old/new whole App binaries",
+    "D1 new independent-graph protocol; never pool with r3/r4",
+    "first-use denotes new object/input/file, not cold process/OS cache",
+    "memory endpoints are neither allocations nor interval/process peaks nor cache exact bytes",
+    "R1b extra checkpoint/probe attachments change outside-window allocation; cannot compare r3 endpoint deltas as cache net bytes",
+    "no native UI/continuous 3-round/GPU/FPS/thermal acceptance",
+    "actual -O/no-DEBUG/coverage/toolchain and original xcresult SHA separately reviewed by root"
+  ]
+}

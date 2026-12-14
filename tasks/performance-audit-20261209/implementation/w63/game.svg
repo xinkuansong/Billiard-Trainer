@@ -1,0 +1,113 @@
+<svg width="1120" height="784" viewBox="0 0 1120 784" xmlns="http://www.w3.org/2000/svg">
+<rect width="1120" height="784" fill="#F5F8FA"/>
+<g font-family="PingFang SC, Helvetica Neue, sans-serif">
+<text x="44" y="53" text-anchor="start" font-size="32" font-weight="600" fill="#112E40">每日清台 3D  ·  满桌开局后实打 13 杆</text>
+<text x="1072" y="51" text-anchor="end" font-size="19" font-weight="400" fill="#50697B">A16 iPad    /    W64 隔离版</text>
+<text x="46" y="90" text-anchor="start" font-size="21" font-weight="400" fill="#50697B">普通杆平均 51.71 FPS，前 8 杆为 49.11 FPS，后 5 杆为 56.78 FPS。</text>
+<rect x="38" y="115" width="1044" height="590" rx="18" fill="white"/>
+<text x="67" y="155" text-anchor="start" font-size="22" font-weight="600" fill="#007569">出杆到停球的平均上屏帧率</text>
+<text x="1050" y="155" text-anchor="end" font-size="17" font-weight="400" fill="#50697B">目标 60 FPS</text>
+<text x="67" y="412" text-anchor="start" font-size="22" font-weight="600" fill="#AA470C">停球时仍在等待执行的绘制请求</text>
+<text x="1050" y="412" text-anchor="end" font-size="17" font-weight="400" fill="#50697B">单位为次</text>
+<path d="M124 350.0 L1050 350.0" stroke="#D9E4EB" stroke-width="1.3"/>
+<text x="106" y="356.0" text-anchor="end" font-size="16" font-weight="400" fill="#50697B">40</text>
+<path d="M124 313.75 L1050 313.75" stroke="#D9E4EB" stroke-width="1.3"/>
+<text x="106" y="319.75" text-anchor="end" font-size="16" font-weight="400" fill="#50697B">45</text>
+<path d="M124 277.5 L1050 277.5" stroke="#D9E4EB" stroke-width="1.3"/>
+<text x="106" y="283.5" text-anchor="end" font-size="16" font-weight="400" fill="#50697B">50</text>
+<path d="M124 241.25 L1050 241.25" stroke="#D9E4EB" stroke-width="1.3"/>
+<text x="106" y="247.25" text-anchor="end" font-size="16" font-weight="400" fill="#50697B">55</text>
+<path d="M124 205.0 L1050 205.0" stroke="#D9E4EB" stroke-width="1.3"/>
+<text x="106" y="211.0" text-anchor="end" font-size="16" font-weight="400" fill="#50697B">60</text>
+<path d="M124 598.0 L1050 598.0" stroke="#D9E4EB" stroke-width="1.3"/>
+<text x="106" y="604.0" text-anchor="end" font-size="16" font-weight="400" fill="#50697B">0</text>
+<path d="M124 552.0 L1050 552.0" stroke="#D9E4EB" stroke-width="1.3"/>
+<text x="106" y="558.0" text-anchor="end" font-size="16" font-weight="400" fill="#50697B">100</text>
+<path d="M124 506.0 L1050 506.0" stroke="#D9E4EB" stroke-width="1.3"/>
+<text x="106" y="512.0" text-anchor="end" font-size="16" font-weight="400" fill="#50697B">200</text>
+<path d="M124 460.0 L1050 460.0" stroke="#D9E4EB" stroke-width="1.3"/>
+<text x="106" y="466.0" text-anchor="end" font-size="16" font-weight="400" fill="#50697B">300</text>
+<path d="M124 646 L1050 646" stroke="#D9E4EB" stroke-width="1.3"/>
+<text x="107" y="633" text-anchor="end" font-size="17" font-weight="400" fill="#50697B">杆次</text>
+<text x="107" y="678" text-anchor="end" font-size="17" font-weight="400" fill="#50697B">球数</text>
+<circle cx="154" cy="277.8644019754812" r="6" fill="#007569"/>
+<text x="154" y="263.8644019754812" text-anchor="middle" font-size="18" font-weight="600" fill="#007569">49.9</text>
+<rect x="139" y="578.22" width="30" height="19.78" rx="2" fill="#AA470C"/>
+<text x="154" y="566.22" text-anchor="middle" font-size="17" font-weight="600" fill="#AA470C">43</text>
+<text x="154" y="633" text-anchor="middle" font-size="18" font-weight="600" fill="#112E40">1</text>
+<text x="154" y="678" text-anchor="middle" font-size="18" font-weight="400" fill="#50697B">16</text>
+<circle cx="226" cy="266.5265705178564" r="6" fill="#007569"/>
+<text x="226" y="252.52657051785638" text-anchor="middle" font-size="18" font-weight="600" fill="#007569">51.5</text>
+<rect x="211" y="549.7" width="30" height="48.300000000000004" rx="2" fill="#AA470C"/>
+<text x="226" y="537.7" text-anchor="middle" font-size="17" font-weight="600" fill="#AA470C">105</text>
+<text x="226" y="633" text-anchor="middle" font-size="18" font-weight="600" fill="#112E40">2</text>
+<text x="226" y="678" text-anchor="middle" font-size="18" font-weight="400" fill="#50697B">15</text>
+<circle cx="298" cy="262.7594771654134" r="6" fill="#007569"/>
+<text x="298" y="248.7594771654134" text-anchor="middle" font-size="18" font-weight="600" fill="#007569">52.0</text>
+<rect x="283" y="556.14" width="30" height="41.86" rx="2" fill="#AA470C"/>
+<text x="298" y="544.14" text-anchor="middle" font-size="17" font-weight="600" fill="#AA470C">91</text>
+<text x="298" y="633" text-anchor="middle" font-size="18" font-weight="600" fill="#112E40">3</text>
+<text x="298" y="678" text-anchor="middle" font-size="18" font-weight="400" fill="#50697B">14</text>
+<circle cx="370" cy="286.510644442294" r="6" fill="#007569"/>
+<text x="370" y="272.510644442294" text-anchor="middle" font-size="18" font-weight="600" fill="#007569">48.8</text>
+<rect x="355" y="513.36" width="30" height="84.64" rx="2" fill="#AA470C"/>
+<text x="370" y="501.36" text-anchor="middle" font-size="17" font-weight="600" fill="#AA470C">184</text>
+<text x="370" y="633" text-anchor="middle" font-size="18" font-weight="600" fill="#112E40">4</text>
+<text x="370" y="678" text-anchor="middle" font-size="18" font-weight="400" fill="#50697B">13</text>
+<circle cx="442" cy="294.7753491751215" r="6" fill="#007569"/>
+<text x="442" y="280.7753491751215" text-anchor="middle" font-size="18" font-weight="600" fill="#007569">47.6</text>
+<rect x="427" y="518.88" width="30" height="79.12" rx="2" fill="#AA470C"/>
+<text x="442" y="506.88" text-anchor="middle" font-size="17" font-weight="600" fill="#AA470C">172</text>
+<text x="442" y="633" text-anchor="middle" font-size="18" font-weight="600" fill="#112E40">5</text>
+<text x="442" y="678" text-anchor="middle" font-size="18" font-weight="400" fill="#50697B">12</text>
+<circle cx="514" cy="306.97330852886034" r="6" fill="#007569"/>
+<text x="514" y="292.97330852886034" text-anchor="middle" font-size="18" font-weight="600" fill="#007569">45.9</text>
+<rect x="499" y="464.6" width="30" height="133.4" rx="2" fill="#AA470C"/>
+<text x="514" y="452.6" text-anchor="middle" font-size="17" font-weight="600" fill="#AA470C">290</text>
+<text x="514" y="633" text-anchor="middle" font-size="18" font-weight="600" fill="#112E40">6</text>
+<text x="514" y="678" text-anchor="middle" font-size="18" font-weight="400" fill="#50697B">12</text>
+<circle cx="586" cy="265.58806449643026" r="6" fill="#007569"/>
+<text x="586" y="251.58806449643026" text-anchor="middle" font-size="18" font-weight="600" fill="#007569">51.6</text>
+<rect x="571" y="499.1" width="30" height="98.9" rx="2" fill="#AA470C"/>
+<text x="586" y="487.1" text-anchor="middle" font-size="17" font-weight="600" fill="#AA470C">215</text>
+<text x="586" y="633" text-anchor="middle" font-size="18" font-weight="600" fill="#112E40">7</text>
+<text x="586" y="678" text-anchor="middle" font-size="18" font-weight="400" fill="#50697B">11</text>
+<circle cx="658" cy="289.7080476273718" r="6" fill="#007569"/>
+<text x="658" y="275.7080476273718" text-anchor="middle" font-size="18" font-weight="600" fill="#007569">48.3</text>
+<rect x="643" y="494.5" width="30" height="103.5" rx="2" fill="#AA470C"/>
+<text x="658" y="482.5" text-anchor="middle" font-size="17" font-weight="600" fill="#AA470C">225</text>
+<text x="658" y="633" text-anchor="middle" font-size="18" font-weight="600" fill="#112E40">8</text>
+<text x="658" y="678" text-anchor="middle" font-size="18" font-weight="400" fill="#50697B">10</text>
+<circle cx="730" cy="247.47531965495352" r="6" fill="#007569"/>
+<text x="730" y="233.47531965495352" text-anchor="middle" font-size="18" font-weight="600" fill="#007569">54.1</text>
+<rect x="715" y="508.3" width="30" height="89.7" rx="2" fill="#AA470C"/>
+<text x="730" y="496.3" text-anchor="middle" font-size="17" font-weight="600" fill="#AA470C">195</text>
+<text x="730" y="633" text-anchor="middle" font-size="18" font-weight="600" fill="#112E40">9</text>
+<text x="730" y="678" text-anchor="middle" font-size="18" font-weight="400" fill="#50697B">9</text>
+<circle cx="802" cy="232.05790974223663" r="6" fill="#007569"/>
+<text x="802" y="218.05790974223663" text-anchor="middle" font-size="18" font-weight="600" fill="#007569">56.3</text>
+<rect x="787" y="587.42" width="30" height="10.58" rx="2" fill="#AA470C"/>
+<text x="802" y="575.42" text-anchor="middle" font-size="17" font-weight="600" fill="#AA470C">23</text>
+<text x="802" y="633" text-anchor="middle" font-size="18" font-weight="600" fill="#112E40">10</text>
+<text x="802" y="678" text-anchor="middle" font-size="18" font-weight="400" fill="#50697B">8</text>
+<circle cx="874" cy="233.0306171593562" r="6" fill="#007569"/>
+<text x="874" y="219.0306171593562" text-anchor="middle" font-size="18" font-weight="600" fill="#007569">56.1</text>
+<rect x="859" y="589.72" width="30" height="8.280000000000001" rx="2" fill="#AA470C"/>
+<text x="874" y="577.72" text-anchor="middle" font-size="17" font-weight="600" fill="#AA470C">18</text>
+<text x="874" y="633" text-anchor="middle" font-size="18" font-weight="600" fill="#112E40">11</text>
+<text x="874" y="678" text-anchor="middle" font-size="18" font-weight="400" fill="#50697B">7</text>
+<circle cx="946" cy="213.7857341210628" r="6" fill="#007569"/>
+<text x="946" y="199.7857341210628" text-anchor="middle" font-size="18" font-weight="600" fill="#007569">58.8</text>
+<rect x="931" y="597.54" width="30" height="0.46" rx="2" fill="#AA470C"/>
+<text x="946" y="585.54" text-anchor="middle" font-size="17" font-weight="600" fill="#AA470C">1</text>
+<text x="946" y="633" text-anchor="middle" font-size="18" font-weight="600" fill="#112E40">12</text>
+<text x="946" y="678" text-anchor="middle" font-size="18" font-weight="400" fill="#50697B">6</text>
+<circle cx="1018" cy="214.66133726463974" r="6" fill="#007569"/>
+<text x="1018" y="200.66133726463974" text-anchor="middle" font-size="18" font-weight="600" fill="#007569">58.7</text>
+<rect x="1003" y="597.08" width="30" height="0.92" rx="2" fill="#AA470C"/>
+<text x="1018" y="585.08" text-anchor="middle" font-size="17" font-weight="600" fill="#AA470C">2</text>
+<text x="1018" y="633" text-anchor="middle" font-size="18" font-weight="600" fill="#112E40">13</text>
+<text x="1018" y="678" text-anchor="middle" font-size="18" font-weight="400" fill="#50697B">5</text>
+<text x="46" y="742" text-anchor="start" font-size="17" font-weight="400" fill="#50697B">球数取出杆前最近一次采样，含母球。待执行数只统计可追溯至 GPU 完成记录的请求。</text>
+<text x="46" y="768" text-anchor="start" font-size="17" font-weight="400" fill="#50697B">各杆的球位、镜头和动作不同。排队的是绘制请求，绘制时才读取场景，不能按队长推算操作延迟。</text>
+</g></svg>

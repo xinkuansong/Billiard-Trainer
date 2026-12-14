@@ -1,0 +1,23 @@
+{
+  "P1": {
+    "original_path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d01/tasks/performance-audit-20261209/planning/P1-RENDER-DRAFT.md",
+    "original_sha256": "6e72d6c8f56edaa7e64571ecc8bb0d165efdea951e6541a124cae73c03eebe6d",
+    "source_version": "v1.2",
+    "integrated": "P1-RENDER.md",
+    "acceptance": "reviewed_planning_only"
+  },
+  "P2": {
+    "original_path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d04c/tasks/performance-audit-20261209/planning/P2-COMPUTE-DRAFT.md",
+    "original_sha256": "32aeeba08dda3f6178e623987d61ce4b580676bde275852987f0b465b158ae90",
+    "source_version": "v1.0",
+    "integrated": "P2-COMPUTE.md",
+    "acceptance": "reviewed_planning_only"
+  },
+  "P3": {
+    "original_path": "/Users/song/.codex/worktrees/cuephys-performance-audit-20261209/d05/tasks/performance-audit-20261209/planning/P3-DATA-DRAFT.md",
+    "original_sha256": "122183683f5c3e2d409eddbf5e66bba88600ae728faf6dfc0f52162c4c5bedbb",
+    "source_version": "v1.2",
+    "integrated": "P3-DATA-UI.md",
+    "acceptance": "reviewed_planning_only"
+  }
+}

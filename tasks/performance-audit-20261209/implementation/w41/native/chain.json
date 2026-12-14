@@ -1,0 +1,355 @@
+{
+  "auxiliary": [
+    {
+      "appShown": null,
+      "cmd": "0x321f425a",
+      "consumers": [
+        {
+          "at": 85.11375,
+          "block": 4896,
+          "cmd": "0xe123a",
+          "dest": 13,
+          "gpu": [
+            62.177333,
+            63.353833
+          ],
+          "inputs": [
+            406,
+            492,
+            479,
+            485
+          ],
+          "pulse": 6,
+          "queue": 38.298542,
+          "read": 37.711959,
+          "segment": 857715885,
+          "swap": "0x10e12"
+        },
+        {
+          "cmd": "0xe126f",
+          "dest": 405,
+          "gpu": [
+            63.380667,
+            64.886584
+          ],
+          "inputs": [
+            406,
+            492,
+            479,
+            485
+          ],
+          "read": 41.143708,
+          "segment": 857716029
+        }
+      ],
+      "nextWrite": 128.869084,
+      "seq": 92,
+      "surface": 492,
+      "write": 25.54475
+    },
+    {
+      "appShown": null,
+      "cmd": "0x321f4264",
+      "consumers": [
+        {
+          "at": 101.779125,
+          "block": 4899,
+          "cmd": "0xe12a5",
+          "dest": 124,
+          "gpu": [
+            90.110875,
+            90.817042
+          ],
+          "inputs": [
+            481,
+            489,
+            479,
+            485
+          ],
+          "pulse": 7,
+          "queue": 89.522709,
+          "read": 88.963084,
+          "segment": 857716184,
+          "swap": "0x10e13"
+        },
+        {
+          "cmd": "0xe12da",
+          "dest": 476,
+          "gpu": [
+            94.104209,
+            94.80875
+          ],
+          "inputs": [
+            481,
+            489,
+            479,
+            485
+          ],
+          "read": 92.5515,
+          "segment": 857716329
+        }
+      ],
+      "nextWrite": 142.811875,
+      "seq": 93,
+      "surface": 489,
+      "write": 34.949959
+    },
+    {
+      "appShown": 118.444833,
+      "cmd": "0x321f4272",
+      "consumers": [
+        {
+          "at": 118.444459,
+          "block": 4906,
+          "cmd": "0xe1310",
+          "dest": 125,
+          "gpu": [
+            110.615209,
+            111.245917
+          ],
+          "inputs": [
+            488,
+            484,
+            479,
+            485
+          ],
+          "pulse": 8,
+          "queue": 105.38975,
+          "read": 104.821209,
+          "segment": 857716490,
+          "swap": "0x10e14"
+        },
+        {
+          "at": 135.109834,
+          "block": 4932,
+          "cmd": "0xe1345",
+          "dest": 124,
+          "gpu": [
+            122.511792,
+            123.181959
+          ],
+          "inputs": [
+            406,
+            484,
+            479,
+            485
+          ],
+          "pulse": 9,
+          "queue": 121.911875,
+          "read": 121.36525,
+          "segment": 857716640,
+          "swap": "0x10e15"
+        },
+        {
+          "cmd": "0xe137a",
+          "dest": 405,
+          "gpu": [
+            126.400959,
+            127.13325
+          ],
+          "inputs": [
+            406,
+            484,
+            479,
+            485
+          ],
+          "read": 124.895917,
+          "segment": 857716784
+        }
+      ],
+      "nextWrite": 162.933749,
+      "seq": 94,
+      "surface": 484,
+      "write": 97.63125
+    },
+    {
+      "appShown": 151.775708,
+      "cmd": "0x321f4280",
+      "consumers": [
+        {
+          "at": 151.77525,
+          "block": 4985,
+          "cmd": "0xe13b0",
+          "dest": 125,
+          "gpu": [
+            142.86825,
+            143.747459
+          ],
+          "inputs": [
+            481,
+            492,
+            479,
+            485
+          ],
+          "pulse": 10,
+          "queue": 138.581709,
+          "read": 138.031542,
+          "segment": 857716951,
+          "swap": "0x10e16"
+        }
+      ],
+      "nextWrite": 172.252542,
+      "seq": 95,
+      "surface": 492,
+      "write": 128.869084
+    }
+  ],
+  "markers": 111,
+  "originBoundsMs": [
+    20799.067833,
+    20799.069
+  ],
+  "pid": 1733,
+  "pulse": [
+    1.786875,
+    18.45225,
+    35.117625,
+    51.783,
+    68.448374,
+    85.11375,
+    101.779125,
+    118.444459,
+    135.109834,
+    151.77525
+  ],
+  "run": "c201f46181ab41ae872831bd86feaa61",
+  "strict": [
+    {
+      "at": 73.419625,
+      "block": 4850,
+      "error": "not enough values to unpack (expected 1, got 0)",
+      "reason": "no unique matching display block and timestamp",
+      "seq": 92,
+      "status": "FAIL"
+    },
+    {
+      "at": 95.698625,
+      "block": 4894,
+      "error": "not enough values to unpack (expected 1, got 0)",
+      "reason": "no unique matching display block and timestamp",
+      "seq": 93,
+      "status": "FAIL"
+    },
+    {
+      "data": {
+        "appCallback": 118.865667,
+        "appCommit": 97.283917,
+        "appShown": 118.444833,
+        "command": "0x321f4272",
+        "compositor": [
+          110.615209,
+          111.245917
+        ],
+        "desired": 116.234917,
+        "destination": 125,
+        "display": 118.444459,
+        "displayBlock": 4906,
+        "driver": [
+          97.420875,
+          97.634667
+        ],
+        "eye": [
+          4
+        ],
+        "fragmentMs": 11.348625,
+        "fragments": [
+          [
+            98.783375,
+            109.79575
+          ],
+          [
+            109.79575,
+            110.132
+          ]
+        ],
+        "frame": 113,
+        "gpu": [
+          97.673458,
+          110.132292
+        ],
+        "handler": [
+          118.864584
+        ],
+        "present": 97.649625,
+        "queue": 105.38975,
+        "segment": 857716436,
+        "seq": 94,
+        "surface": 484,
+        "swap": "0x10e14",
+        "wireCount": 1,
+        "wireMs": 0.004334
+      },
+      "seq": 94,
+      "status": "PASS"
+    },
+    {
+      "data": {
+        "appCallback": 152.121333,
+        "appCommit": 128.5425,
+        "appShown": 151.775708,
+        "command": "0x321f4280",
+        "compositor": [
+          142.86825,
+          143.747459
+        ],
+        "desired": 149.565583,
+        "destination": 125,
+        "display": 151.77525,
+        "displayBlock": 4985,
+        "driver": [
+          128.674042,
+          128.879042
+        ],
+        "eye": [
+          6
+        ],
+        "fragmentMs": 12.264917,
+        "fragments": [
+          [
+            130.102667,
+            141.994667
+          ],
+          [
+            141.994667,
+            142.367584
+          ]
+        ],
+        "frame": 114,
+        "gpu": [
+          128.914167,
+          142.367917
+        ],
+        "handler": [
+          152.12
+        ],
+        "present": 128.899417,
+        "queue": 138.581709,
+        "segment": 857716891,
+        "seq": 95,
+        "surface": 492,
+        "swap": "0x10e16",
+        "wireCount": 0,
+        "wireMs": 0
+      },
+      "seq": 95,
+      "status": "PASS"
+    }
+  ],
+  "xmlSHA256": {
+    "ca-client-buffer-wait-interval": "400adb19eb70cadc152c7e4a2be972eea50ef65b276f699620ad8b8170f02e7c",
+    "ca-client-present-request": "aef6a54f0190be67ee3a0e48426308e6fb62d8912842cd7a6b3f8b7bb1747fcd",
+    "ca-client-presented-handler": "e961e364dacf5b98db282f36d5dc7a981b7ba97772e0fb08493a0e8c26b1fd24",
+    "display-surface-queue": "b038df9c077511a6e5587f832a3bda40bb9ea0b1df1d7aab070343bf90a4bb3a",
+    "display-surface-swap": "40a49f1689823340a10ec6845b99c94146e3e0e948a4a5b17f77d0f2890ec5db",
+    "display-vsyncs-interval": "bd071edff7dfb5d3627c74550749b76fb708065119fdb12a99bc6f63708d6138",
+    "displayed-surfaces-interval": "0e0c2ea8599dc6f7be1df4c26030b26eb31daf07f3e1b35245353db017789945",
+    "gpu-performance-state-intervals": "dbec6c72f8d13f0a2a9d52ab97fe6dc29064641dd29e55d8071fb71b6cf6d3d3",
+    "metal-application-command-buffer-submissions": "aba11d998518ce484bd73bcd5503a48a90fef88ee64a9531e3f49304e7818bb1",
+    "metal-driver-event-intervals": "626a3cf595ea8ee9af0248f5ffc8b00e1a110867e827f121e49784cb8ecb4b62",
+    "metal-driver-intervals": "249655e49944b33cf5f1f7d07f904d1ae0476a9a80fbbe2632665907f85d2cd4",
+    "metal-gpu-intervals": "7af423efdc41d05ef6ce3c0602266ffc44e19fd7a82a5effc376e20c798cb443",
+    "metal-io-surface-access": "2ea87d509c0242020fac5578a73356a049e3556689d50165ede9de9c11cf9e3f",
+    "metal-object-dependency-chain-display": "1efadff483b2a08dcec5f7391461838667c285784ffb85d55410cbc99e1b0cf3",
+    "os-signpost": "84a624a3c89657ccc04d7d921eb2639a34390bf3564817d6d9e2d784cc3fc0a1"
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "original": {
+    "path": "output/local-test-runs/55ab21d898b14c34b35922597cbe4f64/evidence",
+    "snapshot": "0be0051f45ed41e6d6fb2b5cd9da56a408617afa0255c225927f99cbc7253b76",
+    "gestures": [
+      {
+        "camera": 1,
+        "firstWill": 16.8827,
+        "firstDid": 69.0859,
+        "firstDraw": 52.2032,
+        "largestOverlap": {
+          "action": "p01Input",
+          "start": 27.1362,
+          "end": 69.2972,
+          "elapsed": 42.161,
+          "overlap": 41.9497,
+          "endMinusDid": 0.2113
+        },
+        "trajectoryCount": 70,
+        "median": 0.4708,
+        "p95": 0.6048,
+        "peak": 1.0006,
+        "aboveOneMs": 1
+      },
+      {
+        "camera": 3,
+        "firstWill": 17.0666,
+        "firstDid": 17.611,
+        "firstDraw": 0.5444,
+        "largestOverlap": {
+          "action": "p01Input",
+          "start": 17.4938,
+          "end": 17.8738,
+          "elapsed": 0.38,
+          "overlap": 0.1172,
+          "endMinusDid": 0.2627
+        },
+        "trajectoryCount": 71,
+        "median": 0.4803,
+        "p95": 1.2584,
+        "peak": 1.4205,
+        "aboveOneMs": 9
+      }
+    ]
+  },
+  "earlyIdle": {
+    "path": "output/local-test-runs/32a077765f6343e0b86ddc986277aeac/evidence",
+    "snapshot": "0be0051f45ed41e6d6fb2b5cd9da56a408617afa0255c225927f99cbc7253b76",
+    "gestures": [
+      {
+        "camera": 1,
+        "firstWill": 15.2799,
+        "firstDid": 68.1919,
+        "firstDraw": 52.912,
+        "largestOverlap": {
+          "action": "p01Input",
+          "start": 18.719,
+          "end": 68.4224,
+          "elapsed": 49.7034,
+          "overlap": 49.4729,
+          "endMinusDid": 0.2305
+        },
+        "trajectoryCount": 72,
+        "median": 0.4708,
+        "p95": 0.6364,
+        "peak": 2.7488,
+        "aboveOneMs": 1
+      },
+      {
+        "camera": 3,
+        "firstWill": 17.006,
+        "firstDid": 17.4968,
+        "firstDraw": 0.4909,
+        "largestOverlap": null,
+        "trajectoryCount": 70,
+        "median": 0.4753,
+        "p95": 0.827,
+        "peak": 1.3172,
+        "aboveOneMs": 3
+      }
+    ]
+  },
+  "observeOnly": {
+    "path": "output/local-test-runs/9b01e0b4f1ee49debe609abe56a8e748/evidence",
+    "snapshot": "47708c509e05bdc60e4cee48c7029f4397c4411162ae0c8bde4128f1759fd39f",
+    "gestures": [
+      {
+        "camera": 1,
+        "firstWill": 16.3679,
+        "firstDid": 74.9461,
+        "firstDraw": 58.5782,
+        "largestOverlap": {
+          "action": "trajectory",
+          "start": 22.3814,
+          "end": 75.2236,
+          "elapsed": 52.8422,
+          "overlap": 52.5647,
+          "endMinusDid": 0.2775
+        },
+        "trajectoryCount": 72,
+        "median": 0.4253,
+        "p95": 0.557,
+        "peak": 52.8422,
+        "aboveOneMs": 1
+      },
+      {
+        "camera": 1,
+        "firstWill": 18.0649,
+        "firstDid": 18.5115,
+        "firstDraw": 0.4465,
+        "largestOverlap": null,
+        "trajectoryCount": 24,
+        "median": 0.4335,
+        "p95": 0.5645,
+        "peak": 0.6569,
+        "aboveOneMs": 0
+      },
+      {
+        "camera": 3,
+        "firstWill": 18.4694,
+        "firstDid": 18.9815,
+        "firstDraw": 0.5121,
+        "largestOverlap": null,
+        "trajectoryCount": 71,
+        "median": 0.5113,
+        "p95": 0.6147,
+        "peak": 0.6482,
+        "aboveOneMs": 0
+      },
+      {
+        "camera": 3,
+        "firstWill": 18.3292,
+        "firstDid": 19.5135,
+        "firstDraw": 1.1843,
+        "largestOverlap": {
+          "action": "updateUIView",
+          "start": 19.232,
+          "end": 19.9312,
+          "elapsed": 0.6991,
+          "overlap": 0.2815,
+          "endMinusDid": 0.4177
+        },
+        "trajectoryCount": 24,
+        "median": 0.5267,
+        "p95": 0.6666,
+        "peak": 0.6748,
+        "aboveOneMs": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+{
+ "patch": "523c4641c799d42daa87896c07f7d896a7058fa466a1a949ae1bb951d5b1890a",
+ "clean": "8c9226b52118503a8977fa61e52cc88cd63a705a82e196f13d560203ac70cb7d",
+ "base": {
+  "CuePhys/Core/Geometry/AimCloseupCoords.swift": "03417acaac4d7cb2fb66b415806445b5a98fc58cb66e9047af745e97272d17d5",
+  "CuePhys/Core/Scene/AngleSceneView.swift": "ca3f46b89ff0a9ef8e1f429d4ed0178989acfb17ac69bf8a9adb374bf5949e2c",
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": "c74d868c6aa86089cec68cf714cb3c84b25a345c2b994c3c23eee02f364ee74c",
+  "CuePhys/Core/Scene/PocketLeatherMarker.swift": "18f7ad56a5dd89e12533f1771d1724217e65357350a05b9120cb589bfef01590",
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "12900e134c5022cd789dbb856439269425895017a5f34bf4ac368faf69e7b174",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "4d632aa3fda382a77bef6dba72f860e6991d634df4251aa636bcaae48ecdbfd0"
+ },
+ "target": {
+  "CuePhys/Core/Geometry/AimCloseupCoords.swift": "bf876e1d5ff92577269aeea18b31bb92fcdcfbcbe014ebd916c5442209e1fbb6",
+  "CuePhys/Core/Scene/AngleSceneView.swift": "6940287d68e1b210010ae0921c78af6d7a82c3b649509cc83676300ed5a17f33",
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": "f2015103ee5f488ebb7b658ef3704b00c3c03cf4b5d5bc522ac860e74acdfb90",
+  "CuePhys/Core/Scene/PocketLeatherMarker.swift": "82b5d9f8f9b5aad348a2d6b9df1fb11926de138c04f734c6be71d0c0c3a2929e",
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "05f35d69821ee9c65845d8725886aec739287bc61c1b3ac0cc5fda3db9764291",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "f7f3a5df4109c68d9267fac697c01d6c6f7fdc51e615b435cfdb647cfa06db02"
+ },
+ "w54": "6258e7cfc44839028125181c4cb811f2a7e5df3f64db40f8cf4a0b7e12f7518c",
+ "bits": [
+  1038982649,
+  1038982649,
+  1038982649,
+  1038982649,
+  1033791824,
+  1033791824
+ ],
+ "ids": [
+  3,
+  7,
+  12,
+  13,
+  73,
+  79
+ ],
+ "prior": [
+  [
+   1064855784,
+   0,
+   1048019082
+  ],
+  [
+   1064822405,
+   0,
+   1048546010
+  ],
+  [
+   1064779180,
+   0,
+   1048889559
+  ],
+  [
+   1064770336,
+   0,
+   1048955164
+  ],
+  [
+   1064115350,
+   0,
+   1052837064
+  ],
+  [
+   1064067961,
+   0,
+   1053067476
+  ]
+ ],
+ "expected": [
+  [
+   1064847539,
+   0,
+   1048150915
+  ],
+  [
+   1064813892,
+   0,
+   1048626785
+  ],
+  [
+   1064770336,
+   0,
+   1048955164
+  ],
+  [
+   1064761426,
+   0,
+   1049020733
+  ],
+  [
+   1064106798,
+   0,
+   1052879010
+  ],
+  [
+   1064059253,
+   0,
+   1053109292
+  ]
+ ]
+}

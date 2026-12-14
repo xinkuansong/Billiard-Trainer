@@ -1,0 +1,111 @@
+Base CuePhys/Features/DefensePractice/DefensePracticeRecord.swift target CuePhys/Features/KBallPractice/KBallPracticeRecord.swift ; exact normalized common blocks elided, all differences shown.
+1: import Foundation
+2: import SceneKit
+3: 
+4: struct KBallConfiguration: Codable, Equatable {
+5:     var filter = KBallBankFilter()
+6:     var freePractice = false
+7:     var playsStroke = true
+8:     // Optional storage preserves configurations saved before color hints existed.
+9:     var railColorHints: Bool? = nil
+10:     var showsRailColors: Bool {
+11:         get { railColorHints ?? true }
+12:         set { railColorHints = newValue }
+13:     }
+14: }
+15: 
+16: struct KBallQuestion: Codable, Identifiable {
+17:     let id: UUID
+18:     let layout: KBallBankLayout
+19:     let source: KBallBankQuestion
+20:     let board: TrainingBankBoard
+21:     var railHintSegments: [Int] {
+22:         source.railHintSegments
+23:     }
+24:     var contentID: String { source.id }
+25:     var second: TrainingBankPoint { .init(.init(Float(source.b[0]), 0, Float(source.b[1]))) }
+26:     var ballNumber: Int { 1 }
+27:     var secondBallNumber: Int { 8 }
+28:     var requirementText: String { "要求：" + ([1: "一库", 2: "两库", 3: "三库"][source.rail] ?? "—") }
+29:     var label: String { "\(source.rail)库 · \(source.timing.title)" }
+30:     var separation: SeparationQuestion {
+31:         .init(id: id, board: board, minimumCenterSpeed: 0, answer: .init(),
+32:               answerDirection: .init(.init(Float(source.dir[0]), 0, Float(source.dir[1]))),
+33:               target: [], audit: .init())
+34:     }
+35: }
+36: 
+37: @dynamicMemberLookup
+38: struct KBallShot: Codable, Identifiable {
+39:     var physical: SeparationShot
+40:     let failure: KBallJudgement.Failure?
+41:     let observedRail: Int?
+42–45: normalized same as Defense 79–82
+46:         physical = try .init(question: question.separation, input: input, prediction: prediction,
+47:                              surfaceY: surfaceY, scoresTrajectory: false)
+48:         observedRail = KBallJudgement.observedRail(prediction, railID: question.source.railID)
+49:         failure = KBallJudgement.failure(prediction, pocket: question.board.pocketIndex, question: question.source)
+50:     }
+51:     func prediction() -> ShotPrediction { physical.prediction() }
+52:     var resultText: String {
+53:         if failure == .rail, let observedRail { return "K球库次不符（本杆：\(observedRail)库） · 失败" }
+54:         if let failure { return failure.rawValue + " · 失败" }
+55:         return "进A并按要求K到B · 成功"
+56–64: normalized same as Defense 115–123
+65:         let failure: KBallJudgement.Failure?
+66:     }
+67:     static let payloadVersion = 1
+68:     var version = Self.payloadVersion
+69:     var judgementVersion: Int? = 3
+70–85: normalized same as Defense 133–148
+86:     var demonstrationUnlocked: Bool { currentDemonstrationProgress.unlocked }
+87: 
+88:     private var currentDemonstrationProgress: PracticeDemonstrationProgress {
+89:         if let demonstrationProgress { return demonstrationProgress }
+90:         var progress = PracticeDemonstrationProgress()
+91:         if let first = currentAttempt {
+92:             progress.accept(id: first.id, qualified: first.failure == nil)
+93:         }
+94:         if let last = latestShot, last.questionID == current?.id {
+95:             progress.accept(id: last.id, qualified: last.failure == nil)
+96–100: normalized same as Defense 157–161
+101–108: normalized same as Defense 163–170
+109–115: normalized same as Defense 173–179
+116:     var successRate: String { SceneTrainingMetrics.percentage(successCount, of: totalProcessed) }
+117:     var finishMetrics: [(String, String)] { [("已练题数", "\(totalProcessed)"), ("成功率", successRate)] }
+118–121: normalized same as Defense 185–188
+122:         "已练\(attempts.count)题 · 成功率 " + SceneTrainingMetrics.percentage(attempts.filter { $0.failure == nil }.count, of: attempts.count)
+123–129: normalized same as Defense 190–196
+130–134: normalized same as Defense 198–202
+135:         var progress = currentDemonstrationProgress
+136:         progress.accept(id: shot.id, qualified: shot.failure == nil)
+137:         demonstrationProgress = progress
+138:         if currentAttempt == nil {
+139:             attempts.append(.init(id: shot.id, questionID: shot.questionID, submittedAt: shot.submittedAt, failure: shot.failure))
+140:         }
+141:         latestShot = shot; draftInput = shot.input; updatedAt = Date()
+142:     }
+143:     mutating func resetInput() {
+144:         demonstrationProgress = nil
+145:         draftInput = .init(); latestShot = nil; showingResult = false
+146:         initialPoses = [:]; finalPoses = [:]; viewBookmark = nil; shotBookmark = nil
+147:         geometricReference = nil
+148–152: normalized same as Defense 218–222
+153:         next.seenContentIDs.formUnion(seenContentIDs)
+154:         return next
+155:     }
+156:     var canResumeCurrentTraining: Bool { isCompatible && judgementVersion == 3 }
+157–163: normalized same as Defense 230–236
+164:             && questions.allSatisfy { q in
+165:                 (try? KBallBankStore.validate(q.layout, radius: Double(BallPhysics.radius))) != nil
+166:                     && q.layout.questions.contains(q.source) && q.board.id == q.layout.id
+167:                     && q.board.pocketIndex == q.layout.board.pocket
+168:                     && abs(Double(q.board.cue.x) - q.layout.board.cue[0]) < 1e-5
+169:                     && abs(Double(q.board.cue.z) - q.layout.board.cue[1]) < 1e-5
+170:                     && abs(Double(q.board.target.x) - q.layout.board.object[0]) < 1e-5
+171:                     && abs(Double(q.board.target.z) - q.layout.board.object[1]) < 1e-5
+172:             }
+173:             && (latestShot == nil || latestShot?.questionID == current?.id)
+174:     }
+175:     private static let magic = Data([0x4b, 0x42, 0x30, 0x31])
+176–183: normalized same as Defense 242–249

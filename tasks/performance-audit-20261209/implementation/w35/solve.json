@@ -1,0 +1,393 @@
+{
+  "run": "output/local-test-runs/19a89f946a4c4c9e8d32b879c3d32ebe/evidence/0",
+  "inputs": "[\"_13\", \"_15\", \"_5\", \"_10\", \"_6\", \"_7\", \"_8\", \"_1\", \"_12\", \"_11\", \"_9\", \"_4\", \"_3\", \"_2\", \"cueBall\", \"_14\"]",
+  "files": {
+    "test.log": "2e72e61a389978d470541132f4abfd09d8dad58bc02c488601a8d5d724b1a070",
+    "cmd.json": "f5864d85430aa310b963ffbf1ad68e1cffe80c277ca567ddf35125b9103856ad",
+    "test.txt": "5edbd18f1fdd8eb0414afaaaadac5162aa4a3c3babde0055cdf84446087aa7d8",
+    "summary.json": "9f097fa5d3f5f01ae1a7a7228bffa01c7e3f4bfdf0bf0e61163655a8c2ce5c0c",
+    "tests.json": "1e2a0cb5a3dce411bd63829c3daee988cee492314a02a1b6b5f57ccd520de765",
+    "staged.json": "9f9e21abe7c661d88c4443cb2c080b6880da15e943267c61e799bc163250a595"
+  },
+  "source": {
+    "CuePhys/Core/Physics/EventDrivenEngine.swift": "a00e5bd8f0dfc5223d2a6589e6ddc20747b5b6fa72f746e6d541947a70a02ef9",
+    "CuePhys/Core/Physics/EventCache.swift": "874d2cd5aaf16dc3c9092aa51ef21b4d90a236d618a6b5086d76c2e343c71fc7"
+  },
+  "clock": "ns inside PositionPlayShotSolver.solve including simulation, presentation paths and camera plan, alternating order",
+  "raw": [
+    {
+      "index": 0,
+      "order": "AB",
+      "cpuOld": 7102959,
+      "cpuNew": 6816917,
+      "wallOld": 7103125,
+      "wallNew": 6817125,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 1,
+      "order": "BA",
+      "cpuOld": 7076542,
+      "cpuNew": 6811917,
+      "wallOld": 7079041,
+      "wallNew": 6812500,
+      "calls": 169,
+      "payload": 433880,
+      "equal": true
+    },
+    {
+      "index": 2,
+      "order": "AB",
+      "cpuOld": 7023083,
+      "cpuNew": 6855334,
+      "wallOld": 7023667,
+      "wallNew": 6857875,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 3,
+      "order": "BA",
+      "cpuOld": 7290000,
+      "cpuNew": 7263625,
+      "wallOld": 7290166,
+      "wallNew": 7264250,
+      "calls": 169,
+      "payload": 433521,
+      "equal": true
+    },
+    {
+      "index": 4,
+      "order": "AB",
+      "cpuOld": 7151583,
+      "cpuNew": 6756875,
+      "wallOld": 7154833,
+      "wallNew": 6757000,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 5,
+      "order": "BA",
+      "cpuOld": 7173041,
+      "cpuNew": 6811500,
+      "wallOld": 7173208,
+      "wallNew": 6812041,
+      "calls": 169,
+      "payload": 433880,
+      "equal": true
+    },
+    {
+      "index": 6,
+      "order": "AB",
+      "cpuOld": 6926792,
+      "cpuNew": 6579292,
+      "wallOld": 6927333,
+      "wallNew": 6582375,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 7,
+      "order": "BA",
+      "cpuOld": 7501500,
+      "cpuNew": 7240875,
+      "wallOld": 7501625,
+      "wallNew": 7245000,
+      "calls": 169,
+      "payload": 433521,
+      "equal": true
+    },
+    {
+      "index": 8,
+      "order": "BA",
+      "cpuOld": 6999584,
+      "cpuNew": 6710750,
+      "wallOld": 6999792,
+      "wallNew": 6711542,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 9,
+      "order": "AB",
+      "cpuOld": 6945042,
+      "cpuNew": 6830667,
+      "wallOld": 6945667,
+      "wallNew": 6833459,
+      "calls": 169,
+      "payload": 433880,
+      "equal": true
+    },
+    {
+      "index": 10,
+      "order": "BA",
+      "cpuOld": 7152500,
+      "cpuNew": 6775125,
+      "wallOld": 7156500,
+      "wallNew": 6775542,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 11,
+      "order": "AB",
+      "cpuOld": 7650875,
+      "cpuNew": 7213125,
+      "wallOld": 7651375,
+      "wallNew": 7215916,
+      "calls": 169,
+      "payload": 433521,
+      "equal": true
+    },
+    {
+      "index": 12,
+      "order": "BA",
+      "cpuOld": 7226917,
+      "cpuNew": 7026042,
+      "wallOld": 7232416,
+      "wallNew": 7026542,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 13,
+      "order": "AB",
+      "cpuOld": 7139292,
+      "cpuNew": 6910125,
+      "wallOld": 7142000,
+      "wallNew": 6910250,
+      "calls": 169,
+      "payload": 433880,
+      "equal": true
+    },
+    {
+      "index": 14,
+      "order": "BA",
+      "cpuOld": 7269792,
+      "cpuNew": 6476958,
+      "wallOld": 7272209,
+      "wallNew": 6477291,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 15,
+      "order": "AB",
+      "cpuOld": 7598250,
+      "cpuNew": 6950750,
+      "wallOld": 7602291,
+      "wallNew": 6954833,
+      "calls": 169,
+      "payload": 433521,
+      "equal": true
+    },
+    {
+      "index": 16,
+      "order": "AB",
+      "cpuOld": 7077625,
+      "cpuNew": 6482208,
+      "wallOld": 7079959,
+      "wallNew": 6482375,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 17,
+      "order": "BA",
+      "cpuOld": 7282959,
+      "cpuNew": 6927875,
+      "wallOld": 7285291,
+      "wallNew": 6928125,
+      "calls": 169,
+      "payload": 433880,
+      "equal": true
+    },
+    {
+      "index": 18,
+      "order": "AB",
+      "cpuOld": 6845250,
+      "cpuNew": 6737958,
+      "wallOld": 6845542,
+      "wallNew": 6743875,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 19,
+      "order": "BA",
+      "cpuOld": 7554167,
+      "cpuNew": 7332375,
+      "wallOld": 7554333,
+      "wallNew": 7336083,
+      "calls": 169,
+      "payload": 433521,
+      "equal": true
+    },
+    {
+      "index": 20,
+      "order": "AB",
+      "cpuOld": 7270292,
+      "cpuNew": 6877834,
+      "wallOld": 7273000,
+      "wallNew": 6878000,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 21,
+      "order": "BA",
+      "cpuOld": 7065209,
+      "cpuNew": 6536500,
+      "wallOld": 7065459,
+      "wallNew": 6542459,
+      "calls": 169,
+      "payload": 433880,
+      "equal": true
+    },
+    {
+      "index": 22,
+      "order": "AB",
+      "cpuOld": 7043208,
+      "cpuNew": 6552083,
+      "wallOld": 7046084,
+      "wallNew": 6552250,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 23,
+      "order": "BA",
+      "cpuOld": 7396000,
+      "cpuNew": 7236750,
+      "wallOld": 7396208,
+      "wallNew": 7241833,
+      "calls": 169,
+      "payload": 433521,
+      "equal": true
+    },
+    {
+      "index": 24,
+      "order": "BA",
+      "cpuOld": 6926708,
+      "cpuNew": 6753792,
+      "wallOld": 6927000,
+      "wallNew": 6757084,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 25,
+      "order": "AB",
+      "cpuOld": 7073250,
+      "cpuNew": 6950834,
+      "wallOld": 7076125,
+      "wallNew": 6951083,
+      "calls": 169,
+      "payload": 433880,
+      "equal": true
+    },
+    {
+      "index": 26,
+      "order": "BA",
+      "cpuOld": 7309208,
+      "cpuNew": 6692875,
+      "wallOld": 7309500,
+      "wallNew": 6695250,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 27,
+      "order": "AB",
+      "cpuOld": 7345833,
+      "cpuNew": 7208042,
+      "wallOld": 7346000,
+      "wallNew": 7208417,
+      "calls": 169,
+      "payload": 433521,
+      "equal": true
+    },
+    {
+      "index": 28,
+      "order": "BA",
+      "cpuOld": 7213667,
+      "cpuNew": 6754042,
+      "wallOld": 7213834,
+      "wallNew": 6756791,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 29,
+      "order": "AB",
+      "cpuOld": 7272875,
+      "cpuNew": 6953542,
+      "wallOld": 7275292,
+      "wallNew": 6953792,
+      "calls": 169,
+      "payload": 433880,
+      "equal": true
+    },
+    {
+      "index": 30,
+      "order": "BA",
+      "cpuOld": 7197333,
+      "cpuNew": 6702417,
+      "wallOld": 7199417,
+      "wallNew": 6705208,
+      "calls": 169,
+      "payload": 433821,
+      "equal": true
+    },
+    {
+      "index": 31,
+      "order": "AB",
+      "cpuOld": 7580917,
+      "cpuNew": 7202084,
+      "wallOld": 7586000,
+      "wallNew": 7202375,
+      "calls": 169,
+      "payload": 433521,
+      "equal": true
+    }
+  ],
+  "cpu": {
+    "oldMedianMS": 7.185187,
+    "newMedianMS": 6.823792,
+    "pairedChangeMedianPercent": -4.6331426702906295,
+    "medianDeltaMS": 0.3334165000000002,
+    "newFaster": 32,
+    "oldP95MS": 7.59825,
+    "newP95MS": 7.263625,
+    "AB": -4.6939659276376,
+    "BA": -4.500995503111821
+  },
+  "wall": {
+    "oldMedianMS": 7.1863125,
+    "newMedianMS": 6.825292,
+    "pairedChangeMedianPercent": -4.660814938421476,
+    "medianDeltaMS": 0.3332290000000002,
+    "newFaster": 32,
+    "oldP95MS": 7.602291,
+    "newP95MS": 7.26425,
+    "AB": -4.699365975282872,
+    "BA": -4.510271383180942
+  }
+}

@@ -1,0 +1,91 @@
+typealias V=SCNVector3
+let radius=TablePhysics.diameter/2, surface:Float=0.8
+let height=surface+radius
+let arcs=makeArcs(height)
+precondition(arcs.count==12)
+struct Test {
+    let p,v,a:V
+    let arc:CircularCushionSegment
+    let h:Double
+}
+func query(_ x:Test,_ b:Bool)->UInt64 {
+    let value=b ? New.ballCircularCushionTime(p:x.p,v:x.v,a:x.a,arc:x.arc,R:radius,maxTime:x.h) :
+        Stock.ballCircularCushionTime(p:x.p,v:x.v,a:x.a,arc:x.arc,R:radius,maxTime:x.h)
+    return value.map { UInt64($0.bitPattern) } ?? 0x1_0000_0000
+}
+var checked=0,hits=0,inputs=[Test]()
+func check(_ x:Test,_ timed:Bool=false) {
+    let expected=Stock.ballCircularCushionTime(p:x.p,v:x.v,a:x.a,arc:x.arc,R:radius,maxTime:x.h,useReachBound:false)
+    let key=expected.map { UInt64($0.bitPattern) } ?? 0x1_0000_0000
+    precondition(query(x,false)==key && query(x,true)==key,"\(x)")
+    if timed {
+        let a=CountStock.ballCircularCushionTime(p:x.p,v:x.v,a:x.a,arc:x.arc,R:radius,maxTime:x.h)
+        let b=CountNew.ballCircularCushionTime(p:x.p,v:x.v,a:x.a,arc:x.arc,R:radius,maxTime:x.h)
+        precondition(a?.bitPattern==expected?.bitPattern && b?.bitPattern==expected?.bitPattern)
+        inputs.append(x)
+    }
+    checked += 1
+    if expected != nil {hits += 1}
+}
+var seed:UInt64=0x048634a3eea1c0cd
+func draw()->Float {
+    seed=seed &* 6364136223846793005 &+ 1442695040888963407
+    return Float(seed>>40) * 0x1p-24
+}
+for arc in arcs {
+    let d=arc.radius+radius
+    for th in [arc.startAngle,arc.endAngle,0,Float.pi/2,Float.pi,3*Float.pi/2] {
+        let radial=V(cosf(th),0,sinf(th)),side=V(-radial.z,0,radial.x)
+        for dist in [d.nextDown,d,d.nextUp,d+1e-6,d+0.1] {
+            for (offset,velocity,accel) in [(Float(0),-radial,V.zero),(0,radial,-radial*10),(0,V.zero,-radial*2),
+                 (0.2,-side,V.zero),(0.2,-side,-radial*2),(0.2,-side,-radial*20),(0.2,-side,radial*2)] {
+                let pos=arc.center+radial*dist+side*offset
+                for t in [0.0,1e-8,0.1,0.2.nextUp,0.5,1.0,64,64.0001] {
+                    check(Test(p:pos,v:velocity,a:accel,arc:arc,h:t))
+                }
+            }
+        }
+    }
+}
+let special=CircularCushionSegment(center:V(0,height,0),radius:0.10,startAngle:0,endAngle:Float.pi*2-0.001)
+for x:Float in [-1,1] {
+    for z:Float in [-1,1] {
+        let test=Test(p:V(-x,height,z*0.2),v:V(x,0,0),a:V(0,0,-z*0.6),arc:special,h:1.25)
+        precondition(query(test,true) != 0x1_0000_0000)
+        check(test)
+        for t in [-1.0,Double.infinity,Double.nan] {check(Test(p:test.p,v:test.v,a:test.a,arc:special,h:t))}
+    }
+}
+let boundaryHits=hits
+for k in 0..<1024 {
+    let p=V((draw()*2-1)*(1.27-radius),height,(draw()*2-1)*(0.635-radius))
+    let th=draw()*2*Float.pi, direction=V(cosf(th),0,sinf(th)),speed=draw()*3
+    let v=direction*speed
+    let a:V,h:Double
+    switch k%4 {
+    case 0: a=V.zero;h=Double(draw()*2)
+    case 1: a=V(4*draw()-2,0,4*draw()-2);h=Double(draw()*0.55)
+    default: a=direction * -0.2;h=min(Double(speed/0.2),3)
+    }
+    for arc in arcs { check(Test(p:p,v:v,a:a,arc:arc,h:h),true) }
+}
+@inline(never) func batch(_ b:Bool,_ xs:[Test])->UInt64 {
+    var sum:UInt64=0
+    for x in xs {sum=(sum &* 33) &+ query(x,b)}
+    return sum
+}
+let golden=batch(false,inputs)
+precondition(golden==batch(true,inputs))
+var records=[[String:Any]]()
+for i in 0..<12 {
+    for tag in (i%2==0 ? ["A","B","N","A"] : ["B","A","A","N"]) {
+        let b=tag=="B",start=DispatchTime.now().uptimeNanoseconds
+        let value=batch(b,inputs)
+        let end=DispatchTime.now().uptimeNanoseconds
+        precondition(value==golden)
+        records.append(["tag":tag,"ms":Double(end-start)*1e-6])
+    }
+}
+let result:[String:Any]=["checked":checked,"hits":hits,"boundaryHits":boundaryHits,
+    "rootCalls":[CountStock.count,CountNew.count],"calls":inputs.count,"records":records]
+print(String(data:try! JSONSerialization.data(withJSONObject:result, options:[.sortedKeys]),encoding:.utf8)!)

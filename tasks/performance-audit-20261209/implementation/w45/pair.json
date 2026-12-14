@@ -1,0 +1,489 @@
+{
+  "run": "0ef68fc0fd6549ce905f7796259477e7",
+  "control": {
+    "pid": 1835,
+    "duration": 1400.04,
+    "inputs": 77,
+    "activeDraws": 80,
+    "allDraws": 111,
+    "writes": 315,
+    "changed": 158,
+    "notified": 315,
+    "visible": 0,
+    "early": {
+      "arm": "control",
+      "pid": 1835,
+      "motion": "657a844ef762019697839e5c5180d42b3c0579013db820089a633a03e74b1afc",
+      "window": [
+        0,
+        90
+      ],
+      "threadStateSha": "51e2b017bfb6261bd873e110296d7673243a5c50ef9390bafae889a240e30eed",
+      "states": {
+        "Running": 47.968817,
+        "Interrupted": 0.254167,
+        "Preempted": 1.691262,
+        "Blocked": 39.945923,
+        "Runnable": 0.139831
+      },
+      "queue": 39.337043,
+      "roots": [
+        {
+          "start": 25.195647,
+          "end": 25.35298,
+          "within": 0.157333,
+          "queueWithin": 0,
+          "queueFull": 0
+        },
+        {
+          "start": 37.970229,
+          "end": 38.134729,
+          "within": 0.1645,
+          "queueWithin": 0,
+          "queueFull": 0
+        },
+        {
+          "start": 48.193146,
+          "end": 88.103604,
+          "within": 39.910458,
+          "queueWithin": 39.337043,
+          "queueFull": 39.337043
+        }
+      ],
+      "app": {
+        "ui": {
+          "publish": 34,
+          "aim": 3,
+          "busy": 4,
+          "invalid": 3,
+          "page": 3,
+          "geometry": 3,
+          "header": 3
+        },
+        "inputs": 3,
+        "writes": 20,
+        "changed": 14,
+        "same": 6,
+        "published": 20,
+        "sampledPages": 3,
+        "off": 20,
+        "snapshotsAtPage": 3,
+        "statesEnabled": 0,
+        "observers": 0,
+        "hudEvaluations": 3,
+        "visible": 0,
+        "enabled": 0,
+        "hudPresent": 3,
+        "projections": 0,
+        "placements": 0,
+        "canvas": 0,
+        "callbacks": 0,
+        "predictionComputations": 8,
+        "predictionCpuMs": 0.799625,
+        "otherNotifications": 14
+      },
+      "pages": [
+        {
+          "t": 7.649583,
+          "writes": 8,
+          "published": 8,
+          "changed": 6,
+          "total": 13,
+          "aim": 1,
+          "busy": 1,
+          "valid": 0,
+          "ready": 0,
+          "hasSnapshot": true,
+          "observers": 0
+        },
+        {
+          "t": 28.939542,
+          "writes": 5,
+          "published": 5,
+          "changed": 3,
+          "total": 10,
+          "aim": 1,
+          "busy": 2,
+          "valid": 0,
+          "ready": 0,
+          "hasSnapshot": true,
+          "observers": 0
+        },
+        {
+          "t": 40.380042,
+          "writes": 5,
+          "published": 5,
+          "changed": 3,
+          "total": 9,
+          "aim": 1,
+          "busy": 1,
+          "valid": 0,
+          "ready": 0,
+          "hasSnapshot": true,
+          "observers": 0
+        }
+      ],
+      "firstSolve": {
+        "gen": 7,
+        "current": 9,
+        "start": 26.637,
+        "end": 45.319,
+        "received": 88.923708,
+        "wait": 43.604708
+      },
+      "firstWaitWithin": 43.604708,
+      "firstQueueOverlapWithin": 39.337043,
+      "firstQueueOverlapFull": 39.337043
+    },
+    "page": 123,
+    "updateUIView": 123,
+    "publish": 678,
+    "roots": 79,
+    "rootRate": 56.426959,
+    "sleeping": 67,
+    "queueMs": 342.559219,
+    "queuePct": 24.467817,
+    "running": 920.9198,
+    "runningPct": 65.778106,
+    "blocked": 432.473965,
+    "gaps": [
+      23.022917,
+      70.372667
+    ],
+    "request": [
+      4.633708,
+      27.656625,
+      98.029292
+    ],
+    "reqFromSample": [
+      10.59275,
+      33.615667,
+      103.988334
+    ],
+    "eyes": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        4
+      ]
+    ],
+    "latest": [
+      1,
+      2,
+      4
+    ],
+    "shown": [
+      null,
+      null,
+      118.005542
+    ],
+    "cpuStart": [
+      21.632741,
+      29.663705
+    ],
+    "queueStart": [
+      0,
+      39.337043
+    ],
+    "firstWait": 43.604708,
+    "wait": {
+      "n": 27,
+      "ms": 221.221039,
+      "median": 6.450917,
+      "p95": 16.520708,
+      "maximum": 43.604708
+    },
+    "waitOverlap": 94.950519,
+    "lag": {
+      "n": 77,
+      "ms": 1037.138293,
+      "median": 14.89975,
+      "p95": 17.567917,
+      "maximum": 19.833208
+    },
+    "p95": 24.819459,
+    "peak": 70.372667,
+    "pose": "FAIL",
+    "poseDiff": [
+      {
+        "element": 12,
+        "input": 3220185811,
+        "settled": 3220185810
+      },
+      {
+        "element": 14,
+        "input": 3207899998,
+        "settled": 3207899997
+      }
+    ]
+  },
+  "isolated": {
+    "pid": 1844,
+    "duration": 1399.375667,
+    "inputs": 78,
+    "activeDraws": 81,
+    "allDraws": 112,
+    "writes": 332,
+    "changed": 160,
+    "notified": 0,
+    "visible": 0,
+    "early": {
+      "arm": "isolated",
+      "pid": 1844,
+      "motion": "bec82d9258d60d91236431b8b817bb0517b25b3a30f06f5cfe822f3bc7d990e9",
+      "window": [
+        0,
+        90
+      ],
+      "threadStateSha": "5df44386e1015a79f22be215366240803456d815f765b9c80e8bb8230dfaabdb",
+      "states": {
+        "Running": 62.128893,
+        "Interrupted": 0.435143,
+        "Preempted": 2.615423,
+        "Blocked": 24.740077,
+        "Runnable": 0.080464
+      },
+      "queue": 24.089662,
+      "roots": [
+        {
+          "start": 29.946812,
+          "end": 30.156395,
+          "within": 0.209583,
+          "queueWithin": 0,
+          "queueFull": 0
+        },
+        {
+          "start": 42.411895,
+          "end": 42.57527,
+          "within": 0.163375,
+          "queueWithin": 0,
+          "queueFull": 0
+        },
+        {
+          "start": 52.502187,
+          "end": 52.982895,
+          "within": 0.480708,
+          "queueWithin": 0.337875,
+          "queueFull": 0.337875
+        },
+        {
+          "start": 62.68573,
+          "end": 86.731563,
+          "within": 24.045833,
+          "queueWithin": 23.751787,
+          "queueFull": 23.751787
+        }
+      ],
+      "app": {
+        "ui": {
+          "publish": 19,
+          "aim": 4,
+          "busy": 6,
+          "invalid": 4,
+          "page": 5,
+          "geometry": 5,
+          "header": 5
+        },
+        "inputs": 4,
+        "writes": 25,
+        "changed": 17,
+        "same": 8,
+        "published": 0,
+        "sampledPages": 5,
+        "off": 25,
+        "snapshotsAtPage": 5,
+        "statesEnabled": 0,
+        "observers": 0,
+        "hudEvaluations": 4,
+        "visible": 0,
+        "enabled": 0,
+        "hudPresent": 4,
+        "projections": 0,
+        "placements": 0,
+        "canvas": 0,
+        "callbacks": 0,
+        "predictionComputations": 10,
+        "predictionCpuMs": 0.28804,
+        "otherNotifications": 19
+      },
+      "pages": [
+        {
+          "t": 6.153333,
+          "writes": 8,
+          "published": 0,
+          "changed": 6,
+          "total": 5,
+          "aim": 1,
+          "busy": 1,
+          "valid": 0,
+          "ready": 0,
+          "hasSnapshot": true,
+          "observers": 0
+        },
+        {
+          "t": 34.026958,
+          "writes": 5,
+          "published": 0,
+          "changed": 3,
+          "total": 5,
+          "aim": 1,
+          "busy": 2,
+          "valid": 0,
+          "ready": 0,
+          "hasSnapshot": true,
+          "observers": 0
+        },
+        {
+          "t": 44.756083,
+          "writes": 5,
+          "published": 0,
+          "changed": 3,
+          "total": 4,
+          "aim": 1,
+          "busy": 1,
+          "valid": 0,
+          "ready": 0,
+          "hasSnapshot": true,
+          "observers": 0
+        },
+        {
+          "t": 55.294417,
+          "writes": 7,
+          "published": 0,
+          "changed": 5,
+          "total": 4,
+          "aim": 1,
+          "busy": 1,
+          "valid": 0,
+          "ready": 0,
+          "hasSnapshot": true,
+          "observers": 0
+        },
+        {
+          "t": 87.487792,
+          "writes": 0,
+          "published": 0,
+          "changed": 0,
+          "total": 1,
+          "aim": 0,
+          "busy": 1,
+          "valid": 0,
+          "ready": 0,
+          "hasSnapshot": true,
+          "observers": 0
+        }
+      ],
+      "firstSolve": {
+        "gen": 7,
+        "current": 9,
+        "start": 31.57875,
+        "end": 49.450042,
+        "received": 53.376917,
+        "wait": 3.926875
+      },
+      "firstWaitWithin": 3.926875,
+      "firstQueueOverlapWithin": 0.337875,
+      "firstQueueOverlapFull": 0.337875
+    },
+    "page": 105,
+    "updateUIView": 105,
+    "publish": 351,
+    "roots": 80,
+    "rootRate": 57.168351,
+    "sleeping": 73,
+    "queueMs": 420.822491,
+    "queuePct": 30.07216,
+    "running": 851.552631,
+    "runningPct": 60.852325,
+    "blocked": 502.447067,
+    "gaps": [
+      29.399708,
+      22.042584
+    ],
+    "request": [
+      3.635875,
+      33.035583,
+      55.078167
+    ],
+    "reqFromSample": [
+      12.673417,
+      42.073125,
+      64.115709
+    ],
+    "eyes": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        4
+      ]
+    ],
+    "latest": [
+      1,
+      2,
+      4
+    ],
+    "shown": [
+      null,
+      null,
+      null
+    ],
+    "cpuStart": [
+      27.440899,
+      20.52453
+    ],
+    "queueStart": [
+      0,
+      0.337875
+    ],
+    "firstWait": 3.926875,
+    "wait": {
+      "n": 27,
+      "ms": 205.469045,
+      "median": 6.172958,
+      "p95": 15.469,
+      "maximum": 15.553417
+    },
+    "waitOverlap": 76.339557,
+    "lag": {
+      "n": 78,
+      "ms": 553.783751,
+      "median": 5.353438,
+      "p95": 12.005417,
+      "maximum": 15.758917
+    },
+    "p95": 24.589,
+    "peak": 39.131666,
+    "pose": "FAIL",
+    "poseDiff": [
+      {
+        "element": 12,
+        "input": 3220185811,
+        "settled": 3220185810
+      },
+      {
+        "element": 14,
+        "input": 3207899998,
+        "settled": 3207899997
+      }
+    ]
+  },
+  "hiddenOnly": true,
+  "configDiff": {
+    "delegate": [
+      "Optional(<CuePhys.FrameDelegate: 0x15b02f680>)",
+      "Optional(<CuePhys.FrameDelegate: 0x12b07e700>)"
+    ]
+  },
+  "beforeDiff": {},
+  "afterDiff": {},
+  "inputMatch": false,
+  "lastMatch": true
+}

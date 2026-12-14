@@ -1,0 +1,36 @@
+            // No gesture, manual frame request or model publication during the delayed effect.
+            try await pause(1280)
+            guard let marker=model.scene.closeupPocketNodes.compactMap({$0 as? PocketLeatherMarker}).first(where:{$0.pocketIndex==3}),
+                  let pulse=marker.childNode(withName:"leather_selectionPulse",recursively:false) else {save("no leather");return}
+            let seq48=c.frameDelegate
+            let atRest48=seq48.completedFrameNumber
+            var milestones48=[[String:Any]]()
+            var start48=CACurrentMediaTime()
+            func milestone48(_ k:String) {
+                milestones48.append(["id":k,"ms":(CACurrentMediaTime()-start48)*1000,
+                    "frames":seq48.completedFrameNumber-atRest48,"requests":view.idleDraws48,
+                    "hidden":pulse.isHidden,"opacity":pulse.opacity,"playing":view.isPlaying,
+                    "pose":camera(model),"opaque":view.metal.isOpaque])
+            }
+            milestone48("idle")
+            capture(model,"prePulse")
+            try await pause(350)
+            capture(model,"noChange")
+            milestone48("untouched")
+            start48=CACurrentMediaTime()
+            model.scene.confirmPocketSelection(at:marker.pocketIndex,source:.manual,emitsHaptic:false)
+            try await pause(200)
+            milestone48("pending")
+            try await pause(720)
+            milestone48("highlight")
+            capture(model,"highlight")
+            try await pause(3200)
+            milestone48("expired")
+            capture(model,"expired")
+            try await pause(510)
+            milestone48("quiet")
+            results["events"]=milestones48
+            results["opacityAdjustments"]=view.opaqueAdjustments48
+            results["opacityAfter"]=view.metal.isOpaque
+            results["foreground"]=UIApplication.shared.applicationState == .active
+            save("done")

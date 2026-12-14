@@ -1,0 +1,21 @@
+// The preceding branch selects the original unobstructed grid, never a stale frame.
+float2 responseDir = float2(atan2(v.z,v.x)*(16.0/3.14159265),acos(clamp(v.y,0.0,1.0))*(32.0/3.14159265));
+float2 responseBase=floor(responseDir);
+float2 responseFrac=responseDir-responseBase;
+int phiA=int(responseBase.x)&31;
+int phiB=(phiA+1)&31;
+int thetaA=min(int(responseBase.y),16);
+int thetaB=min(thetaA+1,16);
+float2 cellXY=(p.xz/float2(1.27,0.635)+1.0)*float2(16.0,8.0)+0.5;
+cellXY.y += shadowPossible ? 289.0:0.0;
+float2 whInv=1.0/float2(1056.0,578.0);
+constexpr sampler responseSampler(coord::normalized,address::clamp_to_edge,filter::linear);
+float4 v00=clothResponse.sample(responseSampler,(cellXY+float2(phiA*33,thetaA*17))*whInv,level(0));
+float4 v01=clothResponse.sample(responseSampler,(cellXY+float2(phiB*33,thetaA*17))*whInv,level(0));
+float4 v10=clothResponse.sample(responseSampler,(cellXY+float2(phiA*33,thetaB*17))*whInv,level(0));
+float4 v11=clothResponse.sample(responseSampler,(cellXY+float2(phiB*33,thetaB*17))*whInv,level(0));
+float4 response=mix(mix(v00,v01,responseFrac.x),mix(v10,v11,responseFrac.x),responseFrac.y);
+float red=max(0.0,dot(response,float4(1.0,n.x,n.z,_surface.roughness-0.8)));
+S=float3(1.0,0.985,0.96)*(red/0.35);
+E=float3(1.0);
+unoccludedE=float3(1.0);

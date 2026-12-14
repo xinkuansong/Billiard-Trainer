@@ -1,0 +1,54 @@
+{
+  "trace": [
+    {
+      "index": 6,
+      "postShare": 0.013863693795025502,
+      "resolveID": 481133767936,
+      "draws": 83,
+      "pso": 23,
+      "sets": 27,
+      "unique": 38,
+      "adjacent": 68,
+      "repeat16": 48,
+      "repeatedTris": 3072,
+      "tris": 315293,
+      "maxTris": 100114,
+      "fragmentCalls": 4120864
+    },
+    {
+      "index": 10,
+      "postShare": 0.013263930962252096,
+      "resolveID": 481133767936,
+      "draws": 83,
+      "pso": 23,
+      "sets": 27,
+      "unique": 38,
+      "adjacent": 68,
+      "repeat16": 48,
+      "repeatedTris": 3072,
+      "tris": 315293,
+      "maxTris": 100114,
+      "fragmentCalls": 4120864
+    }
+  ],
+  "synthetic": {
+    "point": [
+      0.11106918007135391,
+      0.0
+    ],
+    "decoded": [
+      0.1110689789056778,
+      1.1920930376163597e-07
+    ],
+    "near": [
+      false,
+      true
+    ],
+    "ball": [
+      0.0,
+      0.0,
+      0.028574999421834946,
+      0.8500000238418579
+    ]
+  }
+}

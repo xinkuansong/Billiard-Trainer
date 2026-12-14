@@ -1,0 +1,262 @@
+        struct Input20: Decodable {
+            let keys:[String], bits:[String:[UInt32]], camera:[UInt32], fov:Double
+            let slots:[String:[[Float]]], pixels:[String:[Double]], shaders:[String:String], source:String
+        }
+        guard let mat=mats.first,mats.count==1,scene.declaredRenderRecipe == .liveReference,
+              lights(scene).count==2,let camera=cam.camera,!camera.usesOrthographicProjection,
+              let contact=scene.contactOcclusion,let table=scene.tableNode,
+              let shader=mat.shaderModifiers?[.surface],digest(shader)=="SHA20",
+              let geometry=mat.shaderModifiers?[.geometry],geometry.contains("bedWorld"),
+              let uri=Bundle.main.url(forResource:"ResponseProbe",withExtension:"bin")
+              else {throw problem("no matching W30/scene")}
+        let bytes=try Data(contentsOf:uri)
+        guard SHA256.hash(data:bytes).map({String(format:"%02x",$0)}).joined()=="BLOB20" else {throw problem("payload")}
+        let x=try JSONDecoder().decode(Input20.self,from:bytes)
+        guard x.keys==scene.allBallNodes.keys.sorted(),x.shaders["N"]==shader,
+              let stick=scene.cueStick?.rootNode else {throw problem("fixture")}
+        func world(_ b:[UInt32])->simd_float4x4 {
+            var m=matrix_identity_float4x4
+            for i in 0..<16 {m[i/4][i%4]=Float(bitPattern:b[i])}
+            return m
+        }
+        func bits(_ node:SCNNode)->[UInt32] {
+            var t=node.simdWorldTransform
+            return withUnsafeBytes(of:&t){ Array($0.bindMemory(to:UInt32.self)) }
+        }
+        func verifyPose(_ n:SCNNode,_ b:[UInt32]) throws {
+            for (v,e) in zip(bits(n),b) {
+                guard abs(Float(bitPattern:v)-Float(bitPattern:e))<0.000005 else {throw problem("pose drift")}
+            }
+        }
+        func projection()->[UInt32] {
+            var p=camera.projectionTransform
+            return withUnsafeBytes(of:&p){Array($0.bindMemory(to:UInt32.self))}
+        }
+        let ballNodes=x.keys.map{scene.allBallNodes[$0]!}
+        let frozen=ballNodes+[stick,cam]
+        let poses=x.keys.map{x.bits[$0]!}+[x.bits["cueStick.rootNode"]!,x.camera]
+        let original=frozen.map{($0.simdTransform,$0.opacity,$0.isHidden)}
+        let originalFOV=camera.fieldOfView, originalAxis=camera.projectionDirection
+        var groups=[(SCNGeometry,[SCNMaterial])]()
+        var seen=Set<ObjectIdentifier>()
+        table.enumerateChildNodes { n,_ in
+            if let g=n.geometry,g.materials.contains(where:{$0===mat}),seen.insert(ObjectIdentifier(g)).inserted {
+                groups.append((g,g.materials))
+            }
+        }
+        guard !groups.isEmpty else {throw problem("missing table")}
+        var variants=["A":mat]
+        for (code,source) in x.shaders {
+            guard let clone=mat.copy() as? SCNMaterial,clone !== mat else {throw problem("copy")}
+            var mods=mat.shaderModifiers ?? [:]
+            mods[.surface]=source
+            clone.shaderModifiers=mods
+            for key in ["contactUniforms","bakedRailAO","woodCoatRoughness"] where source.contains(key) {
+                guard let value=mat.value(forKey:key) else {throw problem("binding "+key)}
+                clone.setValue(value,forKey:key)
+            }
+            variants[code]=clone
+        }
+        func transaction(_ body:()->Void) {
+            SCNTransaction.begin();SCNTransaction.disableActions=true
+            body()
+            SCNTransaction.commit();SCNTransaction.flush()
+        }
+        func select(_ tag:String) {
+            transaction {
+                for (g,base) in groups {g.materials=base.map{$0===mat ? variants[tag]! : $0}}
+            }
+        }
+        defer {
+            select("A")
+            transaction {
+                for (n,s) in zip(frozen,original) {n.simdTransform=s.0;n.opacity=s.1;n.isHidden=s.2}
+                camera.projectionDirection=originalAxis;camera.fieldOfView=originalFOV
+            }
+            contact.updateClonedPositions()
+        }
+        func allowed() throws {
+            guard thermal<2,UIApplication.shared.applicationState == .active,
+                  !ProcessInfo.processInfo.isLowPowerModeEnabled else {throw problem("thermal, inactive or low power")}
+        }
+        var order=[Int]()
+        var binding=Data()
+        var fixedProjection=[UInt32]()
+        var layout=""
+        func floats(_ b:Data)->[Float] { b.withUnsafeBytes {Array($0.bindMemory(to:Float.self))} }
+        func matches(_ actual:[Float],_ expected:[Float])->Bool {
+            zip(actual,expected).allSatisfy{abs($0.0-$0.1)<0.000005}
+        }
+        func inspect(_ tag:String) throws {
+            try allowed()
+            let chosen=variants[tag]!
+            guard camera.projectionDirection == .vertical,!camera.usesOrthographicProjection,
+                  abs(Double(camera.fieldOfView)-x.fov)<0.0001,projection()==fixedProjection,
+                  r.pointOfView===cam,chosen.shaderModifiers?[.geometry]==geometry,
+                  chosen.shaderModifiers?[.surface]==(tag=="A" ? shader : x.shaders[tag]!),
+                  (mat.value(forKey:"contactUniforms") as? Data)==binding,
+                  (chosen.value(forKey:"contactUniforms") as? Data)==binding
+            else {throw problem("projection, shader or slots drift: "+layout+tag)}
+            for (g,base) in groups {
+                for (m,b) in zip(g.materials,base) where b===mat {
+                    guard m===chosen else {throw problem("wrong material")}
+                }
+            }
+            for (n,b) in zip(frozen,poses) {try verifyPose(n.presentation,b)}
+            for (n,v) in zip(ballNodes,x.slots[layout]!) {
+                guard n.parent != nil,n.presentation.isHidden == (v[3]==0),n.presentation.opacity==1
+                    else {throw problem("visibility drift")}
+            }
+        }
+        func render(_ code:String,_ count:Int) throws ->[[Double]] {
+            try allowed()
+            select(code)
+            var times=[[Double]]()
+            for _ in 0..<count {
+                times.append(try autoreleasepool{try draw()})
+            }
+            try inspect(code)
+            return times
+        }
+        func place(_ name:String) throws {
+            try allowed()
+            select("A")
+            let expected=x.slots[name]!
+            transaction {
+                camera.projectionDirection = .vertical
+                camera.fieldOfView=CGFloat(x.fov)
+                for (n,b) in zip(frozen,poses) { n.simdWorldTransform=world(b) }
+                for (n,v) in zip(ballNodes,expected) {n.isHidden=v[3]==0;n.opacity=1}
+                stick.isHidden=true
+            }
+            // Let the original delegate update the actual contact buffer before reading its order.
+            contact.updateClonedPositions()
+            for _ in 0..<2 {_=try draw()}
+            guard let data=mat.value(forKey:"contactUniforms") as? Data,data.count==256 else {throw problem("capacity")}
+            let values=floats(data)
+            let rows=(0..<16).map{Array(values[($0*4)..<($0*4+4)])}
+            save(name+"-binding",["rows":rows,"camera":bits(cam.presentation),"projection":projection()])
+            if order.isEmpty {
+                guard name=="full" else {throw problem("full first")}
+                for v in rows {
+                    let keys=expected.indices.filter{matches(v,expected[$0])}
+                    guard keys.count==1 else {throw problem("slot correspondence")}
+                    order.append(keys[0])
+                }
+                guard Set(order).count==16 else {throw problem("duplicate slot")}
+                fixedProjection=projection()
+            }
+            for (i,v) in rows.enumerated() {
+                guard matches(v,expected[order[i]]),(v[3]==0)==(expected[order[i]][3]==0)
+                    else {throw problem("slot value or order")}
+            }
+            layout=name;binding=data
+            for (k,m) in variants where k != "A" {m.setValue(data as NSData,forKey:"contactUniforms")}
+            try inspect("A")
+        }
+        try place("full")
+        var points=[String:[Double]]()
+        for (key,p) in x.pixels {
+            let q=r.projectPoint(scene.allBallNodes[key]!.presentation.worldPosition)
+            points[key]=[Double(q.x),Double(q.y),Double(q.z)]
+        }
+        let residuals=[false,true].map { flip -> Double in
+            var error=0.0
+            for (key,p) in x.pixels {
+                let q=points[key]!
+                error=max(error,abs(q[0]-p[0]),abs((flip ? Double(h)-q[1]:q[1])-p[1]))
+            }
+            return error
+        }
+        save("setup",["input":x.source,"sha":digest(shader),"gpu":device.name,"w":w,"h":h,
+            "format":dest.pixelFormat.rawValue,"samples":ms.sampleCount,"filter":device.supports32BitFloatFiltering,
+            "keys":order.map{x.keys[$0]},"camera":bits(cam.presentation),"projection":fixedProjection,
+            "fov":Double(camera.fieldOfView),"near":camera.zNear,"far":camera.zFar,
+            "points":points,"errors":residuals,"stickHidden":stick.presentation.isHidden,
+            "battery":UIDevice.current.batteryState.rawValue,"brightness":Double(UIScreen.main.brightness),
+            "exposure":Double(camera.exposureOffset),"hdr":camera.wantsHDR])
+        guard residuals.min()!<1,points.values.allSatisfy({$0[2]>0 && $0[2]<1}),
+              stick.presentation.isHidden else {throw problem("reconstructed projection/stick")}
+        var images=[String:String]()
+        func picture(_ tag:String,_ id:String) throws -> Data {
+            _=try render(tag,3)
+            let d=try pixels()
+            let key=layout+"-"+id
+            images[key]=SHA256.hash(data:d).map{String(format:"%02x",$0)}.joined()
+            let data=try (d as NSData).compressed(using:.zlib)
+            try data.write(to:folder.appendingPathComponent(key+".deflate"),options:.atomic)
+            return d
+        }
+        var coverage=[String:Int]()
+        func gate() throws {
+            let a=try picture("A","A")
+            let m=try picture("M","M")
+            let n=Self.marked(a,m)
+            coverage[layout]=n
+            save("coverage",["counts":coverage,"hashes":images])
+            guard n>0 else {throw problem("no branch hits")}
+            if layout=="sparse" && n>=coverage["full"]! {throw problem("no expansion")}
+            let b=try picture("B","B")
+            let k=try picture("K","K")
+            guard b != a,Self.oracle(b,k) else {throw problem("zero specular oracle")}
+            for tag in ["N","A"] {
+                guard try picture(tag,tag=="A" ? "restored":"N")==a else {throw problem("restore "+tag)}
+            }
+        }
+        try autoreleasepool{try gate()}
+        try place("sparse")
+        try autoreleasepool{try gate()}
+        save("qualified",["counts":coverage,"hashes":images])
+        _=try render("A",16)
+        var samples=[[String:Any]]()
+        for round in 0..<8 {
+            let layouts=round%2==0 ? ["full","sparse"]:["sparse","full"]
+            for name in layouts {
+                try place(name)
+                let tags=(round/2)%2==0 ? ["B","N"]:["N","B"]
+                for tag in tags {
+                    let startA=(round%2==0) != ((round/4)%2==1)
+                    let codes=startA ? ["A",tag,tag,"A"]:[tag,"A","A",tag]
+                    for (side,arm) in codes.enumerated() {
+                        let timing=try render(arm,4)
+                        samples.append(["round":round,"layout":name,"tag":tag,"side":side,
+                            "arm":arm,"time":timing,"thermal":thermal])
+                    }
+                }
+            }
+            save("progress",["samples":samples])
+        }
+        for name in ["sparse","full"] {
+            try place(name)
+            _=try picture("A","final")
+            guard images[name+"-A"]==images[name+"-final"] else {throw problem("final restore")}
+        }
+        save("result",["samples":samples,"hashes":images,"counts":coverage])
+    }
+    @_optimize(speed) private static func marked(_ a:Data,_ m:Data)->Int {
+        a.withUnsafeBytes { (p:UnsafeRawBufferPointer) in
+            m.withUnsafeBytes { (q:UnsafeRawBufferPointer) in
+                var count=0
+                for i in stride(from:0,to:q.count,by:4) {
+                    let blue=Int(q[i]), green=Int(q[i+1]), red=Int(q[i+2])
+                    if blue-green>64 && red-green>64 &&
+                        max(abs(blue-Int(p[i])),abs(green-Int(p[i+1])),abs(red-Int(p[i+2])))>32 {count+=1}
+                }
+                return count
+            }
+        }
+    }
+    @_optimize(speed) private static func oracle(_ a:Data,_ b:Data)->Bool {
+        a.withUnsafeBytes { (p:UnsafeRawBufferPointer) in
+            b.withUnsafeBytes { (q:UnsafeRawBufferPointer) in
+                var changed=0
+                for i in 0..<q.count where p[i] != q[i] {
+                    if abs(Int(p[i])-Int(q[i]))>1 {return false}
+                    changed+=1
+                }
+                return changed<=p.count/40000
+            }
+        }
+    }
+}
+#endif

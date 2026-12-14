@@ -1,0 +1,53 @@
+{
+  "run": "5f52a2b48ace408cb3f54c2076d1f970",
+  "mesh": {
+    "after": [
+      "6d997dcf2a95e1821e0cb491c0b1e012d2652af2b6bf54dfab2167d1c1aa2397",
+      "6b23d2c5f3896a680470b05d5a20334fcb78d62590376948d917874acc867210",
+      "b65a0186229a85ac5cb78b85de43b08c89e94f28ed8cd8276bcf203407ad000c"
+    ],
+    "channels": 3,
+    "count": 48429,
+    "indices": "f1732835a99bab82291ec49aaefaf6cf7157d2d5da76c44a7535d142d5a2275d",
+    "original": [
+      "6d997dcf2a95e1821e0cb491c0b1e012d2652af2b6bf54dfab2167d1c1aa2397",
+      "6b23d2c5f3896a680470b05d5a20334fcb78d62590376948d917874acc867210",
+      "b65a0186229a85ac5cb78b85de43b08c89e94f28ed8cd8276bcf203407ad000c"
+    ],
+    "partialBuildMs": 10.050749988295138,
+    "sourceCounts": [
+      16982,
+      48429,
+      48429
+    ],
+    "unique": 19728
+  },
+  "controls": [
+    8,
+    55723,
+    0
+  ],
+  "changed": [
+    {
+      "changedChannels": 0,
+      "changedPixels": 0,
+      "maximumChannelDifference": 0
+    },
+    {
+      "changedChannels": 321,
+      "changedPixels": 248,
+      "maximumChannelDifference": 13
+    },
+    {
+      "changedChannels": 0,
+      "changedPixels": 0,
+      "maximumChannelDifference": 0
+    }
+  ],
+  "maxChannelDeltaByPixel": {
+    "1": 245,
+    "2": 1,
+    "3": 1,
+    "13": 1
+  }
+}

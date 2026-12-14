@@ -1,0 +1,30 @@
+{
+ "probe": "c4758ab870f5d36950b651de3e2101b97e21b8435f092752647c28987a3eb207",
+ "extra": "81255ed41a12ef855b2c5e7320f0f788ace4bcf52734ff3763ca92ed26e58f3d",
+ "observer": "730f66a32233e430120ba0c55f008da768579066a7f3ae9902c915ed391fa45f",
+ "changed": [
+  "CuePhys/Core/Scene/AngleSceneView.swift",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift"
+ ],
+ "inputs": {
+  "CuePhys/Core/Scene/MobileReferenceLighting.swift": "aac1bfac1e4a6f98f0493294840e0fca717c18bea6486f983873d30f3b1f6a8f",
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": "1ff773910f014c59d0a718fdac484516c9f716ff873e971356e23244f0015878",
+  "CuePhys/Core/Scene/RoomReflectionProbe.swift": "2224ab5bc95cd3e782fc5421637556558ab537ac1f1a39b27c68138a25332672",
+  "CuePhys/Core/Scene/AngleSceneView.swift": "3ccf82556b11400e11715d822055e54191091642f8f4a0ba5b0f6ea66312fda6",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "a33f96ee60a45c02e558bda75833ee58d43a90638708d8bb929ab3e30df85e16",
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "61cd6eef8762cbb96afe7141b492ceede6fa67fb2bd4761f70463553390b5c71"
+ },
+ "output": {
+  "CuePhys/Core/Scene/MobileReferenceLighting.swift": "aac1bfac1e4a6f98f0493294840e0fca717c18bea6486f983873d30f3b1f6a8f",
+  "CuePhys/Core/Scene/AngleTrainingScene.swift": "1ff773910f014c59d0a718fdac484516c9f716ff873e971356e23244f0015878",
+  "CuePhys/Core/Scene/RoomReflectionProbe.swift": "2224ab5bc95cd3e782fc5421637556558ab537ac1f1a39b27c68138a25332672",
+  "CuePhys/Core/Scene/AngleSceneView.swift": "0bef2733a626629e4727e1eb5f902857e075f7436216ec6c98b26d2520c5a68f",
+  "CuePhys/Features/PositionPlay/Views/FreePlayView.swift": "a24c26bd285d1382599527ac210d42669376b438c6101e9e7cfb4a72ac522660",
+  "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift": "a90313994e5b038f72dcc93a123fd0b3d7a9b4d15cedc8568165ca7cf3a178f5"
+ },
+ "sdk": "/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.1.sdk",
+ "syntax": true,
+ "observerTypeCheck": true,
+ "runtime": false
+}

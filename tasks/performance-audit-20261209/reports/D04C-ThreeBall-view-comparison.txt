@@ -1,0 +1,205 @@
+Base CuePhys/Features/BankPractice/BankPracticeView.swift target CuePhys/Features/ThreeBallPractice/ThreeBallPracticeView.swift ; common normalized blocks elided.
+1: import SwiftUI
+2: import SwiftData
+3–15: normalized same as Bank 4–16
+16:     @State private var pocketOrientation: PocketDisplay.Orientation = .landscape
+17–29: normalized same as Bank 17–29
+30:                 SceneTrainingSettings(route: vm.route, configuration: vm.record?.configuration ?? .init(),
+31:                     restarting: vm.record != nil, showsSpinOptions: false,
+32:                     recoveryIssue: vm.recoveryIssue, onRetryRecovery: vm.retryRecovery,
+33:                     prepareBatch: ThreeBallQuestionPreparer.Prepared.prepare,
+34–57: normalized same as Bank 32–55
+58:         .onChange(of: vm.pocketRequestID) { _, event in
+59:             guard event != nil else { questionNotices.clear(); return }
+60:             resultNotices.clear()
+61:             questionNotices.show("请先选择下一球（\(vm.record?.current?.secondBallNumber ?? 8)号）的目标袋口", tone: .info, priority: .selection)
+62:         }
+63:         .onChange(of: vm.record?.current?.id) { _, _ in questionNotices.clear() }
+64:         .onChange(of: vm.record?.current?.stage) { _, _ in questionNotices.clear() }
+65:         .onChange(of: vm.record?.current?.plannedPocket) { _, _ in questionNotices.clear() }
+66–79: normalized same as Bank 56–69
+80:                     .accessibilityLabel("三球走位测试状态").accessibilityValue(vm.diagnostic)
+81–89: normalized same as Bank 71–79
+90:     private var resultNoticeID: UUID? { vm.feedbackShot?.id }
+91:     private var resultNoticeText: String { vm.feedbackShot?.resultText ?? "" }
+92–96: normalized same as Bank 92–96
+97:         if let notice = questionNotices.message {
+98:             result.append(.init(text: notice.text, kind: .notice, symbol: "info.circle", identifier: "threeBall.question"))
+99:         }
+100:         if resultNotices.message != nil, !hidesPendingScore, vm.feedbackShot != nil {
+101:             result.append(.init(text: resultNoticeText, kind: .readout, symbol: "info.circle", identifier: "threeBall.result",
+102:                 detailText: vm.feedbackShot?.scoreDetails))
+103–106: normalized same as Bank 102–105
+107:         .init(spinX: Binding(get: { Double(vm.input.spinX) }, set: { vm.setSpin($0, Double(vm.input.spinY)) }),
+108:             spinY: Binding(get: { Double(vm.input.spinY) }, set: { vm.setSpin(Double(vm.input.spinX), $0) }),
+109:             transparency: Binding(get: { tablePreferences.snapshot(for: vm.preferencePage)[.transparency] },
+110:                 set: { tablePreferences.apply(.transparency, value: $0, to: vm.preferencePage) }),
+111:             velocityRange: ShotTuning.velocityRange, instrumentsEnabled: vm.canAdjust,
+112:             assessmentMode: true, allowsAssessmentSpinEditing: true,
+113:             defersStrikeAccessUntilSubmission: false,
+114:             locksSceneInteraction: vm.isBusy, isAnimating: vm.isBusy, allowsObservationWhileAnimating: vm.isTeachingShotRolling, paletteEnabled: false,
+115:             allowsPocketSelection: vm.canSelectPocket, primaryTitle: vm.primaryTitle,
+116:             primaryEnabled: (vm.isReplaying || vm.canAdjust || vm.phase == .result || vm.phase == .saveFailed)
+117–128: normalized same as Bank 117–128
+129:             layoutEditingBlocked: vm.isBusy,
+130:             onSpinChange: { vm.setSpin($0, $1) },
+131:             paletteKeys: vm.paletteKeys, maximumPaletteCount: 3, paletteRoles: vm.paletteRoles, showsPaletteRoleNumbers: true)
+132:     }
+133:     private var tablePage: some View {
+134:         BTTeachingTablePage(vm: vm, titleLabel: vm.title, identifier: "threeBall", preferencePage: vm.preferencePage,
+135:             insufficientSpaceMessage: "扩大窗口以显示完整球桌", onTrainingViewChange: { vm.switchTrainingView(to: $0) }, velocity: Binding(get: { vm.velocity }, set: { vm.velocity = $0 }),
+136:             planning: controls, information: information, usesStandardTitle: true, fitsLongTitle: true, showsPalette: true,
+137:             onPocketOrientationChange: { pocketOrientation = $0 },
+138:             pairedLeftContent: { layout in
+139:                 AnyView(VStack(spacing: layout.groupSpacing) {
+140:                     // Use the full vacant direction lane without shifting the action slots.
+141:                     VStack(spacing: layout.groupSpacing) {
+142:                         Color.clear.frame(height: layout.topDiameter + 14)
+143:                         BTTeachingAimRulerSpace(layout: layout)
+144:                     }.overlay(alignment: .top) {
+145:                         GeometryReader { geometry in
+146:                             ScrollView(.vertical) {
+147:                                 sidebarInformation(availableHeight: geometry.size.height)
+148:                                     .frame(minHeight: geometry.size.height, alignment: .top)
+149:                             }.scrollBounceBehavior(.basedOnSize)
+150:                                 .accessibilityIdentifier("threeBall.sidebarScroll")
+151:                         }.frame(width: layout.columnWidth)
+152:                     }
+153–160: normalized same as Bank 159–166
+161:                         BTGeometricReferenceButton(tool: vm.geometryReference,
+162:                             enabled: vm.canAdjust && !vm.cameraTransitionBusy,
+163:                             size: layout.auxiliarySize, identifier: "threeBall.geometry",
+164:                             prepare: { vm.prepareGeometryReference() })
+165:                             .freeControlItem("shot.replay", name: "测量")
+166–169: normalized same as Bank 176–179
+170:     }
+171: 
+172:     private func sidebarInformation(availableHeight: CGFloat) -> some View {
+173:         ThreeBallSidebarLayout(availableHeight: availableHeight) {
+174:             Text((vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
+175:                 ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15")
+176:                 .font(.btCaption.weight(.semibold)).monospacedDigit().foregroundStyle(.white)
+177:                 .accessibilityLabel("题目")
+178:                 .accessibilityValue((vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
+179:                     ? "第\(vm.record?.questionNumber ?? 1)题" : "\(vm.record?.questionNumber ?? 1)/15")
+180:                 .accessibilityIdentifier("threeBall.questionInfo")
+181:             sidebarMetric("均分", value: displayedAverage.map { String(format: "%.1f", $0) } ?? "—",
+182:                           identifier: "threeBall.averageScore", compact: false)
+183:             VStack(spacing: Spacing.xs) {
+184:                 VStack(spacing: 2) {
+185:                     Text(vm.cutAngleDegrees.map { "切角 \(Int($0.rounded()))°" } ?? "切角 —")
+186:                     ThicknessOverlapIcon(cutAngle: vm.cutAngleDegrees ?? 0)
+187:                         .opacity(vm.cutAngleDegrees == nil ? 0.3 : 1).accessibilityHidden(true)
+188:                 }
+189:                 .font(.btCaption2).monospacedDigit().foregroundStyle(HUDStyle.valueMeasured)
+190:                 .accessibilityElement(children: .combine).accessibilityIdentifier("threeBall.cutAngle")
+191:                 Text("第\((vm.record?.current?.stage ?? 0) + 1)/2杆")
+192:                     .font(.btCaption2).foregroundStyle(HUDStyle.valueMeasured)
+193:                     .accessibilityIdentifier("threeBall.stage")
+194:             }
+195:             .layoutValue(key: ThreeBallSidebarGap.self, value: Spacing.sm)
+196:             if vm.shouldShowReference || vm.record?.latestShot != nil {
+197:                 VStack(spacing: Spacing.xs) {
+198:                     if vm.shouldShowReference {
+199:                         routeLegend("参考", color: Color(SeparationRouteStyle.reference), dash: SeparationRouteStyle.legendDash)
+200:                             .accessibilityIdentifier("threeBall.referenceLegend")
+201:                             .accessibilityValue("中杆中力，无高低杆、无左右塞，杆速2.0")
+202:                     }
+203:                     if vm.record?.latestShot != nil {
+204:                         routeLegend("实际", color: Color(vm.actualRoutePresentation.color(SeparationRouteStyle.actual)), dash: SeparationRouteStyle.legendDash)
+205:                             .accessibilityIdentifier("threeBall.actualLegend")
+206:                     }
+207:                 }
+208:             }
+209:             sidebarMetric("本题均分", value: (hidesPendingScore ? nil : vm.record?.questionAverage).map { String(format: "%.1f", $0) } ?? "—",
+210:                 identifier: "threeBall.questionAverage", compact: false)
+211:                 .layoutValue(key: ThreeBallSidebarGap.self, value: Spacing.sm)
+212:             if !hidesPendingScore, let shot = vm.record?.latestShot {
+213:                 BTScoreDetailsButton(detail: shot.scoreDetails, identifier: "threeBall.latestScore", minimumHeight: Spacing.xxxl) {
+214:                     sidebarMetric(vm.latestScoreTitle, value: latestValue, identifier: "threeBall.scoreValue", compact: false, showsInfo: true)
+215:                 }
+216:                 .layoutValue(key: ThreeBallSidebarGap.self, value: Spacing.xs)
+217:             } else if vm.record?.current?.stage != 1 {
+218:                 sidebarMetric(vm.latestScoreTitle, value: latestValue, identifier: "threeBall.latestScore", compact: false)
+219:                     .layoutValue(key: ThreeBallSidebarGap.self, value: Spacing.xs)
+220:             }
+221:             if vm.record?.current?.stage == 1, !hidesPendingScore,
+222:                let first = vm.record?.firstStageCheckpoint?.shot {
+223:                 BTScoreDetailsButton(detail: first.scoreDetails, identifier: "threeBall.firstScore", minimumHeight: Spacing.xxxl) {
+224:                     sidebarMetric("首杆", value: String(format: "%.1f", first.freeScore),
+225:                         identifier: "threeBall.firstScoreValue", compact: false, showsInfo: true)
+226:                 }
+227:                 .layoutValue(key: ThreeBallSidebarGap.self, value: Spacing.sm)
+228:             }
+229:         }
+230:     }
+231: 
+232:     private var latestValue: String {
+233:         guard !hidesPendingScore, let shot = vm.record?.latestShot else { return "—" }
+234:         return String(format: "%.1f", shot.freeScore)
+235:     }
+236: 
+237:     private var hidesPendingScore: Bool { !vm.isReplaying && vm.phase == .playing }
+238:     private var displayedAverage: Double? {
+239:         guard !hidesPendingScore else { return nil }
+240:         return vm.record?.averageScore
+241:     }
+242: 
+243:     private func sidebarMetric(_ title: String, value: String, identifier: String, compact: Bool, showsInfo: Bool = false) -> some View {
+244:         VStack(spacing: compact ? 0 : 2) {
+245:             HStack(spacing: 2) {
+246:                 Text(title)
+247:                 if showsInfo { Image(systemName: "info.circle").accessibilityHidden(true) }
+248:             }.font(.btCaption2).foregroundStyle(HUDStyle.labelColor)
+249:             Text(value).font(.btCaption.weight(.semibold)).monospacedDigit().foregroundStyle(.white).lineLimit(1)
+250:         }
+251:         .accessibilityElement(children: .combine)
+252:         .accessibilityIdentifier(identifier)
+253:     }
+254: 
+255:     private func routeLegend(_ label: String, color: Color, dash: [CGFloat]) -> some View {
+256:         HStack(spacing: Spacing.xs) {
+257:             Path { path in path.move(to: .init(x: 0, y: 1)); path.addLine(to: .init(x: 14, y: 1)) }
+258:                 .stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: dash))
+259:                 .frame(width: 14, height: 2).accessibilityHidden(true)
+260:             Text(label).font(.btCaption2).foregroundStyle(.white)
+261:         }.accessibilityElement(children: .combine)
+262:     }
+263: }
+264: 
+265: // Spend spare height at semantic boundaries; never spread every metric equally.
+266: private struct ThreeBallSidebarGap: LayoutValueKey {
+267:     static let defaultValue: CGFloat = 2
+268: }
+269: 
+270: private struct ThreeBallSidebarLayout: Layout {
+271:     let availableHeight: CGFloat
+272: 
+273:     private func measurements(width: CGFloat?, subviews: Subviews) -> (sizes: [CGSize], gaps: [CGFloat]) {
+274:         let sizes = subviews.map { $0.sizeThatFits(.init(width: width, height: nil)) }
+275:         let desiredGaps = subviews.indices.map { $0 == 0 ? 0 : subviews[$0][ThreeBallSidebarGap.self] }
+276:         let minimumGaps = desiredGaps.map { min(2, $0) }
+277:         let naturalHeight = sizes.reduce(0) { $0 + $1.height } + minimumGaps.reduce(0, +)
+278:         let extra = zip(desiredGaps, minimumGaps).map { $0 - $1 }
+279:         let budget = extra.reduce(0, +)
+280:         let fraction = budget > 0 ? min(1, max(0, availableHeight - naturalHeight) / budget) : 0
+281:         return (sizes, zip(minimumGaps, extra).map { $0 + $1 * fraction })
+282:     }
+283: 
+284:     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+285:         let measured = measurements(width: proposal.width, subviews: subviews)
+286:         return CGSize(width: proposal.width ?? measured.sizes.map(\.width).max() ?? 0,
+287:                       height: measured.sizes.reduce(0) { $0 + $1.height } + measured.gaps.reduce(0, +))
+288:     }
+289: 
+290:     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+291:         let measured = measurements(width: bounds.width, subviews: subviews)
+292:         var y = bounds.minY
+293:         for index in subviews.indices {
+294:             y += measured.gaps[index]
+295:             subviews[index].place(at: CGPoint(x: bounds.midX, y: y), anchor: .top,
+296:                                  proposal: .init(width: bounds.width, height: measured.sizes[index].height))
+297:             y += measured.sizes[index].height
+298:         }
+299:     }
+300: }

@@ -1,0 +1,116 @@
+{
+  "note": "Flat bed before visibility. Nominal 64-direction support. No cost or visual-equivalence claim.",
+  "digests": {
+    "tasks/performance-audit-20261209/implementation/w65/result.json": "387c24cbd8b05a7338d91bcaf22047d0bcdf7f0eacac792d2b9b9e3a2bb4e9da",
+    "tasks/render-sustained-20261212/rack20/result.json": "b0ad89e8790c57a3302fbd55402804f337ed6dc2ade11829f7d0f2a9a009a8c7",
+    "tasks/performance-control/research/fixed_light.py": "3896748db1cb62638849bc2c5d1709d0a0ecfbaf00d4dd64f7a2d47ecd3417fd",
+    "output/performance-daily-wave66-20261214/device/shot/state.json": "7956f4a835972a9a35be54dd86c1003430606b5fe84aeb4d0b3715cd55c40a85",
+    "output/performance-daily-wave66-20261214/device/shot/block.json": "52ce36245788dd80284e5e0cd06d247cd0b85cac3b8fb7b7399f6196fb3110e3",
+    "tasks/render-sustained-20261212/adaptive/kernel11.py": "248841b715c559ead2b4e862c90ced43da47c95d1df3f15c861031aa029643b2"
+  },
+  "handRollFixedFramesAtLeast": {
+    "12": 2381,
+    "30": 1752,
+    "60": 1374
+  },
+  "simulations": [
+    {
+      "arm": "A",
+      "step": 8,
+      "vfovOffsetDeg": 0,
+      "frames": 280,
+      "ballsChangingCentre": 5,
+      "screenGridPoints": 60475,
+      "bedGridPoints": 29954,
+      "usableBedPctCountingAnchorAsMiss": 66.88469939621706,
+      "extraShadowVsClearOnlyPctOfBed": 4.666536308053301,
+      "extraShadowVsClearOnlyPctOfGrid": 2.3113919565345773,
+      "stableNearPctOfBed": 14.409809326681865,
+      "stableNearPctOfNear": 82.82106174944424
+    },
+    {
+      "arm": "B",
+      "step": 8,
+      "vfovOffsetDeg": 0,
+      "frames": 280,
+      "ballsChangingCentre": 5,
+      "screenGridPoints": 60475,
+      "bedGridPoints": 29954,
+      "usableBedPctCountingAnchorAsMiss": 66.93468079626857,
+      "extraShadowVsClearOnlyPctOfBed": 4.6713770638789,
+      "extraShadowVsClearOnlyPctOfGrid": 2.3137896415283765,
+      "stableNearPctOfBed": 14.422733906275337,
+      "stableNearPctOfNear": 82.8068225069345
+    },
+    {
+      "arm": "A",
+      "step": 4,
+      "vfovOffsetDeg": 0,
+      "frames": 280,
+      "ballsChangingCentre": 5,
+      "screenGridPoints": 241900,
+      "bedGridPoints": 119819,
+      "usableBedPctCountingAnchorAsMiss": 66.88527517100198,
+      "extraShadowVsClearOnlyPctOfBed": 4.659647349037178,
+      "extraShadowVsClearOnlyPctOfGrid": 2.308037559794484,
+      "stableNearPctOfBed": 14.441091503493961,
+      "stableNearPctOfNear": 82.8722598496257
+    },
+    {
+      "arm": "A",
+      "step": 8,
+      "vfovOffsetDeg": 5,
+      "frames": 280,
+      "ballsChangingCentre": 5,
+      "screenGridPoints": 60475,
+      "bedGridPoints": 25198,
+      "usableBedPctCountingAnchorAsMiss": 68.23281042713141,
+      "extraShadowVsClearOnlyPctOfBed": 4.524083544045446,
+      "extraShadowVsClearOnlyPctOfGrid": 1.8850410441150416,
+      "stableNearPctOfBed": 14.628329345866453,
+      "stableNearPctOfNear": 80.12796027501909
+    },
+    {
+      "arm": "A",
+      "step": 8,
+      "vfovOffsetDeg": -5,
+      "frames": 280,
+      "ballsChangingCentre": 5,
+      "screenGridPoints": 60475,
+      "bedGridPoints": 36408,
+      "usableBedPctCountingAnchorAsMiss": 64.52467275638007,
+      "extraShadowVsClearOnlyPctOfBed": 3.7523346517248957,
+      "extraShadowVsClearOnlyPctOfGrid": 2.2590326581231914,
+      "stableNearPctOfBed": 13.183690005336347,
+      "stableNearPctOfNear": 83.27531637726347
+    },
+    {
+      "arm": "W66",
+      "step": 8,
+      "vfovOffsetDeg": 0,
+      "frames": 286,
+      "ballsChangingCentre": 5,
+      "screenGridPoints": 60475,
+      "bedGridPoints": 29954,
+      "usableBedPctCountingAnchorAsMiss": 66.86081828967588,
+      "extraShadowVsClearOnlyPctOfBed": 4.662206992446693,
+      "extraShadowVsClearOnlyPctOfGrid": 2.3092475940760355,
+      "stableNearPctOfBed": 14.395593056205996,
+      "stableNearPctOfNear": 82.83809517412317
+    },
+    {
+      "arm": "W66",
+      "step": 4,
+      "vfovOffsetDeg": 0,
+      "frames": 286,
+      "ballsChangingCentre": 5,
+      "screenGridPoints": 241900,
+      "bedGridPoints": 119819,
+      "usableBedPctCountingAnchorAsMiss": 66.86139122313686,
+      "extraShadowVsClearOnlyPctOfBed": 4.655255943448968,
+      "extraShadowVsClearOnlyPctOfGrid": 2.305862388954576,
+      "stableNearPctOfBed": 14.427233104571423,
+      "stableNearPctOfNear": 82.89459520635799
+    }
+  ]
+}

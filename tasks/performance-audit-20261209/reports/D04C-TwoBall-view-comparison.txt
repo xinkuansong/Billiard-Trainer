@@ -1,0 +1,190 @@
+Base CuePhys/Features/BankPractice/BankPracticeView.swift target CuePhys/Features/TwoBallPractice/TwoBallPracticeView.swift ; common normalized blocks elided.
+1: import SwiftUI
+2: import SwiftData
+3–15: normalized same as Bank 4–16
+16:     @State private var pocketOrientation: PocketDisplay.Orientation = .landscape
+17–29: normalized same as Bank 17–29
+30:                 SceneTrainingSettings(route: vm.route, configuration: vm.record?.configuration ?? .init(),
+31:                     restarting: vm.record != nil, showsSpinOptions: true,
+32:                     strokePlayback: Binding(get: { vm.playsStroke }, set: { vm.setPlaysStroke($0) }),
+33:                     twoBallMode: $vm.selectedMode,
+34:                     recoveryIssue: vm.recoveryIssue, onRetryRecovery: vm.retryRecovery,
+35:                     prepareBatch: TwoBallQuestionPreparer.Prepared.prepare,
+36–55: normalized same as Bank 32–51
+56:         .task { await TwoBallQuestionPreparer.prewarm() }
+57–60: normalized same as Bank 52–55
+61:         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
+62:             TwoBallBankStore.releaseDecodedShards()
+63:         }
+64: 
+65:         .onChange(of: vm.record?.current?.id, initial: true) { _, questionID in
+66:             guard questionID != nil else { questionNotices.clear(); return }
+67:             questionNotices.show(questionPrompt, tone: .info, priority: .selection)
+68:         }
+69:         .onChange(of: vm.record?.current?.routeIndex) { _, _ in
+70:             questionNotices.show(questionPrompt, tone: .info, priority: .selection)
+71:         }
+72–85: normalized same as Bank 56–69
+86:                     .accessibilityLabel("两球走位测试状态").accessibilityValue(vm.diagnostic)
+87–96: normalized same as Bank 71–80
+97:         "①进\(PocketDisplay.name(index: vm.selectedPocketIndex, orientation: pocketOrientation)) · ②走\(PocketDisplay.name(index: vm.record?.current?.secondPocket ?? 0, orientation: pocketOrientation))"
+98–105: normalized same as Bank 82–89
+106:         if shot.failure == "第一球未进指定袋" || (vm.mode == .free && shot.continuationUnavailable == true) {
+107:             return TrainingPracticeNotice.cannotPot
+108:         }
+109:         let previous = vm.record?.showingResult == false && !vm.isReplaying
+110:         let prefix = previous ? "上杆" : "本杆"
+111:         let text: String
+112:         if let failure = shot.failure {
+113:             text = "\(prefix)得分 0.0 分 · \(failure)"
+114:         } else if vm.mode == .trajectory {
+115:             text = "\(prefix)得分 \(String(format: "%.1f", shot.trajectoryScore)) 分"
+116:         } else if let score = shot.freeScore {
+117:             text = "\(prefix)得分 \(String(format: "%.1f", score)) 分"
+118:         } else if let difficulty = shot.difficulty {
+119:             text = "旧版难度 \(String(format: "%.3f", difficulty.value))"
+120:         } else { text = "\(prefix)无正向直击线路" }
+121:         return text
+122–130: normalized same as Bank 91–99
+131:         if resultNotices.message != nil, !hidesPendingScore, vm.record?.latestShot != nil {
+132:             result.append(.init(text: resultNoticeText, kind: .readout, symbol: "info.circle", identifier: "twoBall.result",
+133:                 detailText: vm.mode == .free ? vm.record?.latestShot?.scoreDetails : nil))
+134–143: normalized same as Bank 102–111
+144:             assessmentMode: true, allowsAssessmentSpinEditing: true,
+145–160: normalized same as Bank 113–128
+161:             layoutEditingBlocked: vm.isBusy,
+162:             onSpinChange: { vm.setSpin($0, $1) }, paletteKeys: vm.record?.current.map { ["_\($0.ballNumber)", "_\($0.secondBallNumber)"] } ?? [], maximumPaletteCount: 2, paletteRoles: vm.paletteRoles, showsPaletteRoleNumbers: true)
+163:     }
+164:     private var tablePage: some View {
+165:         BTTeachingTablePage(vm: vm, titleLabel: vm.title, identifier: "twoBall", preferencePage: vm.preferencePage,
+166:             onTrainingViewChange: { vm.switchTrainingView(to: $0) }, velocity: Binding(get: { Double(vm.instrumentInput.velocity) }, set: { vm.velocity = $0 }),
+167:             planning: controls, information: information, usesStandardTitle: true, fitsLongTitle: true, showsPalette: true,
+168:             onPocketOrientationChange: { pocketOrientation = $0 },
+169:             pairedLeftContent: { layout in
+170:                 AnyView(VStack(spacing: layout.groupSpacing) {
+171:                     // Use the full vacant direction lane without shifting the action slots.
+172:                     VStack(spacing: layout.groupSpacing) {
+173:                         Color.clear.frame(height: layout.topDiameter + 14)
+174:                         BTTeachingAimRulerSpace(layout: layout)
+175:                     }.overlay(alignment: .top) {
+176:                         GeometryReader { geometry in
+177:                             ScrollView(.vertical) {
+178:                                 sidebarInformation
+179:                                     .frame(minHeight: geometry.size.height, alignment: .top)
+180:                             }.scrollBounceBehavior(.basedOnSize)
+181:                         }.padding(.bottom, Spacing.sm)
+182:                         .frame(width: layout.columnWidth)
+183:                     }
+184–196: normalized same as Bank 159–171
+197:                                 enabled: vm.canAdjust && !vm.cameraTransitionBusy,
+198:                                 size: layout.auxiliarySize, identifier: "twoBall.geometry",
+199:                                 prepare: { vm.prepareGeometryReference() })
+200–205: normalized same as Bank 174–179
+206:     }
+207: 
+208:     private var sidebarInformation: some View {
+209:         TwoBallSidebarLayout {
+210:             sidebarMetric("题目", value: (vm.record?.configuration.freePractice == true || !subscriptionManager.isPremium)
+211:                 ? "\(vm.record?.questionNumber ?? 1)" : "\(vm.record?.questionNumber ?? 1)/15",
+212:                 identifier: "twoBall.questionInfo", compact: false)
+213:             sidebarMetric("均分", value: displayedAverage.map { String(format: "%.1f", $0) } ?? "—",
+214:                           identifier: "twoBall.averageScore", compact: false)
+215:             VStack(spacing: Spacing.xs) {
+216:                 VStack(spacing: 2) {
+217:                     Text(vm.cutAngleDegrees.map { "切角 \(Int($0.rounded()))°" } ?? "切角 —")
+218:                     ThicknessOverlapIcon(cutAngle: vm.cutAngleDegrees ?? 0)
+219:                         .opacity(vm.cutAngleDegrees == nil ? 0.3 : 1).accessibilityHidden(true)
+220:                 }
+221:                 .font(.btCaption2).monospacedDigit().foregroundStyle(HUDStyle.valueMeasured)
+222:                 .accessibilityElement(children: .combine).accessibilityIdentifier("twoBall.cutAngle")
+223:                 if vm.mode == .trajectory, let question = vm.record?.current {
+224:                     Text("轨迹: \(question.routeIndex + 1)/\(question.routes.count)")
+225:                         .font(.btCaption2).monospacedDigit().foregroundStyle(HUDStyle.valueMeasured)
+226:                         .fixedSize(horizontal: true, vertical: false).accessibilityIdentifier("twoBall.routeInfo")
+227:                 }
+228:             }
+229:             VStack(spacing: Spacing.xs) {
+230:                 if vm.mode == .trajectory {
+231:                     routeLegend("目标", color: Color(SeparationRouteStyle.target), dash: SeparationRouteStyle.legendDash)
+232:                 }
+233:                 if vm.shouldShowReference {
+234:                     routeLegend("参考", color: Color(SeparationRouteStyle.reference), dash: SeparationRouteStyle.legendDash)
+235:                         .accessibilityIdentifier("twoBall.referenceLegend")
+236:                         .accessibilityValue("中杆中力，无高低杆、无左右塞，杆速2.0")
+237:                 }
+238:                 if vm.record?.latestShot != nil {
+239:                     routeLegend("实际", color: Color(vm.actualRoutePresentation.color(SeparationRouteStyle.actual)), dash: SeparationRouteStyle.legendDash)
+240:                         .accessibilityIdentifier("twoBall.actualLegend")
+241:                 }
+242:             }
+243:             sidebarMetric(vm.mode == .trajectory ? "轨迹均分" : "本题均分", value: vm.record?.currentRouteAverage(
+244:                 excluding: hidesPendingScore ? vm.record?.latestShot?.id : nil).map { String(format: "%.1f", $0) } ?? "—",
+245:                 identifier: "twoBall.routeAverageScore", compact: false)
+246:             if vm.mode == .free, !hidesPendingScore, let detail = vm.record?.latestShot?.scoreDetails {
+247:                 BTScoreDetailsButton(detail: detail, identifier: "twoBall.latestScore") {
+248:                     sidebarMetric(vm.latestScoreTitle, value: latestValue, identifier: "twoBall.scoreValue", compact: false, showsInfo: true)
+249:                 }
+250:             } else {
+251:                 sidebarMetric(vm.latestScoreTitle, value: latestValue, identifier: "twoBall.latestScore", compact: false)
+252:             }
+253:         }
+254:     }
+255: 
+256:     private var latestValue: String {
+257:         guard !hidesPendingScore, let shot = vm.record?.latestShot else { return "—" }
+258:         if vm.mode == .trajectory { return String(format: "%.1f", shot.trajectoryScore) }
+259:         return shot.freeScore.map { String(format: "%.1f", $0) } ?? "—"
+260:     }
+261: 
+262:     private var hidesPendingScore: Bool { !vm.isReplaying && vm.phase == .playing }
+263:     private var displayedAverage: Double? {
+264:         guard !hidesPendingScore else { return nil }
+265:         return vm.record?.averageScore
+266:     }
+267: 
+268:     private func sidebarMetric(_ title: String, value: String, identifier: String, compact: Bool, showsInfo: Bool = false) -> some View {
+269:         VStack(spacing: compact ? 0 : 2) {
+270:             HStack(spacing: 2) {
+271:                 Text(title)
+272:                 if showsInfo { Image(systemName: "info.circle").accessibilityHidden(true) }
+273:             }.font(.btCaption2).foregroundStyle(HUDStyle.labelColor)
+274:             Text(value).font(.btCaption.weight(.semibold)).monospacedDigit().foregroundStyle(.white).lineLimit(1)
+275:         }
+276:         .accessibilityElement(children: .combine)
+277:         .accessibilityIdentifier(identifier)
+278:     }
+279: 
+280:     private func routeLegend(_ label: String, color: Color, dash: [CGFloat]) -> some View {
+281:         HStack(spacing: Spacing.xs) {
+282:             Path { path in path.move(to: .init(x: 0, y: 1)); path.addLine(to: .init(x: 14, y: 1)) }
+283:                 .stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: dash))
+284:                 .frame(width: 14, height: 2).accessibilityHidden(true)
+285:             Text(label).font(.btCaption2).foregroundStyle(.white)
+286:         }.accessibilityElement(children: .combine)
+287:     }
+288: }
+289: 
+290: /// Measures uncompressed groups first, then spends spare lane height between them.
+291: /// A short window scrolls the information without moving or obscuring the action slots.
+292: private struct TwoBallSidebarLayout: Layout {
+293:     private func sizes(_ subviews: Subviews, width: CGFloat?) -> [CGSize] {
+294:         subviews.map { $0.sizeThatFits(.init(width: width, height: nil)) }
+295:     }
+296:     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+297:         let sizes = sizes(subviews, width: proposal.width)
+298:         let minimum = sizes.reduce(CGFloat.zero) { $0 + $1.height } + CGFloat(max(0, sizes.count-1))*2
+299:         return .init(width: proposal.width ?? sizes.map(\.width).max() ?? 0,
+300:                      height: max(minimum, proposal.height ?? minimum))
+301:     }
+302:     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+303:         let sizes = sizes(subviews, width: bounds.width)
+304:         let extra = bounds.height-sizes.reduce(CGFloat.zero) { $0+$1.height }
+305:         let gap = min(Spacing.md, max(2, extra/CGFloat(max(1, sizes.count-1))))
+306:         var y = bounds.minY
+307:         for (index, view) in subviews.enumerated() {
+308:             view.place(at: .init(x: bounds.midX, y: y), anchor: .top,
+309:                        proposal: .init(width: bounds.width, height: sizes[index].height))
+310:             y += sizes[index].height+gap
+311:         }
+312:     }
+313: }

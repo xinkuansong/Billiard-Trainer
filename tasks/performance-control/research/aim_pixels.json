@@ -1,0 +1,70 @@
+{
+  "start": {
+    "A1B1": {
+      "changed": 51209,
+      "peak": 188,
+      "outside": 46366,
+      "peakOutside": 5,
+      "over1Outside": 9726,
+      "over4Outside": 4
+    },
+    "A2B2": {
+      "changed": 5575,
+      "peak": 205,
+      "outside": 7,
+      "peakOutside": 3,
+      "over1Outside": 5,
+      "over4Outside": 0
+    },
+    "A1A2": {
+      "changed": 52016,
+      "peak": 205,
+      "outside": 46359,
+      "peakOutside": 5,
+      "over1Outside": 9721,
+      "over4Outside": 4
+    },
+    "B1B2": {
+      "changed": 5521,
+      "peak": 188,
+      "outside": 0,
+      "peakOutside": 0,
+      "over1Outside": 0,
+      "over4Outside": 0
+    }
+  },
+  "end": {
+    "A1B1": {
+      "changed": 4668,
+      "peak": 191,
+      "outside": 8,
+      "peakOutside": 2,
+      "over1Outside": 3,
+      "over4Outside": 0
+    },
+    "A2B2": {
+      "changed": 5529,
+      "peak": 203,
+      "outside": 6,
+      "peakOutside": 2,
+      "over1Outside": 3,
+      "over4Outside": 0
+    },
+    "A1A2": {
+      "changed": 5094,
+      "peak": 203,
+      "outside": 2,
+      "peakOutside": 1,
+      "over1Outside": 0,
+      "over4Outside": 0
+    },
+    "B1B2": {
+      "changed": 5857,
+      "peak": 190,
+      "outside": 0,
+      "peakOutside": 0,
+      "over1Outside": 0,
+      "over4Outside": 0
+    }
+  }
+}

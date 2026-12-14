@@ -1,0 +1,336 @@
+Comparison base: KickPracticeViewModel.swift; shared normalized blocks verified through this base.
+1: import SwiftUI
+[lines 2-23 = Kick VM after domain-name normalization]
+24:     }
+25:     lazy var geometryReference = GeometricReferenceTool(scene: scene) { [weak self] in self?.objectWillChange.send(); self?.scheduleSave() }
+26:     @Published private(set) var actualRoutePresentation: TrajectoryStyle.Presentation = .current
+27:     @Published var message: String?
+[lines 28-37 = Kick VM after domain-name normalization]
+38:     private let defaults: UserDefaults
+39:     private var strokePreferenceKey: String { "kBallPractice.project.playsStroke" }
+40:     func setPlaysStroke(_ enabled: Bool) {
+[lines 41-43 = Kick VM after domain-name normalization]
+44:     }
+46:     var shouldShowReference: Bool { record?.current != nil && record?.currentAttempt == nil }
+47:     typealias QuestionPreparer = @Sendable (KBallConfiguration, Set<String>) throws -> KBallQuestionPreparer.Prepared
+[lines 48-73 = Kick VM after domain-name normalization]
+74:     private var builtScene = false
+75:     private var actualNodes: [SCNNode] = []
+76:     private var referenceNodes: [SCNNode] = []
+77:     private var referenceWork: Task<Void, Never>?
+78:     private var referenceQuestionID: UUID?
+79:     private var referenceFailed = false
+80:     private(set) var referenceTrajectory: [SeparationTrajectory.Point]?
+81:     private var objectNodes: [SCNNode] = []
+82:     private var markers: [SCNNode] = []
+83:     private var solvedAim: SCNVector3?
+84:     private var shotPoses: BallPoseSnapshot?
+[lines 85-99 = Kick VM after domain-name normalization]
+100:             "attempts": record?.attempts.count ?? 0, "successes": record?.successCount ?? 0,
+101:             "referenceVisible": !referenceNodes.isEmpty, "actualVisible": !actualNodes.isEmpty,
+102:             "view": is3D ? "3D" : "2D", "input": [input.spinX, input.spinY, input.velocity],
+103:             "quota": limiter.questionsUsedToday, "primary": primaryTitle]
+104:         return (try? JSONSerialization.data(withJSONObject: value, options: [.sortedKeys])).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+[lines 105-121 = Kick VM after domain-name normalization]
+122:     }
+123:     private var replayReturn: (Phase, BallDisplay, BallDisplay, PocketRailSnapshot, BallDisplay)?
+124:     init(is3D: Bool, limiter: AngleUsageLimiter = .kBallTraining, defaults: UserDefaults = .standard,
+125:          prepareQuestion: @escaping QuestionPreparer = { configuration, excluding in
+[lines 126-128 = Kick VM after domain-name normalization]
+129:         self.prepareQuestion = prepareQuestion
+130:         playsStroke = defaults.object(forKey: "kBallPractice.project.playsStroke") as? Bool ?? defaults.object(forKey: "kBallPractice.\(is3D ? "3D" : "2D").playsStroke") as? Bool ?? SceneTrainingSettingsDefaults.playsStroke
+131:         cameraMode = is3D ? .perspective3D : .topDown2D
+[lines 132-135 = Kick VM after domain-name normalization]
+136:         draftSave?.cancel()
+137:     }
+138:     var route: String { is3D ? "kBallPractice3D" : "kBallPractice2D" }
+139:     var title: String { "K球练习" }
+140:     var preferencePage: TablePreferencePage { is3D ? .kBallPractice3D : .kBallPractice2D }
+141:     var targetNode: SCNNode? { scene.targetBallNodes.first }
+142:     var secondNode: SCNNode? { scene.allBallNodes["_8"] }
+143:     var paletteRoles: [String: BTTeachingBallRole] {
+144:         guard let question = record?.current else { return [:] }
+145:         return ["_\(question.ballNumber)": .current, "_\(question.secondBallNumber)": .next]
+146:     }
+148:     var selectedPocketIndex: Int { record?.current?.board.pocketIndex ?? 0 }
+149:     var selectedTargetKey: String? { record?.current.map { "_\($0.ballNumber)" } }
+150:     var onTableKeys: [String] { [PositionPlayBall.cueKey] + [selectedTargetKey, "_8"].compactMap { $0 } }
+151:     var draggableBalls: [SCNNode] { canAdjust ? geometryReference.draggableNodes : [] }
+152:     var selectableBalls: [SCNNode] { [] }
+153:     var isDragging: Bool { geometryReference.dragging }
+154:     var currentPlayerAim: SCNVector3? { solvedAim ?? record?.current.map { AccuracyTipSelector.referenceDirection($0.board) } }
+155:     @Published private(set) var demonstrationInput: SeparationInput?
+[lines 156-225 = Kick VM after domain-name normalization]
+226:             }
+227:             let preferred = (defaults === UserDefaults.standard ? TablePreferencesStore.shared : TablePreferencesStore(defaults: defaults)).beginTraining(.kBall, source3D: record?.is3D ?? initialView3D)
+228:             if record?.presentation == nil, record != nil {
+[lines 229-241 = Kick VM after domain-name normalization]
+242:         } catch {
+243:             PracticeRecoveryDiagnostics.record(error, stage: "kBall.restore")
+244:             recoveryIssue = .readFailed; phase = .settings
+[lines 245-271 = Kick VM after domain-name normalization]
+272:             if let oldID = record?.current?.id { limiter.release(questionID: oldID) }
+273:             invalidate(); record = next; playsStroke = configuration.playsStroke; phase = .aiming; solvedAim = nil
+274:             recoveryIssue = nil; message = nil
+[lines 275-276 = Kick VM after domain-name normalization]
+277:         } catch {
+278:             PracticeRecoveryDiagnostics.record(error, stage: "kBall.start")
+279:             message = "未能开始练习，请重试。"
+[lines 280-293 = Kick VM after domain-name normalization]
+294:             targetBallNumber: question.ballNumber, targetPosition: .init(question.board.target.x, y, question.board.target.z))
+295:         scene.showBall(key: "_8", scenePosition: .init(question.second.x, y, question.second.z))
+296:         scene.configureBallInstances(["_\(question.ballNumber)", "_8"])
+297:         scene.railInventory.clear()
+[lines 298-299 = Kick VM after domain-name normalization]
+300:     private func installQuestion() {
+301:         scene.setPracticeRailColors(record?.configuration.showsRailColors == true, segments: record?.current?.railHintSegments ?? [])
+302:         guard let question = record?.current else { return }
+303:         let referenceDraft = record?.geometricReference
+[lines 304-308 = Kick VM after domain-name normalization]
+309:         _ = save()
+310:         scene.setPracticePocketRoles(current: question.board.pocketIndex, next: nil)
+311:         topDownContentRevision += 1
+312:         clearActual(); prepareReference()
+313:         if record?.showingResult == true { showFinal(); drawActual(); phase = .result }
+[lines 314-318 = Kick VM after domain-name normalization]
+319:     }
+322:     var cutAngleDegrees: Double? {
+323:         guard let board = record?.current?.board else { return nil }
+324:         let y = scene.surfaceY + BallPhysics.radius
+325:         let cue = SCNVector3(board.cue.x, y, board.cue.z)
+326:         let target = SCNVector3(board.target.x, y, board.target.z)
+327:         let pocket = AngleSceneCalculator.effectivePocketAimPoint(
+328:             targetBall: target, pocketIndex: board.pocketIndex, surfaceY: scene.surfaceY)
+329:         return AngleSceneCalculator.cutAngle(cueBall: cue, targetBall: target, pocket: pocket)
+330:     }
+331:     private func drawAimingGuides() {
+332:         guard let question = record?.current else { scene.hideAllVisualization(); return }
+333:         let y = scene.surfaceY + BallPhysics.radius
+334:         let cue = SCNVector3(question.board.cue.x, y, question.board.cue.z)
+335:         let target = SCNVector3(question.board.target.x, y, question.board.target.z)
+336:         let pocket = AngleSceneCalculator.effectivePocketAimPoint(
+337:             targetBall: target, pocketIndex: question.board.pocketIndex, surfaceY: scene.surfaceY)
+338:         scene.updateVisualization(cueBall: cue, targetBall: target, pocket: pocket,
+339:             showAngleAnnotations: false, showOverlapMarkers: false, showLineLabels: false,
+340:             showStrikeLine: true, showPocketLine: true, showDiagramAngle: false, showGhostBall: true,
+341:             pocketLineExtent: .targetBall)
+342:     }
+[lines 343-344 = Kick VM after domain-name normalization]
+345:     }
+347:     private func prepareReference() {
+348:         guard shouldShowReference else {
+349:             clearReference(); topDownContentRevision += 1; return
+350:         }
+351:         guard builtScene, teachingActive, let question = record?.current else { return }
+352:         if referenceQuestionID != question.id {
+353:             clearReference()
+354:             referenceQuestionID = question.id
+355:         }
+356:         guard referenceTrajectory == nil, referenceWork == nil, !referenceFailed else { return }
+357:         let surface = scene.surfaceY, profile = AccuracyTipSelector.renderedProfile()
+358:         referenceWork = Task { [weak self] in
+359:             let worker = Task.detached(priority: .userInitiated) {
+360:                 let prediction = try KBallQuestionPreparer.solve(layout: question.layout, question: question.source,
+361:                     input: SeparationInput(), surfaceY: surface, profile: profile)
+363:                 return try SeparationTrajectory.extract(prediction)
+364:             }
+365:             do {
+366:                 let line = try await withTaskCancellationHandler { try await worker.value } onCancel: { worker.cancel() }
+367:                 guard let self, !Task.isCancelled, self.record?.current?.id == question.id,
+368:                       self.shouldShowReference, self.referenceQuestionID == question.id else { return }
+369:                 self.referenceTrajectory = line
+370:                 self.scene.addDashedPolyline(self.points(line), color: SeparationRouteStyle.reference, radius: self.scene.trajectoryWidths.hintRadius,
+371:                     placement: .table, into: &self.referenceNodes)
+372:                 self.referenceNodes.forEach {
+373:                     $0.name = "kBall.reference"
+375:                     $0.renderingOrder -= 1
+376:                 }
+377:                 self.topDownContentRevision += 1
+378:                 self.referenceWork = nil
+379:             } catch is CancellationError {
+381:             } catch {
+382:                 guard let self, !Task.isCancelled, self.record?.current?.id == question.id,
+383:                       self.shouldShowReference, self.referenceQuestionID == question.id else { return }
+384:                 self.referenceWork = nil
+385:                 self.referenceFailed = true
+386:                 if let feedback = TrainingPracticeNotice.recoverable(error, reference: true) {
+387:                     self.notice = feedback
+388:                 } else {
+389:                     PracticeRecoveryDiagnostics.record(error, stage: "kBall.reference"); self.message = "参考轨迹暂时无法生成，可重试或继续练习。"
+390:                 }
+391:             }
+[lines 392-394 = Kick VM after domain-name normalization]
+395:         referenceWork?.cancel(); referenceWork = nil
+396:         referenceNodes.forEach { $0.removeFromParentNode() }; referenceNodes = []
+397:         referenceTrajectory = nil; referenceQuestionID = nil; referenceFailed = false
+398:     }
+[lines 399-403 = Kick VM after domain-name normalization]
+404:     private func drawActual(showsObjectRoute: Bool = true, presentation: TrajectoryStyle.Presentation = .current) {
+405:         actualRoutePresentation = presentation
+406:         prepareReference()
+407:         clearActual()
+408:         topDownContentRevision += 1
+409:         guard record?.latestShot != nil else { return }
+410:         scene.addDashedPolyline(points(record?.latestShot?.trajectory ?? []), color: presentation.color(SeparationRouteStyle.actual),
+411:             placement: .table, into: &actualNodes)
+412:         actualNodes.forEach { $0.name = "kBall.actual" }
+413:         guard showsObjectRoute else { return }
+[lines 414-416 = Kick VM after domain-name normalization]
+417:             placement: .table, into: &objectNodes)
+418:         objectNodes.forEach { $0.name = "kBall.objectActual" }
+419:     }
+420:     func prepareGeometryReference() {
+421:         guard canAdjust, let question = record?.current else { return }
+422:         let y = scene.surfaceY + BallPhysics.radius
+423:         geometryReference.update(identity: question.id.uuidString,
+424:             cue: .init(question.board.cue.x, y, question.board.cue.z),
+425:             target: .init(question.board.target.x, y, question.board.target.z),
+426:             pocketIndex: selectedPocketIndex)
+427:     }
+428:     private func redrawCue() {
+429:         prepareGeometryReference()
+[lines 430-433 = Kick VM after domain-name normalization]
+434:     func strike() {
+435:         guard canAdjust, permitted(), let question = record?.current else { return }
+436:         pendingPremium = limiter.isPremium
+437:         prepareGeometryReference(); geometryReference.freeze()
+438:         invalidate(preservingCue: true)
+[lines 439-444 = Kick VM after domain-name normalization]
+445:             let worker = Task.detached(priority: .userInitiated) { () throws -> (KBallShot, ShotCameraTransitionPlan?) in
+446:                 let prediction = try KBallQuestionPreparer.solve(layout: question.layout, question: question.source, input: frozen,
+447:                     surfaceY: surface, profile: AccuracyTipSelector.renderedProfile())
+[lines 448-463 = Kick VM after domain-name normalization]
+464:                 if let feedback = TrainingPracticeNotice.recoverable(error) { notice = feedback }
+465:                 else { PracticeRecoveryDiagnostics.record(error, stage: "kBall.strike"); message = "本杆未能完成，请重试。" }
+466:                 redrawCue()
+[lines 467-474 = Kick VM after domain-name normalization]
+475:         checkpointTime(); next.activeSeconds = record?.activeSeconds ?? next.activeSeconds
+476:         next.geometricReference = geometryReference.snapshot
+477:         next.presentation?.accept(questionID: pendingShot.questionID, at: pendingShot.submittedAt, premium: pendingPremium)
+478:         next.accept(pendingShot); next.showingResult = true
+479:         next.finalPoses = [:]
+480:         solvedAim = pendingShot.direction.vector
+481:         if is3D, scene.cameraRig?.overviewControlSelected != true {
+[lines 482-488 = Kick VM after domain-name normalization]
+489:             self.pendingShot = nil; pendingShotCameraPlan = nil; phase = .aiming; activeSince = Date()
+490:             message = "本题的轨迹记录过大，请调整打点或力度后重试；尚未扣除题数。"; return
+[lines 491-507 = Kick VM after domain-name normalization]
+508:         }
+509:         drawActual(); scene.isPaused = false
+[lines 510-516 = Kick VM after domain-name normalization]
+517:         if isReplaying { seatBalls() }
+518:         if demonstrationInput == nil { solvedAim = shot.direction.vector }
+519:         if isReplaying {
+[lines 520-529 = Kick VM after domain-name normalization]
+530:             var terminal = shotPoses ?? [:]
+531:             for (key, name) in [(PositionPlayBall.cueKey, ShotInput.cueBallName), (selectedTargetKey ?? "", ShotInput.targetBallName), ("_8", TwoBallQuestionPreparer.secondBallName)] {
+532:                 let node = SCNNode()
+[lines 533-556 = Kick VM after domain-name normalization]
+557:             var actions: [(SCNNode, SCNAction)] = []
+558:             for (node, name) in [(self.scene.cueBallNode, ShotInput.cueBallName), (self.targetNode, ShotInput.targetBallName), (self.secondNode, TwoBallQuestionPreparer.secondBallName)] {
+559:                 if let node, let action = playback.action(for: node, ballName: name, removeOnPocket: false,
+[lines 560-564 = Kick VM after domain-name normalization]
+565:             for (node, action) in actions {
+566:                 node.runAction(action, forKey: "kBall.play") { [weak self] in
+567:                     Task { @MainActor in
+[lines 568-586 = Kick VM after domain-name normalization]
+587:         guard canRetry, permitted(), let shot = record?.latestShot else { return }
+588:         invalidate(); record?.draftInput = shot.input; record?.showingResult = false
+589:         solvedAim = shot.direction.vector; phase = .aiming
+590:         seatBalls(); drawActual(showsObjectRoute: false, presentation: .historical)
+[lines 591-596 = Kick VM after domain-name normalization]
+597:     private func beginReplay() -> Bool {
+598:         guard canPlayback, let cue = scene.cueBallNode, let target = targetNode, let second = secondNode else { return false }
+599:         let state = (phase, BallDisplay(cue), BallDisplay(target), scene.railInventory.snapshot(), BallDisplay(second))
+600:         invalidate(); replayReturn = state; replayCamera.begin(in: scene); isReplaying = true
+[lines 601-625 = Kick VM after domain-name normalization]
+626:                 stopPlayback()
+627:                 PracticeRecoveryDiagnostics.record(error, stage: "kBall.demonstration"); message = "示范暂时无法播放，请重试。"
+628:             }
+[lines 629-638 = Kick VM after domain-name normalization]
+639:         guard let state = replayReturn else { return }
+640:         state.1.restore(scene.cueBallNode); state.2.restore(targetNode); state.4.restore(secondNode)
+641:         replayCamera.finish(in: scene); phase = state.0; activeSince = Date(); record?.showingResult = state.0 == .result
+[lines 642-683 = Kick VM after domain-name normalization]
+684:                 }
+685:                 guard prepared.acceptsSession(self.record?.bankFingerprint),
+686:                       !excluded.contains(prepared.question.contentID) else {
+[lines 687-731 = Kick VM after domain-name normalization]
+732:     private func handleNextFailure(_ error: Error) {
+733:         PracticeRecoveryDiagnostics.record(error, stage: "kBall.next")
+734:         if let failure = error as? SeparationQuestionGenerator.Failure, case .incompatible = failure {
+[lines 735-749 = Kick VM after domain-name normalization]
+750:         guard var next = record, let repository else { return }
+751:         guard prepared.acceptsSession(next.bankFingerprint),
+752:               !next.seenContentIDs.contains(prepared.question.contentID) else {
+[lines 753-770 = Kick VM after domain-name normalization]
+771:         next.initialPoses = [:]; next.finalPoses = [:]
+772:         next.viewBookmark = nil; next.shotBookmark = nil; next.geometricReference = nil
+773:         guard let id = next.current?.id, limiter.reserve(questionID: id) else {
+[lines 774-779 = Kick VM after domain-name normalization]
+780:         discardNextQuestion()
+781:         record = next; clearReference(); shotPoses = nil; shotCamera = nil; solvedAim = nil; installQuestion()
+782:     }
+[lines 783-792 = Kick VM after domain-name normalization]
+793:         do { try repository?.save(next); record = next; if let id = next.current?.id { limiter.release(questionID: id) }; invalidate(); phase = .summary; activeSince = nil }
+794:         catch { PracticeRecoveryDiagnostics.record(error, stage: "kBall.saveAction"); message = "操作尚未保存，请重试。" }
+795:     }
+[lines 796-830 = Kick VM after domain-name normalization]
+831:         }
+832:         for (node, name) in [(scene.cueBallNode, ShotInput.cueBallName), (targetNode, ShotInput.targetBallName), (secondNode, TwoBallQuestionPreparer.secondBallName)] {
+833:             if let position = shot.finalPositions[name] { node?.position = position.value }
+[lines 834-840 = Kick VM after domain-name normalization]
+841:         if let recorder = shot.prediction().recorder, let railShot = scene.railInventory.beginShot(recorder: recorder) {
+842:             for (node, name) in [(scene.cueBallNode, ShotInput.cueBallName), (targetNode, ShotInput.targetBallName), (secondNode, TwoBallQuestionPreparer.secondBallName)] {
+843:                 if let node, shot.pocketedBalls.contains(name) {
+[lines 844-863 = Kick VM after domain-name normalization]
+864:         guard !(phase == .settings && recoveryIssue != nil && settingsReturnPhase == nil) else { return false }
+865:         draftSave?.cancel(); checkpointTime()
+866:         record?.geometricReference = geometryReference.snapshot
+867:         guard let record, let repository else { return false }
+[lines 868-881 = Kick VM after domain-name normalization]
+882:         do { try repository.save(record); return true }
+883:         catch { PracticeRecoveryDiagnostics.record(error, stage: "kBall.save"); message = "练习尚未保存，请重试。"; return false }
+884:     }
+[lines 885-895 = Kick VM after domain-name normalization]
+896:     }
+898:     private func accountForSavedAttempts() {
+[lines 899-907 = Kick VM after domain-name normalization]
+908:                 if self.switchTrainingView(to: is3D) {
+911:                     TablePreferencesStore.shared.apply(.view3D, value: is3D ? 1 : 0, to: page)
+[lines 912-914 = Kick VM after domain-name normalization]
+915:         }
+916:         geometryReference.endDrag()
+917:         guard var next = record else { setCameraMode(is3D ? .perspective3D : .topDown2D); return true }
+[lines 918-923 = Kick VM after domain-name normalization]
+924:         next.updatedAt = Date()
+925:         do { try repository?.save(next) } catch { PracticeRecoveryDiagnostics.record(error, stage: "kBall.switchView"); message = "视图选择尚未保存，请重试。"; return false }
+926:         record = next
+[lines 927-941 = Kick VM after domain-name normalization]
+942:         demonstrationInput = nil
+943:         notice = nil
+[lines 944-952 = Kick VM after domain-name normalization]
+953:         defer { SCNTransaction.commit() }
+954:         scene.cueBallNode?.removeAllActions(); targetNode?.removeAllActions(); secondNode?.removeAllActions()
+955:         if preservingCue { scene.cueStick?.cancelAnimations() }
+[lines 956-960 = Kick VM after domain-name normalization]
+961:         teachingActive = false; discardNextQuestion()
+962:         referenceWork?.cancel(); referenceWork = nil
+963:         if is3D, !isReplaying, !temporaryTopDownActive { record?.viewBookmark = scene.cameraRig?.trainingBookmark() }
+[lines 964-979 = Kick VM after domain-name normalization]
+980:         scene.isPaused = false
+981:         prepareReference()
+982:         if phase == .aiming { redrawCue() }
+[lines 983-992 = Kick VM after domain-name normalization]
+993:         discardNextQuestion()
+994:         clearReference()
+995:         invalidate(); draftSave?.cancel(); record = nil; pendingShot = nil; phase = .settings
+996:         upgradeIntent = nil; shotPoses = nil; shotCamera = nil; solvedAim = nil
+997:         clearActual()
+[lines 998-1005 = Kick VM after domain-name normalization]
+1006:     func dragBegan(node: SCNNode) { if node === geometryReference.handle { geometryReference.beginDrag() } }
+1007:     func dragMoved(node: SCNNode, worldPosition: SCNVector3) {
+1008:         if canAdjust, node === geometryReference.handle { geometryReference.drag(to: worldPosition) }
+1009:     }
+1010:     func dragEnded(node: SCNNode) { if node === geometryReference.handle { geometryReference.endDrag() } }
+1011: }

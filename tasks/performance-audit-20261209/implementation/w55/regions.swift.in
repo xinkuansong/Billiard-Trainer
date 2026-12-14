@@ -1,0 +1,39 @@
+// Whole-window comparison within a run. The grid only groups differences for inspection.
+// Coordinates in output are inclusive image pixels measured from the upper left.
+struct Rect {
+    var x0:Int = .max, y0:Int = .max, x1:Int = -1, y1:Int = -1, count:Int = 0
+    mutating func include(_ x:Int,_ y:Int,_ xMax:Int,_ yMax:Int,_ n:Int) {
+        x0=min(x0,x); y0=min(y0,y); x1=max(x1,xMax); y1=max(y1,yMax); count+=n
+    }
+}
+let first=Pixels(path:CommandLine.arguments[1]), last=Pixels(path:CommandLine.arguments[2])
+let w=first.w,h=first.h
+precondition(w==last.w && h==last.h)
+let columns=(w+15)/16
+var cells=[Int:Rect]()
+for i in 0..<(w*h) {
+    let k=i*4
+    if first.rgba[k]==last.rgba[k] && first.rgba[k+1]==last.rgba[k+1] &&
+        first.rgba[k+2]==last.rgba[k+2] && first.rgba[k+3]==last.rgba[k+3] {continue}
+    let x=i%w,y=i/w
+    cells[(y/16)*columns+(x/16),default:Rect()].include(x,y,x,y,1)
+}
+var areas=[[Int]]()
+while let start=cells.keys.first {
+    var frontier=[start]
+    var rect=Rect()
+    while let key=frontier.popLast() {
+        guard let cell=cells.removeValue(forKey:key) else {continue}
+        rect.include(cell.x0,cell.y0,cell.x1,cell.y1,cell.count)
+        for j in -1...1 {
+            for i in -1...1 where key%columns+i>=0 && key%columns+i<columns {
+                let next=key+i+j*columns
+                if cells[next] != nil { frontier.append(next) }
+            }
+        }
+    }
+    areas.append([rect.count,rect.x0,rect.y0,rect.x1,rect.y1])
+}
+areas.sort { $0[0] != $1[0] ? $0[0]>$1[0] : $0.lexicographicallyPrecedes($1) }
+let result:[String:Any]=["width":w,"height":h,"changed":areas.reduce(0){$0+$1[0]},"regions":areas]
+print(String(data:try JSONSerialization.data(withJSONObject:result,options:[.sortedKeys]),encoding:.utf8)!)

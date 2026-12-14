@@ -1,0 +1,188 @@
+{
+ "input": {
+  "surfaces.json": "53de528fd2907393634f8f0b338871b528979f4433ed792ba1e51519d77967c2",
+  "composite.json": "5add6281e1fbba0e442f2043ba0ee62b188e77fad82ca9d9d08c1df2c7aedc7d",
+  "second.json": "0881cef5ca406dcd54c8286a299e60bcb71680dcb647dff3447e63831c93fadf"
+ },
+ "groups": {
+  "other": {
+   "n": 198,
+   "long": 2,
+   "missed": 0,
+   "deferred": 2,
+   "medianCost": 0.0267,
+   "medianStartAhead": 14.4575,
+   "frames": [
+    [
+     "stills",
+     48
+    ],
+    [
+     "feedback",
+     67
+    ]
+   ]
+  },
+  "rootChanged": {
+   "n": 11,
+   "long": 8,
+   "missed": 7,
+   "deferred": 1,
+   "medianCost": 6.523,
+   "medianStartAhead": 9.2967,
+   "frames": [
+    [
+     "stills",
+     10
+    ],
+    [
+     "stills",
+     15
+    ],
+    [
+     "stills",
+     20
+    ],
+    [
+     "stills",
+     46
+    ],
+    [
+     "stills",
+     50
+    ],
+    [
+     "stills",
+     58
+    ],
+    [
+     "stills",
+     60
+    ],
+    [
+     "stills",
+     69
+    ],
+    [
+     "feedback",
+     61
+    ],
+    [
+     "feedback",
+     65
+    ],
+    [
+     "feedback",
+     71
+    ]
+   ]
+  },
+  "sameWriters": {
+   "n": 11,
+   "long": 0,
+   "missed": 0,
+   "deferred": 0,
+   "medianCost": 1.1342,
+   "medianStartAhead": 25.0907,
+   "frames": [
+    [
+     "stills",
+     11
+    ],
+    [
+     "stills",
+     16
+    ],
+    [
+     "stills",
+     21
+    ],
+    [
+     "stills",
+     47
+    ],
+    [
+     "stills",
+     51
+    ],
+    [
+     "stills",
+     59
+    ],
+    [
+     "stills",
+     61
+    ],
+    [
+     "stills",
+     70
+    ],
+    [
+     "feedback",
+     62
+    ],
+    [
+     "feedback",
+     66
+    ],
+    [
+     "feedback",
+     72
+    ]
+   ]
+  }
+ },
+ "starts": {
+  "stills": {
+   "firstFour": [
+    35,
+    35,
+    35,
+    3
+   ],
+   "allLayersReadyBeforeSecond": 23.40433,
+   "total35": 19,
+   "same35": [
+    3,
+    11,
+    16,
+    21,
+    47,
+    51,
+    59,
+    61,
+    70
+   ]
+  },
+  "feedback": {
+   "firstFour": [
+    35,
+    35,
+    5,
+    3
+   ],
+   "allLayersReadyBeforeSecond": 28.37609,
+   "total35": 8,
+   "same35": [
+    2,
+    62,
+    66,
+    72
+   ]
+  },
+  "core": {
+   "firstFour": [
+    35,
+    35,
+    35,
+    3
+   ],
+   "allLayersReadyBeforeSecond": 37.23329,
+   "total35": 3,
+   "same35": [
+    2,
+    3
+   ]
+  }
+ }
+}

@@ -1,0 +1,24 @@
+let path=CommandLine.arguments[1]
+let a=Pixels(path:path+"/before.png")
+let b=Pixels(path:path+"/opaque.png")
+func rgba(_ p:Pixels,_ i:Int)->UInt32 {
+    let off=i*4
+    return (UInt32(p.rgba[off]) << 24) | (UInt32(p.rgba[off+1]) << 16) | (UInt32(p.rgba[off+2]) << 8) | UInt32(p.rgba[off+3])
+}
+var m=[UInt32:[UInt32:Int]]()
+var n=0, pos=0,neg=0,types=Set<UInt32>()
+var shifts=[String:Int]()
+for i in 0..<(a.w*a.h) {
+    let x=rgba(a,i),y=rgba(b,i)
+    m[x,default:[:]][y,default:0]+=1
+    if x != y {
+        n+=1
+        if x>y {pos+=1} else {neg+=1}
+        types.insert(x)
+        let s=(0...2).map{Int(a.rgba[4*i+$0])-Int(b.rgba[4*i+$0])}
+        shifts["\(s)",default:0]+=1
+    }
+}
+print("different",n,"more",pos,"less",neg,"unique",m.count,"affected colors",types.count,"multiple outputs",m.values.filter{$0.count>1}.count)
+print(shifts.sorted{$0.value>$1.value}.prefix(8))
+for (k,v) in m.sorted(by:{$0.value.values.reduce(0,+)>$1.value.values.reduce(0,+)}).filter({types.contains($0.key)}).prefix(5) {print(String(k,radix:16),v.map{String($0.key,radix:16)+"/"+String($0.value)}.prefix(5))}

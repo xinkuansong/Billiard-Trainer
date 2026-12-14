@@ -1,0 +1,11 @@
+--- initial/candidate.patch
++++ renamed/candidate.patch
+@@ -2043,6 +2043,6 @@
+          refreshFreeAimDirectionLine()
+          // C4 / D-v19-3：预览线同现杆，实时跟随 `freeAimDir`。
+-+        let start74=Intervals74.shared.tick()
+-+        defer { Intervals74.shared.end("cue",start74) }
+++        let cueStart74=Intervals74.shared.tick()
+++        defer { Intervals74.shared.end("cue",cueStart74) }
+          lastAimDirection = dir
+          if correctCueSpinIfNeeded(aim: dir) { return }

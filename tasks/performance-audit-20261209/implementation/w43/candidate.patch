@@ -1,0 +1,100 @@
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -2301,11 +2301,6 @@
+             .accessibilityIdentifier(isRackPractice ? "\(rackPrefix).landscape" : (isShotSimulation ? "shotSimulation.landscape" : (isEditor ? "composer.landscape" : (isStandard ? "freeplay.landscape" : "dailyClearance.landscape"))))
+             .accessibilityLabel(pageTitle + "状态")
+             .accessibilityValue(templateStateDescription))
+-    }
+-
+-    private func multiBallRoleTint(_ role: Int) -> Color {
+-        role == 0 ? Color(PocketLeatherAppearance.targetTint)
+-            : role == 1 ? Color(PocketLeatherAppearance.continuationTargetTint) : BallRoleStyle.upcoming.color
+     }
+ 
+     @ViewBuilder private var multiBallPlanningFeedback: some View {
+@@ -3318,32 +3313,10 @@
+                 else if let node = vm.scene.allBallNodes[actionKey] { handleTargetTap(node) }
+             } else if !isRackPractice { flash("这颗球已进袋", tone: .warning) }
+         } label: {
+-            PoolBallFace(key: key, diameter: diameter)
+-                .opacity(selected ? 1 : formation != nil ? (formation?.toolsActive == true || onTable ? 1 : 0.25) : (editablePalette ? (onTable ? 0.3 : 1) : (onTable ? 1 : 0.25)))
+-                .overlay(Circle().stroke(BallRoleStyle.current.color, lineWidth: 2)
+-                    .padding(-1).opacity(selected ? 1 : 0))
+-                .overlay {
+-                    if let role = planningRole {
+-                        Circle().stroke(multiBallRoleTint(role), style: StrokeStyle(lineWidth: 2, dash: role == 2 ? [3, 3] : []))
+-                            .padding(-2)
+-                            .overlay(alignment: .bottomTrailing) {
+-                                BTPaletteRoleNumber(role: role == 0 ? .current : role == 1 ? .next : .upcoming)
+-                            }
+-                    }
+-                }
+-                .frame(width: slotWidth ?? diameter + 2, height: min(max(32, diameter), slotHeight))
+-                .overlay(alignment: .bottomTrailing) {
+-                    if quantity > 1 {
+-                        Text("\(quantity)").font(.btMicro).fontWeight(.semibold).monospacedDigit()
+-                            .foregroundStyle(.white).padding(.horizontal, 3)
+-                            .frame(minWidth: 16, minHeight: 16)
+-                            .background(HUDStyle.panelBackground, in: Capsule())
+-                            .overlay(Capsule().stroke(HUDStyle.hairline,lineWidth:HUDStyle.hairlineWidth))
+-                            .accessibilityHidden(true)
+-                    }
+-                }
+-                .frame(height: slotHeight)
+-                .contentShape(Rectangle())
++            PaletteBallLabel(key: key, diameter: diameter, slotWidth: slotWidth, slotHeight: slotHeight,
++                             selected: selected, planningRole: planningRole, quantity: quantity,
++                             faceOpacity: selected ? 1 : formation != nil ? (formation?.toolsActive == true || onTable ? 1 : 0.25) : (editablePalette ? (onTable ? 0.3 : 1) : (onTable ? 1 : 0.25)))
++                .equatable()
+         }
+         .buttonStyle(BTHUDPressStyle())
+         .disabled(paletteControlsDisabled)
+@@ -3591,3 +3564,48 @@
+         }
+     }
+ }
++
++private struct PaletteBallLabel: View, Equatable {
++    let key: String
++    let diameter: CGFloat
++    let slotWidth: CGFloat?
++    let slotHeight: CGFloat
++    let selected: Bool
++    let planningRole: Int?
++    let quantity: Int
++    let faceOpacity: Double
++
++    private func multiBallRoleTint(_ role: Int) -> Color {
++        role == 0 ? Color(PocketLeatherAppearance.targetTint)
++            : role == 1 ? Color(PocketLeatherAppearance.continuationTargetTint) : BallRoleStyle.upcoming.color
++    }
++
++    var body: some View {
++        PoolBallFace(key: key, diameter: diameter)
++            .opacity(faceOpacity)
++            .overlay(Circle().stroke(BallRoleStyle.current.color, lineWidth: 2)
++                .padding(-1).opacity(selected ? 1 : 0))
++            .overlay {
++                if let role = planningRole {
++                    Circle().stroke(multiBallRoleTint(role), style: StrokeStyle(lineWidth: 2, dash: role == 2 ? [3, 3] : []))
++                        .padding(-2)
++                        .overlay(alignment: .bottomTrailing) {
++                            BTPaletteRoleNumber(role: role == 0 ? .current : role == 1 ? .next : .upcoming)
++                        }
++                }
++            }
++            .frame(width: slotWidth ?? diameter + 2, height: min(max(32, diameter), slotHeight))
++            .overlay(alignment: .bottomTrailing) {
++                if quantity > 1 {
++                    Text("\(quantity)").font(.btMicro).fontWeight(.semibold).monospacedDigit()
++                        .foregroundStyle(.white).padding(.horizontal, 3)
++                        .frame(minWidth: 16, minHeight: 16)
++                        .background(HUDStyle.panelBackground, in: Capsule())
++                        .overlay(Capsule().stroke(HUDStyle.hairline,lineWidth:HUDStyle.hairlineWidth))
++                        .accessibilityHidden(true)
++                }
++            }
++            .frame(height: slotHeight)
++            .contentShape(Rectangle())
++    }
++}

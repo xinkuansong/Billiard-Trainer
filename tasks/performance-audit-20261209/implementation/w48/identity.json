@@ -1,0 +1,88 @@
+{
+ "run": "aa1db2d0894b46c9af440b13e83ad6c8",
+ "preflight": "c83a314f2f8740b6a0773312a38d7dd2",
+ "device": [
+  "    \u2022 Device State: connected",
+  "    \u2022 Pairing State: paired",
+  "    \u2022 Transport Type: localNetwork",
+  "    \u2022 Device Reality: physical",
+  "    \u2022 Marketing Name: iPad (A16)",
+  "    \u2022 OS Version: 27.2.1"
+ ],
+ "inputs": "c6a47383e3bb7cc85ba0f5319ed202574e7c6ada8be449a3039f67054c6e0412",
+ "w47ProductionDrift": {
+  "CuePhys/Core/Scene/P01CameraMotion.swift": [
+   {
+    "executable": false,
+    "sha256": "f21f2a2540ebe98d27602d98bc94e290fbb78b82c30961433f08b569a3a26893"
+   },
+   {
+    "sha256": "cc4c2f64c365f7d0c5571f16d3e2441d6ea3902613ac817896e1eaa80f9b3512",
+    "executable": false
+   }
+  ]
+ },
+ "id": "com.youbilliards.w48checks",
+ "packageListRestored": true,
+ "retained": "8ff21a3ce5de17c0d0fcdba9795222028daaf972b67e229ad24c0607adaaf36f",
+ "cases": {
+  "wake": {
+   "digest": "14bcbd31352e078e071e8867d0b47a82d6b88df63f36a42ae84182563452243e",
+   "delta": "bd7605f0ac9e1965509cca4955f363ceac5aea15b0f26ef1e04017f86052dc5b",
+   "state": "afdbe348868b6621b7bd29d7065a7faf1052904bcdcf18c16d6b0580e665205c",
+   "pid": 1982,
+   "images": {
+    "awake": "daa647a5ce9af2226aabe183cc89eb0ec12bd2afbe400ffc1f5703d11be8650c",
+    "before": "44018473ff4256765f372c052d47b587af069e4e67a3523c19627ac852556bea",
+    "changed": "daa647a5ce9af2226aabe183cc89eb0ec12bd2afbe400ffc1f5703d11be8650c",
+    "hidden": "e2bafee2f4a8e66a5eaa52aef20fe5cdc8d7fe1e0228c7de60c9788b032c5a9a",
+    "idle": "2fe7195d6f35d54bf9c8bb4f671c0807d31ebeeeb5b4859f41bdf7a0f5f58f1b",
+    "loupe": "92819bd59e71339e6a2c73ba8d592f88774ad8b94d8b7991407c3afaea0cdab6",
+    "release": "a1d1423124fd6be2015301dbbdb9e92dfc230f6b6ab55c9db3277f0fe6f4e39f",
+    "restored": "daa647a5ce9af2226aabe183cc89eb0ec12bd2afbe400ffc1f5703d11be8650c"
+   }
+  },
+  "pixels": {
+   "digest": "5d86459e2b7148952fd24c4baf89ea72b5ba72a53718819137055b1fd07e7af2",
+   "delta": "561523b14b1453c9fe94db3e17f4a0821ac38222cc3dec2d7470c8d27cab7ffb",
+   "state": "305f2605e12da742dde3108b13a6775f0350c6ffa058c2eecb73438bf95d85d9",
+   "pid": 1986,
+   "images": {
+    "before": "d434b97f5d84f1ecdb0bfcdccc04149e9f7c3a7b3ccd6d25325d72d47ef0953b",
+    "directTable": "88d3d1f5a449c642c70b887bbc1b34f428908bc4b6625fe5e0b6c76343db34c9",
+    "native": "3a349ff21fe4681fcfd60af58e82b80733a5785b0a38eeb4b8a68fff0aa70cab",
+    "nativeTable": "88d3d1f5a449c642c70b887bbc1b34f428908bc4b6625fe5e0b6c76343db34c9",
+    "opaque": "3a349ff21fe4681fcfd60af58e82b80733a5785b0a38eeb4b8a68fff0aa70cab",
+    "opaqueTable": "88d3d1f5a449c642c70b887bbc1b34f428908bc4b6625fe5e0b6c76343db34c9",
+    "restore": "3a349ff21fe4681fcfd60af58e82b80733a5785b0a38eeb4b8a68fff0aa70cab",
+    "return": "3a349ff21fe4681fcfd60af58e82b80733a5785b0a38eeb4b8a68fff0aa70cab"
+   }
+  },
+  "edge": {
+   "digest": "4beb6f739c82469f66a71904a2c4a4b6f8d7d01ddb649b3810b6a5f45c9a9db2",
+   "delta": "7c485694a90c2850a92e92cbbb5d43446e9ab4963c8119328261b41bbc895d47",
+   "state": "e665c779c49a2f651d3c7284e23edc0cef98eedbd6850ef95070b5a00bb78d82",
+   "pid": 1990,
+   "images": {
+    "before": "d434b97f5d84f1ecdb0bfcdccc04149e9f7c3a7b3ccd6d25325d72d47ef0953b",
+    "expired": "3a349ff21fe4681fcfd60af58e82b80733a5785b0a38eeb4b8a68fff0aa70cab",
+    "highlight": "67bdb36fbf472e77a2d43965edcf177d44038db859ed28872077e8ad0e22cc2d",
+    "loupe": "8b0f75cb99fa9caf8f4b3e91089c72df4361282ca43439d599443b179e28d733",
+    "noChange": "3a349ff21fe4681fcfd60af58e82b80733a5785b0a38eeb4b8a68fff0aa70cab",
+    "prePulse": "3a349ff21fe4681fcfd60af58e82b80733a5785b0a38eeb4b8a68fff0aa70cab",
+    "release": "64572547132a32cd3ea9496575297e3f4dcf770eff7b0aace988805e840d12ed"
+   }
+  },
+  "turnImages": {
+   "digest": "7efbae246603acb00d2264a1709124b4d3b6a0c4e6b5b76cb4a22f176e1203dc",
+   "delta": "1ac97344cf78201fc453f8f4cfcc12a178dbb1e3f29410caf610dbf4615482fe",
+   "state": "5e77c57c2689dd8b43058e5cb5e2fe918cad8bd4331014a6e35c506d506f4618",
+   "pid": 1994,
+   "images": {
+    "turnawake": "fa802e903da83a749d4437878a4d675fe5eae2ac00f9ed815d91ed3a484460e8",
+    "turnchanged": "fa802e903da83a749d4437878a4d675fe5eae2ac00f9ed815d91ed3a484460e8",
+    "turnidle": "d434b97f5d84f1ecdb0bfcdccc04149e9f7c3a7b3ccd6d25325d72d47ef0953b"
+   }
+  }
+ }
+}

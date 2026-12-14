@@ -1,0 +1,472 @@
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -3,6 +3,7 @@
+ import SceneKit
+ 
+ private final class FreePlayPageUpdates: ObservableObject {
++    let press57 = Press57()
+     let model: PositionPlayViewModel
+     let objectWillChange: ObservableObjectPublisher
+     private var observation: AnyCancellable?
+@@ -17,6 +18,10 @@
+         objectWillChange = ObservableObjectPublisher()
+         observation = model.objectWillChange.sink { [weak self] _ in
+             guard let self else { return }
++            if self.model.consumeLocalPress57() {
++                Follow51.shared.routed57 += 1
++                return
++            }
+             if self.model.consumeDailyAimUpdate(coreTemplate: FreePlayView.coreTemplateEnabled && Follow51.routeD) { return }
+             if self.model.isAimTableDragging { Follow51.shared.forwarded55.append(self.model.observedFlip55) }
+             self.objectWillChange.send()
+@@ -143,7 +148,7 @@
+         (vm.isPlaying && !(sequenceReadOnly && vm.isSequencePaused))
+         || vm.isSequencePlaying || vm.shotControlsBusy || vm.cameraTransitionBusy
+         || vm.isPowerDragging || dailyAimWheelIsDragging || isTemporaryTopDown
+-        || draggingKey != nil || layoutBallDragging || layoutAimDragging || dailyDecisionActive
++        || draggingKey != nil || layoutBallDragging || layoutAimDragging || pageUpdates.press57.down || dailyDecisionActive
+         || dailyController.isAutomaticallyBreaking || vm.breakRunner?.isBusy == true
+         || !dailyController.breakChoices.isEmpty || isDailyResult || manualBreakNeedsConfirmation
+         || showClearTableConfirm || rackController.showSettings || editor?.layoutEditingBlocked == true
+@@ -430,7 +435,10 @@
+         .onChange(of: tablePreferences.revision) { _, _ in applyPagePreferences() }
+         .onChange(of: vm.isSequencePlaying) { _, active in if !active { applyPagePreferences() } }
+         .onChange(of: vm.breakRunner?.isBusy) { _, busy in if busy != true { applyPagePreferences() } }
+-        .onChange(of: vm.shotControlsBusy) { _, busy in if !busy { applyPagePreferences() } }
++        .modifier(WatchBusy57(signal: pageUpdates.press57, busy: { vm.shotControlsBusy }, finished: {
++            if isDailyClearance { Follow51.shared.resumed57 += 1 }
++            applyPagePreferences()
++        }))
+         .onChange(of: isTemporaryTopDown) { _, active in if !active { applyPagePreferences() } }
+         .onChange(of: vm.selectedTargetKey) { _, _ in
+             if isMultiBall { multiBallController.currentTargetChanged(); vm.prepareGeometryReference() }
+@@ -1068,7 +1076,7 @@
+                 if let runner = vm.breakRunner { runner.nudgeAim(byDegrees: $0); vm.followManualCameraAim() }
+                 else { vm.nudgeFreeAim(byDegrees: $0) }
+             },
+-            onAimDragActiveChanged: { layoutAimDragging = $0; vm.setAimTableDragging($0) },
++            onAimDragActiveChanged: { aimChanged57($0) },
+             projector: projector,
+             contentIsAnimating: vm.isPlaying || (vm.breakRunner?.isBusy ?? false)
+                 || (usesCoreTemplate && dailyAimWheelIsDragging)
+@@ -1102,7 +1110,7 @@
+     private var allowsClothObservation: Bool {
+         let observation55 = is3D && playerCameraPolicy == .p01Replayable && !isTemporaryTopDown && !isFormationEditor
+             && !editingControlLayout && dailyPresentation == nil
+-            && !sequenceReadOnly && !vm.isBreakMode && !layoutBallDragging && !layoutAimDragging
++            && !sequenceReadOnly && !vm.isBreakMode && !layoutBallDragging && !layoutAimDragging && !pageUpdates.press57.down
+             && formation?.isPicking != true && formation?.swapMode != true
+             && (!vm.isPlaying || vm.canObserveRollingShot)
+         if isDailyClearance { Follow51.shared.contact55 = observation55 }
+@@ -2178,14 +2186,16 @@
+         .frame(width: size.width + headerShift, alignment: .leading)
+         // Measure the background from the page's actual height, not the controls' minimum.
+         .frame(height: size.height)
+-        .controlLayoutHost(page: preferencePage, mode: is3D ? .threeD : .twoD, size: size,
++        let hosted57 = LivePress57(signal: pageUpdates.press57) {
++            hudContent.controlLayoutHost(page: preferencePage, mode: is3D ? .threeD : .twoD, size: size,
+             leading: space.left, trailing: space.right, defaultFits: !defaultCapacityLimited,
+             obstacles: foundation.flatMap { palette?.controlLayoutProtectionFrames(table: $0.table) } ?? [],
+-            busy: controlLayoutBusy,
++            busy: layoutBusy57,
+             handlesInsufficientSpace: false, editing: $editingControlLayout, rulerHeight: rulerHeight,
+             primaryTitle: templateStrikeTitle, sequenceReadOnly: sequenceReadOnly,
+             editorToolbarTop: palette?.bottomY)
+-        let sceneContent = hudContent
++        }
++        let sceneContent = hosted57
+         .backgroundPreferenceValue(DailyCameraReadableBoundsKey.self) { readableBounds in
+             // Resolve the stage anchor in the renderer parent's local coordinates.
+             // Navigation hosting can transform window/global frames during entry; caching
+@@ -2194,7 +2204,9 @@
+             GeometryReader { viewport in
+                 let fullFrame = CGRect(origin: .zero, size: viewport.size)
+                 let renderFrame = is3D ? fullFrame : (readableBounds.map { viewport[$0] } ?? fullFrame)
+-                sceneContainer(fpsTrailingInset: is3D ? dailyControlColumnWidth + Spacing.xs + sideInset : nil)
++                LivePress57(signal: pageUpdates.press57) {
++                    sceneContainer(fpsTrailingInset: is3D ? dailyControlColumnWidth + Spacing.xs + sideInset : nil)
++                }
+                     .frame(width: renderFrame.width, height: renderFrame.height)
+                     .position(x: renderFrame.midX, y: renderFrame.midY)
+                     .opacity((preferencePage.usesFreeControlLayout || !editingControlLayout) && (is3D || readableBounds != nil) ? 1 : 0)
+@@ -2759,31 +2771,33 @@
+                         Color.clear.frame(width: space.strikeSize, height: space.strikeSize)
+                             .accessibilityHidden(true)
+                     } else {
+-                        Button {
+-                            daily3DDiagnostics?.input(.strike)
+-                            vm.cancelPowerRelease()
+-                            editor?.onInteraction()
+-                            showSpinPad = false
+-                            if isRackPractice && rackController.isComplete { rackController.nextRack() }
+-                            else if sequenceReadOnly { vm.toggleSequencePlayback() }
+-                            else if isTryoutPage, vm.canReplay { vm.replayCurrent() }
+-                            else if let runner = vm.breakRunner {
+-                                if isManualBreakPage && runner.showsConfirm { runner.confirmSettled() }
+-                                else { runner.breakNow() }
+-                            } else if !isDailyClearance || dailyController.canStartShot() { vm.play() }
+-                            if (vm.breakRunner?.statusText ?? vm.statusText) == CueStrikeAccess.unavailableMessage {
+-                                ruleNotices.show(CueStrikeAccess.unavailableMessage, tone: .warning, priority: .selection)
++                        LivePress57(signal: pageUpdates.press57) {
++                            Button {
++                                daily3DDiagnostics?.input(.strike)
++                                vm.cancelPowerRelease()
++                                editor?.onInteraction()
++                                showSpinPad = false
++                                if isRackPractice && rackController.isComplete { rackController.nextRack() }
++                                else if sequenceReadOnly { vm.toggleSequencePlayback() }
++                                else if isTryoutPage, vm.canReplay { vm.replayCurrent() }
++                                else if let runner = vm.breakRunner {
++                                    if isManualBreakPage && runner.showsConfirm { runner.confirmSettled() }
++                                    else { runner.breakNow() }
++                                } else if !isDailyClearance || dailyController.canStartShot() { vm.play() }
++                                if (vm.breakRunner?.statusText ?? vm.statusText) == CueStrikeAccess.unavailableMessage {
++                                    ruleNotices.show(CueStrikeAccess.unavailableMessage, tone: .warning, priority: .selection)
++                                }
++                            } label: {
++                                Text(templateStrikeTitle).font(.btSubheadlineSemibold)
++                                    .frame(width: space.strikeSize, height: space.strikeSize)
+                             }
+-                        } label: {
+-                            Text(templateStrikeTitle).font(.btSubheadlineSemibold)
+-                                .frame(width: space.strikeSize, height: space.strikeSize)
++                            .buttonStyle(DailyStrikeButtonStyle())
++                            .disabled(templateStrikeDisabled)
++                            .opacity(templateStrikeDisabled ? 0.4 : 1)
++                            .accessibilityLabel(templateStrikeTitle)
++                            .accessibilityHint("按下击球；杆速条仅调整杆头速度")
++                            .accessibilityIdentifier(isManualBreakPage && vm.isBreakMode ? (vm.breakRunner?.showsConfirm == true ? "break.confirm" : "break.strike") : "dailyClearance.strike")
+                         }
+-                        .buttonStyle(DailyStrikeButtonStyle())
+-                        .disabled(templateStrikeDisabled)
+-                        .opacity(templateStrikeDisabled ? 0.4 : 1)
+-                        .accessibilityLabel(templateStrikeTitle)
+-                        .accessibilityHint("按下击球；杆速条仅调整杆头速度")
+-                        .accessibilityIdentifier(isManualBreakPage && vm.isBreakMode ? (vm.breakRunner?.showsConfirm == true ? "break.confirm" : "break.strike") : "dailyClearance.strike")
+                         .freeControlItem(templateStrikeLayoutID, name: templateStrikeTitle)
+                     }
+                 }
+@@ -2802,14 +2816,16 @@
+         .overlayPreferenceValue(BTPowerShellBoundsKey.self) { bounds in
+             GeometryReader { overlay in
+             if let bounds, is3D, let rig = vm.scene.cameraRig, !showSpinPad || rig.usesTwoViewCameraControls {
+-                ShotPlayerCameraButtons(controlSpacing: 4, rig: rig,
+-                    isEnabled: vm.temporaryTopDownActive || vm.playerCameraButtonsEnabled,
+-                    temporaryTopDownActive: vm.temporaryTopDownActive,
+-                    onTemporaryTopDownBegan: { vm.beginTemporaryTopDown(); if isMultiBall { multiBallController.observeTemporaryTopDown() } },
+-                    onTemporaryTopDownEnded: { vm.endTemporaryTopDown() }) { view in
+-                    daily3DDiagnostics?.input(.cameraButton, intent: .orbit)
+-                    showSpinPad = false
+-                    vm.requestPlayerView(view, resetThirdPerson: view == .thirdPerson && rig.p01AnchoredTransitions)
++                LivePress57(signal: pageUpdates.press57) {
++                    ShotPlayerCameraButtons(controlSpacing: 4, rig: rig,
++                        isEnabled: cameraEnabled57,
++                        temporaryTopDownActive: vm.temporaryTopDownActive,
++                        onTemporaryTopDownBegan: { vm.beginTemporaryTopDown(); if isMultiBall { multiBallController.observeTemporaryTopDown() } },
++                        onTemporaryTopDownEnded: { vm.endTemporaryTopDown() }) { view in
++                        daily3DDiagnostics?.input(.cameraButton, intent: .orbit)
++                        showSpinPad = false
++                        vm.requestPlayerView(view, resetThirdPerson: view == .thirdPerson && rig.p01AnchoredTransitions)
++                    }
+                 }
+                     .background(GeometryReader { controls in
+                         Color.clear.preference(key: DailyCameraControlHeightKey.self,
+@@ -3668,3 +3684,60 @@
+         }
+     }
+ }
++
++// W57 diagnostic only. This object is owned by the page bridge but is not
++// observed by the root. Only the controls reading press state subscribe.
++private final class Press57: ObservableObject {
++    let objectWillChange = ObservableObjectPublisher()
++    var down = false
++    func set(_ active: Bool) {
++        guard active != down else { return }
++        objectWillChange.send()
++        down = active
++    }
++}
++
++private struct LivePress57<Child: View>: View {
++    @ObservedObject var signal: Press57
++    let make: () -> Child
++    var body: some View { make() }
++}
++
++private struct WatchBusy57: ViewModifier {
++    @ObservedObject var signal: Press57
++    let busy: () -> Bool
++    let finished: () -> Void
++    func body(content: Content) -> some View {
++        content.onChange(of: busy()) { _, active in
++            if !active { finished() }
++        }
++    }
++}
++
++private extension FreePlayView {
++    func aimChanged57(_ active: Bool) {
++        let diagnostic = Follow51.shared
++        let scoped = active && diagnostic.route57 && Follow51.routeD && usesCoreTemplate
++            && isDailyClearance && hasAppeared && !editingControlLayout && dailyPresentation == nil
++            && !showSpinPad && !dailyControlsDisabled && !controlLayoutBusy && vm.canRoutePress57
++        if scoped {
++            pageUpdates.press57.set(true)
++        } else {
++            pageUpdates.press57.set(false)
++            layoutAimDragging = active
++        }
++        vm.updateTablePress57(active, local: scoped)
++    }
++
++    var cameraEnabled57: Bool {
++        let enabled = vm.temporaryTopDownActive || vm.playerCameraButtonsEnabled
++        if isDailyClearance { Follow51.shared.camera57 = enabled }
++        return enabled
++    }
++
++    var layoutBusy57: Bool {
++        let busy = controlLayoutBusy
++        if isDailyClearance { Follow51.shared.layout57 = busy }
++        return busy
++    }
++}
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -2089,10 +2089,33 @@
+         }
+     }
+ 
++    private var localPress57 = false
++    func consumeLocalPress57() -> Bool {
++        defer { localPress57 = false }
++        return localPress57
++    }
++    var canRoutePress57: Bool {
++        guard !isAimTableDragging, !isAimWheelDragging, !isPowerDragging,
++              aimMode == .free, cameraMode == .perspective3D,
++              !isPlaying, !isBreakMode, !isSequenceMode, !temporaryTopDownActive,
++              !practiceUsesPlanningRoles, scene.tablePreferencePage == .dailyClearance,
++              let rig = scene.cameraRig, rig.playerView == .firstPerson, rig.p01AnchoredTransitions,
++              !rig.observesCloth, !rig.overviewControlSelected, rig.p01RollingShot == nil,
++              scene.tablePreferences?.enabled(.closeup) == false else { return false }
++        #if DEBUG
++        if Self.requiresFullAimUpdates { return false }
++        #endif
++        return true
++    }
+     func setAimTableDragging(_ active: Bool) {
++        updateTablePress57(active, local: false)
++    }
++    func updateTablePress57(_ active: Bool, local: Bool) {
+         if active { scene.cancelPocketSelectionFeedback() }
+         closeupGate.setDragging(active, source: .table)
++        localPress57 = local && active
+         isAimTableDragging = active
++        localPress57 = false
+         if !active {
+             if p01AimSolvePending {
+                 recompute(debounceInterval: 0)
+@@ -5145,3 +5168,12 @@
+         return nil
+     }
+ }
++
++extension PositionPlayViewModel {
++    // Restore the original direction only between independent timing windows.
++    func resetFixture56(_ v:SCNVector3) {
++        freeAimDir=v
++        followManualCameraAim()
++        recompute(debounceInterval:0)
++    }
++}
+--- a/CuePhys/Core/Scene/AngleSceneView.swift
++++ b/CuePhys/Core/Scene/AngleSceneView.swift
+@@ -4109,6 +4109,8 @@
+         row["cut"] = model.cutAngleDeg?.bitPattern.description ?? "nil"
+         row["strikeDisabled"] = button55
+         row["clothObservation"] = contact55
++        row["cameraEnabled"] = camera57
++        row["layoutBusy"] = layout57
+         row["statusBusy"] = model.showsShotComputationStatus
+         return row
+     }
+@@ -4124,74 +4126,107 @@
+         try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
+         try data.write(to:folder.appendingPathComponent(name+".png"),options:.atomic)
+     }
++    var route57 = false
++    var routed57 = 0
++    var resumed57 = 0
++    var camera57: Bool?
++    var layout57: Bool?
++    private func counters57() -> [String:Int] {
++        ["pages":page55,"routed":routed57,"resumed":resumed57,"forwarded":forwarded55.count,"filtered":filtered55.count]
++    }
+     private func replay55(_ model:PositionPlayViewModel,_ c:AngleSceneView.Coordinator) async {
++        guard Self.routeD,model.aimMode == .free,let initial = model.freeAimDir,
++              model.scene.closeupViewport?.activeDirectTable != nil else {save("scope");return}
++        let fixed=simd_quatf(angle:0.7,axis:simd_normalize(SIMD3<Float>(1,2,3)))
++        model.scene.setCueBallHomeOrientation(fixed)
++        let deltas:[UInt32]=Array(fixed55.prefix(6))
++        let times:[Double]=[0.0, 0.019673916666761215, 0.02616129166653991, 0.04278683333359368, 0.059606000000258064, 0.07572429166657457]
+         meta["routeD"]=Self.routeD
+         meta["environment"]=conditions()
+-        var shots = [String:[String:Any]]()
+-        var steps = [[String:Any]]()
+-        func finish55(_ result:String) {
+-            meta["checkpoints"]=shots
+-            meta["steps"]=steps
+-            meta["pages"]=page55
+-            meta["forwarded"]=forwarded55
+-            meta["filtered"]=filtered55
+-            meta["accepted"]=accepted55
+-            meta["end"]=conditions()
+-            save(result)
+-        }
+-        do {
+-            guard model.scene.closeupViewport?.activeDirectTable != nil,
+-                  model.scene.tablePreferences?.enabled(.closeup) == false,
+-                  model.aimMode == .free else { finish55("scope"); return }
+-            let fixed=simd_quatf(angle:0.7,axis:simd_normalize(SIMD3<Float>(1,2,3)))
+-            model.scene.setCueBallHomeOrientation(fixed)
++        meta["sourceDeltas"]=deltas
++        meta["sourceOffsets"]=times
++        func select(_ mode:Int) {
++            route57 = mode == 1
++        }
++        func rest() -> Bool {
++            model.scene.closeupViewport?.isPlaying == false && !model.isComputing &&
++            !model.cameraTransitionBusy && !model.shotControlsBusy && !model.isAimTableDragging
++        }
++        for mode in [1,0] {
++            select(mode)
++            model.resetFixture56(initial)
+             c.requestInteractiveFrames()
+             await settle(model)
+-            await pause(1300)
+-            if let q=model.scene.cueBallNode?.simdOrientation.vector {
+-                meta["rotation"]=[q.x.bitPattern,q.y.bitPattern,q.z.bitPattern,q.w.bitPattern]
+-            }
+-            shots["before"]=record55(model)
+-            try capture55(model,"before")
+-            page55=0
+-            forwarded55.removeAll()
+-            filtered55.removeAll()
++            guard rest() else {save("busy");return}
++            if ProcessInfo.processInfo.thermalState.rawValue>=2 {save("thermal");return}
++            let n=2-mode
++            var sample:[String:Any]=["n":n,"mode":mode,"before":record55(model),"environment":conditions()]
++            sample["baseline57"]=counters57()
++            changes.removeAll()
+             accepted55.removeAll()
+-            guard c.begin47() else {finish55("begin");return}
+-            await pause(260)
+-            shots["pressed"]=record55(model)
+-            try capture55(model,"pressed")
+-            var last=model.cuePocketed
+-            for (index,bits) in fixed55.enumerated() {
+-                let completed=model.entryTiming["completedSolves",default:0]
+-                guard c.move47(Float(bitPattern:bits)) else {finish55("move");return}
+-                for _ in 0..<150 {
+-                    await pause(10)
+-                    if model.entryTiming["completedSolves",default:0]>completed && !model.isComputing { break }
+-                }
+-                guard !model.isComputing && model.entryTiming["completedSolves",default:0]>completed else {
+-                    finish55("unsettled at \(index+1)");return
+-                }
+-                let changed=last != model.cuePocketed
+-                last=model.cuePocketed
+-                if changed || index == 0 || index == fixed55.count-1 {
+-                    await pause(250)
+-                    let id="move-\(index+1)"
+-                    shots[id]=record55(model)
+-                    try capture55(model,id)
+-                }
+-                steps.append(record55(model))
+-            }
++            frames.tag(n)
++            let start=DispatchTime.now()+0.045
++            let zero=CACurrentMediaTime()+0.045
++            let input=DispatchQueue(label:"w57.inputs",qos:.userInteractive)
++            await withCheckedContinuation { (done:CheckedContinuation<Void,Never>) in
++                for i in deltas.indices {
++                    input.asyncAfter(deadline:start+times[i]) {
++                        let sent=CACurrentMediaTime()
++                        DispatchQueue.main.async {
++                            self.move(model,c,i+1,Float(bitPattern:deltas[i]),zero+times[i],sent)
++                            if i == deltas.count-1 {done.resume()}
++                        }
++                    }
++                }
++            }
++            await pause(240)
++            sample["release"]=CACurrentMediaTime()
++            sample["pressed"]=record55(model)
++            sample["held57"]=counters57()
+             c.end47(cancelled:false)
++            await pause(200)
++            frames.tag(0)
+             await settle(model)
+-            shots["release"]=record55(model)
+-            try capture55(model,"release")
+-            await pause(900)
+-            shots["idle"]=record55(model)
+-            meta["rest"] = model.scene.closeupViewport?.isPlaying == false
+-            try capture55(model,"idle")
+-            finish55("fixed")
+-        } catch { finish55("capture \(error)") }
++            sample["after"]=record55(model)
++            sample["rest"]=rest()
++            sample["finished57"]=counters57()
++            sample["accepted"]=accepted55
++            sample["inputs"]=changes
++            samples.append(sample)
++            if invalid || accepted55 != deltas || !rest() {save("input");return}
++        }
++        // Screenshots come after timing. Never use drawHierarchy to estimate presentation.
++        var shots=[String:[String:Any]]()
++        do {
++            try capture55(model,"first")
++            await pause(440)
++            var checks=[[String:Any]]()
++            for mode in [0,1] {
++                select(mode)
++                var check:[String:Any]=["mode":mode,"start":counters57()]
++                let idle="idle-"+String(mode)
++                shots[idle]=record55(model)
++                try capture55(model,idle)
++                await pause(475)
++                guard rest(),c.begin47() else {save("press");return}
++                await pause(525)
++                let down="down-"+String(mode)
++                shots[down]=record55(model)
++                check["held"]=counters57()
++                try capture55(model,down)
++                c.end47(cancelled:true)
++                await settle(model)
++                check["cancelled"]=record55(model)
++                check["finish"]=counters57()
++                check["rest"]=rest()
++                checks.append(check)
++            }
++            meta["checks57"]=checks
++            meta["shots"]=shots
++            meta["rest"]=rest()
++            meta["environmentEnd"]=conditions()
++            save("done")
++        } catch {meta["captureError"]=String(describing:error);save("capture")}
+     }
+ 
+     static let shared=Follow51()
+@@ -4243,6 +4278,9 @@
+         row["index"]=index
+         row["planned"]=planned
+         row["sent"]=sent
++        row["page"]=page55
++        row["routed"]=routed57
++        row["echo"]=forwarded55.count
+         row["arrival"]=arrival
+         row["begin"]=begin
+         row["end"]=end

@@ -1,0 +1,52 @@
+{
+  "baseline": "c9a35029451b7648a63532272dfed29173fceeea",
+  "sources": [
+    {
+      "path": "CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift",
+      "sha256": "eb2aebd5446d5dd7f6ff3a0415f34bd857b4603374bec92f82e96cb0f47417bc"
+    },
+    {
+      "path": "CuePhys/Features/PositionPlay/Views/FreePlayView.swift",
+      "sha256": "5d8dabdd7d10d78b21a06ba606be79c94d3dac18781856068fbddefc04f3bc67"
+    },
+    {
+      "path": "CuePhys/Core/PositionPlay/PositionPlayShotSolver.swift",
+      "sha256": "888ee2db7cbcbfd7e46ad2d16b8aeb1189259bc78b257a1c8f80079c62624b6c"
+    },
+    {
+      "path": "CuePhys/Core/Scene/TrajectoryRenderer.swift",
+      "sha256": "4258dc35ee3ead9b71b33bea286ad9a03c55b693624a41014be54e308dc9921b"
+    },
+    {
+      "path": "CuePhys/Core/Physics/TrajectoryRecorder.swift",
+      "sha256": "511525e2805f60f09c1fe0fd34ae5946cad39ff62b30f5676d5197b63bde3a9a"
+    },
+    {
+      "path": "CuePhys/Core/Scene/AngleSceneView.swift",
+      "sha256": "878e1bab35b8d3f12074ca70282a3b6f11e3bcd16d7199d3d557a82208214a5d"
+    }
+  ],
+  "examples": [
+    {
+      "id": "daily_preview",
+      "assumptions": {
+        "seconds": 20,
+        "valid_input_hz": 60,
+        "single_epoch": true
+      },
+      "input_count": 1200,
+      "preview_start_upper_bound": 481
+    },
+    {
+      "id": "same_prediction_route",
+      "assumptions": {
+        "consumptions": 240,
+        "path_points": 201,
+        "eligible_branch": true
+      },
+      "segment_checks_before": 48000,
+      "segment_checks_once_per_prediction": 200
+    }
+  ],
+  "execution": "static_formula_arithmetic_only"
+}

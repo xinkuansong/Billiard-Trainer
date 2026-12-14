@@ -1,0 +1,101 @@
+--- a/CuePhys/Core/Components/PoolBallFace.swift
++++ b/CuePhys/Core/Components/PoolBallFace.swift
+@@ -14,6 +14,7 @@
+     let key: String
+     /// 球直径（点）。
+     let diameter: CGFloat
++    var cachesHighlight: Bool = false
+ 
+     var body: some View {
+         let style = PoolBallStyle.style(for: key)
+@@ -58,11 +59,18 @@
+             }
+ 
+             // 镜面高光斑。
+-            Ellipse()
+-                .fill(Color.white.opacity(0.9))
+-                .frame(width: diameter * 0.2, height: diameter * 0.14)
+-                .blur(radius: diameter * 0.015)
+-                .offset(x: -diameter * 0.17, y: -diameter * 0.20)
++            if cachesHighlight {
++                CachedBallHighlight(diameter: diameter)
++                    .frame(width: diameter, height: diameter)
++                    .allowsHitTesting(false)
++                    .accessibilityHidden(true)
++            } else {
++                Ellipse()
++                    .fill(Color.white.opacity(0.9))
++                    .frame(width: diameter * 0.2, height: diameter * 0.14)
++                    .blur(radius: diameter * 0.015)
++                    .offset(x: -diameter * 0.17, y: -diameter * 0.20)
++            }
+ 
+             Circle().strokeBorder(Color.black.opacity(0.18), lineWidth: max(0.5, diameter * 0.012))
+         }
+@@ -323,3 +331,33 @@
+     }
+     .background(Color.btTableFelt)
+ }
++
++
++private struct PoolBallHighlight: View {
++    let diameter: CGFloat
++    var body: some View {
++        Ellipse()
++            .fill(Color.white.opacity(0.9))
++            .frame(width: diameter * 0.2, height: diameter * 0.14)
++            .blur(radius: diameter * 0.015)
++            .offset(x: -diameter * 0.17, y: -diameter * 0.20)
++    }
++}
++
++private struct CachedBallHighlight: UIViewControllerRepresentable {
++    let diameter: CGFloat
++    func makeUIViewController(context: Context) -> UIHostingController<PoolBallHighlight> {
++        let host = UIHostingController(rootView: PoolBallHighlight(diameter: diameter))
++        host.safeAreaRegions = []
++        host.view.backgroundColor = .clear
++        host.view.isOpaque = false
++        host.view.isUserInteractionEnabled = false
++        host.view.accessibilityElementsHidden = true
++        return host
++    }
++    func updateUIViewController(_ host: UIHostingController<PoolBallHighlight>,context: Context) {
++        if host.rootView.diameter != diameter { host.rootView = PoolBallHighlight(diameter: diameter) }
++        host.view.layer.rasterizationScale = context.environment.displayScale
++        host.view.layer.shouldRasterize = true
++    }
++}
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -3020,7 +3020,10 @@
+             keepsPaletteVisible: preservesPersonalControlLayout,
+             title: { dailyHeaderTitle(compact: false, capacityWidth: titleWidth) },
+             actions: { dailyHeaderActions(compact: false).disabled(isTemporaryTopDown) },
+-            ball: { key, diameter, height in dailyPaletteBall(key, diameter: diameter, slotHeight: height) },
++            ball: { key, diameter, height in
++                dailyPaletteBall(key, diameter: diameter, slotHeight: height,
++                    cachesHighlight: isDailyClearance && is3D && plan.fits && !plan.twoRows && formation == nil)
++            },
+             paletteMarker: { templateFrameReader("palette") })
+         .background(DailyWindowControlInsets { controls, window, statusVisible in
+             dailyWindowControlInsets = controls
+@@ -3351,7 +3354,8 @@
+             .allowsHitTesting(false)
+     }
+ 
+-    func dailyPaletteBall(_ key: String, diameter: CGFloat, slotWidth: CGFloat? = nil, slotHeight: CGFloat = 44) -> some View {
++    func dailyPaletteBall(_ key: String, diameter: CGFloat, slotWidth: CGFloat? = nil,
++                          slotHeight: CGFloat = 44, cachesHighlight: Bool = false) -> some View {
+         let actionKey = formation?.paletteActionKey(key) ?? key
+         let onTable = vm.onTableKeys.contains(actionKey)
+         let selected = !(isDailyClearance && dailyController.isPlanning) && !(isMultiBall && multiBallController.isPlanning) && onTable
+@@ -3376,7 +3380,7 @@
+                 else if let node = vm.scene.allBallNodes[actionKey] { handleTargetTap(node) }
+             } else if !isRackPractice { flash("这颗球已进袋", tone: .warning) }
+         } label: {
+-            PoolBallFace(key: key, diameter: diameter)
++            PoolBallFace(key: key, diameter: diameter, cachesHighlight: cachesHighlight)
+                 .opacity(selected ? 1 : formation != nil ? (formation?.toolsActive == true || onTable ? 1 : 0.25) : (editablePalette ? (onTable ? 0.3 : 1) : (onTable ? 1 : 0.25)))
+                 .overlay(Circle().stroke(BallRoleStyle.current.color, lineWidth: 2)
+                     .padding(-1).opacity(selected ? 1 : 0))

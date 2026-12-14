@@ -1,0 +1,231 @@
+Base CuePhys/Features/DefensePractice/DefensePracticeRecord.swift target CuePhys/Features/TwoBallPractice/TwoBallPracticeRecord.swift ; exact normalized common blocks elided, all differences shown.
+1: import Foundation
+2: import SceneKit
+3: 
+4–7: normalized same as Defense 119–122
+8:         let comboIndex: Int
+9:         let submittedAt: Date
+10:         let skipped: Bool
+11:         let score: Double?
+12:         let difficulty: Double?
+13:         let failure: String?
+14:         var comfortScore: Double? = nil
+15:         var comfortVersion: String? = nil
+16:     }
+17:     static let payloadVersion = 1
+18:     var version = Self.payloadVersion
+19:     var physicsVersion = TwoBallQuestionPreparer.version
+20:     // Optional for decoding historical payloads; old sessions remain readable in history.
+21:     var trainingBankPolicyVersion: String? = TwoBallBankStore.policyVersion
+22:     var canResumeCurrentTraining: Bool {
+23:         trainingBankPolicyVersion == TwoBallBankStore.policyVersion
+24:             && questions.allSatisfy { question in
+25:                 question.routes.allSatisfy { $0.recommendation.comfort?.isQualified == true
+26:                     && $0.source.executionDifficulty?.version == TwoBallExecutionDifficulty.version }
+27:                 && zip(question.routes, question.routes.dropFirst()).allSatisfy {
+28:                     ($0.source.executionDifficulty?.effort ?? .infinity) <= ($1.source.executionDifficulty?.effort ?? -.infinity)
+29:                 }
+30:             }
+31:     }
+32–35: normalized same as Defense 133–136
+36:     var presentation: TrainingPresentation?
+37:     var geometricReference: GeometricReferenceTool.Snapshot?
+38:     let configuration: SceneTrainingConfiguration
+39:     let mode: TwoBallMode
+40–44: normalized same as Defense 138–142
+45:     var questions: [TwoBallQuestion]
+46:     var cursor = 0
+47:     var attempts: [Attempt] = []
+48:     var latestShot: TwoBallShot?
+49:     var draftInput = SeparationInput()
+50:     var retryOverride = false
+51–55: normalized same as Defense 163–167
+56:     var current: TwoBallQuestion? { questions.indices.contains(cursor) ? questions[cursor] : nil }
+57:     var currentAttempt: Attempt? {
+58:         attempts.first { $0.questionID == current?.id && $0.comboIndex == current?.route.source.comboIndex }
+59:     }
+60:     var consumed: [UUID: Date] = [:]
+61:     var currentConsumed: Bool { current.map { consumed[$0.id] != nil } ?? false }
+62:     private var demonstrationProgress: PracticeDemonstrationProgress?
+63:     private var currentDemonstrationProgress: PracticeDemonstrationProgress {
+64:         if let demonstrationProgress { return demonstrationProgress }
+65:         var progress = PracticeDemonstrationProgress(alreadyUnlocked: retryCount >= 3)
+66:         if let first = currentAttempt, !first.skipped {
+67:             progress.accept(id: first.id, qualified: PracticeDemonstrationProgress.qualifies(score: first.score))
+68:         }
+69:         if let latestShot {
+70:             progress.accept(id: latestShot.id, qualified: PracticeDemonstrationProgress.qualifies(score: latestShot.trajectoryScore))
+71:         }
+72:         return progress
+73:     }
+74:     var demonstrationUnlocked: Bool { mode == .trajectory && currentDemonstrationProgress.unlocked }
+75:     var retryCount = 0
+76:     var currentScoreSum: Double = 0
+77:     var currentScoreCount = 0
+78:     var currentComfortSum: Double?
+79:     var currentComfortCount: Int?
+80:     var previousComfortSum: Double?
+81:     var previousComfortCount: Int?
+82:     var completedQuestionOffset = 0
+83:     var previousPracticed = 0
+84:     var previousScoreSum: Double = 0
+85:     var previousScoreCount = 0
+86:     var previousValid = 0
+87:     var previousDifficultySum: Double = 0
+88:     var previousSkipped = 0
+89:     var previousSkippedQuestions = 0
+90:     var previousProcessedRoutes = 0
+91:     var seenContentIDs: Set<String> = []
+92:     var questionNumber: Int { completedQuestionOffset + cursor + 1 }
+93:     var hasNextRoute: Bool { mode == .trajectory && current.map { $0.routeIndex+1 < $0.routes.count } == true }
+94:     var isUnchanged: Bool { draftInput == SeparationInput() && !retryOverride }
+95:     var shouldSkip: Bool { mode == .trajectory && current.map { $0.routeIndex > 0 } == true && isUnchanged }
+96:     var totalAttemptCount: Int { previousPracticed + Set(attempts.filter { !$0.skipped }.map(\.questionID)).count }
+97:     var totalProcessed: Int { completedQuestionOffset + consumed.count }
+98:     var skippedRoutes: Int { previousSkipped + attempts.filter(\.skipped).count }
+99:     var skippedQuestions: Int {
+100:         previousSkippedQuestions + questions.filter { question in
+101:             let rows = attempts.filter { $0.questionID == question.id }
+102:             return rows.count == question.routes.count && rows.allSatisfy(\.skipped)
+103:         }.count
+104:     }
+105:     var processedRoutes: Int { previousProcessedRoutes + attempts.count }
+106:     var scoredQuestionValues: [Double] {
+107:         Dictionary(grouping: attempts.filter { !$0.skipped }, by: \.questionID).values.compactMap { rows in
+108:             let scores = rows.compactMap(\.score)
+109:             return scores.isEmpty ? nil : scores.reduce(0,+)/Double(scores.count)
+110:         }
+111:     }
+112:     var totalScoredCount: Int { previousScoreCount + scoredQuestionValues.count }
+113:     var totalScoreSum: Double { previousScoreSum + scoredQuestionValues.reduce(0,+) }
+114:     var comfortValues: [Double] { attempts.compactMap(\.comfortScore) }
+115:     var comfortCount: Int { (previousComfortCount ?? 0) + comfortValues.count }
+116:     var comfortSum: Double { (previousComfortSum ?? 0) + comfortValues.reduce(0,+) }
+117:     var averageScore: Double? {
+118:         if mode == .free { return comfortCount > 0 ? comfortSum/Double(comfortCount) : nil }
+119:         return totalScoredCount > 0 ? totalScoreSum/Double(totalScoredCount) : nil
+120:     }
+121:     var validCount: Int { previousValid + attempts.compactMap(\.difficulty).count }
+122:     var difficultySum: Double { previousDifficultySum + attempts.compactMap(\.difficulty).reduce(0,+) }
+123:     var averageDifficulty: Double? { validCount > 0 ? difficultySum/Double(validCount) : nil }
+124:     var validRate: String { SceneTrainingMetrics.percentage(validCount, of: totalAttemptCount) }
+125:     func currentQuestionAverage(excluding shotID: UUID? = nil) -> Double? {
+126:         let scores = attempts.filter { $0.questionID == current?.id && $0.id != shotID }.compactMap(\.score)
+127:         return scores.isEmpty ? nil : scores.reduce(0,+)/Double(scores.count)
+128:     }
+129:     func currentRouteAverage(excluding shotID: UUID? = nil) -> Double? {
+130:         if mode == .free {
+131:             let excluded = latestShot.flatMap { $0.id == shotID ? $0.freeScore : nil }
+132:             let count = (currentComfortCount ?? 0) - (excluded == nil ? 0 : 1)
+133:             return count > 0 ? ((currentComfortSum ?? 0) - (excluded ?? 0)) / Double(count) : nil
+134:         }
+135:         let excluded = latestShot.flatMap { $0.id == shotID ? $0.trajectoryScore : nil }
+136:         let count = currentScoreCount - (excluded == nil ? 0 : 1)
+137:         return count > 0 ? (currentScoreSum - (excluded ?? 0)) / Double(count) : nil
+138:     }
+139:     var finishMetrics: [(String,String)] {
+140:         if mode == .trajectory {
+141:             return [("已练题数", "\(totalAttemptCount)"), ("首答均分", averageScore.map { String(format: "%.1f", $0) } ?? "—"),
+142:                     ("路线练/总", "\(processedRoutes-skippedRoutes)/\(processedRoutes)"),
+143:                     ("跳过线/题", "\(skippedRoutes)/\(skippedQuestions)")]
+144:         }
+145:         if comfortCount > 0 || totalAttemptCount == 0 {
+146:             return [("已练题数", "\(totalAttemptCount)"), ("首答均分", averageScore.map { String(format: "%.1f", $0) } ?? "—"),
+147:                     ("评分题数", "\(comfortCount)")]
+148:         }
+149:         return [("已练题数", "\(totalAttemptCount)"), ("首杆有效率", validRate),
+150:                 ("首杆均难度", averageDifficulty.map { String(format: "%.3f", $0) } ?? "—"), ("有效样本", "\(validCount)")]
+151:     }
+152–155: normalized same as Defense 185–188
+156:         if mode == .trajectory {
+157:             return "轨迹走位 · 已练\(Set(attempts.filter { !$0.skipped }.map(\.questionID)).count)题 · 首答均分 "
+158:                 + (scoredQuestionValues.isEmpty ? "—" : String(format:"%.1f", scoredQuestionValues.reduce(0,+)/Double(scoredQuestionValues.count)))
+159:                 + " · 跳过\(attempts.filter(\.skipped).count)条"
+160:         }
+161:         if !comfortValues.isEmpty {
+162:             return "自由走位 · 已评分\(comfortValues.count)题 · 首答均分 "
+163:                 + String(format: "%.1f", comfortValues.reduce(0,+)/Double(comfortValues.count))
+164:         }
+165:         let values = attempts.compactMap(\.difficulty)
+166:         return "自由走位 · 有效\(values.count)/\(attempts.count)题 · 旧版难度 "
+167:             + (values.isEmpty ? "—" : String(format:"%.3f",values.reduce(0,+)/Double(values.count))) + "（越低越好）"
+168:     }
+169:     init(ownerKey: String, is3D: Bool, configuration: SceneTrainingConfiguration, mode: TwoBallMode,
+170:          prepared: TwoBallQuestionPreparer.Prepared, now: Date = Date()) {
+171:         id = UUID(); logicalSessionID = id; self.ownerKey = ownerKey; self.is3D = is3D
+172:         presentation = .init(is3D: is3D)
+173:         presentation?.observe(.init(is3D: is3D), questionID: prepared.question.id)
+174:         self.configuration = configuration; self.mode = mode; bankFingerprint = prepared.fingerprint
+175:         startedAt = now; updatedAt = now; questions = [prepared.question]; seenContentIDs = [prepared.question.contentID]
+176:     }
+177:     mutating func accept(_ shot: TwoBallShot) {
+178:         guard shot.questionID == current?.id, shot.comboIndex == current?.route.source.comboIndex else { return }
+179:         guard latestShot?.id != shot.id else { return }
+180:         if mode == .trajectory {
+181–184: normalized same as Defense 204–207
+185:         let hasFirstScore = mode == .trajectory ? currentAttempt != nil : attempts.contains {
+186:             $0.questionID == shot.questionID && $0.comfortScore != nil
+187:         }
+188:         if !hasFirstScore {
+189:             attempts.append(.init(id: shot.id, questionID: shot.questionID, comboIndex: shot.comboIndex,
+190:                 submittedAt: shot.submittedAt, skipped: false, score: mode == .trajectory ? shot.trajectoryScore : nil,
+191:                 difficulty: mode == .free ? shot.difficulty?.value : nil, failure: shot.failure,
+192:                 comfortScore: mode == .free ? shot.freeScore : nil,
+193:                 comfortVersion: mode == .free ? shot.comfortVersion : nil))
+194:         }
+195:         consumed[shot.questionID] = consumed[shot.questionID] ?? shot.submittedAt
+196:         retryCount += 1; currentScoreSum += shot.trajectoryScore; currentScoreCount += 1
+197:         if mode == .free, let value = shot.freeScore {
+198:             currentComfortSum = (currentComfortSum ?? 0) + value
+199:             currentComfortCount = (currentComfortCount ?? 0) + 1
+200:         }
+201:         latestShot = shot; draftInput = shot.input; updatedAt = Date()
+202:     }
+203:     mutating func skip(now: Date = Date()) {
+204:         guard let q = current, currentAttempt == nil, shouldSkip else { return }
+205:         attempts.append(.init(id: UUID(), questionID: q.id, comboIndex: q.route.source.comboIndex,
+206:             submittedAt: now, skipped: true, score: nil, difficulty: nil, failure: nil))
+207:         consumed[q.id] = consumed[q.id] ?? now; showingResult = true; updatedAt = now
+208:     }
+209:     mutating func advanceRoute() {
+210:         guard hasNextRoute, currentAttempt != nil else { return }
+211:         questions[cursor].routeIndex += 1
+212:         resetInput()
+213:     }
+214:     mutating func resetInput() {
+215:         demonstrationProgress = nil
+216:         draftInput = .init(); latestShot = nil; retryOverride = false; showingResult = false
+217:         retryCount = 0; currentScoreSum = 0; currentScoreCount = 0
+218:         currentComfortSum = nil; currentComfortCount = nil
+219:         initialPoses = [:]; finalPoses = [:]; viewBookmark = nil; shotBookmark = nil
+220:     }
+221:     func continuation(prepared: TwoBallQuestionPreparer.Prepared) -> Self {
+222:         var next = Self(ownerKey: ownerKey, is3D: is3D, configuration: configuration, mode: mode, prepared: prepared)
+223:         next.presentation = presentation
+224:         next.logicalSessionID = logicalSessionID; next.completedQuestionOffset = totalProcessed
+225:         next.previousPracticed = totalAttemptCount; next.previousScoreCount = totalScoredCount
+226:         next.previousScoreSum = totalScoreSum; next.previousValid = validCount; next.previousDifficultySum = difficultySum
+227:         next.previousComfortSum = comfortSum; next.previousComfortCount = comfortCount
+228:         next.previousSkipped = skippedRoutes; next.previousProcessedRoutes = processedRoutes
+229:         next.previousSkippedQuestions = skippedQuestions
+230:         next.seenContentIDs.formUnion(seenContentIDs)
+231:         return next
+232–235: normalized same as Defense 229–232
+236:             && physicsVersion == TwoBallQuestionPreparer.version
+237:             && questions.indices.contains(cursor) && Set(questions.map(\.id)).count == questions.count
+238:             && questions.allSatisfy { question in
+239:                 !question.routes.isEmpty && question.routes.count <= 5 && question.routes.indices.contains(question.routeIndex)
+240:                 && question.second.x.isFinite && question.second.z.isFinite
+241:                 && Set(question.routes.map { $0.source.comboIndex }).count == question.routes.count
+242:                 && question.routes.allSatisfy { route in
+243:                     let source = route.source, line = source.trajectory2mm
+244:                     return source.input.isValid && source.strikeDirection.count == 2 && source.cueStop.count == 2
+245:                         && source.strikeDirection.allSatisfy(\.isFinite) && source.cueStop.allSatisfy(\.isFinite)
+246:                         && !line.points.isEmpty && line.points.allSatisfy { $0.count == 3 && $0.allSatisfy(\.isFinite) }
+247:                         && line.coordinateUnit == "meter-XZ" && line.timeOrigin == "firstTargetContact"
+248:                         && route.recommendation.comboIndex == source.comboIndex && (0..<6).contains(route.recommendation.pocket)
+249:                 }
+250:             }
+251:     }
+252:     private static let magic = Data([0x54,0x42,0x30,0x31])
+253–260: normalized same as Defense 242–249

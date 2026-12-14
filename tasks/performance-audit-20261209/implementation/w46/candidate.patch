@@ -1,0 +1,222 @@
+--- a/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
++++ b/CuePhys/Features/PositionPlay/Views/FreePlayView.swift
+@@ -1,5 +1,33 @@
+ import SwiftUI
++import Combine
+ import SceneKit
++
++@MainActor
++private final class FreePlayPageUpdates: ObservableObject {
++    let model: PositionPlayViewModel
++    private var observation: AnyCancellable?
++
++    init(_ model: PositionPlayViewModel, daily: Bool = false) {
++        self.model = model
++        observation = model.objectWillChange.sink { [weak self] _ in
++            guard let self else { return }
++            if daily && self.model.consumeDailyAimUpdate() { return }
++            self.objectWillChange.send()
++        }
++    }
++}
++
++// Only the gain depends on the moving free aim. Preserve the wheel's identity and
++// its own locked gain, gesture state, ruler and haptic feedback.
++private struct LiveAimWheel<Content: View>: View {
++    @ObservedObject var model: PositionPlayViewModel
++    let content: (Float) -> Content
++
++    var body: some View {
++        let gain = model.breakRunner?.aimWheelDegreesPerPoint ?? model.aimWheelDegreesPerPoint
++        content(gain)
++    }
++}
+ 
+ enum FreePlayEntryMode {
+     case standard
+@@ -27,7 +55,8 @@
+     private var isFormationEditor: Bool { formation?.isTemplateEditor == true }
+     private var formation: CustomFormationSession? { editor?.formation }
+ 
+-    @StateObject private var vm: PositionPlayViewModel
++    @StateObject private var pageUpdates: FreePlayPageUpdates
++    private var vm: PositionPlayViewModel { pageUpdates.model }
+     @StateObject private var dailyController = DailyClearanceController()
+     @StateObject private var snakeController = SnakePracticeController()
+     @StateObject private var multiBallController = MultiBallPracticeController()
+@@ -200,28 +229,28 @@
+     init(entryMode: FreePlayEntryMode = .standard) {
+         self.entryMode = entryMode
+         self.editor = nil
+-        self._vm = StateObject(wrappedValue: PositionPlayViewModel(trajectoryWidths: .interactiveTable))
++        self._pageUpdates = StateObject(wrappedValue: FreePlayPageUpdates(PositionPlayViewModel(trajectoryWidths: .interactiveTable), daily: entryMode == .dailyClearance))
+     }
+ 
+     init(multiBallConfiguration: MultiBallConfiguration, is3D: Bool = false) {
+         self.multiBallIs3D = is3D
+         self.entryMode = .multiBallPractice
+         self.editor = nil
+-        self._vm = StateObject(wrappedValue: PositionPlayViewModel(trajectoryWidths: .interactiveTable))
++        self._pageUpdates = StateObject(wrappedValue: FreePlayPageUpdates(PositionPlayViewModel(trajectoryWidths: .interactiveTable)))
+         self._multiBallController = StateObject(wrappedValue: MultiBallPracticeController(configuration: multiBallConfiguration, is3D: is3D))
+     }
+ 
+     init(snakeConfiguration: SnakePracticeConfiguration) {
+         self.entryMode = .snakePractice
+         self.editor = nil
+-        self._vm = StateObject(wrappedValue: PositionPlayViewModel(trajectoryWidths: .interactiveTable))
++        self._pageUpdates = StateObject(wrappedValue: FreePlayPageUpdates(PositionPlayViewModel(trajectoryWidths: .interactiveTable)))
+         self._snakeController = StateObject(wrappedValue: SnakePracticeController(configuration: snakeConfiguration))
+     }
+ 
+     init(editorModel: PositionPlayViewModel, editor: PositionPlayEditorConfiguration) {
+         self.entryMode = .standard
+         self.editor = editor
+-        self._vm = StateObject(wrappedValue: editorModel)
++        self._pageUpdates = StateObject(wrappedValue: FreePlayPageUpdates(editorModel))
+     }
+ 
+     private var playerCameraPolicy: ShotCameraPolicy {
+@@ -837,7 +866,7 @@
+                 BTShotInstrumentColumn(
+                     spinX: vm.spinX, spinY: vm.spinY,
+                     onSpinTap: { showSpinPad = true },
+-                    velocity: $vm.velocity,
++                    velocity: $pageUpdates[dynamicMember: \.model.velocity],
+                     range: ShotTuning.velocityRange,
+                     isDisabled: vm.isPlaying
+                 )
+@@ -879,7 +908,7 @@
+             }
+ 
+             if showSpinPad {
+-                BTProjectedSpinPadOverlay(spinX: $vm.spinX, spinY: $vm.spinY,
++                BTProjectedSpinPadOverlay(spinX: $pageUpdates[dynamicMember: \.model.spinX], spinY: $pageUpdates[dynamicMember: \.model.spinY],
+                                  scene: vm.scene, projector: projector,
+                                  onClose: { showSpinPad = false })
+                     // F-PP-07：与同系页对齐贴底；不动 ShotStageProxy。
+@@ -929,7 +958,7 @@
+     private func sceneContainer(fpsTrailingInset: CGFloat? = nil) -> some View {
+         AngleSceneView(
+             scene: vm.scene,
+-            cameraMode: $vm.cameraMode,
++            cameraMode: $pageUpdates[dynamicMember: \.model.cameraMode],
+             pocketDisplayOrientation: pocketOrientation,
+             interactionMode: is3D ? .cameraControl : .tapsOnly,
+             autoFitsRotatedTable: !is3D && !isDaily2D,
+@@ -2513,19 +2542,21 @@
+                 .freeControlItem(editor?.isTryout == true ? "tryout.rearrange" : (isManualBreakPage && vm.isBreakMode ? "break.rerack" : "break.entry"), name: editor?.isTryout == true ? "重摆" : "开球")
+                 }
+                 VStack(spacing: 6) {
+-                    BTAimWheel(onNudge: { delta in
+-                        editor?.onInteraction()
+-                        vm.cancelPowerRelease()
+-                        if let runner = vm.breakRunner { runner.nudgeAim(byDegrees: delta); vm.followManualCameraAim() }
+-                        else { vm.nudgeFreeAim(byDegrees: delta) }
+-                    }, degreesPerPoint: vm.breakRunner?.aimWheelDegreesPerPoint ?? vm.aimWheelDegreesPerPoint,
+-                        degreeHapticEnabled: false, travelHapticEnabled: true,
+-                        onDragActiveChanged: { active in
+-                            if active { daily3DDiagnostics?.input(.aimWheel, intent: .aim) }
+-                            daily3DDiagnostics?.setInteraction(.aimWheel, stage: .aim, active: active)
+-                            dailyAimWheelIsDragging = active
+-                            vm.setAimWheelDragging(active)
+-                        }, visibleWidth: dailyRulerWidth, usesCompactAppearance: true, showsDirectionLabel: false)
++                    LiveAimWheel(model: vm) { gain in
++                        BTAimWheel(onNudge: { delta in
++                            editor?.onInteraction()
++                            vm.cancelPowerRelease()
++                            if let runner = vm.breakRunner { runner.nudgeAim(byDegrees: delta); vm.followManualCameraAim() }
++                            else { vm.nudgeFreeAim(byDegrees: delta) }
++                        }, degreesPerPoint: gain,
++                            degreeHapticEnabled: false, travelHapticEnabled: true,
++                            onDragActiveChanged: { active in
++                                if active { daily3DDiagnostics?.input(.aimWheel, intent: .aim) }
++                                daily3DDiagnostics?.setInteraction(.aimWheel, stage: .aim, active: active)
++                                dailyAimWheelIsDragging = active
++                                vm.setAimWheelDragging(active)
++                            }, visibleWidth: dailyRulerWidth, usesCompactAppearance: true, showsDirectionLabel: false)
++                    }
+                         .frame(width: 44, height: rulerHeight)
+                     Text("方向").font(.btMicro).foregroundStyle(.btTextSecondary)
+                 }
+--- a/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
++++ b/CuePhys/Features/PositionPlay/ViewModels/PositionPlayViewModel.swift
+@@ -17,6 +17,25 @@
+ @MainActor
+ final class PositionPlayViewModel: ObservableObject {
+ 
++    // Tag just this synchronous @Published emission. A second, nested change
++    // must still reach the page. All ordinary model subscriptions remain intact.
++    private var dailyAimUpdatePending = false
++
++    func consumeDailyAimUpdate() -> Bool {
++        guard dailyAimUpdatePending else { return false }
++        dailyAimUpdatePending = false
++        guard isAimTableDragging, !isAimWheelDragging, !isPowerDragging,
++              aimMode == .free, cameraMode == .perspective3D,
++              !isPlaying, !isBreakMode, !isSequenceMode, !temporaryTopDownActive,
++              !practiceUsesPlanningRoles, scene.tablePreferencePage == .dailyClearance,
++              scene.tablePreferences?.enabled(.closeup) == false else { return false }
++        #if DEBUG
++        let args = ProcessInfo.processInfo.arguments
++        if args.contains("-dailyLayout.probe") || args.contains("-v63.cameraDiagnostics") { return false }
++        #endif
++        return true
++    }
++
+     // MARK: - Aim mode
+ 
+     enum AimMode: String, CaseIterable {
+@@ -90,7 +109,10 @@
+     }
+     @Published var selectedPocketIndex: Int = -1 { didSet { updatePocketHighlights() } }
+     /// v23 W3：近区 ∧ 正在改瞄准时非 nil → 显示瞄准特写（自由模式）。
+-    @Published private(set) var closeupSnapshot: AimCloseupSnapshot?
++    @Published private(set) var closeupSnapshot: AimCloseupSnapshot? {
++        willSet { dailyAimUpdatePending = true }
++        didSet { dailyAimUpdatePending = false }
++    }
+ 
+     /// 球库展示序（#1/#2）：在库球按固定顺序（母球、1…15）排列；
+     /// 球上桌即从中消失、后续球补位（向上/向左流动），回库时按号序插回。
+@@ -625,7 +647,10 @@
+         }
+     }
+     /// 自由模式瞄准方向（场景 XZ 单位向量）。
+-    @Published private(set) var freeAimDir: SCNVector3?
++    @Published private(set) var freeAimDir: SCNVector3? {
++        willSet { dailyAimUpdatePending = true }
++        didSet { dailyAimUpdatePending = false }
++    }
+ 
+     /// 进袋 ⇄ 自由 单按钮切换（条 15.2/15.3）：切自由时保留进袋模式下的瞄准方向
+     /// （母球→假想球），而非退回默认瞄准。
+@@ -665,7 +690,10 @@
+     /// 自由模式首碰预览（P18 B2 T-P18-06/08，纯几何、主线程逐帧）：
+     /// 沿瞄准射线的第一颗被碰球 + 假想球 + 切球角。
+     /// nil = 当前方向打不到任何球（空杆 / 直奔库边）。
+-    @Published private(set) var freeAimContact: AngleSceneCalculator.FreeAimContact?
++    @Published private(set) var freeAimContact: AngleSceneCalculator.FreeAimContact? {
++        willSet { dailyAimUpdatePending = true }
++        didSet { dailyAimUpdatePending = false }
++    }
+ 
+     func aimSelectionLabel(orientation: PocketDisplay.Orientation) -> String {
+         guard aimMode == .pocket else { return "自由" }
+@@ -855,8 +883,14 @@
+     var shotControlsBusy: Bool { isAdjustingShot || isComputing }
+     var showsShotComputationStatus: Bool { isComputing && !isAdjustingShot }
+ 
+-    @Published private(set) var isComputing = false
+-    @Published private(set) var isFeasible = false
++    @Published private(set) var isComputing = false {
++        willSet { dailyAimUpdatePending = isComputing == newValue }
++        didSet { dailyAimUpdatePending = false }
++    }
++    @Published private(set) var isFeasible = false {
++        willSet { dailyAimUpdatePending = isFeasible == newValue }
++        didSet { dailyAimUpdatePending = false }
++    }
+     @Published private(set) var objectPocketed = false
+     @Published private(set) var cuePocketed = false
+     @Published private(set) var cutAngleDeg: Double?
