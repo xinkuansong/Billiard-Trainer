@@ -1,3 +1,10 @@
+<a id="rail-url"></a>
+## 共用 3D 球桌 · 公司官网网址（2026-12-18）
+
+- TP08 按业务调整。用户指定仅改两条长边右段为 `www.youbilliards.com`。五款共用[正式贴花](../../scripts/table-branding/README.md)，高度 34 mm，中心、字色不动，宽度从 318.41 变为 343.35 mm。13 个区域仅两处网址变化，图集差异限于网址行。两侧各 145,617 个字稿采样点均落在装饰条上，独立重建逐字节一致。
+- TP14、TP16 继承。袋口、台呢、其余桌边网格与 UV 未变。iPhone 16 Pro Max 模拟器 iOS 26.3.1 独立调用正式 TableBranding，检查五款墨色切换时六个袋口索引与显隐状态。采用标准光照，近景核对[正面](../../output/table-url-20261217/front.png)、[另一侧](../../output/table-url-20261217/reverse.png)。[日志](../../output/table-url-20261217/probe4.log)。
+- TP35 继承。Blender 4.5.6 读取前后网格与图集，同机位[原版](../../output/table-url-20261217/before-detail.png)、[新版](../../output/table-url-20261217/after-detail.png)、[完整长边](../../output/table-url-20261217/after-long.png)。用户已认可效果。未做训练页面交互和真机验证。
+
 ## 准度成功后标准答案复盘（2026-12-05）
 
 DR-494：2D/3D成功后恢复原球形，按标准几何显示假想球/瞄准线/进球线，设置只作用于成功复盘；重打恢复玩家最近一杆输入。最终同源iPad/iOS17两轮各12/12通过，手机两项UI通过，旧同步夹具失败在r4闭合；手机/iPad横竖屏/小屏核心原图已核，首次建场与QoS告警单列，真机未验。[合同与测试](ACCURACY-ANSWER-REVIEW-20261205.md) · [视觉审查](../ui-reviews/UR-20261205-accuracy-answer-review.md)。

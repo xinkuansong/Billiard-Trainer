@@ -1,5 +1,5 @@
 {
-  "revision": "Approved V2: pocket logo above CuePhys; H rail wordmarks and URLs unchanged (2026-12-06); left short-cushion cloth wordmark (2026-12-06); smaller gold cloth print",
+  "revision": "H rails with www.youbilliards.com (2026-12-18); V2 pocket logos and gold short-cushion wordmark unchanged",
   "placements": [
     {
       "label": "short-1",
@@ -91,7 +91,7 @@
         0,
         1
       ],
-      "width": 0.31841,
+      "width": 0.34335211267605636,
       "height": 0.034,
       "color": "40392E",
       "normal_threshold": 0.95,
@@ -115,7 +115,7 @@
         0,
         1
       ],
-      "width": 0.31841,
+      "width": 0.34335211267605636,
       "height": 0.034,
       "color": "40392E",
       "normal_threshold": 0.95,
@@ -492,14 +492,14 @@
     },
     {
       "label": "long1-1",
-      "passed": 1225,
-      "total": 1225,
+      "passed": 1484,
+      "total": 1484,
       "minimum_normal_dot": 1
     },
     {
       "label": "long-11",
-      "passed": 1225,
-      "total": 1225,
+      "passed": 1484,
+      "total": 1484,
       "minimum_normal_dot": 1
     },
     {
