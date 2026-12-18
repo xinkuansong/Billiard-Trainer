@@ -481,11 +481,22 @@ final class BreakFlowRunner: ObservableObject {
         }
     }
 
+    // A removed action can still be finishing a render-thread write.
+    // Drain that callback before handing the same nodes to a new rack.
+    private var breakPlayback: TrajectoryPlayback?
+
+    private func retireBreakPlayback() {
+        breakPlayback?.cancelFrameWrites()
+        breakPlayback = nil
+    }
+
     private func runBreakMotion(_ result: BreakResult) {
         statusText = "开球中…"
         let playback = TrajectoryPlayback(recorder: result.recorder,
                                           surfaceY: surfaceY + AngleSceneCalculator.ballRadius,
-                                          railInventory: scene.railInventory)
+                                          railInventory: scene.railInventory,
+                                          cancellableFrameWrites: TableRenderBaseline.enabled)
+        if TableRenderBaseline.enabled { breakPlayback = playback }
         let spinTail = playback.finalBreakSpinTail()
         let generation = breakGeneration
         var finishesWithSpin = false
@@ -535,6 +546,7 @@ final class BreakFlowRunner: ObservableObject {
             }
             return
         }
+        retireBreakPlayback()
         scene.railInventory.finishPlayback()
         for key in allKeys { if let node = scene.allBallNodes[key] { TableBallPulse.restore(node); node.removeAllActions() } }
         for key in result.pocketed { scene.hideBall(key: key) }
@@ -648,6 +660,7 @@ final class BreakFlowRunner: ObservableObject {
     }
 
     private func cancelPlayback(stopAudio: Bool = true) {
+        retireBreakPlayback()
         waitingForCueToHide = false
         if let rig = scene.cameraRig, rig.isHoldingP01CueDrag {
             rig.suspendP01Motion()

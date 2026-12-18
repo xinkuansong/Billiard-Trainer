@@ -370,6 +370,7 @@ struct AngleSceneView: UIViewRepresentable {
         coordinator.endBallDrag()
         coordinator.endAimDrag()
         coordinator.cancelClothDrag()
+        coordinator.scene.playbackCadence.detach(ObjectIdentifier(uiView))
         coordinator.stopRenderLoop()
         // 2D/3D layouts replace this child view while FreePlayView stays visible.
         // The page owns visibility; teardown only detaches this renderer's target.
@@ -1338,6 +1339,10 @@ struct AngleSceneView: UIViewRepresentable {
             // Avoid bouncing straight back to 120 as thermal state crosses a boundary.
             let fps = min(requested, now - lastSevereThermalTime < 30 ? 60 : maximum)
             if scnView.preferredFramesPerSecond != fps { scnView.preferredFramesPerSecond = fps }
+            if TableRenderBaseline.enabled {
+                scene.playbackCadence.configure(ObjectIdentifier(scnView),
+                    requested: scene.currentCameraMode == .perspective3D ? scnView.preferredFramesPerSecond : 0)
+            }
             if displayLink.preferredFrameRateRange.preferred != Float(fps) {
                 displayLink.preferredFrameRateRange = CAFrameRateRange(minimum: Float(fps), maximum: Float(fps), preferred: Float(fps))
             }
@@ -1505,6 +1510,7 @@ struct AngleSceneView: UIViewRepresentable {
         @objc private func renderingSceneWillDeactivate(_ notification: Notification) {
             guard let windowScene = scnView?.window?.windowScene,
                   notification.object as? UIWindowScene === windowScene else { return }
+            if let scnView { scene.playbackCadence.detach(ObjectIdentifier(scnView)) }
             discardP01Pan()
         }
 
@@ -2814,6 +2820,9 @@ private struct FPSReadout: View {
 /// target are protected together. UI updates remain on the coordinator's main loop.
 class FrameDelegate: NSObject, SCNSceneRendererDelegate {
     func renderer(_ renderer: SCNSceneRenderer, willRenderScene scene: SCNScene, atTime time: TimeInterval) {
+        if TableRenderBaseline.enabled {
+            (scene as? AngleTrainingScene)?.playbackCadence.tick(ObjectIdentifier(renderer), at: CACurrentMediaTime())
+        }
         (scene as? AngleTrainingScene)?.frameReceipt.willRender()
         #if DEBUG
         (scene as? AngleTrainingScene)?.interactionTimingProbe?.willRender()

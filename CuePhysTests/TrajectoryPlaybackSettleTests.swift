@@ -20,6 +20,42 @@ import SceneKit
 
 final class TrajectoryPlaybackSettleTests: XCTestCase {
 
+    func testPlaybackCadenceRejectsForeignHostsAndResetsOnDowngrade() {
+        let cadence = PlaybackCadence()
+        let main = NSObject(), other = NSObject()
+        let a = ObjectIdentifier(main), b = ObjectIdentifier(other)
+        cadence.configure(a, requested: 120)
+        for i in 0...9 {
+            cadence.tick(a, at: Double(i))
+            cadence.tick(b, at: Double(i) + 0.25)
+        }
+        cadence.detach(b)
+        XCTAssertEqual(Array(cadence.history()), (1...9).map(Double.init))
+        cadence.configure(a, requested: 60)
+        cadence.tick(a, at: 20)
+        XCTAssertTrue(cadence.history().isEmpty)
+        cadence.configure(b, requested: 120)
+        cadence.tick(b, at: 30)
+        cadence.detach(b)
+        XCTAssertTrue(cadence.history().isEmpty)
+    }
+
+    func testPlaybackClockLimitsLagAndPreservesEventAndTerminalSamples() {
+        let history = (0...8).map { Double($0) / 60 }[...]
+        var clock = PlaybackSampleClock(boundaries: [0.03, 0.07])
+        XCTAssertEqual(clock.sample(raw: 0.025, duration: 0.1, history: history), 1.0 / 60, accuracy: 1e-9)
+        XCTAssertEqual(clock.sample(raw: 0.032, duration: 0.1, history: history), 0.032)
+        XCTAssertEqual(clock.sample(raw: 0.066, duration: 0.1, history: history), 0.066 - 1.0 / 60, accuracy: 1e-9)
+        XCTAssertEqual(clock.sample(raw: 0.071, duration: 0.1, history: history), 0.07)
+        XCTAssertEqual(clock.sample(raw: 0.1, duration: 0.1, history: history), 0.1)
+        for fps in [120.0, 80, 48, 30, 10] {
+            var original = PlaybackSampleClock(boundaries: [])
+            let other = (0...8).map { Double($0) / fps }[...]
+            XCTAssertEqual(original.sample(raw: 0.025, duration: 0.1, history: other), 0.025)
+        }
+        XCTAssertEqual(clock.sample(raw: 0.02, duration: 0.1, history: []), 0.02)
+    }
+
     private let dt: Float = 1.0 / 60.0
 
     /// 构造一颗沿 +x 匀减速滚动、最终自然静止的球：

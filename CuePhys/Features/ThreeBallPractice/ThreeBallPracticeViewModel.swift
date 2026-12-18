@@ -590,8 +590,8 @@ final class ThreeBallPracticeViewModel: ObservableObject, TeachingTableHost {
         guard let cue = scene.cueBallNode else { phase = .result; return }
         let prediction = shot.prediction()
         guard let recorder = prediction.recorder else { phase = .result; return }
-        let playback = TrajectoryPlayback(recorder: recorder, surfaceY: scene.surfaceY + BallPhysics.radius,
-                                          railInventory: scene.railInventory)
+        let playback = scene.shotPlayback(recorder: recorder, surfaceY: scene.surfaceY + BallPhysics.radius,
+                                          prediction: prediction)
         if !isReplaying {
             var terminal = shotPoses ?? [:]
             for (key, name) in playbackNodes.compactMap({ node, name in node.map { ($0.name ?? "", name) } }) {

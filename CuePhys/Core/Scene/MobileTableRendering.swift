@@ -155,6 +155,29 @@ final class MobileContactOcclusion: NSObject, SCNSceneRendererDelegate {
     static let encodedOpacityScale: Float = 0.85
     private var balls: [SCNNode]
     var capacity: Int { balls.count }
+    // Publish a completed set of slots and bytes together. A preview must never
+    // wait for ballLock while the render thread is inside SceneKit.
+    private let publicationLock = NSLock()
+    private var published: ([SCNNode], Data)?
+
+    private func publish(_ bytes: Data?) {
+        guard TableRenderBaseline.enabled else { return }
+        let next = bytes.map { (balls, $0) }
+        publicationLock.lock()
+        let old = published
+        published = next
+        publicationLock.unlock()
+        withExtendedLifetime(old) {}
+    }
+
+    func boundSlots(for material: SCNMaterial) -> [SCNNode]? {
+        guard batchesUniforms, !materials.isEmpty, materials.allSatisfy({ $0 === material }),
+              let data = material.value(forKey: "contactUniforms") as? Data, data.count == 256,
+              let (nodes, bytes) = publicationLock.withLock({ published }),
+              nodes.count == 16, data == bytes else { return nil }
+        return nodes
+    }
+
     private let ballLock = NSLock()
     private let materials: [SCNMaterial]
     private let surfaceY: Float
@@ -268,6 +291,7 @@ final class MobileContactOcclusion: NSObject, SCNSceneRendererDelegate {
         ballLock.lock(); defer { ballLock.unlock() }
         guard nodes.count <= balls.count else { return false }
         let emptySlots = (nodes.count..<balls.count).map { _ in SCNNode() }
+        publish(nil)
         balls = nodes + emptySlots
         previous = Array(repeating: SIMD4<Float>(repeating: .nan), count: balls.count)
         return true
@@ -302,6 +326,12 @@ final class MobileContactOcclusion: NSObject, SCNSceneRendererDelegate {
             while values.count % 4 != 0 { values.append(.zero) }
             let data = values.withUnsafeBytes { Data($0) }
             for material in materials { material.setValue(data as NSData, forKey: "contactUniforms") }
+            if TableRenderBaseline.enabled {
+                let valid = previous.count == 16 && previous.allSatisfy {
+                    $0.x.isFinite && $0.y.isFinite && $0.z.isFinite && $0.w.isFinite
+                }
+                publish(valid ? data : nil)
+            }
             return
         }
         for group in 0..<((balls.count + 3) / 4) where changedGroups.contains(group) {

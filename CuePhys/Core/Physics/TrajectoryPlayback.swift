@@ -364,9 +364,12 @@ final class TrajectoryPlayback {
     /// Rail occupancy the tails were laid out against (per pocket id).
     let railShot: PocketRailInventory.Shot?
     private let frameWrites: FrameWrites?
+    private let cadence: PlaybackCadence?
+    private let boundaries: [Double]
 
     init(recorder: TrajectoryRecorder, surfaceY: Float, railInventory: PocketRailInventory? = nil,
-         cancellableFrameWrites: Bool = false, preparePocketTails: Bool = true) {
+         cancellableFrameWrites: Bool = false, preparePocketTails: Bool = true,
+         cadence: PlaybackCadence? = nil, events: [ShotEvent] = []) {
         self.recorder = recorder
         self.surfaceY = surfaceY
         self.railInventory = railInventory
@@ -386,6 +389,11 @@ final class TrajectoryPlayback {
             sorted[name] = frames.sorted { $0.time < $1.time }
         }
         self.sortedFrames = sorted
+        self.cadence = cadence
+        // beginShot above can lay out new net/rail tails for this inventory.
+        let tails = recorder.collectionTailsByBallName.values
+        boundaries = cadence == nil ? [] : (events.map { Double($0.time) }
+            + tails.flatMap { [$0.start.time, $0.end.time] }).sorted()
     }
     
     /// 查询指定球在时刻 t 的精确状态
@@ -603,6 +611,7 @@ final class TrajectoryPlayback {
         let spd = max(0.05, speed)
         let realDuration = TimeInterval((breakSpinTail?.displayEnd ?? cap) / spd)
         let willPocket = willBePocketed(ballName)
+        let clock = speed == 1 && cap == duration && breakSpinTail == nil ? cadence : nil
 
         // 逐帧回放需要跨帧的可变状态（上一帧模拟时刻与角速度 / 是否已触发淡出）。
         let cursor = PlaybackCursor()
@@ -611,11 +620,11 @@ final class TrajectoryPlayback {
         if let tail=recorder.collectionTailsByBallName[ballName] {
             let fadeEnd=(Self.fadeStart(of:tail) ?? tail.end.time)+Self.pocketFadeDuration
             let end=Double(cap)>=tail.start.time ? max(Double(cap),tail.end.time,fadeEnd):Double(cap)
-            if let railAction=railResidencyAction(for:node,ballName:ballName,tail:tail,speed:spd,end:end,cursor:cursor,
+            if let railAction=railResidencyAction(for:node,ballName:ballName,tail:tail,speed:spd,end:end,cursor:cursor,clock:clock,
                                                  onSimulationTimeApplied:onSimulationTimeApplied) {
                 return railAction
             }
-            let spatialAction=frameAction(duration:end/Double(spd)) { node,elapsed in
+            let spatialAction=frameAction(clock: clock, duration:end/Double(spd)) { node,elapsed in
                 let t=min(Float(end),Float(elapsed)*spd)
                 guard let state=self.stateAt(ballName:ballName,time:t) else { return }
                 node.position=state.position
@@ -633,7 +642,7 @@ final class TrajectoryPlayback {
 
         // 强引用 self：动画存续期间（绑定在节点上）保证 playback 不被释放；
         // playback 不持有节点，节点 `removeAllActions` 后即解除引用，无循环。
-        let evaluate = frameAction(duration: realDuration) { node, elapsed in
+        let evaluate = frameAction(clock: clock, duration: realDuration) { node, elapsed in
             // 进袋后位置/透明度由「沉入 → 停顿 → 淡出」子动作接管，逐帧求值不再覆盖。
             let played = Float(elapsed) * spd
             let tSim = min(breakSpinTail?.simulationTime(at: played) ?? played, cap)
@@ -689,7 +698,7 @@ final class TrajectoryPlayback {
     /// A completed page boundary commits the rail state before removing ball actions. Returns `nil` when no inventory
     /// is attached or the tail is not a scripted planar descent (legacy fade path applies).
     private func railResidencyAction(for node:SCNNode,ballName:String,tail:PocketCollectionTail,
-                                     speed spd:Float,end:Double,cursor:PlaybackCursor,
+                                     speed spd:Float,end:Double,cursor:PlaybackCursor,clock:PlaybackCadence?,
                                      onSimulationTimeApplied:((Float)->Void)?)->SCNAction? {
         guard let inventory = railInventory, let shot = railShot,
               tail.samples != nil, end >= tail.start.time,
@@ -697,7 +706,7 @@ final class TrajectoryPlayback {
         inventory.bind(node, alias: ballName, to: shot)
         // The clone is sampled by the board's action, so removing the board action also
         // stops its flight. No independent clone action can outlive a cancelled shot.
-        let motion = frameAction(duration: end / Double(spd)) { node, elapsed in
+        let motion = frameAction(clock: clock, duration: end / Double(spd)) { node, elapsed in
             inventory.withActiveShot(shot) {
                 let t = min(end, Double(elapsed) * Double(spd))
                 let tableTime = Float(min(t, tail.start.time))
@@ -724,10 +733,21 @@ final class TrajectoryPlayback {
         frameWrites?.cancel()
     }
 
-    private func frameAction(duration: TimeInterval, update: @escaping (SCNNode, CGFloat) -> Void) -> SCNAction {
-        guard let frameWrites else { return SCNAction.customAction(duration: duration, action: update) }
+    private func frameAction(clock: PlaybackCadence?, duration: TimeInterval,
+                             update: @escaping (SCNNode, CGFloat) -> Void) -> SCNAction {
+        let apply: (SCNNode, CGFloat) -> Void
+        if let clock {
+            var sampler = PlaybackSampleClock(boundaries: boundaries)
+            apply = { node, elapsed in
+                let time = sampler.sample(raw: Double(elapsed), duration: duration, history: clock.history())
+                update(node, CGFloat(time))
+            }
+        } else {
+            apply = update
+        }
+        guard let frameWrites else { return SCNAction.customAction(duration: duration, action: apply) }
         return SCNAction.customAction(duration: duration) { node, elapsed in
-            frameWrites.perform { update(node, elapsed) }
+            frameWrites.perform { apply(node, elapsed) }
         }
     }
 
@@ -805,5 +825,63 @@ final class TrajectoryPlayback {
         }
         
         return result
+    }
+}
+
+// Owned by one live scene. No samples from a mirror, another page or a previous interval.
+final class PlaybackCadence: @unchecked Sendable {
+    private let lock = NSLock()
+    private var owner: ObjectIdentifier?
+    private var stamps: [Double] = []
+    func configure(_ renderer: ObjectIdentifier, requested: Int) {
+        let active = requested == 120 ? renderer : nil
+        lock.withLock {
+            if active != owner {
+                owner = active
+                stamps.removeAll(keepingCapacity: true)
+            }
+        }
+    }
+    func detach(_ renderer: ObjectIdentifier) {
+        lock.withLock {
+            if owner == renderer {
+                owner = nil
+                stamps.removeAll(keepingCapacity: true)
+            }
+        }
+    }
+    func tick(_ renderer: ObjectIdentifier, at t: Double) {
+        lock.withLock {
+            guard owner == renderer else { return }
+            if stamps.count == 9 { stamps.removeFirst() }
+            stamps.append(t)
+        }
+    }
+    func history() -> ArraySlice<Double> { lock.withLock { stamps[...] } }
+}
+
+/// Limit phase lag to one 60 Hz interval, never cross an event or the action end.
+struct PlaybackSampleClock {
+    var previous = 0.0, phase = 0.0, output = 0.0
+    let boundaries: [Double]
+    mutating func sample(raw: Double, duration: Double, history: ArraySlice<Double>) -> Double {
+        if raw == previous { return output }
+        defer { previous = raw }
+        guard raw > previous, raw < duration, history.count == 9,
+              zip(history,history.dropFirst()).allSatisfy({$1 > $0 && $1-$0 <= 1/20.0}) else {
+            phase = raw; output = raw
+            return raw
+        }
+        let interval = (history.last!-history.first!)/8
+        let target = 1/60.0
+        // Midpoints between possible 80, 60, and 48 Hz periods.
+        if interval > (1/80.0+target)/2 && interval <= (target+1/48.0)/2 {
+            phase = min(raw,max(raw-target,phase+target))
+        } else { phase = raw }
+        output = max(output,phase)
+        if let bound = boundaries.last(where: { $0 <= raw || Float($0) <= Float(raw) }) {
+            output = max(output,min(raw,bound))
+        }
+        return output
     }
 }

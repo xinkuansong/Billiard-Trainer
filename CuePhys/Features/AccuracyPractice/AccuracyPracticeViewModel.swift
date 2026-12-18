@@ -599,7 +599,7 @@ final class AccuracyPracticeViewModel: ObservableObject, TeachingTableHost {
         if let shot { replayCamera.showShot(shot.camera, in: scene, aim: attempt.direction.vector) }
         else if let camera = recordedShot?.camera { scene.restorePerspectiveView(camera) }
         guard let cue = scene.cueBallNode else { phase = .result; return }
-        let playback = TrajectoryPlayback(recorder: recorder, surfaceY: y, railInventory: scene.railInventory)
+        let playback = scene.shotPlayback(recorder: recorder, surfaceY: y, prediction: prediction)
         let strike = CueStroke.strikePosition(cue: cue.position, aim: attempt.direction.vector,
             spinX: Double(attempt.fixedTip.x), spinY: Double(attempt.fixedTip.y))
         scene.updateCueStick(cueBallPosition: strike, aimDirection: attempt.direction.vector)

@@ -6,6 +6,112 @@ import Metal
 /// Rendered equivalence checks; simulator timings are not phone performance evidence.
 @MainActor
 final class Daily3DClothPerformanceTests: XCTestCase {
+    func testLiveReferenceClothAcrossClearanceAndFreePlay() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        for page in [TablePreferencePage.dailyClearance, .freePlay] {
+            let scene = AngleTrainingScene()
+            scene.tablePreferencePage = page
+            if page == .dailyClearance { scene.configureDailyClearanceRendering() }
+            else { scene.configureReferenceTableRendering() }
+            scene.setupScene()
+            if !TableRenderBaseline.enabled {
+                XCTAssertNil(scene.liveCloth)
+                continue
+            }
+            let lighting = try XCTUnwrap(scene.liveCloth, "\(page) \(scene.safeClothSupportState)")
+            let digest = device.supports32BitFloatFiltering
+                ? LiveClothProgram.fieldDigest : LiveClothProgram.analyticDigest
+            XCTAssertEqual(LiveClothProgram.hash(lighting.program), digest)
+            XCTAssertNil(LiveClothProgram.make(from: lighting.original + " ", filtering: device.supports32BitFloatFiltering))
+            XCTAssertEqual(lighting.contact.boundSlots(for: lighting.material)?.count, 16)
+            let copy = scene.makeTemporaryTopDownRenderShell()
+            var copies: [SCNNode: SCNNode] = [:]
+            scene.synchronizeTemporaryTopDownScene(copy, copies: &copies)
+            var mirrors: [SCNMaterial] = []
+            copy.rootNode.enumerateChildNodes { node, _ in
+                mirrors += (node.geometry?.materials ?? []).filter { $0.name == "TaiNi" }
+            }
+            XCTAssertFalse(mirrors.isEmpty)
+            XCTAssertTrue(mirrors.allSatisfy { $0 !== lighting.material && $0.shaderModifiers?[.surface] == lighting.original })
+            _ = scene.applyClothColor(.burgundy)
+            scene.configureBallInstances(["_3", "_1"])
+            lighting.contact.updateClonedPositions()
+            scene.synchronizeTemporaryTopDownScene(copy, copies: &copies)
+            let slots = try XCTUnwrap(lighting.contact.boundSlots(for: lighting.material))
+            XCTAssertTrue(slots[1] === scene.allBallNodes["_3"])
+            XCTAssertTrue(slots[2] === scene.allBallNodes["_1"])
+            XCTAssertTrue(scene.liveCloth === lighting)
+            XCTAssertEqual(lighting.material.shaderModifiers?[.surface], lighting.program)
+            if page == .dailyClearance {
+                lighting.restore(on: lighting.material)
+                XCTAssertEqual(lighting.material.shaderModifiers?[.surface], lighting.original)
+                XCTAssertEqual(lighting.contact.boundSlots(for: lighting.material)?.count, 16)
+            } else {
+                scene.configureBallInstances((0..<16).map { _ in PositionPlayBall.instanceKey(number: 1) })
+                XCTAssertNil(scene.liveCloth)
+                XCTAssertEqual(scene.contactOcclusion?.capacity, 32)
+                XCTAssertNotEqual(lighting.material.shaderModifiers?[.surface], lighting.program)
+            }
+        }
+    }
+
+    /// Compare the installed program and the original on the same moving-ball
+    /// fixture. A deliberately altered surface must also be visible in the pixels.
+    func testReferenceTablePlaybackClothFrames() throws {
+        try XCTSkipUnless(TableRenderBaseline.enabled, "Requires the baseline comparison build")
+        let scene = AngleTrainingScene()
+        scene.tablePreferencePage = .bankShot
+        scene.configureReferenceTableRendering()
+        scene.setupScene()
+        let light = try XCTUnwrap(scene.liveCloth)
+        let renderer = SCNRenderer(device: try XCTUnwrap(MTLCreateSystemDefaultDevice()), options: nil)
+        let size = CGSize(width: 640, height: 400)
+        renderer.scene = scene
+        renderer.autoenablesDefaultLighting = false
+        renderer.pointOfView = scene.cameraNode
+        renderer.delegate = scene.contactOcclusion
+        let rig = try XCTUnwrap(scene.cameraRig)
+        rig.viewportSize = size
+        scene.setCameraMode(.perspective3D, animated: false)
+        scene.hideAllBalls()
+        let y = scene.surfaceY + AngleSceneCalculator.ballRadius
+        scene.showBall(key: "_1", scenePosition: SCNVector3(0, y, 0))
+        func capture(_ surface: String) throws -> [UInt8] {
+            var mods = try XCTUnwrap(light.material.shaderModifiers)
+            mods[.surface] = surface
+            light.material.shaderModifiers = mods
+            SCNTransaction.flush()
+            _ = renderer.snapshot(atTime: 1, with: size, antialiasingMode: .none)
+            return try pixels(renderer.snapshot(atTime: 1, with: size, antialiasingMode: .none))
+        }
+        defer { light.material.shaderModifiers?[.surface] = light.program }
+        for i in 0..<3 {
+            let cue = SCNVector3(0, y, 0.4 - Float(i) * 0.11)
+            scene.showBall(key: PositionPlayBall.cueKey, scenePosition: cue)
+            if i == 0 {
+                XCTAssertTrue(rig.observeWholeTable(yaw: .pi / 2))
+            } else if i == 1 {
+                rig.enterAiming(cueBallPosition: cue, targetDirection: SCNVector3(0, 0, -1), entryZoom: 0.25)
+            }
+            for _ in 0..<180 { rig.update(deltaTime: 1/60) }
+            let original = try capture(light.original)
+            let candidate = try capture(light.program)
+            let control = try capture(light.original + "\n_surface.emission.rgb=float3(1.0,0.0,0.0);\n")
+            XCTAssertNotEqual(original, control, "The camera must see the cloth")
+            XCTAssertEqual(original.count, candidate.count)
+            var peak = 0, changed = 0, total = 0, controlTotal = 0
+            for j in original.indices where j % 4 != 3 {
+                let delta = abs(Int(original[j]) - Int(candidate[j]))
+                peak = max(peak, delta)
+                total += delta
+                if delta > 0 { changed += 1 }
+                controlTotal += abs(Int(original[j]) - Int(control[j]))
+            }
+            XCTAssertLessThan(total, controlTotal)
+            print("ClothFrame index=\(i) max=\(peak) changedRGB=\(changed) sum=\(total) control=\(controlTotal) pixels=\(original.count/4)")
+        }
+    }
+
     /// Exercises the real SCNNode subclass that crashed generic clone() on a hold.
     func testTemporaryTopDownSnapshotCopiesRealPocketMarkersWithoutSourceWrites() throws {
         let scene = AngleTrainingScene()
@@ -59,6 +165,12 @@ final class Daily3DClothPerformanceTests: XCTestCase {
 
         let snapshot = scene.makeTemporaryTopDownRenderScene()
         XCTAssertTrue(snapshot !== scene)
+        // TP08: only the exterior branding subtree is omitted. The separate
+        // cloth print remains visible and must participate in the full comparison.
+        let brandName = TableBranding.nodePrefix + "root"
+        let exterior = try XCTUnwrap(table.childNode(withName: brandName, recursively: true))
+        XCTAssertNil(snapshot.rootNode.childNode(withName: brandName, recursively: true))
+        XCTAssertNotNil(snapshot.rootNode.childNode(withName: TableBranding.clothNodeName, recursively: true))
         XCTAssertNil(snapshot.rootNode.childNode(withName: "reference_room", recursively: true))
         XCTAssertNil(snapshot.rootNode.childNode(withName: "trainingCamera", recursively: true))
         let cueStickCopy = try XCTUnwrap(snapshot.rootNode.childNode(withName: "cueStick", recursively: true))
@@ -111,8 +223,12 @@ final class Daily3DClothPerformanceTests: XCTestCase {
             XCTAssertFalse(copy.hasActions)
             XCTAssertTrue(copy.animationKeys.isEmpty)
             XCTAssertNil(copy.physicsBody)
-            XCTAssertEqual(copy.childNodes.count, source.childNodes.count)
-            for (child, childCopy) in zip(source.childNodes, copy.childNodes) { checkTree(child, childCopy) }
+            let expected = source.childNodes.filter { $0 !== exterior }
+            XCTAssertEqual(copy.childNodes.count, expected.count)
+            for (child, childCopy) in zip(expected, copy.childNodes) {
+                XCTAssertEqual(childCopy.name, child.name)
+                checkTree(child, childCopy)
+            }
         }
         checkTree(table, try XCTUnwrap(snapshot.rootNode.childNode(withName: try XCTUnwrap(table.name), recursively: false)))
         checkTree(cue, try XCTUnwrap(snapshot.rootNode.childNode(withName: try XCTUnwrap(cue.name), recursively: false)))

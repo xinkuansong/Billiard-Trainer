@@ -466,6 +466,9 @@ final class RoomReflectionProbe {
                     if material.name == "TaiNi" {
                         // Match the approved rail preview, whose reflection probe
                         // was baked before the local rail/bed finish was applied.
+                        if let lighting = scene.liveCloth, lighting.material === material {
+                            lighting.restore(on: result)
+                        }
                         MobileRailAppearance.remove(from: result)
                         // The approved brightness is a display mapping, not extra
                         // emitted light. Preserve the original reflection bake.

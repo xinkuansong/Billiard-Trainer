@@ -733,9 +733,9 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
         scene.hideContactDot()
         ShotAudioScheduler.shared.play(prediction: sol.prediction)
 
-        let playback = TrajectoryPlayback(
+        let playback = scene.shotPlayback(
             recorder: recorder, surfaceY: scene.surfaceY + AngleSceneCalculator.ballRadius,
-            railInventory: scene.railInventory, cancellableFrameWrites: true
+            prediction: sol.prediction, cancellableFrameWrites: true
         )
         activeBallPlayback = playback
         // G15：播到引擎自然静止（不做 0.07 感知截断），球停止前无最后一跳/瞬移。
@@ -1301,9 +1301,9 @@ final class BankShotViewModel: ObservableObject, BoardMemoryHosting {
     private func launchFreePlayback(_ pred: ShotPrediction, before: BoardSnapshot) {
         guard acceptFreePrediction(pred,before:before),let recorder=pred.recorder else { return }
         ShotAudioScheduler.shared.play(prediction: pred)
-        let playback = TrajectoryPlayback(
+        let playback = scene.shotPlayback(
             recorder: recorder, surfaceY: scene.surfaceY + AngleSceneCalculator.ballRadius,
-            railInventory: scene.railInventory, cancellableFrameWrites: true
+            prediction: pred, cancellableFrameWrites: true
         )
         activeBallPlayback = playback
         let settle = playback.duration   // G15：播到引擎自然静止（不做感知截断）

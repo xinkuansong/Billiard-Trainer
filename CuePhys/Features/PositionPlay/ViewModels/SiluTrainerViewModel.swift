@@ -1333,7 +1333,7 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
         recorder: TrajectoryRecorder, after: BoardSnapshot
     ) {
         let yLevel = surfaceY + AngleSceneCalculator.ballRadius
-        let playback = TrajectoryPlayback(recorder: recorder, surfaceY: yLevel, railInventory: scene.railInventory)
+        let playback = scene.shotPlayback(recorder: recorder, surfaceY: yLevel, prediction: ctx.prediction)
         let settle = playback.duration   // G15：播到引擎自然静止（不做感知截断）
 
         var cueAction: SCNAction?
@@ -1389,9 +1389,9 @@ final class SiluTrainerViewModel: TeachingTableHost, BoardMemoryHosting {
     private func launchBalls(sol: PositionPlaySolution, recorder: TrajectoryRecorder) {
         setStatus("击球中…", kind: .busy)
         clearTrajectory()
-        let playback = TrajectoryPlayback(recorder: recorder,
+        let playback = scene.shotPlayback(recorder: recorder,
             surfaceY: surfaceY + AngleSceneCalculator.ballRadius,
-            railInventory: scene.railInventory, cancellableFrameWrites: true)
+            prediction: sol.prediction, cancellableFrameWrites: true)
         activeOrdinaryPlayback = playback
         var actions: [(SCNNode, SCNAction)] = []
         for key in onTableKeys {

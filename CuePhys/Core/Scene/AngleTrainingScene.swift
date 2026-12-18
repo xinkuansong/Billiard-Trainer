@@ -23,6 +23,22 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     }
 
     let frameReceipt = TableFrameReceipt()
+    let playbackCadence = PlaybackCadence()
+
+    /// Only a live planar shot can inherit the host's recent display cadence.
+    /// Prediction, event selection, audio and the final board keep engine time.
+    @MainActor
+    func shotPlayback(recorder: TrajectoryRecorder, surfaceY: Float, prediction: ShotPrediction,
+                      cancellableFrameWrites: Bool = false) -> TrajectoryPlayback {
+        let eligible = TableRenderBaseline.enabled && currentCameraMode == .perspective3D
+            && declaredRenderRecipe == .liveReference && prediction.recorder === recorder
+            && recorder.localIntervalsByBallName.isEmpty && recorder.spatialDomainExits.isEmpty
+            && UserPreferences.shared.renderFrameRate.rawValue == 120
+            && closeupViewport?.preferredFramesPerSecond == 120
+        return TrajectoryPlayback(recorder: recorder, surfaceY: surfaceY, railInventory: railInventory,
+            cancellableFrameWrites: cancellableFrameWrites,
+            cadence: eligible ? playbackCadence : nil, events: eligible ? prediction.events : [])
+    }
     #if DEBUG
     // Installed by the spatial host before a renderer is created; nil elsewhere.
     var interactionTimingProbe: TableInteractionTimingProbe?
@@ -101,6 +117,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     }
 
     func configureClothSupportExperiment(request: DailyClothSupportExperiment.Request) {
+        restoreCloth()
         clothSupportRequest = request
         safeClothSupportState = DailyClothSupportExperiment.pending(request: request, profile: renderingProfile)
     }
@@ -244,6 +261,12 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     private(set) var enhancedRendering: Bool = false
     private(set) var mobileRendering: Bool = false
     private(set) var contactOcclusion: MobileContactOcclusion?
+    private(set) var liveCloth: LiveTableLighting?
+
+    private func restoreCloth() {
+        if let liveCloth { liveCloth.restore(on: liveCloth.material) }
+        liveCloth = nil
+    }
     private var isSettingUpScene = false
 
     /// Keep references to nodes we add for the enhanced pipeline so we can detach them
@@ -464,9 +487,13 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
     deinit {
         guard let generation = resourceGeneration else { return }
         let table = reusableTable
+        let lighting = liveCloth
         // SceneKit/offline callers can release on a worker. Only detached assets
         // travel to the main actor; no closure retains the dying scene.
-        DispatchQueue.main.async { TableResourceCache.shared.release(table, generation: generation) }
+        DispatchQueue.main.async {
+            if let lighting { lighting.restore(on: lighting.material) }
+            TableResourceCache.shared.release(table, generation: generation)
+        }
     }
 
     // MARK: - Setup
@@ -525,6 +552,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         #endif
         self.enhancedRendering = enhancedRendering
         self.mobileRendering = mobileRendering && !enhancedRendering && MobileTableRendering.environmentURL != nil
+        restoreCloth()
         contactOcclusion = nil
         safeClothSupportState = DailyClothSupportExperiment.pending(request: clothSupportRequest,
                                                                  profile: renderingProfile)
@@ -592,6 +620,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
 
         applyTableStyle(requestedTableStyle, showsSights: requestedTableSights)
         applyClothColor(requestedClothColor)
+        liveCloth = LiveTableLighting.install(in: self)
         cueStick?.prepareOpacityAnimation()
         if resourceGeneration != nil, mobileRendering, !enhancedRendering, reusableTable == nil, tableNode != nil {
             let key = reusableTableKey
@@ -732,6 +761,7 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         }
         let tracked = ([PositionPlayBall.cueKey] + keys).compactMap { allBallNodes[$0] }
         if let contactOcclusion, !contactOcclusion.trackBallInstances(tracked) {
+            restoreCloth()
             let expanded = MobileContactOcclusion(scene: self, trackedBalls: tracked)
             self.contactOcclusion = expanded
             if MobileReferenceLighting.requested {
@@ -1629,6 +1659,39 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
 
     private static var topDownSourceGeometryKey: UInt8 = 0
     private static var topDownContactKey: UInt8 = 0
+    private static var topDownClothKey: UInt8 = 0
+
+    private func synchronizeCloth(_ result: SCNScene, copies: [SCNNode: SCNNode]) {
+        let old = objc_getAssociatedObject(result, &Self.topDownClothKey) as? TopDownCloth
+        func replace(_ next: TopDownCloth?) {
+            objc_setAssociatedObject(result, &Self.topDownClothKey, next, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+        guard let lighting = liveCloth, lighting.contact === contactOcclusion,
+              let tableNode, let table = copies[tableNode], table !== tableNode,
+              table.parent === result.rootNode,
+              let source = lighting.contact.boundSlots(for: lighting.material) else {
+            if let old { old.releaseLinks(); replace(nil) }
+            restoreCloth()
+            return
+        }
+        // User formations can rebind a subset in a different order. Never use
+        // sorted display names as a substitute for the actual shadow slots.
+        let slots = source.map { copies[$0] }
+        guard zip(source, slots).allSatisfy({ node, copy in
+            if node.parent == nil { return copy == nil }
+            return node.parent === rootNode && copy !== node && copy?.parent === result.rootNode
+        }) else {
+            old?.releaseLinks()
+            replace(nil)
+            restoreCloth()
+            return
+        }
+        if old?.update(lighting, scene: self, slots: slots, table: table) == true { return }
+        old?.releaseLinks()
+        let next = TopDownCloth(lighting: lighting, scene: self, table: table, copies: copies, slots: slots)
+        replace(next)
+        if next == nil { restoreCloth() }
+    }
 
     /// Each renderer owns its mesh caches. Sharing immutable bytes/materials is fine,
     /// but sharing SCNGeometry lets two renderers lazily build the same C3DMesh at once.
@@ -1715,7 +1778,10 @@ final class AngleTrainingScene: SCNScene, ObservableObject {
         for id in Array(copies.keys) where !seen.contains(id) {
             copies.removeValue(forKey: id)?.removeFromParentNode()
         }
-        if isolatesTemporaryTopDownMaterials, let tableNode, let tableCopy = copies[tableNode] {
+        if TableRenderBaseline.enabled {
+            synchronizeCloth(result, copies: copies)
+        }
+        if isolatesTemporaryTopDownMaterials, liveCloth == nil, let tableNode, let tableCopy = copies[tableNode] {
             let contact: MobileContactOcclusion
             if let existing = objc_getAssociatedObject(result, &Self.topDownContactKey) as? MobileContactOcclusion {
                 contact = existing
