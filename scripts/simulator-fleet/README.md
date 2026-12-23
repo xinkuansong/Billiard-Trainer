@@ -9,7 +9,7 @@ make -f scripts/Makefile sim-test SIM_TASK=my-test ONLY_TESTING=CuePhysTests/Som
 python3 scripts/simulator_fleet.py run --role standard-pad --task my-test -- command '{udid}'
 ```
 
-`sim-test` 默认标准手机；忙或正在运行时退出，不另建替代机。可以选择其他确实符合验证范围的角色，或转Mac mini队列。显式 `simulator_lifecycle.py run --udid …` 留给用户指定的人工评审，须先查租约与保留原因。自动入口不选择额外6台，不擦除数据。所有入口保持共享独占租约；归还核心设备不删机，临时测试目录由local-test-lifecycle收尾。
+`sim-test` 默认标准手机；忙或正在运行时退出，不另建替代机。可以选择其他确实符合验证范围的角色，或转Mac mini队列。显式 `simulator_lifecycle.py run --udid …` 留给用户指定的人工评审，须先查租约与保留原因。自动入口不选择 retained 设备，不擦除数据。所有入口保持共享独占租约；归还时关掉本轮启动的核心设备并核实关机，保留 App 和数据。人工查看和异常归还见[生命周期规则](../simulator-lifecycle/README.md#开机与归还)。临时测试目录由 local-test-lifecycle 收尾。
 
 角色：standard-phone、compact-phone-floor、compact-phone、large-phone、notch-phone、standard-pad、compact-pad、large-pad。具体型号、系统、UDID以JSON及实时inventory为准。iOS26.3 Runtime的实际版本为26.3.1，矩阵精确匹配已安装版本。
 

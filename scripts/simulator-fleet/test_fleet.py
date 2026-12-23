@@ -1,5 +1,6 @@
 """Offline fleet routing and destructive-boundary regressions."""
 import copy
+import os
 import importlib.util
 import json
 from pathlib import Path
@@ -33,6 +34,46 @@ class FleetTests(unittest.TestCase):
         self.assertFalse(owned)
         self.manager.release(uid, token, True)
         self.assertFalse(self.calls)
+
+    def test_core_reuse_after_boot_and_locked_fleet_guard(self):
+        uid, token, _ = self.acquire()
+        self.live[uid]['state'] = 'Booted'
+        def shutdown(action, target):
+            self.assertEqual((action, target), ('shutdown', uid))
+            self.live[target]['state'] = 'Shutdown'
+        self.manager.simctl = shutdown
+        self.manager.release(uid, token, True)
+        self.assertEqual(self.live[uid]['state'], 'Shutdown')
+        with patch.object(lifecycle, 'inventory', return_value=self.live), \
+             patch.object(fleet.subprocess, 'call', return_value=0) as call:
+            self.assertEqual(fleet.main(['run','--role',self.device['role'],'--task','test','--','true']), 0)
+            command = call.call_args.args[0]
+            self.assertIn('--require-shutdown', command[:command.index('--')])
+            self.assertIn(uid, command)
+        self.assertEqual(self.acquire()[0], uid)
+
+    def test_matrix_uses_one_lease_for_consecutive_variants_and_releases_on_fail_fast(self):
+        import run_simulator_matrix as matrix
+        d = self.device
+        device = matrix.ResolvedDevice('A3', 'A', '26.3.1', d['runtime'], d['name'],
+                                       d['udid'], d['deviceTypeIdentifier'], d['role'])
+        def run(*args, **kwargs):
+            self.live[device.udid]['state'] = 'Booted'
+            return {'status': 'passed' if args[2] == 'light' else 'failed'}
+        def shutdown(action, target):
+            self.calls.append((action, target))
+            self.live[target]['state'] = 'Shutdown'
+        self.manager.simctl = shutdown
+        with patch.dict(os.environ, QIUJI_TEST_RUN_ID='offline'), \
+             patch.object(sys, 'argv', ['matrix','run','--appearances','light,dark','--fail-fast']), \
+             patch.object(matrix, 'resolve_devices', return_value=[device]), \
+             patch.object(matrix, 'artifact_root', return_value=Path(self.temp.name)), \
+             patch.object(matrix, 'source_fingerprint', return_value='offline'), \
+             patch.object(matrix, 'write_overall_summary'), patch.object(matrix, 'run_unit', side_effect=run), \
+             patch.object(lifecycle, 'Manager', return_value=self.manager):
+            self.assertEqual(matrix.main(), 1)
+        self.assertEqual(self.calls, [('shutdown', device.udid)])
+        self.assertFalse(any(r['leaseTask'] for r in self.manager.report()['devices']))
 
     def test_busy_core_does_not_create_replacement(self):
         self.acquire()
@@ -95,7 +136,12 @@ class FleetTests(unittest.TestCase):
         preview=json.loads((SCRIPTS/'simulator-preview/devices.json').read_text())
         matrix=json.loads((SCRIPTS/'simulator-matrix.json').read_text())
         self.assertEqual(len(core),8)
-        self.assertEqual(len(CONFIG['retained']),6)
+        retained={d['udid'] for d in CONFIG['retained']}
+        self.assertEqual(CONFIG['baseline_count'],18)
+        self.assertEqual(len(retained),10)
+        self.assertEqual(len(CONFIG['retained']),len(retained))
+        self.assertTrue(core.isdisjoint(retained))
+        self.assertEqual(len(core | retained), CONFIG['baseline_count'])
         self.assertEqual(core,{d['udid'] for d in preview['devices']})
         self.assertEqual(core,{d['udid'] for d in matrix['devices']})
         self.assertEqual(len(preview['devices']),8)

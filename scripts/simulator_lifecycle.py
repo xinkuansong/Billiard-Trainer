@@ -149,6 +149,8 @@ class Manager:
                     dataBytes=d.get('dataPathSize', 0), lastBootedAt=d.get('lastBootedAt'),
                     kind=record.get('kind', 'unregistered'), status=record.get('status', 'protected'),
                     reasons=self.blockers(uid, d, record, busy, pins),
+                    leaseTask=record.get('lease', {}).get('task'),
+                    lastRelease=record.get('lastRelease'), lastReleasedAt=record.get('lastReleasedAt'),
                     reason=record.get('reason'), expiresAt=record.get('expiresAt')))
             return {'time': datetime.now(timezone.utc).isoformat(), 'count': len(rows),
                     'reportedDataGiB': round(sum(r['dataBytes'] for r in rows) / 2**30, 2), 'devices': rows}
@@ -161,6 +163,9 @@ class Manager:
             record = state['devices'].setdefault(uid, dict(identity=identity(d), kind='legacy', status='protected'))
             record['pin'] = reason
             record['reason'] = reason
+            # A new handoff during this borrow must also preserve the live scene.
+            if record.get('lease') and not record['lease']['owned']:
+                record['lease']['keepBootedReason'] = reason
             self.event('protect', udid=uid, reason=reason)
 
     def unprotect(self, uid, reason):
@@ -234,9 +239,12 @@ class Manager:
                 results.append(result)
         return results
 
-    def acquire(self, task, uid=None, device_type=None, runtime=None, temporary=False):
+    def acquire(self, task, uid=None, device_type=None, runtime=None, temporary=False,
+                *, keep_booted=None, require_shutdown=False):
         if not task.strip():
             raise ValueError('A task name is required')
+        if keep_booted is not None and (not keep_booted.strip() or not uid or temporary):
+            raise ValueError('A live review requires an existing device and a nonempty reason')
         with self.state() as state:
             live, busy = self.snapshot(), self.activity()
             records = state['devices']
@@ -284,6 +292,9 @@ class Manager:
                     self.event('created', udid=uid, task=task)
                     live[uid] = d
             d = live[uid]
+            # Recheck in the same critical section that grants the lease.
+            if require_shutdown and d['state'] != 'Shutdown':
+                raise RuntimeError('Core device is running; preserve interactive review')
             r = records.setdefault(uid, dict(identity=identity(d), kind='legacy', status='protected',
                 pin='Existing device: explicit retention; never automatically reclaimed'))
             if r.get('lease') or uid in busy or '*' in busy:
@@ -295,35 +306,56 @@ class Manager:
             if not owned and r['kind'] in ('temporary', 'retired'):
                 raise RuntimeError('Disposable device must be run through its managed lifecycle')
             token = str(uuid.uuid4())
-            r['lease'] = dict(token=token, pid=os.getpid(), task=task, startedAt=self.clock(), owned=owned)
-            self.event('acquired', udid=uid, task=task, owned=owned)
+            r['lease'] = dict(token=token, pid=os.getpid(), task=task, startedAt=self.clock(),
+                              owned=owned, initialState=d['state'], keepBootedReason=keep_booted)
+            self.event('acquired', udid=uid, task=task, owned=owned, initialState=d['state'],
+                       keepBootedReason=keep_booted)
             return uid, token, owned
+
+    def _shutdown(self, uid, device, expected, owned):
+        if owned or device['state'] == 'Booted':
+            busy = self.activity()
+            if uid in busy or '*' in busy:
+                raise RuntimeError('Child/external simulator command still active; retaining lease')
+        if device['state'] == 'Booted':
+            self.simctl('shutdown', uid)
+            device = self.snapshot()[uid]
+        if device['state'] != 'Shutdown' or identity(device) != expected:
+            raise RuntimeError('Shutdown unconfirmed; retaining lease')
+        return device
 
     def release(self, uid, token, success, evidence=None):
         with self.state() as state:
             r = state['devices'][uid]
             if r.get('lease', {}).get('token') != token:
                 raise RuntimeError('Lease token mismatch')
-            owned = r['lease']['owned']
+            lease = r['lease']
+            owned = lease['owned']
             live = self.snapshot()
             if uid not in live:
                 raise RuntimeError('Leased simulator disappeared')
             d = live[uid]
+            if identity(d) != r['identity']:
+                raise RuntimeError('Device identity changed; retaining lease')
+            initial = lease.get('initialState')
+            keep = lease.get('keepBootedReason')
+            # Device ownership controls disposal. A task may restore power without
+            # owning the device or gaining any permission to retire its data.
+            restore = not owned and initial == 'Shutdown' and not keep
+            if owned or restore:
+                d = self._shutdown(uid, d, r['identity'], owned)
             if owned:
-                if uid in self.activity() or '*' in self.activity():
-                    raise RuntimeError('Child/external simulator command still active; retaining lease')
-                if d['state'] == 'Booted':
-                    self.simctl('shutdown', uid)
-                    d = self.snapshot()[uid]
-                if d['state'] != 'Shutdown':
-                    raise RuntimeError('Shutdown unconfirmed; retaining lease')
                 r['status'] = 'idle' if success and r['kind'] == 'pool' else ('ready' if success else 'failed')
                 r['expiresAt'] = self.clock() + (0 if success else 7 * DAY)
                 r['lastBootedAt'] = d.get('lastBootedAt')
                 r['evidence'] = evidence_path(evidence)
             del r['lease']
             r['lastReleasedAt'] = self.clock()
-            self.event('released', udid=uid, success=success)
+            summary = dict(task=lease['task'], success=success, initialState=initial,
+                           finalState=d['state'], keepBootedReason=keep if d['state'] == 'Booted' else None)
+            r['lastRelease'] = summary
+            self.event('released', udid=uid, **summary)
+            return summary
 
     def recover(self, uid, reason):
         if not reason.strip():
@@ -351,10 +383,11 @@ class Manager:
 
 
 @contextmanager
-def device_lease(uid, task):
-    """Borrow an explicitly selected device; preserve its data and power state."""
+def device_lease(uid, task, *, keep_booted=None, require_shutdown=False):
+    """Restore a task-booted device unless handed off for interactive review."""
     manager = Manager()
-    uid, token, _ = manager.acquire(task, uid=uid)
+    uid, token, _ = manager.acquire(task, uid=uid, keep_booted=keep_booted,
+                                    require_shutdown=require_shutdown)
     success = False
     try:
         yield uid
@@ -408,7 +441,9 @@ def run_managed(args, manager):
     if args.temporary and not args.evidence:
         raise ValueError('--temporary requires --evidence pointing to the exported result file')
     manager.cleanup(apply=True)
-    uid, token, owned = manager.acquire(args.task, args.udid, args.type, args.runtime, args.temporary)
+    uid, token, owned = manager.acquire(args.task, args.udid, args.type, args.runtime, args.temporary,
+                                         keep_booted=getattr(args, 'keep_booted', None),
+                                         require_shutdown=getattr(args, 'require_shutdown', False))
     receipt = manager.root / 'runs' / (token + '.json')
     started_ns = time.time_ns()
     result = dict(udid=uid, task=args.task, startedAt=started_ns / 1e9, status='interrupted')
@@ -449,7 +484,13 @@ def run_managed(args, manager):
             result.update(status='retained-evidence-error', error=str(error))
             atomic_json(receipt, result)
             raise
-        manager.release(uid, token, code == 0, exported)
+        try:
+            result['release'] = manager.release(uid, token, code == 0, exported)
+        except (RuntimeError, ValueError, OSError, KeyError, subprocess.CalledProcessError) as error:
+            result.update(status='release-error', error=str(error))
+            atomic_json(receipt, result)
+            raise
+        atomic_json(receipt, result)
         manager.cleanup(apply=True)
     return code
 
@@ -467,6 +508,8 @@ def main(argv=None):
     run = sub.add_parser('run')
     run.add_argument('--task', required=True); run.add_argument('--udid')
     run.add_argument('--destination'); run.add_argument('--evidence')
+    run.add_argument('--keep-booted', metavar='REASON', help='Hand off an existing device for live review')
+    run.add_argument('--require-shutdown', action='store_true', help='Reject active devices at lease acquisition')
     run.add_argument('--type'); run.add_argument('--runtime'); run.add_argument('--temporary', action='store_true')
     run.add_argument('command', nargs=argparse.REMAINDER)
     args = p.parse_args(argv)

@@ -5,6 +5,7 @@ import fcntl
 import json
 import os
 import pathlib
+import secrets
 import shutil
 import subprocess
 import sys
@@ -18,6 +19,7 @@ ARCHIVES = ROOT/'archives'
 TARGET = 'cuephysbackup@106.54.3.210'
 MIN_FREE_BYTES = 20 * 1024**3
 MIN_RESERVE_BYTES = 2 * 1024**3
+SMALL_ARCHIVE_BYTES = 8 * 1024**2
 REMOTE_RETRY_DELAYS = (2, 5)
 ATTEMPTS = ROOT/'attempts.json'
 
@@ -31,13 +33,34 @@ def error_detail(error):
 
 
 def remote(*args, output=subprocess.PIPE):
-    result = subprocess.run([
+    command = [
         '/usr/bin/ssh','-F','/dev/null','-T','-o','BatchMode=yes','-o','IdentitiesOnly=yes',
+        '-S',str(ROOT/'backup.sock'),'-o','ControlMaster=auto','-o','ControlPersist=180',
         '-o','StrictHostKeyChecking=yes','-o','UserKnownHostsFile='+str(ROOT/'known_hosts'),
         '-o','ConnectTimeout=8','-o','ServerAliveInterval=10','-o','ServerAliveCountMax=2',
         '-i',ROOT/'transport-key',TARGET,*args
-    ], stdout=output, stderr=subprocess.PIPE, timeout=300, check=True)
-    return result.stdout
+    ]
+
+    def run(cmd):
+        # launchd reaps the worker's process group at exit. The SSH master
+        # and its optional nc transport must share a separate session.
+        return subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=output,
+                              stderr=subprocess.PIPE, timeout=300, check=True,
+                              start_new_session=True, env=dict(os.environ, LC_ALL='C')).stdout
+
+    try:
+        return run(command)
+    except subprocess.CalledProcessError as error:
+        # Only retry a local TCP allocation failure before the SSH handshake.
+        host = TARGET.split('@')[-1]
+        message = f"ssh: connect to host {host} port 22: Can't assign requested address"
+        if error.returncode != 255 or message.encode() not in (error.stderr or b'').splitlines():
+            raise
+        # macOS ephemeral ports are 49152..65535. Bind a random unprivileged
+        # source port below that pool. SSH still authenticates the same peer.
+        port = 32768 + secrets.randbelow(16384)
+        proxy = f'ProxyCommand=/usr/bin/nc -G 8 -p {port} %h %p'
+        return run(command[:1] + ['-o',proxy] + command[1:])
 
 
 def remote_retry(*args):
@@ -85,13 +108,26 @@ def receive(meta, previous):
             return previous
         if checksum(destination) == meta['sha256']:
             return dict(meta, verified=int(time.time()), mtime=destination.stat().st_mtime_ns)
-    required = max(meta['size'] + MIN_RESERVE_BYTES, MIN_FREE_BYTES)
-    if shutil.disk_usage(ARCHIVES).free < required:
-        raise OSError('备份空间不足，需保留至少 20 GiB 可用空间')
+    free = shutil.disk_usage(ARCHIVES).free
+    required = meta['size'] + MIN_RESERVE_BYTES
+    if free < required:
+        raise OSError('备份空间不足，写入后需保留至少 2 GiB 可用空间')
+    small = free < MIN_FREE_BYTES
+    if small and meta['size'] > SMALL_ARCHIVE_BYTES:
+        raise OSError('超过 8 MiB 的备份需至少 20 GiB 可用空间')
     with tempfile.NamedTemporaryFile(dir=ARCHIVES, prefix='.receiving-', delete=False) as file:
         pending = pathlib.Path(file.name)
         try:
-            remote_get_retry(name, file)
+            if small:
+                # Only write a size-checked small ciphertext under disk pressure.
+                payload = remote_retry('get', name)
+                if len(payload) != meta['size']:
+                    raise ValueError('密文传输长度不符')
+                if shutil.disk_usage(ARCHIVES).free < required:
+                    raise OSError('下载期间可用空间不足，保留已有备份')
+                file.write(payload)
+            else:
+                remote_get_retry(name, file)
             file.flush()
             os.fsync(file.fileno())
             if pending.stat().st_size != meta['size'] or checksum(pending) != meta['sha256']:
@@ -143,6 +179,17 @@ def backup():
 def banner(message):
     script = 'on run argv\n display notification (item 1 of argv) with title "CuePhys 备份"\nend run'
     subprocess.run(['/usr/bin/osascript','-e',script,message], check=True, capture_output=True, timeout=12)
+
+
+def warn_low_space():
+    statefile = ROOT/'space-warning.json'
+    now = int(time.time())
+    if shutil.disk_usage(ARCHIVES).free < MIN_FREE_BYTES:
+        if now - read_json(statefile, {}).get('notified', 0) >= 86400:
+            banner('Mac mini 可用空间低于 20 GiB，当前仅接收不超过 8 MiB 的备份。请留出空间。')
+            atomic_json(statefile, {'notified': now})
+    else:
+        statefile.unlink(missing_ok=True)
 
 
 def notify(issues, statefile, *, test=False, incidents=()):
@@ -206,6 +253,8 @@ def tick(role, local_pull=False):
     except Exception as error:
         issues.append('无法联系腾讯云备份监控（'+type(error).__name__+'）')
     notify(issues,ROOT/'status.json',incidents=incidents)
+    if local_pull and not issues:
+        warn_low_space()
     return bool(issues)
 
 

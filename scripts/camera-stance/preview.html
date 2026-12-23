@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每日清台 · 俯身与起身</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101514;color:#f3f4ee;font:15px -apple-system,BlinkMacSystemFont,sans-serif}
+main{max-width:1320px;margin:auto;padding:clamp(14px,4vw,55px)}header,nav,figcaption,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+small,footer,span{color:#a5b9b2;font-variant-numeric:tabular-nums}small{font-size:12px;letter-spacing:2px}h1{font-size:clamp(22px,3vw,34px);margin:10px 0}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}figure{margin:0;border:1px solid #374540;border-radius:12px;overflow:hidden;background:#1a2320}figcaption{padding:14px 16px}
+canvas{display:block;width:100%;aspect-ratio:874/402}button,select{appearance:none;font:inherit;color:inherit;background:#27332f;border:none;border-radius:9px;cursor:pointer;padding:12px 18px}
+button:hover,select:hover{background:#364840}#play{background:#9aebc5;color:#11261a;font-weight:600;min-width:96px}
+input{width:100%;accent-color:#85ddaf;margin:20px 0;cursor:pointer}footer{font-size:13px;line-height:1.6}
+@media(max-width:800px){section{grid-template-columns:1fr;gap:10px;margin:10px 0}figcaption{padding:8px 12px}button,select{padding:9px 11px}nav{gap:6px}main{padding:12px}}
+</style><main>
+<header><div><small>每日清台　/　相机轨迹预览</small><h1>俯身瞄准与起身观察</h1></div><span id="status"></span></header>
+<section><figure><figcaption>原版 <span>往返各 0.477 秒</span></figcaption><canvas width="1311" height="603"></canvas></figure>
+<figure><figcaption>自然切镜 <span>俯身 0.66 秒 · 起身 0.61 秒</span></figcaption><canvas width="1311" height="603"></canvas></figure></section>
+<nav><button id="play">播放</button><button id="down">俯身瞄准</button><button id="up">起身观察</button><button id="loop">循环往返</button>
+<select aria-label="播放速度" id="speed"><option value="1">原速 ▾</option><option value=".5">半速 ▾</option><option value=".25">四分之一速 ▾</option></select></nav>
+<input aria-label="帧进度" type="range" min="0" max="1000" value="0" id="seek">
+<footer>拖动时间轴对比同一时刻的杆身和远库。<span>标准平杆样例 · 透视示意，非 App 录屏</span></footer>
+</main><script>
+const $=id=>document.getElementById(id), canv=[...document.querySelectorAll('canvas')], R=.028575,
+ fov=a=>2*Math.atan(Math.tan(a*Math.PI/360)*402/874), length=1.482575,
+ y1=R+.05+length*Math.sin(.05),y3=.65+length*Math.sin(.05), r1=length*Math.cos(.05), T=(y3-y1)/1.8+.16
+function pose(t,down,trial){
+ let p
+ if(trial){
+  const u=Math.min(1,t/(down?.66:.61)),s=u**3*(10-15*u+6*u*u)
+  p=s+(down?.16:-.12)*s*(1-s)
+ }else{
+  const t0=Math.min(T,t), x=Math.min(t0,T-t0), a=.16
+  p=(x<a?(x-a/Math.PI*Math.sin(Math.PI*x/a))/2:x-a/2)/(T-a)
+  if(t0>T/2)p=1-p
+ }
+ if(!down)p=1-p
+ const k=trial?Math.min(.65,.016*27/(4*(1.65-r1))):0
+ const eye=y3+(y1-y3)*p,r=1.65+(r1-1.65)*(p+k*p*p*(1-p)),v=fov(64)+(fov(56)-fov(64))*p,
+       pitch=Math.atan2(R-eye,r)+Math.atan((.34+.06*p)*Math.tan(v/2))
+ return {eye,r,pitch,f:201/Math.tan(v/2)}
+}
+function draw(canvas,c){
+ const g=canvas.getContext('2d'),sn=Math.sin(c.pitch),cs=Math.cos(c.pitch)
+ g.setTransform(1.5,0,0,1.5,0,0)
+ function project(z,x,y){
+  let d=(x+c.r)*cs+(y-c.eye)*sn, m=c.f/Math.max(.005,d)
+  return [437+z*m,201-((y-c.eye)*cs-(x+c.r)*sn)*m,m]
+ }
+ function poly(points,fill){
+  g.fillStyle=fill;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()
+ }
+ function quad(l,r,a,b,y,color){poly([[l,a,y],[r,a,y],[r,b,y],[l,b,y]].map(p=>project(...p)),color)}
+ function dot(x,y,r,fill){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle=fill;g.fill()}
+ function grad(y,b,a,z){let v=g.createLinearGradient(0,y,0,b);v.addColorStop(0,a);v.addColorStop(1,z);return v}
+ const wall=project(0,3.5,0)[1]
+ g.fillStyle=grad(wall-235,wall+140,'#101d22','#3e4947');g.fillRect(0,0,874,402)
+ for(let z=-3;z<=3;z+=.48)quad(z,z+.38,3.42,3.55,1.02,'#c0b089')
+ for(let z=-3;z<=3;z+=.49)poly([[z,3.5,0],[z+.006,3.5,0],[z+.006,3.5,1.8],[z,3.5,1.8]].map(v=>project(...v)),'#ffffff0c')
+ quad(-.78,.78,-1.41,1.41,-.04,'#1c1916')
+ const far=project(0,1.27,0)[1]
+ quad(-.635,.635,-1.27,1.27,0,grad(far,402,'#1a7064','#259181'))
+ quad(-.77,.77,1.27,1.41,.055,'#66432d')
+ quad(-.74,.74,1.28,1.30,.056,'#bf945d')
+ poly([[-.635,1.27,0],[.635,1.27,0],[.635,1.27,.045],[-.635,1.27,.045]].map(p=>project(...p)),'#105044')
+ quad(-.63,.63,1.27,1.297,.045,'#389884')
+ for(let side of [-1,1]){
+  quad(side*.635,side*.78,-1.3,1.41,.055,'#583a2b')
+  quad(side*.65,side*.66,-1.3,1.27,.055,'#c7a875')
+  poly([[.635*side,-1.27,0],[.635*side,1.27,0],[.635*side,1.27,.048],[.635*side,-1.27,.048]].map(p=>project(...p)),'#0e554a')
+  quad(side*.635,side*.65,-1.27,1.27,.048,'#3a9a87')
+  for(let i=-3;i<=3;i++){const [x,y,m]=project(side*.716,i*.3175,.056);dot(x,y,m*.006,'#ddcba2')}
+  for(let i of [0,1.27]){let [x,y,m]=project(side*.65,i,.052);g.beginPath();g.ellipse(x,y,.069*m,.023*m,0,0,Math.PI*2);g.fillStyle='#100f0c';g.fill()}
+ }
+ for(let [z,x,col,n] of [[-.355,1.03,'#faab25',1],[0,.8,'#e14932',3],[.376,.48,'#2f62db',2],[-.45,.12,'#141817',8],[0,0,'#fdfbf2',0]]){
+  let [a,b,m]=project(z,x,R),r=m*R
+  if(a< -r||a>874+r)continue
+  let [sx,sy]=project(z,x,0)
+  g.beginPath();g.ellipse(sx,sy,r*1.36,r*.38,0,0,2*Math.PI);g.fillStyle='#02171168';g.fill()
+  let shade=g.createRadialGradient(a-.33*r,b-.42*r,0,a,b,1.08*r)
+  shade.addColorStop(0,'#fff');shade.addColorStop(.26,col);shade.addColorStop(.56,col);shade.addColorStop(1,'#142322')
+  dot(a,b,r,shade)
+  if(n){dot(a,b,r*.48,'#faf6ec');g.textAlign='center';g.fillStyle='#14211f';g.font='bold '+(r*.7)+'px Arial';g.fillText(n,a,b+.24*r)}
+  dot(a-.36*r,b-.53*r,r*.105,'#fffc')
+ }
+ const shaft=(s,side)=>project(side*(.0055+.0055*s),-s*Math.cos(.05),R+s*Math.sin(.05))
+ for(let [a,b,color] of [[.033,.037,'#183c55'],[.037,.061,'#eeeada'],[.061,1.4,'#dfb777']]){
+  for(let j=0;j<16;j++){
+   const l=j/8-1,h=l+.125
+   let points=[shaft(a,l),shaft(a,h),shaft(b,h),shaft(b,l)]
+   poly(points,color);poly(points,'rgba(60,27,10,'+(.52*Math.pow(Math.abs(l+.1),2))+')')
+  }
+ }
+}
+const seek=$('seek'),play=$('play')
+let t=0,mode='loop',running=false,prev=0
+function duration(){return mode==='loop'?3.25:mode==='down'?.66:.61}
+function render(){
+ const down=mode==='down'||mode==='loop'&&t<1.75
+ const time=mode==='loop'?Math.max(0,t-(down?.32:1.75)):t
+ canv.forEach((el,i)=>draw(el,pose(time,down,!!i)))
+ $('status').textContent=(down?'俯身':'起身')+'　'+Math.round(Math.min(time,down?.66:.61)*1000)+' ms'
+ seek.value=t/duration()*1000
+}
+function frame(now){
+ if(!running)return
+ t+=Math.min(.08,(now-prev)/1000)*Number($('speed').value);prev=now
+ if(t>=duration()){if(mode==='loop')t%=duration();else{t=duration();stop()}}
+ render();if(running)raf=requestAnimationFrame(frame)
+}
+let raf=0
+function stop(){running=false;cancelAnimationFrame(raf);play.textContent='播放'}
+function start(){stop();if(t>=duration())t=0;running=true;prev=performance.now();play.textContent='暂停';raf=requestAnimationFrame(frame)}
+play.onclick=()=>running?stop():start()
+for(let key of ['up','down','loop'])$(key).onclick=()=>{mode=key;t=0;render();start()}
+seek.oninput=()=>{stop();t=duration()*Number(seek.value)/1000;render()}
+render();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)start()
+</script></html>

@@ -103,7 +103,11 @@ for design in DESIGNS:
   material.node_tree.links.new(n.outputs[0],material.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
   r=material.node_tree.nodes.new('ShaderNodeTexImage');r.image=roughimg
   material.node_tree.links.new(r.outputs[0],material.node_tree.nodes['Principled BSDF'].inputs['Roughness']);o.data.materials[i]=material
- o.data.materials[2]=original.materials[2].copy()
+ tip=mat('PiTou',(1,1,1),.85)
+ chalk=tip.node_tree.nodes.new('ShaderNodeTexImage')
+ chalk.image=bpy.data.images.load(str(ASSETS/'CueTip_generated.png'),check_existing=True)
+ tip.node_tree.links.new(chalk.outputs['Color'],tip.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+ o.data.materials[2]=tip
  o.data.materials[3]=mat('copp',(.5,.29,.075) if small else (.88,.84,.73),.28,.7 if small else 0)
  assert [tuple(v.co) for v in o.data.vertices]==positions
  assert [tuple(p.vertices) for p in o.data.polygons]==[tuple(p.vertices) for p in original.polygons]

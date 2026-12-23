@@ -1,0 +1,37 @@
+name: AgeHost
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    GENERATE_INFOPLIST_FILE: YES
+    MACOSX_DEPLOYMENT_TARGET: "15.4"
+    CODE_SIGN_IDENTITY: "-"
+    COMPILER_INDEX_STORE_ENABLE: NO
+targets:
+  AgeHost:
+    type: application
+    platform: macOS
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.youbilliards.cuephys.age-test
+    sources:
+      - path: App
+        excludes: ["*.storekit"]
+      - path: App/Products.storekit
+        buildPhase: resources
+  AgeTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [LifetimeAgeTests.swift]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.youbilliards.cuephys.age-test.tests
+    dependencies:
+      - target: AgeHost
+schemes:
+  AgeHost:
+    build:
+      targets:
+        AgeHost: all
+        AgeTests: [test]
+    run:
+      storeKitConfiguration: App/Products.storekit
+    test:
+      targets: [AgeTests]

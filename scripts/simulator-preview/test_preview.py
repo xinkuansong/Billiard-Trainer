@@ -57,6 +57,8 @@ class PreviewTests(unittest.TestCase):
             output = json.dumps({'devices': grouped})
         elif args[2] == 'get_app_container':
             output = str(self.artifacts[args[3]])
+        elif args[2] in ('boot', 'bootstatus'):
+            output = ''
         elif args[2] == 'ui':
             if args[3] in self.appearance_failures:
                 return subprocess.CompletedProcess(args, 4, '', 'appearance query failed')
@@ -80,10 +82,21 @@ class PreviewTests(unittest.TestCase):
             request += ['--drill-id', drill_id]
         if content_id:
             request += ['--content-id', content_id]
-        with patch.object(preview, 'device_lease', side_effect=lambda *args: contextlib.nullcontext()), patch.object(preview, 'ROOT', self.root), patch.object(preview.subprocess, 'run', side_effect=self.fake_run), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        with patch.object(preview, 'device_lease', side_effect=lambda uid, task, *, keep_booted: contextlib.nullcontext()), patch.object(preview, 'ROOT', self.root), patch.object(preview.subprocess, 'run', side_effect=self.fake_run), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             code = preview.main([*request, *arguments])
         folders = list((self.root / 'output/simulator-preview').glob('20*')) if (self.root / 'output/simulator-preview').exists() else []
         return code, folders[0] if folders else None
+
+    def test_interactive_start_requests_live_handoff_for_one_device(self):
+        self.preflight_failure = True  # First device is initially shut down.
+        uid = self.devices[0]['udid']
+        with patch.object(preview, 'device_lease', return_value=contextlib.nullcontext()) as lease, \
+             patch.object(preview, 'ROOT', self.root), \
+             patch.object(preview.subprocess, 'run', side_effect=self.fake_run), \
+             contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(preview.main(['start', '--only', uid]), 0)
+        lease.assert_called_once_with(uid, 'simulator-preview:start', keep_booted='Interactive simulator preview')
+        self.assertIn(('xcrun', 'simctl', 'boot', uid), self.calls)
 
     def enable_theory_capability(self, device):
         app = self.artifacts[device['udid']]

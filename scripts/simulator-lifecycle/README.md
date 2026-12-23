@@ -16,11 +16,18 @@ make -f scripts/Makefile sim-test ONLY_TESTING=CuePhysTests/SomeTests
 make -f scripts/Makefile sim-test SIM_RUNTIME=com.apple.CoreSimulator.SimRuntime.iOS-17-0 SIM_TYPE=com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation
 ```
 
-`sim-test` 默认 iPhone 17 Pro / iOS 26.3，复用[统一8台核心设备](../simulator-fleet/README.md)，与评审/矩阵共用；不再另建8台池。本地核心设备忙或Booted时退出，额外6台数据/待复验设备不自动选用；需要全新覆盖时最多额外1台临时设备。异地主机仍遵守其独立队列与容量限制。App数据保留，测试负责自己的数据初始化。
+`sim-test` 默认 iPhone 17 Pro / iOS 26.3，复用[统一8台核心设备](../simulator-fleet/README.md)，与评审/矩阵共用；不再另建8台池。本地核心设备忙或Booted时退出，配置中 retained 的数据/待复验设备不自动选用；需要全新覆盖时最多额外1台临时设备。异地主机仍遵守其独立队列与容量限制。App数据保留，测试负责自己的数据初始化。
 
 本地 `make test` / `sim-test` 及矩阵 `run` 已默认接入[测试目录自动收尾](../local-test-lifecycle/README.md)：成功后删除本轮独占工作目录，证据另存；需继续复验时设置 `TEST_KEEP_REASON='具体原因'`（矩阵用 `--keep-build-reason`）。失败和受保护的目录保留，诊断/复验结束执行 `test-work-complete` 即自动回收。设备生命周期与磁盘工作目录分别登记。
 
-`make run`、走位导出/静帧导出和缩略图烘焙也在设备操作期间持有同一租约。普通 `make test` 保持调用者的目标设备，新增占用锁并把实际目标固定为 UDID；`build-for-testing` 和真机目标不借用模拟器。进程保护同样排除单一generic模拟器目标的纯`build-for-testing`编译；真实test、指定UDID、多目标或未知命令仍阻止冲突使用。`run_simulator_matrix.py`、`native-atlas/run.py`、`simulator-preview/preview.py` 的修改操作均接入同一占用锁。借用已有设备不自动擦除数据或改变它原有的收尾策略。人工评审设备始终保留。测试/导出入口关闭Xcode并行测试克隆（`-parallel-testing-enabled NO`），并行任务通过管理器借用不同设备；自定义xcodebuild任务也须关闭自动克隆，避免产生登记表以外的设备。
+`make run`、走位导出/静帧导出和缩略图烘焙也在设备操作期间持有同一租约。普通 `make test` 保持调用者的目标设备，新增占用锁并把实际目标固定为 UDID；`build-for-testing` 和真机目标不借用模拟器。进程保护同样排除单一generic模拟器目标的纯`build-for-testing`编译；真实test、指定UDID、多目标或未知命令仍阻止冲突使用。`run_simulator_matrix.py`、`native-atlas/run.py`、`simulator-preview/preview.py` 的修改操作均接入同一占用锁。借用已有设备保留 App 和数据。具体关机规则见下节。测试/导出入口关闭Xcode并行测试克隆（`-parallel-testing-enabled NO`），并行任务通过管理器借用不同设备；自定义xcodebuild任务也须关闭自动克隆，避免产生登记表以外的设备。
+
+## 开机与归还
+
+- 共享锁内记录借用时的设备身份和开关机状态。受管测试、导出和自定义命令借入时为 Shutdown，结束时若设备已启动，检查外部占用、关机并确认 Shutdown 后才归还。成功、失败、可处理的中断均按此执行。核心设备的固定登记保护其数据，不要求一直开机。
+- 自动分配与矩阵在锁内拒绝已开机设备。矩阵同台连续多组共用一次租约。显式目标原先已开机时，收尾不会替原使用者关机。嵌套 make test 沿用外层租约，最后由外层归还。录制、截图和分步测试应将整轮放入同一租约。
+- 人工查看用 make run、预览 start 或显式 --keep-booted 加具体理由。借用已有设备期间新设 protect 也会保留当次现场。复验结束后先核对任务、画面、租约和实际进程，再对本任务的核心设备执行 `python3 scripts/simulator-preview/preview.py shutdown --only DEVICE_UUID`。确认没有其他使用者，禁止全关。
+- inventory 中 state 是实时状态，leaseTask 是当前租约，lastRelease 记录最近一次新版归还的任务、起止状态、命令成败和保留理由。运行回执在 runs/ 下。设备身份变化、关机未确认、拟关机时检测到占用或证据异常会报错并保留租约，需核实后按下方恢复流程处理。旧租约缺少初始状态时不推断开机归属。
 
 ## 制作、诊断或其他自定义任务
 
@@ -33,8 +40,12 @@ python3 scripts/simulator_lifecycle.py run \
   --temporary --evidence output/my-task/result.json \
   -- python3 my_capture.py --device '{udid}'
 
-# 明确使用已有设备：保护数据，仅借用，不自动删除或关机。
+# 已确认可借的已有设备，默认恢复本次启动前的关机状态，不删设备。
 python3 scripts/simulator_lifecycle.py run --task my-task --udid DEVICE_UUID -- command '{udid}'
+
+# 人工查看，命令自行开机并打开画面，退出后保留现场。
+python3 scripts/simulator_lifecycle.py run --task review --udid DEVICE_UUID \
+  --keep-booted '等待用户查看首页，确认后关机' -- command '{udid}'
 ```
 
 `{udid}` 按参数替换，同时通过环境变量 `QIUJI_SIMULATOR_UDID` 传给子进程。不经过 shell 拼接。证据文件必须在本轮启动后写入。调用方必须写出自己的结果/素材，不能只依赖模拟器内部文件。成功退出只证明命令成功，不证明素材质量或用户验收。

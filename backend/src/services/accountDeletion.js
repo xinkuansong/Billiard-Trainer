@@ -1,4 +1,4 @@
-const { recordDeletion, readDeletions } = require("./deletionLedger");
+const ledger = require("./deletionLedger");
 const appleGrant = require("./appleGrant");
 const User = require("../models/User");
 const TrainingSession = require("../models/TrainingSession");
@@ -35,7 +35,7 @@ function productionDependencies() {
   return {
     recordDeletion: async (id, phase) => {
       try {
-        await recordDeletion(id, phase);
+        await ledger.recordDeletion(id, phase);
       } catch (error) {
         console.error("Deletion ledger write failed", error.code || error.name);
         throw Object.assign(new Error("注销记录暂时无法保存，请稍后重试"), { status: 503 });
@@ -43,7 +43,15 @@ function productionDependencies() {
     },
     deleteTrainingSessions: (userId) => TrainingSession.deleteMany({ userId }),
     deleteAngleTests: (userId) => AngleTest.deleteMany({ userId }),
-    markDeleting: (userId) => User.updateOne({ _id: userId }, { $set: { deletionPending: true }, $unset: { refreshToken: 1, authSessions: 1, email: 1, displayName: 1, avatarRevision: 1, preferredSport: 1, skillLevel: 1, yearsPlaying: 1, weeklyGoalDays: 1, gender: 1, birthDate: 1 } }),
+    // Drop optional profile and survey data even if Apple revocation requires retries.
+    markDeleting: (userId) => User.updateOne({ _id: userId }, {
+      $set: { deletionPending: true },
+      $unset: {
+        refreshToken: 1, authSessions: 1, email: 1, displayName: 1, avatarRevision: 1,
+        preferredSport: 1, skillLevel: 1, yearsPlaying: 1, weeklyGoalDays: 1,
+        gender: 1, birthDate: 1, ageBand: 1, ageSurveyLogin: 1,
+      },
+    }),
     deleteFormations: async (userId) => {
       await CustomFormation.deleteMany({ userId });
       await FormationChange.deleteMany({ userId });
@@ -82,7 +90,7 @@ async function resumePendingDeletions(avatarStorageDir) {
 
 // Run before opening the HTTP listener, with the restore target isolated from other writers.
 async function reconcileRestoredAccounts(avatarStorageDir) {
-  const accounts = await readDeletions();
+  const accounts = await ledger.readDeletions();
   const dependencies = productionDependencies();
   for (const [id, phase] of accounts) {
     if (phase === "completed") {

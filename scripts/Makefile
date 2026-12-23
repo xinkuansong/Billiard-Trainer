@@ -147,7 +147,7 @@ PREMIUM   ?= 1
 
 .PHONY: run _sim-run
 run: build
-	@$(SIM_LIFECYCLE) run --task make-run --destination 'platform=iOS Simulator,name=$(SIM_DEVICE),OS=latest' -- \
+	@$(SIM_LIFECYCLE) run --task make-run --keep-booted 'Interactive make run' --destination 'platform=iOS Simulator,name=$(SIM_DEVICE),OS=latest' -- \
 	  make -f "$(PROJECT_ROOT)/scripts/Makefile" _sim-run SIM_DEVICE='{udid}'
 
 # Internal recipe; the public run target owns the host-wide simulator lease.

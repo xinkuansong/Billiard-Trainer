@@ -1,4 +1,5 @@
 import pathlib
+import hashlib
 import tempfile
 import unittest
 import io
@@ -11,6 +12,35 @@ import mac_worker as mac
 
 
 class BackupChecks(unittest.TestCase):
+    def test_port_exhaustion_retries_same_pinned_ssh_with_new_source_port(self):
+        host = mac.TARGET.split('@')[-1]
+        error = subprocess.CalledProcessError(255, ['ssh'], stderr=(
+            f"ssh: connect to host {host} port 22: Can't assign requested address\r\n").encode())
+        with patch.object(mac.subprocess,'run',side_effect=[
+                error, subprocess.CompletedProcess([],0,stdout=b'{}')]) as run:
+            self.assertEqual(mac.remote('status'), b'{}')
+        normal, fallback = [call.args[0] for call in run.call_args_list]
+        self.assertTrue(all(call.kwargs['start_new_session'] for call in run.call_args_list))
+        self.assertIn('ControlMaster=auto', normal)
+        self.assertIn(str(mac.ROOT/'backup.sock'), normal)
+        self.assertIn('StrictHostKeyChecking=yes', normal)
+        self.assertIn('UserKnownHostsFile='+str(mac.ROOT/'known_hosts'), normal)
+        self.assertEqual(normal[-2:], [mac.TARGET,'status'])
+        self.assertEqual(fallback[:1]+fallback[3:], normal)
+        self.assertEqual(fallback[1], '-o')
+        self.assertRegex(fallback[2], r'^ProxyCommand=/usr/bin/nc -G 8 -p [0-9]+ %h %p$')
+        self.assertIn(int(fallback[2].split()[-3]),range(32768,49152))
+
+    def test_no_network_fallback_on_host_key_auth_or_remote_failure(self):
+        for code,reason in [(255,b'Host key verification failed.'),
+                            (255,b'Permission denied (publickey).'),
+                            (1,b'archive changed; refresh manifest')]:
+            error = subprocess.CalledProcessError(code,['ssh'],stderr=reason)
+            with self.subTest(reason=reason), patch.object(mac.subprocess,'run',side_effect=error) as run:
+                with self.assertRaises(subprocess.CalledProcessError):
+                    mac.remote('status')
+                run.assert_called_once()
+
     def test_append_json_event_is_bounded(self):
         with tempfile.TemporaryDirectory() as temp:
             path = pathlib.Path(temp) / 'events.json'
@@ -61,21 +91,64 @@ class BackupChecks(unittest.TestCase):
             target=pathlib.Path(temp)/name
             target.write_bytes(b'old')
             meta=dict(name=name,size=5,sha256='a'*64,seq=2,identity='sample',hash='b'*64,captured=1794283525)
-            with patch.object(mac,'remote',side_effect=lambda *args,output: output.write(b'wrong')):
+            usage = type('Usage', (), {'free': mac.MIN_FREE_BYTES + 1024})()
+            with patch.object(mac.shutil,'disk_usage',return_value=usage), \
+                 patch.object(mac,'remote',side_effect=lambda *args,output: output.write(b'wrong')) as remote:
                 with self.assertRaises(ValueError):
                     mac.receive(meta,{})
+                remote.assert_called_once()
             self.assertEqual(target.read_bytes(),b'old')
             self.assertEqual(list(target.parent.iterdir()),[target])
 
-    def test_low_disk_space_blocks_receive_before_download(self):
+    def test_low_disk_space_blocks_large_archive_before_download(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(mac, 'ARCHIVES', pathlib.Path(temp)):
             name='full-1794283525-2.cms'
-            meta=dict(name=name,size=5,sha256='a'*64,seq=2,identity='sample',hash='b'*64,captured=1794283525)
+            meta=dict(name=name,size=mac.SMALL_ARCHIVE_BYTES+1,sha256='a'*64,seq=2,identity='sample',hash='b'*64,captured=1794283525)
             usage = type('Usage', (), {'free': mac.MIN_FREE_BYTES - 1})()
             with patch.object(mac.shutil, 'disk_usage', return_value=usage), patch.object(mac, 'remote') as remote:
                 with self.assertRaisesRegex(OSError, '至少 20 GiB'):
                     mac.receive(meta,{})
             remote.assert_not_called()
+
+    def test_small_backup_under_pressure_verifies_before_ack(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(mac,'ROOT',pathlib.Path(temp)), \
+             patch.object(mac,'ARCHIVES',pathlib.Path(temp)):
+            payload = b'valid'
+            name = 'full-1794283525-2.cms'
+            digest = hashlib.sha256(payload).hexdigest()
+            meta=dict(name=name,size=len(payload),sha256=digest,seq=2,identity='sample',hash='b'*64,captured=1794283525)
+            low = type('Usage', (), {'free':mac.MIN_FREE_BYTES-1})()
+            insufficient = type('Usage', (), {'free':mac.MIN_RESERVE_BYTES+len(payload)-1})()
+            target = pathlib.Path(temp)/name
+            target.write_bytes(b'old')
+            for space, data, error in [([insufficient],payload,OSError), ([low,insufficient],payload,OSError),
+                                       ([low],payload+b'x',ValueError), ([low,low],b'wrong',ValueError)]:
+                with patch.object(mac.shutil,'disk_usage',side_effect=space), \
+                     patch.object(mac,'remote',return_value=data) as remote:
+                    with self.assertRaises(error):
+                        mac.receive_and_ack('full',meta,{})
+                    self.assertEqual(target.read_bytes(),b'old')
+                    self.assertEqual([c.args[0] for c in remote.call_args_list],
+                                     [] if space[0] is insufficient else ['get'])
+                    self.assertEqual(list(target.parent.iterdir()),[target])
+            with patch.object(mac.shutil,'disk_usage',return_value=low), \
+                 patch.object(mac,'remote',return_value=payload) as remote:
+                mac.receive_and_ack('full',meta,{})
+                self.assertEqual(target.read_bytes(),payload)
+                self.assertEqual(common.read_json(mac.ROOT/'verified.json')['full']['sha256'],digest)
+                self.assertEqual([c.args for c in remote.call_args_list],[('get',name),('ack',name,digest)])
+
+    def test_low_space_warning_throttled_separately_from_backup_failure(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(mac,'ROOT',pathlib.Path(temp)), \
+             patch.object(mac.shutil,'disk_usage') as usage, patch.object(mac,'banner') as banner:
+            usage.return_value.free = mac.MIN_FREE_BYTES-1
+            mac.warn_low_space()
+            mac.warn_low_space()
+            banner.assert_called_once()
+            self.assertFalse((mac.ROOT/'status.json').exists())
+            usage.return_value.free = mac.MIN_FREE_BYTES
+            mac.warn_low_space()
+            self.assertFalse((mac.ROOT/'space-warning.json').exists())
 
     def test_remote_get_retries_and_truncates_partial_output(self):
         payload = b'complete'

@@ -12,7 +12,7 @@ if (process.env.NODE_ENV !== "development" && process.env.NODE_ENV !== "test") {
     process.exit(1);
   }
 }
-const { createApp } = require("./src/app");
+const { createApp, listenForAPI } = require("./src/app");
 
 const { resumePendingDeletions, reconcileRestoredAccounts } = require("./src/services/accountDeletion");
 
@@ -35,9 +35,9 @@ mongoose
     await require("./src/models/User").init(); // Binding requires both unique identity indexes.
     await reconcileRestoredAccounts(config.avatarStorageDir);
     void recover();
-    app.listen(config.port, () => console.log(`Server listening on :${config.port}`));
+    listenForAPI(app, config.port).on("listening", () => console.log(`Server listening on :${config.port}`));
   })
-  .catch((err) => {
-    console.error("Backend startup failed:", err);
+  .catch(() => {
+    console.error({ event: "backend-startup-failed" });
     process.exit(1);
   });

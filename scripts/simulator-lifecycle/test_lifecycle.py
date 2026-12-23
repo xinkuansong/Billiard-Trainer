@@ -98,6 +98,103 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(self.devices[uid]['state'], 'Booted')
         self.assertEqual(self.manager.cleanup(True), [])
 
+    def test_cold_borrow_restores_power_even_on_failure_without_changing_data_pin(self):
+        uid = self.legacy()
+        self.manager.protect(uid, 'Retain app data')
+        for success in (True, False):
+            lease = self.manager.acquire('automatic', uid=uid)
+            self.devices[uid]['state'] = 'Booted'
+            self.finish(lease, success)
+            row = self.manager.report()['devices'][0]
+            self.assertEqual(row['state'], 'Shutdown')
+            self.assertEqual(row['lastRelease']['initialState'], 'Shutdown')
+            self.assertEqual(row['lastRelease']['success'], success)
+            self.assertIsNone(row['leaseTask'])
+            self.assertIn('Retain app data', row['reasons'])
+        self.assertEqual(self.calls[1:], [('shutdown', uid)] * 2)
+        self.assertEqual(self.manager.cleanup(True), [])
+
+    def test_handoff_before_or_during_borrow_preserves_review(self):
+        for during in (False, True):
+            uid = self.legacy()
+            lease = self.manager.acquire('preview', uid=uid, keep_booted=None if during else 'review')
+            self.devices[uid]['state'] = 'Booted'
+            if during:
+                self.manager.protect(uid, 'review')
+            self.finish(lease)
+            with self.manager.state() as state:
+                r = state['devices'][uid]
+                self.assertNotIn('lease', r)
+                self.assertEqual(r['lastRelease']['keepBootedReason'], 'review')
+            self.assertEqual(self.devices[uid]['state'], 'Booted')
+        with self.assertRaises(ValueError):
+            self.manager.acquire('preview', uid=uid, keep_booted=' ')
+        with self.assertRaises(ValueError):
+            self.manager.acquire('preview', temporary=True, keep_booted='review')
+
+    def test_guard_rechecks_prebooted_device_inside_lock(self):
+        uid = self.legacy()
+        self.devices[uid]['state'] = 'Booted'
+        with self.assertRaisesRegex(RuntimeError, 'running'):
+            self.manager.acquire('auto', uid=uid, require_shutdown=True)
+        self.assertEqual(self.devices[uid]['state'], 'Booted')
+
+    def test_release_fails_closed_on_new_activity_changed_identity_and_unconfirmed_shutdown(self):
+        uid = self.legacy()
+        lease = self.manager.acquire('auto', uid=uid)
+        self.devices[uid]['state'] = 'Booted'
+        for busy in ({uid: [91]}, {'*': [92]}):
+            self.busy = busy
+            with self.assertRaisesRegex(RuntimeError, 'still active'):
+                self.finish(lease)
+        self.busy = {}
+        self.devices[uid]['name'] = 'replaced'
+        with self.assertRaisesRegex(RuntimeError, 'identity'):
+            self.finish(lease)
+        self.devices[uid]['name'] = 'Legacy'
+        self.assertEqual(len(self.calls), 1)
+        with patch.object(self.manager, 'simctl') as command:
+            with self.assertRaisesRegex(RuntimeError, 'unconfirmed'):
+                self.finish(lease)
+            command.assert_called_once_with('shutdown', uid)
+        self.assertEqual(self.manager.report()['devices'][0]['leaseTask'], 'auto')
+
+    def test_nested_destination_delegates_power_to_outer_lease(self):
+        uid = self.legacy()
+        lease = self.manager.acquire('outer', uid=uid)
+        self.devices[uid]['state'] = 'Booted'
+        args = argparse.Namespace(command=['--', sys.executable, '-c', 'pass'],
+            destination='platform=iOS Simulator,id=' + uid, udid=None, task='make-test',
+            type=None, runtime=None, temporary=False, evidence=None)
+        with patch.dict(m.os.environ, QIUJI_SIMULATOR_LEASE_TOKEN=lease[1], QIUJI_SIMULATOR_UDID=uid):
+            self.assertEqual(m.run_managed(args, self.manager), 0)
+        self.assertEqual(self.devices[uid]['state'], 'Booted')
+        self.finish(lease)
+        self.assertEqual(self.calls[1:], [('shutdown', uid)])
+
+    def test_interrupted_context_restores_power(self):
+        uid = self.legacy()
+        with patch.object(m, 'Manager', return_value=self.manager), self.assertRaises(KeyboardInterrupt):
+            with m.device_lease(uid, 'interrupted'):
+                self.devices[uid]['state'] = 'Booted'
+                raise KeyboardInterrupt
+        self.assertEqual(self.devices[uid]['state'], 'Shutdown')
+        self.assertIsNone(self.manager.report()['devices'][0]['leaseTask'])
+
+    def test_child_failure_returns_code_and_records_verified_shutdown(self):
+        uid = self.legacy()
+        args = argparse.Namespace(command=['--', 'fake-test'], destination='platform=iOS Simulator,id=' + uid,
+            udid=None, task='make-test', type=None, runtime=None, temporary=False, evidence=None)
+        def fail_after_boot():
+            self.devices[uid]['state'] = 'Booted'
+            return 7
+        with patch.object(m.subprocess, 'Popen') as child:
+            child.return_value.wait.side_effect = fail_after_boot
+            self.assertEqual(m.run_managed(args, self.manager), 7)
+        receipt = json.loads(next((self.manager.root / 'runs').glob('*.json')).read_text())
+        self.assertEqual(receipt['release']['finalState'], 'Shutdown')
+        self.assertEqual(receipt['exitCode'], 7)
+
     def test_all_safety_guards_block_deletion(self):
         for guard in ('booted', 'busy', 'unresolved', 'pin', 'config', 'identity', 'new-boot', 'missing-evidence', 'lease'):
             with self.subTest(guard=guard):

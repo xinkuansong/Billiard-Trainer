@@ -267,7 +267,9 @@ def main(argv=None):
             }, default=str, ensure_ascii=False, indent=2))
             save_results()
             for device in sorted(devices, key=lambda d: d['udid']):
-                leases.enter_context(device_lease(device['udid'], 'simulator-preview:' + options.action))
+                review = 'Interactive simulator preview' if options.action == 'start' else None
+                leases.enter_context(device_lease(device['udid'], 'simulator-preview:' + options.action,
+                                                  keep_booted=review))
         try:
             live = json.loads(run('xcrun', 'simctl', 'list', 'devices', 'available', '-j'))
             lookup = {d['udid']: (runtime, d) for runtime, rows in live['devices'].items() for d in rows}

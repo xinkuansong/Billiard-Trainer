@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import fcntl
 import hashlib
 import html
+from itertools import groupby
 import json
 import os
 import re
@@ -756,27 +757,36 @@ def main() -> int:
     def execute(unit: tuple[ResolvedDevice, str, str, str]) -> dict[str, Any]:
         device, appearance, state, suite = unit
         print(f"[{utc_now()}] START {device.matrix_id} iOS {device.runtime_version} {appearance} {state} {suite}", flush=True)
-        with device_lease(device.udid, f"matrix:{device.matrix_id}:{suite}"):
-            summary = run_unit(
-                config, device, appearance, state, suite,
-                resume=args.resume,
-                content_size=args.content_size,
-                fingerprint=fingerprint,
-            )
+        summary = run_unit(
+            config, device, appearance, state, suite,
+            resume=args.resume,
+            content_size=args.content_size,
+            fingerprint=fingerprint,
+        )
         print(f"[{utc_now()}] {summary['status'].upper()} {device.matrix_id} {appearance} {state} {suite}", flush=True)
         return summary
 
+    def lease(device):
+        return device_lease(device.udid, f"matrix:{device.matrix_id}", require_shutdown=True)
+
+    def execute_worker(unit):
+        with lease(unit[0]):
+            return execute(unit)
+
     summaries: list[dict[str, Any]] = []
     if args.workers == 1:
-        for unit in units:
-            summary = execute(unit)
-            summaries.append(summary)
-            write_overall_summary(root, summaries)
-            if args.fail_fast and summary["status"] != "passed":
-                break
+        # A device's appearance, state and suite variants share one boot.
+        for device, batch in groupby(units, key=lambda unit: unit[0]):
+            with lease(device):
+                for unit in batch:
+                    summary = execute(unit)
+                    summaries.append(summary)
+                    write_overall_summary(root, summaries)
+                    if args.fail_fast and summary["status"] != "passed":
+                        return 1
     else:
         with ThreadPoolExecutor(max_workers=min(args.workers, len(units))) as executor:
-            futures = {executor.submit(execute, unit): unit for unit in units}
+            futures = {executor.submit(execute_worker, unit): unit for unit in units}
             for future in as_completed(futures):
                 summary = future.result()
                 summaries.append(summary)

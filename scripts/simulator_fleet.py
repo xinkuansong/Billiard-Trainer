@@ -64,7 +64,7 @@ def main(argv=None):
     if live[uid]['state'] != 'Shutdown':
         raise ValueError('Core device is running; wait for review to finish or choose another coverage role.')
     return subprocess.call([sys.executable, str(ROOT / 'scripts/simulator_lifecycle.py'),
-                            'run', '--task', a.task, '--udid', uid, '--', *command])
+                            'run', '--task', a.task, '--udid', uid, '--require-shutdown', '--', *command])
 
 
 if __name__ == '__main__':

@@ -24,14 +24,23 @@ for rel in before:
     dest=src/rel; dest.parent.mkdir(parents=True,exist_ok=True); copy_file(ROOT/rel,dest)
 if before != working_files(ROOT,roots): raise RuntimeError('Input changed during capture; keep failed snapshot')
 (evidence/'inputs.json').write_text(json.dumps(before,ensure_ascii=False,indent=2))
+# iOS 17 can return today's date for backdated non-consumables. Always run
+# strict date assertions on macOS in addition to the iOS session tests.
+subprocess.run([sys.executable, str(src/'scripts/storekit-age/run.py'), str(work/'age'), str(evidence)], check=True)
 spec=(src/'project.yml').read_text()
 spec=spec.replace('com.youbilliards.cuephys','com.youbilliards.cuephys.loginflowtest')
-# Limit compilation to the actual regression classes and their shared UI helpers.
+# Compile the selected hosted unit tests and their shared dependencies.
 spec=spec.replace('- path: CuePhysTests\n        excludes:\n          - "**/.DS_Store"', '\n'.join('      - path: CuePhysTests/'+n for n in ['AuthStateTests.swift','V53ProfilePreferencesTests.swift','V53AccountDataCoordinatorTests.swift','APIClientProfileTests.swift']).lstrip())
-spec=spec.replace('- path: CuePhysUITests\n        excludes:\n          - "**/.DS_Store"', '- path: CuePhysUITests/P8_ProfileSettingsUITests.swift\n      - path: CuePhysUITests/OnboardingProUITests.swift\n      - path: CuePhysUITests/Helpers')
+# The StoreKit run executes hosted unit tests only. Keep the UI target intact
+# for other schemes instead of compiling a subset with missing shared helpers.
+prefix, marker, scheme = spec.partition('\n  CuePhys:\n    build:\n')
+if not marker or '        - CuePhysTests\n' not in scheme:
+    raise RuntimeError('CuePhys test scheme changed')
+scheme = scheme.replace('        CuePhysUITests: [test]\n', '').replace('        - CuePhysUITests\n', '')
+spec = prefix + marker + scheme
 (src/'project.yml').write_text(spec)
 subprocess.run(['xcodegen','generate','--spec',str(src/'project.yml')],cwd=src,check=True,stdout=(evidence/'generate.log').open('w'))
-selectors=['CuePhysTests/V53ProfilePreferencesTests']
+selectors=['CuePhysTests/V53ProfilePreferencesTests','CuePhysTests/AuthStateTests']
 cmd=['python3',str(ROOT/'scripts/simulator_fleet.py'),'run','--role',a.role,'--task','storekit-regression','--','python3',str(ROOT/'scripts/run_storekit_tests.py'),'--boot-and-exec','{udid}','make','-f',str(src/'scripts/Makefile'),'test','TEST_ACTION=test-without-building','TEST_CODE_COVERAGE=NO','TEST_DESTINATION=platform=iOS Simulator,id={udid}',f'BUILD_DIR={work}',f'DERIVED_DATA={work}/DerivedData',f'TEST_LOG={evidence}/test.log',f'TEST_JUNIT={evidence}/tests.xml',f'TEST_RESULT_BUNDLE={evidence}/tests.xcresult','TEST_BUILD_SETTINGS=-collect-test-diagnostics never '+' '.join('-only-testing:'+s for s in selectors)]
 build=['make','-f',str(src/'scripts/Makefile'),'test','TEST_ACTION=build-for-testing','TEST_DESTINATION=generic/platform=iOS Simulator',f'BUILD_DIR={work}',f'DERIVED_DATA={work}/DerivedData',f'TEST_LOG={evidence}/build.log',f'TEST_JUNIT={evidence}/build.xml','TEST_CODE_COVERAGE=NO','TEST_BUILD_SETTINGS=CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- ARCHS=arm64 ONLY_ACTIVE_ARCH=YES']
 for name,argv in [('build',build),('test',cmd)]:
@@ -51,9 +60,32 @@ required = {
     'testRestoreLoadingTransitionsPreserveExistingEntitlementLabel',
     'testStoreKitConfigurationLoadsMonthlyYearlyAndLifetimeProducts',
     'testStoreKitLocalLifetimePurchaseSurvivesRestore', 'testStoreKitLocalSubscriptionsPurchaseAndExpire',
+    'testLifetimeRechecksBeforeCallingApplePurchase',
+    'testLifetimeAutomaticRecoveryAcrossRelaunchLoginAndRefund',
+    'testLifetimeTemporaryEmptyReadNeverPublishesDowngrade',
+    'testLifetimeColdStartHintCannotUnlockOrTriggerRepurchase',
+    'testLifetimeRecoveryRejectsUnverifiedAndMismatchedResults',
+    'testLifetimeReloginDuringOutageKeepsRepurchaseBlocked',
+    'testLifetimeUnfinishedWaitsForMatchingLoginThenFinishes',
+    'testLifetimePurchaseFinishesExactlyAfterDelivery',
+    'testLifetimeHistoryOnNewDevicePreventsPaymentButCannotAuthorize',
 }
-passed = set(re.findall(r"Test Case '-\[CuePhysTests.V53ProfilePreferencesTests (\w+)\]' passed", (evidence/'test.log').read_text()))
+required_auth = {
+    'testProColdLaunchAfterSessionRenewal', 'testProColdLaunchAfterSessionExpiry', 'testProColdLaunchWithoutNetwork',
+    'testOfflineColdLaunchUsesTrustedOwnerButDoesNotAuthorizeSync',
+    'testProLogoutClearsEntitlementsAndReloginRefreshesPurchase',
+    'testProIsClearedForExpiredSessionAndAccountDeletion',
+    'testGuestColdLaunchCannotReuseAppleEntitlement',
+    'testProOverlappingRefreshWaitsForRevocationBeforeReturning',
+    'testProAccountSwitchRejectsOldResultAndPreservesNewRefreshState',
+}
+log = (evidence/'test.log').read_text()
+passed = set(re.findall(r"Test Case '-\[CuePhysTests.V53ProfilePreferencesTests (\w+)\]' passed", log))
+auth_passed = set(re.findall(r"Test Case '-\[CuePhysTests.AuthStateTests (\w+)\]' passed", log))
 if not required <= passed:
     raise RuntimeError('Missing successful StoreKit scenarios: '+', '.join(sorted(required-passed)))
+if not required_auth <= auth_passed:
+    raise RuntimeError('Missing successful account scenarios: '+', '.join(sorted(required_auth-auth_passed)))
 (evidence/'result.json').write_text(json.dumps({'role':a.role,'selectors':selectors,
-    'passed':len(passed),'requiredStoreKitScenarios':len(required),'status':'completed'}))
+    'passed':len(passed)+len(auth_passed),'requiredStoreKitScenarios':len(required),
+    'requiredAccountScenarios':len(required_auth),'datedPurchases':3,'status':'completed'}))

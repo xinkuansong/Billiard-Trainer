@@ -53,3 +53,25 @@ test("deletion journal failure cannot acknowledge or begin data removal", async 
   await assert.rejects(deleteAccountData("user-a", "/avatars", deps), /journal unavailable/);
   assert.deepEqual(events, []);
 });
+
+test("freezing a pending account strips profile, age survey and session fields in the same write", async t => {
+  const ledger = require("../src/services/deletionLedger");
+  const User = require("../src/models/User");
+  const id = "a".repeat(24);
+  const journal = t.mock.method(ledger, "recordDeletion", async () => {});
+  const interrupted = new Error("stop before filesystem cleanup");
+  const write = t.mock.method(User, "updateOne", async () => { throw interrupted; });
+  await assert.rejects(deleteAccountData(id, null), interrupted);
+  assert.deepEqual(journal.mock.calls.map(c => c.arguments), [[id, "requested"]]);
+  assert.equal(write.mock.callCount(), 1);
+  const [filter, update] = write.mock.calls[0].arguments;
+  assert.deepEqual(filter, { _id: id });
+  assert.deepEqual(update.$set, { deletionPending: true });
+  // A new persisted profile field must be cleared or explicitly justified for retries.
+  const retained = Object.keys(User.schema.paths).filter(k => !Object.hasOwn(update.$unset, k));
+  assert.deepEqual(retained.sort(), [
+    "_id", "__v", "createdAt", "updatedAt", "deletionPending",
+    "appleGrant", "appleUserId", "appleRevokeLeaseUntil", "wechatIdentity", "provider",
+    "accountWriteSequence", "avatarSequence", "formationSequence",
+  ].sort());
+});

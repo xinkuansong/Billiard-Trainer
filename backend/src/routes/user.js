@@ -94,7 +94,6 @@ router.get("/avatar", async (req, res, next) => {
     if (!user.avatarRevision) return res.status(404).json({ message: "Avatar not found" });
     const data = await readAvatar(config.avatarStorageDir, req.userId, user.avatarRevision);
     res.set("Content-Type", "image/jpeg");
-    res.set("Cache-Control", "private, max-age=31536000, immutable");
     res.send(data);
   } catch (err) {
     if (err.code === "ENOENT") return res.status(404).json({ message: "Avatar not found" });

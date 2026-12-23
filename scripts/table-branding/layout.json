@@ -1,5 +1,5 @@
 {
-  "revision": "H rails with www.youbilliards.com (2026-12-18); V2 pocket logos and gold short-cushion wordmark unchanged",
+  "revision": "F5 CP pocket logos (2026-12-23), V2 placement with H rails and short-cushion wordmark unchanged",
   "placements": [
     {
       "label": "short-1",
@@ -609,5 +609,5 @@
     ]
   ],
   "logo_source": "CuePhys/Resources/Assets.xcassets/BrandLogoMark.imageset/brand.logo-mark.svg",
-  "logo_source_sha256": "03693dfdffe0d2553e93f0186dcf7c5ac8937352bb3396633f1b0df35dd52fbc"
+  "logo_source_sha256": "5cc74023526f34900daaae5df819377b28d9dac20d105b8964084ba9299b66eb"
 }
