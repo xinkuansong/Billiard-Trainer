@@ -1,0 +1,7 @@
+interface:
+  display_name: "CuePhys 产品全书"
+  short_description: "开发前查阅项目规则和原件，完成后同步全书、变更和复核队列"
+  default_prompt: "使用 $product-handbook 查明本次任务涉及的产品规则、原件与影响范围，完成已授权的修改和验证后同步全书。"
+
+policy:
+  allow_implicit_invocation: true

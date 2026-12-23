@@ -1,0 +1,82 @@
+key	zh-Hans	zh-Hant	en
+theoryT10Lead	从距离、库位和障碍，看防守留下了什么	從距離、庫位和障礙，看安全球留下什麼局面	Judge the leave by distance, rails and blockers
+theoryT10Detail	拉开距离可以增加进攻难度，贴库可能限制杆法，障碍球可以挡住直接路线。用这三个角度检查防守，再看自己能否做成、对手会怎样应对。	拉開距離能增加進攻難度，母球貼庫可能限制桿法，障礙球則能擋住直接路線。從這三個角度檢查防守，再看自己能不能做到、對手會怎麼回應。	Distance can make a shot harder. A rail can limit cueing. A blocker can take away a direct path. Check all three, then consider how reliably you can play the safety and how your opponent might respond.
+theoryT10Caption	三个维度可以配合使用，但数量不等于质量。一个可靠的限制，有时比勉强凑齐三个更有效。	三種限制可以配合使用，效果還要看實際局面。確實做到一項，有時比勉強湊齊三項更有效。	You can combine these factors. One reliable restriction can be more effective than a difficult attempt to use all three.
+theoryT10Why	防守是主动塑造对手困境	主動限制對手的選擇	Limit your opponent’s options
+theoryT10Purpose	防守的目标，是限制对手下一杆，同时为自己保留机会。把母球藏住是一种方法，留下难以进攻的距离或不舒服的出杆位置，也可能有价值。要看对手实际剩下什么选择，而不只看球藏得深不深。	防守要限制對手的下一桿，也要為自己保留機會。藏住母球是一種方法，留下不好進攻的距離或不舒服的出桿位置也可能有用。看看對手實際還能怎麼打。	A safety aims to limit your opponent’s next shot while keeping chances for yourself. You can hide the cue ball, leave distance or make the cueing awkward. Look at the shots your opponent actually has left.
+theoryT10FactorsAX	防守的三个观察角度：距离、库位和障碍。可以组合，但要检查实际限制与执行把握，不能按数量直接评定质量。	從距離、庫位和障礙三個角度看防守。可以搭配使用，還要檢查實際限制和執行把握，不能光看數量評分。	Consider distance, rails and blockers together. Check how much each one limits the shot and how reliably you can achieve it. Counting factors alone won’t tell you the quality of a safety.
+theoryT10Links	图中的连线表示可以组合使用，不表示三项彼此独立，也不保证叠加后一定更好。	圖中的連線代表可以搭配。三項可能互相影響，合在一起也未必更好。	The lines show possible combinations. The factors can affect one another, and adding more won’t always help.
+theoryT10How	三个维度分别做什么	三種限制各有什麼作用？	How the three factors work
+theoryT10Separate	拉开距离	拉開距離	Leave distance
+theoryT10DistanceBody	增加母球与合法目标球之间的距离，往往能提高瞄准和控制难度。但还要看目标球离袋多远、角度是否简单，不能只用两球距离判定安全。	母球離可以合法先碰的目標球愈遠，瞄準和控制通常愈難。也要看目標球離袋口多遠、角度是否簡單。光看兩球距離還不能確定是否安全。	Leaving the cue ball farther from a legal object ball usually makes aiming and control harder. Check the object ball’s distance from the pocket and the cut angle too. Even a long shot can be easy.
+theoryT10Rail	占住库位	利用庫邊	Use the rail
+theoryT10RailBody	母球贴库可能限制低打点和舒适出杆，目标球靠库也会改变进攻与解球路线。但贴库不自动等于难打，还要检查薄球、翻袋和一库解球等选择。	母球貼庫時，可能不好打低點，也不容易順暢出桿。目標球靠庫也會改變進攻和解球路線。貼庫未必難打，還要看能否切薄球、灌球或一庫解球。	A rail can make it hard to cue low or stroke comfortably. An object ball near a rail changes the shots and escapes available. A ball on a rail can still be playable. Check for a thin cut, a bank or a one-rail kick.
+theoryT10Block	用障碍球挡住	用球擋住直接路線	Block the direct path
+theoryT10BlockBody	用另一颗球或球团挡住直接路径，让对手需要绕路。检查是否真的挡住了合法目标，以及仍可用哪些库线；即使完全遮挡，也未必难解。	用另一顆球或球堆擋住直接路線，讓對手得繞道。確認真的擋住了能合法先碰的球，再看還有哪些碰庫路線。就算完全擋住，也可能很好解。	Use a ball or cluster to force an indirect route. Check that the legal object ball is blocked and look for kick routes that are still open. A full snooker may still leave a simple escape.
+theoryT10Shadow	沿阴影走，别横切	順著遮擋區走	Travel along the shadow
+theoryT10ShadowBody	可把目标球想成光源、障碍球想成遮光物，帮助寻找遮挡区。这只是直观比喻，实际要算上球的大小和可击边缘。若母球沿遮挡区较长的方向进入，通常比横穿狭窄区域更容易控制停点。	可以把目標球想成光源，把擋路的球想成遮光物，用影子找出遮擋區。實際判斷時，要把球的大小和仍能碰到的邊緣算進去。讓母球沿遮擋區較長的方向進入，通常比橫穿狹窄區域更容易控制停點。	Picture the object ball as a light source and the blocker casting a shadow. Use the shadow as a guide, allowing for ball size and any edge your opponent can still hit. It’s usually easier to control the cue ball’s finish along the length of the shadow than across its narrow width.
+theoryT10Simplify	从想要的结果，退到能稳定做到的结果	從理想落點退到能穩定做到的選擇	Choose a safety you can play reliably
+theoryT10StepsAX	检查三种限制的组合，复杂方案难以执行时简化到两种或一种。阶梯表示简化思路，不是防守质量等级。	檢查三種限制能否搭配。太難時可以簡化成兩項或一項。階梯表示怎麼簡化，沒有替安全球評等。	Look for all three restrictions. If the shot is too hard, simplify to two or one. The steps describe how to simplify a safety, without ranking its quality.
+theoryT10Resources	评估资源	盤點可以利用的球和空間	Check what’s available
+theoryT10ResourcesBody	看看可用的障碍球、库边和空间，也看对手有哪些合法目标。	找出可以利用的障礙球、庫邊和空間，也看看對手有哪些球可以合法先碰。	Look for blockers, rails and open space. Identify all the balls your opponent may legally hit first.
+theoryT10Combine	检查组合	檢查能否搭配	Can all three work?
+theoryT10CombineBody	能否同时利用距离、库位和障碍？先看路线是否可靠，不为凑齐三项增加无谓难度。	能同時利用距離、庫位和障礙嗎？先看路線穩不穩，別為了湊齊三項增加不必要的難度。	Can you use distance, a rail and a blocker together? Check that the route is reliable before adding difficulty just to include all three.
+theoryT10Pair	简化到两项	簡化成兩項	Try two factors
+theoryT10PairBody	例如远距离加遮挡。检查其中一项失手后，另一项是否仍有效。	例如拉開距離再擋住路線。想想其中一項沒做到時，另一項是否還有效。	For example, leave distance and a blocker. If one part goes wrong, will the other still help?
+theoryT10Single	保住一项	保住一項	Keep one restriction
+theoryT10SingleBody	复杂方案不稳时，选一个能做成的限制，再与进攻方案比较。	複雜的路線不穩時，選一項做得到的限制，再和進攻方案比較。	If the complex route is unreliable, choose one restriction you can achieve and compare it with attacking.
+theoryT10Priority	确定主要控制对象	決定哪顆球最需要控制	Decide which ball matters most
+theoryT10PriorityBody	可以重点控制母球或目标球，让另一颗去较宽的区域；必要时仍需同时控制两球。检查落袋、组合球和容易的解球路线。	可以重點控制母球或目標球，讓另一顆停在較寬的區域。必要時仍要兼顧兩顆球。檢查可能的落袋、組合球和容易的解球路線。	You can focus on the cue ball or the object ball and give the other a wider landing area. Sometimes both need tight control. Check for balls dropping, combinations and easy escapes.
+theoryT10Gain	可以得到什么	能得到什麼	Benefit
+theoryT10Check	还要检查什么	還要檢查什麼	Check
+theoryT10One	1 项	1 項	One
+theoryT10OneGain	集中做好一个限制	集中做好一項限制	Focus on one restriction
+theoryT10OneCheck	是否仍留简单进攻	還有簡單進攻嗎？	Easy shot left?
+theoryT10Two	2 项	2 項	Two
+theoryT10TwoGain	两种限制相互补充	兩項互相補足	One backs up the other
+theoryT10TwoCheck	路线是否难以兼顾	兩條路線能兼顧嗎？	Can you do both?
+theoryT10Three	3 项	3 項	Three
+theoryT10ThreeGain	限制更多种选择	限制更多選擇	Fewer options
+theoryT10ThreeCheck	能否稳定执行	能穩定做到嗎？	Can you repeat it?
+theoryT10Before	出手前再过一遍	出桿前再檢查一次	One last check
+theoryT10FarQ	距离有用吗？	距離有用嗎？	Does distance help?
+theoryT10FarA	拉开后，对手是否仍有简单的进球角度或袋口球？	拉開後，對手還有簡單的角度或袋口球嗎？	Does your opponent still have an easy angle or a ball hanging in a pocket?
+theoryT10RailQ	库位限制了什么？	庫位限制了什麼？	What does the rail limit?
+theoryT10RailA	是否真的影响出杆、杆法或进攻路线？	真的影響出桿、桿法或進攻路線嗎？	Does it actually affect cueing, spin or the attacking line?
+theoryT10BlockQ	障碍挡住了吗？	真的擋住了嗎？	Is the path blocked?
+theoryT10BlockA	检查目标球两侧，以及对手其他合法目标。	檢查目標球兩側，也要看對手其他可以合法先碰的球。	Check both edges of the object ball and any other legal targets.
+theoryT10AimQ	控制重点清楚吗？	控制重點清楚嗎？	Which ball needs precision?
+theoryT10AimA	哪颗球必须到位，哪颗可以落在较宽的区域？	哪一顆必須到位？哪一顆能停在寬一點的區域？	Which one must land on a spot and which has more room?
+theoryT10MissQ	有没有遗漏的机会？	有沒有漏看的機會？	What could you be missing?
+theoryT10MissA	再看组合球、翻袋、容易的解球，以及自己击球的合法性。	再看一次組合球、灌球和容易的解球路線，也確認自己的擊球合法。	Check for combinations, banks and easy escapes. Make sure your own shot is legal.
+theoryT10AreaQ	落位区够宽吗？	落位區夠寬嗎？	Is the landing area wide enough?
+theoryT10AreaA	尽量沿可用区域较长的方向进入，留出力度余地。	盡量沿可用區域的長邊進入，讓力道多一點容許空間。	Enter along the length of the area when you can. It gives you more margin for speed.
+theoryT10Execute	选好后，像认真进攻一样完成准备和出杆。防守也需要准确的厚度、速度和旋转，不能因为不瞄袋口就随手一推。	選好打法後，和認真進攻時一樣做好準備再出桿。安全球也要打準厚薄、速度和旋轉。即使不用瞄袋口，還是得把球送到預定位置。	Prepare and deliver the stroke with the same care you’d give a shot at a pocket. A safety needs the right hit thickness, speed and spin even when you’re aiming away from a pocket.
+theoryT10When	什么时候进这条线	什麼時候考慮防守？	When to consider a safety
+theoryT10WhenBody	进攻把握不足、后续路线困难，或防守能明显改善局面时，都值得把安全球放进比较。有自由球也不等于必须清台，可以先改善问题球，但不能把对手下一次犯规当成必然。	進攻把握不大、後續路線困難，或防守能明顯改善局面時，都值得比較安全球。有自由球也可以先處理難打的球。別把計畫建立在對手下一次一定會犯規的假設上。	Compare a safety when the shot is uncertain, the run is difficult or defense could improve your position. Even with ball in hand, you can work on a problem ball before trying to run out. Don’t count on another foul.
+theoryT10Early	尽早比较进攻与防守，能保留更多选择。决定防守后，也要有明确的预期落点和下一步目的。	早點比較進攻和防守，能保留更多選擇。決定防守後，先想清楚預期落點和下一步的目的。	Consider offense and defense early while you still have options. If you play safe, pick a landing area and decide what you want to achieve next.
+theoryT10Rules	八球与九球的合法目标不同，障碍是否有效必须按当前规则判断。藏住一颗目标，不代表八球里其他合法球也被挡住。	八號球和九號球可以合法先碰的目標不同。要按目前的規則判斷遮擋有沒有效。打八號球時，藏住一顆也可能留下其他合法目標。	Legal targets differ in eight-ball and nine-ball. Judge the blocker under the rules you’re playing. In eight-ball, hiding one ball may leave another legal target open.
+theoryT10Opponent	面对解球能力强的对手，要重新评估防守的实际收益，而不是一律转成冒险进攻。桌面空旷时，可以更多利用距离、角度和库位。	對手很會解球時，重新估計安全球實際能帶來多少好處，不必一律改成冒險進攻。檯面空曠時，多利用距離、角度和庫位。	If your opponent is good at escaping safeties, weigh how much this safety gains you. You don’t have to take a risky shot. When the balls are spread out, use distance, angles and rails.
+theoryT10WrongHide	以为安全球就是「藏球」	以為打安全球只要藏球	Thinking a safety only means hiding a ball
+theoryT10RightHide	还要看距离与库位，并检查对手实际有哪些进攻和解球路线。	還要看距離和庫位，檢查對手實際能走的進攻和解球路線。	Check the distance and rail positions. What shots or escapes does your opponent have?
+theoryT10WrongBoth	同时精确控母球和目标球	兩顆球都要求精準到位	Trying to place both balls perfectly
+theoryT10RightBoth	先确定哪颗必须精确到位，让另一颗有更宽的容许区域。两球都要精确控制时，重新评估执行把握。	先決定哪顆球的停點要抓得準，另一顆多留點餘地。如果兩顆球都得停得很準，再想想自己有沒有把握。	Pick the ball that needs precision and give the other more room. If both have to be exact, reconsider whether you can do it reliably.
+theoryT10WrongRail	目标球靠库，就认为一定难解	以為目標球靠庫就一定難解	Assuming a ball by a rail is hard to hit
+theoryT10RightRail	靠库有时会增加可碰到目标球的解球路线。看具体库线和可击范围，不能用固定离库距离一概判断。	靠庫有時反而多了能碰到目標球的解球路線。看實際的庫線和能碰到的範圍，沒有一個固定離庫距離適用於所有情況。	A ball near a rail can sometimes be reached by more kick routes. Look at the actual lines and hittable edges. No fixed distance from the rail works in every layout.
+theoryT10WrongFirst	停在第一眼看到的方案就出手	看到第一個方案就出桿	Playing the first safety you see
+theoryT10RightFirst	再看一个替代方案，并从对手的位置检查解球与反防路线，再作选择。	再找一個選擇，從對手的位置檢查解球和反防路線，再做決定。	Find one alternative. Look for escapes and return safeties from your opponent’s position before choosing.
+theoryT10Distance	距离	距離	Distance
+theoryT10DistanceTag	检查长距离难度	看長球難度	Long shot
+theoryT10Rails	库位	庫位	Rail
+theoryT10RailsTag	检查出杆与路线	看出桿和路線	Cueing and paths
+theoryT10Blockers	障碍	障礙	Blocker
+theoryT10BlockTag	挡住直接路径	擋住直接路線	No direct hit
+theoryT10FigureTitle	三个角度，检查实际限制	三個面向，檢查實際限制	What does each factor limit?
+theoryT10FigureNote	可以组合 · 数量不等于质量	可以搭配，別光看數量	More factors don’t always help
+theoryT10All	3 维	3 項	3
+theoryT10AllTag	距离 + 库位 + 障碍	距離、庫位、障礙	Distance, rail, blocker
+theoryT10TwoRung	2 维	2 項	2
+theoryT10PairTag	常见：远 + 挡	常見的遠球加遮擋	Distance + blocker
+theoryT10OneRung	1 维	1 項	1
+theoryT10OneTag	保住可靠限制	保留可靠的限制	Reliable restriction
+theoryT10LadderTitle	难以执行时，简化方案	難以執行時，簡化打法	Simplify a difficult safety

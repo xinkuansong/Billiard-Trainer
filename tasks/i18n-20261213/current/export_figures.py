@@ -1,16 +1,17 @@
-"""Offline figure candidates. Default C00 or --batch C01-C02. Requires macOS and the Swift toolchain.
+"""Offline figure candidates. Default C00. Use --batch to select an offline group. Requires macOS and the Swift toolchain.
 
 python3 -B tasks/i18n-20261213/current/export_figures.py --output output/x1/candidate
 Repeat with --check to validate without writing. Only TutorialFigures/ contains assets.
 """
 import argparse
+import csv
 import hashlib
 import json
 from pathlib import Path
 import subprocess
 import tempfile
 
-from content import FIGURES, ROOT, unique
+from content import FIGURES, INDEX, ROOT, unique
 from figure_inputs import RESOURCES, collect
 
 PUBLICATION = ROOT / "content/tutorial-figures-manifest.json"
@@ -18,6 +19,31 @@ MASTERS = RESOURCES / "DrillTutorials"
 DRILLS = ("drill_c001", "drill_c010")
 NEXT_DRILLS = ("drill_c009", "drill_c012", "drill_c022", "drill_c023")
 SCENE = [0, 0, 1440, 2560]
+BATCHES = {"C00": (0, 0), "C01-C02": (1, 2), "C03-C10": (3, 10),
+           "C11-C24": (11, 24), "C25-C35": (25, 35), "C36-C43": (36, 43)}
+
+
+def batches(index=INDEX):
+    """Partition frozen drill rows once, independent of translation progress."""
+    result = {key: [] for key in BATCHES}
+    seen = set()
+    with index.open(encoding="utf-8-sig") as stream:
+        for row in csv.DictReader(stream):
+            name = row["ID"]
+            if name in seen:
+                raise ValueError(f"duplicate content ID: {name}")
+            seen.add(name)
+            if not name.startswith("drill_"):
+                continue
+            code = row["内容包"]
+            group, = (key for key, (lo, hi) in BATCHES.items()
+                      if code in {f"C{i:02}" for i in range(lo, hi + 1)})
+            result[group].append(name)
+    if len([name for name in seen if name.startswith("drill_")]) != 74:
+        raise ValueError("v1 requires 74 distinct drills")
+    if set(result["C00"]) != set(DRILLS) or set(result["C01-C02"]) != set(NEXT_DRILLS):
+        raise ValueError("pilot or fundamentals group changed")
+    return {key: tuple(sorted(names)) for key, names in result.items()}
 
 
 def read_json(path):
@@ -35,6 +61,8 @@ def inputs(drills=DRILLS):
     queue = {}
     for drill in drills:
         for stem, row in collect(drill, publication).items():
+            if stem in queue:
+                raise ValueError(f"{stem}: duplicate figure across drills")
             initial = stem.endswith("_initial")
             expected = "initial" if initial else "shot-with-footer-v1"
             if (row["layout"] != expected or (row["params"] is None) != initial
@@ -45,9 +73,13 @@ def inputs(drills=DRILLS):
             entry = figures[filename]
             if len(old) != entry["bytes"]:
                 raise ValueError(f"{filename}: published byte count mismatch")
+            digest = hashlib.sha256(old).hexdigest()
+            if (entry.get("sha256") != digest or entry.get("pixels") != list(row["sourcePixels"])
+                    or entry.get("outputLayout") != ("scene-only-v1" if initial else expected)):
+                raise ValueError(f"{filename}: published layout or digest mismatch")
             queue[stem] = {**row, "sourcePixels": list(row["sourcePixels"]),
                            "src": entry["src"], "src_md5": entry["src_md5"],
-                           "publishedSHA256": hashlib.sha256(old).hexdigest()}
+                           "publishedSHA256": digest}
     return quality, queue
 
 
@@ -118,11 +150,11 @@ def run(output, check=False, drills=DRILLS):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--batch", choices=("C00", "C01-C02"), default="C00")
+    parser.add_argument("--batch", choices=tuple(BATCHES), default="C00")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     try:
-        report = run(args.output, args.check, DRILLS if args.batch == "C00" else NEXT_DRILLS)
+        report = run(args.output, args.check, batches()[args.batch])
     except (KeyError, ValueError, OSError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"X1: {exc}\n")
     print(f"Verified {report['count']} HEIC, q{report['quality']}, {report['total_bytes']} bytes")

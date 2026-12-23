@@ -1,0 +1,1836 @@
+{
+  "asset.activity": {
+    "evidence": [
+      "project.yml#L247-L265",
+      "CuePhys.xcodeproj/project.pbxproj#L5111",
+      "project.yml#L188",
+      "CuePhysLiveActivity/RestTimerLiveActivity.swift#L16-L41"
+    ],
+    "finding": "休息计时由扩展按 RestTimerAttributes 生成锁屏内容，灵动岛展开态另分左右与下方区域。检查倒计时要分别看两种系统呈现。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.audio": {
+    "evidence": [
+      "project.yml#L135-L143",
+      "CuePhys/Core/Audio/ShotSound.swift#L25-L36",
+      "CuePhys/Core/Audio/ShotSoundBank.swift#L160-L169",
+      "CuePhys/Core/Audio/ShotSoundBank.swift#L320-L339",
+      "CuePhys/Core/Audio/TrainingMusicPlayer.swift#L61",
+      "CuePhys/Resources/Audio/CREDITS.md#L78-L98",
+      "CuePhys/Resources/Audio/CREDITS.md#L142-L149",
+      "CuePhys/Resources/Audio/Music/CREDITS.md#L1-L5",
+      "CuePhys.xcodeproj/project.pbxproj#L4813",
+      "project.yml#L141",
+      "project.yml#L99"
+    ],
+    "finding": "击球按事件前缀选样本，方向和力度反馈读取 ui_aim_metal 与 ui_power_metal。静台从 Audio/Music 读取，系统通知另需根目录声音，排查静音应先分清触发场景。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.brand": {
+    "evidence": [
+      "CuePhys/Features/Profile/Views/BrandPresentation.swift#L17-L22",
+      "CuePhys/Features/Profile/Views/BrandPresentation.swift#L48",
+      "CuePhys/Features/Profile/Views/BrandPresentation.swift#L96",
+      "project.yml#L144-L146",
+      "docs/design/CuePhys品牌视觉标准.md#L44-L52",
+      "CuePhys.xcodeproj/project.pbxproj#L5003",
+      "project.yml#L144",
+      "project.yml#L91"
+    ],
+    "finding": "同名海报先查 JPG 路径，找不到再查 PNG。影片单独查 MP4，所以海报可见仍需检查视频文件名和子目录。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.catalog": {
+    "evidence": [
+      "project.yml#L188-L191",
+      "CuePhys/Core/DesignSystem/BTBrandLogo.swift#L6-L24",
+      "scripts/verify_model_packaging.py#L9-L32",
+      "docs/design/CuePhys品牌视觉标准.md#L44-L52",
+      "CuePhys.xcodeproj/project.pbxproj#L4812",
+      "project.yml#L188",
+      "CuePhys.xcodeproj/project.pbxproj#L4825"
+    ],
+    "finding": "应用内标识使用 BrandLogoMark。包装检查会解析编译后的资源目录并核必需名称，更新主屏图标不能代替检查应用内标识。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.cloth": {
+    "evidence": [
+      "CuePhys/Core/Scene/ClothAppearance.swift#L17",
+      "CuePhys/Features/Profile/Views/SettingsView.swift#L248-L249",
+      "CuePhys.xcodeproj/project.pbxproj#L4818",
+      "CuePhys.xcodeproj/project.pbxproj#L4819",
+      "CuePhys.xcodeproj/project.pbxproj#L4820"
+    ],
+    "finding": "设置页从台呢颜色进入选择，预览名按 ClothPreview_ 加颜色原始值生成。若某一色预览缺图，先查对应名称。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.cues": {
+    "evidence": [
+      "CuePhys/Core/Scene/CueStyleModel.swift#L25-L28",
+      "CuePhys/Core/Scene/CueStyleModel.swift#L146",
+      "project.yml#L132-L134",
+      "CuePhys.xcodeproj/project.pbxproj#L5001",
+      "project.yml#L132",
+      "project.yml#L89"
+    ],
+    "finding": "CueUV 决定杆体几何缓存身份，款式图从 CueStyles 查 PNG。只有某一款缺图时，先核该款文件映射。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.decal": {
+    "evidence": [
+      "CuePhys/Core/Scene/TableBranding.swift#L25-L27",
+      "CuePhys/Core/Scene/TableAppearance.swift#L151",
+      "CuePhys/Core/Scene/AngleTrainingScene.swift#L1924",
+      "CuePhys.xcodeproj/project.pbxproj#L5038",
+      "CuePhys.xcodeproj/project.pbxproj#L5039"
+    ],
+    "finding": "桌体安装贴花时同时需要网格 JSON 和蒙版 PNG。角度场景切换视角时仅在透视 3D 显示，俯视看不到贴花可能符合预期。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.legacy": {
+    "evidence": [
+      "project.yml#L72-L80",
+      "scripts/verify_model_packaging.py#L85-L113",
+      "project.yml#L79",
+      "project.yml#L78"
+    ],
+    "finding": "工程显式排除无前缀旧桌体与 LegacyModels。排查旧模型误入包时要同时看项目生成配置和生成后的资源阶段。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.lighting": {
+    "evidence": [
+      "CuePhys/Core/Scene/ClothSpecularLTC.swift#L12-L36",
+      "CuePhys/Core/Scene/StaticClothIrradiance.swift#L16-L30",
+      "CuePhys/Core/Scene/MobileRailAppearance.swift#L11-L13",
+      "CuePhys/Core/Scene/MobileTableRendering.swift#L34",
+      "CuePhys/Core/Scene/MobileTableRendering.swift#L358-L359",
+      "CuePhys.xcodeproj/project.pbxproj#L4824",
+      "CuePhys.xcodeproj/project.pbxproj#L5037",
+      "CuePhys.xcodeproj/project.pbxproj#L5013",
+      "CuePhys.xcodeproj/project.pbxproj#L5011",
+      "CuePhys.xcodeproj/project.pbxproj#L5012",
+      "CuePhys.xcodeproj/project.pbxproj#L5014",
+      "CuePhys.xcodeproj/project.pbxproj#L5015"
+    ],
+    "finding": "台呢高光、静态照度和库边可见性各有独立版本与摘要。袋口遮蔽还要求图像和边界同时可读，单换环境 HDR 无法补齐。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.materials": {
+    "evidence": [
+      "CuePhys/Core/Scene/TableSurfaceTextures.swift#L9-L11",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L99-L103",
+      "CuePhys.xcodeproj/project.pbxproj#L5009",
+      "CuePhys.xcodeproj/project.pbxproj#L5010",
+      "CuePhys.xcodeproj/project.pbxproj#L5061"
+    ],
+    "finding": "加载桌体时预取木纹与皮革纹理。皮革法线和粗糙度各占一张图，排查凹凸与反光差异要分别核对。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.models": {
+    "evidence": [
+      "CuePhys/Core/Scene/ModelAssetTrial.swift#L3-L29",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L115",
+      "CuePhys/Core/Scene/CueStyleModel.swift#L25-L28",
+      "scripts/verify_model_packaging.py#L32-L43",
+      "scripts/verify_model_packaging.py#L66-L107",
+      "CuePhys.xcodeproj/project.pbxproj#L5017",
+      "CuePhys.xcodeproj/project.pbxproj#L5016"
+    ],
+    "finding": "桌体 TaiQiuZhuo 与杆体 CueUV 分别按生产身份查找，文件名前缀仍含 Trial 以保持缓存识别。清理旧模型时须按完整文件名区分。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.originals": {
+    "evidence": [
+      "project.yml#L94-L98",
+      "project.yml#L160-L168",
+      "scripts/publish_tutorial_figures.py#L227-L238",
+      "project.yml#L96"
+    ],
+    "finding": "母版目录排除在整目录打包之外。当前盘点有 1842 张 PNG，工程注释里的 1343 张是历史值，不能用数量差直接判为可删原件。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.pipe": {
+    "evidence": [
+      "CuePhys/Core/Scene/DefensePipeTable.swift#L19-L20",
+      "project.yml#L66-L70",
+      "project.yml#L108-L110",
+      "CuePhys.xcodeproj/project.pbxproj#L5020",
+      "project.yml#L108",
+      "project.yml#L92",
+      "CuePhys/Core/Scene/DefensePipeTable.swift#L16-L45"
+    ],
+    "finding": "读取 pipe-grid 时校验元数据摘要、网格布局和二进制摘要。失败时共享表返回空值并记录几何回退，看到球桌画面无法判断是否使用查找表。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.previews": {
+    "evidence": [
+      "project.yml#L93-L105",
+      "project.yml#L150-L156",
+      "project.yml#L169-L176",
+      "project.yml#L104",
+      "project.yml#L144-L146"
+    ],
+    "finding": "旧逐帧目录仍有 1313 张 PNG，课程视频目录本次为空。两者均排除出包，品牌片另有独立资源声明。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.room": {
+    "evidence": [
+      "CuePhys/Resources/TrainingRoom/README.md#L3-L15",
+      "scripts/verify_model_packaging.py#L35-L53",
+      "CuePhys.xcodeproj/project.pbxproj#L4815",
+      "CuePhys.xcodeproj/project.pbxproj#L4816",
+      "CuePhys.xcodeproj/project.pbxproj#L4817",
+      "CuePhys/Core/Scene/BakedTrainingRoom.swift#L140-L157"
+    ],
+    "finding": "显示房间时墙体选 shell，反射路径保留 perimeter。调整开关灯外观后要分别核对房间与球面反射。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.stickers": {
+    "evidence": [
+      "CuePhys/Core/Scene/BallStickerAppearance.swift#L27",
+      "CuePhys/Core/Scene/BallStickerAppearance.swift#L108",
+      "project.yml#L129-L131",
+      "CuePhys.xcodeproj/project.pbxproj#L4814",
+      "project.yml#L129",
+      "project.yml#L88"
+    ],
+    "finding": "球面样式图按名读取 PNG，贴图朝向另取 BallStickerUVFrames.json。排查球号方向异常时应把图与定位数据成对核对。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.styles": {
+    "evidence": [
+      "CuePhys/Core/Scene/TableAppearance.swift#L72-L96",
+      "CuePhys/Features/Profile/Views/SettingsView.swift#L245-L246",
+      "CuePhys.xcodeproj/project.pbxproj#L5040",
+      "CuePhys.xcodeproj/project.pbxproj#L5041",
+      "CuePhys.xcodeproj/project.pbxproj#L5042"
+    ],
+    "finding": "设置页用 TableStylePreview_ 查样式预览，桌面材质另按 TableWood_ 查木纹。两者共用样式原始值，换图要分开核对。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.thumbnails": {
+    "evidence": [
+      "CuePhys/Core/Components/BTBakedDrillTable.swift#L11",
+      "project.yml#L157-L159",
+      "docs/design/CuePhys品牌视觉标准.md#L52",
+      "CuePhys.xcodeproj/project.pbxproj#L5005",
+      "project.yml#L157",
+      "project.yml#L95"
+    ],
+    "finding": "动作缩略图以 drillId 在 DrillThumbnails 查找 PNG，缺失时返回空值。更改显示标题无需随之重命名图片。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "asset.tutorial": {
+    "evidence": [
+      "project.yml#L160-L168",
+      "scripts/publish_tutorial_figures.py#L227-L238",
+      "CuePhys/Data/Services/DrillContentService.swift#L281",
+      "CuePhys.xcodeproj/project.pbxproj#L5059",
+      "project.yml#L166",
+      "project.yml#L97",
+      "content/tutorial-figures-manifest.json#L1-L10",
+      "CuePhys/Data/Services/DrillContentService.swift#L275-L283"
+    ],
+    "finding": "发布清单的 704 个图名逐一对应 HEIC 文件及 PNG 母版。读取扩展名按 HEIC、PNG、JPG 排列，清单核对不涵盖解码显示。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "view.AboutView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L31",
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L122",
+      "CuePhys/Features/Training/Views/Utilities/TrainingHelpView.swift#L47",
+      "CuePhys/Features/Profile/Views/AboutView.swift#L4-L56",
+      "docs/design/v47/baseline-screenshots.sha256#L62",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L31",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L62",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L64"
+    ],
+    "finding": "从“我的”和训练帮助都能到达关于页。应用身份、反馈、法律信息与版权分段呈现，反馈入口可从这里定位。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.AccuracyPracticeView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L88",
+      "CuePhys/App/MainTabView.swift#L308",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L42",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L331",
+      "CuePhys/App/MainTabView.swift#L310",
+      "CuePhys/Features/AccuracyPractice/AccuracyPracticeView.swift#L4-L56"
+    ],
+    "finding": "俯视和透视入口分别传入不同的 is3D 参数。页面监听应用活跃状态和会员变化，切后台回来时还需留意练习状态。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.ActiveTrainingView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L8",
+      "CuePhys/App/MainTabView.swift#L92",
+      "CuePhys/Features/Training/Views/ActiveTrainingView.swift#L4-L56",
+      "tasks/app-interface-redesign/inventory/B01-T.md#L17",
+      "tasks/app-interface-redesign/inventory/B01-T.md#L18"
+    ],
+    "finding": "进行中、写心得和训练总结按阶段切换，共用本次训练的视图模型。查找训练结束后的心得入口可沿阶段切换追踪。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.AimPointSceneTrainingView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L59",
+      "CuePhys/App/MainTabView.swift#L285",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L39",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L330",
+      "CuePhys/App/MainTabView.swift#L287",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L41",
+      "CuePhys/Features/AngleTraining/Views/AimPointSceneTrainingView.swift#L664-L716",
+      "docs/design/v47/baseline-screenshots.sha256#L43",
+      "docs/design/v47/baseline-screenshots.sha256#L44"
+    ],
+    "finding": "场景瞄准点按入口指定初始机位。切换训练视图时还会更新球桌偏好，编辑控件布局时有保护条件。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.AimPointTrainingView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L58",
+      "CuePhys/App/MainTabView.swift#L282",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L37",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L329",
+      "CuePhys/Features/AngleTraining/Views/AimPointTrainingView.swift#L188-L240",
+      "docs/design/v47/baseline-screenshots.sha256#L42"
+    ],
+    "finding": "页面先判断是否展示结果，再检查次数上限，最后判断是否有题。因此最后一题的结果与下一题受限可以先后出现。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.AimingCorrectionView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L36",
+      "CuePhys/App/MainTabView.swift#L242",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L19",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L319",
+      "CuePhys/Features/AngleTraining/Views/AimingCorrectionView.swift#L9-L61",
+      "CuePhys/Features/AngleTraining/Views/AimingCorrectionView.swift#L53-L70",
+      "docs/design/v47/baseline-screenshots.sha256#L20",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L52"
+    ],
+    "finding": "力度、高低杆和左右塞共用控制区，阅读时可将理想与实际、厚度和加塞章节与求解对照放在一起看。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.AimingMethodsView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L35",
+      "CuePhys/App/MainTabView.swift#L239",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L17",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L317",
+      "CuePhys/Features/AngleTraining/Views/AimingMethodsView.swift#L12-L64",
+      "docs/design/v47/baseline-screenshots.sha256#L19",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L51"
+    ],
+    "finding": "三种方法共用切角状态，初值取半球。比较方法时保持同一切角，可以避免把球形变化误当成方法差异。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.AimingPrincipleView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L34",
+      "CuePhys/App/MainTabView.swift#L236",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L15",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L316",
+      "CuePhys/Features/AngleTraining/Views/AimingPrincipleView.swift#L10-L62",
+      "docs/design/v47/baseline-screenshots.sha256#L18",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L50"
+    ],
+    "finding": "从术语系统读起，文内练习卡把读者引向估角练习，便于读完原理后检验判断。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.AngleDynamicView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L40",
+      "CuePhys/App/MainTabView.swift#L254",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L27",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L326",
+      "CuePhys/Features/AngleTraining/Views/AngleDynamicView.swift#L4-L56",
+      "docs/design/v47/baseline-screenshots.sha256#L24"
+    ],
+    "finding": "动态角度按相机模式区分透视画面，首次拖动提示使用持久偏好。再次打开时提示可能已经消失。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.AngleHomeView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L17",
+      "CuePhys/App/MainTabView.swift#L49",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L294-L346",
+      "docs/design/v47/baseline-screenshots.sha256#L12",
+      "docs/design/v47/baseline-screenshots.sha256#L13",
+      "docs/design/v47/baseline-screenshots.sha256#L14",
+      "docs/design/v47/baseline-screenshots.sha256#L15",
+      "docs/design/v47/baseline-screenshots.sha256#L16",
+      "docs/design/v47/baseline-screenshots.sha256#L17",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L36"
+    ],
+    "finding": "未选分区时默认看全部练习。分区、主题和搜索词分别保留状态，找不到卡片时可逐项排查筛选条件。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.AngleSessionDetailView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L21",
+      "CuePhys/Features/History/Views/HistoryCognitiveDetailView.swift#L17",
+      "CuePhys/Features/AngleTraining/Views/AngleSessionDetailView.swift#L16-L68",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L21"
+    ],
+    "finding": "历史页拿到会话后才构造详情，详情还按开始日期判断是否需要会员权限。历史列表有记录并不保证内容直接展开。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.AvatarCropView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L28",
+      "CuePhys/Features/Profile/Views/PersonalInfoView.swift#L56",
+      "CuePhys/Features/Profile/Views/AvatarCropView.swift#L3-L49",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L24"
+    ],
+    "finding": "个人信息页传入原图，裁剪页提供圆形缩放预览，并通过确认回调交还图片。预览变化与资料保存是两个步骤。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.BallExtractionView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L63",
+      "CuePhys/App/MainTabView.swift#L334",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L59",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L353",
+      "CuePhys/Features/BallExtraction/Views/BallExtractionView.swift#L17-L69",
+      "CuePhys/Features/BallExtraction/Views/BallExtractionView.swift#L76-L86",
+      "CuePhys/Features/BallExtraction/Views/BallExtractionView.swift#L105-L110",
+      "docs/design/v47/baseline-screenshots.sha256#L48"
+    ],
+    "finding": "选图后依次校准、标球，再将确认的球形交给走位编排、思路训练或三球规划。检查导入差异时应对照确认后的球形。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.BallFeelView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L41",
+      "CuePhys/App/MainTabView.swift#L312",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L50",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L321",
+      "CuePhys/Features/AngleTraining/Views/BallFeelView.swift#L5-L57",
+      "docs/design/v47/baseline-screenshots.sha256#L25",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L55"
+    ],
+    "finding": "球感文章在厚度与视角示意后提供场景估角练习入口，便于把阅读中的判断带到球桌上。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.BallStickerSettingsView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L78",
+      "CuePhys/Features/Profile/Views/SettingsView.swift#L252",
+      "CuePhys/Features/Profile/Views/BallStickerSettingsView.swift#L3-L45",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L36"
+    ],
+    "finding": "点击球贴纸样式会更新共享偏好，选中指示和辅助功能状态都读取同一值。检查选择反馈时两者应一致。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.BankPracticeSettings": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L96",
+      "CuePhys/Features/BankPractice/BankPracticeView.swift#L31",
+      "CuePhys/Features/BankPractice/BankPracticeSettings.swift#L3-L55"
+    ],
+    "finding": "翻袋设置用草稿承接配置，包含自由练习开关和恢复重试。进入设置与启动新一轮分别处理。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.BankPracticeView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L95",
+      "CuePhys/App/MainTabView.swift#L298",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L46",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L376",
+      "CuePhys/Features/BankPractice/BankPracticeView.swift#L5-L57",
+      "CuePhys/Features/BankPractice/BankPracticeView.swift#L211-L221"
+    ],
+    "finding": "翻袋结果会区分袋角、碰库次数、库序和未进袋。复盘失败时先看具体原因，避免把所有偏差都归到瞄准。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.BankShotView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L69",
+      "CuePhys/App/MainTabView.swift#L315",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L51",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L373",
+      "CuePhys/Features/AngleTraining/Views/BankShotView.swift#L10-L60"
+    ],
+    "finding": "翻袋线路工具把点袋动作交给选袋逻辑，并提供原理说明。覆盖表里的定向检查是旧记录，不能外推到当前包。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.BatchAuthoringView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L66",
+      "CuePhys/App/RootView.swift#L276",
+      "CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift#L67",
+      "CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift#L258-L310",
+      "CuePhys/App/RootView.swift#L262-L277"
+    ],
+    "finding": "批量编排从提取页接收共享上下文，另有调试入口。已有目标文件的覆盖确认属于制作工具流程。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.BatchBallExtractionView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L65",
+      "CuePhys/Features/BatchDrillStudio/BatchDrillStudioCore.swift#L525",
+      "CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift#L16-L72",
+      "CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift#L67"
+    ],
+    "finding": "工作室把批次上下文交给提取页，确认后可继续编排。此链路登记为模拟器工具，应与普通拍照导入分开查找。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.BatchDrillStudioView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L64",
+      "CuePhys/App/MainTabView.swift#L338",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L61",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/BatchDrillStudio/BatchDrillStudioCore.swift#L501-L553",
+      "CuePhys/App/MainTabView.swift#L335-L340",
+      "docs/design/v47/baseline-screenshots.sha256#L49",
+      "tasks/app-interface-redesign/inventory/B01-SHELL.md#L9-L16"
+    ],
+    "finding": "工作室按已保存序列和未登记动作分别汇总进度，适合制作人员查漏。模拟器分支不代表用户设备上的练习入口。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.ClothColorSelectionView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L80",
+      "CuePhys/Features/Profile/Views/SettingsView.swift#L249",
+      "CuePhys/Features/Profile/Views/ClothColorSelectionView.swift#L4-L56",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L35"
+    ],
+    "finding": "选择台呢色时同时展示房间、球桌与台呢组合，点击写入台呢偏好。排查颜色差异时需记录另外两个样式。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.ContactPointTableView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L42",
+      "CuePhys/App/MainTabView.swift#L233",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L14",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L320",
+      "CuePhys/Features/AngleTraining/Views/ContactPointTableView.swift#L3-L55",
+      "docs/design/v47/baseline-screenshots.sha256#L26",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L54"
+    ],
+    "finding": "对照表把切角与估角距离分开保存，初值分别为 30° 和 0.55 米。比较时可固定其中一个变量。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.CushionEnglishAtlasView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L39",
+      "CuePhys/App/MainTabView.swift#L250",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L25",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L336",
+      "CuePhys/Features/AngleTraining/Views/CushionEnglishAtlasView.swift#L5-L57",
+      "docs/design/v47/baseline-screenshots.sha256#L23"
+    ],
+    "finding": "库边图谱向教学球桌传入力度、杆头垂直位置和库边选择。阅读图谱时需同时关注当前库边与击球设置。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.CustomFormationPracticeView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L84",
+      "CuePhys/App/MainTabView.swift#L275",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L32",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L352",
+      "CuePhys/Features/CustomFormationPractice/CustomFormationPracticeView.swift#L4-L56"
+    ],
+    "finding": "球形库按当前身份初始化，选中练习会话后转入球桌。排查换账号后列表差异时先核对所属身份。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.CustomPlanBuilderView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L7",
+      "CuePhys/App/MainTabView.swift#L204",
+      "CuePhys/Features/Training/Views/PlanListView.swift#L71",
+      "CuePhys/App/MainTabView.swift#L206",
+      "CuePhys/Features/Training/Views/PlanListView.swift#L72",
+      "CuePhys/Features/Training/Views/CustomPlanBuilderView.swift#L20-L72",
+      "docs/design/v47/baseline-screenshots.sha256#L7",
+      "tasks/app-interface-redesign/inventory/B01-T.md#L16"
+    ],
+    "finding": "新建模板直接打开编辑器，编辑已有模板还会传入计划 ID。检查旧模板是否被带入时先看来源分支。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.DefensePracticeSettings": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L98",
+      "CuePhys/Features/DefensePractice/DefensePracticeView.swift#L33",
+      "CuePhys/Features/DefensePractice/DefensePracticeSettings.swift#L3-L55"
+    ],
+    "finding": "防守设置由草稿中的模式驱动选择器，另设恢复问题与重试入口。恢复失败时可先尝试读取已有练习。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.DefensePracticeView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L97",
+      "CuePhys/App/MainTabView.swift#L297",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L45",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L381",
+      "CuePhys/Features/DefensePractice/DefensePracticeView.swift#L5-L57",
+      "CuePhys/Features/DefensePractice/DefensePracticeView.swift#L53-L58"
+    ],
+    "finding": "防守页从设置接收配置与预备题目，另监听每日已用题数变化并刷新后续题目。能打开设置不代表已开始答题。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.DiamondSystemView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L70",
+      "CuePhys/App/MainTabView.swift#L317",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L52",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L374",
+      "CuePhys/Features/AngleTraining/Views/DiamondSystemView.swift#L11-L57"
+    ],
+    "finding": "颗星工具提供镜像原理、使用和障碍说明，页面未接入点袋回调。不要按翻袋线路的选袋方式寻找操作。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.DrillDetailView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L15",
+      "CuePhys/App/MainTabView.swift#L343",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L63",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/App/MainTabView.swift#L202",
+      "CuePhys/Features/Training/Views/PlanListView.swift#L70",
+      "CuePhys/App/MainTabView.swift#L40",
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L125",
+      "CuePhys/Features/Training/Views/TrainingHomeView.swift#L1761",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L16-L68",
+      "docs/design/v47/baseline-screenshots.sha256#L9",
+      "docs/design/v47/baseline-screenshots.sha256#L10",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L31",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L32",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L33"
+    ],
+    "finding": "动作详情由动作 ID 与所属身份共同传入，训练首页和个人页也可构造。核对同名动作时优先看 ID。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.DrillListView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L13",
+      "CuePhys/App/MainTabView.swift#L37",
+      "CuePhys/Features/DrillLibrary/Views/DrillListView.swift#L4-L56",
+      "CuePhys/Features/DrillLibrary/Views/DrillListView.swift#L48-L77",
+      "docs/design/v47/baseline-screenshots.sha256#L8",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L30"
+    ],
+    "finding": "动作库将搜索词和类别用于网格筛选，查询还关联所属身份与日期。排查列表差异时要同时对齐筛选和日期。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.DrillRecordView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L9",
+      "CuePhys/Features/Training/Views/ActiveTrainingView.swift#L688",
+      "CuePhys/Features/Training/Views/DrillRecordView.swift#L552",
+      "CuePhys/Features/Training/Views/DrillRecordView.swift#L3-L55"
+    ],
+    "finding": "训练页把当前动作与可绑定的记分选项传入记录页，另可传训练头部信息。记分界面是训练流程的一部分。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.DrillTutorialView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L16",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L203",
+      "CuePhys/Features/Training/Views/DrillRecordView.swift#L106",
+      "CuePhys/Features/DrillLibrary/Views/DrillTutorialView.swift#L85-L137",
+      "docs/design/v47/baseline-screenshots.sha256#L11",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L34",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L35"
+    ],
+    "finding": "动作详情和训练记分页共用精讲阅读器，训练内会传入弹层标记。阅读前还会按该动作的会员属性检查权限。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.FavoriteDrillsView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L14",
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L101",
+      "CuePhys/Features/Profile/Views/FavoriteDrillsView.swift#L4-L56",
+      "docs/design/v47/baseline-screenshots.sha256#L63",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L26"
+    ],
+    "finding": "收藏列表读取动作收藏记录，并为空列表提供前往动作库的操作。列表为空时仍可继续寻找练习。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.FirstRunProfileView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L83",
+      "CuePhys/App/RootView.swift#L197",
+      "CuePhys/Features/Profile/Views/FirstRunProfileView.swift#L3-L55"
+    ],
+    "finding": "首次资料分为球种、球龄、性别和年龄段，另有返回介绍与完成回调。排查首次启动路径时要区分资料和介绍两步。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.GeometricAngleQuizView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L56",
+      "CuePhys/App/MainTabView.swift#L256",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L28",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L327",
+      "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift#L4-L56",
+      "docs/design/v47/baseline-screenshots.sha256#L39",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L37",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L41",
+      "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift#L101-L113",
+      "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift#L325",
+      "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift#L373-L376",
+      "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift#L455-L462",
+      "CuePhys/Features/AngleTraining/ViewModels/GeometricAngleViewModel.swift#L62-L65"
+    ],
+    "finding": "几何估角先展示答题结果，再判断次数上限。已有本轮答题记录时还有独立的界面判断，不能仅凭次数推断结果消失。页面再出现会出题并清空本题结果。1412 从设置返回仍有作答行，结果链接已消失。结果卡取整，作答行保留一位小数。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.KBallPracticeSettings": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L92",
+      "CuePhys/Features/KBallPractice/KBallPracticeView.swift#L31",
+      "CuePhys/Features/KBallPractice/KBallPracticeSettings.swift#L3-L55"
+    ],
+    "finding": "K 球重开时沿用传入配置，普通进入则优先读取已存偏好。两种入口看到的初始选项可能不同。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.KBallPracticeView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L91",
+      "CuePhys/App/MainTabView.swift#L292",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L47",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L380",
+      "CuePhys/Features/KBallPractice/KBallPracticeView.swift#L4-L56",
+      "CuePhys/Features/KBallPractice/KBallPracticeView.swift#L291-L301"
+    ],
+    "finding": "K 球结果将首碰错误、未进袋、未碰到指定球和库序异常分开提示，复盘时可按失败环节查找原因。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.KickPracticeSettings": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L94",
+      "CuePhys/Features/KickPractice/KickPracticeView.swift#L32",
+      "CuePhys/Features/KickPractice/KickPracticeSettings.swift#L3-L55",
+      "CuePhys/Features/KickPractice/KickPracticeSettings.swift#L85-L91"
+    ],
+    "finding": "解球设置单独读取 kickPractice.configuration，并按会员状态处理自由练习选择。切换项目时不能沿用 K 球的设置判断。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.KickPracticeView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L93",
+      "CuePhys/App/MainTabView.swift#L296",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L44",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L377",
+      "CuePhys/Features/KickPractice/KickPracticeView.swift#L5-L57",
+      "CuePhys/Features/KickPractice/KickPracticeView.swift#L213-L222"
+    ],
+    "finding": "解球反馈区分直接碰球、库序错误、未碰球和碰球后未碰库，判断时应看整条线路发生了哪一步。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.LoginView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L24",
+      "CuePhys/App/RootView.swift#L192",
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L135",
+      "CuePhys/Features/Profile/Views/SubscriptionView.swift#L221",
+      "CuePhys/Features/Profile/Views/LoginView.swift#L4-L56",
+      "docs/design/v47/baseline-screenshots.sha256#L65",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L27"
+    ],
+    "finding": "启动、个人页和购买页均接收登录结果。后两处先保留待处理用户，核对登录后承接时还要查看呈现登录页的调用方。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.ManualTrainingView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L74",
+      "CuePhys/App/MainTabView.swift#L190",
+      "CuePhys/Features/Training/Views/PlanListView.swift#L66",
+      "CuePhys/Features/History/Views/TrainingDetailView.swift#L155",
+      "CuePhys/Features/Training/Views/TrainingHomeView.swift#L861",
+      "CuePhys/Features/Training/Views/Utilities/TrainingHelpView.swift#L20",
+      "CuePhys/Features/Training/Views/Utilities/ManualTrainingView.swift#L4-L56",
+      "tasks/app-interface-redesign/inventory/B01-T.md#L22"
+    ],
+    "finding": "手动训练既能补记，也能从详情传入已有训练进行编辑。首页可按弹层方式呈现，重现问题时应注明入口。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.MultiBallPracticeView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L87",
+      "CuePhys/App/MainTabView.swift#L269",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L31",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L350",
+      "CuePhys/App/MainTabView.swift#L271",
+      "CuePhys/Features/MultiBallPractice/MultiBallPracticeView.swift#L3-L55"
+    ],
+    "finding": "多球练习按 2D 或 3D 读取配置，开始后交给自由练习球桌。读取失败另有重试操作。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.OnboardingStyleLab": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L85",
+      "CuePhys/App/RootView.swift#L286",
+      "CuePhys/Features/Profile/Views/OnboardingStyleLab.swift#L309",
+      "CuePhys/Features/Profile/Views/OnboardingStyleLab.swift#L310",
+      "CuePhys/Features/Profile/Views/OnboardingStyleLab.swift#L6-L58",
+      "CuePhys/App/RootView.swift#L262"
+    ],
+    "finding": "风格试验由调试入口和深浅色预览构造，可单独控制关闭按钮。正式首次介绍应另查 OnboardingView。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.OnboardingView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L26",
+      "CuePhys/App/RootView.swift#L190",
+      "CuePhys/Features/Profile/Views/OnboardingView.swift#L3-L55",
+      "CuePhys/App/RootView.swift#L186-L203",
+      "docs/design/v47/baseline-screenshots.sha256#L67",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L30"
+    ],
+    "finding": "介绍按章节组织瞄准、分离角等内容。根视图从资料页返回介绍时传入初始索引 5，首次进入则传 0。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.PersonalInfoView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L27",
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L104",
+      "CuePhys/Features/Profile/Views/PersonalInfoView.swift#L5-L57",
+      "CuePhys/Features/Profile/Views/PersonalInfoView.swift#L52-L61",
+      "docs/design/v47/baseline-screenshots.sha256#L59",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L23",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L50",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L58"
+    ],
+    "finding": "个人信息页持有当前身份与资料存储，选定原图后调起头像裁剪。排查头像变化时先区分原图和裁剪结果。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.PhoneLoginView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L25",
+      "CuePhys/App/RootView.swift#L327",
+      "CuePhys/Features/Profile/Views/PhoneLoginView.swift#L213",
+      "CuePhys/Features/Profile/Views/PhoneLoginView.swift#L218",
+      "CuePhys/Features/Profile/Views/PhoneLoginView.swift#L3-L55",
+      "CuePhys/App/RootView.swift#L262",
+      "tasks/app-interface-redesign/inventory/B01-SHELL.md#L9-L16"
+    ],
+    "finding": "覆盖表将手机号登录标为停用。保留页仍有手机号与验证码状态，构造线索仅来自调试分支和预览，不能据此列为正式登录方式。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.PlanDetailView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L6",
+      "CuePhys/App/MainTabView.swift#L200",
+      "CuePhys/Features/Training/Views/PlanListView.swift#L69",
+      "CuePhys/Features/Training/Views/PlanDetailView.swift#L54-L106",
+      "docs/design/v47/baseline-screenshots.sha256#L6",
+      "tasks/app-interface-redesign/inventory/B01-T.md#L15"
+    ],
+    "finding": "详情按计划 ID 打开，阶段与课次标题各按自身 ID 查询语言文本，缺失时回用原始标题。局部未翻译可分层排查。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.PlanListView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L5",
+      "CuePhys/App/MainTabView.swift#L198",
+      "CuePhys/Features/Training/Views/PlanListView.swift#L68",
+      "CuePhys/Features/Training/Views/PlanListView.swift#L77-L129",
+      "docs/design/v47/baseline-screenshots.sha256#L5",
+      "tasks/app-interface-redesign/inventory/B01-T.md#L14"
+    ],
+    "finding": "列表区分官方计划与自定义计划，后者按创建时间倒序查询。排查排序时先确认计划来源。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.PlanThreeView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L68",
+      "CuePhys/App/MainTabView.swift#L332",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L58",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L346",
+      "CuePhys/Features/BallExtraction/Views/BallExtractionView.swift#L85",
+      "CuePhys/Features/PositionPlay/Views/PlanThreeView.swift#L5-L57"
+    ],
+    "finding": "三球规划既能直接进入，也能从拍照提取带入已确认的球形。复现开局差异时需注明是否传入初始球形。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.PocketToleranceView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L99",
+      "CuePhys/App/MainTabView.swift#L252",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L26",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L322",
+      "CuePhys/Features/PocketTolerance/PocketToleranceView.swift#L3-L55"
+    ],
+    "finding": "容错页展示目标球与袋口，未选目标时球号位置显示横线。袋口文字还会随球桌方向解析。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.PositionPlayComposerView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L61",
+      "CuePhys/App/MainTabView.swift#L321",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L54",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L344",
+      "CuePhys/App/MainTabView.swift#L319",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L53",
+      "CuePhys/Features/BallExtraction/Views/BallExtractionView.swift#L79",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L208",
+      "CuePhys/Features/PositionPlay/Views/PositionPlayComposerView.swift#L26-L78"
+    ],
+    "finding": "编排台既接收拍照确认的球形，也能从动作详情带入来源动作与试打信息。复查初始局面应同时记录入口和机位策略。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.ProfileView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L23",
+      "CuePhys/App/MainTabView.swift#L479",
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L4-L56",
+      "docs/design/v47/baseline-screenshots.sha256#L57",
+      "docs/design/v47/baseline-screenshots.sha256#L58",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L22",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L47",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L48",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L49"
+    ],
+    "finding": "个人首页接收当前身份，并分别读取登录与会员状态。排查个人资料或会员入口时要同时记录账号和权益状态。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.RootView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L2",
+      "CuePhys/App/CuePhysApp.swift#L80",
+      "CuePhys/App/RootView.swift#L5-L58",
+      "CuePhys/App/RootView.swift#L186-L207",
+      "docs/design/v47/baseline-screenshots.sha256#L2",
+      "docs/design/v47/baseline-screenshots.sha256#L67",
+      "tasks/app-interface-redesign/inventory/B01-SHELL.md#L9-L16"
+    ],
+    "finding": "仅在首次流程未完成且尚未登录时进入引导分支。身份加载期间显示准备提示，已登录或流程已完成时进入主标签页。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.SceneAimingView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L57",
+      "CuePhys/App/MainTabView.swift#L278",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L33",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L328",
+      "CuePhys/App/MainTabView.swift#L280",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L35",
+      "CuePhys/Features/AngleTraining/Views/SceneAimingView.swift#L9-L61",
+      "docs/design/v47/baseline-screenshots.sha256#L40",
+      "docs/design/v47/baseline-screenshots.sha256#L41"
+    ],
+    "finding": "场景瞄准两个入口分别传入旋转后的俯视和透视机位。复查进入后的视角时应先确认构造参数。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.SeparationAngleAtlasView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L38",
+      "CuePhys/App/MainTabView.swift#L248",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L23",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L335",
+      "CuePhys/Features/AngleTraining/Views/SeparationAngleAtlasView.swift#L5-L57",
+      "docs/design/v47/baseline-screenshots.sha256#L22"
+    ],
+    "finding": "分离角图谱接入力度与库边选择，同时明确显示禁用的旋转入口。看到该入口不代表可以调节旋转。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.SeparationPracticeView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L89",
+      "CuePhys/App/MainTabView.swift#L304",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L43",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L347",
+      "CuePhys/App/MainTabView.swift#L306",
+      "CuePhys/Features/SeparationPractice/SeparationPracticeView.swift#L4-L56"
+    ],
+    "finding": "分离角练习按入口区分 2D 与 3D，设置页可重试恢复。非忙碌且离开设置后，已有自由练习配置会触发会员检查。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.SiluTrainerView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L67",
+      "CuePhys/App/MainTabView.swift#L330",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L57",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L345",
+      "CuePhys/Features/BallExtraction/Views/BallExtractionView.swift#L82",
+      "CuePhys/Features/PositionPlay/Views/SiluTrainerView.swift#L5-L57"
+    ],
+    "finding": "思路训练可接收拍照确认的局面，另读本页自动推荐偏好。开球数量存储项默认 15，导入球形的实际球数要另看。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.SnakePracticeView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L82",
+      "CuePhys/App/MainTabView.swift#L273",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L30",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L351",
+      "CuePhys/Features/SnakePractice/SnakePracticeView.swift#L3-L55"
+    ],
+    "finding": "蛇彩专项先读取配置，可选择顺序与目标数量，开始后把蛇彩配置交给自由练习球桌。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.SpatialPracticeView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L100",
+      "CuePhys/App/MainTabView.swift#L293",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L8",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L375",
+      "CuePhys/Features/SpatialPractice/SpatialPracticeView.swift#L4-L56"
+    ],
+    "finding": "空间练习由扎杆与跳球共用的 masseJump 分支进入。测试会话可用独立偏好存储，排查设置记忆时需辨别测试环境。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.SpatialQuizSettings": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L102",
+      "CuePhys/Features/SpatialQuiz/SpatialQuizView.swift#L19",
+      "CuePhys/Features/SpatialQuiz/SpatialQuizSettings.swift#L3-L55"
+    ],
+    "finding": "空间答题设置优先采用当前记录的配置。说明随扎杆或跳球模式变化，距离筛选依据题库清单生成。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.SpatialQuizView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L101",
+      "CuePhys/App/MainTabView.swift#L295",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L9",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L379",
+      "CuePhys/App/MainTabView.swift#L294",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L378",
+      "CuePhys/Features/SpatialQuiz/SpatialQuizView.swift#L4-L56"
+    ],
+    "finding": "扎杆答题与跳球答题分别传入 masse 和 jump 模式，共用答题页。重现题型差异时需注明进入的是哪一项。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.SpinAndEnglishView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L37",
+      "CuePhys/App/MainTabView.swift#L245",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L21",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L318",
+      "CuePhys/Features/AngleTraining/Views/SpinAndEnglishView.swift#L7-L59",
+      "docs/design/v47/baseline-screenshots.sha256#L21",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L53"
+    ],
+    "finding": "读者可以联动调整切角观察球形。源码明确示意角采用教学折线，不能把折线读作精确仿真轨迹。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.StatisticsView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L19",
+      "CuePhys/Features/History/Views/HistoryCalendarView.swift#L104",
+      "CuePhys/Features/History/Views/StatisticsView.swift#L33-L99",
+      "CuePhys/Features/History/Views/StatisticsDashboard.swift#L142-L200",
+      "CuePhys/Features/History/Views/StatisticsDetails.swift#L125-L201",
+      "tasks/test-plans/TP-StatisticsInsights.md#L29-L37",
+      "docs/design/v47/baseline-screenshots.sha256#L56",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L18",
+      "CuePhys/Features/History/Views/StatisticsDashboard.swift#L275-L317",
+      "CuePhys/Features/History/Views/StatisticsDashboard.swift#L434-L441"
+    ],
+    "finding": "记录页按当前账号和页面激活状态读取统计，保留 Pro 门槛。周、月、年可点选时长分段，分类、认知和模拟明细仍按整个周期展示。工具与模拟练习单列。排查刷新时先确认账号、周期和页面状态。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.SubscriptionStatusView": {
+    "evidence": [
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L109-L111",
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L137",
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L360-L385",
+      "docs/design/v47/route-coverage.csv#L33",
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L110",
+      "CuePhys/Features/Profile/Views/SubscriptionStatusView.swift#L46-L101",
+      "docs/design/v47/baseline-screenshots.sha256#L64",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L29",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L54",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L63"
+    ],
+    "finding": "会员管理以状态模式使用共享权益组件，解锁文案取决于当前会员值。进入状态页本身无法证明权益已经生效。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.SubscriptionView": {
+    "evidence": [
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L109-L111",
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L137",
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L360-L385",
+      "docs/design/v47/route-coverage.csv#L32",
+      "CuePhys/Core/Components/BTPremiumLock.swift#L56",
+      "CuePhys/Core/Components/BTPremiumLock.swift#L220",
+      "CuePhys/Features/AccuracyPractice/AccuracyPracticeView.swift#L58",
+      "CuePhys/Features/AngleTraining/Views/AimPointSceneTrainingView.swift#L807",
+      "CuePhys/Features/AngleTraining/Views/AimPointTrainingView.swift#L241",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L485",
+      "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift#L129",
+      "CuePhys/Features/AngleTraining/Views/SceneAimingView.swift#L356",
+      "CuePhys/Features/AngleTraining/Views/SceneTrainingSettings.swift#L205",
+      "CuePhys/Features/BankPractice/BankPracticeSettings.swift#L99",
+      "CuePhys/Features/BankPractice/BankPracticeView.swift#L77",
+      "CuePhys/Features/DefensePractice/DefensePracticeSettings.swift#L83",
+      "CuePhys/Features/DefensePractice/DefensePracticeView.swift#L79",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L230",
+      "CuePhys/Features/History/Views/HistoryCalendarView.swift#L152",
+      "CuePhys/Features/KBallPractice/KBallPracticeSettings.swift#L94",
+      "CuePhys/Features/KBallPractice/KBallPracticeView.swift#L77",
+      "CuePhys/Features/KickPractice/KickPracticeSettings.swift#L88",
+      "CuePhys/Features/KickPractice/KickPracticeView.swift#L78",
+      "CuePhys/Features/MultiBallPractice/MultiBallPracticeView.swift#L144",
+      "CuePhys/Features/PositionPlay/Views/FreePlayView.swift#L725",
+      "CuePhys/Features/PositionPlay/Views/FreePlayView.swift#L727",
+      "CuePhys/Features/Profile/Views/ProOffer.swift#L18",
+      "CuePhys/Features/SeparationPractice/SeparationPracticeView.swift#L85",
+      "CuePhys/Features/SpatialQuiz/SpatialQuizView.swift#L48",
+      "CuePhys/Features/ThreeBallPractice/ThreeBallPracticeView.swift#L92",
+      "CuePhys/Features/Training/Views/ActiveTrainingView.swift#L1361",
+      "CuePhys/Features/Training/Views/PlanDetailView.swift#L188",
+      "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift#L154",
+      "CuePhys/Features/TwoBallPractice/TwoBallPracticeView.swift#L93",
+      "CuePhys/Features/Profile/Views/SubscriptionView.swift#L161-L213",
+      "CuePhys/Features/Profile/Views/SubscriptionView.swift#L557-L565",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L28",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L52",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L53"
+    ],
+    "finding": "购买页使用共享权益组件的购买模式。交易返回后，等待、确认中、会话切换与已解锁分别处理，不能把弹出购买页当作交易成功。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TableStyleSelectionView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L79",
+      "CuePhys/Features/Profile/Views/SettingsView.swift#L246",
+      "CuePhys/Features/Profile/Views/TableStyleSelectionView.swift#L4-L55",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L34"
+    ],
+    "finding": "球桌风格页展示当前房间、桌体与台呢组合。点击款式更新桌体偏好，复查时要固定其余两项。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TheoryFlowView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L54",
+      "CuePhys/App/MainTabView.swift#L379",
+      "CuePhys/Features/AngleTraining/Theory/TheoryCatalog.swift#L13",
+      "CuePhys/Features/AngleTraining/Theory/TheoryFlowView.swift#L49-L101",
+      "docs/design/v47/baseline-screenshots.sha256#L37",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L48"
+    ],
+    "finding": "决策文章先讲步骤顺序，再列五步、时间分配、进入退出条件和违规情形。可用后半段复盘哪一步执行过早。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TheoryIndexView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L43",
+      "CuePhys/App/MainTabView.swift#L228",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L10",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Theory/TheoryIndexView.swift#L10-L62",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L37"
+    ],
+    "finding": "球理目录按组展示文章，组标题读取语言键。查找单篇内容可先看分组，再对照对应章节入口。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TheoryQuickRefView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L55",
+      "CuePhys/App/MainTabView.swift#L381",
+      "CuePhys/Features/AngleTraining/Theory/TheoryCatalog.swift#L15",
+      "CuePhys/Features/AngleTraining/Theory/TheoryQuickRefView.swift#L43-L95",
+      "docs/design/v47/baseline-screenshots.sha256#L38",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L49"
+    ],
+    "finding": "速查将流程条目与碰撞、控制、决策分组列出。查单条原则可按问题类别定位，完整执行顺序另看五步流程。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TheoryT01View": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L44",
+      "CuePhys/App/MainTabView.swift#L359",
+      "CuePhys/Features/AngleTraining/Theory/TheoryCatalog.swift#L11",
+      "CuePhys/Features/AngleTraining/Theory/TheoryT01View.swift#L17-L69",
+      "docs/design/v47/baseline-screenshots.sha256#L27",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L38"
+    ],
+    "finding": "30° 页按切角计算滚动偏折，并单独判断是否落在 14° 至 49° 区间。阅读口诀时要同时看当前切角。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TheoryT02View": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L45",
+      "CuePhys/App/MainTabView.swift#L361",
+      "CuePhys/Features/AngleTraining/Theory/TheoryCatalog.swift#L11",
+      "CuePhys/Features/AngleTraining/Theory/TheoryT02View.swift#L12-L64",
+      "docs/design/v47/baseline-screenshots.sha256#L28",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L39"
+    ],
+    "finding": "90° 页提供切角控制。半球示例按与标准半球切角的差值小于 0.5° 判定，临界位置需留意提示变化。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TheoryT03View": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L46",
+      "CuePhys/App/MainTabView.swift#L363",
+      "CuePhys/Features/AngleTraining/Theory/TheoryCatalog.swift#L11",
+      "CuePhys/Features/AngleTraining/Theory/TheoryT03View.swift#L23-L75",
+      "docs/design/v47/baseline-screenshots.sha256#L29",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L40"
+    ],
+    "finding": "切线页让切角控制球形，切线由连心线决定。拖动时切线保持不动是该示例要展示的关系。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TheoryT04View": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L47",
+      "CuePhys/App/MainTabView.swift#L365",
+      "CuePhys/Features/AngleTraining/Theory/TheoryCatalog.swift#L11",
+      "CuePhys/Features/AngleTraining/Theory/TheoryT04View.swift#L13-L65",
+      "docs/design/v47/baseline-screenshots.sha256#L30",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L41"
+    ],
+    "finding": "速度分级文章把分档理由与应用内五档单列，适合先理解为什么分档，再对照训练时的选择。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TheoryT05View": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L48",
+      "CuePhys/App/MainTabView.swift#L367",
+      "CuePhys/Features/AngleTraining/Theory/TheoryCatalog.swift#L11",
+      "CuePhys/Features/AngleTraining/Theory/TheoryT05View.swift#L11-L63",
+      "docs/design/v47/baseline-screenshots.sha256#L32",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L42"
+    ],
+    "finding": "反向规划用链式图说明倒推，再给五步顺序、适用范围和失效情形。套用前可先看局面是否满足范围。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TheoryT06View": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L49",
+      "CuePhys/App/MainTabView.swift#L369",
+      "CuePhys/Features/AngleTraining/Theory/TheoryCatalog.swift#L11",
+      "CuePhys/Features/AngleTraining/Theory/TheoryT06View.swift#L10-L62",
+      "docs/design/v47/baseline-screenshots.sha256#L33",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L43"
+    ],
+    "finding": "关键球文章配有层级图、四问与袋口球讨论。遇到多个候选时可按四问逐个检查。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TheoryT07View": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L50",
+      "CuePhys/App/MainTabView.swift#L371",
+      "CuePhys/Features/AngleTraining/Theory/TheoryCatalog.swift#L11",
+      "CuePhys/Features/AngleTraining/Theory/TheoryT07View.swift#L10-L62",
+      "docs/design/v47/baseline-screenshots.sha256#L34",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L44"
+    ],
+    "finding": "球团管理通过阶段图讲解为何要提早处理，另列三阶段、禁忌与适用范围，方便复盘处理时机。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TheoryT08View": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L51",
+      "CuePhys/App/MainTabView.swift#L373",
+      "CuePhys/Features/AngleTraining/Theory/TheoryCatalog.swift#L11",
+      "CuePhys/Features/AngleTraining/Theory/TheoryT08View.swift#L15-L67",
+      "docs/design/v47/baseline-screenshots.sha256#L35",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L45"
+    ],
+    "finding": "风险报酬页提供分区图和三问流程，还单列失误成本与放宽条件。评估进攻选择时可一起对照。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TheoryT09View": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L52",
+      "CuePhys/App/MainTabView.swift#L375",
+      "CuePhys/Features/AngleTraining/Theory/TheoryCatalog.swift#L11",
+      "CuePhys/Features/AngleTraining/Theory/TheoryT09View.swift#L11-L63",
+      "docs/design/v47/baseline-screenshots.sha256#L31",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L46"
+    ],
+    "finding": "最少加塞一章用误差耦合图和四级优先顺序组织决策，再列适用范围。可据此逐级检查是否需要加塞。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TheoryT10View": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L53",
+      "CuePhys/App/MainTabView.swift#L377",
+      "CuePhys/Features/AngleTraining/Theory/TheoryCatalog.swift#L11",
+      "CuePhys/Features/AngleTraining/Theory/TheoryT10View.swift#L11-L63",
+      "docs/design/v47/baseline-screenshots.sha256#L36",
+      "tasks/app-interface-redesign/inventory/B01-L.md#L47"
+    ],
+    "finding": "安全球章节在三维度说明后列出退而求其次的路径和检查表，适合比较无法兼顾全部条件时的选择。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.ThreeBallPracticeView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L90",
+      "CuePhys/App/MainTabView.swift#L289",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L49",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L349",
+      "CuePhys/App/MainTabView.swift#L291",
+      "CuePhys/Features/ThreeBallPractice/ThreeBallPracticeView.swift#L4-L62"
+    ],
+    "finding": "三球练习在共享设置中关闭旋转选项，并接入三球专用批量备题。覆盖表保留真机待验标记。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TodayCourseSelectionView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L72",
+      "CuePhys/Features/Training/Views/TrainingHomeView.swift#L348",
+      "CuePhys/Features/Training/Views/TrainingHomeView.swift#L2665-L2717",
+      "tasks/app-interface-redesign/inventory/B01-T.md#L13"
+    ],
+    "finding": "训练首页把未完成的排课选项交给今日选课页。选项分别包含标识、标题和动作数量，同名课程应按标识区分。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TrainingDataEditorView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L22",
+      "CuePhys/Features/History/Views/TrainingDetailView.swift#L221",
+      "CuePhys/Features/History/Views/TrainingDataEditorView.swift#L249-L301",
+      "CuePhys/Features/History/Views/TrainingDataEditorView.swift#L484-L490",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L20",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L46"
+    ],
+    "finding": "编辑器异步保存草稿，回调返回错误文案时保留编辑器并提示，便于修正后再次保存。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TrainingDetailView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L20",
+      "CuePhys/App/MainTabView.swift#L389",
+      "CuePhys/Features/History/Views/HistoryCalendarView.swift#L5",
+      "CuePhys/Features/History/Views/HistoryCalendarView.swift#L147",
+      "CuePhys/Features/Training/Views/TrainingHomeView.swift#L340",
+      "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift#L279",
+      "CuePhys/Features/History/Views/TrainingDetailView.swift#L98-L150",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L19",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L43",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L44",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L45"
+    ],
+    "finding": "训练详情从首页、日历或心得均可打开。调用时传入会话 UUID 和所属身份，核对同一天的多次训练应按会话区分。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TrainingGoalView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L29",
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L107",
+      "CuePhys/Features/Profile/Views/TrainingGoalView.swift#L112-L164",
+      "CuePhys/Features/Profile/Views/TrainingGoalView.swift#L267-L272",
+      "docs/design/v47/baseline-screenshots.sha256#L60",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L25",
+      "tasks/app-interface-redesign/inventory/B01-P.md#L51"
+    ],
+    "finding": "训练目标页同时读取个人资料、偏好、训练记录与日历，并提供提醒入口。排查目标进度应先对齐身份和日期。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TrainingHelpView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L76",
+      "CuePhys/App/MainTabView.swift#L194",
+      "CuePhys/Features/Training/Views/PlanListView.swift#L66",
+      "CuePhys/Features/Training/Views/Utilities/TrainingHelpView.swift#L3-L55",
+      "tasks/app-interface-redesign/inventory/B01-T.md#L24"
+    ],
+    "finding": "帮助页把常见问题连到补记、心得、训练提醒和关于页。用户忘记录入训练时可从这里找到补记操作。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TrainingNoteCollectionDetail": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L77",
+      "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift#L165",
+      "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift#L183-L235",
+      "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift#L275-L282",
+      "tasks/app-interface-redesign/inventory/B01-T.md#L21"
+    ],
+    "finding": "心得日详情接收身份和日期并查询训练记录。日级入口对应一组会话，查看其中一次训练需再按记录定位。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TrainingNoteView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L10",
+      "CuePhys/Features/History/Views/TrainingDetailView.swift#L240",
+      "CuePhys/Features/Training/Views/ActiveTrainingView.swift#L31",
+      "CuePhys/Features/Training/Views/TrainingNoteView.swift#L202",
+      "CuePhys/Features/Training/Views/TrainingNoteView.swift#L3-L55",
+      "tasks/app-interface-redesign/inventory/B01-T.md#L19"
+    ],
+    "finding": "写心得与修改旧心得共用文字绑定。调用方可以改变跳过按钮标题和完成操作的显示，退出语义要结合入口判断。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TrainingNotesView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L73",
+      "CuePhys/App/MainTabView.swift#L188",
+      "CuePhys/Features/Training/Views/PlanListView.swift#L66",
+      "CuePhys/Features/Training/Views/Utilities/TrainingHelpView.swift#L28",
+      "CuePhys/Features/Training/Views/Utilities/TrainingNotesView.swift#L76-L128",
+      "tasks/app-interface-redesign/inventory/B01-T.md#L21"
+    ],
+    "finding": "心得列表从训练会话读取内容，保留搜索词并展示会员状态。可从训练导航或帮助页进入。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TrainingReminderView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L75",
+      "CuePhys/App/MainTabView.swift#L192",
+      "CuePhys/Features/Training/Views/PlanListView.swift#L66",
+      "CuePhys/Features/Profile/Views/TrainingGoalView.swift#L270",
+      "CuePhys/Features/Training/Views/Utilities/TrainingHelpView.swift#L34",
+      "CuePhys/Features/Training/Views/Utilities/TrainingReminderView.swift#L3-L55",
+      "tasks/app-interface-redesign/inventory/B01-T.md#L23"
+    ],
+    "finding": "开启提醒后可选择时间和重复星期，选中星期后才展示重复摘要。界面选择不代表系统已送达通知。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TrainingShareView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L12",
+      "CuePhys/Features/History/Views/TrainingDetailView.swift#L213",
+      "CuePhys/Features/Training/Views/ActiveTrainingView.swift#L178",
+      "CuePhys/Features/Training/Views/TrainingShareView.swift#L8-L60",
+      "tasks/app-interface-redesign/inventory/B01-T.md#L20"
+    ],
+    "finding": "进行中训练和历史详情都先生成分享摘要。分享页区分好友、朋友圈和相册三种去向，预览只能确认卡片内容。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TrainingSummaryView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L11",
+      "CuePhys/Features/Training/Views/ActiveTrainingView.swift#L37",
+      "CuePhys/Features/Training/Views/TrainingSummaryView.swift#L3-L55"
+    ],
+    "finding": "训练总结接收时长、动作数、组数、进球总数、整体成功率和逐项摘要。追踪数值差异时应核对上游传入值。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.TwoBallPracticeView": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L86",
+      "CuePhys/App/MainTabView.swift#L300",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L48",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/App/MainTabView.swift#L218-L220",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L348",
+      "CuePhys/App/MainTabView.swift#L302",
+      "CuePhys/Features/TwoBallPractice/TwoBallPracticeView.swift#L4-L56"
+    ],
+    "finding": "双球设置开放旋转选项，同时绑定出杆回放与双球模式。重现同一题的演示差异时需记录模式和回放开关。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  },
+  "view.V57PracticeCountFixtureHost": {
+    "evidence": [
+      "docs/design/v47/route-coverage.csv#L71",
+      "CuePhys/App/RootView.swift#L297",
+      "CuePhys/App/RootView.swift#L744-L796",
+      "CuePhys/App/RootView.swift#L262",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L12",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L34",
+      "CuePhys/App/RootView.swift#L744-L809",
+      "CuePhys/App/CuePhysApp.swift#L29",
+      "CuePhys/App/CuePhysApp.swift#L96",
+      "CuePhys/App/AppRouter.swift#L58",
+      "CuePhys/Features/DrillLibrary/Views/DrillListView.swift#L76",
+      "CuePhys/Features/DrillLibrary/Views/DrillListView.swift#L106-L112",
+      "CuePhys/Data/Services/TrainingReadService.swift#L233"
+    ],
+    "finding": "次数夹具通过调试启动参数进入，使用内存数据容器和单独的访客身份。夹具中的练习次数不能用于判断真实用户历史。1411 与 1412 首次保存后未见 1。专用库和归属未与外层读服务配套，动作库总览还要求当前栏目可见。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "登记事实"
+  }
+}

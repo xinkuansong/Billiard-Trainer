@@ -1,0 +1,5 @@
+key	zh-Hans	zh-Hant	en
+freeNoOverlap	厚薄 —	厚薄 —	Hit —
+freeCurrentPlayer	轮到 {player}	輪到 {player}	{player} to play
+freeSystemRunout	{game}清台（系统开球）	{game}清檯（系統開球）	{game} runout after the automatic break
+freeFouls	犯规{count}次	犯規 {count} 次	Fouls {count}

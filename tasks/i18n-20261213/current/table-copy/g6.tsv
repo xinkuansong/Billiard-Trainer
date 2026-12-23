@@ -1,0 +1,59 @@
+key	zh-Hans	zh-Hant	en
+sceneFull	全球	全厚	Full hit
+sceneThreeQuarter	3/4 球	3/4 顆球	Three-quarter-ball hit
+sceneHalf	半球	半顆球	Half-ball hit
+sceneQuarter	1/4 球	1/4 顆球	Quarter-ball hit
+sceneThin	极薄球	極薄球	Extremely thin cut
+sceneTopView	临时俯视球桌叠层	暫時俯視球檯	Temporary overhead view
+sceneStaticTopView	静态正投影；生成{count}次	靜態正投影，已產生 {count} 次	Static overhead view. Capture count, {count}
+sceneIdleFPS	FPS · 静止	FPS · 靜止	FPS · Idle
+sceneIdle	静止	靜止	Idle
+sceneTable	球桌	球檯	Pool table
+sceneAppearance	{selection}，台呢颜色：{cloth}，球桌风格：{table}，颗星参考点：{sights}	{selection}，檯布顏色為{cloth}，球檯風格為{table}，球檯刻度點{sights}	{selection}. Cloth color, {cloth}. Table style, {table}. Table sights, {sights}.
+sceneShown	显示	顯示	Shown
+sceneHidden	隐藏	隱藏	Hidden
+sceneRate	渲染帧率，{rate}	繪圖幀率，{rate}	Rendering frame rate, {rate}
+sceneSelectPocket	选择{pocket}	選擇{pocket}	Select {pocket}
+sceneObjectLine	进球线	進球線	Object ball line
+scenePocketRole	{pocket}：{role}	{pocket}，{role}	{pocket}, {role}
+sceneTarget	目标	目標	Target
+sceneFirst	第1杆目标	第 1 桿目標	Shot 1 target
+sceneSecond	第2杆目标	第 2 桿目標	Shot 2 target
+sceneBoth	第1、2杆共同目标	第 1、2 桿共同目標	Target for shots 1 and 2
+sceneNoTarget	未选择目标袋	尚未選擇目標袋	No target pocket selected
+sceneBlocked	当前打点受库边或球遮挡，请调整打点或方向	庫邊或其他球擋住了球桿，請調整擊球點或瞄準方向。	A rail or another ball is in the way. Adjust your tip position or aim.
+sceneFewLayouts	不足{count}个不同球形	不同球形不足 {count} 個	fewer than {count} different layouts
+sceneFewLayoutsOne	不足{count}个不同球形	不同球形不足 {count} 個	at least {count} layout is required
+sceneRackOne	{count}局	{count} 局	{count} rack
+sceneRackMany	{count}局	{count} 局	{count} racks
+sceneQuestionOne	{count}题	{count} 題	{count} question
+sceneQuestionMany	{count}题	{count} 題	{count} questions
+sceneMasse	扎杆练习	扎桿練習	Massé practice
+sceneJump	跳球练习	跳球練習	Jump shot practice
+sceneAngle	角度练习	角度練習	Angle practice
+sceneAimPoint	瞄准点练习	瞄準點練習	Aim point practice
+sceneAccuracy	准度练习	準度練習	Accuracy practice
+sceneSeparation	分离角练习	分離角練習	Separation angle practice
+sceneKick	解球练习	解球練習	Kick shot practice
+sceneDefense	防守练习	防守練習	Safety practice
+sceneBank	翻袋练习	灌球練習	Bank shot practice
+sceneTargetContact	K球练习	母球撞指定球練習	Cue ball target practice
+sceneTwoBall	两球走位	兩球走位	Two-ball position play
+sceneThreeBall	三球走位	三球走位	Three-ball position play
+sceneMultiBall	多球走位	多球走位	Multi-ball position play
+sceneTipCenter	中杆	中桿	Center
+sceneTipHigh	高杆	高桿	High
+sceneTipLow	低杆	低桿	Low
+sceneTipLeft	左塞	左塞	Left sidespin
+sceneTipRight	右塞	右塞	Right sidespin
+sceneTipHighLeft	高杆左塞	高桿左塞	High left
+sceneTipHighRight	高杆右塞	高桿右塞	High right
+sceneTipLowLeft	低杆左塞	低桿左塞	Low left
+sceneTipLowRight	低杆右塞	低桿右塞	Low right
+sceneBankUnavailable	题库暂不可用，请稍后重试。	題庫暫時無法使用，請稍後再試。	Questions are unavailable right now. Try again later.
+sceneNoTip	当前组合未找到可用打点，请调整练习条件后重试。	找不到適合這組條件的擊球點，請調整練習條件後再試。	No tip position works with these settings. Change your practice settings and try again.
+sceneCoverage	当前条件下题库不足（{detail}）。请调整条件后再试。	符合條件的題目不足（{detail}）。請調整練習條件後再試。	There aren’t enough matching questions ({detail}). Change your settings and try again.
+sceneCoverageNoDetail	符合当前条件的题目不足，请调整练习条件后再试。	符合條件的題目不足，請調整練習條件後再試。	There aren’t enough matching questions. Change your settings and try again.
+sceneDifferentLayouts	未凑齐20个不同球形及指定杆法	找不到 20 個符合指定桿法的不同球形	fewer than 20 different layouts with the required tip positions
+sceneQuotaUnavailable	练习额度暂时无法读取，请保留当前练习并重试。	暫時無法讀取剩餘練習次數，請保留這次練習並重試。	Can’t load your remaining attempts. Keep this practice session open and try again.
+scenePerspectiveSummary	{appearance}，渲染帧率 {rate}	{appearance}，繪圖幀率 {rate}	{appearance} Rendering frame rate, {rate}.

@@ -1,0 +1,246 @@
+key	zh-Hans	zh-Hant	en
+flowSurvey	全桌扫描	觀察全檯	Scan the table
+flowAssess	风险评估	評估風險	Assess the risk
+flowPlay	执行	執行	Execute
+flowReview	复盘	回顧	Review
+flowSeconds	{count} 秒	{count} 秒	{count} s
+flowSafe	选防守	選防守	Safety
+flowCommit	再执行	再執行	Play it
+refNineScale	9 档	九段力道	Nine levels
+flowLead	先看清局面，再把想好的这一杆打出来	看清局面，再打出想好的這一桿	Read the table, then play the shot you planned
+flowIntro	扫桌、规划、评估、执行、复盘，五步把一杆球前后的思考连起来。简单局面可以很快完成，遇到问题球时，再把需要的部分想细。	觀察全檯、規劃、評估、執行、回顧。這五步把出桿前後的思考串起來。簡單球形可以很快看完，遇到問題球，再多花時間想清楚。	Scan, plan, assess, execute and review. These five steps connect what you do before the shot with what you learn afterward. Move quickly through simple layouts and give problem balls more thought.
+flowScope	流程帮助你少漏掉重要信息，不要求每杆都花相同时间，也不要求把后面所有球算死。	這套流程幫你少漏掉重要資訊。每一桿可以花不同的時間，後面的球序也可以隨時調整。	Use the routine to catch things you might miss. Take as long as the layout needs and leave room to change the order later.
+flowBefore	为什么先想好，再趴下	為什麼要先想好再俯身？	Decide before getting down
+flowBeforeBody	看到一颗好进的球就马上出杆，容易漏掉后面的难题；趴下后还在换路线，又容易影响执行。五步流程让观察和选择尽量在站立时完成，准备击球后把注意力放回这一杆。	看到好打的球就急著出桿，容易漏掉後面的難題。俯身後還在換路線，又會影響出桿。盡量在站著的時候觀察、選擇，俯身後專心打這一桿。	Shooting the first easy ball can hide a problem later. Changing routes once you’re down can interfere with your stroke. Read the table and make your choice while standing. Once you’re down, focus on this shot.
+flowDiagramAX	五步主链：全桌扫描、反向规划、风险评估、执行、复盘；评估后可以选择进攻或防守，两者都需要认真执行。	五個步驟依序是觀察全檯、反向規劃、評估風險、執行、回顧。評估後可以進攻或防守，兩種都要認真執行。	Scan the table, plan backward, assess risk, execute and review. After assessing the risk, choose a pot or a safety. Both call for a committed stroke.
+flowBranch	风险评估后选择打法。图中的防守支路同样回到执行，提醒你防守也需要明确路线和落点。	評估風險後再決定打法。圖中的防守分支也回到執行，提醒你防守同樣要有明確的路線和停點。	Choose a shot after weighing the risk. The safety branch leads back to execution too. Decide on a clear route and finishing position for a safety.
+flowLoop	五步可以互相回看：评估发现风险太大，就重新规划；打完发现角度变了，就更新路线。熟练的目标是少遗漏，而不是机械念完五个名称。	各步驟可以回頭檢查。風險太高就重新規劃，打完角度變了就調整路線。練習的目的是減少遺漏，五個名稱不用逐一背誦。	Revisit a step when you need to. If the risk is too high, replan. If the angle changes after a shot, update the route. Practice until the checks come naturally.
+flowSurveyTitle	第 1 步 · 全桌扫描	第 1 步 · 觀察全檯	1 · Scan the table
+flowSurveyBody	先看整张桌，再挑当前这一杆。重点是合法目标、可用袋口、问题球和通道，避免眼睛只跟着最好进的球走。	先看整張球檯，再選這一桿。找出合法目標球、可用袋口、問題球和通道，別只盯著最好打的球。	Look over the whole table before choosing a shot. Check legal targets, open pockets, problem balls and clear paths. An easy pot can distract you from all four.
+flowView	换角度确认	換角度確認	Change your view
+flowViewDetail	看不清的袋口或通道，走到合适位置检查，不必为了凑固定步数绕桌。	看不清楚袋口或通道時，走到看得清楚的位置就好，不用刻意繞檯湊步數。	Move until you can see a pocket or path clearly. There’s no set number of steps to walk.
+flowCount	数球数	數一數球	Count the balls
+flowCountDetail	己方还剩几颗、对手还剩几颗。	自己和對手各剩幾顆？	How many do you have left? How many does your opponent have?
+flowMarkClusters	标出所有球团	找出所有球堆	Find the clusters
+flowMarkDetail	位置、大小、有没有埋住将来要用的关键球。	看看位置、大小，有沒有壓住之後要用的關鍵球。	Check the location and size of each cluster. Is a key ball tied up?
+flowDifficult	标出死球与难球	找出受困和難打的球	Spot trouble balls
+flowDifficultDetail	贴库的、进死角的、必须踢库才能碰到的。	看看哪些球貼庫、困在角落，或得先碰庫才能打到。	Look for balls on a rail, stuck in a corner or reachable only with a kick.
+flowHangers	标出袋口球	找出袋口球	Locate hangers
+flowHangerDetail	在哪儿、对着哪个袋。	找出位置，確認各自靠哪個袋口。	Note where each one sits and which pocket it favors.
+flowTakeaway	这一步交出什么	這一步要確認什麼？	What to take away
+flowSurveyResult	记住哪些球可直接打、哪些需要处理，以及袋口球和球团能提供什么机会。	記住哪些球可以直攻、哪些球得先處理，以及袋口球和球堆能帶來哪些機會。	Know which balls go directly, which need work and what the hangers and clusters make possible.
+flowPlanTitle	第 2 步 · 反向规划	第 2 步 · 反向規劃	2 · Plan backward
+flowPlanBody	先选一个可行的收尾，再看当前能怎样接近它。球形暂时不允许清台时，就把目标缩到改善局面或保留机会。	先選一個可行的收尾，再看現在怎麼接上。球形暫時不能清檯，就先改善局面或保留機會。	Pick a realistic finish, then look for a way to reach it from here. If a runout isn’t available yet, improve the layout or keep your options open.
+flowHorizon	确定规划范围	決定先規劃多遠	Choose how far to plan
+flowHorizonDetail	球少时连起剩余顺序；球多或遮挡复杂时，先确定关键衔接与问题球处理机会。	剩球少就排完球序。球多或遮擋複雜時，先找關鍵銜接和處理問題球的時機。	With few balls left, plan the remaining order. With more balls or blocked paths, focus on key transitions and chances to free problem balls.
+flowOrder	从最后一颗往回排	從最後一顆往回排	Work back from the last ball
+flowOrderDetail	依次检查最后一颗、关键球和关键球二需要的位置，再寻找当前路线；把球团处理安排在合适时机。	依序看最後一顆、關鍵球和前一顆球各需要什麼位置，再找現在的路線。選好處理球堆的時機。	Check the position needed for the last ball, the key ball and the ball before it. Find a route from here and choose when to open clusters.
+flowTarget	定下当前一杆与落位区	選好這一桿和落位區	Pick a shot and a zone
+flowTargetDetail	当前一杆打哪颗、打完母球应该停在哪一片区域。	決定現在打哪顆，母球打完要停在哪一區。	Choose the object ball and where the cue ball should stop.
+flowPlanResult	当前候选球、希望到达的区域，以及下一段怎样衔接。	選出候選球、想要的落位區，以及下一段怎麼銜接。	Identify your candidate shots, the target zone and the next transition.
+flowIncomplete	暂时排不出完整路线，可以把防守或处理问题球作为候选。开局后信息多，先抓主要障碍和后续选择，随着局面变清楚再补全计划。	排不出完整路線時，也可以考慮防守或先處理問題球。開球後先掌握主要障礙和後續選擇，等球形明朗再把計畫補齊。	If you can’t see a full route, consider a safety or a shot that frees a problem ball. After the break, identify the biggest obstacles and keep options open. Fill in the details as the layout clears.
+flowInsurance	尤其在八球里，简单球也可能承担保险、衔接或挡袋的作用。先看用途再打，避免清掉了眼前的球，却失去后面需要的资源。	尤其打八號球時，好打的球也能拿來當保險球、銜接球或擋住袋口。先看它有什麼用途，別太早打掉後面需要的球。	In 8-ball, an easy ball can provide insurance, link two shots or block a pocket. Check its role before taking away a ball you may need later.
+flowAssessTitle	第 3 步 · 风险评估	第 3 步 · 評估風險	3 · Assess the risk
+flowAssessBody	用三问比较候选方案：不只想成功时能得到什么，也想失误后会留下什么。防守同样需要这样检查。	用三個問題比較候選打法。除了成功的好處，也想想失誤會留下什麼。防守也要這樣檢查。	Use three questions to compare options. Weigh the payoff against what a miss could leave. Check safeties just as carefully.
+flowCost	打不进的代价扛得住吗？	打不進的代價能承受嗎？	Can I afford the miss?
+flowBlocked	会被挡住吗？	會被擋住嗎？	Could I get blocked?
+flowBlockedNote	把进球后看不到下一颗的风险算进去，再与替代路线比较，别等走到那里才发现问题。	現在就把進球後看不到下一顆的風險算進去，再和其他路線比較。	Allow for the risk of losing sight of the next ball even if you make this one. Compare other routes now.
+flowPriority	重点看	先看	Check first
+flowCompare	再比较	再比較	Compare
+flowAvoid	别只看	別只看	Look beyond
+flowMiddle	中盘	中盤	Mid-rack
+flowNext	后续衔接	後續銜接	Next shots
+flowProblem	问题球的处理	怎麼處理問題球	Problem balls
+flowEasy	眼前好进	眼前好進	An easy pot
+flowFinish	收尾	收尾	Finish
+flowProtect	进球与母球安全	進球和母球安全	Pot and cue ball safety
+flowMissLeave	失误后的局面	失誤後的局面	Leave after a miss
+flowOdds	固定概率线	固定機率門檻	A fixed cutoff
+flowGap	剩球悬殊	雙方剩球差距大	Uneven counts
+flowAvailable	双方可用路线	雙方可用路線	Both players’ routes
+flowSafetyOptions	防守资源	防守資源	Safety options
+flowRatio	球数倍数	球數相差幾倍	Ball ratios
+flowPressure	压力较大	壓力較大	Pressure
+flowKnown	熟悉的打法	熟悉的打法	Familiar strokes
+flowControl	实际执行把握	實際把握	Reliability
+flowConfidence	一时的信心	一時的信心	Confidence alone
+flowThreshold	没有通用的进攻及格线。把自己的同类球表现、当前局面和对手能力一起考虑。	沒有通用的進攻門檻。把自己打同類球的表現、現在的球形和對手能力一起考慮。	There’s no universal cutoff for going for a pot. Consider your record on similar shots, the layout and your opponent’s ability.
+flowAssessResult	选定这一杆的打法、预期结果和可以接受的偏差。仍不清楚时，回到规划调整方案。	決定這一桿的打法、預期結果和能接受的偏差。還不清楚就回到規劃這一步。	Settle on a shot, the outcome you expect and how much error you can accept. Still unsure? Go back to planning.
+flowPlayTitle	第 4 步 · 执行	第 4 步 · 執行	4 · Execute
+flowPlayBody	把方案变成具体的进球线、母球路线、速度和打点。这几项互相影响，要在出杆前一起确认。	把計畫落實成進球線、母球路線、速度和擊球點。這些條件會互相影響，出桿前要一起確認。	Turn the plan into a pocket line, cue ball path, speed and tip position. Check them together before shooting because each affects the others.
+flowCheckLine	检查方向	檢查方向	Check direction
+flowCheckLineBody	用切线作几何参照，再根据到球时是斯登、自然滚动还是后旋，判断整段母球路线。	以切線為幾何參照，判斷碰球時母球是沒有前後旋、自然滾動或帶有後旋，再看母球整段路線。	Start with the tangent line. Check for stun, natural roll or backspin at contact, then trace the whole cue ball path.
+flowSetSpeed	选择速度	選擇速度	Choose speed
+flowSetSpeedBody	参照练过的力度，结合运杆幅度和节奏，让母球进入可用区域。	用練過的力道作參照，配合運桿幅度和節奏，讓母球進入可用區域。	Use a speed you’ve practiced. Match stroke length and rhythm to bring the cue ball into the usable zone.
+flowChooseSpin	确认旋转	確認旋轉	Check spin
+flowChooseSpinBody	选能完成路线的打点；需要加左右塞时，说清用途并考虑补偿，再核对进球线。	選能完成路線的擊球點。需要左右塞時，先想清楚用途和瞄準補償，再核對進球線。	Pick a tip position that gives the route you need. If you use sidespin, decide why, allow for it and recheck the pocket line.
+flowOrderNote	角度、速度、旋转是检查顺序，不是互不影响的三项。改变其中一项，其他两项也要重新核对。	角度、速度、旋轉是檢查的順序，三者會互相影響。改了其中一項，另外兩項也要重新確認。	Check angle, speed and spin in that order. They interact, so recheck the other two whenever you change one.
+flowGoals	直接走位、避开障碍、碰开球团和防守，各有不同的检查重点。但无论哪一种，都应在趴下前说清要让球往哪里走。	直接走位、避開障礙、撞開球堆和防守，各有要注意的地方。無論選哪一種，俯身前都要先想清楚球要往哪裡走。	Direct position routes, avoiding blockers, breaking up clusters and playing safe all need different checks. Whichever you choose, know where the balls should go before getting down.
+flowRoutine	出手前的固定动作	出桿前的固定動作	Your pre-shot routine
+flowRoutineDetail	站立时确认路线和速度感，入位后完成熟悉的瞄准与运杆，平顺出杆并保持身体稳定。运杆次数按自己的稳定流程安排；趴下后若改变主意，起身重新准备。	站著時確認路線和速度感。入位後照熟悉的方式瞄準和運桿，平順出桿，身體保持穩定。運桿幾次依自己的穩定節奏決定。俯身後改了主意，就起身重新準備。	Check the route and picture the speed while standing. Get into your stance, aim and take your usual warm-up strokes. Deliver the cue smoothly and stay still. Use a repeatable number of warm-up strokes that suits you. If you change your mind, stand up and start again.
+flowPlayResult	观察目标球是否按计划入袋，以及母球的实际路线和停点，留给下一步核对。	看目標球有沒有照計畫進袋，記住母球實際走的路線和停點，留給下一步核對。	Note whether the ball went in as planned. Watch the cue ball’s actual path and stopping point for the next step.
+flowReviewTitle	第 5 步 · 复盘	第 5 步 · 回顧	5 · Review
+flowReviewBody	目的：拿实际落位跟计划落位比一比，决定下一杆按什么策略走。	比較實際落位和原來的計畫，再決定下一桿的策略。	Compare where the cue ball stopped with your plan and decide how to play the next shot.
+flowAction	下一杆怎么办	下一桿怎麼打	Next shot
+flowUsable	仍在可用区域	還在可用區域	Still in the zone
+flowContinue	确认通道后继续，不必追求停在同一个点	確認通道後繼續，不必強求停在同一點。	Check the path and continue. An exact spot isn’t necessary.
+flowAngleChanged	角度变化，仍能衔接	角度變了，還能銜接	New angle, route still open
+flowAdjust	微调下一杆，并重新检查后续路线	微調下一桿，再檢查後面的路線。	Adjust the next shot and recheck the route beyond it.
+flowRouteChanged	衔接或球形改变	銜接或球形改變	Route or layout changed
+flowRestart	重新扫桌，比较新的顺序与打法	重新觀察全檯，比較新的球序和打法。	Scan again and compare new orders and shot choices.
+flowChange	是否重排，不由偏差距离单独决定。差一点可能恰好失去角度，偏得远也可能仍有好路线。发生碰球、球团散开或必要通道变化时，重新看整张桌。	要不要重排，不能只看偏了多遠。差一點可能剛好失去角度，偏得遠也可能還有好路線。意外碰球、球堆散開或必要通道改變時，要再看一次全檯。	Distance alone won’t tell you whether to replan. A small error may cost you the angle, while a larger one may leave a good route. Scan again after a bump, a breakout or a change to an essential path.
+flowDiagnose	最后给自己一秒钟：这次偏差是技术问题（瞄准、速度、旋转），还是决策问题（球选错了、队列排错了）？下次遇到同类局面该怎么改。	想一下，這次是瞄準、速度、旋轉出了問題，還是選球或球序的判斷有誤？下次碰到類似的球形，該改哪裡？	Take a moment to diagnose the error. Was it your aim, speed or spin? Did you choose the wrong ball or order? Decide what you’ll change next time.
+flowReviewResult	决定继续、微调还是重排，并记住一个值得练习的问题。比赛中简短判断，练习后再详细复盘。	決定繼續、微調或重排，記住一個值得練習的問題。比賽中簡短判斷，練習後再仔細回顧。	Continue, adjust or replan. Pick one issue to practice. Keep the review short during play and look more closely after practice.
+flowTime	整套走下来要多久	走完五步要多久？	How long do the five steps take?
+flowTimeAX	练习用时的三个分配示例，总计分别为 80 秒、43 秒和 28 秒。不是水平分级、统计结果或比赛达标线。	三種練習時間分配範例，總共分別為 80 秒、43 秒和 28 秒。這些範例不用來區分程度，也不代表統計結果或比賽標準。	Three examples of how to divide practice time, totaling 80, 43 and 28 seconds. These are examples only. They don’t measure skill or set match targets.
+flowExampleA	示例一	範例一	Ex. 1
+flowExampleB	示例二	範例二	Ex. 2
+flowExampleC	示例三	範例三	Ex. 3
+flowTotal	总计	總計	Total
+flowTimeNote	这些秒数只展示练习时怎样分配时间，不代表新手或高手的实测用时，也不是必须达到的标准。可先慢慢说清思路，再练习简短完成；比赛中按当场计时规则安排，复杂局面与简单球不必同样用时。	這些秒數只示範練習時怎麼分配時間，沒有拿新手和高手的實際用時來比較，也不要求達標。可以先慢慢說清楚思路，再練習簡短完成。比賽時遵守現場計時規定，依球形難度分配時間。	These times illustrate practice routines. They don’t measure players by skill or set a target. Explain your thinking slowly at first, then practice a shorter version. In competition follow the event’s clock rules and allow for the complexity of each shot.
+flowWhen	什么时候启动、什么时候结束	什麼時候開始和結束？	When to start and stop
+flowBallInHand	每次回到台前，先检查变化。拿到自由球时，也要先想放在哪里、为什么放在那里，别只摆成眼前最好进的位置。	每次回到檯前，先看局面有什麼變化。拿到自由球也要想清楚放哪裡、為什麼。別只顧著把眼前的球擺得最好打。	Check what changed each time you return to the table. With ball in hand, decide where to put the cue ball and why. Consider more than the easiest first shot.
+flowReturn	继续击球时，根据上一杆结果更新计划；轮次结束后，观察对手留下的新局面。流程随信息更新，不必每次把已经确认的细节从头想一遍。	繼續出桿時，用上一桿的結果更新計畫。輪到對手後，再看對方留下的球形。只要補上新資訊，不必每次都從頭想起。	Update the plan after each shot. When the turn changes, study what your opponent leaves. Revisit what changed without repeating every check.
+flowSkipped	跳步会付出什么代价	跳過步驟會漏掉什麼？	What can slip through?
+flowEffect	后果	後果	Consequence
+flowSkipScan	漏看全桌	沒看全檯	Skipping the scan
+flowSkipScanNote	可能错过问题球、保险球和必要通道	可能漏掉問題球、保險球和必要通道。	You may miss problem balls, insurance balls and essential paths.
+flowSkipPlan	只想当前一杆	只想這一桿	One shot at a time
+flowSkipPlanNote	可能提前用掉后续需要的衔接球	可能太早打掉之後要用的銜接球。	You may use up a linking ball too soon.
+flowSkipRisk	不比较后果	沒比較後果	Ignoring outcomes
+flowSkipRiskNote	可能忽略失误代价或更好的替代方案	可能忽略失誤代價或更好的選擇。	You may overlook the cost of a miss or a better option.
+flowSkipShot	仓促出杆	急著出桿	Rushing
+flowSkipShotNote	计划清楚，动作却没准备好	計畫清楚了，動作卻還沒準備好。	You may know the plan before you’re ready to deliver the stroke.
+flowSkipReview	不核对结果	沒核對結果	Skipping the review
+flowSkipReviewNote	可能继续执行已经不适合的路线	可能繼續走已經不合適的路線。	You may stick with a route that no longer works.
+flowSkippedNote	这些是容易遗漏的环节，不是对失败率的量化预测。	這些是容易遺漏的地方，不能用來預測失敗機率。	Use these as reminders. They don’t predict your chances of failure.
+flowRush	上台先找最好打的那颗，直接趴下去打	一上檯就找最簡單的球，直接俯身打	I get down on the easiest shot straight away.
+flowRushFix	跳过了扫桌。球团和袋口球没标出来，到中后段才发现路早被堵死了。	先觀察全檯。漏看球堆和袋口球，可能到中後段才發現路線早就被堵住。	Scan first. Miss a cluster or a hanger and you may only notice the blocked path late in the rack.
+flowLate	边打边想下一杆，不做倒推	打完再想下一桿，不用倒推	I’ll think about the next shot when I get there.
+flowLateFix	先想一个可行收尾和眼前的衔接，再根据实际结果调整，避免把必要的过渡球提前打掉。	先想可行的收尾和眼前的銜接，再按實際結果調整，避免太早打掉必要的過渡球。	Start with a realistic finish and your next transition. Adjust to the result so you don’t use up a vital link too soon.
+flowAttack	默认这一杆就是要进攻	這一桿當然要進攻	I should always go for the pot.
+flowAttackFix	把进球、走位和失败代价一起看，也检查防守的实际把握，再选打法。	比較進球、走位和失誤代價，再看自己有多大把握做好防守，然後選打法。	Compare the pot, position and cost of a miss. Check your chances of playing a good safety before choosing.
+flowStick	失位了还照原计划打下去	失位了還是照原計畫走	I’ll stick to the plan even when I lose position.
+flowStickFix	看角度和通道有没有改变；影响衔接时就调整，不必等偏出固定距离。	檢查角度和通道。只要影響銜接就調整，不必等到偏出固定距離。	Check angles and paths. Adjust as soon as the change affects your next shot, regardless of the distance.
+flowFigScan	① 全桌扫描	① 觀察全檯	① Scan
+flowFigLook	看清楚	看清楚	Look
+flowFigPlan	② 反向规划	② 反向規劃	② Plan
+flowFigThink	想清楚	想清楚	Work back
+flowFigRisk	③ 风险评估	③ 評估風險	③ Assess
+flowFigChoose	选打法	選打法	Choose
+flowFigPlay	④ 执行	④ 執行	④ Execute
+flowFigStroke	怎么打	怎麼打	Stroke
+flowFigReview	⑤ 复盘	⑤ 回顧	⑤ Review
+flowFigLearn	学到什么	學到什麼	Learn
+flowFigFooter	先决定打法，再专心执行	先決定打法，再專心出桿	Choose the shot, then commit
+flowFigTime	练习用时示例（非达标线）	練習時間範例，無須達標	Sample times for practice only
+flowFigPace	按球形复杂程度分配时间	依球形難度分配時間	Allow more time for harder shots
+refLead	上场前，回想这些判断要点	上檯前，先想想這些判斷重點	A quick check before you play
+refIntro	把碰撞、控制和战术的重点放在一起，方便快速回看。遇到不熟悉的条件，点开对应页面看完整说明。	把碰撞、控球和戰術的要點放在一起，方便隨時回顧。遇到不熟悉的條件，可以點開對應的頁面看完整說明。	Review the main points of contact, cue ball control and tactics. Tap a topic for the full explanation whenever the conditions are unfamiliar.
+refScope	速记帮助你想起方法，不能省掉适用条件。数字是参照，具体球形还要具体判断。	速記幫你想起方法，還是得看適用條件。數字只供參考，要按眼前的球形判斷。	Use these reminders with their conditions in mind. The numbers are reference points. Judge the layout in front of you.
+refFlow	五步流程	五個步驟	The five steps
+refScan	数球数、标球团、找袋口球、标死球。	數剩球，找出球堆、袋口球和受困的球。	Count the balls and locate clusters, hangers and trapped balls.
+refPlan	先选收尾和关键衔接，球形复杂时先抓主要问题。	先選收尾和關鍵銜接，球形複雜時先找主要難題。	Pick the finish and key transitions. On a complex table, find the main problems first.
+refAssess	比较进球、走位和失败后果，选定进攻或防守。	比較進球、走位和失誤的後果，選擇進攻或防守。	Weigh the pot, position and cost of a miss. Choose an attacking shot or a safety.
+refPlay	一起确认方向、速度和旋转，再专心出杆。	一起確認方向、速度和旋轉，再專心出桿。	Check direction, speed and spin together, then commit to the stroke.
+refReview	看实际角度和通道是否仍能衔接，决定继续或调整。	看實際角度和通道能不能接上，決定繼續或調整。	Check the angle and available paths. Continue or adjust.
+refDiagramAX	五步流程各自会用到哪几条球理：扫桌用球团管理，倒推用反向规划与关键球原理，评估用风险报酬三问，执行用切线法则、速度分级与最少加塞，复盘回到反向规划。	觀察全檯時找球堆。倒推時看反向規劃和關鍵球。評估時用風險與回報三問。執行時檢查切線、速度和必要的塞量。回顧後再看反向規劃。	Scan for clusters. Work back from the finish and the key ball. Use the three risk and reward questions. For execution, check the tangent line, speed and minimum sidespin. Review the result and revisit your plan.
+refPair	两条配套速记	再記兩個重點	Two related reminders
+refZone	尽量沿可用落位区较长的方向进入，通常比横穿狭窄区域更容易控制；仍要保留下一杆需要的角度。	盡量順著可用落位區的長邊進入，通常比橫穿狹窄區域更好控制。別忘了留出下一桿需要的角度。	Approach along the long dimension of the position zone when you can. It’s usually easier to control than crossing a narrow zone. Keep the angle you need for the next shot.
+refHanger	袋口球可练习沿库、沿对角线等接近方式，用到球时的旋转和实际厚度判断碰后路线，不把它们当成仅有的两条固定走向。	練袋口球時，可以試著沿庫或沿對角線接近。用碰球時的旋轉和實際厚薄判斷接下來的路線，還有其他走法可以選。	Practice approaching a hanger along a rail or diagonally. Use spin at impact and how full you hit to predict the cue ball path. Other approaches are possible too.
+refSpin	力度与加塞	力道與加塞	Speed and sidespin
+refLevel	练习参照	練習參照	Practice
+refControl	控制重点	控制重點	Focus
+refOne	1 档	第 1 段	Level 1
+refOneGoal	极慢、短距控制	極慢速的短距離控制	Very slow, short routes
+refOneTip	小幅度也要顺畅	運桿短也要順暢	Keep a short stroke smooth.
+refSoft	2–3 档	第 2–3 段	Levels 2–3
+refSoftGoal	较轻的短距走位	輕打短距離走位	Soft shots for short position
+refSoftTip	稳定幅度与节奏	保持穩定的幅度和節奏	Repeat the stroke length and rhythm.
+refMedium	4–6 档	第 4–6 段	Levels 4–6
+refMediumGoal	中等速度的常用参照	常用的中速參照	Common medium speeds
+refMediumTip	观察到球状态与停点	看碰球時的狀態和停點	Check the cue ball’s state at impact and its final position.
+refFirm	7–8 档	第 7–8 段	Levels 7–8
+refFirmGoal	需要更大速度的路线	需要更高速度的路線	Routes needing more speed
+refFirmTip	别让动作随加速走样	加速時保持動作穩定	Keep your stroke sound as speed increases.
+refNine	9 档	第 9 段	Level 9
+refNineGoal	高速度的专门练习	專門的高速練習	Dedicated high-speed practice
+refNineTip	不能当成所有开球标准	開球不一定都要用這個力道	Break speed depends on the shot.
+refSpeedRules	三条力度速记	三個力道提醒	Three reminders about speed
+refStop	停球要让母球正撞时没有前后旋。距离、速度和台呢共同影响后旋何时消退，没有固定的距离分界。	打定桿，母球正面撞上目標球時要沒有前後旋。距離、速度和檯布都會影響後旋什麼時候消失，沒有固定的距離分界。	For a stop shot, hit the object ball squarely with no forward or backward spin at contact. Distance, speed and cloth all affect when backspin wears off. There’s no universal distance cutoff.
+refRail	靠近库边落位时，可比较直接停下与碰库后停下；哪条更宽容，要看入库角度、旋转和可用区域。	想停在庫邊時，比較直接停下和碰庫後再停。哪一條容許的誤差較大，要看入庫角度、旋轉和可用區域。	For position near a rail, compare stopping directly with coming off the rail. The more forgiving route depends on the approach angle, spin and available space.
+refSide	加塞选择顺序：先看不加塞，再试少量，需要时增加。四级是选择顺序，不是统一打点刻度；距离越长，越要核对补偿。	先看不加塞的路線，再試少量，需要時才增加。四個層級代表選擇順序，沒有統一的擊球點刻度。距離越長，越要核對瞄準補償。	Try no sidespin first, then a little. Add more only when needed. The four levels guide your choice and don’t prescribe fixed tip offsets. Recheck your aiming adjustment as distance increases.
+refSafety	决策与安全球	決策與安全球	Decisions and safety play
+refHow	怎么实现	怎麼做	How to check
+refDistance	拉开距离	拉開距離	Add distance
+refDistanceNote	检查长距离是否真的增加对手进攻难度	距離變長，真的讓對手更難進攻嗎？	Check that the extra distance really makes an attacking shot harder.
+refUseRail	占住库位	利用庫邊	Use a rail
+refUseRailNote	检查是否限制出杆，以及仍有哪些进攻或解球路线	看看出桿是否受限，還有哪些進攻或解球路線。	Check whether the rail restricts the stroke and what shots or escapes remain.
+refBlock	用障碍球挡住	用障礙球擋住	Block the path
+refBlockNote	确认直接路线被挡，也检查其他合法目标与库线	確認直接路線被擋，也要看其他合法目標和碰庫路線。	Confirm the direct path is blocked. Look for other legal targets and routes off the rails.
+refTradeoff	确定哪颗球必须精确到位，给另一颗留出较宽区域。再看组合球、翻袋和解球机会；不要只数满足了几个维度。	先決定哪顆球要精準到位，替另一顆球留大一點的區域。再看有沒有組合球、灌球或解球的機會。光數符合幾個面向還不夠。	Decide which ball needs an exact position and leave a wider zone for the other. Check for combinations, banks and escapes before judging the safety. Counting factors alone tells you little.
+refSituations	遇到这些局面，先检查什么	碰到這些球形，先看什麼？	What to check in each situation
+refFocus	检查重点	檢查重點	Check
+refCluster	有球团	有球堆	Cluster
+refClusterNote	是否妨碍计划，何时处理，碰开后打谁	有沒有擋住計畫？何時處理？撞開後打哪顆？	Does it block your plan? When can you open it? What will you shoot next?
+refChoices	中盘选择较多	中盤選擇多	Several options
+refChoicesNote	保留关键衔接，从当前路线接近收尾	保留關鍵銜接，從現在的路線接近收尾。	Preserve key links and move toward the finish.
+refFinish	准备收尾	準備收尾	Near the finish
+refFinishNote	进球是否可靠，母球是否安全，失误会留下什么	進球有把握嗎？母球安全嗎？打失會留下什麼？	Can you make the shot and keep the cue ball safe? What will a miss leave?
+refObstacle	路径上有障碍	路上有障礙	Blocked path
+refObstacleNote	比较自己练过、规则允许的替代路线	比較自己練過、規則允許的其他路線。	Compare legal alternatives you’ve practiced.
+refUncertain	三问有疑问	三問還有疑慮	Doubts after the checks
+refUncertainNote	再比较其他进攻与防守，不自动判定打法	再比較其他進攻和防守選擇，不要直接下結論。	Compare other attacking and safety options before deciding.
+refDecided	决定防守	決定防守	Playing safe
+refDecidedNote	能否做成，对手还可以怎样应对	有把握做到嗎？對手還能怎麼回應？	Can you execute it? What can your opponent do in reply?
+refInHand	拿到自由球	拿到自由球	Ball in hand
+refInHandNote	比较处理问题球、衔接与防守的机会	比較處理問題球、銜接和防守的機會。	Compare ways to free problem balls, link shots or play safe.
+refNear	碰后附近有障碍	碰球處附近有障礙	Blocker near contact
+refNearNote	检查整段曲线路径，不能只看最终方向	檢查整段弧線，別只看最後的方向。	Check the entire curve. The final direction alone can hide an obstacle.
+refCurve	母球碰后路线随速度、旋转和台况变化，不能用固定的一段距离判断是否避开障碍。	速度、旋轉和檯況都會改變碰球後的母球路線。不能只看某個固定距離來判斷能不能避開障礙。	Speed, spin and table conditions change the cue ball’s path after contact. No single distance tells you whether it clears a blocker.
+refNumbers	分清这几个参照	分清楚這些參照	What the numbers mean
+refMeaning	含义	含義	Meaning
+refThirty	约 30°	約 30°	About 30°
+refThirtyNote	自然滚动、约 1/4–3/4 厚度时，碰后稳定方向相对入射方向的偏折	母球自然滾動，打約 1/4–3/4 顆球時，碰球後穩定走向相對入射方向的偏折角。	With natural roll at contact and about a 1/4–3/4 ball hit, this is the cue ball’s change from its incoming direction once its path settles.
+refMaxNote	理想滚动模型的最大偏折，切角约 28.1°，不是实战固定角度	理想滾動模型的最大偏折角，出現在切角約 28.1° 時。實際擊球不會固定在這個角度。	Maximum deflection in the ideal rolling model, near a 28.1° cut. Actual shots vary.
+refStunNote	理想斯登时两球出射方向的夹角；正撞停球与极薄极限需另看	理想模型中，切球時母球沒有前後旋，兩球離開方向的夾角。正撞定桿和極薄的極限情形要分開看。	The angle between the outgoing balls on an ideal stun cut. Consider a straight stop shot and the grazing limit separately.
+refWeights	5/7 与 2/7	5/7 和 2/7	5/7 and 2/7
+refWeightsNote	滚动模型中的速度向量权重，不是两条单位方向线或停点的比例	滾動模型中速度向量的權重。別把它當成兩個單位方向或停點的比例。	Weights on velocity vectors in the rolling model. They don’t give ratios of unit directions or stopping positions.
+refThree	三杆	三桿	Three shots
+refThreeNote	练习反向规划的起点，不是所有局面的最低深度	練習反向規劃的起點。實際要規劃幾桿，依球形而定。	A starting point for practicing backward planning. How far ahead to look depends on the layout.
+refNineScaleNote	力度练习参照；App 五档是另一套标尺，不能一一等同	練力道用的參照。App 的五段桿速用另一套尺度，兩者無法逐段對應。	Speed references for practice. The app’s five settings use a different scale, with no one-to-one match.
+refQuestions	三问	三問	Three questions
+refQuestionsNote	进球、走位、失败代价，结合替代方案作判断	一起考慮進球、走位和失誤代價，再和其他選擇比較。	Weigh the pot, position and cost of a miss against the alternatives.
+refFactors	三维	三個面向	Three factors
+refFactorsNote	距离、库位、障碍，数量不直接代表防守质量	距離、庫位和障礙。要判斷防守品質，光數幾個面向還不夠。	Distance, rail position and blockers. Counting them alone won’t tell you how strong a safety is.
+refSpinSteps	四级加塞	側旋量的四個層級	Four spin levels
+refSpinStepsNote	选择顺序，不是统一的杆头偏移刻度	表示選擇的順序，沒有統一的皮頭偏移刻度。	An order of choices, without fixed tip offsets.
+refFive	五步	五步	Five steps
+refFiveNote	观察到复盘的检查流程，用时随局面调整	從觀察到回顧的檢查流程，依局面調整用時。	A routine from reading the layout to reviewing the result. Adjust the timing to the situation.
+refReminders	八句上台提醒	上檯前的八個提醒	Eight reminders for the table
+refSpinFirst	先认清到球时的旋转，再选碰后方向的参照。	先看碰球時的旋轉，再選碰球後走向的參照。	Check spin at impact before choosing a reference for the path afterward.
+refConnect	从收尾往回看，也从当前找路接上。	從收尾往回想，也從現在找路接上。	Work back from the finish and look for a link from here.
+refKey	关键球不只要好进，还要好接近、好走位。	關鍵球要好打，也要容易接近、方便走位。	Look for a key ball you can reach, pocket and play position from.
+refBreakout	碰开球团前，先想下一杆打谁。	撞開球堆之前，先想下一桿打哪顆。	Choose your next shot before opening a cluster.
+refCompare	成功的收益与失败的代价，要一起比较。	把成功的好處和失誤的代價放在一起比較。	Weigh the payoff against the cost of a miss.
+refAdjust	加塞要有目的，补偿要有练习参照。	加塞先想好用途，用練過的方式調整瞄準。	Use sidespin for a reason and make an adjustment you’ve practiced.
+refOpponent	藏住之后，再站到对手的位置看一遍。	藏好球之後，換到對手的位置再看一次。	After hiding the ball, look again from your opponent’s side.
+refUpdate	打完核对角度和通道，计划可以随结果调整。	打完核對角度和通道，再按結果調整計畫。	Check the angle and paths after each shot. Update the plan as needed.
+refForce	「这一杆要用点力」	「這一桿用點力就好」	“I’ll just hit this one harder.”
+refForceFix	用练过的运杆幅度与节奏形成速度，避免临时猛发力破坏动作。	用練過的運桿幅度和節奏帶出速度，避免臨時猛發力打亂動作。	Build speed with a familiar stroke length and rhythm. A sudden burst of effort can disrupt the stroke.
+refHabit	习惯性地加一点塞	習慣性加一點塞	I add a little sidespin out of habit.
+refHabitFix	先说清它要改变什么，再判断收益是否值得承担额外补偿。	先說清楚想改變什麼，再看效果值不值得多做瞄準補償。	Decide what the spin should change and whether the benefit is worth the extra aiming adjustment.
+refLastOpen	用最后一颗散球去破球团	拿最後一顆散球去撞開球堆	I use my last open ball to break up a cluster.
+refLastOpenFix	先检查碰开后的衔接，尽量留下保险球。若没有可靠后续，再比较其他处理时机或防守方案。	先檢查撞開後怎麼銜接，盡量留下保險球。沒有可靠的下一桿時，再比較其他時機或防守選擇。	Check the next shot first and try to keep an insurance ball. If there’s no reliable follow-up, compare other timing or a safety.
+refEasyKey	顺手把袋口球当关键球	順手選袋口球當關鍵球	I automatically pick a hanger as my key ball.
+refEasyKeyFix	检查接近位置、碰后路线和下一段衔接；容易进不代表一定适合，也不代表一定不适合。	檢查能不能接近、碰球後的路線和下一段銜接。好進只是其中一個條件。	Check the approach, cue ball path after contact and transition to the next shot. An easy pot alone can’t settle the choice.
+refFigScan	① 扫桌	① 看檯	① Scan
+refFigPlan	② 倒推	② 倒推	② Plan
+refFigKey	反向规划 · 关键球原理	反向規劃與關鍵球	Plan back · Key ball
+refFigRisk	③ 评估	③ 評估	③ Assess
+refFigQuestions	风险报酬三问	風險與回報三問	Risk and reward
+refFigExecution	切线 · 速度 · 加塞	切線、速度、加塞	Tangent · Speed · Spin
+refFigReview	⑤ 复盘	⑤ 回顧	⑤ Review
+refFigBack	回到反向规划	回到反向規劃	Revisit the plan
+refFigTitle	每一步会用到哪几条球理	每一步會用到哪些原理？	Which ideas help at each step?
+refFigFoot	点开任意一条看为什么	點選下方條目看原因	Open a topic to learn why

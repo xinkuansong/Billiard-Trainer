@@ -1,0 +1,14 @@
+key	zh-Hans	zh-Hant	en
+ghostRadius	球半径 R = {value} mm · 偏移以目标球心为基准	球半徑 R = {value} mm，偏移量從目標球中心算起。	Ball radius R = {value} mm. Measure the offset from the center of the object ball.
+ghostQuestions	题	題	Q
+ghostMean	均差	均差	Avg
+ghostRightCut	切角 θ = {value}° · 向右切	切角 θ = {value}° · 向右切	θ = {value}° · Cut right
+ghostLeftCut	切角 θ = {value}° · 向左切	切角 θ = {value}° · 向左切	θ = {value}° · Cut left
+ghostRightGuide	向右切 = 目标球向右移动，母球应打目标球左侧。拖动假想球，使红色瞄准点符合该切角，然后提交	要把目標球切向右邊，母球就要撞左側。拖曳假想球，把水平線上的紅色瞄準點移到對應的位置，再送出答案。	To cut the object ball to the right, hit its left side. Drag the ghost ball to position the red aim point on the horizontal line, then submit.
+ghostLeftGuide	向左切 = 目标球向左移动，母球应打目标球右侧。拖动假想球，使红色瞄准点符合该切角，然后提交	要把目標球切向左邊，母球就要撞右側。拖曳假想球，把水平線上的紅色瞄準點移到對應的位置，再送出答案。	To cut the object ball to the left, hit its right side. Drag the ghost ball to position the red aim point on the horizontal line, then submit.
+ghostCurrentOffset	当前偏移 {value} mm	目前偏移 {value} mm	Offset {value} mm
+ghostSubmit	提交瞄准点	送出瞄準點	Submit aim point
+ghostError	误差 {value} mm	誤差 {value} mm	Error {value} mm
+ghostCompare	正确偏移 {correct} mm · 你的偏移 {user} mm	正確偏移 {correct} mm · 你的偏移 {user} mm	Correct offset {correct} mm · Your offset {user} mm
+ghostTooThin	瞄薄了一点（偏移偏大）	瞄得太薄，偏移過大	Aimed too thin. The offset is too large.
+ghostTooFull	瞄厚了一点（偏移偏小）	瞄得太厚，偏移不足	Aimed too full. The offset is too small.

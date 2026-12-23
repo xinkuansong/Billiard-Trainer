@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "plan_accuracy3",
+  "language": "zh-Hant",
+  "sourceSHA256": "d07552eb221e8367bbda4249920895b8e96daf17db04049345a83eea67287989",
+  "strings": {
+    "nameZh": "準度Ⅲ · 加塞進球",
+    "description": "練過不加塞的遠距離球和極薄球後，先用準度Ⅰ的小角度球熱身，再用同一顆球比較左塞和右塞。中大角度練右塞，遠距離則比較高桿左塞和低桿右塞。",
+    "plan_accuracy3.stage01/title": "小角度加側旋",
+    "plan_accuracy3.stage01/goal": "小角度打中袋和角袋，加左塞或右塞都能把 8 號球打進。",
+    "plan_accuracy3.stage01.lesson01/title": "小角度練左塞和右塞",
+    "plan_accuracy3.stage01.lesson01/summary": "每個位置都試試左塞和右塞。看清楚要打哪個袋口，判斷 8 號球該打多厚。",
+    "plan_accuracy3.stage01.lesson02/title": "練穩小角度加塞",
+    "plan_accuracy3.stage01.lesson02/summary": "用半顆皮頭的塞量把 8 號球打進。換左塞和右塞時，比較母球碰庫後的方向和距離。",
+    "plan_accuracy3.stage01.lesson03/title": "小角度加塞檢驗",
+    "plan_accuracy3.stage01.lesson03/summary": "中袋和角袋兩個球形，每個位置都能分別加左塞、右塞打進 8 號球嗎？",
+    "plan_accuracy3.stage02/title": "中大角度與遠距離加塞",
+    "plan_accuracy3.stage02/goal": "要切得更薄，或是母球離得更遠時，仍能沿著選好的方向出桿。",
+    "plan_accuracy3.stage02.lesson01/title": "中大角度加側旋",
+    "plan_accuracy3.stage02.lesson01/summary": "用半顆皮頭的右塞。愈打愈薄時，留意每一桿的力道，把 8 號球打進同一個角袋。",
+    "plan_accuracy3.stage02.lesson02/title": "遠距離加塞進球",
+    "plan_accuracy3.stage02.lesson02/summary": "每個位置都試試高桿左塞和低桿右塞。把 8 號球打進後，比較母球的路線。",
+    "plan_accuracy3.stage02.lesson03/title": "遠距離加塞檢驗",
+    "plan_accuracy3.stage02.lesson03/summary": "每個角度都要用兩種打法打進 8 號球。用低桿右塞時，母球還得留在檯面上。"
+  }
+}

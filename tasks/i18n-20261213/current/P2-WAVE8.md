@@ -26,9 +26,11 @@
 
 ## 首课独立试读
 
-先单独打开[英语试读页](../../../output/i18n-20261213/wave8/reader-en.html)或[繁中試讀頁](../../../output/i18n-20261213/wave8/reader-zh-Hant.html)。正式工程截图来自 D、E、F。D 拍课名，E 拍正文与全屏，F 拍训练量。三批都与当前 C00 两课、C44 计划表逐一核过摘要。页面从题面隐藏标准答案和其他语种，按顺序独立复述。只记录地区、常用语言和日期，不需要填写账号。下载前关闭或刷新会丢失答案。作答文件保留在本机，没有自动上传。
+先单独打开[英语试读页](../../../output/i18n-20261213/wave64/326D/reader/reader-en.html)或[繁中試讀頁](../../../output/i18n-20261213/wave64/326D/reader/reader-zh-Hant.html)。两份都使用同一份 ZAI 冻结包的 iPhone 17 Pro 模拟器实图，按训练量、计分判断、第四杆、全屏和课程名称独立复述。每份有五题和四张图。无需联网，刷新前请下载本地答卷。没有外发或代答。英文版与繁中版各自记录地区，台湾和香港分开评审。
 
-[生成脚本](reader_review.py)核对批次、图、控件树和文字版本。命令为 `python3 -B tasks/i18n-20261213/current/reader_review.py output/i18n-20261213/wave8`。对应[英文证据清单](../../../output/i18n-20261213/wave8/reader-en.json)和[繁中证据清单](../../../output/i18n-20261213/wave8/reader-zh-Hant.json)。[离线冒烟结果](../../../output/i18n-20261213/wave8/review-test.log)检查 375、768、1280 像素视口、4 张原图、5 个答题框、地区栏和下载回读。仅使用合成答案验证记录能力。
+[英文清单](../../../output/i18n-20261213/wave64/326D/reader/reader-en.json)与[繁中清单](../../../output/i18n-20261213/wave64/326D/reader/reader-zh-Hant.json)记录截图和内容来源。[生成器](reader_review.py)要求语言对应的计划页、阅读器、课名选择原生测试通过，并核验文字、图和控件树。[离线浏览器验收](../../../output/i18n-20261213/wave64/116D/reader-results.txt)覆盖 320、375、820、1440 像素宽，检查四张图、五题、答卷下载、重新载入清空与无网络请求。此检查不代表地区读者认可。ZAI 之后的深色编号与导航底色修订需要新图另验。
+
+第八轮 D、E、F 的[英文旧稿](../../../output/i18n-20261213/wave8/reader-en.html)、[繁中舊稿](../../../output/i18n-20261213/wave8/reader-zh-Hant.html)仅作历史留存。
 
 ### 仅供独立复核人使用
 

@@ -1,6 +1,8 @@
 # CuePhys 1.0 多语言评估
 
-**当前排期见[三语改造方案 v1.3](PLAN-v1.md)**，见[第十轮总结页、历史和三语回退](current/WAVE10.md)、[第九轮基本功备稿与进度](current/WAVE9.md)、[第八轮实测](current/WAVE8.md)、[首页与专项录入](current/WAVE7.md)、[提醒与辅助字号](current/WAVE6.md)、[旧库、偏好与多球形](current/WAVE5.md)、[保存、重启和历史](current/WAVE4.md)、[训练与精讲实测](current/WAVE3.md)、[首课小屏与原图](current/WAVE2.md)、[首轮实施与验收](current/STATUS.md)、[多语言 UI 验收规范](UI-ACCEPTANCE.md)、[专业术语调研与验收](TERMINOLOGY.md)及[精讲配图核查](FIGURES.md)。下文保留初评、样例和首版建议。正式接入批次、依赖和验收以新版方案为准。
+2026-12-15 · [绑定、通用设置与动作库](current/WAVE14.md) · [首课验收增量盘点](current/M1-AUDIT.md)。M1 验收进行中，真实身份与读屏待验。
+
+**当前排期见[三语改造方案 v1.3](PLAN-v1.md)**，见[第十三轮登录异常、会员与恢复购买](current/WAVE13.md)、[第十二轮引导、资料和同步](current/WAVE12.md)、[第十一轮缺图、历史读取与术语](current/WAVE11.md)、[第十轮总结页、历史和三语回退](current/WAVE10.md)、[第九轮基本功备稿与进度](current/WAVE9.md)、[第八轮实测](current/WAVE8.md)、[首页与专项录入](current/WAVE7.md)、[提醒与辅助字号](current/WAVE6.md)、[旧库、偏好与多球形](current/WAVE5.md)、[保存、重启和历史](current/WAVE4.md)、[训练与精讲实测](current/WAVE3.md)、[首课小屏与原图](current/WAVE2.md)、[首轮实施与验收](current/STATUS.md)、[多语言 UI 验收规范](UI-ACCEPTANCE.md)、[专业术语调研与验收](TERMINOLOGY.md)及[精讲配图核查](FIGURES.md)。下文保留初评、样例和首版建议。正式接入批次、依赖和验收以新版方案为准。
 
 2026-12-13 · 规划与隔离样例。首发语种仍待决定。初评时未改正式工程。后续进展见上方实施记录。
 

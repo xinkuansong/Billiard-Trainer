@@ -24,6 +24,49 @@ class FigureTests(unittest.TestCase):
         cls.helper = cls.root / "verify"
         export.compile_helper(cls.helper)
 
+    def test_frozen_batches_are_disjoint_and_keep_previous_inputs(self):
+        groups = export.batches()
+        self.assertEqual(groups["C00"], export.DRILLS)
+        self.assertEqual(groups["C01-C02"], export.NEXT_DRILLS)
+        self.assertEqual([len(group) for group in groups.values()], [2, 4, 11, 22, 22, 13])
+        self.assertEqual(len(set().union(*groups.values())), 74)
+        self.assertFalse(any("plan_" in name for group in groups.values() for name in group))
+
+    def test_scenes_rehashed_after_swap_do_not_become_their_own_baseline(self):
+        from check_figure_batches import verified_inventory
+        self.assertEqual(verified_inventory("C00", self.candidate, export.DRILLS), self.report)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "changed"
+            shutil.copytree(self.candidate, root)
+            folder = root / "TutorialFigures"
+            first, second = (folder / f"drill_c010_s0{n}.heic" for n in (4, 5))
+            a, b = first.read_bytes(), second.read_bytes()
+            self.assertNotEqual(a, b)
+            first.write_bytes(b)
+            second.write_bytes(a)
+            with self.assertRaisesRegex(ValueError, "changed since verification"):
+                verified_inventory("C00", root, export.DRILLS)
+            report = export.inventory(folder, self.quality, self.queue)
+            (root / "manifest.json").write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, "independent master rebuild"):
+                verified_inventory("C00", root, export.DRILLS)
+
+    def test_reject_duplicate_drill_and_missing_batch(self):
+        from check_figure_batches import reconcile
+        with self.assertRaisesRegex(ValueError, "every batch"):
+            reconcile({"C00": self.candidate})
+        with self.assertRaisesRegex(ValueError, "duplicate figure"):
+            export.inputs([export.DRILLS[0], export.DRILLS[0]])
+
+    def test_rules_only_lessons_have_no_board_or_media(self):
+        from content import SOURCES, tutorial_groups
+        for name in ("drill_c065", "drill_c068", "drill_c070"):
+            self.assertEqual(figure_inputs.collect(name, {}), {})
+            obj = export.read_json(SOURCES[name][0])
+            obj["tutorial"]["sections"][0]["image"] = "unexpected"
+            with self.assertRaisesRegex(ValueError, "unexpected media in rules"):
+                tutorial_groups(name, obj)
+
     def test_real_inventory_and_check(self):
         self.assertEqual(self.report, export.run(self.candidate, check=True))
         self.assertEqual(self.report["count"], 14)
@@ -49,7 +92,9 @@ class FigureTests(unittest.TestCase):
             export.run(link / "candidate")
 
     def test_publication_drift(self):
-        for field, wrong in (("quality", 69), ("src_md5", "old"), ("src", "other.png")):
+        for field, wrong in (("quality", 69), ("src_md5", "old"), ("src", "other.png"),
+                             ("pixels", [1440, 2560]), ("outputLayout", "scene-only-v1"),
+                             ("sha256", "0" * 64)):
             publication = export.read_json(export.PUBLICATION)
             publication["figures"]["drill_c001_s01.heic"][field] = wrong
             with self.subTest(field=field), patch.object(export, "read_json", return_value=publication):

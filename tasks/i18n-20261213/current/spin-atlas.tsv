@@ -1,0 +1,12 @@
+key	zh-Hans	zh-Hant	en
+atlasCutShort	切角	切角	Cut
+atlasHeightLegend	八档高低杆，高杆在上低杆在下，至少留一档	八段打點高度，由上到下從高桿到低桿。請至少保留一條路線。	Eight tip heights, from high at the top to low at the bottom. Keep at least one path selected.
+atlasSideLegend	8 档左右塞色序，点选开关轨迹，左塞在上右塞在下，至少留一档	八段左右塞，顏色由上到下依左塞到右塞排列。點選可顯示或隱藏路線，請至少保留一條。	Eight color-coded sidespin settings, ordered from left at the top to right at the bottom. Tap to show or hide a path. Keep at least one selected.
+atlasKeepOne	至少保留一档轨迹	請至少保留一條路線	Keep at least one path selected.
+atlasHidePath	轻点隐藏这条轨迹	點一下隱藏這條路線	Tap to hide this path.
+atlasShowPath	轻点显示这条轨迹	點一下顯示這條路線	Tap to show this path.
+atlasComputing	计算中…	計算中…	Calculating…
+atlasPlaceBalls	请摆好母球与目标球	請擺好母球和目標球	Position the cue ball and object ball.
+atlasIncomplete	部分轨迹模拟未完成，请调整击球参数后重试	有些路線未能完成模擬，請調整擊球設定後再試一次。	Some paths couldn’t be simulated. Adjust your shot and try again.
+atlasHighSpeed	高力度	較高桿速	High speed
+atlasMinSpeed	最低力度	最低桿速	Minimum speed

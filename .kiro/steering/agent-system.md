@@ -4,6 +4,8 @@
 
 ## 1. 会话入口规则
 
+项目所有开发、修复、内容、测试、文档、配置和发布资料任务自动启用 `$product-handbook`。按根 AGENTS.md 完整读取仓库内 `.agents/skills/product-handbook/SKILL.md`，首次修改前执行 `python3 -IB scripts/handbook/session.py start '主题或路径'`，按命中项查阅原件。获准写入并完成验证后，由主控在交付前运行 `python3 -IB scripts/handbook/session.py finish --task 任务代号 --reason '修改原因' --verification '实测与缺口' --path 仓内相对路径`。同一任务合并子任务后执行一次，不等用户点名或提交。只读、评估、暂停和限制范围以用户要求为准。核查结果及补证按 `tasks/product-handbook/OPERATIONS.md`。
+
 每次与 AI 的对话开始时，**Orchestrator 必须**：
 
 1. 读取 `tasks/PROGRESS.md` → 确认当前 Phase 与进行中任务。

@@ -1,0 +1,32 @@
+key	zh-Hans	zh-Hant	en
+sequenceAim	进袋 · {number}号球 → {pocket}	進袋 · {number} 號球 → {pocket}	Pocketing · {number} ball → {pocket}
+sequenceTarget	打 {number} 号	打 {number} 號球	Play the {number} ball
+sequenceFinished	序列演示完成	球序示範完成	Demo complete
+sequencePreview	序列预览	球序預覽	Sequence preview
+sequencePreviewDone	序列预览完成	球序預覽完成	Preview complete
+sequenceCannotContinue	当前球位无法接续，请选择其他杆	目前的球位無法接著打，請另選一桿	Can’t continue from this layout. Choose another shot.
+sequenceUnavailable	本杆暂无法演示，请选择其他杆	暫時無法示範這一桿，請另選一桿	Can’t show this shot now. Choose another shot.
+sequenceSkipped	本杆无可行解，已跳过	找不到可行路線，已跳過這一桿	No viable route. Shot skipped.
+sequenceCueScratch	原第 {count} 杆母球落袋，无台面落点	原第 {count} 桿母球落袋，檯面上沒有停點	The cue ball scratched on shot {count} of the original sequence. There’s no resting spot on the table.
+sequenceCueMissing	原第 {count} 杆未记录母球落点	原第 {count} 桿沒有記錄母球停點	No cue ball position was recorded for shot {count} of the original sequence.
+sequenceMissingTarget	原第 {count} 杆目标球不在台上，请重新选择目标球	原第 {count} 桿的目標球不在檯面上，請重選目標球	The target from shot {count} of the original sequence is off the table. Choose another ball.
+sequenceImported	第 {index}/{count} 杆 · 已带入原参数，可微调后击球	第 {index}/{count} 桿 · 已套用原本的設定，可微調後出桿	Shot {index} of {count} · Original settings loaded. Adjust as needed before shooting.
+sequenceReplaying	回放上一杆…	正在重播上一桿…	Replaying the last shot…
+sequenceRackReady	开球散局已落座 · 可直接编排击打	開球後球已停穩，可以開始編排球序	The balls have stopped after the break. Plan your sequence now.
+sequenceFreeReady	自由球轨迹已就绪	自由瞄準的球路已就緒	Free aim path ready
+sequenceComboReady	传球路线 · 轨迹已就绪	組合球的球路已就緒	Combination path ready
+sequencePositionReady	进袋 · 母球走位已就绪	進袋 · 母球走位路線已就緒	Pocketing · Cue ball path ready
+sequenceMiss	未进袋（试试加大力度或换角度更小的袋口）	沒有進袋，試著加重力道，或選切角較小的袋口	Miss. Try more speed or a pocket with a smaller cut angle.
+sequenceBlocked	未进袋 · {number} 号球挡住线路（已如实模拟）	沒有進袋 · 模擬中 {number} 號球擋住了球路	Miss · The {number} ball blocked the path in the simulation.
+sequencePotted	自由球 · {balls} 号进袋	自由瞄準 · 進袋球號為 {balls}	Free aim · Pocketed {balls}
+sequenceLimit	本页最多摆 {count} 颗目标球	本頁最多可擺 {count} 顆目標球	Up to {count} object balls
+tryoutGoal	局面目标	球形目標	Goal
+tryoutFocus	训练重点	練習重點	Focus
+tryoutSetup	参考打法	參考打法	Setup
+tryoutPot	把目标球打进{pocket}	將目標球打進{pocket}	Pocket the object ball in the {pocket}
+tryoutFollow	按本球形示范练习	照這個球形的示範練習	Practice this layout as shown
+tryoutPractice	按视频示范球形自由练习	照影片示範的球形自由練習	Practice freely with the layout shown in the video
+tryoutContinuous	共 {count} 杆，按顺序接续完成	共 {count} 桿，照順序接著打	Play all {count} shots in sequence
+tryoutRepeat	共 {count} 杆示范，各杆按示范摆位练习	共示範 {count} 桿，每一桿都照示範擺球練習	Set up each of the {count} shots as shown
+tryoutShotCount	共 {count} 杆示范	共示範 {count} 桿	{count} shots shown
+sequenceShooting	击球中…	擊球中…	Shot in progress…

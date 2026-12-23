@@ -1,0 +1,281 @@
+path	keys	role	source
+CuePhys/Core/Components/BTAimCloseupHUD.swift	tableMiss		Text(language.text(.tableMiss))
+CuePhys/Core/Components/BTAimCloseupHUD.swift	settingsCloseup tableCloseupMiss		.accessibilityLabel(snapshot.showMissCaption ? language.text(.tableCloseupMiss) : language.text(.settingsCloseup))
+CuePhys/Core/Components/BTAimCloseupHUD.swift	settingsCloseup tableCloseupLines		.accessibilityLabel(snap.standardAimLine == nil ? language.text(.settingsCloseup) : language.text(.tableCloseupLines))
+CuePhys/Core/Components/BTAimWheel.swift	layoutAim		Text(language.text(.layoutAim)).font(.btMicro).foregroundStyle(HUDStyle.labelColor)
+CuePhys/Core/Components/BTAimWheel.swift	tableFineAim		.accessibilityLabel(language.text(.tableFineAim))
+CuePhys/Core/Components/BTAimWheel.swift	tableFineAimHint		.accessibilityHint(language.text(.tableFineAimHint))
+CuePhys/Core/Components/BTAimWheel.swift	tableFineScale tableNormalScale		.accessibilityValue(precisionScale.isFine ? language.text(.tableFineScale) : language.text(.tableNormalScale))
+CuePhys/Core/Components/BTBallPaletteBar.swift	tablePaletteHint		static let text = CueLanguage.simplified.text(.tablePaletteHint)
+CuePhys/Core/Components/BTBallPaletteBar.swift	tableCueBall tableNumberedBall		.accessibilityLabel(language.tableBallName(key))
+CuePhys/Core/Components/BTBallPaletteBar.swift	tableOn tableOff		.accessibilityValue(language.text(isOnTable ? .tableOn : .tableOff))
+CuePhys/Core/Components/BTGeometricReferenceTool.swift	layoutMeasure		Text(language.text(.layoutMeasure)).fixedSize()
+CuePhys/Core/Components/BTGeometricReferenceTool.swift	tableDragToPick tableOneRail tableManyRails		Text(tool.needsFirstPoint ? language.text(.tableDragToPick) : language.railCountLabel(tool.draft.reflections)).fixedSize()
+CuePhys/Core/Components/BTGeometricReferenceTool.swift	layoutMeasure tableOffState tableOneRail tableManyRails		.accessibilityValue(tool.draft.reflections == 0 ? language.text(.tableOffState) : language.railCountLabel(tool.draft.reflections))
+CuePhys/Core/Components/BTGeometricReferenceTool.swift	tablePickFirstRail tableMoveFirstRail		.accessibilityHint(tool.needsFirstPoint ? language.text(.tablePickFirstRail) : language.text(.tableMoveFirstRail))
+CuePhys/Core/Components/BTGeometricReferenceTool.swift	tableOffState tableOneRail tableManyRails		Text(count == 0 ? language.text(.tableOffState) : language.railCountLabel(count))
+CuePhys/Core/Components/BTGeometricReferenceTool.swift	selected notSelected		.accessibilityValue(tool.draft.reflections == count ? language.text(.selected) : language.text(.notSelected))
+CuePhys/Core/Components/BTGeometricReferenceTool.swift	selected notSelected		.accessibilityValue(selected ? language.text(.selected) : language.text(.notSelected))
+CuePhys/Core/Components/BTOverflowMenu.swift	tableMoreActions		.accessibilityLabel(language.text(.tableMoreActions))
+CuePhys/Core/Components/BTOverflowMenu.swift	!预览		"BTMenuItem(icon: ""square.and.arrow.up"", iconColor: .btPrimary, label: ""生成分享图"") {},"
+CuePhys/Core/Components/BTOverflowMenu.swift	!预览		"BTMenuItem(icon: ""calendar"", iconColor: .btPrimary, label: ""移动到某天"") {},"
+CuePhys/Core/Components/BTOverflowMenu.swift	!预览		"BTMenuItem(icon: ""pencil"", iconColor: .btPrimary, label: ""编辑心得"") {},"
+CuePhys/Core/Components/BTOverflowMenu.swift	!预览		"BTMenuItem(icon: ""doc.on.doc"", iconColor: .btPrimary, label: ""导入为模板"") {},"
+CuePhys/Core/Components/BTOverflowMenu.swift	!预览		"BTMenuItem(icon: ""trash"", iconColor: .btDestructive, label: ""删除"", isDestructive: true) {},"
+CuePhys/Core/Components/BTOverflowMenu.swift	!预览		"BTMenuItem(icon: ""square.and.arrow.up"", iconColor: .btPrimary, label: ""生成分享图"") {},"
+CuePhys/Core/Components/BTOverflowMenu.swift	!预览		"BTMenuItem(icon: ""calendar"", iconColor: .btPrimary, label: ""移动到某天"") {},"
+CuePhys/Core/Components/BTOverflowMenu.swift	!预览		"BTMenuItem(icon: ""pencil"", iconColor: .btPrimary, label: ""编辑心得"") {},"
+CuePhys/Core/Components/BTOverflowMenu.swift	!预览		"BTMenuItem(icon: ""doc.on.doc"", iconColor: .btPrimary, label: ""导入为模板"") {},"
+CuePhys/Core/Components/BTOverflowMenu.swift	!预览		"BTMenuItem(icon: ""trash"", iconColor: .btDestructive, label: ""删除"", isDestructive: true) {},"
+CuePhys/Core/Components/BTOverflowMenu.swift	!预览		"BTMenuItem(icon: ""square.and.arrow.up"", iconColor: .btPrimary, label: ""生成分享图"") {},"
+CuePhys/Core/Components/BTOverflowMenu.swift	!预览		"BTMenuItem(icon: ""trash"", iconColor: .btDestructive, label: ""删除"", isDestructive: true) {},"
+CuePhys/Core/Components/BTOverflowMenu.swift	!预览		"BTMenuItem(icon: ""square.and.arrow.up"", iconColor: .btPrimary, label: ""生成分享图"") {},"
+CuePhys/Core/Components/BTOverflowMenu.swift	!预览		"BTMenuItem(icon: ""trash"", iconColor: .btDestructive, label: ""删除"", isDestructive: true) {},"
+CuePhys/Core/Components/BTReadout.swift	!预览		"BTReadout(label: ""切角"", value: ""29°"")"
+CuePhys/Core/Components/BTReadout.swift	!预览		"BTReadout(label: ""力度"", value: ""2.4 m/s"", emphasis: .adjustable)"
+CuePhys/Core/Components/BTReadout.swift	!预览		"BTReadout(label: ""误差"", value: ""12°"", emphasis: .alert)"
+CuePhys/Core/Components/BTReadout.swift	!预览		"BTReadout(label: ""夹角"", value: ""36°"", standalone: true)"
+CuePhys/Core/Components/BTReadout.swift	!预览		"BTReadout(label: ""力度"", value: ""2.4"", emphasis: .adjustable, size: .compact, standalone: true)"
+CuePhys/Core/Components/BTSceneFAB.swift	!预览		"BTSceneFAB(icon: ""play.fill"", title: ""击球"", variant: .primary) {}"
+CuePhys/Core/Components/BTSceneFAB.swift	!预览		"BTSceneFAB(icon: ""arrow.counterclockwise"", title: ""重置"") {}"
+CuePhys/Core/Components/BTSceneFAB.swift	!预览		"BTSceneFAB(icon: ""slider.horizontal.3"", title: ""调整"") {}"
+CuePhys/Core/Components/BTShotInstrumentColumn.swift	layoutPower		var powerControlName: CueLanguage.Key = .layoutPower
+CuePhys/Core/Components/BTShotInstrumentColumn.swift	layoutTipPosition		if compact { Text(language.text(language == .english ? .tableTipShort : .layoutTipPosition)).font(.btMicro).foregroundStyle(.btTextSecondary) }
+CuePhys/Core/Components/BTShotInstrumentColumn.swift	tableTipPoint		.accessibilityLabel(language.text(.tableTipPoint))
+CuePhys/Core/Components/BTShotInstrumentColumn.swift	layoutTipPosition		".freeControlItem(""shot.spin"", key: .layoutTipPosition)"
+CuePhys/Core/Components/BTShotInstrumentColumn.swift	tableTipPower		".accessibilityLabel(language.text(.tableTipPower).replacingOccurrences(of: ""{power}"", with: displayedPowerLabel))"
+CuePhys/Core/Components/BTShotInstrumentColumn.swift	layoutOverhead		"cameraButton(key: .layoutOverhead, id: ""shotCamera.temporaryTopDown"","
+CuePhys/Core/Components/BTShotInstrumentColumn.swift	layoutObserve layoutThirdPerson		"cameraButton(key: observationOnly ? .layoutObserve : .layoutThirdPerson, id: ""shotCamera.thirdPerson"","
+CuePhys/Core/Components/BTShotInstrumentColumn.swift	layoutFirstPerson		"cameraButton(key: .layoutFirstPerson, id: ""shotCamera.firstPerson"","
+CuePhys/Core/Components/BTShotInstrumentColumn.swift	tableUnavailableView		".accessibilityHint(permitsFirstPerson ? """" : language.text(.tableUnavailableView))"
+CuePhys/Core/Components/BTShotInstrumentColumn.swift	tableCameraSelected tableCameraNotSelected		.accessibilityValue(selected ? language.text(.tableCameraSelected) : language.text(.tableCameraNotSelected))
+CuePhys/Core/Components/BTShotPageChrome.swift	tableLimitReached		Text(language.text(.tableLimitReached)).font(.btSubheadlineSemibold).foregroundStyle(.btText)
+CuePhys/Core/Components/BTShotPageChrome.swift	tableFreeDaily tableFreeDailyOne		Text(language.text(AngleUsageLimiter.dailyLimit == 1 ? .tableFreeDailyOne : .tableFreeDaily)
+CuePhys/Core/Components/BTShotPageChrome.swift	layoutShoot		static let freePlay = CueLanguage.simplified.text(.layoutShoot)
+CuePhys/Core/Components/BTShotPageChrome.swift	layoutPlayDemo		static let solutionDemo = CueLanguage.simplified.text(.layoutPlayDemo)
+CuePhys/Core/Components/BTShotPageChrome.swift	tablePlayFirst		static let planThree = CueLanguage.simplified.text(.tablePlayFirst)
+CuePhys/Core/Components/BTShotPageChrome.swift	layoutShooting		static let freePlayBusy = CueLanguage.simplified.text(.layoutShooting)
+CuePhys/Core/Components/BTShotPageChrome.swift	layoutPause		static let sequencePause = CueLanguage.simplified.text(.layoutPause)
+CuePhys/Core/Components/BTShotPageChrome.swift	layoutResume		static let sequenceResume = CueLanguage.simplified.text(.layoutResume)
+CuePhys/Core/Components/BTShotPageChrome.swift	settingsGrid		Toggle(language.text(.settingsGrid), isOn: Binding(
+CuePhys/Core/Components/BTShotPageChrome.swift	settingsCloseup		Toggle(language.text(.settingsCloseup), isOn: Binding(
+CuePhys/Core/Components/BTShotPageChrome.swift	tablePocketMode		isFree ? language.text(.tableFreeMode) : (solvedLabel ?? language.text(.tablePocketMode))
+CuePhys/Core/Components/BTShotPageChrome.swift	tableFreeMode		isFree ? language.text(.tableFreeMode) : (solvedLabel ?? language.text(.tablePocketMode))
+CuePhys/Core/Components/BTShotPageChrome.swift	tableSwitchAim		".accessibilityLabel(language.text(.tableSwitchAim).replacingOccurrences(of: ""{mode}"", with: modeLabel))"
+CuePhys/Core/Components/BTShotPageChrome.swift	layoutPreviousShot		.accessibilityLabel(undoAccessibilityLabel ?? undoTitle ?? language.text(.layoutPreviousShot))
+CuePhys/Core/Components/BTShotPageChrome.swift	layoutReplay		BTTextActionButton(title: playbackTitle ?? language.text(.layoutReplay), isDisabled: !playbackEnabled,
+CuePhys/Core/Components/BTShotPageChrome.swift	tableSolve		BTTextActionButton(title: language.text(.tableSolve), role: .primary,
+CuePhys/Core/Components/BTShotPageChrome.swift	layoutNextSolution		.accessibilityLabel(language.text(.layoutNextSolution))
+CuePhys/Core/Components/BTShotPageChrome.swift	tablePrinciple		"Button(language.text(.tablePrinciple), systemImage: ""info.circle"") { onPrinciple() }"
+CuePhys/Core/Components/BTShotPageChrome.swift	tableSolveRange		Section(language.text(.tableSolveRange)) { solveRange() }
+CuePhys/Core/Components/BTShotPageChrome.swift	tableClear		"Button(language.text(.tableClear), systemImage: ""trash"", role: clearTableRole) {"
+CuePhys/Core/Components/BTShotPageChrome.swift	tableRestore		"Button(language.text(.tableRestore), systemImage: ""arrow.counterclockwise"") {"
+CuePhys/Core/Components/BTShotPageChrome.swift	layoutMore		.accessibilityLabel(language.text(.layoutMore))
+CuePhys/Core/Components/BTShotPageChrome.swift	tableDisplay		Section(language.text(.tableDisplay)) {
+CuePhys/Core/Components/BTShotPageChrome.swift	layoutBreak		Text(language.text(.layoutBreak))
+CuePhys/Core/Components/BTShotPageChrome.swift	layoutBreak		.accessibilityLabel(language.text(.layoutBreak))
+CuePhys/Core/Components/BTShotPageChrome.swift	tableViewAll		"Button(language.text(.tableViewAll), systemImage: ""rectangle"") {"
+CuePhys/Core/Components/BTShotPageChrome.swift	tableViewCue		"Button(language.text(.tableViewCue), systemImage: ""circle"") { observe(scene.cueBallNode) }"
+CuePhys/Core/Components/BTShotPageChrome.swift	tableViewObject		"Button(language.text(.tableViewObject), systemImage: ""scope"") { observe(targetNode) }"
+CuePhys/Core/Components/BTShotPageChrome.swift	tableViewPocket		"Button(language.text(.tableViewPocket), systemImage: ""viewfinder"") {"
+CuePhys/Core/Components/BTShotPageChrome.swift	tableReturnAim		"Button(language.text(.tableReturnAim), systemImage: ""arrow.uturn.backward"", action: onReturnToAim)"
+CuePhys/Core/Components/BTShotPageChrome.swift	tableViewpoint		.accessibilityLabel(language.text(.tableViewpoint))
+CuePhys/Core/Components/BTShotPageChrome.swift	tableViewpointHint		.accessibilityHint(language.text(.tableViewpointHint))
+CuePhys/Core/Components/BTSpatialElevationWheel.swift	layoutElevate tableElevationValue		".accessibilityValue(language.text(.tableElevationValue).replacingOccurrences(of: ""{angle}"", with: angle))"
+CuePhys/Core/Components/BTSpatialElevationWheel.swift	tableElevationHint		.accessibilityHint(language.text(.tableElevationHint))
+CuePhys/Core/Components/BTSpatialElevationWheel.swift	tableElevation		"Text(language.text(.tableElevation).replacingOccurrences(of: ""{angle}"", with: angle)).fixedSize()"
+CuePhys/Core/Components/BTSpatialElevationWheel.swift	layoutElevate		".freeControlItem(""shot.elevation"", key: .layoutElevate)"
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableScoreAction		.accessibilityHint(language.text(.tableScoreAction))
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableScoreTitle		private var panelHeading: String { heading ?? language.text(.tableScoreTitle) }
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableClosePanel		"return text(.tableClosePanel).replacingOccurrences(of: ""{heading}"", with: noun)"
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableScore		let isScore = parts[0] == CueLanguage.simplified.text(.tableScore)
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableBallCurrent		case .current: language.text(.tableBallCurrent)
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableBallNext		case .next: language.text(.tableBallNext)
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableDone		case .completed: language.text(.tableDone)
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableBallLater		case .upcoming: language.text(.tableBallLater)
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableOneRail tableManyRails		Text(language.railCountLabel(count)).fixedSize(horizontal: false, vertical: true)
+CuePhys/Core/Components/BTTeachingTablePage.swift	selected notSelected		.accessibilityValue(selected ? language.text(.selected) : language.text(.notSelected))
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableWindow		Text(insufficientSpaceMessage ?? layoutLanguage.text(.tableWindow)).font(.btFootnote).padding()
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableRequirements		dismiss: { supplementalDetail?.wrappedValue = nil }, heading: supplementalDetailTitle ?? layoutLanguage.text(.tableRequirements))
+CuePhys/Core/Components/BTTeachingTablePage.swift	!条件判定		return planning.primaryKind.displayed(whileAiming: layoutAimDragging || aimTouchActive)
+CuePhys/Core/Components/BTTeachingTablePage.swift	layoutShoot layoutRails		guard let planning else { return atlasCushions == nil ? .shoot : .rails }
+CuePhys/Core/Components/BTTeachingTablePage.swift	layoutShoot		case .shoot: .layoutShoot
+CuePhys/Core/Components/BTTeachingTablePage.swift	layoutMore		".accessibilityLabel(layoutLanguage.text(.layoutMore)).accessibilityIdentifier(""\(identifier).more"")"
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableOneRail tableManyRails		Text(layoutLanguage.railCountLabel(atlasCushions.selection.selected)).fixedSize()
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableTrajectoryCount		.accessibilityLabel(layoutLanguage.text(.tableTrajectoryCount))
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableNoRails tableOneRail tableManyRails		.accessibilityValue(atlasCushions.selection.maximum == 0 ? layoutLanguage.text(.tableNoRails) : layoutLanguage.railCountLabel(atlasCushions.selection.selected))
+CuePhys/Core/Components/BTTeachingTablePage.swift	layoutRails		".freeControlItem(""atlas.cushionCount"", key: .layoutRails)"
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableCollapseRails		.buttonStyle(.plain).accessibilityLabel(layoutLanguage.text(.tableCollapseRails))
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableCloseMenu		.buttonStyle(.plain).accessibilityLabel(layoutLanguage.text(.tableCloseMenu))
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableGhost tablePaths tableBreakGame		let title = page == .ghostBall ? layoutLanguage.text(.tableGhost) : (page == .trajectory ? layoutLanguage.text(.tablePaths) : (page == .breakGame ? layoutLanguage.text(.tableBreakGame) : planning?.secondaryMenu?.title))
+CuePhys/Core/Components/BTTeachingTablePage.swift	back		"}.accessibilityLabel(layoutLanguage.text(.back)).accessibilityIdentifier(""\(identifier).back"")"
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableHideLines		"items.append(.init(id: identifier + "".trajectory.off"", title: layoutLanguage.text(.tableHideLines), selected: hidden.wrappedValue,"
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableDisplay		"var items: [DailyHUDMenuItem] = [.init(id: ""\(identifier).display"", title: layoutLanguage.text(.tableDisplay)),"
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableView		".init(id: ""\(identifier).cameraMode"", group: .table, title: layoutLanguage.text(.tableView), detail: is3D ? ""3D"" : ""2D"","
+CuePhys/Core/Components/BTTeachingTablePage.swift	settingsGrid		".init(id: ""menu.tableGrid"", group: .table, title: layoutLanguage.text(.settingsGrid), selected: pagePreferences.enabled(.grid), action: {"
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableGridPrecision		".init(id: identifier + "".gridDensity"", group: .table, title: layoutLanguage.text(.tableGridPrecision),"
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableGridSnap		".init(id: identifier + "".gridSnap"", group: .table, title: layoutLanguage.text(.tableGridSnap),"
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableShowGrid		".init(id: ""menu.tableGrid"", group: .table, title: layoutLanguage.text(.tableShowGrid),"
+CuePhys/Core/Components/BTTeachingTablePage.swift	settingsCloseup		"items.append(.init(id: ""menu.aimCloseup"", group: .shot, title: layoutLanguage.text(.settingsCloseup), detail: planning.closeupUnavailableReason, selected: pagePreferences.enabled(.closeup),"
+CuePhys/Core/Components/BTTeachingTablePage.swift	tablePathMode tableHideLines		"items.append(.init(id: identifier + "".trajectory"", group: .shot, title: layoutLanguage.text(.tablePathMode)"
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableOpacity		"items.append(.init(id: identifier + "".transparency"", group: .controls, title: layoutLanguage.text(.tableOpacity),"
+CuePhys/Core/Components/BTTeachingTablePage.swift	layoutOpen		"items.append(.init(id: ""controlLayout.open"", group: .controls, title: layoutLanguage.text(.layoutOpen),"
+CuePhys/Core/Components/BTTeachingTablePage.swift	layoutBusy		detail: controlLayoutBusy ? layoutLanguage.text(.layoutBusy) : nil, disclosure: true,
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableGhost !条件判定		"let item = DailyHUDMenuItem(id: ""menu.ghostBall"", group: preferencePage.ghostBallReference == ""预测碰撞位置"" ? .shot : .diagram, title: layoutLanguage.text(.tableGhost),"
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableResetBalls		"items.append(.init(id: identifier + "".reset"", group: .formation, title: layoutLanguage.text(.tableResetBalls),"
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableBreakGame		"let game = DailyHUDMenuItem(id: ""break.settings"", group: .gameplay, title: layoutLanguage.text(.tableBreakGame),"
+CuePhys/Core/Components/BTTeachingTablePage.swift	layoutCueSpeed		powerControlName: .layoutCueSpeed, compactPowerBarWidth: DailyLayoutMetrics.rulerWidth,
+CuePhys/Core/Components/BTTeachingTablePage.swift	layoutCueSpeed		.accessibilityLabel(layoutLanguage.text(.layoutCueSpeed))
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableNumberedBall		.accessibilityLabel(layoutLanguage.tableBallName(key))
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableClearRole		Button(layoutLanguage.text(.tableClearRole)) { clear(key) }
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableClearRole		Button(layoutLanguage.text(.tableClearRole)) { clear(key) }
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableOn tableOff		.accessibilityValue(planning?.paletteRoleDescription?(key) ?? role?.label(in: layoutLanguage) ?? layoutLanguage.text(onTable ? .tableOn : .tableOff))
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableLockedBall		.accessibilityHint(planning?.assessmentMode == true ? layoutLanguage.text(.tableLockedBall) :
+CuePhys/Core/Components/BTTeachingTablePage.swift	tablePutBack tableChooseRole tableLocate tablePlace		(onTable ? (planning == nil && onPaletteTap == nil ? layoutLanguage.text(.tablePutBack) : planning?.onPaletteClearRole != nil ? layoutLanguage.text(.tableChooseRole) : layoutLanguage.text(.tableLocate)) : layoutLanguage.text(.tablePlace)))
+CuePhys/Core/Components/BTTeachingTablePage.swift	layoutTipPosition		Text(language.text(language == .english ? .tableTipShort : .layoutTipPosition)).font(.btMicro)
+CuePhys/Core/Components/BTTeachingTablePage.swift	layoutCueSpeed		Text(language.text(.tableCueSpeedShort)).font(.btMicro)
+CuePhys/Core/Components/BTTeachingTablePage.swift	layoutAim		Text(language.text(.layoutAim)).font(.btMicro).foregroundStyle(.btTextSecondary)
+CuePhys/Core/Components/BTTeachingTablePage.swift	layoutAim		".freeControlItem(""shot.aim"", key: .layoutAim)"
+CuePhys/Core/Components/BTTeachingTablePage.swift	layoutAim		Text(language.text(.layoutAim)).font(.btMicro).hidden().accessibilityHidden(true)
+CuePhys/Core/Components/BTTrajectoryDetailChip.swift	tablePathLabels		.accessibilityLabel(language.text(.tablePathLabels))
+CuePhys/Core/Components/PracticeRailColors.swift	tableRailBlue tableRailGold tableRailPurple tableRailCoral tableRailCyan tableRailOrange		.tableRailBlue, .tableRailGold, .tableRailPurple, .tableRailCoral, .tableRailCyan, .tableRailOrange
+CuePhys/Core/Components/PracticeRailColors.swift	tableCueBall		let ball = observedBallLabel ?? language.text(observedBallKey == PositionPlayBall.cueKey ? .tableCueBall : .tableObjectBall)
+CuePhys/Core/Components/PracticeRailColors.swift	tableRailNumber tableOptionalRail		return language.text(optional ? .tableOptionalRail : .tableRailNumber)
+CuePhys/Core/Components/PracticeRailColors.swift	tableRailNumber tableOptionalRail		PracticeRailColors.railLabel(order: i, optional: lastRailOptional && i == segments.count - 1, language: language)
+CuePhys/Core/Components/ShotControlBar.swift	tableNoSolution		"Text(velocity.map { ""\(PowerDisplay.name($0, words: language.powerWords)) \(String(format: ""%.1f"", $0)) m/s"" } ?? language.text(.tableNoSolution))"
+CuePhys/Core/Components/ShotControlBar.swift	tableTryShot		Text(language.text(.tableTryShot))
+CuePhys/Core/Components/ShotControlBar.swift	tableTryShot		.accessibilityLabel(language.text(.tableTryShot))
+CuePhys/Core/Components/ShotControlBar.swift	!预览		"ShotControlBar(spinX: 0, spinY: 0.4, velocity: 3.1, subtitle: ""高杆 · 2 库"") {"
+CuePhys/Core/Scene/AngleSceneCalculator.swift	sceneFull		"static let fullBall = NamedBallThickness.classic(name: ""全球"", overlap: 1.0)"
+CuePhys/Core/Scene/AngleSceneCalculator.swift	sceneThreeQuarter		"static let threeQuarterBall = NamedBallThickness.classic(name: ""3/4 球"", overlap: 0.75)"
+CuePhys/Core/Scene/AngleSceneCalculator.swift	sceneHalf		"static let halfBall = NamedBallThickness.classic(name: ""半球"", overlap: 0.5)"
+CuePhys/Core/Scene/AngleSceneCalculator.swift	sceneQuarter		"static let quarterBall = NamedBallThickness.classic(name: ""1/4 球"", overlap: 0.25)"
+CuePhys/Core/Scene/AngleSceneCalculator.swift	sceneThin		"static let thinBall = NamedBallThickness.classic(name: ""极薄球"", overlap: 0.0)"
+CuePhys/Core/Scene/AngleSceneView.swift	sceneTopView		imageView.accessibilityLabel = displayLanguage.text(.sceneTopView)
+CuePhys/Core/Scene/AngleSceneView.swift	sceneStaticTopView		imageView.accessibilityValue = displayLanguage.text(.sceneStaticTopView)
+CuePhys/Core/Scene/AngleSceneView.swift	sceneIdleFPS		"let next = !needsContinuousUpdates ? ""FPS · 静止"" : ""\(fps) FPS"""
+CuePhys/Core/Scene/AngleSceneView.swift	sceneTable		scnView.accessibilityLabel = tableLanguage.text(.sceneTable)
+CuePhys/Core/Scene/AngleSceneView.swift	sceneAppearance		".replacingOccurrences(of: ""{cloth}"", with: state.cloth.displayName(in: language))"
+CuePhys/Core/Scene/AngleSceneView.swift	sceneAppearance		".replacingOccurrences(of: ""{table}"", with: state.table.displayName(in: language))"
+CuePhys/Core/Scene/AngleSceneView.swift	sceneAppearance sceneShown sceneHidden		".replacingOccurrences(of: ""{sights}"", with: language.text(state.sights ? .sceneShown : .sceneHidden))"
+CuePhys/Core/Scene/AngleSceneView.swift	scenePerspectiveSummary		text = language.text(.scenePerspectiveSummary)
+CuePhys/Core/Scene/AngleSceneView.swift	!调试		"scnView.accessibilityValue = (scnView.accessibilityValue ?? """") + "" reflection=\(reflection) shadow=\(shadow) 调度=\(needsContinuousUpdates ? ""活动"" : ""静止"")"""
+CuePhys/Core/Scene/AngleSceneView.swift	sceneSelectPocket		"return tableLanguage.text(.sceneSelectPocket).replacingOccurrences(of: ""{pocket}"", with: name)"
+CuePhys/Core/Scene/AngleSceneView.swift	sceneIdleFPS sceneIdle		"sample == ""FPS · 静止"" ? text(compact ? .sceneIdle : .sceneIdleFPS) : sample"
+CuePhys/Core/Scene/AngleSceneView.swift	sceneRate		"return display.text(.sceneRate).replacingOccurrences(of: ""{rate}"", with: display.sceneFrameText(sample))"
+CuePhys/Core/Scene/AngleSceneView.swift	settingsAimLine sceneObjectLine		"let texts = [""\(Int(g.angle.rounded()))°"", scene.aimLineName, scene.objectLineName]"
+CuePhys/Core/Scene/AngleTrainingScene.swift	scenePocketRole sceneTarget		case .target: role = .sceneTarget
+CuePhys/Core/Scene/AngleTrainingScene.swift	scenePocketRole sceneFirst		case .firstRole, .practiceCurrent: role = .sceneFirst
+CuePhys/Core/Scene/AngleTrainingScene.swift	scenePocketRole sceneSecond		case .secondRole, .continuationTarget: role = .sceneSecond
+CuePhys/Core/Scene/AngleTrainingScene.swift	scenePocketRole sceneBoth		case .bothRoles, .practiceBoth: role = .sceneBoth
+CuePhys/Core/Scene/AngleTrainingScene.swift	sceneNoTarget		"return selected.isEmpty ? language.text(.sceneNoTarget) : selected.joined(separator: language == .english ? "", "" : ""，"")"
+CuePhys/Core/Scene/AngleTrainingScene.swift	settingsAimLine		addInlineLineLabel(key: .settingsAimLine, color: .white,
+CuePhys/Core/Scene/AngleTrainingScene.swift	sceneObjectLine		addInlineLineLabel(key: .sceneObjectLine,
+CuePhys/Core/Scene/BakedTrainingRoom.swift	roomPractice roomPracticeDetail		"case ""practice"": (""coverPlanFullskill"", .roomPractice, .roomPracticeDetail)"
+CuePhys/Core/Scene/BakedTrainingRoom.swift	roomCalm roomCalmDetail		"case ""calm"": (""coverPracticeAimingMethods"", .roomCalm, .roomCalmDetail)"
+CuePhys/Core/Scene/BakedTrainingRoom.swift	roomAgain roomAgainDetail		"case ""again"": (""coverPracticeBallFeel"", .roomAgain, .roomAgainDetail)"
+CuePhys/Core/Scene/BakedTrainingRoom.swift	roomControl roomControlDetail		"case ""control"": (""coverPracticeSpinAndEnglish"", .roomControl, .roomControlDetail)"
+CuePhys/Core/Scene/BakedTrainingRoom.swift	roomEnjoy roomEnjoyDetail		"case ""enjoy"": (""coverPracticeFreePlay"", .roomEnjoy, .roomEnjoyDetail)"
+CuePhys/Core/Scene/BakedTrainingRoom.swift	roomAngle roomAngleDetail		"case ""angle"": (""coverPracticeBankShot"", .roomAngle, .roomAngleDetail)"
+CuePhys/Core/Scene/BakedTrainingRoom.swift	roomRoute roomRouteDetail		"case ""route"": (""coverPracticeDiamond"", .roomRoute, .roomRouteDetail)"
+CuePhys/Core/Scene/BakedTrainingRoom.swift	roomNext roomNextDetail		"default: (""coverPracticePlanThree"", .roomNext, .roomNextDetail)"
+CuePhys/Core/Scene/CameraRig.swift	!调试		"case .current: return ""A · 每日现状"""
+CuePhys/Core/Scene/CameraRig.swift	!调试		"case .classic: return ""B · 旧版站位"""
+CuePhys/Core/Scene/CameraRig.swift	!调试		"case .standing: return ""C · 蛇彩站位"""
+CuePhys/Core/Scene/ClothAppearance.swift	styleClothGreen		"case .green: ""经典绿"""
+CuePhys/Core/Scene/ClothAppearance.swift	styleClothTournamentBlue		"case .tournamentBlue: ""赛事蓝"""
+CuePhys/Core/Scene/ClothAppearance.swift	styleClothMistGray		"case .mistGray: ""雾灰"""
+CuePhys/Core/Scene/ClothAppearance.swift	styleClothBurgundy		"case .burgundy: ""酒红"""
+CuePhys/Core/Scene/ClothAppearance.swift	styleClothBlueGray		"case .blueGray: ""蓝灰"""
+CuePhys/Core/Scene/ClothAppearance.swift	styleClothCamel		"case .camel: ""暖驼"""
+CuePhys/Core/Scene/CueStick.swift	sceneBlocked		"static let unavailableMessage = ""当前打点受库边或球遮挡，请调整打点或方向"""
+CuePhys/Core/Scene/DrillSceneView.swift	replayStoppedCue replayStoppedObject replayStoppedBoard		"return ""第 \(stoppedShot.number) 杆已停止：\(stoppedShot.originalReason)。可重新回放或切换球形。"""
+CuePhys/Core/Scene/DrillSceneView.swift	replayStoppedCue		"stopUnavailableShot(.replayStoppedCue, reason: ""母球已离台"")"
+CuePhys/Core/Scene/DrillSceneView.swift	replayStoppedObject		"stopUnavailableShot(.replayStoppedObject, reason: ""目标球已离台"")"
+CuePhys/Core/Scene/DrillSceneView.swift	replayStoppedBoard		"stopUnavailableShot(.replayStoppedBoard, reason: reason.isEmpty ? ""当前球位无法接续"" : reason)"
+CuePhys/Core/Scene/MaterialFactory.swift	!材质识别		"""泥"", ""布"", ""green"", ""baize"", ""playing""]"
+CuePhys/Core/Scene/MaterialFactory.swift	!材质识别		"|| combined.contains(""mu"") || combined.contains(""框"") || combined.contains(""边"") {"
+CuePhys/Core/Scene/MaterialFactory.swift	!材质识别		"if combined.contains(""pocket"") || combined.contains(""dai"") || combined.contains(""袋"") {"
+CuePhys/Core/Scene/TableAppearance.swift	styleTableStandard		"case .standard: ""经典原木"""
+CuePhys/Core/Scene/TableAppearance.swift	styleTableWalnut		"case .walnut: ""深胡桃木"""
+CuePhys/Core/Scene/TableAppearance.swift	styleTableCharcoal		"case .charcoal: ""标准"""
+CuePhys/Core/Scene/TableAppearance.swift	styleTableIvory		"case .ivory: ""象牙白蜡木"""
+CuePhys/Core/Scene/TableAppearance.swift	styleTableBlossom		"case .blossom: ""樱花粉木纹"""
+CuePhys/Core/Scene/TableAppearance.swift	styleTableStandardDetail		"case .standard: ""保留原有球桌外观"""
+CuePhys/Core/Scene/TableAppearance.swift	styleTableWalnutDetail		"case .walnut: ""深棕细纹 · 经典沉稳"""
+CuePhys/Core/Scene/TableAppearance.swift	styleTableCharcoalDetail		"case .charcoal: ""炭灰木纹 · 简洁现代"""
+CuePhys/Core/Scene/TableAppearance.swift	styleTableIvoryDetail		"case .ivory: ""浅暖木纹 · 明亮自然"""
+CuePhys/Core/Scene/TableAppearance.swift	styleTableBlossomDetail		"case .blossom: ""柔粉木纹 · 轻盈温柔"""
+CuePhys/Core/Training/TrainingGridBank.swift	sceneFewLayouts sceneFewLayoutsOne		"throw TrainingQuestionBank.Failure.coverage(""不足\(count)个不同球形"")"
+CuePhys/Core/Training/TrainingProject.swift	sceneRackOne sceneRackMany sceneQuestionOne sceneQuestionMany		"var quantityUnit: String { self == .multiBall ? ""局"" : ""题"" }"
+CuePhys/Core/Training/TrainingProject.swift	sceneMasse		"case .masse: ""扎杆练习"""
+CuePhys/Core/Training/TrainingProject.swift	sceneJump		"case .jump: ""跳球练习"""
+CuePhys/Core/Training/TrainingProject.swift	sceneAngle		"case .angle: ""角度练习"""
+CuePhys/Core/Training/TrainingProject.swift	sceneAimPoint		"case .aimPoint: ""瞄准点练习"""
+CuePhys/Core/Training/TrainingProject.swift	sceneAccuracy		"case .accuracy: ""准度练习"""
+CuePhys/Core/Training/TrainingProject.swift	sceneSeparation		"case .separation: ""分离角练习"""
+CuePhys/Core/Training/TrainingProject.swift	sceneKick		"case .kick: ""解球练习"""
+CuePhys/Core/Training/TrainingProject.swift	sceneDefense		"case .defense: ""防守练习"""
+CuePhys/Core/Training/TrainingProject.swift	sceneBank		"case .bank: ""翻袋练习"""
+CuePhys/Core/Training/TrainingProject.swift	sceneTargetContact		"case .kBall: ""K球练习"""
+CuePhys/Core/Training/TrainingProject.swift	sceneTwoBall		"case .twoBall: ""两球走位"""
+CuePhys/Core/Training/TrainingProject.swift	sceneThreeBall		"case .threeBall: ""三球走位"""
+CuePhys/Core/Training/TrainingProject.swift	sceneMultiBall		"case .multiBall: ""多球走位"""
+CuePhys/Core/Training/TrainingQuestionBank.swift	sceneTipCenter sceneTipHigh sceneTipLow		"case .center: ""中杆""; case .high: ""高杆""; case .low: ""低杆"""
+CuePhys/Core/Training/TrainingQuestionBank.swift	sceneTipLeft sceneTipRight		"case .left: ""左塞""; case .right: ""右塞"""
+CuePhys/Core/Training/TrainingQuestionBank.swift	sceneTipHighLeft sceneTipHighRight		"case .highLeft: ""高杆左塞""; case .highRight: ""高杆右塞"""
+CuePhys/Core/Training/TrainingQuestionBank.swift	sceneTipLowLeft sceneTipLowRight		"case .lowLeft: ""低杆左塞""; case .lowRight: ""低杆右塞"""
+CuePhys/Core/Training/TrainingQuestionBank.swift	sceneBankUnavailable		"case .invalid: ""题库暂不可用，请稍后重试。"""
+CuePhys/Core/Training/TrainingQuestionBank.swift	sceneNoTip		"case .strikeAccess: ""当前组合未找到可用打点，请调整练习条件后重试。"""
+CuePhys/Core/Training/TrainingQuestionBank.swift	sceneCoverage sceneCoverageNoDetail		"case .coverage(let detail): ""当前条件下题库不足（\(detail)）。请调整条件后再试。"""
+CuePhys/Core/Training/TrainingQuestionBank.swift	sceneDifferentLayouts		"throw Failure.coverage(""未凑齐20个不同球形及指定杆法"")"
+CuePhys/Core/Training/TrainingQuotaLedger.swift	sceneQuotaUnavailable		"var errorDescription: String? { ""练习额度暂时无法读取，请保留当前练习并重试。"" }"
+CuePhys/Core/Components/BTSpinPad.swift	scenePocketBottomLeft	portrait[0]	? [.scenePocketBottomLeft, .scenePocketTopLeft, .scenePocketBottomRight, .scenePocketTopRight, .scenePocketLeft, .scenePocketRight]
+CuePhys/Core/Components/BTSpinPad.swift	scenePocketTopLeft	portrait[1]	? [.scenePocketBottomLeft, .scenePocketTopLeft, .scenePocketBottomRight, .scenePocketTopRight, .scenePocketLeft, .scenePocketRight]
+CuePhys/Core/Components/BTSpinPad.swift	scenePocketBottomRight	portrait[2]	? [.scenePocketBottomLeft, .scenePocketTopLeft, .scenePocketBottomRight, .scenePocketTopRight, .scenePocketLeft, .scenePocketRight]
+CuePhys/Core/Components/BTSpinPad.swift	scenePocketTopRight	portrait[3]	? [.scenePocketBottomLeft, .scenePocketTopLeft, .scenePocketBottomRight, .scenePocketTopRight, .scenePocketLeft, .scenePocketRight]
+CuePhys/Core/Components/BTSpinPad.swift	scenePocketLeft	portrait[4]	? [.scenePocketBottomLeft, .scenePocketTopLeft, .scenePocketBottomRight, .scenePocketTopRight, .scenePocketLeft, .scenePocketRight]
+CuePhys/Core/Components/BTSpinPad.swift	scenePocketRight	portrait[5]	? [.scenePocketBottomLeft, .scenePocketTopLeft, .scenePocketBottomRight, .scenePocketTopRight, .scenePocketLeft, .scenePocketRight]
+CuePhys/Core/Components/BTSpinPad.swift	scenePocketTopLeft	landscape[0]	: [.scenePocketTopLeft, .scenePocketTopRight, .scenePocketBottomLeft, .scenePocketBottomRight, .scenePocketTop, .scenePocketBottom]
+CuePhys/Core/Components/BTSpinPad.swift	scenePocketTopRight	landscape[1]	: [.scenePocketTopLeft, .scenePocketTopRight, .scenePocketBottomLeft, .scenePocketBottomRight, .scenePocketTop, .scenePocketBottom]
+CuePhys/Core/Components/BTSpinPad.swift	scenePocketBottomLeft	landscape[2]	: [.scenePocketTopLeft, .scenePocketTopRight, .scenePocketBottomLeft, .scenePocketBottomRight, .scenePocketTop, .scenePocketBottom]
+CuePhys/Core/Components/BTSpinPad.swift	scenePocketBottomRight	landscape[3]	: [.scenePocketTopLeft, .scenePocketTopRight, .scenePocketBottomLeft, .scenePocketBottomRight, .scenePocketTop, .scenePocketBottom]
+CuePhys/Core/Components/BTSpinPad.swift	scenePocketTop	landscape[4]	: [.scenePocketTopLeft, .scenePocketTopRight, .scenePocketBottomLeft, .scenePocketBottomRight, .scenePocketTop, .scenePocketBottom]
+CuePhys/Core/Components/BTSpinPad.swift	scenePocketBottom	landscape[5]	: [.scenePocketTopLeft, .scenePocketTopRight, .scenePocketBottomLeft, .scenePocketBottomRight, .scenePocketTop, .scenePocketBottom]
+CuePhys/Features/AngleTraining/SceneTrainingRules.swift	sceneStraightBand	straight	"case .straight: ""近直球 · 0–10°"""
+CuePhys/Features/AngleTraining/SceneTrainingRules.swift	sceneSmallBand	small	"case .small: ""小角度 · 11–30°"""
+CuePhys/Features/AngleTraining/SceneTrainingRules.swift	sceneMediumBand	medium	"case .medium: ""中角度 · 31–50°"""
+CuePhys/Features/AngleTraining/SceneTrainingRules.swift	sceneLargeBand	large	"case .large: ""大角度 · 51–70°"""
+CuePhys/Features/AngleTraining/SceneTrainingRules.swift	sceneThinBand	thin	"case .thin: ""极薄球 · 71–85°"""
+CuePhys/Features/AngleTraining/SceneTrainingRules.swift	sceneMixedBand	mixed	"case .mixed: ""随机 · 0–85°"""
+CuePhys/Features/AccuracyPractice/AccuracyPracticeRecord.swift	sceneNextQuestions	failure.coverage	"guard questions.indices.contains(cursor + 1) else { throw TrainingQuestionBank.Failure.coverage(""下一组题目"") }"
+CuePhys/Core/Components/BTShotInstrumentColumn.swift	tableTipShort		if compact { Text(language.text(language == .english ? .tableTipShort : .layoutTipPosition)).font(.btMicro).foregroundStyle(.btTextSecondary) }
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableTipShort		Text(language.text(language == .english ? .tableTipShort : .layoutTipPosition)).font(.btMicro)
+CuePhys/Core/Components/BTGeometricReferenceTool.swift	tableDragShort		Text(tool.needsFirstPoint ? language.text(.tableDragShort) : String(tool.draft.reflections))
+CuePhys/Core/Components/BTSpinPad.swift	tableTipPad		.accessibilityLabel(language.text(.tableTipPad))
+CuePhys/Core/Components/BTSpinPad.swift	tableTipReadOnly		.accessibilityHint(isReadOnly ? language.text(.tableTipReadOnly) : language.text(.tableTipHint))
+CuePhys/Core/Components/BTSpinPad.swift	tableTipHint		.accessibilityHint(isReadOnly ? language.text(.tableTipReadOnly) : language.text(.tableTipHint))
+CuePhys/Core/Components/BTSpinPad.swift	tableTipHigher		"BTHoldRepeatButton(icon: ""chevron.up"", accessibility: language.text(.tableTipHigher)) { nudge(.up) }"
+CuePhys/Core/Components/BTSpinPad.swift	tableTipHigher		"BTHoldRepeatButton(icon: ""chevron.up"", accessibility: language.text(.tableTipHigher)) {"
+CuePhys/Core/Components/BTSpinPad.swift	tableTipLower		"BTHoldRepeatButton(icon: ""chevron.down"", accessibility: language.text(.tableTipLower)) { nudge(.down) }"
+CuePhys/Core/Components/BTSpinPad.swift	tableTipLower		"BTHoldRepeatButton(icon: ""chevron.down"", accessibility: language.text(.tableTipLower)) {"
+CuePhys/Core/Components/BTSpinPad.swift	tableTipLeft		"BTHoldRepeatButton(icon: ""chevron.left"", accessibility: language.text(.tableTipLeft)) { nudge(.left) }"
+CuePhys/Core/Components/BTSpinPad.swift	tableTipLeft		"BTHoldRepeatButton(icon: ""chevron.left"", accessibility: language.text(.tableTipLeft)) {"
+CuePhys/Core/Components/BTSpinPad.swift	tableTipRight		"BTHoldRepeatButton(icon: ""chevron.right"", accessibility: language.text(.tableTipRight)) { nudge(.right) }"
+CuePhys/Core/Components/BTSpinPad.swift	tableTipRight		"BTHoldRepeatButton(icon: ""chevron.right"", accessibility: language.text(.tableTipRight)) {"
+CuePhys/Core/Components/BTSpinPad.swift	tableTipLimited		Text((!isReadOnly && !(strikeAccess?.isAvailable(spinX:spinX,spinY:spinY) ?? true)) ? language.text(.tableTipLimited) : SpinDisplay.readout(spinX: spinX, spinY: spinY, words: language.tipWords))
+CuePhys/Core/Components/BTSpinPad.swift	tableTipLimited		Text((!isReadOnly && !(strikeAccess?.isAvailable(spinX:spinX,spinY:spinY) ?? true)) ? language.text(.tableTipLimited) : SpinDisplay.readout(spinX: spinX, spinY: spinY, words: language.tipWords))
+CuePhys/Core/Components/BTSpinPad.swift	tableTipCenter		Text(language.text(.tableTipCenter))
+CuePhys/Core/Components/BTSpinPad.swift	tableTipCenter		Text(language.text(.tableTipCenter))
+CuePhys/Core/Components/BTSpinPad.swift	tableTipClose		.accessibilityLabel(language.text(.tableTipClose))
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableGhostNone		case .none: text(.tableGhostNone)
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableGhostRing		case .ring: text(.tableGhostRing)
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableGhostSphere		case .sphere: text(.tableGhostSphere)
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableGhostOff		detail: !style.ring && !style.sphere ? layoutLanguage.text(.tableGhostOff) : style.summary,
+CuePhys/Core/Components/PracticeRailColors.swift	tableObjectBall		let ball = observedBallLabel ?? language.text(observedBallKey == PositionPlayBall.cueKey ? .tableCueBall : .tableObjectBall)
+CuePhys/Core/Components/BTShotPageChrome.swift	tableNextShort		BTTextActionButton(title: language.text(.tableNextShort),
+CuePhys/Core/Components/BTShotInstrumentColumn.swift	tableCueSpeedShort		if powerControlName == .layoutCueSpeed { return language.text(.tableCueSpeedShort) }
+CuePhys/Core/Components/BTTeachingTablePage.swift	tableCueSpeedShort		Text(language.text(.tableCueSpeedShort)).font(.btMicro)
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	tableShotActiveShort		strikeTitle: layoutLanguage.text(vm.isPlaying ? .tableShotActiveShort : .layoutShoot),
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	tableRetryShort		undoTitle: layoutLanguage.text(.tableRetryShort),
+CuePhys/Core/Components/BTShotPageChrome.swift	tablePreviousShort		BTTextActionButton(title: undoTitle ?? language.text(.tablePreviousShort), isDisabled: !undoEnabled,

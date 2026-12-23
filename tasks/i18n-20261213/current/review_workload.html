@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CuePhys · 三语教学审校排期</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.6 system-ui,sans-serif;color:#172b26;background:#f3f6f5;margin:auto;max-width:1130px;padding:clamp(12px,3vw,38px)}
+h1,h2{line-height:1.3;margin:.4em 0}small,p{color:#435851}a{color:#00643e}section{background:white;border:1px solid #dbe6e0;padding:clamp(12px,2vw,24px);border-radius:16px;margin:18px 0}
+button,select,input{font:inherit;border:1px solid #859c93;background:white;color:inherit;border-radius:8px;min-height:44px;padding:6px 10px}
+button,summary,select{cursor:pointer}button:hover,button.active{background:#12583c;color:#fff}button:disabled{opacity:.7;cursor:default}
+nav,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{justify-content:space-between}output{display:block;color:#104c35;font-weight:600;padding:10px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}th,td{padding:9px 7px;border-bottom:1px solid #e0e8e3;text-align:left}th{background:#eff5f2;position:sticky;top:0}
+.scroll{overflow:auto;max-height:420px}td:first-child,th{white-space:nowrap}input{width:6em}summary{padding:10px 0;font-weight:600}td a{white-space:nowrap}
+</style>
+<nav><b>CuePhys　/　简中源稿</b><label>目标语言 <select id="lang"><option value="en">英语</option><option value="zh-Hant">繁体中文</option></select></label></nav>
+<h1>哪些课能一起审？</h1>
+<p>本页按计划文案和引用动作表试算影响，选择仅在本页生效。首课采用技术自审，外部反馈可另记。</p>
+<section>
+<h2>按内容包试排</h2>
+<div class="tools"><button id="beginner">试排基本功 C01 和 C02</button><button id="all">试排全部</button><button id="reset">恢复试点</button></div>
+<output id="ready" aria-live="polite"></output>
+<div id="choices" class="scroll"></div>
+<p>“新增课次”按当前选择逐包试算，同课只计一次。试点包固定。C01–43 扩大接入需本语种 C00 通过审校，C45–48 还需 C44 首课校准。点名称可查三语候选，字数仅计显示字段，图片按共用底图计。</p>
+<label>查看计划 <select id="plan"><option value="">全部计划</option></select></label>
+<output id="summary"></output><div id="courses" class="scroll"></div>
+</section>
+<section>
+<h2>人工耗时与余量</h2>
+<p>各语言分别记录。填本轮实耗分钟，未记录请留空。译写、文字审读和返工按每千源汉字折算，核图按每图，控件页单列。等候时间按实际排队记录。历史人工耗时尚无可靠起止记录。</p>
+<div class="scroll" id="work"></div>
+<div class="tools"><label>估算工序 <select id="phase"></select></label><label>范围 <select id="scope"><option value="all">全部内容</option><option value="new">本次试排新增</option><option value="outside">试排后仍缺</option></select></label><button id="save">下载两语工时表</button></div>
+<output id="forecast" aria-live="polite"></output>
+<p>各工序只使用已填且单位匹配的样本，以分钟合计除以数量合计。全量或试排量乘该速率，只估同类工作。页数、等待、审稿角色并行和返工次数需另核，不推算发布日期。输入只在本页暂存，刷新前请下载。</p>
+</section>
+<section>
+<h2>原生模拟器计时</h2>
+<div class="scroll" id="tests"></div>
+<p>区间取同一用例两次截图附件的时间差，含测试等待。C09 两行共用一次完整用例。截图链接指向当次原图，版本和设备见 <a href="intervals.csv">分段记录</a>。这些秒数仅供回归排期参考。</p>
+<div class="tools"><a href="packs.csv">49 包</a><a href="units.csv">源稿与译稿摘要</a><a href="lessons.csv">129 课依赖</a></div>
+</section>
+<script type="application/json" id="data">%%WORKLOAD%%</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById("data").textContent), el=id=>document.getElementById(id);
+const choices={en:new Set(),"zh-Hant":new Set()}, phases=["译写","文字审读","文字返工","核图","控件实测","审校排队"];
+const selected=()=>choices[el("lang").value], local=rows=>rows.filter(p=>p.lang===el("lang").value);
+const sum=(rows,k)=>rows.reduce((s,r)=>s+r[k],0), fmt=n=>n.toLocaleString("en-US");
+function table(id,columns,rows){
+ const table=document.createElement("table"),head=table.createTHead().insertRow(),body=table.createTBody();
+ for(const label of columns){const th=document.createElement("th");th.textContent=label;head.append(th)}
+ for(const values of rows){const tr=body.insertRow();for(const v of values)tr.insertCell().append(v)}
+ el(id).replaceChildren(table)
+}
+for(const name of new Set(data.lessons.map(l=>l.plan)))el("plan").add(new Option(name,name));
+phases.slice(0,5).forEach((p,i)=>el("phase").add(new Option(p,i)));
+const missing=l=>l.packs.filter(k=>!selected().has(k)&&!local(data.packs).some(p=>p.pack===k&&p.pilot));
+function courses(){
+ const list=data.lessons.filter(l=>!el("plan").value||l.plan===el("plan").value);
+ el("summary").textContent="计划与动作表齐备 "+list.filter(l=>!missing(l).length).length+" / "+list.length+" 课";
+ table("courses",["计划","课次","课名","仍缺内容包"],list.map(l=>[l.plan,l.id.split(".").slice(-2).map(s=>Number(s.slice(-2))).join(" / "),l.title,missing(l).join(" · ")||"表齐备"]))
+}
+function refresh(){
+ const packs=local(data.packs), added=packs.filter(p=>selected().has(p.pack)), gaps=data.lessons.map(missing);
+ el("ready").textContent="表齐备 "+gaps.filter(g=>!g.length).length+" / 129 课　本次新增 "+added.length+" 包 · "+fmt(sum(added,"fields"))+" 个字段 · "+fmt(sum(added,"han"))+" 字 · "+sum(added,"pictures")+" 图";
+ table("choices",["包","动作或计划","源汉字","图","新增课次"],packs.map(p=>{
+  const b=document.createElement("button"),on=selected().has(p.pack);b.textContent=p.pack+(p.pilot?" 试点":on?" 已选":" ＋");
+  b.disabled=p.pilot;b.id="pick"+p.pack;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on||p.pilot));
+  b.onclick=()=>{if(on)selected().delete(p.pack);else selected().add(p.pack);refresh();el(b.id).focus({preventScroll:true})};
+  const links=document.createElement("span");
+  p.ids.forEach((id,n)=>{const a=document.createElement("a");a.href=data.catalog+"#"+id;a.textContent=p.names[n];a.target="_blank";a.rel="noopener";if(n)links.append(" · ");links.append(a)});
+  return [b,links,fmt(p.han),p.pictures,p.pilot||on?"—":gaps.filter(g=>g.length===1&&g[0]===p.pack).length]
+ }));
+ courses();forecast()
+}
+function forecast(){
+ const i=Number(el("phase").value), k=i===3?"pictures":i===4?"pages":"han",unit=["千字","图","页"][i===3?1:i===4?2:0],factor=k==="han"?1000:1;
+ const samples=local(data.calibration).filter(r=>r[k]&&Number.isFinite(r.minutes[i]));
+ const packs=local(data.packs).filter(p=>el("scope").value==="all"||(el("scope").value==="new"?selected().has(p.pack):!p.pilot&&!selected().has(p.pack)));
+ const amount=k==="pages"?null:sum(packs,k), minutes=samples.reduce((s,r)=>s+r.minutes[i],0), count=sum(samples,k);
+ let msg=amount===null?"全站控件页数待核":fmt(amount)+(k==="han"?" 源汉字":" 图");
+ if(!count)msg+=" · 尚无相应人工计时";
+ else msg+=" · "+samples.length+" 个样本 · "+(minutes*factor/count).toFixed(2)+" 分钟 / "+unit+(amount===null?"":" · 估计 "+(minutes*amount/count/60).toFixed(2)+" 工时");
+ el("forecast").textContent=msg
+}
+for(const row of data.calibration)row.minutes=phases.map(()=>null);
+function render(){
+ table("work",["样本","字 / 图 / 页",...phases],local(data.calibration).map(row=>[row.label,[row.han,row.pictures,row.pages].map(n=>n??"—").join(" / "),...phases.map((p,i)=>{
+  if((i===3&&!row.pictures)||(i===4&&!row.pages))return "—";
+  const input=document.createElement("input");input.type="number";input.min="0";input.step="any";input.value=row.minutes[i]??"";
+  input.setAttribute("aria-label",row.label+" "+p+"分钟");
+  input.oninput=()=>{row.minutes[i]=input.validity.valid&&input.value!==""?input.valueAsNumber:null;forecast()};return input
+ })]));
+ table("tests",["路径","区间秒","用例秒","起点","终点","设备"],local(data.samples).map(r=>[r.sample,r.interval.toFixed(2),r.seconds.toFixed(3),...["first","last"].map((k,i)=>{
+ const a=document.createElement("a");a.href=data.photos+"/review-"+r.run+"/"+r[k]+".png";a.textContent=(i?r.end:r.start).toFixed(2)+" s";return a}),r.device+" · "+r.os]));
+ refresh()
+}
+el("lang").onchange=render;el("plan").onchange=courses;el("phase").onchange=el("scope").onchange=forecast;
+el("beginner").onclick=()=>{selected().clear();selected().add("C01").add("C02");el("plan").value="基本功";refresh()};
+el("all").onclick=()=>{for(const p of local(data.packs))if(!p.pilot)selected().add(p.pack);refresh()};
+el("reset").onclick=()=>{selected().clear();refresh()};
+el("save").onclick=()=>{
+ if(!document.querySelector("#work input:invalid")){
+ const lines=[["语种","样本","汉字","图","页",...phases.map(p=>p+"分钟"),"内容版本摘要"],...data.calibration.map(r=>[r.lang,r.label,r.han,r.pictures,r.pages,...r.minutes,r.version])];
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+lines.map(r=>r.join(",")).join("\n")],{type:"text/csv;charset=utf-8"}));
+ a.download="cuephys-review-minutes.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ }else document.querySelector("#work input:invalid").reportValidity()
+};
+render()
+</script></html>

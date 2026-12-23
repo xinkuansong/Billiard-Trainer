@@ -1,0 +1,75 @@
+path	call	keys
+Core/Components/BTShotInstrumentColumn.swift	".freeControlItem(""shot.spin"", key: .layoutTipPosition)"	layoutTipPosition
+Core/Components/BTShotInstrumentColumn.swift	".freeControlItem(""shot.power"", key: powerControlName)"	layoutPower layoutCueSpeed
+Core/Components/BTShotInstrumentColumn.swift	".freeControlItem(""camera.pocketPreview"", key: .layoutPocketPreview)"	layoutPocketPreview
+Core/Components/BTShotInstrumentColumn.swift	".freeControlItem(id.replacingOccurrences(of: ""shotCamera."", with: ""camera.""), key: key)"	layoutOverhead layoutThirdPerson layoutObserve layoutFirstPerson
+Core/Components/BTSpatialElevationWheel.swift	".freeControlItem(""shot.elevation"", key: .layoutElevate)"	layoutElevate
+Core/Components/BTTeachingTablePage.swift	.freeControlItem(planning.primaryControlID, key: effectivePrimaryKind.layoutName)	layoutBreak layoutCalculating layoutShoot layoutShooting layoutRetrySave layoutRetryCalculation layoutSkip layoutViewSummary layoutNewRoute layoutStop layoutSubmit layoutNextQuestion layoutRetry layoutNextShot layoutReturnCueBall
+Core/Components/BTTeachingTablePage.swift	".freeControlItem(""atlas.cushionCount"", key: .layoutRails)"	layoutRails
+Core/Components/BTTeachingTablePage.swift	".freeControlItem(""shot.aim"", key: .layoutAim)"	layoutAim
+Core/DesignSystem/HUDStyle.swift	".freeControlItem(""shot.replay"", key: .layoutDemo)"	layoutDemo
+Features/AccuracyPractice/AccuracyPracticeView.swift	".freeControlItem(""shot.undo"", key: .layoutRetryShot)"	layoutRetryShot
+Features/AccuracyPractice/AccuracyPracticeView.swift	".freeControlItem(""shot.replay"", key: .layoutReplay)"	layoutReplay
+Features/AngleTraining/Views/AimPointSceneTrainingView.swift	".freeControlItem(""aimPoint.retry"", key: .layoutRetryShot)"	layoutRetryShot
+Features/AngleTraining/Views/AimPointSceneTrainingView.swift	".freeControlItem(""aimPoint.hint"", key: .layoutHint)"	layoutHint
+Features/AngleTraining/Views/AimPointSceneTrainingView.swift	".freeControlItem(""aimPoint.submit"", key: .layoutSubmit)"	layoutSubmit
+Features/AngleTraining/Views/AimPointSceneTrainingView.swift	".freeControlItem(""aimPoint.next"", key: .layoutNextQuestion)"	layoutNextQuestion
+Features/AngleTraining/Views/CushionEnglishAtlasView.swift	".freeControlItem(""cushion.legend.\(index)"", name: layoutLanguage.text(.layoutSidespinLevel).replacingOccurrences(of: ""{index}"", with: String(index + 1)))"	layoutSidespinLevel
+Features/AngleTraining/Views/NumericKeypadHUD.swift	".freeControlItem(""angle.cancel"", key: .layoutCancelInput)"	layoutCancelInput
+Features/AngleTraining/Views/NumericKeypadHUD.swift	".freeControlItem(""angle.erase"", key: .layoutBackspace)"	layoutBackspace
+Features/AngleTraining/Views/NumericKeypadHUD.swift	".freeControlItem(""angle.submit"", key: .layoutSubmitAnswer)"	layoutSubmitAnswer
+Features/AngleTraining/Views/NumericKeypadHUD.swift	".freeControlItem(""angle.digit."" + d, name: layoutLanguage.text(.layoutDigit).replacingOccurrences(of: ""{digit}"", with: d))"	layoutDigit
+Features/AngleTraining/Views/SceneAimingView.swift	".freeControlItem(""angle.assist"", key: .layoutHint)"	layoutHint
+Features/AngleTraining/Views/SceneAimingView.swift	".freeControlItem(""angle.answer"", key: .layoutAnswer)"	layoutAnswer
+Features/AngleTraining/Views/SceneAimingView.swift	".freeControlItem(""angle.next"", key: .layoutNextQuestion)"	layoutNextQuestion
+Features/AngleTraining/Views/SeparationAngleAtlasView.swift	".freeControlItem(""separation.legend.\(index)"", name: layoutLanguage.text(.layoutHeightLevel).replacingOccurrences(of: ""{index}"", with: String(index + 1)))"	layoutHeightLevel
+Features/AngleTraining/Views/SolverStageChrome.swift	".freeControlItem(id == ""solver.undo"" ? ""shot.undo"" : ""shot.replay"", key: id == ""solver.undo"" ? .layoutRetryShot : .layoutReplay)"	layoutRetryShot layoutReplay
+Features/AngleTraining/Views/SolverStageChrome.swift	".freeControlItem(""solver.mode"", key: .layoutSolverMode)"	layoutSolverMode
+Features/AngleTraining/Views/SolverStageChrome.swift	".freeControlItem(""planning.nextSolution"", key: .layoutNextSolution)"	layoutNextSolution
+Features/AngleTraining/Views/SolverStageChrome.swift	".freeControlItem(""solver.cushions"", key: .layoutRails)"	layoutRails
+Features/BankPractice/BankPracticeView.swift	".freeControlItem(""shot.undo"", key: vm.playsStroke ? .layoutRetryShot : .layoutRetry)"	layoutRetryShot layoutRetry
+Features/BankPractice/BankPracticeView.swift	".freeControlItem(""shot.replay"", key: .layoutMeasure)"	layoutMeasure
+Features/CustomFormationPractice/CustomFormationPracticeView.swift	".freeControlItem(""formation.restart"", key: .layoutRestart)"	layoutRestart
+Features/CustomFormationPractice/CustomFormationPracticeView.swift	".freeControlItem(""formation.tool.\(tool)"", key: tool == .line ? .layoutDrawLine : (tool == .distance ? .layoutMeasureDistance : .layoutMeasureAngle))"	layoutDrawLine layoutMeasureDistance layoutMeasureAngle
+Features/CustomFormationPractice/CustomFormationPracticeView.swift	".freeControlItem(""formation.edit.\(id)"", key: id == ""undo"" ? .layoutUndo : .layoutRedo)"	layoutUndo layoutRedo
+Features/CustomFormationPractice/CustomFormationPracticeView.swift	".freeControlItem(""formation.edit."" + id, key: key)"	layoutClearMeasurement layoutFinish layoutSort layoutSortLeftRight layoutSortRightLeft layoutDeleteBall layoutDeleteLine layoutSave
+Features/DefensePractice/DefensePracticeView.swift	".freeControlItem(""shot.undo"", key: vm.playsStroke ? .layoutRetryShot : .layoutRetry)"	layoutRetryShot layoutRetry
+Features/DefensePractice/DefensePracticeView.swift	".freeControlItem(""shot.replay"", key: .layoutReplay)"	layoutReplay
+Features/DefensePractice/DefensePracticeView.swift	".freeControlItem(""shot.replay"", key: .layoutMeasure)"	layoutMeasure
+Features/KBallPractice/KBallPracticeView.swift	".freeControlItem(""shot.undo"", key: vm.playsStroke ? .layoutRetryShot : .layoutRetry)"	layoutRetryShot layoutRetry
+Features/KBallPractice/KBallPracticeView.swift	".freeControlItem(""shot.replay"", key: .layoutMeasure)"	layoutMeasure
+Features/KickPractice/KickPracticeView.swift	".freeControlItem(""shot.undo"", key: vm.playsStroke ? .layoutRetryShot : .layoutRetry)"	layoutRetryShot layoutRetry
+Features/KickPractice/KickPracticeView.swift	".freeControlItem(""shot.replay"", key: .layoutMeasure)"	layoutMeasure
+Features/PositionPlay/Views/FreePlayView.swift	".freeControlItem(""\(rackPrefix).restart"", key: .layoutRestart)"	layoutRestart
+Features/PositionPlay/Views/FreePlayView.swift	".freeControlItem(editor?.isTryout == true ? ""tryout.rearrange"" : (isManualBreakPage && vm.isBreakMode ? ""break.rerack"" : ""break.entry""), key: editor?.isTryout == true ? .layoutRearrange : (isManualBreakPage && vm.isBreakMode ? .layoutRerack : .layoutBreak))"	layoutRearrange layoutBreak layoutRerack
+Features/PositionPlay/Views/FreePlayView.swift	".freeControlItem(""shot.aim"", key: .layoutAim)"	layoutAim
+Features/PositionPlay/Views/FreePlayView.swift	".freeControlItem(isTryoutPage ? ""tryout.previous"" : (sequenceReadOnly ? ""sequence.previous"" : ""shot.undo""), key: isTryoutPage || sequenceReadOnly ? .layoutPreviousShot : planningBackName)"	layoutPreviousShot layoutPreviousStep layoutRetryShot
+Features/PositionPlay/Views/FreePlayView.swift	".freeControlItem(""shot.replay"", key: .layoutMeasure)"	layoutMeasure
+Features/PositionPlay/Views/FreePlayView.swift	".freeControlItem(isTryoutPage ? ""tryout.next"" : (sequenceReadOnly ? ""sequence.replay"" : ""shot.replay""), key: isTryoutPage ? .layoutNextShot : (sequenceReadOnly ? .layoutReplaySequence : .layoutReplay))"	layoutNextShot layoutReplaySequence layoutReplay
+Features/PositionPlay/Views/FreePlayView.swift	.freeControlItem(templateStrikeLayoutID, key: templateStrikeName)	layoutNewRack layoutDemoUnavailable layoutRestart layoutPausing layoutStart layoutPlayDemo layoutPause layoutResume layoutFinish layoutBreaking layoutBreak layoutRetryShot layoutCalculating layoutShoot
+Features/PositionPlay/Views/PlanThreeView.swift	".freeControlItem(vm.isBreakMode ? ""break.rerack"" : ""break.entry"", key: vm.isBreakMode ? .layoutRerack : .layoutBreak)"	layoutBreak layoutRerack
+Features/PositionPlay/Views/PlanThreeView.swift	".freeControlItem(""planning.nextSolution"", key: .layoutNextSolution)"	layoutNextSolution
+Features/PositionPlay/Views/PlanThreeView.swift	".freeControlItem(""shot.undo"", key: vm.canGoToPreviousStep || !vm.canUndoShot ? .layoutPreviousStep : .layoutRetryShot)"	layoutPreviousStep layoutRetryShot
+Features/PositionPlay/Views/PlanThreeView.swift	".freeControlItem(""shot.replay"", key: .layoutReplay)"	layoutReplay
+Features/PositionPlay/Views/SiluTrainerView.swift	".freeControlItem(vm.isBreakMode ? ""break.rerack"" : ""break.entry"", key: vm.isBreakMode ? .layoutRerack : .layoutBreak)"	layoutBreak layoutRerack
+Features/PositionPlay/Views/SiluTrainerView.swift	".freeControlItem(""planning.clearConstraint"", key: .layoutClearConstraints)"	layoutClearConstraints
+Features/PositionPlay/Views/SiluTrainerView.swift	".freeControlItem(""planning.nextSolution"", key: .layoutNextSolution)"	layoutNextSolution
+Features/PositionPlay/Views/SiluTrainerView.swift	".freeControlItem(""shot.undo"", key: .layoutRetryShot)"	layoutRetryShot
+Features/PositionPlay/Views/SiluTrainerView.swift	".freeControlItem(""shot.replay"", key: .layoutReplay)"	layoutReplay
+Features/PositionPlay/Views/SiluTrainerView.swift	".freeControlItem(""planning.constraintTool"", key: .layoutConstraintTool)"	layoutConstraintTool
+Features/SeparationPractice/SeparationPracticeView.swift	".freeControlItem(""shot.undo"", key: vm.playsStroke ? .layoutRetryShot : .layoutRetry)"	layoutRetryShot layoutRetry
+Features/SeparationPractice/SeparationPracticeView.swift	".freeControlItem(""shot.replay"", key: .layoutMeasure)"	layoutMeasure
+Features/SpatialPractice/SpatialPracticeView.swift	".freeControlItem(vm.isBreakMode ? ""break.rerack"" : ""break.entry"", key: vm.isBreakMode ? .layoutRerack : .layoutBreak)"	layoutBreak layoutRerack
+Features/SpatialPractice/SpatialPracticeView.swift	".freeControlItem(""shot.undo"", key: .layoutRetryShot)"	layoutRetryShot
+Features/SpatialPractice/SpatialPracticeView.swift	".freeControlItem(""shot.replay"", key: .layoutReplay)"	layoutReplay
+Features/SpatialQuiz/SpatialQuizView.swift	".freeControlItem(""shot.undo"", key: .layoutRetryShot)"	layoutRetryShot
+Features/SpatialQuiz/SpatialQuizView.swift	".freeControlItem(""shot.replay"", key: .layoutReplay)"	layoutReplay
+Features/ThreeBallPractice/ThreeBallPracticeView.swift	".freeControlItem(""shot.undo"", key: vm.playsStroke ? .layoutRetryShot : .layoutRetry)"	layoutRetryShot layoutRetry
+Features/ThreeBallPractice/ThreeBallPracticeView.swift	".freeControlItem(""shot.replay"", key: .layoutMeasure)"	layoutMeasure
+Features/TwoBallPractice/TwoBallPracticeView.swift	".freeControlItem(""shot.undo"", key: vm.playsStroke ? .layoutRetryShot : .layoutRetry)"	layoutRetryShot layoutRetry
+Features/TwoBallPractice/TwoBallPracticeView.swift	".freeControlItem(""shot.replay"", key: .layoutMeasure)"	layoutMeasure
+Core/Components/BTTeachingTablePage.swift	"items.append(.init(id: ""controlLayout.open"", group: .controls, title: layoutLanguage.text(.layoutOpen), detail: controlLayoutBusy ? layoutLanguage.text(.layoutBusy) : nil, disclosure: true, disabled: controlLayoutBusy, action: { guard !controlLayoutBusy else { return } menu = nil; showSpinPad = false; editingControlLayout = true }))"	layoutOpen layoutBusy
+Features/AngleTraining/Views/AimPointSceneTrainingView.swift	".init(id: ""controlLayout.open"", group: .controls, title: layoutLanguage.text(.layoutOpen), detail: controlLayoutBusy ? layoutLanguage.text(.layoutBusy) : nil, disclosure: true, disabled: controlLayoutBusy, action: { guard !controlLayoutBusy else { return } showMenu = false; editingControlLayout = true })"	layoutOpen layoutBusy
+Features/AngleTraining/Views/SceneAimingView.swift	".init(id: ""controlLayout.open"", group: .controls, title: layoutLanguage.text(.layoutOpen), detail: controlLayoutBusy ? layoutLanguage.text(.layoutBusy) : nil, disclosure: true, disabled: controlLayoutBusy, action: { guard !controlLayoutBusy else { return } showMenu = false; editingControlLayout = true })"	layoutOpen layoutBusy
+Features/PositionPlay/Views/FreePlayView.swift	".init(id: ""controlLayout.open"", group: .controls, title: layoutLanguage.text(.layoutOpen), detail: controlLayoutBusy ? layoutLanguage.text(.layoutBusy) : nil, disclosure: true, disabled: controlLayoutBusy, action: { guard !controlLayoutBusy else { return } closeDailyPresentation(); editingControlLayout = true })"	layoutOpen layoutBusy
+Features/PositionPlay/Views/FreePlayView.swift	"let layout = DailyHUDMenuItem(id: ""controlLayout.open"", group: .controls, title: layoutLanguage.text(.layoutOpen), detail: controlLayoutBusy ? layoutLanguage.text(.layoutBusy) : nil, disclosure: true, disabled: controlLayoutBusy) { guard !controlLayoutBusy else { return } closeDailyPresentation() showSpinPad = false editingControlLayout = true }"	layoutOpen layoutBusy

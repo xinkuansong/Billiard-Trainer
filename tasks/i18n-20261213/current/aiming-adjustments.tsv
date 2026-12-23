@@ -1,0 +1,82 @@
+key	zh-Hans	zh-Hant	en
+adjustIntro	找到几何方向以后，还要看什么	找到幾何瞄準方向後，還要看什麼？	What changes after you find the geometric aim line?
+adjustSources	按假想球找到方向以后，同一个球形，换一种力度或杆法，目标球可能不再沿原来的方向走。原因有的发生在碰球时，有的发生在母球到达之前：球间摩擦会带来投掷，加塞还会涉及挤偏与弧线。先分清偏差从哪里来，再讨论怎样调整瞄准。	用假想球找出方向後，即使球的位置不變，換個力道或桿法，目標球也可能改變方向。兩球相撞時，摩擦會讓目標球偏轉。加塞時，母球出發的方向可能先偏移，途中路線還可能彎曲。先找出偏差在哪一步出現，再決定怎麼瞄。	Once you’ve lined up the ghost ball, changing speed or spin can still send the object ball off line. Friction between the balls causes throw at impact. With sidespin, the cue ball can squirt and swerve before it gets there. Identify where the change occurs before adjusting your aim.
+adjustReference	d = 2R × sin(θ) 仍是几何参照。下面的交互用当前模拟条件展示修正量，帮助你比较变化；具体让多少，还需要在自己的球杆、球台和打法下核对。	幾何參照仍是 d = 2R × sin(θ)。下面的模擬方便你比較修正量的變化。實際要讓多少，得用自己的球桿、球檯和打法驗證。	The geometric reference is still d = 2R × sin(θ). Use the simulation to compare adjustments, then check how much to allow with your cue, table and stroke.
+adjustControlsGuide	改变力度、高低杆或左右塞，下面四组图会重新计算。先一次改一项，比较瞄准线和碰后方向怎样变化。打点范围与 App 打点盘一致，上下打得越偏，可选的左右塞越少。	調整力道、高低桿或左右塞，下面四組圖會重新計算。一次改一項，比較瞄準線和碰撞後的方向。和 App 的擊球點控制盤一樣，打得越高或越低，可加的左右塞就越少。	Change the speed, tip height or sidespin to update the next four diagrams. Adjust one setting at a time and compare the aim line and the direction after contact. As on the tip placement control, aiming higher or lower leaves less room for sidespin.
+adjustCompare	同一局面：几何瞄准 vs 求解瞄准	同一球形的幾何瞄準與求解瞄準	Two aim lines for the same shot
+adjustCompareBody	虚线是按假想球找到的几何方向，实线是当前力度和杆法下自动求解得到的方向。两线的夹角记作 Δ。先保持球位不变，调整上方控件，看看需要修正的方向和幅度是否改变。	虛線是用假想球找出的幾何方向，實線是按目前力道和桿法求出的方向。兩線的夾角記作 Δ。保持球位不變，調整上方的設定，觀察要往哪邊修正、修正多少。	The dashed line shows the geometric aim found with the ghost ball. The solid line shows the solver’s aim for the current speed and spin. The angle between them is Δ. Keep the balls in place and change the settings above to see which way to adjust and by how much.
+adjustPocket	偏差是否影响进球，还与目标球到袋口的距离和袋口容错有关。不要只看 Δ 的数字大小，也要看这样的方向差会把目标球带到袋口哪里。	這點偏差會不會影響進球，還要看目標球離袋口多遠，以及袋口能容許多少誤差。除了 Δ 的大小，也要看球會到達袋口的哪個位置。	Whether that difference costs you the shot depends on the distance to the pocket and how much margin the pocket allows. Check where the object ball reaches the pocket as well as the size of Δ.
+adjustThrow	投掷效应（Throw）	摩擦造成的目標球偏轉（Throw）	Object ball throw
+adjustFrictionBody	两球碰撞时，除了沿连心线的挤压，接触面的摩擦也会给目标球一个侧向作用，使它偏离理想离开方向。这种现象叫投掷。图中把方向差放大，方便观察；读数来自当前模拟结果。	兩球相撞時，除了沿兩球中心連線的推力，接觸面的摩擦也會讓目標球往旁邊偏離理想方向。這種現象稱為 throw。圖中放大了角度差，讀數則採用模擬的實際結果。	At impact the balls push apart along their line of centers. Friction at the contact point also pushes the object ball sideways. The resulting change in direction is called throw. The diagram exaggerates the angle for clarity. The number is the simulated value.
+adjustKinds	不加左右塞，切球本身也能产生投掷，称为切角投掷（CIT）。加塞会改变接触面相对滑动，形成塞致投掷（SIT）。两种作用可能加强，也可能抵消，不能把塞量直接换成固定的目标球偏转角。	即使不加塞，切球也可能讓目標球偏轉，稱為切角造成的偏轉（CIT）。加塞會改變接觸面的相對滑動，造成側旋引起的偏轉（SIT）。兩種影響可能相加，也可能抵銷，無法用塞量直接換算偏轉角。	Even without sidespin, a cut can produce cut-induced throw (CIT). Sidespin changes how the surfaces slide against each other, producing spin-induced throw (SIT). They can reinforce or offset each other, so a given amount of spin has no fixed throw angle.
+adjustConditions	碰球时接近斯登状态，也就是几乎没有前旋和后旋，投掷通常比较明显。无塞斯登球的切角投掷常在半球附近较大，不能理解为切得越薄就一直增大。较慢的击球在不少条件下投掷更明显，但小切角斯登球对速度可能并不敏感；判断时还要看碰球时的旋转。	母球碰到目標球時如果幾乎沒有前旋或後旋，就接近無前後旋的狀態，這時偏轉通常較明顯。這種球不加塞時，切角造成的偏轉常在半顆球附近較大，繼續瞄薄不一定偏得更多。慢打往往偏得較多，但小切角且沒有前後旋時可能不太受速度影響，還要看碰球時的旋轉。	Throw is often stronger on a stun shot, when the cue ball has little or no forward or backward rotation at contact. Without sidespin, cut-induced throw on a stun shot is often greatest near a half-ball hit. Cutting thinner won’t always increase it. Slower shots often throw more, though small cuts with stun can be less sensitive to speed. Check the spin at impact.
+adjustBasics	切角与假想球几何见「瞄准原理」「瞄准方法」；本节省去复述。	切角和假想球的幾何關係，請看「瞄準原理」和「瞄準方法」。	For the geometry of cut angles and the ghost ball, see How aiming works and Aiming methods.
+adjustTipTitle	为什么换了高低杆，原来的瞄法会变	為什麼改打高桿或低桿，瞄法也會變？	How tip height can change your aim
+adjustTipInput	有时同一球形，中杆能进，换成高杆或低杆却偏了，看起来像是碰厚或碰薄了。两球的大小没有变；需要检查的是，换打法以后，母球到达时的速度、旋转和实际入射方向发生了什么变化。	同一球形，打中桿能進，改成高桿或低桿卻偏了，看起來像是打厚或打薄了。球的大小沒變。請比較母球到達時的速度、旋轉和實際入射方向。	On the same shot you might pocket the ball with a center hit but miss when striking high or low. It can look like you hit too full or too thin. The balls are the same size. Check the cue ball’s speed, spin and direction as it arrives.
+adjustTipReadout	上图保留相同的几何瞄准方向，比较三种打点。读数表示目标球离开方向相对理想进球方向的偏差，正值标作偏薄侧，负值标作偏厚侧；它不是要直接照搬的让点量，也不是相对中杆的差值。	圖中保持幾何瞄準方向不變，比較三種擊球點。讀數是目標球離開方向相對理想進球方向的偏差。正值偏薄，負值偏厚。別把它直接當成讓點量，也別把它當成與中桿的差值。	The diagram compares three tip heights along the same geometric aim line. Each value measures the object ball’s departure from the ideal pocket line. Positive means thin and negative means full. You can’t use it directly as an aiming adjustment or as the difference from a center hit.
+adjustTipState	关键是碰球时的状态，不只是出杆时打得高还是低。低杆的后旋可能在途中逐渐消失，甚至转成自然滚动。前旋和后旋都可能使投掷比斯登时减小，因此「高杆一律瞄厚、低杆一律瞄薄」不能作为通用口诀。先比较同一球形下自己熟悉的打法，再根据实际偏差调整。	關鍵是碰球時的狀態。低桿打出的後旋可能在途中消失，母球甚至會轉成自然滾動。碰球時有前旋或後旋，偏轉都可能比沒有前後旋時小。別固定把高桿瞄厚、低桿瞄薄。先在同一球形比較熟悉的打法，再按實際偏差調整。	What matters is the spin at impact. Backspin from a low hit can wear off and even turn into forward roll. Both topspin and backspin at impact can reduce throw compared with stun. Avoid a blanket rule of aiming fuller with follow and thinner with draw. Compare familiar strokes on the same layout and adjust to the misses you see.
+adjustChart	厚度与切角对照仍见「瞄准点对照表」；本页只讲杆法对有效厚度的修正。	厚薄與切角的關係請看「瞄準點對照表」。這裡比較的是桿法對實際厚薄的影響。	See Aim point chart for hit fullness and cut angle. Here we’re comparing how the stroke affects the effective hit.
+adjustSpinTitle	加塞：挤偏与弧线	加塞後的起始偏移與彎曲	Squirt and swerve with sidespin
+adjustSquirtBody	挤偏（Squirt）发生在出杆瞬间：杆头打在母球左侧，母球通常先偏向杆线右侧出发；右塞则相反。它主要与偏心打点和球杆特性有关。图中的白虚线是杆指向，亮绿轨迹是母球实际行进路线，可以比较两者从哪里开始分开。	母球剛離開皮頭時，方向就可能偏移（squirt）。打左塞，母球通常先往球桿指向的右側出發，右塞則相反。偏移主要受擊球點離中心多遠和球桿特性影響。白色虛線是球桿指向，亮綠色是母球實際路線。看看兩者從哪裡開始分開。	Squirt is the change in direction as the cue ball leaves the tip. With left sidespin the ball usually starts to the right of the cue line. Right sidespin does the reverse. The amount depends mainly on tip offset and cue characteristics. Compare the dashed white cue line with the bright green cue ball path to see where they separate.
+adjustSwerveBody	弧线（Swerve）发生在行进途中。加塞并带有杆身仰角时，台呢摩擦会使母球路线逐渐向加塞一侧弯回；仰角、速度、行程和上下旋都会影响弯回的过程。理想水平出杆、纯侧旋的母球，不会只因为有左右塞就必然画出明显弧线。	母球在行進途中還可能彎回來（swerve）。加塞又抬高桿尾時，檯布摩擦會讓路線逐漸彎向加塞的一側。仰角、速度、行程和前後旋都會影響彎曲的過程。理想的水平出桿若只有側旋，不一定會看到明顯弧線。	Swerve develops during travel. With sidespin and an elevated cue, cloth friction curves the cue ball back toward the side of the tip offset. Elevation, speed, distance and forward or backward spin all play a part. With a perfectly level cue, pure sidespin alone needn’t produce a visible curve.
+adjustCombined	挤偏先改变出发方向，弧线再改变到达位置和入射方向，碰球时还可能产生投掷。最终需要让向哪边、让多少，要看这些作用合起来的结果。换距离或力度以后，原来合适的让点就未必仍然合适。	先是母球出發方向偏移，再來路線可能彎曲，改變到達位置和入射方向。相撞時，目標球又可能受摩擦而偏轉。要往哪邊讓、讓多少，取決於這些影響合起來的結果。距離或力道一變，原來的讓點可能就不合適了。	Squirt changes the initial direction. Swerve changes where the cue ball arrives and at what angle. At contact, throw can change the object ball’s direction. Adjust for their combined effect. A different distance or speed may call for a different aim.
+adjustSpinLink	母球旋转状态与分离角见「旋转与加塞」；本页只讲加塞对瞄准线的影响。	母球的旋轉狀態和分離角請看「旋轉與加塞」。這裡只討論加塞對瞄準線的影響。	For spin states and the separation angle, see Cue ball spin. Here we’re looking at how sidespin affects the aim line.
+adjustSolverTitle	自动求解在替你算什么	自動求解算了什麼？	How the solver finds an aim line
+adjustShotA	档 A · 中杆中速	A · 中桿中速	A · Center, medium speed
+adjustShotB	档 B · 低杆轻推+左塞	B · 低桿輕打加左塞	B · Low left, soft stroke
+adjustSolverBody	自动求解会在当前模拟条件下尝试不同的瞄准方向，计算母球怎样到达目标球、碰后目标球朝哪里走，再寻找通向袋口的方向。上图固定比较两套打法：A 是中杆中速无塞，B 是低杆轻推加左塞。它们的力度和打点同时不同，所以两条线的差别是综合结果，不能只归因于其中一个因素。	求解器會按目前的模擬條件測試不同的瞄準方向，計算母球怎麼到達目標球、碰撞後目標球往哪裡走，找出通往袋口的方向。上圖比較兩種固定打法，A 是中桿中速不加塞，B 是低桿輕打加左塞。兩者的力道和擊球點都不同，不能把差異歸因於單一條件。	The solver tries different aim lines, simulates how the cue ball reaches the object ball and tracks the object ball’s direction after contact to find a line to the pocket. The comparison uses two fixed strokes. A is a medium-speed center hit without sidespin. B is a soft, low hit with left sidespin. Both speed and tip placement change, so neither alone explains the difference.
+adjustChecklist	判断修正时，先核对这些条件	調整瞄準前先檢查	What to check before adjusting
+adjustAimLink	切球角 · 假想球 · d = 2R·sinθ	切角、假想球與 d = 2R·sinθ	Cut angle, ghost ball and d = 2R·sinθ
+adjustMethodsLink	管道 · 接触点 · 平行线	管道 · 接觸點 · 平行線	Ball-width paths · Contact points · Parallel lines
+adjustSpinDetail	旋转四态 · 分离角 · 打滑极限	四種旋轉狀態、分離角與滑桿極限	Four spin states, separation angle and miscue limit
+adjustPractice	实战启示	上場怎麼用	Taking it to the table
+adjustSolverCTA	自动求解 · 力度与塞如何改瞄准线	用求解器比較力道與加塞對瞄準線的影響	Compare aim lines at different speeds and spins
+adjustDrill	练挤偏认知	觀察母球出發時的偏移	Practice adjusting for squirt
+adjustDrillDetail	直球近台 · 比较带塞后的瞄准变化	用近距離直球比較加塞前後的瞄法	Compare aim with and without sidespin on a short straight shot
+aimContactTag	接触点	接觸點	Contact
+adjustIdeal	理想进球线	理想路線	Ideal
+adjustActual	实际离开	實際方向	Actual
+adjustFriction	摩擦	摩擦	Friction
+adjustBase	基准	基準	Base
+adjustNearCenter	≈中杆	≈中桿	≈ Center
+adjustRealPath	实际轨迹	實際路線	Actual path
+adjustLive	实况参数	即時參數	Shot settings
+adjustHeight	高低杆	擊球點高度	Tip height
+adjustSide	左右塞	左右塞	Sidespin
+adjustNone	中塞 0	不加塞 0	No sidespin 0
+adjustInfeasible	当前参数下几何不可行	目前設定找不到可行的幾何路線	No valid geometric path with these settings.
+adjustThrowAngle	投掷角 ≈ {value}°	偏轉角 ≈ {value}°	Throw ≈ {value}°
+adjustSpeed	力度 {value} · {tier}	力道 {value} · {tier}	Speed {value} · {tier}
+adjustThin	偏薄侧	偏薄	thin
+adjustFull	偏厚侧	偏厚	full
+adjustBias	偏差 {value}°（{side}）	偏差 {value}°（{side}）	Error {value}° ({side})
+adjustSquirt	挤偏 ≈ {value}°	起始偏移 ≈ {value}°	Squirt ≈ {value}°
+adjustNegative	负值 = 向右	負值 = 向右	Negative = right
+adjustPositive	正值 = 向左	正值 = 向左	Positive = left
+adjustNoSquirt	无挤偏	無起始偏移	No squirt
+adjustDrift	弧线横向漂移 ≈ {value} mm（{side}）	彎曲造成的橫向偏移 ≈ {value} mm（{side}）	Swerve ≈ {value} mm ({side})
+adjustStraight	近似直	接近直線	nearly straight
+adjustBendLeft	向左弯	向左彎	curves left
+adjustBendRight	向右弯	向右彎	curves right
+adjustLight	轻力	輕打	Soft shot
+adjustLightEffect	留意投掷与弯回的变化	留意目標球偏轉和母球彎回的變化	Watch for changes in throw and swerve.
+adjustLightNote	仍要比较碰球速度、旋转和行程	也要比較碰球速度、旋轉和行程	Compare speed and spin at contact, and distance traveled.
+adjustCutEffect	半球附近的斯登球值得特别留意	打半顆球附近，碰球時又沒有前後旋，要特別留意	Watch for throw on stun shots near a half-ball hit.
+adjustCutNote	投掷不会随切角无限增大	切角變大，偏轉不會一路增加	Throw doesn’t keep increasing with cut angle.
+adjustHighEffect	检查到达时是怎样的前旋	看碰球時還有多少前旋	Check the forward roll at impact.
+adjustHighNote	不能一律按「瞄厚一点」处理	別每次都瞄厚一點	Aiming fuller won’t always help.
+adjustLowEffect	检查后旋是否还保留到碰球	看碰球時還有沒有後旋	Check for backspin at impact.
+adjustLowNote	打低不等于到达时仍有后旋	打低，到達時不一定還有後旋	Backspin from a low hit can wear off.
+adjustLeftEffect	母球通常先向杆线右侧挤偏	母球通常先偏向球桿指向的右側	The cue ball usually starts to the right of the cue line.
+adjustLeftNote	最终让点还取决于弧线和投掷	讓點還得看母球彎曲和目標球偏轉	Allow for swerve and throw too.
+adjustInitial	挤偏	起始偏移	Squirt
+adjustInitialEffect	先看打点和球杆特性	先看擊球點和球桿特性	Check tip placement and cue characteristics.
+adjustInitialNote	起始偏角与最终横向偏差要分开	分清起始偏角和最後的橫向偏差	Distinguish the initial angle from the final sideways offset.
+adjustCurve	弧线	路線彎曲	Swerve
+adjustCurveEffect	看仰角、速度和行程	看仰角、速度和行程	Check elevation, speed and distance.
+adjustCurveNote	它发生在途中，不是出杆瞬间的偏角	看途中怎麼彎，和剛出發時的偏角分開判斷	Look for curvature during travel, separate from the initial angle.
+adjustEnlarge	Δ ×{value} 夸大	Δ 放大 {value} 倍	Δ ×{value}
+adjustThinner	较中杆薄	比中桿薄	Thinner
+adjustFuller	较中杆厚	比中桿厚	Fuller
+adjustTag	挤偏 {value}°	偏移 {value}°	Squirt {value}°
+adjustPracticeGuide	练习时，先固定一个容易重摆的球形，用熟悉的力度和打点建立参照。再一次改变一项，观察目标球偏向哪里，并检查出杆是否按原计划完成。把调整后的瞄准与这套打法一起记住；换球距或换球台后，再重新核对。也可以到「{page}」中比较不同打法的瞄准线，帮助理解变化从哪里来。	先擺一個容易重現的球形，用熟悉的力道和擊球點建立參照。一次改一項，觀察目標球往哪裡偏，確認出桿有沒有照計畫進行。把調整後的瞄法和這次的打法一起記住。換了距離或球檯就重新確認。也可以到「{page}」比較不同打法的瞄準線。	Set up a shot you can repeat and use a familiar speed and tip position as a reference. Change one thing at a time. Watch which way the object ball misses and check that you delivered the intended stroke. Remember the adjustment together with the stroke. Check again after changing the distance or table. You can also compare aim lines for different strokes in {page}.

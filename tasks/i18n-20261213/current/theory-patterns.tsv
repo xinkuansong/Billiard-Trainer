@@ -1,0 +1,143 @@
+key	zh-Hans	zh-Hant	en
+theoryT05Heading	清台要从最后一颗球往回倒推	想清檯，先從最後一顆球往回想	Plan your runout from the last ball back
+theoryT05Lead	先想最后一颗球从哪里打最合适，再找哪颗球能把母球送到那里。这样回头看当前一杆，就更容易知道该留什么角度、哪些球还不能先打。	先想打最後一顆球時，母球停在哪裡最好打，再找哪顆球能讓母球走到那裡。回頭看眼前這一桿，就比較清楚該留什麼角度、哪些球要先留著。	Where would you like the cue ball for your last shot? Which ball can get you there? Work back to the shot in front of you to see what angle to leave and which balls to save.
+theoryT05Caption	球少时可以连起整段顺序；球多时先选收尾方案，再从当前局面找路接上。	剩球少時，可以把整段球序排好。球還多時，先想好怎麼收尾，再從眼前的局面找路線接上。	With a few balls left, plan the whole sequence. With many still on the table, pick a finish and look for a route to it.
+theoryT05Why	为什么要从尾往前想	為什麼要從收尾往回想？	Why start at the end?
+theoryT05WhyDetail	只看眼前最容易进的球，可能连续打进几颗，却把最后的走位路线打没了。倒推先回答「最后需要站在哪里」，让前面每一杆有一个明确的去处。它帮助筛选路线，不保证只剩唯一答案。	每次都挑最好進的球，可能連進好幾顆，卻把最後需要的走位路線打掉了。先想好收尾時母球要停在哪裡，前面每一桿就有明確的目標。這樣能篩選路線，合適的打法可能還有好幾種。	Taking the easiest shot each time can put several balls away and cost you the route you need at the end. Choosing your final cue ball position gives each earlier shot a target. You may still have several good patterns to choose from.
+theoryT05ChainAX	反向规划链条：从最后一颗球倒推到关键球、关键球二，再到当前一杆；每杆打完对照落点再重规划。	從最後一顆球往回想，依序找關鍵球、關鍵球的前一顆，再看眼前這一桿。每桿後都檢查母球位置，銜接有變就重新安排。	Work back from the last ball to the key ball, the ball before it and the current shot. Check position after each shot and adjust if the next shot changes.
+theoryT05DirectionNote	箭头表示思考顺序：从最后一颗的合适落位区，往前找能衔接它的球。实际击球顺序与箭头相反。	箭頭表示思考順序。從打最後一顆球需要的停球區往回找，看看哪顆球能把母球送到那裡。實際出桿的順序跟箭頭相反。	The arrows show how to plan. Start with the position zone for the final ball and work back to a ball that gets you there. Play the shots in the opposite order.
+theoryT05SaveOptions	先留住那些能连接困难位置的球，别因为它们好进就提前清掉。选择多的时候处理难题，通常比只剩一条路线时再补救更从容。	有些球能讓母球走到難到的位置，即使好進，也先留著。趁選擇還多時解決難題，通常比只剩一條路時才補救容易。	Save easy balls that give you access to hard-to-reach positions. It’s usually easier to solve problems while you still have options.
+theoryT05ThreeShots	练习可以从三杆衔接开始：这一杆把母球送到哪里，下一杆需要什么角度，再下一杆能否接上。三杆是练习方法，不是必须遵守的深度；球形复杂时先抓关键衔接，简单时可以看得更远。	先練連續三桿。這一桿要讓母球停在哪裡？下一桿要留什麼角度？第三桿接得上嗎？三桿是練習的起點，球形複雜時先看關鍵的銜接，簡單時可以多看幾桿。	Try planning three shots. Where should the cue ball finish on this shot? What angle will you need on the next one? Can you get to the third? Three is a starting point. Focus on crucial transitions in a tricky layout and look farther ahead in a simple one.
+theoryT05Steps	把倒推分成五步	用五個步驟往回規劃	Five steps to plan backward
+theoryT05LastStep	找到最后一颗	找出最後一顆球	Identify the last ball
+theoryT05LastDetail	先确定收尾目标。八球通常围绕黑 8 安排收尾；九球还要遵守击球顺序，不能任意挑选关键球。	先決定怎麼收尾。打八號球通常要安排好最後的 8 號球。打九號球安排進攻時，要先碰檯面上號碼最小的球，選關鍵球也要考慮這個限制。	Pick your finish. In eight-ball, you usually plan around the 8 ball. When planning a nine-ball runout, you must contact the lowest-numbered ball first, which limits your choice of key ball.
+theoryT05ZoneStep	标出它的理想母球落位区	選好打最後一顆球的停球區	Choose your position zone
+theoryT05ZoneDetail	选进球可靠、母球不容易落袋的位置。最后一颗不再需要为下一球留角，正撞也可能很好；前面的衔接球才要按后续路线留角度。	選一個容易進球、母球又不容易落袋的位置。最後一顆球打完不用再走位，留直球也可能很好。前面幾顆才需要配合後續路線留角度。	Choose a spot that gives you a reliable shot with little risk of a scratch. A straight-in shot can be ideal on the last ball. On earlier shots, leave the angle the next route needs.
+theoryT05KeyStep	找能自然走到那个区的球	找能讓母球順勢走到那裡的球	Find a natural route into that zone
+theoryT05KeyDetail	这颗可以作为收尾的关键球。优先考虑走位短、落位区宽，而且容易接近的选择。	這顆球可以當收尾的關鍵球。優先挑容易走到位、打完後母球走得短，而且停球區夠寬的球。	The ball that gives you that route can serve as your key ball. Favor one you can get to easily, with a short route into a generous position zone.
+theoryT05BeforeStep	再倒推一层，找关键球二	再往回找關鍵球的前一顆	Work back one more ball
+theoryT05BeforeDetail	也就是能为关键球留出合适角度的前一颗。关键球再好，也要有办法走到它需要的位置。	打完這顆球，要替關鍵球留好角度。關鍵球選得再好，也得有辦法讓母球走到適合的位置。	Find the ball that leaves a good angle on the key ball. Even a perfect key ball only helps if you can get position on it.
+theoryT05NowStep	让当前一杆对齐关键球二	從眼前這一桿接到關鍵球的前一顆	Connect your current shot to that ball
+theoryT05NowDetail	检查当前路线能否接上这段顺序。接不上时，比较其他合法击球、落位区或收尾方案，不必勉强原计划。	看看眼前的路線接不接得上。接不上就比較其他合乎規則的打法、停球區或收尾方式，別勉強照原計畫打。	Check that your current route connects to the sequence. If it doesn’t, consider another legal shot, a different position zone or a new finish.
+theoryT05Review	打完立刻复盘	每桿打完就檢查	Check after every shot
+theoryT05ReviewDetail	每杆后都看实际角度和通道。只偏一点也可能失去走位角度，偏得较远也可能仍有好路线；是否重排，看衔接有没有改变，不看固定距离。	每一桿後都要重新看角度和通道。有時只差一點，走位的角度就沒了。有時差得遠，仍有好路線。看後面幾桿還接不接得上，再決定要不要重排。	Check the actual angle and open paths after every shot. A small miss in position can cost you the angle, while a larger one may still leave a good route. Change your plan when the next shots change. There’s no fixed distance to use as a cutoff.
+theoryT05Commit	有了路线，再比较进攻与防守的收益和代价。准备击球前，把进球线、母球路线、力度和旋转一起确认好，避免趴下后临时换主意。	路線想好後，再比較進攻和防守各有什麼好處與風險。趴下前就確認進球線、母球路線、力道和旋轉，避免瞄準到一半才改主意。	Once you see a route, weigh the benefits and risks of attacking or playing safe. Settle on the object ball line, cue ball route, speed and spin before you get down on the shot.
+theoryT05Scope	什么时候这样用	什麼時候適合這樣規劃？	When to plan backward
+theoryT05Few	球少、通道清楚时，适合把剩余顺序完整连起来。别只记球号，还要记住每颗球需要的母球位置和出球方向。	剩球少、通道清楚時，可以把剩下的球序全排好。除了球號，也要記得打每一顆球時母球該停在哪裡、打完要往哪裡走。	With few balls left and clear paths, plan the entire finish. For each ball, remember the position you need and where the cue ball should go afterward.
+theoryT05Start	还不习惯看多杆时，先练最后几颗的衔接。其他球也要有用途：接近关键球、处理障碍，或为下一杆保留选择。	還不習慣連看好幾桿時，先練最後幾顆球怎麼銜接。其他球也要派上用場，像是接近關鍵球、處理障礙或替下一桿保留選擇。	If looking several shots ahead is new to you, practice linking the last few balls. Give the others a job, such as getting to the key ball, clearing an obstacle or keeping options open.
+theoryT05Middle	中盘可以两头一起看：从收尾往回倒推，从当前往前寻找稳妥路线，在容易衔接的位置接起来。	打到中盤時，可以從兩頭規劃。從收尾往回想，同時從眼前這一桿找穩妥的路線，在容易銜接的地方接起來。	In the middle of a rack, plan from both ends. Work backward from the finish and forward along a dependable route until the two parts connect.
+theoryT05Priority	什么时候先看眼前的问题	什麼時候要先解決眼前的問題？	When to tackle the immediate problem
+theoryT05Opening	开局后球多、相互遮挡时，不必假装已经算清每一杆。先找问题球和可用通道，保留一个暂定收尾方案，随着局面变化再细化。	剛開完球，檯面上還有很多球互相擋住，先找出問題球和能用的通道。暫時想好一種收尾方式，等球形明朗再排細節。	With many balls blocking one another after the break, identify problem balls and usable paths first. Pick a tentative finish and fill in the details as the layout opens up.
+theoryT05Safety	球团没法安全处理，或关键衔接暂时不可达时，倒推仍能帮你看清缺什么。此时可以先改善局面或防守，不必把清台当成唯一目标。	球堆還不能安全撞開，或暫時接不上關鍵的幾桿時，往回想仍能看出缺哪一段。可以先改善球形或做防守，等清檯機會出現。	If a breakout is risky or a crucial transition is out of reach, planning backward can reveal what’s missing. Consider improving the layout or playing safe until a runout is on.
+theoryT05LastTwo	只剩两颗时，仍要比较不同袋口、落位区和母球路线。球少不代表打法只有一种。	就算只剩兩顆球，也要比較不同的袋口、停球區和母球路線。可能還有幾種打法。	Even with two balls left, compare pockets, position zones and cue ball routes. You may still have a choice of patterns.
+theoryT05EasyWrong	每杆只挑眼前最好进的球	每一桿都先打最好進的球	Always taking the easiest shot
+theoryT05EasyRight	先看它在后续路线里有没有用途。正向寻找机会与反向检查收尾，可以一起使用。	先看看後面會不會用到這顆球。從眼前找機會，也從收尾往回檢查。	Check whether you’ll need that ball later. Look ahead for opportunities and work back to check the finish.
+theoryT05OrderWrong	记住了顺序，却没想过落位	只記球序，沒想過母球要停在哪裡	Remembering the order but forgetting position
+theoryT05OrderRight	球号顺序还不够。用三杆衔接练习，把每一杆需要的角度和落位区连起来。	試著連打三桿，把每一桿需要的角度和停球區接起來。	Go beyond the ball numbers. Practice linking three shots, including the angle and position zone for each.
+theoryT05ForceWrong	失位了还硬撑原计划	走位失誤後還硬照原計畫打	Forcing the original pattern after losing position
+theoryT05ForceRight	下一杆的角度或通道一变，就重新比较方案，不必等偏出某个距离。	只要下一桿的角度或通道改變，就重新比較打法，不用等母球偏離某個距離。	Compare your options as soon as the angle or path changes, however close you came to the intended position.
+theoryT05FinalBall	最后一颗	最後一顆球	Final ball
+theoryT05PickZone	选择落位区	選停球區	Choose a zone
+theoryT05KeyBall	关键球	關鍵球	Key ball
+theoryT05SendCue	送母球过去	讓母球到位	Get position
+theoryT05Previous	关键球二	關鍵球的前一顆	Ball before it
+theoryT05StepBack	再倒推一层	再往回想一桿	Work back
+theoryT05Current	当前一杆	眼前這一桿	Current shot
+theoryT05Connect	对齐计划	接上計畫	Connect the shots
+theoryT05Direction	倒推方向	往回規劃	Plan backward
+theoryT05Recheck	每杆核对落位 · 衔接改变时重新规划	每桿檢查母球位置，銜接有變就重新安排	Check position after each shot. Adjust if the next shot changes.
+theoryT06Heading	给最后一颗，留一颗好衔接的球	留一顆能順利接到最後一顆的球	Save a ball that sets up your final shot
+theoryT06Lead	这里说的关键球，是用来为最后一颗安排母球位置的球；再往前，负责衔接关键球的那颗，称为关键球二。选好这两段，收尾就不必临时寻找困难路线。	這裡說的關鍵球，打完後要讓母球走到適合打最後一顆球的位置。再往前一顆，則要替關鍵球留下角度。先想好這兩段走位，收尾時就不必臨時找一條難走的路線。	Here, the key ball gives you position on the last ball. The ball before it sets up the key ball. Planning both shots saves you from having to find a difficult route at the end.
+theoryT06Caption	关键球是一颗球在计划中的用途。局面变了，它也可以重新选择。	哪一顆是關鍵球，取決於它在計畫裡的用途。球形變了，也可以重新選。	The job a ball does in your pattern makes it the key ball. You can choose another if the layout changes.
+theoryT06Why	好进，还要好走	進球容易，走位也要順	Look for easy position as well as an easy shot
+theoryT06WhyDetail	一颗球看起来容易进，不代表适合留到最后衔接。好的关键球，既容易接近，又能用熟悉的路线把母球送到收尾位置。反过来，一颗提前打掉的简单球，也可能正是后面最需要的桥梁。	球好進，留到最後幾桿卻未必好走位。理想的關鍵球，既容易走到位，又能用熟悉的路線把母球送到收尾的位置。有時太早打掉的簡單球，正是後面最需要的那一顆。	An easy shot can leave you a difficult route to the last ball. A good key ball is easy to get to and gives you a familiar route to the finish. The simple ball you take early might be the one you need most later.
+theoryT06LayerAX	关键球双层结构：先选最后一颗的落位区，关键球把母球送过去，关键球二为关键球留出合适角度。	先選好打最後一顆球的停球區。打進關鍵球後，母球要走到那裡。再往前一顆，則要替關鍵球留下合適的角度。	Choose the position zone for the last ball. The key ball gets you there. The ball before it leaves the angle you need on the key ball.
+theoryT06DirectionNote	从上往下看需要什么位置，从下往上检查能否衔接。两层都要看进球线和母球路线。	從上往下看每一桿需要的母球位置，再從下往上檢查能不能接起來。兩段都要看進球線和母球路線。	Read down to see what position each shot needs. Read up to check that the shots connect. Check the object ball line and cue ball route for both.
+theoryT06Review	收尾打丢时，不妨往前多看一杆：是最后的瞄准出了问题，还是之前已经留下了难球？分别检查关键球与关键球二，再把它们连起来验证，比只责怪最后一杆更有帮助。	收尾沒打進，往前多看一桿。最後一桿沒瞄準，還是前面已經留下難球？把關鍵球和前一顆分開檢查，再接著試打，會比只檢討最後一桿更容易找出原因。	When you miss at the end, look back a shot. Was your aim off, or had you already left a tough shot? Check the key ball and the ball before it separately, then try playing them together.
+theoryT06Questions	选关键球的四问	選關鍵球前，先問四個問題	Four questions for choosing a key ball
+theoryT06Compare	用下面四问比较候选球。没有各方面都理想的选择时，优先保留自己能稳定完成、失位后仍有余地的方案。	用這四個問題比較幾顆候選球。找不到各方面都理想的球時，優先選自己有把握、走位差一點也還有辦法接下去的打法。	Use these questions to compare candidates. If none is ideal, favor a shot you can repeat with room to recover if you lose position.
+theoryT06Reach	可达吗？	打這顆球之前，母球能到位嗎？	Can you get to it?
+theoryT06ReachDetail	前面的球能否把母球送到它需要的位置？不要只看打完它很好走，却忽略根本走不到它的进位区。	前面的球能不能把母球送到需要的位置？除了看打完這顆球後好不好走，也要確認前一桿能走進它的停球區。	Can an earlier shot get the cue ball into the right zone? An easy route from the key ball only helps if you can get position on it first.
+theoryT06Angle	角度自然吗？	這個角度走位順嗎？	Is the angle natural?
+theoryT06AngleDetail	打完它，能否用熟悉的杆法走到收尾区域？最后一颗以进球可靠、避免母球落袋为先，不必刻意留一个固定切角。	打完這顆球，能不能用熟悉的桿法走到收尾的停球區？最後一顆球以進球穩、母球不落袋為先，不必刻意留固定的切角。	Can a familiar stroke take you to the finishing zone? For the last ball, favor a reliable shot with little risk of a scratch. There’s no set cut angle to leave.
+theoryT06Margin	有保险吗？	位置差一點還有辦法嗎？	How much margin do you have?
+theoryT06MarginDetail	母球稍微走过或走不到，是否仍有合适袋口和可控路线？落位区越宽，通常越容易重复。	母球多走或少走一點，還有合適的袋口和能控制的路線嗎？停球區越寬，通常越容易重複做到。	If the cue ball runs a little long or short, will you still have a good pocket and a controllable route? A wider position zone usually makes the shot easier to repeat.
+theoryT06Risk	不破局吗？	會打亂原來的球形嗎？	Will you disturb the layout?
+theoryT06RiskDetail	母球会不会撞动已经安排好的球、被挡住或落袋？需要碰球时，能否预计后果并留下备用球？	母球會不會撞動排好的球、被擋住或落袋？如果需要撞球，能預料撞完的結果，並留一顆備用球嗎？	Could the cue ball move a ball you need, get blocked or scratch? If you have to bump a ball, can you anticipate the result and keep a backup shot?
+theoryT06Before	关键球二怎么选	怎麼選關鍵球的前一顆？	How to choose the ball before it
+theoryT06Repeat	把上面四问里的「最后一颗」换成「关键球」，重做一遍。	把上面四個問題裡的「最後一顆球」換成「關鍵球」，再問一次。	Ask the same four questions again, using the key ball in place of the last ball.
+theoryT06Stop	停球或短距离走位，常能让收尾更简单，但不必强求连续停球。有角度时，母球仍会沿相应路线离开；应选择容易控制的衔接，而不是为了套杆法勉强找位。	定桿或短距離走位常能讓收尾更簡單，沒必要每一桿都打定桿。打有角度的球，母球碰球後還會繼續走。選容易控制的銜接，別為了用某種桿法勉強找位置。	A stop shot or a short position route can simplify the finish. You don’t need a string of stop shots. On a cut, the cue ball keeps moving after contact. Choose a transition you can control without forcing position to suit a particular stroke.
+theoryT06Hanger	袋口球能不能当关键球	袋口球適合當關鍵球嗎？	Can a hanging ball be your key ball?
+theoryT06HangerDetail	袋口球容易进，常适合作为过渡球或保险球，也可能成为关键球。关键在于从哪里接近、需要把母球送到哪里，不能只凭球离袋口近就肯定或否定它。	袋口球容易進，常能用來銜接或當保險球，也可能是關鍵球。要看母球從哪裡接近、接著要去哪裡。只看球離袋口多近，還不能決定要不要留。	A ball hanging over a pocket is easy to make. It can link two shots, serve as insurance or be your key ball. To decide whether to save it, check where the cue ball will approach from and where it needs to go next.
+theoryT06Keep	适合留下	適合留著	Save it
+theoryT06Caution	需要谨慎	多留意	Watch for
+theoryT06Approach	接近位置	進位	Approach
+theoryT06ApproachGood	容易走到合适一侧	容易走到合適的一側	Easy to reach the correct side
+theoryT06ApproachRisk	进位区被挡或很窄	停球區太窄或被擋住	A narrow or blocked zone
+theoryT06Route	碰后路线	碰球後	Route
+theoryT06RouteGood	方向熟悉，力度好控	方向熟悉，力道好控制	Familiar path and easy speed control
+theoryT06RouteRisk	易落袋或需复杂碰库	母球容易落袋，或碰庫路線複雜	A scratch or a tricky rail route
+theoryT06Next	后续衔接	下一桿	Next shot
+theoryT06NextGood	能连到下一颗	能接到下一顆球	Good position on the next ball
+theoryT06NextRisk	只有进球，没有走位	球能進，走位卻接不上	Easy shot but no position
+theoryT06Half	自然滚动、约半球厚度时，可以借助 30° 法则估计碰后方向。沿库或沿对角线接近是可练习的情形，不是仅有的两种合法选择，也不保证固定落位精度。	母球自然滾動、擊球厚度約半顆球時，可以用 30° 法則估計碰球後的方向。可以練習沿庫邊或沿對角線接近，合乎規則的打法還有其他選擇。這兩種打法都不保證母球能停得多準。	With a naturally rolling cue ball and about a half-ball hit, use the 30° rule to estimate the cue ball’s direction after contact. Practice approaching along a rail or a diagonal. Other approaches are legal too, and neither drill guarantees a particular level of accuracy.
+theoryT06When	是否早打，要看它的用途。它可能连接收尾，也可能为碰开球团提供保险；清台机会不足时，还可能保留挡袋或防守价值。先想清用途，再决定顺序。	要不要早點打，得先想清楚它的用途。它可能接到最後一顆球，也可能在撞開球堆後當保險球。清檯機會不大時，留著擋袋口或做防守也有價值。	Consider the ball’s job before taking it early. It might set up the finish or give you insurance after a breakout. If a runout looks unlikely, it might help block a pocket or set up a safety.
+theoryT06ScopeOrder	球少时，这种衔接关系最容易看清；球多时也可以先选一个候选收尾。八球可以在本方球中比较选择，九球则要在规定击球顺序下安排相应位置。	剩球少時最容易看出這些銜接。球多時也可以先想一種收尾方式。打八號球可以比較自己這一組的球，打九號球則要配合先碰哪顆球的規定來安排走位。	These links are clearest with a few balls left, but you can pick a possible finish earlier. In eight-ball, compare balls in your group. In nine-ball, plan position around the ball you must contact first.
+theoryT06Reassess	关键球选择会变——前面几杆若失位，原计划可能要换。每杆复盘后重新评估它是否仍合适。	前幾桿只要走位出了差錯，關鍵球就可能要換。每桿打完都再看看，原來選的那顆還合不合適。	Losing position early can change which key ball works best. Reassess your choice after each shot.
+theoryT06NoKey	没有能顺利衔接的球时，先考虑怎样改善局面，并与防守比较。只剩决胜球和一颗本方球时，关键球的球号已确定，但袋口、进位区和母球路线仍可以选择。	找不到好銜接時，先看怎麼改善球形，再和防守比較。只剩決勝球和自己這組的最後一顆球時，關鍵球已經確定了。袋口、停球區和母球路線仍然可以選。	If no ball gives you a good transition, weigh improving the layout against playing safe. With just the winning ball and one ball from your group left, the key ball is already decided. You can still choose your pocket, position zone and cue ball route.
+theoryT06Special	三处值得多看一眼	這三種球多看一眼	Three shots worth a closer look
+theoryT06SpecialDetail	袋口球要查碰后路线；需要破球团的球要查碰撞后的不确定性；中央孤立球要查接近角和后续方向。它们都不是一律不能用，而是不能省略这一步检查。	打袋口球要看母球碰球後的路線。要撞開球堆時，要考慮球散開後有哪些變化。單獨留在球檯中央的球，要看接近的角度和出球方向。這些球都可以考慮，選之前先檢查。	Check the cue ball route off a hanging ball, the range of outcomes after a breakout, and the approach angle and exit path for an isolated ball near center table. Any of them can work if you make those checks.
+theoryT06EasyWrong	球容易进，就认定是好关键球	好進的球就適合當關鍵球	Assuming an easy shot makes a good key ball
+theoryT06EasyRight	还要看是否容易接近、能否走到下一颗。袋口球也一样。	即使是袋口球，也要看母球能不能走到位，打完能不能接到下一顆。	Check that you can get to the ball and on to the next one, even with a ball hanging over a pocket.
+theoryT06PairWrong	关键球与关键球二一次拍板	一次就決定關鍵球和前一顆，沒分開檢查	Choosing both balls without testing each shot
+theoryT06PairRight	分别检查两段的进球与走位，再连起来验证，避免只看好了其中一段。	兩桿都要分別檢查進球和走位，再連起來確認，才不會漏看其中一段。	Check the shot and the position route for each ball separately. Try them together so you know both transitions work.
+theoryT06StickWrong	中段失位后不重选关键球	中途走位失誤，還是照原來的關鍵球打	Sticking with the same key ball after losing position
+theoryT06StickRight	失位后原计划可能已经废了。每杆复盘，不合适就换。	走位失誤後，原來的安排可能已經用不上。每桿打完都檢查，不合適就換。	The original pattern may no longer work. Check after every shot and switch if necessary.
+theoryT06LastDetail	选择可靠的收尾位置	選一個有把握的收尾位置	Choose a reliable position for the finish
+theoryT06KeyDetail	把母球送到收尾位置	把母球送到收尾的位置	Get the cue ball into that zone
+theoryT06PreviousDetail	为关键球留出合适角度	替關鍵球留好角度	Leave a good angle on the key ball
+theoryT06Layers	逐层衔接	逐層銜接	Link the shots
+theoryT07Heading	尽早看见球团，选好时机再处理	早點看出哪些球擠在一起，選好時機再處理	Spot clusters early and choose when to open them
+theoryT07Lead	先判断哪些球真的妨碍清台，再找能顺路碰开的机会。准备进攻时，尽量趁备用球还多处理难题；没有可靠后续时，也可以保留球团用于防守。	先看哪些球真的擋住清檯路線，再找機會順勢撞開。要進攻時，盡量趁備用球還多就處理難題。撞開後沒有把握接著打，也可以把球堆留著做防守。	Decide which balls actually block your runout. Look for a natural chance to open them. If you plan to attack, tackle trouble while you still have backup shots. If the next shot is uncertain, consider keeping the cluster for a safety.
+theoryT07Caption	球团不只指靠在一起的球，也包括相互挡住进球或走位的组合。靠得近，不一定需要碰开。	這裡說的球堆，也包括互相擋住進球線或走位路線的幾顆球。球靠得近，未必需要撞開。	Here, a cluster can include balls that block one another’s shots or position routes. Balls that are close together may already be playable.
+theoryT07Why	为什么通常要提前考虑	為什麼要早點規劃？	Why plan early?
+theoryT07WhyDetail	碰开球团后，球的位置会变化，原来的路线也可能跟着改变。桌上还有可用球时处理，比较容易找到下一杆；把所有散球打完才碰，选择就少了。因此要尽早安排，未必是上来第一杆就碰。	撞開球堆後，球的位置變了，原來的路線可能也得改。檯面上還有其他球可打時，比較容易接到下一桿。等散球都打完才撞，選擇就少了。早點規劃，第一桿也不一定要撞。	A breakout moves balls and can change your pattern. You’re more likely to find a next shot while other balls are still in play. If you clear all the loose balls first, you’ll have fewer options. Make a plan early, even if you wait to play the breakout.
+theoryT07PhaseAX	球团处理三段：识别问题球，寻找碰球机会和保险球，再安排合适的处理顺序。	處理球堆分三步。找出問題球，選一桿能順勢撞開的球並留下保險球，再安排處理的順序。	Three steps for clusters. Identify the problem, find a breakout shot and an insurance ball, then decide when to play it.
+theoryT07Insurance	保险球是碰开后仍有希望接着打的备用球。要看母球可能停在哪里，以及通道会不会被挡，不能只挑一颗离袋近的球就算有保险。	保險球是撞開球堆後，還有機會接著打的備用球。先估計母球可能停在哪裡、路線會不會被擋住。只因為某顆球靠近袋口，還不能算有保險。	An insurance ball gives you a backup shot after the breakout. Estimate where the cue ball could stop and what might block the path. A ball near a pocket only helps if you can get to it.
+theoryT07Outcomes	处理前想两种结果：顺利散开后打谁；只松开一点，或母球被挡住时怎么办。能预留后续选择，才是真正降低了这次碰球的风险。	先想兩種結果。球順利散開，下一桿打哪顆？如果只鬆開一點，或母球被擋住，又要怎麼打？事先留好後續選擇，才能降低撞開球堆的風險。	Picture two outcomes. What will you play if the balls spread well? What if they barely separate or the cue ball gets blocked? Keeping options open reduces the risk of the breakout.
+theoryT07Steps	处理球团的三段式	處理球堆的三個步驟	Three steps for managing clusters
+theoryT07Identify	识别	找出問題球	Identify the problem
+theoryT07IdentifyDetail	先找不能直接进袋、挡住必要通道或影响关键衔接的球。根据清台计划判断先处理哪组，不按外观紧不紧来决定。	先找沒辦法直接進袋、擋住必要通道或妨礙關鍵銜接的球。看哪一組對清檯計畫影響最大，再決定先後。擠得最緊的未必最急。	Find balls with no direct path to a pocket, balls that block a route you need and balls that disrupt a crucial transition. Give priority to whatever affects your runout most. The tightest cluster may be able to wait.
+theoryT07Pair	绑定	選好撞開的那一桿和保險球	Pair the breakout with a backup
+theoryT07PairDetail	寻找进球后母球能顺路碰到球团的球，同时保留保险球。看清接触球团的哪一侧，以及母球会继续走还是容易被夹住。	找一顆能打進、又能讓母球順勢撞到球堆的球，另留一顆保險球。看清楚母球會碰到球堆哪一側，碰完能繼續走，還是容易被夾住。	Look for a shot that sends the cue ball naturally into the cluster as you pocket a ball. Save an insurance ball. Check which side of the cluster you’ll hit and whether the cue ball can keep moving or might get trapped.
+theoryT07Timing	顺序	安排時機	Choose the timing
+theoryT07TimingDetail	尽量在收尾前处理，以便重新安排路线。力度以足够打开所需通道为准；太轻打不开，太重可能撞乱好球，要结合接触位置和后续落点选择。	盡量在收尾前處理，才有餘地重排路線。先看要碰哪裡、母球接著要停在哪裡，再選剛好能打開通道的力道。太輕可能打不開，太重可能把好球撞亂。	Try to deal with the cluster before the last few shots so you can adjust your pattern. Choose the contact point and the cue ball’s next position, then use enough speed to open the route. Too little may leave it blocked. Too much may disturb balls you need.
+theoryT07Priority	优先级一句话	先處理什麼？	What comes first?
+theoryT07PriorityDetail	先解决真正挡住计划的问题；能直接打、能绕开或对防守有用的球团，不必为了散开而散开。	先解決真的會擋住計畫的問題。能直接打、能繞過，或留著有利於防守的球堆，都可以先不動。	Solve the problems that block your plan. You can leave a cluster alone if the balls already go, you can play around it or it helps your safety play.
+theoryT07Checks	四件容易忽略的事	四件容易忽略的事	Four things to check
+theoryT07Leave	留下后续选择	留下後續選擇	Keep a shot in reserve
+theoryT07LeaveDetail	用掉最后一颗散球前，确认碰开后仍有可打的球，或有能接受的防守结果。	用掉最後一顆散球前，先確認撞開後還有球能打，或至少有可以接受的防守結果。	Before using the last loose ball, make sure you have a shot after the breakout or can leave a reasonable safety.
+theoryT07Late	别无意拖到收尾	別拖到收尾才發現還沒處理	Decide early if you’ll wait
+theoryT07LateDetail	剩球越少，补救选择通常越少。确实要晚处理，应当有明确的接近路线和后续安排。	剩球越少，補救的選擇通常也越少。確定要晚點處理，就先想好怎麼接近、撞開後怎麼打。	With fewer balls left, there are usually fewer ways to recover. If you wait, have a clear approach and a plan for the next shot.
+theoryT07Both	把进球和碰球一起评估	進球和撞開球堆要一起評估	Weigh both parts of the shot
+theoryT07BothDetail	进球本身已经困难时，再承担破球团任务，整杆风险会增加；与防守或先改善位置比较。	進球本來就難，還要順勢撞開球堆，整桿的風險會更高。比較看看，做防守或先改善位置會不會比較好。	Adding a breakout to an already difficult shot raises the risk. Compare it with playing safe or improving position first.
+theoryT07Spread	看球会散向哪里	看球會往哪裡散	Predict where the balls will go
+theoryT07SpreadDetail	避免把球推向堵住的袋口、压住关键球，或让母球进入容易被挡的位置。	避免把球推向堵住的袋口、擋住關鍵球，或讓母球停在容易被擋住的位置。	Avoid sending balls toward a blocked pocket, tying up your key ball or leaving the cue ball where it can get blocked.
+theoryT07Scope	什么时候可以松、什么时候别破	什麼時候要撞開，什麼時候先留著？	When to open a cluster and when to wait
+theoryT07Change	当前接近角不好，或碰开会撞乱已经安排好的球时，可以先换位置。提前清掉挡路的散球也有意义，但不要顺手把保险球一起打没了。	接近的角度不好，或一撞就會把排好的球撞亂，可以先換個位置。也可以先打掉擋路的散球，記得把保險球留著。	If the approach angle is poor or the breakout would disturb your pattern, change position first. Clearing a loose ball that blocks the way can help. Save your insurance ball.
+theoryT07NoBackup	没有保险球时，先比较能否创造更好的机会、边处理边防守，或暂时不动球团。直接碰开只是选项之一，不是唯一选择。	沒有保險球時，先比較幾種選擇。能不能創造更好的機會？能不能一邊撞開、一邊做防守？也可以暫時不動球堆。	Without an insurance ball, consider setting up a better chance, playing a safety as you open the cluster or leaving it alone for now.
+theoryT07Defend	本方暂时没有清台路径时，球团可能限制对手，也可能用来遮挡母球。主动打开之前，要同时看它会给对手带来什么机会。	暫時沒有清檯路線時，球堆可能限制對手的選擇，也能拿來藏母球。先看看撞開後，對手會多出哪些機會。	If you can’t run out yet, the cluster may limit your opponent’s options or give you a place to hide the cue ball. Check what chances you would give away by opening it.
+theoryT07Intent	「尽早处理」是一种安排顺序的提醒，不是必须马上破球的命令。先把需要解决的问题看清，再选能完成任务、后果可控的时机。	早點把球堆排進計畫，不必急著馬上撞開。先看清楚哪裡需要處理，再選既能解決問題、結果也能控制的時機。	Put the cluster in your plan early. Identify the problem, then choose a moment when you can solve it and control the outcome.
+theoryT07IgnoreWrong	上台扫桌时忽略球团	一上檯就開始打，沒先看球堆	Starting the run without checking clusters
+theoryT07IgnoreRight	先找出妨碍进球与衔接的球，再规划顺序，避免打到一半才发现路线不通。	先找妨礙進球或走位的球，再排球序，免得打到一半才發現路線不通。	Find the balls that block shots or position routes before choosing the order. That way you’re less likely to get stuck halfway through.
+theoryT07LastWrong	用最后一颗散球去砸球团	用最後一顆散球去撞球堆	Using the last loose ball for the breakout
+theoryT07LastRight	先看碰开后还能打谁。尽量保留保险球；没有可靠后续时，比较能否换时机处理，或边处理边防守。	先看撞開後還有哪顆能打。盡量留一顆保險球。後續沒把握時，可以換個時機，或在撞開的同時做防守。	Check what you can play afterward. Try to save an insurance ball. If you can’t count on a next shot, consider waiting or playing a safety with the breakout.
+theoryT07HardWrong	用最重的力度砸开	用最大的力道撞開	Hitting the cluster as hard as possible
+theoryT07HardRight	先选接触位置，再选足够打开通道的力度。不能盲目加大，也不能把所有碰球一律降成中等力度。	先決定要碰哪裡，再選夠打開通道的力道。避免一味加重，也不用每次碰球都改用中等力道。	Choose where to hit the cluster, then use enough speed to open the path. Adding power by default can cause trouble, and medium speed won’t suit every breakout either.
+theoryT07PhaseOne	① 识别	① 找問題	① Identify
+theoryT07PhaseOneDetail	标球团，排优先级	找出球堆，排好先後	Rank the clusters
+theoryT07PhaseTwo	② 绑定	② 配對	② Pair
+theoryT07PhaseTwoDetail	路过球 + 保险球	撞開的那一桿和保險球	Breakout and insurance ball
+theoryT07PhaseThree	③ 顺序	③ 排順序	③ Time it
+theoryT07PhaseThreeDetail	安排时机，保留后续	選時機，留下一桿	Plan when and what’s next
+theoryT07Warning	没有保险球 → 先比较风险与替代方案	沒有保險球 → 先比較風險和其他選擇	No insurance ball? Weigh the risks and alternatives first.

@@ -1,0 +1,106 @@
+key	zh-Hans	zh-Hant	en
+practiceHomeSearch	搜索练习	搜尋練習	Search practice
+practiceHomeTopic	主题	主題	Topic
+practiceHomeSelectTopic	筛选主题	篩選主題	Filter by topic
+practiceHomeSelectedTopic	筛选主题，已选 {topic}	篩選主題，已選取 {topic}	Filter by topic, {topic} selected
+practiceHomeCushion	吃库	碰庫	Rail shots
+practiceHomeSafety	防守	防守	Safety play
+practiceHomeControl	控球	控球	Ball control
+practiceHomeAdvanced	进阶	進階	Advanced
+practiceHomeStrategy	策略	策略	Strategy
+practiceHomeBasicsHint	理解瞄准、旋转与进球空间	認識瞄準、旋轉與進球的容許範圍	Learn about aim, spin and the margin for error.
+practiceHomeAccuracyHint	从判断角度到瞄准进球	從判斷角度到瞄準進球	Judge the angle, aim and pocket the ball.
+practiceHomeControlHint	掌握母球碰撞、旋转与速度	掌握母球的碰撞、旋轉與速度	Control contact, spin and cue ball speed.
+practiceHomePositionHint	规划落点，练习连续衔接	規劃母球落點，練習連續走位	Plan where to leave the cue ball for the next shot.
+practiceHomeAdvancedHint	练习翻袋、解球、K球与防守	練習灌球、解球、撞指定球與防守	Practice banks, kicks, cue ball targets and safeties.
+practiceHomeStrategyHint	安排球序，权衡攻防与风险	安排球序，衡量攻守與風險	Plan the order and weigh attack against safety.
+practiceHomeRead	阅读	閱讀	Read
+practiceHomeQuiz	答题	答題	Quiz
+practiceHomeExplore	交互	互動	Explore
+practiceHomeTool	工具	工具	Tool
+practiceHomeLookup	速查	速查	Quick guide
+practiceHomeIntro	学习难度三星，入门	學習難度三顆星，入門	Three stars, introductory
+practiceHomeApplied	学习难度四星，应用	學習難度四顆星，應用	Four stars, applied
+practiceHomeIntegrated	学习难度五星，综合	學習難度五顆星，綜合	Five stars, combined skills
+practiceHomeToolAX	工具，不评级	工具，不評級	Tool, not rated
+practiceHomeLookupAX	速查，不评级	速查，不評級	Quick guide, not rated
+practiceHomeUnlocked	{kind}，Pro 内容已解锁	{kind}，已解鎖 Pro 內容	{kind}, Pro content unlocked
+practiceHomeLocked	{kind}，Pro 内容未解锁	{kind}，尚未解鎖 Pro 內容	{kind}, Pro content locked
+practiceHomeCardLabel	{title}，{difficulty}，{subtitle}	{title}，{difficulty}，{subtitle}	{title}, {difficulty}. {subtitle}
+practiceHomeNoMatch	没有找到相关练习	找不到相關練習	No matching practice
+practiceHomeTopicHint	试试其他主题或浏览分类	試試其他主題或瀏覽分類	Try another topic or browse the categories.
+practiceHomeSearchHint	试试其他关键词或浏览分类	試試其他關鍵字或瀏覽分類	Try a different search or browse the categories.
+practiceHomeBrowse	浏览全部练习	瀏覽全部練習	Browse all
+practiceHomeAiming	瞄准原理	瞄準原理	How aiming works
+practiceHomeAimingPrincipleCard	理解切角、厚薄与瞄准点的关系	看切角、球的厚薄與瞄準點有什麼關係	See how cut angle and hit thickness affect where you aim.
+practiceHomeMethods	瞄准方法	瞄準方法	Aiming methods
+practiceHomeAimingMethodsCard	对比同一球形的三种瞄准方法	用同一個球形比較三種瞄準方法	Compare three ways to aim the same shot.
+practiceHomeSpin	旋转与加塞	旋轉與加塞	Cue ball spin
+practiceHomeSpinAndEnglishCard	认识打点、旋转与母球走向	看擊球點如何影響旋轉和母球路線	See how tip position creates topspin, backspin or sidespin and changes the cue ball’s path.
+practiceHomeCorrection	瞄准修正	瞄準修正	Aiming adjustments
+practiceHomeAimingCorrectionCard	观察力度与旋转造成的瞄准偏差	觀察力道與旋轉造成的瞄準偏差	See how speed and spin can throw off your aim.
+practiceHomeAimChart	瞄准点对照表	瞄準點對照表	Aim point chart
+practiceHomeContactPointTableCard	按切角查瞄准点与接触点	依切角查找瞄準點與接觸點	Look up aim and contact points by cut angle.
+practiceHomeFeel	浅谈凭感觉瞄准	靠球感瞄準	Aiming by feel
+practiceHomeBallFeelCard	用参照和练习建立瞄准感觉	用參照點和練習建立瞄準的球感	Build your feel for the shot using reference points.
+practiceHomeTolerance	进球容错角	進球容許角度	Pocketing margin
+practiceHomePocketToleranceCard	摆球查看可进袋的方向范围	擺好球，查看哪些角度能讓球進袋	Set up a shot to see the range of angles that pocket the ball.
+practiceHomeAngles	角度与瞄准	角度與瞄準	Angles and aiming
+practiceHomeAngleDynamicCard	拖动球形观察切角与瞄准方向	拖曳球的位置，看切角和瞄準方向怎麼變	Move the balls to see how the cut angle and aim change.
+practiceHomeGeometricQuizCard	看简图估切角，对照答案与误差	看圖估切角，再對照答案與誤差	Estimate the cut angle, then check how close you were.
+practiceHomeSceneAimingCard	在球桌场景中练习切角判断	在球檯上練習判斷切角	Judge cut angles on the table.
+practiceHomeAimPointTrainingCard	根据切角摆准假想球位置	依切角把假想球放在正確的位置	Place the ghost ball to match the cut angle.
+practiceHomeAimPointSceneCard	在球桌上选准瞄准方向	在球檯上選出正確的瞄準方向	Choose the right line of aim on the table.
+practiceHomeAccuracyCard	调整瞄准与杆速，击球检验进袋	調整瞄準方向與桿速，試打看能否進袋	Adjust your aim and cue speed, then shoot to check the result.
+practiceHomeSeparationChart	分离角图谱	分離角圖譜	Separation angle chart
+practiceHomeSeparationAngleAtlasCard	对比不同高低杆的母球路线	比較不同高低桿打出的母球路線	Compare cue ball paths with different tip heights.
+practiceHomeRailChart	加塞吃库图谱	側旋碰庫圖譜	Sidespin off a rail
+practiceHomeCushionEnglishAtlasCard	对比不同左右塞的母球吃库路线	比較加左塞或右塞時，母球碰庫後的路線	Compare how left and right sidespin change the rebound.
+practiceHomeComposer	分离角与走位	分離角與走位	Separation angles and position play
+practiceHomePositionPlayComposerCard	自由摆球试打，观察母球走位	自由擺球試打，觀察母球走位	Set up a shot and see where the cue ball finishes.
+practiceHomePositionPlaySolverCard	指定落位要求，求解击球方案	指定母球落點，找出可行的打法	Choose a target position and find shots that get there.
+practiceHomePlanThreeCard	根据后两颗球倒推当前走位	從後兩顆球倒推這一桿的走位	Work back from the next two balls to plan this shot.
+practiceHomeSeparationPracticeCard	调整打点与力度，复现母球路线	調整擊球點與力道，打出相同的母球路線	Match the cue ball path by changing tip position and speed.
+practiceHomeTwoBallPracticeCard	打进第一球，为第二球留下位置	打進第一顆球，為第二顆球留好位置	Pocket the first ball and get position on the second.
+practiceHomeThreeBallPracticeCard	提前选袋，完成两杆走位衔接	先選好球袋，再用兩桿串起走位	Pick the pockets ahead of time and link two position shots.
+practiceHomeMultiBallPracticeCard	规划球序，练习残局连续走位	規劃球序，練習在殘局中連續走位	Plan the order and get position from one shot to the next.
+practiceHomeSnakePracticeCard	按指定顺序连续进球与走位	依指定順序進球，為下一桿留好位置	Pocket each ball in order and leave a shot on the next.
+practiceHomeCustom	自定义球形	自訂球形	Custom layouts
+practiceHomeCustomFormationPracticeCard	编辑保存球形，随时重复练习	編輯並儲存球形，隨時再練	Edit and save layouts to practice again.
+practiceHomeBallExtractionCard	从照片还原球形，校准后推演	從照片還原球形，校正後試打	Recreate a layout from a photo, calibrate it and try a shot.
+practiceHomeBatch	批量出片台	批次製圖	Batch media studio
+practiceHomeBatchDrillStudioCard	drill 截图 → 序列 → 素材	練習截圖 → 擊球序列 → 素材	Drill screenshots → shot sequences → media
+practiceHomeBankShotCard	摆球求解目标球翻库入袋	擺好球，找出讓目標球碰庫入袋的打法	Set up the balls and find a bank shot to the pocket.
+practiceHomeDiamondSystemCard	摆球求解母球绕库碰球	擺好球，找出母球碰庫再碰目標球的路線	Find a route off the rails to hit the object ball.
+practiceHomeMasseJump	扎杆与跳球	扎桿與跳球	Massé and jump shots
+practiceHomeMasseJumpCard	自由摆球，探索弧线、腾空与落台	自由擺球，觀察母球的弧線、騰空與落點	Set up a shot to see how the cue ball curves, jumps and lands.
+practiceHomeBankPracticeCard	按指定库序将目标球翻进袋	讓目標球依指定順序碰庫後入袋	Bank the object ball using the rails in the specified order.
+practiceHomeKickPracticeCard	按指定库序让母球解到目标球	讓母球依指定順序碰庫，再碰目標球	Hit the specified rails in order before contacting the object ball.
+practiceHomeMassePracticeCard	绕过黑八，碰到目标后进球或吃库	繞過 8 號球，先碰目標球，讓它進袋，或讓母球或目標球碰庫	Curve around the 8 ball. Pocket the target ball or send it or the cue ball to a rail after contact.
+practiceHomeJumpPracticeCard	越过黑八，碰到目标后进球或吃库	跳過 8 號球，先碰目標球，讓它進袋，或讓母球或目標球碰庫	Jump over the 8 ball. Pocket the target ball or send it or the cue ball to a rail after contact.
+practiceHomeKBallPracticeCard	进球同时让母球碰到第二球	打進第一顆球，並讓母球撞到第二顆球	Pocket the first ball and send the cue ball into the second.
+practiceHomeDefensePracticeCard	控制双方球位，限制对手进攻	控制雙方球的位置，限制對手的進攻	Position both sides’ balls to limit your opponent’s options.
+theoryNaturalAngle	30° 法则	30° 法則	The 30° rule
+theoryNaturalAngleCard	理解自然滚动的碰后方向与条件	看母球自然滾動時，何時能用這個角度預測碰撞後的方向	Learn when the 30° rule predicts a rolling cue ball’s path.
+theoryStun	90° 法则	90° 法則	The 90° rule
+theoryStunCard	理解斯登击球的直角分离条件	了解母球碰到目標球時沒有前旋或後旋，兩球何時會成直角分開	Learn when a stun shot sends the balls apart at a right angle.
+theoryTangent	切线法则	切線法則	The tangent line
+theoryTangentCard	用切线建立母球碰后路线参照	用切線判斷碰撞後的母球路線	Use the tangent line to judge the cue ball’s path after contact.
+theorySpeeds	母球速度分级	母球速度分級	Cue ball speed levels
+theorySpeedsCard	建立力度参照，按球形校准	建立力道參照，再依球形調整	Build a speed scale and adjust it to the layout.
+theoryBackward	反向规划	反向規劃	Planning backward
+theoryBackwardCard	从收尾球倒推球序与落位	從最後一顆球倒推球序與母球落點	Work back from the last ball to plan the order and position.
+theoryKeyBall	关键球原理	關鍵球原理	The key ball
+theoryKeyBallCard	识别关键球，安排收尾衔接	找出關鍵球，為最後一顆球留好位置	Choose the key ball that sets up your last shot.
+theoryClusters	球团管理	處理球堆	Managing clusters
+theoryClustersCard	判断球团处理时机与后续衔接	決定何時打散球堆，並規劃下一桿	Decide when to break up a cluster and what to play next.
+theoryRisk	风险报酬决策矩阵	風險與回報決策表	Risk and reward matrix
+theoryRiskCard	权衡成功收益与失败代价	衡量成功的收穫與失敗的代價	Weigh what you stand to gain against the cost of a miss.
+theorySidespin	最少加塞原则	最少加塞原則	Minimum sidespin
+theorySidespinCard	按路线需要选择合适塞量	依路線需要決定加多少塞	Use just enough sidespin for the route.
+theorySafety	安全球三维度模型	安全球的三個面向	Three factors in safety play
+theorySafetyCard	从距离、库位与障碍分析防守	從距離、庫邊位置與障礙球評估防守	Judge a safety by distance, rail position and blocking balls.
+theoryFlow	清台 5 步决策流程	清檯決策 5 步驟	5 steps to plan a runout
+theoryFlowCard	串起观察、规划、执行与复盘	從觀察、規劃到出桿，打完再回顧	Read the table, plan, play and review your decisions.
+theoryReference	清台速查手册	清檯速查手冊	Runout quick reference
+theoryReferenceCard	快速查阅控球与清台判断要点	快速查閱控球與清檯決策要點	Review cue ball control and key runout decisions.

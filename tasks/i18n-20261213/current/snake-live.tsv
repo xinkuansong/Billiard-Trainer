@@ -1,0 +1,23 @@
+key	zh-Hans	zh-Hant	en
+snakeOrder	击球顺序	擊球順序	Shot order
+snakeLeftToRight	从左到右	從左到右	Left to right
+snakeRightToLeft	从右到左	從右到左	Right to left
+snakeByNumber	按号	按球號	By number
+snakeLeftInstructions	沿蛇彩球形连续进球，按所选的从左到右顺序完成全部目标球。每一杆都要为下一颗球留出合适的位置，练完后可以在最近练习中查看结果。	以橫向俯視圖為準，從最左邊的 1 號球開始，由左往右依序打進這排球。每一桿都要讓母球走到方便打下一顆球的位置。練完後可在「最近 10 次練習」查看結果。	In the landscape overhead view, the 1 ball is on the left. Start there and work to the right. Leave the cue ball in position for the next shot. See your results under “Last 10 attempts”.
+snakeRightInstructions	沿蛇彩球形连续进球，按所选的从右到左顺序完成全部目标球。每一杆都要为下一颗球留出合适的位置，练完后可以在最近练习中查看结果。	以橫向俯視圖為準，從最右邊的 1 號球開始，由右往左依序打進這排球。每一桿都要讓母球走到方便打下一顆球的位置。練完後可在「最近 10 次練習」查看結果。	In the landscape overhead view, the 1 ball is on the right. Start there and work to the left. Leave the cue ball in position for the next shot. See your results under “Last 10 attempts”.
+snakeNumberInstructions	沿蛇彩球形连续进球，按所选的按号顺序完成全部目标球。每一杆都要为下一颗球留出合适的位置，练完后可以在最近练习中查看结果。	球號隨機排列。從 1 號球開始，依球號由小到大打進這排球。每一桿都要讓母球走到方便打下一顆球的位置。練完後可在「最近 10 次練習」查看結果。	The balls are lined up in random order. Pocket them in numerical order, starting with the 1 ball. Leave the cue ball in position for the next shot. See your results under “Last 10 attempts”.
+snakeQuantity	数量	數量	Count
+snakeRecent	最近练习 · 10次	最近 10 次練習	Last 10 attempts
+snakeEmpty	暂无训练记录	還沒有練習紀錄	No attempts yet
+snakeAttempt	{count}颗 · {mode}	{count} 顆 · {mode}	{count} balls · {mode}
+snakeFailed	失败	失敗	Failed
+snakeStartNew	开始新练习	開始新練習	Start new
+snakeOtherBall	碰到非目标球	碰到其他球或讓其他球入袋	Another ball was hit or pocketed
+snakeNoContact	未碰到指定球	母球沒碰到指定球	The cue ball missed the required ball
+snakeEndedEarly	提前结束	提早結束	Ended early
+snakeChanged	更换设置	變更設定	Settings changed
+snakeStatus	蛇彩练习状态	蛇彩練習狀態	Snake drill status
+snakeNext	下一颗目标球为{number}号球	下一顆目標球是 {number} 號球	Next ball {number}
+snakeAimPocket	瞄准袋口为{pocket}	瞄準袋口為{pocket}	Aiming at the {pocket}
+snakePlaceCue	请先把母球摆上桌	請先擺好母球	Place the cue ball on the table first
+snakeSetup	从下方球库摆球，点选目标球与袋口	請選擇目標球和袋口	Select an object ball and a pocket

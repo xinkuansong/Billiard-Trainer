@@ -1,0 +1,194 @@
+批次	源文件	调用	模板	判定	入口与依据
+A1	CuePhys/Features/AngleTraining/LearnDocChrome.swift	Text	也可对任意 Text 使用 .learnDocBodyStyle() / .learnDocFootnoteStyle()。	预览	DEBUG 下 LearnDocChrome 的 #Preview。
+A1	CuePhys/Features/AngleTraining/Views/AngleHistorySection.swift	Text	{…}题	已分语言	rangeAnalysis → rangeRow。简中保持紧排，繁中和英文走 historyNumber 区分单复数。
+A1	CuePhys/Features/AngleTraining/Views/AngleHistorySection.swift	Text	中袋	旧分支	私有 trendSection 没有调用点。启用趋势图前重新核对标题、空态和图例。
+A1	CuePhys/Features/AngleTraining/Views/AngleHistorySection.swift	Text	数据不足	旧分支	私有 trendSection 没有调用点。启用趋势图前重新核对标题、空态和图例。
+A1	CuePhys/Features/AngleTraining/Views/AngleHistorySection.swift	Text	角袋	旧分支	私有 trendSection 没有调用点。启用趋势图前重新核对标题、空态和图例。
+A1	CuePhys/Features/AngleTraining/Views/AngleHistorySection.swift	Text	误差趋势	旧分支	私有 trendSection 没有调用点。启用趋势图前重新核对标题、空态和图例。
+A3	CuePhys/Features/AngleTraining/Views/AimPointSceneTrainingView.swift	accessibilityLabel	视图合并测试状态	调试探针	DEBUG 下 -trainingMerge.probe 注入的视图合并测试状态。
+A6	CuePhys/Features/AngleTraining/Views/SceneAimingView.swift	accessibilityLabel	视图合并测试状态	调试探针	DEBUG 下 -trainingMerge.probe 注入的视图合并测试状态。
+B1	CuePhys/Features/BankPractice/BankPracticeView.swift	accessibilityLabel	翻袋练习测试状态	调试探针	本文件 68–71 #if DEBUG 且 -bank.probe。Color.clear 的静态 AX 名仅作诊断。
+B2	CuePhys/Features/KickPractice/KickPracticeView.swift	accessibilityLabel	解球练习测试状态	调试探针	本文件 69–72 #if DEBUG 且 -kick.probe。Color.clear 的静态 AX 名仅作诊断。
+B3	CuePhys/Features/DefensePractice/DefensePracticeView.swift	accessibilityLabel	防守练习测试状态	调试探针	本文件 70–73 #if DEBUG 且 -defense.probe。Color.clear 的静态 AX 名仅作诊断。
+B4	CuePhys/Features/SeparationPractice/SeparationPracticeView.swift	accessibilityLabel	分离角测试状态	调试探针	本文件 76–79 #if DEBUG 且 -separation.probe。Color.clear 的静态 AX 名仅作诊断。
+B5	CuePhys/Features/SpatialQuiz/SpatialQuizView.swift	accessibilityLabel	空间练习测试状态	调试探针	本文件 35–38 #if DEBUG 且 -spatialQuiz.probe。Color.clear 的静态 AX 名仅作诊断。
+B7	CuePhys/Features/TwoBallPractice/TwoBallPracticeView.swift	accessibilityLabel	两球走位测试状态	调试探针	本文件 84–87 #if DEBUG 且 -twoBall.probe。Color.clear 的静态 AX 名仅作诊断。
+B8	CuePhys/Features/ThreeBallPractice/ThreeBallPracticeView.swift	accessibilityLabel	三球走位测试状态	调试探针	本文件 79–82 #if DEBUG 且 -threeBall.probe。Color.clear 的静态 AX 名仅作诊断。
+B9	CuePhys/Features/KBallPractice/KBallPracticeView.swift	accessibilityLabel	K球练习测试状态	调试探针	本文件 68–71 #if DEBUG 且 -kBall.probe。Color.clear 的静态 AX 名仅作诊断。
+D2	CuePhys/Features/DrillLibrary/Views/DrillListView.swift	navigationTitle	动作库	预览	本文件 #Preview 463、472。
+D2	CuePhys/Features/DrillLibrary/Views/DrillListView.swift	navigationTitle	动作库	预览	本文件 #Preview 463、472。
+E1	CuePhys/Features/Profile/Views/LoginView.swift	Text	路径 / 复盘	无入口	本文件 303 ProfileBrandTrainingHero 仅定义，554 文件内未见任何构造或其他引用。
+E1	CuePhys/Features/Profile/Views/PhoneLoginView.swift	Button	{…}秒	参数页	RootView 314–315 仅 -v51.phoneLoginPreview，另两处为本文件 212、217 #Preview。未在正式登录提供手机入口。
+E1	CuePhys/Features/Profile/Views/PhoneLoginView.swift	Button	发送验证码	参数页	RootView 314–315 仅 -v51.phoneLoginPreview，另两处为本文件 212、217 #Preview。未在正式登录提供手机入口。
+E1	CuePhys/Features/Profile/Views/PhoneLoginView.swift	Button	收不到验证码？	参数页	RootView 314–315 仅 -v51.phoneLoginPreview，另两处为本文件 212、217 #Preview。未在正式登录提供手机入口。
+E1	CuePhys/Features/Profile/Views/PhoneLoginView.swift	Text	我们将发送短信验证码到您的手机	参数页	RootView 314–315 仅 -v51.phoneLoginPreview，另两处为本文件 212、217 #Preview。未在正式登录提供手机入口。
+E1	CuePhys/Features/Profile/Views/PhoneLoginView.swift	Text	登录	参数页	RootView 314–315 仅 -v51.phoneLoginPreview，另两处为本文件 212、217 #Preview。未在正式登录提供手机入口。
+E1	CuePhys/Features/Profile/Views/PhoneLoginView.swift	Text	登录中	参数页	RootView 314–315 仅 -v51.phoneLoginPreview，另两处为本文件 212、217 #Preview。未在正式登录提供手机入口。
+E1	CuePhys/Features/Profile/Views/PhoneLoginView.swift	Text	输入手机号	参数页	RootView 314–315 仅 -v51.phoneLoginPreview，另两处为本文件 212、217 #Preview。未在正式登录提供手机入口。
+E1	CuePhys/Features/Profile/Views/PhoneLoginView.swift	TextField	请输入手机号	参数页	RootView 314–315 仅 -v51.phoneLoginPreview，另两处为本文件 212、217 #Preview。未在正式登录提供手机入口。
+E1	CuePhys/Features/Profile/Views/PhoneLoginView.swift	TextField	请输入验证码	参数页	RootView 314–315 仅 -v51.phoneLoginPreview，另两处为本文件 212、217 #Preview。未在正式登录提供手机入口。
+E1	CuePhys/Features/Profile/Views/PhoneLoginView.swift	navigationTitle	手机号登录	参数页	RootView 314–315 仅 -v51.phoneLoginPreview，另两处为本文件 212、217 #Preview。未在正式登录提供手机入口。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Button	切换顶栏验证宽度	调试探针	483–493 DEBUG 且 isDailyClearance 及 -dailyLayout.headerAudit。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Button	原有手势	调试探针	1934 起 #if DEBUG，172–173、485 还需每日清台及 -dailyClearance.cameraPreview。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Button	回到沿杆	调试探针	1934 起 #if DEBUG，172–173、485 还需每日清台及 -dailyClearance.cameraPreview。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Button	定高低敏 ✓	调试探针	1934 起 #if DEBUG，172–173、485 还需每日清台及 -dailyClearance.cameraPreview。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Button	展开对照	调试探针	1934 起 #if DEBUG，172–173、485 还需每日清台及 -dailyClearance.cameraPreview。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Button	收起对照	调试探针	1934 起 #if DEBUG，172–173、485 还需每日清台及 -dailyClearance.cameraPreview。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	{…} 犯	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	仅观察效果对照 · B：眼高84cm / 库外38cm · C：眼高80cm / 库外50cm · 均48°	调试探针	1934 起 #if DEBUG，172–173、485 还需每日清台及 -dailyClearance.cameraPreview。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	余 {…}	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	切回2D补回母球	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 bottomBar 1480 和 dailyAutomaticBreakBar 1517。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	开放局	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	开球 · {…}	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	待手动开球	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	拖动母球摆位	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 bottomBar 1480 和 dailyAutomaticBreakBar 1517。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	正在开球	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	正在自动开球，停稳后直接开始	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 bottomBar 1480 和 dailyAutomaticBreakBar 1517。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	清台	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	碰 {…}	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	第{…}次上手	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	自由球	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	Text	预计母球进袋	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	accessibilityHint	按下击球；杆速条仅调整杆头速度	已分语言	2930–2932 仅简中并且非多球才使用该字面量。其他语言击球用 .multiShootHint，非击球无该提示。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	accessibilityLabel	每日清台，{…}，{…}模式，剩余 {…} 球，{…}，{…} 次犯规，用时 {…}	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	accessibilityLabel	清台	旧分支	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	accessibilityValue	已选中	调试探针	1934 起 #if DEBUG，172–173、485 还需每日清台及 -dailyClearance.cameraPreview。
+F1	CuePhys/Features/PositionPlay/Views/FreePlayView.swift	accessibilityValue	未选中	调试探针	1934 起 #if DEBUG，172–173、485 还需每日清台及 -dailyClearance.cameraPreview。
+G2	CuePhys/Core/Components/BTDrillCard.swift	Text	近台小角度进球	隐藏测量	502 原七字列宽，hidden 且 accessibilityHidden(true)，显示 actionNames 或 .homeTemplateEmpty。
+G2	CuePhys/Core/Components/BTDrillPreviewPlayer.swift	accessibilityLabel	回放	仅预览消费者	163、172 的两个构造均在本文件 #Preview。实际生产回放不使用此包装。
+G2	CuePhys/Core/Components/BTExerciseRow.swift	Text	{…}组	已分语言	86 简中沿用旧间距，其他语言调用 language.sets(totalSets)。
+G2	CuePhys/Core/Components/BTPhaseTimeline.swift	Text	发力直线球	预览	本文件 #Preview 141。
+G2	CuePhys/Core/Components/BTPhaseTimeline.swift	Text	斯托运杆练习	预览	本文件 #Preview 141。
+G2	CuePhys/Core/Components/BTRestTimer.swift	Button	完成休息	仅预览消费者	92 RestTimerPreview 在 77、82 两个 #Preview 使用。ActiveTrainingView:66 仅注释提及旧组件。
+G2	CuePhys/Core/Components/BTRestTimer.swift	Text	组间休息	仅预览消费者	92 RestTimerPreview 在 77、82 两个 #Preview 使用。ActiveTrainingView:66 仅注释提及旧组件。
+G2	CuePhys/Core/Components/BTRestTimer.swift	accessibilityLabel	休息倒计时 {…}	仅预览消费者	92 RestTimerPreview 在 77、82 两个 #Preview 使用。ActiveTrainingView:66 仅注释提及旧组件。
+G5	CuePhys/Core/Components/BTButton.swift	Button	不淳出	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	不淳出	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	关闭	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	关闭	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	删除训练	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	删除训练	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	复制到今天	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	复制到今天	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	延迟	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	延迟	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	开始训练	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	开始训练	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	淳出	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	淳出	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	解锁 Pro	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	解锁 Pro	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	跳过	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTButton.swift	Button	跳过	预览	本文件 #Preview 219、285。
+G5	CuePhys/Core/Components/BTContentGridCard.swift	Text	多杆	预览	本文件 #Preview 116–126 DEBUG 专用 Samples。
+G5	CuePhys/Core/Components/BTPremiumLock.swift	Text	可见内容行 {…}	预览	本文件 #Preview 238、259。
+G5	CuePhys/Core/Components/BTPremiumLock.swift	Text	被遮挡的内容行 {…}	预览	本文件 #Preview 238、259。
+H2	CuePhys/Features/History/Views/HistoryCalendarView.swift	navigationTitle	记录	预览	本文件 #Preview 449–450 仅 HistoryCalendarPreview 构造。
+L2	CuePhys/App/RootView.swift	Button	保存动作条目	调试探针	RootView.uiTestDeepLink 284–285 -v57.practiceCountFixture。额外 DEBUG 限制。
+L2	CuePhys/App/RootView.swift	Button	删除动作条目	调试探针	RootView.uiTestDeepLink 284–285 -v57.practiceCountFixture。额外 DEBUG 限制。
+L2	CuePhys/App/RootView.swift	Button	请求相册权限	参数页	RootView.uiTestDeepLink 288–289 -v50.photoPermissionProbe。没有常规导航。
+L2	CuePhys/App/RootView.swift	ProgressView	正在准备训练记录…	参数页	RootView.uiTestDeepLink 339–342 -v54.historySource=…。没有常规导航。
+L2	CuePhys/App/RootView.swift	Text	场景台面（toast 取证）	参数页	RootView.uiTestDeepLink 350–354 -w29.toast.success 或 -w29.toast.warning。没有常规导航。
+L2	CuePhys/App/RootView.swift	Text	最后点击：{…}	参数页	RootView.uiTestDeepLink 323–324 -v51.componentProbe。没有常规导航。
+L2	CuePhys/App/RootView.swift	Text	相册权限探针	参数页	RootView.uiTestDeepLink 288–289 -v50.photoPermissionProbe。没有常规导航。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	Button	取消	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	Button	覆盖	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	Text	原第 {…} 杆落点	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	Text	同图已有存档，保存将覆盖原杆序。	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	Text	摆球微调	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	Text	点选球	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	Text	球位只读	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	accessibilityLabel	{…}号球	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	accessibilityLabel	关闭菜单	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	accessibilityLabel	原第 {…} 杆母球球心落点	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	accessibilityLabel	微移触控事件	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	accessibilityLabel	播放当前录制序列	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	accessibilityLabel	更多	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	accessibilityLabel	编排瞄准状态	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	accessibilityLabel	返回	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	accessibilityLabel	选杆重录	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	accessibilityLabel	重录参数	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	accessibilityValue	在桌上	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	accessibilityValue	未在桌上	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	confirmationDialog	覆盖已存序列？	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Button	克隆已有球形…	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Button	删除	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Button	取消	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Button	取消	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Button	取消	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Button	空台面（仅母球）	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Label	移除	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Label	重做	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Label	重做	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Text	+ 新增球形	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Text	人工球形	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Text	已有旧版存档（未绑定截图，图片不打勾）	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Text	已标 {…} 颗	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Text	已选 {…} 号 · 拖动球可移位 · 点球库改号	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Text	待标球号	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Text	未选择 drill	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Text	桌上 {…} 颗 · 拖动球可移位 · 点选可改号/移除	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Text	点此进编排台改存档 · 长按可删除	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Text	短库（端库）	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Text	离镜头最近的边（照片底边）是：	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Text	空台 / 克隆 · 跳过标定	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Text	跳过截图标定，直接进编排台摆球。克隆只复制已有球形的 initial，不改坐标。	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	Text	长库（长边）	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	accessibilityLabel	撤销	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	accessibilityLabel	重做	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	confirmationDialog	删除此球形？	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	confirmationDialog	新增球形起点	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchBallExtractionView.swift	confirmationDialog	选择要克隆的球形	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchDrillStudioCore.swift	Section	待出片 Drill（{…}）	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchDrillStudioCore.swift	Text	 · 未登记 {…}	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchDrillStudioCore.swift	Text	{…} 张截图	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchDrillStudioCore.swift	Text	· 已存 {…} 球形	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchDrillStudioCore.swift	Text	· 未登记	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchDrillStudioCore.swift	Text	已开工 {…}/{…} drill · 共 {…} 球形	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchDrillStudioCore.swift	Text	无源图	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchDrillStudioCore.swift	Text	源目录：{…}	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/BatchDrillStudio/BatchDrillStudioCore.swift	navigationTitle	批量出片台	模拟器内部工具	文件头 targetEnvironment(simulator)。AngleHomeView 358–369 模拟器追加卡片，MainTabView 312–317 实机 EmptyView。Release 模拟器仍可达。
+R2	CuePhys/Features/Profile/Views/IntroLabCinematicComposition.swift	Text	01 / 瞄准	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabCinematicComposition.swift	Text	看清进球线与瞄准点，\n把角度判断练得更有把握。	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabCinematicComposition.swift	Text	进球，\n从看准开始。	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabEditorialComposition.swift	Text	看清进球线与瞄准点，\n把角度判断练得更有把握。	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabEditorialComposition.swift	Text	瞄准	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabEditorialComposition.swift	Text	进球，\n从看准开始。	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabEditorialComposition.swift	accessibilityLabel	第一章，瞄准	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabMinimalComposition.swift	Text	看清进球线与瞄准点，\n把角度判断练得更有把握。	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabMinimalComposition.swift	Text	进球，\n从看准开始。	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabPrecisionComposition.swift	Text	01 / 瞄准	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabPrecisionComposition.swift	Text	看清进球线与瞄准点，\n把角度判断练得更有把握。	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabPrecisionComposition.swift	Text	进球，\n从看准开始。	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabTrainingComposition.swift	Text	01 / 瞄准	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabTrainingComposition.swift	Text	把判断练成把握	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabTrainingComposition.swift	Text	看清进球线与瞄准点，\n把角度判断练得更有把握。	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/IntroLabTrainingComposition.swift	Text	进球，\n从看准开始。	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/OnboardingStyleLab.swift	Button	r6 基准	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/OnboardingStyleLab.swift	Button	旧 App 原版（历史对照）	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/OnboardingStyleLab.swift	Button	继续比较	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/OnboardingStyleLab.swift	Button	跳过介绍	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/OnboardingStyleLab.swift	ProgressView	正在准备球桌…	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/OnboardingStyleLab.swift	Text	01 / 瞄准	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/OnboardingStyleLab.swift	Text	当前只比较第一张引导页。选定风格后，再延展六个学习主题与资料页。	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/OnboardingStyleLab.swift	Text	涨球记	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/OnboardingStyleLab.swift	Text	继续	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/OnboardingStyleLab.swift	Text	进球，\n从看准开始。	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/OnboardingStyleLab.swift	Text	首屏预览结束	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/OnboardingStyleLab.swift	accessibilityLabel	关闭设计预览	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+R2	CuePhys/Features/Profile/Views/OnboardingStyleLab.swift	accessibilityLabel	学习介绍，第1页，共6页	调试实验页	文件首行 #if DEBUG，RootView 274–275 仅 -intro.styles 或同族预览，非正式引导。
+T1	CuePhys/Features/Training/Views/TrainingSummaryView.swift	navigationTitle	训练总结	预览	本文件 #Preview 496、515、535。
+T1	CuePhys/Features/Training/Views/TrainingSummaryView.swift	navigationTitle	训练总结	预览	本文件 #Preview 496、515、535。
+T1	CuePhys/Features/Training/Views/TrainingSummaryView.swift	navigationTitle	训练总结	预览	本文件 #Preview 496、515、535。
+T2	CuePhys/Features/Training/Views/PlanDetailView.swift	Text	第	已分语言	471–488 英文走 .planDetailStageLabel 前置，中繁共用「第」及后置阶段词。
+T3	CuePhys/Features/Training/Views/TrainingHomeView.swift	Label	全部完成！	旧分支	emptyStateContent 2509 为唯一引用且仅定义，2514 调 todayTrainingSection，后者调 todayDrillRows。正式 body 191 进入 activePlanContent。
+T3	CuePhys/Features/Training/Views/TrainingHomeView.swift	Text	今日安排	旧分支	emptyStateContent 2509 为唯一引用且仅定义，2514 调 todayTrainingSection，后者调 todayDrillRows。正式 body 191 进入 activePlanContent。
+T3	CuePhys/Features/Training/Views/TrainingHomeView.swift	Text	训练内容暂时无法读取，请重新加入	匹配原串	1420 判断旧已知 reason 用 .homeReaddTraining，其他 reason 保留原值。
+T3	CuePhys/Features/Training/Views/TrainingHomeView.swift	Text	训练计划	隐藏测量	1278–1298 只测四个汉字宽度，hidden 并 overlay 实际标题，AX 忽略子项后使用完整 title。
+T3	CuePhys/Features/Training/Views/TrainingHomeView.swift	accessibilityLabel	{…}，已完成，查看动作详情	旧分支	emptyStateContent 2509 为唯一引用且仅定义，2514 调 todayTrainingSection，后者调 todayDrillRows。正式 body 191 进入 activePlanContent。
+T3	CuePhys/Features/Training/Views/TrainingHomeView.swift	accessibilityLabel	{…}，查看动作详情	旧分支	emptyStateContent 2509 为唯一引用且仅定义，2514 调 todayTrainingSection，后者调 todayDrillRows。正式 body 191 进入 activePlanContent。
+T4	CuePhys/Features/Training/Views/TrainingNoteView.swift	navigationTitle	训练心得	预览	本文件 #Preview 149、161、173。
+T4	CuePhys/Features/Training/Views/TrainingNoteView.swift	navigationTitle	训练心得	预览	本文件 #Preview 149、161、173。
+T4	CuePhys/Features/Training/Views/TrainingNoteView.swift	navigationTitle	训练心得	预览	本文件 #Preview 149、161、173。
+X3	CuePhys/Features/Training/Views/TrainingShareView.swift	accessibilityValue	已关闭	已分语言	147–148 简中使用原值，繁中和英文走 .settingsOn / .settingsOff。
+X3	CuePhys/Features/Training/Views/TrainingShareView.swift	accessibilityValue	已开启	已分语言	147–148 简中使用原值，繁中和英文走 .settingsOn / .settingsOff。

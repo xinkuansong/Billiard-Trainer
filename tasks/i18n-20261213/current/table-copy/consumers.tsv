@@ -1,0 +1,16 @@
+key	zh-Hans	zh-Hant	en
+scenePocketBottomLeft	左下角袋	左下角袋	bottom left corner pocket
+scenePocketBottomRight	右下角袋	右下角袋	bottom right corner pocket
+scenePocketTopLeft	左上角袋	左上角袋	top left corner pocket
+scenePocketTopRight	右上角袋	右上角袋	top right corner pocket
+scenePocketLeft	左中袋	左側中袋	left side pocket
+scenePocketRight	右中袋	右側中袋	right side pocket
+scenePocketTop	上中袋	上中袋	top side pocket
+scenePocketBottom	下中袋	下中袋	bottom side pocket
+sceneStraightBand	近直球 · 0–10°	接近直線 · 0–10°	Nearly straight · 0–10°
+sceneSmallBand	小角度 · 11–30°	小角度 · 11–30°	Small cuts · 11–30°
+sceneMediumBand	中角度 · 31–50°	中角度 · 31–50°	Medium cuts · 31–50°
+sceneLargeBand	大角度 · 51–70°	大角度 · 51–70°	Wide cuts · 51–70°
+sceneThinBand	极薄球 · 71–85°	極薄球 · 71–85°	Extremely thin cuts · 71–85°
+sceneMixedBand	随机 · 0–85°	隨機 · 0–85°	Random · 0–85°
+sceneNextQuestions	下一组题目	下一組題目	Next set of questions

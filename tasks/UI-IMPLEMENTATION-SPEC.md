@@ -1,3 +1,76 @@
+<!-- Changelog 2026-12-23 DR-514 将 App 品牌图形换为 F5 掠风贯通版。 -->
+
+<!-- Changelog 2026-12-22 DR-513 年龄核对、登录与游客退出，见 § DR-513。 -->
+
+<!-- Changelog 2026-12-21 DR-512 平面四片吊灯仅在灯下透视机位显示。见球桌规范 TP29。 -->
+
+<!-- Changelog 2026-12-21 DR-510 定点横滑按第三人称绕虚拟母球等半径旋转。见球桌规范 TP17。 -->
+
+<!-- Changelog 2026-12-21 FL-332 r4，球房更换花叶时保留全部原始边界顶点，见 ROOM-LIGHTS-20261217.md。 -->
+
+<!-- Changelog 2026-12-21 DR-509 球库按手动回库能力区分明暗，开球以当前球制整架为准。 -->
+
+<!-- Changelog 2026-12-21 DR-508 开球阶段临时使用冲杆，见球杆外观。 -->
+
+<!-- Changelog 2026-12-19 DR-507，球桌帧率支持单项禁用，首发暂不开放 120 帧。见 § 2.8。 -->
+<!-- Changelog 2026-12-19 DR-506，撤销底部布局和新增磨砂，恢复改版前居中弹窗，仅换表盘。见 § 2.12。 -->
+<!-- Changelog 2026-12-18 DR-506 第二版，训练记分页组间休息采用细齿金属表圈、内嵌进度槽和白球指示，见 § 2.12。 -->
+<!-- Changelog 2026-12-17 FL-415，清台第三步独立列出遮挡检查，三问保留原序号与内容。见 tasks/i18n-20261213/current/WAVE442.md。 -->
+<!-- Changelog 2026-12-17 FL-413，最少加塞原则的旋转与瞄准问题分别打开对应教学页。见 tasks/i18n-20261213/current/WAVE434.md。 -->
+<!-- Changelog 2026-12-17 FL-411，搜索无结果时，按清空后仍会保留的筛选条件确定恢复按钮文案。见 tasks/i18n-20261213/current/WAVE430.md。 -->
+<!-- Changelog 2026-12-17 FL-409，历史分享概览和动作明细沿用已存训练次序。见 tasks/i18n-20261213/current/WAVE424.md。 -->
+<!-- Changelog 2026-12-17 FL-408，历史按记录展示组号和成绩，无逐组确认值时不加确认勾或已选择状态。见 tasks/i18n-20261213/current/WAVE424.md。 -->
+<!-- Changelog 2026-12-17 FL-407，动作库和选择器对照同一动作 ID，分开记录界面语言、大小写地区和键盘证据。见 tasks/i18n-20261213/current/WAVE420.md。 -->
+<!-- Changelog 2026-12-17 FL-406，带单位的数值检查实图断行，试读材料核对可见参照。见 tasks/i18n-20261213/current/WAVE414.md。 -->
+<!-- Changelog 2026-12-17 FL-405，角度键盘范围、读数、取消与题号更新。见 tasks/i18n-20261213/current/WAVE408.md。 -->
+<!-- Changelog 2026-12-17 FL-404，两球得分避让使用完整按钮，练习卡保留标题高度，额度和搜索空态匹配可用操作。见 tasks/i18n-20261213/current/WAVE400.md。 -->
+
+<!-- Changelog 2026-12-17 FL-403，界面译文按 Swift 声明和实际读取结果校验。见 tasks/i18n-20261213/current/WAVE392.md。 -->
+
+<!-- Changelog 2026-12-18 DR-504 v84.6 已有准星和贴杆权限时，第一人称可按住看线。保留公开球袋、题面与禁用条件。见 TP17。 -->
+<!-- Changelog 2026-12-18 DR-504 每日清台试点开放第一人称按住看线。保留贴杆眼高和视场角，松手精确还原。其他页面沿用第三人称限制。 -->
+<!-- Changelog 2026-12-18 DR-504 按住看进球线全程保持当前眼高和视场角，用俯仰调整构图，允许球挡袋口。见 TP17。 -->
+<!-- Changelog 2026-12-17 DR-504 库边版试用通过。适用的正式 3D 视角列在眼睛下方显示准星，第三人称按住观察当前公开直进线，松手原位恢复。见 tasks/camera-v84/ROLLOUT.md 及 TP17。 -->
+
+<!-- Changelog 2026-12-17 FL-398，试读用图按题分别核对球形、杆次和当前全屏读数。见 tasks/i18n-20261213/current/WAVE352.md。 -->
+
+<!-- Changelog 2026-12-17 FL-397，核对试点译文的实际读取结果及登记版本。见 tasks/i18n-20261213/current/WAVE350.md。 -->
+<!-- Changelog 2026-12-17 FL-396，辅助字号下固定操作区按实际高度留位，复核最后一项和弹层。见 tasks/i18n-20261213/current/WAVE342.md。 -->
+<!-- Changelog 2026-12-17 FL-392 补充，逐项核对试读材料的实际发放链接。见 tasks/i18n-20261213/current/WAVE338.md。 -->
+<!-- Changelog 2026-12-17 FL-395，单组完成行按保存规则显示整秒。见 tasks/i18n-20261213/current/WAVE330.md。 -->
+<!-- Changelog 2026-12-17 FL-393，通顶封面须检查滚动、回顶、退出时系统栏对比度。见 tasks/i18n-20261213/current/WAVE324.md。 -->
+<!-- Changelog 2026-12-17 FL-391，计划课卡与时间线按实际卡色验读数。见 tasks/i18n-20261213/current/WAVE322.md。 -->
+<!-- Changelog 2026-12-17 FL-390，损坏的译文按显示字段或完整教学单元回退。见 tasks/i18n-20261213/current/WAVE318.md。 -->
+<!-- Changelog 2026-12-17 FL-388、389，进度保留当前球形与杆位，辅助字号双列按完整标题分配空间。见 tasks/i18n-20261213/current/WAVE306.md。 -->
+<!-- Changelog 2026-12-17 FL-387，训练录入保留组序与杆位，局和次用成功数，合计与行读屏取当前动作原计量。见 tasks/i18n-20261213/current/WAVE304.md。 -->
+<!-- Changelog 2026-12-16 FL-386，翻袋、解球练习使用当前俯视桌面投影避让题目和结果。见 tasks/i18n-20261213/current/WAVE298.md。 -->
+<!-- Changelog 2026-12-16 FL-385，BTRuleNoticeCenter.show 对原文保留消息身份，新事件通过 localize 投递当前语言。已本地化的输入沿用原值。见 tasks/i18n-20261213/current/WAVE294.md。 -->
+
+<!-- Changelog 2026-12-16 FL-384，标注按图内实际可用区域排布，计入胶囊内边距，检查两图和图外同名词条。见 tasks/i18n-20261213/current/WAVE288.md。 -->
+<!-- Changelog 2026-12-16 FL-383，答题页核对单入口、双入口与目标页，保留历史原文。见 tasks/i18n-20261213/current/WAVE286.md。 -->
+<!-- Changelog 2026-12-16 FL-382，角度答案卡核对整数和度数，最近记录保留小数。见 tasks/i18n-20261213/current/WAVE284.md。 -->
+<!-- Changelog 2026-12-16 FL-381，休息时长使用系统 UIPickerView，计时刷新保留当前滚动位置。见 tasks/i18n-20261213/current/WAVE282.md。 -->
+<!-- Changelog 2026-12-16 FL-380，DrillRecordView 接收本场动作选项，恢复同一场训练时保留每组起点。见 tasks/i18n-20261213/current/WAVE280.md。 -->
+<!-- Changelog 2026-12-16 FL-379，外观读值按生效语言展示，选项组保留视觉基准并扩展命中区域。见 tasks/i18n-20261213/current/WAVE274.md。 -->
+<!-- Changelog 2026-12-16 FL-378，逐杆球号缩写纳入校对，组件 API 不变。见 tasks/i18n-20261213/current/WAVE264.md。 -->
+<!-- Changelog 2026-12-16 FL-377，全量译稿以源清单逐项读回。组件 API 不变。见 tasks/i18n-20261213/current/WAVE260.md。 -->
+<!-- Changelog 2026-12-16 FL-376 补充，错误提示须在数字键盘打开时可见。见 tasks/i18n-20261213/current/WAVE258.md。 -->
+<!-- Changelog 2026-12-16 FL-376 总数草稿保留，错误显示于成绩行下方，确认、结束和写入均需有效成绩。见 tasks/i18n-20261213/current/WAVE250.md。 -->
+<!-- Changelog 2026-12-16 FL-375 订阅管理按钮随文字增高，整行可点，最小高度 44 pt。见 tasks/i18n-20261213/current/WAVE248.md。 -->
+<!-- Changelog 2026-12-16 FL-014 补充。会员方案加载超时后显示本地化重试，购买须等商品可用。退出取消等待不显示失败。见 tasks/i18n-20261213/current/WAVE238.md。 -->
+<!-- Changelog 2026-12-16 FL-347 补充，内部精讲清单错版保留文字参数，正文与图集统一校验。见 tasks/i18n-20261213/current/WAVE232.md。 -->
+<!-- Changelog 2026-12-16 FL-033 补充，iOS 17 心得多语言测试使用已托管关系。组件 API 不变。见 tasks/i18n-20261213/current/WAVE208.md。 -->
+<!-- Changelog 2026-12-16 FL-372、FL-373 动作库跨列切语原位与 iOS 17 模板命名。见 tasks/i18n-20261213/current/WAVE196.md。 -->
+<!-- Changelog 2026-12-16 FL-374 补记可选到本地当天，上午可容纳保存时的中午值，按日校验与历史口径不变。 -->
+<!-- Changelog 2026-12-16 FL-371 补记与改分从输入到回写统一解析十进制数字。见 tasks/i18n-20261213/current/WAVE190.md。 -->
+
+<!-- Changelog 2026-12-16 FL-370 每日清台手机横屏恢复旧布局时，底部安全区差值须由同次原生测量证实，单键坐标仍按窗口归一化。见 tasks/i18n-20261213/current/WAVE178.md。 -->
+<!-- Changelog 2026-12-16 FL-369 历史工具标题用 btText，读数用 btTextAnnotation。见 tasks/i18n-20261213/current/WAVE174.md。 -->
+<!-- Changelog 2026-12-15 FL-367、FL-368 今日安排删除失败与周目标提示归属，来源 tasks/i18n-20261213/current/WAVE164.md。 -->
+<!-- Changelog 2026-12-15 DR-503、FL-363 按钮换行、模版入口和精讲避让。来源 tasks/i18n-20261213/current/WAVE14.md。 -->
+<!-- Changelog 2026-12-14 FL-357 引导页按钮的最小框和命中形状放进标签。来源 tasks/i18n-20261213/current/WAVE12.md。 -->
+<!-- Changelog 2026-12-14 DR-502 组件行为。首次引导、资料旧值与账号提示，来源 tasks/i18n-20261213/current/WAVE12.md。 -->
+<!-- Changelog 2026-12-14 FL-356 登录和账号绑定按操作和错误类型生成本地提示，微信组件开放原失败类型。 -->
 <!-- Changelog 2026-12-14 DR-500 登录页根据本机安装与配置展示微信，账号安全按绑定状态提示，见 docs/05 与 tasks/i18n-20261213/current/E1-LOGIN.md。 -->
 <!-- Changelog 2026-12-13 FL-347 三语样例按原图比例显示桌面，分离图内读数，未改变生产资源。 -->
 <!-- Changelog 2026-12-13 FL-346：三语独立样例底栏命中与计分回归，生产组件 API 不变。 -->
@@ -311,6 +384,8 @@
 <!-- Changelog 2026-10-13: DR-386 / BTTeachingTablePage新增displayMenuItems，默认空；角度与瞄准三个独立显示开关，保留原假想球圆环。 -->
 # UI 实施规范（UI Implementation Spec）
 
+> [CuePhys 品牌视觉标准与定稿图](../docs/design/CuePhys品牌视觉标准.md)（2026-12-20 整理）覆盖商店、启动、六页引导、资料背景、Pro 与官网光影。普通 Tab 的视觉建议单列，页面交互和组件契约保持原有范围。
+
 DR-392（2026-10-14）：DrillSceneController在3D按当前杆实际出杆方向初始化共享第三人称，运动／落袋收尾保持机位；全桌停稳0.7秒后共享曲面转镜，结束后开始下一杆瞄准。连续走位沿用实际球位与朝向；独立示例依据保存after/before识别重新摆球，先在原机位平滑换球形（恢复已进袋目标球），完成后才转下一杆第三人称（r2／FL-153）。暂停转镜保留可见姿态，末杆保留结果，缺球或不可行时停在现场并显示原因。契约／验证见[序列镜头记录](DRILL-SEQUENCE-CAMERA-20261014.md)。
 
 DR-391（2026-10-13）：每日清台与练习击球页取消用户可见袋号，按实际横桌／竖桌布局统一方位名；横桌上／下中袋、竖桌左／右中袋，角袋随投影映射。3D沿用当前2D参考、镜头转动不改名；横竖切换更新。想三球用“第1杆目标袋”等区分击球顺序与袋口身份，紧凑按钮分两行。契约／验证见[袋口命名记录](POCKET-NAMING-20261013.md)。
@@ -617,6 +692,7 @@ struct BTLevelBadge: View {
 
 **文件路径**：
 - `BTContentGridCard.swift` — 上封面下文案外壳（圆角 / 描边 / 标题两行 / 元信息一行）
+  - DR-505 · `titleLineLimit` 默认为 2。传入正整数时保留原有行数和 `reservesTitleSpace` 规则，传入 `nil` 时标题按实际高度换行。英文官方计划在训练首页和计划列表采用完整标题，同行封面顶部对齐。练习页等高卡片不受影响。
 - `BTLibrarySearchBar.swift` / `BTLibrarySectionHeader.swift`
 - `PracticeCoverVisual.swift` + `BTPracticeCover.swift` — 静态确定性封面（禁网格内启动 VM/求解器/完整 SceneKit 页）
 - 消费方：`AngleHomeView`、`DrillListView`/`BTDrillGridCard`、`TrainingHomeView`/`PlanListView`
@@ -731,13 +807,14 @@ DR-123（2026-09-09）：`proBadgeState` 返回 nil 不显示角标，Bool 表�
 
 ### 2.8 BTTogglePillGroup（新建）
 
-**文件路径**：`QiuJi/Core/Components/BTTogglePillGroup.swift`
+**文件路径**：`CuePhys/Core/Components/BTTogglePillGroup.swift`
 **设计参考**：`ui_design/tasks/A-06/stitch_task_06_02/code.html`
 
 | 属性 | 规范 |
 |------|------|
 | 选中 | btPrimary 填充 + 白字 |
-| 未选中 | 白底 + btSeparator 边框 + btText 文字 |
+| 未选中 | btBGSecondary 底 + btSeparator 边框 + btTextSecondary 文字 |
+| 单项禁用（DR-507） | btTextTertiary 文字与原生 disabled 语义，保留位置。通用设置的 120 帧暂时禁用，旧 120 选中 60。其他分组默认不禁用任何选项。 |
 | 高度 | 36pt |
 | 圆角 | BTRadius.full（胶囊形）|
 
@@ -747,6 +824,7 @@ DR-123（2026-09-09）：`proBadgeState` 返回 nil 不显示角标，Bool 表�
 struct BTTogglePillGroup<T: Hashable>: View {
     let options: [T]
     @Binding var selected: T
+    var disabledOptions: Set<T> = []
     let label: (T) -> String
 }
 ```
@@ -849,7 +927,11 @@ struct BTSetInputGrid: View {
 }
 ```
 
-### 2.12 BTRestTimer（新建）
+### 2.12 组间休息
+
+**训练记分页（DR-506，2026-12-19 用户纠正）**　[ActiveTrainingView](../CuePhys/Features/Training/Views/ActiveTrainingView.swift) 保留改版前的居中休息弹窗。原遮罩为黑色 32% 不透明度，不加磨砂。标题和最小化沿用原顶部一行，按钮位于表盘下方，常规字号横排、辅助字号纵排。弹窗不占用或改变训练列表空间。表盘沿用原 200 pt 基准和 232 pt 上限，仅内部改成金属表圈、刻度、等宽数字、白球和连续进度弧，最后 10 秒用 btAccent。最小化只收起休息卡。提醒、跨页浮窗与系统实时活动沿用既有规则。
+
+**独立组件 BTRestTimer（历史预览，训练记分页不调用）**
 
 **文件路径**：`QiuJi/Core/Components/BTRestTimer.swift`
 **设计参考**：`ui_design/tasks/A-05/stitch_task_05_02/screen.png` + `code.html`
@@ -1022,6 +1104,15 @@ struct BTShareCard: View {
 | ProfileView（访客） | BTButton.primary | `tasks/P2-03/stitch_task_p2_03_guestprofile_02/screen.png` | 同目录 |
 | OnboardingView | BTButton.primary/text | `tasks/P2-04/stitch_task_p2_04_02/screen.png` | 同目录 |
 | LoginView | Apple、可用时的微信、游客体验 | `tasks/i18n-20261213/current/E1-LOGIN.md` | DR-500 |
+| LoginView、SettingsView 绑定 | 服务端错误按操作和类型本地化，保持取消静默与建号确认。 | `tasks/i18n-20261213/current/WAVE11.md` | FL-356 |
+| OnboardingView | 繁英图注在默认字号的小屏预留两行，按计划卡绘制边界留白，全文可滚动。 | `tasks/i18n-20261213/current/WAVE12.md` | FL-358 |
+| ProfileAvatarView、BTProfileGameBall | 头像和性别标识使用一份辅助名称，未填写性别时不猜测。装饰球按球号描述，权益独立。 | `tasks/i18n-20261213/current/WAVE12.md` | FL-359 |
+| BTButtonStyle.wrappingPrimary | 动作详情的长标签依内容增高，最小高度 52 pt。原 primary 仍为 52 pt。 | `tasks/i18n-20261213/current/WAVE14.md` | DR-503 |
+| BTTemplateCard、BTTemplateMenuIcon | 标题可见高度 24 pt，标题和菜单独立命中且至少 44 pt 高，首行动作紧接标题。列宽不足改单列。 | `tasks/IMPLEMENTATION-LOG.md` | DR-503、DR-113 |
+| DrillTutorialView | 文字避开悬浮箭头，图片保留正常宽度。展开和滚动过程中复验。 | `tasks/FAILURE-LOG.md` | FL-363 |
+| IntroHeader | 跳过按钮的标签以 44 × 44 pt 为最小命中区，复验边缘点按。 | `tasks/i18n-20261213/current/WAVE12.md` | FL-357 |
+| IntroHeader、OnboardingView | 默认跳过按钮按当前语言显示，介绍页提供独立按钮名。繁英在第 1、2、6 页原图下增加可滚动说明。 | `tasks/i18n-20261213/current/WAVE12.md` | DR-502 |
+| PersonalInfoView、AccountConsentAlerts | 历史球种未列在当前选项时显示原值对应名称。账号事项按操作和当前语言显示，已注销与同步失败分开。 | `tasks/i18n-20261213/current/WAVE12.md` | DR-502 |
 | PhoneLoginView | BTButton.primary/text | `tasks/P2-05/stitch_task_02_05_phoneloginview/screen.png` | 同目录 |
 | SubscriptionView | BTButton.primary | `tasks/P2-06/stitch_task_p2_06_02/screen.png` | 同目录 |
 
@@ -1512,6 +1603,20 @@ SceneKit训练辅助实线/虚线/进球线/垂直线、假想球环、接触/�
 
 ## Changelog
 
+2026-12-20 · FL-428 续 · [跨页复核](i18n-20261213/current/WAVE570.md)增加标题与指标、官方球形与编辑原值、默认昵称与自取同名的分别验收。
+
+2026-12-20 · FL-428 · [训练记录](i18n-20261213/current/WAVE564.md)的官方名称、达标标准和读屏文本按当前语言显示，个人模板和心得保留输入原文。核验保存前后及重启后同一条记录。
+
+2026-12-18 · FL-427 · [答题重试](i18n-20261213/current/WAVE528.md)与选择器小字按实际按钮、列表勾选后的背景核对，保留辅助字号和边缘点按证据。
+
+2026-12-18 · FL-426 · [动作搜索验收](i18n-20261213/current/WAVE526.md)分开核旧名称输入、动作身份与当前语言标题。
+
+2026-12-18 · DR-505、FL-425 · 英文计划卡适配。训练首页和帮助进入的计划列表允许完整换行，按实际字型高度及原图核对。[原始截断](../output/i18n-20261213/wave14/review-zdhw/index.html#m0)。
+
+2026-12-18 · FL-418 至 FL-424 · 三语界面验收。按实际译包与排课核对名称和组序。[详情长标题](i18n-20261213/current/WAVE458.md)需完整可读，[表头](i18n-20261213/current/WAVE466.md)和统计标签需核对单行字形。[引导图](i18n-20261213/current/WAVE506.md)随底图重核，帮助页按主窗口验边界，[统计筛选](i18n-20261213/current/WAVE514.md)需避开固定栏并能从空状态返回。
+
+2026-12-17 · FL-399 · 计分显示修正。训练总览、单项卡和混合计量历史详情须在屏幕上能区分相同读数。历史逐组依记录单位，单项合计仅标一致且已知的单位。参见[训练](i18n-20261213/current/WAVE360.md)与[历史](i18n-20261213/current/WAVE362.md)。
+
 2026-12-06 · FL-332 r2：用户选择原始皮头，撤销模型球杆附加球冠／侧面；原网格保真与定位复验取代12-05外观方案。见 `tasks/cue-tip-original-20261206/RESULTS.md`。
 
 2026-12-05 · FL-332：皮头球冠按原皮头外缘连续连接；材质局部网格读取识别 polygon 计数头和位置／UV通道。页面组件API无变化；验证范围见 `tasks/cue-tip-20261205/RESULTS.md`。
@@ -2000,6 +2105,8 @@ DR-276（2026-09-13）：完整预测可解析补齐纯台面自旋尾段；时�
 
 | 2026-09-06 | DR-114：五个 Tab 共用 BTBlueprintBackground 静态几何线稿，按页面控制图案密度 | 用户确认推广训练页背景 | 五个 Tab 根页 / Core Components | output/tab-blueprint/ |
 
+| 2026-12-15 | DR-503 长按钮与紧凑标题 | 组件行为 | 动作详情、训练首页和计划列表 | tasks/i18n-20261213/current/WAVE14.md |
+| 2026-12-15 | FL-363 悬浮操作遮字 | 缺陷修复 | 精讲滚动区域 | tasks/i18n-20261213/current/WAVE14.md |
 | 2026-09-06 | DR-113：模版方形封面、三行预留与横向双列动作、右侧状态标签和整次训练计数 | 用户预览确认及方形裁定 | BTTemplateCard / TrainingHome / PlanList | output/template-card-layout/ |
 
 | 2026-09-06 | DR-109：今日安排逐动作缩略图与同栈详情；计划动作补右箭头提示 | 用户逐动作查看要求 | TrainingHomeView / PlanDetailView | output/today-drill-links/ |
@@ -2462,7 +2569,9 @@ ShotObservationMenu(vm:identifierPrefix:)：全桌/母球/目标球/目标袋，
 
 ## 球杆外观（DR-196）
 
-设置 → 球杆外观：原款默认；小头/大头各五款，分类只描述样式。每项展示整杆、后把近景和材质说明，点选本地保存；共享场景更新、原款恢复，不影响尺寸/击球参数。前节近景在资产验收中单独检查，主题图案需真正接入装饰区，并保留实物木材分区和前节剑纹。
+DR-508 · 共享开球准备及出杆显示黑色红银饰环冲杆。停稳或取消恢复打杆。保留显示权限和击球参数，冲杆不进入打杆列表。
+
+设置 → 球杆外观：保留原款，新安装默认墨龙；小头/大头各五款，分类只描述样式。每项展示整杆、后把近景和材质说明，点选本地保存；共享场景更新、原款恢复，不影响尺寸/击球参数。前节近景在资产验收中单独检查，主题图案需真正接入装饰区，并保留实物木材分区和前节剑纹。
 
 DR-195补充：用户术语为「颗星参考点」。设置新增默认开启的「显示颗星参考点」，本地偏好与球桌风格独立，预览随之切换。粉色款白袋口为用户明确例外。
 
@@ -3613,6 +3722,10 @@ Changelog（2026-10-26 / FL-207）：覆盖DR-433/434两球评分详情约定；
 
 共用BTTrainingModePicker限题/自由训练，锁标复用统计BTProBadge；用户修订后开始/重开/再来一局保持纯文字，额度耗尽点击直达订阅，取消保留现场。业务与验证见[执行卡](table-page-adaptation/PRO-TRAINING-ACCESS-20261026.md)。
 
+## DR-509 · 球库明暗（2026-12-21）
+
+不可手动回库时，留台正常、离桌灰显。可手动回库时，在桌灰显、在库正常。有效在桌选择与规划角色保持正常，灰显统一为 30% 不透明度。开球按整架重算，离桌清圈，重打按真实摆位恢复。见[球桌规范 TP06](../docs/design/table-pages/球桌页面统一规范.md)与[验证范围](table-page-adaptation/PALETTE-STATE-20261221.md)。
+
 ## DR-443 · 练习球库与袋口角色 API（2026-10-27，v1）
 
 `BTTablePlanningControls`新增可选`paletteKeys`（默认nil，沿原列表）及`paletteRoles`（默认空，沿原外观）。实际球数同时用于预留和绘制；`BTTeachingBallRole`的current/next使用PocketLeatherAppearance同源蓝/绿圈，completed淡化，upcoming无角色圈，配套无障碍值。三球传固定三球数组，不因进袋删槽。
@@ -3810,7 +3923,7 @@ TP17按目标最终进袋、未进袋首库、无库最终停稳、未碰目标�
 
 ### DR-485 · CuePhys欢迎页进度（2026-11-30）
 
-`IntroWelcomeView(percentage: Int = 0)`接收0–100整数，窗口宽56%（最大360pt）×3pt圆角绿色条与等宽百分比同源，条本体居中、两侧等宽文字槽平衡右侧百分比（DR-485 r3）；按用户红线反馈置于全页底部安全区上32pt，与中央品牌组合独立定位（DR-485 r2）；不改变原组合布局。`StartupProgress`按入口/owner保存幂等回执，首页四项、介绍/资料/通知直达两项。`startupServicesReady`只在本地服务配置完成后置true；`startupReport`由真实内容及统计读取完成路径调用。欢迎页从挂载起至少展示2秒，与准备并行，双条件满足后以0.35秒easeInOut透明度交叉过渡进入入口；加载超过2秒不再追加固定等待。欢迎层zIndex为1并显式保持深色，避免移除时落到底页后或文字变色；过渡完成才开放入口触摸及辅助功能。系统减少动态效果时直接切换。失败仍受最短展示约束，之后进入原恢复界面，不增加成功项。后台返回不重建欢迎层。Q仅一次1.7秒linear透明度淡入，不旋转/缩放/循环（DR-485 r7）。
+DR-485 r8（2026-12-21）使用 `IntroWelcomeView(percentage:onFilmEnded:)`。开球片 3 秒，播完回调与目标入口就绪同时满足后按原 0.35 秒交叉淡入。挂载 3.35 秒后允许跳过缺失或停滞的影片，入口就绪仍为必要条件。减少动态效果时静态展示 2 秒，符合预绘条件的手机首页沿用 2.25 秒，直接切换。进度仅显示 `StartupProgress` 对当前入口的真实回执，失败沿用恢复流程。保持深色欢迎层和下方入口的触摸及辅助功能隔离，过渡完成后开放操作。后台返回不重建欢迎层。
 
 
 ### 2026-11-30 Changelog · FL-309
@@ -3830,3 +3943,13 @@ TP17按目标最终进袋、未进袋首库、无库最终停稳、未碰目标�
 2026-12-02 DR-489 验证补记：完整构建、64宿主及3原生方法最终通过（原失败与复验分列）；每日2D/第一/第三人称原图已审，倒置已复现及修正。真机/iPad未验，队列已收尾。详 `tasks/table-page-adaptation/AIM-CLOSEUP-HEADING-20261202.md`。
 
 2026-12-04 · FL-076补充：共享接触阴影可见性与位置／透明度统一来自同一渲染状态；放球首帧跨线程交错、运动GPU跟随与临时副本分别验证。见 `tasks/table-page-adaptation/PALETTE-SHADOW-20261204.md`。
+
+<!-- Changelog 2026-12-21 欢迎页进度第八次修订，开球片延长至 3 秒，跟随片尾和入口就绪退场。 -->
+
+## DR-513　年龄确认与游客入口
+
+年龄题保留七档、跳过和返回。已选时以原生确认框提供「返回修改」和「确认」。登录恢复系统年龄确认弹窗，保留原文案和浅色外观。深色弹窗显示时压暗下层登录内容，避免 Apple 按钮透出干扰年龄选项。暂不回答回到游客状态，系统省略取消行时可点弹窗外关闭。「我的」底部与账号退出同位置，一键退出游客模式。直接回到正常登录页，保留本机记录和年龄状态，重启仍在登录页。显示 Apple 和可用的微信登录。手选未满后，退出再点登录重新选择年龄。确认已满且授权成功才更正，已知未满生日仍拦截。两类游客均可点「暂不登录，先体验」回到原游客。顶部头像整行保留登录或查看限制与更正说明。见[记录](ui-reviews/UR-20261222-age-exit.md)。
+
+## DR-514　F5 掠风贯通版
+
+App 图标采用完整渐变方图。训练页眉、启动、引导、登录、关于、Pro、分享及球房统一使用同一透明轮廓。六袋口沿用原有上下组合，保留桌侧文字。页眉的标语对齐 F5 可见底边。见[资源和验证](table-page-adaptation/F5-20261223.md)。

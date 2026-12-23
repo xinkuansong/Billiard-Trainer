@@ -1,0 +1,67 @@
+key	zh-Hans	zh-Hant	en
+layoutTipPosition	击球点	擊球點	Tip position
+layoutPower	力度	力道	Shot speed
+layoutCueSpeed	杆速	球桿速度	Cue speed
+layoutElevate	抬杆角度	抬桿角度	Cue elevation
+layoutAim	方向	瞄準方向	Aim
+layoutOverhead	临时俯视	暫時俯視	Overhead preview
+layoutPocketPreview	按住查看进球线	按住查看進球線	Hold to view the potting line
+layoutThirdPerson	第三人称	第三人稱	Third-person view
+layoutObserve	第三人称观察	第三人稱觀察	Observe in third person
+layoutFirstPerson	第一人称瞄准	第一人稱瞄準	First-person aiming
+layoutRails	库数	碰庫次數	Rail count
+layoutDemo	示范	示範	Demo
+layoutRetryShot	重打	重打	Retry shot
+layoutReplay	回放	重播	Replay
+layoutHint	辅助	輔助	Aiming aid
+layoutSubmit	提交	送出	Submit
+layoutNextQuestion	下一题	下一題	Next question
+layoutSidespinLevel	左右塞第{index}档	左右塞第 {index} 段	Sidespin setting {index}
+layoutHeightLevel	高低杆第{index}档	打點高度第 {index} 段	Tip height setting {index}
+layoutCancelInput	取消输入	取消輸入	Cancel entry
+layoutBackspace	退格	退格	Backspace
+layoutSubmitAnswer	提交答案	送出答案	Submit answer
+layoutDigit	数字 {digit}	數字 {digit}	Digit {digit}
+layoutAnswer	答题	作答	Answer
+layoutSolverMode	求解或自由	求解或自由練習	Solver or free play
+layoutNextSolution	下一解	下一個解	Next solution
+layoutRetry	重试	再試一次	Try again
+layoutMeasure	测量	量測	Measure
+layoutRestart	重新开始	重新開始	Restart
+layoutDrawLine	直线	直線	Straight line
+layoutMeasureDistance	量距离	量距離	Measure distance
+layoutMeasureAngle	量角度	量角度	Measure angle
+layoutClearMeasurement	清除	清除量測	Clear measurement
+layoutFinish	完成	完成	Done
+layoutSort	排序	排序	Sort
+layoutSortRightLeft	右→左	右→左	Right to left
+layoutSortLeftRight	左→右	左→右	Left to right
+layoutDeleteBall	删球	刪除球	Delete ball
+layoutDeleteLine	删线	刪除線段	Delete line
+layoutRearrange	重摆	重新擺球	Reset balls
+layoutBreak	开球	開球	Break
+layoutRerack	重开	重新排球開球	Rack again
+layoutPreviousShot	上一杆	上一桿	Previous shot
+layoutPreviousStep	上一步	上一步	Previous step
+layoutNextShot	下一杆	下一桿	Next shot
+layoutReplaySequence	重播	重新播放	Replay sequence
+layoutClearConstraints	清除约束	清除限制	Clear constraints
+layoutConstraintTool	约束工具	限制條件工具	Constraint tool
+layoutNewRack	再来一局	再打一局	Play another rack
+layoutDemoUnavailable	无法演示	無法示範	Demo unavailable
+layoutPausing	暂停中	正在暫停	Pausing
+layoutStart	开始	開始	Start
+layoutPlayDemo	击打	播放示範	Play demo
+layoutPause	暂停	暫停	Pause
+layoutResume	继续	繼續	Resume
+layoutBreaking	开球中	開球中	Breaking
+layoutCalculating	计算中	計算中	Calculating
+layoutShoot	击球	擊球	Shoot
+layoutShooting	击球中	擊球中	Shot in progress
+layoutRetrySave	重试保存	重新儲存	Retry save
+layoutRetryCalculation	重试计算	重新計算	Retry calculation
+layoutSkip	跳过	略過	Skip
+layoutViewSummary	查看总结	查看總結	View summary
+layoutNewRoute	新轨迹	新路線	New path
+layoutStop	停止	停止	Stop
+layoutReturnCueBall	放回母球	放回母球	Return cue ball

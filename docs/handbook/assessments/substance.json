@@ -1,0 +1,1814 @@
+{
+  "engineering.access.clearance": {
+    "evidence": [
+      "CuePhys/Features/PositionPlay/ViewModels/DailyClearanceController.swift#L81-L111",
+      "CuePhys/Features/PositionPlay/ViewModels/DailyClearanceController.swift#L92-L117"
+    ],
+    "finding": "当天已用额度时，继续已开杆草稿与另开新局走不同分支。跨日摆好球后才首次开杆，以击球时的日期计次。升级成功且有待选球种时回到手动摆球。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.access.consent": {
+    "evidence": [
+      "CuePhys/Data/Services/AccountDataCoordinator.swift#L147-L201",
+      "CuePhys/Data/Services/AccountDataCoordinator.swift#L204-L225",
+      "CuePhys/Data/Services/AuthState.swift#L236-L255"
+    ],
+    "finding": "登录、开启云同步和同意合并各有独立判断。拒绝合并仍可同步账号自己的训练，游客记录和队列留在本机。前台激活不能替用户确认。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.access.identity": {
+    "evidence": [
+      "CuePhys/Data/Services/AuthService.swift#L57-L79",
+      "CuePhys/Data/Services/AuthService.swift#L90-L129",
+      "CuePhys/Data/Services/AuthState.swift#L189-L234",
+      "CuePhys/Data/Services/AuthState.swift#L580-L608",
+      "CuePhys/Features/Profile/Views/FirstRunProfileView.swift#L65-L74",
+      "CuePhys/Features/Profile/Views/FirstRunProfileView.swift#L86-L105",
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L220-L251",
+      "CuePhys/Features/Profile/Views/LoginView.swift#L23-L55",
+      "CuePhys/Features/Profile/Views/LoginView.swift#L264-L295",
+      "CuePhys/Features/Profile/Views/LoginView.swift#L328-L356"
+    ],
+    "finding": "首次引导返回修改不提交。取消年龄确认不发起授权。受限游客点击退出可查看更正联系方式，受保护的记录不合并。授权交换跨过退出或换号时要查会话世代，凭据两项写入若有失败会清理，避免只留半套登录状态。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.access.quota": {
+    "evidence": [
+      "CuePhys/Core/Training/TrainingProject.swift#L6-L10",
+      "CuePhys/Core/Training/TrainingProject.swift#L7-L10",
+      "CuePhys/Core/Training/TrainingProject.swift#L7-L8",
+      "CuePhys/Core/Training/TrainingQuotaLedger.swift#L87-L118",
+      "CuePhys/Data/Services/StoreKitService.swift#L69-L91",
+      "CuePhys/Features/AngleTraining/AngleUsageLimiter.swift#L142-L165",
+      "CuePhys/Features/AngleTraining/AngleUsageLimiter.swift#L174-L180",
+      "CuePhys/Features/AngleTraining/AngleUsageLimiter.swift#L19-L55",
+      "CuePhys/Features/AngleTraining/AngleUsageLimiter.swift#L20-L55",
+      "CuePhys/Features/AngleTraining/AngleUsageLimiter.swift#L66-L87",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L78",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L674-L682",
+      "CuePhys/Features/MultiBallPractice/MultiBallPracticeController.swift#L134-L149",
+      "CuePhys/Features/MultiBallPractice/MultiBallPracticeController.swift#L293-L313",
+      "CuePhys/Features/MultiBallPractice/MultiBallPracticeController.swift#L563-L595",
+      "CuePhys/Features/MultiBallPractice/MultiBallPracticeController.swift#L617-L623"
+    ],
+    "finding": "普通专项每天免费 5 题，多球走位每天免费 1 局。多球常规一轮 5 局，同一项目的二维和三维入口共用计数。自由练习需要 Pro，不能按常规轮长判断结束。载入新局时先校验资格再预留额度，保存失败会释放预留，保存成功后核对计次。已开局内的击球另查当前状态与选球计划。练习主页只拦需登录或升级，进入路由本身不能证明已获得权益。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.build.client": {
+    "evidence": [
+      "CuePhysLiveActivity/CuePhysLiveActivityBundle.swift#L8-L15",
+      "Packages/CuePhysWeChat/Package.swift#L1-L17",
+      "project.yml#L13-L15",
+      "project.yml#L246-L268",
+      "project.yml#L339-L341",
+      "project.yml#L45-L71"
+    ],
+    "finding": "主应用依赖计时活动扩展和本地微信包装包。题库与袋口表在构建前检查，模型资源在构建后核对，两个阶段排查的对象不同。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.pro.catalogue": {
+    "evidence": [
+      "CuePhys/Features/Profile/Views/ProOffer.swift#L3-L29",
+      "CuePhys/Features/Profile/Views/ProOffer.swift#L48-L60",
+      "CuePhys/Features/Profile/Views/SubscriptionStatusView.swift#L195-L201",
+      "CuePhys/Features/Profile/Views/SubscriptionStatusView.swift#L54-L63",
+      "CuePhys/Features/Profile/Views/SubscriptionView.swift#L179-L191",
+      "CuePhys/Features/Profile/Views/SubscriptionView.swift#L568-L572"
+    ],
+    "finding": "平板全屏、其他设备用弹层。已购页和购买页都使用 ProOffer，并由各自宿主显示恢复结果。新增付费工具要同时核路由标记与两种状态。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.pro.purchase": {
+    "evidence": [
+      "CuePhys/Data/Services/StoreKitService.swift#L128-L168",
+      "CuePhys/Data/Services/SubscriptionManager.swift#L200-L233",
+      "CuePhys/Data/Services/SubscriptionManager.swift#L637-L646",
+      "CuePhys/Data/Services/SubscriptionManager.swift#L661-L682",
+      "CuePhys/Data/Services/SubscriptionManager.swift#L661-L734"
+    ],
+    "finding": "付款前已有待核终身权益会直接返回确认中。进入付款后的待批准或待确认，才在会话仍匹配时写等待商品标识。两种等待不能用同一个字段判断。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.pro.restore": {
+    "evidence": [
+      "CuePhys/Data/Services/StoreKitService.swift#L171-L207",
+      "CuePhys/Data/Services/StoreKitService.swift#L85-L91",
+      "CuePhys/Data/Services/SubscriptionManager.swift#L187-L207",
+      "CuePhys/Data/Services/SubscriptionManager.swift#L535-L576",
+      "CuePhys/Data/Services/SubscriptionManager.swift#L756-L828",
+      "tasks/PRO-1220.md#L11-L14",
+      "tasks/PRO-1220.md#L3-L14",
+      "tasks/PRO-1220.md#L9-L14",
+      "tasks/PRO-1220.md#L138-L140",
+      "tasks/PRO-1220.md#L143-L146"
+    ],
+    "finding": "恢复只发起一次系统同步。按账号重读权益，终身交易仍待核时等一秒再读。原机早期五次手动同步没有查到有效终身交易。随后原机已自动识别本人新购的 Sandbox 权益。",
+    "gap": "仍缺原交易的归属，以及有效购买下主动恢复、异机和撤销的实测。",
+    "owner": "支付测试",
+    "result": "pending",
+    "scope": "静态实现"
+  },
+  "engineering.store.clearance": {
+    "evidence": [
+      "CuePhys/Data/Services/DailyClearanceStore.swift#L11-L48",
+      "CuePhys/Data/Services/DailyClearanceStore.swift#L140-L182",
+      "CuePhys/Data/Services/DailyClearanceStore.swift#L98-L138",
+      "CuePhys/Features/PositionPlay/ViewModels/DailyClearanceController.swift#L340-L345"
+    ],
+    "finding": "草稿、完成记录、使用日、偏好球种各有存储键。删草稿会保留独立写入的使用日和同日完成记录。恢复已开始的草稿时按首次开球时间或开始时间尝试补记。结算先保存完成记录，再清草稿。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.store.deletion": {
+    "evidence": [
+      "CuePhys/Data/Services/AccountDataCoordinator.swift#L100-L126",
+      "backend/src/services/accountDeletion.js#L34-L78",
+      "backend/src/services/accountDeletion.js#L9-L31"
+    ],
+    "finding": "服务端删除用户资料并清关联数据，Apple 撤销未完成会保留待处理状态。本机另把训练和球形转为游客所有，丢弃原账号队列，两端保留范围不同。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.store.history": {
+    "evidence": [
+      "CuePhys/Data/Services/TrainingHistoryRead.swift#L68-L92",
+      "CuePhys/Data/Services/TrainingHistoryRead.swift#L94-L133",
+      "CuePhys/Data/Services/TrainingReadCommit.swift#L175-L189",
+      "CuePhys/Data/Services/TrainingReadCommit.swift#L223-L244"
+    ],
+    "finding": "读取先放宽一天再按日历时区过滤。有待维护或不可读键会报版本过期，不能按无训练处理。日列表默认取 64 条，多取一条判断是否有下页。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.store.profile": {
+    "evidence": [
+      "CuePhys/Data/Services/OwnerProfileStore.swift#L309-L346",
+      "CuePhys/Data/Services/OwnerProfileStore.swift#L348-L374",
+      "docs/00-讨论记录.md#L81-L83",
+      "CuePhys/Data/Services/OwnerProfileStore.swift#L134-L156",
+      "CuePhys/Data/Services/OwnerProfileStore.swift#L348-L363",
+      "CuePhys/Data/Services/FirstRunProfileFlow.swift#L147-L164",
+      "CuePhys/Features/Profile/Views/PersonalInfoView.swift#L305-L313",
+      "CuePhys/Features/Profile/Views/PersonalInfoView.swift#L344-L366",
+      "CuePhys/Features/Profile/Views/PersonalInfoView.swift#L449-L466"
+    ],
+    "finding": "游客的球种、球龄只显示已保存的选项。修改周目标不会补写跳过的两项。旧值保留。账号资料按服务端响应和当前身份更新，删除账号时只清对应缓存。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.store.schema": {
+    "evidence": [
+      "CuePhys/Data/Models/ModelContainerFactory.swift#L53-L73",
+      "CuePhys/Data/Models/QiuJiSchemaV3.swift#L195-L220",
+      "CuePhys/Data/Models/QiuJiSchemaV3.swift#L212-L225",
+      "CuePhys/Data/Models/QiuJiSchemaV6.swift#L3-L11",
+      "CuePhys/Data/Models/QiuJiSchemaV7.swift#L3-L9",
+      "CuePhys/Data/Models/QiuJiSchemaV3.swift#L244-L293",
+      "CuePhys/Data/Models/QiuJiSchemaV3.swift#L329-L361"
+    ],
+    "finding": "V7 增加训练读取模型，V1 至 V7 依次轻量迁移。旧组数按历史球形数整除，至少一轮。开库前用原始记录留存换算依据，匹配同库且全部条目可核对才恢复。已改列但无记录的历史库不重算。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.sync.coordinator": {
+    "evidence": [
+      "CuePhys/Data/Services/AccountDataCoordinator.swift#L261-L299",
+      "CuePhys/Data/Services/SyncQueueManager.swift#L106-L152",
+      "CuePhys/Data/Services/SyncRestoreService.swift#L97-L145"
+    ],
+    "finding": "上传只处理当前账号待办，再拉取训练和角度，之后处理球形。身份世代或同步选择变化会停止旧任务。缺服务器时间时保持原锚点，避免后续拉取跳过记录。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.sync.formations": {
+    "evidence": [
+      "CuePhys/Data/Services/CustomFormationSyncService.swift#L19-L30",
+      "CuePhys/Data/Services/CustomFormationSyncService.swift#L39-L91",
+      "CuePhys/Data/Services/CustomFormationSyncService.swift#L62-L76"
+    ],
+    "finding": "模板上传后若应答缺少记录，保留本机修改。全量重放从零读取，未完成前保留旧游标。排错时同时看待上传标记、分页进度和上界。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.sync.transport": {
+    "evidence": [
+      "CuePhys/Data/Services/BackendSyncService.swift#L181-L220",
+      "CuePhys/Data/Services/BackendSyncService.swift#L332-L344",
+      "CuePhys/Data/Services/BackendSyncService.swift#L346-L369",
+      "CuePhys/Data/Services/BackendSyncService.swift#L389-L392",
+      "CuePhys/Data/Services/BackendSyncService.swift#L400-L411",
+      "CuePhys/Data/Services/BackendSyncService.swift#L6-L26",
+      "CuePhys/Data/Services/SyncQueueManager.swift#L261-L265",
+      "backend/src/models/AngleTest.js#L3-L23",
+      "backend/src/models/TrainingSession.js#L42-L74",
+      "scripts/verify_sync_schema_alignment.py#L276-L286",
+      "scripts/verify_sync_schema_alignment.py#L312-L317",
+      "scripts/verify_sync_schema_alignment.py#L318-L343",
+      "scripts/verify_sync_schema_alignment.py#L76-L89"
+    ],
+    "finding": "续页优先发游标，首屏增量才传日期。旧角度回包缺题型会按 table2D 解码，缺误差按零处理，分析历史成绩时要区分兼容默认值与实际测量值。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "engineering.time.accuracy": {
+    "evidence": [
+      "CuePhys/Data/Repositories/Local/LocalAccuracyPracticeRepository.swift#L55-L86",
+      "CuePhys/Data/Repositories/Local/LocalAccuracyPracticeRepository.swift#L89-L105",
+      "CuePhys/Features/AccuracyPractice/AccuracyPracticeViewModel.swift#L874-L887"
+    ],
+    "finding": "只在页面可见、应用活跃且符合练习阶段时累计。分钟数按旧基线加活动秒数整除六十，未满一分钟的余量仍在秒数字段。旧载荷缺秒数需找回原记录。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "fps": {
+    "evidence": [
+      "tasks/IMPLEMENTATION-LOG.md#L39-L42",
+      "tasks/performance-control/LAUNCH-60-20261219.md#L3-L8",
+      "CuePhys/Data/Services/UserPreferences.swift#L80-L87",
+      "CuePhys/Features/Profile/Views/SettingsView.swift#L210-L218",
+      "CuePhys/Core/Components/BTTogglePillGroup.swift#L48-L74",
+      "CuePhys/Data/Services/UserPreferences.swift#L328",
+      "CuePhys/Data/Services/UserPreferences.swift#L213-L220",
+      "CuePhysTests/RenderQualityV62Tests.swift#L5836-L5856",
+      "CuePhys/Core/Scene/AngleSceneView.swift#L163-L166",
+      "CuePhys/Core/Scene/AngleSceneView.swift#L1429-L1453",
+      "tasks/performance-control/RENDER-BASELINE-20261218.md#L14-L21",
+      "tasks/performance-control/RENDER-BASELINE-20261218.md#L24",
+      "tasks/performance-control/RENDER-BASELINE-20261218.md#L14-L14",
+      "tasks/performance-control/RENDER-BASELINE-20261218.md#L22-L24",
+      "tasks/performance-control/RENDER-BASELINE-20261218.md#L14-L20",
+      "tasks/performance-control/LAUNCH-60-20261219.md#L11-L15",
+      "tasks/performance-control/LAUNCH-60-20261219.md#L9",
+      "tasks/performance-control/LAUNCH-60-20261219.md#L25-L32",
+      "tasks/performance-control/LAUNCH-60-20261219.md#L9-L13"
+    ],
+    "finding": "低电量把上限收至 60，严重到 critical 才限 30。旧机固定两杆的 119.98 Hz 与连续前 21 杆的 109.02 Hz 取样窗口不同。首发调整后的九项模拟器测试覆盖策略、播放和设置，未测整机节电量。",
+    "gap": "缺首发调整同机同输入的持续实显、热态与整机耗电对照。",
+    "owner": "性能测试",
+    "result": "pending",
+    "scope": "综合说明"
+  },
+  "guide.V01": {
+    "evidence": [
+      "docs/01-产品愿景与定位.md#L1-L5",
+      "docs/01-产品愿景与定位.md#L24-L40",
+      "CuePhys/App/MainTabView.swift#L13-L77",
+      "CuePhys/Resources/Drills/positioning/drill_c042.json#L16-L22",
+      "docs/design/CuePhys品牌视觉标准.md#L44-L50",
+      "docs/00-讨论记录.md#L109-L111",
+      "docs/00-讨论记录.md#L117-L119",
+      "tasks/launch-20261110/2027-01-01/README.md#L14-L17",
+      "docs/00-讨论记录.md#L49-L51",
+      "CuePhys/Data/Services/UserPreferences.swift#L81-L87",
+      "CuePhys/Data/Services/UserPreferences.swift#L213-L221",
+      "docs/00-讨论记录.md#L45-L47",
+      "tasks/launch-20261110/2027-01-01/README.md#L3-L6",
+      "tasks/launch-20261110/2027-01-01/README.md#L10-L10",
+      "tasks/launch-20261110/2027-01-01/README.md#L16-L17",
+      "tasks/launch-20261110/2027-01-01/README.md#L78-L80",
+      "tasks/launch-20261110/2027-01-01/README.md#L85-L86"
+    ],
+    "finding": "从初级蛇彩看下一杆能否继续，比单看第一颗进没进更符合训练定位。首发保留五栏布局与一次性永久商品，元旦和全球同步属于目标。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "综合说明"
+  },
+  "guide.V02": {
+    "evidence": [
+      "CuePhys/App/MainTabView.swift#L13-L77",
+      "CuePhys/App/AppRouter.swift#L15-L32",
+      "CuePhys/Core/Localization/CueLanguage.swift#L5849-L5853",
+      "CuePhys/App/AppRouter.swift#L58-L58",
+      "CuePhys/App/MainTabView.swift#L187-L205",
+      "CuePhys/App/MainTabView.swift#L227-L241",
+      "CuePhys/App/MainTabView.swift#L292-L299",
+      "CuePhys/App/MainTabView.swift#L475-L481",
+      "CuePhys/App/AppRouter.swift#L122-L131",
+      "CuePhys/App/MainTabView.swift#L87-L103",
+      "CuePhys/App/MainTabView.swift#L79-L86",
+      "CuePhys/App/AppRouter.swift#L133-L147",
+      "CuePhys/App/AppRouter.swift#L155-L174",
+      "CuePhys/Features/History/Views/HistoryCalendarView.swift#L375-L395",
+      "CuePhys/Data/Services/DailyClearanceStore.swift#L106-L138",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L34",
+      "tasks/test-plans/CuePhys-1.0-recovery-20261221.md#L3",
+      "tasks/test-plans/CuePhys-1.0-recovery-20261221.md#L6-L8",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L17-L19",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L18-L19",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L13",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L39",
+      "CuePhysTests/ActiveTrainingViewModelTests.swift#L1844-L1866",
+      "CuePhysTests/V54ScheduleDomainTests.swift#L1370-L1397",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L45",
+      "CuePhysUITests/V54ScheduleUITests.swift#L1605-L1680"
+    ],
+    "finding": "整课暂停和恢复保留不足一秒的用时。训练目标和首页均以周一为周起点。浮条沿用当前训练对象，保存后核对归属才可转到记录。每日清台另读当日草稿。普通与模拟 Pro 各五课，加上贴库球处理模拟 Pro，11 条计时训练提前结束后各见一条同名历史。11 条路径中恢复、总结和详情的 114 个组位目标数均符合课件。历史的 68 个多球形标识顺序相符。四球同袋走位按 32 次计。1411 点不允许后休息面板 0:55，最小化切到后台再展开为 0:49。1417 今日三课重排后移除中间项，重开保留余项顺序和快照。注入时钟计 59.75 秒，暂停 185 秒，再计 60.5 秒。结束显示 120 秒，另读仅一条 2 分钟记录。1417 暂停录入定杆 2/15 并收键盘，查看精讲再返回，仍是第 1/7 杆，0/7 组，2/105 球，计时保持暂停。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "综合说明"
+  },
+  "guide.V03": {
+    "evidence": [
+      "CuePhys/Features/History/Views/HistoryCalendarView.swift#L368-L370",
+      "CuePhys/Features/History/Views/HistoryCalendarView.swift#L375-L412",
+      "CuePhys/Features/History/Views/HistoryAccessController.swift#L3-L19",
+      "CuePhys/Features/History/Views/HistorySummaryRow.swift#L164-L184",
+      "CuePhys/Features/History/Views/HistorySummaryRow.swift#L186-L201",
+      "CuePhys/Features/History/Views/HistoryCalendarView.swift#L388-L394",
+      "CuePhys/Features/History/Views/HistoryCalendarView.swift#L137-L163",
+      "CuePhys/App/MainTabView.swift#L60-L70",
+      "CuePhys/App/MainTabView.swift#L385-L392",
+      "docs/design/v47/route-coverage.csv#L18-L20",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L34-L48",
+      "tasks/ui-reviews/UR-20261220-i18n-原生回归.md#L5-L9",
+      "tasks/test-plans/CuePhys-1.0-evidence-20261221.md#L12-L14",
+      "tasks/i18n-20261213/current/WAVE4.md#L22-L25",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L7",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L9-L10",
+      "tasks/test-plans/TP-StatisticsInsights.md#L29-L37",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L23-L24",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L23-L26",
+      "docs/handbook-decisions/training-success-rate.md#L3-L9",
+      "CuePhys/Data/Services/StatisticsInsights.swift#L247-L259",
+      "CuePhys/Data/Services/StatisticsInsights.swift#L26",
+      "CuePhys/Features/Training/Views/TrainingSummaryView.swift#L162-L180",
+      "CuePhys/Features/Training/Views/TrainingSummaryView.swift#L269",
+      "CuePhys/Features/History/Views/TrainingDetailView.swift#L298-L302",
+      "CuePhys/Features/History/Views/TrainingDetailView.swift#L442",
+      "CuePhys/Features/History/Views/TrainingDetailView.swift#L700-L705",
+      "CuePhys/Features/History/Views/StatisticsDetails.swift#L89",
+      "CuePhys/Features/History/ViewModels/StatisticsViewModel.swift#L360-L364",
+      "CuePhys/Core/Components/BTSetInputGrid.swift#L1087",
+      "CuePhys/Features/Training/Views/DrillRecordView.swift#L189",
+      "CuePhys/Core/Components/BTShareCard.swift#L295",
+      "CuePhys/Core/Components/BTShareCard.swift#L382",
+      "CuePhys/Core/Components/BTShareCard.swift#L495",
+      "CuePhys/Core/Components/BTShareCard.swift#L644-L647",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L7-L9",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L41",
+      "CuePhysTests/HistoryViewModelTests.swift#L394-L415",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L35",
+      "CuePhysTests/ShareCardImageRendererTests.swift#L527-L540",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L39",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L43",
+      "CuePhysUITests/CueLanguageUITests.swift#L5078-L5166"
+    ],
+    "finding": "同版模拟器已核日历、训练与认知详情、锁定和只读摘要。普通用户可打开今天及往前第 59 天，往前第 60 天两行均进会员页，模拟 Pro 可打开。历史改分样本含热身为 4/155，与本次 6/10 界面样本分开。另一快照中单独核对点选统计分段和十种模拟的重建口径。旧版 1412 同次改分后历史和统计数量相同，显示差 1 个百分点。三次暂停采样均为 4 秒，总结显示不足 1 分钟，历史与统计显示 0 分钟。总结按命中率排列动作，详情按训练顺序。12 组只改了定杆首组的进球数。训练成功率统一四舍五入到整数。先合计成功数和目标数，再取整一次，半点向上。4/15 为 27%，4/105 为 4%，4/155 为 3%，23/40 为 58%。新年当地零点按日筛选和月历单选通过。统计与分享卡的 14 个输入、无目标和异常数值边界通过。1417 同一场训练中，整课 4/155 在总结、历史和统计基础分类均为 3%，定杆 4/105 三处均为 4%。当日仅一条训练。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "实测记录"
+  },
+  "guide.V04": {
+    "evidence": [
+      "CuePhys/Resources/Drills/positioning/drill_c042.json#L2-L45",
+      "CuePhys/Resources/Drills/positioning/drill_c042.json#L111-L125",
+      "CuePhys/Resources/Drills/positioning/drill_c042.json#L211-L215",
+      "CuePhys/Resources/Drills/positioning/drill_c042.json#L237-L247",
+      "CuePhys/Resources/Drills/positioning/drill_c042.json#L300-L304",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L76-L78",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L122-L130",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L207-L213",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L248-L270",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L455-L464",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L659-L687",
+      "CuePhys/Resources/Plans/plan_positioning2.json#L2-L8",
+      "CuePhys/Resources/Plans/plan_positioning2.json#L711-L720",
+      "CuePhys/Resources/Plans/plan_positioning2.json#L767-L776",
+      "CuePhys/Resources/Plans/plan_positioning2.json#L842-L851",
+      "CuePhys/Data/Services/TodayTrainingScheduleService.swift#L292-L300",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L70",
+      "tasks/launch-20261110/2027-01-01/AUDIT.md#L57-L57",
+      "tasks/launch-20261110/2027-01-01/README.md#L60-L60",
+      "CuePhys/Resources/Drills/positioning/drill_c042.json#L15-L15",
+      "tasks/launch-20261110/2027-01-01/README.md#L60",
+      "tasks/launch-20261110/2027-01-01/AUDIT.md#L19",
+      "docs/handbook-decisions/snake-access.md#L3-L5",
+      "tasks/test-plans/CuePhys-1.0-evidence-20261221.md#L7-L8",
+      "CuePhys/Resources/Plans/plan_positioning2.json#L767-L780",
+      "CuePhys/Resources/Plans/plan_positioning2.json#L842-L855",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L7",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L12",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L24-L25",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L17-L19",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L29",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L18-L19",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L15",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L37",
+      "CuePhysTests/ActiveTrainingViewModelTests.swift#L1868-L1923"
+    ],
+    "finding": "单课免费，普通与模拟 Pro 从收藏回流均能选球形试打。走位Ⅱ计划和练习栏蛇彩专项需 Pro。三次计划量为 160、126、105 球。平面模型中八种首杆各有接到 3 号的样例，另一形五杆连续通过。普通与模拟 Pro 均能把初级蛇彩计时训练存到历史。另一组模拟 Pro 已确认激活走位Ⅱ。两种身份的初级蛇彩单课从恢复到总结和历史详情均为前八组各 15 球、后八组各 5 球，共 16 组 160 球。蛇彩两形正文有两个开局和十三杆，图集返回保位。1417 内存库逐组填完蛇彩 16 组，保存两次，成功写入回调一次。新上下文读到一条训练和一条待办，组序、成绩、目标和球形标识与日程关联均一致。",
+    "gap": "补两形剩余 11 页全屏图，按正式身份核计划、连续训练及同版实际完成。实桌由教练看架杆空间、接打和容错。",
+    "owner": "产品与教学",
+    "result": "pending",
+    "scope": "综合说明"
+  },
+  "guide.V05": {
+    "evidence": [
+      "CuePhys/Core/Training/TrainingGridBank.swift#L100-L128",
+      "CuePhys/Core/Training/TrainingQuestionBank.swift#L60-L61",
+      "CuePhys/Core/Training/TrainingQuestionBank.swift#L83-L94",
+      "CuePhys/Core/Scene/AngleSceneCalculator.swift#L10-L22",
+      "CuePhys/Core/Scene/AngleSceneCalculator.swift#L32-L51",
+      "CuePhys/Core/Scene/AngleSceneCalculator.swift#L756-L780",
+      "CuePhys/Features/AngleTraining/ViewModels/AimingQuizViewModel.swift#L219-L238",
+      "CuePhys/Core/Training/TrainingQuestionBank.swift#L295-L338",
+      "CuePhysTests/SeparationAngleAtlasTests.swift#L193-L205",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L37",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L41",
+      "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift#L101-L113",
+      "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift#L325",
+      "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift#L373-L376",
+      "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift#L455-L462",
+      "CuePhys/Features/AngleTraining/ViewModels/GeometricAngleViewModel.swift#L62-L65",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L36-L38"
+    ],
+    "finding": "选题按生成角分档，答题用有效瞄准点重算的切角。复盘偏差时保留正负方向，比较误差大小再取绝对值。准度直进还需检查实际碰撞和终局。几何角度预测输入 48°、实际 47.6°，同屏结果卡误差 0°，作答行及平均误差 0.4°。预测剩余从 20 到 19，练习设置另显示每天 5 题。返回时结果卡清空，最近作答仍有 1 条、平均误差 0.4°。再次打开输入为空，取消后仍余 19。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "综合说明"
+  },
+  "guide.V06": {
+    "evidence": [
+      "CuePhys/Core/Audio/ShotSound.swift#L26-L36",
+      "CuePhys/Core/Audio/ShotAudioScheduler.swift#L41-L53",
+      "CuePhys/Core/Audio/ShotAudioScheduler.swift#L64-L79",
+      "CuePhys/Resources/Audio/CREDITS.md#L145-L147",
+      "CuePhys/Core/Audio/ShotSoundBank.swift#L292-L341",
+      "CuePhys/Core/Audio/ShotSoundBank.swift#L194-L196",
+      "CuePhys/Core/Audio/ShotSoundBank.swift#L165-L168",
+      "project.yml#L141-L143",
+      "CuePhys.xcodeproj/project.pbxproj#L221-L221",
+      "CuePhys.xcodeproj/project.pbxproj#L2137",
+      "CuePhys.xcodeproj/project.pbxproj#L4813",
+      "CuePhys/Resources/Audio/CREDITS.md#L23-L30",
+      "CuePhys/Resources/Audio/CREDITS.md#L137-L149",
+      "CuePhys/Resources/Audio/CREDITS.md#L78-L91",
+      "docs/00-讨论记录.md#L113-L115",
+      "CuePhys/Resources/Audio/CREDITS.md#L49-L60",
+      "CuePhys/Resources/Audio/CREDITS.md#L91-L91"
+    ],
+    "finding": "碰球和袋内球碰撞共用一份录音，袋内衬另用一份。来源表分别登记两份 CAF 摘要，编号样本不会覆盖已有单文件。视频裁切来源不能套用推荐素材的许可。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "综合说明"
+  },
+  "guide.V07": {
+    "evidence": [
+      "CuePhys/Core/LiveActivity/RestTimerLiveActivityManager.swift#L23-L65",
+      "project.yml#L246-L268",
+      "CuePhysLiveActivity/CuePhysLiveActivityBundle.swift#L8-L15",
+      "CuePhys/Core/Scene/AngleSceneView.swift#L1-L20",
+      "project.yml#L339-L341",
+      "Packages/CuePhysWeChat/Package.swift#L1-L17",
+      "backend/package.json#L1-L22",
+      "CuePhys/Data/Models/ModelContainerFactory.swift#L53-L73",
+      "project.yml#L13-L34",
+      "project.yml#L45-L71",
+      "project.yml#L332-L337",
+      "scripts/Makefile#L28",
+      "scripts/Makefile#L417-L445"
+    ],
+    "finding": "锁屏没有计时，先查系统是否允许实时活动，再查扩展是否注册和请求是否发出。切语言与改时长连续发生时，更新按顺序执行并核活动编号。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "综合说明"
+  },
+  "guide.V08": {
+    "evidence": [
+      "CuePhys/Features/Profile/Views/LoginView.swift#L264-L295",
+      "CuePhys/Data/Services/AccountDataCoordinator.swift#L147-L225",
+      "CuePhys/Data/Services/BackendSyncService.swift#L6-L26",
+      "CuePhys/Data/Services/BackendSyncService.swift#L332-L344",
+      "backend/src/models/TrainingSession.js#L42-L74",
+      "CuePhys/Data/Services/SyncRestoreService.swift#L97-L123",
+      "CuePhys/Data/Models/QiuJiSchemaV3.swift#L195-L225",
+      "CuePhys/Data/Models/ModelContainerFactory.swift#L53-L73",
+      "backend/src/services/accountDeletion.js#L9-L64",
+      "tasks/launch-20261110/2027-01-01/AUDIT.md#L48-L50",
+      "CuePhys/Data/Services/AccountDataCoordinator.swift#L100-L126",
+      "backend/src/services/accountDeletion.js#L34-L78",
+      "backend/src/services/accountDeletion.js#L9-L31",
+      "tasks/launch-20261110/备份恢复修复-20261218.md#L22-L24",
+      "tasks/launch-20261110/international-privacy-20261219/OPERATIONS.md#L7-L8",
+      "CuePhys/Data/Models/QiuJiSchemaV3.swift#L244-L293",
+      "CuePhys/Data/Models/QiuJiSchemaV3.swift#L329-L361"
+    ],
+    "finding": "新设备缺一场训练时先查游客合并选择，再查账号和分类游标。注销后还要核旧备份重放能否再次删除相应数据。异机已补拉并核验两份密文。另一次本地试验重新写入合成数据并执行两轮补删，另一账号同编号记录仍在。两次试验没有解密真实归档。",
+    "gap": "缺异机备份隔离恢复、注销重放及被删账号与关联记录不再出现的对账。",
+    "owner": "数据运维",
+    "result": "pending",
+    "scope": "综合说明"
+  },
+  "guide.V09": {
+    "evidence": [
+      "CuePhys/Features/Profile/Views/ProOffer.swift#L19-L29",
+      "CuePhys/Features/Profile/Views/SubscriptionView.swift#L179-L191",
+      "CuePhys/Features/Profile/Views/SubscriptionStatusView.swift#L52-L61",
+      "CuePhys/Features/AngleTraining/AngleUsageLimiter.swift#L142-L165",
+      "CuePhys/Data/Services/SubscriptionManager.swift#L661-L734",
+      "CuePhys/Data/Services/SubscriptionManager.swift#L756-L842",
+      "CuePhys/Data/Services/StoreKitService.swift#L172-L176",
+      "CuePhys/Data/Services/SubscriptionManager.swift#L129-L132",
+      "CuePhys/Data/Services/SubscriptionManager.swift#L850-L868",
+      "CuePhys/Data/Services/SubscriptionManager.swift#L622-L631",
+      "tasks/PRO-1220.md#L18-L21",
+      "tasks/PRO-1220.md#L3-L14",
+      "tasks/launch-20261110/2027-01-01/README.md#L71",
+      "tasks/launch-20261110/永久会员本地验证.md#L5",
+      "tasks/launch-20261110/永久会员本地验证.md#L21-L22",
+      "tasks/PRO-1220.md#L13-L14",
+      "tasks/PRO-1220.md#L138-L140",
+      "tasks/PRO-1220.md#L143-L146",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L29",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L36",
+      "CuePhys/Core/Components/BTPremiumLock.swift#L52",
+      "CuePhys/Core/Components/BTPremiumLock.swift#L188",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L30-L32",
+      "tasks/test-plans/CuePhys-1.0-rack-20261222.md#L5-L7",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L23"
+    ],
+    "finding": "付款前查已购，恢复同步后查归属。旧商品的本地模拟退款后关闭了 Pro。原机早期五次手动同步没有查到有效终身交易。随后用开发包在普通购买页完成本人沙盒终身购买，冷启动识别。原账号重登后用户确认自动显示 Pro，再次冷启动核到同归属沙盒权益。两端 30 个进阶动作名称和顺序一致。普通身份从统计进入购买页，关闭后仍锁定，返回历史仍只有原来一条直线练习。另批逐项核对 9 个计划与 8 个工具。多球从 2D 切换到 3D 后，换一局受限，继续当前局仍为第 1 局、已用 1 局。重启后剩余 0 局，再次开始打开购买页，关闭后仍余 0 局。13 组路由各用独立账本，组内两列同实例。扎杆和跳球各自同名。",
+    "gap": "补同一正式候选的交易、异机恢复、退款撤销和练习准入。首笔失败的原因仍未确定。",
+    "owner": "支付测试",
+    "result": "pending",
+    "scope": "综合说明"
+  },
+  "guide.V10": {
+    "evidence": [
+      "CuePhys/Core/Localization/CueLanguage.swift#L3-L15",
+      "project.yml#L39-L44",
+      "CuePhys/Core/Localization/CueLanguage.swift#L25-L61",
+      "website/docs/R5-CANDIDATE.md#L3-L7",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L40-L49",
+      "docs/design/CuePhys品牌视觉标准.md#L7-L13",
+      "tasks/launch-20261110/2027-01-01/README.md#L59",
+      "tasks/launch-20261110/2027-01-01/FIRST-RUN-I18N.md#L9-L11"
+    ],
+    "finding": "官网可用英文，正式应用当前只启用简中。仅偏好法语的设备在三语调试包会回退英语，在当前正式配置会回退简中。小屏模拟器核过注入语言的引导、资料和报价，未覆盖商店新装时的系统选择。",
+    "gap": "缺正式候选新装、切语重启、系统跟随和六组商店素材的逐项验收。",
+    "owner": "本地化",
+    "result": "pending",
+    "scope": "综合说明"
+  },
+  "guide.V11": {
+    "evidence": [
+      "tasks/i18n-20261213/current/WAVE572.md#L5-L11",
+      "tasks/i18n-20261213/current/WAVE572.md#L13-L22",
+      "tasks/i18n-20261213/current/STATUS.md#L1-L5",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L18-L23",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L36-L48",
+      "tasks/performance-control/LAUNCH-60-20261219.md#L3-L9",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L34-L48",
+      "tasks/ui-reviews/UR-20261220-i18n-原生回归.md#L5-L13",
+      "tasks/i18n-20261213/current/WAVE572-RETEST.md#L3-L11"
+    ],
+    "finding": "首轮三项停在清空确认框。修正用例及统计分组后，ZDIV 在 iPhone 16 模拟器、iOS 26.2 的 12 项定向用例均通过。三语均走到扎杆和跳球历史。已核展开态。选中态另用 ZDIW 补拍 3/3，三张原图标题均可读。结论限此次复测，不覆盖正式包、升级、真机读屏与整机功耗。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "实测记录"
+  },
+  "guide.V12": {
+    "evidence": [
+      "website/docs/R5-CANDIDATE.md#L3-L10",
+      "website/docs/R5-CANDIDATE.md#L12-L14",
+      "tasks/launch-20261110/2027-01-01/AUDIT.md#L15-L18",
+      "tasks/launch-20261110/2027-01-01/README.md#L61-L64",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L3-L12",
+      "tasks/launch-20261110/international-privacy-20261219/CURRENT.md#L3-L13",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L31-L32",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L39-L40",
+      "tasks/launch-20261110/2027-01-01/README.md#L74-L76",
+      "website/docs/R5-CANDIDATE.md#L8-L10",
+      "tasks/launch-20261110/2027-01-01/README.md#L64",
+      "tasks/launch-20261110/2027-01-01/MARKETS.md#L5-L11"
+    ],
+    "finding": "R5 官网切换只证明网站发布。地区表的六地建议暂缓、二十一地依据不足和其余一百四十八地待确认互不重叠。地区工作表将乌兹别克斯坦的数据类别单列复查，卢旺达和赞比亚还要分别确认监护人同意。",
+    "gap": "缺各市场批准、当地网络与匿名支持实测、后端部署和商店放行回执。",
+    "owner": "发行总控",
+    "result": "pending",
+    "scope": "综合说明"
+  },
+  "inventory.brand.identity": {
+    "evidence": [
+      "docs/00-讨论记录.md#L105-L107",
+      "docs/design/CuePhys品牌视觉标准.md#L3-L5"
+    ],
+    "finding": "品牌统一覆盖桌面、商店和拟申请文字商标。对外材料可据此校名，商标获准仍需另查。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.brand.surfaces": {
+    "evidence": [
+      "docs/design/CuePhys品牌视觉标准.md#L17-L34"
+    ],
+    "finding": "引导片可暂停、重播或跳过，减少动态效果时用静帧。资料页只换背景，Pro 示例图里的价格和数量须随商品和内容更新。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.brand.tab": {
+    "evidence": [
+      "docs/design/CuePhys品牌视觉标准.md#L44-L52"
+    ],
+    "finding": "真机试用后撤回周卡滚动光影。检查首页时仍要看到周卡内的每日清台、双列内容和原底部浮钮，保留原有间距和底栏避让。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.brand.visual": {
+    "evidence": [
+      "docs/design/CuePhys品牌视觉标准.md#L7-L13"
+    ],
+    "finding": "海报用 #1A6B3C，深色界面用 #25A25A。常规标志保留原色，香槟金用于 Pro。检查实景时看球号、红点和遮挡是否可辨。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.decision.camera": {
+    "evidence": [
+      "docs/00-讨论记录.md#L53-L63",
+      "docs/00-讨论记录.md#L13-L21",
+      "tasks/camera-stance/ROLLOUT.md#L26-L32",
+      "CuePhys/Core/Scene/P01CameraMotion.swift#L382"
+    ],
+    "finding": "目标球挡住袋口时仍保持按下瞬间的眼高，通过俯仰取景。第一人称松手恢复贴杆机位，推广授权仅覆盖已有看线功能的对应页面。DR-511 采用俯身 1.025 秒、起身 0.95 秒的基准，按住看线沿用可用条件，暂缓额外退台补偿。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.decision.framerate": {
+    "evidence": [
+      "docs/00-讨论记录.md#L49-L51",
+      "tasks/IMPLEMENTATION-LOG.md#L39-L42"
+    ],
+    "finding": "曾选 120 的用户首次进入按 60 运行，只有主动改选才更新偏好。是否重新开放高刷还要看持续表现。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.decision.launch": {
+    "evidence": [
+      "docs/00-讨论记录.md#L45-L47",
+      "tasks/launch-20261110/2027-01-01/README.md#L3-L6",
+      "tasks/launch-20261110/2027-01-01/README.md#L25-L28",
+      "tasks/launch-20261110/2027-01-01/README.md#L78-L86"
+    ],
+    "finding": "元旦是公开上线目标。恢复后台、上传内测、开放市场、提审与最终放行分别确认，个别地区可暂缓。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.decision.personal": {
+    "evidence": [
+      "docs/00-讨论记录.md#L81-L83"
+    ],
+    "finding": "球龄描述接触台球的时间，不用它推断水平。个人信息中的绑定状态应与账号安全列表一致。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.decision.phone": {
+    "evidence": [
+      "docs/00-讨论记录.md#L109-L119"
+    ],
+    "finding": "游客可先练习。首版账号沿用 Apple 和微信，暂缓手机号密码和验证码。永久会员只买一次，早期决定没有定价。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.decision.quota": {
+    "evidence": [
+      "docs/00-讨论记录.md#L85-L87"
+    ],
+    "finding": "多球按局计，免费每天一局，Pro 每轮五局或持续。普通项目的五题是每日额度，十五题是 Pro 轮长，两者重置时点不同。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.decision.rest": {
+    "evidence": [
+      "tasks/IMPLEMENTATION-LOG.md#L44-L52"
+    ],
+    "finding": "组间休息保留新表盘。复核时对照原弹窗的居中位置、遮罩、按钮和间距，底部占位与全屏磨砂已经撤回。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.decision.spatial": {
+    "evidence": [
+      "docs/00-讨论记录.md#L89-L93"
+    ],
+    "finding": "黑八作障碍，目标直进也算成功。首答失败后继续复练，按有效杆去重累计，成功一次或满三杆才显示示范，恢复保留，换题清零。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.decision.summary": {
+    "evidence": [
+      "docs/00-讨论记录.md#L71-L73"
+    ],
+    "finding": "未保存时进入历史会先尝试保存。失败留在总结页，已保存后重复查看不得再写一条或多推进一课。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.evidence.gate": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/AUDIT.md#L5",
+      "tasks/launch-20261110/2027-01-01/AUDIT.md#L47",
+      "tasks/launch-20261110/2027-01-01/AUDIT.md#L13-L18",
+      "scripts/Makefile#L365-L371",
+      "tasks/launch-20261110/2027-01-01/README.md#L61",
+      "tasks/PRO-1220.md#L38"
+    ],
+    "finding": "当次精讲和双端结构子项通过，总门禁仍在导航签名处退出 2。后端 54 项与身份脚本 5 项只覆盖本机。后续隔离时钟测试记录了本机后端 68/68，不能替代同版部署复验。",
+    "gap": "缺同一候选归档的签名检查、生产版本核对与沙盒交易回执。",
+    "owner": "发布工程",
+    "result": "pending",
+    "scope": "实测记录"
+  },
+  "inventory.evidence.retention": {
+    "evidence": [
+      "scripts/local_test_lifecycle.py#L21-L31",
+      "scripts/local_test_lifecycle.py#L184-L199"
+    ],
+    "finding": "登记要求运行已回收、退出码为零且没有保留标记。默认保留期 30 天，必须提供理由。遍历发现目录或文件是符号链接就停止。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "inventory.evidence.visual": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L34-L48",
+      "tasks/ui-reviews/UR-20261220-i18n-原生回归.md#L5-L16",
+      "tasks/i18n-20261213/current/WAVE572-RETEST.md#L3-L11"
+    ],
+    "finding": "原批次有 138 张修前图。另按相同模拟器机型与系统核查 ZDIV 三语统计分组展开态和首启，另核 ZDIW 三张选中态原图，英文统计长项修后可读。页面原图和控件树均不能证明实际读屏、所有设备与辅助功能。",
+    "gap": "缺候选三语、深浅、辅助功能、小屏键盘与平板分屏的结果和原图。",
+    "owner": "测试工程",
+    "result": "pending",
+    "scope": "综合说明"
+  },
+  "inventory.language.client": {
+    "evidence": [
+      "CuePhys/Core/Localization/CueLanguage.swift#L3-L15",
+      "CuePhys/Core/Localization/CueLanguage.swift#L25-L56"
+    ],
+    "finding": "只有已启用的手选语言才优先。系统中文先认 Hans 或 Hant，没有脚本标记再看台港澳。显示语言不决定时区或训练单位。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "inventory.language.store": {
+    "evidence": [
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L40-L49",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L12",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L24"
+    ],
+    "finding": "六组本地素材按三种语言和两类设备组合，每组十张海报与三条视频及封面。商店默认语言和首次启动语言要分开验证。暂停时仅记录手机五张、平板四张候选截图及一张内购审核图，英文曾复用旧图。",
+    "gap": "恢复授权后读回主要语言、截图继承和视频回退，逐店比对候选新装。",
+    "owner": "商店运营",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r01": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L58",
+      "tasks/launch-20261110/2027-01-01/AUDIT.md#L13-L14",
+      "tasks/launch-20261110/2027-01-01/AUDIT.md#L37-L38",
+      "CuePhys/Features/AngleTraining/Views/AngleHistorySection.swift#L123-L131",
+      "CuePhysTests/BTShotHUDBarRenderTests.swift#L144-L150",
+      "tasks/test-plans/CuePhys-1.0-evidence-20261221.md#L20-L21",
+      "tasks/test-plans/CuePhys-1.0-R01-20261221.md#L3-L11",
+      "scripts/verify_v47_ui_baseline.py#L154-L163",
+      "docs/design/v47/write-surface-audit.md#L3-L7",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L20",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L12",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L34",
+      "CuePhys/App/RootView.swift#L744-L809",
+      "CuePhys/App/CuePhysApp.swift#L29",
+      "CuePhys/App/CuePhysApp.swift#L96",
+      "CuePhys/App/AppRouter.swift#L58",
+      "CuePhys/Features/DrillLibrary/Views/DrillListView.swift#L76",
+      "CuePhys/Features/DrillLibrary/Views/DrillListView.swift#L106-L112",
+      "CuePhys/Data/Services/TrainingReadService.swift#L233",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L37",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L41",
+      "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift#L101-L113",
+      "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift#L325",
+      "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift#L373-L376",
+      "CuePhys/Features/AngleTraining/Views/GeometricAngleQuizView.swift#L455-L462",
+      "CuePhys/Features/AngleTraining/ViewModels/GeometricAngleViewModel.swift#L62-L65",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L9",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L13-L14",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L30",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L36-L38",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L25",
+      "CuePhys/Features/Profile/Views/LoginView.swift#L44-L50",
+      "CuePhys/Features/History/Views/StatisticsDashboard.swift#L173-L188",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L33"
+    ],
+    "finding": "按批准调整的写盘清单 221 项相符，66 图摘要正确。上次导航为 30 变、2 入、1 出。已购页仍有入口。1411 补到批量选形、取消改分及 V57 初态原图。早期计数初存未见变化。1413 统一隔离宿主的库与归属后，动作卡无徽标→1→2，进详情返回仍为 2，删除回 1 和无徽标。统计关闭回锁、角度返回清卡留记录均有原图。本轮写盘 221 项仍同序。导航对登记 53 项，当前 55 项，30 变、4 入、2 出。新增登录年龄弹层与统计弹层迁移。三语删除最后一条心得、大字休息选择有旧图。1415 补到首次确认、从游客登录和受限返回的模拟路径。相关七份源码与 1417 同摘要。",
+    "gap": "补首登与购买入口返回、统计关闭、同名计划及剩余同版状态，复核导航表、签名与干净候选门禁。主树调试宿主未改。",
+    "owner": "发布工程",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r02": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L59",
+      "CuePhys/Core/Localization/CueLanguage.swift#L3-L15",
+      "CuePhys/Core/Localization/CueLanguage.swift#L25-L56",
+      "tasks/launch-20261110/2027-01-01/FIRST-RUN-I18N.md#L9-L10",
+      "tasks/i18n-20261213/current/WAVE572.md#L7-L10"
+    ],
+    "finding": "非调试包的语言范围影响教学图、通知和活动扩展，旧手选偏好要保留。小屏四项测试注入语言和身份，六页引导另有 18 屏文本检查，不能证明正式包系统回退。",
+    "gap": "用正式候选核可选语言、系统回退和调试入口隔离，关联 T01–04、08、12、14。",
+    "owner": "本地化",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r03": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L60",
+      "CuePhys/Resources/Drills/positioning/drill_c042.json#L2-L45",
+      "CuePhys/Resources/Drills/positioning/drill_c042.json#L111-L125",
+      "CuePhys/Resources/Drills/positioning/drill_c042.json#L211-L215",
+      "CuePhys/Resources/Drills/positioning/drill_c042.json#L237-L247",
+      "CuePhys/Resources/Drills/positioning/drill_c042.json#L300-L304",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L76-L78",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L122-L130",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L207-L213",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L248-L270",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L455-L464",
+      "CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift#L659-L687",
+      "CuePhys/Resources/Plans/plan_positioning2.json#L2-L8",
+      "CuePhys/Resources/Plans/plan_positioning2.json#L711-L720",
+      "CuePhys/Resources/Plans/plan_positioning2.json#L767-L776",
+      "CuePhys/Resources/Plans/plan_positioning2.json#L842-L851",
+      "CuePhys/Data/Services/TodayTrainingScheduleService.swift#L292-L300",
+      "CuePhys/Features/AngleTraining/Views/AngleHomeView.swift#L65-L70",
+      "tasks/launch-20261110/2027-01-01/AUDIT.md#L57-L57",
+      "tasks/launch-20261110/2027-01-01/README.md#L60-L60",
+      "CuePhys/Resources/Drills/positioning/drill_c042.json#L15-L15",
+      "tasks/ui-reviews/UR-20261220-i18n-原生回归.md#L5-L5",
+      "tasks/ui-reviews/UR-20261220-i18n-原生回归.md#L14",
+      "docs/handbook-decisions/snake-access.md#L3-L5"
+    ],
+    "finding": "初级蛇彩单课免费，走位Ⅱ计划与蛇彩专项均需 Pro，已定稿。会员两页要同时核权益，独立预览无法反映实际入口权限。旧模拟器留有 18 张三语会员与恢复画面，价格来自测试商店。",
+    "gap": "语言合并后补同版最终截图、普通与会员三入口实测及视觉差异验收。",
+    "owner": "产品设计",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r04": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L61",
+      "tasks/login-flow-20261211/storekit-deploy/RESULTS.md#L34-L45",
+      "tasks/launch-20261110/international-privacy-20261219/OPERATIONS.md#L19-L20"
+    ],
+    "finding": "本地部分通过，部署后还要确认日志轮转和多会话行为。12 月 11 日双模拟器用合成身份访问生产服务，A 退出后 B 仍能读资料。后续九类日志请求只用本机响应器验证。",
+    "gap": "补同版备份与部署记录、拒绝和健康响应、轮转及登录到退出的复验。",
+    "owner": "后端运维",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r05": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L62",
+      "tasks/launch-20261110/备份恢复修复-20261218.md#L22-L24",
+      "tasks/launch-20261110/international-privacy-20261219/OPERATIONS.md#L7-L8"
+    ],
+    "finding": "恢复后要检查已删除数据是否重新出现，恢复演练限隔离环境。12 月 18 日异机两份密文和回执相符，未解密。另在临时数据库重写合成账号后两次补删，另一账号记录仍在。",
+    "gap": "补异机下一周期业务和注销对账、恢复点与耗时、告警实收、有限并发结果及回退人。",
+    "owner": "数据运维",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r06": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L63",
+      "tasks/launch-20261110/international-privacy-20261219/CURRENT.md#L11-L13",
+      "tasks/launch-20261110/international-privacy-20261219/CURRENT.md#L40-L46",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L25",
+      "website/docs/R5-CANDIDATE.md#L5-L7"
+    ],
+    "finding": "隐私文案需逐项对应账号、照片、支付、日志和备份的实际处理。暂停时九类数据问卷仅存草稿。R5 切换时三份法律原文仍为简中，译稿未上传。",
+    "gap": "缺三语定稿、生效页面、匿名及应用内访问结果和最终申报比对。",
+    "owner": "隐私负责人",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r07": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L64",
+      "tasks/launch-20261110/2027-01-01/MARKETS.md#L5-L11"
+    ],
+    "finding": "地区问题可以单独暂缓，应用、内购与未来新增市场要分别看。175 地区均在评估范围内，六地建议暂缓、21 地待补证、148 地待确认，无获批清单。",
+    "gap": "补逐地区依据、审核人及日期、国内办理结论、原表校验和获批范围。",
+    "owner": "发行与法务",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r08": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L65",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L14",
+      "tasks/launch-20261110/2027-01-01/README.md#L82",
+      "tasks/launch-20261110/审核访问方案-20261211.md#L5-L12",
+      "tasks/launch-20261110/审核访问方案-20261211.md#L18-L20",
+      "tasks/test-plans/CuePhys-1.0-evidence-20261221.md#L25"
+    ],
+    "finding": "沿用游客、Apple 和微信，未增加专用密码。中英文审核草稿已补四步问答、转登录、Pro 可用性、恢复与注销路径。未发送，也未确认审核方是否接受。",
+    "gap": "补 T15 独立实测、联系人和可用演示资料或获认可的访问方式。",
+    "owner": "审核协调",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r09": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L66",
+      "tasks/launch-20261110/Release归档前置验证-20261123.md#L5-L14",
+      "tasks/PRO-1220.md#L22"
+    ],
+    "finding": "锁版依赖工程、语言及视觉收口，应用和活动扩展都涉及签名。11 月 23 日成功的归档未签名且指向临时校验地址。12 月 20 日主程序和扩展签名检查针对开发包。",
+    "gap": "补签名归档、二进制与符号 UUID 对照、安装和分发体积及回退包记录。",
+    "owner": "发布工程",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r10": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L67",
+      "tasks/i18n-20261213/current/WAVE572.md#L7-L18",
+      "tasks/i18n-20261213/current/WAVE572-RETEST.md#L3-L11",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L7",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L20",
+      "tasks/test-plans/CuePhys-1.0-recovery-20261221.md#L3",
+      "tasks/test-plans/CuePhys-1.0-recovery-20261221.md#L5-L8",
+      "tasks/test-plans/CuePhys-1.0-guest-20261221.md#L3-L8",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L7-L8",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L33-L37",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L41",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L24",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L7-L9",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L13",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L30-L32",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L36-L38",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L42",
+      "tasks/test-plans/CuePhys-1.0-rack-20261222.md#L5-L7",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L17",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L41",
+      "CuePhysTests/HistoryViewModelTests.swift#L394-L415",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L31-L47"
+    ],
+    "finding": "首轮三语 23/26，修复版定向 12/12，另核统计选中态。新批次 iPhone 16 模拟器 36/36 通过，包括精讲引用图解码。该批冻结早于最新修复，不能拼作同版候选结果。第二批定向 7/7，读图发现游客资料误显。修正后第三批资料单测与游客界面 10/10。两批隔离补证 1411 为 11 过 13 败，1412 为 22 过 4 败。唯一变更为隔离 UI 脚本，主树另有变化。1413 仅隔离宿主与测试脚本变化，5 过 1 败。计数、角度返回观察、统计关闭与两端逐项核对通过。多球菜单在切镜后仍开，等待消失失败。1414 仅调整多球脚本，在原菜单滚动后复验 1/1 通过。各批独立。旧版 iOS 17 对授权失败、后台停止重试和退避有证据。空月与不可读记录能区分。1415 登录专项 11 项通过。1416 撤回未执行。1417 新增 5 个单元、2 个界面用例通过，无跳过。新年日历单选、统计与分享边界、三页同一记录及精讲暂停返回均有证据。",
+    "gap": "候选包仍需多尺寸、弱网、空态和跨年界面回归，按缺陷原条件验证。",
+    "owner": "测试工程",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r11": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L68",
+      "tasks/performance-control/LAUNCH-60-20261219.md#L11-L15",
+      "tasks/performance-control/LAUNCH-60-20261219.md#L3-L9",
+      "tasks/performance-control/LAUNCH-60-20261219.md#L5"
+    ],
+    "finding": "旧版长局数据仅能用作参照。手机和平板应在相同条件下比较 30 与 60 帧。首发调整后九项模拟器测试覆盖偏好、播放和设置。旧版两端 59.99 Hz 仅指 60 档长局普通滚球段。",
+    "gap": "补候选冷进桌、回放、后台、内存、整机、热态和实际帧间隔及声震读屏记录。",
+    "owner": "性能测试",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r12": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L69",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L7-L12",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L26",
+      "tasks/launch-20261110/2027-01-01/AUDIT.md#L39"
+    ],
+    "finding": "上传前须确认分发类型，仅供内部测试的包会影响后续正式提交。暂停快照明确未上传发布构建。工程审查时 upload 目标只打印说明。",
+    "gap": "待明确恢复及授权，核 R04、R09 后留处理结果、安装身份和可选版本。",
+    "owner": "发布工程",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r13": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L70",
+      "tasks/account-data-reliability-20261204/B6.md#L36-L42"
+    ],
+    "finding": "模拟身份与真实授权分别留证，退出一端后仍要观察另一端的数据。B6 覆盖安装后原有 83 条会话、87 条读取记录逐字段一致。多出一条来源待核的工具记录，未计入受控计时结果。",
+    "gap": "补 B6 新增、重复和跨年脱敏对账，双端实测绑定、离线、重装与注销隔离。",
+    "owner": "账号与同步",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r14": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L71",
+      "tasks/PRO-1220.md#L34-L43",
+      "tasks/PRO-1220.md#L25-L32",
+      "tasks/PRO-1220.md#L10-L14",
+      "tasks/PRO-1220.md#L11-L14",
+      "tasks/login-flow-20261211/storekit-deploy/RESULTS.md#L11-L18",
+      "tasks/PRO-1220.md#L14",
+      "tasks/PRO-1220.md#L138-L140",
+      "tasks/PRO-1220.md#L143-L146"
+    ],
+    "finding": "换训练账号或付款中换号时要核对归属。旧版本本地交易测试覆盖批准、拒绝和撤销。原机早期五次手动同步没有查到有效终身交易。随后用开发包在普通购买页完成本人沙盒终身购买，冷启动识别。原账号重登后用户确认自动显示 Pro，再次冷启动核到同归属沙盒权益。",
+    "gap": "缺 TestFlight 沙盒购买、异机恢复、退款撤销、币种和账号隔离回执。",
+    "owner": "支付测试",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r15": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L72",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L40-L49",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L21-L24"
+    ],
+    "finding": "宣传页需匹配实际可购权益。改过的页面换图，沿用的图片保留比对依据。暂停快照中永久商品按中国大陆 ¥198 配置，英文截图曾复用。三语六组是本地候选。",
+    "gap": "定稿并获准后补默认语言、店区回退、真实价格、媒体及审核资料核对。",
+    "owner": "商店运营",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r16": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L73",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L7-L12",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L26"
+    ],
+    "finding": "应用与首个永久商品各有审核状态。受理、进入审核和审核通过分开记录。暂停时应用和内购均未提交审核，主体手续单列。",
+    "gap": "缺前置签收、手动发布设置核对、提交授权和两项受理状态。",
+    "owner": "发布总控",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r17": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L74",
+      "website/docs/R5-CANDIDATE.md#L10",
+      "tasks/login-flow-20261211/storekit-deploy/RESULTS.md#L28",
+      "tasks/test-plans/CuePhys-1.0-evidence-20261221.md#L26"
+    ],
+    "finding": "负责人已决定暂缓。恢复时可复用已有五类模拟工单和回退条件，尚未实收工单或切换生产。",
+    "gap": "等负责人恢复此项，再确定值守、替补、渠道和响应期限，核实实际工单及回退能力。",
+    "owner": "运营值守",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r18": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L75",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L12",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L21-L22",
+      "tasks/launch-20261110/2027-01-01/MARKETS.md#L5-L11"
+    ],
+    "finding": "最终放行由用户决定。开放地区还要区分能下载与能付款。暂停时商店配置含 175 地区及未来新增地区，地区工作表尚未批准任何市场。",
+    "gap": "缺 R16、17、19 复核、放行授权、代表店区端到端结果及观察记录。",
+    "owner": "发布总控",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.releasecheck.r19": {
+    "evidence": [
+      "tasks/launch-20261110/2027-01-01/README.md#L76",
+      "website/docs/R5-CANDIDATE.md#L3-L7",
+      "website/docs/R5-CANDIDATE.md#L12-L14",
+      "website/docs/R5-CANDIDATE.md#L8-L10",
+      "tasks/launch-20261110/2027-01-01/WEBSITE.md#L9-L12"
+    ],
+    "finding": "原表将审核站与正式下载分开。站点切换要保留登录回跳与三家验证文件。R5 公网记录核验了微信网页回退、API 健康及 36 个视频的分段响应，旧站仅做回退预检。",
+    "gap": "结合 R5 另核正式政策、分享二维码、真实商店落地及下载后回退。",
+    "owner": "官网运营",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.service.privacy": {
+    "evidence": [
+      "tasks/launch-20261110/international-privacy-20261219/CURRENT.md#L11-L13",
+      "tasks/launch-20261110/international-privacy-20261219/CURRENT.md#L40-L46",
+      "tasks/launch-20261110/international-privacy-20261219/OPERATIONS.md#L7-L9",
+      "tasks/launch-20261110/international-privacy-20261219/OPERATIONS.md#L16-L20"
+    ],
+    "finding": "即使用户拒绝训练云同步，登录后仍有账号和头像处理。上海服务和本地整改记录只反映当时范围。本机合成身份验证了私有缓存策略，九类日志请求使用本地响应器。两轮合成补删也未覆盖真实归档。",
+    "gap": "缺生产缓存与日志验证、轮转记录、供应商合同、快照和恢复后补删验证。",
+    "owner": "后端与隐私",
+    "result": "pending",
+    "scope": "综合说明"
+  },
+  "inventory.store.pause": {
+    "evidence": [
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L3-L12"
+    ],
+    "finding": "既有商店配置与截图保留作快照。只有范围稳定且获明确恢复授权后才能重新核对，旧记录不提供持续操作授权。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.store.reviewaccess": {
+    "evidence": [
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L14",
+      "tasks/launch-20261110/2027-01-01/README.md#L82"
+    ],
+    "finding": "专用密码演示账号建议已撤回，咨询稿未发送。先实测 Apple 登录与沙盒，审核访问是否被接受另计。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "产品决定"
+  },
+  "inventory.testcase.t01": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L18",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "tasks/launch-20261110/游客与云同步验证.md#L3-L7",
+      "tasks/ui-reviews/UR-20261220-i18n-原生回归.md#L5",
+      "tasks/ui-reviews/UR-20261220-i18n-原生回归.md#L16",
+      "tasks/i18n-20261213/current/WAVE572-RETEST.md#L3-L11",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L7",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L14",
+      "tasks/test-plans/CuePhys-1.0-recovery-20261221.md#L3",
+      "tasks/test-plans/CuePhys-1.0-recovery-20261221.md#L7",
+      "CuePhys/Data/Services/OwnerProfileStore.swift#L134-L156",
+      "CuePhys/Data/Services/OwnerProfileStore.swift#L348-L363",
+      "CuePhys/Data/Services/FirstRunProfileFlow.swift#L147-L164",
+      "CuePhys/Features/Profile/Views/PersonalInfoView.swift#L305-L313",
+      "CuePhys/Features/Profile/Views/PersonalInfoView.swift#L344-L366",
+      "CuePhys/Features/Profile/Views/PersonalInfoView.swift#L449-L466",
+      "tasks/test-plans/CuePhys-1.0-guest-20261221.md#L3-L8",
+      "CuePhysTests/V53ProfilePreferencesTests.swift#L1020-L1062",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L13",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L17",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L33"
+    ],
+    "finding": "已验首启跳过、引导往返、大字和完整流程。第二批读图发现跳过仍显示中八与球龄。修后模拟器复走五入口和重启，跳过后无摘要和勾选，只选球种不带出球龄，主动选完两项才显示完整摘要。单测核只选球龄、修改周目标和重读。已有合法旧值保留。1411 五入口为内存样本与模拟账号，不覆盖游客三档。1397 游客空月可与另批三语不可读记录区分。旧离线读取试验 2,408 行，当前 172 份英繁译包与原摘要相符。1415 游客登录分支有独立证据。",
+    "gap": "补正式包飞行模式空安装与冷启。按游客空、少量、正常数据核五入口及定稿媒体。独立资源进程无法证明启动流程。",
+    "owner": "测试工程",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.testcase.t02": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L19",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "tasks/ui-reviews/UR-20261220-i18n-原生回归.md#L5-L9",
+      "tasks/test-plans/CuePhys-1.0-evidence-20261221.md#L12-L13",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L7",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L12",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L24",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L17-L19",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L18-L19",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L15",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L37",
+      "CuePhysTests/ActiveTrainingViewModelTests.swift#L1868-L1923",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L45",
+      "CuePhysUITests/V54ScheduleUITests.swift#L1605-L1680",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L47"
+    ],
+    "finding": "六课九形原有 61 图解码。另核 c026 三形 17 杆 20 图。1412 普通与模拟 Pro 各五课从收藏、精讲、暂停恢复到一条同名历史和详情。贴库普通受限可返回，模拟 Pro 可保存。共 11 条提前结束路径。另查六课十形图集首两幅与返回选中态。恢复、总结、详情的 114 个组位目标量与课件一致，68 个历史球形标识相符。1412 的 61 个正文配图按钮与逐形课件顺序相符，关闭图集后原按钮框不变。51 杆参数一致。1417 内存库逐组填完蛇彩 16 组，保存两次，成功写入回调一次。新上下文读到一条训练和一条待办，组序、成绩、目标和球形标识与日程关联均一致。1417 暂停录入定杆 2/15 并收键盘，查看精讲再返回，仍是第 1/7 杆，0/7 组，2/105 球，计时保持暂停。",
+    "gap": "全屏还需逐页核 41 幅。补非首组续练与滚动位置、正式身份单课及计划的完整保存。",
+    "owner": "内容测试",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.testcase.t03": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L20",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "tasks/ui-reviews/UR-20261220-i18n-原生回归.md#L5-L9",
+      "tasks/test-plans/CuePhys-1.0-evidence-20261221.md#L12-L14",
+      "tasks/i18n-20261213/current/WAVE4.md#L22-L25",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L7",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L16",
+      "tasks/test-plans/TP-StatisticsInsights.md#L29-L37",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L23-L24",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L23-L26",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L30",
+      "docs/handbook-decisions/training-success-rate.md#L3-L9",
+      "CuePhys/Data/Services/StatisticsInsights.swift#L247-L259",
+      "CuePhys/Data/Services/StatisticsInsights.swift#L26",
+      "CuePhys/Features/Training/Views/TrainingSummaryView.swift#L162-L180",
+      "CuePhys/Features/Training/Views/TrainingSummaryView.swift#L269",
+      "CuePhys/Features/History/Views/TrainingDetailView.swift#L298-L302",
+      "CuePhys/Features/History/Views/TrainingDetailView.swift#L442",
+      "CuePhys/Features/History/Views/TrainingDetailView.swift#L700-L705",
+      "CuePhys/Features/History/Views/StatisticsDetails.swift#L89",
+      "CuePhys/Features/History/ViewModels/StatisticsViewModel.swift#L360-L364",
+      "CuePhys/Core/Components/BTSetInputGrid.swift#L1087",
+      "CuePhys/Features/Training/Views/DrillRecordView.swift#L189",
+      "CuePhys/Core/Components/BTShareCard.swift#L295",
+      "CuePhys/Core/Components/BTShareCard.swift#L382",
+      "CuePhys/Core/Components/BTShareCard.swift#L495",
+      "CuePhys/Core/Components/BTShareCard.swift#L644-L647",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L7-L9",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L13",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L39",
+      "CuePhysTests/ActiveTrainingViewModelTests.swift#L1844-L1866",
+      "CuePhysTests/V54ScheduleDomainTests.swift#L1370-L1397",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L35",
+      "CuePhysTests/ShareCardImageRendererTests.swift#L527-L540",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L43",
+      "CuePhysUITests/CueLanguageUITests.swift#L5078-L5166"
+    ],
+    "finding": "旧批次单测含保存失败回滚、跨日提交、上传重试，统计另批 65 项通过。1412 同次 2/1 后台保留，改为 2/15，首次保存失败后重试，拦截 99/15，改为 4/15 仍只见一条。旧版 1412 的历史和统计百分比因取整规则相差 1 个百分点。暂停跨后台三处为 4 秒。总结不足一分钟，历史与统计 0 分钟。两页动作排序各异，12 组的组号保持一致，仅定杆首组成绩变化。普通用户已验购买页关闭回锁。训练成功率统一四舍五入到整数。先合计成功数和目标数，再取整一次，半点向上。4/15 为 27%，4/105 为 4%，4/155 为 3%，23/40 为 58%。1411 的组间休息已查明，拒绝通知后 0:55，收起、切后台再展开为 0:49。1417 今日三课重排后移除中间项，重开保留余项顺序和快照。注入时钟计 59.75 秒，暂停 185 秒，再计 60.5 秒。结束显示 120 秒，另读仅一条 2 分钟记录。统计与分享卡的 14 个输入、无目标和异常数值边界通过。1417 同一场训练中，整课 4/155 在总结、历史和统计基础分类均为 3%，定杆 4/105 三处均为 4%。当日仅一条训练。",
+    "gap": "各环节有分批证据。仍需在同一候选核实际增删拖排、非法输入、键盘和弹窗、后台、保存故障与改分后跨页读回。只重查受变化影响的组合。",
+    "owner": "训练测试",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.testcase.t04": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L21",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "tasks/ui-reviews/UR-20261220-i18n-原生回归.md#L5",
+      "tasks/ui-reviews/UR-20261220-i18n-原生回归.md#L11-L12",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L7",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L18",
+      "docs/00-讨论记录.md#L13-L21",
+      "tasks/camera-stance/ROLLOUT.md#L26-L32",
+      "CuePhys/Core/Scene/P01CameraMotion.swift#L382",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L28",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L35",
+      "CuePhysUITests/MultiBallPracticeUITests.swift#L1038-L1045",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L36-L38",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L42",
+      "tasks/test-plans/CuePhys-1.0-rack-20261222.md#L5-L7",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L21"
+    ],
+    "finding": "受管模拟器已验每日清台临时观察、极早松手、机位恢复和普通实际出杆。角度预测英文双入口通过。另核 DR-511 共享切镜内核 76 项和 187,680 对姿态。俯身、起身基准分别为 1.025 和 0.95 秒。逐页实际持触仍待验证。另核六项切镜与后台往返。翻袋、解球、防守模拟 Pro 同题重击仍记一次作答，免费额度字段始终为零。1413 角度从设置返回清空作答区域，最近记录保留。多球同局 2D 转 3D 未加扣，菜单仍开。1414 在已展开的菜单中滚动，换局被拦后继续当前局，仍为同题 3D。另查旧批末笔方向、慢求解、取消及回放机位。回放取击球前机位，结束回回放前机位，重打回击球前机位。分宿主的状态测试不能接成一局。",
+    "gap": "当前页面按权限连做持触、拖瞄末笔、撤销重打、重入、跨页及偏好隔离，真机核帧节奏。",
+    "owner": "球桌测试",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.testcase.t05": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L22",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "tasks/PRO-1220.md#L13-L14",
+      "tasks/wechat-login-20261203/IPHONE-ACCEPTANCE-20261204.md#L48-L49"
+    ],
+    "finding": "跳过年龄、未满与已满十四岁分测。取消授权不得误建账号。追加开发包原机微信与 Apple 均完成重登。早期微信自动回跳未提供人工取消机会。",
+    "gap": "缺有无微信设备的真实回跳、中断、冷启、原动作承接与迁移选择记录。",
+    "owner": "账号测试",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.testcase.t06": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L23",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "tasks/launch-20261110/游客与云同步验证.md#L3-L10",
+      "tasks/login-flow-20261211/storekit-deploy/RESULTS.md#L34-L45"
+    ],
+    "finding": "离线编辑后重复同步要收敛，退出一端不能影响另一端。本地隔离库中，拒绝合并只上传 A 的一条，随后同意时新增两条。另一次生产服务双模拟器合成会话中，A 退出后 B 仍在线。",
+    "gap": "补拒绝与接受两路数据、待办变化、旧请求返回后 B 账号隔离对账。",
+    "owner": "同步测试",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.testcase.t07": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L24",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "tasks/launch-20261110/双渠道账号绑定验证.md#L3-L9",
+      "tasks/launch-20261110/international-privacy-20261219/OPERATIONS.md#L7-L8"
+    ],
+    "finding": "两种登录方式应指向同一身份，注销重注册须检查旧历史是否复活。本地模拟换码后双向绑定可读同一份训练。另一次模拟 Apple 撤销失败返回 202，重试后主库移除。",
+    "gap": "补隔离重装、注销取消及确认、头像处理、旧凭据和 Apple 撤销重试结果。",
+    "owner": "账号测试",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.testcase.t08": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L25",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "tasks/launch-20261110/2027-01-01/FIRST-RUN-I18N.md#L10-L11",
+      "tasks/launch-20261110/2027-01-01/FIRST-RUN-I18N.md#L18",
+      "tasks/test-plans/CuePhys-1.0-evidence-20261221.md#L12-L15",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L7",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L12",
+      "tasks/PRO-1220.md#L138-L140",
+      "tasks/PRO-1220.md#L143-L146",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L17-L18",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L28-L29",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L35-L36",
+      "CuePhys/Core/Components/BTPremiumLock.swift#L52",
+      "CuePhys/Core/Components/BTPremiumLock.swift#L188",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L30-L32",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L37",
+      "tasks/test-plans/CuePhys-1.0-focus-20261222.md#L42-L43",
+      "tasks/test-plans/CuePhys-1.0-rack-20261222.md#L5-L7",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L23"
+    ],
+    "finding": "隔离账本已验 12 类各 5 题、多球 1 局及回执去重。蛇彩三入口分身份核查，早期计划确认后取消。1411 模拟 Pro 已激活走位Ⅱ。1412 贴库普通受限，模拟 Pro 可练。另有原机沙盒本人终身购买、冷启、重登自动识别和再次冷启证据。1411 两端 9 计划与 8 工具同序。1413 两端 30 动作逐项同序，普通统计打开购买页后可关闭回锁。旧批多球控制器验模拟 Pro 五局和持续至第七局。1414 多球从 2D 切换到 3D 后，换一局受限，继续当前局仍为第 1 局、已用 1 局。重启后剩余 0 局，再次开始打开购买页，关闭后仍余 0 局。13 项各有独立额度账本。按路由核得同项目两列共用实例，扎杆与跳球各自同名。",
+    "gap": "补游客转登录、各项目实际扣次、正式身份计划与轮长、手动及换机恢复。",
+    "owner": "会员测试",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.testcase.t09": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L26",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "tasks/launch-20261110/永久会员本地验证.md#L5",
+      "tasks/launch-20261110/永久会员本地验证.md#L18-L20",
+      "tasks/PRO-1220.md#L138-L140",
+      "tasks/PRO-1220.md#L143-L146"
+    ],
+    "finding": "取消交易后再买，需验证只产生一笔交易，并进入实际付费课。旧商品本地关闭付款弹窗后成交数为零，再购买并重启恢复后仍为一笔。随后用开发包在普通购买页完成本人沙盒终身购买，冷启动识别。原账号重登后用户确认自动显示 Pro，再次冷启动核到同归属沙盒权益。",
+    "gap": "补同一 TestFlight 候选的商品、币种和系统价格，取消后再买、只交付一次、付费课准入及断网重启后联网。",
+    "owner": "支付测试",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.testcase.t10": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L27",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "tasks/launch-20261110/永久会员本地验证.md#L5",
+      "tasks/launch-20261110/永久会员本地验证.md#L21-L22",
+      "tasks/PRO-1220.md#L14",
+      "tasks/PRO-1220.md#L138-L140",
+      "tasks/PRO-1220.md#L143-L146"
+    ],
+    "finding": "旧商品本地模拟中 A 购买后 B 被拒，A 换渠道可恢复。原机早期五次手动同步没有查到有效终身交易。后续原机沙盒重登已自动显示权益，未触发手动恢复。",
+    "gap": "补异机恢复、错账号拒绝、退款后重启以及无归属交易支持路径。",
+    "owner": "支付测试",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.testcase.t11": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L28",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "tasks/login-flow-20261211/storekit-deploy/RESULTS.md#L7-L18",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L7",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L29",
+      "tasks/test-plans/CuePhys-1.0-plus-20261221.md#L45"
+    ],
+    "finding": "延迟批准和购买中换号都可能晚到交易事件，未验证时不得解锁。12 月 11 日隔离环境曾在初始化时失败，换 iOS 17 后原十一项均执行通过，含批准、拒绝和并发购买。另查历史 b2 的 13 项与独立宿主 14 项通过，a1 日月年三处失败保留。旧包输入不同。1411 与 1412 固定空商品，只能补指定页面展示与返回。",
+    "gap": "按故障注入和沙盒分列空商品、断网、连点、批准与拒绝的恢复结果。",
+    "owner": "支付测试",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.testcase.t12": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L29",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "tasks/launch-20261110/相机相册与通知权限验证.md#L16-L21",
+      "tasks/launch-20261110/组间休息计时验证.md#L15-L20"
+    ],
+    "finding": "选图取消、保存权限和分享返回分别核。计时结束要查旧通知是否重复。旧模拟器分别核过取消选图、相册拒绝与允许、加三十秒和桌面到点通知。",
+    "gap": "补真机前后台、锁屏和灵动岛声震、加时及跳过结果，无需实发朋友圈。",
+    "owner": "系统测试",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.testcase.t13": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L30",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "tasks/i18n-20261213/current/WAVE218.md#L11",
+      "tasks/test-plans/CuePhys-1.0-evidence-20261221.md#L12-L16",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L34-L35",
+      "CuePhys/Features/Training/ViewModels/ActiveTrainingViewModel.swift#L489-L492",
+      "CuePhys/Features/Training/ViewModels/ActiveTrainingViewModel.swift#L780-L808",
+      "CuePhys/Features/Profile/Views/TrainingGoalView.swift#L44-L58",
+      "CuePhysTests/StatisticsViewModelTests.swift#L9-L29",
+      "CuePhysTests/ActiveTrainingViewModelTests.swift#L153-L171",
+      "tasks/test-plans/CuePhys-1.0-recovery-20261221.md#L3",
+      "tasks/test-plans/CuePhys-1.0-recovery-20261221.md#L5-L8"
+    ],
+    "finding": "隔离跨年实测通过。球台与准度各连续计 120 秒，暂停或离开 20 秒各计 100 秒。同库按上海、洛杉矶、上海重启，训练量均为 9 分钟，含模拟共 11 分钟，结束日额度为 0、3、0。另核周一、墙钟回拨和分段计时。未测真机换区通知。修后 iOS 模拟器的周界、整课计时、目标页及百小时显示已通过。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "实测记录"
+  },
+  "inventory.testcase.t14": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L31",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "website/docs/R5-CANDIDATE.md#L9",
+      "tasks/launch-20261110/2027-01-01/MARKETS.md#L5-L11"
+    ],
+    "finding": "海外无微信环境从首次启动走到注销，店区与实际网络分别记。R5 公网记录含微信网页回退和 API 健康，不能证明各目标市场在当地网络下可登录、交易或恢复。",
+    "gap": "补当地 Apple 登录、同步、购买恢复、币种、时延及支持入口的结果。",
+    "owner": "地区测试",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.testcase.t15": {
+    "evidence": [
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L32",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L44-L48",
+      "tasks/launch-20261110/审核访问方案-20261211.md#L9-L12",
+      "tasks/launch-20261110/审核访问方案-20261211.md#L18-L20",
+      "tasks/test-plans/CuePhys-1.0-evidence-20261221.md#L25",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L7",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L12",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L39",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L27",
+      "CuePhys/Features/Profile/Views/ProfileView.swift#L220-L251",
+      "CuePhys/Features/Profile/Views/LoginView.swift#L328-L356",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L33"
+    ],
+    "finding": "独立审查智能体已按两语备注桌面走查六步，补登录、同步、购买、恢复和注销条件。正式界面仅简中，英文备注保留中文定位词。模拟登录返回页未发生交易。补中英文六步内部稿。角度练习从准度进，游客登录看退出游客模式，多球存档从更多进训练设置。普通也能进桌，需核持续练习。原号自动恢复与手动恢复分记。1415 以模拟身份分别核已确认、跳过后再选择年龄、受限关闭再开。",
+    "gap": "请未参与开发的测试者从同版空安装只按备注实走真实授权、沙盒购买与恢复、隔离账号删除，另与 R08 核对材料。",
+    "owner": "审核协调",
+    "result": "pending",
+    "scope": "登记事实"
+  },
+  "inventory.web.evidence": {
+    "evidence": [
+      "website/docs/R5-CANDIDATE.md#L8-L10"
+    ],
+    "finding": "公网核验含 36 个视频的分段响应。Chrome 三尺寸、三语、两页合计 18 组，真机 Safari 依据是上线前同版。旧站仅验过回退预检。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "实测记录"
+  },
+  "inventory.web.rfive": {
+    "evidence": [
+      "website/docs/R5-CANDIDATE.md#L3-L7",
+      "website/docs/R5-CANDIDATE.md#L12-L14"
+    ],
+    "finding": "同一文档保留了部署前的默认 R4 说明，正式切换记录在前。R5 以简中为默认，链接参数可选繁中或英文，法律原文仍为简中。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "实测记录"
+  },
+  "pro.recheck": {
+    "evidence": [
+      "tasks/PRO-1220.md#L34-L43",
+      "tasks/PRO-1220.md#L25-L32",
+      "tasks/PRO-1220.md#L10-L14",
+      "tasks/PRO-1220.md#L11-L14",
+      "tasks/PRO-1220.md#L3-L14",
+      "tasks/PRO-1220.md#L41-L42",
+      "tasks/PRO-1220.md#L138-L140",
+      "tasks/PRO-1220.md#L143-L146",
+      "tasks/PRO-1220.md#L123-L127",
+      "tasks/PRO-1220.md#L129-L133"
+    ],
+    "finding": "原机早期五次手动同步没有查到有效终身交易。Xcode 本地交易与后续 Apple 沙盒分开记录。随后用开发包在普通购买页完成本人沙盒终身购买，冷启动识别。原账号重登后用户确认自动显示 Pro，再次冷启动核到同归属沙盒权益。保留早期 iOS 日期断言失败及 macOS 三项通过记录。",
+    "gap": "原购买环境和首次报错原因仍待核。补有效交易的手动恢复和异机重登，核实撤销与防重复付款。",
+    "owner": "支付与账号",
+    "result": "pending",
+    "scope": "实测记录"
+  },
+  "release": {
+    "evidence": [
+      "project.yml#L33-L34",
+      "CuePhys/Core/AppMetadata.swift#L10-L15",
+      "scripts/Makefile#L28",
+      "scripts/Makefile#L417-L437",
+      "scripts/verify_release_identity.py#L43-L44",
+      "scripts/verify_release_identity.py#L84-L99",
+      "tasks/launch-20261110/2027-01-01/README.md#L58-L60",
+      "tasks/launch-20261110/2027-01-01/README.md#L66-L76",
+      "tasks/launch-20261110/2027-01-01/AUDIT.md#L13-L18",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L5-L12",
+      "scripts/Makefile#L365-L371",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L18-L21",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L25-L28",
+      "tasks/test-plans/TP-P8-CuePhys-1.0.md#L42-L48",
+      "scripts/local_test_lifecycle.py#L21-L31",
+      "scripts/local_test_lifecycle.py#L184-L199",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L119",
+      "tasks/launch-20261110/ASC-商店与内购配置-20261211.md#L24",
+      "scripts/Makefile#L417-L445",
+      "tasks/launch-20261110/2027-01-01/README.md#L58",
+      "tasks/PRO-1220.md#L22"
+    ],
+    "finding": "工程版本与旧商店版本记录不同，运行页取包内字段。仅靠版本名无法区分同号开发包与已分发制品。12 月原机开发包虽有主程序和扩展签名检查，仍缺同一分发归档的制品与安装证据。",
+    "gap": "补同次签名归档、制品摘要、渠道安装和发售回执，绑定同包候选实测。",
+    "owner": "发布工程",
+    "result": "pending",
+    "scope": "综合说明"
+  },
+  "sync.coverage": {
+    "evidence": [
+      "scripts/verify_sync_schema_alignment.py#L76-L83",
+      "scripts/verify_sync_schema_alignment.py#L312-L317",
+      "scripts/verify_sync_schema_alignment.py#L300-L309",
+      "scripts/verify_sync_schema_alignment.py#L276-L286",
+      "scripts/verify_sync_schema_alignment.py#L318-L343",
+      "tasks/launch-20261110/游客与云同步验证.md#L3-L10",
+      "tasks/launch-20261110/游客与云同步验证.md#L15",
+      "tasks/account-data-reliability-20261204/B6.md#L36-L42",
+      "tasks/test-plans/CuePhys-1.0-evidence-20261221.md#L30-L31",
+      "tasks/launch-20261110/CuePhys改名完整整改方案_v1.md#L190",
+      "CuePhys/Data/Models/QiuJiSchemaV3.swift#L193-L218",
+      "backend/src/models/CustomFormation.js#L2-L11",
+      "tasks/test-plans/CuePhys-1.0-technical-20261221.md#L29-L30",
+      "CuePhysTests/SwiftDataMigrationTests.swift#L337-L393",
+      "tasks/test-plans/CuePhys-1.0-recovery-20261221.md#L3",
+      "tasks/test-plans/CuePhys-1.0-recovery-20261221.md#L5",
+      "tasks/test-plans/CuePhys-1.0-rates-20261222.md#L19"
+    ],
+    "finding": "V1、V2 到 V7 在隔离库中已核改列中断、重复重放、混合值隔离。离线双端核三条记录丢回执重发及自定义球形的嵌套数据、延迟回执、冲突副本和删除。未在当前部署跑通端到端。另在 iOS 模拟器核 V2 合成库恢复与异常隔离。损坏的扎杆记录与普通记录共存时，隔离迁移首次未上传或拉取，两个待办仍在。夹具修复并再次确认后，共上传两条、拉取两次，待办清零。",
+    "gap": "核实目标部署和实际索引，用隔离账号在真实服务重放丢回执、异机拉取、读模型和待办清空。原先已改列且无凭据的旧库无法安全推算。",
+    "owner": "同步工程",
+    "result": "pending",
+    "scope": "综合说明"
+  },
+  "systems.daily.recommendation": {
+    "evidence": [
+      "CuePhys/Core/PositionPlay/DailyShotRecommendation.swift#L108-L118",
+      "CuePhys/Core/PositionPlay/DailyShotRecommendation.swift#L40-L107",
+      "CuePhys/Core/PositionPlay/PositionPlayShotSolver.swift#L12-L61",
+      "CuePhys/Core/PositionPlay/ShotComfortScore.swift#L3-L51"
+    ],
+    "finding": "舒适度用于排序。远袋会收窄切角满分区间，最弱一项也会压低总分。首选预测出现组合路线才考虑换目标，找不到更合适的路线仍可保留首选。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "systems.navigation.bankkick": {
+    "evidence": [
+      "CuePhys/Features/AngleTraining/BankKickDifficulty.swift#L528-L555",
+      "CuePhys/Features/AngleTraining/BankKickDifficulty.swift#L558-L594",
+      "CuePhys/Features/AngleTraining/BankKickDifficulty.swift#L596-L619",
+      "CuePhys/Features/AngleTraining/BankKickDifficulty.swift#L620-L645",
+      "CuePhys/Features/AngleTraining/DiamondSystemCalculator.swift#L20-L33"
+    ],
+    "finding": "搜索时的库序用于复解。翻袋展示和难度按实际轨迹，拿不到有效库序就不装配。翻袋最多十二解，反射最多十六解，取消也可能返回空列表。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "systems.physics.constants": {
+    "evidence": [
+      "CuePhys/Core/Physics/BTPhysicsConstants.swift#L113-L134",
+      "CuePhys/Core/Physics/BTPhysicsConstants.swift#L21-L36",
+      "CuePhys/Core/Physics/BTPhysicsConstants.swift#L43-L53",
+      "CuePhys/Core/Physics/BTPhysicsConstants.swift#L60-L79"
+    ],
+    "finding": "计算球心间距时用直径 0.05715 米，涉及单侧球面时用半径 0.028575 米。球间恢复系数 0.95 与库边的 0.94 分开，袋口直径也与圆角半径分开定义。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "systems.physics.input": {
+    "evidence": [
+      "CuePhys/Core/PositionPlay/PositionPlayShotSolver.swift#L65-L88",
+      "CuePhys/Core/PositionPlay/PositionPlayShotSolver.swift#L91-L115"
+    ],
+    "finding": "自由击球把桌上其他球都交给模拟器，首次接触决定镜头目标。指定袋口时单列目标球，其余球作障碍，另可传入有限坐标的瞄准点。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "systems.physics.model": {
+    "evidence": [
+      "CuePhys/Core/Physics/EventDrivenEngine.swift#L25-L40",
+      "CuePhys/Core/Physics/EventDrivenEngine.swift#L45-L74",
+      "CuePhys/Core/Physics/ShotPredictor.swift#L17-L34",
+      "CuePhys/Core/Physics/ShotPredictor.swift#L90-L95"
+    ],
+    "finding": "搜索提前得到关心的事件可以结束本次判断，只有停稳才可当最终盘面。取消与局部模拟失败各有状态，不能把任一状态记成正常停球。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "systems.physics.playback": {
+    "evidence": [
+      "CuePhys/Core/Physics/TrajectoryPlayback.swift#L400-L407",
+      "CuePhys/Core/Physics/TrajectoryPlayback.swift#L408-L455"
+    ],
+    "finding": "空轨迹没有可读状态。多帧回放按时间找不晚于查询点的最后一帧，静止和已入袋都可返回零速度，区分两者还要看入袋记录。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "systems.physics.strike": {
+    "evidence": [
+      "CuePhys/Core/Physics/CueBallStrike.swift#L101-L106",
+      "CuePhys/Core/Physics/CueBallStrike.swift#L111-L147",
+      "CuePhys/Core/Physics/CueBallStrike.swift#L149-L169",
+      "CuePhys/Core/Physics/CueBallStrike.swift#L23-L48"
+    ],
+    "finding": "杆面打点受单位圆约束。普通击球不保留竖直冲量，空间路径还检查瞄准方向与仰角。挤偏修正只旋转台面线速度，不能拿来代替抬杆。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "systems.position.search": {
+    "evidence": [
+      "CuePhys/Core/PositionPlay/PositionPlaySolver.swift#L1201-L1203",
+      "CuePhys/Core/PositionPlay/PositionPlaySolver.swift#L1624-L1652",
+      "CuePhys/Core/PositionPlay/PositionPlaySolver.swift#L20-L34",
+      "CuePhys/Core/PositionPlay/PositionPlaySolver.swift#L35-L61",
+      "CuePhys/Core/PositionPlay/PositionPlaySolver.swift#L406",
+      "CuePhys/Core/PositionPlay/PositionPlaySolver.swift#L82-L102"
+    ],
+    "finding": "落区要求停稳且在区域内或边界上，经过点另查通过速度。吃库和杆法预算优先选解，超预算时保留标记，便于解释为何仍给出较难路线。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "systems.render.fps": {
+    "evidence": [
+      "CuePhys/Core/Scene/AngleSceneView.swift#L1428-L1455",
+      "CuePhys/Core/Scene/AngleSceneView.swift#L163-L166",
+      "CuePhys/Data/Services/UserPreferences.swift#L213-L220",
+      "CuePhys/Data/Services/UserPreferences.swift#L328",
+      "CuePhys/Data/Services/UserPreferences.swift#L79-L88"
+    ],
+    "finding": "屏幕上限、温控与档位共同限制请求。非活动时目标为 30，静止按需时还会暂停显示链接。旧偏好里的 120 不代表正在高刷。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "systems.training.bank.judgement": {
+    "evidence": [
+      "CuePhys/Features/BankPractice/BankJudgement.swift#L21-L39",
+      "CuePhys/Features/BankPractice/BankJudgement.swift#L40-L59",
+      "CuePhys/Features/BankPractice/BankJudgement.swift#L60-L64",
+      "CuePhys/Core/Physics/ShotPredictor.swift#L94"
+    ],
+    "finding": "目标进指定袋仍要回看首碰、二次碰撞和主库。段数不符先报段数。袋角例外要求入指定袋且对应时刻离袋心严格小于 0.18 米，恰好到界也不算。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "systems.training.sampling": {
+    "evidence": [
+      "CuePhys/Core/Training/TrainingBankSampling.swift#L3-L33",
+      "CuePhys/Core/Training/TrainingGridBank.swift#L111-L128",
+      "CuePhys/Core/Training/TrainingGridBank.swift#L151-L191"
+    ],
+    "finding": "网格题按剩余布局抽取，抽到后移除对应秩。普通题板先按选中角档均分二十题，余数按顺序分配。两路题量相同也可能有不同分布。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "systems.training.separation.score": {
+    "evidence": [
+      "CuePhys/Features/SeparationPractice/SeparationTrajectoryScore.swift#L166-L186",
+      "CuePhys/Features/SeparationPractice/SeparationTrajectoryScore.swift#L189-L208",
+      "CuePhys/Features/SeparationPractice/SeparationTrajectoryScore.swift#L70-L150"
+    ],
+    "finding": "新版按弧长采样比较轨迹，有效均方根距离二十厘米对应五十分。自落或目标未进直接零分并带原因，未触发零分规则却缺轨迹时无成绩。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "systems.training.spatial": {
+    "evidence": [
+      "CuePhys/Core/Training/SpatialQuizJudgement.swift#L136-L153",
+      "CuePhys/Core/Training/SpatialQuizJudgement.swift#L43-L64",
+      "CuePhys/Core/Training/SpatialQuizJudgement.swift#L66-L100",
+      "CuePhys/Core/Training/SpatialQuizJudgement.swift#L95-L134"
+    ],
+    "finding": "同组首碰牵涉障碍与后续才碰障碍的含义不同。完成事件与首碰同组但缺因果证据时保留未确认。跳球要越障，扎杆还要证明绕行偏差。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "systems.verification.algorithms": {
+    "evidence": [
+      "CuePhysTests/BankKickSolverOptimizationTests.swift#L10-L128",
+      "CuePhysTests/PhysicsInvariantTests.swift#L31-L175",
+      "CuePhysTests/PositionPlaySolverTests.swift#L122-L363",
+      "CuePhysTests/SpatialQuizTests.swift#L15-L86",
+      "CuePhysTests/SpatialQuizTests.swift#L267-L317"
+    ],
+    "finding": "测试源码分别检查物理不变量、走位约束、翻袋反射缓存与取消、空间题的同时接触等异常。定位回归先选对应测试，测试定义本身不提供运行结果。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  },
+  "systems.verification.fps": {
+    "evidence": [
+      "tasks/performance-control/LAUNCH-60-20261219.md#L11-L15",
+      "tasks/performance-control/LAUNCH-60-20261219.md#L3-L9"
+    ],
+    "finding": "模拟器九项分为五项偏好与策略、三项播放和一项设置操作。旧机长局 59.99 Hz 只指普通滚球片段，不能据此断言进桌或拖瞄也达到同样帧率。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "实测记录"
+  },
+  "trace.cache": {
+    "evidence": [
+      "CuePhys/Core/Scene/AngleTrainingScene.swift#L565-L576",
+      "CuePhys/Core/Scene/AngleTrainingScene.swift#L664-L676",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L704-L727",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L681-L689",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L805-L820",
+      "CuePhys/App/CuePhysApp.swift#L444-L458",
+      "CuePhys/App/CuePhysApp.swift#L473-L502",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L513-L526",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L694-L703",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L728-L749",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L796-L849",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L896-L904",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L667-L677",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L710-L727",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L566-L650",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L753-L772",
+      "CuePhys/Core/Scene/AngleTrainingScene.swift#L534-L563",
+      "CuePhys/Core/Scene/AngleTrainingScene.swift#L596-L620",
+      "CuePhys/Core/Scene/TableFigureRenderer.swift#L132-L159",
+      "CuePhys/App/MainTabView.swift#L95",
+      "CuePhys/App/MainTabView.swift#L133",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L531-L562",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L783-L793",
+      "CuePhys/Core/Scene/TableModelLoader.swift#L796-L806",
+      "CuePhys/Core/Components/BTAimCloseupHUD.swift#L302-L307",
+      "CuePhys/Core/Scene/AngleTrainingScene.swift#L1569-L1591"
+    ],
+    "finding": "静态核对场景认领、异步归还、空闲过期和代次失效。特写独立触发，台呢采样与预建共用串行队列。该结论不能证明首帧已就绪、内存必然回落或所有异步工作已停止。真机表现另见 R11。",
+    "gap": "",
+    "owner": "",
+    "result": "checked",
+    "scope": "静态实现"
+  }
+}

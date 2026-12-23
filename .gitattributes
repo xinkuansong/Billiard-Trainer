@@ -1,3 +1,13 @@
 CuePhys/Resources/ModelTrial20261010_CueUV.usdz filter=lfs diff=lfs merge=lfs -text
 CuePhys/Resources/ModelTrial20261010_TaiQiuZhuo.usdz filter=lfs diff=lfs merge=lfs -text
 CuePhys/Resources/TaiQiuZhuo.usdz filter=lfs diff=lfs merge=lfs -text
+
+# Edition and audit manifests verify the exact bytes, including line endings.
+docs/handbook/editions/*/* -text
+tasks/product-handbook/audit/*/* -text
+# The final column is an optional review stage. A terminal tab encodes an empty field.
+docs/handbook/editions/*/catalog.tsv whitespace=-blank-at-eol
+docs/handbook/editions/*/pending.tsv whitespace=-blank-at-eol
+
+# Preserve the exported CSV line endings on checkout.
+tasks/pad-entry/stages.csv text eol=crlf

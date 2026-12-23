@@ -1,0 +1,26 @@
+key	zh-Hans	zh-Hant	en
+bankInstructions	调整方向、打点和杆速，让母球直接击中目标球，再让目标球按指定顺序碰库，翻进标记袋口。所有指定库都要经过，母球落袋或再次撞击目标球均失败。只统计每题首次作答，重打不改变成绩。	調整方向、擊球點和桿速，讓母球直接撞到目標球，目標球依指定順序碰庫後進入標示的袋口。每一庫都要碰到。母球落袋或再撞到目標球都算失敗。每題只計第一次作答，重打不影響成績。	Adjust your aim, tip position and cue speed. Hit the object ball directly and bank it into the marked pocket off every specified cushion in order. A scratch or a second contact with the object ball counts as a miss. Only your first attempt counts.
+kickInstructions	调整方向、打点与力度，让母球按指定顺序先碰库，再碰到目标球。碰球后，母球或目标球至少有一球再次碰库；直接碰球、碰球后无球碰库或母球落袋均判犯规。	調整方向、擊球點和力道，讓母球依指定順序碰庫後再碰目標球。碰球後，母球或目標球至少有一顆要再碰庫。直接碰球、碰球後沒有球碰庫或母球落袋都算犯規。	Adjust your aim, tip position and speed. Follow the required rail sequence before contacting the object ball. You may skip the last rail when marked optional. A direct hit, a scratch or neither ball reaching a cushion after contact counts as a foul in this drill.
+railPracticeHint	按指定库序完成即可，方向、打点和力度不限。只统计每题首次作答，重打不改成绩。	依指定順序碰庫，方向、擊球點和力道不限。每題只計第一次作答，重打不影響成績。	Use any aim, tip position and speed that follow the specified cushion order. Only your first attempt counts. Retrying won’t change your score.
+railPracticeCount	碰库次数	碰庫次數	Cushion count
+railPracticePocket	目标袋型	目標袋口	Pocket type
+bankCorner	底袋	角袋	Corner pocket
+bankPocketHint	底袋指四个角袋。	角袋包含球檯四個角落的袋口。	Corner pockets are the four pockets at the corners of the table.
+bankWindow	扩大窗口后继续翻袋练习	放大視窗後繼續練習灌球	Enlarge the window to continue bank shot practice
+bankSideTask	{count}库翻中袋 · 目标球按指定库序进入标记袋	灌中袋（{count} 庫） · 目標球依序碰庫後進指定袋	{count}-rail bank · Follow the specified rail sequence to bank the object ball into the marked side pocket
+bankCornerTask	{count}库翻底袋 · 目标球按指定库序进入标记袋	灌角袋（{count} 庫） · 目標球依序碰庫後進指定袋	{count}-rail bank · Follow the specified rail sequence to bank the object ball into the marked corner pocket
+kickSingleTask	先碰指定库，再碰目标球	母球先碰指定庫邊，再撞目標球	Hit the specified cushion before the object ball
+kickPairTask	按顺序碰前1库后碰目标球，末库可选	母球先碰第 1 庫再撞目標球，最後一庫可省略	Hit the first cushion before the object ball. The last cushion is optional.
+kickManyTask	按顺序碰前{count}库后碰目标球，末库可选	母球依序碰前 {count} 庫後再撞目標球，最後一庫可省略	Hit the first {count} cushions in order before the object ball. The last cushion is optional.
+bankSuccess	按指定库序进袋 · 成功	依指定順序碰庫後進袋 · 成功	Success · Banked the ball using the specified rail sequence
+kickSuccess	按指定库序解到目标球 · 成功	母球依指定順序碰庫後撞到目標球 · 成功	Success · The cue ball took a valid route to the object ball
+bankNotDirect	未直接击中目标球	母球未直接撞到目標球	The cue ball didn’t hit the object ball directly
+bankDouble	再次撞击目标球	母球再次撞到目標球	The cue ball hit the object ball twice
+bankJaw	中途碰到袋角	途中碰到袋角	The object ball hit a pocket jaw on the way
+bankCountMismatch	碰库次数不符	碰庫次數不符	Wrong number of cushion contacts
+bankMissed	未进指定袋	未進指定袋口	Missed the designated pocket
+kickNoContact	未解到目标球	母球未碰到目標球	The cue ball missed the object ball
+kickDirect	犯规：未先碰库就碰球	犯規：碰球前未碰庫	Foul: Hit the object ball before a cushion
+kickUnknown	碰到了袋角或未识别的库边	碰到袋角或無法辨識的庫邊	Hit a pocket jaw or an unidentified cushion
+kickNoRail	犯规：碰球后无球碰库	犯規：碰球後沒有球碰庫	Foul: Neither ball hit a cushion after contact
+railRateShort	成功率	成功率	Rate

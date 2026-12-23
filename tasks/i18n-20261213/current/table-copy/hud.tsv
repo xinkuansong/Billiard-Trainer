@@ -1,0 +1,45 @@
+key	zh-Hans	zh-Hant	en
+hudAimMode	瞄准模式	瞄準模式	Aiming mode
+hudAimSelection	瞄准模式 · {mode}	瞄準模式 · {mode}	Aiming mode · {mode}
+hudFollowDemo	跟随示范	跟著示範	Follow demo
+hudTableGroup	桌面显示	球檯顯示	Table display
+hudShotGroup	击球显示	擊球顯示	Shot display
+hudDiagramGroup	教学图解	教學圖解	Teaching diagrams
+hudTryoutGroup	试打模式	試打模式	Test shot mode
+hudAimGroup	瞄准辅助	瞄準輔助	Aiming aids
+hudSolutionsGroup	求解结果	求解結果	Solutions
+hudPracticeGroup	本次练习	本次練習	This session
+hudHelpGroup	使用说明	使用說明	How to use
+hudFormationGroup	球形操作	球形操作	Ball setup
+hudGameplayGroup	玩法	玩法	Game options
+hudAutoSelect	自动推荐	自動推薦	Auto-select
+hudYes	是	是	Yes
+hudNo	否	否	No
+hudContact	目标球接触点	目標球接觸點	Object ball contact point
+hudMenuBack	返回更多菜单	返回更多選單	Back to More
+hudBatteryUnavailable	电量暂不可用	目前無法取得電量	Battery level unavailable
+hudBattery	电量{percent}%	電量 {percent}%	Battery {percent}%
+hudBatteryPlugged	电量{percent}%，已连接电源	電量 {percent}%，已接上電源	Battery {percent}%, plugged in
+hudDeviceStatus	时间{time}，{battery}	時間 {time}，{battery}	Time {time}, {battery}
+hudCollision	预测碰撞位置	預測碰撞位置	Predicted collision position
+hudGeometric	几何接触参考	幾何接觸位置參考	Geometric reference
+hudGrid	台面网格	球檯格線	Table grid
+hudAutoSnap	自动吸附	自動吸附	Auto-snap
+hudFit	恢复全桌	顯示整張球檯	Fit table to screen
+hudClearLines	清除全部辅助线	清除所有輔助線	Clear all guides
+hudClearObjects	清空目标球	移除所有目標球	Remove all object balls
+hudScoring	评分模式	評分模式	Scoring mode
+hudLastScore	上杆走位评分	上一桿走位評分	Last shot’s position score
+hudShotSettings	击球设置	擊球設定	Shot settings
+hudRetryPrevious	重打上一杆	重打上一桿	Retry last shot
+hudNextRack	换一局	換一局	Next rack
+hudEndGame	结束对局	結束對局	End game
+hudGameEnded	对局已结束	對局已結束	Game ended
+hudCancelBreak	取消开球	取消開球	Cancel break
+hudRepeatBreak	重新开球	重新開球	Break again
+hudSameBreaker	原方重新开球	原開球方重新開球	Same player breaks again
+hudSwitchBreaker	换方重新开球	換對手重新開球	Opponent breaks
+hudWarning	记警告	記一次警告	Warning
+hudSwitch	换方	換人	Switch players
+hudResolveBack	返回处理方式	回到處理選項	Back to options
+hudFrameRate	渲染帧率	畫面更新率	Frame rate

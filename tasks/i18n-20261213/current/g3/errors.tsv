@@ -1,0 +1,27 @@
+key	zh-Hans	zh-Hant	en
+layoutReadLegacy	暂时无法读取旧布局，请重试。	暫時無法讀取舊配置，請再試一次。	Couldn’t load older layouts. Try again.
+layoutReadFailed	暂时无法读取布局，请重试。	暫時無法讀取配置，請再試一次。	Couldn’t load the layout. Try again.
+layoutInvalidConfiguration	布局配置无效，请检查名称和调整范围。	按鍵配置無效，請檢查名稱與調整範圍。	Check the layout name and adjustment limits.
+layoutUnsupportedVersion	布局来自更新版本，原始配置已保留。请升级应用或备份后恢复默认。	這份配置來自新版 App，原始設定已保留。請更新 App，或先備份再還原預設值。	A newer app version saved this layout. The original is intact. Update the app, or make a backup before resetting to defaults.
+layoutMissingTemplate	引用的模板不存在，请重新载入。	找不到這個範本，請重新載入。	Template not found. Reload the layout.
+layoutUnsupportedPage	此页面尚未支持操作布局。	這一頁尚不支援自訂按鍵配置。	You can’t customize the controls on this page yet.
+layoutConflict	布局已在另一处更新。请重新载入，或将草稿另存为新模板。	其他地方已更新配置。請重新載入，或將草稿另存為新範本。	This layout changed elsewhere. Reload it or save your draft as a new template.
+layoutRecoveryRequired	布局归档暂时无法读取。原始文件已保留，请重试读取或备份后恢复默认。	暫時無法讀取配置檔，原始檔已保留。請重新讀取，或先備份再還原預設值。	Couldn’t read the layout file. The original is intact. Try again, or make a backup before resetting to defaults.
+layoutDuplicateTemplate	此模板已保存，请重新载入。	範本已儲存，請重新載入。	This template is already saved. Reload the layout.
+layoutModeMismatch	请在模板对应的 2D 或 3D 模式下使用。	請切換到範本對應的 2D 或 3D 模式。	Switch to the template’s 2D or 3D mode.
+layoutNoCommonControls	当前页面没有可应用的按键。	這一頁沒有可套用的按鍵。	No buttons on this page match the template.
+layoutWaitingForWindow	尚未取得有效窗口尺寸	正在取得視窗大小。	Waiting for the window size.
+layoutWaitingForRotation	等待窗口方向与页面测量一致	正在等候頁面尺寸與視窗方向一致。	Waiting for page measurements to match the window orientation.
+layoutWaitingForGroups	待对应阶段测量：{groups}	請切換到能顯示下列按鍵的階段，讓 App 量測位置。{groups}	Waiting to measure these controls when they appear in their training stage. {groups}
+layoutRequiresOtherWindow	旧配置在此窗口触发默认回退，保留原值等待可转换窗口	這個視窗使用預設配置。舊設定已保留，等視窗大小合適時再轉換。	This window uses the default layout. Your older layout is saved for conversion at a compatible window size.
+layoutWaitingForControls	旧控件组尚无完整的单键测量	舊配置裡還有按鍵尚未量測。	Some buttons in the older layout still need to be measured.
+layoutMeasurementFailed	控件测量无效，原数据已保留	按鍵位置量測失敗，原始資料已保留。	Couldn’t measure the controls. The original settings are intact.
+layoutNotReady	等待此页单键接入	這一頁尚未支援個別按鍵。	Individual buttons aren’t available on this page yet.
+layoutDirectionGroup	方向	方向	Aim
+layoutInstrumentGroup	打点与力度	擊球點與力道	Tip position and speed
+layoutPrimaryGroup	主动作	主要動作	Main action
+layoutReplayGroup	重打与回放	重打與回放	Retry and replay
+layoutPlanningGroup	规划	規劃	Planning
+layoutCameraGroup	相机	相機	Camera
+layoutInfoGroup	信息	資訊	Info
+layoutKeyboardGroup	答题键盘	答題鍵盤	Answer keypad

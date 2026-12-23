@@ -6,6 +6,8 @@ import unicodedata
 from pathlib import Path
 
 from content import ROOT, fields, unique, validate
+from check_pilot_bundle import (check_display_fields, check_drill_loading, check_registered_drill,
+                                check_registered_plan, check_ui_packet)
 
 QUEUE = Path(__file__).resolve().parents[1] / "plan-v1"
 LANGUAGES = {"zh-Hant", "en"}
@@ -24,10 +26,9 @@ def ui_language_review(tables):
     """Flag static UI literals for human review. Never classify user data or change a translation."""
     review = []
     for locale, table in sorted(tables.items()):
+        check_display_fields(f"CueLanguagePilot.json/{locale}", table)
         for key, value in sorted(table.items()):
             path = f"CueLanguagePilot.json/{locale}/{key}"
-            if not isinstance(value, str) or not value.strip():
-                raise ValueError(f"{path}: expected nonempty UI text")
             literal = re.sub(r"\{[A-Za-z]+\}", "", value)
             han = any(unicodedata.name(char, "").startswith(("CJK UNIFIED IDEOGRAPH", "CJK COMPATIBILITY IDEOGRAPH"))
                       for char in literal)
@@ -51,10 +52,8 @@ def coverage(resources=PILOT, *, drafts=False):
         source_counts[row["ID"]] = len(fields(row["ID"], path.read_bytes()))
         packs.setdefault(row["内容包"], []).append(row["ID"])
     ids = source_counts.keys()
-    tables = json.loads((ROOT / "CuePhys/Core/Localization/CueLanguagePilot.json").read_bytes(),
-                        object_pairs_hook=unique)
-    if set(tables) != LANGUAGES or tables["zh-Hant"].keys() != tables["en"].keys():
-        raise ValueError("UI language key mismatch")
+    localization = ROOT / "CuePhys/Core/Localization"
+    tables = check_ui_packet(localization, (localization / "CueLanguagePilot.json").read_bytes())
     paired = {lang: {} for lang in LANGUAGES}
     if not resources.is_dir():
         raise ValueError(f"Missing content directory: {resources}")
@@ -62,6 +61,7 @@ def coverage(resources=PILOT, *, drafts=False):
         files = resources.glob("*/*.json")
     else:
         files = (p for p in resources.glob("Cue*.json") if p.name.startswith(("CueDrill-", "CuePlan-")))
+    pilot_packets = []
     for path in sorted(files):
         payload = path.read_bytes()
         data = json.loads(payload, object_pairs_hook=unique)
@@ -74,8 +74,24 @@ def coverage(resources=PILOT, *, drafts=False):
         if key in paired[lang]:
             raise ValueError(f"Duplicate translation: {path}")
         paired[lang][key] = len(strings)
+        if not drafts:
+            pilot_packets.append((path, key, lang))
     if paired["zh-Hant"] != paired["en"]:
         raise ValueError("Unpaired content")
+    # A structurally complete draft can still fall back to Chinese in the live loader.
+    for path, key, lang in pilot_packets:
+        if key.startswith("plan_"):
+            check_registered_plan(ROOT, path)
+        else:
+            if path.name != f"CueDrill-{key}-{lang}.json":
+                raise ValueError(f"{path.name}: wrong drill or language")
+            try:
+                check_registered_drill(ROOT, path)
+            except AssertionError as error:
+                raise ValueError(f"{path.name}: unapproved drill translation") from error
+    if pilot_packets:
+        drills = [path for path, key, _ in pilot_packets if key.startswith("drill_")]
+        check_drill_loading(ROOT, drills, ROOT / "CuePhys/Resources", PILOT)
     covered = [row for row in inventory if row["ID"] in paired["en"]]
     fully_paired_lessons = []
     gaps = {}

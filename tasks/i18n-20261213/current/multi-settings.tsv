@@ -1,0 +1,20 @@
+key	zh-Hans	zh-Hant	en
+practiceGame	玩法	玩法	Game
+practiceMode	训练模式	練習模式	Practice mode
+practiceInstructions	练习说明	練習說明	How to practice
+practiceStart	开始练习	開始練習	Start
+practiceDefaultsRestored	已恢复默认设置	已回復預設值	Defaults restored
+multiEightEndgame	中八残局	中式八號球殘局	Chinese 8-Ball
+multiPlanned	规划走位	規劃走位	Plan ahead
+multiIndependent	自主走位	自主走位	Shot by shot
+multiTargetCount	目标球数	目標球數	Object balls
+multiOwnCount	己方球数（含黑八）	己方球數（含 8 號球）	Your balls, including the 8 ball
+multiBallCount	{count} 颗	{count} 顆	{count} balls
+multiOpponents	对手球	對手的球	Opponent’s balls
+multiRandomOpponents	随机 1–7 颗	隨機 1–7 顆	Random (1–7 balls)
+multiPlanningMarkers	规划球标记	標示規劃中的球	Mark planned balls
+multiRotationNote	母球自由球上手，按号码从小到大逐颗打进，练习连续走位。	開局時可自由擺放母球。依號碼由小到大逐顆打進，練習連續走位。	Start with ball in hand. Pocket one ball per shot in ascending order and play position for the next ball.
+multiEightNote	母球自由球上手，先打完分配给自己的全色球或花色球，最后打黑八。对手球留在桌上作为障碍。	開局時可自由擺放母球。先打完分配給你的全色球或花色球，最後再打 8 號球。對手的球留在檯面上當障礙。	Start this endgame with ball in hand. Clear your group of solids or stripes, then pocket the 8 ball. Your opponent’s balls stay on the table as obstacles.
+multiRotationPlan	追分会自动安排球序。提前规划接下来的三颗球，为第二颗球指定袋口。有下一颗球时，打完这一杆就能查看走位得分。	追分會自動排好球序。先規劃接下來的三顆球，並為第二顆球指定袋口。還有下一顆球時，打完這一桿就能查看走位分數。	The app sets the order. Plan the current shot and the next two. Choose a pocket for the second ball. You get a position score after each shot except the last.
+multiEightPlan	提前规划接下来的三颗球，为第二颗球指定袋口。有下一颗球时，打完这一杆就能查看走位得分。	先規劃接下來的三顆球，並為第二顆球指定袋口。還有下一顆球時，打完這一桿就能查看走位分數。	Plan the current shot and the next two. Choose a pocket for the second ball. You get a position score after each shot except the last.
+multiIndependentNote	不用提前指定下一颗球，按当前玩法自行选择和完成每一杆。	不用事先指定下一顆球。依照目前的玩法，自己決定每一桿怎麼打。	Play one shot at a time. You don’t need to select the next ball in advance.

@@ -55,7 +55,11 @@ for item in entries {
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "main.swift"
         path.write_text(swift)
-        out = subprocess.check_output(["xcrun", "swift", path], input=json.dumps(cases).encode())
+        # PocketDisplay resolves direction keys via the production language table.
+        tool = Path(temp) / "directions"
+        subprocess.run(["xcrun", "swiftc", "-swift-version", "5", path,
+                        CORE / "Localization/CueLanguage.swift", "-o", tool], check=True)
+        out = subprocess.check_output([tool], input=json.dumps(cases).encode())
     rows = [json.loads(line) for line in out.splitlines()]
     assert len(rows) == 2 * len(cases)
     return list(zip(rows[::2], rows[1::2]))

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="@@LANG@@">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CuePhys</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;background:#f4f5ef;color:#193c32;font:17px/1.55 system-ui;max-width:980px;padding:1rem 4% 3rem}
+header,nav,.tools{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;justify-content:space-between}
+header{border-bottom:1px solid #bbc9c2;padding-bottom:.8rem;margin-bottom:1.4rem}
+header strong{font-size:1.25rem} small,footer{color:#4f655b;font-size:.86rem}
+article{display:grid;grid-template-columns: minmax(220px, 35%) 1fr;gap:clamp(1rem,5vw,4rem);align-items:start}
+h1{font-size:clamp(1.5rem,3vw,2.25rem);line-height:1.25;letter-spacing:-.02em;margin:.25rem 0 .85rem}
+p{margin:.6rem 0 1rem}
+#board{position:relative;cursor:crosshair;touch-action:manipulation;margin:auto;max-width:340px}
+img{display:block;width:100%;height:auto;border-radius:9px}
+i{position:absolute;width:21px;height:21px;background:#ffcb47;border:2px solid white;box-shadow:0 0 0 2px #152a21;color:#172a22;border-radius:50%;font:700 13px/17px system-ui;text-align:center;transform:translate(-50%,-50%);pointer-events:none}
+select,textarea,button{font:inherit;border-radius:10px;border:1px solid #7a9087;color:inherit;background:white;padding:.58rem .8rem;min-height:46px;width:100%}
+textarea{display:block;resize:vertical;margin:.45rem 0 1.2rem}
+select{margin:.3rem 0 1rem}
+button{width:auto;cursor:pointer;font-weight:550}
+button:disabled{cursor:default;opacity:.48}
+:focus-visible{outline:3px solid #ac6300;outline-offset:3px}
+#next{color:white;background:#1c6247;flex:1;border:0}
+.tools{margin:.7rem 0;gap:.3rem}.tools button{background:transparent;font-size:.92rem}
+footer{margin:2rem 0;border-top:1px solid #bbc9c2;padding-top:1rem}
+progress{width:100%;height:.55rem;accent-color:#1c6247}
+#result{max-width:34rem;margin:auto}
+[hidden]{display:none!important}
+@media(max-width:620px){article{display:flex;flex-direction:column;gap:.75rem}article>div{width:100%}#board{width:min(72vw,254px)}#intro{order:-1}header{margin-bottom:.75rem}p{margin-bottom:.35rem}}
+@media(min-width:621px){#art{grid-row:1/3}article{row-gap:0;grid-template-rows:auto 1fr}}
+</style>
+<header><strong>CuePhys</strong><small id="status"></small></header>
+<main>
+<article id="task">
+<div id="art">
+<div id="board"><img id="table" width="1440" height="2560" draggable="false" alt=""></div>
+<div class="tools"><span id="count" aria-live="polite"></span><button id="undo"></button></div>
+</div>
+<div id="intro">
+<small id="phase"></small><h1 id="heading" tabindex="-1"></h1>
+<p id="prompt"></p>
+</div>
+<div>
+<label id="regionField"><span id="regionLabel"></span><select id="region"></select></label>
+<label><span id="question"></span><textarea id="answer" rows="3" maxlength="2400"></textarea></label>
+<nav><button id="next"></button></nav>
+</div>
+</article>
+<section hidden id="result"><h1 id="end" tabindex="-1"></h1><p id="info"></p><button id="save"></button></section>
+<progress id="meter" max="4" value="0"></progress>
+</main>
+<footer id="foot"></footer>
+<script>
+@@ANSWER_CHECK@@
+const proof=@@PROOF@@, images=@@IMAGES@@;
+const $=id=>document.getElementById(id), en=proof.language==='en', t=(a,b)=>en?a:b;
+const regions=en?[['US','United States'],['other','Other']]:[['TW','台灣'],['HK','香港'],['other','其他地區']];
+$('region').add(new Option(t('Select a region','請選擇地區'),''));
+for(const [key,value] of regions)$('region').add(new Option(value,key));
+$('regionLabel').textContent=t('Where do you usually play?','平常在哪個地區打球？');
+$('undo').textContent=t('Undo last mark','撤銷上個標記');
+$('foot').textContent=t('Offline reading exercise · No answers are sent. Each step saves your response for this page only. Reloading clears your answers.','離線試讀 · 不會傳送答案。每步確認後無法回上一步，重新載入會清除本頁的回答。')+' · '+proof.revision.slice(0,10);
+document.title='CuePhys · '+t('Reading exercise','球袋用語試讀');
+let step=0, marks=[];
+const answers=[];
+function refresh(){
+ $('board').querySelectorAll('i').forEach(el=>el.remove());
+ marks.forEach(([x,y],i)=>{
+  const dot=document.createElement('i');dot.textContent=i+1;dot.style.left=x*100+'%';dot.style.top=y*100+'%';$('board').appendChild(dot);
+ });
+ $('count').textContent=t('Marks','標記數')+' · '+marks.length;
+ $('undo').disabled=!marks.length;
+ $('next').disabled=!$('region').value||!hasAnswer($('answer'))||!$('table').naturalWidth;
+}
+function show(){
+ const card=proof.cards[step%2], specific=step>=2;
+ $('status').textContent=(step+1)+' / 4';
+ $('meter').value=step;
+ $('regionField').hidden=step>0;
+ $('phase').textContent=specific?t('Read the shot instruction','看第一桿的說明'):t('Read the drill title','只看練習名稱');
+ $('heading').textContent=specific?card.shot:card.title;
+ $('prompt').textContent=specific?t('Mark where the ball should go on this diagram.','請在圖上點出這一桿要進的袋口。'):t('Which pockets match this title? Mark every one that fits.','哪些袋口符合這個名稱？請在圖上逐一點出。');
+ $('question').textContent=t('Explain your choice in your own words. You can describe the positions instead of tapping, or say if you are unsure.','請用自己的話說明理由。也可以直接描述位置，或寫下不確定的地方。');
+ $('next').textContent=step===3?t('Finish','完成作答'):t('Confirm and continue','確認，下一題');
+ $('table').alt=t('Portrait practice diagram. Describe positions in the text field if needed.','直式練習圖，可在文字欄描述袋口位置。');
+ $('table').src='data:image/png;base64,'+images[step%2];
+ $('answer').value='';marks=[];refresh();
+ if(step){$('heading').focus({preventScroll:true});window.scrollTo(0,0)}
+}
+$('table').onload=refresh;
+$('board').onclick=e=>{
+ if(!$('table').naturalWidth)return;
+ const b=$('table').getBoundingClientRect();
+ const x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
+ if(x>=0&&x<=1&&y>=0&&y<=1){marks.push([x,y]);refresh()}
+};
+$('undo').onclick=()=>{marks.pop();refresh()};
+$('answer').oninput=refresh;$('region').onchange=refresh;
+$('next').onclick=()=>{
+ if(step>=4||$('next').disabled)return;
+ answers.push({drill:proof.cards[step%2].drill,field:step<2?'nameZh':proof.cards[step%2].key,
+               prompt:$('heading').textContent,marks,reply:$('answer').value});
+ if(++step<4){show();return}
+ $('task').hidden=true;$('result').hidden=false;$('meter').value=4;
+ $('end').textContent=t('All four answers are ready','四題都答完了');
+ $('info').textContent=t('Download a copy before closing this page. The file includes the region, text responses and marks on each diagram.','請先下載再關閉頁面。檔案包含地區、文字回答及每張圖上的標記。');
+ $('save').textContent=t('Download answers','下載作答內容');$('end').focus();
+};
+$('save').onclick=()=>{
+ const data={revision:proof.revision,language:proof.language,region:$('region').value,at:new Date().toISOString(),answers};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='pockets-'+data.language+'-'+data.region+'-'+proof.revision.slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+show();
+</script>
+</html>

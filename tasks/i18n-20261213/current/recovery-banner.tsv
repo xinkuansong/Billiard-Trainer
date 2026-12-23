@@ -1,0 +1,7 @@
+key	zh-Hans	zh-Hant	en
+startupPreparing	正在准备…	正在準備…	Getting ready…
+angleRecoveryBanner	练习记录提示	練習紀錄提示	Practice record notice
+angleAnswerUnsaved	成绩未能保存。本题答案已保留，请重试。	無法儲存成績。這一題的答案已保留，請再試一次。	Couldn’t save your score. Your answer is still here. Try again.
+angleActionUnsaved	本次操作未能保存，请重试。	無法儲存這次操作，請再試一次。	Couldn’t save your changes. Try again.
+retiredPracticeTitle	此练习入口已移除	此練習入口已移除	This shortcut is no longer available
+retiredPracticeBody	返回练习页，选择「{practice}」继续练习。	回到練習頁，選擇「{practice}」繼續練習。	Go back to Practice and choose “{practice}” to continue.

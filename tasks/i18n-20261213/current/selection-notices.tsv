@@ -1,0 +1,8 @@
+key	zh-Hans	zh-Hant	en
+sequenceModeFree	自由模式	自由瞄準	Free aim
+sequenceModePocket	进袋模式	進袋模式	Pocketing mode
+sequenceSelectFirst	请先选择目标球	請先選目標球	Choose an object ball first
+sequenceNoLine	当前线路无法直进，已切到自由模式	目前這條路線無法直接進袋，已切換到自由瞄準	No direct shot on this line. Switched to free aim.
+sequenceNoPocket	该袋口无法直进，已切到自由模式	無法直接打進這個袋口，已切換到自由瞄準	No direct shot to this pocket. Switched to free aim.
+sequenceAimChanged	已调整方向，暂用自由模式	已調整方向，暫時使用自由瞄準	Aim adjusted. Temporarily using free aim.
+sequenceNoRoute	未找到直进路线，暂用自由模式	找不到直接進袋的路線，暫時使用自由瞄準	No direct shot found. Temporarily using free aim.

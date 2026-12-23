@@ -24,7 +24,12 @@
 | 训练要点 | 訓練要點 | Coaching tips | 操作提示 |
 | 母球 | 母球 | cue ball | 击球与走位 |
 | 目标球 | 目標球 | object ball | 具体球号可直接写 the 8 ball |
-| 假想球 | 假想球 | ghost ball | 瞄准辅助 |
+| 假想球 | 假想球 | ghost ball | 辅助瞄准。G 为碰撞时母球中心 |
+| 瞄准点 | 瞄準點 | aim point | F 为目标球心到瞄准线的垂足。[同词异义与图示](current/P2-WAVE290.md) |
+| 接触点 | 接觸點 | contact point | 两球表面相切处。与杆头打点分开 |
+| 3/4 球 | 3/4 顆球 | three-quarter-ball hit | 重叠 75%，切角约 14.5°。短名 3/4 ball |
+| 半球 | 半顆球 | half-ball hit | 重叠 50%，切角 30°。短名 1/2 ball |
+| 1/4 球 | 1/4 顆球 | quarter-ball hit | 重叠 25%，切角约 48.6°。短名 1/4 ball |
 | 瞄准线 | 瞄準線 | aiming line | 母球中心指向 |
 | 进球线 | 進球線 | object ball line | 目标球方向 |
 | 母球路线 | 母球路線 | cue ball path | 实际行进路径 |
@@ -40,9 +45,11 @@
 | 库边反弹面 | 庫邊 | cushion | T01。台湾赛例另见顆星，香港中式赛例另见咕臣 |
 | 颗星参考点 | 球檯刻度點 | diamonds / sights | T03。仅指台边刻度，繁中待试读 |
 | 贴库／靠近库边 | 緊貼庫邊／靠近庫邊 | frozen to the rail / near the rail | R03。相接与靠近分开，比赛认定另核规则 |
-| 角袋／中袋 | 角袋／中袋 | corner pocket / side pocket | 袋口 ID 独立于方位名 |
-| 翻袋 | 目標球碰庫入袋 | bank shot | R01。目标球经库进袋，繁中短名待核 |
-| 颗星解球 | 母球先碰庫再碰目標球 | kick shot | R02。当前练习限定母球先吃库。广义解球须再判断 |
+| 角袋／中袋 | 角袋／中袋 | corner pocket / side pocket | T04。袋口 ID 独立于方位名。台湾课程分类另试「底袋」，不据此推断画面上下。[依据与试读](current/P2-WAVE11.md) |
+| 翻袋 | 灌球（目標球碰庫入袋） | bank shot | R01。[台湾课纲及动作定义](current/P2-WAVE38.md)，香港待核 |
+| 颗星解球 | 母球先碰庫再碰目標球 | kick shot | R02。当前练习限定母球先吃库。广义解球见 R04 |
+| 开放局 | 尚未定組 | open table | R05。球位分散另写 the balls are spread out |
+| 解球（应对防守） | 解球 | escape | R04。[防守课](current/P2-WAVE262.md)讨论脱困机会，不限定母球如何碰库 |
 | 走位 | 走位 | position play | 为下一杆安排母球位置 |
 | 一球／一局／一次 | 一球／一局／一次 | shot / rack / attempt | 规则或任务不同须复核单位，保留原存储值 |
 

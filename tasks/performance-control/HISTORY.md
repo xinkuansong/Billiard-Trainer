@@ -1,6 +1,6 @@
 # 两条性能工作的历史索引
 
-[返回总账](README.md) · [性能实施](../performance-audit-20261209/implementation/CURRENT.md) · [渲染方案](../render-sustained-20261212/PLAN.md)
+[返回总账](README.md) · [性能实施](../performance-audit-20261209/implementation/CURRENT.md) · [渲染方案](../render-sustained-20261212/PLAN.md) · [收官原版](closeout/S01.md) · [回读](closeout/S02.md) · [A16 台呢与拖瞄](closeout/S03.md) · [低机位和俯视续测](closeout/S03-bed.md) · [播放复核](closeout/S05.md)
 
 2026-12-14 建账。按原报告登记两条会话的既有工作，保留负结果与被替代方案。W 是 iPad 性能会话的批号，渲染会话用自己的研究批号 R。下方“决策”是渲染方案第 1 节的条目号。三种编号不能相加算进度。原记录的“下一步”反映当时判断，当前安排看总账。
 
@@ -40,6 +40,41 @@
 |[W74](../performance-audit-20261209/implementation/DAILY-3D-WAVE74-20261214.md)|低位持续拖瞄改用先取得可显示纹理，沿用 W71-B 机位和程序|[独立执行记录](../performance-audit-20261209/implementation/DAILY-3D-WAVE74-RESULT-20261214.md)，[持续段 59/59](research/fresh.md) 为新方向，起步、松手、轨迹及逐位等价仍有缺项|
 |[W75](../performance-audit-20261209/implementation/DAILY-3D-WAVE75-20261214.md)|R21 作为基线，单球有遮光区域合并计算，与 R23-01 同一实验|离屏中位减 6.55%，[两组持续变慢](research/sustained.svg)保留，未验收上屏|
 |[W76](../performance-audit-20261209/implementation/DAILY-3D-WAVE76-20261214.md)|R21 对 R23 满桌原生同包 ABBA|B1 额外转镜并再次出杆，[首杆局部数据](research/pair76.json)不作通过证据，未继续 B2、A2|
+|[W77](../performance-audit-20261209/implementation/DAILY-3D-WAVE77-20261214.md)|原生相机、实际轨迹及末笔与显示回执关联|同包四段未改善，停止视线换序。R27 八姿态原件已交渲染组，设备已归还|
+|[W78](../performance-audit-20261209/implementation/DAILY-3D-WAVE78-20261214.md)|仅复用 W77、W74 定位重复取景与遗漏方向|重复方向也可能首次显示轨迹。保留分离取表面与读取场景的候选，不增加等待|
+|[W79](../performance-audit-20261209/implementation/DAILY-3D-WAVE79-20261214.md)|分离绘制下关联实际轨迹、相机和呈现回执|A16 持续段对应轨迹约 109→67 ms，起手更晚，松手有两次慢间隔，严格等价未过。保持隔离|
+|[W80](../performance-audit-20261209/implementation/DAILY-3D-WAVE80-20261214.md)|A16 同包 R21 对完整 R29 原生满桌与动作首步|两对慢间隔均 17→2 次，首步 101.48→51.01 mm，严格等价未过，低位重装控制失配，留存 118 份记录|
+|[W81](../performance-audit-20261209/implementation/DAILY-3D-WAVE81-20261214.md)|W79 加入已有球号高光缓存，验证起手与松手|15 处缓存启用，首尾慢间隔未改善，最终轨迹更晚，停止该组合|
+|[W82](../performance-audit-20261209/implementation/DAILY-3D-WAVE82-20261214.md)|串行绘制队列的独立显示事务|球心呈现高度和影槽不符，五对同时间回执无法证实不同方向都显示，停止该交付方式|
+|[W83](../performance-audit-20261209/implementation/DAILY-3D-WAVE83-20261214.md)|自然每日清台场景 W30 对 R29，进出、低位、击球与临时俯视|R29 实际命中。俯视后回 W30，退页重进恢复 R29。起始电量及严格等价未过|
+|[W84](../performance-audit-20261209/implementation/DAILY-3D-WAVE84-20261214.md)|俯视关窗后出杆、停球后重新俯视，对照实际求解输入|主桌持续 R29，俯视独立 W30，按当时球位更新，18 次求解有 17 种障碍球顺序|
+|[W85](../performance-audit-20261209/implementation/DAILY-3D-WAVE85-20261214.md)|原生 W30 和 R29 配合 R32，连续多杆与功耗采集|两段各 60 秒，击球三段慢间隔 81→1。方向等待未改善，起点电量和实际求解不匹配，能源读数只供诊断|
+|[W86](../performance-audit-20261209/implementation/DAILY-3D-WAVE86-20261214.md)|重建 W85 帧关联、复核固定完整输入|方向延迟中位修正为 82.74 / 91.48 ms，A16 五份固定输入完整解和三杆结算一致，持续交付未判等|
+|[W87](../performance-audit-20261209/implementation/DAILY-3D-WAVE87-20261214.md)|同包逆序自然连续训练，保留实际球序与热态|各 30 杆，击球 56.40 / 59.78 FPS。能量读数同向，起始电量与后续局面不同，配对失败|
+|[W88](../performance-audit-20261209/implementation/DAILY-3D-WAVE88-20261214.md)|原生主层同时在用的表面从 3 减至 2|取图阻塞增长，方向、同笔完整轨迹和整杆都恶化，关闭|
+|[W89](../performance-audit-20261209/implementation/DAILY-3D-WAVE89-20261214.md)|原生 64 笔视线与相机提交，追到实际方向和轨迹|19 笔跨至少两次取图。61 笔确认同笔同屏，仅 1 笔首个对应方向已带同解|
+|[W90](../performance-audit-20261209/implementation/DAILY-3D-WAVE90-20261214.md)|隔离省读无目标动画时的展示杆姿|64 笔时长缩短，典型方向与轨迹显示无明确改善，停止单项接入|
+|[W91](../performance-audit-20261209/implementation/DAILY-3D-WAVE91-20261214.md)|取图与场景更新独立就绪再取景，复用 W89 对照|启动时 20% 电量拦截。补电后实际 64 笔，方向提前，同笔同屏 61 → 10，拖瞄 51.32 帧，不接入|
+|[W91 手机手测](../performance-audit-20261209/implementation/w69/phone/manual/latest/README.md)|iPhone 16 Pro 的独立「球迹满桌91」保留 B3 光照与手打记录|启动确认 16 球、W91 有效。首局切后台回到原生。重开后 8 杆全程 W91，转镜 9/498 次超 20 ms|
+|[W92](../performance-audit-20261209/implementation/DAILY-3D-WAVE92-20261215.md)|仅按 W89 相对时间投递给 W91，实际时间误差超限|64 笔完整轨迹都显示，45 笔在下一笔或松手前出现。严格同屏 34，拖瞄慢间隔 16/292，停止当前直绘方案接入|
+|[W93](../performance-audit-20261209/implementation/DAILY-3D-WAVE93-20261215.md)|原生 W30 对 R29/R32，五球进 2 号后四球继续，俯视返回|球影 1,991 次均符合状态，物理结果一致，慢间隔 6 → 1。输入顺序、画质、方向与轨迹严格匹配未过|
+|[W94](../performance-audit-20261209/implementation/DAILY-3D-WAVE94-20261215.md)|分开保存 30 杆训练输入与事后比对结果，Mac 离线检查|原版 30/30 映射，300 个反例均拒绝。旧候选第 3 杆起已经不同，480 笔仅 439 笔两边都有同代交付，未追加长局|
+|[W95](../performance-audit-20261209/implementation/DAILY-3D-WAVE95-20261215.md)|两杆同一时刻表驱动，核对预览、真实采用和自然停球|末盘和触球结果一致。两边各算 35 次，预览各 31/32，合并的笔不同，未采电热|
+|[W96](../performance-audit-20261209/implementation/DAILY-3D-WAVE96-20261215.md)|只限制迟到后的脚本追发间隔，不以求解完成控制投递|每段 36 笔实算一致。两对整机用电少 18.53% 和 19.42%，运动慢间隔 106/1280 对 3/1385，热状态均正常。独立十分钟各 540 次，运动 56.42/59.81 帧。两笔预览名单排列不同，严格同负载未过。系统热态均正常，不能比较机身温升。候选第 12、15、22 杆占 37/76 个拖瞄慢间隔，[松手后仍慢](ipad.md#w96-18)|
+|[W97](../performance-audit-20261209/implementation/DAILY-3D-WAVE97-20261215.md)|隔离接入 R41 原生视线，仅候选增加参数|签名包还原并安装，少写 498.6 MiB。充电、前台变化分别退出。候选 64 笔均回退，样式检查先拦截，未得手感对照|
+|[W98](../performance-audit-20261209/implementation/DAILY-3D-WAVE98-20261215.md)|R44 独立系统拖动，关联触点、求解交付和实际显示|首两次未发出动作。修正测试方向后真实系统横拖一次，37 次调瞄。原松手校验失败。离线追到 30 笔新机位，回调至呈现中位 70.14 ms，首次画面可见轨迹均较早|
+|[W99](../performance-audit-20261209/implementation/DAILY-3D-WAVE99-20261215.md)|A16 默认 W30 对同路径单次高光 R46|整帧 GPU 均值省 4.99%，运杆和初滚反向。两对运动慢间隔均 53 → 29，首对整机估算低 5.51%，反序电量超差。设备已归还|
+|[W100](../performance-audit-20261209/implementation/DAILY-3D-WAVE100-20261215.md)|同一第二杆的俯视返回对照|同版首杆均慢 4 次，次杆无俯视 0 次、返回后 26 次。主机空闲严判失败。实际球影还受物理解以外的初态差异影响|
+|[W101](../performance-audit-20261209/implementation/DAILY-3D-WAVE101-20261215.md)|同一 A16，R46 与 R47 单变量对照|两版均不切临时俯视。出杆至停球 GPU 均值降 8.81% / 2.59%，慢间隔 4 → 1、1 → 0。次杆后段反升 2.04%，未比较电热|
+|[W102](../performance-audit-20261209/implementation/DAILY-3D-WAVE102-20261215.md)|A16 R47 与四种极端绘制，充电时各两杆[实显](../render-sustained-20261212/JOINT-BASELINE.md#w102-双杆实显)，电池供电各一杆 [GPU](../render-sustained-20261212/JOINT-BASELINE.md#w102-首杆-gpu)|运动 GPU 均值相对 A，台呢低 5.06%，桌体低 3.33%，球、杆和交互低 46.43%，全简低 63.02%。B 拖瞄仍见长回调。分组输入有迟到，未做电热或第二杆 GPU|
+|[W103](../performance-audit-20261209/implementation/DAILY-3D-WAVE103-20261215.md)|A16 原生 B0 空场，复用 W102 B，单杆电池供电|[同帧复核](../render-sustained-20261212/JOINT-BASELINE.md#b0-空场真机基线)。运动 365 帧均交换，GPU 均值 1.53 ms，原 B 8.51 ms。一次显示间隔 33.33 ms。保留保存期空间保护失败，原件离线核验|
+|[W104](../performance-audit-20261209/implementation/DAILY-3D-WAVE104-20261215.md)|A16 B1 简化球与杆材质、B2 仅原材质球，各一杆|[同帧复算](../render-sustained-20261212/JOINT-BASELINE.md#b1-与-b2-交叉对照)。GPU 1.928 / 7.452 ms。B1 缺一条系统交换，B2 全部对应。保留预检失败，与旧组亮度不同。|
+|[W105](../performance-audit-20261209/implementation/DAILY-3D-WAVE105-20261215.md)|A16 仅球体，八组各一杆，三项去除、三项保真、原版与实际合用|[主控复算](../render-sustained-20261212/JOINT-BASELINE.md#原球三项成本与预计算)。A / C / J 为 7.527 / 4.734 / 2.903 ms，合用首帧较晚。系统交换 2,922 / 2,929，剔除缺项仍省 61.39%。仅速度与画质。|
+|[W106](../performance-audit-20261209/implementation/DAILY-3D-WAVE106-20261216.md)|完整桌 A、B、CD、J，正序与反序整机用电和独立帧耗|[主控对照](../render-sustained-20261212/JOINT-BASELINE.md#完整球桌台呢与球面联合验证)。8 段用电与 4 组 GPU 完成。优先 R47 + CD，运动 GPU 均值少 26.21%，整机等时估算少 24.62%，保留准备成本、迟到和电量差异|
+|[W107](../performance-audit-20261209/implementation/DAILY-3D-WAVE107-20261216.md)|实际中档运动窗的全桌原球 B、三项球 J、去球外观 N 与计数器核实|[主控复算](../render-sustained-20261212/JOINT-BASELINE.md#完整桌与仅球体的-gpu-边际成本)。两杆主片元各省约 1.6 ms。跨帧去重后 J 比 B 每次提交少 1.225 / 1.338 ms。首杆 125 次异常提示及逐帧长尾单列。仅诊断，未改默认|
+|[W108](../performance-audit-20261209/implementation/DAILY-3D-WAVE108-20261216.md)|iPhone 16 Pro 原生全桌，原球与三项球各请求 60 / 120 帧|[主控复算](../render-sustained-20261212/JOINT-BASELINE.md#手机原生全桌-60-与-120-帧)。四组八杆实际均约 60 帧，120 档球位大小步交替，长取表面等待与下一次取景间隔同步。J 另有 4.11 秒按内屏交换确认的 119.98 帧，未测功耗|
+|[W109](../performance-audit-20261209/implementation/DAILY-3D-WAVE109-20261216.md)|手机原球，单独验证活动期持续刷新与双缓冲|[主控复核](../render-sustained-20261212/JOINT-BASELINE.md#手机高刷时的取景与球位推进)。持续刷新约 60 帧，双缓冲约 40 帧，均不接入。场景取景时间与实显时间错位，已归还|
+|[W110](../performance-audit-20261209/implementation/DAILY-3D-WAVE110-20261216.md)|仅验证播放取样时刻，保留原生显示、物理与画质|[两杆实测](../render-sustained-20261212/JOINT-BASELINE.md#手机播放取样时钟)。仅事件保护版实测，步长误差降至 0.45 / 1.02 ms，平均落后约 5.7 ms，仍约 60 帧。已归还，暂不接入。[后续姿态与时钟](README.md#姿态预计算与播放节奏离线复核)离线复核显示变速晚判 9 个间隔。[球迹滚球 1101](../performance-audit-20261209/implementation/w110/guard/pose/preview/README.md)另装留给用户手打，未测性能|
 
 ## 渲染研究
 
@@ -77,6 +112,38 @@
 |R22 单次写与合并程序|直接写重复且有冲突，合并程序预热后可读，仍须另建表|[68](../render-sustained-20261212/stroke22/tap/README.md)|
 |R25 运杆中段|去掉起步后的持续间隔仍超预算，先查同帧归因是否可行|[69](../render-sustained-20261212/steady25/README.md)|
 |R25 工具|旧机取样无法证明当前源码权重，取消单独抓帧|[70](../render-sustained-20261212/steady25/TOOLS.md)|
+|R27 画质复核|保序替代未达零差，动态遮挡检查点与同一组设备原图共用|[71](../render-sustained-20261212/compare27/README.md)|
+|R28 运动与副视图|已有四杆检出首步偏大，独立绑定原型通过隔离检查，真实同步待证|[72](../render-sustained-20261212/travel28/README.md)|
+|R27 连续画质复核|同一批真机原图排除单球标记误判，最长连续差异修正为 2 帧，严格零差仍失败|[73](../render-sustained-20261212/compare27/review/README.md)|
+|R29 同列光照计算|M5 Pro 六布局相对 R21 与 R23 有增量，严格零差未过。另核对每杆取景次数，安排 A16 新原生对照|[74](../render-sustained-20261212/packet29/README.md)|
+|R30 原版对照及恢复|12 张初滚与整杆原图有一级差点，低位重装漂移 14 点均先命中球杆，原因未定|[75](../render-sustained-20261212/packet29/quality30/RESULT.md)|
+|R30 单姿态复核、R31 真实接入|固定低位重装稳定，旧失败仍在。真实绑定和显式恢复通过隔离夹具验证，需核自然页面|[76](../render-sustained-20261212/packet29/pilot31/README.md)|
+|R32 主桌和临时俯视隔离|47 项本机检查和 A16 原生两次俯视、击球与恢复通过，保留原失败及整局未验项|[77](../render-sustained-20261212/packet29/overlay32/README.md)|
+|R33 原生显示回执|纠正 W85 方向与显示表面关联，准备只改原生主层在用表面上限的对照|[78](../render-sustained-20261212/direction33/README.md)|
+|R34 长局与原生交互|两张表面方案关闭。剩余跟手问题分布在多杆，重点判断单次操作内的场景读写与取图|[79](../render-sustained-20261212/long34/README.md)|
+|R35 低位与原生整窗|原生切换独有 18 点峰差 3 级。另有 14 点低位同版变化在球杆两条相邻网格边上，原因未证|[80](../render-sustained-20261212/packet29/equivalence35/README.md)|
+|R36 连续转镜与球影|首杆 16 笔按动作定位，两个版本同一笔可错开约 133 ms。工具可用，缺连续原片|[81](../render-sustained-20261212/packet29/motion36/README.md)|
+|R37 失活与转镜|手机后台仍取图 12 次，另一前台会话有 6 个跨越转镜起点的慢间隔。独立补丁仅离线验证|[82](../render-sustained-20261212/lifecycle37/README.md)|
+|R38 直绘显示节奏与积压|38 次慢间隔均在名义下一周期前完成 GPU 工作。限队列未证明能消除慢帧或保持转镜唤醒，保留原生|[83](../render-sustained-20261212/cadence38/README.md)|
+|R39 五球开局母球朝向|独立诊断局给原采样器相同随机输入。Mac 两进程初始矩阵一致，后续运动不强制对齐|[84](../render-sustained-20261212/pose39/README.md)|
+|R40 原生跟手边界|原生与 W92 共同严格同屏 33 笔，平均差 47.84 ms 中取景后占 30.68 ms。只换入队后速度仅 1/61 笔有更早机会|[85](../render-sustained-20261212/native40/README.md)|
+|R41 原生视线分离|Mac 受控桌模后 63 笔相机和矩阵一致，失效反例需预先撤销。推演仅 5/61 笔共同有机会，实机另见下行|[86](../render-sustained-20261212/sight41/README.md)|
+|R41 真机复核|W97 候选在样式检查时回退。即使假定视线求高免费，保留提交耗时后两组推演的同屏提前量中位数仍为零，停止单独分离|[87](../render-sustained-20261212/sight41/style97/README.md)|
+|R42 原生预取|三组仅能提前发起约 0.61 ms，取图约 16 ms。与 W92 共同严格同屏样本中，取得后仍多等 12.41 ms，不送包|[88](../render-sustained-20261212/prefetch42/README.md)|
+|R43 回传杆向|四份实机记录的二次视线均对上方向末位变化。仅按杆模型相同合并会改变实显相机位置，保留原行为|[89](../render-sustained-20261212/gesture43/README.md)|
+|R44 系统拖动记录|同一触点至当代轨迹和末笔的隔离记录。旧帧加合成触点重认 61 笔，拒绝 13 项反例，未上机|[90](../render-sustained-20261212/system44/README.md)|
+|R44 竖屏实测复核|30 张首次方向画面的轨迹落后 1–4 次更新，取景至实显中位 66.49 ms。末解已显示，机位严格匹配未过|[91](../render-sustained-20261212/system44/portrait98/README.md)|
+|R45 取景到显示的等待|第 46 帧后帧率恢复，取景到显示仍多等约一帧。固定排队和取景时刻，只有 3/30 张首次方向画面具备提前同代的时间条件|[92](../render-sustained-20261212/phase45/README.md)|
+|R46 台呢单次高光|用户认可 Mac 四组静帧。A16 专用转换保留 W30 的动态遮挡与材质绑定，真机分杆结果见 W99 和 W100|[93](../render-sustained-20261212/glint46/README.md)|
+|R47 只看当帧排除无遮挡区采样|10 个滚球姿态，提前知道运动球未新增纯静球区域。只送不依赖预测的轻量分支，保留数值与画面差异|[94](../render-sustained-20261212/clear47/README.md)|
+|R48 极端材质定位|首版 T 未采到真实纤维细节，修正通过后才计时。五组定位与 B0、B1、B2 结果分别见 W102 至 W104|[95](../render-sustained-20261212/extreme48/README.md)|
+|R49 球面直射、反弹与镜面|保留当前预滤，分别消去、预计算并实际合用。Mac 13 组中组合版在球面标记区最大单通道差一级，标记区外零差。设备测量见 W105|[96](../render-sustained-20261212/ball49/README.md)|
+|R50 球面连续画质|固定机位滚动、绕球转镜各 120 个时刻，四版共 960 帧。相对原版同帧最多差一级，新增双项版与合用版有零散正负一级交替。只看画质|[97](../render-sustained-20261212/ball50/README.md)|
+|R51 完整桌联合对照|用户认可连续样例。核对台呢与球程序，A 原版、B 仅台呢、CD 和 J 再加两项与三项球面优化，实测见 W106|[98](../render-sustained-20261212/full51/README.md)|
+|R52 完整桌排除球外观|仅主镜头排除实体球和落袋分身，保留原球影、接触暗化和物理。露出的台呢计入净成本|[99](../render-sustained-20261212/marginal52/README.md)|
+|R53 手机原生台呢与球材质|保留手机当次台呢，原球和三项球各请求 60 / 120，核球材质、设置与呈现关联内容|[100](../render-sustained-20261212/phone53/README.md)|
+|R54 手机原生取景时序|判断活动时持续刷新和独立双缓冲是否改善实际呈现、球位步长与输入响应|[101](../render-sustained-20261212/pace54/README.md)|
+|R55 播放取样与球姿|逐帧核独立动作原始时刻和实际球位，保留旋转、碰撞和落袋边界|[102](../render-sustained-20261212/clock55/README.md)|
 
 ## 主控 · 完整预测成本
 

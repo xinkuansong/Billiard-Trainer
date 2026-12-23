@@ -1,0 +1,89 @@
+key	zh-Hans	zh-Hant	en
+planningHelp	操作说明	操作說明	How to use
+planningIssue	当前问题	目前的問題	Current issue
+planningStep	当前步骤	目前的步驟	Current step
+planningBackShort	上一步	上一步	Back
+planningArea	落区	停球區	Finish area
+planningEnd	落点	停球點	Finish point
+planningVia	过点	通過點	Via point
+planningAreaShort	落区	停球區	Area
+planningEndShort	落点	停球點	Point
+planningViaShort	过点	通過點	Via
+planningClear	清除	清除	Clear
+planningSpin	允许左右塞	允許加左右塞	Allow sidespin
+planningBasic	仅基础走位（≤1库）	僅限基本走位（最多碰 1 庫）	Basic position play only (at most 1 rail)
+planningSolution	解	解	Solution
+planningIndex	解{index}/{count}	解 {index}/{count}	Solution {index} of {count}
+planningIndexShort	解{index}/{count}	解{index}/{count}	{index}/{count}
+planningModified	微调	微調	Adjusted
+planningEditedTitle	{title}，微调	{title}，已微調	{title}, adjusted
+planningCycle	轻点切换下一解，末解后回到第一解	點一下切換到下一個解，最後一個解會接回第一個解	Tap for the next solution. After the last one, return to the first.
+planningNoSolution	暂无可切换的解	目前沒有可切換的解	No solutions available
+planningBank	翻袋备选	灌球備案	Bank shot alternative
+planningOutside	未满足约束	未符合限制條件	Constraint not met
+planningAdvanced	进阶	進階	Advanced
+planningNeedsSpin	需横塞	需要加左右塞	Sidespin needed
+planningRolePocket	{role}，{pocket}	{role}，{pocket}	{role}, {pocket}
+planningPocketMissing	袋口未选择	尚未選袋	No pocket selected
+planningLockedValue	{role}，已锁定，重打后可调整	{role}，已鎖定，重打後可調整	{role}, locked. Retry the shot to make changes.
+planningLocked	当前球和袋承接上一杆；点击重打后调整	目前的球和袋口沿用上一桿的安排，點「重打」後即可調整	The current ball and pocket carry over from the previous shot. Tap Retry to change them.
+planningFirst	先选择当前球	先選目前要打的球	Choose the current ball first
+planningNext	先选择下一颗球	先選下一顆球	Choose the next ball first
+planningUsedFirst	这颗球已用于当前球	這顆球已選為目前要打的球	This is already the current ball
+planningUsedNext	这颗球已用于下一球	這顆球已選為下一顆球	This is already the next ball
+planningUsedLater	这颗球已用于后续球	這顆球已選為後續目標球	This is already the third ball
+planningCue	请摆上母球	請擺上母球	Place the cue ball
+planningCannotShoot	当前方案无法出杆，请调整或切换下一解	目前的解無法出桿，請調整或切換到下一個解	You can’t shoot with this solution. Adjust it or try the next one.
+planningNoPlan	未找到可用方案，请调整球形或计划	找不到可用的解，請調整球的位置或計畫	No solution found. Change the layout or the plan.
+planningClearedLater	已清除后续选择，当前球承接上一杆	已清除後續選擇，目前要打的球沿用上一桿的安排	Later choices cleared. The current ball carries over from the previous shot.
+planningCleared	已清除选择	已清除選擇	Selections cleared
+planningSolving	求解中…	求解中…	Finding solutions…
+planningNoFirstRoute	未找到解（试着放大区域或换第1杆目标袋）	找不到解，請擴大區域或改選第一桿的目標袋	No solution found. Enlarge the area or choose another pocket for the first shot.
+planningNoRoute	未找到解（试着放大区域或换目标袋口）	找不到解，請擴大區域或改選目標袋	No solution found. Enlarge the area or choose another pocket.
+planningNoBank	直击角度过大，且暂无翻袋备选（换袋口或移动球位）	直接打進的角度太大，也找不到灌球路線。請改選袋口或移動球的位置。	The cut is too thin for a direct shot and no bank shot is available. Choose another pocket or move the balls.
+planningPrediction	当前参数无完整预测，请调整后重试	目前的設定無法完整預測，請調整後再試一次	The prediction is incomplete. Adjust your shot and try again.
+planningReverted	已退回上一杆击打前	已回到上一桿出桿前	Restored the position before the last shot
+planningReplay	回放上一杆…	正在重播上一桿…	Replaying the last shot…
+planningReplayDone	回放结束	重播結束	Replay finished
+planningReplayAfter	回放结束 · 球停在击打后局面	重播結束，球停在出桿後的位置	Replay finished. The balls are in their post-shot positions.
+planningShooting	击球中…	擊球中…	Shot in progress…
+planningFollow	请选择第二颗球袋口和第三颗球	請為第二顆球選袋，再選第三顆球	Choose a pocket for the second ball, then choose the third ball
+planningChanged	球形已恢复，原微调路线已失效，请选择当前解	已還原球的位置，先前微調的路線已失效。請從目前的解中選擇。	Layout restored. The adjusted path is no longer valid. Choose a current solution.
+planningScratch	母球进袋，已自动回台	母球落袋，已自動放回球檯	Scratch. The cue ball is back on the table.
+planningPlaceCue	请在桌面上把母球摆上桌	請把母球放到球檯上	Place the cue ball on the table
+planningReady	约束已就绪	已設定限制條件	Constraint set
+planningDefaultArea	推荐区域为默认落区	預設以建議區域為停球區	The recommended area is the default finish area
+planningLastBall	台面仅剩此球，自动求解进袋	只剩這顆目標球，自動求解進袋路線	One object ball left. Finding a shot to pocket it.
+planningNoArea	暂无推荐区域，请调整球形或袋口	目前沒有建議區域。請調整球的位置或改選袋口。	No recommended area. Adjust the layout or choose another pocket.
+planningFinishSetup	请选齐计划	請完成計畫中的選擇	Complete the shot plan
+planningTarget	在桌面上点选一颗目标球	請點選球檯上的一顆目標球	Tap an object ball on the table
+planningPocket	在桌面上点击袋口选择目标袋	請點選球檯上的目標袋	Tap the intended pocket on the table
+planningAuto	条件已齐，自动求解走位	條件已齊，自動求解走位	Setup complete. Finding a position play solution.
+planningRect	在球桌上拖出矩形可行落区	在球檯上拖曳畫出矩形停球區	Drag on the table to mark a rectangular finish area
+planningCircle	在球桌上拖出圆可行落区	在球檯上拖曳畫出圓形停球區	Drag on the table to mark a circular finish area
+planningEndHint	在桌面上点按球桌标出母球期望停的落点（琥珀十字为目标，环为命中容差）	點選母球要停的位置。琥珀色十字是目標，圓圈表示容許的誤差。	Tap where you want the cue ball to finish. The amber cross marks the target and the ring shows the tolerance.
+planningViaHint	在桌面上点按球桌标出母球需经过的 K 球点	點選母球要通過的位置，規劃如何撞開其他球	Tap a point the cue ball should pass through on its way to break up other balls
+planningIntro	拖球摆位，选择目标球、目标袋和约束；更多操作可查看说明。	拖曳球來擺位，再選目標球、目標袋和限制條件。更多操作請看「操作說明」。	Drag to position the balls, then choose a ball, a pocket and a constraint. See How to use for details.
+planningSelectBall	选择目标球	選擇目標球	Choose an object ball
+planningSelectPocket	选择目标袋	選擇目標袋	Choose a pocket
+planningDraw	拖出落区	拖曳畫出停球區	Drag to mark a finish area
+planningMarkEnd	点选落点	點選停球點	Tap a finish point
+planningMarkVia	点选过点	點選通過點	Tap a via point
+planningPlan	计划	計畫	Shot plan
+planningPlanHelp	依次点球库里的当前球、当前袋口、下一球、下一袋口和后续球。要改选，先点球库中对应的已选球，再点替换球或袋口。第三球不需要选袋；长按球库中已选球可清除该项。	先在球列點選目前要打的球，再選袋口。接著選下一顆球和袋口，最後選第三顆球。第三顆球不必選袋。要更改選擇，先在球列點選已選的球，再選另一顆球或袋口。長按球列中已選的球即可清除該項。	In the ball tray, choose the ball to play now, then choose its pocket. Pick the next ball and its pocket, then the third ball. The third ball needs no pocket. To change a choice, tap the selected ball in the tray, then choose another ball or pocket. Press and hold a selected ball in the tray to clear that choice.
+planningSetup	摆球与求解	擺球與求解	Layout and solutions
+planningSetupHelp	未击球时可直接拖动球或从球库摆球。按台面剩余球数选齐计划后自动求解；亮琥珀色虚线为自动推荐落区。暂无推荐区域时可调整球形或袋口。求解完成后可点击击球；改球形或计划后自动更新方案。计划未完整时，点击击球查看缺项提示。	出桿前可直接拖曳球，或從球列把球擺上檯面。依剩餘球數選好計畫後，系統會自動求解。亮琥珀色虛線標出建議的母球停球區。如果沒有建議區域，可調整球的位置或改選袋口。求解後點「擊球」出桿。更改球的位置或計畫後，解會自動更新。計畫還沒選齊時，點「擊球」查看還缺哪一項。	Before shooting, drag the balls or place them from the tray. Complete the plan for the balls left on the table to start the search. Bright amber dashes outline the recommended finish area for the cue ball. If none appears, adjust the layout or choose another pocket. Tap Shoot when the solution is ready. Changing the layout or plan updates the solutions automatically. If the plan is incomplete, tap Shoot to see what’s missing.
+planningUndo	上一步与重打	上一步與重打	Back and Retry
+planningUndoHelp	上一步按第三球、第二颗球袋口、第二颗球、第一颗球袋口、第一颗球逐步返回，每次清除后续选择及标记，桌上的球保持原位。击球后承接的球和袋口仍可修改。退到第一步后，有上一杆时按钮变为重打，恢复上一杆击打前的球形、计划和方案；回放结束后恢复进入回放前的草稿。	點「上一步」依序回到第三顆球、第二顆球的袋口、第二顆球、第一顆球的袋口、第一顆球。每次只清除後面的選擇和標記，檯面上的球保持原位。出桿後仍可調整沿用的球和袋口。回到第一步時，如果已有上一桿，按鈕會變成「重打」，可還原上一桿出桿前的球位、計畫和解。重播結束後會回到重播前的草稿。	Tap Back to step through the third ball, the second ball’s pocket, the second ball, the first ball’s pocket and the first ball. Each step clears later choices and markers without moving the balls. You can still edit the ball and pocket carried over from a shot. At the first step, Back changes to Retry if you’ve taken a shot. Retry restores the layout, plan and solution from before that shot. Replay returns you to the draft you had when you started it.
+planningSolutions	方案	解	Choosing a solution
+planningSolutionsHelp	轻点解按钮切换下一解，按钮显示当前序号和总数。打点和杆速调整后显示“微调”。	點「解」切換到下一個解。按鈕顯示目前的序號和總數。調整擊球點或出桿速度後會顯示「微調」。	Tap the numbered button for the next solution. It shows the current solution number and total. Changing the tip position or stroke speed adds the Adjusted label.
+planningSet	摆球与选择	擺球與選擇	Setting up a shot
+planningSetHelp	拖动球调整球形；点选目标球和目标袋。选齐目标球、袋口和落区／落点／过点后自动求解；拖动或绘制松手后更新方案。	拖曳球來擺位，再點選目標球和目標袋。選好目標球、袋口，以及停球區、停球點或通過點後，系統會自動求解。拖曳或畫好區域後放開手指，解就會更新。	Drag the balls into position. Tap an object ball and a pocket, then set a finish area, finish point or via point. The solver starts automatically. After dragging a ball or marking an area, lift your finger to update the solutions.
+planningTools	约束工具	限制條件工具	Constraint tools
+planningAreaHelp	落区：从空白台面起拖，画出母球期望停下的区域。	使用停球區時，從空白檯面開始拖曳，畫出希望母球停下的區域。	For a finish area, drag from an empty part of the table to mark where you want the cue ball to finish.
+planningEndHelp	落点：点选母球期望停下的位置；琥珀十字表示目标，圆环表示容差。	使用停球點時，點選希望母球停下的位置。琥珀色十字是目標，圓圈表示容許的誤差。	For a finish point, tap where you want the cue ball to stop. The amber cross marks the target and the ring shows the tolerance.
+planningViaHelp	过点：点选母球需要经过的位置。	使用通過點時，點選母球要經過的位置。	For a via point, tap a spot the cue ball must pass through.
+planningMoveHelp	任一工具下均可从球旁起拖移球，轻点目标球和袋口进行选择。	使用任何工具時，都能從球旁開始拖曳來移球，也能輕點目標球和袋口來選擇。	With any tool, start dragging next to a ball to move it. Tap a ball or pocket to select it.
+planningAdjust	方案与微调	解與微調	Adjusting a solution
+planningAdjustHelp	轻点解按钮切换下一解，按钮显示当前序号和总数。调整打点、杆速后，当前方案标记“微调”。不满足约束或超出筛选范围的方案仍保留提示。	點「解」切換到下一個解。按鈕會顯示目前的序號和總數。調整擊球點或出桿速度後，目前的解會標上「微調」。未符合限制條件或超出篩選範圍的解仍會顯示提示。	Tap the numbered button for the next solution. It shows the current solution number and total. Changing the tip position or stroke speed marks the solution as Adjusted. You’ll still see a warning if a solution misses the constraint or falls outside the search range.
+planningNoCloseup	当前首碰暂无特写	目前無法顯示第一次碰球的特寫	No close-up available for the first contact

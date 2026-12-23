@@ -1,0 +1,15 @@
+key	zh-Hans	zh-Hant	en
+manualDate	训练日期	訓練日期	Training date
+manualDuration	训练用时	訓練時間	Duration
+manualContentExample	例如：直线球、定杆和走位练习	例如直線球、定桿和走位練習	Straight shots, stop shots and position play
+manualContentTitle	训练内容	訓練內容	What you practiced
+manualContentHint	简要记录练了什么，最多 100 字。	簡單記下練習內容，最多 100 字。	Briefly describe your practice in up to 100 characters.
+manualNotesOptional	训练心得（选填）	訓練心得（選填）	Training notes (optional)
+manualNotesPrompt	这次有什么收获？下次想注意什么？	這次有什麼收穫？下次想留意什麼？	What did you learn? What will you focus on next time?
+manualEffect	补记计入训练天数和用时，不影响计划进度与成功率。	補登會計入訓練天數與時間，不影響計畫進度與成功率。	Manual entries count toward training days and time. They don’t affect plan progress or success rate.
+manualOldDate	这条记录已超出免费历史范围	這筆紀錄已超出免費版可查看的期限	This session is outside your free history window
+manualSaveAnyway	仍然保存	仍要儲存	Save anyway
+manualOldDateMessage	保存后需开通 Pro 才能查看或编辑这条记录及心得。	儲存後，需升級至 Pro 才能查看或編輯這筆紀錄與心得。	Once you save, you’ll need Pro to view or edit this entry and its notes.
+manualInvalid	请填写训练内容和 1–1440 分钟的训练用时，并选择今天或以前的日期。	請填寫訓練內容與用時（1–1440 分鐘），並選擇今天或更早的日期。	Enter what you practiced and a duration of 1–1440 minutes. Choose today or an earlier date.
+manualOwnerChanged	账号已变化，请返回后重新打开。	帳號已變更，請返回後重新開啟。	Your account changed. Go back and reopen the form.
+manualUnavailable	这条训练记录已不存在，请返回后重新查看。	這筆訓練紀錄已不存在，請返回後再查看。	This training record no longer exists. Go back to refresh your history.

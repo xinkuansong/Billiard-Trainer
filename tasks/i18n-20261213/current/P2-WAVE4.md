@@ -6,7 +6,7 @@
 
 - [首课 plan_beginner.stage03.lesson01](../../../CuePhys/Resources/Plans/plan_beginner.json#L327) 有两个项目。热身 [c001](../../../CuePhys/Resources/Drills/fundamentals/drill_c001.json) manual01 按计划覆盖为 5 组 × 10，专项 [c010](../../../CuePhys/Resources/Drills/fundamentals/drill_c010.json) manual01 保留 7 组 × 15，复盘没有计量行。[计划展开](../../../CuePhys/Data/Services/TrainingDoseResolver.swift#L270)后，未编辑时共 12 组，目标合计 155。不能据此断言实际出杆 155 次。
 - [首课项目数](../../../CuePhys/Features/Training/Views/ActiveTrainingView.swift#L41)及[完成页汇总与保存](../../../CuePhys/Features/Training/ViewModels/ActiveTrainingViewModel.swift#L1197)会计入未勾选行。整体成功率为各行成功数之和除以各行目标数之和。单课保存与连课的进度条件不同。只有保存回执成功后才能显示「已儲存 / Saved」。计入记录、课程进度和达到技术标准是三个判断。
-- c010 各距离分别要求连续 3 次将 8 号打进左下角袋，且母球停在 8 号原位附近。「成功、失败、成功、失败、成功」和「连续成功三次后失败两次」其余均失败时都可记成 3/15。[落库字段](../../../CuePhys/Data/Services/TrainingCompletionDraft.swift#L119)未记逐次顺序，不能反推出连续成功或整课达标。保留历史项目名、要求、球形名和用户心得原文。沿用[原始单位分组](../../../CuePhys/Data/Services/TrainingTodayRead.swift#L63)，在呈现层选择词形。
+- c010 各距离分别要求连续 3 次将 8 号打进指定角袋，且母球停在 8 号原位附近。同一袋口在[竖桌精讲](../../../output/i18n-20261213/wave14/review-zai/language-library-shot-en.png)显示为左下，在[横桌详情](../../../output/i18n-20261213/wave14/review-zai/language-library-criteria-en.png)显示为左上。「成功、失败、成功、失败、成功」和「连续成功三次后失败两次」其余均失败时都可记成 3/15。[落库字段](../../../CuePhys/Data/Services/TrainingCompletionDraft.swift#L119)未记逐次顺序，不能反推出连续成功或整课达标。保留历史项目名、要求、球形名和用户心得原文。沿用[原始单位分组](../../../CuePhys/Data/Services/TrainingTodayRead.swift#L63)，在呈现层选择词形。
 
 ## 分义记录
 

@@ -1,0 +1,121 @@
+目录批	稳定标识	详情批	简中标题	繁中候选	英文候选	练习标题键	练习说明键
+G1	drill_c001	P2	半台直线球	半檯直線球	Half-Table Straight Shots	""	""
+G1	drill_c003	P2	高杆跟进	高桿跟進	Follow Shots	""	""
+G1	drill_c004	P2	低杆缩回	拉桿	Draw Shots	""	""
+G1	drill_c005	P2	一库走位	一庫走位	One-Rail Position Play	""	""
+G1	drill_c009	P2	底袋直线出杆	底袋直線出桿	Straight Strokes to a Corner Pocket	""	""
+G1	drill_c010	P2	定杆停点	定桿停點	Stop Shots	""	""
+G1	drill_c011	P2	近台小角度进球	近距離小角度進球	Short, Nearly Straight-In Shots	""	""
+G1	drill_c012	P2	中袋直线出杆	中袋直線出桿	Straight Strokes to a Side Pocket	""	""
+G1	drill_c013	P2	底袋小角度	底袋小角度	Small-Angle Cuts to a Corner Pocket	""	""
+G1	drill_c014	P2	定杆距离阶梯	定桿距離階梯	Stop Shot Distance Ladder	""	""
+G1	drill_c015	P2	高杆远台跟进	遠距離高桿跟進	Long Follow Shots	""	""
+G1	drill_c016	P2	斯登母球控制	短跟與短拉	Short Follow and Draw	""	""
+G1	drill_c017	P2	低杆远台缩回	遠距離拉桿	Long Draw Shots	""	""
+G1	drill_c018	P2	加塞一库变线	加塞與第一庫	Sidespin off the First Rail	""	""
+G1	drill_c020	P2	高杆加塞走位	高桿加塞走位	Position Play with Follow and Sidespin	""	""
+G1	drill_c021	P2	低杆加塞走位	低桿加塞走位	Position Play with Draw and Sidespin	""	""
+G1	drill_c022	P2	直线推白球	直線推母球	Sending the Cue Ball Straight	""	""
+G1	drill_c023	P2	五分点	對角線控球	Diagonal Shots	""	""
+G1	drill_c024	P2	分离角90度规则	分離角的 90° 法則	The 90° Rule	""	""
+G1	drill_c025	P2	薄球分离角感知	薄球的分離角	Separation Angles on Thin Cuts	""	""
+G1	drill_c026	P2	厚球分离角控制	厚球分離角控制	Separation Angles on Fuller Hits	""	""
+G1	drill_c027	P2	高杆缩小分离角	用高桿縮小分離角	Narrowing the Angle with Follow	""	""
+G1	drill_c028	P2	低杆扩大分离角	用低桿擴大分離角	Widening the Angle with Draw	""	""
+G1	drill_c029	P2	定杆分离角精确控制	母球沿切線分離	Stun Shot Angle Control	""	""
+G1	drill_c030	P2	分离角走位应用	用分離角控制走位	Playing Position with Separation Angles	""	""
+G1	drill_c031	P2	分离角综合挑战	分離角綜合挑戰	Separation Angle Challenge	""	""
+G1	drill_c032	P2	中台角度球	中距離角度球	Mid-Table Cut Shots	""	""
+G1	drill_c033	P2	远台底袋角度球	遠距離底袋角度球	Long Cuts to a Corner Pocket	""	""
+G1	drill_c034	P2	不吃库短距离走位	不碰庫的短距離走位	Short Position Routes Without Rails	""	""
+G1	drill_c035	P2	高杆一库走位	高桿一庫走位	One-Rail Position with Follow	""	""
+G1	drill_c036	P2	低杆一库走位	低桿一庫走位	One-Rail Position with Draw	""	""
+G1	drill_c037	P2	走位基础	走位基礎	Position Play Basics	""	""
+G1	drill_c038	P2	两库走位	兩庫走位	Two-Rail Position Play	""	""
+G1	drill_c039	P2	直线球组合走位	直線球連續走位	Straight-In Runout	""	""
+G1	drill_c040	P2	三库走位	三庫走位	Three-Rail Position Play	""	""
+G1	drill_c041	P2	对角走位	對角走位	Diagonal Position Play	""	""
+G1	drill_c042	P2	初级蛇彩	初級蛇彩	Beginner Snake Drill	""	""
+G1	drill_c044	P2	轻推控力	輕推控力	Gentle Center-Ball Shots	""	""
+G1	drill_c045	P2	三档力度控制	三段力道練習	Three-Speed Ladder	""	""
+G1	drill_c046	P2	控力走位	控力走位	Position Play with Speed Control	""	""
+G1	drill_c047	P2	强力高杆	高桿跟進的力道控制	Follow at Different Speeds	""	""
+G1	drill_c048	P2	强力低杆	拉桿的力道控制	Draw at Different Speeds	""	""
+G1	drill_c049	P2	五档力度阶梯	五段力道練習	Five-Speed Ladder	""	""
+G1	drill_c050	P2	软打控力	輕打控位	Soft Speed Control	""	""
+G1	drill_c051	P2	全力度走位综合	不同力道的走位	Position Play at Different Speeds	""	""
+G1	drill_c052	P2	极薄角度球	極薄角度球	Extreme Cut Shots	""	""
+G1	drill_c053	P2	中袋角度球	中袋角度球	Side Pocket Cuts	""	""
+G1	drill_c054	P2	翻袋入底袋	角袋灌球	Bank Shots to a Corner Pocket	""	""
+G1	drill_c055	P2	翻袋入中袋	中袋灌球	Bank Shots to a Side Pocket	""	""
+G1	drill_c056	P2	K球不吃库	直接撞開 2 號球	Breaking Out the 2 Without a Rail	""	""
+G1	drill_c057	P2	K球吃库	碰庫後撞開 2 號球	Breaking Out the 2 via One Rail	""	""
+G1	drill_c058	P2	贴库球处理	靠庫球的打法	Shots Along the Rail	""	""
+G1	drill_c060	P2	防守	防守	Safety Play	""	""
+G1	drill_c063	P2	底袋中大角度	底袋中大角度	Wide-Angle Cuts to a Corner Pocket	""	""
+G1	drill_c064	P2	三球连打	三球連打	Three-Ball Runs	""	""
+G1	drill_c065	P2	Ghost Game 单人练习	中式八號球單人練習 · Ghost Game	Solo Chinese 8-Ball · Ghost Game	""	""
+G1	drill_c068	P2	五球连打走位	五球連打	Five-Ball Runs	""	""
+G1	drill_c069	P2	中级蛇彩	中級蛇彩	Intermediate Snake Drill	""	""
+G1	drill_c070	P2	中八全台清台挑战	全檯清檯挑戰	Full-Table Clearance Challenge	""	""
+G1	drill_c071	P2	高级蛇彩	進階蛇彩	Advanced Snake Drill	""	""
+G1	drill_c072	P2	远台直线球	遠距離直線球	Full-Table Straight Shots	""	""
+G1	drill_c073	P2	挤偏认知·直球近台	短距離加塞瞄準	Squirt on Short Shots	""	""
+G1	drill_c074	P2	挤偏放大·直球长台	長距離加塞瞄準	Squirt on Long Shots	""	""
+G1	drill_c075	P2	塞量阶梯	控制塞量	Controlling Sidespin	""	""
+G1	drill_c076	P2	小角度带塞	小角度加側旋	Small-Angle Cuts with Sidespin	""	""
+G1	drill_c077	P2	中大角度带塞	中大角度加側旋	Wide-Angle Cuts with Sidespin	""	""
+G1	drill_c078	P2	远台带塞准度	遠距離加側旋的準度	Long Cuts with Sidespin	""	""
+G1	drill_c079	P2	四球走位	四球走位	Four-Ball Position Play	""	""
+G1	drill_c080	P2	上下半台走位	球檯兩端的走位	End-to-End Position Play	""	""
+G1	drill_c081	P2	四球同袋走位	四球同袋走位	Four Balls to One Corner	""	""
+G1	drill_c082	P2	横向蛇彩围 8	橫向蛇彩圍 8	Snake Drill with the 8 Ball	""	""
+G1	drill_c083	P2	吃库分离角	母球碰庫後的路線	Cue Ball Routes off a Rail	""	""
+G1	drill_c084	P2	不吃库分离角	母球不碰庫的路線	Direct Cue Ball Routes	""	""
+G1	drill_c085	P2	K球综合挑战	母球碰指定球挑戰	Cue Ball Target Challenge	""	""
+G2	aimingPrinciple	B1	瞄准原理	瞄準原理	How aiming works	practiceHomeAiming	practiceHomeAimingPrincipleCard
+G2	aimingMethods	B1	瞄准方法	瞄準方法	Aiming methods	practiceHomeMethods	practiceHomeAimingMethodsCard
+G2	spinAndEnglish	B1	旋转与加塞	旋轉與加塞	Cue ball spin	practiceHomeSpin	practiceHomeSpinAndEnglishCard
+G2	aimingCorrection	B1	瞄准修正	瞄準修正	Aiming adjustments	practiceHomeCorrection	practiceHomeAimingCorrectionCard
+G2	contactPointTable	B1	瞄准点对照表	瞄準點對照表	Aim point chart	practiceHomeAimChart	practiceHomeContactPointTableCard
+G2	ballFeel	B1	浅谈凭感觉瞄准	靠球感瞄準	Aiming by feel	practiceHomeFeel	practiceHomeBallFeelCard
+G2	pocketTolerance	B9	进球容错角	進球容許角度	Pocketing margin	practiceHomeTolerance	practiceHomePocketToleranceCard
+G2	angleDynamic	B2	角度与瞄准	角度與瞄準	Angles and aiming	practiceHomeAngles	practiceHomeAngleDynamicCard
+G2	geometricQuiz	B2	角度预测	預測角度	Angle prediction	historyCognitivePrediction	practiceHomeGeometricQuizCard
+G2	sceneAiming2D	B2	角度练习	角度練習	Angle practice	sceneAngle	practiceHomeSceneAimingCard
+G2	aimPointTraining	B2	假想球练习	假想球練習	Ghost ball practice	historyGhostBall	practiceHomeAimPointTrainingCard
+G2	aimPointScene2D	B2	瞄准点练习	瞄準點練習	Aim point practice	sceneAimPoint	practiceHomeAimPointSceneCard
+G2	accuracy2D	B2	准度练习	準度練習	Accuracy practice	sceneAccuracy	practiceHomeAccuracyCard
+G2	separationAngleAtlas	B9	分离角图谱	分離角圖譜	Separation angle chart	practiceHomeSeparationChart	practiceHomeSeparationAngleAtlasCard
+G2	cushionEnglishAtlas	B9	加塞吃库图谱	側旋碰庫圖譜	Sidespin off a rail	practiceHomeRailChart	practiceHomeCushionEnglishAtlasCard
+G2	positionPlayComposer	B3	分离角与走位	分離角與走位	Separation angles and position play	practiceHomeComposer	practiceHomePositionPlayComposerCard
+G2	positionPlaySolver	B4	走位求解	走位求解	Position Solver	proBenefitSolver	practiceHomePositionPlaySolverCard
+G2	planThree	B4	打一走二想三	打一走二想三	Three-Ball Planning	proBenefitPlanThree	practiceHomePlanThreeCard
+G2	separationPractice2D	B6	分离角练习	分離角練習	Separation angle practice	sceneSeparation	practiceHomeSeparationPracticeCard
+G2	twoBallPractice2D	B6	两球走位	兩球走位	Two-ball position play	sceneTwoBall	practiceHomeTwoBallPracticeCard
+G2	threeBallPractice2D	B6	三球走位	三球走位	Three-ball position play	sceneThreeBall	practiceHomeThreeBallPracticeCard
+G2	multiBallPractice	B5	多球走位	多球走位	Multi-ball position play	sceneMultiBall	practiceHomeMultiBallPracticeCard
+G2	snakePractice	B5	蛇彩练习	蛇彩練習	Snake drill	proBenefitSnake	practiceHomeSnakePracticeCard
+G2	customFormationPractice	B5	自定义球形	自訂球形	Custom layouts	practiceHomeCustom	practiceHomeCustomFormationPracticeCard
+G2	ballExtraction	B5	拍照建球形	拍照建立球形	Create a layout from a photo	proBenefitPhoto	practiceHomeBallExtractionCard
+G2	bankShot	B4	翻袋	目標球碰庫入袋	Bank Shots	proBenefitBankTool	practiceHomeBankShotCard
+G2	diamondSystem	B4	颗星解球	母球碰庫解球	Diamond System Kicks	proBenefitDiamondTool	practiceHomeDiamondSystemCard
+G2	masseJump	B8	扎杆与跳球	扎桿與跳球	Massé and jump shots	practiceHomeMasseJump	practiceHomeMasseJumpCard
+G2	bankPractice2D	B7	翻袋练习	灌球練習	Bank shot practice	sceneBank	practiceHomeBankPracticeCard
+G2	kickPractice2D	B7	解球练习	解球練習	Kick shot practice	sceneKick	practiceHomeKickPracticeCard
+G2	massePractice	B8	扎杆练习	扎桿練習	Massé practice	sceneMasse	practiceHomeMassePracticeCard
+G2	jumpPractice	B8	跳球练习	跳球練習	Jump shot practice	sceneJump	practiceHomeJumpPracticeCard
+G2	kBallPractice2D	B6	K球练习	母球撞指定球練習	Cue ball target practice	sceneTargetContact	practiceHomeKBallPracticeCard
+G2	defensePractice2D	B7	防守练习	防守練習	Safety practice	sceneDefense	practiceHomeDefensePracticeCard
+G2	theoryPage.t01	P12	30° 法则	30° 法則	The 30° rule	theoryNaturalAngle	theoryNaturalAngleCard
+G2	theoryPage.t02	P12	90° 法则	90° 法則	The 90° rule	theoryStun	theoryStunCard
+G2	theoryPage.t03	P12	切线法则	切線法則	The tangent line	theoryTangent	theoryTangentCard
+G2	theoryPage.t04	P12	母球速度分级	母球速度分級	Cue ball speed levels	theorySpeeds	theorySpeedsCard
+G2	theoryPage.t05	P13	反向规划	反向規劃	Planning backward	theoryBackward	theoryBackwardCard
+G2	theoryPage.t06	P13	关键球原理	關鍵球原理	The key ball	theoryKeyBall	theoryKeyBallCard
+G2	theoryPage.t07	P13	球团管理	處理球堆	Managing clusters	theoryClusters	theoryClustersCard
+G2	theoryPage.t08	P13	风险报酬决策矩阵	風險與回報決策表	Risk and reward matrix	theoryRisk	theoryRiskCard
+G2	theoryPage.t09	P12	最少加塞原则	最少加塞原則	Minimum sidespin	theorySidespin	theorySidespinCard
+G2	theoryPage.t10	P13	安全球三维度模型	安全球的三個面向	Three factors in safety play	theorySafety	theorySafetyCard
+G2	theoryPage.flow	P13	清台 5 步决策流程	清檯決策 5 步驟	5 steps to plan a runout	theoryFlow	theoryFlowCard
+G2	theoryPage.quickRef	P13	清台速查手册	清檯速查手冊	Runout quick reference	theoryReference	theoryReferenceCard

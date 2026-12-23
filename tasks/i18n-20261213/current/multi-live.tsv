@@ -1,0 +1,70 @@
+key	zh-Hans	zh-Hant	en
+multiContinueRack	继续当前局	繼續這一局	Continue this rack
+multiDailyLimit	多球走位每天可免费练习{amount}，所有玩法共用额度。	所有多球走位玩法每天合計可免費練習 {amount}。	You get {amount} free per day across all multi-ball modes.
+multiSessionEnd	本轮练习已结束	本輪練習結束	Session complete
+multiSessionPlayed	已练习{amount}。	已練習 {amount}。	You played {amount}.
+multiProgress	第 {count} 局	第 {count} 局	Rack {count}
+multiRoundProgress	第 {index}/{count} 局	第 {index}/{count} 局	Rack {index} of {count}
+multiPlaceCue	母球自由球上手	可自由擺放母球	Ball in hand
+multiRotationGoal	按号码顺序清台	依號碼順序清檯	Pocket the balls in order
+multiSolids	己方全色 · 最后打黑八	你打全色球，最後打 8 號球	You have solids · Play the 8 ball last
+multiStripes	己方花色 · 最后打黑八	你打花色球，最後打 8 號球	You have stripes · Play the 8 ball last
+multiRestartPrompt	重新开始这一局？	重新開始這一局？	Restart this rack?
+multiRetryShot	重打本杆	重打這一桿	Retry shot
+multiResumePractice	继续练习	繼續練習	Keep playing
+multiCheckpointPrompt	练习进度尚未确认保存，仍要返回？	尚未確認練習進度是否已儲存，仍要返回嗎？	Your practice progress may not have been saved. Go back anyway?
+multiHandleIssue	继续处理	繼續處理	Stay here
+multiSaveFailed	练习进度未能保存，请重试。	無法儲存練習進度，請再試一次。	Couldn’t save your progress. Try again.
+multiQuotaFailed	暂时无法更新练习次数，请重试。	暫時無法更新練習次數，請再試一次。	Couldn’t update your practice count. Try again.
+multiBankUnavailable	球形库暂时无法读取，请返回后重试	暫時無法讀取球形庫，請返回再試一次	Couldn’t load the layouts. Go back and try again.
+multiIncomplete	本杆未完成	這一桿未完成	Shot incomplete
+multiScratch	母球落袋	母球落袋	Scratch
+multiLowest	未先碰最小号球	未先碰到號碼最小的球	You didn’t hit the lowest-numbered ball first
+multiMiss	目标球未进	目標球未進袋	The object ball didn’t drop
+multiOneAtATime	请按号码顺序逐颗打进	請依號碼順序一桿打一顆	Pocket one ball per shot in numerical order
+multiEarlyEight	黑八提前落袋	8 號球提早落袋	You pocketed the 8 ball too soon
+multiWrongGroup	未先碰己方目标球	未先碰到自己的目標球	You didn’t hit one of your legal object balls first
+multiNoOwnBall	己方目标球未进	自己的目標球未進袋	You didn’t pocket any of your legal object balls
+multiNextGone	下一球已不在桌上	下一顆球已不在檯面上	The next ball is off the table
+multiNoScore	本杆位置不可评分	無法為這一桿的走位評分	Can’t score this position
+multiBlocked	下一球线路被遮挡	下一顆球的路線被擋住了	The next shot is blocked
+multiNoDirect	下一球无正向直击线路	下一顆球沒有可直接打進指定袋口的路線	No direct shot to the chosen pocket for the next ball
+multiCleared	已清台	已清檯	Table cleared
+multiAverage	已清台 · 平均走位 {score} 分	已清檯 · 平均走位 {score} 分	Table cleared · Average position score {score}
+multiPositionScore	本杆走位 {score} 分	這一桿的走位 {score} 分	Position score {score}
+multiAngle	角度分	角度分數	Cut angle
+multiDistance	球距分	球距分數	Ball distance
+multiSpace	出杆空间分	出桿空間分數	Cueing room
+multiDirection	分离方向系数	分離方向係數	Separation direction factor
+multiZeroScore	{reason}，本杆直接记0分。	{reason}，這一桿直接計 0 分。	{reason}. This shot scores zero.
+multiNoComponents	未保存评分分项。	未儲存各項分數。	No score breakdown was saved.
+multiChooseFirst	请选择第一颗球	請選第一顆球	Choose the first ball
+multiChooseFirstPocket	请选择第一颗球的袋口	請為第一顆球選袋	Choose a pocket for the first ball
+multiChooseSecond	请选择第二颗球	請選第二顆球	Choose the second ball
+multiChooseSecondPocket	请选择第二颗球的袋口	請為第二顆球選袋	Choose a pocket for the second ball
+multiChooseThird	请选择第三颗球	請選第三顆球	Choose the third ball
+multiFirstRequired	请先选择第一颗球	請先選第一顆球	Start by choosing the first ball
+multiSecondRequired	请先选择第二颗球	請先選第二顆球	Select the second ball first
+multiEligible	请选择当前顺序中可用的己方球	請依目前順序選擇可打的己方球	Choose one of your balls that’s eligible at this step
+multiOwnFirst	请选择己方目标球，黑八最后击打	請選自己的目標球，最後再打 8 號球	Choose one of your balls. Play the 8 ball last.
+multiOpponent	对方球，不可选择	對手的球，無法選取	Opponent’s ball, unavailable
+multiEightLast	黑八，己方球清完后击打	8 號球，打完自己的球再打	8 ball, play after clearing your group
+multiOwn	己方球	自己的球	Your ball
+multiEligibleNow	本轮可击打	這一輪可擊打	Available to play
+multiPotted	已进袋	已進袋	Pocketed
+multiTarget	点选一颗目标球	點選一顆目標球	Tap an object ball
+multiPocket	点击袋口选择目标袋	點選目標袋口	Tap the pocket you’re aiming for
+multiFreeAim	点击桌面 / 球 / 袋口设定瞄准方向	點選檯面、球或袋口設定瞄準方向	Tap the table, a ball or a pocket to aim
+multiSimulationFailed	本次模拟未完成，请调整击球参数后重试	這次模擬未完成，請調整擊球設定後再試一次	Simulation incomplete. Adjust your shot and try again.
+multiNoPrediction	当前直进预测不可用，可调整方向或切换自由模式	目前無法預測直接進袋路線，可調整方向或切換到自由模式	No direct shot prediction. Adjust your aim or switch to free aim.
+multiImpossible	当前角度无法进袋	目前角度無法進袋	The ball can’t be pocketed at this angle
+multiCut	当前角度无法进袋（切角过大）	切角太大，無法進袋	The cut is too thin to pocket the ball
+multiCueInWay	母球挡住进球路线，无法进袋	母球擋住了進袋路線	The cue ball blocks the path to the pocket
+multiStatus	多球走位状态	多球走位狀態	Multi-ball practice status
+multiTargetStatus	目标球 {ball}，目标袋 {pocket}	目標球 {ball}，目標袋 {pocket}	Object ball {ball}, {pocket}
+multiPlanStatus	下一球 {ball}，袋口 {pocket}	下一顆球 {ball}，袋口 {pocket}	Next ball {ball}, {pocket}
+multiThirdStatus	第三球 {ball}	第三顆球 {ball}	Third ball {ball}
+multiScoredStatus	评分杆数 {count}	已評分桿數 {count}	Shots scored {count}
+multiOnTable	在桌 {balls}	檯面上的球 {balls}	Balls on the table {balls}
+multiShootHint	按下击球，杆速条仅调整杆头速度	按下擊球，桿速條只調整桿頭速度	Tap to shoot. The speed slider only adjusts cue speed.
+multiCalculatingShort	计算中	計算中	Solving

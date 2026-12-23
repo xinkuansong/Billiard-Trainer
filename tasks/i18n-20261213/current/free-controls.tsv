@@ -1,0 +1,31 @@
+key	zh-Hans	zh-Hant	en
+freePracticeTitle	自由击球	自由擊球	Free play
+freeAnglesShort	分离角\n与走位	分離角\n與走位	Angles\n& position
+freeStatus	{title}状态	{title}狀態	{title} status
+freeObjectCount	目标球{count}/2	目標球 {count}/2	Object balls {count}/2
+freeRemaining	剩余 {count} 球	剩餘 {count} 顆球	Balls left {count}
+freeFoulCount	{count} 次犯规	犯規 {count} 次	Fouls {count}
+freePlaceHint	点按或拖到台面摆球	點一下或拖到檯面擺球	Tap or drag onto the table to place the ball
+freeBreakLocked	开球准备，不可选	準備開球，無法選取	Unavailable during break setup
+freeBallQuantity	{count}颗	{count} 顆	Available balls {count}
+freeNextShort	下一杆	下一桿	Next
+freeResetShort	重摆	重擺	Reset
+freeDemoShort	击打	擊打	Play
+freeDemoOff	不可用	無法示範	No demo
+freeBreakingShort	开球中	開球中	Break…
+freeCueScratch	母球进袋	母球落袋	Scratch
+freeAlreadyPotted	这颗球已进袋	這顆球已進袋	This ball is already pocketed
+freeCueLocked	当前不是自由球，母球不能移动	目前不是自由球，不能移動母球	You can only move the cue ball when you have ball in hand
+freeBehindLine	开球犯规后，请在线后摆放母球	開球犯規後，請把母球放在發球線後方	After a break foul, place the cue ball behind the head string
+freeBlockedSpot	此处不能放球，请移到台内空位	這裡不能擺球，請移到檯面上的空位	Move the ball to an open spot on the table
+freeRemoved	已移回球库	已移回球庫	Returned to the ball tray
+freeIllegalBall	按当前规则不能打 {number} 号球	依目前規則不能打 {number} 號球	You can’t play the {number} ball under these rules
+freeNoPlacement	本页从开球开始，不支持手动摆球	此頁從開球開始，不支援手動擺球	Start with the break. Manual placement is unavailable here.
+freeNewTarget	当前线路不可用，请重新选择目标球或袋口	目前路線不可行，請重新選擇目標球或袋口	This shot isn’t available. Choose another object ball or pocket.
+freeSwitchWarning	切换玩法会放弃当前进度	切換玩法會放棄目前進度	Changing games will discard your progress
+freeSwitchConfirm	放弃并切换	放棄並切換	Discard and switch
+freeRerackQuestion	重新开始这一局？	重新開始這一局？	Restart this rack?
+freeKeepPlaying	继续击球	繼續擊球	Keep playing
+freeChangePlayer	换方并获得全台自由球	換對手擊球，可將母球放在檯面任何位置	The other player gets ball in hand anywhere on the table
+freeDailyUsed	今日免费1局已用完 · 解锁 Pro 可继续开新局	今天已用完免費的 1 局 · 解鎖 Pro 可再開新局	You’ve played today’s free rack. Unlock Pro to start another.
+freeDailyAvailable	每日免费1局 · 首次击球后计次	每天免費 1 局 · 打第一桿後才計次	One free rack a day. It counts after your first shot.

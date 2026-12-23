@@ -28,16 +28,23 @@ for config in ("Debug", "Release"):
         folders = sorted(p.stem for p in bundle.glob("*.lproj"))
         plans = list(bundle.glob("CuePlan-*.json"))
         if bundle == app and config == "Debug":
-            assert len(plans) == 2
-            for lang in ("en", "zh-Hant"):
-                actual_table = bundle / ("CuePlan-" + lang + ".json")
-                assert actual_table.read_bytes() == (Path(__file__).parent / "drafts" / lang / "plan_beginner.json").read_bytes()
-                assert hashlib.sha256((bundle / "Plans/plan_beginner.json").read_bytes()).hexdigest() == json.loads(actual_table.read_bytes())["sourceSHA256"]
+            from check_pilot_bundle import check_registered_plan, content_index
+            indexed = content_index(root)
+            assert len(plans) == 24
+            for actual_table in plans:
+                check_registered_plan(root, actual_table, app=app)
+                packet = json.loads(actual_table.read_bytes())
+                expected_table = Path(__file__).parent / "drafts" / packet["language"] / (packet["id"] + ".json")
+                assert actual_table.read_bytes() == expected_table.read_bytes()
         else:
             assert not list(bundle.rglob("CuePlan-*.json")), bundle
-        extra = list(bundle.rglob("CueDrill-*.json")) + list(bundle.rglob("CueTutorialFigures.json"))
+        extra = list(bundle.rglob("CueDrill-*.json")) + list(bundle.rglob("CueTutorialFigures.json")) + list(bundle.rglob("CueContentIndex.json")) + list(bundle.rglob("CueRecordText.json"))
         if config == "Debug" and bundle == app:
-            assert len(extra) == 5
+            expected_names = {"CueTutorialFigures.json", "CueContentIndex.json", "CueRecordText.json"} | {
+                f"CueDrill-{drill}-{lang}.json" for drill in indexed if drill.startswith("drill_")
+                for lang in ("en", "zh-Hant")
+            }
+            assert {resource.name for resource in extra} == expected_names
             for resource in extra:
                 assert resource.parent == app
                 assert resource.read_bytes() == (root / "CuePhys/Resources/LanguagePilot" / resource.name).read_bytes()

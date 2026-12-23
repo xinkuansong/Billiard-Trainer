@@ -1,0 +1,7 @@
+id,label,length_in,width_in,length_mm,width_mm,pitch_mm,sources
+US100,9 ft,100,50,2540,1270,317.5,WPA|BC|OL|P9
+US092,8 ft oversize,92,46,2336.8,1168.4,292.1,WPA|BC|OL
+US088,8 ft,88,44,2235.2,1117.6,279.4,BC|OL
+US079,7 ft,79,39.5,2006.6,1003.3,250.825,P7
+US078,7 ft,78,39,1981.2,990.6,247.65,OL
+US076,7 ft,76,38,1930.4,965.2,241.3,BC

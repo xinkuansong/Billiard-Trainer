@@ -1,0 +1,29 @@
+key	zh-Hans	zh-Hant	en
+quizStatsReset	重置统计	重設統計	Reset stats
+quizResetWarning	将清空本页练习次数、正确率与平均误差，此操作不可撤销。	將清除本頁的練習次數、答對率及平均誤差，無法復原。	This clears the number of attempts, percent correct and average error on this page. You can’t undo this.
+quizAttempts	次数	次數	Attempts
+quizPercent	正确率	答對率	Correct
+quizAverage	平均	平均	Avg.
+quizLeft	剩余	剩餘	Left
+quizShuffle	换题	換題	New
+quizHideGuide	隐藏参考	隱藏參考	Hide guides
+quizShowGuide	显示参考	顯示參考	Show guides
+quizEstimate	估算角度	估算角度	Estimate the angle
+quizRange	范围 0° – 90°	範圍 0° – 90°	Range 0° – 90°
+quizRound	本轮表现	本輪表現	This round
+quizRecentOne	最近 {count} 题	最近 {count} 題	Last {count} question
+quizRecentMany	最近 {count} 题	最近 {count} 題	Last {count} questions
+quizFirstStep	先判断大致角度，再点击答题	先估一下角度，再點「作答」	Estimate the angle, then tap Answer
+quizReviewHint	答题后，在这里回看你的估角与偏差。	作答後，可在這裡查看你估的角度與誤差。	Your estimates and errors will appear here.
+quizCompare	估角 → 实际	估計 → 實際	Estimate → Actual
+quizDifference	偏差	誤差	Error
+quizReview	第{index}题，估角{guess}度，实际{actual}度，{difference}	第 {index} 題，估計 {guess} 度，實際 {actual} 度，{difference}	Question {index}. Estimate {guess}°. Actual {actual}°. {difference}
+quizExact	无偏差	無誤差	Exact
+quizTiny	误差 <0.1°	誤差 <0.1°	Error <0.1°
+quizHigh	偏大 {value}°	高估 {value}°	{value}° high
+quizLow	偏小 {value}°	低估 {value}°	{value}° low
+quizAccurate	精准	精準	Accurate
+quizClose	接近	接近	Close
+quizOff	偏差较大	誤差較大	Large error
+quizResult	你答了 {guess}°，实际是 {actual}°	你答了 {guess}°，實際是 {actual}°	Your answer {guess}° · Actual {actual}°
+quizError	误差 {value}°	誤差 {value}°	Error {value}°

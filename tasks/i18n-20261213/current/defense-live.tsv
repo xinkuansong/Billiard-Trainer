@@ -1,0 +1,61 @@
+key	zh-Hans	zh-Hant	en
+defenseMode	模式	模式	Mode
+defensePathMode	轨迹模式	軌跡模式	Match paths
+defenseFreeMode	自由模式	自由模式	Plan your own
+defensePathNote	观察目标路线，自行调整方向、打点和力度。亮青虚线表示母球目标路线，玫红虚线表示目标球目标路线；实际母球碰前为白色实线、碰后为白色虚线，目标球实际路线使用球号色。击球后分别查看轨迹得分和防守效果。	觀察參考路線，自行調整瞄準方向、擊球點和力道。亮青色虛線是母球的參考路線，桃紅色虛線是目標球的參考路線。母球實際走過的路線在碰球前是白色實線，碰球後是白色虛線。目標球的實際路線與球的顏色相同。出桿後分別查看軌跡和防守得分。	Match the reference paths by adjusting your aim, tip position and speed. The dashed lines show the cue ball’s path in bright cyan and the object balls’ paths in pink. Your cue ball’s path is solid white before contact and dashed white after. Each object ball’s path matches its color. Check your path and safety scores separately after the shot.
+defenseFreeNote	不提供参考轨迹，自行决定防守方式。按实际终局评估对方的进攻机会。	沒有參考路線，自行決定怎麼防守。依照停球後的局面評估對手的進攻機會。	Choose your own safety without a reference path. The score reflects the chances you leave your opponent once the balls stop.
+defenseQuestions	训练题数	練習題數	Number of questions
+defenseOne	单球 · 双方打8号	一顆球 · 雙方都打 8 號球	1 ball · Both play the 8
+defenseTwoBlack	两球 · 我方8号／对方9号	兩顆球 · 你打 8 號球，對手打 9 號球	2 balls · You play the 8, your opponent the 9
+defenseTwoOwn	两球 · 我方1号／对方8号	兩顆球 · 你打 1 號球，對手打 8 號球	2 balls · You play the 1, your opponent the 8
+defenseThree	三球 · 我方1号／对方9号	三顆球 · 你打 1 號球，對手打 9 號球	3 balls · You play the 1, your opponent the 9
+defensePathFailed	本杆轨迹暂时无法显示，请重试。	暫時無法顯示這一桿的軌跡，請再試一次。	Can’t show the paths for this shot. Try again.
+defenseMissingAim	本题参考杆缺少击球方向	這一題的示範缺少出桿方向	The reference shot has no aiming direction.
+defensePrompt	先碰{own}号，合法防守 · 对方打{other}号	先碰 {own} 號球，合法防守 · 對手打 {other} 號球	Play a legal safety. Hit the {own} first. Your opponent plays the {other}.
+defenseEightDown	8号球进袋，本次防守结束	8 號球進袋，這次防守結束	The 8 ball went in, ending this safety.
+defenseOwnDown	我方球进袋，未完成纯防守任务	打進自己的球，未完成純防守任務	You pocketed your ball. This drill calls for a safety only.
+defenseWrongFirst	未先碰我方目标球	沒有先碰到自己的目標球	You didn’t hit your ball first.
+defenseNoRail	碰球后没有球碰库或进袋	碰球後沒有球碰庫或進袋	No ball hit a rail or went in after contact.
+defenseNoScore	未评分	未評分	Unscored
+defenseNoRoute	未找到可靠的进袋路线；不计均分	找不到可靠的進袋路線，不列入平均分數	No reliable path to a pocket found. Excluded from the average.
+defenseInsufficient	评估信息不足；不计均分	評估資料不足，不列入平均分數	Not enough data to score. Excluded from the average.
+defenseResult	{shot}：{result}	{shot}：{result}	{shot} · {result}
+defenseScored	防守效果 {score} 分	防守效果 {score} 分	Safety score {score}
+defenseUnscored	未评分：{reason}	未評分：{reason}	Unscored · {reason}
+defenseMore	本题其他防守线路	這一題的其他防守路線	Other safety routes
+defenseSharedBall	双方目标球	雙方的目標球	Both players’ target ball
+defenseOwnBall	我方目标球	你的目標球	Your target ball
+defenseOpponentBall	对方目标球	對手的目標球	Opponent’s target ball
+defenseWindow	扩大窗口后继续防守练习	放大視窗後繼續防守練習	Enlarge the window to continue safety practice.
+defenseAvg	防守均分	防守均分	Safety avg.
+defenseSafety	防守	防守	Safety
+defensePath	轨迹	軌跡	Path
+defenseSafetyAX	本杆防守 {score}	這一桿的防守得分 {score}	Safety score for this shot, {score}
+defensePathAX	本杆轨迹 {score}	這一桿的軌跡得分 {score}	Path score for this shot, {score}
+defenseReferenceHint	播放本题目标线路；可在更多菜单查看其他防守线路	播放這一題的參考路線，可從「更多」選單查看其他防守路線。	Play the reference route. Find other safety routes in More.
+defenseSingleHint	播放本题目标线路	播放這一題的參考路線	Play the reference route.
+defenseChoose	选择防守线路	選擇防守路線	Choose a safety route
+defenseRef	本题目标	本題目標	Reference
+defenseRoute	线路 {count}	路線 {count}	Route {count}
+defenseDemo	{route} · 母球{cue} · {number}号{object}	{route} · 母球{cue} · {number} 號球{object}	{route} · Cue ball {cue} · {number} ball {object}
+defenseNoRailHit	不吃库	不碰庫	no rail
+defenseBottomLeft	下左长	下長庫左段	bottom left long rail
+defenseBottomRight	下右长	下長庫右段	bottom right long rail
+defenseTopLeft	上左长	上長庫左段	top left long rail
+defenseTopRight	上右长	上長庫右段	top right long rail
+defenseLeft	左短	左短庫	left short rail
+defenseRight	右短	右短庫	right short rail
+defenseRightLow	右下长	右長庫下段	lower right long rail
+defenseRightHigh	右上长	右長庫上段	upper right long rail
+defenseLeftLow	左下长	左長庫下段	lower left long rail
+defenseLeftHigh	左上长	左長庫上段	upper left long rail
+defenseBottom	下短	下短庫	bottom short rail
+defenseTop	上短	上短庫	top short rail
+defenseRefCue	目标母	參考母	Ref. CB
+defenseShotCue	实际母	實際母	Shot CB
+defenseRefBall	目标{number}	參考{number}	Ref. {number}
+defenseShotBall	实际{number}	實際{number}	Shot {number}
+defenseRefCueAX	目标母球路线	母球的參考路線	Reference cue ball path
+defenseShotCueAX	实际母球路线	母球的實際路線	Actual cue ball path
+defenseRefBallAX	目标{number}号球路线	{number} 號球的參考路線	Reference path of the {number} ball
+defenseShotBallAX	实际{number}号球路线	{number} 號球的實際路線	Actual path of the {number} ball

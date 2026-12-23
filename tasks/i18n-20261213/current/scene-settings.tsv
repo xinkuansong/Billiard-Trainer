@@ -1,0 +1,79 @@
+key	zh-Hans	zh-Hant	en
+practiceMatchPath	轨迹走位	比對路線	Match path
+practicePlayPosition	自由走位	自由走位	Play position
+practicePathScoring	均分先汇总每题各轨迹的首答，再按题平均；跳过不计分，重打不覆盖首答。	每題先算各條路線第一次出桿的平均分，再算各題的平均分。跳過的路線不計分，重打也不會改變第一次的分數。	For each question, we average your first attempts on the paths you tried. Your overall score averages those question scores. Skipped paths don’t count. Retrying leaves your first score unchanged.
+practicePositionScoring	按实际停点的球距、出杆空间和角度评0–100分，越高越好；均分统计首答，本题均分包含重打。	母球停下後，依下一桿的球距、出桿空間和角度評分。分數從 0 到 100，愈高愈好。總平均只算每題第一次出桿，本題平均則包含重打。	Your position score runs from 0 to 100. Higher is better. It reflects the distance, room to cue and angle for the next shot from where the cue ball stops. The overall average counts first attempts. This question’s average includes retries.
+practiceSeparationScoring	均分统计各题首答；本题均分统计本题历次出杆。重打不覆盖首答。	總平均只算每題第一次出桿，本題平均則計入這一題的每一桿。重打不會改變第一次的分數。	The overall average uses your first shot on each question. This question’s average includes every shot. Retrying leaves your first score unchanged.
+practiceManualHeight	自行调整高低杆	自行調整高低桿	Set tip height yourself
+practiceManualSide	自行调整左右塞	自行調整左右塞	Set sidespin yourself
+practiceShots	击球设置	擊球設定	Shot settings
+practiceManualHint	注：开启后会自动关闭对应的出题设置。	開啟後，出題時就不會指定這一項。	If you turn this on, the question won’t set this for you.
+practiceFirstAngle	第一杆角度范围	第一桿的角度範圍	First shot angle range
+practiceAngles	角度范围	角度範圍	Angle range
+practiceAnyAngle	综合 · 0–85°	綜合 · 0–85°	Any angle · 0–85°
+practiceAny	综合	綜合	Any
+practiceCueDistance	母球到目标球	母球到目標球	Cue ball to object ball
+practicePocketDistance	目标球到袋口	目標球到袋口	Object ball to pocket
+practicePockets	目标袋类型	目標袋口類型	Pocket type
+practiceRailDistance	目标球离库	目標球與庫邊的距離	Object ball to rail
+practiceDistanceNote	母球距离按两球中心计算；距袋按目标球到有效进袋瞄点计算。半贴库指目标球表面离库不超过10厘米，贴库单独选择。	母球到目標球的距離從兩顆球的球心量起。目標球到袋口的距離量到實際的進袋瞄準點。球面距離庫邊 10 公分以內且未碰到庫邊，算「靠近庫邊」。球面碰到庫邊時，請另選「緊貼庫邊」。	Measure ball to ball from center to center. Pocket distance runs from the object ball to the aim point for that pocket. “Near the rail” means a gap of up to 10 cm between the ball’s surface and the cushion. If they touch, select “Frozen to the rail” separately.
+practiceFirstLayout	第一杆球形条件	第一桿的球形條件	First shot layout
+practiceLayout	球形条件	球形條件	Layout options
+practiceShort	短	短	Short
+practiceMiddle	中	中	Medium
+practiceLong	长	長	Long
+practiceCueShort	短 · 0.30–0.60m	短 · 0.30–0.60 m	Short · 0.30–0.60 m
+practicePocketShort	短 · 0.25–0.60m	短 · 0.25–0.60 m	Short · 0.25–0.60 m
+practiceMiddleRange	中 · >0.60–1.20m	中 · >0.60–1.20 m	Medium · >0.60–1.20 m
+practiceLongRange	长 · >1.20–1.80m	長 · >1.20–1.80 m	Long · >1.20–1.80 m
+practiceNearRail	半贴库	靠近庫邊	Near the rail
+practiceFrozenRail	贴库	緊貼庫邊	Frozen to the rail
+practiceRegenerate	重新生成	重新出題	Generate again
+practiceChecking	正在检查球形条件…	正在檢查球形條件…	Checking layout options…
+practicePrepareFailed	暂时无法准备题目，请重试或调整条件。	暫時無法出題，請再試一次或調整條件。	We couldn’t prepare the questions. Try again or change the layout options.
+practiceGrading	评级标准	評分標準	Grading scale
+practicePerfect	完美	完美	Perfect
+practiceVeryGood	很好	很好	Very good
+practiceGood	好	好	Good
+practiceFair	一般	普通	Fair
+practicePoor	差	差	Poor
+practiceVeryGoodRange	> 0.5 且 ≤ 1 mm	> 0.5 且 ≤ 1 mm	> 0.5 and ≤ 1 mm
+practiceGoodRange	> 1 且 ≤ 2 mm	> 1 且 ≤ 2 mm	> 1 and ≤ 2 mm
+practiceFairRange	> 2 且 ≤ 5 mm	> 2 且 ≤ 5 mm	> 2 and ≤ 5 mm
+practiceGradeDirection	厚、薄均按误差大小评级；直球显示左或右。	打得偏厚或偏薄都按誤差大小評分。直球則顯示偏左或偏右。	The size of the error determines your grade whether you aim too thick or too thin. Straight shots show left or right.
+practiceScoreRules	统计规则	統計方式	How results count
+practiceGradeMethod	误差 ≤ 2 mm 计为答对。\n正确率和平均误差仅统计每题首次作答。	誤差 ≤ 2 mm 就算答對。\n答對率和平均誤差只計入每題第一次作答。	An error of 2 mm or less counts as correct.\nOnly your first answer to each question counts toward your percent correct and average error.
+practiceGradeInvalid	方向反了、瞄错侧或未对准目标球时评为差，计为答错，不计入平均误差。	方向相反、瞄錯邊或沒有瞄準目標球時，評為「差」，算答錯，不列入平均誤差。	Aiming backwards, aiming on the wrong side or missing the object ball earns a grade of Poor. The answer counts as incorrect and is excluded from the average error.
+practiceAimErrors	瞄准误差说明	瞄準誤差說明	Aiming error
+practiceAngleNote	观察母球、目标球和目标袋口，判断这一杆的切角并作答。提交后对照实际角度，找出自己的判断偏差。	觀察母球、目標球和指定袋口，估計這一桿的切球角度。送出答案後，對照實際角度，看看自己估得偏大還是偏小。	Look at the cue ball, the object ball and the target pocket. Estimate the cut angle and submit your answer. Compare it with the actual angle to see how far off you were.
+practiceAimNote	转动方向尺，让母球瞄向你认为能进球的位置，再提交答案。对照目标瞄准点和实际瞄准线查看误差；不确定时可以先打开辅助，提交后也可以重打。	轉動方向尺，讓母球朝向你認為能把目標球打進的位置，再送出答案。對照目標瞄準點和實際瞄準線，看看誤差有多大。沒把握時可以先開啟輔助，送出後也可以重打。	Turn the aiming dial to line up the cue ball where you think it will pocket the object ball. Submit your answer, then compare your aim line with the target aim point. You can turn on aiming aids first or try again after you submit.
+practiceAccuracyNote	按题目给出的球形和打点调整瞄准方向，将目标球打进指定袋口。击球后查看进球结果，再继续下一题。	依題目的球形與擊球點調整瞄準方向，把目標球打進指定袋口。看完結果後，再練下一題。	Adjust your aim for the layout and tip position in the question. Send the object ball into the marked pocket. Check the result before moving on.
+practiceSeparationNote	观察目标路线，调整打点和杆速，让母球击中目标球后走出相近的轨迹。第一杆前可以对照中杆轨迹；击球后比较结果，也可以重打寻找更合适的杆法。	看著目標路線調整擊球點和桿速，讓母球碰到目標球後沿著相近的路線走。第一桿前可以對照中桿路線。出桿後比較結果，也可以重打，試試哪種桿法更合適。	Adjust the tip position and cue speed so the cue ball follows the target path after contact. Before your first shot, compare it with the path for a center-ball hit. Check the result and try again to refine your stroke.
+practiceTwoPathNote	对照目标路线调整打点和杆速，在打进第一颗球的同时让母球走出相近的轨迹。比较击球结果后可以重打，或切换目标路线继续练习。	對照目標路線調整擊球點和桿速，把第一顆球打進袋，並讓母球走出相近的路線。比較結果後，可以重打或換一條目標路線練習。	Use tip position and cue speed to pocket the first ball and match the cue ball’s path to the target path. Compare your result, then try again or switch to another path.
+practiceTwoPositionNote	观察第二颗球和它的指定袋口，再调整第一杆的打点和杆速。打进第一颗球的同时，把母球停在方便打第二颗球的位置，击球后查看走位得分。	先看第二顆球和指定的袋口，再調整第一桿的擊球點和桿速。打進第一顆球，讓母球停在方便打第二顆球的位置，再查看走位得分。	Look at the second ball and its assigned pocket. Adjust your tip position and cue speed to pocket the first ball and leave an easy shot on the second. Check your position score.
+practiceThreeNote	用前两杆完成两次连续走位。前两颗球同属全色或花色，第三颗为黑八；第一杆前为第二颗球选袋，第二杆前为黑八选袋，再调整打点和杆速，把母球停到适合下一杆的位置。两次走位得分取平均，重打不覆盖首答。	前兩桿要連續做好走位。前兩顆球都是全色球或都是花色球，第三顆是黑 8。第一桿前先為第二顆球選袋，第二桿前再為黑 8 選袋。每一桿都要調整擊球點和桿速，讓母球停在適合下一桿的位置。兩次走位得分取平均，重打不會改變第一次的分數。	Play position twice in a row. The first two balls are both solids or both stripes. The third is the 8-ball. Pick a pocket for the second ball before shot one, then pick a pocket for the 8-ball before shot two. Adjust tip position and cue speed to leave a good shot each time. Your score is the average of both position scores. Retrying leaves your first score unchanged.
+practiceGenericNote	按照当前球形和目标完成击球，查看结果后继续练习。	依目前的球形和目標出桿，看完結果後再繼續練習。	Play the shot for this layout and goal. Check the result, then keep practicing.
+practicePresetHeight	系统指定高低杆	由系統指定高低桿	Preset tip height
+practicePresetSide	系统指定左右塞	由系統指定左右塞	Preset sidespin
+practiceIncludeHeight	包含高低杆	包含高低桿	Include high and low hits
+practiceIncludeSide	包含左右塞	包含左右塞	Include sidespin
+practiceQuestionOptions	出题设置	出題設定	Question settings
+practiceTargetSpin	目标路线杆法	目標路線的桿法	Tip positions for target paths
+practicePresetHint	开启后会自动关闭对应的自行调整选项。	開啟後，對應的自行調整選項會自動關閉。	Turning this on disables the matching manual control.
+practiceTargetHint	仅筛选目标路线的杆法。练习时仍可自由调整打点和力度。	只篩選目標路線的桿法。練習時仍可自由調整擊球點和力道。	These settings only filter the target paths. You can still adjust tip position and shot speed as you practice.
+practicePlayStroke	击球过程	播放擊球過程	Show the shot in motion
+practiceDemo	演示	示範	Demonstration
+practiceDemoHint	首次提交前始终显示中杆参考。关闭播放会直接显示击球结果；已进行瞄准补偿。	第一次送出前都會顯示中桿參考路線。關閉播放會直接顯示結果。系統已補償瞄準偏差。	The center-ball reference path stays visible until your first submission. Turn off playback to see the result immediately. Aim compensation is already applied.
+practiceAnswered	已练题数	已練題數	Questions practiced
+practiceFirstAnswerAverage	首答均分	首次作答平均分	First attempt average
+practicePathsTried	路线练/总	已練路線／總路線	Paths tried / total
+practiceSkipped	跳过线/题	跳過路線／題數	Skipped paths / questions
+practiceScoredCount	评分题数	評分題數	Questions scored
+practiceValidRate	首杆有效率	第一桿有效率	Valid first shots
+practiceDifficulty	首杆均难度	第一桿平均難度	Avg. first shot difficulty
+practiceValidSamples	有效样本	有效樣本	Valid samples
+practiceFirstShotAverage	首杆均分	第一桿平均分	First shot average
+practiceScoredQuestions	已评分题数	已評分題數	Questions scored
+practiceSafetyAverage	防守均分	防守平均分	Average safety score
+practicePocketed	进球数量	進球數	Balls pocketed
+practicePocketRate	进球率	進球率	Pocketing rate

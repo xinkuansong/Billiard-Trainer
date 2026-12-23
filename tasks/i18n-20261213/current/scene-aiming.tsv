@@ -1,0 +1,36 @@
+key	zh-Hans	zh-Hant	en
+sceneQuizGeneration	出题未完成	未能出題	Can’t prepare a question
+sceneQuizAdjust	调整范围	調整範圍	Adjust range
+sceneQuizLimit	今日题量已用完	已用完今天的題數	You’ve reached today’s question limit.
+sceneQuizPrepare	暂时无法准备题目，请重试。	暫時無法出題，請再試一次。	Can’t prepare a question right now. Try again.
+sceneQuizCoverage	本轮母球：{cue}；距袋：{pocket}	本輪母球到目標球距離為{cue}，目標球到袋口距離為{pocket}	Cue to object ball · {cue} / Object ball to pocket · {pocket}
+sceneQuizResampled	已重新抽取合格球形	已重新抽取符合條件的球形	Matching layouts sampled again
+sceneQuizTarget	当前目标球	目前的目標球	Current object ball
+sceneQuizReference	参考球	參考球	Reference ball
+sceneQuizPalette	题目球库	本題球庫	Question ball tray
+sceneQuizStage	{title}球桌区域	{title}球檯區域	{title} table
+sceneQuizAid	辅助	輔助	Aid
+sceneQuizOn	已开启	已開啟	On
+sceneQuizOff	已关闭	已關閉	Off
+sceneQuizNext	下一题	下一題	Next
+sceneQuizSummary	总结	總結	Summary
+sceneQuizRate	正确率	答對率	Accuracy
+sceneQuizAnswer	作答	作答	Answer
+sceneQuizIndependent	独立	獨立	Unaided
+sceneQuizAssisted	辅助	輔助	Aided
+sceneQuizResult	作答 {answer}° · 答案 {actual}° · 误差 {error}°	作答 {answer}° · 答案 {actual}° · 誤差 {error}°	Answer {answer}° · Actual {actual}° · Error {error}°
+sceneQuizPocket	目标袋：{pocket}	目標袋為{pocket}	Aim for the {pocket}
+sceneQuizPocketInput	目标袋口：{pocket}	目標袋口為{pocket}	Target · {pocket}
+sceneQuizNumber	第 {count} 题	第 {count} 題	Question {count}
+sceneAimRepeat	复练	重練	Retry
+sceneAimGrade	评级	評等	Grade
+sceneAimRating	评级：{grade} · {deviation}	評等為{grade} · {deviation}	Grade · {grade} · {deviation}
+sceneAimHint	本题瞄准角：{value}°	本題瞄準角為 {value}°	Cut angle · {value}°
+sceneAimError	误差	誤差	Error
+sceneAimLeft	左	左	Left
+sceneAimRight	右	右	Right
+sceneAimThin	薄	薄	Thin
+sceneAimThick	厚	厚	Thick
+sceneAimBack	方向反了	方向相反	Reversed
+sceneAimWrongSide	瞄错侧	瞄錯邊	Wrong side
+sceneAimOff	未对准目标球	沒對準目標球	Off target

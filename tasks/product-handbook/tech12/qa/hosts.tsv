@@ -1,0 +1,14 @@
+view	anchor	current_scope	prior_evidence	gap
+RootView	MembershipPresentation	Consent completes then restores product selection	routecheck group 1 static	login return with selected product and no transaction; actual authentication
+ProfileView	SubscriptionStatusView	Existing subscriber route and membership presentation	routecheck group 1 static	phone dismiss and iPad fullscreen return
+SubscriptionView	showLogin	Login sheet and purchase detail panels	routecheck group 1 static	all three detail panel close and return
+SubscriptionStatusView	upgradeLifetime	Existing membership upgrade presentation	routecheck group 1 static	monthly return and lifetime absence; local StoreKit cannot establish release receipt
+StatisticsView	AngleHistorySection	Outer Pro gate and angle cohort section	W572 ZDIV and ZDIW passed in frozen snapshot	unauthorized gate, cancel, current source equivalence, candidate image completeness
+TrainingHelpView	TrainingRoute.planList	Help routes plan and data settings	routecheck group 3 static	five child destinations and guest owner continuity
+TrainingNotesView	selectedRecord	Selected day and record sheet, dismissal reevaluates day	routecheck group 4 static	search two records does not exercise deletion; last record removal
+TrainingDetailView	historyEditManual	Manual edit and note editor, ownership by selected record	routecheck group 4 static	edit and return same date; avoid reminder side effects
+GeometricAngleQuizView	geometric.reviewAiming	Review link conditional; practice link always available	routecheck group 5 static	both links via separate sizes, ordinary result practice only
+DrillRecordView	inTrainingSheet	Training tutorial and independent rest picker	routecheck group 6 static	training gallery route and large text rest selector
+DrillTutorialView	TutorialGallery	Viewer retains formation identifier	routecheck group 6 static	gallery image identity/index and return, not just library tutorial chapter
+PersonalInfoView	!editingBirthday && activeNotice	Notice hidden while birthday sheet shown	routecheck group 7 static	birthday notice recovery/clear and profile return
+TrainingHomeView	SourceTitle	Official/named title projection and fallback	W572 ZDIV frozen template test passed	legacy snapshot fallback and actual current source item identity

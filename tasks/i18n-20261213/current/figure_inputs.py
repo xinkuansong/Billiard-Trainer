@@ -17,6 +17,10 @@ def collect(identifier, publication):
     groups = tutorial_groups(identifier, json.loads(raw, object_pairs_hook=unique))
     queue = {}
     for token, group in groups:
+        # tutorial_groups rejects media or formations on a rules-only lesson.
+        # There is no shot recording to require for these text-only sections.
+        if token == "rules" and group.get("tutorialKind") == "ruleset":
+            continue
         board = check_board(identifier, token, group, RESOURCES / "DrillBoards")
         reference = ROOT / "content/position_play/sequences" / board["file"]
         if hashlib.sha256(reference.read_bytes()).hexdigest() != board["sha256"]:

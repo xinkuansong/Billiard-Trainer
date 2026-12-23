@@ -1,0 +1,16 @@
+key	zh-Hans	zh-Hant	en
+goalMonthlyRate	本月达成率	本月達成率	Monthly progress
+goalDaysPerWeek	每周训练天数	每週訓練天數	Practice days per week
+goalRemindersOn	已开启	已開啟	On
+goalRemindersOff	未开启	未開啟	Off
+goalReminderToggle	开启训练提醒	開啟訓練提醒	Enable reminders
+goalReminderTime	提醒时间	提醒時間	Time
+goalReminderDevice	仅在这台设备上提醒。按选定日期的当地时间提醒一次。	只在這台裝置上提醒。每個選定的日子會依當地時間提醒一次。	Get one reminder on each selected day, at the local time shown. Reminders apply only to this device.
+goalReminderRepeat	重复日期	重複日期	Repeat on
+goalReminderNext	下次提醒：{date}	下次提醒：{date}	Next reminder: {date}
+goalNotificationsDenied	系统通知权限未开启	尚未允許通知	Notifications are off
+goalNotificationsAllowed	系统通知权限已开启	已允許通知	Notifications are on
+goalNotificationsOpen	前往系统设置	前往系統設定	Open Settings
+goalNotificationsPrompt	保存并开启提醒时，将请求系统通知权限。	儲存並開啟提醒時，系統會詢問是否允許通知。	When you save with reminders on, you’ll be asked to allow notifications.
+goalReminderAlert	提醒设置	提醒設定	Reminder settings
+goalReminderAllow	请在系统设置中允许 {app} 发送通知，然后返回保存。	請在系統設定中允許 {app} 傳送通知，再回來儲存。	Allow notifications for {app} in Settings, then come back and save.

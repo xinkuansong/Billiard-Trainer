@@ -1,0 +1,112 @@
+key	zh-Hans	zh-Hant	en
+tableMiss	打空	沒碰到球	No contact
+tableCloseupMiss	瞄准特写，打空	瞄準特寫，沒碰到球	Aiming close-up, no contact
+tableCloseupLines	瞄准特写，白线为实际方向，橙线为目标方向，两线从母球中心出发	瞄準特寫。白線是實際方向，橘線是目標方向，兩條線都從母球中心出發。	Aiming close-up. The white line shows the actual direction and the orange line shows the target direction. Both start at the center of the cue ball.
+tableFineAim	瞄准微调	微調瞄準方向	Fine aim
+tableFineAimHint	上划向右微调，下划向左微调	往上滑向右微調，往下滑向左微調。	Swipe up to aim slightly right or down to aim slightly left.
+tableFineScale	精细刻度	精細刻度	Fine scale
+tableNormalScale	常规刻度	一般刻度	Standard scale
+tablePaletteHint	点击球库中的球，或将球拖到桌上。	點一下球庫裡的球，或把球拖到球檯上。	Tap a ball in the tray or drag it onto the table.
+tableCueBall	母球	母球	Cue ball
+tableNumberedBall	{number}号球	{number} 號球	{number} ball
+tableOn	在桌上	在球檯上	On the table
+tableOff	未在桌上	不在球檯上	Off the table
+tableDragToPick	拖动选点	拖曳選點	Drag to select
+tableOneRail	{count}库	{count} 庫	{count} rail
+tableManyRails	{count}库	{count} 庫	{count} rails
+tableOffState	关闭	關閉	Off
+tablePickFirstRail	请拖动假想球选择第一库吃库点	拖曳假想球，選擇第一庫的接觸點。	Drag the ghost ball to choose where the ball hits the first rail.
+tableMoveFirstRail	拖动第一库假想球调整参考线路	拖曳第一庫的假想球，調整參考路線。	Drag the ghost ball on the first rail to adjust the reference path.
+tableMoreActions	更多操作	更多操作	More actions
+tableTipPoint	打点	擊球點	Tip position
+tableTipPower	打点与{power}	擊球點與{power}	Tip position and {power}
+tableUnavailableView	当前没有可用的沿杆机位	目前無法沿球桿方向查看。	The view along the cue is unavailable.
+tableLimitReached	今日免费次数已用完	今天的免費次數已用完。	You’ve used today’s free attempts.
+tableFreeDaily	每日可免费练习 {count} 题，升级 Pro 后不限次数。	每天可免費練習 {count} 題。升級至 Pro 後不限次數。	Practice up to {count} questions free each day. Pro gives you unlimited practice.
+tableFreeDailyOne	每日可免费练习 {count} 题，升级 Pro 后不限次数。	每天可免費練習 {count} 題。升級至 Pro 後不限次數。	Practice {count} question free each day. Pro gives you unlimited practice.
+tablePlayFirst	打一	打第一顆	Play first ball
+tablePocketMode	进袋	進袋	Pocketing
+tableFreeMode	自由	自由瞄準	Free aim
+tableSwitchAim	瞄准模式：{mode}，点击切换	瞄準模式為{mode}。點一下切換。	Aiming mode, {mode}. Tap to switch.
+tableSolve	求解	求解	Solve
+tablePrinciple	原理说明	原理說明	How it works
+tableSolveRange	求解范围	求解範圍	Search range
+tableClear	清空桌面	清空球檯	Clear table
+tableRestore	恢复默认	還原預設值	Restore defaults
+tableDisplay	显示	顯示	Display
+tableViewAll	查看全桌	查看整張球檯	See whole table
+tableViewCue	查看母球	查看母球	View cue ball
+tableViewObject	查看目标球	查看目標球	View object ball
+tableViewPocket	查看目标袋	查看目標袋	View target pocket
+tableReturnAim	回到瞄准	回到瞄準位置	Back to aiming
+tableViewpoint	视角	視角	Viewpoint
+tableViewpointHint	只改变观察位置，不改变目标或瞄准方向	只改變觀看位置，目標和瞄準方向維持不變。	Only the viewpoint changes. Your target and aim stay the same.
+tableElevationValue	{angle}度	{angle} 度	{angle}°
+tableElevationHint	右划增大抬杆角度，左划减小抬杆角度	往右滑增加抬桿角度，往左滑減少角度。	Swipe right to raise the cue or left to lower it.
+tableElevation	抬杆 {angle}°	抬桿 {angle}°	Elevation {angle}°
+tableScoreAction	查看本杆评分明细	查看這一桿的評分明細	View score for this shot
+tableScoreTitle	评分详情	評分明細	Score details
+tableScore	得分	得分	Score
+tableBallCurrent	当前击打球	目前要打的球	Current ball
+tableBallNext	下一颗目标球	下一顆目標球	Next object ball
+tableDone	已完成	已完成	Completed
+tableBallLater	后续目标球	後續目標球	Later object ball
+tableWindow	扩大窗口后继续摆球	請放大視窗，再繼續擺球。	Enlarge the window to keep placing balls.
+tableRequirements	本题要求	本題要求	Shot requirements
+tableTrajectoryCount	轨迹库数	軌跡碰庫次數	Rails shown
+tableNoRails	无碰库，显示完整轨迹	沒有碰庫，顯示完整軌跡。	No rail contact. Full path shown.
+tableCollapseRails	收起库数菜单	收合碰庫次數選單	Close rail count menu
+tableCloseMenu	关闭菜单	關閉選單	Close menu
+tableGhost	假想球	假想球	Ghost ball
+tablePaths	轨迹显示	顯示軌跡	Shot paths
+tableBreakGame	开球玩法	開球玩法	Break format
+tableHideLines	关闭轨迹线	關閉軌跡線	Hide paths
+tableView	视图	檢視模式	View
+tableGridPrecision	网格精度	格線密度	Grid spacing
+tableGridSnap	网格吸附	吸附至格線	Snap to grid
+tableShowGrid	显示网格	顯示格線	Show grid
+tablePathMode	轨迹显示 · {mode}	顯示軌跡 · {mode}	Shot paths · {mode}
+tableOpacity	打点盘透明度	擊球點面板透明度	Tip control transparency
+tableResetBalls	恢复默认球形	還原預設球形	Restore default layout
+tableClearRole	清除此项	清除此項	Clear assignment
+tableLockedBall	题目指定，不可更改	這顆球由題目指定，無法更改。	This ball is fixed for the question.
+tablePutBack	点按撤回球库	點一下放回球庫。	Tap to return the ball to the tray.
+tableChooseRole	点按选择或切换角色，长按清除角色	點一下選擇或切換角色，按住可清除角色。	Tap to assign or change the ball’s role. Touch and hold to clear it.
+tableLocate	点按定位桌上球，拖回球库可移除	點一下找出球在檯面上的位置，拖回球庫可移除。	Tap to locate this ball. Drag it back to the tray to remove it.
+tablePlace	点按摆到桌面	點一下放到球檯上。	Tap to place it on the table.
+tablePathLabels	轨迹标注档位	軌跡標示詳細程度	Path label detail
+tableRailBlue	蓝	藍	Blue
+tableRailGold	金	金	Gold
+tableRailPurple	紫	紫	Purple
+tableRailCoral	珊瑚	珊瑚	Coral
+tableRailCyan	青	青	Cyan
+tableRailOrange	橙	橘	Orange
+tableRailNumber	第{index}库，{color}色	第 {index} 庫，{color}色	Rail {index}, {color}
+tableOptionalRail	第{index}库，{color}色，可选	第 {index} 庫，{color}色，可省略	Rail {index}, {color}, optional
+tableNoSolution	尚无解	還沒有解	No solution yet
+tableTryShot	试打	試打	Try shot
+tableClosePanel	关闭{heading}	關閉{heading}	Close {heading}
+tableCameraSelected	已选中	已選取	Selected
+tableCameraNotSelected	未选中	未選取	Not selected
+tableTipShort	击球点	擊球點	Tip
+tableDragShort	选点	選點	Drag
+tableTipPad	打点盘	擊球點調整盤	Tip position control
+tableTipReadOnly	只读打点	只能查看擊球點。	Tip position is read-only.
+tableTipHint	轻点选位，拖动时先移开手指再调整；灰色区域不可选	點一下選擇擊球點。拖曳時先移開手指，再調整位置。灰色區域無法選取。	Tap to set the tip position. To drag, first move your finger away, then adjust. Gray areas are unavailable.
+tableTipHigher	高杆增加 1%	擊球點上移 1%	Move tip up 1%
+tableTipLower	低杆增加 1%	擊球點下移 1%	Move tip down 1%
+tableTipLeft	左塞增加 1%	擊球點左移 1%	Move tip left 1%
+tableTipRight	右塞增加 1%	擊球點右移 1%	Move tip right 1%
+tableTipLimited	当前打点受限	此擊球點受限	Tip blocked
+tableTipCenter	回中	回中	Center
+tableTipClose	关闭打点	關閉擊球點調整盤	Close tip control
+tableGhostNone	无假想球	不顯示假想球	No ghost ball
+tableGhostRing	2D 虚线圈	2D 虛線圈	2D dashed ring
+tableGhostSphere	3D 半透明球	3D 半透明球	3D translucent ball
+tableGhostOff	无	無	None
+tableObjectBall	目标球	目標球	Object ball
+tableNextShort	下一解	下一解	Next
+tableCueSpeedShort	杆速	桿速	Speed
+tableShotActiveShort	击球中	擊球中	Busy
+tableRetryShort	重打	重打	Retry
+tablePreviousShort	上一杆	上一桿	Prev

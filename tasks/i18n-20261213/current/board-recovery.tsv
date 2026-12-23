@@ -1,0 +1,7 @@
+key	zh-Hans	zh-Hant	en
+boardReadFailed	未能恢复上次球形，请重试或恢复默认球形。	無法載入上次的球形，請重試或還原預設球形。	Can’t load your last layout. Try again or restore the default layout.
+boardSaveFailed	当前球形未能保存，请重试。	無法儲存目前的球形，請再試一次。	Can’t save this layout. Try again.
+boardBackupFailed	未能保留原球形，尚未恢复默认，请重试。	無法保留原球形，尚未還原預設球形，請再試一次。	Can’t back up the original layout. Nothing was reset. Try again.
+boardResetPrompt	恢复默认球形？	還原預設球形？	Restore the default layout?
+boardBackupAndReset	保留原记录并恢复默认	保留原紀錄並還原預設球形	Keep a copy and restore
+boardExitPrompt	当前球形尚未保存，仍要返回？	目前的球形尚未儲存，仍要返回嗎？	This layout hasn’t been saved. Go back anyway?

@@ -1,0 +1,150 @@
+key	zh-Hans	zh-Hant	en
+dailyRuleSolid	全色	全色球	Solids
+dailyRuleStripe	花色	花色球	Stripes
+dailyRuleEight	8 号	8 號球	8 ball
+dailyRuleOpen	开放局	尚未定組	Open table
+dailyRuleOpenHint	开放局，进球后定组	尚未定組，進球後定組	Open table · Pocket a ball to establish groups
+dailyRuleSolidsEight	全色 · 黑八	全色球 · 打 8 號球	Solids · Play the 8 ball
+dailyRuleStripesEight	花色 · 黑八	花色球 · 打 8 號球	Stripes · Play the 8 ball
+dailyRuleVisit	第{count}次上手	第 {count} 次上手	Visit {count}
+dailyRuleVisitFirst	第{count}次上手 · 先碰{ball}号	第 {count} 次上手 · 先碰 {ball} 號球	Visit {count} · Hit the {ball} ball first
+dailyRuleLegacy	旧规则 · {turn}	舊規則 · {turn}	Legacy rules · {turn}
+dailyRuleWithHand	{turn} · 自由球	{turn} · 自由球	{turn} · Ball in hand
+dailyRuleWithHead	{turn} · 线后自由球	{turn} · 發球線後自由球	{turn} · Ball in hand behind the head string
+dailyRuleHand	自由球	自由球	Ball in hand
+dailyRuleHeadHand	线后自由球	發球線後自由球	Ball in hand behind the head string
+dailyRuleTakeHand	接受球形，全台自由球	接受球形，母球可擺全檯	Keep the layout, ball in hand anywhere
+dailyRuleTakeHere	接受球形，原位击球	接受球形，從原位出桿	Play from the current position
+dailyRuleTakeHead	接受球形，线后自由球	接受球形，母球擺在發球線後	Keep the layout, ball in hand behind the head string
+dailyRuleEightOut	中八清台	中式八號球清檯	Chinese 8-ball runout
+dailyRuleRun	开球清台	開球後一次上手清檯	Break and run
+dailyRuleAutoRun	一次上手清台（系统开球）	系統開球後一次上手清檯	Runout on the first visit after the automatic break
+dailyRuleLater	接续清台	再次上手後清檯	Runout on a later visit
+dailyRuleCombo	组合进9完成	組合球打進 9 號球	9 ball pocketed on a combination
+dailyRuleNineBreak	开球进9完成	開球打進 9 號球	9 ball pocketed on the break
+dailyRuleAutoNine	系统开球进9	系統開球打進 9 號球	9 ball pocketed on the automatic break
+dailyRuleCompleted	本局已完成	這一局已完成	Rack complete
+dailyRuleEnded	本局已结束	這一局已結束	Rack over
+dailyRuleDecideBreak	请先选择开球犯规的处理方式	請先選擇如何處理開球犯規	Choose how to proceed after the break foul
+dailyRuleCrossFailed	线后自由球未合法越线	發球線後自由球未依規定越線	The cue ball didn’t cross the head string as required
+dailyRuleCrossFirst	线后自由球须先越过开球线再碰目标球	從發球線後打自由球，母球要先越過發球線再碰目標球	With ball in hand behind the head string, cross the line before hitting an object ball
+dailyRuleEightLegal	8 号合法落袋，完成今日清台	合法打進 8 號球，完成今天的清檯	Legal 8 ball · Today’s runout complete
+dailyRuleOpenEight	开放局进 8 号	尚未定組就打進 8 號球	8 ball pocketed on an open table
+dailyRuleGroupLeft	本组球未清空	這組球還沒打完	Balls remain in the group
+dailyRuleEarlyEightEnd	8 号提前落袋（{reason}），本局结束	8 號球提早入袋（{reason}），本局結束	8 ball pocketed too soon ({reason}). Rack over.
+dailyRuleContinueHand	犯规：{reason}，自由球继续	犯規（{reason}），以自由球繼續	Foul ({reason}). Continue with ball in hand.
+dailyRuleAssign	已定组：{group}	已定組（{group}）	Group assigned · {group}
+dailyRuleContinue	继续击球	繼續擊球	Keep shooting
+dailyRuleFoulNine	犯规进 9 号（{reason}），本局结束	打進 9 號球時犯規（{reason}），本局結束	9 ball pocketed on a foul ({reason}). Rack over.
+dailyRuleNineLegal	9 号合法落袋，完成今日清台	合法打進 9 號球，完成今天的清檯	Legal 9 ball · Today’s runout complete
+dailyRuleNoBall	空杆：未触任何球	母球沒碰到任何球	No object ball hit
+dailyRuleIllegalFirst	首触球不合法	母球先碰到不合法的球	Wrong ball hit first
+dailyRuleNoRail	触球后无球碰库	碰球後沒有球碰庫	No ball reached a rail after contact
+dailyRuleCueOff	白球离台	母球飛出檯面	The cue ball left the table
+dailyRuleTargetOff	目标球离台	目標球飛出檯面	An object ball left the table
+dailyRuleIllegalEight	尚未允许先碰黑八	還不能先碰 8 號球	The 8 ball can’t be hit first yet
+dailyRuleFirstSolid	先碰到全色球	先碰到全色球	A solid was hit first
+dailyRuleFirstStripe	先碰到花色球	先碰到花色球	A stripe was hit first
+dailyRuleFirstInvalid	先碰到非法目标球	先碰到不合法的目標球	An ineligible object ball was hit first
+dailyRuleShouldHit	应先碰{ball}号球	應先碰 {ball} 號球	The {ball} ball had to be hit first
+dailyRuleTurnSolid	轮到全色	輪到全色球	Solids to play
+dailyRuleTurnStripe	轮到花色	輪到花色球	Stripes to play
+dailyRuleTurnOpen	换手，球局仍开放	換人，尚未定組	Turn passes · Table still open
+dailyRuleVisitOver	本次上手结束	這次上手結束	Visit over
+dailyRuleFoul	犯规：{reason}。{turn}，{placement}	犯規（{reason}）。{turn}，{placement}	Foul ({reason}). {turn} · {placement}
+dailyRuleFoulRespot	犯规：{reason}，{balls}号已重置。{turn}，{placement}	犯規（{reason}），已重擺 {balls} 號球。{turn}，{placement}	Foul ({reason}). Respotted {balls}. {turn} · {placement}
+dailyRuleClearSolid	全色完成清台	全色球方完成清檯	Solids ran out
+dailyRuleClearStripe	花色完成清台	花色球方完成清檯	Stripes ran out
+dailyRuleClearOwn	本方完成清台	我方完成清檯	Your side ran out
+dailyRuleEightOff	黑八离台	8 號球飛出檯面	The 8 ball left the table
+dailyRuleEightOffEnd	黑八离台，本局结束	8 號球飛出檯面，本局結束	The 8 ball left the table. Rack over.
+dailyRuleEightEarlyEnd	黑八提前落袋，本局结束	8 號球提早入袋，本局結束	The 8 ball dropped too soon. Rack over.
+dailyRuleEightFoulEnd	黑八落袋同时犯规：{reason}，本局结束	8 號球入袋時犯規（{reason}），本局結束	8 ball pocketed on a foul ({reason}). Rack over.
+dailyRuleGroupContinue	已定组：{group}，继续击球	已定組（{group}），繼續擊球	{group} assigned. Keep shooting.
+dailyRuleMissOpen	未进球，换手；球局仍开放	沒進球，換人，尚未定組	No ball pocketed. Turn passes with the table still open.
+dailyRuleCrossGroup	跨组传进，尚未定组，换手	以跨組的組合球進袋，尚未定組，換人	Combination across groups. Table still open. Turn passes.
+dailyRuleGroupEmpty	{group}已清空，下一杆击打黑八	{group}已打完，下一桿打 8 號球	{group} cleared. Play the 8 ball next.
+dailyRuleMissTurn	未进球，{turn}	沒進球，{turn}	No ball pocketed. {turn}
+dailyRuleMissOwn	未进本组球，{turn}	沒打進自己這組的球，{turn}	No ball from your group pocketed. {turn}
+dailyRuleBreakRepeat	再次未满足开球碰库要求	開球再次未達碰庫要求	Break rail requirement missed again
+dailyRuleBreakRepeatEnd	再次未满足开球碰库要求，本局结束	開球再次未達碰庫要求，本局結束	Break rail requirement missed again. Rack over.
+dailyRuleBreakRail	开球未满足碰库要求	開球未達碰庫要求	Break rail requirement not met
+dailyRuleBreakChoice	开球未满足碰库要求，请选择处理方式	開球未達碰庫要求，請選擇處理方式	Break rail requirement not met. Choose how to proceed.
+dailyRuleBallOff	球离台	有球飛出檯面	A ball left the table
+dailyRuleBreakStart	母球未在线后开球	母球開球時未擺在發球線後	The cue ball didn’t start behind the head string
+dailyRuleBreakFoulChoice	开球犯规：{reason}，黑八已重置，请选择继续方式	開球犯規（{reason}），已重擺 8 號球，請選擇如何繼續	Break foul ({reason}). The 8 ball was respotted. Choose how to continue.
+dailyRuleBreakDry	开球未进球，换手；球局仍开放	開球沒進球，換人，尚未定組	Dry break. Turn passes with the table still open.
+dailyRuleRespotContinue	黑八已重置，继续击球；球局仍开放	已重擺 8 號球，繼續擊球，尚未定組	8 ball respotted. Keep shooting with the table still open.
+dailyRuleOpenContinue	继续击球；球局仍开放	繼續擊球，尚未定組	Keep shooting with the table still open
+dailyRuleMissVisit	未进球，本次上手结束；开始第{count}次上手	沒進球，這次上手結束。開始第 {count} 次上手	No ball pocketed. Visit over. Visit {count} begins.
+dailyRuleDryVisit	开球未进球，开始第{count}次上手	開球沒進球，開始第 {count} 次上手	Dry break. Visit {count} begins.
+dailyRuleAutoContinue	系统开球完成，继续击球	系統已開球，繼續擊球	Automatic break complete. Keep shooting.
+dailyRuleBreakContinue	开球完成，继续击球	開球完成，繼續擊球	Break complete. Keep shooting.
+dailyRuleAlreadyIn	这颗球已进袋	這顆球已進袋	This ball is already pocketed
+dailyRulePlayEight	本组已清空，请击打黑八	這組球已打完，請打 8 號球	Your group is clear. Play the 8 ball.
+dailyRuleFinishGroup	先打完{group}球，再打黑八	先打完{group}，再打 8 號球	Clear your group first ({group}), then play the 8 ball
+dailyRuleChooseGroup	请先击打{group}球	請先打{group}	Play your group first ({group})
+dailyRuleChooseOpen	尚未定组，请选全色或花色球	尚未定組，請選全色球或花色球	Open table. Choose a solid or a stripe.
+dailyRuleNoTarget	当前没有可选目标球	目前沒有可選的目標球	No object ball is available
+dailyRuleFirstCombo	先碰{ball}号球，可组合进9	先碰 {ball} 號球，可用組合球打進 9 號球	Hit the {ball} ball first. You can pocket the 9 ball on a combination.
+dailyRuleChooseFirst	请先碰{ball}号球	請先碰 {ball} 號球	Hit the {ball} ball first
+dailyRulePlayerA	玩家 A	玩家 A	Player A
+dailyRulePlayerB	玩家 B	玩家 B	Player B
+dailyRulePlayerGroup	{player}·{group}	{player} · {group}	{player} · {group}
+dailyRuleVs	{first} vs {second}	{first} 對 {second}	{first} vs {second}
+dailyRuleWinner	{player} 胜	{player} 獲勝	{player} wins
+dailyRuleOpenFirst	开放局首触 8 号	尚未定組就先碰 8 號球	The 8 ball was hit first on an open table
+dailyRuleOwnCleared	本方球已清空，须首触 8 号	這組球已打完，必須先碰 8 號球	Group cleared. The 8 ball had to be hit first
+dailyRuleWrongGroup	首触非本方球（{group}）	先碰到其他組的球（{group}）	Wrong ball hit first ({group})
+dailyRuleOwnLeft	本方球未清空	自己這組的球還沒打完	Balls remain in the player’s group
+dailyRuleBareFoul	犯规	犯規	Foul
+dailyRuleEightWinner	8 号落袋（{reason}）：{player} 胜	8 號球入袋（{reason}），{player} 獲勝	8 ball pocketed ({reason}). {player} wins.
+dailyRuleRunWinner	清台成功：{player} 胜	清檯成功，{player} 獲勝	Table cleared. {player} wins.
+dailyRulePlayerHand	犯规（{reason}）：{player} 自由球	犯規（{reason}），{player} 獲得自由球	Foul ({reason}). {player} has ball in hand.
+dailyRulePlayerHandMove	犯规（{reason}）：{player} 自由球；自由球：可任意拖放母球	犯規（{reason}），{player} 可將母球拖到檯上任一位置	Foul ({reason}). {player} has ball in hand. Drag the cue ball anywhere on the table.
+dailyRulePlayerContinue	{player} 进球，继续击球	{player} 進球，繼續擊球	{player} pocketed a ball and continues
+dailyRulePlayerNext	未进球，轮到 {player}	沒進球，輪到 {player}	No ball pocketed. {player} to play.
+dailyRulePointLabel	{player} {points} 分	{player} {points} 分	{player} · Score {points}
+dailyRulePointsWin	{player} 胜（{a}:{b}）	{player} 獲勝（{a}:{b}）	{player} wins ({a}:{b})
+dailyRulePointsDraw	和局（{a}:{b}）	平手（{a}:{b}）	Draw ({a}:{b})
+dailyRulePointsBoard	追分 {a}:{b}	追分 {a}:{b}	Zhuifen {a}:{b}
+dailyRuleLowest	首触非最小号（应打 {ball} 号）	沒有先碰最小號球（應先碰 {ball} 號球）	Lowest ball not hit first (required ball {ball})
+dailyRulePointsAdded	{player}，+{points} 分，继续击球	{player}，加 {points} 分，繼續擊球	{player} (+{points}) · Keeps shooting
+dailyRulePrepare	准备每日清台	準備每日清檯	Preparing Daily Runout
+dailyRuleRespot	线后目标球已重置：{ball}号	發球線後的 {ball} 號球已重擺	The {ball} ball behind the head string was spotted
+dailyRuleWithRespot	{result}；{respot}	{result}。{respot}	{result} · {respot}
+dailyRuleHandleBreak	请先处理开球犯规	請先處理開球犯規	Resolve the break foul first
+dailyRuleVisitOne	{count}杆	{count} 次上手	{count} visit
+dailyRuleVisitMany	{count}杆	{count} 次上手	{count} visits
+dailyRuleShotOne	击球{count}次	出桿 {count} 次	{count} shot
+dailyRuleShotMany	击球{count}次	出桿 {count} 次	{count} shots
+dailyRuleDoneToday	今日已清台	今天已清檯	Today’s runout complete
+dailyRuleBreakFoul	开球犯规	開球犯規	Break foul
+dailyRuleBreakMoving	开球未完全停稳，请重新开球	開球後球尚未完全停穩，請重新開球	The balls didn’t settle. Break again.
+dailyRuleBreakIncomplete	开球事实不完整，请重新开球	開球資料不完整，請重新開球	Incomplete break data. Break again.
+dailyRuleBreakTerminal	终局球开球落袋，请手动重新开球	開球時決勝球入袋，請手動重新開球	The game ball dropped on the break. Break again manually.
+dailyRuleBreakCue	母球已补回开球区，开始清台	母球已放回開球區，開始清檯	Cue ball returned to the break area. Start your runout.
+dailyRuleBreakReady	开球完成，开始清台	開球完成，開始清檯	Break complete. Start your runout.
+dailyRuleRacked	已重新摆架，请调整后开球	已重新排球，請調整後開球	Balls reracked. Adjust your shot, then break.
+dailyRuleNoScore	本局无可评分杆	這一局沒有可評分的擊球	No shots to score this rack
+dailyRuleMeanOne	平均走位 {score} 分 · 计分 {count} 杆	平均走位 {score} 分 · 計分 {count} 桿	Average position score {score} · {count} shot scored
+dailyRuleMeanMany	平均走位 {score} 分 · 计分 {count} 杆	平均走位 {score} 分 · 計分 {count} 桿	Average position score {score} · {count} shots scored
+dailyRuleNoRest	本杆未评分 · 缺少停稳球位	這一桿未評分 · 缺少停穩後的球位	No score · Final ball positions unavailable
+dailyRuleNoPocket	本杆未评分 · 缺少落袋记录	這一桿未評分 · 缺少入袋紀錄	No score · Pocket record unavailable
+dailyRuleFirstMissed	第一球未进	第一顆球沒進袋	The first ball didn’t drop
+dailyRuleTurnChanged	本杆换手	這一桿換人	Turn passed after this shot
+dailyRulePositionReason	本杆走位 {score} 分 · {reason}	這一桿的走位 {score} 分 · {reason}	Position score {score} · {reason}
+dailyRuleBreakAim	拖屏调方向 · 拖母球定开球点 · 点「开球」散局	拖曳畫面調整方向，拖曳母球選擇開球點，再點「開球」	Drag to aim, drag the cue ball into position, then tap Break.
+dailyRuleBreakAim2D	瞄准轮调方向 · 2D摆开球点 · 点「开球」散局	用瞄準輪調整方向，在 2D 畫面擺好母球，再點「開球」	Aim with the wheel, place the cue ball in 2D, then tap Break.
+dailyRuleBreakPaused	开球已暂停 · 保留原球形与参数	開球已暫停 · 保留原本的球形和參數	Break paused · Layout and settings preserved
+dailyRuleBreakCalculating	开球计算中…	正在計算開球…	Calculating break…
+dailyRuleBreakFailed	本次开球模拟未完成，请调整击球参数后重试	這次開球模擬未完成，請調整參數後再試。	Break simulation incomplete. Adjust the shot and try again.
+dailyRuleStroking	运杆…	運桿中…	Warming up the stroke…
+dailyRuleBreaking	开球中…	開球中…	Breaking…
+dailyRuleSettled	已停稳	球已停穩	Balls at rest
+dailyRuleVoid	8 号开球落袋（按规则废局）· 可换一局重开	開球打進 8 號球，這一局依規定作廢，可重新排球	8 ball pocketed on the break. This rack is void. You can rerack.
+dailyRuleBreakScratch	母球进袋（刮杆）· 已补回开球区	母球入袋 · 已放回開球區	Scratch · Cue ball returned to the break area
+dailyRuleAfterBreak	{settled} · 点「完成」进入击打，或「重开」换局	{settled} · 點「完成」繼續，或點「重開」換一局	{settled} · Tap Done to play or Rerack for a new rack.
+dailyRuleBreakHelp	摆架后可在开球区拖动母球，点「开球」真实物理散局。	排球後可在開球區拖曳母球，點「開球」模擬開球。	After racking, drag the cue ball within the break area and tap Break to simulate the shot.
+dailyRulePalette	球库区域	球列區域	Ball tray
+dailyRulePlayerAStarts	对局开始：玩家 A 先击球	對局開始：玩家 A 先擊球	Game started. Player A shoots first.

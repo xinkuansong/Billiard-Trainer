@@ -1,0 +1,70 @@
+key	zh-Hans	zh-Hant	en
+spatialRoute	上一杆路线	上一桿路線	Previous shot path
+spatialDetails	上一杆详情	上一桿詳情	Previous shot details
+spatialNormal	正常速度	正常速度	Normal speed
+spatialSlow	1/4 慢放	1/4 倍速慢播	Quarter speed
+spatialNoShot	暂无上一杆	還沒有上一桿	No previous shot
+spatialHeight	最高离台　{value} cm	母球離檯最高點　{value} cm	Peak height　{value} cm
+spatialBlocked	球杆受阻，请调整打点、方向或抬杆角度	球桿受阻，請調整擊球點、瞄準方向或抬桿角度	The cue is blocked. Adjust the tip position, aim or elevation.
+spatialLandingNone	首次落台　未发生	母球首次落檯　未發生	First landing　None
+spatialLandingMarked	首次落台　已标记在台面	母球首次落檯　已在檯面標示	First landing　Marked on table
+spatialPotted	进袋球　{balls}	入袋球　{balls}	Pocketed　{balls}
+spatialOutside	飞出台面　{balls}	飛出檯面的球　{balls}	Off the table　{balls}
+spatialEmptyList	无	無	None
+spatialBall	{number}号	{number} 號球	{number} ball
+spatialReturnCue	点“放回母球”后继续练习	點「放回母球」即可繼續練習	Tap “Return cue ball” to continue.
+spatialRackShort	重开	重開	Rerack
+spatialClearPrompt	清空桌面？	清空檯面？	Clear the table?
+spatialResetPrompt	恢复本页默认输入与显示？	要將這一頁的輸入和顯示恢復為預設值嗎？	Restore the default inputs and display for this page?
+spatialReadPath	上一杆轨迹无法读取，已保留原记录；当前球形仍可练习	無法讀取上一桿的軌跡。已保留原始紀錄，仍可練習目前的球形。	Couldn’t load the previous shot path. The original record is intact. You can still practice this layout.
+spatialReadPractice	练习记录无法读取，已保留备份并载入示例	無法讀取練習紀錄。已保留備份並載入範例。	Couldn’t load the practice record. A backup was kept and a sample layout loaded.
+spatialReadLegacy	旧练习记录无法读取，已保留备份并载入示例	無法讀取舊版練習紀錄。已保留備份並載入範例。	Couldn’t load the older practice record. A backup was kept and a sample layout loaded.
+spatialInvalidLayout	球形记忆保存失败，请检查输入后重试	無法儲存球形，請檢查輸入後再試。	Couldn’t save the layout. Check your inputs and try again.
+spatialSaveLayout	球形记忆保存失败，将在下次操作时重试	無法儲存球形，下次操作時會再試一次。	Couldn’t save the layout. The app will try again on your next action.
+spatialSaveShot	上一杆保存失败，将在下次操作时重试	無法儲存上一桿，下次操作時會再試一次。	Couldn’t save the previous shot. The app will try again on your next action.
+spatialIncomplete	本杆接触计算未完成，请调整参数后重试	這一桿的碰撞計算未完成，請調整參數後再試。	Couldn’t finish calculating contacts for this shot. Adjust the shot and try again.
+spatialPlaybackFailed	无法播放本杆，请重试	無法播放這一桿，請再試一次。	Couldn’t play this shot. Try again.
+spatialNoRoom	没有可用的母球位置，请调整球形后放回母球	沒有空間放回母球。請調整球形再放回母球。	There’s no room for the cue ball. Adjust the layout, then put the cue ball back.
+spatialAngleLimit	本页抬杆上限为75°，重打已调整角度	這一頁最多可抬桿 75°，重打時已調整抬桿角度。	Cue elevation is limited to 75° here. The angle was adjusted for the retry.
+spatialRecommendationFailed	本次未能推荐目标球，可点选桌上的球继续	這次無法推薦目標球，請點選檯上的球繼續。	Couldn’t suggest an object ball. Tap a ball on the table to continue.
+spatialMasseGuide	调整方向、打点、杆速和抬杆角度，让母球沿弧线绕过黑八，先碰到目标球。目标球进入任意袋，或碰球后母球、目标球任一吃库即可成功。母球先吃库或先碰黑八都算失败。先碰目标球后再碰黑八不算犯规，但母球或黑八落袋、任意球飞出台面都算失败。每题只统计首答，重打不改成绩。成功或完成三次击打后可查看示范。	調整瞄準方向、擊球點、桿速和抬桿角度，讓母球走弧線繞過 8 號球，先碰目標球。接著讓目標球進任一袋，或讓母球或目標球碰庫。母球先碰庫或先碰 8 號球都算失敗，碰到目標球後才碰 8 號球則可以。母球或 8 號球入袋，或任何球飛出檯面，都算失敗。每題只計第一次的成績，重打不影響分數。成功或打完三桿就能看示範。	Adjust your aim, tip position, cue speed and elevation to curve the cue ball around the 8 ball. Hit the object ball first, then pocket it in any pocket or send it or the cue ball to a rail. Hitting a rail or the 8 ball first fails the shot. You may hit the 8 ball after the object ball. A scratch, pocketing the 8 ball or driving any ball off the table also fails the shot. Only the first attempt counts. Retries don’t change your score. The demo unlocks after a success or three attempts.
+spatialJumpGuide	调整方向、打点、杆速和抬杆角度，让母球跳起越过黑八，先碰到目标球。目标球进入任意袋，或碰球后母球、目标球任一吃库即可成功。母球先吃库或先碰黑八都算失败。先碰目标球后再碰黑八不算犯规，但母球或黑八落袋、任意球飞出台面都算失败。每题只统计首答，重打不改成绩。成功或完成三次击打后可查看示范。	調整瞄準方向、擊球點、桿速和抬桿角度，讓母球跳過 8 號球，先碰目標球。接著讓目標球進任一袋，或讓母球或目標球碰庫。母球先碰庫或先碰 8 號球都算失敗，碰到目標球後才碰 8 號球則可以。母球或 8 號球入袋，或任何球飛出檯面，都算失敗。每題只計第一次的成績，重打不影響分數。成功或打完三桿就能看示範。	Adjust your aim, tip position, cue speed and elevation to jump the cue ball over the 8 ball. Hit the object ball first, then pocket it in any pocket or send it or the cue ball to a rail. Hitting a rail or the 8 ball first fails the shot. You may hit the 8 ball after the object ball. A scratch, pocketing the 8 ball or driving any ball off the table also fails the shot. Only the first attempt counts. Retries don’t change your score. The demo unlocks after a success or three attempts.
+spatialDistance	母球与目标球距离	母球與目標球的距離	Distance from cue ball to object ball
+spatialMeters	{low}–{high} 米	{low}–{high} 公尺	{low}–{high} m
+spatialPosition	障碍位置	8 號球的位置	8 ball position
+spatialPositionValue	距母球约 {value}%	從母球算起約 {value}%	About {value}% of the way from the cue ball
+spatialPositionHint	按母球至目标球线路的长度确定黑八位置。	以母球到目標球的直線距離為基準，從母球算起，決定 8 號球在這條線上的相對位置。	The percentage locates the 8 ball along the line from the cue ball to the object ball.
+spatialBlockage	遮挡档位	遮擋程度	Obstruction level
+spatialBlockageValue	遮挡档位 {value}	遮擋程度 {value}	Obstruction level {value}
+spatialBlockageHint	数值越大，黑八越靠近直击线路；不是目标球可见面积的百分比。	數值越大，8 號球越靠近直擊路線。這個數值不代表目標球露出的面積百分比。	Higher values place the 8 ball closer to the direct shot line. This value doesn’t measure the percentage of the object ball you can see.
+spatialPlayerReplay	回放我的击球	重播我的擊球	Replay my shot
+spatialSpeed	杆速　{value} m/s	桿速　{value} m/s	Cue speed　{value} m/s
+spatialElevation	抬杆　{value}°	抬桿角度　{value}°	Cue elevation　{value}°
+spatialTipX	打点 · 横向　{x}	擊球點 · 水平　{x}	Tip position · X　{x}
+spatialTipY	打点 · 纵向　{y}	擊球點 · 垂直　{y}	Tip position · Y　{y}
+spatialObstacle	黑八障碍球	障礙球，8 號球	8 ball, obstacle
+spatialCueOff	母球飞台	母球飛出檯面	The cue ball left the table
+spatialObjectOff	目标球飞台	目標球飛出檯面	The object ball left the table
+spatialEightPotted	黑八进袋	8 號球入袋	The 8 ball was pocketed
+spatialEightOff	黑八飞台	8 號球飛出檯面	The 8 ball left the table
+spatialEightFirst	先碰到黑八	首次碰撞涉及 8 號球	The first contact involved the 8 ball
+spatialEightTouched	碰到黑八	碰到 8 號球	The 8 ball was hit
+spatialMiss	未碰到目标球	母球沒碰到目標球	The cue ball missed the object ball
+spatialRailFirst	碰目标球前先吃库	母球先碰庫才碰到目標球	The cue ball hit a rail before the object ball
+spatialJumpFailed	未跳过障碍球	母球沒跳過 8 號球	The cue ball didn’t jump over the 8 ball
+spatialMasseFailed	未形成扎杆弧线	母球沒打出扎桿弧線	The cue ball didn’t follow a massé curve
+spatialNoCompletion	碰球后未进袋或吃库	碰球後，目標球沒入袋，母球和目標球也都沒碰庫	After contact, the object ball stayed out and neither ball reached a rail
+spatialUnconfirmed	本次未能完成计算，请重试	這次未能完成計算，請再試一次。	Couldn’t finish the calculation. Try again.
+spatialStartFailed	暂时无法开始练习，请重试。	暫時無法開始練習，請再試一次。	Can’t start practice right now. Try again.
+spatialDraftFailed	调整未能保存，请重试。	無法儲存這次調整，請再試一次。	Couldn’t save your adjustments. Try again.
+spatialDataFailed	本次击球数据未能确认，请重试计算	無法確認這一桿的資料，請重新計算。	Couldn’t verify the shot data. Retry the calculation.
+spatialCalculationFailed	本次击球未能完成计算，请重试计算。	這一桿未能完成計算，請重新計算。	Couldn’t finish calculating this shot. Retry the calculation.
+spatialResultFailed	本次成绩未能保存，请重试。	無法儲存這次成績，請再試一次。	Couldn’t save this result. Try again.
+spatialResave	本次成绩未能保存，请重试保存。	無法儲存這次成績，請再儲存一次。	Couldn’t save this result. Try saving again.
+spatialStrokeFailed	本次击球未能保存，请重试。	無法儲存這一桿，請再試一次。	Couldn’t save this shot. Try again.
+spatialRetryFailed	暂时无法重打，请重试。	暫時無法重打，請再試一次。	Can’t retry this shot right now. Try again.
+spatialFinishFailed	练习未能保存，请重试结束。	無法儲存練習，請再試一次結束練習。	Couldn’t save your practice. Try ending it again.
+spatialDemoFailed	示范暂时无法完成，请重试	暫時無法完成示範，請再試一次。	Can’t complete the demo right now. Try again.
+spatialDemoCameraFailed	示范视角暂时无法准备，请重试	暫時無法設定示範視角，請再試一次。	Can’t set up the demo view right now. Try again.
+spatialProgressFailed	练习进度未能保存，请重试。	無法儲存練習進度，請再試一次。	Couldn’t save your progress. Try again.
+spatialReviewFailed	暂时无法返回最后一题，请重试。	暫時無法回到最後一題，請再試一次。	Can’t return to the last question right now. Try again.

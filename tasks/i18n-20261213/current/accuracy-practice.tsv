@@ -1,0 +1,43 @@
+key	zh-Hans	zh-Hant	en
+practicePrompt	第{count}题 · {action} · {pocket}	第 {count} 題 · {action} · {pocket}	Question {count} · {action} · {pocket}
+practiceFinishUnsaved	练习未能保存，请重试结束。	練習未能儲存，請再試一次「結束練習」。	Couldn’t save this session. Try ending practice again.
+accuracyRateShort	进球率	進球率	Pot rate
+accuracyTipFree	打点可调	可調整擊球點	Adjust the tip position
+accuracyTipHeight	高低杆可调 · {fixed}	可調整擊球點高度 · {fixed}	Adjust tip height · {fixed}
+accuracyTipSide	左右塞可调 · {fixed}	可調整左右塞 · {fixed}	Adjust sidespin · {fixed}
+accuracyNoSide	无侧塞	不加左右塞	No sidespin
+accuracyFixed	{tip}固定	固定{tip}	Fixed at {tip}
+accuracyAssigned	指定{tip}	指定{tip}	Required tip position · {tip}
+accuracyClearance	指定{tip}（避让）	指定{tip}（已調高擊球點以避開障礙）	Required tip position · {tip} (raised for clearance)
+accuracySuccess	完成：{angle}度	完成 · {angle}°	Made · {angle}°
+accuracyWrongPocket	进错袋口	進錯袋口	Wrong pocket
+accuracyDirect	本题需要直接进袋	這一題必須直接進袋	Pocket the ball directly on this shot.
+accuracyNoResult	本杆计算未完成，未计入成绩	這一桿未能完成計算，未列入成績。	Calculation incomplete. This shot didn’t count.
+accuracyLimit	今日题量已用完，可查看已完成的练习。	今日題數已用完，可以查看已完成的練習。	You’ve reached today’s limit. You can review completed sessions.
+accuracyLimitSummary	今日题量已用完，请查看本轮总结。	今日題數已用完，請查看這一輪的總結。	You’ve reached today’s limit. Review this session’s summary.
+accuracyAimBlocked	当前方向受库边或球遮挡，请调整瞄准方向。	庫邊或球擋住了球桿，請調整瞄準方向。	A rail or ball blocks the cue. Adjust your aim.
+accuracyShotUnsaved	本次击球未能保存，请重试。	這一桿未能儲存，請再試一次。	Couldn’t save the shot. Try again.
+accuracyIncomplete	本杆计算未完成，可重试同一杆。	這一桿未能完成計算，可以重打同一桿。	Calculation incomplete. Try the same shot again.
+accuracyReadFailed	练习暂时无法读取，请重试。	暫時無法讀取練習，請再試一次。	Can’t load this session. Try again.
+separationAdjust	调整打点和力度	調整擊球點和力道	Adjust tip position and speed
+separationReferenceFailed	参考轨迹暂时无法生成，请重试。	暫時無法產生參考路線，請再試一次。	Can’t generate the reference path. Try again.
+separationDemoFailed	示范暂时无法完成，请重试。	暫時無法完成示範，請再試一次。	Can’t finish the demo. Try again.
+separationNoContact	未碰到目标球 · 无法评分	未碰到目標球，無法評分。	No contact with the object ball. No score.
+separationScoreLine	{shot}得分 {score}分	{shot}得分 {score} 分	{shot} · Score {score}
+tolerancePocket	目标袋	目標袋口	Pocket
+toleranceMargin	容错角	容許角度	Margin
+toleranceBall	{number}号	{number} 號	{number} ball
+toleranceChoose	点击袋口选择目标	點選目標袋口	Tap a pocket to select it.
+toleranceAdd	从球库添加目标球	從球庫加入目標球	Add an object ball from the ball tray.
+toleranceJaws	暂无直线管道；袋角附近暂无法评估	找不到直進路線，暫時無法評估袋角附近的容許角度。	No clear direct path. Can’t assess the margin near the pocket jaws.
+toleranceUnavailable	当前球位暂无法评估	暫時無法評估這個球位。	Can’t assess this ball position.
+accuracyCenterHeight	中杆	擊球點在母球中心的高度	Center height
+toleranceTopLeft	左上角袋	左上角袋	Top left
+toleranceTopRight	右上角袋	右上角袋	Top right
+toleranceBottomLeft	左下角袋	左下角袋	Bottom left
+toleranceBottomRight	右下角袋	右下角袋	Bottom right
+toleranceTop	上中袋	上中袋	Top
+toleranceBottom	下中袋	下中袋	Bottom
+toleranceLeft	左中袋	左中袋	Left
+toleranceRight	右中袋	右中袋	Right
+separationQuestionAverageLabel	本题均分	本題平均	Average for this question

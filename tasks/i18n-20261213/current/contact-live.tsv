@@ -1,0 +1,40 @@
+key	zh-Hans	zh-Hant	en
+contactInstructions	调整打点与力度，让第一球进指定袋，再让母球碰到第二球。两次碰球有先后，第一球落袋与K球的时刻不限。	調整打點和力道，讓第一顆球進指定袋，母球先碰第一顆球，再碰第二顆球。第一顆球落袋和母球碰到第二顆球，哪一個先發生都可以。	Adjust the tip position and speed. Pocket the first ball in the designated pocket. The cue ball must hit the first ball before it hits the second. It can hit the second ball before or after the first drops.
+contactMode	练习方式	練習方式	Practice mode
+contactRail	观察库次	觀察第幾次碰庫	Cushion contact
+contactRailOne	1库	第 1 次	First
+contactRailTwo	2库	第 2 次	Second
+contactRailThree	3库	第 3 次	Third
+contactTiming	K球时机	碰第二球的時機	Second contact
+contactBefore	入库前K	碰庫前	Before the cushion
+contactAfter	出库后K	碰庫後	After the cushion
+contactPocket	第一球袋型	第一球的袋口	First ball’s pocket
+contactTolerance	模拟容错	模擬容錯度	Shot tolerance
+contactForgiving	宽容	較寬鬆	Forgiving
+contactNormal	常规	一般	Standard
+contactSensitive	敏感	敏感	Sensitive
+contactFilters	题目条件	出題條件	Question filters
+contactFiltersNote	库次指观察的那一库，入库前与出库后均归该库。模拟容错用于比较参数敏感程度，不代表真人成功率。	以母球第幾次碰庫為準。在那次碰庫前或後撞到第二球，都算同一次。模擬容錯度只比較參數變化對結果的影響，無法預測實際成功率。	Count the cue ball’s cushion contacts. Hitting the second ball on the way into or out of the selected cushion counts for that same contact. Tolerance shows how sensitive the simulation is to changes in the shot. It doesn’t predict your success rate.
+contactHints	碰库提示	碰庫提示	Cushion hints
+contactColors	库边颜色提示	以顏色標示庫邊	Highlight cushions
+contactPlayback	播放击球过程	播放擊球過程	Show shot animation
+contactPreparing	正在选题…	正在選題…	Choosing a question…
+contactPrepareFailed	暂时无法准备练习，请重试。	暫時無法準備練習，請再試一次。	Couldn’t prepare this practice. Try again.
+contactRequiredOne	要求：一库	第 1 次碰庫	1st cushion
+contactRequiredTwo	要求：两库	第 2 次碰庫	2nd cushion
+contactRequiredThree	要求：三库	第 3 次碰庫	3rd cushion
+contactPrompt	{rail} · ①进{pocket} · 母球K到②	{rail} · ①進{pocket} · 母球碰②	{rail} · Pocket ① in the {pocket} · Hit ② with the cue ball
+contactPreviousResult	上杆结果	上一桿	Last shot
+contactCurrentResult	本杆结果	這一桿	This shot
+contactWon	成功	成功	Success
+contactLost	未成功	未成功	Missed
+contactSuccess	进A并按要求K到B · 成功	第一球進袋，母球依要求碰到第二球 · 成功	Success · First ball pocketed and second ball hit as required
+contactIncomplete	击球计算未完成	擊球計算未完成	The shot simulation didn’t finish
+contactMissed	未K到第二球	母球未碰到第二球	The cue ball missed the second ball
+contactWrongRail	K球库次不符	碰第二球時的碰庫次數不符	Wrong cushion count
+contactWrongRailCount	K球库次不符（本杆：{count}库）	碰第二球時的碰庫次數不符（這一桿為第 {count} 次）	Wrong cushion count (this shot: {count})
+contactOtherRail	K球库次不符（本杆：0库）	碰第二球時的路線與指定庫不符	The shot didn’t match the selected cushion
+contactWrongOrder	碰库顺序不符	碰庫的順序不符	Cushions hit in the wrong order
+contactUnknownRail	无法确认K球库次	無法確認碰第二球時的碰庫次數	Couldn’t verify the cushion count
+contactFailure	{reason} · 失败	{reason} · 失敗	Failed · {reason}
+contactOutcome	{shot}：{result}	{shot}：{result}	{shot}: {result}

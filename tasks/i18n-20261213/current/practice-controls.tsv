@@ -1,0 +1,18 @@
+key	zh-Hans	zh-Hant	en
+pillDrag	可拖动调整位置，松手后贴靠右侧	可拖移調整位置，放開後會靠右對齊。	Drag to move. Release to dock on the right.
+pillUp	上移浮窗	將浮動視窗往上移	Move floating window up
+pillDown	下移浮窗	將浮動視窗往下移	Move floating window down
+practiceDefaults	恢复默认	回復預設值	Restore defaults
+practiceDefaultsHint	恢复本页设置，开始练习后生效	回復此頁的預設值，開始練習時生效。	Reset these settings. Changes take effect when you start practicing.
+practiceCannotContinue	本次练习无法继续，可开始新练习。	無法繼續這次練習。你可以開始新的練習。	You can’t resume this session. Start a new one.
+practiceReadFailed	未能读取练习，请重试。	無法讀取練習，請再試一次。	Couldn’t load your practice session. Try again.
+practiceRetryOrReset	暂时无法继续上次练习，请重试或重新设置。	目前無法繼續上次練習，請再試一次或重新設定。	Can’t resume your last session right now. Try again or set up a new one.
+practiceSetUpAgain	重新设置	重新設定	Set up again
+freeLimitReached	今日免费次数已用完	今天的免費次數已用完	You’ve used all your free attempts today
+freeQuestionOne	每日可免费练习 {count} 题，升级 Pro 后不限次数。	每天可免費練習 {count} 題。升級 Pro 即可不限次數練習。	You get {count} free question a day. Upgrade to Pro for unlimited practice.
+freeQuestionMany	每日可免费练习 {count} 题，升级 Pro 后不限次数。	每天可免費練習 {count} 題。升級 Pro 即可不限次數練習。	You get {count} free questions a day. Upgrade to Pro for unlimited practice.
+practiceContinuous	持续练习	持續練習	Continuous practice
+practiceDaily	每日 {amount}	每天 {amount}	{amount} per day
+practiceRemaining	今日剩余 {amount}	今天剩餘 {amount}	{amount} left today
+practiceRemainingMulti	今日剩余 {amount}，2D与3D及所有多球玩法共用	今天剩餘 {amount}，2D、3D 和所有多球玩法共用。	{amount} left today across all 2D and 3D multi-ball modes.
+practiceVolume	训练量	練習量	Practice volume

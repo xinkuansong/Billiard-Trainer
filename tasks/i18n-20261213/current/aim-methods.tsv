@@ -1,0 +1,70 @@
+key	zh-Hans	zh-Hant	en
+methodGuide	先选一个切角，再往下比较不同方法。所有图都会跟着变化；默认 30°，也就是半球。	先選切角，再往下比較三種方法。所有圖都會跟著變。預設是 30°，也就是半顆球。	Choose a cut angle, then scroll down to compare methods. All the diagrams update. The default is 30°, a half-ball hit.
+methodIntro	三种常用瞄准法	三種常用瞄準法	Three ways to aim
+methodIntroDetail	知道母球应到达假想球的位置，还要在出杆时找到容易辨认的参照。管道法看路线的宽度，接触点法看两个对应点，平行线法则把这两个点的连线移到母球球心。先用同一杆球比较它们，看看自己更容易理解哪一种。	知道母球要到達假想球的位置後，還得找個出桿時容易看見的參照。管道法看路線的寬度，接觸點法找兩個對應點，平行線法則把這兩點的連線平移到母球中心。用同一球形試試看，哪一種最容易掌握？	You know where the ghost ball is. What can you see when you get down to shoot? Picture a path one ball wide, find the two points that will touch, or shift the line between them to the center of the cue ball. Try all three on the same shot.
+methodScope	下面都以不计摩擦和偏转的几何关系为基础，与「瞄准原理」中的 d = 2R × sin(θ) 一致。它们帮助你确定起始方向；换力度或加塞后的调整，另见「瞄准修正」。	這裡先忽略摩擦和偏轉，沿用「瞄準原理」的 d = 2R × sin(θ)，找出幾何瞄準方向。換力道或加塞後怎麼調整，請看「瞄準修正」。	All three use the geometry in How aiming works, with d = 2R × sin(θ). They leave out friction and deflection to give you a starting line. See Aiming adjustments for changes in speed or sidespin.
+methodLegend	符号图例	圖中符號	Diagram key
+methodOverlapTitle	补充：重合比例法（厚薄法）	用重疊比例看厚薄	Aiming by fractional overlap
+methodOverlapDetail	也可以把注意力放在厚薄上：沿瞄准方向看，母球的轮廓要与目标球重叠多少？重叠越多，切角越小。拖动页顶切角，比较满球、四分之三球和半球这些熟悉的参照，再看它们之间的球形。	沿著瞄準方向看，母球輪廓和目標球要重疊多少？重疊越多，切角越小。拖曳頁首的切角，比較全球、四分之三顆球和半顆球，再看介於這些厚薄之間的球形。	Look along the aim line. How much of the object ball should the cue ball cover? More overlap means a smaller cut angle. Use the slider above to compare full, three-quarter and half-ball hits, then check the cuts in between.
+methodOverlapNote	等比例投影下，sin(θ) = 1 − 重合比例，因此 d/R = 2 × (1 − 重合比例)。图表用这一关系展示厚薄；真实站位的透视会改变画面，不能直接拿屏幕上两球的大小和重叠量代入。接近常用厚度时，对应表行会高亮。	等比例投影時，sin(θ) = 1 − 重疊比例，所以 d/R = 2 × (1 − 重疊比例)。圖表用這個關係說明厚薄。實際站位有遠近透視，不能把眼前兩球的大小和重疊量直接代入。接近常見厚薄時，表格中對應的那一列會亮起。	At equal scale, sin(θ) = 1 − overlap fraction, so d/R = 2 × (1 − overlap fraction). That’s how this diagram shows hit fullness. Perspective changes the apparent ball sizes from your stance, so don’t plug that apparent overlap into the formula. The nearest reference row lights up when you’re close.
+methodCurrent	当前厚度	目前厚薄	Current hit
+methodChartDetail	常用角度的瞄准点速查	常見切角的瞄準點速查	Look up aim points for common cuts
+methodCorrectionDetail	投掷 · 高低杆 · 加塞对瞄准的修正	看摩擦偏轉、高低桿和加塞怎麼影響瞄準	Adjust for throw, tip height and sidespin
+methodPrincipleDetail	瞄准原理 · 切角与 d = 2R·sin(θ)	瞄準原理中的切角與 d = 2R·sin(θ)	Cut angle and the formula d = 2R·sin(θ)
+methodTubeTitle	管道瞄准法（隧道瞄准法）	管道瞄準法（隧道瞄準法）	Picture two ball-width paths
+methodTubeOne	先把目标球到袋口的路线想象成一条管道，管道半径与球半径 R 相同，宽度就是一个球径。	把目標球往袋口的路線想成一條管道，半徑和球半徑 R 相同，寬度剛好是一顆球的直徑。	Picture the object ball’s path to the pocket as a tube of radius R, exactly one ball wide.
+methodTubeTwo	再给母球的入射路线画出同样宽的管道。图中黄管通向袋口，白管从母球通向碰撞位置。	也替母球的入射路線畫出同樣寬的管道。黃管通往袋口，白管從母球通往碰撞位置。	Give the incoming cue ball a path of the same width. Yellow leads to the pocket. White leads from the cue ball to the collision.
+methodTubeThree	在碰撞位置，两段管道的端部恰好相切时，母球到达假想球的位置，两球在 Q 点接触。这里比较的是入射段与离开段，不是两条无限延长的直管。	在碰撞位置，兩段管道的端部剛好相切，母球就到了假想球的位置，兩球在 Q 點相碰。比較的是入射段和離開段。兩條管道都延伸到無限遠，就看不出這個關係。	When the two ends just touch at impact, the cue ball reaches the ghost ball position and the balls meet at Q. Compare the incoming and outgoing sections. Extending both tubes indefinitely would lose the end contact.
+methodTubeNote	试着把白管往两侧转一点，观察端部由相切变成相交或分离。这种看法把两球的半径也包括进来，避免只盯着目标球表面的一个点。	把白管往兩側轉一點，觀察兩端從相切變成重疊或分開。這樣能把兩球的半徑一起考慮進來，避免只盯著目標球表面的一點。	Turn the white path a little each way. Watch the ends go from just touching to overlapping or separating. This keeps both ball radii in view and helps you avoid fixating on one point on the object ball.
+methodLocal	局部试瞄	局部試瞄	Try an aim line
+methodLocalDetail	仅本管道节 · 不改页顶 θ	只改這張圖，頁首 θ 不變	Only this diagram changes. θ stays fixed.
+methodTrial	试瞄角 φ	試瞄角 φ	Trial angle φ
+methodTrialNote	拖动 φ，只改变这一幅图的试瞄方向。看两管怎样由相切变为相交或分离；偏得很远时，也可能从另一侧完全错开。接近正确角度会自动贴合；改变页顶 θ 后，这里会回到新球形的正确方向。	拖曳 φ 只會改變這張圖的試瞄方向。觀察兩管怎麼從相切變成重疊或分開。偏得太遠，還可能從另一側錯開。接近正確角度時會自動貼合。更改頁首 θ 後，這裡會回到新球形的正確方向。	Drag φ to adjust this diagram alone. Watch the ends touch, overlap or separate. A large change can even make the paths miss on the opposite side. The trial line snaps into place near the correct angle. Changing θ above resets the trial line for the new shot.
+methodContactQ	Q 接触点	Q 接觸點	Q · Contact
+methodPocketTag	进球管道	進球管道	To pocket
+methodTrialTag	试瞄管道	試瞄管道	Trial path
+methodContactTitle	接触点瞄准法（点对点）	接觸點瞄準法（點對點）	Contact-point-to-contact-point aiming
+methodReplay	重播碰合过程	重播兩點碰合的過程	Replay the contact
+methodContactOne	先找目标球上的 Pt：沿进球线，取背向袋口一侧的球面点。	先找目標球上的 Pt。沿進球線往回看，取背向袋口那一側的球面點。	Find Pt on the object ball. Follow the pocket line back to the surface on the side away from the pocket.
+methodContactTwo	再找母球上的 Pc：从母球球心出发，沿目标球的进袋方向前进一个半径。注意，这个方向不是母球当前的瞄准方向。	再找母球上的 Pc。從母球中心沿著目標球要進袋的方向前進一個半徑。別沿著母球的瞄準方向找。	Find Pc on the cue ball. Start at its center and move one radius in the object ball’s intended direction toward the pocket. Use that direction even though the cue ball travels along a different line.
+methodContactThree	想象把这两个对应位置碰到一起。点击回放，观察 Pc 怎样靠近 Pt，以及母球球心最终落在哪里。	想像把兩個對應點碰在一起。點選重播，看看 Pc 怎麼靠近 Pt，也看看母球中心最後到哪裡。	Picture those two points meeting. Tap replay and watch Pc approach Pt. Follow the center of the cue ball to see where it ends up.
+methodContactNote	Pc 到 Pt 的位移，与母球心 C 到假想球心 G 的位移相同，所以两点碰合时，母球心恰好到达 G。图中的 Pc 是相对球心确定的几何位置，不是一块随球滚动的固定球面标记。	從 Pc 到 Pt 的位移和從母球中心 C 到假想球中心 G 的位移相同。兩點碰合時，母球中心剛好到達 G。圖中的 Pc 是相對球心定出的幾何位置。球滾動時，球面上固定的記號會轉走。	The move from Pc to Pt is identical to the move from the cue ball’s center C to the ghost ball’s center G. When the points meet, C reaches G. Pc describes a geometric position relative to the center. A painted mark on the ball would rotate as it rolled.
+methodContactCaution	灰虚线让母球球心直接瞄着 Pt。对图中的切球，它比正确方向更厚；上面的角差显示两者差了多少。要碰合的是 Pc 与 Pt，不是球心与 Pt。	灰色虛線從母球中心直接指向 Pt。圖中的切球若沿這條線打，會打得太厚。上方角度是兩種方向的差距。要讓 Pc 碰到 Pt，母球中心則要到達 G。	The gray dashed line aims the cue ball’s center straight at Pt. On this cut it gives too full a hit. The angle above shows how far the lines differ. Bring Pc to Pt and the cue ball’s center to G.
+methodMeet	两点碰合于 Q	兩點在 Q 碰合	Meet at Q
+methodWrong	心对点（误导）	誤瞄 Pt	Wrong aim
+methodParallelTitle	平行线瞄准法	平行線瞄準法	Parallel-lines aiming
+methodParallelOne	沿用上节找到的 Pc 和 Pt，把它们连起来，得到图中的金线。	沿用上節的 Pc 和 Pt，把兩點連起來，就是圖中的金線。	Join Pc and Pt from the previous section to get the gold line.
+methodParallelTwo	保持金线的方向不变，把它平移到母球球心，得到白色瞄准线。	保持金線的方向，把它平移到母球中心，就得到白色瞄準線。	Shift the gold line parallel to itself until it passes through the cue ball’s center. That gives you the white aim line.
+methodParallelThree	沿白线看，母球应到达的位置就是假想球心。碰撞瞬间，两球心分处 Q 的两侧，且到 Q 的距离都为一个半径。	沿著白線看，母球中心要到達假想球中心。碰撞時，兩球中心分別在 Q 的兩側，離 Q 都是一個半徑。	Look along the white line toward the ghost ball’s center. At impact the two ball centers are on opposite sides of Q, each one radius away.
+methodParallelNote	金线负责确定方向，白线负责把方向落到母球球心。改变页顶切角，检查这两条线是否仍然平行，有助于理解为什么这一方法与假想球法一致。	金線用來定方向，白線把這個方向移到母球中心。改變頁首切角，看看兩條線是不是仍然平行，就能理解為什麼這和假想球法一致。	The gold line gives the direction. The white line brings it to the center of the cue ball. Change the cut angle above and check that the lines stay parallel. That’s why this method agrees with the ghost ball method.
+methodVariant	变体：Mosconi 平行线	延伸圖解：Mosconi 平行線	Mosconi parallel-line variation
+methodVariantNote	这幅辅助图先画进球线，再过母球心画一条平行线。δ 表示两线之间的垂直距离，用来观察两球相对进袋方向错开了多少；它不是瞄准点偏移 d。仅凭 δ 不能确定瞄准线，还需要结合两球前后距离与假想球位置。白线仍连接母球心与假想球心；具体找方向可沿用上面的 Pc—Pt 平行线步骤。	先畫進球線，再通過母球中心畫一條平行線。δ 是兩線間的垂直距離，表示兩球相對進袋方向橫向錯開多少。別把它和瞄準點偏移量 d 混在一起。只看 δ 無法確定瞄準線，還要看兩球的前後距離和假想球位置。白線仍然連接母球中心與假想球中心，可以照前面的 Pc 到 Pt 平移步驟找出方向。	Draw the pocket line and a parallel line through the cue ball’s center. Their perpendicular separation δ shows how far apart the balls lie across the pocket direction. Keep δ distinct from the aim point offset d. Finding the aim line also requires the distance along the shot and the ghost ball position. The white line still joins the cue ball and ghost ball centers. Use the Pc-to-Pt shift above to find its direction.
+methodSymmetry	Q（点对称）	Q（對稱中心）	Q · Midpoint
+methodPoints	接触点连线 Pc→Pt	接觸點連線 Pc→Pt	Pc→Pt
+methodAimParallel	瞄准线（平行）	瞄準線（平行）	Parallel aim
+methodGhostG	假想球 G	假想球 G	Ghost G
+methodCenterParallel	过心平行线	過球心的平行線	Parallel at C
+methodPaths	管道法	管道法	Ball-width paths
+methodPointsTitle	接触点法	接觸點法	Contact points
+methodLines	平行线法	平行線法	Parallel lines
+methodPathsBody	把瞄准线、进球线扩成圆管，用相切代替点瞄准	把瞄準線和進球線想成圓管，讓兩端剛好相切	Make each path one ball wide and let the ends just touch.
+methodPointsBody	把瞄准变成「两个点碰到一起」	想像讓兩個對應點碰在一起	Picture the two contact points meeting.
+methodLinesBody	用两球接触点连线定出瞄准方向	用兩個接觸點的連線找出瞄準方向	Join the contact points to find the direction.
+methodTheta	切角：瞄准线与进球线的夹角	切角，瞄準線與進球線的夾角	Cut angle between the aim line and the pocket line
+methodPhi	试瞄角（管道法）：拖到 φ≈θ 时两管相切	管道法的試瞄角，拖到 φ≈θ 時兩管相切	Trial angle for the paths. They just touch at φ≈θ.
+methodQ	接触点：碰撞瞬间两球切点（碰合点）	接觸點，兩球相撞時相切的位置	Contact point where the balls touch at impact
+methodPt	目标球侧接触点（背袋点）	目標球上的接觸點，在背向袋口的一側	Contact point on the object ball, opposite the pocket
+methodPc	母球侧接触点（对应点）	母球上對應的接觸點	Matching contact point on the cue ball
+methodG	假想球球心（虚线圈中心）	假想球中心，也就是虛線圈的中心	Ghost ball center inside the dashed circle
+methodC	母球球心	母球中心	Cue ball center
+methodTube	管	管	Tube
+methodR	管道（隧道）：瞄准线/进球线扩成半径 R 的圆管	把瞄準線和進球線擴成半徑 R 的圓管	The aim line and pocket line each widen into a tube of radius R.
+methodCurrentCut	当前 θ = {value}°	目前 θ = {value}°	θ = {value}°
+methodThickOverlap	太厚 · 管道相交	太厚，管道重疊	Too full · Paths overlap
+methodTooFull	太厚	太厚	Too full
+methodTangent	✓ 相切 · 切点 = 接触点 Q	✓ 相切，兩管在接觸點 Q 相碰	✓ Paths touch at Q
+methodThin	太薄 · 管道相离	太薄，管道分開	Too thin · Paths separate
+methodSeparation	轴距 {value} mm · 相切时 = 2R（{diameter} mm）	兩軸相距 {value} mm · 相切時為 2R（{diameter} mm）	Axes {value} mm apart · At tangency 2R = {diameter} mm
+methodWrongAngle	误差角约 {value}° · 别「心对点」	角度差約 {value}° · 別用母球中心瞄 Pt	About {value}° off · Avoid aiming the center at Pt
+methodNamedOverlap	{name} · 切角 {angle}	{name} · 切角 {angle}	{name} · Cut {angle}
+methodOtherOverlap	重合 {value}% · 切角 {angle}	重疊 {value}% · 切角 {angle}	Overlap {value}% · Cut {angle}

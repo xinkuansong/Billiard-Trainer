@@ -1,0 +1,47 @@
+path	keys	role	source
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudAimMode		case .aim: language.text(.hudAimMode)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudTableGroup		case .table: language.text(.hudTableGroup)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudShotGroup		case .shot: language.text(.hudShotGroup)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudDiagramGroup		case .diagram: language.text(.hudDiagramGroup)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudTryoutGroup		case .tryout: language.text(.hudTryoutGroup)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudAimGroup		case .aim: language.text(.hudAimGroup)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudSolutionsGroup		case .solutions: language.text(.hudSolutionsGroup)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudPracticeGroup		case .practice: language.text(.hudPracticeGroup)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudHelpGroup		case .help: language.text(.hudHelpGroup)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudFormationGroup		case .formation: language.text(.hudFormationGroup)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudGameplayGroup		case .gameplay: language.text(.hudGameplayGroup)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudAutoSelect		case .recommendation: language.text(.hudAutoSelect)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudContact		case .contact: language.text(.hudContact)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudYes hudNo		localized.detail = language.text(enabled ? .hudYes : .hudNo)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudYes hudNo		localized.segments = [language.text(.hudYes), language.text(.hudNo)]
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudYes hudNo		detail: CueLanguage.simplified.text(enabled ? .hudYes : .hudNo),
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudYes hudNo		segments: [CueLanguage.simplified.text(.hudYes), CueLanguage.simplified.text(.hudNo)],
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudMenuBack		".accessibilityLabel(layoutLanguage.text(.hudMenuBack)).accessibilityIdentifier(""dailyClearance.menuBack"")"
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudBatteryPlugged hudBattery		language.text(charging ? .hudBatteryPlugged : .hudBattery)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudBatteryUnavailable		} ?? language.text(.hudBatteryUnavailable)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudDeviceStatus		return language.text(.hudDeviceStatus)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudFrameRate		.accessibilityLabel(language.text(.hudFrameRate))
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudCollision		language.text(.hudCollision)
+CuePhys/Features/PositionPlay/Views/DailyHUDPanel.swift	hudGeometric		default: language.text(.hudGeometric)
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudFollowDemo		if sequenceReadOnly { return layoutLanguage.text(.hudFollowDemo) }
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudGrid		".init(id: ""menu.tableGrid"", group: .table, title: layoutLanguage.text(.hudGrid), selected: pagePreferences.enabled(.grid), action: {"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudAutoSnap		".init(id: ""formation.snap"", group: .formation, title: layoutLanguage.text(.hudAutoSnap), selected: formation.snapEnabled, action: {"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudFit		".init(id: ""formation.fit"", group: .table, title: layoutLanguage.text(.hudFit), action: {"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudClearLines		".init(id: ""formation.clearLines"", group: .formation, title: layoutLanguage.text(.hudClearLines), disabled: formation.drawing.lines.isEmpty, action: {"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudClearObjects		".init(id: ""formation.clear"", group: .formation, title: layoutLanguage.text(.hudClearObjects), disabled: formation.editTool != nil, action: {"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudAimMode		"let aim = DailyHUDMenuItem(id: ""dailyClearance.aimModeMenu"", group: isTryoutPage ? .tryout : .aim, title: isDailyClearance ? layoutLanguage.text(.hudAimMode) :"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudAimSelection		"layoutLanguage.text(.hudAimSelection).replacingOccurrences(of: ""{mode}"", with: dailyMenuAimLabel),"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudScoring hudYes hudNo		".init(id: ""dailyClearance.scoringMode"", group: .gameplay, title: layoutLanguage.text(.hudScoring), detail: layoutLanguage.text(enabled ? .hudYes : .hudNo),"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudYes hudNo		segments: [layoutLanguage.text(.hudYes), layoutLanguage.text(.hudNo)], disabled: vm.isPlaying || vm.shotControlsBusy || isTemporaryTopDown || isDailyResult || vm.breakRunner?.isBusy == true,
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudLastScore		"items.append(.init(id: ""dailyClearance.scoreDetails"", group: .gameplay, title: layoutLanguage.text(.hudLastScore),"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudShotSettings		"let shotHeading = DailyHUDMenuItem(id: ""dailyClearance.shotSettings"", title: layoutLanguage.text(.hudShotSettings))"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudLastScore		"items.append(.init(id: ""multiBall.scoreDetails"", group: .practice, title: layoutLanguage.text(.hudLastScore), disclosure: true,"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudRetryPrevious		"items.append(.init(id: ""multiBall.retryShot"", group: .practice, title: layoutLanguage.text(.hudRetryPrevious), disabled: disabled || !multiBallController.canUndo,"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudNextRack		"items.append(.init(id: ""multiBall.next"", group: .practice, title: layoutLanguage.text(.hudNextRack), disabled: disabled, action: {"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudEndGame		"items.append(.init(id: ""freeplay.endGame"", title: layoutLanguage.text(.hudEndGame), disabled: disabled, action: {"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudGameEnded		closeDailyPresentation(); endGame(); flash(layoutLanguage.text(.hudGameEnded))
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudCancelBreak		"items.append(.init(id: ""freeplay.cancelBreak"", title: layoutLanguage.text(.hudCancelBreak), disabled: vm.breakRunner?.isBusy == true, action: {"
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudRepeatBreak		DailyHUDMenuPanel(title: layoutLanguage.text(.hudRepeatBreak), items: dailyBreakRerackItems,
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudSameBreaker hudSwitchBreaker		title: layoutLanguage.text(choice == .rerackByBreaker ? .hudSameBreaker : .hudSwitchBreaker),
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudWarning hudSwitch		detail: layoutLanguage.text(choice == .rerackByBreaker ? .hudWarning : .hudSwitch),
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	hudResolveBack		"} + [.init(id: ""dailyClearance.ruleChoice.back"", title: layoutLanguage.text(.hudResolveBack), action: closeDailyPresentation)]"

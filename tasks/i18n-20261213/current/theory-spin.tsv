@@ -1,0 +1,183 @@
+key	zh-Hans	zh-Hant	en
+theoryT03Heading	先找切线，再判断母球会怎样偏离	先找切線，再看母球會往哪一側偏	Find the tangent, then predict how the cue ball will turn
+theoryT03Lead	切线给碰后的母球一个方向参照。到球时几乎没有前后旋，路线接近这个方向；带着前旋或后旋时，后续路线会向不同一侧弯开。	用切線來估計母球碰球後的走向。碰球時幾乎沒有前後旋，母球就大致沿切線方向離開。有前旋或後旋時，接下來的路線會往不同側彎。	Use the tangent as a guide to the cue ball’s path. With little or no topspin or backspin at contact, it leaves close to that direction. Topspin and backspin bend the path to opposite sides.
+theoryT03Caption	两球接触处的切线垂直于连心线。判断球心路线时，要把同方向的参照线移到碰撞时的母球中心。	通過兩球接觸點的切線垂直於球心連線。要估計母球球心的路線，請把這條線平移到碰撞瞬間的母球球心。	The tangent at the contact point is perpendicular to the line of centers. To trace the cue ball’s center, move the reference line parallel to itself until it passes through the cue ball’s center at impact.
+theoryT03Default	默认切角 30°，也就是半球。图中目标球进球方向固定，因此与它垂直的切线方向也固定。	預設切角為 30°，相當於打半顆球。圖中目標球的進球方向固定，和它垂直的切線方向也固定。	The default 30° cut is a half-ball hit. The object ball’s line to the pocket stays fixed in this diagram, so the perpendicular tangent direction stays fixed too.
+theoryT03Adjusted	本图改变母球入射方向，目标球进球方向保持不变。三条路径用于比较杆法，不是当前切角下的精确轨迹。	滑桿改變母球的入射方向，目標球的進球方向不變。下方三條路線用來比較桿法。要看這個切角的實際走向，還得考慮球速和旋轉。	The slider changes the cue ball’s approach while the object ball’s line to the pocket stays fixed. The three paths illustrate differences in spin. They don’t predict exact paths for this cut.
+theoryT03Why	切线给了我们什么参照	切線能幫你判斷什麼？	What does the tangent tell you?
+theoryT03Geometry	先把碰撞时的两个球心连起来，再找垂直于连心线的方向，这就是这里说的切线方向。几何方向本身不随力度变化，但实际母球是否沿它走，还要看碰撞条件和旋转。	把碰撞瞬間兩顆球的球心連起來。和這條連線垂直的方向就是切線方向。力道不會改變這個幾何方向，但母球能不能沿著它走，還要看碰撞條件和旋轉。	Join the two ball centers at impact. The tangent is perpendicular to that line. Shot speed doesn’t change this geometry. Spin and the collision itself determine how closely the cue ball follows the tangent.
+theoryT03Legend	图中按理想碰撞画出连心线与目标球方向的对应，直角标记说明垂直关系。实战中的投掷可能使目标球偏离连心线方向。	理想碰撞時，目標球沿著球心連線的方向離開。圖中的直角標出切線和球心連線的垂直關係。實際打球時，兩球之間的摩擦可能讓目標球偏離這個方向。	In an ideal collision the object ball leaves along the line of centers. The right angle shows how the tangent meets that line. In play, throw can send the object ball slightly off that line.
+theoryT03Mechanics	在等质量、完全弹性且忽略球间摩擦的模型里，母球沿连心线的速度分量传给目标球，切向分量保留下来，因此碰后瞬间沿切线方向运动。真实碰撞会有能量损失和摩擦，所以把切线当参照比把它当绝对路线更合适。	假設兩球質量相同、碰撞完全彈性，並忽略兩球間的摩擦。母球把沿球心連線的速度分量傳給目標球，自己保留沿切線的分量，因此剛碰完球會沿切線方向離開。實際碰撞會損失能量，也有摩擦，所以用切線來估計走向就好。	Assume equal masses, a perfectly elastic collision and no friction between the balls. The cue ball transfers the component of velocity along the line of centers to the object ball. It keeps the tangential component and initially travels in that direction. Energy loss and friction in real collisions make the tangent an estimate.
+theoryT03Baselines	90° 法则用它描述斯登球的分离方向；30° 法则则继续考虑自然滚动母球碰后的旋转变化。两者有关联，但角度的测量基准不同。	90° 法則用切線來判斷母球沒有前後旋時，兩球會怎麼分開。30° 法則還要考慮自然滾動的母球碰球後，旋轉如何影響路線。兩個角度的量法不同。	The 90° rule uses the tangent to predict separation on a stun shot. The 30° rule also accounts for what spin does after a naturally rolling cue ball hits the object ball. Each angle has its own starting line.
+theoryT03References	三条参考线	三條參考線	Three reference lines
+theoryT03Compare	同一球形下，改变到球时的前后旋，可以比较母球怎样从切线附近向两侧偏开。先认识方向差别，再到演示页看完整路线。	固定球形，改變母球碰球時的前後旋，比較路線如何從切線附近往兩側偏。先看方向的差別，再到示範頁看完整路線。	Keep the layout fixed and vary topspin or backspin at contact. Compare how the paths bend away from the tangent. Learn the directions here, then see the full paths in the demo.
+theoryT03SpinColumn	碰撞瞬间的旋转	碰球時的旋轉	Spin at contact
+theoryT03PathColumn	母球碰后怎么走	母球碰球後的走向	Cue ball path
+theoryT03Stun	斯登	無前後旋	Stun
+theoryT03StunSpin	几乎没有前后旋	幾乎沒有前旋或後旋	Little or no topspin or backspin
+theoryT03StunPath	碰后大致沿切线方向走	大致沿切線方向離開	Leaves close to the tangent
+theoryT03Roll	自然滚动	自然滾動	Natural roll
+theoryT03RollSpin	前进与转动匹配	前進速度和轉速相配	Spin matches forward speed
+theoryT03RollPath	后续向前弯；合适厚度内，相对碰前方向偏约 30°	往前彎。厚度合適時，比碰球前的方向偏約 30°	Bends forward. In the usual range of hits, turns about 30° from the incoming path.
+theoryT03Backspin	后旋	後旋	Backspin
+theoryT03DrawSpin	到球时仍在倒转	碰球時仍往後轉	Still spinning backward
+theoryT03DrawPath	后续向后旋一侧弯，幅度取决于剩余后旋与球形	往後彎，幅度取決於剩下的後旋和球形	Bends back. How far depends on the remaining backspin and the layout.
+theoryT03Schematic	图上三条是教学折线示意（相对进球线 90° / 60° / 120°），用来记住三种走向；实战分离角随切角、力度与滑动→滚动进度连续变化，见「{page}」。	圖中的三條示意線和目標球進球線分別成 90°、60°、120°，幫你記住三種走向。實際分離角會隨切角、力道和母球從滑動轉為滾動的程度而變化。詳見「{page}」。	The three lines show directions at 90°, 60° and 120° to the object ball’s line to the pocket. They’re memory aids. The actual separation angle varies with the cut, speed and how far the cue ball has progressed from sliding to rolling. See {page}.
+theoryT03Sliding	看的是碰球时的状态。母球带后旋时也可能在台呢上滑动，所以不能把所有滑动都叫斯登；斯登特指到球时几乎没有前后旋。	要看母球碰球時的狀態。有後旋的母球也可能在檯布上滑動。只有碰球時幾乎沒有前旋或後旋，才是這裡說的無前後旋。	Check the spin at contact. A ball with backspin can slide on the cloth too. Stun specifically means little or no topspin or backspin at impact.
+theoryT03Early	碰后最初那段路线也要看	別漏看剛碰完球的路線	Check the first part of the path
+theoryT03Curve	带前后旋时，母球碰后会逐渐改变方向。靠近碰撞点的路线可能看起来接近切线，但不代表它先走完一段固定直线才开始转弯。同样旋转状态下，速度越快，方向变化展开的距离通常越长。	有前旋或後旋時，母球碰球後會逐漸改變方向。剛離開的路線可能看起來接近切線，但沒有一段固定的直線要走完才轉彎。旋轉狀態相同時，球速越快，母球通常要走越遠，才看得出完整的轉向。	With topspin or backspin the cue ball changes direction gradually. It may appear to follow the tangent at first, but there’s no fixed straight stretch before the curve. With the same spin state, the turn usually takes more distance at higher speed.
+theoryT03Check	因此，切线附近有球或袋口时，不能只看母球最终朝向。要同时检查最初离开的位置、弯曲过程以及之后的停位。	切線附近有球或袋口時，要從母球剛離開的位置一路看到彎曲的過程和最後的停球點，才不會漏掉風險。	If a ball or pocket is near the tangent, the final direction alone can be misleading. Check the initial path, the curve and where the cue ball will stop.
+theoryT03Find	怎么在台上把切线找出来	怎麼在球檯上找切線？	Finding the tangent at the table
+theoryT03Ghost	先按理想进球方向找到假想球，再过假想球中心看一条垂直方向。这样观察的是母球球心将经过的位置，不会把两球接触处的切线误当球心路线。	先沿理想進球方向找出假想球，再從假想球球心看出去，找出垂直的方向。這樣估的是母球球心的路線。通過接觸點的切線還要平移，才會經過母球球心。	Locate the ghost ball using the ideal line to the pocket. Picture a perpendicular line through the ghost ball’s center. That’s where you trace the cue ball’s center. The tangent at the contact point runs parallel to it.
+theoryT03Cue	球杆比一下	用球桿比方向	Use your cue
+theoryT03CueDetail	练习时用杆身在空中比出与目标球进球方向垂直的方向，不碰动台上的球，再把这个方向对应到假想球中心。	練習時把球桿懸在球檯上方，比出和目標球進球方向垂直的方向。別碰到檯上的球，再把這個方向移到假想球球心。	During practice, hold the shaft above the table at right angles to the object ball’s path. Keep clear of the balls. Picture that same direction through the ghost ball’s center.
+theoryT03Fingers	三指量一下	用三根手指估寬度	Use three fingers
+theoryT03FingersDetail	手指可以帮助估计通道宽度，但每个人的手宽不同。先与实际球径对照；判断会不会碰到旁边的球，还要给母球本身的半径留位置。	每個人的手指寬度不同，先和實際球徑比一比，再用手指估計通道寬度。判斷母球會不會碰到旁邊的球時，記得替母球本身的半徑留空間。	Finger widths vary. Compare yours with a ball’s diameter before using them to estimate a gap. When checking clearance past another ball, allow for the cue ball’s own radius.
+theoryT03GestureDetail	用手势比较两条方向。使用 30° 口诀时，一指要沿母球碰前方向，不能把切线当作 30° 的起点；后旋也没有统一偏 30° 的规则。	用手勢比較兩個方向。估計 30° 時，一指要順著母球碰球前的方向。從切線開始量 30° 會量錯。有後旋時，也不能一律用 30° 估計。	Compare the directions with a V sign. For the 30° rule, point one finger along the cue ball’s incoming path. Measuring 30° from the tangent gives the wrong direction. Backspin has no universal 30° rule either.
+theoryT03Position	用切线挑走位	用切線規劃走位	Using the tangent for position
+theoryT03NextLine	估出母球碰后大致会走到哪之后，再想一下下一杆的进球线——也就是下一颗目标球到袋口那条线，往母球这一侧延长出来。	先估計母球碰球後會往哪裡走，再從下一顆目標球畫一條通往袋口的線，往母球這一側延伸。	Predict where the cue ball will go. Then picture the line from the next object ball to its pocket and extend it back toward the cue ball.
+theoryT03Zone	如果母球能沿着所需落位区较长的方向进入，走长或走短一点仍可能留下合适角度。横穿很窄的区域时，力度就更难控制。先选有余量的路线，再配合打点和力度，不为追求一条线而增加不必要的难度。	如果能讓母球順著停球區較長的方向進入，力道稍大或稍小都可能留下合適的角度。橫越很窄的區域就更難控制。先選容許誤差較大的路線，再搭配擊球點和力道。不必為了勉強走某條線而增加難度。	Approaching along the long dimension of the position zone can leave a good angle even if you roll a little long or short. Crossing a narrow zone demands finer speed control. Choose a forgiving route, then match tip position and speed. Avoid forcing a difficult line.
+theoryT03FullHit	垂直于连心线的方向始终可以作为几何参照；母球严格沿这个方向离开，则有理想碰撞的前提。直球时没有侧向速度分量，斯登接近停住，前旋会跟进，后旋会拉回。	和球心連線垂直的方向隨時都能拿來參考。母球要完全沿這個方向離開，則需要理想碰撞條件。直球正碰時沒有側向速度分量，沒有前後旋的母球幾乎停住，有前旋會跟進，有後旋會拉回。	The perpendicular to the line of centers is always a geometric reference. Exact departure along it requires an ideal collision. A full hit has no sideways velocity component. Stun nearly stops the cue ball, topspin sends it forward and backspin draws it back.
+theoryT03Distinctions	两个容易混的说法	容易混淆的兩件事	Two common mix-ups
+theoryT03Finish	切线方向不等于最终停位：即使斯登方向判断正确，速度和之后的吃库仍会影响停点。	切線只能幫你看方向。即使碰球時沒有前後旋，方向也估對了，球速和接下來的碰庫仍會影響停球點。	The tangent gives a direction. Even when you predict a stun shot correctly, speed and subsequent rail contacts still affect the stopping point.
+theoryT03Cut	切线 ≠ 切角：切线是一条几何方向，切角是瞄准线与进球线的夹角。	切線是一個幾何方向。切角則是瞄準線和目標球進球線之間的夾角。	The tangent is a direction. The cut angle is the angle between the aim line and the object ball’s line to the pocket.
+theoryT03MistakeFinish	「母球沿切线走」= 母球最后停在切线上	母球沿切線方向走，最後就一定停在切線上	Assuming the cue ball will stop on the tangent
+theoryT03ExplainFinish	斯登时可以沿切线估方向；带前后旋时，后续路线会弯开。还要把吃库和速度一起考虑，才能判断停位。	母球沒有前後旋時，可以用切線估計方向。有前旋或後旋時，後續路線會彎開。判斷停球點時還要考慮碰庫和球速。	Use the tangent to estimate direction on a stun shot. Topspin and backspin bend the path. Include rail contacts and speed when predicting the finish.
+theoryT03MistakeHigh	打高杆、距离又近，以为母球会「立刻往前跑」	距離近又打高桿，母球一碰球就會往前跑	Expecting immediate follow on a short, high hit
+theoryT03ExplainHigh	先观察母球从碰撞点怎样离开，再看前旋如何改变后续路线。不要把高杆理解成母球一碰球就沿目标球方向前进。	先看母球剛碰球時往哪裡走，再看前旋怎麼改變後續路線。打高桿不代表母球一碰球就會沿著目標球的方向前進。	Watch the cue ball’s initial departure, then see how topspin changes the path. Hitting high doesn’t make it leave immediately along the object ball’s path.
+theoryT03MistakeLine	把切线画成沿着连心线的方向	把切線畫成和球心連線同方向	Drawing the tangent along the line of centers
+theoryT03ExplainLine	切线垂直于连心线，两者正好差 90°。画反了，预测出来的母球路线会完全错。	切線和球心連線互相垂直，正好相差 90°。兩條線畫反了，預判的母球路線就會完全錯誤。	The tangent and line of centers meet at 90°. Mixing them up sends your prediction in the wrong direction.
+theoryT03Centers	连心线	球心連線	Centers
+theoryT09Heading	先明确加塞的目的，再选需要的塞量	先想清楚為什麼要加側旋，再決定加多少	Decide what you need sidespin for before choosing how much to use
+theoryT09Lead	如果不加左右塞就能完成进球和走位，可以先选这条更熟悉的路线。需要改变吃库方向或完成特定走位时，再用足够完成任务的塞量，不把加塞变成每杆的习惯动作。	不加側旋就能進球、走到位，可以先選這條熟悉的路線。需要改變碰庫後的方向或走到特定位置時，再加足夠的側旋。別養成每一桿都加塞的習慣。	If you can pocket the ball and get position without sidespin, try that familiar route first. When you need a different rebound or a particular position, use enough sidespin to get there. Avoid adding it out of habit.
+theoryT09Caption	不加塞仍可使用高杆、低杆或斯登。少用不必要的塞，与练好加塞技术并不矛盾。	不加側旋，仍可打高桿、低桿，或讓母球碰球時沒有前後旋。熟練側旋，也要知道什麼時候可以省下來。	You can still play follow, draw or stun without sidespin. Practice sidespin and learn when you can do without it.
+theoryT09Effects	加塞后，要多判断哪些变化	加側旋後要多看哪些變化？	What changes with sidespin?
+theoryT09Phases	加塞时，母球出手可能偏离杆身指向，这叫挤偏；行进途中，侧旋配合抬杆会使路线弯曲，这叫弧线；碰撞时，球间摩擦还可能改变目标球的方向，这叫投掷。先分清变化发生在哪个阶段，才知道该观察什么。	出桿時，母球可能偏離球桿指向。母球行進途中，側旋配合抬高桿尾，可能讓路線彎曲。兩球碰撞時，球與球之間的摩擦還可能使目標球偏轉。分清這三個階段，就知道每一步該看哪裡。	Squirt starts the cue ball off the cue’s line. Swerve curves its path as sidespin combines with cue elevation. Throw occurs at contact when friction between the balls changes the object ball’s direction. Learn when each effect occurs so you know what to watch.
+theoryT09Combine	三种效应可能相互抵消，也可能加强，不能把误差简单相乘。不加塞也可能有切球投掷；合适的外侧塞可减小它，但仍要考虑挤偏和弧线。	三種影響可能互相抵銷，也可能加強，不能把誤差直接相乘。即使不加側旋，切球時的摩擦也可能讓目標球偏轉。適量的外側旋可以減少這種偏轉，母球出發時的偏移和途中彎曲仍要另外考慮。	The effects can offset or reinforce one another. Multiplying the errors won’t predict the result. Cut-induced throw can occur even without sidespin. The right amount of outside spin can reduce it, but you still need to allow for squirt and swerve.
+theoryT09Distance	距离越长，出手方向的一点偏差越容易变成明显的位置偏差。实际难度还取决于塞量、速度、抬杆、球杆和球台条件，不能用一个固定的精度百分比概括所有长台加塞球。	距離越長，出發方向只差一點，母球到達的位置就可能差很多。側旋量、球速、桿尾高度、球桿和球檯狀況都會影響難度。沒有一個準度百分比能概括所有遠距離加塞球。	Over distance, a small error in starting direction can move the cue ball well off line. Difficulty also depends on spin, speed, cue elevation, the cue and table conditions. No single accuracy percentage covers every long shot with sidespin.
+theoryT09Technique	先把打点和补偿练稳定	先把擊球點和瞄準修正練穩	Build a repeatable stroke and aim adjustment
+theoryT09Stroke	加塞确实能扩展走位选择，但效果要靠稳定的打点和速度来重复。只说「松握一点」或「抖一下手腕」，并不能说明母球会带多少侧旋，更不能代替瞄准修正。	加側旋能多幾種走位選擇，但要打得出同樣的效果，擊球點和速度都得穩定。只說握鬆一點或甩一下手腕，既不能確定母球會有多少側旋，也不能替你修正瞄準。	Sidespin gives you more routes. Repeating them takes consistent tip position and speed. A looser grip or a flick of the wrist won’t tell you how much spin you’ll get or how to adjust your aim.
+theoryT09Experiment	练习时，先固定球形、速度和抬杆程度，只改变一个条件，观察母球出手、目标球方向和吃库后的变化。这样积累的参照，才能用到比赛里。	練習時先固定球形、速度和桿尾高度，每次只變動一個條件。看母球怎麼出發、目標球往哪裡走，以及母球碰庫後有什麼變化。這些經驗才能在比賽時派上用場。	Start with the same layout, speed and cue elevation. Change one thing at a time. Watch the cue ball’s initial path, where the object ball goes and how the cue ball rebounds. Use those observations in games.
+theoryT09Equipment	球杆能帮到哪里	球桿能幫上什麼忙？	What can the cue do?
+theoryT09Shaft	低偏杆可以减小挤偏，但不会消除弧线和投掷。换杆后仍需重新熟悉补偿量；不要把器材变化当成免修正。	低偏移前節可以減少母球出發時的偏移，但無法消除途中彎曲或目標球受摩擦造成的偏轉。換桿後還是要重新熟悉瞄準修正量。	A low-deflection shaft can reduce squirt. Swerve and throw still matter. After changing cues, learn how much to adjust your aim with the new one.
+theoryT09Order	加塞量的四级优先	選擇側旋量的四個層級	Four options, in order
+theoryT09Amount	加多少	側旋量	Sidespin
+theoryT09When	什么时候用	何時使用	When to use it
+theoryT09None	不加塞	不加側旋	No sidespin
+theoryT09NoneDetail	先看是否已有合适路线	先看有沒有合適的路線	Check for a good route first
+theoryT09Little	少量塞	少量側旋	A little spin
+theoryT09LittleDetail	先试能否完成需要的调整	先試能不能達到想要的效果	Try a small adjustment
+theoryT09More	增加塞量	增加側旋	More spin
+theoryT09MoreDetail	少量不够时，重新核对补偿	少量不夠時，再確認瞄準修正量	If a little falls short, check your aim again
+theoryT09Far	较大偏心	偏離球心較遠	Large tip offset
+theoryT09FarDetail	需要专门练习，留意打滑风险	需要專門練習，小心滑桿	Practice separately and watch for miscues
+theoryT09OrderScope	这里的四级表示选择顺序，不是统一的打点刻度。高低杆可以提供不加左右塞的替代路线，但也要控制到球时的旋转状态。	這四個等級表示嘗試的順序，沒有規定每一級的擊球點。高桿或低桿也可能讓你不必加側旋就能走到位，但要掌握碰球時的旋轉。	The four levels give an order to try. They don’t specify fixed tip positions. Follow or draw may give you a route without sidespin if you control the spin at contact.
+theoryT09Choose	决定加不加塞	這一桿要不要加側旋？	Do you need sidespin?
+theoryT09CheckRoute	先看不加塞的路线	先看不加側旋的路線	Start without sidespin
+theoryT09CheckRouteDetail	结合到球时的旋转状态，用 30°、90°和切线判断方向，再看力度是否好控制。	根據母球碰球時的旋轉，選用 30° 法則、90° 法則或切線來估計方向，再看力道容不容易控制。	Use the spin at contact to choose a guide to direction, such as the 30° rule, the 90° rule or the tangent. Then consider how easy the speed will be to control.
+theoryT09Vertical	再试上下旋	再比較前後旋	Compare follow, draw and stun
+theoryT09VerticalDetail	比较高杆、低杆或斯登能否完成走位，选自己更熟悉、落位范围更宽的方案。	試試高桿、低桿，或讓母球碰球時沒有前後旋。比較哪條路線最熟悉，又有較寬的停球區。	See whether follow, draw or stun will get position. Favor a familiar shot with a generous position zone.
+theoryT09Purpose	说清加塞的收益	說清楚加側旋能幫什麼忙	Name the benefit
+theoryT09PurposeDetail	例如改变吃库后的方向，或减少切球投掷。先用较少的塞量试出效果，再决定是否增加。	例如改變碰庫後的方向，或減少切球時目標球受摩擦造成的偏轉。從少量側旋開始，再看要不要增加。	You might want to change the rebound or reduce cut-induced throw. Try a little sidespin before deciding whether you need more.
+theoryT09Long	长距离再比较一次	距離長時再比較一次	Recheck longer shots
+theoryT09LongDetail	距离长、目标薄或落位区窄时，补偿更难重复。重新比较路线收益与自己的实际把握。	距離長、目標球切得薄，或停球區很窄時，瞄準修正更難重複。再比較一次這條路線的好處和你打得出來的把握。	Long distances, thin cuts and narrow position zones can make the adjustment harder to repeat. Weigh the benefit against how reliably you can play the shot.
+theoryT09Questions	每次加塞前的四问	加側旋前先問四個問題	Four questions before using sidespin
+theoryT09What	① 这点塞具体要改变什么？有没有更熟悉的替代路线？	① 想讓這點側旋改變什麼？有沒有更熟悉的路線？	① What do I want this spin to change? Is there a route I know better?
+theoryT09Less	② 少一点塞能否达到同样目的？	② 少加一點，也能達到同樣的效果嗎？	② Could I get the same result with less spin?
+theoryT09Tried	③ 当前距离和角度下，我练过这种补偿吗？	③ 這個距離和角度所需的瞄準修正，我練過嗎？	③ Have I practiced this aim adjustment at this distance and angle?
+theoryT09Combined	④ 挤偏、弧线和投掷的综合影响，是否已考虑到瞄准里？	④ 瞄準時，有沒有把母球出發時的偏移、途中彎曲和目標球受摩擦的偏轉一起考慮進去？	④ Does my aim account for squirt, swerve and throw together?
+theoryT09Useful	什么时候仍要加塞	什麼時候值得加側旋？	When sidespin helps
+theoryT09Reliable	当需要调整吃库后的方向和速度，或某条路线用侧旋更容易完成时，加塞就是有用的工具。判断标准是它是否让整杆球更可靠，而不是塞量越少就一定越好。	要調整碰庫後的方向和速度，或某條路線用側旋更容易走到位，就值得加側旋。重點是整桿球能不能打得更穩，並非側旋越少越好。	Sidespin helps when you need to change direction or speed off a rail, or when it makes a route easier. Choose the amount that makes the whole shot more reliable.
+theoryT09Elevation	绕过障碍的明显弧线球还涉及抬杆和专门技术，不能理解成普通水平加塞就能拐弯。加塞后的碰撞判断，要以母球实际到球方向为参照，不能直接沿用杆身指向。	要讓母球明顯彎過障礙球，還需要抬高桿尾和專門的技巧。一般平桿加側旋不會讓球大幅轉彎。判斷碰撞時，要看母球實際接近目標球的方向，不能直接照球桿指向去算。	Curving around a blocker takes cue elevation and special technique. Ordinary sidespin with a level cue won’t produce a sharp turn. Predict the collision from the cue ball’s actual approach, which may differ from the cue’s line.
+theoryT09MistakeHabit	每杆都习惯性加一点塞	每一桿都習慣加一點側旋	Adding a little sidespin to every shot
+theoryT09ExplainHabit	先说明它要完成什么。没有明确收益的加塞，只会增加需要判断的变化。	先說出這點側旋要達成什麼目的。如果沒有明確好處，只會多出要判斷的變化。	Decide what the spin should accomplish. Without a clear benefit, it just adds more variables.
+theoryT09MistakeWrist	以为某种握杆或抖腕能改掉挤偏比例	以為換個握法或甩手腕就能控制母球出發時的偏移比例	Counting on a grip change or wrist flick to control squirt
+theoryT09ExplainWrist	先稳定打点、速度和抬杆，再练补偿。动作名称本身不能保证消除挤偏。	先穩定擊球點、球速和桿尾高度，再練習修正瞄準。任何一個動作名稱都不能保證消除母球出發時的偏移。	Make tip position, speed and cue elevation consistent, then practice adjusting your aim. A particular stroke technique alone can’t guarantee zero squirt.
+theoryT09MistakePro	看职业加塞就照着加	看到職業選手加側旋就跟著加	Copying a pro’s sidespin
+theoryT09ExplainPro	先看他为什么用塞、路线有什么收益，再用自己的练习结果判断是否适合照用。	先看選手為什麼加側旋，這條路線有什麼好處。再用自己的練習結果判斷適不適合照著打。	Look at why the player used spin and what the route gained. Let your own practice results tell you whether to play it that way.
+theoryT09Squirt	挤偏	出發偏移	Squirt
+theoryT09SquirtDetail	出手时偏离杆身方向	母球偏離球桿指向	Cue ball starts off the cue’s line
+theoryT09Swerve	弧线	途中彎曲	Swerve
+theoryT09SwerveDetail	途中因侧旋和抬杆弯曲	側旋配合抬桿，母球路線彎曲	Sidespin and elevation curve the path
+theoryT09Throw	投掷	碰球偏轉	Throw
+theoryT09ThrowDetail	碰撞摩擦改变目标球方向	摩擦改變目標球的方向	Friction changes the object ball’s path
+theoryT09Stages	分清三个阶段	分清三個階段	Three stages
+theoryT09Result	综合判断：可能抵消，也可能加强	一起看，可能抵銷，也可能加強	The effects can offset or reinforce one another
+theoryT09EffectsAX	出手看挤偏，途中看弧线，碰撞看投掷；综合影响可能抵消，也可能加强。	出桿時看母球偏移，途中看母球路線彎曲，碰球時看目標球受摩擦造成的偏轉。這些影響可能互相抵銷，也可能加強。	Look for squirt at the start, swerve along the way and throw at contact. These effects can offset or reinforce one another.
+theoryT09RankZero	0 不加塞	0 不加側旋	0 No sidespin
+theoryT09First	默认首选	優先考慮	Start here
+theoryT09RankOne	1 少量塞	1 少量側旋	1 A little spin
+theoryT09Test	先试够不够	試試夠不夠	See if it’s enough
+theoryT09RankTwo	2 增加塞量	2 增加側旋	2 More spin
+theoryT09Adjust	核对补偿	確認瞄準修正	Check your aim
+theoryT09RankThree	3 大偏心	3 偏離較遠	3 Large offset
+theoryT09Train	专门练习	專門練習	Practice separately
+theoryT09OrderAX	加塞的选择顺序：先看不加塞的路线，再试少量塞，需要时增加塞量；较大偏心需要专门练习。这不是统一的打点刻度。	先看不加側旋的路線，再試少量側旋，需要時再增加。擊球點偏離球心較遠時需要專門練習。這是選擇順序，沒有規定每一步的擊球點。	Start without sidespin. Try a little and increase only as needed. A large tip offset takes separate practice. These steps give an order to try, without specifying fixed tip positions.
+learnSpinControl	拖动切角改变球形，再选择旋转状态比较方向。三条线是示意，不随切角计算精确分离角；默认球形为 30° 半球。	拖曳滑桿改變切角和球形，再選擇旋轉狀態來比較方向。三條線只畫出大致走向，不會隨切角計算精確的分離角。預設切角是 30°，也就是打半顆球。	Move the slider to change the cut, then select a spin to compare directions. The three lines are guides. They don’t recalculate exact separation angles for each cut. The default is a 30° half-ball hit.
+learnSpinHeading	看打点，也要看碰球时的旋转	看擊球點，也看碰球時的旋轉	Check tip position and spin at contact
+learnSpinLead	打了低杆，母球碰后却没有拉回来，并不一定是打点选错了。后旋可能在到达目标球之前已经消失。判断碰后走向，要把打点、力度和球距联系起来，看看母球碰球时还带着怎样的旋转。	打低桿後母球沒有拉回來，可能是後旋在碰到目標球前就消失了，未必是擊球點選錯。要預判母球碰球後的走向，得把擊球點、力道和球距放在一起看，估計碰球時還剩下多少旋轉。	If a low hit fails to draw the cue ball back, the backspin may have worn off before contact. Your tip position may have been fine. Consider tip position, speed and distance together to estimate the spin at contact and predict the path.
+learnSpinIntroNote	先比较前后旋怎样影响碰后路线，再看左右塞怎样影响吃库。加塞带来的瞄准变化，另见「{page}」。	先比較前後旋如何影響碰球後的路線，再看側旋怎麼改變碰庫後的方向。想知道加側旋後怎麼瞄準，請看「{page}」。	First compare what topspin and backspin do after ball contact. Then see how sidespin changes a rebound. For help with aim, see {page}.
+learnSpinTangent	从切线看前旋与后旋	從切線看前旋和後旋	Topspin and backspin relative to the tangent
+learnSpinTangentLead	先把目标球离开方向当作参照，与它垂直的方向就是切线。忽略球间摩擦时，切球后的母球最初沿切线出发，随后前旋或后旋通过台呢摩擦改变路线。图中用三条直线概括最终偏向哪边；点选状态可以高亮对应线。	先看目標球離開的方向，和它垂直的就是切線方向。理想碰撞下忽略球間摩擦，切球時母球先沿切線方向離開，接著前旋或後旋會透過檯布摩擦改變路線。三條直線表示最後大致往哪一側偏。點選旋轉狀態，對應的線就會亮起。	Use the object ball’s path as your reference. The tangent is perpendicular to it. On an ideal cut with no friction between the balls, the cue ball starts along the tangent. Friction with the cloth then lets topspin or backspin bend its path. The straight lines show the eventual directions. Select a spin to highlight its line.
+learnSpinState	旋转状态	旋轉狀態	Spin
+learnSpinReference	示意角 ≈ {angle}°	示意角 ≈ {angle}°	Guide ≈ {angle}°
+learnSpinStun	斯登（Stun）：碰球时几乎没有前旋和后旋。切球后母球大致沿切线走，与目标球离开方向约成 90°，这就是切线法则。正球打成这种状态时，母球才会留在碰撞附近，也就是定杆。	母球碰球時幾乎沒有前後旋，英文稱為 Stun。打角度球時，母球大致沿切線方向離開，和目標球的走向約成 90°。這就是切線法則。用相同狀態打直球正碰，母球才會停在碰撞點附近，也就是定桿。	A stun shot reaches the object ball with little or no topspin or backspin. On a cut the cue ball leaves along the tangent, about 90° to the object ball’s path. That’s the tangent line rule. On a straight-in full hit, stun keeps the cue ball near the contact point for a stop shot.
+learnSpinFollow	前旋：碰球后，母球路线逐渐向前偏离切线。自然滚动是前旋的一种特定状态；切角约在 14°–49° 时，最终路线相对原入射方向大约偏转 30°。这是方便估计的 30° 法则，不能套在所有高杆球上。	有前旋時，母球碰球後會逐漸從切線往前彎。自然滾動是前旋的一種特定狀態。母球自然滾動、切角約 14°–49° 時，穩定後的方向會比原來的入射方向偏約 30°。這個 30° 法則方便估計，但不適用於所有高桿球。	Topspin gradually bends the cue ball forward from the tangent. Natural roll is a specific state of topspin. With natural roll and cuts of about 14°–49°, the cue ball settles about 30° from its incoming direction. The 30° rule is a handy estimate. It doesn’t apply to every high hit.
+learnSpinDraw	后旋：碰球时若还保留后旋，母球路线会逐渐向切线后方偏。在这类理想切球中，最终路线与目标球方向的夹角大于 90°；具体能拉回多少，取决于剩余后旋、速度和切角。	碰球時還有後旋，母球接下來就會從切線往後彎。理想切球時，穩定後的走向和目標球方向夾角大於 90°。能拉回多少，取決於剩下的後旋、速度和切角。	Backspin remaining at contact bends the path back from the tangent. On an ideal cut like this, the final path makes an angle greater than 90° with the object ball’s direction. How much draw you get depends on the remaining backspin, speed and cut angle.
+learnSpinGuideNote	图中相对进球线固定画出 90°、60°、120°，只帮助辨认切线、前偏和后偏，不表示真实轨迹会沿直线立即转向。上面的 30° 法则则以原入射方向为基准，两种角度不要混用。要比较不同打点的模拟轨迹，可打开「{page}」。	圖中以目標球進球線為準，固定畫出 90°、60° 和 120°，用來分辨切線、往前偏和往後偏。實際路線會逐漸彎曲。30° 法則則是從母球原來的入射方向量起，別混用這兩種角度。想比較不同擊球點的模擬路線，請看「{page}」。	The diagram uses fixed angles of 90°, 60° and 120° from the object ball’s line to the pocket. They illustrate the tangent, forward bend and backward bend. Actual paths curve gradually. The 30° rule measures from the incoming cue ball path. Keep those references separate. Compare simulated paths at different tip positions in {page}.
+learnSpinTerms	母球旋转状态	母球的旋轉狀態	Cue ball spin at a glance
+learnSpinStunTerm	母球仍在前进，但几乎没有前后旋。这是滑动的一种特殊状态，不能把所有滑动都叫斯登。	母球向前滑動，幾乎沒有前後旋。這只是滑動的一種狀態。母球滑動時也可能帶有前旋或後旋。	The cue ball slides forward with little or no topspin or backspin. Stun is one form of sliding. A sliding ball can also have topspin or backspin.
+learnSpinRollTerm	前进速度与向前滚动的转速匹配：v = Rω。球与台呢的接触处没有相对滑动。	前進速度和向前滾動的轉速相配，v = Rω。母球接觸檯布的那一點沒有滑動。	Forward speed matches the rate of roll, v = Rω. The point touching the cloth doesn’t slip.
+learnTopspin	前旋	前旋	Topspin
+learnSpinTopTerm	球向前转，但转速未必与行进速度匹配；有前旋，不一定已经自然滚动。	母球往前轉，但轉速未必和前進速度相配。有前旋時，母球不一定已自然滾動。	The cue ball spins forward, though the spin may not match its speed. Topspin alone doesn’t imply natural roll.
+learnSpinBackTerm	球向前走，却向后转。台呢摩擦会逐渐消耗后旋，碰球时是否还剩下后旋很关键。	母球往前走，卻往後轉。檯布摩擦會逐漸消耗後旋，關鍵在碰球時還剩下多少。	The cue ball travels forward while spinning backward. Friction with the cloth gradually wears off the backspin. Check how much remains at contact.
+learnSpinTransition	以低杆为例，母球可能先带后旋向前滑行，随后后旋减到接近零，再逐渐获得前旋，最后进入自然滚动。碰球可能发生在这段过程中的任何时刻。同样的打点，换了球距或力度，碰球时的状态就可能不同；高杆也可以很快进入自然滚动，不必先经历无旋阶段。	打低桿時，母球可能先帶後旋往前滑，後旋慢慢減到接近零，再逐漸產生前旋，最後自然滾動。碰球可能發生在任何階段。即使擊球點相同，球距或力道不同，碰球時的旋轉也會不同。打高桿時，母球可以很快進入自然滾動，不必先經過沒有前後旋的階段。	After a low hit, the cue ball can slide with backspin, lose most of it, pick up topspin and finally roll naturally. It may hit the object ball at any stage. Even with the same tip position, distance or speed can change the spin at contact. A high hit can reach natural roll quickly without passing through zero spin first.
+learnSpinAimNote	切角、假想球与瞄准点本身见「{page}」；本页不重复瞄准几何。	切角、假想球和瞄準點的幾何關係，請看「{page}」。	See {page} for the geometry of cut angles, ghost balls and aim points.
+learnSpinTip	打点如何产生旋转	擊球點怎麼影響旋轉？	How tip position creates spin
+learnSpinTipLead	从出杆方向看，皮头打在球心上方或下方，会产生不同的前后旋；打在左侧或右侧，则会加入侧旋，也就是左右塞。上下与左右打点可以组合，但偏离球心越多，越需要控制好出杆。	沿著出桿方向看，皮頭打在球心上方會產生前旋，打在下方會產生後旋。打在左邊或右邊會加上側旋，也就是左塞或右塞。上下和左右的偏移可以搭配，離球心越遠，越要把出桿控制好。	Looking along the cue, strike above center for topspin or below center for backspin. A hit to the left or right adds sidespin. You can combine vertical and horizontal offsets. Farther from center, stroke accuracy matters more.
+learnSpinTipVertical	高杆和低杆先改变的是母球出发时的旋转。能有多少旋转保留到碰球，要结合力度和路程判断，再据此预计碰后路线。	打高桿或低桿，先改變的是母球出發時的旋轉。判斷碰球時還剩多少旋轉，要看力道和走過的距離，再用來估計碰球後的走向。	A high or low hit sets the initial spin. Allow for speed and travel distance to estimate how much spin remains at contact, then predict the path.
+learnSpinTipSide	左右塞常用来调整吃库后的路线，但它的影响从出杆时就开始了。即使母球还没碰到库，也可能需要考虑挤偏、弧线和球间投掷。	側旋常用來調整碰庫後的路線，影響卻從出桿時就開始。母球還沒碰庫，也可能要考慮出發時的偏移、途中彎曲和目標球受摩擦造成的偏轉。	Sidespin often changes the route off a rail, but its effects start with the stroke. Squirt, swerve and throw can all matter before the cue ball reaches a rail.
+learnSpinTipNote	图中虚线圈半径约为球半径的 {percent}，与 App 可选打点范围一致。它是练习时的范围参照，圈内也仍需良好的皮头、巧粉和出杆。	虛線圈的半徑約為母球半徑的 {percent}，和 App 可選的擊球點範圍一致。這是練習時的參考。即使打在圈內，皮頭狀況、上巧粉和出桿品質仍然重要。	The dashed circle has a radius of about {percent} of the ball’s radius, matching the app’s tip position range. Use it as a practice guide. Even inside the circle, tip condition, chalk and stroke quality matter.
+learnSpinLimit	最小加塞与打滑极限	減少多餘的側旋，留意滑桿界線	Using less sidespin and avoiding miscues
+learnSpinMinimum	先用厚薄、力度和高低杆安排路线；如果已经能到合适的位置，就不必额外加左右塞。确实需要改变吃库路线时，再用能完成目的的塞量。这样更容易分清失误来自瞄准、力度，还是加塞后的补偿。	先用厚薄、力道和高低桿安排路線。已經能走到位，就不必再加側旋。確實需要改變碰庫方向時，再加足夠的側旋。這樣比較容易分辨失誤來自瞄準、力道，還是加側旋後的修正。	Plan the route with hit fraction, speed and vertical tip position first. If that gives you position, leave out sidespin. When you need a different rebound, add just enough spin. This makes it easier to tell whether an error came from aim, speed or the adjustment for spin.
+learnSpinOffset	打点越靠近球边，越容易滑杆。App 将可选打点限制在球半径的 {percent}，即约 {radius}R 范围内。这个距离按上下和左右的合成偏移计算：已经打得很高或很低时，就不能再横向加同样多的塞。	擊球點越靠近球邊，越容易滑桿。App 將擊球點的偏移限制在母球半徑的 {percent}，約為 {radius}R。這是上下和左右合起來的總偏移。打得很高或很低時，左右能偏移的距離就會變小。	A hit near the edge increases the risk of a miscue. The app limits tip contact to {percent} of the ball’s radius, about {radius}R from center. This is the combined vertical and horizontal offset. Hitting high or low leaves less room for sidespin.
+learnSpinLimitNote	真实的滑杆边界还受皮头、巧粉和击球条件影响。练习从较小偏移开始，不要把图中的边界当作每杆都要打到的位置。	實際會不會滑桿，還要看皮頭、巧粉和擊球條件。從小幅偏移開始練習，不必每一桿都打到圖中的界線。	The actual miscue limit depends on the tip, chalk and shooting conditions. Start with small offsets. There’s no need to aim for the limit on every shot.
+learnSpinRail	左右塞与吃库反弹	側旋和碰庫後的反彈	Sidespin off a rail
+learnSpinRailLead	碰库时，母球的侧旋会通过与库边的摩擦改变反弹方向。「入射角约等于反射角」可以作为最初的镜面参照，但真实库边并不是镜子；即使没有左右塞，速度、前后旋和库边条件也会让结果偏离这个参照。	碰庫時，側旋會透過母球和庫邊的摩擦改變反彈方向。可以先用入射角約等於反射角來估計。實際上，即使不加側旋，球速、前後旋和庫邊狀況也會讓結果和鏡面反射不同。	Friction between the cue ball and the cushion lets sidespin change the rebound. Start by picturing equal angles in and out. Even without sidespin, speed, topspin or backspin and cushion conditions can alter that mirror-like path.
+learnSpinRunning	顺塞（Running）：在当前这次吃库中，侧旋有助于母球继续沿库边的行进方向走。与相近条件下的无塞球比较，反弹通常更开，也就是更偏离库边法线。	順塞會幫助母球繼續沿著原來的方向順著庫邊走。其他條件相近時，和不加側旋相比，反彈角通常更大，路線更偏離庫邊的垂直方向。	Running sidespin helps the cue ball keep moving in the same direction along the rail. Compared with a similar shot without sidespin, it usually produces a wider rebound, farther from the perpendicular to the rail.
+learnSpinReverse	逆塞（Reverse）：侧旋与这次沿库行进的方向相反，反弹通常更收，靠近库边法线；塞量足够大时，还可能改变沿库方向。	逆塞會抵消母球沿庫邊行進的趨勢，反彈角通常會縮小，路線更接近庫邊的垂直方向。側旋夠強時，甚至可能讓母球沿庫邊反向走。	Reverse sidespin opposes the cue ball’s motion along the rail. The rebound usually narrows toward the perpendicular. Enough reverse spin can even reverse the direction of travel along the rail.
+learnSpinSideSense	左塞不固定等于顺塞，右塞也不固定等于逆塞，要看母球碰哪条库、从哪边来。先比较同一入射路线下的变化，再把它用到需要改变吃库方向的走位中。	左塞不一定是順塞，右塞也不一定是逆塞。要看母球從哪邊來、碰哪一邊的庫。先用同一條入射路線比較，再用來調整實際走位。	Left spin doesn’t always run and right spin doesn’t always check. It depends on which rail the cue ball hits and where it comes from. Compare shots with the same incoming path before using spin to change a route.
+learnSpinRailNote	这幅图只比较反弹变开、变收的方向，不给出实测角度。想进一步比较不同塞量，可以打开「{page}」查看对应模拟轨迹。	這張圖只比較反彈角變大或變小的方向，沒有標示實測角度。要比較不同側旋量，請到「{page}」查看模擬路線。	The diagram compares wider and narrower rebounds without giving measured angles. Open {page} to compare simulated paths with different amounts of sidespin.
+learnSpinAtlasOpen	打开{page}	打開「{page}」	Open {page}
+learnSpinAtlasDetail	中杆 · 8 档左右塞 · 吃库后出射	中桿 · 8 段左右塞 · 碰庫後的走向	Center height · 8 sidespin settings · Rebound paths
+learnSpinAdjust	加塞还会改变瞄准	加側旋也會改變瞄準方式	How sidespin changes your aim
+learnSpinAdjustDetail	加塞后，母球可能不沿杆指向直走，目标球也可能因碰撞摩擦偏离理想离开方向。因此先确定要用什么打法，再核对瞄准，比先瞄好、临出杆才决定加塞更容易保持一致。	加側旋後，母球可能偏離球桿指向，目標球也可能受摩擦影響而偏離理想方向。先決定打法再核對瞄準，比瞄好之後才臨時加側旋更容易打得穩。	With sidespin, the cue ball may leave the cue’s line, and friction can push the object ball off its ideal path. Decide how to play the shot before checking your aim. Adding spin at the last instant makes the shot harder to repeat.
+learnSpinCorrectionDetail	投掷 · 挤偏 · 弧线：几何之外的偏差	目標球偏轉、母球出發偏移和途中彎曲	Throw, squirt and swerve beyond the ideal lines
+learnSpinSquirt	练挤偏认知	練習短距離加塞瞄準	Practice squirt on short shots
+learnSpinSquirtDetail	直球近台 · 比较带塞后的瞄准变化	近距離直球 · 比較加側旋後的瞄準變化	Short straight shots · Compare aim with sidespin
+learnSpinChartDetail	8 档高低杆 · 碰后轨迹对比	8 種擊球點高度 · 比較碰球後的路線	8 tip heights · Compare paths after contact
+learnSpinAimDetail	切角 · 假想球 · 接触点	切角 · 假想球 · 接觸點	Cut angle · Ghost ball · Contact point
+learnSpinHigh	高杆 → 前旋	高桿 → 前旋	High → topspin
+learnSpinLow	低杆 → 后旋	低桿 → 後旋	Low → backspin
+learnSpinLeft	左塞 → 侧旋	左塞 → 左側旋	Left → left spin
+learnSpinRight	右塞 → 侧旋	右塞 → 右側旋	Right → right spin
+learnSpinCircle	虚线内：建议打点范围	虛線內為建議的擊球點範圍	Aim inside the dashed circle
+learnSpinRadius	打点范围 ≤ {radius}R	擊球點偏移 ≤ {radius}R	Offset ≤ {radius}R
+learnSpinInside	区内：塞可传递	圈內可帶側旋	Inside · Spin is possible
+learnSpinOutside	区外：易滑杆	圈外容易滑桿	Outside · Miscue risk
+learnSpinIncoming	入射	入射	In
+learnSpinPlain	无塞	無側旋	No side
+learnSpinOpens	顺塞更开	順塞較開	Running
+learnSpinCloses	逆塞更闭	逆塞較收	Reverse
+learnSpinStunTag	切线 90°	切線 90°	Stun 90°
+learnSpinFollowTag	前旋前弯	前旋往前彎	Topspin
+learnSpinDrawTag	后旋后弯	後旋往後彎	Backspin
+theoryT03CentersAX	碰撞时的两球连心线	碰撞時的兩球球心連線	Line through both ball centers at contact
+theoryT03RightAngle	切线与连心线成 90°	切線和球心連線成 90°	The tangent is at 90° to the line of centers
+learnSpinStunPath	母球沿切线离开，示意分离角 90°	母球沿切線方向離開，示意分離角 90°	The cue ball leaves along the tangent, shown at 90°
+learnSpinFollowPath	母球带前旋，碰后向前弯	母球帶前旋，碰球後往前彎	Topspin bends the cue ball’s path forward
+learnSpinDrawPath	母球带后旋，碰后向后弯	母球帶後旋，碰球後往後彎	Backspin bends the cue ball’s path back
+learnSpinWider	顺塞通常让反弹角更大	順塞通常讓反彈角變大	Running sidespin usually widens the rebound
+learnSpinNarrower	逆塞通常让反弹角更小	逆塞通常讓反彈角變小	Reverse sidespin usually narrows the rebound
+learnSpinRailEntry	母球入射方向	母球的入射方向	Incoming cue ball path
+learnSpinRailNoSide	无左右塞时的反弹	沒有側旋時的反彈	Rebound without sidespin

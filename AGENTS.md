@@ -8,6 +8,13 @@
 
 在 Codex 中处理本仓库的任何请求时，先完整读取并遵循 [`.agents/skills/cursor-project-adapter/SKILL.md`](.agents/skills/cursor-project-adapter/SKILL.md)。该技能负责把现有 `.cursor/rules/`、`.cursor/agents/`、`.cursor/skills/` 与 `.kiro/steering/` 按当前任务路由到 Codex；专项文件仍为真源，禁止仅凭本页摘要替代读取。
 
+## 产品全书维护（本项目所有开发会话）
+
+- 开发、修复、内容、测试、文档、配置与发布资料任务自动启用 [`$product-handbook`](.agents/skills/product-handbook/SKILL.md)。首次写入前完整读取技能并执行，续聊换任务也适用。无需用户点名。未自动发现技能时直接读取上述仓内文件。规则和适配器指向同一流程，每项任务只执行一遍。
+- 主控在开发、内容、配置、测试与发布资料任务开工时运行 `python3 -IB scripts/handbook/session.py start '主题或路径'`，按命中项回查原件。查询、仅评估及只读任务到此为止。用户暂停、要求不写或限定范围时遵从用户指令。
+- 获准修改并完成验证后，主控在交付前运行 `python3 -IB scripts/handbook/session.py finish --task 任务代号 --reason '为何修改' --verification '实测和未测范围' --path 仓内相对路径`。替换参数，代号用英文数字点横线，路径可重复传入。未提交和跨会话改动也要收尾。并行子任务向主控交付，由主控合并后执行一次。
+- 确认输出的资料代、缺口与过期项。检测到变化时按 [维护手册](tasks/product-handbook/OPERATIONS.md) 回查受影响内容，更新相关主卡或留下待核证据。不得自动批准、记录个人信息或推定上线。暂停标记为 `tasks/product-handbook/PAUSED`。维护失败保留旧代，注明缺口。
+
 ## 球桌页面统一规范（2026-10-21）
 
 新增、修改或验收任何带球桌的页面，先读 [`docs/design/table-pages/球桌页面统一规范.md`](docs/design/table-pages/球桌页面统一规范.md)，按配套[检查表](docs/design/table-pages/球桌页面检查表模板.md)逐项记录“继承／按业务调整／不适用及理由”。新页/整页迁移/首次接手完整判定TP01–TP36；局部修改复核影响项与依赖，不机械重跑全部设备。适用项复用组件与行为，不适用项按页面任务省略或提供合理替代；未实现/未测试不能当不适用。共用决定必须回填现行规范和来源表，页面例外留在页面卡；不能仅凭C56旧稿或默认截图交付。详细执行由球桌适配技能与开发/测试/审查角色规则接入。

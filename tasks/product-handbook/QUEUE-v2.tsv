@@ -1,0 +1,37 @@
+id	plan	depends	status	generation	owner	objects	output	evidence	updated	legacy	note
+B01	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6		已接收	2	orchestrator	B01	runs/B01/2	runs/B01/2/RESULT.md	2026-12-21T02:00:27+08:00	已接收@1 CHANGES.tsv,INPUT.tsv,RESULT.md	orchestrator
+B02	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	B01	已接收	2	orchestrator	B02	runs/B02/2	runs/B02/2/RESULT.md	2026-12-21T02:03:17+08:00	已认领@1 	orchestrator
+B03	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	B02	已接收	2	orchestrator	B03	runs/B03/2	runs/B03/2/RESULT.md	2026-12-21T02:11:31+08:00	待排@1 	离线三域试点
+F01	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	B01	已接收	2	custody	F01	runs/F01/2	runs/F01/2/RESULT.md	2026-12-21T02:05:53+08:00	已认领@1 	orchestrator
+F02	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	F01	待排	2					2026-12-21T02:00:15+08:00	待排@1 	保留第一代，旧认领不自动复用
+F03	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	F02	待排	2					2026-12-21T02:00:15+08:00	待排@1 	保留第一代，旧认领不自动复用
+I01	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	B01	已接收	2	surfaces	I01	runs/I01/2	runs/I01/2/RESULT.md	2026-12-21T02:14:23+08:00	已认领@1 	复核104视图70路由及8待核
+I02	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	B01	已接收	2	content	I02	runs/I02/2	runs/I02/2/RESULT.md	2026-12-21T02:14:23+08:00	已认领@1 INPUT.tsv,c042.json	双方115卡及独立八条声明对齐
+I03	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	B01	已接收	2	sol-physics	I03	runs/I03/2	runs/I03/2/RESULT.md	2026-12-21T02:10:04+08:00	已认领@1 	计算链盘点接收，未验运行证据另列
+I04	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	B01	已接收	2	surfaces	I04	runs/I04/2	runs/I04/2/RESULT.md	2026-12-21T02:14:23+08:00	已认领@1 	复核资产配置排除与课程引用
+I05	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	B01	已接收	2	sol-data	I05	runs/I05/2	runs/I05/2/RESULT.md	2026-12-21T02:14:23+08:00	已认领@1 	复核10卡29条链路仅限静态
+I06	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	B01	已接收	2	sol-data	I06	runs/I06/2	runs/I06/2/RESULT.md	2026-12-21T02:14:23+08:00	已认领@1 	复核7路径与双入口反查
+I07	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	B01	已接收	2	sol-release	I07	runs/I07/2	runs/I07/2/RESULT.md	2026-12-21T02:16:26+08:00	已认领@1 	抽核175市场与语言官网静态来源
+I08	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	B01	已接收	2	sol-release	I08	runs/I08/2	runs/I08/2/RESULT.md	2026-12-21T02:16:26+08:00	已认领@1 	复核R19和T15及历史缺口
+S01	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	B02,I02	已接收	2	orchestrator	S01	runs/S01/2	runs/S01/2/RESULT.md	2026-12-21T02:14:34+08:00	待排@1 	八条依据及隔离反例
+S02	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S01,I01,I05,I06	已接收	2	daily-editor	S02	runs/S02/2	runs/S02/2/RESULT.md	2026-12-21T02:19:01+08:00	待排@1 	三片十五声明及跨日反例
+S03	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S01,I03,I04,I08	已接收	2	fps-editor	S03	runs/S03/2	runs/S03/2/RESULT.md	2026-12-21T02:19:01+08:00	待排@1 	十一声明与隔离反向验证
+S04	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	B03,S01,S02,S03,M02	已接收	2	orchestrator	S04	runs/S04/2	runs/S04/2/RESULT.md	2026-12-21T02:25:17+08:00	待排@1 SAMPLES.md,pilot.json	两轮隔离证据及独立评分
+V01	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S04,I01,I08	已接收	2	editorA	V01	runs/V01/2	runs/V01/2/RESULT.md	2026-12-21T02:39:36+08:00	待排@1 	分册原件及逐项回执已核对未绑定正式包
+V02	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S04,I01,I06	已接收	2	editorA	V02	runs/V02/2	runs/V02/2/RESULT.md	2026-12-21T02:39:36+08:00	待排@1 	分册原件及逐项回执已核对未绑定正式包
+V03	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S04,I01,I04	已接收	2	editorA	V03	runs/V03/2	runs/V03/2/RESULT.md	2026-12-21T02:39:36+08:00	待排@1 	分册原件及逐项回执已核对未绑定正式包
+V04	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S04,I02	已接收	2	editorA	V04	runs/V04/2	runs/V04/2/RESULT.md	2026-12-21T02:39:36+08:00	待排@1 	分册原件及逐项回执已核对未绑定正式包
+V05	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S04,I03,I08	已接收	2	editorA	V05	runs/V05/2	runs/V05/2/RESULT.md	2026-12-21T02:39:36+08:00	待排@1 	分册原件及逐项回执已核对未绑定正式包
+V06	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S04,I04	已接收	2	editorA	V06	runs/V06/2	runs/V06/2/RESULT.md	2026-12-21T02:39:36+08:00	待排@1 	分册原件及逐项回执已核对未绑定正式包
+V07	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S04,I05	已接收	2	editorB	V07	runs/V07/2	runs/V07/2/RESULT.md	2026-12-21T02:39:36+08:00	待排@1 	分册原件及逐项回执已核对未绑定正式包
+V08	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S04,I05,I06	已接收	2	editorB	V08	runs/V08/2	runs/V08/2/RESULT.md	2026-12-21T02:39:36+08:00	待排@1 	分册原件及逐项回执已核对未绑定正式包
+V09	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S04,I06,I07	已接收	2	editorB	V09	runs/V09/2	runs/V09/2/RESULT.md	2026-12-21T02:39:36+08:00	待排@1 	分册原件及逐项回执已核对未绑定正式包
+V10	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S04,I04,I07	已接收	2	editorB	V10	runs/V10/2	runs/V10/2/RESULT.md	2026-12-21T02:39:36+08:00	待排@1 	分册原件及逐项回执已核对未绑定正式包
+V11	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S04,I08	已接收	2	editorB	V11	runs/V11/2	runs/V11/2/RESULT.md	2026-12-21T02:39:36+08:00	待排@1 	分册原件及逐项回执已核对未绑定正式包
+V12	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S04,I07,I08,F01	已接收	2	editorB	V12	runs/V12/2	runs/V12/2/RESULT.md	2026-12-21T02:39:36+08:00	待排@1 	分册原件及逐项回执已核对未绑定正式包
+W01	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S04	已接收	2	orchestrator	W01	runs/W01/2	runs/W01/2/RESULT.md	2026-12-21T02:37:26+08:00	待排@1 	离线站点双宽度及中断测试
+W02	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	W01	已接收	2	orchestrator	W02	runs/W02/2	runs/W02/2/RESULT.md	2026-12-21T02:39:36+08:00	待排@1 	核对工作代及两份打印稿
+M01	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	B03,S01	已接收	2	orchestrator	M01	runs/M01/2	runs/M01/2/RESULT.md	2026-12-21T02:18:33+08:00	待排@1 	隔离九测及双页反向依赖
+M02	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	M01,F01	已接收	2	orchestrator	M02	runs/M02/2	runs/M02/2/RESULT.md	2026-12-21T02:19:01+08:00	待排@1 	真实全量对照及隔离恢复
+M03	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	S04,M02	已接收	2	orchestrator	M03	runs/M03/2	runs/M03/2/RESULT.md	2026-12-21T02:37:26+08:00	待排@1 	真实设备结果归档与四项回执
+Q01	d4c07b0374dcd6f98bcfe17a8e333ccb2906fc73e88527d85359860080f56eb6	V01,V02,V03,V04,V05,V06,V07,V08,V09,V10,V11,V12,W02,M03	已接收	2	orchestrator	Q01	runs/Q01/2	runs/Q01/2/RESULT.md	2026-12-21T02:49:09+08:00	待排@1 	静态全书十二册及合并盲查通过实包与发布另计

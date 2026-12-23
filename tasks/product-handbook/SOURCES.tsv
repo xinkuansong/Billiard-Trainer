@@ -1,0 +1,82 @@
+anchor	checked_at	path	lines	locator	line_sha256
+NAV	2026-12-20	CuePhys/App/AppRouter.swift	15-32	AppTab 原名和标题键	027574fb128ea4cc248e8ad920e91aa8e472c166c21a7411b7ec65d831919309
+NAV	2026-12-20	CuePhys/App/MainTabView.swift	60-70	HistoryCalendarView 与详情分离	36b0515445539fd2942d7959bc3703d4f75440a57cf1c3b5c6007de5bc14a757
+NAV	2026-12-20	CuePhys/Core/Localization/CueLanguage.swift	5818-5819	练习和记录的简中文案	6c67937f1f9a9ec9c51cd5ead752521017c9dbb4230c02ca710565071a29eb26
+ROUTE	2026-12-20	docs/design/v47/route-coverage.csv	1-3	view 和 scope 等登记字段	53c931c8559020102268a26e4733585560ee607b0af372f94253812532e4545c
+ROUTE	2026-12-20	scripts/verify_v47_ui_baseline.py	99-111	局部路由签名不能证明完整覆盖	970e0c0386654189e0faaf8e11a13eb0fa5633433870d4f8b278dc57804494da
+ROUTE	2026-12-20	tasks/app-interface-redesign/PAGE-INVENTORY.md	1-5	历史页面族和 P 编号	a40239e036753d3d9c303b05554750a641ac071ea9654d24a1d4f58eb7515c24
+BRAND	2026-12-20	docs/design/CuePhys品牌视觉标准.md	42-48	五 Tab 当前保留决定	3f4a33435aee9d139f5467134bac872623f202e86575100022ca7e245052a37f
+BRAND	2026-12-20	docs/01-产品愿景与定位.md	1-5	历史定位与改名	10a18602ee85bfe3307dd631b6cc0d0242d42f840bd78a68f703c0817b99a028
+CONTENT	2026-12-20	.kiro/steering/content-data-contract.md	33-44	原件与派生物	721e77e60e8ceaea3bb0beab152b7449a57b0ce1033b5d291071342f9dbf381b
+CONTENT	2026-12-20	.kiro/steering/content-data-contract.md	181-188	稳定 ID 和序列命名	24b5c643d16e261cd3f5ca3e155e92193057d4de6d2a9c4dc1bee83007ddc756
+CONTENT	2026-12-20	tasks/i18n-20261213/inventory.py	53-66	既有扫描写原专项，不直接重跑	a5e262a4d0bbfd43103884717fb90c98139f19a98bc431b4bc66ae7b09fbdc19
+CONTENT	2026-12-20	tasks/i18n-20261213/content.csv	50	课程中英文标题与源文件摘要	e2acecc285989576f845e4e4e962022c3f2ab35b9d66f01735c8b821b3432a33
+DRILL	2026-12-20	CuePhys/Resources/Drills/positioning/drill_c042.json	2-15	课程 ID 与 isPremium	3f502eaf6f6614ea0721fdc57dff019da6ca1e1499076cfd552e656527fac617
+DRILL	2026-12-20	CuePhys/Data/Services/DrillContentService.swift	601-626	加载索引及 Bundle 解码	5c922ebfa4f501ebb645589dc2a38851b2f02b8866e5543945cbb97963207f84
+DRILL	2026-12-20	CuePhys/Features/DrillLibrary/Views/DrillDetailView.swift	74-78	详情锁定条件	d1244843588f15e18cdde1cb70bc24338b76516340630fd753a73c984be48090
+DRILL	2026-12-21	tasks/phases/P18-release-convergence.md	267	T-P18-29 改价已废止	528f672c26c0d5afd8133eb2bdcb872311a5abcd3b1693a69dd63576045d68c0
+DRILL	2026-12-21	tasks/launch-20261110/2027-01-01/AUDIT.md	57	初级蛇彩三入口定稿	c8442c509ccd82a39dae0471ed775bdf778b606edafacd56ebc73ba4319148ea
+PLAN	2026-12-20	CuePhys/Resources/Plans/plan_positioning2.json	3	计划名	77f93d718f6507256f7b2b25c5e8160d93db156a134d25dd1df8fd1877329065
+PLAN	2026-12-20	CuePhys/Resources/Plans/plan_positioning2.json	711	课程引用一	c2b0f0e19313b57f81971a1a650daf30cf93206cb72568fb409b6da90ac5a898
+PLAN	2026-12-20	CuePhys/Resources/Plans/plan_positioning2.json	767	课程引用二	c2b0f0e19313b57f81971a1a650daf30cf93206cb72568fb409b6da90ac5a898
+PLAN	2026-12-20	CuePhys/Resources/Plans/plan_positioning2.json	842	课程引用三	c2b0f0e19313b57f81971a1a650daf30cf93206cb72568fb409b6da90ac5a898
+PLAN	2026-12-20	scripts/verify_tutorial_sync.py	831-834	计划引用检查	88ad928382ac0e059aaa46222895d539f0c71023acbd82c3ac220229b367b705
+FIG	2026-12-20	scripts/verify_tutorial_sync.py	149-158	课程序列与试录	3715f51a2b9df8b99ab39aa34792fcadf906a63c36e8c0443a62720593e156ad
+FIG	2026-12-20	scripts/verify_tutorial_sync.py	374-378	精讲结构检查	0ddb244caa78922f7c51b9bd2f7f36b14ef64e1ba996c1803baa8873efdaab6a
+FIG	2026-12-20	scripts/verify_tutorial_sync.py	501-510	球形子集检查	841280bd26be178bbea2edfb6cbd4633efa6095095b98436f1684008ca9723a7
+FIG	2026-12-20	scripts/publish_tutorial_figures.py	227-238	精讲图缺失与孤儿	032a614191716cd0913bf5dbe5d3e5a56ca3ee59bbd5c6697548ed5ef28e30ea
+TABLE	2026-12-20	docs/design/table-pages/球桌页面统一规范.md	1-5	规范及检查表入口	2ffd8073dbf3d37aabddb07445c82b7d0347e0b7e0ff8b0dd6259f8e4bb86003
+TABLE	2026-12-20	tasks/table-page-adaptation/PAGE-INVENTORY.md	1-10	球桌历史消费者清单	35db8087a951d596dc1e174ac0c3fec92a764564a920fa010503c020290db730
+DAILY	2026-12-21	tasks/daily-adaptive/CURRENT.md	1-9	每日清台现行交接入口	e99b7d382dc4c9dba73ed1ce56dfaf8911e3fb1867e9fe87c5c735c39befcfc3
+DAILY	2026-12-20	CuePhys/App/MainTabView.swift	195-196	每日清台路由进入 FreePlayView	cbead0d2b091fd63b8504cfb71a68ed462800f2d0f42343a227d5bb802e48431
+DAILY	2026-12-20	CuePhys/Features/PositionPlay/ViewModels/DailyClearanceController.swift	87-88	新挑战与首次开球限制	1cb585b739caa7923edf12e2f9950182e9a1cc0432406aec6bb9ae66698c16e3
+DAILY	2026-12-20	CuePhys/Features/PositionPlay/ViewModels/DailyClearanceController.swift	102-111	authorizeFirstBreak 和跨日	074a4c733252c78d2aca3c312b57cc8e37580d474e2e311e5b7f39958cd6b70e
+DAILY	2026-12-20	CuePhys/Core/Rules/DailyClearanceRulesEngine.swift	183-193	规则与合法目标集合	e8d99bd4065aa9bee2cd41772e61264baafaf9d133da027aae8048662f44b90e
+STORE	2026-12-20	CuePhys/Data/Services/DailyClearanceStore.swift	44-48	独立存储键	59634d4a4a235447d1bbc747a9e23565105110a9a1e96b5249771a63bd19b2b5
+STORE	2026-12-20	CuePhys/Data/Services/DailyClearanceStore.swift	122-138	已计次判断与清草稿	a972826231ad52d44f5a9f53f39fbc8e1cd12cdc8ce52dfb2c459f6fb22a49aa
+ENGINE	2026-12-20	CuePhys/Core/Physics/EventDrivenEngine.swift	14-25	引擎入口与终止状态	c971e723f92b6b245875439a0ca9f2f8ca449da307145930a2da1772e8deb553
+SOLVER	2026-12-20	CuePhys/Core/PositionPlay/PositionPlaySolver.swift	16-20	走位求解与搜索参数	af711b239ebb63a64f568fdac673a5af2aa381222b6bb7049739797cde863ef2
+REC	2026-12-20	CuePhys/Core/PositionPlay/DailyShotRecommendation.swift	5-23	进攻候选接口	d4e3037ef173d7bfe90a5d314d105bcdf11d85ab5378673ea611adb89e925459
+BANK	2026-12-20	CuePhys/Core/Training/TrainingGridBank.swift	119-128	实际角和分档角	e5b7168cdfea761cc6eb587946950193d8af194c3608e2bb4ca3162ce785e040
+BANK	2026-12-20	CuePhys/Core/Training/TrainingQuestionBank.swift	83-94	旧记录回退和题目生成	f444a158be1e2f8e9676ead571ca7cb58ff6deeed7740c52a54c5251c31f7a9d
+FPS	2026-12-20	CuePhys/Data/Services/UserPreferences.swift	81-87	可选和有效档位	3508c3a49eedeffc4aea9cdaacf4570af378e36ddfa5421cee8a302f44463a6b
+FPS	2026-12-20	CuePhys/Data/Services/UserPreferences.swift	209-216	读取回退与选档写回	847412c75f75a5a05ee1f45287be7f6070c4db9904e41da92b3c0f5e4a5ec073
+FPS	2026-12-20	CuePhys/Core/Scene/AngleSceneView.swift	1435-1444	实际帧率请求及温控	107c1e2891907a57c6a801e36e454473fa6c9a179123eb31635ace73c6ca12c3
+FPS	2026-12-20	tasks/performance-control/LAUNCH-60-20261219.md	3-9	DR-507 取舍与验证限制	ec533450cdcf3e5c7ac4e4fdf6ee6c3f94c695d886ba63a5e2c3abd92ced2de7
+MODEL	2026-12-20	scripts/verify_model_packaging.py	106-113	包内退役模型检查	7eb01c6bd03646638447ed8ba3e392c61fdbdafbbe9bafcd1fc523620ab22677
+MODEL	2026-12-20	CuePhys/Resources/Audio/CREDITS.md	52-58	历史采纳与试听须区分	a6c69589a251403c6a3106e9e554a7a6b869c66a36fcc80210c640bace378c44
+SYNC	2026-12-20	CuePhys/Data/Services/BackendSyncService.swift	303	同步服务入口	d386dfaa1574662250e89073abb9ac43158d9fa009a8d9c62d6aedf65ef2b2bb
+SYNC	2026-12-20	scripts/verify_sync_schema_alignment.py	76-83	双端模型检查的覆盖范围	6b01917f196571224d247d157d91c26107e3535b0b0839ecfce2ac493500570d
+SYNC	2026-12-20	scripts/verify_sync_schema_alignment.py	312-317	警告和阻断规则	04702bb0d4d78ee9b92fdb5cb3ee2b4bc6ebf1874e67a883c0950d0f7a39682c
+SYNC	2026-12-20	backend/src/services/accountDeletion.js	30-44	本地注销代码，不能证明现服	943a7ca37d924671ff28560f9633d123e8f9e8c71f5bc7664cb73a164434b962
+TIME	2026-12-20	CuePhys/Data/Repositories/Local/LocalAccuracyPracticeRepository.swift	68-70	分钟口径	4362dedb72656205dca1c0485331ca7a90fcb3878f7a6e3a21481af2a84c2d1e
+TIME	2026-12-20	CuePhys/Data/Repositories/Local/LocalAccuracyPracticeRepository.swift	91-105	旧记录基线恢复	f339fe2db687f545d4e28fa03d60bbf111ecaaca59a3eafb8c6eea1c48637a45
+TIME	2026-12-20	CuePhys/Features/AccuracyPractice/AccuracyPracticeViewModel.swift	871-885	有效时长条件	efb7a914e7da89949176dfe59f961c331282f04ab86326c18844644f5f636d4e
+ACCESS	2026-12-20	CuePhys/Features/AngleTraining/AngleUsageLimiter.swift	120-145	专项计次与刷新入口	2b0d5a51f69484a0018e7177961c89ff79aeb62d858bfe5d3ea1d318e046f27d
+PRO	2026-12-20	CuePhys/Features/Profile/Views/ProOffer.swift	23	共享展示	af4ff1ecc0df06b9371410e6c1d38401d7c7517ab34b667357d556478f359377
+PRO	2026-12-20	CuePhys/Features/Profile/Views/SubscriptionView.swift	179	购买入口	3411b58f9bab8cda8ad8235012e54e28d7579f5e07cb8663f082e685897d32f9
+PRO	2026-12-20	CuePhys/Features/Profile/Views/SubscriptionStatusView.swift	55	已开通入口	1a886b737a7e85379a2fd6bfadd3204c3877d4d7cebb2026567825066465d988
+TRADE	2026-12-20	CuePhys/Data/Services/SubscriptionManager.swift	22	会员运行状态入口	4af1e155fd2a194bb661b2288c3084e3f8beb7ffc1de02f2176118dda9d886c8
+TRADE	2026-12-21	tasks/PRO-1220.md	34-43	本地跨期模拟证据边界	eb5d2bd373e020cacc0e8fa12477cd72b4aea2d829fe063d5fce1706533ed9f0
+TRADE	2026-12-21	tasks/PRO-1220.md	25-32	真机重登、权益与归因边界	a665d601aba9ca18a3a0fa4f6c63225cf42392ec6fac9a01a3966eb85be4332b
+LANG	2026-12-20	CuePhys/Core/Localization/CueLanguage.swift	5-15	语言配置和编译条件	d24ed2e486e7ee01b9f8641029dd748487e853815f3af658dfac44d9e365502e
+LANG	2026-12-20	project.yml	43	编译排除项	538ca060eefb4706c6f09b2d8941796ce7b4d47abcdf418791da1c796038df9f
+WEB	2026-12-20	../23.website/company-site/docs/R5-CANDIDATE.md	1-5	独立官网发布记录	b21b4587eb4ab7f68cfc9a1f2d536636b605417e096965664a5cfc1715b40859
+MARKET	2026-12-20	tasks/launch-20261110/international-privacy-20261219/CURRENT.md	3-9	专项快照与地区原表入口	d7af374d93a85cfe2af8b3bcd83f65ec09ec98dcf4ec3877365caf57fa01e9f4
+BUILD	2026-12-20	project.yml	33-34	工程配置版本	40ca5fe9b94ff14ac9a56d1242e07e4780fe05d9a6284e8b495d7fa624c48884
+BUILD	2026-12-20	CuePhys/Core/AppMetadata.swift	9-14	读取实际包字段	47d1de6a76dc0bf5a2026ba6f6bb5e770326d6e4e941e317d1ec99f71148c98c
+BUILD	2026-12-20	scripts/Makefile	28	固定归档路径	430e5f87cf01c779d7928fa813a02ed544d5469878272eeeae74ae7984cbf3bb
+BUILD	2026-12-20	scripts/Makefile	417-437	归档和 export 重新归档依赖	34904eb2b857c74f434363ac6b8984d6250c30da549b6459aecb541742316110
+BUILD	2026-12-20	scripts/verify_release_identity.py	43-44	版本存在性检查	628ace60bcaac4e643d02be3f5fbb27707f5de31b276fc8bf271de66d88961b3
+BUILD	2026-12-20	scripts/verify_release_identity.py	84-99	真实包与扩展签名检查	05cf0fe2dc14652114eaa54231f06b875f55edf2cf27dd5cd612379c0224ee83
+DEC	2026-12-20	tasks/IMPLEMENTATION-LOG.md	15-18	DR-507 决定和追溯	53f0e7a5a221d0928508e49a3a1f8823e828b01e81b45ee8015519d7bfbd8ba0
+EVID	2026-12-20	scripts/local_test_lifecycle.py	21-31	证据保留与退役边界	471c4406a016114d4df7847efb344b7182566f95f3b49ca69265bb7663e4c9b1
+EVID	2026-12-20	scripts/local_test_lifecycle.py	184-199	证据指纹及符号链接	e13d9b9f630b14be98d5fa131a7737e9782dfaa360fd5d2bc855463f19b70f0e
+CHECK	2026-12-20	scripts/Makefile	365-371	既有门禁入口	90c1e70043ff32d46813d13ef14f64d4f8323a8f96cfe535081d79cd99f03f2f
+CHECK	2026-12-21	tasks/test-plans/TP-P8-CuePhys-1.0.md	18-21	T01–04	77c111fb0f4b9d6eabd1f5b9b527cee6ed78f9bf2fe36fed4d72a6c709f1d9cd
+CHECK	2026-12-21	tasks/test-plans/TP-P8-CuePhys-1.0.md	25-28	T08–11	b6e12d13377467bc2d20e27870079d19a610821682b5cddd0c842d52284b97c6
+CHECK	2026-12-20	tasks/test-plans/TP-P8-CuePhys-1.0.md	42-48	真实验收记录栏	538dd3a0dc07c8130c48b348fbf3eab4c9fa8d4b51b60b5036e85166aabdc8bb
+LAUNCH	2026-12-21	tasks/launch-20261110/2027-01-01/README.md	58-60	R01–03 和权限决定	82a9b995c197e3d867c54c6d91a13eb96e80be9e011d19fa8feccfc28aab1964
+LAUNCH	2026-12-21	tasks/launch-20261110/2027-01-01/README.md	66-76	R09–19 分工和时间目标	65e6f79d9bc053c6eedc4303a5e4537b9557c14d035af183f95fb4da8a3558f8
+LAUNCH	2026-12-20	tasks/launch-20261110/2027-01-01/AUDIT.md	13-18	历史审查，配置与商店快照	760aacd8bbec37d87b78f7585492bde0429b2ebabba00557635a4c1a30e4184a
+LAUNCH	2026-12-20	tasks/launch-20261110/ASC-商店与内购配置-20261211.md	5-12	后台操作暂停与恢复条件	7df97d01719e651f5e88f8e58f5dfa384d6b68bc8ee6fafac9f691a72cb26dc6

@@ -1,0 +1,72 @@
+key	zh-Hans	zh-Hant	en
+chartControls	从 0° 正球拖到 90° 擦边极限，比较瞄准点、接触点和偏移量。90° 只表示几何边界。	從 0° 正球拖到 90° 的擦邊極限，對照瞄準點、接觸點和偏移量。90° 只代表幾何邊界。	Drag from a straight shot at 0° to the grazing limit at 90°. Compare the aim point, contact point and offset. The 90° limit is purely geometric.
+chartCompare	拖动查看瞄准点与接触点	拖曳比較瞄準點和接觸點	Compare the aim point and contact point
+chartGuide	先选一个切角，看红色瞄准点离目标球心多远，再与绿色接触点比较。它们作用不同：红点帮助确定母球球心的行进方向，绿点表示两球应该在哪里相碰。这里先看几何关系，不包含力度和加塞后的修正。	選一個切角，先看紅色瞄準點離目標球中心多遠，再和綠色接觸點比較。紅點幫你找出母球中心要往哪裡走，綠點標示兩球該在哪裡相碰。這張圖只看幾何關係，還沒考慮力道和加塞的修正。	Choose a cut angle. Check the distance from the red aim point to the center of the object ball, then compare it with the green contact point. Red sets the direction for the cue ball’s center. Green shows where the balls should touch. This diagram leaves out adjustments for speed and sidespin.
+chartRatio	偏移 / 球径	偏移量 / 球徑	Offset / diameter
+chartPocket	袋口方向	袋口方向	To pocket
+chartAim	瞄准点	瞄準點	Aim point
+chartOffset	d 是目标球心到瞄准线的垂直距离，也就是球心到红点的距离。θ 是切角，R 是球半径。注意量取方向垂直于瞄准线，不是垂直于进球线。	d 是目標球中心到瞄準線的垂直距離，也就是球心到紅點的距離。θ 是切角，R 是球半徑。量的時候，方向要垂直於瞄準線。請別沿著進球線的垂直方向量。	The distance d runs from the object ball’s center to the red dot. Measure at right angles to the aim line. Using the pocket line as your reference would give a different distance on a cut. Here θ is the cut angle and R is the ball radius.
+chartDiameter	表中的「偏移%」以一个球的直径为 100%，即 d ÷ 2R；d/R 则以半径为单位。比如 30° 时，偏移为 50%，d/R = 1，表示瞄准点偏离球心一个半径。等比例投影下，重叠厚度 = 100% − 偏移%，所以此时是半球。	「偏移%」用一顆球的直徑當作 100%，即 d ÷ 2R。d/R 則以半徑為單位。切角 30° 時偏移為 50%，d/R = 1，瞄準點離球心剛好一個半徑。等比例投影時，重疊厚度 = 100% − 偏移%，所以這時是半顆球。	The offset % uses one ball diameter as 100% and equals d ÷ 2R. The ratio d/R uses the radius. At 30° the offset is 50% and d/R = 1, so the aim point is one radius from the center. At equal scale, overlap = 100% − offset %, giving a half-ball hit here.
+chartSize	「d(mm)」按球径 57.15 mm 计算。换用其他球径时，毫米数会变，但 d/R、偏移百分比和对应切角不变。完整推导见「瞄准原理」。	表中的 d(mm) 採用 57.15 mm 的球徑。換球徑時，毫米數會改變，d/R、偏移百分比和切角不變。推導請看「瞄準原理」。	The d(mm) column uses a 57.15 mm ball diameter. A different diameter changes the distance in millimeters but leaves d/R, the percentage and the cut angle unchanged. See How aiming works for the derivation.
+chartEstimate	实战估角：中心连线法	用兩球中心連線估計切角	Estimate the cut using the line of centers
+chartEstimateGuide	实际球桌上没有画出的假想球，可以先用母球与目标球的球心连线，和进球线比较，大致估计切角。但球心连线不是正确的切球瞄准线，两者有一个角度差。下面固定为 30° 球形，只改变母球到假想球的距离，看看这个近似差在哪里。	球檯上看不到假想球，可以先比較母球與目標球的中心連線和進球線，粗估切角。切球時，這條中心連線和真正的瞄準線差了一個角度。下面固定切角為 30°，只改變母球到假想球的距離，觀察這個差距。	At the table you can estimate the cut by comparing the line between the two ball centers with the pocket line. On a cut, that line of centers differs from the true aim line. Here the cut stays at 30°. Move the cue ball nearer to or farther from the ghost ball and watch the difference.
+chartError	估角误差 Δ	估角誤差 Δ	Estimation error Δ
+chartErrorGuide	两线夹角 = 用中心连线估角时引入的角度误差	兩線的夾角就是用中心連線估角時產生的誤差。	The angle between the two lines is the error introduced by using the line of centers.
+chartDistance	到假想球的距离	到假想球的距離	Distance to ghost ball
+chartEstimateNote	把母球移远，白色瞄准线与金色球心连线的夹角会缩小；移近，差别就更明显。因此球心连线更适合用来粗估较远球形，近距离切球需要更仔细地找假想球或接触点关系。这里只说明估角近似变得更接近，并不表示远台更容易打进。	把母球移遠，白色瞄準線與金色中心連線的夾角就會縮小。移近時差距更明顯。距離遠時可以用中心連線粗估切角，近距離更需要找準假想球或接觸點。遠距離時估角較接近，球本身未必更好打。	Move the cue ball farther away and the white aim line and gold line of centers get closer in angle. At short range, locate the ghost ball or contact points more carefully. The estimate improves with distance, even though the shot itself may get harder.
+chartAimLine	真实瞄准线	實際瞄準線	True aim
+chartCenters	中心连线	中心連線	Centers
+chartTable	对照表	對照表	Reference chart
+chartPercentage	偏移%	偏移%	Offset %
+chartName	通称	通稱	Hit
+chartCurve	d/R = 2sin(θ) 曲线	d/R = 2sin(θ) 曲線	The d/R = 2sin(θ) curve
+chartCurveNote	偏移量随切角增大而增加，但不是每增加 5° 就移动相同的距离。曲线前段上升较快，靠近 90° 时逐渐变平。可以用它核对趋势，再回到上面的图看具体位置。	切角越大，偏移量越大，但每增加 5°，移動的距離不一定相同。曲線前段上升得快，靠近 90° 時逐漸變平。可以先看趨勢，再回到上圖確認位置。	Offset increases with cut angle, but each extra 5° moves the aim point a different distance. The curve rises quickly at first and flattens near 90°. Check the trend here, then use the diagram above to locate the aim point.
+aimCheck	检验你的估角直觉	試試你估角的準度	Test your eye for cut angles
+aimTerms	先看清一杆球里的点和线	先認識一桿球裡的點和線	The points and lines of a shot
+aimIntro	想把目标球送向袋口，首先要确定母球从哪里碰上它。下面先看最基本的几何关系：两球大小相同，暂不计碰撞摩擦和母球途中偏转。后面的「瞄准修正」再讨论实际击球为什么会与这个参照有差别。	要把目標球送進袋，先找出母球該從哪裡撞它。這裡假設兩球一樣大，先忽略碰撞時的摩擦和母球在途中偏離瞄準線的情形。「瞄準修正」會再說明實際擊球和幾何參照為什麼有差別。	To send the object ball toward the pocket, first find where the cue ball should contact it. Assume equal ball sizes and set aside friction at impact and any change in the cue ball’s direction on the way. “Aiming adjustments” explains why a real shot may differ.
+aimContactGuide	接触点是目标球背向袋口一侧、进球线穿过球面的那个点。它告诉你两球应该在哪里相碰，并不是让母球球心直接朝它走。切球时这样直瞄，通常会把球打厚；正球时，两者才在同一条瞄准方向上。	從袋口沿進球線往回看，這條線穿出目標球背面的地方就是接觸點。它告訴你兩球該在哪裡相碰。切球時，若讓母球中心直接瞄這一點，通常會打得太厚。只有正球時，母球中心和接觸點才在同一條瞄準線上。	Trace the pocket line back through the object ball. Where it comes out on the far side is the contact point. That’s where the balls touch. Aiming the center of the cue ball directly at that point on a cut usually gives too full a hit. They line up on a straight shot.
+aimWhy	为什么用角度瞄准	為什麼要看角度？	Why use the angle?
+aimTop	从上方看，两球的位置和目标球的进袋方向比较容易分辨。我们用切角 θ 描述这一杆有多厚或多薄：θ 越大，需要碰到的部分越薄。	從上方看，兩球的位置和目標球的進袋方向都比較清楚。切角 θ 可以說明這一桿要打多厚。角度越大，球就要打得越薄。	From above, it’s easy to see both balls and the line to the pocket. The cut angle θ tells you how full to hit. A larger angle calls for a thinner hit.
+aimPerspective	俯身以后，球位关系没有变，但你看到的是带有远近和遮挡的画面，角度不再像俯视图里那样好读。这时需要把对角度的判断，落到眼前的瞄准方向上。	俯身後球位沒變，但遠近和遮擋讓角度變得難讀。這時得把估出來的角度換成眼前可以辨認的瞄準方向。	When you get down on the shot, the balls stay put, but perspective and overlap make the angle harder to read. You need to turn your estimate into a line you can see.
+aimRelationship	角度与瞄准点偏移之间有确定的几何关系：d = 2R × sin(θ)。理解它，可以帮助你把「大约多少度」与「应该瞄多偏」联系起来。练熟一些典型球形后，就不必每杆临时计算。	切角和瞄準點的偏移量有固定的幾何關係，d = 2R × sin(θ)。知道大約幾度，就能估計瞄準點要離球心多遠。幾種常見球形練熟了，就不用每一桿都算。	The geometric relationship d = 2R × sin(θ) links the cut angle to the aim point’s offset. Once you know roughly how many degrees to cut, you can picture how far off center to aim. Practice familiar cuts until you can see the line without doing the math.
+aimDefinition	什么是切角 θ	切角 θ 是什麼？	What is the cut angle θ?
+aimDefinitionBody	切角 θ 是母球入射方向与目标球预期进袋方向的夹角。正球是 0°，越接近 90° 越薄；90° 是擦边的几何极限，不能当作正常有撞击量的进球。图中把两条线反向延长，在假想球心后方标出相同的夹角，方便避开球体读图。	切角 θ 是母球入射方向與目標球預定進袋方向的夾角。正球是 0°，越接近 90° 就越薄。90° 只是擦邊極限，不能當作能正常撞進的球。圖中把兩線反向延伸，在假想球中心後方標出同樣的角度，方便看清楚。	The cut angle θ is the angle between the incoming cue ball path and the intended object ball path to the pocket. A straight shot is 0°. As you approach 90° the hit gets thinner. At 90° the balls just graze, with no useful impact to pocket the ball. The diagram extends both lines back behind the ghost ball’s center so you can see the same angle clear of the balls.
+aimDerive	公式从哪来	公式怎麼來的？	Where the formula comes from
+aimDeriveBody	这里的偏移量 d，指目标球心到瞄准线的垂直距离。看清下面这个直角三角形，就能知道它与切角有什么关系。	偏移量 d 是目標球中心到瞄準線的垂直距離。下面的直角三角形說明了它和切角的關係。	The offset d is the perpendicular distance from the object ball’s center to the aim line. The right triangle shows how that distance depends on the cut angle.
+aimTriangle	几何推导（速查）	幾何推導速查	The geometry at a glance
+aimTriangleOne	假想球心 G 在进球线的反向延长线上，与目标球心 T 相距恰好 2R（两球相切时球心距 = 两个半径）。	沿進球線往回延伸，假想球中心 G 和目標球中心 T 正好相距 2R。兩球相切時，兩球中心的距離就是兩個半徑。	Extend the pocket line backward. The ghost ball’s center G is exactly 2R from the object ball’s center T because the two balls touch.
+aimTriangleTwo	从 T 向瞄准线作垂线，得到直角三角形：斜边 GT = 2R，G 处的夹角就是切角 θ。	從 T 向瞄準線作垂線，得到一個直角三角形。斜邊 GT = 2R，G 點的夾角就是切角 θ。	Drop a perpendicular from T to the aim line to form a right triangle. The hypotenuse GT is 2R and the angle at G is the cut angle θ.
+aimTriangleThree	直角三角形中「对边 = 斜边 × sin(夹角)」，所以垂线段长 d = 2R × sin(θ)。这条垂线的垂足就是瞄准点：它到目标球心的距离恰好是 d。	直角三角形的對邊長等於斜邊長乘以夾角的正弦值，所以 d = 2R × sin(θ)。這條垂線與瞄準線的交點就是瞄準點，離目標球中心正好是 d。	Multiply the hypotenuse by the sine of θ to get the opposite side, d = 2R × sin(θ). Where the perpendicular meets the aim line is the aim point, at distance d from the object ball’s center.
+aimTriangleSide	角度越大，d 越大，瞄准点越偏离目标球心。还要结合球在袋口哪一侧，判断偏向左还是右；公式给出的是距离大小。	切角越大，d 越大，瞄準點就離目標球中心越遠。公式只給距離，還得看球和袋口的相對位置來決定瞄左邊或右邊。	The larger the angle, the farther the aim point lies from the object ball’s center. The formula gives the distance. Use the ball and pocket positions to choose left or right.
+aimFormula	核心公式	核心公式	The key formula
+aimFormulaBody	需要核对数值时，可以查下面的公式。R 是球半径，2R 就是一个球的直径。	要核對數值時，可以查下面的公式。R 是球半徑，2R 是球徑。	Use the formula below to check your numbers. R is the ball radius and 2R is the diameter.
+aimQuick	速查表	速查表	Quick reference
+aimHalfExample	30° 示例：sin(30°) = 0.5，因此 d = R。沿瞄准方向看，母球球心的行进线恰好对着目标球边缘，这就是半球的几何关系。	以 30° 為例，sin(30°) = 0.5，所以 d = R。沿瞄準方向看，母球中心的行進線正好對著目標球邊緣，這就是半顆球。	At 30°, sin(30°) = 0.5, so d = R. Looking down the aim line, the center of the cue ball lines up with the edge of the object ball. That’s a half-ball hit.
+aimDerived	派生公式	延伸公式	A related formula
+aimContactFormula	接触点偏移 = R × sin(θ)	接觸點偏移量 = R × sin(θ)	Contact point offset = R × sin(θ)
+aimContactHalf	同样沿垂直于瞄准线的方向量取，接触点相对目标球心的偏移只有 d 的一半。这也是切球时不能让母球球心直接瞄向接触点的原因。	同樣沿著垂直於瞄準線的方向量，接觸點離目標球中心的橫向距離只有 d 的一半。這也說明了切球時，母球中心為什麼不能直接瞄準接觸點。	Measured perpendicular to the aim line, the contact point’s sideways offset from the object ball’s center is only half of d. That explains why aiming the cue ball’s center at the contact point fails on a cut.
+aimGhostMethod	假想球法（Ghost Ball）	假想球法	The ghost ball method
+aimPocketStep	确定进球线	找出進球線	Find the pocket line
+aimPocketStepBody	连接目标球中心与袋口中心点。	連接目標球中心與袋口中心。	Draw a line from the center of the object ball to the center of the pocket.
+aimGhostStep	放置假想球	放置假想球	Place the ghost ball
+aimGhostStepBody	在目标球背向袋口的一侧，想象一颗与母球等大的球，让它与目标球相切。两个球心相距 2R，连心线与进球线重合。用向量表示，就是：假想球心 = 目标球心 − 2R × 进球方向单位向量。	在目標球背向袋口的一側，想像一顆和母球一樣大的球，剛好與目標球相切。兩球中心都在進球線上，相距 2R。用向量表示，假想球中心 = 目標球中心 − 2R × 進球方向的單位向量。	Picture a ball the size of the cue ball just touching the back of the object ball, opposite the pocket. Their centers lie on the pocket line, 2R apart. In vector form, ghost ball center = object ball center − 2R × the unit vector toward the pocket.
+aimStrokeStep	沿瞄准线出杆	沿瞄準線出桿	Stroke along the aim line
+aimStrokeStepBody	让母球球心朝假想球心走，母球到达那里时，就会在预期位置碰上目标球。先用这条线建立几何参照，实际需要的让点，再结合力度和杆法判断。	讓母球中心朝假想球中心走，到達時兩球就會在預定位置相碰。先用這條線作為幾何參照，再依力道和桿法判斷要讓多少。	Send the cue ball’s center toward the ghost ball’s center to make contact at the intended point. Start with that geometric line and adjust for your speed and spin.
+aimFullness	厚薄球概念	厚薄的意義	How full is the hit?
+aimOverlap	厚薄说的是沿瞄准方向看，两球横向重叠的比例。这里用等比例投影示意：满球全部重叠，四分之三球重叠 75%，半球重叠 50%。它们适合用来记住常见球形，真实低视角下还要考虑透视。	沿著瞄準方向看，兩球橫向重疊的比例就是厚薄。這裡用等比例投影，全球完全重疊，四分之三顆球重疊 75%，半顆球重疊 50%。可以用它們記住常見球形。俯身看球時，還得考慮遠近透視。	Hit fullness is the fraction of a ball’s width that overlaps when you look along the aim line. At equal scale, a full hit overlaps completely, a three-quarter hit overlaps 75% and a half-ball hit gives 50% overlap. Use these familiar cuts as references and allow for perspective when you get down on the shot.
+aimCenterG	G 假想球心	G 假想球心	G · Ghost center
+aimCenterT	T 目标球心	T 目標球心	T · OB center
+aimCenterF	F 瞄准点	F 瞄準點	F · Aim point
+aimCueDefinition	你用球杆直接击打的白球。	你用球桿直接擊打的白球。	The white ball you strike with the cue.
+aimTargetDefinition	你想送进袋口的球。	你想打進袋的球。	The ball you want to pocket.
+aimGhostDefinition	与母球等大的虚拟球（虚线圈）：碰撞瞬间母球应到达的位置，恰好与目标球相切。	虛線圈表示一顆和母球一樣大的假想球。這是母球碰撞時該到的位置，剛好與目標球相切。	The dashed circle shows a ball the size of the cue ball, just touching the object ball. It marks where the cue ball should be at impact.
+aimLineDefinition	连接母球球心与假想球球心的直线（白色实线），给出这杆球的几何瞄准方向。	連接母球中心和假想球中心的白色實線，表示這一桿的幾何瞄準方向。	The solid white line through the centers of the cue ball and ghost ball gives the geometric aim.
+aimPocketDefinition	目标球球心 → 袋口中心的直线（随目标球本色的虚线）。	從目標球中心通往袋口中心的直線。圖中虛線和目標球同色。	The line from the object ball’s center to the center of the pocket. The dashes match the object ball’s color.
+aimPointDefinition	瞄准线与「过目标球心、垂直于瞄准线的直线」的交点（红点）。它参考目标球定义：瞄准线穿过目标球时在球内/球面上，从旁边经过时在球外——不是假想球心。	從目標球中心向瞄準線作垂線，交點就是紅色瞄準點。它可能在目標球內、球面上，或在瞄準線從球旁經過時落在球外。請和假想球中心分開看。	Drop a perpendicular from the object ball’s center to the aim line. The red aim point is where the two lines meet. It can lie inside the object ball, on its edge or outside when the line passes beside it. Keep this point distinct from the ghost ball’s center.
+aimTouchDefinition	碰撞瞬间两球球面相触的点（绿点），在目标球表面、两球心连线上。	綠點是碰撞時兩球表面接觸的地方，位在目標球表面和兩球中心連線上。	The green point where the balls touch at impact. It lies on the object ball’s surface along the line joining the two centers.
+aimVariableD	目标球心到瞄准线的垂直距离；横向均以垂直于瞄准线为准	目標球中心到瞄準線的垂直距離。橫向都沿著垂直於瞄準線的方向量。	Perpendicular distance from the object ball’s center to the aim line. Measure all sideways offsets at right angles to this line.
+aimVariableR	球半径（本页按球径 57.15 mm，即 R = 28.575 mm）	球半徑。這裡用 57.15 mm 的球徑，R = 28.575 mm。	Ball radius. For the 57.15 mm balls used here, R = 28.575 mm.
+aimVariableCut	切角（0°–90°）	切角（0°–90°）	Cut angle (0°–90°)
+aimVariableRatio	= 2sin(θ)，无量纲比	= 2sin(θ)，沒有單位的比值	= 2sin(θ), a unitless ratio
+aimStep	步骤 {count}	步驟 {count}	Step {count}
+aimTouchTitle	接触点	接觸點	Contact point

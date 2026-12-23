@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from check_pilot_bundle import readable_translation
+
 ROOT = Path(__file__).resolve().parents[3]
 INDEX = Path(__file__).resolve().parent.parent / "plan-v1/content-queue.csv"
 FIGURES = ROOT / "CuePhys/Resources/TutorialFigures"
@@ -72,6 +74,13 @@ def fields(identifier, raw, figures=FIGURES):
         raise ValueError(f"{identifier}: wrong ID {obj['id']}")
     if hashlib.sha256(raw).hexdigest() != SOURCES[identifier][1]:
         raise ValueError(f"{identifier}: source revision changed, review mapping")
+    if figures is None:
+        raise ValueError(f"{identifier}: missing figure directory")
+    return _display_paths(identifier, obj, figures)
+
+
+def _display_paths(identifier, obj, figures):
+    """Pure projection used by the review diff too. Admission must go through fields()."""
     result = {}
 
     def add(prefix, source, *keys):
@@ -98,7 +107,7 @@ def fields(identifier, raw, figures=FIGURES):
             add(base, formation, "title")
             for section in formation["sections"]:
                 image = section.get("image")
-                if image and not (figures / (image + ".heic")).is_file():
+                if image and figures is not None and not (figures / (image + ".heic")).is_file():
                     raise ValueError(f"{identifier}/{token}: missing image {image}")
                 section_id = image or PLAIN.get(section["title"])
                 if not section_id:
@@ -128,8 +137,8 @@ def validate(identifier, language, payload):
     if table.keys() != expected.keys():
         raise ValueError(f"{identifier}: unexpected or missing {sorted(table.keys() ^ expected.keys())}")
     for path, value in table.items():
-        if not isinstance(value, str) or not value.strip():
-            raise ValueError(f"{identifier}: empty or invalid {path}")
+        if not readable_translation(value):
+            raise ValueError(f"{identifier}/{language}: empty or invalid {path}")
     return table
 
 

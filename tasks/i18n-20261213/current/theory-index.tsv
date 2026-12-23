@@ -1,0 +1,27 @@
+key	zh-Hans	zh-Hant	en
+theoryIndexTitle	球理	撞球原理	Pool principles
+theoryIndexGuide	怎么用这一栏	這一欄怎麼看？	How to use this guide
+theoryIndexIntro	这里按主题排好了打球时真正会用到的球理：先看碰撞与瞄准，母球碰到目标球以后往哪走；再看杆法与力度如何改写走位；最后是选球与安全球的决策。每篇都给一句话结论、直觉解释、适用边界和常见误区。	從碰撞和瞄準開始，看母球碰到目標球後會往哪裡走。接著看桿法和力道如何影響走位，最後再練習選球和判斷何時該打安全球。每篇都先說重點，再解釋原因、適用條件和常見誤區。	Start with aiming and where the cue ball goes after contact. Then see how spin and speed affect position play. Finish by deciding which ball to play and when to play safe. Each article gives the main idea, why it works, when it applies and common mistakes.
+theoryIndexSoonHelp	标「即将上线」的条目正在制作中，暂时点不开。	標示「即將上線」的文章還在製作中，暫時無法開啟。	Articles marked “Coming soon” are still in preparation. You can open them once they’re published.
+theoryIndexSoon	即将上线	即將上線	Coming soon
+theoryIndexUpcoming	{title}，即将上线	{title}，即將上線	{title}, coming soon
+theoryGroupCollision	碰撞与瞄准	碰撞與瞄準	Contact and aiming
+theoryGroupCollisionHint	母球碰到目标球以后会往哪走	母球碰到目標球後會往哪裡走？	Where does the cue ball go after contact?
+theoryGroupSpin	旋转与走位	旋轉與走位	Spin and position
+theoryGroupSpinHint	杆法与力度怎么改变走位	桿法和力道怎麼影響走位？	How do spin and speed affect position?
+theoryGroupTactics	战术与决策	戰術與決策	Tactics and decisions
+theoryGroupTacticsHint	这一杆该打哪颗、该不该打	這一桿打哪一顆？該進攻嗎？	Which ball should you play? Should you go for it?
+theoryGroupFlow	流程与速查	流程與速查	Planning and quick reference
+theoryGroupFlowHint	上台以后按什么顺序想，以及一页速查	上場後依序思考的步驟和一頁速查	A step-by-step routine for your turn and a one-page reference
+theoryIndexT01	到球时自然滚动，约 1/4–3/4 球厚度（切角约 14°–49°），母球碰后稳定方向相对入射方向偏约 30°	母球碰到目標球時已自然滾動，若厚度約為 1/4–3/4 顆球（切角約 14°–49°），碰球後穩定下來的方向會比原來的行進方向偏約 30°。	If the cue ball is rolling naturally at contact, a hit about 1/4–3/4 of a ball full (roughly a 14°–49° cut) sends it on a path that settles about 30° from its incoming direction.
+theoryIndexT02	到球时没有前后旋的斯登击球，理想模型中两球分离角为 90°	打有角度的球時，若母球碰到目標球的瞬間沒有前旋或後旋，在理想模型下，兩球的分離角為 90°。	On a cut shot, a stun shot has no topspin or backspin at contact. In the ideal model, the two balls separate at 90°.
+theoryIndexT03	切线垂直于碰撞时的两球连心线，是理想斯登出射方向的参照；前后旋转会改变后续路线	切線垂直於碰球瞬間兩顆球的球心連線。母球碰球時沒有前旋或後旋，理想情況下會沿切線方向離開。有前旋或後旋時，後續路線會改變。	The tangent line is perpendicular to the line through the ball centers at contact. It gives the cue ball’s direction on an ideal stun shot. Topspin or backspin changes the path that follows.
+theoryIndexT04	用 9 档建立力度参照，配合稳定的运杆幅度与节奏，再按球形和台况校准	用 9 段力道建立手感，保持穩定的運桿幅度和節奏，再依球形和球檯狀況調整。	Use a 9-point scale to build speed references. Keep your stroke length and rhythm consistent, then adjust for the layout and table conditions.
+theoryIndexT09	加塞先有明确用途，再综合考虑挤偏、弧线和投掷，用足够完成任务的塞量	先想清楚為什麼要加側旋，再考慮母球出發時的偏移、途中路線的彎曲，以及目標球受摩擦而偏轉的程度。側旋夠用就好。	Decide what you need sidespin for. Allow for cue ball squirt and swerve as well as object ball throw. Use only as much spin as the shot needs.
+theoryIndexT05	从最后一颗球需要的落位区倒推，寻找当前路线与收尾的衔接	從打最後一顆球時母球要停的區域往回想，把眼前的路線接到收尾。	Work backward from the cue ball position you need for the last ball. Connect the route you have now to the finish.
+theoryIndexT06	关键球为最后一颗安排母球位置，前一颗还要为关键球留出合适角度	打進關鍵球後，要讓母球走到能打最後一顆的位置。再往前一顆，則要替關鍵球留下合適的角度。	The key ball sets up position on the final ball. The shot before it needs to leave the right angle on the key ball.
+theoryIndexT07	尽早识别妨碍计划的球团，结合碰球机会、保险球和后续路线选择处理时机	及早找出妨礙計畫的球堆。看哪一桿能順勢撞開、還有哪顆保險球可打，再依後續路線選擇時機。	Spot troublesome clusters early. Look for a natural chance to open them, an insurance ball to play afterward and a route to continue the run.
+theoryIndexT08	用三问一起看进球把握、走位把握和失败代价，再比较进攻与防守	先問自己有多大把握進球、能不能走到位，以及失手會付出什麼代價，再比較進攻和防守。	How likely are you to pocket the ball? Can you get position? What would a miss cost? Weigh all three before choosing between offense and safety play.
+theoryIndexT10	从距离、库位和障碍球检查防守，再看执行把握与对手的应对，不能只按维度数量评质量	先看距離、球與庫邊的相對位置和障礙球，再判斷自己有多少把握、對手能怎麼回應。光數有幾項有利，還看不出防守品質。	Check distance, position relative to the rails and blocking balls. Consider how reliably you can play the safety and how your opponent might respond. Counting those factors alone won’t tell you how good the safety is.
+theoryIndexFlow	从上台观察到打完复盘，按顺序检查，并随实际球形调整计划	從上場觀察到打完回顧，依序檢查每一步，並隨實際球形調整計畫。	Work through each step from your first look at the table to your review of the shot. Adjust your plan as the layout changes.
+theoryIndexQuickRef	快速回看碰撞、控制与战术要点，带着适用条件使用	快速複習碰撞、控球和戰術重點，使用前先確認適用條件。	Review contact, cue ball control and tactics at a glance. Check that each principle applies to the shot in front of you.

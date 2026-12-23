@@ -1,0 +1,10 @@
+key	zh-Hans	zh-Hant	en
+tableWindowPlay	扩大窗口后继续击球	放大視窗後繼續擊球	Enlarge the window to keep playing
+tableWindowSpace	当前空间无法完整放下球桌和操作控件。	目前的空間無法同時顯示完整球檯和操作按鈕。	There isn’t enough room for the table and controls.
+tableEnlargeWindow	请扩大窗口	請放大視窗	Enlarge the window
+tableClearPrompt	清空桌面上所有球？	要清空球檯上所有的球嗎？	Remove all balls from the table?
+tableBreakView	开球视角	開球視角	Break view
+tableCloseTransparency	关闭透明度设置	關閉透明度設定	Close transparency settings
+tableFinishTransparency	完成透明度设置	完成透明度設定	Finish adjusting transparency
+tableOpaque	不透明	不透明	Opaque
+tableTransparent	全透明	完全透明	Transparent

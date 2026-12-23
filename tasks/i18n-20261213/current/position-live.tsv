@@ -1,0 +1,58 @@
+key	zh-Hans	zh-Hant	en
+positionLoading	正在读取练习…	正在載入練習…	Loading practice…
+positionReviewLast	返回最后一题	回到最後一題	Back to the last question
+positionPracticeAlert	练习提示	練習提示	Practice notice
+positionFinish	结束练习	結束練習	End practice
+positionQuestion	题目	題目	Question
+positionQuestionNumber	第{count}题	第 {count} 題	Question {count}
+positionAverage	均分	平均分	Avg.
+positionReference	参考	參考	Reference
+positionReferenceHint	中杆中力，无高低杆、无左右塞，杆速2.0	擊球點在母球正中心，不加高低桿或左右塞，預設桿速每秒 2.0 公尺。	Center-ball hit with no added topspin, backspin or sidespin. Default cue speed 2.0 m/s.
+positionActual	实际	實際	Actual
+positionQuestionAverage	本题均分	本題平均	Question avg.
+positionLastScore	上杆得分	上桿得分	Last score
+positionThisScore	本杆得分	本桿得分	Shot score
+positionRetryShort	重试	重試	Retry
+positionCannotPot	0分，无法进指定袋，请重打	0 分，無法打進指定袋，請重打。	0 points. Can’t pocket the ball in the assigned pocket. Try again.
+positionCut	切角 {angle}°	切角 {angle}°	Cut {angle}°
+positionCutMissing	切角 —	切角 —	Cut —
+positionNoDirectRoute	无法进指定袋	無法打進指定袋	No shot to the assigned pocket
+positionObjectMiss	目标球未进指定袋	目標球沒進指定袋	The object ball missed the assigned pocket
+positionFirstMiss	第一球未进指定袋	第一顆球沒進指定袋	The first ball missed the assigned pocket
+positionWrongFirst	未先碰第一球	母球沒有先碰第一顆球	The cue ball didn’t make first contact with the required ball
+positionSecondMoved	碰动第二球	碰動了第二顆球	The second ball moved
+positionNextMiss	下一球无法直进指定袋	下一顆球無法直接打進指定袋	No direct shot to the assigned pocket for the next ball
+positionStartFailed	未能开始练习，请重试。	無法開始練習，請再試一次。	Couldn’t start practice. Try again.
+positionReferenceFailed	参考轨迹暂时无法生成，可重试或继续练习。	暫時無法產生參考路線。可以再試一次，或繼續練習。	Can’t show the reference path right now. Try again or keep practicing.
+positionShotFailed	本杆未能完成，请重试。	這一桿未能完成，請再試一次。	Couldn’t complete the shot. Try again.
+positionRecordingLarge	本题的轨迹记录过大，请调整打点或力度后重试；尚未扣除题数。	這一題的路線記錄太大，請調整擊球點或力道再試。這次沒有扣除題數。	The path recording is too large. Adjust the tip position or shot speed and try again. This question didn’t count toward your limit.
+positionSaveShotFailed	未能保存本杆，请重试保存；尚未扣除题数。	無法儲存這一桿，請再試一次。這次沒有扣除題數。	Couldn’t save the shot. Try saving again. This question didn’t count toward your limit.
+positionDemoFailed	示范暂时无法播放，请重试。	暫時無法播放示範，請再試一次。	Can’t play the demo right now. Try again.
+positionRestoreFailed	未能恢复本杆，请重试。	無法還原這一桿，請再試一次。	Couldn’t restore this shot. Try again.
+positionActionUnsaved	操作尚未保存，请重试。	尚未儲存這次操作，請再試一次。	This change hasn’t been saved. Try again.
+positionNextFailed	暂时无法进入下一题，请重试。	暫時無法進入下一題，請再試一次。	Can’t open the next question right now. Try again.
+positionUnsaved	练习尚未保存，请重试。	尚未儲存這次練習，請再試一次。	This practice session hasn’t been saved. Try again.
+positionViewUnsaved	视图选择尚未保存，请重试。	尚未儲存選擇的視角，請再試一次。	Your view choice hasn’t been saved. Try again.
+positionOwnerChanged	账号已切换，请重新开始练习。	已切換帳號，請重新開始練習。	Account changed. Start practice again.
+positionRefBlocked	中杆参考不可用，可调整打点后击球	無法顯示中桿參考。調整擊球點後即可出桿。	Center-ball reference unavailable. Adjust the tip position before shooting.
+positionRefUnavailable	中杆参考线路不可用	無法顯示中桿參考路線	Center-ball reference path unavailable
+positionTipBlocked	当前打点受库边或球遮挡，请调整打点后击球。	這個擊球點受到庫邊或球阻擋，請調整擊球點再出桿。	A rail or ball blocks the cue. Adjust the tip position before shooting.
+positionRouteBlocked	当前线路无法进指定袋，请重打	這條路線無法進指定袋，請重打。	This path won’t reach the assigned pocket. Try again.
+positionPairPrompt	①进{first} · ②走{second}	① 打進{first} · ② 走位打{second}	① Pocket the first ball in the {first} · ② Get position for the {second}
+positionPrevious	上杆	上一桿	Last shot
+positionCurrent	本杆	這一桿	This shot
+positionShotScore	{shot}得分 {score} 分	{shot}得分 {score} 分	{shot} · Score {score}
+positionShotFailure	{shot}得分 0.0 分 · {reason}	{shot}得分 0.0 分 · {reason}	{shot} · Score 0.0 · {reason}
+positionLegacyDifficulty	旧版难度 {value}	舊版難度 {value}	Legacy difficulty {value}
+positionNoPath	{shot}无正向直击线路	{shot}沒有可直接進袋的路線	{shot} · No direct shot available
+positionPathIndex	轨迹: {index}/{total}	路線 {index}/{total}	Path {index}/{total}
+positionPathAverage	轨迹均分	路線平均	Path avg.
+threeChooseNextPocket	请先选择下一球（{number}号）的目标袋口	請先為下一顆球（{number} 號球）選擇袋口	Choose a pocket for the next ball (No. {number}) before you shoot.
+threeFullTable	扩大窗口以显示完整球桌	放大視窗以顯示整張球檯	Enlarge the window to see the full table.
+threeStage	第{index}/2杆	第 {index}/2 桿	Shot {index}/2
+threeFirstShot	首杆	第一桿	Shot 1
+threeShotScore	第{index}杆走位 {score} 分	第 {index} 桿走位 {score} 分	Shot {index} · Position score {score}
+threeEarlyBall	后续目标球提前落袋	後面的目標球提前入袋	A ball meant for a later shot went in early
+threeWrongBall	未先碰当前目标球	母球沒有先碰到這一桿的目標球	The cue ball didn’t hit the current object ball first
+positionQuestionAvgShort	本题均分	本題平均	Q avg.
+kickAimCushionFirst	请先碰库，再碰目标球	請讓母球先碰庫，再碰目標球	Hit a cushion before the object ball.

@@ -1,0 +1,8 @@
+key	zh-Hans	zh-Hant	en
+composerDiscardOne	清空桌面将丢弃录制中的 {count} 杆。	清空檯面會捨棄錄製中的 {count} 桿。	Clearing the table will discard the {count} shot you’re recording.
+composerDiscardMany	清空桌面将丢弃录制中的 {count} 杆。	清空檯面會捨棄錄製中的 {count} 桿。	Clearing the table will discard the {count} shots you’re recording.
+composerTryoutInfo	试打说明	試打說明	How to try this drill
+composerFirstUse	拖球摆位 · 设置中切换模式 · 点主按钮试打	拖曳球來擺位 · 到設定切換模式 · 點主按鈕試打	Drag balls into place. Switch modes in Settings. Tap the main button to try a shot.
+composerMode	击球模式	擊球模式	Shot mode
+composerSequence	序列	序列	Sequence
+composerFree	自由	自由	Free

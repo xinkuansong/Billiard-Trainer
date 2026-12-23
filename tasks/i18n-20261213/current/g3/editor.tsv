@@ -1,0 +1,54 @@
+key	zh-Hans	zh-Hant	en
+layoutRetryRead	重试读取	重新讀取	Try again
+layoutBack	返回	返回	Back
+layoutSaveChanges	保存模板修改 · {mode}	儲存範本變更 · {mode}	Save changes · {mode}
+layoutSaveNew	保存为新模板 · {mode}	另存為新範本 · {mode}	Save as new template · {mode}
+layoutName	模板名称	範本名稱	Template name
+layoutCancel	取消	取消	Cancel
+layoutSave	保存	儲存	Save
+layoutSaveOnlyHint	仅保存到个人库，不改变当前页面。名称会自动加上 · {mode}	只會存到個人範本庫，這一頁的配置不變。名稱後會自動加上「 · {mode}」。	This saves the template to your library without changing this page. “ · {mode}” will be added to the name.
+layoutNameHint	名称会自动加上 · {mode}	名稱後會自動加上「 · {mode}」。	“ · {mode}” will be added to the name.
+layoutFailed	布局操作未完成	無法完成配置變更	Couldn’t update layout
+layoutKeepDraft	保留草稿	保留草稿	Keep draft
+layoutSaveCopy	仅另存模板	只另存範本	Save a copy only
+layoutReload	重载当前布局	重新載入目前配置	Reload current layout
+layoutScaleTitle	按键大小（百分比）	按鍵大小（百分比）	Button size (percent)
+layoutScaleSample	例如 137.5	例如 137.5	For example, 137.5
+layoutConfirm	确定	確定	OK
+layoutDeleteQuestion	删除这个模板？	刪除這個範本？	Delete this template?
+layoutDelete	删除	刪除	Delete
+layoutDeleteHint	删除后，当前正在使用的按键布局会保留。	刪除後，目前使用的按鍵配置會保留。	Your current button layout will stay the same.
+layoutTools	布局工具	配置工具	Layout tools
+layoutExpand	展开布局工具	展開配置工具	Show layout tools
+layoutCancelEdit	取消布局编辑	取消編輯配置	Cancel layout editing
+layoutApply	使用	套用	Apply
+layoutResetTitle	重置布局	重設配置	Reset layout
+layoutRecover	恢复旧版模板	還原舊版範本	Restore older templates
+layoutTemplates	布局模板 · {mode}	配置範本 · {mode}	Templates · {mode}
+layoutRestoreOne	恢复此键	重設此鍵	Reset button
+layoutRestoreAll	全部默认	全部還原預設值	Reset all
+layoutRedo	重做	重做	Redo
+layoutBackToPage	返回本页模板	返回本頁範本	Back to this page’s templates
+layoutRecoverHint	选择旧模板，在本页预览并另存。原模板会保留。	選取舊範本，在這一頁預覽後另存。原範本會保留。	Choose an older template to preview on this page, then save a copy. The original stays in your library.
+layoutPageDefault	本页默认 · {mode}	本頁預設 · {mode}	Page default · {mode}
+layoutDefaultSettings	本页默认布局，设置	本頁預設配置，設定	Page default layout, settings
+layoutTemplateSettings	{name}，设置	{name}，設定	{name}, settings
+layoutEdit	修改	修改	Edit
+layoutPin	置顶	置頂	Pin
+layoutUnpin	取消置顶	取消置頂	Unpin
+layoutDragToolbar	拖动布局工具条	拖曳配置工具列	Drag layout toolbar
+layoutMoveTop	移至顶部	移到頂端	Move to top
+layoutMoveBottom	移至底部	移到底部	Move to bottom
+layoutCurrent	当前布局 · {mode}	目前配置 · {mode}	Current layout · {mode}
+layoutUndo	撤销	復原	Undo
+layoutReset	重置	重設	Reset
+layoutSaveTemplate	保存模板	儲存範本	Save template
+layoutNoSelection	未选中	尚未選取	No selection
+layoutShrink	缩小按键	縮小按鍵	Make button smaller
+layoutSize	按键大小	按鍵大小	Button size
+layoutEnlarge	放大按键	放大按鍵	Make button larger
+layoutSelectHint	点选按键后，拖动或调整大小	點選按鍵後，可拖曳或調整大小。	Tap a button to move or resize it.
+layoutCollapse	收起布局工具	收合配置工具	Hide layout tools
+layoutInvalidScale	请输入大于零的有效百分比。	請輸入大於零的有效百分比。	Enter a percentage greater than zero.
+layoutBackToList	返回模板列表	返回範本列表	Back to templates
+layoutCloseMenu	关闭布局菜单	關閉配置選單	Close layout menu

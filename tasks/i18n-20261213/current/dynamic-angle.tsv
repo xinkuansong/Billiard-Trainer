@@ -1,0 +1,22 @@
+key	zh-Hans	zh-Hant	en
+dynamicAimCorridor	瞄准管道	瞄準通道	Aim corridor
+dynamicPotCorridor	进球管道	進球通道	Object ball corridor
+dynamicMultiple	多目标球模式	多目標球模式	Multiple object balls
+dynamicCut	切角	切角	Cut angle
+dynamicShift	横移	橫移	Aim shift
+dynamicOffset	偏移	偏移	Contact offset
+dynamicRatioAX	瞄准线横移量与球半径之比	瞄準線橫移量與球半徑的比值	Aim shift divided by the ball radius
+dynamicShiftAX	瞄准线横移量	瞄準線的橫移量	Lateral shift of the aim line
+dynamicOffsetAX	接触点偏移量占球半径的百分比	接觸點偏移量占球半徑的百分比	Contact point offset as a percentage of the ball radius
+dynamicThreeQuarter	3/4 球	3/4 顆球	3/4 ball
+dynamicHalf	半球	半顆球	1/2 ball
+dynamicQuarter	1/4 球	1/4 顆球	1/4 ball
+dynamicThin	极薄球	極薄球	Very thin
+dynamicDragHint	母球和目标球都可以拖动，指标实时联动	拖曳母球或目標球，讀數會即時更新。	Drag the cue ball or object ball to update the readings.
+dynamicRailBlocked	库边阻挡，无法直接瞄准该袋	庫邊擋住了路線，無法直接瞄準這個袋口。	A rail prevents a direct shot at this pocket.
+dynamicBallBlocked	有球遮挡进球路线	有其他球擋住了路線。	Another ball blocks the shot.
+dynamicGridNearby	附近没有可用网格点，请先移开其它球。	附近沒有可用的格點，請先移開其他球。	No free grid points nearby. Move the other balls first.
+dynamicGridFull	可用网格点不足，球形保持不变。	可用的格點不足，球形維持不變。	Not enough free grid points. The layout hasn’t changed.
+dynamicGridGenerate	暂时无法生成合法网格球形。	暫時無法在格點上排出有效的球形。	Can’t create a valid layout on the grid right now.
+dynamicGridAssign	暂时无法分配合法网格点，设置和球形保持不变。	暫時找不到適合的格點，設定和球形維持不變。	Can’t assign valid grid points. Your settings and layout haven’t changed.
+dynamicGridSnap	球形暂时无法吸附，已保留原位并关闭吸附。	無法將球吸附到格點，已保留球的位置並關閉吸附。	The balls couldn’t snap to the grid. Their positions are unchanged and snapping is now off.

@@ -1,0 +1,63 @@
+key	zh-Hans	zh-Hant	en
+theoryT04Headline	把常用力度练成能重复的几档	把常用的幾種力道練到每次都打得出來	Build a set of speeds you can repeat
+theoryT04Intro	先分清轻、中、重，再逐渐熟悉中间的差别。每一档都要与实际球速和停位联系起来，出手时才有参照，而不是临时猜要用多大力。	先練輕、中、重三種力道，再慢慢分辨中間的差別。每次都留意球跑得多快、母球停在哪裡，下一桿才知道該用多少力。	Start with soft, medium and hard strokes. Then work on the speeds in between. Notice how fast the ball travels and where the cue ball stops at each speed. You’ll have a reference for your next shot.
+theoryT04Caption	本页保留九档记法和 App 五档杆速作对照。档位是练习工具，不是所有球手、球台共用的固定标准。	這裡把九段力道和 App 裡的五段桿速放在一起比較。這些分段方便練習，每位球友和每張球檯的手感都可能不同。	Compare the nine-point scale with the five cue speeds in the app. Use them as practice guides. The same stroke can play differently from one player or table to the next.
+theoryT04Why	为什么要收成几档	為什麼要把力道分段？	Why practice a few speeds?
+theoryT04Recall	面对一杆走位，先想它接近自己练熟的哪种力度，通常比从零开始估计更容易。反复打相同球形，记住母球经过哪里、停在哪里，再逐渐增加中间档，力度感觉就有了依据。	想好走位以後，先想這一桿最接近練過的哪種力道，通常比從頭估算容易。反覆練同一個球形，記住母球走的路線和停的位置，再慢慢加入介於兩者之間的力道。	For position play, start with the familiar speed that comes closest to the shot you have in mind. Set up the same shot several times. Remember the route and finish of the cue ball, then try speeds between the ones you know.
+theoryT04Pace	回杆幅度和出杆节奏可以帮助重复速度，但同样的出杆长度也能打出不同速度。不要只追求杆走多长，更不要临近触球才突然加力。力度较大的球，同样需要稳定的打点和出杆方向。	球桿往後拉多遠、出桿的節奏如何，都能幫你重複打出相近的速度。出桿行程一樣，桿速也可能不同。別只看球桿走了多遠，也別在快碰到母球時才突然加力。即使大力出桿，擊球點和方向也要穩。	A consistent backswing and rhythm help you repeat a speed. You can still deliver the cue at different speeds over the same distance. Pay attention to more than stroke length and avoid a last-second burst of speed. Keep your tip position and direction steady even on hard shots.
+theoryT04NineTitle	完整 9 档怎么记	怎麼記住 9 段力道？	How to remember the 9 levels
+theoryT04NineBody	九档记法：轻 1–3，中 4–6，重 7–9。这些数字表示相对轻重；熟悉后可以细调，不必给每一杆都报出一个精确档号。	把九段力道分成輕（1–3）、中（4–6）、重（7–9）。數字只表示相對輕重。熟悉後再微調，不必每一桿都選出一個確切的數字。	Group the nine levels into soft (1–3), medium (4–6) and hard (7–9). The numbers show relative speeds. Once you know the ranges, fine-tune by feel. You don’t need an exact number for every shot.
+theoryT04FiveTitle	用 App 五档比较速度变化	用 App 的五段桿速比較速度變化	Compare the five speeds in the app
+theoryT04FiveIntro	{app} 提供五个杆速参照，便于在同一球形中比较路线和远近。它们不与九档记法逐档对应，也不能直接换算成你在球台上的回杆长度。	{app} 提供五段桿速，方便你用同一個球形比較母球的路線和移動距離。這五段和九段力道沒有一一對應的關係，也無法直接換算成打球時要把球桿往後拉多遠。	{app} gives you five cue speeds to try on the same layout. Compare the path of the cue ball and how far it goes. The speeds have no exact match on the nine-point scale and won’t tell you how far to draw the cue back on a real table.
+theoryT04TipSpeed	杆头速度	桿頭速度	Cue tip speed
+theoryT04Uses	典型用途	常見用途	Typical use
+theoryT04TableNote	表中是 App 的杆头速度。母球撞上目标球时，球速可能不同。精讲按未取整的杆速分档，表中的「中轻」在精讲里显示为「中 · 2.4 m/s」，「中重」显示为「中大 · 4.4 m/s」。选力度还要看距离、厚度、旋转和吃库。	表中的數字是 App 裡的桿頭速度。母球碰到目標球時，球速可能不同。精講會先按桿速分段，再把數字取到小數第一位。表中的「中輕」在精講裡顯示為「中 · 2.4 m/s」，「中重」顯示為「中大 · 4.4 m/s」。選力道還要看距離、厚薄、旋轉和碰庫路線。	The table shows how fast the cue tip moves. The cue ball may travel at a different speed on impact with the object ball. Drill guides group speeds into ranges before rounding. In a guide, Medium-soft reads “Medium · 2.4 m/s” and Medium-hard reads “Firm · 4.4 m/s”. Allow for distance, fullness of hit, spin and rail contact.
+theoryT04SoftUse	近距走位 / 防守	短距離走位或防守	Short position shots or safeties
+theoryT04MediumSoftUse	轻走位	輕力走位	Delicate position play
+theoryT04MediumUse	走位主力区	一般走位	Most position shots
+theoryT04MediumHardUse	中长台分离	中長距離的分離走位	Separation on medium to long shots
+theoryT04HardUse	长台 / 强分离	長距離進球或大力分離	Long shots or strong separation
+theoryT04Choose	台上怎么挑档：排除法	用排除法選力道	Narrow down the speed
+theoryT04See	看清速度画面	先想像母球怎麼走	Picture the shot
+theoryT04SeeDetail	先确定母球路线和目标停球区域，再想相近球形里自己用过的力度。	先決定母球的路線和想停的區域，再回想打過類似球形時用了多少力。	Pick the route and the area where you want the cue ball to stop. Recall the speed you used on a similar shot.
+theoryT04Upper	定上界	多重會過頭？	What would be too hard?
+theoryT04UpperDetail	估计多大力度会走过目标区，或碰到不想碰的球与库边。	估計用多大的力道會讓母球跑過頭，或碰到原本想避開的球或庫邊。	Estimate the speed that would send the cue ball past the target area or into a ball or rail you want to avoid.
+theoryT04Lower	定下界	多輕會不夠？	What would be too soft?
+theoryT04LowerDetail	估计多轻会停短，或无法完成所需吃库与旋转效果。	估計力道輕到什麼程度，母球會停得太早、碰不到預定的庫邊，或打不出需要的旋轉效果。	Estimate how soft you could go before the cue ball stops short, misses a planned rail or loses the spin effect you need.
+theoryT04Margin	选有余量的一档	留一點調整的空間	Leave room for error
+theoryT04MarginDetail	比较上下限，尽量把停位安排在可接受区域内。若只容许极窄的力度变化，考虑换路线。	比較上下限，挑一種能讓母球停在可接受區域內的力道。力道只差一點就會跑出區域時，可以考慮換條路線。	Choose a speed between those limits that leaves the cue ball inside the acceptable area. If a small change in speed would put you outside it, consider another route.
+theoryT04Rhythm	用熟悉的节奏执行	用熟悉的節奏出桿	Use your usual rhythm
+theoryT04RhythmDetail	试运杆时体会所需速度，配合熟悉的回杆幅度。趴下后仍拿不准，就起身重新判断。	運桿時感受需要的速度，把球桿往後拉到熟悉的位置。趴下後還拿不定主意，就站起來重新看一次。	Feel the speed in your practice strokes with a backswing you know. If you’re still unsure once you’re down on the shot, stand up and reassess.
+theoryT04Balance	能用较温和的力度完成路线时，通常没必要额外发力；但也不是越轻越好。速度会影响到球旋转、吃库和台呢偏移。选的是适合这条路线、自己又能稳定重复的力度。	用溫和的力道就能走到位，通常不用再加力。打得太輕也可能出問題。速度會影響母球碰球時的旋轉、碰庫後的反應和在檯布上的偏移。挑一種適合這條路線、又能穩定重複的力道。	If a gentle stroke gets you there, you rarely need extra speed. Going too soft has risks, too. Speed affects the spin at impact, the rebound off a rail and how much the cue ball drifts on the cloth. Pick a speed that suits the route and that you can repeat.
+theoryT04RailTitle	临近库边，比较两种停位办法	靠近庫邊時，比較兩種停球方式	Two ways to finish near a rail
+theoryT04RailChoice	想让母球停在库边附近，可以比较直接停住和吃库后停住。若直接停位稍一走长就会撞库，主动安排吃库可能更容易控制；但要确认反弹方向和下一杆角度仍合适。	想把母球留在庫邊附近，可以直接停在那裡，也可以碰庫再停。直接走位只要稍微過頭就會撞庫時，主動安排碰庫可能更好控制。先確認反彈方向合適，也要替下一桿留好角度。	To leave the cue ball near a rail, compare stopping it short of the cushion with playing off the rail. If even a small overrun would hit the cushion, planning the rebound may be easier to control. Check the rebound direction and the angle you’ll have for the next shot.
+theoryT04RailMargin	库边会改变速度和方向，也会受旋转影响。能否增加容错取决于具体路线，没有统一的距离门槛或“容错翻倍”。	母球碰庫會改變速度和方向，反彈也受旋轉影響。能不能多留一點誤差空間，要看實際路線。沒有固定的距離門檻，也不保證容錯會加倍。	A cushion changes the speed and direction of the cue ball. Spin affects the rebound, too. Whether this gives you more room for error depends on the route. There’s no fixed distance at which it works or guarantee that it doubles your margin.
+theoryT04ImpactTitle	力度还会改变到球状态	力道會改變母球碰球時的旋轉	Speed affects spin at impact
+theoryT04Impact	同一打点换了力度，母球到达目标球时的前后旋也可能不同。练停球或斯登时，要把距离、打点、力度一起核对，不能只记一档速度。	擊球點一樣，力道不同，母球碰到目標球時的前旋或後旋也可能不同。練定桿，或練切球後讓母球沿切線分離時，要一起核對距離、擊球點和力道。光記住一段桿速還不夠。	Even with the same tip position, changing speed can change how much topspin or backspin the cue ball has when it reaches the object ball. For stop shots and stun shots, check distance, tip position and speed together. A speed alone won’t tell you how the cue ball will react.
+theoryT04Scope	什么时候这样用	什麼時候用得上？	When to use the scale
+theoryT04ScopeDetail	需要控制停位时，都可以用分档建立参照。先把几种常用力度练熟，再按需要细分；不必为了进阶而增加档数。换球台后，也要重新感受台呢和库边。	只要需要控制母球停在哪裡，就能用熟悉的幾種力道當參考。先練熟常用的幾種，需要時再細分。進步不一定要增加段數。換球檯後，重新感受檯布和庫邊的反應。	Use familiar speeds whenever you need to control where the cue ball stops. Master a few, then add others as needed. You can improve without adding more levels. When you switch tables, get a feel for the cloth and cushions again.
+theoryT04Edges	体系外的两头	分段難以涵蓋的兩種情況	Where the scale falls short
+theoryT04Slow	极慢推杆防守，有时比最轻档还轻——落在分档下限之外，只能单独练手感。	防守時有時只需要讓母球慢慢往前滾，力道比最輕的一段還輕。這種手感要另外練。	A slow rolling safety may need an even softer stroke than the lowest level. Practice that touch separately.
+theoryT04Spin	加塞吃库、强低杆等打法中，速度和旋转共同影响路线。分档仍可作起点，但不能只按档号推断最终停位。	加側旋碰庫或大力拉桿時，速度和旋轉會一起影響母球路線。仍可用熟悉的力道做起點，還要把旋轉算進去，才能估計最後的停位。	When you play off a rail with sidespin or hit a powerful draw shot, speed and spin shape the route together. Start with a familiar speed and factor in the spin to judge where the cue ball will finish.
+theoryT04Rush	临到触球才突然加力	快碰到母球才突然加力	Adding speed at the last instant
+theoryT04RushFix	提前确定所需速度，用熟悉的幅度和节奏完成出杆。突然发力容易连打点和方向一起改变。	先決定桿速，再用熟悉的幅度和節奏出桿。突然加力容易讓擊球點和方向一起跑掉。	Decide on the speed first. Use a familiar stroke length and rhythm. A sudden burst of speed can shift your tip position and send the cue off line.
+theoryT04Overshoot	怕不够就直接选最重档	擔心走不到位，就選最重的一段	Choosing the hardest stroke for fear of coming up short
+theoryT04OvershootFix	先查路线需要多远、是否吃库和需要什么到球状态。只因担心不够就加大力度，可能把母球送过可接受区域。	先看母球要走多遠、會不會碰庫，以及碰球時需要什麼旋轉。只因為怕不夠就加力，母球可能會跑過可接受的區域。	Check how far the cue ball must travel, whether it will hit a rail and what spin it needs at impact. Adding speed just to be safe can send it beyond the area you want.
+theoryT04Excess	中段球也开大力	中等力道就夠了，仍然大力打	Hitting hard when medium speed would do
+theoryT04ExcessFix	按这一杆的实际任务选力度。保留大力完成长距离或特定杆法的能力，也要练好轻力下的方向和打点。	照這一桿的需要選力道。長距離或特定桿法可能需要大力，輕打時也要練到能穩定控制方向和擊球點。	Match the speed to the shot. Keep a hard stroke available for long distances or special shots. Practice controlling your direction and tip position on soft shots, too.
+theoryRelatedPages	相关页面	相關頁面	Related pages
+theoryT04Try	五档力度上手试	試打五段力道	Try the five speeds
+theoryT04TryDetail	{page}：同一杆换力度看母球多走多远	在「{page}」用同一桿改變力道，看看母球多走多遠。	Open {page}. Vary the speed on the same shot and see how much farther the cue ball travels.
+theoryT04Rolling	自然滚动时，方向参照与行进距离怎样配合	母球自然滾動時，如何一起判斷方向和距離	Judge direction and distance with a naturally rolling cue ball
+theoryT04Curve	检查母球碰后的起始方向与弯曲过程	看母球碰球後一開始往哪裡走、接著怎麼彎	Check the initial direction after contact and how the cue ball curves
+theoryT04Height	换高低杆与力度，看碰后轨迹变化	改變擊球點高低和力道，比較碰球後的母球路線	Vary tip height and speed to compare paths after contact
+theoryT04Close	把五档在演示页里打熟，比只看静图更有用。	到示範頁把五段力道練熟，比只看靜態圖更有幫助。	Try each speed in the demo to get a feel for what the diagram shows.
+theoryT04Chart	App 五档 · 杆头速度	App 的五段桿頭速度	Five cue tip speeds in the app
+theoryT04Reading	{level} {speed} 米每秒	{level}，每秒 {speed} 公尺	{level}, {speed} meters per second
+theoryT04Summary	App 五档杆头速度：{readings}	App 的五段桿頭速度，{readings}	Five cue tip speeds in the app. {readings}
+theoryCommonMistakes	常见误区	常見誤區	Common mistakes
+theoryT04LevelSoft	轻	輕	Soft
+theoryT04LevelMediumSoft	中轻	中輕	Medium-soft
+theoryT04LevelMedium	中	中	Medium
+theoryT04LevelMediumHard	中重	中重	Medium-hard
+theoryT04LevelHard	大力	大力	Hard

@@ -1,0 +1,6 @@
+key	zh-Hans	zh-Hant	en
+layoutOpen	操作布局	按鍵配置	Button layout
+layoutBusy	请先完成当前操作	請先完成目前的操作	Finish what you’re doing first
+layoutMore	更多	更多	More
+layoutGroup	操作控件	操作按鍵	Controls
+layoutReadOrSaveFailed	无法读取或保存按键布局，请重试。	無法讀取或儲存按鍵配置，請再試一次。	Couldn’t read or save the button layout. Try again.

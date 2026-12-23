@@ -1,0 +1,75 @@
+key	zh-Hans	zh-Hant	en
+theoryOriginalArticle	正文和图说以简体中文显示。	內文和圖說以簡體中文顯示。	The article text and diagrams are in Simplified Chinese.
+theoryLinkSpinChange	看分离角怎么随杆法变	看桿法如何影響分離角	See how spin changes the separation angle
+theoryLinkShotPath	{page}：换杆法看母球碰后走向	在「{page}」換個桿法，看看母球碰球後往哪裡走。	Open {page}. Change the stroke and compare cue ball paths after contact.
+theoryLinkStunAngle	到球时几乎没有前后旋，用近似 90° 判断分离方向	切球時，母球碰球的瞬間若幾乎沒有前旋或後旋，就能用接近 90° 的分離角估計方向。	On a cut with almost no topspin or backspin at contact, expect the balls to separate at about 90°.
+theoryLinkTangentFollow	先找切线参照，再理解前旋如何改变路线	先找到切線，再看前旋怎麼改變路線。	Find the tangent line and see how topspin changes the path.
+theoryLinkTipHeight	同一杆换高低杆，看碰后轨迹怎么从切线偏开	同一桿改變擊球點高低，看看母球碰球後的路線如何偏離切線。	Vary tip height on the same shot and see how the cue ball path curves away from the tangent line.
+theoryLinkAim	厚度、假想球与切角怎么对上	看厚薄、假想球和切角之間的關係。	Relate fullness of hit to the ghost ball and cut angle.
+theoryLinkTangentPosition	看切线怎么变成走位	用切線判斷走位	Use the tangent line to plan position
+theoryLinkTangentCenter	理解垂直方向，并从母球中心判断路线	看懂垂直關係，從母球球心判斷接下來的路線。	Find the perpendicular direction and trace the path from the center of the cue ball.
+theoryLinkRollingAngle	自然滚动时，相对碰前方向估计偏折	母球自然滾動時，從碰球前的方向估計偏轉角度。	For a naturally rolling cue ball, measure the change from its incoming direction.
+theoryLinkSpinAtContact	区分到球时的斯登、前旋与后旋	分辨母球碰球時是沒有前後旋、帶前旋，還是帶後旋。	Distinguish stun, topspin and backspin at contact.
+theoryLinkEightHeights	同一杆换 8 档高低杆，看碰后轨迹怎么从切线偏开	同一桿試 8 種擊球點高度，比較母球碰球後的路線如何偏離切線。	Try 8 tip heights on one shot and compare how the cue ball paths depart from the tangent line.
+theoryLinkRollingRange	自然滚动特例：合适厚度里碰后偏约 30°	母球自然滾動、碰球厚薄適中時，碰球後的穩定方向偏轉約 30°。	For a naturally rolling cue ball in the usual range of hits, the final path turns about 30°.
+theoryLinkIdealStun	理想斯登时，两球出射方向相差 90°	理想模型下，切球時母球若沒有前後旋，兩球會以 90° 分離。	On an ideal stun cut, the two balls leave at 90° to each other.
+theoryLinkIdentifySpin	先认清到球时的旋转	先判斷母球碰球時的旋轉	Identify the spin at contact
+theoryLinkSpinEffects	{page}：斯登、前旋和后旋怎样影响碰后路线	在「{page}」比較沒有前後旋、前旋和後旋對碰球後路線的影響。	Open {page} to compare the paths after contact with stun, topspin and backspin.
+theoryLinkAimEffects	挤偏、弧线、投掷在击球面上怎么对上	瞄準時，怎麼分辨母球起初的偏移、途中的彎曲和目標球受摩擦的偏轉？	How should you aim to allow for squirt, swerve and throw?
+theoryLinkSideRebound	真要用塞吃库时，内侧外侧怎么改反弹	加側旋碰庫時，對比內塞和外塞怎麼改變反彈方向。	Compare how inside and outside spin affect the rebound off a rail.
+theoryLinkTangentGuide	判断碰后路线的几何参照	用切線當作判斷碰球後路線的參考。	Use the tangent line as a guide to the path after contact.
+theoryLinkRiskQuestions	用三问比较进攻与防守	用三個問題比較進攻和防守	Compare offense and safety play with three questions
+theoryLinkRiskDetail	{page}：进得了吗、走得到位吗、代价扛得住吗	看「{page}」，比較進球和走位的把握，想想失手的代價能不能承受。	Open {page}. Can you pocket the ball? Can you get position? Can you afford a miss?
+theoryLinkKeepKey	选择并保留容易衔接收尾的球	找出容易銜接收尾的球，留到合適的時機再打。	Save a ball that gives you an easy transition to the finish.
+theoryLinkPlanCluster	规划中提前考虑问题球和处理时机	提早找出難處理的球，想好什麼時候解決。	Spot problem balls early and plan when to deal with them.
+theoryLinkPositionZone	标落位区时，切线告诉你母球碰后会先往哪走	選停球區域時，用切線估計母球碰球後最初的方向。	Use the tangent line to estimate the initial path as you choose a position zone.
+theoryLinkPlanBack	倒推流程怎么走	怎麼從最後一顆往回想？	How to plan backward
+theoryLinkPlanBackDetail	{page}：从最后一颗往回推到当前一杆	用「{page}」從最後一顆球倒推到眼前這一桿。	Open {page} and work back from the last ball to the shot in front of you.
+theoryLinkKeepOptions	给关键衔接保留通道和保险球	替關鍵的銜接保留通道和保險球。	Keep a path open and an insurance ball available for the key transition.
+theoryLinkFinishRisk	把收尾收益与失误代价一起比较	比較順利收尾的好處和失誤的代價。	Weigh the chance to finish the run against the cost of a miss.
+theoryLinkHanger	自然滚动时，估计袋口球的碰后方向	打袋口附近的球時，估計自然滾動的母球碰球後會往哪裡走。	Predict where a rolling cue ball goes after hitting a ball near the pocket.
+theoryLinkBreakoutChoice	比较碰开后的收益与代价	撞開球堆值得嗎？	Is the breakout worth it?
+theoryLinkBreakoutRisk	{page}：把进球、走位和失败后果一起考虑	看「{page}」，一起評估進球、走位和失手的後果。	Use {page} to weigh your chances of making the shot and getting position against the cost of a miss.
+theoryLinkBreakoutOrder	把处理问题球的机会放进顺序里	把處理問題球的時機排進出桿順序。	Build a chance to solve problem balls into your sequence.
+theoryLinkKeepFinish	处理球团时保留收尾所需的衔接	處理球堆時，保留收尾需要的銜接。	Keep your route to the last ball open when you break up a cluster.
+theoryLinkClusterSafety	没有清台路线时，看看球团的防守价值	沒有清檯路線時，看看球堆能不能幫你防守。	If you can’t run out, look for a way to use the cluster in a safety.
+theoryLinkReliableSpeed	选足够完成任务、又容易重复的力度	選擇夠用又容易重複的力道。	Pick a speed that gets the job done and that you can repeat.
+theoryLinkSafetyFactors	从距离、库位和障碍比较防守方案	從距離、庫邊位置和障礙球比較防守選擇。	Compare safeties by distance, rail position and blocking balls.
+theoryLinkWorthRisk	哪一颗球值得为它冒风险	哪一顆球值得你冒險？	Which ball is worth taking a risk for?
+theoryLinkSafetyOutcome	比较进攻与防守的后果	比較進攻和防守的後果	Compare the outcomes of attacking and playing safe
+theoryLinkUseCluster	进攻时球团是问题，防守时是障碍维资源	進攻時擋路的球堆，防守時可以用來擋住對手的路線。	A cluster that blocks your run can also block your opponent’s shot.
+theoryLinkInitialPath	优先控母球时，切线告诉你碰后先往哪走	先求控制母球時，用切線判斷碰球後最初的方向。	When cue ball control comes first, use the tangent line to read the initial path.
+theoryLinkMatchSpeed	把预期落点换成可重复的力度	選一種能穩定把母球送到預定位置的力道。	Match the position you want to a speed you can repeat.
+theoryLinkOnePage	把五步压成一页带上场	一頁掌握上場要用的五個步驟	Take all five steps to the table on one page
+theoryLinkReviewTime	{page}：上场前 5 分钟过一遍	上場前花 5 分鐘看一遍「{page}」。	Spend 5 minutes with {page} before you play.
+theoryLinkAssess	第 3 步的三问怎么答	第 3 步的三個問題怎麼答？	Answer the three questions in step 3
+theoryLinkOrder	第 2 步的队列怎么从最后一颗往回排	第 2 步，從最後一顆球往回安排出桿順序。	In step 2, work backward from the last ball to set the order.
+theoryLinkProtect	队列里最该保护的是哪两颗	出桿順序中最該保留的是哪兩顆球？	Which two balls in your sequence are most important to protect?
+theoryLinkTiming	为问题球安排合适的处理时机	替問題球找出合適的處理時機。	Choose when to deal with problem balls.
+theoryLinkSafetyOption	把防守作为具体方案一起比较	把具體的防守路線也列入比較。	Include a specific safety in your comparison.
+theoryLinkSpinGeometry	用几何参照配合到球时旋转判断路线	結合切線和母球碰球時的旋轉來判斷路線。	Read the path using the tangent line and the spin at contact.
+theoryLinkEliminate	第 4 步再定速度：用排除法挑档	第 4 步，用排除法選力道。	In step 4, rule out speeds that are too soft or too hard.
+theoryLinkCompensate	确认加塞用途与所需补偿	想清楚加側旋的目的，再決定瞄準要怎麼調整。	Decide why you need sidespin and how to adjust your aim.
+theoryLinkRoutine	把顺序练成习惯	把這個順序練成習慣	Make the sequence a habit
+theoryLinkRoutineDetail	{page}：每一步做什么、交出什么	用「{page}」確認每一步要做什麼、要得到什麼結果。	Open {page} to see what to do at each step and what to take away from it.
+theoryQuickFlow	扫桌 → 规划 → 评估 → 执行 → 复盘；先想清打法，打完按实际角度和通道更新计划	觀察全檯 → 規劃 → 評估 → 執行 → 回顧。出桿前想好打法，打完再依實際角度和通道更新計畫。	Scan the table → Plan → Assess → Execute → Review. Decide how to play the shot first. Afterward, update your plan using the angles and paths you actually have.
+theoryQuickT01	到球时自然滚动、约 1/4–3/4 球厚度，母球稳定后的方向相对入射方向偏约 30°；不是从出手起一直走直线	母球碰球時已自然滾動，厚度約為 1/4–3/4 顆球，碰球後穩定下來的方向會比原來的方向偏約 30°。母球的路線可能先彎再走直。	With natural roll at contact and about a 1/4–3/4 ball hit, the cue ball settles on a path about 30° from its incoming direction. It can curve before it settles.
+theoryQuickT02	到球时没有前后旋的斯登击球，理想模型中两球出射方向相差 90°；实际偏差不是固定 85°	母球切球時沒有前旋或後旋，理想模型下兩球出射方向相差 90°。實際分離角沒有固定的 85°。	On a stun cut, the cue ball has no topspin or backspin at contact. In the ideal model, the balls separate at 90°. In play, the angle can vary. Don’t assume a fixed 85°.
+theoryQuickT03	切线垂直于碰撞时连心线；理想斯登时母球沿平行于切线的方向离开，前后旋会改变后续路线	切線垂直於碰球瞬間兩顆球的球心連線。理想情況下，切球時沒有前後旋的母球會沿著平行於切線的方向離開。前旋或後旋會改變後續路線。	The tangent line is perpendicular to the line through the ball centers at contact. On an ideal stun cut, the cue ball leaves parallel to the tangent line. Topspin or backspin changes the path that follows.
+theoryQuickT04	9 档是建立力度参照的方法；用稳定的运杆幅度与节奏练习，按球形和台况校准，不能直接当成到球速度	用 9 段力道當參考，保持穩定的運桿幅度和節奏，再依球形和球檯狀況調整。段數不能直接換算成母球碰球時的速度。	Use the 9 levels as speed references. Practice with a consistent stroke length and rhythm, then adjust to the layout and table. A level alone won’t tell you the cue ball’s speed at contact.
+theoryQuickT09	先看不加左右塞的路线；加塞要有明确用途，并综合考虑挤偏、弧线和投掷。能用较少的塞量完成，就不必多加	先看不加側旋時的路線。需要加側旋時，想清楚用途，並考慮母球出發時的偏移、途中的彎曲和目標球受摩擦的偏轉。側旋夠用就好。	Check the path without sidespin first. If you need sidespin, decide why and account for squirt, swerve and throw. Use the least spin that does the job.
+theoryQuickT05	从最后一颗的落位区往回找衔接；可从三杆练起，每杆检查角度和通道，变化影响后续时就调整	從打最後一顆球需要的母球位置往回安排。可以先練連續三桿，每桿都看角度和通道。變化影響後續時就調整計畫。	Work back from the position you need on the last ball. Start with three shots. Check the angle and available paths after each one and adjust if the next shots change.
+theoryQuickT06	关键球为收尾安排母球，关键球二衔接关键球；分别检查可达、角度、备用路线和碰球风险，再连起来验证	關鍵球替最後一顆球安排走位，前一顆則替關鍵球安排走位。各自檢查能否到位、角度、備用路線和碰球風險，再連著試打。	The key ball sets up the final ball. The preceding ball sets up the key ball. For each shot, check whether you can get position, the angle, backup routes and the risk of bumping other balls. Then test them together.
+theoryQuickT07	尽早识别问题球，选好处理时机；找顺路碰球的机会和保险球，用足够打开所需通道的力度	及早找出問題球，選好處理時機。看哪一桿能順勢撞開、還有哪顆保險球可打。力道只要夠打開需要的通道就好。	Identify problem balls early and choose when to deal with them. Look for a natural breakout and an insurance ball. Use enough speed to open the path you need.
+theoryQuickT08	一起看进球把握、走位把握和失败代价，再与其他进攻及防守比较；没有通用概率及格线	把進球把握、走位把握和失手代價放在一起看，再和其他進攻或防守選擇比較。沒有適用於所有球形的最低成功率。	Weigh your chances of making the shot and getting position against the cost of a miss. Compare other shots and safeties. There’s no single minimum success rate for every layout.
+theoryQuickT10	从距离、库位和障碍检查防守；数量不等于质量，还要看执行把握和对手实际的应对路线	看距離、球與庫邊的相對位置和障礙球。光數有幾項有利，還看不出防守品質。也要考慮自己能否做到，以及對手實際能走的路線。	Check distance, position relative to the rails and blocking balls. To judge a safety, go beyond counting factors. Consider how reliably you can play it and what options your opponent actually has.
+theoryT01PracticeNote	这一条还没有绑定专门的跟练题目，先用上面的演示页换着杆法看母球怎么走最直接。	這篇還沒有專屬練習題。先到上面的示範頁換幾種桿法，看看母球怎麼走。	There’s no dedicated drill for this article yet. Try different strokes in the demo above and watch the cue ball’s path.
+theoryT02PracticeNote	在演示页对比斯登与自然滚动，再到球台上核对：同一条进球线，母球为什么会走向不同的位置。	先在示範頁比較碰球時沒有前後旋和自然滾動的差別，再到球檯上試試看。同一條進球線，母球為什麼會停在不同的位置？	Compare stun and natural roll in the demo, then try both at the table. Why does the cue ball finish in different places when the object ball follows the same line?
+theoryT09PracticeNote	练习时选同一个球形，对比不加塞和少量加塞的路线，记录进球与落位是否都能重复。	用同一個球形比較不加側旋和加少量側旋時的路線。記下能不能穩定進球，也能不能反覆走到位。	Use one layout to compare no sidespin with a little sidespin. Record how consistently you can pocket the ball and get position.
+theoryT05PracticeNote	练习时先说出计划的顺序和落位区，打完再比较实际结果。先把短段衔接做稳定，再增加规划长度。	先說出打球順序和預定的停球區，打完再核對結果。先把短短幾桿接穩，再試著多規劃幾桿。	Call out the order and your position zones before you shoot. Compare your plan with what happened. Build consistency over a short sequence before planning further ahead.
+theoryT06PracticeNote	练习收尾时，先选关键球和前一颗，说明各自需要的落位区，再检验两段衔接能否重复完成。	練習收尾時，先選關鍵球和前一顆球。說出各自需要的停球區，再看看這兩段走位能否穩定重複。	Choose the key ball and the ball before it. Identify the position zone for each, then see if you can repeat both transitions.
+theoryT07PracticeNote	练习时先说明要打开哪条通道、碰开后准备打谁，再观察实际结果，逐步熟悉接触位置与力度的配合。	先說清楚要打開哪條通道、撞開後打哪一顆。對照實際結果，慢慢掌握接觸位置和力道的配合。	Name the path you want to open and the ball you’ll play after the breakout. Check what happens and learn how the contact point and speed work together.
+theoryT08PracticeNote	复盘一杆球时，分别记录当时的判断、实际结果和可选方案。判断合理仍可能失误，偶然打进也不代表原来的选择最好。	回顧一桿球時，分開記下當時的判斷、實際結果和其他可行打法。判斷合理也可能失手，偶然進球也不能證明原來的選擇最好。	When you review a shot, record your decision, the result and the alternatives separately. A sound choice can still lead to a miss. A lucky shot doesn’t prove you chose well.
+theoryT10PracticeNote	练习时先定一个明确的防守目标，打完站到对手的位置检查效果。能稳定做成后，再练加入第二种限制。	先訂一個明確的防守目標，打完換到對手的位置看效果。練到穩定後，再試著多加一種限制。	Choose one clear safety goal. After the shot, check the result from your opponent’s position. Once you can repeat it, try adding a second constraint.
+theoryFlowPracticeNote	先在练习局里说出每一步的判断，打完核对结果。熟悉后逐渐缩短思考时间，保留重要检查。	練習時把每一步的判斷說出來，打完再核對。熟悉後逐漸縮短思考時間，重要的檢查仍要保留。	In a practice game, say what you decide at each step. Check the result after you shoot. As you improve, spend less time deciding while keeping the important checks.
+theoryQuickRefPracticeNote	这一页是速记，不替代逐条细读：先把三问和五步走顺，再回头补几何与力度的细节。	這一頁幫你快速回想。先熟悉三個問題和五個步驟，再回到各篇細看幾何關係和力道控制。	Use this page as a reminder. Get comfortable with the three questions and five steps, then revisit the full articles for the geometry and speed control.

@@ -1,0 +1,72 @@
+key	zh-Hans	zh-Hant	en
+theoryT08Lead	不只看能不能进，也看打完会怎样	除了能不能進，也想想打完會怎樣	What will you leave after the shot?
+theoryT08Detail	进球有多大把握，进了能走到哪里，没进会留下什么局面？把这三件事放在一起，再比较进攻、防守和其他路线。	有多大把握進球？進了能走到哪裡？沒進會留下什麼局面？把三件事一起想，再比較進攻、防守和其他路線。	How likely are you to make the ball? Where will the cue ball finish if you do? What will you leave if you miss? Weigh all three before comparing a shot, a safety and any other routes.
+theoryT08Caption	三问用来帮助选择，不是任一项拿不准就自动判防守。防守本身也有成功率和失败代价。	有一項沒把握，還是可以考慮進攻。打安全球也要看有多少把握，失手要付出什麼代價。	An uncertain answer is a reason to compare options. You can miss a safety too, and that has a cost of its own.
+theoryT08Why	为什么这三问管用	這三個問題有什麼用？	Why ask all three?
+theoryT08Pocket	看到一颗能进的球，很容易把注意力全放在袋口上。但这一杆的价值，还包括进球后的衔接，以及失误后留给对手的机会。同样难度的球，打丢后的局面不同，选择也可能不同。	看到有機會打進的球，很容易只盯著袋口。這一桿的價值還包括進球後怎麼銜接，以及失手後留給對手的機會。兩桿難度相同，沒進留下的局面不同，選擇也可能不同。	When you see a ball you can make, it’s easy to focus on the pocket. What you can play next and what you leave your opponent also count. Two equally difficult shots can call for different choices if a miss leaves different positions.
+theoryT08ZoneNote	图中是相对比较：把握较高、失败代价较小，通常更有利于进攻；其他区域提醒你多比较方案。虚线不是概率及格线，图里也没有包含清台收益和防守质量，不能单凭所在区域决定打法。	圖中比較的是相對利弊。把握高、失手代價小，通常較適合進攻。其他區域提醒你多比較幾種選擇。虛線沒有設定成功率門檻。圖中也沒有算進清檯的好處和防守的品質，還得看實際局面。	The chart compares options. High confidence and a low cost of missing usually favor offense. Elsewhere, look at the alternatives. The dashed lines don’t set a minimum percentage. The chart also leaves out the value of running out and the quality of the safety.
+theoryT08Checklist	熟悉以后，这三问可以成为上台时的短检查。遇到球团、收尾或复杂防守，再多花一点时间，把可能的结果想完整。	練熟後，上檯時可以快速問自己這三個問題。遇到球堆、快要清檯或防守複雜時，多花一點時間想清楚可能的結果。	Once you know the questions, run through them quickly as you come to the table. Take more time with clusters, the last few balls or a complex safety.
+theoryT08Goal	判断的目标不是永远避开风险，而是在现有选择里，找到更有机会赢下这局、又能按自己的能力执行的一杆。	有些風險值得冒。從現有選擇裡，找出自己做得到、又更有機會贏下這一局的打法。	Some risks are worth taking. Look for the shot you can execute that gives you the best chance to win the rack.
+theoryT08Questions	开打前的三问	出桿前的三個問題	Three questions before you shoot
+theoryT08PotQ	进得了吗？	打得進嗎？	Can I make it?
+theoryT08PotA	用自己练过的同类球作参照，考虑距离、角度、杆法和当前状态，不只凭这一眼的信心。	參考自己練過的同類球，把距離、角度、桿法和目前的狀態都考慮進去，別只靠第一眼的信心。	Think back to similar shots you’ve practiced. Consider distance, angle, spin and how you’re playing today before trusting your first impression.
+theoryT08ShapeQ	走得到位吗？	走得到位嗎？	Can I get position?
+theoryT08ShapeA	进球后能否进入可用区域？走过或走不到时，是否还有下一杆？最后一颗则重点看母球落袋等风险。	進球後，母球能進入可用的區域嗎？走過頭或不到位，還有下一桿嗎？如果只剩最後一顆，特別留意母球洗袋等風險。	Can you leave the cue ball in a playable area? Do you still have a shot if you run long or come up short? On the last ball, look especially for the risk of scratching.
+theoryT08CostQ	打不进的代价多大？	沒打進要付出多少代價？	What would a miss cost?
+theoryT08CostA	看母球和目标球可能留下的位置，对手是否有直接进攻、清台或轻松反防的机会。	看母球和目標球可能停在哪裡。對手能不能直接進攻、清檯，或輕鬆回你一桿安全球？	Picture where both balls could stop. Would your opponent have an open shot, a runout or an easy return safety?
+theoryT08Hooked	别漏掉被挡住的风险	別忘了下一顆可能被擋住	Can you see the next ball?
+theoryT08HookedNote	进球后看不到下一颗，会明显影响衔接，应尽量避开。但这仍是比较方案的一部分；能否接受，要看替代路线和整局后果，不能独立当成无例外的禁令。	進球後看不到下一顆，銜接會困難得多，應盡量避開。能不能接受這個風險，還要看其他路線和對整局的影響。	Getting hooked after making the ball can end your run. Try to avoid it. Whether to accept that risk depends on the other routes and what each one means for the rack.
+theoryT08Compare	最后再问一句：有没有收益接近、但更容易完成的选择？同时也检查防守是否真的能做成，别把想象中的好防守与真实的进攻风险作比较。	最後再問，有沒有好處差不多、卻更容易做到的選擇？也要確認安全球真的打得出來，才好和進攻的實際風險比較。	Is there an easier play with much the same payoff? Check whether you can actually execute the safety. It’s easy to compare an ideal safety with all the real risks of attacking.
+theoryT08Evidence	把握从哪里来	怎麼估計自己的把握？	How to judge your chances
+theoryT08Watch	看什么	觀察	Watch
+theoryT08Measure	怎么校准	核對	Check
+theoryT08Use	怎样使用	運用	Use
+theoryT08Pot	进球	進球	Making it
+theoryT08Similar	同类球表现	同類球表現	Similar shots
+theoryT08Record	重复练习并记录	重複練習並記錄	Log repeated attempts
+theoryT08All	别只记成功的一杆	別只記得成功的那一桿	Include misses
+theoryT08Position	走位	走位	Position
+theoryT08Leave	进球后的落位	進球後的落點	Cue ball finish
+theoryT08Area	记录可用区域	記下可用區域	Log usable areas
+theoryT08Both	把两项一起评估	合併評估兩項	Rate both together
+theoryT08Cost	失败代价	失手代價	Miss cost
+theoryT08Opponent	对手接手局面	對手接手的局面	Their next shot
+theoryT08Replay	回看实际球位	回看實際球位	Review final positions
+theoryT08Ability	考虑对手能力	考慮對手的能力	Allow for their skill
+theoryT08Other	替代方案	其他選擇	Options
+theoryT08Alternatives	其他进攻与防守	其他進攻或防守	Shots or safeties
+theoryT08Outcomes	同样检查后果	也要檢查後果	Check results
+theoryT08Value	比较整杆价值	比較整桿的價值	Compare overall value
+theoryT08Threshold	没有适用于所有水平、球形和规则的统一进攻百分比。记录是帮助认识自己，不是把少量练习结果当成精确预测。	沒有一個進攻成功率門檻適用於所有程度、球形和規則。記錄能幫你認識自己，少量練習還不足以精準預測。	No single percentage tells every player when to attack in every layout and rule set. Records help you learn your game. A few attempts won’t give you a precise prediction.
+theoryT08End	收尾时多看后果	快清檯時多想一步	Think ahead near the end
+theoryT08EndNote	剩球少时，一次失误可能留下直接收尾机会。检查母球落袋、失位和对手接手路线，比机械抬高一个概率门槛更有用。	剩球不多時，一次失手可能讓對手直接清檯。與其一味提高成功率門檻，先檢查洗袋、失位和對手接手後的路線。	With few balls left, a miss can give your opponent a runout. Check for scratches, loss of position and their routes before simply demanding a higher percentage.
+theoryT08CostTitle	打不进的代价有多大	沒打進的代價有多大？	How costly is the miss?
+theoryT08CostBody	失败代价要落到具体球位上：打丢后目标球会不会停在袋口，母球会留在开阔处还是被挡住，对手最容易从哪颗开始？	要看具體球位。沒進的目標球會不會停在袋口？母球會留在開闊處還是被擋住？對手最容易從哪一顆開始？	Look at the actual leave. Could the object ball hang in the pocket? Would the cue ball be in the open or behind a blocker? Which ball could your opponent start with?
+theoryT08Eight	最后一颗 8 号球	最後的 8 號球	On the 8 ball
+theoryT08EightNote	打丢黑 8 后，对手可能获得很好的机会，也可能仍被球团限制。要看剩余球的分布和母球位置，不能把某个球数比例当成输局概率。	黑 8 沒進，對手可能有好機會，也可能仍受球堆限制。要看剩下的球怎麼分布、母球停在哪裡。光靠雙方剩球的比例，算不出輸掉這局的機率。	Missing the 8 might give your opponent a good chance, or clusters might still tie them up. Look at the remaining layout and the cue ball. A ratio of ball counts won’t tell you the chance of losing.
+theoryT08Resources	本方球逐渐减少，能用于遮挡和衔接的资源也会变化。防守应提前比较，而不是等进攻线路已经断了才临时寻找。	自己的球愈少，能用來遮擋和銜接的球也會變。進攻路線還沒斷之前，就要開始比較防守選擇。	As you clear your balls, your options for blockers and position change. Look for safeties while you still have an attacking route.
+theoryT08Factors	哪些因素会改变选择	哪些因素會改變選擇？	What can change your choice?
+theoryT08FactorsBody	打法要随局面变化。进攻成功后能否清台，防守能否限制对手，以及失误后是否还有机会，都可能改变选择。	進攻成功能不能清檯？防守能限制對手嗎？失手後還有沒有機會？局面不同，選擇也會跟著變。	Can you run out if you make this shot? How much can a safety limit your opponent? Will you get another chance after a mistake? Each answer can change the choice.
+theoryT08Games	八球与九球的合法目标和击球顺序不同，打丢后留给对手的选择也不同。两种球都要判断具体结果，不能假定九球打丢就会自然变成防守。	八號球和九號球可以先碰的球和擊球順序不同，失手後留給對手的選擇也不同。兩種玩法都得看實際結果，打九號球時沒進也不一定能防住對手。	Eight-ball and nine-ball have different rules for first contact and shooting order, so a miss can leave different options. Check the actual outcome in either game. A miss in nine-ball doesn’t automatically leave your opponent safe.
+theoryT08Numbers	球数只是线索。对手球多可能选择更多，也可能问题球更多；自己球少可能接近收尾，也可能缺少防守资源。不能只按球数倍数降低进攻门槛。	球數只是線索。對手的球多，可能選擇多，也可能難處理的球多。自己的球少，可能快要清檯，也可能少了防守資源。別只看雙方剩球的倍數就貿然進攻。	Ball counts give clues. More balls can mean more choices or more problems for your opponent. Fewer balls may put you close to a runout or leave fewer options for a safety. Look beyond the ratio before taking a harder shot.
+theoryT08WrongFinal	决胜局只问「能不能进」，跳过失败代价	決勝局只想能不能進，忽略失手的代價	In the deciding rack, thinking only about making the ball
+theoryT08RightFinal	紧张时可以先停一下，把走位和失手后的局面也想完，再决定这一杆。	緊張時先停一下，想完走位和失手後的局面，再決定這一桿。	If you feel tense, pause. Picture your position and the leave after a miss before deciding.
+theoryT08WrongPerfect	为了完美走位去冒险	為了完美走位冒險	Taking a risk for perfect position
+theoryT08RightPerfect	比较宽一些的可用落位区，别只盯一个完美点。但一般位置是否还能继续，也要事先看清。	先找寬一點的可用落位區，別只盯著一個完美點。也要確認落在普通位置仍能繼續。	Look for a wider landing area around the ideal spot. Check that a less precise leave still gives you a shot.
+theoryT08WrongSafe	永远只问第三问，能防就防	只看失手的代價，能防就防	Always playing safe because you fear a miss
+theoryT08RightSafe	防守也可能失误或让对手反制。训练时可以专门练不熟悉的进攻，扩大能力；比赛时再按真实把握比较方案。	防守也可能失手，對手也可能反制。練習時多練不熟的進攻，擴大自己的選擇。比賽時再按實際把握比較。	A safety can fail or invite a strong reply. Practice unfamiliar shots to expand your options. In a match, compare what you can reliably play.
+theoryT08Q1	① 进得了吗？	① 打得進嗎？	① Make it?
+theoryT08Q2	② 走得到位吗？	② 走得到位嗎？	② Get position?
+theoryT08Q3	③ 代价扛得住吗？	③ 代價能接受嗎？	③ Afford a miss?
+theoryT08Next	继续	繼續	Yes
+theoryT08Review	再看	再想	?
+theoryT08Attack	选进攻	選進攻	Attack
+theoryT08CompareNode	比较\n其他方案	比較\n其他選擇	Compare\noptions
+theoryT08Blocked	含被挡风险	含被擋的風險	Risk of\ngetting hooked
+theoryT08FlowAX	依次考虑进球、走位和失败代价；有疑问时比较其他进攻或防守，也要考虑被挡风险。完成比较后选择打法。	依序考慮進球、走位和失手代價。有疑問時再比較其他進攻或防守，並考慮被擋住的風險，最後決定打法。	Consider the make, position and cost of a miss in order. If unsure, compare other shots and safeties. Include the risk of getting hooked before choosing.
+theoryT08Good	较有利	較有利	Favorable
+theoryT08More	再比方案	再比方案	Compare
+theoryT08High	把握\n高	把握\n高	High\nconfidence
+theoryT08Low	低	低	Low
+theoryT08Axis	打不进的代价 →	沒打進的代價 →	Cost of a miss →
+theoryT08ZoneAX	风险与把握的相对比较：把握高、失败代价小通常较有利；其余区域需进一步比较方案。虚线不是概率及格线。	比較風險和把握。把握高、失手代價小通常較有利，其他區域還要比較方案。虛線沒有設定成功率門檻。	High confidence and low cost of missing generally favor the shot. Compare alternatives in the other areas. The dashed lines don’t set a minimum percentage.

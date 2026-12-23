@@ -1,0 +1,100 @@
+key	zh-Hans	zh-Hant	en
+theoryT01Heading	自然滚动的母球，在合适厚度里碰后偏约 30°	厚度適中時，自然滾動的母球碰球後會偏約 30°	A rolling cue ball turns about 30° on a medium cut
+theoryT01Lead	母球碰到目标球时已经自然滚动，击球厚度又在四分之一球到四分之三球之间，就可以用约 30° 预估它接下来的走向。这个角度从母球碰前的行进方向量起。	母球碰到目標球時已經自然滾動，厚度又介於四分之一顆到四分之三顆球之間，就能用約 30° 來估計接下來的走向。從母球碰球前的行進方向開始量。	If the cue ball is rolling naturally at contact and you hit between a quarter and three quarters of the object ball, expect a turn of about 30°. Measure from the cue ball’s incoming direction.
+theoryT01Caption	先以不加左右塞的常规击球理解。自然滚动是碰球时的状态，不由高杆或中杆的名称决定。	先從不加側旋的打法練起。母球有沒有自然滾動，要看碰球那一刻的狀態。光看出桿時打高桿或中桿還不夠。	Start with a shot without sidespin. What matters is how the cue ball rolls at contact. Hitting high or at center alone won’t tell you that.
+theoryT01InRange	切角在约 14°–49° 的适用范围内，图中理想模型的偏折角为 {angle}°。30° 是便于判断的近似值。	切角在約 14°–49° 的常用範圍內，圖中的理想模型算出偏轉角為 {angle}°。實戰可用 30° 快速估計。	The cut is within the usual range of about 14°–49°. The ideal model gives a turn of {angle}°. Use 30° for a quick estimate.
+theoryT01OutOfRange	切角已超出口诀的常用范围，图中理想模型的偏折角为 {angle}°。角度连续变化，不会在边界突然改变。	切角超出常用範圍，圖中的理想模型算出偏轉角為 {angle}°。偏轉角會連續變化，跨過界線時不會突然改變。	This cut is outside the usual range. The ideal model gives a turn of {angle}°. The angle changes smoothly as you cross the boundary.
+theoryT01Why	为什么会偏约 30°	為什麼會偏約 30°？	Why about 30°?
+theoryT01Friction	自然滚动时，母球的前进速度与转动相匹配，接触台呢的位置没有相对滑动。碰撞改变了它的前进速度，原有的前旋却仍在起作用。母球随后与台呢发生摩擦，路线从接近切线的方向逐渐弯向前方。	自然滾動時，母球前進的速度和旋轉相配，接觸檯布的那一點沒有滑動。碰撞改變了母球前進的速度，原有的前旋仍在。母球和檯布之間的摩擦力讓母球從接近切線的方向逐漸往前彎。	In natural roll, speed and spin match so the point touching the cloth doesn’t slip. The collision changes the cue ball’s velocity, but the topspin remains. Friction with the cloth makes the path curve forward from near the tangent line.
+theoryT01Legend	白实线 = 母球到假想球的原瞄准线，白虚线是它过假想球后的延长——偏折角就是从这条延长线量起；绿色线 = 自然滚动碰后的走向。拖上面的切角，两条线的夹角会跟着变。	白色實線從母球指向假想球，是原來的瞄準線。彩色虛線表示目標球的進球方向。白色虛線是瞄準線的延長線，從這條線量偏轉角。綠線表示母球碰球後恢復自然滾動的方向。拖曳上方的切角滑桿，觀察兩條線的夾角怎麼變。	The solid white aim line runs from the cue ball to the ghost ball. The colored dashed line shows the object ball’s path. The dashed white line extends the aim line past the ghost ball. Measure the turn from that extension to the green line, which shows the direction once the cue ball rolls again. Move the cut angle slider to see the angle change.
+theoryT01Curve	母球碰球时已自然滚动，厚度在四分之一球到四分之三球之间时，可以用约 30° 估算偏折角。图中画的是母球恢复滚动后的方向。实际走位时，还要给碰球后的弧线留出余量。	母球碰球時已自然滾動，厚度介於四分之一顆到四分之三顆球之間時，可以用約 30° 估計偏轉角。圖中畫的是穩定後的方向。實際走位時，記得替剛碰完球的那段彎路留空間。	For a rolling cue ball, use 30° as a rough estimate on hits from a quarter ball to three quarters of a ball. The diagram shows the settled direction. Allow room for the curve just after contact.
+theoryT01Range	30° 在哪一段靠得住	哪些厚度可以用 30° 估算？	When is 30° a good guide?
+theoryT01Overlap	不是任何厚度都记 30°。只在球厚度 1/4–3/4（切角 14°–49°）这一段，偏折角才大致贴着 30° 走。	厚度在 1/4–3/4 顆球之間，切角約為 14°–49°，偏轉角才會大致維持在 30° 附近。	The turn stays close to 30° for hits about 1/4–3/4 of a ball full. That corresponds to cuts of about 14°–49°.
+theoryT01TurnColumn	偏折角约	偏轉角約	Est. turn
+theoryT01Quarter	1/4 球	1/4 顆球	1/4 ball
+theoryT01CutQuarter	约 48.6°	約 48.6°	≈ 48.6°
+theoryT01NearLimit	约 27°	約 27°	≈ 27°
+theoryT01NearHalf	半球附近	接近半顆球	Near half
+theoryT01CutPeak	约 28.1°	約 28.1°	≈ 28.1°
+theoryT01Peak	33.7°（极值）	33.7°（最大值）	33.7° (peak)
+theoryT01Half	半球	半顆球	Half ball
+theoryT01TurnHalf	约 34°	約 34°	≈ 34°
+theoryT01ThreeQuarters	3/4 球	3/4 顆球	3/4 ball
+theoryT01CutThreeQuarters	约 14.5°	約 14.5°	≈ 14.5°
+theoryT01Model	表中数值来自等质量、理想碰撞模型，极值约 33.7°，出现在切角约 28.1°。超出范围后仍要看自然滚动的实际走向，不能只因厚度变了就改套 90° 法则。	表中採用兩球質量相同的理想碰撞模型。切角約 28.1° 時，偏轉角最大，約為 33.7°。超出常用厚度後，仍要看自然滾動的母球會往哪裡走。光是厚度改變，並不能改用 90° 法則。	The table assumes an ideal collision between balls of equal mass. The turn peaks at about 33.7° on a cut of about 28.1°. Outside the usual range, follow the path of the rolling cue ball. A change in hit fraction alone doesn’t justify switching to the 90° rule.
+theoryT01VectorTitle	更准一点的记法（可选）	想算得更準時	For a more precise estimate
+theoryT01Vector	理想模型中，恢复滚动后的速度向量 = 5/7 × 碰后瞬间速度向量 + 2/7 × 碰前速度向量。前一项沿切线，但大小随切角变化；这不是把两条等长方向线按 5∶2 拼起来，也不是最终停点公式。	理想模型中，母球恢復滾動後的速度向量 = 5/7 × 剛碰完球的速度向量 + 2/7 × 碰球前的速度向量。第一項沿切線，大小隨切角改變。不能把兩條等長的方向線按 5∶2 相加，也無法用這個公式算出最後的停球點。	In the ideal model, cue ball velocity once rolling resumes = 5/7 × velocity just after impact + 2/7 × velocity just before impact. These are vectors. The first term points along the tangent and its magnitude varies with the cut. Combining two equal lengths in a 5∶2 ratio won’t work. The formula doesn’t predict the stopping point.
+theoryOnTable	台上怎么用	上場時怎麼用？	Using it at the table
+theoryT01CheckRoll	先看是不是自然滚动	先看母球有沒有自然滾動	Check for natural roll
+theoryT01CheckRollDetail	判断到达目标球时是否已经滚起来。打点、力度、距离和台呢都会影响这个状态，不能只凭两球相隔多远来决定。	看母球碰到目標球時是否已自然滾動。擊球點、力道、距離和檯布都會影響結果，光量兩球之間的距離還不夠。	Judge the roll as the cue ball reaches the object ball. Tip position, speed, distance and cloth all matter. The gap between the balls alone can’t tell you.
+theoryT01GaugeHit	估厚度	估計厚薄	Estimate the hit
+theoryT01GaugeHitDetail	在脑子里看一眼瞄准线会撞到目标球多厚：1/4、半球还是 3/4。	沿著瞄準線看，母球會碰到目標球的 1/4、半顆，還是 3/4？	Look down the aim line. Will you hit 1/4, half or 3/4 of the object ball?
+theoryT01Gesture	V 字手势	用手比出 V 字	Use a V sign
+theoryT01GestureDetail	先练熟约 30° 的手势夹角。一指沿母球碰前方向，另一指提示碰后的大致走向；手势是估计，不是精密量角。	練習把兩根手指張開約 30°。一指沿著母球原來的方向，另一指指向碰球後的大致走向。這個手勢只能用來估計角度。	Practice spreading two fingers about 30° apart. Point one along the incoming path and the other where you expect the cue ball to go. The gesture gives a rough estimate.
+theoryT01Speed	力度修正	把力道也算進去	Allow for speed
+theoryT01SpeedDetail	同样的到球旋转状态下，速度越快，弯向稳定方向前经过的距离通常越长。附近有障碍或袋口时，要看整段路线，不能只看最后朝向。	碰球時同樣是自然滾動，球速越快，母球通常要走越遠，方向才會穩定。附近有障礙球或袋口時，要看整段路線，連剛碰球後的彎路也要算進去。	For the same state of roll at contact, a faster cue ball usually travels farther before its path settles. When a ball or pocket is close by, check the whole path, including the early curve.
+theoryT01Hanger	袋口球：用半球找走位参照	打袋口球時，用半顆球估計走位	Half-ball hits on a ball hanging over a pocket
+theoryT01HangerDetail	袋口球能从较宽的方向打进，难点往往在母球接下来去哪。下面两种接近方向可以帮助记忆，但要先确认目标球在袋口的实际位置、击球厚度和母球旋转。	袋口球從好幾個方向都能打進，難的是接下來母球停在哪裡。先看目標球在袋口的位置、擊球厚薄和母球旋轉，再用下面兩種進球角度幫助判斷。	You can pocket a hanging ball from many angles. Getting position is often harder. Check where the ball sits in the pocket mouth, how full you’ll hit it and how the cue ball is spinning. Use these two approaches as guides.
+theoryT01HangerColumn	半球打完后母球往哪走	打半顆球後母球的走向	Cue ball path after a half-ball hit
+theoryT01HangerRail	接近沿库朝角袋	沿庫接近角袋	Along a rail toward a corner
+theoryT01HangerRailResult	可向斜穿台面的方向找走位	可以考慮讓母球斜穿球檯	Look for position diagonally across the table
+theoryT01HangerAcross	斜向接近角袋	斜向接近角袋	Diagonally toward a corner
+theoryT01HangerAcrossResult	可向沿库的方向找走位	可以考慮讓母球沿庫走位	Look for position along a rail
+theoryT01HangerLimit	这两行是观察方向，不保证母球必到某个袋或严格平行库边。袋口球能否作关键球，要看能不能稳定给下一颗留下合适位置。	這兩種走向只供參考。母球未必會走到某個袋口，也未必會和庫邊完全平行。能不能拿袋口球當關鍵球，要看你能否穩定地替下一顆球留好位置。	These directions are approximate. Don’t count on the cue ball heading straight for a specific pocket or running exactly parallel to a rail. Use the hanging ball as a key ball only if it lets you get reliable position on the next shot.
+theoryRuleScope	什么时候成立	什麼時候適用？	When the rule applies
+theoryT01Limits	先确认碰球时自然滚动，再看厚度是否在常用范围内。约 30° 帮你估方向，不能单独告诉你母球会走多远，也不能替代吃库和障碍判断。	先確認碰球時母球已自然滾動，再看厚薄是否在常用範圍內。約 30° 只能用來估計方向。還要另外判斷母球會走多遠、會不會碰庫或撞到障礙球。	First check for natural roll at contact, then check the hit fraction. The 30° estimate gives you a direction. Judge distance, rail contacts and obstacles separately.
+theoryT01Exceptions	容易失效的几处	哪些情況容易估錯？	Where the estimate can fail
+theoryT01Extreme	极薄或极厚（切角小于约 10° 或大于约 60°）：偏折角会明显离开 30°，往 0° 靠。	打得很厚或很薄，切角小於約 10° 或大於約 60° 時，偏轉角會明顯偏離 30°，逐漸接近 0°。	On very full or very thin hits, with cuts below about 10° or above about 60°, the turn moves well away from 30° and tends toward 0°.
+theoryT01Spin	仍带后旋、前旋不足或前旋过强时，都不属于自然滚动。只有到球时几乎没有前后旋的斯登状态，才用 90° 法则作参照。	碰球時若還有後旋，或前旋太少、太多，母球都還沒自然滾動。只有碰球時幾乎沒有前後旋的角度球，才用 90° 法則估計。	Backspin, too little topspin or excess topspin all take you outside natural roll. Use the 90° rule on a cut only if there’s almost no topspin or backspin at contact.
+theoryT01Sidespin	加了塞：挤偏和弧线会先改掉母球实际入射方向，30° 仍可当参考，但要先校正那条入射线。	加側旋時，母球出發時的偏移和途中路線的彎曲都可能改變碰球前的方向。先找出實際入射方向，再用 30° 估計。	With sidespin, squirt and swerve can change how the cue ball comes into contact. Find the actual incoming direction before using the 30° estimate.
+theoryT01FullHit	自然滚动的正撞直球，母球碰后会继续向前跟进，不向侧面偏 30°。	直球正碰時，自然滾動的母球會繼續向前跟進，並不會往旁邊偏 30°。	On a straight-in full hit, a naturally rolling cue ball follows forward without a 30° turn to the side.
+theoryT01MistakeStop	半球撞一下，以为母球会停住	打半顆球，母球就會停住	Expecting a half-ball hit to stop the cue ball
+theoryT01ExplainStop	半球自然滚动时，母球碰后仍会向侧前方走。直球停球需要到球时几乎没有前后旋，是另一种状态。	自然滾動的母球打半顆球後，仍會往斜前方走。想讓母球停住，要打直球正碰，碰球時還得幾乎沒有前後旋。	A rolling cue ball still moves forward and to the side on a half-ball hit. A stop shot needs a straight-in full hit with almost no topspin or backspin at contact.
+theoryT01MistakeInstant	以为母球一碰完就立刻偏 30°	母球一碰球就立刻偏 30°	Expecting the 30° turn immediately
+theoryT01ExplainInstant	30° 说的是恢复滚动后的大致方向。障碍很近时，还要检查碰后最初那段路线；只看远处朝向可能漏掉碰球或落袋风险。	30° 估的是恢復滾動後的方向。旁邊有障礙時，也要看剛碰完球的那段路線，才不會漏掉撞球或母球落袋的風險。	The 30° estimate applies once the cue ball rolls again. Check the first part of the path near obstacles. Looking only at the final direction can hide a collision or a scratch.
+theoryT01TurnTag	偏 {angle}°	偏 {angle}°	{angle}°
+theoryT01RollTag	滚动线	滾動線	Roll
+theoryObjectTag	进球线	進球線	OB line
+theoryT02Heading	到球时没有前后旋，先用 90° 判断走向	碰球時沒有前後旋，先用 90° 估計走向	With no topspin or backspin at contact, start with 90°
+theoryT02Lead	母球碰到目标球时几乎没有前后旋，这种状态叫斯登。切球时，母球大致沿切线离开，与目标球的走向接近垂直；正撞直球则接近停球。	母球碰到目標球時若幾乎沒有前旋或後旋，打角度球時就會大致沿切線走，和目標球的走向接近垂直。用同樣的狀態打直球正碰，母球則幾乎會停住。	On a stun shot, the cue ball reaches the object ball with little or no topspin or backspin. On a cut, it travels close to the tangent line, nearly perpendicular to the object ball’s path. On a straight-in full hit it nearly stops.
+theoryT02Caption	严格 90° 来自等质量、完全弹性且忽略球间摩擦的模型。实际偏差随条件变化，不能统一修正为 85°。	兩球質量相同、碰撞完全彈性，又忽略球與球之間的摩擦，才會算出正好 90°。實際偏差視情況而定，不能一律改成 85°。	An exact 90° assumes balls of equal mass, a perfectly elastic collision and no friction between the balls. The actual angle varies with conditions. Don’t assume a fixed 85°.
+theoryT02Default	默认切角 30°，也就是半球。绿色虚线为理想斯登的切线方向，与目标球方向成 90°。	預設切角為 30°，也就是打半顆球。綠色虛線是理想模型中母球沒有前後旋時的切線方向，和目標球走向成 90°。	The default 30° cut is a half-ball hit. The dashed green line shows the tangent for an ideal stun shot, at 90° to the object ball’s path.
+theoryT02Adjusted	改变切角，观察理想斯登的两条分离方向。图中的直角是几何参照，不是实测修正角。	改變切角，看看理想模型中母球沒有前後旋時，兩顆球各往哪裡走。圖中的直角是幾何參考，實際偏差要在球檯上確認。	Change the cut angle and watch the two paths for an ideal stun shot. The right angle is a geometric reference. Check any real-world adjustment at the table.
+theoryT02Why	直角从哪里来	直角怎麼來的？	Where does the right angle come from?
+theoryT02Mechanics	先看一个简化的碰撞：两球质量相同，目标球静止，碰撞完全弹性，并忽略球间摩擦。母球沿连心线的速度分量传给目标球，自己留下垂直于连心线的分量，也就是切线方向。	先假設兩球質量相同、目標球靜止，碰撞完全彈性，並忽略兩球之間的摩擦。母球把沿兩球球心連線的速度分量傳給目標球，自己保留垂直於球心連線的分量。這就是切線方向。	Start with two balls of equal mass and a stationary object ball. Assume a perfectly elastic collision with no friction between the balls. The cue ball transfers the component of its velocity along the line of centers to the object ball. It keeps the perpendicular component, along the tangent.
+theoryT02Legend	绿色虚线表示母球的理想离开方向，彩色虚线表示目标球方向。这里的 90° 是两球分离角，不是出杆前的切角。	綠色虛線表示母球在理想條件下的走向，另一條彩色虛線表示目標球的走向。90° 指兩球碰撞後的分離角。出桿前瞄準時看的則是切角。	The dashed green line shows the cue ball’s ideal path. The other colored dashed line shows the object ball’s path. The 90° separation angle lies between these outgoing paths. The cut angle describes how you aim into the shot.
+theoryT02Stun	到球时没有前后旋，母球碰后就不会因前后旋而明显弯离这条参照方向。因此，切线能帮助你判断母球先往哪边走，再用速度判断走多远。	碰球時沒有前後旋，母球接下來就不會因為前後旋而明顯彎離這個方向。先用切線估計母球往哪邊走，再看速度判斷會走多遠。	Without topspin or backspin at contact, there’s little to bend the cue ball away from the tangent. Use the tangent to judge direction first, then speed to estimate distance.
+theoryT02Roll	如果到球时已经自然滚动，就要考虑前旋带来的后续弯曲。在合适厚度内，可用 30° 法则估计稳定走向；它量的是相对母球碰前方向的偏折，和这里的分离角不是同一个角。	母球碰球時若已自然滾動，前旋會讓後續路線往前彎。厚度合適時，可用 30° 法則估計穩定後的走向。那個角度是從母球碰球前的方向量起，這裡的分離角則是量兩球碰撞後的方向。	If the cue ball is already rolling naturally, topspin bends its path forward. For a suitable hit fraction, use the 30° rule to estimate the settled direction. That turn is measured from the incoming path. Here the separation angle is measured between the two outgoing paths.
+theoryT02How	怎样把斯登状态送到目标球	怎麼讓母球碰球時剛好沒有前後旋？	How to get stun at contact
+theoryT02Timing	关键是到球那一刻，而不是刚出杆时。常见做法是用中下打点，让母球起初带一点后旋；后旋沿途衰减，到目标球附近恰好接近零。距离和力度变了，合适的打点也会变。	重點在母球碰到目標球的那一刻。常用的做法是把擊球點放在母球中心稍下方，先帶一點後旋。後旋一路減弱，到目標球附近剛好接近零。距離或力道改變，擊球點也要跟著調整。	Time the spin for contact with the object ball. One way is to strike just below center, starting with a little backspin. Let it wear off until it’s nearly gone at contact. Adjust tip position as distance or speed changes.
+theoryT02Adjustments	怎样理解	怎麼調整	What to adjust
+theoryT02Close	距离较近	距離較近	Short gap
+theoryT02CloseDetail	到球前旋转变化较少，打点要避免留下过多后旋	碰球前旋轉變化較少，擊球點別太低，以免留下太多後旋	Spin changes less before contact. Hitting too low can leave too much backspin.
+theoryT02Far	距离增加	距離拉長	Longer gap
+theoryT02FarDetail	通常需要更低的打点或更快的速度，延后转为前旋	通常要把擊球點往下移，或加快球速，讓母球晚一點才開始前旋	A lower tip position or more speed usually delays the onset of topspin.
+theoryT02Change	换台呢或力度	換檯布或力道	New cloth or speed
+theoryT02ChangeDetail	重新核对到球状态，旧的距离与打点搭配未必适用	重新看碰球時的旋轉。相同距離下，原本的擊球點未必還適合	Check the spin at contact again. Your usual tip position for that distance may need adjusting.
+theoryT02Practice	先用直球停球练习建立参照，再把相近的到球状态用于切球。没有一个固定距离，能替所有台呢、力度和打点划出斯登的边界。	先用直球定桿建立手感，再試著用相近的碰球狀態打角度球。檯布、力道和擊球點都會影響旋轉，沒有一個固定距離能保證母球碰球時沒有前後旋。	Practice straight-in stop shots first. Then try to reproduce that spin at contact on a cut. No single distance guarantees stun across different cloths, speeds and tip positions.
+theoryT02FindLine	先画出切线	先找出切線	Find the tangent
+theoryT02FindLineDetail	先确定目标球的进球方向，再找与它垂直的方向。估母球球心路线时，从碰撞时的母球中心，也就是假想球中心，沿这个方向看出去。	先確定目標球的進球方向，再找出垂直的方向。從碰撞時母球的球心，也就是假想球的球心，沿著這個方向看出去，就能估計母球球心的路線。	Find the object ball’s line to the pocket, then picture a perpendicular line. To trace the cue ball’s path, look along that direction from its center at contact, the center of the ghost ball.
+theoryT02Match	配合打点与力度	配合擊球點和力道	Match tip position and speed
+theoryT02MatchDetail	用熟悉的停球参照判断到球状态。想改变母球走多远时，也要复核改力度后是否仍是斯登，不能只改速度而忽略旋转。	用熟悉的直球定桿手感來判斷碰球時的旋轉。想用力道控制母球走多遠，調完力道也要確認母球碰球時是否仍然沒有前後旋。	Use your stop shot as a guide to spin at contact. If you change speed to control how far the cue ball travels, check that you still get stun.
+theoryT02Margin	落点预判留一点余量	預留一點空間	Leave a margin
+theoryT02MarginDetail	切线附近有袋口或障碍时，不要让预计路线刚好擦着通过。真实碰撞和出杆都有偏差，具体修正应来自当前球形的练习反馈。	切線附近有袋口或障礙球時，別把路線安排得剛好擦過。實際碰撞和出桿都會有偏差。用同一個球形練習，再依結果調整。	Allow clearance when a pocket or another ball is near the tangent. Both the collision and your stroke can vary. Practice the layout and adjust from what you see.
+theoryT02Limits	对有明确切角的斯登球，90° 是很有用的近似参照。它不保证真实球台上的每一杆都形成严格直角。目标球再撞另一颗球时，也必须重新判断那一刻的运动状态，不能直接照搬上一撞的结论。	角度明顯的球，母球碰球時若沒有前後旋，就能用 90° 作為參考。實際打起來，分離角未必正好是直角。目標球接著又碰到另一顆球時，要重新看那一刻的運動狀態，才能判斷下一次碰撞。	On a clear cut with stun, 90° is a useful guide. Actual shots can depart from a right angle. If the object ball then hits another ball, reassess how it’s moving at that instant before predicting the next two paths.
+theoryT02Exceptions	不成立的几处	哪些情況不適用？	Where the rule falls short
+theoryT02FullHit	正撞直球：斯登时母球接近停下，没有可比较的两条离开方向。接近擦边的极薄球，目标球运动很小，也不适合拿直角作精细判断。	直球正碰又沒有前後旋時，母球幾乎停住，沒有兩條離開的路線可以比較。碰得極薄時，目標球幾乎不動，也很難靠直角做精細判斷。	On a straight-in stun shot, the cue ball nearly stops, leaving no pair of paths to compare. On a very thin cut, the object ball barely moves, so a right angle gives little help with precise judgment.
+theoryT02Draw	到球时仍有后旋，母球后续路线会向后弯，通常偏到切线的另一侧；不能把这条弯曲路线当成斯登直线。	碰球時若還有後旋，母球接下來會從切線往後彎，通常和前旋偏向相反的兩側。預判時要把這段彎路算進去。	If backspin remains at contact, the cue ball curves back from the tangent, usually to the opposite side from a follow shot. Allow for that curve instead of projecting a straight stun path.
+theoryT02Follow	前旋会让母球后续路线偏向前方；只有到球时自然滚动且厚度合适，才进一步使用约 30° 的口诀。	前旋會讓母球接下來的路線往前彎。碰球時已自然滾動，厚度又合適，才進一步用約 30° 來估計。	Topspin bends the path forward. Use the 30° estimate only when the cue ball rolls naturally at contact and the hit fraction is in range.
+theoryT02Side	左右塞需要另考虑挤偏、弧线和投掷；两球的真实离开方向未必与图中一致。	加側旋時，還要看母球出發時的偏移、途中路線的彎曲，以及目標球受摩擦造成的偏轉。兩球實際走向都可能和圖中不同。	With sidespin, allow for cue ball squirt and swerve and for object ball throw. Both paths may differ from the diagram.
+theoryT02MistakeStop	以为斯登一定会让母球停住	沒有前後旋，母球就一定會停住	Expecting every stun shot to stop the cue ball
+theoryT02ExplainStop	直球斯登接近停球；切球斯登仍会向切线方向走。到球状态相近，击球厚度不同，结果也不同。	碰球時同樣沒有前後旋，直球正碰時母球接近停住，打角度球則會沿切線走。厚薄不同，結果也不同。	On a straight-in stun shot, the cue ball nearly stops. On a stun cut, it travels along the tangent. The hit fraction changes the result even with similar spin at contact.
+theoryT02MistakeDistance	远距还用中杆，以为到球时仍是斯登	距離拉長還打中桿，以為碰球時仍沒有前後旋	Assuming a center hit still gives stun over a longer distance
+theoryT02ExplainDistance	距离增加后，同样打点和力度可能已让母球滚起来。先判断实际旋转，再选择方向参照，不按距离直接套规则。	距離變長時，用原本的擊球點和力道，母球可能已經滾起來了。先看碰球時的旋轉，再選擇判斷方向的方法。光看距離還不夠。	With more distance, the same tip position and speed may let the cue ball start rolling. Choose your directional guide from the spin at contact. Distance alone won’t tell you which rule to use.
+theoryT02MistakeStart	盯着出杆那一刻有没有旋	只看剛出桿時的旋轉	Checking spin only at the start
+theoryT02ExplainStart	有后旋不等于到球时仍有后旋，中杆也不保证斯登。观察直球能否停住，能帮助你建立打点、力度与距离的对应关系。	剛出桿時有後旋，碰球時未必還有。打中桿也不保證碰球時沒有前後旋。練直球時觀察母球能否停住，就能摸清擊球點、力道和距離的關係。	Initial backspin may wear off before contact, and a center hit doesn’t guarantee stun. Watch whether the cue ball stops on straight-in shots to learn how tip position, speed and distance work together.
+theoryTangentTag	切线	切線	Tangent
+theoryT01TurnValue	母球偏折角 {angle}°	母球偏轉角 {angle}°	Cue ball turns {angle}°
+theoryT01RollPath	母球恢复滚动后的走向	母球恢復滾動後的走向	Cue ball path once rolling resumes
+theoryT02RightAngle	两球分离角 90°	兩球分離角 90°	Separation angle of 90°
+theoryT02Tangent	母球沿切线离开	母球沿切線離開	Cue ball leaves along the tangent line

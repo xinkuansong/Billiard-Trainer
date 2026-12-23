@@ -1,0 +1,64 @@
+file	scope	guards	call	parameter	value	reason
+CuePhys/App/RootView.swift	RootView.uiTestDeepLink		BTEmptyState	title	还没有模版	仅 -w29.emptyCTA 参数进入的空态样例。
+CuePhys/App/RootView.swift	RootView.uiTestDeepLink		BTEmptyState	subtitle	创建你自己的训练方案	仅 -w29.emptyCTA 参数进入的空态样例。
+CuePhys/App/RootView.swift	RootView.uiTestDeepLink		BTEmptyState	actionTitle	新建模版	仅 -w29.emptyCTA 参数进入的空态样例。
+CuePhys/App/RootView.swift	V51ResponsiveComponentProbe.body		BTSolverNavStatus	title	响应式组件探针	仅 -v51.componentProbe 参数进入的布局探针。
+CuePhys/App/RootView.swift	V51ResponsiveComponentProbe.body		BTChipRow	options	落区	仅 -v51.componentProbe 参数进入的布局探针。
+CuePhys/App/RootView.swift	V51ResponsiveComponentProbe.body		BTChipRow	options	落点	仅 -v51.componentProbe 参数进入的布局探针。
+CuePhys/App/RootView.swift	V51ResponsiveComponentProbe.body		BTChipRow	options	过点	仅 -v51.componentProbe 参数进入的布局探针。
+CuePhys/App/RootView.swift	V51ResponsiveComponentProbe.body		BTChipRow	options	摆球	仅 -v51.componentProbe 参数进入的布局探针。
+CuePhys/Core/Components/BTContentGridCard.swift	BTContentGridCardSamples.body	#if DEBUG	BTContentGridCard	title	新手入门四周	DEBUG 下预览数据，构造只在 #Preview。
+CuePhys/Core/Components/BTContentGridCard.swift	BTContentGridCardSamples.body	#if DEBUG	BTContentGridCard	subtitle	入门 · 4 周	DEBUG 下预览数据，构造只在 #Preview。
+CuePhys/Core/Components/BTContentGridCard.swift	BTContentGridCardSamples.body	#if DEBUG	BTContentGridCard	title	直线进袋 · 中袋	DEBUG 下预览数据，构造只在 #Preview。
+CuePhys/Core/Components/BTContentGridCard.swift	BTContentGridCardSamples.body	#if DEBUG	BTContentGridCard	title	瞄准原理	DEBUG 下预览数据，构造只在 #Preview。
+CuePhys/Core/Components/BTContentGridCard.swift	BTContentGridCardSamples.body	#if DEBUG	BTContentGridCard	subtitle	切球角 · 假想球 · 厚薄球	DEBUG 下预览数据，构造只在 #Preview。
+CuePhys/Core/Components/BTContentGridCard.swift	BTContentGridCardSamples.body	#if DEBUG	BTContentGridCard	title	2D 角度训练	DEBUG 下预览数据，构造只在 #Preview。
+CuePhys/Core/Components/BTContentGridCard.swift	BTContentGridCardSamples.body	#if DEBUG	BTContentGridCard	subtitle	俯视真台，练几何角度判断	DEBUG 下预览数据，构造只在 #Preview。
+CuePhys/Core/Components/BTDrillPreviewPlayer.swift	BTDrillPreviewPlayer.replayButton		accessibilityLabel		回放	163、172 的两个构造均在本文件 #Preview。实际生产回放不使用此包装。
+CuePhys/Core/Components/BTRestTimer.swift	BTRestTimer.timerRing		accessibilityLabel		休息倒计时 {…}	92 RestTimerPreview 在 77、82 两个 #Preview 使用。ActiveTrainingView:66 仅注释提及旧组件。
+CuePhys/Core/Scene/DrillSceneView.swift	DrillSceneView.body		accessibilityValue		3D	三语沿用视角名 2D 和 3D，非偏好枚举。
+CuePhys/Core/Scene/DrillSceneView.swift	DrillSceneView.body		accessibilityValue		2D	三语沿用视角名 2D 和 3D，非偏好枚举。
+CuePhys/Features/BallExtraction/Views/BallExtractionView.swift	BallExtractionView.undoRedoButton		accessibilityLabel		arrow.uturn.backward	比较 SF Symbol 名称，实际返回 layoutUndo 或 layoutRedo。
+CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	BatchAuthoringView.template	#if targetEnvironment(simulator)	BTTablePageTitle		编排求解	仅模拟器批量编排工具。
+CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	BatchAuthoringView.template	#if targetEnvironment(simulator)	BTShotInstrumentColumn	powerLabel	杆速	仅模拟器批量编排工具。
+CuePhys/Features/BatchDrillStudio/BatchAuthoringView.swift	BatchAuthoringView.toolEntry	#if targetEnvironment(simulator)	BTTeachingInstrumentEntry	label	工具	仅模拟器批量编排工具。
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	FreePlayView.dailyStatusPill		accessibilityLabel		每日清台，{…}，{…}模式，剩余 {…} 球，{…}，{…} 次犯规，用时 {…}	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	FreePlayView.dailyStatusPill		accessibilityLabel		清台	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 topInfoRow 1246–1269。游戏规则分数 gamePill 亦可独立可达，1411–1430 已用 dailyMessage。
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	FreePlayView.cameraToggle		accessibilityValue		3D	三语沿用视角名 2D 和 3D，非偏好枚举。
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	FreePlayView.cameraToggle		accessibilityValue		2D	三语沿用视角名 2D 和 3D，非偏好枚举。
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	FreePlayView.dailyRightControls		accessibilityHint		按下击球；杆速条仅调整杆头速度	2930–2932 仅简中并且非多球才使用该字面量。其他语言击球用 .multiShootHint，非击球无该提示。
+CuePhys/Features/Training/Views/TrainingHomeView.swift	TrainingHomeView.todayDrillRows		accessibilityLabel		{…}，已完成，查看动作详情	emptyStateContent 2509 为唯一引用且仅定义，2514 调 todayTrainingSection，后者调 todayDrillRows。正式 body 191 进入 activePlanContent。
+CuePhys/Features/Training/Views/TrainingHomeView.swift	TrainingHomeView.todayDrillRows		accessibilityLabel		{…}，查看动作详情	emptyStateContent 2509 为唯一引用且仅定义，2514 调 todayTrainingSection，后者调 todayDrillRows。正式 body 191 进入 activePlanContent。
+CuePhys/Features/Training/Views/TrainingShareView.swift	TrainingShareView.customizationPanel		accessibilityValue		已开启	147–148 简中使用原值，繁中和英文走 .settingsOn / .settingsOff。
+CuePhys/Features/Training/Views/TrainingShareView.swift	TrainingShareView.customizationPanel		accessibilityValue		已关闭	147–148 简中使用原值，繁中和英文走 .settingsOn / .settingsOff。
+CuePhys/App/RootView.swift	RootView.w29ToastDemo		Text		场景台面（toast 取证）	RootView.uiTestDeepLink 350–354 -w29.toast.success 或 -w29.toast.warning。没有常规导航。
+CuePhys/Core/Components/BTDailyLimitGate.swift	BTProBadge.body		Text		PRO	PRO 会员标记。
+CuePhys/Core/Components/BTRestTimer.swift	BTRestTimer.buttonRow		Button		+30S	仅预览计时器。正式休息加时按钮另用 extendRest。
+CuePhys/Core/Components/BTShotHUDBar.swift	BTShotHUDBar.power		Text		{…} {…} m/s	共用 SI 单位 m/s。
+CuePhys/Features/AngleTraining/Theory/TheoryFlowView.swift	FiveStepFlowFigure.body		Text		{…}\n{…}	换行转义，无固定英文词。
+CuePhys/Features/AngleTraining/Views/AimingMethodsView.swift	AimingMethodsView.thicknessRow		Text		d/R {…}	瞄准几何公式、变量和单位。
+CuePhys/Features/AngleTraining/Views/AimingPrincipleView.swift	AimingPrincipleView.coreFormulaSection		Text		d = 2R × sin(θ)	瞄准几何公式、变量和单位。
+CuePhys/Features/AngleTraining/Views/AimingPrincipleView.swift	AimingPrincipleView.thicknessCard		Text		{…} | d/R {…}	瞄准几何公式、变量和单位。
+CuePhys/Features/AngleTraining/Views/AimingPrincipleView.swift	DerivationFigure.body		Text		2R	瞄准几何公式、变量和单位。
+CuePhys/Features/AngleTraining/Views/AimingPrincipleView.swift	DerivationFigure.body		Text		d = 2R·sin(θ)	瞄准几何公式、变量和单位。
+CuePhys/Features/AngleTraining/Views/AimingPrincipleView.swift	FormulaFigure.body		Text		d / R = 1.0	瞄准几何公式、变量和单位。
+CuePhys/Features/AngleTraining/Views/AimingPrincipleView.swift	FormulaFigure.body		Text		sin(30°) = 0.5 → d = R	瞄准几何公式、变量和单位。
+CuePhys/Features/AngleTraining/Views/ContactPointTableView.swift	ContactPointTableView.principleSection		Text		d = 2R × sin(θ)	瞄准几何公式、变量和单位。
+CuePhys/Features/AngleTraining/Views/ContactPointTableView.swift	ContactPointTableView.headerRow		Text		sin(θ)	瞄准几何公式、变量和单位。
+CuePhys/Features/AngleTraining/Views/ContactPointTableView.swift	ContactPointTableView.headerRow		Text		d/R	瞄准几何公式、变量和单位。
+CuePhys/Features/AngleTraining/Views/ContactPointTableView.swift	ContactPointTableView.headerRow		Text		d(mm)	瞄准几何公式、变量和单位。
+CuePhys/Features/History/Views/TrainingDetailView.swift	TrainingDetailView.authorizedContent		Text		chinese8	球种枚举查表键，非显示名。
+CuePhys/Features/History/Views/TrainingDetailView.swift	TrainingDetailView.authorizedContent		Text		nineBall	球种枚举查表键，非显示名。
+CuePhys/Features/History/Views/TrainingDetailView.swift	TrainingDetailView.authorizedContent		Text		snooker	球种枚举查表键，非显示名。
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	FreePlayView.cameraToggle		Button		3D	视角标记 2D 与 3D。
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	FreePlayView.cameraToggle		Button		2D	视角标记 2D 与 3D。
+CuePhys/Features/PositionPlay/Views/FreePlayView.swift	FreePlayView.bottomBar		Text		切回2D补回母球	279 usesCoreTemplate 恒为 true。565–596 的 else 才进入 bottomBar 1480 和 dailyAutomaticBreakBar 1517。
+CuePhys/Features/Profile/Views/PersonalInfoView.swift	PersonalInfoView.avatarSection		Text		ID: {…}	账号 ID 前缀。
+CuePhys/Features/Profile/Views/ProfileView.swift	ProfileView.accountID		Text		ID: {…}	账号 ID 前缀。
+CuePhys/Features/Profile/Views/SubscriptionView.swift	ProBenefitsSections.section		Text		PRO	PRO 会员标记。
+CuePhys/Features/Training/Views/ActiveTrainingView.swift	ActiveTrainingView.restButton		Text		{…}s	折叠时长数字。按钮另由 restAction 提供完整秒数与操作。
+CuePhys/Core/Components/BTSetInputGrid.swift	BTSetInputGrid.header		Text		Rate	仅英文紧凑表头显示 Rate。简繁中沿用 copy.rate，英文读屏与辅助字号卡片保留完整的 Success rate。
+CuePhys/Features/Profile/Views/IntroPresentation.swift	IntroWelcomeView.body		Text	verbatim	CuePhys	欢迎页品牌字标沿用产品名。
+CuePhys/Features/Profile/Views/ProOffer.swift	ProOffer.hero		Text	verbatim	CuePhys	权益页品牌字标的产品名。
+CuePhys/Features/Profile/Views/ProOffer.swift	ProOffer.hero		Text	verbatim	Pro	权益页品牌字标的版本名。
+CuePhys/Features/Profile/Views/ProOffer.swift	ProOffer.hero		accessibilityLabel		CuePhys Pro	已开通权益的完整品牌读法。购买入口另走本地化提示。

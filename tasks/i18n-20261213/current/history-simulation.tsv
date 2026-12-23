@@ -1,0 +1,13 @@
+key	zh-Hans	zh-Hant	en
+historyMadeValue	进球 {count}	進球 {count}	{count} made
+historyScored	已评分 {count}题	已評分 {count} 題	Questions scored {count}
+historyFirstShotMean	首杆均分 {score}	第一桿平均得分 {score}	Avg. first-shot score {score}
+historyNotScored	未评分	未評分	Not scored
+historyFirstAnswerMean	首答均分 {score}	第一次作答的平均得分 {score}	Avg. first-attempt score {score}
+historySkipped	跳过{count}条	略過 {count} 條路線	Paths skipped {count}
+historyValid	有效{count}/{total}题	有效題數 {count}/{total}	Valid questions {count}/{total}
+historyLegacyDifficulty	旧版难度 {value}（越低越好）	舊版難度 {value}（愈低愈好）	Legacy difficulty {value} (lower is better)
+historySafetyMean	防守均分 {score}	防守平均得分 {score}	Avg. safety score {score}
+historySuccessful	成功{count}题	成功 {count} 題	{count} successful
+historyPlayedCount	已练{count}题	已練習 {count} 題	Questions practiced {count}
+historyRateValue	成功率 {rate}	成功率 {rate}	Success rate {rate}

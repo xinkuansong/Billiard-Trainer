@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CuePhys · 译稿修订对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183f33;background:#f6f6f1;font:16px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:clamp(14px,3vw,36px)}
+nav,.tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px}nav{border-bottom:2px solid #20553f}
+h1{font-size:clamp(22px,4vw,30px);margin:0 auto 10px 0}a{color:#096244;text-underline-offset:4px;padding:8px 0}
+label{display:grid;gap:4px;font-size:14px;min-width:0;flex:1 1 10em}
+select{min-width:0;width:100%;height:44px;font:inherit;color:inherit;padding:4px 8px;background:white;border:1px solid #8ea89e;border-radius:6px}
+article{background:white;border-radius:8px;margin:16px 0;padding:16px}
+h2{font-size:18px;margin:0}small{display:block;color:#49645a;font-size:14px}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:12px 0}
+section div{padding:12px;white-space:pre-wrap;background:#f6f6f1;border-radius:4px}section div:last-child{background:#e6f2eb}
+b{display:block;font-size:13px;margin-bottom:6px;color:#306451}article>a,summary{display:inline-flex;min-height:44px;align-items:center}summary{display:list-item;padding:10px 0;cursor:pointer}#summary{font-weight:600;margin-bottom:0}
+</style>
+<main>
+<nav><h1>译稿修订对照</h1><a href="index.html">三语全文</a><a href="changes.json" download>下载逐份记录</a></nav>
+<p>只列原文版本相同、译文有改动的字段。课次和引用供回看。横桌另列当前读法。技术含义按动作、图示和术语出处自审，外部反馈可另记。</p>
+<div class="tools">
+<label>比较起点<select id="base"></select></label>
+<label>目标语言<select id="locale"><option value="">两种译稿</option><option value="en">English</option><option value="zh-Hant">繁體中文</option></select></label>
+<label>动作或计划<select id="doc"></select></label>
+</div>
+<p id="summary" aria-live="polite"></p><small id="scope"></small>
+<div id="list"></div>
+</main>
+<script>
+const reports=__REPORTS__, get=id=>document.getElementById(id);
+const base=get('base'),locale=get('locale'),doc=get('doc'),list=get('list');
+function add(parent,tag,text){
+ const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
+}
+function link(parent,url,label){
+ const anchor=add(parent,'a',label);anchor.href=url;anchor.target='_blank';anchor.rel='noopener';
+}
+reports.forEach((r,i)=>add(base,'option',/^[0-9a-f]{40}$/.test(r.baseline)?'Git · '+r.baseline.slice(0,10):r.baseline.split('/').slice(-2).join('/')).value=i);
+function render(reset){
+ const report=reports[Number(base.value)],selected=r=>!locale.value||r.language===locale.value;
+ const packets=report.packets.filter(selected),all=report.edits.filter(selected);
+ if(reset){
+  doc.replaceChildren();add(doc,'option','全部修订').value='';
+  for(const [id,name] of new Map(all.map(r=>[r.id,r.pack+' · '+r.name])))add(doc,'option',name).value=id;
+  doc.disabled=!all.length;
+ }
+ const rows=all.filter(r=>!doc.value||doc.value===r.id);
+ const count=state=>packets.filter(r=>r.state===state).length;
+ get('summary').textContent=rows.length+' 处修订 · '+new Set(rows.map(r=>r.image).filter(Boolean)).size+' 张关联图 · '+new Set(rows.flatMap(r=>r.lessons)).size+' 个相关课次';
+ get('scope').textContent='所选语言共 '+packets.length+' 份译稿，正文改动 '+count('edited')+' 份，字节相同 '+count('identical')+' 份，仅序列化变化 '+count('serialization')+' 份，无旧稿可比 '+count('unavailable')+' 份。';
+ list.replaceChildren();
+ if(!rows.length)add(list,'p',packets.length===count('unavailable')?'此范围没有旧稿可比。':'可比较的译稿中未发现正文改动。');
+ for(const r of rows){
+  const card=add(list,'article','');
+  add(card,'h2',[r.pack,r.name,r.language==='en'?'English':'繁體中文'].join(' · '));
+  add(card,'small',r.id+' / '+r.path);
+  const group=add(card,'section','');
+  for(const [key,title] of [['source','简中原文'],['previous','旧稿'],['current','当前稿'],['landscape','当前横桌']]){
+   if(!r[key])continue;
+   const cell=add(group,'div','');add(cell,'b',title);const text=add(cell,'span',r[key]);text.lang=key==='source'?'zh-Hans':r.language;
+  }
+  if(r.lessons.length){
+   const detail=add(card,'details','');
+   add(detail,'summary','查看 '+r.lessons.length+' 个相关课次');
+   for(const lesson of r.lessons){
+    const plan=lesson.split('.')[0];
+    link(add(detail,'small',''),'index.html#'+plan+'?field='+encodeURIComponent(lesson+'/'),lesson);
+   }
+  }
+  for(const ref of r.references){
+   const split=ref.indexOf('/');
+   link(add(card,'small','引用字段　'),'index.html#'+ref.slice(0,split)+'?field='+encodeURIComponent(ref.slice(split+1)),ref);
+  }
+  link(card,'index.html#'+r.id+'?field='+encodeURIComponent(r.path),'查看当前字段');
+  card.append('　');
+  link(card,'index.html#'+r.id,'阅读全文');
+  if(r.image){card.append('　');link(card,r.image,'共用原图')}
+ }
+}
+base.onchange=locale.onchange=()=>render(true);doc.onchange=()=>render(false);render(true);
+</script></html>

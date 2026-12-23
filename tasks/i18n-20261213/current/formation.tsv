@@ -1,0 +1,76 @@
+key	zh-Hans	zh-Hant	en
+formationBuiltIn	内置球形	內建球形	Built-in layouts
+formationFour	4443球形	4443 球形	4443 layout
+formationL	L型球形	L 型球形	L-shaped layout
+formationOne	{count}颗目标球	{count} 顆目標球	{count} object ball
+formationMany	{count}颗目标球	{count} 顆目標球	{count} object balls
+formationActions	{name}，模板操作	{name}，範本操作	Actions for {name}
+formationCopyMine	复制到我的球形	複製到我的球形	Copy to my layouts
+formationTemplates	练习模板	練習範本	Practice templates
+formationReload	重新读取模板	重新讀取範本	Reload templates
+formationEmpty	还没有球形模板	還沒有球形範本	No templates yet
+formationEditFirst	{issue}，请编辑后再练习	{issue}，請先編輯再練習	{issue} Edit the layout before practicing.
+formationDuplicate	复制	複製	Duplicate
+formationRename	重命名	重新命名	Rename
+formationManage	模板管理	管理範本	Manage templates
+formationCreate	新建模板	新增範本	New template
+formationRenameTitle	重命名模板	重新命名範本	Rename template
+formationDelete	删除模板	刪除範本	Delete template
+formationDeleteBody	将删除“{name}”及其练习进度。	將刪除「{name}」和練習進度。	This will delete “{name}” and its practice progress.
+formationIncomplete	操作未完成	操作未完成	Couldn’t finish
+formationLeaveUnsaved	练习进度尚未保存，仍要返回？	練習進度尚未儲存，仍要返回嗎？	Go back without saving your progress?
+formationNotSaved	球形尚未保存	球形尚未儲存	Layout not saved
+formationSaveBack	保存并返回	儲存並返回	Save and go back
+formationDiscard	放弃修改	捨棄變更	Discard changes
+formationKeepEditing	继续编辑	繼續編輯	Keep editing
+formationClearAll	清空所有目标球？	移除所有目標球嗎？	Remove all object balls?
+formationResetQuestion	恢复初始球形并重新开始？	還原起始球形並重新開始嗎？	Restore the starting layout and restart?
+formationSaveBoard	将当前球形另存为模板	將目前球形另存為範本	Save this layout as a template
+formationTemplate	模板	範本	Template
+formationBackToSetup	返回摆球	返回擺球	Back to setup
+formationAdopt	采用当前球形继续编辑	用目前的球形繼續編輯	Edit this layout
+formationSaveCopy	另存为新模板	另存為新範本	Save as a new template
+formationFinish	完成摆球	完成擺球	Finish setup
+formationTools	摆球工具	擺球工具	Layout tools
+formationLineTool	直线工具	直線工具	Line tool
+formationClearGuide	清除辅助线	清除輔助線	Clear guide lines
+formationConfirm	确认	確認	Confirm
+formationShortLine	直线	直線	Line
+formationShortDistance	量距离	量距離	Dist.
+formationShortAngle	量角度	量角度	Angle
+formationDistanceCM	距离 cm	距離 cm	Dist. cm
+formationAngleDeg	角度 °	角度 °	Angle °
+formationBallCount	球数	球數	Balls
+formationGapCM	球距 cm	球距 cm	Gap cm
+formationLengthCM	线长 cm	線長 cm	Line cm
+formationClear	清除	清除	Clear
+formationSortTitle	球号排序	球號排序	Ball order
+formationOriginal	原始顺序	原始順序	Original order
+formationSortHint	依次切换左到右、右到左、原始顺序；竖线从上到下	依序切換由左至右、由右至左、原始順序。垂直線由上至下。	Cycle through left to right, right to left, and original order. Vertical lines start at the top.
+formationDeleteBall	删球	刪球	Ball −
+formationDeleteLine	删线	刪線	Line −
+formationSavedCopy	已另存为模板	已另存為範本	Saved as a template
+formationCheckLayout	未能保存模板，请检查球形后重试。	無法儲存範本，請檢查球形後再試一次。	Couldn’t save. Check the layout and try again.
+formationSwap	点选目标球，与母球交换位置	點選目標球，與母球交換位置	Tap an object ball to swap it with the cue ball.
+formationPlaceInside	此处放不下，请移到台内空位	這裡放不下，請移到檯面空位	Move the ball to an open spot on the table.
+formationLineOverlap	线上空间不足或与其他球重叠，请调整端点	線上空間不足或與其他球重疊，請調整端點	Move the endpoints to make room and avoid other balls.
+formationLineStart	点起点，可连接已有端点	點選起點，可連接現有端點	Tap a start point or reuse an endpoint.
+formationLineEnd	点终点	點選終點	Tap the end point.
+formationPointOne	点第一点	點選第一點	Tap the first point.
+formationPointTwo	点第二点	點選第二點	Tap the second point.
+formationVertex	点角顶点	點選角的頂點	Tap the vertex.
+formationPointThree	点第三点	點選第三點	Tap the third point.
+formationConnected	这两个端点已有连线	這兩個端點已連線	These points are already connected.
+formationFull	台面没有可用空位	檯面沒有可用空位	No room left on the table.
+formationShortSegment	线段空间不足，请调整端点	線段空間不足，請調整端點	Move the endpoints farther apart.
+formationOverlapLine	球位重叠，请调整端点或放球位置	球位重疊，請調整端點或球位	Balls overlap. Move an endpoint or a ball.
+formationOverlap	球位重叠，请调整位置	球位重疊，請調整位置	Move the balls apart so they don’t overlap.
+formationTooClose	球位重叠或线段过短，请调整端点	球位重疊或線段太短，請調整端點	Balls overlap or the line is too short. Move the endpoints.
+formationRemoveOverlap	移除后球位重叠，请先调整辅助线	移除後球位會重疊，請先調整輔助線	Removing this would overlap balls. Adjust the guide line first.
+formationGuideStart	点按球桌选起点	點球檯選起點	Tap the table to set the start point.
+formationGuideDrag	可拖动微调起点	可拖曳微調起點	Drag to adjust the start point.
+formationGuideEnd	点按球桌选终点	點球檯選終點	Tap the table to set the end point.
+formationGuideSnap	±10° 自动吸附水平/垂直	±10° 內自動對齊水平或垂直方向	Snaps to horizontal or vertical within 10°.
+formationUntitled	未命名球形	未命名球形	Untitled layout
+formationLeftRight	左→右	左→右	L → R
+formationRightLeft	右→左	右→左	R → L

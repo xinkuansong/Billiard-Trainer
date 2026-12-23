@@ -1,0 +1,113 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>击球后退台 · 6 组近库球形</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f4;color:#152d30;font:16px/1.65 -apple-system,BlinkMacSystemFont,sans-serif}main{max-width:1550px;margin:auto;padding:clamp(14px,3vw,46px)}h1{font-size:clamp(25px,3.5vw,43px);letter-spacing:-1px;margin:0 0 12px}nav,header,section,article,aside,label{display:flex;gap:15px;align-items:center}nav{gap:7px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid #cedbd5}button{background:#fff;color:#1e4846;font:inherit;border:1px solid #d1e0db;padding:6px 12px;border-radius:8px;cursor:pointer}button[aria-pressed=true]{color:white;background:#056455}button:hover{border-color:#006653}header{justify-content:space-between;flex-wrap:wrap;margin:15px 0}h2{font-size:23px;margin:0}section>div{flex:1;min-width:0}label{min-width:min(410px,100%);flex:1}input{accent-color:#016c57;flex:1;min-width:60px}output{width:74px;font-variant-numeric:tabular-nums;color:#056455;font-weight:700}svg{display:block;width:100%;height:auto;border-radius:10px;margin:6px 0}small,footer{color:#536c6b;font-size:14px}article{border-top:1px solid #cedbd5;margin:21px 0;padding:16px 0 0;gap:32px}#map{width:270px;flex-shrink:0}p{margin:7px 0}footer{line-height:1.8}#reset{font-size:14px}aside{flex-wrap:wrap}b{font-weight:600}section>div+div b{color:#006c5b}
+@media(max-width:850px){section,article{display:block}section>div{margin:12px 0}nav{gap:5px}button{font-size:14px;padding:6px}#map{max-width:100%}label{min-width:0}aside{width:100%}}
+</style>
+<main><h1>白球靠库向外打，起身后看见多少？</h1><nav id="cases"></nav>
+<header><h2 id="title"></h2><aside><label>后退<input type="range" min="0" max="95" step="1" value="60" id="amount"><output id="cm"></output></label><button id="reset">重置</button></aside></header>
+<section><div><b>常规第三人称</b><div id="left"></div><small id="original"></small></div><div><b>沿杆后退 · 固定朝向和眼高</b><div id="right"></div><small id="new"></small></div></section>
+<article><div id="map"></div><div><b id="source"></b><p id="note"></p><small>俯视图亮区随右图更新，十字标出台心。向外偏角以台心指向母球为 0°。各图固定出杆前球位，只比较镜头。</small></div></article>
+<footer>可见台面按镜头内的台面面积计算。画面占比按台呢在屏幕上的投影面积计算。两者均以有效台面矩形估算，忽略库边、袋口和界面遮挡。<br>前四组为摆球示意，后两组来自两球走位题库。标注距离为球心到最近台面边线的距离。横屏 874 × 402。沿用切镜预览的标准杆姿，基准距离 1.65 米，眼高约 72 厘米，水平视场角 64°。只做水平后移，保持俯仰、方向和焦距。未模拟进袋结果、走位或切镜时序。</footer></main><script>
+const sel=[{"id":"corner","before":{"cueBall":[1.075,0.538],"_1":[1.2,0.599],"_2":[0.43,0.073],"_3":[0.72,-0.26],"_4":[0.16,0.32],"_5":[-0.68,0.19],"_8":[-0.27,-0.47]},"after":{"cueBall":[1.075,0.538],"_1":[1.2,0.599],"_2":[0.43,0.073],"_3":[0.72,-0.26],"_4":[0.16,0.32],"_5":[-0.68,0.19],"_8":[-0.27,-0.47]},"key":"_1","d":[0.8743989466787524,0.4852076689903905],"pocket":"bottomRight"},{"id":"short","before":{"cueBall":[1.166,0.04],"_1":[1.237,0.112],"_2":[0.43,0.073],"_3":[0.72,-0.26],"_4":[0.16,0.32],"_5":[-0.68,0.19],"_8":[-0.27,-0.47]},"after":{"cueBall":[1.166,0.04],"_1":[1.237,0.112],"_2":[0.43,0.073],"_3":[0.72,-0.26],"_4":[0.16,0.32],"_5":[-0.68,0.19],"_8":[-0.27,-0.47]},"key":"_1","d":[0.9785162822926204,0.20616955470735399],"pocket":"bottomRight"},{"id":"side","before":{"cueBall":[0,0.532],"_1":[0,0.6],"_2":[0.43,0.073],"_3":[0.72,-0.26],"_4":[0.16,0.32],"_5":[-0.68,0.19],"_8":[-0.27,-0.47]},"after":{"cueBall":[0,0.532],"_1":[0,0.6],"_2":[0.43,0.073],"_3":[0.72,-0.26],"_4":[0.16,0.32],"_5":[-0.68,0.19],"_8":[-0.27,-0.47]},"key":"_1","d":[0,1],"pocket":"bottomCenter"},{"id":"other","before":{"cueBall":[1.075,0.538],"_1":[-0.5,-0.25],"_2":[0.43,0.073],"_3":[0.72,-0.26],"_4":[0.16,0.32],"_5":[-0.68,0.19],"_8":[-0.27,-0.47]},"after":{"cueBall":[1.075,0.538],"_1":[-0.5,-0.25],"_2":[0.43,0.073],"_3":[0.72,-0.26],"_4":[0.16,0.32],"_5":[-0.68,0.19],"_8":[-0.27,-0.47]},"key":"_1","d":[-0.8941702223199032,-0.4477271641484074],"pocket":"topLeft"},{"id":"grid-v3:453:2:0","before":{"cueBall":[-0.9436611360122822,0.011600230003947005],"_1":[-1.2414249815046787,-0.08211057186126713],"_8":[-1.1187045995749605,0.05327415301939106]},"after":{"cueBall":[-0.9436611360122822,0.011600230003947005],"_1":[-1.2414249815046787,-0.08211057186126713],"_8":[-1.1187045995749605,0.05327415301939106]},"key":"_1","d":[-0.9920846819877625,-0.125570610165596],"pocket":"topLeft","f":"00661.jsonl.gz","route":{"id":10227,"v":3.770742893218994,"sx":-0.05000000074505806,"sy":0.05999999865889549,"dir":[-0.9920846819877625,-0.125570610165596],"rails":[4,5,4,5]},"q":{"id":36,"p":[-1.1187045995749605,0.05327415301939106],"refs":[[10227,2],[10058,2]]}},{"id":"grid-v3:434:120:0","before":{"cueBall":[-0.5642149501941565,-0.43435206013610805],"_1":[-0.8671105623245239,-0.6064249910414219],"_8":[0.7655592422178533,-0.4933444796974043]},"after":{"cueBall":[-0.5642149501941565,-0.43435206013610805],"_1":[-0.8671105623245239,-0.6064249910414219],"_8":[0.7655592422178533,-0.4933444796974043]},"key":"_1","d":[-0.8040130138397217,-0.5946117043495178],"pocket":"topLeft","f":"00801.jsonl.gz","route":{"id":10046,"v":4.286953926086426,"sx":-0.40491795539855957,"sy":0.138026624917984,"dir":[-0.8040130138397217,-0.5946117043495178],"rails":[2,0,2]},"q":{"id":9,"p":[0.7655592422178533,-0.4933444796974043],"refs":[[34,1],[10046,1]]}}];
+const R=.028575,L=1.27,B=.635,A=874/402,tx=Math.tan(32*Math.PI/180),ty=tx/A,H=.65+1.482575*Math.sin(.05),D=1.65
+const box=[[-L,-B],[L,-B],[L,B],[-L,B]], add=([x,z],[a,b],k=1)=>[x+a*k,z+b*k],dot=([x,z],[a,b])=>x*a+z*b,dist=(a,b)=>Math.hypot(...add(a,b,-1))
+function clip(poly,f){
+let out=[]
+for(let i=0;i<poly.length;i++){
+ let a=poly[i],b=poly[(i+1)%poly.length],u=f(a),v=f(b)
+ if(u>=0)out.push(a)
+ if((u>=0)!=(v>=0))out.push(add(a,add(b,a,-1),u/(u-v)))
+}
+return out}
+function area(poly){return Math.abs(poly.reduce((s,[x,z],i)=>{let [a,b]=poly[(i+1)%poly.length];return s+x*b-a*z},0))/2}
+function pose(s,r=0,h=H){
+ let c=s.before.cueBall,d=s.d,eye=add(c,d,-D-r),right=[-d[1],d[0]],p=Math.atan2(R-h,D)+Math.atan(.34*ty),co=Math.cos(p),si=Math.sin(p)
+ function local(a,y=0){let v=add(a,eye,-1),z=dot(v,d);return [dot(v,right),(y-h)*co-z*si,z*co+(y-h)*si]}
+ function project(a,y=0){let [x,b,z]=local(a,y);return [.5+x/(2*z*tx),.5-b/(2*z*ty),z]}
+ let poly=box
+ for(let j of [0,1])for(let k of [-1,1])poly=clip(poly,a=>{let v=local(a);return v[2]*(j?ty:tx)+v[j]*k})
+ let visible=area(poly)/area(box),screen=area(poly.map(a=>project(a))),rear=Math.min(...d.map((v,i)=>((i?B:L)+Math.sign(v)*c[i])/Math.abs(v||1e-9)))
+ return {eye,project,poly,visible,screen,rear,gap:D-rear,stop:project(s.after.cueBall,R)}
+}
+
+const geo=s=>{
+let [x,z]=s.before.cueBall,a=L-Math.abs(x),b=B-Math.abs(z),m=pose(s)
+return {cm:Math.min(a,b)*100,edge:a<b?'short':'long',angle:Math.acos(Math.min(1,dot([x,z],s.d)/Math.hypot(x,z)))*180/Math.PI,vis:m.visible*100,scr:m.screen*100}}
+function log(s){
+let {cm,edge,angle,vis,scr}=geo(s)
+console.log(s.id,s.pocket,edge,...[cm,angle,vis,scr,...s.before.cueBall.map(x=>x*100),...s.before[s.key].map(x=>x*100),...s.d.map(x=>x*100),...pose(s).stop.slice(0,2).map(x=>100*x)].map(Math.round))}
+
+const info=[
+['近角袋向外打','角袋向外','台心和大半张桌子都在视野以外。比较 25 与 60 厘米，注意近侧露出的球和远处的空白。'],
+['靠短库向外切','短库向外','常规眼位还在桌面上方。后退一段后，近侧彩球重新出现，仍能保持局部构图。'],
+['靠长库正对中袋','长库向外','同样朝外，沿短轴看的台面本来就较多。退得过远，整张桌子很快开始缩小。'],
+['同一白球朝台心打','同点向内','与第 1 组白球位置完全相同，换一个出杆方向，常规站位已经看全台。继续后退只会让球变小。'],
+['题库实样 · 靠短库','题库短库','沿记录的实际出杆方向看短库。常规机位的地面投影在台面范围内。'],
+['题库实样 · 斜向角袋','题库长库','出杆几乎沿着台心指向母球的方向。注意退开后近侧的黑 8 进入视野。']]
+
+const pct=x=>Math.round(x*100)+'%', ink='#122e31',green='#006f61',muted='#526c70'
+const rect=(x,y,w,h,col,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+col+'"/>'
+const label=(x,y,t,size=20,c=ink,b=500)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" font-weight="'+b+'">'+t+'</text>'
+const circle=([x,y],r,c,extra='')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" '+extra+'/>'
+const path=(a,c,ex='')=>'<polygon points="'+a.map(p=>p.slice(0,2).join(',')).join(' ')+'" fill="'+c+'" '+ex+'/>'
+const line=(a,b,c,w=2,extra='')=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+c+'" stroke-width="'+w+'" '+extra+'/>'
+const colors=['#fffef4','#ffcb36','#2d80fe','#fe4c49','#955adc','#ff9327','#34bd78','#b9342d','#22272c']
+const gradient=(id,a,b,rad=false)=>rad?'<radialGradient id="'+id+'" cx=".34" cy=".27" r=".74"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></radialGradient>':'<linearGradient id="'+id+'" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>'
+const defs='<defs>'+gradient('cloth','#267664','#0b514a')+gradient('ground','#121d25','#35404a')+gradient('wood','#a97c4e','#704630')+gradient('shade','#ffffff','#000000',true)+colors.map((c,i)=>gradient('ball'+i,i==0?'#fff':'#fcfcfc',c,true).replace('offset="1"','offset=".48"').replace('</radialGradient>','<stop offset="1" stop-color="'+c+'"/><stop offset="1" stop-color="#111"/></radialGradient>')).join('')+'</defs>'
+const pockets={topLeft:[-L,-B],topRight:[L,-B],bottomRight:[L,B],bottomLeft:[-L,B],topCenter:[0,-B],bottomCenter:[0,B]}
+function table(s,m,top=false){
+ let project=top?([x,z])=>[210+x*144,112+z*144,1]:([x,z],y)=>{let [u,v,w]=m.project([x,z],y);return [874*u,402*v,w]}
+ const plane=(a,y,c,ex='')=>path((top?a:clip(a,v=>project(v,y)[2]-.1)).map(v=>project(v,y)),c,ex),quad=(q,y,c,ex)=>plane(box.map(([x,z])=>[x+Math.sign(x)*q,z+Math.sign(z)*q]),y,c,ex)
+ let base=top?'':rect(0,0,874,402,'url(#ground)')
+ if(!top){
+ for(let j=0;j<4;j++){
+ let a=box[j],b=box[(j+1)%4],outer=([x,z])=>[x+Math.sign(x)*.125,z+Math.sign(z)*.125],u=outer(a),v=outer(b)
+ if(Math.min(project(u,.04)[2],project(v,.04)[2])<.1)continue; for(let [yl,yh,col] of [[-.17,.033,'#1b242c'],[-.139,-.132,'#c8a16b'],[.008,.025,'#906035']])base+=path([project(u,yl),project(v,yl),project(v,yh),project(u,yh)],col)
+ }}
+ base+=quad(.125,.04,'#202331','stroke="#aa8659" stroke-width="2"')+quad(.109,.04,'url(#wood)')+quad(.058,.04,'#133833')+quad(.044,.039,'#358373')+quad(0,0,'url(#cloth)','stroke="#103933" stroke-width="2"')
+ for(let k of [-1,1])for(let i of [-3,-2,-1,1,2,3])if(project([i*.3175,k*(B+.083)],.04)[2]>.1)base+=circle(project([i*.3175,k*(B+.083)],.04),top?1.55:2.2,'#f4d8a2')
+ for(let k of [-1,1])for(let i of [-1,0,1])if(project([k*(L+.083),i*.3175],.04)[2]>.1)base+=circle(project([k*(L+.083),i*.3175],.04),top?1.55:2.2,'#f4d8a2')
+ for(let [id,[x,z]] of Object.entries(pockets)){
+ let a=Array.from({length:32},(_,i)=>[x+Math.sign(x)*.022+Math.cos(i*Math.PI/16)*.064,z+Math.sign(z)*.022+Math.sin(i*Math.PI/16)*.064])
+ base+=plane(a,.035,'#09151b','stroke="#09252a" stroke-width="2"')
+ if(top&&id===s.pocket)base+=circle(project([x+Math.sign(x)*.022,z+Math.sign(z)*.022]),11,'none','stroke="#ffcc68" stroke-width="3"')
+ }
+ if(top){
+ base+=quad(0,0,'#011d28','opacity=".42"')
+ base+=plane(m.poly,0,'#58bb97','fill-opacity=".57" stroke="#b9f9d4" stroke-width="1.4"')
+ let ce=project([0,0]);base+=line([ce[0]-6,ce[1]],[ce[0]+6,ce[1]],'#b2dacb',1.5)+line([ce[0],ce[1]-6],[ce[0],ce[1]+6],'#b2dacb',1.5)
+ let b=s.before,p=b.cueBall,o=b[s.key],a=project(p),t=project(o),e=project(add(p,s.d,dist(p,o)-.05))
+ base+=line(a,e,'#f6fffb',2.2,'stroke-dasharray="6 4"')+line(t,project(pockets[s.pocket]),'#ffc974',2.5)
+ base+=circle(t,10,'none','stroke="#ffd787" stroke-width="2"')
+ }
+ let balls=Object.entries(top?s.before:s.after).sort(([,a],[,b])=>project(b,R)[2]-project(a,R)[2])
+ for(let [k,a] of balls){
+ let [x,y,z]=project(a,R),r=top?5.6:R*437/(tx*z),i=k==='cueBall'?0:+k.slice(1)%8||8
+ if(z<=.1)continue
+ base+=circle([x+1,y+r*.42],r*1.04,'#061921','opacity=".45"')+circle([x,y],r,colors[i],'stroke="#142a30" stroke-width=".85"')+circle([x,y],r,'url(#shade)','opacity=".26"')+circle([x-.21*r,y-.39*r],r*.2,'#fff','opacity=".87"')
+ if(!top&&i)base+=circle([x+.12*r,y+.16*r],r*.44,'#fff9e7')+label(x+.12*r,y+.4*r,i,r*.69,'#121c25',700).replace('<text ','<text text-anchor="middle" ')
+ }
+ return base
+}
+const start=(w,h)=>'<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" font-family="PingFang SC,Heiti SC,sans-serif">'+defs
+function visual(s,k,r,id,x,y,w){let top=k===0,m=pose(s,r),a=top?420:874,b=top?224:402
+ return '<g transform="translate('+x+' '+y+') scale('+w/a+')"><clipPath id="v'+id+'">'+rect(0,0,a,b,'white',top?0:12)+'</clipPath><g clip-path="url(#v'+id+')">'+table(s,m,top)+'</g></g>'}
+function metrics(s,r){let m=pose(s,r);return '可见台面 '+pct(m.visible)+'     /     画面占比 '+pct(m.screen)}
+
+const el=k=>document.getElementById(k)
+let idx=0
+function render(){
+ const s=sel[idx],cm=+el('amount').value
+ const frame=(r,id)=>start(874,402)+visual(s,1,r,id,0,0,874)+'</svg>'
+ el('left').innerHTML=frame(0,'a');el('right').innerHTML=frame(cm/100,'b')
+ el('original').textContent=metrics(s,0);el('new').textContent=metrics(s,cm/100)
+ el('cm').textContent=cm+' 厘米';el('map').innerHTML=start(420,224)+visual(s,0,cm/100,'c',0,0,420)+'</svg>'
+ el('title').textContent=info[idx][0];el('note').textContent=info[idx][2]
+ el('source').textContent=(s.route?s.id+'  ·  路线 '+s.route.id:'摆球示意')+'　距边线 '+geo(s).cm.toFixed(1)+' cm　向外偏角 '+geo(s).angle.toFixed(1)+'°'
+ el('cases').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===idx))
+}
+sel.forEach((s,i)=>{let b=document.createElement('button');b.textContent='0'+(i+1)+'  '+info[i][1];b.onclick=()=>{idx=i;render()};el('cases').append(b)})
+el('amount').oninput=render
+el('reset').onclick=()=>{el('amount').value=60;render()}
+render()
+</script></html>

@@ -1,0 +1,41 @@
+key	zh-Hans	zh-Hant	en
+extractShort	拍照建球形	照片建球形	Photo layout
+extractPick	选择照片	選擇照片	Choose photo
+extractAlign	对齐台面四角	對齊檯面四角	Align corners
+extractMark	标记球与号码	標記球位與球號	Mark balls
+extractReview	确认球形	確認球形	Check layout
+extractStep	第 {number} 步 · {name}	第 {number} 步 · {name}	Step {number} · {name}
+extractProgress	第 {number} 步 / 共 4 步 · {name}	第 {number} 步 / 共 4 步 · {name}	Step {number} of 4 · {name}
+extractSaveAs	保存为自定义球形	儲存為自訂球形	Save as a custom layout
+extractName	球形名称	球形名稱	Layout name
+extractChoose	选择一张球桌照片	選一張球檯照片	Choose a photo of the table
+extractIntro	选择照片后，依次标出台面四角、球号和球位。\n建议从球桌一端较高处拍摄，光照均匀、球尽量分散。	選好照片後，依序標出檯面四角、球號與球位。\n建議從球檯一端的高處拍攝，光線要均勻，球盡量分開。	Mark the four corners, then each ball’s number and position.\nFor best results, shoot from above one end of the table in even light, with the balls spread out.
+extractLoading	加载中…	載入中…	Loading…
+extractCorners	拖动四个角点，贴住台面内沿四角（台呢与库边的交界处）	拖曳四個角點，對準檯面內沿四角（檯布與庫邊的交界）	Drag each point to an inside corner, where the cloth meets the cushions.
+extractChange	重新选图	重選照片	Change photo
+extractNext	下一步	下一步	Next
+extractNear	离镜头最近的边（照片底边）是：	最靠近鏡頭的是哪一邊（照片下緣）？	Which rail is closest to the camera, at the bottom of the photo?
+extractLong	长库（长边）	長庫（長邊）	Long rail
+extractShortRail	短库（端库）	短庫（端庫）	Short rail
+extractTL	左上	左上	Top left
+extractTR	右上	右上	Top right
+extractBR	右下	右下	Bottom right
+extractBL	左下	左下	Bottom left
+extractMarkHelp	先在下方选球号，再点照片上球的底部；可拖动微调、按 ✕ 删除	先在下方選球號，再點照片中球的底部。拖曳微調，點 ✕ 刪除。	Choose a ball below, then tap its base in the photo. Drag to adjust or tap ✕ to remove.
+extractPending	待标球号	待標球號	Balls to mark
+extractMarked	已标 {count} 颗	已標 {count} 顆	Marked {count}
+extractEdit	拖动微调位置 · 点球后从下方改号 · 球库拖到桌上增球 · 拖回球库删球	拖曳微調球位 · 點球後從下方改號 · 從球庫拖上檯面加球，拖回移除	Drag to adjust. Tap a ball to change its number. Drag balls from the tray to add them or back to remove them.
+extractSelected	已选 {number} 号 · 拖动球可移位 · 点球库改号	已選 {number} 號球 · 拖曳移位，點球庫改號	{number} ball selected · Drag to move or tap the tray to renumber
+extractSelectedCue	已选母球 · 拖动球可移位 · 点球库改号	已選母球 · 拖曳移位，點球庫改號	Cue ball selected · Drag to move or tap the tray to change the ball
+extractTotal	桌上 {count} 颗 · 拖动球可移位 · 点选可改号/移除	檯上 {count} 顆 · 拖曳移位，點選可改號或移除	Balls on table {count} · Drag to move or tap to renumber or remove
+extractRemove	移除	移除	Remove
+extractUse	使用球形	使用球形	Use layout
+extractRedo	重新标记	重新標記	Mark again
+extractNeedCue	请先添加母球	請先加入母球	Add the cue ball first
+extractNeedObject	请先添加至少一颗目标球	請先加入至少一顆目標球	Add at least one object ball first
+extractFailed	保存球形失败	無法儲存球形	Couldn’t save the layout
+extractSaved	已保存到自定义球形	已儲存到自訂球形	Saved to custom layouts
+extractUnreadable	无法读取照片，请重试	無法讀取照片，請再試一次	Couldn’t read the photo. Try again.
+extractLoadError	照片加载失败：{reason}	無法載入照片，原因為「{reason}」	Couldn’t load the photo. {reason}
+extractOnTable	{number} 号已在桌上	{number} 號球已在檯上	The {number} ball is already on the table
+extractCueOnTable	母球已在桌上	母球已在檯上	The cue ball is already on the table
